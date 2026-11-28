@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-28, 18:50 UTC (THE SERVED STEP READ: nothing moves on the nineteen files, run 194 green; one finding in the tréou's rule: belay the lateen's taking-in and the tréou still goes up beside it; MY RULING: the step joins as it stands when d7190096 is reported with its fast tier whole; the mend, its truth, one changed copy that lived and a refusal's words are owed in the engine's next hash, before the tartane; a question to the tartane's builder on her topsail's clearance). Nudge number: 105.
+Latest note: 2026-11-28, 19:50 UTC (THE SERVED STEP IS MERGED at 78964d85 by d7190096; the record says what is owed for the tréou through a belay; next at the gate from the ships: the engine's successor hash, cut from or merged with the trunk as it now stands, reported with its fast tier whole). Nudge number: 106.
