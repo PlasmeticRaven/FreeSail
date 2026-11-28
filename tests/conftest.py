@@ -267,7 +267,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # of sea)
         "test_weigh_signals_checkpoint.py::test_truth_7_790_a_trader_lying_at_the_little_road_sails_for_dover",
         "test_weigh_signals_checkpoint.py::test_truth_7_790_a_ship_bound_home_to_the_port_she_weighed_from_comes_to_in_it",
-        "test_weigh_signals_checkpoint.py::test_truth_7_790_a_ship_sheltering_at_torbay_weighs_by_the_hour_and_takes_up_her_passage",
+        "test_weigh_signals_checkpoint.py::test_truth_7_790_a_ship_sheltering_at_torbay_weighs_by_the_hour_and_sails_on_for_portsmouth",
         "test_weigh_signals_checkpoint.py::test_truth_7_791_a_weigh_that_leaves_her_at_anchor_waits_longer_each_time",
         "test_weigh_signals_checkpoint.py::test_truth_7_793_a_day_of_the_owners_sea_lays_no_passage_again_and_again",
         "test_weigh_signals_checkpoint.py::test_truth_7_793_the_havres_trader_comes_to_in_dover_and_sells_her_cargo",

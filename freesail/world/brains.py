@@ -98,7 +98,7 @@ def bound_ports(brain: Any) -> tuple[str, ...]:
     letter's end, the home of a run home); before her first state, the one she lies in drawn
     for her voyage (`Business._anchored_in`) or her intent sails from (a fisherman in her
     home); and, while she is in port, the one she lies in (`_departing`) until she sails.
-    None without a brain or an intent: the nearest outer road within its reach alone then
+    Empty without a brain or an intent: the nearest outer road within its reach alone then
     says it."""
     intent = getattr(brain, "intent", None)
     if intent is None:
