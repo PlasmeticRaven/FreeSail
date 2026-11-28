@@ -703,3 +703,162 @@ Test by test against the base:
   lead's watcher has f66f8e9.
 
 I stop here and wait for the coordinating session's word.
+
+## 2026-11-28: nudges 103 and 104 on `claude/pkg-90-viewer`, at c4395d6: twenty braces, and a beak
+
+**`claude/pkg-90-viewer` is at c4395d6.** It carries V4, nudge 95's long-foot pin, nudge 103's
+twenty braces and nudge 104's beak. V3 and the lateen's change in a manoeuvre still wait for the
+engine's served step (below).
+
+| Hash | What |
+|---|---|
+| 0169dc6 | `claude/pkg-90` at 9640ded0 merged: the three rules as merged, package 125 |
+| 84f63e7 | nudge 103: the twenty braces declared, and the brace case with every sail set |
+| c4395d6 | nudge 104: a level spar on a beak laid on its top (`levelRoot`) |
+
+### Nudge 103: twenty braces move by the third rule, not eighteen
+
+**Why I counted eighteen.** My comparison and the brace case drew three states: as filed, under
+plain sail, and with no snapshot.
+- In all three the 74's royals are furled.
+- A furled royal is on deck with its yard, so its braces are not drawn.
+
+**The comparison widened.** Every skeleton figure of every file, old (8a95cb6) beside f66f8e9,
+point for point, in eighteen states:
+- as filed, and with no snapshot;
+- on either tack, braced up: under plain sail, and with every sail in each of its seven states but
+  furled.
+
+**Twenty braces move, and nothing else on any file.** The two besides the eighteen:
+
+| File | Brace (either side) | Old end, x and height | New end |
+|---|---|---|---|
+| the 74 | fore royal yard's (royal aloft) | fore mast, 19.84; 24.36 m | main mast, -2.81; 27.56 m |
+
+- They move in the 14 of the 18 states with her royal aloft: in the gear, loosed, sheeted, set,
+  blown out, goose-winged or unbent, on either tack.
+- The 64's and the razee's royals' braces end as they did, on their main masts. So do those of
+  the five other files that cross royals.
+
+**The picture with every sail set.** Each sail set by id, braced sharp up on either tack, with her
+guns run out: 5,472 views, painted in the page's colours as before. Besides the twenty braces:
+
+| File | Pixels | Views | Where |
+|---|---|---|---|
+| the frigate | 12 | 4 | her mizzen mast's foot over her quarterdeck, from near ahead (rule 1) |
+| the 74 | 115 | 6 | far side from inside: her quarterdeck's 3rd and 2nd guns, forecastle's 3rd |
+| the 64 | 110 | 2 | far side from inside: her quarterdeck's 2nd guns |
+| the razee | 20 | 3 | far side from inside: an open lid, a band |
+
+- Each of the three far sides is the third rule's knock-on, as before: the painter lays a far
+  side's strips after the last rig figure in front of each, and the moved braces are among those.
+- With the third rule alone taken out of f66f8e9, only the frigate's pixels move.
+
+**The pin.** `test_a_brace_leads_aft_to_the_next_mast_with_every_sail_set_royals_and_all`:
+- 14 cases, the files with a hull profile, every sail set by id, braced sharp up;
+- each brace of a yard on a mast must be drawn, none left out of the reading;
+- each must end at the next lower mast abaft its yard's own.
+
+The 14 merged cases are kept, their ids unchanged. They share the body
+(`_each_brace_leads_aft_of_its_own_mast`), and the brace script now draws the snapshot it is given
+(none as filed, as before).
+
+| Mutant | Fails |
+|---|---|
+| a yard's own mast not skipped | 8: the three files in both cases, the upright mizzen both tacks |
+| the same for a royal's yard alone | 1: the 74 with every sail set; the case as filed passes it |
+| the royals' braces not drawn | 8: each file that crosses royals |
+
+The second mutant is the reader's gap. The new case closes it.
+
+### Nudge 104: the tartane's beak, and the level-spar rule
+
+**The cause.**
+- A bowsprit whose file's end gives no rise from the stem head lies level. It is rooted at the
+  rail at the stem, no higher than the stem head: the cutter's, the lugger's and the smack's, on
+  hulls with no head.
+- Her éperon is the berthelot laid on her beak (her design's §4.3). Her Pages §5.4 has the beak's
+  middle line level to its eye, 8.35 ft above her water at both ends.
+- Her file has it level at 2.85 m, her beak's top (`head_m`'s last point, x 14.36), where the rule
+  rooted it at her bow rail at the stem, 3.67 m.
+- Her jib's tack, cut from her file's corners at 2.85 m, hung 0.82 m under the drawn spar's end.
+
+**The mend: the rule knows a beak** (`levelRoot`). A level spar on a hull with a head is rooted on
+the head's top where that stands under the rail at the stem. The drawing already runs that top
+level back to the stem (`headFigures`), so the spar lies on it. Otherwise the spar stays at the
+rail, as before. No key is added, and her data is as filed: the rule reads the drawn hull, as the
+old one did.
+
+**Today's nineteen files, unmoved.** No level spar of theirs stands on a hull with a head: the
+three have none, and the eleven with a head carry bowsprits rising from the stem head. In the
+eighteen states above, every skeleton figure is the same point for point, and so are the frame,
+the hull, the spars and the stays.
+
+**Her two files.** I read them from her branch at 93476710 into a scratch worktree, never
+committed; her branch was not merged. In the eighteen states:
+- her bowsprit alone moves, 0.82 m down: its heel (10.58; 3.67) to (10.58; 2.85), and its end
+  (13.99; 3.67) to (13.99; 2.85), level;
+- her jib's tack is now at the spar's end, which was 0.82 m above it;
+- nothing else of hers moves.
+
+**Her row is hers to file.** `LEVEL_ROOT_M` for her two files must read (2.85, 3.67, 2.85), where
+she filed (3.67, 3.67, 2.85).
+- With her row as filed, 4 of her cases fail on this code. They are her level case and
+  `test_the_bowsprit_stands_from_the_stem_head_its_length_up_to_its_ends_height`, on each file;
+  both read the row's root.
+- With her row as the rule draws it, and the level case's head branch below, her 94 cases pass.
+  So does her branch's whole `tests/test_view_geometry.py`, 1,286 cases, on this code.
+
+**The pins.** `test_a_level_spar_on_a_beak_is_laid_on_its_top_and_on_no_head_over_the_rail`, 2
+cases on the cutter, given a beak in memory: a knee from just forward of her stem to its top,
+2.25 m forward of it.
+- Its top under her rail at the stem, at 2.10 m (her file's end, as the tartane's éperon's end is
+  at her beak's top): old, her spar at her rail, 2.44 m, 0.34 m over it; now on it, level, with the
+  head drawn and its top there.
+- Its top over her rail, at 2.70 m: her spar at her rail, as before.
+
+`test_a_level_bowsprit_is_rooted_at_the_rail_at_the_stem_beside_its_sheets_height` now takes a
+hull with a head: its root must be the head's top, under the stem head. A hull with none keeps its
+file's end under the root, and the three's assertions are as they were.
+
+| Mutant | Fails |
+|---|---|
+| the beak not known | 1: the beak under the rail |
+| the head's top taken whatever its height | 1: the beak over the rail |
+
+### V3, still waiting
+
+The trunk is at d4652eb3. `freesail/api/queries.py` there serves no boat in tow, so V3 and the
+lateen's change in a manoeuvre still wait for the engine's served step (nudge 88). When it is on
+the trunk I merge `claude/pkg-90` with it, build both, and report the whole hash with its tiers.
+
+### The tests on c4395d6
+
+The slow tier of the touched files on c4395d6: 1,544 passed, none failed or skipped.
+
+| File | Passed |
+|---|---|
+| `test_view_geometry.py` | 1,251 |
+| `test_view_action.py` | 99 |
+| `test_server.py` | 61 |
+| `test_harbour.py` | 50 |
+| `test_flag_drawings.py` | 27 |
+| `test_practice.py` | 25 |
+| `test_browser_probe.py` | 13 |
+| `test_map_view.py` | 9 |
+| `test_boat_drawing.py` | 7 |
+| `test_pictures.py` | 2 |
+
+- The viewer's truths (`-k "truth_7_43 or truth_7_44"`, with `--slow`): 20 passed.
+- **No harbour or browser test failed.**
+- `test_view_geometry.py` collects 1,213 cases on 9640ded0 and 1,251 on c4395d6. The 38 new are
+  V4's 18, nudge 95's 4, the braces with every sail set 14 and the beak 2; none is removed or
+  renamed.
+- `ruff check` and `ruff format --check` are clean. No Python line is over 100 characters, and
+  `git diff 9640ded0..c4395d6` holds no carriage return.
+- No threshold moved, and `tests/test_pictures.py` is untouched.
+- Each commit's author is as the cloud gives it, with no trailer.
+- The fast tier whole, against a base, waits for the whole hash with V3. If the lead wants these
+  four without V3, the hash is c4395d6 as it stands, and I run it against 9640ded0 on the word.
+
+I stop here and wait for the coordinating session's word.
