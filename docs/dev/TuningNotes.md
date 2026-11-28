@@ -40922,11 +40922,55 @@ Python 3.11. The new figures, each JUDGEMENT and defined with its ground where i
 - 7-793's `DOVER_WITHIN_H` 42: the Havre's trader, the Little Road to Dover some 110 miles with
   the wind in the west, comes to in Dover at 37 hours; the bound allows a tide's turn.
 
-**In port by the world's rule** (`brains.perceive_vessel`): a far ship with her anchor down is in
-port within the port's reach of its outer road, its anchorage or its mooring (`Ports.in_port_at`).
-OLD, the outer road alone: at an anchorage beyond two miles of it (the Havre's Little Road 3.2 nm,
-Portsmouth's 4.2, Torbay's 2.2, the Bay of Brest 8.1) she was "at anchor" if drawn there, and
-rode "on passage" if she came to there, no transition of her doctrine taking her from it.
+**In port by the world's rule** (`brains.perceive_vessel`, `brains.bound_ports`): a far ship with
+her anchor down is in port within the port's reach of its outer road, its anchorage or its mooring
+(`Ports.in_port_at`) where she has arrived: at the port her intent is bound for; before her first
+state, at the port she lies in drawn for her voyage or sails from; while she is in port, at the
+port she lies in, till she sails. Elsewhere the outer road alone says it, as on the trunk. OLD (the
+trunk), the outer road alone: at an anchorage beyond two miles of it (the Havre's Little Road 3.2
+nm, Portsmouth's 4.2, Torbay's 2.2, the Bay of Brest 8.1) she was "at anchor" if drawn there, and
+rode "on passage" if she came to there bound for it, no transition of her doctrine taking her from
+it. OLD (1cc954df), every port's reach for every ship: a ship come to for shelter on her way to
+another port was in port there, waited out a port's twelve hours whatever the weather, and lost
+half a day in every shelter.
+
+**A passage laid at sea** (`brains.FarCaptain._plan`, `_lying_at`): laid from where she is; the
+port she weighed from is forgotten once she is beyond its reach. OLD (the trunk and 1cc954df): the
+port was never forgotten at sea, every passage laid again began with its track to sea, and she
+turned back to anchor in it (the lead's Torbay trader of 1cc954df laid her plan five times 24.5 to
+33.7 nm from Torbay, each beginning with Brixham road; 27.9 nm made good in 30 h). The crewed
+captain has the same form (`Captain._plan`, `departing = p.in_port or self._departing`, captains.py
+4445); the one place both read is `Planner.legs_for`, where two lines would keep a departing port
+only while `start` lies within its reach. Not made here: it moves the crewed captain's plans too.
+
+**A ship in shelter, old beside new** (a trader come to at a port's anchorage on her way to another,
+her anchor down, the player's ship sixty miles off, the wind west 12 knots, 30 h; miles made good
+toward her destination's anchorage; the probe's own construction, the reader's ships not in hand,
+its ships with no port weighed from but in the third row):
+
+| | the trunk | 1cc954df | this package |
+|---|---|---|---|
+| Torbay, for Portsmouth, from Plymouth | at anchor at 06:01; weighs at 07:03; 92.6 nm, at Portsmouth's anchorage "on passage" | in port at 06:01; weighs at 18:02; 73.2 nm | at anchor at 06:01; weighs at 07:03; 92.6 nm, in port at Portsmouth at 28 h |
+| the Havre's Little Road, for Portsmouth, from Boulogne | at anchor; weighs at 07:03; 83.6 nm | in port; weighs at 18:02; 47.8 nm | at anchor; weighs at 07:03; 83.6 nm |
+| the same two, Plymouth and Boulogne the ports she weighed from | 17.8 nm and -0.2 nm: turned back | | 92.6 nm and 83.6 nm |
+
+The miles made good are the same as the trunk's every hour of the thirty, in both (the first two
+rows); the third row is the passage laid at sea, above.
+
+**A prize sent in** (a merchantman given her prize master's intent by the game's own road,
+`prizes._give_intent`, "carry the prize to <port>", 25 nm south of Portsmouth and 20 nm south of
+Plymouth, 30 h): Portsmouth, on the trunk at its anchorage 0.08 nm by hour 11 and never in port nor
+done, at 30 h still "on passage"; on 1cc954df and this package in port at hour 11, done at hour 12.
+Plymouth (its anchorage within its road's reach), the same on all three: in port at hour 7, done.
+
+**A convoy and a squadron** (`squadrons.py` reads "commander in port" from the commander's own
+state and his perception's port, 833 and 871): in smack-falmouth as shipped, 40 h, the business's
+two sets, convoy-18 (Falmouth to St Mary's) and the Brest blockade, run byte for byte the same on
+the trunk, 1cc954df and this package: the convoy's anchor signal made once, at 39:45, the commodore
+in port at St Mary's by its road on all three. A convoy drawn by `Business.draw_convoy` between the
+Channel ports of the probe was refused on every pair (the way out crosses the land, on all three),
+so a commodore anchored in a road on his way was not sailed: by the rule above he is at anchor
+there, as on the trunk, where on 1cc954df he was in port and his convoy signalled to anchor.
 
 **The passage out and home** (`brains.FarCaptain._weighed_from`): of the track out, the anchorage
 she lies at as she weighs is left out, it alone; where it was the passage's only anchorage the
@@ -40955,6 +40999,18 @@ Lampedusa and St Helier: no trader is drawn there, on either (the land guard ref
 **The smack home** (the reader's probe, a smack twelve miles off and bound home to the port she
 weighed from, 18 h): in port at Falmouth, Plymouth and Dover on the trunk and on this package, at
 the same hours; c22aa834, `done` at sea, "on passage".
+Again on this package's third build: in port and done at Falmouth (8 h, 0.08 nm off the
+anchorage), Plymouth (8 h, 0.11) and Dover (7 h, 0.10). The ten ports again: as before, each.
+
+**The fishermen, the two draws** (smack-falmouth begun as the harbour begins it,
+`tools/checkpoint_names.scenario_world(path, 0)`, the scenario's own seed, 40 h): the business's
+own draw, its fishermen drawn on their grounds (business-7 to 10): four land on this package
+(business-7, 9 and 10 at Brest, 0.5, 0.6 and 2.1 tons; business-8 at Plymouth, 0.5), one on the
+trunk (business-8), the Brest three run home to the Bay of Brest's anchorage, their destination,
+and riding there "on passage" on the trunk. The reader's draw, four more drawn leaving home
+(`Business._fisherman(at_start=False)`, after the scenario's own): one lands, business-24, 0.2 tons
+at Plymouth, on the trunk, 1cc954df and this package alike; the others are fishing or, one, 43 nm
+from Brest on her way home, her trip's hours done late. The two claims are of the two draws.
 
 **The shipped scenarios** (all 49 begun as the harbour begins them, 13 hours, the trunk ae16dc3e
 beside this package, every ten minutes): 42 the same. Seven move, each with the business on, each
