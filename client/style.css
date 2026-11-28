@@ -192,6 +192,11 @@ main {
 .ship-view .hull.band { fill: var(--band); stroke: var(--band); stroke-width: 1.6px; }
 .ship-view .hull.bulkhead { fill: var(--transom); }
 .ship-view .hull.outline { fill: none; stroke: var(--hull-far); stroke-width: 1px; }
+/* package 90 (V3): a boat in tow astern, in the hull's colours */
+.ship-view .boat { stroke: var(--hull-far); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.ship-view .boat.side { fill: var(--hull); stroke: var(--hull); stroke-width: 0.8px; }
+.ship-view .boat.transom { fill: var(--transom); stroke: var(--hull-far); }
+.ship-view .boat.gunwale { fill: none; stroke: var(--hull-far); }
 /* B5.6, the form's drawing: the channel wale as the main wale; the quarter galleries as plain boxes
    edged like the hull; the stern lights as plain dark marks (no opening: the ports are package
    81's); the knee of the head as the side, its fore edge in strips with their seams not shown,
