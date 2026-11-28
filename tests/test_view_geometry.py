@@ -1359,12 +1359,14 @@ LEVEL_ROOT_M = {
     LUGGER: (2.83, 2.83, 2.79),
     SMACK: (2.22, 2.60, 2.37),
     # package 90, the tartane (measured on her files, 2026-11-20): her éperon's end 2.85 m above her
-    # water, under the top of her bow rail at the stem, 3.67, where the rule roots it; the sheet's
-    # height her beak's middle line, level at 2.85 m on Chapman's plate (pages-tartane.md §5.4).
-    # Her beak stands under her bow rail, not over it, so that the rule's root is 0.82 m above her
-    # sheet's: recorded, for the viewer (her report)
-    TARTANE: (3.67, 3.67, 2.85),
-    COASTGUARD_TARTANE: (3.67, 3.67, 2.85),
+    # water, under the top of her bow rail at the stem, 3.67; the sheet's height her beak's middle
+    # line, level at 2.85 m on Chapman's plate (pages-tartane.md §5.4). Her beak stands under her
+    # bow rail, not over it, and the viewer's V3 and V4 (`levelRoot`) root a level spar on a hull
+    # with a head on the head's top where that stands under the rail at the stem: her éperon at
+    # 2.85, at its own end and its sheet's height (her report §20). Old: the root at the rail,
+    # 3.67, 0.82 m above her sheet's
+    TARTANE: (2.85, 3.67, 2.85),
+    COASTGUARD_TARTANE: (2.85, 3.67, 2.85),
 }
 
 
@@ -8877,11 +8879,43 @@ def test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place
     assert static["boat"] == in_tow["boat"] and static["painter"] == in_tow["painter"]
 
 
+# The committed files that tow a boat, and what their graphs serve of her (`_towed_entry`): the
+# tartane's two, her 15-ft boat (package 90, the tartane; `tests/test_boat_towed.py`'s
+# `SERVED_IN_TOW`)
+TOWED_ON_FILE = {
+    COASTGUARD_TARTANE: [{"id": "boat", "name": "the boat", "towed": True, "length_m": 4.572}],
+    TARTANE: [{"id": "boat", "name": "the boat", "towed": True, "length_m": 4.572}],
+}
+
+
 @pytest.mark.parametrize("path", EVERY_SHIP)
-def test_no_committed_file_tows_a_boat_so_none_is_drawn(path):
-    """The guard: no committed file tows a boat, so her graph serves none (`_towed_entry`) and the
-    drawing draws none; today's nineteen files, old beside new, the same point for point."""
-    assert "boats" not in graph_of(path)
+def test_a_committed_file_serves_a_towed_boat_only_where_it_tows_her(path):
+    """The guard, both ways: a committed file's graph serves a boat (`_towed_entry`) only where the
+    file tows her, the tartane's two (`TOWED_ON_FILE`), and the other nineteen serve none, so the
+    drawing draws none for them, point for point as before. Old, before her files were merged
+    with V3: `test_no_committed_file_tows_a_boat_so_none_is_drawn`, no file serving one."""
+    assert graph_of(path).get("boats") == TOWED_ON_FILE.get(path)
+
+
+@needs_node
+@pytest.mark.parametrize("path", sorted(TOWED_ON_FILE))
+def test_her_committed_files_boat_is_drawn_astern_on_her_painter(tmp_path, path):
+    """On the tartane's two files as committed, in a world (the probe's scenario), her boat in tow
+    is drawn as the probe's is: her stem head TOWED_ASTERN_M abaft her taffrail, her 4.572 m
+    abaft that, on the water, in her thirteen figures."""
+    scenario = Scenario(
+        wind_from_deg=0.0, wind_speed_kn=12.0, ship_heading_deg=90.0, ship_speed_kn=3.0
+    )
+    world = make_world(7, path, scenario)
+    graph, snap = queries.ship_graph(world.ship), queries.snapshot(world)
+    assert snap["boats"] == [{"id": "boat", "in_tow": True}]
+    got = run_js(tmp_path, {"graph": graph, "snap": snap}, BOAT_FIGURES)
+    stem = _taffrail(graph)[0] - TOWED_ASTERN_M
+    assert len(got["boat"]) == 13 and len(got["painter"]) == 1
+    pts = [p for f in got["boat"] for p in f["pts"]]
+    assert min(p[0] for p in pts) == pytest.approx(stem - 4.572, abs=1e-9)
+    assert max(p[0] for p in pts) == pytest.approx(stem, abs=1e-9)
+    assert min(p[2] for p in pts) == 0.0
 
 
 # ---------------------------------------------------------------------------

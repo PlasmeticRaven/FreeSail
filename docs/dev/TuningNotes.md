@@ -41595,3 +41595,27 @@ chance of 0.70 (0.21 within 120 s).
   not close-hauled; bring her by the wind before going about." That is `tack.yaml`'s check, her
   apparent wind within 10 degrees of `close_hauled_apparent_angle`. In 15 kn it passes. It is the
   engine's, for the lead.
+
+### With the viewer's V3 and V4: her beak's root and the tow guard (2026-11-28)
+
+Measured on the merge of the package's branch at 0f0fdf31 (the viewer's V3 and V4, `levelRoot`
+and the boat drawn in tow).
+
+**Pins moved, old beside new:**
+- `tests/test_view_geometry.py`, `LEVEL_ROOT_M` for her two files: (2.85, 3.67, 2.85). Old: (3.67,
+  3.67, 2.85), the root at her rail at the stem, 0.82 m over her sheet's height. The viewer's
+  `levelRoot` roots a level spar on a hull with a head on the head's top, where that stands under
+  the rail at the stem, so her éperon is drawn at 2.85 m, its own end's height and its sheet's.
+  `BOWSPRIT_DRAWN` is unchanged for her (0.902 m forward of B5.1's, level): the root moves down
+  and not along. Her report §20 checked it before the merge;
+- `tests/test_view_geometry.py`: `test_no_committed_file_tows_a_boat_so_none_is_drawn` is now
+  `test_a_committed_file_serves_a_towed_boat_only_where_it_tows_her`. Old: no committed file's
+  graph serves `boats`. New: her two files serve her boat (`TOWED_ON_FILE`, `{"id": "boat",
+  "name": "the boat", "towed": true, "length_m": 4.572}`), and the other nineteen none;
+- new, `test_her_committed_files_boat_is_drawn_astern_on_her_painter`: on her two files in a world,
+  her boat in tow is drawn as the probe's is, her stem head 12 m abaft her taffrail, her 4.572 m
+  abaft that, on the water, in thirteen figures.
+
+**The merge's one conflict**, in the pole case's file list: the viewer's deep-cut polacre beside
+her two files' topsail yards on their poles. Both are kept. Her topsail's foot stands 1.03 m over
+her great lateen's slings by the deck's datum (her report §21), so she is on a pole still.
