@@ -41021,6 +41021,12 @@ and three Brest fishermen run home and land their catch, 0.5, 0.6 and 2.1 tons, 
 they were still "on passage" off Brest at 40 h), prize-home and the-channel-observed (the same,
 from the first minutes; the ships about Brest a little elsewhere by 13 h). Faster from the tiles
 kept and the loops gone: merchant-brig 576 s to 295 s, prize-home 439 to 337.
+Again on the third build, the trunk d4652eb3 beside this package, 13 hours: the same 42 the same,
+the same seven moving, the player's log the same in each; every ship of Brest that moves is drawn
+there lying in the port her voyage sails from (`Business._anchored_in`), none bound for Brest; and
+merchant-schooner-plymouth's business-3 at sea lays her passage again for her destination, not
+from Plymouth's track to sea (the report, the third build, item 3, vessel by vessel). Faster still:
+merchant-brig 550 s to 333 s, merchant-ship 395 to 215, the-channel-observed 211 to 123.
 
 **Memory** (the owner's sea, 24 hours; the chart has four levels, two fine): resident at its most
 116 MB old, 209 MB new; the fine levels hold 61 and 64 tiles at the end, so some 230 MB at most.
