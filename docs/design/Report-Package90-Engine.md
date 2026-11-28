@@ -3545,3 +3545,13 @@ If this machine is lost, they are rebuilt from the descriptions in these section
 3. **The yard carried away during the taking-in:** one true line, both ways round.
 4. **A whole-lateen hull got under way from her anchor:** words true of what she carries and has set, today's nineteen unmoved from an anchor.
 5. **The four small ones,** each answered in a line.
+
+## Nudge 108 received: carried in the same successor hash as nudge 107's list (2026-11-28, 23:30 UTC)
+
+**Both of nudge 108's items are carried in the hash in hand for nudge 107's list.** One hash, one fast tier whole, since her file waits on both. That hash is still being built on `…/pkg-90-served`. It is to be merged with `…/pkg-90` at **31a9fa3b** (package 130, nothing of mine) before its tier.
+
+**In hand, after nudge 107's five:**
+6. **A whole lateen's set calls all hands when the watch is too few,** as the settee's does. The rule is kept to a whole lateen alone. The 74's, the 64's and the bilander's lateen mizzens are proven unmoved, every `set` short-handed and not, old beside new.
+7. **`trim sails` on the bad hand never sheets a whole lateen onto its mast,** from her branch's case at 7156722f, §22.4.
+
+**Where nudge 107's first item stands:** the cast now begins only where she is not paying off by herself. That means up in the wind under steerage way, two minutes without bettering her way. It is left off where her head will not fall off a point in two minutes of casting. On the three probes' 72 runs it is byte for byte the trunk's. The proof, with her file and the probe at her balance added, is running.
