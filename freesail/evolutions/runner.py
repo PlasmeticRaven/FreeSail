@@ -280,6 +280,9 @@ TURN_WAIT = "turn_wait"
 # and the mark such a box carries (`Runner._box_not_wanted`; the lead's ruling at nudge 86).
 COMING_TO = ("heave_to", "lie_a_try")
 BOX_BEHIND_COMING_TO = "box_behind_coming_to"
+# The sails a set waits to see taken in first, by id, in its params: those that do not stand on
+# her mast with the sail it sets (`scripts.stands_apart`; the lead's nudge 90).
+TAKEN_IN_FIRST = "taken_in_first"
 # The groups of the orders being given whose wait for their turn is said already, by (the order,
 # the group), with the works they wait behind and the note that says it (`Runner._group_turn_wait`);
 # in the runner's `__dict__` from the order to the next tick only.
@@ -1113,6 +1116,9 @@ class Runner:
 
     def _holds(self, ship: Ship, inst: Instance) -> set[str]:
         held = {inst.subject_id}
+        # a sail set after one that does not stand with it is taken in (`orders.verbs`, the
+        # lead's nudge 90): it holds that sail too, so that it waits behind its taking-in
+        held |= set(inst.params.get(TAKEN_IN_FIRST) or ())
         if inst.script is not None:
             held |= inst.script.holds()
             if not getattr(inst.script, "holds_subject", True):

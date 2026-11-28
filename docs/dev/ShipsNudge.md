@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-28, 17:00 UTC (THE VIEWER'S THREE RULES ARE MERGED at 4d3612e3; twenty braces move, not eighteen: declare it in the next viewer hash; the served step is staged on the trunk with a cloud run and a reader on it, and its merged hash is compared with that tree when reported). Nudge number: 103.
+Latest note: 2026-11-28, 19:50 UTC (THE SERVED STEP IS MERGED at 78964d85 by d7190096; the record says what is owed for the tréou through a belay; next at the gate from the ships: the engine's successor hash, cut from or merged with the trunk as it now stands, reported with its fast tier whole). Nudge number: 106.
