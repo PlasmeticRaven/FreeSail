@@ -591,6 +591,321 @@ def test_a_lug_left_against_its_mast_is_dipped_as_the_captains_next_order():
     assert all(w.ship.sails[i].lug_side == "starboard" for i in ("fore.lug", "main.lug"))
 
 
+def test_a_jib_kept_at_its_limit_is_taken_in_at_its_first_strain_whatever_the_wind():
+    """Package 125, D (the lead's list of 2026-11-27, item 2): a jib `shorten sail` left on her for
+    her helm (`storm.KEPT`) is taken in at its strain's first line, in any wind and at either of
+    its words, where another head sail is taken in only straining at its bolt-ropes over the
+    shorten-sail line (below)."""
+    from types import SimpleNamespace
+
+    from freesail.orders import storm
+
+    w = world_at(49.5, -5.5, ship=FRIGATE)
+    cap, given = _on_a_leg(w, "beating")
+    w.submit("set the jib")
+    w.run(120)
+    dire = SimpleNamespace(
+        kind="strain.warning",
+        subject="jib",
+        text="Jib stretched drum-tight; it will not stand much more: take in the jib.",
+        data={},
+    )
+    cap._head_sails_straining(C.Perception(tick=1000, wind_kn=22.0), [dire])
+    assert given == []  # not kept: under the line, and not at the bolt-ropes
+    w.ship.extra[storm.KEPT] = {"jib": True}
+    cap._head_sails_straining(C.Perception(tick=1060, wind_kn=22.0), [dire])
+    assert given == [("take in the jib", "straining at the bolt-ropes")]
+    cap._head_sails_straining(C.Perception(tick=1120, wind_kn=22.0), [dire])
+    assert len(given) == 1  # not again within ten minutes
+
+
+# The hour in rising wind of the lead's list of 2026-11-27, item 2: the cells (ship, wind,
+# seed) where `shorten sail` keeps the jib in open water west of the Scillies, the wind from the
+# north and its default gusts, she settled under plain sail braced sharp up on the starboard tack
+KEPT_JIB_HOURS = [
+    ("brig", 30.0, 11),
+    ("brig", 35.0, 7),
+    ("hermaphrodite-brig", 30.0, 11),
+    ("razee-44", 28.0, 11),
+]
+
+
+@pytest.mark.parametrize(("ship", "knots", "seed"), KEPT_JIB_HOURS)
+def test_a_jib_kept_at_its_limit_is_taken_in_by_the_captain_before_it_goes(ship, knots, seed):
+    """Package 125, D (the lead's list of 2026-11-27, item 2): the jib `shorten sail` leaves on
+    her, carried at its limit, is taken in by the game's own captain on passage in the hour after,
+    the wind rising twelve knots: by his own next `shorten sail`, or at its strain's line ("Jib
+    straining at the bolt-ropes: take in the jib."). It never blows out (at 1.8 of its rating; it
+    was at 0.85 to 1.35 at the most, measured). Old: the jib taken in by the first
+    `shorten sail`."""
+    from freesail import units
+    from freesail.physics import strain
+
+    sc = Scenario(
+        start_time=datetime(1805, 6, 12, 10, 0),
+        wind_from_deg=0.0,
+        wind_speed_kn=knots,
+        ship_heading_deg=292.5,
+        ship_speed_kn=4.0,
+        position={"lat_deg": 48.5, "lon_deg": -7.5},
+        region="channel-west",
+        ports=["falmouth", "plymouth", "brest"],
+    )
+    w = make_world(seed, f"data/ships/{ship}.yaml", sc)
+    w.submit("set plain sail")
+    w.submit("brace sharp up on the starboard tack")
+    for limit in (4000, 600):
+        for _ in range(limit):
+            if not getattr(w.ship.extra.get("evolutions"), "instances", None):
+                break
+            w.tick()
+        if limit == 4000:
+            w.submit("trim sails")
+    w.run(60)
+    reply = w.submit("shorten sail")
+    assert "The jib is left on her" in reply.text, reply.text
+    w.captain.set_intent("passage to 49 30 N 7 30 W")
+    jib = w.ship.sails["jib"]
+    n, most, in_at = len(w.log), 0.0, None
+    for i in range(3600):
+        if i % 60 == 0:
+            w.wind.follow(w.wind.direction_from, units.knots_to_ms(knots + 12.0 * i / 3600.0))
+        w.tick()
+        if jib.is_set:
+            most = max(most, jib.load_kn / jib.effective_cloth_rating_kn)
+        elif in_at is None:
+            in_at = i
+    assert in_at is not None and not jib.is_set
+    assert most < strain.BLOW_OUT_RATIO, most
+    lines = [e for e in w.log[n:] if e.subject == "jib"]
+    assert not [e.text for e in lines if e.kind == "sail.blown_out"]
+    by_him = [e.text for e in w.log[n:] if e.text.startswith("By the captain")]
+    assert any("shortening sail" in t or "taking in the jib" in t for t in by_him), by_him
+
+
+def test_a_jib_kept_at_its_limit_on_a_players_ship_is_taken_in_by_the_hands_at_its_dire_line():
+    """Package 125, D (the lead's ruling on the reader's finding of 2026-11-28): on a ship whose
+    captain gives no judgements (a player's ship), a jib `shorten sail` left on her is seen
+    through by the order's hands. Its strain's lesser lines after it is kept are the player's
+    warning, and nothing is done; at its first dire line it is taken in and the log says so:
+    "Taking in the jib before it goes: she will gripe without it." Under a captain who
+    commands, the hands leave it to him. The lines are the strain state's own
+    (`physics.strain`), stamped here as the strain would stamp them. Old (1b6a90a1): taken in
+    at its second line, which cost the corvette three tacks in a long shortening."""
+    from freesail.orders import storm
+    from freesail.physics.strain import strain_state
+
+    said = "Taking in the jib before it goes: she will gripe without it."
+
+    def kept_world():
+        w = world_at(49.5, -5.5, ship=FRIGATE)
+        w.submit("set the jib")
+        w.run(120)
+        jib = w.ship.sails["jib"]
+        assert jib.is_set and not w.captain.commands
+        storm.keep_jibs(w.ship, [jib])
+        return w, jib, strain_state(w.ship)
+
+    def line(st, dire=False):
+        st.last_warning_s["jib"] = st.elapsed_s
+        if dire:
+            st.__dict__.setdefault("last_dire_s", {})["jib"] = st.elapsed_s
+
+    w, jib, st = kept_world()
+    for _ in range(3):
+        line(st)
+        w.run(5)
+    assert jib.is_set and not [e for e in w.log if e.kind == "sail.kept_jib"]  # the warning
+    line(st, dire=True)
+    w.tick()
+    taken = [e.text for e in w.log if e.kind == "sail.kept_jib"]
+    assert taken == [said], taken
+    w.run(120)
+    assert not jib.is_set and storm.KEPT not in w.ship.extra and storm.SEEN not in w.ship.extra
+
+    w, jib, st = kept_world()
+    line(st, dire=True)
+    w.tick()
+    assert [e.text for e in w.log if e.kind == "sail.kept_jib"] == [said]  # its first line dire
+
+    w, jib, st = kept_world()
+    cap, _given = _on_a_leg(w, "beating")
+    assert cap.commands
+    line(st)
+    w.tick()
+    line(st, dire=True)
+    w.tick()
+    assert jib.is_set and not [e for e in w.log if e.kind == "sail.kept_jib"]  # his to take in
+
+
+def _kept_jib_world():
+    """The frigate as a player's ship with her jib set and kept by `shorten sail`'s rule D, and
+    her strain state, for the hands' pins below."""
+    from freesail.orders import storm
+    from freesail.physics.strain import strain_state
+
+    w = world_at(49.5, -5.5, ship=FRIGATE)
+    w.submit("set the jib")
+    w.run(120)
+    jib = w.ship.sails["jib"]
+    assert jib.is_set and not w.captain.commands
+    storm.keep_jibs(w.ship, [jib])
+    return w, jib, strain_state(w.ship)
+
+
+def _dire_line(st, sid="jib"):
+    """A dire strain line on the sail, stamped as `physics.strain` stamps one."""
+    st.last_warning_s[sid] = st.elapsed_s
+    st.__dict__.setdefault("last_dire_s", {})[sid] = st.elapsed_s
+
+
+def _jib_lines(w, n0=0):
+    return [e.text for e in w.log[n0:] if e.kind == "sail.kept_jib"]
+
+
+def _jib_work(w):
+    return [i for i in w.ship.extra["evolutions"].instances if i.subject_id == "jib"]
+
+
+def test_a_kept_jibs_take_in_that_waits_for_hands_is_said_to_wait_and_is_seen_through():
+    """Package 125, D (the lead's list of 2026-11-28, 09:35, (1), the reader's case: the frigate
+    in 25 knots at seed 11, her jib's dire line come while a wear was in hand). The hands' take
+    in that must wait for hands is not yet a taking in, and the line says so, as the storm
+    canvas's does (the lead's ruling (13)(v)): "The jib is to be taken in before it goes: she
+    will gripe without it.", the runner's own line saying why it waits. The jib is watched till
+    it is in: a second dire line while it waits is said once, and no second take in is
+    given. Old (4d264cef): "Taking in the jib" in the same second as "Not hands enough on deck
+    to take in the jib", and the next dire line unsaid."""
+    from freesail.orders import storm
+
+    waits = "The jib is to be taken in before it goes: she will gripe without it."
+    w, jib, st = _kept_jib_world()
+    w.submit("wear ship")
+    w.run(3)
+    n0 = len(w.log)
+    _dire_line(st)
+    w.tick()
+    assert _jib_lines(w, n0) == [waits]
+    assert any(
+        e.kind == "evolution.waiting" and "Not hands enough on deck to take in the jib" in e.text
+        for e in w.log[n0:]
+    )
+    work = _jib_work(w)
+    assert len(work) == 1 and work[0].waiting_for == "hands"
+    w.run(10)
+    assert _jib_lines(w, n0) == [waits]  # one line a dire line, never one a tick
+    _dire_line(st)
+    w.tick()
+    assert _jib_lines(w, n0) == [waits, waits] and _jib_work(w) == work  # no second take in
+    w.run(900)
+    assert not jib.is_set and storm.KEPT not in w.ship.extra and storm.SEEN not in w.ship.extra
+    assert any(e.kind == "sail.taken_in" and "jib" in e.text for e in w.log[n0:])
+
+
+def test_a_kept_jibs_take_in_belayed_is_taken_up_again_at_its_next_dire_line():
+    """Package 125, D (the lead's list of 2026-11-28, 09:35, (1)): a take in by the hands that
+    is belayed leaves the jib set and still watched, and at its next dire line the hands take
+    it in again; held by a wear's belay it is "to be taken in", the runner's held work taking
+    it up after the wear. Old (4d264cef): the watch dropped as the order was given, and a jib
+    whose take in was belayed was never taken in again."""
+    from freesail.orders import storm
+
+    said = "Taking in the jib before it goes: she will gripe without it."
+    w, jib, st = _kept_jib_world()
+    _dire_line(st)
+    w.tick()
+    assert _jib_lines(w) == [said] and len(_jib_work(w)) == 1
+    w.submit("belay that")
+    w.run(10)
+    assert jib.is_set and not _jib_work(w) and storm.SEEN in w.ship.extra
+    assert _jib_lines(w) == [said]
+    _dire_line(st)
+    w.tick()
+    assert _jib_lines(w) == [said, said] and len(_jib_work(w)) == 1
+    w.run(120)
+    assert not jib.is_set and storm.KEPT not in w.ship.extra
+
+    w, jib, st = _kept_jib_world()
+    _dire_line(st)
+    w.tick()
+    w.submit("wear ship")
+    w.run(10)
+    work = _jib_work(w)
+    assert jib.is_set and len(work) == 1 and work[0].paused  # held by the wear's belay
+    _dire_line(st)
+    w.tick()
+    assert _jib_lines(w) == [
+        said,
+        "The jib is to be taken in before it goes: she will gripe without it.",
+    ]
+    assert _jib_work(w) == work
+    w.run(900)
+    assert not jib.is_set and storm.KEPT not in w.ship.extra
+
+
+# the hours above where the kept jib comes to its dire line on a player's ship, measured: the
+# others' stands all hour under it (1.19 and 1.2 of its rating at the most), its line said
+KEPT_JIB_DIRE = {("brig", 35.0, 7), ("razee-44", 28.0, 11)}
+
+
+@pytest.mark.parametrize(("ship", "knots", "seed"), KEPT_JIB_HOURS)
+def test_a_jib_kept_at_its_limit_on_a_players_ship_is_taken_in_before_it_goes(ship, knots, seed):
+    """Package 125, D (the lead's ruling on the reader's finding of 2026-11-28): the hour in
+    rising wind of the test above, the ship a player's (no intent): the jib `shorten sail` left
+    on her is taken in by the hands at its strain's first dire line ("Taking in the jib before
+    it goes: she will gripe without it.") where it comes to it, and stands under it, its line
+    said, where it does not; it never blows out. Old (b5ddfa6a): it stood all hour
+    at 1.19 to 1.73 of its rating, its line said every ten minutes, and the brig's in 35 knots
+    at seed 7 blew out at 1596 s."""
+    from freesail import units
+    from freesail.physics import strain
+
+    sc = Scenario(
+        start_time=datetime(1805, 6, 12, 10, 0),
+        wind_from_deg=0.0,
+        wind_speed_kn=knots,
+        ship_heading_deg=292.5,
+        ship_speed_kn=4.0,
+        position={"lat_deg": 48.5, "lon_deg": -7.5},
+        region="channel-west",
+        ports=["falmouth", "plymouth", "brest"],
+    )
+    w = make_world(seed, f"data/ships/{ship}.yaml", sc)
+    w.submit("set plain sail")
+    w.submit("brace sharp up on the starboard tack")
+    for limit in (4000, 600):
+        for _ in range(limit):
+            if not getattr(w.ship.extra.get("evolutions"), "instances", None):
+                break
+            w.tick()
+        if limit == 4000:
+            w.submit("trim sails")
+    w.run(60)
+    reply = w.submit("shorten sail")
+    assert "The jib is left on her" in reply.text, reply.text
+    assert not w.captain.commands
+    jib = w.ship.sails["jib"]
+    n, most, in_at = len(w.log), 0.0, None
+    for i in range(3600):
+        if i % 60 == 0:
+            w.wind.follow(w.wind.direction_from, units.knots_to_ms(knots + 12.0 * i / 3600.0))
+        w.tick()
+        if jib.is_set:
+            most = max(most, jib.load_kn / jib.effective_cloth_rating_kn)
+        elif in_at is None:
+            in_at = i
+    assert most < strain.BLOW_OUT_RATIO, most
+    lines = [e for e in w.log[n:] if e.subject == "jib"]
+    assert not [e.text for e in lines if e.kind == "sail.blown_out"]
+    hands = [e.text for e in lines if e.kind == "sail.kept_jib"]
+    if (ship, knots, seed) in KEPT_JIB_DIRE:
+        assert in_at is not None and not jib.is_set
+        assert hands == ["Taking in the jib before it goes: she will gripe without it."], hands
+    else:
+        assert in_at is None and most <= strain.CARRY_AWAY_RATIO and hands == [], (most, hands)
+        assert [e for e in lines if e.text == "Jib straining at the bolt-ropes: take in the jib."]
+
+
 def test_the_gale_books_mending_the_head_sails_in_and_the_luggers_storm_lug():
     """Package 58b, item 5 (57's gale trial): a head sail straining at its bolt-ropes in a
     wind over the shorten-sail line is taken in (the fore topmast staysail split in the
