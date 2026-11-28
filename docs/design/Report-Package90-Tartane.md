@@ -114,9 +114,17 @@ the engine's fill-away for whole-lateen hulls, and the viewer's V3 and V4.
 stands puts her topsail's foot 3 pieds over the great lateen's slings by her module's cut, 1.03 m
 by her file's rounding. The clearance and the tréou's 1 pied are now pinned in her truths.
 
+**The engine's served step, merged (§22).** `041d0f6` merges `…/pkg-90` at 202e3e57, with no
+file in conflict. Her rows now stand in the served step's two guards, which hold both ways. On her
+committed files, `set the treou` takes her great lateen in first, and she never stands under both.
+Truths 7-683, 7-684 and 7-685 are written. 7-687 waits on the engine's data and 7-689 on the
+lead's band. `trim sails` on the bad hand takes her aback, which is the engine's to judge. On my
+head 2 fail, her beak's. My hash still waits on the engine's successor and the viewer's V3 and V4.
+
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
-merges it at 8a27d9b1, and §18's base is that merge. Nothing was rebased or forced.
+merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202e3e57, and
+§22's base is that merge. Nothing was rebased or forced.
 
 ## 1. The commits
 
@@ -132,6 +140,8 @@ merges it at 8a27d9b1, and §18's base is that merge. Nothing was rebased or for
 | her topsail's sheets on the rail, and the counts that grow by her files (§18.3) | `1908b66bdafd5ba8e47731e941ceb9b64bef179e` | `tests/test_view_geometry.py`; `tests/test_diana.py`; `tests/test_the_ship_herself.py`; `docs/dev/TuningNotes.md` |
 | the primer's tiller clause, its case, and 7-695's slow row (§19) | `a7c177bfdddbb8079426a3dc5ac61f8a95eda362` | `docs/primer/02-the-wind-and-the-points-of-sail.md` (widened to me, the lead's nudge 104); `tests/test_helm_kind.py`; `tests/conftest.py` (widened to me, the same); `docs/dev/TuningNotes.md` |
 | her topsail's clearance pinned (§21) | `524a3be92f7430268ad21bc7d8e1bc5193fb1638` | `tests/test_tartane.py`; `docs/dev/TuningNotes.md` |
+| the merge of `…/pkg-90` at 202e3e57 (§22) | `041d0f637b4b20b5ef0648b16219758c0d37d082` | none in conflict |
+| her rows in the served step's guards, her tréou's order, four of her truths (§22) | `c228bda917ad8e69a1a37945cf1d74a5f0b0ac20` | `tests/test_yard_level.py`; `tests/test_boat_towed.py`; `tests/test_tartane.py`; `docs/dev/TuningNotes.md` |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -1762,3 +1772,126 @@ cases. Ruff is clean, and the files are LF only.
 **Noted, the engine's next hash, before mine:** a belayed lateen taking-in let the tréou go up
 beside it. The engine mends that, with a truth that she never stands under both. It joins §19.4's
 list: her tréou's order and its proof are read again against it.
+
+## 22. The engine's served step merged: her tréou's order, her rows, and four of her truths
+
+The coordinating session's news of nudge 106: the engine's served step is on the trunk at
+78964d85, and `…/pkg-90` is the trunk itself at 202e3e57. The lead reads §21 as closing the
+topsail's question, and will look at the pin with my hash. I may merge now and build what the
+served step unblocks. My hash still waits on the engine's successor (the fill-away's cast for
+whole-lateen hulls, the tow's belay words, the tréou through a belay with its truth) and on the
+viewer's V3 and V4 (her beak's `levelRoot`).
+
+| What | Commit | Files |
+|---|---|---|
+| the merge of `…/pkg-90` at 202e3e57 | `041d0f6` | none in conflict |
+| her rows in the served step's guards, her tréou's order, truth 7-688 measured again, truths 7-683 to 7-685 | `c228bda` | `tests/test_yard_level.py` and `tests/test_boat_towed.py` (her rows); `tests/test_tartane.py`; `docs/dev/TuningNotes.md` |
+| this section | the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
+
+**The merge** brought the served step, package 125 and the viewer's three rules, 62 commits, with
+no file in conflict. Her ship files are byte for byte through the generator.
+
+### 22.1 Her rows in the served step's guards
+
+Two of its guards were written while no committed file towed a boat or carried a whole lateen.
+On her files they failed, four cases. Each now holds both ways, renamed, old beside new in
+TuningNotes:
+
+| Guard | Old | New |
+|---|---|---|
+| `tests/test_yard_level.py`, the sails that stand apart (`scripts.stands_apart`) | `..._and_no_sail_of_todays_files_does`: no committed file's sail, 23 ships with the four probes | `..._on_her_files_and_no_other_sail_does`: 25 ships; on her two files the great lateen and the tréou stand apart, each of the other, and so do her bouffette and the tréou (`APART_ON_FILE`) |
+| `tests/test_boat_towed.py`, what is served of a towed boat | `test_no_committed_file_is_served_a_towed_boat_or_a_lateen_shifting` | `test_a_committed_file_is_served_a_towed_boat_only_where_it_tows_and_no_lateen_shifting`: her two files are served her boat in tow, on her graph and her snapshot (`SERVED_IN_TOW`); no file `shifting` at rest |
+
+**Her bouffette apart from the tréou** is the rule read right. Her file bends the bouffette to
+the great lateen's yard in the great sail's place in a blow (Lescallier pp. 394-395), so that
+yard would stand in the tréou's canvas with either sail. Read by the served step's mended foot,
+the tréou's foot is 2.14 m over her deck, under the great yard at 8.31 m, and her topsail's is
+9.34, clear above it.
+
+### 22.2 Her tréou's order, on her files
+
+The served step proved its order on the tartane probe, built at her old cut. On her committed
+files, by the wind at 292.5 in 15 kn, plain sail set 600 s (new,
+`test_set_the_treou_takes_her_great_lateen_in_first_and_she_never_stands_under_both`):
+
+| | `set the treou` | `set the mainsail` after it |
+|---|---|---|
+| the guarda-costa | the great lateen brailed up at 97 s, the tréou set flying at 266 | the tréou sent down at 113, the great lateen set at 161 |
+| the trader | her great lateen still going up at 600 s, her watch setting plain sail in turn: its setting belayed at 1 s, the tréou set flying at 138 | the tréou sent down at 92, the great lateen set at 232 |
+
+She never stands under both, and each line is pinned. The engine's lines call her tréou "the
+square sail". That is her file's first plain alias, in her design's order (Tar-D §4.4: "square
+sail", "the treou", "the tréou"), so "Set the square sail, flying." Putting "tréou" first would
+make the lines say "the tréou". It is one line in her module, for the lead to choose.
+
+**Truth 7-688** is measured again, its road unchanged. Dead before 15 kn: 4.33 kn under plain
+sail, 4.03 with the great lateen in, 4.57 with the tréou set (old 4.69, 4.35 and 4.86, on the
+old cut, the tréou 81 m²). `set the treou` straight from plain sail, which now takes the great
+lateen in first, gives 4.58.
+
+### 22.3 Her waiting truths, against the steps merged
+
+| Truth | Measured (seed 7) | Now |
+|---|---|---|
+| 7-683 (T-3), tack and wear, her lateens shifted | by the wind on the starboard tack in 15 kn, the trader tacks in 601 s and wears in 547, the guarda-costa in 363 and 442; her lateens shifted to the new lee each time; `put her about` wears her in 25 kn (636 s) and tacks her in 15 | **written**: the roads and the sides. The times are recorded, not asserted: her design's band against the cutter's 106 and 458 s is the lead's to set, and her tack is three to six times the cutter's |
+| 7-684 (T-4), the bad hand and `shift the mainsail` | after `tack ship and leave the lateens`, untrimmed on the bad hand, 3.96 kn at 67.5 off; `shift the mainsail` takes 564 s, then 4.19 kn: 5.5% less on the bad hand, her design's probe figure | **written** |
+| 7-685 (T-5), hove to within truth 12's band | under plain sail in 15 kn: 1.14 kn at +300 s, then 60.0 to 60.1 degrees off at 1.15 kn on the trader's starboard tack, 59.6 at 1.16 on the guarda-costa's larboard; hove to, never aback | **written** |
+| 7-687 (T-7), her watch calls all hands for her great sail | her watch sets it with five hands ("Only five hands to the mainsail; there are no more on deck.") and calls no one. `set_lateen` asks ten hands and has no `too_few` | **waits** on the engine's data: `too_few: all hands` on a whole lateen's set, as the settee's (ruling 1 of 2026-11-10), or the lead's word that she sets it short-handed |
+| 7-689 (T-9), taken aback | the wind shifted 8 points through her bow under plain sail: her great yard at 0.40, 0.71, 1.34 and 2.00 of its rating in 15, 22, 28 and 35 kn, her main 0.14 to 0.67. Warned "working" at 28 and "bending like a whip ... she will carry it away" at 35; nothing carried away in 120 s | **waits** on the lead: 15 kn holds the design's "under 0.5", but 28 and 35 kn are a third and a half over its "about 1" and "about 1.4" (JUDGEMENT) |
+| 7-682 (T-2), 7-686 (T-6) | not measured again | **wait** on A8, the lateen row tuned, after the xebec's merge |
+
+Each written truth takes 2.8 to 3.7 s in the fast tier on c228bda, under the threshold (§22.6).
+
+### 22.4 Found, for the lead and the engine
+
+- **`trim sails` on the bad hand takes her aback.** Left on the bad hand and trimmed every two
+  minutes, she was taken aback three times in fifteen minutes ("Taken aback: the sails pressed
+  against the masts and she lost her way.") and came across the wind. Untrimmed she held her
+  course there, at 3.96 kn. So the trim's sheeting of a whole lateen on the bad hand presses it
+  on its mast. That is the engine's trim, not her file.
+- **7-687 and 7-689** above: the engine's data for one, and the lead's band for the other.
+- **Her tack's time:** 601 s for the trader. Both yards are passed round their masts by a small
+  company, so it may be the period's way (her design: lateen hulls often wore), or a band for the
+  lead to set.
+
+### 22.5 What the owed list keeps, for her hash
+
+- after the engine's successor: the fill-away's cast, proven on her in the four roads by night
+  (§19.2's table its base) and from rest on the eight points, in gusts and steady, by the
+  primer's orders, with her wear and her tack; the tow's words, read again against her boat's
+  note; and the tréou through a belay, read again against §22.2's lines;
+- after V3 and V4: her `LEVEL_ROOT_M` row to (2.85, 3.67, 2.85), declared, and her beak's cases
+  run (§20);
+- 7-687, 7-689 and their bands, as the lead and the engine rule; 7-682 and 7-686 after A8;
+- then `…/pkg-90` merged again, the fast tier against its base, and her hash.
+
+### 22.6 The tests, on c228bda
+
+- **The base: the fast tier whole on the merge, 041d0f6**, in §13.3's six chunks, the truths'
+  list taken again by collecting the fast tier (371 ids). **9,762 tests: 9,746 passed, 7 failed,
+  9 skipped and xfailed.** Six are on her two files:
+  - the served step's two guards (§22.1), two cases each;
+  - her beak's two (§20), which wait on V3 and V4.
+
+  The seventh is truth 7-284, a wall-clock truth (0.023 s against 1.25 × 0.012 s). It ran while
+  my probes were running beside it, and it passed on the head.
+- **The fast tier whole on c228bda**, the same chunks, compared test by test with the base:
+  - **9,770 tests: 9,759 passed, 2 failed, 9 skipped and xfailed.**
+  - 23 node ids left and 31 are new, all of the new passing. They are the two guards renamed (21
+    cases and 2) and her eight new proofs: the tréou's order (2), 7-683 (3), 7-684 (1) and 7-685
+    (2).
+  - 1 went from failed to passed: truth 7-284. None went from passed to failed.
+  - The 2 that failed are her beak's (§20).
+  - No new test takes 5 s or more. The slowest is the stand-apart guard at 4.75 s, the same as
+    its old name took on the base (4.1 and 4.75). Her truths take 2.8 to 3.7 s, and the tréou's
+    order 1.4 and 1.6.
+- **The harbour and browser tests:** the fast tier's 48 passed on the base and on c228bda.
+  The slow tier's 18, the list §11 ran, passed on c228bda.
+- **The slow tier of her files, on c228bda:** `--slow tests/test_tartane.py tests/test_probes_90.py`
+  and her four anchorage cases: **136 passed**, which is §21's 128 and her eight new.
+- **At this step's end:**
+  - `python tools/gen_ships.py <scratch>` gave all twenty-one files byte for byte as committed;
+  - ruff is clean;
+  - every file is LF only;
+  - no line I added is over 100 characters;
+  - no added line names a model or its maker. The merge's message writes the package's branch.
