@@ -584,12 +584,12 @@ aliases:
   main yard: main.lateen_yard
   the antenna: main.lateen_yard
   lateen yard: main.lateen_yard
-  square sail: main.treou
-  the square sail: main.treou
   treou: main.treou
   the treou: main.treou
   tréou: main.treou
   the tréou: main.treou
+  square sail: main.treou
+  the square sail: main.treou
   topsail: main.topsail
   the topsail: main.topsail
   bouffette: main.bouffette

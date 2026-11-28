@@ -1505,12 +1505,15 @@ def groups_and_aliases(b) -> None:
         ("main yard", "main.lateen_yard"),
         ("the antenna", "main.lateen_yard"),
         ("lateen yard", "main.lateen_yard"),
-        ("square sail", "main.treou"),
-        ("the square sail", "main.treou"),
+        # her tréou named in the lines as the order is typed, "Set the treou, flying.", the
+        # accent left to the primer and "square sail" what it is (the lead's nudge 108, item 1;
+        # old: "square sail" first, "Set the square sail, flying.")
         ("treou", "main.treou"),
         ("the treou", "main.treou"),
         ("tréou", "main.treou"),
         ("the tréou", "main.treou"),
+        ("square sail", "main.treou"),
+        ("the square sail", "main.treou"),
         ("topsail", "main.topsail"),
         ("the topsail", "main.topsail"),
         ("bouffette", "main.bouffette"),

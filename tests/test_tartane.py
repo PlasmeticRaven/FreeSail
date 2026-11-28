@@ -7,15 +7,15 @@ it alone, before the polacre's and the xebec's rigs are written).
 
 Her truths, 7-681 to 7-689 (Tar-D §13's T-1 to T-9), are written here under their numbers where
 they hold on the tree as it stands, each a state: 7-681 (T-1), 7-683 (T-3, her tack and wear, her
-lateens shifted; over 22 knots she wears), 7-684 (T-4, the bad hand and `shift the mainsail`),
-7-685 (T-5, hove to within truth 12's band) and 7-688 (T-8); and 7-695, from the spare, her watch
-by night (the lead's nudge 38, question 4). The others stay drafted in her design's §13: 7-682
-(T-2, a point nearer the wind than a square-rigger) and 7-686 (T-6, the gale) wait on A8, which
-tunes the lateen row; 7-687 (T-7, her great sail's all-hands call) on the engine's `set_lateen`,
-which asks ten hands and calls none (her report §22); and 7-689 (T-9, taken aback) on the lead's
-band, her great yard measured at 0.40, 1.34 and 2.00 of its rating aback in 15, 28 and 35 knots
-against the design's under 0.5, about 1 and about 1.4 (her report §22). Old (before the engine's
-steps merged): 7-681 and 7-688 alone written, 7-683 to 7-685 waiting.
+lateens shifted, her times in bands; over 22 knots she wears), 7-684 (T-4, the bad hand and `shift
+the mainsail`), 7-685 (T-5, hove to within truth 12's band), 7-688 (T-8) and 7-689 (T-9, taken
+aback, pinned to the measure in bands: the lead's nudge 108, item 4); and 7-695, from the spare,
+her watch by night (the lead's nudge 38, question 4). The others stay drafted in her design's §13:
+7-682 (T-2, a point nearer the wind than a square-rigger) and 7-686 (T-6, the gale) wait on A8,
+which tunes the lateen row; 7-687 (T-7, her great sail's all-hands call) on the engine's
+`set_lateen`, which is to call all hands when the watch is too few (the lead's nudge 108, item 3).
+Old: 7-689 waiting on the lead's band (her report §22); before the engine's steps merged, 7-681
+and 7-688 alone written, 7-683 to 7-685 waiting.
 
 `lateen.py` is pure: it imports nothing of the generator or the game, has no `build` and is
 named by no `SHIP_MODULES` row. Its cut is a whole lateen's (docs/design/Design-Ship-Tartane.md
@@ -604,7 +604,8 @@ def test_truth_7_688_before_the_wind_the_treou_set_adds_way_the_great_lateen_tak
 
 # Her tréou's order and its way back (the engine's served step, `scripts.stands_apart` and
 # `verbs._taken_in_first`), on her files by the wind at 292.5 in 15 kn, seed 7: the seconds from
-# the order, each line of the two sails' work
+# the order, each line of the two sails' work. The tréou is named "the treou" in them, as the
+# order is typed (the lead's nudge 108, item 1; old: "the square sail", the seconds the same)
 TREOU_ORDER = {
     GUARD: (
         [
@@ -612,12 +613,12 @@ TREOU_ORDER = {
             (
                 1,
                 "evolution.waiting",
-                "The mainsail taken in first, for the square sail does not stand with it on her "
-                "mast; the square sail is set when it is in.",
+                "The mainsail taken in first, for the treou does not stand with it on her mast; "
+                "the treou is set when it is in.",
             ),
             (97, "sail.taken_in", "Took in the mainsail; brailed up to its yard."),
-            (97, "evolution.started", "Hands to the square sail halyard; sway up the yard."),
-            (266, "sail.set", "Set the square sail, flying."),
+            (97, "evolution.started", "Hands to the treou halyard; sway up the yard."),
+            (266, "sail.set", "Set the treou, flying."),
         ],
         [113, 161],
     ),
@@ -626,8 +627,8 @@ TREOU_ORDER = {
     HER: (
         [
             (1, "work.belayed", "Belayed setting the mainsail; the mainsail left furled."),
-            (1, "evolution.started", "Hands to the square sail halyard; sway up the yard."),
-            (138, "sail.set", "Set the square sail, flying."),
+            (1, "evolution.started", "Hands to the treou halyard; sway up the yard."),
+            (138, "sail.set", "Set the treou, flying."),
         ],
         [92, 232],
     ),
@@ -648,7 +649,7 @@ def _her_two_sails(w, order: str, seconds: int) -> tuple[list[tuple[int, str, st
     return [
         (e.tick - t0, e.kind, e.text)
         for e in w.log.all()[n0:]
-        if e.kind in kinds and ("mainsail" in e.text or "square sail" in e.text)
+        if e.kind in kinds and ("mainsail" in e.text or "treou" in e.text)
     ], both
 
 
@@ -686,10 +687,10 @@ def test_set_the_treou_takes_her_great_lateen_in_first_and_she_never_stands_unde
     assert lines[1] == (
         1,
         "evolution.waiting",
-        "The square sail taken in first, for the mainsail does not stand with it on her mast; the "
+        "The treou taken in first, for the mainsail does not stand with it on her mast; the "
         "mainsail is set when it is in.",
     )
-    assert lines[2][2] == "Took in the square sail; sent down on deck with its yard."
+    assert lines[2][2] == "Took in the treou; sent down on deck with its yard."
     assert (sails["main.lateen"].state, sails["main.treou"].state) == (
         SailState.SET,
         SailState.FURLED,
@@ -733,26 +734,48 @@ def test_truth_7_685_hove_to_she_lies_within_truth_12s_band(path, heading, tack)
     assert events(w, "ship.aback", after=start) == []
 
 
+# Truth 7-683's times, seed 7, by the wind on the starboard tack under plain sail: the seconds
+# from the order to "Tacked" or "Wore ship", accepted as what she does and pinned a sixth either
+# way about the measure (JUDGEMENT, the lead's nudge 108, item 2: passing both yards round their
+# masts with a small company is slow work; she may stand on upon the bad hand instead, 7-684).
+# Of each, the turn (to her head yards swung in stays, to the wind aft in wearing), the shifting
+# (the trader's yards one after the other, the main first, the guarda-costa's together) and, the
+# guarda-costa's, her way gathered and her course steadied on after it (her report §23):
+# the trader tack 94 + 507, wear 50 + 497, put about in 25 kn 36 + 600; the guarda-costa tack
+# 94 + 269, wear 50 + 262 + 130, put about 36 + 311 + 176
+TACK_AND_WEAR_S = {
+    (HER, "tack ship"): 601,
+    (HER, "wear ship"): 547,
+    (HER, "put her about"): 636,
+    (GUARD, "tack ship"): 363,
+    (GUARD, "wear ship"): 442,
+    (GUARD, "put her about"): 523,
+}
+
+
 @pytest.mark.parametrize(
-    "order, wind_kn, done",
-    [("tack ship", 15.0, "ship.tacked"), ("wear ship", 15.0, "ship.wore"),
-     ("put her about", 25.0, "ship.wore")],
-    ids=["tack", "wear", "put-her-about-in-25"],
+    "path, order, wind_kn, done",
+    [(HER, "tack ship", 15.0, "ship.tacked"), (HER, "wear ship", 15.0, "ship.wore"),
+     (HER, "put her about", 25.0, "ship.wore"), (GUARD, "tack ship", 15.0, "ship.tacked"),
+     (GUARD, "wear ship", 15.0, "ship.wore"), (GUARD, "put her about", 25.0, "ship.wore")],
+    ids=["tack", "wear", "put-her-about-in-25", "guarda-costa-tack", "guarda-costa-wear",
+         "guarda-costa-put-her-about-in-25"],
 )  # fmt: skip
 def test_truth_7_683_she_tacks_and_wears_her_lateens_shifted_and_over_22_knots_she_wears(
-    order, wind_kn, done
+    path, order, wind_kn, done
 ):
     """T-3 (Tar-D §13; the owner's answer to question 3; Lescallier p. 378; Forfait p. 119): by
     the wind on the starboard tack under plain sail, `tack ship` tacks her and `wear ship` wears
     her, and by her practice each of her lateens is shifted round its mast to the new lee side,
     so that after it neither lies against its mast; `put her about` over 22 knots wears her, the
-    road that chooses (with "and leave the lateens" each lies on the bad hand: 7-684). Measured,
-    not asserted (seed 7; the band against the cutter's 106 s and 458 s is the lead's to rule):
-    the trader tacks in 601 s and wears in 547 in 15 kn, and puts about by wearing in 636 s in
-    25; the guarda-costa, her thirty-four, tacks in 363 s and wears in 442."""
+    road that chooses (with "and leave the lateens" each lies on the bad hand: 7-684). Her times
+    are pinned in bands, a sixth either way about the measure (`TACK_AND_WEAR_S`; JUDGEMENT, the
+    lead's nudge 108; old: measured, not asserted, and the guarda-costa not run): the trader
+    tacks in 601 s and wears in 547 in 15 kn, and puts about by wearing in 636 s in 25; the
+    guarda-costa, her thirty-four, tacks in 363 s, wears in 442 and puts about in 523."""
     from tests.test_known_truths import make, settle
 
-    w = make(HER, 292.5, wind_kn, 5.0, seed=7)
+    w = make(path, 292.5, wind_kn, 5.0, seed=7)
     settle(
         w,
         ["call all hands", "set plain sail", "brace sharp up on the starboard tack"],
@@ -762,8 +785,10 @@ def test_truth_7_683_she_tacks_and_wears_her_lateens_shifted_and_over_22_knots_s
     start = w.clock.tick
     w.submit(order)
     w.run(900)
-    ends = [e.kind for e in w.log if e.tick >= start and e.kind in ("ship.tacked", "ship.wore")]
-    assert ends == [done]
+    ends = [e for e in w.log if e.tick >= start and e.kind in ("ship.tacked", "ship.wore")]
+    assert [e.kind for e in ends] == [done]
+    measured = TACK_AND_WEAR_S[(path, order)]
+    assert abs((ends[0].tick - start) - measured) <= measured / 6, ends[0].tick - start
     assert not [e for e in w.log if e.tick >= start and e.kind == "evolution.failed"]
     assert w.ship.dyn.tack == "larboard"
     sails = w.ship.sails
@@ -815,6 +840,77 @@ def test_truth_7_684_on_the_bad_hand_her_great_lateen_draws_less_and_shifting_it
 
 LIE_TO = 'standing order "lie to": when the true wind exceeds 10 knots then heave to'
 FILL = 'standing order "fill": when the true wind is below 8 knots then fill away'
+
+
+# Truth 7-689, seed 7, by the wind on the starboard tack under plain sail, the wind shifted 8
+# points through her bow at a stroke: within 120 s, her great yard's and her mainmast's greatest
+# loads over their ratings, pinned a tenth either way about the measure (the lead's nudge 108,
+# item 4), and the strain model's warnings for the great yard ("Main yard ..."), in turn: at 35
+# knots, paid off onto the bad hand, it is warned again at 48 s. Old: the design's JUDGEMENT,
+# under 0.5, about 1 and about 1.4 for the yard in 15, 28 and 35 knots.
+TAKEN_ABACK = {
+    15.0: (0.40, 0.14, []),
+    22.0: (0.71, 0.25, []),
+    28.0: (1.34, 0.45, ["working under the press of sail, the mainsail aback against the mast"]),
+    35.0: (
+        2.00,
+        0.67,
+        [
+            "bending like a whip, the mainsail aback against the mast",
+            "working under the press of sail, the mainsail lying on the mast",
+        ],
+    ),
+}
+
+
+@pytest.mark.parametrize("wind_kn", sorted(TAKEN_ABACK), ids=lambda kn: f"{kn:.0f}-kn")
+def test_truth_7_689_taken_aback_her_great_yard_strains_by_the_wind_and_nothing_carries_away(
+    wind_kn,
+):
+    """T-9 (Tar-D §13; Forfait pp. 119-120; Fincham p. 59; the owner's decision of 2026-11-18):
+    taken aback, the wind come round 8 points through her bow onto her great lateen's side, she
+    loses her way ("Taken aback: ...") and her great yard is pressed on its mast by the wind's
+    strength: 0.40, 0.71, 1.34 and 2.00 of its rating in 15, 22, 28 and 35 knots, her mainmast
+    0.14 to 0.67; the strain model warns "working" at 28 and "bending like a whip" at 35 (and,
+    paid off onto the bad hand, "working ... lying on the mast"), and nothing carries away in
+    120 s. The peak is in her first second aback, her way still on her:
+    at 35 knots the yard is over 1.5 of its rating for 10 s, where the model gives it a 0.7%
+    chance of carrying away, and held aback ten minutes it stands at 1.11 (her report §23)."""
+    from freesail.physics.strain import strain_state
+    from tests.test_known_truths import make, settle
+    from tests.test_lateen_whole import _shift_the_wind
+
+    w = make(HER, 292.5, wind_kn, 5.0, seed=7)
+    settle(
+        w,
+        ["call all hands", "set plain sail", "brace sharp up on the starboard tack"],
+        sail_wait=1800,
+        ticks=600,
+    )
+    ship = w.ship
+    great = ship.sails["main.lateen"]
+    yard, mast = ship.yard_of(great), ship.mast_of(great)
+    gone = list(strain_state(ship).carried_away)
+    start = w.clock.tick
+    _shift_the_wind(w, -8.0)
+    on_yard = on_mast = 0.0
+    for _ in range(120):
+        w.tick()
+        on_yard = max(on_yard, yard.load_kn / yard.rating_kn)
+        on_mast = max(on_mast, mast.load_kn / mast.rating_kn)
+    want_yard, want_mast, warned = TAKEN_ABACK[wind_kn]
+    assert abs(on_yard - want_yard) <= want_yard / 10, on_yard
+    assert abs(on_mast - want_mast) <= want_mast / 10, on_mast
+    said = [
+        e.text
+        for e in w.log
+        if e.tick >= start and e.kind == "strain.warning" and e.text.startswith("Main yard")
+    ]
+    assert len(said) == len(warned), said
+    assert all(words in text for words, text in zip(warned, said, strict=True)), said
+    assert [e.kind for e in w.log if e.tick >= start and e.kind == "ship.aback"] == ["ship.aback"]
+    assert strain_state(ship).carried_away == gone
+    assert not [sl.id for sl in ship.sails.values() if sl.wrecked]
 
 
 def test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands_called_if_too_few():

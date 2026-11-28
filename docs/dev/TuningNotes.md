@@ -41440,3 +41440,68 @@ first plain alias as her design lists it (Tar-D §4.4).
 **Found, for the engine:** on the bad hand, `trim sails` every 120 s takes her aback, three
 times in fifteen minutes ("Taken aback: the sails pressed against the masts and she lost her
 way."), and she comes across the wind. Untrimmed, she holds her course on the bad hand.
+
+### The lead's nudge 108: her tréou's name, 7-683's times in bands, 7-689 pinned (2026-11-28)
+
+**Pins moved, old beside new:**
+- her tréou named in the lines "the treou", as the order is typed (item 1). Her module's aliases
+  for it now run "treou", "the treou", "tréou", "the tréou", "square sail", "the square sail";
+  old: "square sail" and "the square sail" first. Her two ship files, through the generator, move
+  those two lines and nothing else. In `TREOU_ORDER` and the way back the lines read "Set the
+  treou, flying.", "Hands to the treou halyard; sway up the yard.", "The mainsail taken in first,
+  for the treou does not stand with it on her mast; the treou is set when it is in.", "The treou
+  taken in first, ..." and "Took in the treou; sent down on deck with its yard."; old: "the square
+  sail" in each, the seconds the same;
+- truth 7-683 (item 2): her times pinned a sixth either way about the measure (`TACK_AND_WEAR_S`,
+  JUDGEMENT), and the guarda-costa's three roads run beside the trader's; old: the times
+  measured, not asserted, and the guarda-costa not run;
+- truth 7-689 (item 4), new (`TAKEN_ABACK`): the great yard's and the mainmast's greatest loads
+  over their ratings a tenth either way, the great yard's warnings in turn, one `ship.aback` and
+  nothing carried away in 120 s; old: waiting on the lead's band, the design's JUDGEMENT under
+  0.5, about 1 and about 1.4 for the yard in 15, 28 and 35 kn.
+
+**7-683's times, seed 7, by the wind on the starboard tack under plain sail:** the turn (to her
+head yards swung in stays, her head through the wind at 37 s; to the wind aft in wearing), the
+shifting (the first yard begun to the last shifted), and after it her way gathered and her course
+steadied on:
+
+| | Order | Turn | Shifting | After | In all | Band |
+|---|---|---|---|---|---|---|
+| the trader | `tack ship`, 15 kn | 94 | 507: the great lateen 336, then the mizen 171 | 0 | 601 | 501 to 701 |
+| the trader | `wear ship`, 15 kn | 50 | 497: 327, then 170 | 0 | 547 | 456 to 638 |
+| the trader | `put her about`, 25 kn | 36 | 600: 391, then 209 | 0 | 636 | 530 to 742 |
+| the guarda-costa | `tack ship`, 15 kn | 94 | 269, together (the mizen done at 169) | 0 | 363 | 303 to 423 |
+| the guarda-costa | `wear ship`, 15 kn | 50 | 262, together (the mizen at 164) | 130 | 442 | 369 to 515 |
+| the guarda-costa | `put her about`, 25 kn | 36 | 311, together (the mizen at 196) | 176 | 523 | 436 to 610 |
+
+**7-689, seed 7, the wind shifted 8 points through her bow at a stroke** (`_shift_the_wind`), the
+trader under plain sail; the greatest load over the rating in 120 s, at her first second aback:
+
+| Wind | Great yard | Mainmast | The great yard's warnings | Aback | Carried away |
+|---|---|---|---|---|---|
+| 15 kn | 0.40 | 0.14 | none | at 10 s | nothing |
+| 22 kn | 0.71 | 0.25 | none | at 19 s | nothing |
+| 28 kn | 1.34 | 0.45 | "working ..., the mainsail aback against the mast" | at 10 s | nothing |
+| 35 kn | 2.00 | 0.67 | "bending like a whip ..."; at 48 s, paid off, "working ..., the mainsail lying on the mast" | at 10 s | nothing |
+
+**The measure with it** (item 4), in 35 kn, ten minutes from the shift; the strain model's chance
+of carrying away is `failure_probability` over each second's load:
+
+| | Greatest load over rating | Over 1.5 | Chance by 120 s | By 600 s | Carried away | Condition at 600 s |
+|---|---|---|---|---|---|---|
+| the tartane, left to herself (paid off by 60 s) | great yard 2.00, mizen yard 2.04 | 10 s, 11 s | 0.7%, 0.8% | the same | nothing | 99.4, 98.8 |
+| the tartane, held aback (the wind kept on her bow) | the same; then 1.11 and 1.10 for ten minutes | 10 s, 11 s | 0.7%, 0.8% | the same | nothing | 97.5, 97.6 |
+| the brig, left to herself | topsail yards 1.18 main, 1.11 fore; topgallant yards 2.78 | topgallants 189 s, 156 s | 6.8%, 6.1% | 17.2%, 10.7% | nothing | topgallant yards 89.2, 85.5 |
+| the brig, held aback | topsail yards 1.11; topgallant yards 2.78, then 1.43 | topgallants 42 s, 43 s | 5.6 to 5.7% | the same | nothing | 86.0, 81.0 |
+
+No yard stood at twice its rating for ten minutes: each was at twice for its first seconds, her
+way still on her. By the model's own rule a yard held at 2.0 carries away within 600 s with a
+chance of 0.70 (0.21 within 120 s).
+
+**Measured with it, T-9's other clauses:**
+- on the bad hand in 12 kn (`tack ship and leave the lateens`, tacked at 124 s), the board of
+  1,800 s after it: no part over 0.149 of its rating (the mizen yard), inside the design's fifth;
+- `tack ship` in 22 kn, by the wind on the starboard tack at 67.8 degrees off, is refused: "She is
+  not close-hauled; bring her by the wind before going about." That is `tack.yaml`'s check, her
+  apparent wind within 10 degrees of `close_hauled_apparent_angle`. In 15 kn it passes. It is the
+  engine's, for the lead.
