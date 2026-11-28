@@ -409,6 +409,38 @@ def is_whole_lateen(sail: Sail) -> bool:
     return sail.cls == "lateen" and bool(sail.dipping) and not sail.cut_at_mast
 
 
+# A sail standing: set or going up, drawing or about to (`stands_apart`'s); one in its gear, furled,
+# unbent or blown out stands not.
+STANDING_STATES = (SailState.SET, SailState.LOOSED, SailState.SHEETED, SailState.GOOSE_WINGED)
+
+
+def stands_apart(ship: Ship, sail: Sail) -> list[Sail]:
+    """The sails that cannot stand on her mast with this one (the lead's nudge 90; Forfait 1788
+    p. 124, the tartane's tréou and her great lateen): a lateen not cut at the mast and a square
+    sail on the same mast whose foot comes down past the lateen's yard, so that the yard stands
+    in its canvas. That square sail is the mast's course by the rule of yard levels, whose
+    lateens these are (`Ship._find_yard_levels`: her file's great lateen carries no `dipping`);
+    one whose foot is clear above the yard (her topsail) stands with it. Each of the other; []
+    on a ship with no such lateen, as is every committed file."""
+
+    def great(sl: Sail) -> bool:
+        return sl.cls == "lateen" and not sl.cut_at_mast
+
+    def apart(lateen: Sail, square: Sail) -> bool:
+        yard, sq_yard = ship.yard_of(lateen), ship.yard_of(square)
+        if yard is None or sq_yard is None or ship.mast_of(yard) is not ship.mast_of(sq_yard):
+            return False
+        foot = ship.square_foot_m(square)
+        return foot is not None and foot <= yard.height_m
+
+    if great(sail):
+        squares = [sl for sl in ship.sails.values() if sl.cls == "square"]
+        return [sl for sl in squares if apart(sail, sl)]
+    if sail.cls == "square":
+        return [sl for sl in ship.sails.values() if great(sl) and apart(sl, sail)]
+    return []
+
+
 def whole_lateens(ship: Ship) -> list[Sail]:
     """The whole lateens set (`is_whole_lateen`), by the ship's order: what a manoeuvre may shift
     round its mast, the stern and bow watches read against its mast, and a heave-to finds no
@@ -604,6 +636,20 @@ SETTEE_WORE_WORDS = (
 # and the wear's timings whole): the lugger's 90 s in a manoeuvre (`dip_s`) lengthened for a
 # yard of 15-17 m against her 10.3 m (judgement; Ext §5.5, E16).
 SETTEE_DIP_S = 120.0
+
+# The tack's "mainsail haul" a point on the bow while she keeps this share of the way she had at
+# "helm's a-lee"; under it, with the wind ahead (`TackScript._time_to_haul`). Read only for a ship
+# whose file says she is slack in stays (`ShipSpec.slack_in_stays`; the lead's ruling of
+# 2026-11-27); every other ship is hauled at the point.
+# JUDGEMENT, its ground the fleet's measure at the point (docs/design/Report-Package125.md §2):
+# every committed square-rigger keeps 0.48 to 0.58 of her way there and comes round; the light
+# corvette measured for the ships' package keeps 0.25 to 0.37, and hauled at the point her swung
+# after yards turn her back in a fresh breeze. Two fifths stands between them; 0.33 and 0.35 were
+# measured and do not serve (the report's §2.3).
+HAUL_WAY_FRACTION = 0.4
+# "With the wind ahead": her head within half a degree of the true wind, JUDGEMENT (the probe's
+# reading of Luce's words; a quarter and half a point were measured and gave no better).
+WIND_AHEAD_RAD = math.radians(0.5)
 
 
 class SetteeChange:
@@ -1141,6 +1187,32 @@ class LateenChange:
         self.handed = {i: max(self.left.get(i, 0.0), 0.0) for i in self._begun()}
         self.active, self.queue = [], []
         self.done = True
+
+
+def lateens_shifting(ship: Ship) -> set[str]:
+    """The whole lateens whose change round the mast is in hand now, by sail id: peaked up and
+    passed round in their gear, in a manoeuvre's change (`LateenChange`, held on its script as
+    `lateen_change`), in a shift by itself, or handed on by a belay (`ChangeLateenScript`);
+    not one waiting its turn, drawing where it lies, nor one left in its gear by a belay of its
+    shift by itself. Read by the served snapshot (package 90, the lead's nudge 88, item 2: each
+    yard was served only `in_the_gear` while it was shifted, as a lateen brailed up is). No
+    state is kept for it: the mark is the work in hand, so no checkpoint holds more."""
+    runner = ship.extra.get("evolutions") if isinstance(ship.extra, dict) else None
+    out: set[str] = set()
+    for inst in getattr(runner, "instances", None) or ():
+        script = inst.script
+        if inst.waiting or script is None or script.status != "running":
+            continue
+        change = getattr(script, "lateen_change", None)
+        if isinstance(change, LateenChange) and not change.done:
+            out.update(change._begun())
+        if isinstance(script, ChangeLateenScript) and script.phase == "shift":
+            ids = list(script.handed) if script.handed is not None else [script.sail_id]
+            for i in ids:
+                sl = ship.sails.get(i) if i else None
+                if sl is not None and sl.state is SailState.IN_THE_GEAR and not sl.wrecked:
+                    out.add(sl.id)
+    return out
 
 
 def innermost_head_sail(ship: Ship, standing: bool = False) -> Sail | None:
@@ -2046,10 +2118,11 @@ class TackScript(Script):
 
     Helm's a-lee: the helm is ordered to a heading twelve points round, through the
     wind, the head sheets let fly and the spanker (or a fore-and-after's main) sheet
-    hauled aft, which brings her up. When her head is within a point of the wind,
-    "mainsail haul": the after yards swing to the new tack, over ``brace_s``, or over the
-    short ``light_after_swing_s`` when they are a schooner's light main yards
-    (`_after_swing_s`); the word is "main-topsail haul" when her main course is not set
+    hauled aft, which brings her up. When her head is within a point of the wind (or, when
+    her file says she is slack in stays and her way is gone, with the wind ahead:
+    `_time_to_haul`, package 125), "mainsail haul": the after yards swing to the new tack, over
+    ``brace_s``, or over the short ``light_after_swing_s`` when they are a schooner's light
+    main yards (`_after_swing_s`); the word is "main-topsail haul" when her main course is not set
     (Luce 1884 p. 417; `_haul_words`). When her head has passed through the wind and the
     after yards are round, "let go and haul": the head yards follow, the head sheets are
     drawn on the new tack and the helm is ordered to the new close-hauled course; with her
@@ -2478,7 +2551,7 @@ class TackScript(Script):
                 self._miss_stays("she hung in stays and would not come round")
                 return
         if self.phase == "helm_down":
-            if abs(rel) <= POINT or self.through:
+            if self._time_to_haul(rel) or self.through:
                 self.phase = "mainsail_haul"
                 # "The lee braces and the bowlines are let go, and the yards swung
                 # around briskly by the weather braces" (Luce 1884, ch. XXIV, 'Tacking');
@@ -2644,6 +2717,20 @@ class TackScript(Script):
                     # before it is a tack, as before
                     self._miss_stays("she fell off on the old tack")
                     return
+                if not steady and not has_whole_lateen(self.ship):
+                    # package 125, C: a tack that ends by the timeout with her fallen back on
+                    # her old tack, or lying with her head in the wind, has not come round, and
+                    # is not said to have (the brig in twenty knots came through the wind,
+                    # gathered sternway and fell back through it on to her old tack, and was
+                    # logged "Tacked; braced up on the starboard tack"). Read at the end, as the
+                    # whole lateen's is above, so that a tack that comes round before it is a
+                    # tack; a missed stay's words, severity and recovery
+                    if self.sign * rel > 2 * POINT:
+                        self._miss_stays("she came through the wind and fell back on her old tack")
+                        return
+                    if abs(rel) <= 2 * POINT:
+                        self._miss_stays("she lies in irons, her head in the wind")
+                        return
                 if not (self.steer is not None and self.steer.given):
                     # the end's line says how she lies, on a hull with a whole lateen (nudge 48)
                     lies = self._how_she_lies_words(wind, ch)
@@ -2831,6 +2918,31 @@ class TackScript(Script):
         frigate lost a hundred and fifty metres to leeward with them so (package 32e)."""
         full_and_by = full_and_by_apparent(self.ship, wind, self.speed_at_helm)
         draw_sheets(self.ship, self.heads + self.booms + self.shifted, new_lee, full_and_by)
+
+    def _time_to_haul(self, rel: float) -> bool:
+        """The moment of "mainsail haul", by how she is coming round (Luce 1884, ch. XXIV,
+        'Tacking', p. 417: the after yards are hauled "with the wind ahead or a point on the
+        bow"). A ship that comes round smartly, keeping `HAUL_WAY_FRACTION` of the way she had
+        at "helm's a-lee", has the after yards hauled with her head a point off the wind, as
+        before; one that is slack in stays, her way gone below it, has them hauled with the
+        wind ahead (within `WIND_AHEAD_RAD`), so that the swung yards do not take what swing
+        she has left and turn her back. What the deck reads: her way through the water now and
+        at the helm's a-lee, and where the wind is. Her passing through the wind hauls them in
+        any case (the caller's `self.through`).
+
+        The second moment is a habit of the ship, said in her file (`ShipSpec.slack_in_stays`;
+        the lead's ruling of 2026-11-27): her people know her slack in stays. A ship without it
+        is hauled at the point whatever her way, as before package 125; no ship file of
+        today's sets it."""
+        off = abs(rel)
+        if off > POINT:
+            return False
+        spec = getattr(self.ship, "spec", None)
+        if not getattr(spec, "slack_in_stays", False):
+            return True
+        if self.ship.dyn.speed >= HAUL_WAY_FRACTION * self.speed_at_helm:
+            return True
+        return off <= WIND_AHEAD_RAD
 
     def _hang(self) -> None:
         """Her way is gone within a point of the wind: she hangs in stays, and the
