@@ -484,14 +484,10 @@
     var wind = windVector(snapshot && snapshot.wind ? snapshot.wind.apparent_angle : Math.PI);
     var busy = {};
     var stepOn = {}; // the step in hand on each subject (package 37n: a yard's hoist)
-    // package 90 (V1): a whole lateen shifted round its mast by itself (`change_lateen`, its
-    // subject the sail): its yard peaked up while it is in its gear for it
-    var shifting = {};
     ((snapshot && snapshot.evolutions_in_progress) || []).forEach(function (e) {
       if (e.waiting) return;
       busy[e.subject] = e.id;
       if (e.step) stepOn[e.subject] = e.step;
-      if (e.id === "change_lateen") shifting[e.subject] = true;
     });
 
     var sailsBySpar = {}; // spar id -> sails with a role on it
@@ -525,6 +521,11 @@
         yard_lowered: !!s.yard_lowered,
         // package 98, step 3: a settee's sheet held over to windward, served only while it is
         sheet_side: s.sheet_side || null,
+        // package 90 (V3's hash; the lead's nudge 88, item 2): a whole lateen's yard peaked up and
+        // its car passed round its mast, served only while its change is in hand, by itself or in
+        // a tack, a wear, a fill away, a box-haul or a box off (V1 read the shift by itself from
+        // the evolutions in hand, `change_lateen` in its gear, and drew no other)
+        shifting: !!s.shifting,
       };
     }
     var beamM = hull.beam_m || 8;
@@ -894,8 +895,11 @@
      *  the engine reads them (`Ship.on_pole`, `Ship.is_pole_mast`, `Ship.yard_level`): a yard on a
      *  lower mast with no topmast stepped on it, above another yard on that mast by the file's
      *  heights and order, or with no yard below it set over a lateen yard on the mast, its sail's
-     *  foot above that yard (the engine's own arithmetic, `_square_foot_m`). The smack's topsail
-     *  yard is the one committed. A pole is drawn as the one spar it is filed, with no doubling. */
+     *  foot above that yard (the engine's own arithmetic, `_square_foot_m`: since its served step,
+     *  at one datum, the deck, the sail's centre filed above the water brought down to it; before,
+     *  the centre above the water was set against the yard above the deck, the foot too high by
+     *  twice her deck's height). The smack's topsail yard is the one committed. A pole is drawn as
+     *  the one spar it is filed, with no doubling. */
     var poleYard = {};
     (function () {
       var yards = graph.spars.filter(function (s) {
@@ -917,7 +921,7 @@
         });
         if (level === 0) {
           var sq = squareSailOn(y.id);
-          var foot = sq ? 2 * (sq.centre_height_m || 0) - (y.height_m || 0) : null;
+          var foot = sq ? 2 * ((sq.centre_height_m || 0) - deck) - (y.height_m || 0) : null;
           graph.spars.forEach(function (lat) {
             if (level || foot === null || lat.class !== "lateen_yard" || chainTop(lat) !== root.id) return;
             var ls = (sailsBySpar[lat.id] || []).filter(function (s) {
@@ -1023,11 +1027,12 @@
           // a heel on the datum put it, short of the file's length. A file's end no higher than
           // the stem head gives no rise from it (the cutter's, the lugger's, the smack's): that
           // spar lies level, and is rooted at the rail at the stem (`railAtStem`), what the drawn
-          // hull has nearest the height their sheets give a bowsprit there; the files carry no key
-          // for it, and their end's height, a figure the physics reads, stays as it is
+          // hull has nearest the height their sheets give a bowsprit there, or on a beak's top
+          // under it (`levelRoot`); the files carry no key for it, and their end's height, a
+          // figure the physics reads, stays as it is
           var heel = profile ? stemHead(profile) : null;
           if (heel) {
-            if (deck + H <= heel[1]) heel = [heel[0], Math.min(heel[1], railAtStem(profile))];
+            if (deck + H <= heel[1]) heel = [heel[0], levelRoot(profile, heel[1])];
             r.a = v(heel[0], 0, heel[1]);
             dz = Math.min(Math.max(deck + H - heel[1], 0), L * 0.95);
           }
@@ -1088,15 +1093,15 @@
         } else if (spec.class === "lateen_yard" && lateenCut(sailOnYard(id), resolve, !where)) {
           // package 90 (V1): a whole lateen's yard (`lateenCut`), from its car to its penne along
           // its head, slung a third of it from the car on its mast's raked line, swung with its
-          // sail; aloft in every state, and peaked up abaft the mast while its sail is in its gear
-          // to be shifted round (`shifting`). The frame takes it in the file's plane and reaches
+          // sail; aloft in every state, and peaked up abaft the mast while its sail is served
+          // `shifting`, its change round the mast in hand. The frame takes it in the file's plane and reaches
           // its swing about its slings every way at the heights of its ends and its sail's tack
           // and clew, and the yard peaked up (`framePts`), so that the view does not rescale as it
           // is sheeted, shifted or furled; and each whole lateen filed on the yard, bent or not (the
           // tartane's bouffette, bent in the great lateen's place)
           var wsp = sailOnYard(id);
           var wl = lateenCut(wsp, resolve, !where);
-          var peaked = !!(where && shifting[wsp.id] && sailDyn(wsp).state === "in_the_gear");
+          var peaked = !!(where && sailDyn(wsp).shifting);
           r.x = wl.pivotMast ? wl.pivotMast.x : spec.x_m || 0;
           r.a = peaked ? wl.peaked.car : wl.car;
           r.b = peaked ? wl.peaked.penne : wl.penne;
@@ -2365,7 +2370,10 @@
     // package 81: the guns, the ports, the shot holes and the flags (Design-ViewerAction.md);
     // `options.outs` moves a gun's muzzle while it recoils or runs out between snapshots
     figures.push.apply(figures, actionFigures(graph, snapshot, hull, spars, options && options.outs, stayFoot));
-    var frame = fullRigFrame(graph, home, hull).concat(actionFrame(graph, hull, home));
+    // package 90 (V3): the boats she tows astern, her frame holding them in tow or not
+    var tow = towedBoatFigures(graph, snapshot, hull);
+    figures.push.apply(figures, tow.figures);
+    var frame = fullRigFrame(graph, home, hull).concat(actionFrame(graph, hull, home), tow.frame);
     return { figures: figures, hull: hull, spars: spars, stays: stayFoot, frame: frame };
   }
 
@@ -2586,6 +2594,20 @@
     var rail = profile.rail_m, n = rail.length;
     var end = rail[n - 1], before = n > 1 ? rail[n - 2] : end;
     return end[0] - before[0] <= RAIL_STEP_M && before[1] < end[1] ? before[1] : end[1];
+  }
+
+  /** Where a level spar, its file's end no higher than the stem head `stemZ`, is rooted at the
+   *  stem: at the rail there (`railAtStem`), no higher than the stem head; or, on a hull with a
+   *  head whose top stands under that, a beak, on the head's top, which the drawing runs level
+   *  back to the stem (`headFigures`), the spar laid on it. Package 90 (the lead's nudge 104):
+   *  the tartane's éperon, the berthelot laid on her beak (her design's §4.3, her Pages §5.4),
+   *  was rooted at her bow rail at the stem, 3.67 m above her water, 0.82 m over her beak's top
+   *  at 2.85; the three level spars of today's files are on hulls with no head. */
+  function levelRoot(profile, stemZ) {
+    var z = Math.min(stemZ, railAtStem(profile));
+    var knee = profile.head_m, stem = profile.stem_m;
+    if (knee && knee.length >= 2 && stem && stem.length >= 2) z = Math.min(z, knee[knee.length - 1][1]);
+    return z;
   }
 
   /**
@@ -4109,6 +4131,15 @@
    */
   function project(skeleton, facing, heel, options) {
     var proj = makeProjector(facing, heel);
+    // package 90 (V3): a figure on the water clear of her, a boat in tow, floats upright: its
+    // points (`upright`: every one, or those named) projected unheeled, the rest with her heel
+    var level = makeProjector(facing, 0);
+    function projAt(f) {
+      if (!f.upright) return proj;
+      return function (p, i) {
+        return (f.upright === true || f.upright[i]) ? level(p) : proj(p);
+      };
+    }
     var way = (options && options.underwater) || UNDERWATER;
     if (!UNDERWATER_WAYS[way]) throw new Error("the hull below the water is drawn hidden, faint or solid, not '" + way + "'");
     var toViewer = [Math.cos(facing), Math.sin(facing), 0];
@@ -4131,7 +4162,7 @@
           });
         });
       } else {
-        g.pts = f.pts.map(proj);
+        g.pts = f.pts.map(projAt(f));
         all = g.pts;
       }
       // package 90 (nudge 93): a sail cut at its mast holds its share of the bounds by its outline
@@ -4140,7 +4171,7 @@
       // package 75 (B5.6): a figure on one face of the hull (a stern light, a wale or a band on
       // the outside of the side, a deck's top, a side of the head) is seen only from that face's
       // side, and not edge on (within rounding: dead astern, sin(pi) leaves a hair)
-      if (f.outward && dot(norm(heelPoint(f.outward, heel || 0)), toViewer) <= 1e-9) return;
+      if (f.outward && dot(norm(heelPoint(f.outward, f.upright === true ? 0 : heel || 0)), toViewer) <= 1e-9) return;
       // a sail stands where its centre is along the view axis (spec M0-M2 §12 item 9),
       // not where the mean of its outline's control points happens to fall
       // package 57: a sail or a yard by its point against its mast (`sortAt`)
@@ -4186,7 +4217,7 @@
   var DEPTH_TIE = 1e-3; // metres
   // package 98, step 3: a gun ranks with the hull's furniture, after the hull on a tie and
   // before the rig; a flag as a sail does (§12.3)
-  var KIND_RANK = { hull: 0, gun: 0.5, line: 1, sail: 2, flag: 2, spar: 3 };
+  var KIND_RANK = { hull: 0, boat: 0, gun: 0.5, line: 1, sail: 2, flag: 2, spar: 3 };
   var HULL_INSIDE = 1, HULL_STERN = 2;
   // Judgement, measured against a depth buffer on all ten files: a strip nearly edge on, the cosine
   // under this, stays at its depth, its upper and lower parts lying each way; and the stern takes
@@ -4291,6 +4322,90 @@
     return tack === "larboard" ? Math.PI / 2 : (3 * Math.PI) / 2;
   }
 
+  // -- the boat in tow (package 90, V3; A4; the tartane's design §10 item 6) -------------------
+  //
+  // Each boat her file tows astern (the graph's `boats`: her id, her name, `towed` and her length,
+  // served since the engine's step for it), drawn on her painter while the snapshot serves her
+  // `in_tow`; a static drawing, with no snapshot, as her file has her, in tow. Her painter runs
+  // TOWED_ASTERN_M from the taffrail on the middle line to her stem head (the engine's scope,
+  // `world/boats.py`: a short painter's length, so that she rides clear of the stern), and she lies
+  // on the water on the middle line abaft it, her file's length; a second boat, if a file tows two,
+  // on her own painter from the first's transom, as boats are towed in a string. She is drawn on
+  // the lines of the sixteen-foot yawl's file (BOAT_LINES), the boat the tartane tows, scaled to
+  // her length (judgement: she is served her length alone; the five committed boats' files are a
+  // quarter as broad as they are long, 0.245 to 0.257). She floats upright, so her figures are
+  // drawn unheeled (`upright`), and her painter's inboard end heels with the ship. The frame holds
+  // her box whenever her file tows her, in tow or not, so that the view does not rescale as she
+  // is sent away and comes back (the full rig's convention, every state's figures).
+  var TOWED_ASTERN_M = 12.0;
+  // Her lines, each a fraction of her length: [from her transom along her, half-breadth at the
+  // water, at the gunwale, the gunwale's height over the water], the yawl's (4.9 m between her
+  // transom and her stem head; her breadths at her five stations and her rail, her stem head)
+  var BOAT_LINES = [
+    [0.0, 0.027, 0.045, 0.051],
+    [0.249, 0.071, 0.1, 0.041],
+    [0.5, 0.106, 0.122, 0.037],
+    [0.751, 0.071, 0.1, 0.045],
+    [0.951, 0.031, 0.051, 0.064],
+    [1.0, 0.0, 0.0, 0.069],
+  ];
+
+  /** The boats in tow, {figures, frame} (see above). */
+  function towedBoatFigures(graph, snapshot, hull) {
+    var towed = (graph.boats || []).filter(function (b) {
+      return b.towed && b.length_m > 0;
+    });
+    var out = { figures: [], frame: [] };
+    if (!towed.length) return out;
+    var served = indexBy(snapshot && snapshot.boats, "id");
+    var from = taffrail(hull);
+    var fromShip = true;
+    var widest = Math.max.apply(null, BOAT_LINES.map(function (l) { return l[2]; }));
+    var highest = Math.max.apply(null, BOAT_LINES.map(function (l) { return l[3]; }));
+    towed.forEach(function (b) {
+      var L = b.length_m, x0 = from[0] - TOWED_ASTERN_M - L;
+      function at(t, hb, z) {
+        return v(x0 + t * L, hb * L, z * L);
+      }
+      [0, 1].forEach(function (t) {
+        [1, -1].forEach(function (sign) {
+          out.frame.push(at(t, sign * widest, 0), at(t, sign * widest, highest));
+        });
+      });
+      var inTow = snapshot ? !!(served[b.id] && served[b.id].in_tow) : true;
+      var stern = at(0, 0, BOAT_LINES[0][3]);
+      if (inTow) {
+        var words = (b.name || "the boat") + ", in tow";
+        [1, -1].forEach(function (sign) {
+          var side = sign > 0 ? "starboard" : "larboard";
+          for (var i = 0; i + 1 < BOAT_LINES.length; i++) {
+            var p = BOAT_LINES[i], q = BOAT_LINES[i + 1];
+            var pts = [at(p[0], sign * p[1], 0), at(q[0], sign * q[1], 0), at(q[0], sign * q[2], q[3]), at(p[0], sign * p[2], p[3])];
+            var n = norm(cross(sub(pts[1], pts[0]), sub(pts[3], pts[0])));
+            if (n[1] * sign < 0) n = mul(n, -1);
+            out.figures.push({ kind: "boat", part: "side", cls: "strip", side: side, id: b.id, words: words, pts: pts, outward: n, upright: true });
+          }
+          out.figures.push({
+            kind: "boat", part: "gunwale", side: side, id: b.id, words: words, upright: true,
+            pts: BOAT_LINES.map(function (l) {
+              return at(l[0], sign * l[2], l[3]);
+            }),
+          });
+        });
+        var t0 = BOAT_LINES[0];
+        out.figures.push({
+          kind: "boat", part: "transom", id: b.id, words: words, upright: true, outward: v(-1, 0, 0),
+          pts: [at(0, -t0[1], 0), at(0, t0[1], 0), at(0, t0[2], t0[3]), at(0, -t0[2], t0[3])],
+        });
+        var last = BOAT_LINES[BOAT_LINES.length - 1];
+        out.figures.push({ kind: "line", id: b.id + ".painter", cls: "painter", state: "belayed", of: b.id, pts: [from, at(1, 0, last[3])], busy: false, upright: [!fromShip, true] });
+      }
+      from = stern;
+      fromShip = false;
+    });
+    return out;
+  }
+
   // -- the action (package 81; docs/design/Design-ViewerAction.md) -------------------------
   //
   // The guns, the ports, the shot holes and the flags, from what the server serves: the graph's
@@ -4302,6 +4417,10 @@
 
   // §2.5, §3.3 (judgement; the questions to the owner's shelf, §11.2)
   var LID_OPEN_DEG = 70; // a lid hauled up from hanging shut, outboard
+  // package 90, V4: a port is named by its deck as the log names it ("the lee lower-deck ports",
+  // `freesail/combat/ports.py`'s `_DECKS_SAID_SO`): these decks with "-deck", every other deck
+  // its own word ("a quarterdeck port"); "a lower-deck port", "a middle-deck port"
+  var DECKS_SAID_SO = ["lower", "middle", "upper"];
   var OUT_SHARE = { long: 0.33, carronade: 0.25, swivel: 0.5 }; // run out: the muzzle outboard
   var RECOIL_SHARE = { long: 0.4, carronade: 0.15, swivel: 0 }; // run in: the muzzle inboard
   var HOUSED_INBOARD_M = 0.1; // secured: the muzzle just inside the side
@@ -4420,7 +4539,7 @@
         var mid = stripMid(hull, side, port.x_m, centroid(pts));
         var open = portOpen(port, side, snapshot);
         var gid = port.guns[side] || port.guns.both;
-        var deckWords = (port.deck === "upper" ? "upper-deck" : port.deck) + " port";
+        var deckWords = (DECKS_SAID_SO.indexOf(port.deck) >= 0 ? port.deck + "-deck" : port.deck) + " port";
         var aPort = (/^[aeiou]/.test(deckWords) ? "an " : "a ") + deckWords;
         var words = open ? aPort + ", open" : !gid ? "an empty " + deckWords + ", its lid shut" : gunState(snapshot, gid).shut ? aPort + ", shut, the sea at its sill" : aPort + ", its lid shut";
         figs.push({ kind: "hull", part: open ? "port" : "lid", side: side, cls: open ? "open" : "shut", pts: pts, sortAt: mid, outward: faceOut(pts, sign), sea: true, words: words, deck: port.deck, at_x: port.x_m });
@@ -5221,6 +5340,7 @@
       HEAD_SIDING_M: HEAD_SIDING_M,
       DECK_END_CLEAR_M: DECK_END_CLEAR_M,
       LID_OPEN_DEG: LID_OPEN_DEG,
+      DECKS_SAID_SO: DECKS_SAID_SO,
       OUT_SHARE: OUT_SHARE,
       RECOIL_SHARE: RECOIL_SHARE,
       HOUSED_INBOARD_M: HOUSED_INBOARD_M,

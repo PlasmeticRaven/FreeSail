@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-28, 17:00 UTC (THE VIEWER'S THREE RULES ARE MERGED at 4d3612e3; twenty braces move, not eighteen: declare it in the next viewer hash; the served step is staged on the trunk with a cloud run and a reader on it, and its merged hash is compared with that tree when reported). Nudge number: 103.
+Latest note: 2026-11-28, 23:55 UTC (THE VIEWER'S V3 AND V4 IS MERGED at c8e09c27 by 6e99b66c; the Concepción's builder may now merge the trunk, set her counts, run the fast tier whole and report). Nudge number: 110.

@@ -72,6 +72,11 @@
         // package 81: a port, its lid or a shot hole says itself in the ship's own words
         if (f.words) title(node, f.words + (f.under ? ", below the water" : ""));
         else title(node, "hull " + what + (f.side ? " (" + f.side + " side)" : "") + (f.under ? ", below the water" : ""));
+      } else if (f.kind === "boat") {
+        // package 90 (V3): a boat in tow astern, her sides in strips, her gunwale and her transom
+        var bcls = "boat " + f.part + (f.side ? " " + f.side : "") + (f.cls ? " " + f.cls : "");
+        node = el(f.part === "gunwale" ? "polyline" : "polygon", { class: bcls, points: polygonPoints(f.pts) }, rig);
+        title(node, f.words || "a boat in tow");
       } else if (f.kind === "gun") {
         // package 81: a gun's barrel (cut at the side, inboard and outboard) and its carriage
         var gcls = "gun " + f.part + " " + f.cls + " " + f.state + (f.piece ? " " + f.piece : "");
