@@ -91,11 +91,23 @@ cases, all on her files. On my head 3 fail:
 Two things are for others' rows or the lead:
 - truth 7-695 takes 12.5 s, over the fast tier's 5 s, and wants a row in `tests/conftest.py`,
   which is not mine;
-- my merge's message writes the package's branch in full, a fault I cannot mend without rewriting
-  history.
+- my merge's message writes the package's branch in full, which I took for a fault. The lead
+  reads a branch's name as naming no model, so it is withdrawn (§19.3).
 
 The tréou's order, her proof from rest, her waiting truths and her hash wait on the served step and
 a second merge.
+
+**The lead's nudge 104 (§19).** I edited the primer's clause of tiller hulls to name the two
+tartanes, with its case now holding eight hulls. Truth 7-695 joins the slow tier, with its reason.
+On "and under way" the measure answers that **it is the evolution, not her balance**:
+- moving her balance gets her under way in two roads of four, or none;
+- casting her head, her mizen brailed as she fills, gets her under way in three of four;
+- the fourth, with the wind fallen to 6 kn, wants her jib hauled to windward too.
+
+Her helm has moved with the re-cut, to 2.29 and 1.82 degrees of weather helm, inside the house's
+spread, so her `clr_x_m` stands. §18's fault in the merge's message is withdrawn by the lead's
+reading. On my head 2 fail, her beak's, which go to the viewer. My hash waits on the served step,
+the engine's fill-away for whole-lateen hulls, and the viewer's V3 and V4.
 
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
@@ -113,6 +125,7 @@ merges it at 8a27d9b1, and §18's base is that merge. Nothing was rebased or for
 | the merge of `…/pkg-90` at 8a27d9b1 (§18) | `f0d785d189cdf753b9efba5d5299d1d761bdc26d` | the conflicts' files (§18) |
 | her keys, her re-cut and her groups, the towing items, the pins (§18) | `0eb14fec1fa3470e25f1a4df80694d96fbf643fc` | `tools/ships/tartane.py`; her two ship files (generated); `tests/test_tartane.py`; the pins (§18.3); `freesail/world/movement.py`; `freesail/evolutions/action_scripts.py`; `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
 | her topsail's sheets on the rail, and the counts that grow by her files (§18.3) | `1908b66bdafd5ba8e47731e941ceb9b64bef179e` | `tests/test_view_geometry.py`; `tests/test_diana.py`; `tests/test_the_ship_herself.py`; `docs/dev/TuningNotes.md` |
+| the primer's tiller clause, its case, and 7-695's slow row (§19) | `a7c177bfdddbb8079426a3dc5ac61f8a95eda362` | `docs/primer/02-the-wind-and-the-points-of-sail.md` (widened to me, the lead's nudge 104); `tests/test_helm_kind.py`; `tests/conftest.py` (widened to me, the same); `docs/dev/TuningNotes.md` |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -1334,6 +1347,7 @@ Each commit's author is as the cloud gives it, and none has a trailer. A first a
 and push the merge in one command was refused by this session's permission check. I then
 committed it, and pushed it alone, to my branch.
 
+**Withdrawn by the lead's nudge 104, item 7 (§19.3): a branch's name names no model.** As written:
 **A fault of mine, found by my own check at this step's end:** the merge's message writes the
 package's branch in full, where this report writes `…/pkg-90`, so that its first word names a
 model. The owner's rule is that no commit message does. It is pushed, and mending it would mean
@@ -1553,4 +1567,131 @@ two schooners and the hermaphrodite brig".
   - ruff is clean;
   - every file is LF only;
   - no Python line is over 100 characters;
-  - no added line names a model or its maker. The merge's message does (above).
+  - no added line names a model or its maker. The merge's message writes the package's branch,
+    which the lead reads as naming none (§19.3).
+
+## 19. The lead's nudge 104: the rulings on §18, and her fill-away measured
+
+The coordinating session's message gives the lead's rulings on §18 (trunk d4652eb3, nudge 104).
+What each asks, and what I did:
+
+| Item | The ruling | Done |
+|---|---|---|
+| 1 | the primer's clause of tiller hulls is mine, words alone, declared, with her file | edited now (§19.1) |
+| 2 | truth 7-695's row in `tests/conftest.py` is mine, declared with its reason | added now (§19.1) |
+| 3 | her beak and the level-spar rule go to the viewer, with V3 and V4; her data is not bent | nothing of mine moves |
+| 4 | "and under way" is the engine's: `fill away`, and getting under way from rest, casting her head as her rig allows, for whole-lateen hulls alone, proven on her; unless it is her file's balance, said with the measure | measured: it is the evolution, not her balance (§19.2) |
+| 5 | the belay's words for a towed boat go with the same engine hash | nothing of mine moves |
+| 6 | her jib furled, she does not lie to under topsail and lateens: recorded as measured; her truth says plain sail | nothing moves |
+| 7 | a branch's name in a merge message does not name a model | §18's correction is withdrawn (§19.3) |
+
+The order the lead gives: the served step; the engine's fill-away for lateen hulls and the tow's
+words; the viewer's V3 and V4 with her beak; then her hash, on `…/pkg-90` merged again. My hash
+waits for all three.
+
+| What | Commit | Files |
+|---|---|---|
+| the primer's clause, its case, and 7-695's row | `a7c177b` | `docs/primer/02-the-wind-and-the-points-of-sail.md`; `tests/test_helm_kind.py`; `tests/conftest.py`; `docs/dev/TuningNotes.md` |
+| this section | the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
+
+### 19.1 The primer's clause and 7-695's row
+
+- **Chapter 2's conning clause** now reads "(to the tiller, in the same words, in the cutter, the
+  lugger, the smack, the two schooners, the hermaphrodite brig and the two tartanes)". The old
+  clause ended "... the two schooners and the hermaphrodite brig)".
+- **Its case**, `tests/test_helm_kind.py::test_the_primer_says_of_a_tiller_what_the_game_does`:
+  the clause's hulls and `TILLER_FILES` go from six to eight. The case also took the conning words
+  on the frigate and the cutter, the same words for each order. It now takes them on the
+  tartane too, and each order's words are the same on all three. It passes. "In the same words"
+  is therefore run on her, not only read.
+- **The chapter's size:** no pin holds chapter 2's. The library's contents measure every
+  chapter's size from the text served (`tests/test_agents.py`), and only chapter 3's is written as
+  a figure, so nothing moved.
+- **Truth 7-695 is in `SLOW_TESTS`.** Its row gives the reason: the road, the game's own orders
+  since the engine's steps, sails her 1,200 s before the night's heave-to. It took 17.7 and 17.9 s
+  alone and 12.5 s on four loaded cores, against the threshold's 5. The fast tier is one test
+  fewer and the slow tier one more: collected, `tests/test_tartane.py` gives 29 of its 30 to the
+  fast tier and 7-695 to the slow.
+
+### 19.2 "And under way": the evolution, not her balance
+
+**Her helm has moved, and stays inside the house's.** Under plain sail in 15 kn, close-hauled and
+abeam, her filed `clr_x_m` of 2.0 now carries 2.29 and 1.82 degrees of weather helm. When it was
+set, before the re-cut and A5, it carried 0.25 and 0.79 (her helm's line in TuningNotes). The
+re-cut topsail, less sail forward of her centre, moved her balance about half a metre aft, and
+she now luffs close-hauled at 3.0 where she luffed at 2.5. The house's other hulls today:
+- the cutter, +2.18 and +5.74;
+- the lugger, -0.49 and +4.71;
+- the bilander, -2.08 and -1.09.
+
+Her figures lie inside that spread, so her `clr_x_m` stands.
+
+**The four roads of truth 7-695, three ways**, 900 s after filling away. The figures are degrees
+off and knots of headway, against 7-704's 3 kn by order and 1.5 kn by the standing order with the
+wind fallen to 6:
+
+| Her file | Starboard by order | Starboard standing | Larboard by order | Larboard standing | Under way |
+|---|---|---|---|---|---|
+| as filed, 2.0 | 41.8, -0.65 | 67.5, +1.72 | 40.2, -1.04 | 38.5, -0.40 | 1 of 4 |
+| `clr_x_m` 1.5, the house's old balance | 40.5, -1.04 | 29.9, -0.44 | 67.5, +3.63 | 67.5, +1.62 | 2 of 4 |
+| `clr_x_m` 1.75 | 37.1, -1.08 | 35.4, -0.43 | 39.7, -1.06 | 37.3, -0.44 | 0 of 4 |
+| as filed, her head cast | 67.5, +3.70 | 67.5, +1.57 | 67.5, +3.50 | 39.8, -0.12 | 3 of 4 |
+
+The cast is a probe, set by hand, not an order: her mizen brailed as she fills, until she lies 75
+degrees off or for 300 s, then set again and `trim sails` given.
+
+**What it shows:**
+- **Her balance is not the lever.** Half a metre gets her under way in two roads of four, and a
+  quarter metre in none. The roads that do go are not the same as at 2.0.
+- **Casting her head is.** With the mizen brailed she pays off and gathers way in three roads,
+  and holds her course after it. In the starboard's road by order she lay 75 degrees off 99 s
+  after filling. In the other two the mizen was set again at the 300 s limit, at 66 and 68 degrees
+  off, making 1.5 and 3.2 kn.
+- **The fourth wants the jib too.** In the larboard's standing order, with the wind fallen to 6
+  kn, she came up to 21.5 degrees off with her mizen brailed. There the cast's other half, the jib
+  hauled to windward, is wanted. That is the engine's builder's evolution, as the lead rules.
+
+The measure's script and its four-road output are in my scratchpad, not the tree. The figures
+are in TuningNotes under "The lead's nudge 104".
+
+### 19.3 Withdrawn: §18's fault in the merge's message
+
+The lead reads a git ref in a merge message as naming no model, and the trunk's own merges carry
+them (item 7). §18's paragraph "A fault of mine" is withdrawn: no history is rewritten, and
+`f0d785d` stands.
+
+### 19.4 What the owed list keeps, for her hash
+
+§18.9's list, with the lead's order:
+- after the served step: the tréou's order and its proof, and truth 7-688 measured again;
+- after the engine's fill-away for whole-lateen hulls: its proof on her, in the four roads by
+  night (§19.2's table its base) and from rest on the eight points, in gusts and steady, by the
+  primer's orders, with her wear and her tack. Truth 7-695's "and under way" is written then, if
+  it holds;
+- the tow's words, with the same engine hash: read again against her boat's note;
+- after V3 and V4: her beak's two cases, read again;
+- her waiting truths (7-682 to 7-687 and 7-689), each read again;
+- then `…/pkg-90` merged again, the fast tier against its base, and her hash.
+
+### 19.5 The tests, on a7c177b
+
+- **The files that read chapter 2, the helm's and hers, whole, fast tier**
+  (`tests/test_agents.py`, `test_grammar_book.py`, `test_harbour.py`, `test_helm_kind.py`,
+  `test_in_world.py`, `test_knowledge.py`, `test_officer.py`, `test_primer.py`,
+  `test_mcp_server.py`, `test_server.py` and `test_tartane.py`): **1,624 tests, 1,623 passed and
+  1 xfailed, none failed.** Compared test by test with the same files on 0eb14fe (§18.10), two
+  things differ:
+  - the primer's tiller case went from failed to passed;
+  - truth 7-695 left the fast tier, for the slow.
+  The fast tier on a7c177b is therefore 1908b66's (§18.10), with the primer's case passing and
+  7-695 gone to the slow tier: 9,504 passed, 2 failed (her beak's, the viewer's with V3 and V4),
+  and 9 skipped and xfailed. That comes from these runs; I did not run the whole tier again.
+- **The slow tier of her files:** `--slow tests/test_tartane.py tests/test_probes_90.py` and her
+  four anchorage cases, **126 passed**, 7-695 among them. Collected, `tests/test_tartane.py`'s slow
+  tier is 7-695 alone.
+- **At this step's end:**
+  - `python tools/gen_ships.py <scratch>` gave all twenty-one files byte for byte as committed;
+  - ruff is clean;
+  - every file is LF only;
+  - no Python line is over 100 characters;
+  - no added line names a model or its maker.
