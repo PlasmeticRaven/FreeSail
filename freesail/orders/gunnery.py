@@ -76,6 +76,17 @@ its deck: "No. 3 starboard gun of the lower deck" (its name), "No. 3 on the lowe
 lower deck's No. 3", "No. 2 gun of the poop", the deck in the words a deck is named by above. A
 bare number names no gun of hers, and "fire" refuses it in words, naming the decks that have one.
 Every other ship's numbers are said as before, bare.
+
+**A deck of a ship of three gun decks** (package 90, A9:
+`docs/design/Design-Ship-PurisimaConcepcion.md` §5.5, the lead's ruling 7 of 2026-11-18), keyed on
+broadside guns on a `middle` deck, which no two-decker carries: "the middle deck" names it, as it
+did; "the second deck" names it too and "the third deck" her upper deck (James's words for the
+Spanish prizes' middle and upper decks, vol. 2 p. 51; Falconer's "the second or middle deck"), in
+every form a deck is named by above, with a number or without. "The main deck", the upper deck's
+word on a two-decker, is no deck's word on her (the word is ambiguous in the period on a
+three-decker), and "fire" refuses it in words naming her three gun decks. On a two-decker "the
+second deck" and "the third deck" name no gun of hers, as before, and "the main deck" her upper
+deck, as before.
 """
 
 from __future__ import annotations
@@ -209,9 +220,12 @@ _GUN_NUMBER = re.compile(r"^(?:the\s+)?(?:no|number|num)?\s*(\d+)\s*(?:gun|carro
 # decks with "deck" and their guns or not; the quarterdeck and the forecastle with their guns;
 # the poop with them or not. A trailing "to" is the side's ("the lower deck to starboard").
 _WHAT = r"(?:\s+(?P<what>guns?|carronades?|battery|tier))"
+# The gun decks' words before "deck": "second" and "third" a three-decker's alone (package 90, A9;
+# the module's head), read by `_deck_of_word`
+_GUN_DECK_WORDS = r"lower|upper|main|middle|second|third|gun"
 _DECK_NAMED = re.compile(
     r"^(?:the\s+)?(?:"
-    r"(?P<gun_deck>lower|upper|main|middle|gun)(?:\s+|-)deck(?:'s)?" + _WHAT + "?"
+    rf"(?P<gun_deck>{_GUN_DECK_WORDS})(?:\s+|-)deck(?:'s)?" + _WHAT + "?"
     r"|(?P<place>quarterdeck|quarter deck|quarter-deck|forecastle)(?:'s)?"
     + _WHAT.replace("what", "what_p")
     + r"|(?P<poop>poop)(?:'s)?"
@@ -223,19 +237,26 @@ _DECK_OF_WORD = {
     "upper": "upper",
     "main": "upper",
     "middle": "middle",
+    "second": "middle",
+    "third": "upper",
     "quarterdeck": "quarterdeck",
     "quarter deck": "quarterdeck",
     "quarter-deck": "quarterdeck",
     "forecastle": "forecastle",
     "poop": "roundhouse",
 }
+# The words that name a deck only on a ship of three gun decks (package 90, A9), and the word that
+# names none there (the module's head)
+_THREE_DECKERS_WORDS = ("second", "third")
+_NOT_ON_THREE_DECKS = "main"
 # A number with its deck on a ship numbered by deck (package 75, B7.d; the module's head), its side
 # already taken out: "No. 3 gun of the lower deck", "No. 3 on the lower deck", "the lower deck's
 # No. 3", "the poop's No. 2".
 _A_DECK = (
-    r"(?P<deck>(?:lower|upper|main|middle|gun)(?:\s+|-)deck|quarterdeck|quarter deck|quarter-deck"
+    rf"(?P<deck>(?:{_GUN_DECK_WORDS})(?:\s+|-)deck|quarterdeck|quarter deck|quarter-deck"
     r"|forecastle|poop)"
 )
+_A_GUN_DECK = re.compile(rf"^({_GUN_DECK_WORDS})(?:\s+|-)deck$")
 _A_NUMBER = r"(?:no|number|num)?\s*(?P<n>\d+)\s*(?:gun|carronade)?"
 _NUMBER_OF_A_DECK = re.compile(rf"^(?:the\s+)?{_A_NUMBER}\s+(?:of|on)\s+(?:the\s+)?{_A_DECK}$")
 _A_DECKS_NUMBER = re.compile(rf"^(?:the\s+)?{_A_DECK}(?:'s)?\s+{_A_NUMBER}$")
@@ -263,6 +284,137 @@ _WORD_NUMBERS = {
 
 
 def execute(ship: Any, order: Order) -> Result:
+    """An order of the gun deck, its answer made true of the guns (`_true_of_the_guns`)."""
+    return _true_of_the_guns(ship, order.verb, _execute(ship, order))
+
+
+# the orders that set the battery's standing intentions, whose answers say the guns' state
+_INTENTIONS = frozenset(
+    {
+        "engage",
+        "load",
+        "run out the guns",
+        "run in the guns",
+        "aim at",
+        "fire as they bear",
+        "fire by divisions",
+        "hold your fire",
+        "fire on the roll",
+        "cease firing",
+        # every order that asks the guns to fire (the lead's reading of part D at 60af48e,
+        # item 3): `fire` and its forms, a broadside, a gun by name, a gun to leeward
+        "fire",
+    }
+)
+
+
+def _guns_state(ship: Any) -> str:
+    """'loose' when a gun that serves is cast loose, 'casting' while the crews cast them
+    loose, else 'secured' (no gun that serves is loose)."""
+    guns = [g for g in getattr(ship, "guns", {}).values() if g.serves]
+    if not guns or any(g.cast_loose for g in guns):
+        return "loose"
+    runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+    for inst in getattr(runner, "instances", None) or []:
+        if getattr(getattr(inst, "evo", None), "id", "") == "cast_loose_guns":
+            return "casting"
+    return "secured"
+
+
+def _true_of_the_guns(ship: Any, verb: str, result: Result) -> Result:
+    """The answer to an order of the standing intentions made true of the guns (the cold
+    review of 2026-11-14, 1.5 and 5.3 item 1; package 115 D1). An intention is the battery's
+    and stands for the guns when they are served: with every gun secured, "The guns are
+    firing as they bear already" was said of guns lashed in their ports, and the action was
+    fought with them silent and nothing said why. With a gun cast loose the answer is as it
+    was; with none, it says the order stands, what is so, and what to order next. Casting
+    loose stays its own word (Falconer 1780, EXERCISE: "1st. Silence. 2d. Cast loose your
+    guns."): the beat sends the men to quarters, the guns are cast loose at the word."""
+    if verb not in _INTENTIONS:
+        return result
+    state = _guns_state(ship)
+    if state == "loose":
+        return result
+    kind, text, data = result
+    if verb == "engage" and state == "secured":
+        # engage is the order to fight her: with the guns secured it begins casting them
+        # loose itself, by the order 'cast loose the guns' and its evolution (one road, the
+        # rules captain's and the player's), and says so (the owner's word of 2026-11-14:
+        # "it is an explicit order for engaging, so it stands to reason that the gun would
+        # be cast loose on it"; package 115 D1)
+        from freesail.orders import handle
+
+        side = data.get("side") or getattr(battery_of(ship), "engaged", None) or ""
+        try:
+            handle(ship, "cast loose the guns")
+        except OrderError as e:
+            return kind, f"{text} The guns are secured and cannot be cast loose now: {e}", data
+        where = "on both sides" if side == "both" else f"to {side}" if side else ""
+        if data.get("held"):
+            # one true sentence, not "held" and "engages when they are" both (the lead's
+            # reading of part D at 60af48e, item 6): cast loose, they stay held
+            text = text.replace(
+                f" The guns are held {data['held']}: 'fire as they bear' to open.", ""
+            )
+            text += (
+                f" The guns are being cast loose, and held {data['held']} when they are: "
+                "'fire as they bear' to open."
+            )
+        else:
+            text += f" The guns are being cast loose; she engages {where} when they are."
+        return kind, text.replace("  ", " "), data | {"guns": "casting", "cast_loose_by": "engage"}
+    if verb == "cease firing":
+        text = "Cease firing: no gun fires but at the word."
+    elif verb == "fire":
+        # the word stands for the guns when they are served, never "as soon as it is
+        # ready" of a gun lashed in its port, nor "no gun loaded" of guns loaded and secured
+        text = text.replace(
+            "no gun of it is loaded and run out yet; the word stands until one bears",
+            "the word stands until a gun of it is cast loose, run out and bears",
+        )
+        text = text.replace("as soon as it is ready", "as soon as it is cast loose and ready")
+        text = text.replace("as soon as ready", "as soon as cast loose and ready")
+    else:
+        m = re.match(r"The guns are (.+) already\.$", text)
+        if m:
+            text = f"So ordered already: {m.group(1)}."
+    if state == "casting":
+        text += " The guns are being cast loose; they are served when it is done."
+    else:
+        loaded = [g for g in ship.guns.values() if g.serves and g.loaded]
+        if loaded:
+            # guns secured with their charge in them (secured after an action): they are
+            # loaded, and lashed (the lead's reading of part D at 60af48e, item 3)
+            from freesail.crew.model import number_words
+
+            many = len(loaded)
+            text += (
+                f" The guns are secured, {number_words(many)} of them loaded: none is run "
+                f"out or fired until they are cast loose; {_to_cast_loose(ship)}."
+            )
+            if many == len([g for g in ship.guns.values() if g.serves]):
+                text = text.replace(f"{number_words(many)} of them loaded", "all loaded")
+        else:
+            text += (
+                " The guns are secured: none is loaded, run out or fired until they are cast "
+                f"loose; {_to_cast_loose(ship)}."
+            )
+    return kind, text, data | {"guns": state}
+
+
+def _to_cast_loose(ship: Any) -> str:
+    """The order that casts the guns loose from where she is: 'cast loose the guns' wants
+    the hands at quarters and refuses before the beat (`CastLooseScript.check`), so before
+    it the hint names the beat first (the lead's reading of part D at 60af48e, item 6)."""
+    from freesail.crew.quarters import quarters_of
+
+    q = quarters_of(ship)
+    if q is None or not getattr(q, "at_quarters", False):
+        return "say 'beat to quarters', then 'cast loose the guns'"
+    return "say 'cast loose the guns'"
+
+
+def _execute(ship: Any, order: Order) -> Result:
     battery = battery_of(ship)
     if battery is None:
         raise OrderError("She carries no guns.")
@@ -389,23 +541,72 @@ def _engage(ship: Any, battery: Battery, said: str) -> Result:
             f"Engage {words} to which side? Say 'engage her to starboard' or 'to larboard', "
             f"or 'on both sides'."
         )
-    if battery.mode is FireMode.HOLD:
+    held = battery.mode is FireMode.HOLD and _hold_binds(ship, battery)
+    if battery.mode is FireMode.HOLD and not held:
         changed.append("the guns to fire as they bear")
         battery.mode = FireMode.AS_THEY_BEAR
+        battery.held_by_order = ""  # the hold is loosed
     if battery.exercise:
         battery.end_exercise()  # practice and resupply: an engage ends the dumb show
         changed.append("the exercise over")
+    data = {"verb": "engage", "level": 1, "target": target_id, "side": battery.engaged}
+    if held:
+        data["held"] = _held_words(ship, battery)
     if not changed:
-        return (
-            "guns.engage",
-            f"She is engaging {words} to {battery.engaged} already.",
-            {"verb": "engage", "level": 1, "target": target_id, "side": battery.engaged},
-        )
+        where = "on both sides" if battery.engaged == "both" else f"to {battery.engaged}"
+        if held:
+            # not "engaging already" of a battery that is held (the lead's reading of part
+            # D at 60af48e, item 1): she has the mark and the side, and her guns are held
+            text = f"She has {words} for her mark {where}, and her guns are held"
+            return "guns.engage", f"{text} {data['held']}: 'fire as they bear' to open.", data
+        return "guns.engage", f"She is engaging {words} {where} already.", data
     text = f"Engage {words} to {battery.engaged}: " + ", ".join(changed) + "."
     if battery.engaged == "both":
         text = f"Engage {words} on both sides: " + ", ".join(changed) + "."
-    data = {"verb": "engage", "level": 1, "target": target_id, "side": battery.engaged}
+    if held:
+        # the later explicit order about firing stands (the lead's ruling of 2026-11-14 on
+        # package 115 D1, JUDGEMENT): after 'hold your fire' or 'cease firing', engage takes
+        # her for the mark and holds; before, it turned the hold into "as they bear"
+        text += f" The guns are held {data['held']}: 'fire as they bear' to open."
     return "guns.engage", text, data
+
+
+def _order_hand(ship: Any) -> str:
+    """Whose order is being carried out: the actor the World keeps on the ship while its
+    handler runs (`core.world.ORDER_ACTOR`; '' outside an order)."""
+    return str((getattr(ship, "extra", None) or {}).get("order_actor") or "")
+
+
+def _by_the_rules(actor: str) -> bool:
+    """An order of the rules captain's judgement (`world.captains.actor_for`)."""
+    from freesail.core.world import CAPTAIN_RULE_PREFIX
+
+    return str(actor).startswith(CAPTAIN_RULE_PREFIX)
+
+
+def _hold_binds(ship: Any, battery: Battery) -> bool:
+    """Whether the battery's hold stands against this engage. The hand that held is the hand
+    that must loose (the lead's ruling of 2026-11-14 on package 115 D1, JUDGEMENT, and its
+    reading of part D at 60af48e, item 1): an explicit hold binds a later engage, save that a
+    hold by the rules captain's book ('hold your fire (until she is within the book's
+    range)', at every entry to engaging) never binds the player's own engage, which opens
+    fire as it did before the ruling. A player's hold binds the rules captain's engage too,
+    as at 60af48e."""
+    holder = getattr(battery, "held_by_order", "") or ""
+    if not holder:
+        return False
+    if holder is True:  # an older battery's flag, before the hand was kept
+        return True
+    return not (_by_the_rules(str(holder)) and not _by_the_rules(_order_hand(ship)))
+
+
+def _held_words(ship: Any, battery: Battery) -> str:
+    """Whose hold it is, in the answer's words: never "at your order" of an order the player
+    did not give."""
+    holder = getattr(battery, "held_by_order", "") or ""
+    if isinstance(holder, str) and _by_the_rules(holder):
+        return "by the captain's book"
+    return "at your order"
 
 
 def _mark(ship: Any, words: str) -> tuple[str, str]:
@@ -612,6 +813,8 @@ def _mode(ship: Any, battery: Battery, mode: FireMode) -> Result:
             {"verb": "fire mode", "level": 1, "mode": str(mode), "no_mark": True},
         )
     if battery.mode is mode:
+        if mode is FireMode.HOLD:
+            battery.held_by_order = _order_hand(ship) or "captain"  # said, though held
         return (
             "guns.mode",
             f"The guns are {'holding their fire' if mode is FireMode.HOLD else f'firing {mode}'} "
@@ -620,6 +823,9 @@ def _mode(ship: Any, battery: Battery, mode: FireMode) -> Result:
         )
     battery.mode = mode
     battery.word = None
+    # an explicit hold stands against a later engage (`_engage`); an order to fire ends it
+    # (whose hold it is, by the order's actor: `_hold_binds`)
+    battery.held_by_order = (_order_hand(ship) or "captain") if mode is FireMode.HOLD else ""
     return "guns.mode", words, {"verb": "fire mode", "level": 1, "mode": str(mode)}
 
 
@@ -685,6 +891,9 @@ def _fire_words(ship: Any, said: str, dry: bool = False) -> dict[str, Any]:
     on_each = _a_number_on_each_deck(ship, w)
     if on_each:
         raise OrderError(on_each)
+    main_deck = _the_main_deck_of_three(ship, w)
+    if main_deck:
+        raise OrderError(main_deck)
     raise OrderError(
         f"Fire what? Say 'fire' for the broadside at the word, 'fire the starboard broadside', "
         f"'fire No. 3 gun{_of_her_gun_deck(ship)}', 'fire the bow chaser', 'fire the pivot gun', "
@@ -695,6 +904,47 @@ def _fire_words(ship: Any, said: str, dry: bool = False) -> dict[str, Any]:
 def _numbered_by_deck(guns: dict[str, Gun]) -> bool:
     """Whether her guns are numbered by deck (package 75, B7.d: her file's armament says so)."""
     return any(g.by_deck for g in guns.values())
+
+
+def _of_three_gun_decks(broadside: list[Gun]) -> bool:
+    """Whether her broadside guns stand on a `middle` deck: a ship of three gun decks (package 90,
+    A9), the only ships whose deck words differ."""
+    return any(g.deck == "middle" for g in broadside)
+
+
+def _deck_of_word(word: str, broadside: list[Gun]) -> str | None:
+    """The deck a gun deck's word names on her (`_DECK_OF_WORD`), or None where it names none of
+    hers: "the second deck" and "the third deck" off a ship of three gun decks, and "the main
+    deck" on one (package 90, A9; the module's head); "the gun deck" her lowest deck with
+    broadside guns, None with none."""
+    if word == "gun":
+        decks = [g.deck for g in broadside if g.deck in DECK_WORDS]
+        return min(decks, key=DECK_WORDS.index) if decks else None
+    three = _of_three_gun_decks(broadside)
+    if (word in _THREE_DECKERS_WORDS and not three) or (word == _NOT_ON_THREE_DECKS and three):
+        return None
+    return _DECK_OF_WORD[word]
+
+
+def _the_main_deck_of_three(ship: Any, w: str) -> str:
+    """The words "the main deck" refused on a ship of three gun decks, naming them (package 90,
+    A9; the lead's ruling 7 of 2026-11-18): 'She has three gun decks, the lower deck, the middle
+    deck and the upper deck, and 'the main deck' names none of them: name the deck, as 'fire the
+    middle deck' (or 'the second deck'; 'the third deck' is the upper).' Empty where the words do
+    not name the main deck, or she is no ship of three gun decks."""
+    guns: dict[str, Gun] = getattr(ship, "guns", {}) or {}
+    broadside = [g for g in guns.values() if g.place == "broadside"]
+    if not _of_three_gun_decks(broadside):
+        return ""
+    words = [x for x in w.lower().replace(".", " ").split() if x not in ("starboard", "larboard")]
+    if not re.search(r"\bmain(?:\s+|-)deck", " ".join(x for x in words if x != "port")):
+        return ""
+    decks = [d for d in ("lower", "middle", "upper") if any(g.deck == d for g in broadside)]
+    return (
+        f"She has three gun decks, {_and([DECK_SAID[d] for d in decks])}, and 'the main deck' "
+        "names none of them: name the deck, as 'fire the middle deck' (or 'the second deck'; "
+        "'the third deck' is the upper)."
+    )
 
 
 def _of_her_gun_deck(ship: Any) -> str:
@@ -776,18 +1026,16 @@ def _deck_said(w: str) -> str | None:
 def _guns_of_a_deck(guns: dict[str, Gun], w2: str, side: str | None) -> list[str] | None:
     """The broadside guns of the deck the words name, its carronades alone where they are said
     (package 75, B7.b; the module's head), on the side if one was said; None where the words
-    name no deck, and [] where the deck carries no gun of hers."""
+    name no deck, and [] where the deck carries no gun of hers, or the word names no deck of hers
+    (`_deck_of_word`: package 90, A9)."""
     m = _DECK_NAMED.match(w2)
     if m is None:
         return None
     broadside = [g for g in guns.values() if g.place == "broadside"]
-    if m.group("gun_deck") == "gun":
-        decks = [g.deck for g in broadside if g.deck in DECK_WORDS]
-        if not decks:
+    if m.group("gun_deck"):
+        deck = _deck_of_word(m.group("gun_deck"), broadside)
+        if deck is None:
             return []
-        deck = min(decks, key=DECK_WORDS.index)
-    elif m.group("gun_deck"):
-        deck = _DECK_OF_WORD[m.group("gun_deck")]
     elif m.group("place"):
         deck = _DECK_OF_WORD[m.group("place")]
     else:
@@ -805,22 +1053,20 @@ def _number_on_a_deck(guns: dict[str, Gun], w2: str, side: str | None) -> list[s
     """The broadside guns of the number on the deck the words name ('No. 3 gun of the lower deck',
     'the lower deck's No. 3', 'No. 2 on the poop'; package 75, B7.d, on a ship numbered by deck),
     on the side if one was said; None where the words say no number with a deck, and [] where
-    that deck has no such number of hers."""
+    that deck has no such number of hers, or the word names no deck of hers (`_deck_of_word`:
+    package 90, A9)."""
     m = _NUMBER_OF_A_DECK.match(w2) or _A_DECKS_NUMBER.match(w2)
     if m is None:
         return None
     broadside = [g for g in guns.values() if g.place == "broadside"]
     said = m.group("deck")
-    gun_deck = re.match(r"^(lower|upper|main|middle|gun)(?:\s+|-)deck$", said)
+    gun_deck = _A_GUN_DECK.match(said)
     if gun_deck is None:
         deck = _DECK_OF_WORD[said]
-    elif gun_deck.group(1) == "gun":
-        decks = [g.deck for g in broadside if g.deck in DECK_WORDS]
-        if not decks:
-            return []
-        deck = min(decks, key=DECK_WORDS.index)
     else:
-        deck = _DECK_OF_WORD[gun_deck.group(1)]
+        deck = _deck_of_word(gun_deck.group(1), broadside)
+        if deck is None:
+            return []
     n = int(m.group("n"))
     return [
         g.id
@@ -1057,6 +1303,8 @@ def _priority(ship: Any, quarters: Any, verb: str) -> Result:
 def _cease(ship: Any, battery: Battery) -> Result:
     was = battery.mode
     battery.mode = FireMode.HOLD
+    # an explicit order about firing (see `_engage`), kept with whose order it was
+    battery.held_by_order = _order_hand(ship) or "captain"
     battery.word = None
     battery.single = []
     battery.across_bows = False

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-14, 22:00 UTC (package 75 at 2190ce29 read twice more: sound but for one item, sent back at the owner's word: a held battery keeps a retaken mark; the pins are passed). Nudge number: 14.
+Latest note: 2026-11-28, 19:50 UTC (THE SERVED STEP IS MERGED at 78964d85 by d7190096; the record says what is owed for the tréou through a belay; next at the gate from the ships: the engine's successor hash, cut from or merged with the trunk as it now stands, reported with its fast tier whole). Nudge number: 106.

@@ -731,7 +731,12 @@ def test_tack_succeeds_when_the_ship_turns(path):
     assert text == "All hands about ship."
     ticks, notes = run(runner, ship, wind, turner(0.4))
     assert kinds(notes)[-1] == "ship.tacked"
-    assert "braced up on the larboard tack" in texts(notes)[-1]
+    # package 90, A2's second pass: the schooner as loaded has no square sail set, and on a rig
+    # of head yards alone the brace words follow the square sails set (`scripts.braces_worked`):
+    # she ends "full and by" as a lugger does ("braced up on the larboard tack" before it); the
+    # frigate's words as they were
+    braced = "braced up" if path == FRIGATE else "full and by"
+    assert f"{braced} on the larboard tack" in texts(notes)[-1]
     words = texts(notes)
     if path == FRIGATE:
         # her courses furled as she is loaded, so no course is set: "Main-topsail haul." (Luce
@@ -739,8 +744,10 @@ def test_tack_succeeds_when_the_ship_turns(path):
         # haul." before it
         assert words.index("Main-topsail haul.") < words.index("Let go and haul.")
     else:
-        # a vessel with no after yards has no "mainsail haul" (package 32e)
-        assert "Let go and haul." in words
+        # a vessel with no after yards has no "mainsail haul" (package 32e); and as loaded, no
+        # square sail and no head sail set, her head yards are hauled bare and the line is the
+        # helm's (package 90, A2's second pass, its third commit: "Let go and haul." before it)
+        assert "Meet her with the helm." in words
         assert not any("Mainsail haul" in w or "Main-topsail haul" in w for w in words)
     # The stub's turn rate sets the time; a frigate should take five to ten minutes.
     assert 240 <= ticks <= 600
@@ -848,16 +855,11 @@ def test_each_course_is_risen_apart_by_its_name_in_the_tack(fore, main, haul, le
     assert sum("Rise" in w for w in words) == (0 if (fore, main) == (UP, UP) else 1)
 
 
-def test_a_tack_ended_by_the_steady_timeout_names_the_tack_she_lies_on():
-    """The lead's ruling (3) of 2026-11-07 (B3.4b): the tack ended by `steady_timeout_s` (300 s on
-    the new course order), not steady on her course, names the tack she lies on, read from the
-    ship, and not the one she was put about for. In the stub world the frigate is turned through
-    the wind and, her head yards swung, falls back on the old tack and lies there (the stub's
-    physics), four knots of way and 55 degrees off on the starboard tack: at the timeout the line
-    is "Tacked; braced up on the starboard tack, heading SSE (158°).", where it said "the
-    larboard tack" (the main topgallant's rig with her fore yards shot away, sailed with the
-    lead's ruling 3 of 2026-11-06 switched off, the same: the tuning notes, B3.4b). A tack ended
-    steady on her course says the new tack as before (the tests above)."""
+def _tack_held_at_the_end(lie_deg: float | None):
+    """The stub frigate turned through the wind as below, and from the moment she is steadying
+    on the new course held where the case lies her: on the old tack as she was before the order
+    (None), or with her head at `lie_deg` true with the wind from 90. Returns the notes and the
+    ticks she was held."""
     from freesail.evolutions import scripts
 
     ship = load_ship(FRIGATE)
@@ -872,24 +874,90 @@ def test_a_tack_ended_by_the_steady_timeout_names_the_tack_she_lies_on():
     tack = runner.instances[0].script
     assert isinstance(tack, scripts.TackScript)
     turn = turner(0.4, speed_kn=4.0)
-    steady_ticks = 0
+    held = 0
 
-    def falls_back(s, dt, w) -> None:
-        nonlocal steady_ticks
-        if tack.phase == "steady":
-            steady_ticks += 1
-            s.dyn.heading = old_heading  # fallen back on the old tack, and lying there
+    def lies(s, dt, w) -> None:
+        nonlocal held
+        if tack.phase in ("steady", "missed"):
+            held += 1
+            s.dyn.heading = old_heading if lie_deg is None else units.deg_to_rad(lie_deg)
             s.dyn.speed = units.knots_to_ms(4.0)
             deck_reading(s, w)
         else:
             turn(s, dt, w)
 
-    _, notes = run(runner, ship, wind, falls_back)
-    assert kinds(notes)[-1] == "ship.tacked"
+    _, notes = run(runner, ship, wind, lies)
+    return ship, notes, held
+
+
+def test_a_tack_ended_by_the_steady_timeout_on_her_old_tack_is_a_missed_stay():
+    """Package 125, C (the lead's ruling on its ground report): a tack ended by `steady_timeout_s`
+    (300 s on the new course order) with her fallen back on her old tack and lying there has not
+    come round, and is said so, a missed stay's words, severity and recovery: "Missed stays: she
+    came through the wind and fell back on her old tack. Up helm; square the yards." and then
+    "Squared the yards; she fell off on the starboard tack, to try again or to wear." Old (the
+    lead's ruling (3) of 2026-11-07, B3.4b, and package 115 D4): "Tacked; braced up on the starboard
+    tack, heading NE by N (35°).", the tack she lay on named, and the tack called made. In the stub
+    world the frigate is turned through the wind and, her head yards swung, falls back on the old
+    tack, four knots of way and 55 degrees off on the starboard tack."""
+    ship, notes, held = _tack_held_at_the_end(None)
+    said = dict(zip(kinds(notes), texts(notes), strict=True))
+    assert "ship.tacked" not in kinds(notes)
+    assert said["ship.missed_stays"] == (
+        "Missed stays: she came through the wind and fell back on her old tack. Up helm; square "
+        "the yards."
+    )
+    assert [n for n in notes if n[1] == "ship.missed_stays"][0][0] == "urgent"
+    assert kinds(notes)[-1] == "ship.fell_off"
     assert ship.dyn.tack == "starboard"
-    assert texts(notes)[-1] == "Tacked; braced up on the starboard tack, heading SSE (158°)."
+    # the timeout's 300 s from the tick her head yards' swing ended and one (as the new tack's
+    # case below), and then the yards squared, 51 s
+    assert held == EVOLUTIONS["tack"].timing["steady_timeout_s"] + 1 + 51
+
+
+def test_a_tack_ended_by_the_steady_timeout_with_her_head_in_the_wind_is_in_irons():
+    """Package 125, C: the same with her head held five degrees off the wind at the timeout: she
+    lies in irons, a missed stay: "Missed stays: she lies in irons, her head in the wind." (old:
+    "Tacked; braced up on the larboard tack", the tack her head five degrees over named)."""
+    _, notes, _ = _tack_held_at_the_end(95.0)
+    said = dict(zip(kinds(notes), texts(notes), strict=True))
+    assert "ship.tacked" not in kinds(notes)
+    assert said["ship.missed_stays"] == (
+        "Missed stays: she lies in irons, her head in the wind. Up helm; square the yards."
+    )
+    assert [n for n in notes if n[1] == "ship.missed_stays"][0][0] == "urgent"
+    assert kinds(notes)[-1] == "ship.fell_off"
+
+
+@pytest.mark.parametrize("lie_deg", [73.0, 107.0], ids=["old side", "new side"])
+def test_a_tack_ended_within_two_points_of_the_wind_either_side_is_in_irons(lie_deg):
+    """Package 125, C, its bound (the lead's list of 2026-11-27, item 4): her head held a point
+    and a half off the wind at the timeout (17 degrees, the wind from 90), on the side she lay on
+    before the order or the other, is within two points of it and lies in irons: "Missed stays:
+    she lies in irons, her head in the wind." A bound of one point would have this case "Tacked"
+    on the new side, and on the old side named the tack she lies on."""
+    _, notes, _ = _tack_held_at_the_end(lie_deg)
+    said = dict(zip(kinds(notes), texts(notes), strict=True))
+    assert "ship.tacked" not in kinds(notes)
+    assert said["ship.missed_stays"] == (
+        "Missed stays: she lies in irons, her head in the wind. Up helm; square the yards."
+    )
+    assert kinds(notes)[-1] == "ship.fell_off"
+
+
+def test_a_tack_ended_by_the_steady_timeout_on_the_new_tack_names_where_she_lies():
+    """The lead's ruling (3) of 2026-11-07 (B3.4b) and package 115 D4, as they stand for a tack
+    that has come round: ended by the timeout on the new tack, not steady on her course (here 100
+    degrees off the wind, paid off past it), the line names the tack she lies on and her own
+    heading, read from her: "Tacked; braced up on the larboard tack, heading S by W (190°)." (this
+    case was the old test's, which held her on the old tack; that is a missed stay since package
+    125, above)."""
+    ship, notes, held = _tack_held_at_the_end(190.0)
+    assert kinds(notes)[-1] == "ship.tacked"
+    assert texts(notes)[-1] == "Tacked; braced up on the larboard tack, heading S by W (190°)."
+    assert ship.dyn.tack == "larboard"
     # the tick her head yards' swing ended, and then the timeout's 300 s
-    assert steady_ticks == EVOLUTIONS["tack"].timing["steady_timeout_s"] + 1
+    assert held == EVOLUTIONS["tack"].timing["steady_timeout_s"] + 1
 
 
 @pytest.mark.parametrize("how", ["wrecked", "sent_down"], ids=["shot away", "sent down"])
@@ -1161,10 +1229,7 @@ def _as_loaded(path):
             "Wind aft. Squared the head yards; shifted over the sheets; hauled out and braced up.",
         ),
         (_dismasted_trial_b, "Wind aft. Shifted over the sheets; hauled out and braced up."),
-        (
-            _as_loaded("data/ships/lugger.yaml"),
-            "Wind aft. Shifted over the sheets; hauled out and braced up.",
-        ),
+        (_as_loaded("data/ships/lugger.yaml"), "Wind aft. Shifted over the sheets."),
     ],
     ids=["the frigate", "trial B with her fore yards shot away", "the lugger"],
 )
@@ -1175,8 +1240,11 @@ def test_with_no_head_yards_the_wear_squares_none(build, said):
     to. With no head yards (trial B with her fore yards shot away, her main topsail yard her one
     after yard; the lugger, whose lug yards are no braced yards) the line says nothing of
     squaring them. Old beside new: "Wind aft. Squared the head yards; shifted over the sheets;
-    hauled out and braced up." whatever she had; the frigate's line as it was. In the stub world
-    as the wears above."""
+    hauled out and braced up." whatever she had; the frigate's line as it was. And with no braced
+    yard at all (the lugger) none is braced up (package 90's A2, the words of a rig with no yards
+    at their cause): her line was "Wind aft. Shifted over the sheets; hauled out and braced up."
+    until it; trial B, her main topsail yard braced, keeps it. In the stub world as the wears
+    above."""
     from freesail.evolutions import scripts
 
     ship = build()
@@ -1843,8 +1911,11 @@ def test_a_tack_for_a_course_off_the_wind_pays_off_to_it_and_steers_it(path):
     assert runner.start(ship, "tack", "ship", {"course_deg": course}) == "All hands about ship."
     _, notes = run(runner, ship, wind, turner(0.4))
     assert kinds(notes)[-1] == "ship.tacked", texts(notes)
+    # package 90, A2's second pass: the schooner as loaded, no square sail set, "trimmed" as a
+    # lugger is ("Tacked; braced up for the course ordered ..." before it); the frigate's as it was
+    braced = "braced up" if path == FRIGATE else "trimmed"
     assert texts(notes)[-1] == (
-        "Tacked; braced up for the course ordered on the larboard tack, heading S by W (190°)."
+        f"Tacked; {braced} for the course ordered on the larboard tack, heading S by W (190°)."
     )
     assert ship.dyn.helm_mode is HelmMode.HEADING
     assert ship.dyn.target_heading == pytest.approx(math.radians(course))
@@ -1892,8 +1963,11 @@ def test_a_wear_for_a_course_comes_to_it_with_the_yards_trimmed_for_it(path):
     runner.start(ship, "wear", "ship", {"course_deg": course})
     _, notes = run(runner, ship, wind, turner(0.5))
     assert kinds(notes)[-1] == "ship.wore", texts(notes)
+    # package 90, A2's second pass: the schooner as loaded, no square sail set, "trimmed" as a
+    # lugger is ("Wore ship; braced for the course ordered ..." before it); the frigate's as it was
+    braced = "braced" if path == FRIGATE else "trimmed"
     assert texts(notes)[-1] == (
-        "Wore ship; braced for the course ordered on the larboard tack, heading S by W (190°)."
+        f"Wore ship; {braced} for the course ordered on the larboard tack, heading S by W (190°)."
     )
     assert ship.dyn.helm_mode is HelmMode.HEADING
     assert ship.dyn.target_heading == pytest.approx(math.radians(course))

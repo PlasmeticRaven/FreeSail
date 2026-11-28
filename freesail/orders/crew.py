@@ -238,6 +238,26 @@ def beat_to_quarters(ship: Ship, order: Order) -> Result:
     tick = int(world.clock.tick) if world is not None else 0
     lines = quarters.beat(tick)
     data: dict[str, Any] = {"verb": order.verb, "level": 1, "quarters": quarters.describe()}
+    guns = [g for g in getattr(ship, "guns", {}).values() if g.serves]
+    if guns and not any(g.cast_loose for g in guns):
+        # the men at quarters, the guns still secured: casting loose is its own word (Falconer
+        # 1780, EXERCISE: "1st. Silence. 2d. Cast loose your guns."), and the reply says so
+        # (the cold review of 2026-11-14, 1.5; package 115 D1)
+        lines.append("The guns are secured: 'cast loose the guns' to serve them.")
+    battery = getattr(ship, "extra", {}).get("battery")
+    if (
+        battery is not None
+        and str(getattr(battery, "mode", "")) == "hold"
+        and getattr(battery, "held_by_order", "")
+    ):
+        # a hold given before the beat (`hold your fire`, `cease firing`) stands at quarters
+        # until an order to fire (the lead's ruling of 2026-11-14 on package 115 D1): the
+        # beat says so, not a silent battery after it (its reading of part D, item 6)
+        from freesail.orders.gunnery import _held_words
+
+        lines.append(
+            f"The guns are held {_held_words(ship, battery)}: 'fire as they bear' to open."
+        )
     return "crew.quarters", "Beat to quarters! " + " ".join(lines), data
 
 
@@ -258,7 +278,12 @@ def all_hands_work(ship: Ship) -> str | None:
     all-hands work for itself because its watch was too few (`Runner._made_all_hands`, the lead's
     ruling (1) of 2026-11-10), which this read from the file's crew line alone, so that "pipe
     down" was taken while all hands were at a take in called for itself (the whole-change review
-    of 80e703c7, sailing-6: the plan read where the work's own state should be)."""
+    of 80e703c7, sailing-6: the plan read where the work's own state should be). The file's crew
+    line is read only for work that has no request of its own (a ship with no company, a save from
+    before it): work a belay hands on takes the manoeuvre's request, and a fill away done by the
+    watch and belayed left "All hands are still at work (shifting the foresail)" said of twelve
+    hands of the starboard watch, from `change_lateen.yaml`'s `hands: all` (the lead's nudge 51,
+    item 2)."""
     runner = ship.extra.get("evolutions")
     if runner is None or not hasattr(runner, "work"):
         return None
@@ -266,7 +291,9 @@ def all_hands_work(ship: Ship) -> str | None:
         if inst.waiting or inst.paused:
             continue
         evo = inst.evo
-        if not (getattr(inst, "all_hands", False) or _is_all_hands(evo)):
+        want = getattr(inst, "want", None)
+        asked = want.all_hands if want is not None else _is_all_hands(evo)
+        if not (getattr(inst, "all_hands", False) or asked):
             continue
         if evo.id in ABOUT_SHIP:
             return "The hands are still about ship; wait for her to come round."
