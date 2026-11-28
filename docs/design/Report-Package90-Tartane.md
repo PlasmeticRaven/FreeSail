@@ -106,7 +106,8 @@ On "and under way" the measure answers that **it is the evolution, not her balan
 
 Her helm has moved with the re-cut, to 2.29 and 1.82 degrees of weather helm, inside the house's
 spread, so her `clr_x_m` stands. §18's fault in the merge's message is withdrawn by the lead's
-reading. On my head 2 fail, her beak's, which go to the viewer. My hash waits on the served step,
+reading. On my head 2 fail, her beak's, which go to the viewer. The viewer's mend for them is
+checked on a scratch copy (§20): her row moves with that merge. My hash waits on the served step,
 the engine's fill-away for whole-lateen hulls, and the viewer's V3 and V4.
 
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
@@ -1669,7 +1670,8 @@ them (item 7). §18's paragraph "A fault of mine" is withdrawn: no history is re
   primer's orders, with her wear and her tack. Truth 7-695's "and under way" is written then, if
   it holds;
 - the tow's words, with the same engine hash: read again against her boat's note;
-- after V3 and V4: her beak's two cases, read again;
+- after V3 and V4: her beak's two cases, read again (§20: her `LEVEL_ROOT_M` row to (2.85, 3.67,
+  2.85) with the merge, declared);
 - her waiting truths (7-682 to 7-687 and 7-689), each read again;
 - then `…/pkg-90` merged again, the fast tier against its base, and her hash.
 
@@ -1695,3 +1697,30 @@ them (item 7). §18's paragraph "A fault of mine" is withdrawn: no history is re
   - every file is LF only;
   - no Python line is over 100 characters;
   - no added line names a model or its maker.
+
+## 20. The viewer's mend for her beak: her row, checked before the merge
+
+The coordinating session's message: the viewer has mended the level-spar rule (`levelRoot`, on
+`…/pkg-90-viewer` at c4395d65, its report 6991857d), going to the lead with V3 and V4. A level
+spar on a hull with a head is now rooted on the head's top, where that stands under the rail at
+the stem. Her bowsprit alone moves, 0.82 m down to her beak's top at 2.85 m, her jib's tack at its
+end. My row, `LEVEL_ROOT_M` for her two files, is to read (2.85, 3.67, 2.85) where I filed (3.67,
+3.67, 2.85), changed when I merge `…/pkg-90` with that hash in it, declared old beside new.
+
+**Checked now, on a scratch copy of my head (82108a1), not merged.** I took the viewer's
+`client/projection.js` and three-way merged their `tests/test_view_geometry.py` onto mine (no
+conflict):
+
+| The viewer's code, with | Her row as filed | Her row as the rule draws it |
+|---|---|---|
+| my view tests as they stand | 4 fail: her level case and `test_the_bowsprit_stands_from_the_stem_head_its_length_up_to_its_ends_height`, each file | 2 fail: her level case, each file |
+| my view tests with theirs merged | 4 fail, the same | **all 1,351 pass**, her 100 among them |
+
+So the message's figures hold. The row must also travel with the viewer's change to the level
+case: on a hull with a head, it checks the root against the head's top in place of "the file's
+end, under it". On my test file as it stands, her éperon's end, 0.54 + 2.31 = 2.85 m, stands at
+the root and not under it. The change comes with the same merge, so my row moves then and not
+now, and nothing in my tree moved for this section.
+
+**Added to §19.4's list**, after V3 and V4: her `LEVEL_ROOT_M` row to (2.85, 3.67, 2.85), old beside
+new in TuningNotes, and her beak's cases run, the level case and the bowsprit's on each file.
