@@ -261,6 +261,9 @@ def test_truth_7_790_the_in_port_rule_is_for_a_ship_who_has_arrived():
     assert p.in_port == "torbay"
     assert drawn.brain._first_state(p) == "in port"
     assert B.bound_ports(drawn.brain) == ("portsmouth", "torbay")
+    drawn.brain._enter(drawn.brain._first_state(p))
+    assert drawn.brain.state == "in port"  # in port, she is in port where she lies till she sails
+    assert B.perceive_vessel(w, drawn, drawn.brain).in_port == "torbay"
     drawn.brain.state = "on passage"  # once under way, only where she is bound
     assert B.bound_ports(drawn.brain) == ("portsmouth",)
 
