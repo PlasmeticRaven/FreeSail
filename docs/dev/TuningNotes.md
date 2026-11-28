@@ -41392,3 +41392,51 @@ the viewer's V2 notes give above. Her file since 0eb14fe:
 It holds her module's cut at 3 pieds and 1 pied exactly, and her file at 1.03 m, never under 3
 pieds by more than the rounding, and the tréou's yard 0.33 m under the slings. On her old cut's
 file it fails: 0.03 m and 0.00 m.
+
+### With the engine's served step: her tréou's order, her rows in its guards, and her truths (2026-11-28)
+
+Measured on the merge of the package's branch at 202e3e57 (the engine's served step, its
+`scripts.stands_apart` and `verbs._taken_in_first`).
+
+**Pins moved, old beside new:**
+- `tests/test_yard_level.py`: `test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of_todays_files_does`
+  is now `..._stand_apart_on_her_files_and_no_other_sail_does`. Old: no committed file's sail
+  stands apart, 23 ships with the probes. New: 25, and her two files' sails stand apart as
+  `APART_ON_FILE` has them, the great lateen and the tréou each of the other and her bouffette,
+  bent to the same yard, of the tréou. The tréou's foot is 2.14 m over her deck and the topsail's
+  9.34, against the great yard's 8.31;
+- `tests/test_boat_towed.py`: `test_no_committed_file_is_served_a_towed_boat_or_a_lateen_shifting`
+  is now `test_a_committed_file_is_served_a_towed_boat_only_where_it_tows_and_no_lateen_shifting`.
+  Old: no file served `boats`. New: her two files are served her boat in tow
+  (`SERVED_IN_TOW`), on her graph `{"id": "boat", "name": "the boat", "towed": true, "length_m":
+  4.572}` and on her snapshot `{"id": "boat", "in_tow": true}`, and no file `shifting` at rest;
+- `tests/test_tartane.py`, truth 7-688's figures (its road unchanged), dead before 15 kn:
+  under plain sail 4.33 kn, the great lateen in 4.03, the tréou set 4.57 (old 4.69, 4.35 and
+  4.86, on the old cut). `set the treou` straight from plain sail, which takes the great lateen
+  in first, gives 4.58.
+
+**Her tréou's order on her files** (new, `test_set_the_treou_takes_her_great_lateen_in_first_and_she_never_stands_under_both`),
+by the wind at 292.5 in 15 kn, plain sail set 600 s, seconds from the order:
+
+| | `set the treou` | `set the mainsail` after it |
+|---|---|---|
+| the guarda-costa | the great lateen brailed up at 97, the tréou set flying at 266 | the tréou sent down at 113, the great lateen set at 161 |
+| the trader, her watch alone | her great lateen still going up at 600 s (her watch sets plain sail in turn): its setting belayed at 1, the tréou set flying at 138 | the tréou sent down at 92, the great lateen set at 232 |
+
+She never stands under both. The engine's lines name her tréou "the square sail", her file's
+first plain alias as her design lists it (Tar-D §4.4).
+
+**Her truths, measured against the steps merged** (seed 7):
+
+| Truth | Measured | Written |
+|---|---|---|
+| 7-683 (T-3) | by the wind on the starboard tack in 15 kn, the trader tacks in 601 s and wears in 547 (the guarda-costa 363 and 442), her lateens shifted to the new lee each time; `put her about` wears her in 25 kn (636 s) and tacks her in 15 | yes: the roads and the sides; the times recorded, the band against the cutter's 106 and 458 s the lead's |
+| 7-684 (T-4) | `tack ship and leave the lateens`, then untrimmed on the bad hand 3.96 kn at 67.5 off; `shift the mainsail` 564 s, then 4.19 kn: 5.5% less on the bad hand. On the good hand, trimmed every 120 s, 3.99 kn on either tack | yes |
+| 7-685 (T-5) | `heave to` under plain sail in 15 kn: 1.14 kn at +300 s, then 60.0 to 60.1 degrees off at 1.15 kn (the guarda-costa 59.6 at 1.16), hove to, never aback | yes |
+| 7-687 (T-7) | the trader's watch sets her great lateen with five hands ("Only five hands to the mainsail; there are no more on deck."), and calls no one: `set_lateen` asks ten and has no `too_few` | no: the engine's data |
+| 7-689 (T-9) | the wind shifted 8 points through her bow under plain sail: her great yard 0.40, 0.71, 1.34 and 2.00 of its rating in 15, 22, 28 and 35 kn, her main 0.14 to 0.67; warned "working" at 28 and "bending like a whip ... she will carry it away" at 35; nothing carried away in 120 s | no: over the design's band (about 1 at 28, about 1.4 at 35), the lead's |
+| 7-682, 7-686 | not measured again | no: A8 |
+
+**Found, for the engine:** on the bad hand, `trim sails` every 120 s takes her aback, three
+times in fifteen minutes ("Taken aback: the sails pressed against the masts and she lost her
+way."), and she comes across the wind. Untrimmed, she holds her course on the bad hand.

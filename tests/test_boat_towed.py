@@ -645,16 +645,35 @@ def test_her_towed_boat_is_served_with_her_length_and_whether_she_is_in_tow_now(
     assert "boats" not in queries.snapshot(on_deck)
 
 
+# The committed files that tow a boat, and how her graph and her snapshot serve it (package 90,
+# the tartane: her boat on the 16-ft yawl's file, `towed`, measured at sea 30 s after `set plain
+# sail`)
+SERVED_IN_TOW = {
+    stem: (
+        [{"id": "boat", "name": "the boat", "towed": True, "length_m": 4.572}],
+        [{"id": "boat", "in_tow": True}],
+    )
+    for stem in ("coastguard-tartane", "tartane")
+}
+
+
 @pytest.mark.parametrize("path", SHIP_FILES, ids=[p.stem for p in SHIP_FILES])
-def test_no_committed_file_is_served_a_towed_boat_or_a_lateen_shifting(path):
-    """The guard of the lead's nudge 88: no committed file tows a boat or has a whole lateen, so
-    none is served `boats` on her graph or her snapshot, nor `shifting` on a sail (the proof
-    byte for byte, at rest and through a tack, a wear and a box off, is the report's)."""
+def test_a_committed_file_is_served_a_towed_boat_only_where_it_tows_and_no_lateen_shifting(path):
+    """The guard of the lead's nudge 88, held both ways: only a committed file that tows a boat,
+    the tartane's two, is served `boats`, on her graph and her snapshot as `SERVED_IN_TOW` has
+    them, and no file is served `shifting` on a sail at rest, her whole lateens set (the proof
+    byte for byte, at rest and through a tack, a wear and a box off, is the report's). Old: no
+    committed file served `boats` (`test_no_committed_file_is_served_a_towed_boat_or_a_lateen_
+    shifting`), before her files towed."""
     w = _at_sea(str(path))
     w.submit("set plain sail")
     w.run(30)
     snap = queries.snapshot(w)
-    assert "boats" not in queries.ship_graph(w.ship) and "boats" not in snap
+    graph = queries.ship_graph(w.ship)
+    if path.stem in SERVED_IN_TOW:
+        assert (graph["boats"], snap["boats"]) == SERVED_IN_TOW[path.stem]
+    else:
+        assert "boats" not in graph and "boats" not in snap
     assert not any("shifting" in sl for sl in snap["sails"])
 
 

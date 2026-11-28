@@ -629,15 +629,32 @@ def _ordered(world, order: str, seconds: int) -> tuple[list[tuple[int, str, str]
     return lines, both
 
 
+# The committed files' sails that stand apart (`scripts.stands_apart`), each with those it does
+# not stand with (package 90, the tartane: her two files, the tréou's foot 2.14 m above her deck
+# and her topsail's 9.34, against her great lateen's yard at 8.31 m; her bouffette, bent to the
+# same yard in the great lateen's place in a blow, apart from the tréou as the great lateen is)
+APART_ON_FILE = {
+    stem: {
+        "main.lateen": ["main.treou"],
+        "main.treou": ["main.lateen", "main.bouffette"],
+        "main.bouffette": ["main.treou"],
+    }
+    for stem in ("coastguard-tartane", "tartane")
+}
+
+
 @pytest.mark.parametrize("flying", [True, False], ids=["set-flying", "crossed"])
-def test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of_todays_files_does(
+def test_her_treou_and_her_great_lateen_stand_apart_on_her_files_and_no_other_sail_does(
     tmp_path, flying
 ):
     """`scripts.stands_apart`: the tréou, her main's course (its foot 2.21 m above the deck,
     below the great lateen's yard at 8.31 m), and the great lateen, each of the other; her
-    topsail, its foot clear above that yard, and her mizen stand with both. No sail of a
-    committed file, nor of the four probes as built, stands apart from any, so no order of
-    today's ships is touched by the rule."""
+    topsail, its foot clear above that yard, and her mizen stand with both. On the committed
+    files, her two alone, as `APART_ON_FILE` has them; no other sail of a committed file, nor of
+    the four probes as built, stands apart from any, so no order of the other ships is touched
+    by the rule. Old: no committed file's sail
+    (`test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of_todays_files_does`), before
+    her files."""
     ship = load_ship(_tartane_with_her_treou(tmp_path, 8.31, flying=flying, **HER_FILE))
     apart = {sid: [s.id for s in scripts.stands_apart(ship, sl)] for sid, sl in ship.sails.items()}
     assert {sid: ids for sid, ids in apart.items() if ids} == {
@@ -647,12 +664,15 @@ def test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of_todays_files_
     from rig_fixtures import three_decker_probe_doc, xebec_probe_doc
 
     probes = [tartane_probe_doc, polacre_probe_doc, xebec_probe_doc, three_decker_probe_doc]
-    ships = [load_ship(p) for p in SHIP_FILES]
-    ships += [load_ship(write_ship(d(), tmp_path, d.__name__)) for d in probes]
-    assert len(ships) == 23
-    assert not [
-        (s.name, sl.id) for s in ships for sl in s.sails.values() if scripts.stands_apart(s, sl)
-    ]
+    ships = [(p.stem, load_ship(p)) for p in SHIP_FILES]
+    ships += [(d.__name__, load_ship(write_ship(d(), tmp_path, d.__name__))) for d in probes]
+    assert len(ships) == 25  # old: 23; 25 with her two files
+    got: dict[str, dict[str, list[str]]] = {}
+    for name, s in ships:
+        for sl in s.sails.values():
+            if ids := [o.id for o in scripts.stands_apart(s, sl)]:
+                got.setdefault(name, {})[sl.id] = ids
+    assert got == APART_ON_FILE
 
 
 def test_set_the_treou_with_her_great_lateen_set_takes_the_lateen_in_first(tmp_path):

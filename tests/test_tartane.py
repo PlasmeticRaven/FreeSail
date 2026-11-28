@@ -5,17 +5,17 @@ Design-Ship-Tartane.md, Tar-D; her measuring, docs/design/ships-design/pages-tar
 docs/design/Plan-Package90.md §7.1, §7.2, §8.1: the tartane's builder fills `lateen.py` and merges
 it alone, before the polacre's and the xebec's rigs are written).
 
-Her truths, 7-681 to 7-689 (Tar-D §13's T-1 to T-9), are drafted here under their numbers where
-they hold on the tree as it stands, each a state: 7-681 (T-1) and 7-688 (T-8); and 7-695, from the
-spare, her watch by night (the lead's nudge 38, question 4). The others wait on
-the engine's steps not yet merged and stay drafted in her design's §13: 7-682 (T-2, a point nearer
-the wind than a square-rigger: A8 tunes the lateen row, and A1a gives her lateen its bad hand;
-measured today she lies 60 degrees off making 1.91 kn to windward where the merchant brig holds
-63.75 making 1.89, a third of a point), 7-683 (T-3, her tack and wear with her yards shifted or
-left: A1a to A1c, re-measured after A1d), 7-684 (T-4, the bad hand and `shift the mainsail`:
-A1a), 7-685 (T-5, hove to with her topsail a topsail: A5 and A6), 7-686 (T-6, the gale: A8, with
-A1a's lateen evolutions), 7-687 (T-7, her great sail's all-hands call: A1a) and 7-689 (T-9, taken
-aback: A1d, with A1c's wear over 22 knots).
+Her truths, 7-681 to 7-689 (Tar-D §13's T-1 to T-9), are written here under their numbers where
+they hold on the tree as it stands, each a state: 7-681 (T-1), 7-683 (T-3, her tack and wear, her
+lateens shifted; over 22 knots she wears), 7-684 (T-4, the bad hand and `shift the mainsail`),
+7-685 (T-5, hove to within truth 12's band) and 7-688 (T-8); and 7-695, from the spare, her watch
+by night (the lead's nudge 38, question 4). The others stay drafted in her design's §13: 7-682
+(T-2, a point nearer the wind than a square-rigger) and 7-686 (T-6, the gale) wait on A8, which
+tunes the lateen row; 7-687 (T-7, her great sail's all-hands call) on the engine's `set_lateen`,
+which asks ten hands and calls none (her report §22); and 7-689 (T-9, taken aback) on the lead's
+band, her great yard measured at 0.40, 1.34 and 2.00 of its rating aback in 15, 28 and 35 knots
+against the design's under 0.5, about 1 and about 1.4 (her report §22). Old (before the engine's
+steps merged): 7-681 and 7-688 alone written, 7-683 to 7-685 waiting.
 
 `lateen.py` is pure: it imports nothing of the generator or the game, has no `build` and is
 named by no `SHIP_MODULES` row. Its cut is a whole lateen's (docs/design/Design-Ship-Tartane.md
@@ -582,8 +582,10 @@ def test_truth_7_681_her_particulars_hold_their_sources():
 def test_truth_7_688_before_the_wind_the_treou_set_adds_way_the_great_lateen_taken_in_for_it():
     """T-8 (Tar-D §13; Lescallier p. 401: the tréou set with the wind aft; Falconer 1780, TREOU):
     running dead before 15 knots of wind, her great lateen taken in and her tréou set flying on
-    its yard, she runs faster than under plain sail. Measured on the tree as it stands (seed 7):
-    4.69 kn under plain sail; 4.35 with the great lateen taken in; 4.86 with the tréou set."""
+    its yard, she runs faster than under plain sail. Measured on the tree as it stands (seed 7),
+    since her re-cut (her topsail 58 m², her tréou 77 m² on its yard 1 pied under the slings) and
+    the engine's served step: 4.33 kn under plain sail; 4.03 with the great lateen taken in; 4.57
+    with the tréou set (old: 4.69, 4.35 and 4.86, on the old cut, the tréou 81 m²)."""
     from tests.test_known_truths import knots, make, run, settle
 
     w = make(HER, 180.0, 15.0, 4.0)
@@ -598,6 +600,217 @@ def test_truth_7_688_before_the_wind_the_treou_set_adds_way_the_great_lateen_tak
     run(w, 900, trim_every=120)
     assert w.ship.sails["main.treou"].state is SailState.SET
     assert knots(w) > plain > lateen_in
+
+
+# Her tréou's order and its way back (the engine's served step, `scripts.stands_apart` and
+# `verbs._taken_in_first`), on her files by the wind at 292.5 in 15 kn, seed 7: the seconds from
+# the order, each line of the two sails' work
+TREOU_ORDER = {
+    GUARD: (
+        [
+            (1, "evolution.started", "Hands to the mainsail brails."),
+            (
+                1,
+                "evolution.waiting",
+                "The mainsail taken in first, for the square sail does not stand with it on her "
+                "mast; the square sail is set when it is in.",
+            ),
+            (97, "sail.taken_in", "Took in the mainsail; brailed up to its yard."),
+            (97, "evolution.started", "Hands to the square sail halyard; sway up the yard."),
+            (266, "sail.set", "Set the square sail, flying."),
+        ],
+        [113, 161],
+    ),
+    # the trader's watch alone, her great lateen still going up at 600 s, the fourth sail of her
+    # plain sail set in turn: its setting countermanded, the tréou swayed up at once
+    HER: (
+        [
+            (1, "work.belayed", "Belayed setting the mainsail; the mainsail left furled."),
+            (1, "evolution.started", "Hands to the square sail halyard; sway up the yard."),
+            (138, "sail.set", "Set the square sail, flying."),
+        ],
+        [92, 232],
+    ),
+}
+
+
+def _her_two_sails(w, order: str, seconds: int) -> tuple[list[tuple[int, str, str]], int]:
+    """`order`'s lines of her great lateen's and her tréou's work, by the seconds from it, and the
+    seconds she stood under both."""
+    standing = {"set", "loosed", "sheeted", "goose_winged"}
+    n0, t0 = len(w.log.all()), w.clock.tick
+    w.submit(order)
+    both = 0
+    for _ in range(seconds):
+        w.tick()
+        both += all(w.ship.sails[s].state.value in standing for s in ("main.lateen", "main.treou"))
+    kinds = ("evolution.started", "evolution.waiting", "sail.taken_in", "sail.set", "work.belayed")
+    return [
+        (e.tick - t0, e.kind, e.text)
+        for e in w.log.all()[n0:]
+        if e.kind in kinds and ("mainsail" in e.text or "square sail" in e.text)
+    ], both
+
+
+@pytest.mark.parametrize("path", [GUARD, HER])
+def test_set_the_treou_takes_her_great_lateen_in_first_and_she_never_stands_under_both(path):
+    """The lead's nudge 90, item 1, on her files (the engine's served step proved it on the
+    tartane probe): under plain sail, `set the treou` takes the great lateen in first, brailed
+    up aloft, or countermands its setting where her watch is still setting it, and sets the
+    tréou flying; `set the mainsail` then takes the tréou in first, sent down on deck with its
+    yard, and sets the great lateen. She never stands under both. Her bouffette, bent to the same
+    yard, stands apart from the tréou as the great lateen does (`tests/test_yard_level.py`)."""
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+
+    scenario = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=15.0,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=292.5,
+        ship_speed_kn=5.0,
+    )
+    w = make_world(7, path, scenario)
+    w.submit("set plain sail")
+    w.run(600)
+    treou, back = TREOU_ORDER[path]
+    lines, both = _her_two_sails(w, "set the treou", 400)
+    assert (lines, both) == (treou, 0)
+    sails = w.ship.sails
+    assert sails["main.treou"].state is SailState.SET
+    assert sails["main.lateen"].state in (SailState.IN_THE_GEAR, SailState.FURLED)
+    lines, both = _her_two_sails(w, "set the mainsail", 400)
+    assert both == 0
+    assert [t for t, kind, _ in lines if kind in ("sail.taken_in", "sail.set")] == back
+    assert lines[1] == (
+        1,
+        "evolution.waiting",
+        "The square sail taken in first, for the mainsail does not stand with it on her mast; the "
+        "mainsail is set when it is in.",
+    )
+    assert lines[2][2] == "Took in the square sail; sent down on deck with its yard."
+    assert (sails["main.lateen"].state, sails["main.treou"].state) == (
+        SailState.SET,
+        SailState.FURLED,
+    )
+
+
+@pytest.mark.parametrize(
+    "path, heading, tack",
+    [(HER, 292.5, "starboard"), (GUARD, 67.5, "larboard")],
+    ids=["trader-starboard", "guarda-costa-larboard"],
+)
+def test_truth_7_685_hove_to_she_lies_within_truth_12s_band(path, heading, tack):
+    """T-5 (Tar-D §13; the cutter's heave-to, §5.3), since A5 made her topsail a topsail: under
+    plain sail by the wind in 15 kn, `heave to` lays her topsail to the mast and she lies within
+    truth 12's band, under 1.6 kn within five minutes and for ten more 45 to 65 degrees off, her
+    heading steady within 15 degrees either way, hove to and never aback. Measured (seed 7):
+    1.14 kn at +300 s, then 60.0 to 60.1 degrees off at 1.15 kn on the trader's starboard tack;
+    59.6 degrees at 1.16 kn on the guarda-costa's larboard."""
+    from tests.test_known_truths import events, knots, make, off_wind, run, settle
+
+    w = make(path, heading, 15.0, 5.0, seed=7)
+    settle(
+        w,
+        ["call all hands", "set plain sail", f"brace sharp up on the {tack} tack"],
+        sail_wait=1800,
+        ticks=600,
+    )
+    start = w.clock.tick
+    w.submit("heave to")
+    run(w, 300)
+    assert knots(w) < 1.6
+    offs, speeds = [], []
+    for _ in range(600):
+        w.tick()
+        offs.append(off_wind(w))
+        speeds.append(knots(w))
+    assert max(speeds) < 1.6
+    assert all(45.0 <= o <= 65.0 for o in offs), (min(offs), max(offs))
+    assert max(offs) - min(offs) <= 30.0
+    assert events(w, "ship.hove_to", after=start)
+    assert events(w, "ship.aback", after=start) == []
+
+
+@pytest.mark.parametrize(
+    "order, wind_kn, done",
+    [("tack ship", 15.0, "ship.tacked"), ("wear ship", 15.0, "ship.wore"),
+     ("put her about", 25.0, "ship.wore")],
+    ids=["tack", "wear", "put-her-about-in-25"],
+)  # fmt: skip
+def test_truth_7_683_she_tacks_and_wears_her_lateens_shifted_and_over_22_knots_she_wears(
+    order, wind_kn, done
+):
+    """T-3 (Tar-D §13; the owner's answer to question 3; Lescallier p. 378; Forfait p. 119): by
+    the wind on the starboard tack under plain sail, `tack ship` tacks her and `wear ship` wears
+    her, and by her practice each of her lateens is shifted round its mast to the new lee side,
+    so that after it neither lies against its mast; `put her about` over 22 knots wears her, the
+    road that chooses (with "and leave the lateens" each lies on the bad hand: 7-684). Measured,
+    not asserted (seed 7; the band against the cutter's 106 s and 458 s is the lead's to rule):
+    the trader tacks in 601 s and wears in 547 in 15 kn, and puts about by wearing in 636 s in
+    25; the guarda-costa, her thirty-four, tacks in 363 s and wears in 442."""
+    from tests.test_known_truths import make, settle
+
+    w = make(HER, 292.5, wind_kn, 5.0, seed=7)
+    settle(
+        w,
+        ["call all hands", "set plain sail", "brace sharp up on the starboard tack"],
+        sail_wait=1800,
+        ticks=600,
+    )
+    start = w.clock.tick
+    w.submit(order)
+    w.run(900)
+    ends = [e.kind for e in w.log if e.tick >= start and e.kind in ("ship.tacked", "ship.wore")]
+    assert ends == [done]
+    assert not [e for e in w.log if e.tick >= start and e.kind == "evolution.failed"]
+    assert w.ship.dyn.tack == "larboard"
+    sails = w.ship.sails
+    assert (sails["main.lateen"].lug_side, sails["mizzen.lateen"].lug_side) == (
+        "starboard",
+        "starboard",
+    )  # to leeward of their masts, the new lee
+
+
+def test_truth_7_684_on_the_bad_hand_her_great_lateen_draws_less_and_shifting_it_mends_it():
+    """T-4 (Tar-D §13; Stratico, BISDOSSO; the lug's rule, ruled): by the wind in 15 kn on the
+    starboard tack, `tack ship and leave the lateens` tacks her with her lateens left on their
+    masts, on the windward side, the bad hand. Untrimmed, she makes 3.96 kn there at 67.5
+    degrees off. `shift the mainsail` passes the great lateen round its mast to leeward in 564 s
+    and, fifteen minutes from the order, she makes 4.19 kn: on the bad hand 5.5% less, the
+    figure her design's probe gave at the lug's two-thirds. Measured, not asserted: trimmed every
+    two minutes on the bad hand (`trim sails`), she is taken aback three times in fifteen minutes
+    and comes across the wind (her report, for the engine)."""
+    from tests.test_known_truths import knots, make, off_wind, run, settle
+
+    w = make(HER, 292.5, 15.0, 5.0, seed=7)
+    settle(
+        w,
+        ["call all hands", "set plain sail", "brace sharp up on the starboard tack"],
+        sail_wait=1800,
+        ticks=600,
+    )
+    start = w.clock.tick
+    w.submit("tack ship and leave the lateens")
+    run(w, 900)
+    tacked = [e.text for e in w.log if e.tick >= start and e.kind == "ship.tacked"]
+    assert len(tacked) == 1 and tacked[0].endswith("the lateens on their masts.")
+    great = w.ship.sails["main.lateen"]
+    assert (w.ship.dyn.tack, great.lug_side) == ("larboard", "larboard")  # to windward
+    bad = knots(w)
+    assert off_wind(w) == pytest.approx(67.5, abs=1.0)
+    start = w.clock.tick
+    w.submit("shift the mainsail")
+    run(w, 900)
+    shifted = [
+        (e.tick - start, e.text) for e in w.log if e.tick >= start and e.kind == "sail.dipped"
+    ]
+    assert [text for _, text in shifted] == [
+        "Shifted the mainsail; it stands to leeward of the mast."
+    ]
+    assert great.lug_side == "starboard" and great.state is SailState.SET
+    assert knots(w) > 1.04 * bad
 
 
 LIE_TO = 'standing order "lie to": when the true wind exceeds 10 knots then heave to'
