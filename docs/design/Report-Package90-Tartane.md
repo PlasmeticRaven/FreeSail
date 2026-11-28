@@ -110,6 +110,10 @@ reading. On my head 2 fail, her beak's, which go to the viewer. The viewer's men
 checked on a scratch copy (§20): her row moves with that merge. My hash waits on the served step,
 the engine's fill-away for whole-lateen hulls, and the viewer's V3 and V4.
 
+**The lead's nudge 105 (§21).** The reader's 8.34 m over 8.31 is her old cut. Her file as it
+stands puts her topsail's foot 3 pieds over the great lateen's slings by her module's cut, 1.03 m
+by her file's rounding. The clearance and the tréou's 1 pied are now pinned in her truths.
+
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
 merges it at 8a27d9b1, and §18's base is that merge. Nothing was rebased or forced.
@@ -127,6 +131,7 @@ merges it at 8a27d9b1, and §18's base is that merge. Nothing was rebased or for
 | her keys, her re-cut and her groups, the towing items, the pins (§18) | `0eb14fec1fa3470e25f1a4df80694d96fbf643fc` | `tools/ships/tartane.py`; her two ship files (generated); `tests/test_tartane.py`; the pins (§18.3); `freesail/world/movement.py`; `freesail/evolutions/action_scripts.py`; `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
 | her topsail's sheets on the rail, and the counts that grow by her files (§18.3) | `1908b66bdafd5ba8e47731e941ceb9b64bef179e` | `tests/test_view_geometry.py`; `tests/test_diana.py`; `tests/test_the_ship_herself.py`; `docs/dev/TuningNotes.md` |
 | the primer's tiller clause, its case, and 7-695's slow row (§19) | `a7c177bfdddbb8079426a3dc5ac61f8a95eda362` | `docs/primer/02-the-wind-and-the-points-of-sail.md` (widened to me, the lead's nudge 104); `tests/test_helm_kind.py`; `tests/conftest.py` (widened to me, the same); `docs/dev/TuningNotes.md` |
+| her topsail's clearance pinned (§21) | `524a3be92f7430268ad21bc7d8e1bc5193fb1638` | `tests/test_tartane.py`; `docs/dev/TuningNotes.md` |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -1724,3 +1729,36 @@ now, and nothing in my tree moved for this section.
 
 **Added to §19.4's list**, after V3 and V4: her `LEVEL_ROOT_M` row to (2.85, 3.67, 2.85), old beside
 new in TuningNotes, and her beak's cases run, the level case and the bowsprit's on each file.
+
+## 21. The lead's nudge 105: her topsail's clearance, which figures hold, pinned
+
+The lead's question (trunk e7d68ab9): the served step's reader has her topsail's foot by
+`_square_foot_m` at 8.34 m over her lateen's yard at 8.31 m, 3 cm clear, where the re-cut was
+ruled 3 pieds. Is the 8.34 her old cut, or her file as it stands?
+
+**It is her old cut.** Before 0eb14fe her topsail was cut down to the hounds, 77 m², its centre
+filed 12.6. The served step's mended `_square_foot_m` (the centre brought from her water to her
+deck) reads that file 2 × (12.6 - 0.54) - 15.78 = 8.34 m over her deck. It is the figure the
+viewer's V2 notes give in TuningNotes, measured before the re-cut. Her file as it now stands:
+
+| Figure | Her old cut (3a5c96b) | Her file now (since 0eb14fe) |
+|---|---|---|
+| her module, unrounded: the foot over the slings | 0.00 m | **0.9744 m, 3 pieds exactly**: the foot 9.8228 m above her water, the slings at the main's hounds 8.8484 |
+| her file, by the served step's `_square_foot_m`, against the lateen yard's 8.31 m | 8.34 m: 0.03 m | **9.34 m: 1.03 m** (the centre written 13.1 for 13.0708, the foot doubling it) |
+| her file, by `_square_foot_m` on my branch, before the served step | 9.42 m: 1.11 m | 10.42 m: 2.11 m (twice her deck's 0.54 too high) |
+| her tréou's yard under the slings | 0.00 m | 0.33 m in her file; 1 pied exactly in her module |
+
+**Pinned in her truths** (`524a3be`): `tests/test_tartane.py`,
+`test_her_topsails_foot_stands_three_pieds_clear_of_the_great_lateens_slings`, on her two files.
+- Her module's cut, run as the generator runs it: the foot 3 pieds over the slings, and the
+  tréou's yard 1 pied under them, each to 1e-9 m.
+- Her file, read in the served step's one datum: the foot 1.03 m over the slings (±0.005), never
+  under 3 pieds by more than the rounding (2 × 0.05 m), and the tréou's yard 0.33 m under them.
+- On her old cut's file it fails, with 0.03 m and 0.00 m.
+
+Her test file passes whole, 31 in the fast tier, and her slow tier, 128 with her four anchorage
+cases. Ruff is clean, and the files are LF only.
+
+**Noted, the engine's next hash, before mine:** a belayed lateen taking-in let the tréou go up
+beside it. The engine mends that, with a truth that she never stands under both. It joins §19.4's
+list: her tréou's order and its proof are read again against it.
