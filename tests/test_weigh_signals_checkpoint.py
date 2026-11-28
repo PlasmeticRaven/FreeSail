@@ -342,10 +342,11 @@ def test_truth_7_790_a_ship_sheltering_at_torbay_weighs_by_the_hour_and_takes_up
     monkeypatch,
 ):
     """The lead's finding (1) of 1cc954df, sailed: a trader from Plymouth for Portsmouth come
-    to for shelter at Torbay, her passage saved. She is at anchor, weighs after the hour by day,
-    takes up her saved passage, laying none afresh, and comes to in Portsmouth within
-    thirty hours. OLD (1cc954df): in port at Torbay within a minute, she waited out a port's
-    twelve hours and left at night by the wait's clock, her saved passage dropped."""
+    to for shelter at Torbay. She is at anchor, weighs after the hour by day, lays her passage
+    from where she lies for Portsmouth, and comes to in Portsmouth within thirty hours. OLD
+    (1cc954df): in port at Torbay within a minute, she waited out a port's twelve hours and
+    left at night by the wait's clock; and (the trunk and 1cc954df) her passage laid on
+    weighing began with Plymouth's track to sea, and she turned back."""
     from freesail.world.captains import Planner
 
     laid = _count_layings(monkeypatch)
@@ -364,7 +365,9 @@ def test_truth_7_790_a_ship_sheltering_at_torbay_weighs_by_the_hour_and_takes_up
     assert states[:2] == ["at anchor", "on passage"], brain.history
     weighed = brain.history[1][0]
     assert B.AT_ANCHOR_LEAST_S <= weighed - brain.history[0][0] <= B.AT_ANCHOR_LEAST_S + 300
-    assert laid["trader"] == 0, laid  # her saved passage taken up
+    # her passage laid once, as she weighs, from where she lies (as on the trunk: her state at
+    # anchor holds the anchor as the plan to take up), not from the port she weighed from
+    assert laid["trader"] == 1, laid
     assert brain.state == "in port", brain.history
     nm = bearing_and_distance(v.position, portsmouth.anchorage.position)[1] / units.NAUTICAL_MILE
     assert nm <= 2.0, nm

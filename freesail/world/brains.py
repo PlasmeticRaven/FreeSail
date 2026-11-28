@@ -95,16 +95,20 @@ FAR_DETAIL_STATES: tuple[str, ...] = ("on passage", "hove to for weather", "in c
 def bound_ports(brain: Any) -> tuple[str, ...]:
     """The ports a far ship anchored within a port's reach is in port at by the world's rule
     (`Ports.in_port_at`): the one her intent is bound for (a trade's market, a passage's or a
-    letter's end, the home of a run home), and, before her first state, the one she lies
-    in drawn for her voyage (`Business._anchored_in`) or her intent sails from (a fisherman
-    in her home). None without a brain or an intent: the nearest outer road within its
-    reach alone then says it."""
+    letter's end, the home of a run home); before her first state, the one she lies in drawn
+    for her voyage (`Business._anchored_in`) or her intent sails from (a fisherman in her
+    home); and, while she is in port, the one she lies in (`_departing`) until she sails.
+    None without a brain or an intent: the nearest outer road within its reach alone then
+    says it."""
     intent = getattr(brain, "intent", None)
     if intent is None:
         return ()
     out = [] if intent.kind in ("station", "fish") else [str(intent.destination)]
-    if getattr(brain, "state", None) is None:
+    state = getattr(brain, "state", None)
+    if state is None:
         out += [str(getattr(brain, "_departing", "") or ""), str(intent.origin or "")]
+    elif state == "in port":
+        out.append(str(getattr(brain, "_departing", "") or ""))  # where she lies, till she sails
     return tuple(dict.fromkeys(x for x in out if x))
 
 
