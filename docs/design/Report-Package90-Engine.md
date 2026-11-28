@@ -3514,3 +3514,20 @@ From the tree's root, `python -m pytest -n 4 -p no:cacheprovider -o addopts="--d
 **For the coordinating session:** **the hash to send is 4cf7c8b** on **`…/pkg-90-served`**, reported with its fast tier whole: outcome changed 0, gone 0, the 14 new passed. Today's nineteen are unmoved in every proof, and its tree's code is 808cc55's on the trunk's 202e3e57.
 - **`set the mainsail` during the brailing:** the taking-in is belayed, and the tréou that waited is belayed too, each said in its line.
 - **Not done here, and said:** the slow tier whole. `test_mends_126 --slow` follows.
+
+## The successor hash's `test_mends_126 --slow`, and what of the brief is not done (2026-11-28, 21:50 UTC)
+
+**`tests/test_mends_126.py --slow` on 4cf7c8b: 46 passed** (26 min 36 s). Truth 7-779-b's 30 cases passed, so its 18 declared exceptions hold exactly. **The hash to send is still 4cf7c8b**, as reported above; this commit touches this report alone.
+
+**Not done, said plainly:**
+- **The slow tier whole on each hash.** The brief asked for it test by test against each base. The gate overtook it: the cloud's runs 189 and 194 ran both tiers whole on the staged trees of 4e32dec and d719009, and the lead merged both on them. Its first shard on 7a9ce75 is kept as information: 103 passed, 1 xfailed, none reaching the served step's lines. The rest was stopped each time a merge made a new hash.
+- **The slow files a change reaches, named file by file.** The reach tracer is built and observes alone. It was run on that one shard and nowhere whole, so no list is given.
+- **For 4cf7c8b,** the slow tier whole is the cloud's to run at the gate, if the lead wants it, or mine on the next word.
+
+**The rebuilt scripts** live in this session's scratch, not in the tree, as the last builder's did:
+- the gales, A2's harness and the declaration;
+- the served step's graph-and-snapshot proof, the yard levels and every sail's `set`;
+- her four roads by night and her proof from rest;
+- the reach tracer.
+
+If this machine is lost, they are rebuilt from the descriptions in these sections.
