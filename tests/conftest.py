@@ -262,10 +262,12 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 129: the owner's sea a day (about 300 s), the first action a prisoner saved
         # and taken up, by the driver and from the harbour, every shipped scenario saved and
         # loaded (some 270 s), a planted path named without loading; the Havre's trader out
-        # of the Little Road twelve hours, a smack home, a ship riding a day, the Havre's
-        # trader to Dover and her sale (some two days of sea)
+        # of the Little Road twelve hours, a smack home, a ship sheltering at Torbay thirty
+        # hours, a ship riding a day, the Havre's trader to Dover and her sale (some two days
+        # of sea)
         "test_weigh_signals_checkpoint.py::test_truth_7_790_a_trader_lying_at_the_little_road_sails_for_dover",
         "test_weigh_signals_checkpoint.py::test_truth_7_790_a_ship_bound_home_to_the_port_she_weighed_from_comes_to_in_it",
+        "test_weigh_signals_checkpoint.py::test_truth_7_790_a_ship_sheltering_at_torbay_weighs_by_the_hour_and_takes_up_her_passage",
         "test_weigh_signals_checkpoint.py::test_truth_7_791_a_weigh_that_leaves_her_at_anchor_waits_longer_each_time",
         "test_weigh_signals_checkpoint.py::test_truth_7_793_a_day_of_the_owners_sea_lays_no_passage_again_and_again",
         "test_weigh_signals_checkpoint.py::test_truth_7_793_the_havres_trader_comes_to_in_dover_and_sells_her_cargo",

@@ -13,6 +13,14 @@ lead's findings on the first build of the package (c22aa834).
   passage afresh, found its first leg was to anchor in the Little Road, and lay there; the
   next minute the same. And a smack bound home to the port she weighed from comes to in it.
   OLD (c22aa834): every anchorage of that port was left out, and she ended her voyage off it.
+  The lead's findings on the second build (1cc954df), fast: the world's in-port rule is for a
+  ship who has arrived (her intent's port, or the one she lies in drawn for her voyage), not
+  for one come to for shelter on her way; the course out leaves out the anchorage she lies
+  at and it alone, on a laid list of legs; a passage laid again at sea heads on and not back
+  to the port she weighed from. And slow: a ship sheltering at Torbay weighs by the hour and
+  takes up her saved passage. OLD (1cc954df): in port at Torbay, a port's twelve hours waited
+  out whatever the weather, her saved passage dropped; and at sea her old port's track to
+  sea laid again, and she turned back to anchor in it.
 - 7-791 (slow): a weigh that leaves her riding at her anchor still doubles the wait before
   the next, from an hour to a day. OLD: every minute of daylight; c22aa834, every hour.
 - 7-792: a passage laid twice over the chart loads no tile the second time, and lays the
@@ -174,6 +182,192 @@ def test_truth_7_790_a_ship_bound_home_to_the_port_she_weighed_from_comes_to_in_
     assert v.done and brain.intent.done
     nm = bearing_and_distance(port.anchorage.position, v.position)[1] / units.NAUTICAL_MILE
     assert nm <= 0.5, nm
+
+
+def _west_channel(ports=("plymouth", "torbay", "portsmouth")):
+    """Plymouth, Torbay and Portsmouth by a westerly, the player's ship sixty miles off in the
+    Channel's mouth, out of every ship's sight here."""
+    sc = Scenario(
+        start_time=datetime(1805, 6, 12, 6, 0),
+        wind_from_deg=270.0,
+        wind_speed_kn=12.0,
+        gustiness=0.0,
+        variability=0.0,
+        position={"lat_deg": 49.0, "lon_deg": -5.5},
+        region="channel-east",
+        ports=list(ports),
+    )
+    return make_world(1805, "data/ships/brig.yaml", sc)
+
+
+def _trader(w, where, intent: str, vid: str = "trader", departing: str = ""):
+    from freesail.world.ships import vessel_from_spec
+
+    goal = intent.replace("trade 20 tons of wine from", "trading")
+    spec = {
+        "id": vid,
+        "description": "brig",
+        "name": "Speedwell",
+        "nation": "britain",
+        "position": where.to_dict(),
+        "goal": goal,
+        "intent": intent,
+    }
+    v = vessel_from_spec(w, spec, w.vessels.serial + 1)
+    w.vessels.serial += 1
+    w.vessels.add(v)
+    v.brain._departing = departing
+    return v
+
+
+PLYMOUTH_FOR_PORTSMOUTH = "trade 20 tons of wine from Plymouth to Portsmouth"
+
+
+def test_truth_7_790_the_in_port_rule_is_for_a_ship_who_has_arrived():
+    """The lead's finding (1) of 1cc954df. Anchored within a port's reach (`Ports.in_port_at`)
+    a far ship is in port there by the world's rule only where it is the port her intent is
+    bound for, or, before her first state, the port she lies in drawn for her voyage. Torbay's
+    anchorage is 2.2 miles from its road, beyond the reach of the road alone. OLD (1cc954df): a
+    ship come to there for shelter on her way to Portsmouth was in port, waited out a port's
+    twelve hours whatever the weather, and her saved passage was dropped."""
+    w = _west_channel()
+    torbay = w.dealings.ports["torbay"]
+    here = torbay.anchorage.position
+    road_nm = bearing_and_distance(here, torbay.outer_road.position)[1] / units.NAUTICAL_MILE
+    assert road_nm > torbay.reach_nm, road_nm  # the world's rule, not the road's, says it
+
+    # arrived: bound for Torbay, anchored at its anchorage, she is in port
+    bound = _trader(w, here, "trade 20 tons of wine from Plymouth to Torbay", "bound")
+    bound.plan = [("anchor", "torbay")]
+    bound.brain.state = "on passage"
+    assert B.perceive_vessel(w, bound, bound.brain).in_port == "torbay"
+
+    # sheltering: bound for Portsmouth, anchored at the same place, she is at anchor
+    shelter = _trader(w, here, PLYMOUTH_FOR_PORTSMOUTH, "shelter", departing="plymouth")
+    shelter.plan = [("anchor", "torbay")]
+    shelter.brain.state = "on passage"
+    p = B.perceive_vessel(w, shelter, shelter.brain)
+    assert p.anchor_down and p.in_port == "", p.in_port
+    shelter.brain.state = None
+    assert shelter.brain._first_state(B.perceive_vessel(w, shelter, shelter.brain)) == "at anchor"
+
+    # drawn lying in Torbay for a voyage out of it (`Business._anchored_in`): in port there,
+    # before her first state, though Torbay is not where she is bound
+    drawn = _trader(w, here, "trade 20 tons of wine from Torbay to Portsmouth", "drawn")
+    drawn.plan = [("anchor", "torbay")]
+    drawn.brain._departing = "torbay"
+    drawn.brain.state = None
+    p = B.perceive_vessel(w, drawn, drawn.brain)
+    assert p.in_port == "torbay"
+    assert drawn.brain._first_state(p) == "in port"
+    assert B.bound_ports(drawn.brain) == ("portsmouth", "torbay")
+    drawn.brain.state = "on passage"  # once under way, only where she is bound
+    assert B.bound_ports(drawn.brain) == ("portsmouth",)
+
+
+def test_truth_7_790_her_course_out_leaves_out_the_anchorage_she_lies_at_and_it_alone():
+    """`FarCaptain._weighed_from` on a laid list of legs: the first leg, the anchorage of the
+    port she weighs from, is left out where she lies within its reach, and nothing else is;
+    where it was the passage's only anchorage the destination's is laid at its end; a ship
+    beyond its reach has her legs untouched."""
+    from freesail.world.captains import Leg
+
+    w = _west_channel()
+    torbay, portsmouth = w.dealings.ports["torbay"], w.dealings.ports["portsmouth"]
+    out_of = Leg(torbay.anchorage.name, torbay.anchorage.position, "anchorage", 0.5, "torbay")
+    sea = Leg("the offing", torbay.outer_road.position, "to", 2.0)
+    road = Leg(
+        portsmouth.outer_road.name, portsmouth.outer_road.position, "road", 1.5, "portsmouth"
+    )
+    there = Leg(
+        portsmouth.anchorage.name, portsmouth.anchorage.position, "anchorage", 0.5, "portsmouth"
+    )
+    v = _trader(w, torbay.anchorage.position, "trade 20 tons of wine from Torbay to Portsmouth")
+    brain = v.brain
+    brain._departing = "torbay"
+    # lying at it: it alone left out
+    assert brain._weighed_from([out_of, sea, road, there]) == [sea, road, there]
+    # the passage's only anchorage: the destination's laid at the end
+    got = brain._weighed_from([out_of, sea, road])
+    assert got[:2] == [sea, road] and len(got) == 3, got
+    assert got[-1].kind == "anchorage" and got[-1].port == "portsmouth", got
+    assert got[-1].position == portsmouth.anchorage.position
+    # beyond its reach: untouched
+    from freesail.world.geo import destination
+
+    v.position = destination(torbay.anchorage.position, 150.0, 6 * units.NAUTICAL_MILE)
+    assert brain._weighed_from([out_of, sea, road]) == [out_of, sea, road]
+    # weighing from another port: untouched
+    brain._departing = "plymouth"
+    v.position = torbay.anchorage.position
+    assert brain._weighed_from([out_of, sea, road]) == [out_of, sea, road]
+
+
+def test_truth_7_790_a_passage_laid_again_at_sea_heads_on_and_not_back():
+    """The lead's finding (2) of 1cc954df. A trader who weighed from Plymouth and lays her
+    passage again thirty miles out lays it from where she is, for Portsmouth: the port she
+    weighed from is forgotten beyond its reach. OLD (the trunk and 1cc954df): its track to sea
+    was laid first, from mid sea, and she turned back to anchor in Plymouth Sound."""
+    from freesail.world.geo import destination
+
+    w = _west_channel()
+    plymouth, portsmouth = w.dealings.ports["plymouth"], w.dealings.ports["portsmouth"]
+    out = destination(plymouth.outer_road.position, 120.0, 30 * units.NAUTICAL_MILE)
+    v = _trader(w, out, PLYMOUTH_FOR_PORTSMOUTH, departing="plymouth")
+    brain = v.brain
+    brain.state = "on passage"
+    brain.planned = False
+    brain._plan()
+    assert brain._departing == ""
+    assert ("anchor", "plymouth") not in v.plan, v.plan
+    assert v.plan[-1] == ("anchor", "portsmouth"), v.plan
+
+    def to_portsmouth(pos):
+        return bearing_and_distance(pos, portsmouth.anchorage.position)[1]
+
+    first = next(step for step in v.plan if step[0] == "to")
+    assert to_portsmouth(first[1]) < to_portsmouth(v.position), v.plan[:2]
+    start = to_portsmouth(v.position)
+    w.run(3 * 3600)
+    assert to_portsmouth(v.position) < start - 6 * units.NAUTICAL_MILE, (start, v.position)
+    # lying within it, the port she weighs from is kept, and its track out laid
+    v.position = plymouth.anchorage.position
+    brain._departing = "plymouth"
+    brain.planned = False
+    brain._plan()
+    assert brain._departing == "plymouth"
+
+
+def test_truth_7_790_a_ship_sheltering_at_torbay_weighs_by_the_hour_and_takes_up_her_passage(
+    monkeypatch,
+):
+    """The lead's finding (1) of 1cc954df, sailed: a trader from Plymouth for Portsmouth come
+    to for shelter at Torbay, her passage saved. She is at anchor, weighs after the hour by day,
+    takes up her saved passage, laying none afresh, and comes to in Portsmouth within
+    thirty hours. OLD (1cc954df): in port at Torbay within a minute, she waited out a port's
+    twelve hours and left at night by the wait's clock, her saved passage dropped."""
+    from freesail.world.captains import Planner
+
+    laid = _count_layings(monkeypatch)
+    w = _west_channel()
+    torbay, portsmouth = w.dealings.ports["torbay"], w.dealings.ports["portsmouth"]
+    v = _trader(w, torbay.anchorage.position, PLYMOUTH_FOR_PORTSMOUTH, departing="plymouth")
+    brain = v.brain
+    v.saved_plan = B._plan_of_legs(Planner(w).legs_for(brain.intent, torbay.anchorage.position, ""))
+    v.plan = [("anchor", "torbay")]
+    brain.state = None
+    brain.planned = True
+    brain._state_entered = None
+    laid.clear()  # her making laid one
+    w.run(30 * 3600)
+    states = [s for _t, s in brain.history]
+    assert states[:2] == ["at anchor", "on passage"], brain.history
+    weighed = brain.history[1][0]
+    assert B.AT_ANCHOR_LEAST_S <= weighed - brain.history[0][0] <= B.AT_ANCHOR_LEAST_S + 300
+    assert laid["trader"] == 0, laid  # her saved passage taken up
+    assert brain.state == "in port", brain.history
+    nm = bearing_and_distance(v.position, portsmouth.anchorage.position)[1] / units.NAUTICAL_MILE
+    assert nm <= 2.0, nm
 
 
 def test_truth_7_791_a_weigh_that_leaves_her_at_anchor_waits_longer_each_time(monkeypatch):

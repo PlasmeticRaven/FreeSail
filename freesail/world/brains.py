@@ -105,7 +105,7 @@ def bound_ports(brain: Any) -> tuple[str, ...]:
     out = [] if intent.kind in ("station", "fish") else [str(intent.destination)]
     if getattr(brain, "state", None) is None:
         out += [str(getattr(brain, "_departing", "") or ""), str(intent.origin or "")]
-    return tuple(x for x in out if x)
+    return tuple(dict.fromkeys(x for x in out if x))
 
 
 def perceive_vessel(world: Any, vessel: Any, brain: Any = None) -> Perception:
