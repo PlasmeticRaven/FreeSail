@@ -612,6 +612,12 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_lee_helm[the-74]",
         "test_bellerophon.py::test_from_rest_the_two_deckers_lie_a_try_in_truth_28s_form_with_their"
         "_lee_helm[the-64]",
+        # package 90, the tartane (the lead's nudge 104, item 2): truth 7-695, her watch by night,
+        # its road now the game's own orders, which sail her 1,200 s before the night's heave-to
+        # (17.7 and 17.9 s alone, 12.5 s on four loaded cores; 7.7 to 8.0 s on the old road),
+        # 2026-11-28
+        "test_tartane.py::test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands"
+        "_called_if_too_few",
     }
 )
 

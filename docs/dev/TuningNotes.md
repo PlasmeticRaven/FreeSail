@@ -41076,3 +41076,48 @@ both tacks):
 - `tests/test_the_ship_herself.py`, the class words of every committed ship that is not a boat:
   old, 14; new, 16, with her two. Hers read "a Provençal tartane under a great lateen and a
   square topsail" and "a Spanish guarda-costa tartane, the same hull as the trader".
+
+### The lead's nudge 104: the primer's tiller hulls, 7-695's tier, and her fill-away measured (2026-11-28)
+
+**Moved, old beside new** (the lead's items 1 and 2, words alone, declared):
+- `docs/primer/02-the-wind-and-the-points-of-sail.md`, the conning clause: old, "(to the tiller,
+  in the same words, in the cutter, the lugger, the smack, the two schooners and the hermaphrodite
+  brig)"; new, "... the two schooners, the hermaphrodite brig and the two tartanes)". Her file and
+  the sentence that lists her kind join together, as the tiller's six did;
+- `tests/test_helm_kind.py`, `test_the_primer_says_of_a_tiller_what_the_game_does`: old, the six
+  hulls named and `TILLER_FILES` the six, the conning words compared on the frigate and the cutter;
+  new, the eight named and the eight, the words compared on the frigate, the cutter and the
+  tartane, each order's the same on all three;
+- `tests/conftest.py`, `SLOW_TESTS`: truth 7-695 joins it, so the fast tier is one test fewer and
+  the slow tier one more. It takes 17.7 and 17.9 s alone and 12.5 s on four loaded cores, over
+  `SLOW_THRESHOLD_S` (5 s): its road, the game's own orders since the engine's steps, sails her
+  1,200 s before the night's heave-to (old road, 7.7 to 8.0 s, already over it).
+
+**Her fill-away by night: her file's balance or the evolution (the lead's item 4), measured.**
+Her helm under plain sail in 15 kn, close-hauled and abeam (degrees, weather +), by `clr_x_m`, on
+today's cut:
+
+| `clr_x_m` | 1.25 | 1.5 | 1.75 | **2.0 (filed)** | 2.25 | 2.5 | 2.75 | 3.0 | 3.5 |
+|---|---|---|---|---|---|---|---|---|---|
+| close-hauled | -0.96 | +0.03 | +1.19 | **+2.29** | +3.37 | +4.34 | +5.23 | luffed (40.2 off) | +7.74 |
+| abeam | +0.13 | +0.72 | +1.28 | **+1.82** | +2.33 | +2.83 | +3.30 | +3.69 | +4.55 |
+
+Old, when 2.0 was set (before the re-cut and A5): +0.25 and +0.79, and she luffed at +2.5. The
+re-cut topsail, less sail forward of her centre, moved her balance about half a metre aft. The
+house's hulls today: the cutter +2.18 and +5.74, the lugger -0.49 and +4.71, the bilander -2.08
+and -1.09. Her 2.29 and 1.82 lie inside that spread, so `clr_x_m` stands.
+
+Truth 7-695's four roads (14 kn, the standing order's with the wind fallen to 6), 900 s after
+filling away, degrees off and knots of headway, by order wanting 3 and by the standing order 1.5:
+
+| Her file | Starboard by order | Starboard standing | Larboard by order | Larboard standing | Under way |
+|---|---|---|---|---|---|
+| filed, 2.0 | 41.8, -0.65 | 67.5, +1.72 | 40.2, -1.04 | 38.5, -0.40 | 1 of 4 |
+| `clr_x_m` 1.5, the house's old balance | 40.5, -1.04 | 29.9, -0.44 | 67.5, +3.63 | 67.5, +1.62 | 2 of 4 |
+| `clr_x_m` 1.75 | 37.1, -1.08 | 35.4, -0.43 | 39.7, -1.06 | 37.3, -0.44 | 0 of 4 |
+| filed, her head cast: the mizen brailed at the fill until she lies 75 off (or 300 s), then set and trimmed (a probe, set by hand) | 67.5, +3.70 | 67.5, +1.57 | 67.5, +3.50 | 39.8, -0.12 | 3 of 4 |
+
+**It is the evolution, not her balance.** Moving her balance does not get her under way: half a
+metre gives two roads of four, a quarter none. Casting her head gets three, and the fourth, with
+the wind fallen to 6 kn, came up to 21.5 degrees off with her mizen brailed: there the jib hauled
+to windward, the cast's other half, is wanted. For the engine's builder's fill-away.
