@@ -6077,11 +6077,15 @@ LINES_ON_THE_RAIL[BILANDER] = both_sides(
 LINES_ON_THE_RAIL[DIANA] = LINES_ON_THE_RAIL[FRIGATE]
 # a ship's boat, drawn from her own profile since package 82: her lug's one sheet, to her gunwale
 LINES_ON_THE_RAIL.update({boat: {"lug.sheet"} for boat in BOATS})
-# package 90, the tartane (measured on her files, 2026-11-20): her jib's sheets and her two whole
-# lateens' one sheet each; her topsail's sheets to the tréou's yard's arms
+# package 90, the tartane (measured on her files, 2026-11-20; again 2026-11-28 with V2's mend): her
+# jib's sheets, her two whole lateens' one sheet each, and her topsail's sheets, her tréou furled
+# on deck with its yard in plain sail, so that no yard stands under her topsail (decision 9). Old,
+# before V2: her topsail's sheets to the tréou's yard's arms, the yard on deck read as standing
 LINES_ON_THE_RAIL.update(
     {
-        tartane: both_sides("jib.sheet") | {"main.lateen.sheet", "mizzen.lateen.sheet"}
+        tartane: both_sides("jib.sheet")
+        | both_sides("main.topsail.sheet")
+        | {"main.lateen.sheet", "mizzen.lateen.sheet"}
         for tartane in TARTANES
     }
 )
@@ -7823,9 +7827,9 @@ def ship_poles(ship) -> list[str]:
 def test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_below(tmp_path, case):
     """V2 keyed as A6 (`Ship.on_pole`, read from the parts as filed with no key): on every committed
     file and on the two rigs of this section, the yards the drawing takes on a pole are exactly
-    those the engine takes in and furls from the yard below. The smack's topsail yard is the one
-    committed; the polacre's mizen topsail's, over a lateen with no braced yard below, by A5's
-    reading of the lateen's yard as its level below."""
+    those the engine takes in and furls from the yard below. The smack's and the two tartanes'
+    topsail yards are the committed ones; the polacre's mizen topsail's, over a lateen with no
+    braced yard below, by A5's reading of the lateen's yard as its level below."""
     if case == "file":
         ships = [(path, make_ship(path)) for path in EVERY_SHIP]
     elif case == "smack-flying":
@@ -7836,7 +7840,13 @@ def test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_belo
         got = run_js(tmp_path, ship_state(ship), POLE_FIGURES)
         assert sorted(got["poles"]) == sorted(ship_poles(ship)), name
     if case == "file":
-        assert [name for name, ship in ships if ship_poles(ship)] == [SMACK]
+        # old: the smack's alone; with the tartane's two files, their topsails' yards on their
+        # mains' heads (package 90, the tartane)
+        assert [name for name, ship in ships if ship_poles(ship)] == [
+            COASTGUARD_TARTANE,
+            SMACK,
+            TARTANE,
+        ]
 
 
 @needs_node

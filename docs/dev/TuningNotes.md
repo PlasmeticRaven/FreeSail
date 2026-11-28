@@ -41059,3 +41059,20 @@ holds `TILLER_FILES` to the six hulls that the primer's chapter 2 names
 (`docs/primer/02-the-wind-and-the-points-of-sail.md`: "the cutter, the lugger, the smack, the two
 schooners and the hermaphrodite brig"). With her tiller it fails until that clause names the
 tartane. The primer is not in my row.
+
+**Pins moved after the fast tier on 0eb14fe, old beside new** (measured on her two files and
+both tacks):
+- `tests/test_view_geometry.py`, `LINES_ON_THE_RAIL`, her row: old, her jib's two sheets and her
+  two lateens' one sheet each, her topsail's sheets led to the tréou's yard's arms; new, her
+  topsail's two sheets on her rail as well. In plain sail her tréou is furled on deck with its
+  yard, and since V2's mend (`!B.flyingDown`) a flying yard on deck is no yard below, so that her
+  topsail, with no yard standing under it, sheets to the rail (decision 9). With her tréou set
+  the two sheets end at its yard's arms, as before;
+- the same file, `test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_below`:
+  old, the committed files with a pole, the smack's alone; new, the guarda-costa tartane's, the
+  smack's and the tartane's;
+- `tests/test_diana.py`, the class words read for a doubled article: old, 19 committed files; new,
+  21, with her two;
+- `tests/test_the_ship_herself.py`, the class words of every committed ship that is not a boat:
+  old, 14; new, 16, with her two. Hers read "a Provençal tartane under a great lateen and a
+  square topsail" and "a Spanish guarda-costa tartane, the same hull as the trader".

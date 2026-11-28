@@ -141,7 +141,7 @@ def test_every_committed_ships_class_words_read_as_her_class():
         assert not re.search(r"\b[a-z]+[A-Z]", words), (path.name, words)
         assert not re.search(r"\b(a|an) \S+'s\b", words), (path.name, words)
         assert not re.search(r"\b(a|an|the)\s+(a|an|the)\b", words, re.IGNORECASE), words
-    assert len(said) == 14
+    assert len(said) == 16  # old: 14; 16 with the tartane's two files (package 90)
     assert {k: said[k] for k in ("razee-44", "sixty-four", "seventy-four", "smack")} == {
         "razee-44": "a razee of 44 guns, cut down from a 64-gun ship of the Ardent class",
         "sixty-four": "a 64-gun ship of the Ardent class",

@@ -559,7 +559,7 @@ def test_no_committed_ships_reading_holds_a_doubled_article():
 
     doubled = re.compile(r"\b(a|an|the)\s+(a|an|the)\b", re.IGNORECASE)
     files = sorted((ROOT / "data" / "ships").glob("*.yaml"))
-    assert len(files) == 19
+    assert len(files) == 21  # old: 19; 21 with the tartane's two files (package 90)
     for path in files:
         spec = load_spec(path)
         words = ship_class_words(spec, spec.name)
