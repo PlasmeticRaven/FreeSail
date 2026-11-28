@@ -539,8 +539,11 @@ def _her_reading_world(nation: str):
 
 def test_her_reading_names_her_once_and_her_class_with_one_article():
     """The ship reading's first line, to the player and in every station's brief (the lead's
-    nudge 78): her era note's first clause, her name taken out, her rig after it. Old, her note
-    opening "The Diana, a light frigate", it read "Diana, a a light frigate of the Danish navy"."""
+    nudge 78): her era note's first clause, her name taken out, her rig after it; then her
+    handling as her people know it, her file saying her slack in stays (package 125; the lead's
+    nudge 102). Old, her note opening "The Diana, a light frigate", it read "Diana, a a light
+    frigate of the Danish navy"; old, before her `slack_in_stays`, the first line alone came
+    before her guns."""
     from freesail.api import readings as R
 
     w = _her_reading_world("spain")
@@ -548,7 +551,8 @@ def test_her_reading_names_her_once_and_her_class_with_one_article():
     assert first == (
         "The ship: Diana, a light frigate of the Danish navy built at Copenhagen in 1804, taken "
         "by Spain at Cartagena in September 1809 and kept as a corvette to 1832, ship-rigged; a "
-        "ship of the Spanish navy."
+        "ship of the Spanish navy. She is slack in stays: when her way is gone in going about, "
+        "the after yards are hauled with the wind ahead, not a point on the bow."
     )
     assert w.submit("the ship").text.startswith(first)
 
@@ -646,9 +650,13 @@ def test_truth_7_663_she_steers_well(off):
     close-hauled, met at 0.82 and 2.02 with the frigate's spanker scaled (111 m2, `clr_x_m` 2.8).
     Why: the spanker her spars carry by her note's rule is 95 m2, and with it no `clr_x_m` gives
     her that weather helm close-hauled and her tacks too (her report's §10.1); the owner chose the
-    sail and her tacks. **Owed with package 125** (the moment of the haul, the lead's nudge 67):
-    her `clr_x_m` and her helm measured again, and truth D back to its first band if she then
-    holds it. A case a heading off the wind (old: the two in one test)."""
+    sail and her tacks. **Measured again with package 125** (owed since the lead's nudge 67; her
+    `slack_in_stays` set, nudge 102): with her after yards hauled with the wind ahead, `clr_x_m`
+    2.6 to 3.4 at seed 7, her helm close-hauled is 0.5 degrees or more of weather helm from 2.94
+    up (0.56 there, 1.83 at 3.4), and there she makes 11 to 13 of truth E's 15 tacks, her slowest
+    in 12 knots 367 to 464 s, against 13 at 2.65 and her slowest there 331 s; so `clr_x_m` stays
+    2.65 and truth D stays as restated (her report's §20). A case a heading off the wind (old: the
+    two in one test)."""
     from tests.test_known_truths import reading, under_plain_sail
 
     helm = reading(under_plain_sail(HER, 360.0 - off, 15.0))["weather_helm"]
@@ -660,27 +668,32 @@ def test_truth_7_663_she_steers_well(off):
 
 # Truth E, her going about, as a count across the winds (the owner's word "Join now", Decisions
 # Part F, rows D-j and D-j3; the lead's nudges 67 and 70), measured at seed 7 by the truths' helpers
-# with the spanker her spars carry and her `clr_x_m` of 2.65: each case her tack's outcome from
-# 290, 292.5 and 295 degrees, and for a tack made its band in seconds. Under all plain sail: she
-# stays from every heading in 12 and 15 knots; in 8 she stays from 290 alone, slowly; in 20 and 25
-# she is slack in stays and misses from every heading (the tack script's haul a point on the bow,
-# the engine's and every ship's: package 125). Measured so on 36b4a3e (her report's §12, §13).
+# with the spanker her spars carry and her `clr_x_m` of 2.65, her file saying her slack in stays
+# (package 125's `slack_in_stays`; the lead's nudge 102): each case her tack's outcome from 290,
+# 292.5 and 295 degrees, and for a tack made its band in seconds. Under all plain sail: she stays
+# from every heading in 12, 15, 20 and 25 knots, her after yards hauled with the wind ahead where
+# her way is spent before it, and those tacks slow (her band for slow tacks, 300 to 420 s,
+# JUDGEMENT, as her tack in light airs); in 8 she stays from 290 alone, slowly. Measured so on
+# the trunk's 185a16d9 with her key set (her report's §20). Old, before the key (measured on
+# 36b4a3e, her report's §12, §13): in 12 and 15 knots 184 to 238 s, every case in 180 to 330 s;
+# in 20 and 25 knots she missed stays from every heading, the after yards hauled a point on the
+# bow; 7 of 15.
 TACK_PLAIN = {
-    (8.0, 290.0): ("ship.tacked", 300, 420),  # measured 351 s: slow in light airs
+    (8.0, 290.0): ("ship.tacked", 300, 420),  # measured 369 s (351 before): slow in light airs
     (8.0, 292.5): ("ship.missed_stays", 0, 900),
     (8.0, 295.0): ("ship.missed_stays", 0, 900),
-    (12.0, 290.0): ("ship.tacked", 180, 330),  # 184 to 187 s
-    (12.0, 292.5): ("ship.tacked", 180, 330),
-    (12.0, 295.0): ("ship.tacked", 180, 330),
-    (15.0, 290.0): ("ship.tacked", 180, 330),  # 232 to 238 s
-    (15.0, 292.5): ("ship.tacked", 180, 330),
-    (15.0, 295.0): ("ship.tacked", 180, 330),
-    (20.0, 290.0): ("ship.missed_stays", 0, 900),
-    (20.0, 292.5): ("ship.missed_stays", 0, 900),
-    (20.0, 295.0): ("ship.missed_stays", 0, 900),
-    (25.0, 290.0): ("ship.missed_stays", 0, 900),
-    (25.0, 292.5): ("ship.missed_stays", 0, 900),
-    (25.0, 295.0): ("ship.missed_stays", 0, 900),
+    (12.0, 290.0): ("ship.tacked", 300, 420),  # 312 s (187 before, in 180 to 330)
+    (12.0, 292.5): ("ship.tacked", 300, 420),  # 319 s (187)
+    (12.0, 295.0): ("ship.tacked", 300, 420),  # 331 s (184)
+    (15.0, 290.0): ("ship.tacked", 180, 330),  # 208 s (232)
+    (15.0, 292.5): ("ship.tacked", 300, 420),  # 313 s (235, in 180 to 330)
+    (15.0, 295.0): ("ship.tacked", 300, 420),  # 341 s (238)
+    (20.0, 290.0): ("ship.tacked", 180, 330),  # 228 s (missed stays before)
+    (20.0, 292.5): ("ship.tacked", 180, 330),  # 229 s (missed)
+    (20.0, 295.0): ("ship.tacked", 180, 330),  # 232 s (missed)
+    (25.0, 290.0): ("ship.tacked", 180, 330),  # 273 s (missed)
+    (25.0, 292.5): ("ship.tacked", 180, 330),  # 220 s (missed)
+    (25.0, 295.0): ("ship.tacked", 180, 330),  # 220 s (missed)
 }
 TACK_KINDS = ("ship.tacked", "ship.missed_stays", "evolution.failed")
 
@@ -713,22 +726,29 @@ def _shortened(wind_kn: float, heading: float):
 @pytest.mark.parametrize(("wind_kn", "heading"), sorted(TACK_PLAIN))
 def test_truth_7_664_she_goes_about_as_a_light_ship_does(wind_kn, heading):
     """Package 90, her builder (Dia-D §14, truth E), drafted in `tests/test_diana.py`, as a count
-    across the winds (the lead's nudge 67). **She goes about as a light ship does: under all plain
-    sail she stays in a working breeze, and in a fresh breeze she is slack in stays.** From 290,
-    292.5 and 295 degrees: in 12 and 15 knots she stays every time, in three to four minutes; in 8
-    knots she stays from 290 alone, in about six; in 20 and 25 knots she misses stays from every
-    heading, falling off on the old tack. Stayed 7 of 15 (the frigate-36 15 of 15).
+    across the winds (the lead's nudge 67). **She goes about as a light ship does, and her people
+    know her slack in stays: under all plain sail she stays in a working breeze and in a fresh
+    one, the after yards hauled with the wind ahead where her way is spent before it, and then
+    slowly.** From 290, 292.5 and 295 degrees: in 12 knots she stays every time, in five to five
+    and a half minutes; in 15 knots every time, from 290 in three and a half, from 292.5 and 295
+    in five to six; in 20 and 25 knots every time, in three and a half to four and a half; in 8
+    knots from 290 alone, in about six. Stayed 13 of 15 (the frigate-36 15 of 15). Old, before her
+    file said her slack in stays (package 125; the lead's nudge 102): in 12 and 15 knots every
+    time, in three to four minutes; in 20 and 25 knots she missed stays from every heading,
+    falling off on the old tack, the after yards hauled a point on the bow; stayed 7 of 15.
 
     Put about before her sail is set and her way is on her (600 s after `set plain sail`, in the
     game's default gusts, 2 to 3.5 knots of way) she stayed in none of nine in 12 and 15 knots,
-    where settled she stays in 11 of 12: the lead's reader's measure (nudge 78), said, not pinned.
+    where settled she stays in 11 of 12: the lead's reader's measure (nudge 78) before her key,
+    said, not pinned.
 
     Her tack's band is her own, 180 to 330 s (the lead's ruling of nudge 32): the floor JUDGEMENT,
     a small ship quick in stays; the ceiling about half again her slowest tack as measured then
-    (216 s), JUDGEMENT. Truth 10's 285 to 600 s is Luce's five to ten minutes for a frigate of
-    42 m. The ground each tack loses is recorded, not asserted. Old: three tacks in 15 knots alone,
-    232, 235 and 238 s (206, 215 and 216 with the frigate's spanker scaled), and her wear, now its
-    own case below."""
+    (216 s), JUDGEMENT. Her slow tacks', 300 to 420 s, JUDGEMENT: her tack in light airs, and since
+    her key those she waits for the wind ahead in. Truth 10's 285 to 600 s is Luce's five to ten
+    minutes for a frigate of 42 m. The ground each tack loses is recorded, not asserted. Old: three
+    tacks in 15 knots alone, 232, 235 and 238 s (206, 215 and 216 with the frigate's spanker
+    scaled), and her wear, now its own case below."""
     from tests.test_known_truths import close_hauled_on_starboard, until
 
     kind, low, high = TACK_PLAIN[(wind_kn, heading)]
@@ -757,7 +777,8 @@ def test_truth_7_664_shortened_in_20_knots_she_stays(heading):
     """Truth E's shortened row, 20 knots (the lead's nudge 70): **shortened, she stays.** The
     game's own `shorten sail` run to its end (her topgallants in and her topsails single-reefed;
     in 20 knots her jib stays on her), then the helm put down: she stays from every heading, 3 of
-    3, within her band (measured 186 to 193 s)."""
+    3, within her band (measured 217 s from each, her after yards hauled with the wind ahead;
+    186 to 193 s before her file said her slack in stays, the lead's nudge 102)."""
     from tests.test_known_truths import run, until
 
     world = _shortened(20.0, heading)
@@ -798,10 +819,11 @@ def test_truth_7_664_shortened_in_25_knots_her_jib_is_left_on_her_and_she_stays(
     her.** `shorten sail` keeps it ("The jib is left on her: she gripes, and her helm will not
     hold her without it"), loaded to three quarters of its rating (0.75 measured); she holds her
     course with little helm (0.4 to 2.0 degrees measured), 65 to 70 degrees off at 6.9 to 8.1 kn,
-    and stays from every heading, 3 of 3, within her band (203 to 208 s measured), the jib under
-    its rating through the tack. Old (her builder's, before package 125): "`shorten sail` takes it
-    in there ... and with it in she gripes ... Stayed 1 of 3, from 290" (docs/dev/TuningNotes.md,
-    package 125, the corvette's pins moved by D)."""
+    and stays from every heading, 3 of 3, within her band (215 to 216 s measured; 203 to 208
+    before her slack in stays), the jib under its rating through the tack. Old (her builder's,
+    before package 125): "`shorten sail` takes it in there ... and with it in she gripes ...
+    Stayed 1 of 3, from 290" (docs/dev/TuningNotes.md, package 125, the corvette's pins moved by
+    D)."""
     from tests.test_known_truths import knots, off_wind, run, until
 
     world, reply = _shortened_reply(25.0, heading)
@@ -832,7 +854,7 @@ def test_truth_7_664_shortened_in_25_knots_her_jib_is_left_on_her_and_she_stays(
 # stayed 235 s; 292.5 and 295 off 30 to 62 at under 2.5 kn, not about.
 NOT_ABOUT = ("evolution.failed", "ship.missed_stays")  # refused for want of way, or missed
 SHORTENED_25 = {
-    290.0: {"off": (65.0, 75.0), "kn": (6.0, 9.0), "tack": ("ship.tacked",)},  # 233 s
+    290.0: {"off": (65.0, 75.0), "kn": (6.0, 9.0), "tack": ("ship.tacked",)},  # 217 s (233)
     292.5: {"off": (55.0, 66.0), "kn": (3.0, 6.0), "tack": NOT_ABOUT},  # 62.4 off, 4.9 kn
     295.0: {"off": (30.0, 50.0), "kn": (0.0, 2.5), "tack": NOT_ABOUT},  # 39.3 off, 1.0 kn
 }
@@ -871,9 +893,10 @@ def test_truth_7_664_shortened_in_25_knots_with_her_jib_set_again_she_stays(head
     again and she bears away, gathers way and stays.** With it taken in after the shortening
     (`take in the jib`; since package 125 the game's own `shorten sail` leaves it on her there),
     `set the jib` is taken, the jib holds under its rating, she comes back to her course with
-    way and stays from every heading, 3 of 3, within her band (184 to 187 s measured; old, the
-    jib taken in by the shortening itself, 184 to 189); the jib loaded through the tack to under
-    its rating (0.67 to 0.70 measured; old 0.68 to 0.78) and not blown out."""
+    way and stays from every heading, 3 of 3, within her band (196 to 197 s measured; 184 to 189
+    before her slack in stays; old, the jib taken in by the shortening itself, 184 to 189); the
+    jib loaded through the tack to under its rating (0.72 to 0.75 measured; 0.67 to 0.70 before
+    her slack in stays; old 0.68 to 0.78) and not blown out."""
     from tests.test_known_truths import knots, off_wind
 
     world = _jib_taken_in(25.0, heading)

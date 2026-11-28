@@ -40230,6 +40230,69 @@ Words alone; no figure of her sailing moved and no pin of another ship's.
 - **"a Spanish ship sloop", old beside new:** old, no description (the tail "ship sloop" in no row, hers holding "a ship sloop" alone, where the brig-sloop's hold both forms); new, "corvette", by the bare row "ship sloop" beside it. "a ship-sloop", "a Spanish ship-sloop" and "a French corvette" resolved before and do now.
 - **Truth E's docstring and her design note** carry the lead's reader's measure, said and not pinned: put about before her sail is set and her way is on her (600 s after `set plain sail`, in the game's default gusts, 2 to 3.5 kn of way) she stayed in none of nine in 12 and 15 kn, where settled she stays in 11 of 12.
 
+### The Diana: her slack in stays, set by her measure (package 125's key; the lead's nudge 102, 2026-11-28)
+
+On the trunk at 185a16d9 (package 125 merged at 6790dd87). **Her file:** `ship.slack_in_stays: true` through her generator (`tools/ships/diana.py`, `SLACK_IN_STAYS`), her file by it; `clr_x_m` 2.65 kept, its note saying it was measured again; the other eighteen files byte for byte. Old is her file without the key on the same tree, new with it; at seed 7 by the truths' helpers unless said (her report's §20).
+
+**Truth E (7-664) under all plain sail** (`TACK_PLAIN`), from 290, 292.5 and 295 (S: stayed, seconds; m: missed stays):
+
+| Wind | Old | New | Band, old to new |
+|---|---|---|---|
+| 8 kn | S351 m m | S369 m m | 300 to 420 for the tack made, kept |
+| 12 kn | S187 S187 S184 | S312 S319 S331 | 180 to 330, now 300 to 420 (her slow tacks' band) |
+| 15 kn | S232 S235 S238 | S208 S313 S341 | 180 to 330; from 292.5 and 295 now 300 to 420 |
+| 20 kn | m m m | S228 S229 S232 | missed stays, now stayed in 180 to 330 |
+| 25 kn | m m m | S273 S220 S220 | missed stays, now stayed in 180 to 330 |
+
+7 of 15, now 13 of 15. Her band of 180 to 330 s stands where her tacks fall in it; the tacks she waits for the wind ahead in take her band for slow tacks, 300 to 420 s (JUDGEMENT), as her tack in light airs had.
+
+**Truth E shortened** (her own tests' settle), every outcome and band unmoved:
+- 20 kn: 186 to 193 s, now 217 s from each;
+- 25 kn, her jib kept by `shorten sail`: 203 to 208 s, now 215 to 216; the lie before the tack the same (65 to 70 off, 6.9 to 8.1 kn, helm 0.4 to 2.0 degrees, the jib at 0.75);
+- 25 kn, the jib taken in: from 290, 233 s, now 217; from 292.5 missed and from 295 refused for want of way, as before, the lie before the tack the same (62.4 off at 4.9 kn; 39.3 off at 1.0 kn);
+- 25 kn, `set the jib` again: 184 to 189 s, now 196 to 197, the jib's peak 0.67 to 0.70, now 0.72 to 0.75.
+
+**Truth D (7-663) and `clr_x_m`, measured again with the key** (owed since the lead's nudge 67): her tacks as truth E's plain row, and her helm in 15 kn.
+
+| `clr_x_m` | 8 kn | 12 kn | 15 kn | 20 kn | 25 kn | Stayed, of 15 | Helm close-hauled, abeam |
+|---|---|---|---|---|---|---|---|
+| 2.6 | S362 m m | S305 S311 S327 | S271 S299 S314 | S226 S224 S227 | m S216 S217 | 12 | -0.48, 1.46 |
+| **2.65, as filed** | S369 m m | S312 S319 S331 | S208 S313 S341 | S228 S229 S232 | S273 S220 S220 | **13** | -0.33, 1.54 |
+| 2.7 | S378 m m | S200 S325 S337 | S211 S325 S351 | S225 S230 S239 | m S224 S261 | 12 | -0.18, 1.62 |
+| 2.75 | S385 m m | S200 S331 S343 | S212 S301 S356 | S223 S234 S245 | m S232 S269 | 12 | -0.10, 1.70 |
+| 2.85 | S403 m m | S201 S342 S354 | S215 S298 S365 | S234 S242 S260 | m m S236 | 11 | +0.29, 1.87 |
+| 2.94 | S419 m m | S201 S353 S367 | S217 S202 S372 | S235 S249 S254 | S348 m m | 11 | +0.56, 2.01 |
+| 3.0 | S428 m m | S199 S364 S378 | S218 S194 S382 | S239 S281 S258 | S268 m S243 | 12 | +0.73, 2.11 |
+| 3.1 | S448 m m | S199 S370 S398 | S219 S204 S398 | S245 S267 S284 | S232 S255 m | 12 | +1.06, 2.26 |
+| 3.2 | S466 m m | S199 S397 S419 | S219 S206 S194 | S252 S278 S324 | S230 S220 S385 | 13 | +1.14, 2.41 |
+| 3.3 | S485 m m | S200 S200 S441 | S219 S207 S196 | S258 S314 S302 | S228 m m | 11 | +1.45, 2.57 |
+| 3.4 | S508 m m | S202 S200 S464 | S218 S208 S196 | S262 S312 S324 | S230 S330 S230 | 13 | +1.83, 2.72 |
+| 2.65 without the key (old) | S351 m m | S187 S187 S184 | S232 S235 S238 | m m m | m m m | 7 | -0.33, 1.54 |
+
+- Her helm reaches truth D's first band (0.5 to 3 degrees of weather helm close-hauled) from 2.94 up. Of those figures only 3.2 and 3.4 make her 13 tacks, the same cells as 2.65, and slower: in 8 kn 466 and 508 s, in 12 kn up to 419 and 464, in 25 kn up to 385 and 330.
+- With her jib taken in, in 25 kn, she gripes harder there: from 290 she stays in 514 and 513 s (217 at 2.65), and from 292.5 she lies 41 degrees off at 0.9 kn and the tack is refused for want of way (62.4 off at 4.9 kn and missed at 2.65).
+- Her heel in 22 kn (truth C) is 8.14 to 8.18 and 12.62 to 12.64 degrees across the table; her wear 492 s in every row.
+- **So `clr_x_m` stays 2.65 and truth D stays as restated**: the owner's choice of decision D-s2 (her sail and her tacks over that helm) holds with the key. 3.2 is the figure measured for the lead, should D's first band be wanted at the cost above.
+
+**Her rows in package 125's fleet tables** (truths 7-761 and 7-762, `tests/test_known_truths.py`; bands from the measured seconds less and more thirty, to the ten; the trunk's count unmoved):
+- plain 8 kn: 351 s in 320 to 390, now 369 in 330 to 400;
+- plain 12 kn: 184 to 187 in 150 to 220, now 312 to 331 in 280 to 370;
+- plain 15 kn: 232 to 238 in 200 to 270, now 208 to 341 in 170 to 380;
+- plain 20 kn: none made, now 228 to 232 in 190 to 270, from every heading;
+- plain 25 kn: none made, now 220 to 273 in 190 to 310, from every heading;
+- shortened 20 kn: 175 to 182 in 140 to 220, now 206 in 170 to 240;
+- shortened 25 kn, her jib kept: 184 to 189 in 150 to 220, now 196 to 197 in 160 to 230.
+- Truth 7-760 and the tables' comment say the corvette is the one ship slack in stays by her file (old: none).
+
+**The loader's guard** (`tests/test_ship_loader.py`, package 125's): old, no ship file of today's sets the key; new, the corvette's alone.
+
+**Her ship reading** (`the ship`), old beside new: old, her class line and then her guns; new, after her class line, "She is slack in stays: when her way is gone in going about, the after yards are hauled with the wind ahead, not a point on the bow." (package 125's line where a file sets the key). Her reading's test pins the two together.
+
+**Not pinned, measured old beside new by the same scripts on the same tree:**
+- **In the game's default gusts** (gustiness and variability 0.3, the truths' settle otherwise), seeds 7 and 11: 9 of 15 and 4 of 15, now 15 of 15 and 7 of 15; no tack lost; her tacks in a working breeze slower as above.
+- **Under the game's own captain in the rising wind** (§16.1's: 20 rising to 35 kn, abeam and close-hauled, seed 7): the same minute by minute and event by event. Abeam her main and mizzen topgallant yards still carry away at 2,038 and 2,091 s, her watch's shortening not yet at them; close-hauled she keeps them.
+- **Heaving to** (the lead's nudge 86, item 4): the same old and new. Settled under plain sail she heaves to in 20 to 35 kn, close-hauled and abeam, with and without gusts, 16 of 16, the main topsail to the mast (in 134 to 283 s; 59 to 63 degrees off at 1.5 to 2.9 kn), as the frigate-36 does. Given 600 s after `set plain sail`, before her small watch has her main topsail set (sheeted, not yet set), the order backs the fore topsail and she does not lie to: 22 of 24 cells in 25 to 35 kn, seeds 7 and 11, fail at 600 s, 130 to 136 degrees off at 5 to 8 kn; set 1,200 s before, she heaves to in 171 s. The frigate-36 settled and with her main topsail then taken in by order fails the same way, her main topgallant laid aback: the order with no main topsail set, every ship's, for the lead.
+
 ## Package 127: words and waits on today's ships (2026-11-24)
 
 Eight faults of what the log said, or failed to say, on ships already in the game (`docs/dev/CarriedForward-M7.md`, section 4, items 1, 3, 4, 5, 7, 8, 9 and 13). Six are mended in words and item 4 in what she does, at the lead's ruling (`docs/design/Report-Package127.md`); item 5 is not pursued, and the cutter's going astern after filling away is carried forward. No figure of load, strain or damage, no physics and no ship's file moves. New truths 7-780 to 7-787, in `tests/test_words_and_waits.py`.

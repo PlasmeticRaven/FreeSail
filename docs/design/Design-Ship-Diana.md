@@ -538,6 +538,29 @@ it is set again.**
   is booked as package 125. When it lands she is measured again, and truth D goes back to its first
   band if she then holds it.
 
+**Measured again with package 125, 2026-11-28** (her builder's report §20; the lead's nudge 102;
+the trunk at 185a16d9): **her people know her slack in stays.**
+- **Her file says so** (`ship.slack_in_stays: true`, through her generator): when her way is
+  under two fifths of what she had at "helm's a-lee", her after yards are hauled with the wind
+  ahead, not a point on the bow, and `the ship` says it. Under all plain sail she now stays in 13
+  of truth E's 15 cases (7 before): in 20 and 25 kn from every heading (220 to 273 s), and slowly
+  in 12 and 15 kn (208 to 341 s, against 184 to 238), her tacks waited for the wind ahead taking
+  her band for slow tacks, 300 to 420 s. In the game's default gusts she gains as well (seeds 7
+  and 11: 9 and 4 of 15 before, 15 and 7 now) and loses none.
+- **Shortened**, the game's `shorten sail` now leaves her jib on her in 25 kn (package 125's rule
+  D), and she stays from every heading.
+- **`clr_x_m`** measured again with the key, 2.6 to 3.4, is kept at 2.65. Her helm reaches truth
+  D's first band from 2.94 up, and there she makes her 13 tacks only at 3.2 and 3.4, more slowly,
+  and gripes harder with her jib taken in. So truth D stays as restated, by the owner's choice of
+  D-s2 (her sail and her tacks).
+- **Heaving to:** settled under plain sail she heaves to in 20 to 35 kn with the main topsail to
+  the mast, as the frigate does. Given before her small watch has her main topsail set (600 s
+  after `set plain sail`), the order lays the fore topsail aback and she does not lie to, as no
+  ship does with her main topsail in: the engine's, for the lead.
+- **Her topgallant yards** in a wind rising to 35 kn abeam still carry away at 31 kn under the
+  game's own captain, before his shortening reaches them; close-hauled she keeps them. The key
+  moves nothing there, and nothing of hers is filed for it.
+
 ### 4.4 Item 37, the generator's studding law
 
 Her studding sails are written by the generator's copy of the sail-force law (the studding class at
