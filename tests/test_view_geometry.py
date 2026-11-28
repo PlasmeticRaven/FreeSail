@@ -157,6 +157,7 @@ from freesail.ship.loader import ship_from_dict
 from freesail.ship.parts import LineState, SailState
 from freesail.ship.profile import deck_at, interp
 from freesail.ship.schema import HullStern
+from freesail.world.ports import BoatState
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTION = ROOT / "client" / "projection.js"
@@ -7491,11 +7492,9 @@ def test_the_frame_holds_the_whole_lateen_across_states(tmp_path, facing_deg):
     for tack in ("starboard", "larboard"):
         states[f"{tack}-bad"] = lateen_by_the_wind(tack, side=tack)
         states[f"{tack}-aback"] = lateen_by_the_wind(tack, side=tack, backed=True)
-        shifting = lateen_by_the_wind(tack, state=SailState.IN_THE_GEAR, side=tack)
-        shifting["snap"]["evolutions_in_progress"] = [
-            {"id": "change_lateen", "subject": LATEEN, "step": "shift", "waiting": False}
-        ]
-        states[f"{tack}-shifting"] = shifting
+        states[f"{tack}-shifting"] = _shifting(
+            lateen_by_the_wind(tack, state=SailState.IN_THE_GEAR, side=tack)
+        )
     _the_frame_holds_the_great_lateen(_great_lateen_in_the_frame(tmp_path, states, facing_deg))
 
 
@@ -7566,10 +7565,13 @@ def _main_a_pole(doc: dict) -> dict:
 
 
 def _shifting(data: dict) -> dict:
-    """The state with the great lateen's shift by itself in hand (`change_lateen`)."""
+    """The state with the great lateen's shift by itself in hand (`change_lateen`), its sail
+    served `shifting` as the game serves it in the shift (since the engine's served step; V1 read
+    the evolution alone)."""
     data["snap"]["evolutions_in_progress"] = [
         {"id": "change_lateen", "subject": LATEEN, "step": "shift", "waiting": False}
     ]
+    next(s for s in data["snap"]["sails"] if s["id"] == LATEEN)["shifting"] = True
     return data
 
 
@@ -7854,27 +7856,49 @@ def ship_poles(ship) -> list[str]:
     return [sp.id for sp in ship.spars.values() if ship.on_pole(sp)]
 
 
+# The polacre's mizen topsail cut deep (V3's hash: the engine's served step's foot at the deck),
+# its centre 9.5 m over her water: its foot by the deck's datum 5.5 m over her deck, under her
+# lateen's yard at 7.0, so no pole; by the old arithmetic, the centre over the water set against
+# the yard over the deck, 8.5 m, over it
+DEEP_MIZEN_TOPSAIL_CENTRE_M = 9.5
+
+
 @needs_node
 @pytest.mark.parametrize(
-    "case", ["file", "smack-flying", "polacre-mizen-topsail"], ids=["files", "flying", "mizen"]
+    "case",
+    ["file", "smack-flying", "polacre-mizen-topsail", "polacre-mizen-topsail-deep"],
+    ids=["files", "flying", "mizen", "mizen-deep"],
 )
 def test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_below(tmp_path, case):
     """V2 keyed as A6 (`Ship.on_pole`, read from the parts as filed with no key): on every committed
     file and on the two rigs of this section, the yards the drawing takes on a pole are exactly
     those the engine takes in and furls from the yard below. The smack's topsail yard is the one
     committed; the polacre's mizen topsail's, over a lateen with no braced yard below, by A5's
-    reading of the lateen's yard as its level below."""
+    reading of the lateen's yard as its level below. Cut deep, its foot under that yard by the
+    deck's datum, the engine's since its served step (`_square_foot_m`), it is on none, and the
+    drawing follows: old, its foot reckoned with the centre over the water, on a pole."""
     if case == "file":
         ships = [(path, make_ship(path)) for path in EVERY_SHIP]
     elif case == "smack-flying":
         ships = [(case, ship_from_dict(smack_flying_doc(), "smack-flying.yaml"))]
     else:
-        ships = [(case, ship_from_dict(polacre_with_mizen_topsail_doc(), "polacre.yaml"))]
+        doc = polacre_with_mizen_topsail_doc()
+        if case.endswith("deep"):
+            sail = next(s for s in doc["sails"] if s["id"] == MIZEN_TOPSAIL)
+            sail["centre_height_m"] = DEEP_MIZEN_TOPSAIL_CENTRE_M
+        ships = [(case, ship_from_dict(doc, "polacre.yaml"))]
     for name, ship in ships:
         got = run_js(tmp_path, ship_state(ship), POLE_FIGURES)
         assert sorted(got["poles"]) == sorted(ship_poles(ship)), name
     if case == "file":
         assert [name for name, ship in ships if ship_poles(ship)] == [SMACK]
+    if case.startswith("polacre"):
+        (ship,) = [s for _, s in ships]
+        foot = ship.square_foot_m(MIZEN_TOPSAIL)
+        lateen = ship.spars["mizzen.lateen_yard"].height_m
+        assert (foot > lateen) == (not case.endswith("deep"))
+        assert foot + 2 * ship.hull.spec.deck_height_m > lateen  # the old foot over it, both
+        assert ship_poles(ship) == ([] if case.endswith("deep") else [MIZEN_TOPSAIL_YARD])
 
 
 @needs_node
@@ -8676,3 +8700,205 @@ def test_an_upright_mizzens_yards_brace_to_the_rail_as_a_raked_ones_do(tmp_path,
     got = run_js(tmp_path, data, LINE_ENDS)
     on_the_rail = assert_every_end_is_on_the_rail_or_up_in_the_rig(got, data["graph"], tack)
     assert on_the_rail == LINES_ON_THE_RAIL[SEVENTY_FOUR]
+
+
+# ---------------------------------------------------------------------------
+# Package 90, V3 (the tartane's design §10 item 6; A4; the lead's nudge 106): the boat in tow
+# ---------------------------------------------------------------------------
+
+TOWED_ASTERN_M = 12.0  # the engine's (`world/boats.py`): her painter's scope, taffrail to stem
+# Her lines, the yawl's (`BOAT_LINES`), each of her length: her widest half-breadth at the
+# gunwale, the gunwale's height at her stem head and her transom's half-breadth at it
+BOAT_HALF_BEAM_OF_LENGTH = 0.122
+BOAT_STEM_HEAD_OF_LENGTH = 0.069
+BOAT_TRANSOM_OF_LENGTH = 0.045
+BOAT_FIGURES = """
+    const sk = P.buildSkeleton(d.graph, d.snap);
+    const pick = r => ({
+      boat: r.figures.filter(f => f.kind === 'boat')
+        .map(f => ({part: f.part, side: f.side || null, pts: f.pts, outward: f.outward || null})),
+      painter: r.figures.filter(f => f.kind === 'line' && f.cls === 'painter').map(f => f.pts),
+    });
+    const views = (d.views || []).map(([deg, heel]) => {
+      const r = P.project(sk, deg * Math.PI / 180, heel);
+      return Object.assign(pick(r), {kinds: r.figures.map(f => f.kind)});
+    });
+    return Object.assign(pick(sk), {frame: sk.frame, views});
+"""
+
+
+@pytest.fixture(scope="module")
+def towing(tmp_path_factory):
+    """The tartane probe with her boat towed astern (`tests/test_boat_towed.py`'s: her 15-ft boat
+    on the 16-ft yawl's file), in a world: the graph and the snapshot the game serves, her boat in
+    tow; and the snapshot with her boat away from her painter, sent on an errand."""
+    doc = tartane_probe_doc()
+    doc["boats"][0]["towed"] = True
+    path = write_ship(doc, tmp_path_factory.mktemp("towing"), "tartane-towed")
+    scenario = Scenario(
+        wind_from_deg=0.0, wind_speed_kn=12.0, ship_heading_deg=90.0, ship_speed_kn=3.0
+    )
+    world = make_world(7, str(path), scenario)
+    graph, in_tow = queries.ship_graph(world.ship), queries.snapshot(world)
+    world.dealings.boat = BoatState(away=True, boat_id="boat")
+    away = queries.snapshot(world)
+    return SimpleNamespace(graph=graph, in_tow=in_tow, away=away)
+
+
+def _taffrail(graph: dict) -> list[float]:
+    """The taffrail on the middle line, as the drawing has it: the stern's line's top."""
+    x, z = graph["hull"]["profile"]["stern_m"][-1]
+    return [x, 0.0, z]
+
+
+@needs_node
+def test_a_boat_towed_astern_is_drawn_on_her_painter_at_her_length_on_the_water(tmp_path, towing):
+    """V3: the boat her file tows astern, served by the graph (her id, name, `towed` and length)
+    and in tow by the snapshot, is drawn on the middle line astern on her painter: TOWED_ASTERN_M
+    from the taffrail to her stem head, her length abaft it, on the water up to her gunwale, on the
+    yawl's lines scaled to her length (her sides in five strips a side, each seen from its own
+    side, her gunwale on either side and her transom). Old: no boat drawn."""
+    boats = towing.graph["boats"]
+    assert boats == [{"id": "boat", "name": "the boat", "towed": True, "length_m": 4.572}]
+    assert towing.in_tow["boats"] == [{"id": "boat", "in_tow": True}]
+    got = run_js(tmp_path, {"graph": towing.graph, "snap": towing.in_tow}, BOAT_FIGURES)
+    length = boats[0]["length_m"]
+    aft = _taffrail(towing.graph)
+    stem = aft[0] - TOWED_ASTERN_M
+    (painter,) = got["painter"]
+    assert painter[0] == pytest.approx(aft, abs=1e-9)
+    assert painter[1] == pytest.approx([stem, 0.0, BOAT_STEM_HEAD_OF_LENGTH * length], abs=1e-9)
+    parts = [(f["part"], f["side"]) for f in got["boat"]]
+    for side in ("starboard", "larboard"):
+        assert parts.count(("side", side)) == 5 and parts.count(("gunwale", side)) == 1
+    assert parts.count(("transom", None)) == 1 and len(parts) == 13
+    pts = [p for f in got["boat"] for p in f["pts"]]
+    assert min(p[0] for p in pts) == pytest.approx(stem - length, abs=1e-9)
+    assert max(p[0] for p in pts) == pytest.approx(stem, abs=1e-9)
+    assert min(p[2] for p in pts) == 0.0  # on the water
+    assert max(abs(p[1]) for p in pts) == pytest.approx(BOAT_HALF_BEAM_OF_LENGTH * length)
+    (transom,) = [f for f in got["boat"] if f["part"] == "transom"]
+    assert [p[0] for p in transom["pts"]] == pytest.approx([stem - length] * 4, abs=1e-9)
+    assert max(p[1] for p in transom["pts"]) == pytest.approx(BOAT_TRANSOM_OF_LENGTH * length)
+    for f in got["boat"]:
+        if f["part"] == "side":
+            assert f["outward"][1] * (1 if f["side"] == "starboard" else -1) > 0
+
+
+@needs_node
+def test_a_boat_in_tow_floats_upright_as_she_heels_and_is_painted_where_she_lies(tmp_path, towing):
+    """Her figures are drawn unheeled (`upright`), as she floats on the water astern, and her
+    painter's inboard end heels with the ship; seen from abaft she is painted over the ship's hull,
+    nearer, and from ahead under it, the ship between."""
+    views = [[90.0, 0.0], [90.0, 0.35], [180.0, 0.0], [0.0, 0.0]]
+    data = {"graph": towing.graph, "snap": towing.in_tow, "views": views}
+    upright, heeled, astern, ahead = run_js(tmp_path, data, BOAT_FIGURES)["views"]
+    assert upright["boat"] and heeled["boat"] == upright["boat"]
+    (level,), (heel,) = upright["painter"], heeled["painter"]
+    assert heel[1] == level[1] and heel[0] != pytest.approx(level[0])
+    kinds = astern["kinds"]
+    assert kinds.index("boat") > max(i for i, k in enumerate(kinds) if k == "hull")
+    kinds = ahead["kinds"]
+    if "boat" in kinds:
+        assert max(i for i, k in enumerate(kinds) if k == "boat") < kinds.index("hull")
+
+
+@needs_node
+def test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place(tmp_path, towing):
+    """Served not in tow (sent away on an errand: `keep_in_tow`'s rule), she and her painter are not
+    drawn; the frame holds her place astern all the same, so that the view does not rescale as she
+    is sent and comes back. With no snapshot, a static drawing, she is drawn as her file has her."""
+    assert towing.away["boats"] == [{"id": "boat", "in_tow": False}]
+    away = run_js(tmp_path, {"graph": towing.graph, "snap": towing.away}, BOAT_FIGURES)
+    in_tow = run_js(tmp_path, {"graph": towing.graph, "snap": towing.in_tow}, BOAT_FIGURES)
+    static = run_js(tmp_path, {"graph": towing.graph, "snap": None}, BOAT_FIGURES)
+    assert away["boat"] == [] and away["painter"] == []
+    assert away["frame"] == in_tow["frame"]
+    xs = [p[0] for p in in_tow["frame"]]
+    length = towing.graph["boats"][0]["length_m"]
+    assert min(xs) == pytest.approx(_taffrail(towing.graph)[0] - TOWED_ASTERN_M - length)
+    assert static["boat"] == in_tow["boat"] and static["painter"] == in_tow["painter"]
+
+
+@pytest.mark.parametrize("path", EVERY_SHIP)
+def test_no_committed_file_tows_a_boat_so_none_is_drawn(path):
+    """The guard: no committed file tows a boat, so her graph serves none (`_towed_entry`) and the
+    drawing draws none; today's nineteen files, old beside new, the same point for point."""
+    assert "boats" not in graph_of(path)
+
+
+# ---------------------------------------------------------------------------
+# Package 90, V3's hash (the lead's nudges 88 and 106): a lateen peaked while served `shifting`
+# ---------------------------------------------------------------------------
+
+PEAKED = """
+    return d.states.map(st => {
+      const sk = P.buildSkeleton(d.graph, st);
+      return Object.keys(sk.spars).filter(id => sk.spars[id].peaked)
+        .map(id => d.graph.sails.find(s => (s.roles || {}).yard === id).id).sort();
+    });
+"""
+
+
+@pytest.fixture(scope="module")
+def xebec_tacked(tmp_path_factory):
+    """The xebec probe settled under plain sail (seed 7, 15 kn, as `tests/test_lateen_whole.py`
+    settles it), then tacked: the graph, and each twentieth second's snapshot over the tack, as
+    the game serves them, with the sails it serves `shifting` then."""
+    path = write_ship(_dipping(xebec_probe_doc()), tmp_path_factory.mktemp("xebec"), "xebec")
+    scenario = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=15.0,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=292.5,
+        ship_speed_kn=5.0,
+    )
+    world = make_world(7, str(path), scenario)
+    world.submit("set plain sail")
+    for i in range(900):
+        if i % 120 == 0 and i > 300:
+            world.submit("trim sails")
+        world.tick()
+    world.submit("tack ship")
+    snaps = []
+    for i in range(320):
+        world.tick()
+        if i % 20 == 19:
+            snaps.append(queries.snapshot(world))
+    served = [sorted(s["id"] for s in snap["sails"] if s.get("shifting")) for snap in snaps]
+    return SimpleNamespace(graph=queries.ship_graph(world.ship), snaps=snaps, served=served)
+
+
+@needs_node
+def test_a_lateen_is_peaked_while_and_only_while_it_is_served_shifting_in_a_tack(
+    tmp_path, xebec_tacked
+):
+    """The xebec probe tacked: at every twentieth second each whole lateen's yard is drawn peaked up
+    its mast exactly while the game serves its sail `shifting` (its change round the mast in hand
+    in the tack, `LateenChange`), and at none else. Old: none was drawn peaked in a tack, V1 reading
+    only the shift by itself (`change_lateen`), each yard drawn brailed up under its yard aloft."""
+    served = xebec_tacked.served
+    assert any(served) and not all(served)
+    assert any(len(s) == 3 for s in served) and any(len(s) == 1 for s in served)
+    data = {"graph": xebec_tacked.graph, "states": xebec_tacked.snaps}
+    assert run_js(tmp_path, data, PEAKED) == served
+
+
+@needs_node
+@pytest.mark.parametrize("served", [True, False], ids=["served", "not-served"])
+def test_a_lateen_in_its_gear_is_peaked_by_the_served_key_and_not_by_the_work_in_hand(
+    tmp_path, served
+):
+    """Drawn as served: the great lateen in its gear with its shift by itself in hand at another
+    step than the shift (`change_lateen` at "brail"), served `shifting` or not, is peaked if and
+    only if it is served so. Old: peaked whenever `change_lateen` was in hand and the sail in its
+    gear, whatever the step."""
+    data = lateen_by_the_wind("starboard", state=SailState.IN_THE_GEAR, side="starboard")
+    data["snap"]["evolutions_in_progress"] = [
+        {"id": "change_lateen", "subject": LATEEN, "step": "brail", "waiting": False}
+    ]
+    if served:
+        next(s for s in data["snap"]["sails"] if s["id"] == LATEEN)["shifting"] = True
+    got = run_js(tmp_path, {"graph": data["graph"], "states": [data["snap"]]}, PEAKED)
+    assert got == [[LATEEN] if served else []]
