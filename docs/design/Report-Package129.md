@@ -178,7 +178,9 @@ The trunk was merged a fourth time at d4652eb3 (package 125, package 90's passes
 
 And a fifth time at 202e3e57 (package 90's served step: `freesail/api/queries.py`, `freesail/evolutions/runner.py` and `scripts.py`, `freesail/orders/verbs.py`, `freesail/ship/graph.py`, `freesail/world/boats.py` and `dealings.py`, three test files), as merge 51e2729e: no conflict, none of its files this package's but the notes.
 
-And a sixth time at f8fc8c7d (documents only: `docs/dev/M7-WorkPackages.md` and `docs/dev/ShipsNudge.md`, the ships' nudge 107), as merge 85c60384, while the slow tier ran on 039e1037: no conflict. No code moved; the one test that reads those files (`tests/test_practice.py`, a heading of the work packages) was run again on the merged tree: 25 passed. The tiers below were run on 039e1037, whose code is the reported hash's.
+And a sixth time at f8fc8c7d (documents only: `docs/dev/M7-WorkPackages.md` and `docs/dev/ShipsNudge.md`, the ships' nudge 107), as merge 85c60384, while the slow tier ran on 039e1037: no conflict. No code moved; the one test that reads those files (`tests/test_practice.py`, a heading of the work packages) was run again on the merged tree: 25 passed.
+
+And a seventh time at c16f40f2 (package 130, the downloads: `freesail/__main__.py`, `freesail/agents/consent.py`, `freesail/settings.py`, `freesail/ui/console.py`, `tests/test_downloads.py`, `tools/bundle*.py` and its locks and licences, two workflows, its report), as merge 73000179, which stopped the slow tier then running on 039e1037. No conflict. `freesail/ui/console.py` is the one file both sides changed, in different places, and both are kept: package 130's `out=None` with `self.out = out if out is not None else sys.stdout`, and this package's `consent_records_dir = str(records_dir)`. The tiers below were run on the merged hash itself.
 
 ## The second build: the lead's list of c22aa834
 
