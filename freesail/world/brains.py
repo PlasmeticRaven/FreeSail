@@ -55,6 +55,7 @@ __all__ = [
     "IN_PORT_WAIT_S",
     "PLAYER_ID",
     "FarCaptain",
+    "bound_ports",
     "perceive_vessel",
     "resolve_state",
     "role_of_vessel",
@@ -89,6 +90,22 @@ AT_ANCHOR_MOST_S = 24 * 3600
 # The states the far-detail body resolves without a brain (spec M6 §4; package 40): on
 # passage is her plan, hove to is no way. A vessel with a brain resolves every state.
 FAR_DETAIL_STATES: tuple[str, ...] = ("on passage", "hove to for weather", "in company")
+
+
+def bound_ports(brain: Any) -> tuple[str, ...]:
+    """The ports a far ship anchored within a port's reach is in port at by the world's rule
+    (`Ports.in_port_at`): the one her intent is bound for (a trade's market, a passage's or a
+    letter's end, the home of a run home), and, before her first state, the one she lies
+    in drawn for her voyage (`Business._anchored_in`) or her intent sails from (a fisherman
+    in her home). None without a brain or an intent: the nearest outer road within its
+    reach alone then says it."""
+    intent = getattr(brain, "intent", None)
+    if intent is None:
+        return ()
+    out = [] if intent.kind in ("station", "fish") else [str(intent.destination)]
+    if getattr(brain, "state", None) is None:
+        out += [str(getattr(brain, "_departing", "") or ""), str(intent.origin or "")]
+    return tuple(x for x in out if x)
 
 
 def perceive_vessel(world: Any, vessel: Any, brain: Any = None) -> Perception:
@@ -151,11 +168,13 @@ def perceive_vessel(world: Any, vessel: Any, brain: Any = None) -> Perception:
                 p.in_port = best[0].id
         if p.anchor_down and not p.in_port and hasattr(ports, "in_port_at"):
             # the world's own rule (`Ports.in_port_at`): within the port's reach of its roads,
-            # its anchorage or its mooring. A ship come to at the Havre's Little Road (three
-            # miles inside the Great Road), at Torbay's or at Poole's anchorage is in port, and
-            # does her business there, where she had ridden at it still "on passage"
+            # its anchorage or its mooring, for a ship who has arrived. A trader come to at
+            # Dover's anchorage bound for Dover, or at the Havre's Little Road (three miles
+            # inside the Great Road) where she lies drawn for her voyage out, is in port and
+            # does her business there; a ship come to for shelter at a port on the way to
+            # another is at anchor, and weighs by the weather and the hour (`bound_ports`)
             lying = ports.in_port_at(here)
-            if lying is not None:
+            if lying is not None and lying.id in bound_ports(brain):
                 p.in_port = lying.id
     spoken = brain.spoken_ids if brain is not None else set()
     glass_for = brain._stranger if brain is not None else None
@@ -528,6 +547,10 @@ class FarCaptain(Judgement):
             self.vessel.tack = 0.0
             self.planned = True
             return
+        if self._departing and not self._lying_at(self._departing):
+            # a passage laid at sea is laid from where she is: the port she weighed from is
+            # forgotten once she is beyond its reach, where its track to sea would turn her back
+            self._departing = ""
         try:
             legs = Planner(self.world).legs_for(self.intent, self.vessel.position, self._departing)
         except ValueError as e:
@@ -541,6 +564,14 @@ class FarCaptain(Judgement):
         self.vessel.saved_plan = None
         self.vessel.tack = 0.0
         self.planned = True
+
+    def _lying_at(self, port_id: str) -> bool:
+        """Whether she lies within the port's reach (`Ports.in_port_at`)."""
+        ports = getattr(self.world, "ports", None)
+        if ports is None or not hasattr(ports, "in_port_at"):
+            return True
+        lying = ports.in_port_at(self.vessel.position)
+        return lying is not None and lying.id == port_id
 
     def _weighed_from(self, legs: list[Leg]) -> list[Leg]:
         """The legs out of the port she weighs from. Every port's track to sea begins at its
