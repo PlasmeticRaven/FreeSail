@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-28, 19:50 UTC (THE SERVED STEP IS MERGED at 78964d85 by d7190096; the record says what is owed for the tréou through a belay; next at the gate from the ships: the engine's successor hash, cut from or merged with the trunk as it now stands, reported with its fast tier whole). Nudge number: 106.
+Latest note: 2026-11-28, 22:52 UTC (THE ENGINE'S SUCCESSOR 4cf7c8b2 READ, NOT YET PASSED, NOT MERGED: today's nineteen unmoved and the tréou's mend holds; the list: nothing pins the cast off today's ships; the cast leaves the lateen probes worse off in light airs; two untrue lines when a yard carries away in the taking-in; getting a lateen hull under way from an anchor owed in the successor; small ones. The viewer, the Diana at the gate; the Concepción when reported). Nudge number: 107.
