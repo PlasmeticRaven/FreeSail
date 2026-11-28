@@ -8528,7 +8528,7 @@ def test_a_bands_end_steps_with_the_side_where_the_side_steps(tmp_path):
 # (YARD_BEFORE_MAST_OF_BEAM, of her beam): on a mast upright, or nearly, in a broad ship, the yard
 # hangs more than half a metre forward of its own mast's foot, which the rule found
 BRACE_ENDS = """
-    const sk = P.buildSkeleton(d.graph, null);
+    const sk = P.buildSkeleton(d.graph, d.snap || null);
     return {braces: sk.figures.filter(f => f.kind === 'line' && f.cls === 'brace')
       .map(f => ({id: f.id, of: f.of, to: f.pts[1]}))};
 """
@@ -8553,12 +8553,40 @@ def test_a_brace_leads_aft_to_the_next_mast_and_never_to_its_own(tmp_path, path)
     fore yard's, the topsail's and the topgallant's, a side each) ended on their own fore mast, at x
     19.84, 19.23 and 19.22 m, their yards slung 0.71, 0.50 to 0.59 and 0.51 to 0.60 m forward of its
     foot; now on the main mast, at x -2.81, -2.78 and -2.84, as every other file's fore yards' do.
-    Every other brace of every file as it was, the 74's raked mizzen's on her rail among them."""
+    Every other brace of every file as it was, the 74's raked mizzen's on her rail among them. As
+    filed, with no snapshot: a royal furled is on deck with its yard, its braces not drawn; with
+    every sail set, the case below."""
     graph = graph_of(path)
     got = run_js(tmp_path, {"graph": graph}, BRACE_ENDS)
+    _each_brace_leads_aft_of_its_own_mast(got["braces"], graph)
+
+
+@needs_node
+@pytest.mark.parametrize("path", PROFILED)
+def test_a_brace_leads_aft_to_the_next_mast_with_every_sail_set_royals_and_all(tmp_path, path):
+    """The case above with every sail she has set, braced sharp up (`fully_dressed`, each sail by
+    id): her royals aloft, every brace of a yard on a mast drawn, none left out of the reading. Old
+    beside new (nudge 103, the lead's reader): the 74's fore royal yard's two braces, aloft with
+    her royal set or in its gear, ended on her own fore mast, at x 19.84, 24.36 m up; now on her
+    main mast, at x -2.81, 27.56 m, as her other fore yards' do. The royals' braces of the seven
+    other files that cross them end as they did."""
+    data = fully_dressed(path, "larboard", extra=tuple(make_ship(path).sails))
+    graph = data["graph"]
+    got = run_js(tmp_path, data, BRACE_ENDS)
+    on_a_mast = {
+        ln["id"]
+        for ln in graph["lines"]
+        if ln["class"] == "brace" and _own_lower_mast(graph, ln["of"]) is not None
+    }
+    assert on_a_mast <= {b["id"] for b in got["braces"]}
+    _each_brace_leads_aft_of_its_own_mast(got["braces"], graph)
+
+
+def _each_brace_leads_aft_of_its_own_mast(braces: list, graph: dict) -> None:
+    """Each brace that ends at a mast ends at the next lower mast abaft its yard's own."""
     x_of = {s["id"]: s["x_m"] for s in graph["spars"] if s["class"] == "mast"}
     masts = sorted(x_of, key=lambda m: -x_of[m])  # forward to aft
-    for brace in got["braces"]:
+    for brace in braces:
         own = _own_lower_mast(graph, brace["of"])
         if own is None:
             continue
