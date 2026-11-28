@@ -2655,7 +2655,8 @@ def test_each_tier_of_ports_cut_in_the_side_is_drawn_as_a_band(tmp_path, path, b
 # hung 33 px under the drawn rail; 0.250 at her landing, B4, the band 0.17 m lower); the 74's, her
 # main wale's after end at x -13.35, 0.089 m (measured at her step 4, B7); the *Concepción*'s, her
 # lower tier's band at its after end, x -28.77, beside the closure to her stern, 0.273 m (measured
-# at her landing, package 90, before the viewer's mend of that closure; old: no row)
+# at her landing, package 90, before and after the viewer's mend of that closure, nudge 103, which
+# brought the band's corners onto her side there; old: no row)
 CHORD_OFF_THE_SIDE_M = {
     FRIGATE: 0.613,
     RAZEE: 0.109,
@@ -2670,7 +2671,7 @@ CHORD_OFF_THE_SIDE_M = {
     NEUFCHATEL: 0.001,
     BILANDER: 0.103,
     SEVENTY_FOUR: 0.089,
-    CONCEPCION: 9.999,
+    CONCEPCION: 0.273,
     DIANA: 0.004,
 }
 BANDS = """
@@ -6079,10 +6080,10 @@ LINES_ON_THE_RAIL[BILANDER] = both_sides(
 )
 LINES_ON_THE_RAIL[DIANA] = LINES_ON_THE_RAIL[FRIGATE]
 # the *Concepción*'s as the 74's, her rig the 74's x 1.15 (package 90; old: no row). Measured at her
-# landing, her mizzen yards' six braces end on her own mizzen mast, 24.1 to 27.3 m up, and not on
-# her rail: her masts stand upright (Pages §5.7), so `mastAftOf` finds her mizzen 0.5 m and more
-# abaft her mizzen yards. The viewer's to mend (the lead's nudge 97); her row is the drawing as the
-# 74's rule gives it.
+# landing, her mizzen yards' six braces ended on her own mizzen mast, 24.1 to 27.3 m up: her masts
+# stand upright (Pages §5.7), so `mastAftOf` found her mizzen 0.5 m and more abaft her mizzen
+# yards. Since the viewer's mend (nudge 103), a brace never led to its own yard's mast, they come
+# to her rail as the 74's.
 LINES_ON_THE_RAIL[CONCEPCION] = LINES_ON_THE_RAIL[SEVENTY_FOUR]
 # a ship's boat, drawn from her own profile since package 82: her lug's one sheet, to her gunwale
 LINES_ON_THE_RAIL.update({boat: {"lug.sheet"} for boat in BOATS})
