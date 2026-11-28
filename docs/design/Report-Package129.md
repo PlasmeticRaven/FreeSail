@@ -176,7 +176,9 @@ The trunk was merged a third time at b122b23e, as merge ed173ca0. It was not doc
 
 The trunk was merged a fourth time at d4652eb3 (package 125, package 90's passes, the viewer's rules), as merge 9a3bb182: no conflict; none of its files is this package's but `docs/dev/TuningNotes.md`, where its sections stand before this package's.
 
-And a fifth time at 202e3e57 (package 90's served step: `freesail/api/queries.py`, `freesail/evolutions/runner.py` and `scripts.py`, `freesail/orders/verbs.py`, `freesail/ship/graph.py`, `freesail/world/boats.py` and `dealings.py`, three test files), as merge 51e2729e: no conflict, none of its files this package's but the notes. The tiers were run on the hash reported.
+And a fifth time at 202e3e57 (package 90's served step: `freesail/api/queries.py`, `freesail/evolutions/runner.py` and `scripts.py`, `freesail/orders/verbs.py`, `freesail/ship/graph.py`, `freesail/world/boats.py` and `dealings.py`, three test files), as merge 51e2729e: no conflict, none of its files this package's but the notes.
+
+And a sixth time at f8fc8c7d (documents only: `docs/dev/M7-WorkPackages.md` and `docs/dev/ShipsNudge.md`, the ships' nudge 107), as merge 85c60384, while the slow tier ran on 039e1037: no conflict. No code moved; the one test that reads those files (`tests/test_practice.py`, a heading of the work packages) was run again on the merged tree: 25 passed. The tiers below were run on 039e1037, whose code is the reported hash's.
 
 ## The second build: the lead's list of c22aa834
 
