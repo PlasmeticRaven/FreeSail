@@ -1023,11 +1023,12 @@
           // a heel on the datum put it, short of the file's length. A file's end no higher than
           // the stem head gives no rise from it (the cutter's, the lugger's, the smack's): that
           // spar lies level, and is rooted at the rail at the stem (`railAtStem`), what the drawn
-          // hull has nearest the height their sheets give a bowsprit there; the files carry no key
-          // for it, and their end's height, a figure the physics reads, stays as it is
+          // hull has nearest the height their sheets give a bowsprit there, or on a beak's top
+          // under it (`levelRoot`); the files carry no key for it, and their end's height, a
+          // figure the physics reads, stays as it is
           var heel = profile ? stemHead(profile) : null;
           if (heel) {
-            if (deck + H <= heel[1]) heel = [heel[0], Math.min(heel[1], railAtStem(profile))];
+            if (deck + H <= heel[1]) heel = [heel[0], levelRoot(profile, heel[1])];
             r.a = v(heel[0], 0, heel[1]);
             dz = Math.min(Math.max(deck + H - heel[1], 0), L * 0.95);
           }
@@ -2586,6 +2587,20 @@
     var rail = profile.rail_m, n = rail.length;
     var end = rail[n - 1], before = n > 1 ? rail[n - 2] : end;
     return end[0] - before[0] <= RAIL_STEP_M && before[1] < end[1] ? before[1] : end[1];
+  }
+
+  /** Where a level spar, its file's end no higher than the stem head `stemZ`, is rooted at the
+   *  stem: at the rail there (`railAtStem`), no higher than the stem head; or, on a hull with a
+   *  head whose top stands under that, a beak, on the head's top, which the drawing runs level
+   *  back to the stem (`headFigures`), the spar laid on it. Package 90 (the lead's nudge 104):
+   *  the tartane's éperon, the berthelot laid on her beak (her design's §4.3, her Pages §5.4),
+   *  was rooted at her bow rail at the stem, 3.67 m above her water, 0.82 m over her beak's top
+   *  at 2.85; the three level spars of today's files are on hulls with no head. */
+  function levelRoot(profile, stemZ) {
+    var z = Math.min(stemZ, railAtStem(profile));
+    var knee = profile.head_m, stem = profile.stem_m;
+    if (knee && knee.length >= 2 && stem && stem.length >= 2) z = Math.min(z, knee[knee.length - 1][1]);
+    return z;
   }
 
   /**

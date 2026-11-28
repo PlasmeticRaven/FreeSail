@@ -6382,7 +6382,10 @@ def test_a_level_bowsprit_is_rooted_at_the_rail_at_the_stem_beside_its_sheets_he
     smack's 2.60 to 2.22 against the 2.37 of her post's notch; the lugger's 2.83 stands against her
     sheet's 2.79, where it was, having no box. Each lies level, as they did: their ends' rises are
     their files', a figure the physics reads, for the later package. Every other file's stands from
-    the stem head, its rise its own."""
+    the stem head, its rise its own. A level spar on a hull with a head under the rail at the stem,
+    a beak, is laid on the head's top (`levelRoot`; the cases after this): its file's end may stand
+    at the root, as the tartane's éperon's at her beak's top, where a spar on no head's is under
+    it."""
     graph = graph_of(path)
     got = run_js(tmp_path, {"graph": graph}, SPARS_DRAWN)
     profile, deck = graph["hull"]["profile"], graph["hull"]["deck_height_m"]
@@ -6399,8 +6402,66 @@ def test_a_level_bowsprit_is_rooted_at_the_rail_at_the_stem_beside_its_sheets_he
     assert stem_head == pytest.approx(old_root, abs=0.001)
     assert heel == pytest.approx([hx, 0.0, root], abs=0.001)
     assert tip[2] == pytest.approx(root, abs=0.001)  # level
-    assert deck + bowsprit["height_m"] < root  # the file's end, under it
+    head = profile.get("head_m")
+    if head:  # a beak: the spar on its top, under the rail at the stem
+        assert root == pytest.approx(head[-1][1], abs=0.001)
+        assert root < stem_head
+    else:
+        assert deck + bowsprit["height_m"] < root  # the file's end, under it
     assert abs(root - sheet) <= 0.15
+
+
+# A beak given the cutter in memory (nudge 104: the tartane's beak, on files not yet committed): a
+# knee from just forward of her stem, as the tartane's leaves hers above the water, rising forward
+# to its top at the height given. Under her rail at the stem (2.44 m), at her file's end, 2.10 m, as
+# the tartane's file has her éperon's end at her beak's top; over it, at 2.70, under her stem head
+BEAK_TOP_M = {"under the rail": 2.10, "over the rail": 2.70}
+CUTTER_RAIL_AT_STEM_M = 2.44
+LEVEL_ON_A_BEAK = """
+    const sk = P.buildSkeleton(d.graph, null);
+    const sprit = sk.figures.filter(f => f.kind === 'spar' && f.id === 'bowsprit');
+    const head = sk.figures.filter(f => f.kind === 'hull' && f.part === 'head' && !f.cls);
+    return {heel: sprit[0].pts[0], tip: sprit[sprit.length - 1].pts[1],
+            head: head.map(f => Math.max(...f.pts.map(p => p[2])))};
+"""
+
+
+def _cutter_with_a_beak(top: float) -> dict:
+    """The cutter's graph with a knee of the head, its top `top` metres above her water, 2.25 m
+    forward of her stem; her file's word for her head made the tartane's, a knee."""
+    graph = copy.deepcopy(graph_of(CUTTER))
+    profile = graph["hull"]["profile"]
+    hx = profile["stem_m"][-1][0]
+    foot = top - 0.8
+    profile["head_m"] = [
+        [x_at_height(profile["stem_m"], foot) + 0.1, foot],
+        [hx + 0.9, top - 0.25],
+        [hx + 1.6, top - 0.08],
+        [hx + 2.25, top],
+    ]
+    profile["form"]["head"] = "knee"
+    return graph
+
+
+@needs_node
+@pytest.mark.parametrize("where", list(BEAK_TOP_M))
+def test_a_level_spar_on_a_beak_is_laid_on_its_top_and_on_no_head_over_the_rail(tmp_path, where):
+    """A level spar on a hull with a head is rooted on the head's top where that stands under the
+    rail at the stem (`levelRoot`): the drawing runs the top level back to the stem (`headFigures`),
+    and the spar lies on it, as the tartane's éperon on her beak (the berthelot laid on it: her
+    design's §4.3). A head over the rail there leaves the spar at the rail, as before. Old beside
+    new, the cutter with a beak under her rail: her spar at her rail, 2.44 m, 0.34 m over the beak's
+    top; now on it, at 2.10, level. On the tartane's files (her builder's, read): her éperon at her
+    bow rail, 3.67 m, 0.82 m over her beak's top; now on it, at 2.85, her sheet's height."""
+    top = BEAK_TOP_M[where]
+    graph = _cutter_with_a_beak(top)
+    got = run_js(tmp_path, {"graph": graph}, LEVEL_ON_A_BEAK)
+    root = min(top, CUTTER_RAIL_AT_STEM_M)
+    hx = graph["hull"]["profile"]["stem_m"][-1][0]
+    assert got["heel"] == pytest.approx([hx, 0.0, root], abs=1e-9)
+    assert got["tip"][2] == pytest.approx(root, abs=1e-9)  # level
+    assert len(got["head"]) == 2  # the head drawn, a side each, its top the knee's
+    assert got["head"] == pytest.approx([top, top], abs=1e-9)
 
 
 def sheeted_off(data: dict) -> dict:
