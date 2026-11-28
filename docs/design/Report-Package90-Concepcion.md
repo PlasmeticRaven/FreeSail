@@ -862,3 +862,159 @@ road would be for `mastAftOf` to skip the yard's own mast. That is the viewer's 
 - Then the fast tier whole on that hash, against a base on its merged tree, and the slow tier of
   my files.
 - Then her report section, pushed last.
+
+## 2026-11-28: her hash on the viewer's mends, tiered: `d22a2ab`
+
+**In short.** Her hash is `d22a2ab`:
+- her file and her tests;
+- A9's mend;
+- every ruling of nudge 97;
+- the package's branch merged at 9640ded, with the viewer's three mends (nudge 103) and package
+  125.
+
+**Her fast tier, run whole on it against a base on 9640ded, is whole:** 9,652 passed, 8 skipped,
+1 xfailed, none failed, and no test of the base's changed outcome. **The slow tier of her files**,
+`tests/test_mends_126.py --slow` among them, has 335 passed and 8 xfailed (the file's own marks),
+none failed.
+
+Every ship file comes out of the generator byte for byte, and only her file differs from the
+package's `data/ships`. `check_viewer_guns` is clean on her file.
+
+**The owner has seen her live and given their word to join her** (Part F, rows C-v and C-j, relayed
+in the coordinating session's message): "Join her; carry the head (Recommended)". Their note on
+her head, "a bit plain and perhaps off-looking" for want of its grating and ornaments, is the viewer's
+general head rule, the 74's, the 64's and the frigate's alike. It is carried for later viewer work,
+and nothing of her file moves for it. **This hash is for the lead.**
+
+**One thing for the lead's merge** (D.5): the package's branch has moved since, to f775e0a, with
+the engine's served step. On that tree one count of the served step's new test wants her file, 23
+to 24. I have built that hash, `e8eecf0`, and am tiering it, so the lead can take whichever is
+wanted.
+
+### D.1 The branch since `b451dea`
+
+| Commit | What |
+|---|---|
+| `d077cba` | `origin/…/pkg-90` merged at 9640ded: the viewer's three mends (nudge 103: the mast's foot, the band's end, a brace never led to its own yard's mast) and package 125, the trunk with them. No conflict. |
+| `fe22412` | her row of `CHORD_OFF_THE_SIDE_M` measured on the mended tree, and her braces' note as mended (below) |
+| `d22a2ab` | the trunk's count of every committed ship's class words takes hers, 14 to 15 (below) |
+| this report's section | the branch's head |
+
+No rebase and no force. The authors are as the cloud gives them, and there is no trailer.
+
+### D.2 What the merge and the mends moved
+
+- **Her viewer cases:** all 55 of `tests/test_view_geometry.py`'s on her file pass on the mended
+  tree. That includes the six that waited: the two drawing rules, and her mizzen yards' braces,
+  which now come to her rail as the 74's do.
+  - Her band's corner at x −28.775 stands 0.0003 m off her side, inside the 2 mm, where it stood
+    0.244 m before the mend.
+  - Her worst chord is 0.273 m on the mended tree, as before it.
+- **A slip of mine, said plainly:** her row of `CHORD_OFF_THE_SIDE_M` was committed at `1327668`
+  as a placeholder, 9.999. The band's corner failed first, so the placeholder was never read. It is
+  now set to the measured 0.273 at `fe22412`. The figure in nudge 97's section (C.1) was the
+  measured one.
+- **A count that grows by her file, from the trunk since nudge 97:** `tests/test_the_ship_herself.py`
+  (carried fault 24, nudge 84) counts every committed ship's class words. Hers keep every rule of
+  the test, "a three-decker of 112 guns of the Spanish navy, the first rate of her class as
+  rebuilt, ship-rigged", and the count moves 14 to 15, old beside new in TuningNotes.
+  - Her fast tier on `fe22412` found it and nothing else: one case of 9,661.
+  - `d22a2ab` moves the count, and her tier was run again whole on it.
+- **Package 125:** nothing of hers moves. Her tack truths, 7-736's at quarters and 7-738's from
+  truth 10's three headings, hold their figures on the merged tree. Her file sets no
+  `slack_in_stays`, which is not asked of her.
+- **The ranges audit** passes whole with her entry and the counts it moves, 65 of 65 on
+  `e5e56f7`, and again in her slow tier on this hash (D.3).
+
+### D.3 The tiers on `d22a2ab`
+
+**The base: the fast tier whole on 9640ded**, the package's branch as merged. It ran from the root
+with `python -m pytest -n 2 -p no:cacheprovider -o addopts="--dist loadgroup" --junitxml=...`, in
+four shards of the test files taken in turn, each with its own junit:
+- 9,550 tests: 9,541 passed, 8 skipped, 1 xfailed;
+- **none failed.**
+
+**Her hash: the fast tier whole on `d22a2ab`**, the same way on four workers, compared test by test
+with the base's junit:
+- **9,661 tests: 9,652 passed, 8 skipped, 1 xfailed, none failed and none errored;**
+- **no test of the base's changed outcome;**
+- one of the base's is missing: `test_schooner_mast.py`'s `..._nineteen_files_...`, renamed
+  `..._twenty_files_...` with its pin, and passing under its new name;
+- the 112 found only on her hash all pass:
+  - her own 22 fast cases;
+  - the mend's 2 in `tests/test_three_decks.py`;
+  - the viewer's 55 on her file;
+  - her file's cases among every file's.
+
+No harbour or browser test failed.
+
+The fast tier on `fe22412`, the hash before, was run whole the same way, on two workers. It differed
+from this one in the class-words count alone (D.2): one case of 9,661.
+
+**The slow tier of her files on `d22a2ab`**, with `--slow -m "slow and not pace"`, four workers, in
+two runs. **335 passed and 8 xfailed, none failed:**
+- **the slow truths of `tests/test_known_truths.py` and the ranges audit's truths among them:** 265
+  passed and 8 xfailed, the file's own marks (§B.9). Truth 7-590 passes with her entry. Package
+  125 brought more slow truths.
+- **the slow tests of the other files her file and her rows reach:** `tests/test_concepcion.py`,
+  `test_three_decks.py`, `test_lee_ports.py`, `test_diana.py`, `test_neufchatel.py`,
+  `test_magazine.py`, `test_probes_90.py`, `test_profile.py`, `test_schooner_mast.py`,
+  `test_range_audit.py`, `test_mends_126.py`, `test_subtypes.py`, `test_harbour.py`,
+  `test_view_geometry.py`, `test_yard_level.py`, `test_bill_by_fit.py`,
+  `test_bill_marines_and_flag.py`, `test_bellerophon.py`, `test_ships.py`, `test_world_orders.py`
+  and `test_the_ship_herself.py`. **70 passed.** By file:
+  | file | passed |
+  |---|---|
+  | `test_mends_126.py` (nudge 103: package 125 touches the captain's and the runner's files) | 32 |
+  | `test_bellerophon.py` | 21 |
+  | `test_range_audit.py` | 11 |
+  | `test_harbour.py` | 3 |
+  | `test_subtypes.py` | 2 |
+  | `test_neufchatel.py` | 1 |
+
+  The other fifteen files have no slow test.
+
+Her pace truth, 7-739, is the coordinating session's to run on the build machine, and it is not in
+either run.
+
+**The step's end on `d22a2ab`:**
+- `python tools/gen_ships.py <scratch>` wrote twenty files, each `cmp`-equal to the committed file;
+- only her file differs from the package's `data/ships` at 9640ded;
+- `load_ship` on her file loads 112 guns in her default fit;
+- `tools/check_viewer_guns.py` on her file is clean.
+
+**The form:** `git diff 93cf624c d22a2ab | tr -cd '\r' | wc -c` is 0. `ruff check` and `ruff
+format --check` are clean on every Python file the branch changes, and no Python line is over 100
+characters. No name of a model or its maker is in a commit's message or a file. "She" is used for
+ships, and they/them for persons, the three comments of §B.9 mended. Nothing is under
+`docs/agents/consent/`.
+
+### D.4 For the coordinating session and the lead
+
+- **Her hash for the lead is `d22a2ab`,** tiered against a base on its merged tree, 9640ded, with
+  the owner's word to join her.
+- **Nothing stays open for her file.** The questions of `3d073ee` were all ruled in nudge 97, and
+  each ruling is built (C.1). The owner's note on her head is carried as the viewer's.
+- **Pictures:** the coordinating session's. I have taken none.
+
+### D.5 The package's branch at f775e0a: one count, and a second hash being tiered
+
+The package's branch has moved since 9640ded to f775e0a. That brings the trunk with the engine's
+served step (`78964d8`), code in seven files and three tests, and then the owner's preview and
+word, documents. I merged it on a scratch tree, not pushed. It merges with no conflict.
+- On that tree two cases of the served step's new test fail with her file, and pass without it:
+  `tests/test_yard_level.py::test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of_todays_files_does`,
+  set-flying and crossed.
+- The test counts the committed files and the four probes it reads, `len(ships) == 23`, and her
+  file makes 24. None of her sails stands apart (`scripts.stands_apart`, measured on her file),
+  so it is a count that grows by her file and nothing else.
+- The served step's other two tests, `tests/test_boat_towed.py` and `tests/test_lateen_whole.py`,
+  pass on her file there, with `tests/test_concepcion.py`.
+
+So that the lead's merge does not trip on it, I have built the hash with the package's branch at
+f775e0a merged and that count moved, old beside new in TuningNotes: **`e8eecf0`**. Every ship file
+comes out byte for byte there too. Its fast tier whole, against a base on f775e0a, and the slow
+tier of my files are running now, and it is reported with them in its own section. **Which hash
+the lead takes is the lead's:**
+- `d22a2ab`, tiered here, with the count moved at the merge;
+- or `e8eecf0`, once tiered.
