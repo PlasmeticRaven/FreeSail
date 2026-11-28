@@ -41121,3 +41121,23 @@ filling away, degrees off and knots of headway, by order wanting 3 and by the st
 metre gives two roads of four, a quarter none. Casting her head gets three, and the fourth, with
 the wind fallen to 6 kn, came up to 21.5 degrees off with her mizen brailed: there the jib hauled
 to windward, the cast's other half, is wanted. For the engine's builder's fill-away.
+
+### The lead's nudge 105: her topsail's clearance, which figures hold, pinned (2026-11-28)
+
+The served step's reader had her topsail's foot at 8.34 m over her lateen's yard at 8.31 m, 3 cm
+clear. That is her old cut, the topsail cut down to the hounds (77 m², its centre filed 12.6),
+read by the mended `_square_foot_m`, 2 × (12.6 - 0.54) - 15.78 = 8.34 m over her deck, the figure
+the viewer's V2 notes give above. Her file since 0eb14fe:
+
+| Figure | Her old cut (3a5c96b) | Her file now |
+|---|---|---|
+| her module, unrounded, the foot over the slings | 0.00 m | **0.9744 m, 3 pieds exactly** (the foot 9.8228 m above her water, the slings 8.8484) |
+| her file, the mended `_square_foot_m` (over her deck) against the lateen yard's 8.31 | 8.34: 0.03 m | **9.34: 1.03 m**, the centre written 13.1 for 13.0708 and doubled |
+| her file, `_square_foot_m` before the served step (the centre above her water) | 9.42: 1.11 m | 10.42: 2.11 m, twice her deck's 0.54 too high |
+| her tréou's yard under the slings | 0.00 m | 0.33 m in her file; 1 pied exactly in her module |
+
+**Pinned** (new, the lead's item): `tests/test_tartane.py`,
+`test_her_topsails_foot_stands_three_pieds_clear_of_the_great_lateens_slings`, on her two files.
+It holds her module's cut at 3 pieds and 1 pied exactly, and her file at 1.03 m, never under 3
+pieds by more than the rounding, and the tréou's yard 0.33 m under the slings. On her old cut's
+file it fails: 0.03 m and 0.00 m.

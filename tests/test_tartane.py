@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import json
 import math
 import re
 import subprocess
@@ -354,6 +355,53 @@ def test_her_great_lateen_is_cut_by_forfaits_rule_and_her_sail_is_his(built):
     assert plain == 197  # old 216
     assert (sails["main.lateen"].area_m2, sails["mizzen.lateen"].area_m2) == (79, 26)
     assert (sails["main.topsail"].area_m2, sails["jib"].area_m2) == (58, 34)  # old 77, 34
+
+
+@pytest.fixture(scope="module")
+def square_cut():
+    """Her module's cut of her two square sails, unrounded, above her water, as the generator
+    runs it: the great lateen's slings (the main's hounds), the topsail's foot, the tréou's
+    yard."""
+    probe = (
+        "import json, sys\n"
+        "sys.path.insert(0, 'tools')\n"
+        "import gen_ships\n"
+        "from ships import tartane as t\n"
+        "m = t.masts()\n"
+        "sq = t.square_cuts(m)\n"
+        "ts, tr = sq['main.topsail'], sq['main.treou']\n"
+        "print(json.dumps({'slings': m['main'].hounds_z, 'foot': ts['yard_z'] - ts['depth'],\n"
+        "                  'treou_yard': tr['yard_z'], 'pied': t.pieds(1)}))\n"
+    )
+    run = subprocess.run(
+        [sys.executable, "-c", probe], check=True, cwd=ROOT, capture_output=True, text=True
+    )
+    return json.loads(run.stdout.strip().splitlines()[-1])
+
+
+@pytest.mark.parametrize("path", [HER, GUARD])
+def test_her_topsails_foot_stands_three_pieds_clear_of_the_great_lateens_slings(path, square_cut):
+    """The lead's ruling of her re-cut (nudge 89, item 1), pinned (nudge 105): her topsail cut 3
+    pieds clear of the great lateen's slings at the main's hounds, and her tréou's yard 1 pied
+    under them (nudge 90, item 2), so that no later change brings the clearance to nothing unseen.
+    Her module's cut is 3 pieds and 1 pied exactly. Her file, read in one datum as the engine's
+    served step reads it (`ship/graph._square_foot_m`: the centre, filed above her water, brought
+    to her deck), puts the foot 1.03 m over the slings: its centre is written to a tenth of a metre
+    and the foot doubles it. Old, the cut down to the hounds: 0.00 m by the cut, 0.03 m in her file
+    (8.34 against 8.31 m over her deck)."""
+    cut = square_cut
+    assert cut["pied"] == pytest.approx(PIED)
+    assert cut["foot"] - cut["slings"] == pytest.approx(3 * PIED, abs=1e-9)
+    assert cut["slings"] - cut["treou_yard"] == pytest.approx(PIED, abs=1e-9)
+    spec = load_spec(path)
+    deck = spec.hull.deck_height_m
+    spars = {s.id: s for s in spec.spars}
+    topsail = next(s for s in spec.sails if s.id == "main.topsail")
+    foot = 2.0 * (topsail.centre_height_m - deck) - spars["main.topsail.yard"].height_m
+    slings = spars["main.lateen_yard"].height_m
+    assert foot - slings == pytest.approx(1.03, abs=0.005)  # old 0.03
+    assert foot - slings >= 3 * PIED - 2 * 0.05  # never under 3 pieds by more than the rounding
+    assert slings - spars["main.treou.yard"].height_m == pytest.approx(0.33, abs=0.005)  # old 0.0
 
 
 def test_her_groups_are_her_designs_and_name_no_courses():
