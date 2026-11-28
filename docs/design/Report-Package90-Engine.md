@@ -3531,3 +3531,17 @@ From the tree's root, `python -m pytest -n 4 -p no:cacheprovider -o addopts="--d
 - the reach tracer.
 
 If this machine is lost, they are rebuilt from the descriptions in these sections.
+
+## Nudge 107's list received: the successor hash's next form, in hand (2026-11-28, 22:00 UTC)
+
+**4cf7c8b is not to be sent.** Its next form is being built on `…/pkg-90-served`, on `…/pkg-90` merged at **f775e0aa** (e483f93, records alone). Its hash is reported with its fast tier whole when the list is built.
+
+**In hand, in this order:**
+1. **The cast, a help and never a hindrance.** She is to cast only where she is not paying off by herself, the rule said with why. It will be proven on the three probes in 2, 3, 4, 6, 12 and 20 kn, both tacks, by night, with and without sternway at the start, trunk beside hash, the margin stated. Also owed with it:
+   - her own failing roads, shown on the trunk's code by the orders;
+   - the give-up's line made true;
+   - the casting loops bounded, and the give-up and the countermanded set's done state pinned.
+2. **A truth on every committed file:** filled away with no way on her, no ship without a whole lateen casts.
+3. **The yard carried away during the taking-in:** one true line, both ways round.
+4. **A whole-lateen hull got under way from her anchor:** words true of what she carries and has set, today's nineteen unmoved from an anchor.
+5. **The four small ones,** each answered in a line.
