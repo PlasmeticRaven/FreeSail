@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-28, 13:30 UTC (THE FOURTH PASS IS MERGED at d8031973; fault 24 struck; merge the trunk before the served step's hash). Nudge number: 100.
+Latest note: 2026-11-28, 16:30 UTC (PACKAGE 125 IS ON THE TRUNK at 6790dd87: the Diana's key is `slack_in_stays`, yours to set through her generator and measure; what rule D already moved of hers; merge the trunk before the served step's hash). Nudge number: 102.

@@ -40391,6 +40391,158 @@ sky's own lines ("The sky thick.", "The sky hazy.") as the sight passes a mile.
   - The other ten committed ships' class words are the same, byte for byte, and of the 49 committed scenarios' ship sentences only the smack's moves.
   - Pinned over every committed file: `test_every_committed_ships_class_words_read_as_her_class` (an article or "H.M." at the head, no word made small at it, no article before a possessive, none doubled; the four by their words); `test_a_class_opening_with_a_name_of_its_own_keeps_its_capital_and_takes_an_article`; `test_the_navys_smack_under_a_merchants_papers_is_a_smack`. Each of the mend's eight parts undone fails one of them.
 
+## Package 125, the moment of the haul, a failed tack's words, and the jib she cannot be held without (2026-11-24; the captain's topgallants taken out 2026-11-27)
+
+The brief: docs/dev/briefs/Brief-Package125.md; the measure and the rulings: docs/design/Report-Package125.md. Measured at seed 7 by the truths' own helpers (the wind from the north, no gusts), every committed ship that tacks, from 290, 292.5 and 295 degrees in 8, 12, 15, 20 and 25 knots, plain and shortened by the game's own `shorten sail`.
+
+**The figures, each JUDGEMENT on the measure.**
+- `scripts.HAUL_WAY_FRACTION` 0.4 (new). "Mainsail haul" a point on the bow while she keeps two fifths of her way at "helm's a-lee"; under it, with the wind ahead. At the point every committed square-rigger keeps 0.48 to 0.58; the hermaphrodite brig 0.21 to 0.33; the light corvette of the ships' package 0.25 to 0.37 (0.37 at 8 kn, 0.30 to 0.36 at 12, 0.29 to 0.35 at 15, 0.28 to 0.33 at 20, 0.25 to 0.30 at 25). The lead's test of a lower figure: 0.33 loses her 20-kn tack from 290 (she hauls at the point there with 0.33); 0.35 keeps her 20 and 25 kn and moves no committed ship, but her 12-kn tacks from 292.5 and 295 are still 319 and 331 s against the trunk's 187 and 184. No figure keeps all three of the lead's terms, so 0.4.
+- `scripts.WIND_AHEAD_RAD` half a degree (new): Luce's "with the wind ahead"; a quarter point and half a point were measured for her, 13 of 15 either way and no better on the whole.
+- `storm.HELM_IN_HAND_SHARE` 0.25 (new). A jib loaded to its 0.75 is left set where she would want more than a quarter of her rudder's travel without it, while under its whole rating. At the order in 25 kn the frigate and the corvette would each want 9.5 to 12 degrees; with the jib in the frigate gripes to 11 to 20 and recovers, the corvette to 21 to 25 and does not. A third of the travel (11.7) would keep it from 295 alone.
+- The captain's answer to a straining topgallant yard (E) was built at 28375be and taken out on the lead's list of 2026-11-27: no figure of it stands.
+
+**Pins moved, old beside new.**
+- `tests/test_evolutions.py::test_a_tack_ended_by_the_steady_timeout_names_the_tack_she_lies_on`, replaced by three tests in its place:
+  - `..._on_her_old_tack_is_a_missed_stay`: the stub frigate fallen back and held on her old tack. Old "Tacked; braced up on the starboard tack, heading NE by N (35°)."; new "Missed stays: she came through the wind and fell back on her old tack. Up helm; square the yards." (urgent), then "Squared the yards; she fell off on the starboard tack, to try again or to wear."
+  - `..._with_her_head_in_the_wind_is_in_irons` (new case): "Missed stays: she lies in irons, her head in the wind."
+  - `..._on_the_new_tack_names_where_she_lies`: the old naming kept for a tack that has come round, held 100 degrees off on the new tack: "Tacked; braced up on the larboard tack, heading S by W (190°)."; its tick count (the timeout's 300 s and one) as the old test had it.
+  - Why: a tack fallen back on her old tack had not come round (the brig in 20 kn was logged "Tacked" lying 110 to 149 degrees off on her old tack).
+- `tests/test_captain_trials.py::test_with_ushant_under_her_lee_she_is_not_left_hove_to_onto_it`: moved by E at 28375be, and back to the trunk's figures with E taken out. The file is the trunk's (f2821c7), package 127's re-measured figures unmoved.
+  - What E did there, for the rule when it is carried: states `(26760, on passage) ... (67200, keeping station)` against the trunk's `(30780, on passage) ... (51540, beating)`; 1561 -> 1940 lines; within 2.4 miles of the land at 28,200 s in 42 kn.
+  - The cause: the report's §6.
+- No other pin moved. Before the build, the 46 test files that tack or shorten (5,485 fast-tier tests) passed under each rule alone (the report's §7). No captain trial's pin moves on this hash.
+
+**What moves in the fleet (the truths 7-760 to 7-762 tables).**
+- The hermaphrodite brig by the haul: plain 8 kn 411/405/397 -> 300/296/291 s; 12 kn 267/266/263 -> 198/198/196; 15 kn 192/189/193 -> 194/186/184; 20 kn 176/170/170 -> 186/184/183; 25 kn 165/163/162 -> 171/169/167; shortened 20 kn 138/150/149 -> 186/185/183; shortened 25 kn 162/160/159 -> 167/166/164.
+- The brig in 20 kn, by the words: plain from 292.5 and 295 and shortened from 290 and 292.5, "Tacked" at 456 to 460 s -> "Missed stays: she came through the wind and fell back on her old tack."
+- The jib kept in 25 kn shortened: the frigate 309/205/231 -> 233/252/265 s; the razee from 295, 486 -> 261.
+- Both schooners by the haul, by one or two seconds: plain 20 kn from 290, 233 -> 235 s; plain 25 kn 157/156/157 -> 156/155/156.
+- The merchant brig with her sail set, 20 kn from 290: "Tacked; braced up on the starboard tack, heading SW by W (232°)." at 461 s, lying 130 degrees off on her old tack -> "Missed stays: she came through the wind and fell back on her old tack."
+- Every cell, old (f2821c7) beside new: the report's §10.
+
+**Read by:** a reader other than the builder, on the stronger tier, a subagent of this session (2026-11-24).
+- The moved evolution pins: passed.
+- Truths 7-760 to 7-769: each fails with its mend taken out, and each passes with it. Of them, 7-768 and 7-769 were E's, and are taken out with it.
+- Its three points, mended:
+  - 7-766's storm-staysail assertion checked nothing; it now asserts "storm staysail" is not in the reply.
+  - The old-tack pin's tick count is exact (301 and the squaring's 51).
+  - The in-irons pin has the whole line, the urgency and the fell-off.
+- The moved trial pin was measured after that reading. It is gone with E. The lead's reader read the hash 28375be and found the lee-shore trial's cause, and the merchant brig's and the schooners' cells undeclared; all three are declared in the report.
+
+**The lead's second list of 2026-11-27 (the read of a8b2c3e).** The trunk at f09fe283 is merged (package 126's part one; TuningNotes kept both sections). Measured with the reader's harness and default gusts; old is f09fe283. Every figure is in the report's §11.
+- **No new figure.** `HELM_IN_HAND_SHARE`, `HAUL_WAY_FRACTION` and `WIND_AHEAD_RAD` stand.
+  - A in a gust: no reading of "slack in stays" was found that tells the corvette from the 74 and the 64 checked in 25 to 30 kn. Twelve cells change undeclared on a8b2c3e; they are declared in the report's §11 and left for the lead to rule.
+- **Built (D):**
+  - A jib `shorten sail` leaves on her is marked (`storm.KEPT`, in `ship.extra`, forgotten once a tick when it is no longer set, `storm.forget_kept_jibs` from the runner). The next `shorten sail` takes it in, loaded or not.
+  - The reply adds "It is carried at its limit: the next 'shorten sail' takes it in, or 'take in the jib'."
+  - Its strain line (words only, in `physics/strain.py`; no load, ratio or rate read differently) ends ": take in the jib." and is said alone.
+  - The captain's `_head_sails_straining` takes a kept jib in at either of its strain lines in any wind.
+  - A jib the storm canvas will take in or shift is not kept, and its own take-in line stands (`storm.shortening_plan`, `storm.replaced_by_storm_canvas`).
+- **Pins moved, old beside new:** one, this package's own truth 7-766. Its reply assertion was "The jib is left on her: she gripes, and her helm will not hold her without it." in the text; it is now that line, then "It is carried at its limit: the next 'shorten sail' takes it in, or 'take in the jib'.", then the order's "Not done:".
+- **New pins:**
+  - truths 7-767b, 7-768 (the schooner abeam in 40 kn) and 7-769 (the bilander's jib, which kills the `HELM_IN_HAND_SHARE = 0` mutant). The numbers 7-768 and 7-769 were E's, which was never merged.
+  - `tests/test_evolutions.py::test_a_tack_ended_within_two_points_of_the_wind_either_side_is_in_irons` (the in-irons bound).
+  - `tests/test_captains.py::test_a_jib_kept_at_its_limit_is_taken_in_at_its_first_strain_whatever_the_wind`.
+  - `..._taken_in_by_the_captain_before_it_goes`, four hours in rising wind, in the slow tier.
+- **What moves:**
+  - the tack matrix: 90 of 1,512 cells, no tack lost (787 against 780);
+  - D's 7 cells in 260 of `dprobe.py`, all close-hauled (none abeam);
+  - the reader's passages and the lee-shore trial: identical; four beats by A and C.
+- **Carried, not mended:** the box-off's end line names the tack she was on when it began. A box-off that wears her round, as `keep her full and by`'s does for the cutter and the schooners in 20 to 30 kn, says "braced sharp up on the starboard tack" while she lies on the larboard tack. The tack after it is true (the report's §11, item 6).
+
+**The lead's ruling on rule A (2026-11-27): the haul with the wind ahead is a habit of the ship, said in her file.** The report's §12.
+- **Built:** `ship.slack_in_stays` (schema; false by default; true or false, else refused). `TackScript._time_to_haul` reads `HAUL_WAY_FRACTION` and `WIND_AHEAD_RAD` only for a ship with it; every other ship is hauled at the point, as on the trunk. The reading `the ship` says the habit in one line where it is set. No ship file sets it, and no figure moved.
+- **What moves:** nothing of today's eighteen by A. The tack matrix differs from the trunk in 25 cells, C's 12 and D's 13 (786 made against 780, the six D's). The seat's comparison against bd4fa9e4: 9,168 items and 1,350 answers, none differing.
+- **Pins moved, old beside new** (the hermaphrodite brig hauled at the point again: her bands from her trunk seconds, less and more thirty, to the ten):
+  - truth 7-761, plain: 8 kn (260, 330) -> (360, 450); 12 kn (160, 230) -> (230, 300); 20 kn (150, 220) -> (140, 210); 25 kn (130, 210) -> (130, 200); 15 kn stands at (150, 230).
+  - truth 7-762, shortened: 20 kn (150, 220) -> (100, 180); 25 kn (130, 200) -> (120, 200).
+  - truth 7-763: was "the hermaphrodite brig (no habit) hauls with the wind ahead"; it now hauls at the point as her file has her (8 to 11.25 degrees off), and with the habit set in memory, with the wind ahead. Renamed `..._a_ship_known_slack_in_stays_hauls_with_the_wind_ahead_any_other_at_the_point`.
+  - truths 7-760 and 7-761: their docstrings only.
+- **New pins:** truth 7-763b (the line in `the ship`); `tests/test_ship_loader.py::test_slack_in_stays_is_a_habit_her_file_may_give_false_by_default_and_refused_else`. The mutants "every ship slack" and "no ship slack" each fail 7-763, in the fast tier.
+- **For whoever sets the key:** the report's §12 gives the trade by this package's measure (the corvette 7 to 13 of 15; the 74 and the 64 one to four minutes slower in five cells had it been every ship's).
+- **Truth numbers:** the truths 7-768 and 7-769 are D's (the storm canvas's jib, and the bilander's jib). Rule E's truths of those numbers (the captain and a straining topgallant yard) never joined the trunk; E was taken out of this package before its first merge, and nothing anywhere carries them.
+
+**The corvette joins (the Diana, `corvette-20`, trunk 939de7d6): the corvette's pins moved by D.** Measured at seed 7 on the trunk and on this package's tree; the report's §13.
+- **What moves of hers:** `tests/test_diana.py`, fast and slow, 59 tests: three fail on the merge, truth E's `..._shortened_in_25_knots_she_gripes_without_her_jib` at 290, 292.5 and 295, each at its first assertion (the jib taken in by `shorten sail`): D leaves it on her. Nothing of hers moves by A (her key is unset) or by C. Her plain-sail tacks, her 20-knot shortened tacks, her wear, her helm (truth D), her speed, her stiffness and her lee port are as they were.
+- **What she now does, shortened by the game's own order** (her test's own settle):
+  - 20 kn: her jib is left on her, as before (0.49 of its rating; helm 0.5 to 2.0 degrees); she stays 3 of 3, 186 to 193 s. Unmoved.
+  - 25 kn: her jib is now left on her ("The jib is left on her: she gripes, and her helm will not hold her without it." and "It is carried at its limit: the next 'shorten sail' takes it in, or 'take in the jib'."). It carries 0.75 of its rating; she holds her course 65 to 70 degrees off at 6.9 to 8.1 kn with 0.4 to 2.0 degrees of helm; and she stays 3 of 3 in 203 to 208 s, the jib set throughout. On the trunk she stayed 1 of 3.
+  - In the fleet's settle (truth 7-762): 25 kn 184, 187 and 189 s against the trunk's 216 s from 290 alone (a miss from 292.5, no end in 900 s from 295); 20 kn 175 to 182 s on both trees.
+- **Her jib taken in, then set again:**
+  - With `take in the jib` after the shortening, she gripes as her truth had it. From 290 she stays (233 s; old 235). From 292.5 she misses stays (62.4 degrees off at 4.9 kn, her helm 18 degrees). From 295 the tack is refused for want of way (39.3 off at 1.0 kn, her helm 22 degrees).
+  - `set the jib` is then obeyed. She bears away and stays 3 of 3, 184 to 187 s, with the jib at 0.67 to 0.70 of its rating.
+  - A second `shorten sail` takes the kept jib in as well. From 290 and 292.5 she then stays (231 s); from 295 she is refused (52.6 off at 1.4 kn). Not pinned.
+- **Pins moved, old beside new** (her test file only; her ship file, her generator, her design note and her report untouched):
+  - `test_truth_7_664_shortened_in_25_knots_she_gripes_without_her_jib`. Old: "in a fresh breeze, shortened by the game's own order, she wants her jib. `shorten sail` takes it in there ... and with it in she gripes ... Stayed 1 of 3, from 290", with the jib taken in by the shortening and the bands 290 off 65 to 75 at 6 to 9 kn, stays; 292.5 and 295 off 30 to 62 at 0 to 2.5 kn, not about. New: "without her jib in a fresh breeze she gripes", with the jib taken in by `take in the jib` after the shortening and the bands 290 off 65 to 75 at 6 to 9 kn, stays; 292.5 off 55 to 66 at 3 to 6 kn, not about; 295 off 30 to 50 at 0 to 2.5 kn, not about. Stayed 1 of 3, as before.
+  - `test_truth_7_664_shortened_in_25_knots_with_her_jib_set_again_she_stays`. Old: "After the game's own shortening has taken it in, `set the jib` is taken". It passed on the merge only because `set the jib` was refused ("The jib is already set."). New: the jib is taken in by `take in the jib` and asserted in before `set the jib`. Measured 184 to 187 s (old 184 to 189) with the jib at 0.67 to 0.70 of its rating (old 0.68 to 0.78). Her band of 180 to 330 s stands.
+  - New: `test_truth_7_664_shortened_in_25_knots_her_jib_is_left_on_her_and_she_stays`. It pins the words of the reply, the jib set at 0.70 to under 1.0 of its rating, 62 to 72 degrees off at 6 to 9 kn, her helm within 5 degrees, and 3 of 3 stays in her band. It fails with D off (the mutant `HELM_IN_HAND_SHARE = 99`).
+- **Her rows in the fleet's tables** (truths 7-761 and 7-762; bands from the measured seconds less and more thirty, to the ten; the trunk's count from 939de7d6):
+  - plain: 8 kn from 290 (320, 390), 1; 12 kn (150, 220), 3; 15 kn (200, 270), 3; 20 and 25 kn none, 0;
+  - shortened: 20 kn (140, 220), 3; 25 kn (150, 220), trunk 1.
+  - Her 7-762 cases are in `SLOW_TESTS`.
+- **Read by:** her pins were pinned by her builder (package 90, the ships' session). The moved ones have been read by no reader of this package's.
+
+**The reader's read of b5ddfa6a (2026-11-28): a kept jib on a player's ship; the two-fifths figure; her words.** The report's §14.
+- **The finding:** on a player's ship (no captain's intent) nothing took the kept jib in. Its line was said every ten minutes, it stood all hour at up to 1.73 of its rating, and the brig's in 35 kn at seed 7 blew out at 1596 s, where the trunk's `shorten sail` had it in.
+- **Built:** `storm.see_kept_jibs_through`, from the world's tick on a ship whose captain does not command. The hands take a kept jib in at its strain's first dire line since it was kept (loaded past `CARRY_AWAY_RATIO`, where it may go). The log says "Taking in the jib before it goes: she will gripe without it." Its lesser lines stay the player's warning. A jib he sets again himself is his own. Under a captain who commands, the hands leave it to him.
+- **The moment measured, two ways:**
+  - At the second strain line (1b6a90a1): the kept jib came in during the tack matrix's long shortening, and the corvette lost her three tacks shortened in 30 kn at seed 11 (refused, where b5ddfa6a made them in 190 to 195 s). Not kept.
+  - At the first dire line (6c298df8): no tack lost.
+- **The hour in rising wind** (ten ships, 25, 30 and 35 kn, seeds 7 and 11, plus the razee in 28 kn and the brig from 290: 62 cells; the wind rising 12 kn over the hour; a player's ship):
+  - jibs blown out: trunk 11, b5ddfa6a 12, now 11; kept jibs blown out: 0, 1, 0;
+  - the jib is kept in 8 cells. The hands take it in in 4: the brig in 35 kn at 1073 s, the hermaphrodite brig in 35 kn at 2159 s, the 36 in 25 kn at 3560 s, the razee in 28 kn at 173 s. In the other 4 it stands under its dire line all hour (the brig and the hermaphrodite brig in 30 kn at 1.19 and 1.2; the two schooners at 1.03), its line said, and none blows out;
+  - the 11 jibs lost on every tree are ones `shorten sail` did not keep, and they are alike on all three.
+- **The tack matrix** (1,596 cells with the default gusts):
+  - against b5ddfa6a, 2 cells move, both D's: the razee shortened in 30 kn at seed 11, from 290 missed stays then refused now, and from 295 refused on both, in other words. No tack lost or gained;
+  - against the trunk e3d50aac, 28 cells move: C 12 (the brig 8, the merchant brig 4), D 16 (the brig 4; the corvette, the frigate in 25 kn, the hermaphrodite brig and the razee 3 each), A 0 (counted again 2026-11-28 with tmxrule's own rule letters over every moved cell; given first as C 16, D 12, which was wrong, the reader's count being right). Made 838 against 829, refused 609 against 613, 9 gained, none lost.
+- **The two-fifths figure (the reader's M02, `HAUL_WAY_FRACTION` = 1.0, lived):** new truth 7-763c. The frigate in 15 kn with the habit set in memory keeps 0.53 of her way at the point and hauls there, 8 to 11.25 degrees off. M02 now fails it and no other test.
+- **Her words (`tests/test_diana.py`, the gripe truth):**
+  - Old: "she gripes past what her rudder holds, comes up toward the wind with her way going".
+  - New: from 292.5 she lies 62 degrees off at 4.9 kn, her helm at 18 degrees, and misses stays; from 295 she gripes up to 39 degrees off with a knot of way and is refused.
+  - Her bands are unchanged.
+- **New pins:**
+  - `tests/test_captains.py::test_a_jib_kept_at_its_limit_on_a_players_ship_is_taken_in_by_the_hands_at_its_dire_line` (fast). It fails with the take-in off.
+  - `..._on_a_players_ship_is_taken_in_before_it_goes`, the four hours of `KEPT_JIB_HOURS` as a player's ship, in the slow tier: taken in where it comes to its dire line, standing under it with its line said where it does not.
+
+**Truth 7-779b, the spar carried away on passage (the lead's item of 2026-11-28, 02:15).** Its brig cell in 20-38 kn failed (`assert set() == {3}`): the brig at seed 3 had come inside the rule, where `PASSAGE_DECLARED` had her outside.
+- **Why it was not seen:** `tests/test_mends_126.py` was not among the 55 files of my slow tier, so the truth was not run on this branch after rule D went in. It fails on the lead's machine too.
+- **Measured:** every `PASSAGE_CELLS` cell at every seed (140), the three passages on the trunk e3d50aac and on this tree. Two cell-seeds moved, and no other figure.
+- **Old beside new** (way made good in nm, minutes astern, times aback, brought to in s):
+
+  | cell-seed | passage | trunk | this tree |
+  |---|---|---|---|
+  | brig 20-38, seed 3 | the trunk's captain | 2.70, 44, 6, 6274 | the same |
+  | | the wreck cleared at once | 14.19, 2, 1, 6223 | the same |
+  | | this tree's | 10.61, 18, 4, 6963 (outside: brought to late) | 7.61, 17, 5, 6096 (inside) |
+  | frigate 20-38, seed 3 | the trunk's captain | 12.34, 17, 5, 5293 | 12.56, 17, 5, 5291 |
+  | | the wreck cleared at once | 22.60, 0, 0, 5442 | the same |
+  | | this tree's | 13.29, 24, 2, 5838 (outside: astern, brought to late) | 15.77, 12, 1, 5945 (outside: brought to late) |
+
+- **The cause:** rule D's kept jib at the captain's `shorten sail`. With `HELM_IN_HAND_SHARE` at 99 (no jib kept) both return exactly to the trunk's figures. With the hands' take-in off they keep the new ones.
+- **`PASSAGE_DECLARED`:**
+  - the brig's seed 3 is taken out. Her three rows, as the reader measured them too:
+    - this captain on today's tree: 7.61 nm, 17 minutes astern, 5 times aback, brought to at 6096 s;
+    - the stand-in (the captain before package 126 on today's tree, rule D in it): 2.70, 44, 6, 6274;
+    - this captain on the trunk's own tree, before rule D: 10.61, 18, 4, 6963.
+  - Against the stand-in she is no worse on any count, and is inside the rule.
+  - Against the trunk's own tree she is NOT better on every count. She makes 3.0 nm less and is aback once more. She is brought to 867 s sooner, and one minute fewer astern. That is the trade rule D makes for her here (the lead accepts it, 2026-11-28, 09:35, (2));
+  - the frigate's seed 3 stays outside (brought to 654 s after the trunk's captain, where it was 545). Its words give the new figures: 15.77 nm against 12.56, 12 minutes astern against 17.
+- **The slow tier from now on** takes every test file.
+- **The yardstick, in words (the lead's (2) of 09:35):**
+  - "The trunk's captain" in the truth is the stand-in `_spar_passage` runs: the captain before package 126 on today's tree, and so rule D's wherever D acts. The truth's docstring and `PASSAGE_DECLARED`'s comment now say so.
+  - The self-check (`..._the_trunk_in_this_tree_is_the_trunk`, the bilander, where D does not act) says what it proves and what it does not.
+  - The new slow truth `..._the_stand_in_carries_rule_d_where_it_acts` pins the frigate's stand-in at seed 3 at 12.56 nm, 17, 5, 5291 s. It reads 12.34, 17, 5, 5293 with `HELM_IN_HAND_SHARE` at 99, as on the trunk's tree.
+
+**The hands' take-in while it waits, or is belayed (the lead's list of 2026-11-28, 09:35, (1); the reader's case, the frigate in 25 kn at seed 11, her jib's dire line come during a wear).**
+- **The finding:** "Taking in the jib before it goes" was said in the same second as "Not hands enough on deck to take in the jib; the watch is wearing ship", and the jib came down 845 s later. The hook dropped the jib's watch as the order was given, so a second dire line got no word, and a take-in belayed (`belay that`) was never tried again.
+- **Built (`storm.see_kept_jibs_through`):**
+  - the jib is watched until it is in (`forget_kept_jibs`) or is the player's again;
+  - at each dire line the take-in is given only where no work is on the jib already (none, or belayed and gone). One line a dire line, never one a tick;
+  - the line says "Taking in the jib" only where the hands are at it (begun, not waiting, not held: `_hands_on`). Otherwise it says "The jib is to be taken in before it goes: she will gripe without it.", as the storm canvas's does by the ruling (13)(v). The runner's own line says why it waits;
+  - a wear's belay holds the take-in, and the runner takes it up after the wear.
+- **Pins:** `tests/test_captains.py::test_a_kept_jibs_take_in_that_waits_for_hands_is_said_to_wait_and_is_seen_through` (the wear, as the reader ran it) and `..._take_in_belayed_is_taken_up_again_at_its_next_dire_line` (`belay that`, then a wear's belay).
+- **Mutants:** "taking in" said always; the watch dropped at the order (the old code); the take-in given again though work is on it. Each fails both pins.
+
 ## Package 126, part two: the captain and a spar carried away, and lying to (2026-11-27)
 
 **One pin moved, a count:** the primer's chapter 3 grows by the paragraph on the last claimant
