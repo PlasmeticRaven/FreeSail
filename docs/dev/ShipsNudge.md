@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-28, 23:05 UTC (THE TARTANE'S SECTION 22 RULED: the lines say "the treou"; 7-683's times accepted and pinned as bands; a whole lateen's set calls all hands when the watch is too few, the engine's, today's three lateen mizzens proven unmoved; 7-689 pins what she does, with one measure of a square-rigger for comparison; `trim sails` on the bad hand goes to the engine's successor, owed before her file. Package 130 is on the trunk at c16f40f2). Nudge number: 108.
+Latest note: 2026-11-28, 23:35 UTC (THE CONCEPCIÓN: not d22a2ab3 but the hash that holds on the trunk she joins; the viewer's V3 and V4 is passed and about to merge; when the next nudge notes that merge, her builder merges the trunk, sets every count that wants her file, runs the fast tier whole and reports that hash). Nudge number: 109.
