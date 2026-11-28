@@ -656,3 +656,26 @@ def test_cut_adrift_before_she_was_ever_sent_her_boat_is_in_tow_no_longer(tmp_pa
     w.run(1)
     assert w.dealings.boat.lost == "cut adrift" and w.dealings.boat.boat_id == ""
     assert "boat_in_tow" not in w.ship.extra
+
+
+def test_a_towed_boat_belayed_as_she_is_hauled_alongside_is_said_in_the_tows_words(tmp_path):
+    """The lead's nudge 104 (the tartane's report §18.8): `send the boat ashore` belayed as her
+    towed boat is hauled up alongside said "the helm and the yards left as they stand at hoist
+    out", of a boat never hoisted out, the runner naming the script's phase. Now in the tow's
+    words (`SendBoatScript.left_words`). A boat on the booms belayed as she is hoisted out is
+    said as before, and so is every committed file's boat."""
+    said = {}
+    for towed in (True, False):
+        where = tmp_path / ("towed" if towed else "on-deck")
+        where.mkdir()
+        w = at_anchor_in(CARRICK_ROAD, ship=_probe(where, towed=towed))
+        assert w.submit("send the boat ashore").kind == "order.accepted"
+        w.run(5)
+        r = w.submit("belay that")
+        assert r.kind == "work.belayed", r.text
+        said[towed] = r.text
+    assert said == {
+        True: "Belayed sending the boat; the helm and the yards left as they stand, the boat "
+        "hauling up alongside.",
+        False: "Belayed sending the boat; the helm and the yards left as they stand at hoist out.",
+    }

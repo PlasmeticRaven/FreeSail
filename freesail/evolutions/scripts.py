@@ -1194,14 +1194,16 @@ def lateens_shifting(ship: Ship) -> set[str]:
     passed round in their gear, in a manoeuvre's change (`LateenChange`, held on its script as
     `lateen_change`), in a shift by itself, or handed on by a belay (`ChangeLateenScript`);
     not one waiting its turn, drawing where it lies, nor one left in its gear by a belay of its
-    shift by itself. Read by the served snapshot (package 90, the lead's nudge 88, item 2: each
-    yard was served only `in_the_gear` while it was shifted, as a lateen brailed up is). No
-    state is kept for it: the mark is the work in hand, so no checkpoint holds more."""
+    shift by itself, nor one whose work waits or lies held (`Runner._hold`, its hands let go:
+    the lead's nudge 105, item 3). Read by the served snapshot (package 90, the lead's nudge 88,
+    item 2: each yard was served only `in_the_gear` while it was shifted, as a lateen brailed up
+    is). No state is kept for it: the mark is the work in hand, so no checkpoint holds more."""
     runner = ship.extra.get("evolutions") if isinstance(ship.extra, dict) else None
     out: set[str] = set()
     for inst in getattr(runner, "instances", None) or ():
         script = inst.script
-        if inst.waiting or script is None or script.status != "running":
+        held = inst.waiting or getattr(inst, "paused", False)  # waiting, or lying held, hands gone
+        if held or script is None or script.status != "running":
             continue
         change = getattr(script, "lateen_change", None)
         if isinstance(change, LateenChange) and not change.done:
@@ -4715,6 +4717,13 @@ class FillAwayScript(Script):
     # package 90, A1b: a whole lateen on her weather side, shifted first as she lies, as a
     # settee is dipped (set on the script only when one is, the pickle otherwise as before)
     lateen_change: LateenChange | None = None
+    # package 90, the lead's nudge 104: a hull with a whole lateen set casts her head as she is
+    # filled away, her jib held to windward and her aftermost lateen eased (`_cast_her_head`);
+    # the sails it casts by, by id, each with the sheet's angle it is given back when she has
+    # cast, and how long she has been casting, set on the script only where she does, so that
+    # every other ship's pickle is as it was
+    casting: dict[str, float] | None = None
+    cast_t = 0.0
 
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
         super().__init__(ship, params, timing)
@@ -4862,10 +4871,145 @@ class FillAwayScript(Script):
         change = self.settee_change
         if change is not None:  # a settee just dipped keeps its trim as hoisted (package 75)
             kept = [sl for sl in kept if sl.id not in change.ids]
+        jibs, eased = self._cast_by()
+        if jibs or eased:
+            rest = [sl for sl in drawn + kept if sl not in jibs and sl not in eased]
+            self._cast_her_head(jibs, eased, rest)
+            return
         draw_sheets(self.ship, drawn + kept, _lee_name(self.sign))
         self.note(
             "Hauled aft the head sheets; kept the helm a-lee to let her fall off.", "helm.order"
         )
+
+    def _cast_by(self) -> tuple[list[Sail], list[Sail]]:
+        """The sails a hull with a whole lateen set casts her head by as she is filled away (the
+        lead's nudge 104; the tartane's report §18.4): her head sails set, held to windward, and
+        her aftermost whole lateen, eased, where a sail is set before it to draw her ahead. Both
+        empty on a ship with no whole lateen set, as is every committed file, which is filled
+        away as before; and on one with steerage way on her (`cast_way_kn`), whose helm bears her
+        away as it always did (the polacre and xebec probes hove to forereach at 1.3 and 2.9
+        knots, the tartane lies at 0.7 knots or makes sternway). A lateen hull's helm cannot bear
+        her away at the little way she has hove to: braced full and drawn, her lateens luffed her
+        to 40 degrees off and she made sternway, filled away by night in one road of four."""
+        lateens = whole_lateens(self.ship)
+        steerage = units.ms_to_knots(self.ship.dyn.u) >= self.timing_value("cast_way_kn", 1.0)
+        if not lateens or steerage:
+            return [], []  # with steerage way on her, her helm bears her away as before
+
+        def aft_x(sl: Sail) -> float:
+            mast = self.ship.mast_of(sl)
+            return float(getattr(mast, "x_m", 0.0) or 0.0)
+
+        aftermost = min(lateens, key=aft_x)
+        before = [
+            sl
+            for sl in self.ship.sails.values()
+            if sl.is_set and sl is not aftermost and aft_x(sl) > aft_x(aftermost)
+        ]
+        return head_sails(self.ship), [aftermost] if before else []
+
+    def _cast_her_head(self, jibs: list[Sail], eased: list[Sail], drawn: list[Sail]) -> None:
+        """She casts her head as her rig allows (the lead's nudge 104; Luce 1884, ch. XXXIV,
+        'Sloops': "trim the jib sheet to windward"; Forfait 1788, p. 53, the mizen eased so that
+        it does not bring her head back to the wind, as a fore-and-after is cast when she weighs,
+        `GetUnderWayScript`): her jib held to windward of the tack she is filled on, aback, which
+        pays her head off; her aftermost lateen's sheet eased right off; the helm tended as she
+        falls off. The rest drawn as before. She is let draw when she has cast (`_cast_tick`),
+        each sail given back the trim the fill away gave it before: the jib as drawn at the
+        fall-off, the lateen as it stood. The words are JUDGEMENT."""
+        wind = self.ship.dyn.apparent_wind_angle
+        self.casting = {sl.id: yard_trim.wanted_sheet_angle(sl.curve_class, wind) for sl in jibs}
+        self.casting.update({sl.id: sl.sheet_angle for sl in eased})
+        self.cast_t = 0.0
+        self._cast_sheets(jibs, eased)
+        draw_sheets(self.ship, drawn, _lee_name(self.sign))
+        held = []
+        if jibs:
+            held.append(f"{names_of_sails(self.ship, jibs)} sheet to windward")
+        if eased:
+            held.append(f"ease off {names_of_sails(self.ship, eased)} sheet")
+        self.note(
+            f"Cast her head: {' and '.join(held)}; the helm a-lee to let her fall off.",
+            "helm.order",
+        )
+
+    def _cast_sheets(self, jibs: list[Sail], eased: list[Sail]) -> None:
+        """The cast's sheets for the tack she is on: the jib's to windward, the lateen's eased."""
+        sheets_to(self.ship, jibs, _tack_name(self.sign), None)
+        ease_off_sheets(self.ship, eased, _lee_name(self.sign))
+
+    def _cast_tick(self, dt: float, wind: Wind, rel: float) -> bool:
+        """While she casts (`_cast_her_head`): her helm tended as the fall-off tends it, a-lee
+        while she has sternway and up once she has headway. Her jib is let draw when her head is
+        her close-hauled angle off the wind with way on her (`WAY_ON_KN`), or four points past it
+        whatever way she has; her lateen is trimmed when she has steerage way besides
+        (`cast_way_kn`); each given back the trim the fill away gave it before, and said; both at
+        `cast_timeout_s`. True while she casts. Way is the game's half knot for the jib: in six
+        knots of wind she makes 1.3 knots by the wind, and cast till she had a knot and a half, as
+        first built, she was driven round before the wind. A knot for the lateen: trimmed at the
+        half knot, it luffed her back to 40 degrees off with sternway, the larboard watch's two
+        roads by night."""
+        ship, dyn = self.ship, self.ship.dyn
+        assert self.casting is not None
+        self.cast_t += dt
+        held_jib = any(ship.sails[i].cls == "jibheaded" for i in self.casting if i in ship.sails)
+        if held_jib or self.phase == "fall_off" or dyn.u < 0.0:
+            # casting, or making sternway still: the helm a-lee while she drops astern, up once
+            # she has headway (steered for her course with sternway, the rudder working the other
+            # way, it brought her head back to the wind)
+            helm = units.deg_to_rad(self.timing_value("helm_deg", 20.0))
+            dyn.helm_mode = HelmMode.RUDDER
+            dyn.target_rudder = self.sign * helm if dyn.u < 0.0 else -self.sign * helm
+        else:
+            # cast, her jib drawing and her lateen still eased: steered for her course, as she is
+            # once braced full (kept up, she was borne away to 150 degrees off before she had a
+            # knot to trim the lateen for)
+            dyn.helm_mode = HelmMode.HEADING
+            dyn.target_heading = self.new_course
+        ch = close_hauled_true_angle(ship)
+        off = self.sign * rel
+        u_kn = units.ms_to_knots(dyn.u)
+        late = self.cast_t >= self.timing_value("cast_timeout_s", 420.0)
+        held = [ship.sails[i] for i in self.casting if i in ship.sails]
+        jibs = [sl for sl in held if sl.cls == "jibheaded"]
+        eased = [sl for sl in held if sl not in jibs]
+        cast = off >= ch + 4.0 * POINT or (off >= ch and u_kn >= WAY_ON_KN)
+        steerage = off >= ch and u_kn >= self.timing_value("cast_way_kn", 1.0)
+        if late:
+            given = held
+        else:
+            given = list(jibs) if cast else []
+            if eased and steerage and (cast or not jibs):
+                given += eased  # the lateen trimmed once her jib draws, with steerage way on her
+        if not given:
+            return True
+        for sl in given:
+            if sl.is_set:
+                yard_trim.set_sheet_angle(ship, sl, self.casting[sl.id], _lee_name(self.sign))
+                sl.shivering = False
+            del self.casting[sl.id]
+        drawn = [sl for sl in given if sl.cls == "jibheaded" and sl.is_set]
+        trimmed = [sl for sl in given if sl.cls != "jibheaded" and sl.is_set]
+        said = []
+        if drawn:
+            said.append(f"draw {names_of_sails(ship, drawn)}")
+        if trimmed:
+            said.append(f"trim {names_of_sails(ship, trimmed)}")
+        if late:
+            how = "She will not cast further"
+        elif drawn:
+            how = "She has cast"
+        else:
+            how = "She has way on her"
+        self.note(f"{how}; {' and '.join(said)}." if said else f"{how}.", "helm.order")
+        if self.casting:
+            return True
+        del self.casting, self.cast_t  # the class defaults again
+        if self.phase != "fall_off":
+            dyn.helm_mode = HelmMode.HEADING
+            dyn.target_heading = self.new_course
+            dyn.target_rudder = 0.0
+        return False
 
     def _course_for(self, wind: Wind) -> float:
         """The course she is given when full: the one said, if it can be laid on the tack
@@ -4914,11 +5058,15 @@ class FillAwayScript(Script):
                     head_sails(self.ship) + _kept_after_sails(self.ship, {}),
                     _lee_name(self.sign),
                 )
+                if self.casting is not None:
+                    # cast for the tack she is on, by the wind (the lead's nudge 104)
+                    self._cast_sheets(*self._cast_by())
                 if self.phase == "fall_off" and self._dip_settee():
                     # a settee on this tack's weather side, dipped first (package 75): found
                     # so only when she lay within half a point of the wind at the first tick
                     return
         self.new_course = self._course_for(wind)
+        casting = self.casting is not None and self._cast_tick(dt, wind, rel)
         if self.phase == "fall_off":
             helm = units.deg_to_rad(self.timing_value("helm_deg", 20.0))
             # with sternway the rudder works the other way: the helm a-lee throws
@@ -4967,6 +5115,8 @@ class FillAwayScript(Script):
             return
         assert self.swing is not None
         if self.swing.advance(dt, factor):
+            if casting:
+                return  # braced full, she casts still: let draw when she has cast (nudge 104)
             ch = close_hauled_true_angle(self.ship)
             on_course = self.sign * units.wrap_pi(wind.direction_from - self.new_course)
             if self.course is not None and not self.not_laid and on_course > ch + 0.5 * POINT:
@@ -5068,6 +5218,17 @@ class FillAwayScript(Script):
         lateen being shifted as she lies is finished at the belay and said so, one waiting its
         turn left on its mast (`Script.changes_left_words`; package 90, the lead's nudge 46,
         item 2: before, "... in its gear, not yet shifted round the mast", and left so)."""
+        if self.casting is not None and self.phase != "dip_settee":
+            # belayed as she casts her head (the lead's nudge 104): her cast left as it stands
+            held = [self.ship.sails[i] for i in self.casting if i in self.ship.sails]
+            jibs = [sl for sl in held if sl.cls == "jibheaded"]
+            eased = [sl for sl in held if sl not in jibs]
+            left = []
+            if jibs:
+                left.append(f"{names_of_sails(self.ship, jibs)} sheet held to windward")
+            if eased:
+                left.append(f"{names_of_sails(self.ship, eased)} sheet eased off")
+            return f"the helm and the yards left as they stand; {' and '.join(left)}"
         if self.phase != "dip_settee":
             return None
         also = self.changes_left_words()
@@ -11083,6 +11244,17 @@ class SendBoatScript(Script):
 
     # the phases with her crew in her, away from the ship's side (hoisting out and in is deck work)
     CREW_AWAY_PHASES = ("pull_out", "ashore", "pull_back")
+
+    def left_words(self) -> str | None:
+        """'the helm and the yards left as they stand, the boat hauling up alongside': belayed as
+        her boat towed astern is hauled up alongside (the lead's nudge 104, from the tartane's
+        report §18.8), in the tow's words. The runner's said the phase by its name, "... left as
+        they stand at hoist out", of a boat never hoisted out. None otherwise, for the runner's
+        words as before: a boat on the booms is hoisted out. (Coming back, she is away on her
+        errand until she is veered astern, and no work of the deck's to belay.)"""
+        if not self.towed or self.phase != "hoist_out":
+            return None
+        return f"the helm and the yards left as they stand, {self.boat_name} hauling up alongside"
 
     @property
     def crew_away(self) -> bool:
