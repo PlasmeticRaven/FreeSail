@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-28, 17:00 UTC (THE VIEWER'S THREE RULES ARE MERGED at 4d3612e3; twenty braces move, not eighteen: declare it in the next viewer hash; the served step is staged on the trunk with a cloud run and a reader on it, and its merged hash is compared with that tree when reported). Nudge number: 103.
+Latest note: 2026-11-28, 17:10 UTC (THE TARTANE'S SECTION 18: her builder edits the primer's tiller clause and adds 7-695's row; her beak to the viewer with V3 and V4; "and under way" is the engine's and owed before her file: fill away on a whole-lateen hull casts her head; the tow's belay words with it; branch names in merge messages are fine). Nudge number: 104.
