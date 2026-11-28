@@ -745,7 +745,12 @@ def test_a_rig_of_lateens_alone_waits_past_its_timeout_for_her_head_to_pay_off(x
 def test_at_fill_away_a_lateen_on_her_weather_side_is_shifted_first_as_she_lies(polacre):
     """Hove to with a lateen on her weather side (as a forced round can leave one), "fill away"
     shifts it first as she lies, the fill away holding it and counting it, and lets her fall off
-    when it is over; one on her lee is let be."""
+    when it is over; one on her lee is let be. Shifted as she lies, she has sternway when she is
+    let fall off, and casts her head (the lead's nudge 104, `FillAwayScript._cast_her_head`): its
+    third line "Cast her head: the fore topmast staysail and the jib sheet to windward and ease
+    off the mizen sheet; the helm a-lee to let her fall off." (before it, "Hauled aft the head
+    sheets; kept the helm a-lee to let her fall off."); filled away at the same second, as
+    before, and 3.8 knots on her at 900 s, as before."""
     world = _from(polacre)
     world.submit("heave to")
     world.run(400)
@@ -764,7 +769,8 @@ def test_at_fill_away_a_lateen_on_her_weather_side_is_shifted_first_as_she_lies(
         "Shift the foresail: ease the parrel, cast off the runners, peak up the yard and pass "
         "the car round.",
         "Shifted the foresail; it stands to leeward of the mast.",
-        "Hauled aft the head sheets; kept the helm a-lee to let her fall off.",
+        "Cast her head: the fore topmast staysail and the jib sheet to windward and ease off the "
+        "mizen sheet; the helm a-lee to let her fall off.",
     ]
     assert texts[-1] == "Filled away on the starboard tack; braced full and steering WNW (292°)."
     assert _sides(world, ("fore.lateen", "mizzen.lateen")) == dict.fromkeys(
@@ -3744,3 +3750,96 @@ def test_a_lateen_shifted_by_itself_or_handed_on_by_a_belay_is_served_shifting_u
     done = _shifted_at(world, n0, t0)
     assert spans == {sid: (101, done[sid] - 1) for sid in XEBEC_LATEENS}
     assert done == {"fore.lateen": 227, "main.lateen": 248, "mizzen.lateen": 151}
+
+
+def test_a_lateen_is_served_shifting_only_from_work_in_hand_not_waiting_held_or_ended(xebec):
+    """The lead's nudge 105, item 3 (its reader's changed copy that lived: `shifting` read from
+    waiting or idle work). `scripts.lateens_shifting` serves a lateen shifting only from work in
+    hand: the xebec's `shift the mainsail` by itself, 100 s into its change, is served; the same
+    work waiting, lying held with its hands let go (`Runner._hold`'s `paused`), or no longer
+    running, is not, its yard left in its gear. Before, lying held it was served shifting."""
+    world = _from(xebec)
+    world.submit("tack ship and leave the lateens")
+    world.run(300)
+    assert world.submit("shift the mainsail").kind == "order.accepted"
+    world.run(100)
+    ship = world.ship
+    (inst,) = [i for i in ship.extra["evolutions"].instances if i.evo.id == "change_lateen"]
+    assert ship.sails["main.lateen"].state is SailState.IN_THE_GEAR
+    assert scripts.lateens_shifting(ship) == {"main.lateen"}
+    for field, value in (("waiting", True), ("paused", True)):
+        setattr(inst, field, value)
+        assert scripts.lateens_shifting(ship) == set(), field
+        setattr(inst, field, False)
+    inst.script.status = "done"
+    assert scripts.lateens_shifting(ship) == set()
+    inst.script.status = "running"
+    assert scripts.lateens_shifting(ship) == {"main.lateen"}
+
+
+# ---------------------------------------------------------------------------
+# Filled away with no steerage way, a whole lateen hull casts her head (the lead's nudge 104)
+# ---------------------------------------------------------------------------
+
+POLACRE_JIBS = ("fore.topmast_staysail", "jib")
+
+
+def test_filled_away_with_no_steerage_way_a_lateen_hull_casts_her_head_till_she_has_cast(polacre):
+    """The lead's nudge 104 (the tartane's report §18.4: hove to by night and filled away, she
+    was under way in one road of four, her lateens luffing her to 40 degrees off with sternway
+    at the little way her helm had). `fill away` on a hull with a whole lateen set and less than
+    steerage way on her (`cast_way_kn`) casts her head as her rig allows: her jibs' sheets held to
+    windward, her aftermost lateen's eased right off, the helm tended. When her head is her
+    close-hauled angle off the wind with way on her, her jibs are drawn; with steerage way her
+    mizen is trimmed; each is given back the trim the fill away gave it before; and only then is
+    she filled away. The polacre probe, her fore lateen shifted first as she lies (sternway at the
+    fall-off): cast at 187 s, the jibs drawn at 214, the mizen trimmed at 251, filled away at 254.
+    With the cast undone she is filled away at once, her jibs drawn at the fall-off and her mizen
+    as it stood."""
+    world = _from(polacre)
+    world.submit("heave to")
+    world.run(400)
+    ship = world.ship
+    ship.sails["fore.lateen"].lug_side = "starboard"  # her weather side: shifted first
+    n0 = len(world.log.all())
+    assert world.submit("fill away").kind == "order.accepted"
+    (inst,) = [i for i in ship.extra["evolutions"].instances if i.evo.id == "fill_away"]
+    mizen = ship.sails["mizzen.lateen"]
+    while not inst.script.casting:
+        world.tick()
+    kept = dict(inst.script.casting)
+    assert set(kept) == {*POLACRE_JIBS, "mizzen.lateen"}
+    for sid in POLACRE_JIBS:
+        assert yard_trim.read_sheet(ship, ship.sails[sid]).held_to_windward, sid
+    ceiling = yard_trim.sheet_geometry(ship, mizen).ceiling
+    assert mizen.sheet_angle == pytest.approx(ceiling, abs=1e-6)
+    world.run(600)
+    kinds = ("helm.order", "ship.filled_away")
+    lines = [x for _, _, x in _texts(world, n0, kinds)]
+    assert lines == [
+        "Cast her head: the fore topmast staysail and the jib sheet to windward and ease off the "
+        "mizen sheet; the helm a-lee to let her fall off.",
+        "She has cast; draw the fore topmast staysail and the jib.",
+        "She has way on her; trim the mizen.",
+        "Filled away on the starboard tack; braced full and steering WNW (292°).",
+    ]
+    assert inst.script.casting is None  # the class default again: her pickle as before
+    for sid in POLACRE_JIBS:
+        assert not yard_trim.read_sheet(ship, ship.sails[sid]).held_to_windward, sid
+        assert ship.sails[sid].sheet_angle == pytest.approx(kept[sid], abs=1e-6), sid
+    assert mizen.sheet_angle == pytest.approx(kept["mizzen.lateen"], abs=1e-6)
+
+
+def test_filled_away_with_steerage_way_on_her_a_lateen_hull_is_filled_away_as_before(polacre):
+    """The lead's nudge 104: a hull with a whole lateen set whose helm has the way to bear her
+    away is filled away as she always was, her head sheets hauled aft and nothing cast. The
+    polacre probe hove to forereaches at 1.3 knots when she is let fall off."""
+    world = _from(polacre)
+    world.submit("heave to")
+    world.run(400)
+    n0 = len(world.log.all())
+    assert world.submit("fill away").kind == "order.accepted"
+    world.run(300)
+    lines = [x for _, _, x in _texts(world, n0, ("helm.order", "ship.filled_away"))]
+    assert lines[0] == "Hauled aft the head sheets; kept the helm a-lee to let her fall off."
+    assert not [x for x in lines if x.startswith(("Cast her head", "She has cast"))]

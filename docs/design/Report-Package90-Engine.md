@@ -3318,3 +3318,68 @@ So the box is still her way out where the heave-to fails, as on the trunk, and t
 **For the coordinating session:** **the hash to send is 7a9ce75** on **`…/pkg-90-served`**, reported with its fast tier whole: outcome changed 0, gone 0, the 31 new passed. `test_mends_126 --slow` passed, and every proof is byte for byte its base's.
 - **One code change from the step as the last builder pushed it**, its own commit: the sail order's call mended at its cause in `orders/verbs.py`. Unmended, it failed 198 fast tests in files outside my row; nothing moves with the game's runner.
 - **The reader's question of nudge 99 is answered above:** as meant, measured.
+
+## The served step merged with package 125 and the viewer's three rules (nudges 102 and 103): d719009, its tree against the lead's staged 69e0f18c; its tiers running (2026-11-28, 17:05 UTC)
+
+**The hash: d719009** on **`…/pkg-90-served`**, pushed. The commit after it touches this report alone. It is two merges on the served step's reported hash 7a9ce75 (with its report commits f5867f4 and b8217c8):
+- **636fc67**, the merge of `…/pkg-90` at **185a16d9**: package 125, on the trunk at 6790dd87.
+- **d719009**, the merge of `…/pkg-90` at **9640ded0**: the trunk at cf6636ee, with the viewer's three rules.
+
+**No line was resolved by hand in either.** Package 125 touches two of the served step's files, `freesail/evolutions/runner.py` and `freesail/evolutions/scripts.py`, and git merged both clean. Each is the merge base with both sides' changes and nothing else, checked against both parents, and so are the notes.
+- **In `runner.py`:** 125 adds the tick's forgetting of a jib that `shorten sail` kept on (`storm.forget_kept_jibs`). The served step adds a set's hold on the sail it waits to see taken in (`TAKEN_IN_FIRST`).
+- **In `scripts.py`:** 125 moves the tack's haul (`TackScript._time_to_haul`, on the `slack_in_stays` key, which no committed file sets) and a failed tack's words. The served step adds `stands_apart` and `lateens_shifting`.
+- **Neither reads the other's lines.** 125's other files (`orders/storm.py`, `physics/strain.py`, `ship/schema.py`, `world/captains.py`, `api/readings.py`, `core/world.py`, `orders/__init__.py`) come whole from its side; the served step touches none of them. 125 moves no data, tool or client file.
+
+**The tree against the lead's staged 69e0f18c** (`git diff 69e0f18c <hash> -- . ':!docs'`):
+- **636fc67: empty.** My merge with 125 is the lead's staged tree, outside docs, to the byte.
+- **d719009: the viewer's three rules alone:** `client/projection.js` and `tests/test_view_geometry.py`, 298 lines in and 13 out. It is the very diff 9640ded0 brings over 185a16d9 (the same to its hash). Nothing else differs.
+
+On d719009, `ruff check` and `ruff format --check` are clean, and `python tools/gen_ships.py <scratch>` writes 19 of 19 byte for byte.
+
+**Running now:**
+- the fast tier whole on d719009 and on its base 9640ded0, shard by shard, test by test;
+- then `tests/test_mends_126.py --slow` on d719009;
+- the proofs old (9640ded0) beside new: the graph and snapshot, the yards' levels, the sets, the nineteen in gales, A2's harness and the declaration.
+
+The runs begun on 636fc67 are stopped and kept as information: its first fast shard, 1,216 passed and 1 xfailed; its graph and snapshot, sets, gales and A2's harness. **The hash is reported when the fast tier whole is in.**
+
+## The served step's hash reported (nudges 102 to 104): d719009, its fast tier whole test by test against 9640ded0; its proofs old beside new (2026-11-28, 19:45 UTC)
+
+**The hash to send: d719009** on **`…/pkg-90-served`**, pushed. **The commits after it touch this report alone** (bd37b4a and this one). It is set out in the section of 17:05 above:
+- 7a9ce75 (reported at 16:00) with `…/pkg-90` merged at 185a16d9 (package 125) and at 9640ded0 (the viewer's three rules);
+- no line resolved by hand;
+- its tree the lead's staged 69e0f18c, outside docs, but for the viewer's three rules, which are exactly 9640ded0's.
+
+**Old, everywhere below, is 9640ded0**, `…/pkg-90`'s tip, run fresh on its own worktree.
+
+### The fast tier whole, on d719009 and on 9640ded0, test by test
+
+From the tree's root, `python -m pytest -n 4 -p no:cacheprovider -o addopts="--dist loadgroup"`. Each side ran in the same eight shards, alternating, each with its own junit.
+
+| | d719009 | 9640ded0 |
+|---|---|---|
+| **Fast tier whole** | 9,581: 9,572 passed, 8 skipped, 1 xfailed, **0 failed** (83 min 12 s, the shards' sum) | 9,550: 9,541 passed, 8 skipped, 1 xfailed, 0 failed (79 min 36 s) |
+
+- **Every test of the base is there with the same outcome; none is gone.**
+- **31 new, all passed:** the served step's own, as at 7a9ce75: `tests/test_boat_towed.py` 21, `tests/test_yard_level.py` 7 and `tests/test_lateen_whole.py` 3.
+- The 8 skipped and the 1 xfailed are the same cases both sides. No harbour or browser test failed.
+- **The guard set of §10.2, every case the same outcome both sides:** the byte test and the golden classing table 95, `test_schooner_mast` 76, `test_probes_90` 90, `test_check_viewer_guns` 22, the settee's 75, the going-about set 265 and `test_grammar_book` 9.
+- Each shard ran under 25 minutes (the longest, the known truths', 24 min 4 s).
+
+### `tests/test_mends_126.py --slow` on d719009
+
+**Running now, begun as the fast tier ended.** Its result follows in this report. On the served step's code it passed at 7a9ce75 (45 passed, truth 7-779-b exact), and the cloud's run 194 ran the slow tier on the staged tree.
+
+### The proofs, old (9640ded0) beside new (d719009)
+
+Each is the rebuilt script of the sections above, run from each hash's own worktree: **every one byte for byte.**
+- the graph and the snapshot of the nineteen files through rest, a tack, a wear and a box off: 7,448 readings;
+- every yard's level: 103 yards; and no committed sail stands apart from another;
+- every sail set by its own order, and `make all sail`: 275 runs;
+- the nineteen in gales: 380 runs;
+- A2's harness: 285 runs;
+- the declaration: 266 cases, and every reading, scenario and catalogue entry a seat is served.
+
+**For the coordinating session:** **the hash to send is d719009** on **`…/pkg-90-served`**, reported with its fast tier whole: outcome changed 0, gone 0, the 31 new passed, and every proof byte for byte. `test_mends_126 --slow` follows in this report when it ends.
+
+**The next hash is built and its tiers wait on this one** (nudges 104 and 105). It is the fill-away's cast for a whole-lateen hull without steerage way, the tow's belay words, and the tréou and the great lateen through a belay, mended with its truth. It also holds the served mark read only from work in hand, and `set the mainsail` during the brailing countermanding it. It will ride as a successor hash on this branch, after this report.

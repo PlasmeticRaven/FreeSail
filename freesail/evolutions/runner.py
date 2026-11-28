@@ -1368,6 +1368,12 @@ class Runner:
                     words = LATEEN_ABACK_WAITS_WORDS.format(sail=part_name(ship, inst.subject_id))
                     ship.note(TURN_WAIT_SEVERITY, "evolution.waiting", words, inst.subject_id)
                 continue
+            standing = self._standing_still(ship, inst)
+            if standing:
+                # a set waiting for a sail that does not stand with it to be taken in, its turn
+                # come with that sail standing still or going up again (the lead's nudge 105)
+                self._set_not_wanted(ship, inst, standing)
+                continue
             reason = self._failing_condition(ship, inst, inst.evo.preconditions + inst.evo.requires)
             if reason is not None:
                 if inst.params.get(BOX_BEHIND_COMING_TO) and "hove_to" in ship.extra:
@@ -1534,6 +1540,65 @@ class Runner:
         are piped down as that end would have piped them."""
         belayed = self.belay(ship, [inst])
         words = f"Belayed {self._doing(inst)}: she is hove to."
+        ship.note("notable", "work.belayed", words, inst.subject_id, {"belayed": belayed})
+        inst.held_up = inst.held_up or self._want(inst).all_hands
+        self._after_all_hands(ship, inst)
+
+    def _standing_still(self, ship: Ship, inst: Instance) -> list[Sail]:
+        """The sails a set waits to see taken in first (`TAKEN_IN_FIRST`: those that do not stand
+        on her mast with the sail it sets, `scripts.stands_apart`) that stand still when its turn
+        comes: set, loosed or sheeted, or with a set of their own in hand; or gone with a yard
+        carried away and hanging there, which cannot be taken in, as the order refuses it (the
+        lead's nudge 105). Read when its turn comes, not only at the order: a taking-in belayed,
+        or failed with its yard carried away, let the set begin beside the sail it was to wait
+        for, the tartane probe under her tréou and her great lateen both. Empty for every other
+        piece of work, and on every ship with no such sail."""
+        first = inst.params.get(TAKEN_IN_FIRST)
+        if not first:
+            return []
+        from freesail.evolutions.scripts import STANDING_STATES, wreck_root
+
+        going_up = {i.subject_id for i in self.instances if i is not inst and i.evo.verb == "set"}
+        out = []
+        for sid in first:
+            sl = ship.sails.get(sid)
+            if sl is None:
+                continue
+            if sl.wrecked:
+                if wreck_root(ship, sl) is not None:
+                    out.append(sl)  # its wreck hangs on her mast: it cannot be taken in
+                continue
+            if sl.state in STANDING_STATES or sid in going_up:
+                out.append(sl)
+        return out
+
+    def _set_not_wanted(self, ship: Ship, inst: Instance, standing: list[Sail]) -> None:
+        """A set whose turn has come with a sail it does not stand with still standing (the
+        lead's nudge 105): belayed, and said so, the hands piped down as its end would have piped
+        them, as a box given while she came to is (`_box_not_wanted`). "Belayed setting the main
+        treou: the mainsail stands, and the main treou does not stand with it on her mast."; with
+        its wreck hanging, the way out as the order gives it. The words are JUDGEMENT."""
+        from freesail.evolutions.scripts import wreck_root
+
+        belayed = self.belay(ship, [inst])
+        one = len(standing) == 1
+        names = " and ".join(f"the {part_name(ship, sl.id)}" for sl in standing)
+        own = f"the {part_name(ship, inst.subject_id)}"
+        wrecked = [sl for sl in standing if sl.wrecked]
+        if wrecked:
+            # in the order's own refusal's words, with the way out (`verbs._taken_in_first`)
+            name, spar = f"the {part_name(ship, wrecked[0].id)}", wreck_root(ship, wrecked[0])
+            yard = f"the {part_name(ship, spar.id)}" if spar is not None else "its yard"
+            words = (
+                f"Belayed {self._doing(inst)}: {own} does not stand with {name} on her mast, and "
+                f"{name} cannot be taken in: it went with {yard} when it carried away; cut away "
+                f"the wreck, then shift {yard} for a spare."
+            )
+        else:
+            words = (
+                f"Belayed {self._doing(inst)}: {names} {'stands' if one else 'stand'}, and {own} "
+                f"does not stand with {'it' if one else 'them'} on her mast."
+            )
         ship.note("notable", "work.belayed", words, inst.subject_id, {"belayed": belayed})
         inst.held_up = inst.held_up or self._want(inst).all_hands
         self._after_all_hands(ship, inst)

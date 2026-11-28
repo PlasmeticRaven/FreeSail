@@ -380,18 +380,19 @@ def _sail_evolution(
     failed_ids: list[str] = []
     # a take-in or a furl countermands the setting of its sail in hand or waiting: belayed first,
     # said once; a sail it leaves furled is done, one half set is taken in from where it is
-    countermanded = _countermand_the_set(ship, sails, verb, vocab)
+    countermanded = _countermand_the_set(ship, sails, verb, vocab) or _countermand_the_taking_in(
+        ship, sails, verb, vocab
+    )
     checks = {sail.id: _sail_check(ship, sail, verb, order, mapping, vocab) for sail in sails}
     belayed_words = ""
     if countermanded:
         from freesail.orders.work import _line as belay_line
 
         belayed_words = belay_line("belay", countermanded)
-        done_ids = {
-            b["subject"]
-            for b in countermanded
-            if ship.sails[b["subject"]].state is SailState.FURLED
-        }
+        # done where the belay leaves it as the order would: furled for a take-in or a furl, and
+        # set for a set whose taking-in it countermanded (the lead's nudge 105)
+        done = SailState.SET if verb == "set" else SailState.FURLED
+        done_ids = {b["subject"] for b in countermanded if ship.sails[b["subject"]].state is done}
         sails = [sl for sl in sails if sl.id not in done_ids]
         if not sails or all(checks[sl.id] for sl in sails):
             # nothing left to take in (the rest furled already): the countermand is the order's
@@ -665,6 +666,31 @@ def _countermand_the_set(
     if not setting:
         return []
     return runner.belay(ship, setting)
+
+
+def _countermand_the_taking_in(
+    ship: Ship, sails: list[Sail], verb: str, vocab: Vocabulary
+) -> list[dict[str, Any]]:
+    """A set given while its sail is being taken in for a set waiting behind it (a sail that does
+    not stand with it on her mast, `TAKEN_IN_FIRST`: the tartane's great lateen brailed up for her
+    tréou) belays that taking-in, as a take-in countermands a setting (`_countermand_the_set`):
+    the later order countermands the earlier, the sail left as the belay leaves it, and the set
+    behind it is belayed in its turn (`Runner._set_not_wanted`). The lead's nudge 105, item 4:
+    before, it was refused, "The main lateen is already set.", the brails went on and the tréou
+    went up. A set given while any other taking-in is in hand is refused as it always was."""
+    if verb != "set":
+        return []
+    runner = ship.extra.get("evolutions")
+    instances = list(getattr(runner, "instances", None) or [])
+    behind = {sid for i in instances for sid in (i.params.get(TAKEN_IN_FIRST) or ())}
+    if not behind:
+        return []
+    takes = set(vocab.evolutions.get("take in", {}).values())
+    ids = {sl.id for sl in sails} & behind
+    taking = [i for i in instances if i.evo.id in takes and i.subject_id in ids]
+    if not taking:
+        return []
+    return runner.belay(ship, taking)
 
 
 def _sail_check(
