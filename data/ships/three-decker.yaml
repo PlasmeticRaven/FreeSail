@@ -11,14 +11,14 @@
 ship:
   name: Purísima Concepción
   rig: ship
-  era_notes: 'Purísima Concepción, a three-decker of 112 guns of the Spanish navy, the first rate of her
-    class as rebuilt: built at Ferrol to Romero Landa''s ''sistema francés'', launched 24 December 1779
-    (94 guns), rebuilt at Cádiz 1786 to 1793 as a 112 (the sixteenth lower pair cut in 1791), at Toulon
-    in 1793 and Cape St Vincent in 1797, altered to 116 at Ferrol in 1803, driven ashore in Cádiz Bay
-    on 7 March 1810 and burnt (Winfield et al. 2023, pp. 406-410: VR-Sp §4). Hull: her own plan as built,
-    PB-039 (Biblioteca Virtual de Defensa, record 1026905), measured (pages-concepcion.md); rig: the 74''s
-    x 1.15 by Steel''s rule; guns and company: Winfield and the regulations of 1788 and 1803; see tools/ships/concepcion.py
-    for every figure and judgement.'
+  era_notes: 'Purísima Concepción, a three-decker of 112 guns of the Spanish navy, a first rate, one of
+    the two of her class as rebuilt at Cádiz: built at Ferrol to Romero Landa''s ''sistema francés'',
+    launched 24 December 1779 (94 guns), rebuilt at Cádiz 1786 to 1793 as a 112 (the sixteenth lower pair
+    cut in 1791), at Toulon in 1793 and Cape St Vincent in 1797, altered to 116 at Ferrol in 1803, driven
+    ashore in Cádiz Bay on 7 March 1810 and burnt (Winfield et al. 2023, pp. 406-410: VR-Sp §4). Hull:
+    her own plan as built, PB-039 (Biblioteca Virtual de Defensa, record 1026905), measured (pages-concepcion.md);
+    rig: the 74''s x 1.15 by Steel''s rule; guns and company: Winfield and the regulations of 1788 and
+    1803; see tools/ships/concepcion.py for every figure and judgement.'
   descriptions:
     three-decker:
       rig: a three-decker
@@ -2651,7 +2651,7 @@ crew:
     afterguard: 157
     # Waisters.
     waisters: 113
-    # Soldiers: her soldiers, the 1788 regulation's 168 infantry and 57 infantry-artillery (Winfield et al. 2023, p. 1446: VR-Sp §15), in the marines' station, whose kit is the nation's: in the game they serve the carronades and no long gun, which her bill keeps (crew/quarters.py), and stand watch and work as afterguard, never aloft. The 1803 regulation's 275 (200 and 75) are in the 1809 fit's note, a departure.
+    # Soldiers: her soldiers, the 1788 regulation's 168 infantry and 57 infantry-artillery (Winfield et al. 2023, p. 1446 and the two pages following: VR-Sp §15), in the marines' station, whose kit is the nation's: in the game they serve the carronades and no long gun, which her bill keeps (crew/quarters.py), and stand watch and work as afterguard, never aloft. The 1803 regulation's 275 (200 and 75) are in the 1809 fit's note, a departure.
     marines: 225
     # Idlers: the trades below (Luce 1884 ch. XX: they stand no night watches).
     idlers: 60
