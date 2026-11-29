@@ -146,11 +146,22 @@ in a scratch copy she stays from there in 687 s, against 681 s luffed a point fi
 refusal as a fault of today's ships, not owed before my file. Her section in the primer's
 chapter 28 is written.
 
+**The lead's nudges 119 to 130 (§26).** `b6c7dac` merges `…/pkg-90` at eeef8a52. Nothing of
+hers moves against my measures, and her four roads by night now match the engine's table. T-9's
+tack in 22 kn is written: kept full and by, no part comes to its rating. 7-685 is pinned in five
+winds: in truth 12's band to 20 kn, and in a band of her own, declared, in 25 and 30. By night in
+a fresh breeze, the guarda-costa is sometimes said to be hove to while she lies off it, silent.
+That is the engine's to say, and I have not built it. The slow tests over every ship file, run
+whole, found the range's audit over two ceilings with her files. Her era note is mended at the
+cause. **`u-ships`, a count of every ship file, needs its ceiling raised from 19 to 21 in a file
+not in my row, so it is the lead's to rule before her hash.** Nudge 130's two lines of the
+*Diana*'s wait for her to reach `…/pkg-90`.
+
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
 merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202e3e57, and
 §22's base is that merge. `496e8f5` merges it at 0f0fdf31, and §24's base is that merge.
-Nothing was rebased or forced.
+`b6c7dac` merges it at eeef8a52, and §26's base is that merge. Nothing was rebased or forced.
 
 ## 1. The commits
 
@@ -172,6 +183,10 @@ Nothing was rebased or forced.
 | the merge of `…/pkg-90` at 0f0fdf31 (§24) | `496e8f5754ed39616a1d7da16ce2e4c0de8b84d6` | one conflict, `tests/test_view_geometry.py` |
 | her beak's root, and her boat in the tow guard (§24) | `8c83da63d0f3c198583cfb23d2dc9e998ce84f22` | `tests/test_view_geometry.py`; `docs/dev/TuningNotes.md` |
 | her section in the primer's chapter 28 (§25) | `2dda766799340333bd7445daf059fa5ddb79bf59` | `docs/primer/28-the-ships.md` (widened to me, the lead's nudge 115) |
+| the merge of `…/pkg-90` at eeef8a52 (§26) | `b6c7dac11c8c60ec132f24905eba99bd2b405e18` | one conflict, `docs/dev/TuningNotes.md` |
+| T-9's tack in 22 kn, 7-689 in 22 kn kept full, 7-684's record (§26) | `43583d8678e2985e4410bfb4a5aa32ed78aeaf04`; `9a86e17cb2655a6b557e75b51f501166c2e1a2e2` | `tests/test_tartane.py`; `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
+| 7-685 in bands, and the cast guard over the files with no whole lateen (§26) | `b6cc06c5b848007deb98ffcc5d1e27943b01f255` | `tests/test_tartane.py`; `tests/test_lateen_whole.py`; `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
+| the guarda-costa's era note true on every day of the range (§26.11) | `fd759e2082cfef792214cb1904e5d7e9107e47be` | `tools/ships/tartane.py`; `data/ships/coastguard-tartane.yaml` (generated); `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -2382,7 +2397,8 @@ of it.
 ### 25.3 Found with it: `trim sails` on the bad hand
 
 On the bad hand, the trimmed road takes her aback and round. Over the 28 winds from 8 to 35 kn:
-- in 23 she ends on the other tack, her lateens on its good hand, and in 1 with them mixed;
+- in 23 she ends on the other tack, her lateens on its good hand, and in 1 with them mixed
+  (miscounted: corrected in §26.6, 21 on the other tack and 2 back on her own);
 - `tack ship`, ordered at that road's end, is refused in 4 (25, 27, 30 and 33 kn), where she lay
   aback or across the wind.
 
@@ -2553,3 +2569,632 @@ not owed before my file.
   stand as §24.6 left them.
 - **Every file is LF only.** The primer is written a paragraph to a line, and my lines keep its
   form. No line I added, and neither commit's message, names a model or its maker.
+
+
+## 26. The lead's nudges 119 to 130: the package's branch merged at eeef8a52, her proofs on it, T-9's tack, 7-685 in bands, her heave-to in a fresh breeze, and the slow tests over every ship file
+
+**Nudge 119.** 06b65dd5 is on the trunk at 0fb6af8c, and `…/pkg-90` carries it at eeef8a52. It
+brings five things:
+- the fill-away's cast for a whole-lateen hull;
+- the tréou and the great lateen never standing together, even through a belay;
+- a lateen hull's words true from her anchor;
+- `trim sails` on the bad hand never sheeting a whole lateen onto its mast;
+- the tow's belay words.
+
+The nudge asks me to merge it and run my proofs on it: her four roads by night, her proof from
+rest on the eight points, and the tréou's lines against §22.2's. It asks to be told if anything
+of hers moves against my measures.
+
+**Nudge 121** (trunk c76c387e): the lead has read §25.
+- **Item 1.** T-9's clause is written now, by her own road: kept full and by in 22 kn, then
+  `tack ship`. What her own tack strains is measured and pinned. It does not wait on the owner's
+  choice.
+- **Item 2.** The fault of today's ships stands as the lead carried it, and is narrower for my
+  measure. Nothing is asked of me.
+- **Item 3.** The settle road's swing in 22 kn is every ship's. If a truth of mine settles by
+  that road in 22 kn and so pins a state no seaman's order puts her in, it is re-settled by
+  `keep her full`, old beside new.
+- **Item 4.** Her bad hand was aback in 23 of 28 winds on the trimmed road, but that was measured
+  on the old engine. It is to be re-run on eeef8a52, and again on the engine's small hash when it
+  lands. My hash reports the figures on the tree she joins.
+
+| What | Commit | Files |
+|---|---|---|
+| the merge of `…/pkg-90` at eeef8a52 | `b6c7dac11c8c60ec132f24905eba99bd2b405e18` | `docs/dev/TuningNotes.md`, the one conflict |
+| T-9's tack in 22 kn, and 7-689 in 22 kn settled kept full (nudge 121, items 1 and 3) | `43583d8678e2985e4410bfb4a5aa32ed78aeaf04` | `tests/test_tartane.py`; `docs/design/Design-Ship-Tartane.md` (T-9); `docs/dev/TuningNotes.md` |
+| 7-684's record of the trim on the bad hand | `9a86e17cb2655a6b557e75b51f501166c2e1a2e2` | `tests/test_tartane.py`; `docs/dev/TuningNotes.md` |
+| 7-685 in bands, and the cast's guard over the files with no whole lateen (nudge 123; found by the base tier) | `b6cc06c5b848007deb98ffcc5d1e27943b01f255` | `tests/test_tartane.py`; `tests/test_lateen_whole.py` (her rows, as in §18.3); `docs/design/Design-Ship-Tartane.md` (T-5); `docs/dev/TuningNotes.md` |
+| the guarda-costa's era note true on every day of the range (nudge 124's run, the range's audit) | `fd759e2082cfef792214cb1904e5d7e9107e47be` | `tools/ships/tartane.py`; `data/ships/coastguard-tartane.yaml` (by the generator); `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
+| this section | the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
+
+**Nudge 123** (trunk 867ffaa4): the engine's small hash c36e0002 is at the lead's gate, and my
+hash still waits for it to join. Two items are mine:
+- **Item 1.** The engine's survey on c36e000 found whole-lateen hulls that will not lie to in a
+  fresh breeze. On her files that was by night alone, short-handed: the trader in 25 kn and the
+  guarda-costa in 30. What is owed before her file is only that this is never silent and never a
+  trap. I am to measure on her files:
+  - (a) the lines the player is given when `heave to` does not hold by night, and whether the
+    failure and the way out are said;
+  - (b) whether she holds by night once all hands are called first;
+  - (c) whether `shorten sail`, or her great lateen taken in first, makes her lie to.
+
+  If the order is accepted and she runs off with no word, that is a fault owed before her file,
+  the engine's to build; I report it and do not build it. If the failure is said and the way out
+  is true and at hand, it is seamanship, and her primer section says it.
+- **Item 2.** Truth 7-685 by day is pinned where it holds, 10 to 20 kn, inside truth 12's band.
+  In 25 and 30 kn she lies steady at 59 degrees off and never aback, but at 1.85 and 2.19 kn,
+  over the band's 1.6. Those are pinned as measured, in a band of her own, declared, and said in
+  her design.
+
+**Nudge 124:** the *Concepción* failed at the gate on a slow test that runs over every hull, in a
+file not hers. Every slow test that runs over every ship file or every hull is to be run with
+`--slow` on my hash, whole, and the files run listed with their counts (§26.11).
+
+**Nudge 130:** an item added to my hash, to be done only once the *Diana*'s c7456bfb is on the
+trunk and I am told `…/pkg-90` carries it. It is to correct two lines of hers that come with
+her, in `docs/dev/TuningNotes.md` and `docs/design/Design-Ship-Diana.md` §4.3. Both say the
+reader's 12-knot beat is not reproduced, and both are now untrue. They are to say that it
+reproduces on the reader's road, by the timing of the tacks, and that `keep her full and by` is
+the way out. **Received; nothing done for it yet, as the nudge says.** `…/pkg-90` was c77b7cf5 at
+the nudge, and I have not merged it.
+
+**In short:**
+- **Nothing of hers moves against my measures.** Every figure that moved, moved where the
+  engine's mend says it should. Her four roads by night match the engine's own table to the
+  hundredth. Her proof from rest on the eight points, the tréou's lines and 7-689 on the course
+  are unmoved.
+- **Her four roads by night:** 900 s after filling away she is now under way in all four. On her
+  course in three, she makes 4.06, 1.72 and 3.67 kn; in the fourth, 59.9 degrees off, 1.22 kn.
+  Before the merge she was under way in one road of four.
+- **The tréou through a belay:** in 16 roads on her two files she never stands under both. On
+  2dda766 she did in 12, for 489 to 584 s.
+- **From her anchor and at a belay of her boat,** her words are now true of what she carries.
+- **T-9's tack is written** (item 1). Kept full and by in 22 kn, `tack ship` tacks her in 685 s,
+  and no part comes to its rating. The three greatest loads are her great yard's 0.73 for a
+  second at the wind's eye, her topsail's cloth 0.55 and her mizen yard's 0.52. Each is pinned.
+- **7-689 in 22 kn is settled kept full** (item 3). There alone, the compass course left her
+  sheets flat. Its figures are now 0.96 and 0.33, old 0.71 and 0.25. Its other three winds stand.
+- **7-685 by day is pinned on both files in five winds** (nudge 123, item 2). In 10, 15 and 20
+  kn she is within truth 12's band. In 25 and 30 kn she is in her own band: steady at 60 degrees
+  off, never aback, at 1.87 and 2.18 kn (the trader) and 1.83 and 2.21 (the guarda-costa).
+- **By night in a fresh breeze** (nudge 123, item 1), on her branch:
+  - **the trader** heaves to and holds in 20 to 35 kn, on either watch;
+  - **the guarda-costa's failure is sometimes said and sometimes not.** In 3 of 8 roads, "Hove
+    to" is said and she then lies abaft the beam at more than a knot of sternway, with nothing
+    more said for an hour. Where the failure is said, ten minutes on, it names no way out.
+  - **The cause is her sheets.** Her one trim, made while she swung with her sail going up, left
+    them flat. The way out is `trim sails` before heaving to, and it holds her in 11 of 12 roads.
+    The game never says it.
+  - **So, by the lead's rule, it is the engine's fault, owed before her file.** I report it and do
+    not build it. Of six hulls on the same road, none of today's lies off it while said to be hove
+    to.
+- **Nudge 124's whole slow run found the range's audit over two ceilings with her files,**
+  in a tier none of my runs held (§26.11).
+  - The guarda-costa's era note named years yet to come on the range's early days. It is mended
+    at the cause and now says what holds on every day: `x-words:ship-words` is at its ceiling.
+  - `u-ships` counts every ship file, so her two make it 21 against 19. Its ceiling is in
+    `tools/range/audit-known.yaml`, which is not in my row, so I report it and have not edited
+    it. **It is owed before her hash joins, and it is the lead's to rule.**
+  - The run's other four failures are pace tests. Three of them fail as much on a tree without
+    her files, for the container is under the floor today; the fourth passes alone.
+- **The base tier found the engine's new cast guard failing on her two files.** It held that no
+  committed file sets a whole lateen. It now ranges over the files with none, as its neighbours do.
+- **Her bad hand, trimmed** (item 4), now holds her on her tack and on the bad hand in all 28
+  winds, and `tack ship` takes her in every one. On the old engine her lateens left the bad
+  hand in 24 of the 28, and 22 ended on the other tack (§25.3, corrected in §26.6).
+
+### 26.1 The merge
+
+- **I merged eeef8a52 into a scratch worktree first**, then into her branch. In each case the
+  one conflict was `docs/dev/TuningNotes.md`, where both sides had appended a section at the end.
+  I kept both, mine first, so no line of either side is lost.
+- **The tree checks.** The merge's tree is the scratch merge's in every file but the report,
+  and the report differs only by §25.
+- **What it brings** (15 files): the engine's report, the lead's work packages and notes, and
+  `freesail/evolutions/runner.py`, `scripts.py` and `orders/verbs.py`. It also brings their tests
+  in `tests/test_boat_towed.py`, `tests/test_downloads.py`, `tests/test_lateen_whole.py` and
+  `tests/test_yard_level.py`. No file of hers is in it.
+
+### 26.2 Her proofs on the merge (nudge 119)
+
+Each proof was run on 2dda766 (before) and on the merge, the same script on each tree.
+
+**Her four roads by night** (truth 7-695's, §19.2's table): all hands, plain sail, `steer 202`,
+`trim sails`, pipe down, heave to or the standing order, then fill away. Each cell is degrees
+off and knots of headway, 900 s after filling away. 7-704's figures are 3 kn by order, and
+1.5 kn by the standing order with the wind fallen to 6:
+
+| | Starboard by order | Starboard standing | Larboard by order | Larboard standing | Under way |
+|---|---|---|---|---|---|
+| 2dda766, as §19.2's "as filed" | 41.8, -0.65 | 67.5, +1.72 | 40.2, -1.04 | 38.5, -0.40 | 1 of 4 |
+| the merge | **67.5, +4.06** | 67.5, +1.72 | **67.5, +3.67** | **59.9, +1.22** | 4 of 4 by headway; 3 of 4 over 7-704's figures |
+| the engine's report on its hash | 67.5, 4.06 | 67.5, 1.72 | 67.5, 3.67 | 59.9, 1.22 | the same |
+| the merge, with §19.2's hand cast on top | 67.5, +3.70 | 67.5, +1.57 | 67.5, +3.50 | 56.2, +0.32 | 3 of 4 |
+
+- **In three roads the game casts her itself:** "She comes up to the wind with no way on her;
+  cast her head: the jib sheet to windward and ...", then "She has cast; draw the jib.". In the
+  starboard's standing order she fills away by herself, and is never cast.
+- **Every sail is set at 900 s,** on both trees.
+- **The fourth road** is in 6 kn: 7.5 degrees nearer the wind than her course, at 1.22 kn. The
+  engine says it, and does not mend it: the helm does not bear her the last 7.5 degrees there.
+  It is under 7-704's 1.5 kn, which is the house's figure for that road. 7-695 asserts her calls
+  for hands, not her way, and passes.
+- **My hand cast,** §19.2's probe set on top of the game's, makes her slower in every road: 3.70
+  against 4.06 kn, 1.57 against 1.72, 3.50 against 3.67, 0.32 against 1.22. The game's cast is
+  enough, and my probe is not wanted beside it.
+- **7-695's docstring recorded,** not asserted, that filled away she lies 20 to 45 degrees off
+  at about a knot, her topsail left in the gear. That was untrue on 2dda766 as well: every sail
+  was set there. It is written again to the merge's figures, with the old beside them (43583d8).
+
+**Her proof from rest on the eight points** (§17.4's form: wind N 12 kn, seed 7, `set plain
+sail` and `steer <course>`, the primer's trim at 900 s, then `wear ship` or `tack ship`; steady
+wind and the default gusts): 32 runs, line for line the same on 2dda766 and the merge.
+
+| | §17.4 (her file as committed then, before the re-cut) | 2dda766 and the merge |
+|---|---|---|
+| Takes her course from rest | on all eight points in both winds, 3.07 to 4.36 kn | on all eight in both, 2.59 to 4.37 kn |
+| Wears from it | from all but one; in gusts from 045, "Could not wear" | from all eight in both, 227 to 546 s |
+| Tacks from it | not run | from the five by the wind or abeam in both, 577 to 598 s; from the three abaft the beam, refused: "She is not close-hauled; bring her by the wind before going about." |
+
+- Her tack now takes 577 to 598 s, where §17.4's scratch copy took 104 to 173. The difference
+  is her lateens shifted round their masts (7-683's times, §23.2).
+- The refusal from abaft the beam is the check's, as §17.4 had it.
+
+**The tréou's lines** (§22.2's road: by the wind at 292.5 in 15 kn, plain sail 600 s): the same
+on both trees, to the second, and in §23.1's words.
+- The guarda-costa: the great lateen brailed up at 97 s, the tréou set flying at 266; then the
+  tréou sent down at 113, the great lateen set at 161.
+- The trader: her great lateen's setting belayed at 1 s, the tréou set at 138; then the tréou
+  sent down at 92, the great lateen set at 232.
+
+### 26.3 The engine's other mends, read on her files
+
+**The tréou through a belay** (the engine's truth, run on her two committed files): plain sail
+for 1,800 s, then `set the treou`, and 20 s on the taking-in of the mainsail belayed; and the
+other way round. Each way takes four forms: `belay the …`, `belay taking in the …`, `belay take
+in the …`, and the countermanding set. The figure is the seconds she stands under both of the
+next 600:
+
+| | 2dda766 | The merge |
+|---|---|---|
+| the trader, `set the treou`, the three belays | 509 s each | 0 |
+| the trader, `set the mainsail` after it, the three belays | 576 s each | 0 |
+| the guarda-costa, the same | 489 s and 584 s | 0 |
+| the countermanding set, either way, both files | 0: the order refused ("The main lateen is already set."), and the brails gone on | 0: the taking-in belayed |
+
+On the merge the lines are in her words: "Belayed taking in the mainsail; the mainsail left
+set.", then "Belayed setting the treou: the mainsail stands, and the treou does not stand with it
+on her mast.". The other way round, they read the same with the tréou and the mainsail changed
+over.
+
+**From her anchor** (Carrick Road, `get under way`, both files): the same seconds on both trees.
+The words are now true of what she carries:
+- "Let fall! Sheet home! Hoist away the topsail. Man the bars; heave round!" (old: "..., the main
+  boom steadied over to larboard. ...");
+- "She has paid off; right the helm, draw the jib, brace round the topsail yard." (old: "..., haul
+  aft the main sheet, ...").
+
+**Her boat's errand belayed** (the Rade of Brest, as Falmouth is hostile to her; `send the boat
+ashore`, belayed 5 s on):
+- **The belay's words** now read "Belayed sending the boat; the helm and the yards left as they
+  stand, the boat veered astern again on her painter.". The old words ended "at hoist out", of a
+  boat she never hoists out. Her boat is in tow 120 s on, on both trees and both files.
+- **Not yet true:** 55 s after the belay her dealings still say "... she is at the booms. Send her
+  again when you please.". That is the towed boat's errand stood down, in the engine's small
+  hash. It waits there, as §24.8 has it.
+
+**`trim sails` on the bad hand** is §26.6, with nudge 121's item 4.
+
+### 26.4 T-9's tack in 22 knots (nudge 121, item 1)
+
+**The road.** Seed 7, by the wind on the starboard tack under plain sail. The settle's orders are
+the truths' own, with `keep her full` given among them, so that she is kept full while her sail
+goes up (§26.5). Then `tack ship`, measured from the order to 120 s after "Tacked". The measure
+takes every part's load over its rating, each tick: spars, lines and sails.
+
+**What she does.** She lies 83.4 to 83.6 degrees off at 7.07 to 7.09 kn over the settle's last
+two minutes. The check passes, and she is tacked in 685 s, with nothing warned, aback or carried
+away. The three greatest loads:
+- her great yard, 0.73 at 29 s, for a second as her head passes through the wind's eye, before
+  "Let go and haul" (at 30 s);
+- her topsail's cloth, 0.55 at 31 s;
+- her mizen yard, 0.52 at 177 s, as its lateen is shifted.
+
+**Pinned** (new, `test_truth_7_689_her_own_tack_in_22_knots_kept_full_and_by_strains_no_part_to_its_rating`,
+with `OWN_TACK_22`):
+- she is tacked, and nothing refuses or fails;
+- no part reaches its rating;
+- the three greatest are those three, each a tenth either way about the measure;
+- nothing is warned, and nothing carries away.
+
+It runs in 3.3 s, in the fast tier.
+
+**Old:** the design's JUDGEMENT "her own tack in 22 knots strains nothing", unwritten while the
+check refused her on the course (§23.4, corrected in §25.1). Her design's T-9 row now carries the
+measure, old beside new.
+
+**The same road in other winds** (TuningNotes): in 15, 20, 21, 23 and 25 kn she is tacked in 603
+to 733 s, and no part reaches its rating. The topsail's cloth and the mizen yard rise smoothly
+with the wind. The great yard's second at the wind's eye comes in 20, 22 and 23 kn, not in 21 or
+25: where that second falls depends on her way and the tick. That is why its pin is a tenth and
+no tighter, and why the topsail and the mizen yard are pinned beside it. The plan's A1d row has
+"under 22 kn in stays the yards at 0.55 to 0.60 of their ratings" (JUDGEMENT). Her mizen yard is
+under it, and her great yard over it for that one second.
+
+**Kept full after the compass settle instead** (§25.2's road, her sheets still flat from it),
+she lies 54.8 off at 4.01 kn and is tacked in 681 s: the topsail 0.50, the mizen yard 0.49, and
+the great yard under them. That start is not a seaman's (item 3), so it is not the truth's.
+
+### 26.5 Truth 7-689 in 22 knots, settled kept full (nudge 121, item 3)
+
+Of her truths, only 7-689 and 7-683 settle in winds over 20 kn: 7-689 in 15, 22, 28 and 35 kn,
+and 7-683's `put her about` in 25. I measured the settle's end in each of 7-689's winds by both
+roads:
+
+| Wind | On the course: off, knots, the great lateen's chord, the check | Kept full: the same | 7-689's great yard and mainmast, course / kept full |
+|---|---|---|---|
+| 15 kn | 67.5, 3.99, 28.0°, passes | 86.6, 5.37, 39.3°, passes | 0.403, 0.136 / 0.484, 0.161 |
+| **22 kn** | **69.6, 3.80, 8.0°, fails** | **83.4, 7.07, 39.0°, passes** | **0.710, 0.248** / **0.963, 0.326** |
+| 28 kn | 67.5, 6.87, 28.3°, passes | 81.4, 8.15, 38.7°, passes | 1.338, 0.451 / 1.476, 0.496 |
+| 35 kn | 67.5, 7.98, 29.1°, passes | 77.2, 8.99, 36.2°, passes | 2.004, 0.675 / 2.122, 0.719 |
+
+- **Only in 22 kn does the course road pin such a state** (§25.1). The settle's trims, made
+  while she swung with her sail going up, left her sheets flat: the great lateen at 8°, the
+  mizen at 20.5°, the jib at 15°. She was off her course at 3.8 kn, and the check failed. No
+  seaman's order puts her there.
+- **In 15, 28 and 35 kn** the same road leaves her on her course, trimmed to 28° to 29°, with
+  the check passing. Those cases stand as they were.
+- **7-683's 25 kn** leaves her trimmed too (§25.1), and stands.
+- **The 22-kn case is re-settled kept full** (`TAKEN_ABACK_KEPT_FULL`). Its pins are now 0.96
+  and 0.33 of their ratings, aback at 10 s, nothing warned. Old: 0.71 and 0.25, aback at 19 s.
+  Its docstring, her design's T-9 row and the notes give both. With the old road back, the case
+  fails: 0.71 is outside its new band.
+- **The cases kept full in 15, 28 and 35 kn** are measured for the comparison and not pinned.
+  Kept full she lies 77 to 87 degrees off, for her trims read the wind as she lies and the helm
+  keeps her outside the luff they give (§25.2). So the four winds are not all on one road, and I
+  say so in the truth's comment. Putting all four on `keep her full` would move three pins the
+  lead has not asked to move. That is the lead's word.
+
+### 26.6 Her bad hand, trimmed, on the merge (nudge 121, item 4)
+
+§25.3's scan was run again on the merge: the same 72 runs, by the same script.
+
+| | 2dda766's engine (§25.3) | The merge |
+|---|---|---|
+| The trimmed road on the bad hand, 28 winds from 8 to 35 kn: where she ends | her lateens on the good hand in 23: on the other tack in 21, back on her own in 2; on the other tack with them mixed in 1; on her tack and the bad hand in 4 | **on her tack and the bad hand in all 28**, 72.7 to 78.1 degrees off, 2.46 to 8.10 kn |
+| `tack ship` after it | refused in 25, 27, 30 and 33 kn | **taken in all 28** |
+| Every other road and branch of the 72 | | **unmoved**, to the tenth |
+
+**§25.3 corrected.** Old: "in 23 she ends on the other tack, her lateens on its good hand, and
+in 1 with them mixed". New, read from the same runs: in 23 her lateens end on the good hand, 21
+of them on the other tack and 2 back on her own; in 1 she is on the other tack with them mixed.
+
+**Her bad hand kept full and trimmed**, from the scan, each cell degrees off and knots:
+
+| Wind | `keep her full` | Trimmed and kept full |
+|---|---|---|
+| 8 kn | 70.5, 2.34 | 78.1, 2.46 |
+| 15 kn | 70.3, 4.30 | 76.7, 4.40 |
+| 22 kn | 72.8, 6.11 | 76.8, 6.19 |
+| 25 kn | 69.2, 6.51 | 75.2, 6.65 |
+| 35 kn | 68.0, 7.98 | 72.7, 8.10 |
+
+**7-684's road** (15 kn, `tack ship and leave the lateens`, 900 s, then `trim sails` every two
+minutes for fifteen minutes):
+- on the merge she is never aback, and holds her course at 67.5 off, 3.57 kn, against 3.96
+  untrimmed;
+- on 2dda766 she was aback four times, at 104, 355, 593 and 700 s, and came across the wind at
+  1.33 kn.
+
+The trims brace her topsail yard in from 64° to 56°. That is the engine's bad-hand yard trim,
+said in its report and coming in the small hash. 7-684's docstring recorded "taken aback three
+times". It is written again to the merge's figures, with the old beside them (9a86e17). These
+figures are on eeef8a52. When the small hash lands they are run again, and my hash reports them
+on the tree she joins.
+
+### 26.7 Her heave-to in a fresh breeze, by night (nudge 123, item 1)
+
+Measured on her branch (9a86e17, the engine at eeef8a52). The engine's survey ran on c36e000,
+which is not on it.
+
+**The road** is 7-695's, made fresh:
+- the trader of `tests/test_hands.py` at 02:00, the wind westerly at the figure from the start;
+- plain sail set by all hands on SSW 202, 68 degrees off, `trim sails` once at 600 s, then piped
+  down to the watch;
+- then `heave to`, run for 900 s.
+
+Each road's lie is the mean of its last five minutes. The tables are in TuningNotes, under the
+lead's nudge 123.
+
+**The trader** heaves to and holds in 20, 25, 30 and 35 kn on both watches, 71 to 76 degrees off
+at 0.3 to 1.0 kn of headway, and is never aback.
+- Her starboard watch's four begin it short ("Only four hands to heave to; there are no more on
+  deck."). Her larboard watch's three call all hands ("All hands! (to heave to)").
+- In 25 and 30 kn she holds the same way with all hands called first, with `shorten sail` first,
+  and by day at 14:00.
+- The survey's trader in 25 kn is not reproduced on her branch.
+
+**The guarda-costa** (her watch is not short; no line says so), the order given as she is:
+
+| Wind | Starboard watch | Larboard watch |
+|---|---|---|
+| 20 kn | "Hove to" at 93 s; then 101 degrees off at 1.22 kn of sternway, nothing more said | the same, at 90 s |
+| 25 kn | holds, 70 off, 1.1 kn | holds, 66 off, 1.2 kn |
+| 30 kn | at 600 s, "Could not heave to: ..."; then aback | "Hove to" at 158 s; then 90 off at 1.3 kn of sternway, nothing more said |
+| 35 kn | at 600 s, "Could not heave to: ..."; then aback | the same |
+
+**(a) The lines.** Either of two:
+- **The failure said:** ten minutes after the order, "Could not heave to: she would not lie to on
+  the starboard tack, the wind on the starboard quarter, abaft the beam; the topsail left aback
+  and the helm amidships.", then "Her sails aback; she had no way on to lose.". It names no way
+  out.
+- **Silent:** "Hove to on the starboard tack, topsail to the mast, helm a-lee." at 90 to 158 s, and
+  then she pays off past the beam. In 20 kn on the starboard watch I watched for an hour. She lay
+  95 to 107 degrees off at 0.9 to 1.45 kn of sternway for 3,600 s, with nothing more said, and
+  the game kept her hove to (`kept_s` 3,508).
+
+**(b) All hands called first** changes nothing on the guarda-costa. The lines are the same: in 20
+kn hove to and then off the beam, silent; in 30 and 35 kn the failure said. In 30 kn on the
+larboard watch the silent lie becomes the failure said. The trader needs nothing.
+
+**(c) `shorten sail` first** (all hands reef her topsail, in 547 s): no help. In 20 kn she is
+again silent off the beam, and in 30 kn on the larboard watch she is "Hove to" at 82 degrees with
+no way. In 30 and 35 kn the failure is said. **Her great lateen taken in first** is worse. In
+every road run she fails at 600 s, said, and is aback: the guarda-costa in 20 to 35 kn and the
+trader in 25 and 30, on both watches.
+
+**The cause is her sheets.** The one `trim sails` is given while she swings with her sail going
+up on her compass course, 36 to 88 degrees off.
+- It leaves the guarda-costa's great lateen at 9.8 degrees in 20 kn and 8.0 in 30, and her jib
+  at 15. In 25 kn it leaves her trimmed, at 29.8, and there she holds.
+- The trader's sheets come out trimmed in 20, 25 and 30 kn (her great lateen at 25.3 to 34.1).
+- This is the road's swing, the family of 7-689's 22 knots (§26.5) and the lead's carried
+  fault 27.
+
+**The way out that works:**
+- **`trim sails` again first,** 300 s before `heave to`: she holds in 11 of 12 roads (20, 30 and
+  35 kn, both watches), 59 to 61 degrees off at 1.1 to 1.7 kn. The twelfth, 35 kn on the
+  larboard watch, fails, said.
+- **Sail made kept full,** `keep her full` in place of `steer 202`: she holds in all six of 20,
+  30 and 35 kn, 69 to 70 degrees off at 0.9 to 1.1 kn.
+
+**Today's ships on the same road** (starboard watch, 20, 25 and 30 kn):
+- the brig, the cutter and the topsail schooner each heave to and lie 46 to 62 degrees off;
+- the bilander's order waits behind her topgallants, still being set by her watch, and that is
+  said ("'Heave to' will follow 'brace the fore yard', which the hands are still at.").
+
+None of them lies off the wind while said to be hove to.
+
+**By the lead's rule**, the silent road is a fault: the order is accepted, and she lies off the
+wind making sternway with no word.
+- **On this road it reaches her alone of the six hulls.** It is owed before her file, and is the
+  engine's to build, small.
+- **Her watch is not short**, so calling all hands is not the way out for her. Two mends would
+  meet it:
+  - the hove-to watch says so when she pays off past the beam;
+  - the failure line names the way out it can see, her sails trimmed for the wind, then `heave to`
+    again.
+- **I report it and have not built it.** Her primer section is not written for it either: its
+  way out is true and at hand, but not said. The sentence I would add, once the engine says it,
+  is: "In a fresh breeze, trim her sails before you heave her to: a sheet hauled flat while she
+  came up leaves her great lateen holding her head off, and she will not lie to."
+
+### 26.8 Truth 7-685 by day, in bands (nudge 123, item 2)
+
+7-685's road by the wind (seed 7, wind N, `brace sharp up`, the settle; `heave to`): her speed at
++300 s, then her head off the wind over the ten minutes after. The figures are re-measured on
+her branch.
+
+| Wind | The trader, starboard tack | The guarda-costa, larboard tack | Pinned |
+|---|---|---|---|
+| 10 kn | 0.79 kn, 59.7 to 60.0 degrees | 0.78, 59.9 to 60.2 | truth 12's band |
+| 15 kn | 1.14, 60.0 to 60.1 | 1.15, 59.6 | truth 12's band |
+| 20 kn | 1.51, 59.8 to 59.9 | 1.49, 60.0 | truth 12's band |
+| 25 kn | 1.86, 60.0 to 60.1 | 1.82, 60.0 | her own: 1.87 and 1.83 |
+| 30 kn | 2.18, 60.1 | 2.21, 60.4 to 60.5 | her own: 2.18 and 2.21 |
+
+- **Her own band, declared** (`HOVE_TO_OWN_KN`, and her design's T-5): steady 45 to 65 degrees
+  off, hove to and never aback, as truth 12's. Her speed at +300 s, and every second of the ten
+  minutes after, is within a tenth either way of the measure. The measure is her greatest speed
+  in those ten minutes.
+- **Old:** 15 kn alone, within truth 12's band, and T-5's "or her own band, argued".
+- **The lead's 1.85 and 2.19 kn** (the survey on c36e000) lie inside her bands.
+- **On the other tack** each file gives the same to the hundredth, in 20 and 30 kn.
+- **Not pinned:**
+  - 12, 18 and 28 kn, all in line (in TuningNotes);
+  - 22 kn, where the trader's compass settle leaves her sheets flat, as 7-689's did (§26.5), and
+    she falls off to 95 to 125 degrees. The guarda-costa holds there at 1.63 kn.
+- **The cases:** ten, each 4 to 9 s in the fast tier. Old: two.
+
+### 26.9 Found by the base tier: the engine's cast guard on her files
+
+`tests/test_lateen_whole.py::test_truth_filled_away_with_no_way_on_her_no_ship_without_a_whole_lateen_casts`
+came with the merge.
+- **The fault.** It ranges over every committed file, and its first assertion is that none sets
+  a whole lateen. Her two files do, so it failed on them in the base tier (b6c7dac) and on
+  nothing else.
+- **The mend.** It now ranges over `NO_WHOLE_LATEEN`, as the file's other guards of a ship with no
+  whole lateen do. That is the rule of her rows in this file since §18.3.
+- **Her own cast** is §26.2's proof on her four roads by night, matching the engine's own table.
+- **Now:** 19 cases, all passing; old 21, two failing.
+
+### 26.10 What the owed list keeps, for her hash
+
+From §24.8, done here:
+- the fill-away's cast, proven on her in the four roads by night and from rest on the eight points;
+- the tréou through a belay;
+- `trim sails` on the bad hand;
+- the anchor's words;
+- T-9's tack in 22 knots;
+- 7-685 by day in bands (nudge 123).
+
+What it keeps:
+- after the engine's small hash (7-687's figure, the towed boat's errand stood down, the doubled
+  strain words, the bad-hand yard trim, the cast's ten-minute watch, and an order given during a
+  cast obeyed):
+  - 7-687 written as her truth;
+  - her boat's errand stood down, read again: "she is at the booms" (§26.3);
+  - the bad-hand scan and 7-684's road, run again (§26.6);
+  - her heave-to in a fresh breeze, run again on the tree she joins (§26.7);
+- the engine's word on the silent heave-to (§26.7), and her primer's sentence once it is said;
+- on her hash, nudge 124's slow tests over every ship file, whole, again (§26.11);
+- `u-ships`'s ceiling, 19 to 21 with its reason, the lead's to rule and to name whose edit it is
+  (§26.11);
+- nudge 130's two lines of the *Diana*'s, once c7456bfb is on the trunk and `…/pkg-90` carries
+  it;
+- 7-682 and 7-686 after A8;
+- at my live look, with the owner: the frame's empty water astern while her boat is away, and
+  the 28%;
+- then `…/pkg-90` merged again, the fast tier against its base, and her hash.
+
+### 26.11 Nudge 124: the slow tests over every ship file, whole, and what they found
+
+**How the files were found.** A search of `tests/` for `data/ships` or `glob(` finds 154 files,
+most of them naming one ship's file. The 40 that range over the folder or the catalogue are:
+- those that glob the ship folder;
+- those that read `freesail.world.ships.DESCRIPTIONS`;
+- the lead's eight;
+- three more found by reading the rest of the globs: `tests/test_downloads.py`,
+  `tests/test_ship_particulars.py` and `tests/test_view_action.py`.
+
+`tests/test_tartane.py` was run with them, for her own slow tier: 41 files, each whole, on
+b6cc06c, by `python -m pytest -n 4 -p no:cacheprovider -o addopts="--dist loadgroup" --slow`.
+
+**The result: 4,708 tests, 4,694 passed, 6 failed and 8 xfailed,** in 6,537 s on four workers.
+
+| File | Tests | Of them slow | Passed | Skipped or xfailed | Failed | Seconds, its tests' sum |
+|---|---:|---:|---:|---:|---:|---:|
+| `tests/test_bellerophon.py` | 171 | 21 | 171 | 0 | 0 | 417 |
+| `tests/test_bill_by_fit.py` | 42 | 0 | 42 | 0 | 0 | 10 |
+| `tests/test_bill_marines_and_flag.py` | 58 | 0 | 58 | 0 | 0 | 11 |
+| `tests/test_boat_towed.py` | 69 | 0 | 69 | 0 | 0 | 96 |
+| `tests/test_canvas.py` | 36 | 3 | 36 | 0 | 0 | 61 |
+| `tests/test_check_viewer_guns.py` | 24 | 0 | 24 | 0 | 0 | 8 |
+| `tests/test_diana.py` | 62 | 0 | 62 | 0 | 0 | 213 |
+| `tests/test_downloads.py` | 20 | 0 | 20 | 0 | 0 | 51 |
+| `tests/test_driver.py` | 82 | 0 | 82 | 0 | 0 | 110 |
+| `tests/test_gale.py` | 31 | 0 | 31 | 0 | 0 | 70 |
+| `tests/test_helm_kind.py` | 48 | 0 | 48 | 0 | 0 | 35 |
+| `tests/test_hull_form.py` | 104 | 0 | 104 | 0 | 0 | 9 |
+| `tests/test_known_truths.py` | 909 | 286 | 897 | 8 | 4 | 19,468 |
+| `tests/test_lateen_whole.py` | 328 | 0 | 328 | 0 | 0 | 313 |
+| `tests/test_lying_to.py` | 40 | 6 | 40 | 0 | 0 | 323 |
+| `tests/test_magazine.py` | 54 | 0 | 54 | 0 | 0 | 9 |
+| `tests/test_mends_75.py` | 18 | 0 | 18 | 0 | 0 | 42 |
+| `tests/test_neufchatel.py` | 59 | 1 | 59 | 0 | 0 | 73 |
+| `tests/test_pole_mast.py` | 32 | 0 | 32 | 0 | 0 | 25 |
+| `tests/test_probes_90.py` | 92 | 0 | 92 | 0 | 0 | 11 |
+| `tests/test_profile.py` | 103 | 0 | 103 | 0 | 0 | 8 |
+| `tests/test_profiles.py` | 43 | 0 | 43 | 0 | 0 | 18 |
+| `tests/test_range_audit.py` | 56 | 11 | 54 | 0 | 2 | 1,791 |
+| `tests/test_rig_geometry.py` | 51 | 3 | 51 | 0 | 0 | 37 |
+| `tests/test_schooner_mast.py` | 80 | 0 | 80 | 0 | 0 | 20 |
+| `tests/test_settee.py` | 75 | 0 | 75 | 0 | 0 | 92 |
+| `tests/test_ship_loader.py` | 49 | 0 | 49 | 0 | 0 | 5 |
+| `tests/test_ship_particulars.py` | 24 | 0 | 24 | 0 | 0 | 6 |
+| `tests/test_ships.py` | 32 | 0 | 32 | 0 | 0 | 212 |
+| `tests/test_ships_hierarchy.py` | 10 | 10 | 10 | 0 | 0 | 200 |
+| `tests/test_stores.py` | 9 | 0 | 9 | 0 | 0 | 29 |
+| `tests/test_strain.py` | 36 | 4 | 36 | 0 | 0 | 21 |
+| `tests/test_subtypes.py` | 89 | 2 | 89 | 0 | 0 | 84 |
+| `tests/test_take_up_at_anchor.py` | 44 | 32 | 44 | 0 | 0 | 362 |
+| `tests/test_tartane.py` | 56 | 1 | 56 | 0 | 0 | 117 |
+| `tests/test_the_ship_herself.py` | 19 | 0 | 19 | 0 | 0 | 68 |
+| `tests/test_three_decks.py` | 32 | 0 | 32 | 0 | 0 | 31 |
+| `tests/test_view_action.py` | 105 | 0 | 105 | 0 | 0 | 95 |
+| `tests/test_view_geometry.py` | 1,381 | 0 | 1,381 | 0 | 0 | 1,384 |
+| `tests/test_viewer_action.py` | 53 | 0 | 53 | 0 | 0 | 24 |
+| `tests/test_yard_level.py` | 82 | 0 | 82 | 0 | 0 | 74 |
+| **41 files** | **4,708** | **380** | **4,694** | **8** | **6** | **26,035** |
+
+**Two functions among the slow tests range over hulls:**
+- in `tests/test_take_up_at_anchor.py`, the anchor's every-hull case,
+  `test_a_ship_taken_up_asleep_at_her_anchor_is_laid_at_it_on_every_hull`: 32 cases, 4 of
+  them hers, all passed;
+- truth 7-762, the fleet goes about shortened: 66 cases over a table of eleven of today's hulls,
+  which does not hold hers. All passed.
+
+**Two of the six failures are hers: the range's audit.**
+- **The tests:** `tests/test_range_audit.py`'s `test_the_sampled_sweep_is_the_known_list` and
+  `test_the_full_sweep_is_the_known_list_exactly`. With her files, each is over two ceilings of
+  `tools/range/audit-known.yaml`:
+  - `u-ships`, 21 against 19;
+  - `x-words:ship-words`, 19 against 18.
+- **Why no run of mine saw them.** Both sweeps are in the slow tier alone (their `tree` and
+  `sampled` fixtures), and my slow runs were her own files' tier.
+- **`x-words:ship-words` is mended at the cause** (fd759e2).
+  - The guarda-costa's era note, served on every day of the range, named the navy's years (1802
+    to April 1805) and the work's (2023). On a day before 1802 those are facts yet to come.
+  - It now says "a vessel of the coastguard (Winfield et al., pp. 168-169)", true on every day.
+    "The Treasury's" alone would be untrue from 1802 to April 1805. The years stand in her
+    module's comment and in her design.
+  - The trader's note names 1788 and 1768 alone, both before the range, and is not counted.
+  - Only `data/ships/coastguard-tartane.yaml` moved, by the generator, two lines. The other twenty
+    files are byte for byte. Its readings' class, the note's first clause, is unchanged.
+  - Measured on fd759e2: 18, at its ceiling.
+- **`u-ships` is not mine to move, and is owed before her hash joins.**
+  - It counts every ship file. The list's own reason: "no change of data clears a count of every
+    ship file" (the ship schema has no key for a year).
+  - Its mend is the ceiling raised by two, `most: 19` to `most: 21`, with the reason's count
+    carried on: "... the nineteenth; the tartane's two (package 90), the twentieth and
+    twenty-first". That is as the *Diana*'s builder raised it by one for her file (4dec517).
+  - **`tools/range/audit-known.yaml` is in neither my row nor the card's "May change", so by the
+    stop rule I have not edited it.** It is the lead's to rule, and to name whose edit it is.
+  - On fd759e2 both sweeps fail on that count alone. The file's whole run had 56 tests: 54 passed
+    and the 2 sweeps failed, in 1,831 s. The sampled sweep alone failed the same way.
+
+**Four of the six are pace tests, none of hers.**
+- **The tests:** three of truth 51's floor of 500 ticks a second, which is half the build
+  machine's measured 1,000: the gate's day under systems, the same with the region loaded, and
+  7-159's convoy of six. The fourth is 7-284's tide blend, against a quarter more than the
+  eleven gauges alone.
+- **Alone, one at a time, with nothing else running, on fd759e2:** 7-284 passes, as it does in
+  every fast tier. The three fail at 479, 401 and 387.
+- **On the package's branch at eeef8a5,** which has no file of hers, the same three fail at 433,
+  440 and 381, and truth 51's own floor at 488. On mine, minutes later, they fail at 461, 487, 375
+  and 473.
+- So the container runs under the floor today, with her files or without them. These are the
+  timing tests package 128 is to take out of the ordinary tiers. I have not touched them.
+
+### 26.12 The tests
+
+- **The base, `b6c7dac` (the merge),** in §13.3's six chunks, compared test by test with
+  2dda766's run (§25.10):
+  - **9,920 tests: 9,909 passed, 2 failed, 9 skipped and xfailed.**
+  - 52 node ids came with the merge and none left:
+    - 35 in `tests/test_lateen_whole.py`;
+    - 15 in `tests/test_yard_level.py`;
+    - one in `tests/test_boat_towed.py`;
+    - one in `tests/test_downloads.py`, 7-800's second case.
+  - The two that failed are the engine's cast guard on her two files (§26.9). No test that passed
+    on 2dda766 fails here.
+- **The head, `b6cc06c`,** in the same six chunks, compared with the base:
+  - **9,927 tests: 9,918 passed, none failed, 9 skipped and xfailed.**
+  - 4 node ids left: the cast guard's two on her files, which it no longer ranges over (§26.9),
+    and 7-685's two by tack alone.
+  - 11 came, and all pass: 7-685's ten, by tack and wind (§26.8), and T-9's tack (§26.4).
+  - No test that passed in the base fails in the head.
+  - The new tests take 3.2 to 4.1 s each, T-9's tack 3.5 s.
+- **Truth 7-800's two cases** passed in the last chunk: 23.6 s and 25.4 s (19.6 s and 21.0 s on
+  the base).
+- **Truth 7-778's two cases** passed: 60.9 s and 0.47 s (68.5 s and 0.72 s on the base).
+- **Nudge 124's slow tests over every ship file, whole, on b6cc06c:** 41 files, 4,708 tests: 4,694
+  passed, 6 failed and 8 xfailed. The files, their counts and the six are in §26.11.
+- **Her slow tier, from the same run:** `tests/test_tartane.py` and `tests/test_probes_90.py`
+  whole, and her four anchorage cases: **152 passed**. That is §24's 143, with 7-685's ten in
+  place of its two and T-9's tack.
+- **After fd759e2,** the era note's mend:
+  - `tests/test_range_audit.py` whole with `--slow`: 54 passed, and the two sweeps failed on
+    `u-ships` alone (§26.11);
+  - the files that read her ship file: `tests/test_tartane.py`, `test_ships.py`,
+    `test_the_ship_herself.py`, `test_ship_loader.py`, `test_profile.py`, `test_subtypes.py` and
+    `test_lateen_whole.py`, 673 passed; `test_probes_90.py`, `test_neufchatel.py`,
+    `test_helm_kind.py` and `test_downloads.py`, 218 passed.
+- **The harbour's slow tier, on fd759e2:** its 18, the list §11 ran, passed in 347 s.
+- **At this step's end:**
+  - `python tools/gen_ships.py <scratch>` gave all twenty-one files byte for byte as committed,
+    on b6cc06c and again on fd759e2. Between them, only `data/ships/coastguard-tartane.yaml` moved;
+  - ruff is clean;
+  - every file I touched is LF only;
+  - no line I added to a Python file is over 100 characters;
+  - no added line, and none of this section's commits' messages, names a model or its maker.
