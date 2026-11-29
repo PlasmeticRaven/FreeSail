@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 04:39 UTC (THE TRUNK CARRIES TRUTH 7-800'S MEND, merged at 8b15d672: nudge 112's leave ends once the trunk is merged in. One known red remains on the push check, not yours: truth 7-778 on the newer Linux and on Windows, its mend with package 126's builder). Nudge number: 118.
+Latest note: 2026-11-29, 11:29 UTC (FAULT 38's LIST BEFORE THE CUT ACCEPTED AS READ: the rule as the engine reads it; the frigate and the corvette at Falmouth move, declared; the deep roads moved by the rule; the words of each refusal in the report; cut when c36e0002 is decided). Nudge number: 129.
