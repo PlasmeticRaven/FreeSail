@@ -3930,3 +3930,15 @@ Each of these is the trunk's heave-to, not the small hash's. Nothing in it is bu
 ### For the lead
 - **Stage `c36e000`,** as nudge 120 says, on its tier above. The xebec's 10 kn is open for your ruling on every ship's trim, and not in it.
 - **The heave-to findings** are for the lead's sorting: the polacre's fill by night, and a whole lateen hull that will not lie to in a fresh breeze.
+
+## `test_mends_126 --slow` on c36e000 (nudge 123; 2026-11-29, 07:55 UTC)
+
+**46 passed, none failed,** in 25 min 55 s on four cores, on the hash as staged (`c36e000`, untouched since). 06b65dd's run was the same 46, in 24 min 44 s.
+
+Nudge 123's sorting is received, and nothing is built from it:
+- the trim given while she gathers way is fault 37's;
+- the polacre's fill by night is owed before her file;
+- the whole lateen hull that will not lie to is held until the lead asks;
+- truth 7-685 in 25 and 30 kn is the tartane's band.
+
+I wait for the lead's list.
