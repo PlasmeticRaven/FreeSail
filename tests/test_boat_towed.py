@@ -662,8 +662,10 @@ def test_a_towed_boat_belayed_as_she_is_hauled_alongside_is_said_in_the_tows_wor
     """The lead's nudge 104 (the tartane's report §18.8): `send the boat ashore` belayed as her
     towed boat is hauled up alongside said "the helm and the yards left as they stand at hoist
     out", of a boat never hoisted out, the runner naming the script's phase. Now in the tow's
-    words (`SendBoatScript.left_words`). A boat on the booms belayed as she is hoisted out is
-    said as before, and so is every committed file's boat."""
+    words (`SendBoatScript.left_words`), where the belay leaves her: veered astern again, in tow
+    when her errand is stood down (nudge 107, item 5; "the boat hauling up alongside" before,
+    true of the moment of the order). A boat on the booms belayed as she is hoisted out is said
+    as before, and so is every committed file's boat."""
     said = {}
     for towed in (True, False):
         where = tmp_path / ("towed" if towed else "on-deck")
@@ -674,8 +676,10 @@ def test_a_towed_boat_belayed_as_she_is_hauled_alongside_is_said_in_the_tows_wor
         r = w.submit("belay that")
         assert r.kind == "work.belayed", r.text
         said[towed] = r.text
+        w.run(120)
+        assert B.boats_in_tow_now(w) == ({"boat"} if towed else set())
     assert said == {
         True: "Belayed sending the boat; the helm and the yards left as they stand, the boat "
-        "hauling up alongside.",
+        "veered astern again on her painter.",
         False: "Belayed sending the boat; the helm and the yards left as they stand at hoist out.",
     }
