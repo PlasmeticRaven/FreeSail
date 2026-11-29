@@ -327,10 +327,7 @@ class Dealings:
             return  # asleep: her jobs alone (the boat's errands by the plan's time; step 4)
         if world.clock.ship_time.second == 0 and self.ports and world.position is not None:
             self._tick_pilot(now)
-        if self.boat.away and (world.clock.ship_time.second == 0 or self._towed()):
-            # a boat towed astern kept each tick, so that her work belayed leaves her in tow at
-            # once and served so (package 90, the lead's nudge 113: once a minute, she was served
-            # neither alongside nor in tow for up to a minute)
+        if self.boat.away and world.clock.ship_time.second == 0:
             self._boat_kept()
 
     def _record(
@@ -3035,9 +3032,7 @@ class Dealings:
         ever, refusing every boat order after it: she was never hoisted out, she is at the
         booms again, whoever was to go in her is on deck, and the log says so. A boat
         already away is not belayed (`orders.work`), so that she cannot vanish from the
-        water; were she found so, she is brought alongside as on her return. A boat towed
-        astern is kept each tick and is veered astern on her painter again, in tow from that
-        tick, never "at the booms" (package 90, the lead's nudge 113)."""
+        water; were she found so, she is brought alongside as on her return."""
         if self.boat.errand in ("to_ship", "manned", "towing"):
             # the boat at another hull (her people put aboard her, fetched or moved to her
             # company: packages 82 and 60), manned or towing (package 82): not the runner's
@@ -3066,17 +3061,13 @@ class Dealings:
         ]
         self._people_back(self.boat.people)
         errand = _errand_words(self.boat.errand)
-        towed = self._towed()
         self.boat = BoatState(boat_name=name, boat_id=self.boat.boat_id)
         who = f"; {_and(people)} on deck again" if people else ""
-        # a boat towed astern is veered astern on her painter again, never on the booms (package
-        # 90, the lead's nudge 113)
-        where = "veered astern on her painter again" if towed else "at the booms"
         self._record(
             Severity.NOTABLE,
             "boat.stood_down",
             f"{head} was not sent away {errand}: the work to send her was belayed or could not "
-            f"be carried out; she is {where}{who}. Send her again when you please.",
+            f"be carried out; she is at the booms{who}. Send her again when you please.",
             {"boat": self.boat.boat_id, "people": list(people)},
         )
 

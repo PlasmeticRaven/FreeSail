@@ -854,3 +854,44 @@ them.
   did not, and could not; the lead carries it for a later package of the captain's (his ruling of
   2026-11-27).
 - **A stand-down's save naming** (part one's §6; the carried list, item 21): as it was.
+
+## 14. Truth 7-778's drift pin, set on the three systems (the lead's list of 2026-11-29)
+
+The push check failed on Linux 26.04 and Windows in truth 7-778 alone: the smack hove to in the
+gale from 55, the greatest of thirty readings a minute apart over 2.5 knots (2.55 and 2.86), where
+the build container's was 1.92. Measured on the three systems (`docs/dev/TuningNotes.md`, "Package
+126, the smack's drift hove to"), the medians lie between 1.40 and 1.64 knots and the greatest
+between 1.92 and 2.86; refused `lie a-try` and sailing on, the median is 8.5. The truth now pins
+the median under 2.0 knots and the greatest under 3.5 (`HOVE_TO_DRIFT_MEDIAN_KN`,
+`HOVE_TO_DRIFT_MOST_KN`), the rest of it unchanged; it fails for its fault, at the refused order
+and by both bands.
+
+**The same kind of pin elsewhere, not mended** (the lead's item 3; how near each sits on the build
+container):
+
+- `tests/test_captains.py`: none of package 126's. Its truths are package 125's and earlier.
+- Truth 7-778, its other parts: the cutter's sails in the westerly gale come to 0.89 of their
+  rating at the most (the fore staysail) against blowing out at 1.8; the hove-to tick, 4140 s,
+  stands 600 s inside each end of its band (3540 to 4440); the cutter's 4920 s is not pinned.
+- Truth 7-779 (slow; the cruise has no gusts, `gustiness: 0.0`): the third hour's mean way
+  with the spar's work against without, 3.58 against -1.18 knots (the cutter), 4.72 against 2.92
+  (the brig), 4.09 against 2.48 (the 74); the least way 3.35, 2.60 and 2.28 against "above 0";
+  aback 0, 0 and 1 against 0, 0 and 1, at the line.
+- Truth 7-779 b (slow; a hundred and forty passages in the default gusts, the set outside held
+  exactly): the nearest of this kind. On this tree all 140 judged as the truth declares (18
+  outside). Inside, six cell-seeds sit exactly at a whole-number line (no minute astern or time
+  aback to spare): the bilander in twelve knots heading her, seed 7, and in twenty-five, seed 3
+  (minutes astern); the brig in twenty rising to thirty-eight, seed 11, the merchant brig in
+  twenty-five, seed 8, and the topsail schooner in twelve heading her, seeds 3 and 8 (times
+  aback); and the brig in twelve heading her, seed 3, has 0.16 nm of way to spare. Outside, the
+  topsail schooner in twelve heading her, seed 11, the cutter in twelve heading her, seed 9, and
+  the 74 in twelve heading her, seed 8, are one minute astern beyond the line, and the cutter in
+  twenty rising to thirty-eight is 0.14 to 0.77 nm beyond on its five seeds. The yardstick's own
+  choice (the wreck cleared at once worse than the trunk) sits at its line on eight cell-seeds.
+  It runs in the whole suite, pinned to ubuntu-24.04; on another system's arithmetic any of
+  these could cross.
+- Truth 7-779 b's two exact figures (`..._the_trunk_in_this_tree_is_the_trunk`, fast, and
+  `..._the_stand_in_carries_rule_d_where_it_acts`, slow): single passages in the default gusts
+  pinned to the hundredth of a mile and the second, by design (each proves the stand-in is the
+  captain it names). The fast one passed on 26.04 and Windows in run 1405.
+

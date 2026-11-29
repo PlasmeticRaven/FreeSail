@@ -48,7 +48,6 @@ shows.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
 from freesail import units
@@ -2935,8 +2934,8 @@ class TackScript(Script):
 
         The second moment is a habit of the ship, said in her file (`ShipSpec.slack_in_stays`;
         the lead's ruling of 2026-11-27): her people know her slack in stays. A ship without it
-        is hauled at the point whatever her way, as before package 125; no ship file of
-        today's sets it."""
+        is hauled at the point whatever her way, as before package 125; of today's ship files
+        the corvette's alone sets it (her builder's, by her measure; the lead's nudge 102)."""
         off = abs(rel)
         if off > POINT:
             return False
@@ -7292,9 +7291,7 @@ WAY_ON_KN = hull_params.WAY_ON_KN
 # The mark of the watch in `ship.extra`: {"t": seconds since she was filled, "ahead": whether
 # she had headway then, "tack": the tack she was filled on}; on a hull with a whole lateen set,
 # also "furthest_off", her head's furthest off the wind since, and, while it is read whether she
-# pays off by herself, "luffed" (`_cast_if_she_luffs`), and "cast" once her head is cast; such a
-# hull is watched its ten minutes for a luff, past her headway gathered ("ahead" then) or lost
-# ("lost", its line said once).
+# pays off by herself, "luffed" (`_cast_if_she_luffs`), and "cast" once her head is cast.
 FILLED_WATCH = "filled_away_watch"
 
 
@@ -7322,13 +7319,7 @@ def watch_filled_away(ship: Ship, runner: Any, dt: float = 1.0) -> None:
     tack = str(watch.get("tack") or "")
     if not watch.get("ahead"):
         if u_kn >= WAY_ON_KN:
-            if whole_lateens(ship) and not watch.get("cast"):
-                # a whole lateen hull still watched for a luff, which can take her way again:
-                # ended here, she gathered half a knot, lost it, came up into irons and was not
-                # cast (her file by night in 20 kn; the lead's nudge 113's reader)
-                watch["ahead"] = True
-            else:
-                ship.extra.pop(FILLED_WATCH, None)
+            ship.extra.pop(FILLED_WATCH, None)
             ship.note(
                 "notable", "ship.way", f"She gathers headway; filled away on the {tack} tack."
             )
@@ -7340,11 +7331,8 @@ def watch_filled_away(ship: Ship, runner: Any, dt: float = 1.0) -> None:
                 _no_way_words(ship, u_kn, "Braced full ten minutes, she has gathered no headway"),
             )
         return
-    if u_kn <= -WAY_ON_KN and not watch.get("lost"):
-        if whole_lateens(ship) and not watch.get("cast"):
-            watch["lost"] = True  # said once, and a whole lateen hull watched still for a luff
-        else:
-            ship.extra.pop(FILLED_WATCH, None)
+    if u_kn <= -WAY_ON_KN:
+        ship.extra.pop(FILLED_WATCH, None)
         ship.note(
             "notable", "ship.way", _no_way_words(ship, u_kn, "Filled away, she has lost her way")
         )
@@ -7465,86 +7453,6 @@ def _give_back(ship: Ship, cast: dict[str, Any], sails: list[Sail]) -> None:
             yard_trim.set_sheet_angle(ship, sl, float(cast["sheets"][sl.id]), lee)
             sl.shivering = False
         del cast["sheets"][sl.id]
-
-
-def _sail_mark(ship: Ship, sail: Sail) -> tuple[Any, ...]:
-    """A sail's state, trim and every line of it and its yard, as an order finds them."""
-    lines = list(ship.lines_of(sail))
-    yard = ship.yard_of(sail)
-    for ln in [ship.halyard_of(sail), *(ship.lines_of(yard) if yard is not None else [])]:
-        if ln is not None and ln not in lines:
-            lines.append(ln)
-    return (
-        sail.state,
-        sail.sheet_angle,
-        getattr(yard, "brace_angle", None),
-        tuple((ln.id, ln.hauled, ln.state, ln.held_side) for ln in lines),
-    )
-
-
-def cast_marks(ship: Ship) -> dict[str, Any] | None:
-    """Her helm, and each sail her cast holds as an order given in the cast finds it
-    (`leave_off_for_an_order`); None where her head is not being cast."""
-    cast = ship.extra.get(LATEEN_CAST)
-    if not isinstance(cast, dict):
-        return None
-    dyn = ship.dyn
-    return {
-        "helm": (dyn.helm_mode, dyn.target_rudder, dyn.target_heading),
-        "sails": {i: _sail_mark(ship, ship.sails[i]) for i in cast["sheets"] if i in ship.sails},
-    }
-
-
-def _sails_named(ship: Ship, ids: Iterable[str]) -> set[str]:
-    """The sails an order's subjects are, or are lines of, or are the yards of."""
-    out: set[str] = set()
-    for pid in ids:
-        part = ship.parts.get(pid)
-        if part is not None and not isinstance(part, (Sail, Spar)):
-            part = ship.parts.get(getattr(part, "of", None) or "")
-        if isinstance(part, Spar):
-            part = ship.sail_of(part)
-        if isinstance(part, Sail):
-            out.add(part.id)
-    return out
-
-
-def leave_off_for_an_order(
-    ship: Ship, before: dict[str, Any] | None, helm: bool, named: Iterable[str] = ()
-) -> str:
-    """An order carried out while her head is cast (`cast_marks` read before it): where it took
-    the helm (`helm`, or her helm changed) or worked a sail the cast holds (named among its
-    subjects, `named`, or its trim, its lines or its yard changed), the cast is left off as a
-    seaman leaves it off for an officer's order. The sails the order did not touch are given
-    back the trims they had as she began to cast, her helm her course again unless the order
-    took it, and what the order did stands. The reader's finding on 06b65dd: `steer west` was
-    answered and the cast kept the helm; `haul aft the mizen sheet` was answered as done, and
-    at 491 s the cast put the mizen back to its trim from before the cast. The words, said
-    before the order's own answer: "Left off casting her head; the jib and the fore staysail as
-    before she was cast." Empty, touching nothing, where the order touched neither, or the cast
-    is gone (left off by the work the order began, `leave_off_lateen_cast`)."""
-    cast = ship.extra.get(LATEEN_CAST)
-    after = cast_marks(ship)
-    if before is None or after is None or not isinstance(cast, dict):
-        return ""
-    ordered = {i for i, mark in before["sails"].items() if after["sails"].get(i) != mark}
-    ordered |= _sails_named(ship, named) & set(cast["sheets"])
-    helm = helm or after["helm"] != before["helm"]
-    if not helm and not ordered:
-        return ""
-    for i in ordered:
-        del cast["sheets"][i]  # the order's now, as it left it
-    rest = [ship.sails[i] for i in list(cast["sheets"]) if i in ship.sails]
-    given = [sl for sl in rest if sl.is_set]
-    _give_back(ship, cast, rest)
-    ship.extra.pop(LATEEN_CAST, None)
-    if not helm and cast.get("course") is not None:
-        ship.dyn.helm_mode = HelmMode.HEADING
-        ship.dyn.target_heading = float(cast["course"])
-        ship.dyn.target_rudder = 0.0
-    if given:
-        return f"Left off casting her head; {names_of_sails(ship, given)} as before she was cast."
-    return "Left off casting her head."
 
 
 def leave_off_lateen_cast(ship: Ship, runner: Any) -> bool:
