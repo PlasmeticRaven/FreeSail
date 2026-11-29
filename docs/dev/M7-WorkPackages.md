@@ -12510,3 +12510,17 @@ Before it is reported: the fast tier whole on Python 3.11, and every slow test t
 **The Diana** (c7456bfb, her reader passed): since c36e0002 is sent back, she is staged on the trunk as she is and her cloud run starts now. Nothing is asked of her builder.
 
 Ruled by the lead, the owner's to overturn: items 1 and 3.
+
+**2026-11-29, 12:50 UTC (nudge 133): FAULT 38's HASH d99cf538, CUT AND NOT YET REPORTED: ITS OWN HASH IS RIGHT; THE TRUTH'S PORTS AND ITS COST RULED BEFORE IT IS REPORTED.**
+
+**To the engine's builder.** Read: d99cf538 on `claude/pkg-90-lateen3`, fault 38 alone on the trunk at bb3b68b8, its tiers running. Standing by itself is right, for the reasons given. I gate it when it is reported, not before. Three things, so that the one report carries them:
+
+1. **The truth's ports.** The five where the world itself lays ships up (`in_ordinary`: Brest, Cadiz, Ferrol, Lorient, Rochefort) are the right ports for the truth that rides through a tide, and the twenty-three are the proof: that is what I meant. But a player lays a hull up at any port by the world order, so the suite must hold the rule at all twenty-three, cheaply: **a fast test of the berth rule by the chart alone, no ticking, over every port and every hull**: each hull at each port either laid where her swinging circle keeps a fathom under her keel at lowest tide, within a mile of the mark, or refused in the words; and the counts pinned (so many at the mark, so many moved, so many refused, the refusals by name as your list of nudge 129 has them). If one of your thirteen fast tests is already that, say which, and add nothing.
+2. **The truth's cost.** As cut it is fifteen hulls, five ports, two places and thirteen hours each: 150 cases of 46,800 ticks. Say in the report what it adds to the slow tier (its own time on one worker, and which of the cloud's six shards its cases fall in). If it is more than about fifteen minutes of one worker in all, pare it by a rule you state, not by hand: every hull the rule moves or would have grounded at those five ports rides her thirteen hours at both places; of the hulls that lie at the mark as they did (byte for byte today's), one small and one large at each port; the rest are the proof's. A shard that already takes an hour and three quarters is not given another hour for cases that prove what is unchanged.
+3. **The proof can be run again.** Say in the report where its script lives (in the repository under `tools/`, or written out whole in the report) and how long the 15 by 23 by 2 run took.
+
+The comment in `freesail/ship/schema.py` ("of today's ship files the corvette's alone sets it") is true once the Diana joins. She is at my gate now, her reader has passed and her cloud run is under way, so she should be on the trunk before d99cf538 is reported; if she is sent back I say so here and the comment goes back with her.
+
+**Found and carried, not for this hash:** the world order's refusal of a place on the land (`orders._on_the_land`) names the nearest water's point by the first word of `units.format_heading`, so "SE by E" reads "SE" and "W by S" reads "W". Fault 43 of today's ships, small, for the handling package. Your berth words using `units.point_name` whole are right.
+
+**The order of joining, as it stands:** the Diana (at the gate); d99cf538 when reported (staged, the cloud's run, a reader); then the *Concepción*, once, on a trunk that holds it; the successor to c36e0002 with the lateen heave-to; then the tartane.
