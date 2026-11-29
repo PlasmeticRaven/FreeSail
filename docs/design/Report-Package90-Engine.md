@@ -3942,3 +3942,80 @@ Nudge 123's sorting is received, and nothing is built from it:
 - truth 7-685 in 25 and 30 kn is the tartane's band.
 
 I wait for the lead's list.
+
+## Fault 38 surveyed on today's code, before the cut: two things the berth cannot answer, put to the lead (nudges 125 and 127; 2026-11-29, 11:15 UTC)
+
+**Nothing is cut.** c36e000 has not yet joined: the trunk is at 3f8cf6f9, and `…/pkg-90` at eeef8a52. Its `freesail/` and `data/` are the same as eeef8a5's, so this survey on eeef8a5 reads today's game. Nudge 127's comment (`freesail/ship/schema.py`, at `slack_in_stays`) is noted for the hash.
+
+The survey:
+- **Ports:** the 23 of the four regions where the world lays ships up:
+  - channel-west: Brest, Dartmouth, Falmouth, Morlaix, Plymouth, Roscoff, St Mary's, Torbay;
+  - biscay-north: La Rochelle, Le Palais, Lorient, Paimboeuf, Rochefort;
+  - biscay-south: Corunna, Ferrol, Royan, Santander, Vigo;
+  - portugal: Cadiz, Lagos, Lisbon, Oporto, Setúbal.
+- **Each run:** each hull is laid in ordinary by the world order, and at the anchorage by the far order with her far captain taken off, as the old test lays her. She is taken up by `command.take_up` and followed minute by minute for 13 h.
+- **State:** 126 of the 690 runs are in: Brest and Ferrol whole, Falmouth and Rochefort but two each, Plymouth and Lorient begun. What follows is from those and from the chart.
+- **Today's grounding, as the lead measured it:** at Falmouth the razee, the 64, the 74 and the three-decker take the ground aft 2 to 3 minutes after the take-up, as they drop back toward the bank. They lie aground 155 to 453 minutes of the 13 h, in ordinary and at the anchorage alike. At Rochefort the three-decker grounds. No other hull has grounded so far.
+
+### 1. The proof's "under 0.1 m/s at every minute" fails on hulls that are afloat and brought up
+
+- **At Brest and Falmouth, every hull that stays afloat has way over the ground of 0.1 m/s and more after she has settled:**
+  - all 30 of Brest's runs, 50 to 127 minutes each, at up to 0.94 m/s;
+  - all 20 of Falmouth's runs afloat, 81 to 255 minutes each, at up to 0.97 m/s;
+  - Plymouth's first 9 runs, each.
+  - Each had one anchor down and brought up throughout, and has no line of dragging in her log.
+  - At Ferrol no run of 30 has any minute over 0.1. At Rochefort 6 of 28 have, 22 minutes in all, at up to 0.51 m/s.
+- **What she does** (the brig in ordinary at Falmouth, through four hours of the ebb):
+  - The wind is SW and the ebb sets S at 0.3 to 0.48 m/s.
+  - Her cable falls slack: her hawse comes in to 48 to 62 m from the ground, on 72.9 m of scope.
+  - She runs up across her circle at up to 0.87 m/s through the water, comes to her cable's end, and is spun round: her head goes through 360° in about 20 minutes, again and again.
+- **The cause is the cable, not the berth.** `freesail/physics/anchor.py`'s `cable_forces` pulls only once the cable is straight beyond its scope, and there is no weight in it. So inside her circle nothing holds her head to wind or tide. A hemp cable's weight in the water would pull her back well before it came straight.
+- **Not the take-up's.** The old test's own world sheers the same way: the player's cutter, brought to her best bower in Carrick Road by the let-go evolution and followed 12 h, has 138 minutes of 0.1 m/s and more after she settles, up to 1.03 m/s. So it is every ship riding at a single anchor in a tideway.
+- **Not the helm.** At the take-up the helm goes on steering her to the course the waking gave it, and the rudder hunts to ±35°. (`laid_at_her_anchor` leaves the helm's mode as it was; the come-to-anchor evolution puts the helm amidships when she is brought up.) With the helm put amidships the sheer is the same. Minutes of 0.1 m/s and more, helm amidships against as taken up today:
+  - the brig at Falmouth, 244 against 251;
+  - the bilander at Falmouth, 262 against 81;
+  - the brig at Brest, 66 against 89;
+  - the bilander at Brest, 40 against 62.
+- **I stop on it.** The mend wants `freesail/physics/anchor.py`, and neither my §7.1 row nor the card names it. For the lead:
+  - **(a)** open `anchor.py` to the engine to give the cable its weight in the water. That would move every ship riding at an anchor in every scene, with every recorded passage and pin that rides at one, each to be declared;
+  - **(b)** or read the proof's way as what the berth answers: never aground; one anchor down, its ground fixed once it has bitten (no drag); her hawse within her scope of it. The sheer would then be carried as a fault of its own.
+- **Also asked:** I read "once she has dropped back" as from the minute her way has been under 0.1 m/s ten minutes together. As she first comes to her cable's end she surges, at up to 0.93 m/s. At Brest, Falmouth, Ferrol and Rochefort she settles within 9 minutes; at Plymouth one run does not settle for 161.
+
+### 2. The seaman's berth moves smaller hulls at eight ports
+
+I read "the berth chosen by her draught" with the game's own anchoring rules: a fathom under her keel where she lies at the lowest of the tide (`UNDER_KEEL_AT_LOW_M`), and afloat at the lowest of the tide over her swinging circle (`_scope_warning`'s circle, her cable along the ground plus her length, the scope veered at the highest tide). A charted danger in the circle fails it; the nearest such point to the anchorage point is taken. On the chart alone:
+
+- **The razee, the 64 and the 74 stay at the anchorage point at 12 ports:** Brest, Plymouth, St Mary's, Torbay, Le Palais, Corunna, Ferrol, Royan, Vigo, Cadiz, Lagos and Setúbal.
+  - They move at nine: Dartmouth 861 to 1,503 m; Falmouth 176 to 181; Morlaix 105; Roscoff 345; La Rochelle 87 to 134; Lorient 81 to 101; Rochefort 235 to 1,040; Lisbon 135 to 138; Oporto 659 to 715.
+  - At Paimboeuf and Santander there is no berth for them within a mile.
+  - The three-decker goes with them, and moves at Corunna too (30 m).
+- **Smaller hulls move too, at eight ports:**
+  - **Falmouth:** the corvette 21 m and the frigate 134 m.
+  - **Lorient:** the frigate 42 m. This is the frigate France's business lays up there, so it moves every world with France's business.
+  - **Morlaix:** seven hulls, 15 to 60 m.
+  - **Dartmouth:** eight hulls, 45 to 819 m.
+  - **Paimboeuf:** nine hulls, 30 to 825 m.
+  - **Santander:** eight hulls, 30 to 351 m.
+  - **Oporto:** eleven hulls, 425 to 618 m. Its anchorage point is in 2.2 m at the chart's datum.
+  - **Lisbon:** every hull, the boats with them, 30 to 150 m. Its point, in 13.2 m, has the chart's land 15 m to the north of it; written to a tenth of a minute it is on the land, and the world order refuses it.
+- **Your "every smaller hull byte for byte"** can hold only where the point serves them. At these eight ports it does not, by the chart. To rule:
+  - **(a)** the seaman's rule as above, each hull it moves declared old beside new;
+  - **(b)** or a rule that moves only the razee, the 64, the 74 and the three-decker. That would leave smaller hulls on ground the chart says will not float them at low water (Oporto, Paimboeuf, Santander), so I do not offer it as mine.
+- **The anchorage has no extent in the files** (the anchorage features carry none, and the port's file only its point). The search radius is judgement:
+  - within a mile: the razee, the 64, the 74 and the three-decker have no berth at Paimboeuf and Santander;
+  - within half a mile: none either for the 74 and the three-decker at Dartmouth, nor for the 64, the 74 and the three-decker at Rochefort.
+  - There the order would be refused in words. Which radius, or another?
+
+### 3. The hulls and the harness
+
+- **The proof is of fifteen hulls, not twenty:** the fourteen ships of today's and the *Concepción*. The five boats cannot be laid up or taken up: `command.take_up` refuses a boat ("… is a boat; go aboard the ship you take command of"), and no world order puts a boat on the sea as a ship (`DESCRIPTIONS` names none). The old test also runs over these fourteen (fifteen once she joins). Is a proof of a boat at her own grapnel wanted, or is fifteen the lead's twenty?
+- **The harness's first run was wrong, and is not used.** I had given each hull "bound for" the anchorage's coordinates. A passage to a point, unlike one to a port, is sailed again when the tide serves (`captains.py`, the in-port business). So every hull weighed about six hours after the take-up. The runs now give her "bound for" the port, as the old test does.
+  - At Lorient and Vigo the port's own plan from the anchorage crosses the land ("Lark's plan crosses the land on the leg to 47 38.8 N 3 23.3 W"). There the survey ends her voyage itself after the take-up, and the record says so.
+  - Positions are written to a thousandth of a minute.
+
+### For the lead
+- **Rule on the way at single anchor (1):** open `freesail/physics/anchor.py` for the cable's weight, or the proof's way read as no drag and within scope.
+- **Rule on the berth (2):** the seaman's rule and its smaller hulls, and the radius of "the port's anchorage".
+- **Say on the boats (3).**
+- **And the helm at the take-up:** say whether it should be left amidships, as the evolution leaves it brought up. That moves every hull's minutes after a take-up, and the berth does not need it.
+- The whole survey (690 runs) is in by about 14:45 UTC and follows under its own heading. I cut when c36e000 has joined or been sent back, as the nudge says.
