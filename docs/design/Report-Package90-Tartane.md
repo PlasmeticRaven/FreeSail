@@ -137,6 +137,15 @@ passed. Truth 7-800 passed in both runs. One harbour test failed in the base, an
 on the head; it is not mine. By nudge 113, 7-687 waits on a small engine hash after 06b65dd5. My
 hash waits on those two engine hashes.
 
+**The lead's nudges 115 to 117 (§25).** Kept full and by, `tack ship` takes her in every wind
+from 8 to 35 kn, on both tacks and both hands. §23.4's refusal in 22 kn is corrected: she lay on
+the scenario's compass course with her sheets hauled flat by a trim made while she was luffed,
+and the check reads her trim, for her file carries no close-hauled angle. With the check lifted
+in a scratch copy she stays from there in 687 s, against 681 s luffed a point first.
+`put her about` wears her in 25 kn by A1c's rule, though she can stay there. The lead sorts the
+refusal as a fault of today's ships, not owed before my file. Her section in the primer's
+chapter 28 is written.
+
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
 merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202e3e57, and
@@ -162,6 +171,7 @@ Nothing was rebased or forced.
 | the lead's nudge 108, items 1, 2 and 4: her tréou's name, 7-683's bands, 7-689 pinned (§23) | `946c3cfaae1325c3a19a6f37525b4cde38cdb419` | `tools/ships/tartane.py`; her two ship files (generated); `tests/test_tartane.py`; `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
 | the merge of `…/pkg-90` at 0f0fdf31 (§24) | `496e8f5754ed39616a1d7da16ce2e4c0de8b84d6` | one conflict, `tests/test_view_geometry.py` |
 | her beak's root, and her boat in the tow guard (§24) | `8c83da63d0f3c198583cfb23d2dc9e998ce84f22` | `tests/test_view_geometry.py`; `docs/dev/TuningNotes.md` |
+| her section in the primer's chapter 28 (§25) | `2dda766799340333bd7445daf059fa5ddb79bf59` | `docs/primer/28-the-ships.md` (widened to me, the lead's nudge 115) |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -2031,7 +2041,8 @@ over each second's load:
 - **On the bad hand in 12 kn**, after `tack ship and leave the lateens` (tacked at 124 s), the
   board of 1,800 s: no part over 0.149 of its rating (the mizen yard). That is inside the design's
   fifth.
-- **`tack ship` in 22 kn is refused.** By the wind on the starboard tack at 67.8 degrees off, it
+- **`tack ship` in 22 kn is refused** (corrected in §25.1: she lay on a compass course, her sheets
+  flat, not full and by). By the wind on the starboard tack at 67.8 degrees off, it
   answers "She is not close-hauled; bring her by the wind before going about." That is
   `tack.yaml`'s check: her apparent wind within 10 degrees of `close_hauled_apparent_angle`. In 15
   kn it passes, and in 25 kn `put her about` wears her (7-683). So T-9's "her own tack in 22 knots
@@ -2236,3 +2247,309 @@ My hash waits on two engine hashes: 06b65dd5 joining the trunk, and the small on
 - at my live look, with the owner: the frame's empty water astern while her boat is away, and
   the 28%;
 - then `…/pkg-90` merged again, the fast tier against its base, and her hash.
+
+## 25. The lead's nudges 115 to 117: `tack ship` by the wind, and her section in the primer
+
+The coordinating session's message of nudge 115 (trunk 73c94d31): the lead has read §23 and §24
+as asked, and my strain measure settles the lead's question, with nothing carried for it. Two
+items:
+- **Item 1.** `tack ship` refused in 22 kn, while she lay by the wind at 67.8° off (§23.4), is
+  to be measured. The lead's principle: a ship kept full and by, by the order the primer
+  teaches, must be taken for close-hauled by `tack ship` in every wind she can carry plain sail
+  in.
+- **Item 2.** The primer's paragraph on her is widened to me.
+
+Nudge 116 (trunk e400d936) gives the owner's words to the lead: "intuitively, I would manually
+steer her upwind a bit and then call tack, but that is a bit inefficient and requires forcing
+through the refusal which not everyone might do. Perhaps the simpler solution, which might be
+incorrect, would be to remove the refusal, but that does depend on whether she would make the
+tack if the refusal were removed and the tack made regardless." So nudge 116 asks of item 1's
+measure:
+- (a) the tack with the check lifted, in a scratch copy;
+- `tack ship to <course>`;
+- `put her about` in 25 kn.
+
+Nudge 117 then gives the engine's measure of the refusal on today's ships and the lead's
+sorting of it (§25.4).
+
+| What | Commit | Files |
+|---|---|---|
+| her section in the primer (item 2) | `2dda766799340333bd7445daf059fa5ddb79bf59` | `docs/primer/28-the-ships.md` (widened to me, the lead's nudge 115) |
+| this section | the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
+
+**In short:**
+- **Kept full and by, `tack ship` takes her in every wind from 8 to 35 kn,** on both tacks and
+  both hands. So the lead's principle holds for her.
+- **§23.4's refusal is corrected.** She was not lying full and by there. She was on the
+  scenario's compass course, six points off, with her sheets hauled flat by a trim made while she
+  was luffed.
+- **With the check lifted she stays from that state** in 687 s, against 681 s from full and by.
+- **Her file carries no close-hauled angle;** the check reads her trim. The lead sorts the
+  refusal as a fault of today's ships, not owed before my file (nudge 117).
+- **`put her about` wears her in 25 kn by A1c's rule, not because she cannot stay:** ordered to
+  tack there, she stays.
+
+### 25.1 The cause: a compass course and flat sheets (§23.4 corrected)
+
+**Old (§23.4):** "By the wind on the starboard tack at 67.8 degrees off, it answers 'She is not
+close-hauled; bring her by the wind before going about.' ... So T-9's 'her own tack in 22 knots
+strains nothing' cannot be measured by that road."
+
+**New:** she was not lying full and by. The probe's start is the truths' own. Seed 7, from 5 kn
+of way: `set plain sail` and `brace sharp up` on the scenario's course, six points off (292.5°),
+held by compass. `trim sails` is ordered from 1,800 s, every 120 s. Two things made the refusal:
+- **While her sail goes up untrimmed, in 22 kn she cannot hold that course.** From 720 s she
+  swings between 23° and 74° off the wind at about a knot.
+- **The settle's trims read the wind as it then lay:** 62°, 29°, 52°, 33° and 22° on her bow. At
+  1,999 s she is aback with no way on. The last trim left her sheets 8° to 20° off the
+  centreline. Her great lateen stood at 8°, where it trims to 28° in every other wind from 15 to
+  25 kn, and the jib at 15°, where it is 24° to 25°.
+
+**Her `close_hauled_apparent_angle` is no figure of her file.** It is the engine's `luff_angle`
+(`physics/sails.py`) plus 5°. That is the area-weighted mean of her drawing sails' own luffs,
+each read from its chord as trimmed, every substep. Trimmed for the wind she has, her mean luff
+is 44.4° to 47.8° and the check's target 49.4° to 52.8°. With her sheets that flat, the mean
+luff is 36.1° and the target 41.1°. Back on the course, her wind at 54.7° is 13.6° outside the
+target, and the check allows 10°.
+
+**The yaw while her sail goes up,** measured on the same settle without its trims, 600 to
+1,800 s from the order:
+
+| Wind | 15 kn | 18 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 28 | 30 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| her head off the wind, least to most | 64° to 70° | 57° to 68° | 40° to 68° | 49° to 68° | 35° to 74° | 27° to 79° | 35° to 82° | 42° to 87° | 42° to 85° | 26° to 86° | 36° to 86° |
+
+- Her way in those swings runs from 0.6 kn to 5 kn.
+- Today's brig does the same on that road: 40° to 69° in 22 and in 25 kn. So does the bilander:
+  46° to 105°. The cutter holds within 8° and the lugger within 1°.
+- So the swing belongs to the road, a compass course held while sail goes up with no trim, and
+  not to her alone.
+- Whether the trims then leave her sheets flat depends on the moment each is made. In 22 kn they
+  did. In 23 kn only her mizen was left flat, at 17°. In the other winds none was.
+
+### 25.2 What lying by the wind gives her (item 1's table)
+
+The same start, then three states:
+- her start, on the starboard tack and the good hand;
+- worn (`wear ship`), the good hand;
+- worn and left (`wear ship and leave the lateens`), the bad hand.
+
+On each state, three roads in turn, each for 420 s, with the means of the last 120 s:
+- **A course by the wind:** the course the helm is left on, six points off. That is the
+  scenario's course, or a wear's, which ends by steering it (chapter 5); `steer` six points gives
+  the same figures. In the engine the order `full and by` and the helm keeping her full are one
+  mode (`HelmMode.FULL_AND_BY`), so this course is the helm's own keeping.
+- **`keep her full`:** the primer's order (chapter 2).
+- **Trimmed and kept full:** `keep her full`, with `trim sails` four times, two minutes apart.
+
+The larboard start gives every figure the same to the tenth, mirrored. Each cell reads her
+head's angle off the true wind, her apparent wind's, her way in knots and her leeway in degrees.
+"Target" is `tack.yaml`'s on the course road (her mean luff and 5°); the check passes within 10°
+of it.
+
+| Wind | Her tack and hand | Target | A course six points off | `keep her full` | Trimmed and kept full |
+|---|---|---|---|---|---|
+| 8 kn | starboard, her start, the good hand | 50.8 | 67.5, 52.1, 2.16, 3.6 | 73.0, 55.0, 2.44, 3.1 | 83.5, 60.8, 2.90, 2.2 |
+| 8 kn | larboard, worn, the good hand | 49.9 | 67.5, 51.3, 2.30, 3.6 | 74.3, 54.3, 2.73, 2.9 | 83.5, 60.8, 2.90, 2.2 |
+| 8 kn | larboard, worn and left, the bad hand | 49.4 | 67.5, 52.2, 2.14, 3.8 | 70.5, 53.6, 2.34, 3.4 | the bad-hand trim (§25.3) |
+| 15 kn | starboard, her start, the good hand | 51.1 | 67.5, 52.3, 3.99, 3.7 | 73.1, 55.3, 4.52, 3.2 | 82.4, 60.8, 5.20, 2.4 |
+| 15 kn | larboard, worn, the good hand | 50.0 | 67.5, 51.4, 4.25, 3.7 | 73.7, 54.4, 4.95, 3.1 | 82.0, 60.5, 5.19, 2.4 |
+| 15 kn | larboard, worn and left, the bad hand | 49.5 | 67.5, 52.3, 3.96, 3.9 | 70.3, 53.6, 4.30, 3.5 | the bad-hand trim (§25.3) |
+| 22 kn | starboard, her start, the good hand | 41.1 | 67.5, 54.7, 4.69, 6.3: **refused** | 54.8, 44.8, 4.01, 8.0 | 77.0, 58.5, 6.68, 3.0 |
+| 22 kn | larboard, worn, the good hand | 52.8 | 67.5, 52.8, 5.61, 4.1 | 75.9, 57.1, 6.84, 3.2 | 80.2, 60.6, 6.95, 2.8 |
+| 22 kn | larboard, worn and left, the bad hand | 52.0 | 67.5, 53.4, 5.32, 4.2 | 72.8, 56.2, 6.11, 3.6 | the bad-hand trim (§25.3) |
+| 25 kn | starboard, her start, the good hand | 51.3 | 67.5, 52.9, 6.30, 4.1 | 71.6, 55.5, 6.81, 3.7 | 78.5, 60.0, 7.46, 3.1 |
+| 25 kn | larboard, worn, the good hand | 50.4 | 67.5, 52.3, 6.62, 4.1 | 71.7, 54.6, 7.23, 3.8 | 78.3, 59.9, 7.42, 3.1 |
+| 25 kn | larboard, worn and left, the bad hand | 49.8 | 67.5, 53.0, 6.25, 4.2 | 69.2, 53.9, 6.51, 4.1 | the bad-hand trim (§25.3) |
+
+- **The check passes in every cell but one,** every second of the 120: 22 kn, her start, on the
+  course (§25.1).
+- **The scan, wind by wind from 8 to 35 kn,** on her start and on her worn and left. Kept full,
+  the check passes every second in all 28 winds, on the good hand and the bad. On the course it
+  passes in all but 22 kn at her start. `tack ship` was ordered at the end of each start's run and
+  taken in every wind.
+- **The wind at which `tack ship` first refuses her:**
+  - kept full and by: none, from 8 to 35 kn;
+  - on the six-point course after the settle: 22 kn alone, from the settle's flat sheets.
+- **Kept full, she lies 70° to 74° off the true wind at 54° to 56° apparent** (68° to 73° on the
+  bad hand). The exception is 22 kn at her start: there, with the settle's flat sheets, she lies
+  up to 54.8°.
+- **Trimmed again and kept full, she lies 75° to 84° off, at 58° to 61° apparent,** and the
+  target is 54° to 56°. The trim eases her sheets for the wind she then has, and the helm keeps
+  her 8° outside the luff they give. The engine's helm and trim do this, not her file. I report it
+  beside the primer's frigate, which "before the mark ... lay 76° from the wind" (chapter 2).
+
+### 25.3 Found with it: `trim sails` on the bad hand
+
+On the bad hand, the trimmed road takes her aback and round. Over the 28 winds from 8 to 35 kn:
+- in 23 she ends on the other tack, her lateens on its good hand, and in 1 with them mixed;
+- `tack ship`, ordered at that road's end, is refused in 4 (25, 27, 30 and 33 kn), where she lay
+  aback or across the wind.
+
+This is §22's finding and 7-684's measure ("trimmed every two minutes on the bad hand ... she is
+taken aback three times in fifteen minutes"). It is the bad-hand trim, which 06b65dd5 carries
+(nudge 113). Nothing of mine moved, and the table's bad-hand rows give the roads that do not
+trim.
+
+### 25.4 Hers, the check's, or today's
+
+- **Not her file's.** Her file carries no close-hauled angle. The check reads her luff from her
+  trim. Trimmed for the wind, that puts her target at 49° to 53°, and on every road she lies
+  within ten degrees of it.
+- **The check, for a ship kept full and by: it takes her in every wind she carries plain sail
+  in.** It refuses a ship steered by compass whose sheets were trimmed for a wind further
+  forward, for it reads her trim and not her heading against how she lies. Whether that is a
+  fault is the lead's and the engine's to judge. Read so, any ship whose luff the check reads from
+  sails trimmed flat would be refused the same way.
+- **Today's ships.** The engine is asked about today's nineteen. Beside that, I ran two of today's
+  on the same start and roads in 22 and 25 kn:
+  - the bilander passes on every road, and `tack ship` takes her;
+  - the brig ends the settle 41° off the wind at 1.2 to 1.4 kn on every road. `tack ship` refuses
+    her by the tack's other clause, "She has not way enough on her to stay". That is reported for
+    the engine, not mended.
+- **The lead's sorting (nudge 117).** The engine's measure found that, steered by a course some
+  68° off, the check also refuses the cutter, the lugger, the hermaphrodite brig and both
+  schooners. With it lifted, every refused start tacked and none missed stays. The lead sorts it
+  as a fault of today's ships, not mine and not owed before my file, and puts the choice of mend
+  to the owner, for every ship. My figures above agree: the check reads her sheets, not her head.
+  My runs of the cutter and the lugger measured only their swing while sail goes up (§25.1), not
+  the check.
+- **T-9's clause stays unwritten** until the owner's choice is built.
+
+### 25.5 The owner's question: the tack with the check lifted (nudge 116, (a))
+
+The scratch copy: a worktree at 217033e, never committed and removed after. The close-hauled
+clause was taken out of `data/evolutions/tack.yaml` line 37, and the way clause kept. In 22 kn,
+from §25.1's state:
+
+| How she lay when ordered | The tree as committed | Lifted | Her head through the wind | Most sternway | Tacked | Greatest load over rating |
+|---|---|---|---|---|---|---|
+| on the course, her sheets flat (67.5° off, 54.7° apparent, 4.7 kn) | refused | stays | 35 s | 1.39 kn | 687 s | 0.48, the mizen yard |
+| kept full for 7 minutes (54.8°, 44.8°, 4.0 kn) | taken | the same | 28 s | 1.09 kn | 681 s | 0.49, the mizen yard |
+| luffed a point by hand (`come up`, then 60 s), the check then passing | taken | the same | 29 s | 1.16 kn | 681 s | 0.49, the mizen yard |
+| trimmed and kept full (74.4°, 56.8°, 6.4 kn) | taken | the same | 27 s | 0.07 kn | 680 s | 0.72, the great yard |
+
+- **She stays from every road,** and from the one the check refuses as well, once it is lifted.
+- **From the course with her sheets flat** she is 6 s later through the wind than luffed a point
+  first, with 0.2 kn more sternway, and tacked 6 s later.
+- **The owner's "steer her upwind a bit and then call tack"** is one point here, 61 s of
+  steering, and the tack then runs as it does from full and by.
+- **No part passes 0.72 of its rating, and no strain line is said.** For the base, in 15 kn from
+  full and by: through at 35 s with no sternway, tacked in 601 s (7-683's), the greatest load
+  0.34.
+
+### 25.6 `tack ship to <course>`, and `put her about`
+
+**`tack ship to <course>`.** The engine has no such form. `tack ship to ENE` answers
+"'tack ship' was understood, but a heading belongs with 'steer'." The tack with a course is
+`steer` on a course of the other tack (chapter 2's table: "nearer the wind than six points, on
+the other tack: put about or worn for that tack"). Its tack carries `course_deg`, which the
+check's second half lets through. In 22 kn, from §25.1's state, `steer ENE` runs so:
+- 0 s: "ENE (68°) lies across the wind's eye from her head; she is put about for it. All hands
+  about ship."
+- 1 s: "Luff up and brace up: she is brought by the wind to go about."
+- 67 s: "Ready about ...".
+- 99 s: her head through the wind, with 1.70 kn of sternway at most.
+- 750 s: "Tacked; braced up on the larboard tack, heading ENE (68°), the course ordered."
+- The greatest load is 0.48, the mizen yard.
+
+So the course's road is the owner's own way, built: it brings her by the wind first, then tacks.
+
+**`put her about` in 22 kn,** from the same state, is refused in the same words: "She is not
+close-hauled; bring her by the wind before going about." At 22.0 kn the mean wind is not over
+`LATEEN_TACK_KN`, so the choice is the tack, and the tack's check refuses it. It is the same
+refusal by another road.
+
+**`put her about` in 25 kn wears her, rightly, by A1c's rule. It is neither the refusal nor a
+ship that cannot stay.**
+- **The wear:** "Put about: wearing, the wind 25 knots: a lateen is not put in stays in a strong
+  wind." Worn in 636 s, the time 7-683 pins; the wear has no close-hauled check.
+- **She can stay there.** `tack ship` is obeyed with A1c's warning: "The wind 25 knots: a
+  lateen is not put in stays in a strong wind; she is put in stays as ordered." From the course,
+  kept full and trimmed alike, she stays: her head through at 25 s, 0.08 to 0.44 kn of sternway,
+  tacked at 720 to 722 s. The great yard reaches 0.91 of its rating as her head goes through, and
+  no strain line is said.
+- **So the wear is the lead's ruling A1c,** of 2026-11-18, on Forfait 1788 p. 119: taken aback,
+  her lateens cost the masts or the yards. `steer ENE` in 25 kn wears her by the same rule.
+
+### 25.7 Her section in the primer (item 2)
+
+`2dda766` writes her into `docs/primer/28-the-ships.md`, as the Diana's builder wrote hers, and
+nothing in any other chapter:
+- her two rows in the list;
+- her name in the chapter's opening sentence;
+- her section, "The tartanes", with a console line.
+
+It covers, each figure her measure on this tree:
+- **What she is:** Forfait's *Humble* on Chapman's plate, her rig, her ten and the
+  guarda-costa's thirty-four and guns, and the tops' words.
+- **Her lateens:**
+  - shifted round their masts in going about, the trader's ten one after the other and the
+    guarda-costa's thirty-four together;
+  - her tack in about ten minutes in 15 kn and her wear in nine, the guarda-costa's tack in six
+    (7-683);
+  - worn over 22 kn, with the warning's line.
+- **The bad hand:**
+  - 3.96 kn against 4.19 by the wind in 15 kn, and `shift the mainsail` in some nine minutes
+    (7-684);
+  - the seaman's choice: on a short board, stand on upon the bad hand, and the next tack, left,
+    puts the lateens on the good hand again without a shift. Measured: tacked twice leaving them,
+    both lateens are on the good hand;
+  - `leave the lateens in stays` and `shift the lateens in going about`, with her practice's
+    line.
+- **The tréou**, with its accent, "a square sail set flying in a blow" (Falconer 1780, TREOU):
+  - set in the mainsail's stead, with its line;
+  - 4.6 kn under it before 15 kn against 4.3 under plain sail (7-688);
+  - `set the tréou` with the accent checked at the prompt.
+- **Her boat:**
+  - towed astern on its painter, and its reading;
+  - its words when towed too fast;
+  - `go to the boat` refused with way on, in its words, and veered astern again.
+
+Each order and line was checked at the prompt on this tree, and the primer's tests and the tests
+that read it pass (§25.10). No `orders` fence was added: her file is not among
+`tests/test_primer.py`'s ships, which is not in my row. Her section's order blocks are plain, as
+chapter 26's are.
+
+**A correction to `2dda766`'s message:** it names "her truths 7-683, 7-684 and 7-686" where the
+tréou's is 7-688. 7-686 waits on A8. The message stands, for nothing is rebased or forced; this is
+its correction.
+
+### 25.8 The lead's nudge 118: truth 7-800's mend on the trunk
+
+Package 130's mend of truth 7-800 is on the trunk at 8b15d672: the truth's game now runs in a
+fresh process. `…/pkg-90` is at 106308c5, carrying it. I have not merged it now. The merge for my
+hash comes after the two engine hashes (§24.8), and the mend comes with it. Truth 7-800 passed in
+both of my whole fast tiers on 496e8f5 and 8c83da6 (§24.6), and in this section's (§25.10).
+
+The one red on the repository's push check, `tests/test_mends_126.py::test_truth_7_778...`, is
+package 126's, on the newer Linux and on Windows. In my container both its cases passed in each of
+my whole fast tiers since §22 (on c228bda, 946c3cf, 496e8f5 and 8c83da6), and in §25.10's.
+
+### 25.9 What the owed list keeps, for her hash
+
+As §24.8, with one line changed: T-9's tack in 22 knots waits on the owner's choice of mend for
+the check, for every ship (nudge 117), and its clause stays unwritten until that is built. It is
+not owed before my file.
+
+### 25.10 The tests
+
+- **The head, `2dda766`,** in §13.3's six chunks, with `tests/test_downloads.py` in the last,
+  compared test by test with 8c83da6's run (§24.6):
+  - **9,868 tests: 9,859 passed, none failed, 9 skipped and xfailed,** as on 8c83da6.
+  - 5 node ids left and 5 came: chapter 28's five `orders` blocks, each two lines lower for her
+    two rows in its table (lines 42, 50, 62, 71 and 83 now 44, 52, 64, 73 and 85). All pass.
+  - Her section's three blocks, a line of the log, a plain block of orders and a console line,
+    are not `orders` blocks, so no test runs them.
+  - No test that passed on 8c83da6 fails here.
+- **Before the commit,** the primer's readers alone:
+  - `tests/test_primer.py`, `tests/test_tartane.py` and `tests/test_helm_kind.py`: 1,202 passed;
+  - the agents', downloads', grammar book's, in-world, whole-lateen, parity, knowledge and
+    server tests: 575 passed, 1 xfailed.
+- **Truth 7-800** passed in the last chunk in 10.7 s (10.6 s on 8c83da6). **Truth 7-778's two
+  cases** passed: 59.6 s and 0.41 s (52.1 s and 0.39 s on 8c83da6). Nudge 118's red on the push
+  check did not show in mine.
+- **No ship file and no Python file changed** in 2dda766, so the generator's `cmp` and ruff
+  stand as §24.6 left them.
+- **Every file is LF only.** The primer is written a paragraph to a line, and my lines keep its
+  form. No line I added, and neither commit's message, names a model or its maker.
