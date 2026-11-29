@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 18:13 UTC (THE TRUNK CARRIES PACKAGE 129, merged at af670a32: each ships' builder merges the trunk in before the hash it reports; the push check on the Diana's merge green on both systems). Nudge number: 136.
+Latest note: 2026-11-29, 19:18 UTC (FAULT 38's proof read: no new berth rule for a walking anchor, the sixteen declared and shown no worse than the trunk, the truth's ceiling 25 m and the tool's 250 m; the successor's way out: the words follow how she lies, as the engine picks). Nudge number: 137.
