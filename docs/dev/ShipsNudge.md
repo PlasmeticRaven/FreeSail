@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 04:52 UTC (THE ENGINE'S HASH 06b65dd5 IS MERGED at 0fb6af8c on the lead's ruling over one finding on a lateen hull alone: an order that acts at once, given during a cast, is accepted and then undone; owed in the small hash, which may now be cut from the trunk, with the whole party at a lateen's halyard, the towed boat's errand, the doubled words, the yard trim and the cast's ten-minute watch). Nudge number: 119.
+Latest note: 2026-11-29, 14:39 UTC (THE DIANA'S slack_in_stays IS ON THE TRUNK, merged at ae27a6d7; the owner's word on `tack ship`: no change, fault 36 closed; the trunk's push check green on both systems). Nudge number: 134.
