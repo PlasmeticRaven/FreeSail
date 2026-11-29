@@ -6,21 +6,22 @@ Three faults of the game as it was, two found by the owner in their own play (th
 and 10 of 27 November), each reproduced first and pinned here as the game now has it; and the
 lead's findings on the first build of the package (c22aa834).
 
-- 7-790 (slow): a trader the business draws lying at the Havre's Little Road (three miles from
-  the Great Road) is in port by the world's own rule (`Ports.in_port_at`: within the port's
-  reach of its anchorage) and sails for Dover: her course out leaves out the anchorage she
-  lies at, and ends at Dover's. OLD: she weighed every minute of the day, laid her whole
-  passage afresh, found its first leg was to anchor in the Little Road, and lay there; the
-  next minute the same. And a smack bound home to the port she weighed from comes to in it.
-  OLD (c22aa834): every anchorage of that port was left out, and she ended her voyage off it.
-  The lead's findings on the second build (1cc954df), fast: the world's in-port rule is for a
-  ship who has arrived (her intent's port, or the one she lies in drawn for her voyage), not
-  for one come to for shelter on her way; the course out leaves out the anchorage she lies
-  at and it alone, on a laid list of legs; a passage laid again at sea heads on and not back
-  to the port she weighed from. And slow: a ship sheltering at Torbay weighs by the hour and
-  sails on for Portsmouth. OLD (1cc954df): in port at Torbay, a port's twelve hours waited out
-  whatever the weather; and (the trunk and 1cc954df) a passage laid again at sea began with the
-  track to sea of the port she weighed from, and she turned back to anchor in it.
+- 7-790 (slow): a trader the business draws lying at the Havre's Little Road (three miles from the
+  Great Road), her port of departure, is at anchor there as on the trunk, weighs after the hour,
+  and sails for Dover: her course out leaves out the anchorage she lies at, and ends at Dover's.
+  OLD: she weighed every minute of the day, laid her whole passage afresh, found its first leg was
+  to anchor in the Little Road, and lay there; the next minute the same. And a smack bound home to
+  the port she weighed from comes to in it. OLD (c22aa834): every anchorage of that port was left
+  out, and she ended her voyage off it. The lead's findings on the second build (1cc954df), fast:
+  the world's in-port rule is for a ship who has arrived (her intent's port; and, while she is in
+  port, the one she lies in), not for one come to for shelter on her way, nor (the lead's ruling
+  on e3561c8f) for one lying drawn or placed in the port she sails from; the course out leaves out
+  the anchorage she lies at and it alone, on a laid list of legs; a passage laid again at sea
+  heads on and not back to the port she weighed from, a reach and a half out as thirty miles. And
+  slow: a ship sheltering at Torbay weighs by the hour and sails on for Portsmouth. OLD
+  (1cc954df): in port at Torbay, a port's twelve hours waited out whatever the weather; and (the
+  trunk and 1cc954df) a passage laid again at sea began with the track to sea of the port she
+  weighed from, and she turned back to anchor in it.
 - 7-791 (slow): a weigh that leaves her riding at her anchor still doubles the wait before
   the next, from an hour to a day. OLD: every minute of daylight; c22aa834, every hour.
 - 7-792: a passage laid twice over the chart loads no tile the second time, and lays the
