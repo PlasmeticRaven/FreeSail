@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 10:37 UTC (THE DIANA'S HASH c7456bfb IS AT THE GATE, her reader on it; her cloud run follows the engine's small hash, with which she shares a docstring in scripts.py; the reader's road for the 12 kn trap is asked for; to the engine: the stale comment at freesail/ship/schema.py line 1189 with fault 38's hash). Nudge number: 127.
+Latest note: 2026-11-29, 11:09 UTC (FAULT 38's FOUR QUESTIONS RULED: anchor.py stays shut, the proof is never aground, bitten and within scope, the old test passing unmodified; a hull is moved only if she would take the ground where she is laid today, every hull that floats stays byte for byte; within a mile, refused in words where there is no berth, every changed hull and port of the shipped worlds listed first; fifteen is the twenty; the helm left. The sheer at a single anchor carried as a fault of today's and put to the owner). Nudge number: 128.
