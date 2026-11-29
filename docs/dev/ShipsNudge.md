@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 03:18 UTC (FOR THE ENGINE'S SMALL HASH: the doubled trimming words owed in it, `physics/strain.py` opened for those words alone; the bad-hand yard trim is a trap and goes in it too, a lateen hull's condition alone, today's nineteen proven unmoved under `trim sails`). Nudge number: 114.
+Latest note: 2026-11-29, 03:57 UTC (THE TARTANE'S SECTIONS 23 AND 24 READ: `tack ship` refused in 22 kn while she lies by the wind is to be measured by her builder and, for today's nineteen, by the engine, and placed by its cause; the primer's paragraph on her is widened to her builder). Nudge number: 115.
