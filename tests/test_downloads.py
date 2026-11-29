@@ -63,47 +63,25 @@ def _source_of(rel: str) -> str:
     return rel
 
 
-def _forget_what_the_game_has_read() -> None:
-    """Empty every `functools` cache in the game's modules already imported: a file another
-    test in this process has read (the primer's pages, the charts' tiles) is otherwise
-    served from memory, never opened again, and so never seen by the hook."""
-    for name, module in list(sys.modules.items()):
-        if name != "freesail" and not name.startswith("freesail."):
-            continue
-        for value in list(vars(module).values()):
-            clear = getattr(value, "cache_clear", None)
-            if callable(clear) and hasattr(value, "cache_info"):
-                clear()
-
-
-def test_truth_7_800_everything_the_game_opens_lies_in_what_the_downloads_ship(
-    tmp_path, monkeypatch
-):
-    """Truth 7-800 (package 130, item 5): with Python's audit hook on every file opened, the
-    server's app is started as `py -m freesail` starts it (the harbour, no game), the
-    harbour's page, state and catalogue asked, the catalogue's first game begun (*A first
-    passage*), its page, state and ship asked, a minute of its time run, a primer chapter
-    and the library's topics served, the harbour's chart asked, the game saved, and a
-    second game begun on the Channel's chart (*The tender*), a minute of it run and its
-    chart asked: every file opened under the repository but the tests' own lies in the
-    list the assembling script ships (`bundle.game_files`), and some of the charts' tiles
-    and the primer's pages were among them. The game's caches are emptied first, so that
-    what other tests in the same process read is read again here."""
-    pytest.importorskip("fastapi")
-    from own_page import PageClient
-
-    from freesail.core.world import Scenario, World
-    from freesail.ui.harbour import Harbour
-    from freesail.ui.server import Driver, create_app
-
+def _the_games_run(saves: Path) -> list[str]:
+    """Truth 7-800's run of the game, with Python's audit hook on every file opened: the
+    server's app started as `py -m freesail` starts it (the harbour, no game), the harbour's
+    page, state and catalogue asked, the catalogue's first game begun (*A first passage*),
+    its page, state and ship asked, a minute of its time run, a primer chapter and the
+    library's topics served, the harbour's chart asked, the game saved, and a second game
+    begun on the Channel's chart (*The tender*), a minute of it run and its chart asked.
+    Every file opened is returned. It is meant to run in a process of its own (`_truth_7_800`
+    starts one), where nothing of the game is yet imported or held in memory."""
     global _opened
-    monkeypatch.setenv("FREESAIL_SETTINGS", str(tmp_path / "settings.yaml"))
-    monkeypatch.chdir(ROOT)
-    saves = tmp_path / "saves"
     sys.addaudithook(_hook)  # once a process; it records only while _opened is a list
-    _forget_what_the_game_has_read()
     _opened = []
     try:
+        from own_page import PageClient
+
+        from freesail.core.world import Scenario, World
+        from freesail.ui.harbour import Harbour
+        from freesail.ui.server import Driver, create_app
+
         driver = Driver(World(seed=7, scenario=Scenario()))
         harbour = Harbour(driver, saves_dir=str(saves), started=False, game_url="http://x")
         app = create_app(driver, game="the downloads' truth", saves_dir=str(saves), harbour=harbour)
@@ -137,16 +115,85 @@ def test_truth_7_800_everything_the_game_opens_lies_in_what_the_downloads_ship(
             assert begun.status_code == 200, begun.text
             assert c.post("/api/driver", json={"action": "tick", "value": 60}).status_code == 200
             assert c.get("/api/chart").status_code == 200
-        opened = list(_opened)
+        return list(_opened)
     finally:
         _opened = None
+
+
+# The child's whole program: the tests' folder on its path (for `own_page` and this file),
+# the run, and every file it opened written as JSON for the test to read.
+_THE_CHILD = (
+    "import json, sys\n"
+    "from pathlib import Path\n"
+    "sys.path.insert(0, sys.argv[1])\n"
+    "import test_downloads\n"
+    "opened = test_downloads._the_games_run(Path(sys.argv[2]))\n"
+    "Path(sys.argv[3]).write_text(json.dumps(opened), encoding='utf-8')\n"
+)
+
+
+def _truth_7_800(tmp_path: Path) -> None:
+    """The game's run in a fresh Python, and what it opened held against what ships.
+
+    In a fresh process, because a file the game has read once is held in memory and never
+    opened again: by `functools` caches, and by module-level dicts of the game's own (the
+    charts and their tiles in world/chart.py, and others in boats, squadrons, places,
+    reports, tide, sails and rules), and every module a test has imported is not read
+    again either. Whatever ran before in the test's own process, the child has read
+    nothing, so every file the game needs is opened, and seen, in its run."""
+    import json
+    import subprocess
+
+    saves = tmp_path / "saves"
+    out = tmp_path / "opened.json"
+    env = dict(os.environ, FREESAIL_SETTINGS=str(tmp_path / "settings.yaml"))
+    done = subprocess.run(
+        [sys.executable, "-c", _THE_CHILD, str(ROOT / "tests"), str(saves), str(out)],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
+    assert done.returncode == 0, done.stdout[-4000:] + done.stderr[-4000:]
+    opened = json.loads(out.read_text(encoding="utf-8"))
     assert (saves / "truth.json").is_file()
     shipped = set(bundle.game_files())
     under = {_source_of(r) for r in _under_root(opened)}
     missing = sorted(r for r in under if r not in shipped and not r.startswith(NOT_THE_GAMES))
     assert not missing, f"opened by the game and not in the downloads: {missing}"
     assert any(r.startswith("data/charts/tiles/") for r in under), "no chart tile was opened"
-    assert any(r.startswith("docs/primer/") for r in under)
+    assert any(r.startswith("docs/primer/") for r in under), "no primer page was opened"
+    # the fresh process reads the game's own modules too: its source is among what ships
+    assert "freesail/world/chart.py" in under and "freesail/ui/server.py" in under
+
+
+def test_truth_7_800_everything_the_game_opens_lies_in_what_the_downloads_ship(tmp_path):
+    """Truth 7-800 (package 130, item 5): the game run as `_the_games_run` says, in a fresh
+    Python, with Python's audit hook on every file opened: every file opened under the
+    repository but the tests' own lies in the list the assembling script ships
+    (`bundle.game_files`), and some of the charts' tiles and the primer's pages were among
+    them."""
+    pytest.importorskip("fastapi")
+    _truth_7_800(tmp_path)
+
+
+def test_truth_7_800_holds_whatever_ran_before_it_in_its_process(tmp_path):
+    """Truth 7-800 holds whatever ran before it in the test's own process (the lead's word,
+    2026-11-29): here a tender's world is built and run a minute, and a primer page read,
+    in this process first, so that the charts, their tiles and the primer are held in its
+    memory; the truth still sees a chart tile and a primer page opened. Against the truth
+    as it was, run in the test's own process, this failed: "no chart tile was opened"."""
+    pytest.importorskip("fastapi")
+    from checkpoint_names import scenario_world
+
+    from freesail.agents import tools
+    from freesail.world import knowledge
+
+    world = scenario_world(ROOT / "data" / "scenarios" / "tender.yaml", 60)
+    page = tools.library_by(world, knowledge.players_senses(world), "primer 7")
+    assert "first passage" in str(page).lower()
+    _truth_7_800(tmp_path)
 
 
 def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records():
