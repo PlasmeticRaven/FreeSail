@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 07:28 UTC (THE ENGINE'S SMALL HASH c36e0002 IS AT THE GATE: do not change it. Sorted: one `trim sails` while she gathers way is a fault of today's ships, carried; the polacre's fill by night owed before the polacre; a whole-lateen hull that will not lie to: never silent and never a trap is what is owed before the tartane, her builder to measure the lines and the way out; 7-685 pinned as measured in 25 and 30 kn). Nudge number: 123.
+Latest note: 2026-11-29, 07:47 UTC (THE CONCEPCIÓN DOES NOT JOIN ON c4335b8d: the cloud's run found, and the lead reproduced, `test_take_up_at_anchor`'s every-hull case failing for her in ordinary, way over the ground 0.18 against 0.1; the cause to be found and mended where it lies; every slow test run over every ship file to be run on her hash; her reader's list follows). Nudge number: 124.
