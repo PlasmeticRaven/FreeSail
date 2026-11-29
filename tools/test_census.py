@@ -218,6 +218,8 @@ def collect_shard(index: int, total: int) -> set[str]:
             "-m",
             "pytest",
             "--collect-only",
+            "-o",
+            "addopts=",  # the project's own -q beside this one would print counts, not ids
             "-q",
             "--slow",
             "-p",
