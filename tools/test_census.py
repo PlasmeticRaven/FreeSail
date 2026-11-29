@@ -334,8 +334,12 @@ def parse_junit(path: Path, nodeids: list[str]) -> dict[str, tuple[str, str]]:
 
 def cmd_times(args) -> None:
     inv = {r["nodeid"]: r for r in read_table(Path(args.inventory))}
-    times = parse_durations(Path(args.durations).read_text(encoding="utf-8", errors="replace"))
-    outcomes = parse_junit(Path(args.junit), list(inv)) if args.junit else {}
+    times: dict[str, dict[str, float]] = {}
+    for d in args.durations:  # several runs (the six shards) make one table
+        times.update(parse_durations(Path(d).read_text(encoding="utf-8", errors="replace")))
+    outcomes: dict[str, tuple[str, str]] = {}
+    for j in args.junit:
+        outcomes.update(parse_junit(Path(j), list(inv)))
     out = Path(args.out)
     label = args.label
     rows = []
@@ -601,13 +605,15 @@ def cmd_shards(args) -> None:
     n, w = args.shards, args.workers
     rows = []
 
-    def report(name: str, assign: dict[str, int], shards: int) -> None:
+    def report(name: str, assign: dict[str, int], shards: int, dearest_first=False) -> None:
         per: dict[int, list[str]] = defaultdict(list)
         for nid in selected:
             per[assign[nid]].append(nid)
         walls = []
         for s in range(shards):
             units = _units(per[s], inv, cost)
+            if dearest_first:  # the shard's own items sorted dearest first before xdist
+                units.sort(key=lambda u: -u[1])
             walls.append(_schedule(units, w))
             rows.append(
                 [
@@ -641,7 +647,16 @@ def cmd_shards(args) -> None:
             loads[i] += c
             assign_unit[name] = i
         assign = {nid: assign_unit[grp(nid)] for nid in selected}
-        report(f"by measured time: groups whole, dearest first, {shards} shards", assign, shards)
+        report(
+            f"by measured time: groups whole, dealt dearest first, {shards} shards", assign, shards
+        )
+        report(
+            f"by measured time, and each shard run dearest first: {shards} shards",
+            assign,
+            shards,
+            dearest_first=True,
+        )
+    report(f"today's split, each shard run dearest first: {n}", by_key(lambda x: x, n), n, True)
     write_table(
         Path(args.out) / "shard-model.csv",
         f"the shards' expected walls (minutes) on {w} workers each, modelled from measured "
@@ -1293,8 +1308,8 @@ def main(argv: list[str] | None = None) -> None:
     a.set_defaults(fn=cmd_inventory)
     t = sub.add_parser("times")
     t.add_argument("--inventory", required=True)
-    t.add_argument("--durations", required=True)
-    t.add_argument("--junit")
+    t.add_argument("--durations", nargs="+", required=True)
+    t.add_argument("--junit", nargs="*", default=[])
     t.add_argument("--label", required=True)
     t.add_argument("--what", default="", help="the run: command, machine, date")
     t.add_argument("--out", required=True)
