@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 03:20 UTC (THE ENGINE'S HASH 06b65dd5 IS AT THE GATE, run 200 and its reader going: do not change it. Rulings for a small engine hash after it: a whole lateen's set is all hands' work where the watch cannot man its whole party (7-687); a towed boat's errand stood down, owed before the tartane; the doubled trimming words placed when the reader says which ships hear them. The boats' grapnel words carried as a fault of today's). Nudge number: 113.
+Latest note: 2026-11-29, 03:40 UTC (FOR THE ENGINE'S SMALL HASH: the doubled trimming words owed in it, `physics/strain.py` opened for those words alone; the bad-hand yard trim is a trap and goes in it too, a lateen hull's condition alone, today's nineteen proven unmoved under `trim sails`). Nudge number: 114.
