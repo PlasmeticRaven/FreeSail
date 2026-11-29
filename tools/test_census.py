@@ -1374,20 +1374,25 @@ def cmd_order(args) -> None:
     out = Path(args.out)
     extra = ["--slow"] if args.slow else []
     if args.mode == "alone":
-        rows = []
-        for f in files:
-            verdict, secs, first = _pytest_once(
-                args.python, ["-n", str(args.workers), *extra, f"tests/{f}"], args.limit
+        # one row a file, appended as each ends, so that a stopped run resumes where it was
+        done = {r["file"] for r in read_table(out)} if out.exists() else set()
+        if not out.exists():
+            write_table(
+                out,
+                f"each test file alone in its own run (-n {args.workers}"
+                f"{' --slow' if args.slow else ''}, {Path(args.python).name})",
+                ["file", "verdict", "seconds", "failures_or_summary"],
+                [],
             )
-            rows.append([f, verdict, f"{secs:.0f}", first])
+        for f in files:
+            if f in done:
+                continue
+            verdict, secs, first = _pytest_once(
+                args.python, ["-n", str(args.workers), *extra, "-rfE", f"tests/{f}"], args.limit
+            )
+            with out.open("a", newline="", encoding="utf-8") as fh:
+                csv.writer(fh).writerow([f, verdict, f"{secs:.0f}", first])
             print(f"{f}: {verdict} {secs:.0f}s", flush=True)
-        write_table(
-            out,
-            f"each test file alone in its own run (-n {args.workers}"
-            f"{' --slow' if args.slow else ''}, {args.python})",
-            ["file", "verdict", "seconds", "first_failure"],
-            rows,
-        )
     else:
         backwards = list(reversed(files))
         k, n = (int(x) for x in args.part.split("/"))
