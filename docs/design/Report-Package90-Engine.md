@@ -3555,3 +3555,181 @@ If this machine is lost, they are rebuilt from the descriptions in these section
 7. **`trim sails` on the bad hand never sheets a whole lateen onto its mast,** from her branch's case at 7156722f, §22.4.
 
 **Where nudge 107's first item stands:** the cast now begins only where she is not paying off by herself. That means up in the wind under steerage way, two minutes without bettering her way. It is left off where her head will not fall off a point in two minutes of casting. On the three probes' 72 runs it is byte for byte the trunk's. The proof, with her file and the probe at her balance added, is running.
+
+## The successor hash reported (nudges 107 and 108): 06b65dd, its fast tier whole against 0f0fdf3 (2026-11-29, 03:11 UTC)
+
+**The hash to send: 06b65dd** on **`…/pkg-90-served`**, pushed. **The commit after it touches docs alone:** this report, and one paragraph of my notes' section, the balance scan's counts, corrected as below (it said six helped and ten in irons, counting three runs of the probe at 2.0). It is two commits on this report's section of 23:13 (f8a203b):
+- **612bed9**, nudges 107 and 108, set out below;
+- **06b65dd**, `…/pkg-90` merged at **0f0fdf3**, the trunk at 5cf9d3a5. That is the tip `…/pkg-90` stood at when I merged, past nudge 108's 31a9fa3b. It brings package 130 (`__main__.py`, `agents/consent.py`, `settings.py`, two lines of `ui/console.py`, `tools/bundle*`, `tests/test_downloads.py`) and the viewer's V3 and V4 (`client/`, `tests/test_view_geometry.py`), with their records and notes. Git merged every file, and no line was resolved by hand. Both sides' sections of `docs/dev/TuningNotes.md` are whole. The merged tree is 0f0fdf3's but for my eight files.
+
+**Old, everywhere below, is 0f0fdf3**, run fresh on its own worktree. Its engine is d719009's but for package 130's four files.
+
+**Nudge 108's two items are carried in this hash**, as said at 23:13.
+
+**Its files** (each in my row): `freesail/evolutions/scripts.py`, `runner.py`, `freesail/orders/verbs.py`, `tests/test_lateen_whole.py`, `tests/test_yard_level.py`, `tests/test_boat_towed.py` and `docs/dev/TuningNotes.md`. The notes' section is rewritten whole, items 1 to 7, for a reader who did not move them. No data file moves.
+
+### Nudge 107, item 2: the cast a help, never a hindrance
+
+**The rule (JUDGEMENT, said with why).** She is cast only where she is not paying off by herself:
+- **when:** watched after she is filled away, she has come up a point from the furthest off she has fallen, nearer the wind than her close-hauled angle, under a knot;
+- **the grace:** then she is watched two minutes. Each time she betters her way by a twentieth of a knot she is gathering way and is watched afresh. Only when she has not is she cast.
+- **Why:** the probe at her file's balance, cast as soon as she came up, was held aback while she was gathering way by herself, and was worse off than without the cast (below).
+
+**The fill away is the trunk's again,** every ship's, its lines at their own seconds. The cast is the watch's, after it (`scripts._cast_if_she_luffs`, `tend_lateen_cast`).
+
+**Her failing roads on the trunk's code, by the orders** (truth 7-695's, her file read from her branch into scratch). By night: `call all hands`, `set plain sail`, `steer 202`, 600 s; `trim sails`, 300 s; `pipe down`, 300 s; `heave to` (or the standing order "lie to"), 600 s; `fill away` (or the standing order "fill", the wind fallen to six knots). Her heading and way after, every 30 s, and her lines:
+- **starboard watch, by order:** filled away at 91 s with no headway, aback at 100. From 210 s on she lies 40 to 44 degrees off with 0.6 to 0.9 kn of sternway, her helm at 25 degrees a-lee, steady to 900 s: "Braced full ten minutes, she has gathered no headway and makes sternway, under a knot, the wind 44° on the starboard bow." (690 s).
+- **larboard watch, by order:** filled away at 63 s, aback at 72. From 90 s on she lies 40 degrees off at 1.04 kn of sternway, the helm 27 degrees.
+- **larboard watch, by the standing order:** filled away at 55 s. She comes up through 21 degrees off, aback at 151, and lies 38 to 40 degrees off at 0.40 kn of sternway.
+- **starboard watch, by the standing order:** filled away at once and on her course, at 1.72 kn.
+
+So in three roads of four she lies in irons with steady sternway, and never pays off by herself.
+
+**Her four roads, on this hash beside 0f0fdf3** (900 s after filling away; her proof from rest by the eight points, steady and in gusts, byte for byte the base's):
+
+| Her watch, the road | Old | New |
+|---|---|---|
+| the starboard, by order | 41.8 degrees off, 0.65 kn of sternway | 67.5, 4.06 kn (cast at 317 s, under way at 362) |
+| the starboard, by the standing order | 67.5, 1.72 kn | the same, never cast |
+| the larboard, by order | 40.2, 1.04 kn of sternway | 67.5, 3.67 kn (cast at 183 s, under way at 242) |
+| the larboard, by the standing order | 38.5, 0.40 kn of sternway | 59.9, 1.22 kn (cast at 217 s, under way at 441) |
+
+**Proven on the three probes**, as the list asks: the xebec, the polacre and the tartane probes, their whole lateens dipping, by night (02:00), seed 7, the wind from the north at 2, 3, 4, 6, 12 and 20 kn, both tacks. Each sailed plain sail close-hauled and trimmed, hove to 1,500 s, then `fill away` as she lies and, from a copy, with 0.8 kn of sternway put on her: 900 s. **All 72 runs are byte for byte the trunk's on this hash: the cast never comes.** The xebec probe and the tartane probe up to 12 kn heave to and fill away by themselves. The polacre probe is not hove to in this matrix in any wind, nor the tartane probe in 20 kn; their `fill away` is given as they lie all the same, and moves nothing either.
+
+**With the tartane probe at her file's balance (`clr_x_m` 2.0) and her file added** (120 runs): 110 byte for byte. The ten moved are each where the trunk was not under way at 900 s:
+- **the probe at her balance in 4 kn** (four runs): cast, and given up 159 and 175 s on ("She will not cast"). Over the last two minutes she is 45.7 degrees off at 0.19 kn, and 41.1 at -0.01 with sternway at the start, where the trunk lay 34.7 at -0.18 and 23.5 at -0.29. Run to 1,800 s, she is under way at 1,347 and 1,450 s, where the trunk never was;
+- **the probe at her balance in 20 kn** (four runs): given up 131 s on. Then she is in the trunk's own hunting cycle in irons, 27.4 degrees off at -1.46 kn on the last two minutes' mean, against 27.5 at -1.47;
+- **her file in 3 kn, with sternway at the start** (two runs): under way at 818 s, and on her course from 1,020 s at 0.72 kn. The trunk lay in irons, 19.0 degrees off at -0.34 kn.
+
+**The probe's balance scanned** (0.5, 1.0, 1.5, 2.5 and 3.0 m, the same winds, the starboard tack, as she lies and with sternway; 60 runs): 44 byte for byte. The sixteen moved were run to 1,800 s:
+- **four helped:** three are under way or making headway where the trunk lay in irons with sternway, and one is under way 441 s sooner;
+- **twelve lie in irons on both:** the same hunting cycle, her head within 1.1 degrees of the trunk's distance from her close-hauled angle and her way within 0.02 kn, on the mean of 900 to 1,800 s.
+
+**The margin, stated:**
+- **Never full later:** the fill away's line is at the same second in every run, and every run with headway on her course on the trunk has it on this hash, no later.
+- **Where both lie in irons:** never more than 2 degrees further from her close-hauled angle, nor 0.05 kn slower, on a quarter hour's mean (measured 1.1 degrees and 0.02 kn).
+- **Where she is cast and gets under way:** she may fall off past her course before she comes to it (her file in 3 kn, 123 degrees at 735 s), and is on it within five minutes. That is the one sense in which she is "further off the wind" than the trunk, which lies in irons.
+
+**Not mended, said:** in some light airs the probe at her balance will not cast by her rig's means. Its great lateen holds her head up whatever the jib does. The cast gives it up in two minutes, and she is left as the trunk leaves her.
+
+**The give-up's line is true of why she stops,** and leaves her as a seaman would: each sail given back the trim it had as she was cast, her helm her course, and the cast never begun again in that fill away.
+- "She will not cast; draw the jib and trim the mizen as she lies." is said where her head has not fallen off a further point in two minutes with her jib held, or her jib is held at seven minutes.
+- "She has not gathered steerage way; trim the mizen as she lies." is said where only the lateen is eased at seven minutes (light airs: the probe at a balance of a metre in 3.5 kn, gathering way still).
+- **Every casting loop is bounded:** in the engine by the two minutes of a point and the seven minutes, and in the tests by `for` loops alone.
+
+**Pinned** (`tests/test_lateen_whole.py`), each failing with its mend undone:
+- the cast's whole road, on the probe at a balance of a metre in 3.5 kn: cast at 292 s, the jibs drawn at 601, the mizen at 711, on her course at 1.5 kn;
+- **the give-up fires:** the probe at a balance of 1.25 m in 3 kn, cast at 316 s, "She will not cast" at 573, each sheet given back and her helm her course, and no second cast;
+- she is let be where she gathers way by herself: the probe at her balance in 6 kn, watched from 232 s and watched afresh ten times and more, never cast;
+- orders given in a cast (item 5);
+- the guard: a hull with steerage way filled away as before.
+
+The moved pin of 4cf7c8b (`test_at_fill_away_a_lateen_on_her_weather_side_is_shifted_first_as_she_lies`) is the trunk's again, its line "Hauled aft the head sheets; ..." back.
+
+### Nudge 107, item 1: a truth on every committed file
+
+`test_truth_filled_away_with_no_way_on_her_no_ship_without_a_whole_lateen_casts`, all nineteen files.
+- **The scene:** each in six knots, plain sail, `heave to` 600 s, sternway put on her (0.8 kn), `fill away`, 900 s.
+- **Held:** never cast, never said, and her watch's mark has no key of the cast's in it.
+- **With the whole-lateen guards dropped** (any set sail cast by), 12 of the 19 fail.
+
+### Nudge 107, item 3: the yard carried away during the taking-in, one true line
+
+**The cause:** `Runner._set_not_wanted`'s wreck branch counted a sail in its gear, its wreck hanging, as standing.
+- **Now** a sail in its gear, wreck or none, does not stand, as the order reads it (`verbs._taken_in_first`). One standing with its wreck hanging still cannot be taken in, and is said with the way out.
+- **The great yard carried away 20 s into its brailing for the tréou:** the mainsail is brailed up ("Took in the mainsail; brailed up to its yard."), and the tréou is set (270 s). Nothing says the mainsail cannot be taken in.
+- **The other way round,** the tréou's yard carried away as it is lowered: "Let go the main treou sheet and lowered the yard." and "Could not take in the main treou: the main treou's yard or mast is wrecked or sent down." (`take_in_flying.yaml`'s own words: lowered, it cannot be sent down). Then the mainsail is set. Before, a belay said in the same second that the tréou could not be taken in.
+- **The wreck standing:** the yard carried away and the taking-in belayed with the mainsail still set. The tréou's set is belayed with the way out: "..., and the mainsail cannot be taken in: it went with the main lateen yard when it carried away; cut away the wreck, then shift the main lateen yard for a spare.". `set the treou` given then is refused in the same words.
+- **Pinned:** both ways round, and the wreck standing. She never stands under both. With the old branch back, they fail.
+
+### Nudge 107, item 4: under way from an anchor, words true of what she carries and has set
+
+The cast from an anchor hoists her topsail and her jib and sets no lateen (`GetUnderWayScript`'s fore-and-aft road).
+- **The boom:** "the main boom steadied over" is said only where she has a boom mainsail. The polacre and the tartane now hear "Let fall! Sheet home! Hoist away the topsail. Man the bars; heave round!".
+- **The main sheet:** "haul aft the main sheet" is said where she has a boom mainsail set, on a hull carrying a whole lateen. The three probes now hear "She has paid off; right the helm, draw the jib[, brace round the topsail yard]."
+- **Today's nineteen are unmoved from an anchor:** A2's two anchor runs on all nineteen, byte for byte (below).
+- **Found, not mended:** the five boats are under way under the jib and are also told "haul aft the main sheet". Mended at the cause, their words would move, and the list asks that the nineteen stay unmoved. It is one condition, for the lead.
+- **Pinned:** the three probes from an anchor (`test_got_under_way_from_her_anchor_a_whole_lateen_hull_is_told_only_of_what_she_has`).
+
+### Nudge 107, item 5: the four small ones
+
+- **`set the treou` given twice:** the second waits behind the first, as any order given twice follows the same work. Belayed, both sets are now said in one line ("Belayed setting the main treou: ..."; before, twice in one second). Pinned.
+- **A belay during a cast:** the cast is now the watch's handling after the fill away, not work. A `belay` finds no work ("There is no work in hand or waiting to belay."), and the cast runs to its end, its sheets given back then. **So the jibs are never left held to windward**, and no sheet is let draw by the belay. Work given on a cast sail (`trim sails`), a whole-ship manoeuvre or `heave to` leaves the cast off before its first step, each sheet given back and her helm her course (`leave_off_lateen_cast`, read in `Runner._begin`). Left off after it, a `heave to` had its foresail backed and then given back drawn, and a `trim sails` left her helm hard over. Pinned with `heave to`.
+- **`tack ship` and a second `fill away` during a cast:** `tack ship` is refused at the order, as at any time, "She has not way enough on her to stay: 0.3 kn through the water.", and `wear ship` likewise; the cast goes on. `fill away` again is refused: "She is not hove to.". Neither waits. Pinned.
+- **The tow:** she is left in tow, veered astern on her painter, as the snapshot reads her once her dealings stand the errand down. The words now say so: "Belayed sending the boat; the helm and the yards left as they stand, the boat veered astern again on her painter.". Pinned with her in tow 120 s on. **Found, not in my row:** 55 s after the belay her dealings say "... she is at the booms. Send her again when you please." of a boat in tow (`world/dealings.py`), and for those 55 s she is served neither alongside nor in tow.
+
+### Nudge 108, item 1: a whole lateen's set calls all hands where the watch is too few
+
+- **Built as a condition, the settee's form:** `too_few: all hands` read by the sail (`Runner._crew_line_of`, `WHOLE_LATEEN_TOO_FEW`). It is not written in `set_lateen.yaml`, which sets the 74's and the 64's mizen course and driver too.
+- **Too few is the settee's:** fewer than half the hands asked, after the company's clamp. The probe with a company of seven gives five to the work. By night her watch of two calls "All hands! (to set the mainsail)" and they are piped down after. By day her watch of three begins it short-handed, as a settee's three begin its six. Pinned.
+- **The tartane's file is not reached by it, said plainly.** Her company of ten gives eight to the work, her master and mate hauling on no rope. Half is four, and her watches by night and day are four, five, five and six. She sets her great sail short-handed as before ("Only five hands to the mainsail; ..."), and truth 7-687 still waits. Two ways would reach her, each the lead's word:
+  - a whole lateen's set called too few below its whole party (a figure of its own, JUDGEMENT);
+  - her file's own number for `set_lateen` (her builder's).
+- **Today's nineteen, old beside new:** every set of the 74's and the 64's mizen course and driver, 80 runs, byte for byte (below). They were run by night and by day, each watch, by the watch and with all hands, and with the company made short in process to fourteen and to six fit hands; 24 of the runs are short-handed. **The bilander carries no lateen:** her settee is class lug and `set_settee`'s.
+
+### Nudge 108, item 2: `trim sails` on the bad hand never sheets a whole lateen onto its mast
+
+- **The cause:** `TrimSheetScript.begin` (package 32e, older than A1d) cleared a single sheet's side, and so did easing one at the pin (`verbs._work_sheet`). A whole lateen's cloth was then read on its yard's side, to windward of its mast on the bad hand: held aback.
+- **The mend:** a whole lateen's sheet is trimmed and eased on the side it is drawn to, and keeps it. That is A1d's rule, as `trim.set_sheet_angle` already keeps it.
+- **Her file** (scratch), after `tack ship and leave the lateens` in 15 kn, trimmed every two minutes for fifteen minutes:
+  - before, she was taken aback four times and came across the wind;
+  - **now never**, on her course at 3.57 kn;
+  - untrimmed, 3.96 kn.
+- **The difference is her topsail yard:** the trim braces it from the tack's 64 degrees to 56, as on the good hand, where it costs her nothing (3.99 kn trimmed and untrimmed). Each lateen's own trim gains her speed (her mainsail's alone 4.03 kn). That is the yard trim's, said and not mended.
+- **The probes**, the same road: the tartane probe was held to windward the whole fifteen minutes and fell from 5.72 to 2.08 kn, and now is never held and makes 5.80; the polacre probe fell from 4.59 to 2.64, and now makes 4.40 (her square main braced in by the trim). The xebec probe's trim moves nothing, old or new.
+- **`ease the mainsail sheet` on the bad hand** said "...; aback." and left her at 2.93 kn five minutes on; it is not aback, and she makes 5.56 kn.
+- **Pinned:** both. Each fails with its mend undone.
+- **A pin moved, old beside new** (the notes): `test_a_relief_that_waits_behind_work_on_its_sail_is_said_to_wait` (nudge 77, item 3).
+  - Its scene put the tartane probe's lateens on the bad hand in 40 kn. A trim of the mainsail begun after it cleared the sheet's side and held the lateen aback, which made the warning ("... the mainsail aback against the mast; ... shift the mainsail or box her off when the hands are done trimming the mainsail.").
+  - On the bad hand alone the yard warns only from 45 kn (A1d).
+  - Now its lateens are held aback 120 s on. Its asserted line is the same, and it passes on the trunk and on this hash.
+- **Found, not in my row:** in 45 and 50 kn on the bad hand the trims stack, and the warning reads "... when the hands are done trimming the mainsail and trimming the mainsail" (`physics/strain.py`'s `_shift_held`).
+
+### Today's nineteen files unmoved: old (0f0fdf3) beside new (06b65dd)
+
+Each is the rebuilt script of the sections above, run on 06b65dd's worktree and on 0f0fdf3's. **Every one is byte for byte, and 0f0fdf3's are d719009's to the byte:**
+- A2's harness: 285 runs. The two anchor runs of all nineteen are among them, so today's nineteen are unmoved from an anchor; so are the heave-to-and-fill-away pairs;
+- the declaration's 266 cases, and every reading, scenario and catalogue entry a seat is served;
+- the nineteen in gales: 380 runs;
+- the graph and the snapshot through rest, a tack, a wear and a box off: 19 files;
+- every yard's level: 103 yards;
+- every sail set by its own order, and `make all sail`: 275 runs;
+- every set of the 74's and the 64's lateen mizen course and driver: 80 runs, 24 of them short-handed.
+
+### The fast tier whole, on 06b65dd and on 0f0fdf3, test by test
+
+From the tree's root, `python -m pytest -n 4 -p no:cacheprovider -o addopts="--dist loadgroup"`. Each side ran in the same eight shards, alternating, each with its own junit, each under 22 minutes.
+
+| | 06b65dd | 0f0fdf3 |
+|---|---|---|
+| **Fast tier whole** | 9,713: 9,704 passed, 8 skipped, 1 xfailed, **0 failed** (74.6 min, the shards' sum) | 9,664: 9,655 passed, 8 skipped, 1 xfailed, 0 failed (71.0 min) |
+
+- **Every test of the base is there with the same outcome; none is gone.** The moved pin, the relief that waits behind work on its sail, passes on both.
+- **49 new, all passed,** the step's own: `tests/test_lateen_whole.py` 33 (the cast's five, the nineteen files' truth, the three probes from an anchor, the bad hand's three, the set's two), `tests/test_yard_level.py` 15 and `tests/test_boat_towed.py` 1. Some were 4cf7c8b's already; that hash was never merged into `…/pkg-90`, so they are new against it.
+- **The lead's nudge 112, truth 7-800** (`tests/test_downloads.py::test_truth_7_800_everything_the_game_opens_lies_in_what_the_downloads_ship`): it passed on both sides, in shard 8 (7.5 s and 9.5 s). It did not draw the fault here.
+- The 8 skipped and the 1 xfailed are the same cases both sides. No harbour or browser test failed.
+
+### `tests/test_mends_126.py --slow` on 06b65dd
+
+**46 passed** (24 min 43 s), as on 4cf7c8b and d719009. Truth 7-779-b's cases passed, so its declared exceptions hold exactly.
+
+### Checked on 06b65dd
+
+- `ruff check` and `ruff format --check` clean, with ruff 0.15.8.
+- No carriage return in the diff from 0f0fdf3. No line over 100 characters in its six Python files.
+- No model or maker's name in any added line, and no attribution in either commit.
+- `python tools/gen_ships.py <scratch>`: 19 of 19 byte for byte.
+- **A correction on my shard lists, which lost nothing:** three test files have no shard, and never had one in this session's runs: `tests/test_boat_names.py`, `test_door_follows.py` and `test_ships_hierarchy.py`. All of their tests are slow, so no fast tier reported whole here left a fast test out. The new `tests/test_downloads.py` (19 fast tests) is in shard 8.
+
+### For the lead
+
+- **Her great sail's all-hands call (truth 7-687)** is not reached by the settee's rule, as built. Her watches of four to six are half or more of the eight her company gives. Two ways would reach her:
+  - a whole lateen's set called too few below its whole party, a figure of its own (in my row; one line, on your word);
+  - her file's own number for `set_lateen` (her builder's).
+- **The five boats got under way from a grapnel** are told "haul aft the main sheet" under the jib alone. That is one condition, which moves their words; left as it is, since today's nineteen stay unmoved.
+- **`world/dealings.py`, not in my row:** a towed boat's errand stood down says "she is at the booms" of a boat in tow. For the 55 s before that she is served neither alongside nor in tow.
+- **`physics/strain.py`, not in my row:** "... when the hands are done trimming the mainsail and trimming the mainsail", where trims of one sail stack (`_shift_held`).
+- **The yard trim on the bad hand:** `trim sails` braces her topsail from the tack's 64 degrees to 56. It costs her 0.39 kn there and nothing on the good hand. Said, not mended.
+- **A slip in this report:** the heading of the section committed at 23:13 says "23:30 UTC".
+
+**Not run, said:** the slow tier whole, which the lead's nudge 107 leaves to the cloud's run at the gate.

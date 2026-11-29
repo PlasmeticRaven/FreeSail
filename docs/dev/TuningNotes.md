@@ -41117,9 +41117,10 @@ Built by the viewer's session; to be passed by an independent reader (the plan's
 - the probe at her balance in 20 kn (four runs): cast, given up at 131 s; then the trunk's hunting cycle in irons, 27.4 degrees off at -1.46 kn on the last two minutes' mean against 27.5 at -1.47;
 - her file in 3 kn with sternway at the start (two runs): under way at 818 s and on her course, 68.7 degrees off at 0.72 kn, from 1,020 s; the trunk lay in irons, 19.0 degrees off at -0.34 kn.
 
-**The probe's balance scanned** (0.5 to 3.0 m, the same winds, the starboard tack, as she lies and with sternway; 60 runs): 44 byte for byte. The sixteen moved were run to 1,800 s:
-- **six helped:** under way where the trunk was not, or 441 s sooner (a balance of a metre in 3 kn with sternway);
-- **ten in irons on both:** the same hunting cycle. On the mean of 900 to 1,800 s her head is within 1.1 degrees of the trunk's distance from her close-hauled angle, and her way within 0.02 kn.
+**The probe's balance scanned** (0.5, 1.0, 1.5, 2.5 and 3.0 m, the same winds, the starboard tack, as she lies and with sternway; 60 runs): 44 byte for byte. The sixteen moved were run to 1,800 s:
+- **four helped:** three under way or making headway where the trunk lay in irons with sternway, and one under way 441 s sooner (a balance of a metre in 3 kn with sternway);
+- **twelve in irons on both:** the same hunting cycle. On the mean of 900 to 1,800 s her head is within 1.1 degrees of the trunk's distance from her close-hauled angle, and her way within 0.02 kn.
+- The probe at her balance, run to 1,800 s too: in 4 kn, as she lies and with sternway, under way at 1,347 and 1,450 s where the trunk never was; in 20 kn, in irons on both, within 0.1 degrees and 0.01 kn.
 
 **The margin, stated:**
 - never full later: the fill away's line is at the same second in every run, and she has headway on her course no later in every run where the trunk does;
