@@ -272,10 +272,18 @@ DATUM_M = 1.33  # the deck at side at the middle (ruling 5)
 LATERAL_AREA_M2 = 122.2  # the post's after face, K, the knee's fore edge, no rudder (ruling 4)
 GM_M = 1.75  # JUDGEMENT (Dia-D decision 4), tuned: the design's 1.5 (docs/dev/TuningNotes.md)
 # tuned for her helm (docs/dev/TuningNotes.md): 2.5 to start, 2.8 with the frigate's spanker
-# scaled; 2.65 with the spanker her spars carry, by the wide table (the lead's nudge 62)
+# scaled; 2.65 with the spanker her spars carry, by the wide table (the lead's nudge 62); measured
+# again with her slack in stays, 2.6 to 3.4, and kept (the lead's nudge 102)
 CLR_X_M = 2.65
 HULL_SPEED_KN = 11.8
 RUDDER = {"area_m2": 3.0, "max_angle_deg": 35, "rate_deg_s": 3.0, "span_m": 3.9}
+# Her people know her slack in stays (`ship.slack_in_stays`, package 125's key; the lead's nudge
+# 102; Falconer's "Slack", slow in going about): the after yards hauled with the wind ahead once
+# her way is under two fifths of what she had at "helm's a-lee". JUDGEMENT on her measure (her
+# report's §20; docs/dev/TuningNotes.md): under plain sail at seed 7 she stays in 13 of truth E's
+# 15 cases with it, 7 without, her tacks in 20 and 25 knots gained and those in 12 and 15 knots
+# slower.
+SLACK_IN_STAYS = True
 
 # The drawn displacement to her line (Pages §4.3, §4.5, computed), tonnes: moulded; with the keel,
 # post, stem and gripe; and outside 3 and 4 pulgadas of plank (JUDGEMENT). Her file's mass is the
@@ -499,7 +507,8 @@ HULL_NOTES = {
     "truth D restated as measured (Dia-D §14); old beside new in docs/dev/TuningNotes.md, 'The "
     "Diana: her spanker as her spars carry it'. 2.8 before, with the frigate's spanker scaled, "
     "for her captain's 'steers splendidly' (Meyer, Roos 1957 p. 94). With more of it she misses "
-    "stays; with less, her helm close-hauled goes to lee helm.",
+    "stays; with less, her helm close-hauled goes to lee helm. Measured again with her slack in "
+    "stays (package 125; the lead's nudge 102), 2.6 to 3.4: none stays her more surely.",
     "lateral_area_m2": "Measured by the method of the hulls drawn from their draughts (the lead's "
     "ruling 4 of 2026-11-20; D29 (b)): the post's after face, K and the knee's fore edge, the "
     "rudder left out (Pages §5.6), as the 64's, the razee's, the 74's and the Neufchatel's. Beside "
@@ -2325,6 +2334,7 @@ def write(out_dir, p):
     """Build her file in full and dump it to `out_dir`."""
     profile = profile_into(p)
     b = HerBuilder("Diana", "ship", ERA_NOTES, p.hull, p.hull_notes)
+    b.doc["ship"]["slack_in_stays"] = SLACK_IN_STAYS
     geom = mast_geometry(p)
     plain = plain_sail_m2(p, geom)
     rope_scale = math.sqrt(plain / FRIGATE_PLAIN_SAIL_M2)
