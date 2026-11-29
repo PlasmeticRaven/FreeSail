@@ -40293,6 +40293,86 @@ On the trunk at 185a16d9 (package 125 merged at 6790dd87). **Her file:** `ship.s
 - **Under the game's own captain in the rising wind** (§16.1's: 20 rising to 35 kn, abeam and close-hauled, seed 7): the same minute by minute and event by event. Abeam her main and mizzen topgallant yards still carry away at 2,038 and 2,091 s, her watch's shortening not yet at them; close-hauled she keeps them.
 - **Heaving to** (the lead's nudge 86, item 4): the same old and new. Settled under plain sail she heaves to in 20 to 35 kn, close-hauled and abeam, with and without gusts, 16 of 16, the main topsail to the mast (in 134 to 283 s; 59 to 63 degrees off at 1.5 to 2.9 kn), as the frigate-36 does. Given 600 s after `set plain sail`, before her small watch has her main topsail set (sheeted, not yet set), the order backs the fore topsail and she does not lie to: 22 of 24 cells in 25 to 35 kn, seeds 7 and 11, fail at 600 s, 130 to 136 degrees off at 5 to 8 kn; set 1,200 s before, she heaves to in 171 s. The frigate-36 settled and with her main topsail then taken in by order fails the same way, her main topgallant laid aback: the order with no main topsail set, every ship's, for the lead.
 
+### The Diana: where she is the worse for her key, measured (the lead's nudge 111, 2026-11-29)
+
+Measured on her branch with the package's branch at 0f0fdf31 merged in, her file at its own path, the key set or taken off on the ship as loaded (`spec.slack_in_stays`, as truth 7-763's `_haul_moment` sets it), by the truths' helpers at seed 7 in a steady wind unless said. Old is without the key, new with it. Probes only; none of this is pinned. S: stayed, in seconds; m: missed stays.
+
+**Sternway in stays** (seconds with her headway astern, from `tack ship` to the tack's last line), from 290, 292.5 and 295:
+
+| Wind | Without the key | With it |
+|---|---|---|
+| 12 kn | S187 S187 S184; 93, 92, 89 s astern | S312 S319 S331; 155, 161, 175 |
+| 15 kn | S232 S235 S238; 103, 106, 109 | S208 S313 S341; 98, 153, 173 |
+| 12 kn, the default gusts, seed 7 | S266 S266 S266; 103, 107, 108 | S308 S311 S331; 108, 110, 153 |
+| 12 kn, gusts, seed 11 | S177 m m; 90 | S330 m m; 173 |
+| 15 kn, gusts, seed 7 | S170 S171 S172; 85, 87, 87 | S186 S274 S284; 93, 95, 97 |
+| 15 kn, gusts, seed 11 | S194 S181 m; 96, 96 | S273 S286 m; 87, 88 |
+
+The reader's (nudge 111): 150 to 170 s against 96 to 100 in 12 kn, and in gusts 176 to 202 against about 100. Here: 155 to 175 against 89 to 93; in gusts at seeds 7 and 11, 108 to 173 against 90 to 108.
+
+**How she is left at the tack's last line** ("Tacked; braced up on the larboard tack"), her head off the wind and her way:
+- 12 kn: old 63.0 to 63.3 degrees at 0.9 to 1.0 kn; new 62.6 to 62.7 at 2.1 kn.
+- 15 kn from 290: old 72.1 at 4.4 kn; new 72.1 at 2.1 kn. From 292.5 and 295, where the haul now waits for the wind ahead: old 72.2 at 4.4 kn; new 62.6 to 62.7 at 2.6 to 2.7 kn.
+- In gusts likewise: 12 kn old 62.6 to 64.2 at 1.2 to 1.8 kn, new 62.8 to 63.0 at 2.2; 15 kn old 64.3 to 71.8 at 0.9 to 2.2, new 62.6 to 71.0 at 1.2 to 2.7.
+
+So in 15 kn, hauled with the wind ahead, she comes out of stays ten degrees nearer the wind than hauled at the point, and with half the way: pinched. In 12 kn she comes out at the same angle either way, with more way with the key.
+
+**A beat of two hours** from the truths' settle at 292.5: `tack ship` at 0 and every 1,200 s (six orders). A: `keep her full` after each tack and `trim sails` every two minutes. B: `brace sharp up on the <tack> tack` alone after each tack. The ground gained to windward, and the tacks made of six:
+
+| Wind | A without | A with | B without | B with |
+|---|---|---|---|---|
+| 12 kn | 3,662 m, 6 | 3,352 m, 6 (-8%) | 4,016 m, 6 | 3,727 m, 6 (-7%) |
+| 15 kn | 4,381 m, 6 | 4,411 m, 6 (+1%) | 4,183 m, 1 | 4,549 m, 6 (+9%) |
+| 20 kn | 3,887 m, 0 | 6,195 m, 6 (+59%) | 5,945 m, 0 | 6,529 m, 6 (+10%) |
+| 12 kn, gusts, seed 7 | 3,316 m, 6 | 3,108 m, 6 (-6%) | 3,168 m, 5 | 3,078 m, 5 (-3%) |
+| 12 kn, gusts, seed 11 | 3,155 m, 5 | 2,944 m, 5 (-7%) | 3,353 m, 4 | 3,347 m, 4 (-0%) |
+
+- **B in 12 kn in gusts at six seeds more** (3, 5, 13, 17, 19, 23): 6, 3, 6, 3, 5 and 6 tacks made of six with the key, the same without. The ground is 2 to 7% less with it: 4,106 m against 3,925, 3,048 against 2,935, 3,855 against 3,712, 2,632 against 2,546, 3,414 against 3,301, and 4,567 against 4,271.
+- **The reader's** (nudge 111): in 12 kn about 7% less ground (9,753 m against 10,546), in 15 and 20 kn more. The B beat in 12 kn gave five tacks made, six missed and three refused, against ten made and three missed.
+- **That B beat is not reproduced here.** At nine seeds it makes as many tacks with the key as without. From the reader's other start (600 s after `set plain sail`, not braced, in gusts, seeds 3, 5, 7, 11) every tack is refused for want of way, with the key and without it alike. The reader's script was not to hand; the difference is for the lead.
+
+**30 kn reefed** (`reef the topsails` run to its end and 600 s more, trimmed; her topsails single-reefed), settled:
+- From 290, 292.5 and 295: without the key she misses stays at 54 to 58 s. With it she stays in 239 to 244 s, with 105 to 112 s astern.
+- From 300: without the key she stays in 333 s. With it she misses at 500 s: she comes through the wind, hangs and falls back, with 295 s of sternway (92 s at the longest).
+- So 1 of 4 becomes 3 of 4, and the one lost is from 300, as the reader found. The reader's run had the trunk about in 394 s, and hers falling back at 561 s with 288 s of sternway, the main topsail's reef still going in; settled, the same.
+
+**A long hang in gusts** (seed 23, 25 kn, the gusts' settle):
+- From 290: missed on both, at 97 s without the key and 538 s with it (hung at 84 s; 293 s of sternway), as the reader found.
+- From 292.5 and 295: missed at 67 and 59 s without; stayed in 349 and 346 s with.
+
+**All sail in 30 kn** (`set all sail`, braced sharp up, the truths' settle):
+- In the settle she loses royal spars before any tack, with and without the key: her fore royal yard or mast, and at 295 her main royal yard too.
+- From 290 the tack fails at 24 s both ways, her mizzen royal mast carried away at 23 s.
+- From 292.5: without the key she misses at 251 s and keeps her mizzen royal yard. With it she stays in 441 s, and the yard carries away at 318 s, as the reader found.
+- From 295: missed at 153 s without; stayed in 342 s with. Her mizzen royal mast carries away at 147 and 155 s.
+
+**Her pins with the key taken out of her file** (a scratch tree with the one line deleted; `tests/test_diana.py`, `tests/test_ship_loader.py`, and her cases of truths 7-761, 7-762 and 7-763, the slow ones with them):
+- **Failing, 25:**
+  - truth E's cells in 12, 15 (292.5 and 295), 20 and 25 kn, 11;
+  - the same eleven of truth 7-761, her 15 kn row from 292.5 and 295 among them now that it has a band by heading;
+  - the generator's check, her reading, and the loader's guard.
+- **Passing, so they pin nothing of the key:**
+  - every shortened case in both files;
+  - her 8 kn cells in both tables, and her 15 kn cell from 290 in both;
+  - truth 7-763's three cases, which set the key in memory.
+
+Each is said so beside it.
+
+**Her ceilings that rose** (the lead's nudge 111, item 1; old: "No ceiling is widened", her report's §20.2, which was not so):
+- in her own table, the 12 kn cells and the 15 kn cells from 292.5 and 295: 180 to 330, now 300 to 420;
+- in the fleet's rows: 8 kn 390 to 400; 12 kn 220 to 370; 15 kn 270 to 380 (one band of 170 to 380, now by heading: 170 to 240, 280 to 350 and 310 to 380); shortened 20 kn 220 to 240; shortened 25 kn 220 to 230.
+
+Each rose with her slower tacks with the key, by the table's rule or her slow band. Said so in both files' comments.
+
+**Her primer sentence** (`docs/primer/28-the-ships.md`). Old: "...but slowly, five minutes and more in a working breeze." New: in twelve knots five minutes and more; in fifteen about three and a half minutes from seventy degrees off and five to six from nearer the wind; in twenty and twenty-five about four. She comes out of stays near the wind with a knot or two of way, "let her gather way, full and by, before you put her about again".
+
+**Three comments** (comments alone; the lead's nudge 111, item 7) now name her file as the one that sets the key, where they said none did:
+- `TackScript._time_to_haul`'s docstring;
+- `freesail/api/readings.py`'s line at her reading;
+- `_haul_moment`'s docstring.
+
+`freesail/ship/schema.py`'s comment at the field still says "No ship file of today's sets it". The nudge does not name it, so it is left, for the lead.
+
 ## Package 127: words and waits on today's ships (2026-11-24)
 
 Eight faults of what the log said, or failed to say, on ships already in the game (`docs/dev/CarriedForward-M7.md`, section 4, items 1, 3, 4, 5, 7, 8, 9 and 13). Six are mended in words and item 4 in what she does, at the lead's ruling (`docs/design/Report-Package127.md`); item 5 is not pursued, and the cutter's going astern after filling away is carried forward. No figure of load, strain or damage, no physics and no ship's file moves. New truths 7-780 to 7-787, in `tests/test_words_and_waits.py`.
