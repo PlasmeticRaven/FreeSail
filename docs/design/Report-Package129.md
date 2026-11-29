@@ -180,7 +180,9 @@ And a fifth time at 202e3e57 (package 90's served step: `freesail/api/queries.py
 
 And a sixth time at f8fc8c7d (documents only: `docs/dev/M7-WorkPackages.md` and `docs/dev/ShipsNudge.md`, the ships' nudge 107), as merge 85c60384, while the slow tier ran on 039e1037: no conflict. No code moved; the one test that reads those files (`tests/test_practice.py`, a heading of the work packages) was run again on the merged tree: 25 passed.
 
-And a seventh time at c16f40f2 (package 130, the downloads: `freesail/__main__.py`, `freesail/agents/consent.py`, `freesail/settings.py`, `freesail/ui/console.py`, `tests/test_downloads.py`, `tools/bundle*.py` and its locks and licences, two workflows, its report), as merge 73000179, which stopped the slow tier then running on 039e1037. No conflict. `freesail/ui/console.py` is the one file both sides changed, in different places, and both are kept: package 130's `out=None` with `self.out = out if out is not None else sys.stdout`, and this package's `consent_records_dir = str(records_dir)`. The tiers below were run on the merged hash itself.
+And a seventh time at c16f40f2 (package 130, the downloads: `freesail/__main__.py`, `freesail/agents/consent.py`, `freesail/settings.py`, `freesail/ui/console.py`, `tests/test_downloads.py`, `tools/bundle*.py` and its locks and licences, two workflows, its report), as merge 73000179, which stopped the slow tier then running on 039e1037. No conflict. `freesail/ui/console.py` is the one file both sides changed, in different places, and both are kept: package 130's `out=None` with `self.out = out if out is not None else sys.stdout`, and this package's `consent_records_dir = str(records_dir)`. 
+
+And an eighth time at d190376b (package 130's mend of truth 7-800, `tests/test_downloads.py`, which now runs its game in a fresh process; the viewer's `client/projection.js`, `shipview.js` and `style.css` with `tests/test_view_geometry.py`; documents), as merge 7d682385: no conflict. In `docs/dev/TuningNotes.md` the trunk's sections merged before this package's, which stays last. No file of this package's code is touched by it.
 
 ## The second build: the lead's list of c22aa834
 
@@ -208,10 +210,21 @@ The second build was read again and not passed, on what the new in-port rule doe
 
 ## The tiers
 
-On ed173ca0 (this package at 82d04503 with the trunk at b122b23e merged), on Python 3.11.18, four workers, `__pycache__` cleared before each run:
+On Python 3.11.18 (the default `python3` here is 3.13.18), four workers, `__pycache__` cleared before each run.
 
-- The fast tier, whole: 9322 passed, 1 xfailed (1 h 12 min).
-- The slow tier (`--slow -m "slow and not pace"`), every file a change of this package can reach, in three runs: the first 32 files 84 passed (12 min); the next 33 294 passed, 8 xfailed (1 h 35 min); the last 30 56 passed, 2 xfailed (18 min). The files are named one by one in the build's report.
+**The slow tier, whole, on 3b72b033** (this package with the trunk at c16f40f2 merged): every file that holds a slow test, 78 files and 689 tests, `--slow -m "slow and not pace"`. In total: 678 passed, 11 xfailed, none failed.
+
+- `test_known_truths.py`: 265 passed, 8 xfailed (1 h 7 min).
+- Twenty files: 182 passed (1 h 7 min). They are `test_mends_126`, `test_bellerophon`, `test_agents`, `test_far_action`, `test_range_audit`, `test_ships_hierarchy`, `test_checkpoint`, `test_reckoning`, `test_captains`, `test_readings`, `test_weigh_signals_checkpoint`, `test_lying_to`, `test_routine`, `test_captain_trials`, `test_chart`, `test_flags`, `test_longitude`, `test_rollup`, `test_strain` and `test_weather_script`.
+- Nineteen files: 34 passed (9 min). They are `test_crews`, `test_evolutions`, `test_rig_geometry`, `test_tell`, `test_bilander`, `test_captive`, `test_director`, `test_fishing`, `test_orders_m4a`, `test_prize_scenarios`, `test_server`, `test_chart_audit`, `test_far_last_list`, `test_log_lines`, `test_observer`, `test_prize_court`, `test_sail_by_name`, `test_tackle_orders` and `test_visitor_name`.
+- Nineteen files: 161 passed, 3 xfailed (19 min). They are `test_take_up_at_anchor`, `test_knowledge`, `test_browser_probe`, `test_staying`, `test_catalogue`, `test_business`, `test_hands`, `test_studding`, `test_ports`, `test_sea`, `test_agent_api`, `test_mcp_server`, `test_standing`, `test_python_api`, `test_court`, `test_harbour`, `test_regatta`, `test_signals` and `test_weather`.
+- Nineteen files: 36 passed (16 min). They are `test_canvas`, `test_door_follows`, `test_prizes`, `test_sun`, `test_trim_order`, `test_boat_names`, `test_crew_orders`, `test_far_hail`, `test_held_hulls`, `test_orders_places`, `test_replay`, `test_subtypes`, `test_company_moved`, `test_local_runner`, `test_neufchatel`, `test_parity`, `test_rig_words`, `test_sights` and `test_via`.
 - `tests/test_api_door.py`: 19 passed.
 
-Before the third merge the same tiers passed on 757f2eab (fast 9201 passed, 1 xfailed; the slow runs all passed). The trunk's two new test files are not reached by this package and were run in the fast tier only. The commit that adds this section changes this report alone.
+The whole slow tier was run, not a list of reach: 31 of these files lay outside the reach list of the build before, so all of them were run.
+
+**The fast tier, whole, on 3b72b033:** 9605 passed, 1 xfailed, 1 failed (1 h 40 min). The one failure was the trunk's truth 7-800 (`tests/test_downloads.py`, "no chart tile was opened"). On 3b72b033 it passed alone and in its own file (19 passed). On the trunk at c16f40f2, with none of this package's code, it failed in the same way after a test that had run the tender's world. Its helper emptied the `functools` caches but not the charts' module dict (`freesail/world/chart.py`, `_CHARTS`). Package 130 has since mended it, and the mend is merged here at d190376b.
+
+**The fast tier, whole, on 7d682385** (merged with the trunk at d190376b, the hash reported): 9671 passed, 1 xfailed, none failed (1 h 43 min). Truth 7-800 is among them.
+
+The slow tier was not run again for that merge: the merge changes no game file and no slow test. The commit that adds this section changes this report alone.
