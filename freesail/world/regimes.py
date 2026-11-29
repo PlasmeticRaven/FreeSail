@@ -13,6 +13,9 @@ same data (`business.py`); the set's books are `data/squadrons/`.
 
 from __future__ import annotations
 
+import functools
+import math
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -83,6 +86,248 @@ def put_in_ordinary(world: Any, vessel: Any, port: Any, sortie: str = "") -> Non
     vessel.sortie = " ".join(str(sortie or "").split())
     vessel.commission_tick = -1
     vessel.goal = f"in ordinary at {port.name}"
+
+
+# ---------------------------------------------------------------------------
+# The berth (fault 38 of today's ships; the lead's nudges 125 and 128)
+# ---------------------------------------------------------------------------
+#
+# A hull laid up at a port's anchorage, or taken up asleep at her anchor, is laid where she
+# floats. She is moved only if, laid where she is laid today, she would take the ground at the
+# lowest of the tide anywhere on her swinging circle; she is then laid at the nearest berth
+# within a mile of the anchorage's mark with a fathom under her keel over her whole circle,
+# and where there is none she is not laid there. A hull that floats where she lies today is
+# laid there as before.
+#
+# - Her swinging circle: about her anchor, the cable along the ground and her own length
+#   (`scripts._scope_warning`'s circle). The cable is the scope the take-up veers (five times
+#   the depth, at most her anchor's whole cable: `scripts._scope_plan`) at the highest of the
+#   tide, along the ground at the lowest: the widest circle she swings.
+# - The ground: the chart's depth every `BERTH_GRID_M` over the circle against her draught at
+#   the lowest of the tide (`Chart.aground`'s test, her keel upright at her anchor; a place with
+#   no depth on the chart cannot touch, as there), and each charted danger whose head leaves
+#   less water over it than she wants within its reach (`Chart.danger_under`'s) of the circle.
+# - The tide: the place's mean level less every constituent's amplitude for the lowest, and
+#   plus them for the highest (`Tide.constants_at`; the nodal factors taken as one, a few
+#   centimetres, which the fathom of the berth covers).
+
+# The lead's ruling (nudge 128): the berth is looked for within a mile of the anchorage's mark
+BERTH_SEARCH_M = units.NAUTICAL_MILE
+# ...with a fathom under her keel over her whole circle at the lowest of the tide (the water a
+# master wants under her keel where the anchor is let go: `scripts.UNDER_KEEL_AT_LOW_M`)
+BERTH_UNDER_KEEL_M = units.FATHOM
+# The chart read over her circle every so many metres (JUDGEMENT: under the finest tile's cell,
+# and a fifth of the least circle of today's hulls)
+BERTH_GRID_M = 15.0
+
+
+@dataclass(frozen=True)
+class BerthFigures:
+    """What her berth is chosen by, metres: her draught, her length and the cable of the
+    anchor she rides by."""
+
+    draught_m: float
+    length_m: float
+    cable_m: float
+
+
+def figures_of_ship(ship: Any, anchor: Any = None) -> BerthFigures:
+    """A ship's figures for her berth, by the anchor named (the one the take-up lets go) or
+    else the first she could let go."""
+    from freesail.evolutions.scripts import can_let_go
+    from freesail.ship.parts import AnchorState, ground_tackle
+
+    if anchor is None:
+        tackle = ground_tackle(ship)
+        anchors = [a for a in (tackle.anchors if tackle is not None else ())]
+        kept = [a for a in anchors if a.state is not AnchorState.LOST]
+        anchor = next((a for a in kept if can_let_go(a)), kept[0] if kept else None)
+    cable = units.fathoms_to_m(anchor.cable_fathoms) if anchor is not None else 0.0
+    return BerthFigures(float(ship.hull.spec.draught_m), float(ship.hull.length), float(cable))
+
+
+# the game's folder, whose `data/` the far descriptions' ship files are named from
+GAME_ROOT = Path(__file__).resolve().parents[2]
+
+
+@functools.lru_cache(maxsize=64)
+def figures_of_file(ship_file: str) -> BerthFigures:
+    """A far hull's figures for her berth, from her ship file as a ship of it lies fresh. A
+    file named from the game's folder (`DESCRIPTIONS`' `data/ships/...`) is read from it,
+    wherever the game was started (truth 7-611: the server started in a scratch folder read
+    the business's frigate's file from there, and found none); else as it is named."""
+    from freesail.ship.loader import load_ship
+
+    path = Path(ship_file)
+    if not path.is_absolute() and (GAME_ROOT / path).is_file():
+        path = GAME_ROOT / path
+    return figures_of_ship(load_ship(path))
+
+
+def tide_span(tide: Any, pos: Any) -> tuple[float, float]:
+    """(the lowest, the highest) of the tide above the chart's datum at a place; (0, 0)
+    where the world keeps no tide."""
+    if tide is None:
+        return 0.0, 0.0
+    level, consts = tide.constants_at(pos)
+    swing = sum(float(amp) for amp, _ in consts.values())
+    return float(level) - swing, float(level) + swing
+
+
+def swinging_circle_m(depth_m: float, low_m: float, high_m: float, fig: BerthFigures) -> float:
+    """Her swinging circle's radius about her anchor in water `depth_m` below the datum."""
+    from freesail.physics.anchor import scope_wanted_m
+
+    scope = scope_wanted_m(max(depth_m + high_m, 0.0))
+    if fig.cable_m > 0.0:
+        scope = min(scope, fig.cable_m)
+    along = math.sqrt(max(scope * scope - (depth_m + low_m) ** 2, 0.0))
+    return along + fig.length_m
+
+
+def _dangers_for(chart: Any, centre: Any, reach_m: float, low_m: float, need_m: float) -> list:
+    """The charted dangers about a centre whose head leaves under `need_m` over it at the
+    lowest of the tide: each its offset from the centre and its reach."""
+    found = []
+    for f in chart.dangers_about(centre, reach_m):
+        head = f.head_above_datum_m()
+        if head is None or low_m - head >= need_m:
+            continue
+        found.append((centre.offset_to(f.position), max(float(f.extent_m), units.CABLE)))
+    return found
+
+
+def floats_on_her_circle(
+    chart: Any, tide: Any, centre: Any, fig: BerthFigures, margin_m: float = 0.0
+) -> bool:
+    """Whether she floats, `margin_m` under her keel, at the lowest of the tide over the
+    whole of her swinging circle about `centre`."""
+    low, high = tide_span(tide, centre)
+    need = fig.draught_m + margin_m
+    here = chart.depth_at(centre)
+    if here is None or here + low < need:
+        return False
+    r = swinging_circle_m(float(here), low, high, fig)
+    n = int(math.ceil(r / BERTH_GRID_M))
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            east, north = i * BERTH_GRID_M, j * BERTH_GRID_M
+            if east * east + north * north > r * r:
+                continue
+            d = chart.depth_at(centre.advanced(east, north))
+            if d is not None and d + low < need:
+                return False
+    return not any(
+        math.hypot(fx, fy) <= r + reach
+        for (fx, fy), reach in _dangers_for(chart, centre, r, low, need)
+    )
+
+
+# the berths found, by the chart, the tide, the mark and her figures (each the same for the
+# process: the chart and the tide are read only)
+_BERTHS: dict[tuple[Any, ...], tuple[Any, Any, Any]] = {}
+
+
+def berth_for(chart: Any, tide: Any, at: Any, fig: BerthFigures) -> Any:
+    """Where she is laid for an anchorage whose mark is `at`: `at` itself where she floats on
+    her circle there; else the nearest place within `BERTH_SEARCH_M` of it where she has a
+    fathom under her keel over her whole circle; None where there is none."""
+    if floats_on_her_circle(chart, tide, at, fig):
+        return at
+    key = (id(chart), id(tide), round(at.lat_deg, 7), round(at.lon_deg, 7), fig)
+    kept = _BERTHS.get(key)
+    if kept is None:
+        kept = (chart, tide, _nearest_berth(chart, tide, at, fig))
+        _BERTHS[key] = kept
+    return kept[2]
+
+
+def _nearest_berth(chart: Any, tide: Any, at: Any, fig: BerthFigures) -> Any:
+    import numpy as np
+
+    low, high = tide_span(tide, at)
+    need = fig.draught_m + BERTH_UNDER_KEEL_M
+    # the widest circle any place of the search could give her: her whole cable and her length
+    reach = BERTH_SEARCH_M + max(fig.cable_m, 0.0) + fig.length_m
+    n = int(math.ceil(reach / BERTH_GRID_M))
+    steps = np.arange(-n, n + 1) * BERTH_GRID_M
+    depth = np.full((steps.size, steps.size), np.nan)
+    for col, east in enumerate(steps):
+        for row, north in enumerate(steps):
+            d = chart.depth_at(at.advanced(float(east), float(north)))
+            if d is not None:
+                depth[row, col] = d
+    # a place with no depth on the chart cannot touch (`Chart.aground`); land and shoal fail
+    ok = np.isnan(depth) | (depth + low >= need)
+    east_m, north_m = np.meshgrid(steps, steps)
+    off = np.hypot(east_m, north_m)
+    dangers = _dangers_for(chart, at, reach, low, need)
+    for k in np.argsort(off.ravel(), kind="stable"):
+        row, col = divmod(int(k), steps.size)
+        if off[row, col] > BERTH_SEARCH_M:
+            break
+        here = depth[row, col]
+        if math.isnan(here) or here + low < need:
+            continue
+        r = swinging_circle_m(float(here), low, high, fig)
+        m = int(math.ceil(r / BERTH_GRID_M))
+        if row - m < 0 or col - m < 0 or row + m >= steps.size or col + m >= steps.size:
+            continue
+        yy, xx = np.mgrid[-m : m + 1, -m : m + 1]
+        disk = (xx * xx + yy * yy) * BERTH_GRID_M * BERTH_GRID_M <= r * r
+        if not ok[row - m : row + m + 1, col - m : col + m + 1][disk].all():
+            continue
+        ce, cn = float(steps[col]), float(steps[row])
+        if any(math.hypot(fx - ce, fy - cn) <= r + reach_d for (fx, fy), reach_d in dangers):
+            continue
+        place = at.advanced(ce, cn)
+        # held to the one test every reader of a berth asks, read about the place itself (the
+        # grid above is read from the mark, and the sphere's steps from two places differ by
+        # centimetres, enough at a bank's edge)
+        if floats_on_her_circle(chart, tide, place, fig, BERTH_UNDER_KEEL_M):
+            return place
+    return None
+
+
+def laid_up_berth(world: Any, vessel_or_file: Any, port: Any) -> tuple[Any, str]:
+    """Where a hull is laid up at a port's anchorage (fault 38): (the place, "") — the
+    anchorage's mark where she floats on her circle there, else her berth — or (None, why)
+    in words true of the place where no berth within a mile floats her."""
+    mark = port.anchorage.position
+    chart = getattr(world, "chart", None)
+    ship_file = (
+        vessel_or_file
+        if isinstance(vessel_or_file, str)
+        else str(getattr(vessel_or_file, "ship_file", "") or "")
+    )
+    if chart is None or not ship_file or not chart.contains(mark):
+        return mark, ""
+    fig = figures_of_file(ship_file)
+    place = berth_for(chart, getattr(world, "tide", None), mark, fig)
+    if place is not None:
+        return place, ""
+    feet = int(round(units.m_to_feet(fig.draught_m)))
+    return None, (
+        f"no water floats a ship of her draught, {feet} feet, at low water with a fathom under "
+        f"her keel over her swing within a mile of the mark of {port.anchorage.name}"
+    )
+
+
+def berth_words(mark: Any, place: Any, of: str = "its mark") -> str:
+    """'two cables and a half ENE of its mark': where a berth lies from the anchorage's mark,
+    to the half cable and the point."""
+    from freesail.world.reckoning import number_words
+
+    bearing, metres = bearing_and_distance(mark, place)
+    halves = max(int(round(2.0 * metres / units.CABLE)), 1)
+    whole, half = divmod(halves, 2)
+    if whole == 0:
+        amount = "half a cable"
+    elif whole == 1:
+        amount = "a cable and a half" if half else "a cable"
+    else:
+        amount = f"{number_words(whole)} cables" + (" and a half" if half else "")
+    return f"{amount} {units.point_name(units.deg_to_rad(bearing))} of {of}"
 
 
 def commission(world: Any, vessel: Any, intent: str, port: Any = None, delay_s: int = 0) -> str:

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 12:38 UTC (THE ENGINE'S SMALL HASH c36e0002 IS NOT PASSED: one list of four to the engine, the guarda-costa's heave-to by night in it and owed before the tartane's file; the tartane's two questions answered; the Diana goes to her cloud run). Nudge number: 132.
+Latest note: 2026-11-29, 19:18 UTC (FAULT 38's proof read: no new berth rule for a walking anchor, the sixteen declared and shown no worse than the trunk, the truth's ceiling 25 m and the tool's 250 m; the successor's way out: the words follow how she lies, as the engine picks). Nudge number: 137.
