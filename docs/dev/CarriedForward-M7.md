@@ -158,7 +158,7 @@ Each was told to him when it was made and is in the records of its package. **On
 
 - Package 90, the engine's small hash c36e0002: read and not passed on 29 November, and not merged (nudge 132). The lead's rulings: the sheet pick is limited to a sail held by a lateen's cast, today's nineteen answering byte for byte, the general case being fault 42 above; and a whole-lateen hull's heaving to (tending her own sheets, never said hove to unless lying to, a failure said with the way out) is the engine's and owed before the tartane's file.
 
-- Package 129 (merged at af670a32): joined on the lead's ruling over its reader's verdict of not passed, the one finding being in the report's words (its summary still tells the third build's account of what moves); the corrected report is owed as a hash of its own. In it, the lead's ruling that a ship drawn or placed lying in the port she sails from counts as at anchor and weighs within the hour, as on the trunk.
+- Package 129 (merged at af670a32): joined on the lead's ruling over its reader's verdict of not passed, the one finding being in the report's words (its summary still tells the third build's account of what moves); the corrected report joined the same day at 5bfaefa3, and nothing of it is owed. In it, the lead's ruling that a ship drawn or placed lying in the port she sails from counts as at anchor and weighs within the hour, as on the trunk.
 
 ## 8. Waiting on a decision of the owner's
 
