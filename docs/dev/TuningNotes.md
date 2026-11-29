@@ -41803,6 +41803,14 @@ sail set by all hands on SSW 202, 68 degrees off, `trim sails` once at 600 s, pi
     the *Diana*'s builder raised it by one for her file (4dec517).
   - `tools/range/audit-known.yaml` is in neither my row nor the card's "May change", so it is
     reported, not edited. The two sweeps fail on it alone, and on nothing else.
+- **The lead's nudge 132: the line is opened to me, for it alone.**
+  - `u-ships`'s `most` is old 19, new 21. Its reason's count is carried on as the *Diana*'s
+    builder carried it: "... the nineteenth; the tartane's two (package 90), the twentieth and
+    twenty-first".
+  - Whichever ship joins second sets the sum: with the *Concepción*'s file beside hers, 22.
+  - Measured on her branch: `tests/test_range_audit.py` whole with `--slow`, 56 passed, both
+    sweeps among them (1,700 s on four workers). Old: 54 passed and the two sweeps failed on
+    `u-ships` alone.
 
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
