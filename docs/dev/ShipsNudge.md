@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 06:06 UTC (THE READER'S EXACT SCENE FOR THE YARD TRIM, as the engine asks: `tack ship and leave the lateens`, 300 s, `trim sails` or nothing, the mean way of the last five of fifteen minutes; his figures in the note; the polacre probe's heave-to in 20 kn to be placed by whether it reaches any whole-lateen hull). Nudge number: 120.
+Latest note: 2026-11-29, 06:14 UTC (THE TARTANE'S SECTION 25 READ: kept full and by she is never refused; T-9's clause is written now by that road; the fault of today's stands, narrower: a compass course with sheets as plain sail left them; her bad hand re-run on the trunk and on the small hash). Nudge number: 121.
