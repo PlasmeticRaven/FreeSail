@@ -538,6 +538,52 @@ it is set again.**
   is booked as package 125. When it lands she is measured again, and truth D goes back to its first
   band if she then holds it.
 
+**Measured again with package 125, 2026-11-28** (her builder's report §20; the lead's nudge 102;
+the trunk at 185a16d9): **her people know her slack in stays.**
+- **Her file says so** (`ship.slack_in_stays: true`, through her generator): when her way is
+  under two fifths of what she had at "helm's a-lee", her after yards are hauled with the wind
+  ahead, not a point on the bow, and `the ship` says it. Under all plain sail she now stays in 13
+  of truth E's 15 cases (7 before): in 20 and 25 kn from every heading (220 to 273 s), and slowly
+  in 12 and 15 kn (208 to 341 s, against 184 to 238), her tacks waited for the wind ahead taking
+  her band for slow tacks, 300 to 420 s. In the game's default gusts she gains as well (seeds 7
+  and 11: 9 and 4 of 15 before, 15 and 7 now) and loses none.
+- **Shortened**, the game's `shorten sail` now leaves her jib on her in 25 kn (package 125's rule
+  D), and she stays from every heading.
+- **`clr_x_m`** measured again with the key, 2.6 to 3.4, is kept at 2.65. Her helm reaches truth
+  D's first band from 2.94 up, and there she makes her 13 tacks only at 3.2 and 3.4, more slowly,
+  and gripes harder with her jib taken in. So truth D stays as restated, by the owner's choice of
+  D-s2 (her sail and her tacks).
+- **Heaving to:** settled under plain sail she heaves to in 20 to 35 kn with the main topsail to
+  the mast, as the frigate does. Given before her small watch has her main topsail set (600 s
+  after `set plain sail`), the order lays the fore topsail aback and she does not lie to, as no
+  ship does with her main topsail in: the engine's, for the lead.
+- **Her topgallant yards** in a wind rising to 35 kn abeam still carry away at 31 kn under the
+  game's own captain, before his shortening reaches them; close-hauled she keeps them. The key
+  moves nothing there, and nothing of hers is filed for it.
+
+**Where the key costs her, measured (2026-11-29;** her builder's report §21, the lead's nudge 111;
+old beside new in docs/dev/TuningNotes.md, "where she is the worse for her key"). A player will meet
+each of these:
+- **Longer sternway in stays.** In 12 kn she has 155 to 175 s of it, against 89 to 93 without the
+  key, and in the default gusts 108 to 173 s against 90 to 108.
+- **She comes out of stays pinched.** In 15 kn from 292.5 and 295, hauled with the wind ahead, she
+  comes out 63 degrees off at 2.6 kn, where hauled at the point she comes out 72 degrees off at 4.4
+  kn. In 12 kn she comes out 63 degrees off either way, with 2.1 kn against 1.0. So her primer
+  sentence tells the player to let her gather way, full and by, before putting her about again.
+- **A beat of two hours in 12 kn**, tacking every twenty minutes, gains 7 to 8% less ground in a
+  steady wind and 0 to 7% less in gusts, with as many tacks made. In 15 kn it is about even, and in
+  20 kn it gains more, 10 to 59%, with six tacks made where none were.
+- **In 30 kn, reefed and settled**, she stays from 290, 292.5 and 295, where she missed, but no
+  longer from 300: there she comes through the wind and falls back at 500 s, with 295 s of
+  sternway.
+- **In gusts at seed 23, in 25 kn from 290**, she misses on both, at 97 s without the key and
+  538 s with it, after a long hang.
+- **Under all sail in 30 kn from 292.5** she now stays in 441 s, and her mizzen royal yard carries
+  away at 318 s. Without the key she missed at 251 s and kept it.
+- **Not reproduced:** the lead's reader found a 12 kn beat with `brace sharp up` alone after each
+  tack going badly with the key, five tacks made of fourteen against ten of thirteen. Here, at nine
+  seeds, it makes as many tacks with the key as without. That difference is for the lead.
+
 ### 4.4 Item 37, the generator's studding law
 
 Her studding sails are written by the generator's copy of the sail-force law (the studding class at
