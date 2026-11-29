@@ -3839,3 +3839,26 @@ Each pin fails with its mend undone. The touched files and their neighbours pass
 - the reader's matrix and her roads again;
 - `test_mends_126 --slow`;
 - whatever the reader sends back on 06b65dd.
+
+## The small hash cut: c36e000 (nudge 119; 2026-11-29, 06:05 UTC)
+
+**The hash is `c36e000`**, on `…/pkg-90-served`. It was cut from `…/pkg-90` at eeef8a52 (the trunk at 14770a6c), merged into the served branch by fast-forward, then the small hash's one commit. Its fast tier is running whole now, with the proofs of today's nineteen old (eeef8a5) beside new. Both are reported under the next heading when done.
+
+**What it holds,** each set out in `docs/dev/TuningNotes.md`, "Package 90, the small hash after 06b65dd":
+1. **The reader's finding** (notes item 6): an order given in a cast is obeyed, the cast left off first and said, or refused in its words; never taken and then undone.
+   - It is mended in `verbs.execute`, through which every helm, sheet, brace and halyard order passes.
+   - The truth tries 148 orders by name 20 s into the cast. With the mend undone, 28 fail.
+   - The small ones:
+     - (a) `ease the jib sheet` with the jib held aback now eases the sheet that holds it (item 7).
+     - (b) The margin is restated as measured (item 9): of 154 runs she is full later in 2, the reader's case by 21 s and another by 69 s, and never not full where the trunk is.
+     - (c) The countermand's done state is pinned in an order of two sails, both ways; five mutants each fail it (item 8).
+     - (d) The trap is proven at 10, 15 and 25 kn on both tacks (item 4). Her file and the three probes are never slower trimmed, where 06b65dd had her file at -0.54 kn and the polacre at -0.27. **The reader's xebec case is not reproduced:** in this scene the xebec is never slower on 06b65dd either. I need the reader's scene to prove it.
+2. Truth 7-687's whole party (item 1).
+3. The towed boat's errand stood down (item 2).
+4. The doubled words (item 3).
+5. The yard trim (item 4).
+6. **The cast's watch** (item 5), its figures old beside new:
+   - It moves her file in 20 kn alone, four runs. With the watch as 06b65dd's, she lies in irons there; with it, she is cast and under way at 5.35 kn.
+   - **A correction to my 04:39 section:** the watch moves no pin. The three pins moved old beside new are the trap's (item 4). The watch now has a pin of its own, on her state, since no committed file or probe shows its case.
+
+**Found on both trees, for the lead** (item 4): the polacre probe's heave-to in 20 kn by night does not hold. She fills, "hove to no longer", with her main yards left aback under the full-and-by helm. The trap moves only when that plays out. It is the trunk's, and not mended here.
