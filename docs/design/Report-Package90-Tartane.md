@@ -157,6 +157,12 @@ cause. **`u-ships`, a count of every ship file, needs its ceiling raised from 19
 not in my row, so it is the lead's to rule before her hash.** Nudge 130's two lines of the
 *Diana*'s wait for her to reach `…/pkg-90`.
 
+**The lead's nudge 132 (§27).** `tools/range/audit-known.yaml` is opened to me for the `u-ships`
+line alone, and it is set: 19 to 21 for her two files, with the reason's count carried on. The
+range's audit passes whole. The guarda-costa's heave-to by night is the engine's item 3, and my
+file waits for it. My hash waits on the engine's successor to c36e0002, the heave-to fix in it,
+and the *Diana*'s two lines of nudge 130.
+
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
 merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202e3e57, and
@@ -187,6 +193,7 @@ merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202
 | T-9's tack in 22 kn, 7-689 in 22 kn kept full, 7-684's record (§26) | `43583d8678e2985e4410bfb4a5aa32ed78aeaf04`; `9a86e17cb2655a6b557e75b51f501166c2e1a2e2` | `tests/test_tartane.py`; `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
 | 7-685 in bands, and the cast guard over the files with no whole lateen (§26) | `b6cc06c5b848007deb98ffcc5d1e27943b01f255` | `tests/test_tartane.py`; `tests/test_lateen_whole.py`; `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
 | the guarda-costa's era note true on every day of the range (§26.11) | `fd759e2082cfef792214cb1904e5d7e9107e47be` | `tools/ships/tartane.py`; `data/ships/coastguard-tartane.yaml` (generated); `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
+| the `u-ships` line, 19 to 21 (§27) | `36ab9871d659a98a2c6fdad1327810f2f4602b7a` | `tools/range/audit-known.yaml` (that line alone, opened to me by the lead's nudge 132); `docs/dev/TuningNotes.md` |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -3198,3 +3205,75 @@ b6cc06c, by `python -m pytest -n 4 -p no:cacheprovider -o addopts="--dist loadgr
   - every file I touched is LF only;
   - no line I added to a Python file is over 100 characters;
   - no added line, and none of this section's commits' messages, names a model or its maker.
+
+## 27. The lead's nudge 132: the `u-ships` line, opened to me
+
+**Nudge 132** (trunk 53746dce): the lead has read §26.
+- **(A)** The guarda-costa's heave-to by night is item 3 of the engine's list: the engine's, not
+  mine. My file waits for it, and I change nothing to work round it.
+- **(B)** `tools/range/audit-known.yaml` is opened to me for the `u-ships` line alone.
+  - Each ship's builder sets that line in her own hash, and whichever ship joins second sets the
+    sum. The *Concepción* makes 20, and my two make 21 without her or 22 with her.
+  - Its reason's count is to be carried on, as the *Diana*'s builder carried it (4dec517).
+- **Mine to carry, each said old beside new:** the mend to her era note and the change to the
+  cast guard.
+- **My hash waits on three things:**
+  - the engine's successor to c36e0002, which was sent back;
+  - the heave-to fix in it;
+  - the *Diana*'s two lines of nudge 130, once she is on the trunk.
+- **Meanwhile:** no hash. I may set the `u-ships` line now, and re-run the bad hand (nudge 121,
+  item 4) on the engine's successor when it lands.
+
+| What | Commit | Files |
+|---|---|---|
+| the `u-ships` line, 19 to 21 (nudge 132, B) | `36ab9871d659a98a2c6fdad1327810f2f4602b7a` | `tools/range/audit-known.yaml` (that line alone, opened to me); `docs/dev/TuningNotes.md` |
+| this section | the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
+
+### 27.1 The line
+
+- **Old:** `most: 19`, its reason ending "18 before the Diana's file (package 90), the
+  nineteenth".
+- **New:** `most: 21`, its reason ending "... the nineteenth; the tartane's two (package 90), the
+  twentieth and twenty-first".
+- **Nothing else in the file moved:** the diff is that one entry's two lines.
+- **If the *Concepción* joins first,** her line makes it 20, and mine, joining second, sets 22.
+  I will read it again on the tree my hash joins and say so here.
+
+### 27.2 What is carried, old beside new
+
+`docs/dev/TuningNotes.md`, under "Package 90, the tartane":
+- **the era note** (nudge 124's subsection). Old: "the Treasury's coastguard (the navy's from 1802
+  to April 1805: Winfield et al. 2023, pp. 168-169)". New: "a vessel of the coastguard (Winfield
+  et al., pp. 168-169)". `x-words:ship-words` is old 19 and new 18, at its ceiling;
+- **the cast guard** (nudge 123's subsection). Old: over every committed file, where her two
+  failed its first assertion in the base tier on b6c7dac. New: over `NO_WHOLE_LATEEN`, as the
+  file's other guards of a ship with no whole lateen range;
+- **the `u-ships` line** (nudge 124's subsection, with this nudge's bullet): old 19, new 21.
+
+Her design says the era note's change too (`docs/design/Design-Ship-Tartane.md`, the
+coastguard's doctrine, 2026-11-29).
+
+### 27.3 The heave-to by night
+
+As §26.7 left it, and nothing changed for it. The guarda-costa's silent case is the engine's
+item 3. Her primer sentence waits until the engine says the way out.
+
+### 27.4 The tests
+
+- **`tests/test_range_audit.py` whole with `--slow`, on 36ab987: 56 passed,** both sweeps among
+  them, in 1,700 s on four workers. On fd759e2: 54 passed, and the two sweeps failed on
+  `u-ships` alone (§26.11).
+- **No ship file, test or Python file changed in this step,** so §26.12's other runs stand as they
+  were.
+- **The file's diff is that entry's two lines,** LF only. No added line, and neither of this
+  section's commits' messages, names a model or its maker.
+
+### 27.5 What the owed list keeps, for her hash
+
+§26.10's, with these changes:
+- `u-ships`'s ceiling is set (§27.1). On the tree her hash joins, it is read again and set to
+  the sum if the *Concepción* is in first;
+- the engine's successor to c36e0002 replaces "the engine's small hash" in every line of it. That
+  covers 7-687, her boat's errand stood down, the bad-hand scan and 7-684's road, and her
+  heave-to by night, run again on the successor when it lands;
+- the heave-to fix in it is now named as one of the three things her hash waits on.
