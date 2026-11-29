@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 00:08 UTC (THE DIANA'S HASH 4e156d98 READ, NOT YET PASSED on words and pins, NOT MERGED: her behaviour as claimed; the list: "no ceiling is widened" is not so; the fleet's 15 kn row pins nothing of the change; the shortened rows said for what they are; the primer's sentence to her measure; where she is the worse for the key written down; a beat in 12 kn with only `brace sharp up` to measure and say; three stale comments. Then the trunk merged, the fast tier whole, a new hash). Nudge number: 111.
+Latest note: 2026-11-29, 01:05 UTC (A FAULT OF THE TRUNK'S: truth 7-800 in tests/test_downloads.py fails by what ran before it in its worker, "no chart tile was opened"; its mend is with package 130's builder; a builder whose whole fast tier shows that one failure and no other says so and reports, and does not mend or skip it). Nudge number: 112.
