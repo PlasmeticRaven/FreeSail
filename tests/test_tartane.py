@@ -9,7 +9,8 @@ Her truths, 7-681 to 7-689 (Tar-D §13's T-1 to T-9), are written here under the
 they hold on the tree as it stands, each a state: 7-681 (T-1), 7-683 (T-3, her tack and wear, her
 lateens shifted, her times in bands; over 22 knots she wears), 7-684 (T-4, the bad hand and `shift
 the mainsail`), 7-685 (T-5, hove to within truth 12's band), 7-688 (T-8) and 7-689 (T-9, taken
-aback, pinned to the measure in bands: the lead's nudge 108, item 4); and 7-695, from the spare,
+aback, pinned to the measure in bands: the lead's nudge 108, item 4; and her own tack in 22 knots
+kept full and by, pinned so: the lead's nudge 121, item 1); and 7-695, from the spare,
 her watch by night (the lead's nudge 38, question 4). The others stay drafted in her design's §13:
 7-682 (T-2, a point nearer the wind than a square-rigger) and 7-686 (T-6, the gale) wait on A8,
 which tunes the lateen row; 7-687 (T-7, her great sail's all-hands call) on the engine's
@@ -848,9 +849,14 @@ FILL = 'standing order "fill": when the true wind is below 8 knots then fill awa
 # item 4), and the strain model's warnings for the great yard ("Main yard ..."), in turn: at 35
 # knots, paid off onto the bad hand, it is warned again at 48 s. Old: the design's JUDGEMENT,
 # under 0.5, about 1 and about 1.4 for the yard in 15, 28 and 35 knots.
+# In 22 knots she is settled kept full (`TAKEN_ABACK_KEPT_FULL`; the lead's nudge 121, item 3):
+# on the scenario's compass course the settle's trims, made while she swings with her sail going
+# up, leave her sheets flat in 22 knots alone (her great lateen at 8 degrees, where it trims to 28
+# in 15, 28 and 35), a state no seaman's order puts her in. Kept full she lies 83.4 degrees off
+# at 7.07 kn, and is aback at 10 s. Old: on the course, 0.71 and 0.25, aback at 19 s.
 TAKEN_ABACK = {
     15.0: (0.40, 0.14, []),
-    22.0: (0.71, 0.25, []),
+    22.0: (0.96, 0.33, []),
     28.0: (1.34, 0.45, ["working under the press of sail, the mainsail aback against the mast"]),
     35.0: (
         2.00,
@@ -861,6 +867,7 @@ TAKEN_ABACK = {
         ],
     ),
 }
+TAKEN_ABACK_KEPT_FULL = {22.0}
 
 
 @pytest.mark.parametrize("wind_kn", sorted(TAKEN_ABACK), ids=lambda kn: f"{kn:.0f}-kn")
@@ -870,23 +877,23 @@ def test_truth_7_689_taken_aback_her_great_yard_strains_by_the_wind_and_nothing_
     """T-9 (Tar-D §13; Forfait pp. 119-120; Fincham p. 59; the owner's decision of 2026-11-18):
     taken aback, the wind come round 8 points through her bow onto her great lateen's side, she
     loses her way ("Taken aback: ...") and her great yard is pressed on its mast by the wind's
-    strength: 0.40, 0.71, 1.34 and 2.00 of its rating in 15, 22, 28 and 35 knots, her mainmast
+    strength: 0.40, 0.96, 1.34 and 2.00 of its rating in 15, 22, 28 and 35 knots, her mainmast
     0.14 to 0.67; the strain model warns "working" at 28 and "bending like a whip" at 35 (and,
     paid off onto the bad hand, "working ... lying on the mast"), and nothing carries away in
-    120 s. The peak is in her first second aback, her way still on her:
+    120 s. In 22 knots she is settled kept full, the others on the scenario's course (the lead's
+    nudge 121; old: 0.71 in 22, on the course with her sheets flat). The peak is in her first
+    second aback, her way still on her:
     at 35 knots the yard is over 1.5 of its rating for 10 s, where the model gives it a 0.7%
     chance of carrying away, and held aback ten minutes it stands at 1.11 (her report §23)."""
     from freesail.physics.strain import strain_state
     from tests.test_known_truths import make, settle
     from tests.test_lateen_whole import _shift_the_wind
 
+    orders = ["call all hands", "set plain sail", "brace sharp up on the starboard tack"]
+    if wind_kn in TAKEN_ABACK_KEPT_FULL:
+        orders.append("keep her full")
     w = make(HER, 292.5, wind_kn, 5.0, seed=7)
-    settle(
-        w,
-        ["call all hands", "set plain sail", "brace sharp up on the starboard tack"],
-        sail_wait=1800,
-        ticks=600,
-    )
+    settle(w, orders, sail_wait=1800, ticks=600)
     ship = w.ship
     great = ship.sails["main.lateen"]
     yard, mast = ship.yard_of(great), ship.mast_of(great)
@@ -911,6 +918,59 @@ def test_truth_7_689_taken_aback_her_great_yard_strains_by_the_wind_and_nothing_
     assert [e.kind for e in w.log if e.tick >= start and e.kind == "ship.aback"] == ["ship.aback"]
     assert strain_state(ship).carried_away == gone
     assert not [sl.id for sl in ship.sails.values() if sl.wrecked]
+
+
+# T-9's tack in 22 knots (the lead's nudge 121, item 1), seed 7, settled kept full on the
+# starboard tack under plain sail, then `tack ship`: the three greatest loads over their ratings,
+# of every part, from the order to 120 s after "Tacked", pinned a tenth either way about the
+# measure. The great yard's is a second's, as her head passes through the wind's eye before "let
+# go and haul" (29 s); her topsail's cloth is at the same moment (31 s), her mizen yard's as its
+# lateen is shifted (177 s).
+OWN_TACK_22 = {"main.lateen_yard": 0.73, "main.topsail": 0.55, "mizzen.lateen_yard": 0.52}
+
+
+def test_truth_7_689_her_own_tack_in_22_knots_kept_full_and_by_strains_no_part_to_its_rating():
+    """T-9's clause (Tar-D §13; the lead's nudge 121, item 1): kept full and by in 22 knots, as
+    her seamen keep her (`keep her full`, the primer's chapter 2), `tack ship` is taken and tacks
+    her, and no part comes to its rating: nothing is warned and nothing carries away. Measured
+    (seed 7): she lies 83.4 degrees off at 7.07 kn, is tacked in 685 s, and the greatest loads
+    over their ratings are her great yard's 0.73, her topsail's cloth 0.55 and her mizen yard's
+    0.52 (`OWN_TACK_22`). Old: "her own tack in 22 knots strains nothing", JUDGEMENT, unwritten
+    while `tack ship` refused her on the scenario's compass course (her report §23.4, corrected
+    in §25.1)."""
+    from freesail.physics.strain import strain_state
+    from tests.test_known_truths import make, settle
+
+    w = make(HER, 292.5, 22.0, 5.0, seed=7)
+    orders = ["call all hands", "set plain sail", "brace sharp up on the starboard tack"]
+    settle(w, [*orders, "keep her full"], sail_wait=1800, ticks=600)
+    ship = w.ship
+    gone = list(strain_state(ship).carried_away)
+    start = w.clock.tick
+    w.submit("tack ship")
+    peak: dict[str, float] = {}
+    tacked = None
+    for i in range(1200):
+        w.tick()
+        for part in ship.parts.values():
+            if part.load_kn > 0.0 and not part.wrecked:
+                peak[part.id] = max(peak.get(part.id, 0.0), part.strain_ratio)
+        if tacked is None and any(e.kind == "ship.tacked" for e in w.log if e.tick >= start):
+            tacked = i
+        if tacked is not None and i >= tacked + 120:
+            break
+    ev = [e for e in w.log if e.tick >= start]
+    ends = ("ship.tacked", "ship.wore", "evolution.failed")
+    assert [e.kind for e in ev if e.kind in ends] == ["ship.tacked"]
+    assert not [e.text for e in ev if "not carried out" in e.text]
+    assert ship.dyn.tack == "larboard"
+    greatest = sorted(peak, key=peak.__getitem__, reverse=True)
+    assert peak[greatest[0]] < 1.0, (greatest[0], peak[greatest[0]])
+    assert greatest[:3] == list(OWN_TACK_22), [(k, round(peak[k], 3)) for k in greatest[:4]]
+    for part_id, want in OWN_TACK_22.items():
+        assert abs(peak[part_id] - want) <= want / 10, (part_id, peak[part_id])
+    assert not [e.text for e in ev if e.kind == "strain.warning"]
+    assert strain_state(ship).carried_away == gone
 
 
 def test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands_called_if_too_few():
@@ -938,10 +998,12 @@ def test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands_calle
 
     Her file gives no `hands:` of her own. The bilander's six (0dbd4fc, taken out at b4e814c),
     measured on this tree, make either watch begin both short and call no one: they are not put
-    back. Recorded, not asserted: filled away, she lies 20 to 45 degrees off the wind at about a
-    knot, her topsail left in the gear, since her heave-to hauls it up as a course and filling
-    away does not set it again (A5: her topsail a topsail). Set again, it steadies her on her
-    course at 3.8 kn."""
+    back. Recorded, not asserted (the lead's nudge 119, on the engine's cast for a whole-lateen
+    hull): 900 s after filling away, with every sail set, she is under way in all four roads, on
+    her course 67.5 degrees off in three, at 4.06 and 3.67 kn by order and 1.72 by the standing
+    order on the starboard watch's, and 59.9 degrees off at 1.22 kn on the larboard's in six
+    knots (old, before the cast: in one road, the others 38 to 42 degrees off with sternway; her
+    report §19.2)."""
     from freesail import units
     from freesail.crew.bill import Watch
     from tests.test_hands import asked, trader_at

@@ -41620,6 +41620,82 @@ and the boat drawn in tow).
 her two files' topsail yards on their poles. Both are kept. Her topsail's foot stands 1.03 m over
 her great lateen's slings by the deck's datum (her report §21), so she is on a pole still.
 
+### The lead's nudges 119 and 121: the package's branch merged at eeef8a52, T-9's tack written, 7-689 in 22 kn kept full (2026-11-29)
+
+Measured on the merge of the package's branch at eeef8a52 (the engine's cast for a whole-lateen
+hull, the tréou through a belay, a lateen hull's words from her anchor, `trim sails` on the bad
+hand, and the tow's belay words).
+
+**Pins moved, old beside new:**
+- truth 7-689 in 22 kn (`TAKEN_ABACK`, the lead's nudge 121, item 3): settled kept full (`keep
+  her full` given with the settle's orders, `TAKEN_ABACK_KEPT_FULL`), the great yard at 0.96 and
+  the mainmast at 0.33 of their ratings, aback at 10 s. Old: settled on the scenario's compass
+  course, 0.71 and 0.25, aback at 19 s. On the course the settle's trims, made while she swings
+  with her sail going up, leave her sheets flat in 22 kn alone. In 15, 28 and 35 kn they leave
+  her trimmed, on her course with the check passing, and those three cases stand as they were;
+- new, T-9's tack in 22 kn (`test_truth_7_689_her_own_tack_in_22_knots_kept_full_and_by_strains_no_part_to_its_rating`,
+  `OWN_TACK_22`, the lead's nudge 121, item 1): settled kept full, `tack ship`, from the order to
+  120 s after "Tacked", the three greatest loads over their ratings of every part, each a tenth
+  either way, none at its rating, nothing warned and nothing carried away. Old: the design's
+  JUDGEMENT "her own tack in 22 knots strains nothing", unwritten while `tack ship` refused her
+  on the course.
+
+**Her settle in each of 7-689's winds**, seed 7, at its end; the chords are her sails' angles
+off her centreline as trimmed, in degrees (the great lateen, the topsail, the mizen, the jib), and
+the target is `tack.yaml`'s check's (her mean luff and 5 degrees):
+
+| Wind | Road | Off the wind | Apparent | Knots | Chords | Target | The check | 7-689: great yard, mainmast |
+|---|---|---|---|---|---|---|---|---|
+| 15 kn | the course | 67.5 | 52.3 | 3.99 | 28.0, 34, 27.6, 24.6 | 51.1 | passes | 0.403, 0.136 |
+| 15 kn | kept full | 86.6 | 63.7 | 5.37 | 39.3, 34, 39.6, 36.6 | 59.1 | passes | 0.484, 0.161 |
+| 22 kn | the course | 69.6 | 58.6 | 3.80 | 8.0, 34, 20.5, 15.0 | 41.1 | fails | 0.710, 0.248 |
+| 22 kn | kept full | 83.4 | 63.0 | 7.07 | 39.0, 34, 38.3, 35.3 | 58.6 | passes | 0.963, 0.326 |
+| 28 kn | the course | 67.5 | 53.2 | 6.87 | 28.3, 34, 28.3, 25.3 | 51.4 | passes | 1.338, 0.451 |
+| 28 kn | kept full | 81.4 | 62.9 | 8.15 | 38.7, 34, 38.7, 35.1 | 58.5 | passes | 1.476, 0.496 |
+| 35 kn | the course | 67.5 | 54.1 | 7.98 | 29.1, 34, 28.6, 26.0 | 51.9 | passes | 2.004, 0.675 |
+| 35 kn | kept full | 77.2 | 61.1 | 8.99 | 36.2, 34, 36.3, 33.3 | 57.0 | passes | 2.122, 0.719 |
+
+Kept full, her trims read the wind as she then lies, and the helm keeps her outside the luff they
+give: she lies 77 to 87 degrees off (her report §25.2). The rows kept full in 15, 28 and 35 kn
+are measured for the comparison, not pinned.
+
+**Her tack kept full, `tack ship`**, seed 7, settled kept full on the starboard tack; the three
+greatest loads over their ratings and their seconds from the order:
+
+| Wind | She lay | Tacked | The three greatest |
+|---|---|---|---|
+| 15 kn | 86.6 off, 5.37 kn | 603 s | great yard 0.36 (37 s), topsail 0.27 (40), mizen yard 0.25 (217) |
+| 20 kn | 83.8, 6.64 | 658 | great yard 0.62 (30), topsail 0.47 (32), mizen yard 0.43 (185) |
+| 21 kn | 83.4, 6.84 | 670 | topsail 0.51 (31), mizen yard 0.47 (180), the topsail yard's braces 0.44 (31) |
+| **22 kn** | **83.4, 7.07** | **685** | **great yard 0.73 (29), topsail 0.55 (31), mizen yard 0.52 (177)** |
+| 23 kn | 82.9, 7.30 | 697 | great yard 0.80 (28), topsail 0.60 (30), mizen yard 0.57 (173) |
+| 25 kn | 82.8, 7.67 | 733 | topsail 0.71 (39), mizen yard 0.66 (179), the topsail yard's braces 0.60 (39) |
+| 22 kn, on the course then kept full 420 s | 54.8, 4.01 | 681 | topsail 0.50 (31), mizen yard 0.49 (176), the topsail yard's braces 0.43 (31) |
+
+The great yard's figure is a second's, as her head passes through the wind's eye before "let go
+and haul", and it is there in 20, 22 and 23 kn and not in 21 or 25: where the second falls is a
+matter of her way and the tick. The topsail's cloth and the mizen yard rise smoothly with the
+wind. In no wind is anything warned, aback or carried away. The plan's A1d row has "under 22 kn in
+stays the yards at 0.55 to 0.60 of their ratings" (JUDGEMENT): the measure is 0.52 for her mizen
+yard, and 0.73 for a second for her great yard.
+
+**Not pins of mine, moved by the engine on her file:**
+- truth 7-695's four roads by night, 900 s after filling away: by order on the starboard watch
+  67.5 off at 4.06 kn (old 41.8 at 0.65 of sternway), on the larboard 67.5 at 3.67 (old 40.2 at
+  1.04 of sternway), by the standing order on the larboard 59.9 at 1.22 (old 38.5 at 0.40 of
+  sternway); on the starboard by the standing order 67.5 at 1.72, unmoved. The truth asserts the
+  calls for hands, not her way, and its docstring's record is written again to it;
+- the bad-hand trim, her report §25.3's 28 winds from 8 to 35 kn: `trim sails` every two minutes
+  on the bad hand now keeps her on her tack and on the bad hand in all 28, 72.7 to 78.1 degrees
+  off; old: in 23 she was taken aback and came round onto the other tack, her lateens on its good
+  hand, and in 1 with them mixed. `tack ship` after it is taken in every wind (old: refused in 25,
+  27, 30 and 33 kn).
+
+**Unmoved on the merge:** 7-689 on the course in 15, 22, 28 and 35 kn, to the third place; her
+proof from rest on the eight points, steady and in gusts, with the wear and the tack, line for
+line; the tréou's lines (her report §22.2 and §23.1) to the second; every other road of §25.3's
+72 runs.
+
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
 **1. Filled away and not paying off by herself, a hull with a whole lateen set has her head cast by her watch** (`scripts._cast_if_she_luffs`, `tend_lateen_cast`, `leave_off_lateen_cast`; read from `watch_filled_away`, `Runner.step` and `Runner._begin`). The fill away itself is the trunk's again, every ship's, its lines at their own seconds.
