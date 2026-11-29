@@ -1159,6 +1159,7 @@ def _tests_reaching(data_files: list[str], mutants: list[dict]) -> dict[str, set
 
 
 def _stop_on_term(signum, frame):  # a stopped trial still puts the changed file back
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)  # and a second signal cannot cut that short
     raise SystemExit(f"stopped by signal {signum}")
 
 
@@ -1189,6 +1190,8 @@ def cmd_trial(args) -> None:
         # each changed copy is run against exactly the tests that ran its line in a covered
         # run (coverage's per-test contexts), dear ones included, whatever file they are in
         reached = _tests_reaching(args.cover, mutants)
+        # the copies reached by fewest tests first, so that a stopped pass has decided most
+        mutants.sort(key=lambda m: len(reached[m["id"]]))
         (copy / "census_only.py").write_text(_ONLY_PLUGIN, encoding="utf-8")
         plugin_args = ["-p", "census_only"]
         selection = "the tests that ran the changed line in the covered fast tier"
