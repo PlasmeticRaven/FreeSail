@@ -452,8 +452,9 @@ def test_slack_in_stays_is_a_habit_her_file_may_give_false_by_default_and_refuse
     """Package 125, the lead's ruling on rule A (2026-11-27): `ship.slack_in_stays` in a ship's
     file says her people know her slack in stays (`TackScript._time_to_haul` hauls her after
     yards with the wind ahead when her way is gone). Absent, she is not; true or false only,
-    anything else refused in words; and no ship file of today's sets it
-    (every file in `data/ships/` is read, however many)."""
+    anything else refused in words; and of today's ship files only the corvette's sets it, her
+    builder's by her measure (the lead's nudge 102; every file in `data/ships/` is read, however
+    many). Old, before it: no ship file of today's set it."""
     import glob
     import pickle
 
@@ -476,4 +477,5 @@ def test_slack_in_stays_is_a_habit_her_file_may_give_false_by_default_and_refuse
     assert "slack_in_stays" in ship_from_dict(slack).spec.__getstate__()
     paths = sorted(glob.glob("data/ships/*.yaml"))
     assert paths
-    assert not [p for p in paths if load_ship(p).spec.slack_in_stays]
+    slack_files = [p.replace("\\", "/") for p in paths if load_ship(p).spec.slack_in_stays]
+    assert slack_files == ["data/ships/corvette-20.yaml"]  # old: none
