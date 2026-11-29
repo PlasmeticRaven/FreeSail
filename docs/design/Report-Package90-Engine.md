@@ -4019,3 +4019,69 @@ I read "the berth chosen by her draught" with the game's own anchoring rules: a 
 - **Say on the boats (3).**
 - **And the helm at the take-up:** say whether it should be left amidships, as the evolution leaves it brought up. That moves every hull's minutes after a take-up, and the berth does not need it.
 - The whole survey (690 runs) is in by about 14:45 UTC and follows under its own heading. I cut when c36e000 has joined or been sent back, as the nudge says.
+
+## Fault 38: the list of what nudge 128's rule moves or refuses, before the cut (nudge 128; 2026-11-29, 11:55 UTC)
+
+**Nothing is cut**: c36e000 has not joined (the trunk at 32910aa4). Nudge 128 is received: (1) (b), the sheer is fault 40; (2) as ruled; (3) fifteen; (4) the helm as it is. This is the list it asks for first. It comes from the rule as I will build it, run in scratch over every port and every shipped world, on today's code.
+
+**The rule as built:**
+- **Her swinging circle:** about her anchor, her cable along the ground and her own length, as `scripts._scope_warning` reckons it. The cable is the scope the take-up veers (five times the depth, at most her anchor's whole cable) at the highest of the tide, along the ground at the lowest: the widest circle she swings.
+- **The ground:** the chart's depth every 15 m over the circle against her draught at the lowest of the tide (`Chart.aground`'s test, a place with no depth on the chart not touching, as there), and each charted danger within its reach (`Chart.danger_under`'s).
+- **The tide:** the lowest is the place's mean level less every constituent's amplitude, and the highest the level plus them (`Tide.constants_at`; the nodal factors taken as one).
+- **Moved** if she would touch anywhere on that circle; then laid at the nearest place within a mile of the anchorage point where she has a fathom under her keel over her whole circle (`UNDER_KEEL_AT_LOW_M`). **Refused** where there is none.
+- **Where it acts:**
+  - the world order `in ordinary`, the scenario's `regime: in ordinary` and the business's lay-ups, which all lay her at the anchorage point today;
+  - the take-up and boarding of a hull asleep at her anchor (`laid_at_her_anchor`). A hull moved there is laid dropped back to her scope from her berth, head to the stream.
+  - A hull laid up where she lies (the player's old ship, `_settle`; a transfer) is not touched.
+- **Cost:** the test is about 0.01 s a hull. A search, where one is wanted, is about 0.5 s, kept for the process.
+
+### The shipped worlds and the regions' business
+- **Every shipped world was made, begun and run a minute** (54 scenarios), and every far hull at an anchor or in ordinary in it was read:
+  - **blockade's *Hortense*** (the frigate in ordinary at Brest) floats at Brest's mark and stays;
+  - **the business's frigate in ordinary at Brest**, in each of the eight shipped worlds with the business on that lay one up (*Vigilante*, *Brave*, *Bayonnaise*, *Sans-Souci*), floats and stays;
+  - **lugger-roscoff's two traders at Morlaix's mark** (the merchant brig *Anna Maria* and the topsail schooner *Commerce*) would touch on their circles. They would be moved 60 m and 47 m if taken up or boarded at their anchor; asleep, their far place is unchanged. Every other anchored far hull of the shipped worlds floats.
+- **No shipped world lays up, or anchors, a razee, a 64, a 74 or a three-decker at any port.** So none depends on a large hull at a port with no water for her, and I do not stop.
+- **The regions' business lays up five frigates.** Those at Brest, Rochefort, Ferrol and Cadiz float and stay. **The one at Lorient moves 95 m.** Her circle at Lorient's mark reaches 4.07 m at the lowest of the tide 101 m to the ESE, against her 4.6 m. No shipped world draws her (the shipped worlds with the business are in the Channel).
+- **The traders and fishermen the business draws into an anchorage** (merchant brig, topsail schooner, lugger, smack) are moved only if taken up or boarded there; asleep their far place is unchanged. In the four regions:
+  - the merchant brig at Dartmouth 651 m, Morlaix 60, Paimboeuf 330, Lisbon 120 and Oporto 620;
+  - the schooner at Dartmouth 638, Morlaix 47, Lisbon 120 and Oporto 607;
+  - the lugger and the smack at Lisbon alone (105 and 101 m).
+
+### The four regions' 23 ports: the world order and the take-up
+**Eleven ports float every hull:** Brest, Plymouth, St Mary's, Torbay, Le Palais, Ferrol, Royan, Vigo, Cadiz, Lagos and Setúbal.
+
+| Port | Moved (metres from the mark) | No berth within a mile: refused |
+|---|---|---|
+| Falmouth | corvette 154, frigate 171, razee 186, 64 190, 74 195, three-decker 295 | — |
+| Dartmouth | bilander, brig, merchant brig and hermaphrodite brig 651, both schooners 638, corvette and frigate 854, razee and 64 1,544, 74 1,565 | three-decker |
+| Morlaix | bilander 45, both schooners 47, brig, merchant brig and corvette 60, frigate 90, razee 136, 64 188, 74 295 | three-decker |
+| Roscoff | three-decker 631 | — |
+| La Rochelle | 64 242, 74 256, three-decker 378 | — |
+| Lorient | frigate 95, razee 134, 64 and 74 148, three-decker 183 | — |
+| Paimboeuf | brig and merchant brig 330, corvette 435, frigate 1,068 | razee, 64, 74, three-decker |
+| Rochefort | razee 1,039, 64 1,039, 74 1,040, three-decker 1,050 | — |
+| Corunna | three-decker 134 | — |
+| Santander | corvette 192, frigate 720 | razee, 64, 74, three-decker |
+| Lisbon | all fifteen, 101 to 150 | — |
+| Oporto | all but the lugger and the smack, 573 to 869 | — |
+
+- **The frigate and the corvette at Falmouth move: they do touch,** by the rule's own test without margin.
+  - The frigate's circle at Carrick Road's mark (135 m) reaches 3.73 m at the lowest of the tide 134 m to the ENE, the St Mawes side, against her 4.6 m.
+  - The corvette's (127 m) reaches 3.74 m 121 m to the east, against her 3.78 m.
+  - Neither took the ground in the 13 h survey's tide and weather.
+- **The small hulls at Oporto, Paimboeuf and Santander touch by the chart.**
+  - At Oporto the schooner's circle (54 m) reaches 2.14 m at low water against her 3.3 m. Its mark lies in 2.2 m at the datum, the port's data, not mended here.
+  - At Paimboeuf the brig's reaches 3.48 m against her 3.5 m.
+  - At Santander the corvette's reaches 3.44 m against her 3.78 m, and the frigate's 3.25 m against her 4.6 m.
+  - The survey's 13 h at those ports is not yet in. It will say which of them took the ground in its tide.
+- **Lisbon moves every hull** because its mark has the land 15 m to the north (the port's data): the rule floats them, and the mark stays as it is.
+
+### The other 104 ports (for a world order or a scenario that lays a hull up there)
+- **58 float every hull.**
+- **46 move or refuse one or more**; at 30 of them a smaller hull moves too. These include deep roads where five times the depth swings the circle onto the shore: Santa Cruz de Tenerife in 55.6 m (every hull 234 to 516 m), Milazzo in 36 m, Messina in 39 m (the frigate).
+- **No berth within a mile:** Alfaques (the 64, the 74 and the three-decker); Le Havre and Poole (the three-decker).
+- No shipped world lays a hull up at any of them. The whole list, port by port and hull by hull, goes into the notes with the hash.
+
+### Next
+- The 13 h survey on today's code is 192 runs in, and finishes about 14:45 UTC.
+- I cut when c36e000 has joined or been sent back. The proof will be run on the hash with nudge 128's reading, and the old test for the fifteen.
