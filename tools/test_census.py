@@ -1102,11 +1102,40 @@ def tests_importing(module_rel: str, tests_dir: Path) -> list[str]:
     return found
 
 
+_LEFT_OUT_PLUGIN = '''"""Leaves out of a census trial the tests named in census_left_out.txt."""
+
+from pathlib import Path
+
+_NAMES = set(Path(__file__).with_name("census_left_out.txt").read_text().split("\\n"))
+
+
+def pytest_collection_modifyitems(config, items):
+    gone = [i for i in items if i.nodeid in _NAMES]
+    if gone:
+        items[:] = [i for i in items if i.nodeid not in _NAMES]
+        config.hook.pytest_deselected(items=gone)
+'''
+
+
 def cmd_trial(args) -> None:
     copy = Path(args.copy).resolve()
     if copy == ROOT or ROOT in copy.parents:
         raise SystemExit("the changed copies are made outside the checkout")
     mutants = read_table(Path(args.mutants))
+    plugin_args: list[str] = []
+    selection = "the fast tier of the importers"
+    if args.under:
+        # tests measured at or over the bound in a timed run are left out, by a plugin
+        # written into the copy (never into the checkout)
+        dear = [
+            r["nodeid"]
+            for r in read_table(Path(args.times))
+            if float(r["total"] or 0) >= args.under
+        ]
+        (copy / "census_left_out.txt").write_text("\n".join(dear) + "\n", encoding="utf-8")
+        (copy / "census_left_out.py").write_text(_LEFT_OUT_PLUGIN, encoding="utf-8")
+        plugin_args = ["-p", "census_left_out"]
+        selection += f", less the {len(dear)} tests measured at {args.under:g} s or more"
     if args.only:
         mutants = [m for m in mutants if m["id"] in set(args.only)]
     out = Path(args.out)
@@ -1116,9 +1145,8 @@ def cmd_trial(args) -> None:
     else:
         write_table(
             out,
-            "each changed copy run against the fast tier of the test files that import the "
-            f"changed module (pytest -x -n {args.workers}, a limit of {args.limit} s): killed, "
-            "lived, or timed out",
+            f"each changed copy run against {selection} (pytest -x -n {args.workers}, a limit "
+            f"of {args.limit} s): killed, lived, or timed out",
             [
                 "id",
                 "area",
@@ -1158,6 +1186,7 @@ def cmd_trial(args) -> None:
                         "no:cacheprovider",
                         "-o",
                         "addopts=--dist loadgroup",
+                        *plugin_args,
                         *(f"tests/{f}" for f in files),
                     ],
                     cwd=copy,
@@ -1347,6 +1376,8 @@ def main(argv: list[str] | None = None) -> None:
     tr.add_argument("--limit", type=int, default=1800)
     tr.add_argument("--also", nargs="*", default=[], help="test files run beside the importers")
     tr.add_argument("--only", nargs="*", default=[])
+    tr.add_argument("--under", type=float, default=0.0, help="leave out tests this dear or more")
+    tr.add_argument("--times", help="a timed run's table, for --under")
     tr.set_defaults(fn=cmd_trial)
     rp = sub.add_parser("repeat")
     rp.add_argument("--nodeids", required=True, help="a file of node ids, one a line")
