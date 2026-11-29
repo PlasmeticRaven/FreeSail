@@ -38,6 +38,7 @@ import json
 import os
 import platform
 import re
+import signal
 import subprocess
 import sys
 import urllib.request
@@ -1117,7 +1118,12 @@ def pytest_collection_modifyitems(config, items):
 '''
 
 
+def _stop_on_term(signum, frame):  # a stopped trial still puts the changed file back
+    raise SystemExit(f"stopped by signal {signum}")
+
+
 def cmd_trial(args) -> None:
+    signal.signal(signal.SIGTERM, _stop_on_term)
     copy = Path(args.copy).resolve()
     if copy == ROOT or ROOT in copy.parents:
         raise SystemExit("the changed copies are made outside the checkout")
@@ -1252,8 +1258,9 @@ def _pytest_once(python: str, args: list[str], limit: int) -> tuple[str, float, 
         code, text = -1, ""
     secs = (_dt.datetime.now() - t0).total_seconds()
     verdict = {0: "passed", 1: "failed", -1: "timed out", 5: "no tests"}.get(code, f"exit {code}")
-    first = next((ln[:250] for ln in text.splitlines() if ln.startswith(("FAILED", "ERROR"))), "")
-    return verdict, secs, first
+    failed = [ln[:250] for ln in text.splitlines() if ln.startswith(("FAILED", "ERROR"))]
+    tail = next((ln for ln in reversed(text.splitlines()) if " in " in ln and "passed" in ln), "")
+    return verdict, secs, " | ".join(failed or [tail])
 
 
 def cmd_repeat(args) -> None:
@@ -1317,17 +1324,22 @@ def cmd_order(args) -> None:
             rows,
         )
     else:
+        backwards = list(reversed(files))
+        k, n = (int(x) for x in args.part.split("/"))
+        size = -(-len(backwards) // n)
+        part = backwards[k * size : (k + 1) * size]
         verdict, secs, first = _pytest_once(
             args.python,
-            ["-n", str(args.workers), *extra, "-rfE", *(f"tests/{f}" for f in reversed(files))],
+            ["-n", str(args.workers), *extra, "-rfE", *(f"tests/{f}" for f in part)],
             args.limit,
         )
         write_table(
             out,
-            f"the tier run once with its files in reversed order (-n {args.workers}, "
-            f"{args.python})",
-            ["mode", "verdict", "seconds", "first_failure"],
-            [["reversed", verdict, f"{secs:.0f}", first]],
+            f"the tier run with its files in reversed order, part {args.part} of the reversed "
+            f"list ({part[0]} to {part[-1]}; -n {args.workers}, {Path(args.python).name}, "
+            f"PYTEST_ADDOPTS={os.environ.get('PYTEST_ADDOPTS', '')!r})",
+            ["mode", "verdict", "seconds", "failures_or_summary"],
+            [[f"reversed {args.part}", verdict, f"{secs:.0f}", first]],
         )
         print(verdict, secs, first)
 
@@ -1390,6 +1402,7 @@ def main(argv: list[str] | None = None) -> None:
     rp.set_defaults(fn=cmd_repeat)
     od = sub.add_parser("order")
     od.add_argument("--mode", choices=("alone", "reversed"), required=True)
+    od.add_argument("--part", default="0/1", help="reversed: the K-th of N slices (K from 0)")
     od.add_argument("--python", default=sys.executable)
     od.add_argument("--workers", type=int, default=4)
     od.add_argument("--slow", action="store_true")
