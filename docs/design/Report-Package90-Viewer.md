@@ -862,3 +862,189 @@ The slow tier of the touched files on c4395d6: 1,544 passed, none failed or skip
   four without V3, the hash is c4395d6 as it stands, and I run it against 9640ded0 on the word.
 
 I stop here and wait for the coordinating session's word.
+
+## 2026-11-28: V3 and V4's hash, 6e99b66 on `claude/pkg-90-viewer` (the lead's nudge 106)
+
+**The reported hash is 6e99b66 on `claude/pkg-90-viewer`.** It merges `claude/pkg-90` at 202e3e57
+(8a5566f), the trunk with the engine's served step. Beyond that base it changes:
+- `client/projection.js`, `client/shipview.js` and `client/style.css`;
+- `tests/test_view_geometry.py`;
+- the notes, under "Package 90, the viewer", and this report.
+
+It carries, as nudge 106 lists them:
+
+| Item | What | Commits |
+|---|---|---|
+| 1 | V3, the boat in tow astern on her painter | 6e99b66 |
+| 2 | a whole lateen peaked while it is served `shifting` | 6e99b66 |
+| 3 | V4, a port named by its deck as the log names it | 367e123, e5d455c |
+| 4 | nudge 95's long-foot pin on the frigate's main course | e5d455c |
+| 5 | nudge 103's twenty braces, declared and pinned with every sail set | 84f63e7 |
+| 6 | the tartane's beak (`levelRoot`) | c4395d6 |
+
+With them, the pole rule's foot is reckoned at the deck, as the engine's `_square_foot_m` now
+reckons it (6e99b66). The preview's README already says that pictures 7 to 10 were taken on the
+first hash (the coordinating session's 8a95cb6), so it is unchanged here.
+
+### V3: the boat in tow
+
+**What is drawn** (`towedBoatFigures`; the tartane's design §10 item 6).
+- **When:** each boat her file tows (the graph's `boats`) is drawn while the snapshot serves her
+  `in_tow`. With no snapshot, a static drawing, she is drawn as her file has her, in tow.
+- **Where:** on the middle line astern, on her painter. The painter runs `TOWED_ASTERN_M` (12 m,
+  the engine's scope in `world/boats.py`) from the taffrail on the middle line to her stem head.
+  Her length lies abaft it, on the water up to her gunwale.
+- **A second boat,** if a file tows two, rides on her own painter from the first's transom, as
+  boats are towed in a string. No file tows two.
+- **Her shape:** she is served her length alone, so she is drawn on the sixteen-foot yawl's lines
+  scaled to it (judgement). That is the boat the tartane tows, and the five committed boats' files
+  are all about a quarter as broad as they are long. She has two sides of five strips each, each
+  seen only from its own side, a gunwale on either side, and a transom.
+- **Her kind:** `boat`, ranked with the hull in the painter's ties. `shipview.js` paints her and
+  `style.css` gives her the hull's colours. Her painter is a line, class `painter`.
+- **Upright:** her figures are projected unheeled, as she floats on the water astern. Her
+  painter's inboard end heels with the ship.
+- **Paint order:** seen from abaft she is painted over the hull; from ahead, under it.
+
+**The frame holds her box whenever her file tows her,** in tow or not, so the view does not rescale
+as she is sent away and comes back. That is the full rig's convention: every state's figures.
+
+**For the owner's eye**, beside the frame's other question (nudge 88, item 3). On the tartane's
+files the frame now runs aft to her boat's transom, 26.29 m abaft midships where it ran to 14.06.
+Abeam, the frame grows from 31.8 m across to 44.0, so she is drawn 28% smaller. Left out of the
+frame, the boat would be held by the bounds only while she is drawn, and the view would rescale as
+she is sent and comes back. Either way is one line, in `towedBoatFigures`'s frame.
+
+**Her files**, read from her branch at 93476710 into scratch, never committed, on this tree's
+engine:
+- her boat is served in tow and drawn on her painter: 12 m from her taffrail (x -9.72, 3.30 m) to
+  her stem head (x -21.72), her 15-ft boat abaft it;
+- her frame is as above.
+
+### A lateen peaked while it is served `shifting`
+
+**The rule now:** a whole lateen's yard is drawn peaked up its mast, abaft it (V1's pose), while
+its sail is served `shifting`, and at no other time. The change round the mast may be in hand by
+itself, or in a tack, a wear, a fill away, a box-haul or a box off. It is drawn as served.
+
+**Old:** V1 read only the shift by itself, from the evolutions in hand: `change_lateen` not
+waiting, the sail in its gear, whatever its step. It drew no other, so in a tack the yards being
+shifted were drawn brailed up under their yards aloft.
+
+**Measured on the xebec probe tacked** (seed 7, 15 kn, settled as the engine's tests settle it). At
+each twentieth second of 320, the yards drawn peaked are exactly those served `shifting`: three
+together, then the mizen's set, then the foresail's and the mainsail's.
+
+**V1's states changed:** its two states of the shift by itself (`_shifting`, and the frame's case)
+now carry the key, as the game serves it in the shift. The evolution is kept.
+
+### The foot at the deck
+
+The pole rule (V2) reads a square yard over a whole lateen, with no braced yard below, by its
+sail's foot against the lateen's yard. It uses the engine's arithmetic, which is now at one datum,
+the deck: `2 (centre - deck) - yard`.
+- **The tartane's topsail,** on her files as now filed: its foot 9.34 m over her deck, against her
+  lateen's yard at 8.31 m. It is on a pole by either datum, and the viewer and the engine agree.
+- **The polacre probe's mizen topsail cut deep,** its centre at 9.5 m (the new case): its foot is
+  5.5 m by the deck's datum, under her lateen's yard at 7.0, so not a pole. By the old datum it was
+  8.5 m, a pole.
+
+### Today's nineteen files: every move, old beside new
+
+**The hash beside its base** (202e3e57 beside 6e99b66): every skeleton figure of every file, point
+for point, in nudge 103's eighteen states. Only V4's words move, as declared in its own section:
+
+| File | Figures a state | Old words | New words |
+|---|---|---|---|
+| the 74 | 28 shut lower ports | "a lower port, its lid shut" | "a lower-deck port, its lid shut" |
+| the 64 | 26 shut lower ports | the same | the same |
+
+That is 504 figures on the 74 and 468 on the 64 over the eighteen states. Nothing else moves.
+
+**V3's commit beside its parent** (8a5566f beside 6e99b66): every projected scene is the same, its
+figures, their order and its bounds. That is eighteen states, 24 bearings and six heels, 49,248
+scenes in all.
+- No committed file tows a boat, so none is served `boats`; the guard case pins it.
+- None carries a whole lateen.
+- The smack's topsail, the one committed pole, is reckoned as it was: her sail stands over no
+  lateen.
+
+### The pins
+
+| Case | Cases | What it pins |
+|---|---|---|
+| `test_a_boat_towed_astern_is_drawn_on_her_painter_at_her_length_on_the_water` | 1 | as served |
+| `test_a_boat_in_tow_floats_upright_as_she_heels_and_is_painted_where_she_lies` | 1 | heel, order |
+| `test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place` | 1 | sent away |
+| `test_no_committed_file_tows_a_boat_so_none_is_drawn` | 19 | the guard |
+| `test_a_lateen_is_peaked_while_and_only_while_it_is_served_shifting_in_a_tack` | 1 | the xebec |
+| `test_a_lateen_in_its_gear_is_peaked_by_the_served_key_and_not_by_the_work_in_hand` | 2 | key |
+| `test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_below` | 1 | deep mizen |
+
+The three boat cases run the tartane probe with her boat towed, in a world, as the game serves her:
+in tow, and sent away. Nudges 103 and 104's pins are in their own section above.
+
+| Mutant | Fails |
+|---|---|
+| the boat drawn whether in tow or not | 1 |
+| the boat heeled with the ship | 1 |
+| her painter from the ship's middle | 3 |
+| the frame not holding her | 1 |
+| peaked by the work in hand, as V1 was | 2 |
+| the served key not read | 8, V1's peaked cases among them |
+| the foot at the old datum | 1, the deep mizen topsail |
+
+### The tests on 6e99b66
+
+**The fast tier whole, on the hash against its base.** I ran it once on each tree, with
+`-n 4 -p no:cacheprovider -o addopts="--dist loadgroup"`, and compared them case by case from
+their junit files.
+
+| Tree | Cases | Passed | Skipped | Xfailed | Failed |
+|---|---|---|---|---|---|
+| the base, 202e3e57 | 9,581 | 9,572 | 8 | 1 | 0 |
+| the hash, 6e99b66 | 9,645 | 9,636 | 8 | 1 | 0 |
+
+- **No case changed its outcome, and none is gone.**
+- **The 64 new cases all pass**, all in `test_view_geometry.py`:
+
+  | Item | New |
+  |---|---|
+  | V3, the boat in tow, with the guard over the nineteen files | 22 |
+  | V4, the ports by their decks | 18 |
+  | the twenty braces with every sail set | 14 |
+  | nudge 95's long-foot pin | 4 |
+  | the lateen by the served key, in its gear | 2 |
+  | the beak | 2 |
+  | the xebec's tack | 1 |
+  | the deep mizen topsail | 1 |
+
+- **No test failed once in either run.** There was no timing failure this time.
+
+**The slow tier of the touched files, on 6e99b66:** 1,570 passed, none failed or skipped.
+
+| File | Passed |
+|---|---|
+| `test_view_geometry.py` | 1,277 |
+| `test_view_action.py` | 99 |
+| `test_server.py` | 61 |
+| `test_harbour.py` | 50 |
+| `test_flag_drawings.py` | 27 |
+| `test_practice.py` | 25 |
+| `test_browser_probe.py` | 13 |
+| `test_map_view.py` | 9 |
+| `test_boat_drawing.py` | 7 |
+| `test_pictures.py` | 2 |
+
+- **The browser plans:** all twelve are played, and every line is as its plan expects. The case that
+  finds the plans and names each one's game passes too.
+- **No harbour or browser test failed.**
+- **The viewer's truths** (`-k "truth_7_43 or truth_7_44"`, with `--slow`): 20 passed.
+- **Geometry case counts:** `test_view_geometry.py` collects 1,213 cases on 202e3e57 and 1,277 on
+  6e99b66. The 64 new are those above. None of the base's cases is removed or renamed.
+- **Lint and line endings:** `ruff check` and `ruff format --check` are clean, and no Python line is
+  over 100 characters. `git diff 202e3e57..6e99b66` holds no carriage return.
+- **No threshold moved,** and `tests/test_pictures.py` is untouched.
+- **Commits:** each one's author is as the cloud gives it, with no trailer.
+
+I stop here and wait for the coordinating session's word.
