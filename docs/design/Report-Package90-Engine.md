@@ -3756,3 +3756,65 @@ From the tree's root, `python -m pytest -n 4 -p no:cacheprovider -o addopts="--d
 **Answers 2 and 5** are taken as ruled: the boats' words are left, as fault 34; and the bad hand's yard trim stands for now. The reader's figures for it are in the section above, under nudge 108, item 2. Untrimmed on a steady course she makes 3.96 kn, and trimmed every two minutes 3.57.
 
 **Meanwhile** I build and measure the small hash's items in scratch, off 06b65dd, unpushed, so that it can be cut quickly.
+
+## Nudges 115 and 116: `tack ship`'s close-hauled check, the nineteen's table and the measure (2026-11-29, 04:24 UTC)
+
+Measured on 0f0fdf3, `…/pkg-90`'s tip as merged into 06b65dd, the trunk's behaviour here. The check is `tack.yaml`:37, `close_hauled() or params.course_deg != none`. `close_hauled()` is her apparent wind within 10° of `close_hauled_apparent_angle`, which is `ship.extra["luff_angle"]` + 5°. `luff_angle` (`physics/sails.py`) is the smallest apparent wind at which her sails, **as they are trimmed now**, draw. Nothing here is built, and nothing rides in 06b65dd.
+
+### The nineteen kept `full and by` in 22 to 30 kn (nudge 115)
+
+The scene: plain sail, the primer's `full and by`, the wind steady from the north at each knot from 22 to 30, seed 7, the starboard tack, 900 s; then `tack ship`.
+
+**The check refuses none of today's nineteen that `full and by` holds by the wind.** The full-and-by helm keeps her luff angle and its own margin, so she lies 4° to 6° outside the target, inside the ten.
+
+| | What `tack ship` gets |
+|---|---|
+| the brig, the 74, the 64, the cutter, the lugger, the smack | taken in every wind; tacked (the brig missed stays once, in 26 kn) |
+| the corvette | taken in every wind; missed stays in every wind |
+| the hermaphrodite brig | taken in every wind; tacked in 22 to 24 kn, missed stays in 25 to 30 |
+| the frigate | taken in 22 to 27 kn; **refused "not close-hauled" in 28 and 29**, where full and by had broken down: 29° to 30° off with 2.4 to 3.7 kn of sternway; in 30, refused for way |
+| the razee | taken in 22 to 24 and in 26; **refused "not close-hauled" in 28** (28° off, sternway); refused for want of way in 25, 27, 29 and 30 |
+| the privateer and the topsail schooner | taken in 22 to 25 and in 27; in 26 and 28 to 30, full and by broken down, she failed or was refused for want of way |
+| the bilander, the merchant brig | their watches were still setting plain sail and its braces 1,200 s in, so the tack waited behind that work. All hands called and given time, they tack in every wind (outside the target by 4.5° to 4.9°) |
+| the five boats | refused for want of way (0.8 to 1.3 kn) in every wind; they lie 96° to 100° off under plain sail, not by the wind |
+
+**By a course, the check does refuse ships of today's.** Steered 67.5° to 70° off (`steer 292`, `brace sharp up`, 600 s):
+- refused "She is not close-hauled": the cutter (15 kn), the hermaphrodite brig (15 and 22), the lugger (15 and 22), and both schooners (22);
+- their targets were 59° to 87°, since their sheets stood as plain sail left them. Every square-rigger passed, her braced yards keeping it at 48° to 56°.
+- `trim sails` twice drops the fore-and-afters' targets to 37° to 41°, and they pass. **But then the smack is refused at 68° off as too far from the wind** (47.5° against 37.3; 49.4 against 38.7).
+
+**So the check reads her sheets, not her head.** It reaches today's fore-and-afters as it reaches a lateen hull: by the lead's sorting, a fault of today's, for every ship.
+
+**A tack ordered with a course** is not refused, but `tack ship and steer NE` is refused by the grammar: `tack ship` takes no course (`fill away` alone does). The `course_deg` branch is reached by `steer` to a course across the wind (`navigation`'s judged course), and it already brings her by the wind first: "Helm ordered: steer NE (45°); NE (45°) lies too near the wind to be laid; she is put about ... Luff up: she is brought by the wind to go about." Then "Ready about ..." follows 58 to 70 s on, and she tacks.
+
+### The measure (nudge 116), in scratch, never committed
+
+A scratch worktree of 0f0fdf3, with `tack.yaml`:37's check removed. The subjects: the brig, the frigate, the cutter, the lugger, the hermaphrodite brig, the privateer schooner, the smack, and the tartane, polacre and xebec probes. Each in 15 and 22 kn, under plain sail with all hands, from four starts: `full and by`; steered 67.5° off and trimmed; a point free (78.75°); and abeam. **80 starts**, each run three ways: the check as it stands, the check lifted, and luffed first (`full and by` until the check holds, at most 180 s, then `tack ship`).
+
+- **Trimmed, the check passed in 66 of the 80 starts**, abeam among them (the frigate abeam: 62° of apparent wind against 59°). It refused 12 for want of way, and 8 as not close-hauled: the brig abeam in 15 kn, the privateer schooner abeam in 22, and the smack in all six of her steered, point-free and abeam starts.
+- **(a) and (b), the check lifted: each of the 8 tacked, and none missed stays.**
+  - the brig abeam in 15 kn: tacked at 458 s, 171 m to windward in 600 s, her least way -0.03 kn;
+  - the schooner abeam in 22 kn: 137 s, 803 m;
+  - the smack: 79 to 92 s, 551 to 694 m, never losing way (her least 1.05 to 1.73 kn).
+
+  So in the model, a ship reaching with her way on tacks and stays. The refusal guards nothing the model's tack fails at.
+- **Where she misses stays:** in 6 starts, each one the check passed. That is from full and by (the hermaphrodite brig in 15 and 22 kn, the privateer schooner and the polacre probe in 15), or pinched (the cutter in 22 kn, the polacre probe steered in 15).
+- **Luffed first by hand:** the brig abeam was within the check in 12 s, tacked at 466 s, 120 m; the schooner in 5 s, 135 s, 803 m; the smack in 7 to 20 s, tacked at 91 to 103 s, 549 to 701 m. Luffing cost a few seconds, and against the lifted check from nothing to 51 m of ground; the smack in 22 kn gained up to 14 m.
+- **(c), the third road, sketched and measured, not built.** `steer`'s road already does it:
+  - the smack from 68° off in 15 kn tacked at 137 s, 569 m;
+  - the smack from abeam in 22 kn, 154 s, 717 m;
+  - the brig from abeam in 15 kn, 496 s, 217 m.
+
+  For `tack ship`: where the check fails and the wind is no further aft than a stated bearing (a point abaft the beam, JUDGEMENT, for the ruling), the order takes `steer`'s road. It luffs her up full and by, says "Luff up: she is brought by the wind to go about.", and goes about once the check holds. Beyond the bearing it is refused in words. It would change every ship's `tack ship`, so it is the owner's.
+
+### Where the small hash stands (nudges 113 and 114), unpushed, as ruled
+
+Built and pinned in a scratch worktree off 06b65dd: the five items (7-687's whole party; the towed boat's stand-down, `world/dealings.py` widened; the doubled words, `physics/strain.py` widened for words alone; the bad-hand trap). Each mutant fails its pin.
+- **The trap's rule (JUDGEMENT):** by the wind (within a point of her close-hauled angle), a hull with a whole lateen set has her square yards braced as sharp as their rigging allows, as `brace sharp up` does, not to the lift's peak nor in by level.
+  - Over a quarter hour, her file and the three probes, both hands, in 8, 15 and 22 kn (36 starts): trimmed is never slower than untrimmed. The hash had her 0.39 kn slower and the polacre 0.26.
+  - Today's nineteen under `trim sails` on both tacks and both beam reaches: 76 runs, byte for byte.
+- **Found in 06b65dd's cast, mended in the small hash:** the watch ended when she gathered half a knot, so a lateen hull that then lost it and luffed was never cast. Her file by night in 20 kn, its plain sail set by all hands, so lay in irons. The watch now runs its ten minutes for a whole lateen hull; she is cast and is under way at 5.35 kn.
+- **It moves figures of hers and of the polacre probe's, to be set out old beside new at the cut:**
+  - her four roads by night are all on her course (3.64, 1.62, 3.78 and 1.65 kn);
+  - over 160 tacks, the polacre misses stays 2 times where she missed 7, and hangs 4 where she hung 14;
+  - three pins move with it.
