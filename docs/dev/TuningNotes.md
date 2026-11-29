@@ -41242,3 +41242,117 @@ mended fails under it at its first assertion, the refused `lie a-try` (run on th
 with `Captain._topsail_to_lie_under` made always true). The docstring's "drifts at under two and
 a half knots" now says the measure. Nothing else in the truth moved: the hove-to tick band
 (3540 to 4440 s, read 4140 on all three), the cutter's, the bilander's and the fact of the sail.
+
+## Package 90, fault 38: a hull laid up or taken up at her anchor is laid where she floats (the lead's nudges 125, 127, 128 and 129, 2026-11-29)
+
+**The fault** (found by the cloud's run on the *Concepción*'s hash, traced by her builder; fault 38 of today's ships):
+- A hull laid up in ordinary was put at the anchorage's mark whatever she drew. Taken up, she was laid with her anchor under her hawse and dropped back over ground the chart does not float her on.
+- At Carrick Road the razee, the 64, the 74 and the three-decker took the ground aft two to three minutes after the take-up and lay aground 155 to 453 minutes of thirteen hours.
+- The every-hull test of a ship taken up at her anchor (`tests/test_take_up_at_anchor.py`) passed for the three large ships of today's only because they were aground when it read.
+
+**The rule** (`freesail/world/regimes.py`, the berth; the lead's rulings in nudge 128, read item by item as nudge 129 accepts them):
+- **Moved only if** she would take the ground at the lowest of the tide anywhere on her swinging circle, laid where she is laid today (`floats_on_her_circle`). A hull that floats there is laid there as before, byte for byte.
+- **Her swinging circle:** about her anchor, the cable along the ground and her own length (`scripts._scope_warning`'s circle). The cable is the scope the take-up veers (five times the depth, at most her anchor's whole cable) at the highest of the tide, along the ground at the lowest.
+- **The ground:** the chart's depth every `BERTH_GRID_M` (15 m, JUDGEMENT: under the finest tile's cell, a fifth of the least circle of today's hulls) against her draught, as `Chart.aground` reads it; and each charted danger within its reach, as `Chart.danger_under` reads it.
+- **The tide:** the place's mean level less every constituent's amplitude for the lowest, and plus them for the highest (`Tide.constants_at`). The nodal factors are taken as one, a few centimetres, which the fathom covers.
+- **Moved, she is laid at her berth:** the nearest place within a mile of the anchorage's mark (`BERTH_SEARCH_M`, the lead's) with a fathom under her keel over her whole circle (`BERTH_UNDER_KEEL_M`, `scripts.UNDER_KEEL_AT_LOW_M`'s).
+- **Where there is none, she is not laid there.** The world order is refused in words, the scenario's ship is refused as it loads, and the business draws none of her there.
+- **Where it acts:**
+  - the world order `in ordinary` (`orders._in_ordinary`);
+  - a scenario's `regime: in ordinary` (`ships.vessel_from_spec`);
+  - the business's lay-ups (`business._in_ordinary`);
+  - the take-up and the boarding of a hull asleep at her anchor (`command.laid_at_her_anchor`).
+  - A hull laid up where she lies (the player's old ship, `command._settle`; a transfer) is not touched.
+- **At the take-up:** a hull laid up at her berth, or one that would touch where she lies, is laid at her berth as the lead's nudge 128 has it. Her anchor goes on the ground there at the scope the depth wants, and she is dropped back to it head to the stream: to the wind below `RIDES_TO_THE_STREAM_MS` (0.05 m/s, JUDGEMENT: a tenth of a knot), astern of her head in no wind. Her cable is straight, with no way over the ground. Her log says where.
+- **Cost:** about 0.01 s a hull for the test, and 0.5 s for a search, which is kept for the process.
+
+**The words:**
+- **Refused** (the world order; the scenario's own words begin `'X' in ordinary at <port>:`):
+  - "Lark is not laid up at Paimboeuf: no water floats a ship of her draught, 21 feet, at low water with a fathom under her keel over her swing within a mile of the mark of the road of Paimboeuf."
+  - Every other refusal is the same form: the port, the feet and the anchorage's name.
+- **Laid at her berth** (her log, at the take-up): "She is laid at her berth, where she floats at low water as she swings: a cable WSW of the mark of Carrick Road."
+- **No berth at a take-up** (a hull the far order anchored at such a mark): "She is laid where she lies, and will take the ground as the tide falls: no berth floats her at low water as she swings within a mile of the mark of the road of Paimboeuf."
+- **The world order's reply for a hull laid at her berth:** "… laid up in ordinary at Falmouth: a hull at the anchorage, in her berth a cable W by S of its mark, no company and no intent". The reply for every hull laid at the mark is as it was.
+
+**What moves, old beside new.** Old: every hull laid up at the anchorage's mark, laid at the take-up with her anchor under her. New:
+
+| Port | The mark (depth at the datum) | Moved: hull, metres and point from the mark | Refused: no berth within a mile |
+|---|---|---|---|
+| Alderney | Braye Road (6.6 m) | razee 128 ESE; 74 150 SE; 64 138 ESE; three-decker 248 ENE | — |
+| the Alfaques | the haven of the Alfaques (5.9 m) | — | 74, 64, three-decker |
+| Arrecife | the Puerto de Naos (8.0 m) | bilander 235 SSE; brig 248 SSE; corvette 262 SSE; cutter 148 SE; frigate 270 SSE; hermaphrodite brig 248 SSE; lugger 138 SE; merchant brig 248 SSE; privateer schooner 235 SSE; razee 335 SSE; 74 346 ESE; 64 342 ESE; smack 127 SE; topsail schooner 235 SSE; three-decker 370 SSE | — |
+| Bizerta | the road of Bizerta (7.4 m) | 74 154 ENE; 64 148 ENE; three-decker 270 NE | — |
+| Bougie | the road of Bougie (13.3 m) | bilander 391 ESE; brig 399 SE; corvette 412 ESE; cutter 297 NE; frigate 441 SE; hermaphrodite brig 412 ESE; lugger 297 NE; merchant brig 399 SE; privateer schooner 399 SE; razee 450 SE; 74 450 SE; 64 450 SE; smack 277 NE; topsail schooner 399 SE; three-decker 471 SE | — |
+| Boulogne | Boulogne road (6.6 m) | bilander 101 WNW; brig 109 WNW; corvette 114 WNW; cutter 81 WNW; frigate 134 WNW; hermaphrodite brig 109 WNW; lugger 81 WNW; merchant brig 109 WNW; privateer schooner 101 WNW; razee 162 NW; 74 181 WNW; 64 162 NW; smack 75 NW; topsail schooner 101 WNW; three-decker 262 WNW | — |
+| Porto de Cabras | Porto de Cabras (10.1 m) | bilander 60 E; brig 60 E; corvette 75 E; cutter 45 E; frigate 76 E; hermaphrodite brig 62 ENE; lugger 47 ENE; merchant brig 60 E; privateer schooner 60 E; razee 117 SE; 74 138 SE; 64 138 SE; smack 45 E; topsail schooner 60 E; three-decker 192 SE | — |
+| Calais | Calais road (7.4 m) | razee 157 WNW; 74 215 WNW; 64 204 WNW; three-decker 274 W | — |
+| Ceuta | Ceuta road (9.9 m) | frigate 96 SE; razee 142 ENE; 74 142 ENE; 64 142 ENE; three-decker 159 NE | — |
+| Civita Vecchia | the port of Civita Vecchia (2.9 m) | corvette 176 SSW; frigate 491 WNW; razee 658 SW; 74 679 SW; 64 658 SW; three-decker 721 SW | — |
+| Collo | the bay of Collo (12.9 m) | bilander 42 NE; brig 45 E; corvette 54 NE; cutter 15 E; frigate 75 E; hermaphrodite brig 54 NE; merchant brig 45 E; privateer schooner 45 E; razee 90 E; 74 105 E; 64 95 ESE; topsail schooner 45 E; three-decker 121 E | — |
+| Corunna | the harbour of Corunna (10.8 m) | three-decker 134 ESE | — |
+| Dartmouth | Dartmouth harbour, abreast of Kingswear (9.9 m) | bilander 651 SSE; brig 651 SSE; corvette 854 SSE; frigate 854 SSE; hermaphrodite brig 651 SSE; merchant brig 651 SSE; privateer schooner 638 SSE; razee 1544 SSE; 74 1565 SSE; 64 1544 SSE; topsail schooner 638 SSE | three-decker |
+| Djidjelli | the port of Djidjelli (10.4 m) | bilander 304 NNW; brig 316 NNW; corvette 329 NNW; cutter 267 NW; frigate 356 NNW; hermaphrodite brig 316 NNW; lugger 255 NW; merchant brig 316 NNW; privateer schooner 304 NNW; razee 418 NNW; 74 432 NNW; 64 418 NNW; smack 255 NW; topsail schooner 304 NNW; three-decker 499 NNW | — |
+| Dover | Dover road (9.4 m) | frigate 120 S; razee 120 S; 74 351 ENE; 64 351 ENE; three-decker 444 ESE | — |
+| the Downs | the Small Downs (4.1 m) | frigate 684 NE; razee 1110 SE; 74 1258 SE; 64 1223 SE; three-decker 1736 SE | — |
+| Dunkirk | the road of Dunkirk (7.3 m) | 74 329 NNW; 64 304 NNW; three-decker 541 NW | — |
+| Falmouth | Carrick Road (13.0 m) | corvette 154 WSW; frigate 171 WSW; razee 186 WSW; 74 195 WSW; 64 190 WSW; three-decker 295 WNW | — |
+| Genoa | the port of Genoa (9.8 m) | bilander 85 SE; brig 106 SE; corvette 106 SE; cutter 75 SE; frigate 1034 SSE; hermaphrodite brig 106 SE; lugger 75 SE; merchant brig 106 SE; privateer schooner 96 SE; razee 1312 S; 74 1342 S; 64 1342 S; smack 75 SE; topsail schooner 96 SE; three-decker 1418 S | — |
+| Ivica | the harbour of Ivica (9.3 m) | razee 75 SE; 74 75 SE; 64 75 SE; three-decker 188 SSE | — |
+| the Goletta, the road of Tunis | the road of Tunis (6.1 m) | razee 456 ESE; 74 569 ESE; 64 542 ESE; three-decker 1410 E | — |
+| La Rochelle | the road of Chef de Bois (5.5 m) | 74 256 WNW; 64 242 WNW; three-decker 378 W | — |
+| Lampedusa | the harbour of Lampedusa (9.9 m) | bilander 67 SSE; brig 87 SSE; corvette 87 SSE; cutter 67 SSE; frigate 108 SE; hermaphrodite brig 87 SSE; lugger 67 SSE; merchant brig 87 SSE; privateer schooner 87 SSE; razee 393 S; 74 421 S; 64 407 S; smack 67 SSE; topsail schooner 87 SSE; three-decker 466 S | — |
+| Las Palmas | Puerto de la Luz (13.3 m) | three-decker 62 SSW | — |
+| the Havre | the Little Road of Havre (3.5 m) | corvette 204 SW; frigate 309 WSW; razee 700 S; 74 812 S; 64 750 S | three-decker |
+| Lipari | the anchorage of Lipari (18.5 m) | bilander 350 SE; brig 350 SE; corvette 351 SE; cutter 340 SE; frigate 361 SE; hermaphrodite brig 350 SE; lugger 340 SE; merchant brig 350 SE; privateer schooner 350 SE; razee 361 SE; 74 361 SE; 64 361 SE; smack 340 SE; topsail schooner 350 SE; three-decker 415 SE | — |
+| Lisbon | the road of Belém (13.2 m) | bilander 105 S; brig 120 S; corvette 120 S; cutter 105 S; frigate 135 S; hermaphrodite brig 120 S; lugger 105 S; merchant brig 120 S; privateer schooner 120 S; razee 135 S; 74 138 SSW; 64 135 S; smack 101 SSW; topsail schooner 120 S; three-decker 150 S | — |
+| L'Orient | the road within the citadel of Port Louis (7.2 m) | frigate 95 WNW; razee 134 WNW; 74 148 WNW; 64 148 WNW; three-decker 183 NW | — |
+| the Maddalena | Agincourt Sound (11.7 m) | razee 54 SE; 74 64 SE; 64 64 SE; three-decker 154 ESE | — |
+| Marsa Scirocco | Marsa Scirocco, the north-east side (9.9 m) | bilander 64 SW; brig 85 SW; corvette 85 SW; cutter 64 SW; frigate 106 SW; hermaphrodite brig 85 SW; lugger 64 SW; merchant brig 85 SW; privateer schooner 85 SW; razee 127 SW; 74 138 SW; 64 127 SW; smack 64 SW; topsail schooner 85 SW; three-decker 196 SSW | — |
+| Messina | the harbour of Messina (39.1 m) | frigate 30 E; razee 45 E; 74 54 NE; 64 47 ENE; three-decker 76 E | — |
+| Port Miggiaro | off Port Miggiaro (13.7 m) | frigate 129 SE; razee 159 SE; 74 181 SE; 64 170 SE; three-decker 223 SE | — |
+| Milazzo | the road of Milazzo (36.0 m) | bilander 101 NNE; brig 105 E; corvette 105 N; cutter 91 N; frigate 105 N; hermaphrodite brig 105 E; lugger 95 NNE; merchant brig 105 E; privateer schooner 105 E; razee 105 N; 74 106 N; 64 105 N; smack 90 N; topsail schooner 105 E; three-decker 114 NNE | — |
+| Morlaix | the river of Morlaix (8.0 m) | bilander 45 W; brig 60 W; corvette 60 W; frigate 90 W; merchant brig 60 W; privateer schooner 47 WNW; razee 136 W; 74 295 SSW; 64 188 WNW; topsail schooner 47 WNW | three-decker |
+| Oporto | within the bar of Oporto (2.2 m) | bilander 622 W; brig 620 W; corvette 641 W; cutter 573 W; frigate 700 W; hermaphrodite brig 618 W; merchant brig 620 W; privateer schooner 607 W; razee 760 WSW; 74 789 WSW; 64 779 WSW; topsail schooner 607 W; three-decker 869 WSW | — |
+| Oran | the harbour of Mers-el-Kebir (14.8 m) | 74 42 NE; 64 42 NE; three-decker 75 NE | — |
+| Paimboeuf | the road of Paimboeuf (3.4 m) | brig 330 W; corvette 435 W; frigate 1068 W; merchant brig 330 W | razee, 74, 64, three-decker |
+| Palermo | the mole harbour of Palermo (16.6 m) | bilander 165 W; brig 165 W; corvette 501 N; cutter 150 W; frigate 685 ENE; hermaphrodite brig 165 W; lugger 150 W; merchant brig 165 W; privateer schooner 165 W; razee 699 ENE; 74 699 ENE; 64 699 ENE; smack 138 WNW; topsail schooner 165 W; three-decker 722 ENE | — |
+| Palma | Palma road, off the Lazareto (6.8 m) | bilander 195 WSW; brig 210 N; corvette 211 N; cutter 162 WSW; frigate 227 N; hermaphrodite brig 211 N; lugger 162 WSW; merchant brig 210 N; privateer schooner 195 N; razee 503 SSW; 74 503 SSW; 64 503 SSW; topsail schooner 195 N; three-decker 716 SSE | — |
+| Poole | Brownsea road (2.9 m) | bilander 255 N; brig 255 N; corvette 300 N; frigate 405 N; hermaphrodite brig 225 N; merchant brig 255 N; privateer schooner 240 N; razee 1703 SSE; 74 1774 SSE; 64 1746 SSE; topsail schooner 240 N | three-decker |
+| Porto Farina | the road of Porto Farina (4.6 m) | frigate 242 ESE; razee 389 ESE; 74 451 ESE; 64 437 ESE; three-decker 584 ESE | — |
+| Rochefort | the road of Aix (6.5 m) | razee 1039 SE; 74 1040 SE; 64 1039 SE; three-decker 1050 SE | — |
+| Rosas | the bay of Rosas (7.7 m) | bilander 60 W; brig 60 W; corvette 76 W; frigate 87 WSW; hermaphrodite brig 60 W; merchant brig 60 W; privateer schooner 60 W; razee 108 SW; 74 121 WSW; 64 108 SW; topsail schooner 60 W; three-decker 138 SW | — |
+| Roscoff | the road of the Isle of Bas (6.2 m) | three-decker 631 W | — |
+| San Sebastián de la Gomera | the bay of St. Sebastian (14.4 m) | brig 42 SW; corvette 54 SW; frigate 95 SSW; hermaphrodite brig 47 SSW; merchant brig 42 SW; privateer schooner 34 SSW; razee 114 SSE; 74 121 S; 64 120 S; topsail schooner 34 SSW; three-decker 150 S | — |
+| Santa Cruz de la Palma | the road of Santa Cruz of Palma (32.0 m) | bilander 366 NE; brig 379 NE; corvette 387 NE; cutter 366 NE; frigate 404 ENE; hermaphrodite brig 387 NE; lugger 366 NE; merchant brig 379 NE; privateer schooner 375 NE; razee 430 ENE; 74 443 ENE; 64 443 ENE; smack 358 ENE; topsail schooner 375 NE; three-decker 624 SE | — |
+| Santa Cruz de Tenerife | the road of Santa Cruz (55.6 m) | bilander 258 SE; brig 262 ESE; corvette 276 SE; cutter 246 SE; frigate 283 ESE; hermaphrodite brig 267 SE; lugger 246 SE; merchant brig 262 ESE; privateer schooner 262 ESE; razee 513 SE; 74 412 ESE; 64 516 SE; smack 234 SE; topsail schooner 262 ESE; three-decker 433 SE | — |
+| Santander | the road before Santander (3.7 m) | corvette 192 SE; frigate 720 SE | razee, 74, 64, three-decker |
+| Scilla | the bay of Scilla (14.7 m) | bilander 62 NNE; brig 67 NNE; corvette 105 N; cutter 54 NE; frigate 138 NNW; hermaphrodite brig 81 NNE; lugger 54 NE; merchant brig 67 NNE; privateer schooner 64 NE; razee 181 NW; 74 188 NNW; 64 181 NW; smack 47 NNE; topsail schooner 64 NE; three-decker 255 WNW | — |
+| St Helier | the road of St Aubin (9.9 m) | three-decker 679 SE | — |
+| St Malo | the road of St Malo (8.3 m) | bilander 42 SW; brig 54 SW; corvette 62 WSW; frigate 105 W; hermaphrodite brig 54 SW; merchant brig 54 SW; privateer schooner 42 SW; razee 190 WNW; 74 218 WNW; 64 204 WNW; topsail schooner 42 SW; three-decker 300 W | — |
+| St Paul's Bay | St Paul's Bay (8.8 m) | 74 96 NE; 64 60 N; three-decker 255 NE | — |
+| St Peter Port | the Great Road of Guernsey (13.9 m) | three-decker 45 E | — |
+| Stora | the cove of Stora (8.5 m) | razee 81 ENE; 74 121 E; 64 106 E; three-decker 297 NE | — |
+| Syracuse | the Great Harbour of Syracuse (7.7 m) | three-decker 1110 ESE | — |
+| Tabarka | the road of Tabarka (7.4 m) | razee 108 NE; 74 134 ENE; 64 128 ENE; three-decker 235 ENE | — |
+| Ustica | the cove of Santa Maria (14.1 m) | bilander 399 ESE; brig 404 ESE; corvette 413 ESE; cutter 389 ESE; frigate 422 ESE; hermaphrodite brig 408 ESE; lugger 389 ESE; merchant brig 404 ESE; privateer schooner 400 ESE; razee 462 ESE; 74 474 E; 64 471 E; smack 384 ESE; topsail schooner 400 ESE; three-decker 491 ESE | — |
+| Villa Franca | the road of Villa Franca (17.7 m) | bilander 138 SE; brig 148 SE; corvette 159 SE; cutter 138 SE; frigate 170 SE; hermaphrodite brig 159 SE; lugger 138 SE; merchant brig 148 SE; privateer schooner 148 SE; razee 171 SE; 74 181 SE; 64 171 SE; smack 127 SE; topsail schooner 148 SE; three-decker 192 SE | — |
+
+**Every hull floats at the mark** of: Santa Cruz of Barbary, Ajaccio, Algeciras, Alghero, Algiers, Alicante, Almería, Angra, Augusta, Barcelona, Bastia, Bona, Brest, Cadiz, Cagliari, Carloforte, Cartagena, Catania, Favignana, Ferrol, Funchal, Gaeta, Gibraltar, the Mole of Girgenti, the Gulf of Palmas, Fayal, the Road of Hyeres, La Calle, Lagos, El Araiche, Palais, Leghorn, Alicata, Málaga, Marsala, Marseilles, Mazagan, Mogador, Naples, Oristano, Port Orotava, Palamos, Pantellaria, Plymouth, Ponta Delgada, Port Mahon, Porto Ferrajo, Porto Paolo, Porto Santo, Portsmouth, Sallee and Rabat, Reggio, Royan, Saffi, San Fiorenzo, Sciacca, Setúbal, St Mary's, Tangier, Tarifa, Tarragona, Terranova, Torbay, Toulon, Trapani, Valencia, Valletta, Vigo, Weymouth (69 ports).
+
+Oporto's mark in 2.2 m at the datum and Lisbon's 15 m from the chart's land are the ports' data (fault 41, the lead's), not mended here: the rule floats the hulls laid there.
+
+**The every-hull test's hulls in Carrick Road** (`tests/test_take_up_at_anchor.py`, unmodified):
+- **In ordinary** the frigate, the corvette, the razee, the 64 and the 74 are laid elsewhere than before. Old: Carrick Road's mark. New: their berths, 171 m (the frigate), 154 m (the corvette), 186 m, 190 m and 195 m WSW of it, in 29 m at the datum; and the three-decker 295 m WNW, once she joins.
+- **At an anchorage** (the test's place, 345 m NW of the mark) each floats as she lies, and is laid as before.
+- **The test passes for them unmodified,** and now for the right reason: afloat and brought up when it reads.
+
+**The shipped worlds:**
+- No shipped world lays up or anchors a razee, a 64, a 74 or a three-decker.
+- The *Hortense* (blockade) and the business's frigate in ordinary at Brest (eight worlds) float at the mark and stay.
+- lugger-roscoff's merchant brig and topsail schooner at Morlaix's mark would be laid 60 m and 47 m W of it if taken up or boarded there; asleep, their far place is unchanged.
+- **The regions' business:**
+  - its frigate in ordinary at Lorient is laid 95 m WNW of the mark, in 12.2 m (old: at the mark, her circle reaching 4.07 m at the lowest of the tide 101 m ESE against her 4.6 m);
+  - those at Brest, Rochefort, Ferrol and Cadiz are as before;
+  - its traders and fishermen are moved only when taken up or boarded at a mark that does not float them (see the table: the merchant brig, the topsail schooner, the lugger and the smack).
+
+**The proof** (nudge 128: thirteen hours from the take-up, never aground; one anchor down, bitten and not dragging; her hawse within her scope), the survey of today's code before it, and the tiers: in `docs/design/Report-Package90-Engine.md`, with this hash.
