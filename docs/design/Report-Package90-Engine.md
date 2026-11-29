@@ -3862,3 +3862,71 @@ Each pin fails with its mend undone. The touched files and their neighbours pass
    - **A correction to my 04:39 section:** the watch moves no pin. The three pins moved old beside new are the trap's (item 4). The watch now has a pin of its own, on her state, since no committed file or probe shows its case.
 
 **Found on both trees, for the lead** (item 4): the polacre probe's heave-to in 20 kn by night does not hold. She fills, "hove to no longer", with her main yards left aback under the full-and-by helm. The trap moves only when that plays out. It is the trunk's, and not mended here.
+
+## The small hash c36e000 reported: its fast tier whole, the reader's scene, and the heave-to in a fresh breeze (nudges 120 and 122; 2026-11-29, 07:30 UTC)
+
+**The hash is `c36e000`**, on `…/pkg-90-served`, cut from `…/pkg-90` at eeef8a52 (the trunk at 14770a6c). `…/pkg-90` has not moved since, so nothing else is merged in. The *Concepción*'s file is not in it. My tests glob `data/ships`, so a twentieth file is counted with no edit if she joins first. Since that hash, only this report has been pushed (25680ba and this one).
+
+**Its fast tier whole:** **9,873 tests: 9,872 passed, 1 xfailed, none failed, none skipped.** It ran in eight shards on four cores, 06:04 to 07:24 UTC, beside the proofs and the scratch runs.
+- Test by test against 06b65dd's tier (9,713: 9,704 passed, 8 skipped, 1 xfailed), **no test that passed there fails here.**
+- **164 are new, all passing:**
+  - 161 in `tests/test_lateen_whole.py`: the 148 orders' truth and its guard, the reader's two orders, the eased sheet and the watch's pin, and the small hash's earlier pins;
+  - 2 in `tests/test_yard_level.py`: the countermand's done state, both ways;
+  - 1 of the trunk's, truth 7-800's `test_truth_7_800_holds_whatever_ran_before_it_in_its_process`.
+- **4 are gone,** renamed or moved and set out old beside new in the notes: the polacre's hung-in-stays seeds (24 in 12 kn and 36 in 20 kn, now 13 and 36 in 25 kn), and the all-hands set's two cases, now `..._where_the_watch_cannot_man_its_whole_party`.
+- **8 changed, each skipped there and passing here:** the hulls' diffs against git, the cutter's, the lugger's, the smack's, the frigate's, both brigs' and both schooners'. That container had no git history for f5be9110 ("the base commit f5be9110 cannot be read here"). This one has it.
+- Truth 7-800 passed in its shard.
+- `test_mends_126 --slow` is running on the hash now, and follows under its own heading.
+
+**The proofs of today's nineteen,** old (eeef8a5) beside new: all seven byte for byte: the graphs and snapshots (19), the levels (193 lines), the sets (275), the gales (380), A2's harness (285), the declared words (267), and the 74's and the 64's mizzens (80 runs).
+
+### The reader's scene for the yard trim (nudge 120)
+
+Run as given: each probe settled as the lateen tests settle; the wind set and 300 s; `tack ship and leave the lateens` and 300 s; `trim sails` or nothing; 900 ticks, the mean of the last ten readings. **On 06b65dd it gives his figures to the hundredth.** On this hash, trimmed against untrimmed, in knots:
+
+| Probe | 10 kn | 15 kn | 25 kn |
+|---|---|---|---|
+| xebec | 2.87 / 3.04 (-0.17, as on 06b65dd) | 4.51 / 4.51 | 7.07 / 7.07 |
+| polacre | 3.08 / 3.08 (06b65dd: -0.20) | 4.60 / 4.60 (-0.21) | 7.34 / 7.31 (-0.27) |
+| tartane probe | 3.99 / 3.96 | 5.79 / 5.69 | 8.28 / 8.16 |
+
+Nothing is aback in any.
+- **The polacre's loss is closed** by the trap's rule, her topsail yard trimmed to 64° where 60°.
+- **The xebec's loss in 10 kn is not closed, and is not the yard trim's.** She carries no square yard, so the rule never reaches her. Her loss is her sheets, trimmed once to the wind she feels while she gathers way. 300 s after the tack she has 2.53 kn and the apparent wind at 58.6°, so every sheet is eased to 28° to 32°. As she gathers way the wind draws ahead to 51°, and nothing hauls them again.
+  - The same trim given 600 or 900 s after the tack, her way on, ends at 3.04 kn, exactly as left alone.
+- **Today's ships do the same in his scene, and more so.** On eeef8a5, `tack ship` in place of the lateens' tack, one `trim sails` 300 s after:
+  - the brig is 0.23, 0.38 and 0.43 kn slower than left alone in 10, 15 and 25 kn;
+  - the frigate 0.25, 0.34 and 0.47 slower;
+  - the hermaphrodite brig 0.02 to 0.10 slower;
+  - the cutter within 0.04, and the lugger 0.07 slower in 25 kn;
+  - the two schooners and the smack faster (up to 0.39 kn), and the lugger in 10 and 15 kn.
+- **So one trim given while she gathers way is slower than none on today's square-riggers** (the brig, the frigate, the hermaphrodite brig). The schooners' square topsails do not show it. The xebec's is the same kind of thing, in her sheets. A mend would change every ship's `trim sails`: the trim waiting for her way, or the sheets and yards tended again as the wind draws ahead. That is the lead's to rule, and I have not built it.
+  - One road tried in scratch and dropped: a lateen hull's sheets held, by the wind, to her close-hauled apparent angle. It reached her tack's own trims too, and slowed her untrimmed (the xebec's 3.04 kn became 2.62).
+- **On my own scene** (trimmed every two minutes, both tacks, 10, 15 and 25 kn, her file and the three probes): never slower, as reported at 06:05.
+- **The hash's notes** (item 4) say the reader's xebec scene is not reproduced. That line is superseded by these figures, which go into the notes with your ruling.
+
+### The heave-to in a fresh breeze (nudge 120)
+
+Surveyed on this hash: her two files (her branch's tip, b6c7dac1, run in scratch) and the three probes, in 10, 15, 20, 25 and 30 kn, 1,500 s from `heave to`. Two scenes:
+- **by day:** truth 7-685's, all hands, plain sail, braced sharp up;
+- **by night:** the reader's matrix, 02:00, the watch alone, plain sail, `trim sails`.
+
+**The polacre's own fault** (she fills, "hove to no longer", her main yards left aback under the full-and-by helm) is seen in no other hull. It comes by night alone, in 10, 20 and 30 kn; in 15 she is never hove to. By day she heaves to and holds in every wind, though outside truth 12's band (49° to 73° off in 10 kn, 1.7 to 3.2 kn in 15 to 30). I have not shown that it is her balance that does it.
+
+**A fault that does reach whole lateen hulls in a fresh breeze:** the heave-to fails, "Could not heave to: she would not lie to on the starboard tack, the wind on the starboard bow; the topsail left aback and the helm amidships." Her lateens drive her at about 5 kn with the topsail aback. Left so, she falls off and runs before it.
+- **The tartane and xebec probes do it in 20 to 30 kn,** by day and by night. They run off to 173° to 179° at 3.6 to 6.5 kn.
+- **Her files do it by night alone, short-handed** ("Only four hands to heave to"): the trader in 25 kn, the guarda-costa in 30, each then taken aback.
+- **By day, all hands, her files never do.** So it reaches the tartane's file only with her watch alone. Whether that makes it owed before her file is the lead's to say.
+
+**In what winds her truth 7-685 holds** (hove to, under 1.6 kn, 45° to 65° off, steady within 30°, never aback):
+- **by day, as the truth is written:** both her files in 10, 15 and 20 kn: 58.6° to 60.1° off at 0.79, 1.16 and 1.51 kn. In 25 and 30 kn she lies hove to, steady at 59° off and never aback, but at 1.85 and 2.19 kn: over its 1.6, the band's speed alone.
+- **by night, her watch alone:**
+  - the guarda-costa in 10 and 15 kn; outside it in 20 (75° off) and 25 (65.9°), and in 30 she would not lie to;
+  - the trader in 20 kn; in 10 kn outside it by the band's edge (65.0°); in 15 and 30 kn lying abeam; in 25 she would not lie to.
+  - In 15 kn by night, the trader's watch had left her nearly in irons before the order (38.7° off at 0.68 kn).
+
+Each of these is the trunk's heave-to, not the small hash's. Nothing in it is built.
+
+### For the lead
+- **Stage `c36e000`,** as nudge 120 says, on its tier above. The xebec's 10 kn is open for your ruling on every ship's trim, and not in it.
+- **The heave-to findings** are for the lead's sorting: the polacre's fill by night, and a whole lateen hull that will not lie to in a fresh breeze.
