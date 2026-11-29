@@ -404,3 +404,647 @@ loadgroup"`.
     added (18 since 20aca5e), none removed or renamed.
 
 That is the hash. I stop here and wait for the lead's word; nothing more is pushed until it comes.
+
+## 2026-11-28: V4 built on A9, held for the hash with V3
+
+The coordinating session's word (nudge 94): A9 is in `claude/pkg-90` at 157f870d, so V4 may be
+built; its hash goes with V3, after the engine's served step (the towed boat, and the lateen's
+change in a manoeuvre: nudge 88). So **this is a finished step, not a hash for the gate.**
+
+| Commit | What |
+|---|---|
+| 93f9565 | merge of `claude/pkg-90` at 157f870d (A9 with the *Concepción*'s report, nudge 94) |
+| 367e123 | V4: a port named by its deck as the log names it |
+
+V4 changes only `client/projection.js`, `tests/test_view_geometry.py` and the notes' subsection "V4:
+a port's words by the log's "-deck" form", where the measures are in full. Every commit's author is
+as the cloud gives it.
+
+### V4: what it says, and where
+
+- **The cause.** The viewer said "-deck" of the upper deck alone, and every other deck by its bare
+  word (`portFigures`). The log says the lower, the middle and the upper deck with "-deck"
+  (`freesail/combat/ports.py`, `_DECKS_SAID_SO`): "The lee lower-deck ports are shut". So the 74
+  and the 64 said "a lower port", and a three-decker would say "a middle port".
+- **The mend**, where a port's words are made: `DECKS_SAID_SO`, the log's list, in the exported
+  `constants`. A port on one of its decks is said "<deck>-deck port"; every other deck by its own
+  word, as before. No other place in the client names a deck.
+- **A test holds the viewer's list to the log's**, since one is JavaScript and the other Python.
+
+### Measured, old beside new
+
+Every port's and lid's words, on every committed file and on the three-decker probe, her guns
+secured, run out, and shut by the sea: 1,710 figures. **Words alone move**, and every figure's
+deck, side, place, part and state is the same.
+
+- **The 74's lower-deck ports** (28 figures) and **the 64's** (26): "a lower port" becomes "a
+  lower-deck port" in each of its four forms ("its lid shut", "open", "'s lid, hauled up", "shut,
+  the sea at its sill").
+- **The probe's middle-deck ports**: "a middle port" becomes "a middle-deck port"; her lower-deck
+  ports move as the 74's.
+- **Nothing else moves:** "an upper-deck port", "a quarterdeck port", the razee's "a forecastle
+  port", and the empty ports, on every file.
+
+### Tests
+
+- **New: 18 cases**, each made to fail with its rule taken out:
+  - the viewer's list is the log's, 1;
+  - every port on the 14 files with a hull profile, 14;
+  - the 74's and the 64's lower-deck ports, 2;
+  - the probe's middle-deck ports, 1.
+
+  With the old rule put back, 5 fail. With the quarterdeck added to the list, 7.
+- **Pins moved: none**, of the base's or of this package's. There are now 107 cases in the package,
+  none of the base's removed or renamed.
+- **Run on this tree**, with `python -m pytest -n 4 -p no:cacheprovider -o addopts="--dist
+  loadgroup" --slow`, all passed:
+  - 1,564 cases: every test that runs the client, and the three decks' and the lee ports' tests,
+    which say the log's words. The client's are the view geometry whole (1,210), the view action,
+    the boats' and the flags' drawings, the map view, the pictures, and the 12 browser plans;
+  - the viewer's known truths, 7-437 to 7-444: 20 cases;
+  - the harbour whole and the server whole, with their slow cases: 111;
+  - the practice tests: 25.
+- **No harbour or browser test failed.**
+- **The file rules:** ruff check and ruff format clean on the whole tree, no Python line over 100
+  characters, and no CR byte.
+- **Not yet run: the whole fast tier** and its comparison with a base on the merged tree. Those
+  go with the hash, once V3 is built.
+
+### Held
+
+- **V3, and the lateen's change in a manoeuvre,** wait for the engine's served step (nudge 88).
+- **If the reader's report on 856dbcc brings a list,** it comes before anything more here.
+
+I stop here and wait for the coordinating session's word.
+
+## 2026-11-28: nudge 95's two points built, held for the hash with V3
+
+The coordinating session's word (nudge 95): 856dbcc is on the trunk at cfc1032b. For the hash that
+carries V3 and V4, it asked three things: a long foot's sag pinned on a ship file, V4's words
+declared, and `claude/pkg-90` merged. **This is a finished step, not a hash for the gate.**
+
+| Commit | What |
+|---|---|
+| 1f69677 | merge of `claude/pkg-90` at 8a95cb6: a174cca2, then the preview's README (docs only) |
+| e5d455c | the course's long foot pinned; V4's words declared figure by figure |
+
+The merge moved no code, test or ship file of this branch. The notes hold both points in full,
+under "Nudge 95: a long foot's sag pinned on a ship file" and "V4: a port's words by the log's
+"-deck" form".
+
+### A long foot's sag, pinned on a ship file
+
+- **New: `test_a_course_whose_foot_is_longer_than_its_depth_sags_by_its_depth`**, 4 cases: the
+  frigate's main course set, square and braced to her limit (64 degrees), on either tack.
+- **What it holds.** Her clews hang straight under her head, so her cloth stands upright and its
+  belly is level. Her foot's control then stands straight under its chord's middle by the sag
+  alone: 2 FOOT_SAG of her depth.
+- **Measured:** her depth 10.197 m, her foot 21.870 m, the sag 1.224 m. The sag is the same
+  before and after nudge 93's mend.
+- **The mutants**, each failing all four cases: the sag by the foot alone; by the greater of the
+  two; not twice over; no sag.
+- **The old rule passes it**, by the depth alone, because a long foot's sag is the old rule's. The
+  ringtails' cases and the unit case fail that one.
+
+### V4's words, declared
+
+The notes' V4 table now gives each word, old beside new, with its count of figures. 440 of the
+1,710 figures move, by their words alone.
+
+| File | Figures | Each of the four words |
+|---|---|---|
+| the 74 | 112 | 28: her 14 lower-deck ports a side |
+| the 64 | 104 | 26: her 13 a side |
+| the three-decker probe | 224 | 28 a deck, on her lower and her middle deck |
+
+The four words are "its lid shut" (her guns secured), "open" and "'s lid, hauled up" (her guns run
+out), and "shut, the sea at its sill" (shut by the sea). Each goes from "a lower port" to "a
+lower-deck port", and on the probe from "a middle port" to "a middle-deck port".
+
+**A correction to my last section:** its "28 figures" and "26" are a count for each word, not for
+each state. With her guns run out, each port is two figures, the port open and its lid.
+
+### Tests
+
+- **Run on e5d455c:** the view geometry whole and the practice tests, 1,239 cases, all passed.
+  Ruff check and ruff format are clean, no Python line is over 100 characters, and there is no CR
+  byte.
+- **Pins moved: none.** There are now 111 cases in the package, none of the base's removed or
+  renamed.
+- **The whole tiers go with the hash**, once V3 is built, on the merged tree, against a base run
+  there.
+
+### Held
+
+- **V3, and the lateen's change in a manoeuvre,** wait for the engine's served step (nudge 88).
+
+I stop here and wait for the coordinating session's word.
+
+## 2026-11-28: the three drawing rules, a hash of their own: f66f8e9 on `claude/pkg-90-viewer-rules`
+
+**The reported hash is f66f8e9, on a new branch of mine, `claude/pkg-90-viewer-rules`** (nudge
+98: the lead's yes to a small hash of its own, ahead of V3 and V4).
+- It is cut from `claude/pkg-90` at 8a95cb6, as the lead's word asked, and is one commit on it.
+  - `claude/pkg-90` has since moved to 8a27d9b, the engine's fourth pass: nineteen files, neither
+    of these two among them.
+  - f66f8e9 merges onto 8a27d9b with no conflict (`git merge-tree`). I have merged 8a27d9b into
+    nothing.
+- It changes `client/projection.js` and `tests/test_view_geometry.py` alone.
+- It holds the three rules alone: none of V4's words, and none of nudge 95's pin.
+
+| Hash | What |
+|---|---|
+| f66f8e9 | a foot before its deck; a band's end steps with the side; a brace past its own mast |
+
+`claude/pkg-90-viewer` merges it (8d8c113), and V3 and V4 follow there, as before.
+- My hash of the first two rules, b6f56c4 on `claude/pkg-90-viewer`, is superseded by this one. It
+  goes no further on its own.
+- Nudge 97's section above, its two rules and its measures, holds for f66f8e9, which carries the
+  same changes line for line.
+- The notes' subsection is on `claude/pkg-90-viewer`, as the lead's word keeps this hash to the
+  two files: "Nudges 97 and 98: three drawing rules met by the Concepción's file". It comes in with
+  V3 and V4's hash. Every move is declared here too, below.
+
+Her file was read from her branch, at b451dea4, into a scratch folder outside the tree. Her two
+changed lines since 3d073ee5 are comments. It was never committed, and her branch was not merged.
+
+### The third rule: a brace led to its own yard's mast (`mastAftOf`)
+
+- **The cause.** A brace leads to the nearest lower mast more than half a metre abaft its yard,
+  else to the side. A square yard is slung before its mast, by 0.05 of her beam. So where a mast
+  stands upright, or nearly, in a broad ship, its yards hang more than half a metre forward of its
+  foot, and the rule found the yard's own mast.
+- **More than her mizzen.** Her nine yards hang 0.83 m forward of their masts, and all eighteen of
+  her braces led to their own masts.
+  - On today's files, the fore yards of the 74, the 64 and the razee did the same: their braces
+    ended on their own fore mast, not the main mast.
+  - The 74's mizzen, raked 2.91 degrees, carries her yards aft of its foot, so her mizzen braces
+    came to her rail.
+- **The mend:** a yard's own lower mast, found by its parents, is never the mast its brace leads
+  to. Her builder suggested this road.
+- **On her file:**
+  - her fore yards' braces now lead to her main mast;
+  - her main yards' to her mizzen;
+  - her mizzen yards' six to her rail, at x -22.51 to -26.75. That is the 74's set, which her
+    builder filed as her row.
+
+### Today's nineteen files: every move, old beside new
+
+I compared every skeleton figure on every file, old (8a95cb6) beside new (f66f8e9), point for
+point, in three states: as filed, under plain sail braced up, and with no snapshot. **Nothing
+differs but eighteen braces.** These are the fore yards' braces of three files, either side; each
+end stands 0.3 m off the middle line:
+
+| File | Brace | Old end: x, height | New end: x, height |
+|---|---|---|---|
+| the 74 | fore yard's | her fore mast, 19.84; 20.66 m | her main mast, -2.81; 20.66 m |
+| the 74 | fore topsail yard's | 19.84; 24.36 | -2.81; 25.66 |
+| the 74 | fore topgallant yard's | 19.84; 24.36 | -2.81; 27.56 |
+| the 64 | fore yard's | 19.23; 19.62 | -2.78; 19.62 |
+| the 64 | fore topsail yard's | 19.23; 23.02 | -2.78; 24.32 |
+| the 64 | fore topgallant yard's | 19.23; 23.02 | -2.78; 25.62 |
+| the razee | fore yard's | 19.22; 18.19 | -2.84; 18.19 |
+| the razee | fore topsail yard's | 19.22; 21.59 | -2.84; 22.89 |
+| the razee | fore topgallant yard's | 19.22; 21.59 | -2.84; 24.09 |
+
+- **The 74's raked mizzen is among the cases, unmoved.** Her six mizzen braces end on her rail, as
+  before.
+- **The paint order and the picture.** I painted every file as the page paints it, old beside new,
+  in the same 8,208 views: each figure in its page colour, at 20 pixels a metre. Two side strips,
+  which the page fills and strokes alike, paint the same. Besides the eighteen braces themselves,
+  where they were and where they are:
+  - the frigate's mizzen mast's foot now over her quarterdeck, 49 pixels in 14 views from near
+    ahead: rule 1's fault, mended;
+  - on the 74, the 64 and the razee, their far side seen from inside: 65, 123 and 82 pixels, in 21,
+    18 and 12 views.
+    - The painter lays each of those strips after the last rig figure in front of it
+      (`sortFigures`), and the moved braces were among those figures.
+    - The pixels lie between their far side's strips and their fore lower studding sail booms, a
+      channel wale, a band, guns run out, open lids and outlines. Every one is on the far side.
+  - **Nothing else, on any file.**
+
+### Each rule pinned: it fails with the rule taken out
+
+- **The foot** (2 cases): the frigate with a long strip under her main mast, and with two strips
+  meeting at her foot.
+  - Mutants: the clamp out, 2 fail; no clearance, 2; the first strip alone, 1.
+- **The band** (1 case): the 74 with a port in her closure, across her knuckle.
+  - Mutants: the step out, 1 fails; the ends by their stations' heights alone, 1.
+- **The brace:**
+  - `test_a_brace_leads_aft_to_the_next_mast_and_never_to_its_own`, 14 cases, on every file with a
+    hull profile;
+  - `test_an_upright_mizzens_yards_brace_to_the_rail_as_a_raked_ones_do`, 4 cases: the 74's mizzen
+    as filed and stood upright, on either tack.
+
+  With her own mast not skipped, 5 fail: the 74, the 64 and the razee, and the upright mizzen on
+  either tack. Before the mend, the upright mizzen's six braces ended up her own mizzen.
+- **Pins moved: none.** No threshold moved, and `tests/test_pictures.py` is untouched.
+  - Two scripts of this package changed, as nudge 97's section says: `FOOT_SORTED` and `BANDS`.
+  - New: 21 cases against 8a95cb6, none of its cases removed or renamed.
+
+### Her cases
+
+All pass on her file at f66f8e9, with her branch's rows:
+- the foot's;
+- the band's, with her row in `CHORD_OFF_THE_SIDE_M`: her worst chord is 0.273 m;
+- her four line cases, `LINES_ON_THE_RAIL`, the 74's set.
+
+On 8a95cb6 all six of these fail: her four line cases, her foot's and her band's. The fifth line
+case, as the game serves her, passes on both.
+
+### The tests on f66f8e9
+
+All on f66f8e9 in its own worktree, beside its base 8a95cb6:
+
+| The fast tier whole | 8a95cb6 | f66f8e9 |
+|---|---|---|
+| passed | 9,310 | 9,330 |
+| skipped | 8 | 8 |
+| xfailed | 1 | 1 |
+| failed | 0 | 1 |
+
+Test by test against the base:
+- **New:** 21, every one passed.
+- **Gone:** none.
+- **Outcome changed:** one, the tide's timing truth
+  `test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge`.
+  - It failed once, under the whole tier's load, at 0.0156 s against the eleven gauges' 0.0099
+    s, where it must be within a quarter.
+  - It is Python alone, the engine's tide, and draws on neither file of this hash.
+  - Run alone on f66f8e9 three times, it passed each time.
+
+**The slow tier of the touched files** on f66f8e9: 1,506 passed, none failed or skipped.
+
+| File | Passed |
+|---|---|
+| `test_view_geometry.py` | 1,213 |
+| `test_view_action.py` | 99 |
+| `test_server.py` | 61 |
+| `test_harbour.py` | 50 |
+| `test_flag_drawings.py` | 27 |
+| `test_practice.py` | 25 |
+| `test_browser_probe.py` | 13 |
+| `test_map_view.py` | 9 |
+| `test_boat_drawing.py` | 7 |
+| `test_pictures.py` | 2 |
+
+- The viewer's truths (`-k "truth_7_43 or truth_7_44"`, with `--slow`): 20 passed.
+- **No harbour or browser test failed**, in either tier.
+- `ruff check` and `ruff format --check` are clean.
+- No Python line is over 100 characters, old or new.
+- `git diff 8a95cb6..f66f8e9` holds no carriage return.
+- `test_view_geometry.py` collects 1,192 cases on 8a95cb6 and 1,213 on f66f8e9.
+- The commit's author is as the cloud gives it, with no trailer.
+
+### Held
+
+- **V3, and the lateen's change in a manoeuvre,** wait for the engine's served step (nudge 88).
+- **V4** is on `claude/pkg-90-viewer` and merges this hash (8d8c113). It follows as before when the
+  lead's watcher has f66f8e9.
+
+I stop here and wait for the coordinating session's word.
+
+## 2026-11-28: nudges 103 and 104 on `claude/pkg-90-viewer`, at c4395d6: twenty braces, and a beak
+
+**`claude/pkg-90-viewer` is at c4395d6.** It carries V4, nudge 95's long-foot pin, nudge 103's
+twenty braces and nudge 104's beak. V3 and the lateen's change in a manoeuvre still wait for the
+engine's served step (below).
+
+| Hash | What |
+|---|---|
+| 0169dc6 | `claude/pkg-90` at 9640ded0 merged: the three rules as merged, package 125 |
+| 84f63e7 | nudge 103: the twenty braces declared, and the brace case with every sail set |
+| c4395d6 | nudge 104: a level spar on a beak laid on its top (`levelRoot`) |
+
+### Nudge 103: twenty braces move by the third rule, not eighteen
+
+**Why I counted eighteen.** My comparison and the brace case drew three states: as filed, under
+plain sail, and with no snapshot.
+- In all three the 74's royals are furled.
+- A furled royal is on deck with its yard, so its braces are not drawn.
+
+**The comparison widened.** Every skeleton figure of every file, old (8a95cb6) beside f66f8e9,
+point for point, in eighteen states:
+- as filed, and with no snapshot;
+- on either tack, braced up: under plain sail, and with every sail in each of its seven states but
+  furled.
+
+**Twenty braces move, and nothing else on any file.** The two besides the eighteen:
+
+| File | Brace (either side) | Old end, x and height | New end |
+|---|---|---|---|
+| the 74 | fore royal yard's (royal aloft) | fore mast, 19.84; 24.36 m | main mast, -2.81; 27.56 m |
+
+- They move in the 14 of the 18 states with her royal aloft: in the gear, loosed, sheeted, set,
+  blown out, goose-winged or unbent, on either tack.
+- The 64's and the razee's royals' braces end as they did, on their main masts. So do those of
+  the five other files that cross royals.
+
+**The picture with every sail set.** Each sail set by id, braced sharp up on either tack, with her
+guns run out: 5,472 views, painted in the page's colours as before. Besides the twenty braces:
+
+| File | Pixels | Views | Where |
+|---|---|---|---|
+| the frigate | 12 | 4 | her mizzen mast's foot over her quarterdeck, from near ahead (rule 1) |
+| the 74 | 115 | 6 | far side from inside: her quarterdeck's 3rd and 2nd guns, forecastle's 3rd |
+| the 64 | 110 | 2 | far side from inside: her quarterdeck's 2nd guns |
+| the razee | 20 | 3 | far side from inside: an open lid, a band |
+
+- Each of the three far sides is the third rule's knock-on, as before: the painter lays a far
+  side's strips after the last rig figure in front of each, and the moved braces are among those.
+- With the third rule alone taken out of f66f8e9, only the frigate's pixels move.
+
+**The pin.** `test_a_brace_leads_aft_to_the_next_mast_with_every_sail_set_royals_and_all`:
+- 14 cases, the files with a hull profile, every sail set by id, braced sharp up;
+- each brace of a yard on a mast must be drawn, none left out of the reading;
+- each must end at the next lower mast abaft its yard's own.
+
+The 14 merged cases are kept, their ids unchanged. They share the body
+(`_each_brace_leads_aft_of_its_own_mast`), and the brace script now draws the snapshot it is given
+(none as filed, as before).
+
+| Mutant | Fails |
+|---|---|
+| a yard's own mast not skipped | 8: the three files in both cases, the upright mizzen both tacks |
+| the same for a royal's yard alone | 1: the 74 with every sail set; the case as filed passes it |
+| the royals' braces not drawn | 8: each file that crosses royals |
+
+The second mutant is the reader's gap. The new case closes it.
+
+### Nudge 104: the tartane's beak, and the level-spar rule
+
+**The cause.**
+- A bowsprit whose file's end gives no rise from the stem head lies level. It is rooted at the
+  rail at the stem, no higher than the stem head: the cutter's, the lugger's and the smack's, on
+  hulls with no head.
+- Her éperon is the berthelot laid on her beak (her design's §4.3). Her Pages §5.4 has the beak's
+  middle line level to its eye, 8.35 ft above her water at both ends.
+- Her file has it level at 2.85 m, her beak's top (`head_m`'s last point, x 14.36), where the rule
+  rooted it at her bow rail at the stem, 3.67 m.
+- Her jib's tack, cut from her file's corners at 2.85 m, hung 0.82 m under the drawn spar's end.
+
+**The mend: the rule knows a beak** (`levelRoot`). A level spar on a hull with a head is rooted on
+the head's top where that stands under the rail at the stem. The drawing already runs that top
+level back to the stem (`headFigures`), so the spar lies on it. Otherwise the spar stays at the
+rail, as before. No key is added, and her data is as filed: the rule reads the drawn hull, as the
+old one did.
+
+**Today's nineteen files, unmoved.** No level spar of theirs stands on a hull with a head: the
+three have none, and the eleven with a head carry bowsprits rising from the stem head. In the
+eighteen states above, every skeleton figure is the same point for point, and so are the frame,
+the hull, the spars and the stays.
+
+**Her two files.** I read them from her branch at 93476710 into a scratch worktree, never
+committed; her branch was not merged. In the eighteen states:
+- her bowsprit alone moves, 0.82 m down: its heel (10.58; 3.67) to (10.58; 2.85), and its end
+  (13.99; 3.67) to (13.99; 2.85), level;
+- her jib's tack is now at the spar's end, which was 0.82 m above it;
+- nothing else of hers moves.
+
+**Her row is hers to file.** `LEVEL_ROOT_M` for her two files must read (2.85, 3.67, 2.85), where
+she filed (3.67, 3.67, 2.85).
+- With her row as filed, 4 of her cases fail on this code. They are her level case and
+  `test_the_bowsprit_stands_from_the_stem_head_its_length_up_to_its_ends_height`, on each file;
+  both read the row's root.
+- With her row as the rule draws it, and the level case's head branch below, her 94 cases pass.
+  So does her branch's whole `tests/test_view_geometry.py`, 1,286 cases, on this code.
+
+**The pins.** `test_a_level_spar_on_a_beak_is_laid_on_its_top_and_on_no_head_over_the_rail`, 2
+cases on the cutter, given a beak in memory: a knee from just forward of her stem to its top,
+2.25 m forward of it.
+- Its top under her rail at the stem, at 2.10 m (her file's end, as the tartane's éperon's end is
+  at her beak's top): old, her spar at her rail, 2.44 m, 0.34 m over it; now on it, level, with the
+  head drawn and its top there.
+- Its top over her rail, at 2.70 m: her spar at her rail, as before.
+
+`test_a_level_bowsprit_is_rooted_at_the_rail_at_the_stem_beside_its_sheets_height` now takes a
+hull with a head: its root must be the head's top, under the stem head. A hull with none keeps its
+file's end under the root, and the three's assertions are as they were.
+
+| Mutant | Fails |
+|---|---|
+| the beak not known | 1: the beak under the rail |
+| the head's top taken whatever its height | 1: the beak over the rail |
+
+### V3, still waiting
+
+The trunk is at d4652eb3. `freesail/api/queries.py` there serves no boat in tow, so V3 and the
+lateen's change in a manoeuvre still wait for the engine's served step (nudge 88). When it is on
+the trunk I merge `claude/pkg-90` with it, build both, and report the whole hash with its tiers.
+
+### The tests on c4395d6
+
+The slow tier of the touched files on c4395d6: 1,544 passed, none failed or skipped.
+
+| File | Passed |
+|---|---|
+| `test_view_geometry.py` | 1,251 |
+| `test_view_action.py` | 99 |
+| `test_server.py` | 61 |
+| `test_harbour.py` | 50 |
+| `test_flag_drawings.py` | 27 |
+| `test_practice.py` | 25 |
+| `test_browser_probe.py` | 13 |
+| `test_map_view.py` | 9 |
+| `test_boat_drawing.py` | 7 |
+| `test_pictures.py` | 2 |
+
+- The viewer's truths (`-k "truth_7_43 or truth_7_44"`, with `--slow`): 20 passed.
+- **No harbour or browser test failed.**
+- `test_view_geometry.py` collects 1,213 cases on 9640ded0 and 1,251 on c4395d6. The 38 new are
+  V4's 18, nudge 95's 4, the braces with every sail set 14 and the beak 2; none is removed or
+  renamed.
+- `ruff check` and `ruff format --check` are clean. No Python line is over 100 characters, and
+  `git diff 9640ded0..c4395d6` holds no carriage return.
+- No threshold moved, and `tests/test_pictures.py` is untouched.
+- Each commit's author is as the cloud gives it, with no trailer.
+- The fast tier whole, against a base, waits for the whole hash with V3. If the lead wants these
+  four without V3, the hash is c4395d6 as it stands, and I run it against 9640ded0 on the word.
+
+I stop here and wait for the coordinating session's word.
+
+## 2026-11-28: V3 and V4's hash, 6e99b66 on `claude/pkg-90-viewer` (the lead's nudge 106)
+
+**The reported hash is 6e99b66 on `claude/pkg-90-viewer`.** It merges `claude/pkg-90` at 202e3e57
+(8a5566f), the trunk with the engine's served step. Beyond that base it changes:
+- `client/projection.js`, `client/shipview.js` and `client/style.css`;
+- `tests/test_view_geometry.py`;
+- the notes, under "Package 90, the viewer", and this report.
+
+It carries, as nudge 106 lists them:
+
+| Item | What | Commits |
+|---|---|---|
+| 1 | V3, the boat in tow astern on her painter | 6e99b66 |
+| 2 | a whole lateen peaked while it is served `shifting` | 6e99b66 |
+| 3 | V4, a port named by its deck as the log names it | 367e123, e5d455c |
+| 4 | nudge 95's long-foot pin on the frigate's main course | e5d455c |
+| 5 | nudge 103's twenty braces, declared and pinned with every sail set | 84f63e7 |
+| 6 | the tartane's beak (`levelRoot`) | c4395d6 |
+
+With them, the pole rule's foot is reckoned at the deck, as the engine's `_square_foot_m` now
+reckons it (6e99b66). The preview's README already says that pictures 7 to 10 were taken on the
+first hash (the coordinating session's 8a95cb6), so it is unchanged here.
+
+### V3: the boat in tow
+
+**What is drawn** (`towedBoatFigures`; the tartane's design §10 item 6).
+- **When:** each boat her file tows (the graph's `boats`) is drawn while the snapshot serves her
+  `in_tow`. With no snapshot, a static drawing, she is drawn as her file has her, in tow.
+- **Where:** on the middle line astern, on her painter. The painter runs `TOWED_ASTERN_M` (12 m,
+  the engine's scope in `world/boats.py`) from the taffrail on the middle line to her stem head.
+  Her length lies abaft it, on the water up to her gunwale.
+- **A second boat,** if a file tows two, rides on her own painter from the first's transom, as
+  boats are towed in a string. No file tows two.
+- **Her shape:** she is served her length alone, so she is drawn on the sixteen-foot yawl's lines
+  scaled to it (judgement). That is the boat the tartane tows, and the five committed boats' files
+  are all about a quarter as broad as they are long. She has two sides of five strips each, each
+  seen only from its own side, a gunwale on either side, and a transom.
+- **Her kind:** `boat`, ranked with the hull in the painter's ties. `shipview.js` paints her and
+  `style.css` gives her the hull's colours. Her painter is a line, class `painter`.
+- **Upright:** her figures are projected unheeled, as she floats on the water astern. Her
+  painter's inboard end heels with the ship.
+- **Paint order:** seen from abaft she is painted over the hull; from ahead, under it.
+
+**The frame holds her box whenever her file tows her,** in tow or not, so the view does not rescale
+as she is sent away and comes back. That is the full rig's convention: every state's figures.
+
+**For the owner's eye**, beside the frame's other question (nudge 88, item 3). On the tartane's
+files the frame now runs aft to her boat's transom, 26.29 m abaft midships where it ran to 14.06.
+Abeam, the frame grows from 31.8 m across to 44.0, so she is drawn 28% smaller. Left out of the
+frame, the boat would be held by the bounds only while she is drawn, and the view would rescale as
+she is sent and comes back. Either way is one line, in `towedBoatFigures`'s frame.
+
+**Her files**, read from her branch at 93476710 into scratch, never committed, on this tree's
+engine:
+- her boat is served in tow and drawn on her painter: 12 m from her taffrail (x -9.72, 3.30 m) to
+  her stem head (x -21.72), her 15-ft boat abaft it;
+- her frame is as above.
+
+### A lateen peaked while it is served `shifting`
+
+**The rule now:** a whole lateen's yard is drawn peaked up its mast, abaft it (V1's pose), while
+its sail is served `shifting`, and at no other time. The change round the mast may be in hand by
+itself, or in a tack, a wear, a fill away, a box-haul or a box off. It is drawn as served.
+
+**Old:** V1 read only the shift by itself, from the evolutions in hand: `change_lateen` not
+waiting, the sail in its gear, whatever its step. It drew no other, so in a tack the yards being
+shifted were drawn brailed up under their yards aloft.
+
+**Measured on the xebec probe tacked** (seed 7, 15 kn, settled as the engine's tests settle it). At
+each twentieth second of 320, the yards drawn peaked are exactly those served `shifting`: three
+together, then the mizen's set, then the foresail's and the mainsail's.
+
+**V1's states changed:** its two states of the shift by itself (`_shifting`, and the frame's case)
+now carry the key, as the game serves it in the shift. The evolution is kept.
+
+### The foot at the deck
+
+The pole rule (V2) reads a square yard over a whole lateen, with no braced yard below, by its
+sail's foot against the lateen's yard. It uses the engine's arithmetic, which is now at one datum,
+the deck: `2 (centre - deck) - yard`.
+- **The tartane's topsail,** on her files as now filed: its foot 9.34 m over her deck, against her
+  lateen's yard at 8.31 m. It is on a pole by either datum, and the viewer and the engine agree.
+- **The polacre probe's mizen topsail cut deep,** its centre at 9.5 m (the new case): its foot is
+  5.5 m by the deck's datum, under her lateen's yard at 7.0, so not a pole. By the old datum it was
+  8.5 m, a pole.
+
+### Today's nineteen files: every move, old beside new
+
+**The hash beside its base** (202e3e57 beside 6e99b66): every skeleton figure of every file, point
+for point, in nudge 103's eighteen states. Only V4's words move, as declared in its own section:
+
+| File | Figures a state | Old words | New words |
+|---|---|---|---|
+| the 74 | 28 shut lower ports | "a lower port, its lid shut" | "a lower-deck port, its lid shut" |
+| the 64 | 26 shut lower ports | the same | the same |
+
+That is 504 figures on the 74 and 468 on the 64 over the eighteen states. Nothing else moves.
+
+**V3's commit beside its parent** (8a5566f beside 6e99b66): every projected scene is the same, its
+figures, their order and its bounds. That is eighteen states, 24 bearings and six heels, 49,248
+scenes in all.
+- No committed file tows a boat, so none is served `boats`; the guard case pins it.
+- None carries a whole lateen.
+- The smack's topsail, the one committed pole, is reckoned as it was: her sail stands over no
+  lateen.
+
+### The pins
+
+| Case | Cases | What it pins |
+|---|---|---|
+| `test_a_boat_towed_astern_is_drawn_on_her_painter_at_her_length_on_the_water` | 1 | as served |
+| `test_a_boat_in_tow_floats_upright_as_she_heels_and_is_painted_where_she_lies` | 1 | heel, order |
+| `test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place` | 1 | sent away |
+| `test_no_committed_file_tows_a_boat_so_none_is_drawn` | 19 | the guard |
+| `test_a_lateen_is_peaked_while_and_only_while_it_is_served_shifting_in_a_tack` | 1 | the xebec |
+| `test_a_lateen_in_its_gear_is_peaked_by_the_served_key_and_not_by_the_work_in_hand` | 2 | key |
+| `test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_below` | 1 | deep mizen |
+
+The three boat cases run the tartane probe with her boat towed, in a world, as the game serves her:
+in tow, and sent away. Nudges 103 and 104's pins are in their own section above.
+
+| Mutant | Fails |
+|---|---|
+| the boat drawn whether in tow or not | 1 |
+| the boat heeled with the ship | 1 |
+| her painter from the ship's middle | 3 |
+| the frame not holding her | 1 |
+| peaked by the work in hand, as V1 was | 2 |
+| the served key not read | 8, V1's peaked cases among them |
+| the foot at the old datum | 1, the deep mizen topsail |
+
+### The tests on 6e99b66
+
+**The fast tier whole, on the hash against its base.** I ran it once on each tree, with
+`-n 4 -p no:cacheprovider -o addopts="--dist loadgroup"`, and compared them case by case from
+their junit files.
+
+| Tree | Cases | Passed | Skipped | Xfailed | Failed |
+|---|---|---|---|---|---|
+| the base, 202e3e57 | 9,581 | 9,572 | 8 | 1 | 0 |
+| the hash, 6e99b66 | 9,645 | 9,636 | 8 | 1 | 0 |
+
+- **No case changed its outcome, and none is gone.**
+- **The 64 new cases all pass**, all in `test_view_geometry.py`:
+
+  | Item | New |
+  |---|---|
+  | V3, the boat in tow, with the guard over the nineteen files | 22 |
+  | V4, the ports by their decks | 18 |
+  | the twenty braces with every sail set | 14 |
+  | nudge 95's long-foot pin | 4 |
+  | the lateen by the served key, in its gear | 2 |
+  | the beak | 2 |
+  | the xebec's tack | 1 |
+  | the deep mizen topsail | 1 |
+
+- **No test failed once in either run.** There was no timing failure this time.
+
+**The slow tier of the touched files, on 6e99b66:** 1,570 passed, none failed or skipped.
+
+| File | Passed |
+|---|---|
+| `test_view_geometry.py` | 1,277 |
+| `test_view_action.py` | 99 |
+| `test_server.py` | 61 |
+| `test_harbour.py` | 50 |
+| `test_flag_drawings.py` | 27 |
+| `test_practice.py` | 25 |
+| `test_browser_probe.py` | 13 |
+| `test_map_view.py` | 9 |
+| `test_boat_drawing.py` | 7 |
+| `test_pictures.py` | 2 |
+
+- **The browser plans:** all twelve are played, and every line is as its plan expects. The case that
+  finds the plans and names each one's game passes too.
+- **No harbour or browser test failed.**
+- **The viewer's truths** (`-k "truth_7_43 or truth_7_44"`, with `--slow`): 20 passed.
+- **Geometry case counts:** `test_view_geometry.py` collects 1,213 cases on 202e3e57 and 1,277 on
+  6e99b66. The 64 new are those above. None of the base's cases is removed or renamed.
+- **Lint and line endings:** `ruff check` and `ruff format --check` are clean, and no Python line is
+  over 100 characters. `git diff 202e3e57..6e99b66` holds no carriage return.
+- **No threshold moved,** and `tests/test_pictures.py` is untouched.
+- **Commits:** each one's author is as the cloud gives it, with no trailer.
+
+I stop here and wait for the coordinating session's word.
