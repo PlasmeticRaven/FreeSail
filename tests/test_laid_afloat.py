@@ -62,13 +62,14 @@ LAYING_UP_PORTS = ("brest", "cadiz", "ferrol", "lorient", "rochefort")
 THROUGH_A_TIDE_MIN = 13 * 60
 # the anchor bites as she first rides to it (`Anchor.drag_m`); after this it is never dragging
 BITTEN_BY_MIN = 30
-# A guard against a walk, not a pin of the anchor's physics (the lead's nudge 135): from the half
-# hour to the end of the tide the anchor comes home less than this in all, so that a hull that
-# walks her anchor across the road does not pass for one that holds. At a snub today's anchor
-# comes home some metres (`physics/anchor.py`, `cable_forces`; fault 40). The ceiling is twice and
-# more the greatest the proof measures over the runs it otherwise holds: 112.5 m, Paimboeuf's
-# frigate at her berth (`tools/fault38_proof.py`; `docs/dev/TuningNotes.md`, fault 38).
-WALKS_NO_FURTHER_M = 250.0
+# A guard against a walk, not a pin of the anchor's physics (the lead's nudges 135 and 137): from
+# the half hour to the end of the tide the anchor comes home less than this in all, so that a hull
+# that walks her anchor across the road does not pass for one that holds. At a snub today's anchor
+# comes home some metres (`physics/anchor.py`, `cable_forces`; fault 40). The truth's ceiling is
+# the lead's (nudge 137): six times the greatest its 24 cases come home (3.9 m, Brest's 74), room
+# for another machine's arithmetic, and the old test's own figure. The proof's own, over every
+# port, is 250 m (`tools/fault38_proof.py`; `docs/dev/TuningNotes.md`, fault 38).
+WALKS_NO_FURTHER_M = 25.0
 # The four regions' ports where the world lays ships up (channel-west, biscay-north,
 # biscay-south, portugal: the regions of the ports in `in_ordinary`), each with the hulls the
 # rule moves from the mark and those it refuses, by their files (the engine's list of nudge 128,

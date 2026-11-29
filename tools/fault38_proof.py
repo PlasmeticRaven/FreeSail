@@ -50,9 +50,10 @@ PORTS = (
 PLACES = ("ordinary", "anchorage")
 # the anchor bites as she first rides to it; after this it holds, never dragging
 BITTEN_BY_MIN = 30
-# a guard against a walk, not a pin of the anchor's physics (the lead's nudge 135): from the half
-# hour to the end the anchor comes home less than this in all (`tests/test_laid_afloat.py`'s,
-# twice and more the greatest these runs measure where the reading otherwise holds)
+# a guard against a walk, not a pin of the anchor's physics (the lead's nudges 135 and 137): from
+# the half hour to the end the anchor comes home less than this in all, twice and more the
+# greatest these runs measure where the reading otherwise holds (112.5 m, Paimboeuf's frigate at
+# her berth). The truth's, over its 24 cases alone, is 25 m (`tests/test_laid_afloat.py`).
 WALKS_NO_FURTHER_M = 250.0
 
 
