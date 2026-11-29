@@ -1118,6 +1118,46 @@ def pytest_collection_modifyitems(config, items):
 '''
 
 
+_ONLY_PLUGIN = '''"""Keeps in a census trial only the tests named in census_only.txt."""
+
+from pathlib import Path
+
+_NAMES = set(Path(__file__).with_name("census_only.txt").read_text().split("\\n"))
+
+
+def pytest_collection_modifyitems(config, items):
+    gone = [i for i in items if i.nodeid not in _NAMES]
+    if gone:
+        items[:] = [i for i in items if i.nodeid in _NAMES]
+        config.hook.pytest_deselected(items=gone)
+'''
+
+
+def _tests_reaching(data_files: list[str], mutants: list[dict]) -> dict[str, set[str]]:
+    """For each changed copy, the test ids whose context ran a line it changes."""
+    import coverage  # only the covered trial needs it
+
+    want: dict[str, list[dict]] = {}
+    for m in mutants:
+        want.setdefault(m["file"], []).append(m)
+    found: dict[str, set[str]] = {m["id"]: set() for m in mutants}
+    for path in data_files:
+        data = coverage.CoverageData(path)
+        data.read()
+        for measured in data.measured_files():
+            rel = measured.replace("\\", "/")
+            for name, ms in want.items():
+                if not rel.endswith(name):
+                    continue
+                by_line = data.contexts_by_lineno(measured)
+                for m in ms:
+                    for ln in range(int(m["line"]), int(m.get("end_line") or m["line"]) + 1):
+                        for ctx in by_line.get(ln, []):
+                            if ctx:
+                                found[m["id"]].add(ctx.rsplit("|", 1)[0])
+    return found
+
+
 def _stop_on_term(signum, frame):  # a stopped trial still puts the changed file back
     raise SystemExit(f"stopped by signal {signum}")
 
@@ -1144,6 +1184,14 @@ def cmd_trial(args) -> None:
         selection += f", less the {len(dear)} tests measured at {args.under:g} s or more"
     if args.only:
         mutants = [m for m in mutants if m["id"] in set(args.only)]
+    reached = None
+    if args.cover:
+        # each changed copy is run against exactly the tests that ran its line in a covered
+        # run (coverage's per-test contexts), dear ones included, whatever file they are in
+        reached = _tests_reaching(args.cover, mutants)
+        (copy / "census_only.py").write_text(_ONLY_PLUGIN, encoding="utf-8")
+        plugin_args = ["-p", "census_only"]
+        selection = "the tests that ran the changed line in the covered fast tier"
     out = Path(args.out)
     done = set()
     if out.exists():
@@ -1175,6 +1223,18 @@ def cmd_trial(args) -> None:
         original = target.read_text(encoding="utf-8")
         files = tests_importing(m["file"], copy / "tests") + list(args.also)
         files = sorted(set(files))
+        if reached is not None:
+            ids = reached[m["id"]]
+            files = sorted({i.split("::")[0].removeprefix("tests/") for i in ids})
+            if not ids:
+                with out.open("a", newline="", encoding="utf-8") as f:
+                    csv.writer(f).writerow(
+                        [m["id"], m["area"], m["file"], m["line"], m["kind"], m["before"],
+                         m["after"], "", "not reached", "0", ""]
+                    )  # fmt: skip
+                print(f"{m['id']} not reached", flush=True)
+                continue
+            (copy / "census_only.txt").write_text("\n".join(sorted(ids)) + "\n", encoding="utf-8")
         try:
             target.write_text(_apply(original, m), encoding="utf-8")
             t0 = _dt.datetime.now()
@@ -1209,6 +1269,8 @@ def cmd_trial(args) -> None:
         verdict = {0: "lived", 1: "killed", -1: "timed out", 5: "no tests"}.get(
             code, f"exit {code}"
         )
+        if code == 2 and any(ln.startswith("FAILED ") for ln in text.splitlines()):
+            verdict = "killed"  # -x under xdist ends "interrupted" after the first failure
         first = ""
         for ln in text.splitlines():
             if ln.startswith(("FAILED ", "ERROR ")):
@@ -1390,6 +1452,7 @@ def main(argv: list[str] | None = None) -> None:
     tr.add_argument("--only", nargs="*", default=[])
     tr.add_argument("--under", type=float, default=0.0, help="leave out tests this dear or more")
     tr.add_argument("--times", help="a timed run's table, for --under")
+    tr.add_argument("--cover", nargs="*", default=[], help="coverage data with per-test contexts")
     tr.set_defaults(fn=cmd_trial)
     rp = sub.add_parser("repeat")
     rp.add_argument("--nodeids", required=True, help="a file of node ids, one a line")
