@@ -146,12 +146,22 @@ def figures_of_ship(ship: Any, anchor: Any = None) -> BerthFigures:
     return BerthFigures(float(ship.hull.spec.draught_m), float(ship.hull.length), float(cable))
 
 
+# the game's folder, whose `data/` the far descriptions' ship files are named from
+GAME_ROOT = Path(__file__).resolve().parents[2]
+
+
 @functools.lru_cache(maxsize=64)
 def figures_of_file(ship_file: str) -> BerthFigures:
-    """A far hull's figures for her berth, from her ship file as a ship of it lies fresh."""
+    """A far hull's figures for her berth, from her ship file as a ship of it lies fresh. A
+    file named from the game's folder (`DESCRIPTIONS`' `data/ships/...`) is read from it,
+    wherever the game was started (truth 7-611: the server started in a scratch folder read
+    the business's frigate's file from there, and found none); else as it is named."""
     from freesail.ship.loader import load_ship
 
-    return figures_of_ship(load_ship(ship_file))
+    path = Path(ship_file)
+    if not path.is_absolute() and (GAME_ROOT / path).is_file():
+        path = GAME_ROOT / path
+    return figures_of_ship(load_ship(path))
 
 
 def tide_span(tide: Any, pos: Any) -> tuple[float, float]:

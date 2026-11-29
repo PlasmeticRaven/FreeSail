@@ -41409,6 +41409,7 @@ a half knots" now says the measure. Nothing else in the truth moved: the hove-to
 - **At the take-up:** a hull laid up at her berth, or one that would touch where she lies, is laid at her berth as the lead's nudge 128 has it. Her anchor goes on the ground there at the scope the depth wants, and she is dropped back to it head to the stream: to the wind below `RIDES_TO_THE_STREAM_MS` (0.05 m/s, JUDGEMENT: a tenth of a knot), astern of her head in no wind. Her cable is straight, with no way over the ground. Her log says where.
 - **The search** reads the chart on a grid laid from the mark, and takes the nearest place whose circle it finds dry of shoal and danger. It is then held to `floats_on_her_circle` read about the place itself, the one test every reader of a berth asks. The sphere's steps from two places differ by centimetres, and at Santander's bank's edge the corvette's first place passed the one and not the other.
 - **Cost:** about 0.01 s a hull for the test, and 0.5 s for a search, which is kept for the process.
+- **A far hull's figures** are read from her ship file as the far descriptions name it, from the game's folder, wherever the game was started (`regimes.figures_of_file`). Found by its own tier on b6f1ae43: truth 7-611's server, started in a scratch folder, made the business's frigate and read `data/ships/frigate-36.yaml` from there, and found none.
 
 **The words:**
 - **Refused** (the world order; the scenario's own words begin `'X' in ordinary at <port>:`):
