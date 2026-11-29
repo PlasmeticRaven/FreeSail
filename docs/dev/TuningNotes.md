@@ -41308,17 +41308,25 @@ tons of brandy from the Havre to Dover", drawn lying three miles inside the Grea
 
 | | trunk | this package |
 |---|---|---|
-| her state as drawn | at anchor | in port |
-| layings in her first hours | 179 in three | 1 when her business is done |
+| her state as drawn | at anchor | at anchor, as on the trunk (the second and third builds: in port) |
+| layings in her first hours | 179 in three | 2 in three: as she weighs after the hour, and once beating out |
 | her course out | anchor at the Havre | never the anchor she lay at; it ends at an anchor in Dover |
-| her voyage (7-793, the wind west, 48 h) | none | in port at Dover at 37 h; wine sold; salt beef bought for the Havre |
-| play's cost, 08:00 to 21:00 of the owner's first day | about 204 s | about 55 s |
+| her voyage (7-793, the wind west, 48 h) | none | in port at Dover at 36 h; wine sold; salt beef bought for the Havre; sailing at 45 h (the third build: 37 h, sailing at 46 h) |
+| play's cost, 08:00 to 21:00 of the owner's first day | about 204 s | about 55 s (measured on the second build; not again) |
 
 **The ten ports** (a trader drawn lying at each as the business draws her, 48 hours, the player's
 ship out of the near detail's reach): on the trunk every one but San Fiorenzo's never moved
 (1,556 to 2,341 layings); on this package every one ends her voyage in port with her cargo sold,
 and is home, or sailing with a return cargo (the table: `docs/design/Report-Package129.md`).
 Lampedusa and St Helier: no trader is drawn there, on either (the land guard refuses every pair).
+Again on the fourth build (the ruling: drawn lying in her port of departure, at anchor): every one
+again ends her voyage in port with her cargo sold, and is home or sailing with a return cargo.
+The five whose anchorage lies within the road's own reach (Favignana, Palermo, Trapani, Syracuse,
+Weymouth) are in port as drawn by the trunk's rule, and as before, hour by hour. The four beyond
+it are at anchor as drawn, weigh after the hour, and arrive sooner, no port's twelve hours waited:
+the Havre's in port at Dover at 36 h (the third build 37); Portsmouth's at the Havre at 17 h
+(24); Torbay's at Dartmouth at 4 h, home at 17 h (16 and 28); San Fiorenzo's at Bastia at 9 h,
+home at 29 h (17 and 37). Three or four layings each in 48 hours, as before.
 
 **The smack home** (the reader's probe, a smack twelve miles off and bound home to the port she
 weighed from, 18 h): in port at Falmouth, Plymouth and Dover on the trunk and on this package, at
@@ -41334,7 +41342,8 @@ trunk (business-8), the Brest three run home to the Bay of Brest's anchorage, th
 and riding there "on passage" on the trunk. The reader's draw, four more drawn leaving home
 (`Business._fisherman(at_start=False)`, after the scenario's own): one lands, business-24, 0.2 tons
 at Plymouth, on the trunk, 1cc954df and this package alike; the others are fishing or, one, 43 nm
-from Brest on her way home, her trip's hours done late. The two claims are of the two draws.
+from Brest on her way home, her trip's hours done late. The two claims are of the two draws. Draw A
+again on the fourth build: the same four land, the same tons at the same ports.
 
 **The shipped scenarios** (all 49 begun as the harbour begins them, 13 hours, the trunk ae16dc3e
 beside this package, every ten minutes): 42 the same. Seven move, each with the business on, each
