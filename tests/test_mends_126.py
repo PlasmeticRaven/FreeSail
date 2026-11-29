@@ -12,6 +12,7 @@ heaves to in the gale where the order would have been refused and left her saili
 
 from __future__ import annotations
 
+import statistics
 import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -896,6 +897,20 @@ def _gale(ship: str, wind: int):
     return w
 
 
+# The smack hove to in truth 7-778's gales drifts at about a knot and a half, gusts lifting a
+# single minute's reading by a knot more. Measured over the half hour, thirty readings a
+# minute apart, on the three systems the suite runs on: the median 1.64 and 1.50 knots
+# (270 and 55) on ubuntu-24.04, 1.49 and 1.43 on ubuntu-26.04, 1.57 and 1.40 on Windows; the
+# greatest 2.17 and 1.92, 2.35 and 2.55, 2.07 and 2.86. Refused `lie a-try` and sailing on (the
+# fault the truth was written against) the median is 8.57 and 8.54 and the least 7.66 and
+# 7.83. JUDGEMENT: the median, which one gusty minute does not move, under 2.0 (a third of a
+# knot above the most measured, a fifth again); the greatest under 3.5 (two thirds of a knot
+# above the most measured), loose, so that a ship got under way for a few minutes fails. The
+# old pin (the greatest under 2.5) held on ubuntu-24.04's arithmetic alone.
+HOVE_TO_DRIFT_MEDIAN_KN = 2.0
+HOVE_TO_DRIFT_MOST_KN = 3.5
+
+
 def test_truth_7_778_with_no_topsail_set_to_lie_a_try_under_she_heaves_to_in_the_gale():
     """The list carried forward from milestone 7, section 4, item 12 (`lie a-try` ordered by
     the game's own captain with the wind abeam and not taken), as it is on a ship in the game:
@@ -904,7 +919,9 @@ def test_truth_7_778_with_no_topsail_set_to_lie_a_try_under_she_heaves_to_in_the
     the wind (from the north-east): at the gale's line the captain's `lie a-try` was refused
     ("The topsail is not set; set it to lie a-try under it.") and she sailed on at seven to
     nine knots for the two hours of the gale. She heaves to under her fore-and-aft canvas,
-    the order said with its reason, and drifts at under two and a half knots. What she can lie
+    the order said with its reason, and drifts slowly: over the half hour after, the median of
+    her thirty readings a minute apart under two knots (`HOVE_TO_DRIFT_MEDIAN_KN`) and no one of
+    them over three and a half (`HOVE_TO_DRIFT_MOST_KN`). What she can lie
     a-try under is a fact of the sail, not of the moment (the lead's list of 2026-11-27, item
     2): a topsail of the mast she lies to with, standing, bent, of working canvas, with reef
     bands or in her plain sail; the brig's, the frigate's and the bilander's are, the
@@ -925,7 +942,9 @@ def test_truth_7_778_with_no_topsail_set_to_lie_a_try_under_she_heaves_to_in_the
         for _ in range(30):
             w.run(60)
             speeds.append(float(w.readings.value("speed")) * 1.943844)
-        assert max(speeds) < 2.5 and w.captain.state == "hove to for weather", (wind, speeds)
+        assert w.captain.state == "hove to for weather", (wind, w.captain.state)
+        assert statistics.median(speeds) < HOVE_TO_DRIFT_MEDIAN_KN, (wind, speeds)
+        assert max(speeds) < HOVE_TO_DRIFT_MOST_KN, (wind, speeds)
     # the cutter's topsail is of light canvas (No. 6, `LIE_A_TRY_CANVAS_NO`): laid to under it
     # in forty knots it blew out; she takes it in and heaves to under her fore-and-aft canvas,
     # and keeps it
