@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 01:05 UTC (A FAULT OF THE TRUNK'S: truth 7-800 in tests/test_downloads.py fails by what ran before it in its worker, "no chart tile was opened"; its mend is with package 130's builder; a builder whose whole fast tier shows that one failure and no other says so and reports, and does not mend or skip it). Nudge number: 112.
+Latest note: 2026-11-29, 06:23 UTC (THE CONCEPCIÓN'S HASH c4335b8d IS AT THE GATE AS IT STANDS: staged on the trunk by the lead, the notes' conflict his to resolve, the files that count ships passing on the combined tree; her builder need not merge and tier again; her run and reader are started). Nudge number: 122.
