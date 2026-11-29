@@ -1018,3 +1018,185 @@ tier of my files are running now, and it is reported with them in its own sectio
 the lead takes is the lead's:**
 - `d22a2ab`, tiered here, with the count moved at the merge;
 - or `e8eecf0`, once tiered.
+
+## 2026-11-29: her hash on the trunk she joins: `c4335b8`
+
+**In short.** Her hash is `c4335b8`:
+- the package's branch merged at 0f0fdf3 (the trunk at 5cf9d3a5: the engine's served step, package
+  130 and the viewer's V3 and V4), with the one count the served step wants of her twentieth file,
+  as nudges 109 and 110 set out (`3e31600`);
+- then the package's branch merged again at 106308c, for truth 7-800's mend (nudge 118).
+
+The second merge changes `tests/test_downloads.py` alone outside the documents.
+- **Her fast tier whole, against a base on its merged tree, is whole:** 9,771 passed, 8 skipped, 1
+  xfailed, none failed, and no test of the base's changed outcome.
+- **The slow tier of her files**, `tests/test_mends_126.py --slow` among them, has 335 passed and 8
+  xfailed (the file's own marks), none failed.
+- Every ship file comes out of the generator byte for byte.
+
+Her reader's questions (nudge 109) are answered in E.3.
+
+### E.1 The branch since `0b56b6b`
+
+| Commit | What |
+|---|---|
+| `07b3087` | `origin/…/pkg-90` merged at 0f0fdf3; no conflict, TuningNotes whole on both sides |
+| `3e31600` | the served step's count of every file and probe takes hers, 23 to 24, old beside new in TuningNotes; her pace truth's run on the build machine recorded in its docstring |
+| `c4335b8` | `origin/…/pkg-90` merged at 106308c (truth 7-800's mend, nudge 118); no conflict. Outside the documents it changes `tests/test_downloads.py` alone |
+| this report's section | the branch's head |
+
+`e8eecf0`, the hash built at f775e0a (D.5), was never pushed. Its tiers were stopped when the trunk
+moved, and this hash takes its count afresh. No rebase and no force. The authors are as the cloud
+gives them, and there is no trailer.
+
+**Every count that wants her twentieth file, on this tree:**
+- the served step's, `tests/test_yard_level.py`, 23 to 24: here;
+- `tests/test_the_ship_herself.py`'s class words, 14 to 15: at `d22a2ab`;
+- `tests/test_schooner_mast.py`'s twenty: at `1df8bb5`.
+
+The viewer's V3 and V4 cases over every file read hers and pass, and none of them is a count:
+- `test_no_committed_file_tows_a_boat_so_none_is_drawn`, and `tests/test_boat_towed.py`'s guard
+  that no file tows a boat;
+- `test_a_brace_leads_aft_to_the_next_mast_with_every_sail_set_royals_and_all`.
+
+`tests/test_downloads.py`, package 130's, passes whole with her file: 19 of 19 at 0f0fdf3, and 20 of
+20 with truth 7-800's mend.
+
+### E.2 The tiers
+
+**The base.** The package's branch at 106308c differs from 0f0fdf3 only in
+`tests/test_downloads.py`, outside the documents. So the base is in two parts:
+- **the fast tier whole on 0f0fdf3,** from the root with `python -m pytest -n 2 -p no:cacheprovider
+  -o addopts="--dist loadgroup" --junitxml=...`, in four shards of the test files taken in turn:
+  9,664 tests, 9,655 passed, 8 skipped, 1 xfailed, none failed;
+- **with `tests/test_downloads.py` run on 106308c** in place of 0f0fdf3's: 20 passed.
+
+Together that is 9,665 tests: 9,656 passed, 8 skipped, 1 xfailed, none failed.
+
+**Her hash: the fast tier whole on `c4335b8`**, the same way on four workers, compared test by test
+with the base's junit:
+- **9,780 tests: 9,771 passed, 8 skipped, 1 xfailed, none failed and none errored;**
+- **no test of the base's changed outcome;**
+- one of the base's is missing: `test_schooner_mast.py`'s `..._nineteen_files_...`, renamed
+  `..._twenty_files_...` with its pin, and passing under its new name;
+- the 116 found only on her hash all pass:
+  - her own 22 fast cases;
+  - A9's mend's 2;
+  - 58 of the viewer's on her file;
+  - her file's cases among every file's;
+- truth 7-800's file, mended, 20 of 20 on both.
+
+No harbour or browser test failed.
+
+**Before it, on `3e31600`** (the hash without truth 7-800's mend): the fast tier whole on two
+workers, side by side with the base on 0f0fdf3. It gave 9,779 tests: 9,770 passed, 8 skipped, 1
+xfailed, none failed, and no outcome changed. Truth 7-800 passed in both runs, so nudge 112's
+fault did not show.
+
+**The slow tier of her files**, with `--slow -m "slow and not pace"` on four workers, ran on
+`3e31600`. `c4335b8` differs from it only in `tests/test_downloads.py`, which has no slow test
+(`--slow -m slow --collect-only` collects none of it), so the run stands for her hash.
+**335 passed and 8 xfailed, none failed:**
+- **the slow truths of `tests/test_known_truths.py`:** 265 passed and 8 xfailed, the file's own
+  marks;
+- **the slow tests of the other files her file and her rows reach** (D.3's twenty-one, with the
+  served step's `tests/test_boat_towed.py` and `tests/test_lateen_whole.py`): **70 passed.** By
+  file:
+  | file | passed |
+  |---|---|
+  | `test_mends_126.py` (package 125 touches the captain's and the runner's files) | 32 |
+  | `test_bellerophon.py` | 21 |
+  | `test_range_audit.py` | 11 |
+  | `test_harbour.py` | 3 |
+  | `test_subtypes.py` | 2 |
+  | `test_neufchatel.py` | 1 |
+
+  The other seventeen files have no slow test.
+
+Her pace truth, 7-739, is in neither run (E.3 item 5).
+
+**The step's end on `c4335b8`:**
+- `python tools/gen_ships.py <scratch>` wrote twenty files, each `cmp`-equal to the committed one;
+- only her file differs from the package's `data/ships` at 106308c;
+- `load_ship` loads her 112 guns;
+- `tools/check_viewer_guns.py` is clean on her file.
+
+**The form:** `git diff 93cf624c c4335b8 | tr -cd '\r' | wc -c` is 0, and ruff is clean on every
+Python file the branch changes, no line over 100 characters. No name of a model or its maker is in
+a commit's message or a file. Nothing is under `docs/agents/consent/`.
+
+### E.3 For her reader (nudge 109)
+
+**1. Today's nineteen files, byte for byte and unmoved.**
+- `python tools/gen_ships.py <scratch>` on this tree writes twenty files, each `cmp`-equal to the
+  committed one. The nineteen are the package's as they stand.
+- In the fast tier against its base no test changed outcome (E.2). The pins her file moves are
+  counts of files or rows of tables over every file, each named old beside new in TuningNotes:
+  - §B.8's nine;
+  - nudge 97's: the viewer's rows, the audit's entry and its four counts, the yard levels and the
+    four older tables;
+  - "a first rate"'s four examples;
+  - the class words' 15;
+  - the served step's 24.
+- No figure of another ship moved: every other row of every table reads as before.
+- A9's record of the nineteen (beat, robbing, gunnery words and two passages each) equals the
+  record before A9, line for line, on A9's tree and again with A9's mend (§A.3, §B.0).
+
+**2. Her 112 guns at quarters, deck by deck, and "the main deck".** By deck, a side:
+
+| deck | 1797, her default fit | 1809 |
+|---|---|---|
+| lower | 15 long 36-pounders, her sixteenth port empty | the same |
+| middle | 16 long 24-pounders | the same |
+| upper | 16 long 12-pounders | 16 long 18-pounders |
+| quarterdeck | 6 long 8-pounders | 2 long 8s, No. 3 empty, 3 obuses of 48 |
+| forecastle | 3 long 8-pounders | 1 obús of 48, 2 long 8s |
+| poop | none | 3 obuses of 24, over the rail |
+| a side, and both | 56; 112 | 58; 116 |
+
+The obús is carried as a carronade of its calibre, with "obús" in its words and its note.
+- The beat says her decks from below: "The lower deck: 15 gun crews, 210 men. The middle deck: 16
+  gun crews, 176 men. The upper deck: 16 gun crews, 112 men. The quarterdeck: six gun crews, 36
+  men. The forecastle: three gun crews, 18 men."
+- Every crew is manned, and her soldiers serve no long gun (truth 7-736; §B.3.1).
+- "fire the main deck" is refused, true of her: "She has three gun decks, the lower deck, the
+  middle deck and the upper deck, and 'the main deck' names none of them: name the deck, as 'fire
+  the middle deck' (or 'the second deck'; 'the third deck' is the upper)." Since A9's mend it is
+  true of any file that gives a middle deck (§B.0).
+- "fire the starboard middle deck" fires her sixteen starboard 24-pounders.
+
+**3. Fault 30 and her fifteen trimmers, said.**
+- Her rudder's note in her file says her tack's gap from Luce's band in a line: "her tack is
+  quicker than Luce's five to ten minutes, the engine's tack not slowing with a ship's size (Con-D
+  §19; the carried fault 30), and is accepted as she is (the lead's nudge 97)."
+- Her bill files her fifteen trimmers by station, 3, 3, 4, 2 and 3, and its note gives the rule
+  they come by: what her seamen leave once one side's guns and the wheel are manned, her soldiers
+  serving no long gun. §C.1 item 7 says it in a player's words: to work her at quarters she robs
+  her guns, her upper deck's first.
+- Truth 7-736's tack at quarters holds it: 158 hands lent from her upper deck's, quarterdeck's
+  and forecastle's crews, none of her middle or lower deck's.
+
+**4. Her rudder at 25 deg and `clr_x_m` 6.3, as tuned.** Both are declared in her file's notes as
+tuned figures and not her plan's, each with what failed before it (§C.1 item 5):
+- at 5.7 m her helm stood under the 74's;
+- at 35 deg she stayed quicker than the 74.
+
+Old beside new in TuningNotes, with the sweep.
+
+**5. Her pace truth, 7-739,** passes on the build machine, measured by the coordinating session on
+`d22a2ab`, the test 85 s. Its docstring records it. It is not run on this cloud container (marked
+`pace`).
+
+**6. Her view cases,** 58 of `tests/test_view_geometry.py`'s on her file, pass on this hash (E.2).
+There were 55 at `d22a2ab`, and V3 and V4 bring three more over every file. They cover the
+thirteen rows of nudge 97 and the three drawing rules mended by the viewer.
+
+**7. Whether anything of hers reads the 1809 fit's 1,015.** Nothing does.
+- The 1809 fit stands on her one file, with the 1788 regulation's company of 877. Its bill
+  (`fit_bills`) is worked from those 877 and their 225 soldiers: its own marines, 197, after its
+  obuses take 28, and its own trimmers, 13.
+- The 1803 regulation's 1,015, of whom 275, stands only in words: her company's note and the
+  1809 fit's armament note. `tests/test_concepcion.py` reads it there as text, for truth 7-735.
+- Her module's constant `REGULATION_1803` is read by nothing; it holds the figures the note
+  states.
+- No reader, test or bill of the game takes a company of 1,015.
