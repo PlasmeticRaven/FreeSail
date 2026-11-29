@@ -163,11 +163,20 @@ range's audit passes whole. The guarda-costa's heave-to by night is the engine's
 file waits for it. My hash waits on the engine's successor to c36e0002, the heave-to fix in it,
 and the *Diana*'s two lines of nudge 130.
 
+**The lead's nudge 134 (§28).** `f876103` merges `…/pkg-90` at cb5ac42b, the *Diana* on the
+trunk, with no conflict and nothing that reaches her files. Nudge 130's two lines of the
+*Diana*'s are corrected: her 12-knot beat reproduces on the reader's road, by the timing of the
+tacks, and `keep her full and by` is the way out. On my head none fails: 9,927 tests, 9,918
+passed. T-9's clause stands by the owner's word. My hash waits on the engine's successor to
+c36e0002, with the heave-to; the *Concepción* joins before it, and then `u-ships` is mine to set
+to 22.
+
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
 merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202e3e57, and
 §22's base is that merge. `496e8f5` merges it at 0f0fdf31, and §24's base is that merge.
-`b6c7dac` merges it at eeef8a52, and §26's base is that merge. Nothing was rebased or forced.
+`b6c7dac` merges it at eeef8a52, and §26's base is that merge. `f876103` merges it at
+cb5ac42b, and §28's run is on that merge. Nothing was rebased or forced.
 
 ## 1. The commits
 
@@ -194,6 +203,8 @@ merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202
 | 7-685 in bands, and the cast guard over the files with no whole lateen (§26) | `b6cc06c5b848007deb98ffcc5d1e27943b01f255` | `tests/test_tartane.py`; `tests/test_lateen_whole.py`; `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
 | the guarda-costa's era note true on every day of the range (§26.11) | `fd759e2082cfef792214cb1904e5d7e9107e47be` | `tools/ships/tartane.py`; `data/ships/coastguard-tartane.yaml` (generated); `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
 | the `u-ships` line, 19 to 21 (§27) | `36ab9871d659a98a2c6fdad1327810f2f4602b7a` | `tools/range/audit-known.yaml` (that line alone, opened to me by the lead's nudge 132); `docs/dev/TuningNotes.md` |
+| the merge of `…/pkg-90` at cb5ac42b (§28) | `f876103d76f50faedc1a98f38b4a741327479b6d` | none in conflict |
+| the *Diana*'s two lines of nudge 130 (§28) | `1bf4ba338008ce901f99eb8bf274dc07fa80e785` | `docs/dev/TuningNotes.md`; `docs/design/Design-Ship-Diana.md` (both her lines, opened to me by nudge 130) |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -3277,3 +3288,101 @@ item 3. Her primer sentence waits until the engine says the way out.
   covers 7-687, her boat's errand stood down, the bad-hand scan and 7-684's road, and her
   heave-to by night, run again on the successor when it lands;
 - the heave-to fix in it is now named as one of the three things her hash waits on.
+
+## 28. The lead's nudge 134: the package's branch merged at cb5ac42b, and the *Diana*'s two lines of nudge 130
+
+**Nudge 134:** the *Diana* is on the trunk, merged at ae27a6d7, and `…/pkg-90` carries her at
+cb5ac42b. I may now merge it and correct her two lines of nudge 130, as they were sent.
+- **The owner's word on `tack ship`:** no change. Fault 36 is closed, and T-9's clause, written by
+  the full-and-by road (§26.4), stands.
+- **The trunk's push check is green** on Linux and Windows. A failure in a checks run of mine is a
+  new one, and I am to say what it is.
+- **My hash still waits** on the engine's successor to c36e0002, with the heave-to. The order of
+  joining:
+  1. fault 38's hash;
+  2. the *Concepción*;
+  3. the successor;
+  4. her.
+- **When the *Concepción* joins,** the `u-ships` sum is mine to set to 22.
+
+| What | Commit | Files |
+|---|---|---|
+| the merge of `…/pkg-90` at cb5ac42b | `f876103d76f50faedc1a98f38b4a741327479b6d` | none in conflict |
+| the *Diana*'s two lines of nudge 130 | `1bf4ba338008ce901f99eb8bf274dc07fa80e785` | `docs/dev/TuningNotes.md` (her line, in "The Diana: where she is the worse for her key"); `docs/design/Design-Ship-Diana.md` §4.3 (her line) |
+| this section | the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
+
+### 28.1 The merge
+
+- **What it brings,** against eeef8a52, the last merge's base: 16 files.
+  - The *Diana*'s slack in stays, as merged: `tools/ships/diana.py`, and `data/ships/corvette-20.yaml`
+    with `slack_in_stays: true`.
+  - Two comments, in `freesail/api/readings.py` and `freesail/evolutions/scripts.py`, that now
+    name her as the one file that sets it.
+  - Their tests, in `tests/test_diana.py`, `tests/test_known_truths.py`, `tests/test_mends_126.py`
+    and `tests/test_ship_loader.py`; and the lead's documents.
+  - No file of hers. No code that runs changes, and the one key that moves is the *Diana*'s, which
+    her files do not set. So nothing in it reaches her, and her proofs of §26.2 stand as run.
+- **No conflict.** `docs/dev/TuningNotes.md` and `docs/primer/28-the-ships.md` merged on their own.
+  Her section and her two rows in chapter 28, and her notes, are as they were.
+- **The generator** on the merged tree gave all twenty-one files byte for byte as committed, the
+  *Diana*'s new file among them.
+
+### 28.2 The *Diana*'s two lines (nudge 130)
+
+Both came with her, and both said the reader's 12-knot beat, with `brace sharp up` alone after
+each tack, was not reproduced. Both now say it reproduces on the reader's road, by the timing of
+the tacks, and that `keep her full and by` is the way out. Each keeps its old words beside the
+new.
+- **`docs/dev/TuningNotes.md`, "The Diana: where she is the worse for her key":**
+  - Old: "That B beat is not reproduced here. At nine seeds it makes as many tacks with the key
+    as without. ... The reader's script was not to hand; the difference is for the lead."
+  - New: the road, in the nudge's words.
+    - **The scene:** her file; the wind from the north at 12 kn with the default gusts; seeds 7,
+      11 and 23; from 292.5 at 4 kn.
+    - **The settle:** `set plain sail` and the brace, then `trim sails` every 120 s.
+    - **The beat:** two hours of 1,200-s legs, each tacked and braced.
+  - The figures, over the three seeds:
+    - the trunk, 10 tacks made and 3 missed;
+    - with her key, 5 made, 6 missed and 3 refused;
+    - with `keep her full and by` after each brace, 12 and 1 on the trunk and 11 and 1 with her
+      key, at about 7.5% less ground;
+    - on her builder's road, 15 and 3 on both.
+  - Why: her slow tack ends her about 62 degrees off at about 2 kn, held on that compass
+    heading. The wandering wind leaves her pinched, 54 to 57 degrees off at 1.5 to 2.5 kn twenty
+    minutes on.
+- **`docs/design/Design-Ship-Diana.md` §4.3:**
+  - Old: "Not reproduced: ... Here, at nine seeds, it makes as many tacks with the key as
+    without. That difference is for the lead."
+  - New: reproduced on the reader's road, by the timing of the tacks, with the same why and
+    figures, and `keep her full and by` the way out.
+- **The figures are the reader's, as the nudge gives them;** I have not run the road myself, and
+  each line says whose they are. Words alone: no pin moves.
+
+### 28.3 The tests
+
+- **The fast tier on 1bf4ba3,** in §13.3's six chunks, compared test by test with b6cc06c's
+  (§26.12):
+  - **9,927 tests: 9,918 passed, none failed, 9 skipped and xfailed,** the same node ids with the
+    same outcomes.
+  - The merge's test changes are in bodies only, and every one passes.
+  - 1bf4ba3 adds words alone to the merge f876103, so this run is the merge's base and my head
+    at once.
+- **Truth 7-800's two cases** passed in the last chunk: 20.7 s and 22.0 s (23.6 s and 25.4 s on
+  b6cc06c). **Truth 7-778's two cases** passed: 62.0 s and 0.48 s (60.9 s and 0.47 s).
+- **Her slow tier on 1bf4ba3:** `tests/test_tartane.py` and `tests/test_probes_90.py` whole, and
+  her four anchorage cases, **152 passed**, as on b6cc06c.
+- **The range's audit whole with `--slow` on 1bf4ba3:** 56 passed, both sweeps among them, with
+  `u-ships` at 21 (§27).
+- **At this step's end:**
+  - `python tools/gen_ships.py <scratch>` gave all twenty-one files byte for byte as committed;
+  - ruff is clean;
+  - every file I touched is LF only;
+  - I changed no Python file;
+  - no added line, and neither of this section's commits' messages, names a model or its maker.
+
+### 28.4 What the owed list keeps, for her hash
+
+§27.5's, with these changes:
+- nudge 130's two lines are done (§28.2);
+- `u-ships`'s sum is set to 22 once the *Concepción* joins;
+- the order of joining is fault 38's hash, the *Concepción*, the engine's successor, then her.
