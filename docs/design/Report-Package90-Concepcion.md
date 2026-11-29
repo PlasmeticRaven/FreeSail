@@ -1200,3 +1200,24 @@ thirteen rows of nudge 97 and the three drawing rules mended by the viewer.
 - Her module's constant `REGULATION_1803` is read by nothing; it holds the figures the note
   states.
 - No reader, test or bill of the game takes a company of 1,015.
+
+## 2026-11-29: the lead takes `c4335b8`; the second merge stopped
+
+**The lead's hash for her is `c4335b8`, as it stands** (nudge 122, the coordinating session's
+message). Her report for it is §E. The lead resolves the TuningNotes conflict at the merge.
+
+**One thing on the branch to say plainly.** Before nudge 122 reached me, I had begun the second merge
+that the message before it asked for. That was the package's branch at eeef8a5, with the engine's
+lateen hash, and I had pushed it: `3fb34ca`.
+- It holds the merge alone. The one conflict, TuningNotes, is resolved with both sides kept whole,
+  the engine's section and then hers.
+- It moves no pin. The engine's three changed test files pass with her file, 532 of 532, as the
+  lead's run of the combined tree also found.
+- **It is not tiered.** Its fast tier and its base were stopped when nudge 122 came, and it is
+  not a hash for the lead.
+
+It stays on the branch, because the brief forbids a force-push, and the branch's head is this note
+over it. The lead's hash is `c4335b8` and nothing after it.
+
+Nothing else is running. I wait for the lead's list, if the reader or the cloud's run finds a count
+that wants her.
