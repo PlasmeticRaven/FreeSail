@@ -1,0 +1,1179 @@
+"""The test suite's census (package 128, step 1): what it holds, what it costs, where it runs.
+
+A reading tool and nothing else: it collects the suite, reads the files a run left behind
+(pytest's `--durations=0` text and its junit file) and the cloud's public record of the
+"whole suite" workflow, and writes plain tables. It changes no test and no game file, starts
+no workflow, and writes only into the folder it is given (`--out`).
+
+    python tools/test_census.py inventory --out docs/dev/census
+        every test id as collected with `--slow`: file, tier, xdist group, cloud shard, and
+        its skip and xfail marks with their reasons, evaluated on this machine; with
+        `--verify-shards` it also collects the six shards as the cloud does
+        (`FREESAIL_SHARD=i/6`) and checks the shard column against them
+    python tools/test_census.py times --inventory INV.csv --durations RUN.txt \\
+            [--junit RUN.xml] --label fast --out DIR
+        one run's per-test setup, call and teardown times and outcomes, tabulated by test,
+        file, xdist group and shard, with the forty dearest tests and files
+    python tools/test_census.py cloud --runs 10 --out DIR [--logs]
+        the last runs of the workflow "whole suite": each job's wall from its start and end,
+        and (with `--logs`) the slowest tests and the counts each shard's log prints
+    python tools/test_census.py shards --inventory INV.csv --times T.csv [T.csv ...] \\
+            --out DIR [--shards 6] [--workers 4]
+        the shards' expected walls under today's split and under the splits proposed, from
+        the measured times (a model: said how in the table's header)
+    python tools/test_census.py scan --out DIR
+        a reading of the test files for what can pass with the game broken or hang: tests
+        with no assert, sleeps and waits, wall-clock asserts, unbounded `while` loops
+
+Run it again after the later steps of package 128 and compare the tables.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import csv
+import datetime as _dt
+import json
+import os
+import platform
+import re
+import subprocess
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+import zlib
+from collections import defaultdict
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+REPO_API = "https://api.github.com/repos/PlasmeticRaven/FreeSail"
+WORKFLOW = "whole-suite.yml"
+CLOUD_SHARDS = 6
+BROWSER_FILES = frozenset({"test_browser_probe.py"})
+
+
+# ---------------------------------------------------------------------------
+# What every table says of itself
+# ---------------------------------------------------------------------------
+
+
+def _commit() -> str:
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+        )
+        return out.stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def _machine() -> str:
+    return (
+        f"{platform.system()} {platform.machine()}, {os.cpu_count()} cores, "
+        f"Python {platform.python_version()}"
+    )
+
+
+def write_table(path: Path, what: str, header: list[str], rows: list[list]) -> None:
+    """A CSV whose first line, behind a `#`, says what it is, from which commit and where."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    stamp = _dt.datetime.now(_dt.UTC).strftime("%Y-%m-%d %H:%M UTC")
+    with path.open("w", newline="", encoding="utf-8") as f:
+        f.write(f"# {what} | commit {_commit()} | written {stamp} | {_machine()}\n")
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerows(rows)
+
+
+def read_table(path: Path) -> list[dict[str, str]]:
+    with path.open(encoding="utf-8") as f:
+        lines = [ln for ln in f if not ln.startswith("#")]
+    return list(csv.DictReader(lines))
+
+
+# ---------------------------------------------------------------------------
+# A. The inventory
+# ---------------------------------------------------------------------------
+
+
+def _shard_key_as_conftest(item) -> str:
+    """The key tests/conftest.py hashes for `FREESAIL_SHARD`, read as it is when the
+    conftest reads it: the hook filters the shards before it adds the groups' marks, so only
+    a group marked by hand in a test file is there to be read."""
+    for mark in getattr(item, "_census_marks_before", []):
+        if mark.name == "xdist_group" and mark.args:
+            return f"group:{mark.args[0]}"
+    return item.nodeid
+
+
+class _Recorder:
+    """A pytest plugin that writes down every item after the conftest has marked it."""
+
+    def __init__(self) -> None:
+        self.rows: list[dict] = []
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_collection_modifyitems(self, session, config, items):  # noqa: ARG002
+        # a wrapper runs around every plugin's hook, the conftest's included: the marks a
+        # test file put on the item by hand, before the conftest adds any
+        for item in items:
+            item._census_marks_before = list(item.iter_markers())
+        return (yield)
+
+    def pytest_collection_finish(self, session):
+        from _pytest.skipping import evaluate_skip_marks, evaluate_xfail_marks
+
+        for item in session.items:
+            marks = {m.name for m in item.iter_markers()}
+            group = item.get_closest_marker("xdist_group")
+            group_name = group.args[0] if group is not None and group.args else ""
+            if item.path.name in BROWSER_FILES:
+                tier = "browser"
+            elif "pace" in marks:
+                tier = "pace"
+            elif "slow" in marks:
+                tier = "slow"
+            else:
+                tier = "fast"
+            skip_reasons = [
+                str(m.kwargs.get("reason", m.args[1] if len(m.args) > 1 else ""))
+                for m in item.iter_markers()
+                if m.name in ("skip", "skipif")
+            ]
+            xfail_reasons = [
+                str(m.kwargs.get("reason", "")) for m in item.iter_markers() if m.name == "xfail"
+            ]
+            try:
+                skipped_here = evaluate_skip_marks(item)
+                skipped_here = skipped_here.reason if skipped_here is not None else ""
+            except Exception as e:  # a condition that cannot be read here is written down
+                skipped_here = f"(condition raised {type(e).__name__})"
+            try:
+                xfail_here = evaluate_xfail_marks(item)
+                xfail_here = f"strict={xfail_here.strict} {xfail_here.reason}" if xfail_here else ""
+            except Exception as e:
+                xfail_here = f"(condition raised {type(e).__name__})"
+            key_now = _shard_key_as_conftest(item)
+            key_meant = f"group:{group_name}" if group_name else item.nodeid
+            self.rows.append(
+                {
+                    "nodeid": item.nodeid,
+                    "file": item.path.name,
+                    "tier": tier,
+                    "xdist_group": group_name,
+                    "shard": zlib.crc32(key_now.encode()) % CLOUD_SHARDS,
+                    "shard_if_by_group": zlib.crc32(key_meant.encode()) % CLOUD_SHARDS,
+                    "skip_marks": " | ".join(skip_reasons),
+                    "skips_here": skipped_here,
+                    "xfail_marks": " | ".join(xfail_reasons),
+                    "xfail_here": xfail_here,
+                    "params": len(getattr(getattr(item, "callspec", None), "params", {}) or {}),
+                }
+            )
+
+
+INVENTORY_HEADER = [
+    "nodeid",
+    "file",
+    "tier",
+    "xdist_group",
+    "shard",
+    "shard_if_by_group",
+    "skip_marks",
+    "skips_here",
+    "xfail_marks",
+    "xfail_here",
+    "params",
+]
+
+
+def collect_inventory() -> list[dict]:
+    rec = _Recorder()
+    if str(ROOT) not in sys.path:  # as `python -m pytest` from the root has it
+        sys.path.insert(0, str(ROOT))
+    env_shard = os.environ.pop("FREESAIL_SHARD", None)
+    try:
+        code = pytest.main(
+            ["--collect-only", "-q", "--slow", "-p", "no:cacheprovider"],
+            plugins=[rec],
+        )
+    finally:
+        if env_shard is not None:
+            os.environ["FREESAIL_SHARD"] = env_shard
+    if code not in (0, 5):
+        raise SystemExit(f"collection failed ({code})")
+    return rec.rows
+
+
+def collect_shard(index: int, total: int) -> set[str]:
+    """The node ids pytest keeps under `FREESAIL_SHARD=index/total`, collected in a process
+    of its own as the cloud's job collects them."""
+    env = dict(os.environ, FREESAIL_SHARD=f"{index}/{total}")
+    out = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "--collect-only",
+            "-q",
+            "--slow",
+            "-p",
+            "no:cacheprovider",
+        ],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    return {ln.strip() for ln in out.stdout.splitlines() if "::" in ln and " " not in ln.strip()}
+
+
+def cmd_inventory(args) -> None:
+    os.chdir(ROOT)
+    rows = collect_inventory()
+    out = Path(args.out)
+    write_table(
+        out / "inventory.csv",
+        "every test id collected with --slow; tier, xdist group, cloud shard (FREESAIL_SHARD "
+        "of 6 as tests/conftest.py computes it, and as it would be by group), skip/xfail marks "
+        "and whether they hold on this machine",
+        INVENTORY_HEADER,
+        [[r[h] for h in INVENTORY_HEADER] for r in rows],
+    )
+    by_file: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    by_shard: dict[int, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    tiers = ("fast", "slow", "pace", "browser")
+    for r in rows:
+        by_file[r["file"]][r["tier"]] += 1
+        by_shard[r["shard"]][r["tier"]] += 1
+    write_table(
+        out / "counts-by-file.csv",
+        "tests per file and tier (collected with --slow)",
+        ["file", *tiers, "total"],
+        [
+            [f, *(c[t] for t in tiers), sum(c.values())]
+            for f, c in sorted(by_file.items(), key=lambda kv: -sum(kv[1].values()))
+        ],
+    )
+    write_table(
+        out / "counts-by-shard.csv",
+        "tests per cloud shard (FREESAIL_SHARD i/6, today's key) and tier",
+        ["shard", *tiers, "total"],
+        [[s, *(c[t] for t in tiers), sum(c.values())] for s, c in sorted(by_shard.items())],
+    )
+    totals = defaultdict(int)
+    for r in rows:
+        totals[r["tier"]] += 1
+    groups = {r["xdist_group"] for r in rows if r["xdist_group"]}
+    print(
+        f"{len(rows)} tests in {len(by_file)} files; by tier {dict(totals)}; {len(groups)} groups"
+    )
+    if args.verify_shards:
+        mismatched = 0
+        seen: set[str] = set()
+        mine = {r["nodeid"]: r["shard"] for r in rows}
+        for i in range(CLOUD_SHARDS):
+            got = collect_shard(i, CLOUD_SHARDS)
+            seen |= got
+            wrong = [n for n in got if mine.get(n) != i]
+            mismatched += len(wrong)
+            print(f"shard {i}: {len(got)} collected, {len(wrong)} not where the table says")
+        missing = set(mine) - seen
+        print(f"verify: {mismatched} misplaced, {len(missing)} in no shard")
+
+
+# ---------------------------------------------------------------------------
+# B. The times of one run
+# ---------------------------------------------------------------------------
+
+_DURATION = re.compile(r"^\s*(\d+(?:\.\d+)?)s\s+(setup|call|teardown)\s+(\S.*)$")
+
+
+def parse_durations(text: str) -> dict[str, dict[str, float]]:
+    """pytest's `--durations=0 --durations-min=0` lines: node id -> phase -> seconds."""
+    times: dict[str, dict[str, float]] = defaultdict(dict)
+    for line in text.splitlines():
+        line = re.sub(r"^\d{4}-\d\d-\d\dT[\d:.]+Z ", "", line)  # a cloud log's stamp
+        m = _DURATION.match(line)
+        if m:
+            times[m.group(3).strip()][m.group(2)] = float(m.group(1))
+    return times
+
+
+def _junit_nodeid(classname: str, name: str, known: dict[tuple[str, str], str]) -> str:
+    return known.get((classname, name), f"{classname}::{name}")
+
+
+def parse_junit(path: Path, nodeids: list[str]) -> dict[str, tuple[str, str]]:
+    """The junit file's outcome and message for each test: passed, failed, error, skipped."""
+    known: dict[tuple[str, str], str] = {}
+    for n in nodeids:
+        file_part, _, rest = n.partition("::")
+        parts = rest.split("::")
+        cls = file_part.removesuffix(".py").replace("/", ".")
+        if len(parts) > 1:
+            cls += "." + ".".join(parts[:-1])
+        known[(cls, parts[-1])] = n
+    out: dict[str, tuple[str, str]] = {}
+    for case in ET.parse(path).getroot().iter("testcase"):
+        nid = _junit_nodeid(case.get("classname", ""), case.get("name", ""), known)
+        outcome, msg = "passed", ""
+        for child in case:
+            if child.tag in ("failure", "error", "skipped"):
+                outcome = {"failure": "failed", "error": "error", "skipped": "skipped"}[child.tag]
+                msg = (child.get("message") or "")[:300].replace("\n", " ")
+                if child.tag == "skipped" and child.get("type") == "pytest.xfail":
+                    outcome = "xfailed"
+                break
+        out[nid] = (outcome, msg)
+    return out
+
+
+def cmd_times(args) -> None:
+    inv = {r["nodeid"]: r for r in read_table(Path(args.inventory))}
+    times = parse_durations(Path(args.durations).read_text(encoding="utf-8", errors="replace"))
+    outcomes = parse_junit(Path(args.junit), list(inv)) if args.junit else {}
+    out = Path(args.out)
+    label = args.label
+    rows = []
+    for nid, ph in times.items():
+        r = inv.get(nid, {})
+        s, c, t = ph.get("setup", 0.0), ph.get("call", 0.0), ph.get("teardown", 0.0)
+        oc, msg = outcomes.get(nid, ("", ""))
+        rows.append(
+            [
+                nid,
+                r.get("file", nid.split("::")[0].rsplit("/", 1)[-1]),
+                r.get("tier", "?"),
+                r.get("xdist_group", ""),
+                r.get("shard", ""),
+                f"{s:.3f}",
+                f"{c:.3f}",
+                f"{t:.3f}",
+                f"{s + c + t:.3f}",
+                oc,
+                msg,
+            ]
+        )
+    rows.sort(key=lambda x: -float(x[8]))
+    write_table(
+        out / f"times-{label}.csv",
+        f"per-test seconds of the run '{label}' ({args.what}); setup holds a module fixture's "
+        "build when the test was the first of its worker to read it",
+        [
+            "nodeid",
+            "file",
+            "tier",
+            "xdist_group",
+            "shard",
+            "setup",
+            "call",
+            "teardown",
+            "total",
+            "outcome",
+            "message",
+        ],
+        rows,
+    )
+    _rollups(out, label, args.what, rows, inv)
+    total = sum(float(x[8]) for x in rows)
+    print(f"{label}: {len(rows)} tests timed, {total / 3600:.2f} h of test time in all")
+
+
+def _rollups(out: Path, label: str, what: str, rows: list[list], inv: dict) -> None:
+    by_file: dict[str, list[float]] = defaultdict(lambda: [0, 0.0, 0.0])
+    by_group: dict[str, list] = defaultdict(lambda: [0, 0.0, 0.0, "", ""])
+    by_shard: dict[str, list[float]] = defaultdict(lambda: [0, 0.0])
+    for nid, file, _tier, group, shard, s, _c, _t, tot, *_ in rows:
+        f = by_file[file]
+        f[0] += 1
+        f[1] += float(tot)
+        f[2] = max(f[2], float(tot))
+        if group:
+            g = by_group[group]
+            g[0] += 1
+            g[1] += float(tot)
+            if float(s) > g[2]:
+                g[2], g[3] = float(s), nid
+            g[4] = file
+        sh = by_shard[str(shard)]
+        sh[0] += 1
+        sh[1] += float(tot)
+    group_sizes: dict[str, int] = defaultdict(int)
+    for r in inv.values():
+        if r.get("xdist_group"):
+            group_sizes[r["xdist_group"]] += 1
+    write_table(
+        out / f"times-{label}-by-file.csv",
+        f"seconds by file, run '{label}' ({what})",
+        ["file", "tests", "seconds", "dearest_test_s"],
+        [
+            [k, v[0], f"{v[1]:.1f}", f"{v[2]:.1f}"]
+            for k, v in sorted(by_file.items(), key=lambda kv: -kv[1][1])
+        ],
+    )
+    write_table(
+        out / f"times-{label}-by-group.csv",
+        f"seconds by xdist group (a module-scoped world and the tests that share it), run "
+        f"'{label}' ({what}); build_s is the dearest setup in the group, the fixture's build "
+        "where the group ran whole on one worker",
+        ["group", "file", "tests_run", "tests_in_group", "seconds", "build_s", "built_by"],
+        [
+            [k, v[4], v[0], group_sizes.get(k, ""), f"{v[1]:.1f}", f"{v[2]:.1f}", v[3]]
+            for k, v in sorted(by_group.items(), key=lambda kv: -kv[1][1])
+        ],
+    )
+    write_table(
+        out / f"times-{label}-by-shard.csv",
+        f"seconds by cloud shard (today's key), run '{label}' ({what}); test time summed, "
+        "not a wall",
+        ["shard", "tests", "seconds"],
+        [[k, v[0], f"{v[1]:.1f}"] for k, v in sorted(by_shard.items())],
+    )
+
+
+# ---------------------------------------------------------------------------
+# B. The cloud's runs of "whole suite"
+# ---------------------------------------------------------------------------
+
+
+def _get(url: str, raw: bool = False):
+    req = urllib.request.Request(
+        url, headers={"Accept": "application/vnd.github+json", "User-Agent": "test-census"}
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        body = resp.read()
+    return body.decode("utf-8", errors="replace") if raw else json.loads(body)
+
+
+def _secs(a: str | None, b: str | None) -> float | None:
+    if not a or not b:
+        return None
+    f = "%Y-%m-%dT%H:%M:%SZ"
+    return (_dt.datetime.strptime(b, f) - _dt.datetime.strptime(a, f)).total_seconds()
+
+
+_SUMMARY = re.compile(r"^(\S+Z) =*\s*(\d+ (?:passed|failed|error).*?) in ([\d.]+)s", re.M)
+_START = re.compile(r"^(\S+Z) bringing up nodes", re.M)
+
+
+def cmd_cloud(args) -> None:
+    out = Path(args.out)
+    runs = _get(f"{REPO_API}/actions/workflows/{WORKFLOW}/runs?per_page=50&status=completed")
+    chosen = [r for r in runs["workflow_runs"] if r["conclusion"] in ("success", "failure")]
+    chosen = chosen[: args.runs]
+    job_rows, slow_rows, flaky_rows = [], [], []
+    by_sha: dict[str, list[tuple[int, str, str]]] = defaultdict(list)
+    for run in runs["workflow_runs"]:
+        by_sha[run["head_sha"]].append((run["run_number"], run["conclusion"] or "", run["id"]))
+    for run in chosen:
+        jobs = _get(f"{run['jobs_url']}?per_page=100")["jobs"]
+        for j in jobs:
+            wall = _secs(j["started_at"], j["completed_at"])
+            queued = _secs(run["created_at"], j["started_at"])
+            row = [
+                run["run_number"],
+                run["id"],
+                run["head_sha"][:10],
+                run["head_branch"],
+                j["name"],
+                j["conclusion"],
+                j["started_at"],
+                j["completed_at"],
+                f"{wall / 60:.1f}" if wall is not None else "",
+                f"{queued / 60:.1f}" if queued is not None else "",
+                "",
+                "",
+                "",
+            ]
+            if args.logs and "shard" in j["name"]:
+                try:
+                    log = _get(f"{REPO_API}/actions/jobs/{j['id']}/logs", raw=True)
+                except OSError as e:
+                    log = ""
+                    row[10] = f"log unread: {e}"
+                if log:
+                    if args.keep_logs:
+                        keep = Path(args.keep_logs)
+                        keep.mkdir(parents=True, exist_ok=True)
+                        (keep / f"run{run['run_number']}-job{j['id']}.log").write_text(
+                            log, encoding="utf-8"
+                        )
+                    m = _START.search(log)
+                    sm = list(_SUMMARY.finditer(log))
+                    row[10] = sm[-1].group(2) if sm else ""
+                    row[11] = sm[-1].group(3) if sm else ""
+                    row[12] = m.group(1)[:19] + "Z" if m else ""
+                    for nid, ph in parse_durations(log).items():
+                        for phase, sec in ph.items():
+                            slow_rows.append([run["run_number"], j["name"], nid, phase, sec])
+            job_rows.append(row)
+    for sha, rs in by_sha.items():
+        verdicts = {c for _, c, _ in rs}
+        if "failure" in verdicts and "success" in verdicts:
+            flaky_rows.append([sha[:10], " ".join(f"#{n}:{c}" for n, c, _ in sorted(rs))])
+    write_table(
+        out / "cloud-jobs.csv",
+        f"the jobs of the last {len(chosen)} completed runs of the workflow 'whole suite' "
+        "(public API); wall = completed - started, queued = started - run created",
+        [
+            "run",
+            "run_id",
+            "sha",
+            "branch",
+            "job",
+            "conclusion",
+            "started",
+            "completed",
+            "wall_min",
+            "queued_min",
+            "summary",
+            "pytest_s",
+            "items",
+        ],
+        job_rows,
+    )
+    write_table(
+        out / "cloud-slowest.csv",
+        "the slowest tests each shard's log prints (--durations=40 --durations-min=20)",
+        ["run", "job", "nodeid", "phase", "seconds"],
+        slow_rows,
+    )
+    write_table(
+        out / "cloud-same-tree-verdicts.csv",
+        "commits run more than once by 'whole suite' with a failure and a success on the same "
+        "tree (of the last 50 runs)",
+        ["sha", "runs"],
+        flaky_rows,
+    )
+    print(f"{len(chosen)} runs, {len(job_rows)} jobs, {len(slow_rows)} slow lines")
+
+
+# ---------------------------------------------------------------------------
+# B and G. The shards modelled
+# ---------------------------------------------------------------------------
+
+
+def _schedule(units: list[tuple[str, float]], workers: int) -> float:
+    """A shard's wall on `workers` workers by list scheduling in the given order (xdist's
+    loadgroup hands out groups and tests as workers free up): the last worker's finish."""
+    loads = [0.0] * workers
+    for _, cost in units:
+        i = loads.index(min(loads))
+        loads[i] += cost
+    return max(loads) if loads else 0.0
+
+
+def _units(nodeids: list[str], inv: dict, cost: dict[str, tuple[float, float]]):
+    """The units one shard hands to its workers: each group whole (its build paid once in
+    this shard, the dearest setup of its tests here) and every other test alone."""
+    groups: dict[str, list[str]] = defaultdict(list)
+    units: list[tuple[str, float]] = []
+    for n in nodeids:
+        g = inv[n]["xdist_group"]
+        if g:
+            if g not in groups:
+                units.append((f"group:{g}", 0.0))
+            groups[g].append(n)
+        else:
+            units.append((n, sum(cost.get(n, (0.0, 0.0)))))
+    out = []
+    for name, c in units:
+        if name.startswith("group:"):
+            members = groups[name[6:]]
+            build = max(cost.get(n, (0.0, 0.0))[0] for n in members)
+            c = build + sum(cost.get(n, (0.0, 0.0))[1] for n in members)
+        out.append((name, c))
+    return out
+
+
+def cmd_shards(args) -> None:
+    inv = {r["nodeid"]: r for r in read_table(Path(args.inventory))}
+    # (setup, call+teardown); a group's build is its dearest setup, other setups are cheap
+    cost: dict[str, tuple[float, float]] = {}
+    for t in args.times:
+        for r in read_table(Path(t)):
+            cost[r["nodeid"]] = (float(r["setup"]), float(r["call"]) + float(r["teardown"]))
+    selected = [n for n, r in inv.items() if r["tier"] in ("fast", "slow", "browser")]
+    n, w = args.shards, args.workers
+    rows = []
+
+    def report(name: str, assign: dict[str, int], shards: int) -> None:
+        per: dict[int, list[str]] = defaultdict(list)
+        for nid in selected:
+            per[assign[nid]].append(nid)
+        walls = []
+        for s in range(shards):
+            units = _units(per[s], inv, cost)
+            walls.append(_schedule(units, w))
+            rows.append(
+                [
+                    name,
+                    s,
+                    len(per[s]),
+                    f"{sum(c for _, c in units) / 60:.1f}",
+                    f"{walls[-1] / 60:.1f}",
+                ]
+            )
+        rows.append([name, "max/min", "", "", f"{max(walls) / 60:.1f}/{min(walls) / 60:.1f}"])
+
+    def by_key(key, shards: int) -> dict[str, int]:
+        return {nid: zlib.crc32(key(nid).encode()) % shards for nid in selected}
+
+    def grp(nid: str) -> str:
+        g = inv[nid]["xdist_group"]
+        return f"group:{g}" if g else nid
+
+    report(f"today: crc32(node id) % {n}", by_key(lambda x: x, n), n)
+    report(f"by group: crc32(group or node id) % {n}", by_key(grp, n), n)
+    report(f"by file: crc32(file) % {n}", by_key(lambda x: inv[x]["file"], n), n)
+    for shards in sorted({n, *args.also}):
+        # measured: the units (groups whole, other tests alone) dealt dearest first to the
+        # shard with the least so far
+        whole = _units(selected, inv, cost)
+        loads = [0.0] * shards
+        assign_unit: dict[str, int] = {}
+        for name, c in sorted(whole, key=lambda u: -u[1]):
+            i = loads.index(min(loads))
+            loads[i] += c
+            assign_unit[name] = i
+        assign = {nid: assign_unit[grp(nid)] for nid in selected}
+        report(f"by measured time: groups whole, dearest first, {shards} shards", assign, shards)
+    write_table(
+        Path(args.out) / "shard-model.csv",
+        f"the shards' expected walls (minutes) on {w} workers each, modelled from measured "
+        "per-test times: a group's build paid once in each shard holding any of its tests, "
+        "units list-scheduled in collection order; test time at this machine's speed, not the "
+        "cloud's",
+        ["split", "shard", "tests", "test_minutes", "expected_wall_minutes"],
+        rows,
+    )
+    for r in rows:
+        if r[1] == "max/min":
+            print(f"{r[0]}: wall max/min {r[4]} min")
+
+
+# ---------------------------------------------------------------------------
+# C and E. A reading of the test files
+# ---------------------------------------------------------------------------
+
+_CLOCK_CALLS = {"perf_counter", "monotonic", "time", "process_time", "perf_counter_ns"}
+_WAIT_CALLS = {
+    "sleep",
+    "wait",
+    "wait_for",
+    "wait_for_timeout",
+    "wait_for_selector",
+    "join",
+    "connect",
+    "create_connection",
+    "urlopen",
+    "Popen",
+    "launch",
+}
+
+
+def _call_name(node: ast.Call) -> str:
+    f = node.func
+    return f.id if isinstance(f, ast.Name) else getattr(f, "attr", "")
+
+
+def _asserts_in(fn: ast.AST) -> int:
+    n = 0
+    for node in ast.walk(fn):
+        if isinstance(node, ast.Assert):
+            n += 1
+        elif isinstance(node, ast.Call):
+            name = _call_name(node)
+            if name in ("raises", "warns", "fail", "approx") or name.startswith("assert"):
+                n += 1
+            elif name.startswith(("_assert", "check", "_check", "expect", "_expect")):
+                n += 1
+    return n
+
+
+def _const_assert(node: ast.Assert) -> bool:
+    t = node.test
+    return isinstance(t, ast.Constant) or (
+        isinstance(t, ast.Compare)
+        and isinstance(t.left, ast.Constant)
+        and all(isinstance(c, ast.Constant) for c in t.comparators)
+    )
+
+
+def _while_unbounded(node: ast.While) -> bool:
+    """A `while` with no `break` that counts, no bound in its test and no `for` beside: a loop
+    that waits for a state and runs for ever when the state never comes."""
+    t = node.test
+    if isinstance(t, ast.Constant) and t.value is True:
+        has_break = any(isinstance(n, ast.Break) for n in ast.walk(node))
+        return not has_break
+    names = {n.id for n in ast.walk(t) if isinstance(n, ast.Name)}
+    attrs = {n.attr for n in ast.walk(t) if isinstance(n, ast.Attribute)}
+    compares_number = any(
+        isinstance(n, ast.Compare)
+        and any(
+            isinstance(c, ast.Constant) and isinstance(c.value, (int, float)) for c in n.comparators
+        )
+        for n in ast.walk(t)
+    )
+    bound_words = {"deadline", "limit", "budget", "tries", "attempts", "max_ticks", "end", "until"}
+    if compares_number or names & bound_words or attrs & bound_words:
+        return False
+    for n in ast.walk(t):
+        if isinstance(n, ast.Compare) and any(
+            isinstance(op, (ast.Lt, ast.LtE, ast.Gt, ast.GtE)) for op in n.ops
+        ):
+            return False
+    return True
+
+
+def cmd_scan(args) -> None:
+    rows = []
+    for path in sorted((ROOT / "tests").glob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        rel = path.relative_to(ROOT).as_posix()
+        helpers_assert = {
+            fn.name
+            for fn in ast.walk(tree)
+            if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and not fn.name.startswith("test_")
+            and _asserts_in(fn)
+        }
+        for fn in ast.walk(tree):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            is_test = fn.name.startswith("test_")
+            if is_test:
+                calls_helper = any(
+                    isinstance(n, ast.Call) and _call_name(n) in helpers_assert
+                    for n in ast.walk(fn)
+                )
+                if not _asserts_in(fn) and not calls_helper:
+                    rows.append(
+                        [
+                            rel,
+                            fn.lineno,
+                            fn.name,
+                            "no-assert",
+                            "no assert, no pytest.raises, no helper of the file that asserts",
+                        ]
+                    )
+            for node in ast.walk(fn):
+                if isinstance(node, ast.Assert) and _const_assert(node):
+                    rows.append(
+                        [rel, node.lineno, fn.name, "constant-assert", ast.unparse(node.test)[:120]]
+                    )
+                elif isinstance(node, ast.While) and _while_unbounded(node):
+                    rows.append(
+                        [rel, node.lineno, fn.name, "unbounded-while", ast.unparse(node.test)[:120]]
+                    )
+                elif isinstance(node, ast.Try):
+                    for h in node.handlers:
+                        swallow = all(isinstance(b, (ast.Pass, ast.Continue)) for b in h.body)
+                        broad = h.type is None or (
+                            isinstance(h.type, ast.Name)
+                            and h.type.id in ("Exception", "BaseException", "AssertionError")
+                        )
+                        if swallow and broad:
+                            rows.append(
+                                [
+                                    rel,
+                                    h.lineno,
+                                    fn.name,
+                                    "swallowing-except",
+                                    ast.unparse(h.type) if h.type else "bare except",
+                                ]
+                            )
+                elif isinstance(node, ast.Call):
+                    name = _call_name(node)
+                    if name in _WAIT_CALLS and name != "join" or (name == "join" and not node.args):
+                        rows.append(
+                            [rel, node.lineno, fn.name, f"wait:{name}", ast.unparse(node)[:120]]
+                        )
+                    elif (
+                        name in _CLOCK_CALLS
+                        and isinstance(node.func, ast.Attribute)
+                        and (getattr(node.func.value, "id", "") == "time")
+                    ):
+                        rows.append(
+                            [rel, node.lineno, fn.name, f"clock:{name}", ast.unparse(node)[:120]]
+                        )
+    seen = set()
+    unique = []
+    for r in rows:
+        k = (r[0], r[1], r[3])
+        if k not in seen:
+            seen.add(k)
+            unique.append(r)
+    write_table(
+        Path(args.out) / "scan.csv",
+        "a reading of tests/*.py by the syntax tree (tools/test_census.py scan): candidates, "
+        "each to be read by a person before it is called a fault",
+        ["file", "line", "function", "kind", "text"],
+        unique,
+    )
+    kinds: dict[str, int] = defaultdict(int)
+    for r in unique:
+        kinds[r[3].split(":")[0]] += 1
+    print(dict(kinds))
+
+
+# ---------------------------------------------------------------------------
+# E. Changed copies of the game, by trial
+# ---------------------------------------------------------------------------
+
+# The areas and their modules, and how many changed copies each gets: chosen from the game's
+# own files before the tests were read (package 128's brief: the core of the simulation,
+# the orders, the captains, the crew, the combat, the served readings and the saves).
+MUTANT_AREAS: dict[str, tuple[int, tuple[str, ...]]] = {
+    "core": (
+        16,
+        (
+            "freesail/core/world.py",
+            "freesail/physics/hull.py",
+            "freesail/physics/sails.py",
+            "freesail/physics/motion.py",
+            "freesail/physics/integrate.py",
+            "freesail/physics/wind.py",
+            "freesail/world/weather.py",
+            "freesail/world/tide.py",
+        ),
+    ),
+    "orders": (
+        14,
+        (
+            "freesail/orders/verbs.py",
+            "freesail/orders/navigation.py",
+            "freesail/orders/grammar.py",
+            "freesail/world/orders.py",
+        ),
+    ),
+    "captains": (14, ("freesail/world/captains.py", "freesail/world/brains.py")),
+    "crew": (
+        14,
+        (
+            "freesail/world/crews.py",
+            "freesail/crew/health.py",
+            "freesail/crew/bill.py",
+            "freesail/crew/hands.py",
+            "freesail/orders/stations.py",
+        ),
+    ),
+    "combat": (
+        14,
+        (
+            "freesail/combat/guns.py",
+            "freesail/combat/hits.py",
+            "freesail/combat/shot.py",
+            "freesail/combat/morale.py",
+            "freesail/orders/gunnery.py",
+            "freesail/world/prizes.py",
+        ),
+    ),
+    "readings": (
+        14,
+        ("freesail/api/readings.py", "freesail/ui/server.py", "freesail/world/lookout.py"),
+    ),
+    "saves": (
+        14,
+        (
+            "freesail/core/replay.py",
+            "freesail/core/checkpoint_names.py",
+            "freesail/core/rng.py",
+            "freesail/core/clock.py",
+        ),
+    ),
+}
+MUTANT_SEED = 128
+
+_SWAP_CMP = {
+    ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt,
+    ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.In: ast.NotIn, ast.NotIn: ast.In,
+    ast.Is: ast.IsNot, ast.IsNot: ast.Is,
+}  # fmt: skip
+_SWAP_BIN = {ast.Add: ast.Sub, ast.Sub: ast.Add, ast.Mult: ast.Div, ast.Div: ast.Mult}
+
+
+def _mutation_points(src: str) -> list[tuple[ast.AST, str, str]]:
+    """Every place in a module a single small change can be made: (node, kind, new text).
+    Docstrings, f-strings, annotations and type-checking blocks are passed over."""
+    import copy as _copy
+
+    tree = ast.parse(src)
+    skip: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.JoinedStr | ast.arg):
+            skip.update(id(n) for n in ast.walk(node))
+        if isinstance(node, ast.AnnAssign | ast.FunctionDef | ast.AsyncFunctionDef):
+            ann = [node.annotation] if isinstance(node, ast.AnnAssign) else [node.returns]
+            for a in ann:
+                if a is not None:
+                    skip.update(id(n) for n in ast.walk(a))
+        if isinstance(node, ast.If) and "TYPE_CHECKING" in ast.unparse(node.test):
+            skip.update(id(n) for n in ast.walk(node))
+    points = []
+    for node in ast.walk(tree):
+        if id(node) in skip or not hasattr(node, "lineno"):
+            continue
+        if isinstance(node, ast.Compare) and type(node.ops[0]) in _SWAP_CMP:
+            m = _copy.deepcopy(node)
+            m.ops[0] = _SWAP_CMP[type(node.ops[0])]()
+            points.append((node, "compare", f"({ast.unparse(m)})"))
+        elif isinstance(node, ast.BinOp) and type(node.op) in _SWAP_BIN:
+            m = _copy.deepcopy(node)
+            m.op = _SWAP_BIN[type(node.op)]()
+            points.append((node, "arith", f"({ast.unparse(m)})"))
+        elif isinstance(node, ast.BoolOp):
+            m = _copy.deepcopy(node)
+            m.op = ast.Or() if isinstance(node.op, ast.And) else ast.And()
+            points.append((node, "bool", f"({ast.unparse(m)})"))
+        elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+            points.append((node, "not", f"({ast.unparse(node.operand)})"))
+        elif (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, int | float)
+            and not isinstance(node.value, bool)
+        ):
+            v = node.value
+            new = v + 1 if isinstance(v, int) else (v * 1.1 if v else 0.1)
+            points.append((node, "constant", repr(new)))
+    return points
+
+
+def choose_mutants(seed: int = MUTANT_SEED) -> list[dict]:
+    """The declared sample: in each area, every mutation point of its modules numbered in
+    file and source order, and the area's count drawn from them by a seeded generator."""
+    import random
+
+    rng = random.Random(seed)
+    chosen = []
+    for area, (count, files) in MUTANT_AREAS.items():
+        pool = []
+        for rel in files:
+            src = (ROOT / rel).read_text(encoding="utf-8")
+            for node, kind, new in _mutation_points(src):
+                pool.append((rel, node, kind, new, src))
+        pool.sort(key=lambda p: (p[0], p[1].lineno, p[1].col_offset, p[2]))
+        for rel, node, kind, new, src in sorted(
+            rng.sample(pool, count), key=lambda p: (p[0], p[1].lineno)
+        ):
+            before = ast.get_source_segment(src, node) or ""
+            chosen.append(
+                {
+                    "id": f"M{len(chosen) + 1:03d}",
+                    "area": area,
+                    "file": rel,
+                    "line": node.lineno,
+                    "col": node.col_offset,
+                    "end_line": node.end_lineno,
+                    "end_col": node.end_col_offset,
+                    "kind": kind,
+                    "before": before.replace("\n", " ")[:200],
+                    "after": new.replace("\n", " ")[:200],
+                }
+            )
+    return chosen
+
+
+MUTANT_HEADER = ["id", "area", "file", "line", "col", "end_line", "end_col", "kind", "before",
+                 "after"]  # fmt: skip
+
+
+def cmd_mutants(args) -> None:
+    rows = choose_mutants(args.seed)
+    write_table(
+        Path(args.out) / "mutants.csv",
+        f"the declared sample of changed copies of the game (seed {args.seed}; areas and counts "
+        "in tools/test_census.py MUTANT_AREAS; one change each: a comparison, an arithmetic "
+        "operator, an and/or, a not, or a number)",
+        MUTANT_HEADER,
+        [[r[h] for h in MUTANT_HEADER] for r in rows],
+    )
+    print(f"{len(rows)} mutants written")
+
+
+def _apply(src: str, m: dict) -> str:
+    lines = src.splitlines(keepends=True)
+    start = sum(len(x) for x in lines[: int(m["line"]) - 1]) + _byte_col(lines, m, "line", "col")
+    end = sum(len(x) for x in lines[: int(m["end_line"]) - 1]) + _byte_col(
+        lines, m, "end_line", "end_col"
+    )
+    for node, _kind, new in _mutation_points(src):
+        if (node.lineno, node.col_offset, node.end_lineno, node.end_col_offset) == (
+            int(m["line"]),
+            int(m["col"]),
+            int(m["end_line"]),
+            int(m["end_col"]),
+        ) and new.replace("\n", " ")[:200] == m["after"]:
+            out = src[:start] + new + src[end:]
+            ast.parse(out)
+            return out
+    raise ValueError(f"{m['id']}: the point is not in {m['file']} as it was chosen")
+
+
+def _byte_col(lines: list[str], m: dict, line_key: str, col_key: str) -> int:
+    """ast's columns are UTF-8 byte offsets; the text's are characters."""
+    line = lines[int(m[line_key]) - 1]
+    return len(line.encode("utf-8")[: int(m[col_key])].decode("utf-8", errors="ignore"))
+
+
+_IMPORTS: dict[Path, list[tuple[str, list[ast.AST]]]] = {}
+
+
+def _imports_of(tests_dir: Path) -> list[tuple[str, list[ast.AST]]]:
+    if tests_dir not in _IMPORTS:
+        _IMPORTS[tests_dir] = [
+            (
+                path.name,
+                [
+                    n
+                    for n in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+                    if isinstance(n, ast.Import | ast.ImportFrom)
+                ],
+            )
+            for path in sorted(tests_dir.glob("test_*.py"))
+        ]
+    return _IMPORTS[tests_dir]
+
+
+def tests_importing(module_rel: str, tests_dir: Path) -> list[str]:
+    """The test files that import the changed module by name."""
+    dotted = module_rel.removesuffix(".py").replace("/", ".")
+    parent, _, leaf = dotted.rpartition(".")
+    found = []
+    for name, imports in _imports_of(tests_dir):
+        for node in imports:
+            if (
+                isinstance(node, ast.ImportFrom)
+                and node.module
+                and (
+                    node.module == dotted
+                    or node.module.startswith(dotted + ".")
+                    or (node.module == parent and any(a.name == leaf for a in node.names))
+                )
+            ):
+                found.append(name)
+                break
+            if isinstance(node, ast.Import) and any(
+                a.name == dotted or a.name.startswith(dotted + ".") for a in node.names
+            ):
+                found.append(name)
+                break
+    return found
+
+
+def cmd_trial(args) -> None:
+    copy = Path(args.copy).resolve()
+    if copy == ROOT or ROOT in copy.parents:
+        raise SystemExit("the changed copies are made outside the checkout")
+    mutants = read_table(Path(args.mutants))
+    if args.only:
+        mutants = [m for m in mutants if m["id"] in set(args.only)]
+    out = Path(args.out)
+    done = set()
+    if out.exists():
+        done = {r["id"] for r in read_table(out)}
+    else:
+        write_table(
+            out,
+            "each changed copy run against the fast tier of the test files that import the "
+            f"changed module (pytest -x -n {args.workers}, a limit of {args.limit} s): killed, "
+            "lived, or timed out",
+            ["id", "area", "file", "line", "kind", "before", "after", "files", "verdict",
+             "seconds", "first_failure"],
+            [],
+        )  # fmt: skip
+    for m in mutants:
+        if m["id"] in done:
+            continue
+        target = copy / m["file"]
+        original = target.read_text(encoding="utf-8")
+        files = tests_importing(m["file"], copy / "tests") + list(args.also)
+        files = sorted(set(files))
+        try:
+            target.write_text(_apply(original, m), encoding="utf-8")
+            t0 = _dt.datetime.now()
+            try:
+                run = subprocess.run(
+                    [sys.executable, "-m", "pytest", "-x", "-q", "-n", str(args.workers),
+                     "-p", "no:cacheprovider", "-o", "addopts=--dist loadgroup",
+                     *(f"tests/{f}" for f in files)],
+                    cwd=copy, capture_output=True, text=True, timeout=args.limit,
+                )  # fmt: skip
+                code, text = run.returncode, run.stdout
+            except subprocess.TimeoutExpired:
+                code, text = -1, ""
+            secs = (_dt.datetime.now() - t0).total_seconds()
+        finally:
+            target.write_text(original, encoding="utf-8")
+        verdict = {0: "lived", 1: "killed", -1: "timed out", 5: "no tests"}.get(
+            code, f"exit {code}"
+        )
+        first = ""
+        for ln in text.splitlines():
+            if ln.startswith(("FAILED ", "ERROR ")):
+                first = ln[:250]
+                break
+        with out.open("a", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerow(
+                [m["id"], m["area"], m["file"], m["line"], m["kind"], m["before"], m["after"],
+                 " ".join(files), verdict, f"{secs:.0f}", first]
+            )  # fmt: skip
+        print(f"{m['id']} {verdict} {secs:.0f}s", flush=True)
+
+
+def main(argv: list[str] | None = None) -> None:
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("inventory")
+    a.add_argument("--out", required=True)
+    a.add_argument("--verify-shards", action="store_true")
+    a.set_defaults(fn=cmd_inventory)
+    t = sub.add_parser("times")
+    t.add_argument("--inventory", required=True)
+    t.add_argument("--durations", required=True)
+    t.add_argument("--junit")
+    t.add_argument("--label", required=True)
+    t.add_argument("--what", default="", help="the run: command, machine, date")
+    t.add_argument("--out", required=True)
+    t.set_defaults(fn=cmd_times)
+    c = sub.add_parser("cloud")
+    c.add_argument("--runs", type=int, default=10)
+    c.add_argument("--logs", action="store_true")
+    c.add_argument("--keep-logs", help="a folder to keep each shard's log in (not the repo's)")
+    c.add_argument("--out", required=True)
+    c.set_defaults(fn=cmd_cloud)
+    s = sub.add_parser("shards")
+    s.add_argument("--inventory", required=True)
+    s.add_argument("--times", nargs="+", required=True)
+    s.add_argument("--shards", type=int, default=CLOUD_SHARDS)
+    s.add_argument("--also", type=int, nargs="*", default=[])
+    s.add_argument("--workers", type=int, default=4)
+    s.add_argument("--out", required=True)
+    s.set_defaults(fn=cmd_shards)
+    sc = sub.add_parser("scan")
+    sc.add_argument("--out", required=True)
+    sc.set_defaults(fn=cmd_scan)
+    mu = sub.add_parser("mutants")
+    mu.add_argument("--seed", type=int, default=MUTANT_SEED)
+    mu.add_argument("--out", required=True)
+    mu.set_defaults(fn=cmd_mutants)
+    tr = sub.add_parser("trial")
+    tr.add_argument("--mutants", required=True)
+    tr.add_argument("--copy", required=True, help="a copy of the checkout, outside it")
+    tr.add_argument("--out", required=True, help="the trial's table (appended to, resumable)")
+    tr.add_argument("--workers", type=int, default=4)
+    tr.add_argument("--limit", type=int, default=1800)
+    tr.add_argument("--also", nargs="*", default=[], help="test files run beside the importers")
+    tr.add_argument("--only", nargs="*", default=[])
+    tr.set_defaults(fn=cmd_trial)
+    ns = p.parse_args(argv)
+    ns.fn(ns)
+
+
+if __name__ == "__main__":
+    main()
