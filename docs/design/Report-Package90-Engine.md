@@ -4085,3 +4085,38 @@ I read "the berth chosen by her draught" with the game's own anchoring rules: a 
 ### Next
 - The 13 h survey on today's code is 192 runs in, and finishes about 14:45 UTC.
 - I cut when c36e000 has joined or been sent back. The proof will be run on the hash with nudge 128's reading, and the old test for the fifteen.
+
+## Fault 38 cut as its own hash: d99cf538 (nudges 129 and 132; 2026-11-29, 12:20 UTC)
+
+**Fault 38 stands as its own hash, not in c36e000's successor.**
+- **The hash is `d99cf538`, on `claude/pkg-90-lateen3`.** That branch was wholly inside `…/pkg-90`. I merged `…/pkg-90` at `c77b7cf5` (the trunk at bb3b68b8 with truth 7-778's mend) into it, which fast-forwarded, and committed fault 38 alone on top. The trunk's code is the same as `c77b7cf5`'s; only docs have moved since.
+- **Why its own:** it is ready now, the *Concepción* waits on it, and it touches no file of the successor's list. The successor (nudge 132's three items) follows on `…/pkg-90-served` with its own report.
+
+**In it:**
+- the berth rule as nudges 128 and 129 have it (`freesail/world/regimes.py`), laid at the world order, the scenario's ship, the business's lay-ups, and the take-up and boarding (`command.laid_at_her_anchor`);
+- `tests/test_laid_afloat.py`: 13 fast tests and the slow truth, the fourteen hulls of the far descriptions (fifteen once the *Concepción* joins) × the five ports where the world lays ships up (Brest, Cadiz, Ferrol, Lorient, Rochefort) × in ordinary and at the anchorage, through 13 h;
+- nudge 127's comment at `freesail/ship/schema.py` (see below);
+- the notes' section in `docs/dev/TuningNotes.md`: what moves, every port and hull, old beside new; the every-hull test's frigate and corvette laid elsewhere than before and passing unmodified.
+
+**The words of refusal** (nudge 129) are one form: the port, her draught in feet and the anchorage's name. The place goes at the end, so an anchorage's name with a comma in it (Dartmouth's) reads cleanly:
+- "Lark is not laid up at Paimboeuf: no water floats a ship of her draught, 21 feet, at low water with a fathom under her keel over her swing within a mile of the mark of the road of Paimboeuf."
+- **The razee, the 64, the 74 and the three-decker** (19, 21, 21 and 26 feet) at Paimboeuf ("the road of Paimboeuf") and Santander ("the road before Santander").
+- **The three-decker** at Dartmouth ("Dartmouth harbour, abreast of Kingswear"), Morlaix ("the river of Morlaix"), the Havre ("the Little Road of Havre") and Poole ("Brownsea road").
+- **The 64, the 74 and the three-decker** at the Alfaques ("the haven of the Alfaques").
+- **A scenario's ship** is refused with the same words after "'Lark' in ordinary at Paimboeuf:". The business draws none of her there.
+- **At a take-up** of a hull the far order anchored at such a mark, she is laid where she lies, with her log's line: "She is laid where she lies, and will take the ground as the tide falls: no berth floats her at low water as she swings within a mile of the mark of the road of Paimboeuf."
+- **A hull laid at her berth** is said so in her log ("She is laid at her berth, where she floats at low water as she swings: a cable WSW of the mark of Carrick Road."). The world order's reply names it too ("… a hull at the anchorage, in her berth a cable W by S of its mark, no company and no intent"). Every hull laid at the mark has her reply as before.
+
+**Nudge 127's comment:** at `c77b7cf5` no ship file sets `slack_in_stays`, the *Diana*'s hash (c7456bfb) not having joined. The comment now says, as hers do, that "of today's ship files the corvette's alone sets it". So it is true once she joins and not before. If she is sent back, that sentence wants putting back.
+
+**Found and not mended:** the world order's refusal of a place on the land (`orders._on_the_land`, outside what nudge 125 opens) names the nearest water's point by the first word of `units.format_heading`. So "SE by E" reads "SE" and "W by S" reads "W". My berth's words use `units.point_name` whole. For the lead.
+
+**Running on `d99cf538`:**
+- the fast tier whole on Python 3.11.18 (eight shards drawn from the hash's own 199 test files);
+- then the proof (nudge 128's reading: 15 hulls × 23 ports × 2 places × 13 h);
+- the old test for the fifteen, with her file from her branch for the proof only;
+- the slow tier whole, which holds every slow test over every hull, on Python 3.11.
+- The survey of today's code (690 runs) finishes about 14:00 UTC.
+- All follow under one heading.
+
+**Two times corrected:** this report's sections "Fault 38 surveyed on today's code, before the cut" and "the list …" are headed 11:15 and 11:55 UTC. They were pushed at 11:06 and 11:27 UTC (3470033a and dffd01a7).
