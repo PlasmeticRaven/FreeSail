@@ -41689,7 +41689,10 @@ yard, and 0.73 for a second for her great yard.
   on the bad hand now keeps her on her tack and on the bad hand in all 28, 72.7 to 78.1 degrees
   off; old: in 23 she was taken aback and came round onto the other tack, her lateens on its good
   hand, and in 1 with them mixed. `tack ship` after it is taken in every wind (old: refused in 25,
-  27, 30 and 33 kn).
+  27, 30 and 33 kn). On 7-684's own road, in 15 kn, trimmed so for fifteen minutes she is never
+  aback and holds her course at 3.57 kn, 3.96 untrimmed (old: aback four times, at 104, 355, 593
+  and 700 s, and across the wind at 1.33 kn). The trims brace her topsail yard in from 64 degrees
+  to 56, the engine's yard trim; 7-684's docstring's record is written again to it.
 
 **Unmoved on the merge:** 7-689 on the course in 15, 22, 28 and 35 kn, to the third place; her
 proof from rest on the eight points, steady and in gusts, with the wear and the tack, line for

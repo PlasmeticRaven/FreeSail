@@ -806,8 +806,10 @@ def test_truth_7_684_on_the_bad_hand_her_great_lateen_draws_less_and_shifting_it
     degrees off. `shift the mainsail` passes the great lateen round its mast to leeward in 564 s
     and, fifteen minutes from the order, she makes 4.19 kn: on the bad hand 5.5% less, the
     figure her design's probe gave at the lug's two-thirds. Measured, not asserted: trimmed every
-    two minutes on the bad hand (`trim sails`), she is taken aback three times in fifteen minutes
-    and comes across the wind (her report, for the engine)."""
+    two minutes on the bad hand (`trim sails`), she is never taken aback, and holds her course at
+    3.57 kn: the trim braces her topsail yard in from 64 degrees to 56, the engine's yard trim,
+    said there and not mended (the lead's nudge 108, item 2; old, before its mend: taken aback
+    four times in fifteen minutes on 2dda766, and across the wind)."""
     from tests.test_known_truths import knots, make, off_wind, run, settle
 
     w = make(HER, 292.5, 15.0, 5.0, seed=7)
