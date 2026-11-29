@@ -41236,18 +41236,30 @@ Python 3.11. The new figures, each JUDGEMENT and defined with its ground where i
 
 **In port by the world's rule** (`brains.perceive_vessel`, `brains.bound_ports`): a far ship with
 her anchor down is in port within the port's reach of its outer road, its anchorage or its mooring
-(`Ports.in_port_at`) where she has arrived: at the port her intent is bound for; before her first
-state, at the port she lies in drawn for her voyage or sails from; while she is in port, at the
-port she lies in, till she sails. Elsewhere the outer road alone says it, as on the trunk. OLD (the
+(`Ports.in_port_at`) where she has arrived: at the port her intent is bound for (drawn or placed
+lying there, or come to in it); while she is in port, at the port she lies in, till she sails.
+Not at the port her intent sails from: lying ready there, drawn for her voyage out or placed, she
+is at anchor as on the trunk, waiting on the wind and the daylight (the lead's ruling on
+e3561c8f). Elsewhere the outer road alone says it, as on the trunk. OLD (the
 trunk), the outer road alone: at an anchorage beyond two miles of it (the Havre's Little Road 3.2
 nm, Portsmouth's 4.2, Torbay's 2.2, the Bay of Brest 8.1) she was "at anchor" if drawn there, and
 rode "on passage" if she came to there bound for it, no transition of her doctrine taking her from
 it. OLD (1cc954df), every port's reach for every ship: a ship come to for shelter on her way to
 another port was in port there, waited out a port's twelve hours whatever the weather, and lost
-half a day in every shelter.
+half a day in every shelter. OLD (e3561c8f), before her first state also the port she sails from: a ship
+drawn lying in her port of departure, beyond the road's reach (the Bay of Brest's anchorage, 8.1
+nm inside its road; the Havre's Little Road), was in port, waited out the business's twelve hours
+less her drawn hours doing nothing there (she neither loads nor sells), and left eight to ten
+hours after the draw by a rule that reads neither the light nor fog; on the trunk and now, at
+anchor, she weighs after the hour by day and in clear weather. Pinned (7-790): drawn or placed in
+her port of departure she is at anchor; drawn in the port she is bound for she is in port; in
+port, she is in port where she lies till she sails.
 
 **A passage laid at sea** (`brains.FarCaptain._plan`, `_lying_at`): laid from where she is; the
-port she weighed from is forgotten once she is beyond its reach. OLD (the trunk and 1cc954df): the
+port she weighed from is forgotten once she is beyond its reach (`Ports.in_port_at`, the port's
+own reach: a reach and a half out, three miles off Plymouth's road, she has forgotten it; 7-790,
+the lead's finding (3) of e3561c8f, that a reach taken twice as wide was caught by no truth). OLD
+(the trunk and 1cc954df): the
 port was never forgotten at sea, every passage laid again began with its track to sea, and she
 turned back to anchor in it (the lead's Torbay trader of 1cc954df laid her plan five times 24.5 to
 33.7 nm from Torbay, each beginning with Brixham road; 27.9 nm made good in 30 h). The crewed
@@ -41339,6 +41351,38 @@ there lying in the port her voyage sails from (`Business._anchored_in`), none bo
 merchant-schooner-plymouth's business-3 at sea lays her passage again for her destination, not
 from Plymouth's track to sea (the report, the third build, item 3, vessel by vessel). Faster still:
 merchant-brig 550 s to 333 s, merchant-ship 395 to 215, the-channel-observed 211 to 123.
+CORRECTED (the lead's reading of e3561c8f): "the player's log the same in each" and "each at
+Brest" were not true of merchant-schooner-plymouth, whose player's log changed (153 lines on the
+trunk, 149 on this package) by business-3, at sea and not at Brest; the account below is the
+true one.
+
+Again on the fourth build (the lead's ruling: a ship drawn lying in her port of departure at
+anchor, as on the trunk), the trunk bbe086f1 beside this package at 1500414c, 13 hours, the far
+ships every ten minutes and the player's whole log line by line: 48 the same, far ships and log;
+the six that moved at Brest move no longer (merchant-brig, merchant-cutter, merchant-ship,
+prize-home, smack-falmouth, the-channel-observed). One moves: merchant-schooner-plymouth, by N1's
+mend, and rightly. Her business-3, the schooner from Plymouth bound for 47 55 N 6 30 W, the same
+on both to tick 23940, where she lays her passage again 5.7 nm from Plymouth's anchorage in the
+Sound (beyond its 2 nm reach) and 5.9 nm from the player's ship. On the trunk she still holds
+Plymouth as the port she weighed from, lays its track to sea again from there, turns back for its
+mark at 50 18.3 N 4 08 W, beats toward it (3.9 nm from the player at 25200) and is in distress
+at 28980, 4.3 nm ESE of him to the end. On this package she has forgotten it and stands on south
+for her destination (7.6 nm off at 25200, out of sight by 39000). The player's log, trunk beside
+new:
+
+| tick | the trunk | this package |
+|---|---|---|
+| 25140 | Forenoon watch (11:59) Sail ho! A schooner abeam to larboard, bearing SE, distant three miles. (business-3, beating back) | (none: she is standing out) |
+| 26820 | Afternoon watch (12:27) The schooner on the larboard quarter is out of sight. | (none) |
+| 39120 | Afternoon watch (15:52) Sail ho! A sail on the starboard quarter, bearing ESE, distant four miles. (business-3, in distress) | (none) |
+| 42540 | First dog watch (16:49) Sail ho! A sail abeam to starboard, bearing SW by W, distant four leagues. | ... distant three leagues. |
+| 43080 | First dog watch (16:58) The sail abeam to starboard is out of sight. | (none) |
+
+The sail at 42540 is business-9, keeping her station 12.0 nm SW by W of the player at the same
+place on both: the lookout draws the eye's error for each sighting in turn from the `sail` stream
+(`lookout.py`), and with two sightings of business-3 fewer before it her estimate draws another
+error, "three leagues" for "four". Every other line of the 149 is the trunk's, at the same tick.
+merchant-schooner-plymouth ran 452 s on the trunk and 260 s on this package.
 
 **Memory** (the owner's sea, 24 hours; the chart has four levels, two fine): resident at its most
 116 MB old, 209 MB new; the fine levels hold 61 and 64 tiles at the end, so some 230 MB at most.
@@ -41364,6 +41408,16 @@ before, and the save loads by its checkpoint (7-798, the harbour's road and the 
 owner's own road (`py -m freesail`) the place is already words or none, so this may not be the
 owner's cause; no other holder was found (`tools/checkpoint_holders.py`, every shipped scenario
 saved and read by names, 7-797).
+
+**The browser's round-trip, its saves timed** (`tests/test_harbour.py::test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip`,
+the reader's three failures of four under a machine load of 12 to 19, each the 60-second wait for
+`busy === false` after a save): timed by a scratch plugin around the test's own waits, the test
+unchanged, on a quiet machine (load about 1), the trunk bbe086f1 and this package at 1500414c in
+turn, three times each, one process. The mean of each save, from `busy` set to `busy` cleared,
+the trunk beside this package: smack-falmouth 14.90 s and 13.41; lugger-roscoff 11.46 and
+10.22; directed-passage 4.39 and 4.37; dispatches-falmouth 4.21 and 4.05; the fifth save, after
+the four, 4.20 and 3.89. The whole test 67.1 s and 62.4. This package makes no save slower; the
+failures were the load's.
 
 **The new truths' tier:** 7-790 (both), 7-791, 7-793 (both), 7-796, 7-797, 7-798 (the harbour's) and
 7-799 in the slow tier; 7-792, 7-794, 7-795 and the console's 7-798 (1.3 s) in the fast. Their times
