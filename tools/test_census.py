@@ -82,7 +82,7 @@ def write_table(path: Path, what: str, header: list[str], rows: list[list]) -> N
     path.parent.mkdir(parents=True, exist_ok=True)
     stamp = _dt.datetime.now(_dt.UTC).strftime("%Y-%m-%d %H:%M UTC")
     with path.open("w", newline="", encoding="utf-8") as f:
-        f.write(f"# {what} | commit {_commit()} | written {stamp} | {_machine()}\n")
+        f.write(f"# {what} | commit {_commit()} | written {stamp} | tool run on {_machine()}\n")
         w = csv.writer(f)
         w.writerow(header)
         w.writerows(rows)
@@ -891,10 +891,17 @@ MUTANT_AREAS: dict[str, tuple[int, tuple[str, ...]]] = {
 MUTANT_SEED = 128
 
 _SWAP_CMP = {
-    ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt,
-    ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.In: ast.NotIn, ast.NotIn: ast.In,
-    ast.Is: ast.IsNot, ast.IsNot: ast.Is,
-}  # fmt: skip
+    ast.Lt: ast.LtE,
+    ast.LtE: ast.Lt,
+    ast.Gt: ast.GtE,
+    ast.GtE: ast.Gt,
+    ast.Eq: ast.NotEq,
+    ast.NotEq: ast.Eq,
+    ast.In: ast.NotIn,
+    ast.NotIn: ast.In,
+    ast.Is: ast.IsNot,
+    ast.IsNot: ast.Is,
+}
 _SWAP_BIN = {ast.Add: ast.Sub, ast.Sub: ast.Add, ast.Mult: ast.Div, ast.Div: ast.Mult}
 
 
@@ -979,8 +986,18 @@ def choose_mutants(seed: int = MUTANT_SEED) -> list[dict]:
     return chosen
 
 
-MUTANT_HEADER = ["id", "area", "file", "line", "col", "end_line", "end_col", "kind", "before",
-                 "after"]  # fmt: skip
+MUTANT_HEADER = [
+    "id",
+    "area",
+    "file",
+    "line",
+    "col",
+    "end_line",
+    "end_col",
+    "kind",
+    "before",
+    "after",
+]
 
 
 def cmd_mutants(args) -> None:
@@ -1083,10 +1100,21 @@ def cmd_trial(args) -> None:
             "each changed copy run against the fast tier of the test files that import the "
             f"changed module (pytest -x -n {args.workers}, a limit of {args.limit} s): killed, "
             "lived, or timed out",
-            ["id", "area", "file", "line", "kind", "before", "after", "files", "verdict",
-             "seconds", "first_failure"],
+            [
+                "id",
+                "area",
+                "file",
+                "line",
+                "kind",
+                "before",
+                "after",
+                "files",
+                "verdict",
+                "seconds",
+                "first_failure",
+            ],
             [],
-        )  # fmt: skip
+        )
     for m in mutants:
         if m["id"] in done:
             continue
@@ -1099,11 +1127,25 @@ def cmd_trial(args) -> None:
             t0 = _dt.datetime.now()
             try:
                 run = subprocess.run(
-                    [sys.executable, "-m", "pytest", "-x", "-q", "-n", str(args.workers),
-                     "-p", "no:cacheprovider", "-o", "addopts=--dist loadgroup",
-                     *(f"tests/{f}" for f in files)],
-                    cwd=copy, capture_output=True, text=True, timeout=args.limit,
-                )  # fmt: skip
+                    [
+                        sys.executable,
+                        "-m",
+                        "pytest",
+                        "-x",
+                        "-q",
+                        "-n",
+                        str(args.workers),
+                        "-p",
+                        "no:cacheprovider",
+                        "-o",
+                        "addopts=--dist loadgroup",
+                        *(f"tests/{f}" for f in files),
+                    ],
+                    cwd=copy,
+                    capture_output=True,
+                    text=True,
+                    timeout=args.limit,
+                )
                 code, text = run.returncode, run.stdout
             except subprocess.TimeoutExpired:
                 code, text = -1, ""
@@ -1120,10 +1162,126 @@ def cmd_trial(args) -> None:
                 break
         with out.open("a", newline="", encoding="utf-8") as f:
             csv.writer(f).writerow(
-                [m["id"], m["area"], m["file"], m["line"], m["kind"], m["before"], m["after"],
-                 " ".join(files), verdict, f"{secs:.0f}", first]
-            )  # fmt: skip
+                [
+                    m["id"],
+                    m["area"],
+                    m["file"],
+                    m["line"],
+                    m["kind"],
+                    m["before"],
+                    m["after"],
+                    " ".join(files),
+                    verdict,
+                    f"{secs:.0f}",
+                    first,
+                ]
+            )
         print(f"{m['id']} {verdict} {secs:.0f}s", flush=True)
+
+
+# ---------------------------------------------------------------------------
+# C. Repeats, alone and beside a loaded machine
+# ---------------------------------------------------------------------------
+
+
+def _spinners(n: int) -> list[subprocess.Popen]:
+    """n processes that keep a core each busy: the loaded machine of section C."""
+    return [subprocess.Popen([sys.executable, "-c", "while True: pass"]) for _ in range(n)]
+
+
+def _pytest_once(python: str, args: list[str], limit: int) -> tuple[str, float, str]:
+    t0 = _dt.datetime.now()
+    try:
+        run = subprocess.run(
+            [python, "-m", "pytest", "-q", "-p", "no:cacheprovider", *args],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=limit,
+        )
+        code, text = run.returncode, run.stdout
+    except subprocess.TimeoutExpired:
+        code, text = -1, ""
+    secs = (_dt.datetime.now() - t0).total_seconds()
+    verdict = {0: "passed", 1: "failed", -1: "timed out", 5: "no tests"}.get(code, f"exit {code}")
+    first = next((ln[:250] for ln in text.splitlines() if ln.startswith(("FAILED", "ERROR"))), "")
+    return verdict, secs, first
+
+
+def cmd_repeat(args) -> None:
+    ids = [ln.strip() for ln in Path(args.nodeids).read_text().splitlines()]
+    ids = [i for i in ids if i and not i.startswith("#")]
+    out = Path(args.out)
+    rows = []
+    for nid in ids:
+        for load in (0, args.load) if args.load else (0,):
+            spin = _spinners(load) if load else []
+            try:
+                n = args.times if not load else args.loaded_times
+                results = [_pytest_once(args.python, [nid], args.limit) for _ in range(n)]
+            finally:
+                for p in spin:
+                    p.kill()
+            fails = [r for r in results if r[0] != "passed"]
+            rows.append(
+                [
+                    nid,
+                    load,
+                    n,
+                    len(fails),
+                    f"{min(r[1] for r in results):.1f}",
+                    f"{max(r[1] for r in results):.1f}",
+                    fails[0][2] if fails else "",
+                ]
+            )
+            print(f"{nid} load={load}: {len(fails)}/{n} failed", flush=True)
+    write_table(
+        out,
+        f"each test run alone in its own process, {args.times} times idle and "
+        f"{args.loaded_times} times beside {args.load} busy cores ({args.python})",
+        ["nodeid", "busy_cores", "runs", "failures", "min_s", "max_s", "first_failure"],
+        rows,
+    )
+
+
+# ---------------------------------------------------------------------------
+# D. Order and neighbours
+# ---------------------------------------------------------------------------
+
+
+def cmd_order(args) -> None:
+    files = sorted(p.name for p in (ROOT / "tests").glob("test_*.py"))
+    out = Path(args.out)
+    extra = ["--slow"] if args.slow else []
+    if args.mode == "alone":
+        rows = []
+        for f in files:
+            verdict, secs, first = _pytest_once(
+                args.python, ["-n", str(args.workers), *extra, f"tests/{f}"], args.limit
+            )
+            rows.append([f, verdict, f"{secs:.0f}", first])
+            print(f"{f}: {verdict} {secs:.0f}s", flush=True)
+        write_table(
+            out,
+            f"each test file alone in its own run (-n {args.workers}"
+            f"{' --slow' if args.slow else ''}, {args.python})",
+            ["file", "verdict", "seconds", "first_failure"],
+            rows,
+        )
+    else:
+        verdict, secs, first = _pytest_once(
+            args.python,
+            ["-n", str(args.workers), *extra, "-rfE", *(f"tests/{f}" for f in reversed(files))],
+            args.limit,
+        )
+        write_table(
+            out,
+            f"the tier run once with its files in reversed order (-n {args.workers}, "
+            f"{args.python})",
+            ["mode", "verdict", "seconds", "first_failure"],
+            [["reversed", verdict, f"{secs:.0f}", first]],
+        )
+        print(verdict, secs, first)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -1171,6 +1329,23 @@ def main(argv: list[str] | None = None) -> None:
     tr.add_argument("--also", nargs="*", default=[], help="test files run beside the importers")
     tr.add_argument("--only", nargs="*", default=[])
     tr.set_defaults(fn=cmd_trial)
+    rp = sub.add_parser("repeat")
+    rp.add_argument("--nodeids", required=True, help="a file of node ids, one a line")
+    rp.add_argument("--python", default=sys.executable)
+    rp.add_argument("--times", type=int, default=20)
+    rp.add_argument("--loaded-times", type=int, default=10)
+    rp.add_argument("--load", type=int, default=4, help="busy cores beside the loaded runs")
+    rp.add_argument("--limit", type=int, default=1800)
+    rp.add_argument("--out", required=True)
+    rp.set_defaults(fn=cmd_repeat)
+    od = sub.add_parser("order")
+    od.add_argument("--mode", choices=("alone", "reversed"), required=True)
+    od.add_argument("--python", default=sys.executable)
+    od.add_argument("--workers", type=int, default=4)
+    od.add_argument("--slow", action="store_true")
+    od.add_argument("--limit", type=int, default=7200)
+    od.add_argument("--out", required=True)
+    od.set_defaults(fn=cmd_order)
     ns = p.parse_args(argv)
     ns.fn(ns)
 
