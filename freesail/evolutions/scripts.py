@@ -3542,6 +3542,46 @@ HOVE_TO_DRIVER_APPARENT = 6 * POINT
 # refusal in her words, keyed on a whole lateen set, so that the five boats and a schooner are
 # refused as before. Her lying to under her lateens (the cape) is the hulls' research, not built.
 LATEENS_WILL_NOT_LIE_TO = "She will not lie to under her lateens: there is no sail to bring her to."
+# An all-lateen hull (`all_lateen`) lies to (the lead's nudge 132, item 3): her head between
+# `near_points` and `far_points` from the wind with her way, ahead or astern, under
+# `way_off_kn` (a knot and a half: JUDGEMENT, measured on the tartane's two files hove to by
+# night in 20 to 35 kn, her sheets tended, 59 to 64 degrees off at 1.07 to 1.47 kn of headway),
+# and no other way: never forereaching under her drawing lateens nor drifting off the wind with
+# sternway, which a fore-and-after's way of lying to (her way steady, whatever it is; or her
+# head anywhere before the beam at the evolution's end) let pass as hove to. Fallen off past
+# the beam (`LATEEN_ABAFT_POINTS`) or with more way than that once hove to, she is hove to no
+# longer, said with the way out.
+LATEEN_ABAFT_POINTS = 8.0
+# The way out of a heave-to she cannot make or keep, measured on the probes in a breeze: her
+# yards and sheets trimmed for the wind fill her, and she stands on.
+LATEEN_WAY_OUT = "'Trim sails' fills her, and she stands on"
+
+
+def all_lateen(ship: Ship) -> bool:
+    """An all-lateen hull for her heave-to (the lead's nudge 132, item 3): a whole lateen set,
+    and no square course in her plain sail (`Ship.yard_level` 0), read from her rig and not from
+    what is set, so that it holds as the heave-to hauls up her courses. A topsail over a lateen is
+    not a course (the tartane's and the guarda-costa's over the great lateen; nudge 39), nor is a
+    course kept out of plain sail (the tartane's tréou), so they and the xebec are; the polacre,
+    her square main course in her plain sail, heaves to as before, and today's ships set no
+    lateen."""
+    if not whole_lateens(ship):
+        return False
+    for sid in ship.groups.get("plain sail", ()):
+        sl = ship.sails.get(sid)
+        yard = sl.roles.get("yard") if sl is not None and sl.cls == "square" else None
+        if yard is not None and ship.yard_level(yard) == 0:
+            return False
+    return True
+
+
+def _knots(kn: float) -> str:
+    """'a knot', 'three knots': a way in whole knots, as the deck says it."""
+    from freesail.crew.model import number_words  # local import: the words' home
+
+    n = max(int(round(kn)), 1)
+    return "a knot" if n == 1 else f"{number_words(n)} knots"
+
 
 # Hove to, a settee (package 75; docs/design/Design-ShipsEngineExtensions.md §5.7): kept with
 # its sheet eased to the driver's trim where her backed yards are on her aftermost mast, by the
@@ -4008,8 +4048,13 @@ def _judge_lying_to(
     # -- fallen off, the wind abaft the beam -----------------------------------------------
     # more than `abaft_points` from the wind for `abaft_s`: the helm and the sheets have
     # not brought her to (a brig under her topsails alone has no sheet to regulate by),
-    # and a ship lying with the wind abaft her beam is not hove to
-    if off > float(timing.get("abaft_points", 9.0)) * POINT:
+    # and a ship lying with the wind abaft her beam is not hove to. An all-lateen hull
+    # (`all_lateen`) past the beam (`LATEEN_ABAFT_POINTS`; the lead's nudge 132, item 3), and
+    # said with the way out
+    lateen = all_lateen(ship)
+    abaft = LATEEN_ABAFT_POINTS if lateen else float(timing.get("abaft_points", 9.0))
+    out = f" {LATEEN_WAY_OUT}." if lateen else ""
+    if off > abaft * POINT:
         info["abaft_s"] = float(info.get("abaft_s", 0.0)) + dt
     else:
         info["abaft_s"] = 0.0
@@ -4018,7 +4063,7 @@ def _judge_lying_to(
         _hove_to_no_longer(
             ship,
             f"She has fallen off, the wind {units.wind_bearing_words(rel)}, and the helm and "
-            f"the sheets will not bring her to: hove to no longer.",
+            f"the sheets will not bring her to: hove to no longer.{out}",
             {
                 "tack": _tack_name(1.0 if rel > 0 else -1.0),
                 "hove_to": False,
@@ -4029,7 +4074,25 @@ def _judge_lying_to(
         return
     # -- filled, and gathering way ------------------------------------------------------
     # nothing of hers aback and more way on than she lies to with; or, forced round onto
-    # the other tack, her after yards full there and the same way on her
+    # the other tack, her after yards full there and the same way on her. An all-lateen hull
+    # with that way on her, ahead or astern, aback or not: her lateens drawing drive her
+    # through it (the lead's nudge 132, item 3)
+    if lateen:
+        # the record's own count, kept for an all-lateen hull alone (every other ship's as before)
+        moving = abs(dyn.u) > way_off and not info.get("forced")
+        info["way_s"] = float(info.get("way_s", 0.0)) + dt if moving else 0.0
+    if lateen and info["way_s"] >= float(timing.get("fill_s", 60.0)):
+        rel = wind_rel(ship, wind)
+        way = units.ms_to_knots(abs(dyn.u))
+        how = "forereaches" if dyn.u > 0.0 else "drifts astern"
+        _hove_to_no_longer(
+            ship,
+            f"She {how} at {_knots(way)}, the wind {units.wind_bearing_words(rel)}: hove to no "
+            f"longer.{out}",
+            {"tack": _tack_name(1.0 if rel > 0 else -1.0), "hove_to": False, "why": how},
+            forced,
+        )
+        return
     if dyn.u > way_off and (info.get("forced") or not _aback_now(ship, info)):
         info["full_s"] = float(info.get("full_s", 0.0)) + dt
     else:
@@ -4524,6 +4587,19 @@ class HeaveToScript(Script):
             if reading.free or reading.held_to_windward or eased:
                 yard_trim.set_sheet_angle(self.ship, sl, min(reading.angle, wanted), lee)
                 sl.shivering = False
+        # An all-lateen hull (`all_lateen`; the lead's nudge 132, item 3; the tartane's report
+        # §26.7): her lateens' sheets trimmed to the wind she has as she is brought to, as her
+        # yards are braced, the trim `trim sails` gives them. A sheet hauled flat by a trim made
+        # while she swung, her sail going up, held the guarda-costa's head off past the beam
+        # with sternway on her, and `trim sails` given first brought her to. Trimmed for her lie
+        # six points on the bow instead, her files lay to in every road, but the probe filled
+        # away from that lie into irons in 51 scenes of 70 (old: 8). Every other ship is as
+        # before.
+        lateens = [sl for sl in whole_lateens(self.ship) if sl is not self.headsail]
+        if lateens and all_lateen(self.ship):
+            draw_sheets(self.ship, lateens, lee, None)
+            sheet = "sheet" if len(lateens) == 1 else "sheets"
+            self.note(f"Trimmed {names_of_sails(self.ship, lateens)} {sheet} to the wind.")
         self.info = {"yards": [y.id for y in self.yards], "sign": self.sign}
         if self.headsail is not None:
             self.info["headsail"] = self.headsail.id
@@ -4561,7 +4637,10 @@ class HeaveToScript(Script):
         settled = (
             abs(self.slowing) <= self.timing_value("way_steady_kn_s", 0.004) and ahead_kn < most_kn
         )
-        way_off = way < off_kn or settled
+        lateen = all_lateen(self.ship)
+        # an all-lateen hull lies to with her way under `way_off_kn` alone
+        # (`LATEEN_ABAFT_POINTS`'s note)
+        way_off = way < off_kn if lateen else way < off_kn or settled
         if near <= self.off <= far and way_off and quiet:
             self.quiet_s += dt
         else:
@@ -4569,11 +4648,11 @@ class HeaveToScript(Script):
         if self.quiet_s >= self.timing_value("lie_s", 20.0):
             self._hove_to()
         elif self.t >= self.timing_value("way_off_timeout_s", 600.0):
-            if POINT < self.off < 8 * POINT and ahead_kn < most_kn:
+            if not lateen and POINT < self.off < 8 * POINT and ahead_kn < most_kn:
                 self._hove_to()  # on her tack, the wind before the beam: she lies to
             else:
                 dyn.target_rudder = 0.0
-                self.fail(
+                why = (
                     f"she would not lie to on the {_tack_name(self.sign)} tack, the wind "
                     f"{units.wind_bearing_words(wind_rel(self.ship, wind))}; the "
                     f"{self._backed_name()} left aback and the helm amidships"
@@ -4581,6 +4660,12 @@ class HeaveToScript(Script):
                     else f"she would not lie to on the {_tack_name(self.sign)} tack; the helm "
                     "amidships"
                 )
+                if lateen:
+                    if way >= off_kn and near <= self.off <= far:
+                        how = "forereaches" if ahead_kn > 0.0 else "drifts astern"
+                        why += f", and she {how} at {_knots(way)}"
+                    why += f". {LATEEN_WAY_OUT}"
+                self.fail(why)
 
     def _hove_to(self) -> None:
         self.ship.extra["hove_to"] = self.info

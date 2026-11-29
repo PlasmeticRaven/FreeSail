@@ -88,6 +88,27 @@ def _from(settled: bytes):
     return world
 
 
+# The air each probe lies to in, hove to (the lead's nudge 132, item 3: an all-lateen hull,
+# `scripts.all_lateen`, is said hove to only lying to, her way under `way_off_kn`, a knot and a
+# half). From her settle in 15 knots the xebec lies to with the wind eased to 2 knots (43 to 56
+# degrees off, at 1.0 to 1.2 knots); in 3 to 15 knots she forereaches at 1.7 to 5.9 knots and is
+# told so, where the trunk said her hove to in 6, 8 and 15 knots at 2.2 to 2.9 knots, 53 degrees
+# off. The polacre, her square main course set, is not all-lateen and heaves to as before.
+LIES_TO_KN = {"xebec": 2.0}
+
+
+def _hove_to_in_her_air(world, probe: str, seconds: int = 400) -> None:
+    """`heave to`, the wind eased a minute before to the air she lies to in, where it is given
+    (`LIES_TO_KN`); else in the wind she was settled in, as before."""
+    if probe in LIES_TO_KN:
+        wind = world.wind
+        wind.follow(wind.base_direction, LIES_TO_KN[probe])
+        world.scenario.wind_speed_kn = LIES_TO_KN[probe]
+        world.run(60)
+    world.submit("heave to")
+    world.run(seconds)
+
+
 def _after(world, n0: int) -> list:
     return [e for e in world.log.all()[n0:] if e.kind not in ("ship.leeway", "clock.bell")]
 
@@ -779,8 +800,7 @@ def test_forced_round_hove_to_with_nothing_aback_the_watch_shifts_the_lateens(xe
     all hands to shift the lateens lying on their masts, the main first, and the line says so;
     each is shifted in its turn, and at the end every lateen stands to leeward of its mast."""
     world = _from(xebec)
-    world.submit("heave to")
-    world.run(400)
+    _hove_to_in_her_air(world, "xebec")
     n0 = len(world.log.all())
     _shift_the_wind(world, -8.0)
     world.run(900)
@@ -2457,14 +2477,13 @@ def test_the_course_ordered_is_read_against_the_course_not_full_and_by(xebec, pa
 # ---------------------------------------------------------------------------
 
 
-def _filled_and_ground(world, again: bool) -> tuple[int, float, list]:
-    """Hove to, her fore lateen on her weather side: `fill away`, and with `again` belayed a
-    second into its change and given again. The seconds from the first order to "Filled away",
-    the ground made to windward (the wind from the north) by the same clock half an hour after
-    it, and the lines."""
+def _filled_and_ground(world, again: bool, probe: str) -> tuple[int, float, list]:
+    """Hove to in her air (`LIES_TO_KN`), her fore lateen on her weather side: `fill away`, and
+    with `again` belayed a second into its change and given again. The seconds from the first
+    order to "Filled away", the ground made to windward (the wind from the north) by the same
+    clock half an hour after it, and the lines."""
     ship = world.ship
-    world.submit("heave to")
-    world.run(400)
+    _hove_to_in_her_air(world, probe)
     ship.sails["fore.lateen"].lug_side = "starboard"  # her weather side
     t0, y0, n0 = world.clock.tick, float(ship.dyn.y), len(world.log.all())
     assert world.submit("fill away").kind == "order.accepted"
@@ -2489,11 +2508,13 @@ def test_a_fill_away_belayed_and_given_again_waits_behind_the_work_handed_on_and
     is in its gear in work a belay handed on, which holds the ship as the manoeuvre did; it waits
     behind that work and says so, and begins when the yard is set. Measured, seed 7: on the
     polacre "Filled away" at 265 s against the plain order's 254, and 26 m less to windward in half
-    an hour; on the xebec 198 s against 196, half a metre less. Before, the second began at once:
-    at 49 s and 544 m further on the polacre, at 14 s and 55 m on the xebec."""
+    an hour; on the xebec, hove to in her air (`LIES_TO_KN`, the lead's nudge 132, item 3), 218 s
+    against 217 and 0.2 m less (in 15 knots, before: 198 s against 196, half a metre less).
+    Before, the second began at once: at 49 s and 544 m further on the polacre, at 14 s and 55 m
+    on the xebec."""
     settled = {"polacre": polacre, "xebec": xebec}[probe]
-    plain_t, plain_y, _ = _filled_and_ground(_from(settled), False)
-    again_t, again_y, events = _filled_and_ground(_from(settled), True)
+    plain_t, plain_y, _ = _filled_and_ground(_from(settled), False, probe)
+    again_t, again_y, events = _filled_and_ground(_from(settled), True, probe)
     assert again_t >= plain_t, (plain_t, again_t)
     assert again_y <= plain_y, (plain_y, again_y)
     lines = [(e.kind, e.text) for e in events]
@@ -3845,13 +3866,14 @@ def test_filled_away_and_not_paying_off_by_herself_a_lateen_hull_casts_her_head(
     right off, the helm tended. Her jibs are drawn when she has cast; her mizen trimmed with
     steerage way, or at seven minutes as she lies; each given back the trim it had; her helm her
     course again, and the cast's mark gone. The probe at a balance of a metre in 3.5 knots, by
-    night, sternway on her: cast at 292 s, the jibs drawn at 601, the mizen at 711, and on her
-    course close-hauled at 1.5 knots at 1,200 s."""
+    night, sternway on her: cast at 287 s, the jibs drawn at 582, the mizen at 706, and on her
+    course close-hauled at 1.5 knots at 1,200 s (the lead's nudge 132, item 3: her lateens
+    trimmed to the wind as she was hove to; old, 292, 601 and 711 s)."""
     world = _hove_to_by_night(tmp_path, 1.0, 3.5)
     ship = world.ship
     n0 = len(world.log.all())
     course = ship.dyn.target_heading
-    assert _filled_until_cast(world) == 292
+    assert _filled_until_cast(world) == 287
     jibs, eased = scripts._cast_sails(ship)
     assert [sl.id for sl in eased] == ["mizzen.lateen"] and len(jibs) == 2
     kept = dict(ship.extra[scripts.LATEEN_CAST]["sheets"])
@@ -3859,7 +3881,7 @@ def test_filled_away_and_not_paying_off_by_herself_a_lateen_hull_casts_her_head(
         assert yard_trim.read_sheet(ship, sl).held_to_windward, sl.id
     mizen = ship.sails["mizzen.lateen"]
     assert mizen.sheet_angle == pytest.approx(yard_trim.sheet_geometry(ship, mizen).ceiling)
-    world.run(908)
+    world.run(1200 - 287)  # to 1,200 s from the fill away, as before
     assert _cast_lines(world, n0) == [
         "She comes up to the wind with no way on her; cast her head: the foresail and the jib "
         "sheet to windward and ease off the mizen sheet; the helm a-lee.",
@@ -3872,13 +3894,14 @@ def test_filled_away_and_not_paying_off_by_herself_a_lateen_hull_casts_her_head(
         assert sl.sheet_angle == pytest.approx(kept[sl.id], abs=1e-6), sl.id
     assert ship.dyn.helm_mode is HelmMode.HEADING and ship.dyn.target_heading == course
     off = abs(units.rad_to_deg(units.wrap_pi(world.wind.direction_from - ship.dyn.heading)))
-    assert off == pytest.approx(67.3, abs=0.1)
+    assert off == pytest.approx(67.5, abs=0.1)  # old 67.3
     assert units.ms_to_knots(ship.dyn.u) == pytest.approx(1.5, abs=0.01)
 
 
 def test_a_cast_her_head_will_not_answer_is_left_off_as_she_lies_and_never_begun_again(tmp_path):
     """The lead's nudge 107: the give-up fires, in words true of why she stops, and leaves her as
-    a seaman would. The probe at a balance of 1.25 m in three knots: cast at 316 s, her head not
+    a seaman would. The probe at a balance of 1.25 m in three knots: cast at 323 s (old 316: her
+    lateens trimmed to the wind as she was hove to, the lead's nudge 132, item 3), her head not
     fallen off a point further in two minutes, "She will not cast", each sheet given back as she
     lies and her helm her course; and her head never cast again, once a fill away (at 900 s on, in
     the same hunting cycle in irons as without the cast)."""
@@ -3886,13 +3909,13 @@ def test_a_cast_her_head_will_not_answer_is_left_off_as_she_lies_and_never_begun
     ship = world.ship
     n0 = len(world.log.all())
     course = ship.dyn.target_heading
-    assert _filled_until_cast(world) == 316
+    assert _filled_until_cast(world) == 323
     kept = dict(ship.extra[scripts.LATEEN_CAST]["sheets"])
     for _ in range(400):
         world.tick()
         if scripts.LATEEN_CAST not in ship.extra:
             break
-    assert world.clock.tick - world.log.all()[n0].tick == 573
+    assert world.clock.tick - world.log.all()[n0].tick == 580
     assert _cast_lines(world, n0) == [
         "She comes up to the wind with no way on her; cast her head: the foresail and the jib "
         "sheet to windward and ease off the mizen sheet; the helm a-lee.",
@@ -3911,12 +3934,14 @@ def test_a_cast_her_head_will_not_answer_is_left_off_as_she_lies_and_never_begun
 
 def test_filled_away_and_gathering_way_by_herself_a_lateen_hull_is_let_be(tmp_path):
     """The lead's nudge 107: "She casts when she isn't paying off by herself, not merely because
-    her way is under a knot." The probe at her file's balance (2.0 m) in six knots comes up to the
-    wind with under a knot on her at 232 s and is watched; she betters her way by a twentieth of a
-    knot within each two minutes, is watched afresh each time, and gathers way to her course:
-    never cast, as on the trunk, and close-hauled at 2.6 knots at 1,200 s. Cast as soon as she
-    came up, as built before, this balance was held aback while she gathered way."""
-    world = _hove_to_by_night(tmp_path, 2.0, 6.0, sternway=False)
+    her way is under a knot." The probe at a balance of 1.5 m in six knots comes up to the wind
+    with under a knot on her at 223 s and is watched; she betters her way by a twentieth of a knot
+    within each two minutes, is watched afresh each time, and gathers way to her course: never
+    cast, as on the trunk, and close-hauled at 2.65 knots at 1,200 s. Cast as soon as she came up,
+    as built before, her file's balance (2.0 m) was held aback while she gathered way. At that
+    balance in six knots she is not hove to since the lead's nudge 132, item 3: she forereaches,
+    and is told so (old: 2.0 m, watched at 232 s, 2.63 knots)."""
+    world = _hove_to_by_night(tmp_path, 1.5, 6.0, sternway=False)
     ship = world.ship
     n0 = len(world.log.all())
     assert world.submit("fill away").kind == "order.accepted"
@@ -3930,9 +3955,9 @@ def test_filled_away_and_gathering_way_by_herself_a_lateen_hull_is_let_be(tmp_pa
             watched = watched or t
             renewed += last is not None and seen["t"] != last
             last = seen["t"]
-    assert watched == 232 and renewed >= 10
+    assert watched == 223 and renewed >= 10
     assert _cast_lines(world, n0) == []
-    assert units.ms_to_knots(ship.dyn.u) == pytest.approx(2.63, abs=0.01)
+    assert units.ms_to_knots(ship.dyn.u) == pytest.approx(2.65, abs=0.01)
 
 
 def test_a_cast_is_left_off_for_a_heave_to_and_a_tack_without_way_is_refused(tmp_path):
@@ -3940,8 +3965,10 @@ def test_a_cast_is_left_off_for_a_heave_to_and_a_tack_without_way_is_refused(tmp
     of the first test, 20 s into it). `tack ship` is refused at the order for want of way, as at
     any time, and the cast goes on; `fill away` again is refused, she being filled away. `heave to`
     is begun at once, the cast left off before its first step and said, each sheet given back its
-    trim and her helm her course, so that the heave-to backs her foresail itself, as with no cast.
-    Left off after its first step, the backed foresail was given back drawn."""
+    trim and her helm her course, so that the heave-to backs her foresail itself, as with no cast,
+    and trims her lateens to the wind itself, as with no cast (the lead's nudge 132, item 3: the
+    mizen's sheet 0.165 rad, where before it kept the 0.346 given back). Left off after its first
+    step, the backed foresail was given back drawn."""
     world = _hove_to_by_night(tmp_path, 1.0, 3.5)
     ship = world.ship
     _filled_until_cast(world)
@@ -3960,15 +3987,18 @@ def test_a_cast_is_left_off_for_a_heave_to_and_a_tack_without_way_is_refused(tmp
     assert world.submit("heave to").kind == "order.accepted"
     world.tick()
     assert scripts.LATEEN_CAST not in ship.extra
-    assert [(e.kind, e.text) for e in _after(world, n0)][1:3] == [
+    assert [(e.kind, e.text) for e in _after(world, n0)][1:4] == [
         ("helm.order", "Left off casting her head; her sheets as before she was cast."),
         ("evolution.step", "The foresail sheet to windward; braced the topsail aback; helm a-lee."),
+        ("evolution.step", "Trimmed the mainsail and the mizen sheets to the wind."),
     ]
     assert set(kept) == {"fore.staysail", "jib", "mizzen.lateen"}
     assert yard_trim.read_sheet(ship, ship.sails["fore.staysail"]).held_to_windward
-    for sid in ("jib", "mizzen.lateen"):
-        assert not yard_trim.read_sheet(ship, ship.sails[sid]).held_to_windward, sid
-        assert ship.sails[sid].sheet_angle == pytest.approx(kept[sid], abs=1e-6), sid
+    jib, mizen = ship.sails["jib"], ship.sails["mizzen.lateen"]
+    assert not yard_trim.read_sheet(ship, jib).held_to_windward
+    assert jib.sheet_angle == pytest.approx(kept["jib"], abs=1e-6)
+    assert not yard_trim.read_sheet(ship, mizen).held_to_windward
+    assert mizen.sheet_angle == pytest.approx(0.16464617498991008, abs=1e-6)
 
 
 @pytest.fixture(scope="module")
