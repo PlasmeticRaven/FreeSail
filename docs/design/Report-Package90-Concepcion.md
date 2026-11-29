@@ -1221,3 +1221,69 @@ over it. The lead's hash is `c4335b8` and nothing after it.
 
 Nothing else is running. I wait for the lead's list, if the reader or the cloud's run finds a count
 that wants her.
+
+## 2026-11-29: the lead's nudge 124, item 1: the take-up in ordinary. The engine's, and stopped
+
+**In short.** `tests/test_take_up_at_anchor.py::test_a_ship_taken_up_asleep_at_her_anchor_is_laid_at_it_on_every_hull[three-decker-ordinary]`
+fails on my tree as on the staged one, `assert _ground_speed(ship) < 0.1` with 0.18365653983807786.
+**Its cause is the engine's laying of a large hull in ordinary, not her file**, and every large hull
+shares it. **As the nudge says, I say so and stop:** nothing of hers is changed, and the test is not
+touched.
+
+### G.1 What happens, measured
+
+Seed 7, the test's own `_asleep("ordinary", ...)` and `_take_up`: a ship laid up in ordinary at
+Falmouth in Carrick Road, then taken up. I followed every hull tick by tick for 4,200 s, recording:
+- when she first takes the ground (`ship.extra["aground"]`);
+- when the tide floats her;
+- her way over the ground (`scripts._ground_speed`, m/s) at 3,600 s, where the test's second
+  `_laid` reads it, and later;
+- how far her hawse lies from her anchor against her scope.
+
+| hull | draught m | length m | takes the ground | floats | way at 3,600 / 3,660 / 3,900 / 4,200 s | hawse to anchor / scope m |
+|---|---|---|---|---|---|---|
+| the fourteen small hulls (cutter to frigate-36) | 1.90 to 4.60 | 12 to 42 | never | — | 0.005 to 0.008, each | 70.8 to 71.5 / 72.9 |
+| razee-44 | 5.88 | 48.8 | at 158 s | at 3,600 s | 0.0 / **0.238** / 0.0 / 0.0 | 58.9 / 72.9 |
+| sixty-four | 6.33 | 48.8 | at 149 s | at 3,480 s | 0.0 / 0.0 / 0.0 / 0.0 | 51.1 / 72.9 |
+| seventy-four | 6.46 | 51.2 | at 142 s | at 3,600 s | 0.0 / **0.229** / 0.0 / 0.0 | 48.1 / 72.9 |
+| **three-decker** | 7.94 | 61.3 | at 104 s | at 3,540 s | **0.184** / 0.0 / 0.0 / 0.0 | 25.6 / 72.9 |
+
+- **The small hulls do what the test means.** The anchor is laid under each, she drops back to
+  her cable's end, 70.8 to 71.5 m of 72.9, and lies there brought up with no way.
+- **The four large hulls take the ground.** Each grounds within about two and a half minutes of
+  the take-up, long before her cable's end. Grounding is `Chart.aground`: the water at her bow,
+  stern or middle against her keel. She lies there an hour on a slack cable, held by the ground
+  and not by her anchor. Her anchor and cable bear no load, hers 25.6 m off on a scope of 72.9 m.
+- **As the tide rises they float,** between 3,480 and 3,600 s, then drift on the slack cable at
+  the stream's speed (0.18 to 0.24 m/s, the stream there 0.34 m/s) until they take the ground
+  again or fetch up.
+- **The test sees her alone by its timing.** She floats at 3,540 s, a minute before its reading.
+  The 74 and the razee float at 3,600 s, the very tick it reads, and a minute later have 0.229
+  and 0.238 m/s of way. The 64 floats at 3,480 s. The test's own docstring takes "no way" as
+  "brought up at her anchor". In ordinary, the large hulls pass it only by lying aground.
+- **At "an anchorage"** she is laid as the small hulls are, and passes. She drops back to 137 m of
+  139.7, takes no ground, and has 0.014 m/s of way at 3,600 s, as the 74 has.
+
+### G.2 What the nudge asked to look at
+
+- **Her anchor and cable:** they take no strain in ordinary. Her cable is slack the whole hour, so
+  no figure of hers there moves the result.
+- **Her windage and her mass against the holding:** not reached. The ground holds her, not her
+  anchor, until the tide floats her.
+- **The laying of a hull of her size at the take-up:** this is the cause. The take-up in ordinary
+  lays the anchor under her where the world order laid her up. A hull of 5.9 m draught and more
+  there takes the ground at bow or stern before she has dropped back to her scope. She lies
+  aground and not at her anchor, until the tide frees her to drift on a slack cable. **It is the
+  engine's, shared by every large hull; her deeper draught and her length only bring her
+  floating a minute sooner.**
+
+**Stopped there, as the nudge says.** Whether the take-up should lay a large hull where she will not
+take the ground at the tide's low, or should drop her back to her scope as she is laid, or the test
+should read her at another moment, is the lead's to place. Nothing of hers depends on it.
+
+### G.3 Now
+
+The whole slow tier is running on the branch as it stands, every slow test and not only those over
+every ship file or hull, pace excepted, so that the lead's list can be answered at once. Its files
+and results come in the next section. No hash is reported here: the hash comes once, with the
+reader's list answered, as nudge 124 asks.
