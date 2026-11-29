@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 01:05 UTC (A FAULT OF THE TRUNK'S: truth 7-800 in tests/test_downloads.py fails by what ran before it in its worker, "no chart tile was opened"; its mend is with package 130's builder; a builder whose whole fast tier shows that one failure and no other says so and reports, and does not mend or skip it). Nudge number: 112.
+Latest note: 2026-11-29, 03:20 UTC (THE ENGINE'S HASH 06b65dd5 IS AT THE GATE, run 200 and its reader going: do not change it. Rulings for a small engine hash after it: a whole lateen's set is all hands' work where the watch cannot man its whole party (7-687); a towed boat's errand stood down, owed before the tartane; the doubled trimming words placed when the reader says which ships hear them. The boats' grapnel words carried as a fault of today's). Nudge number: 113.
