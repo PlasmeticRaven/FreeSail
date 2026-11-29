@@ -171,12 +171,18 @@ passed. T-9's clause stands by the owner's word. My hash waits on the engine's s
 c36e0002, with the heave-to; the *Concepción* joins before it, and then `u-ships` is mine to set
 to 22.
 
+**The lead's nudge 136 (§29).** `5179e5d` merges `…/pkg-90` at 34a2569a, with package 129 from the
+trunk and no conflict. On my head none fails: 9,934 tests, 9,925 passed, and package 129's seven
+new tests among them. Her slow tier and the harbour's pass. One of her tréou pins moves under the
+engine's successor, by the engine's report. I re-pin it when I meet the successor.
+
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
 merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202e3e57, and
 §22's base is that merge. `496e8f5` merges it at 0f0fdf31, and §24's base is that merge.
 `b6c7dac` merges it at eeef8a52, and §26's base is that merge. `f876103` merges it at
-cb5ac42b, and §28's run is on that merge. Nothing was rebased or forced.
+cb5ac42b, and §28's run is on that merge. `5179e5d` merges it at 34a2569a, and §29's run is on
+that merge. Nothing was rebased or forced.
 
 ## 1. The commits
 
@@ -205,6 +211,7 @@ cb5ac42b, and §28's run is on that merge. Nothing was rebased or forced.
 | the `u-ships` line, 19 to 21 (§27) | `36ab9871d659a98a2c6fdad1327810f2f4602b7a` | `tools/range/audit-known.yaml` (that line alone, opened to me by the lead's nudge 132); `docs/dev/TuningNotes.md` |
 | the merge of `…/pkg-90` at cb5ac42b (§28) | `f876103d76f50faedc1a98f38b4a741327479b6d` | none in conflict |
 | the *Diana*'s two lines of nudge 130 (§28) | `1bf4ba338008ce901f99eb8bf274dc07fa80e785` | `docs/dev/TuningNotes.md`; `docs/design/Design-Ship-Diana.md` (both her lines, opened to me by nudge 130) |
+| the merge of `…/pkg-90` at 34a2569a (§29) | `5179e5d5105db9ec45cab4475fa66921be09b2cd` | none in conflict |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -3386,3 +3393,76 @@ new.
 - nudge 130's two lines are done (§28.2);
 - `u-ships`'s sum is set to 22 once the *Concepción* joins;
 - the order of joining is fault 38's hash, the *Concepción*, the engine's successor, then her.
+
+## 29. The lead's nudge 136: the package's branch merged at 34a2569a, package 129 with it
+
+**Nudge 136** (trunk 9e1b4b2d): the trunk carries package 129, merged at af670a32.
+- **What it is:** far traders weighing and sailing, the chart's tiles, a King's ship's signals,
+  and the first action's checkpoint.
+- **What it changes:** `freesail/world/brains.py`, `chart.py`, `signals.py`, `core/replay.py`,
+  `ui/server.py`, `ui/console.py`, `tests/conftest.py`, three test files and the notes. No ship
+  file and no evolution.
+- **What it asks of me:** to merge the trunk in before the hash I report; `…/pkg-90` carries it
+  at 34a2569a. A notes conflict is kept whole on both sides.
+- **What moves:** one shipped scenario's far ships, *merchant-schooner-plymouth*'s. A test that
+  reads its log would see it.
+- **My order stands:** after fault 38, the *Concepción* and the successor with the heave-to.
+
+I merged it now rather than at the hash, to find early anything of hers it moves. A far ship at
+anchor now weighs by the weather and the hour, and her hull can be drawn as a far fisherman in
+her home port.
+
+| What | Commit | Files |
+|---|---|---|
+| the merge of `…/pkg-90` at 34a2569a | `5179e5d5105db9ec45cab4475fa66921be09b2cd` | none in conflict |
+| this section | the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
+
+### 29.1 The merge
+
+- **What it brings,** against cb5ac42b: 18 files.
+  - The six engine files named above.
+  - `tools/checkpoint_holders.py`.
+  - `tests/conftest.py`, with ten new slow rows.
+  - `tests/test_checkpoint.py`, `tests/test_console.py`, `tests/test_harbour.py`, and the new
+    `tests/test_weigh_signals_checkpoint.py`.
+  - The lead's documents and the notes.
+  - No file of hers.
+- **No conflict.** `docs/dev/TuningNotes.md` and `tests/conftest.py` merged on their own. In
+  `tests/conftest.py`, her 7-695 row (§19) stands where it was, beside package 129's ten.
+- **The generator** on the merged tree gave all twenty-one files byte for byte as committed.
+- **The chunks:** `tests/test_weigh_signals_checkpoint.py` is new, so I added it to the first
+  files chunk. Every test file and every fast truth is in a chunk.
+
+### 29.2 The tests
+
+- **The fast tier on 5179e5d,** in §13.3's six chunks, compared test by test with 1bf4ba3's
+  (§28.3):
+  - **9,934 tests: 9,925 passed, none failed, 9 skipped and xfailed.**
+  - 7 node ids came and none left, all package 129's, and all pass:
+    - in `tests/test_weigh_signals_checkpoint.py`: truth 7-790's three, 7-792 and 7-795;
+    - in `tests/test_console.py`: 7-798;
+    - in `tests/test_harbour.py`: 7-794.
+  - No test that passed on 1bf4ba3 fails here, hers among them.
+- **Truth 7-800's two cases** passed in the last chunk: 20.5 s and 21.9 s (20.7 s and 22.0 s on
+  1bf4ba3). **Truth 7-778's two cases** passed: 55.5 s and 0.41 s (62.0 s and 0.48 s).
+- **Her slow tier on 5179e5d:** `tests/test_tartane.py` and `tests/test_probes_90.py` whole, and
+  her four anchorage cases, **152 passed**, as before.
+- **The harbour's slow tier on 5179e5d:** its 18, the list §11 ran, passed in 294 s. Package 129's
+  new slow rows are not among them.
+- **At this step's end:**
+  - `python tools/gen_ships.py <scratch>` gave all twenty-one files byte for byte as committed;
+  - ruff is clean;
+  - I changed no file but this report;
+  - no added line, and neither of this section's commits' messages, names a model or its maker.
+- **Noted for the successor, from the engine's report 0ce3ab69** (nothing done yet):
+  - Under the successor in scratch, one of her pins moves:
+    `test_set_the_treou_takes_her_great_lateen_in_first_and_she_never_stands_under_both[tartane.yaml]`.
+  - The cause is c36e0002's whole party setting her great lateen sooner: by 600 s it is set, not
+    still going up.
+  - She still never stands under both.
+  - I re-pin it, old beside new and measured myself, when I merge the successor.
+
+### 29.3 What the owed list keeps, for her hash
+
+§28.4's, unchanged. Package 129 is in her tree, and the next merge, for the engine's successor,
+brings whatever comes after it.
