@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 04:52 UTC (THE ENGINE'S HASH 06b65dd5 IS MERGED at 0fb6af8c on the lead's ruling over one finding on a lateen hull alone: an order that acts at once, given during a cast, is accepted and then undone; owed in the small hash, which may now be cut from the trunk, with the whole party at a lateen's halyard, the towed boat's errand, the doubled words, the yard trim and the cast's ten-minute watch). Nudge number: 119.
+Latest note: 2026-11-29, 12:22 UTC (THE TRUNK CARRIES TRUTH 7-778'S MEND, merged at 738eb939: the push check should now be green on every branch that has merged the trunk; a failure seen there is no longer the known one). Nudge number: 131.
