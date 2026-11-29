@@ -4156,3 +4156,84 @@ The metres the anchor comes home as it bites, and at any snub after, are recorde
 **The cloud's checks on `2a35cd93`** (run 46274535219, started 14:45) are still going. They hold the truth with the old reading, so I expect a failure in the shards that hold those two cases. I will name what fails. No code goes to `lateen3` until the run ends.
 
 **A time corrected:** the section "fault 38 cut as its own hash d99cf538" is headed 12:20 UTC. It was pushed at 12:46 UTC (27a3f794).
+
+## Fault 38: the proof through with nudge 135's reading, and the hash its tiers run on (nudges 135 and 136; 2026-11-29, 19:15 UTC)
+
+**The hash is `be7f738b`** on `claude/pkg-90-lateen3`. It is 2a35cd93, then:
+- c20afd64, nudge 135's reading of the bite, the walk's ceiling and the proof's every run in the notes;
+- be7f738b, the merge of `…/pkg-90` at `34a2569a` (package 129, by nudge 136). Only the notes conflicted; both sides' sections are kept whole.
+
+Its fast tier on Python 3.11, the old test for the fifteen, and the slow tier whole are running on it now. They follow under their own heading with the full report.
+
+**The cloud's checks on 2a35cd93** (run 46274535219) passed on Linux and Windows. There is no failure to name. My 15:42 section expected one where the run holds the truth's two cases. It does not hold them: the cloud's `checks` run the fast tier alone, and the truth is slow.
+
+### The proof, whole (15 hulls × 23 ports × 2 places × 13 h; run on 2a35cd93 with this reading)
+**690 runs: 654 hold, 10 refused, 10 laid where they lie with no berth (said), 16 do not hold.** The reading is nudge 135's:
+- each minute: never aground; one anchor down and brought up; her hawse within her scope;
+- from the half hour on: never dragging by the game's account, and come home less than the ceiling in all.
+
+**What the anchors did:**
+- **As she bit:** 0 to 130.6 m (the middle 5.9 m); said dragging as she bit in 28 runs.
+- **After the bite,** it came home in 297 runs. Of the 654 that hold: 112.5 m at most (Paimboeuf's frigate at her berth, in 25 snubs), 72.3 m (Dartmouth's frigate at hers), 43.2 m (Oporto's three-decker), and 38.0 m at Falmouth (the 64 at her berth). None of these was ever judged dragging.
+
+**Refused, 10, and laid where she lies, 10:**
+- In ordinary, the hull is refused in the words where no berth floats her: the three-decker at Dartmouth, Morlaix, Paimboeuf and Santander, and the razee, the 64 and the 74 at Paimboeuf and Santander.
+- At the anchorage, where the far order anchored those same hulls at the mark, each is laid where she lies and takes the ground, as her log says she will.
+
+**Do not hold, 16, and not mended here:**
+- **Lisbon (the road of Belém), at both places:** the smack, the cutter, the bilander, the razee, the 64, the 74 and the three-decker.
+  - Each is laid at her berth, half a cable to a cable S of the mark, where her circle floats her with a fathom at low water.
+  - Each anchor comes home after the bite: 30 to 38 m for the razee, the 64 and the 74; 92 m for the three-decker; 2,706 m and 3,100 m for the cutter and the bilander.
+  - Each takes the ground, for 25 to 566 minutes. Five of the seven are judged dragging; the razee and the 74 never are.
+  - **Traced, the razee:** her berth's circle floats her as laid. By her first grounding, at minute 543, her anchor had come home 27.4 m, and her circle about its new ground floats her no longer, with the fathom or without.
+  - The mark has the chart's land 15 m to its north (fault 41, the port's data, by nudge 128). The anchor's coming home is today's (fault 40).
+- **Setúbal's three-decker, at both places:** her file, laid at the mark as the trunk lays her. Her anchor comes home 44 m as she bites (five minutes of it judged dragging), and she is judged dragging for 15 minutes after the half hour. Today's anchor (fault 40).
+- If you want the berth to leave room for the anchor's coming home (her circle widened by the walk's ceiling, say), that is a new rule and yours to give.
+
+**The walk's ceiling is 250 m, read as I read your words; say if not.**
+- Twice the greatest over every run is 6.2 km, set by Lisbon's bilander's 3,100 m. She drags and takes the ground, and fails on that already, so that ceiling would guard against nothing.
+- So I set it at twice and more the greatest over the runs the reading otherwise holds: 112.5 m, Paimboeuf's frigate at her berth.
+- It moves no case of the truth, whose greatest is Brest's 74 at 3.9 m.
+- If you want another figure, it is one constant in the truth and the tool. The fast tier does not read it, and the truth's file runs again in minutes.
+
+**The truth's 24 cases with this reading:** all hold, run with the proof's harness on 2a35cd93 (the slow tier holds the truth itself).
+
+**The merge of package 129, shown not to move the proof:** its chart change keeps more tiles loaded and changes no answer. Its far ships' weighing does not reach a hull taken up, who has no far captain. To show it, the truth's 24 cases and every run at Falmouth, Brest and Lisbon (90) are being run again on `be7f738b`, and compared with 2a35cd93's record for record.
+
+**The notes** (fault 38's section) hold all of this beside the old reading, with the table of every run's metres and verdict.
+
+### For the successor (nudge 132, item 3): one question on its words
+**Where it stands.** On `…/pkg-90-served`:
+- e48d6802 merges `…/pkg-90` at `cb5ac42b`;
+- 7cecaf54 is item 3, after items 1 and 2 (e2b25624);
+- a7e12e52 merges `…/pkg-90` at `34a2569a` (package 129, by nudge 136).
+
+Both merges were clean, with the notes whole. It is not reported yet: its truths, today's nineteen byte for byte, the tiers and its notes follow.
+
+**Her tests under the successor** (`tests/test_tartane.py` with `--slow`, from her branch's tip f0e82e2a):
+- On her tip alone, 56 pass.
+- On her tip with 7cecaf54 merged (a scratch tree, never committed or pushed), 55 pass and 1 moves: `test_set_the_treou_takes_her_great_lateen_in_first_and_she_never_stands_under_both[tartane.yaml]`.
+  - Her pin has the trader's great lateen still going up at 600 s, so that "set the treou" countermands its setting.
+  - Under the successor it is set by then. "Set the treou" brails it up (139 s) and sets the tréou at 277 s; "set the mainsail" takes the tréou in at 92 s and sets the mainsail at 149 (her pin: 232). She never stands under both.
+  - The cause is c36e0002's whole party setting a whole lateen, not items 1 to 3: the same test moves with c36e0002 alone merged. It is hers to re-pin when she meets the successor.
+
+**A slip of mine:** making the first scratch merge for that run, I made a local commit with an author I set myself, against the rule. I reset it at once. No branch holds it, and it was never pushed; the merges were then made without a commit.
+
+**The key is an all-lateen hull** (`scripts.all_lateen`): a whole lateen set, and no square course in her plain sail (`Ship.yard_level` 0).
+- Her two files and the tartane and xebec probes are all-lateen.
+- The polacre is not, because of her square main course, and heaves to as before.
+- Keyed on any whole lateen set, the polacre forereached 1.9 kn in 15 kn and was told so, against 1.4 to 1.5 kn on the trunk. Her belayed fill away then had no honest scene: in her air (6 kn) the comparison is a few seconds and metres either way.
+
+**The question: the way out's words.** A failure says "'Trim sails' fills her, and she stands on." I measured each failure 900 s after the order:
+- **Her files' two failures** (the trader by night in 30 and 35 kn; fallen off, her topsail and jib aback): **true.** "Trim sails" fills her: 61 and 78 degrees off, at 5.3 and 6.6 kn.
+- **The xebec probe** (forereaching 57 to 59 degrees off at 1.6 to 4.6 kn when told, in 6 to 25 kn): **untrue.** "Trim sails" runs her off before the wind, 145 to 173 degrees off. "Full and by" keeps her on her course: 65 to 69 degrees off, at 1.9 to 7.3 kn.
+- **The tartane probe at her file's balance (2.0 m)** in 6, 15 and 25 kn (in irons: 25 to 42 degrees off, with 0.7 to 1.3 kn of sternway): **untrue**, and none of the thirteen orders I tried gets her out in 900 s.
+  - "Fill away" is refused today, since she is not hove to. Were it taken (I tried it in a harness), it gets her out in 6 kn and not in 15 or 25, where its cast does not answer.
+  - At a balance of 1.0 m, "let draw the jib" gets her out.
+
+**What I would do unless you say otherwise:** let the words follow how she lies when she is told.
+- Fallen off or aback: "'Trim sails' fills her, and she stands on."
+- Forereaching, her head by the wind: "'Full and by' keeps her on her course."
+- In irons: "fill away" is taken after a failed heave-to of an all-lateen hull, and the words say so ("'Fill away' casts her head"). Where the cast then does not answer, its own give-up says so, as it does from hove to.
+
+If you would rather have the third case said without an order, as a hull no order gets out, say so.
