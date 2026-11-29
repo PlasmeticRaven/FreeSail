@@ -18,8 +18,8 @@ ship:
     and mizen, 62¾ by 20⅓ pieds (20.38 by 6.60 m; Traité de la mâture, Table II), drawn on Chapman 1768''s
     French tartane (Pl. LVII No. 16) scaled to her; her draught 2.38 m on her load line, her waterline
     18.47 m. Chapman''s eight 4-pounders and four swivels on the war tartane''s four ports a side, and
-    a company of thirty-four, the Treasury''s coastguard (the navy''s from 1802 to April 1805: Winfield
-    et al. 2023, pp. 168-169). Undated. See tools/ships/tartane.py for every figure''s source.'
+    a company of thirty-four, a vessel of the coastguard (Winfield et al., pp. 168-169). Undated. See
+    tools/ships/tartane.py for every figure''s source.'
   descriptions:
     guarda-costa tartane:
       rig: a tartane

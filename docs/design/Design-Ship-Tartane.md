@@ -768,7 +768,11 @@ cutter's form for eight guns; "sail before guns" for the trader.
   VR-Sp §10) gives its work as contraband, the defence of merchant ships and the coast, survey and
   rescue: the revenue book holds the first three, and the game reads no book for survey or rescue,
   so **no doctrine of her own** (the condition is not met). The service was the Treasury's, the
-  navy's from 1802 to April 1805; her "King's" stands (§9).
+  navy's from 1802 to April 1805; her "King's" stands (§9). **2026-11-29:** her file is undated,
+  so her era note, served on every day of the range, says "a vessel of the coastguard" and
+  names neither years nor whose. On a day before 1802 those years are a fact yet to come (the
+  range's audit, `x-words:ship-words`); old: "the Treasury's coastguard (the navy's from 1802 to
+  April 1805: Winfield et al. 2023, pp. 168-169)".
 - **The fisherman's gear and grounds.** The Provençal tartane towed a trawl (memory, unverified;
   Duhamel du Monceau to read); the smack's `trawl` gear the nearest; a grounds file for the Gulf of
   Lion on 79c's water (none exists, read here), its fish and seasons sourced or judged as

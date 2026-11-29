@@ -41772,6 +41772,38 @@ sail set by all hands on SSW 202, 68 degrees off, `trim sails` once at 600 s, pi
   minutes after the order, then "Her sails aback; she had no way on to lose.". It names no way
   out.
 
+### The lead's nudge 124: the slow tests over every ship file, and the range's audit (2026-11-29)
+
+- **Found:** forty test files range over every ship file or the hull catalogue. Run whole with
+  `--slow` on b6cc06c, with her own file, they failed six (her report §26.11). Two are hers.
+  - They are the range's audit's ratchet: `tests/test_range_audit.py`'s sampled sweep and its
+    full sweep, each over two ceilings of `tools/range/audit-known.yaml`.
+  - Her files have been in the tree since her first hash. The audit runs in the slow tier alone
+    (its `tree` and `sampled` fixtures), and my slow runs were her own files' tier, so none of
+    them saw it.
+
+| Ceiling | `most` | The count on b6cc06c (old) | The count now (measured) | What her files add |
+|---|---|---|---|---|
+| `x-words:ship-words` | 18 | 19 | **18** | the guarda-costa's era note named 1802, 1805 and 2023; now none |
+| `u-ships` | 19 | 21 | 21 | every ship file is counted: her two |
+
+- **`x-words:ship-words`, mended at the cause.** The guarda-costa's era note is served on every
+  day of the range.
+  - Old: "the Treasury's coastguard (the navy's from 1802 to April 1805: Winfield et al. 2023,
+    pp. 168-169)". On a day before 1802 the years are a fact yet to come, and the work is of 2023.
+  - New: "a vessel of the coastguard (Winfield et al., pp. 168-169)", true on every day. "The
+    Treasury's" alone would be untrue from 1802 to April 1805. The years stand in her module's
+    comment and in her design.
+  - The trader's note names 1788 and 1768 alone, both before the range, and is not counted.
+  - Only `data/ships/coastguard-tartane.yaml` moved, by the generator, two lines; the other twenty
+    files are byte for byte.
+- **`u-ships` is not mine to move.** The list's own reason: "no change of data clears a count of
+  every ship file" (an engine fault: the ship schema has no key for a year).
+  - Her two files make it 21 against 19. Its mend is the ceiling raised by two with its reason, as
+    the *Diana*'s builder raised it by one for her file (4dec517).
+  - `tools/range/audit-known.yaml` is in neither my row nor the card's "May change", so it is
+    reported, not edited. The two sweeps fail on it alone, and on nothing else.
+
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
 **1. Filled away and not paying off by herself, a hull with a whole lateen set has her head cast by her watch** (`scripts._cast_if_she_luffs`, `tend_lateen_cast`, `leave_off_lateen_cast`; read from `watch_filled_away`, `Runner.step` and `Runner._begin`). The fill away itself is the trunk's again, every ship's, its lines at their own seconds.

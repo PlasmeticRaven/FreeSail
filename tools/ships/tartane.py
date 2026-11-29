@@ -1042,15 +1042,19 @@ def era_notes(role: str) -> str:
             + " Unarmed, a trader of ten: her master and mate, six seamen, a boy and a cook. "
             "Undated. See tools/ships/tartane.py for every figure's source."
         )
+    # Whose the coastguard was, the Treasury's and the navy's from 1802 to April 1805 (Winfield
+    # et al. 2023, pp. 168-169), is not served: her file is undated, so on a day before 1802
+    # those years are a fact yet to come (the range's audit, x-words:ship-words), and "the
+    # Treasury's" alone is untrue for three of the range's years. The note says what holds on
+    # every day of it.
     return (
         "A Spanish guarda-costa tartane, the same hull as the trader: "
         + rig
         + "."
         + hull
         + " Chapman's eight 4-pounders and four swivels on the war tartane's four ports a side, "
-        "and a company of thirty-four, the Treasury's coastguard (the navy's from 1802 to April "
-        "1805: Winfield et al. 2023, pp. 168-169). Undated. See tools/ships/tartane.py for every "
-        "figure's source."
+        "and a company of thirty-four, a vessel of the coastguard (Winfield et al., pp. "
+        "168-169). Undated. See tools/ships/tartane.py for every figure's source."
     )
 
 
