@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 11:29 UTC (FAULT 38's LIST BEFORE THE CUT ACCEPTED AS READ: the rule as the engine reads it; the frigate and the corvette at Falmouth move, declared; the deep roads moved by the rule; the words of each refusal in the report; cut when c36e0002 is decided). Nudge number: 129.
+Latest note: 2026-11-29, 12:50 UTC (FAULT 38's HASH d99cf538 before it is reported: a fast test of the berth rule over all twenty-three ports; the truth's cost said, and pared by a stated rule if over fifteen minutes; where the proof's script lives). Nudge number: 133.

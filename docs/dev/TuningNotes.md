@@ -41207,6 +41207,42 @@ Every loop in them is bounded. They fail with the grace, the give-up by the poin
 
 **Found, not in this row:** in 45 and 50 kn on the bad hand, the trims stacked, the warning reads "... when the hands are done trimming the mainsail and trimming the mainsail" (`physics/strain.py`'s `_shift_held`, which names each trim of the same sail).
 
+## Package 126, the smack's drift hove to: truth 7-778's pin set on the three systems (2026-11-29)
+
+The lead's list of 2026-11-29 (03:34): the push check ("checks", `.github/workflows/ci.yml`, on
+`ubuntu-latest` and `windows-latest`) had failed on every push since the trunk's 93cf624c in one
+test, `tests/test_mends_126.py::test_truth_7_778_with_no_topsail_set_to_lie_a_try_under_she_heaves_to_in_the_gale`,
+the smack hove to in the gale from 55: its pin was the greatest of thirty readings a minute apart
+under 2.5 knots, set on ubuntu-24.04, where it read 1.92. `ubuntu-latest` moved to 26.04 (the move
+that shifted nine recorded passages by a last place of the system's maths, "The hail as typed
+and as answered", above), and there and on Windows one gusty minute's reading went over.
+
+**Measured** on the three systems, all thirty readings of each gale (a measuring commit on
+`claude/pkg-126`, 50f2d421, its test printing them; the "checks" run 1405 on its push; the
+commit is not in the hash reported). In knots, median / mean / greatest:
+
+| System | Gale from 270 | Gale from 55 |
+|---|---|---|
+| ubuntu-24.04 (the build container: Linux 6.18, glibc 2.39; Python 3.11.18 and 3.13.18 alike) | 1.64 / 1.64 / 2.17 | 1.50 / 1.46 / 1.92 |
+| ubuntu-26.04 (run 1405, Linux 7.0 azure, glibc 2.43, Python 3.11.18) | 1.49 / 1.59 / 2.35 | 1.43 / 1.43 / 2.55 |
+| Windows (run 1405, windows-2025, 10.0.26100, Python 3.11.9) | 1.57 / 1.60 / 2.07 | 1.40 / 1.44 / 2.86 |
+| the fault: `lie a-try` refused, she sails on (build container) | 8.57 / 8.46 / 9.29 | 8.54 / 8.65 / 9.37 |
+
+On every system she is hove to at 4140 s and stays so, the order's words and the
+`ship.hove_to` line the same.
+
+**Moved.** Old: `max(speeds) < 2.5`. New: `statistics.median(speeds) < HOVE_TO_DRIFT_MEDIAN_KN`
+(2.0) and `max(speeds) < HOVE_TO_DRIFT_MOST_KN` (3.5), the captain's state asserted on its own
+line as before. The median, because one gusty minute moves one reading and not the median: the
+medians lie between 1.40 and 1.64 on all three systems, the greatest between 1.92 and 2.86.
+2.0 stands a third of a knot above the most measured median; 3.5 two thirds of a knot above the
+most measured greatest, loose on purpose, so that a ship got under way for a few minutes still
+fails. The fault fails both by far (a median of 8.5, a least reading of 7.7), and the truth as
+mended fails under it at its first assertion, the refused `lie a-try` (run on the build container
+with `Captain._topsail_to_lie_under` made always true). The docstring's "drifts at under two and
+a half knots" now says the measure. Nothing else in the truth moved: the hove-to tick band
+(3540 to 4440 s, read 4140 on all three), the cutter's, the bilander's and the fact of the sail.
+
 ## Package 129: the trader at the Little Road, the harbour's King's ship, the prisoner's checkpoint (2026-11-27 to 2026-11-28)
 
 **No pin of before moved.** Every truth that stood before the package stands as it was; the new
