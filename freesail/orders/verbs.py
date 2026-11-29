@@ -629,8 +629,12 @@ def _taken_in_first(
             ) from None
         if kind == "work.belayed":
             # its setting belayed before any of it was loosed: nothing to take in, the belay its
-            # whole work, said as its own line, and nothing to wait for
-            ship.note("notable", "work.belayed", text, other.id, {"belayed": data["belayed"]})
+            # whole work, said as its own line, and nothing to wait for; the belay's words alone,
+            # not the take-in's "Not done: ... there is nothing to take in." (nudge 107)
+            from freesail.orders.work import _line as belay_line
+
+            words = belay_line("belay", data["belayed"])
+            ship.note("notable", "work.belayed", words, other.id, {"belayed": data["belayed"]})
             continue
         ids.append(other.id)
         said.append(theirs)
@@ -2156,7 +2160,12 @@ def _work_sheet(
         weather = "larboard" if lee == "starboard" else "starboard"
         if sheet_to == "weather":
             line.held_side = weather
-        elif sheet_to == "lee" or not hauling:
+        elif sheet_to == "lee":
+            line.held_side = lee if yard_trim.keeps_its_side(sail) else None
+        elif not hauling and not yard_trim.keeps_its_side(sail):
+            # eased, a whole lateen's sheet keeps the side it is drawn to, as its trim does
+            # (package 90, A1d; the lead's nudge 108): cleared, its cloth was read on its yard's
+            # side, on the bad hand to windward of its mast, and she was held aback
             line.held_side = None
     else:
         # of a pair, the sheet worked is the one that holds the sail: the other runs
