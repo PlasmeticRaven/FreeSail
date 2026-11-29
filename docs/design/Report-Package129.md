@@ -186,6 +186,8 @@ And an eighth time at d190376b (package 130's mend of truth 7-800, `tests/test_d
 
 And a ninth time at bbe086f1 (package 90's engine: `freesail/evolutions/runner.py` and `scripts.py`, `freesail/orders/verbs.py`, three test files; documents), as merge 29a3e342. One conflict, in `docs/dev/TuningNotes.md`, where both sides had added a section at the end: both kept whole, package 90's first, then this package's, which stays last; the notes differ from the trunk's by this package's lines alone. No code conflicted; no file of this package's code is touched by it.
 
+And a tenth time at 5af7c7ef (package 126's mend of truth 7-778, `tests/test_mends_126.py`; documents), as merge 478aac4d: the one conflict again in `docs/dev/TuningNotes.md`, both kept whole, package 126's section first, this package's last. No game file is touched by it, so the probes of the fourth build (on 1500414c, the trunk bbe086f1) stand.
+
 ## The second build: the lead's list of c22aa834
 
 The first build was read by an independent reader and the lead and not passed, on six things; each was taken up here.
@@ -212,7 +214,7 @@ The second build was read again and not passed, on what the new in-port rule doe
 
 ## The fourth build: the lead's list of e3561c8f
 
-The third build was read and its code held; four things, taken up here. The trunk was merged first as it stood (bbe086f1), as merge 29a3e342 (above).
+The third build was read and its code held; four things, taken up here. The trunk was merged first as it stood (bbe086f1), as merge 29a3e342, and again before the tiers (5af7c7ef, as merge 478aac4d; above).
 
 1. **The ruling: a ship drawn lying in her port of departure is at anchor, as on the trunk.** The before-first-state clause of `bound_ports` is gone: she is in port by the world's rule only at the port her intent is bound for (drawn or placed lying there, or come to in it) and, while she is in port, where she lies till she sails. Drawn lying for her voyage out (`Business._anchored_in`), or placed, in the port she sails from, beyond its road's reach, she is at anchor and weighs after the hour by day and in clear weather. OLD (e3561c8f): in port there, she waited out the business's twelve hours less her drawn hours doing nothing, and left eight to ten hours after the draw by a rule that reads neither light nor fog. Pins moved (this package's own, 7-790): the in-port rule's drawn and placed cases now at anchor, with a new case, drawn lying in the port she is bound for, in port; and the Little Road's trader at anchor as drawn, weighing between `AT_ANCHOR_LEAST_S` and five minutes after it (it had pinned "in port"). The ten ports again: every trader ends her voyage in port with her cargo sold, home or sailing with a return cargo; the four beyond their road's reach (the Havre, Portsmouth, Torbay, San Fiorenzo) weigh at the hour and arrive sooner (the Havre's at Dover at 36 h, against 37; Portsmouth's at the Havre at 17 h, against 24; Torbay's at Dartmouth at 4 h, against 16; San Fiorenzo's at Bastia at 9 h, against 17). The fishermen's draw A again: the same four land.
 
