@@ -95,19 +95,18 @@ FAR_DETAIL_STATES: tuple[str, ...] = ("on passage", "hove to for weather", "in c
 def bound_ports(brain: Any) -> tuple[str, ...]:
     """The ports a far ship anchored within a port's reach is in port at by the world's rule
     (`Ports.in_port_at`): the one her intent is bound for (a trade's market, a passage's or a
-    letter's end, the home of a run home); before her first state, the one she lies in drawn
-    for her voyage (`Business._anchored_in`) or her intent sails from (a fisherman in her
-    home); and, while she is in port, the one she lies in (`_departing`) until she sails.
-    Empty without a brain or an intent: the nearest outer road within its reach alone then
-    says it."""
+    letter's end, the home of a run home), drawn or placed lying there or come to in it; and,
+    while she is in port, the one she lies in (`_departing`) until she sails. Not the port
+    her intent sails from, where she lies drawn for her voyage out (`Business._anchored_in`)
+    or placed (a fisherman in her home): lying ready there she waits on the wind and the
+    daylight, at anchor, as on the trunk, and the port's business is the one she arrives at
+    (the lead's ruling on the third build). Empty without a brain or an intent: the nearest
+    outer road within its reach alone then says it."""
     intent = getattr(brain, "intent", None)
     if intent is None:
         return ()
     out = [] if intent.kind in ("station", "fish") else [str(intent.destination)]
-    state = getattr(brain, "state", None)
-    if state is None:
-        out += [str(getattr(brain, "_departing", "") or ""), str(intent.origin or "")]
-    elif state == "in port":
+    if getattr(brain, "state", None) == "in port":
         out.append(str(getattr(brain, "_departing", "") or ""))  # where she lies, till she sails
     return tuple(dict.fromkeys(x for x in out if x))
 
@@ -173,10 +172,10 @@ def perceive_vessel(world: Any, vessel: Any, brain: Any = None) -> Perception:
         if p.anchor_down and not p.in_port and hasattr(ports, "in_port_at"):
             # the world's own rule (`Ports.in_port_at`): within the port's reach of its roads,
             # its anchorage or its mooring, for a ship who has arrived. A trader come to at
-            # Dover's anchorage bound for Dover, or at the Havre's Little Road (three miles
-            # inside the Great Road) where she lies drawn for her voyage out, is in port and
-            # does her business there; a ship come to for shelter at a port on the way to
-            # another is at anchor, and weighs by the weather and the hour (`bound_ports`)
+            # Dover's anchorage bound for Dover is in port and does her business there; a ship
+            # come to for shelter at a port on the way to another, or lying drawn for her
+            # voyage out at the Havre's Little Road (three miles inside the Great Road), is at
+            # anchor, and weighs by the weather and the hour (`bound_ports`)
             lying = ports.in_port_at(here)
             if lying is not None and lying.id in bound_ports(brain):
                 p.in_port = lying.id

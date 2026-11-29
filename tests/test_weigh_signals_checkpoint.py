@@ -6,21 +6,22 @@ Three faults of the game as it was, two found by the owner in their own play (th
 and 10 of 27 November), each reproduced first and pinned here as the game now has it; and the
 lead's findings on the first build of the package (c22aa834).
 
-- 7-790 (slow): a trader the business draws lying at the Havre's Little Road (three miles from
-  the Great Road) is in port by the world's own rule (`Ports.in_port_at`: within the port's
-  reach of its anchorage) and sails for Dover: her course out leaves out the anchorage she
-  lies at, and ends at Dover's. OLD: she weighed every minute of the day, laid her whole
-  passage afresh, found its first leg was to anchor in the Little Road, and lay there; the
-  next minute the same. And a smack bound home to the port she weighed from comes to in it.
-  OLD (c22aa834): every anchorage of that port was left out, and she ended her voyage off it.
-  The lead's findings on the second build (1cc954df), fast: the world's in-port rule is for a
-  ship who has arrived (her intent's port, or the one she lies in drawn for her voyage), not
-  for one come to for shelter on her way; the course out leaves out the anchorage she lies
-  at and it alone, on a laid list of legs; a passage laid again at sea heads on and not back
-  to the port she weighed from. And slow: a ship sheltering at Torbay weighs by the hour and
-  sails on for Portsmouth. OLD (1cc954df): in port at Torbay, a port's twelve hours waited out
-  whatever the weather; and (the trunk and 1cc954df) a passage laid again at sea began with the
-  track to sea of the port she weighed from, and she turned back to anchor in it.
+- 7-790 (slow): a trader the business draws lying at the Havre's Little Road (three miles from the
+  Great Road), her port of departure, is at anchor there as on the trunk, weighs after the hour,
+  and sails for Dover: her course out leaves out the anchorage she lies at, and ends at Dover's.
+  OLD: she weighed every minute of the day, laid her whole passage afresh, found its first leg was
+  to anchor in the Little Road, and lay there; the next minute the same. And a smack bound home to
+  the port she weighed from comes to in it. OLD (c22aa834): every anchorage of that port was left
+  out, and she ended her voyage off it. The lead's findings on the second build (1cc954df), fast:
+  the world's in-port rule is for a ship who has arrived (her intent's port; and, while she is in
+  port, the one she lies in), not for one come to for shelter on her way, nor (the lead's ruling
+  on e3561c8f) for one lying drawn or placed in the port she sails from; the course out leaves out
+  the anchorage she lies at and it alone, on a laid list of legs; a passage laid again at sea
+  heads on and not back to the port she weighed from, a reach and a half out as thirty miles. And
+  slow: a ship sheltering at Torbay weighs by the hour and sails on for Portsmouth. OLD
+  (1cc954df): in port at Torbay, a port's twelve hours waited out whatever the weather; and (the
+  trunk and 1cc954df) a passage laid again at sea began with the track to sea of the port she
+  weighed from, and she turned back to anchor in it.
 - 7-791 (slow): a weigh that leaves her riding at her anchor still doubles the wait before
   the next, from an hour to a day. OLD: every minute of daylight; c22aa834, every hour.
 - 7-792: a passage laid twice over the chart loads no tile the second time, and lays the
@@ -124,9 +125,13 @@ def test_truth_7_790_a_trader_lying_at_the_little_road_sails_for_dover(monkeypat
     brain = v.brain
     off_nm = bearing_and_distance(port.anchorage.position, v.position)[1] / units.NAUTICAL_MILE
     states = [s for _t, s in brain.history]
-    # in port by the world's own rule (`Ports.in_port_at`): within the port's reach of its
-    # anchorage, three miles inside the Great Road
-    assert states[0] == "in port", brain.history
+    # at anchor, lying ready in the port she sails from (the lead's ruling on e3561c8f; as on
+    # the trunk): she weighs after the hour by day and in clear weather. OLD (the second and
+    # third builds): in port by the world's own rule, three miles inside the Great Road, she
+    # waited out the business's twelve hours less her drawn three
+    assert states[:2] == ["at anchor", "on passage"], brain.history
+    weighed = brain.history[1][0] - brain.history[0][0]
+    assert B.AT_ANCHOR_LEAST_S <= weighed <= B.AT_ANCHOR_LEAST_S + 300, brain.history
     assert brain.state not in ("in port", "at anchor") and "on passage" in states, brain.history
     assert off_nm > 3.0, off_nm
     assert laid["trader"] <= 2, laid
@@ -224,12 +229,16 @@ PLYMOUTH_FOR_PORTSMOUTH = "trade 20 tons of wine from Plymouth to Portsmouth"
 
 
 def test_truth_7_790_the_in_port_rule_is_for_a_ship_who_has_arrived():
-    """The lead's finding (1) of 1cc954df. Anchored within a port's reach (`Ports.in_port_at`)
-    a far ship is in port there by the world's rule only where it is the port her intent is
-    bound for, or, before her first state, the port she lies in drawn for her voyage. Torbay's
-    anchorage is 2.2 miles from its road, beyond the reach of the road alone. OLD (1cc954df): a
-    ship come to there for shelter on her way to Portsmouth was in port, waited out a port's
-    twelve hours whatever the weather, and her saved passage was dropped."""
+    """The lead's finding (1) of 1cc954df, and the lead's ruling on e3561c8f. Anchored within
+    a port's reach (`Ports.in_port_at`) a far ship is in port there by the world's rule only
+    where it is the port her intent is bound for, and, while she is in port, where she lies
+    until she sails. Torbay's anchorage is 2.2 miles from its road, beyond the reach of the
+    road alone. OLD (1cc954df): a ship come to there for shelter on her way to Portsmouth was
+    in port, waited out a port's twelve hours whatever the weather, and her saved passage was
+    dropped. OLD (e3561c8f): a ship drawn lying there for her voyage out of it, or placed there
+    by a scenario, was in port before her first state, and waited out the business's twelve
+    hours less her drawn hours doing nothing; she is at anchor, as on the trunk, and weighs by
+    the wind and the daylight."""
     w = _west_channel()
     torbay = w.dealings.ports["torbay"]
     here = torbay.anchorage.position
@@ -241,6 +250,12 @@ def test_truth_7_790_the_in_port_rule_is_for_a_ship_who_has_arrived():
     bound.plan = [("anchor", "torbay")]
     bound.brain.state = "on passage"
     assert B.perceive_vessel(w, bound, bound.brain).in_port == "torbay"
+    # drawn lying in the port she is bound for: in port there before her first state
+    home = _trader(w, here, "trade 20 tons of wine from Plymouth to Torbay", "home", "torbay")
+    home.plan = [("anchor", "torbay")]
+    home.brain.state = None
+    p = B.perceive_vessel(w, home, home.brain)
+    assert p.in_port == "torbay" and home.brain._first_state(p) == "in port"
 
     # sheltering: bound for Portsmouth, anchored at the same place, she is at anchor
     shelter = _trader(w, here, PLYMOUTH_FOR_PORTSMOUTH, "shelter", departing="plymouth")
@@ -251,27 +266,30 @@ def test_truth_7_790_the_in_port_rule_is_for_a_ship_who_has_arrived():
     shelter.brain.state = None
     assert shelter.brain._first_state(B.perceive_vessel(w, shelter, shelter.brain)) == "at anchor"
 
-    # drawn lying in Torbay for a voyage out of it (`Business._anchored_in`): in port there,
-    # before her first state, though Torbay is not where she is bound
+    # drawn lying in Torbay for a voyage out of it (`Business._anchored_in`): at anchor there,
+    # before her first state, Torbay not being where she is bound
     drawn = _trader(w, here, "trade 20 tons of wine from Torbay to Portsmouth", "drawn")
     drawn.plan = [("anchor", "torbay")]
     drawn.brain._departing = "torbay"
     drawn.brain.state = None
     p = B.perceive_vessel(w, drawn, drawn.brain)
-    assert p.in_port == "torbay"
-    assert drawn.brain._first_state(p) == "in port"
-    assert B.bound_ports(drawn.brain) == ("portsmouth", "torbay")
-    # placed by a scenario at the port her intent sails from, no port weighed from given: in
-    # port there before her first state
+    assert p.anchor_down and p.in_port == "", p.in_port
+    assert drawn.brain._first_state(p) == "at anchor"
+    assert B.bound_ports(drawn.brain) == ("portsmouth",)
+    # placed by a scenario at the port her intent sails from, no port weighed from given: at
+    # anchor there as well
     placed = _trader(w, here, "trade 20 tons of wine from Torbay to Portsmouth", "placed")
     placed.plan = [("anchor", "torbay")]
     placed.brain.state = None
     assert placed.brain._departing == ""
-    assert B.perceive_vessel(w, placed, placed.brain).in_port == "torbay"
-    drawn.brain._enter(drawn.brain._first_state(p))
-    assert drawn.brain.state == "in port"  # in port, she is in port where she lies till she sails
+    assert B.perceive_vessel(w, placed, placed.brain).in_port == ""
+    # in port at Torbay (her business there done, a voyage out of it given), she is in port
+    # where she lies till she sails, and once under way only where she is bound
+    drawn.brain._enter("in port")
+    assert drawn.brain.state == "in port"
+    assert B.bound_ports(drawn.brain) == ("portsmouth", "torbay")
     assert B.perceive_vessel(w, drawn, drawn.brain).in_port == "torbay"
-    drawn.brain.state = "on passage"  # once under way, only where she is bound
+    drawn.brain.state = "on passage"
     assert B.bound_ports(drawn.brain) == ("portsmouth",)
 
 
@@ -320,8 +338,9 @@ def test_truth_7_790_her_course_out_leaves_out_the_anchorage_she_lies_at_and_it_
 def test_truth_7_790_a_passage_laid_again_at_sea_heads_on_and_not_back():
     """The lead's finding (2) of 1cc954df. A trader who weighed from Plymouth and lays her
     passage again thirty miles out lays it from where she is, for Portsmouth: the port she
-    weighed from is forgotten beyond its reach. OLD (the trunk and 1cc954df): its track to sea
-    was laid first, from mid sea, and she turned back to anchor in Plymouth Sound."""
+    weighed from is forgotten beyond its reach, a reach and a half out as thirty miles. OLD
+    (the trunk and 1cc954df): its track to sea was laid first, from mid sea, and she turned
+    back to anchor in Plymouth Sound."""
     from freesail.world.geo import destination
 
     w = _west_channel()
@@ -344,6 +363,21 @@ def test_truth_7_790_a_passage_laid_again_at_sea_heads_on_and_not_back():
     start = to_portsmouth(v.position)
     w.run(3 * 3600)
     assert to_portsmouth(v.position) < start - 6 * units.NAUTICAL_MILE, (start, v.position)
+    # a reach and a half out (three miles off Plymouth's road, in no port's reach): beyond
+    # it, and forgotten (the lead's finding (3) of e3561c8f: a reach taken twice as wide, a
+    # ship between one and two reaches out still lays Plymouth's track to sea)
+    off = destination(
+        plymouth.outer_road.position, 180.0, 1.5 * plymouth.reach_nm * units.NAUTICAL_MILE
+    )
+    port, off_nm = w.ports.nearest_to(off)
+    assert port is plymouth and plymouth.reach_nm < off_nm < 2 * plymouth.reach_nm, off_nm
+    assert w.ports.in_port_at(off) is None
+    v.position = off
+    brain._departing = "plymouth"
+    brain.planned = False
+    brain._plan()
+    assert brain._departing == "", brain._departing
+    assert ("anchor", "plymouth") not in v.plan, v.plan
     # lying within it, the port she weighs from is kept, and its track out laid
     from freesail.world.captains import Planner
 
