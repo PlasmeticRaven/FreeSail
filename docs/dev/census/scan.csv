@@ -1,0 +1,311 @@
+# a reading of tests/*.py by the syntax tree (tools/test_census.py scan): candidates, each to be read by a person before it is called a fault | commit 82053599f235bc02b8d94ecf09f7160a232e3287 | written 2026-11-29 00:20 UTC | Linux x86_64, 4 cores, Python 3.13.18
+file,line,function,kind,text
+tests/conftest.py,715,_group_by_shared_fixtures,unbounded-while,parent[k] != k
+tests/messages_api.py,472,finished,wait:join,got['thread'].join(timeout=seconds)
+tests/messages_api.py,424,wait_for,clock:monotonic,time.monotonic()
+tests/messages_api.py,425,wait_for,clock:monotonic,time.monotonic()
+tests/messages_api.py,429,wait_for,wait:sleep,time.sleep(0.02)
+tests/own_page.py,132,__enter__,wait:Popen,"subprocess.Popen(argv, cwd=str(self.tmp), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env={**os.environ"
+tests/own_page.py,140,__enter__,clock:monotonic,time.monotonic()
+tests/own_page.py,148,__enter__,wait:sleep,time.sleep(0.2)
+tests/own_page.py,147,__enter__,clock:monotonic,time.monotonic()
+tests/test_agent_api.py,220,test_a_whole_session_through_the_routes,clock:monotonic,time.monotonic()
+tests/test_agent_api.py,222,test_a_whole_session_through_the_routes,clock:monotonic,time.monotonic()
+tests/test_agent_api.py,472,test_the_long_poll_waits_without_holding_the_worlds_lock,wait:sleep,time.sleep(0.3)
+tests/test_agent_api.py,474,test_the_long_poll_waits_without_holding_the_worlds_lock,clock:monotonic,time.monotonic()
+tests/test_agent_api.py,477,test_the_long_poll_waits_without_holding_the_worlds_lock,wait:join,t.join(timeout=POLL_S)
+tests/test_agent_api.py,482,test_the_long_poll_waits_without_holding_the_worlds_lock,clock:monotonic,time.monotonic()
+tests/test_agent_api.py,466,test_the_long_poll_waits_without_holding_the_worlds_lock,clock:monotonic,time.monotonic()
+tests/test_agent_api.py,476,test_the_long_poll_waits_without_holding_the_worlds_lock,clock:monotonic,time.monotonic()
+tests/test_agent_api.py,468,test_the_long_poll_waits_without_holding_the_worlds_lock,clock:monotonic,time.monotonic()
+tests/test_agent_api.py,484,test_the_long_poll_waits_without_holding_the_worlds_lock,clock:monotonic,time.monotonic()
+tests/test_agents.py,3060,test_a_paused_watcher_is_stood_down_by_ten_real_minutes_only_on_the_servers_clock,unbounded-while,not h.agent.released
+tests/test_api_door.py,351,test_the_door_asks_consent_through_the_game_keeps_watch_and_says_what_it_used,wait:wait_for,game.wait_for(game.floor_is_the_games(1))
+tests/test_api_door.py,353,test_the_door_asks_consent_through_the_game_keeps_watch_and_says_what_it_used,wait:wait_for,game.wait_for(lambda: game.harness.agent.standing_by)
+tests/test_api_door.py,701,test_the_openrouter_door_sends_the_picture_only_where_its_model_reads_one,wait:join,got['thread'].join(timeout=120)
+tests/test_api_door.py,695,test_the_openrouter_door_sends_the_picture_only_where_its_model_reads_one,wait:wait_for,"game.wait_for(lambda: game.harness is not None and len(bodies) >= (3 if reads else 2), 120)"
+tests/test_chart.py,305,test_the_tiles_minimum_depth_short_circuits_the_grounding_check_at_sea,clock:perf_counter,time.perf_counter()
+tests/test_chart.py,308,test_the_tiles_minimum_depth_short_circuits_the_grounding_check_at_sea,clock:perf_counter,time.perf_counter()
+tests/test_chart.py,342,test_nearest_coast_from_the_distance_field_with_a_name_from_the_index,clock:perf_counter,time.perf_counter()
+tests/test_chart.py,346,test_nearest_coast_from_the_distance_field_with_a_name_from_the_index,clock:perf_counter,time.perf_counter()
+tests/test_chart.py,345,test_nearest_coast_from_the_distance_field_with_a_name_from_the_index,clock:perf_counter,time.perf_counter()
+tests/test_chart.py,349,test_nearest_coast_from_the_distance_field_with_a_name_from_the_index,clock:perf_counter,time.perf_counter()
+tests/test_checkpoint.py,70,test_a_world_loaded_from_the_checkpoint_carries_on_to_the_replays_digest,clock:perf_counter,time.perf_counter()
+tests/test_checkpoint.py,84,test_a_world_loaded_from_the_checkpoint_carries_on_to_the_replays_digest,clock:perf_counter,time.perf_counter()
+tests/test_checkpoint.py,72,test_a_world_loaded_from_the_checkpoint_carries_on_to_the_replays_digest,clock:perf_counter,time.perf_counter()
+tests/test_checkpoint.py,87,test_a_world_loaded_from_the_checkpoint_carries_on_to_the_replays_digest,clock:perf_counter,time.perf_counter()
+tests/test_crews.py,214,test_truth_88_with_the_cap_full_the_pace_holds,clock:perf_counter,time.perf_counter()
+tests/test_crews.py,216,test_truth_88_with_the_cap_full_the_pace_holds,clock:perf_counter,time.perf_counter()
+tests/test_determinism.py,16,drive,unbounded-while,pending and pending[0][0] == w.clock.tick
+tests/test_driver.py,427,test_the_boom_goes_out_before_the_bend_and_comes_in_after_the_unbend,unbounded-while,runner.in_progress()
+tests/test_driver.py,753,test_a_boom_carried_away_in_its_own_phase_is_passed_over,unbounded-while,script.phase != phase
+tests/test_driver.py,774,_belayed_at,unbounded-while,script.phase != phase
+tests/test_driver.py,827,test_belayed_the_course_bends_again_with_no_boom_beside_it,unbounded-while,script.phase != 'bend'
+tests/test_driver.py,850,test_belayed_the_key_absent_stands_as_it_stood_and_a_boom_carried_away_is_passed_over,unbounded-while,script.phase != 'bend'
+tests/test_driver.py,963,test_the_boom_and_its_key_come_through_a_checkpoint_at_rest_and_in_its_own_phase,unbounded-while,script.phase != 'rig_out_boom'
+tests/test_evolutions.py,611,test_a_trims_sheets_line_names_only_the_sails_still_set,unbounded-while,any((i.subject_id != 'mizzen.spanker' for i in runner.instances))
+tests/test_evolutions.py,684,test_brace_ramps_the_yard_over_the_step,unbounded-while,runner.in_progress()
+tests/test_facade_readers.py,214,world_handles,unbounded-while,stack
+tests/test_fishing.py,312,test_a_checkpoint_keeps_the_gear_in_the_water_and_the_catch_and_goes_on_the_same,unbounded-while,w.fishery.out is None
+tests/test_flag_drawings.py,492,test_dress_ship_hangs_her_flags_until_undress_ship_sunset_or_the_colours_coming_down,unbounded-while,S.light_now(w) != 'night'
+tests/test_flag_drawings.py,590,test_a_fleet_in_harbour_dresses_on_its_nations_day_and_not_on_another,unbounded-while,S.light_now(w) != 'night'
+tests/test_hands.py,768,test_a_sail_half_set_is_left_as_its_last_finished_step_left_it,unbounded-while,top.state is SailState.FURLED
+tests/test_hands.py,791,test_belay_that_is_the_last_order_whose_work_is_still_in_hand_or_waiting,unbounded-while,w.ship.sails['jib'].state is not SailState.SET
+tests/test_hands.py,1097,test_three_topsails_are_reefed_together_each_up_to_its_party_and_the_surplus_goes_on,unbounded-while,runner.in_progress()
+tests/test_harbour.py,434,test_a_box_of_the_files_words_takes_no_anchor_no_alias_and_no_more_than_its_length,clock:monotonic,time.monotonic()
+tests/test_harbour.py,448,test_a_box_of_the_files_words_takes_no_anchor_no_alias_and_no_more_than_its_length,clock:monotonic,time.monotonic()
+tests/test_harbour.py,1091,_until,clock:monotonic,time.monotonic()
+tests/test_harbour.py,1092,_until,clock:monotonic,time.monotonic()
+tests/test_harbour.py,1096,_until,wait:sleep,time.sleep(0.2)
+tests/test_harbour.py,1449,browser_page,wait:launch,"pw.chromium.launch(headless=True, executable_path=chromium_path())"
+tests/test_harbour.py,1479,test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip,wait:wait_for_selector,"pg.wait_for_selector('#btn-to-game:not([hidden])', timeout=60000)"
+tests/test_harbour.py,1601,test_in_the_browser_the_page_opens_on_begin_and_the_first_game_is_one_button,wait:wait_for_selector,"pg.wait_for_selector('#b-playing:not([hidden])', timeout=10000)"
+tests/test_harbour.py,1634,test_in_the_browser_a_game_says_what_it_is_and_a_save_is_taken_up_from_the_list,wait:wait_for_selector,"pg.wait_for_selector('#s-aboard', state='visible', timeout=10000)"
+tests/test_harbour.py,1638,test_in_the_browser_a_game_says_what_it_is_and_a_save_is_taken_up_from_the_list,wait:wait_for_selector,"pg.wait_for_selector('#btn-to-game:not([hidden])', timeout=60000)"
+tests/test_harbour.py,2195,test_in_the_browser_the_stations_are_one_table_and_a_planned_door_is_offered,wait:wait_for_selector,"pg.wait_for_selector('#t-stations tbody tr', timeout=10000)"
+tests/test_harbour.py,2220,test_in_the_browser_the_stations_are_one_table_and_a_planned_door_is_offered,wait:wait_for_selector,"pg.wait_for_selector('.door-pane', timeout=20000)"
+tests/test_harbour.py,2378,test_in_the_browser_the_final_lists_small_things_are_so,wait:wait_for_selector,"pg.wait_for_selector('#btn-to-game:not([hidden])', timeout=60000)"
+tests/test_harbour.py,2543,test_the_doors_of_the_directors_seats_are_marked_in_the_pane,wait:wait,door.proc.wait(timeout=30)
+tests/test_harbour.py,2544,test_the_doors_of_the_directors_seats_are_marked_in_the_pane,wait:join,door._reader.join(timeout=30)
+tests/test_harbour.py,2627,test_truth_7_772_in_the_browser_a_game_is_ended_and_the_next_offers_its_own_stations,wait:wait_for_selector,"pg.wait_for_selector('#btn-end-sure:not([hidden])', timeout=10000)"
+tests/test_harbour.py,2592,test_truth_7_772_in_the_browser_a_game_is_ended_and_the_next_offers_its_own_stations,wait:wait_for_selector,"pg.wait_for_selector(""#t-stations tbody tr[data-row='captain|Renard']"", timeout=10000)"
+tests/test_harbour.py,1076,__init__,unbounded-while,not self.server.started
+tests/test_harbour.py,1075,__init__,clock:monotonic,time.monotonic()
+tests/test_harbour.py,1078,__init__,wait:sleep,time.sleep(0.05)
+tests/test_harbour.py,1077,__init__,clock:monotonic,time.monotonic()
+tests/test_harbour.py,1087,close,wait:join,self.thread.join(timeout=15)
+tests/test_knowledge.py,494,test_the_filters_cost_measured_with_three_stations_seated,clock:perf_counter,time.perf_counter()
+tests/test_knowledge.py,496,test_the_filters_cost_measured_with_three_stations_seated,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,2203,test_truth_51_the_frigate_under_the_starter_routines_ticks_at_the_build_machines_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,2205,test_truth_51_the_frigate_under_the_starter_routines_ticks_at_the_build_machines_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,2700,test_the_pace_on_the_day_under_systems_holds_truth_51s_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,2702,test_the_pace_on_the_day_under_systems_holds_truth_51s_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,2802,test_the_pace_on_the_gates_day_with_the_region_loaded_holds_truth_51s_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,2804,test_the_pace_on_the_gates_day_with_the_region_loaded_holds_truth_51s_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,3512,test_the_pace_on_the_passage_holds_truth_51s_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,3514,test_the_pace_on_the_passage_holds_truth_51s_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,4712,test_the_pace_at_the_merchant_passages_start_with_the_dozen_ships_holds_truth_51s_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,4714,test_the_pace_at_the_merchant_passages_start_with_the_dozen_ships_holds_truth_51s_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,5529,test_truth_86_the_api_doors_server_receives_no_key_in_any_body_and_the_game_keeps_none,wait:wait_for,game.wait_for(game.floor_is_the_games(0))
+tests/test_known_truths.py,6535,_one_shot_of_the_seine,unbounded-while,world.fishery.out is None
+tests/test_known_truths.py,6540,_one_shot_of_the_seine,unbounded-while,world.fishery.out is not None
+tests/test_known_truths.py,6626,test_truth_7b_106_the_business_fisherman_on_the_same_ground_brings_home_the_same_catch,unbounded-while,v.brain.intent.kind == 'fish'
+tests/test_known_truths.py,6736,test_truth_7b_108_py_m_freesail_opens_the_harbour_and_shows_a_started_game_and_the_doors,wait:Popen,"subprocess.Popen([sys.executable, '-m', 'freesail', '--no-browser', '--port', str(port), '--settings', str(settings)], c"
+tests/test_known_truths.py,6790,test_truth_7b_108_py_m_freesail_opens_the_harbour_and_shows_a_started_game_and_the_doors,unbounded-while,"c.get(f""/api/harbour/doors/{d['id']}"").json()['state'] == 'running'"
+tests/test_known_truths.py,6756,test_truth_7b_108_py_m_freesail_opens_the_harbour_and_shows_a_started_game_and_the_doors,clock:monotonic,time.monotonic()
+tests/test_known_truths.py,6789,test_truth_7b_108_py_m_freesail_opens_the_harbour_and_shows_a_started_game_and_the_doors,clock:monotonic,time.monotonic()
+tests/test_known_truths.py,6792,test_truth_7b_108_py_m_freesail_opens_the_harbour_and_shows_a_started_game_and_the_doors,wait:sleep,time.sleep(0.2)
+tests/test_known_truths.py,6791,test_truth_7b_108_py_m_freesail_opens_the_harbour_and_shows_a_started_game_and_the_doors,clock:monotonic,time.monotonic()
+tests/test_known_truths.py,6763,test_truth_7b_108_py_m_freesail_opens_the_harbour_and_shows_a_started_game_and_the_doors,wait:sleep,time.sleep(0.2)
+tests/test_known_truths.py,6762,test_truth_7b_108_py_m_freesail_opens_the_harbour_and_shows_a_started_game_and_the_doors,clock:monotonic,time.monotonic()
+tests/test_known_truths.py,7993,test_truth_7b_132_a_seated_api_doors_fold_fires_at_the_default_budget_on_a_long_seat,wait:wait_for,"game.wait_for(lambda: game.harness is not None and game.harness.agent.samples >= 1, 30)"
+tests/test_known_truths.py,7999,test_truth_7b_132_a_seated_api_doors_fold_fires_at_the_default_budget_on_a_long_seat,wait:wait_for,"game.wait_for(lambda: h.open_sample is None, 30)"
+tests/test_known_truths.py,8023,test_truth_7b_132_a_seated_api_doors_fold_fires_at_the_default_budget_on_a_long_seat,wait:wait_for,"game2.wait_for(lambda: game2.harness is not None and game2.harness.agent.samples >= 1, 30)"
+tests/test_known_truths.py,7997,test_truth_7b_132_a_seated_api_doors_fold_fires_at_the_default_budget_on_a_long_seat,wait:wait_for,"game.wait_for(lambda: h.open_sample is None, 30)"
+tests/test_known_truths.py,8652,test_truth_7_138_the_pace_with_two_crewed_cutters_in_action_holds_the_crewed_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,8654,test_truth_7_138_the_pace_with_two_crewed_cutters_in_action_holds_the_crewed_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,9162,test_truth_7_151_the_pace_with_a_convoy_of_four_under_orders_holds_the_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,9164,test_truth_7_151_the_pace_with_a_convoy_of_four_under_orders_holds_the_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,9527,test_truth_7_159_the_pace_with_the_convoy_of_six_at_far_detail_holds_truth_51s_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,9529,test_truth_7_159_the_pace_with_the_convoy_of_six_at_far_detail_holds_truth_51s_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,9548,test_truth_7_160_the_pace_with_the_convoy_of_six_under_the_cap_holds_truth_51s_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,9550,test_truth_7_160_the_pace_with_the_convoy_of_six_under_the_cap_holds_truth_51s_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,10040,test_truth_7_167_in_the_sound_the_kings_cutter_completes_her_magazine_from_the_ordnance_free,unbounded-while,not [e for e in w.log if e.kind == 'ordnance.stowed']
+tests/test_known_truths.py,10057,test_truth_7_167_in_the_sound_the_kings_cutter_completes_her_magazine_from_the_ordnance_free,unbounded-while,not filled
+tests/test_known_truths.py,11832,test_truth_7_196_a_seventy_four_crewed_holds_the_crewed_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,11834,test_truth_7_196_a_seventy_four_crewed_holds_the_crewed_floor,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,13589,test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,13581,test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,13592,test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,13584,test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,14892,test_truth_7_324_a_person_moved_between_hulls_by_the_boat_replays_by_both_roads_the_same,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,14905,test_truth_7_325_the_boarders_officer_stands_on_the_deck_won_and_a_captive_stands_down,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,14943,test_truth_7_320_a_world_with_no_followed_hull_runs_a_day_with_the_centre_where_it_looks,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,14957,test_truth_7_321_the_observers_readings_and_orders_say_no_ship_followed_and_follow_moves_it,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,14992,test_truth_7_334_the_observers_world_costs_no_more_than_the_same_world_with_a_frigate_in_it,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,14994,test_truth_7_334_the_observers_world_costs_no_more_than_the_same_world_with_a_frigate_in_it,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,15023,test_truth_7_322_the_player_seated_as_captain_of_another_ship_has_her_prompt_and_replays,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15037,test_truth_7_323_the_directors_door_with_another_hull_followed_reads_her_and_the_other,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15048,test_truth_7_326_the_free_intent_the_hail_and_the_station_by_name_read_the_hull_held,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15069,test_truth_7_327_go_to_the_boat_mans_her_as_a_hull_and_come_alongside_brings_him_home,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15089,test_truth_7_328_the_boats_errands_run_as_before_with_nobody_in_her_and_the_hoy_is_a_vessel,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15104,test_truth_7_329_the_boat_lost_is_sent_nowhere_manned_by_nobody_and_replaced_at_the_yard,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15120,test_truth_7b_114_the_players_boat_pulls_ashore_at_falmouth_and_sails_back_under_her_lug,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15321,test_truth_7_330_the_cutter_becalmed_is_towed_at_about_a_knot_by_her_boat_and_the_men_tire,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15336,test_truth_7_331_lay_out_a_kedge_runs_to_its_end_with_the_boat_said_away_and_no_denial,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15382,test_truth_7_332_the_directors_new_forms_perform_in_the_dry_run_and_in_play_and_the_boats,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15410,test_truth_7_370_a_captain_in_the_cabin_reads_the_cabins_and_not_the_decks,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15426,test_truth_7_371_a_captain_ashore_has_nothing_of_the_ship_but_the_boats_report,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15437,test_truth_7_372_a_sleeping_station_is_woken_by_the_call_and_not_by_a_notable_line,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15450,test_truth_7_373_a_reading_asked_where_it_is_not_to_be_had_is_answered_with_where,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15464,test_truth_7_376_the_handover_fold_keeps_the_place,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15472,test_truth_7_380_every_kind_the_code_writes_is_placed_and_the_hulls_sounds_reach_below,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15488,test_truth_7_374_a_book_is_read_after_the_walk,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15502,test_truth_7_375_the_masters_days_work_is_done_in_the_gunroom,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15514,test_truth_7_377_the_boat_away_with_the_player_reads_the_ship_by_sight_and_hail_alone,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15524,test_truth_7_378_the_replay_to_the_same_digest_by_both_roads,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15535,test_truth_7_381_the_drills_walk,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15547,test_truth_7_382_the_player_at_the_prompt_reads_by_his_place,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15564,test_truth_7_383_the_mastheads_knowledge_is_the_horizons_and_the_decks_words_by_hail,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15573,test_truth_7_384_a_visitor_and_a_captive_aboard_another_hull_read_her_by_their_places,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15584,test_truth_7_385_a_station_reseated_after_a_sleep_and_a_wake_reads_by_its_place,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15598,test_truth_7_386_the_filters_cost_with_three_stations_seated_is_within_a_fifth,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15608,test_truth_7_387_a_tripwire_judged_below_wakes_as_the_officers_call,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15630,test_truth_7_390_the_moved_station_keeps_its_door_its_model_and_its_ident_through_the_save,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15650,test_truth_7_391_two_captains_through_one_door_each_answered_by_its_own_harness,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15668,test_truth_7_379_a_replys_prose_is_a_note_heard_by_nobody_and_a_say_is_heard,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15687,test_truth_7_389_a_say_reaches_every_hull_within_hearing_and_a_wake_names_its_speaker,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15710,test_truth_7_392_the_visitor_keeps_his_own_stations_name_and_the_hosts_officer_hers,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15738,test_truth_7_393_a_far_hulls_hail_goes_to_her_captains_model_and_the_table_waits,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15753,test_truth_7_394_the_hail_between_two_model_held_far_hulls_replays_by_both_roads,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15768,test_truth_7_395_the_resolver_narrows_by_the_kind_the_quarter_the_bearing_and_the_distance,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15796,test_truth_7_396_ambiguity_goes_to_the_closer_and_words_that_leave_none_are_refused,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15807,test_truth_7_397_a_name_over_all,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15818,test_truth_7_398_the_identified_sail_is_named_in_the_rows_and_forgotten_when_lost,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15839,test_truth_7_399_the_recorded_passages_name_their_sails_as_before,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15859,test_truth_7_400_a_hull_a_model_holds_is_held_over_the_cap_and_kept_off_the_rocks,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15882,test_truth_7_401_the_boats_names_are_the_givers_hulls_and_another_ships_man_refused,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15905,test_truth_7_388_the_captains_writing_is_done_in_the_cabin,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15914,test_truth_7_420_the_command_devolves_on_the_held_officer_and_is_given_back,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,15928,test_truth_7_421_a_told_order_is_the_captains_word_and_never_refused,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16097,test_truth_7_433_a_nations_book_is_added_by_data_alone,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16107,test_truth_7_434_the_flags_of_command_are_worn_by_role_and_read_by_the_lookout,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16124,test_truth_7_435_the_private_signals_in_succession_unanswered_make_her_an_enemy,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16178,test_truth_7_437_the_frigates_forecastle_guns_over_the_rail_her_upper_deck_in_its_ports,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16192,test_truth_7_438_the_64s_forecastle_9s_of_1784_are_over_the_rail_by_the_sides_test,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16206,test_truth_7_439_a_lee_port_the_sea_shuts_is_served_shut_and_drawn_with_its_lid_down,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16317,test_truth_7_441_the_frame_holds_every_state_and_the_view_writes_nothing,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,16321,test_truth_7_441_the_frame_holds_every_state_and_the_view_writes_nothing,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,16320,test_truth_7_441_the_frame_holds_every_state_and_the_view_writes_nothing,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,16324,test_truth_7_441_the_frame_holds_every_state_and_the_view_writes_nothing,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,16363,test_truth_7_443_a_ship_written_with_the_contract_passes_the_checker_with_no_change_of_code,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16536,test_truth_7_351_a_ship_struck_near_is_possessed_by_take_possession_of_her,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16562,test_truth_7_352_the_cut_out_prize_parts_under_her_prize_crew_and_a_cruiser_retakes_her,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16579,test_truth_7_353_the_prisoners_rise_on_a_thin_tired_prize_crew_and_the_odds_rule_holds,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16598,test_truth_7_354_the_prisoners_are_taken_aboard_by_the_boat_and_a_prize_is_burnt_by_order,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16615,test_truth_7_355_the_player_struck_is_a_person_aboard_the_captor_with_a_prisoners_reach,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16654,test_truth_7_356_the_parole_is_asked_in_the_captors_words_and_answered_in_the_captives_own,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16683,test_truth_7_357_the_prisoners_are_landed_to_the_ports_agent_and_a_cartel_brings_him_home,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16701,test_truth_7_358_two_far_ships_that_meet_in_anger_beyond_the_range_fight_by_the_rounds,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16722,test_truth_7_359_the_near_fight_and_the_far_rounds_of_the_same_two_cutters_agree,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16736,test_truth_7_360_the_far_state_goes_into_the_near_body_at_her_waking_and_back_at_her_sleep,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16801,test_truth_7_361_the_far_rounds_cost_the_frigates_tick_nothing_it_cannot_pay,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,16803,test_truth_7_361_the_far_rounds_cost_the_frigates_tick_nothing_it_cannot_pay,clock:perf_counter,time.perf_counter()
+tests/test_known_truths.py,16810,test_truth_7_369_the_cut_out_is_carried_from_hailing_distance_to_its_end_by_the_rounds,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16824,test_truth_7_231_a_far_ship_of_war_that_engages_from_her_passage_keeps_the_sea_and_closes,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16852,test_truth_7_362_the_prize_money_is_paid_at_the_port_by_the_eighths_and_shared_in_sight,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16883,test_truth_7_363_a_neutral_wrongly_taken_is_restored_with_costs_and_the_director_may_overrule,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16898,test_truth_7_364_the_court_martial_is_the_directors_proceeding_at_the_ports_place,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16919,test_truth_7_365_a_new_command_is_a_scenarios_start_written_under_the_saves_with_the_record,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16938,test_truth_7_366_the_adversarial_seat_is_refused_in_words_behind_the_flag,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,16990,test_truth_7_368_a_prize_passage_and_a_far_fight_replay_by_both_roads,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17006,test_truth_7_446_the_players_own_lines_reach_him_wherever_he_stands,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17077,test_truth_7_449_the_colours_and_the_signals_are_the_decks_orders,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17093,test_truth_7_450_a_port_guns_inboard_figures_are_behind_its_side_and_lid,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17111,test_truth_7_451_every_roots_ensign_paints_as_one_flag_in_its_order,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17128,test_truth_7_452_a_flag_of_truce_is_white_at_the_fore,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17138,test_truth_7_453_a_ports_served_top_is_under_the_rail_as_drawn,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17148,test_truth_7_454_a_settees_sheet_held_to_windward_is_drawn_there,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17158,test_truth_7_455_the_openrouter_door_sends_the_picture_where_its_model_reads_one,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17174,test_truth_7_456_a_picture_not_shown_says_so_with_its_readings,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17185,test_truth_7_457_the_flags_of_command_come_down_by_name_and_are_read,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17196,test_truth_7_458_a_seats_readings_and_a_visitors_word_are_his_own,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17209,test_truth_7_459_go_ashore_from_aloft_refused_and_the_owners_world_order_his_own,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17224,test_truth_7_460_a_second_world_reads_nothing_of_a_dead_worlds_set,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17234,test_truth_7_461_a_stopped_commodores_set_keeps_its_stations_across_a_checkpoint,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17250,test_truth_7_470_a_letter_is_written_by_the_draftings_road_into_the_writers_keeping,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17260,test_truth_7_471_a_sealed_letter_is_read_only_by_breaking_its_seal_which_shows,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17269,test_truth_7_472_a_letters_words_reach_its_reader_and_nobody_else,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17278,test_truth_7_473_a_paper_destroyed_is_gone_and_said,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17288,test_truth_7_474_a_thing_looked_at_shows_its_description_and_never_a_letters_words,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17297,test_truth_7_475_the_director_makes_a_letter_with_words_and_removes_a_thing_by_reach,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17307,test_truth_7_476_a_passage_with_letters_replays_to_the_same_log,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17646,test_truth_7_477_a_letter_come_aboard_is_a_thing_handed_to_the_captain_and_read_by_him,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17656,test_truth_7_478_a_letter_for_another_is_handed_him_sealed_and_the_captain_reads_it_not,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17666,test_truth_7_479_a_letter_travels_as_the_thing_and_an_old_message_loads_as_one,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,17685,test_truth_7_500_every_colours_drawing_is_served_and_drawn_as_before_the_package,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,18067,test_truth_7_482_a_save_with_a_change_of_ship_replays_across_the_two_ships,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,18078,test_truth_7_483_the_old_ship_is_settled_and_never_lost_from_the_world,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,18088,test_truth_7_484_the_people_and_the_hands_move_by_one_order_in_the_boats_loads,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,18103,test_truth_7_501_every_flag_a_hoist_can_hold_has_a_drawing_marked_plate_or_made,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,18401,test_truth_7_502_a_hoist_flying_is_served_at_its_place_and_gone_when_it_comes_down,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,18457,test_truth_7_503_a_ship_dressed_flies_the_fashion_of_the_scenarios_year_and_no_later_one,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,18466,test_truth_7_504_dress_ship_holds_until_undress_ship_sunset_or_the_colours_coming_down,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,19011,test_truth_7_505_a_fleet_in_harbour_dresses_on_its_nations_day_and_not_on_another,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,19037,test_truth_7_506_a_save_from_before_the_package_loads_and_replays_to_its_digests,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_known_truths.py,21227,_foreign_socket,wait:connect,"websockets.connect(url, open_timeout=30, **kw)"
+tests/test_known_truths.py,21228,_foreign_socket,wait:wait_for,"asyncio.wait_for(ws.recv(), 30)"
+tests/test_known_truths.py,21894,_raw_request,wait:create_connection,"socket.create_connection(('127.0.0.1', port), timeout=60)"
+tests/test_known_truths.py,22615,test_truth_7_412_a_box_of_the_files_words_cannot_hold_the_server_and_keeps_the_ports,clock:monotonic,time.monotonic()
+tests/test_known_truths.py,22621,test_truth_7_412_a_box_of_the_files_words_cannot_hold_the_server_and_keeps_the_ports,clock:monotonic,time.monotonic()
+tests/test_local_runner.py,422,finished,wait:join,got['thread'].join(timeout=seconds)
+tests/test_local_runner.py,451,test_the_runner_asks_consent_through_the_game_then_keeps_watch_for_a_few_glasses,wait:wait_for,game.wait_for(game.floor_is_the_games(0))
+tests/test_local_runner.py,454,test_the_runner_asks_consent_through_the_game_then_keeps_watch_for_a_few_glasses,wait:wait_for,game.wait_for(game.floor_is_the_games(1))
+tests/test_local_runner.py,456,test_the_runner_asks_consent_through_the_game_then_keeps_watch_for_a_few_glasses,wait:wait_for,game.wait_for(game.floor_is_the_games(2))
+tests/test_local_runner.py,459,test_the_runner_asks_consent_through_the_game_then_keeps_watch_for_a_few_glasses,wait:wait_for,game.wait_for(game.floor_is_the_games(3))
+tests/test_local_runner.py,513,test_a_second_run_with_the_same_weights_is_not_asked_again,wait:wait_for,game.wait_for(game.floor_is_the_games(0))
+tests/test_local_runner.py,642,test_a_timed_out_request_leaves_the_turn_open_and_the_runner_asks_again,wait:wait_for,game.wait_for(lambda: any((e.kind == 'agent.said' for e in game.world.log)))
+tests/test_local_runner.py,645,test_a_timed_out_request_leaves_the_turn_open_and_the_runner_asks_again,wait:join,t.join(timeout=15)
+tests/test_local_runner.py,822,test_a_shelved_book_is_its_line_in_the_runners_next_request,wait:wait_for,game.wait_for(game.floor_is_the_games(1))
+tests/test_local_runner.py,824,test_a_shelved_book_is_its_line_in_the_runners_next_request,wait:wait_for,game.wait_for(game.floor_is_the_games(3))
+tests/test_local_runner.py,1093,test_a_reply_cut_off_twice_ends_the_turn_with_nothing_done_and_the_journal_says_so,wait:wait_for,game.wait_for(game.floor_is_the_games(0))
+tests/test_local_runner.py,1109,test_a_reply_cut_off_twice_ends_the_turn_with_nothing_done_and_the_journal_says_so,wait:wait_for,game.wait_for(game.floor_is_the_games(1))
+tests/test_local_runner.py,378,wait_for,clock:monotonic,time.monotonic()
+tests/test_local_runner.py,379,wait_for,clock:monotonic,time.monotonic()
+tests/test_local_runner.py,383,wait_for,wait:sleep,time.sleep(0.02)
+tests/test_mcp_server.py,442,test_a_say_that_waits_in_vain_returns_the_sentence_and_never_hangs,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,444,test_a_say_that_waits_in_vain_returns_the_sentence_and_never_hangs,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,478,test_the_captain_asks_from_the_game_and_the_answer_is_heard,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,479,test_the_captain_asks_from_the_game_and_the_answer_is_heard,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,486,test_the_captain_asks_from_the_game_and_the_answer_is_heard,wait:sleep,time.sleep(0.02)
+tests/test_mcp_server.py,639,ask_later,wait:sleep,time.sleep(after)
+tests/test_mcp_server.py,664,test_a_call_the_client_cuts_off_loses_no_turn_and_the_model_sees_it_once,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,665,test_a_call_the_client_cuts_off_loses_no_turn_and_the_model_sees_it_once,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,666,test_a_call_the_client_cuts_off_loses_no_turn_and_the_model_sees_it_once,wait:sleep,anyio.sleep(0.05)
+tests/test_mcp_server.py,729,test_a_wait_cut_off_with_no_turn_in_it_is_only_noted_and_the_next_call_runs,wait:sleep,time.sleep(0.3)
+tests/test_mcp_server.py,731,test_a_wait_cut_off_with_no_turn_in_it_is_only_noted_and_the_next_call_runs,wait:join,t.join(timeout=5)
+tests/test_mcp_server.py,909,test_a_read_beside_a_held_call_is_answered_at_once,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,908,test_a_read_beside_a_held_call_is_answered_at_once,wait:sleep,anyio.sleep(0.6)
+tests/test_mcp_server.py,911,test_a_read_beside_a_held_call_is_answered_at_once,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,937,test_a_held_call_sends_progress_until_the_turn_opens,wait:sleep,time.sleep(1.5)
+tests/test_mcp_server.py,1018,test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,1020,test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port,wait:sleep,time.sleep(0.05)
+tests/test_mcp_server.py,1068,test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port,wait:join,runner.join(timeout=10)
+tests/test_mcp_server.py,1019,test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,1040,test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,1041,test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,1048,test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port,wait:sleep,time.sleep(0.05)
+tests/test_mcp_server.py,1060,test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,1061,test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,1065,test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port,wait:sleep,time.sleep(0.05)
+tests/test_mcp_server.py,1221,test_the_bridges_wait_adapts_when_the_client_cuts_a_waiting_call_short,wait:join,t.join(timeout=5)
+tests/test_mcp_server.py,1215,test_the_bridges_wait_adapts_when_the_client_cuts_a_waiting_call_short,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,1217,test_the_bridges_wait_adapts_when_the_client_cuts_a_waiting_call_short,wait:sleep,time.sleep(0.02)
+tests/test_mcp_server.py,1216,test_the_bridges_wait_adapts_when_the_client_cuts_a_waiting_call_short,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,1219,test_the_bridges_wait_adapts_when_the_client_cuts_a_waiting_call_short,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,102,advance_when_the_floor_is_the_games,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,103,advance_when_the_floor_is_the_games,clock:monotonic,time.monotonic()
+tests/test_mcp_server.py,114,advance_when_the_floor_is_the_games,wait:sleep,time.sleep(0.02)
+tests/test_pictures.py,159,page,wait:launch,"pw.chromium.launch(headless=True, executable_path=chromium_path())"
+tests/test_pictures.py,168,page,wait:wait_for_timeout,pg.wait_for_timeout(500)
+tests/test_pictures.py,293,test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_says_what_it_saw,wait:join,t.join(timeout=30)
+tests/test_pictures.py,288,test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_says_what_it_saw,wait:wait_for,game.wait_for(lambda: game.harness is not None and game.harness.agent.standing_by)
+tests/test_pictures.py,395,test_the_mcp_bridge_returns_the_chart_and_the_ships_view_as_images_that_are_not_blank,wait:join,t.join(timeout=90)
+tests/test_pictures.py,105,__init__,unbounded-while,not self.server.started
+tests/test_pictures.py,104,__init__,clock:monotonic,time.monotonic()
+tests/test_pictures.py,108,__init__,wait:sleep,time.sleep(0.05)
+tests/test_pictures.py,106,__init__,clock:monotonic,time.monotonic()
+tests/test_pictures.py,113,close,wait:join,self.thread.join(timeout=10)
+tests/test_pictures.py,120,wait_for,clock:monotonic,time.monotonic()
+tests/test_pictures.py,121,wait_for,clock:monotonic,time.monotonic()
+tests/test_pictures.py,125,wait_for,wait:sleep,time.sleep(0.05)
+tests/test_replay.py,311,test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings,clock:perf_counter,time.perf_counter()
+tests/test_replay.py,313,test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings,clock:perf_counter,time.perf_counter()
+tests/test_replay.py,616,_stood_down_by_the_door,unbounded-while,h.open_sample is None
+tests/test_rig_classing.py,455,_root,unbounded-while,s.get('on') or s.get('steps_on')
+tests/test_server.py,742,test_the_marks_are_laid_listed_and_rubbed_out,unbounded-while,pushed['type'] != 'marks'
+tests/test_strain.py,289,test_mean_time_to_failure_matches_the_rule,unbounded-while,not mast.wrecked
+tests/test_strain.py,303,test_the_ship_rng_stream_is_used_when_present,unbounded-while,not mast.wrecked
+tests/test_studding.py,252,test_setting_studding_sails_on_a_wind_is_not_refused,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_studding.py,350,test_the_ringtail_boom_is_never_fouled_by_a_brace,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"
+tests/test_view_geometry.py,8627,_own_lower_mast,unbounded-while,spars[sid].get('parent')
