@@ -230,7 +230,9 @@ def collect_shard(index: int, total: int) -> set[str]:
         capture_output=True,
         text=True,
     )
-    return {ln.strip() for ln in out.stdout.splitlines() if "::" in ln and " " not in ln.strip()}
+    return {
+        ln.rstrip("\n") for ln in out.stdout.splitlines() if ln.startswith("tests/") and "::" in ln
+    }
 
 
 def cmd_inventory(args) -> None:
