@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 11:29 UTC (FAULT 38's LIST BEFORE THE CUT ACCEPTED AS READ: the rule as the engine reads it; the frigate and the corvette at Falmouth move, declared; the deep roads moved by the rule; the words of each refusal in the report; cut when c36e0002 is decided). Nudge number: 129.
+Latest note: 2026-11-29, 12:21 UTC (THE DIANA'S READER HAS PASSED c7456bfb; her cloud run follows c36e0002; the 12 kn trap is real on the reader's road, given in words in the note, and `keep her full and by` is its way out; her "not reproduced" line to be corrected in the next ships' hash that touches the notes, not in a new hash of hers). Nudge number: 130.
