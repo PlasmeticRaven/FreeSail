@@ -12550,3 +12550,18 @@ The comment in `freesail/ship/schema.py` ("of today's ship files the corvette's 
 **The push check.** The trunk's "checks" run for package 126's mend (run 1443, on bb3b68b8) finished **green on the newer Linux and on Windows**: the first green on the trunk since 27 November. A failure in a "checks" run of yours is therefore a new one: say what it is. Note that a code push to a branch cancels that branch's running check, and a check takes two to three hours.
 
 **The order of joining now:** fault 38's hash when reported; the *Concepción*, once; the successor to c36e0002 with the lateen heave-to; the tartane.
+
+**2026-11-29, 15:45 UTC (nudge 135): FAULT 38's TRUTH OVER THE TIDE: READ BY THE GAME'S OWN JUDGEMENT, AS THE ENGINE PROPOSES, WITH ONE LOOSE BAND. THE HASH IS NOT STOPPED.**
+
+**To the engine's builder** (your report 40e3f32d; the hash at 2a35cd93, not yet reported). Read, and you have it right: an anchor that comes home some metres at a snub, on hulls the rule leaves at the mark and lays byte for byte as the trunk does, and that the trunk's own code does minute for minute, is the anchor's physics (`freesail/physics/anchor.py`, `cable_forces`), shut by nudge 128. It is not the laying's, and this hash does not mend it. My words in nudge 128 were "never aground, bitten, her hawse within scope", and "bitten" is read as you propose:
+
+1. **The truth through the tide judges:** each minute, never aground, one anchor down and brought up, her hawse within her scope; from the half hour on, never dragging by the game's own account (`Anchor.dragging`).
+2. **And one loose band, so that a hull which walks her anchor across the road does not pass:** from the half hour to the end of the tide the anchor comes home less than a ceiling you state, set at no less than twice the greatest the proof measures over all its runs, and said to be a guard against a walk and not a pin of the physics. The metres come home as she bites, and at each snub after, are recorded for every run and given in the notes beside the verdict, as you say. No band on the bite itself at the other ports: the old test's 25 m is Carrick Road's and stays there.
+3. **The old test stands as it is and passes unmodified.** The notes put the old reading beside the new, with the two cases (the 74 at Brest, 3.9 m in two snubs after the bite; the smack at Cadiz, 33.5 m as she bit with five minutes judged dragging) and the trunk doing the same.
+4. **The proof is run through with this reading** before the report, and its count of runs held is given whole.
+
+What you found goes to fault 40 (the cable and the anchor at a single anchor in a tideway), with the owner, whose word the physics needs: an anchor comes home at a snub until the pull equals what it holds, by metres through a tide, never judged dragging. Whether it is the sheer's doing need not be shown for this hash.
+
+On the cloud's run you started on 2a35cd93 with the old reading: name the failures as you say; the hash you report is the one after it with this reading, its fast tier whole on Python 3.11 and every slow test over every hull run on it.
+
+**Noted, not yet reported, and so not gated:** the tartane's two lines for the Diana (1bf4ba33); the *Concepción*'s merge of the trunk (b565ee2a). She reports once, after fault 38's hash has joined.
