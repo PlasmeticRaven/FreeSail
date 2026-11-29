@@ -7482,6 +7482,12 @@ def _sail_mark(ship: Ship, sail: Sail) -> tuple[Any, ...]:
     )
 
 
+def cast_holds(ship: Ship, sail_id: str) -> bool:
+    """Whether her cast (`tend_lateen_cast`) holds this sail now."""
+    cast = ship.extra.get(LATEEN_CAST)
+    return isinstance(cast, dict) and sail_id in cast["sheets"]
+
+
 def cast_marks(ship: Ship) -> dict[str, Any] | None:
     """Her helm, and each sail her cast holds as an order given in the cast finds it
     (`leave_off_for_an_order`); None where her head is not being cast."""
@@ -7521,8 +7527,13 @@ def leave_off_for_an_order(
     answered and the cast kept the helm; `haul aft the mizen sheet` was answered as done, and
     at 491 s the cast put the mizen back to its trim from before the cast. The words, said
     before the order's own answer: "Left off casting her head; the jib and the fore staysail as
-    before she was cast." Empty, touching nothing, where the order touched neither, or the cast
-    is gone (left off by the work the order began, `leave_off_lateen_cast`)."""
+    before she was cast." A sail the order worked is its as the order left it; where the cast
+    had it aback and it is aback still, nobody is left to shift its weather sheet, and the
+    words say so with the order that draws it (the lead's nudge 132, item 2: `ease the jib
+    halyard` given in a cast left the jib aback for good, unsaid): "...; the jib is left aback,
+    and 'let draw the jib' lets it draw." Empty, touching nothing, where the order touched
+    neither, or the cast is gone (left off by the work the order began,
+    `leave_off_lateen_cast`)."""
     cast = ship.extra.get(LATEEN_CAST)
     after = cast_marks(ship)
     if before is None or after is None or not isinstance(cast, dict):
@@ -7542,9 +7553,15 @@ def leave_off_for_an_order(
         ship.dyn.helm_mode = HelmMode.HEADING
         ship.dyn.target_heading = float(cast["course"])
         ship.dyn.target_rudder = 0.0
+    words = ["Left off casting her head"]
     if given:
-        return f"Left off casting her head; {names_of_sails(ship, given)} as before she was cast."
-    return "Left off casting her head."
+        words.append(f"{names_of_sails(ship, given)} as before she was cast")
+    for i in ship.sails:
+        sl = ship.sails[i]
+        if i in ordered and sl.is_set and yard_trim.read_sheet(ship, sl).held_to_windward:
+            name = names_of_sails(ship, [sl])
+            words.append(f"{name} is left aback, and 'let draw {name}' lets it draw")
+    return "; ".join(words) + "."
 
 
 def leave_off_lateen_cast(ship: Ship, runner: Any) -> bool:

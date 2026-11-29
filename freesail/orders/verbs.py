@@ -2100,11 +2100,13 @@ def _pick_sheets(
 ) -> list[Line]:
     """Of a fore-and-aft sail's pair of sheets named without a side (package 32e), the
     one the order means: the lee sheet (the working one), the weather sheet 'to
-    windward', and for 'let go' whichever is belayed. Eased or checked, the one belayed where
-    one only is, the sheet that holds her: the weather sheet of a head sail held aback (the
-    reader's finding on 06b65dd: `ease the jib sheet`, the jib held aback in a cast, was refused
-    "The larboard jib sheet is already eased right off", the lee sheet's state and not why).
-    Other lines pass as they are."""
+    windward', and for 'let go' whichever is belayed. Eased or checked on a sail her cast holds
+    (`scripts.cast_holds`), the one belayed where one only is, the sheet that holds it: the
+    weather sheet of a head sail held aback in the cast (the reader's finding on 06b65dd: `ease
+    the jib sheet`, the jib held aback in a cast, was refused "The larboard jib sheet is already
+    eased right off", the lee sheet's state and not why). On every other sail, as before: the
+    lee sheet (the lead's nudge 132; the general case is fault 42's). Other lines pass as they
+    are."""
     out: list[Line] = []
     pairs: dict[str, list[Line]] = {}
     for ln in lines:
@@ -2126,7 +2128,7 @@ def _pick_sheets(
             out.extend(belayed or pair)
         else:
             belayed = [ln for ln in pair if ln.state is LineState.BELAYED]
-            if verb in ("ease", "check") and len(belayed) == 1:
+            if verb in ("ease", "check") and len(belayed) == 1 and scripts.cast_holds(ship, sid):
                 out.append(belayed[0])
                 continue
             chosen = yard_trim.working_sheet(ship, sail, None)

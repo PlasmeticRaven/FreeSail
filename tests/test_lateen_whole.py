@@ -4164,9 +4164,10 @@ def test_a_head_sheet_eased_with_the_sail_held_aback_eases_the_sheet_that_holds_
 ):
     """The reader's finding on 06b65dd: `ease the jib sheet`, the jib held aback by the cast, was
     refused "The larboard jib sheet is already eased right off.", the lee sheet's state and not
-    why. Named without a side, an eased or checked sheet of a pair is the one belayed where one
-    only is: the weather sheet holding her. Eased a fathom, the jib still aback, and the cast left
-    off for it; the lee sheet still free."""
+    why. Named without a side, an eased or checked sheet of a pair her cast holds is the one
+    belayed where one only is: the weather sheet holding her. Eased a fathom, the jib still aback,
+    and the cast left off for it, saying so and what draws her (the lead's nudge 132, item 2); the
+    lee sheet still free."""
     world = _from(cast_twenty_seconds_in)
     ship = world.ship
     weather, lee = ship.lines["jib.sheet.starboard"], ship.lines["jib.sheet.larboard"]
@@ -4174,12 +4175,88 @@ def test_a_head_sheet_eased_with_the_sail_held_aback_eases_the_sheet_that_holds_
     reply = world.submit("ease the jib sheet")
     assert reply.kind == "line.eased"
     assert reply.text == (
-        "Left off casting her head; the foresail and the mizen as before she was cast. Eased the "
-        "starboard jib sheet; the jib now 39° off the centreline; aback."
+        "Left off casting her head; the foresail and the mizen as before she was cast; the jib is "
+        "left aback, and 'let draw the jib' lets it draw. Eased the starboard jib sheet; the jib "
+        "now 39° off the centreline; aback."
     )
     assert weather.hauled < 1.0 and weather.state is LineState.BELAYED
     assert lee.state is LineState.FREE
     assert yard_trim.read_sheet(ship, ship.sails["jib"]).held_to_windward
+
+
+# The halyard and sheet orders on the sails the probe's cast holds (the fore staysail, the jib and
+# the mizzen lateen), each by its name (the lead's nudge 132, item 2), and the lead's four
+CAST_HELD_ORDERS = tuple(
+    dict.fromkeys(
+        (
+            "ease the jib halyard",
+            "ease the foresail halyard",
+            "ease the jib sheet",
+            "check the jib sheet",
+            *(
+                o
+                for o in CAST_ORDERS
+                if ("halyard" in o or "sheet" in o or "jeers" in o)
+                and (
+                    any(n in o for n in ("fore staysail", "mizzen lateen", "mizen"))
+                    or ("jib" in o and "storm jib" not in o)
+                )
+            ),
+        )
+    )
+)
+
+
+@pytest.mark.parametrize("words", CAST_HELD_ORDERS)
+def test_truth_a_sail_her_cast_held_left_aback_by_an_order_is_said_with_the_order_that_draws_it(
+    cast_twenty_seconds_in, words
+):
+    """The lead's nudge 132, item 2: a halyard or sheet order on a sail the cast holds left that
+    sail aback for good, the cast left off for the order and nobody to shift its weather sheet.
+    Now, the cast left off, every sail it held that is aback is said so, with the order that
+    draws it ('let draw the jib'), and that order draws it; a sail not aback is not said so. An
+    order refused, or one that touches neither her helm nor a sail the cast holds, leaves the
+    cast as it was and says nothing of it."""
+    world = _from(cast_twenty_seconds_in)
+    ship = world.ship
+    held = list(ship.extra[scripts.LATEEN_CAST]["sheets"])
+    assert set(held) == {"fore.staysail", "jib", "mizzen.lateen"}, held
+    reply = world.submit(words)
+    if scripts.LATEEN_CAST in ship.extra:
+        assert "left aback" not in reply.text and "Left off casting" not in reply.text
+        return
+    assert reply.text.startswith("Left off casting her head"), reply.text
+    aback = []
+    for sid in held:
+        sail = ship.sails[sid]
+        name = scripts.names_of_sails(ship, [sail])
+        said = f"{name} is left aback, and 'let draw {name}' lets it draw" in reply.text
+        is_aback = sail.is_set and yard_trim.read_sheet(ship, sail).held_to_windward
+        assert said == is_aback, (sid, said, is_aback, reply.text)
+        if is_aback:
+            aback.append((sail, name))
+    for sail, name in aback:
+        drawn = world.submit(f"let draw {name}")
+        assert drawn.kind == "line.hauled", drawn.text
+        assert not yard_trim.read_sheet(ship, sail).held_to_windward, name
+
+
+def test_a_sheet_eased_on_a_ship_her_cast_does_not_hold_is_picked_as_before():
+    """The lead's nudge 132, item 1: the belayed sheet is picked for `ease` and `check` only on
+    a sail a cast holds. On the cutter hove to (no cast: today's ships have none), the trunk's
+    answers, word for word: the lee sheet's state."""
+    from tests.test_bellerophon import _hove_to_off_the_lizard
+
+    world = _hove_to_off_the_lizard("data/ships/cutter.yaml")
+    settled = replay.checkpoint_bytes(world)
+    for words in ("ease the foresail sheet", "check the foresail sheet"):
+        world = _from(settled)
+        reply = world.submit(words)
+        assert (reply.kind, reply.text) == (
+            "order.rejected",
+            f"Order not carried out ('{words}'): The starboard fore staysail sheet is already "
+            "eased right off.",
+        ), reply.text
 
 
 def test_a_whole_lateen_hull_is_watched_its_ten_minutes_past_headway_gathered_and_lost(tmp_path):
