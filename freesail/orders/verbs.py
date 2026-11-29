@@ -42,7 +42,13 @@ from freesail import units
 from freesail.crew.model import number_words
 from freesail.evolutions import scripts
 from freesail.evolutions import trim as yard_trim
-from freesail.evolutions.runner import PartyTooSmall, part_name
+from freesail.evolutions.runner import (
+    TAKEN_IN_FIRST,
+    TURN_WAIT,
+    TURN_WAIT_SEVERITY,
+    PartyTooSmall,
+    part_name,
+)
 from freesail.orders import crew as crew_orders
 from freesail.orders import errors, resolve, storm, work
 from freesail.orders.errors import OrderError
@@ -374,18 +380,19 @@ def _sail_evolution(
     failed_ids: list[str] = []
     # a take-in or a furl countermands the setting of its sail in hand or waiting: belayed first,
     # said once; a sail it leaves furled is done, one half set is taken in from where it is
-    countermanded = _countermand_the_set(ship, sails, verb, vocab)
+    countermanded = _countermand_the_set(ship, sails, verb, vocab) or _countermand_the_taking_in(
+        ship, sails, verb, vocab
+    )
     checks = {sail.id: _sail_check(ship, sail, verb, order, mapping, vocab) for sail in sails}
     belayed_words = ""
     if countermanded:
         from freesail.orders.work import _line as belay_line
 
         belayed_words = belay_line("belay", countermanded)
-        done_ids = {
-            b["subject"]
-            for b in countermanded
-            if ship.sails[b["subject"]].state is SailState.FURLED
-        }
+        # done where the belay leaves it as the order would: furled for a take-in or a furl, and
+        # set for a set whose taking-in it countermanded (the lead's nudge 105)
+        done = SailState.SET if verb == "set" else SailState.FURLED
+        done_ids = {b["subject"] for b in countermanded if ship.sails[b["subject"]].state is done}
         sails = [sl for sl in sails if sl.id not in done_ids]
         if not sails or all(checks[sl.id] for sl in sails):
             # nothing left to take in (the rest furled already): the countermand is the order's
@@ -431,12 +438,34 @@ def _sail_evolution(
             p["reefs"] = sail.reefs
         if verb == "reef" and order.modifiers.get("close"):
             p["reefs"] = sail.reef_bands - sail.reefs  # every band still out: close reefed
+        first_words = ""
+        if verb == "set":
+            try:
+                here = frozenset(st["subject"] for st in started)
+                first, first_words = _taken_in_first(ship, sail, vocab, skip, group, here)
+            except OrderError as e:
+                failed.append(str(e))
+                failed_ids.append(sail.id)
+                continue
+            if first:
+                p[TAKEN_IN_FIRST] = first
+        # its wait kept from the runner's line only where a sail is taken in first and the wait is
+        # said below; every other sail order begins its work by the call it always made, so that a
+        # runner of the old form (`start(ship, evolution, subject, params)`) still serves it
+        kept = {"say_wait": False} if first_words else {}
         try:
-            texts.append(unsaid(runner, runner.start(ship, evo, sail.id, p)))
+            line = runner.start(ship, evo, sail.id, p, **kept)
         except OrderError as e:
             failed.append(_refused(resolve.the(ship, sail.id), e))
             failed_ids.append(sail.id)
             continue
+        if first_words:
+            # its wait said in its own words, at the order and once: what is taken in first and
+            # why (the runner's "will follow" line names the work and not the why)
+            mark = {TURN_WAIT: True}
+            ship.note(TURN_WAIT_SEVERITY, "evolution.waiting", first_words, sail.id, mark)
+            line = ""
+        texts.append(unsaid(runner, line))
         started.append({"evolution": evo, "subject": sail.id, "params": p})
     _settle_call(ship, call, bool(started))
 
@@ -549,6 +578,76 @@ def _countermand_said(
     return "evolution.started", not_done.strip(), data
 
 
+def _taken_in_first(
+    ship: Ship,
+    sail: Sail,
+    vocab: Vocabulary,
+    skip: frozenset[str] = frozenset(),
+    group: str | None = None,
+    here: frozenset[str] = frozenset(),
+) -> tuple[list[str], str]:
+    """The sails that do not stand on her mast with the sail to be set and are standing, or being
+    set, now (`scripts.stands_apart`: the tartane's tréou and her great lateen, Forfait 1788
+    p. 124; the lead's nudge 90): each taken in first, by its own take-in order, its setting
+    countermanded where it is going up, and the set to wait behind it (`TAKEN_IN_FIRST`). Returns
+    their ids and the set's one wait line, said at the order ("The mainsail taken in first, for
+    the tréou does not stand with it on her mast; the tréou is set when it is in."). Refused,
+    with the way out, where one cannot be taken in;
+    and where the same order sets it, by an earlier line of its group (`skip`) or as an earlier
+    sail of its own (`here`): the first named stands, so that `all sail` keeps the great lateen
+    and does not set the tréou, however her file's groups list them (her builder's)."""
+    from freesail.orders.grammar import parse
+
+    runner = ship.extra.get("evolutions")
+    sets = set(vocab.evolutions.get("set", {}).values())
+    going_up = {i.subject_id for i in getattr(runner, "instances", None) or () if i.evo.id in sets}
+    others = [
+        sl
+        for sl in scripts.stands_apart(ship, sail)
+        if sl.state in scripts.STANDING_STATES or sl.id in going_up
+    ]
+    if not others:
+        return [], ""
+    name = f"the {part_name(ship, sail.id)}"  # as the runner's lines name it
+    ids: list[str] = []
+    said: list[str] = []
+    for other in others:
+        theirs = f"the {part_name(ship, other.id)}"
+        if (group is not None and other.id in skip) or other.id in here:
+            raise OrderError(f"{name}: it does not stand with {theirs} on her mast")
+        try:
+            kind, text, data = _sail_evolution(
+                ship, parse(ship, f"take in {other.id}", vocab), vocab
+            )
+        except OrderError as e:
+            # the way out is the take-in's own refusal's (a wreck cut away, the spar shifted)
+            why = str(e).rstrip(".")
+            why = why[:1].lower() + why[1:] if why.startswith(("The ", "A ")) else why
+            raise OrderError(
+                f"{name} does not stand with {theirs} on her mast, and {theirs} cannot be taken "
+                f"in: {why}; then set {name}"
+            ) from None
+        if kind == "work.belayed":
+            # its setting belayed before any of it was loosed: nothing to take in, the belay its
+            # whole work, said as its own line, and nothing to wait for; the belay's words alone,
+            # not the take-in's "Not done: ... there is nothing to take in." (nudge 107)
+            from freesail.orders.work import _line as belay_line
+
+            words = belay_line("belay", data["belayed"])
+            ship.note("notable", "work.belayed", words, other.id, {"belayed": data["belayed"]})
+            continue
+        ids.append(other.id)
+        said.append(theirs)
+    if not said:
+        return [], ""
+    first = errors.join_names(said, "and")
+    it, is_in = ("it", "it is") if len(said) == 1 else ("them", "they are")
+    return ids, (
+        f"{first[0].upper()}{first[1:]} taken in first, for {name} does not stand with {it} on "
+        f"her mast; {name} is set when {is_in} in."
+    )
+
+
 def _countermand_the_set(
     ship: Ship, sails: list[Sail], verb: str, vocab: Vocabulary
 ) -> list[dict[str, Any]]:
@@ -571,6 +670,31 @@ def _countermand_the_set(
     if not setting:
         return []
     return runner.belay(ship, setting)
+
+
+def _countermand_the_taking_in(
+    ship: Ship, sails: list[Sail], verb: str, vocab: Vocabulary
+) -> list[dict[str, Any]]:
+    """A set given while its sail is being taken in for a set waiting behind it (a sail that does
+    not stand with it on her mast, `TAKEN_IN_FIRST`: the tartane's great lateen brailed up for her
+    tréou) belays that taking-in, as a take-in countermands a setting (`_countermand_the_set`):
+    the later order countermands the earlier, the sail left as the belay leaves it, and the set
+    behind it is belayed in its turn (`Runner._set_not_wanted`). The lead's nudge 105, item 4:
+    before, it was refused, "The main lateen is already set.", the brails went on and the tréou
+    went up. A set given while any other taking-in is in hand is refused as it always was."""
+    if verb != "set":
+        return []
+    runner = ship.extra.get("evolutions")
+    instances = list(getattr(runner, "instances", None) or [])
+    behind = {sid for i in instances for sid in (i.params.get(TAKEN_IN_FIRST) or ())}
+    if not behind:
+        return []
+    takes = set(vocab.evolutions.get("take in", {}).values())
+    ids = {sl.id for sl in sails} & behind
+    taking = [i for i in instances if i.evo.id in takes and i.subject_id in ids]
+    if not taking:
+        return []
+    return runner.belay(ship, taking)
 
 
 def _sail_check(
@@ -2036,7 +2160,12 @@ def _work_sheet(
         weather = "larboard" if lee == "starboard" else "starboard"
         if sheet_to == "weather":
             line.held_side = weather
-        elif sheet_to == "lee" or not hauling:
+        elif sheet_to == "lee":
+            line.held_side = lee if yard_trim.keeps_its_side(sail) else None
+        elif not hauling and not yard_trim.keeps_its_side(sail):
+            # eased, a whole lateen's sheet keeps the side it is drawn to, as its trim does
+            # (package 90, A1d; the lead's nudge 108): cleared, its cloth was read on its yard's
+            # side, on the bad hand to windward of its mast, and she was held aback
             line.held_side = None
     else:
         # of a pair, the sheet worked is the one that holds the sail: the other runs

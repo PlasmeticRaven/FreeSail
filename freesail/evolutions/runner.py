@@ -108,11 +108,14 @@ from freesail.evolutions.scripts import (
     _world_of,
     helm_lost,
     helm_words,
+    is_whole_lateen,
     keep_full_and_by,
     keep_lying_to,
     lateen_party,
     lateen_take_in_waits,
+    leave_off_lateen_cast,
     lying_to_hands_off,
+    tend_lateen_cast,
     watch_filled_away,
 )
 from freesail.ship.graph import Ship
@@ -280,6 +283,12 @@ TURN_WAIT = "turn_wait"
 # and the mark such a box carries (`Runner._box_not_wanted`; the lead's ruling at nudge 86).
 COMING_TO = ("heave_to", "lie_a_try")
 BOX_BEHIND_COMING_TO = "box_behind_coming_to"
+# The sails a set waits to see taken in first, by id, in its params: those that do not stand on
+# her mast with the sail it sets (`scripts.stands_apart`; the lead's nudge 90).
+TAKEN_IN_FIRST = "taken_in_first"
+# The evolutions a whole lateen's work calls all hands for where the watch is too few to begin it
+# (`Runner._crew_line_of`; the lead's nudge 108): its set, as the settee's four files say.
+WHOLE_LATEEN_TOO_FEW = frozenset({"set_lateen"})
 # The groups of the orders being given whose wait for their turn is said already, by (the order,
 # the group), with the works they wait behind and the note that says it (`Runner._group_turn_wait`);
 # in the runner's `__dict__` from the order to the next tick only.
@@ -492,7 +501,7 @@ class Runner:
         inst.holds = self._holds(ship, inst)
         if self._crew(ship) is not None:
             try:
-                inst.want = hands.CrewRequest.from_mapping(self._crew_line(ship, evo))
+                inst.want = hands.CrewRequest.from_mapping(self._crew_line_of(ship, inst))
             except hands.CrewRequestError as e:
                 raise OrderError(f"{evolution_id}: {e}") from None
             self._check_party(ship, inst)
@@ -629,6 +638,8 @@ class Runner:
             # a merchantman's master or mate off work that counts them no longer (ruling 11)
             self._posts_off_the_work(ship, crew)
             self._top_up_all_hands(crew)
+        # a whole lateen hull's cast left off for work given and waiting, before any is ticked
+        leave_off_lateen_cast(ship, self)
         for inst in list(self.instances):
             if inst.waiting or inst.paused:
                 continue
@@ -644,6 +655,8 @@ class Runner:
         keep_full_and_by(ship, self, dt)
         # filled away, her way watched and said once: gathered, or lost again (package 127)
         watch_filled_away(ship, self, dt)
+        # a whole lateen hull that will not pay off, her head cast by her watch (package 90)
+        tend_lateen_cast(ship, self, dt)
         # the true wind's mean as the deck has it, for `shorten sail`'s storm line; and a
         # storm staysail being bent, set when it is (package 37p, `orders.storm`)
         ship.extra["true_wind_kn"] = units.ms_to_knots(float(getattr(wind, "base_speed", 0.0)))
@@ -651,6 +664,11 @@ class Runner:
             from freesail.orders.storm import keep_storm_canvas
 
             keep_storm_canvas(ship)
+        if "jibs_kept" in ship.extra:
+            # a jib `shorten sail` left on her, forgotten once it is in (package 125, D)
+            from freesail.orders.storm import forget_kept_jibs
+
+            forget_kept_jibs(ship)
         if "course_pending" in ship.extra:
             # a course across the wind held for want of way, given when she has it (37m)
             from freesail.orders.navigation import keep_course_pending
@@ -1108,6 +1126,9 @@ class Runner:
 
     def _holds(self, ship: Ship, inst: Instance) -> set[str]:
         held = {inst.subject_id}
+        # a sail set after one that does not stand with it is taken in (`orders.verbs`, the
+        # lead's nudge 90): it holds that sail too, so that it waits behind its taking-in
+        held |= set(inst.params.get(TAKEN_IN_FIRST) or ())
         if inst.script is not None:
             held |= inst.script.holds()
             if not getattr(inst.script, "holds_subject", True):
@@ -1170,6 +1191,9 @@ class Runner:
         """Begin an instance whose parts are free. With a crew, it must get its hands
         first; without enough it waits for them and this returns False."""
         crew = self._crew(ship)
+        # a whole lateen hull's cast left off before the work's first step: it finds her sheets
+        # and helm as the fill away left them, and sets its own (package 90, the lead's nudge 107)
+        leave_off_lateen_cast(ship, self)
         if crew is not None and inst.evo.id in HELM_MANOEUVRES:
             # a manoeuvre takes the helm and the sheets from the watch that tended her
             # lying to, and its hands with them (package 37f)
@@ -1318,6 +1342,8 @@ class Runner:
         # Start waiting evolutions in the order they were given, when free.
         crew = self._crew(ship)
         for inst in sorted(self.instances, key=lambda i: i.order):
+            if inst not in self.instances:
+                continue  # belayed with its twin this tick (`_set_not_wanted`)
             if inst.paused and crew is not None:
                 self._try_resume(ship, inst, crew)
                 continue
@@ -1356,6 +1382,12 @@ class Runner:
                     inst.lateen_wait_said = True
                     words = LATEEN_ABACK_WAITS_WORDS.format(sail=part_name(ship, inst.subject_id))
                     ship.note(TURN_WAIT_SEVERITY, "evolution.waiting", words, inst.subject_id)
+                continue
+            standing = self._standing_still(ship, inst)
+            if standing:
+                # a set waiting for a sail that does not stand with it to be taken in, its turn
+                # come with that sail standing still or going up again (the lead's nudge 105)
+                self._set_not_wanted(ship, inst, standing)
                 continue
             reason = self._failing_condition(ship, inst, inst.evo.preconditions + inst.evo.requires)
             if reason is not None:
@@ -1523,6 +1555,75 @@ class Runner:
         are piped down as that end would have piped them."""
         belayed = self.belay(ship, [inst])
         words = f"Belayed {self._doing(inst)}: she is hove to."
+        ship.note("notable", "work.belayed", words, inst.subject_id, {"belayed": belayed})
+        inst.held_up = inst.held_up or self._want(inst).all_hands
+        self._after_all_hands(ship, inst)
+
+    def _standing_still(self, ship: Ship, inst: Instance) -> list[Sail]:
+        """The sails a set waits to see taken in first (`TAKEN_IN_FIRST`: those that do not stand
+        on her mast with the sail it sets, `scripts.stands_apart`) that stand still when its turn
+        comes: set, loosed or sheeted, or with a set of their own in hand (the lead's nudge 105),
+        as the order reads them (`verbs._taken_in_first`). One standing gone with its yard carried
+        away, its wreck hanging, cannot be taken in, as the order refuses it; one in its gear, or
+        whose wreck is cut away, does not stand, wreck or none (nudge 107: the great yard carried
+        away as it was brailed up, "Took in the mainsail; brailed up to its yard." and, in the
+        same second, the tréou's set belayed as though the mainsail could not be taken in). Read
+        when its turn comes, not only at the order: a taking-in belayed let the set begin beside
+        the sail it was to wait for, the tartane probe under her tréou and her great lateen both.
+        Empty for every other piece of work, and on every ship with no such sail."""
+        first = inst.params.get(TAKEN_IN_FIRST)
+        if not first:
+            return []
+        from freesail.evolutions.scripts import STANDING_STATES, wreck_root
+
+        going_up = {i.subject_id for i in self.instances if i is not inst and i.evo.verb == "set"}
+        out = []
+        for sid in first:
+            sl = ship.sails.get(sid)
+            if sl is None or (sl.wrecked and wreck_root(ship, sl) is None):
+                continue  # gone, its wreck cut away
+            if sl.state in STANDING_STATES or sid in going_up:
+                out.append(sl)
+        return out
+
+    def _set_not_wanted(self, ship: Ship, inst: Instance, standing: list[Sail]) -> None:
+        """A set whose turn has come with a sail it does not stand with still standing (the
+        lead's nudge 105): belayed, and said so, the hands piped down as its end would have piped
+        them, as a box given while she came to is (`_box_not_wanted`). "Belayed setting the main
+        treou: the mainsail stands, and the main treou does not stand with it on her mast."; one
+        standing with its wreck hanging, the way out as the order gives it. The words are
+        JUDGEMENT."""
+        from freesail.evolutions.scripts import wreck_root
+
+        # the same set given twice waits twice: belayed together, in one line (nudge 107)
+        twins = [
+            i
+            for i in self.instances
+            if i is not inst
+            and i.waiting
+            and i.evo.id == inst.evo.id
+            and i.subject_id == inst.subject_id
+            and i.params.get(TAKEN_IN_FIRST)
+        ]
+        belayed = self.belay(ship, [inst, *twins])
+        one = len(standing) == 1
+        names = " and ".join(f"the {part_name(ship, sl.id)}" for sl in standing)
+        own = f"the {part_name(ship, inst.subject_id)}"
+        wrecked = [sl for sl in standing if sl.wrecked]
+        if wrecked:
+            # in the order's own refusal's words, with the way out (`verbs._taken_in_first`)
+            name, spar = f"the {part_name(ship, wrecked[0].id)}", wreck_root(ship, wrecked[0])
+            yard = f"the {part_name(ship, spar.id)}" if spar is not None else "its yard"
+            words = (
+                f"Belayed {self._doing(inst)}: {own} does not stand with {name} on her mast, and "
+                f"{name} cannot be taken in: it went with {yard} when it carried away; cut away "
+                f"the wreck, then shift {yard} for a spare."
+            )
+        else:
+            words = (
+                f"Belayed {self._doing(inst)}: {names} {'stands' if one else 'stand'}, and {own} "
+                f"does not stand with {'it' if one else 'them'} on her mast."
+            )
         ship.note("notable", "work.belayed", words, inst.subject_id, {"belayed": belayed})
         inst.held_up = inst.held_up or self._want(inst).all_hands
         self._after_all_hands(ship, inst)
@@ -1733,8 +1834,25 @@ class Runner:
 
     def _want(self, inst: Instance) -> hands.CrewRequest:
         if inst.want is None:
-            inst.want = hands.CrewRequest.from_mapping(self._crew_line(self.ship, inst.evo))
+            inst.want = hands.CrewRequest.from_mapping(self._crew_line_of(self.ship, inst))
         return inst.want
+
+    def _crew_line_of(self, ship: Ship, inst: Instance) -> dict[str, Any]:
+        """The crew line of this piece of work (`_crew_line`): a whole lateen's set calls all
+        hands where the watch on deck is too few to begin it, as a settee's does (`too_few: all
+        hands`, the lead's ruling (1) of 2026-11-10; package 90, the lead's nudge 108). Read by
+        the sail and not written in `set_lateen.yaml`, which sets the 74's, the 64's and the
+        bilander's mizzens too, cut at the mast, so that their work is as it was. Before, the
+        tartane's watch of four set her great sail where ten are asked."""
+        line = self._crew_line(ship, inst.evo)
+        if (
+            inst.evo.id in WHOLE_LATEEN_TOO_FEW
+            and "too_few" not in line
+            and isinstance(inst.subject, Sail)
+            and is_whole_lateen(inst.subject)
+        ):
+            return {**line, "too_few": hands.ALL_HANDS}
+        return line
 
     def _subject_mast(self, ship: Ship, inst: Instance) -> str | None:
         """The mast the subject stands on ('fore', 'main', 'mizzen'), for the topmen."""

@@ -106,6 +106,7 @@ fields the projection reads always run.
 
 from __future__ import annotations
 
+import copy
 import json
 import math
 import random
@@ -133,6 +134,7 @@ from rig_fixtures import (
     frigate_with_mizen_yard_doc,
     polacre_probe_doc,
     tartane_probe_doc,
+    three_decker_probe,
     write_ship,
     xebec_probe_doc,
 )
@@ -140,6 +142,7 @@ from rig_fixtures import (
 from freesail import orders
 from freesail.api import queries
 from freesail.api.session import attach_systems, make_ship, make_world
+from freesail.combat import ports as lee_ports
 from freesail.core.world import Scenario
 from freesail.evolutions import Runner
 from freesail.evolutions.trim import (
@@ -154,6 +157,7 @@ from freesail.ship.loader import ship_from_dict
 from freesail.ship.parts import LineState, SailState
 from freesail.ship.profile import deck_at, interp
 from freesail.ship.schema import HullStern
+from freesail.world.ports import BoatState
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTION = ROOT / "client" / "projection.js"
@@ -172,6 +176,7 @@ NEUFCHATEL = "data/ships/hermaphrodite-brig.yaml"  # package 75, B2: the Prince 
 BILANDER = "data/ships/bilander.yaml"  # package 75, B4: the bilander
 SEVENTY_FOUR = "data/ships/seventy-four.yaml"  # package 75, B7: the Bellerophon
 DIANA = "data/ships/corvette-20.yaml"  # package 90: the corvette Diana
+CONCEPCION = "data/ships/three-decker.yaml"  # package 90: the three-decker Concepción
 # The files whose driver is Steel's boomsail on a lateen cut at the mast, her boom named by the cut
 # (Ext §17): the 64's since her stage B, and the 74's (package 75, B7)
 LATEEN_DRIVEN = {SIXTY_FOUR, SEVENTY_FOUR}
@@ -1316,7 +1321,10 @@ def test_a_lower_masts_foot_stands_on_the_drawn_deck_and_its_head_where_it_was(t
 # on her rail at her stem, 3.59 m above her water at x +17.31, under her stem head's 5.09 (the
 # lower of the two), her end 8.43 m, 32.13 degrees where her file has her steeved 21.5 from her
 # stem head's top (Dia-D §4.2): the root 1.50 m under that top steeves the drawn spar 10.6 degrees
-# more (for the lead, with `TACK_UP_HER_STAY`).
+# more (for the lead, with `TACK_UP_HER_STAY`). The *Concepción*'s measured at her landing
+# (package 90): her heel on her stem head, 7.68 m above her water at x +31.05, under her rail's
+# 9.63 there, her end 10.6 m over her deck's height, 31.40 degrees, as the 74's spar x 1.15 (old:
+# no row).
 BOWSPRIT_DRAWN = {
     SIXTY_FOUR: (1.004, 27.05),
     RAZEE: (0.941, 27.77),
@@ -1332,6 +1340,7 @@ BOWSPRIT_DRAWN = {
     BILANDER: (1.270, 28.99),
     SEVENTY_FOUR: (1.235, 31.76),
     DIANA: (2.014, 32.13),
+    CONCEPCION: (1.177, 31.40),
 }
 # The three whose files' ends give no rise from the stem head (the viewer step for the rig's lines,
 # the lead's ruling of 2026-10-31: "rooted at the sheet's height"), metres above her water-line: the
@@ -2099,8 +2108,10 @@ def test_each_gallery_and_band_of_lights_lies_at_its_place(tmp_path, path):
         cut = cut or z_top != zh
         bands.append((max(zl, stern["knuckle_z_m"]), z_top, n, hb))
     # the razee's roundhouse in (B1, 2026-10-29): nothing cut on her two; the frigate's foot is,
-    # and the 74's lower tier's (B7)
-    assert cut == (path in (FRIGATE, SEVENTY_FOUR))
+    # and the 74's lower tier's (B7); and the *Concepción*'s lower two of her three, filed from x
+    # -32.1, at their feet to her stern's line, x -31.29 at 4.95 m and -32.00 at 7.54 (package 90,
+    # measured at her landing; old: the frigate's and the 74's)
+    assert cut == (path in (FRIGATE, SEVENTY_FOUR, CONCEPCION))
     got = run_js(
         tmp_path,
         {"hull": hull},
@@ -2369,8 +2380,7 @@ FOOT_SORTED = """
       };
       views.forEach(([name, facing, heel]) => {
         const proj = P.makeProjector(facing, heel);
-        const depth = f => (f.sortAt ? proj(f.sortAt).depth
-          : f.pts.reduce((s, p) => s + proj(p).depth, 0) / f.pts.length) + (f.sortBias || 0);
+        const depth = f => P.sortDepth(f, proj);  // the depth the painter sorts it at
         const near = Math.sin(facing) > 0 ? 'starboard' : 'larboard';
         const far = near === 'starboard' ? 'larboard' : 'starboard';
         const strips = side => hull.filter(f => f.part === 'side' && f.side === side && reach(f))
@@ -2597,7 +2607,9 @@ def test_wales_and_bands_are_drawn_only_on_the_outside_of_the_side(tmp_path, pat
 # quarterdeck's highest port's middle 0.30 m under her rail, her forecastle's and her poop's places
 # 0.31 m over it (measured at her step 4, B7); the *Diana*'s none drawn, her one tier holding her
 # eleven ports cut in the side and the 1817 fit's place over the rail, its middle 0.28 m over it
-# (measured at her landing, package 90: `BAND_UNDRAWN`, a recorded departure)
+# (measured at her landing, package 90: `BAND_UNDRAWN`, a recorded departure); the *Concepción*'s
+# five, her three gun decks' tiers and her quarterdeck's and forecastle's ports cut in her side,
+# none for her poop's places over the rail (measured at her landing, package 90; old: no row)
 TIERS_IN_THE_SIDE = {
     SIXTY_FOUR: {"lower", "upper", "quarterdeck"},
     RAZEE: {"upper", "quarterdeck", "forecastle"},
@@ -2613,6 +2625,7 @@ TIERS_IN_THE_SIDE = {
     BILANDER: {"upper"},
     SEVENTY_FOUR: {"lower", "upper", "quarterdeck"},
     DIANA: set(),  # BAND_UNDRAWN
+    CONCEPCION: {"lower", "middle", "upper", "quarterdeck", "forecastle"},
 }
 
 
@@ -2643,7 +2656,10 @@ def test_each_tier_of_ports_cut_in_the_side_is_drawn_as_a_band(tmp_path, path, b
 # alone (no wale filed), 0.001 m (measured at her landing, B2); the bilander's, her wale's after end
 # at x -10.0 where her round counter turns in, 0.103 m (measured at her review, 2026-11-08, her wale
 # hung 33 px under the drawn rail; 0.250 at her landing, B4, the band 0.17 m lower); the 74's, her
-# main wale's after end at x -13.35, 0.089 m (measured at her step 4, B7)
+# main wale's after end at x -13.35, 0.089 m (measured at her step 4, B7); the *Concepción*'s, her
+# lower tier's band at its after end, x -28.77, beside the closure to her stern, 0.273 m (measured
+# at her landing, package 90, before and after the viewer's mend of that closure, nudge 103, which
+# brought the band's corners onto her side there; old: no row)
 CHORD_OFF_THE_SIDE_M = {
     FRIGATE: 0.613,
     RAZEE: 0.109,
@@ -2658,6 +2674,7 @@ CHORD_OFF_THE_SIDE_M = {
     NEUFCHATEL: 0.001,
     BILANDER: 0.103,
     SEVENTY_FOUR: 0.089,
+    CONCEPCION: 0.273,
     DIANA: 0.004,
 }
 BANDS = """
@@ -2666,10 +2683,19 @@ BANDS = """
       const n = f.pts.length;
       const y = p => Math.abs(p[1]);
       let off = 0;
+      const steps = [];
       // along each of the polygon's two ends, between its corners there
       for (let i = 0; i < n; i++) {
         const a = f.pts[i], b = f.pts[(i + 1) % n];
         if (Math.abs(a[0] - b[0]) > 1e-9) continue;
+        // package 90 (nudge 97): two corners at one height are a step of the end, with no height
+        // between them to follow: the side's just under the lower and just over the upper
+        if (Math.abs(a[2] - b[2]) <= 1e-9) {
+          const [lo, hi] = a[2] < b[2] ? [a, b] : [b, a];
+          steps.push({x: a[0], z: lo[2], lo: y(lo), hi: y(hi),
+                      under: H.hbAt(a[0], lo[2] - 1e-6), over: H.hbAt(a[0], hi[2] + 1e-6)});
+          continue;
+        }
         for (let k = 1; k < 8; k++) {
           const t = k / 8, z = a[2] + (b[2] - a[2]) * t;
           off = Math.max(off, Math.abs(H.hbAt(a[0], z) - (y(a) + (y(b) - y(a)) * t)));
@@ -2687,7 +2713,7 @@ BANDS = """
         }
       });
       return {part: f.part, side: f.side, pts: f.pts, outward: f.outward, off: off, chord: chord,
-              hb: f.pts.map(p => H.hbAt(p[0], p[2]))};
+              steps: steps, hb: f.pts.map(p => H.hbAt(p[0], p[2]))};
     });
 """
 
@@ -2710,6 +2736,15 @@ def unit(n: list) -> list[float]:
     return [c / size for c in n]
 
 
+def _the_steps_are_the_sides(steps: list[dict]) -> None:
+    """Each step of a band's end is one of the side's: its lower corner the side just under it, its
+    upper the side just over it, and the two more than a centimetre apart."""
+    for st in steps:
+        assert st["lo"] == pytest.approx(st["under"], abs=1e-4), st
+        assert st["hi"] == pytest.approx(st["over"], abs=1e-4), st
+        assert abs(st["hi"] - st["lo"]) > 0.01, st
+
+
 @needs_node
 @pytest.mark.parametrize("path", PROFILED)
 def test_a_band_follows_the_drawn_side_between_its_two_heights(tmp_path, path):
@@ -2718,7 +2753,9 @@ def test_a_band_follows_the_drawn_side_between_its_two_heights(tmp_path, path):
     the side and the side within 2 mm between them (straight in x and z between stations, a hair
     off that beside a closure). Old beside new, the straight chord's worst off the side:
     `CHORD_OFF_THE_SIDE_M`, the frigate's 0.613 m at x -21.88 to 2 mm. The polygons run to 25
-    points."""
+    points. Package 90 (nudge 97): where the side itself steps (a closure's line running level,
+    a counter's knuckle), an end steps with it, two corners at one height, the side's just under
+    the lower and just over the upper; no committed file's band or wale steps (measured)."""
     hull = graph_of(path)["hull"]
     got = run_js(tmp_path, {"hull": hull}, BANDS)
     assert got
@@ -2729,6 +2766,7 @@ def test_a_band_follows_the_drawn_side_between_its_two_heights(tmp_path, path):
         for p, hb in zip(f["pts"], f["hb"], strict=True):
             assert sign * p[1] == pytest.approx(hb, abs=1e-9)
         assert f["off"] <= 0.002, (f["part"], f["pts"][0])
+        _the_steps_are_the_sides(f["steps"])
         worst_chord = max(worst_chord, abs(f["chord"]))
     assert worst_chord == pytest.approx(CHORD_OFF_THE_SIDE_M[path], abs=0.002)
     # its ends share its stations: every served point of a station within a band's heights at that
@@ -2886,6 +2924,8 @@ def test_where_a_deck_ends_over_another_a_bulkhead_closes_the_space_between(
         "frigate-36": {("quarterdeck", "fore"), ("forecastle", "aft")},
         "bilander": {("quarterdeck", "fore")},
         "seventy-four": {("roundhouse", "fore"), ("quarterdeck", "fore"), ("forecastle", "aft")},
+        # package 90, the Concepción's, as the 74's (measured at her landing; old: no row)
+        "three-decker": {("roundhouse", "fore"), ("quarterdeck", "fore"), ("forecastle", "aft")},
     }.get(Path(path).stem, set())
     at = {(f["deck"], "aft" if f["pts"][0][0] == decks[f["deck"]][0][0] else "fore") for f in got}
     assert at == ends and len(got) == len(ends)
@@ -4537,8 +4577,9 @@ BOOM_SAIL = {
 }
 # The files with no boom, so no gaff sail on one: the lugger's lugs, and the bilander's settee on
 # her main and her square sails and staysails (package 75, B4), each sheeted to the rail, a block
-# or the yard below
-NO_BOOM = {LUGGER, BILANDER}
+# or the yard below; and the *Concepción*'s, her mizen course on its lateen yard set boomless, her
+# file filing no driver (package 90, Con-D §4; old: the lugger and the bilander)
+NO_BOOM = {LUGGER, BILANDER, CONCEPCION}
 # Across those states the frame itself is one on every file but the smack's: the top of it there
 # is her gaff's peak as that stands sheeted, 0.09 m higher at 85 degrees heeled 0.3 rad. A gaff's,
 # and no boom's, and as before her lines: recorded.
@@ -6041,6 +6082,12 @@ LINES_ON_THE_RAIL[BILANDER] = both_sides(
     "jib.sheet",
 )
 LINES_ON_THE_RAIL[DIANA] = LINES_ON_THE_RAIL[FRIGATE]
+# the *Concepción*'s as the 74's, her rig the 74's x 1.15 (package 90; old: no row). Measured at her
+# landing, her mizzen yards' six braces ended on her own mizzen mast, 24.1 to 27.3 m up: her masts
+# stand upright (Pages §5.7), so `mastAftOf` found her mizzen 0.5 m and more abaft her mizzen
+# yards. Since the viewer's mend (nudge 103), a brace never led to its own yard's mast, they come
+# to her rail as the 74's.
+LINES_ON_THE_RAIL[CONCEPCION] = LINES_ON_THE_RAIL[SEVENTY_FOUR]
 # a ship's boat, drawn from her own profile since package 82: her lug's one sheet, to her gunwale
 LINES_ON_THE_RAIL.update({boat: {"lug.sheet"} for boat in BOATS})
 # The sails each file hanks to a stay led to the stem, and cuts by the viewer's rule: the 64's and
@@ -6060,6 +6107,7 @@ STEM_TACKED = {
     BILANDER: {"fore.storm_staysail"},  # her two head sails' stays to the bowsprit and jib-boom
     SEVENTY_FOUR: set(),  # cut from her file's corners, as the 64's (package 75, B7)
     DIANA: {"fore.storm_staysail"},
+    CONCEPCION: set(),  # cut from her file's corners, as the 74's (package 90; old: no row)
 }
 # A recorded departure (package 75, B2, for the lead): how far a head sail's tack on a stay to the
 # stem stands off the top of her side, where it is more than 5 cm. The *Neufchatel*'s stem head,
@@ -6359,7 +6407,10 @@ def test_a_level_bowsprit_is_rooted_at_the_rail_at_the_stem_beside_its_sheets_he
     smack's 2.60 to 2.22 against the 2.37 of her post's notch; the lugger's 2.83 stands against her
     sheet's 2.79, where it was, having no box. Each lies level, as they did: their ends' rises are
     their files', a figure the physics reads, for the later package. Every other file's stands from
-    the stem head, its rise its own."""
+    the stem head, its rise its own. A level spar on a hull with a head under the rail at the stem,
+    a beak, is laid on the head's top (`levelRoot`; the cases after this): its file's end may stand
+    at the root, as the tartane's éperon's at her beak's top, where a spar on no head's is under
+    it."""
     graph = graph_of(path)
     got = run_js(tmp_path, {"graph": graph}, SPARS_DRAWN)
     profile, deck = graph["hull"]["profile"], graph["hull"]["deck_height_m"]
@@ -6376,8 +6427,66 @@ def test_a_level_bowsprit_is_rooted_at_the_rail_at_the_stem_beside_its_sheets_he
     assert stem_head == pytest.approx(old_root, abs=0.001)
     assert heel == pytest.approx([hx, 0.0, root], abs=0.001)
     assert tip[2] == pytest.approx(root, abs=0.001)  # level
-    assert deck + bowsprit["height_m"] < root  # the file's end, under it
+    head = profile.get("head_m")
+    if head:  # a beak: the spar on its top, under the rail at the stem
+        assert root == pytest.approx(head[-1][1], abs=0.001)
+        assert root < stem_head
+    else:
+        assert deck + bowsprit["height_m"] < root  # the file's end, under it
     assert abs(root - sheet) <= 0.15
+
+
+# A beak given the cutter in memory (nudge 104: the tartane's beak, on files not yet committed): a
+# knee from just forward of her stem, as the tartane's leaves hers above the water, rising forward
+# to its top at the height given. Under her rail at the stem (2.44 m), at her file's end, 2.10 m, as
+# the tartane's file has her éperon's end at her beak's top; over it, at 2.70, under her stem head
+BEAK_TOP_M = {"under the rail": 2.10, "over the rail": 2.70}
+CUTTER_RAIL_AT_STEM_M = 2.44
+LEVEL_ON_A_BEAK = """
+    const sk = P.buildSkeleton(d.graph, null);
+    const sprit = sk.figures.filter(f => f.kind === 'spar' && f.id === 'bowsprit');
+    const head = sk.figures.filter(f => f.kind === 'hull' && f.part === 'head' && !f.cls);
+    return {heel: sprit[0].pts[0], tip: sprit[sprit.length - 1].pts[1],
+            head: head.map(f => Math.max(...f.pts.map(p => p[2])))};
+"""
+
+
+def _cutter_with_a_beak(top: float) -> dict:
+    """The cutter's graph with a knee of the head, its top `top` metres above her water, 2.25 m
+    forward of her stem; her file's word for her head made the tartane's, a knee."""
+    graph = copy.deepcopy(graph_of(CUTTER))
+    profile = graph["hull"]["profile"]
+    hx = profile["stem_m"][-1][0]
+    foot = top - 0.8
+    profile["head_m"] = [
+        [x_at_height(profile["stem_m"], foot) + 0.1, foot],
+        [hx + 0.9, top - 0.25],
+        [hx + 1.6, top - 0.08],
+        [hx + 2.25, top],
+    ]
+    profile["form"]["head"] = "knee"
+    return graph
+
+
+@needs_node
+@pytest.mark.parametrize("where", list(BEAK_TOP_M))
+def test_a_level_spar_on_a_beak_is_laid_on_its_top_and_on_no_head_over_the_rail(tmp_path, where):
+    """A level spar on a hull with a head is rooted on the head's top where that stands under the
+    rail at the stem (`levelRoot`): the drawing runs the top level back to the stem (`headFigures`),
+    and the spar lies on it, as the tartane's éperon on her beak (the berthelot laid on it: her
+    design's §4.3). A head over the rail there leaves the spar at the rail, as before. Old beside
+    new, the cutter with a beak under her rail: her spar at her rail, 2.44 m, 0.34 m over the beak's
+    top; now on it, at 2.10, level. On the tartane's files (her builder's, read): her éperon at her
+    bow rail, 3.67 m, 0.82 m over her beak's top; now on it, at 2.85, her sheet's height."""
+    top = BEAK_TOP_M[where]
+    graph = _cutter_with_a_beak(top)
+    got = run_js(tmp_path, {"graph": graph}, LEVEL_ON_A_BEAK)
+    root = min(top, CUTTER_RAIL_AT_STEM_M)
+    hx = graph["hull"]["profile"]["stem_m"][-1][0]
+    assert got["heel"] == pytest.approx([hx, 0.0, root], abs=1e-9)
+    assert got["tip"][2] == pytest.approx(root, abs=1e-9)  # level
+    assert len(got["head"]) == 2  # the head drawn, a side each, its top the knee's
+    assert got["head"] == pytest.approx([top, top], abs=1e-9)
 
 
 def sheeted_off(data: dict) -> dict:
@@ -7407,11 +7516,9 @@ def test_the_frame_holds_the_whole_lateen_across_states(tmp_path, facing_deg):
     for tack in ("starboard", "larboard"):
         states[f"{tack}-bad"] = lateen_by_the_wind(tack, side=tack)
         states[f"{tack}-aback"] = lateen_by_the_wind(tack, side=tack, backed=True)
-        shifting = lateen_by_the_wind(tack, state=SailState.IN_THE_GEAR, side=tack)
-        shifting["snap"]["evolutions_in_progress"] = [
-            {"id": "change_lateen", "subject": LATEEN, "step": "shift", "waiting": False}
-        ]
-        states[f"{tack}-shifting"] = shifting
+        states[f"{tack}-shifting"] = _shifting(
+            lateen_by_the_wind(tack, state=SailState.IN_THE_GEAR, side=tack)
+        )
     _the_frame_holds_the_great_lateen(_great_lateen_in_the_frame(tmp_path, states, facing_deg))
 
 
@@ -7482,10 +7589,13 @@ def _main_a_pole(doc: dict) -> dict:
 
 
 def _shifting(data: dict) -> dict:
-    """The state with the great lateen's shift by itself in hand (`change_lateen`)."""
+    """The state with the great lateen's shift by itself in hand (`change_lateen`), its sail
+    served `shifting` as the game serves it in the shift (since the engine's served step; V1 read
+    the evolution alone)."""
     data["snap"]["evolutions_in_progress"] = [
         {"id": "change_lateen", "subject": LATEEN, "step": "shift", "waiting": False}
     ]
+    next(s for s in data["snap"]["sails"] if s["id"] == LATEEN)["shifting"] = True
     return data
 
 
@@ -7770,27 +7880,49 @@ def ship_poles(ship) -> list[str]:
     return [sp.id for sp in ship.spars.values() if ship.on_pole(sp)]
 
 
+# The polacre's mizen topsail cut deep (V3's hash: the engine's served step's foot at the deck),
+# its centre 9.5 m over her water: its foot by the deck's datum 5.5 m over her deck, under her
+# lateen's yard at 7.0, so no pole; by the old arithmetic, the centre over the water set against
+# the yard over the deck, 8.5 m, over it
+DEEP_MIZEN_TOPSAIL_CENTRE_M = 9.5
+
+
 @needs_node
 @pytest.mark.parametrize(
-    "case", ["file", "smack-flying", "polacre-mizen-topsail"], ids=["files", "flying", "mizen"]
+    "case",
+    ["file", "smack-flying", "polacre-mizen-topsail", "polacre-mizen-topsail-deep"],
+    ids=["files", "flying", "mizen", "mizen-deep"],
 )
 def test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_below(tmp_path, case):
     """V2 keyed as A6 (`Ship.on_pole`, read from the parts as filed with no key): on every committed
     file and on the two rigs of this section, the yards the drawing takes on a pole are exactly
     those the engine takes in and furls from the yard below. The smack's topsail yard is the one
     committed; the polacre's mizen topsail's, over a lateen with no braced yard below, by A5's
-    reading of the lateen's yard as its level below."""
+    reading of the lateen's yard as its level below. Cut deep, its foot under that yard by the
+    deck's datum, the engine's since its served step (`_square_foot_m`), it is on none, and the
+    drawing follows: old, its foot reckoned with the centre over the water, on a pole."""
     if case == "file":
         ships = [(path, make_ship(path)) for path in EVERY_SHIP]
     elif case == "smack-flying":
         ships = [(case, ship_from_dict(smack_flying_doc(), "smack-flying.yaml"))]
     else:
-        ships = [(case, ship_from_dict(polacre_with_mizen_topsail_doc(), "polacre.yaml"))]
+        doc = polacre_with_mizen_topsail_doc()
+        if case.endswith("deep"):
+            sail = next(s for s in doc["sails"] if s["id"] == MIZEN_TOPSAIL)
+            sail["centre_height_m"] = DEEP_MIZEN_TOPSAIL_CENTRE_M
+        ships = [(case, ship_from_dict(doc, "polacre.yaml"))]
     for name, ship in ships:
         got = run_js(tmp_path, ship_state(ship), POLE_FIGURES)
         assert sorted(got["poles"]) == sorted(ship_poles(ship)), name
     if case == "file":
         assert [name for name, ship in ships if ship_poles(ship)] == [SMACK]
+    if case.startswith("polacre"):
+        (ship,) = [s for _, s in ships]
+        foot = ship.square_foot_m(MIZEN_TOPSAIL)
+        lateen = ship.spars["mizzen.lateen_yard"].height_m
+        assert (foot > lateen) == (not case.endswith("deep"))
+        assert foot + 2 * ship.hull.spec.deck_height_m > lateen  # the old foot over it, both
+        assert ship_poles(ship) == ([] if case.endswith("deep") else [MIZEN_TOPSAIL_YARD])
 
 
 @needs_node
@@ -8270,3 +8402,527 @@ def test_a_foot_sags_no_more_than_its_own_length_allows():
     assert long_ == pytest.approx([0.0, 0.0, -2 * FOOT_SAG_SHARE * 10])
     assert short == pytest.approx([0.0, 0.0, -2 * FOOT_SAG_SHARE * 5])
     assert none == pytest.approx([0.0, 0.0, 0.0])
+
+
+@needs_node
+@pytest.mark.parametrize("tack", ["larboard", "starboard"])
+@pytest.mark.parametrize("braced", [False, True])
+def test_a_course_whose_foot_is_longer_than_its_depth_sags_by_its_depth(tmp_path, tack, braced):
+    """`footSag` on a ship file: a foot at least as long as the sail's depth sags FOOT_SAG of the
+    depth, as every foot did before nudge 93, and not of its own length. The frigate's main course
+    set, square and braced to her limit, on either tack: her clews straight under her head, her
+    cloth upright and its belly level, so her foot's control stands straight under its chord's
+    middle by the sag alone. Measured: her depth 10.197 m (her file's area over her head), her foot
+    21.870 m, the sag 2 FOOT_SAG of the depth, 1.224 m."""
+    ship = make_ship(FRIGATE)
+    ship.sails["main.course"].state = SailState.SET
+    yard = ship.spars["main.yard"]
+    if braced:
+        yard.brace_angle = (1 if tack == "larboard" else -1) * yard.brace_limit
+    data = ship_state(ship, awa=(1 if tack == "starboard" else -1) * math.radians(60), tack=tack)
+    body = """
+      const f = P.buildSkeleton(d.graph, d.snap).figures
+        .filter(f => f.kind === 'sail' && f.id === 'main.course');
+      return f.map(f => ({corners: f.corners, path: f.path}));
+    """
+    (fig,) = run_js(tmp_path, data, body)
+    a, _b, c, d = fig["corners"]
+    depth, foot = math.dist(d, a), math.dist(c, d)
+    control = fig["path"][3][0]
+    middle = [(p + q) / 2 for p, q in zip(c, d, strict=True)]
+    assert depth == pytest.approx(10.197, abs=1e-3) and foot == pytest.approx(21.870, abs=1e-3)
+    assert c[2] == pytest.approx(d[2], abs=1e-9)  # the foot level, its chord's middle at its height
+    assert math.hypot(a[0] - d[0], a[1] - d[1]) == pytest.approx(0.0, abs=1e-9)  # clew under head
+    assert control[2] - middle[2] == pytest.approx(-2 * FOOT_SAG_SHARE * depth, abs=1e-9)
+    assert control[2] - middle[2] == pytest.approx(-1.224, abs=1e-3)
+
+
+# ---------------------------------------------------------------------------
+# Package 90, V4 (docs/design/Plan-Package90.md §6; Design-Package90-Engine.md §6.2 and §13 item
+# 3): a port's words by the log's "-deck" form. The viewer said "-deck" of the upper deck alone and
+# every other deck by its bare word, where the log says the lower, the middle and the upper deck
+# with "-deck" (`freesail/combat/ports.py`, `_DECKS_SAID_SO`: "The lee lower-deck ports are shut"):
+# so the 74's and the 64's "a lower port", and a three-decker's "a middle port". Mended where the
+# port's words are made (`portFigures`, by `DECKS_SAID_SO`): words alone
+# ---------------------------------------------------------------------------
+
+PORT_WORDS = """
+  return d.states.map(s => P.buildSkeleton(s.graph, s.snap).figures
+    .filter(f => f.part === 'port' || f.part === 'lid')
+    .map(f => [f.deck, f.words]));
+"""
+
+# a port's words in each of its states, after its article and its deck's words
+PORT_STATES = (", its lid shut", ", open", "'s lid, hauled up", ", shut, the sea at its sill")
+
+
+def _guns_three_ways(ship) -> list[dict]:
+    """Her graph and snapshot with every gun secured, run out, and run in shut by the sea."""
+    states = []
+    for state, shut in (("secured", False), ("run out", False), ("run in", True)):
+        data = ship_state(ship)
+        data["snap"]["guns"] = [
+            {"id": g["id"], "state": state, "loaded": False, "shut": shut, "fired": 0}
+            for g in data["graph"]["guns"]
+        ]
+        states.append(data)
+    return states
+
+
+def _port_words(tmp_path: Path, ship) -> dict[str, set[str]]:
+    """Every port's and lid's words, by deck, her guns secured, run out and shut by the sea."""
+    out: dict[str, set[str]] = {}
+    for figs in run_js(tmp_path, {"states": _guns_three_ways(ship)}, PORT_WORDS):
+        for deck, words in figs:
+            out.setdefault(deck, set()).add(words)
+    return out
+
+
+@needs_node
+def test_the_viewer_says_with_deck_the_decks_the_log_says_so():
+    """The one list of the decks said "-deck", the log's (`combat/ports.py`), held by the viewer
+    as the same list (`DECKS_SAID_SO`)."""
+    res = subprocess.run(
+        [
+            NODE,
+            "-e",
+            f"process.stdout.write(JSON.stringify(require({json.dumps(str(PROJECTION))})"
+            ".constants.DECKS_SAID_SO))",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert res.returncode == 0, res.stderr
+    assert json.loads(res.stdout) == list(lee_ports._DECKS_SAID_SO) == ["lower", "middle", "upper"]
+
+
+@needs_node
+@pytest.mark.parametrize("path", PROFILED)
+def test_every_port_is_named_by_its_deck_as_the_log_names_it(tmp_path, path):
+    """On every file, each port and lid says its deck as the log does, "-deck" after the lower,
+    the middle and the upper deck and every other deck its own word, with its article, in each of
+    its states, or "an empty" port; words alone (measured: no figure moves)."""
+    for deck, said in _port_words(tmp_path, make_ship(path)).items():
+        deck_words = f"{deck}-deck" if deck in lee_ports._DECKS_SAID_SO else deck
+        a_port = ("an " if deck_words[0] in "aeiou" else "a ") + deck_words + " port"
+        allowed = {a_port + s for s in PORT_STATES} | {f"an empty {deck_words} port, its lid shut"}
+        assert said <= allowed, (deck, said - allowed)
+
+
+@needs_node
+@pytest.mark.parametrize("path", [SEVENTY_FOUR, SIXTY_FOUR])
+def test_the_74s_and_the_64s_lower_ports_are_lower_deck_ports(tmp_path, path):
+    """V4's move, old beside new: the 74's and the 64's lower ports were "a lower port, its lid
+    shut", "a lower port, open", "a lower port's lid, hauled up" and "a lower port, shut, the sea
+    at its sill"; now "a lower-deck port" in each, as the log's "the lee lower-deck ports". Their
+    upper and quarterdeck ports say what they said."""
+    said = _port_words(tmp_path, make_ship(path))
+    assert said["lower"] == {"a lower-deck port" + s for s in PORT_STATES}
+    assert said["upper"] == {"an upper-deck port" + s for s in PORT_STATES}
+    assert said["quarterdeck"] >= {"a quarterdeck port" + s for s in PORT_STATES}
+
+
+@needs_node
+def test_a_three_deckers_middle_ports_are_middle_deck_ports(tmp_path):
+    """On the three-decker probe (`three_decker_probe`, the 74 with a third gun deck): her middle
+    ports were "a middle port"; now "a middle-deck port", as the log's "the lee middle-deck ports",
+    between her "lower-deck" and her "upper-deck" ports."""
+    said = _port_words(tmp_path, three_decker_probe())
+    for deck in ("lower", "middle"):
+        assert said[deck] == {f"a {deck}-deck port" + s for s in PORT_STATES}
+    assert said["upper"] == {"an upper-deck port" + s for s in PORT_STATES}
+
+
+# ---------------------------------------------------------------------------
+# Package 90 (nudge 97; the Concepción's report at 3d073ee5, §B.7 item 1): two of the viewer's
+# drawing rules met by the Purísima Concepción's file, her data found sound by her builder. A lower
+# mast's foot was sorted behind the deck strip it stands on, and a band's end stood off the side
+# beside a closure. Her file is on her builder's branch, so each rule is proved here on a committed
+# file changed in memory as hers stands.
+# ---------------------------------------------------------------------------
+
+# the frigate's stations and upper deck's points dropped between these, from her main mast's foot
+LONG_STRIP_FROM_M, LONG_STRIP_TO_M = -1.98, 3.0
+FOOT_CLEAR_M = 0.01  # the client's: a foot sorts this much nearer than each strip it stands on
+
+
+def _frigate_with_a_long_strip_under_her_main_mast() -> dict:
+    """The frigate's graph with her stations and her upper deck's points dropped from her main
+    mast's foot (x -1.99) to 3 m forward of it: the strip of her upper deck under the mast runs
+    from x -2.07 to 3.25, 5.32 m, its middle 2.6 m forward of the mast (the Concepción's, 1.76 m
+    between her ports' stations, her main mast 0.08 m forward of one)."""
+    graph = copy.deepcopy(graph_of(FRIGATE))
+    hull = graph["hull"]
+    kept = [s for s in hull["stations"] if not LONG_STRIP_FROM_M < s[0][0] < LONG_STRIP_TO_M]
+    hull["stations"] = kept
+    upper = hull["profile"]["decks_m"]["upper"]
+    upper[:] = [p for p in upper if not LONG_STRIP_FROM_M < p[0] < LONG_STRIP_TO_M]
+    return graph
+
+
+FOOT_X = """
+    const sk = P.buildSkeleton(d.graph, null);
+    return sk.figures.find(f => f.kind === 'spar' && f.piece === 'foot' && f.id === d.id).pts[0][0];
+"""
+
+
+@needs_node
+@pytest.mark.parametrize("meet", [False, True])
+def test_a_lower_masts_foot_is_sorted_before_its_deck_however_far_along_its_strip_it_stands(
+    tmp_path, meet
+):
+    """A lower mast's foot sorts FOOT_CLEAR_M nearer than each deck strip it stands on, or nearer
+    (`onDecks`, `sortDepth`), in every view of `test_a_lower_masts_foot_is_sorted_behind_the_near_
+    side`, and still behind the near side. Old beside new, on the frigate with a long strip under
+    her main mast: seen on the bow the strip sorted 1.233 m nearer than her foot, and was drawn over
+    it; now 0.010 m farther. The other six views as they were, 0.328 to 2.355 m. (The Concepción's
+    main mast on the quarter: 0.066 m nearer, now 0.010 m farther.) With `meet`, a point of her
+    upper deck at her foot's x on its own line, so that she stands where two strips meet, the short
+    one abaft and the long one forward, before both (the bilander's fore mast stands so)."""
+    graph = _frigate_with_a_long_strip_under_her_main_mast()
+    if meet:
+        x = run_js(tmp_path, {"graph": graph, "id": "main.mast"}, FOOT_X)
+        upper = graph["hull"]["profile"]["decks_m"]["upper"]
+        upper.append([x, interp([(p[0], p[1]) for p in upper], x)])
+        upper.sort(key=lambda p: p[0])
+    got = run_js(tmp_path, {"graph": graph}, FOOT_SORTED)
+    main = [g for g in got if g["id"] == "main.mast"]
+    assert len(main) == 7
+    for g in main:
+        assert g["decks"] and min(g["decks"]) > g["foot"] + 1e-3, g["view"]
+        assert max(g["near"]) < g["foot"] - 1e-3, g["view"]
+    (bow,) = [g for g in main if g["view"] == "on the bow"]
+    assert min(bow["decks"]) - bow["foot"] == pytest.approx(FOOT_CLEAR_M, abs=1e-6)
+
+
+def _seventy_four_with_a_port_in_her_closure() -> dict:
+    """The 74's hull with a lower-deck port added aft of her aftmost, at x -23.50, its sill at
+    1.95 m (her tier's sill line 1.97 m at her aftmost): its band's after end, half a port aft of
+    it at x -24.02, stands aft of her aftmost station (x -23.77) in the closure to her stern,
+    across her knuckle's height, 2.10 m, where her stern's line runs level from her post out to her
+    counter's edge (the Concepción's lower tier's after end at x -28.775, across her knuckle at
+    2.82 m)."""
+    hull = copy.deepcopy(graph_of(SEVENTY_FOUR)["hull"])
+    lower = hull["profile"]["ports_m"]["lower"]
+    lower.insert(0, [-23.50, 1.95, lower[0][2]])
+    return hull
+
+
+@needs_node
+def test_a_bands_end_steps_with_the_side_where_the_side_steps(tmp_path):
+    """Beside a closure the side runs at each height to the stern's line, and where that line runs
+    level (a counter's knuckle) the side steps: just under it toward the post, just over it toward
+    the counter's edge. A band's end there takes a corner wherever the side at its x bends off the
+    straight between two others, and steps with it (`onTheSide`). Old beside new, on the 74 with a
+    port in her closure: her band's after end stood 0.465 m off her side between its corners; now
+    within 2 mm of it, its step at her knuckle the side's own, 4.196 m under and 4.727 m over."""
+    got = run_js(tmp_path, {"hull": _seventy_four_with_a_port_in_her_closure()}, BANDS)
+    for f in got:
+        sign = 1.0 if f["side"] == "starboard" else -1.0
+        for p, hb in zip(f["pts"], f["hb"], strict=True):
+            assert sign * p[1] == pytest.approx(hb, abs=1e-9)
+        assert f["off"] <= 0.002, (f["part"], f["pts"][0])
+        _the_steps_are_the_sides(f["steps"])
+    steps = [st for f in got for st in f["steps"]]
+    assert len(steps) == 2  # her band's after end, a side each
+    for st in steps:
+        assert st["x"] == pytest.approx(-24.02, abs=1e-9)
+        assert st["z"] == pytest.approx(2.10, abs=1e-6)
+        assert (st["lo"], st["hi"]) == pytest.approx((4.1955, 4.7272), abs=1e-4)
+
+
+# The third rule (the Concepción's report at b451dea4, §C.2): a brace leads to the nearest lower
+# mast more than half a metre abaft its yard (`mastAftOf`), and a yard is slung before its mast
+# (YARD_BEFORE_MAST_OF_BEAM, of her beam): on a mast upright, or nearly, in a broad ship, the yard
+# hangs more than half a metre forward of its own mast's foot, which the rule found
+BRACE_ENDS = """
+    const sk = P.buildSkeleton(d.graph, d.snap || null);
+    return {braces: sk.figures.filter(f => f.kind === 'line' && f.cls === 'brace')
+      .map(f => ({id: f.id, of: f.of, to: f.pts[1]}))};
+"""
+MAST_BY_X_M = 0.05
+
+
+def _own_lower_mast(graph: dict, spar_id: str) -> str | None:
+    """The lower mast a spar stands on, by its parents; None for one on no mast."""
+    spars = {s["id"]: s for s in graph["spars"]}
+    sid = spar_id
+    while spars[sid].get("parent"):
+        sid = spars[sid]["parent"]
+    return sid if spars[sid]["class"] == "mast" else None
+
+
+@needs_node
+@pytest.mark.parametrize("path", PROFILED)
+def test_a_brace_leads_aft_to_the_next_mast_and_never_to_its_own(tmp_path, path):
+    """A brace that ends at a mast ends at the next lower mast abaft its yard's own, never at its
+    own (`mastAftOf`); one with none abaft comes to her rail (`test_each_line_that_comes_down_ends_
+    on_her_drawn_rail`). Old beside new: the 74's, the 64's and the razee's fore yards' braces (the
+    fore yard's, the topsail's and the topgallant's, a side each) ended on their own fore mast, at x
+    19.84, 19.23 and 19.22 m, their yards slung 0.71, 0.50 to 0.59 and 0.51 to 0.60 m forward of its
+    foot; now on the main mast, at x -2.81, -2.78 and -2.84, as every other file's fore yards' do.
+    Every other brace of every file as it was, the 74's raked mizzen's on her rail among them. As
+    filed, with no snapshot: a royal furled is on deck with its yard, its braces not drawn; with
+    every sail set, the case below."""
+    graph = graph_of(path)
+    got = run_js(tmp_path, {"graph": graph}, BRACE_ENDS)
+    _each_brace_leads_aft_of_its_own_mast(got["braces"], graph)
+
+
+@needs_node
+@pytest.mark.parametrize("path", PROFILED)
+def test_a_brace_leads_aft_to_the_next_mast_with_every_sail_set_royals_and_all(tmp_path, path):
+    """The case above with every sail she has set, braced sharp up (`fully_dressed`, each sail by
+    id): her royals aloft, every brace of a yard on a mast drawn, none left out of the reading. Old
+    beside new (nudge 103, the lead's reader): the 74's fore royal yard's two braces, aloft with
+    her royal set or in its gear, ended on her own fore mast, at x 19.84, 24.36 m up; now on her
+    main mast, at x -2.81, 27.56 m, as her other fore yards' do. The royals' braces of the seven
+    other files that cross them end as they did."""
+    data = fully_dressed(path, "larboard", extra=tuple(make_ship(path).sails))
+    graph = data["graph"]
+    got = run_js(tmp_path, data, BRACE_ENDS)
+    on_a_mast = {
+        ln["id"]
+        for ln in graph["lines"]
+        if ln["class"] == "brace" and _own_lower_mast(graph, ln["of"]) is not None
+    }
+    assert on_a_mast <= {b["id"] for b in got["braces"]}
+    _each_brace_leads_aft_of_its_own_mast(got["braces"], graph)
+
+
+def _each_brace_leads_aft_of_its_own_mast(braces: list, graph: dict) -> None:
+    """Each brace that ends at a mast ends at the next lower mast abaft its yard's own."""
+    x_of = {s["id"]: s["x_m"] for s in graph["spars"] if s["class"] == "mast"}
+    masts = sorted(x_of, key=lambda m: -x_of[m])  # forward to aft
+    for brace in braces:
+        own = _own_lower_mast(graph, brace["of"])
+        if own is None:
+            continue
+        # a mast by its x (its foot's, or its file's where its rake carries its foot aft), the
+        # masts metres apart; a brace led to one stands 0.3 m off the middle line
+        at = [m for m in masts if abs(x_of[m] - brace["to"][0]) < MAST_BY_X_M]
+        assert own not in at, brace["id"]
+        if at and abs(abs(brace["to"][1]) - 0.3) < 1e-9:
+            assert masts.index(at[0]) == masts.index(own) + 1, brace["id"]
+
+
+@needs_node
+@pytest.mark.parametrize("rake", ["as filed", "upright"])
+@pytest.mark.parametrize("tack", ["starboard", "larboard"])
+def test_an_upright_mizzens_yards_brace_to_the_rail_as_a_raked_ones_do(tmp_path, rake, tack):
+    """The 74's mizzen as filed, raked 2.91 degrees aft, and stood upright (in memory, as the
+    Concepción's masts stand as measured): her mizzen yards' braces come to her rail either way,
+    her lines on the rail her file's set (`LINES_ON_THE_RAIL`). Old beside new, upright: her
+    mizzen yards hung 0.71 m forward of her mizzen's foot, and their six braces ended up her own
+    mizzen, at x -17.43, 21.1 to 23.9 m up; now on her rail, at x -20.56 to -24.20, as raked."""
+    data = fully_dressed(SEVENTY_FOUR, tack)
+    if rake == "upright":
+        (mizzen,) = [s for s in data["graph"]["spars"] if s["id"] == "mizzen.mast"]
+        assert mizzen["rake"] == pytest.approx(math.radians(2.91), abs=1e-3)
+        mizzen["rake"] = 0.0
+    got = run_js(tmp_path, data, LINE_ENDS)
+    on_the_rail = assert_every_end_is_on_the_rail_or_up_in_the_rig(got, data["graph"], tack)
+    assert on_the_rail == LINES_ON_THE_RAIL[SEVENTY_FOUR]
+
+
+# ---------------------------------------------------------------------------
+# Package 90, V3 (the tartane's design §10 item 6; A4; the lead's nudge 106): the boat in tow
+# ---------------------------------------------------------------------------
+
+TOWED_ASTERN_M = 12.0  # the engine's (`world/boats.py`): her painter's scope, taffrail to stem
+# Her lines, the yawl's (`BOAT_LINES`), each of her length: her widest half-breadth at the
+# gunwale, the gunwale's height at her stem head and her transom's half-breadth at it
+BOAT_HALF_BEAM_OF_LENGTH = 0.122
+BOAT_STEM_HEAD_OF_LENGTH = 0.069
+BOAT_TRANSOM_OF_LENGTH = 0.045
+BOAT_FIGURES = """
+    const sk = P.buildSkeleton(d.graph, d.snap);
+    const pick = r => ({
+      boat: r.figures.filter(f => f.kind === 'boat')
+        .map(f => ({part: f.part, side: f.side || null, pts: f.pts, outward: f.outward || null})),
+      painter: r.figures.filter(f => f.kind === 'line' && f.cls === 'painter').map(f => f.pts),
+    });
+    const views = (d.views || []).map(([deg, heel]) => {
+      const r = P.project(sk, deg * Math.PI / 180, heel);
+      return Object.assign(pick(r), {kinds: r.figures.map(f => f.kind)});
+    });
+    return Object.assign(pick(sk), {frame: sk.frame, views});
+"""
+
+
+@pytest.fixture(scope="module")
+def towing(tmp_path_factory):
+    """The tartane probe with her boat towed astern (`tests/test_boat_towed.py`'s: her 15-ft boat
+    on the 16-ft yawl's file), in a world: the graph and the snapshot the game serves, her boat in
+    tow; and the snapshot with her boat away from her painter, sent on an errand."""
+    doc = tartane_probe_doc()
+    doc["boats"][0]["towed"] = True
+    path = write_ship(doc, tmp_path_factory.mktemp("towing"), "tartane-towed")
+    scenario = Scenario(
+        wind_from_deg=0.0, wind_speed_kn=12.0, ship_heading_deg=90.0, ship_speed_kn=3.0
+    )
+    world = make_world(7, str(path), scenario)
+    graph, in_tow = queries.ship_graph(world.ship), queries.snapshot(world)
+    world.dealings.boat = BoatState(away=True, boat_id="boat")
+    away = queries.snapshot(world)
+    return SimpleNamespace(graph=graph, in_tow=in_tow, away=away)
+
+
+def _taffrail(graph: dict) -> list[float]:
+    """The taffrail on the middle line, as the drawing has it: the stern's line's top."""
+    x, z = graph["hull"]["profile"]["stern_m"][-1]
+    return [x, 0.0, z]
+
+
+@needs_node
+def test_a_boat_towed_astern_is_drawn_on_her_painter_at_her_length_on_the_water(tmp_path, towing):
+    """V3: the boat her file tows astern, served by the graph (her id, name, `towed` and length)
+    and in tow by the snapshot, is drawn on the middle line astern on her painter: TOWED_ASTERN_M
+    from the taffrail to her stem head, her length abaft it, on the water up to her gunwale, on the
+    yawl's lines scaled to her length (her sides in five strips a side, each seen from its own
+    side, her gunwale on either side and her transom). Old: no boat drawn."""
+    boats = towing.graph["boats"]
+    assert boats == [{"id": "boat", "name": "the boat", "towed": True, "length_m": 4.572}]
+    assert towing.in_tow["boats"] == [{"id": "boat", "in_tow": True}]
+    got = run_js(tmp_path, {"graph": towing.graph, "snap": towing.in_tow}, BOAT_FIGURES)
+    length = boats[0]["length_m"]
+    aft = _taffrail(towing.graph)
+    stem = aft[0] - TOWED_ASTERN_M
+    (painter,) = got["painter"]
+    assert painter[0] == pytest.approx(aft, abs=1e-9)
+    assert painter[1] == pytest.approx([stem, 0.0, BOAT_STEM_HEAD_OF_LENGTH * length], abs=1e-9)
+    parts = [(f["part"], f["side"]) for f in got["boat"]]
+    for side in ("starboard", "larboard"):
+        assert parts.count(("side", side)) == 5 and parts.count(("gunwale", side)) == 1
+    assert parts.count(("transom", None)) == 1 and len(parts) == 13
+    pts = [p for f in got["boat"] for p in f["pts"]]
+    assert min(p[0] for p in pts) == pytest.approx(stem - length, abs=1e-9)
+    assert max(p[0] for p in pts) == pytest.approx(stem, abs=1e-9)
+    assert min(p[2] for p in pts) == 0.0  # on the water
+    assert max(abs(p[1]) for p in pts) == pytest.approx(BOAT_HALF_BEAM_OF_LENGTH * length)
+    (transom,) = [f for f in got["boat"] if f["part"] == "transom"]
+    assert [p[0] for p in transom["pts"]] == pytest.approx([stem - length] * 4, abs=1e-9)
+    assert max(p[1] for p in transom["pts"]) == pytest.approx(BOAT_TRANSOM_OF_LENGTH * length)
+    for f in got["boat"]:
+        if f["part"] == "side":
+            assert f["outward"][1] * (1 if f["side"] == "starboard" else -1) > 0
+
+
+@needs_node
+def test_a_boat_in_tow_floats_upright_as_she_heels_and_is_painted_where_she_lies(tmp_path, towing):
+    """Her figures are drawn unheeled (`upright`), as she floats on the water astern, and her
+    painter's inboard end heels with the ship; seen from abaft she is painted over the ship's hull,
+    nearer, and from ahead under it, the ship between."""
+    views = [[90.0, 0.0], [90.0, 0.35], [180.0, 0.0], [0.0, 0.0]]
+    data = {"graph": towing.graph, "snap": towing.in_tow, "views": views}
+    upright, heeled, astern, ahead = run_js(tmp_path, data, BOAT_FIGURES)["views"]
+    assert upright["boat"] and heeled["boat"] == upright["boat"]
+    (level,), (heel,) = upright["painter"], heeled["painter"]
+    assert heel[1] == level[1] and heel[0] != pytest.approx(level[0])
+    kinds = astern["kinds"]
+    assert kinds.index("boat") > max(i for i, k in enumerate(kinds) if k == "hull")
+    kinds = ahead["kinds"]
+    if "boat" in kinds:
+        assert max(i for i, k in enumerate(kinds) if k == "boat") < kinds.index("hull")
+
+
+@needs_node
+def test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place(tmp_path, towing):
+    """Served not in tow (sent away on an errand: `keep_in_tow`'s rule), she and her painter are not
+    drawn; the frame holds her place astern all the same, so that the view does not rescale as she
+    is sent and comes back. With no snapshot, a static drawing, she is drawn as her file has her."""
+    assert towing.away["boats"] == [{"id": "boat", "in_tow": False}]
+    away = run_js(tmp_path, {"graph": towing.graph, "snap": towing.away}, BOAT_FIGURES)
+    in_tow = run_js(tmp_path, {"graph": towing.graph, "snap": towing.in_tow}, BOAT_FIGURES)
+    static = run_js(tmp_path, {"graph": towing.graph, "snap": None}, BOAT_FIGURES)
+    assert away["boat"] == [] and away["painter"] == []
+    assert away["frame"] == in_tow["frame"]
+    xs = [p[0] for p in in_tow["frame"]]
+    length = towing.graph["boats"][0]["length_m"]
+    assert min(xs) == pytest.approx(_taffrail(towing.graph)[0] - TOWED_ASTERN_M - length)
+    assert static["boat"] == in_tow["boat"] and static["painter"] == in_tow["painter"]
+
+
+@pytest.mark.parametrize("path", EVERY_SHIP)
+def test_no_committed_file_tows_a_boat_so_none_is_drawn(path):
+    """The guard: no committed file tows a boat, so her graph serves none (`_towed_entry`) and the
+    drawing draws none; today's nineteen files, old beside new, the same point for point."""
+    assert "boats" not in graph_of(path)
+
+
+# ---------------------------------------------------------------------------
+# Package 90, V3's hash (the lead's nudges 88 and 106): a lateen peaked while served `shifting`
+# ---------------------------------------------------------------------------
+
+PEAKED = """
+    return d.states.map(st => {
+      const sk = P.buildSkeleton(d.graph, st);
+      return Object.keys(sk.spars).filter(id => sk.spars[id].peaked)
+        .map(id => d.graph.sails.find(s => (s.roles || {}).yard === id).id).sort();
+    });
+"""
+
+
+@pytest.fixture(scope="module")
+def xebec_tacked(tmp_path_factory):
+    """The xebec probe settled under plain sail (seed 7, 15 kn, as `tests/test_lateen_whole.py`
+    settles it), then tacked: the graph, and each twentieth second's snapshot over the tack, as
+    the game serves them, with the sails it serves `shifting` then."""
+    path = write_ship(_dipping(xebec_probe_doc()), tmp_path_factory.mktemp("xebec"), "xebec")
+    scenario = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=15.0,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=292.5,
+        ship_speed_kn=5.0,
+    )
+    world = make_world(7, str(path), scenario)
+    world.submit("set plain sail")
+    for i in range(900):
+        if i % 120 == 0 and i > 300:
+            world.submit("trim sails")
+        world.tick()
+    world.submit("tack ship")
+    snaps = []
+    for i in range(320):
+        world.tick()
+        if i % 20 == 19:
+            snaps.append(queries.snapshot(world))
+    served = [sorted(s["id"] for s in snap["sails"] if s.get("shifting")) for snap in snaps]
+    return SimpleNamespace(graph=queries.ship_graph(world.ship), snaps=snaps, served=served)
+
+
+@needs_node
+def test_a_lateen_is_peaked_while_and_only_while_it_is_served_shifting_in_a_tack(
+    tmp_path, xebec_tacked
+):
+    """The xebec probe tacked: at every twentieth second each whole lateen's yard is drawn peaked up
+    its mast exactly while the game serves its sail `shifting` (its change round the mast in hand
+    in the tack, `LateenChange`), and at none else. Old: none was drawn peaked in a tack, V1 reading
+    only the shift by itself (`change_lateen`), each yard drawn brailed up under its yard aloft."""
+    served = xebec_tacked.served
+    assert any(served) and not all(served)
+    assert any(len(s) == 3 for s in served) and any(len(s) == 1 for s in served)
+    data = {"graph": xebec_tacked.graph, "states": xebec_tacked.snaps}
+    assert run_js(tmp_path, data, PEAKED) == served
+
+
+@needs_node
+@pytest.mark.parametrize("served", [True, False], ids=["served", "not-served"])
+def test_a_lateen_in_its_gear_is_peaked_by_the_served_key_and_not_by_the_work_in_hand(
+    tmp_path, served
+):
+    """Drawn as served: the great lateen in its gear with its shift by itself in hand at another
+    step than the shift (`change_lateen` at "brail"), served `shifting` or not, is peaked if and
+    only if it is served so. Old: peaked whenever `change_lateen` was in hand and the sail in its
+    gear, whatever the step."""
+    data = lateen_by_the_wind("starboard", state=SailState.IN_THE_GEAR, side="starboard")
+    data["snap"]["evolutions_in_progress"] = [
+        {"id": "change_lateen", "subject": LATEEN, "step": "brail", "waiting": False}
+    ]
+    if served:
+        next(s for s in data["snap"]["sails"] if s["id"] == LATEEN)["shifting"] = True
+    got = run_js(tmp_path, {"graph": data["graph"], "states": [data["snap"]]}, PEAKED)
+    assert got == [[LATEEN] if served else []]
