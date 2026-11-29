@@ -1,6 +1,6 @@
 # 28. The ships
 
-Every ship in the game is a file of her own under `data/ships/`, drawn from her lines and the accounts of her day, and any of them may be yours: name her file to the console as the introduction names the frigate's, or in a scenario's `ship:`, and the orders of this book are hers by the parts she has. Chapter 1 named the parts of the frigate, the schooner, the cutter and the brig, and chapter 2 the lugger's and the smack's. This chapter is the whole list, with the ships of two decks, the razee, the hermaphrodite brig, the bilander and the corvette, which the earlier chapters do not name; and the trades a hull serves under another name, which a scenario chooses.
+Every ship in the game is a file of her own under `data/ships/`, drawn from her lines and the accounts of her day, and any of them may be yours: name her file to the console as the introduction names the frigate's, or in a scenario's `ship:`, and the orders of this book are hers by the parts she has. Chapter 1 named the parts of the frigate, the schooner, the cutter and the brig, and chapter 2 the lugger's and the smack's. This chapter is the whole list, with the ships of two decks, the razee, the hermaphrodite brig, the bilander, the corvette and the tartanes, which the earlier chapters do not name; and the trades a hull serves under another name, which a scenario chooses.
 
 ```
 python -m freesail.ui.console data/ships/seventy-four.yaml --seed 7 --wind 0,15 --heading 293
@@ -26,6 +26,8 @@ Each ship as she comes, her guns her file's first fit; a scenario's `fit:` names
 | `hermaphrodite-brig.yaml` | the *Prince de Neufchatel*, an American privateer | 130, 16 marines | 16 12-pounder carronades, 2 long 6-pounders | a brig; a hermaphrodite brig, a brig's foremast and a schooner's main, long and low, pierced for eleven guns a side |
 | `bilander.yaml` | the *Hopewell*, a coasting bilander | 9 | none (`armed merchant`: 4 long 3-pounders and 4 half-pounder swivels) | a bilander; a bilander, a merchantman under a settee main, deep laden |
 | `corvette-20.yaml` | the *Diana*, a Spanish corvette, the Danish light frigate of 1804 | 167, 50 of them soldiers | 20 30-pounder carronades (`danish 1807`: 16 30-pounder carronades and 4 long 8-pounders; `as captured 1809`: 20 24-pounder carronades; `1817`: 12 long 12-pounders, 8 30-pounder carronades and 4 3-pounder carronades) | a ship; a corvette, flush-decked, eleven ports a side |
+| `tartane.yaml` | the *Saint-Pierre*, a Provençal tartane | 10 | none | a tartane; a tartane, a coaster under her great lateen, deep laden |
+| `coastguard-tartane.yaml` | the *San Pedro*, a Spanish guarda-costa tartane, the same hull | 34 | 8 long 4-pounders and 4 swivels | a tartane; a King's tartane, armed, a guarda-costa |
 
 ## The ships of two decks: the sixty-four and the seventy-four
 
@@ -95,6 +97,33 @@ Her Danish captain of 1807 found her stiff, and said she steered splendidly and 
 
 ```
 python -m freesail.ui.console data/ships/corvette-20.yaml --seed 7 --wind 0,12 --heading 293
+```
+
+## The tartanes
+
+The *Saint-Pierre* is a Provençal tartane, a coaster of a hundred tonneaux, 62¾ by 20⅓ pieds (Forfait 1788, the *Humble* of his Table II), her lines Chapman's French tartane (1768, Pl. LVII No. 16) scaled to her. She has one upright main mast and on it a whole lateen, called her mainsail, on a yard longer than her hull, with a small square topsail at the mast's head; a diminutive mizen raked aft, its lateen sheeted to an outrigger over the stern; and one great jib on the berthelot over her beak. She is unarmed, a trader of ten: her master and mate, six seamen, a boy and a cook. The *San Pedro* is the same hull as a Spanish guarda-costa of the Treasury's coastguard, with eight long 4-pounders and four swivels, Chapman's war tartane's, and a company of thirty-four. At the rig's distance the tops know either by her great yard and call her "a tartane"; within a mile and a half the trader is "a tartane, a coaster under her great lateen, deep laden" and the guarda-costa "a King's tartane, armed, a guarda-costa", and a scenario names them by `tartane` and `guarda-costa`.
+
+**Her lateens.** A whole lateen sets to leeward of its mast, and in going about each is shifted round its mast to the new lee side: in stays once her topsail's yard is swung, in wearing as the wind comes aft. The trader's ten shift them one after the other, the mainsail first, and the shifting is most of her time: in fifteen knots she tacks in about ten minutes and wears in nine. The guarda-costa's thirty-four shift both together, and she tacks in six. Over twenty-two knots `put her about` wears her, for a lateen is not put in stays in a strong wind (Forfait 1788, p. 119); `tack ship` there is obeyed, and the log warns it:
+
+```
+The wind 25 knots: a lateen is not put in stays in a strong wind; she is put in stays as ordered.
+```
+
+**The bad hand.** `tack ship and leave the lateens`, or `wear ship and leave the lateens`, goes about with each lateen left on the side it lay, now the weather side of its mast: the bad hand, the sail pressed against the mast. By the wind in fifteen knots she makes a twentieth less there, 3.96 knots against 4.19, and `shift the mainsail` passes the great lateen round to leeward when you choose, in some nine minutes of her people's work. So the choice is the seaman's. On a short board she may stand on upon the bad hand, and when she goes about again, leaving them, her lateens are on the good hand without a shift; on a long board, shift them. `leave the lateens in stays` makes it her practice (*Her practice: the lateens left on the mast in stays, shifted in wearing.*), and `shift the lateens in going about` takes it back.
+
+```
+tack ship and leave the lateens
+shift the mainsail
+shift the mizen
+leave the lateens in stays
+```
+
+**The tréou.** The tréou is a square sail set flying in a blow (Falconer 1780, TREOU), on its own yard a foot under the great yard's slings, in the mainsail's stead: the two do not stand together on her mast. `set the treou` (the accent is taken too) takes the mainsail in first and then sways the tréou up, and the log says so (*The mainsail taken in first, for the treou does not stand with it on her mast; the treou is set when it is in.*). Running dead before fifteen knots she makes 4.6 knots under it, against 4.3 under plain sail. Taken in, it goes down on deck with its yard.
+
+**Her boat.** She tows her one boat, a yawl of fifteen feet, astern on its painter on passage, and it drags on her the more the harder she is driven; `the boat` says *the boat towing astern on her painter*. Driven too fast, the boat sheers about astern and ships water, and the log asks you to shorten sail to ease her. `go to the boat` hauls her alongside and mans her, and is refused while the ship has way on (*heave to or shorten sail before the boat is hauled alongside and manned*); back aboard, she is veered astern on her painter again. No order hoists her in on passage.
+
+```
+python -m freesail.ui.console data/ships/tartane.yaml --seed 7 --wind 0,15 --heading 293
 ```
 
 ## The trades a hull serves
