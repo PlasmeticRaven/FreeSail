@@ -270,7 +270,12 @@ def _nearest_berth(chart: Any, tide: Any, at: Any, fig: BerthFigures) -> Any:
         ce, cn = float(steps[col]), float(steps[row])
         if any(math.hypot(fx - ce, fy - cn) <= r + reach_d for (fx, fy), reach_d in dangers):
             continue
-        return at.advanced(ce, cn)
+        place = at.advanced(ce, cn)
+        # held to the one test every reader of a berth asks, read about the place itself (the
+        # grid above is read from the mark, and the sphere's steps from two places differ by
+        # centimetres, enough at a bank's edge)
+        if floats_on_her_circle(chart, tide, place, fig, BERTH_UNDER_KEEL_M):
+            return place
     return None
 
 

@@ -12,16 +12,24 @@ the lead's nudges 125, 128 and 129; `freesail/world/regimes.py`, the berth): the
   true of the place, the scenario's ship is refused as it loads, and the business draws none of
   her there.
 
-The truth: each hull of the far descriptions (as the old test plays them) laid in ordinary and
-at the anchorage of each port where the world lays ships up (`data/nations.yaml`,
-`in_ordinary`), taken up, and followed minute by minute through a tide: never aground; one
-anchor down, bitten (its ground fixed once it has come home as it bites) and not dragging; her
-hawse within her scope of it.
+By the chart alone (the lead's nudge 133), every hull at each port of the four regions where the
+world lays ships up, where a player may lay one up by the world order: laid at the mark, moved to
+her berth, or refused in the words, each port's moves and refusals pinned and their counts.
+
+The truth (the lead's nudges 128 and 133): hulls laid in ordinary and at the anchorage of the
+ports where the world itself lays ships up (`data/nations.yaml`, `in_ordinary`), taken up, and
+followed minute by minute through a tide: never aground; one anchor down, bitten (its ground
+fixed once it has come home as it bites) and not dragging; her hawse within her scope of it.
+Pared by the lead's rule (nudge 133), its cases are `TRUTH_CASES`: every hull the rule moves at
+those ports, at both places; and of those it leaves at the mark as before, the least and the
+greatest draught at each port, in ordinary. The rest are the proof's (the engine's report).
 """
 
 from __future__ import annotations
 
 import math
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -34,6 +42,7 @@ from freesail.world.chart import load_chart
 from freesail.world.geo import bearing_and_distance
 from freesail.world.ports import load_port, port_files
 from freesail.world.ships import DESCRIPTIONS
+from freesail.world.tide import load_tide
 from tests.test_ordnance import at_anchor_in
 from tests.test_ship_changed import _wo
 from tests.test_take_up_at_anchor import BITES_WITHIN_M, PLACES, _take_up
@@ -48,6 +57,151 @@ LAYING_UP_PORTS = ("brest", "cadiz", "ferrol", "lorient", "rochefort")
 THROUGH_A_TIDE_MIN = 13 * 60
 # the anchor bites as she first rides to it (`Anchor.drag_m`); after this its ground is fixed
 BITTEN_BY_MIN = 30
+# The four regions' ports where the world lays ships up (channel-west, biscay-north,
+# biscay-south, portugal: the regions of the ports in `in_ordinary`), each with the hulls the
+# rule moves from the mark and those it refuses, by their files (the engine's list of nudge 128,
+# accepted in nudge 129); every other hull lies at the mark as before. The three-decker's are
+# her rows (the *Concepción*, on her branch), read where her file is.
+REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "brest": ((), ()),
+    "dartmouth": (
+        (
+            "bilander",
+            "brig",
+            "corvette-20",
+            "frigate-36",
+            "hermaphrodite-brig",
+            "merchant-brig",
+            "privateer-schooner",
+            "razee-44",
+            "seventy-four",
+            "sixty-four",
+            "topsail-schooner",
+        ),
+        ("three-decker",),
+    ),
+    "falmouth": (
+        ("corvette-20", "frigate-36", "razee-44", "seventy-four", "sixty-four", "three-decker"),
+        (),
+    ),
+    "morlaix": (
+        (
+            "bilander",
+            "brig",
+            "corvette-20",
+            "frigate-36",
+            "merchant-brig",
+            "privateer-schooner",
+            "razee-44",
+            "seventy-four",
+            "sixty-four",
+            "topsail-schooner",
+        ),
+        ("three-decker",),
+    ),
+    "plymouth": ((), ()),
+    "roscoff": (("three-decker",), ()),
+    "st-marys": ((), ()),
+    "torbay": ((), ()),
+    "la-rochelle": (("seventy-four", "sixty-four", "three-decker"), ()),
+    "le-palais": ((), ()),
+    "lorient": (("frigate-36", "razee-44", "seventy-four", "sixty-four", "three-decker"), ()),
+    "paimboeuf": (
+        ("brig", "corvette-20", "frigate-36", "merchant-brig"),
+        ("razee-44", "seventy-four", "sixty-four", "three-decker"),
+    ),
+    "rochefort": (("razee-44", "seventy-four", "sixty-four", "three-decker"), ()),
+    "corunna": (("three-decker",), ()),
+    "ferrol": ((), ()),
+    "royan": ((), ()),
+    "santander": (
+        ("corvette-20", "frigate-36"),
+        ("razee-44", "seventy-four", "sixty-four", "three-decker"),
+    ),
+    "vigo": ((), ()),
+    "cadiz": ((), ()),
+    "lagos": ((), ()),
+    "lisbon": (
+        (
+            "bilander",
+            "brig",
+            "corvette-20",
+            "cutter",
+            "frigate-36",
+            "hermaphrodite-brig",
+            "lugger",
+            "merchant-brig",
+            "privateer-schooner",
+            "razee-44",
+            "seventy-four",
+            "sixty-four",
+            "smack",
+            "three-decker",
+            "topsail-schooner",
+        ),
+        (),
+    ),
+    "oporto": (
+        (
+            "bilander",
+            "brig",
+            "corvette-20",
+            "cutter",
+            "frigate-36",
+            "hermaphrodite-brig",
+            "merchant-brig",
+            "privateer-schooner",
+            "razee-44",
+            "seventy-four",
+            "sixty-four",
+            "three-decker",
+            "topsail-schooner",
+        ),
+        (),
+    ),
+    "setubal": ((), ()),
+}
+# Over the 23 ports: today's fourteen hulls at the mark, moved and refused; and the
+# three-decker's, where her file is (the engine's list of nudge 128)
+BERTH_COUNTS = {"at the mark": 249, "moved": 67, "refused": 6}
+THREE_DECKER_COUNTS = {"at the mark": 11, "moved": 8, "refused": 4}
+# The hull files by their draught, the least first (`test_the_truth_s_cases_are_the_rule_s` holds
+# it to their files): the least and the greatest at a mark are the truth's
+BY_DRAUGHT = (
+    "smack",
+    "lugger",
+    "cutter",
+    "hermaphrodite-brig",
+    "privateer-schooner",
+    "topsail-schooner",
+    "brig",
+    "merchant-brig",
+    "bilander",
+    "corvette-20",
+    "frigate-36",
+    "razee-44",
+    "sixty-four",
+    "seventy-four",
+    "three-decker",
+)
+STEMS: dict[str, str] = {Path(f).stem: words for f, words in RIGS.items()}
+
+
+def _truth_cases() -> list[tuple[str, str, str]]:
+    """(her words, the port, the place): the lead's rule of nudge 133."""
+    cases = []
+    for port_id in LAYING_UP_PORTS:
+        moved, refused = REGION_PORTS[port_id]
+        for stem in BY_DRAUGHT:
+            if stem in moved and stem in STEMS:
+                cases += [(STEMS[stem], port_id, place) for place in PLACES]
+        at_mark = [s for s in BY_DRAUGHT if s in STEMS and s not in moved and s not in refused]
+        for stem in dict.fromkeys((at_mark[0], at_mark[-1])):
+            cases.append((STEMS[stem], port_id, "ordinary"))
+    return cases
+
+
+TRUTH_CASES = _truth_cases()
 
 
 def _dm(pos) -> str:
@@ -357,14 +511,91 @@ def test_the_berth_s_words():
 
 
 # ---------------------------------------------------------------------------
+# By the chart alone: every hull at every port of the four regions
+# ---------------------------------------------------------------------------
+
+
+def _refusal(fig: regimes.BerthFigures, port) -> str:
+    feet = int(round(units.m_to_feet(fig.draught_m)))
+    return (
+        f"no water floats a ship of her draught, {feet} feet, at low water with a fathom under "
+        f"her keel over her swing within a mile of the mark of {port.anchorage.name}"
+    )
+
+
+@pytest.mark.parametrize("port_id", sorted(REGION_PORTS))
+def test_the_berth_by_the_chart_alone_at_each_port_of_the_four_regions(port_id):
+    """Each hull laid up at the port by the world order (`regimes.laid_up_berth`, no tick): at
+    the mark where she floats on her circle there; else at her berth within a mile of it, a
+    fathom under her keel over her whole circle at the lowest of the tide; else refused in the
+    words (the lead's nudge 133). The port's moves and refusals are `REGION_PORTS`'."""
+    world = SimpleNamespace(chart=load_chart("atlantic-east"), tide=load_tide())
+    port = _port(port_id)
+    mark = port.anchorage.position
+    moved, refused = REGION_PORTS[port_id]
+    assert set(moved) | set(refused) <= set(STEMS) | {"three-decker"}
+    for ship_file in RIGS:
+        stem = Path(ship_file).stem
+        fig = regimes.figures_of_file(ship_file)
+        place, why = regimes.laid_up_berth(world, ship_file, port)
+        if stem in refused:
+            assert place is None and why == _refusal(fig, port), (stem, why)
+            continue
+        assert why == "", (stem, why)
+        if stem in moved:
+            assert not regimes.floats_on_her_circle(world.chart, world.tide, mark, fig), stem
+            assert place is not mark, stem
+            assert bearing_and_distance(mark, place)[1] <= regimes.BERTH_SEARCH_M, stem
+            assert regimes.floats_on_her_circle(
+                world.chart, world.tide, place, fig, regimes.BERTH_UNDER_KEEL_M
+            ), stem
+        else:
+            assert place is mark, (stem, bearing_and_distance(mark, place)[1])
+
+
+def test_the_berth_counts_over_the_four_regions():
+    """So many hulls at the mark, so many moved and so many refused over the 23 ports (the
+    engine's list of nudge 128), the refusals by name in `REGION_PORTS`."""
+    counts = {"at the mark": 0, "moved": 0, "refused": 0}
+    for moved, refused in REGION_PORTS.values():
+        for stem in STEMS:
+            key = "refused" if stem in refused else "moved" if stem in moved else "at the mark"
+            counts[key] += 1
+    want = dict(BERTH_COUNTS)
+    if "three-decker" in STEMS:
+        want = {k: v + THREE_DECKER_COUNTS[k] for k, v in want.items()}
+    assert counts == want, counts
+    assert sum(counts.values()) == len(REGION_PORTS) * len(STEMS)
+
+
+def test_the_truth_s_cases_are_the_rule_s():
+    """The truth's cases are the lead's rule (nudge 133): `BY_DRAUGHT` holds the files in the
+    order of their draughts, and `REGION_PORTS` at the five ports is the chart's."""
+    draughts = [regimes.figures_of_file(f).draught_m for f in RIGS]
+    order = sorted(STEMS, key=BY_DRAUGHT.index)
+    by_file = {Path(f).stem: regimes.figures_of_file(f).draught_m for f in RIGS}
+    assert [by_file[s] for s in order] == sorted(draughts)
+    world = SimpleNamespace(chart=load_chart("atlantic-east"), tide=load_tide())
+    for port_id in LAYING_UP_PORTS:
+        mark = _port(port_id).anchorage.position
+        moved = {
+            Path(f).stem
+            for f in RIGS
+            if not regimes.floats_on_her_circle(
+                world.chart, world.tide, mark, regimes.figures_of_file(f)
+            )
+        }
+        assert moved == set(REGION_PORTS[port_id][0]) & set(STEMS), (port_id, moved)
+    assert len(TRUTH_CASES) == len(set(TRUTH_CASES))
+
+
+# ---------------------------------------------------------------------------
 # The truth: through a tide
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("place", PLACES)
-@pytest.mark.parametrize("port_id", LAYING_UP_PORTS)
-@pytest.mark.parametrize("words", sorted(RIGS.values()))
+@pytest.mark.parametrize(("words", "port_id", "place"), TRUTH_CASES)
 def test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide(
     words, port_id, place
 ):

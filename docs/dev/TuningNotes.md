@@ -41264,6 +41264,7 @@ a half knots" now says the measure. Nothing else in the truth moved: the hove-to
   - the take-up and the boarding of a hull asleep at her anchor (`command.laid_at_her_anchor`).
   - A hull laid up where she lies (the player's old ship, `command._settle`; a transfer) is not touched.
 - **At the take-up:** a hull laid up at her berth, or one that would touch where she lies, is laid at her berth as the lead's nudge 128 has it. Her anchor goes on the ground there at the scope the depth wants, and she is dropped back to it head to the stream: to the wind below `RIDES_TO_THE_STREAM_MS` (0.05 m/s, JUDGEMENT: a tenth of a knot), astern of her head in no wind. Her cable is straight, with no way over the ground. Her log says where.
+- **The search** reads the chart on a grid laid from the mark, and takes the nearest place whose circle it finds dry of shoal and danger. It is then held to `floats_on_her_circle` read about the place itself, the one test every reader of a berth asks. The sphere's steps from two places differ by centimetres, and at Santander's bank's edge the corvette's first place passed the one and not the other.
 - **Cost:** about 0.01 s a hull for the test, and 0.5 s for a search, which is kept for the process.
 
 **The words:**
@@ -41293,7 +41294,7 @@ a half knots" now says the measure. Nothing else in the truth moved: the hove-to
 | Dartmouth | Dartmouth harbour, abreast of Kingswear (9.9 m) | bilander 651 SSE; brig 651 SSE; corvette 854 SSE; frigate 854 SSE; hermaphrodite brig 651 SSE; merchant brig 651 SSE; privateer schooner 638 SSE; razee 1544 SSE; 74 1565 SSE; 64 1544 SSE; topsail schooner 638 SSE | three-decker |
 | Djidjelli | the port of Djidjelli (10.4 m) | bilander 304 NNW; brig 316 NNW; corvette 329 NNW; cutter 267 NW; frigate 356 NNW; hermaphrodite brig 316 NNW; lugger 255 NW; merchant brig 316 NNW; privateer schooner 304 NNW; razee 418 NNW; 74 432 NNW; 64 418 NNW; smack 255 NW; topsail schooner 304 NNW; three-decker 499 NNW | — |
 | Dover | Dover road (9.4 m) | frigate 120 S; razee 120 S; 74 351 ENE; 64 351 ENE; three-decker 444 ESE | — |
-| the Downs | the Small Downs (4.1 m) | frigate 684 NE; razee 1110 SE; 74 1258 SE; 64 1223 SE; three-decker 1736 SE | — |
+| the Downs | the Small Downs (4.1 m) | frigate 684 NE; razee 1110 SE; 74 1258 SE; 64 1235 SE; three-decker 1736 SE | — |
 | Dunkirk | the road of Dunkirk (7.3 m) | 74 329 NNW; 64 304 NNW; three-decker 541 NW | — |
 | Falmouth | Carrick Road (13.0 m) | corvette 154 WSW; frigate 171 WSW; razee 186 WSW; 74 195 WSW; 64 190 WSW; three-decker 295 WNW | — |
 | Genoa | the port of Genoa (9.8 m) | bilander 85 SE; brig 106 SE; corvette 106 SE; cutter 75 SE; frigate 1034 SSE; hermaphrodite brig 106 SE; lugger 75 SE; merchant brig 106 SE; privateer schooner 96 SE; razee 1312 S; 74 1342 S; 64 1342 S; smack 75 SE; topsail schooner 96 SE; three-decker 1418 S | — |
@@ -41317,7 +41318,7 @@ a half knots" now says the measure. Nothing else in the truth moved: the hove-to
 | Paimboeuf | the road of Paimboeuf (3.4 m) | brig 330 W; corvette 435 W; frigate 1068 W; merchant brig 330 W | razee, 74, 64, three-decker |
 | Palermo | the mole harbour of Palermo (16.6 m) | bilander 165 W; brig 165 W; corvette 501 N; cutter 150 W; frigate 685 ENE; hermaphrodite brig 165 W; lugger 150 W; merchant brig 165 W; privateer schooner 165 W; razee 699 ENE; 74 699 ENE; 64 699 ENE; smack 138 WNW; topsail schooner 165 W; three-decker 722 ENE | — |
 | Palma | Palma road, off the Lazareto (6.8 m) | bilander 195 WSW; brig 210 N; corvette 211 N; cutter 162 WSW; frigate 227 N; hermaphrodite brig 211 N; lugger 162 WSW; merchant brig 210 N; privateer schooner 195 N; razee 503 SSW; 74 503 SSW; 64 503 SSW; topsail schooner 195 N; three-decker 716 SSE | — |
-| Poole | Brownsea road (2.9 m) | bilander 255 N; brig 255 N; corvette 300 N; frigate 405 N; hermaphrodite brig 225 N; merchant brig 255 N; privateer schooner 240 N; razee 1703 SSE; 74 1774 SSE; 64 1746 SSE; topsail schooner 240 N | three-decker |
+| Poole | Brownsea road (2.9 m) | bilander 255 N; brig 255 N; corvette 300 N; frigate 405 N; hermaphrodite brig 225 N; merchant brig 255 N; privateer schooner 240 N; razee 1703 SSE; 74 1793 SSE; 64 1760 SSE; topsail schooner 240 N | three-decker |
 | Porto Farina | the road of Porto Farina (4.6 m) | frigate 242 ESE; razee 389 ESE; 74 451 ESE; 64 437 ESE; three-decker 584 ESE | — |
 | Rochefort | the road of Aix (6.5 m) | razee 1039 SE; 74 1040 SE; 64 1039 SE; three-decker 1050 SE | — |
 | Rosas | the bay of Rosas (7.7 m) | bilander 60 W; brig 60 W; corvette 76 W; frigate 87 WSW; hermaphrodite brig 60 W; merchant brig 60 W; privateer schooner 60 W; razee 108 SW; 74 121 WSW; 64 108 SW; topsail schooner 60 W; three-decker 138 SW | — |
@@ -41325,7 +41326,7 @@ a half knots" now says the measure. Nothing else in the truth moved: the hove-to
 | San Sebastián de la Gomera | the bay of St. Sebastian (14.4 m) | brig 42 SW; corvette 54 SW; frigate 95 SSW; hermaphrodite brig 47 SSW; merchant brig 42 SW; privateer schooner 34 SSW; razee 114 SSE; 74 121 S; 64 120 S; topsail schooner 34 SSW; three-decker 150 S | — |
 | Santa Cruz de la Palma | the road of Santa Cruz of Palma (32.0 m) | bilander 366 NE; brig 379 NE; corvette 387 NE; cutter 366 NE; frigate 404 ENE; hermaphrodite brig 387 NE; lugger 366 NE; merchant brig 379 NE; privateer schooner 375 NE; razee 430 ENE; 74 443 ENE; 64 443 ENE; smack 358 ENE; topsail schooner 375 NE; three-decker 624 SE | — |
 | Santa Cruz de Tenerife | the road of Santa Cruz (55.6 m) | bilander 258 SE; brig 262 ESE; corvette 276 SE; cutter 246 SE; frigate 283 ESE; hermaphrodite brig 267 SE; lugger 246 SE; merchant brig 262 ESE; privateer schooner 262 ESE; razee 513 SE; 74 412 ESE; 64 516 SE; smack 234 SE; topsail schooner 262 ESE; three-decker 433 SE | — |
-| Santander | the road before Santander (3.7 m) | corvette 192 SE; frigate 720 SE | razee, 74, 64, three-decker |
+| Santander | the road before Santander (3.7 m) | corvette 196 SSE; frigate 720 SE | razee, 74, 64, three-decker |
 | Scilla | the bay of Scilla (14.7 m) | bilander 62 NNE; brig 67 NNE; corvette 105 N; cutter 54 NE; frigate 138 NNW; hermaphrodite brig 81 NNE; lugger 54 NE; merchant brig 67 NNE; privateer schooner 64 NE; razee 181 NW; 74 188 NNW; 64 181 NW; smack 47 NNE; topsail schooner 64 NE; three-decker 255 WNW | — |
 | St Helier | the road of St Aubin (9.9 m) | three-decker 679 SE | — |
 | St Malo | the road of St Malo (8.3 m) | bilander 42 SW; brig 54 SW; corvette 62 WSW; frigate 105 W; hermaphrodite brig 54 SW; merchant brig 54 SW; privateer schooner 42 SW; razee 190 WNW; 74 218 WNW; 64 204 WNW; topsail schooner 42 SW; three-decker 300 W | — |
@@ -41355,4 +41356,9 @@ Oporto's mark in 2.2 m at the datum and Lisbon's 15 m from the chart's land are 
   - those at Brest, Rochefort, Ferrol and Cadiz are as before;
   - its traders and fishermen are moved only when taken up or boarded at a mark that does not float them (see the table: the merchant brig, the topsail schooner, the lugger and the smack).
 
-**The proof** (nudge 128: thirteen hours from the take-up, never aground; one anchor down, bitten and not dragging; her hawse within her scope), the survey of today's code before it, and the tiers: in `docs/design/Report-Package90-Engine.md`, with this hash.
+**The tests** (`tests/test_laid_afloat.py`, beside the old test, which stands as it is):
+- **By the chart alone** (the lead's nudge 133): every hull at each of the 23 ports, laid at the mark, at her berth within a mile with a fathom over her whole circle, or refused in the words; each port's moves and refusals pinned (`REGION_PORTS`), and their counts: today's fourteen 249 at the mark, 67 moved, 6 refused; the three-decker's 11, 8 and 4 where her file is.
+- **The rule's pins:** the world order's reply and refusal, the business, the scenario's ship, the take-up at the berth and where she lies, the words.
+- **The truth through a tide**, pared by the lead's rule of nudge 133 (`TRUTH_CASES`). Every hull the rule moves at the five ports where the world lays ships up rides both places: Lorient's frigate, razee, 64 and 74, and Rochefort's razee, 64 and 74, with the three-decker at both where her file is. Of the hulls left at the mark as before, the least and the greatest draught at each port ride in ordinary: the smack, and the 74 (Brest, Cadiz, Ferrol; the three-decker where her file is), the corvette (Lorient) or the frigate (Rochefort). That is 24 cases, 28 with her. `test_the_truth_s_cases_are_the_rule_s` holds the list to the chart and the files' draughts.
+
+**The proof** (nudge 128: thirteen hours from the take-up, never aground; one anchor down, bitten and not dragging; her hawse within her scope) is `tools/fault38_proof.py` (`run`, then `summary`), over the 23 ports, the hulls, and both places. Its figures, the survey of today's code before it, and the tiers are in `docs/design/Report-Package90-Engine.md`, with this hash.
