@@ -121,10 +121,27 @@ Truths 7-683, 7-684 and 7-685 are written. 7-687 waits on the engine's data and 
 lead's band. `trim sails` on the bad hand takes her aback, which is the engine's to judge. On my
 head 2 fail, her beak's. My hash still waits on the engine's successor and the viewer's V3 and V4.
 
+**The lead's nudge 108 (§23).** In her lines the tréou is now named "the treou", as the order
+is typed; the accent is left to the primer. 7-683's times are pinned a sixth either way, declared
+JUDGEMENT, with the guarda-costa's three roads beside the trader's. The shifting is most of each
+time for the trader: 84% of her tack and 91% of her wear. 7-689 is pinned a tenth either way, and
+her design's T-9 is corrected to it. No yard stood at twice its rating for ten minutes. Each was
+there only for its first seconds aback. Held aback, her great yard stands at 1.11, under the 1.5
+at which the model lets a part carry away at all.
+
+**The viewer's V3 and V4, merged (§24).** `496e8f5` merges `…/pkg-90` at 0f0fdf31, with one
+conflict, in the view tests, both sides kept. Her `LEVEL_ROOT_M` row is now (2.85, 3.67, 2.85),
+and her beak's four cases pass. The viewer's guard that no committed file tows a boat now holds
+both ways, and her boat is drawn astern on her painter. On my head none fails: 9,868 tests, 9,859
+passed. Truth 7-800 passed in both runs. One harbour test failed in the base, and passes alone and
+on the head; it is not mine. By nudge 113, 7-687 waits on a small engine hash after 06b65dd5. My
+hash waits on those two engine hashes.
+
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
 merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202e3e57, and
-§22's base is that merge. Nothing was rebased or forced.
+§22's base is that merge. `496e8f5` merges it at 0f0fdf31, and §24's base is that merge.
+Nothing was rebased or forced.
 
 ## 1. The commits
 
@@ -142,6 +159,9 @@ merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202
 | her topsail's clearance pinned (§21) | `524a3be92f7430268ad21bc7d8e1bc5193fb1638` | `tests/test_tartane.py`; `docs/dev/TuningNotes.md` |
 | the merge of `…/pkg-90` at 202e3e57 (§22) | `041d0f637b4b20b5ef0648b16219758c0d37d082` | none in conflict |
 | her rows in the served step's guards, her tréou's order, four of her truths (§22) | `c228bda917ad8e69a1a37945cf1d74a5f0b0ac20` | `tests/test_yard_level.py`; `tests/test_boat_towed.py`; `tests/test_tartane.py`; `docs/dev/TuningNotes.md` |
+| the lead's nudge 108, items 1, 2 and 4: her tréou's name, 7-683's bands, 7-689 pinned (§23) | `946c3cfaae1325c3a19a6f37525b4cde38cdb419` | `tools/ships/tartane.py`; her two ship files (generated); `tests/test_tartane.py`; `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
+| the merge of `…/pkg-90` at 0f0fdf31 (§24) | `496e8f5754ed39616a1d7da16ce2e4c0de8b84d6` | one conflict, `tests/test_view_geometry.py` |
+| her beak's root, and her boat in the tow guard (§24) | `8c83da63d0f3c198583cfb23d2dc9e998ce84f22` | `tests/test_view_geometry.py`; `docs/dev/TuningNotes.md` |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -1895,3 +1915,324 @@ Each written truth takes 2.8 to 3.7 s in the fast tier on c228bda, under the thr
   - every file is LF only;
   - no line I added is over 100 characters;
   - no added line names a model or its maker. The merge's message writes the package's branch.
+
+## 23. The lead's nudge 108: her tréou's name, 7-683's times in bands, 7-689 pinned
+
+The coordinating session's message of nudge 108 (trunk 31a9fa3b) gives the lead's rulings on §22.
+Items 1, 2 and 4 are built here. Items 3 (7-687's call of all hands) and 5 (`trim sails` on the
+bad hand) go to the engine's successor, owed before my file. Package 130 is on the trunk, and
+`…/pkg-90` is at the trunk again. It touches nothing of mine, and 946c3cf does not merge it. §24
+merges it at 0f0fdf31 with the viewer's V3 and V4, as nudge 110 asks.
+
+| What | Commit | Files |
+|---|---|---|
+| items 1, 2 and 4 | `946c3cfaae1325c3a19a6f37525b4cde38cdb419` | `tools/ships/tartane.py`; her two ship files (generated); `tests/test_tartane.py`; `docs/design/Design-Ship-Tartane.md` (§4.4, T-3, T-9); `docs/dev/TuningNotes.md` |
+| this section | the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
+
+### 23.1 Her tréou's name in the lines (item 1)
+
+Her module's aliases for the tréou now run "treou", "the treou", "tréou", "the tréou", "square
+sail", "the square sail". The engine names a part by its first alias that does not begin "the ",
+so her lines read as the order is typed:
+
+| Line | Old | New |
+|---|---|---|
+| set | "Set the square sail, flying." | "Set the treou, flying." |
+| swayed up | "Hands to the square sail halyard; sway up the yard." | "Hands to the treou halyard; sway up the yard." |
+| the great lateen in first | "... for the square sail does not stand with it on her mast; the square sail is set when it is in." | "... for the treou does not stand with it on her mast; the treou is set when it is in." |
+| the way back | "The square sail taken in first, ..."; "Took in the square sail; sent down on deck with its yard." | "The treou taken in first, ..."; "Took in the treou; sent down on deck with its yard." |
+
+- The seconds are the same as §22.2's.
+- Through the generator, her two ship files move those two alias lines and nothing else. The
+  other nineteen are byte for byte.
+- Her design's §4.4 now lists the aliases in this order, old beside new.
+- The strain model's and the physics' words for a sail read the same first alias, so their lines
+  name the tréou the same way. Its yard has no alias and is named from its id.
+
+**The primer.** It has no paragraph on her yet: `docs/primer/28-the-ships.md` names no tartane.
+Its files other than 02's tiller clause are not in my row, so I have written nothing there. The
+accent and "square sail" as what it is are for whoever writes her paragraph.
+
+### 23.2 Truth 7-683: her times, the turn and the shifting (item 2)
+
+The times are pinned a sixth either way about the measure, declared JUDGEMENT in the test and in
+her design's T-3 row, old beside new. The guarda-costa's three roads now run beside the trader's.
+Seed 7, by the wind on the starboard tack under plain sail, in seconds from the order:
+
+| | Order | The turn | The shifting | After it | In all | Band |
+|---|---|---|---|---|---|---|
+| the trader | `tack ship`, 15 kn | 94 | 507: the great lateen 336, then the mizen 171 | 0 | 601 | 501 to 701 |
+| the trader | `wear ship`, 15 kn | 50 | 497: 327, then 170 | 0 | 547 | 456 to 638 |
+| the trader | `put her about`, 25 kn (worn) | 36 | 600: 391, then 209 | 0 | 636 | 530 to 742 |
+| the guarda-costa | `tack ship`, 15 kn | 94 | 269, both yards together | 0 | 363 | 303 to 423 |
+| the guarda-costa | `wear ship`, 15 kn | 50 | 262, together | 130 | 442 | 369 to 515 |
+| the guarda-costa | `put her about`, 25 kn (worn) | 36 | 311, together | 176 | 523 | 436 to 610 |
+
+- **The turn** runs to the shifting's start. In stays that is her head yards swung: her head is
+  through the wind at 37 s, "Let go and haul" is at 38, and her topsail's yard is round by 94 s,
+  when the engine begins the change. In wearing it is the wind aft, at 50 s, or 36 s in 25 kn.
+- **The shifting** is most of each time for the trader: 84% of her tack and 91% of her wear. Her
+  ten pass the yards one after the other, the great lateen first. The guarda-costa's thirty-four
+  pass both at once, the mizen done first (at 169, 164 and 196 s from its start).
+- **After it.** The trader is tacked or worn the moment her mizen is shifted, for she has come to
+  her course while it was going round. The guarda-costa is quicker with her yards. In the wear in
+  15 kn she lies at about 62 degrees off at 1.6 kn when they are done, then gathers way to 3.8 kn
+  and steadies on ENE: 130 s after them in 15 kn, and 176 s in 25.
+
+### 23.3 Truth 7-689: taken aback, pinned (item 4)
+
+Written (`TAKEN_ABACK`). Seed 7, the trader under plain sail by the wind on the starboard tack,
+the wind shifted 8 points through her bow at a stroke. The greatest load over the rating in 120
+s comes in her first second aback, her way still on her:
+
+| Wind | Great yard | Mainmast | The great yard's warnings | Aback | Carried away |
+|---|---|---|---|---|---|
+| 15 kn | 0.40 | 0.14 | none | at 10 s | nothing |
+| 22 kn | 0.71 | 0.25 | none | at 19 s | nothing |
+| 28 kn | 1.34 | 0.45 | "working ..., the mainsail aback against the mast" | at 10 s | nothing |
+| 35 kn | 2.00 | 0.67 | "bending like a whip ..."; at 48 s, paid off, "working ..., the mainsail lying on the mast" | at 10 s | nothing |
+
+- The yard and the mast are pinned a tenth either way. The warnings are pinned in turn, with one
+  `ship.aback` and nothing carried away or blown out.
+- At 35 kn the great yard is warned a second time, once she has paid off onto the bad hand.
+  §22.3 did not show that line; it is what she does, and it is pinned.
+- **Her design's T-9 is corrected to the measure, old beside new.** It now reads: taken aback
+  eight points through her bow under plain sail, the great yard at 0.40, 0.71, 1.34 and 2.00 of
+  its rating in 15, 22, 28 and 35 knots, warned "working" at 28 and "bending like a whip" at 35,
+  nothing carried away in 120 s. The old words were "her great yard strains in a strong wind and
+  may carry away in a stronger", and "under 0.5, about 1, about 1.4" for the yard, JUDGEMENT. The
+  mainmast's figures are written beside the yard's.
+
+**The measure with it, so that hers can be told from the strain model's.** In 35 kn, ten
+minutes from the shift. The model's chance of carrying away is its own `failure_probability`
+over each second's load:
+
+| | Greatest load over rating | Seconds over 1.5 | Chance by 120 s | By 600 s | Carried away | Condition at 600 s |
+|---|---|---|---|---|---|---|
+| the tartane, left to herself (paid off by 60 s) | great yard 2.00, mizen yard 2.04 | 10, 11 | 0.7%, 0.8% | the same | nothing | 99.4, 98.8 |
+| the tartane, held aback (the wind kept on her bow every second) | the same, then 1.11 and 1.10 for the ten minutes | 10, 11 | 0.7%, 0.8% | the same | nothing | 97.5, 97.6 |
+| the brig, left to herself | topsail yards 1.18 (main) and 1.11 (fore); topgallant yards 2.78 | topgallant yards 189 (main), 156 (fore) | 6.8%, 6.1% | 17.2%, 10.7% | nothing | topgallant yards 89.2, 85.5 |
+| the brig, held aback | topsail yards 1.11; topgallant yards 2.78, then 1.43 | 42, 43 | 5.6 to 5.7% | the same | nothing | 86.0, 81.0 |
+
+- **No yard stood at twice its rating for ten minutes.** Each was at twice its rating for its
+  first seconds aback, while her way was still on her. Held aback with her way off, the tartane's
+  great yard stands at 1.11 for ten minutes. That is under 1.5, where the model lets a part carry
+  away at all, so it only wears: 2.5 points of its condition.
+- **By the model's own rule**, a yard held at 2.0 carries away within ten minutes with a chance of
+  0.70 (0.21 within two minutes). A yard at twice its rating would stand ten minutes in about
+  three runs of ten.
+- **Hers against the brig's.** Her great yard's peak lasts as long as her way does, and its chance
+  is under 1%. The brig's topsail yards never pass 1.5, but her topgallant yards reach 2.78. Left
+  to herself she comes up into the wind again and again, so her chance of losing one grows to 17%
+  in ten minutes. Under seed 7, nothing of either ship carried away.
+
+### 23.4 Measured with it, T-9's other clauses
+
+- **On the bad hand in 12 kn**, after `tack ship and leave the lateens` (tacked at 124 s), the
+  board of 1,800 s: no part over 0.149 of its rating (the mizen yard). That is inside the design's
+  fifth.
+- **`tack ship` in 22 kn is refused.** By the wind on the starboard tack at 67.8 degrees off, it
+  answers "She is not close-hauled; bring her by the wind before going about." That is
+  `tack.yaml`'s check: her apparent wind within 10 degrees of `close_hauled_apparent_angle`. In 15
+  kn it passes, and in 25 kn `put her about` wears her (7-683). So T-9's "her own tack in 22 knots
+  strains nothing" cannot be measured by that road. It is the engine's and the lead's; I have not
+  written that clause.
+
+### 23.5 What the owed list keeps, for her hash
+
+- after the engine's successor:
+  - the fill-away's cast, proven on her as §22.5 has it;
+  - the tow's words;
+  - the tréou through a belay, read again against §23.1's lines;
+  - 7-687's call of all hands, written as her truth;
+  - `trim sails` on the bad hand, read again against 7-684;
+- after V3 and V4: her `LEVEL_ROOT_M` row to (2.85, 3.67, 2.85), declared, and her beak's cases
+  run;
+- 7-682 and 7-686 after A8; T-9's tack in 22 knots, as the lead rules;
+- then `…/pkg-90` merged again, the fast tier against its base, and her hash.
+
+### 23.6 The tests, on 946c3cf
+
+- **The fast tier whole on 946c3cf**, in §13.3's six chunks, compared test by test with c228bda's
+  (§22.6), which is its base:
+  - **9,777 tests: 9,766 passed, 2 failed, 9 skipped and xfailed.**
+  - 7 are new, all passing: the guarda-costa's three roads in 7-683 and the four winds of 7-689.
+  - No node id left. No test changed its outcome: the tréou's order, its pins moved, passes as
+    before.
+  - The 2 that failed are her beak's (§20), mended by the next merge (§24).
+  - No new test takes 5 s or more: 7-683's six take 2.6 to 2.8 s, 7-689's four 2.1 to 2.3 s, and
+    the tréou's order 1.2 s.
+- **Her slow tier and the harbour's slow 18** were run on 8c83da6, which holds this commit's
+  changes (§24.6).
+- **At this step's end:**
+  - `python tools/gen_ships.py <scratch>` gave all twenty-one files byte for byte as committed;
+  - ruff is clean;
+  - every file is LF only;
+  - no line I added is over 100 characters;
+  - no added line names a model or its maker.
+
+## 24. The viewer's V3 and V4 merged: her beak's root and the tow guard
+
+The coordinating session's message of nudge 110: the viewer's V3 and V4 are on the trunk at
+c8e09c27, and `…/pkg-90` is at 0f0fdf31. They bring:
+- the boat in tow drawn astern;
+- a lateen peaked while it is served `shifting`;
+- V4's port words;
+- the viewer's `levelRoot` for her beak.
+
+I was to merge, set her `LEVEL_ROOT_M` row, and set any count in V3 and V4's new cases that wants
+her files. My hash now waits only on the engine's successor: nudge 107's list, plus the all-hands
+lateen set and the bad-hand trim.
+
+| What | Commit | Files |
+|---|---|---|
+| the merge of `…/pkg-90` at 0f0fdf31 | `496e8f5754ed39616a1d7da16ce2e4c0de8b84d6` | one conflict, `tests/test_view_geometry.py` (§24.1) |
+| her beak's root, and her boat in the tow guard | `8c83da63d0f3c198583cfb23d2dc9e998ce84f22` | `tests/test_view_geometry.py`; `docs/dev/TuningNotes.md` |
+| §23 and this section | the commit that adds them | `docs/design/Report-Package90-Tartane.md` |
+
+### 24.1 The merge
+
+It brought 54 commits:
+- V3 and V4 (`client/projection.js`, `client/shipview.js`, `client/style.css`, their tests);
+- package 130, the game on a machine without Python (`tools/bundle.py`, `tests/test_downloads.py`,
+  the workflows);
+- the records.
+
+Only `docs/dev/TuningNotes.md` and `tests/test_view_geometry.py` were touched on both sides.
+TuningNotes merged clean. The view tests' one conflict was in the pole case:
+- the viewer's side adds a deep-cut polacre probe and its docstring;
+- mine keeps her two files' topsail yards on their poles.
+
+I kept both. Her topsail's foot stands 1.03 m over her great lateen's slings by the deck's datum
+(§21), so she is on a pole still, and the case passes on her files.
+
+`tests/test_downloads.py` is new with the merge and in none of my chunk lists, so it was added to
+the last chunk for the base and the head.
+
+### 24.2 Her beak's root
+
+`LEVEL_ROOT_M` for her two files now reads (2.85, 3.67, 2.85), old beside new in TuningNotes:
+- old: (3.67, 3.67, 2.85), the root at her rail at the stem, 0.82 m over her sheet's height;
+- new: the viewer's `levelRoot` roots a level spar on a hull with a head on the head's top, where
+  that stands under the rail at the stem, so her éperon is drawn at 2.85 m, its own end's height
+  and its sheet's.
+
+Her `BOWSPRIT_DRAWN` row is unchanged (0.902 m forward of B5.1's, level): the root moves down and
+not along. Her beak's two cases on each file now pass, as §20 checked on a scratch copy.
+
+### 24.3 Her boat in the tow guard
+
+The viewer's guard `test_no_committed_file_tows_a_boat_so_none_is_drawn` was written while no
+committed file towed a boat, and its words counted "today's nineteen files". Her two files tow
+hers. So it now holds both ways, renamed
+`test_a_committed_file_serves_a_towed_boat_only_where_it_tows_her`:
+- her two files' graphs serve her boat (`TOWED_ON_FILE`: id "boat", "the boat", towed, 4.572 m),
+  as `tests/test_boat_towed.py`'s `SERVED_IN_TOW` has it;
+- the other nineteen serve none, so the drawing draws none for them, point for point as before.
+
+**New:** `test_her_committed_files_boat_is_drawn_astern_on_her_painter`. On her two files as
+committed, in a world with the probe's scenario, her boat in tow is drawn as the probe's is: her
+stem head 12 m abaft her taffrail, her 4.572 m abaft that, on the water, in thirteen figures.
+
+### 24.4 V3 and V4's other new cases, on her files
+
+The merge's base run (§24.6) holds 89 tests that 946c3cf's run (§23.6) did not. On her two files
+they read:
+- `test_a_brace_leads_aft_to_the_next_mast_with_every_sail_set_royals_and_all` passes on both,
+  with every sail she has set;
+- `test_every_port_is_named_by_its_deck_as_the_log_names_it` passes on both: her ports say their
+  deck as the log says it;
+- `test_no_committed_file_tows_a_boat_so_none_is_drawn` failed on both, for her files tow her
+  boat. It is the guard §24.3 turns both ways.
+
+Two of her beak's cases moved with the merge. Both are mended by her row (§24.2):
+- `test_the_bowsprit_stands_from_the_stem_head_its_length_up_to_its_ends_height` passed before
+  the merge and failed after it, on both files;
+- `test_a_level_bowsprit_is_rooted_at_the_rail_at_the_stem_beside_its_sheets_height` failed on
+  both, as before it (§20).
+
+V3 and V4's other new cases run on probes or on the other files, and all pass on the merge:
+- the boat in tow's three;
+- the lateen peaked while it is served `shifting`, and its two keys;
+- V4's port words on the three-decker, the 74 and the 64;
+- the level spar on a beak, over the rail and under it;
+- the frigate's main course sagging by its depth, square and braced, on either tack;
+- the pole case's deep-cut polacre.
+
+### 24.5 For later, from the lead's reading
+
+While a boat is away, the frame keeps empty water astern. It goes to the owner with the 28% at my
+live look, before my hash. It is not owed now, and nothing of mine moved for it.
+
+### 24.6 The tests
+
+- **The base, the merge `496e8f5`,** in §13.3's six chunks, with `tests/test_downloads.py`
+  added to the last:
+  - **9,866 tests: 9,850 passed, 7 failed, 9 skipped and xfailed.**
+  - Against 946c3cf's run (§23.6), 89 are new and none left.
+  - 6 of the failures are on her files, as §24.4 has it: her beak's four and the tow guard's two.
+  - 1 is not hers: `tests/test_harbour.py::test_a_door_that_dies_is_said_so_in_its_pane`. Its
+    ended door's code came back None, where the local runner's 2 was looked for. It passed on
+    946c3cf, passed alone on the merge in 11 s, and passes in the head's run below. Neither side
+    of the merge touched `tests/test_harbour.py`. I report it and have not mended it.
+- **The head, `8c83da6`,** in the same chunks, compared test by test with the base:
+  - **9,868 tests: 9,859 passed, none failed, 9 skipped and xfailed.**
+  - 21 node ids left: the guard's old name on each file. 23 came: its new name on each of the
+    twenty-one files, and her painter's two. All pass.
+  - Four tests moved from failed to passed: her beak's four, on her two files. The harbour's door
+    also passes here.
+  - No test that passed in the base fails in the head.
+  - No new test takes 5 s or more: the guard takes 0.01 to 0.54 s, her painter 0.26 and 0.31 s.
+- **Truth 7-800** (the lead's nudge 112) passed in both runs, in the last chunk beside 66 other
+  files: 9.7 s on the base and 10.6 s on the head. The trunk's fault did not show in mine, so
+  there is no failure of it to report.
+- **The slow tier of her files, on 8c83da6:** `--slow tests/test_tartane.py tests/test_probes_90.py`
+  and her four anchorage cases: **143 passed**, which is §22's 136 and §23's seven new.
+- **The harbour's slow tier, on 8c83da6:** its 18, the list §11 ran, passed in 318 s.
+- **At this step's end:**
+  - `python tools/gen_ships.py <scratch>` gave all twenty-one files byte for byte as committed;
+  - ruff is clean;
+  - every file is LF only;
+  - no line I added is over 100 characters;
+  - no added line, and none of my three commits' messages, names a model or its maker.
+
+### 24.7 The lead's nudge 113
+
+The coordinating session's message of nudge 113 says the engine's successor, 06b65dd5, is at the
+lead's gate. It carries:
+- my fill-away cast;
+- the bad-hand trim;
+- the tréou through a belay;
+- the anchor's words.
+
+**Truth 7-687.** The settee's rule as built does not reach her, for her watches are half or more
+of the eight her company gives. The lead rules that a whole lateen's set is all hands' work where
+the watch cannot man the whole party it asks, as a figure of its own. It comes in a small engine
+hash after this one, and my file carries no number of its own for it. 7-687 waits until then, and
+I have written nothing for it.
+
+**Also in that small hash, owed before my file:** a towed boat whose errand is stood down is said
+and served truly (`world/dealings.py`). Nothing of mine moved for it.
+
+**What it asks me to keep building is on this branch already:**
+- "the treou" first in her module, 7-683's bands with the turn and the shifting split, and
+  7-689's bands with her design's sentence and the brig's and her 600 s measures, all in `946c3cf`
+  (§23);
+- `LEVEL_ROOT_M` on merging the viewer's V3 and V4, in `8c83da6` (§24.2).
+
+### 24.8 What the owed list keeps, for her hash
+
+My hash waits on two engine hashes: 06b65dd5 joining the trunk, and the small one after it.
+- after 06b65dd5 is on the trunk and merged here:
+  - the fill-away's cast, proven on her in the four roads by night and from rest on the eight
+    points, in gusts and steady, with her wear and her tack;
+  - the tréou through a belay, read again against §23.1's lines;
+  - `trim sails` on the bad hand, read again against 7-684;
+  - the anchor's words, read again on her two files;
+- after the small engine hash (7-687's figure, and the towed boat's errand stood down):
+  - 7-687 written as her truth;
+  - her boat's errand stood down, read again against her boat's note and the tow's words;
+- 7-682 and 7-686 after A8; T-9's tack in 22 knots, as the lead rules (§23.4);
+- at my live look, with the owner: the frame's empty water astern while her boat is away, and
+  the 28%;
+- then `…/pkg-90` merged again, the fast tier against its base, and her hash.
