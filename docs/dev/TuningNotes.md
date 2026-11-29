@@ -41733,3 +41733,50 @@ Two gaps found, both closed: the table's course out said more than 7-790 pins (n
 the Havre's trader's return cargo was pinned only by her intent's origin (7-793 now pins a trade
 from Dover for the Havre). Noted, not this package's: `Ports.in_port_at`'s docstring says "roads or
 mooring" where its spots are the outer road, the anchorage and the mooring.
+
+## Package 90, c36e000's successor: the lead's nudge 132, items 1 to 3 (2026-11-29)
+
+c36e0002 was not passed (nudge 132). Its successor, on `…/pkg-90-served`, carries it and these three items alone. Today's nineteen files answer as the trunk answers them (`heave to` and then `fill away` on each of the nineteen files, by day and by night, in 8, 15 and 25 kn: 114 scenes, her snapshot every 5 s and her graph every 60 s, every reply and line, the same byte for byte as the trunk at `34a2569a`; hove to and filled away in 66 of them).
+
+**Item 1: the belayed sheet is picked only on a sail the cast holds** (`orders/verbs.py` `_pick_sheets`; `scripts.cast_holds`). The general case is fault 42's.
+- `ease` and `check` given on a fore-and-aft sail's pair, named without a side, take the one belayed sheet of the pair only where her cast holds the sail: the weather sheet of a head sail held aback in the cast. On every other sail they take the lee sheet, as on the trunk.
+- **The cutter hove to** (the reader's scene; `tests/test_lateen_whole.py`), "ease the foresail sheet" and "check the foresail sheet":
+  - Old (c36e0002): "Eased the larboard fore staysail sheet; the fore staysail now 47° off the centreline; aback."
+  - New, as the trunk: "Order not carried out ('ease the foresail sheet'): The starboard fore staysail sheet is already eased right off."
+  - Her jib and mainsail sheets answer as before.
+
+**Item 2: a sail the cast held, left aback by an order, is said so** (`scripts.leave_off_for_an_order`).
+- An order given in a cast that works a sail the cast had aback leaves it aback, with nobody left to shift its weather sheet. That was so for `ease the jib halyard`, unsaid. The words now say so, with the order that draws it: "Left off casting her head; the jib is left aback, and 'let draw the jib' lets it draw."
+- **Pinned by name:** each halyard and sheet order on each sail the probe's cast holds (58 orders, `CAST_HELD_ORDERS`). The sail is said aback exactly when it is, and the order named draws it.
+
+**Item 3: an all-lateen hull's heave-to** (`scripts.all_lateen`, `HeaveToScript`, `_judge_lying_to`; the tartane's report §26.7):
+- **Which hulls:** a whole lateen set, and no square course in her plain sail (`Ship.yard_level` 0), read from her rig, so it holds as the heave-to hauls up her courses.
+  - A topsail over a lateen is not a course: the tartane's two files and the tartane and xebec probes are all-lateen.
+  - The polacre is not (her square main course) and heaves to as before. Today's ships set no lateen (`test_no_ship_of_today_carries_a_whole_lateen_so_none_is_all_lateen`).
+- **Her sheets tended:** her lateens are trimmed to the wind she has as she is brought to, as her yards are braced ("Trimmed the mainsail and the mizen sheets to the wind.").
+  - Old: untended. A sheet hauled flat by a trim made while she swung held the guarda-costa's head off past the beam, with sternway on her.
+  - Tried and dropped: trimmed six points on the bow for her lie, her files lay to in every road, but the probe filled away from that lie into irons in 51 scenes of 70 (old 8).
+- **Hove to only lying to:** her head between the heave-to's near and far points (4 and 7), and her way, ahead or astern, under `way_off_kn`, a knot and a half (JUDGEMENT, the lead's "a knot or so": her files lie to at 1.07 to 1.47 kn). There is no other leniency: neither the steady way of a fore-and-after, nor her head anywhere before the beam at the evolution's end.
+- **Kept hove to, watched:** past the beam (`LATEEN_ABAFT_POINTS`, 8 points) for 120 s together, or with more way than that, ahead or astern, for 60 s, she is hove to no longer. That is said, with the way out.
+- **Told, with the way out by how she lies** (the lead's nudge 137): where she is not hove to by the evolution's 600 s, she is told so, with her way and the order that gets her out.
+  - **Fallen off or aback:** "'Wear ship' fills her on the other tack, and she stands on." Her files' nine failures in the road (by night and by day, 20 to 35 kn, each watch) were every one close-hauled on the other tack within 300 s of it, 66 to 68 degrees off at 4.8 to 6.8 kn. Old (the lead's first words): "'Trim sails' fills her", which left three of the nine rounded up or stalled, the heave-to's failure leaving her helm amidships; `box her off` left three; `trim sails` then `full and by` left one.
+  - **Forereaching**, her head by the wind and way on her: "'Full and by' keeps her on her course." The xebec probe in 6 to 35 kn and the tartane probe at four balances were each on her course from it; `trim sails` ran the xebec off before the wind, 145 to 173 degrees off.
+  - **In irons**, her head inside the near point: "'Fill away' fills her, and casts her head if she will not pay off." `fill away` is taken from where she lies (`scripts.lateen_in_irons`) while she has no way ahead, as from no other ship that is not hove to. The lead's sketch was "'Fill away' casts her head"; in 6 and 10 kn she pays off with no cast, so the words say when it casts.
+  - Where the cast does not answer, its own give-up says so ("She will not cast; draw the foresail and the jib and trim the mizen as she lies."), naming no order. The tartane probe at a balance of 2.0 m in 15 and 25 kn is left so: a probe and no ship of the game, carried for whoever builds the xebec and the polacre (nudge 137: a hull whose file can be left so does not join).
+  - A line of the watch's that she is hove to no longer names the way out where she has fallen off or drifts astern. Forereaching, its own helm keeps her full and by, and no order is named beside it.
+- **Her files by night in the roads** (truth 7-695's road made fresh; seed 7; 20 to 35 kn; each watch):
+  - the guarda-costa, old: said hove to in 5 of 8, three of them lying 91 to 103 degrees off with sternway; told "could not" in 3. New: hove to in 8 of 8, 59 to 64 degrees off at 1.07 to 1.47 kn, and filled away on her course from each.
+  - the trader, old: said hove to in 6 of 8, two of them only at the evolution's end, 87 to 88 degrees off with sternway; told in 2. New: hove to in 6, 59 to 83 degrees off; the other 2 (30 kn on the starboard watch, 35 kn on the larboard) told at 600 s.
+- **The probes:** the xebec lies to in 2 and 4 kn (69 to 71 degrees off, 0.8 to 1.4 kn). In 6 to 25 kn she forereaches 1.6 to 5.8 kn and is told so. The trunk said her hove to in 6, 8 and 15 kn at 2.2 to 2.9 kn, 53 degrees off.
+- **Pins moved, old beside new** (`tests/test_lateen_whole.py`):
+  - the xebec's two scenes (her forced round hove to; her belayed fill away) are hove to in her air (`LIES_TO_KN`, 2 kn, the wind eased from her 15 kn settle). Her belayed fill away: 218 s against 217 and 0.2 m less (old, 15 kn: 198 against 196 and half a metre less).
+  - the tartane probe's cast (balance 1.0 m, 3.5 kn by night): cast at 287 s (old 292), the jibs drawn at 582 (601), the mizen at 706 (711); 67.5 degrees off at 1.5 kn at 1,200 s (67.3, 1.5).
+  - the give-up (1.25 m, 3 kn): cast at 323 s and left off at 580 (316 and 573).
+  - the let-be: at a balance of 1.5 m in 6 kn, watched at 223 s, 2.65 kn at 1,200 s (old: her file's 2.0 m, watched at 232 s, 2.63 kn). At 2.0 m in 6 kn she forereaches, and is no longer hove to.
+  - the heave-to given in a cast: it trims her lateens itself, the mizen's sheet 0.165 rad (old: the 0.346 given back), with its line.
+- **The truths and pins** (`tests/test_lateen_whole.py`):
+  - `test_truth_an_all_lateen_hull_is_said_hove_to_only_lying_to` (36 cases: the tartane probe at 2.0 and 1.0 m and the xebec, 2 to 25 kn, by day and by night). She is said hove to only lying to; kept hove to, she is never past the watch's grace; told by 600 s, with one of the three.
+  - one pin for each case, the order given and seen doing what the words say, the third also where the cast does not answer.
+  - `test_fill_away_is_refused_to_every_ship_of_today_not_hove_to_as_before`.
+- **Her files across the winds** (the road of her truth 7-695, by night and by day, 10 to 35 kn, each watch; she is never left in irons. By night, 22 of 24 are hove to and kept an hour; the other 2 are told, fallen off, and `wear ship` has each close-hauled on the other tack at 6.1 and 6.7 kn. By day, 17 of 24 are kept; the other 7 are told, fallen off or aback 83 to 122 degrees off, and `wear ship` has each close-hauled at 4.8 to 6.8 kn).
+- **Her own tests under the successor** (`tests/test_tartane.py` with `--slow`, her branch's tip with the successor merged): 55 of 56 pass. The one that moves is the tréou on the trader (`test_set_the_treou_takes_her_great_lateen_in_first_and_she_never_stands_under_both[tartane.yaml]`). Her great lateen is set by 600 s under c36e0002's whole party, so `set the treou` brails it up (139 s) and sets the tréou at 277 s; `set the mainsail` takes it in at 92 s and sets the mainsail at 149 (her pin: 232). She never stands under both. It is hers to re-pin when she meets the successor (nudge 137).
