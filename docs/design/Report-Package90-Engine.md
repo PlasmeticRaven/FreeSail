@@ -3733,3 +3733,26 @@ From the tree's root, `python -m pytest -n 4 -p no:cacheprovider -o addopts="--d
 - **A slip in this report:** the heading of the section committed at 23:13 says "23:30 UTC".
 
 **Not run, said:** the slow tier whole, which the lead's nudge 107 leaves to the cloud's run at the gate.
+
+## Nudge 113 received: 06b65dd left as it stands; the small hash after it, in hand (2026-11-29, 03:16 UTC)
+
+**06b65dd is not changed.** The commits on `…/pkg-90-served` after it touch this report and my notes' paragraph alone (dcacbbb and this one).
+
+**The small hash** is cut when 06b65dd has joined or been sent back, on `…/pkg-90` as it then stands. It carries:
+1. **Truth 7-687 (the lead's answer 1):** a whole lateen's set is all hands' work where the watch on deck cannot man the whole party it asks, after the company's clamp. That is a figure of its own for a whole lateen, not the settee's half. It is the engine's line, lateen hulls alone, with the 74's and the 64's mizzens proven unmoved as before.
+2. **`world/dealings.py`, a towed boat whose errand is stood down (answer 3):**
+   - the words made true of a boat in tow;
+   - served as the one or the other throughout, never neither.
+   - **The file is not in my §7.1 row.** I count it widened to me for this alone, on the lead's ruling of nudge 113, and will say so with the hash.
+3. **`physics/strain.py`'s "... trimming the mainsail and trimming the mainsail"** (answer 4), if the lead rules it into the small hash.
+
+**Answer 4's question, for the reader and the lead: it can be heard on a lateen hull alone, never on a ship of today's.**
+- `_shift_held` is read only by `_pressed_words`.
+- That is reached only where a spar is marked pressed, `ship.extra[LATEEN_PRESSED]` (`strain.py:220`, `:451`).
+- The mark is set in `physics/sails.py` (`:1580` on) only where `lateen_pressed` is not None. That needs `trim.keeps_its_side`: a whole lateen, class `lateen` with `dipping`, not cut at the mast.
+- No committed file carries one: the 74's and the 64's mizen course and driver are cut at the mast, and the bilander's settee is class lug.
+- So by the lead's rule, it is owed in the small hash. `physics/strain.py` is not in my row either, so it needs the same widening, on the lead's word.
+
+**Answers 2 and 5** are taken as ruled: the boats' words are left, as fault 34; and the bad hand's yard trim stands for now. The reader's figures for it are in the section above, under nudge 108, item 2. Untrimmed on a steady course she makes 3.96 kn, and trimmed every two minutes 3.57.
+
+**Meanwhile** I build and measure the small hash's items in scratch, off 06b65dd, unpushed, so that it can be cut quickly.
