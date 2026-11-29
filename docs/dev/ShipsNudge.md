@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-28, 23:55 UTC (THE VIEWER'S V3 AND V4 IS MERGED at c8e09c27 by 6e99b66c; the Concepción's builder may now merge the trunk, set her counts, run the fast tier whole and report). Nudge number: 110.
+Latest note: 2026-11-29, 00:08 UTC (THE DIANA'S HASH 4e156d98 READ, NOT YET PASSED on words and pins, NOT MERGED: her behaviour as claimed; the list: "no ceiling is widened" is not so; the fleet's 15 kn row pins nothing of the change; the shortened rows said for what they are; the primer's sentence to her measure; where she is the worse for the key written down; a beat in 12 kn with only `brace sharp up` to measure and say; three stale comments. Then the trunk merged, the fast tier whole, a new hash). Nudge number: 111.
