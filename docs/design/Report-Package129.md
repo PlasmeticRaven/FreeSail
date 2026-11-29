@@ -252,21 +252,12 @@ The third build was read and its code held; four things, taken up here. The trun
 
 ## The tiers
 
-On Python 3.11.18 (the default `python3` here is 3.13.18), four workers, `__pycache__` cleared before each run.
+**The fourth build, on de75cad5** (this package with the trunk at 5af7c7ef merged; the hash reported), on Python 3.11.18 (the default `python3` here is 3.13.18), four workers, `__pycache__` cleared before each run; lint clean (`ruff check`, `ruff format --check`):
 
-**The slow tier, whole, on 3b72b033** (this package with the trunk at c16f40f2 merged): every file that holds a slow test, 78 files and 689 tests, `--slow -m "slow and not pace"`. In total: 678 passed, 11 xfailed, none failed.
+- The fast tier, whole: 9720 passed, 1 xfailed, none failed (1 h 42 min).
+- The slow tier (`--slow -m "slow and not pace"`) of every file this build touches and of those the lead named: `tests/test_weigh_signals_checkpoint.py` (the one test file this build touches; the code it touches is `freesail/world/brains.py` alone), `tests/test_harbour.py`, `tests/test_checkpoint.py`, `tests/test_business.py`, `tests/test_fishing.py` and `tests/test_brains.py`: 31 passed, none failed (11 min). The browser's round-trip (`test_harbour.py`) is among them.
+- Mutants: nine, each killed in the fast tier (the fourth build, above).
 
-- `test_known_truths.py`: 265 passed, 8 xfailed (1 h 7 min).
-- Twenty files: 182 passed (1 h 7 min). They are `test_mends_126`, `test_bellerophon`, `test_agents`, `test_far_action`, `test_range_audit`, `test_ships_hierarchy`, `test_checkpoint`, `test_reckoning`, `test_captains`, `test_readings`, `test_weigh_signals_checkpoint`, `test_lying_to`, `test_routine`, `test_captain_trials`, `test_chart`, `test_flags`, `test_longitude`, `test_rollup`, `test_strain` and `test_weather_script`.
-- Nineteen files: 34 passed (9 min). They are `test_crews`, `test_evolutions`, `test_rig_geometry`, `test_tell`, `test_bilander`, `test_captive`, `test_director`, `test_fishing`, `test_orders_m4a`, `test_prize_scenarios`, `test_server`, `test_chart_audit`, `test_far_last_list`, `test_log_lines`, `test_observer`, `test_prize_court`, `test_sail_by_name`, `test_tackle_orders` and `test_visitor_name`.
-- Nineteen files: 161 passed, 3 xfailed (19 min). They are `test_take_up_at_anchor`, `test_knowledge`, `test_browser_probe`, `test_staying`, `test_catalogue`, `test_business`, `test_hands`, `test_studding`, `test_ports`, `test_sea`, `test_agent_api`, `test_mcp_server`, `test_standing`, `test_python_api`, `test_court`, `test_harbour`, `test_regatta`, `test_signals` and `test_weather`.
-- Nineteen files: 36 passed (16 min). They are `test_canvas`, `test_door_follows`, `test_prizes`, `test_sun`, `test_trim_order`, `test_boat_names`, `test_crew_orders`, `test_far_hail`, `test_held_hulls`, `test_orders_places`, `test_replay`, `test_subtypes`, `test_company_moved`, `test_local_runner`, `test_neufchatel`, `test_parity`, `test_rig_words`, `test_sights` and `test_via`.
-- `tests/test_api_door.py`: 19 passed.
+The third build's tiers, for the record: on 3b72b033 the slow tier whole, 78 files and 689 tests, 678 passed and 11 xfailed; on 7d682385 the fast tier whole, 9671 passed and 1 xfailed.
 
-The whole slow tier was run, not a list of reach: 31 of these files lay outside the reach list of the build before, so all of them were run.
-
-**The fast tier, whole, on 3b72b033:** 9605 passed, 1 xfailed, 1 failed (1 h 40 min). The one failure was the trunk's truth 7-800 (`tests/test_downloads.py`, "no chart tile was opened"). On 3b72b033 it passed alone and in its own file (19 passed). On the trunk at c16f40f2, with none of this package's code, it failed in the same way after a test that had run the tender's world. Its helper emptied the `functools` caches but not the charts' module dict (`freesail/world/chart.py`, `_CHARTS`). Package 130 has since mended it, and the mend is merged here at d190376b.
-
-**The fast tier, whole, on 7d682385** (merged with the trunk at d190376b, the hash reported): 9671 passed, 1 xfailed, none failed (1 h 43 min). Truth 7-800 is among them.
-
-The slow tier was not run again for that merge: the merge changes no game file and no slow test. The commit that adds this section changes this report alone.
+The commit that adds this section changes this report alone.
