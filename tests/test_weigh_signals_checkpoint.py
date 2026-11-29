@@ -124,9 +124,13 @@ def test_truth_7_790_a_trader_lying_at_the_little_road_sails_for_dover(monkeypat
     brain = v.brain
     off_nm = bearing_and_distance(port.anchorage.position, v.position)[1] / units.NAUTICAL_MILE
     states = [s for _t, s in brain.history]
-    # in port by the world's own rule (`Ports.in_port_at`): within the port's reach of its
-    # anchorage, three miles inside the Great Road
-    assert states[0] == "in port", brain.history
+    # at anchor, lying ready in the port she sails from (the lead's ruling on e3561c8f; as on
+    # the trunk): she weighs after the hour by day and in clear weather. OLD (the second and
+    # third builds): in port by the world's own rule, three miles inside the Great Road, she
+    # waited out the business's twelve hours less her drawn three
+    assert states[:2] == ["at anchor", "on passage"], brain.history
+    weighed = brain.history[1][0] - brain.history[0][0]
+    assert B.AT_ANCHOR_LEAST_S <= weighed <= B.AT_ANCHOR_LEAST_S + 300, brain.history
     assert brain.state not in ("in port", "at anchor") and "on passage" in states, brain.history
     assert off_nm > 3.0, off_nm
     assert laid["trader"] <= 2, laid
