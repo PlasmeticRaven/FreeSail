@@ -752,3 +752,241 @@ def test_one_order_naming_both_sets_the_first_named_and_passes_the_other_over(
     sails = world.ship.sails
     assert (sails[first].state, sails[other].state) == (SailState.SET, SailState.FURLED)
     assert both == 0
+
+
+# ---------------------------------------------------------------------------
+# The tréou and the great lateen through a belay, both ways round (the lead's nudge 105)
+# ---------------------------------------------------------------------------
+
+BELAY_FORMS = ("belay the {s}", "belay taking in the {s}", "belay take in the {s}", "set the {s}")
+
+
+def _under_both(world, seconds: int) -> int:
+    """The seconds she stands under her tréou and her great lateen at once, of the next
+    `seconds`; a sail gone with its yard carried away stands not."""
+    sails = world.ship.sails
+    both = 0
+    for _ in range(seconds):
+        world.tick()
+        if all(
+            sails[s].state.value in STANDING and not sails[s].wrecked
+            for s in ("main.lateen", "main.treou")
+        ):
+            both += 1
+    return both
+
+
+@pytest.mark.parametrize("form", BELAY_FORMS)
+@pytest.mark.parametrize("ordered", ["set the treou", "set the mainsail"])
+def test_truth_through_a_belay_of_the_taking_in_she_never_stands_under_both(
+    tmp_path, ordered, form
+):
+    """The lead's nudge 105, its reader's finding: `set the treou` takes the great lateen in
+    first, the tréou's set waiting behind it (`TAKEN_IN_FIRST`); the taking-in belayed 20 s on
+    ("belay the mainsail", "belay taking in the mainsail", "belay take in the mainsail"), the
+    tréou went up beside the lateen left set, and both stood 513 s to the run's end, nothing
+    said (584 s the other way round, the tréou left set and the lateen up beside it). Now the
+    waiting set reads, when its turn comes, whether the sail it waits for still stands
+    (`Runner._standing_still`), and is belayed, said so. `set the mainsail` given as the mainsail
+    is brailed up for the tréou (and `set the treou` the other way) belays the taking-in, as a
+    take-in countermands a setting; it was refused, "The main lateen is already set.", and the
+    brails went on. Through each form, both ways round, she never stands under both for one
+    second."""
+    world = _her_treou_world(tmp_path)
+    world.submit("set plain sail")
+    world.run(600)
+    if ordered == "set the mainsail":
+        world.submit("set the treou")
+        world.run(500)
+        assert world.ship.sails["main.treou"].state is SailState.SET
+        taken, wanted = "main treou", "mainsail"
+    else:
+        taken, wanted = "mainsail", "main treou"
+    word = "treou" if taken == "main treou" else "mainsail"
+    n0 = len(world.log.all())
+    assert world.submit(ordered).kind == "order.accepted"
+    world.run(20)
+    reply = world.submit(form.format(s=word))
+    assert reply.kind == "work.belayed", reply.text
+    assert reply.text == f"Belayed taking in the {taken}; the {taken} left set."
+    assert _under_both(world, 600) == 0
+    said = [e.text for e in world.log.all()[n0:] if e.kind == "work.belayed"]
+    assert said[-1] == (
+        f"Belayed setting the {wanted}: the {taken} stands, and the {wanted} does not stand with "
+        "it on her mast."
+    ), said
+
+
+@pytest.mark.parametrize("way", ["the treou", "the mainsail"])
+def test_truth_a_yard_carried_away_as_it_is_taken_in_its_sail_in_its_gear_stands_not(tmp_path, way):
+    """The lead's nudges 105 and 107: a taking-in its yard carried away part way, both ways round.
+    The great yard carried away 20 s into its brailing for the tréou, the brailing goes on and the
+    mainsail is in its gear ("Took in the mainsail; brailed up to its yard."): the tréou is set,
+    and nothing says the mainsail cannot be taken in. The tréou's yard carried away 20 s into its
+    lowering for the mainsail, it is lowered and cannot be sent down ("Could not take in the main
+    treou: ..."): the mainsail is set. Before, the set was belayed in each, in the same second,
+    as though the sail in its gear could not be taken in. She never stands under both."""
+    from freesail.physics import strain as ST
+
+    world = _her_treou_world(tmp_path)
+    world.submit("set plain sail")
+    world.run(600)
+    ship = world.ship
+    if way == "the mainsail":
+        world.submit("set the treou")
+        world.run(500)
+        assert ship.sails["main.treou"].state is SailState.SET
+    n0 = len(world.log.all())
+    world.submit(f"set {way}")
+    world.run(20)
+    gone, other = (
+        ("main.lateen", "main.treou") if way == "the treou" else ("main.treou", "main.lateen")
+    )
+    spar = "main.lateen_yard" if way == "the treou" else "main.treou.yard"
+    ST._wreck_spar(ship, ST.strain_state(ship), ship.spars[spar], 2.0)
+    assert _under_both(world, 600) == 0
+    assert ship.sails[gone].wrecked and ship.sails[gone].state is SailState.IN_THE_GEAR
+    assert ship.sails[other].state is SailState.SET
+    after = world.log.all()[n0:]
+    assert not [e for e in after if e.kind == "work.belayed"]
+    if way == "the treou":
+        assert "Took in the mainsail; brailed up to its yard." in [e.text for e in after]
+    else:
+        assert [e.text for e in after if e.kind == "evolution.failed"] == [
+            "Could not take in the main treou: the main treou's yard or mast is wrecked or sent "
+            "down."
+        ]
+
+
+def test_truth_her_great_yard_carried_away_standing_the_treou_is_belayed_with_the_way_out(
+    tmp_path,
+):
+    """The lead's nudge 105: the great yard carried away 20 s into its taking-in for the tréou,
+    and the taking-in belayed with the mainsail standing, its wreck hanging. The tréou's set, its
+    turn come, is belayed in the order's own words, with the way out, as `set the treou` given
+    then is refused; she never stands under both."""
+    from freesail.physics import strain as ST
+
+    world = _her_treou_world(tmp_path)
+    world.submit("set plain sail")
+    world.run(600)
+    n0 = len(world.log.all())
+    world.submit("set the treou")
+    world.run(20)
+    ship = world.ship
+    ST._wreck_spar(ship, ST.strain_state(ship), ship.spars["main.lateen_yard"], 2.0)
+    world.run(2)
+    assert world.submit("belay the mainsail").kind == "work.belayed"
+    assert _under_both(world, 600) == 0
+    assert ship.sails["main.treou"].state is SailState.FURLED
+    assert ship.sails["main.lateen"].state is SailState.SET and ship.sails["main.lateen"].wrecked
+    said = [e.text for e in world.log.all()[n0:] if e.kind == "work.belayed"]
+    assert said == [
+        "Belayed taking in the mainsail; the mainsail left wrecked.",
+        "Belayed setting the main treou: the main treou does not stand with the mainsail on her "
+        "mast, and the mainsail cannot be taken in: it went with the main lateen yard when it "
+        "carried away; cut away the wreck, then shift the main lateen yard for a spare.",
+    ]
+    refused = world.submit("set the treou")
+    assert refused.kind == "order.rejected" and "cannot be taken in" in refused.text
+
+
+def test_truth_all_sail_with_the_treou_set_its_taking_in_belayed_sets_no_lateen_beside_it(
+    tmp_path,
+):
+    """The lead's nudge 105, `all sail`: with the tréou set, `make all sail` (her file's group
+    listing the tréou too) keeps the great lateen and takes the tréou in first for it; that
+    taking-in belayed, the lateen's set is belayed in its turn, said so, and she never stands
+    under both. Not belayed, the lateen is set when the tréou is in."""
+    for belayed in (True, False):
+        (tmp_path / str(belayed)).mkdir()
+        world = _her_treou_world(tmp_path / str(belayed), all_sail=True)
+        world.submit("set plain sail")
+        world.run(600)
+        world.submit("set the treou")
+        world.run(500)
+        n0 = len(world.log.all())
+        assert world.submit("make all sail").kind == "order.accepted"
+        world.run(20)
+        if belayed:
+            assert world.submit("belay the treou").kind == "work.belayed"
+        assert _under_both(world, 600) == 0
+        sails = world.ship.sails
+        said = [e.text for e in world.log.all()[n0:] if e.kind == "work.belayed"]
+        if belayed:
+            assert said[-1] == (
+                "Belayed setting the mainsail: the main treou stands, and the mainsail does not "
+                "stand with it on her mast."
+            )
+            assert sails["main.treou"].state is SailState.SET
+        else:
+            assert not said and sails["main.lateen"].state is SailState.SET
+
+
+def test_the_treou_set_twice_and_the_taking_in_belayed_says_its_belay_once(tmp_path):
+    """The lead's nudge 107, item 5: `set the treou` given twice waits twice behind the great
+    lateen's taking-in (the second its own taking-in behind the first, as any order given twice
+    follows the same work). The taking-in belayed, both sets are belayed in one line: before,
+    the same line twice in one second."""
+    world = _her_treou_world(tmp_path)
+    world.submit("set plain sail")
+    world.run(600)
+    n0 = len(world.log.all())
+    assert world.submit("set the treou").kind == "order.accepted"
+    world.run(5)
+    assert world.submit("set the treou").kind == "order.accepted"
+    world.run(15)
+    assert world.submit("belay the mainsail").kind == "work.belayed"
+    assert _under_both(world, 60) == 0
+    sets = [e for e in world.log.all()[n0:] if e.kind == "work.belayed" and "treou" in e.text]
+    assert [e.text for e in sets] == [
+        "Belayed setting the main treou: the mainsail stands, and the main treou does not stand "
+        "with it on her mast."
+    ]
+    assert len(sets[0].data["belayed"]) == 2
+    runner = world.ship.extra["evolutions"]
+    assert not [i for i in runner.instances if i.subject_id == "main.treou"]
+
+
+@pytest.mark.parametrize("at", [20, 40], ids=["left-set", "in-its-gear"])
+def test_a_set_countermanding_the_taking_in_is_done_where_the_belay_leaves_it_set(tmp_path, at):
+    """The lead's nudge 107, item 2 (the countermanded set's done state): `set the mainsail`
+    given as the tréou is lowered for it, `set the treou` countermands that lowering. Left set by
+    the belay (20 s in), the tréou is done: the countermand is the order's whole work, and the
+    mainsail's set waiting behind it is belayed in its turn. Left in its gear (40 s in, lowered),
+    it is not done: it is set again from its gear, the mainsail's waiting set belayed in the
+    belay's own words, "Belayed setting the mainsail; not begun, it was waiting its turn.".
+    Before, that line went on "Not done: the main lateen: The mainsail is in the gear; there is
+    nothing to take in.", the take-in's reply, naming the mainsail otherwise. She never stands
+    under both."""
+    world = _her_treou_world(tmp_path)
+    world.submit("set plain sail")
+    world.run(600)
+    world.submit("set the treou")
+    world.run(500)
+    sails = world.ship.sails
+    assert sails["main.treou"].state is SailState.SET
+    world.submit("set the mainsail")
+    world.run(at)
+    left = SailState.SET if at == 20 else SailState.IN_THE_GEAR
+    assert sails["main.treou"].state is left
+    n0 = len(world.log.all())
+    reply = world.submit("set the treou")
+    assert _under_both(world, 400) == 0
+    said = [e.text for e in world.log.all()[n0:] if e.kind in ("work.belayed", "evolution.started")]
+    assert sails["main.treou"].state is SailState.SET
+    assert sails["main.lateen"].state is SailState.IN_THE_GEAR
+    if at == 20:
+        assert reply.kind == "work.belayed"
+        assert said == [
+            "Belayed taking in the main treou; the main treou left set.",
+            "Belayed setting the mainsail: the main treou stands, and the mainsail does not stand "
+            "with it on her mast.",
+        ]
+    else:
+        assert reply.kind == "order.accepted"
+        assert said == [
+            "Belayed taking in the main treou; the main treou left hanging in its gear.",
+            "Belayed setting the mainsail; not begun, it was waiting its turn.",
+            "Man the main treou halyard and sheet; hoist away.",
+        ]
