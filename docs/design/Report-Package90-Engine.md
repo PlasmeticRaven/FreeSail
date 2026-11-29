@@ -4120,3 +4120,39 @@ I read "the berth chosen by her draught" with the game's own anchoring rules: a 
 - All follow under one heading.
 
 **Two times corrected:** this report's sections "Fault 38 surveyed on today's code, before the cut" and "the list …" are headed 11:15 and 11:55 UTC. They were pushed at 11:06 and 11:27 UTC (3470033a and dffd01a7).
+
+## Fault 38: the truth's reading of the bite fails on today's anchor, at hulls the rule leaves as they were (nudge 128; 2026-11-29, 15:42 UTC)
+
+**Where the hash stands:** `2a35cd93` on `claude/pkg-90-lateen3`. That is d99cf538, b6f1ae43 (nudge 133's three things), the merge of `…/pkg-90` at `cb5ac42b` (the *Diana*; clean, by nudge 134), and one mend its own tier found: a far hull's ship file is read from the game's folder (truth 7-611). Not yet reported whole, because of what follows.
+
+**What fails.** The truth on `2a35cd93` reads the old test's own reading, carried over thirteen hours. The old test is `tests/test_take_up_at_anchor.py`, and it reads one hour in Carrick Road:
+- the anchor comes home under `BITES_WITHIN_M` as it bites, by the half hour (the old test's 25 m, "measured 2 to 12 m on the thirteen hulls in Carrick Road");
+- after that its ground does not move at all, and it is never dragging.
+
+The truth's first whole run is under way. So far that reading fails in two of its cases. Both are hulls the rule leaves at the mark, laid byte for byte as the trunk lays them:
+- **Brest, the 74 in ordinary.** After the bite her anchor came home 3.9 m in six minutes, in two snubs (minutes 397 to 402, and 622 to 629). At most it was 3.2 m from where it bit. The game never judged it dragging; she was afloat, brought up and within her scope throughout.
+- **Cadiz, the smack in ordinary.** Her anchor came home 33.5 m as it bit, against the old test's 25 m, and the game said dragging for five minutes of that half hour. After the bite it came home 0.06 m.
+
+**The trunk does exactly the same.** I ran `cb5ac42b`'s own code with the proof's harness. Those two, and the Brest cutter, match the hash minute for minute and to the millimetre:
+- the 74: 13.63 m as it bit, and moves at minutes 397, 398, 402, 622, 623 and 629;
+- the smack: 33.5 m as it bit;
+- the cutter: 20.47 m as it bit, and 0.546 m at minute 615.
+
+**The proof** on `2a35cd93`, with the same reading, ran 39 runs before I stopped it:
+- 24 held;
+- 15 did not, every one only because the ground moved after the bite: at Brest the corvette, the cutter and the frigate; at Falmouth the bilander, the brig, the corvette, the cutter and the frigate;
+- none of the 15 was aground, none was dragging, and every one stayed within her scope.
+
+**The cause** is the anchor's physics. At a snub (`physics/anchor.py`, `cable_forces`), the cable's pull passes what the anchor holds, and the anchor comes home along the cable until they are equal. Nudge 128 shuts that file, so this is not fault 38's laying, and the hash does not touch it. Whether it is fault 40's sheer I have not shown.
+
+**What I am doing unless you say otherwise.** The truth and the proof read your words of nudge 128, "bitten and not dragging", by the game's own judgement (`Anchor.dragging`, `judge_cables`):
+- each minute through the tide: never aground; one anchor down and brought up; her hawse within her scope;
+- from the half hour on: never dragging.
+
+The metres the anchor comes home as it bites, and at any snub after, are recorded in every run and given in the report beside the verdict. They are not judged. The old test stands as it is: its hour in Carrick Road passes. The notes will put the old reading beside the new.
+
+**If you want the old test's band and fixed ground read over the tide**, that is the anchor's to mend, not this hash's: say so, and I stop the hash there.
+
+**The cloud's checks on `2a35cd93`** (run 46274535219, started 14:45) are still going. They hold the truth with the old reading, so I expect a failure in the shards that hold those two cases. I will name what fails. No code goes to `lateen3` until the run ends.
+
+**A time corrected:** the section "fault 38 cut as its own hash d99cf538" is headed 12:20 UTC. It was pushed at 12:46 UTC (27a3f794).
