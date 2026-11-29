@@ -41386,7 +41386,7 @@ with `Captain._topsail_to_lie_under` made always true). The docstring's "drifts 
 a half knots" now says the measure. Nothing else in the truth moved: the hove-to tick band
 (3540 to 4440 s, read 4140 on all three), the cutter's, the bilander's and the fact of the sail.
 
-## Package 90, fault 38: a hull laid up or taken up at her anchor is laid where she floats (the lead's nudges 125, 127, 128 and 129, 2026-11-29)
+## Package 90, fault 38: a hull laid up or taken up at her anchor is laid where she floats (the lead's nudges 125, 127 to 129, 133 and 135, 2026-11-29)
 
 **The fault** (found by the cloud's run on the *Concepción*'s hash, traced by her builder; fault 38 of today's ships):
 - A hull laid up in ordinary was put at the anchorage's mark whatever she drew. Taken up, she was laid with her anchor under her hawse and dropped back over ground the chart does not float her on.
@@ -41504,5 +41504,374 @@ Oporto's mark in 2.2 m at the datum and Lisbon's 15 m from the chart's land are 
 - **By the chart alone** (the lead's nudge 133): every hull at each of the 23 ports, laid at the mark, at her berth within a mile with a fathom over her whole circle, or refused in the words; each port's moves and refusals pinned (`REGION_PORTS`), and their counts: today's fourteen 249 at the mark, 67 moved, 6 refused; the three-decker's 11, 8 and 4 where her file is.
 - **The rule's pins:** the world order's reply and refusal, the business, the scenario's ship, the take-up at the berth and where she lies, the words.
 - **The truth through a tide**, pared by the lead's rule of nudge 133 (`TRUTH_CASES`). Every hull the rule moves at the five ports where the world lays ships up rides both places: Lorient's frigate, razee, 64 and 74, and Rochefort's razee, 64 and 74, with the three-decker at both where her file is. Of the hulls left at the mark as before, the least and the greatest draught at each port ride in ordinary: the smack, and the 74 (Brest, Cadiz, Ferrol; the three-decker where her file is), the corvette (Lorient) or the frigate (Rochefort). That is 24 cases, 28 with her. `test_the_truth_s_cases_are_the_rule_s` holds the list to the chart and the files' draughts.
+- **The truth's reading of the bite, old beside new.** It was moved by the truth's own first whole run, on the hash, before the truth joined.
+  - Old (`2a35cd93`): the old test's reading of its one hour, carried over the tide. The anchor comes home under `BITES_WITHIN_M` (the old test's 25 m) as it bites by the half hour, and its ground does not move at all after.
+  - New: the lead's words of nudge 128, "bitten and not dragging", as nudge 135 reads them. Each minute, as before: never aground; one anchor down and brought up; her hawse within her scope. From the half hour on: never `Anchor.dragging`, by the game's own judgement (`anchor.judge_cables`).
+  - **The walk's ceiling** (nudge 135): from the half hour to the end of the tide, the anchor comes home less than `WALKS_NO_FURTHER_M`, 250 m in all. It is a guard against a hull that walks her anchor across the road, not a pin of the anchor's physics; the proof is judged by it too.
+    - It is twice and more the greatest the proof measures over the runs the reading otherwise holds: 112.5 m, Paimboeuf's frigate at her berth, never judged dragging.
+    - Over every run the greatest is Lisbon's bilander's 3,100 m. She drags and takes the ground, and fails on that; twice it, 6.2 km, would guard against nothing. Which reading stands is the lead's.
+  - **No band on the bite** at the five ports: the old test's 25 m is Carrick Road's, and stays there.
+  - Why, measured: two of the 24 cases fail the old reading. Both are hulls the rule leaves at the mark, laid byte for byte as the trunk lays them, and the trunk (`cb5ac42b`) does the same to the millimetre.
+  - Brest's 74 in ordinary: her anchor came home 3.9 m after the bite, in two snubs (minutes 397 to 402 and 622 to 629), 3.2 m from where it bit at most, and was never dragging.
+  - Cadiz's smack in ordinary: hers came home 33.5 m as it bit (said dragging for five minutes of that half hour), and 0.06 m after.
+  - The cause is the anchor's physics (`physics/anchor.py`, `cable_forces`: at a snub the cable's pull passes what it holds), which the lead's nudge 128 shuts.
+  - What it is goes to fault 40, with the owner (nudge 135): today's anchor comes home at a snub until the pull equals what it holds, by metres through a tide, and is never judged dragging.
+  - The proof records those metres for every run, given below beside its verdict. The old test stands as it is, and its hour in Carrick Road passes unmodified.
 
-**The proof** (nudge 128: thirteen hours from the take-up, never aground; one anchor down, bitten and not dragging; her hawse within her scope) is `tools/fault38_proof.py` (`run`, then `summary`), over the 23 ports, the hulls, and both places. Its figures, the survey of today's code before it, and the tiers are in `docs/design/Report-Package90-Engine.md`, with this hash.
+**The proof** (nudge 128's reading, as nudge 135 has it) is `tools/fault38_proof.py` (`run`, then `summary`), over the 23 ports, the fifteen hulls and both places, thirteen hours from the take-up:
+- each minute: never aground; one anchor down and brought up; her hawse within her scope;
+- from the half hour on: never dragging by the game's judgement, and come home less than the walk's ceiling in all.
+- How far the anchor came home as it bit, and after it at any snub, is recorded for every run.
+
+**On this hash: 654 of 690 runs held.** The anchor came home 0 to 130.6 m as she bit (the middle 5.9 m), and was said dragging as she bit in 28 runs. After the bite it came home in 297 runs. Of the 654 that hold: 112.5 m at most (Paimboeuf's frigate at her berth), 72.3 m (Dartmouth's frigate at hers), 43.2 m (Oporto's three-decker at hers), and at Falmouth 38.0 m (the 64 at her berth). **Refused, 10:** in ordinary, in the words, where no berth floats her: the three-decker at Dartmouth, Morlaix, Paimboeuf and Santander; the razee, the 64 and the 74 at Paimboeuf and Santander. **Laid where she lies, and said, 10:** the same hulls at the anchorage, where the far order anchored her at the mark; each takes the ground, as her log says she will. **Do not hold, 16:** at Lisbon the smack, the cutter, the bilander, the razee, the 64, the 74 and the three-decker, at both places; and at Setúbal the three-decker, at both. Not mended here: (1) Lisbon's seven are laid at their berths, half a cable to a cable S of the mark of the road of Belém, where each circle floats her with a fathom at low water. Each anchor comes home after the bite (30 m to 3,100 m), and she takes the ground (25 to 566 minutes); five of them are judged dragging. Traced, the razee: her anchor had come home 27.4 m by her first grounding, at minute 543, and her circle about it floats her no longer, with the fathom or without. The mark has the chart's land 15 m to its north (fault 41, the port's data), and the anchor's coming home is today's (fault 40). (2) Setúbal's three-decker (her file, laid at the mark as the trunk lays her) comes home 44 m as she bites, five minutes of it judged dragging, and is judged dragging 15 minutes after the half hour: today's anchor (fault 40). The survey of today's code before it, the times and the tiers are in `docs/design/Report-Package90-Engine.md`, with this hash.
+
+**Every run of the proof**, port by port and hull by hull, in ordinary and at the anchorage. Each cell gives the metres the anchor came home as she bit, then the metres in all after the bite. The verdict is beside them. A hull the rule refuses at a port is refused in ordinary. At the anchorage the far order anchors her at the mark, and the take-up lays her where she lies, said so in her log.
+
+| Port | Hull | In ordinary, m | At the anchorage, m | Verdict |
+|---|---|---|---|---|
+| Brest | smack | 20.9 · 0.02 | 20.9 · 0.02 | held |
+| Brest | cutter | 20.5 · 0.56 | 20.5 · 0.56 | held |
+| Brest | lugger | 17.6 · 0.00 | 17.6 · 0.00 | held |
+| Brest | topsail schooner | 11.1 · 0.00 | 11.1 · 0.00 | held |
+| Brest | privateer schooner | 11.1 · 0.00 | 11.1 · 0.00 | held |
+| Brest | hermaphrodite brig | 10.1 · 0.00 | 10.1 · 0.00 | held |
+| Brest | merchant brig | 14.0 · 0.00 | 14.0 · 0.00 | held |
+| Brest | brig | 14.0 · 0.00 | 14.0 · 0.00 | held |
+| Brest | bilander | 17.8 · 0.00 | 17.8 · 0.00 | held |
+| Brest | corvette | 12.7 · 14.29 | 12.7 · 14.29 | held |
+| Brest | frigate | 10.1 · 0.21 | 10.1 · 0.21 | held |
+| Brest | razee | 11.5 · 1.37 | 11.5 · 1.37 | held |
+| Brest | 64 | 12.9 · 2.54 | 12.9 · 2.54 | held |
+| Brest | 74 | 13.6 · 3.91 | 13.6 · 3.91 | held |
+| Brest | three-decker | 13.8 · 4.16 | 13.8 · 4.16 | held |
+| Dartmouth | smack | 4.7 · 23.49 | 4.7 · 23.49 | held |
+| Dartmouth | cutter | 5.0 · 33.02 | 5.0 · 33.02 | held |
+| Dartmouth | lugger | 4.2 · 11.80 | 4.2 · 11.80 | held |
+| Dartmouth | topsail schooner | 1.9 · 0.77 | 1.9 · 0.77 | held |
+| Dartmouth | privateer schooner | 1.9 · 0.77 | 1.9 · 0.77 | held |
+| Dartmouth | hermaphrodite brig | 2.5 · 0.00 | 2.5 · 0.00 | held |
+| Dartmouth | merchant brig | 4.2 · 1.63 | 4.2 · 1.63 | held |
+| Dartmouth | brig | 4.2 · 1.63 | 4.2 · 1.63 | held |
+| Dartmouth | bilander | 2.9 · 0.00 | 2.9 · 0.00 | held |
+| Dartmouth | corvette | 3.4 · 25.52 | 3.4 · 25.52 | held |
+| Dartmouth | frigate | 3.3 · 72.29 | 3.3 · 72.29 | held |
+| Dartmouth | razee | 4.0 · 17.53 | 4.0 · 17.53 | held |
+| Dartmouth | 64 | 4.7 · 22.70 | 4.7 · 22.70 | held |
+| Dartmouth | 74 | 5.2 · 30.06 | 5.2 · 30.06 | held |
+| Dartmouth | three-decker | refused | 0.0 · 3.73 (where she lies) | at the anchorage laid where she lies, said (aground 310 min) |
+| Falmouth | smack | 10.9 · 5.69 | 11.1 · 8.20 | held |
+| Falmouth | cutter | 10.9 · 2.27 | 11.1 · 3.70 | held |
+| Falmouth | lugger | 9.6 · 1.76 | 9.8 · 1.81 | held |
+| Falmouth | topsail schooner | 6.5 · 1.55 | 6.4 · 1.59 | held |
+| Falmouth | privateer schooner | 6.5 · 1.55 | 6.4 · 1.59 | held |
+| Falmouth | hermaphrodite brig | 6.2 · 6.63 | 6.3 · 5.40 | held |
+| Falmouth | merchant brig | 7.5 · 5.86 | 7.6 · 8.10 | held |
+| Falmouth | brig | 7.5 · 5.86 | 7.6 · 8.10 | held |
+| Falmouth | bilander | 8.8 · 0.33 | 8.8 · 0.32 | held |
+| Falmouth | corvette | 0.0 · 5.16 | 0.0 · 5.16 | held |
+| Falmouth | frigate | 0.0 · 0.25 | 0.0 · 0.25 | held |
+| Falmouth | razee | 0.0 · 30.58 | 0.0 · 30.58 | held |
+| Falmouth | 64 | 0.0 · 37.97 | 0.0 · 37.97 | held |
+| Falmouth | 74 | 0.0 · 34.83 | 0.0 · 34.83 | held |
+| Falmouth | three-decker | 0.0 · 30.11 | 0.0 · 30.11 | held |
+| Morlaix | smack | 3.5 · 27.21 | 3.5 · 27.21 | held |
+| Morlaix | cutter | 3.7 · 13.55 | 3.7 · 13.55 | held |
+| Morlaix | lugger | 2.5 · 6.57 | 2.5 · 6.57 | held |
+| Morlaix | topsail schooner | 1.6 · 1.73 | 1.6 · 1.73 | held |
+| Morlaix | privateer schooner | 1.6 · 1.73 | 1.6 · 1.73 | held |
+| Morlaix | hermaphrodite brig | 0.6 · 17.77 | 0.6 · 17.77 | held |
+| Morlaix | merchant brig | 3.2 · 6.16 | 3.2 · 6.16 | held |
+| Morlaix | brig | 3.2 · 6.16 | 3.2 · 6.16 | held |
+| Morlaix | bilander | 2.3 · 0.68 | 2.3 · 0.68 | held |
+| Morlaix | corvette | 2.9 · 15.17 | 2.9 · 15.17 | held |
+| Morlaix | frigate | 3.2 · 19.91 | 3.2 · 19.91 | held |
+| Morlaix | razee | 3.5 · 15.60 | 3.5 · 15.60 | held |
+| Morlaix | 64 | 4.3 · 14.80 | 4.3 · 14.80 | held |
+| Morlaix | 74 | 5.7 · 26.70 | 5.7 · 26.70 | held |
+| Morlaix | three-decker | refused | 3.4 · 18.20 (where she lies) | at the anchorage laid where she lies, said (aground 178 min) |
+| Plymouth | smack | 3.8 · 19.99 | 3.8 · 19.99 | held |
+| Plymouth | cutter | 4.2 · 21.28 | 4.2 · 21.28 | held |
+| Plymouth | lugger | 3.5 · 10.58 | 3.5 · 10.58 | held |
+| Plymouth | topsail schooner | 0.7 · 0.93 | 0.7 · 0.93 | held |
+| Plymouth | privateer schooner | 0.7 · 0.93 | 0.7 · 0.93 | held |
+| Plymouth | hermaphrodite brig | 3.3 · 22.92 | 3.3 · 22.92 | held |
+| Plymouth | merchant brig | 0.5 · 11.53 | 0.5 · 11.53 | held |
+| Plymouth | brig | 0.5 · 11.53 | 0.5 · 11.53 | held |
+| Plymouth | bilander | 0.7 · 3.38 | 0.7 · 3.38 | held |
+| Plymouth | corvette | 1.1 · 0.00 | 1.1 · 0.00 | held |
+| Plymouth | frigate | 0.0 · 0.00 | 0.0 · 0.00 | held |
+| Plymouth | razee | 0.8 · 7.46 | 0.8 · 7.46 | held |
+| Plymouth | 64 | 0.5 · 12.97 | 0.5 · 12.97 | held |
+| Plymouth | 74 | 0.0 · 0.59 | 0.0 · 0.59 | held |
+| Plymouth | three-decker | 0.3 · 32.77 | 0.3 · 32.77 | held |
+| Roscoff | smack | 2.2 · 7.61 | 2.2 · 7.61 | held |
+| Roscoff | cutter | 2.1 · 24.20 | 2.1 · 24.20 | held |
+| Roscoff | lugger | 1.0 · 8.09 | 1.0 · 8.09 | held |
+| Roscoff | topsail schooner | 0.0 · 0.93 | 0.0 · 0.93 | held |
+| Roscoff | privateer schooner | 0.0 · 0.93 | 0.0 · 0.93 | held |
+| Roscoff | hermaphrodite brig | 1.4 · 13.80 | 1.4 · 13.80 | held |
+| Roscoff | merchant brig | 0.5 · 5.61 | 0.5 · 5.61 | held |
+| Roscoff | brig | 0.5 · 5.61 | 0.5 · 5.61 | held |
+| Roscoff | bilander | 3.0 · 1.12 | 3.0 · 1.12 | held |
+| Roscoff | corvette | 2.6 · 15.70 | 2.6 · 15.70 | held |
+| Roscoff | frigate | 1.3 · 13.49 | 1.3 · 13.49 | held |
+| Roscoff | razee | 3.3 · 18.38 | 3.3 · 18.38 | held |
+| Roscoff | 64 | 3.4 · 22.86 | 3.4 · 22.86 | held |
+| Roscoff | 74 | 2.5 · 31.27 | 2.5 · 31.27 | held |
+| Roscoff | three-decker | 4.1 · 18.63 | 4.1 · 18.63 | held |
+| St Mary's | smack | 9.9 · 21.54 | 9.9 · 21.54 | held |
+| St Mary's | cutter | 9.5 · 8.89 | 9.5 · 8.89 | held |
+| St Mary's | lugger | 8.2 · 7.38 | 8.2 · 7.38 | held |
+| St Mary's | topsail schooner | 5.3 · 0.00 | 5.3 · 0.00 | held |
+| St Mary's | privateer schooner | 5.3 · 0.00 | 5.3 · 0.00 | held |
+| St Mary's | hermaphrodite brig | 4.8 · 17.92 | 4.8 · 17.92 | held |
+| St Mary's | merchant brig | 6.1 · 0.58 | 6.1 · 0.58 | held |
+| St Mary's | brig | 6.1 · 0.58 | 6.1 · 0.58 | held |
+| St Mary's | bilander | 7.6 · 2.01 | 7.6 · 2.01 | held |
+| St Mary's | corvette | 5.8 · 0.00 | 5.8 · 0.00 | held |
+| St Mary's | frigate | 4.7 · 0.00 | 4.7 · 0.00 | held |
+| St Mary's | razee | 5.2 · 0.00 | 5.2 · 0.00 | held |
+| St Mary's | 64 | 5.8 · 0.00 | 5.8 · 0.00 | held |
+| St Mary's | 74 | 6.0 · 0.00 | 6.0 · 0.00 | held |
+| St Mary's | three-decker | 6.0 · 22.68 | 6.0 · 22.68 | held |
+| Torbay | smack | 8.7 · 0.00 | 8.7 · 0.00 | held |
+| Torbay | cutter | 8.8 · 0.00 | 8.8 · 0.00 | held |
+| Torbay | lugger | 7.7 · 0.00 | 7.7 · 0.00 | held |
+| Torbay | topsail schooner | 4.9 · 0.00 | 4.9 · 0.00 | held |
+| Torbay | privateer schooner | 4.9 · 0.00 | 4.9 · 0.00 | held |
+| Torbay | hermaphrodite brig | 4.5 · 0.00 | 4.5 · 0.00 | held |
+| Torbay | merchant brig | 5.8 · 0.00 | 5.8 · 0.00 | held |
+| Torbay | brig | 5.8 · 0.00 | 5.8 · 0.00 | held |
+| Torbay | bilander | 6.7 · 0.00 | 6.7 · 0.00 | held |
+| Torbay | corvette | 5.6 · 0.00 | 5.6 · 0.00 | held |
+| Torbay | frigate | 4.5 · 0.00 | 4.5 · 0.00 | held |
+| Torbay | razee | 5.0 · 0.00 | 5.0 · 0.00 | held |
+| Torbay | 64 | 5.6 · 0.00 | 5.6 · 0.00 | held |
+| Torbay | 74 | 5.8 · 0.00 | 5.8 · 0.00 | held |
+| Torbay | three-decker | 5.9 · 0.00 | 5.9 · 0.00 | held |
+| La Rochelle | smack | 7.1 · 0.00 | 7.1 · 0.00 | held |
+| La Rochelle | cutter | 7.0 · 0.00 | 7.0 · 0.00 | held |
+| La Rochelle | lugger | 6.2 · 0.00 | 6.2 · 0.00 | held |
+| La Rochelle | topsail schooner | 3.9 · 0.00 | 3.9 · 0.00 | held |
+| La Rochelle | privateer schooner | 3.9 · 0.00 | 3.9 · 0.00 | held |
+| La Rochelle | hermaphrodite brig | 3.7 · 0.00 | 3.7 · 0.00 | held |
+| La Rochelle | merchant brig | 4.7 · 0.00 | 4.7 · 0.00 | held |
+| La Rochelle | brig | 4.7 · 0.00 | 4.7 · 0.00 | held |
+| La Rochelle | bilander | 5.4 · 0.00 | 5.4 · 0.00 | held |
+| La Rochelle | corvette | 4.5 · 0.00 | 4.5 · 0.00 | held |
+| La Rochelle | frigate | 3.8 · 0.00 | 3.8 · 0.00 | held |
+| La Rochelle | razee | 4.1 · 0.00 | 4.1 · 0.00 | held |
+| La Rochelle | 64 | 9.6 · 0.00 | 9.6 · 0.00 | held |
+| La Rochelle | 74 | 10.4 · 0.00 | 10.4 · 0.00 | held |
+| La Rochelle | three-decker | 11.7 · 0.00 | 11.7 · 0.00 | held |
+| Le Palais | smack | 7.3 · 0.00 | 7.3 · 0.00 | held |
+| Le Palais | cutter | 7.6 · 0.00 | 7.6 · 0.00 | held |
+| Le Palais | lugger | 6.6 · 0.00 | 6.6 · 0.00 | held |
+| Le Palais | topsail schooner | 4.0 · 0.00 | 4.0 · 0.00 | held |
+| Le Palais | privateer schooner | 4.0 · 0.00 | 4.0 · 0.00 | held |
+| Le Palais | hermaphrodite brig | 3.9 · 0.00 | 3.9 · 0.00 | held |
+| Le Palais | merchant brig | 5.2 · 0.00 | 5.2 · 0.00 | held |
+| Le Palais | brig | 5.2 · 0.00 | 5.2 · 0.00 | held |
+| Le Palais | bilander | 5.9 · 0.00 | 5.9 · 0.00 | held |
+| Le Palais | corvette | 5.0 · 0.00 | 5.0 · 0.00 | held |
+| Le Palais | frigate | 4.2 · 0.00 | 4.2 · 0.00 | held |
+| Le Palais | razee | 4.8 · 0.00 | 4.8 · 0.00 | held |
+| Le Palais | 64 | 5.2 · 0.00 | 5.2 · 0.00 | held |
+| Le Palais | 74 | 5.5 · 0.00 | 5.5 · 0.00 | held |
+| Le Palais | three-decker | 5.7 · 0.00 | 5.7 · 0.00 | held |
+| Lorient | smack | 7.7 · 0.00 | 7.7 · 0.00 | held |
+| Lorient | cutter | 7.7 · 0.00 | 7.7 · 0.00 | held |
+| Lorient | lugger | 7.0 · 0.00 | 7.0 · 0.00 | held |
+| Lorient | topsail schooner | 4.4 · 0.00 | 4.4 · 0.00 | held |
+| Lorient | privateer schooner | 4.4 · 0.00 | 4.4 · 0.00 | held |
+| Lorient | hermaphrodite brig | 4.2 · 0.00 | 4.2 · 0.00 | held |
+| Lorient | merchant brig | 5.3 · 0.00 | 5.3 · 0.00 | held |
+| Lorient | brig | 5.3 · 0.00 | 5.3 · 0.00 | held |
+| Lorient | bilander | 6.0 · 0.00 | 6.0 · 0.00 | held |
+| Lorient | corvette | 5.1 · 0.00 | 5.1 · 0.00 | held |
+| Lorient | frigate | 9.1 · 0.00 | 9.1 · 0.00 | held |
+| Lorient | razee | 10.6 · 0.00 | 10.6 · 0.00 | held |
+| Lorient | 64 | 12.1 · 0.00 | 12.1 · 0.00 | held |
+| Lorient | 74 | 13.1 · 0.00 | 13.1 · 0.00 | held |
+| Lorient | three-decker | 13.4 · 0.00 | 13.4 · 0.00 | held |
+| Paimboeuf | smack | 11.0 · 2.51 | 11.0 · 2.51 | held |
+| Paimboeuf | cutter | 10.3 · 11.55 | 10.3 · 11.55 | held |
+| Paimboeuf | lugger | 8.7 · 11.44 | 8.7 · 11.44 | held |
+| Paimboeuf | topsail schooner | 6.0 · 4.39 | 6.0 · 4.39 | held |
+| Paimboeuf | privateer schooner | 6.0 · 4.39 | 6.0 · 4.39 | held |
+| Paimboeuf | hermaphrodite brig | 4.9 · 0.00 | 4.9 · 0.00 | held |
+| Paimboeuf | merchant brig | 0.0 · 17.18 | 0.0 · 17.18 | held |
+| Paimboeuf | brig | 0.0 · 17.18 | 0.0 · 17.18 | held |
+| Paimboeuf | bilander | 10.4 · 4.73 | 10.4 · 4.73 | held |
+| Paimboeuf | corvette | 0.0 · 17.26 | 0.0 · 17.26 | held |
+| Paimboeuf | frigate | 0.0 · 112.50 | 0.0 · 112.50 | held |
+| Paimboeuf | razee | refused | 0.0 · 4.67 (where she lies) | at the anchorage laid where she lies, said (aground 301 min) |
+| Paimboeuf | 64 | refused | 0.0 · 6.19 (where she lies) | at the anchorage laid where she lies, said (aground 361 min) |
+| Paimboeuf | 74 | refused | 0.0 · 7.20 (where she lies) | at the anchorage laid where she lies, said (aground 379 min) |
+| Paimboeuf | three-decker | refused | 0.0 · 3.10 (where she lies) | at the anchorage laid where she lies, said (aground 576 min) |
+| Rochefort | smack | 9.1 · 0.00 | 9.1 · 0.00 | held |
+| Rochefort | cutter | 8.7 · 0.00 | 8.7 · 0.00 | held |
+| Rochefort | lugger | 7.5 · 0.00 | 7.5 · 0.00 | held |
+| Rochefort | topsail schooner | 4.5 · 0.00 | 4.5 · 0.00 | held |
+| Rochefort | privateer schooner | 4.5 · 0.00 | 4.5 · 0.00 | held |
+| Rochefort | hermaphrodite brig | 4.2 · 0.00 | 4.2 · 0.00 | held |
+| Rochefort | merchant brig | 5.2 · 0.00 | 5.2 · 0.00 | held |
+| Rochefort | brig | 5.2 · 0.00 | 5.2 · 0.00 | held |
+| Rochefort | bilander | 6.3 · 0.00 | 6.3 · 0.00 | held |
+| Rochefort | corvette | 5.0 · 0.00 | 5.0 · 0.00 | held |
+| Rochefort | frigate | 3.2 · 0.00 | 3.2 · 0.00 | held |
+| Rochefort | razee | 0.0 · 0.00 | 0.0 · 0.00 | held |
+| Rochefort | 64 | 0.0 · 0.00 | 0.0 · 0.00 | held |
+| Rochefort | 74 | 0.0 · 0.00 | 0.0 · 0.00 | held |
+| Rochefort | three-decker | 0.0 · 0.00 | 0.0 · 0.00 | held |
+| Corunna | smack | 11.9 · 0.00 | 11.9 · 0.00 | held |
+| Corunna | cutter | 12.2 · 0.00 | 12.2 · 0.00 | held |
+| Corunna | lugger | 10.6 · 0.00 | 10.6 · 0.00 | held |
+| Corunna | topsail schooner | 6.7 · 0.00 | 6.7 · 0.00 | held |
+| Corunna | privateer schooner | 6.7 · 0.00 | 6.7 · 0.00 | held |
+| Corunna | hermaphrodite brig | 6.4 · 0.00 | 6.4 · 0.00 | held |
+| Corunna | merchant brig | 8.2 · 0.00 | 8.2 · 0.00 | held |
+| Corunna | brig | 8.2 · 0.00 | 8.2 · 0.00 | held |
+| Corunna | bilander | 9.4 · 0.00 | 9.4 · 0.00 | held |
+| Corunna | corvette | 8.1 · 0.00 | 8.1 · 0.00 | held |
+| Corunna | frigate | 6.8 · 0.00 | 6.8 · 0.00 | held |
+| Corunna | razee | 7.5 · 0.00 | 7.5 · 0.00 | held |
+| Corunna | 64 | 8.4 · 0.00 | 8.4 · 0.00 | held |
+| Corunna | 74 | 8.9 · 0.00 | 8.9 · 0.00 | held |
+| Corunna | three-decker | 16.0 · 0.00 | 16.0 · 0.00 | held |
+| Ferrol | smack | 11.6 · 0.00 | 11.6 · 0.00 | held |
+| Ferrol | cutter | 12.1 · 0.00 | 12.1 · 0.00 | held |
+| Ferrol | lugger | 10.6 · 0.00 | 10.6 · 0.00 | held |
+| Ferrol | topsail schooner | 6.5 · 0.00 | 6.5 · 0.00 | held |
+| Ferrol | privateer schooner | 6.5 · 0.00 | 6.5 · 0.00 | held |
+| Ferrol | hermaphrodite brig | 6.5 · 0.00 | 6.5 · 0.00 | held |
+| Ferrol | merchant brig | 8.7 · 0.00 | 8.7 · 0.00 | held |
+| Ferrol | brig | 8.7 · 0.00 | 8.7 · 0.00 | held |
+| Ferrol | bilander | 9.6 · 0.00 | 9.6 · 0.00 | held |
+| Ferrol | corvette | 8.1 · 0.00 | 8.1 · 0.00 | held |
+| Ferrol | frigate | 7.2 · 0.00 | 7.2 · 0.00 | held |
+| Ferrol | razee | 8.1 · 0.00 | 8.1 · 0.00 | held |
+| Ferrol | 64 | 8.9 · 0.00 | 8.9 · 0.00 | held |
+| Ferrol | 74 | 9.4 · 0.00 | 9.4 · 0.00 | held |
+| Ferrol | three-decker | 9.7 · 0.00 | 9.7 · 0.00 | held |
+| Royan | smack | 24.3 · 0.67 | 24.3 · 0.67 | held |
+| Royan | cutter | 23.4 · 0.39 | 23.4 · 0.39 | held |
+| Royan | lugger | 19.4 · 0.01 | 19.4 · 0.01 | held |
+| Royan | topsail schooner | 12.0 · 0.00 | 12.0 · 0.00 | held |
+| Royan | privateer schooner | 12.0 · 0.00 | 12.0 · 0.00 | held |
+| Royan | hermaphrodite brig | 9.7 · 0.00 | 9.7 · 0.00 | held |
+| Royan | merchant brig | 15.6 · 0.00 | 15.6 · 0.00 | held |
+| Royan | brig | 15.6 · 0.00 | 15.6 · 0.00 | held |
+| Royan | bilander | 21.6 · 0.04 | 21.6 · 0.04 | held |
+| Royan | corvette | 12.6 · 0.00 | 12.6 · 0.00 | held |
+| Royan | frigate | 8.9 · 0.00 | 8.9 · 0.00 | held |
+| Royan | razee | 10.8 · 0.00 | 10.8 · 0.00 | held |
+| Royan | 64 | 13.2 · 0.00 | 13.2 · 0.00 | held |
+| Royan | 74 | 13.6 · 0.00 | 13.6 · 0.00 | held |
+| Royan | three-decker | 14.1 · 3.98 | 14.1 · 3.98 | held |
+| Santander | smack | 4.6 · 0.00 | 4.6 · 0.00 | held |
+| Santander | cutter | 4.4 · 0.00 | 4.4 · 0.00 | held |
+| Santander | lugger | 3.9 · 0.00 | 3.9 · 0.00 | held |
+| Santander | topsail schooner | 2.4 · 0.00 | 2.4 · 0.00 | held |
+| Santander | privateer schooner | 2.4 · 0.00 | 2.4 · 0.00 | held |
+| Santander | hermaphrodite brig | 2.3 · 0.00 | 2.3 · 0.00 | held |
+| Santander | merchant brig | 2.8 · 0.00 | 2.8 · 0.00 | held |
+| Santander | brig | 2.8 · 0.00 | 2.8 · 0.00 | held |
+| Santander | bilander | 3.3 · 0.00 | 3.3 · 0.00 | held |
+| Santander | corvette | 0.2 · 3.21 | 0.2 · 3.21 | held |
+| Santander | frigate | 4.8 · 0.00 | 4.8 · 0.00 | held |
+| Santander | razee | refused | 0.0 · 3.25 (where she lies) | at the anchorage laid where she lies, said (aground 273 min) |
+| Santander | 64 | refused | 0.0 · 2.91 (where she lies) | at the anchorage laid where she lies, said (aground 384 min) |
+| Santander | 74 | refused | 0.0 · 3.13 (where she lies) | at the anchorage laid where she lies, said (aground 407 min) |
+| Santander | three-decker | refused | 0.0 · 0.00 (where she lies) | at the anchorage laid where she lies, said (aground 780 min) |
+| Vigo | smack | 13.2 · 0.00 | 13.2 · 0.00 | held |
+| Vigo | cutter | 14.4 · 0.00 | 14.4 · 0.00 | held |
+| Vigo | lugger | 12.2 · 0.00 | 12.2 · 0.00 | held |
+| Vigo | topsail schooner | 7.9 · 0.00 | 7.9 · 0.00 | held |
+| Vigo | privateer schooner | 7.9 · 0.00 | 7.9 · 0.00 | held |
+| Vigo | hermaphrodite brig | 7.5 · 0.00 | 7.5 · 0.00 | held |
+| Vigo | merchant brig | 10.7 · 0.00 | 10.7 · 0.00 | held |
+| Vigo | brig | 10.7 · 0.00 | 10.7 · 0.00 | held |
+| Vigo | bilander | 11.8 · 0.00 | 11.8 · 0.00 | held |
+| Vigo | corvette | 9.9 · 0.00 | 9.9 · 0.00 | held |
+| Vigo | frigate | 9.1 · 0.00 | 9.1 · 0.00 | held |
+| Vigo | razee | 10.2 · 0.00 | 10.2 · 0.00 | held |
+| Vigo | 64 | 11.4 · 0.00 | 11.4 · 0.00 | held |
+| Vigo | 74 | 12.1 · 0.00 | 12.1 · 0.00 | held |
+| Vigo | three-decker | 12.6 · 0.00 | 12.6 · 0.00 | held |
+| Cadiz | smack | 33.5 · 0.06 | 33.5 · 0.06 | held |
+| Cadiz | cutter | 30.7 · 0.20 | 30.7 · 0.20 | held |
+| Cadiz | lugger | 25.9 · 0.00 | 25.9 · 0.00 | held |
+| Cadiz | topsail schooner | 16.6 · 0.00 | 16.6 · 0.00 | held |
+| Cadiz | privateer schooner | 16.6 · 0.00 | 16.6 · 0.00 | held |
+| Cadiz | hermaphrodite brig | 14.4 · 0.00 | 14.4 · 0.00 | held |
+| Cadiz | merchant brig | 19.5 · 0.00 | 19.5 · 0.00 | held |
+| Cadiz | brig | 19.5 · 0.00 | 19.5 · 0.00 | held |
+| Cadiz | bilander | 26.2 · 0.00 | 26.2 · 0.00 | held |
+| Cadiz | corvette | 17.5 · 0.00 | 17.5 · 0.00 | held |
+| Cadiz | frigate | 13.4 · 0.00 | 13.4 · 0.00 | held |
+| Cadiz | razee | 15.7 · 0.00 | 15.7 · 0.00 | held |
+| Cadiz | 64 | 18.4 · 0.00 | 18.4 · 0.00 | held |
+| Cadiz | 74 | 18.9 · 0.00 | 18.9 · 0.00 | held |
+| Cadiz | three-decker | 21.0 · 0.00 | 21.0 · 0.00 | held |
+| Lagos | smack | 10.2 · 0.00 | 10.2 · 0.00 | held |
+| Lagos | cutter | 10.4 · 0.00 | 10.4 · 0.00 | held |
+| Lagos | lugger | 9.2 · 0.00 | 9.2 · 0.00 | held |
+| Lagos | topsail schooner | 5.8 · 0.00 | 5.8 · 0.00 | held |
+| Lagos | privateer schooner | 5.8 · 0.00 | 5.8 · 0.00 | held |
+| Lagos | hermaphrodite brig | 5.5 · 0.00 | 5.5 · 0.00 | held |
+| Lagos | merchant brig | 7.3 · 0.00 | 7.3 · 0.00 | held |
+| Lagos | brig | 7.3 · 0.00 | 7.3 · 0.00 | held |
+| Lagos | bilander | 8.4 · 0.00 | 8.4 · 0.00 | held |
+| Lagos | corvette | 7.0 · 0.00 | 7.0 · 0.00 | held |
+| Lagos | frigate | 5.8 · 0.00 | 5.8 · 0.00 | held |
+| Lagos | razee | 6.6 · 0.00 | 6.6 · 0.00 | held |
+| Lagos | 64 | 7.4 · 0.00 | 7.4 · 0.00 | held |
+| Lagos | 74 | 7.7 · 0.00 | 7.7 · 0.00 | held |
+| Lagos | three-decker | 7.8 · 0.00 | 7.8 · 0.00 | held |
+| Lisbon | smack | 130.6 · 19.79 | 130.6 · 19.79 | both places, does not hold: aground 566 min, dragging 23 min |
+| Lisbon | cutter | 0.1 · 2705.62 | 0.1 · 2705.62 | both places, does not hold: aground 295 min, dragging 170 min, came home past the ceiling |
+| Lisbon | lugger | 0.1 · 6.69 | 0.1 · 6.69 | held |
+| Lisbon | topsail schooner | 0.0 · 9.69 | 0.0 · 9.69 | held |
+| Lisbon | privateer schooner | 0.0 · 9.69 | 0.0 · 9.69 | held |
+| Lisbon | hermaphrodite brig | 0.0 · 6.95 | 0.0 · 6.95 | held |
+| Lisbon | merchant brig | 0.0 · 18.21 | 0.0 · 18.21 | held |
+| Lisbon | brig | 0.0 · 18.21 | 0.0 · 18.21 | held |
+| Lisbon | bilander | 0.1 · 3100.06 | 0.1 · 3100.06 | both places, does not hold: aground 402 min, dragging 94 min, came home past the ceiling |
+| Lisbon | corvette | 0.0 · 20.23 | 0.0 · 20.23 | held |
+| Lisbon | frigate | 0.0 · 22.95 | 0.0 · 22.95 | held |
+| Lisbon | razee | 0.0 · 30.09 | 0.0 · 30.09 | both places, does not hold: aground 109 min |
+| Lisbon | 64 | 0.0 · 37.91 | 0.0 · 37.91 | both places, does not hold: aground 25 min, dragging 7 min |
+| Lisbon | 74 | 0.0 · 36.25 | 0.0 · 36.25 | both places, does not hold: aground 106 min |
+| Lisbon | three-decker | 0.0 · 92.00 | 0.0 · 92.00 | both places, does not hold: aground 89 min, dragging 22 min |
+| Oporto | smack | 11.1 · 0.00 | 11.1 · 0.00 | held |
+| Oporto | cutter | 0.0 · 18.93 | 0.0 · 18.93 | held |
+| Oporto | lugger | 8.4 · 0.00 | 8.4 · 0.00 | held |
+| Oporto | topsail schooner | 0.0 · 0.34 | 0.0 · 0.34 | held |
+| Oporto | privateer schooner | 0.0 · 0.34 | 0.0 · 0.34 | held |
+| Oporto | hermaphrodite brig | 0.0 · 0.27 | 0.0 · 0.27 | held |
+| Oporto | merchant brig | 0.0 · 2.38 | 0.0 · 2.38 | held |
+| Oporto | brig | 0.0 · 2.38 | 0.0 · 2.38 | held |
+| Oporto | bilander | 0.0 · 4.96 | 0.0 · 4.96 | held |
+| Oporto | corvette | 0.0 · 0.00 | 0.0 · 0.00 | held |
+| Oporto | frigate | 0.0 · 0.00 | 0.0 · 0.00 | held |
+| Oporto | razee | 0.0 · 0.27 | 0.0 · 0.27 | held |
+| Oporto | 64 | 0.0 · 1.04 | 0.0 · 1.04 | held |
+| Oporto | 74 | 0.0 · 2.11 | 0.0 · 2.11 | held |
+| Oporto | three-decker | 0.0 · 43.19 | 0.0 · 43.19 | held |
+| Setúbal | smack | 44.0 · 21.30 | 44.0 · 21.30 | held |
+| Setúbal | cutter | 40.3 · 29.84 | 40.3 · 29.84 | held |
+| Setúbal | lugger | 33.3 · 22.68 | 33.3 · 22.68 | held |
+| Setúbal | topsail schooner | 23.5 · 2.36 | 23.5 · 2.36 | held |
+| Setúbal | privateer schooner | 23.5 · 2.36 | 23.5 · 2.36 | held |
+| Setúbal | hermaphrodite brig | 20.0 · 14.91 | 20.0 · 14.91 | held |
+| Setúbal | merchant brig | 29.2 · 3.48 | 29.2 · 3.48 | held |
+| Setúbal | brig | 29.2 · 3.48 | 29.2 · 3.48 | held |
+| Setúbal | bilander | 39.1 · 4.17 | 39.1 · 4.17 | held |
+| Setúbal | corvette | 26.1 · 3.04 | 26.1 · 3.04 | held |
+| Setúbal | frigate | 26.4 · 4.29 | 26.4 · 4.29 | held |
+| Setúbal | razee | 31.6 · 16.74 | 31.6 · 16.74 | held |
+| Setúbal | 64 | 35.8 · 18.31 | 35.8 · 18.31 | held |
+| Setúbal | 74 | 36.8 · 21.89 | 36.8 · 21.89 | held |
+| Setúbal | three-decker | 44.1 · 73.96 | 44.1 · 73.96 | both places, does not hold: dragging 15 min |
+

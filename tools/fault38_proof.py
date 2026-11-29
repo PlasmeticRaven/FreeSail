@@ -10,8 +10,12 @@ one to a port on arriving; laid up in ordinary by the world order, or brought to
 the far order with her far captain taken off; given the player and taken up
 (`command.take_up`); then followed minute by minute for the hours asked. Nudge 128's reading,
 counted each minute: never aground; one anchor down and brought up; her hawse within her scope
-of it (a metre given); bitten by the half hour (come home under 25 m as it bites) and its
-ground fixed after, never dragging.
+of it (a metre given); bitten by the half hour and never dragging after, by the game's own
+judgement (`Anchor.dragging`, `anchor.judge_cables`); and from the half hour on, come home less
+than `WALKS_NO_FURTHER_M` in all, a guard against a walk (the lead's nudge 135). How far its
+ground came home as it bit, and where it came home at all after the bite (a snub too short to
+be a dragging) the minutes, the metres and the furthest from where it bit, are recorded beside
+the verdict: the anchor's physics is today's (`physics/anchor.py`, shut by nudge 128).
 
 Run from the repository's root, a group of ports at a time, the groups in parallel:
 
@@ -44,9 +48,12 @@ PORTS = (
     "setubal"
 )
 PLACES = ("ordinary", "anchorage")
-# the anchor bites as she first rides to it; after this its ground is fixed (the old test's)
+# the anchor bites as she first rides to it; after this it holds, never dragging
 BITTEN_BY_MIN = 30
-BITES_WITHIN_M = 25.0
+# a guard against a walk, not a pin of the anchor's physics (the lead's nudge 135): from the half
+# hour to the end the anchor comes home less than this in all (`tests/test_laid_afloat.py`'s,
+# twice and more the greatest these runs measure where the reading otherwise holds)
+WALKS_NO_FURTHER_M = 250.0
 
 
 def _dm(pos) -> str:
@@ -142,11 +149,13 @@ def one_run(port_id: str, words: str, place: str, minutes: int) -> dict:
         "not_brought_up": 0,
         "over_scope": 0,
         "dragging": 0,
-        "ground_moved_after_bite": 0,
     }
     down0 = [a for a in ground_tackle(ship).anchors if a.state is AnchorState.DOWN]
     laid_at = (down0[0].ground_x, down0[0].ground_y) if len(down0) == 1 else None
     bitten, bite_m, worst_over, first_aground = None, None, -1e9, None
+    # the ground after the bite: each minute it moved, how far in all, the furthest from the bite
+    last, moves, came_m, far_m, most_pull = None, [], 0.0, 0.0, 0.0
+    dragging_as_it_bites = 0
     for m in range(1, minutes + 1):
         w.run(60)
         if ship.extra.get("aground"):
@@ -162,17 +171,29 @@ def one_run(port_id: str, words: str, place: str, minutes: int) -> dict:
         worst_over = max(worst_over, over)
         tally["not_brought_up"] += not a.brought_up
         tally["over_scope"] += over > 1.0
+        if m < BITTEN_BY_MIN:
+            dragging_as_it_bites += bool(a.dragging)
         if m == BITTEN_BY_MIN and laid_at is not None:
             bitten = (a.ground_x, a.ground_y)
             bite_m = math.dist(laid_at, bitten)
         elif m > BITTEN_BY_MIN and bitten is not None:
-            tally["ground_moved_after_bite"] += (a.ground_x, a.ground_y) != bitten
+            g = (a.ground_x, a.ground_y)
             tally["dragging"] += bool(a.dragging)
+            if g != last:
+                step = math.dist(g, last)
+                came_m += step
+                far_m = max(far_m, math.dist(g, bitten))
+                moves.append([m, round(step, 3), round(math.dist(g, bitten), 3)])
+            last = g
+            if a.holding_kn > 0.0:
+                most_pull = max(most_pull, a.cable_load_kn / a.holding_kn)
+        if m == BITTEN_BY_MIN:
+            last = bitten
     holds = (
         not any(tally.values())
         and bite_m is not None
-        and bite_m < BITES_WITHIN_M
         and laid_at is not None
+        and came_m < WALKS_NO_FURTHER_M
     )
     return {
         "intent": said,
@@ -181,8 +202,16 @@ def one_run(port_id: str, words: str, place: str, minutes: int) -> dict:
         "laid_m_from_the_mark": round(_metres(mark, hull.position), 1),
         "tally": tally,
         "bite_m": None if bite_m is None else round(bite_m, 2),
+        "dragging_as_it_bites_min": dragging_as_it_bites,
         "worst_over_scope_m": round(worst_over, 2),
         "first_aground_min": first_aground,
+        "came_home_after_bite": {
+            "minutes": len(moves),
+            "metres": round(came_m, 3),
+            "furthest_from_the_bite_m": round(far_m, 3),
+            "first": moves[:6],
+        },
+        "most_load_over_holding": round(most_pull, 3),
         "holds": holds,
     }
 
@@ -221,6 +250,10 @@ def run(args: argparse.Namespace) -> None:
 
 def summary(args: argparse.Namespace) -> None:
     rows = [json.loads(line) for f in args.files for line in open(f, encoding="utf-8")]
+    # judged again here with the walk's ceiling, for runs recorded before it was set
+    for r in rows:
+        came = (r.get("came_home_after_bite") or {}).get("metres", 0.0)
+        r["holds"] = bool(r.get("holds")) and came < WALKS_NO_FURTHER_M
     held = [r for r in rows if r.get("holds")]
     refused = [r for r in rows if "refused" in r]
     # anchored by the far order where no berth within a mile floats her: laid where she lies
@@ -244,6 +277,24 @@ def summary(args: argparse.Namespace) -> None:
         print(f"  does not hold: {r['port']} {r['hull']} {r['place']}: {why}")
     for r in refused:
         print(f"  refused: {r['port']} {r['hull']} {r['place']}: {r['refused'][:160]}")
+    bites = sorted(r["bite_m"] for r in rows if r.get("bite_m") is not None)
+    if bites:
+        said = sum(bool(r.get("dragging_as_it_bites_min")) for r in rows)
+        print(
+            f"come home as it bit: {bites[0]} to {bites[-1]} m, the middle {bites[len(bites) // 2]}"
+            f" m; said dragging as it bit in {said} runs"
+        )
+    came = [(r.get("came_home_after_bite") or {}).get("metres", 0.0) for r in rows]
+    print(f"came home after the bite: at most {max(came, default=0.0)} m in a run (the walk's")
+    print(f"ceiling {WALKS_NO_FURTHER_M} m)")
+    crept = [r for r in rows if (r.get("came_home_after_bite") or {}).get("minutes")]
+    print(f"{len(crept)} runs whose anchor came home after the bite:")
+    for r in crept:
+        c = r["came_home_after_bite"]
+        print(
+            f"  {r['port']} {r['hull']} {r['place']}: {c['minutes']} minutes, {c['metres']} m "
+            f"in all, {c['furthest_from_the_bite_m']} m from the bite at most; first {c['first']}"
+        )
 
 
 def main() -> None:

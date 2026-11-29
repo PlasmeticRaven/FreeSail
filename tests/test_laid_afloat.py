@@ -18,8 +18,13 @@ her berth, or refused in the words, each port's moves and refusals pinned and th
 
 The truth (the lead's nudges 128 and 133): hulls laid in ordinary and at the anchorage of the
 ports where the world itself lays ships up (`data/nations.yaml`, `in_ordinary`), taken up, and
-followed minute by minute through a tide: never aground; one anchor down, bitten (its ground
-fixed once it has come home as it bites) and not dragging; her hawse within her scope of it.
+followed minute by minute through a tide: never aground; one anchor down and brought up, bitten by
+the half hour and never dragging after, by the game's own judgement (`Anchor.dragging`); her
+hawse within her scope of it. How far the anchor comes home as it bites, and at a snub after it
+(today's anchor, `physics/anchor.py`, which the lead's nudge 128 shuts), is the proof's to
+record and not this truth's to judge, but for a loose band against a walk (`WALKS_NO_FURTHER_M`,
+the lead's nudge 135): the old test's band and its fixed ground, read over a tide, fail at hulls
+laid as the trunk lays them (`docs/dev/TuningNotes.md`, fault 38).
 Pared by the lead's rule (nudge 133), its cases are `TRUTH_CASES`: every hull the rule moves at
 those ports, at both places; and of those it leaves at the mark as before, the least and the
 greatest draught at each port, in ordinary. The rest are the proof's (the engine's report).
@@ -45,7 +50,7 @@ from freesail.world.ships import DESCRIPTIONS
 from freesail.world.tide import load_tide
 from tests.test_ordnance import at_anchor_in
 from tests.test_ship_changed import _wo
-from tests.test_take_up_at_anchor import BITES_WITHIN_M, PLACES, _take_up
+from tests.test_take_up_at_anchor import PLACES, _take_up
 
 # one description for each hull file (the first that names it), as the old test plays them
 RIGS: dict[str, str] = {}
@@ -55,8 +60,15 @@ for _words, _spec in DESCRIPTIONS.items():
 LAYING_UP_PORTS = ("brest", "cadiz", "ferrol", "lorient", "rochefort")
 # a whole tide and more: thirteen hours (the lead's nudge 125)
 THROUGH_A_TIDE_MIN = 13 * 60
-# the anchor bites as she first rides to it (`Anchor.drag_m`); after this its ground is fixed
+# the anchor bites as she first rides to it (`Anchor.drag_m`); after this it is never dragging
 BITTEN_BY_MIN = 30
+# A guard against a walk, not a pin of the anchor's physics (the lead's nudge 135): from the half
+# hour to the end of the tide the anchor comes home less than this in all, so that a hull that
+# walks her anchor across the road does not pass for one that holds. At a snub today's anchor
+# comes home some metres (`physics/anchor.py`, `cable_forces`; fault 40). The ceiling is twice and
+# more the greatest the proof measures over the runs it otherwise holds: 112.5 m, Paimboeuf's
+# frigate at her berth (`tools/fault38_proof.py`; `docs/dev/TuningNotes.md`, fault 38).
+WALKS_NO_FURTHER_M = 250.0
 # The four regions' ports where the world lays ships up (channel-west, biscay-north,
 # biscay-south, portugal: the regions of the ports in `in_ordinary`), each with the hulls the
 # rule moves from the mark and those it refuses, by their files (the engine's list of nudge 128,
@@ -603,16 +615,16 @@ def test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_t
     _taken_up(w, hull, me, port)
     ship = hull.ship
     a, _ = _riding(ship)
-    laid = (a.ground_x, a.ground_y)
-    bitten = None
+    came_home_m, last = 0.0, None
     for minute in range(1, THROUGH_A_TIDE_MIN + 1):
         w.run(60)
         assert not ship.extra.get("aground"), (minute, hull.position)
         b, off = _riding(ship)
         assert b is a and a.brought_up, minute
         assert off <= a.scope_m + 1.0, (minute, off, a.scope_m)
-        if minute == BITTEN_BY_MIN:
-            bitten = (a.ground_x, a.ground_y)
-            assert math.dist(laid, bitten) < BITES_WITHIN_M, math.dist(laid, bitten)
-        elif minute > BITTEN_BY_MIN:
-            assert (a.ground_x, a.ground_y) == bitten and not a.dragging, minute
+        if minute > BITTEN_BY_MIN:
+            assert not a.dragging, (minute, a.drag_m)
+            came_home_m += math.dist((a.ground_x, a.ground_y), last)
+            assert came_home_m < WALKS_NO_FURTHER_M, (minute, came_home_m)
+        if minute >= BITTEN_BY_MIN:
+            last = (a.ground_x, a.ground_y)
