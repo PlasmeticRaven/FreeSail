@@ -24015,13 +24015,19 @@ def test_truth_7_716_a_ship_whose_captains_role_answers_flies_what_she_flew():
 # (from 290, 216 s) and makes 3 with her jib kept (184 to 189 s; `tests/test_diana.py`). Her
 # builder has since set her `slack_in_stays` by her measure (the lead's nudge 102; her report's
 # §20), and her rows are measured again with it on the trunk at 185a16d9, old beside new in her
-# rows' comments: under plain sail she makes 13 of 15, in 20 and 25 knots from every heading. The
-# merchant brig, the bilander and the smack are not in it: under the truths' settle their tacks
-# never begin (the first two's small watch still setting their sail, the smack not close-hauled for
-# the runner at these headings; the report's §3). Since the lead's ruling on rule A (2026-11-27) a
-# ship is slack in stays by her file alone: of these the corvette alone, by her builder's measure;
-# every other is hauled at the point as on the trunk, the hermaphrodite brig's rows measured so
-# (the report's §12). Under plain sail:
+# rows' comments: under plain sail she makes 13 of 15, in 20 and 25 knots from every heading. Her
+# bands moved up with her slower tacks, each by the table's rule on her new seconds, and their
+# ceilings rose (the lead's nudge 111, item 1): 390 to 400 in 8 knots (369 s, 351 before), 220 to
+# 370 in 12 (312 to 331 s, 184 to 187), 270 to 380 in 15 (by heading now, 240, 350 and 380; 208 to
+# 341 s, 232 to 238), and shortened 220 to 240 in 20 knots (206 s, 175 to 182) and 220 to 230 in
+# 25 (196 to 197 s, 184 to 189). With the key her people wait for the wind ahead to haul when her
+# way is spent, and she comes round more slowly. Her shortened rows pass with the key and without
+# it, and so pin nothing of it. The merchant brig, the bilander and the smack are not in it:
+# under the truths' settle their tacks never begin (the first two's small watch still setting
+# their sail, the smack not close-hauled for the runner at these headings; the report's §3).
+# Since the lead's ruling on rule A (2026-11-27) a ship is slack in stays by her file alone: of
+# these the corvette alone, by her builder's measure; every other is hauled at the point as on the
+# trunk, the hermaphrodite brig's rows measured so (the report's §12). Under plain sail:
 FLEET_PLAIN = {
     ("brig", 8): ((290.0, 292.5, 295.0), (130, 460), 3),
     ("brig", 12): ((290.0, 292.5, 295.0), (340, 440), 3),
@@ -24033,9 +24039,17 @@ FLEET_PLAIN = {
     ("cutter", 15): ((290.0, 292.5, 295.0), (70, 140), 3),
     ("cutter", 20): ((290.0, 292.5, 295.0), (140, 210), 3),
     ("cutter", 25): ((290.0, 292.5, 295.0), (190, 290), 3),
+    # her 8 knots passes without the key too (351 s inside 330 to 400): not a pin of it
     ("corvette-20", 8): ((290.0,), (330, 400), 1),  # 369 s (351; old band 320 to 390)
     ("corvette-20", 12): ((290.0, 292.5, 295.0), (280, 370), 3),  # 312-331 (184-187; 150 to 220)
-    ("corvette-20", 15): ((290.0, 292.5, 295.0), (170, 380), 3),  # 208-341 (232-238; 200 to 270)
+    # her 15 knots a band by heading (the lead's nudge 111, item 2; old, one band of 170 to 380,
+    # which held her tacks without the key too): from 290 208 s (232, inside this band as well,
+    # so that heading alone pins nothing of the key), 292.5 313 s (235), 295 341 s (238)
+    ("corvette-20", 15): (
+        (290.0, 292.5, 295.0),
+        {290.0: (170, 240), 292.5: (280, 350), 295.0: (310, 380)},
+        3,
+    ),
     ("corvette-20", 20): ((290.0, 292.5, 295.0), (190, 270), 0),  # 228-232 (missed from each)
     ("corvette-20", 25): ((290.0, 292.5, 295.0), (190, 310), 0),  # 220-273 (missed from each)
     ("frigate-36", 8): ((290.0, 292.5, 295.0), (200, 270), 3),
@@ -24086,6 +24100,8 @@ FLEET_SHORTENED = {
     ("brig", 25): ((290.0, 292.5, 295.0), (400, 500), 3),
     ("cutter", 20): ((290.0, 292.5, 295.0), (60, 140), 3),
     ("cutter", 25): ((290.0, 292.5, 295.0), (70, 140), 3),
+    # her two rows pass with the key and without it (her old seconds inside the new bands): they
+    # are not a pin of her slack in stays (the lead's nudge 111, item 3)
     ("corvette-20", 20): ((290.0, 292.5, 295.0), (170, 240), 3),  # 206 s (175-182; 140 to 220)
     ("corvette-20", 25): ((290.0, 292.5, 295.0), (160, 230), 1),  # her jib kept (D); 196-197 s
     # (184-189; old band 150 to 220)
@@ -24155,9 +24171,11 @@ def test_truth_7_760_no_ship_tacks_worse_than_she_did():
 )
 def test_truth_7_761_the_fleet_goes_about_under_plain_sail(ship, wind_kn, heading):
     """Package 125 (truth 7-761): the fleet's tacks under all plain sail, 8 to 25 knots, each
-    case its outcome by the table and, made, its band. **No ship goes about worse than she
-    did.**"""
+    case its outcome by the table and, made, its band (the corvette's in 15 knots its heading's,
+    the lead's nudge 111). **No ship goes about worse than she did.**"""
     made, band, _ = FLEET_PLAIN[(ship, wind_kn)]
+    if isinstance(band, dict):  # a band by heading (the corvette's 15 knots)
+        band = band[heading]
     world = close_hauled_on_starboard(f"data/ships/{ship}.yaml", knots_=wind_kn, heading=heading)
     _fleet_tack(world, heading in made, band)
 
@@ -24183,7 +24201,8 @@ def test_truth_7_762_the_fleet_goes_about_shortened(ship, wind_kn, heading):
 def _haul_moment(ship: str, wind_kn: float, heading: float, slack: bool = False) -> dict:
     """Her head off the wind, and her way against her way at "helm's a-lee", at the tick the
     tack's "mainsail haul" is called (the script's phase read each tick); `slack`, her file's
-    habit of being slack in stays set in memory on the ship as loaded (no ship file sets it)."""
+    habit of being slack in stays set in memory on the ship as loaded (the frigate's and the
+    hermaphrodite brig's files have it not; of today's files the corvette's alone sets it)."""
     from freesail.evolutions.scripts import TackScript
 
     world = close_hauled_on_starboard(f"data/ships/{ship}.yaml", knots_=wind_kn, heading=heading)

@@ -677,8 +677,13 @@ def test_truth_7_663_she_steers_well(off):
 # the trunk's 185a16d9 with her key set (her report's §20). Old, before the key (measured on
 # 36b4a3e, her report's §12, §13): in 12 and 15 knots 184 to 238 s, every case in 180 to 330 s;
 # in 20 and 25 knots she missed stays from every heading, the after yards hauled a point on the
-# bow; 7 of 15.
+# bow; 7 of 15. Five cells moved from her band (180 to 330 s) to her slow band (300 to 420), 12
+# knots from every heading and 15 from 292.5 and 295: their ceiling rose from 330 to 420 (the
+# lead's nudge 111, item 1), and their floor from 180 to 300, so that her tacks without the key
+# fail them. With it she waits for the wind ahead when her way is spent, and is slower.
 TACK_PLAIN = {
+    # 8 knots from 290 and 15 from 290 pass without the key too (351 and 232 s before, inside
+    # these bands): not pins of it (the lead's nudge 111)
     (8.0, 290.0): ("ship.tacked", 300, 420),  # measured 369 s (351 before): slow in light airs
     (8.0, 292.5): ("ship.missed_stays", 0, 900),
     (8.0, 295.0): ("ship.missed_stays", 0, 900),
@@ -778,7 +783,8 @@ def test_truth_7_664_shortened_in_20_knots_she_stays(heading):
     game's own `shorten sail` run to its end (her topgallants in and her topsails single-reefed;
     in 20 knots her jib stays on her), then the helm put down: she stays from every heading, 3 of
     3, within her band (measured 217 s from each, her after yards hauled with the wind ahead;
-    186 to 193 s before her file said her slack in stays, the lead's nudge 102)."""
+    186 to 193 s before her file said her slack in stays, the lead's nudge 102). It passes with
+    the key and without it, and is not a pin of her slack in stays (the lead's nudge 111)."""
     from tests.test_known_truths import run, until
 
     world = _shortened(20.0, heading)
@@ -823,7 +829,8 @@ def test_truth_7_664_shortened_in_25_knots_her_jib_is_left_on_her_and_she_stays(
     before her slack in stays), the jib under its rating through the tack. Old (her builder's,
     before package 125): "`shorten sail` takes it in there ... and with it in she gripes ...
     Stayed 1 of 3, from 290" (docs/dev/TuningNotes.md, package 125, the corvette's pins moved by
-    D)."""
+    D). It passes with her slack in stays and without it, and is not a pin of the key (the lead's
+    nudge 111)."""
     from tests.test_known_truths import knots, off_wind, run, until
 
     world, reply = _shortened_reply(25.0, heading)
@@ -870,7 +877,8 @@ def test_truth_7_664_shortened_in_25_knots_she_gripes_without_her_jib(heading):
     comes to the wind; from 295 she gripes up to 39 degrees off with a knot of way and the tack
     is refused for want of way. Stayed 1 of 3, from 290, where her way held. Her rudder, traced
     from her plan and the least of any ship's, is the cause (with the frigate-36's ratio she
-    holds her course)."""
+    holds her course). It passes with her slack in stays and without it, and is not a pin of the
+    key (the lead's nudge 111)."""
     from tests.test_known_truths import knots, off_wind, run, until
 
     band = SHORTENED_25[heading]
@@ -896,7 +904,8 @@ def test_truth_7_664_shortened_in_25_knots_with_her_jib_set_again_she_stays(head
     way and stays from every heading, 3 of 3, within her band (196 to 197 s measured; 184 to 189
     before her slack in stays; old, the jib taken in by the shortening itself, 184 to 189); the
     jib loaded through the tack to under its rating (0.72 to 0.75 measured; 0.67 to 0.70 before
-    her slack in stays; old 0.68 to 0.78) and not blown out."""
+    her slack in stays; old 0.68 to 0.78) and not blown out. It passes with the key and without
+    it, and is not a pin of her slack in stays (the lead's nudge 111)."""
     from tests.test_known_truths import knots, off_wind
 
     world = _jib_taken_in(25.0, heading)

@@ -108,6 +108,22 @@ conflicted with the trunk in TuningNotes alone, and her sections now stand befor
 Her fast tier whole against a base on e87714d changes no outcome: 9,178 passed, 8 skipped, 1
 xfailed. The slow tier of her files has 212 passed and 8 xfailed.
 
+**Her hash for the gate (§20): `4e156d9`**, the lead's nudge 102 on the package's branch at
+185a16d9 (a fast-forward, with package 125):
+- **her file says her slack in stays** (`ship.slack_in_stays`, through her generator). Under all
+  plain sail she stays in 13 of truth E's 15 cases where she stayed in 7, in 20 and 25 kn from
+  every heading, and more slowly in 12 and 15 kn;
+- **`clr_x_m` measured again** with it, 2.6 to 3.4, and kept at 2.65, with truth D as restated. At
+  3.2 she would hold D's first band with slower tacks, for the lead;
+- **her topgallant yards** in a rising wind abeam carry away as before, and nothing is filed;
+- **her heave-to in 30 kn** fails only when it is given before her main topsail is set, as any
+  ship's does with none set: for the lead.
+
+Her fast tier whole against a base on 185a16d9: 9,520 passed, 8 skipped, 1 xfailed on each, no
+outcome changed. The slow tier of her files: 306 passed, 8 xfailed on each, the same. Her hash
+merges clean with the trunk at 202e3e57, and on that merge the trunk's changed tests and her fast
+files pass as they do on either side.
+
 ## 0. The branch and the merges
 
 - Her branch, `…/pkg-90-diana`, as N1 to N3 left it at 04aa24a6, **fast-forwarded to the package's
@@ -2071,3 +2087,209 @@ difference, and each passes:
 - Under plain sail in 28 knots gusting abeam she lost a fore topgallant yard the frigate kept.
 
 Both go with §17's topgallant yards to package 125. Nothing is filed for them.
+
+## 20. Her slack in stays, set by her measure: package 125 landed (2026-11-28)
+
+The lead's nudge 102 (package 125 on the trunk at 6790dd87; the package's branch at 185a16d9):
+set her `slack_in_stays` if her measure wants it, and measure again what is owed. **Her hash for
+the gate is `4e156d9`**, one commit on the package's branch at 185a16d9:
+- **The merge:** her branch at `2651a88` was an ancestor of 185a16d9, so it came by a fast-forward
+  (`git merge --ff-only`). There was no conflict and no merge commit.
+- **The base** of every tier and measure below is 185a16d9 itself.
+- **The report commit** on top of it adds only this section and its paragraph in "In short".
+
+### 20.1 What was owed, and how it was measured
+
+Owed, by nudge 102 and §18.3:
+- her helm and `clr_x_m`, and truth D back to its first band if she holds it;
+- truth E's counts;
+- her topgallant yards in a rising wind;
+- the lead's note of nudge 86, item 4: she will not heave to in 30 kn under plain sail.
+
+**The method.** Every figure is at seed 7 by the truths' own helpers unless said. Old is her file
+without the key on 185a16d9; new is her file with it, on the same tree, by the same script.
+- **A scratch copy of her file**, at another path, was used only where nothing reads her file's
+  name. That is the truths' settle, with no captain. There the copy gives her trunk figures to the
+  second: 7 of 15, and her helm -0.33 and 1.54.
+- **Under the game's own captain the copy does not serve.** Her people are found by her file's
+  name (`data/people/<stem>.yaml`, `freesail/world/people.py`). At another path she sails without
+  them, and the rising-wind run parts from hers at 2,100 s. So every measure under the captain,
+  and the final new side of all of them, is her file at its own path.
+
+### 20.2 The key: set
+
+**Her file says it** (`ship.slack_in_stays: true`, through her generator, `SLACK_IN_STAYS` in
+`tools/ships/diana.py`). When her way is under two fifths of what she had at "helm's a-lee", her
+after yards are hauled with the wind ahead, not a point on the bow. The other eighteen files are
+byte for byte as the generator writes them, and her file changes by the key and one comment.
+
+**Truth E under all plain sail**, from 290, 292.5 and 295 (S: stayed, seconds; m: missed stays):
+
+| Wind | Without the key | With it |
+|---|---|---|
+| 8 kn | S351 m m | S369 m m |
+| 12 kn | S187 S187 S184 | S312 S319 S331 |
+| 15 kn | S232 S235 S238 | S208 S313 S341 |
+| 20 kn | m m m | S228 S229 S232 |
+| 25 kn | m m m | S273 S220 S220 |
+| **Stayed** | **7 of 15** | **13 of 15** |
+
+- **Shortened** (her own tests' settle), every outcome is the same and only the seconds move:
+  - 20 kn: 186 to 193 s, now 217 s from each heading;
+  - 25 kn with her jib kept: 203 to 208 s, now 215 to 216;
+  - 25 kn with the jib taken in: from 290, 233 s, now 217; from 292.5 still missed, and from 295
+    still refused for want of way;
+  - 25 kn with `set the jib` again: 184 to 189 s, now 196 to 197.
+- **In the game's default gusts** (0.3 and 0.3, seeds 7 and 11), not pinned: 9 and 4 of 15, now 15
+  and 7. No tack is lost; those in a working breeze are slower, as above.
+- **Her reading** `the ship` says, after her class line: "She is slack in stays: when her way is
+  gone in going about, the after yards are hauled with the wind ahead, not a point on the bow."
+
+**Why set:** her measure wants it. She stays in 20 and 25 kn from every heading where she stayed
+in none, and in gusts she gains and loses nothing. It is what her design note already said of her
+(§4.3: "Hauled with the wind ahead, Luce's other reading, she stays"). The cost is the one package
+125 named: her tacks in 12 and 15 kn are slower, 208 to 341 s against 184 to 238.
+
+**Her tack bands.** Her own band of 180 to 330 s (the lead's ruling of nudge 32) stands for every
+tack that falls in it. The five tacks she waits for the wind ahead in (12 kn from every heading,
+15 kn from 292.5 and 295) take her band for slow tacks, 300 to 420 s (JUDGEMENT), the band her
+tack in light airs had. No ceiling is widened.
+
+### 20.3 Truth D and `clr_x_m`: measured again with the key, kept
+
+Her tacks as truth E's plain row, and her helm in 15 kn, at each figure (the key set):
+
+| `clr_x_m` | 8 kn | 12 kn | 15 kn | 20 kn | 25 kn | Stayed | Helm close-hauled, abeam |
+|---|---|---|---|---|---|---|---|
+| 2.6 | S362 m m | S305 S311 S327 | S271 S299 S314 | S226 S224 S227 | m S216 S217 | 12 | -0.48, 1.46 |
+| **2.65, as filed** | S369 m m | S312 S319 S331 | S208 S313 S341 | S228 S229 S232 | S273 S220 S220 | **13** | -0.33, 1.54 |
+| 2.7 | S378 m m | S200 S325 S337 | S211 S325 S351 | S225 S230 S239 | m S224 S261 | 12 | -0.18, 1.62 |
+| 2.75 | S385 m m | S200 S331 S343 | S212 S301 S356 | S223 S234 S245 | m S232 S269 | 12 | -0.10, 1.70 |
+| 2.85 | S403 m m | S201 S342 S354 | S215 S298 S365 | S234 S242 S260 | m m S236 | 11 | +0.29, 1.87 |
+| 2.94 | S419 m m | S201 S353 S367 | S217 S202 S372 | S235 S249 S254 | S348 m m | 11 | +0.56, 2.01 |
+| 3.0 | S428 m m | S199 S364 S378 | S218 S194 S382 | S239 S281 S258 | S268 m S243 | 12 | +0.73, 2.11 |
+| 3.1 | S448 m m | S199 S370 S398 | S219 S204 S398 | S245 S267 S284 | S232 S255 m | 12 | +1.06, 2.26 |
+| 3.2 | S466 m m | S199 S397 S419 | S219 S206 S194 | S252 S278 S324 | S230 S220 S385 | 13 | +1.14, 2.41 |
+| 3.3 | S485 m m | S200 S200 S441 | S219 S207 S196 | S258 S314 S302 | S228 m m | 11 | +1.45, 2.57 |
+| 3.4 | S508 m m | S202 S200 S464 | S218 S208 S196 | S262 S312 S324 | S230 S330 S230 | 13 | +1.83, 2.72 |
+
+- **Her helm reaches truth D's first band** (0.5 to 3 deg of weather helm close-hauled, Meyer's
+  "steers splendidly") from 2.94 up.
+- **Of those figures only 3.2 and 3.4 make her 13 tacks**, in the same cells as 2.65, and more
+  slowly: in 8 kn 466 and 508 s, in 12 kn up to 419 and 464, in 25 kn up to 385 and 330.
+- **With her jib taken in, in 25 kn, she gripes harder there.** From 290 she stays in 514 and 513 s
+  (217 at 2.65). From 292.5 she lies 41 deg off at 0.9 kn and the tack is refused for want of way
+  (at 2.65, 62.4 off at 4.9 kn, and missed).
+- **In gusts at 3.2:** seed 7 15 of 15, slower (8 kn 421 to 433 s, 12 kn 354 to 400); seed 11 6
+  of 15, against 7 at 2.65.
+- Her heel in 22 kn (truth C) is 8.14 to 8.18 and 12.62 to 12.64 deg across the table, and her
+  wear 492 s in every row.
+
+**So `clr_x_m` stays 2.65 and truth D stays as restated.** The owner's choice of decision D-s2, her
+sail and her tacks over that helm, holds with the key. **For the lead:** if truth D's first band is
+wanted at the cost above, 3.2 is the figure measured.
+
+### 20.4 Her topgallant yards in a rising wind
+
+§16.1's probe again (the wind from 20 rising to 35 kn over an hour and held, gusts and shifts 0.3,
+under the game's own captain, abeam and close-hauled), her file at its own path, old and new: **the
+same minute by minute and event by event.**
+- **Abeam:** her main and mizzen topgallant yards still carry away at 2,038 and 2,091 s (31 kn),
+  before her watch's shortening reaches them.
+- **Close-hauled:** she keeps them.
+
+The key moves nothing there. Her spars are by Luce's chain on her particulars, and the shortening
+is the King's ship book's (§17). The captain's answer to a straining topgallant yard was built in
+package 125 and taken out by the lead's list (it made the lee-shore day worse; its report's §6).
+Nothing of hers is filed.
+
+### 20.5 Heaving to in 30 kn (nudge 86, item 4): not hers; for the lead
+
+Old and new are the same in every cell: the key touches only her tacks.
+
+| Start | Her coming to |
+|---|---|
+| **Settled** under plain sail (the truths' settle, braced up, 800 s), close-hauled and abeam, 20 to 35 kn, gusts and none | **16 of 16 hove to**, the main topsail to the mast, in 134 to 283 s, lying 59 to 63 deg off at 1.5 to 2.9 kn. The frigate-36: 16 of 16, 60 to 62 off at 1.7 to 3.6 kn |
+| **The reader's start**, 600 s after `set plain sail`, not braced, seeds 7 and 11, 25 to 35 kn, gusts and none | **22 of 24 fail at 600 s**: "Could not heave to: she would not lie to on the starboard tack, the wind on the starboard bow; the fore topsail left aback and the helm amidships." She ends 130 to 136 deg off at 5 to 8 kn. The frigate-36 heaves to in all 24 |
+
+**The cause.** At 600 s her main topsail is sheeted home but not yet set: her small watch sets the
+fore topsail first and is still at the main. So `heave to` lays the fore topsail aback, and with it
+she does not lie to. With `set plain sail` given 1,200 s before, she heaves to in 171 s with the
+main topsail to the mast.
+
+**Not hers alone.** The frigate-36, settled, with her main topsail then taken in by order, fails
+the same way: the order lays her main topgallant aback, and she pays off before the wind. So it is
+the order given with no main topsail set, every ship's, and not what her file can mend. **For the
+lead.**
+
+### 20.6 The primer's block of orders: none
+
+The chapter's `orders` blocks each show what that rig alone takes: the 64's spritsail and mizzen
+course, the razee's spritsail, the *Neufchatel*'s main gaff topsail, the bilander's settee. Her
+orders are the frigate's, and her habit is no order. So she wants none, and no row is added to
+`tests/test_primer.py`'s `SHIP_FILES`. Her section's handling sentence now says what her reading
+says: she is slack in stays, her people haul with the wind ahead, and she stays, slowly.
+
+### 20.7 What moved, old beside new
+
+All of it is in TuningNotes, "The Diana: her slack in stays, set by her measure".
+
+| File | What |
+|---|---|
+| `tools/ships/diana.py`, `data/ships/corvette-20.yaml` | the key, and `clr_x_m`'s note saying it was measured again |
+| `tests/test_diana.py` | truth E's plain table (`TACK_PLAIN`) and its docstring; her shortened rows' measured seconds in their docstrings; truth D's docstring, measured again; her reading's pin with its new line |
+| `tests/test_known_truths.py` | her rows of package 125's fleet tables (truths 7-761 and 7-762), measured again by the tables' rule (the seconds less and more thirty, to the ten); the tables' comment, truth 7-760's and truth 7-763b's docstrings naming her as the one ship slack in stays by her file |
+| `tests/test_ship_loader.py` | package 125's guard: old, no ship file sets the key; new, hers alone |
+| `docs/design/Design-Ship-Diana.md` §4.3, `docs/primer/28-the-ships.md` | her handling as measured |
+
+The loader's guard and the 7-76x rows are package 125's tests. Setting the key moves them, as the
+nudge foresaw, so each is moved to name her and no more.
+
+### 20.8 For the lead
+
+1. `clr_x_m` 3.2, if truth D's first band is wanted at its cost (§20.3).
+2. The heave-to given with no main topsail set, every ship's (§20.5).
+3. Three comments in the engine now say something false of her: "no ship file of today's sets it"
+   (`freesail/evolutions/scripts.py:2877`, `freesail/ship/schema.py:1189`) and "... says it"
+   (`freesail/api/readings.py:2562`). They are not my row's files, so they are left as they are.
+4. Her topgallant yards abeam at 31 kn, as before (§20.4).
+
+### 20.9 The tiers
+
+Each fast tier whole ran as four pytest runs (`-n 4`, each with its own `--junitxml`), the base in
+a worktree of its own at 185a16d9. The slow tier of her files, pace excepted, is `--slow -m "slow
+and not pace"` over `tests/test_known_truths.py`, `tests/test_neufchatel.py`,
+`tests/test_range_audit.py`, `tests/test_rig_words.py` and `tests/test_take_up_at_anchor.py` (the
+last has two cases of hers at anchor), on both trees.
+
+| Set | Tree | Result |
+|---|---|---|
+| The base, fast tier whole | 185a16d9 | 9,520 passed, 8 skipped, 1 xfailed (9,529 cases) |
+| **Her fast tier whole** | **`4e156d9`** | **9,520 passed, 8 skipped, 1 xfailed (9,529 cases)** |
+| The base, slow tier of her files | 185a16d9 | 306 passed, 8 xfailed (314 cases) |
+| **Her slow tier of her files** | **`4e156d9`** | **306 passed, 8 xfailed (314 cases)** |
+| The 13 pace tests | | not run: the coordinator's |
+| `tests/test_mends_126.py --slow` | | not run: no runner or captain file is touched, and it reads none of her files |
+
+Test by test (by test id over the junit files): the fast tier has 9,529 ids on each tree, none
+gone, none new and no outcome changed. The pins that moved (§20.7) are the same tests with new
+figures. The slow tier of her files has 314 ids on each tree, the same way. That is 94 more than
+§19's 220: 66 are package 125's 7-762 (the fleet going about shortened) and 28 are the trunk's
+`test_a_ship_taken_up_asleep_at_her_anchor_is_laid_at_it_on_every_hull`, the same on both trees.
+The base's slow tier took 1 h 40 min, since my merged-tree check ran beside it. At 21:24 I took its
+6,600 s timer off so that it ran to its end. Hers ran alone, in 1 h 1 min. No timing test is
+among her slow files (the pace tests are left out), and none failed in either fast tier.
+
+**The trunk moved while the tiers ran.** It is now at 202e3e57: the viewer's three drawing rules
+(4d3612e3, nudge 103) and the engine's served step (78964d85, nudge 106). Neither touches a file
+of hers, and her hash merges with it clean (`git merge-tree`; `docs/dev/TuningNotes.md` merges by
+itself). I have not merged it into her hash, for her work needs none of it: the served step's code
+is for lateens alone (`stands_apart` is [] for every committed file, and the runner holds
+`taken_in_first` only for an order that sets it). But the viewer's tests read every ship file, hers
+among them, so I checked the two together on a scratch merge of `4e156d9` with 202e3e57, not pushed:
+
+| Set | Tree | Result |
+|---|---|---|
+| The trunk's four changed test files (`tests/test_boat_towed.py`, `tests/test_lateen_whole.py`, `tests/test_view_geometry.py`, `tests/test_yard_level.py`) | 202e3e57 | 1,630 passed |
+| The same | `4e156d9` merged with 202e3e57 | 1,630 passed, each the same id and outcome |
+| Her fast files (`tests/test_diana.py`, `tests/test_ship_loader.py`, `tests/test_known_truths.py`) | `4e156d9` merged with 202e3e57 | 733 passed, each the same id and outcome as on `4e156d9` |

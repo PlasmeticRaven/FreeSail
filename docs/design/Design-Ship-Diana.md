@@ -561,6 +561,29 @@ the trunk at 185a16d9): **her people know her slack in stays.**
   game's own captain, before his shortening reaches them; close-hauled she keeps them. The key
   moves nothing there, and nothing of hers is filed for it.
 
+**Where the key costs her, measured (2026-11-29;** her builder's report §21, the lead's nudge 111;
+old beside new in docs/dev/TuningNotes.md, "where she is the worse for her key"). A player will meet
+each of these:
+- **Longer sternway in stays.** In 12 kn she has 155 to 175 s of it, against 89 to 93 without the
+  key, and in the default gusts 108 to 173 s against 90 to 108.
+- **She comes out of stays pinched.** In 15 kn from 292.5 and 295, hauled with the wind ahead, she
+  comes out 63 degrees off at 2.6 kn, where hauled at the point she comes out 72 degrees off at 4.4
+  kn. In 12 kn she comes out 63 degrees off either way, with 2.1 kn against 1.0. So her primer
+  sentence tells the player to let her gather way, full and by, before putting her about again.
+- **A beat of two hours in 12 kn**, tacking every twenty minutes, gains 7 to 8% less ground in a
+  steady wind and 0 to 7% less in gusts, with as many tacks made. In 15 kn it is about even, and in
+  20 kn it gains more, 10 to 59%, with six tacks made where none were.
+- **In 30 kn, reefed and settled**, she stays from 290, 292.5 and 295, where she missed, but no
+  longer from 300: there she comes through the wind and falls back at 500 s, with 295 s of
+  sternway.
+- **In gusts at seed 23, in 25 kn from 290**, she misses on both, at 97 s without the key and
+  538 s with it, after a long hang.
+- **Under all sail in 30 kn from 292.5** she now stays in 441 s, and her mizzen royal yard carries
+  away at 318 s. Without the key she missed at 251 s and kept it.
+- **Not reproduced:** the lead's reader found a 12 kn beat with `brace sharp up` alone after each
+  tack going badly with the key, five tacks made of fourteen against ten of thirteen. Here, at nine
+  seeds, it makes as many tacks with the key as without. That difference is for the lead.
+
 ### 4.4 Item 37, the generator's studding law
 
 Her studding sails are written by the generator's copy of the sail-force law (the studding class at
