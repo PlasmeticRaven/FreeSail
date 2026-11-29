@@ -669,9 +669,9 @@ def test_truth_7_739_three_of_her_crewed_hold_the_crewed_floor():
     crewed ships at `CREWED_CAP`, every three-decker within `CREWED_NM` of her and in company, and
     no line of an action in her log nor in any of theirs; at least `CREWED_FLOOR_TICKS_S` (60) a
     second on the build machine. Marked `pace`, so that tests/conftest.py routes it to the pace
-    run, alone after the rest: measured on the build machine by the coordinating session, its
-    figure to be recorded here then (the engine note's three-decker probe, 72 to 75 a second, Eng
-    §7)."""
+    run, alone after the rest: measured on the build machine by the coordinating session, at
+    d22a2ab, passing, the test 85 s (2026-11-28; the engine note's three-decker probe, 72 to 75 a
+    second, Eng §7)."""
     import time
 
     from freesail import units

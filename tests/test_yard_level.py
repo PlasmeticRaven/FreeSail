@@ -659,7 +659,8 @@ def test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of_todays_files_
     probes = [tartane_probe_doc, polacre_probe_doc, xebec_probe_doc, three_decker_probe_doc]
     ships = [load_ship(p) for p in SHIP_FILES]
     ships += [load_ship(write_ship(d(), tmp_path, d.__name__)) for d in probes]
-    assert len(ships) == 23
+    # 24 since the Concepción's file (package 90), none of whose sails stands apart (old: 23)
+    assert len(ships) == 24
     assert not [
         (s.name, sl.id) for s in ships for sl in s.sails.values() if scripts.stands_apart(s, sl)
     ]
