@@ -698,21 +698,42 @@ def test_set_the_treou_takes_her_great_lateen_in_first_and_she_never_stands_unde
     )
 
 
+# Truth 7-685 by day (the lead's nudge 123, item 2), seed 7, by the wind under plain sail, hove
+# to: in 10 to 20 knots she lies within truth 12's band, under 1.6 kn; in 25 and 30 knots in a
+# band of her own, declared here and in her design (T-5): steady 45 to 65 degrees off, hove to and
+# never aback as truth 12's, her speed at +300 s and every second of the ten minutes after within
+# a tenth either way of the measure, her greatest in those ten minutes (`HOVE_TO_OWN_KN`). Old:
+# 15 knots alone, within truth 12's band.
+HOVE_TO_WINDS = (10.0, 15.0, 20.0, 25.0, 30.0)
+HOVE_TO_OWN_KN = {
+    (HER, 25.0): 1.87,
+    (HER, 30.0): 2.18,
+    (GUARD, 25.0): 1.83,
+    (GUARD, 30.0): 2.21,
+}
+
+
+@pytest.mark.parametrize("wind_kn", HOVE_TO_WINDS, ids=lambda kn: f"{kn:.0f}-kn")
 @pytest.mark.parametrize(
     "path, heading, tack",
     [(HER, 292.5, "starboard"), (GUARD, 67.5, "larboard")],
     ids=["trader-starboard", "guarda-costa-larboard"],
 )
-def test_truth_7_685_hove_to_she_lies_within_truth_12s_band(path, heading, tack):
+def test_truth_7_685_hove_to_she_lies_within_truth_12s_band(path, heading, tack, wind_kn):
     """T-5 (Tar-D §13; the cutter's heave-to, §5.3), since A5 made her topsail a topsail: under
-    plain sail by the wind in 15 kn, `heave to` lays her topsail to the mast and she lies within
-    truth 12's band, under 1.6 kn within five minutes and for ten more 45 to 65 degrees off, her
-    heading steady within 15 degrees either way, hove to and never aback. Measured (seed 7):
-    1.14 kn at +300 s, then 60.0 to 60.1 degrees off at 1.15 kn on the trader's starboard tack;
-    59.6 degrees at 1.16 kn on the guarda-costa's larboard."""
+    plain sail by the wind, `heave to` lays her topsail to the mast and she lies within truth
+    12's band in 10 to 20 kn, under 1.6 kn within five minutes and for ten more 45 to 65 degrees
+    off, her heading steady within 15 degrees either way, hove to and never aback; in 25 and 30 kn
+    in her own band (`HOVE_TO_OWN_KN`, the lead's nudge 123). Measured (seed 7), her speed at
+    +300 s and her head off the wind over the ten minutes after:
+    - the trader on her starboard tack: 0.79 kn at 59.7 to 60.0 degrees in 10 kn, 1.14 at 60.0
+      to 60.1 in 15, 1.51 at 59.8 to 59.9 in 20, 1.86 at 60.0 to 60.1 in 25 and 2.18 at 60.1 in 30;
+    - the guarda-costa on her larboard: 0.78 at 59.9 to 60.2, 1.15 at 59.6, 1.49 at 60.0, 1.82 at
+      60.0 and 2.21 at 60.4 to 60.5.
+    Old: 15 kn alone (her report §26)."""
     from tests.test_known_truths import events, knots, make, off_wind, run, settle
 
-    w = make(path, heading, 15.0, 5.0, seed=7)
+    w = make(path, heading, wind_kn, 5.0, seed=7)
     settle(
         w,
         ["call all hands", "set plain sail", f"brace sharp up on the {tack} tack"],
@@ -722,13 +743,17 @@ def test_truth_7_685_hove_to_she_lies_within_truth_12s_band(path, heading, tack)
     start = w.clock.tick
     w.submit("heave to")
     run(w, 300)
-    assert knots(w) < 1.6
+    at_300 = knots(w)
     offs, speeds = [], []
     for _ in range(600):
         w.tick()
         offs.append(off_wind(w))
         speeds.append(knots(w))
-    assert max(speeds) < 1.6
+    own = HOVE_TO_OWN_KN.get((path, wind_kn))
+    if own is None:
+        assert at_300 < 1.6 and max(speeds) < 1.6, (at_300, max(speeds))
+    else:
+        assert all(abs(k - own) <= own / 10 for k in (at_300, *speeds)), (at_300, max(speeds))
     assert all(45.0 <= o <= 65.0 for o in offs), (min(offs), max(offs))
     assert max(offs) - min(offs) <= 30.0
     assert events(w, "ship.hove_to", after=start)

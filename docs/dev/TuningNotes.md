@@ -41699,6 +41699,79 @@ proof from rest on the eight points, steady and in gusts, with the wear and the 
 line; the tréou's lines (her report §22.2 and §23.1) to the second; every other road of §25.3's
 72 runs.
 
+### The lead's nudge 123: 7-685 in bands by the wind, and her heave-to in a fresh breeze (2026-11-29)
+
+Measured on her branch at 9a86e17 (the package's branch at eeef8a52 merged); the engine's small
+hash c36e0002, on which the engine's survey ran, is not on it.
+
+**Pins moved, old beside new:**
+- truth 7-685 (`HOVE_TO_WINDS`, `HOVE_TO_OWN_KN`, item 2): both files in 10, 15, 20, 25 and 30
+  kn. In 10 to 20 kn within truth 12's band; in 25 and 30 kn in her own band, declared (steady 45
+  to 65 degrees off, hove to and never aback, her speed at +300 s and every second of the ten
+  minutes after within a tenth either way of the measure). Old: 15 kn alone, within truth 12's
+  band;
+- `tests/test_lateen_whole.py`,
+  `test_truth_filled_away_with_no_way_on_her_no_ship_without_a_whole_lateen_casts` (the engine's,
+  merged at eeef8a52): over `NO_WHOLE_LATEEN`, as the file's other guards of a ship with no whole
+  lateen range. Old: every committed file, where her two files, which set a whole lateen, failed
+  its first assertion in the base tier on b6c7dac. Her cast is her report's proof on her four roads
+  by night (§26.2).
+
+**7-685's road by the wind** (seed 7, wind N, `brace sharp up`, the settle; `heave to`): her
+speed at +300 s, her greatest in the ten minutes after, and her head off the wind over them:
+
+| Wind | The trader, starboard tack | The guarda-costa, larboard tack | Band |
+|---|---|---|---|
+| 10 kn | 0.79, 0.79, 59.7 to 60.0 | 0.78, 0.78, 59.9 to 60.2 | truth 12's |
+| 12 kn | 0.93, 0.94, 59.7 to 59.8 | 0.94, 0.94, 59.3 to 59.9 | not run |
+| 15 kn | 1.14, 1.15, 60.0 to 60.1 | 1.15, 1.16, 59.6 | truth 12's |
+| 18 kn | 1.36, 1.37, 59.7 | 1.36, 1.37, 59.9 | not run |
+| 20 kn | 1.51, 1.52, 59.8 to 59.9 | 1.49, 1.50, 60.0 | truth 12's |
+| 22 kn | 1.76, 1.97, 95.4 to 125.4 (the settle's flat sheets, as 7-689's) | 1.62, 1.63, 60.0 | not run |
+| 25 kn | 1.86, 1.87, 60.0 to 60.1 | 1.82, 1.83, 60.0 | hers: 1.87 and 1.83 |
+| 28 kn | 2.05, 2.05, 60.0 | 2.02, 2.02, 60.1 | not run |
+| 30 kn | 2.18, 2.18, 60.1 | 2.21, 2.21, 60.4 to 60.5 | hers: 2.18 and 2.21 |
+
+On the other tack each file gives the same to the hundredth in 20 and 30 kn. Never aback in any.
+
+**Her heave-to in a fresh breeze, by night with the watch alone** (item 1; 7-695's road: the
+trader of `tests/test_hands.py` at 02:00, the wind westerly at the figure from the start, plain
+sail set by all hands on SSW 202, 68 degrees off, `trim sails` once at 600 s, piped down, then
+`heave to`; 900 s, her lie the mean of the last five minutes):
+- **the trader** heaves to and holds in 20, 25, 30 and 35 kn on both watches, 71 to 76 degrees off
+  at 0.3 to 1.0 kn of headway, never aback. The starboard watch's four begin it short ("Only four
+  hands to heave to; there are no more on deck."); the larboard's three call all hands. In 25
+  and 30 kn, the same with all hands called first, with `shorten sail` first (all hands reef her
+  topsail, 547 s), and by day at 14:00; with her mainsail taken in first she fails at 600 s, said,
+  and is aback, on both watches;
+- **the guarda-costa** (her watch is not short: no line says so):
+
+| Wind | Her watch | `heave to` as she is | All hands first | `shorten sail` first | The mainsail in first | `trim sails` again first |
+|---|---|---|---|---|---|---|
+| 20 kn | starboard | hove to at 93 s, then 101 off at 1.22 kn of sternway, silent | the same, silent | the same, silent | failed at 600 s | **holds**, 60 off, 1.1 kn |
+| 20 kn | larboard | the same, silent | the same, silent | the same, silent | failed | **holds**, 60 off, 1.1 kn |
+| 25 kn | starboard | holds, 70 off, 1.1 kn | holds | holds | failed | not run |
+| 25 kn | larboard | holds, 66 off, 1.2 kn | holds | holds | failed | not run |
+| 30 kn | starboard | failed at 600 s, then aback | failed | failed | failed | **holds**, 60 off, 1.5 kn |
+| 30 kn | larboard | hove to at 158 s, then 90 off at 1.3 kn of sternway, silent | failed | hove to, 82 off, no way | failed | **holds**, 59 off, 1.5 kn |
+| 35 kn | starboard | failed at 600 s, then aback | failed | failed | failed | **holds**, 61 off, 1.7 kn |
+| 35 kn | larboard | failed at 600 s, then aback | failed | failed at 600 s, then aback, come round onto the larboard tack, "shift the mizen" and "shift the mainsail" warned | failed | failed at 600 s |
+
+- **The cause, on her branch:** the one `trim sails`, given while she swings with her sail going
+  up on her compass course (36 to 88 degrees off), leaves the guarda-costa's sheets flat in 20 and
+  30 kn: her great lateen at 9.8 and 8.0 degrees, her jib at 15. In 25 kn it leaves them trimmed
+  (29.8), and there she holds. The trader's come out trimmed in every wind (25.3 to 34.1). It is
+  the road's swing, the family of 7-689's 22 knots (the lead's carried fault 27).
+- **Made sail kept full** (`keep her full` in place of `steer 202`), the guarda-costa heaves to and
+  holds in all six of 20, 30 and 35 kn: 69 to 70 degrees off at 0.9 to 1.1 kn.
+- **Silent for an hour:** in 20 kn on the starboard watch, "Hove to on the starboard tack, topsail
+  to the mast, helm a-lee." at 93 s, and then 95 to 107 degrees off at 0.9 to 1.45 kn of sternway
+  for 3,600 s, nothing more said, the game keeping her hove to.
+- **The failure said:** "Could not heave to: she would not lie to on the starboard tack, the wind
+  on the starboard quarter, abaft the beam; the topsail left aback and the helm amidships.", ten
+  minutes after the order, then "Her sails aback; she had no way on to lose.". It names no way
+  out.
+
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
 **1. Filled away and not paying off by herself, a hull with a whole lateen set has her head cast by her watch** (`scripts._cast_if_she_luffs`, `tend_lateen_cast`, `leave_off_lateen_cast`; read from `watch_filled_away`, `Runner.step` and `Runner._begin`). The fill away itself is the trunk's again, every ship's, its lines at their own seconds.

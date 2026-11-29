@@ -4004,16 +4004,15 @@ def test_filled_away_with_steerage_way_on_her_a_lateen_hull_is_filled_away_as_be
     assert not [x for x in lines if "cast" in x]
 
 
-SHIP_FILES = sorted(Path("data/ships").glob("*.yaml"))
-
-
-@pytest.mark.parametrize("path", SHIP_FILES, ids=lambda p: p.stem)
+@pytest.mark.parametrize("path", NO_WHOLE_LATEEN, ids=lambda p: Path(p).stem)
 def test_truth_filled_away_with_no_way_on_her_no_ship_without_a_whole_lateen_casts(path):
     """The lead's nudge 107, item 1: nothing of the cast reaches a ship with no whole lateen set,
-    every committed file. Each in six knots (the brig's light airs, where the cast built for every
-    ship moved her fill away), plain sail and `heave to`, then sternway put on her (0.8 kn) and
-    `fill away`, 900 s: never cast, never said, and her watch's mark as it always was, with no
-    furthest or luff of the cast's in it."""
+    every committed file without one (`NO_WHOLE_LATEEN`, as the guards above range: the tartane's
+    two files set a whole lateen, and her cast is her report's proof, the four roads by night;
+    old: every committed file, today's nineteen). Each in six knots (the brig's light airs, where
+    the cast built for every ship moved her fill away), plain sail and `heave to`, then sternway
+    put on her (0.8 kn) and `fill away`, 900 s: never cast, never said, and her watch's mark as
+    it always was, with no furthest or luff of the cast's in it."""
     world = _at_sea(str(path), knots=6.0)
     world.submit("heave to")
     world.run(600)
