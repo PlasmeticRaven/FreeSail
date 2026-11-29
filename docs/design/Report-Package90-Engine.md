@@ -3818,3 +3818,24 @@ Built and pinned in a scratch worktree off 06b65dd: the five items (7-687's whol
   - her four roads by night are all on her course (3.64, 1.62, 3.78 and 1.65 kn);
   - over 160 tacks, the polacre misses stays 2 times where she missed 7, and hangs 4 where she hung 14;
   - three pins move with it.
+
+## Nudges 117 and 118 received; the small hash ready to cut (2026-11-29, 04:39 UTC)
+
+**06b65dd is unchanged,** and nothing of the small hash is pushed. It is cut when 06b65dd joins or is sent back, as ruled, on `…/pkg-90` as it then stands (106308c5 now, with truth 7-800's mend). So its fast tier is read with no leave for 7-800.
+
+**The tack check is not in it** (nudge 117): it is the owner's choice, for every ship.
+
+**Its five, as accepted, are built and pinned in scratch:**
+1. 7-687's whole party;
+2. the towed boat's stand-down (`world/dealings.py` widened for it);
+3. the doubled words (`physics/strain.py` widened for the words alone);
+4. the bad-hand trap (a whole lateen hull's square yards as sharp as they go, by the wind);
+5. the cast's watch running its ten minutes on a whole lateen hull.
+
+Each pin fails with its mend undone. The touched files and their neighbours pass, 2,939 tests, and lint is clean. Its notes' section is drafted, the three moved pins old beside new; its moved figures go in at the cut.
+
+**At the cut, besides its tier whole:**
+- the proofs of today's nineteen, old beside new;
+- the reader's matrix and her roads again;
+- `test_mends_126 --slow`;
+- whatever the reader sends back on 06b65dd.
