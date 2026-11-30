@@ -1,0 +1,22 @@
+# the whole runs this census made, and the cloud's runs it read, with their walls and results (the walls and counts the report quotes that no other table holds) | tree 82053599f235bc02b8d94ecf09f7160a232e3287 | written 2026-11-30 | 4-core container, Python 3.11.18
+run,command,started,ended,wall_min,result,source
+the fast tier whole,python -m pytest -n 4 -p no:cacheprovider --durations=0 --junitxml,2026-11-29T00:27:00Z,2026-11-29T01:55:57Z,89.0,"exit 0; 9664 collected, 0 failed, 0 errors, 9 skipped or expected failures","here, Python 3.11.18"
+whole-suite shard 0/6,python -m pytest -n 4 -p no:cacheprovider --durations=0 --junitxml,2026-11-29T01:56:14Z,2026-11-29T02:34:42Z,38.5,"exit 0; 1748 collected, 0 failed, 0 errors, 3 skipped or expected failures","here, Python 3.11.18"
+shard 1/6,python -m pytest -n 4 -p no:cacheprovider --durations=0 --junitxml,2026-11-29T02:34:48Z,2026-11-29T03:30:22Z,55.6,"exit 0; 1755 collected, 0 failed, 0 errors, 4 skipped or expected failures","here, Python 3.11.18"
+shard 2/6,python -m pytest -n 4 -p no:cacheprovider --durations=0 --junitxml,2026-11-29T03:30:29Z,2026-11-29T04:29:45Z,59.3,"exit 0; 1766 collected, 0 failed, 0 errors, 3 skipped or expected failures","here, Python 3.11.18"
+shard 3/6,python -m pytest -n 4 -p no:cacheprovider --durations=0 --junitxml,2026-11-29T04:29:52Z,2026-11-29T05:08:22Z,38.5,"exit 0; 1678 collected, 0 failed, 0 errors, 4 skipped or expected failures","here, Python 3.11.18"
+shard 4/6,python -m pytest -n 4 -p no:cacheprovider --durations=0 --junitxml,2026-11-29T05:08:28Z,2026-11-29T05:43:05Z,34.6,"exit 0; 1689 collected, 0 failed, 0 errors, 3 skipped or expected failures","here, Python 3.11.18"
+shard 5/6,python -m pytest -n 4 -p no:cacheprovider --durations=0 --junitxml,2026-11-29T05:43:11Z,2026-11-29T06:17:48Z,34.6,"exit 0; 1707 collected, 0 failed, 0 errors, 3 skipped or expected failures","here, Python 3.11.18"
+"the pace tier, --slow -m pace",python -m pytest --slow -m pace -p no:cacheprovider,2026-11-29T06:17:54Z,2026-11-29T06:25:55Z,8.0,"exit 1; 15 collected, 2 failed, 0 errors, 0 skipped or expected failures","here, Python 3.11.18"
+"the fast tier reversed, part 0/2 (with coverage)",order --mode reversed --part 0/2,2026-11-29T10:16Z,2026-11-29T11:51Z,94.9,passed,order-reversed-0.csv
+"the fast tier reversed, second half in one piece (with coverage)",order --mode reversed --part 1/2,2026-11-29T11:52Z,2026-11-29T13:47Z,115.0,"stopped at its 6,900 s bound; not counted",here
+"the fast tier reversed, part 2/4 (with coverage)",order --mode reversed --part 2/4,,,99.5,passed,order-reversed-2of4.csv
+"the fast tier reversed, part 3/4 (with coverage)",order --mode reversed --part 3/4,,,41.6,passed,order-reversed-3of4.csv
+"test_magazine.py, the file the quarter split left out (with coverage)",python -m pytest -n 4 tests/test_magazine.py,2026-11-29T16:08Z,,,"passed, 54 tests, none failed",here
+"the harbour, pictures, browser plans and truth 7-448 with no browser (PLAYWRIGHT_BROWSERS_PATH=/nowhere)",python -m pytest -n 4 -rs --junitxml,2026-11-30T02:5xZ,,1.5,"38 passed, 28 skipped, each ""no browser for Playwright here""",here
+"test_pictures.py's two tests, the bridge's first, then the door's (one process)",python -m pytest -p no:xdist B A,2026-11-30,,0.4,"failed 3 of 4 tries (1 in the pairs run, 2 of 3 after), the door's test: ""08:12"" where ""08:11"" is asserted; in the file's own order 2 of 2 passed",here
+"the other suspect pairs, each order (one process)",python -m pytest -p no:xdist A B; B A,2026-11-30,,,all passed: 7-806 and the seat hook; the knowledge pair; 7-800 then test_chart.py,here
+"fast tier (windows-latest), checks on 58b251f","the cloud, ci.yml",,,128.0,"1 failed (truth 7-778), 9,637 passed, 25 skipped, 1 xfailed in 2:08:02","run 46234357471, its job logs"
+"fast tier (ubuntu-latest), checks on 58b251f","the cloud, ci.yml",,,171.1,"1 failed (truth 7-778), 9,640 passed, 22 skipped, 1 xfailed in 2:51:08","run 46234357471, its job logs"
+"whole suite run 202, the pace job, attempt 1 then 2",the cloud,,,9.6,"attempt 1: 4 failed under the 500 floor (374, 431, 420, 401 ticks a second); attempt 2: passed","run 46234212858, jobs 141299913396 and 141310235898"
+"whole suite run 203, the pace job, attempt 1 then 2",the cloud,,,8.3,"attempt 1: 2 failed (486, 451); attempt 2: passed","run 46238107225, jobs 141313123787 and 141322418614"
