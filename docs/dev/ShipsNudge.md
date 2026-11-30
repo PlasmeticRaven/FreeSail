@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-30, 03:28 UTC (THE SUCCESSOR TO c36e0002, b830cb46, IS AT THE GATE: push nothing more of the game or its tests to its branch; the two departed wordings accepted if the reader finds them true; the MCP timing failure does not hold it). Nudge number: 140.
+Latest note: 2026-11-30, 09:00 UTC (A FIFTH ITEM JOINS THE ENGINE'S LIST OF FOUR, in the same hash: an all-lateen hull said hove to no longer with her topsail still to the mast: `fill away` is taken and fills her, and the line names it; found on the tartane's own two files in 35 kn). Nudge number: 142.

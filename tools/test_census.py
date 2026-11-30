@@ -656,7 +656,14 @@ def cmd_shards(args) -> None:
         g = inv[nid]["xdist_group"]
         return f"group:{g}" if g else nid
 
-    report(f"today: crc32(node id) % {n}", by_key(lambda x: x, n), n)
+    # today's split is the shard the inventory recorded from the true id at collection; a
+    # written id may be masked (`_masked`), and its hash would put it in another shard
+    today = (
+        {nid: int(inv[nid]["shard"]) for nid in selected}
+        if n == CLOUD_SHARDS
+        else by_key(lambda x: x, n)
+    )
+    report(f"today: crc32(node id) % {n}", today, n)
     report(f"by group: crc32(group or node id) % {n}", by_key(grp, n), n)
     report(f"by file: crc32(file) % {n}", by_key(lambda x: inv[x]["file"], n), n)
     for shards in sorted({n, *args.also}):
@@ -679,7 +686,7 @@ def cmd_shards(args) -> None:
             shards,
             dearest_first=True,
         )
-    report(f"today's split, each shard run dearest first: {n}", by_key(lambda x: x, n), n, True)
+    report(f"today's split, each shard run dearest first: {n}", today, n, True)
     write_table(
         Path(args.out) / "shard-model.csv",
         f"the shards' expected walls (minutes) on {w} workers each, modelled from measured "
@@ -746,9 +753,23 @@ def _while_unbounded(node: ast.While) -> bool:
     """A `while` with no `break` that counts, no bound in its test and no `for` beside: a loop
     that waits for a state and runs for ever when the state never comes."""
     t = node.test
+    bound_words = {"deadline", "limit", "budget", "tries", "attempts", "max_ticks", "end", "until"}
     if isinstance(t, ast.Constant) and t.value is True:
-        has_break = any(isinstance(n, ast.Break) for n in ast.walk(node))
-        return not has_break
+        # `while True` ends only at its `break`: bounded if the body reads a bound (a
+        # deadline, the clock, a count compared with a number), else it waits on a state
+        body = [n for stmt in node.body for n in ast.walk(stmt)]
+        if not any(isinstance(n, ast.Break) for n in body):
+            return True
+        read = {n.id for n in body if isinstance(n, ast.Name)}
+        read |= {n.attr for n in body if isinstance(n, ast.Attribute)}
+        if read & (bound_words | {"monotonic", "perf_counter", "time"}):
+            return False
+        return not any(
+            isinstance(n, ast.Compare)
+            and any(isinstance(c, ast.Constant) and isinstance(c.value, int) for c in n.comparators)
+            and any(isinstance(op, (ast.Lt, ast.LtE, ast.Gt, ast.GtE)) for op in n.ops)
+            for n in body
+        )
     names = {n.id for n in ast.walk(t) if isinstance(n, ast.Name)}
     attrs = {n.attr for n in ast.walk(t) if isinstance(n, ast.Attribute)}
     compares_number = any(
@@ -758,7 +779,6 @@ def _while_unbounded(node: ast.While) -> bool:
         )
         for n in ast.walk(t)
     )
-    bound_words = {"deadline", "limit", "budget", "tries", "attempts", "max_ticks", "end", "until"}
     if compares_number or names & bound_words or attrs & bound_words:
         return False
     for n in ast.walk(t):
@@ -771,9 +791,10 @@ def _while_unbounded(node: ast.While) -> bool:
 
 def cmd_scan(args) -> None:
     rows = []
-    for path in sorted((ROOT / "tests").glob("*.py")):
+    root = Path(args.root).resolve() if args.root else ROOT
+    for path in sorted((root / "tests").glob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
-        rel = path.relative_to(ROOT).as_posix()
+        rel = path.relative_to(root).as_posix()
         helpers_assert = {
             fn.name
             for fn in ast.walk(tree)
@@ -809,6 +830,14 @@ def cmd_scan(args) -> None:
                     rows.append(
                         [rel, node.lineno, fn.name, "unbounded-while", ast.unparse(node.test)[:120]]
                     )
+                elif (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and node.func.attr in ("receive_json", "receive_text", "receive_bytes")
+                    and not any(k.arg == "timeout" for k in node.keywords)
+                ):
+                    # a socket read with no timeout waits for ever for a message never sent
+                    rows.append([rel, node.lineno, fn.name, "blocking-receive", ast.unparse(node)])
                 elif isinstance(node, ast.Try):
                     for h in node.handlers:
                         swallow = all(isinstance(b, (ast.Pass, ast.Continue)) for b in h.body)
@@ -1176,6 +1205,65 @@ def _tests_reaching(data_files: list[str], mutants: list[dict]) -> dict[str, set
     return found
 
 
+def cmd_confirm(args) -> None:
+    """Each kill of a trial checked: the killing test alone, with the change and without."""
+    signal.signal(signal.SIGTERM, _stop_on_term)
+    copy = Path(args.copy).resolve()
+    if copy == ROOT or ROOT in copy.parents:
+        raise SystemExit("the changed copies are made outside the checkout")
+    mutants = {m["id"]: m for m in read_table(Path(args.mutants))}
+    out = Path(args.out)
+    done = {r["id"] for r in read_table(out)} if out.exists() else set()
+    if not out.exists():
+        write_table(
+            out,
+            "each kill of the trial checked by its killing test run alone in the copy, twice "
+            "with the change (both must fail) and once without (it must pass): confirmed, or "
+            "not (the kill was the test's own luck or order)",
+            ["id", "test", "with_change_1", "with_change_2", "without", "verdict"],
+            [],
+        )
+    for table in args.trials:
+        for r in read_table(Path(table)):
+            first = r.get("first_failure", "")
+            if r["id"] in done or not first.startswith("FAILED ") or r["id"] in args.skip:
+                continue
+            test = first.removeprefix("FAILED ").split(" - ", 1)[0].strip()
+            m = mutants[r["id"]]
+            target = copy / m["file"]
+            original = target.read_text(encoding="utf-8")
+            codes = []
+            try:
+                target.write_text(_apply(original, m), encoding="utf-8")
+                for _ in range(2):
+                    codes.append(_run_alone(copy, test, args.limit))
+            finally:
+                target.write_text(original, encoding="utf-8")
+            codes.append(_run_alone(copy, test, args.limit))
+            verdict = (
+                "confirmed"
+                if codes[0] != 0 and codes[1] != 0 and codes[2] == 0
+                else "not confirmed"
+            )
+            with out.open("a", newline="", encoding="utf-8") as f:
+                csv.writer(f, lineterminator="\n").writerow(
+                    [r["id"], _masked(test), *codes, verdict]
+                )
+            done.add(r["id"])
+            print(f"{r['id']} {verdict} {codes} {test[:90]}", flush=True)
+
+
+def _run_alone(copy: Path, test: str, limit: int) -> int:
+    try:
+        return subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-o", "addopts=",
+             "--slow", test],
+            cwd=copy, capture_output=True, text=True, timeout=limit,
+        ).returncode  # fmt: skip
+    except subprocess.TimeoutExpired:
+        return -1
+
+
 def _stop_on_term(signum, frame):  # a stopped trial still puts the changed file back
     signal.signal(signal.SIGTERM, signal.SIG_IGN)  # and a second signal cannot cut that short
     raise SystemExit(f"stopped by signal {signum}")
@@ -1189,6 +1277,7 @@ def cmd_trial(args) -> None:
     mutants = read_table(Path(args.mutants))
     plugin_args: list[str] = []
     selection = "the fast tier of the importers"
+    dear: list[str] = []
     if args.under:
         # tests measured at or over the bound in a timed run are left out, by a plugin
         # written into the copy (never into the checkout)
@@ -1197,10 +1286,18 @@ def cmd_trial(args) -> None:
             for r in read_table(Path(args.times))
             if float(r["total"] or 0) >= args.under
         ]
-        (copy / "census_left_out.txt").write_text("\n".join(dear) + "\n", encoding="utf-8")
+        selection += f", less the {len(dear)} tests measured at {args.under:g} s or more"
+    flaky: list[str] = []
+    if args.exclude:
+        # tests known to fail by timing or order (section C and D): a failure of one of them
+        # says nothing of the change, so they are never run against a changed copy
+        flaky = [ln.strip() for ln in Path(args.exclude).read_text().splitlines() if ln.strip()]
+        selection += f", less the {len(flaky)} tests known to fail by timing or order"
+    if dear or flaky:
+        gone = "\n".join(dear + flaky) + "\n"
+        (copy / "census_left_out.txt").write_text(gone, encoding="utf-8")
         (copy / "census_left_out.py").write_text(_LEFT_OUT_PLUGIN, encoding="utf-8")
         plugin_args = ["-p", "census_left_out"]
-        selection += f", less the {len(dear)} tests measured at {args.under:g} s or more"
     if args.only:
         mutants = [m for m in mutants if m["id"] in set(args.only)]
     reached = None
@@ -1208,11 +1305,15 @@ def cmd_trial(args) -> None:
         # each changed copy is run against exactly the tests that ran its line in a covered
         # run (coverage's per-test contexts), dear ones included, whatever file they are in
         reached = _tests_reaching(args.cover, mutants)
+        for ids in reached.values():
+            ids.difference_update(dear, flaky)
         # the copies reached by fewest tests first, so that a stopped pass has decided most
         mutants.sort(key=lambda m: len(reached[m["id"]]))
         (copy / "census_only.py").write_text(_ONLY_PLUGIN, encoding="utf-8")
         plugin_args = ["-p", "census_only"]
-        selection = "the tests that ran the changed line in the covered fast tier"
+        selection = "the tests that ran the changed line in the covered fast tier" + (
+            selection.split("importers", 1)[1] if (dear or flaky) else ""
+        )
     out = Path(args.out)
     done = set()
     if out.exists():
@@ -1463,6 +1564,7 @@ def main(argv: list[str] | None = None) -> None:
     s.set_defaults(fn=cmd_shards)
     sc = sub.add_parser("scan")
     sc.add_argument("--out", required=True)
+    sc.add_argument("--root", help="the tree whose tests are read (default: this checkout)")
     sc.set_defaults(fn=cmd_scan)
     mu = sub.add_parser("mutants")
     mu.add_argument("--seed", type=int, default=MUTANT_SEED)
@@ -1479,7 +1581,16 @@ def main(argv: list[str] | None = None) -> None:
     tr.add_argument("--under", type=float, default=0.0, help="leave out tests this dear or more")
     tr.add_argument("--times", help="a timed run's table, for --under")
     tr.add_argument("--cover", nargs="*", default=[], help="coverage data with per-test contexts")
+    tr.add_argument("--exclude", help="a file of test ids never run against a changed copy")
     tr.set_defaults(fn=cmd_trial)
+    cf = sub.add_parser("confirm")
+    cf.add_argument("--mutants", required=True)
+    cf.add_argument("--copy", required=True, help="a copy of the checkout, outside it")
+    cf.add_argument("--trials", nargs="+", required=True, help="the trial tables to check")
+    cf.add_argument("--skip", nargs="*", default=[], help="copies not to check")
+    cf.add_argument("--limit", type=int, default=1800)
+    cf.add_argument("--out", required=True)
+    cf.set_defaults(fn=cmd_confirm)
     rp = sub.add_parser("repeat")
     rp.add_argument("--nodeids", required=True, help="a file of node ids, one a line")
     rp.add_argument("--python", default=sys.executable)

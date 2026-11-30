@@ -1,6 +1,6 @@
-# the shards' expected walls (minutes) on 4 workers each, modelled from measured per-test times: a group's build paid once in each shard holding any of its tests, units list-scheduled in collection order; test time at this machine's speed, not the cloud's | commit b84363fdb1e70105779abb5653630ac067fe197b | written 2026-11-29 06:18 UTC | tool run on Linux x86_64, 4 cores, Python 3.11.18
+# the shards' expected walls (minutes) on 4 workers each, modelled from measured per-test times: a group's build paid once in each shard holding any of its tests, units list-scheduled in collection order; test time at this machine's speed, not the cloud's (remade with today's split taken from the inventory's recorded shard, not a hash of the written id) (from the times of 82053599, tree 82053599f235bc02b8d94ecf09f7160a232e3287) | commit 1c6efb89596449c9cf2e0ca22920e842e0a3069c | written 2026-11-30 06:46 UTC | tool run on Linux x86_64, 4 cores, Python 3.13.18
 split,shard,tests,test_minutes,expected_wall_minutes
-today: crc32(node id) % 6,0,1748,149.3,37.4
+today: crc32(node id) % 6,0,1748,149.2,37.4
 today: crc32(node id) % 6,1,1755,183.5,52.2
 today: crc32(node id) % 6,2,1766,171.8,56.6
 today: crc32(node id) % 6,3,1678,141.2,36.5
@@ -21,109 +21,109 @@ by file: crc32(file) % 6,3,469,40.3,18.2
 by file: crc32(file) % 6,4,2468,236.7,60.6
 by file: crc32(file) % 6,5,1338,54.5,13.6
 by file: crc32(file) % 6,max/min,,,89.8/13.6
-"by measured time: groups whole, dealt dearest first, 4 shards",0,2291,211.2,66.4
-"by measured time: groups whole, dealt dearest first, 4 shards",1,3309,211.2,53.8
+"by measured time: groups whole, dealt dearest first, 4 shards",0,2312,211.2,66.4
+"by measured time: groups whole, dealt dearest first, 4 shards",1,3345,211.2,53.8
 "by measured time: groups whole, dealt dearest first, 4 shards",2,2397,211.2,52.8
-"by measured time: groups whole, dealt dearest first, 4 shards",3,2346,211.2,58.8
+"by measured time: groups whole, dealt dearest first, 4 shards",3,2289,211.2,58.8
 "by measured time: groups whole, dealt dearest first, 4 shards",max/min,,,66.4/52.8
-"by measured time, and each shard run dearest first: 4 shards",0,2291,211.2,52.8
-"by measured time, and each shard run dearest first: 4 shards",1,3309,211.2,52.8
+"by measured time, and each shard run dearest first: 4 shards",0,2312,211.2,52.8
+"by measured time, and each shard run dearest first: 4 shards",1,3345,211.2,52.8
 "by measured time, and each shard run dearest first: 4 shards",2,2397,211.2,52.8
-"by measured time, and each shard run dearest first: 4 shards",3,2346,211.2,52.8
+"by measured time, and each shard run dearest first: 4 shards",3,2289,211.2,52.8
 "by measured time, and each shard run dearest first: 4 shards",max/min,,,52.8/52.8
-"by measured time: groups whole, dealt dearest first, 5 shards",0,1869,168.9,58.2
-"by measured time: groups whole, dealt dearest first, 5 shards",1,1830,168.9,42.8
-"by measured time: groups whole, dealt dearest first, 5 shards",2,3037,168.9,43.0
-"by measured time: groups whole, dealt dearest first, 5 shards",3,1807,168.9,43.6
+"by measured time: groups whole, dealt dearest first, 5 shards",0,1869,168.9,58.3
+"by measured time: groups whole, dealt dearest first, 5 shards",1,1868,168.9,42.8
+"by measured time: groups whole, dealt dearest first, 5 shards",2,2996,168.9,43.0
+"by measured time: groups whole, dealt dearest first, 5 shards",3,1810,168.9,43.6
 "by measured time: groups whole, dealt dearest first, 5 shards",4,1800,168.9,49.1
-"by measured time: groups whole, dealt dearest first, 5 shards",max/min,,,58.2/42.8
+"by measured time: groups whole, dealt dearest first, 5 shards",max/min,,,58.3/42.8
 "by measured time, and each shard run dearest first: 5 shards",0,1869,168.9,42.2
-"by measured time, and each shard run dearest first: 5 shards",1,1830,168.9,42.2
-"by measured time, and each shard run dearest first: 5 shards",2,3037,168.9,42.2
-"by measured time, and each shard run dearest first: 5 shards",3,1807,168.9,42.2
+"by measured time, and each shard run dearest first: 5 shards",1,1868,168.9,42.2
+"by measured time, and each shard run dearest first: 5 shards",2,2996,168.9,42.2
+"by measured time, and each shard run dearest first: 5 shards",3,1810,168.9,42.2
 "by measured time, and each shard run dearest first: 5 shards",4,1800,168.9,42.2
 "by measured time, and each shard run dearest first: 5 shards",max/min,,,42.2/42.2
 "by measured time: groups whole, dealt dearest first, 6 shards",0,1539,140.8,51.4
-"by measured time: groups whole, dealt dearest first, 6 shards",1,1564,140.8,35.3
-"by measured time: groups whole, dealt dearest first, 6 shards",2,2675,140.8,36.3
-"by measured time: groups whole, dealt dearest first, 6 shards",3,1500,140.8,35.2
-"by measured time: groups whole, dealt dearest first, 6 shards",4,1588,140.8,41.6
-"by measured time: groups whole, dealt dearest first, 6 shards",5,1477,140.8,35.2
+"by measured time: groups whole, dealt dearest first, 6 shards",1,1524,140.8,35.3
+"by measured time: groups whole, dealt dearest first, 6 shards",2,2699,140.8,36.3
+"by measured time: groups whole, dealt dearest first, 6 shards",3,1483,140.8,35.2
+"by measured time: groups whole, dealt dearest first, 6 shards",4,1585,140.8,41.6
+"by measured time: groups whole, dealt dearest first, 6 shards",5,1513,140.8,35.2
 "by measured time: groups whole, dealt dearest first, 6 shards",max/min,,,51.4/35.2
 "by measured time, and each shard run dearest first: 6 shards",0,1539,140.8,35.2
-"by measured time, and each shard run dearest first: 6 shards",1,1564,140.8,35.2
-"by measured time, and each shard run dearest first: 6 shards",2,2675,140.8,35.2
-"by measured time, and each shard run dearest first: 6 shards",3,1500,140.8,35.2
-"by measured time, and each shard run dearest first: 6 shards",4,1588,140.8,35.2
-"by measured time, and each shard run dearest first: 6 shards",5,1477,140.8,35.2
+"by measured time, and each shard run dearest first: 6 shards",1,1524,140.8,35.2
+"by measured time, and each shard run dearest first: 6 shards",2,2699,140.8,35.2
+"by measured time, and each shard run dearest first: 6 shards",3,1483,140.8,35.2
+"by measured time, and each shard run dearest first: 6 shards",4,1585,140.8,35.2
+"by measured time, and each shard run dearest first: 6 shards",5,1513,140.8,35.2
 "by measured time, and each shard run dearest first: 6 shards",max/min,,,35.2/35.2
 "by measured time: groups whole, dealt dearest first, 8 shards",0,1219,105.6,43.5
-"by measured time: groups whole, dealt dearest first, 8 shards",1,1107,105.6,28.5
-"by measured time: groups whole, dealt dearest first, 8 shards",2,1078,105.6,27.2
-"by measured time: groups whole, dealt dearest first, 8 shards",3,1234,105.6,26.5
-"by measured time: groups whole, dealt dearest first, 8 shards",4,2164,105.6,33.7
+"by measured time: groups whole, dealt dearest first, 8 shards",1,1147,105.6,28.5
+"by measured time: groups whole, dealt dearest first, 8 shards",2,1095,105.6,27.2
+"by measured time: groups whole, dealt dearest first, 8 shards",3,1215,105.6,26.5
+"by measured time: groups whole, dealt dearest first, 8 shards",4,2150,105.6,33.7
 "by measured time: groups whole, dealt dearest first, 8 shards",5,1260,105.6,27.8
-"by measured time: groups whole, dealt dearest first, 8 shards",6,1199,105.6,26.4
+"by measured time: groups whole, dealt dearest first, 8 shards",6,1175,105.6,26.4
 "by measured time: groups whole, dealt dearest first, 8 shards",7,1082,105.6,26.4
 "by measured time: groups whole, dealt dearest first, 8 shards",max/min,,,43.5/26.4
 "by measured time, and each shard run dearest first: 8 shards",0,1219,105.6,27.3
-"by measured time, and each shard run dearest first: 8 shards",1,1107,105.6,26.4
-"by measured time, and each shard run dearest first: 8 shards",2,1078,105.6,26.4
-"by measured time, and each shard run dearest first: 8 shards",3,1234,105.6,26.4
-"by measured time, and each shard run dearest first: 8 shards",4,2164,105.6,26.4
+"by measured time, and each shard run dearest first: 8 shards",1,1147,105.6,26.4
+"by measured time, and each shard run dearest first: 8 shards",2,1095,105.6,26.4
+"by measured time, and each shard run dearest first: 8 shards",3,1215,105.6,26.4
+"by measured time, and each shard run dearest first: 8 shards",4,2150,105.6,26.4
 "by measured time, and each shard run dearest first: 8 shards",5,1260,105.6,26.4
-"by measured time, and each shard run dearest first: 8 shards",6,1199,105.6,26.4
+"by measured time, and each shard run dearest first: 8 shards",6,1175,105.6,26.4
 "by measured time, and each shard run dearest first: 8 shards",7,1082,105.6,26.4
 "by measured time, and each shard run dearest first: 8 shards",max/min,,,27.3/26.4
-"by measured time: groups whole, dealt dearest first, 10 shards",0,923,84.5,39.0
+"by measured time: groups whole, dealt dearest first, 10 shards",0,903,84.5,39.0
 "by measured time: groups whole, dealt dearest first, 10 shards",1,1914,84.5,22.5
-"by measured time: groups whole, dealt dearest first, 10 shards",2,918,84.5,21.2
-"by measured time: groups whole, dealt dearest first, 10 shards",3,951,84.5,22.7
-"by measured time: groups whole, dealt dearest first, 10 shards",4,937,84.5,28.8
+"by measured time: groups whole, dealt dearest first, 10 shards",2,899,84.5,21.2
+"by measured time: groups whole, dealt dearest first, 10 shards",3,954,84.5,22.7
+"by measured time: groups whole, dealt dearest first, 10 shards",4,958,84.5,28.8
 "by measured time: groups whole, dealt dearest first, 10 shards",5,915,84.5,21.1
-"by measured time: groups whole, dealt dearest first, 10 shards",6,874,84.5,21.3
-"by measured time: groups whole, dealt dearest first, 10 shards",7,1125,84.5,21.2
+"by measured time: groups whole, dealt dearest first, 10 shards",6,891,84.5,21.3
+"by measured time: groups whole, dealt dearest first, 10 shards",7,1123,84.5,21.2
 "by measured time: groups whole, dealt dearest first, 10 shards",8,891,84.5,21.1
 "by measured time: groups whole, dealt dearest first, 10 shards",9,895,84.5,21.9
 "by measured time: groups whole, dealt dearest first, 10 shards",max/min,,,39.0/21.1
-"by measured time, and each shard run dearest first: 10 shards",0,923,84.5,27.3
+"by measured time, and each shard run dearest first: 10 shards",0,903,84.5,27.3
 "by measured time, and each shard run dearest first: 10 shards",1,1914,84.5,21.1
-"by measured time, and each shard run dearest first: 10 shards",2,918,84.5,21.1
-"by measured time, and each shard run dearest first: 10 shards",3,951,84.5,21.1
-"by measured time, and each shard run dearest first: 10 shards",4,937,84.5,21.1
+"by measured time, and each shard run dearest first: 10 shards",2,899,84.5,21.1
+"by measured time, and each shard run dearest first: 10 shards",3,954,84.5,21.1
+"by measured time, and each shard run dearest first: 10 shards",4,958,84.5,21.1
 "by measured time, and each shard run dearest first: 10 shards",5,915,84.5,21.1
-"by measured time, and each shard run dearest first: 10 shards",6,874,84.5,21.1
-"by measured time, and each shard run dearest first: 10 shards",7,1125,84.5,21.1
+"by measured time, and each shard run dearest first: 10 shards",6,891,84.5,21.1
+"by measured time, and each shard run dearest first: 10 shards",7,1123,84.5,21.1
 "by measured time, and each shard run dearest first: 10 shards",8,891,84.5,21.1
 "by measured time, and each shard run dearest first: 10 shards",9,895,84.5,21.1
 "by measured time, and each shard run dearest first: 10 shards",max/min,,,27.3/21.1
 "by measured time: groups whole, dealt dearest first, 12 shards",0,768,70.4,35.7
 "by measured time: groups whole, dealt dearest first, 12 shards",1,735,70.4,18.4
-"by measured time: groups whole, dealt dearest first, 12 shards",2,770,70.4,17.7
-"by measured time: groups whole, dealt dearest first, 12 shards",3,746,70.4,17.6
+"by measured time: groups whole, dealt dearest first, 12 shards",2,751,70.4,17.7
+"by measured time: groups whole, dealt dearest first, 12 shards",3,728,70.4,17.6
 "by measured time: groups whole, dealt dearest first, 12 shards",4,1954,70.4,25.3
-"by measured time: groups whole, dealt dearest first, 12 shards",5,773,70.4,17.8
+"by measured time: groups whole, dealt dearest first, 12 shards",5,770,70.4,17.8
 "by measured time: groups whole, dealt dearest first, 12 shards",6,714,70.4,17.7
-"by measured time: groups whole, dealt dearest first, 12 shards",7,773,70.4,17.6
+"by measured time: groups whole, dealt dearest first, 12 shards",7,811,70.4,17.6
 "by measured time: groups whole, dealt dearest first, 12 shards",8,716,70.4,17.7
 "by measured time: groups whole, dealt dearest first, 12 shards",9,780,70.4,18.9
-"by measured time: groups whole, dealt dearest first, 12 shards",10,828,70.4,18.3
-"by measured time: groups whole, dealt dearest first, 12 shards",11,786,70.4,19.0
+"by measured time: groups whole, dealt dearest first, 12 shards",10,811,70.4,18.3
+"by measured time: groups whole, dealt dearest first, 12 shards",11,805,70.4,19.0
 "by measured time: groups whole, dealt dearest first, 12 shards",max/min,,,35.7/17.6
 "by measured time, and each shard run dearest first: 12 shards",0,768,70.4,27.3
 "by measured time, and each shard run dearest first: 12 shards",1,735,70.4,17.6
-"by measured time, and each shard run dearest first: 12 shards",2,770,70.4,17.6
-"by measured time, and each shard run dearest first: 12 shards",3,746,70.4,17.6
+"by measured time, and each shard run dearest first: 12 shards",2,751,70.4,17.6
+"by measured time, and each shard run dearest first: 12 shards",3,728,70.4,17.6
 "by measured time, and each shard run dearest first: 12 shards",4,1954,70.4,17.6
-"by measured time, and each shard run dearest first: 12 shards",5,773,70.4,17.6
+"by measured time, and each shard run dearest first: 12 shards",5,770,70.4,17.6
 "by measured time, and each shard run dearest first: 12 shards",6,714,70.4,17.6
-"by measured time, and each shard run dearest first: 12 shards",7,773,70.4,17.6
+"by measured time, and each shard run dearest first: 12 shards",7,811,70.4,17.6
 "by measured time, and each shard run dearest first: 12 shards",8,716,70.4,17.6
 "by measured time, and each shard run dearest first: 12 shards",9,780,70.4,17.6
-"by measured time, and each shard run dearest first: 12 shards",10,828,70.4,17.6
-"by measured time, and each shard run dearest first: 12 shards",11,786,70.4,17.6
+"by measured time, and each shard run dearest first: 12 shards",10,811,70.4,17.6
+"by measured time, and each shard run dearest first: 12 shards",11,805,70.4,17.6
 "by measured time, and each shard run dearest first: 12 shards",max/min,,,27.3/17.6
-"today's split, each shard run dearest first: 6",0,1748,149.3,37.3
+"today's split, each shard run dearest first: 6",0,1748,149.2,37.3
 "today's split, each shard run dearest first: 6",1,1755,183.5,45.9
 "today's split, each shard run dearest first: 6",2,1766,171.8,42.9
 "today's split, each shard run dearest first: 6",3,1678,141.2,35.3
