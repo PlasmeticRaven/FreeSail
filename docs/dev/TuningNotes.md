@@ -41955,6 +41955,36 @@ sail set by all hands on SSW 202, 68 degrees off, `trim sails` once at 600 s, pi
     sweeps among them (1,700 s on four workers). Old: 54 passed and the two sweeps failed on
     `u-ships` alone.
 
+### The lead's nudge 141: the engine's b830cb46 merged, her tréou case re-pinned (2026-11-30)
+
+- **The merge** of the package's branch at 90934a0c (212874a) had no conflict by text and one by
+  meaning.
+  - Three of the engine's new guards in `tests/test_lateen_whole.py` range over `SHIP_FILES`,
+    which her branch took out when the cast guard moved to `NO_WHOLE_LATEEN` (§26.9 of her
+    report):
+    - `test_no_committed_file_is_trimmed_as_a_lateen_hull_by_the_wind`;
+    - `test_no_ship_of_today_carries_a_whole_lateen_so_none_is_all_lateen`;
+    - `test_fill_away_is_refused_to_every_ship_of_today_not_hove_to_as_before`.
+  - Each claims today's nineteen, not her two files. They range over `NO_WHOLE_LATEEN`, each
+    docstring saying so. Old: every committed file.
+- **Her tréou case re-pinned**:
+  `test_set_the_treou_takes_her_great_lateen_in_first_and_she_never_stands_under_both[tartane.yaml]`.
+  It is measured on her branch after the merge, by the test's own road (seed 7, 15 kn, by the
+  wind at 292.5, `set plain sail` and 600 s).
+  - **The cause:** the whole party at a lateen's halyard, b830cb46, sets the trader's great lateen
+    by 600 s, where her watch alone was still setting it.
+
+| | Old (her watch alone) | New (the whole party) |
+|---|---|---|
+| Her great lateen at 600 s | still going up | set |
+| `set the treou` | "Belayed setting the mainsail; the mainsail left furled." at 1 s, the tréou swayed up at once, set at 138 s | the mainsail brailed up first, "taken in first, for the treou does not stand with it", in at 139 s; the tréou swayed up then, set at 277 s |
+| `set the mainsail` after it: the tréou in, the mainsail set | 92 s, 232 s | 92 s, **149 s** |
+| Seconds under both | 0 | 0 |
+
+  - The guarda-costa's case is unmoved (97 and 266 s; 113 and 161 s), and the trader's lines now
+    run as hers do.
+  - The engine's report 0ce3ab69 gave the same figures, in scratch.
+
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
 **1. Filled away and not paying off by herself, a hull with a whole lateen set has her head cast by her watch** (`scripts._cast_if_she_luffs`, `tend_lateen_cast`, `leave_off_lateen_cast`; read from `watch_filled_away`, `Runner.step` and `Runner._begin`). The fill away itself is the trunk's again, every ship's, its lines at their own seconds.

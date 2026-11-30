@@ -623,15 +623,26 @@ TREOU_ORDER = {
         ],
         [113, 161],
     ),
-    # the trader's watch alone, her great lateen still going up at 600 s, the fourth sail of her
-    # plain sail set in turn: its setting countermanded, the tréou swayed up at once
+    # the trader: since the engine's b830cb46 (the whole party at a lateen's halyard; the lead's
+    # nudge 141) her great lateen is set by 600 s, so it is brailed up first as the guarda-costa's
+    # is, and it is set again sooner. Old (her watch alone, the great lateen still going up at
+    # 600 s, the fourth sail of her plain sail set in turn): its setting countermanded, "Belayed
+    # setting the mainsail; the mainsail left furled." and the tréou swayed up at once, at 1 s,
+    # and set at 138 s; the way back [92, 232]
     HER: (
         [
-            (1, "work.belayed", "Belayed setting the mainsail; the mainsail left furled."),
-            (1, "evolution.started", "Hands to the treou halyard; sway up the yard."),
-            (138, "sail.set", "Set the treou, flying."),
+            (1, "evolution.started", "Hands to the mainsail brails."),
+            (
+                1,
+                "evolution.waiting",
+                "The mainsail taken in first, for the treou does not stand with it on her mast; "
+                "the treou is set when it is in.",
+            ),
+            (139, "sail.taken_in", "Took in the mainsail; brailed up to its yard."),
+            (139, "evolution.started", "Hands to the treou halyard; sway up the yard."),
+            (277, "sail.set", "Set the treou, flying."),
         ],
-        [92, 232],
+        [92, 149],
     ),
 }
 
