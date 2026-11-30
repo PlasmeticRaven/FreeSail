@@ -1,0 +1,8 @@
+# seconds by cloud shard (today's key), run 'slow' (the slow tier whole (--slow -m 'not pace') run as the cloud's six shards, FREESAIL_SHARD=i/6 one after another, python3.11 -n 4, 4-core container, 82053599); test time summed, not a wall | commit b84363fdb1e70105779abb5653630ac067fe197b | written 2026-11-29 06:18 UTC | tool run on Linux x86_64, 4 cores, Python 3.11.18
+shard,tests,seconds
+0,1748,9092.2
+1,1755,11707.4
+2,1766,11118.9
+3,1678,8825.0
+4,1689,8157.3
+5,1707,8160.2

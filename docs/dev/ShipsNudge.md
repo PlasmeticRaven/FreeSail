@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 15:45 UTC (FAULT 38's truth over the tide is read by the game's own judgement as the engine proposes, with one loose band on the anchor coming home after the half hour; the hash is not stopped; the old test stands). Nudge number: 135.
+Latest note: 2026-11-30, 03:28 UTC (THE SUCCESSOR TO c36e0002, b830cb46, IS AT THE GATE: push nothing more of the game or its tests to its branch; the two departed wordings accepted if the reader finds them true; the MCP timing failure does not hold it). Nudge number: 140.
