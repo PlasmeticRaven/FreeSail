@@ -3319,7 +3319,7 @@ class WearScript(Script):
         ch = close_hauled_true_angle(self.ship)
         max_step = units.deg_to_rad(self.timing_value("brace_rate_deg_s", 1.0)) * dt / factor
         if self.t > self.timing_value("wear_timeout_s", 900.0):
-            self.fail("she would not come round")
+            self.fail(f"she would not come round{lateen_wear_given_up(self.ship)}")
             return
         if self.phase == "bear_away":
             dyn.target_heading = units.wrap_2pi(wind.direction_from + math.pi)
@@ -3552,37 +3552,68 @@ LATEENS_WILL_NOT_LIE_TO = "She will not lie to under her lateens: there is no sa
 # the beam (`LATEEN_ABAFT_POINTS`) or with more way than that once hove to, she is hove to no
 # longer, said with the way out.
 LATEEN_ABAFT_POINTS = 8.0
-# The way out of a heave-to she cannot make or keep, by how she lies when she is told (the lead's
-# nudge 137), each measured from her failures to do what it says:
-# fallen off or aback, she is worn round and filled on the other tack. Measured on her files' nine
-# failures in the road by night and by day (20 to 35 kn, each watch): `wear ship` had every one
-# close-hauled on the other tack, 66 to 68 degrees off at 4.8 to 6.8 kn, within 300 s, where
-# `trim sails` alone left three rounded up or stalled with the helm amidships, and `box her off`
-# three;
+# The way out of a heave-to she cannot make or keep, by how she lies and by her way together
+# when she is told (the lead's nudges 137 and 141, `lateen_way_out`), each measured from her
+# failures to do what it says:
+# her head past the beam, or with no headway past the heave-to's far point, fallen off or aback,
+# she is worn round and filled on the other tack. Measured on her files' nine failures in the
+# road by night and by day (20 to 35 kn, each watch), 82.7 to 121.5 degrees off with up to 1.5 kn
+# of sternway:
+# `wear ship` had every one close-hauled on the other tack, 66 to 68 degrees off at 4.8 to 6.8
+# kn, within 300 s, where `trim sails` alone left three rounded up or stalled with the helm
+# amidships, and `box her off` three;
 LATEEN_WAY_OUT = "'Wear ship' fills her on the other tack, and she stands on"
-# forereaching, her head by the wind and way on her, she is kept on her course (the xebec in 6 to
-# 25 kn, 65 to 69 degrees off at 1.9 to 7.3 kn; `trim sails` there ran her off before the wind);
+# with headway and her head before the beam, her helm keeps her on her course: the probes' 18
+# failures so (the xebec in 6 to 30 kn, the tartane probe at a metre's balance in 20 and 25 kn by
+# night), 51 to 59 degrees off at 1.6 to 5.3 kn, each close-hauled from it (`trim sails` ran the
+# xebec off before the wind). Past the beam with headway she is worn: the tartane probe at a
+# balance of -3 m (lee-helmed) in 10 kn by day, told 139 degrees off at 2.6 kn, was left 133
+# degrees off by `full and by` and close-hauled on the other tack by `wear ship`;
 LATEEN_FULL_AND_BY = "'Full and by' keeps her on her course"
-# in irons, her head inside the near point, `fill away` is taken (`lateen_in_irons`) and casts
-# her head if she will not pay off by herself (`tend_lateen_cast`); where the cast does not
-# answer its own give-up says so
+# with no headway and her head inside the far point, in irons or drifting astern four or five
+# points off, nearer irons than fallen off, `fill away` is taken (`lateen_in_irons`) and casts
+# her head if she will not pay off by herself (`tend_lateen_cast`): of the tartane probe's 42
+# failures so at balances of 1.0 to 2.0 m in 6 to 30 kn, by day and by night, with the wind
+# shifted and not, 16 to 51 degrees off with up to 1.8 kn of sternway, 33 were on her course
+# from it, and `wear ship` served 7. The other 9 are carried (the probe at 2.0 m in 15 to 30 kn,
+# and at 1.0 and 1.5 m in 30 kn by night), where no order tried serves and the cast's own
+# give-up says so
 LATEEN_FILL_AWAY = "'Fill away' fills her, and casts her head if she will not pay off"
 # the mark of an all-lateen hull left in irons by her heave-to, which `fill away` takes from
 LATEEN_IN_IRONS = "lateen_in_irons"
 
 
-def lateen_way_out(ship: Ship, off: float, near: float, way_off: float) -> str:
+def lateen_way_out(ship: Ship, off: float, far: float, way_off: float) -> str:
     """The words of the way out for an all-lateen hull her heave-to leaves, or that is hove to no
-    longer, by how she lies (`off` from the wind, `near` the heave-to's near point, `way_off` its
-    way in m/s): in irons, marked so that `fill away` is taken (`LATEEN_FILL_AWAY`); forereaching
-    (`LATEEN_FULL_AND_BY`); else fallen off or aback (`LATEEN_WAY_OUT`)."""
-    if off < near:
+    longer, by how she lies and by her way together (the lead's nudge 141, item 1: `off` from the
+    wind, `far` the heave-to's far point, `way_off` its way in m/s): with headway and her head
+    before the beam, her helm keeps her on her course (`LATEEN_FULL_AND_BY`); with none and her
+    head inside the far point, in irons or nearer them than fallen off, marked so that `fill away`
+    is taken (`LATEEN_FILL_AWAY`); else fallen off or aback (`LATEEN_WAY_OUT`). Old (nudge 137): in
+    irons only inside the near point, so that a hull drifting astern four or five points off was
+    told to wear, which did not get her out."""
+    if ship.dyn.u >= way_off and off <= LATEEN_ABAFT_POINTS * POINT:
+        ship.extra.pop(LATEEN_IN_IRONS, None)
+        return LATEEN_FULL_AND_BY
+    if ship.dyn.u < way_off and off <= far:
         ship.extra[LATEEN_IN_IRONS] = True
         return LATEEN_FILL_AWAY
     ship.extra.pop(LATEEN_IN_IRONS, None)
-    if ship.dyn.u >= way_off and off <= LATEEN_ABAFT_POINTS * POINT:
-        return LATEEN_FULL_AND_BY
     return LATEEN_WAY_OUT
+
+
+def lateen_wear_given_up(ship: Ship) -> str:
+    """The words after "she would not come round" where an all-lateen hull's wear is given up (the
+    lead's nudge 141, item 1): with no headway, that she will not pay off and lies as she is,
+    nothing she sets filling her (measured where it is so:
+    the tartane probe at a balance of 2.0 m in 30 kn by day, told to wear at 118 degrees off with
+    1.3 kn of sternway, and after the wear's 900 s lying 65 degrees off with 1.1 kn of it, where
+    `fill away`, `full and by`, `trim sails`, `box her off`, `let draw the jib` and `wear ship`
+    again each left her so through 900 s). With headway (never measured so) and for every other
+    ship, the words as before."""
+    if not all_lateen(ship) or ship.dyn.u >= units.knots_to_ms(1.5):
+        return ""
+    return ", nor pay off; nothing she sets fills her in this wind, and she lies as she is"
 
 
 def lateen_in_irons(ship: Ship) -> bool:
@@ -4088,14 +4119,14 @@ def _judge_lying_to(
     # said with the way out
     lateen = all_lateen(ship)
     abaft = LATEEN_ABAFT_POINTS if lateen else float(timing.get("abaft_points", 9.0))
-    near = float(timing.get("near_points", 4.0)) * POINT
     if off > abaft * POINT:
         info["abaft_s"] = float(info.get("abaft_s", 0.0)) + dt
     else:
         info["abaft_s"] = 0.0
     if info["abaft_s"] >= float(timing.get("abaft_s", 120.0)):
         rel = wind_rel(ship, wind)
-        out = f" {lateen_way_out(ship, off, near, way_off)}." if lateen else ""
+        far = float(timing.get("far_points", 7.0)) * POINT
+        out = f" {lateen_way_out(ship, off, far, way_off)}." if lateen else ""
         _hove_to_no_longer(
             ship,
             f"She has fallen off, the wind {units.wind_bearing_words(rel)}, and the helm and "
@@ -4123,7 +4154,7 @@ def _judge_lying_to(
         how = "forereaches" if dyn.u > 0.0 else "drifts astern"
         # forereaching, the watch's own helm keeps her full and by (`_hove_to_no_longer`), and no
         # order is named beside it; in irons, or aback with sternway, the way out is
-        said = lateen_way_out(ship, off, near, way_off)
+        said = lateen_way_out(ship, off, float(timing.get("far_points", 7.0)) * POINT, way_off)
         out = "" if said == LATEEN_FULL_AND_BY else f" {said}."
         _hove_to_no_longer(
             ship,
@@ -4706,7 +4737,7 @@ class HeaveToScript(Script):
                         how = "forereaches" if ahead_kn > 0.0 else "drifts astern"
                         why += f", and she {how} at {_knots(way)}"
                     way_off = units.knots_to_ms(off_kn)
-                    why += f". {lateen_way_out(self.ship, self.off, near, way_off)}"
+                    why += f". {lateen_way_out(self.ship, self.off, far, way_off)}"
                 self.fail(why)
 
     def _hove_to(self) -> None:
