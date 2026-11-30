@@ -286,9 +286,23 @@ BOX_BEHIND_COMING_TO = "box_behind_coming_to"
 # The sails a set waits to see taken in first, by id, in its params: those that do not stand on
 # her mast with the sail it sets (`scripts.stands_apart`; the lead's nudge 90).
 TAKEN_IN_FIRST = "taken_in_first"
-# The evolutions a whole lateen's work calls all hands for where the watch is too few to begin it
-# (`Runner._crew_line_of`; the lead's nudge 108): its set, as the settee's four files say.
+# The evolutions a whole lateen's work calls all hands for where the watch on deck cannot man the
+# whole party it asks (`Runner._crew_line_of`, `_whole_party`; the lead's nudges 108 and 113): its
+# set, the great yard swayed up by all hands.
 WHOLE_LATEEN_TOO_FEW = frozenset({"set_lateen"})
+
+
+def _whole_party(inst: Instance) -> bool:
+    """Whether this work wants its whole party or all hands (`WHOLE_LATEEN_TOO_FEW`; the lead's
+    nudge 113): a whole lateen's set, never a lateen cut at the mast."""
+    subject = inst.subject
+    return (
+        inst.evo.id in WHOLE_LATEEN_TOO_FEW
+        and isinstance(subject, Sail)
+        and is_whole_lateen(subject)
+    )
+
+
 # The groups of the orders being given whose wait for their turn is said already, by (the order,
 # the group), with the works they wait behind and the note that says it (`Runner._group_turn_wait`);
 # in the runner's `__dict__` from the order to the next tick only.
@@ -1839,11 +1853,11 @@ class Runner:
 
     def _crew_line_of(self, ship: Ship, inst: Instance) -> dict[str, Any]:
         """The crew line of this piece of work (`_crew_line`): a whole lateen's set calls all
-        hands where the watch on deck is too few to begin it, as a settee's does (`too_few: all
-        hands`, the lead's ruling (1) of 2026-11-10; package 90, the lead's nudge 108). Read by
-        the sail and not written in `set_lateen.yaml`, which sets the 74's, the 64's and the
-        bilander's mizzens too, cut at the mast, so that their work is as it was. Before, the
-        tartane's watch of four set her great sail where ten are asked."""
+        hands, `too_few: all hands` (the lead's ruling (1) of 2026-11-10; package 90, the lead's
+        nudges 108 and 113), where the watch on deck cannot man the whole party it asks
+        (`_too_few_on_deck`). Read by the sail and not written in `set_lateen.yaml`, which sets
+        the 74's and the 64's mizzens too, cut at the mast, so that their work is as it was.
+        Before, the tartane's watch of four set her great sail where ten are asked."""
         line = self._crew_line(ship, inst.evo)
         if (
             inst.evo.id in WHOLE_LATEEN_TOO_FEW
@@ -1944,7 +1958,7 @@ class Runner:
             )
             got = self._rob_the_guns(ship, inst, crew, want, got)
         if (
-            got.outcome == hands.TOO_FEW
+            (got.outcome == hands.TOO_FEW or (got.outcome != hands.ENOUGH and _whole_party(inst)))
             and not inst.held_up
             and self._watch_too_few(ship, inst, crew, want)
         ):
@@ -1962,6 +1976,10 @@ class Runner:
                 inst.waiting = True
                 inst.waiting_for = WAITING_FOR_HANDS
                 return False
+            if got.outcome != hands.TOO_FEW:
+                # a whole lateen's set short of its whole party (`_whole_party`) holds the hands
+                # of its numbered request: let go, they are the all-hands request's to take
+                hands.release(crew, inst.inst_id)
             want = self._made_all_hands(inst)
             self._call_all_hands(ship, inst, crew)
             got = hands.request(
@@ -2172,6 +2190,24 @@ class Runner:
             wanted = min(int(want.hands), hands.company_can_give(crew, aloft))
             idle = sum(1 for s in deck if s.at is None and hands.can_work(s, aloft, posts=True))
             return idle < wanted * hands.SHORT_HANDED_SHARE and not self._other_work(inst)
+        return self._too_few_on_deck(inst, crew, deck, want, aloft)
+
+    def _too_few_on_deck(
+        self, inst: Instance, crew: Crew, deck: list, want: hands.CrewRequest, aloft: bool
+    ) -> bool:
+        """The deck too few to begin this work, the hands at other work counted
+        (`hands.too_few_on_deck`: under half the hands it asks, after the company's clamp). A
+        whole lateen's set is too few where the deck cannot man the whole party it asks (the
+        lead's nudge 113, truth 7-687: the great yard of a lateener swayed up by all hands,
+        five men not doing the work of eight or ten at a halyard; JUDGEMENT, the lead's word):
+        the tartane's watch of four to six, of the eight her company gives it, calls all hands.
+        Every other work, and a lateen cut at the mast, as before."""
+        if _whole_party(inst):
+            if want.all_hands or not want.hands:
+                return False
+            wanted = min(int(want.hands), hands.company_can_give(crew, aloft))
+            on_deck = sum(1 for s in deck if hands.can_work(s, aloft, posts=True))
+            return wanted > 0 and on_deck < wanted
         return hands.too_few_on_deck(crew, deck, want, aloft, posts=True)
 
     def _rob_the_guns(
@@ -2333,7 +2369,7 @@ class Runner:
         want = self._want(inst)
         aloft = self._aloft(inst)
         deck = self._pool(crew, inst)
-        if not hands.too_few_on_deck(crew, deck, want, aloft, posts=True):
+        if not self._too_few_on_deck(inst, crew, deck, want, aloft):
             return None
         fit = sum(1 for s in deck if hands.can_work(s, aloft, posts=True))
         has = "has no hand" if fit == 0 else f"has but {number_words(fit)}"

@@ -94,8 +94,27 @@ def execute(
     `group` is the work in words when the order is one line of a group
     evolution ("setting plain sail"); the runner writes one line for the
     group when the first of its evolutions must wait for hands.
+
+    Given while her head is cast by her watch (`scripts.tend_lateen_cast`), an order that takes
+    the helm, or changes a sail the cast holds, leaves the cast off and says so before its own
+    answer (`scripts.leave_off_for_an_order`): obeyed, never taken and then undone. An order
+    refused is refused in its words, and the cast goes on.
     """
     vocab = vocab or load_vocabulary()
+    before = scripts.cast_marks(ship)
+    kind, text, data = _execute(ship, order, vocab, skip, group)
+    spec = vocab.verbs[order.verb]
+    helm = spec.object in ("heading", "points") or order.verb in HELM_VERBS
+    named = data.get("subjects") if kind != "evolution.started" else None  # work: `_begin`'s
+    named = [i for i in named if isinstance(i, str)] if isinstance(named, list) else []
+    left = scripts.leave_off_for_an_order(ship, before, helm, named)
+    return kind, f"{left} {text}" if left else text, data
+
+
+def _execute(
+    ship: Ship, order: Order, vocab: Vocabulary, skip: frozenset[str], group: str | None
+) -> Result:
+    """`execute`'s orders, each carried out."""
     spec = vocab.verbs[order.verb]
     if (
         spec.object in ("heading", "points")
@@ -1372,12 +1391,13 @@ def _trim(
         ]
         targets: dict[str, float] = {}
         wants: dict[str, float] = {}
+        lateen_by_the_wind = point is None and _lateen_hull_by_the_wind(ship)
         for yard in rig:
             sail = ship.sail_of(yard)
             cls = SAIL_CLASSES.get(sail.cls if sail else "square") or SAIL_CLASSES["square"]
             chord = min(max(awa - cls.peak_alpha, 0.0), math.pi / 2)
             want = math.pi / 2 - chord
-            if point == "close hauled":
+            if point == "close hauled" or lateen_by_the_wind:
                 want = math.pi / 2  # braced up by level, whatever her way now (package 44)
             targets[yard.id] = min(want, yard.brace_limit)
             wants[yard.id] = want
@@ -1401,7 +1421,11 @@ def _trim(
             # in heavy weather the lowest yards eased a step as well
             if yard_trim.heavy_weather_trim(ship):
                 targets = yard_trim.eased_lowest(ship, targets)
-            targets = yard_trim.by_level(ship, targets)
+            if not lateen_by_the_wind:
+                # a hull with a whole lateen set, by the wind, has each square yard as sharp
+                # as its rigging allows, as `brace sharp up` has it: her topsail on a pole over
+                # her tréou's yard was braced in from it, 56 degrees for its 58
+                targets = yard_trim.by_level(ship, targets)
             targets, staggered = yard_trim.stagger(ship, targets, head_sharper)
         targets = {yid: angle for yid, angle in targets.items() if yid in ordered}
         signed = yard_trim.signed(targets, sign)
@@ -1637,6 +1661,27 @@ def _level_rank(ship: Ship, yard: Spar) -> int:
     """A yard's level, 0 for a course yard up to 3 for a royal's (`trim.by_level`), read from
     its order on its lower mast (`Ship.yard_level`; package 90, A5)."""
     return max(ship.yard_level(yard), 0)
+
+
+# How near her close-hauled angle a hull with a whole lateen set is by the wind for her trim
+# (`_lateen_hull_by_the_wind`): a point, JUDGEMENT.
+LATEEN_BY_THE_WIND = units.POINT
+
+
+def _lateen_hull_by_the_wind(ship: Ship) -> bool:
+    """Whether a hull with a whole lateen set lies by the wind, her head within a point of her
+    close-hauled angle off the true wind (`LATEEN_BY_THE_WIND`), where `trim sails` braces her
+    square yards as sharp as their rigging allows, as `brace sharp up` does, and not to the
+    lift's peak for the apparent wind nor in by level (the lead's nudge 114: a trap; JUDGEMENT).
+    Measured on the tartane's file and the tartane and polacre probes by the wind in 15 kn, on
+    either hand, each square yard drew the more the sharper it stood, to its limit: her file on
+    the bad hand made 3.53 kn at 56 degrees from square, the trim's, and 3.97 at 64, the tack's;
+    on the good hand 4.01 and 4.42. Trimmed so, she was slower than left alone. False for every
+    ship with no whole lateen set, as is every committed file."""
+    if not scripts.whole_lateens(ship):
+        return False
+    off = abs(units.wrap_pi(scripts.estimated_wind_from(ship) - ship.dyn.heading))
+    return off <= scripts.close_hauled_true_angle(ship) + LATEEN_BY_THE_WIND
 
 
 def _trim_targets(ship: Ship, res: resolve.Resolution) -> tuple[list[Spar], list[Sail]]:
@@ -2055,7 +2100,13 @@ def _pick_sheets(
 ) -> list[Line]:
     """Of a fore-and-aft sail's pair of sheets named without a side (package 32e), the
     one the order means: the lee sheet (the working one), the weather sheet 'to
-    windward', and for 'let go' whichever is belayed. Other lines pass as they are."""
+    windward', and for 'let go' whichever is belayed. Eased or checked on a sail her cast holds
+    (`scripts.cast_holds`), the one belayed where one only is, the sheet that holds it: the
+    weather sheet of a head sail held aback in the cast (the reader's finding on 06b65dd: `ease
+    the jib sheet`, the jib held aback in a cast, was refused "The larboard jib sheet is already
+    eased right off", the lee sheet's state and not why). On every other sail, as before: the
+    lee sheet (the lead's nudge 132; the general case is fault 42's). Other lines pass as they
+    are."""
     out: list[Line] = []
     pairs: dict[str, list[Line]] = {}
     for ln in lines:
@@ -2076,6 +2127,10 @@ def _pick_sheets(
             belayed = [ln for ln in pair if ln.state is LineState.BELAYED]
             out.extend(belayed or pair)
         else:
+            belayed = [ln for ln in pair if ln.state is LineState.BELAYED]
+            if verb in ("ease", "check") and len(belayed) == 1 and scripts.cast_holds(ship, sid):
+                out.append(belayed[0])
+                continue
             chosen = yard_trim.working_sheet(ship, sail, None)
             out.append(chosen if chosen is not None else pair[0])
     return out
@@ -2410,7 +2465,7 @@ def _back_headsails(ship: Ship, order: Order, vocab: Vocabulary) -> Result | Non
         name = resolve.display_name(ship, sail.id)
         try:
             sheet = parse(ship, f"haul the {name} sheet to windward", vocab)
-            kind, text, data = execute(ship, sheet, vocab)
+            kind, text, data = _execute(ship, sheet, vocab, frozenset(), None)  # one answer
         except OrderError as e:
             failed.append(_refused(f"the {name}", e))
             continue
@@ -2424,7 +2479,18 @@ def _back_headsails(ship: Ship, order: Order, vocab: Vocabulary) -> Result | Non
     text = head + " ".join(texts)
     if failed:
         text += " Not done: " + errors.sentence_list(failed) + "."
-    return kind, text, {"verb": order.verb, "level": 0, "backed": done, "failed": failed}
+    subjects = [i for d in done for i in d.get("subjects", [])]
+    return (
+        kind,
+        text,
+        {
+            "verb": order.verb,
+            "level": 0,
+            "backed": done,
+            "failed": failed,
+            "subjects": subjects,
+        },
+    )
 
 
 def _brace_words(angle: float) -> str:
