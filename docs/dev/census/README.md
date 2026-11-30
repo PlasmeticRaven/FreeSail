@@ -6,6 +6,8 @@ These are the tables behind `docs/design/Report-Package128-Census.md`. Each is p
 
 `<scratch>` in a header stands for a working folder outside the checkout. Every timed figure is on Python 3.11.18, pytest 9.2.0, with 4 workers on a 4-core container. A header's "Python 3.13.18" names the Python that wrote the table, not the one that ran the tests.
 
+One test carries a made-up key as its parameter, so its id has a key's shape. The repository refuses any file holding such a shape (`tests/test_api_door.py`), so in these tables that part of the id reads `<masked: a key's shape>`.
+
 Every table but the hand-made ones below was written by `tools/test_census.py`. Its subcommands are named in brackets.
 
 | file | what it holds |

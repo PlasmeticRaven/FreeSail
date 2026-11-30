@@ -8803,7 +8803,7 @@ tests/test_downloads.py::test_truth_7_807_the_teeth_take_out_every_guard_of_both
 tests/test_sails.py::test_only_set_sails_drive,test_sails.py,fast,,2,0.000,0.000,0.000,0.000,passed,
 "tests/test_weather.py::test_a_scripted_system_that_cannot_be_followed_is_refused_in_words[  - {name: x, kind: middling, radius_km: 400}\n-'low' or 'high']",test_weather.py,fast,,1,0.000,0.000,0.000,0.000,passed,
 tests/test_hull_form.py::test_the_schema_refuses_the_shape_keys_in_words[a pink stern],test_hull_form.py,fast,,1,0.000,0.000,0.000,0.000,passed,
-tests/test_settings.py::test_a_key_in_any_shape_is_refused_and_nothing_is_written[field3-sk-ant-abcdefghijklmnopqrstuvwxyz0123],test_settings.py,fast,,5,0.000,0.000,0.000,0.000,passed,
+tests/test_settings.py::test_a_key_in_any_shape_is_refused_and_nothing_is_written[field3-sk-ant-<masked: a key's shape>],test_settings.py,fast,,5,0.000,0.000,0.000,0.000,passed,
 tests/test_weather.py::test_a_scripted_system_that_cannot_be_followed_is_refused_in_words[systems4-no radius],test_weather.py,fast,,4,0.000,0.000,0.000,0.000,passed,
 tests/test_rig_classing.py::test_rigged_out_is_refused_on_a_spar_of_any_other_class_and_when_it_is_no_truth_value,test_rig_classing.py,fast,,1,0.000,0.000,0.000,0.000,passed,
 tests/test_hull_schooner.py::test_each_line_stands_as_the_note_gives_it[breadth_m],test_hull_schooner.py,fast,test_hull_schooner.py::profile,2,0.000,0.000,0.000,0.000,passed,

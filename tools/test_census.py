@@ -84,9 +84,27 @@ def write_table(path: Path, what: str, header: list[str], rows: list[list]) -> N
     stamp = _dt.datetime.now(_dt.UTC).strftime("%Y-%m-%d %H:%M UTC")
     with path.open("w", newline="", encoding="utf-8") as f:
         f.write(f"# {what} | commit {_commit()} | written {stamp} | tool run on {_machine()}\n")
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(header)
-        w.writerows(rows)
+        w.writerows([[_masked(v) for v in r] for r in rows])
+
+
+# Some tests carry a made-up key as a parameter, so their ids have a key's shape; the
+# repository's own sweep (tests/test_api_door.py) refuses any file that holds one.
+_KEYLIKE = (
+    re.compile(r"(sk-(?:ant|or)-)[A-Za-z0-9_\-]{8,}"),
+    re.compile(r"(?i)(\bbear" + r"er\s+)[A-Za-z0-9._~+/=\-]{16,}"),
+    re.compile(r"(?i)(x-api-" + r"key\s*[:=]\s*['\"]?)[A-Za-z0-9_\-]{16,}"),
+)
+
+
+def _masked(value):
+    """A cell with any key-shaped run replaced by words saying so."""
+    if not isinstance(value, str):
+        return value
+    for shape in _KEYLIKE:
+        value = shape.sub(r"\1<masked: a key's shape>", value)
+    return value
 
 
 def read_table(path: Path) -> list[dict[str, str]]:

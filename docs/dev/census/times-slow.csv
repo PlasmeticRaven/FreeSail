@@ -10237,7 +10237,7 @@ tests/test_hull_form.py::test_the_schema_refuses_the_shape_keys_in_words[a tier 
 tests/test_hull_form.py::test_the_refusals_read_as_sentences,test_hull_form.py,fast,,5,0.000,0.000,0.000,0.000,passed,
 tests/test_hull_form.py::test_the_schema_refuses_the_shape_keys_in_words[a station of one point],test_hull_form.py,fast,,5,0.000,0.000,0.000,0.000,passed,
 tests/test_in_world.py::test_the_station_briefs_are_in_world[agent.PASSENGER_BRIEF],test_in_world.py,fast,,5,0.000,0.000,0.000,0.000,passed,
-tests/test_settings.py::test_a_key_in_any_shape_is_refused_and_nothing_is_written[field3-sk-ant-abcdefghijklmnopqrstuvwxyz0123],test_settings.py,fast,,5,0.000,0.000,0.000,0.000,passed,
+tests/test_settings.py::test_a_key_in_any_shape_is_refused_and_nothing_is_written[field3-sk-ant-<masked: a key's shape>],test_settings.py,fast,,5,0.000,0.000,0.000,0.000,passed,
 tests/test_orders.py::test_display_names_read_as_a_sailor_would_say_them,test_orders.py,fast,,5,0.000,0.000,0.000,0.000,passed,
 tests/test_settings.py::test_the_settings_and_the_players_places_are_never_inside_the_repository,test_settings.py,fast,,5,0.000,0.000,0.000,0.000,passed,
 tests/test_hull_form.py::test_the_schema_refuses_the_shape_keys_in_words[the breadth line aft],test_hull_form.py,fast,,5,0.000,0.000,0.000,0.000,passed,

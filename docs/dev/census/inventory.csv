@@ -7719,7 +7719,7 @@ tests/test_settings.py::test_no_file_gives_the_defaults_and_a_kept_file_reads_ba
 tests/test_settings.py::test_a_key_in_any_shape_is_refused_and_nothing_is_written[field0-anything],test_settings.py,fast,,0,0,,,,,2
 tests/test_settings.py::test_a_key_in_any_shape_is_refused_and_nothing_is_written[field1-anything],test_settings.py,fast,,0,0,,,,,2
 tests/test_settings.py::test_a_key_in_any_shape_is_refused_and_nothing_is_written[field2-x],test_settings.py,fast,,0,0,,,,,2
-tests/test_settings.py::test_a_key_in_any_shape_is_refused_and_nothing_is_written[field3-sk-ant-abcdefghijklmnopqrstuvwxyz0123],test_settings.py,fast,,5,5,,,,,2
+tests/test_settings.py::test_a_key_in_any_shape_is_refused_and_nothing_is_written[field3-sk-ant-<masked: a key's shape>],test_settings.py,fast,,5,5,,,,,2
 tests/test_settings.py::test_a_key_in_any_shape_is_refused_and_nothing_is_written[field4-value4],test_settings.py,fast,,0,0,,,,,2
 tests/test_settings.py::test_a_key_in_any_shape_is_refused_and_nothing_is_written[field5-Ab3Ab3Ab3Ab3Ab3Ab3Ab3Ab3Ab3Ab3Ab3Ab3Ab3Ab3Ab3Ab3Ab3Ab3Ab3Ab3],test_settings.py,fast,,0,0,,,,,2
 tests/test_settings.py::test_the_key_the_credential_store_holds_is_refused_anywhere_in_the_file,test_settings.py,fast,,3,3,,,,,0
