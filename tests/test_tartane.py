@@ -1135,6 +1135,55 @@ def test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands_calle
             assert crew.watch_on_deck is watch and not crew.all_hands_called, road
 
 
+# Truth 7-687 (T-7; the lead's nudges 108 and 113, built in the engine's b830cb46): her great
+# lateen's set is all hands' work where the watch on deck cannot man the whole party it asks.
+# Measured on the engine's own road (`tests/test_lateen_whole.py`'s whole-party test; seed 7,
+# tests/test_hands.py's trader off the Lizard), each watch by night and by day:
+# - the trader's watch of three to five calls all hands, the mainsail set in 56 to 60 s, and is
+#   piped down after;
+# - the guarda-costa's of fourteen to eighteen sets it by itself in 47 to 48 s, no one called.
+GREAT_SAIL_SET_S = {HER: (56, 60), GUARD: (47, 48)}
+
+
+@pytest.mark.parametrize("hour", [2, 14], ids=["by-night", "by-day"])
+@pytest.mark.parametrize("watch", ["starboard", "larboard"])
+@pytest.mark.parametrize("path", [HER, GUARD], ids=["trader", "guarda-costa"])
+def test_truth_7_687_her_watch_calls_all_hands_for_her_great_sail_where_too_few(path, watch, hour):
+    """T-7: a watch of hers calls all hands for her great sail where it cannot man its whole
+    party, and pipes them down after; a watch that can sets it by itself (`GREAT_SAIL_SET_S`)."""
+    from freesail.crew.bill import Watch
+    from tests.test_hands import trader_at
+
+    w, crew, _ = trader_at(path, hour, Watch(watch))
+    for order in ("call all hands", "set plain sail"):
+        w.submit(order)
+    w.run(600)
+    w.submit("take in the mainsail")
+    w.run(300)
+    w.submit("pipe down")
+    w.run(300)
+    assert crew.watch_on_deck is Watch(watch) and not crew.all_hands_called
+    n0, t0 = len(w.log.all()), w.clock.tick
+    assert w.submit("set the mainsail").kind == "order.accepted"
+    set_at = None
+    for _ in range(200):
+        w.tick()
+        if set_at is None and w.ship.sails["main.lateen"].state is SailState.SET:
+            set_at = w.clock.tick - t0
+    least, most = GREAT_SAIL_SET_S[path]
+    assert set_at is not None and least - 5 <= set_at <= most + 5, set_at
+    kinds = ("crew.all_hands", "crew.piped_down", "evolution.short_handed")
+    said = [e.text for e in w.log.all()[n0:] if e.kind in kinds]
+    if path == HER:
+        assert said == [
+            "All hands! (to set the mainsail)",
+            f"Piped down; the {watch} watch has the deck.",
+        ]
+    else:
+        assert said == []
+    assert crew.watch_on_deck is Watch(watch) and not crew.all_hands_called
+
+
 # -- With the engine's steps on the package's branch (8a27d9b1): her keys, her re-cut, and the
 # -- lead's nudges 43 and 44 ------------------------------------------------------------------
 

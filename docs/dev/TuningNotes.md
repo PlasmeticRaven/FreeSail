@@ -41984,6 +41984,75 @@ sail set by all hands on SSW 202, 68 degrees off, `trim sails` once at 600 s, pi
   - The guarda-costa's case is unmoved (97 and 266 s; 113 and 161 s), and the trader's lines now
     run as hers do.
   - The engine's report 0ce3ab69 gave the same figures, in scratch.
+- **Truth 7-687 written** (T-7; pinned, new): her great lateen's set is all hands' work where the
+  watch on deck cannot man its whole party. The road is the engine's whole-party test's (seed 7,
+  the trader off the Lizard: all hands set plain sail, the mainsail taken in, piped down, then
+  `set the mainsail`), each watch by night (02:00) and by day (14:00).
+
+| File | Her watch on deck | Said | The mainsail set |
+|---|---|---|---|
+| the trader | 3 to 5 | "All hands! (to set the mainsail)", then "Piped down; the <watch> watch has the deck." | 56 to 60 s |
+| the guarda-costa | 14 to 18 | nothing | 47 to 48 s |
+
+- **Her bad hand on the successor** (nudge 121, item 4, re-run as nudge 132 asks): the same 72
+  runs of §25.3's scan. Every run moved, by the successor's sheet pick, and her structure did not.
+  - On the bad hand, trimmed (32 runs: 28 winds, 8 to 35 kn, four of them on both tacks), she
+    holds her tack and the bad hand in every one, and `tack ship` is taken in every one.
+  - She lies 63.9 to 69.1 degrees off at 2.28 to 7.58 kn. Old (nudge 121, eeef8a52): 72.7 to
+    78.1 at 2.46 to 8.10.
+  - On her own tack and good hand, the course's road is 6 to 12 per cent faster, 22 kn left
+    out: 2.41 kn against 2.16 in 8 kn, 4.47 against 3.99 in 15, and 8.48 against 7.98 in 35.
+    Trimmed and full and by, she lies 67.0 to 70.0 degrees off at 4 to 12 per cent less way.
+    Old: 75.0 to 83.5 degrees off.
+  - In 22 kn the compass road no longer leaves her sheets flat. `tack ship`'s check passes there,
+    67.5 degrees off at 6.24 kn. Old: it failed, 4.69 kn, and kept full she luffed to 54.8 degrees
+    at 4.01 (§25.1, the lead's carried fault 27). Not a pin: 7-689's 22-kn case is settled kept
+    full and stands.
+
+### The lead's nudge 141, item 2: after a failed heave-to, and after a cast that gives up (2026-11-30)
+
+**The road** is nudge 123's, the engine's own for its words of the way out (seed 7, the trader
+off the Lizard, the wind westerly):
+- all hands set plain sail on her course 68 degrees off: 202 on the starboard tack, 338 on the
+  larboard;
+- `trim sails`, then piped down to her watch;
+- `heave to`, 900 s.
+
+It was run on her two files: by night (02:00) and by day (14:00), each watch, both tacks, and 6,
+8, 10, 12, 15, 20, 25, 30 and 35 kn, 144 runs.
+- **Where it fails, or she is hove to no longer,** the order its line names is given as typed,
+  and 900 s more.
+- **Where she holds,** `fill away` at 900 s.
+- **A second road, the cast's:** hove to 600 s, sternway put on her as the engine's cast guard
+  puts it (0.8 kn), `fill away`, 900 s. Where the cast gives up, 900 s more with no order.
+- **Served:** under way for the last 60 s, 45 to 120 degrees off. Her headway is at least 1.5 kn,
+  or 80 per cent of her way under plain sail before the heave-to, whichever is less. In 6 kn she
+  makes 1.35 to 1.44 kn.
+
+| What her heave-to came to (144 runs) | Runs | What she is told | Served |
+|---|---|---|---|
+| hove to, held: 59 to 83 degrees off, 0.6 kn of sternway to 1.5 kn of way; never abaft the beam | 120 | nothing more; `fill away` given | **120**: 20 cast, 19 drew, 1 gave up and was steady on her course by herself 197 s after it |
+| failed at 600 s, 25 to 35 kn: "Could not heave to: ... 'Wear ship' fills her on the other tack, and she stands on" | 14 | `wear ship` | **14**: 66.1 to 67.5 degrees off at 5.2 to 7.3 kn |
+| "She forereaches at two knots ...: hove to no longer. The helm keeps her full and by.": 35 kn, six of the trader's eight and three of the guarda-costa's; 30 kn, one of the guarda-costa's | 10 | no order | **none** (below) |
+
+| The cast's road (144 runs) | Runs | Served |
+|---|---|---|
+| hove to at 600 s, and `fill away` with sternway on her | 121 | **121**: 83 cast and 2 gave up ("She will not cast; draw the jib and trim the mizen as she lies.", the trader in 30 kn by day, the larboard watch), each steady on her course by herself about three minutes after it (192 and 196 s), at 7.0 and 6.9 kn |
+| not hove to at 600 s: the runs above that failed or forereach | 23 | read in the first table |
+
+**The ten forereaching cases.**
+- She lies 60 to 68 degrees off at 1.45 to 1.5 kn, steady for fifteen minutes and more. Her
+  topsail and tréou yards are still where the heave-to braced them: `trim sails` "Braced two yards
+  to the wind".
+- She is hove to in all but name. She is told no order, and the helm already keeps her full and
+  by.
+- `fill away` is refused: "Order not carried out ('fill away'): She is not hove to."
+- `full and by` changes nothing.
+- `trim sails` serves her (6.5 to 7.6 kn), and so does `brace sharp up` (6.0 kn). Neither is named.
+- By nudge 141's rule she is left where no order she is told serves her. That state is the
+  engine's to mend before her file joins, reported and not built round.
+- In 35 kn she lies at 1.5 kn, the forereaching mark itself (`way_off_kn`). The line says "two
+  knots", said when she made 2.3 kn, and she slows to 1.5 within three minutes after it.
 
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
