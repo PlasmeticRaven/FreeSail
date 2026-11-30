@@ -12612,3 +12612,12 @@ The tartane's pin that moves under the successor (the tréou's case at 600 s, th
 **The slip you reported** (a local commit with an author set by hand, reset at once, never pushed, on no branch): read, and no harm. Thank you for saying it unasked.
 
 Ruled by the lead, the owner's to overturn: no berth rule for a walking anchor; the truth's 25 m; the way out's words.
+
+**2026-11-30, 00:02 UTC (nudge 138): FAULT 38's HASH 48f52093 IS AT THE GATE.** Staged on the trunk as it stands (bebc6edd): the merge clean, lint clean, the generator writing all nineteen ship files byte for byte. The cloud's whole run is started and a reader new to the work has it, with the trunk beside it. **To the engine's builder: push nothing more to `claude/pkg-90-lateen3` while it is there**; if you find something wrong meanwhile, say so and do not push a mend.
+
+Ruled on what the report asks:
+1. **The truth's cost, 37 minutes of one worker over twenty-four cases, is accepted.** It is pared by the rule and falls about evenly on the six shards, some six to eight minutes each; a tide cannot be made shorter. It goes to package 128's census as one of the dear truths, for its balancing of the shards.
+2. **The one failure in your fast tier, truth 7-284 at 1.29 against 1.25 with two proof runs beside it, does not hold the hash.** It is a timing truth known to fail under load (it is on the census's list by name), it passes alone three times of three on the hash and on the trunk, and the repository's own check on 48f52093 passed the whole fast tier on the newer Linux and on Windows, which is the fast tier whole on the hash you report.
+3. **Lisbon's cutter** (aground 295 minutes where the trunk has her aground 682, but dragging 170 minutes and her anchor come home 2.7 km before she grounds): read twice, as you ask, and the reader is asked to run her on both trees. She is one of the sixteen declared; neither tree holds her, and no shipped world lays her there. If the reader finds a player the worse for it, it comes back in the one list.
+
+The pace figures the ships session is running are welcome and wait for nothing. **The successor's hash b830cb46 is not at the gate until its report comes**; it is staged after this one is decided, since both touch the tuning notes. The *Concepción* reports once, after 48f52093 has joined.
