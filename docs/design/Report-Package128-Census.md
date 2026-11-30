@@ -602,7 +602,7 @@ These came after the census's tables closed, from the lead (2026-11-30). They ar
 
 ## The hash reported
 
-The trunk was merged into the branch before the report (`git fetch origin claude/dreamy-darwin-d77nty && git merge --no-edit FETCH_HEAD`; the trunk was then at `ac39212`).
+The trunk was merged into the branch before the report (`git fetch origin claude/dreamy-darwin-d77nty && git merge --no-edit FETCH_HEAD`; the trunk was then at `75945ff`).
 
 The fast tier was run whole on the merged hash, as the project runs it (`python -m pytest -n 4 -q -p no:cacheprovider`, Python 3.11.18). The hash, its counts and its time cannot be written into a file of that same commit without changing it, so they are given in the report to the lead.
 
