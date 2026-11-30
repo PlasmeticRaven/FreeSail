@@ -530,4 +530,8 @@ These change tests, so each moves a verdict, a tier or a name. Each is the owner
 
 ## The hash reported
 
-{{FINAL}}
+The trunk was merged into the branch before the report (`git fetch origin claude/dreamy-darwin-d77nty && git merge --no-edit FETCH_HEAD`; the trunk was then at `ac39212`).
+
+The fast tier was run whole on the merged hash, as the project runs it (`python -m pytest -n 4 -q -p no:cacheprovider`, Python 3.11.18). The hash, its counts and its time cannot be written into a file of that same commit without changing it, so they are given in the report to the lead.
+
+This census's measurements were all made on `82053599`. The trunk's later commits are not measured here; the merge only brings the branch up to date.
