@@ -1,0 +1,3 @@
+# the tier run with its files in reversed order, part 2/4 of the reversed list (test_lying_to.py to test_door_follows.py; -n 4, python, PYTEST_ADDOPTS='--cov --cov-config=<scratch>/cov/coveragerc --cov-context=test --cov-report=') | commit a4e2dbb0d856f62680ffbe25f9d1166c1899864c | written 2026-11-29 15:26 UTC | tool run on Linux x86_64, 4 cores, Python 3.11.18
+mode,verdict,seconds,failures_or_summary
+reversed 2/4,passed,5967,
