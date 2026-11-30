@@ -176,13 +176,22 @@ trunk and no conflict. On my head none fails: 9,934 tests, 9,925 passed, and pac
 new tests among them. Her slow tier and the harbour's pass. One of her tréou pins moves under the
 engine's successor, by the engine's report. I re-pin it when I meet the successor.
 
+**The lead's nudge 141 (§30).** `212874a` merges `…/pkg-90` at 90934a0c, with the engine's
+b830cb46. Three of its new guards are ranged over the nineteen, for her two set a whole lateen. Her
+tréou case is re-pinned, and truth 7-687 is written. On my head none fails: 10,202 tests, 10,193
+passed. After a failed heave-to, the way it names serves her, and a cast that gives up leaves her
+under way. **But in ten runs, in 35 kn and once in 30, she is said hove to no longer with her
+topsail still to the mast, and no order she is told serves her: the engine's to mend before her
+file joins.**
+
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
 merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202e3e57, and
 §22's base is that merge. `496e8f5` merges it at 0f0fdf31, and §24's base is that merge.
 `b6c7dac` merges it at eeef8a52, and §26's base is that merge. `f876103` merges it at
 cb5ac42b, and §28's run is on that merge. `5179e5d` merges it at 34a2569a, and §29's run is on
-that merge. Nothing was rebased or forced.
+that merge. `212874a` merges it at 90934a0c, and §30's run is on that merge. Nothing was rebased
+or forced.
 
 ## 1. The commits
 
@@ -212,6 +221,9 @@ that merge. Nothing was rebased or forced.
 | the merge of `…/pkg-90` at cb5ac42b (§28) | `f876103d76f50faedc1a98f38b4a741327479b6d` | none in conflict |
 | the *Diana*'s two lines of nudge 130 (§28) | `1bf4ba338008ce901f99eb8bf274dc07fa80e785` | `docs/dev/TuningNotes.md`; `docs/design/Design-Ship-Diana.md` (both her lines, opened to me by nudge 130) |
 | the merge of `…/pkg-90` at 34a2569a (§29) | `5179e5d5105db9ec45cab4475fa66921be09b2cd` | none in conflict |
+| the merge of `…/pkg-90` at 90934a0c (§30) | `212874a22b7229e5c440e85e5115bf74691682e4` | three guards of `tests/test_lateen_whole.py`, by meaning |
+| her tréou case re-pinned (§30) | `0126148a87acb592b9fbb242f8c62c8f01a824ae` | `tests/test_tartane.py`; `docs/dev/TuningNotes.md` |
+| truth 7-687, the bad hand on the successor, and nudge 141's item 2 (§30) | `1a9127660e8efb26f509b09eadd22405ef832030`; `4fd1347e76c64263463d73139f565db0b8ef7c47` | `tests/test_tartane.py`; `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -3466,3 +3478,259 @@ her home port.
 
 §28.4's, unchanged. Package 129 is in her tree, and the next merge, for the engine's successor,
 brings whatever comes after it.
+
+## 30. The lead's nudge 141: the engine's b830cb46 merged, her tréou case re-pinned, truth 7-687, and never left where no order she is told serves her
+
+**Nudge 141** (trunk 75945ffa): the engine's b830cb46 is on the trunk, merged at 8f415f97. It
+brings:
+- the all-lateen heave-to;
+- the sheet pick;
+- a cast's sail left aback, said;
+- the whole party at a lateen's halyard.
+
+`…/pkg-90` carries it at 90934a0c.
+- **Now:** merge it, and re-pin her tréou case old beside new, for the whole party sets her
+  great lateen sooner.
+- **My hash still waits** for the engine's next hash, a list of four on the heave-to's way out.
+  The reader found that `wear ship` does not serve a hull drifting astern near the wind, and probes
+  left in irons with no order named.
+- **Item 2, carried by my hash:** show, on her two files, by day and by night from 6 to 35 kn,
+  after a failed heave-to and after a cast that gives up, that she is never left where no order
+  she is told serves her. If a file of hers is so left, that state is the engine's to mend before
+  she joins: report it, and do not build round it.
+- **Before my hash:** the trunk merged in, and `u-ships` to 22 once the *Concepción* has joined.
+
+| What | Commit | Files |
+|---|---|---|
+| the merge of `…/pkg-90` at 90934a0c | `212874a22b7229e5c440e85e5115bf74691682e4` | none in conflict by text; three guards of `tests/test_lateen_whole.py` by meaning (§30.1) |
+| her tréou case re-pinned | `0126148a87acb592b9fbb242f8c62c8f01a824ae` | `tests/test_tartane.py`; `docs/dev/TuningNotes.md` |
+| truth 7-687, the bad hand on the successor, and item 2 measured | `1a9127660e8efb26f509b09eadd22405ef832030` | `tests/test_tartane.py`; `docs/design/Design-Ship-Tartane.md` (T-7); `docs/dev/TuningNotes.md` |
+| the forereaching runs' first way in the notes, 1.8 to 2.3 kn | `4fd1347e76c64263463d73139f565db0b8ef7c47` | `docs/dev/TuningNotes.md` |
+| this section | the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
+
+**In short:**
+- **On her files the heave-to's failures are said, and the way each names serves her.**
+  - Hove to and held in 120 of the 144 runs, she lies to, 59 to 83 degrees off, never abaft the
+    beam, and `fill away` fills her in every one.
+  - Where it fails, in 14, "'Wear ship' fills her on the other tack" is said, and `wear ship` does.
+  - After `fill away` with sternway on her, she casts and fills in every run.
+  - A cast that gives up, three times in 30 kn, names no order and needs none: she is steady on
+    her course by herself about three minutes after it.
+- **But in ten runs she is left where no order she is told serves her,** and that is the engine's
+  to mend before her file joins.
+  - The runs: in 35 kn, six of the trader's eight and three of the guarda-costa's; in 30 kn, one
+    of the guarda-costa's.
+  - She is said "hove to no longer" and told only that her helm keeps her full and by.
+  - Her topsail is still to the mast, and she lies 60 to 68 degrees off at 1.5 kn.
+  - `fill away` is refused ("She is not hove to.") and `full and by` changes nothing. `trim sails`
+    and `brace sharp up`, which do serve, are not named.
+  - I report it, and have built nothing round it.
+- **Her tréou case** moves with the whole party, as the engine's report found; she never stands
+  under both.
+- **Truth 7-687 is written:** her trader's watch calls all hands for her great sail, and the
+  guarda-costa's needs no one.
+- **Her bad hand** on the successor holds her tack and the bad hand in every wind, and `tack ship`
+  takes her. Every figure of the scan moved, by the sheet pick.
+
+### 30.1 The merge
+
+- **What it brings,** against 34a2569a: 14 files.
+  - `freesail/evolutions/runner.py`, `scripts.py`, `freesail/orders/verbs.py`,
+    `freesail/physics/strain.py` and `freesail/world/dealings.py`.
+  - Their tests, in `tests/test_boat_towed.py`, `tests/test_lateen_whole.py` and
+    `tests/test_yard_level.py`.
+  - The lead's documents and the notes.
+  - No file of hers.
+- **No conflict by text.** The three test files, with my rows in them, merged on their own, and my
+  rows stand. My change to the cast guard (§26.9) stands too.
+- **One conflict by meaning,** which ruff found (F821).
+  - Three of the engine's new guards in `tests/test_lateen_whole.py` range over `SHIP_FILES`,
+    which my branch took out in §26.9, when its one user moved to `NO_WHOLE_LATEEN`. The three:
+    - `test_no_committed_file_is_trimmed_as_a_lateen_hull_by_the_wind`;
+    - `test_no_ship_of_today_carries_a_whole_lateen_so_none_is_all_lateen`;
+    - `test_fill_away_is_refused_to_every_ship_of_today_not_hove_to_as_before`.
+  - Each claims "today's nineteen", and none of them is true of her two files, which set a whole
+    lateen.
+  - I resolved it in the merge as §18.3's rule has it: each ranges over `NO_WHOLE_LATEEN`, its
+    docstring saying so, old beside new. The merge's message says so.
+- **On the merged tree,** before the re-pin:
+  - `tests/test_lateen_whole.py`, `tests/test_boat_towed.py`, `tests/test_yard_level.py`,
+    `tests/test_tartane.py` and `tests/test_probes_90.py`, with `--slow`: 886 passed and 1 failed,
+    the tréou case nudge 141 names;
+  - the generator gave all twenty-one files byte for byte.
+
+### 30.2 Her tréou case re-pinned
+
+`test_set_the_treou_takes_her_great_lateen_in_first_and_she_never_stands_under_both[tartane.yaml]`,
+measured on her branch after the merge, on the test's own road (seed 7, 15 kn, by the wind at
+292.5, `set plain sail` and 600 s).
+
+| | Old (her watch alone) | New (the whole party, b830cb46) |
+|---|---|---|
+| Her great lateen at 600 s | still going up | set |
+| `set the treou` | its setting countermanded at 1 s ("Belayed setting the mainsail; the mainsail left furled."), the tréou swayed up at once, set at 138 s | the mainsail brailed up first ("taken in first, for the treou does not stand with it"), in at 139 s; the tréou swayed up then, set at 277 s |
+| `set the mainsail` after it: the tréou in, the mainsail set | 92 s, 232 s | 92 s, **149 s** |
+| Seconds under both | 0 | 0 |
+
+The guarda-costa's case is unmoved, and the trader's lines now run as hers do. The engine's report
+0ce3ab69 gave the same figures, in scratch.
+
+### 30.3 Truth 7-687 (T-7)
+
+Her great lateen's set is all hands' work where the watch on deck cannot man its whole party: the
+lead's nudges 108 and 113, built in b830cb46.
+- **The road** is the engine's whole-party test's, on her two files: seed 7, the trader off the
+  Lizard. All hands set plain sail, the mainsail is taken in, the hands are piped down, then `set
+  the mainsail`.
+- **It is run** for each watch, by night (02:00) and by day (14:00).
+
+| File | Her watch on deck | Said | The mainsail set |
+|---|---|---|---|
+| the trader | 3 to 5 | "All hands! (to set the mainsail)", then "Piped down; the <watch> watch has the deck." | 56 to 60 s |
+| the guarda-costa | 14 to 18 | nothing | 47 to 48 s |
+
+- **Pinned** in `tests/test_tartane.py` (eight cases), with the times in a band five seconds
+  either way (`GREAT_SAIL_SET_S`).
+- **Her design's T-7** says it, measured.
+
+### 30.4 Item 2: never left where no order she is told serves her
+
+**The road** is nudge 123's, the engine's own for its words of the way out (seed 7, the trader
+off the Lizard, the wind westerly):
+- all hands set plain sail on her course 68 degrees off: 202 on the starboard tack, 338 on the
+  larboard;
+- `trim sails`, then piped down to her watch;
+- `heave to`, 900 s.
+
+It was run on both files: by night and by day, each watch, both tacks, and 6, 8, 10, 12, 15, 20,
+25, 30 and 35 kn, 144 runs.
+- **Where it fails, or she is hove to no longer,** the order its line names is given as typed,
+  and 900 s more.
+- **Where she holds,** `fill away` at 900 s.
+- **The cast's road,** the same 144: hove to 600 s, sternway put on her as the engine's cast guard
+  puts it, `fill away`, 900 s. Where the cast gives up, 900 s more with no order.
+- **Served:** under way for the last 60 s, 45 to 120 degrees off, with headway of at least 1.5 kn
+  or 80 per cent of her way before the heave-to, whichever is less. In 6 kn she makes 1.35 to 1.44
+  kn.
+- **The probe's first bar** was 1.5 kn flat. It marked her light-air runs unserved, at 1.4 kn and
+  her own speed, and it stopped at "no longer" instead of reading her after it. Those 18 runs were
+  run again with the bar above; no run it served moves.
+
+| What her heave-to came to | Runs | What she is told | Served |
+|---|---|---|---|
+| hove to, held: 59 to 83 degrees off, 0.6 kn of sternway to 1.5 kn of way; never abaft the beam | 120 | nothing more; `fill away` given | **120**: 20 cast, 19 drew, and 1 gave up and was steady on her course by herself 197 s after it |
+| failed at 600 s, 25 to 35 kn: "Could not heave to: ... 'Wear ship' fills her on the other tack, and she stands on" | 14 | `wear ship` | **14**: 66.1 to 67.5 degrees off at 5.2 to 7.3 kn |
+| "She forereaches at two knots ...: hove to no longer. The helm keeps her full and by." | 10 | no order | **none** |
+
+| The cast's road | Runs | Served |
+|---|---|---|
+| hove to at 600 s, and `fill away` with sternway on her | 121 | **121**: 83 cast. 2 gave up, "She will not cast; draw the jib and trim the mizen as she lies.", the trader in 30 kn by day with the larboard watch on deck; each was steady on her course by herself 192 and 196 s after it, at 7.0 and 6.9 kn |
+| not hove to at 600 s | 23 | the runs of the first table that failed or forereach, read there |
+
+**The old fault is gone on her files.** By night, on 2dda766's engine, the guarda-costa was said
+hove to while she lay abaft the beam with sternway, silent for an hour (§26.7). Held here, every
+run lies to.
+
+**The ten forereaching runs: left, the engine's to mend.**
+- **The runs:** in 35 kn, six of the trader's eight and three of the guarda-costa's eight; in 30
+  kn, one of the guarda-costa's, by night with the larboard watch.
+- **What is said:** she is hove to, then "She forereaches at two knots, the wind on the starboard
+  bow: hove to no longer. The helm keeps her full and by." It names no order, as the engine
+  intends for a forereaching hull.
+- **How she lies:** 60 to 68 degrees off at 1.45 to 1.5 kn, steady for fifteen minutes and more.
+  The line was said when she made 1.8 to 2.3 kn, and she slowed to 1.5 within three minutes
+  after it.
+  Her topsail and tréou yards are still where the heave-to braced them: `trim sails` there says
+  "Braced two yards to the wind". She is hove to in all but name.
+- **What each order does, in a fresh world from that line** (the trader in 35 kn, the guarda-costa
+  in 35 and in 30):
+  - nothing: she lies so, at 1.5 kn;
+  - `fill away`: refused, "Order not carried out ('fill away'): She is not hove to.";
+  - `full and by`: "Helm ordered: keep her full and by.", and nothing changes;
+  - `trim sails`: braced and trimmed, 6.5 to 7.6 kn within three minutes;
+  - `brace sharp up` (the trader): 6.0 kn.
+- **So she is told no order that serves her,** and the one a seaman would reach for, `fill away`,
+  is refused. By the nudge's rule that state is the engine's to mend before her file joins. I
+  report it, and I have built nothing round it.
+- **Its cause, as I read it, not built:** in 35 kn her way hove to is about the forereaching mark
+  itself (`way_off_kn`, 1.5 kn). The heave-to calls her forereaching while her yards still lie
+  as it braced them, and says the helm keeps her on.
+- The list of four the lead names may already hold it: `wear ship` near the wind, and in irons
+  with no order named. This one is neither. It is by the wind, with way on her, said to be
+  sailing, and lying to.
+
+### 30.5 Her bad hand on the successor (nudge 121, item 4; nudge 132)
+
+The same 72 runs of §25.3's scan. Every run moved, by the successor's sheet pick, and nothing of
+her structure did.
+- **On the bad hand, trimmed** (32 runs: 28 winds from 8 to 35 kn, four of them on both tacks):
+  she holds her tack and the bad hand in every one, and `tack ship` is taken in every one. She
+  lies 63.9 to 69.1 degrees off at 2.28 to 7.58 kn. Old (§26.6): 72.7 to 78.1 at 2.46 to 8.10.
+- **On her own tack and good hand,** with 22 kn left out:
+  - the course's road is 6 to 12 per cent faster: 2.41 kn against 2.16 in 8 kn, 4.47 against
+    3.99 in 15, and 8.48 against 7.98 in 35;
+  - trimmed and full and by, she lies 67.0 to 70.0 degrees off at 4 to 12 per cent less way. Old:
+    75.0 to 83.5 degrees off.
+- **In 22 kn** the compass road no longer leaves her sheets flat.
+  - `tack ship`'s check passes there, 67.5 degrees off at 6.24 kn. Old: it failed, at 4.69 kn,
+    and kept full she luffed to 54.8 degrees at 4.01 (§25.1, the lead's carried fault 27).
+  - Not a pin: 7-689's 22-kn case is settled kept full (§26.5) and stands.
+
+### 30.6 Her boat's errand stood down
+
+The road of §26.3: at anchor in the Rade of Brest, `send the boat ashore`, belayed 5 s on, on both
+files.
+- **The belay's words,** as in §26.3: "Belayed sending the boat; the helm and the yards left as
+  they stand, the boat veered astern again on her painter."
+- **Her boat** is in tow 120 s on.
+- **Her dealings now say** "The boat was not sent away for the prices and what news there is: the
+  work to send her was belayed or could not be carried out; she is veered astern on her painter
+  again ...". Old (§26.3): "... she is at the booms. Send her again when you please."
+- So the towed boat's errand, stood down, is said and served truly: b830cb46's
+  `freesail/world/dealings.py`. Nothing of mine moved for it.
+
+### 30.7 The tests
+
+- **The fast tier on 1a91276,** in §13.3's six chunks, compared test by test with 5179e5d's
+  (§29.2):
+  - **10,202 tests: 10,193 passed, none failed, 9 skipped and xfailed.**
+  - 4 node ids left, all the engine's, in `tests/test_lateen_whole.py`:
+    - the whole-party test's two, renamed;
+    - the polacre's two hung tacks, moved to other seeds and winds.
+  - 272 came, and all pass:
+    - 262 in `tests/test_lateen_whole.py` and 2 in `tests/test_yard_level.py`, the engine's, among
+      them the three guards of §30.1 over the nineteen;
+    - 8 in `tests/test_tartane.py`, truth 7-687's.
+  - No test that passed on 5179e5d fails here.
+- **Truth 7-800's two cases** passed in the last chunk: 15.4 s and 16.1 s (20.5 s and 21.9 s on
+  5179e5d). **Truth 7-778's two cases** passed: 41.1 s and 0.29 s (55.5 s and 0.41 s).
+- **Her slow tier on 1a91276:** `tests/test_tartane.py` and `tests/test_probes_90.py` whole, and her
+  four anchorage cases, **160 passed**: §29's 152 and 7-687's eight.
+- **The probes of §30.4 and §30.5** ran on the merged tree, the engine's code as merged in 212874a.
+- **At this step's end, on 4fd1347** (1a91276 and a figure in the notes):
+  - `python tools/gen_ships.py <scratch>` gave all twenty-one files byte for byte as committed;
+  - ruff is clean;
+  - every file I touched is LF only;
+  - no line I added to a Python file is over 100 characters;
+  - no added line, and none of this section's commits' messages, names a model or its maker.
+
+### 30.8 What the owed list keeps, for her hash
+
+§29.3's, with these changes:
+- **done here:**
+  - the merge of the engine's successor;
+  - her tréou case re-pinned;
+  - 7-687 written;
+  - the bad-hand scan on the successor;
+  - her heave-to in a fresh breeze, by day and by night, run again (§30.4);
+  - her boat's errand stood down, read again (§30.6);
+- **the ten forereaching runs** (§30.4): the engine's to mend, before her file joins;
+- **the engine's next hash,** the lead's list of four on the heave-to's way out: then merged, and
+  §30.4's two roads run again on it;
+- **her primer's sentence on the way out,** once the lead has ruled the words (the successor's,
+  by how she lies: `wear ship`, `full and by`, `fill away`);
+- `u-ships` to 22 once the *Concepción* has joined;
+- 7-682 and 7-686 after A8;
+- the live look, with the owner;
+- the trunk merged in, the fast tier against its base, nudge 124's slow tests over every ship file
+  whole, and then her hash.
