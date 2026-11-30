@@ -1,0 +1,5 @@
+# three copies checked by hand: the change applied in a copy of 82053599 outside the checkout, a named test run alone twice with it (both must fail) and once without (it must pass); M081 by the test that starts the server, M009 and M054 by the slow tests a reader named | tree 82053599f235bc02b8d94ecf09f7160a232e3287 | written 2026-11-30 | 4-core container, Python 3.11.18
+id,test,with_change_1,with_change_2,without,verdict,summary
+M081,tests/test_known_truths.py::test_truth_7_611_the_maker_opens_the_file_it_checked_from_whatever_folder_it_was_started,1,1,0,caught,1 failed in 4.50s
+M009,tests/test_staying.py::test_a_sails_aback_line_waits_out_a_seas_period,1,1,0,caught,1 failed in 3.67s
+M054,tests/test_orders_places.py::test_the_deck_passes_among_the_officers_at_the_change_of_the_watch_by_the_bill,1,1,0,caught,1 failed in 5.79s

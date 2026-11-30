@@ -12,7 +12,7 @@ This report counts the tests and times them. It also tries them for luck, for or
 
 **Who read what.**
 - *Reader C/D* read the tests for the clock, luck and order: the 168 scan rows, truth 7-284's code, and the process-wide state (`readers/C-clock.md`).
-- *Reader E* read for tests that cannot fail (`readers/E-reading.md`), and then the trial's 26 survivors (`readers/E-survivors.md`).
+- *Reader E* read for tests that cannot fail (`readers/E-reading.md`), and then the trial's 28 survivors and the 12 copies lost under 5 s (`readers/E-survivors.md`).
 - *Reader F* read the truths' bands, digests and platform pins (`readers/F-pins.md`), and then the lead's items of 2026-11-29 (`readers/F2-lines-and-hulls.md`).
 - *The checking reader* compared this report's counts with the suite, by collecting it itself (10,358 tests with `--slow`, the same ids as the inventory; 9,664 without; shards 1 and 4 by `FREESAIL_SHARD`), and with every table. It found the following, all corrected before this report was sent:
   - three figures wrong: the skip marks' split, the split groups' mean number of shards, and the pytest-version shard moves;
@@ -25,10 +25,10 @@ None of the readers ran a test or changed a file. I ran every measurement myself
 
 ## The ten things that matter most
 
-1. **The fast tier takes 89 minutes here on 4 workers, and two thirds of that is 673 tests of 5 seconds or more.** They are over the tier's own threshold, and moving them to the slow tier would bring it to about 30 minutes (B; G step 3, line 1).
+1. **The fast tier takes 89 minutes here on 4 workers, and two thirds of that is 673 tests of 5 seconds or more.** They are over the tier's own threshold. Moving them to the slow tier would bring it to about 30 minutes, but would lose 12 of the 72 breakages the fast tier catches. A line at 60 s would lose about 3, and sharding the tier would lose none (B, E; G step 3, line 1).
 2. **No shard takes two hours. The run does, by queueing.** In 44 cloud runs the longest shard took 105 minutes, while a run's wall reached 177, with shards waiting up to 83 minutes for a machine (B).
 3. **Sharding by measured time, with each module-scoped world kept whole, would level the six shards at about 35 to 36 minutes each by the model,** against 35 to 59 minutes measured here today. That holds only if each shard runs its dearest tests first, which is not yet shown to be possible under xdist; without it the model gives 51 minutes. The key today is a test's name, which splits 81 of 97 shared worlds and builds them again: 1.2 core-hours a run (A, B; G step 2, lines 1 and 2).
-4. **Of 100 deliberate breakages of the game, the fast tier caught 74.** 9 more change nothing. That leaves 15 real gaps a player would see, and 2 unsure. Two of the gaps are caught only by slow tests (E).
+4. **Of 100 deliberate breakages of the game, the fast tier caught 72, each kill confirmed by a second run.** 9 more change nothing, so 72 of the 91 that can change anything were caught (79%). Of the 17 real gaps, 8 are ones a player would see and 9 are gaps of the tests alone; 2 more are unsure. Two of the gaps are caught only by slow tests, confirmed by a run. The first report's 74 counted three false kills by the timing truth 7-284 (E).
 5. **26 test loops can run for ever** if what they wait for never comes, and 9 socket reads wait with no timeout. Under four workers one such loop hangs the run until the cloud's six-hour limit, instead of failing (E; G step 2, line 9).
 6. **Two tests fail by a fifth of a second of real time:**
    - an MCP test fails 10 runs in 20 alone;
@@ -341,41 +341,61 @@ The sample is in `mutants.csv`, with each change's file, line, before and after.
 **The method.** Each copy was made in a scratch folder outside the checkout. The folder was checked to be the one the tests import, its file was changed, and the tests were run with `-x` (stop at the first failure) on 4 workers. Then the file was put back. The folder was deleted at the end. Two passes:
 
 1. *Cheap.* The fast-tier tests of the files that import the changed module, less the 3,586 fast tests that took a second or more, with a limit of 900 s each.
-2. *Fuller, for every copy that lived the first pass.* Exactly the tests that ran the changed line in a covered run of the whole fast tier (coverage's per-test record), dear ones included, in whatever file they are.
+2. *Fuller, for every copy that lived the first pass.* Exactly the tests that ran the changed line in a covered run of the whole fast tier (coverage's per-test record), dear ones included, in whatever file they are, with a limit of 900 s each.
+3. *Every kill confirmed* (`confirm.csv`, added after the lead's checker found three false kills). The killing test is run alone in the copy twice with the change, and both must fail, and once without it, when it must pass. A kill by a test known to fail by timing or order (truth 7-284, the two connector tests of C, the two picture tests of D) is not counted. The copy goes through pass 2 again with those five tests left out (`trial-pass2b.csv`).
+4. *By hand, where the passes could not decide.* The same confirmation, with a test a reader named (`byhand.csv`, `byhand-m075.csv`).
 
 **The result.** Of the 100 copies:
-- **74 were caught.**
-  - 35 in the cheap pass;
+- **72 were caught**, every one confirmed as above.
+  - 32 in the cheap pass, all by tests under 1 s;
   - 38 in the fuller pass;
-  - one (M081: the server's start-up banner made to crash) by hand. Truth 7-611 starts that server as a separate program and fails against it in 4 s. Coverage does not follow a separate program, so the fuller pass had marked the line "not reached". That limit of the method is named below.
-- **26 were not caught.** 13 lived the fuller pass, 11 were still undecided after 900 s, and 2 changed a line no fast test runs. A reader read all 26 (notes: `docs/dev/census/readers/E-survivors.md`):
+  - M081, by hand: the server's start-up line made to crash. Truth 7-611 starts that server as a separate program, which coverage does not follow, so the fuller pass had marked the line "not reached".
+  - M075, by hand: the anchor reading made never to say "aground". Truth 66 (`test_ground.py`, 12.5 s) catches it; the fuller pass ran out of its 900 s first.
+- **3 first counted as caught were not.** M023, M075 and M094 were "caught" in the cheap pass only by truth 7-284, the timing truth of C. Run alone against each change it passes every time. Run again with it left out, M023 and M094 lived and M075 was settled by hand (above). The first report's "74 caught" was wrong by these three; the lead's checker found them.
+- **28 were not caught.** A reader read all 28 (`readers/E-survivors.md`):
   - **9 cannot change what the game does.** For example, a guard its only caller already excludes, a tide height computed and never read, or a default every shipped captain file overrides.
-  - **15 are real gaps.** A player would see:
-    - powder of about 199.6 lb reported as "1 barrel below" where it is 2 (M066; no test reaches the line, fast or slow);
-    - a reef order's clash quoting "'1'" for "'1 reef'" (M018);
-    - a man collapsed from thirst still "fit" in his crew's record, and an existing wound overwritten as "sick" (M052);
-    - a garbled refusal when a model is refused an enemy captain's seat while the player's person is in a boat or ashore (M071);
-    - closed browser pages never forgotten by the game (M078);
-    - a director's high of exactly 12 hPa near the ship no longer doubted (M029);
-    - a picture of exactly 1,500,000 bytes refused (M080);
-    - a far prize sentenced one game minute late (M072);
-    - the fishing smack's hold reading dropping the catch exactly when there is one (M076);
-    - a studding sail stalled by up to a tenth keeping its full lift (M007);
-    - the tide's nodal correction wrong, badly so near node years (M012);
-    - a ship in dealings with the player let go one tick early (M057);
-    - a boat's manifest saying she stows 0.1 t instead of no cargo room (M001);
-    - two caught only by slow-tier tests, so that nothing in the fast tier stops them: sails going aback or filling a quarter-second late (M009, `test_staying.py`), and "Mr Pascoe, you have the deck" given to the first lieutenant (M054, `test_orders_places.py`).
+  - **17 are real gaps** in the fast tier. Two of them are caught by a slow test, confirmed by a run (`byhand.csv`): M009 by `test_staying.py`'s seas-period test, and M054 by `test_orders_places.py`'s change of the watch. The other 15 are caught by no test the trial ran.
+    - **8 that a player would see in play:**
+      - powder of about 199.6 lb reported as "1 barrel below" where it is 2 (M066);
+      - a reef order's clash quoting "'1'" for "'1 reef'" (M018);
+      - a man collapsed from thirst still "fit" in his crew's record, and an existing wound overwritten as "sick" (M052);
+      - a garbled refusal when a model is refused an enemy captain's seat while the player's person is in a boat or ashore (M071);
+      - closed browser pages never forgotten, so a model's picture request waits out its timeout instead of being told no page is open (M078);
+      - "Mr Pascoe, you have the deck" given to the first lieutenant (M054, slow tier only);
+      - the fishing smack's hold reading dropping the catch exactly when there is one (M076);
+      - "brace the fore yards up a point", with the yards exactly square on the larboard tack, bracing them the wrong way (M023).
+    - **9 that are gaps of the tests alone**, which a player would hardly ever meet (the reader's words in brackets):
+      - a far prize sentenced one game minute late (M072: "no player would notice");
+      - a ship he dealt with let go one tick early (M057: "in practice nothing");
+      - a picture of exactly 1,500,000 bytes refused (M080: "almost never");
+      - sails going aback a quarter-second late (M009: "almost nothing directly"; slow tier only);
+      - a director's high of exactly 12 hPa no longer doubted (M029);
+      - a studding sail stalled by up to a tenth keeping its full lift, up to about 10% too much pull (M007);
+      - the tide's nodal correction moved, so tides 1 to 4 minutes off in the shipped years, and badly wrong only in a scenario dated near 1811 (M012, borderline);
+      - a boat's manifest saying she stows 0.1 t instead of no cargo room (M001);
+      - a seated model's first exchange lost from a save made at tick 0 (M094).
   - **2 are unsure**, each likely caught by a slow-tier trial and by nothing in the fast tier:
     - a pilot's course taken back by the captain's hourly line (M035);
     - the captain's "land on the bow" sector shrunk from 45 degrees to 0.36 (M036).
 
-So **74 of the 100 were caught: 74 of the 91 that can change anything (81%)**, with 15 real gaps and 2 unsure. The tests caught most of what a broken game would show. The gaps cluster in three places: exact boundaries, words that are only partly checked, and the effects of a rare state. Each gap is listed in the reader's notes with the test that ought to have caught it.
+So **72 of the 100 were caught: 72 of the 91 that can change anything (79%)**, with 17 real gaps (8 a player would see) and 2 unsure.
+
+**Would the fast tier still catch them without its dear tests?** (G, step 3, line 1, `trial-under5.csv`.) Each of the 72 was run against only the fast tests under 5 s, with the five flaky tests left out:
+- **60 are still caught and 12 are lost.**
+  - The 32 of the cheap pass were caught by tests under 1 s, so all are kept.
+  - Of the 38 of the fuller pass, 28 are still caught; 5 lived and 5 are run by no test under 5 s.
+  - M081 and M075 are lost: their only catchers take 19.75 s and 12.5 s.
+- **What a player would see in the 12 lost:** {{LOST12}}
+- **With a higher line**, judged by the time of each lost copy's first killing test (an inference, not a run):
+  - a line at 20 s would keep 4 of the 12 (M030, M095, M081, M075) and lose 8;
+  - a line at 60 s would keep 9 and lose 3 (M086, M051, M048, caught by tests of 157 to 300 s).
 
 **What the trial cannot say.**
-- It ran the fast tier only, not the slow.
+- It ran the fast tier only, not the slow, except the two copies run by hand against slow tests.
 - It is a sample of 100 single changes, not a proof.
 - A line that runs only in a separate program shows as "not reached" (M081's case).
-- An undecided copy (900 s) may yet have been caught by a dearer test.
+- A pass that runs out of its 900 s leaves a copy undecided (M075's case, settled by hand).
+- The split of the 17 gaps into "a player would see" and "the tests alone" is a reader's judgement of how often each case comes up, not a measure.
 
 ## F. Pins that do not say why they hold
 
@@ -504,10 +524,13 @@ Each line gives the change, why, what it moves, and what it costs packages in fl
 
 These change tests, so each moves a verdict, a tier or a name. Each is the owner's to rule.
 
-1. **Move the fast tier's 673 tests over `SLOW_THRESHOLD_S` (5 s) to the slow tier**, or the 140 over 20 s at least.
-   - *Why:* they are 66% (or 43%) of the fast tier's time. The fast tier would fall from about 89 min to about 30 (or 50) here.
-   - *What it moves:* those tests' tier, and so the fast tier's coverage before a push.
-   - *Cost:* a package that relies on one of them must run `--slow` to see it.
+1. **Make the fast tier shorter, by one of three routes, each with its measured cost.** This is the proposal that most changes what "the fast tier whole" proves at every gate.
+   - *Why:* the fast tier is 89 min here and 2 h 8 min to 2 h 51 min in the cloud's "checks".
+   - *Route a: move the 673 tests of 5 s or more (`SLOW_THRESHOLD_S`) to the slow tier.* They are 66% of its time, so it falls to about 30 min here. **Cost, measured:** of the 72 changed copies the fast tier catches, the tests under 5 s still catch 60 and **lose 12** (E; `trial-under5.csv`). That is one breakage in six that a push would no longer see, among them the anchor reading never saying "aground", the dead not buried at the morning report, and the server crashing at start-up.
+   - *Route b: a higher line.* At 20 s, 140 tests move (43% of the time; about 51 min left), and by their first catchers 8 of the 12 are still lost. At 60 s, 35 tests move (27%; about 65 min left), and 3 are lost. These two are judged from the killing tests' times, not run.
+   - *Route c: keep every test and shard the fast tier* (step 2, line 15). It loses nothing, and costs runners, not coverage.
+   - *What it moves:* routes a and b move those tests' tier; route c moves no test.
+   - *Cost to packages in flight:* under a or b, a package that relies on a moved test must run `--slow` to see it.
 2. **Let the 68 truths that call another fast test stop re-running it.**
    - *Why:* about 1,000 s of the fast tier is the same work done twice.
    - *What it moves:* those truths become a reference to the test, or call a shared check.
@@ -529,7 +552,7 @@ These change tests, so each moves a verdict, a tier or a name. Each is the owner
 9. **Add a non-empty check before each loop of assertions over the game's output.** These are the 76 tests whose every assertion is inside such a loop, first the 20 listed in E.
    - *What it moves:* a test that passes on nothing today fails.
 10. **For each changed copy that lived in E's trial, add or sharpen the test named for it.**
-   - *What:* the 15 gaps of E's trial, each with the test the reader names. Among them: the thirst collapse's record (`test_health.py`), the closed page's removal (the server), the reef clash's words (`test_orders.py:631`), the barrel count of powder near a barrel, the boundaries at 12 hPa and 1,500,000 bytes, and the far prize's minute.
+   - *What:* the 17 gaps of E's trial (8 a player would see first), each with the test the reader names. Among them: the yards braced the wrong way from square (`test_gale.py`), the thirst collapse's record (`test_health.py`), the closed page's removal (the server), the reef clash's words (`test_orders.py:631`), the barrel count of powder near a barrel, the boundaries at 12 hPa and 1,500,000 bytes, and the far prize's minute.
    - *Also:* the fast tier ought to hold one test each for the two gaps the slow tier alone catches (M009, M054).
    - *What it moves:* new tests, and each may find the game wrong today.
 11. **Re-pin or source the four bands with neither a source nor a measure** (7b-127, 7-775, 7-306, 7-552), and narrow the strike's band of 7-133/161/183 to what she does.
@@ -560,7 +583,7 @@ These came after the census's tables closed, from the lead (2026-11-30). They ar
 - **The browser job's plans in the cloud.** Not timed beyond the job's wall (5 minutes median).
 - **The fast tier on the cloud's machines per test.** Only the slow shards' logs print durations (the slowest 40 over 20 s). The "checks" logs print none.
 - **The repeats of the 52 lesser clock candidates** were 6 idle and 4 loaded, not 20 and 10. The full count would have taken about five hours of this machine. The 12 prime candidates had the full count.
-- **The mutant trial** ran against the fast tier only; the slow tier was not run for any copy. 11 copies were undecided at 900 s and settled by reading, not by a run. Lines run only inside a child process escape its coverage map.
+- **The mutant trial** ran against the fast tier only, except two copies run by hand against the slow tests a reader named. Copies the passes left undecided at 900 s were settled by reading (9 of them), or by a run of a test a reader named (M075). The tier at a 20 s or 60 s line was judged from the killing tests' times, not run. Lines run only inside a child process escape its coverage map (M081's case).
 - **Section D's reversed run** was made with coverage on (see D), so a failure by timing there could not be told apart. None occurred.
 - **The pace tier** was run once (2 of 15 under the floor here: the gate's day with the region loaded at 493 ticks a second, and truth 7-159 at 433). It was not repeated: it is informative by design.
 - **Figures quoted from the docs and not re-measured**: package 69's Windows values, the band widths' recorded measures (F), and the lead's items of 2026-11-29 (truth 7-779's counts at their lines, 7-774's fog times, the take-up test's aground hulls). The readers confirmed each as recorded; none was re-run.
