@@ -160,6 +160,8 @@ Each was told to him when it was made and is in the records of its package. **On
 
 - Package 129 (merged at af670a32): joined on the lead's ruling over its reader's verdict of not passed, the one finding being in the report's words (its summary still tells the third build's account of what moves); the corrected report joined the same day at 5bfaefa3, and nothing of it is owed. In it, the lead's ruling that a ship drawn or placed lying in the port she sails from counts as at anchor and weighs within the hour, as on the trunk.
 
+- Package 90, fault 38's hash 48f52093: read and not passed on 30 November, and not merged (nudge 139): the berth's circle was read on a 15 m lattice and its rim not at all, so that 47 of 67 moved berths lacked the fathom somewhere and seven lacked her draught; the tests checked the berth with the function that chose it. The lead's rulings in it: a hull is moved only if she would take the ground at the mark, and her berth keeps the fathom, the circle read whole for both; a berth where she cannot anchor is no berth; and Lisbon's cutter, which drags two kilometres from a berth that floats her, is ruled on once a cutter anchored there by her own people has been ridden through the same tide.
+
 ## 8. Waiting on a decision of the owner's
 
 - (Settled 24 November: the line between milestone 8's two gates, and the crew's morale and skill; the proposal's decision 79.)
