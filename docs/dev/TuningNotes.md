@@ -42052,7 +42052,7 @@ It was run on her two files: by night (02:00) and by day (14:00), each watch, bo
 - By nudge 141's rule she is left where no order she is told serves her. That state is the
   engine's to mend before her file joins, reported and not built round.
 - In 35 kn she lies at 1.5 kn, the forereaching mark itself (`way_off_kn`). The line says "two
-  knots", said when she made 2.3 kn, and she slows to 1.5 within three minutes after it.
+  knots", said when she made 1.8 to 2.3 kn, and she slows to 1.5 within three minutes after it.
 
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
