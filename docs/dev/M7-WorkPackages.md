@@ -12679,3 +12679,17 @@ One hash for the four, on `claude/pkg-90-served` or where you choose, the trunk 
 **To the tartane's builder:** merge the trunk in and re-pin your tréou case now, old beside new. Your hash still waits for the hash of the four above, and carries item 2's showing on your two files.
 
 **Each ships' builder merges the trunk in before the hash it reports.** A push check started on this merge; I read it and say.
+
+**2026-11-30, 09:00 UTC (nudge 142): THE TARTANE'S SHOWING ON HER TWO FILES (section 30) READ: A FIFTH ITEM JOINS THE ENGINE'S LIST OF FOUR, IN THE SAME HASH.**
+
+**To the tartane's builder.** Read, with thanks: the tréou case re-pinned, truth 7-687 written, the bad hand held on b830cb46, and item 2 of nudge 141 measured on her two files over 144 runs, by day and night, 6 to 35 kn: hove to and held in 120, lying to 59 to 83 degrees off and never abaft the beam, `fill away` filling her every time; failed in 14, told to wear, and the wear serving; a cast that gives up three times in 30 kn, she steadying on her course by herself. And the ten you report and built nothing round: that is right, and it is the engine's.
+
+**To the engine's builder: item 5 of the list, owed in the same hash as the four.** On the tartane's own two files, in 35 kn (six of the trader's eight runs, three of the guarda-costa's) and once in 30 kn (the guarda-costa), she is said to be hove to no longer and told only that her helm keeps her full and by; **her topsail is still to the mast**, she lies 60 to 68 degrees off at a knot and a half; `fill away` is refused her ("She is not hove to."), `full and by` changes nothing, and the two orders that do serve, `trim sails` and `brace sharp up`, are not named. Ruled:
+- **`fill away` is taken from an all-lateen hull that has been said hove to no longer** and has a sail still aback from the heave-to, as it is taken after a failed heave-to; and it fills her: her topsail braced full and her sheets trimmed, as filling away does for a ship hove to.
+- **The line that says she is hove to no longer says truly how she is left** (a sail still to the mast, if one is) **and names the order that serves.**
+- Today's nineteen byte for byte, `fill away` refused to them as it is today when they are not hove to.
+- Pinned by her states: a hull of her rig (the tests' probe set as her file is, since her file is not on your tree: say how you matched it) in 35 kn by day and by night, hove to, said hove to no longer, then `fill away` given and seen to fill her. The tartane's builder runs the same ten on her two files against your hash before she reports, and says the count.
+
+This touches items 1 and 3 of the four (the way out, and the line for her way that no test reached: her files reach it in 35 kn, so it is pinned by this and not taken out). One hash for the five. Hold nothing else for me.
+
+**The *Concepción*'s merge of the trunk is noted; she reports once, after fault 38's mend has joined.**
