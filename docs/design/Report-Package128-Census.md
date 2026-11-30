@@ -385,7 +385,19 @@ So **72 of the 100 were caught: 72 of the 91 that can change anything (79%)**, w
   - The 32 of the cheap pass were caught by tests under 1 s, so all are kept.
   - Of the 38 of the fuller pass, 28 are still caught; 5 lived and 5 are run by no test under 5 s.
   - M081 and M075 are lost: their only catchers take 19.75 s and 12.5 s.
-- **What a player would see in the 12 lost:** {{LOST12}}
+- **What a player would see in the 12 lost:** all would be seen in play (a reader's reading of the code, `readers/E-survivors.md`, fourth batch):
+  - the director's word to the prize court lands on the wrong prize (M030, truth 7-363, 9.8 s);
+  - after a wreck is cleared the captain keeps a set sail on his list to set again, and the game errs if one is gone (M043, truth 7-776, 45 s);
+  - the game errs when the glass is turned on a far fishing vessel working her gear (M086, truth 7-621, 157 s);
+  - a save taken while the player visits another ship fails to load or replays wrongly (M091, 59 s);
+  - a save with a model seated on a far ship fails to load (M095, 18 s);
+  - after a load every seated station has lost its record of what it said (M093, 31 s);
+  - the dead are buried in the middle of an action, and the captain's own order to bury them is refused at quarters (M051, 209 s);
+  - a King's captain takes an unknown stranger for a friend without the private signal (M033, 24 s);
+  - the player's own person dies unseated and is never told (M048, 300 s);
+  - a rules-run merchant in port never makes ready for sea (M042, 26 s);
+  - the server crashes at start (M081, 20 s);
+  - the anchor reading says "at the bows" with the ship aground (M075, 12.5 s).
 - **With a higher line**, judged by the time of each lost copy's first killing test (an inference, not a run):
   - a line at 20 s would keep 4 of the 12 (M030, M095, M081, M075) and lose 8;
   - a line at 60 s would keep 9 and lose 3 (M086, M051, M048, caught by tests of 157 to 300 s).
