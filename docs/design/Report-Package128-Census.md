@@ -1,6 +1,6 @@
 # Package 128, step 1: a census of the test suite
 
-This report counts the tests and times them. It also tries them for luck, for order and for the faults they would miss. It changes nothing. No test, no game file and no workflow was touched. Every figure here comes from a run or a reading that a later step can repeat with `tools/test_census.py`; the tables behind it are in `docs/dev/census/`.
+This report counts the tests and times them. It also tries them for luck, for order and for the faults they would miss. It changes nothing. No test, no game file and no workflow was touched. Every figure here comes from a run or a reading that a later step can repeat with `tools/test_census.py`. The tables behind it are in `docs/dev/census/`, and the whole runs' walls and counts are in `runs.csv`.
 
 ## What was measured, on what
 
@@ -14,7 +14,12 @@ This report counts the tests and times them. It also tries them for luck, for or
 - *Reader C/D* read the tests for the clock, luck and order: the 168 scan rows, truth 7-284's code, and the process-wide state (`readers/C-clock.md`).
 - *Reader E* read for tests that cannot fail (`readers/E-reading.md`), and then the trial's 26 survivors (`readers/E-survivors.md`).
 - *Reader F* read the truths' bands, digests and platform pins (`readers/F-pins.md`), and then the lead's items of 2026-11-29 (`readers/F2-lines-and-hulls.md`).
-- *The checking reader* compared this report's counts with the suite and the tables (the end of this report).
+- *The checking reader* compared this report's counts with the suite, by collecting it itself (10,358 tests with `--slow`, the same ids as the inventory; 9,664 without; shards 1 and 4 by `FREESAIL_SHARD`), and with every table. It found the following, all corrected before this report was sent:
+  - three figures wrong: the skip marks' split, the split groups' mean number of shards, and the pytest-version shard moves;
+  - one unit wrong (core-hours);
+  - two paths or sources missing;
+  - several walls and counts with no table behind them, now in `runs.csv`.
+  Its notes are kept with the readers' notes.
 
 None of the readers ran a test or changed a file. I ran every measurement myself.
 
@@ -22,7 +27,7 @@ None of the readers ran a test or changed a file. I ran every measurement myself
 
 1. **The fast tier takes 89 minutes here on 4 workers, and two thirds of that is 673 tests of 5 seconds or more.** They are over the tier's own threshold, and moving them to the slow tier would bring it to about 30 minutes (B; G step 3, line 1).
 2. **No shard takes two hours. The run does, by queueing.** In 44 cloud runs the longest shard took 105 minutes, while a run's wall reached 177, with shards waiting up to 83 minutes for a machine (B).
-3. **Sharding by measured time, with each module-scoped world kept whole, would level the six shards at about 35 minutes each,** against 35 to 59 minutes measured here today. The key today is a test's name, which splits 81 of 97 shared worlds and builds them again: 1.2 machine-hours a run (A, B; G step 2, lines 1 and 2).
+3. **Sharding by measured time, with each module-scoped world kept whole, would level the six shards at about 35 minutes each,** against 35 to 59 minutes measured here today. The key today is a test's name, which splits 81 of 97 shared worlds and builds them again: 1.2 core-hours a run (A, B; G step 2, lines 1 and 2).
 4. **Of 100 deliberate breakages of the game, the fast tier caught 74.** 9 more change nothing. That leaves 15 real gaps a player would see, and 2 unsure. Two of the gaps are caught only by slow tests (E).
 5. **27 test loops can run for ever** if what they wait for never comes. Under four workers one such loop hangs the run until the cloud's six-hour limit, instead of failing (E; G step 2, line 9).
 6. **Two tests fail by a fifth of a second of real time:**
@@ -32,7 +37,7 @@ None of the readers ran a test or changed a file. I ran every measurement myself
    Both expect a wait of 0.3 s to read as "0 seconds" (C).
 7. **Truth 7-284 fails 1 run in 50 idle, 3 in 50 loaded, 5 in 20 beside a busy thread,** by timing two windows of 60 ms one after the other. It is not luck in the game. It is the measurement (C).
 8. **16 tests run in no cloud job,** because no shard installs a browser: the harbour's in-browser tests, truth 7-448, `test_pictures.py`. **The slow tier has never run on Windows,** so package 69's five Windows pins are a month stale (A, F).
-9. **One hidden order-and-clock dependence was found:** `test_pictures.py`'s two tests share a game whose clock runs in real seconds. Run the other way round, the first fails 2 times in 3. Each of the 198 files alone, and the tier reversed, found nothing else (D).
+9. **One hidden order-and-clock dependence was found:** `test_pictures.py`'s two tests share a game whose clock runs in real seconds. Run the other way round, the first fails 3 tries in 4. Each of the 198 files alone, and the tier reversed, found nothing else (D).
 10. **67 of 252 measurable bands in the truths are wide** (more than half their centre). 4 of those read have neither a source nor a measure. Truths 77 and 78 still pin digests against decision 26. Truth 7-778, found red by this census on the newer Linux and on Windows, is since mended on the trunk at `738eb939` (F).
 
 ## A. The inventory
@@ -41,7 +46,7 @@ None of the readers ran a test or changed a file. I ran every measurement myself
 
 | tier | tests | what it is |
 |---|---|---|
-| fast | 9,663 | the default run, `pytest` with no flag |
+| fast | 9,663 | the fast tier, run by `pytest` with no flag (which also collects one browser plan: 9,664) |
 | slow | 667 | added by `--slow`: the module-scoped days and passages (`DAY_FIXTURES`) and the named `SLOW_TESTS` |
 | pace | 15 | ticks a second against a floor: the cloud's "informative" pace job |
 | browser | 13 | the browser plans of `tests/test_browser_probe.py`: the cloud's browser job |
@@ -59,11 +64,11 @@ One browser plan is in the fast tier. So the fast tier's own footer says "694 sl
 Each shard was collected by pytest itself with `FREESAIL_SHARD` set. Every test fell where the table says, and none fell in no shard (`inventory --verify-shards`).
 
 **Two faults of the shard key:**
-- *Groups are split.* The shard filter in `tests/conftest.py` runs before the groups are made, so the key is the test's id and never its group. 81 of the 97 groups are split across shards, over 3.3 shards on average. Each piece builds the group's world again. The extra builds cost 4,166 seconds of machine time per whole-suite run, 1.2 core-hours. The dearest case is `gate_5c_cruise`, a world of 666 seconds built in 5 shards.
-- *A test's shard moves with pytest's version.* On Python 3.13 with pytest 9.1.1 the same 10,358 tests were collected. 24 of them, those whose parameters are long strings, were spelt differently, and 20 of those fell in another shard.
+- *Groups are split.* The shard filter in `tests/conftest.py` runs before the groups are made, so the key is the test's id and never its group. 81 of the 97 groups are split across shards, over 3.7 shards each on average. Each piece builds the group's world again. The extra builds cost 4,166 seconds of test time (core time) per whole-suite run, 1.2 core-hours. The dearest case is `gate_5c_cruise`, a world of 666 seconds built in 5 shards.
+- *A test's shard moves with pytest's version.* On Python 3.13 with pytest 9.1.1 the same 10,358 tests were collected (a second inventory, not published: only its differences are, in `inventory-ids-by-pytest-version.csv`). 24 of them, those whose parameters are long strings, were spelt differently, and 13 of those fall in another shard.
 
 **Skips and expected failures.**
-- 1,360 tests carry a skip mark. 1,355 skip when Node is not installed, and 5 when the machine is Windows ("the trial's launcher is bash").
+- 1,360 tests carry a skip mark. 1,357 skip when Node is not installed (two of them carry the mark twice), and 3 when the machine is Windows ("the trial's launcher is bash").
 - 12 carry a strict expected failure (`xfail(strict=True)`). Every reason is written, all twelve still fail as expected, and none now passes. Each is an owner's ruling or a lead's note on a truth not yet met: truths 3, 11, 18, 24, 26, 28 and 31, truth 7b-100 (old), the frigate backing and filling, the schooner's two studding sails, and an empty reply at an urgent event.
 - *Here*, only 8 tests skip by themselves. They are the hull tests that read the git history, and this container's clone is shallow.
 
@@ -71,13 +76,13 @@ Each shard was collected by pytest itself with `FREESAIL_SHARD` set. Every test 
 
 | test | here | cloud "whole suite" (ubuntu-24.04) | cloud "checks" (ubuntu-latest, windows-latest) | the release |
 |---|---|---|---|---|
-| Node tests (1,355) | run | run | run on both | run |
-| bash launcher (5) | run | run | skipped on Windows | run |
+| Node tests (1,357) | run | run | run on both | run |
+| bash launcher (3) | run | run | skipped on Windows | run |
 | git history (8) | skipped (shallow clone) | skipped (shallow) | skipped (shallow) | skipped (shallow) |
 | the harbour's 13 in-browser tests, truth 7-448, `test_pictures.py`'s 2 (16 in all) | run (Chromium here) | **skipped**: the shard jobs install no browser | skipped | skipped |
 | the 12 browser plans | run | the browser job only (they skip in the shards) | not run | skipped (no browser) |
 | pace tier | run (2 of 15 fail the floor here) | the pace job, informative | not run | not run |
-| slow tier on Windows | not run | never: none of 198 runs had a Windows job | the fast tier only | read only |
+| slow tier on Windows | not run | never: none of the 198 runs to date had a Windows job (reader F, from every run's jobs) | the fast tier only | read only |
 
 The cloud skips about 36 tests a run against the 8 skipped here. The logs print only the count, but the difference is accounted for. A run here with the browser hidden (`PLAYWRIGHT_BROWSERS_PATH` pointed at nothing) skipped exactly 28 tests by name, all for "no browser for Playwright": the 16 tests above and the 12 browser plans. 8 + 16 + 12 = 36. Section G proposes printing the names in the cloud (`-rs`).
 
@@ -231,7 +236,7 @@ Each pair was run in one process, without workers, first in one order and then i
 | truth 7-806 (`test_downloads.py`) and the console's seat hook (`test_seat_hook.py`): this week's case, mended at `23b5f06` | passed | passed |
 | `test_knowledge.py`: the officer's call, then the boat's report at the quay (the `STATION_ACTORS` suspect) | passed | passed |
 | truth 7-800, then all of `test_chart.py` (the chart caches) | passed | passed |
-| `test_pictures.py`'s two tests, which share one live game whose clock runs in real seconds | passed | **failed 2 runs of 3** |
+| `test_pictures.py`'s two tests, which share one live game whose clock runs in real seconds | passed | **failed 3 tries of 4** |
 
 The last is a real dependence, of order and clock together:
 - *What fails.* The door's test, run second, finds the chart "put back at Forenoon watch (08:12)" where it expects 08:11. The first test's real seconds have moved the shared game's clock past the minute.
@@ -262,7 +267,7 @@ The reading covered all of `tests/`, by syntax-tree scripts and by eye (the scri
 
 **Assertions that cannot fail:**
 - `test_longitude.py:587`. It ends `… == … or True`.
-- `test_captain_trials.py:296`. `assert len(w.log.digest()) >= 16`: a digest is always that long.
+- `test_captain_trials.py:296`. `assert len(w.log.digest()) >= 16`: a digest is always that long (found by reader F, `readers/F-pins.md`).
 
 **A failure swallowed:**
 - `test_chart.py:2785`. A port's track word that will not parse is dropped (`except ValueError: continue`), so a misspelt mark removes its legs from the check unseen.
@@ -278,7 +283,7 @@ The reading covered all of `tests/`, by syntax-tree scripts and by eye (the scri
   - `test_tide.py:1218`'s grid;
   - truth 7-607's saves folder.
 
-  The list with lines is in `docs/dev/census/E-reading.md`.
+  The list with lines is in `docs/dev/census/readers/E-reading.md`.
 
 **Loops that wait for a state with no bound.**
 - *How many.* The scan found 32. Of those, **23 can truly run for ever** if the awaited thing never comes; 9 are bounded in their body or walk a finite structure. The reader found 7 more that the scan missed: 4 sure and 3 of low risk. That is 27 sure in all.
@@ -439,7 +444,7 @@ Each line gives the change, why, what it moves, and what it costs packages in fl
    - *What it moves:* the order only.
    - *Cost:* none.
 5. **Make the shard key independent of pytest's version.** Key on the function's name plus a hash of the parameter set, not on pytest's spelling of the id; or pin pytest in `pyproject.toml`.
-   - *Why:* 20 tests change shard between pytest 9.1.1 and 9.2.0.
+   - *Why:* 13 tests change shard between pytest 9.1.1 and 9.2.0.
    - *What it moves:* nothing today.
    - *Cost:* none.
 6. **Print the skipped tests' names in the cloud's logs** (`-rs` in `whole-suite.yml` and `ci.yml`).
@@ -496,7 +501,7 @@ These change tests, so each moves a verdict, a tier or a name. Each is the owner
 6. **Bound the 27 loops that can run for ever** (`for _ in range(N)` with a failure after).
    - *Why:* a game that never brings the awaited state hangs the run instead of failing it.
    - *What it moves:* nothing while the game is right.
-7. **Give `test_pictures.py`'s two tests a game each, or a clock held still** (D): the door's test fails 2 runs in 3 when run after the bridge's.
+7. **Give `test_pictures.py`'s two tests a game each, or a clock held still** (D): the door's test fails 3 tries in 4 when run after the bridge's.
 8. **Mend the readings that cannot fail** (`test_longitude.py:587`'s `or True`, `test_captain_trials.py:296`). Make the two studding tests (`test_studding.py:252, 350`) assert the order's answer and its effect, and make `test_chart.py:2785` count the track words it drops.
    - *What it moves:* each may turn red if the game is wrong today.
 9. **Add a non-empty check before each loop of assertions over the game's output.** These are the 76 tests whose every assertion is inside such a loop, first the 20 listed in E.

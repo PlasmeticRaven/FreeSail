@@ -1,4 +1,4 @@
-# truth 7-284 run alone in its own process under four conditions: idle; beside four busy processes; beside a thread in the test's process spinning 60 ms and sleeping 60 ms (freesail_hog, readers' plugin); the same thread spinning without rest | tree 82053599f235bc02b8d94ecf09f7160a232e3287 | written 2026-11-29 07:5x UTC | 4-core container, Python 3.11.18
+# truth 7-284 run alone in its own process under four conditions: idle; beside four busy processes; beside a thread in the test's process spinning 60 ms and sleeping 60 ms (freesail_hog, readers' plugin); the same thread spinning without rest | tree 82053599f235bc02b8d94ecf09f7160a232e3287 | written 2026-11-29 08:05 UTC | 4-core container, Python 3.11.18
 condition,runs,failures
 idle,50,1
 four_busy_cores,50,3

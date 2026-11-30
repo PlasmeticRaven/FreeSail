@@ -4,7 +4,7 @@ These are the tables behind `docs/design/Report-Package128-Census.md`. Each is p
 
 **The tree measured.** In every table it is the trunk at `82053599`. A header that names another commit names the branch's head when the table was written. Those commits differ from `82053599` only in `tools/test_census.py` and these documents, never in `freesail/`, `tests/`, `data/` or `client/`.
 
-`<scratch>` in a header stands for a working folder outside the checkout. Every timed figure is on Python 3.11.18, pytest 9.2.0, with 4 workers on a 4-core container.
+`<scratch>` in a header stands for a working folder outside the checkout. Every timed figure is on Python 3.11.18, pytest 9.2.0, with 4 workers on a 4-core container. A header's "Python 3.13.18" names the Python that wrote the table, not the one that ran the tests.
 
 Every table but the hand-made ones below was written by `tools/test_census.py`. Its subcommands are named in brackets.
 
@@ -22,10 +22,11 @@ Every table but the hand-made ones below was written by `tools/test_census.py`. 
 | `scan.csv` | the reading scan: no assertion, waits with no bound, wall clocks, sleeps, ports (`scan`) |
 | `dup-fast.csv` | tests that call another file's test, with both sides' seconds (hand-made from the syntax tree and `times-fast.csv`) |
 | `repeat-prime.csv` | the 12 prime clock candidates, each run alone 20 times idle and 10 beside four busy cores (`repeat`) |
-| `repeat-rest-a.csv`, `repeat-rest-b.csv` | the other 56 candidates, 6 idle and 4 loaded (`repeat`) |
+| `repeat-rest-a.csv`, `repeat-rest-b.csv` | the other 52 candidates, 6 idle and 4 loaded (`repeat`) |
 | `repeat-7284.csv` | truth 7-284 under four conditions (a script around the readers' plugin) |
 | `order-alone.csv` | each test file alone, `-n 4` (`order --mode alone`) |
-| `order-reversed-*.csv` | the fast tier with its files in reversed order, in three parts plus one file, with coverage switched on (`order --mode reversed --part`) |
+| `order-reversed-*.csv` | the fast tier with its files in reversed order, in three parts, with coverage switched on (`order --mode reversed --part`); the one file the split left out, `test_magazine.py`, is in `runs.csv` |
 | `mutants.csv` | the 100 changed copies of the game, drawn with seed 128 before any test was read (`mutants`) |
-| `trial-pass1.csv`, `trial-pass2.csv` | the trial's two passes (`trial`; pass 2 with `--cover`) |
+| `trial-pass1.csv`, `trial-pass2.csv` | the trial's two passes (`trial`; pass 2 with `--cover`). In pass 1 the verdict "exit 2" is a copy caught: pytest stopped at its first failure (`-x` with workers ends "interrupted"), and the failing test is named; the tool has since written "killed" for it |
+| `runs.csv` | the whole runs made here and the cloud's runs read, with walls and results: the figures the report quotes that no other table holds |
 | `readers/` | the readers' notes for C and D, E (by reading, and the trial's survivors) and F |
