@@ -1,5 +1,7 @@
 # E: the survivors of pass 2
 
+> **Note by the census (2026-11-30).** The reader read the scratch tables under their working names: `trial.csv` and `trial2.csv` are published as `trial-pass1.csv` and `trial-pass2.csv`.
+
 Source: census/trial2.csv (46 lines, 44 data rows, when the read started and again at the end). Its header names commit 41c740a5; `git diff 82053599 41c740a5 -- freesail tests` is empty, so line numbers are trunk's. Each mutant's `before` text was checked against the file at its line and column (all 17 match).
 
 Read (17): not reached M010, M066, M081; lived M014, M018, M072, M039, M052, M029, M071, M078, M080, M084, M085, M032; timed out M013, M036.

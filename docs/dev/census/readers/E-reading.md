@@ -1,5 +1,7 @@
 # Package 128, section E by reading: what a reader found
 
+> **Corrected by the census (2026-11-30).** The loops the scan missed are 2 sure and 4 of low risk, as the list in section 2 shows, not "4 sure + 3 low" as the table below says. The lead's checker found one more, `tests/test_server.py:305`. The report counts 26 sure.
+
 Commit read: as checked out in /home/user/FreeSail (scan.csv names 82053599). Read only: nothing was run but
 grep/sed and small `python3 -I` syntax-tree scripts over tests/*.py. No pytest.
 Scripts and their raw outputs (for repeating): .../scratchpad/readers/E/
