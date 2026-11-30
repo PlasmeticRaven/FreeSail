@@ -699,8 +699,11 @@ def test_a_towed_boat_belayed_as_she_is_hauled_alongside_is_said_in_the_tows_wor
     out", of a boat never hoisted out, the runner naming the script's phase. Now in the tow's
     words (`SendBoatScript.left_words`), where the belay leaves her: veered astern again, in tow
     when her errand is stood down (nudge 107, item 5; "the boat hauling up alongside" before,
-    true of the moment of the order). A boat on the booms belayed as she is hoisted out is said
-    as before, and so is every committed file's boat."""
+    true of the moment of the order). Her errand stood down on the tick after (the lead's nudge
+    113, `Dealings._boat_kept`, kept each tick for a towed boat): in tow from that tick, and
+    said "she is veered astern on her painter again", where it said "she is at the booms" 55 s
+    on, served neither alongside nor in tow between. A boat on the booms belayed as she is
+    hoisted out is said as before, at the booms, and so is every committed file's boat."""
     said = {}
     for towed in (True, False):
         where = tmp_path / ("towed" if towed else "on-deck")
@@ -708,11 +711,18 @@ def test_a_towed_boat_belayed_as_she_is_hauled_alongside_is_said_in_the_tows_wor
         w = at_anchor_in(CARRICK_ROAD, ship=_probe(where, towed=towed))
         assert w.submit("send the boat ashore").kind == "order.accepted"
         w.run(5)
+        n0 = len(w.log.all())
         r = w.submit("belay that")
         assert r.kind == "work.belayed", r.text
         said[towed] = r.text
+        w.tick()
+        assert B.boats_in_tow_now(w) == ({"boat"} if towed else set())
         w.run(120)
         assert B.boats_in_tow_now(w) == ({"boat"} if towed else set())
+        (down,) = [e for e in w.log.all()[n0:] if e.kind == "boat.stood_down"]
+        where = "veered astern on her painter again" if towed else "at the booms"
+        assert f"; she is {where}. Send her again when you please." in down.text, down.text
+        assert (down.tick - w.log.all()[n0].tick == 1) is towed
     assert said == {
         True: "Belayed sending the boat; the helm and the yards left as they stand, the boat "
         "veered astern again on her painter.",
