@@ -103,6 +103,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "brig",
             "corvette-20",
             "frigate-36",
+            "hermaphrodite-brig",
             "merchant-brig",
             "privateer-schooner",
             "razee-44",
@@ -120,7 +121,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "le-palais": ((), ()),
     "lorient": (("frigate-36", "razee-44", "seventy-four", "sixty-four", "three-decker"), ()),
     "paimboeuf": (
-        ("brig", "corvette-20", "frigate-36", "merchant-brig"),
+        ("bilander", "brig", "corvette-20", "frigate-36", "merchant-brig"),
         ("razee-44", "seventy-four", "sixty-four", "three-decker"),
     ),
     "rochefort": (("razee-44", "seventy-four", "sixty-four", "three-decker"), ()),
@@ -176,7 +177,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 }
 # Over the 23 ports: today's fourteen hulls at the mark, moved and refused; and the
 # three-decker's, where her file is (the engine's list of nudge 128)
-BERTH_COUNTS = {"at the mark": 249, "moved": 67, "refused": 6}
+BERTH_COUNTS = {"at the mark": 247, "moved": 69, "refused": 6}
 THREE_DECKER_COUNTS = {"at the mark": 11, "moved": 8, "refused": 4}
 # The hull files by their draught, the least first (`test_the_truth_s_cases_are_the_rule_s` holds
 # it to their files): the least and the greatest at a mark are the truth's
@@ -329,7 +330,7 @@ def test_a_hull_that_floats_at_the_mark_is_laid_up_at_it_as_before():
 
 @pytest.mark.parametrize(
     ("words", "metres"),
-    [("frigate", 171), ("corvette", 154), ("seventy-four", 195), ("razee", 186)],
+    [("frigate", 172), ("corvette", 158), ("seventy-four", 194), ("razee", 187)],
 )
 def test_a_hull_that_would_touch_on_her_swing_is_laid_up_at_her_berth(words, metres):
     """At Carrick Road's mark the frigate's and the corvette's circles, and the ships of the
@@ -536,13 +537,91 @@ def _refusal(fig: regimes.BerthFigures, port) -> str:
     )
 
 
+# The tests' own reading of a circle (the lead's nudge 139, item 2), made another way than the
+# rule's (`regimes.least_over_circle`, every row and column of the chart's cells and the rim in
+# chords): by bearing and distance from its centre, rings every `OWN_STEP_M` out to the radius and
+# the radius itself, and on each a depth every `OWN_STEP_M` of arc, each by `Chart.depth_at`
+OWN_STEP_M = 3.0
+
+
+def _own_least(chart, centre, radius_m: float) -> float:
+    """The least depth at the datum the tests' own reading finds over the disc (inf where the
+    chart has none there)."""
+    least = math.inf
+    rings = [k * OWN_STEP_M for k in range(int(radius_m // OWN_STEP_M) + 1)] + [radius_m]
+    for rho in rings:
+        n = max(1, int(math.ceil(2.0 * math.pi * rho / OWN_STEP_M)))
+        for i in range(n):
+            a = 2.0 * math.pi * i / n
+            d = chart.depth_at(centre.advanced(rho * math.sin(a), rho * math.cos(a)))
+            if d is not None:
+                least = min(least, float(d))
+    return least
+
+
+def _own_radius(chart, tide, centre, fig) -> tuple[float, float, float]:
+    """(her circle's radius, the lowest of the tide, the highest) about `centre`."""
+    low, high = regimes.tide_span(tide, centre)
+    return regimes.swinging_circle_m(float(chart.depth_at(centre)), low, high, fig), low, high
+
+
+def _own_dangers(chart, centre, radius_m: float, low: float, need: float) -> list:
+    """The charted dangers the tests read within reach of the circle whose head leaves under
+    `need` over it at the lowest of the tide."""
+    out = []
+    for f in chart.dangers_about(centre, radius_m + 2000.0):
+        head = f.head_above_datum_m()
+        if head is None or low - head >= need:
+            continue
+        _, off = bearing_and_distance(centre, f.position)
+        if off <= radius_m + max(float(f.extent_m), units.CABLE):
+            out.append(f)
+    return out
+
+
+def _floats_by_own_reading(chart, tide, centre, fig, margin_m: float) -> bool:
+    r, low, _ = _own_radius(chart, tide, centre, fig)
+    need = fig.draught_m + margin_m
+    return _own_least(chart, centre, r) + low >= need and not _own_dangers(
+        chart, centre, r, low, need
+    )
+
+
+def _touches_by_own_reading(chart, tide, mark, fig) -> bool:
+    """The rule's place where she would touch on her circle at the mark, read by the tests: within
+    her circle by their own distance, and her draught short there by their own depth, or under a
+    danger's head."""
+    water, where = regimes.on_her_circle(chart, tide, mark, fig)
+    r, low, _ = _own_radius(chart, tide, mark, fig)
+    _, off = bearing_and_distance(mark, where)
+    under = _own_dangers(chart, mark, r, low, fig.draught_m)
+    d = chart.depth_at(where)
+    return water < 0.0 and (
+        any(f.position == where for f in under)
+        or (off <= r + 1.0 and d is not None and float(d) + low < fig.draught_m)
+    )
+
+
+def _anchorable(chart, tide, place, fig) -> bool:
+    from freesail.physics.anchor import SHORT_SCOPE_PER_DEPTH
+
+    _, high = regimes.tide_span(tide, place)
+    return fig.cable_m <= 0.0 or fig.cable_m >= SHORT_SCOPE_PER_DEPTH * (
+        float(chart.depth_at(place)) + high
+    )
+
+
+@pytest.mark.xdist_group("fault_38_berths")
 @pytest.mark.parametrize("port_id", sorted(REGION_PORTS))
 def test_the_berth_by_the_chart_alone_at_each_port_of_the_four_regions(port_id):
-    """Each hull laid up at the port by the world order (`regimes.laid_up_berth`, no tick): at
-    the mark where she floats on her circle there; else at her berth within a mile of it, a
-    fathom under her keel over her whole circle at the lowest of the tide; else refused in the
-    words (the lead's nudge 133). The port's moves and refusals are `REGION_PORTS`'."""
+    """Each hull laid up at the port by the world order (`regimes.laid_up_berth`, no tick), each
+    circle read by the tests' own reading, by bearing and distance (the lead's nudges 133 and 139):
+    at the mark where her circle there floats her draught; else at her berth within a mile, her
+    circle there keeping a fathom under her keel at the lowest of the tide and her cable reaching
+    it, the rule's place of touching at the mark read short by the tests; else refused in the
+    words. The port's moves and refusals are `REGION_PORTS`'."""
     world = SimpleNamespace(chart=load_chart("atlantic-east"), tide=load_tide())
+    chart, tide = world.chart, world.tide
     port = _port(port_id)
     mark = port.anchorage.position
     moved, refused = REGION_PORTS[port_id]
@@ -553,32 +632,214 @@ def test_the_berth_by_the_chart_alone_at_each_port_of_the_four_regions(port_id):
         place, why = regimes.laid_up_berth(world, ship_file, port)
         if stem in refused:
             assert place is None and why == _refusal(fig, port), (stem, why)
+            assert _touches_by_own_reading(chart, tide, mark, fig), stem
             continue
         assert why == "", (stem, why)
         if stem in moved:
-            assert not regimes.floats_on_her_circle(world.chart, world.tide, mark, fig), stem
             assert place is not mark, stem
+            assert _touches_by_own_reading(chart, tide, mark, fig), stem
             assert bearing_and_distance(mark, place)[1] <= regimes.BERTH_SEARCH_M, stem
-            assert regimes.floats_on_her_circle(
-                world.chart, world.tide, place, fig, regimes.BERTH_UNDER_KEEL_M
-            ), stem
+            assert _floats_by_own_reading(chart, tide, place, fig, regimes.BERTH_UNDER_KEEL_M), stem
+            assert _anchorable(chart, tide, place, fig), stem
         else:
             assert place is mark, (stem, bearing_and_distance(mark, place)[1])
+            assert _floats_by_own_reading(chart, tide, mark, fig, 0.0), stem
 
 
+@pytest.mark.xdist_group("fault_38_berths")
 def test_the_berth_counts_over_the_four_regions():
-    """So many hulls at the mark, so many moved and so many refused over the 23 ports (the
-    engine's list of nudge 128), the refusals by name in `REGION_PORTS`."""
+    """So many hulls at the mark, so many moved and so many refused over the 23 ports, counted by
+    calling the rule (`regimes.laid_up_berth`; the lead's nudge 139), and its moves and refusals
+    `REGION_PORTS`' by name."""
+    world = SimpleNamespace(chart=load_chart("atlantic-east"), tide=load_tide())
     counts = {"at the mark": 0, "moved": 0, "refused": 0}
-    for moved, refused in REGION_PORTS.values():
-        for stem in STEMS:
-            key = "refused" if stem in refused else "moved" if stem in moved else "at the mark"
-            counts[key] += 1
+    for port_id, (moved, refused) in REGION_PORTS.items():
+        port = _port(port_id)
+        got_moved, got_refused = set(), set()
+        for ship_file in RIGS:
+            place, _ = regimes.laid_up_berth(world, ship_file, port)
+            stem = Path(ship_file).stem
+            if place is None:
+                counts["refused"] += 1
+                got_refused.add(stem)
+            elif place is port.anchorage.position:
+                counts["at the mark"] += 1
+            else:
+                counts["moved"] += 1
+                got_moved.add(stem)
+        assert got_moved == set(moved) & set(STEMS), port_id
+        assert got_refused == set(refused) & set(STEMS), port_id
     want = dict(BERTH_COUNTS)
     if "three-decker" in STEMS:
         want = {k: v + THREE_DECKER_COUNTS[k] for k, v in want.items()}
     assert counts == want, counts
     assert sum(counts.values()) == len(REGION_PORTS) * len(STEMS)
+
+
+# The tests' own search for a nearer berth (the lead's nudge 139, item 2): places by bearing and
+# distance from the mark, rings every `OWN_SEARCH_M` and on each a place every `OWN_SEARCH_M` of
+# arc. The rule's berth is the nearest within `NEARER_BY_M` of any the search finds: the search's
+# own step and the rule's second grid's half diagonal (`regimes.BERTH_FINE_M`), the most either can
+# miss a place by (JUDGEMENT; the measure, the nearest the search finds beside the rule's, is in
+# `docs/dev/TuningNotes.md`, fault 38)
+OWN_SEARCH_M = 7.5
+NEARER_BY_M = OWN_SEARCH_M + regimes.BERTH_FINE_M / math.sqrt(2.0)
+# The search counts a place her berth only where the tests' own reading keeps the fathom with this
+# to spare: their reading reads a circle's least at most so much above the rule's whole reading,
+# for the chart's surface falls between two of its readings 3 m apart (JUDGEMENT: measured over the
+# 391 circles of every hull at the 23 ports' marks and berths, 0 to 5.9 cm above and never below;
+# Paimboeuf's corvette 450 m from the mark, 1.2 mm short of the fathom read whole and 2.7 mm over
+# it by the tests' reading, is the case that asks it)
+OWN_GRAIN_M = 0.1
+
+
+def _own_samples(chart, mark, reach_m: float):
+    """The chart's depth at each of the search's places out to `reach_m`: their offsets east and
+    north of the mark, their distance and their depth (NaN where the chart has none)."""
+    import numpy as np
+
+    east, north, depth = [0.0], [0.0], [chart.depth_at(mark)]
+    for k in range(1, int(reach_m // OWN_SEARCH_M) + 1):
+        rho = k * OWN_SEARCH_M
+        n = max(1, int(math.ceil(2.0 * math.pi * rho / OWN_SEARCH_M)))
+        for i in range(n):
+            a = 2.0 * math.pi * i / n
+            x, y = rho * math.sin(a), rho * math.cos(a)
+            east.append(x)
+            north.append(y)
+            depth.append(chart.depth_at(mark.advanced(x, y)))
+    d = np.array([np.nan if v is None else float(v) for v in depth])
+    x, y = np.array(east), np.array(north)
+    return x, y, np.hypot(x, y), d
+
+
+def _own_nearest_berth(chart, tide, mark, fig, within_m: float, samples):
+    """The nearest of the search's places within `within_m` of the mark that is her berth by the
+    tests' own reading (`_floats_by_own_reading`, a fathom and `OWN_GRAIN_M`, and her cable
+    reaching it), and the circles read; None where none is. A place whose circle holds another of
+    the search's places too shoal for her is passed over before her circle is read: that place is
+    the chart's own."""
+    import numpy as np
+
+    x, y, off, d = samples
+    need = fig.draught_m + regimes.BERTH_UNDER_KEEL_M
+    read = 0
+    for k in np.argsort(off, kind="stable"):
+        if off[k] > within_m:
+            break
+        if math.isnan(d[k]):
+            continue
+        place = mark.advanced(float(x[k]), float(y[k]))
+        r, low, _ = _own_radius(chart, tide, place, fig)
+        if d[k] + low < need or not _anchorable(chart, tide, place, fig):
+            continue
+        box = (np.abs(x - x[k]) <= r) & (np.abs(y - y[k]) <= r) & (d + low < need)
+        if np.any(np.hypot(x[box] - x[k], y[box] - y[k]) <= r):
+            continue
+        read += 1
+        if _floats_by_own_reading(
+            chart, tide, place, fig, regimes.BERTH_UNDER_KEEL_M + OWN_GRAIN_M
+        ):
+            return place, read
+    return None, read
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("port_id", sorted(p for p, (m, r) in REGION_PORTS.items() if m or r))
+def test_no_berth_is_nearer_than_the_rule_s_by_the_tests_own_search(port_id):
+    """Each hull the rule moves at the port, and each it refuses: the tests' own search, by bearing
+    and distance from the mark out to her berth (a mile where she is refused), finds no berth of
+    hers nearer than the rule's by more than `NEARER_BY_M` (the lead's nudge 139, item 2). A
+    search on the first grid alone (every 15 m, as 48f52093's) fails it at Dartmouth and Morlaix.
+    At Roscoff and Corunna the rule moves the three-decker alone, searched where her file is."""
+    chart, tide = load_chart("atlantic-east"), load_tide()
+    mark = _port(port_id).anchorage.position
+    moved, refused = REGION_PORTS[port_id]
+    hulls = [f for f in RIGS if Path(f).stem in set(moved) | set(refused)]
+    if not hulls:
+        assert set(moved) | set(refused) == {"three-decker"} and "three-decker" not in STEMS
+        return
+    figs = {f: regimes.figures_of_file(f) for f in hulls}
+    reach = regimes.BERTH_SEARCH_M + max(g.cable_m + g.length_m for g in figs.values())
+    samples = _own_samples(chart, mark, reach)
+    for ship_file, fig in figs.items():
+        berth = regimes.berth_for(chart, tide, mark, fig)
+        far = regimes.BERTH_SEARCH_M if berth is None else bearing_and_distance(mark, berth)[1]
+        found, _ = _own_nearest_berth(chart, tide, mark, fig, far - NEARER_BY_M, samples)
+        assert found is None, (
+            Path(ship_file).stem,
+            round(far, 1),
+            round(bearing_and_distance(mark, found)[1], 1),
+        )
+
+
+@pytest.mark.parametrize("words", ["razee", "sixty-four", "seventy-four"])
+def test_the_charted_dangers_keep_a_berth_off_them(words, monkeypatch):
+    """The lead's nudge 139, item 5: at Oporto the razee's, the 64's and the 74's berths are
+    where they are for the charted dangers (of every hull the rule moves there, theirs alone).
+    Their circles there reach none whose head leaves less than a fathom under the keel; and with
+    the dangers taken from the chart, the rule lays each nearer (2.3, 2.4 and 5.3 m nearer, and
+    11, 27 and 34 m off her berth), where her circle reaches one. A rule that left the dangers
+    out passes none of them."""
+    chart, tide = load_chart("atlantic-east"), load_tide()
+    mark = _port("oporto").anchorage.position
+    fig = _figures(words)
+    berth = regimes.berth_for(chart, tide, mark, fig)
+    r, low, _ = _own_radius(chart, tide, berth, fig)
+    assert not _own_dangers(chart, berth, r, low, fig.draught_m + regimes.BERTH_UNDER_KEEL_M)
+    dangers = chart.dangers_about
+    monkeypatch.setattr(regimes, "_BERTHS", {})
+    monkeypatch.setattr(regimes, "_CIRCLES", {})
+    monkeypatch.setattr(chart, "dangers_about", lambda centre, reach_m: [])
+    blind = regimes.berth_for(chart, tide, mark, fig)
+    monkeypatch.setattr(chart, "dangers_about", dangers)
+    assert blind is not None and bearing_and_distance(blind, berth)[1] > 1.0
+    assert bearing_and_distance(mark, blind)[1] < bearing_and_distance(mark, berth)[1]
+    r, low, _ = _own_radius(chart, tide, blind, fig)
+    assert _own_dangers(chart, blind, r, low, fig.draught_m + regimes.BERTH_UNDER_KEEL_M)
+
+
+def test_a_berth_too_deep_for_her_cable_is_passed_over(monkeypatch):
+    """The lead's nudge 139, item 6, a made case: the razee at Falmouth with a cable of 90 m. Her
+    berth with her own cable lies in 29 m at the datum, more than a third of 90 m at the highest of
+    the tide; the search passes over it to the nearest place her cable reaches, where her circle
+    keeps the fathom, and with a cable of 10 m it finds none."""
+    from dataclasses import replace
+
+    chart, tide = load_chart("atlantic-east"), load_tide()
+    mark = _port("falmouth").anchorage.position
+    fig = _figures("razee")
+    deep = regimes.berth_for(chart, tide, mark, fig)
+    short = replace(fig, cable_m=90.0)
+    assert not _anchorable(chart, tide, deep, short)
+    berth = regimes.berth_for(chart, tide, mark, short)
+    assert berth is not None and bearing_and_distance(berth, deep)[1] > 1.0
+    assert _anchorable(chart, tide, berth, short)
+    assert _floats_by_own_reading(chart, tide, berth, short, regimes.BERTH_UNDER_KEEL_M)
+    assert regimes.berth_for(chart, tide, mark, replace(fig, cable_m=10.0)) is None
+
+
+def test_taken_up_with_no_berth_her_cable_reaches_she_is_laid_where_she_lies_and_told(
+    monkeypatch,
+):
+    """Item 6 at the take-up, a made case: the razee asleep at Carrick Road's mark, where she
+    would touch, and every place the search tries made too deep for her cable (her own place
+    she anchors in, as the take-up asks it). The search passes over every berth, and she is laid
+    where she lies with the take-up's line that no berth floats her (old: a berth found too deep
+    for her cable, and she laid where she lay with nothing said)."""
+    w, v, hull, me, port = _asleep_at("falmouth", "razee", "an anchorage")
+    assert not regimes.floats_on_her_circle(
+        w.chart, w.tide, port.anchorage.position, _figures("razee")
+    )
+    monkeypatch.setattr(regimes, "_too_deep_for_her_cable", lambda fig, depth_m: True)
+    monkeypatch.setattr(regimes, "_BERTHS", {})
+    n0 = len(list(hull.log))
+    _taken_up(w, hull, me, port)
+    said = [x.text for x in list(hull.log)[n0:] if x.kind in ("ship.berth", "ship.no_berth")]
+    assert said == [
+        "She is laid where she lies, and will take the ground as the tide falls: no berth floats "
+        f"her at low water as she swings within a mile of the mark of {port.anchorage.name}."
+    ], said
 
 
 def test_the_truth_s_cases_are_the_rule_s():
