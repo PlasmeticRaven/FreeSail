@@ -151,12 +151,12 @@ So the answer is a key by measured time, not by name, with each group kept whole
 
 ## C. Tests that depend on the clock or on luck
 
-**The candidates.** A scan for wall clocks, sleeps, ports, threads and browsers gave 168 rows (`scan.csv`), and a reader classified them. 15 are the pace tier, by design. That leaves 68 candidates outside it (`repeat-*.csv`):
+**The candidates.** A scan for wall clocks, sleeps, ports, threads and browsers gave 168 rows (`scan.csv`), and a reader classified them. 15 are the pace tier, by design. That leaves 64 candidates outside it (`repeat-*.csv`):
 - 14 assert on wall time;
 - the rest wait on a thread, a port, a subprocess or a browser with a timeout;
 - one waits on a websocket with no timeout at all (`test_server.py:742`).
 
-**Repeats.** Each candidate was run in a process of its own. The 12 prime candidates (those that assert on wall time, or whose margins a reader measured as thin) ran 20 times idle and 10 times beside four busy cores. The other 56 ran {{C_REST_TIMES}}. Failures counted:
+**Repeats.** Each candidate was run in a process of its own. The 12 prime candidates (those that assert on wall time, or whose margins a reader measured as thin) ran 20 times idle and 10 times beside four busy cores. The other 52 ran 6 times idle and 4 times loaded. Failures counted:
 
 | test | idle | four cores busy | why |
 |---|---|---|---|
@@ -164,7 +164,7 @@ So the answer is a key by measured time, not by name, with each group kept whole
 | `test_mcp_server.py::test_a_held_call_sends_progress_until_the_turn_opens` (slow) | 1 / 20 | **7 / 10** | the same rounding: the first progress note, due at about 0.4 s, must read "0 seconds so far" |
 | truth 7-284, the blend adds a membership (fast) | 0 / 20 (and 1 / 50) | 1 / 10 (and 3 / 50) | below |
 | the other 9 prime candidates | 0 / 20 | 0 / 10 | |
-{{C_REST_ROWS}}
+| the other 52 (the doors' threads, the live servers, the harbour's browser tests, the mcp helpers, the subprocess truths 7-600 to 7-613; `repeat-rest-*.csv`) | 0 / 6 each | 0 / 4 each | |
 
 The first of these, failing one run in two idle here, passed in every one of my whole-tier runs: there it runs beside three other workers and the machine's timing differs. Neither failure has been seen in the cloud's 44 runs. Both are timing, not luck: the margin is a fifth of a second of real time.
 
@@ -192,7 +192,7 @@ The first of these, failing one run in two idle here, passed in every one of my 
   - truth 7b-130 (the director's door) failed once in a builder's slow tier (`assert None == 3`);
   - the harbour's browser round trip (`…the_four_scenarios_round_trip`, a 60 s wait after a save) failed three times in four on a machine loaded to 12 to 19.
 
-  Here that round trip passed {{RT}}.
+  Here that round trip passed 6 runs of 6 idle and 4 of 4 beside four busy cores, taking 55 to 61 s idle and 71 to 76 s loaded. So it is close to its 60 s wait whenever the machine is busy.
 - *Checks.* The "checks" workflow (`ci.yml`) has been red on every run since run 1253 (2026-11-27 22:02, `93cf624c`), on truth 7-778 (see F) on ubuntu-26.04 and windows-2025. Two other failures appear in its last 100 runs: the tartane's bowsprit (run 1367) and the replay fingerprint on Windows (run 1337).
 
 **The game's own clock.** A reader found five places where the game itself reads real time. These are the clock threads of the two drivers, the 600-second unattended stand-down, the pace rule's line after 120 s held, the doors' long poll, and the MCP bridge's words. Any test that starts a driver (the live servers, `test_pictures.py`) ticks by real seconds.
@@ -490,7 +490,7 @@ These change tests, so each moves a verdict, a tier or a name. Each is the owner
 - **The slow tier on Windows, and the release workflow.** Read, not run: the brief forbids starting a workflow, and no Windows machine is here. Package 69's pins are therefore as recorded a month ago.
 - **The browser job's plans in the cloud.** Not timed beyond the job's wall (5 minutes median).
 - **The fast tier on the cloud's machines per test.** Only the slow shards' logs print durations (the slowest 40 over 20 s). The "checks" logs print none.
-- **The repeats of the 56 lesser clock candidates** were 6 idle and 4 loaded, not 20 and 10. The full count would have taken about five hours of this machine. The 12 prime candidates had the full count.
+- **The repeats of the 52 lesser clock candidates** were 6 idle and 4 loaded, not 20 and 10. The full count would have taken about five hours of this machine. The 12 prime candidates had the full count.
 - **The mutant trial** ran against the fast tier only; the slow tier was not run for any copy. 11 copies were undecided at 900 s and settled by reading, not by a run. Lines run only inside a child process escape its coverage map.
 - **Section D's reversed run** was made with coverage on (see D), so a failure by timing there could not be told apart. None occurred.
 - **The pace tier** was run once (2 of 15 under the floor here: the gate's day with the region loaded at 493 ticks a second, and truth 7-159 at 433). It was not repeated: it is informative by design.
