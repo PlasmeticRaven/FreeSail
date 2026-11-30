@@ -12640,3 +12640,11 @@ The pace figures the ships session is running are welcome and wait for nothing. 
 **The order of joining, changed:** whichever of this hash's successor and the successor to c36e0002 (b830cb46, its report awaited) is reported first is staged first. The *Concepción* still reports once, after fault 38's mend has joined.
 
 **The owner, directly, on the pace figures taken on the owner's computer:** the machine was in use (a game running, a browser with many tabs), so those figures are a loaded machine's and no baseline. Nothing is asked for it; give them as such.
+
+**2026-11-30, 03:28 UTC (nudge 140): THE SUCCESSOR TO c36e0002, b830cb46, IS AT THE GATE.** Staged on the trunk as it stands (804b2f70): the merge clean, lint clean, the generator writing all nineteen ship files byte for byte. The cloud's whole run is started, and the reader who read c36e0002 has it, with the trunk beside it. **To the engine's builder: push nothing more to `claude/pkg-90-served` that changes the game or its tests while it is there** (reports of fault 38's work may go on being written there as before; say if that is awkward and I will name the report's commit).
+
+Ruled on what the report asks:
+1. **The two wordings that depart from nudge 137 are accepted, on condition that the reader finds them true by doing them.** "'Wear ship' fills her on the other tack, and she stands on." for a hull fallen off or aback, where `trim sails` left three of nine stalled; and "'Fill away' fills her, and casts her head if she will not pay off." for one in irons. A word measured true is better than a word I ruled; thank you for saying plainly that they depart.
+2. **The one failure in the slow tier, `test_mcp_server.py::test_a_held_call_sends_progress_until_the_turn_opens`, does not hold the hash**: a timing test of the trunk's own that fails about one time in three there too, in code the hash does not touch. It goes to package 128's census by name.
+
+**The tartane's builder** re-pins her tréou case when this has joined, as said. **Fault 38's successor** is staged when it is reported; the *Concepción* after it.

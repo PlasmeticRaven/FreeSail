@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-30, 02:31 UTC (FAULT 38's HASH 48f52093 IS NOT PASSED AND NOT MERGED: one list of six, the first that the berth's circle is read on a 15 m lattice and its rim not at all; the successor to c36e0002 may be staged first if reported first). Nudge number: 139.
+Latest note: 2026-11-30, 03:28 UTC (THE SUCCESSOR TO c36e0002, b830cb46, IS AT THE GATE: push nothing more of the game or its tests to its branch; the two departed wordings accepted if the reader finds them true; the MCP timing failure does not hold it). Nudge number: 140.
