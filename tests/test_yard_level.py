@@ -948,6 +948,51 @@ def test_the_treou_set_twice_and_the_taking_in_belayed_says_its_belay_once(tmp_p
     assert not [i for i in runner.instances if i.subject_id == "main.treou"]
 
 
+@pytest.mark.parametrize(
+    ("before", "order", "done"),
+    [
+        (("set the treou", 0), "take in the treou and the jib", SailState.FURLED),
+        (
+            ("set the treou", 500, "take in the jib", 200, "set the mainsail", 20),
+            "set the treou and the jib",
+            SailState.SET,
+        ),
+    ],
+    ids=["a-set-countermanded", "a-taking-in-countermanded"],
+)
+def test_an_order_of_two_sails_counts_done_the_sail_its_countermand_leaves_as_ordered(
+    tmp_path, before, order, done
+):
+    """The reader's mutants on 06b65dd: the countermand's done state (furled for a
+    take-in or a furl, set for a set) lived again when changed, every pin as it was, since given
+    of one sail the order's line was the countermand's either way. Given of two, a sail its belay
+    leaves as the order would is done, and the order's answer says nothing of it: changed, the
+    answer went on "Not done: the main treou is already sent down." (`set the treou`, and at once
+    `take in the treou and the jib`: the tréou's set belayed before it began) and "Not done: the
+    main treou is already set." (`set the mainsail` given as the tréou is set, 20 s on `set the
+    treou and the jib`: its lowering belayed with it still set). The other sail is worked."""
+    world = _her_treou_world(tmp_path)
+    world.submit("set plain sail")
+    world.run(600)
+    if done is SailState.SET:
+        world.submit("take in the jib")
+        world.run(200)
+    for words, seconds in zip(before[::2], before[1::2], strict=True):
+        world.submit(words)
+        world.run(seconds)
+    sails = world.ship.sails
+    assert sails["main.treou"].state is done
+    n0 = len(world.log.all())
+    reply = world.submit(order)
+    assert reply.kind == "order.accepted" and reply.text == f"Order: {order}.", reply.text
+    world.run(400)
+    said = [e.text for e in world.log.all()[n0:] if "Not done" in e.text]
+    assert not said, said
+    assert sails["main.treou"].state is done
+    jib = sails["jib"].state
+    assert jib is (SailState.SET if done is SailState.SET else SailState.IN_THE_GEAR), jib
+
+
 @pytest.mark.parametrize("at", [20, 40], ids=["left-set", "in-its-gear"])
 def test_a_set_countermanding_the_taking_in_is_done_where_the_belay_leaves_it_set(tmp_path, at):
     """The lead's nudge 107, item 2 (the countermanded set's done state): `set the mainsail`
