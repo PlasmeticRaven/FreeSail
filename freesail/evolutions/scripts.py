@@ -3623,6 +3623,49 @@ def lateen_in_irons(ship: Ship) -> bool:
     return bool(ship.extra.get(LATEEN_IN_IRONS)) and ship.dyn.u < way_off
 
 
+# the mark of an all-lateen hull said hove to no longer with a sail still to the mast from her
+# heave-to, the tack she hove to on (the lead's nudge 142), which `fill away` takes from
+LATEEN_LEFT_ABACK = "lateen_left_aback"
+
+
+def lateen_left_aback(ship: Ship, sign: float) -> list[Sail]:
+    """The square sails an all-lateen hull's heave-to left to the mast for the tack `sign`, still
+    so: set on yards braced for the other tack (`_yards_aback_for`)."""
+    return [sl for y in _yards_aback_for(ship, sign) if (sl := ship.sail_of(y)) is not None]
+
+
+def lateen_fill_away_taken(ship: Ship) -> bool:
+    """Whether `fill away` is taken from an all-lateen hull that is not hove to: her heave-to left
+    her in irons (`lateen_in_irons`), or she was said hove to no longer with a sail still to the
+    mast from it, and it is so yet (the lead's nudge 142: as it is taken after a failed heave-to;
+    and it fills her, every yard aback braced full and her sheets trimmed, as for a ship hove
+    to). Every other ship as before: not hove to, refused."""
+    if lateen_in_irons(ship):
+        return True
+    sign = ship.extra.get(LATEEN_LEFT_ABACK)
+    return sign is not None and bool(lateen_left_aback(ship, float(sign)))
+
+
+def lateen_no_longer(ship: Ship, sign: float, off: float, far: float, way_off: float) -> str:
+    """The end of an all-lateen hull's line that she is hove to no longer, after "hove to no
+    longer" (the lead's nudges 141 and 142): with a sail still to the mast from her heave-to, that
+    she is left so and that `fill away`, taken from there (`LATEEN_LEFT_ABACK`), braces it full
+    and fills her; else the way out by her lie and her way (`lateen_way_out`), named where it is an
+    order and none where her watch's helm keeps her on her course."""
+    aback = lateen_left_aback(ship, sign)
+    if aback:
+        ship.extra.pop(LATEEN_IN_IRONS, None)
+        ship.extra[LATEEN_LEFT_ABACK] = sign
+        it = "it" if len(aback) == 1 else "them"
+        return (
+            f", {names_of_sails(ship, aback)} still to the mast. 'Fill away' braces {it} full and "
+            "fills her."
+        )
+    ship.extra.pop(LATEEN_LEFT_ABACK, None)
+    said = lateen_way_out(ship, off, far, way_off)
+    return "." if said == LATEEN_FULL_AND_BY else f". {said}."
+
+
 def all_lateen(ship: Ship) -> bool:
     """An all-lateen hull for her heave-to (the lead's nudge 132, item 3): a whole lateen set,
     and no square course in her plain sail (`Ship.yard_level` 0), read from her rig and not from
@@ -4126,11 +4169,12 @@ def _judge_lying_to(
     if info["abaft_s"] >= float(timing.get("abaft_s", 120.0)):
         rel = wind_rel(ship, wind)
         far = float(timing.get("far_points", 7.0)) * POINT
-        out = f" {lateen_way_out(ship, off, far, way_off)}." if lateen else ""
+        sign = float(info.get("sign", 1.0))
+        out = lateen_no_longer(ship, sign, off, far, way_off) if lateen else "."
         _hove_to_no_longer(
             ship,
             f"She has fallen off, the wind {units.wind_bearing_words(rel)}, and the helm and "
-            f"the sheets will not bring her to: hove to no longer.{out}",
+            f"the sheets will not bring her to: hove to no longer{out}",
             {
                 "tack": _tack_name(1.0 if rel > 0 else -1.0),
                 "hove_to": False,
@@ -4152,14 +4196,16 @@ def _judge_lying_to(
         rel = wind_rel(ship, wind)
         way = units.ms_to_knots(abs(dyn.u))
         how = "forereaches" if dyn.u > 0.0 else "drifts astern"
-        # forereaching, the watch's own helm keeps her full and by (`_hove_to_no_longer`), and no
-        # order is named beside it; in irons, or aback with sternway, the way out is
-        said = lateen_way_out(ship, off, float(timing.get("far_points", 7.0)) * POINT, way_off)
-        out = "" if said == LATEEN_FULL_AND_BY else f" {said}."
+        # with a sail still to the mast from her heave-to she is said so, and `fill away` named
+        # (nudge 142); else forereaching, the watch's own helm keeps her full and by
+        # (`_hove_to_no_longer`), and no order is named beside it; in irons, or aback with
+        # sternway, the way out is
+        far = float(timing.get("far_points", 7.0)) * POINT
+        out = lateen_no_longer(ship, float(info.get("sign", 1.0)), off, far, way_off)
         _hove_to_no_longer(
             ship,
             f"She {how} at {_knots(way)}, the wind {units.wind_bearing_words(rel)}: hove to no "
-            f"longer.{out}",
+            f"longer{out}",
             {"tack": _tack_name(1.0 if rel > 0 else -1.0), "hove_to": False, "why": how},
             forced,
         )
@@ -4672,6 +4718,7 @@ class HeaveToScript(Script):
             sheet = "sheet" if len(lateens) == 1 else "sheets"
             self.note(f"Trimmed {names_of_sails(self.ship, lateens)} {sheet} to the wind.")
         self.ship.extra.pop(LATEEN_IN_IRONS, None)  # a heave-to anew: the last one's mark gone
+        self.ship.extra.pop(LATEEN_LEFT_ABACK, None)
         self.info = {"yards": [y.id for y in self.yards], "sign": self.sign}
         if self.headsail is not None:
             self.info["headsail"] = self.headsail.id
@@ -4743,6 +4790,7 @@ class HeaveToScript(Script):
     def _hove_to(self) -> None:
         self.ship.extra["hove_to"] = self.info
         self.ship.extra.pop(LATEEN_IN_IRONS, None)
+        self.ship.extra.pop(LATEEN_LEFT_ABACK, None)
         self.finish()
 
     def remaining_s(self) -> float:
@@ -4903,9 +4951,10 @@ class FillAwayScript(Script):
         return held
 
     def check(self, words: dict[str, Any]) -> str | None:
-        # an all-lateen hull her heave-to left in irons is filled from where she lies (the lead's
-        # nudge 137); every other ship as before
-        if "hove_to" not in self.ship.extra and not lateen_in_irons(self.ship):
+        # an all-lateen hull her heave-to left in irons, or said hove to no longer with a sail
+        # still to the mast, is filled from where she lies (the lead's nudges 137 and 142); every
+        # other ship as before
+        if "hove_to" not in self.ship.extra and not lateen_fill_away_taken(self.ship):
             return "She is not hove to."
         return None
 
@@ -4978,6 +5027,7 @@ class FillAwayScript(Script):
 
     def begin(self, words: dict[str, Any]) -> None:
         self.ship.extra.pop(LATEEN_IN_IRONS, None)
+        self.ship.extra.pop(LATEEN_LEFT_ABACK, None)
         self.sign = 1.0 if self.ship.dyn.tack == "starboard" else -1.0
         if settees(self.ship) or whole_lateens(self.ship):  # package 90, A1b: a lateen too
             # package 75, B3.3b's review: with a settee set, whether it is dipped first is read

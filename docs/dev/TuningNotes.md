@@ -41781,9 +41781,9 @@ c36e0002 was not passed (nudge 132). Its successor, on `…/pkg-90-served`, carr
 - **Her files across the winds** (the road of her truth 7-695, by night and by day, 10 to 35 kn, each watch; she is never left in irons. By night, 22 of 24 are hove to and kept an hour; the other 2 are told, fallen off, and `wear ship` has each close-hauled on the other tack at 6.1 and 6.7 kn. By day, 17 of 24 are kept; the other 7 are told, fallen off or aback 83 to 122 degrees off, and `wear ship` has each close-hauled at 4.8 to 6.8 kn).
 - **Her own tests under the successor** (`tests/test_tartane.py` with `--slow`, her branch's tip with the successor merged): 55 of 56 pass. The one that moves is the tréou on the trader (`test_set_the_treou_takes_her_great_lateen_in_first_and_she_never_stands_under_both[tartane.yaml]`). Her great lateen is set by 600 s under c36e0002's whole party, so `set the treou` brails it up (139 s) and sets the tréou at 277 s; `set the mainsail` takes it in at 92 s and sets the mainsail at 149 (her pin: 232). She never stands under both. It is hers to re-pin when she meets the successor (nudge 137).
 
-## Package 90, b830cb46's list of four: the way out by her lie and her way, the wear's give-up, the way line reached, the windows of hove to (the lead's nudge 141, 2026-11-30)
+## Package 90, b830cb46's list of five: the way out by her lie and her way, the wear's give-up, the way line reached, the windows of hove to, and her topsail left to the mast (the lead's nudges 141 and 142, 2026-11-30)
 
-b830cb46 joined the trunk at 8f415f97 on the lead's ruling, with this list owed before the tartane's file. It reaches an all-lateen hull alone (`scripts.all_lateen`). Today's nineteen answer as at `…/pkg-90` `90934a0c`, byte for byte: on every one of the nineteen files, by day and by night, in 8, 15 and 25 kn, `heave to` and then `fill away`, 114 scenes, her snapshot every 5 s and her graph every 60 s, every reply and line. A wear given up by any of them says what it said (`lateen_wear_given_up`).
+b830cb46 joined the trunk at 8f415f97 on the lead's ruling, with this list owed before the tartane's file (nudge 141), and item 5 joined to it (nudge 142). It reaches an all-lateen hull alone (`scripts.all_lateen`). Today's nineteen answer as at `…/pkg-90` `90934a0c`, byte for byte: on every one of the nineteen files, by day and by night, in 8, 15 and 25 kn, `heave to` and then `fill away`, 114 scenes, her snapshot every 5 s and her graph every 60 s, every reply and line. A wear given up by any of them says what it said (`lateen_wear_given_up`).
 
 **Item 1: the way out by how she lies and by her way, together** (`scripts.lateen_way_out`).
 - **Old** (nudge 137): in irons only with her head inside the heave-to's near point (4 points); forereaching with headway before the beam; and fallen off or aback everywhere else, whatever her way. So a hull drifting astern four or five points off was told to wear. The wear sat in its bearing-away for 900 s and gave up naming nothing, and she was left in irons (the reader's four runs).
@@ -41818,7 +41818,8 @@ b830cb46 joined the trunk at 8f415f97 on the lead's ruling, with this list owed 
 - Her own files are the tartane's builder's to show. On b830cb46 her two files, in the road of her truth 7-695 by night and by day in 10 to 35 kn on each watch, were never left in irons.
 
 **Item 3: the line that she is hove to no longer for her way** (`_judge_lying_to`, `way_s`), reached and pinned.
-- The case: the xebec probe hove to in her air (`LIES_TO_KN`, 2 kn), and the wind risen to 6 kn. With a knot and a half of way on her for 60 s, her head before the beam, she is told "She forereaches at two knots, the wind on the starboard bow: hove to no longer. The helm keeps her full and by." 300 s after the wind rose she is 54 degrees off at 2.7 kn.
+- **Her files reach it in 35 kn** (nudge 142), and it is pinned by item 5's case below, on a hull of her rig.
+- The case of the probes: the xebec probe hove to in her air (`LIES_TO_KN`, 2 kn), and the wind risen to 6 kn. With a knot and a half of way on her for 60 s, her head before the beam, she is told "She forereaches at two knots, the wind on the starboard bow: hove to no longer. The helm keeps her full and by." 300 s after the wind rose she is 54 degrees off at 2.7 kn.
 - A copy without the line tells her nothing in those 300 s, and fails the pin.
 - Measured beside it, the wind risen to 4, 6, 8, 10 and 15 kn: in 4 to 8 kn the line at two knots, the wind on her bow or her beam. In 10 and 15 kn she gathers way falling off past the beam (95 to 126 degrees off), the line names `wear ship`, and her watch's own helm has her 59 to 60 degrees off at 4.7 to 7.0 kn 300 s after.
 
@@ -41836,7 +41837,28 @@ b830cb46 joined the trunk at 8f415f97 on the lead's ruling, with this list owed 
   - She is said hove to at 322 s, 45.9 degrees off with 0.43 kn of sternway.
   - She is kept so the rest of the hour, lying 36.6 to 42.3 degrees off at 0.40 to 0.53 kn astern, steady and all but stopped, with nothing said: she lies to, as the lead reads her.
 
+**Item 5: hove to no longer with her topsail still to the mast** (nudge 142; the tartane's report b5393c7e, section 30.4).
+- **The finding:** on her two files in 35 kn (the trader in six runs of eight, the guarda-costa in three) and once in 30 kn (the guarda-costa by night, the larboard watch), she is hove to, then said "She forereaches at two knots, the wind on the starboard bow: hove to no longer. The helm keeps her full and by." Her topsail is still to the mast from the heave-to, and she lies 60 to 68 degrees off at 1.5 kn. `fill away` is refused ("She is not hove to."), `full and by` changes nothing, and `trim sails` and `brace sharp up` serve, unnamed.
+- **The mend:**
+  - The line of an all-lateen hull that she is hove to no longer, with a square sail still to the mast from her heave-to (its yard braced for the other tack, `lateen_left_aback`), says so and names the order that serves: "…: hove to no longer, the topsail still to the mast. 'Fill away' braces it full and fills her." (`lateen_no_longer`).
+  - She is marked (`LATEEN_LEFT_ABACK`), and `fill away` is taken from there while the sail is so (`lateen_fill_away_taken`), as it is taken after a failed heave-to.
+  - It fills her as it fills a ship hove to: her head sheets hauled aft, every yard aback braced full ("Braced the topsail full."), and close-hauled on the tack she is on.
+  - With nothing to the mast, the line is item 1's, as before.
+- **Measured on her own files** (her road, as her report runs it: seed 7, off the Lizard, the wind westerly, plain sail on her course 68 degrees off on each tack, trimmed, piped down to each watch, `heave to`; by night and by day; read from her branch, b5393c7e, for the measure alone):
+  - in 35 kn the trader is said so in 6 runs of 8, and the guarda-costa in 4 of 8 (her report: 3); in 30 kn, the guarda-costa once, by night with the larboard watch, as her report has it;
+  - each is now told her topsail is still to the mast, and `fill away` has each close-hauled, 67.5 degrees off at 8.0 to 8.5 kn, within 300 s.
+  - The tartane's builder runs her ten on her files against this hash (the lead's word).
+- **A hull of her rig, on this tree:** her file is not on it, so the tests' tartane probe is set as her file is (`_probe_as_her_file`), measured on her road in 35 kn by night and by day, each watch and tack (8 runs), beside her files:
+  - her balance alone (2.0 m): no run said so (six fail their heave-to at 600 s, 39 to 41 degrees off with 2 kn of sternway; two by night are hove to 45 degrees off and kept so);
+  - with her plain sail's areas, and her hull's figures besides: none;
+  - her whole rig (sails, spars, groups, gear) on the probe's hull: 1;
+  - her figures on the probe's own sails and spars of the same place (area, place, height, reefs, canvas and its rating; the masts', the yards' and the bowsprit's place, height and rating), its fore staysail, none of hers in her plain sail, left out of plain sail, and her hull's figures (length at the waterline, beam, draught, displacement, GM, balance, lateral area, hull speed, deck height, rudder): **7 of 8**, each told so, and `fill away` has each close-hauled at 8.6 to 9.1 kn within 300 s. With her hull's drawn profile as well, the same to the hundredth; without it, the probe's.
+  - So the probe keeps its own sail names, gear, groups, company and drawn lines, and takes her figures.
+- **Pinned** (`test_hove_to_no_longer_with_her_topsail_to_the_mast_fill_away_is_named_taken_and_fills_her`): that hull in 35 kn by night (the larboard tack) and by day (the starboard tack), the starboard watch. Hove to, she is said hove to no longer with her topsail still to the mast and `fill away` named; it is taken, braces the topsail full, and she is close-hauled at 8.6 and 8.9 kn 900 s after; the mark is gone.
+- **Today's nineteen:** `fill away` is refused to them as today when they are not hove to (`test_fill_away_is_refused_to_every_ship_of_today_not_hove_to_as_before`); none of them is all-lateen, so none is marked.
+
 **The tests** (`tests/test_lateen_whole.py`):
+- `test_hove_to_no_longer_with_her_topsail_to_the_mast_fill_away_is_named_taken_and_fills_her`, by night and by day;
 - `test_drifting_astern_near_the_wind_she_is_told_fill_away_and_it_fills_her`, its three states;
 - `test_past_the_far_point_with_sternway_the_wear_that_will_not_answer_says_so_truly`;
 - `test_a_wear_given_up_by_a_ship_of_today_says_what_it_said`;

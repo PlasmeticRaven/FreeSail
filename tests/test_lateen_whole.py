@@ -4977,6 +4977,176 @@ def test_said_hove_to_at_her_near_point_she_is_kept_so_lying_to_a_point_inside_i
     assert lines == []
 
 
+# The lead's nudge 142, item 5: the tartane's two files in 35 kn (her report b5393c7e, section
+# 30.4), hove to and then said hove to no longer for her way with her topsail still to the mast,
+# told only that her helm keeps her full and by; `fill away` refused ("She is not hove to."), and
+# `full and by` doing nothing. Her file is not on this tree, so the tests' tartane probe is set as
+# her file is (`_probe_as_her_file`), measured on her road beside her two files: in 35 kn the
+# trader is said so in 6 runs of 8 and the guarda-costa in 4, and the probe so set in 7, each with
+# her topsail to the mast, and `fill away` fills each, close-hauled at 8.0 to 9.1 kn within 300 s.
+# Her figures, from her file (claude/pkg-90-tartane, b5393c7e, `data/ships/tartane.yaml`), on the
+# probe's own sails and spars of the same place (its fore staysail, none of hers in her plain sail,
+# is left out of plain sail), and her hull's figures. The probe keeps its own names, gear, groups,
+# company and drawn lines: her hull's drawn profile left out, the probe answers as with it, run for
+# run.
+HER_SAILS = {
+    "topsail": {
+        "area_m2": 58,
+        "x_m": 3.87,
+        "centre_height_m": 13.1,
+        "reef_bands": 1,
+        "canvas_no": 6,
+        "cloth_rating_kn": 13.3,
+    },
+    "jib": {
+        "area_m2": 34,
+        "x_m": 8.09,
+        "centre_height_m": 4.3,
+        "canvas_no": 2,
+        "cloth_rating_kn": 10.9,
+    },
+    "storm_jib": {
+        "area_m2": 23,
+        "x_m": 9.17,
+        "centre_height_m": 4.0,
+        "canvas_no": 1,
+        "cloth_rating_kn": 21.1,
+    },
+    "main.lateen": {
+        "area_m2": 79,
+        "x_m": 1.79,
+        "centre_height_m": 7.6,
+        "reef_bands": 1,
+        "canvas_no": 2,
+        "cloth_rating_kn": 25.3,
+    },
+    "mizzen.lateen": {
+        "area_m2": 26,
+        "x_m": -6.33,
+        "centre_height_m": 5.1,
+        "reef_bands": 1,
+        "canvas_no": 3,
+        "cloth_rating_kn": 7.3,
+    },
+}
+HER_SPARS = {
+    "main.mast": {"x_m": 3.87, "height_m": 16.75, "rating_kn": 120.6},
+    "mizzen.mast": {"x_m": -4.37, "height_m": 7.14, "rating_kn": 11.7},
+    "topsail.yard": {"height_m": 15.78, "rating_kn": 16.7},
+    "main.lateen_yard": {"height_m": 8.31, "rating_kn": 25.9},
+    "mizzen.lateen_yard": {"height_m": 5.22, "rating_kn": 7.8},
+    "bowsprit": {"x_m": 10.58, "height_m": 2.31, "rating_kn": 15.5},
+}
+HER_HULL = {
+    "length_waterline_m": 18.47,
+    "beam_m": 6.6,
+    "draught_m": 2.38,
+    "displacement_kg": 142200.0,
+    "gm_m": 0.8,
+    "clr_x_m": 2.0,
+    "lateral_area_m2": 40.9,
+    "hull_speed_kn": 10.4,
+    "deck_height_m": 0.54,
+    "rudder": {"area_m2": 1.3, "max_angle_deg": 35, "rate_deg_s": 5.0, "span_m": 2.3},
+}
+
+
+def _probe_as_her_file() -> dict:
+    """The tests' tartane probe, dipping, set as her file is (`HER_SAILS`, `HER_SPARS`,
+    `HER_HULL`), her plain sail its five of hers."""
+    doc = _dipping(tartane_probe_doc())
+    for sl in doc["sails"]:
+        sl.update(HER_SAILS.get(sl["id"], {}))
+    for sp in doc["spars"]:
+        sp.update(HER_SPARS.get(sp["id"], {}))
+    doc["hull"].update(HER_HULL)
+    for group in ("plain sail", "all sail"):
+        doc["groups"][group] = [s for s in doc["groups"][group] if s != "fore.staysail"]
+    return doc
+
+
+def _hove_to_on_her_road(path, knots: float, hour: int, heading: float):
+    """Her road (her report's section 30.4, the engine's own of nudge 123): seed 7, off the
+    Lizard, the wind westerly; all hands set plain sail on her course 68 degrees off, `trim
+    sails`, piped down to the starboard watch; `heave to`."""
+    from freesail.crew.bill import Watch
+
+    scenario = Scenario(
+        start_time=datetime(1805, 6, 12, hour, 0),
+        wind_from_deg=270.0,
+        wind_speed_kn=knots,
+        gustiness=0.0,
+        variability=0.0,
+        position={"lat_deg": 49.5, "lon_deg": -5.5},
+        region="channel-west",
+        ports=["falmouth", "plymouth", "brest"],
+        nation="britain",
+    )
+    world = make_world(7, path, scenario)
+    _ = world.people.all
+    world.ship.extra["crew"].watch_on_deck = Watch.STARBOARD
+    world.ship.dyn.heading = units.deg_to_rad(heading)
+    world.ship.dyn.speed = units.knots_to_ms(5.0)
+    for order in ("call all hands", "set plain sail", f"steer {heading:g}"):
+        world.submit(order)
+    world.run(600)
+    world.submit("trim sails")
+    world.run(300)
+    world.submit("pipe down")
+    world.run(300)
+    n0 = len(world.log.all())
+    assert world.submit("heave to").kind == "order.accepted"
+    return world, n0
+
+
+@pytest.mark.parametrize(
+    ("hour", "heading", "bow", "said_at", "filled"),
+    [
+        (2, 338.0, "larboard", (61.3, 2.25), 8.64),
+        (12, 202.0, "starboard", (61.4, 2.31), 8.94),
+    ],
+    ids=["by-night", "by-day"],
+)
+def test_hove_to_no_longer_with_her_topsail_to_the_mast_fill_away_is_named_taken_and_fills_her(
+    tmp_path, hour, heading, bow, said_at, filled
+):
+    """The lead's nudge 142, item 5, on a hull of her rig (`_probe_as_her_file`) in 35 knots: hove
+    to, she forereaches and is hove to no longer for her way (the line of item 3, reached as her
+    files reach it), with her topsail still to the mast from the heave-to. The line says so and
+    names `fill away`, which is taken from there and fills her: the topsail braced full and her
+    sheets trimmed, close-hauled on the tack she was on. Old: "She forereaches at two knots, the
+    wind on the ... bow: hove to no longer. The helm keeps her full and by.", and `fill away`
+    refused: "She is not hove to." """
+    world, n0 = _hove_to_on_her_road(
+        write_ship(_probe_as_her_file(), tmp_path, "probe-as-her"), 35.0, hour, heading
+    )
+    hove = False
+    for _ in range(900):
+        world.tick()
+        hove = hove or "hove_to" in world.ship.extra
+        lines = [e for e in world.log.all()[n0:] if "hove to no longer" in e.text]
+        if lines:
+            break
+    assert hove
+    assert [e.text for e in lines] == [
+        f"She forereaches at two knots, the wind on the {bow} bow: hove to no longer, the topsail "
+        "still to the mast. 'Fill away' braces it full and fills her. The helm keeps her full "
+        "and by."
+    ]
+    off, way = _off_and_way(world)
+    assert off == pytest.approx(said_at[0], abs=0.5) and way == pytest.approx(said_at[1], abs=0.05)
+    assert "hove_to" not in world.ship.extra and scripts.lateen_fill_away_taken(world.ship)
+    tack = world.ship.dyn.tack
+    m0 = len(world.log.all())
+    assert world.submit("fill away").kind == "order.accepted"
+    world.run(900)
+    assert "Braced the topsail full." in [e.text for e in world.log.all()[m0:]]
+    off, way = _off_and_way(world)
+    assert world.ship.dyn.tack == tack
+    assert off == pytest.approx(67.5, abs=1.0) and way == pytest.approx(filled, abs=0.1)
+    assert not scripts.lateen_fill_away_taken(world.ship)
+
+
 def test_fill_away_is_refused_to_every_ship_of_today_not_hove_to_as_before():
     """The lead's nudge 137: today's nineteen answer as before, `fill away` refused to each that
     is not hove to, in the trunk's words."""
