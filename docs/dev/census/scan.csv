@@ -1,4 +1,4 @@
-# a reading of tests/*.py by the syntax tree (tools/test_census.py scan): candidates, each to be read by a person before it is called a fault | commit 82053599f235bc02b8d94ecf09f7160a232e3287 | written 2026-11-29 00:20 UTC | Linux x86_64, 4 cores, Python 3.13.18
+# a reading of tests/*.py by the syntax tree (tools/test_census.py scan): candidates, each to be read by a person before it is called a fault (the tests of 82053599, read from a copy; the scan now also flags a while True with no bound in its body and a socket read with no timeout) | commit 1c6efb89596449c9cf2e0ca22920e842e0a3069c | written 2026-11-30 06:45 UTC | tool run on Linux x86_64, 4 cores, Python 3.13.18
 file,line,function,kind,text
 tests/conftest.py,715,_group_by_shared_fixtures,unbounded-while,parent[k] != k
 tests/messages_api.py,472,finished,wait:join,got['thread'].join(timeout=seconds)
@@ -303,7 +303,18 @@ tests/test_replay.py,311,test_the_fingerprint_is_of_the_code_and_the_data_and_no
 tests/test_replay.py,313,test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings,clock:perf_counter,time.perf_counter()
 tests/test_replay.py,616,_stood_down_by_the_door,unbounded-while,h.open_sample is None
 tests/test_rig_classing.py,455,_root,unbounded-while,s.get('on') or s.get('steps_on')
+tests/test_rollup.py,248,test_the_server_takes_speed_to_a_thousand_and_serves_the_store_by_ticks,blocking-receive,ws.receive_json()
+tests/test_server.py,305,test_websocket_streams_events_and_snapshots,unbounded-while,True
+tests/test_server.py,287,test_websocket_streams_events_and_snapshots,blocking-receive,ws.receive_json()
+tests/test_server.py,296,test_websocket_streams_events_and_snapshots,blocking-receive,ws.receive_json()
+tests/test_server.py,306,test_websocket_streams_events_and_snapshots,blocking-receive,ws.receive_json()
+tests/test_server.py,320,test_websocket_streams_events_and_snapshots,blocking-receive,ws.receive_json()
 tests/test_server.py,742,test_the_marks_are_laid_listed_and_rubbed_out,unbounded-while,pushed['type'] != 'marks'
+tests/test_server.py,741,test_the_marks_are_laid_listed_and_rubbed_out,blocking-receive,ws.receive_json()
+tests/test_server.py,743,test_the_marks_are_laid_listed_and_rubbed_out,blocking-receive,ws.receive_json()
+tests/test_server.py,738,test_the_marks_are_laid_listed_and_rubbed_out,blocking-receive,ws.receive_json()
+tests/test_server.py,751,test_the_marks_are_laid_listed_and_rubbed_out,blocking-receive,ws.receive_json()
+tests/test_ship_particulars.py,80,truck_height,unbounded-while,True
 tests/test_strain.py,289,test_mean_time_to_failure_matches_the_rule,unbounded-while,not mast.wrecked
 tests/test_strain.py,303,test_the_ship_rng_stream_is_used_when_present,unbounded-while,not mast.wrecked
 tests/test_studding.py,252,test_setting_studding_sails_on_a_wind_is_not_refused,no-assert,"no assert, no pytest.raises, no helper of the file that asserts"

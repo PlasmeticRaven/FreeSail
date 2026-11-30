@@ -2,7 +2,7 @@
 
 These are the tables behind `docs/design/Report-Package128-Census.md`. Each is plain CSV (or text) with one header line starting `#` that says what it holds and from which commit.
 
-**The tree measured.** In every table it is the trunk at `82053599`. A header that names another commit names the branch's head when the table was written. Those commits differ from `82053599` only in `tools/test_census.py` and these documents, never in `freesail/`, `tests/`, `data/` or `client/`.
+**The tree measured.** In every table it is the trunk at `82053599`. A header that names another commit names the branch's head when the table was written. Before the trunk was merged in (at `486b161`), those commits differ from `82053599` only in `tools/test_census.py` and these documents. The tables written after it (the second round of corrections: `scan.csv`, `shard-model.csv`, `confirm.csv`, `trial-pass2b.csv`, `trial-under5.csv`) were made from a copy of `82053599` outside the checkout, or from tables of it, and their headers say so.
 
 `<scratch>` in a header stands for a working folder outside the checkout. Every timed figure is on Python 3.11.18, pytest 9.2.0, with 4 workers on a 4-core container. A header's "Python 3.13.18" names the Python that wrote the table, not the one that ran the tests.
 

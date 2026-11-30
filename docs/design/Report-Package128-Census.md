@@ -27,16 +27,16 @@ None of the readers ran a test or changed a file. I ran every measurement myself
 
 1. **The fast tier takes 89 minutes here on 4 workers, and two thirds of that is 673 tests of 5 seconds or more.** They are over the tier's own threshold, and moving them to the slow tier would bring it to about 30 minutes (B; G step 3, line 1).
 2. **No shard takes two hours. The run does, by queueing.** In 44 cloud runs the longest shard took 105 minutes, while a run's wall reached 177, with shards waiting up to 83 minutes for a machine (B).
-3. **Sharding by measured time, with each module-scoped world kept whole, would level the six shards at about 35 minutes each,** against 35 to 59 minutes measured here today. The key today is a test's name, which splits 81 of 97 shared worlds and builds them again: 1.2 core-hours a run (A, B; G step 2, lines 1 and 2).
+3. **Sharding by measured time, with each module-scoped world kept whole, would level the six shards at about 35 to 36 minutes each by the model,** against 35 to 59 minutes measured here today. That holds only if each shard runs its dearest tests first, which is not yet shown to be possible under xdist; without it the model gives 51 minutes. The key today is a test's name, which splits 81 of 97 shared worlds and builds them again: 1.2 core-hours a run (A, B; G step 2, lines 1 and 2).
 4. **Of 100 deliberate breakages of the game, the fast tier caught 74.** 9 more change nothing. That leaves 15 real gaps a player would see, and 2 unsure. Two of the gaps are caught only by slow tests (E).
-5. **27 test loops can run for ever** if what they wait for never comes. Under four workers one such loop hangs the run until the cloud's six-hour limit, instead of failing (E; G step 2, line 9).
+5. **26 test loops can run for ever** if what they wait for never comes, and 9 socket reads wait with no timeout. Under four workers one such loop hangs the run until the cloud's six-hour limit, instead of failing (E; G step 2, line 9).
 6. **Two tests fail by a fifth of a second of real time:**
    - an MCP test fails 10 runs in 20 alone;
    - another fails 7 in 10 on a busy machine.
 
    Both expect a wait of 0.3 s to read as "0 seconds" (C).
-7. **Truth 7-284 fails 1 run in 50 idle, 3 in 50 loaded, 5 in 20 beside a busy thread,** by timing two windows of 60 ms one after the other. It is not luck in the game. It is the measurement (C).
-8. **16 tests run in no cloud job,** because no shard installs a browser: the harbour's in-browser tests, truth 7-448, `test_pictures.py`. **The slow tier has never run on Windows,** so package 69's five Windows pins are a month stale (A, F).
+7. **Truth 7-284 fails 1 run in 50 idle, 3 in 50 loaded, 5 in 20 beside a busy thread,** by timing two windows one after the other, each the best of five runs of about 12 ms. It is not luck in the game. It is the measurement (C).
+8. **16 tests run in no cloud job,** because no shard installs a browser: the harbour's in-browser tests, truth 7-448, `test_pictures.py`. **The slow tier has not run on Windows since 2026-10-23** (and then only by hand, through "checks"), so package 69's five Windows pins are five weeks stale (A, F).
 9. **One hidden order-and-clock dependence was found:** `test_pictures.py`'s two tests share a game whose clock runs in real seconds. Run the other way round, the first fails 3 tries in 4. Each of the 198 files alone, and the tier reversed, found nothing else (D).
 10. **67 of 252 measurable bands in the truths are wide** (more than half their centre). 4 of those read have neither a source nor a measure. Truths 77 and 78 still pin digests against decision 26. Truth 7-778, found red by this census on the newer Linux and on Windows, is since mended on the trunk at `738eb939` (F).
 
@@ -64,7 +64,7 @@ One browser plan is in the fast tier. So the fast tier's own footer says "694 sl
 Each shard was collected by pytest itself with `FREESAIL_SHARD` set. Every test fell where the table says, and none fell in no shard (`inventory --verify-shards`).
 
 **Two faults of the shard key:**
-- *Groups are split.* The shard filter in `tests/conftest.py` runs before the groups are made, so the key is the test's id and never its group. 81 of the 97 groups are split across shards, over 3.7 shards each on average. Each piece builds the group's world again. The extra builds cost 4,166 seconds of test time (core time) per whole-suite run, 1.2 core-hours. The dearest case is `gate_5c_cruise`, a world of 666 seconds built in 5 shards.
+- *Groups are split.* The shard filter in `tests/conftest.py` runs before the groups are made, so the key is the test's id and never its group. 81 of the 97 groups are split across shards, over 3.7 shards each on average. Each piece builds the group's world again. The extra builds cost about 1.2 to 1.3 core-hours per whole-suite run: 4,166 s if each extra piece is charged the group's dearest build as measured, or 4,745 s if each piece's own measured setups are summed beyond the first (the lead's checker). The dearest case is `gate_5c_cruise`, a world of 666 seconds built in 5 shards.
 - *A test's shard moves with pytest's version.* On Python 3.13 with pytest 9.1.1 the same 10,358 tests were collected (a second inventory, not published: only its differences are, in `inventory-ids-by-pytest-version.csv`). 24 of them, those whose parameters are long strings, were spelt differently, and 13 of those fall in another shard.
 
 **Skips and expected failures.**
@@ -82,7 +82,7 @@ Each shard was collected by pytest itself with `FREESAIL_SHARD` set. Every test 
 | the harbour's 13 in-browser tests, truth 7-448, `test_pictures.py`'s 2 (16 in all) | run (Chromium here) | **skipped**: the shard jobs install no browser | skipped | skipped |
 | the 12 browser plans | run | the browser job only (they skip in the shards) | not run | skipped (no browser) |
 | pace tier | run (2 of 15 fail the floor here) | the pace job, informative | not run | not run |
-| slow tier on Windows | not run | never: none of the 198 runs to date had a Windows job (reader F, from every run's jobs) | the fast tier only | read only |
+| slow tier on Windows | not run | never: none of its 210 runs to date had a Windows job (every run's jobs read) | on a push, the fast tier only. By hand (`slow`), the whole suite: 6 times, all in October; 3 ran to the end, all failing, the last on 2026-10-23 (run 228, package 69's) | Linux only (`release.yml`) |
 
 The cloud skips about 36 tests a run against the 8 skipped here. The logs print only the count, but the difference is accounted for. A run here with the browser hidden (`PLAYWRIGHT_BROWSERS_PATH` pointed at nothing) skipped exactly 28 tests by name, all for "no browser for Playwright": the 16 tests above and the 12 browser plans. 8 + 16 + 12 = 36. Section G proposes printing the names in the cloud (`-rs`).
 
@@ -163,9 +163,14 @@ The dearest worlds (module-scoped groups; the build is the dearest setup in the 
 | the same, 4 shards | 52.8 / 52.8 |
 | the same, 5 shards | 42.2 / 42.2 |
 | the same, 8 shards | 27.3 / 26.4 |
-| the same, 10 or 12 shards | 27.3 at best: the dearest single unit (`gate_5c_cruise` whole) sets the floor |
+| the same, 10 or 12 shards | 27.3 at best: the dearest single unit, `range_audit::sampled` (1,638 s of test time whole), sets the floor |
 
-So the answer is a key by measured time, not by name, with each group kept whole. Six shards then end within a minute of one another at about 35 minutes here (about 39 in the cloud), against today's 37 to 65 median. Beyond eight shards nothing is gained until the dearest world is cheaper. The times would live in a table committed beside the conftest and refreshed now and then, and a new test not yet in the table would go to the shortest shard.
+So the answer is a key by measured time, not by name, with each group kept whole. Six shards could then end within a minute of one another at about 35 minutes here (about 39 in the cloud), against today's 37 to 65 median. **That figure holds only under three conditions, none of them shown:**
+1. *Each shard must run its dearest units first.* Dealing alone gives 51.4 / 35.2. Whether xdist, under `--dist loadgroup`, starts a shard's units in the order given has not been shown; it hands out work in its own way.
+2. *A group is costed as one build, its dearest.* A group whose tests read several module worlds builds each of them. `gate_5c_cruise`'s tests read three (setups of 666, 532 and 414 s in one shard), so its whole cost is higher than modelled, and the six-shard figure is **at least 36 minutes**.
+3. *The floor is `range_audit::sampled`* (27.3 min), not `gate_5c_cruise` as first written.
+
+Before the figure is promised, one run of the six shards so split must be made and timed. Beyond eight shards nothing is gained until the dearest world is cheaper. The times would live in a table committed beside the conftest and refreshed now and then, and a new test not yet in the table would go to the shortest shard.
 
 ## C. Tests that depend on the clock or on luck
 
@@ -187,7 +192,7 @@ So the answer is a key by measured time, not by name, with each group kept whole
 The first of these, failing one run in two idle here, passed in every one of my whole-tier runs: there it runs beside three other workers and the machine's timing differs. Neither failure has been seen in the cloud's 44 runs. Both are timing, not luck: the margin is a fifth of a second of real time.
 
 **Truth 7-284: why it fails now and then.**
-- *What it times.* It times the tide's blend at 300 fresh positions, best of five runs, first for the real tide and then for an eleven-gauge one. It asserts the first is under 1.25 times the second. Each side is a window of about 60 ms, one after the other.
+- *What it times.* It times the tide's blend at 300 fresh positions, best of five runs, first for the real tide and then for an eleven-gauge one. It asserts the first is under 1.25 times the second. Each side is the best of five runs of about 12 ms, the five taken one after the other, so each side spans about 60 ms.
 - *What it ought to give.* The work differs by one scan over about 27 tide blocks. A reader estimates the true ratio at 1.05 to 1.10, which leaves 15 to 20% of headroom. That headroom shrinks with every block a chart package adds.
 - *Every recorded failure* has the first window about twice the second, and the second at its steady figure. Something halved the speed for one window and not the other.
 - *Trials here:*
@@ -286,14 +291,18 @@ The reading covered all of `tests/`, by syntax-tree scripts and by eye (the scri
   The list with lines is in `docs/dev/census/readers/E-reading.md`.
 
 **Loops that wait for a state with no bound.**
-- *How many.* The scan found 32. Of those, **23 can truly run for ever** if the awaited thing never comes; 9 are bounded in their body or walk a finite structure. The reader found 7 more that the scan missed: 4 sure and 3 of low risk. That is 27 sure in all.
+- *How many.* **26 can truly run for ever** if the awaited thing never comes, and 4 more could in a case of low risk.
+  - The first scan found 32 `while` loops with no bound in their condition. 23 of them are real; 9 are bounded in their body or walk a finite structure.
+  - The reader found 2 more that are sure (`test_known_truths.py:6537`, `test_local_runner.py:1402`) and 4 of low risk (`test_known_truths.py:2035`, `test_strain.py:261` and 308, `test_fight.py:124`). The first report counted these as "4 sure and 3 low"; the reader's own list says 2 and 4.
+  - The lead's checker found one the scan missed: `test_server.py:305`, a `while True` that ends only when a websocket message comes.
+  - *The scan's limit, and its widening.* The first scan saw only `while <condition>` and passed every `while True` that had a `break`. It now also flags a `while True` whose body reads no deadline, clock or count, and a socket read (`receive_json`, `receive_text`, `receive_bytes`) with no timeout. Rerun on the tests of `82053599` (`scan.csv`), it finds 34 loops (`test_server.py:305`, and `test_ship_particulars.py:80`, a walk up a ship's masts) and **9 socket reads that block with no timeout**, all in `test_server.py` and `test_rollup.py`. Each of those 9 waits for ever if the message never comes. Loops built another way (recursion, a helper in the game) are still not seen.
 - *Among them:*
   - the seine at `test_known_truths.py:6535`, 6537 and 6540;
   - the guns at truth 7-167;
   - six of `test_driver.py`'s phases;
   - `test_hands.py`'s topsail and jib;
   - `test_strain.py`'s masts;
-  - `test_server.py:742`, a websocket read with no timeout.
+  - `test_server.py:305` and 742, websocket reads in loops with no timeout.
 - *The cost of one.* Under four workers a loop that never ends holds its worker until the cloud's job timeout. The other workers finish, and the run never does.
 - *A related case on an unmerged branch:* the casting loop of `test_lateen_whole.py`.
 
@@ -398,7 +407,7 @@ So **74 of the 100 were caught: 74 of the 91 that can change anything (81%)**, w
 
 What is known of them:
 - *A month old.* The recorded Linux and Windows values date from October 2026. All five have moved since (the octant passage from 766 lines to 788).
-- *Never run on Windows.* All five are in the slow tier, which has never run on Windows.
+- *Not run on Windows since 2026-10-23.* All five are in the slow tier. Of all 1,501 "checks" runs, the 6 started by hand were read (a push runs the fast tier only): the whole suite has run on Windows only by hand, 6 times, the last on 2026-10-23 (run 228, the run that found them). "Whole suite" has never had a Windows job in its 210 runs.
 - *Cause.* Thought to be the system's maths library (Windows' and glibc's `exp`/`atan2` differ in the last place), never found. The same kind of cause moved nine passages when ubuntu-latest went from 24.04 to 26.04, which is why "whole suite" is pinned to ubuntu-24.04.
 
 To settle them, cheapest first:
@@ -432,7 +441,7 @@ Each line gives the change, why, what it moves, and what it costs packages in fl
    - *What it moves:* the shard of every grouped test (909 tests). By itself it makes the walls worse (62.4 / 24.8 min modelled), so it should go with line 2.
    - *Cost to packages in flight:* none to their tests. Their whole-suite runs change shape.
 2. **Shard by measured time.** A committed table of per-test seconds, refreshed from the whole-suite logs; groups dealt whole, dearest first, onto the shortest shard; each shard runs its dearest units first. A test not in the table goes to the shortest shard.
-   - *Why:* six shards then end together at about 35 min here, about 39 in the cloud, against medians of 37 to 65 and maxima to 105 today.
+   - *Why:* six shards could end together at about 35 to 36 min here (about 39 to 40 in the cloud), against medians of 37 to 65 and maxima to 105 today. That holds only if each shard runs its dearest first (without it, 51.4 / 35.2) and once a group's several worlds are costed; see B. One timed run of the split is wanted before the figure is relied on.
    - *What it moves:* every test's shard, and no verdict.
    - *Cost to packages in flight:* a new table file that later packages may refresh; conflicts in it are mechanical.
 3. **Eight shards instead of six** (with line 2).
@@ -454,13 +463,14 @@ Each line gives the change, why, what it moves, and what it costs packages in fl
 7. **Install Chromium in the shard jobs**, or move the harbour's in-browser tests and `test_pictures.py` to the browser job.
    - *Why:* 16 tests (the harbour's in-browser tests, truth 7-448, `test_pictures.py`) run in no cloud job, because no shard installs a browser; they pass here.
    - *What it moves:* those tests from "skipped" to run.
-   - *Cost:* a minute's install a shard, and a possible new red if one of them fails there.
+   - *Cost:* a minute's install a shard. **Reds are to be expected, not merely possible.** The harbour's round trip took 71 to 76 s on a busy machine against its 60 s wait (C), and `test_pictures.py`'s two tests fail by order (D). So this line and step 3's lines 7 and 16 (the picture tests' shared game, the round trip's margin) should be decided together.
 8. **Pin `ci.yml`'s Linux job to ubuntu-24.04**, as `whole-suite.yml` is.
    - *Why:* the pins are the 24.04 machine's. Truth 7-778 was red there on every run from 2026-11-27 until its mend at `738eb939`, because the newer machine's maths library moved a pinned band. The next pin of that kind will do the same.
    - *What it moves:* nothing today. It is a guard for the next one.
-   - *Cost:* none.
-9. **Give every cloud test job a per-test timeout** (`pytest-timeout`, say 1,800 s, with `--timeout-method=thread` on Windows).
-   - *Why:* 27 test loops can run for ever, and one that does holds its worker until the job's six-hour limit.
+   - *Cost:* what is given up is the only early warning on the newer Linux. Today "checks" is the one job that runs on ubuntu-latest (26.04), and it was the 7-778 failure there that showed the maths library moving a pin. Pinned, nothing would run on 26.04 until the pins are moved to it. An informative job on 26.04, not a gate, would keep the warning.
+9. **Give every cloud test job a per-test timeout of 3,600 s** (`pytest-timeout`, which counts a test's setup with its call; `--timeout-method=thread` on Windows).
+   - *Why 3,600 s.* The greatest single phase measured in the cloud is 1,806 s, the range audit's full sweep. The nearest after it are truth 7-294 (1,532 s), the builds of `gate_5c_cruise` for truths 77 and 72 (1,236 and 1,229 s of setup) and truth 69 (975 s), all from `cloud-slowest.csv`. 3,600 s gives the dearest test twice its greatest measured time. A slower runner, or a test that grows, can still pass it, and a hang still ends within the hour, not at six. A figure of 1,800 s, as first written, would have failed the sweep itself.
+   - *Why:* 26 test loops can run for ever, and 9 socket reads have no timeout; one that hangs holds its worker until the job's six-hour limit.
    - *What it moves:* a hang becomes a named failure.
    - *Cost:* a new dev dependency.
 10. **Keep the durations in the logs**, as now (`--durations=40`), and add a junit file as an artifact of each shard.
@@ -468,7 +478,7 @@ Each line gives the change, why, what it moves, and what it costs packages in fl
     - *What it moves:* nothing.
     - *Cost:* none.
 11. **Run the whole suite on Windows once a week** (the `windows` input of `whole-suite.yml`, on a schedule).
-    - *Why:* the slow tier has never run on Windows. Package 69's five pins are a month stale, and the owner plays on Windows.
+    - *Why:* the slow tier has not run on Windows since 2026-10-23, and then only by hand. Package 69's five pins are five weeks stale, and the owner plays on Windows.
     - *What it moves:* nothing on Linux. It will show Windows failures that exist today unseen.
     - *Cost:* six Windows runners a week.
 12. **Mark the tests that run over every hull** (an `every_hull` mark added by the conftest's rules, as it adds `slow`), so that a ship's builder can run `pytest --slow -m every_hull` before reporting a hash, and the rule need not be remembered.
@@ -476,7 +486,19 @@ Each line gives the change, why, what it moves, and what it costs packages in fl
     - *The other tests.* A reader found about 60 other every-hull tests. Nearly all are static checks of the ship files. Those that sail build a world with no chart, so no tide, and none is at the same risk. Truth 7-627 reads every scenario's anchored flag once at 120 s and wants an `every_scenario` mark.
     - *What it moves:* nothing but a mark.
     - *Cost:* none.
-13. **Keep slow marks out of test files.** The stand-in's rule D pin (`test_mends_126.py`) is made slow by an `@pytest.mark.slow` in the file, against the conftest's own rule (`tests/conftest.py:6`). Move it to `SLOW_TESTS`.
+13. **Keep slow marks out of test files, or change the rule.** The conftest says the `slow` mark "is applied here and never in a test file" (`tests/conftest.py:6`). Yet the tests of `82053599` hold **54 `@pytest.mark.slow` marks in 16 files**: 20 in `test_known_truths.py`, 10 in `test_far_action.py`, 4 in `test_court.py`, 3 each in `test_mends_126.py` and `test_prizes.py`, 2 each in `test_captive.py`, `test_prize_scenarios.py` and `test_range_audit.py`, and 1 each in eight more. The stand-in's rule D pin is one of them.
+    - *The change:* move them to `SLOW_TESTS` (or `DAY_FIXTURES`), or say in the conftest that a test file may mark itself.
+    - *What it moves:* no tier, if moved whole.
+    - *Cost:* none.
+
+14. **Start each test with the process-wide state the game grows put back** (an autouse fixture in the conftest that empties `core.events.STATION_ACTORS` back to its import-time set and `reports._STATE_CACHE_BY_ID`), and read `consent.RECORDS_DIR` and `places.PAPERS_PATH` at call time rather than as defaults fixed at import (a game-side change, to be ruled with the game's packages).
+    - *Why:* D found these by reading. `STATION_ACTORS` decides words and routes by what earlier tests built; no assertion read catches it today, and the console's `out=sys.stdout` of this week was the same shape.
+    - *What it moves:* nothing today, by the pairs run (D). It closes a door to the next order fault.
+    - *Cost:* a fixture run before every test (microseconds), and care that a test which needs a station built earlier now builds it.
+15. **Shard the fast tier in "checks" as the slow tier is** (three shards on each system, by the same measured key), or run it only where the push touches the game.
+    - *Why:* a "checks" job takes 2 h 8 min (Windows) to 2 h 51 min (ubuntu-latest) here measured from its logs, and a later code push to the same branch cancels the running check (`cancel-in-progress`). Merges closer together than that leave no finished check on the trunk (the lead, below).
+    - *What it moves:* shards only, no verdict.
+    - *Cost:* four more runners a push.
 
 ### Step 3 (the tests themselves: verdicts or tiers change)
 
@@ -498,7 +520,7 @@ These change tests, so each moves a verdict, a tier or a name. Each is the owner
    - *What it moves:* its tier, if marked.
 5. **Truth 7-441, the chart's microsecond bounds and the replay fingerprint's 0.5 s:** the same treatment, or the pace mark.
    - *Why:* they assert on wall time; they passed every repeat here, but the cloud is slower and busier.
-6. **Bound the 27 loops that can run for ever** (`for _ in range(N)` with a failure after).
+6. **Bound the 26 loops that can run for ever, and give the 9 socket reads a timeout** (`for _ in range(N)` with a failure after).
    - *Why:* a game that never brings the awaited state hangs the run instead of failing it.
    - *What it moves:* nothing while the game is right.
 7. **Give `test_pictures.py`'s two tests a game each, or a clock held still** (D): the door's test fails 3 tries in 4 when run after the bridge's.
@@ -515,7 +537,22 @@ These change tests, so each moves a verdict, a tier or a name. Each is the owner
 13. **Truth 7-778 and package 69's pins:** say for which machine each pin holds, or measure a band on each. Decide after the Windows run of step 2, line 11.
 14. **Remove the digest literals from truths 77 and 78** (states are pinned beside them), as decision 26 says.
 15. **Give the pins that sit exactly at their line a margin, or a source for the line.** Per the lead and package 126's report, truth 7-779's counts are at a whole-number line on six cell-seeds, and the 74's aback count is "1 against 1". Truth 7-774's fog times are within 120 s of their targets. No per-cell counts are written down, so these are pins with no margin by the record alone, and they were not re-measured here.
+16. **Give the harbour's browser round trip a margin** (`test_harbour.py`, `…the_four_scenarios_round_trip`): its wait for `busy === false` after a save is 60 s, and it took 55 to 61 s idle here and 71 to 76 s with four cores busy (C); the lead saw it fail 3 times in 4 under heavy load. A wait drawn from what the page reports, or 180 s.
+    - *What it moves:* nothing where it passes; it is one of the reds step 2's line 7 would bring.
+17. **Add a non-empty check before the other loops of assertions**, the 1,204 assertions found under a `for` or an `if` with no earlier check that the loop has anything in it, beyond the 76 tests of line 9 where every assertion is so.
+    - *Why:* each such assertion passes on nothing. They were counted by a script (E), not read one by one; many will be over a literal the script did not resolve.
+    - *What it moves:* each may turn red where the game gives nothing today. Read them first, worst first.
+18. **Read for tests that check a rule with the very function that chose it** (a kind E's reading did not look for: the expected value computed by the code under test, so the test passes whatever the rule does). The lead's reader found one new such test on the trunk after this census closed; it is not named here, and the suite at `82053599` was not searched for the kind.
+    - *What it moves:* each found becomes a test against a value stated or measured.
 
+## Told by the lead, not measured by this census
+
+These came after the census's tables closed, from the lead (2026-11-30). They are recorded here as told and were not measured here.
+- **The pace job's attempts.** The cloud's pace job failed a first attempt and passed a second on runs 202, 203, 205, 208 and 209 of "whole suite", and passed first on runs 206 and 207. (Runs 202 and 203 were read here, see C; the others were not.)
+- **The owner's computer.** The fifteen pace tests pass twice over with the machine unloaded (on the trunk at `2af8c7be`), and the four truth-51 floors fail when the machine is in use.
+- **The push check is cancelled by the next push.** A code push to a branch cancels that branch's running "checks" (`cancel-in-progress`), and a check takes two to three hours, so merges closer together than that leave no finished check on the trunk. (The two to three hours agree with the 2 h 8 min and 2 h 51 min read here; see step 2, line 15.)
+- **Fault 38's new tide truth** (not yet merged) costs about 37 minutes of one worker.
+- **A test that checks a rule with the function that chose it** was found by a reader of the lead's on the trunk (step 3, line 18).
 
 ## What was not measured, and why
 
