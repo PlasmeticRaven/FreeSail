@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-30, 02:31 UTC (FAULT 38's HASH 48f52093 IS NOT PASSED AND NOT MERGED: one list of six, the first that the berth's circle is read on a 15 m lattice and its rim not at all; the successor to c36e0002 may be staged first if reported first). Nudge number: 139.
+Latest note: 2026-12-03, 19:59 UTC (FAULT 38's MEND IS ON THE TRUNK, merged at 727837bb by a8d6291f; THE CONCEPCION MAY NOW REPORT, ONCE; the engine's list of five and the tartane as before; this session was stopped from 30 November to today and nothing moved meanwhile). Nudge number: 144.
