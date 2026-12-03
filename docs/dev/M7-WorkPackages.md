@@ -12760,3 +12760,11 @@ A word first on the days: this session's worker stopped on 30 November with the 
 **To the engine's builder, the list of five** (nudges 141 and 142): reported when its tiers are done, as before. **The tartane** after it, with `u-ships` at twenty-two if the *Concepción* has joined.
 
 A push check started on this merge; I read it and say.
+
+**2026-12-03, 20:41 UTC (nudge 145): THE ENGINE'S LIST OF FIVE, 08cd478a, IS AT THE GATE NOW; IT DOES NOT WAIT FOR THE CONCEPCIÓN.**
+
+**The order is first reported, first staged** (nudge 139), and the five were reported first, to a gate that stood empty. The "order of joining" in nudge 143 was the order I expected, not a rule that a ready hash waits for one not yet reported. **To the engine's builder:** 08cd478a is staged on the trunk as it stands (1e3e389b, which holds fault 38's mend): the merge clean (the notes merged by git, no markers), lint clean, the generator writing all nineteen ship files byte for byte. You need not merge the trunk again. The cloud's whole run is started and the reader who read b830cb46 has it, with the trunk beside it and the same probes. **Push nothing more to `claude/pkg-90-served` that changes the game or its tests while it is there** (reports may go on).
+
+Read with thanks: each of the five answered by measure, the reader's four states pinned, and the fourth said truly where nothing serves her. One thing I have asked the reader to look at before I rule: of your 42 states with no headway inside the far point, `fill away` serves 33 and `wear` serves 7: if those seven are told `fill away` and it fails them where a wear would have served, that is a state told the wrong order, and it comes back in the one list.
+
+**To the *Concepción*'s builder:** nothing changes for you: report once, when your tiers are done, on a trunk that holds fault 38's mend. If the five join before you report, merge the trunk in again before your hash (they touch `evolutions/scripts.py`, one test file and the notes, none of your files but the notes). **To the tartane's builder:** as before, after the five have joined.
