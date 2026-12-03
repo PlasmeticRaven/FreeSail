@@ -2759,7 +2759,6 @@ def test_the_first_place_under_a_draught_is_found_where_the_surface_first_falls_
     )
 
 
-@pytest.mark.slow
 def test_every_port_legs_least_is_at_or_under_a_reading_every_metre(whole):
     """The exact least on every leg of every port's tracks (under 20 km), against a reading
     every metre along the great circle: at or under it, within a centimetre over (the reading

@@ -1044,7 +1044,6 @@ def _three_hours_on(ship: str, spar: str, spar_work: bool, monkeypatch) -> dict:
     }
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize(
     ("ship", "spar", "sail"),
     [
@@ -1377,7 +1376,6 @@ def _seed_verdict(trunk: dict, instant: dict, mine: dict) -> dict:
     return {"by": by, "why": why}
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize(("ship", "wind"), PASSAGE_CELLS)
 def test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on_passage(
     ship, wind
@@ -1407,7 +1405,6 @@ def test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on
     assert set(outside) == declared, outside
 
 
-@pytest.mark.slow
 def test_truth_7_779_b_the_stand_in_carries_rule_d_where_it_acts():
     """The lead's list of 2026-11-28, 09:35, (2): on a cell where package 125's rule D acts (the
     frigate in twenty knots rising to thirty-eight, seed 3: her jib kept at `shorten sail`), the

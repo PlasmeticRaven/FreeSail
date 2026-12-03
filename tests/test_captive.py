@@ -512,7 +512,6 @@ def test_a_prizes_answer_to_a_hail_names_her_captors_ship_and_her_prize_master()
     assert rec["master"] in who and "prize master" in who, who
 
 
-@pytest.mark.slow
 def test_a_far_body_that_takes_the_players_ship_is_made_a_hull_and_holds_him():
     """§3.1 and §4.3: a French frigate cruising for prizes at far detail (the cap nought)
     chases the player, who strikes; her brain enters `taking possession` (a struck mark is
@@ -565,7 +564,6 @@ def enemy_log_has(hull, kind: str) -> bool:
 # -- the prisoners landed and the cartel -----------------------------------------------------------
 
 
-@pytest.mark.slow
 def test_the_prisoners_are_landed_to_the_agent_at_brest_and_a_cartel_brings_the_captive_home():
     """§3.3 and §3.4: the captor lying in Brest's road with the player taken comes to an
     anchor in port; the next minute her prisoners are landed to le commissaire des
