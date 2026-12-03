@@ -411,15 +411,170 @@ def laid_at_her_anchor(hull: Any) -> str | None:
         return why
     _weighed_out_of_reach([a for a in down if a is not chosen])
     _nothing_set_no_way(ship)
-    ship.extra["water_depth_m"] = depth
-    _let_go(ship, chosen, depth)
-    chosen.scope_m = _scope_plan(chosen, depth, None)[0]
+    berth = _her_berth(hull, ship, chosen)
+    if berth is not None:
+        # fault 38: laid at her berth, where she floats as she swings, riding to her scope
+        depth = _laid_at_her_berth(hull, ship, chosen, berth)
+    else:
+        ship.extra["water_depth_m"] = depth
+        _let_go(ship, chosen, depth)
+        chosen.scope_m = _scope_plan(chosen, depth, None)[0]
     chosen.brought_up = True
     # the let-go order's own warnings (the deep road, the cable, the swinging room, the water
     # at low water against her draught)
     _anchoring_warnings(ship, chosen, depth, chosen.scope_m)
     hull._far_anchored = True
     return None
+
+
+# The least stream she lies to as she rides (JUDGEMENT: a tenth of a knot, where the tide's
+# stream gives her a head); in less she lies to the wind, and in no wind astern of her head.
+RIDES_TO_THE_STREAM_MS = 0.05
+
+
+def _her_berth(hull: Any, ship: Any, anchor: Any) -> Any:
+    """Where the take-up lays her when it is not where she lies (fault 38; the lead's nudges
+    125 and 128), or None where she is laid where she lies, as before.
+
+    - Laid up at her berth (the berth a hull of her draught is given at the anchorage, not its
+      mark: `regimes.laid_up_berth`), she is laid at it.
+    - Else she is laid where she lies, unless there she would take the ground at the lowest of
+      the tide anywhere on her swinging circle (`regimes.floats_on_her_circle`): then at the
+      berth of the anchorage whose mark lies within a mile of her (of her own place where none
+      does), and where there is none within a mile, where she lies, with her log's line."""
+    from freesail.evolutions.scripts import cannot_anchor
+    from freesail.world.regimes import (
+        BERTH_SEARCH_M,
+        berth_for,
+        figures_of_ship,
+        floats_on_her_circle,
+    )
+
+    chart = getattr(hull, "chart", None)
+    pos = getattr(hull, "position", None)
+    if chart is None or pos is None or not chart.contains(pos):
+        return None
+    tide = getattr(hull, "tide", None)
+    fig = figures_of_ship(ship, anchor)
+    port = _anchorage_near(hull, pos, BERTH_SEARCH_M)
+    mark = port.anchorage.position if port is not None else None
+    place = None
+    if mark is not None:
+        laid_up = berth_for(chart, tide, mark, fig)
+        if laid_up is not None and laid_up is not mark and _metres(pos, laid_up) < 1.0:
+            place = laid_up
+    if place is None:
+        if floats_on_her_circle(chart, tide, pos, fig):
+            return None
+        place = berth_for(chart, tide, mark if mark is not None else pos, fig)
+    if place is None:
+        where = f"the mark of {port.anchorage.name}" if port is not None else "her"
+        hull.record(
+            Severity.NOTABLE,
+            "ship.no_berth",
+            "She is laid where she lies, and will take the ground as the tide falls: no berth "
+            f"floats her at low water as she swings within a mile of {where}.",
+            data={"id": str(hull.id)},
+        )
+        return None
+    charted = chart.depth_at(place)
+    tide_m = float(getattr(hull, "tide_height_m", 0.0) or 0.0)
+    if charted is None or cannot_anchor(ship, anchor, float(charted) + tide_m) is not None:
+        return None
+    return place
+
+
+def _laid_at_her_berth(hull: Any, ship: Any, anchor: Any, berth: Any) -> float:
+    """She laid at her berth as a seaman leaves her (the lead's nudge 128): her anchor on the
+    ground there at the scope the depth wants, she dropped back to it head to the stream (to
+    the wind where the stream is slack), her cable straight, no way over the ground. Returns
+    the depth she rides in."""
+    import math
+
+    from freesail.evolutions.scripts import _let_go, _scope_plan
+    from freesail.physics.anchor import HAWSE_FRACTION
+    from freesail.physics.integrate import water_velocity
+    from freesail.world.regimes import berth_words
+
+    tide_m = float(getattr(hull, "tide_height_m", 0.0) or 0.0)
+    depth = float(hull.chart.depth_at(berth)) + tide_m
+    scope = _scope_plan(anchor, depth, None)[0]
+    along = math.sqrt(max(scope * scope - depth * depth, 0.0))
+    east, north = _lies_toward(hull, ship)
+    lever = HAWSE_FRACTION * float(ship.hull.length)
+    centre = berth.advanced(east * (along + lever), north * (along + lever))
+    was = hull.position
+    hull._position = centre
+    hull._geo_last = (hull.ship_x, hull.ship_y)
+    vessel = getattr(hull, "vessel", None)
+    if vessel is not None:
+        vessel.position = centre
+    dyn = ship.dyn
+    dyn.heading = math.atan2(-east, -north) % (2.0 * math.pi)
+    if hasattr(dyn, "target_heading"):
+        dyn.target_heading = dyn.heading
+    ship.extra["water_depth_m"] = depth
+    _let_go(ship, anchor, depth)
+    anchor.ground_x, anchor.ground_y = hull.plane_of(berth)
+    anchor.scope_m = scope
+    # no way over the ground: the stream runs past her
+    wx, wy = water_velocity(ship)
+    sh, ch = math.sin(dyn.heading), math.cos(dyn.heading)
+    dyn.u = -(wx * sh + wy * ch)
+    dyn.v = -(wx * ch - wy * sh)
+    if hasattr(dyn, "speed"):
+        dyn.speed = dyn.u
+    port = _anchorage_near(hull, berth, None)
+    mark = port.anchorage.position if port is not None else was
+    of = f"the mark of {port.anchorage.name}" if port is not None else "where she lay"
+    hull.record(
+        Severity.NOTABLE,
+        "ship.berth",
+        f"She is laid at her berth, where she floats at low water as she swings: "
+        f"{berth_words(mark, berth, of)}.",
+        data={"id": str(hull.id), "lat": berth.lat_deg, "lon": berth.lon_deg},
+    )
+    return depth
+
+
+def _lies_toward(hull: Any, ship: Any) -> tuple[float, float]:
+    """The way she lies from her anchor, a unit vector east and north: down the stream, else
+    down the wind, else astern of her head."""
+    import math
+
+    from freesail.physics.integrate import water_velocity
+
+    wx, wy = water_velocity(ship)
+    if math.hypot(wx, wy) >= RIDES_TO_THE_STREAM_MS:
+        n = math.hypot(wx, wy)
+        return wx / n, wy / n
+    wind = getattr(hull, "wind", None)
+    if wind is not None:
+        vx, vy = wind.vector_at_height(10.0)
+        n = math.hypot(vx, vy)
+        if n > 0.0:
+            return vx / n, vy / n
+    h = float(ship.dyn.heading)
+    return -math.sin(h), -math.cos(h)
+
+
+def _anchorage_near(hull: Any, pos: Any, within_m: float | None) -> Any:
+    """The port whose anchorage's mark lies nearest a place, within `within_m` of it (any
+    distance where None); None where there is none."""
+    root = _root(hull)
+    ports = getattr(getattr(root, "dealings", None), "ports", None) or {}
+    best = None
+    for port in ports.values():
+        d = _metres(pos, port.anchorage.position)
+        if (within_m is None or d <= within_m) and (best is None or d < best[1]):
+            best = (port, d)
+    return best[0] if best is not None else None
+
+
+def _metres(a: Any, b: Any) -> float:
+    from freesail.world.geo import bearing_and_distance
+
+    return float(bearing_and_distance(a, b)[1])
 
 
 def _weighed_out_of_reach(anchors: list[Any]) -> None:
