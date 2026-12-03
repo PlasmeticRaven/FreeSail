@@ -1,0 +1,102 @@
+# the declared sample of changed copies of the game (seed 128; areas and counts in tools/test_census.py MUTANT_AREAS; one change each: a comparison, an arithmetic operator, an and/or, a not, or a number) | commit 82053599f235bc02b8d94ecf09f7160a232e3287 | written 2026-11-29 00:18 UTC | Linux x86_64, 4 cores, Python 3.13.18
+id,area,file,line,col,end_line,end_col,kind,before,after
+M001,core,freesail/core/world.py,1013,86,1013,89,constant,0.0,0.1
+M002,core,freesail/core/world.py,2423,48,2423,63,arith,mean_from - ref,(mean_from + ref)
+M003,core,freesail/core/world.py,2717,11,2717,37,compare,self._position is not None,(self._position is None)
+M004,core,freesail/physics/hull.py,575,31,575,34,constant,0.0,0.1
+M005,core,freesail/physics/integrate.py,188,19,188,51,arith,(thrust_n + m * d.v * d.r) / m_u,((thrust_n + m * d.v * d.r) * m_u)
+M006,core,freesail/physics/motion.py,251,25,251,28,constant,0.0,0.1
+M007,core,freesail/physics/sails.py,418,19,418,22,constant,0.0,0.1
+M008,core,freesail/physics/sails.py,827,16,827,48,arith,vx * sin_h + vy * cos_h - self.u,(vx * sin_h + vy * cos_h + self.u)
+M009,core,freesail/physics/sails.py,1362,11,1362,32,compare,held < BACKED_DWELL_S,(held <= BACKED_DWELL_S)
+M010,core,freesail/physics/sails.py,1561,15,1561,45,arith,SHEET_LOAD_FRACTION * force_kn,(SHEET_LOAD_FRACTION / force_kn)
+M011,core,freesail/physics/wind.py,188,14,188,47,bool,self.air_mass or DEFAULT_AIR_MASS,(self.air_mass and DEFAULT_AIR_MASS)
+M012,core,freesail/world/tide.py,176,14,176,34,arith,-2.14 * math.sin(nr),(-2.14 / math.sin(nr))
+M013,core,freesail/world/tide.py,698,90,698,91,constant,1,2
+M014,core,freesail/world/tide.py,721,49,721,53,constant,12.0,13.200000000000001
+M015,core,freesail/world/tide.py,1046,43,1046,47,constant,24.0,26.400000000000002
+M016,core,freesail/world/weather.py,1429,25,1429,33,arith,2.0 * vg,(2.0 / vg)
+M017,orders,freesail/orders/grammar.py,406,29,406,49,compare,whole[0] == unit + 1,(whole[0] != unit + 1)
+M018,orders,freesail/orders/grammar.py,698,7,698,21,compare,"key == ""reefs""",(key != 'reefs')
+M019,orders,freesail/orders/grammar.py,1071,67,1071,79,arith,i + used + 1,(i + used - 1)
+M020,orders,freesail/orders/grammar.py,1121,15,1121,31,compare,side is not None,(side is None)
+M021,orders,freesail/orders/navigation.py,1981,7,1981,48,compare,len({s.feature.id for s in matches}) == 1,(len({s.feature.id for s in matches}) != 1)
+M022,orders,freesail/orders/verbs.py,123,7,123,31,compare,order.verb in BOOM_VERBS,(order.verb not in BOOM_VERBS)
+M023,orders,freesail/orders/verbs.py,1137,22,1137,29,compare,now > 0,(now >= 0)
+M024,orders,freesail/orders/verbs.py,2940,15,2940,46,compare,"boom.cls != ""studdingsail_boom""",(boom.cls == 'studdingsail_boom')
+M025,orders,freesail/world/orders.py,2501,7,2501,24,compare,found is not None,(found is None)
+M026,orders,freesail/world/orders.py,3257,19,3257,56,bool,"d.get(""harm"", HARM_NONE) or HARM_NONE","(d.get('harm', HARM_NONE) and HARM_NONE)"
+M027,orders,freesail/world/orders.py,3432,15,3432,24,not,not inner,(inner)
+M028,orders,freesail/world/orders.py,4063,13,4063,44,arith,report[:1].upper() + report[1:],(report[:1].upper() - report[1:])
+M029,orders,freesail/world/orders.py,5041,35,5041,67,compare,hpa - background >= LOW_DEEP_HPA,(hpa - background > LOW_DEEP_HPA)
+M030,orders,freesail/world/orders.py,5189,15,5189,36,compare,v.name.lower() == key,(v.name.lower() != key)
+M031,captains,freesail/world/captains.py,1185,11,1185,40,arith,"CAPTAINS_DIR / f""{role}.yaml""",(CAPTAINS_DIR * f'{role}.yaml')
+M032,captains,freesail/world/captains.py,2465,67,2465,69,constant,10,11
+M033,captains,freesail/world/captains.py,2514,11,2514,28,compare,known is not None,(known is None)
+M034,captains,freesail/world/captains.py,2937,11,2937,31,compare,self.last_judged < 0,(self.last_judged <= 0)
+M035,captains,freesail/world/captains.py,3092,15,3092,79,bool,"bool(self._business.get(""conn_given"")) or self._pilot_has_conn()",(bool(self._business.get('conn_given')) and self._pilot_has_conn())
+M036,captains,freesail/world/captains.py,3540,22,3540,40,arith,BOW_POINTS * 11.25,(BOW_POINTS / 11.25)
+M037,captains,freesail/world/captains.py,3661,11,3661,35,compare,"p.manoeuvre == ""hove to""",(p.manoeuvre != 'hove to')
+M038,captains,freesail/world/captains.py,3853,24,3853,25,constant,1,2
+M039,captains,freesail/world/captains.py,4064,33,4064,34,constant,3,4
+M040,captains,freesail/world/captains.py,4231,45,4231,69,arith,knots * math.cos(toward),(knots / math.cos(toward))
+M041,captains,freesail/world/captains.py,4442,37,4442,52,compare,nav is not None,(nav is None)
+M042,captains,freesail/world/captains.py,4523,11,4523,30,compare,self.intent is None,(self.intent is not None)
+M043,captains,freesail/world/captains.py,5313,15,5313,42,bool,sail is None or sail.is_set,(sail is None and sail.is_set)
+M044,captains,freesail/world/captains.py,5552,30,5552,38,arith,side * k,(side / k)
+M045,crew,freesail/crew/bill.py,58,29,58,53,compare,watch is Watch.STARBOARD,(watch is not Watch.STARBOARD)
+M046,crew,freesail/crew/hands.py,390,34,390,76,bool,"s.at is None and can_work(s, aloft, posts)","(s.at is None or can_work(s, aloft, posts))"
+M047,crew,freesail/crew/hands.py,453,26,453,88,compare,"_deck_for(on_deck, aloft, posts) < wanted * SHORT_HANDED_SHARE","(_deck_for(on_deck, aloft, posts) <= wanted * SHORT_HANDED_SHARE)"
+M048,crew,freesail/crew/health.py,378,46,378,64,compare,keeper is not None,(keeper is None)
+M049,crew,freesail/crew/health.py,467,27,467,37,compare,st is None,(st is not None)
+M050,crew,freesail/crew/health.py,713,11,713,36,compare,"person.where == ""cockpit""",(person.where != 'cockpit')
+M051,crew,freesail/crew/health.py,964,11,964,23,not,not by_order,(by_order)
+M052,crew,freesail/crew/health.py,1022,37,1022,49,compare,"s.hurt == """"",(s.hurt != '')
+M053,crew,freesail/orders/stations.py,353,11,353,34,compare,"verb in (""ask"", ""tell"")","(verb not in ('ask', 'tell'))"
+M054,crew,freesail/orders/stations.py,1234,9,1234,57,compare,"verb in (""you have the deck"", ""i have the deck"")","(verb not in ('you have the deck', 'i have the deck'))"
+M055,crew,freesail/orders/stations.py,1379,24,1379,34,bool,"said or """"",(said and '')
+M056,crew,freesail/world/crews.py,710,33,710,46,compare,crew is first,(crew is not first)
+M057,crew,freesail/world/crews.py,723,40,723,91,compare,world.clock.tick - vessel.dealing_tick <= DEALING_S,(world.clock.tick - vessel.dealing_tick < DEALING_S)
+M058,crew,freesail/world/crews.py,773,11,773,19,compare,rng <= 0,(rng < 0)
+M059,combat,freesail/combat/guns.py,157,37,157,38,constant,1,2
+M060,combat,freesail/combat/guns.py,613,15,613,94,bool,self.exercise is not None and self.exercised(gun) and gun.id not in self.single,(self.exercise is not None or self.exercised(gun) or gun.id not in self.single)
+M061,combat,freesail/combat/hits.py,233,18,233,30,arith,length / 4.0,(length * 4.0)
+M062,combat,freesail/orders/gunnery.py,545,41,545,49,not,not held,(held)
+M063,combat,freesail/orders/gunnery.py,1111,27,1111,52,compare,"w2 in (""long tom"", ""tom"")","(w2 not in ('long tom', 'tom'))"
+M064,combat,freesail/orders/gunnery.py,1119,7,1119,24,compare,place is not None,(place is None)
+M065,combat,freesail/orders/gunnery.py,1366,38,1366,42,constant,90.0,99.00000000000001
+M066,combat,freesail/orders/gunnery.py,1753,22,1753,31,arith,whole + 1,(whole - 1)
+M067,combat,freesail/world/prizes.py,347,7,347,21,compare,people is None,(people is not None)
+M068,combat,freesail/world/prizes.py,600,7,600,76,bool,"brain is None and str(getattr(vessel, ""id"", """")) == players_id(world)","(brain is None or str(getattr(vessel, 'id', '')) == players_id(world))"
+M069,combat,freesail/world/prizes.py,823,7,823,23,compare,crew is not None,(crew is None)
+M070,combat,freesail/world/prizes.py,1059,7,1059,25,compare,captor is not None,(captor is None)
+M071,combat,freesail/world/prizes.py,1140,11,1140,67,bool,on is not None and all(on is not h for h in human_hulls),(on is not None or all((on is not h for h in human_hulls)))
+M072,combat,freesail/world/prizes.py,1604,7,1604,36,compare,"tick >= int(rec[""court_due""])",(tick > int(rec['court_due']))
+M073,readings,freesail/api/readings.py,800,7,800,20,compare,since is None,(since is not None)
+M074,readings,freesail/api/readings.py,1828,33,1828,44,compare,nav is None,(nav is not None)
+M075,readings,freesail/api/readings.py,2260,15,2260,55,bool,"getattr(world.ship, ""extra"", None) or {}","(getattr(world.ship, 'extra', None) and {})"
+M076,readings,freesail/api/readings.py,2857,26,2857,48,not,not fishery.catch.lots,(fishery.catch.lots)
+M077,readings,freesail/api/readings.py,4163,15,4163,52,compare,when.date() != clock.ship_time.date(),(when.date() == clock.ship_time.date())
+M078,readings,freesail/ui/server.py,310,15,310,36,compare,fn in self._listeners,(fn not in self._listeners)
+M079,readings,freesail/ui/server.py,331,11,331,90,bool,"e.kind in STATION_SPEAKS and self._heard is None and e.actor.startswith(""the "")",(e.kind in STATION_SPEAKS or self._heard is None or e.actor.startswith('the '))
+M080,readings,freesail/ui/server.py,1130,11,1130,29,compare,size > P.MAX_BYTES,(size >= P.MAX_BYTES)
+M081,readings,freesail/ui/server.py,1998,8,2005,9,arith,"f""A model's door connects to http://localhost:{args.port} (docs/agents/Harness.md)""         + (             ""; the clock waits for it (--lockstep).""             if args.lockstep             else ""; th","(f""A model's door connects to http://localhost:{args.port} (docs/agents/Harness.md)"" - ('; the clock waits for it (--lockstep).' if args.lockstep else '; the clock runs free of it (--free-running).' i"
+M082,readings,freesail/world/lookout.py,1270,39,1270,57,compare,danger is not None,(danger is None)
+M083,readings,freesail/world/lookout.py,1440,54,1440,73,compare,"s.seen_as == ""cask""",(s.seen_as != 'cask')
+M084,readings,freesail/world/lookout.py,1541,15,1541,55,bool,"v is not None and getattr(v, ""name"", """")","(v is not None or getattr(v, 'name', ''))"
+M085,readings,freesail/world/lookout.py,2123,53,2123,56,constant,1.0,1.1
+M086,readings,freesail/world/lookout.py,2189,35,2189,36,constant,1,2
+M087,saves,freesail/core/replay.py,113,11,113,33,compare,"""station_acts"" in data",('station_acts' not in data)
+M088,saves,freesail/core/replay.py,178,47,178,67,bool,"o.get(""order"") or """"",(o.get('order') and '')
+M089,saves,freesail/core/replay.py,178,13,178,31,bool,"o.get(""tick"") or 0",(o.get('tick') and 0)
+M090,saves,freesail/core/replay.py,183,30,183,48,compare,until_tick is None,(until_tick is not None)
+M091,saves,freesail/core/replay.py,215,23,215,66,compare,"r.get(""stationed_after_inputs"") is not None",(r.get('stationed_after_inputs') is None)
+M092,saves,freesail/core/replay.py,254,14,254,29,compare,i < len(inputs),(i <= len(inputs))
+M093,saves,freesail/core/replay.py,286,21,286,43,bool,"r.get(""station"") or {}",(r.get('station') and {})
+M094,saves,freesail/core/replay.py,292,44,292,45,constant,0,1
+M095,saves,freesail/core/replay.py,325,41,325,42,constant,1,2
+M096,saves,freesail/core/replay.py,366,7,366,31,compare,"""seat_admitted"" in entry",('seat_admitted' not in entry)
+M097,saves,freesail/core/replay.py,550,28,550,48,compare,hull is not copy.own,(hull is copy.own)
+M098,saves,freesail/core/replay.py,671,52,671,78,compare,"""evolutions"" in ship.extra",('evolutions' not in ship.extra)
+M099,saves,freesail/core/replay.py,702,12,702,68,compare,"int(header.get(""end_tick"", -1)) == int(data[""end_tick""])","(int(header.get('end_tick', -1)) != int(data['end_tick']))"
+M100,saves,freesail/core/replay.py,776,39,776,49,not,not builds,(builds)

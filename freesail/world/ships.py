@@ -1734,7 +1734,13 @@ def vessel_from_spec(world: Any, spec: dict[str, Any], serial: int) -> Vessel:
                 port, best = p, d
         if port is None or best is None or best > 3.0 * units.NAUTICAL_MILE:
             raise ValueError(f"'{name}' in ordinary lies at no port's anchorage")
-        vessel.position = port.anchorage.position
+        from freesail.world.regimes import laid_up_berth
+
+        # where she floats at the anchorage (fault 38): its mark, else her berth by her draught
+        berth, why = laid_up_berth(world, vessel, port)
+        if berth is None:
+            raise ValueError(f"'{name}' in ordinary at {port.name}: {why}")
+        vessel.position = berth
         put_in_ordinary(world, vessel, port, str(spec.get("sortie") or ""))
         return vessel
     if spec.get("letter") is not None:
