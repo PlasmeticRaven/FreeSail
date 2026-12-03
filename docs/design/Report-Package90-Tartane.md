@@ -184,14 +184,20 @@ under way. **But in ten runs, in 35 kn and once in 30, she is said hove to no lo
 topsail still to the mast, and no order she is told serves her: the engine's to mend before her
 file joins.**
 
+**The lead's nudges 142 and 144 (§31).** The ten runs are the engine's item 5; I run them on her
+two files against the engine's hash of five, and say the count. `047f694` merges `…/pkg-90` at
+23706757, with fault 38's mend and no conflict. Four of its tests are tables of today's files, and
+her rows join them. On my head none fails: 10,245 tests, 10,236 passed, and fault 38's 43 among
+them. Her slow tier passes, 160.
+
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
 merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202e3e57, and
 §22's base is that merge. `496e8f5` merges it at 0f0fdf31, and §24's base is that merge.
 `b6c7dac` merges it at eeef8a52, and §26's base is that merge. `f876103` merges it at
 cb5ac42b, and §28's run is on that merge. `5179e5d` merges it at 34a2569a, and §29's run is on
-that merge. `212874a` merges it at 90934a0c, and §30's run is on that merge. Nothing was rebased
-or forced.
+that merge. `212874a` merges it at 90934a0c, and §30's run is on that merge. `047f694` merges it
+at 23706757, and §31's run is on that merge. Nothing was rebased or forced.
 
 ## 1. The commits
 
@@ -224,6 +230,8 @@ or forced.
 | the merge of `…/pkg-90` at 90934a0c (§30) | `212874a22b7229e5c440e85e5115bf74691682e4` | three guards of `tests/test_lateen_whole.py`, by meaning |
 | her tréou case re-pinned (§30) | `0126148a87acb592b9fbb242f8c62c8f01a824ae` | `tests/test_tartane.py`; `docs/dev/TuningNotes.md` |
 | truth 7-687, the bad hand on the successor, and nudge 141's item 2 (§30) | `1a9127660e8efb26f509b09eadd22405ef832030`; `4fd1347e76c64263463d73139f565db0b8ef7c47` | `tests/test_tartane.py`; `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
+| the merge of `…/pkg-90` at 23706757 (§31) | `047f69478ec53ed375e94df977c039a42f919ec9` | none in conflict |
+| her rows in fault 38's tables (§31) | `5728e9efa0d44dab976f39182872ee38ecfe6079` | `tests/test_laid_afloat.py`; `docs/dev/TuningNotes.md` |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -3734,3 +3742,127 @@ files.
 - the live look, with the owner;
 - the trunk merged in, the fast tier against its base, nudge 124's slow tests over every ship file
   whole, and then her hash.
+
+## 31. The lead's nudges 142 and 144: the ten runs waiting, fault 38's mend merged, and her rows in its tables
+
+**Nudge 142** (trunk 063c29e0): the lead has read §30.
+- **The ten runs** I reported and built nothing round are "right, and it is the engine's". They
+  are now item 5 of the engine's list, in the same hash as its four: `fill away` is taken from an
+  all-lateen hull said hove to no longer with a sail still aback, and fills her, and the line says
+  how she is left and names the order that serves.
+- **Mine, before I report my hash:** run the same ten runs on her two files against the engine's
+  hash, and say the count. They are the trader's six and the guarda-costa's three in 35 kn, and the
+  guarda-costa's one in 30 kn.
+
+**Nudge 144** (trunk 2e06c38f): fault 38's mend is on the trunk (727837bb). A hull laid up, or
+taken up at her anchor, is laid where she floats. `…/pkg-90` carries it at 23706757.
+- **The order:**
+  1. the *Concepción* reports, once;
+  2. the engine's list of five, when its tiers are done;
+  3. her, with `u-ships` at 22 if the *Concepción* has joined, and the ten runs.
+- **Nothing to do yet;** `…/pkg-90` is merged before my hash.
+
+I merged it now, as at §29, to find early anything of hers it moves. It moved four of fault 38's
+tests, which range over the hull catalogue.
+
+| What | Commit | Files |
+|---|---|---|
+| the merge of `…/pkg-90` at 23706757 | `047f69478ec53ed375e94df977c039a42f919ec9` | none in conflict |
+| her rows in fault 38's tables | `5728e9efa0d44dab976f39182872ee38ecfe6079` | `tests/test_laid_afloat.py` (her rows, as §18.3 has it); `docs/dev/TuningNotes.md` |
+| this section | the commit that adds it | `docs/design/Report-Package90-Tartane.md`; `docs/dev/TuningNotes.md` (a word corrected, §31.4) |
+
+### 31.1 The ten runs, ready
+
+The ten runs' arguments are kept for the engine's hash: her file, the wind, her tack, the hour,
+the watch, each as §30.4 ran it. When `…/pkg-90` carries the hash, I merge it and run them on
+§30.4's road:
+- I read the line said when she is no longer hove to;
+- I give the order it names, as typed;
+- I judge her by §30.4's bar.
+
+The count goes in that section. `fill away` from that state is tried on its own as well, as §30.4
+tried it.
+
+### 31.2 The merge
+
+- **What it brings,** against 90934a0c: 60 files.
+  - Fault 38's mend: `freesail/ship/schema.py`, `freesail/world/business.py`, `command.py`,
+    `orders.py`, `regimes.py` and `ships.py`, where a hull laid up in ordinary is laid at her berth
+    by her draught.
+  - Its test, the new `tests/test_laid_afloat.py`.
+  - `tools/fault38_proof.py`, `tools/test_census.py`, and the lead's documents.
+  - No file of hers.
+- **No conflict.** `freesail/world/ships.py` and `docs/dev/TuningNotes.md` merged on their own. Her
+  two `DESCRIPTIONS` rows stand as they were.
+- **The checks:** ruff is clean, and the generator gave all twenty-one files byte for byte.
+- **First on a scratch merge, not committed:**
+  - her slow tier, `tests/test_take_up_at_anchor.py` whole and `tests/test_laid_afloat.py` whole,
+    with `--slow`: 275 passed and 4 failed, all four in `tests/test_laid_afloat.py` (§31.3);
+  - her four anchorage cases, and every hull taken up asleep at her anchor, passed.
+
+### 31.3 Her rows in fault 38's tables
+
+The four that failed are of the fast tier, and are tables of today's files that her two
+`DESCRIPTIONS` rows join, as §18.3's rule has it:
+- `test_the_truth_s_cases_are_the_rule_s`: "tuple.index(x): x not in tuple", her stems not being
+  in `BY_DRAUGHT`;
+- `test_the_berth_by_the_chart_alone_at_each_port_of_the_four_regions[lisbon]` and `[oporto]`: the
+  rule moves her from the mark, 105 m and 561 m for the trader, and the table does not list her;
+- `test_the_berth_counts_over_the_four_regions`: Lisbon's moved set lacks her two.
+
+**Her figures** (`regimes.figures_of_file`, both files): draught 2.38 m, length 18.47 m, cable
+438.9 m.
+- Her draught is between the lugger's 2.1 and the cutter's 2.6. Her length is beyond the cutter's
+  15.2, so she swings a wider circle.
+- **Measured** by the rule (`regimes.laid_up_berth`) at the 23 ports: both files are moved at
+  Lisbon and Oporto, and lie at the mark at the other 21.
+- **Each berth passes the tests' own readings:** she touches at the mark, and the berth is within
+  a mile, floats her a fathom at the lowest of the tide, and is anchorable.
+
+**Her rows,** in the *Concepción*'s form, read where her files are:
+- `BY_DRAUGHT`: "coastguard-tartane" and "tartane" after the lugger;
+- Lisbon's and Oporto's moved sets: both;
+- `TARTANE_COUNTS`: 42 at the mark, 4 moved and 0 refused, added to `BERTH_COUNTS` where her stems
+  are, as `THREE_DECKER_COUNTS` is where the three-decker's is.
+- On a tree without her files every row is idle, as the *Concepción*'s are.
+
+**The truth's own cases are unmoved.** She is neither the least nor the greatest at a laying-up
+port's mark, and she is moved at none of the five laying-up ports.
+
+**With her rows,** `tests/test_laid_afloat.py` whole with `--slow`: 79 passed. The *Concepción*'s
+builder meets the same tables. Whichever of us joins second carries both.
+
+### 31.4 The tests
+
+- **The fast tier on 5728e9e,** in §13.3's six chunks, compared test by test with 1a91276's
+  (§30.7). `tests/test_laid_afloat.py` is added to the second chunk of files.
+  - **10,245 tests: 10,236 passed, none failed, 9 skipped and xfailed.**
+  - No node id left.
+  - 43 came, all fault 38's, in `tests/test_laid_afloat.py`, and all pass. Among them are the four
+    her rows serve (§31.3).
+  - No test that passed on 1a91276 fails here.
+- **Truth 7-800's two cases** passed in the last chunk: 13.6 s and 14.9 s (15.4 s and 16.1 s on
+  1a91276). **Truth 7-778's two cases** passed: 45.2 s and 0.29 s (41.1 s and 0.29 s).
+- **Her slow tier on 5728e9e:** `tests/test_tartane.py` and `tests/test_probes_90.py` whole, and her
+  four anchorage cases, **160 passed**, as §30.7.
+- **`tests/test_laid_afloat.py` whole with `--slow`,** on the tree committed as 5728e9e: 79 passed.
+- **A word corrected.** 5728e9e's message, and its note as first pushed, call the four tests of
+  §31.3 slow. They are of the fast tier: none is marked slow, and all four ran and passed in it
+  here. The note says so in this section's commit; the message stands as pushed.
+- **At this step's end, on 5728e9e:**
+  - `python tools/gen_ships.py <scratch>` gave all twenty-one files byte for byte as committed;
+  - ruff is clean;
+  - every file I touched is LF only;
+  - no line I added to a Python file is over 100 characters;
+  - no added line, and none of this section's commits' messages, names a model or its maker.
+
+### 31.5 What the owed list keeps, for her hash
+
+§30.8's, with these changes:
+- **done here:** fault 38's mend merged, with her rows in its tables;
+- **the ten runs of nudge 142,** against the engine's hash of five, with the count said (§31.1);
+- **the order of joining:** the *Concepción*, the engine's list of five, then her;
+- `u-ships` to 22 once the *Concepción* has joined;
+- fault 38's tables read again when the *Concepción* has joined, for her rows and the
+  three-decker's;
+- the rest as §30.8.

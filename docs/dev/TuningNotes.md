@@ -42057,8 +42057,9 @@ It was run on her two files: by night (02:00) and by day (14:00), each watch, bo
 ### The lead's nudge 144: fault 38's mend merged, her rows in its tables (2026-12-03)
 
 - **Found:** with the package's branch merged at 23706757 (047f694), four of fault 38's tests in
-  `tests/test_laid_afloat.py` fail with her two files. All four are slow, and all four are tables
-  of today's files that her two `DESCRIPTIONS` rows join, as §18.3's rule has it:
+  `tests/test_laid_afloat.py` fail with her two files. All four are of the fast tier (said slow
+  in 5728e9e: none is so marked), and all four are tables of today's files that her two
+  `DESCRIPTIONS` rows join, as §18.3's rule has it:
   - `test_the_truth_s_cases_are_the_rule_s`: her stems are not in `BY_DRAUGHT`;
   - `test_the_berth_by_the_chart_alone_at_each_port_of_the_four_regions[lisbon]` and
     `[oporto]`: the rule moves her from the mark, and the table does not list her;
