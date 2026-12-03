@@ -4598,3 +4598,23 @@ Byte for byte against `…/pkg-90` at `90934a0c`, measured on 39b6b308 (the cens
 
 ### For the lead
 - **Gate `08cd478a`** after the *Concepción*, by nudge 143's order.
+
+## The seven where a wear served, under the rule as built (nudge 145; 2026-12-03, 20:43 UTC)
+
+**None of the seven is told an order that fails her.** In each, `fill away` serves as well as `wear ship`, and sooner.
+
+Of the 42 states with no headway and her head inside the far point, `fill away` served 33 and `wear ship` 7. The seven are all the tartane probe at a metre's balance by night or by day, 39° to 41° off with 0.6 to 0.7 kn of sternway:
+- in 10 kn by day;
+- in 10 and 15 kn by night;
+- in 10 kn by night with the wind shifted 4 or 8 points either way 100 s after `heave to`.
+
+**In my scans** (grid and shifts, the in-irons mark set by hand on the code before the rule), `fill away` served in each of the seven too. So the seven are inside the 33, and the states where only a wear served are none.
+
+**Run again tonight on 08cd478a's own code**, each from her heave-to's failure at 600 s, with the order typed as the told line names it, and followed 900 s:
+- **Told:** each is told "'Fill away' fills her, and casts her head if she will not pay off.", and the mark is set by the rule.
+- **`fill away`** is taken in each. She is close-hauled on the tack she was on within 2 to 3 minutes, 67.5° off at 4.3 to 6.1 kn by 900 s.
+- **`wear ship`** serves each as well, more slowly: close-hauled on the other tack at 2.8 to 4.2 kn, reached in 3 to 11 minutes.
+
+**The other 35 of the 42:** `fill away` alone served 26. The 9 carried states (item 2) are where nothing tried serves.
+
+So no state measured is told `fill away` where only a wear would serve. I push no mend, as you say.
