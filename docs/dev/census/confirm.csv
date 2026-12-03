@@ -1,0 +1,75 @@
+# each kill of the trial checked by its killing test run alone in the copy, twice with the change (both must fail) and once without (it must pass): confirmed, or not (the kill was the test's own luck or order) (changed copies of 82053599, made outside the checkout) | commit 1c6efb89596449c9cf2e0ca22920e842e0a3069c | written 2026-11-30 06:39 UTC | tool run on Linux x86_64, 4 cores, Python 3.11.18
+id,test,with_change_1,with_change_2,without,verdict
+M003,tests/test_determinism.py::test_same_seed_same_log,1,1,0,confirmed
+M005,tests/test_boat_towed.py::test_no_committed_file_is_served_a_towed_boat_or_a_lateen_shifting[boat-cutter-23],1,1,0,confirmed
+M006,tests/test_sea.py::test_the_glass_pumps_by_a_hundredth_or_two_in_a_seaway,1,1,0,confirmed
+M008,tests/test_bilander.py::test_a_real_save_from_before_loads_with_her_eight_and_sails_under_this_builds_rules,1,1,0,confirmed
+M011,tests/test_wind.py::test_gusts_by_air_mass_are_multiples_of_the_ten_minute_mean[unstable],1,1,0,confirmed
+M016,tests/test_weather.py::test_a_single_lows_wind_follows_the_gradient_rule,1,1,0,confirmed
+M019,tests/test_orders.py::test_table[frigate: bear away a point and a half],1,1,0,confirmed
+M020,"tests/test_orders.py::test_table[frigate: set the studding sails, port]",1,1,0,confirmed
+M022,tests/test_known_truths.py::test_truth_7_141_firing_on_a_sail_not_made_out_as_an_enemy_is_told_not_refused,1,1,0,confirmed
+M023,tests/test_known_truths.py::test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge,0,0,0,not confirmed
+M024,tests/test_studding.py::test_rig_out_is_refused_for_the_lee_boom_braced_sharp,1,1,0,confirmed
+M026,tests/test_aboard_found.py::test_every_thing_of_the_table_is_read_and_each_form_finds_its_own_thing,1,1,0,confirmed
+M027,tests/test_aboard_found.py::test_every_condition_must_hold_and_the_new_ones_read_the_ship,1,1,0,confirmed
+M028,tests/test_aboard_found.py::test_the_sails_the_rigging_and_the_cable_are_cut_by_name_and_said_by_their_people,1,1,0,confirmed
+M031,tests/test_brains.py::test_the_role_is_by_her_description_and_her_intent,1,1,0,confirmed
+M037,tests/test_mends_126.py::test_truth_7_778_b_a_refused_bringing_to_is_given_again_at_ten_minutes_and_then_rests,1,1,0,confirmed
+M040,tests/test_captains.py::test_the_leg_is_laid_again_when_the_tide_turns_and_when_the_stream_sets_her_off_it,1,1,0,confirmed
+M045,tests/test_crew_orders.py::test_relieve_the_watch,1,1,0,confirmed
+M046,tests/test_bilander.py::test_her_settee_requests_at_eight_begin_with_the_starboard_watch_and_wait_with_the_larboard,1,1,0,confirmed
+M047,tests/test_bilander.py::test_her_settee_requests_at_eight_begin_with_the_starboard_watch_and_wait_with_the_larboard,1,1,0,confirmed
+M059,tests/test_lee_ports.py::test_a_lee_broadside_past_the_shut_heel_is_run_in_and_silent[data/ships/privateer-schooner.yaml-long tom-starboard-upper],1,1,0,confirmed
+M060,tests/test_dumb_show.py::test_a_loaded_gun_is_exercised_from_the_run_out_to_the_point_and_keeps_its_charge,1,1,0,confirmed
+M061,tests/test_bellerophon.py::test_a_gun_named_by_deck_struck_says_the_carriage_of_it[the-74],1,1,0,confirmed
+M063,tests/test_bellerophon.py::test_the_words_that_named_guns_before_name_the_same_and_a_bare_place_none[data/ships/frigate-36.yaml-the bow chaser-1],1,1,0,confirmed
+M064,tests/test_bellerophon.py::test_the_words_that_named_guns_before_name_the_same_and_a_bare_place_none[data/ships/frigate-36.yaml-the bow chaser-1],1,1,0,confirmed
+M065,tests/test_practice_orders.py::test_a_notional_mark_by_its_bearing_and_range[data/ships/frigate-36.yaml-engage a mark 2 cables off the port beam--90.0-2.0-larboard],1,1,0,confirmed
+M073,tests/test_director.py::test_every_order_of_the_ship_is_refused_at_the_director_and_the_readings_are_read,1,1,0,confirmed
+M074,tests/test_agents.py::test_the_documentation_item_explains_folding_and_standing_by,1,1,0,confirmed
+M075,tests/test_known_truths.py::test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge,0,0,0,not confirmed
+M090,tests/test_agents.py::test_the_models_own_word_ends_a_stand_by_and_replays,1,1,0,confirmed
+M092,tests/test_agents.py::test_a_save_from_before_the_rule_replays_by_the_old_one,1,1,0,confirmed
+M094,tests/test_known_truths.py::test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge,0,0,0,not confirmed
+M096,tests/test_rollup.py::test_auto_slow_changes_the_drivers_speed_and_a_replay_writes_its_line_again,1,1,0,confirmed
+M098,tests/test_bilander.py::test_a_real_save_from_before_loads_with_her_eight_and_sails_under_this_builds_rules,1,1,0,confirmed
+M099,tests/test_checkpoint.py::test_a_save_made_before_the_mend_loads_on_the_chart_that_holds_its_region,1,1,0,confirmed
+M043,tests/test_mends_126.py::test_truth_7_776_the_captain_clears_the_wreck_and_shifts_the_spar_for_a_spare,1,1,0,confirmed
+M058,tests/test_crews.py::test_the_crewed_budget_is_a_setting_of_the_scenario_or_the_flags,1,1,0,confirmed
+M095,tests/test_replay.py::test_a_station_seated_on_a_far_hull_is_made_again_by_the_replay_when_she_is_due,1,1,0,confirmed
+M050,tests/test_health.py::test_a_holder_hit_lightly_is_told_his_roads_and_keeps_the_deck_or_goes_below,1,1,0,confirmed
+M083,tests/test_practice_lookout.py::test_the_cask_is_no_stranger_no_land_no_mark_of_a_fix_and_is_found_as_the_mark,1,1,0,confirmed
+M002,tests/test_log_lines.py::test_the_event_a_wind_shift_keeps_the_same_floor,1,1,0,confirmed
+M086,tests/test_known_truths.py::test_truth_7_621_the_officer_does_not_send_the_same_thing_down_twice_within_the_hour,1,1,0,confirmed
+M017,tests/test_orders_m4a.py::test_trim_the_sail_and_tend_the_sheets[trim the fore topsail sheet],1,1,0,confirmed
+M030,tests/test_known_truths.py::test_truth_7_363_a_neutral_wrongly_taken_is_restored_with_costs_and_the_director_may_overrule,1,1,0,confirmed
+M091,tests/test_between_hulls.py::test_a_save_taken_mid_visit_replays_by_both_roads_with_the_harness_visiting,1,1,0,confirmed
+M044,tests/test_bellerophon.py::test_her_rules_captain_in_a_lone_frigate_hauls_off_from_a_ship_of_the_line[a-frigate-and-a-64],1,1,0,confirmed
+M038,tests/test_captains.py::test_a_lug_left_against_its_mast_is_dipped_as_the_captains_next_order,1,1,0,confirmed
+M070,tests/test_known_truths.py::test_truth_7_363_a_neutral_wrongly_taken_is_restored_with_costs_and_the_director_may_overrule,1,1,0,confirmed
+M093,tests/test_replay.py::test_a_stations_acts_are_inputs_and_both_roads_replay_to_the_same_log,1,1,0,confirmed
+M055,tests/test_officer.py::test_a_named_grant_means_what_it_says_and_several_of_one_order_stand_together,1,1,0,confirmed
+M048,tests/test_health.py::test_the_water_expended_kills_by_days_with_the_log_explaining_each_death,1,1,0,confirmed
+M021,tests/test_orders.py::test_the_playtests_refusals_now[frigate 12:32: What is the bearing of the lizard],1,1,0,confirmed
+M051,tests/test_health.py::test_the_dead_are_buried_at_the_morning_report_and_not_in_action,1,1,0,confirmed
+M088,tests/test_court.py::test_a_new_command_names_its_file_by_name_alone_and_a_replay_writes_nothing,1,1,0,confirmed
+M089,tests/test_court.py::test_a_new_command_names_its_file_by_name_alone_and_a_replay_writes_nothing,1,1,0,confirmed
+M033,tests/test_indefatigable.py::test_her_scenario_round_trips_and_she_sails_it_under_the_rules_captain_with_no_fit_named[data/ships/razee-44.yaml-sixty-four],1,1,0,confirmed
+M067,tests/test_captive.py::test_the_player_struck_is_a_person_aboard_the_captor_his_station_down_and_his_prompt_with_him,1,1,0,confirmed
+M062,tests/test_between_hulls.py::test_the_boarders_officer_stands_on_the_deck_won_and_his_station_follows_him,1,1,0,confirmed
+M087,tests/test_director.py::test_a_directed_voyage_saved_replays_by_both_roads_to_the_same_log_and_the_same_directors_log,1,1,0,confirmed
+M100,tests/test_checkpoint.py::test_a_playtest_save_loads_from_its_checkpoint_and_runs_on_a_glass[m5c-b-harpy-tick602100],1,1,0,confirmed
+M056,tests/test_boat_hull.py::test_the_boat_swamped_loses_her_people_and_the_ship_says_so,1,1,0,confirmed
+M069,tests/test_brains.py::test_a_cruiser_chases_a_merchant_she_can_fight_and_speaks_her_within_hail,1,1,0,confirmed
+M068,tests/test_ship_changed.py::test_a_far_brain_may_be_given_to_any_ship_but_the_players,1,1,0,confirmed
+M025,tests/test_company_moved.py::test_hands_who_come_aboard_join_the_watches_as_they_stand,1,1,0,confirmed
+M042,tests/test_captains.py::test_the_captain_buys_the_cargo_sails_on_the_ebb_and_every_doing_is_an_order,1,1,0,confirmed
+M041,tests/test_captains.py::test_the_captain_buys_the_cargo_sails_on_the_ebb_and_every_doing_is_an_order,1,1,0,confirmed
+M079,tests/test_director.py::test_ease_on_station_never_eases_for_the_director_and_no_refusal_names_it,1,1,0,confirmed
+M082,tests/test_anchor.py::test_the_cable_parts_when_worn_out_and_the_anchor_is_lost,1,1,0,confirmed
+M053,tests/test_agents.py::test_the_station_sentences_are_words_the_grammar_knows,1,1,0,confirmed
+M097,tests/test_director.py::test_an_order_through_the_first_hulls_hand_runs_on_her_on_the_copy_and_the_world,1,1,0,confirmed
+M004,tests/test_diana.py::test_truth_7_664_shortened_in_25_knots_with_her_jib_set_again_she_stays[290.0],1,1,0,confirmed
+M077,tests/test_director.py::test_the_line_opens_every_sample_with_the_place_the_deck_and_the_state,1,1,0,confirmed
+M049,tests/test_health.py::test_the_surgeon_takes_the_grave_himself_and_his_mates_the_light_in_their_times,1,1,0,confirmed

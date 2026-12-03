@@ -1,0 +1,26 @@
+# each test run alone in its own process, 20 times idle and 10 times beside 4 busy cores (<scratch>/py311/bin/python) | commit 58b251f96c5521655fba6bde50dbab7e25a9a9ba | written 2026-11-29 07:54 UTC | tool run on Linux x86_64, 4 cores, Python 3.11.18
+nodeid,busy_cores,runs,failures,min_s,max_s,first_failure
+tests/test_known_truths.py::test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge,0,20,0,1.7,2.0,
+tests/test_known_truths.py::test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge,4,10,1,2.1,2.7,FAILED tests/test_known_truths.py::test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge
+tests/test_known_truths.py::test_truth_7_441_the_frame_holds_every_state_and_the_view_writes_nothing,0,20,0,25.0,27.3,
+tests/test_known_truths.py::test_truth_7_441_the_frame_holds_every_state_and_the_view_writes_nothing,4,10,0,34.1,36.0,
+tests/test_chart.py::test_the_tiles_minimum_depth_short_circuits_the_grounding_check_at_sea,0,20,0,1.4,1.8,
+tests/test_chart.py::test_the_tiles_minimum_depth_short_circuits_the_grounding_check_at_sea,4,10,0,1.8,2.1,
+tests/test_chart.py::test_nearest_coast_from_the_distance_field_with_a_name_from_the_index,0,20,0,1.6,1.8,
+tests/test_chart.py::test_nearest_coast_from_the_distance_field_with_a_name_from_the_index,4,10,0,1.9,2.4,
+tests/test_replay.py::test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings,0,20,0,0.6,0.7,
+tests/test_replay.py::test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings,4,10,0,0.7,0.9,
+tests/test_mcp_server.py::test_a_say_that_waits_in_vain_returns_the_sentence_and_never_hangs,0,20,10,6.4,7.2,FAILED tests/test_mcp_server.py::test_a_say_that_waits_in_vain_returns_the_sentence_and_never_hangs
+tests/test_mcp_server.py::test_a_say_that_waits_in_vain_returns_the_sentence_and_never_hangs,4,10,1,6.5,7.0,FAILED tests/test_mcp_server.py::test_a_say_that_waits_in_vain_returns_the_sentence_and_never_hangs
+tests/test_mcp_server.py::test_a_call_the_client_cuts_off_loses_no_turn_and_the_model_sees_it_once,0,20,0,6.1,6.8,
+tests/test_mcp_server.py::test_a_call_the_client_cuts_off_loses_no_turn_and_the_model_sees_it_once,4,10,0,6.0,7.1,
+tests/test_mcp_server.py::test_the_bridges_wait_adapts_when_the_client_cuts_a_waiting_call_short,0,20,0,56.0,56.9,
+tests/test_mcp_server.py::test_the_bridges_wait_adapts_when_the_client_cuts_a_waiting_call_short,4,10,0,56.1,57.0,
+tests/test_known_truths.py::test_truth_7_412_a_box_of_the_files_words_cannot_hold_the_server_and_keeps_the_ports,0,20,0,12.7,14.3,
+tests/test_known_truths.py::test_truth_7_412_a_box_of_the_files_words_cannot_hold_the_server_and_keeps_the_ports,4,10,0,14.6,15.9,
+tests/test_harbour.py::test_a_box_of_the_files_words_takes_no_anchor_no_alias_and_no_more_than_its_length,0,20,0,11.0,11.9,
+tests/test_harbour.py::test_a_box_of_the_files_words_takes_no_anchor_no_alias_and_no_more_than_its_length,4,10,0,13.7,15.0,
+tests/test_mcp_server.py::test_a_held_call_sends_progress_until_the_turn_opens,0,20,1,10.7,12.4,FAILED tests/test_mcp_server.py::test_a_held_call_sends_progress_until_the_turn_opens
+tests/test_mcp_server.py::test_a_held_call_sends_progress_until_the_turn_opens,4,10,7,12.8,14.8,FAILED tests/test_mcp_server.py::test_a_held_call_sends_progress_until_the_turn_opens
+tests/test_mcp_server.py::test_a_read_beside_a_held_call_is_answered_at_once,0,20,0,10.9,11.7,
+tests/test_mcp_server.py::test_a_read_beside_a_held_call_is_answered_at_once,4,10,0,12.9,16.1,
