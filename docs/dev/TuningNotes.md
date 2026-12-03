@@ -42054,6 +42054,33 @@ It was run on her two files: by night (02:00) and by day (14:00), each watch, bo
 - In 35 kn she lies at 1.5 kn, the forereaching mark itself (`way_off_kn`). The line says "two
   knots", said when she made 1.8 to 2.3 kn, and she slows to 1.5 within three minutes after it.
 
+### The lead's nudge 144: fault 38's mend merged, her rows in its tables (2026-12-03)
+
+- **Found:** with the package's branch merged at 23706757 (047f694), four of fault 38's tests in
+  `tests/test_laid_afloat.py` fail with her two files. All four are slow, and all four are tables
+  of today's files that her two `DESCRIPTIONS` rows join, as §18.3's rule has it:
+  - `test_the_truth_s_cases_are_the_rule_s`: her stems are not in `BY_DRAUGHT`;
+  - `test_the_berth_by_the_chart_alone_at_each_port_of_the_four_regions[lisbon]` and
+    `[oporto]`: the rule moves her from the mark, and the table does not list her;
+  - `test_the_berth_counts_over_the_four_regions`: the counts and the moved sets.
+- **Her figures** (`regimes.figures_of_file`, both files): draught 2.38 m, length 18.47 m, cable
+  438.9 m. That is a draught between the lugger's 2.1 and the cutter's 2.6, and a length beyond the
+  cutter's 15.2, so she swings a wider circle.
+- **Measured** by the rule (`regimes.laid_up_berth`) at the 23 ports:
+  - both files are moved at Lisbon and at Oporto, the trader 105 m and 561 m from the mark;
+  - each berth passes the tests' own readings: she touches at the mark, and the berth is within
+    a mile, floats her a fathom at the lowest of the tide, and is anchorable;
+  - at the other 21 ports she lies at the mark.
+- **Her rows,** in the *Concepción*'s form, read where her files are:
+  - `BY_DRAUGHT`: "coastguard-tartane" and "tartane" after the lugger;
+  - Lisbon's and Oporto's moved sets: both;
+  - `TARTANE_COUNTS`: 42 at the mark, 4 moved and 0 refused, added to `BERTH_COUNTS` where her
+    stems are.
+- **Old:** the tables without her, where her files are not.
+- **The truth's own cases are unmoved.** She is neither the least nor the greatest at a laying-up
+  port's mark, and she is moved at none of the five.
+- **With her rows,** `tests/test_laid_afloat.py` whole with `--slow`: 79 passed.
+
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
 **1. Filled away and not paying off by herself, a hull with a whole lateen set has her head cast by her watch** (`scripts._cast_if_she_luffs`, `tend_lateen_cast`, `leave_off_lateen_cast`; read from `watch_filled_away`, `Runner.step` and `Runner._begin`). The fill away itself is the trunk's again, every ship's, its lines at their own seconds.
