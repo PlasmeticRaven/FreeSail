@@ -1339,14 +1339,45 @@ force. The authors are as the cloud gives them, and there is no trailer.
 Measured on this hash, `1bd800f`, with the test's own `_asleep("ordinary")` and `_take_up`, at seed
 7, over the hour, beside the 74 (the same to the figure at `5f02a41`):
 
-| | laid from Falmouth's anchorage mark | aground in the hour | brought up | hawse to anchor / scope | way at 3,600 s |
+| | her berth, laid up, from Falmouth's anchorage mark | aground in the hour | brought up | hawse to anchor / scope | way at 3,600 s |
 |---|---|---|---|---|---|
-| the three-decker | 302 m, bearing 294 (west-north-west) | no | yes | 142.4 / 145.2 m | 0.010 m/s |
-| the seventy-four | 194 m, bearing 258 | no | yes | 150.8 / 153.8 m | 0.011 m/s |
+| the three-decker | 302 m at 294° (west-north-west) | no | yes | 142.4 / 145.2 m | 0.010 m/s |
+| the seventy-four | 194 m at 258° | no | yes | 150.8 / 153.8 m | 0.011 m/s |
 
-So she lies afloat at her berth by her draught, dropped back to her scope and held by her anchor,
-where before the mend she lay aground 25.6 m from her anchor on a slack cable (§G). Nothing of her
-file moved for it.
+**Corrected (nudge 150): the point and the moment of each figure.** The column above was headed
+"laid from Falmouth's anchorage mark" and named no moment, and the reader could not reproduce it.
+- **Its figures are of her berth.** That is the place where the world order lays her up in
+  ordinary. It is taken from the anchorage's mark (`w.ports.ports["falmouth"].anchorage.position`,
+  50.16307° N, 5.03453° W) to her vessel's position, after `_asleep` and before `_take_up`.
+- **Once taken up, her anchor lies at that place,** to the metre.
+- **Her hull rides on her cable 173 m from it, at 10°.** The 173 m is her cable, 142.4 m from
+  hawse to anchor, and her hawse's place forward of her middle.
+
+Measured again on `1bd800f`, with `freesail.world.geo.bearing_and_distance` and with a flat sum of
+the latitude and longitude, which agree to the metre and the degree:
+
+| | from Falmouth's anchorage mark | from the test's own point, `LARK_AT` (50° 09.9′ N, 5° 02.3′ W) |
+|---|---|---|
+| her berth as laid up, and her anchor once taken up | 302 m at 294° | 90 m at 183° |
+| her hull at the take-up | 384 m at 320° | 85 m at 18° |
+| her hull after the hour | 356 m at 323° | 93 m at 39° |
+| the 74's berth, and her anchor once taken up | 194 m at 258° | 267 m at 162° |
+| the 74's hull at the take-up | 208 m at 310° | 138 m at 126° |
+| the 74's hull after the hour | 176 m at 315° | 172 m at 122° |
+
+How these figures stand against the reader's:
+- **The distances agree.** The reader's 384 m from the mark and 85 m from `LARK_AT` are her hull at
+  the take-up, and I get both to the metre.
+- **The bearings do not.** The reader has 353° from the mark and west-north-west of `LARK_AT`. I
+  get 320° and 18° (north-north-east), and do not reproduce theirs. The lead may want them
+  measured once more beside mine.
+- **The game's words are of her berth, not her hull.** "a cable and a half WNW of its mark" is
+  `regimes.berth_words` of 302 m at 294°: three half-cables to the half cable, and
+  west-north-west to the point.
+
+So her anchor lies at the berth her draught is given, and she rides afloat on her cable, dropped
+back to her scope and held by her anchor. Before the mend she lay aground 25.6 m from her anchor on
+a slack cable (§G). Nothing of her file moved for it.
 
 **2. Her helm as tuned, held by a truth.** `tests/test_concepcion.py::test_her_helm_as_tuned_holds_truths_6_and_17`,
 in the 74's form and bands, is marked slow as the 74's twin is (about 24 s). It passes on her 6.3
