@@ -819,6 +819,58 @@ def course_manoeuvre_refused(ship: Any, params: dict[str, Any]) -> None:
     )
 
 
+# In a held course's record: it is held after a tack of the helm's ordering missed stays, and she
+# is to be worn round for it (`course_tack_missed`), never put about a second time.
+PENDING_WEAR = "wear"
+# She has the way to wear, after a missed tack, when she has had headway over
+# `WEAR_FOR_IT_MIN_MS` this long, seconds (judgement: a minute, that it be her own way and no
+# surge as she falls off).
+WEAR_AFTER_MISS_S = 60.0
+
+
+def course_tack_missed(ship: Any, params: dict[str, Any]) -> None:
+    """A tack the helm ordered for a course has missed stays and she has fallen off on her old
+    tack: she is kept full and by on the tack she is on, by the helm's own rules (it braces her
+    up for that tack, and boxes her off if she lies two minutes in irons going astern); the
+    course is held for her, and said; and she is worn round for it when she has the way
+    (`keep_course_pending`), never put about a second time. Package 133, its eleventh fault (the
+    owner's word of 2026-12-04; Luce 1884, ch. XXIV, on a ship that misses stays: box her off,
+    fill on the old tack, gather way, wear). Before, the helm steered her old head by compass
+    with her yards left square as the missed tack squared them, and the course was let go: the
+    sixty-four in ten knots, put about for a course with every sail set, lay aback and lifting
+    by turns and made a knot and a quarter twenty-five minutes on, her course forgotten. Called
+    by the runner as the tack ends (`Runner._fail`). The player's own `tack ship` carries no
+    course and is left as it was; nothing at anchor or aground, nor on a hull with a whole
+    lateen."""
+    from freesail.evolutions.scripts import has_whole_lateen
+    from freesail.orders import handle
+
+    extra = getattr(ship, "extra", None)
+    course_deg = params.get("course_deg")
+    if not isinstance(extra, dict) or course_deg is None or has_whole_lateen(ship):
+        return
+    tackle = extra.get("ground_tackle")
+    if extra.get("aground") or (tackle is not None and tackle.at_anchor()):
+        return
+    handle(ship, "keep her full and by")  # the helm's order clears any course held before it
+    extra[COURSE_PENDING] = {
+        "course_deg": float(course_deg),
+        "helm_order": bool(params.get(COURSE_HELM_ORDER)),
+        "crossing": "eye",
+        "waited_s": 0.0,
+        PENDING_WEAR: True,
+    }
+    shown = units.format_heading(math.radians(float(course_deg)))
+    ship.note(
+        "notable",
+        "helm.course_held",
+        f"She is kept full and by on the {ship.dyn.tack} tack; {shown} is held for her still, "
+        "and she is worn round for it when she has the way.",
+        ship.name,
+        {"course_deg": float(course_deg), "tack": ship.dyn.tack},
+    )
+
+
 def _sail_still_making(ship: Any) -> bool:
     from freesail.evolutions.scripts import sail_still_making
 
@@ -841,7 +893,15 @@ def keep_course_pending(ship: Any, dt: float) -> None:
         return
     speed = float(ship.dyn.speed)
     held_for_way = pending.get("crossing") == "way"
-    if held_for_way:
+    stay_kn = PENDING_STAY_KN
+    if pending.get(PENDING_WEAR):
+        # held after a missed tack (`course_tack_missed`): worn for it when she has had the way
+        # to wear, of headway, a minute; never put about again (no way is way enough to stay)
+        if float(ship.dyn.u) > WEAR_FOR_IT_MIN_MS:
+            pending["waited_s"] = float(pending.get("waited_s", 0.0)) + dt
+        ready = float(ship.dyn.u) > WEAR_FOR_IT_MIN_MS and pending["waited_s"] >= WEAR_AFTER_MISS_S
+        stay_kn = math.inf
+    elif held_for_way:
         # held since the aweigh (package 58b, item 4): given when she has gathered way
         ready = not gathering_way(ship)
     elif pending["crossing"] == "eye":
@@ -869,9 +929,7 @@ def keep_course_pending(ship: Any, dt: float) -> None:
         return
     extra.pop(COURSE_PENDING, None)
     course = math.radians(float(pending["course_deg"]))
-    judged = judge_course(
-        ship, course, helm_order=bool(pending["helm_order"]), stay_kn=PENDING_STAY_KN
-    )
+    judged = judge_course(ship, course, helm_order=bool(pending["helm_order"]), stay_kn=stay_kn)
     try:
         if judged.branch == "helm":
             _, text, data = steer_degrees(ship, units.rad_to_deg(course))

@@ -21,6 +21,7 @@ from freesail.core.world import Scenario
 FRIGATE = "data/ships/frigate-36.yaml"
 SEVENTY_FOUR = "data/ships/seventy-four.yaml"
 BRIG = "data/ships/brig.yaml"
+SIXTY_FOUR = "data/ships/sixty-four.yaml"
 BOATS = (
     "data/ships/boat-cutter-23.yaml",
     "data/ships/boat-cutter-28.yaml",
@@ -706,6 +707,103 @@ def test_truth_7_821_a_wear_refused_at_its_turn_leaves_the_course_held_and_she_i
     assert "course_pending" not in w.ship.extra
     assert w.ship.dyn.helm_mode is HelmMode.HEADING
     assert math.degrees(w.ship.dyn.target_heading) % 360.0 == pytest.approx(270.0)
+
+
+# -- 7-821 b: a tack of the helm's ordering that misses stays: kept full and by, the course held,
+#    and worn round for it -----------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def sixty_four_by_the_wind():
+    """The sixty-four in ten knots by the wind on the starboard tack as her captain's trim leaves
+    her: settled as the truths settle her and run till nothing is in hand, then kept full and
+    by and trimmed once. Her head 296, 64 degrees from the wind, 2.8 kn: the lie from which she
+    will not stay (on the trunk as on this build: missed stays 103 s after the helm goes down)."""
+    from tests.test_known_truths import _idle_125, close_hauled_on_starboard
+
+    w = close_hauled_on_starboard(SIXTY_FOUR, knots_=10.0, heading=292.5)
+    _idle_125(w, 1800)
+    w.submit("keep her full and by")
+    w.run(300)
+    w.submit("trim sails")
+    _idle_125(w, 600)
+    w.run(120)
+    assert w.ship.dyn.tack == "starboard" and 2.5 < _headway_kn(w) < 3.0
+    return w
+
+
+def test_truth_7_821_b_a_tack_of_the_helms_that_misses_stays_leaves_her_by_the_wind_and_worn_for_it(
+    sixty_four_by_the_wind,
+):
+    """The package's eleventh fault (the owner's word of 2026-12-04). `steer 070` to the helm,
+    across the wind's eye: "she is put about for it", and she misses stays. Before (the trunk and
+    this build alike, measured from this lie): the helm steered her old head by compass with her
+    yards left square, her course let go; she lay aback and lifting by turns (aback at 164 and 668
+    s) and twenty-five minutes on made 1.2 kn on her old tack. Now, at "she fell off on the
+    starboard tack" (155 s): she is kept full and by on that tack, the helm bracing her up for
+    it; ENE is held for her and said; aback once as she falls off; when she has had headway a
+    minute she is worn round for it (the wear given at 508 s, "Wore ship" at 979 s) and never
+    put about again; twenty minutes on she is on ENE with three knots and a half."""
+    from freesail.core import replay
+    from freesail.ship.parts import HelmMode
+
+    w = replay.trial_copy(sixty_four_by_the_wind)
+    t0, n = w.clock.tick, len(w.log)
+    reply = w.submit("steer 070")
+    assert "ENE (70°) lies across the wind's eye from her head; she is put about for it" in (
+        reply.text
+    ), reply.text
+    w.run(200)
+    since = w.log[n:]
+    missed = [e.tick - t0 for e in since if e.kind == "ship.missed_stays"]
+    fell = [e.tick - t0 for e in since if e.kind == "ship.fell_off"]
+    assert missed == [103] and fell == [155], (missed, fell)
+    held = [e for e in since if e.kind == "helm.course_held"]
+    assert [(e.tick - t0, e.text) for e in held] == [
+        (
+            155,
+            "She is kept full and by on the starboard tack; ENE (70°) is held for her still, "
+            "and she is worn round for it when she has the way.",
+        )
+    ]
+    assert w.ship.dyn.helm_mode is HelmMode.FULL_AND_BY
+    assert w.ship.extra["course_pending"]["course_deg"] == pytest.approx(70.0)
+    assert [e for e in since if e.kind == "helm.brace_up" and e.tick - t0 == 155]
+    w.run(1300)
+    since = w.log[n:]
+    assert sum("Ready about" in e.text for e in since) == 1  # never put about a second time
+    assert not [e for e in since if e.kind in ("ship.tacked", "ship.lifting")]
+    assert [e.tick - t0 for e in since if e.kind == "ship.aback"] == [164]
+    given = [e for e in since if e.kind == "helm.course_given"]
+    assert len(given) == 1 and "is worn round for it" in given[0].text, [e.text for e in given]
+    assert 450 <= given[0].tick - t0 <= 570, given[0].tick - t0  # 508 s
+    wore = [e.tick - t0 for e in since if e.kind == "ship.wore"]
+    assert len(wore) == 1 and 920 <= wore[0] <= 1040, wore  # 979 s
+    assert "course_pending" not in w.ship.extra
+    assert w.ship.dyn.tack == "larboard" and _off(w, 70.0) <= 2.0 and _headway_kn(w) > 3.0, (
+        _head(w),
+        _headway_kn(w),
+    )
+
+
+def test_truth_7_821_b_the_players_own_tack_that_misses_stays_is_left_as_it_was(
+    sixty_four_by_the_wind,
+):
+    """The player's own `tack ship` from the same lie carries no course: she misses stays as she
+    did, and nothing is held for her and nothing of the helm's is changed (the helm steers her
+    old head, as on the trunk; what a captain does next is the captain's)."""
+    from freesail.core import replay
+    from freesail.ship.parts import HelmMode
+
+    w = replay.trial_copy(sixty_four_by_the_wind)
+    t0, n = w.clock.tick, len(w.log)
+    w.submit("tack ship")
+    w.run(300)
+    since = w.log[n:]
+    assert [e.tick - t0 for e in since if e.kind == "ship.missed_stays"] == [103]
+    assert not [e for e in since if e.kind in ("helm.course_held", "helm.course_given")]
+    assert "course_pending" not in w.ship.extra
+    assert w.ship.dyn.helm_mode is HelmMode.HEADING
 
 
 # -- 7-820 b: the helm does not take her across the wind's eye while her sail is still making --

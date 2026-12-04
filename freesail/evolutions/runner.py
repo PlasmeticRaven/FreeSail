@@ -1744,6 +1744,12 @@ class Runner:
         if key:
             self._group_done(ship, inst, key)
         self._after_all_hands(ship, inst)
+        if inst.evo.id == "tack" and inst.params.get("course_deg") is not None and not inst.waiting:
+            # a tack of the helm's ordering for a course, begun and missed: she is kept full and
+            # by on her tack and the course held, to be worn for (package 133, the eleventh fault)
+            from freesail.orders.navigation import course_tack_missed
+
+            course_tack_missed(ship, inst.params)
 
     def _refused(self, ship: Ship, inst: Instance, reason: str) -> None:
         """Work that waited its turn and could not begin when it came (a precondition
