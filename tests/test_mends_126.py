@@ -1041,7 +1041,9 @@ def test_truth_7_778_with_no_topsail_set_to_lie_a_try_under_she_heaves_to_in_the
     # carried fault 29): with her watch of four the helm's own braces are manned before her
     # topsails are begun, her fore topsail is set at 4,083 s (2,698 on the trunk) and her main
     # topsail at 6,034 (4,692), and she is "Lying a-try under the main topsail and the main
-    # topmast staysail, helm a-lee." at 10,104 s where she was at 8,095.
+    # topmast staysail, helm a-lee." at 9,584 s where she was at 8,095 (her jib and fore topmast
+    # staysail, not begun, belayed at his `lie a-try`; nothing lost on either tree; eleven
+    # strain warnings where the trunk's had twenty).
     w = _gale("bilander", 270)
     w.run(3 * 3600)
     said = _captains(w, 0)
