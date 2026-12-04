@@ -42162,6 +42162,40 @@ her, while `box her off`, named to her nowhere, serves every case tried; `fill a
 By nudge 141's rule she is left where no order she is told serves her: the engine's to mend before
 her file joins, reported and not built round.
 
+### The lead's nudge 150: the *Purísima Concepción* merged, both ships' rows and counts (2026-12-04)
+
+The package's branch merged at a9e75eef (2bbc038): the Concepción's file joins the tartane's
+two, 22 ship files. Each pin that counts the files or lists them now carries both ships,
+measured by its own test on 2bbc038. The old values are this branch's at c5344e3 and the
+package's branch's at a9e75eef:
+
+| Pin | Old, this branch (her two files) | Old, the package's branch (the Concepción's) | New, both |
+|---|---|---|---|
+| `tools/range/audit-known.yaml`, u-ships, `most` | 21 | 20 | 22 |
+| `tests/test_yard_level.py`, the committed files' yards | 107 | 117 | 121 |
+| `tests/test_yard_level.py`, the files read for sails standing apart | 25 | 24 | 26 |
+| `tests/test_the_ship_herself.py`, the files' class words | 16 | 15 | 17 |
+| `tests/test_schooner_mast.py`, the guard's files (and its name) | 21, "twenty-one" | 20, "twenty" | 22, "twenty-two" |
+| `tests/test_known_truths.py`, truth 7-190's armed files | 11 | 11 | 12 |
+| `tests/test_diana.py`, the ship files | 21 | 20 | 22 |
+
+- **Lists** that now carry both:
+  - `tests/test_neufchatel.py`: the three-decker's row and the two tartanes';
+  - `tests/test_view_geometry.py`: the figures, ports, boomless hulls and jib rows of both;
+  - `tests/test_known_truths.py`: truth 7-190's rows in its docstring, twelve; the mustered
+    table and truth 7-700, both;
+  - `docs/primer/28-the-ships.md`: the tartanes' rows and section, then hers.
+- **`tests/test_probes_90.py`**, met by meaning, not by text: the filled modules are now one
+  list, `FILLED = ("tartane", "diana", "concepcion")`, and each is asserted to have a `build`.
+  - Old, this branch: the tartane's apart in `BUILT_MODULES`, her `build` asserted.
+  - Old, the package's branch: `FILLED = ("diana", "concepcion")`, skipped with no assert.
+- **`tests/test_laid_afloat.py`** merged as it was: both ships' rows, and the three-decker's
+  and the tartane's counts added where their files are. 17 stems at 23 ports: 391, which is
+  322 + 23 + 46.
+- **The ship files** through `tools/gen_ships.py`: all 22 byte for byte.
+- **Said wrong in 2bbc038's message:** "the lee-port truth's eleven rows". `LOWEST_LEE_PORT`
+  has twelve rows, the guarda-costa's and the Concepción's among them (old: eleven with either).
+
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
 **1. Filled away and not paying off by herself, a hull with a whole lateen set has her head cast by her watch** (`scripts._cast_if_she_luffs`, `tend_lateen_cast`, `leave_off_lateen_cast`; read from `watch_filled_away`, `Runner.step` and `Runner._begin`). The fill away itself is the trunk's again, every ship's, its lines at their own seconds.
