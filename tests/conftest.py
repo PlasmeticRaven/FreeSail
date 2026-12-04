@@ -761,6 +761,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_lays_it",
         "test_known_truths.py::test_truth_7_651_every_forms_example_is_answered_alike_with_a"
         "_driver_or_a_console_about",
+        # and two in a seventeenth file, newer than the census (package 90, fault 38)
+        "test_laid_afloat.py::test_no_berth_is_nearer_than_the_rule_s_by_the_tests_own_search",
+        "test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat"
+        "_through_a_tide",
         "test_mends_126.py::test_truth_7_779_her_spar_shifted_she_makes_no_less_way_and_is_no"
         "_more_often_aback",
         "test_mends_126.py::test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the"
@@ -1226,13 +1230,34 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 # actors (`core.events.STATION_ACTORS`, which decides whether a line is kept, which words a
 # refusal gives and whether an order is a station's act) and the readings' state by a
 # world's id (`world.reports._STATE_CACHE_BY_ID`). Each test begins with them as the game's
-# import left them, with only what its own module's module-scoped fixtures (its day, its
+# imports left them, with only what its own module's module-scoped fixtures (its day, its
 # passage) added in building their worlds: they are put back at each module's start and
 # end, and after each test to what they were at its start. No test reads what another built.
-_STATIONS_AT_IMPORT = frozenset(_events.STATION_ACTORS)
+#
+# "As the game's imports left them": a game module may hold a station of its own, built at
+# its import (`agents.consent.CONSENT_STATION`, "the consent"), and its import may come in
+# the collection or in a test. Those stations are read from the modules themselves, each
+# time the process has imported more, and are never taken away: a fresh process that had
+# imported the same modules would hold them.
+_IMPORTED: list[int] = [0]
+_IMPORT_STATIONS: set[str] = set()
+
+
+def _import_stations() -> frozenset[str]:
+    if len(sys.modules) != _IMPORTED[0]:
+        _IMPORTED[0] = len(sys.modules)
+        agent = sys.modules.get("freesail.agents.agent")
+        if agent is not None:
+            for name, module in list(sys.modules.items()):
+                if name.startswith("freesail.") and module is not None:
+                    for value in list(vars(module).values()):
+                        if isinstance(value, agent.Station):
+                            _IMPORT_STATIONS.add(_events.station_actor(value.name))
+    return frozenset(_IMPORT_STATIONS)
 
 
 def _put_back(stations: frozenset[str], cache_keys: frozenset[int]) -> None:
+    stations = stations | _import_stations()
     if _events.STATION_ACTORS != stations:
         _events.STATION_ACTORS.clear()
         _events.STATION_ACTORS.update(stations)
@@ -1244,9 +1269,9 @@ def _put_back(stations: frozenset[str], cache_keys: frozenset[int]) -> None:
 
 @pytest.fixture(autouse=True, scope="module")
 def _the_process_put_back_for_each_module():
-    _put_back(_STATIONS_AT_IMPORT, frozenset())
+    _put_back(frozenset(), frozenset())
     yield
-    _put_back(_STATIONS_AT_IMPORT, frozenset())
+    _put_back(frozenset(), frozenset())
 
 
 @pytest.fixture(autouse=True)

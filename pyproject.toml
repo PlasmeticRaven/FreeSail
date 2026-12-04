@@ -18,7 +18,10 @@ dependencies = [
 # `playwright install` on the build machine: the browser is at PLAYWRIGHT_BROWSERS_PATH.
 # pytest-timeout: the cloud's test jobs end a test that runs past an hour (`--timeout`; package
 # 128, step 2), where a test that waits for ever held its worker to the job's six hours.
-dev = ["pytest>=8.0", "pytest-xdist>=3.5", "pytest-timeout>=2.3", "ruff==0.15.8", "freesail[agents]", "playwright>=1.49", "pillow>=10"]
+# pytest-xdist 3.8 is the first with `--no-loadscope-reorder`, which tests/conftest.py turns on
+# so that each worker runs its dearest tests first (package 128, step 2); an older one runs
+# every test still, by its own order.
+dev = ["pytest>=8.0", "pytest-xdist>=3.8", "pytest-timeout>=2.3", "ruff==0.15.8", "freesail[agents]", "playwright>=1.49", "pillow>=10"]
 server = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
 # The two doors of the agent harness (docs/agents/Harness.md): the Python MCP SDK for the
 # MCP server (its version 2, where the server class is MCPServer, once FastMCP), and httpx
