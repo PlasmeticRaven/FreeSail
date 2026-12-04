@@ -327,3 +327,8 @@ THE OWNER RULED POINT A (14:24, direct): "Agreed on keeping them, generally. Wha
 - Sent to 133 (trig_01M3GdxqfzpG84AAUzHXssn6 fired): the three stay with (a) and (5)'s wait; the twenty seeds NOT asked; ruling 4 -> re-aim 7-820 b's brig and declare, no measure; ruling 8 (heave-to, no head sail) NOT built, carried as fault 59; ruling 9 short form; it builds everything, re-measures and reads pins, report + notes in final form (one section stating each rule: I read it first), merges trunk, both tiers whole, ONE hash. No further message expected from it until the hash unless stopped.
 - Recorded: row 133 (the owner's words), CarriedForward section 8 (kept; the measure) and fault 59. TRUNK 4987ade9 (docs). Faults to 59; next 60.
 - Check-in armed for 15:14 (trig_015X8k1ZW46hyuYEbcgE8rh8); its text says point A is with the owner: it is SETTLED (keep), and no seeds message is coming.
+
+== 2026-12-04 14:26 UTC (the owner, direct) ==
+"I'll be able to comment better after some playtesting once package 133 is settled, and you may as well of course."
+- WHEN 133 MERGES: tell the owner the trunk is ready for the owner's playtest, with a short list of what to try (a course across the wind given while making sail; tack from four knots; heave to under topsails alone: fault 59; a boat under her lug; the words of faults 30, 37, 39, 42, 43) and how to get it (the trunk; `py` on Windows). I may play it too: say so before I do (playtest (c), beside (a) the lateen hull on the tartane's staged tree).
+- My reading of "good enough" stands unless the owner says otherwise after playing.
