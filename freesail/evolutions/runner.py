@@ -560,15 +560,22 @@ class Runner:
             if not head_and_after_yards(ship)[0]:
                 raise OrderError("She has no head yards to brace abox.")
             inst.params[BOX_BEHIND_COMING_TO] = True
+        # heaving to and lying a-try stop the setting, not begun, of sail she does not need to
+        # lie under: when the order is taken (it waits its turn, or begins), never when it is
+        # refused; that work is not in its way
+        stopped: list[Instance] = []
+        coming_to = ("", "")
         if evo.id == "heave_to":
-            self._coming_to_stops_sail(ship, sail_a_heave_to_stops(ship), "heave to", "lie to")
+            stopped, coming_to = sail_a_heave_to_stops(ship), ("heave to", "lie to")
         elif evo.id == "lie_a_try":
-            self._coming_to_stops_sail(ship, sail_a_lie_a_try_stops(ship), "lie a-try", "lie a-try")
+            stopped, coming_to = sail_a_lie_a_try_stops(ship), ("lie a-try", "lie a-try")
+        stopping = {id(i) for i in stopped}
         blockers = [
             other
             for other in self.instances
             if self._in_the_way(ship, inst, other)
             and other is not inst
+            and id(other) not in stopping
             and not self._settees_only(ship, inst, other)
         ]
         if self._ahead:
@@ -582,6 +589,7 @@ class Runner:
         if blockers:
             # The subject is busy: the newcomer waits its turn. Its preconditions
             # are checked when it begins, since the earlier work may satisfy them.
+            self._coming_to_stops_sail(ship, stopped, *coming_to)
             self.instances.append(inst)
             handed = [b for b in blockers if b.params.get(HANDED_ON)]
             first = (handed or blockers)[0]
@@ -632,6 +640,7 @@ class Runner:
         reason = self._failing_condition(ship, inst, evo.preconditions + evo.requires)
         if reason is not None:
             raise OrderError(reason)
+        self._coming_to_stops_sail(ship, stopped, *coming_to)
         if evo.verb == SET_VERB and sid in sail_order_to_pay_off(ship)[1]:
             # a fore-and-after from rest who must pay off for her course: her after sail waits
             # till she has paid off (carried fault 29); said at the order, once

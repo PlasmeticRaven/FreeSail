@@ -621,8 +621,9 @@ def _judge_course(
         # sails: held for them all she stood forty minutes the wrong way and had her course at
         # 4,015 s; worn for it at once, at 1,447 s). The player's own `tack ship` and `wear
         # ship` are the player's.
-        then = "put about, or worn if she has not the way to stay"
-        then += " for it" if laid else f" for the {said_tack} tack and kept full and by"
+        then = "put about for it" if laid else f"put about for the {said_tack} tack"
+        then += ", or worn if she has not the way to stay"
+        then += "" if laid else ", and kept full and by"
         return Judgement(
             "pending",
             course,
