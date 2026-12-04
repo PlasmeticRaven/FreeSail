@@ -159,8 +159,7 @@ def _guns_of_a_deck_run_out(ship: Any, verb_phrase: str, rest: list[str]) -> Non
         raise OrderError("She carries no guns.")
     way = "out" if verb_phrase.endswith("out") else "in"
     raise OrderError(
-        f"Her guns are run {way} together at the one word, every deck's: say 'run {way} the "
-        f"guns'."
+        f"Her guns are run {way} together at the one word, every deck's: say 'run {way} the guns'."
     )
 
 
