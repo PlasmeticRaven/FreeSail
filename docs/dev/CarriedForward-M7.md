@@ -36,6 +36,8 @@ As the gate's page lists them:
 
 Mended on the trunk since the cut, and so not in the gate's build: the flags by her service (package 121's follow-up); the harbour's start, where a page asking as a game began could be shown a world and a game that did not match.
 
+Since the gate, not a fault of the game's and to be undone: **the server's extra caps `opentelemetry-api` below 1.46** (4 December, merged at ed1ddf13; the record "A cap on a library of the server's"). Its 1.46.0 broke fastapi 0.165.1's telemetry middleware, and with it every request to the game's server on a fresh install. To lift when a fastapi that passes those arguments by keyword is out; the downloads' locks are then resolved again by `tools/bundle.py lock`.
+
 ## 4. Older faults on today's ships, found since the cut
 
 Found by the ships' session's builders and the lead's readers while gating package 90; none is package 90's doing, and none is mended.
