@@ -4571,13 +4571,15 @@ class HeaveToScript(Script):
         return sails_to_lie_to_under(ship) & set(_sets_in_hand(ship))
 
     def _no_after_sail(self) -> bool:
-        """The yards she would back are not her aftermost and nothing can be kept full abaft
-        them: no square sail standing on a mast abaft, and no driver set."""
+        """The yards she would back are her foremost mast's (the fore topsail to the mast) and
+        nothing can be kept full abaft them: no square sail standing on a mast abaft, and no
+        driver set. A ship of three masts with her main topsail alone to lay aback is hove to
+        under it as she always was."""
         ship = self.ship
         with_yards = _masts_with_yards(ship)
         backed_masts = {ship.mast_of(y).id for y in self.yards if ship.mast_of(y)}
-        aftermost = min(with_yards, key=lambda m: m.x_m).id if with_yards else None
-        if aftermost in backed_masts:
+        foremost = max(with_yards, key=lambda m: m.x_m).id if with_yards else None
+        if len(with_yards) < 2 or backed_masts != {foremost}:
             return False
         if _square_stands_abaft(ship, self.yards):
             return False
@@ -4642,7 +4644,12 @@ class HeaveToScript(Script):
             from freesail.evolutions.runner import part_name  # local import to avoid a cycle
 
             aback = self._backed_name()
-            tops = _topsails_on(self.ship, yards_to_back(self.ship))
+            backed = {sl.id for y in self.yards for sl in [self.ship.sail_of(y)] if sl}
+            tops = [
+                sl
+                for sl in _topsails_on(self.ship, yards_to_back(self.ship))
+                if sl.id not in backed
+            ]
             serve = [
                 f"the {part_name(self.ship, sl.id)}"
                 for sl in tops[:1] + after_gaff_sails_all(self.ship)

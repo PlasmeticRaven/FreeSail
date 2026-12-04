@@ -506,7 +506,7 @@ def _judge_course(
     helm order in the wind's eye is steered as given, and the line says she will be taken
     aback. A tack or a wear in hand takes a course on the tack she is going to (an order
     reckoned in points is left to the helm there, as it always was)."""
-    from freesail.evolutions.scripts import close_hauled_true_angle
+    from freesail.evolutions.scripts import close_hauled_true_angle, has_whole_lateen
     from freesail.orders.prompt import world_of
 
     world = world_of(ship)
@@ -565,8 +565,10 @@ def _judge_course(
         # is under way (package 133, carried fault 27; the lead's ruling of 2026-12-04: steered
         # for with no way on, her yards braced sharp up toward a course she cannot lie, the
         # corvette and the brig went astern and never laid it). Under way a helm order is the
-        # helm's, as it was.
-        if laid or (helm_order and speed >= units.knots_to_ms(FROM_REST_KN)):
+        # helm's, as it was; and a hull with a whole lateen is left as she was, her casts and
+        # her going about her own rules'.
+        from_rest = speed < units.knots_to_ms(FROM_REST_KN) and not has_whole_lateen(ship)
+        if laid or (helm_order and not from_rest):
             return Judgement("helm", course)
         # a course too near the wind on the tack she is on: kept full and by on her tack
         words = (
