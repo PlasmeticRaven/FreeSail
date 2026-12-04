@@ -17,7 +17,12 @@ dependencies = [
 # Playwright and decodes the PNGs with Pillow; it skips cleanly where either is missing. Never
 # `playwright install` on the build machine: the browser is at PLAYWRIGHT_BROWSERS_PATH.
 dev = ["pytest>=8.0", "pytest-xdist>=3.5", "ruff==0.15.8", "freesail[agents]", "playwright>=1.49", "pillow>=10"]
-server = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
+# opentelemetry-api is fastapi's own dependency, capped here on 2026-12-04: its 1.46.0, released
+# that day, makes the arguments of `get_logger` after the name keyword-only, and fastapi 0.165.1,
+# then the latest, passes them by position in its telemetry middleware, so every request to the
+# game's server raised a TypeError on a fresh install. Lift the cap when a fastapi that passes
+# them by keyword is out, and say so in docs/dev/CarriedForward-M7.md (section 3).
+server = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "opentelemetry-api<1.46"]
 # The two doors of the agent harness (docs/agents/Harness.md): the Python MCP SDK for the
 # MCP server (its version 2, where the server class is MCPServer, once FastMCP), and httpx
 # for the local runner (and for the server's tests); and gguf, llama.cpp's reader of a
