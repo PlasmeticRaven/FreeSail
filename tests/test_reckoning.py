@@ -1274,7 +1274,7 @@ def test_the_doubt_grows_by_the_hour_hove_to_and_becalmed_and_not_at_anchor():
     # them for the course steered as her topsails are set, at 353 s, and with three knots of
     # way under her two topsails she will not be hove to; old, they stood square, she was taken
     # aback at 376 s and hove to at 1,103 s; so squared she is aback at 399 s and hove to at
-    # 1,140 s)
+    # 1,106 s)
     hove.run(354)
     hove.submit("square the yards")
     hove.run(246)

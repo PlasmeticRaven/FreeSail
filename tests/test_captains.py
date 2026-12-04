@@ -638,6 +638,8 @@ def test_a_jib_kept_at_its_limit_is_taken_in_at_its_first_strain_whatever_the_wi
 # knots, seed 11: `shorten sail` at 1,636 s, the jib kept at 0.85; in the hour after, 1.65 at the
 # most, its dire line at 3,050 s, the hands' take in the next second, in at 3,138 s, never blown
 # out (on the trunk at 35 knots, seed 7: 1.67 at the most, the dire line at 1,072 s, in at 1,162).
+# Seed 7 is left because at seed 7 her jib is not kept at any wind near (at 32, 33 and 34 knots
+# it is at 0.05, 0.10 and 0.21 of its rating at `shorten sail`; a reader's measure).
 KEPT_JIB_HOURS = [
     ("brig", 30.0, 11),
     ("brig", 33.0, 11),  # ("brig", 35.0, 7) before package 133
@@ -652,7 +654,9 @@ def test_a_jib_kept_at_its_limit_is_taken_in_by_the_captain_before_it_goes(ship,
     her, carried at its limit, is taken in by the game's own captain on passage in the hour after,
     the wind rising twelve knots: by his own next `shorten sail`, or at its strain's line ("Jib
     straining at the bolt-ropes: take in the jib."). It never blows out (at 1.8 of its rating; it
-    was at 0.85 to 1.35 at the most, measured). Old: the jib taken in by the first
+    was at 0.85 to 1.35 at the most, measured; since package 133, under the captain, 1.43 at the
+    most, the hermaphrodite brig's at 32 knots, where her helm's wear after a missed tack belays
+    its take in: a reader's finding, in the report). Old: the jib taken in by the first
     `shorten sail`."""
     from freesail import units
     from freesail.physics import strain
