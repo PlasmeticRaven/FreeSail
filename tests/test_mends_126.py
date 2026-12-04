@@ -708,20 +708,19 @@ def test_truth_7_777_e_no_spars_work_in_heavy_weather_unless_she_lies_to():
     w, cap, ship, runner, p = _wrecked_cruising()
     cap.trend = "steady"
     assert w.submit("clear away the wreck of the main topmast").kind == "order.accepted"
-    # Package 133 (the lead's ruling of 2026-12-04, the cruising brig its named exception): the
+    # Package 133 (the lead's rulings of 2026-12-04, the cruising brig a named exception): the
     # clearing was in hand two minutes after its order on the trunk, whose helm had worn her at
     # five minutes and belayed her topgallants' setting for it. Now the helm holds her course
     # while her sail is making, so the order finds the hands still at her main topgallant, on
-    # the mast the fixture has carried away: the clearing follows it (begun 188 s after the
-    # order, when that setting fails), is belayed the same second for the helm's tack ("all
-    # hands about ship": the held course is given when no setting of hers is left in hand,
-    # though this one failed and was not made; a reader's finding, listed in the report) and
-    # is taken up again when she has tacked, 382 s after the order. Run on until it is in
-    # hand, as the test needs it: 390 s for 120.
-    w.run(390)
+    # the mast the fixture has carried away: the clearing follows it and is begun 188 s after
+    # the order, when that setting fails. The held course is not given while the wreck is
+    # clearing (a setting that failed is not sail made, and the helm calls no hands from a
+    # wreck): she is not put about under it. Run on until the clearing is in hand, as the test
+    # needs it: 200 s for 120.
+    w.run(200)
     clearing = _clearing(w)
     assert clearing is not None and not clearing.paused and not clearing.waiting
-    assert [e.tick - 600 for e in w.log if e.kind == "ship.tacked"] == [382]
+    assert not [e for e in w.log if e.kind in ("ship.tacked", "ship.wore") and e.tick > 600]
     n0 = len(w.log)
     cap._hold_spar_work_for_weather(dataclasses.replace(_perceive(w), wind_kn=line + 5.0))
     assert clearing.paused and ship.extra.get(SPAR_WORK_WEATHER_HELD)
@@ -754,7 +753,7 @@ def test_truth_7_777_e_no_spars_work_in_heavy_weather_unless_she_lies_to():
     w, cap, ship, runner, p = _wrecked_cruising()
     cap.trend = "steady"
     assert w.submit("clear away the wreck of the main topmast").kind == "order.accepted"
-    w.run(390)  # 120 on the trunk: in hand again when she has tacked, as above
+    w.run(200)  # 120 on the trunk: in hand when her main topgallant's setting fails, as above
     clearing = _clearing(w)
     assert clearing is not None and not clearing.paused and not clearing.waiting
     cap.state = "on passage"
@@ -1052,10 +1051,11 @@ def test_truth_7_778_with_no_topsail_set_to_lie_a_try_under_she_heaves_to_in_the
 # -- the spar's work leaves her no worse off --------------------------------------------------
 
 
-def _three_hours_on(ship: str, spar: str, spar_work: bool, monkeypatch) -> dict:
+def _three_hours_on(ship: str, spar: str, spar_work: bool, monkeypatch, minutes: int = 180) -> dict:
     """Her way through the third hour after a spar carried away out of action, how often she
     was taken aback, and what the captain said, with his spar work or without it (the trunk's
-    captain, who left the spar as it fell)."""
+    captain, who left the spar as it fell). `minutes` is the run's length, three hours; her way
+    is read from the end of the second hour to the run's end."""
     from freesail.world import captains as C
 
     given: list[dict] = []
@@ -1083,7 +1083,7 @@ def _three_hours_on(ship: str, spar: str, spar_work: bool, monkeypatch) -> dict:
     _carry_away(w, spar)
     n0 = len(w.log)
     way: list[float] = []
-    for minute in range(180):
+    for minute in range(minutes):
         w.run(60)
         if minute >= 120:
             way.append(float(w.ship.dyn.u) * 1.943844)
@@ -1116,9 +1116,20 @@ def test_truth_7_779_her_spar_shifted_she_makes_no_less_way_and_is_no_more_often
     through the third hour, and is taken aback no more often, than the same ship with the
     same loss and no spar work; the sail that stood on the spar is bent again, set by him,
     and drawing; he gave no spar's order while she was in a manoeuvre, and every order of the
-    work (the wreck, the shift, the bend, the set) said why."""
-    on = _three_hours_on(ship, spar, True, monkeypatch)
-    off = _three_hours_on(ship, spar, False, monkeypatch)
+    work (the wreck, the shift, the bend, the set) said why.
+
+    The seventy-four's run is nine minutes longer, 189 minutes for 180, both with the spar's
+    work and without it; nothing else of the test is moved. Package 133, a named exception by
+    the lead's ruling of 2026-12-04: from rest the trunk's helm put her about at 301 s with no
+    way on her, she was twice aback and steadied on S at 745 s with her course astern of her;
+    now, her course held while her sail is making, she is put about at 322 s and steadies on
+    her course at 791 s. Her captain gives no spar's order with a manoeuvre in hand, so the
+    wreck's clearing is ordered at 780 s for 660, and he works by his minutes after it: each
+    step of the spar's work follows later, and her fore topsail is set at 11,664 s for 11,124,
+    540 s. The run ended at 11,401 s; it ends at 11,941 s, the margin kept (277 s)."""
+    minutes = 189 if ship == "seventy-four" else 180
+    on = _three_hours_on(ship, spar, True, monkeypatch, minutes)
+    off = _three_hours_on(ship, spar, False, monkeypatch, minutes)
     assert on["mean"] >= off["mean"], (on["mean"], off["mean"])
     assert on["least"] > 0.0, on["least"]  # never going astern in the third hour
     assert on["aback"] <= off["aback"], (on["aback"], off["aback"])

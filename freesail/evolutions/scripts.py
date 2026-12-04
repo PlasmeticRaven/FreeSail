@@ -3135,8 +3135,11 @@ class TackScript(Script):
             # reader's finding and the lead's ruling: come through the wind with sternway on her
             # and fallen off on the other tack, the commodore's brig of the convoy's scenario
             # was said to have fallen off "on the larboard tack" with the wind 35 degrees on
-            # her starboard bow)
-            "lies_tack": self.ship.dyn.tack or old,
+            # her starboard bow). A hull with a whole lateen is told as she was, the tack she
+            # was put about from: the polacre probe, fallen back and still paying off with the
+            # wind nine degrees from dead astern as the line is said, lies on that tack two
+            # minutes on
+            "lies_tack": old if has_whole_lateen(self.ship) else (self.ship.dyn.tack or old),
             # package 90, A1b: a whole lateen left on its mast, and an end before she paid off
             "lateens_said": lateens_on_the_mast_words(self.ship) + self.not_paid_off,
         } | said
@@ -8311,6 +8314,15 @@ GETTING_UNDER_WAY_KN = 1.0
 # The mark, in `ship.extra`, that her braces have been worked since her yards stood square as
 # rigged: set by the runner as a brace, or a scripted manoeuvre that holds a yard, begins.
 YARDS_WORKED = "yards_worked"
+# The mark, in `ship.extra`, that the watch has braced her yards for the course she steers in
+# this making of sail (`brace_for_the_course` has acted): set there, and let go when no sail
+# of hers is making any longer (`orders.navigation.keep_course_pending`). The helm holds a
+# course for her sail only where it is set (`orders.navigation._judge_course`).
+WATCH_BRACED = "watch_braced"
+# The mark, in a brace's params, of the watch's own bracing for the course, ordered as a
+# sail's setting ends: it goes with that sail, before the sail not begun (`Runner.
+# _turn_order`).
+BRACED_WITH_THE_SAIL = "with_the_sail"
 
 
 def brace_for_the_course(ship: Ship, runner: Any) -> None:
@@ -8318,7 +8330,10 @@ def brace_for_the_course(ship: Ship, runner: Any) -> None:
     her yards for that course (package 133, carried fault 27; the lead's ruling of 2026-12-04).
     Called by the runner as a square sail's setting ends, so that the hands that set it are the
     hands free for the braces, and the braces are given them before the next sail (`Runner.
-    _turn_order`).
+    _turn_order`: this bracing is marked `BRACED_WITH_THE_SAIL` and goes with the sail just
+    set, before the sail not begun; no other brace-up or trim does). And she is marked
+    `WATCH_BRACED`: braced for a course, she is a ship the helm may hold on her tack while
+    her sail is making (`orders.navigation._judge_course`).
 
     Before, nothing braced her yards for a course steered by compass: they stood square as they
     were rigged, `set plain sail` and `steer` left them so, and the merchant brig from rest with
@@ -8375,10 +8390,15 @@ def brace_for_the_course(ship: Ship, runner: Any) -> None:
         for yid, angle in wanted.items()
     ):
         return
+    before = {id(inst) for inst in getattr(runner, "instances", None) or ()}
     try:
         _, text, _ = verbs.trim_yards_for_the_course(ship)
     except OrderError:
         return  # nothing of hers to brace, or every yard refused: the watch says nothing
+    for inst in getattr(runner, "instances", None) or ():
+        if id(inst) not in before and inst.evo.id == "brace":
+            inst.params[BRACED_WITH_THE_SAIL] = True
+    ship.extra[WATCH_BRACED] = True
     ship.note(
         "notable",
         "helm.brace_for_course",
@@ -8478,7 +8498,23 @@ class LieATryScript(Script):
             | {y.id for y in self.yards}
             | {s.id for s in self._to_hand()}
             | {s.id for s in self._lying_staysails()}
+            | self._awaited()
         )
+
+    def _awaited(self) -> set[str]:
+        """The topsail she lies a-try under while it is still going up (its setting in hand or
+        waiting): held, so that the order waits its turn behind that setting, as a heave-to
+        waits for the sail she lies to under (`HeaveToScript._awaited`), and the log says so
+        in the runner's words. Package 133, a fault of its own belay (`sail_a_lie_a_try_stops`
+        stops every setting not begun but that topsail's): the merchant brig in 30 kn, five
+        minutes into `set plain sail`, was given `lie a-try`; it waited behind her foresail,
+        belayed seven sails as it was taken, and 156 s on, at its turn, was refused for want
+        of the main topsail, the one sail it had left waiting. Only where that belay acts: a
+        vessel with yards on two masts or more, and no hull with a whole lateen."""
+        ship = self.ship
+        if len(_masts_with_yards(ship)) < 2 or has_whole_lateen(ship):
+            return set()
+        return {s.id for s in self.topsails} & set(_sets_in_hand(ship))
 
     def check(self, words: dict[str, Any]) -> str | None:
         if not self.topsails:

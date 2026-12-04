@@ -330,6 +330,13 @@ STAY_MIN_KN = 2.0
 # wind's wake (a knot: under that she is drifting, and a wear would not come round); and
 # a ship that must cross the wind's eye without way to stay is worn with no less.
 WEAR_FOR_IT_MIN_MS = 0.5
+# The headway a ship must have for the helm to hold a course for her sail, and for a missed
+# tack of the helm's to be answered by a held wear (package 133's two helm rules): 0.5 m/s,
+# the figure above taken of headway alone. JUDGEMENT (the lead's ruling of 2026-12-04):
+# with none she is drifting or going astern, to hold her full and by gathers nothing, and
+# the helm does for her as it did before the package. Without it the frigate of the station
+# gale, filling away with sternway on her, was held and took the ground at 60,780 s.
+HEADWAY_TO_HOLD_MS = 0.5
 # Under this much way she is "from rest" for a course too near the wind (`judge_course`): a knot,
 # the lead's ruling of 2026-12-04 on carried fault 27.
 FROM_REST_KN = 1.0
@@ -422,6 +429,8 @@ class Judgement:
     helm_order: bool = False
     # a course across the eye held because her ordered sail is still making (package 133)
     for_sail: bool = False
+    # a manoeuvre given by the release of such a hold (`keep_course_pending`)
+    from_hold: bool = False
 
 
 def _side(x: float) -> str:
@@ -509,6 +518,7 @@ def _judge_course(
     aback. A tack or a wear in hand takes a course on the tack she is going to (an order
     reckoned in points is left to the helm there, as it always was)."""
     from freesail.evolutions.scripts import (
+        WATCH_BRACED,
         close_hauled_true_angle,
         has_whole_lateen,
         sail_still_making,
@@ -607,7 +617,13 @@ def _judge_course(
             f"and by on the {own} tack to claw off"
         )
         return Judgement("full_and_by", course, words, full_and_by=True, tack=own)
-    if crossing == "eye" and speed > WEAR_FOR_IT_MIN_MS and sail_still_making(ship):
+    if (
+        crossing == "eye"
+        and speed > WEAR_FOR_IT_MIN_MS
+        and float(ship.dyn.u) > HEADWAY_TO_HOLD_MS
+        and bool(ship.extra.get(WATCH_BRACED))
+        and sail_still_making(ship)
+    ):
         # the helm does not, of its own judgement, take her across the wind's eye for a course
         # (put her about, or wear her round for want of the way to stay) while sail she has
         # been ordered to set is still to be set or going up: she is kept full and by on her
@@ -623,6 +639,17 @@ def _judge_course(
         # sails: held for them all she stood forty minutes the wrong way and had her course at
         # 4,015 s; worn for it at once, at 1,447 s). The player's own `tack ship` and `wear
         # ship` are the player's.
+        #
+        # Only a ship with headway (`HEADWAY_TO_HOLD_MS`), and only where the watch has braced
+        # her yards for a course in this making of sail (`scripts.WATCH_BRACED`: carried fault
+        # 27's bracing has acted). The hold was made to make that bracing safe, and it is tied
+        # to it: everywhere else the helm is the trunk's, with the trunk's faults. Untied, it
+        # held the frigate of the two gale trials as she filled away from lying to, her
+        # topsails going up and no yard of hers braced by her watch; held full and by under
+        # that sail in thirty knots she lost her way in a minute and was worn with sternway
+        # on her, and over 27 seeds she took the ground on 20 days of the station gale for the
+        # trunk's 15, five days against none. Tied, both trials are the trunk's days at every
+        # seed (the report's table).
         then = "put about for it" if laid else f"put about for the {said_tack} tack"
         then += ", or worn if she has not the way to stay"
         then += "" if laid else ", and kept full and by"
@@ -752,6 +779,10 @@ def carry_out(ship: Any, judged: Judgement) -> tuple[str, dict[str, Any]]:
             params["full_and_by"] = True
         if judged.helm_order:
             params[COURSE_HELM_ORDER] = True  # whose the course was (`course_manoeuvre_refused`)
+        if judged.from_hold:
+            params[COURSE_FROM_HOLD] = True
+        if judged.branch == "tack" and float(ship.dyn.u) <= HEADWAY_TO_HOLD_MS:
+            params[COURSE_NO_HEADWAY] = True
         try:
             _, text, data = verbs.manoeuvre_for_course(ship, judged.branch, params)
         except OrderError as exc:
@@ -779,6 +810,11 @@ PENDING_STAY_KN = 3.0
 
 # In a tack's or a wear's params beside its course: the course was a helm order's.
 COURSE_HELM_ORDER = "course_helm_order"
+# Beside them: the manoeuvre was given by the release of a course held for her sail
+# (`keep_course_pending`); and, of a tack, she had no headway when it was given
+# (`HEADWAY_TO_HOLD_MS`). `course_tack_missed` asks both.
+COURSE_FROM_HOLD = "course_from_hold"
+COURSE_NO_HEADWAY = "course_no_headway"
 
 
 def course_manoeuvre_refused(ship: Any, params: dict[str, Any]) -> None:
@@ -829,6 +865,8 @@ PENDING_WEAR = "wear"
 # The mark, in a held course, that it is held because her ordered sail is still making (the
 # helm's own judgement of package 133, `_judge_course`), and not for want of way as before it.
 HELD_FOR_SAIL = "for_sail"
+# The mark, in a held course, that the line of its wait for a wreck's clearing has been said.
+WRECK_SAID = "wreck_said"
 # She has the way to wear, after a missed tack, when she has had headway over
 # `WEAR_FOR_IT_MIN_MS` this long, seconds (judgement: a minute, that it be her own way and no
 # surge as she falls off).
@@ -850,13 +888,22 @@ def course_tack_missed(ship: Any, params: dict[str, Any]) -> None:
     course and is left as it was; nothing at anchor or aground, nor on a hull with a whole
     lateen, nor on a lugger (to wear her is to gybe her by the helm with her lugs against their
     masts, until her captain dips them: she is left as the trunk left her, on her old tack with
-    her way)."""
+    her way).
+
+    Only for a tack given by the release of a course held for her sail (`COURSE_FROM_HOLD`),
+    and not one given her with no headway on (`COURSE_NO_HEADWAY`): the rule answers the tack
+    the hold made later, and no other. A tack the helm gives outright is left as the trunk
+    left it, its miss with it (the lead's ruling of 2026-12-04, on the two gale trials over
+    27 seeds: untied, it acted on the trunk's own missed tacks in the gale and made other
+    days of them, 72 and 88 times aback for 8 and 29)."""
     from freesail.evolutions.scripts import _lugs_all, has_whole_lateen
     from freesail.orders import handle
 
     extra = getattr(ship, "extra", None)
     course_deg = params.get("course_deg")
     if not isinstance(extra, dict) or course_deg is None:
+        return
+    if not params.get(COURSE_FROM_HOLD) or params.get(COURSE_NO_HEADWAY):
         return
     if has_whole_lateen(ship) or _lugs_all(ship):
         return
@@ -901,6 +948,19 @@ def _wreck_clearing(ship: Any) -> bool:
     return any(i.evo.id == "clear_wreck" for i in (getattr(runner, "instances", None) or ()))
 
 
+def _take_in_in_hand(ship: Any) -> bool:
+    """Whether a sail of hers is being taken in or reefed, or is to be (the work in the
+    runner's hand, begun or waiting its turn or its hands)."""
+    from freesail.evolutions.runner import KEEPS_ITS_PLACE
+    from freesail.ship.parts import Sail
+
+    runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+    return any(
+        i.evo.id.startswith(KEEPS_ITS_PLACE) and isinstance(i.subject, Sail)
+        for i in (getattr(runner, "instances", None) or ())
+    )
+
+
 def _sail_still_making(ship: Any) -> bool:
     from freesail.evolutions.scripts import sail_still_making
 
@@ -913,7 +973,12 @@ def keep_course_pending(ship: Any, dt: float) -> None:
     `STAY_WAIT_S` with the way to wear, to wear); the way to wear for a turn by the stern
     with a square sail set; steerage way to gybe without. The manoeuvre then comes, and
     she ends on the course. At anchor or aground the intention is let go."""
-    pending = (getattr(ship, "extra", None) or {}).get(COURSE_PENDING)
+    from freesail.evolutions.scripts import WATCH_BRACED
+
+    held = getattr(ship, "extra", None) or {}
+    if held.get(WATCH_BRACED) and not _sail_still_making(ship):
+        held.pop(WATCH_BRACED, None)  # her sail is made: the mark is this making's alone
+    pending = held.get(COURSE_PENDING)
     if not pending:
         return
     extra = ship.extra
@@ -958,6 +1023,13 @@ def keep_course_pending(ship: Any, dt: float) -> None:
         ready = speed > STEERAGE_WAY_MS
     if not ready:
         return
+    if (pending.get(HELD_FOR_SAIL) or pending.get(PENDING_WEAR)) and _take_in_in_hand(ship):
+        # nor while a sail of hers is being taken in or reefed, or is to be: the manoeuvre is
+        # all hands' work and would belay it, and a take-in for her safety keeps first place
+        # (the lead's ruling of 2026-12-04: no manoeuvre this package's rules order, or move
+        # to a new time, may belay or delay one; it waits for it). The trunk's own rule, that
+        # an all-hands manoeuvre belays a take-in, is not changed.
+        return
     if (pending.get(HELD_FOR_SAIL) or pending.get(PENDING_WEAR)) and _wreck_clearing(ship):
         # a course this package's rules hold (for her sail, or after her tack missed stays) is
         # not given while a wreck is being cleared: the manoeuvre is all hands' work and would
@@ -965,11 +1037,27 @@ def keep_course_pending(ship: Any, dt: float) -> None:
         # hold was let go at 788 s when her last sail's setting failed, her main topmast gone,
         # and all hands put her about with the wreck alongside, its clearing belayed 194 s). A
         # setting that failed is not sail made. A course the helm held for want of way, as
-        # before the package, is given as it was.
+        # before the package, is given as it was. Said once, with what she waits on, that
+        # her captain may know the manoeuvre is his to order.
+        if not pending.get(WRECK_SAID):
+            pending[WRECK_SAID] = True
+            shown = units.format_heading(math.radians(float(pending["course_deg"])))
+            ship.note(
+                "notable",
+                "helm.course_held",
+                f"{shown} is held for her still: the helm does not take her round for it "
+                "while the wreck is clearing. She is kept full and by on the "
+                f"{ship.dyn.tack} tack until it is cleared, or until she is put about or "
+                "worn by order.",
+                ship.name,
+                {"course_deg": float(pending["course_deg"]), "tack": ship.dyn.tack},
+            )
         return
     extra.pop(COURSE_PENDING, None)
     course = math.radians(float(pending["course_deg"]))
     judged = judge_course(ship, course, helm_order=bool(pending["helm_order"]), stay_kn=stay_kn)
+    if pending.get(HELD_FOR_SAIL):
+        judged = replace(judged, from_hold=True)  # (`course_tack_missed`)
     try:
         if judged.branch == "helm":
             _, text, data = steer_degrees(ship, units.rad_to_deg(course))

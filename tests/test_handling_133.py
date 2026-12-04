@@ -494,41 +494,29 @@ def _kinds(w, *kinds: str) -> list:
 
 
 @pytest.mark.parametrize(
-    "ship, least_kn, braced_at_once",
+    "ship, least_kn",
     [
         # The trunk at 1,500 s: within two degrees of east at 0.80 kn, every yard square, taken
-        # aback twice (638 and 1,417 s). The package's first build, every brace given hands
-        # before sail not begun: 2.37 kn, never aback, her bound 1.9. Now the watch's bracing
-        # keeps its turn behind her sail (the lead's ruling of 2026-12-04; `Runner._turn_order`):
-        # 1.61 kn, never aback; the bound is four fifths of the measure as it was (1.9 of 2.37,
-        # 1.3 of 1.61). With her watch of six her fore yard alone is braced as her foresail is
-        # set (354 s); the rest wait for hands behind each sail and stand braced at 3,412 s,
-        # when her sail is made (her main yard at 3,298 s; on the first build all eight within
-        # the minute; on the trunk never).
-        (MERCHANT_BRIG, 1.3, ("fore.yard",)),
-        # old: 16 degrees off at 1.82 kn; new: on her course at 2.52 kn
-        (FRIGATE, 2.0, ("fore.yard", "main.yard")),
-        # old: 15 degrees off at 1.90 kn; new: on her course at 2.54 kn
-        (CORVETTE, 2.0, ("fore.yard", "main.yard")),
+        # aback twice (638 and 1,417 s). Now 2.37 kn, never aback, both lower yards braced as
+        # her foresail is set (336 s): the watch's bracing goes with the sail just set, before
+        # the sail not begun (`Runner._turn_order`). Kept in its turn behind her sail, as every
+        # other brace is, her main yard stood square for 55 minutes and she made 1.61 kn here.
+        (MERCHANT_BRIG, 1.9),
+        (FRIGATE, 2.0),  # old: 16 degrees off at 1.82 kn; new: on her course at 2.52 kn
+        (CORVETTE, 2.0),  # old: 15 degrees off at 1.90 kn; new: on her course at 2.54 kn
     ],
 )
-def test_truth_7_818_from_rest_her_yards_are_braced_for_the_course_as_sail_is_made(
-    ship, least_kn, braced_at_once
-):
+def test_truth_7_818_from_rest_her_yards_are_braced_for_the_course_as_sail_is_made(ship, least_kn):
     """Lying head to wind at rest, the wind north at 12 kn, `set plain sail` and `steer 090`,
     nothing more. First, what the fault was: from her first square sail's setting she is never
     taken aback on the way to her course (the trunk's merchant brig twice, at 638 and 1,417 s).
     Twenty-five minutes on she is within five degrees of east with headway, her lower yards
-    braced round for a wind on the larboard beam (the same way, two to five points from square:
-    measured 32 to 37 degrees), braced by the watch from her first square sail's setting and
-    said so once. The frigate's and the corvette's watches have both lower yards round by then
-    and their sails do not lift after the first five minutes. The merchant brig's six hands
-    brace her fore yard as her foresail is set and the rest in their turn behind each sail:
-    her fore topsail lifts once as it is set on a yard not yet braced (1,218 s), and with her
-    sail made (an hour on) every yard of hers stands braced and nothing has lifted since.
-    Before, the yards stood square till `trim sails` was given, and she lay 15 to 16 degrees
-    off her course with her sails lifting and aback by turns (the merchant brig on her course
-    at 0.8 kn, twice aback)."""
+    braced round for a wind on the larboard beam (both the same way, two to five points from
+    square: measured 32 to 37 degrees), braced by the watch as her first square sail was set
+    and said so once; and from five minutes after that her sails do not lift. Before, the yards
+    stood square till `trim sails` was given, and she lay 15 to 16 degrees off her course with
+    her sails lifting and aback by turns (the merchant brig on her course at 0.8 kn, twice
+    aback)."""
     w = _from_rest(ship, 0.0, ("set plain sail", "steer 090"), 1500)
     first_square = min(
         e.tick for e in _kinds(w, "sail.set") if w.ship.sails[e.subject].cls == "square"
@@ -537,7 +525,7 @@ def test_truth_7_818_from_rest_her_yards_are_braced_for_the_course_as_sail_is_ma
     assert not aback, [(e.tick, e.text) for e in aback]
     assert _off(w, 90.0) <= 5.0, _head(w)
     assert _headway_kn(w) >= least_kn, _headway_kn(w)
-    lower = [math.degrees(w.ship.parts[pid].brace_angle) for pid in braced_at_once]
+    lower = [math.degrees(w.ship.parts[pid].brace_angle) for pid in ("fore.yard", "main.yard")]
     assert all(-56.25 <= a <= -22.5 for a in lower), lower
     said = _kinds(w, "helm.brace_for_course")
     assert len(said) == 1 and "braces her yards for the course" in said[0].text, said
@@ -545,18 +533,7 @@ def test_truth_7_818_from_rest_her_yards_are_braced_for_the_course_as_sail_is_ma
     # head to wind at rest her first sail may fill aback as it is set; once her yards are braced
     # (a minute's work, and a margin) her sails do not lift again
     late = [e for e in _kinds(w, "ship.lifting") if e.tick > first_square + 300]
-    if braced_at_once == ("fore.yard", "main.yard"):
-        assert not late, [(e.tick, e.text) for e in late]
-        return
-    # the small watch: one sail lifts as it is set on a yard not yet braced, and no more; with
-    # her sail made every yard is braced for her course
-    topsail_set = next(e.tick for e in _kinds(w, "sail.set") if e.subject == "fore.topsail")
-    assert [e.tick - topsail_set for e in late] == [4], [(e.tick, e.text) for e in late]
-    w.run(2100)
-    assert not [e for e in _kinds(w, "ship.aback", "ship.lifting") if e.tick > topsail_set + 4]
-    both = [math.degrees(w.ship.parts[pid].brace_angle) for pid in ("fore.yard", "main.yard")]
-    assert all(-56.25 <= a <= -22.5 for a in both), both
-    assert _off(w, 90.0) <= 2.0 and _headway_kn(w) > 3.0, (_head(w), _headway_kn(w))
+    assert not late, [(e.tick, e.text) for e in late]
 
 
 @pytest.mark.parametrize(
@@ -701,6 +678,34 @@ def test_truth_7_820_the_braces_are_manned_before_the_next_sail_and_she_wears_fo
     assert len(_kinds(w, "sail.set")) == 9, [e.text for e in _kinds(w, "sail.set")]
 
 
+def test_truth_7_820_a_trim_given_while_sail_is_making_keeps_its_turn_behind_the_sail_not_begun():
+    """Any other brace-up or trim keeps its turn (the lead's ruling of 2026-12-04; `Runner.
+    _turn_order`): only a manoeuvre's own bracing, and the watch's bracing for the course as a
+    sail is set, go before sail not begun. The merchant brig under way with five knots, her
+    yards braced up by an order (so her watch braces nothing as her sail is made); two minutes
+    into `set plain sail`, none of it yet begun, `trim sails`. Her sail is made first: her
+    foresail is set at 593 s, her spanker, the last, at 3,493 s, and the trim is done after it
+    ("Braced eight yards to the wind; ...", 3,765 s). The package's first build gave every
+    brace hands before sail not begun: the trim done at 512 s and her foresail set at 849 s;
+    and by measure that cost ships under the game's own captain (the dispatch cutter out of
+    Falmouth steady on her leg at 6,551 s for 4,260, and six times aback for three)."""
+    w = _open_sea(MERCHANT_BRIG, 270.0, 12.0, speed_kn=5.0)
+    w.submit("brace sharp up on the starboard tack")
+    w.run(120)
+    w.submit("set plain sail")
+    w.run(120)
+    runner = w.ship.extra["evolutions"]
+    assert len([i for i in runner.instances if i.evo.verb == "set" and i.waiting]) == 9
+    n = len(w.log)
+    w.submit("trim sails")
+    w.run(3700)
+    assert not runner.instances and not _kinds(w, "helm.brace_for_course")
+    sets = [e.tick for e in _kinds(w, "sail.set")]
+    assert len(sets) == 9 and 560 <= sets[0] <= 625, sets  # her foresail, 593 s
+    done = [e.tick for e in w.log[n:] if e.text.startswith("Braced eight yards to the wind;")]
+    assert len(done) == 1 and done[0] > sets[-1], (done, sets[-1])  # 3,765 s after 3,493 s
+
+
 def test_truth_7_820_a_tack_given_while_sail_is_made_is_answered_in_ten_minutes():
     """The merchant brig with four knots of way, `set plain sail` and `brace sharp up on the
     starboard tack`, then `tack ship` five minutes on: the tack waits behind the braces of her
@@ -783,18 +788,96 @@ def sixty_four_by_the_wind():
     return w
 
 
-def test_truth_7_821_b_a_tack_of_the_helms_that_misses_stays_leaves_her_by_the_wind_and_worn_for_it(
+def test_truth_7_821_b_a_held_courses_tack_that_misses_leaves_her_by_the_wind_and_worn_for_it():
+    """The package's eleventh fault (the owner's word of 2026-12-04), tied to the hold it answers
+    (the lead's ruling of the same day). The sixty-four in ten knots, lying west with three
+    knots on her: `set plain sail`; her watch braces her yards for the course as her first
+    square sail is set (205 s); at five minutes `steer 080`, across the wind's eye, is held for
+    her sail; her last sail set, she is put about for it (321 s), and in ten knots she misses
+    stays (449 s). At "she fell off on the starboard tack" (501 s) she is kept full and by on
+    that tack, the helm bracing her up for it; E by N is held for her and said; aback once as
+    she falls off; when she has had headway a minute she is worn round for it (the wear given
+    at 853 s, "Wore ship" at 1,298 s) and never put about a second time; at twenty-five
+    minutes she is on E by N with four knots. Before the rule the helm steered her old head by
+    compass with her yards left square as the missed tack squared them, and the course was let
+    go (the truth below, where it still is so)."""
+    from freesail.ship.parts import HelmMode
+
+    w = _open_sea(SIXTY_FOUR, 270.0, 10.0, speed_kn=3.0)
+    w.submit("set plain sail")
+    w.run(300)
+    assert [e.tick for e in _kinds(w, "helm.brace_for_course")] == [205]
+    reply = w.submit("steer 080")
+    assert "and her sail is still making; she is kept full and by" in reply.text, reply.text
+    w.run(210)
+    given = _kinds(w, "helm.course_given")
+    assert len(given) == 1 and "she is put about for it" in given[0].text, [e.text for e in given]
+    assert 310 <= given[0].tick <= 332, given[0].tick  # 321 s
+    missed = [e.tick for e in _kinds(w, "ship.missed_stays")]
+    fell = [e.tick for e in _kinds(w, "ship.fell_off")]
+    assert missed == [449] and fell == [501], (missed, fell)
+    held = _kinds(w, "helm.course_held")
+    assert [(e.tick, e.text) for e in held] == [
+        (
+            501,
+            "She is kept full and by on the starboard tack; E by N (80°) is held for her still, "
+            "and she is worn round for it when she has the way.",
+        )
+    ]
+    assert w.ship.dyn.helm_mode is HelmMode.FULL_AND_BY
+    assert w.ship.extra["course_pending"]["course_deg"] == pytest.approx(80.0)
+    assert [e for e in _kinds(w, "helm.brace_up") if e.tick == 501]
+    w.run(990)
+    assert sum("Ready about" in e.text for e in w.log) == 1  # never put about a second time
+    assert not _kinds(w, "ship.tacked")
+    assert [e.tick for e in _kinds(w, "ship.aback")] == [510]
+    given = _kinds(w, "helm.course_given")
+    assert len(given) == 2 and "is worn round for it" in given[1].text, [e.text for e in given]
+    assert 790 <= given[1].tick <= 915, given[1].tick  # 853 s
+    wore = [e.tick for e in _kinds(w, "ship.wore")]
+    assert len(wore) == 1 and 1240 <= wore[0] <= 1360, wore  # 1,298 s
+    assert "course_pending" not in w.ship.extra
+    assert w.ship.dyn.tack == "larboard" and _off(w, 80.0) <= 2.0 and _headway_kn(w) > 3.0, (
+        _head(w),
+        _headway_kn(w),
+    )
+
+
+def test_truth_7_821_b_a_held_courses_tack_given_with_no_headway_is_left_as_it_was_if_it_misses():
+    """(a), the lead's ruling of 2026-12-04, on the eleventh: the rule is for a ship that had
+    headway when the tack was given her (`navigation.HEADWAY_TO_HOLD_MS`). The sixty-four of the
+    truth above, the second before her hold lets go (320 s), set going astern at four knots:
+    the helm, which judges the way to stay by her speed as it always did, puts her about on
+    the next tick; she misses stays (402 s) and falls off (454 s); and nothing is held for her
+    and nothing said of a wear: the helm steers her old head, as on the trunk."""
+    w = _open_sea(SIXTY_FOUR, 270.0, 10.0, speed_kn=3.0)
+    w.submit("set plain sail")
+    w.run(300)
+    w.submit("steer 080")
+    w.run(20)
+    assert w.ship.extra["course_pending"]["for_sail"]
+    w.ship.dyn.u = -units.knots_to_ms(4.0)
+    w.ship.dyn.speed = units.knots_to_ms(4.0)
+    w.run(600)
+    given = _kinds(w, "helm.course_given")
+    assert [e.tick for e in given] == [321] and "she is put about for it" in given[0].text
+    assert len(_kinds(w, "ship.missed_stays")) == 1 and len(_kinds(w, "ship.fell_off")) == 1
+    assert not _kinds(w, "helm.course_held", "ship.wore", "ship.tacked")
+    assert "course_pending" not in w.ship.extra
+
+
+def test_truth_7_821_b_a_tack_the_helm_gives_outright_that_misses_stays_is_left_as_it_was(
     sixty_four_by_the_wind,
 ):
-    """The package's eleventh fault (the owner's word of 2026-12-04). `steer 070` to the helm,
-    across the wind's eye: "she is put about for it", and she misses stays. Before (the trunk and
-    this build alike, measured from this lie): the helm steered her old head by compass with her
-    yards left square, her course let go; she lay aback and lifting by turns (aback at 164 and 668
-    s) and twenty-five minutes on made 1.2 kn on her old tack. Now, at "she fell off on the
-    starboard tack" (155 s): she is kept full and by on that tack, the helm bracing her up for
-    it; ENE is held for her and said; aback once as she falls off; when she has had headway a
-    minute she is worn round for it (the wear given at 508 s, "Wore ship" at 979 s) and never
-    put about again; twenty minutes on she is on ENE with three knots and a half."""
+    """The tie (the lead's ruling of 2026-12-04, on both gale trials over 27 seeds): the rule
+    above answers the tack a hold made later, and no other. The sixty-four by the wind with
+    her sail made, 2.8 kn: `steer 070` to the helm, across the wind's eye: "she is put about
+    for it" at the order, and she misses stays (103 s) and falls off (155 s). Nothing is held
+    for her and nothing said of a wear: the helm steers her old head by compass, her course let
+    go, as on the trunk; she is taken aback at 164 and 668 s and twenty-five minutes on makes
+    1.2 kn on her old tack. It is the trunk's fault, left to the trunk: untied, the rule acted
+    on the trunk's own missed tacks in the station gale and made other days of them (72 and 88
+    times aback at two seeds for the trunk's 8 and 29)."""
     from freesail.core import replay
     from freesail.ship.parts import HelmMode
 
@@ -804,37 +887,17 @@ def test_truth_7_821_b_a_tack_of_the_helms_that_misses_stays_leaves_her_by_the_w
     assert "ENE (70°) lies across the wind's eye from her head; she is put about for it" in (
         reply.text
     ), reply.text
-    w.run(200)
+    w.run(1500)
     since = w.log[n:]
     missed = [e.tick - t0 for e in since if e.kind == "ship.missed_stays"]
     fell = [e.tick - t0 for e in since if e.kind == "ship.fell_off"]
     assert missed == [103] and fell == [155], (missed, fell)
-    held = [e for e in since if e.kind == "helm.course_held"]
-    assert [(e.tick - t0, e.text) for e in held] == [
-        (
-            155,
-            "She is kept full and by on the starboard tack; ENE (70°) is held for her still, "
-            "and she is worn round for it when she has the way.",
-        )
-    ]
-    assert w.ship.dyn.helm_mode is HelmMode.FULL_AND_BY
-    assert w.ship.extra["course_pending"]["course_deg"] == pytest.approx(70.0)
-    assert [e for e in since if e.kind == "helm.brace_up" and e.tick - t0 == 155]
-    w.run(1300)
-    since = w.log[n:]
-    assert sum("Ready about" in e.text for e in since) == 1  # never put about a second time
-    assert not [e for e in since if e.kind in ("ship.tacked", "ship.lifting")]
-    assert [e.tick - t0 for e in since if e.kind == "ship.aback"] == [164]
-    given = [e for e in since if e.kind == "helm.course_given"]
-    assert len(given) == 1 and "is worn round for it" in given[0].text, [e.text for e in given]
-    assert 450 <= given[0].tick - t0 <= 570, given[0].tick - t0  # 508 s
-    wore = [e.tick - t0 for e in since if e.kind == "ship.wore"]
-    assert len(wore) == 1 and 920 <= wore[0] <= 1040, wore  # 979 s
+    assert not [e for e in since if e.kind in ("helm.course_held", "helm.course_given")]
+    assert not [e for e in since if e.kind in ("ship.wore", "ship.tacked")]
     assert "course_pending" not in w.ship.extra
-    assert w.ship.dyn.tack == "larboard" and _off(w, 70.0) <= 2.0 and _headway_kn(w) > 3.0, (
-        _head(w),
-        _headway_kn(w),
-    )
+    assert w.ship.dyn.helm_mode is HelmMode.HEADING
+    assert [e.tick - t0 for e in since if e.kind == "ship.aback"] == [164, 668]
+    assert w.ship.dyn.tack == "starboard" and _headway_kn(w) < 2.0, _headway_kn(w)  # 1.16 kn
 
 
 def test_truth_7_821_b_a_failed_tacks_line_names_the_tack_she_lies_on():
@@ -889,7 +952,7 @@ def test_truth_7_821_b_the_players_own_tack_that_misses_stays_is_left_as_it_was(
 # -- 7-820 b: the helm does not take her across the wind's eye while her sail is still making --
 
 
-@pytest.mark.parametrize(("ship", "tacked_by"), [(FRIGATE, 1450)])
+@pytest.mark.parametrize(("ship", "tacked_by"), [(BRIG, 1500), (FRIGATE, 1450)])
 def test_truth_7_820_b_the_helm_does_not_put_her_about_for_a_course_while_sail_is_making(
     ship, tacked_by
 ):
@@ -901,8 +964,13 @@ def test_truth_7_820_b_the_helm_does_not_put_her_about_for_a_course_while_sail_i
     full and by on her tack and told why; nothing is ordered of the hands for the course while
     a sail of hers is still to be set; the course is given her on the tick her last sail is
     set, she is put about then, and tacked on to her course without missing stays (the
-    frigate at 1,364 s; the brig is the truth below). Before: "she is put about for it" at
-    the order."""
+    brig at 1,441 s, put about at 846 s, none of her sail's setting belayed; the frigate at
+    1,364 s). Before: "she is put about for it" at the order, and the brig missed stays (370
+    s; 2.0 kn on her old tack at the half hour). The brig is held because her watch's bracing
+    for the course goes with the sail just set (`Runner._turn_order`): kept in its turn behind
+    her sail, her main yard was still coming round at five minutes, kept full and by she fell
+    off till the course lay by her stern, and she was worn for it at 339 s with four of her
+    sails' setting belayed."""
     w = _open_sea(ship, 270.0, 12.0, speed_kn=5.0)
     w.submit("set plain sail")
     w.run(300)
@@ -927,41 +995,9 @@ def test_truth_7_820_b_the_helm_does_not_put_her_about_for_a_course_while_sail_i
     last_set = max(e.tick for e in _kinds(w, "sail.set"))
     assert given is not None and last_set <= given <= last_set + 1, (last_set, given)
     assert not _kinds(w, "ship.missed_stays", "ship.aback")
+    assert not [e for e in _kinds(w, "evolution.belayed") if "setting" in e.text]
     tacked = _kinds(w, "ship.tacked")
     assert len(tacked) == 1 and tacked[0].tick <= tacked_by, [e.tick for e in tacked]
-    assert _off(w, 80.0) <= 2.0 and _headway_kn(w) > 3.0, (_head(w), _headway_kn(w))
-
-
-def test_truth_7_820_b_a_brig_whose_watch_is_still_bracing_her_falls_off_and_is_worn():
-    """Declared and not mended (the lead's ruling 4 of 2026-12-04, measured). The brig, the
-    orders of the truth above. She is held at the order as the frigate is. But her watch's
-    bracing for the course, begun as her mainsail was set (173 s), keeps its turn behind her
-    sail under the narrowed order of work, and her main yard is still coming round (10 degrees
-    from square at 310 s, 51 at 350). Kept full and by with a yard unbraced, her helm keeps
-    her away; her head falls from 270 to 260 degrees; at 339 s the course lies by the stern,
-    and by the hold's own rule (a course by the stern is not held for sail) it is given her:
-    "she is worn round for it". All hands wear her, the setting of four of her sails belayed
-    (474 s); she has worn at 875 s and is on her course with 4.9 kn at the half hour, never
-    aback, no stays missed. The trunk put her about at the order with her sail going up and
-    she missed stays (370 s; 2.0 kn on her old tack at the half hour). The package's first
-    build, every brace given hands before sail not begun, had her yards round by 276 s, held
-    her, and tacked her at 1,441 s."""
-    w = _open_sea(BRIG, 270.0, 12.0, speed_kn=5.0)
-    w.submit("set plain sail")
-    w.run(300)
-    reply = w.submit("steer 080")
-    assert "her sail is still making; she is kept full and by on the starboard tack" in reply.text
-    w.run(1500)
-    given = _kinds(w, "helm.course_given")
-    assert len(given) == 1 and "by the stern; she is worn round for it" in given[0].text, [
-        e.text for e in given
-    ]
-    assert 320 <= given[0].tick <= 360, given[0].tick  # measured 339 s
-    belayed = [e.text for e in _kinds(w, "evolution.belayed") if e.tick >= given[0].tick]
-    assert len(belayed) == 4 and all(t.startswith("Belayed setting the ") for t in belayed), belayed
-    wore = [e.tick for e in _kinds(w, "ship.wore")]
-    assert len(wore) == 1 and 775 <= wore[0] <= 975, wore  # measured 875 s
-    assert not _kinds(w, "ship.missed_stays", "ship.aback", "ship.tacked")
     assert _off(w, 80.0) <= 2.0 and _headway_kn(w) > 3.0, (_head(w), _headway_kn(w))
 
 
@@ -972,16 +1008,24 @@ def test_truth_7_820_b_a_course_held_for_her_sail_is_not_given_while_a_wreck_is_
     given. The last of her sail's setting ends with the spar (the main topgallant's, 743 s):
     a setting that failed is not sail made, and the helm does not of its own judgement call all
     hands to put her about while the wreck is being cleared. The course is given on the tick
-    the wreck is cleared (measured: the clearing begun at 743 s, cleared at 3,845 s, put about
-    that tick, tacked at 4,036 s). Before: put about at 743 s, the tick the clearing began,
+    the wreck is cleared (measured: her sail made and she told so at 788 s, the wreck cleared
+    at 3,891 s, put about that tick, tacked at 4,085 s; on the build before the watch's
+    bracing went with its sail, 743, 3,845 and 4,036 s). Before: put about at 743 s, the tick
+    the clearing began,
     "Belayed clearing away the wreck of the main topmast: all hands about ship"; tacked 919 s.
-    A course the helm holds for want of way, as before the package, is given as it was."""
+    A course the helm holds for want of way, as before the package, is given as it was.
+
+    And she is told what she waits on, once, when her sail is made and the course would have
+    been given: "... the helm does not take her round for it while the wreck is clearing. She
+    is kept full and by on the larboard tack until it is cleared, or until she is put about or
+    worn by order." The manoeuvre is her captain's to order through those fifty-two minutes."""
     from tests.test_mends_126 import _clearing, _wrecked_cruising
 
     w, _, ship, runner, _ = _wrecked_cruising(keep_waiting=True)
     assert ship.extra["course_pending"]["for_sail"]
     n = len(w.log)
     assert w.submit("clear away the wreck of the main topmast").kind == "order.accepted"
+    on = ship.dyn.tack  # the tack she is held on
     cleared = None
     for _ in range(3600):
         w.tick()
@@ -990,13 +1034,21 @@ def test_truth_7_820_b_a_course_held_for_her_sail_is_not_given_while_a_wreck_is_
             cleared = w.clock.tick
             break
         assert not going, (w.clock.tick, going)
-    # the clearing's own time, measured 3,845 s (JUDGEMENT: two and a half minutes either way)
-    assert cleared is not None and 3695 <= cleared <= 3995, cleared
+    # the clearing's own time, measured 3,891 s (JUDGEMENT: two and a half minutes either way;
+    # 3,695 to 3,995 about 3,845 before)
+    assert cleared is not None and 3741 <= cleared <= 4041, cleared
     assert [e.tick for e in w.log[n:] if e.kind == "helm.course_given"] == [cleared]
     assert not [e.text for e in w.log[n:] if e.kind == "evolution.belayed" and "wreck" in e.text]
+    told = [e for e in w.log[n:] if e.kind == "helm.course_held"]
+    assert len(told) == 1 and told[0].tick < cleared, [(e.tick, e.text) for e in told]
+    assert told[0].text.endswith(
+        "is held for her still: the helm does not take her round for it while the wreck is "
+        f"clearing. She is kept full and by on the {on} tack until it is cleared, or "
+        "until she is put about or worn by order."
+    ), told[0].text
     w.run(300)
     tacked = [e.tick - cleared for e in w.log[n:] if e.kind == "ship.tacked"]
-    assert len(tacked) == 1 and 120 <= tacked[0] <= 300, tacked  # measured 191 s
+    assert len(tacked) == 1 and 120 <= tacked[0] <= 300, tacked  # measured 194 s (191 before)
 
 
 def test_truth_7_820_b_a_course_by_the_stern_and_the_players_own_tack_are_not_held_for_sail():
@@ -1029,11 +1081,20 @@ def test_truth_7_820_b_a_vessel_of_one_mast_is_not_held_for_her_square_topsail()
     a half minutes after `set plain sail`, lying west, the wind north at 12 kn), `steer 080` is
     answered as it was before the package: "she is put about for it", the tack in the runner's
     hands at once, her topsail's setting belayed for it as a tack always has; she tacks on to
-    her course without missing stays (618 s) and her topsail is set after (813 s). A schooner,
-    two masts, with her fore topsail and topgallant still making at the same minute, is held
-    as the rule above holds a ship: her fore topsail is sail she stays under (held for it she
-    tacked in package 126's cruise with a minute and a half pressed aback in the hour; not
-    held, she was taken aback five times, nearly nine)."""
+    her course without missing stays (618 s) and her topsail is set after (813 s).
+
+    With the tie (below) a cutter whose topsail alone is making is not held in any case, no
+    yard of hers yet braced by her watch; the narrowing is what keeps her from being held when
+    it has been: her topgallant ordered with her plain sail, her topsail is set at 834 s, her
+    watch braces her three yards for the course, and five seconds on, the topgallant still
+    going up, `steer 080` is answered "she is put about for it" as before.
+
+    And the tie (the lead's ruling of 2026-12-04): the helm holds a course for her sail only
+    where the watch has braced her yards for a course in this making of sail. A schooner, two
+    masts, at the same minute with her fore topsail and topgallant still making: no square sail
+    of hers is yet set, so her watch has braced no yard, and she is not held either. "She is
+    put about for it" at the order, her topsails' setting belayed for the tack; she tacks on to
+    her course without missing stays (747 s) and they are set after (970 and 1,190 s)."""
     w = _open_sea("data/ships/cutter.yaml", 270.0, 12.0, speed_kn=5.0)
     w.submit("set plain sail")
     w.run(450)
@@ -1055,6 +1116,21 @@ def test_truth_7_820_b_a_vessel_of_one_mast_is_not_held_for_her_square_topsail()
     assert topsail and tacked[0].tick < topsail[0] <= 823, topsail  # 813
     assert _off(w, 80.0) <= 2.0 and _headway_kn(w) > 3.0, (_head(w), _headway_kn(w))
 
+    w = _open_sea("data/ships/cutter.yaml", 270.0, 12.0, speed_kn=5.0)
+    w.submit("set plain sail")
+    w.submit("set the topgallant")
+    runner = w.ship.extra["evolutions"]
+    for _ in range(900):
+        w.tick()
+        if any(e.text == "Set the topsail." for e in w.log[-6:]):
+            break
+    w.run(5)
+    assert len(_kinds(w, "helm.brace_for_course")) == 1  # her watch has braced her yards
+    assert [i.subject_id for i in runner.instances if i.evo.verb == "set"] == ["topgallant"]
+    reply = w.submit("steer 080")
+    assert "she is put about for it" in reply.text and "still making" not in reply.text
+    assert "course_pending" not in w.ship.extra
+
     w = _open_sea("data/ships/topsail-schooner.yaml", 270.0, 12.0, speed_kn=5.0)
     w.submit("set plain sail")
     w.run(450)
@@ -1063,40 +1139,129 @@ def test_truth_7_820_b_a_vessel_of_one_mast_is_not_held_for_her_square_topsail()
         "fore.topsail",
         "fore.topgallant",
     ]
+    assert not _kinds(w, "helm.brace_for_course")  # no yard of hers braced by her watch
+    reply = w.submit("steer 080")
+    assert "she is put about for it" in reply.text and "still making" not in reply.text
+    assert [i.evo.id for i in runner.instances if i.evo.id == "tack"]
+    w.run(750)
+    after = [e for e in _kinds(w, "ship.missed_stays", "ship.aback") if e.tick > 450]
+    assert not after, [(e.tick, e.text) for e in after]
+    tacked = _kinds(w, "ship.tacked")
+    assert len(tacked) == 1 and 737 <= tacked[0].tick <= 757, [e.tick for e in tacked]  # 747
+    topsails = [e.tick for e in _kinds(w, "sail.set") if "fore top" in e.text]
+    assert len(topsails) == 2 and tacked[0].tick < topsails[0], topsails  # 970 and 1,190
+    assert _off(w, 80.0) <= 2.0, _head(w)
+
+
+def test_truth_7_820_b_a_ship_whose_yards_an_order_braced_is_not_held_and_has_the_helm_as_it_was():
+    """The tie's cost, said plainly (the lead's ruling of 2026-12-04). The frigate of the truth
+    above, but her captain braces her up himself before he makes sail (`brace sharp up on the
+    starboard tack`, a minute, then `set plain sail`): under way with her yards braced by an
+    order, her watch braces nothing as her sail is set (carried fault 27's bracing is for a
+    ship getting under way), and so the helm does not hold a course for her sail. Five minutes
+    into her sail, five of her sails still making, `steer 080` across the wind's eye: "she is
+    put about for it" at the order, as on the trunk, the setting of the five belayed for the
+    tack. What becomes of her is the trunk's helm's affair and is not pinned here: by measure
+    she hangs in stays, is boxed off and tacked at 932 s, and is taken aback twice after."""
+    w = _open_sea(FRIGATE, 270.0, 12.0, speed_kn=5.0)
+    w.submit("brace sharp up on the starboard tack")
+    w.run(60)
+    w.submit("set plain sail")
+    w.run(300)
+    runner = w.ship.extra["evolutions"]
+    assert _headway_kn(w) > 2.0
+    assert sum(1 for i in runner.instances if i.evo.verb == "set") == 5
+    assert not _kinds(w, "helm.brace_for_course")
+    reply = w.submit("steer 080")
+    assert "she is put about for it" in reply.text and "still making" not in reply.text
+    assert [i.evo.id for i in runner.instances if i.evo.id == "tack"]
+    w.run(2)
+    belayed = [e.text for e in _kinds(w, "evolution.belayed") if "setting" in e.text]
+    assert len(belayed) == 5, belayed
+    assert "course_pending" not in w.ship.extra
+
+
+def test_truth_7_820_b_a_ship_with_no_headway_is_not_held_for_her_sail():
+    """(a), the lead's ruling of 2026-12-04: the hold is for a ship with headway
+    (`navigation.HEADWAY_TO_HOLD_MS`, 0.5 m/s: judgement). The brig of the truth above at five
+    minutes, her watch's bracing done and five of her sails making, would be held; the same
+    ship at the same second going astern at two knots is not: the helm does for her as it did
+    before the package and says nothing of her sail. (Without it the frigate of the station
+    gale, filling away with sternway on her, was held, and took the ground at 60,780 s.)"""
+    from freesail.core import replay
+
+    w = _open_sea(BRIG, 270.0, 12.0, speed_kn=5.0)
+    w.submit("set plain sail")
+    w.run(300)
+    assert _kinds(w, "helm.brace_for_course") and _headway_kn(w) > 2.0
+    astern = replay.trial_copy(w)
     reply = w.submit("steer 080")
     assert "and her sail is still making; she is kept full and by" in reply.text, reply.text
-    assert not [i for i in runner.instances if i.evo.id in ("tack", "wear")]
+    astern.ship.dyn.u = -units.knots_to_ms(2.0)
+    astern.ship.dyn.speed = units.knots_to_ms(2.0)
+    reply = astern.submit("steer 080")
+    assert "still making" not in reply.text, reply.text
+    assert not astern.ship.extra.get("course_pending", {}).get("for_sail")
 
 
-def test_truth_7_821_b_a_ship_brought_to_while_the_helms_tack_fails_is_left_to_that_order(
-    sixty_four_by_the_wind,
-):
+def test_truth_7_820_b_a_held_course_is_not_given_while_a_sail_is_being_taken_in():
+    """The lead's ruling of 2026-12-04 (a take-in for the ship's safety keeps first place: no
+    manoeuvre this package's rules order, or move to a new time, may belay or delay one). The
+    brig of the truth above, held for her sail; at 826 s, her main topsail alone still going
+    up, `take in the jib`. Her main topsail is set at 846 s, the second the hold let her go
+    before; the jib is hauled down at 881 s, and the course is given her then, on that tick:
+    put about with nothing belayed, tacked on to her course (1,500 s). Before: put about at
+    846 s, all hands, with the jib's downhaul manned."""
+    w = _open_sea(BRIG, 270.0, 12.0, speed_kn=5.0)
+    w.submit("set plain sail")
+    w.run(300)
+    reply = w.submit("steer 080")
+    assert "and her sail is still making; she is kept full and by" in reply.text, reply.text
+    w.run(526)
+    runner = w.ship.extra["evolutions"]
+    assert [i.subject_id for i in runner.instances if i.evo.verb == "set"] == ["main.topsail"]
+    assert w.submit("take in the jib").kind == "order.accepted"
+    w.run(700)
+    last_set = max(e.tick for e in _kinds(w, "sail.set"))
+    taken_in = [e.tick for e in _kinds(w, "sail.taken_in")]
+    given = [e.tick for e in _kinds(w, "helm.course_given")]
+    assert len(taken_in) == 1 and last_set < taken_in[0], (last_set, taken_in)  # 846, 881
+    assert given == taken_in, (given, taken_in)
+    assert not _kinds(w, "evolution.belayed", "ship.missed_stays", "ship.aback")
+    tacked = _kinds(w, "ship.tacked")
+    assert len(tacked) == 1 and tacked[0].tick <= 1520, [e.tick for e in tacked]  # 1,500 s
+    assert _off(w, 80.0) <= 5.0, _head(w)  # 2.5 degrees, 26 s after "Tacked"
+
+
+def test_truth_7_821_b_a_ship_brought_to_while_the_helms_tack_fails_is_left_to_that_order():
     """Found by the kept-jib hour of the razee under the game's captain, who brought her to as
     her tack for his course was missing stays: the helm's `keep her full and by` at the fall
     off was refused in the middle of a tick ("She is hove to; fill away before giving her a
     course.") and the refusal stopped the game. A ship hove to or heaving to is given no course
-    by the helm, so the mend leaves her to the order that has her: `heave to` given seven
-    seconds after "Missed stays" waits for the tack, as it did; at the fall off nothing is
-    held for her and nothing said of a wear; the heave-to begins that second and she is hove
-    to (505 s after `steer 070`)."""
-    from freesail.core import replay
-
-    w = replay.trial_copy(sixty_four_by_the_wind)
-    t0 = w.clock.tick
-    assert "she is put about for it" in w.submit("steer 070").text
-    w.run(110)
-    assert [e.tick - t0 for e in _kinds(w, "ship.missed_stays")] == [103]
+    by the helm, so the mend leaves her to the order that has her. The sixty-four of the truth
+    above, her held course's tack missing stays (449 s): `heave to` given seven seconds after
+    "Missed stays" waits for the tack, as it did; at the fall off (501 s) nothing is held for
+    her and nothing said of a wear; the heave-to begins that second and she is hove to (837
+    s). (Re-aimed with the tie: the fixture was a tack the helm gave outright, which the rule
+    no longer answers at all; hove to 505 s after that order.)"""
+    w = _open_sea(SIXTY_FOUR, 270.0, 10.0, speed_kn=3.0)
+    w.submit("set plain sail")
+    w.run(300)
+    w.submit("steer 080")
+    w.run(156)
+    assert [e.tick for e in _kinds(w, "ship.missed_stays")] == [449]
     assert w.submit("heave to").kind == "order.accepted"
     runner = w.ship.extra["evolutions"]
     heave = next(i for i in runner.instances if i.evo.id == "heave_to")
     assert heave.waiting
-    w.run(60)  # the fall off at +155: it raised here before the mend
-    assert [e.tick - t0 for e in _kinds(w, "ship.fell_off")] == [155]
+    w.run(50)  # the fall off at 501 s: it raised here before the mend
+    assert [e.tick for e in _kinds(w, "ship.fell_off")] == [501]
     assert not heave.waiting and "course_pending" not in w.ship.extra
     w.run(600)
-    assert not _kinds(w, "helm.course_held", "helm.course_given", "ship.wore")
-    hove = [e.tick - t0 for e in _kinds(w, "ship.hove_to")]
-    assert len(hove) == 1 and 495 <= hove[0] <= 515, hove  # 505
+    assert not _kinds(w, "helm.course_held", "ship.wore")
+    assert [e.tick for e in _kinds(w, "helm.course_given")] == [321]  # the hold's tack alone
+    hove = [e.tick for e in _kinds(w, "ship.hove_to")]
+    assert len(hove) == 1 and 827 <= hove[0] <= 847, hove  # 837 s
     assert "hove_to" in w.ship.extra
 
 
@@ -1370,8 +1535,9 @@ def test_truth_7_825_b_lying_a_try_stops_the_sail_not_begun_that_she_does_not_li
     minutes on `lie a-try`: her watch is at the foresail, the fore topsail and the spanker; the
     main topsail and both topgallants wait. The topgallants' setting is belayed and said, and
     they are never set; the main topsail, which she lies under, is left to be set, and the three
-    the hands are at are finished (the main topsail set before the spanker now, the hands coming
-    free of the fore topsail first; after it on the package's first build)."""
+    the hands are at are finished (the main topsail last, at 1,187 s: her watch braces her yards
+    for the course before it is begun). The order waits for that topsail, and all hands are
+    called to lie a-try on the tick it is set."""
     from freesail.ship.parts import SailState
 
     w = _open_sea(BRIG, 292.5, 30.0, speed_kn=4.0)
@@ -1399,25 +1565,76 @@ def test_truth_7_825_b_lying_a_try_stops_the_sail_not_begun_that_she_does_not_li
     assert set_since == [
         "Set the foresail.",
         "Set the fore topsail.",
-        "Set the main topsail.",
         "Set the spanker.",
+        "Set the main topsail.",
     ]
+    topsail_set = next(e.tick for e in w.log[n:] if e.text == "Set the main topsail.")
+    hands_called = [e.tick for e in w.log[n:] if e.text == "All hands! (to lie a-try)"]
+    assert hands_called == [topsail_set], (hands_called, topsail_set)
+
+
+def test_truth_7_825_b_lie_a_try_given_before_its_topsail_is_set_waits_for_it_and_she_lies_a_try():
+    """A fault of this package's own belay, mended (the lead's ruling of 2026-12-04). The
+    merchant brig in 30 kn, five minutes into `set plain sail`, her watch of six at the
+    foresail and eight sails waiting: `lie a-try`. The order is taken and waits its turn; the
+    setting of the seven sails she does not lie under is belayed and said; her main topsail,
+    the one left, is set (1,143 s); all hands are called on that tick, and she is "Lying a-try
+    under the main topsail and the main staysail, helm a-lee." (1,502 s), nothing refused.
+    Before: the order waited behind the foresail alone, belayed the seven, and at its turn,
+    156 s on, was refused for want of the main topsail it had left waiting; she was left under
+    a foresail. As `heave to` waits for the sail she lies to under (truth 7-823)."""
+    w = _open_sea(MERCHANT_BRIG, 292.5, 30.0, speed_kn=4.0)
+    w.submit("set plain sail")
+    w.run(300)
+    runner = w.ship.extra["evolutions"]
+    sets = [i for i in runner.instances if i.evo.verb == "set"]
+    assert [i.subject_id for i in sets if not i.waiting] == ["fore.course"]
+    assert len([i for i in sets if i.waiting]) == 8
+    n = len(w.log)
+    assert w.submit("lie a-try").kind == "order.accepted"
+    w.run(1300)
+    since = w.log[n:]
+    belayed = [e.text for e in since if e.kind == "work.belayed"]
+    assert len(belayed) == 1 and belayed[0].startswith(
+        "Belayed setting the mainsail, the fore topsail, the fore topgallant, the main "
+        "topgallant, the fore topmast staysail, the jib and the spanker: she is to lie a-try"
+    ), belayed
+    assert not [e for e in since if e.kind in ("evolution.failed", "order.rejected")]
+    assert [e.text for e in since if e.kind == "sail.set"] == [
+        "Set the foresail.",
+        "Set the main topsail.",
+    ]
+    topsail_set = next(e.tick for e in since if e.text == "Set the main topsail.")
+    assert 1090 <= topsail_set <= 1200, topsail_set  # 1,143 s
+    assert [e.tick for e in since if e.text == "All hands! (to lie a-try)"] == [topsail_set]
+    lying = [e for e in since if e.kind == "ship.hove_to"]
+    assert [e.text for e in lying] == [
+        "Lying a-try under the main topsail and the main staysail, helm a-lee."
+    ]
+    assert 1440 <= lying[0].tick <= 1560, lying[0].tick  # 1,502 s
+    assert "hove_to" in w.ship.extra and not runner.instances
 
 
 def test_truth_7_825_b_a_lie_a_try_refused_belays_nothing():
-    """The order refused, nothing is belayed for it: the merchant brig in 30 kn, three minutes
-    into her plain sail, her foresail going up and her main topsail not yet begun: `lie a-try`
-    is refused ("The main topsail is not set; ..."), and the eight sails still waiting wait
-    still. (Re-aimed: the package's first build pinned this twenty minutes in. There, under the
-    narrowed order of work, her watch's braces are waiting their turn, the order waits behind
-    them and is taken, her sail not wanted is belayed, and she lies a-try under her main
-    topsail 1,810 s on: measured. The order is refused at the prompt from 50 to 200 s.)"""
+    """The order refused, nothing is belayed for it: the merchant brig in 30 kn, a minute after
+    `set the foresail`, `set the fore topmast staysail`, `set the fore topgallant` and `set the
+    main topgallant`, her foresail going up and the other three waiting, and no one having
+    ordered her main topsail: `lie a-try` is refused ("The main topsail is not set; ..."), and
+    the three sails still waiting wait still. (Re-aimed twice: the first build pinned it twenty
+    minutes into `set plain sail`, and the second three minutes in; with her main topsail's
+    setting ordered and waiting the order is now taken and waits for it, the truth above.)"""
     w = _open_sea(MERCHANT_BRIG, 292.5, 30.0, speed_kn=4.0)
-    w.submit("set plain sail")
-    w.run(180)
+    for order in (
+        "set the foresail",
+        "set the fore topmast staysail",
+        "set the fore topgallant",
+        "set the main topgallant",
+    ):
+        w.submit(order)
+    w.run(60)
     runner = w.ship.extra["evolutions"]
     waiting = sorted(i.subject_id for i in runner.instances if i.evo.verb == "set" and i.waiting)
-    assert len(waiting) == 8
+    assert len(waiting) == 3
     n = len(w.log)
     reply = w.submit("lie a-try")
     assert reply.kind == "order.rejected" and "The main topsail is not set" in reply.text

@@ -3631,11 +3631,28 @@ def test_a_box_given_while_her_heave_to_fails_begins_when_it_fails_and_boxes_her
 def test_a_box_behind_a_lie_a_try_that_fails_its_own_check_is_still_carried_out():
     """Nudge 79, the declaration: a heave-to or lie a-try given and still waiting to begin is not
     `heave_to_in_hand`, for it may fail its own check, and a box behind it is wanted then. The
-    merchant brig, her main topsail not yet set: `lie a-try` taken, waiting behind her sail, and
-    failed 114 s on ("Could not bring her to: The main topsail is not set; ..."); the box behind
-    it carried out, "Boxed her off; braced sharp up on the starboard tack, full and by.", as
-    before."""
-    world = _at_sea("data/ships/merchant-brig.yaml")
+    merchant brig, her main topsail not set and no one having ordered it: `lie a-try` taken,
+    waiting behind her foresail in hand, and failed 57 s on ("Could not bring her to: The main
+    topsail is not set; ..."); the box behind it carried out, "Boxed her off; braced sharp up on
+    the starboard tack, full and by." (170 s on), as before.
+
+    The fixture alone re-aimed by package 133 (the lead's word of 2026-12-04), both assertions
+    as they were. Old: the brig ten minutes into `set plain sail`, her main topsail's setting
+    ordered and waiting, the `lie a-try` failed 114 s on. That fixture was a fault of its own
+    (the order taken, then refused for want of the one sail it had left waiting), now mended: a
+    `lie a-try` whose topsail has been ordered waits for it, and does not fail. New: the same
+    brig, wind and way, `set the foresail` alone and five minutes run."""
+    sc = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=15.0,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=270.0,
+        ship_speed_kn=5.0,
+    )
+    world = make_world(7, "data/ships/merchant-brig.yaml", sc)
+    world.submit("set the foresail")
+    world.run(300)
     n0 = len(world.log.all())
     assert world.submit("lie a-try").kind == "order.accepted"
     world.run(1)

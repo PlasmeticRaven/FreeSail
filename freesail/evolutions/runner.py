@@ -100,6 +100,7 @@ from freesail.crew.model import Crew, Station, Watch, number_words
 from freesail.evolutions import expr, registry
 from freesail.evolutions import trim as yard_trim
 from freesail.evolutions.scripts import (
+    BRACED_WITH_THE_SAIL,
     HANDED_ON,
     HELD_TO_PAY_OFF,
     HELM_MANOEUVRES,
@@ -294,9 +295,10 @@ BOX_BEHIND_COMING_TO = "box_behind_coming_to"
 # The work she needs in order to answer her helm, given hands before the setting of sail that has
 # not begun (`Runner._turn_order`; package 133): a box off, a wear (short round and boxhauling
 # with it), a tack and heaving to, each with the bracing that is part of it, which is a brace of
-# her yards not yet begun that such a manoeuvre, ordered after it, is waiting on. Any other
-# brace-up or trim keeps its turn. And the work that keeps its place before them: a sail taken in
-# or reefed, by its file's id.
+# her yards not yet begun that such a manoeuvre, ordered after it, is waiting on; and the
+# watch's own bracing for the course, ordered as a sail's setting ends (`scripts.
+# BRACED_WITH_THE_SAIL`), which goes with that sail. Any other brace-up or trim keeps its turn.
+# And the work that keeps its place before them: a sail taken in or reefed, by its file's id.
 ANSWERS_HER_HELM = frozenset({"box_off", "wear", "wear_short_round", "boxhaul", "tack", "heave_to"})
 ITS_BRACING = "brace"
 KEEPS_ITS_PLACE = ("take_in_", "reef_")
@@ -1486,6 +1488,16 @@ class Runner:
         hands go to. Work that shares a part still waits for what was ordered before it
         (`_start_waiting`'s `busy`, by the order's number).
 
+        The watch's own bracing for the course, ordered as a square sail's setting ends while
+        she gets under way (`scripts.brace_for_the_course`, carried fault 27), goes with that
+        sail: before the sail not begun, as the manoeuvres do. It is the bracing of the fault's
+        own mend, the hands that set a sail bracing for what she steers as they set it. Kept in
+        its turn it stood behind every sail of `set plain sail`: the merchant brig from rest,
+        a watch of six, had her main yard square for 55 minutes (3,298 s; with it 482 s), and
+        the brig, kept full and by with a yard unbraced while a course was held for her sail,
+        fell off till the course lay by her stern and was worn for it with four of her sails'
+        setting belayed (339 s), where braced she is held, put about and loses none.
+
         Any other brace-up or trim keeps its turn, as it had before the package: the helm's own
         for full and by or a course, the captain's `trim to the course`, the player's `brace
         sharp up` and `trim sails` with no manoeuvre waiting on them. The package's first
@@ -1544,10 +1556,16 @@ class Runner:
                 m.order > i.order and self._in_the_way(ship, m, i) for m in manoeuvres
             )
 
+        def with_the_sail(i: Instance) -> bool:
+            """The watch's own bracing for the course, ordered as a sail's setting ended."""
+            return i.evo.id == ITS_BRACING and bool(i.params.get(BRACED_WITH_THE_SAIL))
+
         def turn(i: Instance) -> tuple[float, int, float]:
             if not i.waiting or i.paused:
                 return (i.order, 0, i.order)
-            if i.order > first and (i.evo.id in ANSWERS_HER_HELM or its_bracing(i)):
+            if i.order > first and (
+                i.evo.id in ANSWERS_HER_HELM or its_bracing(i) or with_the_sail(i)
+            ):
                 before = [k for k in kept if k < i.order]
                 if before:
                     return (before[-1], 1, i.order)  # just after the last take in before it

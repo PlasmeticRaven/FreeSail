@@ -111,11 +111,12 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_handling_133.py::test_truth_7_817_a_jib_in_the_gear_is_not_said_to_have_nothing_to_take_in",
         # package 133: the merchant brig's hour from rest (6 to 7 s alone)
         "test_handling_133.py::test_truth_7_820_the_braces_are_manned_before_the_next_sail_and_she_wears_for_her_course",
+        "test_handling_133.py::test_truth_7_820_a_trim_given_while_sail_is_making_keeps_its_turn_behind_the_sail_not_begun",
         "test_handling_133.py::test_truth_7_821_a_wear_refused_at_its_turn_leaves_the_course_held_and_she_is_brought_to_it",
         "test_handling_133.py::test_truth_7_825_heaving_to_stops_the_sail_not_yet_begun_that_she_does_not_lie_to_under",
         # package 133: the sixty-four settled by the wind and followed twenty-five minutes after
         # a missed tack (6 s with its module's fixture)
-        "test_handling_133.py::test_truth_7_821_b_a_tack_of_the_helms_that_misses_stays_leaves_her_by_the_wind_and_worn_for_it",
+        "test_handling_133.py::test_truth_7_821_b_a_tack_the_helm_gives_outright_that_misses_stays_is_left_as_it_was",
         # package 133: the convoy's commodore to her missed tack, an hour and twenty minutes (39 s);
         # the cruising brig held while her wreck is cleared, an hour (10 s)
         "test_handling_133.py::test_truth_7_821_b_a_failed_tacks_line_names_the_tack_she_lies_on",
