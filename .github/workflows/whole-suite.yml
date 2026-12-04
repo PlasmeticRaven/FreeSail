@@ -26,8 +26,9 @@ name: whole suite
 # which has no alarm signal), where a test that waits for ever held its worker to the
 # job's six hours. The thread ends the worker's process, and on Windows the shard ends
 # with it (`--max-worker-restart 0`), the test named as failed: xdist's replacement
-# worker under `--dist loadgroup` is given work already done and waits for ever. An hour is about twice the dearest test the cloud has timed (truth 72,
-# 1,862 s of setup and call; package 128's census, line 9 of step 2).
+# worker under `--dist loadgroup` is given work already done and waits for ever. An hour
+# is about twice the dearest test the cloud has timed (truth 72, 1,862 s of setup and
+# call; package 128's census, line 9 of step 2).
 # The Linux runner is pinned to ubuntu-24.04 (the lead, 2026-11-05): the floating image
 # moved to 26.04 between runs 29 and 30 and nine recorded passages moved with it (a
 # last-place difference in the system's libm: docs/dev/TuningNotes.md, "The hail as typed
