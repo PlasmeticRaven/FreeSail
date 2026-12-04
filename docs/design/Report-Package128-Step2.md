@@ -109,7 +109,22 @@ The jobs' names change, from `fast tier (ubuntu-latest)` and `fast tier (windows
 
 ### A finding inside lines 1 and 2: groups were not whole on a worker
 
-[PENDING]
+**Found, and mended in the harness on the lead's ruling (option A, 4 December).** Under pytest 9.2.0, `--dist loadgroup` did not keep a group on one worker. Every group's tests were dealt over the workers, and each worker built the group's module worlds again.
+
+- *The cause.* xdist 3.8.0 (the latest) names a grouped test by assigning `item._nodeid = f"{item.nodeid}@{group}"` on its worker (`xdist/remote.py`, `WorkerInteractor.pytest_collection_modifyitems`, line 254). pytest 9.2.0 no longer reads that name: an item's id is its structured `_id` (`_pytest/nodes.py`, `Node.nodeid`, line 290; `_pytest/nodeid.py`). The assignment did nothing, without a word, and the scheduler saw every test as a unit of its own.
+- *Since when.* pytest 9.2.0 came out on 2026-10-27, and the cloud installs the latest. Every cloud run since then had its groups spread, the census's step-1 measurements and my baseline among them. Shown on a scratch file of six tests in one group (`-n 2 --dist loadgroup`): under pytest 9.1.1 the ids carry "@one" and all six run on one worker; under 9.2.0 they have no suffix and go to both.
+- *The mend* (`tests/conftest.py`, "A group whole on one worker, under pytest 9.2"). It acts only on an xdist worker, only under loadgroup, and only on a test with an `xdist_group` mark whose id lacks the suffix. It gives exactly the suffix xdist would have given (every mark's name, sorted, joined by "_"). It never fails a collection: if the private names it needs are not there, the item stays as it is, which is the behaviour before the mend.
+- *The check.* At the end of every run under xdist with loadgroup, the controller prints one line: `xdist groups: N whole on one worker, M split (…); ids given their group's suffix by tests/conftest.py: K`. That line found a second fault the same day, below.
+- *A second fault, under any pytest.* The conftest named a group made by a parametrised module fixture `file::fixture[1]`. xdist reads a test's group only where no "]" follows its "@" (`xdist/scheduler/loadgroup.py`, `_split_scope`), so those groups ran split under pytest 9.1.1 as well. Two groups had such names, `test_studding.py::brought_up[0]` and `[1]` (two slow tests each). They are now named `…brought_up#0` and `#1`.
+- *Ids in the logs and junit files.* Under xdist a grouped test's id again carries its group: `tests/test_x.py::test_y[2]@test_x.py::day`, as before 27 October. A `-rf` or `-rs` line names it so. To run that one test alone, drop everything from the "@": `python -m pytest "tests/test_x.py::test_y[2]"`. The timing table's keys, the inventories, and `tools/test_census.py`'s `timings` and `compare` all read an id without its suffix; the junit reader knows both pytest 9.1's and 9.2's spelling of a suffixed id (9.2 writes `test_y[2]@g]`, with a "]" of its own).
+- *Proof, under both pytests the census names* (`[PENDING: table]`).
+- *Could a split group fail the cloud job?* Yes, without a new test and without touching a test's verdict. The controller's summary hook could set the session's exit status to failed when any group is split, as `pytest_sessionfinish` may (`session.exitstatus`). Not built: step 3 decides.
+
+What it does to the census's figures:
+
+- "81 of 97 groups split across shards": a shard-level count under the old shard rule, read from the collection. It does not depend on xdist and was measured correctly. Under the new rule it is 0.
+- "1.2 to 1.6 core-hours of worlds built again": the pieces of a group in other shards, each charged its builds. It does not count the further builds inside a shard, where the group was also spread over the workers, so the waste was greater than the census said, by an amount not measured. The cloud run before the mend and the one after it give one measure, `[PENDING]`.
+- The shard model's "35 min or more" and its floor (`range_audit::sampled` 27.3 min, `gate_5c_cruise` up to 32.4 min) assumed a group runs whole on one worker. Measured with groups spread, its inputs (each test's time with its builds) are each worker's builds, not one.
 
 ### Not built (as the brief says)
 
@@ -133,7 +148,11 @@ Neither file is edited. `release.yml` runs the suite in 6 shards (`the suite, sh
 
 ## For whoever keeps the harness
 
-[PENDING]
+- **The upstream fault.** pytest-xdist 3.8.0 names a grouped test by assigning `item._nodeid` (`xdist/remote.py`, line 254), which pytest 9.2.0 no longer reads (`_pytest/nodes.py`, line 290: `nodeid` is `str(self._id)`). The mend in `tests/conftest.py` ("A group whole on one worker, under pytest 9.2") steps round it. When a later xdist or pytest gives the suffix itself, every run's summary line will read `ids given their group's suffix by tests/conftest.py: 0` with every group whole. From that day the mend can be taken out.
+- **A group's name must not end in "]"** (xdist's `_split_scope`). The conftest names a parametrised fixture's group `file::fixture#n` for that reason.
+- **The summary line is the check.** `xdist groups: N whole on one worker, M split`: anything but `0 split` in a cloud log is a fault of the harness.
+- **The timing table.** Refresh it from a whole-suite run's six junit artifacts with `python tools/test_census.py timings --junit …`. Untimed or stale rows cost balance only.
+- **On Windows a timed-out test ends its shard** (`--max-worker-restart 0`), because xdist's replacement worker waits for ever under loadgroup (`xdist/scheduler/loadscope.py`, `remove_node` puts back finished units).
 
 ## The hash reported
 

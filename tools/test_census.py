@@ -1728,6 +1728,9 @@ def cmd_mask(args) -> None:
         path = Path(name)
         text = path.read_text(encoding="utf-8")
         masked = _masked(text)
+        if path.suffix == ".xml":
+            # in XML the words go escaped: a bare "<" would end the file's well-formedness
+            masked = masked.replace("<masked: a key's shape>", "&lt;masked: a key's shape&gt;")
         if masked != text:
             path.write_text(masked, encoding="utf-8")
         print(f"{name}: {'masked' if masked != text else 'nothing to mask'}")
