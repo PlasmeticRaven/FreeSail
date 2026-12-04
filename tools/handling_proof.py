@@ -1,0 +1,539 @@
+"""The proof that a change to the handling of today's ships moves only what it says it moves
+(package 133: docs/design/Report-Package133.md): the same orders run on two trees of the game,
+every line of the log and the ship's state at the end written down, and the two compared.
+
+    # the same suite on the trunk and on the hash (each tree from its own checkout):
+    py tools/handling_proof.py run orders --root ../trunk --out proof/trunk
+    py tools/handling_proof.py run orders --out proof/hash
+    py tools/handling_proof.py diff proof/trunk proof/hash
+
+The suites:
+
+    orders      every ship file that is no boat, in 8, 15 and 30 kn, the wind north and steady, seed
+                7: from rest by `set plain sail` and a course; `heave to` given while sail is being
+                set; and, settled close-hauled on the starboard tack as the truths settle her,
+                `tack ship` and one `trim sails` after it, `wear ship`, `heave to` with every sheet
+                of a fore-and-aft sail eased, checked and hauled aft, then `fill away`; the sheets
+                worked under way; a course before the wind and a reach with a trim; and in the gale
+                `lie a-try`.
+    gusts       the from-rest runs again in the default gusts, six seeds, on four ships.
+    boats       the five boats brought up to a grapnel in Carrick Road and got under way again.
+    words       the gun deck's words on every armed ship at quarters, and the far hail.
+    scenarios   every scenario under data/scenarios (the trials among them, which are games left to
+                the game's own captain) begun as it begins and run an hour (`--seconds`).
+
+`--shard i/n` runs every n-th run of a suite; `--only TEXT` the runs whose name holds the text.
+Each run is one file, `<out>/<suite>/<run>.txt`: the log, one line an event (`tick kind text`),
+then the ship as she is at the end (her head, way, tack and helm; each sail's state; each yard's
+brace; each sheet). `diff` lists the runs that differ, with the first lines that do, and those
+found on one side only; it ends with the count, and exits 1 if any differ.
+
+A tree is given by `--root` (default: the checkout this file is in): the game is imported from it
+and the run is made in it, so a tree is never judged by another's code.
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import os
+import sys
+import traceback
+from datetime import datetime
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+WINDS = (8.0, 15.0, 30.0)
+SQUARE = ("square", "studding")
+GUST_SHIPS = ("merchant-brig", "brig", "frigate-36", "cutter")
+GUST_SEEDS = (1, 2, 3, 5, 7, 11)
+GUN_WORDS = (
+    "run out the guns",
+    "run in the guns",
+    "run out the lower deck guns",
+    "run in the lower deck guns",
+    "run out the main deck guns",
+    "run out the quarterdeck guns",
+    "shut the lower ports",
+    "open the lower ports",
+    "fire the quarterdeck",
+    "fire the forecastle",
+    "fire the quarterdeck guns",
+    "fire the forecastle guns",
+    "fire the lower deck",
+    "fire the upper deck guns",
+    "fire No. 3 gun",
+    "fire the bow chaser",
+    "fire",
+)
+HAILED = (
+    'ship: a ship of the line "Mars" of Britain at 49 30.2 N 5 30 W, cruising off the Lizard',
+    'ship: a frigate "Phoebe" of Britain at 49 30.2 N 5 30.2 W, bound for Falmouth',
+    'ship: a ship of the line "Redoutable" of France at 49 29.8 N 5 30 W, bound for Brest',
+    'ship: a merchant brig "Anna" of Britain at 49 29.8 N 5 30.2 W, bound for Falmouth',
+    'ship: a cutter "Bess" of Britain at 49 30 N 5 30.3 W, bound for Falmouth',
+)
+
+
+# -- the game, from the tree given ------------------------------------------------------------
+
+
+class Game:
+    """The game's own doors, imported from the tree at `root` with the run made inside it."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        os.chdir(root)
+        sys.path.insert(0, str(root))
+        from freesail import units
+        from freesail.api.session import make_world
+        from freesail.core.world import Scenario
+        from freesail.orders import resolve
+        from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+        self.units = units
+        self.make_world = make_world
+        self.Scenario = Scenario
+        self.resolve = resolve
+        self.begin = begin
+        self.load_scenario = load_scenario
+        self.make_scenario_world = make_scenario_world
+
+    def ships(self, boats: bool = False) -> list[str]:
+        files = sorted(p.stem for p in (self.root / "data" / "ships").glob("*.yaml"))
+        return [f for f in files if f.startswith("boat-") == boats]
+
+    def sea(self, ship: str, heading: float, knots: float, speed: float = 0.0, seed: int = 7, **kw):
+        fields = {
+            "wind_from_deg": 0.0,
+            "wind_speed_kn": knots,
+            "gustiness": 0.0,
+            "variability": 0.0,
+            "ship_heading_deg": heading,
+            "ship_speed_kn": speed,
+        }
+        return self.make_world(seed, f"data/ships/{ship}.yaml", self.Scenario(**(fields | kw)))
+
+    def settled(self, ship: str, knots: float):
+        """Close-hauled on the starboard tack under plain sail, as the truths settle her
+        (tests/test_known_truths.py, `close_hauled_on_starboard`)."""
+        w = self.sea(ship, 292.5, knots, speed=4.0)
+        w.submit("set plain sail")
+        w.submit("brace sharp up on the starboard tack")
+        w.run(400)
+        for i in range(600):
+            if i % 120 == 0:
+                w.submit("trim sails")
+            w.tick()
+        return w
+
+    def fore_and_aft(self, w) -> list[str]:
+        """The names of her fore-and-aft sails that are set, as an order says them."""
+        return [
+            self.resolve.display_name(w.ship, s.id)
+            for s in w.ship.sails.values()
+            if s.is_set and s.cls not in SQUARE
+        ]
+
+
+def until(w, kinds: tuple[str, ...], limit: int) -> None:
+    start = w.clock.tick
+    for _ in range(limit):
+        w.tick()
+        if any(e.kind in kinds and e.tick > start for e in reversed(w.log[-40:])):
+            return
+
+
+def state_lines(g: Game, w) -> list[str]:
+    """The ship as she is: what a difference in behaviour that left no line would still show."""
+    ship = w.ship
+    dyn = getattr(ship, "dyn", None)
+    if dyn is None:
+        return ["# no hull followed"]
+    deg = g.units.rad_to_deg
+    out = [
+        f"# head {deg(dyn.heading) % 360.0:.1f} way {g.units.ms_to_knots(dyn.u):+.2f} kn "
+        f"leeway {g.units.ms_to_knots(dyn.v):+.2f} kn tack {dyn.tack} helm "
+        f"{getattr(dyn.helm_mode, 'value', dyn.helm_mode)} rudder {deg(dyn.rudder):+.1f} "
+        f"x {dyn.x:.0f} y {dyn.y:.0f}"
+    ]
+    for s in ship.sails.values():
+        if s.state.value != "furled" or s.reefs or s.wrecked:
+            out.append(
+                f"# sail {s.id} {s.state.value} reefs {s.reefs}"
+                f"{' backed' if s.backed else ''}{' wrecked' if s.wrecked else ''}"
+            )
+    for p in ship.parts.values():
+        if hasattr(p, "brace_angle") and p.brace_angle:
+            out.append(f"# yard {p.id} {deg(p.brace_angle):+.1f}")
+    for s in ship.sails.values():
+        if s.is_set:
+            for ln in ship.sheets_of(s):
+                out.append(
+                    f"# sheet {ln.id} {ln.state.value} hauled {ln.hauled:.2f} "
+                    f"held {getattr(ln, 'held_side', None)}"
+                )
+    return out
+
+
+def record(g: Game, w) -> list[str]:
+    lines = [f"{e.tick}\t{e.kind}\t{e.text}" for e in w.log]
+    return lines + state_lines(g, w)
+
+
+# -- the suites: each a list of (name, function making the lines) -----------------------------
+
+
+def orders_suite(g: Game) -> list[tuple[str, object]]:
+    runs: list[tuple[str, object]] = []
+
+    def from_rest(ship, kn, heading, course, **kw):
+        def go():
+            w = g.sea(ship, heading, kn, **kw)
+            w.submit("set plain sail")
+            w.submit(f"steer {course:03d}")
+            w.run(1500)
+            return record(g, w)
+
+        return go
+
+    def heave_to_early(ship, kn):
+        def go():
+            w = g.sea(ship, 293.0, kn)
+            w.submit("set plain sail")
+            w.submit("brace sharp up on the starboard tack")
+            w.run(600)
+            w.submit("heave to")
+            w.run(900)
+            return record(g, w)
+
+        return go
+
+    def tack(ship, kn):
+        def go():
+            w = g.settled(ship, kn)
+            w.submit("tack ship")
+            until(w, ("ship.tacked", "ship.missed_stays"), 900)
+            w.run(60)
+            w.submit("trim sails")
+            w.run(900)
+            return record(g, w)
+
+        return go
+
+    def wear(ship, kn):
+        def go():
+            w = g.settled(ship, kn)
+            w.submit("wear ship")
+            w.run(900)
+            return record(g, w)
+
+        return go
+
+    def hove_to(ship, kn):
+        def go():
+            w = g.settled(ship, kn)
+            w.submit("heave to")
+            w.run(600)
+            for name in g.fore_and_aft(w):
+                for verb in ("ease", "check", "haul aft"):
+                    w.submit(f"{verb} the {name} sheet")
+                    w.run(40)
+            w.submit("fill away")
+            w.run(400)
+            return record(g, w)
+
+        return go
+
+    def sheets(ship, kn):
+        def go():
+            w = g.settled(ship, kn)
+            for name in g.fore_and_aft(w):
+                for verb in ("ease", "check", "haul aft"):
+                    w.submit(f"{verb} the {name} sheet")
+                    w.run(40)
+            w.submit("trim sails")
+            w.run(300)
+            return record(g, w)
+
+        return go
+
+    def courses(ship, kn):
+        def go():
+            w = g.settled(ship, kn)
+            w.submit("steer 180")
+            w.run(300)
+            w.submit("trim sails")
+            w.run(600)
+            w.submit("steer 090")
+            w.run(300)
+            w.submit("trim sails")
+            w.run(300)
+            w.submit("keep her full and by")
+            w.run(300)
+            return record(g, w)
+
+        return go
+
+    def a_try(ship, kn):
+        def go():
+            w = g.settled(ship, kn)
+            w.submit("lie a-try")
+            w.run(900)
+            w.submit("fill away")
+            w.run(300)
+            return record(g, w)
+
+        return go
+
+    for ship in g.ships():
+        for kn in WINDS:
+            tag = f"{ship}-{kn:.0f}kn"
+            runs.append((f"{tag}-rest-293-steer-180", from_rest(ship, kn, 293.0, 180)))
+            runs.append((f"{tag}-rest-045-steer-090", from_rest(ship, kn, 45.0, 90)))
+            runs.append((f"{tag}-rest-000-steer-060", from_rest(ship, kn, 0.0, 60)))
+            runs.append((f"{tag}-rest-heave-to-early", heave_to_early(ship, kn)))
+            runs.append((f"{tag}-tack-then-trim", tack(ship, kn)))
+            runs.append((f"{tag}-wear", wear(ship, kn)))
+            runs.append((f"{tag}-hove-to-sheets", hove_to(ship, kn)))
+            runs.append((f"{tag}-sheets-under-way", sheets(ship, kn)))
+            runs.append((f"{tag}-courses", courses(ship, kn)))
+            if kn >= 30.0:
+                runs.append((f"{tag}-lie-a-try", a_try(ship, kn)))
+    return runs
+
+
+def gusts_suite(g: Game) -> list[tuple[str, object]]:
+    runs: list[tuple[str, object]] = []
+    default = g.Scenario()
+
+    def go_for(ship, seed, kn):
+        def go():
+            w = g.sea(
+                ship,
+                292.0,
+                kn,
+                seed=seed,
+                wind_from_deg=3.0,
+                gustiness=default.gustiness,
+                variability=default.variability,
+            )
+            w.submit("set plain sail")
+            w.submit("steer south")
+            w.run(1500)
+            return record(g, w)
+
+        return go
+
+    for ship in GUST_SHIPS:
+        for seed in GUST_SEEDS:
+            for kn in (12.0, 20.0):
+                runs.append(
+                    (f"{ship}-seed{seed}-{kn:.0f}kn-rest-steer-south", go_for(ship, seed, kn))
+                )
+    return runs
+
+
+def boats_suite(g: Game) -> list[tuple[str, object]]:
+    def go_for(boat):
+        def go():
+            sc = g.Scenario(
+                start_time=datetime(1805, 6, 10, 10, 0),
+                wind_from_deg=225.0,
+                wind_speed_kn=8.0,
+                gustiness=0.0,
+                variability=0.0,
+                ship_heading_deg=335.0,
+                ship_speed_kn=2.0,
+                position={"lat_deg": 50.152, "lon_deg": -5.040},
+                chart="channel-west",
+            )
+            w = g.make_world(7, f"data/ships/{boat}.yaml", sc)
+            w.submit("set the lug")
+            w.run(60)
+            w.submit("come to an anchor")
+            w.run(1200)
+            w.submit("get under way")
+            w.run(1100)
+            w.submit("set the lug")
+            w.run(300)
+            return record(g, w)
+
+        return go
+
+    return [(boat, go_for(boat)) for boat in g.ships(boats=True)]
+
+
+def words_suite(g: Game) -> list[tuple[str, object]]:
+    def channel(ship, **kw):
+        fields = {
+            "start_time": datetime(1805, 6, 12, 10, 0),
+            "wind_from_deg": 270.0,
+            "wind_speed_kn": 14.0,
+            "gustiness": 0.0,
+            "variability": 0.0,
+            "position": {"lat_deg": 49.5, "lon_deg": -5.5},
+            "region": "channel-west",
+            "ports": ["falmouth", "plymouth", "brest"],
+            "nation": "britain",
+        }
+        return g.make_world(7, f"data/ships/{ship}.yaml", g.Scenario(**(fields | kw)))
+
+    def guns(ship):
+        def go():
+            w = channel(ship)
+            w.submit("trim sails")
+            w.run(10)
+            w.submit("beat to quarters")
+            w.run(5)
+            w.submit("cast loose the guns")
+            w.run(200)
+            w.submit("engage a mark four cables on the starboard beam")
+            for words in GUN_WORDS:
+                w.submit(words)
+                w.run(20)
+            return record(g, w)
+
+        return go
+
+    def hail():
+        w = channel("frigate-36")
+        for words in HAILED:
+            w.world_order(words, "the proof")
+        for name in ("Mars", "Phoebe", "Redoutable", "Anna", "Bess"):
+            for q in ("what ship is that?", "what cargo?", "heave to"):
+                w.submit(f"hail the {name}: {q}")
+                w.run(5)
+        w.run(600)
+        return record(g, w)
+
+    def land():
+        w = channel("frigate-36", ports=["falmouth", "plymouth"])
+        n = 0
+        for la in range(0, 28):
+            for lo in range(0, 28):
+                where = f"50 {6 + la * 0.25:05.2f} N 5 {1 + lo * 0.25:05.2f} W"
+                w.world_order(f'ship: a cutter "Cat {n}" of Britain at {where}, bound for Plymouth')
+                n += 1
+        return record(g, w)
+
+    runs = [(f"guns-{ship}", guns(ship)) for ship in g.ships()]
+    return runs + [("far-hail", hail), ("on-the-land", land)]
+
+
+def scenarios_suite(g: Game, seconds: int) -> list[tuple[str, object]]:
+    def go_for(path):
+        def go():
+            sf = g.load_scenario(path)
+            w = g.make_scenario_world(sf)
+            g.begin(w, sf)
+            w.run(seconds)
+            return record(g, w)
+
+        return go
+
+    base = g.root / "data" / "scenarios"
+    files = sorted(base.glob("*.yaml")) + sorted((base / "trials").glob("*.yaml"))
+    return [
+        (str(p.relative_to(base)).replace("/", "--")[:-5], go_for(str(p.relative_to(g.root))))
+        for p in files
+    ]
+
+
+# -- running and comparing --------------------------------------------------------------------
+
+
+def run(args: argparse.Namespace) -> int:
+    g = Game(Path(args.root).resolve())
+    if args.suite == "scenarios":
+        runs = scenarios_suite(g, args.seconds)
+    else:
+        runs = {
+            "orders": orders_suite,
+            "gusts": gusts_suite,
+            "boats": boats_suite,
+            "words": words_suite,
+        }[args.suite](g)
+    if args.only:
+        runs = [r for r in runs if args.only in r[0]]
+    if args.shard:
+        i, n = (int(x) for x in args.shard.split("/"))
+        runs = [r for k, r in enumerate(runs) if k % n == i - 1]
+    out = Path(args.out).resolve() / args.suite
+    out.mkdir(parents=True, exist_ok=True)
+    failed = 0
+    for name, go in runs:
+        target = out / f"{name}.txt"
+        if target.exists() and not args.again:
+            continue
+        try:
+            lines = go()  # type: ignore[operator]
+        except Exception:  # noqa: BLE001  (a run that raises is written down as it raised)
+            failed += 1
+            lines = ["# RAISED", *traceback.format_exc().splitlines()]
+        target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print(f"{name}: {len(lines)} lines", flush=True)
+    print(f"{len(runs)} runs of '{args.suite}' in {out}; {failed} raised")
+    return 0
+
+
+def diff(args: argparse.Namespace) -> int:
+    a, b = Path(args.a), Path(args.b)
+    names_a = {str(p.relative_to(a)) for p in a.rglob("*.txt")}
+    names_b = {str(p.relative_to(b)) for p in b.rglob("*.txt")}
+    differ = 0
+    for name in sorted(names_a | names_b):
+        if name not in names_a or name not in names_b:
+            print(f"ONLY {'in the first' if name in names_a else 'in the second'}: {name}")
+            differ += 1
+            continue
+        la = (a / name).read_text(encoding="utf-8").splitlines()
+        lb = (b / name).read_text(encoding="utf-8").splitlines()
+        if la == lb:
+            continue
+        differ += 1
+        first = next(
+            (i for i, (x, y) in enumerate(zip(la, lb, strict=False)) if x != y),
+            min(len(la), len(lb)),
+        )
+        same_log = [x for x in la if not x.startswith("#")] == [
+            x for x in lb if not x.startswith("#")
+        ]
+        print(
+            f"DIFFERS: {name} ({len(la)} lines against {len(lb)}; "
+            f"{'the log the same, her state at the end not' if same_log else 'the log differs'})"
+        )
+        for k in range(first, min(first + args.lines, max(len(la), len(lb)))):
+            x = la[k] if k < len(la) else "(no line)"
+            y = lb[k] if k < len(lb) else "(no line)"
+            if x != y:
+                print(f"    - {x}")
+                print(f"    + {y}")
+    both = len(names_a & names_b)
+    print(f"{both} runs on both sides; {differ} differ or are on one side only")
+    return 1 if differ else 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run", help="run a suite on a tree")
+    r.add_argument("suite", choices=("orders", "gusts", "boats", "words", "scenarios"))
+    r.add_argument("--root", default=str(HERE), help="the tree of the game to run")
+    r.add_argument("--out", required=True)
+    r.add_argument("--shard", default="", help="i/n: every n-th run, the i-th of them")
+    r.add_argument("--only", default="", help="the runs whose name holds this")
+    r.add_argument("--seconds", type=int, default=3600, help="a scenario's run, in seconds")
+    r.add_argument("--again", action="store_true", help="run again what is already written")
+    d = sub.add_parser("diff", help="compare two trees' runs")
+    d.add_argument("a")
+    d.add_argument("b")
+    d.add_argument("--lines", type=int, default=6, help="the lines shown of each difference")
+    args = ap.parse_args()
+    if not math.isfinite(getattr(args, "seconds", 0)):
+        return 2
+    return run(args) if args.cmd == "run" else diff(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
