@@ -341,3 +341,14 @@ THE OWNER RULED POINT A (14:24, direct): "Agreed on keeping them, generally. Wha
 == 2026-12-04 16:07 UTC (check-in) ==
 - Nothing reported. Reader afc3a54c (PROGRESS.md 16:00): today's twenty 0 moved on every set (6,855 records); d(i) (an order waits on a helmsman's box-off that cannot answer) IS REACHABLE ON TODAY's SHIPS (74, 64, razee, three-decker at 12 kn with a 9-10 point shift: wear waits 648-796 s), same on the trunk -> carried fault 60 at the record; d(ii) never today's. Its slow tests (tA) launched ~16:00: report expected ~17:00-17:30.
 - 133 tip 814b85cb, step 2 tip 04fd343c: unchanged.
+
+== 2026-12-04 16:39 UTC ==
+THE ENGINE's b6a1e93a MERGED at e3fa84f1 (tip b79a3790); record + nudge 153 at de4f6d0c; PUSHED. TRUNK de4f6d0c.
+- Reader afc3a54c: PASS (report in the transcript 16:3x; results in $S/revsucc3-probes/four/). Cloud run 217 green on every job. Merged tree = gated tree 84639ece but for my three docs. Gen 20/20, ruff clean.
+- PUSH CHECK STARTED: "checks" run 1627 = id 47378187427 on de4f6d0c: READ IT WHEN DONE AND TELL THE OWNER (`gh api "repos/PlasmeticRaven/FreeSail/actions/runs/47378187427/jobs?per_page=30" --jq '.jobs[] | "\(.name)\t\(.status)\t\(.conclusion)"'`). Do not push code to the trunk while its Windows job runs (docs pushes are ignored by ci.yml and are fine).
+- Nudge 153: the tartane MAY REPORT (once, on a trunk holding e3fa84f1; adds her stems to JOINED and shows TRUTH_CASES before and after); owed by the engine four tests alone (Z11 guard and Z14 yards asked; Z09, Z13 if cheap), a tests-only hash gated by the cloud run + my own reading; its report line on the plain probe corrected. Next nudge 154.
+- MY RULE NARROWED by the owner's measure (CarriedForward section 6): owed before a lateen ship's file joins is what HER OWN FILE reaches; probe-only is carried. The owner's to overturn: TELL THE OWNER (done in the message of 16:40).
+- Carried faults 60 (order waits on the helmsman's unbidden box-off; today's ships reach it) and 61 (three probe-only things). Faults to 61; next 62.
+- 133 told the engine has joined (trig_0137HocEtDZF6NSEtSZEV2QP fired).
+- Check-in armed for 16:58 (trig_01GAHwPToEVjMGvPDQmdVZ5s); its text is stale on the engine: it has MERGED.
+- WHEN THE TARTANE REPORTS: stage on the trunk in $S/wtall3, claude/trial, fresh worktrees, cloud run, a reader (afc3a54c knows her road: resume it, or a fresh Opus one for an eye not anchored: PREFER FRESH for a new ship, with the old one's probes offered as data), and MY PLAYTEST (a) on her staged tree: TELL THE OWNER BEFORE I PLAY.
