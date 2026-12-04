@@ -173,7 +173,10 @@ def test_tack_truth_the_schooner_is_about_in_two_and_a_half_minutes():
     1,037 s for 585, and never aback where she was at 603 s. Her topsail, sent aloft at 321 s
     with six hands, is set after her topgallant (954 s for 946), which was sent aloft at 329:
     a topgallant sheeted home over a topsail still in its gear, a fault of the order of sail
-    not mended here (a reader's finding; in the package's report). At 600 ticks (1,000 s) her
+    not mended here (a reader's finding; in the package's report). A schooner making plain
+    sail from rest shows it too where a course is given that she must pay off for (lying
+    292.5, the wind north, `set plain sail` and `steer 180`: topgallant 922 s, topsail 993 s;
+    582 and 927 before), and not with no course given (582 and 926, as before). At 600 ticks (1,000 s) her
     topsail was still going up, she had 6.58 knots for 6.89, and the order waited 84 s for a
     brace in hand ("Let go and haul" 121 s after the order; from "Ready about" 37 s, as
     before). With her sail made the tack is measured as it was: 40 s through and 144 s tacked

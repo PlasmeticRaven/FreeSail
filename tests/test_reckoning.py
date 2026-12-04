@@ -2686,7 +2686,16 @@ def test_each_board_is_laid_down_by_itself(monkeypatch):
         assert any(tick < t <= tick + 3 * 60 for t in track), tick  # worked at the turn
     mean, _, mean_track = boards(99.0)  # the mean of her headings, as before
     assert len(track) >= len(mean_track) + 5
-    assert error < 0.6 * mean  # 2.7 miles against 5.4 at this seed
+    # Package 133 (carried fault 27; the bound moved by the lead's word of 2026-12-04, 0.65 for
+    # 0.6): 2.99 miles against 4.97 at this seed (0.60); before the watch braced her yards for
+    # her course, 2.51 against 4.85 (0.52; "2.7 against 5.4" when this was written). The
+    # difference arises before her first turn: the account is set right under the navigator's
+    # feet and reads out by her run since the last working on that same tick (1.38 miles
+    # before, 1.66 now), and braced for her course by her watch (787 s) she is the faster on
+    # that first board (4.98 kn for 4.71): 1.43 and 1.91 miles at the first turn. From the
+    # first turn to the end the error grows the same, 1.08 miles on both. Over ten seeds the
+    # ratio was 0.41 to 0.55 and is 0.49 to 0.64.
+    assert error < 0.65 * mean
 
 
 def test_a_fix_by_marks_on_one_hand_leaves_an_honest_account_at_anchor_in_the_bay():
