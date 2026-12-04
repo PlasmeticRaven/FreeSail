@@ -1,6 +1,6 @@
 # 28. The ships
 
-Every ship in the game is a file of her own under `data/ships/`, drawn from her lines and the accounts of her day, and any of them may be yours: name her file to the console as the introduction names the frigate's, or in a scenario's `ship:`, and the orders of this book are hers by the parts she has. Chapter 1 named the parts of the frigate, the schooner, the cutter and the brig, and chapter 2 the lugger's and the smack's. This chapter is the whole list, with the ships of two decks, the razee, the hermaphrodite brig, the bilander and the corvette, which the earlier chapters do not name; and the trades a hull serves under another name, which a scenario chooses.
+Every ship in the game is a file of her own under `data/ships/`, drawn from her lines and the accounts of her day, and any of them may be yours: name her file to the console as the introduction names the frigate's, or in a scenario's `ship:`, and the orders of this book are hers by the parts she has. Chapter 1 named the parts of the frigate, the schooner, the cutter and the brig, and chapter 2 the lugger's and the smack's. This chapter is the whole list, with the ships of two decks, the razee, the hermaphrodite brig, the bilander, the corvette, the tartanes and the three-decker, which the earlier chapters do not name; and the trades a hull serves under another name, which a scenario chooses.
 
 ```
 python -m freesail.ui.console data/ships/seventy-four.yaml --seed 7 --wind 0,15 --heading 293
@@ -26,6 +26,9 @@ Each ship as she comes, her guns her file's first fit; a scenario's `fit:` names
 | `hermaphrodite-brig.yaml` | the *Prince de Neufchatel*, an American privateer | 130, 16 marines | 16 12-pounder carronades, 2 long 6-pounders | a brig; a hermaphrodite brig, a brig's foremast and a schooner's main, long and low, pierced for eleven guns a side |
 | `bilander.yaml` | the *Hopewell*, a coasting bilander | 9 | none (`armed merchant`: 4 long 3-pounders and 4 half-pounder swivels) | a bilander; a bilander, a merchantman under a settee main, deep laden |
 | `corvette-20.yaml` | the *Diana*, a Spanish corvette, the Danish light frigate of 1804 | 167, 50 of them soldiers | 20 30-pounder carronades (`danish 1807`: 16 30-pounder carronades and 4 long 8-pounders; `as captured 1809`: 20 24-pounder carronades; `1817`: 12 long 12-pounders, 8 30-pounder carronades and 4 3-pounder carronades) | a ship; a corvette, flush-decked, eleven ports a side |
+| `tartane.yaml` | the *Saint-Pierre*, a Provençal tartane | 10 | none | a tartane; a tartane, a coaster under her great lateen, deep laden |
+| `coastguard-tartane.yaml` | the *San Pedro*, a Spanish guarda-costa tartane, the same hull | 34 | 8 long 4-pounders and 4 swivels | a tartane; a King's tartane, armed, a guarda-costa |
+| `three-decker.yaml` | the *Purísima Concepción*, a Spanish three-decker of 112 guns | 877, 225 of them soldiers | 30 long 36-pounders, 32 long 24-pounders, 32 long 12-pounders, 18 long 8-pounders (`concepcion 1809`: 32 long 18-pounders for her 12s, 8 long 8-pounders and 14 obuses, eight of 48 and six of 24) | a three-decker; a three-decker, sixteen ports a tier |
 
 ## The ships of two decks: the sixty-four and the seventy-four
 
@@ -91,10 +94,59 @@ furl the mainsail
 
 A light frigate of the Danish navy, built at Copenhagen in 1804, taken by Spain at Cartagena in September 1809 and kept as a corvette to 1832: flush-decked, ship-rigged, one tier of eleven ports a side in a small hull, and her lines are the Spanish navy's plan of her of 1809-1810. She comes as the plan draws her, with twenty 30-pounder carronades. Her fits are her years': `danish 1807` under the Dannebrog, `as captured 1809` with twenty 24-pounder carronades, and `1817` with twelve long 12-pounders among her carronades. Her company is a Spanish corvette's, a hundred and sixty-seven, fifty of them the navy's soldiers, and her people are Spanish where a scenario names no nation.
 
-Her Danish captain of 1807 found her stiff, and said she steered splendidly and ran ten to eleven knots with the wind two or three points abaft the beam in a fresh breeze; she does. She is a light ship with a small rudder. Under all plain sail she stays in a working breeze, but in a fresh breeze she is slack in stays: shorten sail and she stays. In a fresh breeze keep her jib on her, for taken in she gripes up past her helm and will not be held until it is set again. Her lee ports shut at eighteen and a half degrees of heel, so her carronades fight in any breeze she carries topgallants in. At the rig's distance the tops call her "a ship", as they would a frigate; within a mile and a half she is "a corvette", and a scenario names her by "corvette" or "ship-sloop".
+Her Danish captain of 1807 found her stiff, and said she steered splendidly and ran ten to eleven knots with the wind two or three points abaft the beam in a fresh breeze; she does. She is a light ship with a small rudder, and slack in stays, which her people know: when her way is spent in going about they haul the after yards with the wind ahead, not a point on the bow, and `the ship` says so. So under all plain sail she stays in a working breeze and in a fresh one, but slowly where her way is spent before her head is through: in twelve knots of wind in five minutes and more; in fifteen in about three and a half from seventy degrees off the wind and in five to six from nearer it; in twenty and twenty-five in about four. She comes out of stays near the wind with a knot or two of way: let her gather way, full and by, before you put her about again. In a fresh breeze keep her jib on her: `shorten sail` leaves it on her, and taken in she gripes up past her helm and will not be held until it is set again. Her lee ports shut at eighteen and a half degrees of heel, so her carronades fight in any breeze she carries topgallants in. At the rig's distance the tops call her "a ship", as they would a frigate; within a mile and a half she is "a corvette", and a scenario names her by "corvette" or "ship-sloop".
 
 ```
 python -m freesail.ui.console data/ships/corvette-20.yaml --seed 7 --wind 0,12 --heading 293
+```
+
+## The tartanes
+
+The *Saint-Pierre* is a Provençal tartane, a coaster of a hundred tonneaux, 62¾ by 20⅓ pieds (Forfait 1788, the *Humble* of his Table II), her lines Chapman's French tartane (1768, Pl. LVII No. 16) scaled to her. She has one upright main mast and on it a whole lateen, called her mainsail, on a yard longer than her hull, with a small square topsail at the mast's head; a diminutive mizen raked aft, its lateen sheeted to an outrigger over the stern; and one great jib on the berthelot over her beak. She is unarmed, a trader of ten: her master and mate, six seamen, a boy and a cook. The *San Pedro* is the same hull as a Spanish guarda-costa of the Treasury's coastguard, with eight long 4-pounders and four swivels, Chapman's war tartane's, and a company of thirty-four. At the rig's distance the tops know either by her great yard and call her "a tartane"; within a mile and a half the trader is "a tartane, a coaster under her great lateen, deep laden" and the guarda-costa "a King's tartane, armed, a guarda-costa", and a scenario names them by `tartane` and `guarda-costa`.
+
+**Her lateens.** A whole lateen sets to leeward of its mast, and in going about each is shifted round its mast to the new lee side: in stays once her topsail's yard is swung, in wearing as the wind comes aft. The trader's ten shift them one after the other, the mainsail first, and the shifting is most of her time: in fifteen knots she tacks in about ten minutes and wears in nine. The guarda-costa's thirty-four shift both together, and she tacks in six. Over twenty-two knots `put her about` wears her, for a lateen is not put in stays in a strong wind (Forfait 1788, p. 119); `tack ship` there is obeyed, and the log warns it:
+
+```
+The wind 25 knots: a lateen is not put in stays in a strong wind; she is put in stays as ordered.
+```
+
+**The bad hand.** `tack ship and leave the lateens`, or `wear ship and leave the lateens`, goes about with each lateen left on the side it lay, now the weather side of its mast: the bad hand, the sail pressed against the mast. By the wind in fifteen knots she makes a twentieth less there, 3.96 knots against 4.19, and `shift the mainsail` passes the great lateen round to leeward when you choose, in some nine minutes of her people's work. So the choice is the seaman's. On a short board she may stand on upon the bad hand, and when she goes about again, leaving them, her lateens are on the good hand without a shift; on a long board, shift them. `leave the lateens in stays` makes it her practice (*Her practice: the lateens left on the mast in stays, shifted in wearing.*), and `shift the lateens in going about` takes it back.
+
+```
+tack ship and leave the lateens
+shift the mainsail
+shift the mizen
+leave the lateens in stays
+```
+
+**The tréou.** The tréou is a square sail set flying in a blow (Falconer 1780, TREOU), on its own yard a foot under the great yard's slings, in the mainsail's stead: the two do not stand together on her mast. `set the treou` (the accent is taken too) takes the mainsail in first and then sways the tréou up, and the log says so (*The mainsail taken in first, for the treou does not stand with it on her mast; the treou is set when it is in.*). Running dead before fifteen knots she makes 4.6 knots under it, against 4.3 under plain sail. Taken in, it goes down on deck with its yard.
+
+**Her boat.** She tows her one boat, a yawl of fifteen feet, astern on its painter on passage, and it drags on her the more the harder she is driven; `the boat` says *the boat towing astern on her painter*. Driven too fast, the boat sheers about astern and ships water, and the log asks you to shorten sail to ease her. `go to the boat` hauls her alongside and mans her, and is refused while the ship has way on (*heave to or shorten sail before the boat is hauled alongside and manned*); back aboard, she is veered astern on her painter again. No order hoists her in on passage.
+
+```
+python -m freesail.ui.console data/ships/tartane.yaml --seed 7 --wind 0,15 --heading 293
+```
+
+## The *Purísima Concepción*
+
+The first rate of the list: a three-decker of 112 guns of the Spanish navy, launched at Ferrol in 1779 and rebuilt at Cádiz from 1786 to 1793, one of the two of her class, the *San José* the other, whom Nelson took at Cape St Vincent. Her lines are her own plan as built. She has three whole tiers of guns, sixteen ports a side on each, the lower deck's sixteenth pair cut at Cádiz and left empty in Spanish service. She comes in her fit of 1797, thirty-six-pounders on the lower deck, twenty-fours on the middle and twelves on the upper; `concepcion 1809` gives her eighteens on the upper deck and fourteen Spanish howitzers, the obuses, carried as carronades. Her company is the regulation's of 1788, eight hundred and seventy-seven, two hundred and twenty-five of them the navy's soldiers, and her people are Spanish where a scenario names no nation. Her rig is the seventy-four's, every spar fifteen in the hundred longer, with the same older mizen: the mizzen course on its long yard, and no driver in her sail room.
+
+**Her three decks.** Her guns are named by deck, as a two-decker's are, with the middle deck between the lower and the upper. "The second deck" is her middle deck and "the third deck" her upper. "The main deck" names no deck of hers, and the order is refused, naming her three:
+
+```
+fire the starboard middle deck
+fire the second deck
+fire No. 3 gun of the middle deck
+```
+
+**Her ports.** Her lowest lee port is shut at eleven and a third degrees of heel, a degree later than the seventy-four's, and her middle tier's at about thirty-four, so heeled past the first she fights her middle and upper tiers with her lower ports shut.
+
+**At quarters.** The beat calls her fifty-six gun crews by deck, from the lower deck up, and keeps her soldiers in their division, at no long gun. That leaves her few hands to trim sail: fifteen. So to work her at quarters she robs her guns. Tacking at quarters under `sail before guns`, she takes a hundred and fifty-eight hands from her upper deck's, quarterdeck's and forecastle's crews, and her lower and middle decks keep their guns served. Under `guns before sail` she tacks short-handed and slower.
+
+**How she sails.** She is a little faster than the seventy-four on most points of sailing, eight knots on the beam in fifteen knots of wind. In that wind she tacks from close-hauled in four and a quarter to five minutes, no quicker than the seventy-four, and she wears in eight and a half. In eight knots she misses stays, as the seventy-four does. At the rig's distance the tops call her "a three-decker"; within a mile and a half she is "a three-decker, sixteen ports a tier", and a scenario names her by "three-decker" or "first rate".
+
+```
+python -m freesail.ui.console data/ships/three-decker.yaml --seed 7 --wind 0,15 --heading 293
 ```
 
 ## The trades a hull serves

@@ -366,13 +366,15 @@ def test_her_rows_her_words_and_her_rank():
 
 def test_her_reading_names_her_class_with_one_article():
     """The ship reading's class words, her era note's first clause, her name taken out (the lead's
-    nudge 78, the Diana's mend): one article."""
+    nudge 78, the Diana's mend): one article. She is a first rate, and one of the two of her
+    class, the San José the other, both rebuilt at Cádiz (Research §1). Old (the lead's reader,
+    nudge 126): "the first rate of her class as rebuilt", read as the first ship of a class."""
     from freesail.api.readings import ship_class_words
 
     spec = load_spec(HER)
     assert ship_class_words(spec, spec.name) == (
-        "a three-decker of 112 guns of the Spanish navy, the first rate of her class as rebuilt, "
-        "ship-rigged"
+        "a three-decker of 112 guns of the Spanish navy, a first rate, one of the two of her class "
+        "as rebuilt at Cádiz, ship-rigged"
     )
 
 
@@ -658,6 +660,51 @@ def test_truth_7_738_she_sails_as_a_fast_first_rate():
         speeds.append(knots(w))
     assert max(speeds) < 1.6
     assert all(45.0 <= o <= 65.0 for o in offs), (min(offs), max(offs))
+
+
+@pytest.mark.slow  # about 24 s, as the 74's twin is in the slow tier (tests/conftest.py)
+def test_her_helm_as_tuned_holds_truths_6_and_17():
+    """Her `clr_x_m`, 6.3 m, a tuned figure (her file's note; docs/dev/TuningNotes.md, old beside
+    new), held in the 74's forms of truths 6 and 17 (tests/test_bellerophon.py's own case; the
+    lead's reader, nudge 126). Measured at seed 7 in fifteen knots. **Truth 6's form:**
+    - 0.53 deg of weather helm on the beam;
+    - 2.23 with the headsails in;
+    - 0.41 of lee helm with the mizzen course in;
+    - weather helm 0.30 at seven points and 0.82 at ten;
+    - 0.70 of lee helm at six points, her own close-hauled course.
+    **Truth 17's form**, from rest, plain sail, braced sharp up: no nearer than 62.9 deg off,
+    settled in 391 s, 4.68 kn, and in 15.5 kn 63.0 deg, 384 s.
+    **A metre either way fails it** (measured on scratch copies of her file):
+    - at 5.3 m: 0.15 deg of lee helm on the beam, 0.55 of lee helm at seven points, 2.01 at six;
+    - at 7.3 m: taken aback from rest, 28.7 deg off at the nearest, 1.50 kn of sternway, never
+      settling; and 1.17 deg of weather helm on the beam, 0.50 at six points.
+    The 74's bands, which her measures fall within."""
+    from tests.test_bellerophon import _truth_17_form
+    from tests.test_known_truths import reading, run, under_plain_sail
+
+    world = under_plain_sail(HER, 270.0)
+    plain = math.degrees(world.ship.dyn.weather_helm)
+    assert 0.1 <= plain <= 1.0, plain
+    world.submit("take in the headsails")
+    run(world, 900, trim_every=120)
+    without_headsails = math.degrees(world.ship.dyn.weather_helm)
+    assert without_headsails > plain + 1.0
+    world.submit("set the headsails")
+    world.submit("take in the mizzen course")
+    run(world, 900, trim_every=120)
+    without_after = math.degrees(world.ship.dyn.weather_helm)
+    assert without_after < 0.0 and without_after < plain
+    for off in (78.75, 112.5):  # seven points and ten: weather helm, small
+        helm = reading(under_plain_sail(HER, off))["weather_helm"]
+        assert 0.1 <= helm <= 1.0, (off, helm)
+    helm = reading(under_plain_sail(HER, 67.5))["weather_helm"]
+    assert -1.5 <= helm <= 0.0, helm  # six points: lee helm, as the 74's
+    for wind_kn in (15.0, 15.5):
+        aback, min_off, sternway, settled_at, kn = _truth_17_form(HER, wind_kn)
+        assert aback == [], wind_kn
+        assert min_off > 45.0 and sternway < 0.5, (wind_kn, min_off, sternway)
+        assert settled_at is not None and settled_at <= 600, (wind_kn, settled_at)
+        assert kn > 4.0, wind_kn
 
 
 @pytest.mark.pace

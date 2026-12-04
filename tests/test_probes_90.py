@@ -236,18 +236,24 @@ def test_the_three_decker_probe_has_three_gun_decks_and_her_company():
 # carries the key, and no file outside it does. Before A3 it was one guard that no file carried
 # any of them.
 TILLER_FILES = (
+    "coastguard-tartane",
     "cutter",
     "hermaphrodite-brig",
     "lugger",
     "privateer-schooner",
     "smack",
+    "tartane",
     "topsail-schooner",
 )
+# The tartane's two files (package 90, her builder, on the package's branch at 8a27d9b1): her
+# boat towed (A4), her tiller (A3) and her whole lateens dipping (A1a). Old: no row carried a
+# file of hers; `towed` and `dipping` empty, `helm` the six tiller-steered files of A3.
+TARTANES = frozenset({"tartane", "coastguard-tartane"})
 KEY_CARRIERS: dict[str, frozenset[str]] = {
     "sweeps": frozenset(),  # a ship's own sweeps, or a fit's: step A7, the xebec's
-    "towed": frozenset(),  # a boat towed astern: step A4, the tartane's
-    "helm": frozenset(TILLER_FILES),  # the hull's helm: step A3, the six tiller-steered files
-    "dipping": frozenset(),  # a whole lateen dipped: the lateen hulls' files, after stage 0L
+    "towed": TARTANES,  # a boat towed astern: step A4, the tartane's
+    "helm": frozenset(TILLER_FILES),  # the hull's helm: step A3, the six, and the tartane's two
+    "dipping": TARTANES,  # a whole lateen dipped: the lateen hulls' files, after stage 0L
 }
 
 
@@ -493,18 +499,20 @@ def _module(path: Path):
     return module
 
 
-# The modules a builder has filled since stage 0, each writing its own file
-# (tests/test_profile.py's `MODULE_FILES` holds what it writes): the Diana's (package 90, her
-# builder) and the Concepción's (package 90, her builder). Old: none, the five stubs; then the
-# Diana's alone.
-FILLED = ("diana", "concepcion")
+# The modules a builder has filled since stage 0, each writing its own files
+# (tests/test_profile.py's `MODULE_FILES` holds what it writes): the tartane's, writing
+# `tartane.yaml` and `coastguard-tartane.yaml`, the Diana's and the Concepción's (package 90,
+# each by her builder). Old: none, the five stubs; then the Diana's alone; the Concepción's with
+# hers (`FILLED`) and the tartane's apart (`BUILT_MODULES`, the package's branch at a9e75eef)
+FILLED = ("tartane", "diana", "concepcion")
 
 
 def test_the_five_modules_follow_the_four_and_each_stub_writes_nothing(tmp_path):
     """Stage 0 (Plan-Package90.md §5.1 item 1): the five modules named after package 75's four,
     each a docstring and a `build` writing nothing until its builder fills it; a filled one
-    (`FILLED`) is held by tests/test_profile.py's hook test. Old: all five stubs; the Diana's
-    filled since her builder's file, and the Concepción's since hers."""
+    (`FILLED`) has a `build` and is held by tests/test_profile.py's hook test. Old: all five
+    stubs; the Diana's filled since her builder's file, the Concepción's since hers and the
+    tartane's since hers (her `build` asserted alone, the Diana's and the Concepción's skipped)."""
     gen = _module(ROOT / "tools" / "gen_ships.py")
     assert gen.SHIP_MODULES == (
         "indefatigable",
@@ -514,10 +522,15 @@ def test_the_five_modules_follow_the_four_and_each_stub_writes_nothing(tmp_path)
         *NEW_MODULES,
     )
     assert set(FILLED) <= set(NEW_MODULES)
-    for name in (n for n in NEW_MODULES if n not in FILLED):
+    for name in NEW_MODULES:
         path = ROOT / "tools" / "ships" / f"{name}.py"
         tree = ast.parse(path.read_text(encoding="utf-8"))
         assert ast.get_docstring(tree), name
+        if name in FILLED:
+            # a built module writes her own files and no other (tests/test_profile.py's hook
+            # test holds them byte for byte with the generator as the running script)
+            assert "build" in {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}, name
+            continue
         assert [type(n).__name__ for n in tree.body] == ["Expr", "FunctionDef"], name
         out = tmp_path / name
         out.mkdir()
@@ -525,10 +538,15 @@ def test_the_five_modules_follow_the_four_and_each_stub_writes_nothing(tmp_path)
         assert list(out.iterdir()) == [], name
 
 
-def test_the_lateens_cut_is_a_docstring_alone_until_the_tartanes_builder_fills_it():
+def test_the_lateens_cut_filled_by_the_tartanes_builder_has_no_build_and_no_modules_row():
+    """Stage 0 laid `lateen.py` as a docstring alone; the tartane's builder filled it (the plan's
+    §7.2), its cut held by `tests/test_tartane.py`. What stage 0 said of it stands: the hulls'
+    modules import it, it has no `build`, and `SHIP_MODULES` does not name it."""
     tree = ast.parse((ROOT / "tools" / "ships" / "lateen.py").read_text(encoding="utf-8"))
-    assert [type(n).__name__ for n in tree.body] == ["Expr"]
     assert "whole lateen's cut" in ast.get_docstring(tree)
+    names = {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
+    assert {"cut", "lines", "check"} <= names and "build" not in names
+    assert "lateen" not in _module(ROOT / "tools" / "gen_ships.py").SHIP_MODULES
 
 
 def test_period_gives_the_pie_de_burgos_and_the_pied_du_roi():

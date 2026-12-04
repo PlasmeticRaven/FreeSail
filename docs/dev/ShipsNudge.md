@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-29, 06:14 UTC (THE TARTANE'S SECTION 25 READ: kept full and by she is never refused; T-9's clause is written now by that road; the fault of today's stands, narrower: a compass course with sheets as plain sail left them; her bad hand re-run on the trunk and on the small hash). Nudge number: 121.
+Latest note: 2026-12-04, 20:12 UTC (TO ALL THREE: a break from outside: opentelemetry-api 1.46.0, released today, breaks every request to the game's server on a fresh install; a branch's checks go red on its next push of code by this alone: do not re-run, do not mend, do not upgrade your own libraries; the cap is staged for the trunk and nudge 156 says when it has joined). Nudge number: 155.

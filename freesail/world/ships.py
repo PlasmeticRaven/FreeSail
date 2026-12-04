@@ -287,6 +287,20 @@ DESCRIPTIONS: dict[str, dict[str, str]] = {
         "rig": "a ship of the line",
         "what": "a seventy-four, a ship of the line, fourteen ports a tier",
     },
+    # package 90 (docs/design/Design-Ship-Tartane.md §8, §9): the Provençal tartane under her great
+    # lateen and square topsail, the trader; and the Spanish guarda-costa of the same hull in a
+    # file of her own (one class in two roles), made out armed and a King's by the glass. The
+    # tops make out a tartane at the rig's distance (her great lateen yard longer than her hull)
+    "tartane": {
+        "file": "data/ships/tartane.yaml",
+        "rig": "a tartane",
+        "what": "a tartane, a coaster under her great lateen, deep laden",
+    },
+    "guarda-costa tartane": {
+        "file": "data/ships/coastguard-tartane.yaml",
+        "rig": "a tartane",
+        "what": "a King's tartane, armed, a guarda-costa",
+    },
     # package 90 (docs/design/Design-Ship-Diana.md §8): the corvette Diana, the Danish light
     # frigate of 1804 in the Spanish navy to 1832. The tops make out a ship at her rig's distance,
     # a frigate's class until made out (JUDGEMENT, held as designed by the lead's nudge 32: her
@@ -403,6 +417,20 @@ _DESCRIPTION_WORDS = {
     "a line-of-battle ship": "seventy-four",
     "line-of-battle ship": "seventy-four",
     "a line of battle ship": "seventy-four",
+    # package 90 (Design-Ship-Tartane.md §9): her rig's word, Falconer's and Steel's spelling
+    # ("tartan") and the Spanish ("tartana"); the guarda-costa's, and James's "garda-costa"
+    "a tartane": "tartane",
+    "tartane": "tartane",
+    "a tartan": "tartane",
+    "tartan": "tartane",
+    "a tartana": "tartane",
+    "tartana": "tartane",
+    "a guarda-costa": "guarda-costa tartane",
+    "guarda-costa": "guarda-costa tartane",
+    "a garda-costa": "guarda-costa tartane",
+    "garda-costa": "guarda-costa tartane",
+    "a guarda-costa tartane": "guarda-costa tartane",
+    "guarda-costa tartane": "guarda-costa tartane",
     # package 90 (Design-Ship-Diana.md §8.2): the corvette's words and the ship-sloop's; never "a
     # sloop of war" (the brig-sloop's), "a light frigate" or "a frigate", which would rank her a
     # frigate made out
@@ -1734,7 +1762,13 @@ def vessel_from_spec(world: Any, spec: dict[str, Any], serial: int) -> Vessel:
                 port, best = p, d
         if port is None or best is None or best > 3.0 * units.NAUTICAL_MILE:
             raise ValueError(f"'{name}' in ordinary lies at no port's anchorage")
-        vessel.position = port.anchorage.position
+        from freesail.world.regimes import laid_up_berth
+
+        # where she floats at the anchorage (fault 38): its mark, else her berth by her draught
+        berth, why = laid_up_berth(world, vessel, port)
+        if berth is None:
+            raise ValueError(f"'{name}' in ordinary at {port.name}: {why}")
+        vessel.position = berth
         put_in_ordinary(world, vessel, port, str(spec.get("sortie") or ""))
         return vessel
     if spec.get("letter") is not None:

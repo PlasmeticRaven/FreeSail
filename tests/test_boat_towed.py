@@ -43,7 +43,9 @@ def _probe(tmp_path, towed: bool = True) -> str:
     doc = tartane_probe_doc()
     if towed:
         doc["boats"][0]["towed"] = True
-    return str(write_ship(doc, tmp_path, "tartane-towed" if towed else "tartane"))
+    # written under a stem of its own: a probe named `tartane` binds the tartane's committed
+    # people file by its stem (`data/people/tartane.yaml`, package 90), and the probe is as filed
+    return str(write_ship(doc, tmp_path, "tartane-towed" if towed else "tartane-on-deck"))
 
 
 def _phases(w, until_home: int = 7200) -> list[tuple[int, str]]:
@@ -60,14 +62,28 @@ def _phases(w, until_home: int = 7200) -> list[tuple[int, str]]:
 
 
 @pytest.mark.parametrize("path", SHIP_FILES, ids=[p.stem for p in SHIP_FILES])
-def test_no_committed_file_tows_a_boat_so_no_ship_is_given_her_drag(path):
+def test_a_committed_file_is_given_her_boats_drag_only_where_it_tows_her(path):
     """The guard: a ship whose file tows no boat is never given `boat_in_tow`, at home or with
-    her boat away or lost, so nothing of the eighteen files moves by the tow's drag."""
+    her boat away or lost, so nothing of the other files moves by the tow's drag. The tartane's
+    two files (package 90, her builder) tow their one boat on the 16-ft yawl's file: in tow at
+    home, her hull the yawl's, and not with her away or lost (old: no committed file towed, the
+    name `test_no_committed_file_tows_a_boat_so_no_ship_is_given_her_drag`)."""
     ship = load_ship(path)
-    ship.extra = {}
-    for state in (BoatState(), BoatState(away=True, boat_id="boat"), BoatState(lost="stove")):
+    tows = path.stem in ("tartane", "coastguard-tartane")
+    assert any(b.towed for b in ship.spec.boats) == tows
+    yawl = load_ship("data/ships/boat-yawl-16.yaml").hull
+    # her boat away or lost by her id, as the away state names her (old: the lost state named no
+    # boat, which no towing file could tell from her at home)
+    away, lost = BoatState(away=True, boat_id="boat"), BoatState(lost="stove", boat_id="boat")
+    for state in (BoatState(), away, lost):
+        ship.extra = {}
         B.keep_in_tow(ship, state)
-        assert "boat_in_tow" not in ship.extra
+        at_home = not (state.away or state.lost)
+        if tows and at_home:
+            in_tow = ship.extra["boat_in_tow"]
+            assert len(in_tow) == 1 and in_tow[0].wetted_area == yawl.wetted_area
+        else:
+            assert "boat_in_tow" not in ship.extra
 
 
 def test_a_towed_boat_lies_astern_on_her_painter_and_her_drag_is_on_the_ship(tmp_path):
@@ -629,16 +645,35 @@ def test_her_towed_boat_is_served_with_her_length_and_whether_she_is_in_tow_now(
     assert "boats" not in queries.snapshot(on_deck)
 
 
+# The committed files that tow a boat, and how her graph and her snapshot serve it (package 90,
+# the tartane: her boat on the 16-ft yawl's file, `towed`, measured at sea 30 s after `set plain
+# sail`)
+SERVED_IN_TOW = {
+    stem: (
+        [{"id": "boat", "name": "the boat", "towed": True, "length_m": 4.572}],
+        [{"id": "boat", "in_tow": True}],
+    )
+    for stem in ("coastguard-tartane", "tartane")
+}
+
+
 @pytest.mark.parametrize("path", SHIP_FILES, ids=[p.stem for p in SHIP_FILES])
-def test_no_committed_file_is_served_a_towed_boat_or_a_lateen_shifting(path):
-    """The guard of the lead's nudge 88: no committed file tows a boat or has a whole lateen, so
-    none is served `boats` on her graph or her snapshot, nor `shifting` on a sail (the proof
-    byte for byte, at rest and through a tack, a wear and a box off, is the report's)."""
+def test_a_committed_file_is_served_a_towed_boat_only_where_it_tows_and_no_lateen_shifting(path):
+    """The guard of the lead's nudge 88, held both ways: only a committed file that tows a boat,
+    the tartane's two, is served `boats`, on her graph and her snapshot as `SERVED_IN_TOW` has
+    them, and no file is served `shifting` on a sail at rest, her whole lateens set (the proof
+    byte for byte, at rest and through a tack, a wear and a box off, is the report's). Old: no
+    committed file served `boats` (`test_no_committed_file_is_served_a_towed_boat_or_a_lateen_
+    shifting`), before her files towed."""
     w = _at_sea(str(path))
     w.submit("set plain sail")
     w.run(30)
     snap = queries.snapshot(w)
-    assert "boats" not in queries.ship_graph(w.ship) and "boats" not in snap
+    graph = queries.ship_graph(w.ship)
+    if path.stem in SERVED_IN_TOW:
+        assert (graph["boats"], snap["boats"]) == SERVED_IN_TOW[path.stem]
+    else:
+        assert "boats" not in graph and "boats" not in snap
     assert not any("shifting" in sl for sl in snap["sails"])
 
 
@@ -664,8 +699,11 @@ def test_a_towed_boat_belayed_as_she_is_hauled_alongside_is_said_in_the_tows_wor
     out", of a boat never hoisted out, the runner naming the script's phase. Now in the tow's
     words (`SendBoatScript.left_words`), where the belay leaves her: veered astern again, in tow
     when her errand is stood down (nudge 107, item 5; "the boat hauling up alongside" before,
-    true of the moment of the order). A boat on the booms belayed as she is hoisted out is said
-    as before, and so is every committed file's boat."""
+    true of the moment of the order). Her errand stood down on the tick after (the lead's nudge
+    113, `Dealings._boat_kept`, kept each tick for a towed boat): in tow from that tick, and
+    said "she is veered astern on her painter again", where it said "she is at the booms" 55 s
+    on, served neither alongside nor in tow between. A boat on the booms belayed as she is
+    hoisted out is said as before, at the booms, and so is every committed file's boat."""
     said = {}
     for towed in (True, False):
         where = tmp_path / ("towed" if towed else "on-deck")
@@ -673,11 +711,18 @@ def test_a_towed_boat_belayed_as_she_is_hauled_alongside_is_said_in_the_tows_wor
         w = at_anchor_in(CARRICK_ROAD, ship=_probe(where, towed=towed))
         assert w.submit("send the boat ashore").kind == "order.accepted"
         w.run(5)
+        n0 = len(w.log.all())
         r = w.submit("belay that")
         assert r.kind == "work.belayed", r.text
         said[towed] = r.text
+        w.tick()
+        assert B.boats_in_tow_now(w) == ({"boat"} if towed else set())
         w.run(120)
         assert B.boats_in_tow_now(w) == ({"boat"} if towed else set())
+        (down,) = [e for e in w.log.all()[n0:] if e.kind == "boat.stood_down"]
+        where = "veered astern on her painter again" if towed else "at the booms"
+        assert f"; she is {where}. Send her again when you please." in down.text, down.text
+        assert (down.tick - w.log.all()[n0].tick == 1) is towed
     assert said == {
         True: "Belayed sending the boat; the helm and the yards left as they stand, the boat "
         "veered astern again on her painter.",

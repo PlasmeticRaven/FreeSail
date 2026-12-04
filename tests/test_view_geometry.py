@@ -175,6 +175,10 @@ SMACK = "data/ships/smack.yaml"
 NEUFCHATEL = "data/ships/hermaphrodite-brig.yaml"  # package 75, B2: the Prince de Neufchatel
 BILANDER = "data/ships/bilander.yaml"  # package 75, B4: the bilander
 SEVENTY_FOUR = "data/ships/seventy-four.yaml"  # package 75, B7: the Bellerophon
+# package 90, the tartane (her builder): the trader and the guarda-costa, one hull in two files
+TARTANE = "data/ships/tartane.yaml"
+COASTGUARD_TARTANE = "data/ships/coastguard-tartane.yaml"
+TARTANES = (TARTANE, COASTGUARD_TARTANE)
 DIANA = "data/ships/corvette-20.yaml"  # package 90: the corvette Diana
 CONCEPCION = "data/ships/three-decker.yaml"  # package 90: the three-decker Concepción
 # The files whose driver is Steel's boomsail on a lateen cut at the mast, her boom named by the cut
@@ -1203,10 +1207,11 @@ def test_the_sides_top_runs_through_every_rail_point_and_the_head_rule(tmp_path,
 
 @needs_node
 @pytest.mark.parametrize(
-    ("path", "builder"), [d for d in DRAWN_BY if d[0] not in (LUGGER, BILANDER)]
+    ("path", "builder"), [d for d in DRAWN_BY if d[0] not in (LUGGER, BILANDER, *TARTANES)]
 )
 def test_the_transom_runs_from_the_knuckle_to_the_taffrail(tmp_path, path, builder):
-    """Every stern with a transom; the lugger's and the bilander's are round (`RIGHTLY_WITHOUT`)."""
+    """Every stern with a transom; the lugger's, the bilander's and the tartane's are round
+    (`RIGHTLY_WITHOUT`)."""
     hull = hull_of(path, builder)
     profile = hull["profile"]
     got = run_js(
@@ -1341,6 +1346,10 @@ BOWSPRIT_DRAWN = {
     SEVENTY_FOUR: (1.235, 31.76),
     DIANA: (2.014, 32.13),
     CONCEPCION: (1.177, 31.40),
+    # package 90, the tartane: her éperon, level, rooted at her rail at the stem (`LEVEL_ROOT_M`),
+    # measured on her files (2026-11-20)
+    TARTANE: (0.902, 0.0),
+    COASTGUARD_TARTANE: (0.902, 0.0),
 }
 # The three whose files' ends give no rise from the stem head (the viewer step for the rig's lines,
 # the lead's ruling of 2026-10-31: "rooted at the sheet's height"), metres above her water-line: the
@@ -1354,6 +1363,15 @@ LEVEL_ROOT_M = {
     CUTTER: (2.44, 2.81, 2.42),
     LUGGER: (2.83, 2.83, 2.79),
     SMACK: (2.22, 2.60, 2.37),
+    # package 90, the tartane (measured on her files, 2026-11-20): her éperon's end 2.85 m above her
+    # water, under the top of her bow rail at the stem, 3.67; the sheet's height her beak's middle
+    # line, level at 2.85 m on Chapman's plate (pages-tartane.md §5.4). Her beak stands under her
+    # bow rail, not over it, and the viewer's V3 and V4 (`levelRoot`) root a level spar on a hull
+    # with a head on the head's top where that stands under the rail at the stem: her éperon at
+    # 2.85, at its own end and its sheet's height (her report §20). Old: the root at the rail,
+    # 3.67, 0.82 m above her sheet's
+    TARTANE: (2.85, 3.67, 2.85),
+    COASTGUARD_TARTANE: (2.85, 3.67, 2.85),
 }
 
 
@@ -1686,15 +1704,21 @@ LIT_WITH_NO_GALLERY = {BILANDER}
 # gun placer's own test, `viewer_guns.is_port`), or the lead rules her place over the rail filed
 # otherwise.
 BAND_UNDRAWN = {DIANA}
+# The tartane (package 90): Chapman's Pl. LVII No. 16, her lines, draws a sharp stern, the planking
+# closing on a raked post with no transom, no counter, no gallery and no light (pages-tartane.md
+# §5.5, read), so that her files file a round stern with no `lights_m` and no `galleries_m`, as the
+# lugger's; the trader, no war tartane, files no ports, so no band (the guarda-costa's four a side
+# make hers)
+SHARP_STERNED = set(TARTANES)
 # a ship's boat (package 82: her drawing by rule) has no gallery, no stern light, no head
 # and no ports, a square transom and a rubbing strake for her wale
 RIGHTLY_WITHOUT = {
-    "gallery": NO_GALLERY_OR_LIGHT | LIT_WITH_NO_GALLERY | set(BOATS),
-    "light": NO_GALLERY_OR_LIGHT | set(BOATS),
+    "gallery": NO_GALLERY_OR_LIGHT | LIT_WITH_NO_GALLERY | SHARP_STERNED | set(BOATS),
+    "light": NO_GALLERY_OR_LIGHT | SHARP_STERNED | set(BOATS),
     "head": {CUTTER, LUGGER, SMACK} | set(BOATS),
-    "transom": {LUGGER, BILANDER},
+    "transom": {LUGGER, BILANDER} | SHARP_STERNED,
     "wale": {SCHOONER, PRIVATEER} | WALE_UNREAD,
-    "band": {LUGGER, SMACK} | set(BOATS) | BAND_UNDRAWN,
+    "band": {LUGGER, SMACK, TARTANE} | set(BOATS) | BAND_UNDRAWN,
 }
 # The *Neufchatel*'s stem meets her water at her rabbet's x, 16.35 m, where her `breadth_m` gives
 # the stem's siding at the water, 0.14 m (Neuf-D §3.2), so that her last station stands on her
@@ -2626,6 +2650,10 @@ TIERS_IN_THE_SIDE = {
     SEVENTY_FOUR: {"lower", "upper", "quarterdeck"},
     DIANA: set(),  # BAND_UNDRAWN
     CONCEPCION: {"lower", "middle", "upper", "quarterdeck", "forecastle"},
+    # package 90 (measured on her files, 2026-11-20): the trader files no ports; the guarda-costa's
+    # four a side are cut in her waist bulwark, each port's middle under her rail
+    TARTANE: set(),
+    COASTGUARD_TARTANE: {"upper"},
 }
 
 
@@ -2676,6 +2704,10 @@ CHORD_OFF_THE_SIDE_M = {
     SEVENTY_FOUR: 0.089,
     CONCEPCION: 0.273,
     DIANA: 0.004,
+    # package 90, the tartane, her wale and (the guarda-costa's) her port band: measured on her
+    # files (2026-11-20)
+    TARTANE: 0.032,
+    COASTGUARD_TARTANE: 0.032,
 }
 BANDS = """
     const H = P.formHull(d.hull);
@@ -3887,7 +3919,9 @@ def test_the_frame_holds_the_yards_under_the_bowsprit_across_states(tmp_path, fa
 
 
 @needs_node
-@pytest.mark.parametrize("path", [p for p in PROFILED if p not in (CUTTER, LUGGER, SMACK)])
+@pytest.mark.parametrize(
+    "path", [p for p in PROFILED if p not in (CUTTER, LUGGER, SMACK, *TARTANES)]
+)
 def test_on_a_hull_drawn_from_her_profile_the_yards_hang_from_the_bowsprit_as_it_stands(
     tmp_path, path
 ):
@@ -3897,7 +3931,8 @@ def test_on_a_hull_drawn_from_her_profile_the_yards_hang_from_the_bowsprit_as_it
     jib-boom as they stand (`with_sprit_yards`) hang exactly as far under the drawn spars as
     they were cut, at their own stations; the spritsail's foot a metre above the water, the
     sprit topsail's clews at the spritsail yard's arms, the braces up to her fore top: every file
-    with a jib-boom (the cutter, the lugger and the smack carry none)."""
+    with a jib-boom (the cutter, the lugger and the smack carry none, nor the tartane, whose éperon
+    carries the berthelot alone: Design-Ship-Tartane.md §4.3)."""
     graph = with_sprit_yards(path)
     got = run_js(tmp_path, {"graph": graph}, SPRIT_FIGURES)
     deck = graph["hull"]["deck_height_m"]
@@ -4578,8 +4613,10 @@ BOOM_SAIL = {
 # The files with no boom, so no gaff sail on one: the lugger's lugs, and the bilander's settee on
 # her main and her square sails and staysails (package 75, B4), each sheeted to the rail, a block
 # or the yard below; and the *Concepción*'s, her mizen course on its lateen yard set boomless, her
-# file filing no driver (package 90, Con-D §4; old: the lugger and the bilander)
-NO_BOOM = {LUGGER, BILANDER, CONCEPCION}
+# file filing no driver (package 90, Con-D §4; old: the lugger and the bilander); and the
+# tartane's two whole lateens, her square sails and her jib (package 90), none on a boom
+# (Design-Ship-Tartane.md §4)
+NO_BOOM = {LUGGER, BILANDER, CONCEPCION, *TARTANES}
 # Across those states the frame itself is one on every file but the smack's: the top of it there
 # is her gaff's peak as that stands sheeted, 0.09 m higher at 85 degrees heeled 0.3 rad. A gaff's,
 # and no boom's, and as before her lines: recorded.
@@ -6090,6 +6127,18 @@ LINES_ON_THE_RAIL[DIANA] = LINES_ON_THE_RAIL[FRIGATE]
 LINES_ON_THE_RAIL[CONCEPCION] = LINES_ON_THE_RAIL[SEVENTY_FOUR]
 # a ship's boat, drawn from her own profile since package 82: her lug's one sheet, to her gunwale
 LINES_ON_THE_RAIL.update({boat: {"lug.sheet"} for boat in BOATS})
+# package 90, the tartane (measured on her files, 2026-11-20; again 2026-11-28 with V2's mend): her
+# jib's sheets, her two whole lateens' one sheet each, and her topsail's sheets, her tréou furled
+# on deck with its yard in plain sail, so that no yard stands under her topsail (decision 9). Old,
+# before V2: her topsail's sheets to the tréou's yard's arms, the yard on deck read as standing
+LINES_ON_THE_RAIL.update(
+    {
+        tartane: both_sides("jib.sheet")
+        | both_sides("main.topsail.sheet")
+        | {"main.lateen.sheet", "mizzen.lateen.sheet"}
+        for tartane in TARTANES
+    }
+)
 # The sails each file hanks to a stay led to the stem, and cuts by the viewer's rule: the 64's and
 # the razee's are cut from their files' corners, their tacks on the bowsprit's collar.
 STEM_TACKED = {
@@ -6108,6 +6157,10 @@ STEM_TACKED = {
     SEVENTY_FOUR: set(),  # cut from her file's corners, as the 64's (package 75, B7)
     DIANA: {"fore.storm_staysail"},
     CONCEPCION: set(),  # cut from her file's corners, as the 74's (package 90; old: no row)
+    # package 90, the tartane: her jib and her storm jib cut from her file's corners, their tacks at
+    # the berthelot's end (Design-Ship-Tartane.md §4.3), as the 64's
+    TARTANE: set(),
+    COASTGUARD_TARTANE: set(),
 }
 # A recorded departure (package 75, B2, for the lead): how far a head sail's tack on a stay to the
 # stem stands off the top of her side, where it is more than 5 cm. The *Neufchatel*'s stem head,
@@ -7896,11 +7949,12 @@ DEEP_MIZEN_TOPSAIL_CENTRE_M = 9.5
 def test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_below(tmp_path, case):
     """V2 keyed as A6 (`Ship.on_pole`, read from the parts as filed with no key): on every committed
     file and on the two rigs of this section, the yards the drawing takes on a pole are exactly
-    those the engine takes in and furls from the yard below. The smack's topsail yard is the one
-    committed; the polacre's mizen topsail's, over a lateen with no braced yard below, by A5's
-    reading of the lateen's yard as its level below. Cut deep, its foot under that yard by the
-    deck's datum, the engine's since its served step (`_square_foot_m`), it is on none, and the
-    drawing follows: old, its foot reckoned with the centre over the water, on a pole."""
+    those the engine takes in and furls from the yard below. The smack's and the two tartanes'
+    topsail yards are the committed ones; the polacre's mizen topsail's, over a lateen with no
+    braced yard below, by A5's reading of the lateen's yard as its level below. Cut deep, its foot
+    under that yard by the deck's datum, the engine's since its served step (`_square_foot_m`), it
+    is on none, and the drawing follows: old, its foot reckoned with the centre over the water, on
+    a pole."""
     if case == "file":
         ships = [(path, make_ship(path)) for path in EVERY_SHIP]
     elif case == "smack-flying":
@@ -7915,7 +7969,13 @@ def test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_belo
         got = run_js(tmp_path, ship_state(ship), POLE_FIGURES)
         assert sorted(got["poles"]) == sorted(ship_poles(ship)), name
     if case == "file":
-        assert [name for name, ship in ships if ship_poles(ship)] == [SMACK]
+        # old: the smack's alone; with the tartane's two files, their topsails' yards on their
+        # mains' heads (package 90, the tartane)
+        assert [name for name, ship in ships if ship_poles(ship)] == [
+            COASTGUARD_TARTANE,
+            SMACK,
+            TARTANE,
+        ]
     if case.startswith("polacre"):
         (ship,) = [s for _, s in ships]
         foot = ship.square_foot_m(MIZEN_TOPSAIL)
@@ -8844,11 +8904,43 @@ def test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place
     assert static["boat"] == in_tow["boat"] and static["painter"] == in_tow["painter"]
 
 
+# The committed files that tow a boat, and what their graphs serve of her (`_towed_entry`): the
+# tartane's two, her 15-ft boat (package 90, the tartane; `tests/test_boat_towed.py`'s
+# `SERVED_IN_TOW`)
+TOWED_ON_FILE = {
+    COASTGUARD_TARTANE: [{"id": "boat", "name": "the boat", "towed": True, "length_m": 4.572}],
+    TARTANE: [{"id": "boat", "name": "the boat", "towed": True, "length_m": 4.572}],
+}
+
+
 @pytest.mark.parametrize("path", EVERY_SHIP)
-def test_no_committed_file_tows_a_boat_so_none_is_drawn(path):
-    """The guard: no committed file tows a boat, so her graph serves none (`_towed_entry`) and the
-    drawing draws none; today's nineteen files, old beside new, the same point for point."""
-    assert "boats" not in graph_of(path)
+def test_a_committed_file_serves_a_towed_boat_only_where_it_tows_her(path):
+    """The guard, both ways: a committed file's graph serves a boat (`_towed_entry`) only where the
+    file tows her, the tartane's two (`TOWED_ON_FILE`), and the other nineteen serve none, so the
+    drawing draws none for them, point for point as before. Old, before her files were merged
+    with V3: `test_no_committed_file_tows_a_boat_so_none_is_drawn`, no file serving one."""
+    assert graph_of(path).get("boats") == TOWED_ON_FILE.get(path)
+
+
+@needs_node
+@pytest.mark.parametrize("path", sorted(TOWED_ON_FILE))
+def test_her_committed_files_boat_is_drawn_astern_on_her_painter(tmp_path, path):
+    """On the tartane's two files as committed, in a world (the probe's scenario), her boat in tow
+    is drawn as the probe's is: her stem head TOWED_ASTERN_M abaft her taffrail, her 4.572 m
+    abaft that, on the water, in her thirteen figures."""
+    scenario = Scenario(
+        wind_from_deg=0.0, wind_speed_kn=12.0, ship_heading_deg=90.0, ship_speed_kn=3.0
+    )
+    world = make_world(7, path, scenario)
+    graph, snap = queries.ship_graph(world.ship), queries.snapshot(world)
+    assert snap["boats"] == [{"id": "boat", "in_tow": True}]
+    got = run_js(tmp_path, {"graph": graph, "snap": snap}, BOAT_FIGURES)
+    stem = _taffrail(graph)[0] - TOWED_ASTERN_M
+    assert len(got["boat"]) == 13 and len(got["painter"]) == 1
+    pts = [p for f in got["boat"] for p in f["pts"]]
+    assert min(p[0] for p in pts) == pytest.approx(stem - 4.572, abs=1e-9)
+    assert max(p[0] for p in pts) == pytest.approx(stem, abs=1e-9)
+    assert min(p[2] for p in pts) == 0.0
 
 
 # ---------------------------------------------------------------------------

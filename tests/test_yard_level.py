@@ -45,14 +45,18 @@ def _by_its_spar(ship, yard) -> int:
 def test_every_files_yard_levels_are_as_they_were_but_the_smacks_topsail(path):
     """The guard, old beside new: every braced yard of every committed file at the level the
     class of its spar gave it, the smack's topsail alone moving, 0 (a course) to 1 (a topsail):
-    the one committed yard crossing a mast's own head over another (`data/ships/smack.yaml`)."""
+    the one committed yard crossing a mast's own head over another (`data/ships/smack.yaml`).
+    And the tartane's two files' (package 90, her builder), her topsail on her pole main over her
+    tréou's yard, 0 to 1 as the smack's (old: the smack's alone, before her files)."""
     ship = load_ship(path)
     moved = {
         sp.id: (_by_its_spar(ship, sp), ship.yard_level(sp))
         for sp in ship.spars.values()
         if sp.cls == "yard" and _by_its_spar(ship, sp) != ship.yard_level(sp)
     }
-    assert moved == ({"topsail.yard": (0, 1)} if path.stem == "smack" else {})
+    want = {"smack": {"topsail.yard": (0, 1)}}
+    want.update({stem: {"main.topsail.yard": (0, 1)} for stem in ("tartane", "coastguard-tartane")})
+    assert moved == want.get(path.stem, {})
 
 
 # Every committed file's braced yards and their levels as the files stand (the lead's nudge 56):
@@ -101,6 +105,9 @@ COMMITTED_YARD_LEVELS: dict[str, dict[str, int]] = {
         "mizzen.royal.yard": 3,
         "mizzen.crossjack.yard": 0,
     },
+    # the tartane's two (package 90, her builder): her topsail over her tréou's yard on her pole
+    # main, read off her files as committed. Old: no rows, before her files
+    "coastguard-tartane": {"main.topsail.yard": 1, "main.treou.yard": 0},
     "cutter": {"square_sail.yard": 0, "topsail.yard": 1, "topgallant.yard": 2},
     "frigate-36": {
         "fore.yard": 0,
@@ -184,6 +191,7 @@ COMMITTED_YARD_LEVELS: dict[str, dict[str, int]] = {
         "sprit_topsail.yard": -1,
     },
     "smack": {"square_sail.yard": 0, "topsail.yard": 1},
+    "tartane": {"main.topsail.yard": 1, "main.treou.yard": 0},  # the tartane's (package 90)
     "topsail-schooner": {"fore.topsail.yard": 1, "fore.topgallant.yard": 2},
     # package 90, the Concepción's: the 74's fourteen yards at the 74's levels, her rig the 74's
     # x 1.15 (read off her file with `ship.yard_level` at her landing; old: no row)
@@ -209,8 +217,9 @@ COMMITTED_YARD_LEVELS: dict[str, dict[str, int]] = {
 def test_the_table_of_yard_levels_has_a_row_for_every_committed_file_and_no_other():
     assert set(COMMITTED_YARD_LEVELS) == {p.stem for p in SHIP_FILES}
     # 91 before the Diana's file (package 90), her twelve the frigate-36's yards; 103 before the
-    # Concepción's (package 90), her fourteen the 74's
-    assert sum(len(row) for row in COMMITTED_YARD_LEVELS.values()) == 117
+    # Concepción's (package 90), her fourteen the 74's; 117 before the tartane's two (package 90),
+    # two yards each, her topsail's and her tréou's
+    assert sum(len(row) for row in COMMITTED_YARD_LEVELS.values()) == 121
 
 
 @pytest.mark.parametrize("path", SHIP_FILES, ids=[p.stem for p in SHIP_FILES])
@@ -254,6 +263,18 @@ def _cut_moved(sail: dict, yard: dict, height_m: float) -> None:
     yard["height_m"] = height_m
 
 
+def _dipping(doc: dict) -> dict:
+    """The tartane probe's document with `dipping: true` on each of its whole lateens, as her two
+    files carry it, so that the game takes her for a whole lateen's hull as it takes her files
+    (`scripts.has_whole_lateen`; the lead's nudge 150; `tests/test_lateen_whole.py` marks its
+    probes so). Measured on the tree that marked her, every test of this file answers the same
+    marked or not."""
+    for s in doc["sails"]:
+        if s.get("class") == "lateen" and not s.get("cut_at_mast"):
+            s["dipping"] = True
+    return doc
+
+
 def test_a_square_yard_over_a_whole_lateen_counts_the_lateen_yard_below_it(tmp_path):
     """The tartane probe with her topsail yard on her pole main's head (its cut moved with it, its
     foot 10.2 m above the deck: 12.0 m before the lead's nudge 88, item 3, the centre above the
@@ -261,7 +282,7 @@ def test_a_square_yard_over_a_whole_lateen_counts_the_lateen_yard_below_it(tmp_p
     below at 10 m: a topsail (1), not a course, being set over the lateen, its foot clear above the
     lateen's yard. With a gaff sail in the lateen's place it is the mast's lowest braced yard, a
     course, as the rule has always read."""
-    doc = tartane_probe_doc()
+    doc = _dipping(tartane_probe_doc())
     yard = next(s for s in doc["spars"] if s["id"] == "topsail.yard")
     yard["on"] = "main.mast"
     _cut_moved(next(s for s in doc["sails"] if s["id"] == "topsail"), yard, 15.6)
@@ -286,7 +307,7 @@ def test_a_square_sail_whose_foot_comes_below_the_lateens_yard_is_the_course(tmp
     12.875 m, the feet 1.0, 10 and 10.25 m by the centre above the water set against the yard
     above the deck; by the deck those feet are 0.8 m lower, -0.8, 8.2 and 8.45 m, each a course."""
     for centre, level in ((8.75, 0), (13.25, 0), (13.375, 1)):
-        doc = tartane_probe_doc()
+        doc = _dipping(tartane_probe_doc())
         doc["hull"]["deck_height_m"] = 0.5
         yard = next(s for s in doc["spars"] if s["id"] == "topsail.yard")
         yard["on"], yard["height_m"] = "main.mast", 15.5
@@ -317,7 +338,7 @@ def _tartane_with_her_treou(
     lead's nudge 88, item 3), or `cuts` gives the topsail's and the tréou's centres; `flying`,
     the tréou set flying as her file sets it (its yard sent down with it, furled); and `deck_m`,
     her deck's height above the water, where not the cutter's."""
-    doc = tartane_probe_doc()
+    doc = _dipping(tartane_probe_doc())
     if deck_m is not None:
         doc["hull"]["deck_height_m"] = deck_m
     gone = {"main.topmast", "main.topgallant_mast"}
@@ -639,15 +660,32 @@ def _ordered(world, order: str, seconds: int) -> tuple[list[tuple[int, str, str]
     return lines, both
 
 
+# The committed files' sails that stand apart (`scripts.stands_apart`), each with those it does
+# not stand with (package 90, the tartane: her two files, the tréou's foot 2.14 m above her deck
+# and her topsail's 9.34, against her great lateen's yard at 8.31 m; her bouffette, bent to the
+# same yard in the great lateen's place in a blow, apart from the tréou as the great lateen is)
+APART_ON_FILE = {
+    stem: {
+        "main.lateen": ["main.treou"],
+        "main.treou": ["main.lateen", "main.bouffette"],
+        "main.bouffette": ["main.treou"],
+    }
+    for stem in ("coastguard-tartane", "tartane")
+}
+
+
 @pytest.mark.parametrize("flying", [True, False], ids=["set-flying", "crossed"])
-def test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of_todays_files_does(
+def test_her_treou_and_her_great_lateen_stand_apart_on_her_files_and_no_other_sail_does(
     tmp_path, flying
 ):
     """`scripts.stands_apart`: the tréou, her main's course (its foot 2.21 m above the deck,
     below the great lateen's yard at 8.31 m), and the great lateen, each of the other; her
-    topsail, its foot clear above that yard, and her mizen stand with both. No sail of a
-    committed file, nor of the four probes as built, stands apart from any, so no order of
-    today's ships is touched by the rule."""
+    topsail, its foot clear above that yard, and her mizen stand with both. On the committed
+    files, her two alone, as `APART_ON_FILE` has them; no other sail of a committed file, nor of
+    the four probes as built, stands apart from any, so no order of the other ships is touched
+    by the rule. Old: no committed file's sail
+    (`test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of_todays_files_does`), before
+    her files."""
     ship = load_ship(_tartane_with_her_treou(tmp_path, 8.31, flying=flying, **HER_FILE))
     apart = {sid: [s.id for s in scripts.stands_apart(ship, sl)] for sid, sl in ship.sails.items()}
     assert {sid: ids for sid, ids in apart.items() if ids} == {
@@ -657,13 +695,17 @@ def test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of_todays_files_
     from rig_fixtures import three_decker_probe_doc, xebec_probe_doc
 
     probes = [tartane_probe_doc, polacre_probe_doc, xebec_probe_doc, three_decker_probe_doc]
-    ships = [load_ship(p) for p in SHIP_FILES]
-    ships += [load_ship(write_ship(d(), tmp_path, d.__name__)) for d in probes]
-    # 24 since the Concepción's file (package 90), none of whose sails stands apart (old: 23)
-    assert len(ships) == 24
-    assert not [
-        (s.name, sl.id) for s in ships for sl in s.sails.values() if scripts.stands_apart(s, sl)
-    ]
+    ships = [(p.stem, load_ship(p)) for p in SHIP_FILES]
+    ships += [(d.__name__, load_ship(write_ship(d(), tmp_path, d.__name__))) for d in probes]
+    # old: 23; 24 since the Concepción's file (package 90), none of whose sails stands apart; 26
+    # with the tartane's two files
+    assert len(ships) == 26
+    got: dict[str, dict[str, list[str]]] = {}
+    for name, s in ships:
+        for sl in s.sails.values():
+            if ids := [o.id for o in scripts.stands_apart(s, sl)]:
+                got.setdefault(name, {})[sl.id] = ids
+    assert got == APART_ON_FILE
 
 
 def test_set_the_treou_with_her_great_lateen_set_takes_the_lateen_in_first(tmp_path):
@@ -966,6 +1008,51 @@ def test_the_treou_set_twice_and_the_taking_in_belayed_says_its_belay_once(tmp_p
     assert len(sets[0].data["belayed"]) == 2
     runner = world.ship.extra["evolutions"]
     assert not [i for i in runner.instances if i.subject_id == "main.treou"]
+
+
+@pytest.mark.parametrize(
+    ("before", "order", "done"),
+    [
+        (("set the treou", 0), "take in the treou and the jib", SailState.FURLED),
+        (
+            ("set the treou", 500, "take in the jib", 200, "set the mainsail", 20),
+            "set the treou and the jib",
+            SailState.SET,
+        ),
+    ],
+    ids=["a-set-countermanded", "a-taking-in-countermanded"],
+)
+def test_an_order_of_two_sails_counts_done_the_sail_its_countermand_leaves_as_ordered(
+    tmp_path, before, order, done
+):
+    """The reader's mutants on 06b65dd: the countermand's done state (furled for a
+    take-in or a furl, set for a set) lived again when changed, every pin as it was, since given
+    of one sail the order's line was the countermand's either way. Given of two, a sail its belay
+    leaves as the order would is done, and the order's answer says nothing of it: changed, the
+    answer went on "Not done: the main treou is already sent down." (`set the treou`, and at once
+    `take in the treou and the jib`: the tréou's set belayed before it began) and "Not done: the
+    main treou is already set." (`set the mainsail` given as the tréou is set, 20 s on `set the
+    treou and the jib`: its lowering belayed with it still set). The other sail is worked."""
+    world = _her_treou_world(tmp_path)
+    world.submit("set plain sail")
+    world.run(600)
+    if done is SailState.SET:
+        world.submit("take in the jib")
+        world.run(200)
+    for words, seconds in zip(before[::2], before[1::2], strict=True):
+        world.submit(words)
+        world.run(seconds)
+    sails = world.ship.sails
+    assert sails["main.treou"].state is done
+    n0 = len(world.log.all())
+    reply = world.submit(order)
+    assert reply.kind == "order.accepted" and reply.text == f"Order: {order}.", reply.text
+    world.run(400)
+    said = [e.text for e in world.log.all()[n0:] if "Not done" in e.text]
+    assert not said, said
+    assert sails["main.treou"].state is done
+    jib = sails["jib"].state
+    assert jib is (SailState.SET if done is SailState.SET else SailState.IN_THE_GEAR), jib
 
 
 @pytest.mark.parametrize("at", [20, 40], ids=["left-set", "in-its-gear"])

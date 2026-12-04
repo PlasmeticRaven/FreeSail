@@ -1018,3 +1018,588 @@ tier of my files are running now, and it is reported with them in its own sectio
 the lead takes is the lead's:**
 - `d22a2ab`, tiered here, with the count moved at the merge;
 - or `e8eecf0`, once tiered.
+
+## 2026-11-29: her hash on the trunk she joins: `c4335b8`
+
+**In short.** Her hash is `c4335b8`:
+- the package's branch merged at 0f0fdf3 (the trunk at 5cf9d3a5: the engine's served step, package
+  130 and the viewer's V3 and V4), with the one count the served step wants of her twentieth file,
+  as nudges 109 and 110 set out (`3e31600`);
+- then the package's branch merged again at 106308c, for truth 7-800's mend (nudge 118).
+
+The second merge changes `tests/test_downloads.py` alone outside the documents.
+- **Her fast tier whole, against a base on its merged tree, is whole:** 9,771 passed, 8 skipped, 1
+  xfailed, none failed, and no test of the base's changed outcome.
+- **The slow tier of her files**, `tests/test_mends_126.py --slow` among them, has 335 passed and 8
+  xfailed (the file's own marks), none failed.
+- Every ship file comes out of the generator byte for byte.
+
+Her reader's questions (nudge 109) are answered in E.3.
+
+### E.1 The branch since `0b56b6b`
+
+| Commit | What |
+|---|---|
+| `07b3087` | `origin/…/pkg-90` merged at 0f0fdf3; no conflict, TuningNotes whole on both sides |
+| `3e31600` | the served step's count of every file and probe takes hers, 23 to 24, old beside new in TuningNotes; her pace truth's run on the build machine recorded in its docstring |
+| `c4335b8` | `origin/…/pkg-90` merged at 106308c (truth 7-800's mend, nudge 118); no conflict. Outside the documents it changes `tests/test_downloads.py` alone |
+| this report's section | the branch's head |
+
+`e8eecf0`, the hash built at f775e0a (D.5), was never pushed. Its tiers were stopped when the trunk
+moved, and this hash takes its count afresh. No rebase and no force. The authors are as the cloud
+gives them, and there is no trailer.
+
+**Every count that wants her twentieth file, on this tree:**
+- the served step's, `tests/test_yard_level.py`, 23 to 24: here;
+- `tests/test_the_ship_herself.py`'s class words, 14 to 15: at `d22a2ab`;
+- `tests/test_schooner_mast.py`'s twenty: at `1df8bb5`.
+
+The viewer's V3 and V4 cases over every file read hers and pass, and none of them is a count:
+- `test_no_committed_file_tows_a_boat_so_none_is_drawn`, and `tests/test_boat_towed.py`'s guard
+  that no file tows a boat;
+- `test_a_brace_leads_aft_to_the_next_mast_with_every_sail_set_royals_and_all`.
+
+`tests/test_downloads.py`, package 130's, passes whole with her file: 19 of 19 at 0f0fdf3, and 20 of
+20 with truth 7-800's mend.
+
+### E.2 The tiers
+
+**The base.** The package's branch at 106308c differs from 0f0fdf3 only in
+`tests/test_downloads.py`, outside the documents. So the base is in two parts:
+- **the fast tier whole on 0f0fdf3,** from the root with `python -m pytest -n 2 -p no:cacheprovider
+  -o addopts="--dist loadgroup" --junitxml=...`, in four shards of the test files taken in turn:
+  9,664 tests, 9,655 passed, 8 skipped, 1 xfailed, none failed;
+- **with `tests/test_downloads.py` run on 106308c** in place of 0f0fdf3's: 20 passed.
+
+Together that is 9,665 tests: 9,656 passed, 8 skipped, 1 xfailed, none failed.
+
+**Her hash: the fast tier whole on `c4335b8`**, the same way on four workers, compared test by test
+with the base's junit:
+- **9,780 tests: 9,771 passed, 8 skipped, 1 xfailed, none failed and none errored;**
+- **no test of the base's changed outcome;**
+- one of the base's is missing: `test_schooner_mast.py`'s `..._nineteen_files_...`, renamed
+  `..._twenty_files_...` with its pin, and passing under its new name;
+- the 116 found only on her hash all pass:
+  - her own 22 fast cases;
+  - A9's mend's 2;
+  - 58 of the viewer's on her file;
+  - her file's cases among every file's;
+- truth 7-800's file, mended, 20 of 20 on both.
+
+No harbour or browser test failed.
+
+**Before it, on `3e31600`** (the hash without truth 7-800's mend): the fast tier whole on two
+workers, side by side with the base on 0f0fdf3. It gave 9,779 tests: 9,770 passed, 8 skipped, 1
+xfailed, none failed, and no outcome changed. Truth 7-800 passed in both runs, so nudge 112's
+fault did not show.
+
+**The slow tier of her files**, with `--slow -m "slow and not pace"` on four workers, ran on
+`3e31600`. `c4335b8` differs from it only in `tests/test_downloads.py`, which has no slow test
+(`--slow -m slow --collect-only` collects none of it), so the run stands for her hash.
+**335 passed and 8 xfailed, none failed:**
+- **the slow truths of `tests/test_known_truths.py`:** 265 passed and 8 xfailed, the file's own
+  marks;
+- **the slow tests of the other files her file and her rows reach** (D.3's twenty-one, with the
+  served step's `tests/test_boat_towed.py` and `tests/test_lateen_whole.py`): **70 passed.** By
+  file:
+  | file | passed |
+  |---|---|
+  | `test_mends_126.py` (package 125 touches the captain's and the runner's files) | 32 |
+  | `test_bellerophon.py` | 21 |
+  | `test_range_audit.py` | 11 |
+  | `test_harbour.py` | 3 |
+  | `test_subtypes.py` | 2 |
+  | `test_neufchatel.py` | 1 |
+
+  The other seventeen files have no slow test.
+
+Her pace truth, 7-739, is in neither run (E.3 item 5).
+
+**The step's end on `c4335b8`:**
+- `python tools/gen_ships.py <scratch>` wrote twenty files, each `cmp`-equal to the committed one;
+- only her file differs from the package's `data/ships` at 106308c;
+- `load_ship` loads her 112 guns;
+- `tools/check_viewer_guns.py` is clean on her file.
+
+**The form:** `git diff 93cf624c c4335b8 | tr -cd '\r' | wc -c` is 0, and ruff is clean on every
+Python file the branch changes, no line over 100 characters. No name of a model or its maker is in
+a commit's message or a file. Nothing is under `docs/agents/consent/`.
+
+### E.3 For her reader (nudge 109)
+
+**1. Today's nineteen files, byte for byte and unmoved.**
+- `python tools/gen_ships.py <scratch>` on this tree writes twenty files, each `cmp`-equal to the
+  committed one. The nineteen are the package's as they stand.
+- In the fast tier against its base no test changed outcome (E.2). The pins her file moves are
+  counts of files or rows of tables over every file, each named old beside new in TuningNotes:
+  - §B.8's nine;
+  - nudge 97's: the viewer's rows, the audit's entry and its four counts, the yard levels and the
+    four older tables;
+  - "a first rate"'s four examples;
+  - the class words' 15;
+  - the served step's 24.
+- No figure of another ship moved: every other row of every table reads as before.
+- A9's record of the nineteen (beat, robbing, gunnery words and two passages each) equals the
+  record before A9, line for line, on A9's tree and again with A9's mend (§A.3, §B.0).
+
+**2. Her 112 guns at quarters, deck by deck, and "the main deck".** By deck, a side:
+
+| deck | 1797, her default fit | 1809 |
+|---|---|---|
+| lower | 15 long 36-pounders, her sixteenth port empty | the same |
+| middle | 16 long 24-pounders | the same |
+| upper | 16 long 12-pounders | 16 long 18-pounders |
+| quarterdeck | 6 long 8-pounders | 2 long 8s, No. 3 empty, 3 obuses of 48 |
+| forecastle | 3 long 8-pounders | 1 obús of 48, 2 long 8s |
+| poop | none | 3 obuses of 24, over the rail |
+| a side, and both | 56; 112 | 58; 116 |
+
+The obús is carried as a carronade of its calibre, with "obús" in its words and its note.
+- The beat says her decks from below: "The lower deck: 15 gun crews, 210 men. The middle deck: 16
+  gun crews, 176 men. The upper deck: 16 gun crews, 112 men. The quarterdeck: six gun crews, 36
+  men. The forecastle: three gun crews, 18 men."
+- Every crew is manned, and her soldiers serve no long gun (truth 7-736; §B.3.1).
+- "fire the main deck" is refused, true of her: "She has three gun decks, the lower deck, the
+  middle deck and the upper deck, and 'the main deck' names none of them: name the deck, as 'fire
+  the middle deck' (or 'the second deck'; 'the third deck' is the upper)." Since A9's mend it is
+  true of any file that gives a middle deck (§B.0).
+- "fire the starboard middle deck" fires her sixteen starboard 24-pounders.
+
+**3. Fault 30 and her fifteen trimmers, said.**
+- Her rudder's note in her file says her tack's gap from Luce's band in a line: "her tack is
+  quicker than Luce's five to ten minutes, the engine's tack not slowing with a ship's size (Con-D
+  §19; the carried fault 30), and is accepted as she is (the lead's nudge 97)."
+- Her bill files her fifteen trimmers by station, 3, 3, 4, 2 and 3, and its note gives the rule
+  they come by: what her seamen leave once one side's guns and the wheel are manned, her soldiers
+  serving no long gun. §C.1 item 7 says it in a player's words: to work her at quarters she robs
+  her guns, her upper deck's first.
+- Truth 7-736's tack at quarters holds it: 158 hands lent from her upper deck's, quarterdeck's
+  and forecastle's crews, none of her middle or lower deck's.
+
+**4. Her rudder at 25 deg and `clr_x_m` 6.3, as tuned.** Both are declared in her file's notes as
+tuned figures and not her plan's, each with what failed before it (§C.1 item 5):
+- at 5.7 m her helm stood under the 74's;
+- at 35 deg she stayed quicker than the 74.
+
+Old beside new in TuningNotes, with the sweep.
+
+**5. Her pace truth, 7-739,** passes on the build machine, measured by the coordinating session on
+`d22a2ab`, the test 85 s. Its docstring records it. It is not run on this cloud container (marked
+`pace`).
+
+**6. Her view cases,** 58 of `tests/test_view_geometry.py`'s on her file, pass on this hash (E.2).
+There were 55 at `d22a2ab`, and V3 and V4 bring three more over every file. They cover the
+thirteen rows of nudge 97 and the three drawing rules mended by the viewer.
+
+**7. Whether anything of hers reads the 1809 fit's 1,015.** Nothing does.
+- The 1809 fit stands on her one file, with the 1788 regulation's company of 877. Its bill
+  (`fit_bills`) is worked from those 877 and their 225 soldiers: its own marines, 197, after its
+  obuses take 28, and its own trimmers, 13.
+- The 1803 regulation's 1,015, of whom 275, stands only in words: her company's note and the
+  1809 fit's armament note. `tests/test_concepcion.py` reads it there as text, for truth 7-735.
+- Her module's constant `REGULATION_1803` is read by nothing; it holds the figures the note
+  states.
+- No reader, test or bill of the game takes a company of 1,015.
+
+## 2026-11-29: the lead takes `c4335b8`; the second merge stopped
+
+**The lead's hash for her is `c4335b8`, as it stands** (nudge 122, the coordinating session's
+message). Her report for it is §E. The lead resolves the TuningNotes conflict at the merge.
+
+**One thing on the branch to say plainly.** Before nudge 122 reached me, I had begun the second merge
+that the message before it asked for. That was the package's branch at eeef8a5, with the engine's
+lateen hash, and I had pushed it: `3fb34ca`.
+- It holds the merge alone. The one conflict, TuningNotes, is resolved with both sides kept whole,
+  the engine's section and then hers.
+- It moves no pin. The engine's three changed test files pass with her file, 532 of 532, as the
+  lead's run of the combined tree also found.
+- **It is not tiered.** Its fast tier and its base were stopped when nudge 122 came, and it is
+  not a hash for the lead.
+
+It stays on the branch, because the brief forbids a force-push, and the branch's head is this note
+over it. The lead's hash is `c4335b8` and nothing after it.
+
+Nothing else is running. I wait for the lead's list, if the reader or the cloud's run finds a count
+that wants her.
+
+## 2026-11-29: the lead's nudge 124, item 1: the take-up in ordinary. The engine's, and stopped
+
+**In short.** `tests/test_take_up_at_anchor.py::test_a_ship_taken_up_asleep_at_her_anchor_is_laid_at_it_on_every_hull[three-decker-ordinary]`
+fails on my tree as on the staged one, `assert _ground_speed(ship) < 0.1` with 0.18365653983807786.
+**Its cause is the engine's laying of a large hull in ordinary, not her file**, and every large hull
+shares it. **As the nudge says, I say so and stop:** nothing of hers is changed, and the test is not
+touched.
+
+### G.1 What happens, measured
+
+Seed 7, the test's own `_asleep("ordinary", ...)` and `_take_up`: a ship laid up in ordinary at
+Falmouth in Carrick Road, then taken up. I followed every hull tick by tick for 4,200 s, recording:
+- when she first takes the ground (`ship.extra["aground"]`);
+- when the tide floats her;
+- her way over the ground (`scripts._ground_speed`, m/s) at 3,600 s, where the test's second
+  `_laid` reads it, and later;
+- how far her hawse lies from her anchor against her scope.
+
+| hull | draught m | length m | takes the ground | floats | way at 3,600 / 3,660 / 3,900 / 4,200 s | hawse to anchor / scope m |
+|---|---|---|---|---|---|---|
+| the fourteen small hulls (cutter to frigate-36) | 1.90 to 4.60 | 12 to 42 | never | — | 0.005 to 0.008, each | 70.8 to 71.5 / 72.9 |
+| razee-44 | 5.88 | 48.8 | at 158 s | at 3,600 s | 0.0 / **0.238** / 0.0 / 0.0 | 58.9 / 72.9 |
+| sixty-four | 6.33 | 48.8 | at 149 s | at 3,480 s | 0.0 / 0.0 / 0.0 / 0.0 | 51.1 / 72.9 |
+| seventy-four | 6.46 | 51.2 | at 142 s | at 3,600 s | 0.0 / **0.229** / 0.0 / 0.0 | 48.1 / 72.9 |
+| **three-decker** | 7.94 | 61.3 | at 104 s | at 3,540 s | **0.184** / 0.0 / 0.0 / 0.0 | 25.6 / 72.9 |
+
+- **The small hulls do what the test means.** The anchor is laid under each, she drops back to
+  her cable's end, 70.8 to 71.5 m of 72.9, and lies there brought up with no way.
+- **The four large hulls take the ground.** Each grounds within about two and a half minutes of
+  the take-up, long before her cable's end. Grounding is `Chart.aground`: the water at her bow,
+  stern or middle against her keel. She lies there an hour on a slack cable, held by the ground
+  and not by her anchor. Her anchor and cable bear no load, hers 25.6 m off on a scope of 72.9 m.
+- **As the tide rises they float,** between 3,480 and 3,600 s, then drift on the slack cable at
+  the stream's speed (0.18 to 0.24 m/s, the stream there 0.34 m/s) until they take the ground
+  again or fetch up.
+- **The test sees her alone by its timing.** She floats at 3,540 s, a minute before its reading.
+  The 74 and the razee float at 3,600 s, the very tick it reads, and a minute later have 0.229
+  and 0.238 m/s of way. The 64 floats at 3,480 s. The test's own docstring takes "no way" as
+  "brought up at her anchor". In ordinary, the large hulls pass it only by lying aground.
+- **At "an anchorage"** she is laid as the small hulls are, and passes. She drops back to 137 m of
+  139.7, takes no ground, and has 0.014 m/s of way at 3,600 s, as the 74 has.
+
+### G.2 What the nudge asked to look at
+
+- **Her anchor and cable:** they take no strain in ordinary. Her cable is slack the whole hour, so
+  no figure of hers there moves the result.
+- **Her windage and her mass against the holding:** not reached. The ground holds her, not her
+  anchor, until the tide floats her.
+- **The laying of a hull of her size at the take-up:** this is the cause. The take-up in ordinary
+  lays the anchor under her where the world order laid her up. A hull of 5.9 m draught and more
+  there takes the ground at bow or stern before she has dropped back to her scope. She lies
+  aground and not at her anchor, until the tide frees her to drift on a slack cable. **It is the
+  engine's, shared by every large hull; her deeper draught and her length only bring her
+  floating a minute sooner.**
+
+**Stopped there, as the nudge says.** Whether the take-up should lay a large hull where she will not
+take the ground at the tide's low, or should drop her back to her scope as she is laid, or the test
+should read her at another moment, is the lead's to place. Nothing of hers depends on it.
+
+### G.3 Now
+
+The whole slow tier is running on the branch as it stands, every slow test and not only those over
+every ship file or hull, pace excepted, so that the lead's list can be answered at once. Its files
+and results come in the next section. No hash is reported here: the hash comes once, with the
+reader's list answered, as nudge 124 asks.
+
+## 2026-12-04: her hash for the lead, once, on the trunk with fault 38's mend: `1bd800f`
+
+**In short.** Her hash is **`1bd800f`**. It is her branch with the package's branch merged at
+c876139: the trunk at 51857d2d, with fault 38's mend (727837bb), the engine's b830cb46, package
+128's census and the engine's list of five (9a877dd4). It answers the lead's one list of nudges 124
+to 126 (H.2), and on it:
+- **the fast tier whole, on Python 3.11,** against a base on c876139 on the same Python:
+  **whole**: 10,140 passed, 8 skipped, 1 xfailed, none failed, and no test of the base's changed
+  outcome; the two tests that fail by the clock passed in both runs;
+- **her whole slow tier**, every slow test with pace excepted, the every-hull ones among them:
+  732 tests, 721 passed and 11 xfailed (the files' own marks), none failed; her take-up at
+  anchor passes in both regimes, and every slow test over every hull passes (H.3);
+- `u-ships` at 20, and her rows in `tests/test_laid_afloat.py` as the engine gave them (H.3);
+- the generator writes twenty files, each as committed, and the nineteen others are byte for byte.
+
+**This is the hash to merge.** Nothing is pushed after it but this report.
+
+### H.1 The branch since the last tiered hash, `c4335b8`
+
+| Commit | What |
+|---|---|
+| `3fb34ca` | `origin/…/pkg-90` merged at eeef8a5, pushed before nudge 122 and never tiered (§ "the lead takes `c4335b8`") |
+| `537541c`, `b61caf3` | the report's notes: that merge; fault 38 measured on every hull (§G) |
+| `2631d73` | the reader's four (nudge 126): her helm's truth, her class words, the regulation's pages, her row and section in the primer's chapter 28 |
+| `b565ee2` | `origin/…/pkg-90` merged at cb5ac42 (the *Diana* as merged); TuningNotes kept whole on both sides |
+| `7c1fd04` | `origin/…/pkg-90` merged at 34a2569 (package 129); TuningNotes kept whole on both sides |
+| `12ced8e` | `origin/…/pkg-90` merged at 90934a0 (the engine's b830cb46); TuningNotes kept whole on both sides |
+| `5f02a41` | `origin/…/pkg-90` merged at 2370675 (fault 38's mend and package 128's census); no conflict. Tiered fast on Python 3.11 (H.3), its slow run cut by a restart of the container, then superseded by the five |
+| **`1bd800f`** | `origin/…/pkg-90` merged at c876139 (the engine's list of five, nudge 146); TuningNotes kept whole on both sides. **Her hash.** |
+| this report's section | the branch's head, the report alone |
+
+Each merge was checked on her tree as it came:
+- the generator's twenty, each as committed;
+- the test files the merged side changed, and the counting guards, all passing with her file (518,
+  128 and 792 cases at the three earlier merges).
+
+**None of the five merges since `2631d73` moved a figure of hers or a pin.** At c876139 the five's
+`tests/test_lateen_whole.py` passes with her file, with hers and `tests/test_laid_afloat.py`, 695
+of 695. No rebase and no
+force. The authors are as the cloud gives them, and there is no trailer.
+
+### H.2 The lead's one list (nudges 124 to 126)
+
+**1. The take-up over every hull passes for her, for the right reason.**
+`tests/test_take_up_at_anchor.py` is unmodified, and with `--slow` passes whole with
+`tests/test_laid_afloat.py`, 125 of 125 at `5f02a41`, and in her whole slow tier on this hash (H.3). `test_laid_afloat.py` keys her rows by her file's name,
+`three-decker`, which her file carries, and finds her in each.
+
+Measured on this hash, `1bd800f`, with the test's own `_asleep("ordinary")` and `_take_up`, at seed
+7, over the hour, beside the 74 (the same to the figure at `5f02a41`):
+
+| | her berth, laid up, from Falmouth's anchorage mark | aground in the hour | brought up | hawse to anchor / scope | way at 3,600 s |
+|---|---|---|---|---|---|
+| the three-decker | 302 m at 294° (west-north-west) | no | yes | 142.4 / 145.2 m | 0.010 m/s |
+| the seventy-four | 194 m at 258° | no | yes | 150.8 / 153.8 m | 0.011 m/s |
+
+**Corrected (nudge 150): the point and the moment of each figure.** The column above was headed
+"laid from Falmouth's anchorage mark" and named no moment, and the reader could not reproduce it.
+- **Its figures are of her berth.** That is the place where the world order lays her up in
+  ordinary. It is taken from the anchorage's mark (`w.ports.ports["falmouth"].anchorage.position`,
+  50.16307° N, 5.03453° W) to her vessel's position, after `_asleep` and before `_take_up`.
+- **Once taken up, her anchor lies at that place,** to the metre.
+- **Her hull rides on her cable 173 m from it, at 10°.** The 173 m is her cable, 142.4 m from
+  hawse to anchor, and her hawse's place forward of her middle.
+
+Measured again on `1bd800f`, with `freesail.world.geo.bearing_and_distance` and with a flat sum of
+the latitude and longitude, which agree to the metre and the degree:
+
+| | from Falmouth's anchorage mark | from the test's own point, `LARK_AT` (50° 09.9′ N, 5° 02.3′ W) |
+|---|---|---|
+| her berth as laid up, and her anchor once taken up | 302 m at 294° | 90 m at 183° |
+| her hull at the take-up | 384 m at 320° | 85 m at 18° |
+| her hull after the hour | 356 m at 323° | 93 m at 39° |
+| the 74's berth, and her anchor once taken up | 194 m at 258° | 267 m at 162° |
+| the 74's hull at the take-up | 208 m at 310° | 138 m at 126° |
+| the 74's hull after the hour | 176 m at 315° | 172 m at 122° |
+
+How these figures stand against the reader's:
+- **The distances agree.** The reader's 384 m from the mark and 85 m from `LARK_AT` are her hull at
+  the take-up, and I get both to the metre.
+- **The bearings do not.** The reader has 353° from the mark and west-north-west of `LARK_AT`. I
+  get 320° and 18° (north-north-east), and do not reproduce theirs. The lead may want them
+  measured once more beside mine.
+- **The game's words are of her berth, not her hull.** "a cable and a half WNW of its mark" is
+  `regimes.berth_words` of 302 m at 294°: three half-cables to the half cable, and
+  west-north-west to the point.
+
+So her anchor lies at the berth her draught is given, and she rides afloat on her cable, dropped
+back to her scope and held by her anchor. Before the mend she lay aground 25.6 m from her anchor on
+a slack cable (§G). Nothing of her file moved for it.
+
+**2. Her helm as tuned, held by a truth.** `tests/test_concepcion.py::test_her_helm_as_tuned_holds_truths_6_and_17`,
+in the 74's form and bands, is marked slow as the 74's twin is (about 24 s). It passes on her 6.3
+m, and fails a metre either way, measured on scratch copies of her file:
+- **at 6.3 m, as filed:**
+  - truth 6's form: 0.53 deg of weather helm on the beam, 2.23 with the headsails in, 0.41 of
+    lee helm with the mizzen course in, 0.30 and 0.82 at seven and ten points, 0.70 of lee helm
+    at six;
+  - truth 17's form: from rest not aback, 62.9 deg off at the nearest, settled in 391 s (63.0
+    deg and 384 s in 15.5 kn);
+- **at 5.3 m:** 0.15 deg of lee helm on the beam (the band 0.1 to 1.0 of weather helm), and 2.01
+  deg of lee helm at six points;
+- **at 7.3 m:** taken aback from rest, 28.7 deg off at the nearest, 1.50 kn of sternway, never
+  settling; and 1.17 deg of weather helm on the beam.
+
+**3. Her row and her section in the primer's chapter 28.**
+- **Her row** gives her file, name, company, both fits' guns and the tops' words.
+- **Her section** covers:
+  - her three decks and their words;
+  - her lower ports, shut at eleven and a third degrees, and her middle tier at about thirty-four;
+  - at quarters, fifteen trimmers and her guns robbed from the upper deck first;
+  - how she sails beside the 74, at eight knots on the beam in fifteen knots of wind;
+  - her tack of four and a quarter to five minutes, her wear of eight and a half, and her missed
+    stays in eight knots.
+- The chapter's opening names the three-decker among the ships it adds.
+- Each sentence is one of her measures in this report.
+- `tests/test_primer.py`, `test_grammar_book.py` and `test_in_world.py` pass with it, 1,215 of
+  1,215.
+
+**4. Her class words:** "a three-decker of 112 guns of the Spanish navy, a first rate, one of the
+two of her class as rebuilt at Cádiz, ship-rigged".
+- **Old:** "... the first rate of her class as rebuilt", read as the first ship of a class.
+- **Why the wording:** she and the *San José* are the two of her class, both rebuilt at Cádiz
+  (Research §1).
+- **One word left out:** "one of the two ships" would have lost the reading's ", ship-rigged".
+  Its rule drops the rig's word wherever the clause holds it, and "ships" holds "ship".
+- The class words' count stays fifteen. Her file moves in that note alone.
+
+**5. Small:**
+- **Her view cases are 58,** all passing on this hash (E.3 item 6 said so; §D's 55 was the count
+  before V3 and V4).
+- **The 1788 regulation is cited as "Winfield et al. 2023, p. 1446 and the two pages following"**
+  in her soldiers' note, where it stood "p. 1446" bare. Her company's note already had it so, and
+  §B's "p. 1446 ff." is the other allowed form. **The page was confirmed by the coordinating
+  session against the owner's copy** (nudge 126): the complements of 1 January 1788 begin on p.
+  1446 and run onto the two pages after. Her 112's row is in the first table, the navíos'.
+
+### H.3 The tiers on `1bd800f`
+
+**The environment.** The cloud's container runs Python 3.13, so the lead's Python 3.11 is a
+virtual environment with `uv`, on the container's `/usr/bin/python3.11` (3.11.18). It has the
+project's dependencies by `pyproject.toml`'s own ranges, as the repository's CI installs them on
+3.11, with ruff 0.15.8 and the container's Playwright, 1.65.2, for its pre-installed browser.
+That gave pytest 9.2.0 and numpy 2.4.6. The project is not installed into it, so each tree runs
+its own code from its root.
+
+**The base: the fast tier whole on c876139**, the package's branch as merged, on Python 3.11. It ran
+from the root with `python -m pytest -n 2 -p no:cacheprovider -o addopts="--dist loadgroup"
+--junitxml=...`, in four shards of the test files taken in turn, side by side with her hash's:
+- 10,033 tests: 10,024 passed, 8 skipped, 1 xfailed;
+- **none failed.**
+
+**Her hash: the fast tier whole on `1bd800f`**, on Python 3.11, the same way, compared test by
+test with the base's junit:
+- **10,149 tests: 10,140 passed, 8 skipped, 1 xfailed, none failed and none errored;**
+- **no test of the base's changed outcome;**
+- **six of the base's are missing under their ids,** and each has its twin passing on her hash:
+  - the primer's five orders blocks of chapter 28, at lines 42, 50, 62, 71 and 83, are at 43, 51,
+    63, 72 and 84 on her hash, her row in the list being one line above them;
+  - `test_schooner_mast.py`'s `..._nineteen_files_...` is renamed `..._twenty_files_...` with its
+    pin;
+- the 122 found only on her hash all pass:
+  - her own 22 fast cases;
+  - the mend's 2 in `tests/test_three_decks.py`;
+  - 58 of the viewer's on her file;
+  - the primer's five blocks above;
+  - her file's cases among every file's, the five's `tests/test_lateen_whole.py` and the served
+    step's `tests/test_boat_towed.py` among them.
+
+No harbour or browser test failed.
+
+**The two tests that fail by the clock** (nudge 146) passed in both runs, on the base and on her
+hash, so neither was run alone:
+- `tests/test_replay.py`'s `test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings`,
+  0.06 s in each;
+- `tests/test_mcp_server.py`'s `test_a_continued_stand_by_shows_since_when_and_the_notable_lines_and_a_say_ends_it`,
+  2.1 s and 2.3 s.
+
+**`tests/test_laid_afloat.py` and `u-ships`** (nudge 146):
+- **its 43 fast cases pass in both runs.** Her rows in it are the engine's (its list of nudge 128),
+  keyed by her file's name and read where her file is. So the ids are the same on both sides. On
+  her hash `test_the_berth_counts_over_the_four_regions` adds her 11 at the mark, 8 moved and 4
+  refused to the fourteen hulls' 247, 69 and 6. Its two slow tests are in the slow tier below.
+- **`u-ships` is at 20** on this hash, 19 on c876139, old beside new in its reason.
+- **The tartane is not on c876139,** so this hash carries her rows and her count alone. Whichever
+  of the two joins second carries both ships' rows in that file, and `u-ships` for both.
+
+**Before it, on `5f02a41`**, against a base on 2370675, the same way on Python 3.11: 10,140 tests
+on her hash and 10,024 on the base, none failed, no outcome changed, the same six and the same
+122. The five's nine tests are the nine more on each side here.
+
+**Her whole slow tier on `1bd800f`**, on Python 3.11, from the root of a tree at the hash, with
+`python -m pytest -n 4 -p no:cacheprovider -o addopts="--dist loadgroup" --slow -m "slow and not
+pace" tests/`. That is every slow test of the repository, pace excepted, in 2 h 4 min.
+- **732 tests: 721 passed and 11 xfailed, none failed and none errored.**
+- The 11 are the files' own marks: `tests/test_known_truths.py` 8, `tests/test_studding.py` 2 and
+  `tests/test_catalogue.py` 1.
+- **The whole slow tier G.3 began, on 3fb34ca's code** (the branch's head then, `b61caf3`), the
+  same way on four workers, gave these files and results, promised there:
+  - 681 tests, 669 passed and the same 11 xfailed;
+  - one failed, `tests/test_take_up_at_anchor.py`'s case of her in ordinary, by fault 38 (§G).
+  - Its every-hull files then: the take-up 29 passed and her 1 failed, lying-to 6, the ships'
+    hierarchy 10, the ranges audit 11, canvas 3, rig geometry 3, strain 4.
+- The two clock tests' files pass whole here too: `tests/test_replay.py` 2, `tests/test_mcp_server.py` 6.
+
+**The slow tests over every hull** (nudge 124), by file:
+
+| file | slow tests | passed | hers |
+|---|---|---|---|
+| `test_take_up_at_anchor.py` | 30 | 30 | 2: taken up asleep at her anchor, in ordinary (11.2 s) and at an anchorage (10.2 s) |
+| `test_laid_afloat.py` | 40 | 40 | 7 of the truth through a tide: in ordinary at Brest, Ferrol and Cádiz, and in ordinary and at an anchorage at Lorient and Rochefort (86 to 117 s each); and 12 of the tests' own search, one for each port where the rule moves or refuses a hull, her file among the hulls at every one of them (at Roscoff and Corunna alone) |
+| `test_range_audit.py` | 11 | 11 | the full sweep over every file (926 s) and the quick loader, her file and entry among them |
+| `test_ships_hierarchy.py` | 10 | 10 | none: its cases name their four and six vessels |
+| `test_lying_to.py` | 6 | 6 | none: the brig, schooner, frigate and cutter |
+| `test_strain.py` | 4 | 4 | none: the reference ships |
+| `test_canvas.py` | 3 | 3 | none |
+| `test_rig_geometry.py` | 3 | 3 | none: the brig and the frigate |
+| `test_ships.py` | no slow test | | |
+
+So the take-up passes for her on every regime it lays her in. At 3fb34ca's code her case in
+ordinary failed, by fault 38 (§G); here it passes, at the berth of H.2 item 1. The five files that
+name their own ships pass whole and do not read her file.
+
+**Her own slow test**, `tests/test_concepcion.py::test_her_helm_as_tuned_holds_truths_6_and_17`,
+passes in 20.3 s. Her pace truth, 7-739, is marked `pace` and is not in this run.
+
+**The whole slow tier by file**, 80 files:
+
+| file | passed | file | passed |
+|---|---|---|---|
+| `test_agent_api.py` | 6 | `test_neufchatel.py` | 1 |
+| `test_agents.py` | 15 | `test_observer.py` | 1 |
+| `test_bellerophon.py` | 21 | `test_orders_m4a.py` | 2 |
+| `test_bilander.py` | 2 | `test_orders_places.py` | 2 |
+| `test_boat_names.py` | 2 | `test_parity.py` | 1 |
+| `test_browser_probe.py` | 12 | `test_ports.py` | 7 |
+| `test_business.py` | 9 | `test_prize_court.py` | 1 |
+| `test_canvas.py` | 3 | `test_prize_scenarios.py` | 2 |
+| `test_captain_trials.py` | 5 | `test_prizes.py` | 3 |
+| `test_captains.py` | 8 | `test_python_api.py` | 5 |
+| `test_captive.py` | 2 | `test_range_audit.py` | 11 |
+| `test_catalogue.py` | 9 and 1 xfailed | `test_readings.py` | 7 |
+| `test_chart.py` | 4 | `test_reckoning.py` | 9 |
+| `test_chart_audit.py` | 1 | `test_regatta.py` | 4 |
+| `test_checkpoint.py` | 9 | `test_replay.py` | 2 |
+| `test_company_moved.py` | 1 | `test_rig_geometry.py` | 3 |
+| `test_concepcion.py` | 1 | `test_rig_words.py` | 1 |
+| `test_court.py` | 4 | `test_rollup.py` | 4 |
+| `test_crew_orders.py` | 2 | `test_routine.py` | 6 |
+| `test_crews.py` | 3 | `test_sail_by_name.py` | 1 |
+| `test_director.py` | 2 | `test_sea.py` | 7 |
+| `test_door_follows.py` | 3 | `test_server.py` | 2 |
+| `test_evolutions.py` | 3 | `test_ships_hierarchy.py` | 10 |
+| `test_far_action.py` | 12 | `test_sights.py` | 1 |
+| `test_far_hail.py` | 2 | `test_signals.py` | 4 |
+| `test_far_last_list.py` | 1 | `test_standing.py` | 6 |
+| `test_fishing.py` | 2 | `test_staying.py` | 12 |
+| `test_flags.py` | 4 | `test_strain.py` | 4 |
+| `test_hands.py` | 9 | `test_studding.py` | 7 and 2 xfailed |
+| `test_harbour.py` | 4 | `test_subtypes.py` | 2 |
+| `test_held_hulls.py` | 2 | `test_sun.py` | 3 |
+| `test_knowledge.py` | 18 | `test_tackle_orders.py` | 1 |
+| `test_known_truths.py` | 265 and 8 xfailed | `test_take_up_at_anchor.py` | 30 |
+| `test_laid_afloat.py` | 40 | `test_tell.py` | 3 |
+| `test_local_runner.py` | 1 | `test_trim_order.py` | 3 |
+| `test_log_lines.py` | 1 | `test_via.py` | 1 |
+| `test_longitude.py` | 4 | `test_visitor_name.py` | 1 |
+| `test_lying_to.py` | 6 | `test_weather.py` | 4 |
+| `test_mcp_server.py` | 6 | `test_weather_script.py` | 4 |
+| `test_mends_126.py` | 32 | `test_weigh_signals_checkpoint.py` | 7 |
+
+**The step's end on `1bd800f`:**
+- `python tools/gen_ships.py <scratch>` wrote twenty files, each `cmp`-equal to the committed one;
+- only her file differs from the package's `data/ships` at c876139.
+
+**The form:** `git diff 93cf624c 1bd800f | tr -cd '\r' | wc -c` is 0.
+- `ruff check` and `ruff format --check` are clean on every Python file the branch changes.
+- No added Python line is over 100 characters.
+- No name of a model or its maker is in a commit's message or a file, and there is no trailer.
+- Nothing is under `docs/agents/consent/`.
+
+### H.4 Her reader's answers (E.3), on this hash
+
+E.3 holds as written, its view count now 58 (H.2 item 5). The reader passed it in nudge 126, and
+none of its figures moved with the merges since. Her pace truth, 7-739, passes on the build machine
+(the coordinating session, 85 s), and is marked `pace`, so it is in neither tier here.
+
+### H.5 Nudge 147, taken as known
+
+- **Fault 30 is looked into and nothing changes.** Her file stays as tuned: her rudder at 25 deg
+  and `clr_x_m` 6.3, both declared as tuned figures in her file's notes (E.3 item 4).
+- **"Luce's five to ten minutes" is the game's own band for a frigate** (truth 10's, held there
+  as 285 to 600 s), wrongly given to Luce. Her words carry the slip in these places:
+  - her rudder's note, in `tools/ships/concepcion.py` and so in her file ("her tack is quicker
+    than Luce's five to ten minutes");
+  - her section of `docs/dev/TuningNotes.md` and her design;
+  - this report's earlier sections (§B's opening, B.4 and B.7, and E.3 item 3).
+
+  Her tack's figures stand as measured, and only the band's owner is misnamed. Her tack, 258 to
+  293 s from truth 10's three headings, is under the five minutes of the game's own frigate band,
+  not Luce's. **I change nothing now,** as this hash is the
+  one to merge. Her note's words are hers to mend at the next touch of her file, if the lead wants
+  them mended. The trunk's own uses of the same words (truth 10's and truth 19's docstrings,
+  `tests/test_staying.py`, the older rows of TuningNotes) are not hers.
+- **Package 133 may move pinned manoeuvre seconds later.** Hers in seconds:
+  - **exact:** truth 7-736_b's tack at quarters, 276 s with sail first or none robbed, and 452 s
+    with the guns first and the tack short;
+  - **in bands:**
+    - truth 7-738's tacks from truth 10's three headings, held as "no quicker than the 74's and
+      inside 600 s";
+    - her wear, 360 to 720 s;
+    - her helm truth's settling from rest, inside 600 s.
+
+  The exact two would move with any change to the tack's time, and 7-738's band with the 74's
+  tack beside hers.

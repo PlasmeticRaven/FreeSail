@@ -11275,17 +11275,19 @@ def test_truth_7_190_every_armed_files_lowest_lee_port_shuts_at_its_heel_and_a_r
     digest. Her lowest port with a gun in it, on her drawn hull: the brig's 17.5, the cutter's
     14.7, the frigate's 19.7, the merchant brig's 18.2, the long tom's 13.5, the razee's 14.5,
     the 64's lower deck's 10.55, the *Neufchatel*'s 18.18, the 74's lower deck's 10.35, the
-    Diana's 18.50 and the Concepción's lower deck's 11.33 degrees (±0.05; the Diana's since
-    package 90's file, the Concepción's since hers). With no roll, no port of that deck shut half
-    a degree below that heel, and that port shut a degree above it, with 4, 2, 5, 2, 1, 6, 6, 3,
-    6, 4 and 6 of the deck's lee ports; with a
+    guarda-costa tartane's 14.53, the Diana's 18.50 and the Concepción's lower deck's 11.33
+    degrees (±0.05; the guarda-costa's and the Diana's since package 90's files, the
+    Concepción's since hers). With no roll, no port of that deck shut half a degree below that
+    heel, and that port shut a degree above it, with 4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4 and 6 of the
+    deck's lee ports; with a
     roll of 4 degrees on the World's motion, the same four degrees of heel sooner, a roll's
     amplitude, by the same counts. Her weather side open throughout; upright with no roll, every
     port open again once the minute's hold has run (the lead's ruling of 2026-11-06; at once
     before it). Measured on the owner's machine, 2026-11-05, at L3; the *Neufchatel*'s line
     2026-11-07, at her landing (B2); the 74's 2026-11-10, at her step 4 (B7) and again at its
     review's re-trace (10.38 to 10.35), her truth 7-195
-    being her step 6's. She is built with no fit named, so that the row's fit is her file's
+    being her step 6's; the guarda-costa tartane's 2026-11-20, at her file (package 90).
+    She is built with no fit named, so that the row's fit is her file's
     default (since L3's review: the fit was named, and the line could not fail)."""
     from tests.test_lee_ports import HOLD, ROLL_SET_DEG, _in_a_sea, _open_then_shut
 
@@ -11354,11 +11356,13 @@ def test_truth_7_190_covers_every_armed_file():
     """7-190 is of every armed file: each file of `data/ships` whose default fit carries a gun
     in a port (`ports.PORT_PLACES`) is a row of `LOWEST_LEE_PORT`, and no row is of a file that
     carries none, so that a ship file added or rearmed is not passed by in silence. Today the
-    ten: the brig, the cutter, the frigate-36, the merchant brig, the privateer schooner, the
+    twelve: the brig, the cutter, the frigate-36, the merchant brig, the privateer schooner, the
     razee and the 64 (since L3's review), the *Neufchatel* (package 75, B2), the 74 (package 75,
-    B7; old: eight files), the Diana (package 90, her builder; old: nine files) and the
-    Concepción (package 90, her builder; old: ten files); the bilander's guns are her armed fit's,
-    not her default (unarmed). Drafted in
+    B7; old: eight files), the guarda-costa tartane (package 90, the tartane's builder), the
+    Diana (package 90, her builder; old: nine files) and the Concepción (package 90, her
+    builder; old: ten files, then eleven with the Concepción's or the guarda-costa tartane's);
+    the bilander's guns are her armed fit's, not her default (unarmed), and the tartane trader
+    has none. Drafted in
     `tests/test_lee_ports.py` and moved here at Phase 5, as above."""
     from freesail.combat import ports
     from freesail.ship.loader import load_ship
@@ -11370,7 +11374,9 @@ def test_truth_7_190_covers_every_armed_file():
         if any(g.place in ports.PORT_PLACES for g in load_ship(path.as_posix()).guns.values())
     }
     assert armed == {row[0] for row in LOWEST_LEE_PORT}
-    assert len(armed) == 11  # old: 10, before the Concepción's file; 9 before the Diana's
+    # old: 9 before the Diana's file, 10 with it, 11 with the Concepción's or the guarda-costa
+    # tartane's
+    assert len(armed) == 12
 
 
 def test_truth_7_191_an_indiaman_holds_her_colours_through_a_merchantmans_striking_broadside():
@@ -22816,8 +22822,15 @@ _MUSTERED_BEFORE_119 = {
 # The ship files made after package 119, which have no muster before the rule to be held to:
 # their watches at seed 7, starboard and larboard, held by truth 7-700 beside the eighteen. The
 # Diana's (package 90, her builder): 71 and 70, her odd main top, mizzen top and afterguard
-# watched by turns. Old: none.
-_MUSTERED_AFTER_119 = {"corvette-20.yaml": (71, 70), "three-decker.yaml": (398, 398)}
+# watched by turns. The Concepción's (package 90, her builder): 398 and 398. The tartane's
+# (package 90, the tartane's builder): the trader 4 and 3, the boy to the starboard (her bill
+# mended at the lead's nudge 41), the guarda-costa 15 and 14. Old: none.
+_MUSTERED_AFTER_119 = {
+    "coastguard-tartane.yaml": (15, 14),
+    "corvette-20.yaml": (71, 70),
+    "tartane.yaml": (4, 3),
+    "three-decker.yaml": (398, 398),
+}
 
 
 def _mustered(path, seed=7):
@@ -22852,8 +22865,9 @@ def test_truth_7_700_every_ship_files_two_watches_are_equal_or_one_apart():
     142), the seventy-four's 530 are 265 and 265 (old 268 and 262). The other files are as they
     were: no other one had more than one odd station. And every file made after the rule
     (`_MUSTERED_AFTER_119`), the Diana's 141 seamen and soldiers 71 and 70 (package 90; old: the
-    eighteen files alone, every file of the tree), and the Concepción's 796, 398 and 398 (package
-    90; old: the Diana's alone)."""
+    eighteen files alone, every file of the tree), the Concepción's 796, 398 and 398 (package 90;
+    old: the Diana's alone), and the tartane trader's seven 4 and 3 and the guarda-costa's 29 15
+    and 14 (package 90; old: the Diana's alone, then with the Concepción's)."""
     import glob
 
     from freesail.crew.model import Watch
@@ -22889,7 +22903,8 @@ def test_truth_7_701_the_eighteen_musters_are_otherwise_as_they_were():
     the razee's (fore top, waisters), three of the seventy-four's (fore top, afterguard, the
     marines); none of any other file's. The eighteen are the files of before the rule
     (`_MUSTERED_BEFORE_119`): a file made after it has no before, and truth 7-700 holds its
-    watches (the Diana's, package 90; old: every file of the tree, then the eighteen)."""
+    watches (the Diana's and the tartane's two, package 90; old: every file of the tree, then the
+    eighteen)."""
     from freesail.crew.model import WATCHES
 
     moved_by_file = {}
@@ -24018,12 +24033,22 @@ def test_truth_7_716_a_ship_whose_captains_role_answers_flies_what_she_flew():
 # back on her old tack and were logged "Tacked" are not counted). The corvette (the Diana, joined
 # after the rest) measured so on the trunk at 939de7d6 and on this package's tree: her plain rows
 # are alike on both (7 of 15, her own truth E), and shortened in 25 knots she made 1 on the trunk
-# (from 290, 216 s) and makes 3 with her jib kept (184 to 189 s; `tests/test_diana.py`). The
-# merchant brig, the bilander and the smack are not in it: under the truths' settle their tacks
-# never begin (the first two's small watch still setting their sail, the smack not close-hauled for
-# the runner at these headings; the report's §3). Since the lead's ruling on rule A (2026-11-27) no
-# ship of these is slack in stays by her file, and every one is hauled at the point as on the trunk:
-# the hermaphrodite brig's rows are measured so (the report's §12). Under plain sail:
+# (from 290, 216 s) and makes 3 with her jib kept (184 to 189 s; `tests/test_diana.py`). Her
+# builder has since set her `slack_in_stays` by her measure (the lead's nudge 102; her report's
+# §20), and her rows are measured again with it on the trunk at 185a16d9, old beside new in her
+# rows' comments: under plain sail she makes 13 of 15, in 20 and 25 knots from every heading. Her
+# bands moved up with her slower tacks, each by the table's rule on her new seconds, and their
+# ceilings rose (the lead's nudge 111, item 1): 390 to 400 in 8 knots (369 s, 351 before), 220 to
+# 370 in 12 (312 to 331 s, 184 to 187), 270 to 380 in 15 (by heading now, 240, 350 and 380; 208 to
+# 341 s, 232 to 238), and shortened 220 to 240 in 20 knots (206 s, 175 to 182) and 220 to 230 in
+# 25 (196 to 197 s, 184 to 189). With the key her people wait for the wind ahead to haul when her
+# way is spent, and she comes round more slowly. Her shortened rows pass with the key and without
+# it, and so pin nothing of it. The merchant brig, the bilander and the smack are not in it:
+# under the truths' settle their tacks never begin (the first two's small watch still setting
+# their sail, the smack not close-hauled for the runner at these headings; the report's §3).
+# Since the lead's ruling on rule A (2026-11-27) a ship is slack in stays by her file alone: of
+# these the corvette alone, by her builder's measure; every other is hauled at the point as on the
+# trunk, the hermaphrodite brig's rows measured so (the report's §12). Under plain sail:
 FLEET_PLAIN = {
     ("brig", 8): ((290.0, 292.5, 295.0), (130, 460), 3),
     ("brig", 12): ((290.0, 292.5, 295.0), (340, 440), 3),
@@ -24035,11 +24060,19 @@ FLEET_PLAIN = {
     ("cutter", 15): ((290.0, 292.5, 295.0), (70, 140), 3),
     ("cutter", 20): ((290.0, 292.5, 295.0), (140, 210), 3),
     ("cutter", 25): ((290.0, 292.5, 295.0), (190, 290), 3),
-    ("corvette-20", 8): ((290.0,), (320, 390), 1),
-    ("corvette-20", 12): ((290.0, 292.5, 295.0), (150, 220), 3),
-    ("corvette-20", 15): ((290.0, 292.5, 295.0), (200, 270), 3),
-    ("corvette-20", 20): ((), None, 0),
-    ("corvette-20", 25): ((), None, 0),
+    # her 8 knots passes without the key too (351 s inside 330 to 400): not a pin of it
+    ("corvette-20", 8): ((290.0,), (330, 400), 1),  # 369 s (351; old band 320 to 390)
+    ("corvette-20", 12): ((290.0, 292.5, 295.0), (280, 370), 3),  # 312-331 (184-187; 150 to 220)
+    # her 15 knots a band by heading (the lead's nudge 111, item 2; old, one band of 170 to 380,
+    # which held her tacks without the key too): from 290 208 s (232, inside this band as well,
+    # so that heading alone pins nothing of the key), 292.5 313 s (235), 295 341 s (238)
+    ("corvette-20", 15): (
+        (290.0, 292.5, 295.0),
+        {290.0: (170, 240), 292.5: (280, 350), 295.0: (310, 380)},
+        3,
+    ),
+    ("corvette-20", 20): ((290.0, 292.5, 295.0), (190, 270), 0),  # 228-232 (missed from each)
+    ("corvette-20", 25): ((290.0, 292.5, 295.0), (190, 310), 0),  # 220-273 (missed from each)
     ("frigate-36", 8): ((290.0, 292.5, 295.0), (200, 270), 3),
     ("frigate-36", 12): ((290.0, 292.5, 295.0), (140, 360), 3),
     ("frigate-36", 15): ((290.0, 292.5, 295.0), (310, 480), 3),
@@ -24088,8 +24121,11 @@ FLEET_SHORTENED = {
     ("brig", 25): ((290.0, 292.5, 295.0), (400, 500), 3),
     ("cutter", 20): ((290.0, 292.5, 295.0), (60, 140), 3),
     ("cutter", 25): ((290.0, 292.5, 295.0), (70, 140), 3),
-    ("corvette-20", 20): ((290.0, 292.5, 295.0), (140, 220), 3),
-    ("corvette-20", 25): ((290.0, 292.5, 295.0), (150, 220), 1),  # her jib kept (D)
+    # her two rows pass with the key and without it (her old seconds inside the new bands): they
+    # are not a pin of her slack in stays (the lead's nudge 111, item 3)
+    ("corvette-20", 20): ((290.0, 292.5, 295.0), (170, 240), 3),  # 206 s (175-182; 140 to 220)
+    ("corvette-20", 25): ((290.0, 292.5, 295.0), (160, 230), 1),  # her jib kept (D); 196-197 s
+    # (184-189; old band 150 to 220)
     ("frigate-36", 20): ((290.0, 292.5, 295.0), (220, 300), 3),
     ("frigate-36", 25): ((290.0, 292.5, 295.0), (170, 340), 3),
     ("hermaphrodite-brig", 20): ((290.0, 292.5, 295.0), (100, 180), 3),
@@ -24139,10 +24175,11 @@ def _fleet_tack(world, made: bool, band) -> None:
 def test_truth_7_760_no_ship_tacks_worse_than_she_did():
     """Package 125 (truth 7-760, the table's own check): in every cell of the fleet's tables, plain
     and shortened, she stays from at least as many headings as she did on the trunk before this
-    package, by what she did. No ship file of today's makes her slack in stays (the lead's
-    ruling on rule A of 2026-11-27), so every one is hauled at the point as on the trunk; the
-    hermaphrodite brig and the two schooners, whose way is under two fifths there (0.17 to
-    0.33), with the rest."""
+    package, by what she did. Of today's ship files the corvette's alone makes her slack in stays
+    (the lead's ruling on rule A of 2026-11-27; set by her builder by her measure, the lead's
+    nudge 102), and she stays from more headings for it; every other is hauled at the point as on
+    the trunk, the hermaphrodite brig and the two schooners, whose way is under two fifths there
+    (0.17 to 0.33), with the rest. Old: no ship file of today's made her slack in stays."""
     for table in (FLEET_PLAIN, FLEET_SHORTENED):
         for key, (made, band, trunk) in table.items():
             assert len(made) >= trunk, key
@@ -24155,9 +24192,11 @@ def test_truth_7_760_no_ship_tacks_worse_than_she_did():
 )
 def test_truth_7_761_the_fleet_goes_about_under_plain_sail(ship, wind_kn, heading):
     """Package 125 (truth 7-761): the fleet's tacks under all plain sail, 8 to 25 knots, each
-    case its outcome by the table and, made, its band. **No ship goes about worse than she
-    did.**"""
+    case its outcome by the table and, made, its band (the corvette's in 15 knots its heading's,
+    the lead's nudge 111). **No ship goes about worse than she did.**"""
     made, band, _ = FLEET_PLAIN[(ship, wind_kn)]
+    if isinstance(band, dict):  # a band by heading (the corvette's 15 knots)
+        band = band[heading]
     world = close_hauled_on_starboard(f"data/ships/{ship}.yaml", knots_=wind_kn, heading=heading)
     _fleet_tack(world, heading in made, band)
 
@@ -24183,7 +24222,8 @@ def test_truth_7_762_the_fleet_goes_about_shortened(ship, wind_kn, heading):
 def _haul_moment(ship: str, wind_kn: float, heading: float, slack: bool = False) -> dict:
     """Her head off the wind, and her way against her way at "helm's a-lee", at the tick the
     tack's "mainsail haul" is called (the script's phase read each tick); `slack`, her file's
-    habit of being slack in stays set in memory on the ship as loaded (no ship file sets it)."""
+    habit of being slack in stays set in memory on the ship as loaded (the frigate's and the
+    hermaphrodite brig's files have it not; of today's files the corvette's alone sets it)."""
     from freesail.evolutions.scripts import TackScript
 
     world = close_hauled_on_starboard(f"data/ships/{ship}.yaml", knots_=wind_kn, heading=heading)
@@ -24244,7 +24284,9 @@ def test_truth_7_763b_a_ship_known_slack_in_stays_is_said_so_in_the_ship():
     """Package 125 (truth 7-763, the lead's ruling on rule A, item 4): her people know the habit,
     and the reading `the ship` says it in one line after her class: "She is slack in stays: when
     her way is gone in going about, the after yards are hauled with the wind ahead, not a point
-    on the bow." No ship file of today's has it, and none is told it."""
+    on the bow." A ship without it is told none. Of today's ship files the corvette's alone has
+    it, set by her builder (the lead's nudge 102), and her reading's test pins her line
+    (`tests/test_diana.py`); old: no ship file of today's had it."""
     from freesail.api.readings import ship_words
 
     line = (
