@@ -1270,7 +1270,14 @@ def test_the_doubt_grows_by_the_hour_hove_to_and_becalmed_and_not_at_anchor():
     # hove to in a breeze: the same, and more for his doubt of her drift
     hove = chart_world(*IROISE, ship=BRIG, heading=300.0, start=datetime(1805, 6, 15, 10, 0))
     hove.submit("set topsails")
-    hove.run(600)
+    # her yards squared by order at 354 s (package 133, carried fault 27: the watch now braces
+    # them for the course steered as her topsails are set, at 353 s, and with three knots of
+    # way under her two topsails she will not be hove to; old, they stood square, she was taken
+    # aback at 376 s and hove to at 1,103 s; so squared she is aback at 399 s and hove to at
+    # 1,140 s)
+    hove.run(354)
+    hove.submit("square the yards")
+    hove.run(246)
     assert hove.submit("heave to").kind == "order.accepted"
     hove.run(600)
     assert "hove_to" in hove.ship.extra

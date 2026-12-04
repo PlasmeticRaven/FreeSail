@@ -533,8 +533,19 @@ orders:
 def _player_bilander(all_hands: bool):
     """The bilander under the player's orders alone, 18 knots from the west: plain sail set,
     her fore topmast carried away at a quarter of an hour, its wreck ordered cleared, and three
-    minutes after (all hands called by his order first, or not) the mainsail ordered taken in,
-    which her watch, setting her main topsail and topgallant, is short of hands for."""
+    minutes after all hands are called by his order, or not, and once the clearing has hands,
+    the mainsail ordered taken in, which her watch is short of hands for.
+
+    Package 133 (carried faults 27 and 29): the take-in was ordered three minutes after (all
+    hands or not), the clearing still waiting. On the trunk it waited behind the setting of the
+    main topsail and topgallant and was given hands as the clearing began, at 1980 s (all hands:
+    1445 s), and belayed it. Now a take-in waiting goes before the setting not begun of the main
+    topgallant, so it is done before the clearing has its turn (the main topsail set at 1468 s,
+    the mainsail taken in at 1557 s, the clearing begun at 2106 s with nothing then wanting
+    hands): the clearing was never belayed, and the truth had nothing to see. So the take-in is
+    ordered as the clearing has hands, which is the situation the truth is of: measured, the
+    clearing has hands at 2018 s (all hands: 1469 s) and is belayed for the take-in on the next
+    tick."""
     from freesail.api.session import make_world
     from freesail.core.world import Scenario
 
@@ -560,6 +571,12 @@ def _player_bilander(all_hands: bool):
         w.submit("call all hands")
         w.run(60)
         assert w.ship.extra["crew"].all_hands_called_by_order
+    for _ in range(3600):
+        clearing = _clearing(w)
+        if clearing is not None and not clearing.waiting and not clearing.paused:
+            break
+        w.tick()
+    assert w.clock.tick == (1469 if all_hands else 2018), w.clock.tick
     assert w.submit("take in the mainsail").kind == "order.accepted"
     return w, n0
 
@@ -697,7 +714,12 @@ def test_truth_7_777_e_no_spars_work_in_heavy_weather_unless_she_lies_to():
     w, cap, ship, runner, p = _wrecked_cruising()
     cap.trend = "steady"
     assert w.submit("clear away the wreck of the main topmast").kind == "order.accepted"
-    w.run(120)
+    # Package 133 (carried fault 27): her yards braced for the course as her plain sail is set,
+    # her captain's course at 300 s is another (N by W, put about, where the trunk's was NNE,
+    # worn) and her watch is still setting her topgallants when the wreck is ordered cleared:
+    # the clearing has hands at 123 s (the main topgallant, wrecked, failing as its hands lay in),
+    # where on the trunk it had them at 92 s. Run 135 s, where it was 120.
+    w.run(135)
     clearing = _clearing(w)
     assert clearing is not None and not clearing.paused and not clearing.waiting
     n0 = len(w.log)
@@ -732,7 +754,7 @@ def test_truth_7_777_e_no_spars_work_in_heavy_weather_unless_she_lies_to():
     w, cap, ship, runner, p = _wrecked_cruising()
     cap.trend = "steady"
     assert w.submit("clear away the wreck of the main topmast").kind == "order.accepted"
-    w.run(120)
+    w.run(135)  # 120 on the trunk: the clearing has hands at 123 s (package 133, above)
     clearing = _clearing(w)
     assert clearing is not None and not clearing.paused and not clearing.waiting
     cap.state = "on passage"
@@ -818,8 +840,22 @@ def test_truth_7_777_g_the_wreck_cleared_that_took_her_head_sails_a_head_sail_is
     set once, the order said with its reason, in settled weather (the reader's mutant N13, the
     head sail after the clearing dropped, survived)."""
     from freesail.ship.parts import SailState
+    from freesail.world.captains import Perception
 
-    w, cap, ship, runner, p = _wrecked_cruising("fore.topmast", ship_file="seventy-four")
+    # Package 133 (carried fault 27): her yards braced for the course as her plain sail is set,
+    # her captain's course at 300 s is N by W (on the trunk N), she luffs and braces up before
+    # going about, misses stays at 449 s (the trunk's at 368 s) and at 600 s is aback going
+    # astern at 1.3 m/s, not under command (on the trunk she had headway again, 1.8 m/s), so
+    # that the head sail is not set (None). Her fore topmast carried away at 900 s instead
+    # (`_wrecked_cruising`'s own steps, five minutes on): under command from 735 s, 2.5 m/s of
+    # headway at 900 s and no work in hand, as she was at 600 s on the trunk.
+    w = _cruising("seventy-four")
+    w.run(300)
+    _carry_away(w, "fore.topmast")
+    cap, ship, runner = w.captain, w.ship, w.ship.extra["evolutions"]
+    runner.instances[:] = [i for i in runner.instances if not i.waiting]
+    p = Perception.read(w)
+    assert p.tick == 900 and cap._under_command(ship, p), (p.tick, ship.dyn.u)
     cap.trend = "steady"
     heads = list(ship.groups.get("headsails", []))
     from freesail.evolutions.scripts import gone_spar

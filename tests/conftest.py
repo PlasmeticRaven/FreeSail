@@ -113,6 +113,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_handling_133.py::test_truth_7_820_the_braces_are_manned_before_the_next_sail_and_she_wears_for_her_course",
         "test_handling_133.py::test_truth_7_821_a_wear_refused_at_its_turn_leaves_the_course_held_and_she_is_brought_to_it",
         "test_handling_133.py::test_truth_7_825_heaving_to_stops_the_sail_not_yet_begun_that_she_does_not_lie_to_under",
+        # package 133: the director's acts and the captain's samples, run to eight bells (two
+        # hours where it was one: the captain's only sample in the hour was for her sails
+        # lifting, which the watch's bracing for the course ends; 13 s where it was 8)
+        "test_director.py::test_the_directors_words_and_acts_reach_no_station_and_no_play_log_and_the_effects_do",
         # package 76 (item 8): the flags read by the lookout and the private signals in
         # succession, each a quarter of an hour sailed (7 to 13 s on four loaded cores)
         "test_flags.py::test_the_lookout_reads_the_pendant_and_the_broad_pendant_at_the_colours_range",

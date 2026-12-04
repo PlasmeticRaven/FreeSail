@@ -20290,9 +20290,15 @@ def test_truth_7_621_the_officer_does_not_send_the_same_thing_down_twice_within_
     # item 2: four sails sighted "on the larboard bow" in an hour, the base sending four
     # reports and the gathering by words one): below from the start, every sail the lookout
     # hails by day is sent down, a minute's sails alike as the lookout says them
+    # 12,000 s, twelve minutes' sails hailed, one of them of two sail together. Old: 9,000 s,
+    # twelve also, two of them of two sail. Package 133 (the braces manned before sail not yet
+    # begun, carried fault 29): the game's own captain beats the cutter out of Falmouth by a
+    # different run of tacks, is kept full and by at 5,100 s to claw off the Old Wall ("there is
+    # no room to wear": the game's rule, as it was) and is on the leg E by N at 8,700 s where he
+    # was at 4,229 s; in 9,000 s her lookout has hailed the pilot's cutter alone.
     w = _harbour_game("data/scenarios/dispatches-falmouth.yaml")
     _said(w, "go below")
-    w.run(9000)
+    w.run(12000)
     hailed: dict[int, int] = {}
     for e in w.log:
         if e.kind == "lookout.sighting" and str(e.data.get("id", "")).startswith("sail:"):
@@ -24148,6 +24154,19 @@ def _idle_125(world, limit: int) -> None:
             world.submit("trim sails")
 
 
+def _until_her_plain_sail_is_set(world, limit: int = 1800) -> int:
+    """Run her on, trimmed every two minutes as `settle` trims her, while a sail of hers is still
+    being set; the seconds it took, none where her sail was all set when the fixture ended."""
+    runner = world.ship.extra.get("evolutions")
+    for i in range(limit):
+        if not any(inst.evo.verb == "set" for inst in getattr(runner, "instances", None) or ()):
+            return i
+        if i % 120 == 0:
+            world.submit("trim sails")
+        world.tick()
+    return limit
+
+
 def _fleet_tack(world, made: bool, band) -> None:
     world.submit("tack ship")
     done, seconds = until(world, TACK_ENDS, 900)
@@ -24186,6 +24205,7 @@ def test_truth_7_761_the_fleet_goes_about_under_plain_sail(ship, wind_kn, headin
     if isinstance(band, dict):  # a band by heading (the corvette's 15 knots)
         band = band[heading]
     world = close_hauled_on_starboard(f"data/ships/{ship}.yaml", knots_=wind_kn, heading=heading)
+    _until_her_plain_sail_is_set(world)
     _fleet_tack(world, heading in made, band)
 
 
@@ -24489,10 +24509,23 @@ def test_truth_7_769_a_loaded_jib_her_helm_can_do_without_is_taken_in():
     in thirty knots has her jib loaded to 0.89 of its rating, and taken in she would want four
     degrees and a half of helm, an eighth of her rudder's travel, under `HELM_IN_HAND_SHARE` of
     it: **`shorten sail` takes it in**, the order waiting for hands behind the topgallant and the
-    reef ("Not hands enough on deck to take in the jib"), and says nothing of keeping it."""
+    reef ("Not hands enough on deck to take in the jib"), and says nothing of keeping it.
+
+    Package 133 (carried faults 27, 29, 31; 29a): the braces of `trim sails` go before the jib's
+    set, not begun, so her jib is set at 4,726 s, after the settle's end (4,660 s), where on the
+    trunk it was set at 3,629 s and trimmed at 4,556 s. So this one test runs her work in hand
+    to its end as the settle does (at most 600 s; done at 4,784 s) and a minute more, and her
+    jib is set and drawing as before. Measured: loaded to 0.909 of its rating (0.893 on the
+    trunk), 2.93 degrees of helm without it (3.73 on the trunk), the shorten sail's lines the
+    trunk's."""
     from freesail.orders import storm
 
     world = _settled_as_the_gate("bilander", 30.0, 292.5)
+    for _ in range(600):
+        if not world.ship.extra["evolutions"].instances:
+            break
+        world.tick()
+    world.run(60)
     jib = world.ship.sails["jib"]
     assert 0.75 <= jib.load_kn / jib.effective_cloth_rating_kn < 1.0
     wanted = math.degrees(storm.helm_without(world.ship, [jib]))

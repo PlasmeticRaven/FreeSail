@@ -668,13 +668,23 @@ FROM_THE_GEAR = [
 
 def _set_once(w, name: str, sid: str) -> tuple[int, list, bool, int]:
     """Set the sail now; the ticks it took, the log since, whether its hands were taken
-    as for work aloft, and how many of them go aloft by their rating."""
+    as for work aloft, and how many of them go aloft by their rating.
+
+    The ticks are counted to the tick the sail is set, read from the sail, and the runner
+    then run idle (package 133, carried fault 27: a square sail set while a course is
+    steered, the watch braces her yards for it after, 56 s of work that is no part of the
+    setting. Old, counted to the runner idle: the fore topsail from furled 333, from the gear
+    247. New, counted so: 389 and 247; counted to the sail set: 333 and 247, as they were)."""
     runner = runner_of(w)
     n0 = len(w.log)
     w.submit(f"set the {name}")
     inst = next(i for i in runner.instances if i.subject_id == sid)
     aloft = runner._aloft(inst)
-    t = tick_until_idle(w)
+    t = 0
+    while w.ship.sails[sid].state is not SailState.SET and t < 3000:
+        w.tick()
+        t += 1
+    tick_until_idle(w)
     return t, log_after(w, n0), aloft, inst.evo.id
 
 

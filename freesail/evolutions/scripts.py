@@ -8210,6 +8210,9 @@ def sail_order_to_pay_off(ship: Ship, ordered: Iterable[str] = ()) -> tuple[set[
 # (a knot: the lead's ruling of 2026-12-04 on carried fault 27, the figure `gathering_way` uses).
 BRACE_FOR_COURSE_RAD = POINT
 GETTING_UNDER_WAY_KN = 1.0
+# The mark, in `ship.extra`, that her braces have been worked since her yards stood square as
+# rigged: set by the runner as a brace, or a scripted manoeuvre that holds a yard, begins.
+YARDS_WORKED = "yards_worked"
 
 
 def brace_for_the_course(ship: Ship, runner: Any) -> None:
@@ -8228,12 +8231,19 @@ def brace_for_the_course(ship: Ship, runner: Any) -> None:
     the yards and stand out to sea, making sail as required"; Lever (1827 printing), "Casting",
     p. 110.
 
-    Only getting under way: while no order has braced her yards since they stood square, or
-    she has under a knot of way (`GETTING_UNDER_WAY_KN`). A ship under way with her yards
-    braced by an order is her captain's to trim, as she was. Not kept full and by (the helm
-    braces up for itself, `_brace_up_for_the_helm`); not with a manoeuvre, a getting under way
-    or a brace in hand or waiting; not lying to, at anchor or aground; and never a hull with a
-    whole lateen. Done where a lower yard stands more than a point from the course's trim."""
+    Only getting under way: while her braces have not been worked since her yards stood square
+    as rigged (`YARDS_WORKED`, which the runner marks as a brace or a manoeuvre that takes her
+    yards begins), or while she has under a knot of way (`GETTING_UNDER_WAY_KN`) with her head
+    far enough from the wind to fill. A ship under way with her yards braced by an order is
+    her captain's to trim, as she was; and a ship lying in irons with yards a manoeuvre has
+    placed (squared to pay her off when she missed stays) is left to them: braced again for
+    the course there, the sixty-four lay in irons four minutes where she had paid off in one.
+    Only for a course she can lie (`close_hauled_true_angle`, a degree allowed): steered in the
+    wind's eye she is not braced "for" it, to be taken aback by turns; she is as she was. Not
+    kept full and by (the helm braces up for itself, `_brace_up_for_the_helm`); not with a
+    manoeuvre, a getting under way or a brace in hand or waiting; not lying to, at anchor or
+    aground; and never a hull with a whole lateen. Done where a lower yard stands more than a
+    point from the course's trim."""
     from freesail.orders import verbs  # local import: the orders read the scripts
 
     dyn = ship.dyn
@@ -8247,12 +8257,20 @@ def brace_for_the_course(ship: Ship, runner: Any) -> None:
     for inst in getattr(runner, "instances", None) or ():
         if inst.evo.id in HELM_MANOEUVRES or inst.evo.id in ("box_off", "brace", "get_under_way"):
             return
-    yards = working_yards(ship)
-    square_as_rigged = all(y.brace_angle == 0.0 for y in yards)
-    if not square_as_rigged and dyn.speed >= units.knots_to_ms(GETTING_UNDER_WAY_KN):
+    from freesail.orders.prompt import world_of  # local import: the orders read the scripts
+
+    wind = getattr(world_of(ship), "wind", None)
+    if wind is None or dyn.apparent_wind_speed < 0.5:
         return
-    if dyn.apparent_wind_speed < 0.5:
-        return
+    wind_from = float(wind.direction_from)
+    closest = close_hauled_true_angle(ship) - units.deg_to_rad(1.0)
+    if abs(units.wrap_pi(dyn.target_heading - wind_from)) < closest:
+        return  # a course she cannot lie
+    if ship.extra.get(YARDS_WORKED):
+        if dyn.speed >= units.knots_to_ms(GETTING_UNDER_WAY_KN):
+            return  # under way, her yards braced by an order: her captain's to trim
+        if abs(units.wrap_pi(dyn.heading - wind_from)) < closest:
+            return  # in irons, her yards as a manoeuvre left them
     wanted = verbs.yards_wanted_for_the_course(ship)
     if not wanted or all(
         abs(angle - ship.spars[yid].brace_angle) <= BRACE_FOR_COURSE_RAD

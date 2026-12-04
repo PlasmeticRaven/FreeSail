@@ -4283,7 +4283,11 @@ def test_a_sheet_eased_outside_a_cast_is_the_holding_sheet_today_and_the_lee_on_
     The cutter hove to (no cast: today's ships have none), her fore staysail aback on its larboard
     sheet. Old, the trunk's answer word for word, the lee sheet's state: "Order not carried out
     ('ease the foresail sheet'): The starboard fore staysail sheet is already eased right off."
-    New: the larboard sheet is eased and she is aback still.
+    New: the larboard sheet is eased and she is aback still. The cutter is run three seconds
+    past the order: her heave-to now waits two for the braces the watch gave her yards for the
+    course steered (carried fault 27: "'Heave to' will follow 'brace the topgallant yard'"), and
+    her staysail is hauled to windward when it begins; on the trunk it began at the order, and
+    the trunk's answer above is the same three seconds on.
 
     The tartane probe hove to by night (`_hove_to_by_night`, a metre of balance, 3.5 kn; no cast
     in hand), her fore staysail held by its starboard sheet, the larboard let go: refused with
@@ -4291,6 +4295,9 @@ def test_a_sheet_eased_outside_a_cast_is_the_holding_sheet_today_and_the_lee_on_
     from tests.test_bellerophon import _hove_to_off_the_lizard
 
     world = _hove_to_off_the_lizard("data/ships/cutter.yaml")
+    world.run(3)
+    sheets = {ln.side: ln.state for ln in world.ship.sheets_of(world.ship.sails["fore.staysail"])}
+    assert sheets == {"larboard": LineState.BELAYED, "starboard": LineState.FREE}
     settled = replay.checkpoint_bytes(world)
     for words in ("ease the foresail sheet", "check the foresail sheet"):
         world = _from(settled)

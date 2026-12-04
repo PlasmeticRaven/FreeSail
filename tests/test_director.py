@@ -622,7 +622,13 @@ def test_the_directors_words_and_acts_reach_no_station_and_no_play_log_and_the_e
     w = directed()
     ch = seat_captain(w)
     dh = seat_director(w, director_above_the_game([FAR_BRIG, "aboard: a cask found stove"]))
-    w.run(6 * EVERY)
+    # Two hours, to eight bells at noon, when the captain standing by is sampled again and has
+    # the cooper's report in his sample. Old: an hour (6 * EVERY), in which he was sampled at
+    # 409 s only because her sails lifted, her yards standing square for the course steered
+    # ("the yards are not trimmed for this course", a notable line that speaks of danger).
+    # Package 133 (carried fault 27): the watch braces her yards for the course, nothing lifts,
+    # and his next sample is eight bells' (7,200 s).
+    w.run(12 * EVERY)
     # the director spoke and acted
     assert "director.order" in log_kinds(w) and any(e.kind == "note" for e in D.log_of(w).entries)
     assert w.vessels.find("Nancy") is not None

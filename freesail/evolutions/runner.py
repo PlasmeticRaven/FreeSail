@@ -104,6 +104,7 @@ from freesail.evolutions.scripts import (
     HELM_MANOEUVRES,
     LATEEN_ABACK_WAITS_WORDS,
     SCRIPTS,
+    YARDS_WORKED,
     Script,
     _world_of,
     brace_for_the_course,
@@ -121,6 +122,7 @@ from freesail.evolutions.scripts import (
     sail_order_to_pay_off,
     tend_lateen_cast,
     watch_filled_away,
+    working_yards,
 )
 from freesail.ship.graph import Ship
 from freesail.ship.parts import Line, LineState, Part, Sail, SailState, Spar
@@ -289,10 +291,10 @@ COMING_TO = ("heave_to", "lie_a_try")
 BOX_BEHIND_COMING_TO = "box_behind_coming_to"
 # The work she needs in order to answer her helm, given hands before the setting of sail that has
 # not begun (`Runner._turn_order`; package 133): her yards braced, a box off, a wear (short round
-# and boxhauling with it), a tack, heaving to and lying a-try. And the work that keeps its place
-# before them: a sail taken in or reefed, by its file's id.
+# and boxhauling with it), a tack and heaving to. And the work that keeps its place before them:
+# a sail taken in or reefed, by its file's id.
 ANSWERS_HER_HELM = frozenset(
-    {"brace", "box_off", "wear", "wear_short_round", "boxhaul", "tack", "heave_to", "lie_a_try"}
+    {"brace", "box_off", "wear", "wear_short_round", "boxhaul", "tack", "heave_to"}
 )
 KEEPS_ITS_PLACE = ("take_in_", "reef_")
 SET_VERB = "set"
@@ -581,6 +583,12 @@ class Runner:
             self.instances.append(inst)
             handed = [b for b in blockers if b.params.get(HANDED_ON)]
             first = (handed or blockers)[0]
+            if evo.id == "heave_to" and not handed:
+                # a heave-to behind a manoeuvre and behind the sail it waits to see set
+                # (`HeaveToScript._awaited`) names the manoeuvre, which belays that setting
+                # as it begins (package 133: "will follow 'set the main topsail', which the
+                # hands are still at" was said on the tick a wear took them off it)
+                first = next((b for b in blockers if b.evo.verb != SET_VERB), first)
             mine, theirs = self._describe(inst), self._describe(first)
             # the same work behind the same work (a second brace of a yard being braced, a sail
             # set again): "the same work", where naming it twice told nothing apart
@@ -1278,6 +1286,13 @@ class Runner:
         inst.waiting = False
         inst.waiting_for = None
         inst.step_index = -1
+        if not ship.extra.get(YARDS_WORKED) and (
+            inst.evo.id == "brace"
+            or (inst.script is not None and any(y.id in inst.holds for y in working_yards(ship)))
+        ):
+            # her braces are worked from here on: the watch's bracing for a course steered is
+            # for yards square as rigged (`scripts.brace_for_the_course`; package 133)
+            ship.extra[YARDS_WORKED] = True
         if inst.script is not None:
             inst.script.begin(self._format_context(inst))
             self._note(ship, inst, inst.evo.on_start)
@@ -1442,14 +1457,15 @@ class Runner:
     def _turn_order(self, ship: Ship) -> list[Instance]:
         """The instances in the order their turn is tried: as they were ordered, but that work
         she needs in order to answer her helm (`ANSWERS_HER_HELM`: her yards braced, a box off, a
-        wear, a tack, heaving to, lying a-try), and the taking in or reefing of a sail
-        (`KEEPS_ITS_PLACE`), waiting, is tried before the setting of sail that has not begun,
-        whoever ordered either (package 133; the lead's ruling of 2026-12-04 on carried faults
-        27, 29 and 31): moved to stand just before the earliest such set that was ordered before
-        it, and among themselves in the order they were ordered, so that a take in keeps its
-        place before a brace ordered after it. Nothing begun is dropped or held for it: it is
-        only which waiting work the next free hands go to. Work that shares a part still waits
-        for what was ordered before it (`_start_waiting`'s `busy`, by the order's number).
+        wear, a tack, heaving to), waiting, is tried before the setting of sail that has not
+        begun, whoever ordered either (package 133; the lead's ruling of 2026-12-04 on carried
+        faults 27, 29 and 31): moved to stand just before the earliest such set that was ordered
+        before it, and among themselves in the order they were ordered. It never passes the
+        taking in or the reefing of a sail ordered before it (`KEEPS_ITS_PLACE`): that keeps its
+        place, and the helm's work then stands just after the last such, before the sail not
+        begun that was ordered after that. Nothing begun is dropped or held for it: it is only
+        which waiting work the next free hands go to. Work that shares a part still waits for
+        what was ordered before it (`_start_waiting`'s `busy`, by the order's number).
 
         Before, the turn was the order's number alone: with a small watch the braces of `brace
         sharp up` or `trim sails`, and those the helm orders for itself, waited for hands behind
@@ -1458,6 +1474,11 @@ class Runner:
         set to give her way and her yards are braced that she may use it: Luce 1884, ch. XXII,
         pp. 381-382, has the braces tended as the topsails are hoisted and the rest of the sail
         made when she is trimmed and standing on.
+
+        A take in or a reef is not itself moved before sail not begun, and lying a-try is not
+        moved at all: the bilander's captain in a gale, his reefs of the fore topsail tried
+        before her main topsail's setting, had it begun two hours and twenty minutes on, and his
+        `lie a-try`, tried before it, was twice refused for want of the topsail she lies under.
 
         A hull with a whole lateen is left as she was: her turns are her own rules'."""
         by_order = sorted(self.instances, key=lambda i: i.order)
@@ -1472,22 +1493,27 @@ class Runner:
         if not unbegun:
             return by_order
         first = min(unbegun)
+        kept = sorted(
+            i.order
+            for i in by_order
+            if i.waiting
+            and not i.paused
+            and i.order > first
+            and i.evo.id.startswith(KEEPS_ITS_PLACE)
+            and isinstance(i.subject, Sail)
+        )
 
-        def turn(i: Instance) -> tuple[float, float]:
-            ahead = (
-                i.waiting
-                and not i.paused
-                and i.order > first
-                and (
-                    i.evo.id in ANSWERS_HER_HELM
-                    or (i.evo.id.startswith(KEEPS_ITS_PLACE) and isinstance(i.subject, Sail))
-                )
-            )
-            if ahead:
-                return (first - 0.5, i.order)
-            if i.waiting and not i.paused and i.evo.verb == SET_VERB and i.subject_id in heads:
-                return (first - 0.25, i.order)
-            return (i.order, i.order)
+        def turn(i: Instance) -> tuple[float, int, float]:
+            if not i.waiting or i.paused:
+                return (i.order, 0, i.order)
+            if i.order > first and i.evo.id in ANSWERS_HER_HELM:
+                before = [k for k in kept if k < i.order]
+                if before:
+                    return (before[-1], 1, i.order)  # just after the last take in before it
+                return (first - 0.5, 0, i.order)
+            if i.evo.verb == SET_VERB and i.subject_id in heads:
+                return (first - 0.25, 0, i.order)
+            return (i.order, 0, i.order)
 
         return sorted(by_order, key=turn)
 

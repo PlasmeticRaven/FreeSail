@@ -652,7 +652,13 @@ def test_set_the_treou_with_her_great_lateen_set_takes_the_lateen_in_first(tmp_p
     Forfait p. 121), and says so at the order, the tréou's set waiting behind it; then sets the
     tréou, flying. Then `set the mainsail` takes the tréou in first, sent down with its yard,
     and sets the great lateen. She never stands under both. Old: each set as ordered, the other
-    left standing, both set together on her one mast."""
+    left standing, both set together on her one mast.
+
+    Package 133 (carried fault 27, 27a): the probe's lateens carry no `dipping`, so she is no
+    whole-lateen hull (`scripts.has_whole_lateen` False), and as her topsail is set at 797 s the
+    watch braces her topsail and tréou yards for the course steered; before, they stood square
+    52 degrees off the wind and her topsail and tréou were taken aback. Measured, the tréou's
+    take-in at +108 s (107 on the trunk) and the mainsail set at +156 s (154 on the trunk)."""
     world = _her_treou_world(tmp_path)
     world.submit("set plain sail")
     world.run(600)
@@ -676,8 +682,8 @@ def test_set_the_treou_with_her_great_lateen_set_takes_the_lateen_in_first(tmp_p
             "The main treou taken in first, for the mainsail does not stand with it on her mast; "
             "the mainsail is set when it is in.",
         ),
-        (107, "sail.taken_in", "Took in the main treou; sent down on deck with its yard."),
-        (154, "sail.set", "Set the mainsail."),
+        (108, "sail.taken_in", "Took in the main treou; sent down on deck with its yard."),
+        (156, "sail.set", "Set the mainsail."),
     ]
     assert both == 0
     sails = world.ship.sails
@@ -690,7 +696,13 @@ def test_set_the_treou_with_her_great_lateen_set_takes_the_lateen_in_first(tmp_p
 def test_a_treou_going_up_is_belayed_by_set_the_mainsail_and_nothing_waits(tmp_path):
     """The tréou crossed, its set given and its hands still aloft to loose it 200 s on:
     `set the mainsail` countermands it (`_countermand_the_set`), the tréou left furled and said
-    so, and nothing to take in, the great lateen set at once."""
+    so, and nothing to take in, the great lateen set at once.
+
+    Package 133 (carried fault 27, 27a): the probe has no whole lateen in the engine's sense
+    (no `dipping`), so as her topsail is set at 797 s the watch braces her topsail and tréou
+    yards for the course steered, and six hands go to the mainsail while the rest brace: the
+    mainsail is set at +87 s (+48 s on the trunk, the yards left square and her topsail taken
+    aback)."""
     world = _her_treou_world(tmp_path, flying=False)
     world.submit("set plain sail")
     world.run(600)
@@ -699,7 +711,7 @@ def test_a_treou_going_up_is_belayed_by_set_the_mainsail_and_nothing_waits(tmp_p
     lines, both = _ordered(world, "set the mainsail", 300)
     assert lines == [
         (1, "work.belayed", "Belayed setting the main treou; the main treou left furled."),
-        (48, "sail.set", "Set the mainsail."),
+        (87, "sail.set", "Set the mainsail."),
     ]
     assert both == 0
 
