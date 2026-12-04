@@ -20,3 +20,4 @@ Each run was, from the checkout's root:
   pace"`): it holds the fast tier's tests of that shard too, as the cloud's shard does.
 
 `slow-2of6` was run twice: the container restarted under the first, whose log was set aside.
+- slow-5of6 (2026-12-04): shared the machine for its last ~10 minutes with a short check of the harness (a few files at -n 4), so its wall is a little long.
