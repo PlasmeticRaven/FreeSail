@@ -265,7 +265,8 @@ The runner tries waiting work in the order it was ordered, with these exceptions
 8. **`heave to` waits for the sails she lies to under that are still going up** (her topsails, her jib and fore topmast staysail, her driver: held as parts, so that the wait is the runner's own and says so), and **belays at the order the setting, not begun, of sail she does not lie to under** ("Belayed setting the fore topgallant and the main topgallant: she is to heave to, and it is not wanted to lie to under."). A sail being hoisted at the order is left to its hands (2.3, under 32).
 9. **`lie a-try` belays at the order the setting, not begun, of sail she does not lie a-try under** (every sail but the topsail she lies under, her lying-to staysails and her storm canvas), and says so: "Belayed setting the fore topmast staysail and the jib: she is to lie a-try, and it is not wanted to lie a-try under." Heaving to's rule carried to the one order, by the lead's ruling of 2026-12-04. A sail ordered twice (a scenario's `set plain sail` and the game's captain's) has both its waiting settings belayed; a sail the hands are at is left to them. Neither order belays anything when it is refused.
 10. **The helm orders no turn across the wind's eye of its own judgement while her ordered sail is still making.** This is not the runner's order of turns but the helm's: the runner orders work that has been ordered; it does not say when the helm, judging a course, orders a manoeuvre. Where a course lies across the eye from her head and she has the way, and a setting of a sail of hers is still waiting, in hand or belayed for other work, she is kept full and by on her tack, the course held, and told so ("..., and her sail is still making; she is kept full and by on the starboard tack until it is set and she has the way, then put about for it, or worn if she has not the way to stay"); the course is judged again on the tick her last sail is set. A course that lies by the stern is worn for as on the trunk, sail making or not; the player's own `tack ship` and `wear ship` are the player's. By the lead's rulings of 2026-12-04.
-11. **A hull with a whole lateen is as on the trunk in every one of these:** her turns are the order's number alone.
+11. **After a tack of the helm's own ordering for a course misses stays, she is worn for the course, not put about again** (the package's eleventh fault, 2.3): kept full and by on her tack with the course held, and worn round for it when she has had headway to wear for a minute.
+12. **A hull with a whole lateen is as on the trunk in every one of these:** her turns are the order's number alone.
 
 What an all-hands manoeuvre does when it begins is as it was: it belays (holds, to be taken up again) the step-list work in hand.
 
@@ -304,3 +305,34 @@ One thing the mark does not see: `square the yards` given while they stand squar
 **39 (the four built).** `fire the quarterdeck` and `fire the forecastle` are read as those places' guns; `run out` or `run in` a deck's guns alone is refused in words that say how the order is given ("Her guns are run out together at the one word, every deck's: say 'run out the guns'."); a far man-of-war with no captain answers the hail as a man-of-war and not as a merchant; `trim sails` at the first tick, before the wind has been read, takes a first reading and is carried out. `shut the lower ports` and a deck's guns run in alone are not built (carried).
 
 **43.** The land's refusal names the nearest water's point by the compass point's name.
+
+### 2.3 The eleventh fault: what the helm does after a tack of its own ordering misses stays
+
+Added to the package by the owner's word of 2026-12-04, through the lead ("The recovery is approved and added to package 133."). It was found because the package's own mends moved a missed tack of the trunk's to where a test that is right could see it (the sixty-four's scenario under the game's captain, which asserts that she makes more than three knots at the hour).
+
+**The trunk's aftermath, measured.** The sixty-four settled under all plain sail as the truths settle her, the wind north 10 kn, then `keep her full and by`, one `trim sails`, nothing in hand: her head 296, 64 degrees from the true wind, the wind 50 degrees on her bow, 2.77 kn, her yards 30 to 64 degrees. `steer 070` to the helm: "ENE (70°) lies across the wind's eye from her head; she is put about for it." On the trunk, and on this build before the mend, the same to the second:
+
+| after the order | the trunk (and the build before the mend) | the build |
+|---|---|---|
+| 1 s | "Ready about. Helm's a-lee; ..." | the same |
+| 103 s | "Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; ..." | the same |
+| 155 s | "Squared the yards; she fell off on the starboard tack, to try again or to wear." The helm steers her old head by compass; her yards are left square; her course is let go. | the same line; then "She is kept full and by on the starboard tack; ENE (70°) is held for her still, and she is worn round for it when she has the way.", and the helm's own "brace up for the helm. Braced up for the starboard tack, ..." |
+| 164 s | "Her sails aback; she had no way on to lose." | the same, and no other |
+| 300 s | head 301, 2.6 kn of sternway, yards square | head 326, 1.1 kn of sternway, yards 30 to 70 degrees, the course held |
+| 508 s | | "She has way on her now: ENE (70°) lies across the wind's eye from her head; she has not way enough to stay, and is worn round for it. Stations for wearing ship." |
+| 587 s | "Her sails lifting, the wind 88° on the starboard bow: the yards are not trimmed for this course; ..." | |
+| 600 s | head 262, 2.4 kn | head 229, wearing, 3.1 kn |
+| 668 s | "Taken aback: the sails pressed against the masts and she lost her way." | |
+| 900 s | head 263, 1.0 kn | head 075, 2.5 kn, on the larboard tack |
+| 979 s | | "Wore ship; braced sharp up on the larboard tack, heading ENE (70°), the course ordered." |
+| 1,200 s | head 258, 1.4 kn | head 070, 3.56 kn |
+| 1,237 s | lifting again | |
+| 1,500 s | head 260, 100 degrees from the wind, 1.16 kn, on her old tack, her yards square, her course gone | head 070, 3.60 kn, on her course |
+
+**The mend** (`navigation.course_tack_missed`, called by the runner as the tack ends; `keep_course_pending`). When a tack that the helm ordered for a course ends in missed stays, at the line "she fell off on the ... tack": she is kept full and by on the tack she is on, which brings in the helm's own old rules (it braces her up for that tack; it boxes her off if she lies two minutes in irons going astern); the course is held and said; and when she has had headway over the helm's old least to wear (half a metre a second) for a minute, she is worn round for the course. She is never put about a second time for it. A ship that cannot gather that way stays kept full and by with her course held, said once. The player's own `tack ship` carries no course and is left as it was; nothing on a hull with a whole lateen, at anchor or aground. After Luce 1884, ch. XXIV, on a ship that misses stays (box her off, fill on the old tack, gather way, wear).
+
+**Not in it, and the lead's to carry:** the helm's judging two knots (three for a held course) way enough to stay whatever the ship and the wind, which is why she is put about there at all; and the game's captain not setting again the sail he took in to pay her off.
+
+**The sixty-four's hour in her scenario** (`tests/test_indefatigable.py`, the test untouched): on the trunk put about at 301 s with her sail still going up, missed stays 387 s, then south on the starboard tack, away from her course W by N, for the hour; 3.47 kn at the hour, in stays. On the build: held at 300 s while her sail is making (2.1, item 10), tacked at 647 s on to the larboard tack, the tack nearer her course; put about for her captain's chase at 2,101 s with every sail set, missed stays 2,201 s, fell off and her course held 2,253 s, aback once, worn for it (the wear begun 2,576 s, "Wore ship; braced for the course ordered on the starboard tack, heading SSW (202°)." 3,029 s), and at the hour 4.49 kn on SSW, her chase's course.
+
+Truth 7-821 b (the helm's tack and the player's own, from the lie above).
