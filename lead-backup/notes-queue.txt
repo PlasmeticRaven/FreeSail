@@ -352,3 +352,7 @@ THE ENGINE's b6a1e93a MERGED at e3fa84f1 (tip b79a3790); record + nudge 153 at d
 - 133 told the engine has joined (trig_0137HocEtDZF6NSEtSZEV2QP fired).
 - Check-in armed for 16:58 (trig_01GAHwPToEVjMGvPDQmdVZ5s); its text is stale on the engine: it has MERGED.
 - WHEN THE TARTANE REPORTS: stage on the trunk in $S/wtall3, claude/trial, fresh worktrees, cloud run, a reader (afc3a54c knows her road: resume it, or a fresh Opus one for an eye not anchored: PREFER FRESH for a new ship, with the old one's probes offered as data), and MY PLAYTEST (a) on her staged tree: TELL THE OWNER BEFORE I PLAY.
+
+== 2026-12-04 16:40 UTC ==
+The ships session has read nudge 153 and relayed it: the engine has its tests-only list; the tartane will merge claude/pkg-90 at b66ec807 (= the trunk de4f6d0c, clean, gen 20/20), add her stems to JOINED, run her road against the four, and report ONCE. The ships session will offer the owner a live look at her in the browser once her hash is staged (as with the Diana and the Concepción): theirs to offer, the owner's to take.
+Push check 1627 (47378187427): both fast-tier jobs running at 16:40.
