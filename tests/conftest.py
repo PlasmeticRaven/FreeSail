@@ -1009,7 +1009,10 @@ def _is_slow(item: pytest.Item) -> bool:
 def _module_fixture_keys(item: pytest.Item) -> list[str]:
     """The module-scoped fixtures defined in the test's own module that it uses, each
     with its parameter's index when the fixture is parametrised (each parameter is a
-    fixture built of its own)."""
+    fixture built of its own), as "file::fixture#1": never "fixture[1]", since xdist
+    reads a test's group only where no "]" follows its "@" (xdist/scheduler/loadgroup.py,
+    `_split_scope`), and a group's name ending in "]" left its tests split over the
+    workers (package 128, step 2)."""
     info = getattr(item, "_fixtureinfo", None)
     if info is None:
         return []
@@ -1025,7 +1028,7 @@ def _module_fixture_keys(item: pytest.Item) -> list[str]:
             continue
         key = f"{item.path.name}::{name}"
         if callspec is not None and name in callspec.indices:
-            key += f"[{callspec.indices[name]}]"
+            key += f"#{callspec.indices[name]}"
         keys.append(key)
     return keys
 
