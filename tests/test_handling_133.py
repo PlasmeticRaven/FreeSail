@@ -968,6 +968,38 @@ def test_truth_7_820_b_a_vessel_of_one_mast_is_not_held_for_her_square_topsail()
     assert not [i for i in runner.instances if i.evo.id in ("tack", "wear")]
 
 
+def test_truth_7_821_b_a_ship_brought_to_while_the_helms_tack_fails_is_left_to_that_order(
+    sixty_four_by_the_wind,
+):
+    """Found by the kept-jib hour of the razee under the game's captain, who brought her to as
+    her tack for his course was missing stays: the helm's `keep her full and by` at the fall
+    off was refused in the middle of a tick ("She is hove to; fill away before giving her a
+    course.") and the refusal stopped the game. A ship hove to or heaving to is given no course
+    by the helm, so the mend leaves her to the order that has her: `heave to` given seven
+    seconds after "Missed stays" waits for the tack, as it did; at the fall off nothing is
+    held for her and nothing said of a wear; the heave-to begins that second and she is hove
+    to (505 s after `steer 070`)."""
+    from freesail.core import replay
+
+    w = replay.trial_copy(sixty_four_by_the_wind)
+    t0 = w.clock.tick
+    assert "she is put about for it" in w.submit("steer 070").text
+    w.run(110)
+    assert [e.tick - t0 for e in _kinds(w, "ship.missed_stays")] == [103]
+    assert w.submit("heave to").kind == "order.accepted"
+    runner = w.ship.extra["evolutions"]
+    heave = next(i for i in runner.instances if i.evo.id == "heave_to")
+    assert heave.waiting
+    w.run(60)  # the fall off at +155: it raised here before the mend
+    assert [e.tick - t0 for e in _kinds(w, "ship.fell_off")] == [155]
+    assert not heave.waiting and "course_pending" not in w.ship.extra
+    w.run(600)
+    assert not _kinds(w, "helm.course_held", "helm.course_given", "ship.wore")
+    hove = [e.tick - t0 for e in _kinds(w, "ship.hove_to")]
+    assert len(hove) == 1 and 495 <= hove[0] <= 515, hove  # 505
+    assert "hove_to" in w.ship.extra
+
+
 def test_truth_7_820_b_and_7_821_b_a_lugger_is_neither_held_for_her_sail_nor_worn_after_a_miss():
     """A lugger is out of both rules, by measure (`scripts.sail_still_making`,
     `navigation.course_tack_missed`): she goes about, and round by the stern, by dipping her

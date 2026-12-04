@@ -856,7 +856,19 @@ def course_tack_missed(ship: Any, params: dict[str, Any]) -> None:
     tackle = extra.get("ground_tackle")
     if extra.get("aground") or (tackle is not None and tackle.at_anchor()):
         return
-    handle(ship, "keep her full and by")  # the helm's order clears any course held before it
+    from freesail.orders.verbs import lying_to
+
+    if lying_to(ship):
+        # hove to, or heaving to: an order given while the tack was failing (her captain's
+        # for the weather, a player's) has her now, and the helm gives a ship lying to no
+        # course. Before this line the helm's order here was refused in the middle of a tick
+        # and the refusal stopped the game (the razee of the kept-jib hours, her captain
+        # bringing her to as her tack missed).
+        return
+    try:
+        handle(ship, "keep her full and by")  # clears any course held before it
+    except OrderError:
+        return  # the helm will not take it as she lies: nothing is held, as before the mend
     extra[COURSE_PENDING] = {
         "course_deg": float(course_deg),
         "helm_order": bool(params.get(COURSE_HELM_ORDER)),
