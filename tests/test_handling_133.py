@@ -920,3 +920,49 @@ def test_truth_7_826_one_topsail_forward_and_no_after_sail_is_refused_naming_wha
     w.run(5)
     assert w.ship.parts["fore.topsail.yard"].brace_angle == yard
     assert "hove_to" not in w.ship.extra and not w.ship.extra["evolutions"].instances
+
+
+# -- 7-829: a boat under her one lug is got under way under it --------------------------------
+
+
+@pytest.mark.parametrize("boat", BOATS)
+def test_truth_7_829_a_boat_at_her_grapnel_gets_under_way_under_her_lug_and_ends_under_sail(boat):
+    """Each of the five boats, brought up to her grapnel in Carrick Road in a south-westerly of
+    8 kn and got under way again: her lug is hoisted as the grapnel comes aweigh, its sheet
+    eased till she has paid off and then hauled aft, and when she is under way her lug is set
+    and belayed and she has more than a knot of headway (the launch 2.5 kn); no line from the
+    order on names a jib or a main sheet, of which she has neither, and she is said to be under
+    way "under the lug". Before, by the fore-and-after's words: "Man the jib halliards!", "hoist
+    away the jib, its sheet to windward!", "draw the jib, haul aft the main sheet", "under way
+    ... under the jib", and at the end no sail set."""
+    sc = Scenario(
+        start_time=datetime(1805, 6, 10, 10, 0),
+        wind_from_deg=225.0,
+        wind_speed_kn=8.0,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=335.0,
+        ship_speed_kn=2.0,
+        position={"lat_deg": 50.152, "lon_deg": -5.040},
+        chart="channel-west",
+    )
+    w = make_world(7, boat, sc)
+    assert [s.id for s in w.ship.sails.values()] == ["lug"]  # her one sail
+    w.submit("set the lug")
+    w.run(60)
+    w.submit("come to an anchor")
+    w.run(1200)
+    assert not w.ship.sails["lug"].is_set
+    given = w.clock.tick
+    w.submit("get under way")
+    w.run(1100)
+    lines = [e.text for e in w.log if e.tick > given]
+    assert not [t for t in lines if "jib" in t or "main sheet" in t], lines
+    assert any(t.startswith("Hoist away the lug, its sheet eased off!") for t in lines), lines
+    assert any(t.endswith("haul aft the lug sheet.") for t in lines), lines
+    under_way = [e for e in w.log if e.tick > given and e.kind == "ship.under_way"]
+    assert len(under_way) == 1 and ", under the lug; " in under_way[0].text, under_way
+    lug = w.ship.sails["lug"]
+    assert lug.is_set and not lug.backed
+    assert [ln.state.value for ln in w.ship.sheets_of(lug)] == ["belayed"]
+    assert _headway_kn(w) > 1.0, _headway_kn(w)

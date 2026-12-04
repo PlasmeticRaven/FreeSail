@@ -10650,6 +10650,26 @@ def _boom_mainsails(ship: Ship) -> list[Sail]:
     ]
 
 
+def _boat_lug(ship: Ship) -> list[Sail]:
+    """A boat's one standing lug, where that is all she has to get under way under: no head
+    sail bent, no braced yard, no mainsail on a boom, no dipping lug (a lugger is got under way
+    as a lugger). Empty for every other hull. The five ship's boats (package 133, carried fault
+    34): got under way from the grapnel by the fore-and-after's road, each was told to man and
+    hoist and draw a jib she has not, to haul aft a main sheet she has not, was said to be
+    "under way ... under the jib", and was left with no sail set."""
+    if _head_sails_all(ship) or working_yards(ship) or _boom_mainsails(ship) or _lugs_all(ship):
+        return []
+    lugs = [
+        sl
+        for sl in ship.sails.values()
+        if sl.cls == "lug"
+        and not sl.dipping
+        and not sl.wrecked
+        and sl.state is not SailState.UNBENT
+    ]
+    return lugs if len(lugs) == 1 and not has_whole_lateen(ship) else []
+
+
 def _head_sails_all(ship: Ship) -> list[Sail]:
     """The jibs and fore staysails that are bent, set or not: the jib-headed sails
     forward of the foremost mast with sheets, inboard first."""
@@ -10958,6 +10978,16 @@ class GetUnderWayScript(_AnchorScript):
         self.sails_words = (
             "under " + " and ".join(names + ["the jib"]) if names else "under the jib"
         )
+        boat_lug = _boat_lug(ship)
+        if boat_lug:
+            # a boat under her one lug (package 133, carried fault 34): her lug made ready on
+            # deck, and she is got under way under it
+            self.sails_words = f"under {names_of_sails(ship, boat_lug)}"
+            self.note(
+                "Stopper the cable. Stations for making sail! Cast off the gaskets of "
+                f"{names_of_sails(ship, boat_lug)}; the halliard manned."
+            )
+            return
         if loosed:
             self.note(
                 "Pawl the capstan; stopper the cable. Stations for loosing sail! Lay aloft, "
@@ -11088,9 +11118,12 @@ class GetUnderWayScript(_AnchorScript):
             if self._heave(dt, factor, up_and_down, "heave_fathoms_per_s"):
                 self.phase = "break_out"
                 self.phase_t = 0.0
+                boat_lug = _boat_lug(ship)
                 self.note(
                     "The cable is up and down. Man the fore lug halliard and the jib halliards!"
                     if self.lugger
+                    else f"The cable is up and down. Man {names_of_sails(ship, boat_lug)} halliard!"
+                    if boat_lug
                     else "The cable is up and down. Man the jib halliards!"
                 )
             return
@@ -11146,6 +11179,20 @@ class GetUnderWayScript(_AnchorScript):
                         f"Hoist away the {part_name(ship, _lugs_all(ship)[0].id)}, to "
                         f"{_lee_name(self.sign)}! Let go the downhauls, hoist away the jib, its "
                         "sheet to windward! Helm a-lee for the stern-board."
+                    )
+                    return
+                boat_lug = _boat_lug(ship)
+                if boat_lug:
+                    # a boat under her one lug: it is hoisted on the lee side of the tack she is
+                    # to cast on with its sheet eased right off, so that it does not hold her
+                    # head up while she drops astern and pays off under her helm; the sheet is
+                    # hauled aft when she has cast (package 133, carried fault 34: before, no
+                    # sail of hers was set at all)
+                    _set_fore_and_aft(ship, boat_lug, self.tack)
+                    ease_off_sheets(ship, boat_lug)
+                    self.note(
+                        f"Hoist away {names_of_sails(ship, boat_lug)}, its sheet eased off! "
+                        "Helm a-lee for the stern-board."
                     )
                     return
                 # her topsail yard laid abox only where she has one: a boat at her grapnel has no
@@ -11228,10 +11275,15 @@ class GetUnderWayScript(_AnchorScript):
                         self.sign = 1.0 if side == "starboard" else -1.0
                     elif self.phase_t >= self.timing_value("cast_give_up_s", 900.0):
                         dyn.target_rudder = 0.0
+                        by_hand = (
+                            "with the helm and her oars"
+                            if _boat_lug(ship)
+                            else "by hand with the jib sheet to windward and the helm"
+                        )
                         self.fail(
                             f"she hangs {_points_off_words(abs(rel))} from the wind and will "
                             f"not cast, {self.anchor.name} aweigh; let go again, or cast her "
-                            "by hand with the jib sheet to windward and the helm"
+                            f"{by_hand}"
                         )
                         return
                 if cast and self.lugger:
@@ -11250,6 +11302,17 @@ class GetUnderWayScript(_AnchorScript):
                     if how.startswith("She would not cast") and lugs:
                         hoist = f", dip {names_of_sails(ship, lugs[:1])} to {lee}{hoist}"
                     self.note(f"{how}; right the helm, draw the jib{hoist}, set the mizen.")
+                    return
+                if cast and _boat_lug(ship):
+                    # a boat under her one lug: its sheet hauled aft for the wind she now has
+                    self.cast_done = True
+                    lug = [sl for sl in _boat_lug(ship) if sl.is_set]
+                    draw_sheets(ship, lug, _lee_name(self.sign), abs(rel))
+                    self._steer_out(wind)
+                    self.phase = "under_way"
+                    self.phase_t = 0.0
+                    sheet = names_of_sails(ship, _boat_lug(ship)).replace("the ", "")
+                    self.note(f"{how}; right the helm, haul aft the {sheet} sheet.")
                     return
                 if cast:
                     self.cast_done = True

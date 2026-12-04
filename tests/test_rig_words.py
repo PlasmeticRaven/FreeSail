@@ -577,15 +577,18 @@ def test_a_boat_at_her_grapnel_squares_and_lays_abox_no_yard():
     got = _lines(world, [("come to an anchor", 1200), ("get under way", 1100)])
     said = [line for _, line in got]
     assert "Brought up. Stations for furling sail." in said
-    assert (
-        "Let go the downhauls, hoist away the jib, its sheet to windward! Helm a-lee for the "
-        "stern-board."
-    ) in said
-    # package 133 (carried fault 34): she has no mainsail on a boom, and is no longer told to haul
-    # aft its sheet (old: "She has paid off; right the helm, draw the jib, haul aft the main
-    # sheet."; the tick the same)
-    assert "She has paid off; right the helm, draw the jib." in said
-    assert not [line for line in said if "main sheet" in line]
+    # package 133 (carried fault 34; the lead's ruling of 2026-12-04): a boat under her one lug is
+    # got under way under it, and the lines say what is done. Old, of a jib and a mainsail she
+    # has not: "Let go the downhauls, hoist away the jib, its sheet to windward! Helm a-lee for
+    # the stern-board.", "She has paid off; right the helm, draw the jib, haul aft the main
+    # sheet." and "Under way on the starboard tack, under the jib; ...", and no sail set at
+    # the end. (Her coming to anchor still hauls down a jib in words: not this fault's.)
+    assert "Hoist away the lug, its sheet eased off! Helm a-lee for the stern-board." in said
+    assert "She has paid off; right the helm, haul aft the lug sheet." in said
+    weighing = said[said.index("Order: get under way.") :]
+    assert not [line for line in weighing if "jib" in line or "main sheet" in line]
+    assert any(line.startswith("Under way on the starboard tack, under the lug") for line in said)
+    assert world.ship.sails["lug"].is_set
     assert any(line.startswith("Under way on the starboard tack") for line in said)
     assert not [line for line in said if BRACES.search(line)]
 
