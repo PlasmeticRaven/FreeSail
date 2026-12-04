@@ -190,6 +190,15 @@ two files against the engine's hash of five, and say the count. `047f694` merges
 her rows join them. On my head none fails: 10,245 tests, 10,236 passed, and fault 38's 43 among
 them. Her slow tier passes, 160.
 
+**The lead's nudges 146 and 147 (§32).** `e0af8c4` merges `…/pkg-90` at c876139e, with the
+engine's list of five. **The ten runs: 10 of 10,** each told `fill away`, which serves. **Item 1 on
+my road:** 14 heave-tos fail with the topsail left aback, each told `wear ship`, which serves each
+and braces it full; item 1's own line is said in none of 576 runs. **But from a broad reach, 112
+degrees off, she is left where no order she is told serves her:** told `wear ship`, which gives up
+in 82 of 102 and is refused in 2, `fill away` refused, while `box her off`, named nowhere, serves
+every case tried. **The engine's to mend before her file joins.** On my head one clock test fails
+under load and passes alone; none else.
+
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
 merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202e3e57, and
@@ -197,7 +206,8 @@ merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202
 `b6c7dac` merges it at eeef8a52, and §26's base is that merge. `f876103` merges it at
 cb5ac42b, and §28's run is on that merge. `5179e5d` merges it at 34a2569a, and §29's run is on
 that merge. `212874a` merges it at 90934a0c, and §30's run is on that merge. `047f694` merges it
-at 23706757, and §31's run is on that merge. Nothing was rebased or forced.
+at 23706757, and §31's run is on that merge. `e0af8c4` merges it at c876139e, and §32's run is on
+that merge. Nothing was rebased or forced.
 
 ## 1. The commits
 
@@ -232,6 +242,8 @@ at 23706757, and §31's run is on that merge. Nothing was rebased or forced.
 | truth 7-687, the bad hand on the successor, and nudge 141's item 2 (§30) | `1a9127660e8efb26f509b09eadd22405ef832030`; `4fd1347e76c64263463d73139f565db0b8ef7c47` | `tests/test_tartane.py`; `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
 | the merge of `…/pkg-90` at 23706757 (§31) | `047f69478ec53ed375e94df977c039a42f919ec9` | none in conflict |
 | her rows in fault 38's tables (§31) | `5728e9efa0d44dab976f39182872ee38ecfe6079` | `tests/test_laid_afloat.py`; `docs/dev/TuningNotes.md` |
+| the merge of `…/pkg-90` at c876139e (§32) | `e0af8c4c270c0ba3d38d1b25026efb5bba747573` | one by meaning: `tests/test_lateen_whole.py` |
+| the ten runs and item 1 on her files, in the notes (§32) | `82da308c7f96151e230ccf38d952edab34503a83` | `docs/dev/TuningNotes.md` |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -3866,3 +3878,201 @@ builder meets the same tables. Whichever of us joins second carries both.
 - fault 38's tables read again when the *Concepción* has joined, for her rows and the
   three-decker's;
 - the rest as §30.8.
+
+## 32. The lead's nudges 146 and 147: the engine's list of five merged, her ten runs on it, and item 1 of its list of three on her files
+
+**Nudge 146** (trunk 51857d2d): the engine's list of five is on the trunk (9a877dd4), on the
+reader's PASS; `…/pkg-90` carries it at c876139e. My report cbe401c5 is read, and agreed:
+whichever of my hash and the *Concepción*'s joins second carries both ships' rows in
+`tests/test_laid_afloat.py`, the rows only.
+- **Now:**
+  1. merge `…/pkg-90` at c876139e;
+  2. make the ten runs on the five, as §31.1 has them, and say the count;
+  3. add item 1 of the engine's new list on her two files: in my road, by night and by day, 6 to
+     35 kn, each watch, how often a heave-to of hers fails with the topsail left aback, what she
+     is told, and whether the order named leaves her topsail to the mast. It tells the engine's
+     builder whether her files reach it.
+- **My hash is reported once,** on a trunk that holds the engine's three (item 1 the mend, items 2
+  and 3 tests), `u-ships` at 21, or 22 if the *Concepción* has joined.
+- **Two clock tests** (`tests/test_replay.py`'s fingerprint on Linux, `tests/test_mcp_server.py`'s
+  continued stand-by on Windows): if either fails once in a whole run of mine, I run it alone and
+  say so.
+
+**In short:**
+- **The ten: 10 of 10.** Each is told the topsail is still to the mast and that `fill away`
+  braces it full; `fill away` is taken and serves each.
+- **Item 1 on my road:** 14 heave-tos of 144 fail, every one with the topsail left aback, every
+  one told `'Wear ship'`; `wear ship` serves all 14 and leaves her topsail to the mast in none.
+  Item 1's own line (`'Full and by'`) is said in none of 576 runs.
+- **Beyond my road, from a broad reach, her files are left where no order she is told serves
+  her (§32.4).** From 112 degrees off, 102 heave-tos of 144 fail with the topsail left aback and
+  are told `'Wear ship'`. In 82 the wear is given up, saying nothing she sets fills her; in 2 it is
+  refused; `fill away` is refused in all 84. `box her off`, named nowhere, serves every one of 22
+  tried. It was so before the five; today's cutter on the same road is served every time. **By
+  nudge 141's rule it is the engine's to mend before her file joins.** Reported, not built round.
+
+**Nudge 147** (trunk 42ed850e), for knowledge: package 133, the handling of today's ships, holds
+a whole lateen out of each of its changes. When it joins, the five boats get under way from the
+grapnel under their standing lug, and the runner gives bracing and a manoeuvre hands first, on
+today's ships alone. None of her tests reads a boat from the grapnel: the word is in none of
+`tests/test_tartane.py`, `tests/test_probes_90.py` and `tests/test_boat_towed.py`.
+
+| What | Commit | Files |
+|---|---|---|
+| the merge of `…/pkg-90` at c876139e | `e0af8c4c270c0ba3d38d1b25026efb5bba747573` | one by meaning: `tests/test_lateen_whole.py` (§32.1) |
+| the ten runs and item 1 on her files, in the notes | `82da308c7f96151e230ccf38d952edab34503a83` | `docs/dev/TuningNotes.md` |
+| this section | the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
+
+### 32.1 The merge
+
+- **What it brings,** against 23706757: 7 files.
+  - The engine's list of five, in `freesail/evolutions/scripts.py`.
+  - Its tests, in `tests/test_lateen_whole.py`.
+  - The engine's report and the lead's documents.
+  - No file of hers.
+- **No conflict by text. One by meaning:** the engine's new guard of a wear given up,
+  `test_a_wear_given_up_by_a_ship_of_today_says_what_it_said`, ranges over `SHIP_FILES`. This
+  branch took that line out when the cast guard moved to `NO_WHOLE_LATEEN` (§26.9).
+  - **Measured:** `scripts.lateen_wear_given_up` adds nothing for any committed file, hers
+    among them, since a hull as loaded has no whole lateen set.
+  - So its claim holds over every committed file. The line is restored where `…/pkg-90` has it,
+    and the guard ranges over every committed file, as written.
+  - I first narrowed it to `NO_WHOLE_LATEEN`, as at §30.1, and took that back on the measure:
+    it would have loosened a guard that holds over all twenty-one.
+- **A slip, mended before the commit:** with the merge staged and uncommitted, I ran `git stash`
+  by mistake; it took the merge and its state. I made the merge again from c876139e, put the one
+  line back, and checked the tree identical to the stash (`git diff stash@{0}`: no line) before
+  dropping it. Nothing else was touched.
+- **The checks on the merge:** ruff is clean; the generator gave all twenty-one files byte for
+  byte; the nine tests the merge adds to `tests/test_lateen_whole.py` pass with `--slow`.
+
+### 32.2 The ten runs, on the five
+
+§31.1's arguments, on §30.4's road and bar, on e0af8c4 (`way146.py`, the road and bar of §30.4's
+`way141.py`, with item 1's readings added):
+
+| Her file, wind, tack, hour, watch | Told | `fill away` | 900 s on |
+|---|---|---|---|
+| the trader, 35 kn: six runs (larboard by night with the starboard watch, by day with both; starboard by night with the starboard watch, by day with both) | "She forereaches at two knots, the wind on the [larboard or starboard] bow: hove to no longer, the topsail still to the mast. 'Fill away' braces it full and fills her. The helm keeps her full and by." | taken; filled away 127 to 166 s after it | close-hauled 67 to 68 degrees off at 8.2 to 8.4 kn, the topsail braced full |
+| the guarda-costa, 35 kn: three runs (larboard by day with the starboard watch; starboard by night with the larboard watch, by day with the starboard) | the same | taken; filled away 65 to 67 s after it | close-hauled at 8.0 to 8.4 kn |
+| the guarda-costa, 30 kn, larboard by night with the larboard watch | the same | taken; filled away at 64 s | close-hauled at 6.6 kn |
+
+**The count: 10 of 10 served.** `fill away` is the order named, so it is the order tried on its
+own as well (§31.1). After it `fill away` is refused, "She is not hove to.", as it should be.
+The other 134 runs on the road have the same lines as on 212874a, heave-to and after, line for
+line.
+
+### 32.3 Item 1 on her road
+
+| Her heave-to on the road (144 runs) | Runs | What she is told | The order named, 900 s on |
+|---|---|---|---|
+| held | 120 | nothing; `fill away` given | served 120 |
+| failed at 600 s, 25 to 35 kn, both files, by night (4) and by day (10) | **14** | every one "Could not heave to: she would not lie to on the [larboard or starboard] tack, the wind on the [larboard or starboard] [bow, beam, or quarter, abaft the beam]; the topsail left aback and the helm amidships. 'Wear ship' fills her on the other tack, and she stands on." | `wear ship` served 14, 66.1 to 67.5 degrees off at 5.2 to 7.3 kn on the other tack; **her topsail to the mast in none** |
+| hove to no longer | 10 | the ten's line (§32.2) | `fill away` served 10; none to the mast |
+
+- **Every failure of hers says the topsail is left aback** (14 of 14), and is told `wear ship`.
+- **Item 1's line** ("..., and she forereaches at N knots. 'Full and by' keeps her on her
+  course.") is said in none of the 144, nor in the 432 of §32.4. On her road her files do not
+  reach it.
+- "Her topsail to the mast" is read as the engine reads it (`scripts._yards_aback_for`): a square
+  sail set on a yard braced for the other tack than the one she is on.
+
+### 32.4 Beyond her road: from a broad reach
+
+The lead asked for my road, and on it the answer is §32.3. To see whether her files reach item 1
+elsewhere, I ran the same road at three more angles off the wind, 56, 90 and 112 degrees, all the
+rest as before: 432 runs.
+
+| Angle off | Held | Failed with the topsail left aback, told 'Wear ship' | Hove to no longer | Served |
+|---|---|---|---|---|
+| 56 | 84 | 43 (15 to 35 kn) | 17, told `fill away` | 144; none to the mast |
+| 90 | 144 | none | none | 120; the other 24 in 6 and 8 kn, close-hauled 67 to 71 degrees off at 1.15 to 1.47 kn, slower close-hauled than her way on the beam that sets the bar |
+| 112 | 42 (6 to 10 kn, and 20) | **102** (8 to 35 kn) | none | **7 in 900 s**: 5 of the 102, 2 of the 42 |
+
+- **From 112 degrees off, the 102:**
+  - every one fails at 600 s; at 900 s, when `wear ship` is given, she lies 76 to 105 degrees off
+    with 1.6 kn of sternway to 0.3 kn of way, the topsail aback in every one;
+  - `wear ship` is refused in 2, in 8 kn ("She has no way on her to wear: 0.4 kn through the
+    water.");
+  - it serves 17 within 1,800 s (5 within 900 s);
+  - in 82 (10 to 35 kn, by night and by day, both files) it is given up at its 900 s: "Could not
+    wear: she would not come round, nor pay off; nothing she sets fills her in this wind, and she
+    lies as she is."; none of them is served;
+  - in those 84, `fill away` is refused: "Order not carried out ('fill away'): She is not hove
+    to.";
+  - 900 s on, her topsail is still to the mast in 71 of the 102.
+- **Tried from the give-up** (22 of the 82: each file, 10 to 35 kn, by night and by day, the
+  larboard tack; each order on its own copy of the world, `replay.trial_copy`, the copy run on
+  with no order matching the world itself, tick for tick):
+
+  | Order | Served |
+  |---|---|
+  | none, `fill away` (refused), `wear ship` again | 0 of 22; the topsail aback in 18 |
+  | `box her off` | **22 of 22** |
+  | `full and by` | 19 of 22 |
+  | `trim sails`, `brace sharp up` | 0 by the bar: she pays off and runs before it at 2.8 to 2.9 kn |
+  | `let draw the jib` | 0 |
+
+  Where the wear is refused (the two in 8 kn): `trim sails` and `brace sharp up` serve; `full and
+  by` and `box her off` make 1.45 kn at 88 degrees off; nothing else.
+- **The 40 held from 112 degrees off and not served** (6 to 10 kn): `fill away` fills her and she
+  gathers way, then lies 67 to 75 degrees off at 0.9 to 1.5 kn through 1,800 s, told "Her sails
+  lifting, ...: keep her away, or she will be taken aback." Under way and slow; not judged further.
+- **Before the five** (on cbe401c): her 288 runs at 90 and 112 degrees have the same lines, heave-to
+  and after, line for line.
+- **Today's cutter** on the same road at 68, 90 and 112 degrees, 216 runs: held hove to in every
+  one, and `fill away` serves every one.
+
+**So:** on her road her files do not reach item 1. From a broad reach (112 degrees off, 10 to
+35 kn, by night and by day, both files) they reach item 1's fault on another road:
+- she is told `wear ship`, which gives up and says nothing she sets fills her;
+- `box her off`, named to her nowhere, serves every case tried, and `full and by` 19 of 22;
+- `fill away` is refused.
+
+**By nudge 141's rule she is left where no order she is told serves her: the engine's to mend
+before her file joins.** I report it and build nothing round it.
+
+### 32.5 The tests
+
+- **The fast tier on e0af8c4,** in §13.3's six chunks, compared test by test with 5728e9e's
+  (§31.4):
+  - **10,254 tests: 10,244 passed, 1 failed, 9 skipped and xfailed.**
+  - No node id left.
+  - 9 came, the engine's, in `tests/test_lateen_whole.py`, and all pass: among them the guard of a
+    wear given up, over every committed file (§32.1).
+  - **The one that failed is a clock test:** truth 7-284 (`tests/test_known_truths.py`), which
+    times the tide's blend against the eleven gauges alone and asks it within a quarter: 0.0113 s
+    against 0.0082 s, on four workers. **Run alone, five times, it passed five times.** The merge
+    touches nothing of the tide. As nudge 146 asks of a test that fails by the clock, I ran it
+    alone and say so.
+  - `tests/test_replay.py`'s fingerprint passed (0.09 s); the MCP server's tests passed.
+  - No other test that passed on 5728e9e fails here.
+- **Truth 7-800's two cases** passed in the last chunk: 14.4 s and 15.1 s (13.6 s and 14.9 s on
+  5728e9e). **Truth 7-778's two cases** passed: 40.6 s and 0.35 s (45.2 s and 0.29 s).
+- **Her slow tier on e0af8c4:** `tests/test_tartane.py` and `tests/test_probes_90.py` whole, and
+  her four anchorage cases, **160 passed**, as §31.4.
+- **The probes of §32.2 to §32.4** ran on e0af8c4, the engine's code as merged; §32.4's runs before
+  the five on cbe401c.
+- **At this step's end, on 82da308** (e0af8c4 and the notes):
+  - `python tools/gen_ships.py <scratch>` gave all twenty-one files byte for byte as committed;
+  - ruff is clean;
+  - every file I touched is LF only;
+  - no line I added to a Python file is over 100 characters;
+  - no added line, and none of this section's commits' messages, names a model or its maker.
+- **For the lead, found in those checks:** a comment of the engine's in
+  `tests/test_lateen_whole.py` (line 5015 here, 4987 on the trunk at 51857d2d, from its 39b6b30)
+  writes her branch's full name, with the maker's name in it, where the files write `…/pkg-90`.
+  It is the engine's line and on the trunk; I have not touched it.
+
+### 32.6 What the owed list keeps, for her hash
+
+§31.5's, with these changes:
+- **done here:** the merge of the engine's list of five; the ten runs, 10 of 10; item 1 on her
+  road;
+- **the state of §32.4,** from a broad reach: the engine's to mend before her file joins, by
+  nudge 141's rule; I build nothing round it;
+- **the engine's list of three** (nudge 146), then merged, and §32.2 to §32.4 run again on it;
+- **the order of joining:** the *Concepción*, the engine's three, then her;
+- `u-ships` at 21, or 22 if the *Concepción* has joined; both ships' rows in
+  `tests/test_laid_afloat.py` with whichever joins second;
+- the rest as §31.5.
