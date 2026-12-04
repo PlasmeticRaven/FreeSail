@@ -4271,20 +4271,48 @@ def test_truth_a_sail_her_cast_held_left_aback_by_an_order_is_said_with_the_orde
         assert not yard_trim.read_sheet(ship, sail).held_to_windward, name
 
 
-def test_a_sheet_eased_on_a_ship_her_cast_does_not_hold_is_picked_as_before():
-    """The lead's nudge 132, item 1: the belayed sheet is picked for `ease` and `check` only on
-    a sail a cast holds. On the cutter hove to (no cast: today's ships have none), the trunk's
-    answers, word for word: the lee sheet's state."""
+def test_a_sheet_eased_outside_a_cast_is_the_holding_sheet_today_and_the_lee_on_a_lateen_hull(
+    tmp_path,
+):
+    """The lead's nudge 132, item 1, re-pinned by package 133 (carried fault 42, the lead's ruling
+    of 2026-12-04): the cast's rule (the belayed sheet for `ease` and `check` on a sail a cast
+    holds) has not spread. Outside a cast a ship of today picks by the general rule, the sheet
+    that holds the sail (`verbs._holding_sheet`), and a hull with a whole lateen by the engine's
+    as it was, the lee sheet.
+
+    The cutter hove to (no cast: today's ships have none), her fore staysail aback on its larboard
+    sheet. Old, the trunk's answer word for word, the lee sheet's state: "Order not carried out
+    ('ease the foresail sheet'): The starboard fore staysail sheet is already eased right off."
+    New: the larboard sheet is eased and she is aback still.
+
+    The tartane probe hove to by night (`_hove_to_by_night`, a metre of balance, 3.5 kn; no cast
+    in hand), her fore staysail held by its starboard sheet, the larboard let go: refused with
+    the larboard sheet's state, on this hash as on the trunk."""
     from tests.test_bellerophon import _hove_to_off_the_lizard
 
     world = _hove_to_off_the_lizard("data/ships/cutter.yaml")
     settled = replay.checkpoint_bytes(world)
     for words in ("ease the foresail sheet", "check the foresail sheet"):
         world = _from(settled)
+        assert not scripts.cast_holds(world.ship, "fore.staysail")
+        reply = world.submit(words)
+        assert (reply.kind, reply.text) == (
+            "line.eased",
+            "Eased the larboard fore staysail sheet; the fore staysail now 47° off the "
+            "centreline; aback.",
+        ), reply.text
+
+    lateen = _hove_to_by_night(tmp_path, 1.0, 3.5)
+    assert not scripts.cast_holds(lateen.ship, "fore.staysail")
+    sheets = {ln.side: ln.state for ln in lateen.ship.sheets_of(lateen.ship.sails["fore.staysail"])}
+    assert sheets == {"starboard": LineState.BELAYED, "larboard": LineState.FREE}
+    settled = replay.checkpoint_bytes(lateen)
+    for words in ("ease the fore staysail sheet", "check the fore staysail sheet"):
+        world = _from(settled)
         reply = world.submit(words)
         assert (reply.kind, reply.text) == (
             "order.rejected",
-            f"Order not carried out ('{words}'): The starboard fore staysail sheet is already "
+            f"Order not carried out ('{words}'): The larboard fore staysail sheet is already "
             "eased right off.",
         ), reply.text
 

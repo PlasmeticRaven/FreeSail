@@ -375,3 +375,88 @@ def test_truth_7_817_a_jib_in_the_gear_is_not_said_to_have_nothing_to_take_in(
         assert not stray, stray
         left = [i.evo.id for i in w.ship.extra["evolutions"].instances if i.subject_id == "jib"]
         assert not left, left
+
+
+# -- 7-828: `ease` and `check` of a sheet said without a side act on the sheet that holds ------
+
+
+def _hove_to_on_larboard(ship: str, knots: float = 15.0):
+    """Close-hauled on the larboard tack under plain sail, trimmed, then hove to fifteen
+    minutes."""
+    w = _open_sea(ship, 60.0, knots, speed_kn=4.0)
+    w.submit("set plain sail")
+    w.submit("brace sharp up on the larboard tack")
+    for i in range(1200):
+        if i >= 400 and i % 120 == 0:
+            w.submit("trim sails")
+        w.tick()
+    w.submit("heave to")
+    w.run(900)
+    assert [e for e in w.log if e.kind == "ship.hove_to"], ship
+    return w
+
+
+def _sheet_states(w, sail_id: str) -> dict:
+    return {
+        ln.side: (ln.state.value, round(ln.hauled, 2))
+        for ln in w.ship.sheets_of(w.ship.sails[sail_id])
+    }
+
+
+@pytest.mark.parametrize(
+    "ship, sail_id, said",
+    [
+        ("data/ships/cutter.yaml", "fore.staysail", "foresail"),
+        ("data/ships/smack.yaml", "fore.staysail", "fore staysail"),
+        ("data/ships/topsail-schooner.yaml", "fore.staysail", "fore staysail"),
+    ],
+)
+def test_truth_7_828_a_sheet_eased_hove_to_is_the_weather_sheet_that_holds_the_sail(
+    ship, sail_id, said
+):
+    """Hove to on the larboard tack a fore-and-after's fore staysail is aback on its larboard
+    (weather) sheet, hauled hard in and belayed, the starboard sheet let go. `ease the ... sheet`
+    said without a side eases the larboard sheet: it is slacker after and the starboard sheet is
+    as it was, read off the lines; the sail is aback still and she is hove to still. Before, the
+    order was refused "The starboard fore staysail sheet is already eased right off." and nothing
+    moved. `check` does the same; and `haul aft` hauls the lee sheet as it did, which is the
+    order that draws her."""
+    from freesail.core import replay
+
+    hove_to = _hove_to_on_larboard(ship)
+    before = _sheet_states(hove_to, sail_id)
+    assert before["larboard"] == ("belayed", 1.0) and before["starboard"][0] == "free", before
+    for verb in ("ease", "check"):
+        w = replay.trial_copy(hove_to)
+        e = w.submit(f"{verb} the {said} sheet")
+        assert e.kind == "line.eased", e.text
+        after = _sheet_states(w, sail_id)
+        assert after["larboard"][0] == "belayed" and after["larboard"][1] < 1.0, after
+        assert after["starboard"] == before["starboard"], after
+        assert w.ship.sails[sail_id].backed
+        w.run(60)
+        assert "hove_to" in w.ship.extra, ship
+    w = replay.trial_copy(hove_to)
+    e = w.submit(f"haul aft the {said} sheet")
+    assert e.kind == "line.hauled", e.text
+    after = _sheet_states(w, sail_id)
+    assert after["starboard"] == ("belayed", 1.0), after
+
+
+def test_truth_7_828_under_way_the_lee_sheet_is_eased_as_it_was():
+    """The cutter close-hauled on the larboard tack and trimmed, not hove to: her fore staysail
+    is held by its starboard (lee) sheet, and `ease the foresail sheet` eases that one."""
+    w = _open_sea("data/ships/cutter.yaml", 60.0, 15.0, speed_kn=4.0)
+    w.submit("set plain sail")
+    w.submit("brace sharp up on the larboard tack")
+    w.run(600)
+    w.submit("trim sails")
+    w.run(120)
+    before = _sheet_states(w, "fore.staysail")
+    assert before["starboard"][0] == "belayed" and before["larboard"][0] == "free", before
+    e = w.submit("ease the foresail sheet")
+    assert e.kind == "line.eased" and "starboard fore staysail sheet" in e.text, e.text
+    after = _sheet_states(w, "fore.staysail")
+    assert (
+        after["starboard"][1] < before["starboard"][1] and after["larboard"] == before["larboard"]
+    )

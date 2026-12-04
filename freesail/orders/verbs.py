@@ -2109,9 +2109,9 @@ def _pick_sheets(
     (`scripts.cast_holds`), the one belayed where one only is, the sheet that holds it: the
     weather sheet of a head sail held aback in the cast (the reader's finding on 06b65dd: `ease
     the jib sheet`, the jib held aback in a cast, was refused "The larboard jib sheet is already
-    eased right off", the lee sheet's state and not why). On every other sail, as before: the
-    lee sheet (the lead's nudge 132; the general case is fault 42's). Other lines pass as they
-    are."""
+    eased right off", the lee sheet's state and not why). On every other hull, eased or checked,
+    the sheet that holds the sail by the general rule (`_holding_sheet`; package 133, carried
+    fault 42), and for every other order the lee sheet. Other lines pass as they are."""
     out: list[Line] = []
     pairs: dict[str, list[Line]] = {}
     for ln in lines:
@@ -2136,9 +2136,35 @@ def _pick_sheets(
             if verb in ("ease", "check") and len(belayed) == 1 and scripts.cast_holds(ship, sid):
                 out.append(belayed[0])
                 continue
+            holding = _holding_sheet(ship, sail, pair) if verb in ("ease", "check") else None
+            if holding is not None:
+                out.append(holding)
+                continue
             chosen = yard_trim.working_sheet(ship, sail, None)
             out.append(chosen if chosen is not None else pair[0])
     return out
+
+
+def _holding_sheet(ship: Ship, sail: Sail, pair: list[Line]) -> Line | None:
+    """The sheet that holds a fore-and-aft sail, for `ease` and `check` said without a side
+    (package 133, carried fault 42): the one belayed where one only is, and reading as the sheet
+    at work (`trim.read_sheet`): the weather sheet of a staysail held aback hove to, of a head
+    sail in stays. None where both are belayed or neither (the lee sheet is then the order's, as
+    it was), and on a hull with a whole lateen, whose sheets are picked by her cast's rule
+    alone (`scripts.cast_holds`, above). The slack sheet cannot be eased: "ease the foresail
+    sheet", the cutter hove to with her fore staysail aback on the larboard sheet, was refused
+    "The starboard fore staysail sheet is already eased right off." Hove to, the sheets worked
+    are those in use (Luce 1884, ch. XXXIV, "To heave to": the staysail sheet hauled to
+    windward; Luce 1866, ch. XXVI: she is regulated "by easing off, or hauling aft, the spanker
+    and jib sheets"); that the order said without a side means that sheet is judgement on them.
+    `haul aft` is not of this rule: it hauls the lee sheet and draws the sail."""
+    if scripts.has_whole_lateen(ship):
+        return None
+    belayed = [ln for ln in pair if ln.state is LineState.BELAYED]
+    if len(belayed) != 1:
+        return None
+    working = yard_trim.read_sheet(ship, sail).working
+    return belayed[0] if working is None or working is belayed[0] else None
 
 
 def _one_line(
