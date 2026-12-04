@@ -29,6 +29,16 @@ The suites:
                 are her captain's to trim, as they were.
     scenarios   every scenario under data/scenarios (the trials among them, which are games left to
                 the game's own captain) begun as it begins and run an hour (`--seconds`).
+    passages    the passages the tests sail under the game's own captain from a text of their own:
+                package 126's cruise off the Lizard for every ship, an hour (`--seconds`), and its
+                gale abeam for every ship, three hours.
+
+The runs of `scenarios` and `passages` end with a line of counts (`#count ...`): the stays missed
+("Missed stays" lines), the urgent lines of a ship taken aback, the seconds she was pressed aback
+by the game's own reckoning, the guns fired, and the sails blown out and spars carried away.
+`counts A B` prints them side by side for two trees' runs and marks each run worse or better on
+the second (a stay missed, a line of taken aback, a minute pressed aback, or a loss, more or
+fewer); it exits 1 if any is worse.
 
 `--shard i/n` runs every n-th run of a suite; `--only TEXT` the runs whose name holds the text.
 Each run is one file, `<out>/<suite>/<run>.txt`: the log, one line an event (`tick kind text`),
@@ -107,6 +117,9 @@ class Game:
         self.begin = begin
         self.load_scenario = load_scenario
         self.make_scenario_world = make_scenario_world
+        from freesail.physics.hull import hull_state
+
+        self.hull_state = hull_state
 
     def ships(self, boats: bool = False) -> list[str]:
         files = sorted(p.stem for p in (self.root / "data" / "ships").glob("*.yaml"))
@@ -188,6 +201,30 @@ def state_lines(g: Game, w) -> list[str]:
 def record(g: Game, w) -> list[str]:
     lines = [f"{e.tick}\t{e.kind}\t{e.text}" for e in w.log]
     return lines + state_lines(g, w)
+
+
+def followed_aback(g: Game, w) -> int:
+    """One when the hull followed is, this second, pressed aback by the game's own reckoning
+    (`physics.integrate`: a sail set and pressed against its mast, her thrust astern, not in
+    stays; a ship lying to with a yard backed by order is counted with the rest, on both
+    trees alike)."""
+    if getattr(w.ship, "dyn", None) is None:
+        return 0
+    return 1 if g.hull_state(w.ship).seconds_aback > 0.0 else 0
+
+
+def count_lines(w, pressed: int) -> list[str]:
+    """What the lead asked of each run under the game's own captain: the stays missed, the
+    urgent lines of a ship taken aback, the seconds she was pressed aback, and the guns
+    fired (a count of the action that a ship badly handled does not fight)."""
+    missed = sum(1 for e in w.log if e.text.startswith("Missed stays"))
+    aback = sum(1 for e in w.log if e.kind == "ship.aback" and e.text.startswith("Taken aback"))
+    fired = sum(1 for e in w.log if e.kind == "action.fired")
+    lost = sum(1 for e in w.log if e.kind in ("spar.carried_away", "sail.blown_out"))
+    return [
+        f"#count missed_stays {missed} taken_aback {aback} seconds_aback {pressed} fired {fired} "
+        f"lost {lost}"
+    ]
 
 
 # -- the suites: each a list of (name, function making the lines) -----------------------------
@@ -482,8 +519,11 @@ def scenarios_suite(g: Game, seconds: int) -> list[tuple[str, object]]:
             sf = g.load_scenario(path)
             w = g.make_scenario_world(sf)
             g.begin(w, sf)
-            w.run(seconds)
-            return record(g, w)
+            pressed = 0
+            for _ in range(seconds):
+                w.tick()
+                pressed += followed_aback(g, w)
+            return record(g, w) + count_lines(w, pressed)
 
         return go
 
@@ -495,6 +535,83 @@ def scenarios_suite(g: Game, seconds: int) -> list[tuple[str, object]]:
     ]
 
 
+# The passages the tests sail under the game's own captain from a text of their own, and no
+# shipped scenario: package 126's cruise (tests/test_mends_126.py, `CRUISE`: the game's captain
+# keeping station off the Lizard, his first course across the wind from her head at five
+# minutes, her plain sail still going up) and its gale abeam (`GALE`, twenty knots rising to
+# thirty-five in the second hour), word for word as the tests have them.
+CRUISE = """
+name: a spar carried away
+seed: 7
+start: 1805-06-12T10:00
+position: {{lat_deg: 49.80, lon_deg: -5.30}}
+region: channel-west
+nation: britain
+ship:
+  file: data/ships/{ship}.yaml
+  heading_deg: 180
+  speed_kn: 5
+intent: cruise off the Lizard within 10 miles
+wind: {{from_deg: 270, knots: 12, gustiness: 0.0, variability: 0.0}}
+ports: [falmouth, plymouth, brest]
+orders:
+  - set plain sail
+"""
+
+GALE = """
+name: a gale abeam
+seed: 7
+start: 1805-06-14T04:00
+position: 48 40 N 5 05 W
+region: channel-west
+nation: britain
+ship:
+  file: data/ships/{ship}.yaml
+  heading_deg: 0
+  speed_kn: 6
+  glass: true
+intent: bound for Falmouth
+ports: [falmouth, plymouth, brest]
+weather:
+  wind:
+    - {{at: 1805-06-14T00:00, from_deg: 270, knots: 20, air_mass: neutral}}
+    - {{at: 1805-06-14T04:30, from_deg: 270, knots: 20}}
+    - {{at: 1805-06-14T05:30, from_deg: 270, knots: 35}}
+    - {{at: 1805-06-14T08:00, from_deg: 270, knots: 35}}
+  background:
+    {{hpa: 1004, gradient_hpa_per_100km: 1.2, high_toward_deg: 200}}
+  sea: true
+orders:
+  - set plain sail
+"""
+
+GALE_SECONDS = 3 * 3600
+
+
+def passages_suite(g: Game, seconds: int) -> list[tuple[str, object]]:
+    """The cruise for every ship, `seconds` of it, and the gale for every ship, three hours:
+    the log whole and the counts, as the scenarios' runs."""
+    import tempfile
+
+    def go_for(text, ship, run_s):
+        def go():
+            path = Path(tempfile.mkdtemp()) / "passage.yaml"
+            path.write_text(text.format(ship=ship), encoding="utf-8")
+            sf = g.load_scenario(str(path))
+            w = g.make_scenario_world(sf)
+            g.begin(w, sf)
+            pressed = 0
+            for _ in range(run_s):
+                w.tick()
+                pressed += followed_aback(g, w)
+            return record(g, w) + count_lines(w, pressed)
+
+        return go
+
+    runs = [(f"cruise-{ship}", go_for(CRUISE, ship, seconds)) for ship in g.ships()]
+    return runs + [(f"gale-{ship}", go_for(GALE, ship, GALE_SECONDS)) for ship in g.ships()]
+
+
 # -- running and comparing --------------------------------------------------------------------
 
 
@@ -502,6 +619,8 @@ def run(args: argparse.Namespace) -> int:
     g = Game(Path(args.root).resolve())
     if args.suite == "scenarios":
         runs = scenarios_suite(g, args.seconds)
+    elif args.suite == "passages":
+        runs = passages_suite(g, args.seconds)
     else:
         runs = {
             "orders": orders_suite,
@@ -569,11 +688,65 @@ def diff(args: argparse.Namespace) -> int:
     return 1 if differ else 0
 
 
+def counts(args: argparse.Namespace) -> int:
+    """The counts of two trees' runs side by side, one line a run, and which are worse on the
+    second (more stays missed, more urgent lines of a ship taken aback, a minute more pressed
+    aback, or more sails and spars lost) and which better."""
+    a, b = Path(args.a), Path(args.b)
+    worse = better = 0
+    print(
+        "run | missed stays | taken aback | minutes pressed aback | guns fired | "
+        "sails and spars lost | (first, second)"
+    )
+    for pa in sorted(a.rglob("*.txt")):
+        pb = b / pa.relative_to(a)
+        if not pb.exists():
+            continue
+        both = []
+        for p in (pa, pb):
+            line = next(
+                (x for x in p.read_text(encoding="utf-8").splitlines() if x.startswith("#count")),
+                "",
+            ).split()
+            both.append({line[i]: int(line[i + 1]) for i in range(1, len(line) - 1, 2)})
+        x, y = both
+        if not x or not y:
+            continue
+        mark = ""
+        if (
+            y["missed_stays"] > x["missed_stays"]
+            or y["taken_aback"] > x["taken_aback"]
+            or y["seconds_aback"] >= x["seconds_aback"] + 60
+            or y.get("lost", 0) > x.get("lost", 0)
+        ):
+            mark = "WORSE"
+            worse += 1
+        elif (
+            y["missed_stays"] < x["missed_stays"]
+            or y["taken_aback"] < x["taken_aback"]
+            or y["seconds_aback"] + 60 <= x["seconds_aback"]
+            or y.get("lost", 0) < x.get("lost", 0)
+        ):
+            mark = "better"
+            better += 1
+        print(
+            f"{pa.relative_to(a)} | {x['missed_stays']} {y['missed_stays']} | "
+            f"{x['taken_aback']} {y['taken_aback']} | {x['seconds_aback'] / 60:.1f} "
+            f"{y['seconds_aback'] / 60:.1f} | {x['fired']} {y['fired']} | "
+            f"{x.get('lost', 0)} {y.get('lost', 0)} | {mark}"
+        )
+    print(f"{worse} worse on the second; {better} better")
+    return 1 if worse else 0
+
+
+SUITES = ("orders", "gusts", "braced", "boats", "words", "scenarios", "passages")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run a suite on a tree")
-    r.add_argument("suite", choices=("orders", "gusts", "braced", "boats", "words", "scenarios"))
+    r.add_argument("suite", choices=SUITES)
     r.add_argument("--root", default=str(HERE), help="the tree of the game to run")
     r.add_argument("--out", required=True)
     r.add_argument("--shard", default="", help="i/n: every n-th run, the i-th of them")
@@ -584,7 +757,12 @@ def main() -> int:
     d.add_argument("a")
     d.add_argument("b")
     d.add_argument("--lines", type=int, default=12, help="the lines shown of each difference")
+    c = sub.add_parser("counts", help="the stays missed and the time aback, two trees' runs")
+    c.add_argument("a")
+    c.add_argument("b")
     args = ap.parse_args()
+    if args.cmd == "counts":
+        return counts(args)
     if not math.isfinite(getattr(args, "seconds", 0)):
         return 2
     return run(args) if args.cmd == "run" else diff(args)

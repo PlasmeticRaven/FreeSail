@@ -4462,15 +4462,35 @@ HELD_TO_PAY_OFF = "held_to_pay_off"
 
 
 def sail_still_making(ship: Ship) -> bool:
-    """Whether sail she has been ordered to set is still to be set or going up: a setting of a
-    sail of hers waiting, in hand or belayed for other work (not an after sail held till she
-    has paid off, `HELD_TO_PAY_OFF`, which waits on the very turn). While it is so the helm
-    does not, of its own judgement, take her across the wind's eye for a course
+    """Whether sail she has been ordered to set, and stays under, is still to be set or going
+    up: a setting of a sail of hers waiting, in hand or belayed for other work (not an after
+    sail held till she has paid off, `HELD_TO_PAY_OFF`, which waits on the very turn). While it
+    is so the helm does not, of its own judgement, take her across the wind's eye for a course
     (`orders.navigation`; package 133, the lead's ruling of 2026-12-04). Never on a hull with a
-    whole lateen."""
+    whole lateen.
+
+    On a vessel of one mast (the cutter, the smack) a square sail still making does not count:
+    she stays under her mainsail and head sails, and is put about as she was before with her
+    square topsail still to set or going up. Measured, held for it, on the cutter of the first
+    action (data/scenarios/first-action.yaml) and of package 126's cruise: with her mainsail,
+    foresail and jib set and over three knots of way she stayed at five minutes on the trunk
+    (tacked 511 s); held for her topsail she stood on south from her station, and her captain,
+    chasing and engaging from that tack, took her round by the stern by the helm and aback
+    (in the cruise fifteen minutes pressed aback in the hour against two; in the first action
+    no gun fired in the hour where the trunk's fired 39). A schooner's fore topsail does count
+    (measured the other way on the two schooners of the same cruise: held for it, tacked 1,166
+    s and a minute and a half pressed aback in the hour; not held, tacked 645 s and taken aback
+    five times, nine minutes; the trunk's, worn, five minutes)."""
     if has_whole_lateen(ship):
         return False
-    return any(not inst.params.get(HELD_TO_PAY_OFF) for inst in _sets_in_hand(ship).values())
+    one_mast = sum(1 for p in ship.spars.values() if p.cls == "mast") == 1
+    for sail_id, inst in _sets_in_hand(ship).items():
+        if inst.params.get(HELD_TO_PAY_OFF):
+            continue
+        if one_mast and ship.sails[sail_id].cls == "square":
+            continue
+        return True
+    return False
 
 
 def _sets_not_begun(ship: Ship, keep: set[str]) -> list[Any]:

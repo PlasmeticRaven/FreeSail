@@ -267,13 +267,13 @@ orders:
 """
 
 
-def _cruising(ship: str):
+def _cruising(ship: str, seconds: int = 600):
     path = Path(tempfile.mkdtemp()) / "cruise.yaml"
     path.write_text(CRUISE.format(ship=ship), encoding="utf-8")
     sf = load_scenario(str(path))
     w = make_scenario_world(sf)
     begin(w, sf)
-    w.run(600)
+    w.run(seconds)
     return w
 
 
@@ -368,7 +368,14 @@ def test_truth_7_777_none_where_she_has_no_spare_none_under_fire_and_none_with_h
     from freesail.combat.hits import damage_of
     from tests.test_damage_control import _hole
 
-    w = _cruising("brig")
+    # Seven minutes into her cruise for ten (package 133, carried fault 27 and the lead's ruling
+    # of 2026-12-04, the cruising brig its named exception): on the trunk the helm wore her at
+    # 300 s and her captain's `trim to the course` when she steadied, 551 s, left braces
+    # waiting for hands at 600 s, which is what this needs. Now the helm holds her course
+    # while her sail is making, she steadies full and by at 362 s, his trim's braces wait for
+    # hands from 363 s and are all in hand by 475 s, and at 600 s nothing waits. At 420 s the
+    # braces of her main yards and her fore royal yard wait for hands, as his did.
+    w = _cruising("brig", 420)
     _carry_away(w, "main.topmast")
     cap, ship = w.captain, w.ship
 
@@ -396,12 +403,6 @@ def test_truth_7_777_none_where_she_has_no_spare_none_under_fire_and_none_with_h
     cap.state = "keeping station"
     # an order of his or the watch's waiting for hands has them first (the lead's list of
     # 2026-11-27 for part two, item 1): her trims waiting, nothing; none waiting, the wreck
-    # `trim sails` given here (package 133, carried faults 27 and 29): on the trunk the captain
-    # wore her at 300 s and his `trim to the course` at 551 s left braces waiting for hands at
-    # 600 s; now her yards are braced for the course as her sail is set, he puts her about at
-    # 300 s, she misses stays, and at 600 s her watch is setting three sails with nothing
-    # waiting. The trim's braces wait for hands behind them, as his did.
-    assert w.submit("trim sails").kind == "sail.trimmed"
     assert any(i.waiting for i in runner.instances)
     assert asked() == []
     runner.instances[:] = [i for i in runner.instances if not i.waiting]
@@ -658,11 +659,14 @@ def test_truth_7_777_d_a_spars_work_held_is_taken_up_only_when_nothing_has_wante
 
 
 def _wrecked_cruising(
-    spar: str = "main.topmast", keep_waiting: bool = False, ship_file: str = "brig"
+    spar: str = "main.topmast",
+    keep_waiting: bool = False,
+    ship_file: str = "brig",
+    seconds: int = 600,
 ):
     from freesail.world.captains import Perception
 
-    w = _cruising(ship_file)
+    w = _cruising(ship_file, seconds)
     _carry_away(w, spar)
     runner = w.ship.extra["evolutions"]
     if not keep_waiting:
@@ -703,9 +707,19 @@ def test_truth_7_777_e_no_spars_work_in_heavy_weather_unless_she_lies_to():
     w, cap, ship, runner, p = _wrecked_cruising()
     cap.trend = "steady"
     assert w.submit("clear away the wreck of the main topmast").kind == "order.accepted"
-    w.run(120)
+    # Package 133 (the lead's ruling of 2026-12-04, the cruising brig its named exception): the
+    # clearing was in hand two minutes after its order on the trunk, whose helm had worn her at
+    # five minutes and belayed her topgallants' setting for it. Now the helm holds her course
+    # while her sail is making, so the order finds the hands still at her main topgallant, on
+    # the mast the fixture has carried away: the clearing follows it (begun 188 s after the
+    # order, when that setting fails), is belayed the same second for the helm's tack ("all
+    # hands about ship", the course given her now that her sail is made) and is taken up again
+    # when she has tacked, 382 s after the order. Run on until it is in hand, as the test
+    # needs it: 390 s for 120.
+    w.run(390)
     clearing = _clearing(w)
     assert clearing is not None and not clearing.paused and not clearing.waiting
+    assert [e.tick - 600 for e in w.log if e.kind == "ship.tacked"] == [382]
     n0 = len(w.log)
     cap._hold_spar_work_for_weather(dataclasses.replace(_perceive(w), wind_kn=line + 5.0))
     assert clearing.paused and ship.extra.get(SPAR_WORK_WEATHER_HELD)
@@ -738,7 +752,7 @@ def test_truth_7_777_e_no_spars_work_in_heavy_weather_unless_she_lies_to():
     w, cap, ship, runner, p = _wrecked_cruising()
     cap.trend = "steady"
     assert w.submit("clear away the wreck of the main topmast").kind == "order.accepted"
-    w.run(120)
+    w.run(390)  # 120 on the trunk: in hand again when she has tacked, as above
     clearing = _clearing(w)
     assert clearing is not None and not clearing.paused and not clearing.waiting
     cap.state = "on passage"
@@ -747,6 +761,14 @@ def test_truth_7_777_e_no_spars_work_in_heavy_weather_unless_she_lies_to():
     # held for the weather, a spar's work waiting for hands is not begun when they come free
     w, cap, ship, runner, p = _wrecked_cruising(keep_waiting=True)
     cap._hold_spar_work_for_weather = lambda p: None  # his hold stands as set here
+    # `keep her full and by` given here (package 133, the lead's ruling of 2026-12-04): on the
+    # trunk she had worn at five minutes and the helm held no course at ten. Now the helm holds
+    # her captain's course while her sail is making, and when the lines below empty her runner
+    # of that sail it would put her about for it, all hands, and the clearing wait for them.
+    # The helm order lets the held course go and leaves her as she lies; the purpose (a spar's
+    # work held for the weather is not begun when hands come free, and is when the hold is
+    # off) is as it was.
+    assert w.submit("keep her full and by").kind == "helm.order"
     assert w.submit("clear away the wreck of the main topmast").kind == "order.accepted"
     w.run(5)
     clearing = _clearing(w)
@@ -781,13 +803,14 @@ def test_truth_7_777_f_all_hands_for_a_wreck_at_the_hour_in_settled_weather_and_
     from freesail.world.captains import WRECK_HANDS_UP_S
 
     assert WRECK_HANDS_UP_S == 3600
-    w, cap, ship, runner, p = _wrecked_cruising(keep_waiting=True)
-    # `trim sails` given here (package 133, carried faults 27 and 29): on the trunk the captain
-    # wore her at 300 s and his `trim to the course` at 551 s left braces waiting for hands at
-    # 600 s; now her yards are braced for the course as her sail is set, he puts her about at
-    # 300 s, she misses stays, and at 600 s her watch is setting three sails with nothing
-    # waiting. The trim's braces wait for hands behind them, as his did.
-    assert w.submit("trim sails").kind == "sail.trimmed"
+    # Seven minutes into her cruise for ten (package 133, carried fault 27 and the lead's ruling
+    # of 2026-12-04, the cruising brig its named exception): on the trunk the helm wore her at
+    # 300 s and her captain's `trim to the course` when she steadied, 551 s, left braces
+    # waiting for hands at 600 s, which is what this needs. Now the helm holds her course
+    # while her sail is making, she steadies full and by at 362 s, his trim's braces wait for
+    # hands from 363 s and are all in hand by 475 s, and at 600 s nothing waits. At 420 s the
+    # braces of her main yards and her fore royal yard wait for hands, as his did.
+    w, cap, ship, runner, p = _wrecked_cruising(keep_waiting=True, seconds=420)
     assert any(i.waiting for i in runner.instances), "her trims wait for hands"
     cap.trend = "steady"
     line = float(cap._th("shorten_sail_kn", 30.0))
@@ -832,13 +855,15 @@ def test_truth_7_777_g_the_wreck_cleared_that_took_her_head_sails_a_head_sail_is
     from freesail.ship.parts import SailState
     from freesail.world.captains import Perception
 
-    # Package 133 (carried fault 27): her yards braced for the course as her plain sail is set,
-    # her captain's course at 300 s is N by W (on the trunk N), she luffs and braces up before
-    # going about, misses stays at 449 s (the trunk's at 368 s) and at 600 s is aback going
-    # astern at 1.3 m/s, not under command (on the trunk she had headway again, 1.8 m/s), so
-    # that the head sail is not set (None). Her fore topmast carried away at 900 s instead
-    # (`_wrecked_cruising`'s own steps, five minutes on): under command from 735 s, 2.5 m/s of
-    # headway at 900 s and no work in hand, as she was at 600 s on the trunk.
+    # Package 133 (carried fault 27 and the lead's ruling of 2026-12-04): on the trunk the helm
+    # put her about at 301 s with her topsails going up, she missed stays at 368 s and at 600 s
+    # stood south again with 1.8 m/s of headway, under command. Now her yards are braced for
+    # the course as her plain sail is set, the helm holds her course till her sail is made (322
+    # s), she is put about then and tacked at 678 s: at 600 s she is in stays with 0.85 m/s on
+    # her, not under command, so that the head sail is not set (None). Her fore topmast carried
+    # away at 900 s instead (`_wrecked_cruising`'s own steps, five minutes on): under command
+    # from 720 s, 3.0 m/s of headway at 900 s and no work in hand, as she was at 600 s on the
+    # trunk.
     w = _cruising("seventy-four")
     w.run(300)
     _carry_away(w, "fore.topmast")

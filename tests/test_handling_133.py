@@ -920,6 +920,54 @@ def test_truth_7_820_b_a_course_by_the_stern_and_the_players_own_tack_are_not_he
     assert [i.evo.id for i in w.ship.extra["evolutions"].instances if i.evo.id == "tack"]
 
 
+def test_truth_7_820_b_a_vessel_of_one_mast_is_not_held_for_her_square_topsail():
+    """The rule's one narrowing, by measure (`scripts.sail_still_making`): a cutter stays under
+    her mainsail and head sails, and held for a square topsail still going up she stood on from
+    her station and her captain took her aback wearing her by the helm (the first action's
+    cutter fired no gun in her hour where the trunk's fired 39). So with her mainsail, fore
+    staysail and jib set, over four knots on her and her topsail alone still making (seven and
+    a half minutes after `set plain sail`, lying west, the wind north at 12 kn), `steer 080` is
+    answered as it was before the package: "she is put about for it", the tack in the runner's
+    hands at once, her topsail's setting belayed for it as a tack always has; she tacks on to
+    her course without missing stays (618 s) and her topsail is set after (813 s). A schooner,
+    two masts, with her fore topsail and topgallant still making at the same minute, is held
+    as the rule above holds a ship: her fore topsail is sail she stays under (held for it she
+    tacked in package 126's cruise with a minute and a half pressed aback in the hour; not
+    held, she was taken aback five times, nine minutes)."""
+    w = _open_sea("data/ships/cutter.yaml", 270.0, 12.0, speed_kn=5.0)
+    w.submit("set plain sail")
+    w.run(450)
+    runner = w.ship.extra["evolutions"]
+    assert [i.subject_id for i in runner.instances if i.evo.verb == "set"] == ["topsail"]
+    assert {"main.sail", "fore.staysail", "jib"} <= {
+        s.id for s in w.ship.sails.values() if s.is_set
+    }
+    assert _headway_kn(w) > 4.0, _headway_kn(w)  # 4.29 kn
+    reply = w.submit("steer 080")
+    assert "she is put about for it" in reply.text and "still making" not in reply.text
+    assert [i.evo.id for i in runner.instances if i.evo.id == "tack"]
+    w.run(450)
+    after = [e for e in _kinds(w, "ship.missed_stays", "ship.aback") if e.tick > 450]
+    assert not after, [(e.tick, e.text) for e in after]
+    tacked = _kinds(w, "ship.tacked")
+    assert len(tacked) == 1 and 608 <= tacked[0].tick <= 628, [e.tick for e in tacked]  # 618
+    topsail = [e.tick for e in _kinds(w, "sail.set") if e.text == "Set the topsail."]
+    assert topsail and tacked[0].tick < topsail[0] <= 823, topsail  # 813
+    assert _off(w, 80.0) <= 2.0 and _headway_kn(w) > 3.0, (_head(w), _headway_kn(w))
+
+    w = _open_sea("data/ships/topsail-schooner.yaml", 270.0, 12.0, speed_kn=5.0)
+    w.submit("set plain sail")
+    w.run(450)
+    runner = w.ship.extra["evolutions"]
+    assert [i.subject_id for i in runner.instances if i.evo.verb == "set"] == [
+        "fore.topsail",
+        "fore.topgallant",
+    ]
+    reply = w.submit("steer 080")
+    assert "and her sail is still making; she is kept full and by" in reply.text, reply.text
+    assert not [i for i in runner.instances if i.evo.id in ("tack", "wear")]
+
+
 # -- 7-822: from rest a fore-and-after's sail is made in the order her course wants -----------
 
 
