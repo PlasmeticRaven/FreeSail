@@ -3,3 +3,4 @@ label=fast-1of2 shard=1/2 exit=0 wall=2287s start=1796331670 commit=2e06c38
 label=slow-0of6 shard=0/6 exit=0 wall=2088s start=1796333961 commit=2e06c38
 label=slow-1of6 shard=1/6 exit=0 wall=2730s start=1796336052 commit=2e06c38
 label=slow-2of6 shard=2/6 exit=0 wall=3843s start=1796340065 commit=2e06c38
+label=slow-3of6 shard=3/6 exit=0 wall=3016s start=1796343914 commit=2e06c38
