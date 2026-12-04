@@ -3100,13 +3100,22 @@ GATE_5B_SCHOONER_DIGEST = (
     # package 127, words alone, the states unmoved: was 0fef1c52128ce9b2
     "636d72442bc90ccf"
 )
-GATE_5B_THICK_LANDFALL_TICK = 53880  # package 57 (53820 before; 54420 before package 37j)
+# Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
+# the departure on a compass course with her yards square as rigged, the watch braces
+# them for the course as the sail goes up (329, "Sail is made and she is steered N (0°): the
+# watch braces her yards for the course", braced 16 degrees from square at 385), where on the
+# trunk they stood square until the trim at 8309; she logs seven knots and three quarters at
+# 3638 (six and a half), the run by account at noon 58 miles (55), and the land about Black
+# Head is raised close aboard 18 minutes sooner: 52800 (53880), the account 7.93 miles out
+# there (8.07), put about and tacked at 53029 (54115) heading S (176°) (S by E, 170°), never
+# aground; 474 lines (475), the ellipse 5.83 E and 4.61 N (5.74 and 4.89)
+GATE_5B_THICK_LANDFALL_TICK = 52800  # package 133 (53880 at package 57; 53820 before it)
 # Package 37m (2026-10-09): every tick to the landfall stands; at it the book's `steer S`
 # puts her about for the starboard tack and keeps her full and by (37j's grounding on
 # Black Head at 56081 gone), 475 → 478 lines (docs/dev/TuningNotes.md, package 37m).
-GATE_5B_THICK_TACKED_TICK = 54115  # put about off Black Head, full and by (54063 before 57)
+GATE_5B_THICK_TACKED_TICK = 53029  # put about off Black Head, full and by (133; 54115 at 57)
 # package 127: 6 turn-waits (469 before), the states unmoved
-GATE_5B_THICK_LINES = 475  # the well's order gone (2026-10-21; 471 at 57, 472 at 45, 495 at 37p)
+GATE_5B_THICK_LINES = 474  # package 133 (475 since the well's order went, 2026-10-21; 471 at 57)
 # package 75, B3.4, the lead's ruling 2 (the word by Luce 1884 p. 417): put about off Black Head
 # with both courses hauled up in the gear, the frigate hauls her after yards by "Main-topsail
 # haul." where she said "Rise tacks and sheets. Mainsail haul."; every tick and line the same,
@@ -3117,7 +3126,8 @@ GATE_5B_THICK_LINES = 475  # the well's order gone (2026-10-21; 471 at 57, 472 a
 # the same, proved by bisection (the base head 93a15ee5 gives 9ce8174ebc6948c6; TuningNotes)
 # package 127, words alone, the states unmoved: was f119ec763d2b442e
 # (the trim's words (9ce8174ebc6948c6 at ruling 2))
-GATE_5B_THICK_DIGEST = "9bb89611336bcc3c"
+# package 133, the course-bracing from the departure (27a, above): was 9bb89611336bcc3c
+GATE_5B_THICK_DIGEST = "631bf1138e0f502e"
 
 
 def the_landfall(log):
@@ -3566,8 +3576,9 @@ def test_the_passage_in_thick_weather_makes_its_landfall_wrong_on_the_reckoning(
     )
     tacked = [x for x in log if x.kind == "ship.tacked"]
     assert [x.tick for x in tacked] == [GATE_5B_THICK_TACKED_TICK]
-    # package 57: 170 degrees (171 before), her new rig aloft
-    assert tacked[0].text.endswith("on the starboard tack, heading S by E (170°), full and by.")
+    # package 57: 170 degrees (171 before), her new rig aloft; package 133 (27a, the landfall
+    # sooner): S (176°), was S by E (170°)
+    assert tacked[0].text.endswith("on the starboard tack, heading S (176°), full and by.")
     assert not [x for x in log if x.kind == "ship.aground"]
     # package 37p: put about, she came up with too little way, was taken aback and boxed
     # off by the helm (54424, two minutes aback), and the book's "keep her full" bore her
