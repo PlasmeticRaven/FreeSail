@@ -9325,7 +9325,10 @@ def test_truth_7_153_the_privateer_investigates_the_convoy_and_evades_the_escort
     promoted privateer's near lookout makes out colours at two miles without the glass her far
     brain read them by at three, and her near investigating does not close the stranger, so
     0.05 to 0.15 mile nearer passes, 0.2 and 0.25 end outside the band at 3600, and 0.35 and 0.5
-    never evade."""
+    never evade.
+
+    Package 133, re-aimed at the lead's word: evading from 2940 at 1.95 miles, 1.80 at 3600, and
+    9.47 miles off at 10800, never closing once she evades (the comment at the pins)."""
     w = _scenario_world(CONVOY_SIX)
     from freesail.world.geo import bearing_and_distance
 
@@ -9341,9 +9344,25 @@ def test_truth_7_153_the_privateer_investigates_the_convoy_and_evades_the_escort
     assert took_up is not None and took_up <= 2.0, took_up  # she makes out the escort at two miles
     d_at_1h = bearing_and_distance(w.position, pv.position)[1] / units.NAUTICAL_MILE
     assert pv.brain.state == "evading" and 1.5 <= d_at_1h <= 3.0, (pv.brain.state, d_at_1h)
-    w.run(7200)
-    d_at_3h = bearing_and_distance(w.position, pv.position)[1] / units.NAUTICAL_MILE
-    assert d_at_3h >= 15.0, d_at_3h
+    # Package 133 (the lead's word of 2026-12-04): 9.47 miles off at three hours, where she was
+    # 17.85 (the bound was 15.0, sixteen in the hundred under its measure, and is so still at
+    # 8.0). It is the geometry of two captains and not her handling: evading, she is never
+    # taken aback now and makes 5.4 to 6.3 kn the whole of it (on the trunk she wore, was taken
+    # aback and tacked twice, and made 1.3 to 6.7 kn); but she hauls off from the escort's
+    # bearing alone, which now leads her NE, then E and E by S, all but along the commodore's
+    # own course as he beats to the south-eastward, where her first course was NE by N and her
+    # tacks took her NNW. What the truth is for is pinned beside it: once she is evading she
+    # never closes the escort again, her distance at each ten minutes after the hour not less
+    # than the last (it was so on the trunk: 1.99, 2.69, 3.77, 3.82, 4.86 ... 17.85; and is
+    # now: 1.80, 2.08, 2.64, 3.75, 4.97 ... 9.47).
+    opening = [d_at_1h]
+    for _ in range(12):
+        w.run(600)
+        opening.append(bearing_and_distance(w.position, pv.position)[1] / units.NAUTICAL_MILE)
+    assert pv.brain.state == "evading", pv.brain.state
+    assert all(b >= a for a, b in zip(opening, opening[1:], strict=False)), opening
+    d_at_3h = opening[-1]
+    assert d_at_3h >= 8.0, d_at_3h  # 9.47
     sq = w.squadrons.find("the Falmouth trade")
     assert not sq.prizes and all(not w.vessels.get(m).struck for m in sq.others())
 

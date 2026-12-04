@@ -251,6 +251,40 @@ Each with the orders that show it (the wind north and steady, seed 7, unless sai
 
 Built on the lead's rulings of 2026-12-04 on the ground report (all of 27, 29, 32, 34, 37a, 42a, 31, and of 39 the four built; 30 in its words only; 43), and on the lead's answer of the same day to the builder's question (the brig's box test re-aimed; 27a's gate; how what moves is shown). Truths 7-810 to 7-829 are in `tests/test_handling_133.py`.
 
+### 2.0 Declared first: what a player or a model's seat is served differently
+
+Every difference below is in a line of the log, a reply to an order, or what the ship does at an order; a seat is served the same lines as the player. Nothing under `freesail/physics/` is changed and no ship file. The list is the builder's own, made before any reader's; the measures are in 2.5 and 2.6.
+
+**What she does**
+
+1. **Her yards are braced for the course by the watch as her square sails are set** (27a), with a line of its own (`helm.brace_for_course`: "Sail is made and she is steered S (180°): the watch braces her yards for the course. Braced eight yards for the course steered, the wind to come, 80° on the starboard bow."). Only while the helm steers a compass course she can lie, and only where no order has braced her yards since they stood square as rigged, or she has under a knot of way with her head out of irons. It ends the "Her sails lifting ... the yards are not trimmed for this course" and the "Taken aback" that followed `set plain sail` and a course alone; she gathers way sooner. A ship under way whose yards an order has braced is left to her captain line for line as on the trunk (2.5).
+2. **From rest, a helm order for a course nearer the wind than she will lie is kept full and by on the nearer tack** (27), in the words the helm already had; before, she was steered into the wind's eye.
+3. **Waiting braces, a box off, a wear, a tack and a heave-to are given hands before the setting of sail that has not begun** (29a; 2.1). `set plain sail` and `brace sharp up` given together: she is braced first and her sail set after. A setting ordered before such work is therefore finished later than it was (the merchant brig's main topsail in the gale, 5,384 s for 3,124; 2.5).
+4. **A course whose tack or wear is refused at its turn is held for her again** (29b) and given when she has the way; before, it was let go.
+5. **A fore-and-after from rest who must pay off for her course has her head sails set first and her mainsail kept off her** (29c), said once: "The mainsail is kept off her till she has paid off for her course; the head sails first."
+6. **Heaving to** (32): it waits for the sails she lies to under that are still going up ("'Heave to' will follow 'set the main topsail', which the hands are still at."); it belays the setting, not begun, of sail she does not lie to under, and says so; with the fore topsail backed alone her driver is kept, its sheet eased; and with the fore topsail alone to back and nothing set abaft it is refused in words ("She has no after sail set to lie to with the fore topsail to the mast: set ... first.") where it failed after ten minutes.
+7. **`lie a-try` belays the setting, not begun, of sail she does not lie a-try under,** and says so (the lead's ruling of 2026-12-04).
+8. **The helm does not put her about for a course while sail she has been ordered to set is still making** (the lead's ruling; 2.1, item 10): she is kept full and by, told why, and put about when it is set. Not a vessel of one mast for her square topsail, nor a lugger, nor a hull with a whole lateen; a turn by the stern and the player's own `tack ship` as on the trunk. **Under the game's own captain this makes five ships later on their course than the trunk, which wore them at five minutes: named in 2.5 with both times, the brig the lead's exception C.**
+9. **After a tack of the helm's own ordering misses stays she is kept full and by on her tack, her course held and said, and worn round for it when she has the way** (the eleventh fault, 2.3). Not a lugger, nor a hull with a whole lateen, nor a ship brought to meanwhile.
+10. **A kept jib at its dire line is taken in before work that has not begun** (31a).
+11. **A boat with one standing lug is got under way from her grapnel under her lug** (34); before, the lines were of a jib and a main sheet she has not, and she was left with no sail set.
+12. **`ease` and `check` of a sheet said without a side act on the sheet that holds the sail** (42a); before, always the lee sheet.
+
+**Words alone**
+
+13. A brace or a trim of which nothing has begun says so (27c): "To be braced up for the larboard tack, ...; the braces wait for hands: the watch is setting the foresail."
+14. `trim sails` given to yards standing sharp up says what it does to the upper yards (37a): "the upper yards braced in from sharp up, level by level, as for a breeze".
+15. The kept jib's strain line no longer advises an order already given, and its take in by the hands ends without a second line (31b, 31c).
+16. Of 39, the four built: `fire the quarterdeck` and `fire the forecastle` read as those places' guns; `run out` or `run in` a deck's guns alone refused in the gun deck's words; a far man-of-war with no captain answers the hail by her nation and kind; the first tick's `trim sails` is taken.
+17. The land's refusal names the nearest water's point by the compass point's name (43).
+18. Fault 30 changes no line a player is served: docstrings and comments that gave truth 10's "five to ten minutes" to Luce now give it to the truth itself, marked JUDGEMENT (the lines are listed in 2.6); one of them is the catalogue comment of `data/evolutions/tack.yaml`.
+
+**What follows in play from the above, with no rule of its own**
+
+19. A ship that stands on faster is warned sooner and farther off: the pilot's "the Black Rock five cables ahead" is "seven cables", and by the lead "three cables" is "four" (`tests/test_ports.py`; 2.4).
+20. The shipped scenarios left to their captains differ in the lines listed by scenario in 2.5; by the counts of the gate (stays missed, lines of a ship taken aback, minutes pressed aback, guns fired, sails and spars lost) none of the fifty-four is worse in its first hour and the first action is the trunk's.
+21. Two truths of the captains' own ground moved for the tracks two captains now sail, and are put to the lead rather than re-pinned by the builder's word alone: truth 7-153's privateer, 9.47 miles from the escort at three hours for 17.85, and truth 7-621's dispatch cutter with her captain below (2.4).
+
 ### 2.1 What goes before what
 
 The runner tries waiting work in the order it was ordered, with these exceptions and no others (`Runner._turn_order`, `Runner.start`, `Runner.ahead` in `freesail/evolutions/runner.py`):
