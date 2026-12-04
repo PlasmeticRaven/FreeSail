@@ -373,3 +373,7 @@ STEP 2 ASKED which hash to report (the trunk moves faster than its 6.5 h of both
 - Recorded: CarriedForward section 7 (rulings), section 8 (kept + tied), fault 56 extended (15/27, 9/27 on the trunk), fault 62. TRUNK d014fa89 (docs). Faults to 62; next 63.
 - Push check 1627 (47378187427) on de4f6d0c STILL RUNNING at 18:06 (88 min): the owner is owed its result.
 - LESSON: a builder mid-turn does not read my triggers until its turn ends; a ruling sent while it works may cross with its next message. Say in each word which earlier ones it replaces.
+
+== 2026-12-04 18:27 UTC ==
+133 has read my three messages (14:24, 16:38, 18:05) and is building P. Asked one word: nudge 79's box test in tests/test_lateen_whole.py (its fixture IS fault F3, now mended): RULED yes, fixture alone re-aimed, assertions untouched (trig_01Hv7nHoZEMCDmKdXKJsHcyy fired). Nudge 154 tells the engine (knowledge only). Next nudge 155. Its truths on the built tree: 76 pass; the five trials line for line as P; station gale seed 7 the trunk's counts. With 27a kept and the two helm rules OUT the 74 of 7-779 is far worse (third hour astern): the three stand together.
+Push check 1627 STILL RUNNING at 18:25 (107 min, both jobs): longer than usual; read at the 18:42 check-in; if still running past ~19:30 look at the job's log for a hang.
