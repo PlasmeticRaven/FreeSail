@@ -176,3 +176,144 @@ The brief names "six" but lists seven; all seven are here. Every run in which ea
    committed junit's timestamp matches its walls line's start.
 6. compare-*.csv messages are cut at 200 characters (see §4); no effect on any verdict.
 7. No key-shaped string is left unmasked in the step2 files (each `sk-ant-` is followed by the mask).
+
+---
+
+# Second check: 04fd343
+
+Same method as above, recomputed from the raw files with my own scripts (same scratchpad folder:
+m_map.py, m_inv.py, m_out.py and the inline checks). Before = before/ (2e06c38). After =
+docs/dev/census/step2/merged/ (04fd343c4bb0). after/inventory.csv (36e56e9) is used only to tell the
+two merges' new ids apart. I read the checkout at HEAD eae3fd1. I ran no tests and changed nothing in /root/p128/wt.
+
+**Result: every claim holds. The one difference in outcome is the one the author names (truth 7-284,
+fast tier). I found no other discrepancy.** The notes at the end cover what the files cannot show.
+
+Ancestry (git): 2e06c38, 36e56e9 and 6e5039c are ancestors of 04fd343. 9a877dd is an ancestor of
+42ed850 and not of 2e06c38. 9e116df is an ancestor of 6e5039c and not of 42ed850. On the trunk's first-parent line, the only
+commits that touch tests/, freesail/, data/, client/ or docs/primer/ are 9a877dd (2e06c38..42ed850) and
+9e116df (42ed850..6e5039c). The Concepcion range 42ed850..6e5039c changes 32 files.
+
+## S1. Ids (claim 1): holds
+
+- merged/inventory.csv has 10,897 ids: fast 10,148, slow 720, pace 16, browser 13, in 101 groups.
+- Of the baseline's 10,764 ids, **10,755 are in 04fd343, with the same tier for all 10,755**. Skip-mark
+  and xfail-mark text is unchanged for all of them. xdist_group differs for the 4 test_studding.py ids only,
+  the `[0]`→`#0` rename found in the first check.
+- **9 gone.** All 9 are still in 36e56e9, so the Concepcion merge removed them:
+  - test_laid_afloat.py (slow): `test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-{brest,cadiz,ferrol}-ordinary]`.
+    In 04fd343 the same three appear as `[three-decker-{brest,cadiz,ferrol}-ordinary]`. The parameters
+    are data-driven: the deepest hull at each port, from the ship files. test_laid_afloat.py is the same
+    at 42ed850 and 6e5039c, so the change came from the new data/ships/three-decker.yaml.
+  - test_primer.py (fast): `test_orders_block[28-the-ships.md:{42,50,62,71,83}]` → `:{43,51,63,72,84}`.
+    The Concepcion merge inserts one table row at line 29 of docs/primer/28-the-ships.md, so each line
+    number moves by one.
+  - test_schooner_mast.py (fast): `test_the_guard_reads_nineteen_files_…` → `test_the_guard_reads_twenty_files_…`
+    (renamed in that merge's diff of tests/test_schooner_mast.py).
+- **142 new.**
+  - 9 are in 36e56e9 already. These are the first merge's, all in test_lateen_whole.py.
+  - 133 are in 04fd343 only, the Concepcion merge's: 122 fast, 10 slow, 1 pace. By file: test_view_geometry 58,
+    test_concepcion 24, test_laid_afloat 7, test_lateen_whole 6, test_view_action 6, test_primer 5,
+    test_bill_by_fit 3, test_schooner_mast 3, and 2 or 1 in each of 15 more files.
+  - The pace one is `tests/test_concepcion.py::test_truth_7_739_three_of_her_crewed_hold_the_crewed_floor`.
+- ids-by-merge.csv (151 rows): its change, merge and tier columns agree with mine on every row. Its
+  9 + 133 split is right. It labels the gone ids "gone (renamed)". By my reading 4 of the 7 new
+  test_laid_afloat ids (lorient ×2, rochefort ×2) are new cases, not renames; only brest, cadiz and ferrol
+  replace gone ids. The total of 9 gone is unaffected.
+
+## S2. Fast tier (claim 2): holds
+
+- merged/junit-fast-0of2.xml has 5,652 cases and 1of2 has 4,497, 10,149 in all.
+  - Every case maps to an inventory id: 0 unmatched, and no grouped id appears without its "@group".
+  - No id is in both halves.
+  - The ids run are every tier-fast id (0 missing) plus the same browser probe test as before.
+- Ids run on both sides: 10,018. That is 10,024 − 6, since the 5 test_primer and 1 test_schooner_mast gone ids were fast.
+  **10,017 have the same outcome**, and the skip and xfail messages are identical in full. **1 differs**:
+  `tests/test_known_truths.py::test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge`.
+  It passed before (fast-0of2, 0.389 s) and **failed** on 04fd343 (fast-0of2, 0.684 s). The junit message is
+  `AssertionError: (0.017001528998662252, 0.012176104006357491)` / `assert 0.017001528998662252 < (1.25 * 0.012176104006357491)`.
+  That is a ratio of 1.40 against a limit of 1.25.
+- New ids run in the fast halves: 131 (9 + 122). **All passed.**
+- **Totals after: 10,139 passed, 8 skipped, 1 xfailed, 1 failed, 0 error.** These are the author's figures. The
+  8 skips (the f5be9110 hull tests) and the xfail (test_agents.py) are the same ids and messages as before.
+  walls.txt gives fast-0of2 exit=1 and every other run exit=0, which matches.
+
+## S3. Slow tier, six shards (claim 3): holds
+
+- Cases: 1,765 + 2,471 + 1,643 + 1,800 + 1,612 + 1,590 = 10,881.
+  - 0 unmatched, and no id is in two shards.
+  - The ids run are every non-pace id (10,897 − 16) and no pace id.
+- Ids run on both sides: 10,740 (10,749 − 9 gone). **All 10,740 have the same outcome**, messages
+  identical in full. This includes truth 7-284, which **passed** in slow-1of6 (0.994 s).
+- New ids run: 141 (9 + 132). **All passed.** The 142nd new id is the pace test above. Pace is excluded
+  from every run, so it ran in none and its outcome is not in these files.
+- **Totals after: 10,861 passed, 8 skipped, 12 xfailed, 0 failed, 0 error.** These are the author's figures. The 12
+  xfailed are the same 12 ids as before.
+- merged/compare-fast.csv and compare-slow.csv have 10,906 rows each, one per id of either inventory.
+  Tiers, outcomes and verdicts agree with my recomputation on **every row**:
+  - fast: 10,754 same, 142 new, 9 gone, 1 outcome differs (truth 7-284);
+  - slow: 10,755 same, 142 new, 9 gone.
+
+  One small point: the `message` column is empty on the truth 7-284 row. The failure text is only in the junit file.
+
+## S4. Shards (claim 4): holds
+
+- Every one of the 10,897 rows has exactly one shard, 0–5: 1,768, 2,474, 1,647, 1,803, 1,614 and 1,591.
+  counts-by-shard.csv agrees.
+- All 101 groups each lie in one shard (0 split). Two groups are new since 36e56e9:
+  `test_concepcion.py::her` and `test_concepcion.py::spec`.
+- **Each id ran in the shard its inventory names: 0 exceptions** among 10,881.
+- No group has tests in more than one slow shard (0 of 101), and none has tests in both fast halves (0 of 69).
+- The two fast halves are disjoint and together hold every tier-fast id, plus the browser probe test.
+- The one key-shaped id is masked in every merged/ file.
+
+## S5. Scope (claim 5): holds
+
+- `git diff 6e5039c 04fd343 -- freesail data client` is **empty**.
+- tests/*.py other than conftest.py, 6e5039c..04fd343: 18 files, **61 lines removed and 0 added**:
+  - 56 × `@pytest.mark.slow` and the two `import pytest` lines, each with its blank line, in
+    test_prize_court.py and test_prize_scenarios.py. These are the same files and the same counts as in the first check.
+  - **plus** test_concepcion.py's one line, `@pytest.mark.slow  # about 24 s, as the 74's twin is in the
+    slow tier (tests/conftest.py)`. At 6e5039c it is line 665, above `test_her_helm_as_tuned_holds_truths_6_and_17`.
+
+  Nothing else changed. In 04fd343 that test is named in tests/conftest.py (SLOW_TESTS, line 698). Its
+  tier in the inventory is slow, and it passed in the slow shards.
+- Changed since the baseline under freesail/, data/ and client/: data/people/three-decker.yaml,
+  data/ships/three-decker.yaml, freesail/crew/quarters.py, freesail/orders/gunnery.py and
+  freesail/world/ships.py (all from the Concepcion merge), and freesail/evolutions/scripts.py (from the first merge). Nothing else.
+
+## S6. The seven clock-and-order tests on 04fd343 (claim 6)
+
+| test | tier | fast halves | slow shards |
+|---|---|---|---|
+| test_known_truths.py::test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge | fast | **failed** (0of2) | passed (1of6) |
+| test_mcp_server.py::test_a_say_that_waits_in_vain_returns_the_sentence_and_never_hangs | fast | passed (0of2) | passed (1of6) |
+| test_mcp_server.py::test_a_held_call_sends_progress_until_the_turn_opens | slow | not run (slow tier) | passed (5of6) |
+| test_mcp_server.py::test_a_continued_stand_by_shows_since_when_and_the_notable_lines_and_a_say_ends_it | fast | passed (0of2) | passed (4of6) |
+| test_pictures.py::test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_says_what_it_saw | fast | passed (0of2) | passed (2of6) |
+| test_pictures.py::test_the_mcp_bridge_returns_the_chart_and_the_ships_view_as_images_that_are_not_blank | fast | passed (0of2) | passed (2of6) |
+| test_replay.py::test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings | fast | passed (0of2) | passed (5of6) |
+
+On truth 7-284, the files show three things:
+- The test function and its helper `_the_eleven_alone` are byte-identical at 2e06c38 and 04fd343.
+- freesail/world/tide.py and geo.py are unchanged, and no tide data changed.
+- The same test passed on the same hash in slow-1of6.
+
+The failure is a timing assertion. Nothing these files show changed the code it measures. The author's five-runs-alone record
+(/root/p128/proof/t7284.txt: 5 × exit=0 on 2e06c38 and 5 × exit=0 on 04fd343) is exit codes only. I could
+not check it further and did not re-run it.
+
+## What these files cannot show (second check)
+
+1. **The hash run.** As in the first check, the junit files carry no hash. That the merged/ runs are
+   04fd343 rests on walls.txt (commit=04fd343 on all 8 lines; each junit timestamp matches its walls start).
+   What the files do confirm is that the ids match merged/inventory.csv, which is 04fd343, exactly: 0
+   unmatched, 0 missing. By ids alone, 04fd343 cannot be told from its parent 4ae65ca. The only
+   difference between them is the test_concepcion.py decorator moved into SLOW_TESTS, and that test's tier is slow either way.
+2. **Truth 7-284's cause.** One failure under load against passes everywhere else is consistent with a clock
+   test. The files cannot prove the cause.
+3. **The new pace test** (`test_truth_7_739_three_of_her_crewed_hold_the_crewed_floor`) ran in no
+   run. "The new ids all passed" covers 141 of the 142.
+4. Outside the claims, for the harness: 227 ids keep their nodeid from 36e56e9 to 04fd343 but have a different
+   `timing_key`. 168 of them are in test_view_geometry.py. These keys carry an index (for example `[path=18]` → `[path=19]`), so a new ship file shifts them. That can affect only how the shards are dealt. It
+   does not affect the outcomes checked here.

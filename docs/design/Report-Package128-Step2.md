@@ -5,25 +5,27 @@ This step builds the census's step 2 (docs/design/Report-Package128-Census.md, s
 ## What was measured, on what
 
 - **Before.** The branch's start, `2e06c38f` (the trunk then), before any change. Its tables and junit files are in `docs/dev/census/step2/before/`.
-- **After.** 36e56e9f: my work with the trunk merged at 42ed850f. The hash reported adds documents and `tools/test_census.py` to it ("The hash reported"). Its tables are in `docs/dev/census/step2/after/`.
+- **After, first.** 36e56e9f: my work with the trunk merged at 42ed850f. Both tiers whole here, compared test by test, read by the checking reader, and the ground for cloud run 2 under the lead's ruling A (`docs/dev/census/step2/after/`).
+- **After, second.** 04fd343c: the same with the trunk merged again at 6e5039c3 (the Purisima Concepcion, game code and 32 files), and the one slow mark it brought moved. Both tiers whole here, compared test by test, read by the checking reader (`docs/dev/census/step2/merged/`). These are the local runs the report stands on.
+- **The hash reported** merges the trunk once more, at d014fa8c (merge e3fa84f1, the ships' engine's list of four and the fifth), on the lead's ruling of 4 December (option C): not run whole here again, but tried as that ruling asks and run whole in the cloud's "checks" ("The hash reported"; its census: `docs/dev/census/step2/reported/`).
 - **The machine.** A cloud container of 4 cores, Linux, Python 3.11.18 in a virtual environment outside the checkout, pytest 9.2.0, pytest-xdist 3.8.0. The container's own Python is 3.13; it was not used for any run reported. A second environment with pytest 9.1.1 served the checks across pytest versions.
 - **How the tiers were run here.** Always `python -m pytest -n 4 -p no:cacheprovider -rfEs --durations=0 --junitxml=…`, as the census did. The fast tier was run in two halves, `FREESAIL_SHARD=0/2` and `1/2`, because one whole run is longer than the two hours a tracked task may last. The halves' ids together are the whole tier, checked by id. The slow tier was run as the cloud runs it, six shards one after another (`FREESAIL_SHARD=i/6 --slow -m "not pace"`), each holding its share of the fast tests too.
 - **The cloud.** Two runs of "whole suite" on this branch, dispatched by me (47236987086 and 47315498038; the third allowed was not used), and the runs of "checks" on its pushes. No workflow on any other branch was started, re-run or cancelled.
 
 **Who read what.**
-- *The checking reader*, an agent of its own, read the before-and-after proof from the raw files: both inventories, every junit file of both sides, the union lists, the pytest 9.1.1 inventory and the diff of the test files. It recomputed each figure with its own scripts, without the census tool, and found no discrepancy. It noted five small points of record, each mended before this report: the union table did not name its hash; the 9.1.1 inventory did not name its pytest; `after/walls.txt` holds a set-aside run, now explained in `after/README.md`; the order of the fast halves on the two hashes cannot be read from a junit file (it is now in `fast-halves-ed22f55-36e56e9.csv`, from the collections); and the comparison tables cut a message at 200 characters (the full messages are the same). Its notes: `docs/dev/census/step2/readers/proof-check.md`.
+- *The checking reader*, an agent of its own, read the before-and-after proof from the raw files twice: for 36e56e9 (both inventories, every junit file of both sides, the union lists, the pytest 9.1.1 inventory and the diff of the test files) and again for 04fd343. It recomputed each figure with its own scripts, without the census tool, and found no discrepancy; on 04fd343 the one outcome that differs is truth 7-284's, as reported. It noted five small points of record, each mended before this report: the union table did not name its hash; the 9.1.1 inventory did not name its pytest; `after/walls.txt` holds a set-aside run, now explained in `after/README.md`; the order of the fast halves on the two hashes cannot be read from a junit file (it is now in `fast-halves-ed22f55-36e56e9.csv`, from the collections); and the comparison tables cut a message at 200 characters (the full messages are the same). Its notes: `docs/dev/census/step2/readers/proof-check.md`.
 - I ran every measurement myself; the reader ran no test and changed no file.
 
 ## The ten things that matter most
 
-1. **The same tests, the same outcomes.** All 10,764 tests of the baseline keep their tier and their outcome, a skip's reason included, in the fast tier and in the whole suite but pace. The 9 tests the trunk brought all pass. None failed or errored on either side. A second reader recomputed it from the raw files and found no discrepancy.
+1. **The same tests, the same outcomes.** On 36e56e9 every one of the baseline's 10,764 tests keeps its tier and its outcome, a skip's reason included, in the fast tier and in the whole suite but pace. On 04fd343, after the Concepcion's merge, the same holds for the 10,755 tests both sides hold (9 were renamed by that merge), with one exception: truth 7-284, the brief's clock test, failed once under four workers and passed alone five times of five on each tree. Every test the trunk brought that ran here passes. A second reader recomputed both from the raw files.
 2. **The shards are dealt whole and by time.** No group is ever in two shards (it was 81 of 97 at the census). The shards' union is the whole at 6 shards, at 3 and at 2. The deal does not move under pytest 9.1.1 or 9.2.0.
 3. **A fault the census could not see: since 27 October no group ran whole on a worker.** pytest 9.2.0 silently dropped xdist's group names. The harness gives them back now (the lead's ruling, option A), and every run prints `xdist groups: N whole on one worker, M split`. In the cloud the grouped tests went from 295 to 191 test-minutes a run, about 1.7 core-hours of worlds no longer built twice.
 4. **That line found a second fault the same day.** Two groups whose names ended in "]" were never kept whole, under any pytest. They are renamed.
 5. **The figure is not yet promised.** Run 2's shards took 44 to 76 min, against the census's model of 35 or more and today's medians of 37 to 65. Its median shard is better than today's; its slowest is not. Two causes are measured: the table was timed with the groups spread, so it overcosts them; and the cloud times one long test differently from run to run (0.63 to 1.52 times, tenth to ninetieth percentile). A refreshed table is proposed, and one more timed run is owed.
-6. **"Checks" runs in six jobs of 31 to 66 min**, where one job took two to three hours, and its jobs have new names. The run on the code of the hash reported is green on both systems.
+6. **"Checks" runs in six jobs of 31 to 69 min**, where one job took two to three hours, and its jobs have new names. It is green on both systems on 04fd343; the hash reported's run is named in the report's message.
 7. **A test past an hour ends**, on Linux by failing alone. On Windows xdist cannot replace the dead worker under loadgroup without waiting for ever, so the shard ends with it, red, the test named.
-8. **The slow marks are in one place.** 56 decorators in 17 files are now entries in `SLOW_TESTS`: the census's 54, and 2 from a newer file on the lead's word. Two `import pytest` lines went with them, for the lint.
+8. **The slow marks are in one place.** 57 decorators in 18 files are now entries in `SLOW_TESTS`: the census's 54, 2 from a newer file on the lead's word, and 1 the trunk brought with the Concepcion. Two `import pytest` lines went with them, for the lint.
 9. **The process's state is put back** for each module and after each test, keeping the stations the game builds at import. No outcome changed with it in. The fast tier here took 12% longer after; tests timed alone show no change, so contention among the dearest tests started together is the likely cause, not proven.
 10. **Nothing under `freesail/`, `data/` or `client/` changed**, no test's body, and neither `release.yml` nor `downloads.yml`. A weekly Windows run starts once this is merged into the trunk.
 
@@ -32,9 +34,9 @@ This step builds the census's step 2 (docs/design/Report-Package128-Census.md, s
 ### Line 1: the shard filter after the groups are made
 
 **Built**, in `tests/conftest.py`, `pytest_collection_modifyitems`. The groups are made first (`_group_by_shared_fixtures`), then the shards are dealt from units: a group whole, or a test of no group. A group is never in two shards. Proof, on the hash reported:
-- the six shards' collections (`FREESAIL_SHARD=i/6 --slow`, the whole suite) hold every test of the unsharded collection once and only once: `python tools/test_census.py inventory --verify-shards`, 10,773 tests, 0 misplaced, 0 in no shard, 0 in two, 0 not in the unsharded collection (`after/inventory.csv`, `after/counts-by-shard.csv`);
-- each of the 99 groups lies in one shard (`pytest-versions.csv`);
-- the fast tier alone, in the 3 shards of "checks" and the 2 halves run here, likewise: 10,033 tests, 3,164 + 3,157 + 3,712 and 5,642 + 4,391, none in two shards and none in neither (`union-fast.csv`).
+- the six shards' collections (`FREESAIL_SHARD=i/6 --slow`, the whole suite) hold every test of the unsharded collection once and only once: `python tools/test_census.py inventory --verify-shards`, 0 misplaced, 0 in no shard, 0 in two, 0 not in the unsharded collection, on 36e56e9 (10,773 tests), on 04fd343 (10,897) and on the hash reported (10,912; `reported/inventory.csv`, `reported/counts-by-shard.csv`);
+- each group lies in one shard: 99 of 99 on 36e56e9, 101 of 101 on 04fd343 and on the hash reported;
+- the fast tier alone, in the 3 shards of "checks" and the 2 halves run here, likewise, on 36e56e9: 10,033 tests, 3,164 + 3,157 + 3,712 and 5,642 + 4,391, none in two shards and none in neither (`union-fast.csv`); and in the "checks" runs on c38690a and on 04fd343 the three jobs' counts add to the tier (10,033 and 10,149).
 
 ### Line 2: the shards dealt by measured time
 
@@ -132,7 +134,7 @@ Taking the decorator off left `import pytest` unused in two files, and the lint 
  def test_a_far_fights_passage_replays_by_both_roads_to_the_same_records():
 ```
 
-In each file the `import pytest` line and the blank line after it went (the formatter wants none left between the two blocks of imports), and the decorators; nothing else. The reader counted every changed line of the 17 files: 60 removed, 0 added (56 decorators, and the two lines in each of these two files).
+In each file the `import pytest` line and the blank line after it went (the formatter wants none left between the two blocks of imports), and the decorators; nothing else. The reader counted every changed line of the test files but the conftest: on 04fd343, 61 removed and 0 added in 18 files (57 decorators, and the two lines in each of these two files).
 
 Proof: the inventory before and after holds the same 10,764 ids with the same tier (and the 9 the trunk brought, fast), and no skip or xfail mark changed (`compare-fast.csv`, `compare-slow.csv`, column `tier_before`, `tier_after`).
 
@@ -188,27 +190,30 @@ Lines 3, 7 and 8, and line 14's game half.
 
 ## release.yml and downloads.yml
 
-Neither file is edited. `release.yml` runs the suite in 6 shards (`the suite, shard n of 6`) with `FREESAIL_SHARD`, so it takes the new rule through the conftest. Its shards' union is still the whole: it runs `FREESAIL_SHARD=i/6` with `--slow -m "not pace"`, the six shards of `inventory --verify-shards` on the hash reported (10,773 tests, 0 in no shard, 0 in two; the pace tests are in the shards' collections and left out by `-m` in both workflows alike). It does not get `-rfEs`, the timeout or the junit artifacts. `downloads.yml` runs no tests. The bundle locks (`tools/bundle/locks/`) leave out the dev extras, so neither new floor changes a lock.
+Neither file is edited. `release.yml` runs the suite in 6 shards (`the suite, shard n of 6`) with `FREESAIL_SHARD`, so it takes the new rule through the conftest. Its shards' union is still the whole: it runs `FREESAIL_SHARD=i/6` with `--slow -m "not pace"`, the six shards of `inventory --verify-shards` on the hash reported (10,912 tests, 0 in no shard, 0 in two; the pace tests are in the shards' collections and left out by `-m` in both workflows alike). It does not get `-rfEs`, the timeout or the junit artifacts. `downloads.yml` runs no tests. The bundle locks (`tools/bundle/locks/`) leave out the dev extras, so neither new floor changes a lock.
 
 ## The proof: the same tests, the same outcomes
 
-Before: 2e06c38f. After: 36e56e9f, the hash whose code is reported (the commits after it add documents and `tools/test_census.py` only, which no test reads; the one test that reads every file of the repository, `test_api_door.py`'s scan for a key's shape, was run again on the hash reported, below). Both run here, as "What was measured" says.
+Before: 2e06c38f. After: 36e56e9f (the trunk merged at 42ed850f) and 04fd343c (merged again at 6e5039c3, the Purisima Concepcion). Every run here, as "What was measured" says.
 
-| | before | after |
-|---|---|---|
-| tests collected with `--slow` | 10,764 | 10,773 (the 9 the trunk brought) |
-| fast tier, two halves | 10,015 passed, 8 skipped, 1 xfailed | 10,024 passed, 8 skipped, 1 xfailed |
-| its walls | 2,616 + 2,287 s | 2,800 + 2,710 s |
-| the whole suite but pace, six shards | 10,729 passed, 8 skipped, 12 xfailed | 10,738 passed, 8 skipped, 12 xfailed |
-| its walls | 2,088, 2,730, 3,843, 3,016, 2,049, 3,087 s (16,813 s) | 2,304, 2,303, 2,468, 2,794, 2,652, 2,594 s (15,115 s) |
-| failed or errors | 0 | 0 |
+| | before, 2e06c38f | after, 36e56e9f | after, 04fd343c |
+|---|---|---|---|
+| tests collected with `--slow` | 10,764 | 10,773 | 10,897 |
+| fast tier, two halves | 10,015 passed, 8 skipped, 1 xfailed | 10,024 passed, 8 skipped, 1 xfailed | 10,139 passed, 8 skipped, 1 xfailed, **1 failed** (truth 7-284) |
+| its walls | 2,616 + 2,287 s | 2,800 + 2,710 s | 3,215 + 3,374 s |
+| the whole suite but pace, six shards | 10,729 passed, 8 skipped, 12 xfailed | 10,738 passed, 8 skipped, 12 xfailed | 10,861 passed, 8 skipped, 12 xfailed |
+| its walls | 2,088, 2,730, 3,843, 3,016, 2,049, 3,087 s | 2,304, 2,303, 2,468, 2,794, 2,652, 2,594 s | 2,539, 2,652, 2,802, 2,781, 2,681, 2,818 s |
 
-- **Test by test** (`compare-fast.csv`, `compare-slow.csv`, written by `tools/test_census.py compare` from the inventories and the junit files): every one of the 10,764 tests has the same tier and the same outcome before and after, a skip's reason the same. The 9 new tests all pass: `tests/test_lateen_whole.py`, the ships' engine's list of five (trunk merge 9a877dd), listed in the tables with the verdict `new`.
-- **The halves and the shards.** Before and after, every test of the fast tier is in one of the two halves and one only, and the six shards together are the whole suite but the 15 pace tests. The halves were cut by the old rule before and by the new one after, so a test kept different company in its process; none changed its outcome for it.
-- **The clock-and-order tests** (the brief's four, and the lead's two of 4 December, seven tests in all): truth 7-284; in `tests/test_mcp_server.py` "a say that waits in vain", "a held call sends progress" (slow) and `test_a_continued_stand_by_shows_since_when_and_the_notable_lines_and_a_say_ends_it`; `tests/test_pictures.py`'s two; `tests/test_replay.py::test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings`. Each passed in every run here, before and after, so none was run alone.
-- **The pace tests** (15) were run in neither tier here, as the census ran them: they run in the cloud's own job, green in both cloud runs (below).
-- **The scope** (the reader's count): `git diff 42ed850 36e56e9 -- freesail data client` is empty; in the 17 test files only the 56 decorators and the two files' two import lines were removed.
-- **The hash reported** adds documents and the census tool. `test_api_door.py::test_no_file_of_the_repository_holds_the_shape_of_a_key` passes on it here, with every table and junit file of `docs/dev/census/step2/` in the repository (a few test ids hold a key's shape on purpose; the files kept here have it masked, `tools/test_census.py mask`).
+- **Test by test** (`after/compare-*.csv`, `merged/compare-*.csv`, written by `tools/test_census.py compare` from the inventories and the junit files):
+  - On 36e56e9f, every one of the 10,764 tests has the same tier and the same outcome, a skip's reason the same.
+  - On 04fd343c, the same for the 10,755 tests both sides hold, in both tiers, but one: truth 7-284 in the fast tier (below). It passed in the slow shards.
+  - 9 ids were renamed by the Concepcion's merge: 3 of `test_laid_afloat.py`'s parameters, taken from the ships' data; 5 of `test_primer.py`'s, line numbers in a page that merge changed; and `test_schooner_mast.py`'s guard, "nineteen files" become "twenty".
+  - Every new id that ran passed: 9 the first merge brought (9a877dd, the ships' engine's list of five), 133 the Concepcion's (9e116df), 141 of the 142 run here. The one not run is the Concepcion's pace test (`test_concepcion.py::test_truth_7_739_three_of_her_crewed_hold_the_crewed_floor`), the pace tests being run in the cloud's own job alone. Each id is in `merged/ids-by-merge.csv` with its merge. Of the Concepcion's 7 new `test_laid_afloat.py` ids, 3 are the renamed ones and 4 are new cases (Lorient and Rochefort).
+- **Truth 7-284**, `tests/test_known_truths.py::test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge`, failed once in 04fd343's first fast half: `assert now < 1.25 * then`, with now 0.0170 s and then 0.0122 s. Run alone five times on each tree as the brief says, it passed five of five on 2e06c38f and five of five on 04fd343c. It is the census's clock test; not mended (found and not mended, below).
+- **The halves and the shards.** On each side every test of the fast tier is in one of the two halves and one only, and the six shards together are the whole suite but the pace tests. The halves were cut by the old rule before and by the new one after, so a test kept different company in its process; none changed its outcome for that.
+- **The other clock-and-order tests** (the brief's and the lead's of 4 December, seven in all): truth 7-284 as above; in `tests/test_mcp_server.py` "a say that waits in vain", "a held call sends progress" (slow) and `test_a_continued_stand_by_shows_since_when_and_the_notable_lines_and_a_say_ends_it`; `tests/test_pictures.py`'s two; `tests/test_replay.py::test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings`. Each of the other six passed in every run here.
+- **The pace tests** were run in neither tier here, as the census ran them: they run in the cloud's own job, green in both cloud runs.
+- **The scope.** `git diff` from each trunk merged to the work on it, under `freesail/`, `data/` and `client/`, is empty. In the test files only the 57 decorators and the two files' two import lines were removed (the reader's count).
 
 ## The cloud runs
 
@@ -250,13 +255,23 @@ The failure on 54b57ec was of my own making: my baseline's junit files, committe
 
 Today: package 90 (the ships' engine, its list of three owed before the tartane's file), package 133 (the handling of today's ships, launched 4 December), package 134 (the anchor's cable, approved, not launched), and the ships' branches that add rows to `tests/test_laid_afloat.py`'s tables. What changes for each when this merges:
 
-- **A slow test is still marked as before.** `@pytest.mark.slow` in a test file still makes a test slow (the conftest reads the mark wherever it comes from); `SLOW_TESTS` in `tests/conftest.py` is the one list the census asked for, and a new slow test belongs there. A branch that touches one of the 17 files near a removed decorator may meet a conflict of one line; `tests/test_laid_afloat.py` lost two decorators (lines 747 and 871 on the trunk) and nothing else.
+- **A slow test is still marked as before.** `@pytest.mark.slow` in a test file still makes a test slow (the conftest reads the mark wherever it comes from); `SLOW_TESTS` in `tests/conftest.py` is the one list the census asked for, and a new slow test belongs there. A branch that touches one of the 18 files near a removed decorator may meet a conflict of one line; `tests/test_laid_afloat.py` lost two decorators and `tests/test_concepcion.py` one, and nothing else.
 - **A new test is untimed** and costs 1 s in the deal until the table is refreshed. It can make a shard longer, never leave a test out.
 - **A new test over every hull** gets the `every_hull` mark only when its name is added to `EVERY_HULL_TESTS`. Nothing fails if it is not.
 - **Grouped tests' ids carry "@group"** in the logs and junit files under xdist again. To run one alone, drop the suffix.
 - **The jobs of "checks" have new names** (line 15), and each push runs six jobs where it ran two: 31 to 66 min each in the runs on this branch, where one job took two to three hours (the census).
 - **pytest-xdist 3.8 or later and pytest-timeout** come with `pip install -e ".[dev]"`. A computer with an older xdist runs every test as before, without the dearest-first order.
 - **A conflict in `tests/conftest.py`** is likely for a branch that adds to `SLOW_TESTS` or `DAY_FIXTURES`: those lists are where they were, and the new code is below them.
+
+## Found, and not mended
+
+- **Truth 7-284 fails under load** (`tests/test_known_truths.py::test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge`): once in 04fd343c's fast tier under four workers, `assert now < 1.25 * then` with now 0.0170 s and then 0.0122 s; alone, five of five on each tree. The lead has put it to the third step as its seventh clock test.
+- **The fast tier took 12% longer here after the change** (4,903 to 5,510 s on 36e56e9f), the long tests of no group 16% longer in their summed junit times; timed alone on three trees they did not change (line 14, (c)). The dearest tests now start together on the four workers (line 4); that they slow one another is likely and not proven. In the cloud, "checks" shards on one deal ran from 31 to 60 min on one push and 38 to 43 on another.
+- **Table v1 overcosts the groups**, timed while they were spread over workers; a table from run 2 is proposed ("The cloud runs").
+- **A timing key is by parameter index**, so a test whose parameters are reordered or inserted among (a new ship in a sorted list of files) keeps a row that belongs to its neighbour until the table is refreshed. It costs balance only.
+- **Windows spells some ids differently**: a parameter that is a file path is written with `\` there where Linux has `/` (`data\ships\seventy-four.yaml`). `tools/test_census.py` reads the Linux artifacts, and 41 to 60 cases a Windows shard do not map by name; the table is made from Linux runs only.
+- **`EVERY_HULL_TESTS` is a list by name.** The twentieth hull added its parameter to the 115 functions, 1,379 tests now; a function over every file that is not on the list is not marked (truth 7-190, "every armed file's lowest lee port", is one).
+- **A split group does not fail a run**; it is printed. How it could, without a new test, is in "A finding inside lines 1 and 2". Not built: step 3 decides.
 
 ## For whoever keeps the harness
 
@@ -268,8 +283,17 @@ Today: package 90 (the ships' engine, its list of three owed before the tartane'
 
 ## The hash reported
 
-`[HASH]`, on the branch `claude/pkg-128-step2`. The trunk was merged in at 42ed850f (merge 54b57ec): it brought the ships' engine's list of five (`freesail/evolutions/scripts.py`) and its 9 tests, listed apart above. The code is that of 36e56e9f; the commits after it add documents and `tools/test_census.py`, which no test reads.
+The commit that carries this report, on the branch `claude/pkg-128-step2` (its hash is in the report's message to the lead, as is its "checks" run, which a document cannot name of itself). It is 04fd343c with the trunk merged once more at d014fa8c (merge ec6ef31: e3fa84f1, the ships' engine's list of four and the fifth, and documents), the timing table and the census brought up to it by `tools/test_census.py`, and documents.
 
-- **Checks.** 47315499012 on c38690a5: six jobs, green on Linux and Windows. The hash reported adds documents only, which "checks" does not run on (its `paths-ignore`), so that run is the one for its code.
-- **The tiers whole, here.** The fast tier, 10,033 tests: 10,024 passed, 8 skipped, 1 xfailed, in 5,510 s (two halves). The whole suite but pace, 10,758 tests: 10,738 passed, 8 skipped, 12 xfailed, in 15,115 s (six shards). Both on 36e56e9f (the fast halves on ed22f55f, the same tests in the same halves). On the hash reported itself, the one test that reads every file of the repository (`test_api_door.py`'s key-shape scan) passes.
-- **The cloud.** Whole suite run 2, 47315498038 on c38690a5: green, all six shards, the browser plans and the 15 pace tests.
+What ran on which hash:
+
+- **Both tiers whole, here: on 04fd343c** (and on 36e56e9f before it): the fast tier in two halves, the whole suite but pace in six shards, compared test by test with the baseline and read by the checking reader ("The proof").
+- **On the hash reported, here** (the lead's ruling of 4 December, option C):
+  - the lint (`ruff check .`, `ruff format --check .`), clean;
+  - the three test files the last merge changed (`test_lateen_whole.py`, `test_laid_afloat.py`, `test_yard_level.py`), fast and with `--slow`, `-n 4 --dist loadgroup`: fast, 733 passed in 271 s; with `--slow`, 776 passed in 1,315 s; each run's summary line `xdist groups: 6 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 399`, the mend acting;
+  - the machinery: `tools/test_census.py inventory --verify-shards` (10,912 tests; 0 misplaced, 0 in no shard, 0 in two, 0 not in the unsharded collection; 101 groups, each in one shard; `reported/`), `timings` (the table brought up to the merge), and the summary line of the runs above;
+  - `python -m pytest tests/test_api_door.py -q -p no:cacheprovider` (Python 3.11.18): 19 passed, on the tree with this report in it (its scan of every file of the repository included).
+- **On the hash reported, in the cloud:** "checks", the fast tier whole in three shards on Linux and on Windows: named in the report's message.
+- **The whole suite in the cloud:** run 2 (47315498038) on c38690a5, green; the lead's run on the staged tree is the proof for the hash reported.
+
+The merge e3fa84f1 brought 15 new ids (12 in `test_lateen_whole.py`, 3 in `test_laid_afloat.py`, the seventy-four's three cases back under their names) and no slow mark; `reported/ids-by-merge.csv` lists them. The ids of the two merges before are in `merged/ids-by-merge.csv`.
