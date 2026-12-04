@@ -1,6 +1,6 @@
 # 28. The ships
 
-Every ship in the game is a file of her own under `data/ships/`, drawn from her lines and the accounts of her day, and any of them may be yours: name her file to the console as the introduction names the frigate's, or in a scenario's `ship:`, and the orders of this book are hers by the parts she has. Chapter 1 named the parts of the frigate, the schooner, the cutter and the brig, and chapter 2 the lugger's and the smack's. This chapter is the whole list, with the ships of two decks, the razee, the hermaphrodite brig, the bilander and the corvette, which the earlier chapters do not name; and the trades a hull serves under another name, which a scenario chooses.
+Every ship in the game is a file of her own under `data/ships/`, drawn from her lines and the accounts of her day, and any of them may be yours: name her file to the console as the introduction names the frigate's, or in a scenario's `ship:`, and the orders of this book are hers by the parts she has. Chapter 1 named the parts of the frigate, the schooner, the cutter and the brig, and chapter 2 the lugger's and the smack's. This chapter is the whole list, with the ships of two decks, the razee, the hermaphrodite brig, the bilander, the corvette and the three-decker, which the earlier chapters do not name; and the trades a hull serves under another name, which a scenario chooses.
 
 ```
 python -m freesail.ui.console data/ships/seventy-four.yaml --seed 7 --wind 0,15 --heading 293
@@ -26,6 +26,7 @@ Each ship as she comes, her guns her file's first fit; a scenario's `fit:` names
 | `hermaphrodite-brig.yaml` | the *Prince de Neufchatel*, an American privateer | 130, 16 marines | 16 12-pounder carronades, 2 long 6-pounders | a brig; a hermaphrodite brig, a brig's foremast and a schooner's main, long and low, pierced for eleven guns a side |
 | `bilander.yaml` | the *Hopewell*, a coasting bilander | 9 | none (`armed merchant`: 4 long 3-pounders and 4 half-pounder swivels) | a bilander; a bilander, a merchantman under a settee main, deep laden |
 | `corvette-20.yaml` | the *Diana*, a Spanish corvette, the Danish light frigate of 1804 | 167, 50 of them soldiers | 20 30-pounder carronades (`danish 1807`: 16 30-pounder carronades and 4 long 8-pounders; `as captured 1809`: 20 24-pounder carronades; `1817`: 12 long 12-pounders, 8 30-pounder carronades and 4 3-pounder carronades) | a ship; a corvette, flush-decked, eleven ports a side |
+| `three-decker.yaml` | the *Purísima Concepción*, a Spanish three-decker of 112 guns | 877, 225 of them soldiers | 30 long 36-pounders, 32 long 24-pounders, 32 long 12-pounders, 18 long 8-pounders (`concepcion 1809`: 32 long 18-pounders for her 12s, 8 long 8-pounders and 14 obuses, eight of 48 and six of 24) | a three-decker; a three-decker, sixteen ports a tier |
 
 ## The ships of two decks: the sixty-four and the seventy-four
 
@@ -95,6 +96,28 @@ Her Danish captain of 1807 found her stiff, and said she steered splendidly and 
 
 ```
 python -m freesail.ui.console data/ships/corvette-20.yaml --seed 7 --wind 0,12 --heading 293
+```
+
+## The *Purísima Concepción*
+
+The first rate of the list: a three-decker of 112 guns of the Spanish navy, launched at Ferrol in 1779 and rebuilt at Cádiz from 1786 to 1793, one of the two of her class, the *San José* the other, whom Nelson took at Cape St Vincent. Her lines are her own plan as built. She has three whole tiers of guns, sixteen ports a side on each, the lower deck's sixteenth pair cut at Cádiz and left empty in Spanish service. She comes in her fit of 1797, thirty-six-pounders on the lower deck, twenty-fours on the middle and twelves on the upper; `concepcion 1809` gives her eighteens on the upper deck and fourteen Spanish howitzers, the obuses, carried as carronades. Her company is the regulation's of 1788, eight hundred and seventy-seven, two hundred and twenty-five of them the navy's soldiers, and her people are Spanish where a scenario names no nation. Her rig is the seventy-four's, every spar fifteen in the hundred longer, with the same older mizen: the mizzen course on its long yard, and no driver in her sail room.
+
+**Her three decks.** Her guns are named by deck, as a two-decker's are, with the middle deck between the lower and the upper. "The second deck" is her middle deck and "the third deck" her upper. "The main deck" names no deck of hers, and the order is refused, naming her three:
+
+```
+fire the starboard middle deck
+fire the second deck
+fire No. 3 gun of the middle deck
+```
+
+**Her ports.** Her lowest lee port is shut at eleven and a third degrees of heel, a degree later than the seventy-four's, and her middle tier's at about thirty-four, so heeled past the first she fights her middle and upper tiers with her lower ports shut.
+
+**At quarters.** The beat calls her fifty-six gun crews by deck, from the lower deck up, and keeps her soldiers in their division, at no long gun. That leaves her few hands to trim sail: fifteen. So to work her at quarters she robs her guns. Tacking at quarters under `sail before guns`, she takes a hundred and fifty-eight hands from her upper deck's, quarterdeck's and forecastle's crews, and her lower and middle decks keep their guns served. Under `guns before sail` she tacks short-handed and slower.
+
+**How she sails.** She is a little faster than the seventy-four on most points of sailing, eight knots on the beam in fifteen knots of wind. In that wind she tacks from close-hauled in four and a quarter to five minutes, no quicker than the seventy-four, and she wears in eight and a half. In eight knots she misses stays, as the seventy-four does. At the rig's distance the tops call her "a three-decker"; within a mile and a half she is "a three-decker, sixteen ports a tier", and a scenario names her by "three-decker" or "first rate".
+
+```
+python -m freesail.ui.console data/ships/three-decker.yaml --seed 7 --wind 0,15 --heading 293
 ```
 
 ## The trades a hull serves

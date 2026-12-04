@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-04, 01:41 UTC (THE ENGINE'S LIST OF FIVE IS ON THE TRUNK, merged at 9a877dd4 by 08cd478a on the reader's PASS; ONE LIST OF THREE owed of the engine before the tartane's file joins: a failed heave-to that leaves the topsail aback, and two tests; the tartane makes her ten runs now and reports once on a trunk that holds the three; the second of the tartane and the Concepcion carries both ships' rows; the Concepcion merges the trunk in again). Nudge number: 146.
+Latest note: 2026-12-04, 07:31 UTC (THE PURISIMA CONCEPCION IS ON THE TRUNK, merged at 9e116df9 by 1bd800fc on her reader's PASS: twenty ships; one figure of her closing report to correct, riding with a later hash; a fifth small thing for the engine's hash of four: keep the 74's three through-a-tide cases by name in tests/test_laid_afloat.py; the tartane's two make twenty-two and her hash carries both ships' rows). Nudge number: 150.
