@@ -1185,14 +1185,15 @@ def test_her_scenario_round_trips_and_she_sails_it_under_the_rules_captain_with_
     more than her speed: that she sails her passage well. Old: 6.22 kn at the hour and no more
     asked; her yards square, a knot and a half of way at five minutes, the helm wore her for her
     captain's course (worn at 752 s) and she lay by the wind as the wear braced her, the wind 51
-    degrees on her bow, her head 84 degrees from the true wind. New: her yards braced for the
+    degrees on her bow, her head 85 degrees from the true wind. New: her yards braced for the
     course as her sail is made, she has three knots at five minutes; the helm holds the course
     while her sail is still making and puts her about when it is set: tacked at 727 s, put about
     once, never missing stays and never aback; braced sharp up by the tack she lies with the
-    wind 45 degrees on her bow, her head 70 degrees from the true wind, at 5.43 kn (the band's
+    wind 45 degrees on her bow, her head 71 degrees from the true wind, at 5.43 kn (the band's
     half knot kept), and makes good a knot and a half to windward through the water where the
     trunk's made a quarter of a knot (1.49 and 0.26 kn, by the measure below). The run on to the
-    ground at 4,266 s in the paragraph above is the trunk's."""
+    ground at 4,266 s in the paragraph above is the trunk's; run on now she takes it at 6,466 s
+    at five knots and a half (a reader's measure), her captain's states as they were."""
     from freesail.api.session import ship_factory
     from freesail.core import replay as replay_mod
     from freesail.world.scenarios import (

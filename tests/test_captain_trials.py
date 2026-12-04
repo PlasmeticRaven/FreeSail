@@ -68,9 +68,13 @@ TRIAL_STATION_STRANGER_STATES = [
     (7200, "investigating a stranger"),
     # package 133 (a named exception, the lead's ruling of 2026-12-04): chasing at 9720 for
     # 9360 and on her station again at 19140 for 18060. Her watch braces her yards for the
-    # course as her first square sail is set (218 s; carried fault 27), she stands on from
-    # another place, and her captain's minutes fall otherwise: the stranger is looked at from
-    # 7200 as before, chased six minutes later and for eighteen minutes longer
+    # course as her first square sail is set (218 s; carried fault 27); her captain's course
+    # at 300, across the wind's eye, is held for her sail (kept full and by until her mizzen
+    # topgallant is set, 959), she is put about, hangs in stays (1044), is boxed off and is
+    # tacked at 1126, where the trunk wore her at once (worn 723); she stands on from another
+    # place, and her captain's minutes fall otherwise: the stranger is looked at from 7200 as
+    # before, chased six minutes later and twelve minutes longer (9420 s for 8700), and she is
+    # on her station again eighteen minutes later; never aback, no stay missed
     (9720, "chasing"),  # 9360 before package 133 (9180 at package 45c)
     (19140, "keeping station"),  # 18060 before 133 (18960 at 43, 10440 at 45c, 24660 at 45)
 ]
@@ -361,7 +365,8 @@ def test_with_ushant_under_her_lee_she_is_not_left_hove_to_onto_it(station_lee_s
 # engaging mile, which starts her chase afresh. The schooner evades from 14640 (14580) until
 # 57840 (34200), hauling off 72 times (33), never fired into, never taken, never aground;
 # the trunk's nine tacks beating back are not reached in the twenty hours, and at the end
-# she is beating for Falmouth, 49 miles off (the trunk's on passage, eleven miles off).
+# she is beating for Falmouth, 49 miles from the town by the straight line and 48 from the
+# outer road (the trunk's on passage, eleven miles off by her account).
 # With that one mend taken out her day is the trunk's.
 TRIAL_TRADE_STRANGER_STATES = [
     (300, "on passage"),
@@ -428,8 +433,9 @@ def trade_stranger():
 def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind(trade_stranger):
     """A British schooner bound for Falmouth (the merchant's doctrine by her wardroom
     file's binding, a master commanding, whatever the muster says), a French brig-sloop
-    within two miles (and a captain of her own since package 43, who chases for three hours
-    and gives it up): evading, hauling off every ten minutes until she is lost to sight,
+    within two miles (and a captain of her own since package 43, who chased for three hours
+    and gave it up; since package 133 for twelve, below): evading, hauling off every ten
+    minutes until she is lost to sight,
     then on passage again; the pilot taken off Falmouth; and in pilot water a course the
     wind will not allow is not beaten (the first trial beat her onto the Black Rock): she
     comes to an anchor in the outer road and is in port from it at the end. Since package 88
@@ -439,7 +445,8 @@ def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_win
     ruling of 2026-10-30). Since package 133 the brig-sloop holds her chase twelve hours (the
     schooner standing on from another place, the chase started afresh inside her engaging
     mile), and at the twentieth hour the schooner is beating for Falmouth, forty-nine miles
-    off, never fired into, never aground and never taken (the lead's ruling of 2026-12-04)."""
+    from the town, never fired into, never aground and never taken (the lead's ruling of
+    2026-12-04)."""
     w = trade_stranger
     cap = w.captain
     assert cap.role == "merchant"

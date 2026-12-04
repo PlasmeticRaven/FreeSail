@@ -3597,7 +3597,9 @@ def test_a_box_given_while_her_heave_to_fails_begins_when_it_fails_and_boxes_her
     sail in hand) and the wind six points onto her bow: the box taken and waiting ("'Box off'
     will follow 'heave to', ..."), her heave-to failed 600 s on ("Could not heave to: she would
     not lie to on the starboard tack, ..."), the box begun that second, and "Boxed her off;
-    braced sharp up on the larboard tack, full and by." 708 s on."""
+    braced sharp up on the larboard tack, full and by." 708 s on. (Why six points: with her
+    plain sail all set, at four points she lies to 187 s after the order and the box is
+    belayed; at five she fails as at six, the same 600 and 708 s; a reader's measure.)"""
     world = _at_sea("data/ships/brig.yaml", 12.0)
     world.run(300)
     runner = world.ship.extra["evolutions"]

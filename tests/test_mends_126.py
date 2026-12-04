@@ -373,9 +373,10 @@ def test_truth_7_777_none_where_she_has_no_spare_none_under_fire_and_none_with_h
     # 300 s and her captain's `trim to the course` when she steadied, 551 s, left braces
     # waiting for hands at 600 s, which is what this needs. Now the helm holds her course
     # while her sail is making, she steadies full and by at 362 s, his trim's braces wait for
-    # hands from 363 s and are all in hand by 475 s (his jib's trim by 500 s), and at 600 s
-    # nothing waits. At 420 s the
-    # braces of her main yards and her fore royal yard wait for hands, as his did.
+    # hands from 363 s and are all in hand by 475 s (his jib's trim in hand at 477 s and done
+    # at 533 s), and at 600 s nothing waits. At 420 s the braces of her main yards and her fore
+    # royal yard wait for hands, as his did, with the trims of her fore topmast staysail and
+    # her jib.
     w = _cruising("brig", 420)
     _carry_away(w, "main.topmast")
     cap, ship = w.captain, w.ship
@@ -762,14 +763,6 @@ def test_truth_7_777_e_no_spars_work_in_heavy_weather_unless_she_lies_to():
     # held for the weather, a spar's work waiting for hands is not begun when they come free
     w, cap, ship, runner, p = _wrecked_cruising(keep_waiting=True)
     cap._hold_spar_work_for_weather = lambda p: None  # his hold stands as set here
-    # `keep her full and by` given here (package 133, the lead's ruling of 2026-12-04): on the
-    # trunk she had worn at five minutes and the helm held no course at ten. Now the helm holds
-    # her captain's course while her sail is making, and when the lines below empty her runner
-    # of that sail it would put her about for it, all hands, and the clearing wait for them.
-    # The helm order lets the held course go and leaves her as she lies; the purpose (a spar's
-    # work held for the weather is not begun when hands come free, and is when the hold is
-    # off) is as it was.
-    assert w.submit("keep her full and by").kind == "helm.order"
     assert w.submit("clear away the wreck of the main topmast").kind == "order.accepted"
     w.run(5)
     clearing = _clearing(w)
@@ -809,9 +802,10 @@ def test_truth_7_777_f_all_hands_for_a_wreck_at_the_hour_in_settled_weather_and_
     # 300 s and her captain's `trim to the course` when she steadied, 551 s, left braces
     # waiting for hands at 600 s, which is what this needs. Now the helm holds her course
     # while her sail is making, she steadies full and by at 362 s, his trim's braces wait for
-    # hands from 363 s and are all in hand by 475 s (his jib's trim by 500 s), and at 600 s
-    # nothing waits. At 420 s the
-    # braces of her main yards and her fore royal yard wait for hands, as his did.
+    # hands from 363 s and are all in hand by 475 s (his jib's trim in hand at 477 s and done
+    # at 533 s), and at 600 s nothing waits. At 420 s the braces of her main yards and her fore
+    # royal yard wait for hands, as his did, with the trims of her fore topmast staysail and
+    # her jib.
     w, cap, ship, runner, p = _wrecked_cruising(keep_waiting=True, seconds=420)
     assert any(i.waiting for i in runner.instances), "her trims wait for hands"
     cap.trend = "steady"
@@ -1126,7 +1120,7 @@ def test_truth_7_779_her_spar_shifted_she_makes_no_less_way_and_is_no_more_often
     her course at 791 s. Her captain gives no spar's order with a manoeuvre in hand, so the
     wreck's clearing is ordered at 780 s for 660, and he works by his minutes after it: each
     step of the spar's work follows later, and her fore topsail is set at 11,664 s for 11,124,
-    540 s. The run ended at 11,401 s; it ends at 11,941 s, the margin kept (277 s)."""
+    540 s. The run ended at 11,400 s; it ends at 11,940 s, the margin kept (276 s)."""
     minutes = 189 if ship == "seventy-four" else 180
     on = _three_hours_on(ship, spar, True, monkeypatch, minutes)
     off = _three_hours_on(ship, spar, False, monkeypatch, minutes)

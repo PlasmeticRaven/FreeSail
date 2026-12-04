@@ -1271,7 +1271,7 @@ def test_the_doubt_grows_by_the_hour_hove_to_and_becalmed_and_not_at_anchor():
     hove = chart_world(*IROISE, ship=BRIG, heading=300.0, start=datetime(1805, 6, 15, 10, 0))
     hove.submit("set topsails")
     # her yards squared by order at 354 s (package 133, carried fault 27: the watch now braces
-    # them for the course steered as her topsails are set, at 353 s, and with three knots of
+    # them for the course steered as her topsails are set, at 359 s, and with three knots of
     # way under her two topsails she will not be hove to; old, they stood square, she was taken
     # aback at 376 s and hove to at 1,103 s; so squared she is aback at 399 s and hove to at
     # 1,106 s)

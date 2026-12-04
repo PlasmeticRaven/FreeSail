@@ -496,7 +496,7 @@ def _kinds(w, *kinds: str) -> list:
 @pytest.mark.parametrize(
     "ship, least_kn",
     [
-        # The trunk at 1,500 s: within two degrees of east at 0.80 kn, every yard square, taken
+        # The trunk at 1,500 s: 2.1 degrees off east at 0.80 kn, every yard square, taken
         # aback twice (638 and 1,417 s). Now 2.37 kn, never aback, both lower yards braced as
         # her foresail is set (336 s): the watch's bracing goes with the sail just set, before
         # the sail not begun (`Runner._turn_order`). Kept in its turn behind her sail, as every
@@ -512,7 +512,7 @@ def test_truth_7_818_from_rest_her_yards_are_braced_for_the_course_as_sail_is_ma
     taken aback on the way to her course (the trunk's merchant brig twice, at 638 and 1,417 s).
     Twenty-five minutes on she is within five degrees of east with headway, her lower yards
     braced round for a wind on the larboard beam (both the same way, two to five points from
-    square: measured 32 to 37 degrees), braced by the watch as her first square sail was set
+    square: measured 31.5 to 37.2 degrees), braced by the watch as her first square sail was set
     and said so once; and from five minutes after that her sails do not lift. Before, the yards
     stood square till `trim sails` was given, and she lay 15 to 16 degrees off her course with
     her sails lifting and aback by turns (the merchant brig on her course at 0.8 kn, twice
@@ -886,14 +886,30 @@ def test_truth_7_821_b_after_a_hold_for_her_sail_the_helms_next_tack_that_misses
     given (508 s), worn (979 s), and twenty minutes on she is on ENE with three knots and a
     half. Without the mark, the same lie and order: the truth below."""
     from freesail.core import replay
+    from freesail.ship.parts import HelmMode
 
     w = replay.trial_copy(sixty_four_by_the_wind)
     w.ship.extra["held_for_sail_last"] = True
     t0, n = w.clock.tick, len(w.log)
-    assert "she is put about for it" in w.submit("steer 070").text
-    w.run(1200)
+    said = w.submit("steer 070").text
+    assert "ENE (70°) lies across the wind's eye from her head; she is put about for it" in said
+    w.run(200)
     since = w.log[n:]
-    assert [e.tick - t0 for e in since if e.kind == "ship.missed_stays"] == [103]
+    missed = [e.tick - t0 for e in since if e.kind == "ship.missed_stays"]
+    fell = [e.tick - t0 for e in since if e.kind == "ship.fell_off"]
+    assert missed == [103] and fell == [155], (missed, fell)
+    assert w.ship.dyn.helm_mode is HelmMode.FULL_AND_BY
+    assert w.ship.extra["course_pending"]["course_deg"] == pytest.approx(70.0)
+    assert [e for e in since if e.kind == "helm.brace_up" and e.tick - t0 == 155]
+    w.run(1000)  # twenty minutes on: on her course with her way
+    assert w.ship.dyn.tack == "larboard" and _off(w, 70.0) <= 2.0 and _headway_kn(w) > 3.0, (
+        _head(w),
+        _headway_kn(w),
+    )
+    w.run(300)  # and to twenty-five minutes: no second tack, no lifting, nothing held
+    since = w.log[n:]
+    assert not [e for e in since if e.kind in ("ship.tacked", "ship.lifting")]
+    assert "course_pending" not in w.ship.extra
     held = [e for e in since if e.kind == "helm.course_held"]
     assert [(e.tick - t0, e.text) for e in held] == [
         (
@@ -1056,13 +1072,14 @@ def test_truth_7_820_b_a_course_held_for_her_sail_is_not_given_while_a_wreck_is_
     """The lead's ruling of 2026-12-04 on a reader's finding. Package 126's cruising brig under
     the game's captain, his course north across the wind held for her sail at five minutes; at
     ten her main topmast is carried away and `clear away the wreck of the main topmast` is
-    given. The last of her sail's setting ends with the spar (the main topgallant's, 743 s):
+    given. The last of her sail's setting ends with the spar (the main topgallant's, 788 s):
     a setting that failed is not sail made, and the helm does not of its own judgement call all
     hands to put her about while the wreck is being cleared. The course is given on the tick
     the wreck is cleared (measured: her sail made and she told so at 788 s, the wreck cleared
     at 3,891 s, put about that tick, tacked at 4,085 s; on the build before the watch's
-    bracing went with its sail, 743, 3,845 and 4,036 s). Before: put about at 743 s, the tick
-    the clearing began,
+    bracing went with its sail, 743, 3,845 and 4,036 s). Before, on the package's own earlier
+    build (the trunk wore her at five minutes, her topmast still standing): put about at 743 s,
+    the tick the clearing began,
     "Belayed clearing away the wreck of the main topmast: all hands about ship"; tacked 919 s.
     A course the helm holds for want of way, as before the package, is given as it was.
 
