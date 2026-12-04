@@ -7,7 +7,7 @@ This step builds the census's step 2 (docs/design/Report-Package128-Census.md, s
 - **Before.** The branch's start, `2e06c38f` (the trunk then), before any change. Its tables and junit files are in `docs/dev/census/step2/before/`.
 - **After, first.** 36e56e9f: my work with the trunk merged at 42ed850f. Both tiers whole here, compared test by test, read by the checking reader, and the ground for cloud run 2 under the lead's ruling A (`docs/dev/census/step2/after/`).
 - **After, second.** 04fd343c: the same with the trunk merged again at 6e5039c3 (the Purisima Concepcion, game code and 32 files), and the one slow mark it brought moved. Both tiers whole here, compared test by test, read by the checking reader (`docs/dev/census/step2/merged/`). These are the local runs the report stands on.
-- **The hash reported** merges the trunk once more, at d014fa8c (merge e3fa84f1, the ships' engine's list of four and the fifth), on the lead's ruling of 4 December (option C): not run whole here again, but tried as that ruling asks and run whole in the cloud's "checks" ("The hash reported"; its census: `docs/dev/census/step2/reported/`).
+- **The hash reported** merges the trunk once more, at d014fa8c (merge e3fa84f1, the ships' engine's list of four and the fifth), on the lead's ruling of 4 December (option C): not run whole here again, but tried as that ruling asks and run whole in the cloud's "checks" ("The hash reported"; its census: `docs/dev/census/step2/reported/`). It then merges the trunk at 0e5c8834 for the cap on opentelemetry-api ("A break from outside").
 - **The machine.** A cloud container of 4 cores, Linux, Python 3.11.18 in a virtual environment outside the checkout, pytest 9.2.0, pytest-xdist 3.8.0. The container's own Python is 3.13; it was not used for any run reported. A second environment with pytest 9.1.1 served the checks across pytest versions.
 - **How the tiers were run here.** Always `python -m pytest -n 4 -p no:cacheprovider -rfEs --durations=0 --junitxml=…`, as the census did. The fast tier was run in two halves, `FREESAIL_SHARD=0/2` and `1/2`, because one whole run is longer than the two hours a tracked task may last. The halves' ids together are the whole tier, checked by id. The slow tier was run as the cloud runs it, six shards one after another (`FREESAIL_SHARD=i/6 --slow -m "not pace"`), each holding its share of the fast tests too.
 - **The cloud.** Two runs of "whole suite" on this branch, dispatched by me (47236987086 and 47315498038; the third allowed was not used), and the runs of "checks" on its pushes. No workflow on any other branch was started, re-run or cancelled.
@@ -42,7 +42,7 @@ This step builds the census's step 2 (docs/design/Report-Package128-Census.md, s
 
 **Built.** The units are dealt dearest first, each onto the shard with the least time so far (ties by the unit's name, then the lowest shard), from a committed table, `tests/timings.csv`. A unit's cost is the sum of its tests' seconds, in whole centiseconds. A test not in the table costs 1 s and is dealt like any other: it is never left out. Under xdist each worker then runs its units dearest first (line 4).
 
-- *The table.* One line a test: `seconds,key`, with a header saying what run it came from. 10,749 rows (every test but the 15 pace tests), 1.08 MB. Written by `python tools/test_census.py timings --junit <the six shards' junit files>`, which keeps an old value for a test still collected that no file timed and drops a test no longer collected.
+- *The table.* One line a test: `seconds,key`, with a header saying what run it came from. 10,749 rows (every test but the 15 pace tests), 1.08 MB, as made from cloud run 1; on the hash reported, brought up to the merges by `timings`, 10,834 rows, 1.09 MB. Written by `python tools/test_census.py timings --junit <the six shards' junit files>`, which keeps an old value for a test still collected that no file timed and drops a test no longer collected.
 - *What a missing or stale row costs.* Nothing but balance. A test missing from the table counts as 1 s; a stale row counts its old time. Either can only make one shard longer than the others; neither can leave a test out or put it in two shards.
 - *The version.* v0 came from my baseline's junit files on this machine, and had no times for the slow tests of shards 3 to 5 that were still running then. v1 is from the cloud's run 47236987086 (the six shards' junit artifacts, ubuntu-24.04), and times every test but the 15 pace tests. It is the table reported.
 - *The figure*, from the timed cloud run (run 2, 47315498038, table v1, groups whole): the six shards took 43.7, 45.9, 76.1, 57.9, 48.5 and 50.7 min, against the census's model of 35 min or more here (about 39 in the cloud) and today's medians of 40, 65, 63, 44, 38 and 37 (maxima to 105). The median shard is better than today's; the slowest is not, and the model's figure is not reached. Why, as measured ("The cloud runs"): v1 was timed with the groups spread, so it overcosts them; and the cloud times one long test very differently from run to run. The figure is not promised: a table refreshed from run 2 is proposed, and its run is owed.
@@ -204,7 +204,7 @@ Before: 2e06c38f. After: 36e56e9f (the trunk merged at 42ed850f) and 04fd343c (m
 | the whole suite but pace, six shards | 10,729 passed, 8 skipped, 12 xfailed | 10,738 passed, 8 skipped, 12 xfailed | 10,861 passed, 8 skipped, 12 xfailed |
 | its walls | 2,088, 2,730, 3,843, 3,016, 2,049, 3,087 s | 2,304, 2,303, 2,468, 2,794, 2,652, 2,594 s | 2,539, 2,652, 2,802, 2,781, 2,681, 2,818 s |
 
-- **Test by test** (`after/compare-*.csv`, `merged/compare-*.csv`, written by `tools/test_census.py compare` from the inventories and the junit files):
+- **Test by test** (`compare-fast.csv` and `compare-slow.csv` at the root of `docs/dev/census/step2/` for 36e56e9f, `merged/compare-*.csv` for 04fd343c, written by `tools/test_census.py compare` from the inventories and the junit files):
   - On 36e56e9f, every one of the 10,764 tests has the same tier and the same outcome, a skip's reason the same.
   - On 04fd343c, the same for the 10,755 tests both sides hold, in both tiers, but one: truth 7-284 in the fast tier (below). It passed in the slow shards.
   - 9 ids were renamed by the Concepcion's merge: 3 of `test_laid_afloat.py`'s parameters, taken from the ships' data; 5 of `test_primer.py`'s, line numbers in a page that merge changed; and `test_schooner_mast.py`'s guard, "nineteen files" become "twenty".
@@ -281,14 +281,29 @@ Today: package 90 (the ships' engine, its list of three owed before the tartane'
 - **The timing table.** Refresh it from a whole-suite run's six junit artifacts with `python tools/test_census.py timings --junit …`. Untimed or stale rows cost balance only.
 - **On Windows a timed-out test ends its shard** (`--max-worker-restart 0`), because xdist's replacement worker waits for ever under loadgroup (`xdist/scheduler/loadscope.py`, `remove_node` puts back finished units).
 
+## A break from outside: opentelemetry-api 1.46.0
+
+- **What.** "checks" run 47401542388 on 02685ab5, the hash first reported, was red in all six jobs: the same 198 tests on Linux and on Windows (59, 65 and 74 by shard), and every job's summary line still read `0 split`. opentelemetry-api 1.46.0, published to PyPI at 17:20 UTC on 4 December, made every argument of `opentelemetry._logs.get_logger` after the name keyword-only. fastapi 0.165.1, the latest, passes them by position (`fastapi/telemetry/_asgi.py`, line 332), so every request to any FastAPI app failed with a `TypeError`.
+- **The evidence.**
+  - The packages installed by the last green "checks" run (47329065045, on 04fd343c, 11:52 UTC) and by the red run (18:48 UTC) differ in that one line, 1.45.3 to 1.46.0, on both systems.
+  - Here, with Python 3.11.18, the 198 ids on 02685ab5: 198 passed under 1.45.3 and 198 failed under 1.46.0. Nine of them (truths 7-600 to 7-613) start the game in a process of its own, and `tests/own_page.py` sets that process's `PYTHONPATH`, so they were run in an environment with 1.46.0 installed.
+  - The baseline 2e06c38f fails the same way under 1.46.0. So does a bare FastAPI app of one route.
+  - The bundles were not touched: `tools/bundle/locks/*.txt` pin opentelemetry-api 1.45.2.
+- **What I did not do.** I did not re-run the jobs: it is not a clock test, and a re-run installs 1.46.0 again. I mended nothing on this branch and pushed nothing.
+- **The cap.** The lead put `opentelemetry-api<1.46` in the `server` extra of `pyproject.toml` on the trunk (ed1ddf13). This branch took it by merging the trunk at 0e5c8834 (merge e4c4b27; `pyproject.toml` keeps both sides whole). On that merge, here:
+  - pip's resolution of `.[dev,server]` picks opentelemetry-api 1.45.3, where on 02685ab5 it picked 1.46.0;
+  - a fresh environment installed from it (Python 3.11.18, fastapi 0.165.1, opentelemetry-api 1.45.3) ran the 198 ids that failed in the cloud: 198 passed;
+  - `tools/test_census.py inventory --verify-shards`: 10,912 tests, 0 misplaced, 0 in no shard, 0 in two, 101 groups; every row is that of `reported/inventory.csv` but the header's commit and time;
+  - the lint (`ruff check .`, `ruff format --check .`) is clean.
+
 ## The hash reported
 
-The commit that carries this report, on the branch `claude/pkg-128-step2` (its hash is in the report's message to the lead, as is its "checks" run, which a document cannot name of itself). It is 04fd343c with the trunk merged once more at d014fa8c (merge ec6ef31: e3fa84f1, the ships' engine's list of four and the fifth, and documents), the timing table and the census brought up to it by `tools/test_census.py`, and documents.
+The commit that carries this report, on the branch `claude/pkg-128-step2` (its hash is in the report's message to the lead, as is its "checks" run, which a document cannot name of itself). It is 04fd343c with the trunk merged once more at d014fa8c (merge ec6ef31: e3fa84f1, the ships' engine's list of four and the fifth, and documents), the timing table and the census brought up to it by `tools/test_census.py`, and documents; then the trunk merged at 0e5c8834 (merge e4c4b27: the cap on opentelemetry-api, ed1ddf13, and documents; no test and no ship), and this report's two slips and its section "A break from outside" written in.
 
 What ran on which hash:
 
 - **Both tiers whole, here: on 04fd343c** (and on 36e56e9f before it): the fast tier in two halves, the whole suite but pace in six shards, compared test by test with the baseline and read by the checking reader ("The proof").
-- **On the hash reported, here** (the lead's ruling of 4 December, option C):
+- **On the hash reported, here** (the lead's ruling of 4 December, option C), run on its tree before the cap's merge, which changed only `pyproject.toml`'s `server` extra and documents; what ran on the merge itself is in "A break from outside":
   - the lint (`ruff check .`, `ruff format --check .`), clean;
   - the three test files the last merge changed (`test_lateen_whole.py`, `test_laid_afloat.py`, `test_yard_level.py`), fast and with `--slow`, `-n 4 --dist loadgroup`: fast, 733 passed in 271 s; with `--slow`, 776 passed in 1,315 s; each run's summary line `xdist groups: 6 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 399`, the mend acting;
   - the machinery: `tools/test_census.py inventory --verify-shards` (10,912 tests; 0 misplaced, 0 in no shard, 0 in two, 0 not in the unsharded collection; 101 groups, each in one shard; `reported/`), `timings` (the table brought up to the merge), and the summary line of the runs above;
