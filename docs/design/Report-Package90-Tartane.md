@@ -206,6 +206,16 @@ tenth meets them by meaning; each now carries both, old beside new. `u-ships` is
 no other. On my head none fails: 10,370 tests, 10,361 passed. Her slow tier passes, 161, the one
 more the three-decker's case.
 
+**The lead's nudge 153 (§34).** `f597eaa` merges `…/pkg-90` at b66ec807, with the engine's four
+and the fifth. Her two stems join `JOINED` after the three-decker's, and the truth's cases are the
+same 31 before and after, none lost. On her road against the four, 720 runs at five angles off
+the wind, she is hove to from the beam and abaft it in 432 of 432; each heave-to that fails, or
+that she is told she is hove to no longer, is served by the order named, 84 of 84; the ten are
+10 of 10. Today's twenty are unmoved, 69 cases line for line. On my head the fast tier passes
+whole: 10,382 tests, 10,373 passed. Over every hull with `--slow`, 5,280 tests, 5,270 passed; the
+two that failed are truth 51's pace floor, a clock test that fails alone on the package's branch
+too, with no file of hers. Her hash is the commit that adds §34.
+
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
 merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202e3e57, and
@@ -214,8 +224,8 @@ merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202
 cb5ac42b, and §28's run is on that merge. `5179e5d` merges it at 34a2569a, and §29's run is on
 that merge. `212874a` merges it at 90934a0c, and §30's run is on that merge. `047f694` merges it
 at 23706757, and §31's run is on that merge. `e0af8c4` merges it at c876139e, and §32's run is on
-that merge. `2bbc038` merges it at a9e75eef, and §33's run is on that merge. Nothing was rebased
-or forced.
+that merge. `2bbc038` merges it at a9e75eef, and §33's run is on that merge. `f597eaa` merges it
+at b66ec807, and §34's run is on that merge. Nothing was rebased or forced.
 
 ## 1. The commits
 
@@ -254,6 +264,8 @@ or forced.
 | the ten runs and item 1 on her files, in the notes (§32) | `82da308c7f96151e230ccf38d952edab34503a83` | `docs/dev/TuningNotes.md` |
 | the merge of `…/pkg-90` at a9e75eef (§33) | `2bbc038d8fa430e40db56d9396b3b580e2ffe0bd` | nine in conflict, each a count or list of both ships; one by meaning, `tests/test_probes_90.py` |
 | the pins the merge moved, in the notes (§33) | `8a9b01443ee7e8b5d9f1e70142c4612c73dd3084` | `docs/dev/TuningNotes.md` |
+| the merge of `…/pkg-90` at b66ec807, her stems in `JOINED` (§34) | `f597eaaa33225abf08576906933865e793596dbf` | one by meaning: `tests/test_laid_afloat.py` |
+| her `JOINED`, her road against the four and today's twenty, in the notes (§34) | `dc8675309ce11d61188c16af5b32bb7b36f8721c` | `docs/dev/TuningNotes.md` |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -4223,3 +4235,338 @@ over the 22 files on 2bbc038:
   §32.4), then merged, and my road run once more against them, the count said;
 - **the order of joining:** the *Concepción* has joined; the engine's four, then her;
 - the rest as §31.5.
+
+## 34. The lead's nudge 153: the engine's four merged, her stems in `JOINED`, her road against the four, and her hash
+
+**Nudge 153** (trunk de4f6d0c): the engine's b6a1e93a has joined the trunk at e3fa84f1, so I may
+report, once, on a trunk that holds this merge. **The reader's word on my files:** hove to in 168
+of 168 from the beam and abaft it, and every failure of theirs served by the order named.
+**Before my hash:**
+1. merge `…/pkg-90` at b66ec807 (the trunk at de4f6d0c);
+2. add my files' stems to `tests/test_laid_afloat.py`'s `JOINED` in the order they join, after the
+   three-decker, and show the truth's cases before and after my joining, none lost: the one
+   claim the reader could not check without my files in the tree;
+3. the gate's rule, unchanged: every slow test over every hull run before I report; the fast tier
+   whole on the hash I report; today's twenty unmoved; `u-ships` at 22; both ships' rows and
+   counts;
+4. my road once more against the four, with the count said: the heave-to from 56, 90, 112 and 135
+   degrees, and the ten runs.
+
+The lead plays her on the staged tree, as a player would, while the reader reads. **The owner's
+measure of today** narrows the lead's rule: owed before a lateen ship's file joins is every fault
+that her own file reaches, a line untrue or a state no order serves; what only a probe reaches is
+listed with its orders and carried for the builder of the ship it would be. Where an order fails
+her and other orders serve, look first to what she is told.
+
+**In short:**
+- **`f597eaa` merges `…/pkg-90` at b66ec807,** with no conflict. Her stems join `JOINED` after the
+  three-decker's: the trader, then the guarda-costa.
+- **The truth's cases: the same 31 before and after her joining,** in the same order and in either
+  order of her two files. She lies at the mark at each laying-up port, never the least nor the
+  greatest, and takes no case.
+- **Her road against the four, 720 runs:**
+  - from 90, 112 and 135 degrees she is hove to in 432 of 432;
+  - **every heave-to that fails, or that she is told she is hove to no longer, is served by the
+    order named:** 57 failed, told `wear ship`; 27 hove to no longer, 17 told `wear ship` and the
+    ten `fill away`;
+  - **the ten: 10 of 10;**
+  - 648 of 720 are served by the bar. The other 72 are in 6 and 8 kn: filled away and under way on
+    her lie, close-hauled at 1.15 to 1.49 kn, the light-air bar of §32.
+  - No wear is given up, no order is refused, and no topsail is left to the mast.
+  - **From 112 degrees, all 144 are now held hove to;** before the four, 102 failed.
+- **Today's twenty unmoved:** each of their files on one road and each of the 49 shipped scenarios
+  for an hour, the same line for line on the package's branch, with no file of hers, and on this
+  branch: 69 cases, 5,486 lines.
+- **The gate's runs on dc86753** (f597eaa and the notes):
+  - the fast tier whole: 10,382 tests, 10,373 passed, none failed;
+  - the 44 files that range over every hull, each whole with `--slow`: 5,280 tests, 5,270
+    passed, 2 failed and 8 xfailed. The two are truth 51's pace floor, a clock test: alone, the
+    day under systems passes on both trees, and 7-159 fails on the package's branch too, with no
+    file of hers (§34.5).
+- **`u-ships` is at 22,** and both ships' rows and counts are as §33 left them.
+- **Her hash is the commit that adds this section,** on dc86753; it adds this report alone (§34.8).
+
+| What | Commit | Files |
+|---|---|---|
+| the merge of `…/pkg-90` at b66ec807 | `f597eaaa33225abf08576906933865e793596dbf` | one by meaning: `tests/test_laid_afloat.py`, `JOINED` (§34.1) |
+| her stems in `JOINED`, her road, today's twenty, in the notes | `dc8675309ce11d61188c16af5b32bb7b36f8721c` | `docs/dev/TuningNotes.md` |
+| this section, and her hash | the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
+
+### 34.1 The merge
+
+- **What it brings,** against a9e75eef: 10 files.
+  - The engine's list of four and the fifth, in `freesail/evolutions/scripts.py`.
+  - Their tests, in `tests/test_lateen_whole.py`, `tests/test_yard_level.py` (the tartane probe
+    marked `dipping`, as her files are) and `tests/test_laid_afloat.py` (`JOINED` and
+    `KEPT_BY_NAME`).
+  - The engine's report, the *Concepción*'s report corrected, and the lead's documents.
+  - No file of hers.
+- **No conflict by text. One by meaning:** `JOINED`, which her files join. Now `("three-decker",
+  "tartane", "coastguard-tartane")`; old: the three-decker alone. Her two files join together, in
+  one hash. I write the trader first and the guarda-costa second, as her module and her design
+  name them; one hull of one draught, either order gives the same cases (§34.2).
+- **Before its commit,** `tests/test_laid_afloat.py`, `tests/test_yard_level.py`,
+  `tests/test_lateen_whole.py`, `tests/test_tartane.py` and `tests/test_probes_90.py` on the
+  working tree: 898 passed.
+
+### 34.2 The truth's cases, before and after her joining
+
+By `_truth_cases` as the test file builds `TRUTH_CASES`:
+
+| Tree and `JOINED` | Cases | Lost | Added |
+|---|---:|---|---|
+| the package's branch at b66ec807, no file of hers; the three-decker | 31 | — | — |
+| f597eaa as committed: the three-decker, the trader, the guarda-costa | 31 | none | none |
+| f597eaa: the three-decker, the guarda-costa, the trader | 31 | none | none |
+| f597eaa: the three-decker alone | 31 | none | none |
+| f597eaa, her two stems taken from `STEMS` | 31 | none | none |
+
+- **The same 31 in the same order in each.**
+- **At each of the five laying-up ports** (Brest, Cadiz, Ferrol, Lorient, Rochefort) she lies at the
+  mark. The least there is the smack. The greatest is the three-decker at Brest, Cadiz and Ferrol,
+  the corvette at Lorient and the frigate at Rochefort. She is neither, so she takes no case.
+- `KEPT_BY_NAME`'s three cases of the seventy-four are among the 31.
+- `test_the_truth_s_cases_are_the_rule_s` passes with her stems in `JOINED`. The truth itself, the
+  31 through a tide, ran with `--slow` in §34.5.
+
+### 34.3 Her road against the four
+
+**The road** is §32's: seed 7, the trader off the Lizard, the wind westerly; all hands set plain
+sail, `trim sails`, piped down; `heave to`, 900 s; the order her line names given as typed, or
+`fill away` where she holds, and 900 s more. It ran at five angles off the wind: 56, 68 (her road),
+90, 112 and 135 degrees. That is her two files, by night and by day, each watch, both tacks, 6 to
+35 kn: 720 runs, on f597eaa.
+
+**One change to the probe:** each order a line names is given as typed, with 900 s more, up to
+three in turn. The four's give-up of a wear names a second order (`'Fill away'` or
+`'Box her off'`); with no second order a run is judged at the first. **No run needed a second
+order.**
+
+**The same bar:** under way for the last 60 s, 45 to 120 degrees off, at 1.5 kn or 80 per cent of
+her way before the heave-to, whichever is less, and no topsail braced aback.
+
+| Angle off | Held hove to | Failed, told `wear ship` | Hove to no longer | Served by the bar | Before the four (§32) |
+|---|---:|---:|---:|---:|---|
+| 56 | 84 | 43, all served | 17, told `wear ship`, all served | 144 | the same, but the 17 told `fill away`; 144 served |
+| 68 (her road) | 120 | 14, all served | **the ten**, told `fill away`, all served | 144 | the same, line for line |
+| 90 | 144 | — | — | 120 | the same, line for line |
+| 112 | **144** | — | — | 120 | 42 held, **102 failed** (82 wears given up, 2 refused); 7 served in 900 s |
+| 135 | 144 | — | — | 120 | not run |
+
+- **The count:**
+  - from the beam and abaft it, hove to in **432 of 432**. The reader's 168 of 168 is of that
+    kind;
+  - every failure or hove-to-no-longer, **84 of 84**, served by the order named;
+  - **the ten: 10 of 10;**
+  - **648 of 720** served by the bar.
+- **The 72 not served by the bar** (24 each at 90, 112 and 135 degrees): all in 6 and 8 kn, held
+  hove to and filled away.
+  - Each is under way, braced full and steering her lie, NNW or SSW, 67 to 71 degrees off at
+    1.15 to 1.49 kn. No topsail is to the mast.
+  - The bar asks 1.5 kn of them, for her way before the heave-to was 1.85 to 2.82 kn with the wind
+    on the beam or abaft it. Close-hauled on her road in the same wind she made 1.13 to 2.03 kn,
+    and 63 of the 72 make 80 per cent of that or more.
+  - So they are the light-air bar of §32, not a fault. `fill away` serves her; resuming the course
+    is the player's `steer`.
+- **Her lines, read:**
+  - no wear is given up, no order she is told is refused, and nothing is to the mast at the end;
+  - each "Her sails lifting, the wind N° on the [side] bow" names the bow of the tack she is on
+    (95 runs).
+- **The 17 at 56 degrees hove to no longer** are now told "She has fallen off, the wind on the
+  [side] beam (or quarter, abaft the beam), and the helm and the sheets will not bring her to:
+  hove to no longer, the topsail still to the mast. 'Wear ship' fills her on the other tack, and
+  she stands on. The helm keeps her full and by."
+  - It is said in a minute where she lies 90 to 124 degrees off, with about a knot of sternway.
+  - Every one is served by `wear ship`, filling at 67.5 degrees off at 4.2 to 6.3 kn.
+  - Sixteen of the 17 are the guarda-costa's.
+- **Line for line against §32,** heave-to and after: at 68 and 90 degrees all 288 the same; at 56,
+  127 the same; at 112, all 144 differ, the four's coming to the wind.
+- **One of the unchanged at 68 degrees** casts after filling away and gives the cast up: the
+  trader in 30 kn, by day, the larboard watch. She is taken aback, cast, told "She will not cast;
+  draw the jib and trim the mizen as she lies.", and is served at 900 s, 67.5 degrees off at
+  6.9 kn. It was so in §32.
+- **Fault 60,** the wear waiting on the helmsman's unbidden box-off, is the trunk's and carried.
+  Today's ships reach it after a shift of nine or ten points. The lead says it comes on the
+  guarda-costa's file only with the larboard watch on deck. My road has the larboard watch, and
+  every `wear ship` in it serves within 900 s. I did not run a shift of the wind.
+
+**By the owner's measure and the lead's rule as it now reads,** her own file reaches no line I
+found untrue on this road and no state that no order serves.
+
+### 34.4 Today's twenty unmoved
+
+**Her code outside her own files:**
+- `freesail/evolutions/action_scripts.py`: clearing for action gives the boats' share no time
+  where every boat she has tows astern;
+- `freesail/world/movement.py`: a person in a towed boat hauled up alongside is in the boat at
+  the side;
+- `freesail/world/captains.py`: the guarda-costa's `SIZE_RANK` row;
+- `freesail/world/ships.py`: her two `DESCRIPTIONS` rows and her words.
+
+No file of today's tows a boat: `towed` is carried by her two files alone, by
+`tests/test_probes_90.py`'s `KEY_CARRIERS`.
+
+**Measured on two trees:** the package's branch at b66ec807, with no file of hers, and f597eaa.
+Each case was run on both and its log compared line for line:
+- **each of today's twenty files on one road:** the trader at seed 7 off the Lizard by day, the
+  wind 14 kn westerly, her head 202 (68 degrees off, the starboard tack).
+  - The orders: `call all hands`, `set plain sail` and `steer 202`; `trim sails` at 600 s;
+    `pipe down` at 900 s; then `heave to`, `fill away`, `wear ship`, `tack ship`,
+    `clear for action` and `shorten sail`, 900 s each.
+  - Each of the fifteen hulls takes every order, except `tack ship` by the lugger and
+    `shorten sail` by the smack. The five boats refuse the sail orders.
+  - All alike on both trees.
+- **each of the 49 shipped scenarios** at seed 7, for an hour.
+
+**The same in all 69 cases, every line:** 2,876 lines on the road and 2,610 in the scenarios.
+
+### 34.5 The gate's runs
+
+**The fast tier on dc86753,** in §13.3's six chunks, compared test by test with 2bbc038's
+(§33.3). The truths' chunks needed nothing, being the same 371 as the fast tier's collection on
+this tree.
+- **10,382 tests: 10,373 passed, none failed, 8 skipped and 1 xfailed.**
+- **12 came,** all in `tests/test_lateen_whole.py`, the engine's tests of the four and the fifth,
+  and all pass: the heave-to from a broad reach brought to the wind (two), the heave-to that fails
+  aback with way on and fills on `fill away` (two), the wear given up naming `fill away` (two) or
+  `box her off` (two), hove to no longer past the far point naming `wear ship` (two), no headway
+  between five points and the far point naming `fill away`, and a ship of today hove to no longer
+  past the beam, told as before.
+- **None left,** and no test that passed on 2bbc038 fails here.
+- **The clock tests of nudge 146:** `tests/test_replay.py`'s fingerprint passed (0.11 s), and the
+  MCP server's 29 tests passed; truth 7-284 passed (0.47 s). None failed, so none was run alone.
+
+**The slow tests over every hull, whole, on dc86753:**
+- **The files:** §26.11's 41, and three since:
+  - `tests/test_laid_afloat.py`: fault 38's berths, every hull at each port, and the truth through
+    a tide;
+  - `tests/test_company_moved.py`: every ship's company, her two among them;
+  - `tests/test_concepcion.py`: the three-decker's tests, which read the catalogue.
+
+  A search of `tests/` on this tree for a file that reads the catalogue or globs a folder finds
+  six more, and each globs the scenarios, the evolutions or the regatta's courses, not the ships.
+- **The command:** each file whole, by `python -m pytest -n 4 -p no:cacheprovider -o
+  addopts="--dist loadgroup" --slow`, in one run.
+- **The result: 5,280 tests, 5,270 passed, 2 failed and 8 xfailed,** in 6,851 s on four workers.
+  Old (§26.11, 41 files on b6cc06c): 4,708 tests, 4,694 passed, 6 failed and 8 xfailed.
+- **Test by test against §26.11's run:**
+  - 577 came, and all pass:
+    - 289 in `tests/test_lateen_whole.py`, the engine's since;
+    - 189 in the three files above;
+    - 88 of the three-decker's, the *Concepción*'s, in the files that range over the ships;
+    - 8 of truth 7-687 on her two files (§30);
+    - 3 of others' since, one in `tests/test_three_decks.py` and two in
+      `tests/test_yard_level.py`;
+  - 5 left, each renamed by its owner since: four of the engine's in
+    `tests/test_lateen_whole.py`, and the schooner guard under its old name, "twenty-one"
+    (§33.3);
+  - no test that passed there fails here; the 8 xfailed are the same 8.
+
+| File | Tests | Of them slow | Passed | Skipped or xfailed | Failed | Seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| `tests/test_bellerophon.py` | 171 | 21 | 171 | 0 | 0 | 377 |
+| `tests/test_bill_by_fit.py` | 45 | 0 | 45 | 0 | 0 | 13 |
+| `tests/test_bill_marines_and_flag.py` | 59 | 0 | 59 | 0 | 0 | 10 |
+| `tests/test_boat_towed.py` | 71 | 0 | 71 | 0 | 0 | 88 |
+| `tests/test_canvas.py` | 36 | 3 | 36 | 0 | 0 | 53 |
+| `tests/test_check_viewer_guns.py` | 25 | 0 | 25 | 0 | 0 | 7 |
+| `tests/test_company_moved.py` | 79 | 1 | 79 | 0 | 0 | 245 |
+| `tests/test_concepcion.py` | 24 | 2 | 24 | 0 | 0 | 138 |
+| `tests/test_diana.py` | 62 | 0 | 62 | 0 | 0 | 179 |
+| `tests/test_downloads.py` | 20 | 0 | 20 | 0 | 0 | 48 |
+| `tests/test_driver.py` | 83 | 0 | 83 | 0 | 0 | 104 |
+| `tests/test_gale.py` | 31 | 0 | 31 | 0 | 0 | 60 |
+| `tests/test_helm_kind.py` | 49 | 0 | 49 | 0 | 0 | 28 |
+| `tests/test_hull_form.py` | 105 | 0 | 105 | 0 | 0 | 9 |
+| `tests/test_known_truths.py` | 910 | 286 | 900 | 8 | 2 | 16,868 |
+| `tests/test_laid_afloat.py` | 86 | 43 | 86 | 0 | 0 | 4,056 |
+| `tests/test_lateen_whole.py` | 613 | 0 | 613 | 0 | 0 | 531 |
+| `tests/test_lying_to.py` | 40 | 6 | 40 | 0 | 0 | 291 |
+| `tests/test_magazine.py` | 54 | 0 | 54 | 0 | 0 | 9 |
+| `tests/test_mends_75.py` | 18 | 0 | 18 | 0 | 0 | 38 |
+| `tests/test_neufchatel.py` | 59 | 1 | 59 | 0 | 0 | 67 |
+| `tests/test_pole_mast.py` | 33 | 0 | 33 | 0 | 0 | 24 |
+| `tests/test_probes_90.py` | 93 | 0 | 93 | 0 | 0 | 12 |
+| `tests/test_profile.py` | 103 | 0 | 103 | 0 | 0 | 10 |
+| `tests/test_profiles.py` | 43 | 0 | 43 | 0 | 0 | 22 |
+| `tests/test_range_audit.py` | 56 | 11 | 56 | 0 | 0 | 1,296 |
+| `tests/test_rig_geometry.py` | 51 | 3 | 51 | 0 | 0 | 37 |
+| `tests/test_schooner_mast.py` | 82 | 0 | 82 | 0 | 0 | 22 |
+| `tests/test_settee.py` | 75 | 0 | 75 | 0 | 0 | 100 |
+| `tests/test_ship_loader.py` | 49 | 0 | 49 | 0 | 0 | 6 |
+| `tests/test_ship_particulars.py` | 24 | 0 | 24 | 0 | 0 | 6 |
+| `tests/test_ships.py` | 32 | 0 | 32 | 0 | 0 | 216 |
+| `tests/test_ships_hierarchy.py` | 10 | 10 | 10 | 0 | 0 | 164 |
+| `tests/test_stores.py` | 9 | 0 | 9 | 0 | 0 | 32 |
+| `tests/test_strain.py` | 36 | 4 | 36 | 0 | 0 | 22 |
+| `tests/test_subtypes.py` | 90 | 2 | 90 | 0 | 0 | 91 |
+| `tests/test_take_up_at_anchor.py` | 46 | 34 | 46 | 0 | 0 | 396 |
+| `tests/test_tartane.py` | 64 | 1 | 64 | 0 | 0 | 120 |
+| `tests/test_the_ship_herself.py` | 19 | 0 | 19 | 0 | 0 | 59 |
+| `tests/test_three_decks.py` | 34 | 0 | 34 | 0 | 0 | 25 |
+| `tests/test_view_action.py` | 111 | 0 | 111 | 0 | 0 | 82 |
+| `tests/test_view_geometry.py` | 1,439 | 0 | 1,439 | 0 | 0 | 1,251 |
+| `tests/test_viewer_action.py` | 55 | 0 | 55 | 0 | 0 | 21 |
+| `tests/test_yard_level.py` | 86 | 0 | 86 | 0 | 0 | 66 |
+| **44 files** | **5,280** | **428** | **5,270** | **8** | **2** | **27,300** |
+
+- **The slow functions that range over hulls,** all passed:
+  - the anchor's every-hull case: 34 cases, 4 of them hers (old: 32);
+  - truth 7-762, the fleet goes about shortened: 66 cases over its table of eleven of today's
+    hulls, which does not hold hers;
+  - the truth through a tide, the 31 cases of §34.2:
+    `test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide`;
+  - fault 38's berth searches: 23 cases of the berth by the chart at each port of the four
+    regions, and 12 of no berth nearer than the rule's.
+- **The range's audit,** both sweeps among them: 56 passed. `u-ships` is at 22, the count.
+- **Her slow tier, from the same run:** `tests/test_tartane.py` and `tests/test_probes_90.py`
+  whole, and her four anchorage cases: **161 passed** (old: 161, §33.3). `tests/test_tartane.py`
+  has 64 tests and `tests/test_probes_90.py` 93.
+- **The two that failed are truth 51's floor of 500 ticks a second:**
+  - the tests: the day under systems, and 7-159's convoy of six at far detail. Under four
+    workers 7-159 made 476 ticks a second;
+  - they are pace tests of §26.11's kind, none of hers. 7-159 sails a brig-sloop, five merchant
+    brigs, the player's frigate and a schooner; the day under systems is the gate's scenario, the
+    same on the package's branch. No ship of hers sails in either;
+  - **alone, one at a time, with nothing else running,** twice on dc86753 and twice on the
+    package's branch at b66ec807, which has no file of hers:
+    - the day under systems passed all four times;
+    - 7-159 failed at 479 ticks a second and then passed on dc86753; on the package's branch it
+      failed both times, at 486 and 453;
+  - so the container runs at that floor's edge today, with her files or without them, as
+    §26.11 found. I have not touched them;
+  - the other two of §26.11's pace failures, the gate's day with the region loaded and 7-284's
+    blend, passed in this run.
+- **The eight xfailed** are §26.11's: truths 3, 11, 18, 24, 26, 28 and 31, and 7b-100.
+
+### 34.6 What stays owed or carried, and whose
+
+- **Her primer's sentence on the way out** (§30.8): to be written once the lead rules its words.
+  No ruling has come, and nothing of it is in this hash.
+- **7-682 and 7-686,** measured again after A8 (the lateen in a gale, the engine's step not yet
+  built): carried with A8.
+- **The live look:** the lead plays her on the staged tree, as a player would (nudge 153).
+- **Carried by the lead,** not mine to build: fault 60 (the wear waiting on the helmsman's box-off,
+  the trunk's) and fault 61 (the cast said done, then taken aback, a probe's alone).
+- **The ten runs, item 1, the broad reach and the come-to:** done by the engine's four, and
+  measured on her files here (§34.3).
+- **`u-ships` at 22, both ships' rows and counts, and `JOINED`:** done (§33, §34.2).
+
+### 34.7 At this step's end, on dc86753
+
+- `python tools/gen_ships.py <scratch>` gave all twenty-two files byte for byte as committed.
+- ruff is clean.
+- Every file I touched is LF only.
+- No line I added to a Python file is over 100 characters.
+- No line I added, and no message of this section's commits, names a model or its maker. The
+  merge brings the engine's report and the lead's `docs/dev/M7-WorkPackages.md`, which name a
+  branch and the tiers; they are theirs, and I have not touched them.
+
+### 34.8 Her hash
+
+**Her hash is the commit that adds this section,** on dc86753 (f597eaa, the merge of
+`…/pkg-90` at b66ec807, and the notes).
+- It adds this report alone, and no test reads it, so the gate's runs on dc86753 are her hash's.
+- Her files are §1's. Her two ship files join together, after the three-decker, as `JOINED` has
+  them.
+- Nothing was rebased or forced.
