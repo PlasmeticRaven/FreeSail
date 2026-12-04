@@ -81,9 +81,6 @@ from freesail.world import ships as S
 ROOT = Path(__file__).resolve().parents[1]
 SHIP_FILES = sorted((ROOT / "data" / "ships").glob("*.yaml"))
 NEW_MODULES = ("tartane", "polacre", "xebec", "diana", "concepcion")
-# The modules built since stage 0, each by her builder (the plan's §7.1): the tartane's writes
-# `tartane.yaml` and `coastguard-tartane.yaml` (tests/test_profile.py's `MODULE_FILES`).
-BUILT_MODULES = ("tartane",)
 PACKAGE_90_WORDS = (
     "three-decker",
     "first rate",
@@ -502,17 +499,20 @@ def _module(path: Path):
     return module
 
 
-# The modules a builder has filled since stage 0, each writing its own file
-# (tests/test_profile.py's `MODULE_FILES` holds what it writes): the Diana's (package 90, her
-# builder). Old: none, the five stubs.
-FILLED = ("diana",)
+# The modules a builder has filled since stage 0, each writing its own files
+# (tests/test_profile.py's `MODULE_FILES` holds what it writes): the tartane's, writing
+# `tartane.yaml` and `coastguard-tartane.yaml`, the Diana's and the Concepción's (package 90,
+# each by her builder). Old: none, the five stubs; then the Diana's alone; the Concepción's with
+# hers (`FILLED`) and the tartane's apart (`BUILT_MODULES`, the package's branch at a9e75eef)
+FILLED = ("tartane", "diana", "concepcion")
 
 
 def test_the_five_modules_follow_the_four_and_each_stub_writes_nothing(tmp_path):
     """Stage 0 (Plan-Package90.md §5.1 item 1): the five modules named after package 75's four,
     each a docstring and a `build` writing nothing until its builder fills it; a filled one
-    (`FILLED`) is held by tests/test_profile.py's hook test. Old: all five stubs; the Diana's
-    filled since her builder's file."""
+    (`FILLED`) has a `build` and is held by tests/test_profile.py's hook test. Old: all five
+    stubs; the Diana's filled since her builder's file, the Concepción's since hers and the
+    tartane's since hers (her `build` asserted alone, the Diana's and the Concepción's skipped)."""
     gen = _module(ROOT / "tools" / "gen_ships.py")
     assert gen.SHIP_MODULES == (
         "indefatigable",
@@ -522,14 +522,14 @@ def test_the_five_modules_follow_the_four_and_each_stub_writes_nothing(tmp_path)
         *NEW_MODULES,
     )
     assert set(FILLED) <= set(NEW_MODULES)
-    for name in (n for n in NEW_MODULES if n not in FILLED):
+    for name in NEW_MODULES:
         path = ROOT / "tools" / "ships" / f"{name}.py"
         tree = ast.parse(path.read_text(encoding="utf-8"))
         assert ast.get_docstring(tree), name
-        if name in BUILT_MODULES:
+        if name in FILLED:
             # a built module writes her own files and no other (tests/test_profile.py's hook
             # test holds them byte for byte with the generator as the running script)
-            assert "build" in {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}
+            assert "build" in {n.name for n in tree.body if isinstance(n, ast.FunctionDef)}, name
             continue
         assert [type(n).__name__ for n in tree.body] == ["Expr", "FunctionDef"], name
         out = tmp_path / name
