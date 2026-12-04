@@ -42196,6 +42196,90 @@ package's branch's at a9e75eef:
 - **Said wrong in 2bbc038's message:** "the lee-port truth's eleven rows". `LOWEST_LEE_PORT`
   has twelve rows, the guarda-costa's and the Concepción's among them (old: eleven with either).
 
+### The lead's nudge 153: the engine's four merged, her stems in `JOINED`, and her road at five angles (2026-12-04)
+
+The package's branch merged at b66ec807 (f597eaa), with the engine's list of four and the fifth.
+
+**`JOINED`** (`tests/test_laid_afloat.py`, the engine's fifth): her two stems after the
+three-decker's, the trader and then the guarda-costa; they join together, in one hash. Old: the
+three-decker alone. The truth's cases, by `_truth_cases`:
+
+| Tree and `JOINED` | Cases | Lost against the package's branch | Added |
+|---|---:|---|---|
+| the package's branch at b66ec807, no file of hers; the three-decker | 31 | — | — |
+| f597eaa; the three-decker, the trader, the guarda-costa (as committed) | 31 | none | none |
+| f597eaa; the three-decker, the guarda-costa, the trader | 31 | none | none |
+| f597eaa; the three-decker alone | 31 | none | none |
+| f597eaa, her two files taken from `STEMS` | 31 | none | none |
+
+The same 31 in the same order in each. At the five laying-up ports she lies at the mark, between
+the smack, the least, and the greatest: the three-decker at Brest, Cadiz and Ferrol, the corvette
+at Lorient and the frigate at Rochefort. So she takes no case, in either order of her two.
+`KEPT_BY_NAME`'s three cases of the seventy-four are among the 31.
+
+**Her road at five angles off the wind,** against the four, on f597eaa. It is nudge 146's road
+(above) at 56, 68, 90, 112 and 135 degrees off, the last new: her two files, by night and by day,
+each watch, both tacks, 6 to 35 kn, 720 runs, with the same bar.
+- **One change to the probe:** each order a line names is given as typed, with 900 s more, up to
+  three in turn. The four's give-up of a wear names a second order (`'Fill away'` or
+  `'Box her off'`).
+- **No run needed a second order:** the first order named served every run that was told one.
+
+| Angle off | Held hove to | Failed, told `wear ship` | Hove to no longer | Served by the bar | Old (§32, on e0af8c4) |
+|---|---:|---:|---:|---:|---|
+| 56 | 84 | 43, all served | 17, told `wear ship`, all served | 144 | 84 held, 43 failed told `wear ship`, 17 no longer told `fill away`; 144 served |
+| 68 (the road) | 120 | 14, all served | 10 (the ten), told `fill away`, all served | 144 | the same |
+| 90 | 144 | — | — | 120 | the same |
+| 112 | **144** | — | — | 120 | 42 held, **102 failed** (82 wears given up, 2 refused); 7 served in 900 s |
+| 135 | 144 | — | — | 120 | not run |
+
+- **The ten** (nudge 142): 10 of 10, told `fill away`, which serves.
+- **Line for line against §32's runs,** heave-to and after:
+  - at 68 and 90 degrees, all 288 the same;
+  - at 56 degrees, 127 the same, and the 17 hove to no longer differ, in their words and the order
+    named (below);
+  - at 112 degrees, all 144 differ, the four's coming to the wind.
+
+  One of the unchanged runs at 68 degrees has a cast that gives up after filling away: the trader in
+  30 kn, by day, the larboard watch. She is taken aback, cast, "She will not cast; draw the jib
+  and trim the mizen as she lies.", and is served at 900 s, 67.5 degrees off at 6.9 kn.
+- **The 72 not served by the bar** (24 each at 90, 112 and 135 degrees): all in 6 and 8 kn, held
+  hove to and filled away.
+  - Each is under way, braced full and steering her lie, NNW or SSW, 67 to 71 degrees off at
+    1.15 to 1.49 kn. No topsail is to the mast.
+  - The bar asks 1.5 kn there, for her way before the heave-to was 1.85 to 2.82 kn with the wind
+    on the beam or abaft it. Close-hauled on her road (68 degrees) in the same wind she made 1.13
+    to 2.03 kn, and 63 of the 72 make 80 per cent of that or more.
+  - So they are the light-air bar, as §32's 24 at 90 degrees.
+- **Her lines, read:**
+  - every "Her sails lifting, the wind N° on the [side] bow" names the bow of the tack she is on
+    (95 runs);
+  - no wear is given up;
+  - no order she is told is refused.
+- **The 17 at 56 degrees hove to no longer** are told "She has fallen off, the wind on the
+  [side] beam (or quarter, abaft the beam), and the helm and the sheets will not bring her to:
+  hove to no longer, the topsail still to the mast. 'Wear ship' fills her on the other tack, and
+  she stands on. The helm keeps her full and by." They are said at 90 to 124 degrees off, with
+  about a knot of sternway. Old: told `fill away`. Every one is served by `wear ship`, filling at
+  67.5 degrees off at 4.2 to 6.3 kn. Sixteen of the 17 are the guarda-costa's.
+
+**Today's twenty unmoved,** by two trees: the package's branch at b66ec807, with no file of hers,
+and f597eaa. Each case was run on both and its log compared line for line:
+- **each of today's twenty files on one road:** the trader at seed 7 off the Lizard by day, the
+  wind 14 kn westerly, her head 202 (68 degrees off, the starboard tack). The orders: `call all
+  hands`, `set plain sail`, `steer 202`, then `trim sails` at 600 s, `pipe down` at 900 s, and
+  `heave to`, `fill away`, `wear ship`, `tack ship`, `clear for action` and `shorten sail`,
+  900 s each. Every order is taken by each of the fifteen hulls, except `tack ship` by the lugger
+  and `shorten sail` by the smack. The five boats refuse the sail orders. All alike on both trees;
+- **each of the 49 shipped scenarios** at seed 7, for an hour.
+
+**The same in all 69 cases,** every line: 2,876 lines on the road and 2,610 in the scenarios.
+
+Her code outside her own files acts only where a ship has her boats towed, or a guarda-costa's
+row. Clearing for action gives a boat's share no time when every boat tows astern. A person in a
+towed boat hauled alongside is in the boat at the side. `SIZE_RANK` has the guarda-costa's row.
+No file of today's tows a boat.
+
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
 **1. Filled away and not paying off by herself, a hull with a whole lateen set has her head cast by her watch** (`scripts._cast_if_she_luffs`, `tend_lateen_cast`, `leave_off_lateen_cast`; read from `watch_filled_away`, `Runner.step` and `Runner._begin`). The fill away itself is the trunk's again, every ship's, its lines at their own seconds.
