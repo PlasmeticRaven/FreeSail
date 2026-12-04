@@ -218,3 +218,38 @@ def test_truth_7_813_trim_sails_is_taken_at_a_games_first_tick(path):
     calm = _open_sea(path, 90.0, 0.0)
     e = calm.submit("trim sails")
     assert e.kind == "order.rejected" and "There is no wind to trim to." in e.text, e.text
+
+
+# -- 7-814: `run out the lower deck guns` is refused as an order of the gun deck ---------------
+
+
+@pytest.mark.parametrize(
+    "order, way",
+    [
+        ("run out the lower deck guns", "out"),
+        ("run out the main deck guns", "out"),
+        ("run in the quarterdeck guns", "in"),
+    ],
+)
+def test_truth_7_814_a_decks_guns_run_out_are_refused_in_the_gun_decks_words(order, way):
+    """The 74 at quarters: a deck's guns told to run out or in by themselves are refused as the
+    gun deck would refuse them, naming the order that is taken, and nothing of the rig is spoken
+    of (before: "There is no such part as the lower deck guns in this ship; did you mean the
+    lower yards? ('rig out' was understood.)"). The order named is then obeyed; no gun has
+    moved for the refusal."""
+    w = _at_quarters(SEVENTY_FOUR)
+    out_before = sorted(g.id for g in w.ship.guns.values() if g.run_out)
+    e = w.submit(order)
+    assert e.kind == "order.rejected", e.text
+    assert f"say 'run {way} the guns'" in e.text, e.text
+    for stray in ("yards", "rig out", "rig in", "no such part"):
+        assert stray not in e.text, e.text
+    assert sorted(g.id for g in w.ship.guns.values() if g.run_out) == out_before
+    assert w.submit(f"run {way} the guns").kind == "guns.run_out"
+
+
+def test_truth_7_814_a_running_bowsprit_is_run_out_and_in_as_it_was():
+    """The bare `run in` and `run out` are still the cutter's running bowsprit's."""
+    w = _open_sea("data/ships/cutter.yaml", 90.0, 12.0)
+    e = w.submit("run in the bowsprit")
+    assert e.kind != "order.rejected", e.text

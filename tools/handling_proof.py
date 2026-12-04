@@ -18,7 +18,8 @@ The suites:
                 `lie a-try`.
     gusts       the from-rest runs again in the default gusts, six seeds, on four ships.
     boats       the five boats brought up to a grapnel in Carrick Road and got under way again.
-    words       the gun deck's words on every armed ship at quarters, and the far hail.
+    words       the gun deck's words on every ship at quarters, `trim sails` at the first tick,
+                the far hail, and places on the land.
     scenarios   every scenario under data/scenarios (the trials among them, which are games left to
                 the game's own captain) begun as it begins and run an hour (`--seconds`).
 
@@ -382,7 +383,6 @@ def words_suite(g: Game) -> list[tuple[str, object]]:
     def guns(ship):
         def go():
             w = channel(ship)
-            w.submit("trim sails")
             w.run(10)
             w.submit("beat to quarters")
             w.run(5)
@@ -392,6 +392,15 @@ def words_suite(g: Game) -> list[tuple[str, object]]:
             for words in GUN_WORDS:
                 w.submit(words)
                 w.run(20)
+            return record(g, w)
+
+        return go
+
+    def first_tick(ship):
+        def go():
+            w = channel(ship)
+            w.submit("trim sails")
+            w.run(120)
             return record(g, w)
 
         return go
@@ -418,6 +427,7 @@ def words_suite(g: Game) -> list[tuple[str, object]]:
         return record(g, w)
 
     runs = [(f"guns-{ship}", guns(ship)) for ship in g.ships()]
+    runs += [(f"first-tick-trim-{ship}", first_tick(ship)) for ship in g.ships()]
     return runs + [("far-hail", hail), ("on-the-land", land)]
 
 
