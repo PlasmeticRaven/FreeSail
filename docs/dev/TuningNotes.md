@@ -42082,6 +42082,86 @@ It was run on her two files: by night (02:00) and by day (14:00), each watch, bo
   port's mark, and she is moved at none of the five.
 - **With her rows,** `tests/test_laid_afloat.py` whole with `--slow`: 79 passed.
 
+### The lead's nudge 146: the engine's list of five merged, her ten runs, and item 1 of its list of three on her files (2026-12-04)
+
+**The road** is nudge 141's (above): seed 7, the trader off the Lizard, the wind westerly; all
+hands set plain sail on her course 68 degrees off, `trim sails`, piped down to her watch; `heave
+to`, 900 s; the order her line names given as typed, or `fill away` where she holds, and 900 s
+more. It was run on 2026-12-04 on e0af8c4 (the package's branch at c876139e merged): her two
+files, by night and by day, each watch, both tacks, 6 to 35 kn, 144 runs. The same bar: under way
+for the last 60 s, 45 to 120 degrees off, at 1.5 kn or 80 per cent of her way before the
+heave-to, whichever is less, and no topsail braced aback (`scripts._yards_aback_for` for the tack
+she is on).
+
+- **The ten** (nudge 142): each is now told "She forereaches at two knots, the wind on the
+  [larboard] bow: hove to no longer, the topsail still to the mast. 'Fill away' braces it full and
+  fills her. The helm keeps her full and by." `fill away` is taken and serves **10 of 10**: filled
+  away 64 to 166 s after it, close-hauled 67 to 68 degrees off within 120 to 300 s, at 6.6 kn
+  (the guarda-costa in 30 kn) and 8.0 to 8.4 kn (35 kn), the topsail braced full.
+- **The other 134 runs** have the same lines as on 212874a, heave-to and after, line for line.
+
+**Item 1** (a heave-to that fails with the topsail left aback, what she is told, and whether the
+order named leaves it to the mast), on the road:
+
+| Her heave-to on the road (144 runs) | Runs | What she is told | The order named, 900 s on |
+|---|---|---|---|
+| held | 120 | nothing; `fill away` given | served 120 |
+| failed at 600 s, 25 to 35 kn | 14 | every one "...; the topsail left aback and the helm amidships. 'Wear ship' fills her on the other tack, and she stands on." | `wear ship` served 14; her topsail to the mast in **none** |
+| hove to no longer, 30 and 35 kn | 10 | the ten's line above | `fill away` served 10; none to the mast |
+
+The line of item 1 ("..., and she forereaches at N knots. 'Full and by' keeps her on her course.")
+is said in none of these runs, nor in the 432 below.
+
+**Beyond the road: three more angles off the wind,** 56, 90 and 112 degrees, the rest as the road
+(432 runs):
+
+| Angle off | Held | Failed with the topsail left aback, told 'Wear ship' | Hove to no longer | Served |
+|---|---|---|---|---|
+| 56 | 84 | 43 (15 to 35 kn) | 17, told `fill away` | 144; none to the mast |
+| 90 | 144 | none | none | 120; the other 24 in 6 and 8 kn, close-hauled 67 to 71 degrees off at 1.15 to 1.47 kn, slower close-hauled than her way on the beam that sets the bar |
+| 112 | 42 (6 to 10 kn, and 20) | **102** (8 to 35 kn) | none | **7 in 900 s**: 5 of the 102, 2 of the 42 |
+
+- **From 112 degrees off, the 102:**
+  - every one fails at 600 s; at 900 s, when `wear ship` is given, she lies 76 to 105 degrees off
+    with 1.6 kn of sternway to 0.3 kn of way, the topsail aback in every one;
+  - `wear ship` is refused in 2, in 8 kn ("She has no way on her to wear: 0.4 kn through the
+    water.");
+  - it serves 17 within 1,800 s (5 within 900 s);
+  - in 82 (10 to 35 kn, by night and by day, both files) it is given up at its 900 s: "Could not
+    wear: she would not come round, nor pay off; nothing she sets fills her in this wind, and she
+    lies as she is."; none of them is served;
+  - in those 84, `fill away` is refused: "Order not carried out ('fill away'): She is not hove
+    to.";
+  - 900 s on, her topsail is still to the mast in 71 of the 102.
+- **Tried from the give-up** (22 of the 82: each file, 10 to 35 kn, by night and by day, the
+  larboard tack; each order on its own copy of the world, `replay.trial_copy`, the copy run on
+  with no order matching the world itself, tick for tick):
+
+  | Order | Served |
+  |---|---|
+  | none, `fill away` (refused), `wear ship` again | 0 of 22; the topsail aback in 18 |
+  | `box her off` | **22 of 22** |
+  | `full and by` | 19 of 22 |
+  | `trim sails`, `brace sharp up` | 0 by the bar: she pays off and runs before it at 2.8 to 2.9 kn |
+  | `let draw the jib` | 0 |
+
+  Where the wear is refused (the two in 8 kn): `trim sails` and `brace sharp up` serve; `full and
+  by` and `box her off` make 1.45 kn at 88 degrees off; nothing else.
+- **The 40 held from 112 degrees off and not served** (6 to 10 kn): `fill away` fills her and she
+  gathers way, then lies 67 to 75 degrees off at 0.9 to 1.5 kn through 1,800 s, told "Her sails
+  lifting, ...: keep her away, or she will be taken aback." Under way and slow; not judged further.
+- **Before the five** (on cbe401c): her 288 runs at 90 and 112 degrees have the same lines, heave-to
+  and after, line for line.
+- **Today's cutter** on the same road at 68, 90 and 112 degrees, 216 runs: held hove to in every
+  one, and `fill away` serves every one.
+
+**So:** on the road her files do not reach item 1; the order named for a topsail left aback,
+`wear ship`, serves and braces it full. From a broad reach (112 degrees off, 10 to 35 kn) they reach
+item 1's fault on another road: told `wear ship`, which gives up and says nothing she sets fills
+her, while `box her off`, named to her nowhere, serves every case tried; `fill away` is refused.
+By nudge 141's rule she is left where no order she is told serves her: the engine's to mend before
+her file joins, reported and not built round.
+
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
 **1. Filled away and not paying off by herself, a hull with a whole lateen set has her head cast by her watch** (`scripts._cast_if_she_luffs`, `tend_lateen_cast`, `leave_off_lateen_cast`; read from `watch_filled_away`, `Runner.step` and `Runner._begin`). The fill away itself is the trunk's again, every ship's, its lines at their own seconds.
