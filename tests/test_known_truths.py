@@ -9273,7 +9273,15 @@ def test_truth_7_153_the_scenario_as_shipped_shows_the_privateers_exchange_with_
     3371). Old, the trunk before package 127: shown 3600, up 3707, judged 3960, No. 8 ordered
     4020, up 4966, from the commodore's eight minutes aback; package 127's first build, the
     privateer where she lay: none of it (she looked on from 2.13 miles and more). The scenario
-    places her a cable nearer, its own cause for the day (the lead's ruling E1)."""
+    places her a cable nearer, its own cause for the day (the lead's ruling E1).
+
+    Package 133 (carried fault 27a; re-measured): the watch braces the commodore's yards for
+    her course as her sail is made (172), so at 300 the course shaped allows less leeway (NE,
+    47 degrees, for NE by N, 39) and lies on her own larboard tack: she is kept full and by
+    and is not worn round (worn 301 to 678 on the trunk), nor tacked at 1567 and aback at 1810.
+    The schooner, promoted at 960 (1020), is not wearing when she bends on her reply, which is
+    up at 3142 (3223). Shown 2940 and up 3011 as before; judged 3180 (3240), No. 8 ordered
+    3240 (3300), up 3311 (3371)."""
     w = _scenario_world(CONVOY_SIX)
     w.run(3600)
     shown = [e.tick for e in w.log if e.kind == "order.accepted" and "private signal" in e.text]
@@ -9281,9 +9289,10 @@ def test_truth_7_153_the_scenario_as_shipped_shows_the_privateers_exchange_with_
     judged = [e for e in w.log if e.kind == "signal.private_judged"]
     close = [e.tick for e in w.log if e.kind == "signal.made" and "No. 8" in e.text]
     assert shown[:1] == [2940] and up[:1] == [3011], (shown, up)
-    assert [e.tick for e in judged] == [3240] and judged[0].severity.value == "urgent"
+    # package 133 (27a): judged 3180, No. 8 up 3311 (3240 and 3371 on the trunk)
+    assert [e.tick for e in judged] == [3180] and judged[0].severity.value == "urgent"
     assert "false colours, an enemy" in judged[0].text
-    assert close[:1] == [3371], close
+    assert close[:1] == [3311], close
 
 
 def test_truth_7_153_the_privateer_investigates_the_convoy_and_evades_the_escort_at_two_miles():

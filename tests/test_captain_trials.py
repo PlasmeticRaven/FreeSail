@@ -177,7 +177,13 @@ TRIAL_STATION_GALE_LINES = 1749  # package 88 (1014 on c168c51, aground 42394; 9
 # (93274bb5f658a34f on c168c51)
 TRIAL_STATION_GALE_DIGEST = (
     # package 127, words alone, the states unmoved: was b12065ef819367b3
-    "71a65daa6511cb52"
+    # Package 133, words alone (re-measured): 71a65daa6511cb52 on the trunk, e33d489c0666e887
+    # now; the same 1749 lines at the same ticks with the same data, ten texts of the trim's
+    # reply changed: seven gain "the upper yards braced in from sharp up, level by level, as for
+    # a breeze" (carried fault 37a; 8123, 40061, 53221, 60020, 67190, 68960, 71079) and three
+    # whose braces wait for hands say "Six yards to be braced ...; the braces wait their turn,
+    # behind work the hands are still at" for "Braced six yards ..." (27c; 51558, 56025, 57873)
+    "e33d489c0666e887"
 )
 
 
