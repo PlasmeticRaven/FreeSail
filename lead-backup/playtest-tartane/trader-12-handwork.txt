@@ -1,0 +1,150 @@
+>> set plain sail   (order.accepted) Order: set plain sail.
+          6 evolution.short_handed: Only five hands to the jib; there are no more on deck.
+          6 evolution.started: Clear away the jib; man the halyards.
+          6 evolution.waiting: Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+          6 crew.all_hands: All hands! (to set the mainsail)
+          6 evolution.short_handed: Only two hands to the mainsail; the rest are setting the jib.
+          6 evolution.started: Hands to the mainsail sheet and tack.
+          6 evolution.waiting: Not hands enough on deck to set the mizen; the watch is setting the jib and the mainsail.
+          6 evolution.short_handed: Only four hands to the jib; the mate to the conn, all hands called.
+         26 ship.leeway: Leeway 1° to starboard.
+         86 ship.leeway: Leeway 3° to starboard.
+         95 crew.all_hands_up: All hands on deck.
+        134 sail.set: Set the jib.
+        146 ship.leeway: Leeway 9° to starboard.
+        151 evolution.step: Cast off the gaskets and cleared away the brails of the mainsail.
+        187 sail.set: Set the mainsail.
+        187 evolution.started: Hands aloft to loose the topsail.
+        187 evolution.short_handed: Only one hand to the mizen; the rest are setting the topsail.
+        187 evolution.started: Hands to the mizen sheet and tack.
+        206 ship.leeway: Leeway 13° to starboard.
+        266 ship.leeway: Leeway 9° to starboard.
+        270 evolution.step: Laid aloft and loosed the topsail.
+        275 ship.lifting: Her sails lifting, the wind 57° on the larboard bow: keep her away, or she will be taken aback.
+        326 ship.leeway: Leeway 10° to starboard.
+        424 ship.leeway: Leeway 11° to starboard.
+        438 sail.set: Set the topsail.
+        442 ship.lifting: Her sails lifting, the wind 58° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+        447 sail.backed: Main topsail taken aback.
+        456 ship.aback: Taken aback: the sails pressed against the masts and she lost her way.
+        477 evolution.step: Cast off the gaskets and cleared away the brails of the mizen.
+        484 ship.leeway: Leeway 16° to starboard.
+        513 sail.set: Set the mizen.
+        513 crew.piped_down: Piped down; the starboard watch has the deck.
+    [last line t=  513 head  56.8 off the wind  56.8 way  1.13 kn]
+>> take in the topsail   (order.accepted) Order: take in the topsail.
+        906 evolution.short_handed: Only five hands to the topsail; there are no more on deck.
+        906 evolution.started: Let go the topsail halyards; hands to the clewlines and buntlines.
+        993 evolution.step: Lowered the topsail down to the hounds and clewed it up there.
+        993 sail.taken_in: Took in the topsail; lowered to the hounds, hanging in the gear.
+       1215 ship.leeway: Leeway 41° to starboard.
+       1275 ship.leeway: Leeway 22° to starboard.
+    [last line t= 1275 head  63.0 off the wind  63.0 way  1.03 kn]
+>> set the topsail   (order.accepted) Order: set the topsail.
+       1306 evolution.short_handed: Only five hands to the topsail; there are no more on deck.
+       1306 evolution.started: Man the topsail sheets; let go the clewlines and buntlines.
+       1314 ship.lifting: Her sails lifting, the wind 57° on the larboard bow: keep her away, or she will be taken aback.
+       1335 evolution.step: Let go the topsail clewlines and buntlines.
+       1335 ship.leeway: Leeway 15° to starboard.
+       1395 ship.leeway: Leeway 13° to starboard.
+       1559 ship.lifting: Her sails lifting, the wind 57° on the larboard bow: keep her away, or she will be taken aback.
+       1591 ship.leeway: Leeway 12° to starboard.
+       1602 sail.set: Set the topsail.
+       1620 ship.aback: Taken aback: the sails pressed against the masts and she lost her way.
+       1651 ship.leeway: Leeway 23° to starboard.
+    [last line t= 1651 head  57.0 off the wind  57.0 way  0.42 kn]
+>> reef the mainsail   (order.accepted) Order: reef the mainsail.
+       1706 evolution.short_handed: Only five hands to the mainsail; there are no more on deck.
+       1706 evolution.started: Hands to reef the mainsail.
+       1764 evolution.step: Eased the mainsail sheet and brailed it in.
+       1998 evolution.step: Tied the points along the reef band of the mainsail.
+       2057 sail.reefed: Reefed the mainsail; now set, 1 reef.
+    [last line t= 2057 head  57.0 off the wind  57.0 way  1.13 kn]
+>> shake out the reef   (order.rejected) Order not carried out ('shake out the reef'): There is no such part as the reef in this ship; did you mean the topsail reef tackle, the main topsail reef tackle or the larboard topsail reef tackle? ('shake out' was understood.)
+       2305 order.rejected: Order not carried out ('shake out the reef'): There is no such part as the reef in this ship; did you mean the topsail reef tackle, the main topsail reef tackle or the larboard topsail reef tackle? ('shake out' was understood.)
+    [last line t= 2305 head  56.9 off the wind  56.9 way  1.13 kn]
+>> set the square sail   (order.accepted) Order: set the square sail.
+       2906 evolution.short_handed: Only five hands to the mainsail; there are no more on deck.
+       2906 evolution.started: Hands to the mainsail brails.
+       2906 evolution.waiting: The mainsail taken in first, for the treou does not stand with it on her mast; the treou is set when it is in.
+       3037 sail.taken_in: Took in the mainsail; brailed up to its yard.
+       3037 evolution.started: Hands to the treou halyard; sway up the yard.
+       3123 evolution.step: Swayed up the treou's yard from the deck with the sail bent.
+       3167 sail.set: Set the treou, flying.
+       3176 sail.backed: Main treou taken aback.
+       3294 sail.filled: Main treou filled again.
+       3403 sail.filled: Main topsail filled again.
+       3451 ship.aback: Her sails aback; she had no way on to lose.
+    [last line t= 3451 head  62.4 off the wind  62.4 way  1.37 kn]
+>> take in the square sail   (order.accepted) Order: take in the square sail.
+       3506 evolution.started: Hands to the treou halyard and sheet; lower away.
+       3534 evolution.step: Let go the treou sheet and lowered the yard.
+       3592 sail.taken_in: Took in the treou; sent down on deck with its yard.
+    [last line t= 3600 head  58.7 off the wind  58.7 way  1.10 kn]
+>> clear for action   (order.accepted) Order: clear for action.
+       4106 crew.all_hands: All hands! (to clear for action)
+       4106 evolution.started: Clear for action! Down bulkheads; out galley fire; wet and sand the decks.
+       4195 crew.all_hands_up: All hands on deck.
+       4228 evolution.step: The bulkheads are down and the cabin furniture struck below.
+       4264 evolution.step: The galley fire is out.
+       4387 evolution.step: The decks wetted and sanded; the match tubs and the shot garlands filled.
+       4388 evolution.step: The boat towing astern on her painter; the ship is clear.
+       4494 quarters.beat: Quarters: no gun crews manned, the trimmers 5, the helm 2, the powder 1.
+       4494 ship.cleared: Cleared for action and beat to quarters. Quarters: no gun crews manned, the trimmers 5, the helm 2, the powder 1.
+    [last line t= 4494 head  59.1 off the wind  59.1 way  1.13 kn]
+>> run out the guns   (order.rejected) Order not carried out ('run out the guns'): She carries no guns.
+       4705 order.rejected: Order not carried out ('run out the guns'): She carries no guns.
+    [last line t= 4705 head  59.5 off the wind  59.5 way  1.12 kn]
+>> hoist out the boat   (order.rejected) Order not carried out ('hoist out the boat'): There is no such part as the out in this ship. ('set' was understood.)
+       5005 order.rejected: Order not carried out ('hoist out the boat'): There is no such part as the out in this ship. ('set' was understood.)
+    [last line t= 5005 head  59.4 off the wind  59.4 way  1.13 kn]
+>> haul up the boat   (order.rejected) Order not carried out ('haul up the boat'): There is no such part as the boat in this ship. ('take in' was understood.)
+       5305 order.rejected: Order not carried out ('haul up the boat'): There is no such part as the boat in this ship. ('take in' was understood.)
+    [last line t= 5400 head  59.4 off the wind  59.4 way  1.13 kn]
+>> square the yards   (order.accepted) Order: square the yards.
+       5606 evolution.started: Man the main topsail yard braces.
+       5606 evolution.waiting: Bracing the yards: not hands enough for all at once; the hands take them in turn.
+       5606 yard.squared: Squared the yards.
+       5634 yard.braced: Braced the main topsail yard; 0° from square.
+       5634 evolution.started: Man the main treou yard braces.
+       5663 yard.braced: Braced the main treou yard; 0° from square.
+    [last line t= 5663 head  59.4 off the wind  59.4 way  1.13 kn]
+>> brace sharp up   (order.accepted) Order: brace sharp up.
+       5806 evolution.started: Man the main topsail yard braces.
+       5806 evolution.waiting: Bracing the yards: not hands enough for all at once; the hands take them in turn.
+       5834 yard.braced: Braced the main topsail yard; 64° from square.
+       5834 evolution.started: Man the main treou yard braces.
+       5864 yard.braced: Braced the main treou yard; 58° from square.
+       5892 ship.leeway: Leeway 48° to starboard.
+       5952 ship.leeway: Leeway 14° to starboard.
+       6012 ship.leeway: Leeway 7° to starboard.
+    [last line t= 6012 head  60.3 off the wind  60.3 way  1.85 kn]
+>> lie a-try   (order.accepted) Order: lie a-try.
+       6106 evolution.step: Hands to shorten sail: the jib.
+       6106 evolution.started: All hands! Shorten sail and bring her to under the topsail.
+       6150 ship.leeway: Leeway 8° to starboard.
+       6291 ship.leeway: Leeway 9° to starboard.
+       6318 evolution.step: Took in the jib.
+       6318 helm.order: Braced the topsail sharp up; hauled aft the head sheets; helm a-lee.
+       6357 ship.leeway: Leeway 10° to starboard.
+       6372 ship.hove_to: Lying a-try under the topsail, helm a-lee.
+       6417 ship.leeway: Leeway 16° to starboard.
+       6477 ship.leeway: Leeway 22° to starboard.
+       6537 ship.leeway: Leeway 23° to starboard.
+    [last line t= 6537 head  58.7 off the wind  58.7 way  0.84 kn]
+>> fill away   (order.accepted) Order: fill away.
+       7006 evolution.started: Fill away; man the head braces.
+       7006 helm.order: Hauled aft the head sheets; kept the helm a-lee to let her fall off.
+       7006 evolution.step: Braced the yards full.
+       7007 ship.filled_away: Filled away on the larboard tack; braced full and steering ENE (68°).
+       7032 ship.leeway: Leeway 22° to starboard.
+       7092 ship.leeway: Leeway 15° to starboard.
+       7148 helm.steady: Steady on ENE (68°).
+       7152 ship.leeway: Leeway 11° to starboard.
+       7212 ship.leeway: Leeway 8° to starboard.
+       7272 ship.leeway: Leeway 7° to starboard.
+    [last line t= 7272 head  67.5 off the wind  67.5 way  1.94 kn]
+>> status   (order.rejected) Order not carried out ('status'): 'status' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+       7605 order.rejected: Order not carried out ('status'): 'status' is not an order this ship understands. An order begins with a verb such as set, take in, furl, reef, shake out, brace, trim or haul.
+    [last line t= 7605 head  67.5 off the wind  67.5 way  1.94 kn]
+exit 0

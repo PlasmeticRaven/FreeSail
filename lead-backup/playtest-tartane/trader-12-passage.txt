@@ -1,0 +1,197 @@
+[last line t=    0 head  90.0 off the wind  90.0 way  0.04 kn]
+>> set plain sail   (order.accepted) Order: set plain sail.
+          6 evolution.short_handed: Only five hands to the jib; there are no more on deck.
+          6 evolution.started: Clear away the jib; man the halyards.
+          6 evolution.waiting: Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+          6 crew.all_hands: All hands! (to set the mainsail)
+          6 evolution.short_handed: Only two hands to the mainsail; the rest are setting the jib.
+          6 evolution.started: Hands to the mainsail sheet and tack.
+          6 evolution.waiting: Not hands enough on deck to set the mizen; the watch is setting the jib and the mainsail.
+          6 evolution.short_handed: Only four hands to the jib; the mate to the conn, all hands called.
+         95 crew.all_hands_up: All hands on deck.
+        134 sail.set: Set the jib.
+        145 ship.leeway: Leeway 30° to starboard.
+        151 evolution.step: Cast off the gaskets and cleared away the brails of the mainsail.
+        186 sail.set: Set the mainsail.
+        186 evolution.started: Hands aloft to loose the topsail.
+        186 evolution.short_handed: Only one hand to the mizen; the rest are setting the topsail.
+        186 evolution.started: Hands to the mizen sheet and tack.
+        205 ship.leeway: Leeway 11° to starboard.
+        218 ship.lifting: Her sails lifting, the wind 88° on the larboard bow: keep her away, or she will be taken aback.
+        265 ship.leeway: Leeway 5° to starboard.
+        269 evolution.step: Laid aloft and loosed the topsail.
+        356 ship.leeway: Leeway 6° to starboard.
+        436 sail.set: Set the topsail.
+        475 evolution.step: Cast off the gaskets and cleared away the brails of the mizen.
+        511 sail.set: Set the mizen.
+        511 crew.piped_down: Piped down; the starboard watch has the deck.
+        556 ship.leeway: Leeway 5° to starboard.
+        616 ship.leeway: Leeway 4° to starboard.
+    [last line t=  616 head  89.9 off the wind  89.9 way  2.06 kn]
+>> steer 90   (helm.order) Helm ordered: steer E (90°).
+        905 helm.order: Helm ordered: steer E (90°).
+        925 helm.steady: Steady on E (90°).
+    [last line t=  925 head  90.0 off the wind  90.0 way  2.06 kn]
+>> steer 60   (helm.order) Helm ordered: steer NE by E (60°).
+       1505 helm.order: Helm ordered: steer NE by E (60°).
+       1514 ship.leeway: Leeway 5° to starboard.
+       1534 sail.backed: Main topsail taken aback.
+       1543 ship.aback: Taken aback: the sails pressed against the masts and she lost her way.
+       1574 ship.leeway: Leeway 11° to starboard.
+       1627 helm.steady: Steady on NE by E (60°).
+       1750 sail.filled: Main topsail filled again.
+    [last line t= 1800 head  65.2 off the wind  65.2 way  1.22 kn]
+>> trim sails   (sail.trimmed) Braced two yards to the wind, 71° on the larboard bow; trimming the sheets of the mainsail, the mizen and the jib.
+       2105 sail.trimmed: Braced two yards to the wind, 71° on the larboard bow; trimming the sheets of the mainsail, the mizen and the jib.
+       2106 evolution.short_handed: Only five hands to the main topsail yard; there are no more on deck.
+       2106 evolution.waiting: Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+       2106 evolution.waiting: Not hands enough on deck to trim the mainsail; the watch is bracing the main topsail yard.
+       2106 evolution.waiting: Not hands enough on deck to trim the mizen; the watch is bracing the main topsail yard.
+       2106 evolution.waiting: Not hands enough on deck to trim the jib; the watch is bracing the main topsail yard.
+       2144 evolution.short_handed: Only five hands to the main treou yard; there are no more on deck.
+       2183 yard.braced: Braced two yards to the wind; 58° to 64° from square.
+       2183 evolution.short_handed: Only five hands to the mainsail; there are no more on deck.
+       2183 evolution.started: Man the mainsail sheet.
+       2219 evolution.short_handed: Only five hands to the mizen; there are no more on deck.
+       2219 evolution.started: Man the mizen sheet.
+       2220 ship.leeway: Leeway 47° to starboard.
+       2242 evolution.started: Man the jib sheet.
+       2257 sail.trimmed: Trimmed the sheets of the mainsail, the mizen and the jib; 32° to 52° off the centreline.
+       2280 ship.leeway: Leeway 12° to starboard.
+       2332 ship.lifting: Her sails lifting, the wind 55° on the larboard bow: keep her away, or she will be taken aback.
+       2340 ship.leeway: Leeway 7° to starboard.
+    [last line t= 2340 head  60.6 off the wind  60.6 way  1.94 kn]
+>> tack ship   (order.rejected) Order not carried out ('tack ship'): She has not way enough on her to stay: 1.9 kn through the water.
+       2405 order.rejected: Order not carried out ('tack ship'): She has not way enough on her to stay: 1.9 kn through the water.
+       2504 ship.leeway: Leeway 8° to starboard.
+       2693 ship.leeway: Leeway 9° to starboard.
+    [last line t= 2693 head  60.0 off the wind  60.0 way  1.54 kn]
+>> steer 300   (helm.order) Helm ordered: steer NW by W (300°); NW by W (300°) lies too near the wind to be laid; she has not way enough to stay, and is worn round and kept full and by on the starboard tack. Stations for wearing ship.
+       3305 helm.order: Helm ordered: steer NW by W (300°); NW by W (300°) lies too near the wind to be laid; she has not way enough to stay, and is worn round and kept full and by on the starboard tack. Stations for wearing ship.
+       3306 crew.all_hands: All hands! (to wear ship)
+       3306 helm.order: Stand by to wear ship. Up helm; ease off the mizen sheet; the mainsail and the mizen to be shifted with the wind aft.
+       3306 evolution.started: Stations for wearing ship.
+       3314 ship.leeway: Leeway 8° to starboard.
+       3374 ship.leeway: Leeway 5° to larboard.
+       3395 crew.all_hands_up: All hands on deck.
+       3399 evolution.step: Wind aft. Squared the head yards; shifted over the sheets; hauled out and braced up.
+       3399 evolution.step: Shift the mainsail: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       3434 ship.leeway: Leeway 11° to larboard.
+       3508 ship.leeway: Leeway 12° to larboard.
+       3673 ship.leeway: Leeway 11° to larboard.
+       3708 evolution.step: Shifted the mainsail; it stands to leeward of the mast.
+       3708 evolution.step: Shift the mizen: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       3733 ship.leeway: Leeway 8° to larboard.
+       3793 ship.leeway: Leeway 5° to larboard.
+       3795 helm.steady: Steady on WNW (292°).
+       3867 evolution.step: Shifted the mizen; it stands to leeward of the mast.
+       3867 ship.wore: Wore ship; braced sharp up on the starboard tack, heading WNW (292°), full and by.
+       3867 crew.piped_down: Piped down; the starboard watch has the deck.
+       3875 ship.leeway: Leeway 4° to larboard.
+    [last line t= 3875 head 287.6 off the wind  72.4 way  3.17 kn]
+>> wear ship   (order.accepted) Order: wear ship.
+       3906 crew.all_hands: All hands! (to wear ship)
+       3906 helm.order: Stand by to wear ship. Up helm; ease off the mizen sheet; the mainsail and the mizen to be shifted with the wind aft.
+       3906 evolution.started: Stations for wearing ship.
+       3935 ship.leeway: Leeway 7° to starboard.
+       3963 evolution.step: Wind aft. Squared the head yards; shifted over the sheets; hauled out and braced up.
+       3963 evolution.step: Shift the mainsail: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       3995 ship.leeway: Leeway 11° to starboard.
+       3995 crew.all_hands_up: All hands on deck.
+       4055 ship.leeway: Leeway 13° to starboard.
+       4115 ship.leeway: Leeway 15° to starboard.
+       4176 ship.leeway: Leeway 14° to starboard.
+       4236 ship.leeway: Leeway 11° to starboard.
+       4273 evolution.step: Shifted the mainsail; it stands to leeward of the mast.
+       4273 evolution.step: Shift the mizen: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       4296 ship.leeway: Leeway 9° to starboard.
+       4356 ship.leeway: Leeway 5° to starboard.
+       4381 helm.steady: Steady on ENE (68°).
+       4401 helm.steady: Steady on ENE (68°).
+       4416 ship.leeway: Leeway 4° to starboard.
+       4421 helm.steady: Steady on ENE (68°).
+       4432 evolution.step: Shifted the mizen; it stands to leeward of the mast.
+       4432 ship.wore: Wore ship; braced sharp up on the larboard tack, heading ENE (68°).
+       4432 crew.piped_down: Piped down; the starboard watch has the deck.
+       4441 helm.steady: Steady on ENE (68°).
+    [last line t= 4441 head  67.5 off the wind  67.5 way  3.42 kn]
+>> steer 180   (helm.order) Helm ordered: steer S (180°).
+       4805 helm.order: Helm ordered: steer S (180°).
+       4809 ship.leeway: Leeway 3° to starboard.
+       4869 ship.leeway: Leeway 2° to larboard.
+       4920 helm.steady: Steady on S (180°).
+       4929 ship.leeway: Leeway 1° to starboard.
+    [last line t= 5400 head 180.0 off the wind 180.0 way  2.41 kn]
+>> set all sail   (order.rejected) Order not carried out ('set all sail'): Could not make all sail: 'set the plain sail': Nothing done: the jib is already set; the main topsail is already set; the main lateen is already set; the mizzen lateen is already set.
+       5405 order.rejected: Order not carried out ('set all sail'): Could not make all sail: 'set the plain sail': Nothing done: the jib is already set; the main topsail is already set; the main lateen is already set; the mizzen lateen is already set.
+    [last line t= 5405 head 180.0 off the wind 180.0 way  2.41 kn]
+>> heave to   (order.accepted) Order: heave to.
+       6006 evolution.short_handed: Only four hands to heave to; there are no more on deck.
+       6006 evolution.step: Luffed her up to bring the wind abeam, trimming the yards and sheets as she comes.
+       6006 evolution.started: Hands to the head braces; heave to.
+       6013 ship.leeway: Leeway 1° to larboard.
+       6073 ship.leeway: Leeway 6° to larboard.
+       6102 evolution.step: The jib sheet to windward; braced the topsail aback; helm a-lee.
+       6102 evolution.step: Trimmed the mainsail and the mizen sheets to the wind.
+       6133 ship.leeway: Leeway 7° to larboard.
+       6193 ship.leeway: Leeway 30° to larboard.
+       6218 ship.hove_to: Hove to on the starboard tack, topsail to the mast, helm a-lee.
+    [last line t= 6218 head 277.2 off the wind  82.8 way  0.72 kn]
+>> fill away   (order.accepted) Order: fill away.
+       6906 evolution.short_handed: Only four hands to fill away; there are no more on deck.
+       6906 evolution.started: Fill away; man the head braces.
+       6906 evolution.step: Shift the mainsail: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+       7200 crew.idlers_up: Idlers up.
+       7416 evolution.step: Shifted the mainsail; it stands to leeward of the mast.
+       7416 evolution.step: Shift the mizen: ease the parrel, cast off the runners, peak up the yard and pass the car round.
+    [last line t= 7416 head 252.0 off the wind 108.0 way  0.69 kn]
+>> shorten sail   (order.accepted) Order: shorten sail.
+       7506 crew.all_hands: All hands! (to reef the topsail)
+       7506 evolution.short_handed: Only one hand to the topsail; the rest are filling away.
+       7506 evolution.started: All hands reef the topsail.
+       7595 crew.all_hands_up: All hands on deck.
+       7676 evolution.step: Shifted the mizen; it stands to leeward of the mast.
+       7676 helm.order: Hauled aft the head sheets; kept the helm a-lee to let her fall off.
+       7677 evolution.step: Braced the topsail full.
+       7706 evolution.step: Settled the topsail halyards and clewed down; hauled out the reef tackles.
+       7710 ship.leeway: Leeway 49° to larboard.
+       7764 ship.filled_away: Braced full on the starboard tack; steering WNW (292°); she has no headway on her yet.
+       7773 ship.aback: Her sails aback; she had no way on to lose.
+       7884 helm.order: She comes up to the wind with no way on her; cast her head: the jib sheet to windward and ease off the mizen sheet; the helm a-lee.
+       7893 sail.backed: Jib taken aback.
+       7915 evolution.step: Laid out and passed the earings of the topsail.
+       7918 ship.leeway: Leeway 51° to larboard.
+       7919 ship.way: She gathers headway; filled away on the starboard tack.
+       7919 helm.order: She has cast; draw the jib.
+       7928 sail.filled: Jib filled again.
+       7933 helm.order: She has way on her; trim the mizen.
+       7975 ship.lifting: Her sails lifting, the wind 56° on the starboard bow: keep her away, or she will be taken aback.
+       7978 ship.leeway: Leeway 10° to larboard.
+       8020 helm.steady: Steady on WNW (292°).
+       8022 sail.reefed: Reefed the topsail; now set, 1 reef.
+       8022 crew.piped_down: Piped down; the starboard watch has the deck.
+       8038 ship.leeway: Leeway 6° to larboard.
+    [last line t= 8038 head 292.3 off the wind  67.7 way  2.13 kn]
+>> take in all sail   (order.accepted) Order: take in all sail.
+       8106 evolution.started: Man the jib downhaul.
+       8106 evolution.waiting: Taking in all sail: not hands enough for all at once; the watch takes the sails in turn.
+       8106 evolution.waiting: Not hands enough on deck to take in the mainsail; the watch is taking in the jib.
+       8106 evolution.waiting: Not hands enough on deck to take in the mizen; the watch is taking in the jib.
+       8149 sail.taken_in: Hauled down the jib.
+       8149 evolution.short_handed: Only six hands to the topsail; there are no more on deck.
+       8149 evolution.started: Let go the topsail halyards; hands to the clewlines and buntlines.
+       8243 evolution.step: Lowered the topsail down to the hounds and clewed it up there.
+       8243 sail.taken_in: Took in the topsail; lowered to the hounds, hanging in the gear.
+       8243 evolution.short_handed: Only six hands to the mainsail; there are no more on deck.
+       8243 evolution.started: Hands to the mainsail brails.
+       8247 ship.lifting: Her sails lifting, the wind 56° on the starboard bow: keep her away, or she will be taken aback.
+       8248 ship.leeway: Leeway 5° to larboard.
+       8308 ship.leeway: Leeway 6° to larboard.
+       8368 ship.leeway: Leeway 10° to larboard.
+       8383 sail.taken_in: Took in the mainsail; brailed up to its yard.
+       8383 evolution.short_handed: Only six hands to the mizen; there are no more on deck.
+       8383 evolution.started: Hands to the mizen brails.
+       8428 ship.leeway: Leeway 18° to larboard.
+       8522 sail.taken_in: Took in the mizen; brailed up to its yard.
+    [last line t= 9000 head 283.9 off the wind  76.1 way  1.08 kn]
+exit 0

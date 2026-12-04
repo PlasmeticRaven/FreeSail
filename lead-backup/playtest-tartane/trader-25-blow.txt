@@ -1,0 +1,72 @@
+>> set plain sail   (order.accepted) Order: set plain sail.
+          0 world.start: Open water. Wind N, 25 knots, a strong breeze. Heading E (90°).
+          1 evolution.short_handed: Only five hands to the jib; there are no more on deck.
+          1 evolution.started: Clear away the jib; man the halyards.
+          1 evolution.waiting: Setting plain sail: not hands enough for all at once; the watch takes the sails in turn.
+          1 crew.all_hands: All hands! (to set the mainsail)
+          1 evolution.short_handed: Only two hands to the mainsail; the rest are setting the jib.
+          1 evolution.started: Hands to the mainsail sheet and tack.
+          1 evolution.waiting: Not hands enough on deck to set the mizen; the watch is setting the jib and the mainsail.
+          1 evolution.short_handed: Only four hands to the jib; the mate to the conn, all hands called.
+         90 crew.all_hands_up: All hands on deck.
+        159 sail.set: Set the jib.
+        177 evolution.step: Cast off the gaskets and cleared away the brails of the mainsail.
+        221 sail.set: Set the mainsail.
+        221 evolution.started: Hands aloft to loose the topsail.
+        221 evolution.short_handed: Only one hand to the mizen; the rest are setting the topsail.
+        221 evolution.started: Hands to the mizen sheet and tack.
+        236 ship.lifting: Her sails lifting, the wind 72° on the larboard bow: keep her away, or she will be taken aback.
+        326 evolution.step: Laid aloft and loosed the topsail.
+        345 boat.towed_too_fast: The boat towing too fast for her, sheering about astern on her painter and shipping water; shorten sail to ease her.
+        540 sail.set: Set the topsail.
+        544 ship.lifting: Her sails lifting, the wind 75° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+        590 evolution.step: Cast off the gaskets and cleared away the brails of the mizen.
+        635 sail.set: Set the mizen.
+        635 crew.piped_down: Piped down; the starboard watch has the deck.
+    [head  89.3 off the wind  89.3 way  5.44 kn]
+>> trim sails   (sail.trimmed) Braced two yards to the wind, 75° on the larboard bow; trimming the sheets of the mainsail and the jib; the sheet of the mizen stands as trimmed.
+        700 sail.trimmed: Braced two yards to the wind, 75° on the larboard bow; trimming the sheets of the mainsail and the jib; the sheet of the mizen stands as trimmed.
+        701 evolution.short_handed: Only five hands to the main topsail yard; there are no more on deck.
+        701 evolution.waiting: Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+        701 evolution.waiting: Not hands enough on deck to trim the mainsail; the watch is bracing the main topsail yard.
+        701 evolution.waiting: Not hands enough on deck to trim the jib; the watch is bracing the main topsail yard.
+        750 evolution.short_handed: Only five hands to the main treou yard; there are no more on deck.
+        802 yard.braced: Braced two yards to the wind; 58° to 64° from square.
+        802 evolution.short_handed: Only five hands to the mainsail; there are no more on deck.
+        802 evolution.started: Man the mainsail sheet.
+        849 evolution.started: Man the jib sheet.
+        869 sail.trimmed: Trimmed the sheets of the mainsail and the jib; 42° to 46° off the centreline.
+    [head  90.0 off the wind  90.0 way  7.66 kn]
+>> steer 68   (helm.order) Helm ordered: steer ENE (68°).
+       1200 helm.order: Helm ordered: steer ENE (68°).
+       1265 ship.lifting: Her sails lifting, the wind 56° on the larboard bow: keep her away, or she will be taken aback.
+       1294 helm.steady: Steady on ENE (68°).
+    [head  68.0 off the wind  68.0 way  4.44 kn]
+>> reef the topsail   (order.accepted) Order: reef the topsail.
+       1501 crew.all_hands: All hands! (to reef the topsail)
+       1501 evolution.started: All hands reef the topsail.
+       1590 crew.all_hands_up: All hands on deck.
+       1593 evolution.step: Settled the topsail halyards and clewed down; hauled out the reef tackles.
+       1825 evolution.step: Laid out and passed the earings of the topsail.
+       1963 sail.reefed: Reefed the topsail; now set, 1 reef.
+       1963 crew.piped_down: Piped down; the starboard watch has the deck.
+    [head  68.0 off the wind  68.0 way  4.17 kn]
+>> take in the topsail   (order.accepted) Order: take in the topsail.
+       2001 evolution.short_handed: Only five hands to the topsail; there are no more on deck.
+       2001 evolution.started: Let go the topsail halyards; hands to the clewlines and buntlines.
+       2116 evolution.step: Lowered the topsail down to the hounds and clewed it up there.
+       2116 sail.taken_in: Took in the topsail; lowered to the hounds, hanging in the gear.
+    [head  68.0 off the wind  68.0 way  2.79 kn]
+>> reef the mainsail   (order.accepted) Order: reef the mainsail.
+       2401 evolution.short_handed: Only five hands to the mainsail; there are no more on deck.
+       2401 evolution.started: Hands to reef the mainsail.
+       2475 evolution.step: Eased the mainsail sheet and brailed it in.
+       2774 evolution.step: Tied the points along the reef band of the mainsail.
+       2849 sail.reefed: Reefed the mainsail; now set, 1 reef.
+    [head  68.0 off the wind  68.0 way  2.65 kn]
+>> shorten sail   (order.rejected) Order not carried out ('shorten sail'): Could not shorten sail: 'reef the topsails, one reef': The main topsail is already close reefed (1 reef in).
+    [head  68.0 off the wind  68.0 way  2.64 kn]
+>> lie a-try   (order.rejected) Order not carried out ('lie a-try'): The topsail is not set; set it, close-reefed, to lie a-try under it.
+    [head  68.0 off the wind  68.0 way  2.64 kn]
+>> fill away   (order.rejected) Order not carried out ('fill away'): She is not hove to.
+    [head  68.0 off the wind  68.0 way  2.64 kn]

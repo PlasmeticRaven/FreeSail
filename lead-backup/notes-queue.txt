@@ -424,3 +424,22 @@ THE TARTANE 3422812f AND THE ENGINE's TESTS 725aaf28 (report 9a0d3e98) REPORTED 
 - Pace on the owner's machine for 3422812f: 16 of 16 (2 min 28 s).
 - Nudge 156 pushed (trunk now the commit after e521ff4c; docs). Next nudge 157.
 - ON ALL GREEN + PASS, THE MERGE ORDER on the trunk: (1) the cap (needs its own Windows green on 47416060188, OR the fast tier of 1657 green on both, which holds the cap too); (2) the engine's tests: `git merge --no-ff 9a0d3e98`; (3) the tartane: `git merge --no-ff 3422812f`; final `git diff a64dbd3a --name-only` = my docs only; gen 22; ruff; three records (the cap; the engine's four tests; "Package 90, the tartane ... the game's twenty-first and twenty-second ship files and its first lateen hull"); row 90; CarriedForward section 6; nudge 157; tell step 2 + 133 (the cap joined; and for 133: 22 ship files now, tools/handling_proof.py over 22); the owner; READ the trunk's "checks".
+
+== 2026-12-04 23:28 UTC ==
+THE CAP MERGED at ed1ddf13 (record + nudge 157 at 0e5c8834; PUSHED). Both cloud tiers were green on its staged tree (whole-suite 218 every job; "checks" 1642 Linux 22:51, Windows 23:23). Merged tree = gated tree 0b1533e2 but for my docs.
+- TRUNK's PUSH CHECK on it: "checks" run 1659 = id 47446892972 on 0e5c8834: STARTED 23:27: READ IT WHEN DONE AND TELL THE OWNER (two to three hours). Do not push CODE to the trunk while its Windows job runs: the tartane's merge, if her gate passes sooner, WAITS for it (or I say why not).
+- Told: step 2 (trig_0146FAJzSH8sEV1Boa5r6bSv: do the four steps; if the tartane has joined when it merges, she comes with it), 133 (trig_017QwenUbSeTjErMPE4kV6eK), the ships (nudge 157, read and relayed). Next nudge 158.
+- THE OWNER: told 23:30 that reinstalling from the trunk is safe again.
+- NOTE for the tartane's merge: her staged tree a64dbd3a was built on trunk e521ff4c + cap (scratch commit) + engine tests + tartane. The trunk now has the cap for real (same file content) and docs beyond. At her merge: `git merge --no-ff 9a0d3e98`, then `git merge --no-ff 3422812f`, then `git diff a64dbd3a --name-only` must be my docs only.
+
+MY PLAYTEST (a) OF THE TARTANE (done 23:22-23:26; logs in $S/playtest-tartane/: trader-12-passage.txt, trader-12-handwork.txt, trader-12-tack.txt, guard-12-fight.txt, trader-25-blow.txt; scripts play.py, play2.py, speeds.py, words.py):
+GOOD: she handles like a lateen coaster and her words are her own: the wear and the tack shift her lateens round their masts ("ease the parrel, cast off the runners, peak up the yard and pass the car round"); `tack ship and leave the lateens` tacks in two minutes and leaves her on her bad hand at a small cost (3.25 for 3.5 kn); `set the treou` takes the mainsail in first and says why; clearing for action says "The boat towing astern on her painter; the ship is clear."; in 25 kn "The boat towing too fast for her ... shorten sail to ease her." Speeds in 12 kn after `trim sails`: 2.8 kn close-hauled at 68, 4.0 on the beam, 4.2 broad, 3.6 before it (the cutter: 5.1, 6.0, 5.2, 4.4): right for a deep-laden coaster. She tacks in 9.5 min with 3.5 kn; refused at 1.9 kn with a clear line.
+FOUND, sent to her reader as six pointers to check (not taken from me):
+ 1. `trim sails` braces "the main treou yard" (five hands, forty seconds) while the tréou's yard lies sent down on deck: a line untrue? (her own file reaches it at every trim)
+ 2. the wear's "Squared the head yards", the heave-to's "Hands to the head braces", fill away's "man the head braces": a square-rigger's words on a hull with one yard aloft.
+ 3. in 25 kn she carries her topsail whole (cloth rated 13.3 kn) twenty minutes with no line of strain.
+ 4. `lie a-try` wants her topsail close-reefed ("The topsail is not set; set it, close-reefed, to lie a-try under it"): her design calls the topsail a light-weather sail and the tréou the bad-weather sail.
+ 5. `set all sail` with plain sail set is refused in the trunk's composite words and tells her nothing of the tréou.
+ 6. hove to from a run she is luffed onto the tack that leaves her lateens against their masts; `fill away` then shifts both with four hands, 17 minutes to way. (could do better: one line)
+ Also: without `trim sails` she makes half her speed (2.06 kn on the beam for 4.0) and is not told: today's ships' too (the sheets as set), package 133's ground (the watch's bracing), not hers.
+ My words refused as a player would guess them (hoist out the boat, haul up the boat, shake out the reef, run out the larboard guns): the parser's, today's.
