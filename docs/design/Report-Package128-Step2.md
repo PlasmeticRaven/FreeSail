@@ -1,6 +1,6 @@
 # Package 128, step 2: the harness
 
-This step builds the census's step 2 (docs/design/Report-Package128-Census.md, section G) in the harness alone: `tests/conftest.py`, the two test workflows, `pyproject.toml`, a timing table, `tools/test_census.py`, and the slow marks moved out of seventeen test files. No line under `freesail/`, `data/` or `client/` changed, and no test's body. The same tests have the same outcomes before and after (section "The proof"). The tables behind every figure are in `docs/dev/census/step2/`.
+This step builds the census's step 2 (docs/design/Report-Package128-Census.md, section G) in the harness alone: `tests/conftest.py`, the two test workflows, `pyproject.toml`, a timing table, `tools/test_census.py`, and the slow marks moved out of eighteen test files. No line under `freesail/`, `data/` or `client/` changed, and no test's body. The same tests have the same outcomes before and after (section "The proof"). The tables behind every figure are in `docs/dev/census/step2/`.
 
 ## What was measured, on what
 
@@ -83,14 +83,15 @@ What it looks like, shown once on a scratch test of my own (not committed), with
 
 ### Line 12: the `every_hull` and `every_scenario` marks
 
-**Built.** Both are put on by name lists in `tests/conftest.py` (`EVERY_HULL_TESTS`, `EVERY_SCENARIO_TESTS`), registered in `pyproject.toml`. On the hash reported: `every_hull`, 115 functions, 1,304 tests; `every_scenario`, 1 function (truth 7-627, every scenario that says she lies at anchor), 1 test. Each function and its count is in `docs/dev/census/step2/marks.csv`. The marks change no test's tier, shard or outcome; they let a later step choose the tests that run over every hull or scenario (`-m every_hull`).
+**Built.** Both are put on by name lists in `tests/conftest.py` (`EVERY_HULL_TESTS`, `EVERY_SCENARIO_TESTS`), registered in `pyproject.toml`. On the hash reported: `every_hull`, 115 functions, 1,379 tests (1,304 before the Concepcion: the twentieth hull adds a parameter to each); `every_scenario`, 1 function (truth 7-627, every scenario that says she lies at anchor), 1 test. Each function and its count is in `docs/dev/census/step2/marks.csv`. The marks change no test's tier, shard or outcome; they let a later step choose the tests that run over every hull or scenario (`-m every_hull`).
 
 ### Line 13: the slow marks moved into the conftest
 
-**Built.** 56 `@pytest.mark.slow` decorators in 17 files moved into `SLOW_TESTS`, one entry a function (a name without its parameters names them all):
+**Built.** 57 `@pytest.mark.slow` decorators in 18 files moved into `SLOW_TESTS`, one entry a function (a name without its parameters names them all):
 
 - the census's 54 in 16 files: test_captive (2), test_chart (1), test_chart_audit (1), test_company_moved (1), test_court (4), test_far_action (10), test_far_last_list (1), test_known_truths (20), test_mends_126 (3), test_observer (1), test_prize_court (1), test_prize_scenarios (2), test_prizes (3), test_range_audit (2), test_rig_words (1), test_take_up_at_anchor (1);
-- and 2 in a seventeenth file newer than the census, tests/test_laid_afloat.py (package 90, fault 38), on the lead's word of 4 December.
+- and 2 in a seventeenth file newer than the census, tests/test_laid_afloat.py (package 90, fault 38), on the lead's word of 4 December;
+- and 1 the trunk brought on 4 December with the Purisima Concepcion, `tests/test_concepcion.py::test_her_helm_as_tuned_holds_truths_6_and_17` ("about 24 s, as the 74's twin is in the slow tier": its reason is kept beside its entry), moved by the same rule, so that the conftest's rule is true of the hash reported. Nothing else in that file changed.
 
 Taking the decorator off left `import pytest` unused in two files, and the lint fails on that (F401). Those two lines went too, the lead accepting it. The two files' whole diffs:
 
