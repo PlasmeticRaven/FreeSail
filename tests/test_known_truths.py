@@ -9280,9 +9280,10 @@ def test_truth_7_153_the_scenario_as_shipped_shows_the_privateers_exchange_with_
     """The owner's convoy as a player opens it (data/scenarios/convoy-six.yaml, seed 7): the
     schooner comes down within signal distance under British colours, the commodore shows the
     private signal (shown 2940, up 3011), she answers it wrong and is judged an enemy under false
-    colours (urgent, 3240), and the convoy is closed round the commodore (No. 8 ordered 3300, up
-    3371). Old, the trunk before package 127: shown 3600, up 3707, judged 3960, No. 8 ordered
-    4020, up 4966, from the commodore's eight minutes aback; package 127's first build, the
+    colours (urgent, 3180), and the convoy is closed round the commodore (No. 8 ordered 3240, up
+    3311; before package 133: 3240, 3300 and 3371, below). Old, the trunk before package 127:
+    shown 3600, up 3707, judged 3960, No. 8 ordered 4020, up 4966, from the commodore's eight
+    minutes aback; package 127's first build, the
     privateer where she lay: none of it (she looked on from 2.13 miles and more). The scenario
     places her a cable nearer, its own cause for the day (the lead's ruling E1).
 
@@ -9327,8 +9328,8 @@ def test_truth_7_153_the_privateer_investigates_the_convoy_and_evades_the_escort
     0.05 to 0.15 mile nearer passes, 0.2 and 0.25 end outside the band at 3600, and 0.35 and 0.5
     never evade.
 
-    Package 133, re-aimed at the lead's word: evading from 2940 at 1.95 miles, 1.80 at 3600, and
-    9.47 miles off at 10800, never closing once she evades (the comment at the pins)."""
+    Package 133, re-aimed at the lead's word: evading from 2940 at 1.98 miles, 1.80 at 3600, and
+    7.05 miles off at 10800, never closing once she evades (the comment at the pins)."""
     w = _scenario_world(CONVOY_SIX)
     from freesail.world.geo import bearing_and_distance
 
@@ -9344,17 +9345,25 @@ def test_truth_7_153_the_privateer_investigates_the_convoy_and_evades_the_escort
     assert took_up is not None and took_up <= 2.0, took_up  # she makes out the escort at two miles
     d_at_1h = bearing_and_distance(w.position, pv.position)[1] / units.NAUTICAL_MILE
     assert pv.brain.state == "evading" and 1.5 <= d_at_1h <= 3.0, (pv.brain.state, d_at_1h)
-    # Package 133 (the lead's word of 2026-12-04): 9.47 miles off at three hours, where she was
-    # 17.85 (the bound was 15.0, sixteen in the hundred under its measure, and is so still at
-    # 8.0). It is the geometry of two captains and not her handling: evading, she is never
-    # taken aback now and makes 5.4 to 6.3 kn the whole of it (on the trunk she wore, was taken
+    # Package 133 (the lead's word of 2026-12-04, given twice): 7.05 miles off at three hours.
+    # Old beside new, three deep. Before the package 17.85, the bound 15.0, sixteen in the
+    # hundred under its measure. On the package's first rules 9.47, the bound 8.0: the watch
+    # braces the commodore's yards for her course (carried fault 27), she is kept full and by
+    # where the helm wore her, and the tracks of two captains fall otherwise. On its final
+    # rules 7.05, the bound 5.9, sixteen in the hundred under its measure still: the 9.47 was
+    # measured before the helm's answer to a missed tack was tied to a course held for her
+    # sail; the commodore, put about outright by the helm at 4620 with 2.3 kn on her, misses
+    # stays (4710) and is left as before the package, and stands SE by E until her captain's
+    # next course (6420), nearer the privateer's track.
+    # It is the geometry of two captains and not her handling: evading, she is never taken
+    # aback now and makes 5.4 to 6.3 kn the whole of it (before the package she wore, was taken
     # aback and tacked twice, and made 1.3 to 6.7 kn); but she hauls off from the escort's
     # bearing alone, which now leads her NE, then E and E by S, all but along the commodore's
     # own course as he beats to the south-eastward, where her first course was NE by N and her
     # tacks took her NNW. What the truth is for is pinned beside it: once she is evading she
     # never closes the escort again, her distance at each ten minutes after the hour not less
-    # than the last (it was so on the trunk: 1.99, 2.69, 3.77, 3.82, 4.86 ... 17.85; and is
-    # now: 1.80, 2.08, 2.64, 3.75, 4.97 ... 9.47).
+    # than the last (it was so before the package: 1.99, 2.69, 3.77, 3.82, 4.86 ... 17.85; and
+    # is now: 1.80, 2.08, 2.64, 3.45, 4.02, 4.47, 4.97, 5.49, 5.89, 6.17, 6.46, 6.75, 7.05).
     opening = [d_at_1h]
     for _ in range(12):
         w.run(600)
@@ -9362,7 +9371,7 @@ def test_truth_7_153_the_privateer_investigates_the_convoy_and_evades_the_escort
     assert pv.brain.state == "evading", pv.brain.state
     assert all(b >= a for a, b in zip(opening, opening[1:], strict=False)), opening
     d_at_3h = opening[-1]
-    assert d_at_3h >= 8.0, d_at_3h  # 9.47
+    assert d_at_3h >= 5.9, d_at_3h  # 7.05
     sq = w.squadrons.find("the Falmouth trade")
     assert not sq.prizes and all(not w.vessels.get(m).struck for m in sq.others())
 
@@ -24091,14 +24100,8 @@ FLEET_PLAIN = {
     ("cutter", 8): ((290.0, 292.5, 295.0), (100, 170), 3),
     ("cutter", 12): ((290.0, 292.5, 295.0), (70, 140), 3),
     ("cutter", 15): ((290.0, 292.5, 295.0), (70, 140), 3),
-    # package 133 (re-aimed with the fixture, below at the truth): run on till nothing of hers is
-    # in hand (her topsail and her topgallant are still going up when the thousand seconds are
-    # run, on the trunk as here), she goes about in 105 to 107 s in both, as she does in 12 and
-    # 15 knots; old, the helm put down with her sail still going up, 179 to 180 s in 20 knots
-    # (band 140 to 210) and 229 to 258 s in 25 (band 190 to 290). The band in 20 knots keeps its
-    # width; the band in 25 is narrowed to it.
-    ("cutter", 20): ((290.0, 292.5, 295.0), (70, 140), 3),
-    ("cutter", 25): ((290.0, 292.5, 295.0), (70, 140), 3),
+    ("cutter", 20): ((290.0, 292.5, 295.0), (140, 210), 3),
+    ("cutter", 25): ((290.0, 292.5, 295.0), (190, 290), 3),
     # her 8 knots passes without the key too (351 s inside 330 to 400): not a pin of it
     ("corvette-20", 8): ((290.0,), (330, 400), 1),  # 369 s (351; old band 320 to 390)
     ("corvette-20", 12): ((290.0, 292.5, 295.0), (280, 370), 3),  # 312-331 (184-187; 150 to 220)
@@ -24130,11 +24133,7 @@ FLEET_PLAIN = {
     ("privateer-schooner", 8): ((290.0, 292.5, 295.0), (210, 280), 3),
     ("privateer-schooner", 12): ((290.0, 292.5, 295.0), (130, 210), 3),
     ("privateer-schooner", 15): ((290.0, 292.5, 295.0), (110, 180), 3),
-    # package 133 (re-aimed with the fixture): run on till nothing of hers is in hand, she stays
-    # from all three in 126 to 127 s; old, the helm put down with her topgallant still going
-    # up, from 290 alone in 233 s (missed from the others; band 200 to 270). The band keeps its
-    # width. The topsail schooner's row below is the same.
-    ("privateer-schooner", 20): ((290.0, 292.5, 295.0), (90, 160), 1),
+    ("privateer-schooner", 20): ((290.0,), (200, 270), 1),
     ("privateer-schooner", 25): ((290.0, 292.5, 295.0), (120, 190), 3),
     ("razee-44", 8): ((290.0,), (480, 550), 1),
     ("razee-44", 12): ((290.0, 292.5, 295.0), (300, 420), 3),
@@ -24154,7 +24153,7 @@ FLEET_PLAIN = {
     ("topsail-schooner", 8): ((290.0, 292.5, 295.0), (210, 280), 3),
     ("topsail-schooner", 12): ((290.0, 292.5, 295.0), (130, 210), 3),
     ("topsail-schooner", 15): ((290.0, 292.5, 295.0), (110, 180), 3),
-    ("topsail-schooner", 20): ((290.0, 292.5, 295.0), (90, 160), 1),
+    ("topsail-schooner", 20): ((290.0,), (200, 270), 1),
     ("topsail-schooner", 25): ((290.0, 292.5, 295.0), (120, 190), 3),
 }
 # Shortened by the game's own `shorten sail`, run to its end, sixty seconds, then the helm put
@@ -24229,6 +24228,18 @@ def test_truth_7_760_no_ship_tacks_worse_than_she_did():
             assert (band is None) == (not made), key
 
 
+# Package 133: the cells of the plain table whose settle is run on till nothing of hers is in
+# hand before she is put about (the truth's docstring has the measure)
+FLEET_PLAIN_SAIL_MADE_FIRST = frozenset(
+    {
+        ("privateer-schooner", 12),
+        ("privateer-schooner", 15),
+        ("topsail-schooner", 12),
+        ("topsail-schooner", 15),
+    }
+)
+
+
 @pytest.mark.parametrize(
     ("ship", "wind_kn", "heading"),
     [(s, w, h) for (s, w) in sorted(FLEET_PLAIN) for h in FLEET_HEADINGS],
@@ -24238,25 +24249,28 @@ def test_truth_7_761_the_fleet_goes_about_under_plain_sail(ship, wind_kn, headin
     case its outcome by the table and, made, its band (the corvette's in 15 knots its heading's,
     the lead's nudge 111). **No ship goes about worse than she did.**
 
-    Package 133 (the fixture re-aimed; the table is the trunk's but for four rows): the truths'
-    settle gives `set plain sail` and `brace sharp up` together and waits a thousand seconds. On
-    the cutter in 20 and 25 knots and the schooners in 20, sail is still going up when they are
-    run, on the trunk as here, and the helm was put down under it; and since the package (carried
-    fault 29: a fore-and-after's head sails first) the schooners' sail in 12 and 15 knots is
-    still making then too, and put about so they took 277 s (the trunk's band 130 to 210).
-    She is therefore run on, trimmed every two minutes, until nothing of hers is in hand
-    (`_idle_125`, bounded, as the shortened table's truth runs her), and then put about: under
-    all plain sail in fact. So run, 153 of the 165 cases stand inside the trunk's pins, the
-    brig's and the schooners' 12 and 15 knots among them; the cutter's rows in 20 and 25 knots
-    and the two schooners' in 20 are measured again in the table, old beside new, and in each
-    she stays from as many headings as she did or more (truth 7-760)."""
+    Package 133 (the fixture re-aimed for the two schooners in 12 and 15 knots, twelve cases; the
+    table is the trunk's text whole). The truths' settle gives `set plain sail` and `brace sharp
+    up` together and waits a thousand seconds. A schooner so settled loses her way and rounds up
+    as her foresail and mainsail go up, and since the package (carried fault 29, 29c) her head
+    sails are set before her fore topsail to pay her off: her fore topsail is set at 1,039 s
+    for 585 in 15 knots and at 966 s for 552 in 12, and at a thousand seconds the settle's own
+    braces and trims are still in hand. Put about then she took 259 to 293 s in 12 knots (the
+    band 130 to 210; 168 to 171 before) and 225 to 236 s in 15 (110 to 180; 142 before): the
+    tack waiting for the work in hand, not her going about. Those twelve cases are run on,
+    trimmed every two minutes, until nothing of hers is in hand (`_idle_125`, bounded, and
+    asserted reached; as the shortened table's truth runs her), and then put about: 167 to 171 s
+    and 142 s, as before the package, inside the trunk's bands. Every other case has the
+    trunk's settle and stands inside the trunk's pins (a reader's measure: with the trunk's
+    settle these twelve alone fell outside them)."""
     made, band, _ = FLEET_PLAIN[(ship, wind_kn)]
     if isinstance(band, dict):  # a band by heading (the corvette's 15 knots)
         band = band[heading]
     world = close_hauled_on_starboard(f"data/ships/{ship}.yaml", knots_=wind_kn, heading=heading)
-    _idle_125(world, 1800)
-    # she reached it (a reader's finding: at the bound she would have been put about anyhow)
-    assert not world.ship.extra["evolutions"].instances
+    if (ship, wind_kn) in FLEET_PLAIN_SAIL_MADE_FIRST:
+        _idle_125(world, 1800)
+        # she reached it (a reader's finding: at the bound she would have been put about anyhow)
+        assert not world.ship.extra["evolutions"].instances
     _fleet_tack(world, heading in made, band)
 
 
