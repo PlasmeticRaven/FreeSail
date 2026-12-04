@@ -27,7 +27,9 @@ the lead's nudge 135): the old test's band and its fixed ground, read over a tid
 laid as the trunk lays them (`docs/dev/TuningNotes.md`, fault 38).
 Pared by the lead's rule (nudge 133), its cases are `TRUTH_CASES`: every hull the rule moves at
 those ports, at both places; and of those it leaves at the mark as before, the least and the
-greatest draught at each port, in ordinary. The rest are the proof's (the engine's report).
+greatest draught at each port, in ordinary. A ship's joining takes no case from the hulls before
+her (the lead's nudge 150): the least and the greatest are taken among them as well as among all
+(`JOINED`). The rest are the proof's (the engine's report).
 """
 
 from __future__ import annotations
@@ -211,10 +213,25 @@ BY_DRAUGHT = (
     "three-decker",
 )
 STEMS: dict[str, str] = {Path(f).stem: words for f, words in RIGS.items()}
+# The hull files joined since the rule (nudge 133), in the order they joined. A ship's joining
+# takes no case from the hulls before her (the lead's nudge 150): at each port the least and the
+# greatest draught at the mark are taken among the hulls before each joining, and among them all.
+# The tartane's two files join together, after the three-decker: the trader, then the guarda-costa
+# (package 90, the tartane's builder; old: the three-decker alone). One hull and one draught, they
+# take no case, in either order, and none is lost (measured: docs/dev/TuningNotes.md)
+JOINED = ("three-decker", "tartane", "coastguard-tartane")
+# The cases a joining would have taken, kept by name (nudge 150): the *Concepción*'s, where she
+# lies at the mark the deepest, would have taken the seventy-four's at three ports
+KEPT_BY_NAME = (
+    ("seventy-four", "brest", "ordinary"),
+    ("seventy-four", "cadiz", "ordinary"),
+    ("seventy-four", "ferrol", "ordinary"),
+)
 
 
 def _truth_cases() -> list[tuple[str, str, str]]:
-    """(her words, the port, the place): the lead's rule of nudge 133."""
+    """(her words, the port, the place): the lead's rule of nudge 133, and of nudge 150 for the
+    hulls joined since (`JOINED`)."""
     cases = []
     for port_id in LAYING_UP_PORTS:
         moved, refused = REGION_PORTS[port_id]
@@ -222,7 +239,11 @@ def _truth_cases() -> list[tuple[str, str, str]]:
             if stem in moved and stem in STEMS:
                 cases += [(STEMS[stem], port_id, place) for place in PLACES]
         at_mark = [s for s in BY_DRAUGHT if s in STEMS and s not in moved and s not in refused]
-        for stem in dict.fromkeys((at_mark[0], at_mark[-1])):
+        ends: list[str] = []
+        for k in range(len(JOINED) + 1):
+            before = [s for s in at_mark if s not in JOINED[k:]]
+            ends += [before[0], before[-1]] if before else []
+        for stem in dict.fromkeys(ends):
             cases.append((STEMS[stem], port_id, "ordinary"))
     return cases
 
@@ -858,7 +879,10 @@ def test_taken_up_with_no_berth_her_cable_reaches_she_is_laid_where_she_lies_and
 
 def test_the_truth_s_cases_are_the_rule_s():
     """The truth's cases are the lead's rule (nudge 133): `BY_DRAUGHT` holds the files in the
-    order of their draughts, and `REGION_PORTS` at the five ports is the chart's."""
+    order of their draughts, and `REGION_PORTS` at the five ports is the chart's. A joining takes
+    no case (nudge 150): `KEPT_BY_NAME` are among them, and every hull joined is in the files."""
+    assert set(KEPT_BY_NAME) <= set(TRUTH_CASES)
+    assert set(JOINED) <= set(STEMS) and set(JOINED) <= set(BY_DRAUGHT)
     draughts = [regimes.figures_of_file(f).draught_m for f in RIGS]
     order = sorted(STEMS, key=BY_DRAUGHT.index)
     by_file = {Path(f).stem: regimes.figures_of_file(f).draught_m for f in RIGS}
