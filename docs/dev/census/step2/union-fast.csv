@@ -1,0 +1,4 @@
+# the fast tier (no --slow) collected whole and in shards (FREESAIL_SHARD i/n) on 36e56e9f (c38690a5 the same: it adds documents and tools/test_census.py only), pytest 9.2.0: every test in one shard and one only
+split,tests_whole,tests_by_shard,in_two_shards,in_none,not_in_the_whole
+fast tier in 2 shards,10033,5642+4391,0,0,0
+fast tier in 3 shards,10033,3164+3157+3712,0,0,0

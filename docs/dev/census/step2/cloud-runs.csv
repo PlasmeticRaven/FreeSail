@@ -1,0 +1,50 @@
+# the cloud's runs of this branch (package 128, step 2): each job's wall from its start to its end, as GitHub's API gives them; the whole-suite runs dispatched by me, the checks runs by the pushes
+run,workflow,commit,what,job,conclusion,wall_min
+47236987086,whole suite,8d9667d,"table v0, the mend not yet in (groups spread over workers)",lint,success,1.4
+47236987086,whole suite,8d9667d,"table v0, the mend not yet in (groups spread over workers)","pace tests, alone, informative (ubuntu-24.04)",success,7.1
+47236987086,whole suite,8d9667d,"table v0, the mend not yet in (groups spread over workers)","slow tier, shard 0 of 6 (ubuntu-24.04)",success,54.0
+47236987086,whole suite,8d9667d,"table v0, the mend not yet in (groups spread over workers)","slow tier, shard 1 of 6 (ubuntu-24.04)",success,63.1
+47236987086,whole suite,8d9667d,"table v0, the mend not yet in (groups spread over workers)","slow tier, shard 2 of 6 (ubuntu-24.04)",success,52.6
+47236987086,whole suite,8d9667d,"table v0, the mend not yet in (groups spread over workers)","slow tier, shard 3 of 6 (ubuntu-24.04)",success,79.8
+47236987086,whole suite,8d9667d,"table v0, the mend not yet in (groups spread over workers)","slow tier, shard 4 of 6 (ubuntu-24.04)",success,50.6
+47236987086,whole suite,8d9667d,"table v0, the mend not yet in (groups spread over workers)","slow tier, shard 5 of 6 (ubuntu-24.04)",success,59.6
+47236987086,whole suite,8d9667d,"table v0, the mend not yet in (groups spread over workers)",the browser plans,success,6.5
+47315498038,whole suite,c38690a,"table v1, the mend in (groups whole)",lint,success,0.8
+47315498038,whole suite,c38690a,"table v1, the mend in (groups whole)","pace tests, alone, informative (ubuntu-24.04)",success,7.0
+47315498038,whole suite,c38690a,"table v1, the mend in (groups whole)","slow tier, shard 0 of 6 (ubuntu-24.04)",success,43.7
+47315498038,whole suite,c38690a,"table v1, the mend in (groups whole)","slow tier, shard 1 of 6 (ubuntu-24.04)",success,45.9
+47315498038,whole suite,c38690a,"table v1, the mend in (groups whole)","slow tier, shard 2 of 6 (ubuntu-24.04)",success,76.1
+47315498038,whole suite,c38690a,"table v1, the mend in (groups whole)","slow tier, shard 3 of 6 (ubuntu-24.04)",success,57.9
+47315498038,whole suite,c38690a,"table v1, the mend in (groups whole)","slow tier, shard 4 of 6 (ubuntu-24.04)",success,48.5
+47315498038,whole suite,c38690a,"table v1, the mend in (groups whole)","slow tier, shard 5 of 6 (ubuntu-24.04)",success,50.7
+47315498038,whole suite,c38690a,"table v1, the mend in (groups whole)",the browser plans,success,5.4
+47237098350,checks,8d9667d,"table v0, no mend","fast tier, shard 0 of 3 (ubuntu-latest)",success,61.4
+47237098350,checks,8d9667d,"table v0, no mend","fast tier, shard 0 of 3 (windows-latest)",success,45.7
+47237098350,checks,8d9667d,"table v0, no mend","fast tier, shard 1 of 3 (ubuntu-latest)",success,40.6
+47237098350,checks,8d9667d,"table v0, no mend","fast tier, shard 1 of 3 (windows-latest)",success,64.6
+47237098350,checks,8d9667d,"table v0, no mend","fast tier, shard 2 of 3 (ubuntu-latest)",success,60.5
+47237098350,checks,8d9667d,"table v0, no mend","fast tier, shard 2 of 3 (windows-latest)",success,36.0
+47255328324,checks,54b57ec,"failed: shard 0 on both systems, the key scan on my own junit files (since masked)","fast tier, shard 0 of 3 (ubuntu-latest)",failure,37.5
+47255328324,checks,54b57ec,"failed: shard 0 on both systems, the key scan on my own junit files (since masked)","fast tier, shard 0 of 3 (windows-latest)",failure,46.8
+47255328324,checks,54b57ec,"failed: shard 0 on both systems, the key scan on my own junit files (since masked)","fast tier, shard 1 of 3 (ubuntu-latest)",success,32.1
+47255328324,checks,54b57ec,"failed: shard 0 on both systems, the key scan on my own junit files (since masked)","fast tier, shard 1 of 3 (windows-latest)",success,46.3
+47255328324,checks,54b57ec,"failed: shard 0 on both systems, the key scan on my own junit files (since masked)","fast tier, shard 2 of 3 (ubuntu-latest)",success,52.6
+47255328324,checks,54b57ec,"failed: shard 0 on both systems, the key scan on my own junit files (since masked)","fast tier, shard 2 of 3 (windows-latest)",success,45.7
+47262338617,checks,ed22f55,"table v1, the mend in","fast tier, shard 0 of 3 (ubuntu-latest)",success,61.1
+47262338617,checks,ed22f55,"table v1, the mend in","fast tier, shard 0 of 3 (windows-latest)",success,66.2
+47262338617,checks,ed22f55,"table v1, the mend in","fast tier, shard 1 of 3 (ubuntu-latest)",success,42.4
+47262338617,checks,ed22f55,"table v1, the mend in","fast tier, shard 1 of 3 (windows-latest)",success,66.1
+47262338617,checks,ed22f55,"table v1, the mend in","fast tier, shard 2 of 3 (ubuntu-latest)",success,58.7
+47262338617,checks,ed22f55,"table v1, the mend in","fast tier, shard 2 of 3 (windows-latest)",success,64.4
+47278693848,checks,36e56e9,"table v1, the mend in, the group-name mend in","fast tier, shard 0 of 3 (ubuntu-latest)",success,60.0
+47278693848,checks,36e56e9,"table v1, the mend in, the group-name mend in","fast tier, shard 0 of 3 (windows-latest)",success,58.3
+47278693848,checks,36e56e9,"table v1, the mend in, the group-name mend in","fast tier, shard 1 of 3 (ubuntu-latest)",success,31.4
+47278693848,checks,36e56e9,"table v1, the mend in, the group-name mend in","fast tier, shard 1 of 3 (windows-latest)",success,34.8
+47278693848,checks,36e56e9,"table v1, the mend in, the group-name mend in","fast tier, shard 2 of 3 (ubuntu-latest)",success,59.9
+47278693848,checks,36e56e9,"table v1, the mend in, the group-name mend in","fast tier, shard 2 of 3 (windows-latest)",success,64.8
+47315499012,checks,c38690a,"table v1, the mend in: the code of the hash reported","fast tier, shard 0 of 3 (ubuntu-latest)",success,42.8
+47315499012,checks,c38690a,"table v1, the mend in: the code of the hash reported","fast tier, shard 0 of 3 (windows-latest)",success,66.1
+47315499012,checks,c38690a,"table v1, the mend in: the code of the hash reported","fast tier, shard 1 of 3 (ubuntu-latest)",success,38.9
+47315499012,checks,c38690a,"table v1, the mend in: the code of the hash reported","fast tier, shard 1 of 3 (windows-latest)",success,61.6
+47315499012,checks,c38690a,"table v1, the mend in: the code of the hash reported","fast tier, shard 2 of 3 (ubuntu-latest)",success,37.6
+47315499012,checks,c38690a,"table v1, the mend in: the code of the hash reported","fast tier, shard 2 of 3 (windows-latest)",success,63.8
