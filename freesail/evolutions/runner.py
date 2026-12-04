@@ -292,12 +292,13 @@ TURN_WAIT = "turn_wait"
 COMING_TO = ("heave_to", "lie_a_try")
 BOX_BEHIND_COMING_TO = "box_behind_coming_to"
 # The work she needs in order to answer her helm, given hands before the setting of sail that has
-# not begun (`Runner._turn_order`; package 133): her yards braced, a box off, a wear (short round
-# and boxhauling with it), a tack and heaving to. And the work that keeps its place before them:
-# a sail taken in or reefed, by its file's id.
-ANSWERS_HER_HELM = frozenset(
-    {"brace", "box_off", "wear", "wear_short_round", "boxhaul", "tack", "heave_to"}
-)
+# not begun (`Runner._turn_order`; package 133): a box off, a wear (short round and boxhauling
+# with it), a tack and heaving to, each with the bracing that is part of it, which is a brace of
+# her yards not yet begun that such a manoeuvre, ordered after it, is waiting on. Any other
+# brace-up or trim keeps its turn. And the work that keeps its place before them: a sail taken in
+# or reefed, by its file's id.
+ANSWERS_HER_HELM = frozenset({"box_off", "wear", "wear_short_round", "boxhaul", "tack", "heave_to"})
+ITS_BRACING = "brace"
 KEEPS_ITS_PLACE = ("take_in_", "reef_")
 SET_VERB = "set"
 # The mark of work the hands gave of themselves ahead of work not begun (`Runner.ahead`), in its
@@ -1471,25 +1472,39 @@ class Runner:
             course_manoeuvre_refused(ship, inst.params)
 
     def _turn_order(self, ship: Ship) -> list[Instance]:
-        """The instances in the order their turn is tried: as they were ordered, but that work
-        she needs in order to answer her helm (`ANSWERS_HER_HELM`: her yards braced, a box off, a
-        wear, a tack, heaving to), waiting, is tried before the setting of sail that has not
-        begun, whoever ordered either (package 133; the lead's ruling of 2026-12-04 on carried
-        faults 27, 29 and 31): moved to stand just before the earliest such set that was ordered
-        before it, and among themselves in the order they were ordered. It never passes the
-        taking in or the reefing of a sail ordered before it (`KEEPS_ITS_PLACE`): that keeps its
-        place, and the helm's work then stands just after the last such, before the sail not
-        begun that was ordered after that. Nothing begun is dropped or held for it: it is only
-        which waiting work the next free hands go to. Work that shares a part still waits for
-        what was ordered before it (`_start_waiting`'s `busy`, by the order's number).
+        """The instances in the order their turn is tried: as they were ordered, but that a
+        manoeuvre she needs in order to answer her helm (`ANSWERS_HER_HELM`: a box off, a wear,
+        a tack, heaving to), waiting, is tried before the setting of sail that has not begun,
+        whoever ordered either, and with it the bracing that is part of it: a brace of her yards
+        not yet begun that the manoeuvre, ordered after it, waits on (package 133; the lead's
+        rulings of 2026-12-04 on carried faults 27, 29 and 31). Each is moved to stand just
+        before the earliest such set that was ordered before it, and among themselves they keep
+        the order they were ordered in. It never passes the taking in or the reefing of a sail
+        ordered before it (`KEEPS_ITS_PLACE`): that keeps its place, and the helm's work then
+        stands just after the last such, before the sail not begun that was ordered after that.
+        Nothing begun is dropped or held for it: it is only which waiting work the next free
+        hands go to. Work that shares a part still waits for what was ordered before it
+        (`_start_waiting`'s `busy`, by the order's number).
 
-        Before, the turn was the order's number alone: with a small watch the braces of `brace
-        sharp up` or `trim sails`, and those the helm orders for itself, waited for hands behind
-        every sail of `set plain sail` (the merchant brig's yards square for fifty minutes), and
-        the helm's box off and wear and the player's tack waited behind those braces. A sail is
-        set to give her way and her yards are braced that she may use it: Luce 1884, ch. XXII,
-        pp. 381-382, has the braces tended as the topsails are hoisted and the rest of the sail
-        made when she is trimmed and standing on.
+        Any other brace-up or trim keeps its turn, as it had before the package: the helm's own
+        for full and by or a course, the captain's `trim to the course`, the player's `brace
+        sharp up` and `trim sails` with no manoeuvre waiting on them. The package's first
+        build gave every brace hands before sail not begun, and by measure that cost ships
+        under the game's own captain: the dispatch cutter out of Falmouth, her topsail kept
+        waiting for her captain's trim, was steady on her leg at 6,551 s for 4,260 and six
+        times aback for three; the corvette of the gale passage was taken aback once where she
+        never was; a brig's `shorten sail` fell five minutes later in more wind and she lost
+        her jib and fore topmast staysail. With the brace that keeps its turn those are as
+        they were, to the second.
+
+        Before the package the turn was the order's number alone, and a manoeuvre waited behind
+        a brace of its own yards that was itself waiting behind every sail of `set plain sail`:
+        the merchant brig from rest, her box off and her wear for the course behind the helm's
+        brace-up, was boxed off at 3,517 s and on her course at 4,011 (now 1,039 and 1,510),
+        and a `tack ship` given five minutes after `brace sharp up` was answered 3,109 s on
+        (now 294 s). A sail is set to give her way and her yards are braced that she may use
+        it: Luce 1884, ch. XXII, pp. 381-382, has the braces tended as the topsails are
+        hoisted and the rest of the sail made when she is trimmed and standing on.
 
         A take in or a reef is not itself moved before sail not begun, and lying a-try is not
         moved at all: the bilander's captain in a gale, his reefs of the fore topsail tried
@@ -1519,10 +1534,20 @@ class Runner:
             and isinstance(i.subject, Sail)
         )
 
+        manoeuvres = [
+            m for m in by_order if m.waiting and not m.paused and m.evo.id in ANSWERS_HER_HELM
+        ]
+
+        def its_bracing(i: Instance) -> bool:
+            """A brace not begun that a manoeuvre ordered after it waits on."""
+            return i.evo.id == ITS_BRACING and any(
+                m.order > i.order and self._in_the_way(ship, m, i) for m in manoeuvres
+            )
+
         def turn(i: Instance) -> tuple[float, int, float]:
             if not i.waiting or i.paused:
                 return (i.order, 0, i.order)
-            if i.order > first and i.evo.id in ANSWERS_HER_HELM:
+            if i.order > first and (i.evo.id in ANSWERS_HER_HELM or its_bracing(i)):
                 before = [k for k in kept if k < i.order]
                 if before:
                     return (before[-1], 1, i.order)  # just after the last take in before it

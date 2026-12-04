@@ -1426,14 +1426,7 @@ HOVE_TO = {
 # done by three a watch and the post, the settle ends in 8 and 15 kn at 2,400 s and in 20 kn at
 # 2,652 s, and the figure moves again (old, her eight: -1.14, +0.43 and -4.91), her lie hove to
 # within its figures' bounds as before.
-# Package 133 (carried fault 29): her braces of `brace sharp up` now go before the sails of `set
-# plain sail` not yet begun, so she is braced up from the foresail on and her sails are set after;
-# the settle ends at another moment again: in 8 kn at 2,400 s, in 15 kn at 2,470 s with the trim
-# just done (old 2,400, done at 2,373), and in 20 kn at 2,400 s with her plain sail set at 2,311
-# and no trim ordered (old 2,652, trimmed), her yards standing sharp up as braced. Measured: -1.92,
-# -3.22 and -5.03 (old: -2.26, -0.74 and +0.45); her lie hove to as before, every figure of
-# `HOVE_TO` within its bounds and each headway the same to the hundredth.
-CLOSE_HAULED_HELM = {8.0: -1.92, 15.0: -3.22, 20.0: -5.03}
+CLOSE_HAULED_HELM = {8.0: -2.26, 15.0: -0.74, 20.0: 0.45}
 
 
 @pytest.mark.parametrize(
@@ -1504,11 +1497,8 @@ def test_hove_to_her_main_topsail_goes_to_the_mast_and_she_lies_to_both_ways(
     # at her nine her settle ends with the trim done at every wind, so the other yards are braced
     # up at the heave-to (the lead's rulings 8 and 11 of 2026-11-13; old, her eight with her boy a
     # landsman: in 20 kn the settle ended with her yards braced sharp up to their limits, its last
-    # trim not yet ordered, and none was braced up; before that, at every wind, as now).
-    # Package 133 (carried fault 29): in 20 kn her braces go first and her plain sail is set at
-    # 2,311 s, too late for a trim in the settle, so it ends with her yards braced sharp up as
-    # ordered and none is braced up at the heave-to, as at her eight (old: braced up at every wind)
-    braced = "" if knots == 20.0 else " braced up the other yards;"
+    # trim not yet ordered, and none was braced up; before that, at every wind, as now)
+    braced = " braced up the other yards;"
     assert (
         f"Braced the main topsail aback;{braced} hauled aft the head sheets; helm a-lee." in texts
     )
@@ -2566,11 +2556,7 @@ def test_at_nine_a_wear_begun_while_her_master_hauls_belays_the_work_in_its_own_
             "furled",
             306,
         ),
-        # Package 133 (carried fault 29): her braces go before her plain sail's setting at the
-        # settle, which on her eight ends at 2,400 s with no trim ordered (old 2,691 s, trimmed);
-        # she wears from her yards as braced and wore at +540 s (old +528), the take in begun
-        # then and the pipe-down at +631 s (old +619), one call and one pipe-down as before
-        ("wear ship", "take in the mainsail", 29, "wear ship", 540, "in_the_gear", 631),
+        ("wear ship", "take in the mainsail", 29, "wear ship", 528, "in_the_gear", 619),
         ("furl the mainsail", "take in the mainsail", 10, "furl the mainsail", None, "furled", 306),
     ],
     ids=["take-in-then-furl", "wear-then-take-in", "furl-then-take-in"],

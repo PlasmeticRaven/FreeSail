@@ -420,6 +420,8 @@ class Judgement:
     # since the aweigh till she has gathered way (package 58b)
     crossing: str = ""
     helm_order: bool = False
+    # a course across the eye held because her ordered sail is still making (package 133)
+    for_sail: bool = False
 
 
 def _side(x: float) -> str:
@@ -633,6 +635,7 @@ def _judge_course(
             own,
             crossing="eye",
             helm_order=helm_order,
+            for_sail=True,
         )
     if crossing == "eye":
         strong = lateen_strong_wind_kn(ship)  # package 90, A1c: a lateen in a strong wind
@@ -740,6 +743,7 @@ def carry_out(ship: Any, judged: Judgement) -> tuple[str, dict[str, Any]]:
             "helm_order": judged.helm_order,
             "crossing": judged.crossing,
             "waited_s": 0.0,
+            HELD_FOR_SAIL: judged.for_sail,
         }
         return text, data | {"course_pending": ship.extra[COURSE_PENDING]["course_deg"]}
     if judged.branch in COURSE_MANOEUVRES:
@@ -822,6 +826,9 @@ def course_manoeuvre_refused(ship: Any, params: dict[str, Any]) -> None:
 # In a held course's record: it is held after a tack of the helm's ordering missed stays, and she
 # is to be worn round for it (`course_tack_missed`), never put about a second time.
 PENDING_WEAR = "wear"
+# The mark, in a held course, that it is held because her ordered sail is still making (the
+# helm's own judgement of package 133, `_judge_course`), and not for want of way as before it.
+HELD_FOR_SAIL = "for_sail"
 # She has the way to wear, after a missed tack, when she has had headway over
 # `WEAR_FOR_IT_MIN_MS` this long, seconds (judgement: a minute, that it be her own way and no
 # surge as she falls off).
@@ -887,6 +894,13 @@ def course_tack_missed(ship: Any, params: dict[str, Any]) -> None:
     )
 
 
+def _wreck_clearing(ship: Any) -> bool:
+    """Whether the hands are clearing a wreck, or are to (`clear the wreck` in the runner's
+    hand, begun or waiting)."""
+    runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+    return any(i.evo.id == "clear_wreck" for i in (getattr(runner, "instances", None) or ()))
+
+
 def _sail_still_making(ship: Any) -> bool:
     from freesail.evolutions.scripts import sail_still_making
 
@@ -943,6 +957,15 @@ def keep_course_pending(ship: Any, dt: float) -> None:
     else:
         ready = speed > STEERAGE_WAY_MS
     if not ready:
+        return
+    if (pending.get(HELD_FOR_SAIL) or pending.get(PENDING_WEAR)) and _wreck_clearing(ship):
+        # a course this package's rules hold (for her sail, or after her tack missed stays) is
+        # not given while a wreck is being cleared: the manoeuvre is all hands' work and would
+        # belay the clearing (the lead's ruling of 2026-12-04 on a reader's finding: the brig's
+        # hold was let go at 788 s when her last sail's setting failed, her main topmast gone,
+        # and all hands put her about with the wreck alongside, its clearing belayed 194 s). A
+        # setting that failed is not sail made. A course the helm held for want of way, as
+        # before the package, is given as it was.
         return
     extra.pop(COURSE_PENDING, None)
     course = math.radians(float(pending["course_deg"]))

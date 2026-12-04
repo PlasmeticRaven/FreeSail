@@ -20334,17 +20334,9 @@ def test_truth_7_621_the_officer_does_not_send_the_same_thing_down_twice_within_
     # item 2: four sails sighted "on the larboard bow" in an hour, the base sending four
     # reports and the gathering by words one): below from the start, every sail the lookout
     # hails by day is sent down, a minute's sails alike as the lookout says them
-    # 12,000 s, twelve minutes' sails hailed, one of them of two sail together. Old: 9,000 s,
-    # twelve also, two of them of two sail. Package 133 (the braces manned before sail not yet
-    # begun, carried fault 29): the game's own captain beats the cutter out of Falmouth by a
-    # different run of tacks, is kept full and by at 5,100 s to claw off the Old Wall ("there is
-    # no room to wear": the game's rule, as it was) and is steady on the leg E by N at 6,551 s
-    # where he was at 4,260 s (eight tacks and seven times aback before it, for six and four:
-    # a reader's measure; she is the worse for it, and it is said to the lead by name); in
-    # 9,000 s her lookout has hailed the pilot's cutter alone, her first "Sail ho" at 9,060 s.
     w = _harbour_game("data/scenarios/dispatches-falmouth.yaml")
     _said(w, "go below")
-    w.run(12000)
+    w.run(9000)
     hailed: dict[int, int] = {}
     for e in w.log:
         if e.kind == "lookout.sighting" and str(e.data.get("id", "")).startswith("sail:"):
@@ -24094,24 +24086,17 @@ FLEET_PLAIN = {
     ("brig", 8): ((290.0, 292.5, 295.0), (130, 460), 3),
     ("brig", 12): ((290.0, 292.5, 295.0), (340, 440), 3),
     ("brig", 15): ((290.0, 292.5, 295.0), (410, 490), 3),
-    # package 133, her fixture run on till nothing is in hand (below, at the truth): in 20 knots
-    # she stays from 292.5 and 295 (206 and 179 s) and misses from 290 (459 s), where she stayed
-    # from 290 alone (319 s; missed from the others at 459 and 460 s; band 280 to 350); in 25
-    # knots 381, 350 and 172 s (509, 459 and 329 s; band 290 to 540). Each band keeps its width
-    # (70 and 250 s) and takes its centre from the new seconds. She goes into stays half a
-    # knot to a knot slower (6.5, 5.5 and 4.8 kn in 20 knots for 7.0, 6.1 and 5.9): her yards are
-    # braced before her sail is set (carried fault 29), and she has had her plain sail the less
-    # time when the thousand seconds are run.
-    ("brig", 20): ((292.5, 295.0), (160, 230), 1),
-    ("brig", 25): ((290.0, 292.5, 295.0), (150, 400), 3),
+    ("brig", 20): ((290.0,), (280, 350), 1),
+    ("brig", 25): ((290.0, 292.5, 295.0), (290, 540), 3),
     ("cutter", 8): ((290.0, 292.5, 295.0), (100, 170), 3),
     ("cutter", 12): ((290.0, 292.5, 295.0), (70, 140), 3),
     ("cutter", 15): ((290.0, 292.5, 295.0), (70, 140), 3),
-    # package 133: her fixture run on till nothing is in hand (170 to 180 s more in 20 knots, 296
-    # to 418 in 25: her topsail and her topgallant still going up when the thousand seconds are
-    # run, the braces having gone before them), she goes about in 105 to 107 s in both, as she
-    # does in 12 and 15 knots; old, the helm put down with her sail still going up, 179 to 180 s
-    # in 20 knots (band 140 to 210) and 229 to 258 s in 25 (band 190 to 290)
+    # package 133 (re-aimed with the fixture, below at the truth): run on till nothing of hers is
+    # in hand (her topsail and her topgallant are still going up when the thousand seconds are
+    # run, on the trunk as here), she goes about in 105 to 107 s in both, as she does in 12 and
+    # 15 knots; old, the helm put down with her sail still going up, 179 to 180 s in 20 knots
+    # (band 140 to 210) and 229 to 258 s in 25 (band 190 to 290). The band in 20 knots keeps its
+    # width; the band in 25 is narrowed to it.
     ("cutter", 20): ((290.0, 292.5, 295.0), (70, 140), 3),
     ("cutter", 25): ((290.0, 292.5, 295.0), (70, 140), 3),
     # her 8 knots passes without the key too (351 s inside 330 to 400): not a pin of it
@@ -24145,10 +24130,10 @@ FLEET_PLAIN = {
     ("privateer-schooner", 8): ((290.0, 292.5, 295.0), (210, 280), 3),
     ("privateer-schooner", 12): ((290.0, 292.5, 295.0), (130, 210), 3),
     ("privateer-schooner", 15): ((290.0, 292.5, 295.0), (110, 180), 3),
-    # package 133: her fixture run on till nothing is in hand (763 to 869 s more), she stays
+    # package 133 (re-aimed with the fixture): run on till nothing of hers is in hand, she stays
     # from all three in 126 to 127 s; old, the helm put down with her topgallant still going
-    # up, from 290 alone in 233 s (missed from the others; band 200 to 270). The topsail
-    # schooner's row below is the same.
+    # up, from 290 alone in 233 s (missed from the others; band 200 to 270). The band keeps its
+    # width. The topsail schooner's row below is the same.
     ("privateer-schooner", 20): ((290.0, 292.5, 295.0), (90, 160), 1),
     ("privateer-schooner", 25): ((290.0, 292.5, 295.0), (120, 190), 3),
     ("razee-44", 8): ((290.0,), (480, 550), 1),
@@ -24253,18 +24238,18 @@ def test_truth_7_761_the_fleet_goes_about_under_plain_sail(ship, wind_kn, headin
     case its outcome by the table and, made, its band (the corvette's in 15 knots its heading's,
     the lead's nudge 111). **No ship goes about worse than she did.**
 
-    Package 133 (carried fault 29): the truths' settle gives `set plain sail` and `brace sharp
-    up` together and waits a thousand seconds. The braces are now manned before the sail not yet
-    begun, so on the brig, the cutter and the schooners sail is still going up, with trims
-    waiting behind it, when the thousand seconds are run (on the trunk too, in places: the
-    schooner's topgallant in 25 knots, belayed by her tack). She is therefore run on, trimmed
-    every two minutes, until nothing of hers is in hand (`_idle_125`, as the shortened table's
-    truth runs her), and then put about: under all plain sail in fact. So run, 149 of the 165
-    cases stand inside their old pins, 97 of them to the second; six cells are re-measured in
-    the table, old beside new, and in every one she stays from as many headings as she did or
-    more (truth 7-760). Measured on the trunk the same way, a settled ship goes about as on this
-    build: the privateer schooner in 25 knots 125, 124 and 124 s on both, in 12 knots 167, 167
-    and 170 s on both."""
+    Package 133 (the fixture re-aimed; the table is the trunk's but for four rows): the truths'
+    settle gives `set plain sail` and `brace sharp up` together and waits a thousand seconds. On
+    the cutter in 20 and 25 knots and the schooners in 20, sail is still going up when they are
+    run, on the trunk as here, and the helm was put down under it; and since the package (carried
+    fault 29: a fore-and-after's head sails first) the schooners' sail in 12 and 15 knots is
+    still making then too, and put about so they took 277 s (the trunk's band 130 to 210).
+    She is therefore run on, trimmed every two minutes, until nothing of hers is in hand
+    (`_idle_125`, bounded, as the shortened table's truth runs her), and then put about: under
+    all plain sail in fact. So run, 153 of the 165 cases stand inside the trunk's pins, the
+    brig's and the schooners' 12 and 15 knots among them; the cutter's rows in 20 and 25 knots
+    and the two schooners' in 20 are measured again in the table, old beside new, and in each
+    she stays from as many headings as she did or more (truth 7-760)."""
     made, band, _ = FLEET_PLAIN[(ship, wind_kn)]
     if isinstance(band, dict):  # a band by heading (the corvette's 15 knots)
         band = band[heading]
@@ -24381,12 +24366,8 @@ def test_truth_7_764_a_tack_that_falls_back_is_said_to_have_missed_stays():
     the wind to some 90 degrees off, gathers sternway (her helm shifted hard over for it) and
     falls back through the wind on to her old tack. **What she did is said: she missed stays,
     and the line says how.** Urgent, and never "Tacked". Old: "Tacked; braced up on the starboard
-    tack, heading SW by S (211°)." at 459 s.
-
-    From 290 since package 133 (carried fault 29: her yards braced before her sail is set, she
-    goes into stays half a knot slower from each heading, and in 20 knots it is from 290 that
-    she falls back, at 472 s, and from 292.5 that she stays; the fleet's table above)."""
-    world = close_hauled_on_starboard("data/ships/brig.yaml", knots_=20.0, heading=290.0)
+    tack, heading SW by S (211°)." at 459 s."""
+    world = close_hauled_on_starboard("data/ships/brig.yaml", knots_=20.0, heading=292.5)
     world.submit("tack ship")
     done, seconds = until(world, TACK_ENDS, 900)
     assert [e.kind for e in done] == ["ship.missed_stays"], [e.text for e in done]
@@ -24579,23 +24560,10 @@ def test_truth_7_769_a_loaded_jib_her_helm_can_do_without_is_taken_in():
     in thirty knots has her jib loaded to 0.89 of its rating, and taken in she would want four
     degrees and a half of helm, an eighth of her rudder's travel, under `HELM_IN_HAND_SHARE` of
     it: **`shorten sail` takes it in**, the order waiting for hands behind the topgallant and the
-    reef ("Not hands enough on deck to take in the jib"), and says nothing of keeping it.
-
-    Package 133 (carried faults 27, 29, 31; 29a): the braces of `trim sails` go before the jib's
-    set, not begun, so her jib is set at 4,726 s, after the settle's end (4,660 s), where on the
-    trunk it was set at 3,629 s and trimmed at 4,556 s. So this one test runs her work in hand
-    to its end as the settle does (at most 600 s; done at 4,784 s) and a minute more, and her
-    jib is set and drawing as before. Measured: loaded to 0.909 of its rating (0.893 on the
-    trunk), 2.93 degrees of helm without it (3.73 on the trunk), the shorten sail's lines the
-    trunk's."""
+    reef ("Not hands enough on deck to take in the jib"), and says nothing of keeping it."""
     from freesail.orders import storm
 
     world = _settled_as_the_gate("bilander", 30.0, 292.5)
-    for _ in range(600):
-        if not world.ship.extra["evolutions"].instances:
-            break
-        world.tick()
-    world.run(60)
     jib = world.ship.sails["jib"]
     assert 0.75 <= jib.load_kn / jib.effective_cloth_rating_kn < 1.0
     wanted = math.degrees(storm.helm_without(world.ship, [jib]))

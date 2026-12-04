@@ -116,6 +116,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 133: the sixty-four settled by the wind and followed twenty-five minutes after
         # a missed tack (6 s with its module's fixture)
         "test_handling_133.py::test_truth_7_821_b_a_tack_of_the_helms_that_misses_stays_leaves_her_by_the_wind_and_worn_for_it",
+        # package 133: the convoy's commodore to her missed tack, an hour and twenty minutes (39 s);
+        # the cruising brig held while her wreck is cleared, an hour (10 s)
+        "test_handling_133.py::test_truth_7_821_b_a_failed_tacks_line_names_the_tack_she_lies_on",
+        "test_handling_133.py::test_truth_7_820_b_a_course_held_for_her_sail_is_not_given_while_a_wreck_is_cleared",
         # package 133: the director's acts and the captain's samples, run to eight bells (two
         # hours where it was one: the captain's only sample in the hour was for her sails
         # lifting, which the watch's bracing for the course ends; 13 s where it was 8)

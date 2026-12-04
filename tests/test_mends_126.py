@@ -1040,17 +1040,9 @@ def test_truth_7_778_with_no_topsail_set_to_lie_a_try_under_she_heaves_to_in_the
     _carry_away(w, "fore.topmast")
     assert not w.captain._topsail_to_lie_under()
     # a topsail in hand, lowered for its reefs at the gale's line, is not a topsail stowed: the
-    # bilander lies a-try under it, as she did. 10,440 s for 9,000 (package 133,
-    # carried fault 29): with her watch of four the helm's own braces are manned before her
-    # topsails are begun, her fore topsail is set at 4,083 s (2,698 on the trunk) and her main
-    # topsail at 6,034 (4,692), and she is "Lying a-try under the main topsail and the main
-    # topmast staysail, helm a-lee." at 9,584 s where she was at 8,095 (her jib and fore topmast
-    # staysail, not begun, belayed at his `lie a-try`; nothing lost on either tree; in three
-    # hours eleven strain warnings where the trunk's had twenty). The run is her deadline: it
-    # moves with the measure and no further, 856 s after she lies a-try where it was 905 (a
-    # reader's finding: at three hours it stood 311 s wider).
+    # bilander lies a-try under it, as she did
     w = _gale("bilander", 270)
-    w.run(int(2.9 * 3600))
+    w.run(int(2.5 * 3600))
     said = _captains(w, 0)
     assert "By the captain, hove to for weather: lying a try." in said, said
     assert not any("no topsail to lie a-try under" in x for x in said)
@@ -1488,32 +1480,17 @@ def test_truth_7_779_b_the_stand_in_carries_rule_d_where_it_acts():
 
 def test_truth_7_779_b_the_trunk_in_this_tree_is_the_trunk():
     """The stand-in `_spar_passage` runs for the trunk's captain (his spar work, the bring-to
-    given again and the narrowed `lie a-try` patched out), on a cell that carries a spar's
-    work.
-
-    What it was written to prove: that the patching-out of package 126's captain is whole. Its
-    figures, (8.9, 21, 1, 6123), were the trunk's own at f09fe283 (and the stand-in's, on all 84
-    cell-seeds, in every line and position: the report's section 8), on a cell where nothing
-    after that captain acted; so the stand-in was shown to be the trunk's captain by an anchor
-    outside this tree. It never proved that the stand-in is the trunk's tree on a cell where
-    later work acts (package 125's rule D moves the frigate's: the next truth).
-
-    Package 133's work acts on this cell, under the stand-in as under any captain: the helm's
-    braces are manned before sail not begun (carried fault 29: its brace up at 764 s waits for
-    hands, they are at the braces from 1,425 to 1,845 s where the trunk's began her main
-    topsail, and that topsail is set at 3,730 s for 2,698). Old (8.9, 21, 1, 6123); new (12.13,
-    3, 0, 6607): more made good, three samples astern for twenty-one, never aback, brought to
-    484 s later, with thirteen strain warnings for nine (three of them before she lies to).
-
-    What it proves now: that the stand-in's passage on this cell has not moved since package
-    133. It is a detector of change: it still fails if the patching-out breaks and moves the
-    figures. What it no longer proves: that the stand-in is the trunk's captain, on this cell
-    or any; no tree has that captain and package 133's work together but this one, so there is
-    no anchor outside it."""
+    given again and the narrowed `lie a-try` patched out) is the trunk's own on a cell that
+    carries a spar's work: these figures were the trunk's at f09fe283 (and the stand-in's, on
+    all 84 cell-seeds, in every line and position: the report's section 8). What it proves: the
+    patching-out of package 126's captain is whole, on a cell where nothing after him acts. What
+    it does not: that the stand-in is the trunk's tree on a cell where later work acts. There it
+    is the captain before package 126 with that work in it, and package 125's rule D moves the
+    frigate's (the next truth)."""
     got = _spar_passage("bilander", "20-38", 7, "trunk")
     assert (round(got["made_good"], 2), got["astern"], got["aback"], got["brought_to"]) == (
-        12.13,
-        3,
-        0,
-        6607,
+        8.9,
+        21,
+        1,
+        6123,
     )

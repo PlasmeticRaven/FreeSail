@@ -286,9 +286,7 @@ def test_the_cutter_with_her_square_sails_in_lies_to_her_sheets(cutter):
     heave to.", "Fill away; man the head braces.", "Fallen off; braced the yards full.",
     "Filled away on the starboard tack; braced full and steering WNW (292°).", "Wind aft. Squared
     the head yards; shifted over the sheets; hauled out and braced up." and "Wore ship; braced
-    sharp up on the larboard tack, heading ENE (68°)."; every tick as it was, but that since
-    package 133 (carried fault 29: her settle's braces before her sails) she is hove to at 446,
-    old 447."""
+    sharp up on the larboard tack, heading ENE (68°)."; every tick as it was."""
     taken_in = [("take in the square sails", 300)]
     hove = _lines(_from(cutter), [*taken_in, ("heave to", 600), ("fill away", 60)])
     assert [(t, line) for t, line in hove if t >= 300] == [
@@ -296,9 +294,7 @@ def test_the_cutter_with_her_square_sails_in_lies_to_her_sheets(cutter):
         (301, "Hauled flat aft the mainsail sheet; the foresail sheet to windward; helm a-lee."),
         (301, "Hands to the sheets; heave to."),
         (
-            # Package 133 (carried fault 29): her settle braces her yards before her sails are set
-            # (old: every sail set first), so she comes to hove to a second sooner: 446 (old 447)
-            446,
+            447,
             "Hove to on the starboard tack, under her fore-and-aft canvas, foresail sheet to "
             "windward, helm a-lee.",
         ),

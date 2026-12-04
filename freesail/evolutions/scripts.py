@@ -3131,6 +3131,12 @@ class TackScript(Script):
             "new_tack": new,
             "new_course": units.format_heading(heading),
             "fell_off": "Squared the yards; she fell off" if braced else "She fell off",
+            # the tack she lies on as the line is said, for a tack that failed (package 133, a
+            # reader's finding and the lead's ruling: come through the wind with sternway on her
+            # and fallen off on the other tack, the commodore's brig of the convoy's scenario
+            # was said to have fallen off "on the larboard tack" with the wind 35 degrees on
+            # her starboard bow)
+            "lies_tack": self.ship.dyn.tack or old,
             # package 90, A1b: a whole lateen left on its mast, and an end before she paid off
             "lateens_said": lateens_on_the_mast_words(self.ship) + self.not_paid_off,
         } | said

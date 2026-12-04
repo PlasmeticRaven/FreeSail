@@ -622,28 +622,10 @@ def test_a_jib_kept_at_its_limit_is_taken_in_at_its_first_strain_whatever_the_wi
 # The hour in rising wind of the lead's list of 2026-11-27, item 2: the cells (ship, wind,
 # seed) where `shorten sail` keeps the jib in open water west of the Scillies, the wind from the
 # north and its default gusts, she settled under plain sail braced sharp up on the starboard tack
-# Package 133 (carried fault 29a; re-aimed): the hermaphrodite brig's hour moved from 30 knots to
-# 32 at seed 11, so that `shorten sail` keeps her jib again. With the braces manned before the
-# sail is set, her jib is up at 913 s (435 on the trunk) and she settles later, and `shorten sail`
-# comes at 1125 s (710) with the jib at 0.71 of its rating, under the 0.75 at which it is weighed
-# for her helm, so it is neither kept nor taken in (0.86 and kept on the trunk). At 31 knots 0.74,
-# not kept; at 32 knots `shorten sail` comes at 1149 s, the jib at 0.79, kept; in the hour after
-# it stands under its dire line (1.34 of its rating at the most, measured; 1.20 on the trunk at
-# 30 knots), its bolt-ropes line said at 1690 s, never blown out. Seeds 7, 12 and 13 at 30
-# knots: not kept.
-# Package 133 (carried fault 29a; re-aimed): the brig's second hour moved from 35 knots at seed 7
-# to 33 at seed 11, so that `shorten sail` keeps her jib again and it comes to its dire line. At
-# 35 knots, seed 7, she settles later (`shorten sail` at 1,546 s, 1,247 on the trunk) with her
-# jib at 1.12 of its rating (0.91), over it, and `shorten sail` takes it in, as it should. At 33
-# knots, seed 11: `shorten sail` at 1,636 s, the jib kept at 0.85; in the hour after, 1.65 at the
-# most, its dire line at 3,050 s, the hands' take in the next second, in at 3,138 s, never blown
-# out (on the trunk at 35 knots, seed 7: 1.67 at the most, the dire line at 1,072 s, in at 1,162).
-# Seed 7 is left because at seed 7 her jib is not kept at any wind near (at 32, 33 and 34 knots
-# it is at 0.05, 0.10 and 0.21 of its rating at `shorten sail`; a reader's measure).
 KEPT_JIB_HOURS = [
     ("brig", 30.0, 11),
-    ("brig", 33.0, 11),  # ("brig", 35.0, 7) before package 133
-    ("hermaphrodite-brig", 32.0, 11),  # 30.0 before package 133
+    ("brig", 35.0, 7),
+    ("hermaphrodite-brig", 30.0, 11),
     ("razee-44", 28.0, 11),
 ]
 
@@ -654,9 +636,7 @@ def test_a_jib_kept_at_its_limit_is_taken_in_by_the_captain_before_it_goes(ship,
     her, carried at its limit, is taken in by the game's own captain on passage in the hour after,
     the wind rising twelve knots: by his own next `shorten sail`, or at its strain's line ("Jib
     straining at the bolt-ropes: take in the jib."). It never blows out (at 1.8 of its rating; it
-    was at 0.85 to 1.35 at the most, measured; since package 133, under the captain, 1.43 at the
-    most, the hermaphrodite brig's at 32 knots, where her helm's wear after a missed tack belays
-    its take in: a reader's finding, in the report). Old: the jib taken in by the first
+    was at 0.85 to 1.35 at the most, measured). Old: the jib taken in by the first
     `shorten sail`."""
     from freesail import units
     from freesail.physics import strain
@@ -865,12 +845,7 @@ def test_a_kept_jibs_take_in_belayed_is_taken_up_again_at_its_next_dire_line():
 
 # the hours above where the kept jib comes to its dire line on a player's ship, measured: the
 # others' stands all hour under it (1.19 and 1.2 of its rating at the most), its line said
-# Package 133 (carried fault 29a; re-measured, the same orders): the brig at 30 knots, seed 11,
-# settles later with her braces manned before her sail (`shorten sail` at 1513 s, 1172 on the
-# trunk), her jib kept at 0.96 of its rating (0.87), and in the hour after its dire line comes
-# (1.64 at the most, measured; it stood all hour at 1.19 at the most on the trunk): the hands
-# take it in, in by 3388 s, never blown out. It joins the hours of the dire line.
-KEPT_JIB_DIRE = {("brig", 30.0, 11), ("brig", 33.0, 11), ("razee-44", 28.0, 11)}
+KEPT_JIB_DIRE = {("brig", 35.0, 7), ("razee-44", 28.0, 11)}
 
 
 @pytest.mark.parametrize(("ship", "knots", "seed"), KEPT_JIB_HOURS)
