@@ -199,6 +199,13 @@ in 82 of 102 and is refused in 2, `fill away` refused, while `box her off`, name
 every case tried. **The engine's to mend before her file joins.** On my head one clock test fails
 under load and passes alone; none else.
 
+**The lead's nudge 150 (§33).** `2bbc038` merges `…/pkg-90` at a9e75eef, with the *Purísima
+Concepción*: 22 ship files. Nine files conflict, each a count or a list both ships meet, and a
+tenth meets them by meaning; each now carries both, old beside new. `u-ships` is at 22, and
+`tests/test_laid_afloat.py` holds both ships' rows. Package 133's mark holds out her two files and
+no other. On my head none fails: 10,370 tests, 10,361 passed. Her slow tier passes, 161, the one
+more the three-decker's case.
+
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
 merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202e3e57, and
@@ -207,7 +214,8 @@ merges it at 8a27d9b1, and §18's base is that merge. `041d0f6` merges it at 202
 cb5ac42b, and §28's run is on that merge. `5179e5d` merges it at 34a2569a, and §29's run is on
 that merge. `212874a` merges it at 90934a0c, and §30's run is on that merge. `047f694` merges it
 at 23706757, and §31's run is on that merge. `e0af8c4` merges it at c876139e, and §32's run is on
-that merge. Nothing was rebased or forced.
+that merge. `2bbc038` merges it at a9e75eef, and §33's run is on that merge. Nothing was rebased
+or forced.
 
 ## 1. The commits
 
@@ -244,6 +252,8 @@ that merge. Nothing was rebased or forced.
 | her rows in fault 38's tables (§31) | `5728e9efa0d44dab976f39182872ee38ecfe6079` | `tests/test_laid_afloat.py`; `docs/dev/TuningNotes.md` |
 | the merge of `…/pkg-90` at c876139e (§32) | `e0af8c4c270c0ba3d38d1b25026efb5bba747573` | one by meaning: `tests/test_lateen_whole.py` |
 | the ten runs and item 1 on her files, in the notes (§32) | `82da308c7f96151e230ccf38d952edab34503a83` | `docs/dev/TuningNotes.md` |
+| the merge of `…/pkg-90` at a9e75eef (§33) | `2bbc038d8fa430e40db56d9396b3b580e2ffe0bd` | nine in conflict, each a count or list of both ships; one by meaning, `tests/test_probes_90.py` |
+| the pins the merge moved, in the notes (§33) | `8a9b01443ee7e8b5d9f1e70142c4612c73dd3084` | `docs/dev/TuningNotes.md` |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -4075,4 +4085,141 @@ before her file joins.** I report it and build nothing round it.
 - **the order of joining:** the *Concepción*, the engine's three, then her;
 - `u-ships` at 21, or 22 if the *Concepción* has joined; both ships' rows in
   `tests/test_laid_afloat.py` with whichever joins second;
+- the rest as §31.5.
+
+## 33. The lead's nudge 150: the *Purísima Concepción* merged, both ships' rows and counts
+
+**Nudge 150** (trunk f63046c0): the *Concepción* is on the trunk (9e116df9), so the trunk has 20
+ships and my two make 22. `…/pkg-90` carries her at a9e75eef. Mine is the hash that carries both
+ships' rows and counts:
+- `u-ships` at 22;
+- both ships' rows in `tests/test_laid_afloat.py`;
+- the five files that met hers by meaning (`docs/primer/28-the-ships.md`, `tests/test_diana.py`,
+  `tests/test_known_truths.py`, `tests/test_neufchatel.py`, `tests/test_schooner_mast.py`), each
+  count or list carrying both, old beside new.
+
+Package 133's mark is `has_whole_lateen`; her files carry `dipping` and are held out. Nothing else
+changes: I report once, on a trunk that holds the engine's four.
+
+**In short:**
+- **`2bbc038` merges `…/pkg-90` at a9e75eef.** Nine files conflict by text, each a count or a
+  list both ships meet, and each now carries both. A tenth met by meaning without a conflict
+  (`tests/test_probes_90.py`'s filled modules), and is one list now.
+- **`u-ships` is at 22** (old: 21 here, 20 on the package's branch). **`tests/test_laid_afloat.py`
+  merged as it was:** both ships' rows were in it already.
+- **The ship files** through `tools/gen_ships.py`: all 22 byte for byte.
+- **Package 133's mark** holds out her two files and no other of the 22 (§33.2).
+- **On the merge:** none fails, 10,370 tests and 10,361 passed. Her slow tier passes, 161 (old:
+  160, the one more the three-decker's case).
+
+| What | Commit | Files |
+|---|---|---|
+| the merge of `…/pkg-90` at a9e75eef | `2bbc038d8fa430e40db56d9396b3b580e2ffe0bd` | nine in conflict, each a count or list of both ships; one by meaning, `tests/test_probes_90.py` (§33.1) |
+| the pins it moved, in the notes | `8a9b01443ee7e8b5d9f1e70142c4612c73dd3084` | `docs/dev/TuningNotes.md` |
+| this section | the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
+
+### 33.1 The merge
+
+- **What it brings,** against c876139e: 33 files.
+  - Her ship file and people file (`data/ships/three-decker.yaml`, `data/people/three-decker.yaml`)
+    and her module, `tools/ships/concepcion.py`.
+  - Her code: `freesail/world/ships.py` (her `DESCRIPTIONS` row and her words),
+    `freesail/crew/quarters.py` and `freesail/orders/gunnery.py`.
+  - Her tests: `tests/test_concepcion.py`, and changes for her in eighteen other test files.
+  - `tools/range/audit-known.yaml`, the primer's chapter 28, her report, the notes, and the lead's
+    documents with package 133's brief.
+- **Nine conflicts by text,** each resolved to carry both ships. The old values are this branch's
+  at c5344e3 and the package's branch's at a9e75eef:
+
+  | File | What | Old, here | Old, the package's branch | Now |
+  |---|---|---|---|---|
+  | `tools/range/audit-known.yaml` | `u-ships`, `most`, and its reason | 21 | 20 | 22, the reason naming both |
+  | `tests/test_yard_level.py` | the committed files' yards | 107 | 117 | 121 |
+  | `tests/test_yard_level.py` | the files read for sails standing apart | 25 | 24 | 26 |
+  | `tests/test_the_ship_herself.py` | the files' class words | 16 | 15 | 17 |
+  | `tests/test_schooner_mast.py` | the guard's files, and its name | 21, "twenty-one" | 20, "twenty" | 22, "twenty-two" |
+  | `tests/test_diana.py` | the ship files | 21 | 20 | 22 |
+  | `tests/test_known_truths.py` | truth 7-190's armed files | 11 | 11 | 12 |
+  | `tests/test_known_truths.py` | truth 7-190's lee ports in words; the mustered table; truth 7-700 | hers | the *Concepción*'s | both |
+  | `tests/test_neufchatel.py` | its table of files | the tartanes' rows | the three-decker's | both |
+  | `tests/test_view_geometry.py` | figures, ports, the boomless hulls, the jib rows | hers | the *Concepción*'s | both |
+  | `docs/primer/28-the-ships.md` | the table of files, and a section each | hers | the *Concepción*'s | both, the tartanes' section before hers |
+
+- **One by meaning, with no conflict:** `tests/test_probes_90.py`. The stub test skipped the
+  *Diana*'s and the *Concepción*'s modules (`FILLED`) and asserted the tartane's `build` apart
+  (`BUILT_MODULES`), so two lists said one thing. Now one list, `FILLED = ("tartane", "diana",
+  "concepcion")`, and each module in it is asserted to have a `build`. Nothing is loosened: the
+  two that were skipped are now held to a `build` as well, and each has one.
+- **Merged on its own, and read:**
+  - `freesail/world/ships.py`: her two `DESCRIPTIONS` rows and words beside the three-decker's.
+  - `tests/test_lee_ports.py`: `LOWEST_LEE_PORT`, twelve rows, the guarda-costa's and the
+    *Concepción*'s among them.
+  - `tests/test_profile.py`: `MODULE_FILES`, each module's files.
+  - `tests/test_laid_afloat.py`: unchanged from this branch's. The three-decker's rows were laid
+    where her file is (the engine's list of nudge 128), and mine were added in §31. 17 stems at 23
+    ports make 391, which is 322 + 23 + 46.
+- **Said wrong in 2bbc038's message:** "the lee-port truth's eleven rows". `LOWEST_LEE_PORT` has
+  twelve; eleven was the count with either ship. The notes (8a9b014) correct it; the message
+  stands.
+
+### 33.2 Package 133's mark
+
+`scripts.has_whole_lateen(ship)` asks whether any sail of hers is a whole lateen
+(`scripts.is_whole_lateen`): of class `lateen`, carrying `dipping`, and not cut at the mast. Read
+over the 22 files on 2bbc038:
+- **her two files:** three each, her great lateen, her mizen lateen and her bouffette. So they
+  are held out;
+- **no other file.** The lugger's two lugs and the bilander's settee carry `dipping` but are of
+  class `lug`. The mizen lateens of the 64, the 74 and the three-decker are cut at the mast, with
+  no `dipping`.
+
+### 33.3 The tests
+
+- **The fast tier on 2bbc038,** in §13.3's six chunks, compared test by test with e0af8c4's
+  (§32.5). `tests/test_concepcion.py` was added to the first files chunk: it is new, and the
+  chunks list files by name. The truths' chunks needed nothing, being the same 371 as the
+  fast tier's collection on this tree.
+  - **10,370 tests: 10,361 passed, none failed, 9 skipped and xfailed.**
+  - **122 came,** and all pass: the three-decker's case in each test that ranges over the ship
+    files (58 of them in `tests/test_view_geometry.py`), `tests/test_concepcion.py`'s, her
+    builder's tests in other files, and the primer's five order blocks of chapter 28 at their new
+    lines.
+  - **6 left:** those five blocks at their old lines, a line higher before the three-decker's row
+    joined the chapter's table above them (the blocks of the 64, the 74, the razee, the
+    *Neufchatel* and the bilander), and `tests/test_schooner_mast.py`'s guard under its old
+    name, "twenty-one". Each is among those that came.
+  - **Truth 7-284,** which failed on e0af8c4 by the clock under four workers (§32.5), passed in
+    the whole run (0.42 s). `tests/test_replay.py`'s fingerprint passed (0.11 s), and the MCP
+    server's 29 tests passed. Neither clock test of nudge 146 failed, so none was run alone.
+  - No test that passed on e0af8c4 fails here.
+- **Truth 7-800's two cases** passed: 18.2 s and 18.2 s (14.4 s and 15.1 s on e0af8c4). **Truth
+  7-778's two cases** passed: 44.7 s and 0.64 s (40.6 s and 0.35 s).
+- **Her slow tier on 2bbc038:** `tests/test_tartane.py` and `tests/test_probes_90.py` whole, and
+  her four anchorage cases: **161 passed.** Old: 160 (§32.5). The one more is
+  `tests/test_probes_90.py`'s guard over every ship file, at 22 cases (old: 21): the
+  three-decker's.
+- **The slow tests of the files the merge resolved,** on 2bbc038 with `--slow -m slow`:
+  `tests/test_laid_afloat.py` (40, the berth searches with both ships' rows among them),
+  `tests/test_range_audit.py` (11) and `tests/test_neufchatel.py` (1): **52 passed**. The other
+  resolved files have no slow test.
+- **Before the merge's commit,** the conflicted files and those merged on both sides were run on
+  the working tree: 591 passed in nine files, and 1,623 in `tests/test_view_geometry.py`,
+  `tests/test_lee_ports.py` and truths 7-190, 7-590 and 7-700.
+- **At this step's end, on 8a9b014** (2bbc038 and the notes):
+  - `python tools/gen_ships.py <scratch>` gave all twenty-two files byte for byte as committed;
+  - ruff is clean;
+  - every file I touched is LF only;
+  - no line I added to a Python file is over 100 characters;
+  - no line I added, and no message of this section's commits, names a model or its maker. The
+    merge brings the lead's documents (`docs/dev/M7-WorkPackages.md`, package 133's brief),
+    which name the tiers; they are the lead's, and I have not touched them.
+
+### 33.4 What the owed list keeps, for her hash
+
+§32.6's, with these changes:
+- **done here:** the *Concepción*'s merge; `u-ships` at 22; both ships' rows in
+  `tests/test_laid_afloat.py`; each count and list that meets both;
+- **the engine's four** (nudge 148: the three of nudge 146, and item 4, the broad reach of
+  §32.4), then merged, and my road run once more against them, the count said;
+- **the order of joining:** the *Concepción* has joined; the engine's four, then her;
 - the rest as §31.5.
