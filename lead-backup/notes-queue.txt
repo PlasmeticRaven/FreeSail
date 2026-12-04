@@ -413,3 +413,14 @@ It is running the slow tier whole as a discovery pass; readers A, B, C, E report
 
 == 2026-12-04 22:31 UTC ==
 133 (22:30): the reckoning test's bound is BACK AT THE TRUNK's 0.6: reader D found the fixture set the account right without bringing it up first (`nav.bring_up()` missing before `set_position`): a gap of the test's fixture, not the game. One line added to the fixture; ratio now 0.345 (trunk 0.301). AGREED (trig_01QJr7VFB9FJRGpS6fNHeoBd fired); my 21:29 word for 0.65 withdrawn. Truth 7-153's is the ONLY one-sided bound the package moves. Its readers A to E have passed every pin at their last reading. Tip f7f2260. Next from it: the report and the hash (both tiers whole after the report's commit).
+
+== 2026-12-04 23:21 UTC ==
+THE TARTANE 3422812f AND THE ENGINE's TESTS 725aaf28 (report 9a0d3e98) REPORTED (ships session, ~23:15) and AT THE GATE, STAGED TOGETHER:
+- In $S/wtall3: trunk e521ff4c + the cap (local scratch commit) + merge 9a0d3e98 (local scratch commit 2f323a8d) + merge 3422812f. Pushed to claude/TRIAL-2 (so the cap's Windows check on claude/trial is not cancelled): commit eee89000, TREE a64dbd3a. Merges clean, 0 markers, lint clean, names clean, gen 22 of 22, JOINED has her two stems.
+- CLOUD: whole-suite run 219 = 47445635280; "checks" 1657 = 47445663904 (fast tier both systems, with the cap inside).
+- READER (fresh, Opus): agent a0f53f055c91e2f3f; worktrees $S/revtart (NEW), $S/trunk-tartold (OLD); its folder $S/revtart-probes (PROGRESS.md). Seven asks: today's twenty unmoved; her two files as a player meets them; section 34's claim on her road; her tests + six truths shown to bite; the engine's four tests vs four changed copies; the generator + sources; the slow tier of her files.
+- MY PLAYTEST (a): worktree $S/playtart at eee89000. OWNER TOLD 23:22 that I intend to play her now. Scripts: borrow from $S/playtest-anchor/play.py. Use tracked background commands.
+- The tartane's game code read by me: boats' share 0 when every boat tows astern (`_boats_all_astern`), `OUT_PHASES` for a man in a boat, two descriptions, twelve words, "guarda-costa tartane": 1 in captains.py.
+- Pace on the owner's machine for 3422812f: 16 of 16 (2 min 28 s).
+- Nudge 156 pushed (trunk now the commit after e521ff4c; docs). Next nudge 157.
+- ON ALL GREEN + PASS, THE MERGE ORDER on the trunk: (1) the cap (needs its own Windows green on 47416060188, OR the fast tier of 1657 green on both, which holds the cap too); (2) the engine's tests: `git merge --no-ff 9a0d3e98`; (3) the tartane: `git merge --no-ff 3422812f`; final `git diff a64dbd3a --name-only` = my docs only; gen 22; ruff; three records (the cap; the engine's four tests; "Package 90, the tartane ... the game's twenty-first and twenty-second ship files and its first lateen hull"); row 90; CarriedForward section 6; nudge 157; tell step 2 + 133 (the cap joined; and for 133: 22 ship files now, tools/handling_proof.py over 22); the owner; READ the trunk's "checks".
