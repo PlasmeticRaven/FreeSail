@@ -11019,13 +11019,13 @@ class GetUnderWayScript(_AnchorScript):
                     worked = head and braces_worked(ship)
                     brace = ", brace round the topsail yard" if worked else ""
                     # her main sheet said where she has a mainsail set on its boom to haul it
-                    # aft; a whole lateen hull's great lateen is not set by her cast, and she
-                    # was told to haul its sheet aft (the lead's nudge 107, item 4). Every
-                    # other rig's words as they were (its boats', under the jib, for the lead)
+                    # aft, on every rig: a whole lateen hull's great lateen is not set by her
+                    # cast, and she was told to haul its sheet aft (the lead's nudge 107, item
+                    # 4); nor has a ship's boat under her one lug a mainsail on a boom, and she
+                    # was told the same (the five boats' words, till now a lateen hull's mend
+                    # alone)
                     main = ", haul aft the main sheet"
-                    if any(is_whole_lateen(sl) for sl in ship.sails.values()) and not [
-                        sl for sl in _boom_mainsails(ship) if sl.is_set
-                    ]:
+                    if not [sl for sl in _boom_mainsails(ship) if sl.is_set]:
                         main = ""
                     # the head list braced round, named by its class as built (`class_word`; A2's
                     # second pass, its sixth commit: a ship with her fore gone, her main yards)

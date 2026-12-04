@@ -581,7 +581,11 @@ def test_a_boat_at_her_grapnel_squares_and_lays_abox_no_yard():
         "Let go the downhauls, hoist away the jib, its sheet to windward! Helm a-lee for the "
         "stern-board."
     ) in said
-    assert "She has paid off; right the helm, draw the jib, haul aft the main sheet." in said
+    # package 133 (carried fault 34): she has no mainsail on a boom, and is no longer told to haul
+    # aft its sheet (old: "She has paid off; right the helm, draw the jib, haul aft the main
+    # sheet."; the tick the same)
+    assert "She has paid off; right the helm, draw the jib." in said
+    assert not [line for line in said if "main sheet" in line]
     assert any(line.startswith("Under way on the starboard tack") for line in said)
     assert not [line for line in said if BRACES.search(line)]
 
