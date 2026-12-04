@@ -68,6 +68,7 @@ from freesail.ship.parts import (
     lower_yards,
     sync_catharpins,
 )
+from freesail.ship.stub import NoReadingOfTheWind
 
 BRACE_STEP = units.deg_to_rad(5.0)  # one haul or ease on a brace
 HOIST_STEP = 0.1  # one haul or ease on a halyard or any other line
@@ -1348,6 +1349,10 @@ def _trim(
             raise OrderError(HOVE_TO_TRIM_SHEETS_WORDS)
         raise OrderError(HOVE_TO_TRIM_WORDS)
     if d.apparent_wind_speed < 0.5:
+        if d.apparent_wind_angle == 0.0 and d.apparent_wind_speed == 0.0:
+            # the deck has no reading of the wind yet (a game's first tick): the World reads
+            # it and gives the order again; a true calm is refused in the same words
+            raise NoReadingOfTheWind("There is no wind to trim to.")
         raise OrderError("There is no wind to trim to.")
     sign = 1.0 if d.tack == "starboard" else -1.0
     # the wind the sails are trimmed for: the apparent wind she has, or (package 44) the

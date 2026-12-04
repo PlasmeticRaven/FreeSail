@@ -177,3 +177,44 @@ def test_truth_7_812_a_far_man_of_war_hailed_does_not_answer_in_ballast():
         assert f"His Majesty's ship {name}" in said[name], said[name]
         assert "ballast" not in said[name + " cargo"].lower(), said[name + " cargo"]
     assert "The Anna of " in said["Anna"] and "a cargo of" in said["Anna"], said["Anna"]
+
+
+# -- 7-813: `trim sails` at a game's first tick ------------------------------------------------
+
+
+def _open_sea(ship: str, heading_deg: float, knots: float, speed_kn: float = 0.0, seed: int = 7):
+    """The truths' open sea: the wind north and steady, so a heading is her angle off it."""
+    sc = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=knots,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=heading_deg,
+        ship_speed_kn=speed_kn,
+    )
+    return make_world(seed, ship, sc)
+
+
+@pytest.mark.parametrize("path", [SEVENTY_FOUR, FRIGATE, BRIG])
+def test_truth_7_813_trim_sails_is_taken_at_a_games_first_tick(path):
+    """`trim sails` given before the first tick, the wind north at 12 kn and her head east, is
+    obeyed: her yards are braced for a wind on the larboard beam, each lower yard's larboard arm
+    forward of square by a point and more after the minute's work (before: "There is no wind to
+    trim to", the deck having no reading until her first step). In a flat calm it is refused in
+    those words still."""
+    w = _open_sea(path, 90.0, 12.0)
+    e = w.submit("trim sails")
+    assert e.kind == "sail.trimmed", e.text
+    assert "on the larboard beam" in e.text, e.text
+    w.run(120)
+    lower = [w.ship.parts[pid] for pid in ("fore.yard", "main.yard")]
+    assert len(lower) == 2
+    for y in lower:
+        # the wind on the larboard beam: both braced round the same way, well off square (a
+        # point is 11.25 degrees; measured 40 degrees on the frigate)
+        assert abs(math.degrees(y.brace_angle)) > 11.25, (y.id, math.degrees(y.brace_angle))
+    assert len({math.copysign(1.0, y.brace_angle) for y in lower}) == 1
+
+    calm = _open_sea(path, 90.0, 0.0)
+    e = calm.submit("trim sails")
+    assert e.kind == "order.rejected" and "There is no wind to trim to." in e.text, e.text
