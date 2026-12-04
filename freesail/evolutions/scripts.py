@@ -3319,7 +3319,7 @@ class WearScript(Script):
         ch = close_hauled_true_angle(self.ship)
         max_step = units.deg_to_rad(self.timing_value("brace_rate_deg_s", 1.0)) * dt / factor
         if self.t > self.timing_value("wear_timeout_s", 900.0):
-            self.fail(f"she would not come round{lateen_wear_given_up(self.ship)}")
+            self.fail(f"she would not come round{lateen_wear_given_up(self.ship, abs(rel))}")
             return
         if self.phase == "bear_away":
             dyn.target_heading = units.wrap_2pi(wind.direction_from + math.pi)
@@ -3581,6 +3581,19 @@ LATEEN_FULL_AND_BY = "'Full and by' keeps her on her course"
 LATEEN_FILL_AWAY = "'Fill away' fills her, and casts her head if she will not pay off"
 # the mark of an all-lateen hull left in irons by her heave-to, which `fill away` takes from
 LATEEN_IN_IRONS = "lateen_in_irons"
+# An all-lateen hull told to heave to with the wind more than this abaft her beam is brought to
+# the wind first, her head to within this of the beam for `lie_s`, and laid to there (the lead's
+# nudge 148, item 4; `HeaveToScript._come_to`); at most `LATEEN_COME_TO_S` coming. Laid to at
+# once from a broad reach, her topsail aback, her jib to windward and her lateens trimmed for the
+# wind on her quarter, she came up to four or five points, the topsail stopped her, and she fell
+# off again to 76 to 105 degrees with no way, past the far point: on her road 112 degrees off,
+# her two files failed 107 heave-tos of 144 (her report c5344e3d, §32.4: 102), and none from the
+# beam. Brought to the beam first, with her sheets hauled in as a seaman brings her to the wind,
+# she lies to 69 to 72 degrees off from 112 and 135 degrees (`docs/dev/TuningNotes.md`, nudge
+# 148). The five degrees: her road on the beam, steered 90 degrees off, is laid to at once as
+# before, and every one of its heave-tos held.
+LATEEN_COME_TO_NEAR = units.deg_to_rad(5.0)
+LATEEN_COME_TO_S = 120.0
 
 
 def lateen_way_out(ship: Ship, off: float, far: float, way_off: float) -> str:
@@ -3602,18 +3615,39 @@ def lateen_way_out(ship: Ship, off: float, far: float, way_off: float) -> str:
     return LATEEN_WAY_OUT
 
 
-def lateen_wear_given_up(ship: Ship) -> str:
-    """The words after "she would not come round" where an all-lateen hull's wear is given up (the
-    lead's nudge 141, item 1): with no headway, that she will not pay off and lies as she is,
-    nothing she sets filling her (measured where it is so:
-    the tartane probe at a balance of 2.0 m in 30 kn by day, told to wear at 118 degrees off with
-    1.3 kn of sternway, and after the wear's 900 s lying 65 degrees off with 1.1 kn of it, where
-    `fill away`, `full and by`, `trim sails`, `box her off`, `let draw the jib` and `wear ship`
-    again each left her so through 900 s). With headway (never measured so) and for every other
-    ship, the words as before."""
+def lateen_wear_given_up(ship: Ship, off: float | None = None) -> str:
+    """The words after "she would not come round" where an all-lateen hull's wear is given up with
+    no headway (the lead's nudges 141 and 148, item 4 (c)), `off` her head from the wind (radians;
+    read from the wind where it is not given): that she will not pay off, and the order that fills
+    her from there. With a sail to the mast and her head inside the heave-to's far point, `fill
+    away`, taken from there as after item 5's line (`LATEEN_LEFT_ABACK`); past the far point, or
+    with nothing to the mast, `box her off`. Measured (`docs/dev/TuningNotes.md`, nudge 148): her
+    two files' 91 wears given up so on her road from 112 degrees, laid to at once as before the
+    come-to, each past the far point, were each filled by `box her off`; the tartane probe's 212 at
+    balances of 1.0 to 2.0 m, hove to on her road from 112 to 158 degrees and worn, inside it, by
+    `fill away` in 166 (from the beam, 42 of 60). Old (nudge 141): "nothing she sets fills her in
+    this wind, and she lies as she is" wherever she had no headway, which of the probe's 213 was
+    so in 35. With headway, and for every other ship, the words as before."""
     if not all_lateen(ship) or ship.dyn.u >= units.knots_to_ms(1.5):
         return ""
-    return ", nor pay off; nothing she sets fills her in this wind, and she lies as she is"
+    dyn = ship.dyn
+    if off is None:
+        world = _world_of(ship)
+        wind_from = world.wind.direction_from if world is not None else estimated_wind_from(ship)
+        off = abs(units.relative_bearing(dyn.heading, wind_from))
+    sign = 1.0 if dyn.tack == "starboard" else -1.0
+    aback = lateen_left_aback(ship, sign)
+    far = float(lying_to_timing().get("far_points", 7.0)) * POINT
+    if aback and off <= far:
+        ship.extra.pop(LATEEN_IN_IRONS, None)
+        ship.extra[LATEEN_LEFT_ABACK] = sign
+        it = "it" if len(aback) == 1 else "them"
+        return (
+            f", nor pay off, {names_of_sails(ship, aback)} to the mast. 'Fill away' braces {it} "
+            "full and fills her"
+        )
+    ship.extra.pop(LATEEN_LEFT_ABACK, None)
+    return ", nor pay off. 'Box her off' pays her head off and fills her"
 
 
 def lateen_in_irons(ship: Ship) -> bool:
@@ -3649,13 +3683,18 @@ def lateen_fill_away_taken(ship: Ship) -> bool:
 def lateen_no_longer(ship: Ship, sign: float, off: float, far: float, way_off: float) -> str:
     """The end of an all-lateen hull's line that she is hove to no longer, after "hove to no
     longer" (the lead's nudges 141 and 142): with a sail still to the mast from her heave-to, that
-    she is left so and that `fill away`, taken from there (`LATEEN_LEFT_ABACK`), braces it full
-    and fills her; else the way out by her lie and her way (`lateen_way_out`), named where it is an
-    order and none where her watch's helm keeps her on her course."""
+    she is left so (`LATEEN_LEFT_ABACK`, from which `fill away` is taken), and the order that fills
+    her: inside the heave-to's far point `fill away`, which braces it full; past it `wear ship`, as
+    for her heave-to failed there (`lateen_way_out`; the lead's nudge 148, item 4 (b): on her two
+    files' road from 45 to 79 degrees off, of the 17 so past the beam `wear ship` served 17 and
+    `fill away` 15). Else the way out by her lie and her way (`lateen_way_out`), named where it is
+    an order and none where her watch's helm keeps her on her course."""
     aback = lateen_left_aback(ship, sign)
     if aback:
         ship.extra.pop(LATEEN_IN_IRONS, None)
         ship.extra[LATEEN_LEFT_ABACK] = sign
+        if off > far:
+            return f", {names_of_sails(ship, aback)} still to the mast. {LATEEN_WAY_OUT}."
         it = "it" if len(aback) == 1 else "them"
         return (
             f", {names_of_sails(ship, aback)} still to the mast. 'Fill away' braces {it} full and "
@@ -4472,6 +4511,7 @@ class HeaveToScript(Script):
     off = 0.0
     way_was = 0.0
     slowing = 1.0
+    coming: dict | None = None  # her coming to the beam first (`_come_to`), while it lasts
 
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
         super().__init__(ship, params, timing)
@@ -4554,6 +4594,49 @@ class HeaveToScript(Script):
     def begin(self, words: dict[str, Any]) -> None:
         dyn = self.ship.dyn
         self.sign = 1.0 if dyn.tack == "starboard" else -1.0
+        self.ship.extra.pop(LATEEN_IN_IRONS, None)  # a heave-to anew: the last one's mark gone
+        self.ship.extra.pop(LATEEN_LEFT_ABACK, None)
+        if all_lateen(self.ship):
+            world = _world_of(self.ship)
+            wind_from = (
+                world.wind.direction_from if world is not None else estimated_wind_from(self.ship)
+            )
+            off = self.sign * units.relative_bearing(dyn.heading, wind_from)
+            if off > LATEEN_ABAFT_POINTS * POINT + LATEEN_COME_TO_NEAR:
+                self._come_to(wind_from)
+                return
+        self._lay_to()
+
+    def _come_to(self, wind_from: float) -> None:
+        """An all-lateen hull with the wind abaft her beam is brought to the wind before she is
+        laid to (the lead's nudge 148, item 4): her head steered up to the beam, every yard with
+        its sail braced for the wind there and her lateens' and head sheets hauled in to the
+        wind she has as she comes (`_coming_to`), and laid to there (`_lay_to`). Laid to at once
+        from a broad reach, her topsail aback and her lateens trimmed for the wind on her
+        quarter, she came up and fell off again past the far point with no way, and failed
+        (`LATEEN_COME_TO_NEAR`'s note)."""
+        dyn = self.ship.dyn
+        beam = LATEEN_ABAFT_POINTS * POINT
+        dyn.helm_mode = HelmMode.HEADING
+        dyn.target_heading = units.wrap_2pi(wind_from - self.sign * beam)
+        dyn.steady = False
+        ch = close_hauled_true_angle(self.ship)
+        yards = [y for y in working_yards(self.ship) if self.ship.sail_of(y) is not None]
+        self.swing = YardSwing(
+            yards,
+            [trim_angle(self.sign * beam, y.brace_limit, ch) for y in yards],
+            self.timing_value("brace_s", 45.0),
+        )
+        self.phase = "come_to"
+        self.coming = {"near_s": 0.0, "t": 0.0}
+        self.note(
+            "Luffed her up to bring the wind abeam, trimming the yards and sheets as she comes."
+        )
+
+    def _lay_to(self) -> None:
+        """Lay her to: her yards aback and full, her courses hauled up, her sheets and her helm
+        (every ship from the order; an all-lateen hull brought to the beam first, `_come_to`)."""
+        dyn = self.ship.dyn
         # The yards that stay full are braced up for the tack as she comes to (Luce 1884,
         # ch. XXVI, 'To heave to, having the wind aft, or on the quarter': "brace the
         # mizzen topsail sharp up ... meet her, as she comes to, with the helm, and by
@@ -4717,13 +4800,14 @@ class HeaveToScript(Script):
             draw_sheets(self.ship, lateens, lee, None)
             sheet = "sheet" if len(lateens) == 1 else "sheets"
             self.note(f"Trimmed {names_of_sails(self.ship, lateens)} {sheet} to the wind.")
-        self.ship.extra.pop(LATEEN_IN_IRONS, None)  # a heave-to anew: the last one's mark gone
-        self.ship.extra.pop(LATEEN_LEFT_ABACK, None)
         self.info = {"yards": [y.id for y in self.yards], "sign": self.sign}
         if self.headsail is not None:
             self.info["headsail"] = self.headsail.id
 
     def tick(self, dt: float, wind: Wind, factor: float) -> None:
+        if self.phase == "come_to":
+            self._coming_to(dt, wind, factor)
+            return
         self.t += dt
         assert self.swing is not None
         dyn = self.ship.dyn
@@ -4795,6 +4879,27 @@ class HeaveToScript(Script):
                         said = f"'Fill away' braces {it} full and fills her"
                     why += f". {said}"
                 self.fail(why)
+
+    def _coming_to(self, dt: float, wind: Wind, factor: float) -> None:
+        """Her head coming up to the beam (`_come_to`): the yards braced as she comes, the lateens'
+        and the head sheets drawn to the wind she has; laid to once her head has been within
+        `LATEEN_COME_TO_NEAR` of the beam for `lie_s`, or after `LATEEN_COME_TO_S` all the same.
+        The heave-to's own time begins when she is laid to."""
+        assert self.swing is not None and self.coming is not None
+        self.swing.advance(dt, factor)
+        lee = _lee_name(self.sign)
+        sails = [sl for sl in whole_lateens(self.ship) + head_sails(self.ship) if sl.is_set]
+        draw_sheets(self.ship, sails, lee, None)
+        off = lying_off(self.ship, wind, self.sign)
+        beam = LATEEN_ABAFT_POINTS * POINT
+        self.coming["t"] += dt
+        near = abs(off - beam) <= LATEEN_COME_TO_NEAR
+        self.coming["near_s"] = self.coming["near_s"] + dt if near else 0.0
+        if (
+            self.coming["near_s"] >= self.timing_value("lie_s", 20.0)
+            or self.coming["t"] >= LATEEN_COME_TO_S
+        ):
+            self._lay_to()
 
     def _hove_to(self) -> None:
         self.ship.extra["hove_to"] = self.info

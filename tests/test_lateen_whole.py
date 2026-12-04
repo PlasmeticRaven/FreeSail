@@ -4898,10 +4898,16 @@ def test_past_the_far_point_with_sternway_the_wear_that_will_not_answer_says_so_
     """The reader's fourth run: the tartane probe at a balance of 2.0 m in 30 knots by day, told
     at 600 s 116 degrees off with 1.3 knots of sternway. Past the far point she is told to wear,
     as her files are (worn from 83 to 122 degrees off, each close-hauled on the other tack); the
-    wear will not answer, and its give-up says she will not pay off and lies as she is (old:
-    "Could not wear: she would not come round." and no more). Measured: from where it leaves
-    her, 64 degrees off with a knot of sternway, `fill away`, `full and by`, `trim sails`, `box
-    her off`, `let draw the jib` and `wear ship` again each left her so through 900 s."""
+    wear will not answer, and its give-up says she will not pay off. It leaves her 64 degrees off
+    with a knot of sternway and her topsail to the mast, inside the far point, and so names `fill
+    away` (the lead's nudge 148, item 4 (c), `lateen_wear_given_up`). Here nothing serves:
+    `fill away`, taken, braces the topsail full, and she comes up with no way on her; her cast
+    gives up in its own true words, and 900 s on she lies 31 degrees off with 1.9 knots of
+    sternway. `full and by`, `trim sails`, `box her off`, `let draw the jib` and `wear ship` again
+    each left her so too. She is one of the probe's 35 wears given up of 213 where nothing tried
+    serves; in 169 the order named does. Old (nudge 141): "Could not wear: she would not come
+    round, nor pay off; nothing she sets fills her in this wind, and she lies as she is.", and
+    `fill away` refused (before nudge 141: "Could not wear: she would not come round.")."""
     world, told = _failed_heave_to(tmp_path, "tartane", 2.0, 30.0, 12)
     off, way = _off_and_way(world)
     assert told.endswith(f"{scripts.LATEEN_WAY_OUT}.") and not scripts.lateen_in_irons(world.ship)
@@ -4910,11 +4916,21 @@ def test_past_the_far_point_with_sternway_the_wear_that_will_not_answer_says_so_
     assert world.submit("wear ship").kind == "order.accepted"
     world.run(901)
     assert [e.text for e in world.log.all()[n0:] if e.kind == "evolution.failed"] == [
-        "Could not wear: she would not come round, nor pay off; nothing she sets fills her in "
-        "this wind, and she lies as she is."
+        "Could not wear: she would not come round, nor pay off, the topsail to the mast. 'Fill "
+        "away' braces it full and fills her."
     ]
     off, way = _off_and_way(world)
     assert off == pytest.approx(64.45, abs=0.5) and way < 0.0
+    m0 = len(world.log.all())
+    assert world.submit("fill away").kind == "order.accepted"
+    world.run(900)
+    lines = [e.text for e in world.log.all()[m0:]]
+    assert "Braced the topsail full." in lines
+    assert (
+        "She will not cast; draw the foresail and the jib and trim the mizen as she lies." in lines
+    )
+    off, way = _off_and_way(world)
+    assert off == pytest.approx(31.3, abs=0.5) and way == pytest.approx(-1.86, abs=0.05)
 
 
 def test_a_wear_given_up_by_a_ship_of_today_says_what_it_said(xebec):
@@ -5210,6 +5226,186 @@ def test_a_heave_to_that_fails_with_her_topsail_aback_and_way_on_names_fill_away
     off, way = _off_and_way(world)
     assert world.ship.dyn.tack == "starboard"
     assert off == pytest.approx(67.5, abs=1.0) and way == pytest.approx(filled, abs=0.1)
+
+
+@pytest.mark.parametrize(
+    ("hour", "heading", "tack", "lies", "filled"),
+    [
+        (2, 22.0, "larboard", (71.1, 0.91), 3.89),
+        (12, 158.0, "starboard", (71.2, 0.93), 4.17),
+    ],
+    ids=["by-night", "by-day"],
+)
+def test_told_to_heave_to_from_a_broad_reach_she_is_brought_to_the_wind_and_lies_to(
+    tmp_path, hour, heading, tack, lies, filled
+):
+    """The lead's nudge 148, item 4 (a): a hull of her rig (`_probe_as_her_file`) on her road in
+    20 knots, told to heave to from a broad reach, 112 degrees off. She is luffed up to bring the
+    wind abeam, her yards and sheets trimmed as she comes, and laid to there; she lies to 71
+    degrees off, and `fill away` has her close-hauled on the tack she was on. Old: laid to at once,
+    her topsail aback and her lateens trimmed for the wind on her quarter, she came up to 71
+    degrees, fell off again past the far point with no way, and failed at 600 s, 83.6 to 83.8
+    degrees off: "... the topsail left aback and the helm amidships. 'Wear ship' fills her on the
+    other tack, and she stands on." Worn, she lay 83 to 88 degrees off with sternway 900 s on, and
+    `fill away` was refused."""
+    world, n0 = _hove_to_on_her_road(
+        write_ship(_probe_as_her_file(), tmp_path, "probe-as-her"), 20.0, hour, heading
+    )
+    world.run(900)
+    lines = world.log.all()[n0:]
+    luffed, laid = [e for e in lines if e.kind == "evolution.step"][:2]
+    assert luffed.text == (
+        "Luffed her up to bring the wind abeam, trimming the yards and sheets as she comes."
+    )
+    assert laid.text == "The jib sheet to windward; braced the topsail aback; helm a-lee."
+    assert laid.tick - luffed.tick == 40
+    assert not [e for e in lines if e.kind == "evolution.failed"]
+    assert "hove_to" in world.ship.extra and world.ship.dyn.tack == tack
+    off, way = _off_and_way(world)
+    assert off == pytest.approx(lies[0], abs=0.5) and way == pytest.approx(lies[1], abs=0.05)
+    m0 = len(world.log.all())
+    assert world.submit("fill away").kind == "order.accepted"
+    world.run(900)
+    assert "Braced the topsail full." in [e.text for e in world.log.all()[m0:]]
+    off, way = _off_and_way(world)
+    assert world.ship.dyn.tack == tack
+    assert off == pytest.approx(67.5, abs=1.0) and way == pytest.approx(filled, abs=0.1)
+
+
+@pytest.mark.parametrize(
+    ("hour", "knots", "heading", "tack", "lies", "braced", "filled"),
+    [
+        (2, 15.0, 180.0, "starboard", (52.8, -0.91), "Fallen off; braced the topsail full.", 4.86),
+        (12, 20.0, 0.0, "larboard", (62.16, -0.45), "Braced the topsail full.", 5.65),
+    ],
+    ids=["by-night", "by-day"],
+)
+def test_a_wear_given_up_with_her_topsail_to_the_mast_names_fill_away_and_it_fills_her(
+    tmp_path, hour, knots, heading, tack, lies, braced, filled
+):
+    """The lead's nudge 148, item 4 (c), on a hull of her rig: the tartane probe at a balance of
+    1.0 m on her road with the wind on the beam, hove to (at 83 and 80 s, 49 and 51 degrees off),
+    and told to wear 900 s on. The wear will not answer; at its 900 s she lies 53 and 62 degrees
+    off with up to a knot of sternway, her topsail to the mast, inside the heave-to's far point.
+    Its give-up says so and names `fill away`, which is taken from there and has her close-hauled
+    on her tack. Old: "Could not wear: she would not come round, nor pay off; nothing she sets
+    fills her in this wind, and she lies as she is.", `fill away` refused, and 900 s on she lay 49
+    and 45 degrees off with a knot of sternway. Measured: of the probe's 60 wears given up from the
+    beam (balances of 1.0 to 2.0 m, 10 to 35 knots), `fill away` served 42 and nothing else did."""
+    doc = _dipping(tartane_probe_doc())
+    doc["hull"]["clr_x_m"] = 1.0
+    world, _ = _hove_to_on_her_road(write_ship(doc, tmp_path, "tartane-1.0"), knots, hour, heading)
+    world.run(900)
+    assert "hove_to" in world.ship.extra and world.ship.dyn.tack == tack
+    n0 = len(world.log.all())
+    assert world.submit("wear ship").kind == "order.accepted"
+    world.run(901)
+    assert [e.text for e in world.log.all()[n0:] if e.kind == "evolution.failed"] == [
+        "Could not wear: she would not come round, nor pay off, the topsail to the mast. 'Fill "
+        "away' braces it full and fills her."
+    ]
+    off, way = _off_and_way(world)
+    assert off == pytest.approx(lies[0], abs=0.5) and way == pytest.approx(lies[1], abs=0.05)
+    assert scripts.lateen_fill_away_taken(world.ship)
+    m0 = len(world.log.all())
+    assert world.submit("fill away").kind == "order.accepted"
+    world.run(900)
+    assert braced in [e.text for e in world.log.all()[m0:]]
+    off, way = _off_and_way(world)
+    assert world.ship.dyn.tack == tack
+    assert off == pytest.approx(67.5, abs=1.0) and way == pytest.approx(filled, abs=0.1)
+    assert not scripts.lateen_fill_away_taken(world.ship)
+
+
+@pytest.mark.parametrize(
+    ("hour", "lies", "boxed"),
+    [(2, (87.25, -0.6), (87.66, 3.47)), (12, (87.94, -0.77), (90.13, 3.97))],
+    ids=["by-night", "by-day"],
+)
+def test_a_wear_given_up_past_the_far_point_names_box_her_off_and_it_fills_her(
+    tmp_path, monkeypatch, hour, lies, boxed
+):
+    """The lead's nudge 148, item 4 (c), its other branch, on a hull of her rig
+    (`_probe_as_her_file`) in the state her files were left in before (a): her road in 20 knots,
+    112 degrees off, laid to at once (the come-to kept off, `LATEEN_COME_TO_NEAR`). Her heave-to
+    fails at 600 s and names `wear ship`; worn from 900 s, the wear will not answer, and at its
+    900 s she lies 87 and 88 degrees off with under a knot of sternway, past the heave-to's far
+    point. Its give-up names `box her off`, which pays her head off and fills her: 88 and 90
+    degrees off at 3.5 and 4.0 knots 900 s after. Old (60790482): "Could not wear: she would not
+    come round, nor pay off; nothing she sets fills her in this wind, and she lies as she is."
+    Measured on 60790482: `box her off` served every one of her two files' 45 wears given up
+    with no headway, and of the probe set as her file's 21."""
+    monkeypatch.setattr(scripts, "LATEEN_COME_TO_NEAR", math.pi)
+    world, n0 = _hove_to_on_her_road(
+        write_ship(_probe_as_her_file(), tmp_path, "probe-as-her"), 20.0, hour, 158.0
+    )
+    world.run(900)
+    told = [e.text for e in world.log.all()[n0:] if e.kind == "evolution.failed"]
+    assert len(told) == 1 and told[0].endswith(f"{scripts.LATEEN_WAY_OUT}.")
+    m0 = len(world.log.all())
+    assert world.submit("wear ship").kind == "order.accepted"
+    world.run(901)
+    assert [e.text for e in world.log.all()[m0:] if e.kind == "evolution.failed"] == [
+        "Could not wear: she would not come round, nor pay off. 'Box her off' pays her head off "
+        "and fills her."
+    ]
+    off, way = _off_and_way(world)
+    assert off == pytest.approx(lies[0], abs=0.5) and way == pytest.approx(lies[1], abs=0.05)
+    assert not scripts.lateen_fill_away_taken(world.ship)
+    k0 = len(world.log.all())
+    assert world.submit("box her off").kind == "order.accepted"
+    world.run(900)
+    assert "Brace abox the head yards!" in [e.text for e in world.log.all()[k0:]]
+    off, way = _off_and_way(world)
+    assert off == pytest.approx(boxed[0], abs=0.5) and way == pytest.approx(boxed[1], abs=0.1)
+
+
+@pytest.mark.parametrize(
+    ("heading", "tack", "other", "lies", "worn"),
+    [
+        (214.0, "starboard", "larboard", (104.99, -0.78), 5.37),
+        (326.0, "larboard", "starboard", (95.85, -1.18), 5.77),
+    ],
+    ids=["starboard-tack", "larboard-tack"],
+)
+def test_hove_to_no_longer_past_the_far_point_with_her_topsail_to_the_mast_names_wear_ship(
+    tmp_path, heading, tack, other, lies, worn
+):
+    """The lead's nudge 148, item 4 (b), on a hull of her rig (`_probe_as_her_file`) by night: her
+    road in 25 knots, 56 degrees off. Hove to, she falls off past the beam with the topsail still to
+    the mast, and is hove to no longer past the heave-to's far point, 96 and 105 degrees off with a
+    knot of sternway. The line says so and names `wear ship`, which has her close-hauled on the
+    other tack. Old (item 5, nudge 142): "... the topsail still to the mast. 'Fill away' braces it
+    full and fills her. ..." Measured at the moment she is told, on her two files' road from 45 to
+    79 degrees off: of the 17 so, `wear ship` served 17 and `fill away` 15. By day no hull of her
+    rig in the tests is left so on her road (the probe set as her file, 15 to 35 knots, 45 to 60
+    degrees off, either watch); her guarda-costa file is, five times from 56 degrees, and `wear
+    ship` serves each."""
+    world, n0 = _hove_to_on_her_road(
+        write_ship(_probe_as_her_file(), tmp_path, "probe-as-her"), 25.0, 2, heading
+    )
+    hove = False
+    for _ in range(900):
+        world.tick()
+        hove = hove or "hove_to" in world.ship.extra
+        lines = [e for e in world.log.all()[n0:] if "hove to no longer" in e.text]
+        if lines:
+            break
+    assert hove
+    assert [e.text for e in lines] == [
+        f"She has fallen off, the wind on the {tack} quarter, abaft the beam, and the helm and "
+        "the sheets will not bring her to: hove to no longer, the topsail still to the mast. "
+        "'Wear ship' fills her on the other tack, and she stands on. The helm keeps her full and "
+        "by."
+    ]
+    off, way = _off_and_way(world)
+    assert off == pytest.approx(lies[0], abs=0.5) and way == pytest.approx(lies[1], abs=0.05)
+    assert world.ship.dyn.tack == tack and scripts.lateen_fill_away_taken(world.ship)
+    assert world.submit("wear ship").kind == "order.accepted"
+    world.run(900)
+    off, way = _off_and_way(world)
+    assert world.ship.dyn.tack == other
+    assert off == pytest.approx(67.5, abs=1.0) and way == pytest.approx(worn, abs=0.1)
 
 
 def test_a_ship_of_today_hove_to_no_longer_past_the_beam_is_told_as_before_and_refused_fill_away():
