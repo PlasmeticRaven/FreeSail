@@ -693,6 +693,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_chart.py::test_every_port_legs_least_is_at_or_under_a_reading_every_metre",
         "test_chart_audit.py::test_the_full_sweep_is_the_known_list_exactly",
         "test_company_moved.py::test_a_save_with_a_transfer_replays_to_the_same_logs",
+        # and one the trunk brought after (package 90, the Purisima Concepcion): about 24 s, as
+        # the 74's twin is in the slow tier
+        "test_concepcion.py::test_her_helm_as_tuned_holds_truths_6_and_17",
         "test_court.py::test_the_court_martial_sits_by_the_form_hears_the_accused_reads_the_log"
         "_and_gives_its_verdict",
         "test_court.py::test_the_captor_holding_the_players_person_is_refused_for_both_reasons",
