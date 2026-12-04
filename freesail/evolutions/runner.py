@@ -117,6 +117,7 @@ from freesail.evolutions.scripts import (
     lateen_take_in_waits,
     leave_off_lateen_cast,
     lying_to_hands_off,
+    sail_a_heave_to_stops,
     sail_order_to_pay_off,
     tend_lateen_cast,
     watch_filled_away,
@@ -461,6 +462,10 @@ QUARTERS_OWN = frozenset({"clear_for_action", "cast_loose_guns", "secure_guns"})
 KEEP_THEIR_STATIONS = frozenset({"helm", "powder", "carpenter", "surgeon"})
 
 
+def _by_order(inst: Instance) -> float:
+    return inst.order
+
+
 class Runner:
     """Runs evolutions for one ship. See the module docstring."""
 
@@ -553,6 +558,8 @@ class Runner:
             if not head_and_after_yards(ship)[0]:
                 raise OrderError("She has no head yards to brace abox.")
             inst.params[BOX_BEHIND_COMING_TO] = True
+        if evo.id == "heave_to":
+            self._heave_to_stops_sail(ship)
         blockers = [
             other
             for other in self.instances
@@ -1405,6 +1412,23 @@ class Runner:
                 )
             elif off_deck is not None and (why := off_deck(s)) is not None:
                 self._post_off(ship, crew, s, work, f"{who} {why}", "post")
+
+    def _heave_to_stops_sail(self, ship: Ship) -> None:
+        """`heave to` given: the setting, not yet begun, of sail she does not need to lie to is
+        belayed, and said (`scripts.sail_a_heave_to_stops`; package 133, carried fault 32)."""
+        stopped = sail_a_heave_to_stops(ship)
+        if not stopped:
+            return
+        names = [f"the {part_name(ship, i.subject_id)}" for i in sorted(stopped, key=_by_order)]
+        belayed = self.belay(ship, stopped)
+        ship.note(
+            "notable",
+            "work.belayed",
+            f"Belayed setting {_and(names)}: she is to heave to, and it is not wanted to lie "
+            "to under.",
+            ship.name,
+            {"belayed": belayed},
+        )
 
     @staticmethod
     def _course_held_again(ship: Ship, inst: Instance) -> None:

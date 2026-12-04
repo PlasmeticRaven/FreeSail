@@ -4446,6 +4446,73 @@ def _points_off_words(off: float) -> str:
     return f"{number_words(whole)} {noun}{' and a half' if half else ''}"
 
 
+def _sets_in_hand(ship: Ship) -> dict[str, Any]:
+    """The sails whose setting is in hand or waiting, by id, with the runner's work for each."""
+    runner = ship.extra.get("evolutions")
+    return {
+        inst.subject_id: inst
+        for inst in getattr(runner, "instances", None) or ()
+        if inst.evo.verb == "set" and inst.subject_id in ship.sails
+    }
+
+
+def sails_to_lie_to_under(ship: Ship) -> set[str]:
+    """The sails a ship with yards on two masts or more lies to under, set or not, by id: her
+    topsails, her head sails and her driver (Luce 1884, ch. XXVI, pp. 440-441: the courses
+    hauled up, a topsail to the mast and the others full, the jib sheet flat aft, the spanker
+    sheet eased; the topgallant sails and royals settled or clewed up). What a heave-to waits
+    for while it is still going up, and what it does not stop (`HeaveToScript`, package 133,
+    carried fault 32)."""
+    out = {
+        sl.id
+        for y in working_yards(ship)
+        for sl in [ship.sail_of(y)]
+        if sl is not None and sl.cls == "square" and ship.yard_level(y) == 1
+    }
+    out |= {sl.id for sl in _jib(ship)} | {sl.id for sl in after_gaff_sails_all(ship)}
+    masts = [sp for sp in ship.spars.values() if sp.cls == "mast" and not sp.wrecked]
+    fore_x = max((m.x_m for m in masts), default=0.0)
+    out |= {
+        sl.id
+        for sl in ship.sails.values()
+        if sl.cls == "jibheaded" and sl.x_m > fore_x and "topmast_staysail" in sl.id
+    }
+    return out
+
+
+def sail_a_heave_to_stops(ship: Ship) -> list[Any]:
+    """The runner's work a heave-to stops at the order (package 133, carried fault 32; the lead's
+    ruling of 2026-12-04): the setting, not yet begun, of sail she does not need to lie to
+    (`sails_to_lie_to_under`: every course, topgallant, royal, staysail and flying jib still
+    waiting its turn or its hands). Sail the hands are already setting is left to them: begun
+    work is not dropped, and what it sets forward of the backed yards is clewed up as she is
+    brought to, as it always was (`light_sails_forward_of`). Before, plain sail went on being
+    set over a ship heaving to: the corvette in 30 kn had her topgallants set after the order,
+    one of them on the backed yards, forereached at five knots and a half and failed to heave
+    to. Nothing for a fore-and-after or a hull with a whole lateen."""
+    if len(_masts_with_yards(ship)) < 2 or has_whole_lateen(ship):
+        return []
+    needed = sails_to_lie_to_under(ship)
+    return [
+        inst
+        for sid, inst in _sets_in_hand(ship).items()
+        if sid not in needed and inst.waiting and not inst.paused
+    ]
+
+
+def _square_stands_abaft(ship: Ship, backed: list[Spar]) -> bool:
+    """Whether a square sail that can be kept full stands on a mast abaft the backed yards'."""
+    masts = [ship.mast_of(y) for y in backed]
+    if not masts or any(m is None for m in masts):
+        return False
+    x_backed = min(m.x_m for m in masts)
+    return any(
+        standing_sail_on(ship, [y]) is not None
+        for y in working_yards(ship)
+        if (m := ship.mast_of(y)) is not None and m.x_m < x_backed - 1e-9
+    )
+
+
 class HeaveToScript(Script):
     """Heave to (after Luce 1866 ch. XXVI 'To heave to'): haul up the courses, lay the
     yards of the mast carrying the most square sail aback (the main topsail to the mast),
@@ -4487,7 +4554,34 @@ class HeaveToScript(Script):
         self.slowing = 1.0  # knots a second her way is falling by, smoothed
 
     def holds(self) -> set[str]:
-        return {self.ship.name} | {y.id for y in working_yards(self.ship)}
+        return {self.ship.name} | {y.id for y in working_yards(self.ship)} | self._awaited()
+
+    def _awaited(self) -> set[str]:
+        """The sails she lies to under that are still going up (`sails_to_lie_to_under`, their
+        setting in hand or waiting): held, so that the heave-to waits its turn behind their
+        setting as work waits behind work on the same part, and the log says so in the runner's
+        words ("'Heave to' will follow 'set the main topsail', which the hands are still at.").
+        Package 133, carried fault 32: given while the main topsail was being set, the heave-to
+        passed it over, laid the fore topsail aback alone, and she paid off. Luce has the main
+        topsail to the mast (1884, ch. XXVI); a seaman waits the minute for it. Nothing for a
+        fore-and-after or a hull with a whole lateen."""
+        ship = self.ship
+        if self.fore_and_after() or has_whole_lateen(ship):
+            return set()
+        return sails_to_lie_to_under(ship) & set(_sets_in_hand(ship))
+
+    def _no_after_sail(self) -> bool:
+        """The yards she would back are not her aftermost and nothing can be kept full abaft
+        them: no square sail standing on a mast abaft, and no driver set."""
+        ship = self.ship
+        with_yards = _masts_with_yards(ship)
+        backed_masts = {ship.mast_of(y).id for y in self.yards if ship.mast_of(y)}
+        aftermost = min(with_yards, key=lambda m: m.x_m).id if with_yards else None
+        if aftermost in backed_masts:
+            return False
+        if _square_stands_abaft(ship, self.yards):
+            return False
+        return not any(sl.is_set for sl in after_gaff_sails_all(ship))
 
     def fore_and_after(self) -> bool:
         """A vessel whose yards are all on one mast (a topsail schooner, a cutter): hove to
@@ -4539,6 +4633,27 @@ class HeaveToScript(Script):
             return "She has no square yards to lay aback."
         elif not square_set:
             return f"No sail is set on the {sail_name_on(self.ship, self.yards)} to lay aback."
+        elif not has_whole_lateen(self.ship) and self._no_after_sail():
+            # one topsail forward to lay aback and nothing abaft it to keep full (package 133,
+            # carried fault 32): with the fore topsail to the mast the after sails keep her by
+            # the wind (Luce 1884, ch. XXVI, p. 440); with none she pays off before it. Refused,
+            # naming what would serve; before, it was begun, and failed ten minutes on with her
+            # head off the wind and the helm amidships.
+            from freesail.evolutions.runner import part_name  # local import to avoid a cycle
+
+            aback = self._backed_name()
+            tops = _topsails_on(self.ship, yards_to_back(self.ship))
+            serve = [
+                f"the {part_name(self.ship, sl.id)}"
+                for sl in tops[:1] + after_gaff_sails_all(self.ship)
+                if sl.state is not SailState.UNBENT and not sl.wrecked
+            ]
+            if not serve:
+                return f"She has no after sail to lie to with the {aback} to the mast."
+            return (
+                f"She has no after sail set to lie to with the {aback} to the mast: set "
+                f"{' or '.join(serve)} first."
+            )
         wanted = self.params.get("tack")
         if wanted in ("port",):
             wanted = "larboard"
@@ -4607,6 +4722,14 @@ class HeaveToScript(Script):
         backed_masts = {self.ship.mast_of(y).id for y in self.yards if self.ship.mast_of(y)}
         aftermost = min(with_yards, key=lambda m: m.x_m).id if with_yards else None
         backed_aft = aftermost in backed_masts and len(with_yards) > 1
+        if drivers and not backed_aft and not _square_stands_abaft(self.ship, self.yards):
+            # the fore topsail to the mast and no square sail to keep full abaft it (a brig
+            # with her main topsail in): the driver is her after sail and is kept, its sheet
+            # eased, as where the backed yards are aftermost (package 133, carried fault 32;
+            # Luce 1884, ch. XXVI, p. 441, "To heave to with the fore topsail to the mast": "it
+            # may be necessary to ... ease the spanker sheet"). Brailed up, as it was, she had
+            # nothing abaft and fell off before the wind.
+            backed_aft = True
         if drivers and backed_aft:
             eased = drivers
             draw_sheets(self.ship, drivers, None, HOVE_TO_DRIVER_APPARENT)

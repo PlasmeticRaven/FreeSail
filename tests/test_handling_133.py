@@ -790,3 +790,133 @@ def test_truth_7_822_a_course_to_leeward_given_first_keeps_the_mainsail_off_her_
     sets = [e.text for e in _kinds(w, "sail.set")]
     assert sets.index("Set the mainsail.") > sets.index("Set the jib."), sets
     assert len([e for e in w.log if "kept off her" in e.text]) == 1
+
+
+# -- 7-823 to 7-826: `heave to` given before she has the sail to lie to under -----------------
+
+
+def _lying(w) -> float:
+    """Degrees between her head and the wind (the wind is from the north)."""
+    return abs((_head(w) + 180.0) % 360.0 - 180.0)
+
+
+def _heave_to_while_making_sail(ship: str, knots: float, after_fore_topsail: int | None = None):
+    """`set plain sail` with four knots of way, close-hauled on the starboard tack; `heave to` ten
+    minutes on, or so many seconds after her fore topsail is set. Returns the world and the tick
+    of the order."""
+    w = _open_sea(ship, 292.5, knots, speed_kn=4.0)
+    w.submit("set plain sail")
+    if after_fore_topsail is None:
+        w.run(600)
+    else:
+        for _ in range(4000):
+            w.tick()
+            if any(e.kind == "sail.set" and e.subject == "fore.topsail" for e in w.log[-6:]):
+                break
+        w.run(after_fore_topsail)
+    given = w.clock.tick
+    w.submit("heave to")
+    return w, given
+
+
+@pytest.mark.parametrize("knots, way_most", [(15.0, 1.9), (30.0, 3.2)])
+def test_truth_7_823_heave_to_waits_for_the_main_topsail_going_up_and_lays_it_to_the_mast(
+    knots, way_most
+):
+    """The corvette, `heave to` given ten minutes after `set plain sail`, her fore topsail set
+    and her main topsail still being set: the order waits for it (said in the log), and she is
+    hove to with her main topsail to the mast, read off her yards (the main topsail yard braced
+    the opposite way to the fore), her head 55 to 68 degrees from the wind and her headway
+    under two knots in 15 kn, three and a quarter in 30 (measured 61 degrees; 1.3 and 2.6 kn).
+    Before: the fore topsail was laid aback alone; in 30 kn she failed to heave to and ended
+    133 degrees off at 6.4 kn, and in 15 kn was called hove to forereaching at 2.9 kn."""
+    w, given = _heave_to_while_making_sail(CORVETTE, knots)
+    assert "main.topsail" not in [s.id for s in w.ship.sails.values() if s.is_set]
+    w.run(900)
+    waited = [e for e in w.log if e.tick > given and e.kind == "evolution.waiting"]
+    assert any("'Heave to' will follow 'set the main topsail'" in e.text for e in waited), waited
+    hove = [e for e in w.log if e.tick > given and e.kind == "ship.hove_to"]
+    assert len(hove) == 1 and "main topsail to the mast" in hove[0].text, [e.text for e in hove]
+    assert not [e for e in w.log if e.tick > given and e.kind == "evolution.failed"]
+    main = w.ship.parts["main.topsail.yard"].brace_angle
+    fore = w.ship.parts["fore.topsail.yard"].brace_angle
+    assert main * fore < 0.0 and w.ship.sails["main.topsail"].is_set, (main, fore)
+    assert 55.0 <= _lying(w) <= 68.0, _lying(w)
+    assert -0.5 <= _headway_kn(w) <= way_most, _headway_kn(w)
+
+
+def test_truth_7_824_with_the_fore_topsail_to_the_mast_and_nothing_abaft_the_spanker_is_kept():
+    """The brig settled under plain sail in 15 kn, her main topsail and main topgallant then taken
+    in by order, and `heave to`: the fore topsail is laid to the mast, and with no square sail to
+    keep full abaft it her spanker is kept set, its sheet eased, and said so; she lies hove to
+    60 to 72 degrees from the wind with under two and a half knots of headway (measured 66
+    degrees, 2.0 kn). Before, the spanker was brailed up and she fell off before the wind: the
+    heave-to failed and she ended 177 degrees off at 3.8 kn."""
+    w = _open_sea(BRIG, 292.5, 15.0, speed_kn=4.0)
+    w.submit("set plain sail")
+    w.submit("brace sharp up on the starboard tack")
+    for i in range(1200):
+        if i >= 400 and i % 120 == 0:
+            w.submit("trim sails")
+        w.tick()
+    w.submit("take in the main topsail")
+    w.submit("take in the main topgallant")
+    w.run(600)
+    given = w.clock.tick
+    w.submit("heave to")
+    w.run(900)
+    steps = [e.text for e in w.log if e.tick > given and e.kind == "evolution.step"]
+    assert any("eased off the spanker sheet" in t for t in steps), steps
+    assert not any("brailed up the spanker" in t for t in steps), steps
+    assert w.ship.sails["main.spanker"].is_set
+    hove = [e for e in w.log if e.tick > given and e.kind == "ship.hove_to"]
+    assert len(hove) == 1 and "fore topsail to the mast" in hove[0].text, [e.text for e in hove]
+    assert 60.0 <= _lying(w) <= 72.0 and -0.5 <= _headway_kn(w) <= 2.5, (_lying(w), _headway_kn(w))
+
+
+def test_truth_7_825_heaving_to_stops_the_sail_not_yet_begun_that_she_does_not_lie_to_under():
+    """The merchant brig, `heave to` given half a minute after her fore topsail is set, in 30 kn:
+    her topgallants, not yet begun, are belayed and said so, and are never set; her main topsail,
+    her staysail, her jib and her spanker, which she lies to under, go on being set, the
+    heave-to waiting for them (said); and she is hove to, main topsail to the mast, inside
+    half an hour of the order (measured 1,541 s), 55 to 70 degrees from the wind. Before, the
+    fore topsail alone was laid aback, her only sail, and she failed to heave to six times of
+    six, ending before the wind; plain sail went on being set over her."""
+    w, given = _heave_to_while_making_sail(MERCHANT_BRIG, 30.0, after_fore_topsail=30)
+    w.run(1800)
+    belayed = [e.text for e in w.log if e.tick > given and e.kind == "work.belayed"]
+    assert belayed and belayed[0].startswith(
+        "Belayed setting the fore topgallant and the main topgallant: she is to heave to"
+    ), belayed
+    set_after = {e.subject for e in w.log if e.tick > given and e.kind == "sail.set"}
+    assert {"main.topsail", "jib", "main.spanker"} <= set_after, set_after
+    assert not {"fore.topgallant", "main.topgallant"} & set_after, set_after
+    assert not w.ship.sails["fore.topgallant"].is_set
+    hove = [e for e in w.log if e.tick > given and e.kind == "ship.hove_to"]
+    assert len(hove) == 1 and "main topsail to the mast" in hove[0].text, [e.text for e in hove]
+    assert 1200 <= hove[0].tick - given <= 1800, hove[0].tick - given
+    assert not [e for e in w.log if e.tick > given and e.kind == "evolution.failed"]
+    assert 55.0 <= _lying(w) <= 70.0, _lying(w)
+
+
+@pytest.mark.parametrize("ship", [MERCHANT_BRIG, BRIG, FRIGATE])
+def test_truth_7_826_one_topsail_forward_and_no_after_sail_is_refused_naming_what_serves(ship):
+    """Her fore topsail and her jib set and nothing else, and no sail going up: `heave to` is
+    refused, naming the sails that would serve, and nothing of her is touched (her fore topsail
+    yard as it was, the helm as it was). Before, the fore topsail was laid aback with nothing
+    abaft it to keep full."""
+    w = _open_sea(ship, 292.5, 15.0, speed_kn=4.0)
+    w.submit("set the fore topsail")
+    w.submit("set the jib")
+    w.run(1200)
+    assert not w.ship.extra["evolutions"].instances
+    yard = w.ship.parts["fore.topsail.yard"].brace_angle
+    e = w.submit("heave to")
+    assert e.kind == "order.rejected", e.text
+    assert e.text.endswith(
+        "She has no after sail set to lie to with the fore topsail to the mast: set the main "
+        "topsail or the spanker first."
+    ), e.text
+    w.run(5)
+    assert w.ship.parts["fore.topsail.yard"].brace_angle == yard
+    assert "hove_to" not in w.ship.extra and not w.ship.extra["evolutions"].instances
