@@ -966,3 +966,29 @@ def test_truth_7_829_a_boat_at_her_grapnel_gets_under_way_under_her_lug_and_ends
     assert lug.is_set and not lug.backed
     assert [ln.state.value for ln in w.ship.sheets_of(lug)] == ["belayed"]
     assert _headway_kn(w) > 1.0, _headway_kn(w)
+
+
+# -- 7-827: `trim sails` says when it braces the upper yards in from sharp up -----------------
+
+
+@pytest.mark.parametrize("ship", [FRIGATE, BRIG])
+def test_truth_7_827_trim_sails_from_sharp_up_says_the_upper_yards_are_braced_in(ship):
+    """Close-hauled with every yard at its limit, as `brace sharp up` or a tack leaves her (the
+    upper yards then the sharper), `trim sails` braces each level of yards in from the one below
+    (the period's trim for a breeze), and its line now says so; the same order given again, her
+    yards standing so already, does not. Read off the yards: sharp up, the fore topsail yard is
+    braced further round than the fore yard; trimmed, less far. Nothing of what she does is
+    changed by this truth's mend: the words alone."""
+    w = _open_sea(ship, 292.5, 15.0, speed_kn=4.0)
+    w.submit("set plain sail")
+    w.submit("brace sharp up on the starboard tack")
+    w.run(1500)
+    lower, upper = w.ship.parts["fore.yard"], w.ship.parts["fore.topsail.yard"]
+    assert abs(upper.brace_angle) > abs(lower.brace_angle)
+    said = w.submit("trim sails")
+    clause = "the upper yards braced in from sharp up, level by level, as for a breeze"
+    assert said.kind == "sail.trimmed" and clause in said.text, said.text
+    w.run(240)
+    assert abs(upper.brace_angle) < abs(lower.brace_angle)
+    again = w.submit("trim sails")
+    assert clause not in again.text, again.text

@@ -186,7 +186,8 @@ def test_tack_truth_the_cutter_is_quicker_than_the_schooner():
 
 
 def test_tack_truth_the_brig_goes_about_as_a_ship_does():
-    """A brig is a ship in little: Luce's five to ten minutes, as the frigate (truth 10;
+    """A brig is a ship in little: truth 10's five to ten minutes, as the frigate (the band is
+    truth 10's own, JUDGEMENT, and no time of Luce's: see that truth;
     measured 415 s at 5.3 knots in 15, the frigate 403 s). Package 37p: in with less way
     under the period's trim, she comes out of stays with less, tacked at 454 s
     with 1.7 knots (355 s and 3.4 before), and has 4.6 two minutes after, 5.3 in four."""

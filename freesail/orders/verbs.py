@@ -1453,6 +1453,8 @@ def _trim(
     failed: list[str] = []
     failed_ids: list[str] = []
     staggered: float | None = None
+    from_sharp_up = False
+    lateen_by_the_wind = False
     too_far: dict[str, str] = {}  # yards refused by the adjacent-yards rule, with the reason
     folded: list[str] = []  # yards whose trim in hand, not yet begun, takes the new angle
     busy: list[str] = []  # yards being braced to the wind now: that trim stands
@@ -1507,6 +1509,14 @@ def _trim(
             if key not in lowest or _level_rank(ship, yard) < _level_rank(ship, lowest[key]):
                 lowest[key] = yard
         on_a_wind = all(wants[y.id] >= y.brace_limit - 1e-9 for y in lowest.values())
+        # her yards stand sharp up as `brace sharp up` or a tack leaves them, every yard at its
+        # limit for this tack (within half a degree), and this trim will brace the upper ones
+        # in: said in its line (package 133, carried fault 37)
+        from_sharp_up = (
+            on_a_wind
+            and len(rig) > len(lowest)
+            and all(abs(sign * y.brace_limit - y.brace_angle) <= units.deg_to_rad(0.5) for y in rig)
+        )
         if on_a_wind:
             # the period's trim (package 37p): each level braced in from the one below,
             # the courses sharpest (Luce 1884, p. 418), then the after yards staggered;
@@ -1671,6 +1681,14 @@ def _trim(
             + (f", {how}" if how else "")
             + (f"; {waits}" if waits else "")
         )
+        if from_sharp_up and not lateen_by_the_wind:
+            # the two trims by the wind are two (`trim.UPPER_YARDS_IN_DEG`; Luce 1884, ch. XXIV,
+            # "To Trim Yards", p. 418: the upper yards braced in for a breeze, over the lower in
+            # light airs): a ship left sharp up by `brace sharp up` or by a tack and then given
+            # `trim sails` has her upper yards braced in from it, and in the model is the slower
+            # for it by the wind (a third to half a knot, the brig and the frigate). Nothing of
+            # what she does is changed; the line says what was done.
+            parts.append("the upper yards braced in from sharp up, level by level, as for a breeze")
     if trimmed:
         sheets = "sheet" if len(trimmed) == 1 and named_sheets is not None else "sheets"
         parts.append(f"trimming the {sheets} of {errors.join_names(trimmed, 'and')}")

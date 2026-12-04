@@ -402,7 +402,15 @@ def until(world, kinds, limit: int) -> tuple[list, int]:
 
 
 def test_truth_10_the_frigate_tacks_in_five_to_ten_minutes_and_gains_to_windward():
-    """Luce's "five to ten" minutes. Whether a tack gains or loses ground is a knife's edge
+    """Five to ten minutes: truth 10's own band for a frigate, JUDGEMENT (the spec's,
+    docs/TechnicalSpec-M0-M2.md, which gives no source). It was long given here to Luce: his
+    page on tacking (1884, ch. XXIV, p. 417) gives the moment to haul the after yards and no
+    time. The one time in the repository's Luce is a single occasion: a merchant ship "of about
+    six hundred tons" that slipped her cables under sail and "in less than ten minutes ... was
+    tacked" (Luce 1866, the printing of 1877, "Getting under way", about p. 407). Corrected by
+    package 133 (carried fault 30); the band is as it was.
+
+    Whether a tack gains or loses ground is a knife's edge
     in the model, decided by the way she carries out of stays: as she gathers way on the
     new tack she gripes up with too little way for her helm (spec M5 §33 item 26), and at
     five knots in she may come to, go astern and lose what she gained. Before package
@@ -746,7 +754,8 @@ def test_truth_19_a_tack_belays_the_royals_being_set_and_they_resume_after():
     world.submit("tack ship")
     done, seconds = until(world, ("ship.tacked", "ship.missed_stays"), 900)
     assert [e.kind for e in done] == ["ship.tacked"]
-    # Luce's five to ten minutes (465 s since package 37p's trim, 300 to 420 before)
+    # truth 10's five to ten minutes, a frigate's, JUDGEMENT (no time is Luce's: see truth
+    # 10; 465 s since package 37p's trim, 300 to 420 before)
     assert 300 <= seconds <= 600, f"tacked in {seconds} s"
     belayed = events(world, "evolution.belayed", after=start - 1)
     assert belayed and all("royal" in e.text for e in belayed)

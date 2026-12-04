@@ -750,8 +750,9 @@ def test_truth_7_664_she_goes_about_as_a_light_ship_does(wind_kn, heading):
     Her tack's band is her own, 180 to 330 s (the lead's ruling of nudge 32): the floor JUDGEMENT,
     a small ship quick in stays; the ceiling about half again her slowest tack as measured then
     (216 s), JUDGEMENT. Her slow tacks', 300 to 420 s, JUDGEMENT: her tack in light airs, and since
-    her key those she waits for the wind ahead in. Truth 10's 285 to 600 s is Luce's five to ten
-    minutes for a frigate of 42 m. The ground each tack loses is recorded, not asserted. Old: three
+    her key those she waits for the wind ahead in. Truth 10's 285 to 600 s is its own five to ten
+    minutes for a frigate of 42 m (JUDGEMENT; no time is Luce's: see truth 10). The ground each
+    tack loses is recorded, not asserted. Old: three
     tacks in 15 knots alone, 232, 235 and 238 s (206, 215 and 216 with the frigate's spanker
     scaled), and her wear, now its own case below."""
     from tests.test_known_truths import close_hauled_on_starboard, until
