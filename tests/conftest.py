@@ -105,6 +105,10 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 133: the kept jib's two hours (a razee's and a brig's, a module's fixtures)
+        "test_handling_133.py::test_truth_7_815_a_kept_jibs_take_in_does_not_wait_behind_lie_a_try",
+        "test_handling_133.py::test_truth_7_816_a_kept_jibs_strain_line_does_not_advise_an_order_given",
+        "test_handling_133.py::test_truth_7_817_a_jib_in_the_gear_is_not_said_to_have_nothing_to_take_in",
         # package 76 (item 8): the flags read by the lookout and the private signals in
         # succession, each a quarter of an hour sailed (7 to 13 s on four loaded cores)
         "test_flags.py::test_the_lookout_reads_the_pendant_and_the_broad_pendant_at_the_colours_range",

@@ -36,6 +36,7 @@ and the run is made in it, so a tree is never judged by another's code.
 from __future__ import annotations
 
 import argparse
+import difflib
 import math
 import os
 import sys
@@ -502,10 +503,6 @@ def diff(args: argparse.Namespace) -> int:
         if la == lb:
             continue
         differ += 1
-        first = next(
-            (i for i, (x, y) in enumerate(zip(la, lb, strict=False)) if x != y),
-            min(len(la), len(lb)),
-        )
         same_log = [x for x in la if not x.startswith("#")] == [
             x for x in lb if not x.startswith("#")
         ]
@@ -513,12 +510,15 @@ def diff(args: argparse.Namespace) -> int:
             f"DIFFERS: {name} ({len(la)} lines against {len(lb)}; "
             f"{'the log the same, her state at the end not' if same_log else 'the log differs'})"
         )
-        for k in range(first, min(first + args.lines, max(len(la), len(lb)))):
-            x = la[k] if k < len(la) else "(no line)"
-            y = lb[k] if k < len(lb) else "(no line)"
-            if x != y:
-                print(f"    - {x}")
-                print(f"    + {y}")
+        shown = 0
+        for line in difflib.unified_diff(la, lb, lineterm="", n=0):
+            if line.startswith(("---", "+++", "@@")):
+                continue
+            if shown >= args.lines:
+                print("    ...")
+                break
+            print(f"    {line[0]} {line[1:]}")
+            shown += 1
     both = len(names_a & names_b)
     print(f"{both} runs on both sides; {differ} differ or are on one side only")
     return 1 if differ else 0
@@ -538,7 +538,7 @@ def main() -> int:
     d = sub.add_parser("diff", help="compare two trees' runs")
     d.add_argument("a")
     d.add_argument("b")
-    d.add_argument("--lines", type=int, default=6, help="the lines shown of each difference")
+    d.add_argument("--lines", type=int, default=12, help="the lines shown of each difference")
     args = ap.parse_args()
     if not math.isfinite(getattr(args, "seconds", 0)):
         return 2

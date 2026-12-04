@@ -253,3 +253,125 @@ def test_truth_7_814_a_running_bowsprit_is_run_out_and_in_as_it_was():
     w = _open_sea("data/ships/cutter.yaml", 90.0, 12.0)
     e = w.submit("run in the bowsprit")
     assert e.kind != "order.rejected", e.text
+
+
+# -- 7-815 to 7-817: a kept jib at its dire line, with `lie a-try` given -----------------------
+
+
+def _kept_jib_hour(ship: str, knots: float, seed: int, lie_a_try_at: int, seconds: int):
+    """A player's ship close-hauled off Ushant in a rising gale (twelve knots more in the hour,
+    the world of `tests/test_captains.py`'s kept jib), `shorten sail` leaving her jib on her,
+    then `lie a-try` and `box her off` so many seconds on. Returns the world, the tick of
+    `shorten sail`, and for every tick after it whether the jib was set."""
+    sc = Scenario(
+        start_time=datetime(1805, 6, 12, 10, 0),
+        wind_from_deg=0.0,
+        wind_speed_kn=knots,
+        ship_heading_deg=292.5,
+        ship_speed_kn=4.0,
+        position={"lat_deg": 48.5, "lon_deg": -7.5},
+        region="channel-west",
+        ports=["falmouth", "plymouth", "brest"],
+    )
+    w = make_world(seed, ship, sc)
+    runner = w.ship.extra["evolutions"]
+    w.submit("set plain sail")
+    w.submit("brace sharp up on the starboard tack")
+    for limit, then in ((4000, "trim sails"), (600, None)):
+        for _ in range(limit):
+            if not runner.instances:
+                break
+            w.tick()
+        if then:
+            w.submit(then)
+    w.run(60)
+    start = w.clock.tick
+    said = w.submit("shorten sail")
+    assert "The jib is left on her" in said.text, said.text
+    jib = w.ship.sails["jib"]
+    set_at = {}
+    for i in range(seconds):
+        if i % 60 == 0:
+            w.wind.follow(w.wind.direction_from, units.knots_to_ms(knots + 12.0 * i / 3600.0))
+        if i == lie_a_try_at:
+            w.submit("lie a-try")
+        if i == lie_a_try_at + 5:
+            w.submit("box her off")
+        w.tick()
+        set_at[w.clock.tick] = jib.is_set
+    return w, start, set_at
+
+
+@pytest.fixture(scope="module")
+def razee_kept_jib():
+    return _kept_jib_hour("data/ships/razee-44.yaml", 28.0, 11, 60, 1200)
+
+
+@pytest.fixture(scope="module")
+def brig_kept_jib():
+    return _kept_jib_hour(BRIG, 35.0, 7, 900, 1500)
+
+
+def _after(w, start: int, kind: str | None = None) -> list:
+    return [e for e in w.log if e.tick > start and (kind is None or e.kind == kind)]
+
+
+def _dire_tick(w, start: int) -> int:
+    dire = [
+        e for e in _after(w, start, "strain.warning") if "it will not stand much more" in e.text
+    ]
+    assert dire, "the jib never came to its dire line"
+    return dire[0].tick
+
+
+def test_truth_7_815_a_kept_jibs_take_in_does_not_wait_behind_lie_a_try(razee_kept_jib):
+    """The razee in 28 kn and rising, seed 11, `lie a-try` given a minute after `shorten sail`
+    and waiting its turn behind the topgallants when her kept jib comes to its dire line: the
+    hands haul the jib down at once, and it is in within two minutes of that line (measured:
+    the line at 215 s after `shorten sail`, the jib down at 290 s, 75 s on; before, the take in
+    waited behind `lie a-try` and the jib stood 600 s past the line). She then lies a-try as
+    she did (882 s after `shorten sail`; 888 before)."""
+    w, start, set_at = razee_kept_jib
+    dire = _dire_tick(w, start)
+    down = min(t for t, is_set in set_at.items() if t > dire and not is_set)
+    assert 30 <= down - dire <= 120, (dire - start, down - start)
+    waits = [e for e in _after(w, start, "evolution.waiting") if "'Take in the jib'" in e.text]
+    assert not waits, [e.text for e in waits]
+    lying = [e for e in _after(w, start, "ship.hove_to") if "Lying a-try" in e.text]
+    assert len(lying) == 1 and 780 <= lying[0].tick - start <= 980, [e.tick - start for e in lying]
+    assert lying[0].tick > down
+
+
+def test_truth_7_816_a_kept_jibs_strain_line_does_not_advise_an_order_given(
+    razee_kept_jib, brig_kept_jib
+):
+    """While hands are taking a kept jib in, no line of the log says "take in the jib": the
+    strain's lines of it end "the hands are taking it in" (the brig in 35 kn and rising, seed 7,
+    `lie a-try` begun when the jib comes to its dire line: two such lines, at the dire line and
+    162 s on; before, both ended ": take in the jib."). Before any take in is given the advice
+    stands as it was."""
+    for w, start, set_at in (razee_kept_jib, brig_kept_jib):
+        dire = _dire_tick(w, start)
+        down = min(t for t, is_set in set_at.items() if t > dire and not is_set)
+        between = [e for e in _after(w, dire, "strain.warning") if e.tick <= down]
+        assert not [e.text for e in between if "take in the jib" in e.text]
+    w, start, set_at = brig_kept_jib
+    dire = _dire_tick(w, start)
+    told = [e.text for e in _after(w, dire - 1, "strain.warning") if e.text.startswith("Jib ")]
+    assert len(told) >= 2 and all(t.endswith(": the hands are taking it in.") for t in told), told
+    before = [e.text for e in _after(w, start, "strain.warning") if e.tick < dire - 1]
+    assert any(t.endswith(": take in the jib.") for t in before), before
+
+
+def test_truth_7_817_a_jib_in_the_gear_is_not_said_to_have_nothing_to_take_in(
+    razee_kept_jib, brig_kept_jib
+):
+    """Once she lies a-try, nothing says "The jib is in the gear; there is nothing to take in."
+    of a take in the captain never ordered (before: said at the moment she lay a-try, in both
+    of these hours); and the take in the hands gave is not left in the runner's hand."""
+    for w, start, _ in (razee_kept_jib, brig_kept_jib):
+        assert [e for e in _after(w, start, "ship.hove_to") if "Lying a-try" in e.text]
+        stray = [e.text for e in _after(w, start) if "nothing to take in" in e.text]
+        assert not stray, stray
+        left = [i.evo.id for i in w.ship.extra["evolutions"].instances if i.subject_id == "jib"]
+        assert not left, left

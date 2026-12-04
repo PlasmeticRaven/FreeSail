@@ -283,6 +283,9 @@ TURN_WAIT = "turn_wait"
 # and the mark such a box carries (`Runner._box_not_wanted`; the lead's ruling at nudge 86).
 COMING_TO = ("heave_to", "lie_a_try")
 BOX_BEHIND_COMING_TO = "box_behind_coming_to"
+# The mark of work the hands gave of themselves ahead of work not begun (`Runner.ahead`), in its
+# params: a kept jib's take-in at its dire line (package 133, carried fault 31).
+BY_THE_HANDS = "by_the_hands"
 # The sails a set waits to see taken in first, by id, in its params: those that do not stand on
 # her mast with the sail it sets (`scripts.stands_apart`; the lead's nudge 90).
 TAKEN_IN_FIRST = "taken_in_first"
@@ -448,6 +451,7 @@ class Runner:
     """Runs evolutions for one ship. See the module docstring."""
 
     SHIP_SUBJECTS = ("ship", "her", "the ship")
+    _ahead = False  # a class default (a checkpoint from an earlier build); set by `ahead` alone
 
     def __init__(self, ship: Ship):
         self.ship = ship
@@ -513,6 +517,11 @@ class Runner:
                 raise OrderError(f"'{evolution_id}' names an unknown script '{evo.script}'.")
             inst.script = script_cls(ship, merged, self._timing(ship, evo))
         inst.holds = self._holds(ship, inst)
+        if self._ahead:
+            # the hands' own take-in of a kept jib (`orders.storm`; package 133, carried fault
+            # 31): marked, so that it goes before work not begun and ends without a line if
+            # the jib is in the gear when its turn comes
+            inst.params[BY_THE_HANDS] = True
         if self._crew(ship) is not None:
             try:
                 inst.want = hands.CrewRequest.from_mapping(self._crew_line_of(ship, inst))
@@ -537,6 +546,14 @@ class Runner:
             and other is not inst
             and not self._settees_only(ship, inst, other)
         ]
+        if self._ahead:
+            # a kept jib at its dire line is not left standing behind work that has not begun
+            # (a `lie a-try` waiting its own turn holds every sail it will hand): the take-in
+            # goes first and that work waits for it. Work the hands are at is waited for as ever.
+            passed = [b for b in blockers if b.waiting and not b.paused]
+            if passed:
+                blockers = [b for b in blockers if b not in passed]
+                inst.order = min(b.order for b in passed) - 0.5
         if blockers:
             # The subject is busy: the newcomer waits its turn. Its preconditions
             # are checked when it begins, since the earlier work may satisfy them.
@@ -723,6 +740,18 @@ class Runner:
         return out
 
     # -- belaying work (package 29c) -------------------------------------------
+
+    @contextmanager
+    def ahead(self) -> Iterator[None]:
+        """While the hands give a kept jib's take-in at its dire line (`orders.storm`,
+        `see_kept_jibs_through`): the work started goes before work that has not begun
+        (`start`). Package 133, carried fault 31."""
+        outer = self._ahead
+        self._ahead = True
+        try:
+            yield
+        finally:
+            self._ahead = outer
 
     @contextmanager
     def giving(self, text: str = "") -> Iterator[int]:
@@ -1649,6 +1678,12 @@ class Runner:
         playtests, 8.2: "Could not set the jib: The jib is set already" and its like
         were notable twenty-five times in game 9, each a failure in the log's count)."""
         self._remove(ship, inst)
+        if inst.params.get(BY_THE_HANDS):
+            # the hands' own take-in of a kept jib, the jib taken in meanwhile by other work:
+            # the captain asked nothing and is told nothing ("The jib is in the gear; there is
+            # nothing to take in." before; package 133, carried fault 31)
+            self._after_all_hands(ship, inst)
+            return
         text = reason.strip()
         if text and text[-1] not in ".!?":
             text += "."

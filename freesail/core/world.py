@@ -2575,6 +2575,13 @@ class World:
                 self.record(*note)
             else:
                 severity, kind, text, subject, data = note
+                if kind == "strain.warning" and "jibs_kept" in self.ship.extra:
+                    # a kept jib's line does not advise an order already given (package 133,
+                    # carried fault 31): said here, where it is logged; the strain's own
+                    # warning is the physics' and is as it was
+                    from freesail.orders.storm import kept_jib_strain_words
+
+                    text = kept_jib_strain_words(self.ship, subject, text)
                 if kind in NAVIGATION_KINDS and self.navigation is not None:
                     # the log or the lead is in (package 33a): the reckoning reads it after
                     # the tick's run is on the sphere and says the line itself
