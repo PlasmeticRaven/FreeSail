@@ -789,8 +789,9 @@ def sixty_four_by_the_wind():
 
 
 def test_truth_7_821_b_a_held_courses_tack_that_misses_leaves_her_by_the_wind_and_worn_for_it():
-    """The package's eleventh fault (the owner's word of 2026-12-04), tied to the hold it answers
-    (the lead's ruling of the same day). The sixty-four in ten knots, lying west with three
+    """The package's eleventh fault (the owner's word of 2026-12-04), tied to the helm's hold
+    (the lead's ruling of the same day): it answers a missed tack of the helm's on a ship whose
+    last held course was one held for her sail. The sixty-four in ten knots, lying west with three
     knots on her: `set plain sail`; her watch braces her yards for the course as her first
     square sail is set (205 s); at five minutes `steer 080`, across the wind's eye, is held for
     her sail; her last sail set, she is put about for it (321 s), and in ten knots she misses
@@ -800,7 +801,10 @@ def test_truth_7_821_b_a_held_courses_tack_that_misses_leaves_her_by_the_wind_an
     at 853 s, "Wore ship" at 1,298 s) and never put about a second time; at twenty-five
     minutes she is on E by N with four knots. Before the rule the helm steered her old head by
     compass with her yards left square as the missed tack squared them, and the course was let
-    go (the truth below, where it still is so)."""
+    go (the trunk here: 1.4 kn on her old tack at twenty-five minutes, her course gone). The
+    mark of the hold is on her from the tick its course is given, and is let go when her wear,
+    a held course of another kind, is given: the rule is then spent until the helm next holds
+    a course for her sail."""
     from freesail.ship.parts import HelmMode
 
     w = _open_sea(SIXTY_FOUR, 270.0, 10.0, speed_kn=3.0)
@@ -827,7 +831,9 @@ def test_truth_7_821_b_a_held_courses_tack_that_misses_leaves_her_by_the_wind_an
     assert w.ship.dyn.helm_mode is HelmMode.FULL_AND_BY
     assert w.ship.extra["course_pending"]["course_deg"] == pytest.approx(80.0)
     assert [e for e in _kinds(w, "helm.brace_up") if e.tick == 501]
+    assert w.ship.extra.get("held_for_sail_last") is True
     w.run(990)
+    assert "held_for_sail_last" not in w.ship.extra  # spent, her wear given
     assert sum("Ready about" in e.text for e in w.log) == 1  # never put about a second time
     assert not _kinds(w, "ship.tacked")
     assert [e.tick for e in _kinds(w, "ship.aback")] == [510]
@@ -866,13 +872,58 @@ def test_truth_7_821_b_a_held_courses_tack_given_with_no_headway_is_left_as_it_w
     assert "course_pending" not in w.ship.extra
 
 
+def test_truth_7_821_b_after_a_hold_for_her_sail_the_helms_next_tack_that_misses_is_answered_too(
+    sixty_four_by_the_wind,
+):
+    """The rule's first case, the one the owner added it for: the sixty-four's hour under the
+    game's captain (`tests/test_indefatigable.py`, her line of three knots at the hour its
+    pin): her course held for her sail at five minutes and given, she tacks; at thirty-five
+    minutes her captain gives chase with every sail set, the helm puts her about outright, and
+    she misses stays. No held course of another kind has been given her since the hold, so the
+    miss is answered. Here that state is made by hand, the mark set as the hold's release sets
+    it, on the sixty-four by the wind with her sail made (2.8 kn): `steer 070`, missed stays
+    (103 s), fallen off (155 s), kept full and by with ENE held and said, aback once, the wear
+    given (508 s), worn (979 s), and twenty minutes on she is on ENE with three knots and a
+    half. Without the mark, the same lie and order: the truth below."""
+    from freesail.core import replay
+
+    w = replay.trial_copy(sixty_four_by_the_wind)
+    w.ship.extra["held_for_sail_last"] = True
+    t0, n = w.clock.tick, len(w.log)
+    assert "she is put about for it" in w.submit("steer 070").text
+    w.run(1200)
+    since = w.log[n:]
+    assert [e.tick - t0 for e in since if e.kind == "ship.missed_stays"] == [103]
+    held = [e for e in since if e.kind == "helm.course_held"]
+    assert [(e.tick - t0, e.text) for e in held] == [
+        (
+            155,
+            "She is kept full and by on the starboard tack; ENE (70°) is held for her still, "
+            "and she is worn round for it when she has the way.",
+        )
+    ]
+    assert sum("Ready about" in e.text for e in since) == 1
+    assert [e.tick - t0 for e in since if e.kind == "ship.aback"] == [164]
+    given = [e for e in since if e.kind == "helm.course_given"]
+    assert len(given) == 1 and "is worn round for it" in given[0].text, [e.text for e in given]
+    assert 450 <= given[0].tick - t0 <= 570, given[0].tick - t0  # 508 s
+    wore = [e.tick - t0 for e in since if e.kind == "ship.wore"]
+    assert len(wore) == 1 and 920 <= wore[0] <= 1040, wore  # 979 s
+    assert "held_for_sail_last" not in w.ship.extra
+    assert w.ship.dyn.tack == "larboard" and _off(w, 70.0) <= 2.0 and _headway_kn(w) > 3.0, (
+        _head(w),
+        _headway_kn(w),
+    )
+
+
 def test_truth_7_821_b_a_tack_the_helm_gives_outright_that_misses_stays_is_left_as_it_was(
     sixty_four_by_the_wind,
 ):
     """The tie (the lead's ruling of 2026-12-04, on both gale trials over 27 seeds): the rule
-    above answers the tack a hold made later, and no other. The sixty-four by the wind with
-    her sail made, 2.8 kn: `steer 070` to the helm, across the wind's eye: "she is put about
-    for it" at the order, and she misses stays (103 s) and falls off (155 s). Nothing is held
+    above is for a ship the helm has held for her sail, and no other. The sixty-four by the
+    wind with her sail made, 2.8 kn, never held: `steer 070` to the helm, across the wind's
+    eye: "she is put about for it" at the order, and she misses stays (103 s) and falls off
+    (155 s). Nothing is held
     for her and nothing said of a wear: the helm steers her old head by compass, her course let
     go, as on the trunk; she is taken aback at 164 and 668 s and twenty-five minutes on makes
     1.2 kn on her old tack. It is the trunk's fault, left to the trunk: untied, the rule acted

@@ -429,8 +429,6 @@ class Judgement:
     helm_order: bool = False
     # a course across the eye held because her ordered sail is still making (package 133)
     for_sail: bool = False
-    # a manoeuvre given by the release of such a hold (`keep_course_pending`)
-    from_hold: bool = False
 
 
 def _side(x: float) -> str:
@@ -779,12 +777,15 @@ def carry_out(ship: Any, judged: Judgement) -> tuple[str, dict[str, Any]]:
             params["full_and_by"] = True
         if judged.helm_order:
             params[COURSE_HELM_ORDER] = True  # whose the course was (`course_manoeuvre_refused`)
-        if judged.from_hold:
-            # marked only on a hold's manoeuvre, so that a tack or a wear the helm gives
-            # outright carries the orders it carried before the package, to the word
-            params[COURSE_FROM_HOLD] = True
-            if judged.branch == "tack" and float(ship.dyn.u) <= HEADWAY_TO_HOLD_MS:
-                params[COURSE_NO_HEADWAY] = True
+        if (
+            judged.branch == "tack"
+            and ship.extra.get(HELD_FOR_SAIL_LAST)
+            and float(ship.dyn.u) <= HEADWAY_TO_HOLD_MS
+        ):
+            # marked only where `course_tack_missed` could act, so that a tack the helm gives
+            # a ship it has not held for her sail carries the orders it carried before the
+            # package, to the word
+            params[COURSE_NO_HEADWAY] = True
         try:
             _, text, data = verbs.manoeuvre_for_course(ship, judged.branch, params)
         except OrderError as exc:
@@ -812,10 +813,9 @@ PENDING_STAY_KN = 3.0
 
 # In a tack's or a wear's params beside its course: the course was a helm order's.
 COURSE_HELM_ORDER = "course_helm_order"
-# Beside them: the manoeuvre was given by the release of a course held for her sail
-# (`keep_course_pending`); and, of such a tack, she had no headway when it was given
-# (`HEADWAY_TO_HOLD_MS`). `course_tack_missed` asks both.
-COURSE_FROM_HOLD = "course_from_hold"
+# Beside them, of a tack the helm gives a ship whose last held course was held for her sail
+# (`HELD_FOR_SAIL_LAST`): she had no headway when it was given (`HEADWAY_TO_HOLD_MS`).
+# `course_tack_missed` asks it.
 COURSE_NO_HEADWAY = "course_no_headway"
 
 
@@ -867,6 +867,10 @@ PENDING_WEAR = "wear"
 # The mark, in a held course, that it is held because her ordered sail is still making (the
 # helm's own judgement of package 133, `_judge_course`), and not for want of way as before it.
 HELD_FOR_SAIL = "for_sail"
+# The mark, in `ship.extra`, that the last held course given her was one held for her sail:
+# set and let go as a held course is given (`keep_course_pending`), and asked when a tack of
+# the helm's misses stays (`course_tack_missed`).
+HELD_FOR_SAIL_LAST = "held_for_sail_last"
 # The mark, in a held course, that the line of its wait for a wreck's clearing has been said.
 WRECK_SAID = "wreck_said"
 # She has the way to wear, after a missed tack, when she has had headway over
@@ -892,12 +896,16 @@ def course_tack_missed(ship: Any, params: dict[str, Any]) -> None:
     masts, until her captain dips them: she is left as the trunk left her, on her old tack with
     her way).
 
-    Only for a tack given by the release of a course held for her sail (`COURSE_FROM_HOLD`),
-    and not one given her with no headway on (`COURSE_NO_HEADWAY`): the rule answers the tack
-    the hold made later, and no other. A tack the helm gives outright is left as the trunk
-    left it, its miss with it (the lead's ruling of 2026-12-04, on the two gale trials over
-    27 seeds: untied, it acted on the trunk's own missed tacks in the gale and made other
-    days of them, 72 and 88 times aback for 8 and 29)."""
+    Only on a ship whose last held course was one the helm held for her sail
+    (`HELD_FOR_SAIL_LAST`: carried fault 27's bracing has acted, the helm has held a course
+    for her sail and given it): the tack that hold gave, and the helm's tacks after it, until
+    a held course of another kind is given her (her wear after a miss, or a course held for
+    want of way), when the rule is spent until the next hold for her sail. And not a tack
+    given her with no headway on (`COURSE_NO_HEADWAY`). Everywhere else a missed tack of the
+    helm's is left as the trunk left it (the lead's ruling of 2026-12-04, on the two gale
+    trials over 27 seeds: untied, the rule acted on the trunk's own missed tacks in the gale
+    and made other days of them, 72 and 88 times aback for 8 and 29; in neither trial is a
+    course ever held for her sail)."""
     from freesail.evolutions.scripts import _lugs_all, has_whole_lateen
     from freesail.orders import handle
 
@@ -905,7 +913,7 @@ def course_tack_missed(ship: Any, params: dict[str, Any]) -> None:
     course_deg = params.get("course_deg")
     if not isinstance(extra, dict) or course_deg is None:
         return
-    if not params.get(COURSE_FROM_HOLD) or params.get(COURSE_NO_HEADWAY):
+    if not extra.get(HELD_FOR_SAIL_LAST) or params.get(COURSE_NO_HEADWAY):
         return
     if has_whole_lateen(ship) or _lugs_all(ship):
         return
@@ -1059,7 +1067,9 @@ def keep_course_pending(ship: Any, dt: float) -> None:
     course = math.radians(float(pending["course_deg"]))
     judged = judge_course(ship, course, helm_order=bool(pending["helm_order"]), stay_kn=stay_kn)
     if pending.get(HELD_FOR_SAIL):
-        judged = replace(judged, from_hold=True)  # (`course_tack_missed`)
+        extra[HELD_FOR_SAIL_LAST] = True  # (`course_tack_missed`)
+    else:
+        extra.pop(HELD_FOR_SAIL_LAST, None)
     try:
         if judged.branch == "helm":
             _, text, data = steer_degrees(ship, units.rad_to_deg(course))
