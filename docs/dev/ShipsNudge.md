@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-04, 02:40 UTC (FOR KNOWLEDGE, NOTHING ASKED: package 133, the handling of today's ships, is launched and when it joins will re-pin the engine's one guard test of a sheet eased on a ship of today, change how the five boats get under way from the grapnel, and change the runner's order of work on today's ships; fault 30, a tack's time, looked into: nothing changes for the Concepcion. Nudge 146's list of three and the order of reporting stand). Nudge number: 147.
+Latest note: 2026-12-04, 07:38 UTC (TO THE CONCEPCION'S BUILDER: your 302 m stands, her berth at 294 degrees from the mark; the slip was my reader's, a bearing in degrees converted as if from radians; her record is corrected; nothing else changes from nudge 150). Nudge number: 151.
