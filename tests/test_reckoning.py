@@ -2672,6 +2672,17 @@ def test_each_board_is_laid_down_by_itself(monkeypatch):
         w.submit("set plain sail")
         w.submit("steer N")
         w.run(1200)
+        # The account is brought up to this minute before it is set right, as the game's own
+        # orders that set it do (`set the reckoning`, the pilot's fix). Package 133 (carried
+        # fault 27; a reader's finding): set under the navigator's feet, as this was, it read
+        # out by her run since the last working on the same tick (1.38 miles), and the boards
+        # were then measured from there: 2.51 miles against 4.85 (0.52; "2.7 against 5.4" when
+        # this was written). The watch now braces her yards for her course (787 s), she is the
+        # faster on her first board (4.98 kn for 4.71), that run-on was 1.66 miles, and the
+        # same boards read 2.99 against 4.97 (0.6015), over the bound by the fixture's gap
+        # alone: from her first turn to the end the error grew the same, 1.08 miles, before
+        # the package and since. Brought up first, the account is right at the start (0.00).
+        nav.bring_up()
         nav.reckoning.set_position(w.position, w.clock.tick, sigma_nm=0.1)
         ordered = []
         for k in range(5):
@@ -2686,16 +2697,9 @@ def test_each_board_is_laid_down_by_itself(monkeypatch):
         assert any(tick < t <= tick + 3 * 60 for t in track), tick  # worked at the turn
     mean, _, mean_track = boards(99.0)  # the mean of her headings, as before
     assert len(track) >= len(mean_track) + 5
-    # Package 133 (carried fault 27; the bound moved by the lead's word of 2026-12-04, 0.65 for
-    # 0.6): 2.99 miles against 4.97 at this seed (0.60); before the watch braced her yards for
-    # her course, 2.51 against 4.85 (0.52; "2.7 against 5.4" when this was written). The
-    # difference arises before her first turn: the account is set right under the navigator's
-    # feet and reads out by her run since the last working on that same tick (1.38 miles
-    # before, 1.66 now), and braced for her course by her watch (787 s) she is the faster on
-    # that first board (4.98 kn for 4.71): 1.43 and 1.91 miles at the first turn. From the
-    # first turn to the end the error grows the same, 1.08 miles on both. Over ten seeds the
-    # ratio was 0.41 to 0.55 and is 0.49 to 0.64.
-    assert error < 0.65 * mean
+    # 1.30 miles against 3.78 at this seed (0.35) since package 133; before it, with the account
+    # brought up as it now is in `boards`, 1.11 against 3.69 (0.30). The bound is as it was.
+    assert error < 0.6 * mean
 
 
 def test_a_fix_by_marks_on_one_hand_leaves_an_honest_account_at_anchor_in_the_bay():
