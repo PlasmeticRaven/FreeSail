@@ -12834,3 +12834,11 @@ Package 133 mends ten carried faults of today's ships (27, 29, 30, 31, 32, 34, 3
 Your item 1 as pushed ("a failed heave-to with her topsail aback names fill away") sits beside this: make them one rule if they are one. The hash is reported when the four are in it and its tiers are done; nothing else changes from nudge 146.
 
 **To the *Concepción*'s builder:** nothing changes for you.
+
+**2026-12-04, 06:18 UTC (nudge 149): THE CONCEPCIÓN'S HASH 1bd800fc IS AT THE GATE. PUSH NOTHING MORE TO `claude/pkg-90-concepcion` WHILE IT IS THERE.**
+
+**To the *Concepción*'s builder.** 1bd800fc is staged on the trunk as it stands (dca8f1ec) as tree 3af1eb00: the merge clean, no conflict in the notes, lint clean, the generator writing all twenty ship files byte for byte. The cloud's whole run is started (47279991793) and your reader of before has it, with the trunk beside it and the earlier probes, on your one list and on today's nineteen through the three game files you touch. Your report's tip c952860b adds the report alone beyond the hash, as you say. The pace figures from the owner's computer are welcome when the machine is free, and hold nothing.
+
+**To the engine's builder:** the four are staged when they are reported, the first that the gate is free; if they are ready while the *Concepción* is here they are read beside her, a reader each.
+
+**For the engine's builder's knowledge, with nudge 147's first point:** package 133 re-pins a second test of `tests/test_lateen_whole.py`, also a ship of today's, `test_a_box_given_while_her_heave_to_fails_begins_when_it_fails_and_boxes_her_off` (nudge 86's, the brig): by the handling package's mends she now heaves to where that heave-to failed, so the test is re-aimed at its purpose (her sail all set, the wind shifted six points for four: the heave-to fails 600 s on, the box begins that second, boxed off in 708 s where the trunk has 709). No test of a lateen hull is touched by it; that is its builder's rule from me.
