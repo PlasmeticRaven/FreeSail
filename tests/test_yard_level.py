@@ -254,6 +254,18 @@ def _cut_moved(sail: dict, yard: dict, height_m: float) -> None:
     yard["height_m"] = height_m
 
 
+def _dipping(doc: dict) -> dict:
+    """The tartane probe's document with `dipping: true` on each of its whole lateens, as her two
+    files carry it, so that the game takes her for a whole lateen's hull as it takes her files
+    (`scripts.has_whole_lateen`; the lead's nudge 150; `tests/test_lateen_whole.py` marks its
+    probes so). Measured on the tree that marked her, every test of this file answers the same
+    marked or not."""
+    for s in doc["sails"]:
+        if s.get("class") == "lateen" and not s.get("cut_at_mast"):
+            s["dipping"] = True
+    return doc
+
+
 def test_a_square_yard_over_a_whole_lateen_counts_the_lateen_yard_below_it(tmp_path):
     """The tartane probe with her topsail yard on her pole main's head (its cut moved with it, its
     foot 10.2 m above the deck: 12.0 m before the lead's nudge 88, item 3, the centre above the
@@ -261,7 +273,7 @@ def test_a_square_yard_over_a_whole_lateen_counts_the_lateen_yard_below_it(tmp_p
     below at 10 m: a topsail (1), not a course, being set over the lateen, its foot clear above the
     lateen's yard. With a gaff sail in the lateen's place it is the mast's lowest braced yard, a
     course, as the rule has always read."""
-    doc = tartane_probe_doc()
+    doc = _dipping(tartane_probe_doc())
     yard = next(s for s in doc["spars"] if s["id"] == "topsail.yard")
     yard["on"] = "main.mast"
     _cut_moved(next(s for s in doc["sails"] if s["id"] == "topsail"), yard, 15.6)
@@ -286,7 +298,7 @@ def test_a_square_sail_whose_foot_comes_below_the_lateens_yard_is_the_course(tmp
     12.875 m, the feet 1.0, 10 and 10.25 m by the centre above the water set against the yard
     above the deck; by the deck those feet are 0.8 m lower, -0.8, 8.2 and 8.45 m, each a course."""
     for centre, level in ((8.75, 0), (13.25, 0), (13.375, 1)):
-        doc = tartane_probe_doc()
+        doc = _dipping(tartane_probe_doc())
         doc["hull"]["deck_height_m"] = 0.5
         yard = next(s for s in doc["spars"] if s["id"] == "topsail.yard")
         yard["on"], yard["height_m"] = "main.mast", 15.5
@@ -317,7 +329,7 @@ def _tartane_with_her_treou(
     lead's nudge 88, item 3), or `cuts` gives the topsail's and the tréou's centres; `flying`,
     the tréou set flying as her file sets it (its yard sent down with it, furled); and `deck_m`,
     her deck's height above the water, where not the cutter's."""
-    doc = tartane_probe_doc()
+    doc = _dipping(tartane_probe_doc())
     if deck_m is not None:
         doc["hull"]["deck_height_m"] = deck_m
     gone = {"main.topmast", "main.topgallant_mast"}
