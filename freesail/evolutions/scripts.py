@@ -8008,6 +8008,141 @@ def _brace_up_for_the_helm(ship: Ship, runner: Any, memo: dict[str, Any]) -> Non
     )
 
 
+# From rest a fore-and-after must pay off for her course when it lies more than this further from
+# the wind than her head does (two points: JUDGEMENT; within it she is steered to it as she
+# gathers way, as she was).
+PAY_OFF_FOR_COURSE_RAD = 2.0 * POINT
+
+
+def sail_order_to_pay_off(ship: Ship, ordered: Iterable[str] = ()) -> tuple[set[str], set[str]]:
+    """From rest, with a course steered that she must pay off to reach, a fore-and-after's sail
+    is made in the order the course wants (package 133, carried fault 29; the lead's ruling of
+    2026-12-04): her head sails first, and her after sail when she has paid off. Returns (the
+    head sails' ids, the after sail's ids), both empty where the rule does not hold: the
+    runner tries a waiting head sail's setting before any other sail's and holds the after
+    sail's until it lapses (`Runner._turn_order`, `_start_waiting`).
+
+    Before, plain sail went up in her file's order whatever the course: the two schooners from
+    rest, lying 292 with the wind at 003 and given south, had their foresail and mainsail set
+    before a head sail, rounded up under them with no way, and in two gusty seeds of six never
+    bore away. A fore-and-after is cast by her head sails with her after sail kept off her till
+    she has paid off (Luce 1884, ch. XXXIV, "Sloops": the jib sheet to windward; ch. XXII, pp.
+    382-383: the spanker set when she has fallen off; and the game's own getting under way,
+    which eases her main sheet till she has cast).
+
+    It holds only: for a fore-and-after (yards on fewer than two masts) that is no lugger and
+    has no whole lateen; with under a knot of way (`GETTING_UNDER_WAY_KN`); the helm steering
+    a course, or one held for her till she has way; that course more than two points further
+    from the wind than her head (`PAY_OFF_FOR_COURSE_RAD`); and a head sail of hers set, being
+    set or waiting to be. Where she must come up to her course, or has way, nothing is
+    changed."""
+    none: tuple[set[str], set[str]] = (set(), set())
+    if len(_masts_with_yards(ship)) >= 2 or _lugs_all(ship) or has_whole_lateen(ship):
+        return none
+    dyn = ship.dyn
+    if dyn.u >= units.knots_to_ms(GETTING_UNDER_WAY_KN):
+        return none  # headway: a ship driven astern has no way on her to steer by
+    from freesail.orders.prompt import world_of  # local import: the orders read the scripts
+
+    wind = getattr(world_of(ship), "wind", None)
+    if wind is None:
+        return none
+    pending = ship.extra.get("course_pending")
+    if dyn.helm_mode is HelmMode.HEADING:
+        course = float(dyn.target_heading)
+    elif isinstance(pending, dict) and pending.get("course_deg") is not None:
+        course = math.radians(float(pending["course_deg"]))
+    else:
+        return none
+    wind_from = float(wind.direction_from)
+    off_head = abs(units.wrap_pi(dyn.heading - wind_from))
+    off_course = abs(units.wrap_pi(course - wind_from))
+    if off_course - off_head <= PAY_OFF_FOR_COURSE_RAD:
+        return none
+    heads = {sl.id for sl in _head_sails_all(ship) if sl.state is not SailState.UNBENT}
+    runner = ship.extra.get("evolutions")
+    in_hand = {
+        inst.subject_id
+        for inst in getattr(runner, "instances", None) or ()
+        if inst.evo.verb == "set"
+    }
+    in_hand |= set(ordered)  # the sails of the order now being given (`verbs._sail_evolution`)
+    if not any(ship.sails[sid].is_set or sid in in_hand for sid in heads):
+        return none
+    mains = _boom_mainsails(ship)
+    after = {min(mains, key=lambda sl: sl.x_m).id} if mains else set()
+    return heads, after - heads
+
+
+# Getting under way, the watch braces her yards for the course when a lower yard stands more than
+# this from where the course's wind wants it (a point: JUDGEMENT, the figure of
+# `BRACE_FOR_HELM_RAD`), and counts her as getting under way while she has less than this of way
+# (a knot: the lead's ruling of 2026-12-04 on carried fault 27, the figure `gathering_way` uses).
+BRACE_FOR_COURSE_RAD = POINT
+GETTING_UNDER_WAY_KN = 1.0
+
+
+def brace_for_the_course(ship: Ship, runner: Any) -> None:
+    """A square sail is set while the helm steers a course: getting under way, the watch braces
+    her yards for that course (package 133, carried fault 27; the lead's ruling of 2026-12-04).
+    Called by the runner as a square sail's setting ends, so that the hands that set it are the
+    hands free for the braces, and the braces are given them before the next sail (`Runner.
+    _turn_order`).
+
+    Before, nothing braced her yards for a course steered by compass: they stood square as they
+    were rigged, `set plain sail` and `steer` left them so, and the merchant brig from rest with
+    the wind abeam of her course lay 16 degrees off it twenty minutes on, her sails lifting and
+    aback by turns ("the yards are not trimmed for this course"), until `trim sails` was given.
+    Luce 1884, ch. XXII, "To get under way and stand out on a wind", pp. 381-382: the braces
+    are tended as the topsails are hoisted, the yards braced for the cast and the course, "trim
+    the yards and stand out to sea, making sail as required"; Lever (1827 printing), "Casting",
+    p. 110.
+
+    Only getting under way: while no order has braced her yards since they stood square, or
+    she has under a knot of way (`GETTING_UNDER_WAY_KN`). A ship under way with her yards
+    braced by an order is her captain's to trim, as she was. Not kept full and by (the helm
+    braces up for itself, `_brace_up_for_the_helm`); not with a manoeuvre, a getting under way
+    or a brace in hand or waiting; not lying to, at anchor or aground; and never a hull with a
+    whole lateen. Done where a lower yard stands more than a point from the course's trim."""
+    from freesail.orders import verbs  # local import: the orders read the scripts
+
+    dyn = ship.dyn
+    if dyn.helm_mode is not HelmMode.HEADING or has_whole_lateen(ship):
+        return
+    if "hove_to" in ship.extra or ship.extra.get("aground"):
+        return
+    tackle = ship.extra.get("ground_tackle")
+    if tackle is not None and any(a.down for a in tackle.anchors):
+        return
+    for inst in getattr(runner, "instances", None) or ():
+        if inst.evo.id in HELM_MANOEUVRES or inst.evo.id in ("box_off", "brace", "get_under_way"):
+            return
+    yards = working_yards(ship)
+    square_as_rigged = all(y.brace_angle == 0.0 for y in yards)
+    if not square_as_rigged and dyn.speed >= units.knots_to_ms(GETTING_UNDER_WAY_KN):
+        return
+    if dyn.apparent_wind_speed < 0.5:
+        return
+    wanted = verbs.yards_wanted_for_the_course(ship)
+    if not wanted or all(
+        abs(angle - ship.spars[yid].brace_angle) <= BRACE_FOR_COURSE_RAD
+        for yid, angle in wanted.items()
+    ):
+        return
+    try:
+        _, text, _ = verbs.trim_yards_for_the_course(ship)
+    except OrderError:
+        return  # nothing of hers to brace, or every yard refused: the watch says nothing
+    ship.note(
+        "notable",
+        "helm.brace_for_course",
+        f"Sail is made and she is steered {units.format_heading(dyn.target_heading)}: the "
+        f"watch braces her yards for the course. {text}",
+        ship.name,
+        {"course_deg": round(units.rad_to_deg(dyn.target_heading), 1)},
+    )
+
+
 def _topsails_on(ship: Ship, yards: list[Spar]) -> list:
     """The topsails among a mast's yards: square sails on yards of the topsail's level
     (`Ship.yard_level` 1; package 90, A5)."""

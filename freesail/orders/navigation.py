@@ -46,7 +46,7 @@ from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from freesail import units
@@ -330,6 +330,9 @@ STAY_MIN_KN = 2.0
 # wind's wake (a knot: under that she is drifting, and a wear would not come round); and
 # a ship that must cross the wind's eye without way to stay is worn with no less.
 WEAR_FOR_IT_MIN_MS = 0.5
+# Under this much way she is "from rest" for a course too near the wind (`judge_course`): a knot,
+# the lead's ruling of 2026-12-04 on carried fault 27.
+FROM_REST_KN = 1.0
 # A turn by the stern of eight points or less keeps the wind abaft the beam at both ends,
 # where a square sail fills however its yard is braced: running, the wind brought from one
 # quarter to the other, it is the helm's, the trim following (the St Mary's pilot's
@@ -473,6 +476,22 @@ def judge_course(
     points: bool = False,
     stay_kn: float = STAY_MIN_KN,
 ) -> Judgement:
+    """`_judge_course`, a tack's or a wear's judgement carrying whose order the course was, so
+    that the course can be held again if the manoeuvre is refused when its turn comes
+    (`course_manoeuvre_refused`; package 133, carried fault 29)."""
+    judged = _judge_course(ship, course, helm_order, points, stay_kn)
+    if judged.branch in COURSE_MANOEUVRES and judged.helm_order != helm_order:
+        return replace(judged, helm_order=helm_order)
+    return judged
+
+
+def _judge_course(
+    ship: Any,
+    course: float,
+    helm_order: bool,
+    points: bool = False,
+    stay_kn: float = STAY_MIN_KN,
+) -> Judgement:
     """The one judgement of a course (radians true) against her head and the wind.
 
     `helm_order` is true for the helm's own orders (`steer`, the points orders), false for
@@ -541,7 +560,13 @@ def judge_course(
     own = _side(units.wrap_pi(now - wind_from))
     crossing = _crosses(now, course, wind_from)
     if crossing is None:
-        if laid or helm_order:
+        # from rest a course nearer the wind than she will lie is not steered for, whoever
+        # gave it: she is kept full and by on her tack, as a course shaped too near the wind
+        # is under way (package 133, carried fault 27; the lead's ruling of 2026-12-04: steered
+        # for with no way on, her yards braced sharp up toward a course she cannot lie, the
+        # corvette and the brig went astern and never laid it). Under way a helm order is the
+        # helm's, as it was.
+        if laid or (helm_order and speed >= units.knots_to_ms(FROM_REST_KN)):
             return Judgement("helm", course)
         # a course too near the wind on the tack she is on: kept full and by on her tack
         words = (
@@ -686,6 +711,8 @@ def carry_out(ship: Any, judged: Judgement) -> tuple[str, dict[str, Any]]:
         params: dict[str, Any] = {"course_deg": round(units.rad_to_deg(judged.course), 3)}
         if judged.full_and_by:
             params["full_and_by"] = True
+        if judged.helm_order:
+            params[COURSE_HELM_ORDER] = True  # whose the course was (`course_manoeuvre_refused`)
         try:
             _, text, data = verbs.manoeuvre_for_course(ship, judged.branch, params)
         except OrderError as exc:
@@ -709,6 +736,52 @@ STAY_WAIT_S = 180.0
 # the frigate missed stays in the test of it (`tests/test_ships.py`), her way not yet her
 # own. Under it after `STAY_WAIT_S`, she is worn. Judgement.
 PENDING_STAY_KN = 3.0
+
+
+# In a tack's or a wear's params beside its course: the course was a helm order's.
+COURSE_HELM_ORDER = "course_helm_order"
+
+
+def course_manoeuvre_refused(ship: Any, params: dict[str, Any]) -> None:
+    """A tack or a wear ordered for a course waited its turn behind other work and was refused
+    when the turn came (she had lost the way for it): the course is held for her again, as it
+    was before the manoeuvre was ordered, and she is judged for it again when she has way
+    (`keep_course_pending`). Package 133, carried fault 29 (the lead's ruling of 2026-12-04:
+    the order stands). Before, the held course was let go at the moment the manoeuvre was
+    ordered, and a manoeuvre refused at its turn left her kept full and by for good, "Steady,
+    full and by", the course never steered. Called by the runner (`Runner._start_waiting`).
+    Nothing is held where another course is held already, at anchor or aground, or the course
+    was to be kept full and by on a tack (no course of the compass to hold)."""
+    extra = getattr(ship, "extra", None)
+    course_deg = params.get("course_deg")
+    if not isinstance(extra, dict) or course_deg is None or COURSE_PENDING in extra:
+        return
+    if params.get("full_and_by"):
+        return
+    tackle = extra.get("ground_tackle")
+    if extra.get("aground") or (tackle is not None and tackle.at_anchor()):
+        return
+    from freesail.orders.prompt import world_of
+
+    wind = getattr(world_of(ship), "wind", None)
+    course = math.radians(float(course_deg))
+    crossing = None
+    if wind is not None:
+        crossing = _crosses(float(ship.dyn.heading), course, float(wind.direction_from))
+    extra[COURSE_PENDING] = {
+        "course_deg": float(course_deg),
+        "helm_order": bool(params.get(COURSE_HELM_ORDER)),
+        "crossing": crossing or "wake",
+        "waited_s": 0.0,
+    }
+    ship.note(
+        "notable",
+        "helm.course_held",
+        f"{units.format_heading(course)} is held for her still: she is brought to it when she "
+        "has the way.",
+        ship.name,
+        {"course_deg": float(course_deg)},
+    )
 
 
 def keep_course_pending(ship: Any, dt: float) -> None:
