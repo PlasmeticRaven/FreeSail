@@ -42543,3 +42543,75 @@ b830cb46 joined the trunk at 8f415f97 on the lead's ruling, with this list owed 
 - `test_hove_to_in_her_air_and_the_wind_risen_she_forereaches_and_is_hove_to_no_longer`;
 - `test_said_hove_to_at_her_near_point_she_is_kept_so_lying_to_a_point_inside_it`.
 - The pins before them stand as they were: the lee-helmed probe worn, the xebec forereaching, the probe in irons filled away and its cast given up, and today's `fill away` refused.
+
+## Package 90, the Purísima Concepción: A9, her file, her tuning and the pins she moves (2026-11-28)
+
+Her builder (Plan-Package90.md §6 row A9, §8.0 steps 2 to 5, §8.5; Design-Ship-PurisimaConcepcion.md, Con-D). Measured on the cloud's container, seed 7, the wind from the north, no gusts, by the truths' own helpers (`tests/test_known_truths.py`: `close_hauled_on_starboard`, `until`, `under_plain_sail`, `reading`; the 74's `_truth_17_form`), on her file with each figure changed in a scratch copy.
+
+**A9 (three gun decks) moves no pin.** It is keyed on broadside guns on a `middle` deck, which no file but hers carries. `crew/quarters.py`'s `_rob_order` ranks a two-decker's lower deck 3 where it was 2 (the ranks 0, 1 and 3 keep the old order crew for crew: `tests/test_three_decks.py` holds it against the old function at four heels on the 74 and the 64). Proved besides, before and after, on all nineteen committed files at 93cf624c and at A9: their beat to quarters, their robbing order and words at five heels, the gunnery words of 26 phrases and nine fire orders, and a passage at quarters with a tack, every line the same.
+
+**Her two tuned figures, old beside new** (Con-D §2 and §9: her helm's lead and her rudder tuned "to a tack no quicker than the 74's and inside Luce's five to ten minutes"; her brief):
+
+| figure | old (her design's start) | new | why |
+|---|---|---|---|
+| `clr_x_m` | 5.7 (the 74's lead over her length) | **6.3** | the most weather helm that keeps truth 17's form getting under way by a margin, as the 74's 4.8 was chosen: 62.9 deg off at the nearest, settled in 391 s (the 74's 59.6 and 451); her helm then near the 74's (below); at 7.0 m and over she is taken aback from rest |
+| `rudder.max_angle_deg` | 35 (the 74's) | **25** | at 35 she stays from truth 10's three headings in 210, 206 and 223 s against the 74's 237, 243 and 258; at 25 in 258, 276 and 293, each slower than the 74's; at 22 and 20 she misses stays from 295 deg, and at 23 in 12 kn (JUDGEMENT, tuned; the 74's rate, 3 deg/s, kept) |
+
+Her helm in truth 6's and 17's forms, 15 kn, against the 74's as filed (weather helm positive, degrees): on the beam +0.13 at 5.7, +0.33 at 6.0, **+0.53 at 6.3**, +0.73 at 6.6, +0.98 at 7.0 (the 74's +0.39); six points off −1.46, −1.08, **−0.70**, −0.34, +0.15 (−0.97); seven points −0.20, +0.05, **+0.30**, +0.55, +0.87 (+0.16); ten points +0.57, +0.69, **+0.82**, +0.94, +1.10 (+0.79); headsails in +1.84, +2.03, **+2.23**, +2.42, +2.67 (+2.32); her mizen course in −0.83, −0.62, **−0.41**, −0.20, +0.07 (−0.83). Truth 17's form, nearest the wind and settled: 64.4 deg and 351 s, 63.0 and 363, **62.9 and 391**, 62.3 and 421; aback at 7.0, 7.5, 7.7 and 8.0.
+
+The sweep, tacks from 290, 292.5 and 295 deg (s), her rudder's rate 3 deg/s unless said:
+
+| `clr_x_m` | angle | tacks (s) |
+|---|---|---|
+| 5.7 | 35 | 210, 206, 223 |
+| 4.0 | 35 | 204, 204, 214 |
+| 7.0 | 35 | 230, 229, 257 (aback getting under way) |
+| 7.5 | 35 | 294, 296, 321 (aback) |
+| 7.7 | 35 | 304, 306, 335 (aback) |
+| 8.0 | 35 | 319, 323, 364 (aback) |
+| 5.7 | 35, at 2.0 and 1.5 deg/s | 214, 208, 225; 217, 212, 229 |
+| 5.7 | 30 | 219, 231, 249 |
+| 5.7 | 25 | 252, 268, 282 |
+| 5.7 | 22 | 285, 299, missed stays |
+| 5.7 | 20 | 310, 322, missed stays |
+| 6.0 | 25 | 254, 271, 287 |
+| **6.3** | **25** | **258, 276, 293** |
+| 6.3 | 23 | 278, 297, 308 (misses stays in 12 kn) |
+| 6.6 | 25 | 262, 281, 305 |
+
+Across the winds from 292.5 deg at 6.3 and 25 (the 74 beside): 8 kn missed stays at 2.7 kn in (the 74 the same, at 2.6), 12 kn 349 s (220), 15 kn 276 (243), 20 kn 266 (312), 25 kn 280 (265); her wear 503 s (499); hove to under 1.31 kn, 55.3 to 63.6 deg off (1.18 kn, 56.5 to 63.4). **Luce's five to ten minutes is not reached** by any setting that keeps her from being taken aback getting under way: the band is the lead's. The cause is the engine's: its tack does not slow with a ship's size or mass (Con-D §9, §19), and her rudder, 13.3 m2 against the 74's 9.82, turns her quicker; her mass, 4,440 t, does not slow her, as Con-D §9 measured on 4,200 and 5,167 t.
+
+**Her GM is her design's 1.5 m (JUDGEMENT), not moved:** close-hauled in 15 kn she heels 3.1 deg against the 74's 3.6, her design's "no more than the 74" (Con-D §2).
+
+**Her bill by fit** (Con-D §6.3; the 64's and the razee's road): her default fit's bill leaves her 15 trimmers (her 571 seamen less 552 at one side's guns and four at the wheel; the 74's share of her seamen would be 75) and keeps her 225 soldiers in their division. The 1809 fit takes its own `marines` (197, its six-and-two 48-pounder and six 24-pounder obuses taking 28 soldiers first) and `trimmers` (13). Before it, measured: in 1809 four crews stood unmanned (the upper deck's Nos. 15 and 16, the middle deck's No. 16 and the poop's No. 3) and her obuses had no soldier.
+
+**The pins her file moves, each a guard that counts the ship files or the description rows, old beside new:**
+- `tests/test_schooner_mast.py`: the guard reads twenty files (old nineteen), its name with it.
+- `tests/test_profile.py`, `MODULE_FILES`: `ships.concepcion` writes `three-decker.yaml` (old: none, a stub); `tests/test_probes_90.py`, `FILLED`: `("diana", "concepcion")` (old: the Diana's alone).
+- `tests/test_magazine.py`: the foreign calibres, her long 36 and her 48-pounder obús beside the Diana's three (old: the three).
+- `tests/test_neufchatel.py`: her row of `ROLE_BY_INTENT`, a King's ship's at every intent's kind as the 74's, and her file's first role (old: no row).
+- `tests/test_diana.py`, the doubled-article guard over every file: twenty files (old nineteen).
+- `tests/test_lee_ports.py`, truth 7-190's table by file: her row, her midship lower port shut at 11.33 deg with six of her lee lower tier within the next degree, the same a roll sooner; and truth 7-190's count of armed files, eleven (old ten).
+- `tests/test_known_truths.py`, truth 7-700: her muster after package 119's rule, 398 and 398 at both seeds (old: the Diana's alone made after it).
+No figure of another ship moved: each table's other rows read as before.
+
+**A9's mend with her file (the lead's reader, nudge 94): no pin moves.** On a file with guns on a middle deck and not on all three gun decks, "the main deck" is now refused naming the gun decks the file gives, and the beat says a line a deck wherever the crews stand on two gun decks or more. Old beside new, on stage 0's probe with its lower deck's guns taken away: 'She has three gun decks, the middle deck and the upper deck, and 'the main deck' names none of them: ...' and no deck's line, against 'She has guns on two gun decks, the middle deck and the upper deck, and 'the main deck' names neither of them: ...' and the middle and upper decks' lines. With its middle deck's guns alone, 'She has three gun decks, the middle deck, and ...' against 'She has guns on one gun deck, the middle deck, and 'the main deck' does not name it: ...'. Her own file's words, and every committed file's, are as they were (`tests/test_three_decks.py`, its two new cases).
+
+**The lead's rulings of nudge 97: her rows in the tables over every file, and the words that name no description.** Each is read off her file as committed, old beside new; no figure of another ship moves.
+- **The viewer's `tests/test_view_geometry.py`** (ruling 1: her rows, as the *Diana*'s): `CONCEPCION` named; `BOWSPRIT_DRAWN` her (1.177, 31.40), her heel on her stem head 7.68 m up at x +31.05 (old: no row); `TIERS_IN_THE_SIDE` her five, lower, middle, upper, quarterdeck and forecastle (old: no row); `CHORD_OFF_THE_SIDE_M` her 0.273, at her lower tier's after end beside the closure to her stern, before the viewer's mend there (old: no row); `LINES_ON_THE_RAIL` hers the 74's (old: no row); `STEM_TACKED` hers none, cut from her file's corners as the 74's (old: no row); `NO_BOOM` the lugger, the bilander and hers, her mizen course boomless (old: the two); the galleries cut, the frigate's, the 74's and hers, her lower two tiers at their feet to her stern's line (old: the two); the bulkheads' ends, hers the 74's three (old: no row). Six of her cases wait on the viewer's mends: the two drawing rules ruled the viewer's, and a third found filing her rows, her mizzen yards' braces ended on her own upright mizzen mast (`mastAftOf`), where `LINES_ON_THE_RAIL` holds her the 74's drawing. **Since the viewer's three mends (nudge 103) all her cases pass**, her chord the same 0.273 m on the mended tree. My slip, said plainly: her row of `CHORD_OFF_THE_SIDE_M` was committed at `1327668` as a placeholder, 9.999, unread while the band's corner failed first; it is set to the measured 0.273 with the merge of the mends.
+- **The ranges audit's known list, `tools/range/audit-known.yaml`** (ruling 2): her entry `v-fit-ahead:three-decker:concepcion 1797`, 1792-1796, in the *Diana*'s form (old: no entry). With it the counts her file moves, as the *Diana*'s did (`4dec517`): the ceiling of `u-ships` 19 to 20, her file the twentieth; of `x-words:ship-words` 18 to 19, her era notes dating her building, her rebuilding and her fits; `tests/test_range_audit.py`'s data-owned entries 29 to 30; truth 7-590's mechanical findings 61 to 62.
+- **"a first rate"** (ruling 3, (a)): her design's words (Con-D §8.2) name her description, so four tests take another example that names none: `tests/test_ships.py`'s two, "a bomb vessel" and "bomb vessel" (old: "a first rate" and "first rate"); `tests/test_world_orders.py`'s, 'ship: a bomb vessel "Thunder" of Britain ...' (old: 'ship: a first rate "Victory" ...'); `tests/test_bellerophon.py`'s words of another rate, "a second rate" (old: "a first rate"), with `description_key("a first rate") == "three-decker"` held beside it, as in the first of `test_ships.py`'s.
+- **`tests/test_yard_level.py`, `COMMITTED_YARD_LEVELS`** (ruling 4): her fourteen yards, the 74's at the 74's levels (old: no row), and the table's yards 103 to 117.
+- **The four older count tables** (ruling 4): `tests/test_bill_by_fit.py`'s `FIT_TRIMMERS` her 1809 fit's own (old: the razee's alone); `tests/test_bill_marines_and_flag.py`'s `FIT_MARINES` her 1809 fit's 197 (old: the 64's and the razee's) and `KEYED_FILES` her file, her bill keeping her 225 soldiers (old: the 74's, the 64's and the razee's); `tests/test_bellerophon.py`'s `NUMBERED_BY_DECK` her file (old: the 74 and the 64).
+- **Her notes** (ruling 5): `clr_x_m` and the rudder's greatest angle are declared tuned figures with what failed before them (at 5.7 m her helm under the 74's; at 35 deg her tack quicker than the 74's), and her rudder's note says her tack's gap from Luce's band in a line, accepted as she is. Her file moves in those two notes alone.
+- **Her truth 7-736's tack at quarters** (ruling 7): a new case, measured at seed 7 from 292.5 deg in 15 kn: cleared 276 s; at quarters under `sail before guns` 158 hands lent, from her upper deck's Nos. 2 to 16, her quarterdeck's and her forecastle's crews, none of her middle or lower deck's, 276 s; under `guns before sail` short, 240 of 398, 452 s. No pin moves for it.
+
+**A count that grows by her file, from the trunk since nudge 97:** `tests/test_the_ship_herself.py`'s `test_every_committed_ships_class_words_read_as_her_class` (carried fault 24, nudge 84) counts the committed ships' class words, 14 to 15 with hers, "a three-decker of 112 guns of the Spanish navy, the first rate of her class as rebuilt, ship-rigged", which keeps every one of its rules (an article at her head, no word made small, no article before a possessive, none doubled).
+
+**A count that grows by her file, from the engine's served step (the package's branch merged at 0f0fdf3, the trunk at 5cf9d3a5):** `tests/test_yard_level.py`'s `test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of_todays_files_does` counts the committed files and the four probes it reads, 23 to 24 with hers; none of her sails stands apart (`scripts.stands_apart`, measured on her file), so no order of hers is touched by the rule. The viewer's V3 and V4 cases over every file read hers and pass, none of them a count; `tests/test_downloads.py` (package 130) passes with her file.
+
+**The lead's reader's four (nudge 126), on her file:**
+- **Her helm as tuned held by a truth:** `tests/test_concepcion.py::test_her_helm_as_tuned_holds_truths_6_and_17`, in the 74's form and bands, marked slow as the 74's twin is (about 24 s). At her 6.3 m: 0.53 deg of weather helm on the beam, 2.23 with the headsails in, 0.41 of lee helm with the mizzen course in, 0.30 and 0.82 at seven and ten points, 0.70 of lee helm at six; from rest not aback, 62.9 deg at the nearest, settled in 391 s (63.0 and 384 in 15.5 kn). A metre either way fails it, measured on scratch copies: at 5.3 m 0.15 deg of lee helm on the beam; at 7.3 m taken aback from rest, 28.7 deg, 1.50 kn of sternway, never settling, and 1.17 deg of weather helm on the beam. No pin moves.
+- **Her class words**, her era note's first clause: "a three-decker of 112 guns of the Spanish navy, a first rate, one of the two of her class as rebuilt at Cádiz, ship-rigged" (old: "... the first rate of her class as rebuilt, ship-rigged", read as the first ship of a class). `test_her_reading_names_her_class_with_one_article` old beside new; the class words' count stays fifteen. Her file moves in that note alone.
+- **The citation of the 1788 regulation:** "Winfield et al. 2023, p. 1446 and the two pages following" in her soldiers' note, where it stood "p. 1446" bare; the page confirmed by the coordinating session against the owner's copy. Her file moves in that note alone.
+- **The primer's chapter 28:** her row in the list and her section, `docs/primer/28-the-ships.md`; the chapter's opening names the three-decker among the ships it adds.
