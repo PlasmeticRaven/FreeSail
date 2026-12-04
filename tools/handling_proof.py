@@ -20,6 +20,11 @@ The suites:
     boats       the five boats brought up to a grapnel in Carrick Road and got under way again.
     words       the gun deck's words on every ship at quarters, `trim sails` at the first tick,
                 the far hail, and places on the land.
+    braced      a ship under way whose yards an order has braced (`brace sharp up` given first
+                and alone, then her topsails, a quarter of an hour by the wind), given `set plain
+                sail` and a new course with the wind abeam: the frigate, the brig, the 74 and
+                the two schooners in 15 kn. The watch's bracing for a course is for yards no
+                order has braced; these are her captain's to trim, as they were.
     scenarios   every scenario under data/scenarios (the trials among them, which are games left to
                 the game's own captain) begun as it begins and run an hour (`--seconds`).
 
@@ -305,6 +310,30 @@ def orders_suite(g: Game) -> list[tuple[str, object]]:
     return runs
 
 
+BRACED_SHIPS = ("frigate-36", "brig", "seventy-four", "privateer-schooner", "topsail-schooner")
+
+
+def braced_suite(g: Game) -> list[tuple[str, object]]:
+    def go_for(ship):
+        def go():
+            w = g.sea(ship, 292.5, 15.0, speed=5.0)
+            w.submit("brace sharp up on the starboard tack")
+            w.run(240)
+            w.submit("set topsails")
+            w.run(900)
+            w.submit("set plain sail")
+            w.submit("steer 270")
+            w.run(1500)
+            return record(g, w)
+
+        return go
+
+    return [
+        (f"{ship}-braced-by-order-then-plain-sail-and-a-course", go_for(ship))
+        for ship in BRACED_SHIPS
+    ]
+
+
 def gusts_suite(g: Game) -> list[tuple[str, object]]:
     runs: list[tuple[str, object]] = []
     default = g.Scenario()
@@ -462,6 +491,7 @@ def run(args: argparse.Namespace) -> int:
         runs = {
             "orders": orders_suite,
             "gusts": gusts_suite,
+            "braced": braced_suite,
             "boats": boats_suite,
             "words": words_suite,
         }[args.suite](g)
@@ -528,7 +558,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run a suite on a tree")
-    r.add_argument("suite", choices=("orders", "gusts", "boats", "words", "scenarios"))
+    r.add_argument("suite", choices=("orders", "gusts", "braced", "boats", "words", "scenarios"))
     r.add_argument("--root", default=str(HERE), help="the tree of the game to run")
     r.add_argument("--out", required=True)
     r.add_argument("--shard", default="", help="i/n: every n-th run, the i-th of them")
