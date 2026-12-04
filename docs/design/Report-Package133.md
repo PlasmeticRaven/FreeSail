@@ -8,7 +8,7 @@ Every run here is on Python 3.11.18 (a virtual environment made from `/usr/bin/p
 
 The faults were reproduced and traced by the builder (34, 39, 43) and by five investigators working apart from one another in scratch copies, each of whom changed nothing in the repository (27 and 29; 30; 32 and 37; 42; 31). Where a mend was tried, it was tried in a copy of the game and is not yet built.
 
-**In short.** None of the ten has its cause in a physics equation. Three share one cause (the second half of 27, the mechanism of 29, and 31's queued tack: the runner gives hands to waiting work in the order it was ordered, so the helm's own braces, box off, wear and tack wait behind every sail of `set plain sail`). Two are not what their entries say: 37 is not about the moment of the trim (the tack ends braced sharp up, and `trim sails` braces the upper yards in, at any moment, by package 37p's design), and 30's time that does not grow is the hands' time at the braces, not the ship's swing. One entry's figure has no source in the repository (30: "five to ten minutes" for a first-rate).
+**In short.** None of the ten has its cause in a physics equation. Three share one cause (the second half of 27, the mechanism of 29, and 31's queued tack: the runner gives hands to waiting work in the order it was ordered, so the braces wait behind every sail of `set plain sail`, and the helm's box off, wear and tack and the player's tack wait behind the braces). Two are not what their entries say: 37 is not about the moment of the trim (the tack ends braced sharp up, and `trim sails` braces the upper yards in, at any moment, by package 37p's design), and 30's time that does not grow is the hands' time at the braces, not the ship's swing. One entry's figure has no source in the repository (30: "five to ten minutes" for a first-rate).
 
 ### 27. From rest, `set plain sail` and a course alone leave her yards unbraced
 
@@ -167,7 +167,38 @@ I recommend 37a. Fault 36 is untouched by any of them: in all eighteen runs `tac
 
 ### 31. Three small lines of a kept jib and `lie a-try`, and the runner's queued tack
 
-(Awaiting the investigator's measures; written into the report sent to the lead.)
+**All four reproduced** (package 125's reader's own harness is not in this checkout; the case was rebuilt from the world of `tests/test_captains.py`'s kept-jib tests: a player's ship at 48.5 N 7.5 W, the wind north with the default gusts and rising 12 kn in the hour, settled close-hauled, `shorten sail` answered "The jib is left on her").
+
+The razee in 28 kn, seed 11, `lie a-try` and `box her off` given 60 and 65 s after `shorten sail`:
+
+| Tick | Line |
+|---|---|
+| 906 | 'Lie a-try' will follow 'take in the fore topgallant', which the hands are still at. |
+| 1,017 | Jib stretched drum-tight; it will not stand much more: take in the jib. (the dire line) |
+| 1,018 | 'Take in the jib' will follow 'lie a-try', which the hands are still at. **(a)** |
+| 1,018 | The jib is to be taken in before it goes: she will gripe without it. |
+| 1,586 | Jib straining at the bolt-ropes: take in the jib. **(b)** |
+| 1,617 | Took in the foresail, the fore topsail, the mainsail, the mizzen topsail, the jib and the spanker. |
+| 1,690 | Lying a-try under the main topsail and the staysails, helm a-lee. Belayed boxing off: she is hove to. |
+| 1,690 | The jib is in the gear; there is nothing to take in. **(c)** |
+
+The jib stands 600 s past its dire line (673 s to the last line: the entry's "some twelve minutes"), at up to 1.66 of its rating, and is not lost. `box her off` has no part in it: without it the log is the same less the box's two lines. The brig in 35 kn, seed 7, shows (b) and (c) the same with `lie a-try` already begun (186 s past the dire line). The frigate's kept jib in 25 kn never reaches its dire line.
+
+**(d)** `set plain sail`, `brace sharp up on the starboard tack`, then `tack ship`, 12 kn: the merchant brig at 300 s is answered "'Tack ship' will follow 'brace the fore yard', which the hands are still at."; her six hands set the sails one by one, the fore yard is braced at 3,176 s, and the tack has not begun 2,400 s after the order. Under the truths' settle the same (no "helm's a-lee" in 2,400 s; she lies 70° off at 1.3 kn); the bilander's begins 2,378 s after the order, behind "trim the mainsail" (her settee's sheet). The brig waits 321 to 501 s behind braces in hand. Settled with her sail set, every one tacks at once.
+
+**Cause.**
+- (a) `LieATryScript` holds every sail it will hand, the jib among them, from the moment it is ordered (`evolutions/scripts.py`, `holds`), and hands them all together at the end of its hand phase. The hands' own take-in (`orders/storm.py`, `see_kept_jibs_through`) asks only whether work is on the jib by name (`_work_on`), finds none, is ordered, and waits behind `lie a-try`.
+- (b) The advice is put on by the strain's own warning, **in `freesail/physics/strain.py`** (`_warn`: a kept jib's line ends ": take in the jib."), which reads the mark that she is kept and not whether a take-in is given. Physics is not changed: the mend is where the line is logged (`World.tick`).
+- (c) "The jib is in the gear; there is nothing to take in." is the take-in's own precondition (`data/evolutions/take_in_jibheaded.yaml`), said by `Runner._done_already` when the queued take-in's turn comes.
+- (d) **It is not the sails that keep the tack back** (truth 19 holds: a tack belays sail being set). It is the braces of its own yards, ordered earlier (`brace sharp up`, `trim sails`) and still waiting for hands behind the sails; work waits behind anything earlier that holds a part of its (`Runner.start`, `_start_waiting`), waiting or begun. **This is 27's second cause and 29's, seen from the tack.**
+
+**Proposed.**
+- **(31a) The hands' take-in of a kept jib at its dire line goes before work that has not begun,** and where work already begun is handing it, no second take-in is ordered and the line says "Taking in the jib before it goes: she will gripe without it." Measured in a copy on the razee: the jib is down 74 s after its dire line (600 s before), "Man the jib downhaul." at 1,018 and "Hauled down the jib." at 1,092; `lie a-try` then hands the rest and she lies a-try at 1,684 (1,690). On the brig, `lie a-try` already begun, the jib still stands its 186 s (the script hands everything at the end of its phase): to haul the jib down first inside `lie a-try` would change every `lie a-try` with a jib, and I do not propose it.
+- **(31b) The strain's line of a kept jib does not advise an order already given:** where hands are on it, "...: the hands are taking it in."; where the take-in waits, "...: it is to be taken in." Rewritten where it is logged; when it is raised is untouched, and the physics' own note is as it was (truth 7-767 reads that and passes).
+- **(31c) The hands' own take-in, finding the jib already in the gear, ends without a line.** With 31a it no longer arises in either case; a guard for the hands' take-in alone (the captain's own `take in the jib` of a sail in the gear is answered as before).
+- **(31d) is larger than words, and is 29a.** A rule tried for it alone (a tack, wear or box off supersedes braces of its own yards that are still waiting) turns the merchant brig's endless wait into a tack in 326 s when given a minute into `set plain sail`, but elsewhere into a tack tried at once with no way and the yards square: refused "not way enough to stay", or missed (the brig given at 60 s tacked in 855 s on the trunk and misses stays at 96 s under it). I do not propose that rule. Under 29a the braces are given hands before sail not yet begun, so the yards are braced, she gathers way and the tack follows; I will measure 31d's cases under 29a in the build and say what is left (the bilander's wait behind her settee's sheet is another thing, found and not followed).
+
+**What would move.** 31a to 31c act only with a kept jib (`shorten sail` close-hauled in 25 kn and more) on a ship whose captain does not command (31b's words also under a captain once his take-in is in hand). On the copy the four fast kept-jib tests of `tests/test_captains.py`, truths 7-767 and 19, and the fast tests of `test_held_work`, `test_words_and_waits`, `test_staying`, `test_mends_126`, `test_settee`, `test_bilander` and `test_evolutions` pass; ": take in the jib." is pinned in three places, none with a take-in in hand, so I expect no pin to move (the slow hour of the kept jib is not yet run). Sixteen `.orders` files give `shorten sail`; a log changes only where a kept jib's strain line comes while its take-in is given.
 
 ### 34. A boat got under way from her grapnel is told "haul aft the main sheet"
 
