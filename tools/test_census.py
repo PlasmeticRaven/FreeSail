@@ -162,8 +162,15 @@ class _Recorder:
         dealt = _shards_as_conftest(session)
         for item in session.items:
             marks = {m.name for m in item.iter_markers()}
-            group = item.get_closest_marker("xdist_group")
-            group_name = group.args[0] if group is not None and group.args else ""
+            # the group as xdist names it: every `xdist_group` mark's name, sorted, by "_"
+            group_name = "_".join(
+                sorted(
+                    {
+                        str(m.args[0] if m.args else m.kwargs.get("name", "default"))
+                        for m in item.iter_markers("xdist_group")
+                    }
+                )
+            )
             if item.path.name in BROWSER_FILES:
                 tier = "browser"
             elif "pace" in marks:
@@ -1601,26 +1608,42 @@ def cmd_order(args) -> None:
 TIMINGS = ROOT / "tests" / "timings.csv"
 
 
-def _junit_name(name: str) -> str:
-    """A junit testcase's name without the `@group` xdist adds under `--dist loadgroup`."""
-    at = name.rfind("@")
-    return name[:at] if at > name.rfind("]") else name
+def _junit_addresses(nodeid: str) -> set[tuple[str, str]]:
+    """(class name, name) of a node id as pytest's junit file spells it
+    (_pytest/junitxml.py, `mangle_test_address`), by both rules this suite meets: up to
+    pytest 9.1, split at "::" before the first "[" and the rest kept as it is; from 9.2,
+    split at "::" before the first "[" of the part after the file, the bracket's text
+    taken without a last "]" and put back between "[" and "]" (for an id with an xdist
+    group's suffix after its parameters, "t[1]@g" is spelt "t[1]@g]")."""
+    out = set()
+    path, bracket, params = nodeid.partition("[")
+    names = path.split("::")
+    names[0] = re.sub(r"\.py$", "", names[0].replace("/", "."))
+    names[-1] += bracket + params
+    out.add((".".join(names[:-1]), names[-1]))
+    file_part, sep, tail = nodeid.partition("::")
+    if sep:
+        name_part, bracket, params = tail.partition("[")
+        names = [re.sub(r"\.py$", "", file_part.replace("/", ".")), *name_part.split("::")]
+        if bracket:
+            names[-1] += f"[{params.removesuffix(']')}]"
+        out.add((".".join(names[:-1]), names[-1]))
+    return out
 
 
-def _junit_cases(paths: list[str], nodeids: list[str]):
+def _junit_cases(paths: list[str], groups: dict[str, str]):
     """(node id, outcome, message, seconds) of every testcase in the junit files, by the
-    node ids collected; a case the collection does not know keeps its junit spelling."""
+    node ids collected (`groups`: each id's xdist group, "" for none). A grouped test run
+    under `--dist loadgroup` is named in the file with its group's suffix ("...@group",
+    which may itself hold "::"): it is read back to its id without it. A case the
+    collection does not know keeps its junit spelling."""
     known: dict[tuple[str, str], str] = {}
-    for n in nodeids:
-        file_part, _, rest = n.partition("::")
-        parts = rest.split("::")
-        cls = file_part.removesuffix(".py").replace("/", ".")
-        if len(parts) > 1:
-            cls += "." + ".".join(parts[:-1])
-        known[(cls, parts[-1])] = n
+    for n, group in groups.items():
+        for address in _junit_addresses(n) | (_junit_addresses(f"{n}@{group}") if group else set()):
+            known[address] = n
     for path in paths:
         for case in ET.parse(path).getroot().iter("testcase"):
-            cls, name = case.get("classname", ""), _junit_name(case.get("name", ""))
+            cls, name = case.get("classname", ""), case.get("name", "")
             nid = known.get((cls, name), f"{cls}::{name}")
             outcome, msg = "passed", ""
             for child in case:
@@ -1659,7 +1682,8 @@ def cmd_timings(args) -> None:
     old = read_timings(out)
     secs: dict[str, float] = {}
     unknown = 0
-    for nid, _outcome, _msg, t in _junit_cases(args.junit, list(key_of)):
+    group_of = {r["nodeid"]: r["xdist_group"] for r in rows}
+    for nid, _outcome, _msg, t in _junit_cases(args.junit, group_of):
         if nid in key_of:
             secs[key_of[nid]] = t
         else:
@@ -1692,8 +1716,10 @@ def cmd_compare(args) -> None:
     and the outcome of each (the junit files), before a change and after it."""
     inv_b = {r["nodeid"]: r for r in read_table(Path(args.before_inventory))}
     inv_a = {r["nodeid"]: r for r in read_table(Path(args.after_inventory))}
-    oc_b = {n: (o, m) for n, o, m, _ in _junit_cases(args.before_junit, list(inv_b))}
-    oc_a = {n: (o, m) for n, o, m, _ in _junit_cases(args.after_junit, list(inv_a))}
+    groups_b = {n: r.get("xdist_group", "") for n, r in inv_b.items()}
+    groups_a = {n: r.get("xdist_group", "") for n, r in inv_a.items()}
+    oc_b = {n: (o, m) for n, o, m, _ in _junit_cases(args.before_junit, groups_b)}
+    oc_a = {n: (o, m) for n, o, m, _ in _junit_cases(args.after_junit, groups_a)}
     ids = sorted(set(inv_b) | set(inv_a) | set(oc_b) | set(oc_a))
     rows = []
     tally: dict[str, int] = defaultdict(int)

@@ -1283,12 +1283,117 @@ def _the_process_put_back_after_each_test():
     _put_back(stations, cache_keys)
 
 
+# ---------------------------------------------------------------------------
+# A group whole on one worker, under pytest 9.2 (package 128, step 2)
+# ---------------------------------------------------------------------------
+
+# `--dist loadgroup` sends the tests of one `xdist_group` to one worker by a suffix its
+# workers give their ids ("tests/x.py::test_y[3]@group"). pytest-xdist 3.8.0 gives it by
+# assigning `item._nodeid` (xdist/remote.py, `WorkerInteractor.pytest_collection_modifyitems`,
+# line 254), a name pytest 9.2.0 no longer reads: an item's id is its structured `_id`
+# (_pytest/nodes.py, `Node.nodeid`, line 290; _pytest/nodeid.py). From pytest 9.2.0
+# (2026-10-27) the suffix was lost without a word, and every group was dealt over the
+# workers, each building the group's worlds again. The mend below gives the suffix xdist
+# meant to give, the same names joined the same way, and only where it is missing; it
+# never fails a collection: where the names it needs are not there it leaves the item as
+# it is. The run's summary says how many groups ran whole on one worker, how many were
+# split, and how many ids the mend gave the suffix: the day that line reads "mended 0"
+# with every group whole, a later xdist or pytest carries the suffix itself, and the mend
+# can go. A test named with its suffix in a `-rf` or `-rs` line is run alone without it.
+
+
+def _xdist_group_name(item: pytest.Item) -> str | None:
+    """The group xdist names a test's ids by: its `xdist_group` marks' names, sorted, joined
+    by "_" (as xdist/remote.py does), or None for a test of no group."""
+    names = {
+        str(mark.args[0] if mark.args else mark.kwargs.get("name", "default"))
+        for mark in item.iter_markers("xdist_group")
+    }
+    return "_".join(sorted(names)) if names else None
+
+
+def _give_the_suffix(item: pytest.Item, suffix: str) -> bool:
+    try:
+        from _pytest.nodeid import NodeId
+
+        before = item._id
+        item._id = NodeId.parse(item.nodeid + suffix)
+        if item.nodeid.endswith(suffix):
+            return True
+        item._id = before
+    except Exception:  # another pytest: the item as it is, as before the mend
+        pass
+    return False
+
+
+class _GroupsOnTheirWorker:
+    """On an xdist worker under loadgroup: the mend, and the groups this worker ran."""
+
+    def __init__(self, config: pytest.Config) -> None:
+        self.config = config
+        self.group_of: dict[str, str] = {}
+
+    @pytest.hookimpl(trylast=True)
+    def pytest_collection_modifyitems(self, items: list[pytest.Item]) -> None:
+        mended = 0
+        for item in items:
+            group = _xdist_group_name(item)
+            if group is None:
+                continue
+            suffix = "@" + group
+            if not item.nodeid.endswith(suffix) and _give_the_suffix(item, suffix):
+                mended += 1
+            self.group_of[item.nodeid] = group
+        self.config.workeroutput["freesail_suffix_mended"] = mended
+
+    def pytest_runtest_logstart(self, nodeid: str, location) -> None:
+        group = self.group_of.get(nodeid)
+        if group is not None:
+            ran = self.config.workeroutput.setdefault("freesail_groups_ran", {})
+            ran[group] = ran.get(group, 0) + 1
+
+
+_GROUP_WORKERS = pytest.StashKey[dict]()
+_SUFFIX_MENDED = pytest.StashKey[int]()
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_sessionstart(session: pytest.Session) -> None:
+    config = session.config
+    if hasattr(config, "workerinput") and config.getvalue("loadgroup"):
+        config.pluginmanager.register(_GroupsOnTheirWorker(config), "freesail-groups-whole")
+
+
+def pytest_terminal_summary(terminalreporter, exitstatus, config: pytest.Config) -> None:
+    """Under xdist with loadgroup, on the controller: the groups whole and split."""
+    if hasattr(config, "workerinput") or getattr(config.option, "dist", "no") != "loadgroup":
+        return
+    workers: dict[str, set[str]] = config.stash.get(_GROUP_WORKERS, {})
+    if not workers and not config.stash.get(_SUFFIX_MENDED, 0):
+        return
+    split = sorted(g for g, w in workers.items() if len(w) > 1)
+    named = ", ".join(split[:5]) + (f" and {len(split) - 5} more" if len(split) > 5 else "")
+    terminalreporter.write_line(
+        f"xdist groups: {len(workers) - len(split)} whole on one worker, {len(split)} split"
+        + (f" ({named})" if split else "")
+        + f"; ids given their group's suffix by tests/conftest.py: "
+        f"{config.stash.get(_SUFFIX_MENDED, 0)}"
+    )
+
+
 # Under xdist the controller collects nothing: the workers' count comes back with them.
 @pytest.hookimpl(optionalhook=True)
 def pytest_testnodedown(node, error) -> None:
-    left_out = (getattr(node, "workeroutput", None) or {}).get("freesail_slow_left_out", 0)
+    output = getattr(node, "workeroutput", None) or {}
+    left_out = output.get("freesail_slow_left_out", 0)
     stash = node.config.stash
     stash[_LEFT_OUT] = max(stash.get(_LEFT_OUT, 0), left_out)
+    workers = stash.setdefault(_GROUP_WORKERS, {})
+    for group in output.get("freesail_groups_ran", {}):
+        workers.setdefault(group, set()).add(node.gateway.id)
+    stash[_SUFFIX_MENDED] = max(
+        stash.get(_SUFFIX_MENDED, 0), output.get("freesail_suffix_mended", 0)
+    )
 
 
 def pytest_unconfigure(config: pytest.Config) -> None:
