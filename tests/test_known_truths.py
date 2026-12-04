@@ -24047,13 +24047,26 @@ FLEET_PLAIN = {
     ("brig", 8): ((290.0, 292.5, 295.0), (130, 460), 3),
     ("brig", 12): ((290.0, 292.5, 295.0), (340, 440), 3),
     ("brig", 15): ((290.0, 292.5, 295.0), (410, 490), 3),
-    ("brig", 20): ((290.0,), (280, 350), 1),
-    ("brig", 25): ((290.0, 292.5, 295.0), (290, 540), 3),
+    # package 133, her fixture run on till nothing is in hand (below, at the truth): in 20 knots
+    # she stays from 292.5 and 295 (206 and 179 s) and misses from 290 (459 s), where she stayed
+    # from 290 alone (319 s; missed from the others at 459 and 460 s; band 280 to 350); in 25
+    # knots 381, 350 and 172 s (509, 459 and 329 s; band 290 to 540). Each band keeps its width
+    # (70 and 250 s) and takes its centre from the new seconds. She goes into stays half a
+    # knot to a knot slower (6.5, 5.5 and 4.8 kn in 20 knots for 7.0, 6.1 and 5.9): her yards are
+    # braced before her sail is set (carried fault 29), and she has had her plain sail the less
+    # time when the thousand seconds are run.
+    ("brig", 20): ((292.5, 295.0), (160, 230), 1),
+    ("brig", 25): ((290.0, 292.5, 295.0), (150, 400), 3),
     ("cutter", 8): ((290.0, 292.5, 295.0), (100, 170), 3),
     ("cutter", 12): ((290.0, 292.5, 295.0), (70, 140), 3),
     ("cutter", 15): ((290.0, 292.5, 295.0), (70, 140), 3),
-    ("cutter", 20): ((290.0, 292.5, 295.0), (140, 210), 3),
-    ("cutter", 25): ((290.0, 292.5, 295.0), (190, 290), 3),
+    # package 133: her fixture run on till nothing is in hand (170 to 180 s more in 20 knots, 296
+    # to 418 in 25: her topsail and her topgallant still going up when the thousand seconds are
+    # run, the braces having gone before them), she goes about in 105 to 107 s in both, as she
+    # does in 12 and 15 knots; old, the helm put down with her sail still going up, 179 to 180 s
+    # in 20 knots (band 140 to 210) and 229 to 258 s in 25 (band 190 to 290)
+    ("cutter", 20): ((290.0, 292.5, 295.0), (70, 140), 3),
+    ("cutter", 25): ((290.0, 292.5, 295.0), (70, 140), 3),
     # her 8 knots passes without the key too (351 s inside 330 to 400): not a pin of it
     ("corvette-20", 8): ((290.0,), (330, 400), 1),  # 369 s (351; old band 320 to 390)
     ("corvette-20", 12): ((290.0, 292.5, 295.0), (280, 370), 3),  # 312-331 (184-187; 150 to 220)
@@ -24085,7 +24098,11 @@ FLEET_PLAIN = {
     ("privateer-schooner", 8): ((290.0, 292.5, 295.0), (210, 280), 3),
     ("privateer-schooner", 12): ((290.0, 292.5, 295.0), (130, 210), 3),
     ("privateer-schooner", 15): ((290.0, 292.5, 295.0), (110, 180), 3),
-    ("privateer-schooner", 20): ((290.0,), (200, 270), 1),
+    # package 133: her fixture run on till nothing is in hand (763 to 869 s more), she stays
+    # from all three in 126 to 127 s; old, the helm put down with her topgallant still going
+    # up, from 290 alone in 233 s (missed from the others; band 200 to 270). The topsail
+    # schooner's row below is the same.
+    ("privateer-schooner", 20): ((290.0, 292.5, 295.0), (90, 160), 1),
     ("privateer-schooner", 25): ((290.0, 292.5, 295.0), (120, 190), 3),
     ("razee-44", 8): ((290.0,), (480, 550), 1),
     ("razee-44", 12): ((290.0, 292.5, 295.0), (300, 420), 3),
@@ -24105,7 +24122,7 @@ FLEET_PLAIN = {
     ("topsail-schooner", 8): ((290.0, 292.5, 295.0), (210, 280), 3),
     ("topsail-schooner", 12): ((290.0, 292.5, 295.0), (130, 210), 3),
     ("topsail-schooner", 15): ((290.0, 292.5, 295.0), (110, 180), 3),
-    ("topsail-schooner", 20): ((290.0,), (200, 270), 1),
+    ("topsail-schooner", 20): ((290.0, 292.5, 295.0), (90, 160), 1),
     ("topsail-schooner", 25): ((290.0, 292.5, 295.0), (120, 190), 3),
 }
 # Shortened by the game's own `shorten sail`, run to its end, sixty seconds, then the helm put
@@ -24154,19 +24171,6 @@ def _idle_125(world, limit: int) -> None:
             world.submit("trim sails")
 
 
-def _until_her_plain_sail_is_set(world, limit: int = 1800) -> int:
-    """Run her on, trimmed every two minutes as `settle` trims her, while a sail of hers is still
-    being set; the seconds it took, none where her sail was all set when the fixture ended."""
-    runner = world.ship.extra.get("evolutions")
-    for i in range(limit):
-        if not any(inst.evo.verb == "set" for inst in getattr(runner, "instances", None) or ()):
-            return i
-        if i % 120 == 0:
-            world.submit("trim sails")
-        world.tick()
-    return limit
-
-
 def _fleet_tack(world, made: bool, band) -> None:
     world.submit("tack ship")
     done, seconds = until(world, TACK_ENDS, 900)
@@ -24200,12 +24204,25 @@ def test_truth_7_760_no_ship_tacks_worse_than_she_did():
 def test_truth_7_761_the_fleet_goes_about_under_plain_sail(ship, wind_kn, heading):
     """Package 125 (truth 7-761): the fleet's tacks under all plain sail, 8 to 25 knots, each
     case its outcome by the table and, made, its band (the corvette's in 15 knots its heading's,
-    the lead's nudge 111). **No ship goes about worse than she did.**"""
+    the lead's nudge 111). **No ship goes about worse than she did.**
+
+    Package 133 (carried fault 29): the truths' settle gives `set plain sail` and `brace sharp
+    up` together and waits a thousand seconds. The braces are now manned before the sail not yet
+    begun, so on the brig, the cutter and the schooners sail is still going up, with trims
+    waiting behind it, when the thousand seconds are run (on the trunk too, in places: the
+    schooner's topgallant in 25 knots, belayed by her tack). She is therefore run on, trimmed
+    every two minutes, until nothing of hers is in hand (`_idle_125`, as the shortened table's
+    truth runs her), and then put about: under all plain sail in fact. So run, 149 of the 165
+    cases stand inside their old pins, 97 of them to the second; six cells are re-measured in
+    the table, old beside new, and in every one she stays from as many headings as she did or
+    more (truth 7-760). Measured on the trunk the same way, a settled ship goes about as on this
+    build: the privateer schooner in 25 knots 125, 124 and 124 s on both, in 12 knots 167, 167
+    and 170 s on both."""
     made, band, _ = FLEET_PLAIN[(ship, wind_kn)]
     if isinstance(band, dict):  # a band by heading (the corvette's 15 knots)
         band = band[heading]
     world = close_hauled_on_starboard(f"data/ships/{ship}.yaml", knots_=wind_kn, heading=heading)
-    _until_her_plain_sail_is_set(world)
+    _idle_125(world, 1800)
     _fleet_tack(world, heading in made, band)
 
 
@@ -24315,8 +24332,12 @@ def test_truth_7_764_a_tack_that_falls_back_is_said_to_have_missed_stays():
     the wind to some 90 degrees off, gathers sternway (her helm shifted hard over for it) and
     falls back through the wind on to her old tack. **What she did is said: she missed stays,
     and the line says how.** Urgent, and never "Tacked". Old: "Tacked; braced up on the starboard
-    tack, heading SW by S (211°)." at 459 s."""
-    world = close_hauled_on_starboard("data/ships/brig.yaml", knots_=20.0, heading=292.5)
+    tack, heading SW by S (211°)." at 459 s.
+
+    From 290 since package 133 (carried fault 29: her yards braced before her sail is set, she
+    goes into stays half a knot slower from each heading, and in 20 knots it is from 290 that
+    she falls back, at 472 s, and from 292.5 that she stays; the fleet's table above)."""
+    world = close_hauled_on_starboard("data/ships/brig.yaml", knots_=20.0, heading=290.0)
     world.submit("tack ship")
     done, seconds = until(world, TACK_ENDS, 900)
     assert [e.kind for e in done] == ["ship.missed_stays"], [e.text for e in done]

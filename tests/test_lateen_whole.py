@@ -3584,24 +3584,48 @@ def test_a_box_given_behind_a_heave_to_still_waiting_is_belayed_when_she_comes_t
 def test_a_box_given_while_her_heave_to_fails_begins_when_it_fails_and_boxes_her_off():
     """The lead's nudge 86, the reader's finding: a box given while a heave-to was failing saved
     her on the trunk, and the third pass refused it ("She is heaving to; she will not box off
-    while she comes to."), leaving her aback with her helm amidships. The brig in 12 kn under
-    plain sail, `heave to`, the wind four points onto her bow 20 s on, the box given 60 s on:
-    taken and waiting, her heave-to failed 600 s on ("Could not heave to: she would not lie to on
-    the starboard tack, ..."), the box begun at once, and "Boxed her off; braced sharp up on the
-    larboard tack, full and by." 709 s on, as on the trunk, line for line."""
+    while she comes to."), leaving her aback with her helm amidships. Its purpose: a box given
+    while a heave-to is failing waits, begins the second the heave-to fails, and boxes her off.
+
+    Re-aimed by package 133 (carried faults 27 and 32; the lead's ruling of 2026-12-04), the
+    brig in 12 kn. Old: `set plain sail`, 600 s, `heave to`, the wind four points onto her bow
+    20 s on, the box given 60 s on: her heave-to failed 600 s on and "Boxed her off; braced
+    sharp up on the larboard tack, full and by." 709 s on. Those orders no longer make a failing
+    heave-to: the watch braces her yards for the course at 173 s, her main topsail is set at 839
+    s for 433, the heave-to waits for it and begins with her spanker set and kept, and she lies
+    to (931 s), the box belayed. New: her plain sail all set first (300 s more, nothing of her
+    sail in hand) and the wind six points onto her bow: the box taken and waiting ("'Box off'
+    will follow 'heave to', ..."), her heave-to failed 600 s on ("Could not heave to: she would
+    not lie to on the starboard tack, ..."), the box begun that second, and "Boxed her off;
+    braced sharp up on the larboard tack, full and by." 708 s on."""
     world = _at_sea("data/ships/brig.yaml", 12.0)
-    n0 = len(world.log.all())
+    world.run(300)
+    runner = world.ship.extra["evolutions"]
+    assert not [i for i in runner.instances if i.evo.verb == "set"]
+    n0, t0 = len(world.log.all()), world.clock.tick
     assert world.submit("heave to").kind == "order.accepted"
     world.run(20)
-    _shift_the_wind(world, -4.0)
+    _shift_the_wind(world, -6.0)
     world.run(40)
     assert world.submit("box her off").kind == "order.accepted"
-    world.run(700)
+    world.run(2)
+    waits = [e.text for e in _after(world, n0) if e.kind == "evolution.waiting"]
+    assert waits == ["'Box off' will follow 'heave to', which the hands are still at."]
+    box = next(i for i in runner.instances if i.evo.id == "box_off")
+    for _ in range(537):  # to the second before her heave-to fails
+        assert box.waiting and "hove_to" not in world.ship.extra
+        world.tick()
+    world.run(161)
     after = _after(world, n0)
     failed = [e for e in after if e.kind == "evolution.failed"]
     boxed = [e for e in after if e.kind == "ship.boxed_off"]
     assert [e.text[:15] for e in failed] == ["Could not heave"], [e.text for e in failed]
-    assert boxed and boxed[0].tick > failed[0].tick, [e.text for e in after]
+    assert failed[0].tick - t0 == 600
+    begun = [e for e in after if e.kind == "evolution.started" and e.text.startswith("Box her")]
+    assert [e.tick for e in begun] == [failed[0].tick], [(e.tick - t0, e.text) for e in begun]
+    assert [(e.tick - t0, e.text) for e in boxed] == [
+        (708, "Boxed her off; braced sharp up on the larboard tack, full and by.")
+    ]
 
 
 def test_a_box_behind_a_lie_a_try_that_fails_its_own_check_is_still_carried_out():

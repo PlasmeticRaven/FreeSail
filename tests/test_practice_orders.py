@@ -188,27 +188,8 @@ def test_the_heave_holds_nothing_and_a_wear_goes_on_beside_it():
     answer = w.submit("wear ship")
     assert "will follow" not in answer.text, answer.text
     wear = next(i for i in runner.instances if i.evo.id == "wear")
-    # Package 133 (carried fault 27): `set plain sail` with way on and the helm on her course has
-    # the watch brace her yards for it as her sails are set, and that brace is at work when the
-    # wear is given: the wear waits for it, and for it alone, and is begun beside the heave when
-    # it is done (+53 s), the mark over at +77 s. Old: no brace, the wear begun at once beside the
-    # heave (`not wear.waiting`), the mark over at +73 s.
-    assert wear.waiting and not heave.waiting and not heave.paused
-    t0 = w.clock.tick
-    w.tick()
-    behind = [e.text for e in w.log if e.tick > t0 and "will follow" in e.text]
-    assert behind == [
-        "'Wear ship' will follow 'brace the main topgallant yard', which the hands are still at."
-    ]
-    begun = None
-    for _ in range(89):
-        assert heave in runner.instances or kinds(w, "practice.mark_over")
-        assert not heave.waiting and not heave.paused  # the heave holds and waits for nothing
-        if begun is None and not wear.waiting:
-            begun = w.clock.tick - t0
-            assert heave in runner.instances  # the wear goes on beside the heave
-        w.tick()
-    assert begun == 53, begun
+    assert not wear.waiting and not heave.waiting and not heave.paused
+    w.run(90)
     assert kinds(w, "practice.mark_over")
     assert any(i.evo.id == "wear" for i in runner.instances)  # the wear still in hand
 

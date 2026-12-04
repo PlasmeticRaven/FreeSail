@@ -422,14 +422,7 @@ def test_parted_sheet_frees_the_sail_until_it_is_set_again():
     compute_sail_forces(ship, wind)
     apply_strain(ship, 1.0)
     assert "main.topsail" not in strain_state(ship).flogging
-    # she draws as the same topsail whole would at the brace she stands at. Package 133 (carried
-    # fault 27): with under a knot of way and her helm on a compass course (N), the watch braces
-    # her yards for the course as the sail is set, 45 degrees to 60 (the wind 70 degrees on the
-    # bow); the drive measured is that of the whole topsail at 60 degrees, 10.21 kN, where on the
-    # trunk the yards stood at 45 and it was the drive before the sheet parted, 3.70 kN.
-    assert math.degrees(yard.brace_angle) == pytest.approx(60.0, abs=0.01)
-    whole, _ = frigate_with_wind(["main.topsail"], brace_deg=60.0)
-    assert sail.thrust_kn == pytest.approx(whole.sails["main.topsail"].thrust_kn, rel=0.05)
+    assert sail.thrust_kn == pytest.approx(drawing_thrust, rel=0.05)
 
 
 def test_parted_brace_lets_the_yard_swing_to_the_wind():

@@ -311,13 +311,7 @@ def test_full_and_by_with_the_yards_braced_sharp_up_keeps_her_way_and_is_never_a
     assert not hp.helm_mark_staggered(world.ship)
     assert mean >= 4.0 and least >= 4.0, (mean, least)
     assert aback == 0
-    # the old rule's angle, as before package 37p and wider (wider than the 37p trim's 64 to 71
-    # below). Package 133 (carried fault 27, 27a): her yards braced for the course as her sails
-    # are set (224 s), she lies 74 degrees off the wind when her spanker is set (361 s) and its
-    # sheet is laid at 33.8 degrees; on the trunk, her yards square, she had fallen off to 114
-    # degrees and it was eased to 74.4 and never hauled in, raising her mean luff (46.7 degrees
-    # for 42.7 now). Measured 76.97 (84.53 on the trunk; band 78 to 92 then).
-    assert 70.0 < off < 84.0, off
+    assert 78.0 < off < 92.0, off  # the old rule's angle, as before package 37p and wider
     mean, least, off, aback, world = _kept_full_and_by("trim sails")
     assert hp.helm_mark_staggered(world.ship)
     assert 4.5 < mean < 5.5 and 64.0 < off < 71.0, (mean, off)

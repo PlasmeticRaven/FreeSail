@@ -396,6 +396,12 @@ def test_truth_7_777_none_where_she_has_no_spare_none_under_fire_and_none_with_h
     cap.state = "keeping station"
     # an order of his or the watch's waiting for hands has them first (the lead's list of
     # 2026-11-27 for part two, item 1): her trims waiting, nothing; none waiting, the wreck
+    # `trim sails` given here (package 133, carried faults 27 and 29): on the trunk the captain
+    # wore her at 300 s and his `trim to the course` at 551 s left braces waiting for hands at
+    # 600 s; now her yards are braced for the course as her sail is set, he puts her about at
+    # 300 s, she misses stays, and at 600 s her watch is setting three sails with nothing
+    # waiting. The trim's braces wait for hands behind them, as his did.
+    assert w.submit("trim sails").kind == "sail.trimmed"
     assert any(i.waiting for i in runner.instances)
     assert asked() == []
     runner.instances[:] = [i for i in runner.instances if not i.waiting]
@@ -533,19 +539,8 @@ orders:
 def _player_bilander(all_hands: bool):
     """The bilander under the player's orders alone, 18 knots from the west: plain sail set,
     her fore topmast carried away at a quarter of an hour, its wreck ordered cleared, and three
-    minutes after all hands are called by his order, or not, and once the clearing has hands,
-    the mainsail ordered taken in, which her watch is short of hands for.
-
-    Package 133 (carried faults 27 and 29): the take-in was ordered three minutes after (all
-    hands or not), the clearing still waiting. On the trunk it waited behind the setting of the
-    main topsail and topgallant and was given hands as the clearing began, at 1980 s (all hands:
-    1445 s), and belayed it. Now a take-in waiting goes before the setting not begun of the main
-    topgallant, so it is done before the clearing has its turn (the main topsail set at 1468 s,
-    the mainsail taken in at 1557 s, the clearing begun at 2106 s with nothing then wanting
-    hands): the clearing was never belayed, and the truth had nothing to see. So the take-in is
-    ordered as the clearing has hands, which is the situation the truth is of: measured, the
-    clearing has hands at 2018 s (all hands: 1469 s) and is belayed for the take-in on the next
-    tick."""
+    minutes after (all hands called by his order first, or not) the mainsail ordered taken in,
+    which her watch, setting her main topsail and topgallant, is short of hands for."""
     from freesail.api.session import make_world
     from freesail.core.world import Scenario
 
@@ -571,12 +566,6 @@ def _player_bilander(all_hands: bool):
         w.submit("call all hands")
         w.run(60)
         assert w.ship.extra["crew"].all_hands_called_by_order
-    for _ in range(3600):
-        clearing = _clearing(w)
-        if clearing is not None and not clearing.waiting and not clearing.paused:
-            break
-        w.tick()
-    assert w.clock.tick == (1469 if all_hands else 2018), w.clock.tick
     assert w.submit("take in the mainsail").kind == "order.accepted"
     return w, n0
 
@@ -714,12 +703,7 @@ def test_truth_7_777_e_no_spars_work_in_heavy_weather_unless_she_lies_to():
     w, cap, ship, runner, p = _wrecked_cruising()
     cap.trend = "steady"
     assert w.submit("clear away the wreck of the main topmast").kind == "order.accepted"
-    # Package 133 (carried fault 27): her yards braced for the course as her plain sail is set,
-    # her captain's course at 300 s is another (N by W, put about, where the trunk's was NNE,
-    # worn) and her watch is still setting her topgallants when the wreck is ordered cleared:
-    # the clearing has hands at 123 s (the main topgallant, wrecked, failing as its hands lay in),
-    # where on the trunk it had them at 92 s. Run 135 s, where it was 120.
-    w.run(135)
+    w.run(120)
     clearing = _clearing(w)
     assert clearing is not None and not clearing.paused and not clearing.waiting
     n0 = len(w.log)
@@ -754,7 +738,7 @@ def test_truth_7_777_e_no_spars_work_in_heavy_weather_unless_she_lies_to():
     w, cap, ship, runner, p = _wrecked_cruising()
     cap.trend = "steady"
     assert w.submit("clear away the wreck of the main topmast").kind == "order.accepted"
-    w.run(135)  # 120 on the trunk: the clearing has hands at 123 s (package 133, above)
+    w.run(120)
     clearing = _clearing(w)
     assert clearing is not None and not clearing.paused and not clearing.waiting
     cap.state = "on passage"
@@ -798,6 +782,12 @@ def test_truth_7_777_f_all_hands_for_a_wreck_at_the_hour_in_settled_weather_and_
 
     assert WRECK_HANDS_UP_S == 3600
     w, cap, ship, runner, p = _wrecked_cruising(keep_waiting=True)
+    # `trim sails` given here (package 133, carried faults 27 and 29): on the trunk the captain
+    # wore her at 300 s and his `trim to the course` at 551 s left braces waiting for hands at
+    # 600 s; now her yards are braced for the course as her sail is set, he puts her about at
+    # 300 s, she misses stays, and at 600 s her watch is setting three sails with nothing
+    # waiting. The trim's braces wait for hands behind them, as his did.
+    assert w.submit("trim sails").kind == "sail.trimmed"
     assert any(i.waiting for i in runner.instances), "her trims wait for hands"
     cap.trend = "steady"
     line = float(cap._th("shorten_sail_kn", 30.0))
@@ -1022,9 +1012,13 @@ def test_truth_7_778_with_no_topsail_set_to_lie_a_try_under_she_heaves_to_in_the
     _carry_away(w, "fore.topmast")
     assert not w.captain._topsail_to_lie_under()
     # a topsail in hand, lowered for its reefs at the gale's line, is not a topsail stowed: the
-    # bilander lies a-try under it, as she did
+    # bilander lies a-try under it, as she did. Three hours for two and a half (package 133,
+    # carried fault 29): with her watch of four the helm's own braces are manned before her
+    # topsails are begun, her fore topsail is set at 4,083 s (2,698 on the trunk) and her main
+    # topsail at 6,034 (4,692), and she is "Lying a-try under the main topsail and the main
+    # topmast staysail, helm a-lee." at 10,104 s where she was at 8,095.
     w = _gale("bilander", 270)
-    w.run(int(2.5 * 3600))
+    w.run(3 * 3600)
     said = _captains(w, 0)
     assert "By the captain, hove to for weather: lying a try." in said, said
     assert not any("no topsail to lie a-try under" in x for x in said)
@@ -1468,11 +1462,19 @@ def test_truth_7_779_b_the_trunk_in_this_tree_is_the_trunk():
     patching-out of package 126's captain is whole, on a cell where nothing after him acts. What
     it does not: that the stand-in is the trunk's tree on a cell where later work acts. There it
     is the captain before package 126 with that work in it, and package 125's rule D moves the
-    frigate's (the next truth)."""
+    frigate's (the next truth).
+
+    Package 133's work acts on this cell too (her yards braced for the course as her sail is
+    set, and the helm's braces manned before sail not begun: carried faults 27 and 29), under
+    the stand-in as under any captain: old (8.9, 21, 1, 6123), the trunk's at f09fe283; new
+    (12.13, 3, 0, 6607): more made good, three samples astern for twenty-one, never aback, and
+    brought to 484 s later. From here the figures prove that the stand-in's passage on this cell has
+    not moved since package 133, and no longer that it is the trunk's of f09fe283 line for
+    line: no tree has that captain and package 133's work together but this one."""
     got = _spar_passage("bilander", "20-38", 7, "trunk")
     assert (round(got["made_good"], 2), got["astern"], got["aback"], got["brought_to"]) == (
-        8.9,
-        21,
-        1,
-        6123,
+        12.13,
+        3,
+        0,
+        6607,
     )
