@@ -305,3 +305,9 @@ THE ENGINE's HASH b6a1e93a (report tip b79a3790) REPORTED 13:26 and AT THE GATE.
 - On green + PASS: merge b79a3790 (hash + report alone) by the procedure; diff vs gated tree 84639ece = my docs only; record "Package 90, the engine: the list of four and the fifth"; row 90 tail -> "owed: the tartane"; nudge 153 (the tartane may report; my lateen playtest (a) on her staged tree; tell the owner before it); CarriedForward: the two things put to me if trunk's (next fault numbers 56, 57); tell 133 that test_boat_towed's probe is unmarked. Then read the push check (a code merge: hold the push if step 2's check 1617's Windows job is still running? that runs on ITS branch, not the trunk's: only the TRUNK's running check matters).
 - 133: still measuring the candidate (manoeuvres only) with and without (a). Step 2: tip 04fd343c, checks 1617 = 47329065045, not reported.
 - Check-in: none armed at 13:32; re-arming ONE now.
+
+== 2026-12-04 13:36 UTC ==
+From the ships session (pace on the owner's machine, measured free; 16 pace tests now):
+- the engine's b6a1e93a: 16 of 16 passed (2 min 28 s). Goes in its as-merged record.
+- the Concepción's 1bd800fc (merged): first run 15 of 16 (truth 7-159, convoy of six at far detail, 431 ticks/s against 500); alone 3 of 3 passed; whole again 16 of 16 (2 min 25 s). Read by them as a passing stall of the machine. Add to her record's pace line at the next record push (the record script took PACE as an arg; amend the line by hand). Watch 7-159 in cloud pace jobs.
+- Nudge 152 read; the engine pushes nothing more to -served.
