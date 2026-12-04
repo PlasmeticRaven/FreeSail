@@ -109,6 +109,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_handling_133.py::test_truth_7_815_a_kept_jibs_take_in_does_not_wait_behind_lie_a_try",
         "test_handling_133.py::test_truth_7_816_a_kept_jibs_strain_line_does_not_advise_an_order_given",
         "test_handling_133.py::test_truth_7_817_a_jib_in_the_gear_is_not_said_to_have_nothing_to_take_in",
+        # package 133: the merchant brig's hour from rest (6 to 7 s alone)
+        "test_handling_133.py::test_truth_7_820_the_braces_are_manned_before_the_next_sail_and_she_wears_for_her_course",
+        "test_handling_133.py::test_truth_7_821_a_wear_refused_at_its_turn_leaves_the_course_held_and_she_is_brought_to_it",
         # package 76 (item 8): the flags read by the lookout and the private signals in
         # succession, each a quarter of an hour sailed (7 to 13 s on four loaded cores)
         "test_flags.py::test_the_lookout_reads_the_pendant_and_the_broad_pendant_at_the_colours_range",
