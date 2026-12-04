@@ -1842,7 +1842,18 @@ def test_a_passage_with_a_captain_below_reported_to_called_and_writing_replays_b
     of the watch (the brig X in sight at night), comes on deck and drafts a book; the game
     saved at the half and at the end replays by its transcript and by its acts to the same
     digests of both hulls' logs (the design's §13: the new lines are functions of the log,
-    the places and the inputs; none is an input of its own)."""
+    the places and the inputs; none is an input of its own).
+
+    The captain's first stand-by is until "speed under 20 knots", which holds at once and is
+    the officer's call (truth 7-387's tripwire), where it was "a glass" (package 133, carried
+    fault 32). Before, the fixture's `heave to`, given two minutes after `set plain sail`, was
+    refused ("No sail is set on the mainsail to lay aback"); she stood on with her yards
+    square, and every call of the two hours was for that: her sails lifting (sent for at
+    426 s) and taken aback (475 s). Now the order waits for her topsails and she lies hove to
+    (653 s), as the fixture's own words have her, and in two hours the deck has nothing to
+    send down for; the brig X is not sighted in them on either build. Called at 181 s by the
+    tripwire, the captain comes on deck at the first glass (1,982 s) and drafts his book; the
+    replays by both roads agree at the half and at the end."""
     import json
 
     from freesail.api.session import ship_factory
@@ -1852,7 +1863,7 @@ def test_a_passage_with_a_captain_below_reported_to_called_and_writing_replays_b
     w, b, hull = _with_the_brig_x(start=datetime(1805, 6, 10, 22, 0))
     script = [
         reply("", call("submit_order", text="go below")),
-        reply("", call("stand_by", until="a glass")),
+        reply("", call("stand_by", until="speed under 20 knots")),
         reply("", call("stand_by", until="a glass")),
         reply("", call("submit_order", text="come on deck")),
         reply(

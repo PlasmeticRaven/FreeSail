@@ -170,11 +170,14 @@ def test_tack_truth_the_schooner_is_about_in_two_and_a_half_minutes():
     carried fault 29). She is given four knots by hand with no sail set, loses her way and
     rounds up as her foresail and mainsail go up, and her head sails are now set before her
     fore topsail to pay her off: fore staysail 321 s for 700 and jib 346 for 725, fore topsail
-    1,037 s for 585, and never aback where she was at 603 s. At 600 ticks (1,000 s) her topsail
-    was still going up and the order waited 84 s for a brace in hand ("Let go and haul" 121 s
-    after the order; from "Ready about" 37 s, as before). With her sail made the tack is
-    measured as it was: 40 s through and 144 s tacked at 6.88 knots, and the same on the
-    build before the package given the same 1,000 ticks."""
+    1,037 s for 585, and never aback where she was at 603 s. Her topsail, sent aloft at 321 s
+    with six hands, is set after her topgallant (954 s for 946), which was sent aloft at 329:
+    a topgallant sheeted home over a topsail still in its gear, a fault of the order of sail
+    not mended here (a reader's finding; in the package's report). At 600 ticks (1,000 s) her
+    topsail was still going up, she had 6.58 knots for 6.89, and the order waited 84 s for a
+    brace in hand ("Let go and haul" 121 s after the order; from "Ready about" 37 s, as
+    before). With her sail made the tack is measured as it was: 40 s through and 144 s tacked
+    at 6.88 knots, and the same on the build before the package given the same 1,000 ticks."""
     world, done, seconds, lines = tack(SCHOONER, ticks=1000)
     assert [e.kind for e in done] == ["ship.tacked"]
     assert through_the_wind_at(lines) <= 60
@@ -192,7 +195,11 @@ def test_tack_truth_the_cutter_is_quicker_than_the_schooner():
     assert [e.kind for e in done] == ["ship.tacked"]
     assert through_the_wind_at(lines) <= 40
     assert 60 <= seconds <= 130, f"tacked in {seconds} s"
-    _, _, schooner_s, schooner_lines = tack(SCHOONER)
+    # the schooner with her sail made, as in her own truth above (1,000 ticks for 600, package
+    # 133): at 600 her tack now waits 84 s for a brace in hand (225 s and 121 through), and
+    # the cutter would be the quicker by that wait; with her sail made she tacks in 144 s and
+    # is through the wind at 40, as before the package (142 and 38 at 600 there)
+    _, _, schooner_s, schooner_lines = tack(SCHOONER, ticks=1000)
     assert seconds < schooner_s
     assert through_the_wind_at(lines) < through_the_wind_at(schooner_lines)
 
@@ -361,13 +368,14 @@ def test_a_fore_and_after_heaves_to_with_the_staysail_sheet_to_windward(name):
     its sheet on the weather side, she lies four or five points off forereaching a knot
     or two, and `fill away` lets the staysail draw.
 
-    The schooner is given 1,000 ticks to make her sail, for 600 (package 133, carried faults
-    29 and 32): her head sails are now set before her fore topsail, which is set at 1,037 s for
-    585 (the tack truth above has the measure), and `heave to` waits for a topsail she lies
-    to under that is still going up; at 1,000 s the order waited for it and she was not hove
-    to in the 300 s. With her sail made she is hove to 140 s after the order, and the same
-    before the package given the same 1,000 ticks (162 s there at 600). The cutter is as she
-    was."""
+    The schooner is given 1,000 ticks to make her sail, for 600 (package 133, carried fault
+    29): her head sails are now set before her fore topsail, which is set at 1,037 s for 585
+    (the tack truth above has the measure). At 1,000 s the order found the fixture's own work
+    still in hand: it waited for a brace of the fore topgallant yard, her topsail was set 37 s
+    after the order, and from 84 s to 258 s it stood behind the fixture's trims of her sheets,
+    which keep their turn; begun at 258 s with eleven hands, she was not hove to in the 300 s
+    (162 s before the package). With her sail made she is hove to 140 s after the order, and
+    the same before the package given the same 1,000 ticks. The cutter is as she was."""
     world = under_plain_sail(SHIPS[name], 292.5, ticks=1000 if name == "schooner" else 600)
     ship = world.ship
     e = world.submit("heave to")
