@@ -1845,8 +1845,9 @@ def test_a_passage_with_a_captain_below_reported_to_called_and_writing_replays_b
     the places and the inputs; none is an input of its own).
 
     The captain's first stand-by is until "speed over 3 knots" where it was "a glass" (package
-    133, carried fault 32): the deck's own doing, later in the run (she has a knot and a half
-    when he stands by and three when her sail draws, 347 s), sent down to him by the officer.
+    133, carried fault 32): the deck's own doing, later in the run (she is going astern at two
+    knots when he stands by, 181 s, has a knot and a half of headway by 300 s and three as her
+    sail draws, 347 s), sent down to him by the officer.
     Before, the fixture's `heave to`, given two minutes after `set plain sail`, was refused
     ("No sail is set on the mainsail to lay aback"); she stood on with her yards square, and
     every call of the two hours was for that: her sails lifting (sent for at 426 s and 687 s)
