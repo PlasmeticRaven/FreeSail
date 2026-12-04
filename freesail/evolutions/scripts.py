@@ -4784,7 +4784,16 @@ class HeaveToScript(Script):
                         how = "forereaches" if ahead_kn > 0.0 else "drifts astern"
                         why += f", and she {how} at {_knots(way)}"
                     way_off = units.knots_to_ms(off_kn)
-                    why += f". {lateen_way_out(self.ship, self.off, far, way_off)}"
+                    said = lateen_way_out(self.ship, self.off, far, way_off)
+                    aback = lateen_left_aback(self.ship, self.sign)
+                    if said == LATEEN_FULL_AND_BY and aback:
+                        # her helm keeps her on her course, but the topsail stays to the mast: the
+                        # order named braces it full, and `fill away` is taken from here (the
+                        # lead's nudge 146, item 1, as item 5 of nudge 142 for the watch's line)
+                        self.ship.extra[LATEEN_LEFT_ABACK] = self.sign
+                        it = "it" if len(aback) == 1 else "them"
+                        said = f"'Fill away' braces {it} full and fills her"
+                    why += f". {said}"
                 self.fail(why)
 
     def _hove_to(self) -> None:
