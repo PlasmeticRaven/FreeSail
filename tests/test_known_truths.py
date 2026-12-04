@@ -20338,8 +20338,10 @@ def test_truth_7_621_the_officer_does_not_send_the_same_thing_down_twice_within_
     # twelve also, two of them of two sail. Package 133 (the braces manned before sail not yet
     # begun, carried fault 29): the game's own captain beats the cutter out of Falmouth by a
     # different run of tacks, is kept full and by at 5,100 s to claw off the Old Wall ("there is
-    # no room to wear": the game's rule, as it was) and is on the leg E by N at 8,700 s where he
-    # was at 4,229 s; in 9,000 s her lookout has hailed the pilot's cutter alone.
+    # no room to wear": the game's rule, as it was) and is steady on the leg E by N at 6,551 s
+    # where he was at 4,260 s (eight tacks and seven times aback before it, for six and four:
+    # a reader's measure; she is the worse for it, and it is said to the lead by name); in
+    # 9,000 s her lookout has hailed the pilot's cutter alone, her first "Sail ho" at 9,060 s.
     w = _harbour_game("data/scenarios/dispatches-falmouth.yaml")
     _said(w, "go below")
     w.run(12000)
@@ -24268,6 +24270,8 @@ def test_truth_7_761_the_fleet_goes_about_under_plain_sail(ship, wind_kn, headin
         band = band[heading]
     world = close_hauled_on_starboard(f"data/ships/{ship}.yaml", knots_=wind_kn, heading=heading)
     _idle_125(world, 1800)
+    # she reached it (a reader's finding: at the bound she would have been put about anyhow)
+    assert not world.ship.extra["evolutions"].instances
     _fleet_tack(world, heading in made, band)
 
 
