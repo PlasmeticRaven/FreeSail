@@ -1176,19 +1176,7 @@ def test_her_scenario_round_trips_and_she_sails_it_under_the_rules_captain_with_
     ground at 4,266 s in a fathom and a half (4,251 s at +0.1; with the 93 m2, on the Stags at
     3,911 s, the lookout's warning at 3,300 s not acted on), since the captain's danger-ahead
     states leave out "investigating a stranger" (world/captains.py; the rules captain's, for the
-    lead's list, not mended: the lead's ruling (3)(c) of 2026-11-07).
-
-    Package 133 (carried fault 27; re-measured, the same orders): 4.56 kn an hour in, where 6.22;
-    the band keeps its half knot. The watch braces her yards for the course as her sail is made
-    (203 s) and she has 2.9 kn at 300 s where she had 1.6: way enough to stay by the helm's
-    judgement, so for her captain's course W by N she is put about ("she is put about", the tack
-    begun at 301 s) where she was worn ("she has not way enough to stay, and is worn round",
-    worn at 752 s). She misses stays at 394 s, falls off at 445 s, lies aback with no way till
-    her captain boxes her off (660 to 765 s), and stands S by W for forty minutes; put about again
-    at 3,240 s, tacked at 3,545 s, and at the hour she is by the wind on the larboard tack, her
-    head 341, her captain keeping station. The paragraph above, from "her captain a privateer
-    investigating the stranger" to the ground at 4,266 s, is the trunk's hour and is not this
-    build's."""
+    lead's list, not mended: the lead's ruling (3)(c) of 2026-11-07)."""
     from freesail.api.session import ship_factory
     from freesail.core import replay as replay_mod
     from freesail.world.scenarios import (
@@ -1234,7 +1222,7 @@ def test_her_scenario_round_trips_and_she_sails_it_under_the_rules_captain_with_
     saved = replay_mod.save_to_file(world, tmp_path / "hers.json")
     world.run(1800)
     assert not [e for e in world.log if e.kind == "order.rejected"]
-    assert units.ms_to_knots(world.ship.dyn.speed) == pytest.approx(4.56, abs=0.5)
+    assert units.ms_to_knots(world.ship.dyn.speed) == pytest.approx(6.22, abs=0.5)
     loaded, how = replay_mod.load(saved, ship_factory)
     assert how == "checkpoint" and loaded.ship.fit == FIT
     loaded.run(1800)

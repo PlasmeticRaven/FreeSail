@@ -506,7 +506,11 @@ def _judge_course(
     helm order in the wind's eye is steered as given, and the line says she will be taken
     aback. A tack or a wear in hand takes a course on the tack she is going to (an order
     reckoned in points is left to the helm there, as it always was)."""
-    from freesail.evolutions.scripts import close_hauled_true_angle, has_whole_lateen
+    from freesail.evolutions.scripts import (
+        close_hauled_true_angle,
+        has_whole_lateen,
+        sail_still_making,
+    )
     from freesail.orders.prompt import world_of
 
     world = world_of(ship)
@@ -601,6 +605,34 @@ def _judge_course(
             f"and by on the {own} tack to claw off"
         )
         return Judgement("full_and_by", course, words, full_and_by=True, tack=own)
+    if crossing == "eye" and speed > WEAR_FOR_IT_MIN_MS and sail_still_making(ship):
+        # the helm does not, of its own judgement, take her across the wind's eye for a course
+        # (put her about, or wear her round for want of the way to stay) while sail she has
+        # been ordered to set is still to be set or going up: she is kept full and by on her
+        # tack (and braced up for it by the helm's own rule), the course held, and judged again
+        # when her sail is set and she has the way (`keep_course_pending`). Package 133, the
+        # lead's ruling of 2026-12-04: braced for her course (carried fault 27) a ship had the
+        # two knots to stay five minutes after `set plain sail`, was put about with her
+        # topsails still going up and her yards braced for a reach, and missed stays (the
+        # Neufchatel, the brig, the sixty-four under the game's captain), where the trunk, her
+        # yards square and her way a knot and a half, wore her. No seaman getting under way
+        # goes about while he is still making sail. A course that lies by the stern is worn
+        # for as it was (the merchant brig from rest, her watch of six an hour making her nine
+        # sails: held for them all she stood forty minutes the wrong way and had her course at
+        # 4,015 s; worn for it at once, at 1,447 s). The player's own `tack ship` and `wear
+        # ship` are the player's.
+        then = "put about, or worn if she has not the way to stay"
+        then += " for it" if laid else f" for the {said_tack} tack and kept full and by"
+        return Judgement(
+            "pending",
+            course,
+            f"{what}, and her sail is still making; she is kept full and by on the {own} tack "
+            f"until it is set and she has the way, then {then}",
+            full_and_by,
+            own,
+            crossing="eye",
+            helm_order=helm_order,
+        )
     if crossing == "eye":
         strong = lateen_strong_wind_kn(ship)  # package 90, A1c: a lateen in a strong wind
         if strong is not None and speed >= units.knots_to_ms(stay_kn):
@@ -786,6 +818,12 @@ def course_manoeuvre_refused(ship: Any, params: dict[str, Any]) -> None:
     )
 
 
+def _sail_still_making(ship: Any) -> bool:
+    from freesail.evolutions.scripts import sail_still_making
+
+    return sail_still_making(ship)
+
+
 def keep_course_pending(ship: Any, dt: float) -> None:
     """Each tick (`evolutions.runner.Runner.step`): a course held for want of way is judged
     again once she has it: `PENDING_STAY_KN` to tack for a turn across the eye (or, after
@@ -811,6 +849,17 @@ def keep_course_pending(ship: Any, dt: float) -> None:
         ready = speed >= units.knots_to_ms(PENDING_STAY_KN) or (
             speed > WEAR_FOR_IT_MIN_MS and pending["waited_s"] >= STAY_WAIT_S
         )
+        if ready and _sail_still_making(ship):
+            # nor taken across the eye while her ordered sail is still making (package 133);
+            # where her head has since fallen off so that the course lies by the stern, or on
+            # the tack she is on, it is judged again now, as it was
+            from freesail.orders.prompt import world_of
+
+            wind = getattr(world_of(ship), "wind", None)
+            course_now = math.radians(float(pending["course_deg"]))
+            ready = wind is not None and (
+                _crosses(float(ship.dyn.heading), course_now, float(wind.direction_from)) != "eye"
+            )
     elif _square_sail_set(ship):
         ready = speed > WEAR_FOR_IT_MIN_MS
     else:

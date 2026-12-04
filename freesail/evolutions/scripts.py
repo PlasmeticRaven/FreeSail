@@ -4456,6 +4456,45 @@ def _sets_in_hand(ship: Ship) -> dict[str, Any]:
     }
 
 
+# The mark, in its params, of an after sail's setting held till she has paid off (said once;
+# `Runner.start`, `Runner._start_waiting`).
+HELD_TO_PAY_OFF = "held_to_pay_off"
+
+
+def sail_still_making(ship: Ship) -> bool:
+    """Whether sail she has been ordered to set is still to be set or going up: a setting of a
+    sail of hers waiting, in hand or belayed for other work (not an after sail held till she
+    has paid off, `HELD_TO_PAY_OFF`, which waits on the very turn). While it is so the helm
+    does not, of its own judgement, take her across the wind's eye for a course
+    (`orders.navigation`; package 133, the lead's ruling of 2026-12-04). Never on a hull with a
+    whole lateen."""
+    if has_whole_lateen(ship):
+        return False
+    return any(not inst.params.get(HELD_TO_PAY_OFF) for inst in _sets_in_hand(ship).values())
+
+
+def _sets_not_begun(ship: Ship, keep: set[str]) -> list[Any]:
+    """Every setting of a sail of hers that waits (its turn or its hands) and is not held, of a
+    sail outside `keep` that no hands are setting. A sail ordered twice (a scenario's `set plain
+    sail` and the game's captain's) has two settings: both are given where both wait, and
+    neither where the hands are at one, which is left to them."""
+    runner = ship.extra.get("evolutions")
+    sets = [
+        inst
+        for inst in getattr(runner, "instances", None) or ()
+        if inst.evo.verb == "set" and inst.subject_id in ship.sails
+    ]
+    begun = {inst.subject_id for inst in sets if not inst.waiting}
+    return [
+        inst
+        for inst in sets
+        if inst.waiting
+        and not inst.paused
+        and inst.subject_id not in keep
+        and inst.subject_id not in begun
+    ]
+
+
 def sails_to_lie_to_under(ship: Ship) -> set[str]:
     """The sails a ship with yards on two masts or more lies to under, set or not, by id: her
     topsails, her head sails and her driver (Luce 1884, ch. XXVI, pp. 440-441: the courses
@@ -4492,12 +4531,28 @@ def sail_a_heave_to_stops(ship: Ship) -> list[Any]:
     to. Nothing for a fore-and-after or a hull with a whole lateen."""
     if len(_masts_with_yards(ship)) < 2 or has_whole_lateen(ship):
         return []
-    needed = sails_to_lie_to_under(ship)
-    return [
-        inst
-        for sid, inst in _sets_in_hand(ship).items()
-        if sid not in needed and inst.waiting and not inst.paused
-    ]
+    return _sets_not_begun(ship, sails_to_lie_to_under(ship))
+
+
+def sail_a_lie_a_try_stops(ship: Ship) -> list[Any]:
+    """The runner's work a `lie a-try` stops at the order: the setting, not yet begun, of sail
+    she does not lie a-try under (every sail but the topsail she lies under, her lying-to
+    staysails and her storm canvas). Heaving to's rule (`sail_a_heave_to_stops`) carried to
+    the one order (package 133, the lead's ruling of 2026-12-04). Before, plain sail ordered
+    before a gale went on being set after the order: the bilander under the game's captain had
+    her jib and her fore topmast staysail set in 35 kn, two and a half hours after `set plain
+    sail`, and both blew out. Sail the hands are already setting is left to them. Nothing for
+    a vessel with yards on one mast, one with no topsail to lie under, or a hull with a whole
+    lateen."""
+    if len(_masts_with_yards(ship)) < 2 or has_whole_lateen(ship):
+        return []
+    topsails = _topsails_on(ship, yards_to_back(ship))
+    if not topsails:
+        return []
+    keep = {sl.id for sl in topsails}
+    keep |= set(ship.groups.get("lying-to staysails") or [])
+    keep |= set(ship.groups.get("storm canvas") or [])
+    return _sets_not_begun(ship, keep)
 
 
 def _square_stands_abaft(ship: Ship, backed: list[Spar]) -> bool:

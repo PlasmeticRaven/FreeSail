@@ -101,6 +101,7 @@ from freesail.evolutions import expr, registry
 from freesail.evolutions import trim as yard_trim
 from freesail.evolutions.scripts import (
     HANDED_ON,
+    HELD_TO_PAY_OFF,
     HELM_MANOEUVRES,
     LATEEN_ABACK_WAITS_WORDS,
     SCRIPTS,
@@ -119,6 +120,7 @@ from freesail.evolutions.scripts import (
     leave_off_lateen_cast,
     lying_to_hands_off,
     sail_a_heave_to_stops,
+    sail_a_lie_a_try_stops,
     sail_order_to_pay_off,
     tend_lateen_cast,
     watch_filled_away,
@@ -298,8 +300,6 @@ ANSWERS_HER_HELM = frozenset(
 )
 KEEPS_ITS_PLACE = ("take_in_", "reef_")
 SET_VERB = "set"
-# The mark, in its params, of an after sail's setting held till she has paid off (said once).
-HELD_TO_PAY_OFF = "held_to_pay_off"
 # The mark of work the hands gave of themselves ahead of work not begun (`Runner.ahead`), in its
 # params: a kept jib's take-in at its dire line (package 133, carried fault 31).
 BY_THE_HANDS = "by_the_hands"
@@ -561,7 +561,9 @@ class Runner:
                 raise OrderError("She has no head yards to brace abox.")
             inst.params[BOX_BEHIND_COMING_TO] = True
         if evo.id == "heave_to":
-            self._heave_to_stops_sail(ship)
+            self._coming_to_stops_sail(ship, sail_a_heave_to_stops(ship), "heave to", "lie to")
+        elif evo.id == "lie_a_try":
+            self._coming_to_stops_sail(ship, sail_a_lie_a_try_stops(ship), "lie a-try", "lie a-try")
         blockers = [
             other
             for other in self.instances
@@ -1428,19 +1430,24 @@ class Runner:
             elif off_deck is not None and (why := off_deck(s)) is not None:
                 self._post_off(ship, crew, s, work, f"{who} {why}", "post")
 
-    def _heave_to_stops_sail(self, ship: Ship) -> None:
-        """`heave to` given: the setting, not yet begun, of sail she does not need to lie to is
-        belayed, and said (`scripts.sail_a_heave_to_stops`; package 133, carried fault 32)."""
-        stopped = sail_a_heave_to_stops(ship)
+    def _coming_to_stops_sail(self, ship: Ship, stopped: list[Any], to: str, under: str) -> None:
+        """`heave to` or `lie a-try` given: the setting, not yet begun, of sail she does not need
+        to lie under is belayed, and said (`scripts.sail_a_heave_to_stops`,
+        `scripts.sail_a_lie_a_try_stops`; package 133, carried fault 32 and the lead's ruling
+        of 2026-12-04 for lying a-try)."""
         if not stopped:
             return
-        names = [f"the {part_name(ship, i.subject_id)}" for i in sorted(stopped, key=_by_order)]
+        names = list(
+            dict.fromkeys(
+                f"the {part_name(ship, i.subject_id)}" for i in sorted(stopped, key=_by_order)
+            )
+        )
         belayed = self.belay(ship, stopped)
         ship.note(
             "notable",
             "work.belayed",
-            f"Belayed setting {_and(names)}: she is to heave to, and it is not wanted to lie "
-            "to under.",
+            f"Belayed setting {_and(names)}: she is to {to}, and it is not wanted to {under} "
+            "under.",
             ship.name,
             {"belayed": belayed},
         )
