@@ -8606,14 +8606,27 @@ class LieATryScript(Script):
             and ship.sails[sid].state in (SailState.FURLED, SailState.LOOSED, SailState.IN_THE_GEAR)
         ]
 
+    # the topsail held, as the order was taken, only that its setting may be waited for (a class
+    # default, so that a `lie a-try` caught waiting in a checkpoint of an earlier build loads)
+    held_for_setting: frozenset[str] = frozenset()
+
     def holds(self) -> set[str]:
+        self.held_for_setting = frozenset(self._awaited())
         return (
             {self.ship.name}
             | {y.id for y in self.yards}
             | {s.id for s in self._to_hand()}
             | {s.id for s in self._lying_staysails()}
-            | self._awaited()
+            | self.held_for_setting
         )
+
+    @property
+    def awaits_setting(self) -> frozenset[str]:
+        """The parts this order holds only that their setting may be waited for (`Runner.
+        _in_the_way`): her topsail still going up. Any other work on that sail (its reefing by
+        an order given before), and a second setting of it once it is set, is not in this
+        order's way, as neither was before the wait."""
+        return self.held_for_setting
 
     def _awaited(self) -> set[str]:
         """The topsail she lies a-try under while it is still going up (its setting in hand or
@@ -8624,7 +8637,11 @@ class LieATryScript(Script):
         minutes into `set plain sail`, was given `lie a-try`; it waited behind her foresail,
         belayed seven sails as it was taken, and 156 s on, at its turn, was refused for want
         of the main topsail, the one sail it had left waiting. Only where that belay acts: a
-        vessel with yards on two masts or more, and no hull with a whole lateen."""
+        vessel with yards on two masts or more, and no hull with a whole lateen. It waits for
+        the topsail's setting and for nothing else of that sail (`awaits_setting`): held behind
+        a second setting of it too, ordered twice and waiting its turn with nothing to do, the
+        bilander of the gale passage began to lie a-try 973 s later, lay a-try 144 s later, and
+        parted her main topmast staysail's sheet where the trunk's held."""
         ship = self.ship
         if len(_masts_with_yards(ship)) < 2 or has_whole_lateen(ship):
             return set()

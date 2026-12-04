@@ -94,7 +94,7 @@ TRIAL_STATION_STRANGER_LINES = 818  # 796 at package 84 step 6 (787 at 71; 756 a
 # the same, proved by bisection (the base head 93a15ee5 gives c1d54413006885aa; TuningNotes)
 # package 127, words alone, the states unmoved: was d1a7b668bec784ff
 # package 133: was 0e39292a7c3de4ff; another day from 218 s, the states and the lines as above
-TRIAL_STATION_STRANGER_DIGEST = "098556c7e16737de"  # (c1d54413006885aa at SW-4)
+TRIAL_STATION_STRANGER_DIGEST = "44c4e7636c10355d"  # (c1d54413006885aa at SW-4)
 
 
 @pytest.fixture(scope="module")

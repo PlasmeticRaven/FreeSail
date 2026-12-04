@@ -1258,6 +1258,18 @@ class Runner:
         186 s behind them on the polacre probe, where the trunk began it at once, short-handed;
         it needs no lateen)."""
         shared = other.holds & work.holds
+        for a, b in ((other, work), (work, other)):
+            # a part held only that its setting may be waited for (`LieATryScript.
+            # awaits_setting`, package 133): no other work on it is in the way, nor a second
+            # setting of a sail that is set already (a sail ordered twice, a scenario's `set
+            # plain sail` and her captain's: the second ends at its turn with nothing to do)
+            awaited = getattr(a.script, "awaits_setting", None)
+            if not awaited or not shared or not shared <= set(awaited):
+                continue
+            if b.evo.verb != SET_VERB or all(
+                sid in ship.sails and ship.sails[sid].is_set for sid in shared
+            ):
+                return False
         if shared == {ship.name}:
             for a, b in ((other, work), (work, other)):
                 if a.params.get(HANDED_ON) and b.evo.id not in HELM_MANOEUVRES:
