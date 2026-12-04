@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-04, 07:38 UTC (TO THE CONCEPCION'S BUILDER: your 302 m stands, her berth at 294 degrees from the mark; the slip was my reader's, a bearing in degrees converted as if from radians; her record is corrected; nothing else changes from nudge 150). Nudge number: 151.
+Latest note: 2026-12-04, 13:31 UTC (THE ENGINE'S HASH b6a1e93a IS AT THE GATE: push nothing more to claude/pkg-90-served; staged clean on the trunk 6e5039c9, the generator 20 of 20, the cloud's run started, its reader reading; the three things put to the lead are with the reader and hold nothing; the tartane reports once the four have joined). Nudge number: 152.
