@@ -38,6 +38,10 @@ no workflow, and writes only into the folder it is given (`--out`).
         (step 2) the same tests with the same outcomes, before and after: every id with its
         tier and outcome on each side and a verdict (same, new, gone, tier differs, outcome
         differs; a skip's reason is compared too)
+    python tools/test_census.py mask FILE [FILE ...]
+        (step 2) a junit file made fit to keep in the repository: its key-shaped runs (some
+        test ids hold one on purpose) masked as the tables' are; `timings` and `compare`
+        read it as they read the run's own
 
 Run it again after the later steps of package 128 and compare the tables.
 """
@@ -1641,10 +1645,14 @@ def _junit_cases(paths: list[str], groups: dict[str, str]):
     for n, group in groups.items():
         for address in _junit_addresses(n) | (_junit_addresses(f"{n}@{group}") if group else set()):
             known[address] = n
+            known[(_masked(address[0]), _masked(address[1]))] = n
     for path in paths:
         for case in ET.parse(path).getroot().iter("testcase"):
+            # a junit file kept in the repository has its key-shaped runs masked (`mask`)
             cls, name = case.get("classname", ""), case.get("name", "")
-            nid = known.get((cls, name), f"{cls}::{name}")
+            nid = known.get((cls, name)) or known.get(
+                (_masked(cls), _masked(name)), f"{cls}::{name}"
+            )
             outcome, msg = "passed", ""
             for child in case:
                 if child.tag in ("failure", "error", "skipped"):
@@ -1709,6 +1717,20 @@ def cmd_timings(args) -> None:
         f"{len(secs)} tests timed ({kept} kept from before), {untimed} collected and untimed, "
         f"{unknown} junit cases not collected here; {sum(secs.values()) / 3600:.2f} h in all"
     )
+
+
+def cmd_mask(args) -> None:
+    """A junit file (or any text) made fit to keep in the repository: every key-shaped run
+    replaced by words saying so, as the tables are (`_masked`). Some test ids hold a key's
+    shape on purpose, and tests/test_api_door.py refuses any file of the repository that
+    holds one. `timings` and `compare` read a masked file as they read the run's own."""
+    for name in args.files:
+        path = Path(name)
+        text = path.read_text(encoding="utf-8")
+        masked = _masked(text)
+        if masked != text:
+            path.write_text(masked, encoding="utf-8")
+        print(f"{name}: {'masked' if masked != text else 'nothing to mask'}")
 
 
 def cmd_compare(args) -> None:
@@ -1860,6 +1882,10 @@ def main(argv: list[str] | None = None) -> None:
     cp.add_argument("--after-what", default="")
     cp.add_argument("--out", required=True)
     cp.set_defaults(fn=cmd_compare)
+
+    mk = sub.add_parser("mask")
+    mk.add_argument("files", nargs="+")
+    mk.set_defaults(fn=cmd_mask)
     ns = p.parse_args(argv)
     ns.fn(ns)
 
