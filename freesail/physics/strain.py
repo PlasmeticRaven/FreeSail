@@ -553,7 +553,14 @@ def _shift_held(ship: Ship, sail_id: str) -> str | None:
     ]
     if not held:
         return None
-    return " and ".join(runner._doing(i) for i in held)
+    # each kind of work said once: two trims of one sail stacked were "trimming the mainsail
+    # and trimming the mainsail" (package 90, the lead's nudge 114; words alone)
+    doing: list[str] = []
+    for i in held:
+        said = runner._doing(i)
+        if said not in doing:
+            doing.append(said)
+    return " and ".join(doing)
 
 
 def _shift_waiting(ship: Ship, sail_id: str) -> str | None:

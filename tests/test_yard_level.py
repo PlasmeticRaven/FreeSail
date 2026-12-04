@@ -185,13 +185,32 @@ COMMITTED_YARD_LEVELS: dict[str, dict[str, int]] = {
     },
     "smack": {"square_sail.yard": 0, "topsail.yard": 1},
     "topsail-schooner": {"fore.topsail.yard": 1, "fore.topgallant.yard": 2},
+    # package 90, the Concepción's: the 74's fourteen yards at the 74's levels, her rig the 74's
+    # x 1.15 (read off her file with `ship.yard_level` at her landing; old: no row)
+    "three-decker": {
+        "fore.yard": 0,
+        "fore.topsail.yard": 1,
+        "fore.topgallant.yard": 2,
+        "fore.royal.yard": 3,
+        "main.yard": 0,
+        "main.topsail.yard": 1,
+        "main.topgallant.yard": 2,
+        "main.royal.yard": 3,
+        "mizzen.topsail.yard": 1,
+        "mizzen.topgallant.yard": 2,
+        "mizzen.royal.yard": 3,
+        "mizzen.crossjack.yard": 0,
+        "spritsail.yard": -1,
+        "sprit_topsail.yard": -1,
+    },
 }
 
 
 def test_the_table_of_yard_levels_has_a_row_for_every_committed_file_and_no_other():
     assert set(COMMITTED_YARD_LEVELS) == {p.stem for p in SHIP_FILES}
-    # 91 before the Diana's file (package 90), her twelve the frigate-36's yards
-    assert sum(len(row) for row in COMMITTED_YARD_LEVELS.values()) == 103
+    # 91 before the Diana's file (package 90), her twelve the frigate-36's yards; 103 before the
+    # Concepción's (package 90), her fourteen the 74's
+    assert sum(len(row) for row in COMMITTED_YARD_LEVELS.values()) == 117
 
 
 @pytest.mark.parametrize("path", SHIP_FILES, ids=[p.stem for p in SHIP_FILES])
@@ -640,7 +659,8 @@ def test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of_todays_files_
     probes = [tartane_probe_doc, polacre_probe_doc, xebec_probe_doc, three_decker_probe_doc]
     ships = [load_ship(p) for p in SHIP_FILES]
     ships += [load_ship(write_ship(d(), tmp_path, d.__name__)) for d in probes]
-    assert len(ships) == 23
+    # 24 since the Concepción's file (package 90), none of whose sails stands apart (old: 23)
+    assert len(ships) == 24
     assert not [
         (s.name, sl.id) for s in ships for sl in s.sails.values() if scripts.stands_apart(s, sl)
     ]
@@ -946,6 +966,51 @@ def test_the_treou_set_twice_and_the_taking_in_belayed_says_its_belay_once(tmp_p
     assert len(sets[0].data["belayed"]) == 2
     runner = world.ship.extra["evolutions"]
     assert not [i for i in runner.instances if i.subject_id == "main.treou"]
+
+
+@pytest.mark.parametrize(
+    ("before", "order", "done"),
+    [
+        (("set the treou", 0), "take in the treou and the jib", SailState.FURLED),
+        (
+            ("set the treou", 500, "take in the jib", 200, "set the mainsail", 20),
+            "set the treou and the jib",
+            SailState.SET,
+        ),
+    ],
+    ids=["a-set-countermanded", "a-taking-in-countermanded"],
+)
+def test_an_order_of_two_sails_counts_done_the_sail_its_countermand_leaves_as_ordered(
+    tmp_path, before, order, done
+):
+    """The reader's mutants on 06b65dd: the countermand's done state (furled for a
+    take-in or a furl, set for a set) lived again when changed, every pin as it was, since given
+    of one sail the order's line was the countermand's either way. Given of two, a sail its belay
+    leaves as the order would is done, and the order's answer says nothing of it: changed, the
+    answer went on "Not done: the main treou is already sent down." (`set the treou`, and at once
+    `take in the treou and the jib`: the tréou's set belayed before it began) and "Not done: the
+    main treou is already set." (`set the mainsail` given as the tréou is set, 20 s on `set the
+    treou and the jib`: its lowering belayed with it still set). The other sail is worked."""
+    world = _her_treou_world(tmp_path)
+    world.submit("set plain sail")
+    world.run(600)
+    if done is SailState.SET:
+        world.submit("take in the jib")
+        world.run(200)
+    for words, seconds in zip(before[::2], before[1::2], strict=True):
+        world.submit(words)
+        world.run(seconds)
+    sails = world.ship.sails
+    assert sails["main.treou"].state is done
+    n0 = len(world.log.all())
+    reply = world.submit(order)
+    assert reply.kind == "order.accepted" and reply.text == f"Order: {order}.", reply.text
+    world.run(400)
+    said = [e.text for e in world.log.all()[n0:] if "Not done" in e.text]
+    assert not said, said
+    assert sails["main.treou"].state is done
+    jib = sails["jib"].state
+    assert jib is (SailState.SET if done is SailState.SET else SailState.IN_THE_GEAR), jib
 
 
 @pytest.mark.parametrize("at", [20, 40], ids=["left-set", "in-its-gear"])

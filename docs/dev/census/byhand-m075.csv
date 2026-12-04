@@ -1,0 +1,3 @@
+# M075 checked by hand as in byhand.csv, by truth 66 of test_ground.py, which the fuller pass did not reach within its 900 s | tree 82053599f235bc02b8d94ecf09f7160a232e3287 | written 2026-11-30 | 4-core container, Python 3.11.18
+id,test,with_change_1,with_change_2,without,verdict,summary
+M075,tests/test_ground.py::test_truth_66_standing_on_by_account_grounds_the_schooner_on_the_ebb_at_the_logs_speed,1,1,0,caught,1 failed in 19.68s
