@@ -4393,3 +4393,228 @@ On 2cba061c (run 46303026426) they passed on Linux and Windows, 19:49 to 22:45 U
 ### For the lead
 - **Gate `b830cb46`.** It is reported before fault 38's successor, so by nudge 139's order of joining it is staged first.
 - Carried: the probe at 2.0 m left in irons in 15 and 25 kn (for the xebec's and the polacre's builders); the tréou pin (the tartane's).
+
+## Fault 38's successor a8d6291f reported (nudges 139 to 142; 2026-11-30, 12:08 UTC)
+
+**The hash is `a8d6291f`**, on `claude/pkg-90-lateen3`, two commits on 48f52093:
+- cc79902e carries nudge 139's list of six and nothing else of my own choosing. It touches three files: `freesail/world/regimes.py`, `tests/test_laid_afloat.py` and `docs/dev/TuningNotes.md`.
+- a8d6291f merges `…/pkg-90` at `90934a0c` (the trunk at 75945ffa: b830cb46 as merged, by nudge 141). It merged clean. The two sides share only the notes, and both sections are kept whole.
+
+### Nudge 139's six, as built
+1. **The circle read whole, rim and all** (`regimes.least_over_circle`; one reading, `on_her_circle`, for both questions: whether she would take the ground at the mark, her draught and no margin, and whether a berth keeps the fathom).
+   - **The step, and why:** there is no step inside the circle. The chart's surface is bilinear between the centres of each level's cells (15.4 m at the finest), so over any cell its least lies on the cell's edges, which run along the rows and columns of centres, or on the rim.
+   - Every row and column of centres of every level that crosses the circle is read whole, each along its own parallel or meridian, by the chart's own reader of a line, the true least along it (`Chart.least_depth_along`). The rim is read as chords of 3 m (`RIM_CHORD_M`), which lie at most 2 cm inside the arc on a circle of 50 m or more.
+   - So no shoal of the chart's grain passes between two readings.
+   - The cost: a circle of 150 m is about 80 ms.
+   - **Found on the way:** each column was first read by a step east from the centre (`Position.advanced`), which takes the longitude's scale at the step's mean latitude. That put it up to 2 cm off its meridian at the rim of a circle of 500 m. Each column is now read on its meridian itself. The 127 ports' table is the same with it, entry for entry.
+2. **The tests read by their own reading, and search by their own search** (`tests/test_laid_afloat.py`).
+   - **The 23 ports' test** reads each circle by bearing and distance from its centre: rings every 3 m out to the radius and the radius itself, a depth every 3 m of arc on each, and the charted dangers read for themselves. It holds each berth to that reading and her cable reaching it, and reads the rule's place of touching at the mark short by its own distance and depth.
+   - **The counts test** calls the rule (`laid_up_berth`) over every hull and port: 247 at the mark, 69 moved, 6 refused (old 249, 67, 6), and the three-decker's 11, 8 and 4 where her file is.
+   - **The nearness test** is slow-marked (`test_no_berth_is_nearer_than_the_rule_s_by_the_tests_own_search`), with its figures and cost below.
+   - **The tables** are re-pinned as they now fall, old beside new in the notes.
+   - **What the tests' own search found, and the mend for it.** With the circle read whole and the one grid every 15 m, the search found berths nearer than the rule's by up to 38 m: Dartmouth's brig at 660 m against 698, and Morlaix's 74 at 427.5 m against 450.
+     - So the rule's search has a second grid (`BERTH_FINE_M`, 5 m). It tries the places nearer than the first grid's berth (within the mile where that grid found none), by the same sieve and the same whole reading, and takes the nearer berth it finds.
+     - A place whose circle reaches past the grid read so far now has the grid read wider before it is judged. Old: it was passed over.
+   - **The nearness test.** At the 12 ports where the rule moves or refuses a hull, its own search tries places by bearing and distance from the mark, rings every 7.5 m and a place every 7.5 m of arc, out to her berth (a mile where she is refused). It finds no berth nearer than the rule's by more than 11.0 m (`NEARER_BY_M`: its own step and the second grid's half diagonal).
+     - A place is her berth by the tests' own reading, keeping the fathom with 10 cm to spare (`OWN_GRAIN_M`), with her cable reaching it.
+     - The grain is measured. Over the 391 circles of every hull at the 23 ports' marks and berths, the tests' reading reads 0 to 5.9 cm above the whole reading (the middle 0.2 mm), and never below it.
+     - Paimboeuf's corvette asked for it. At 450 m from the mark her circle is 1.2 mm short of the fathom read whole, at its rim, and 2.7 mm over it by the tests' reading.
+     - **Measured:** over the 69 hulls moved, the search's nearest berth lies from 2.5 m nearer than the rule's (Dartmouth's 74) to 26.7 m further (Santander's corvette). Six have none within 30 m beyond the rule's at the grain. The six refused have none within the mile.
+     - **It fails without the second grid.** A search on the first grid alone fails it at Dartmouth (the topsail schooner at 664.4 m against the tests' 652.5 m) and at Morlaix (the 74 at 450.2 m against 427.5 m).
+     - **Its cost:** about five minutes of one worker in all, so it is slow-marked. Its cases are not grouped, and spread over the workers and the cloud's shards. Its time in the slow tier is below.
+3. **The sixteen attributed again** (the proof run again; the summary whole below).
+   - Every hull and port whose berth or class the mend changes at the 23 ports, 68 pairs, was run again at both places: 136 runs.
+   - The other 277 pairs are laid by the table as before in ordinary. At the anchorage each was taken up again and followed a minute, and each is laid as on 48f52093, line for line. So their runs stand.
+   - **Now 14 do not hold** (old 16). Lisbon's razee holds now, at both places, as your reader found.
+   - **Each by its cause:**
+     - **Lisbon's smack, cutter and bilander: the anchor in the Tagus's stream (fault 40).** Each drags 95 to 170 minutes, comes home 2.7 to 3.1 km after the bite, and takes the ground. The cutter and the smack drag the same on the trunk's code at the same berths (item 4).
+     - **Lisbon's 64 and 74: the anchor (fault 40).** Neither takes the ground now (old: 25 and 106 minutes aground). Each is judged dragging 7 minutes, her anchor come home 37.2 m and 35.0 m after the bite.
+     - **Lisbon's three-decker: the anchor (fault 40), into the mark's land (fault 41).** She is aground 118 minutes from minute 532, and dragging 17 minutes (old: 89 and 22).
+       - Traced: her circle about her anchor where it was laid keeps the fathom.
+       - By her first grounding the anchor had come home 74.7 m, and her circle about it floats her no longer, with the fathom or without.
+     - **Setúbal's three-decker: the anchor (fault 40).** She is laid at the mark as the trunk lays her, and her record is the trunk's to the metre.
+   - **None is worse than the trunk.** On the trunk's own code each of Lisbon's seven is aground from the first minute (given on 48f52093), and Setúbal's is the same.
+4. **Lisbon's cutter on the trunk's code** (`34a2569a`), brought to an anchor by her own people at her berth (105 m S of the mark, 15.9 m at the datum; `let go the best bower` at the let-go's own scope, 88.9 m in 18.9 m), and ridden the same thirteen hours: **she drags there too.**
+   - Said dragging from minute 31; dragging 132 minutes in all; her anchor came home 938 m as it bit and 2,595 m after; aground 444 minutes from minute 337; she ends 3,028 m from where she began.
+   - On this hash, taken up at the same berth, she drags 170 minutes and comes home 2,706 m, and lies aground 295 minutes. Her berth and her laying are the same as on 48f52093, so her record there stands.
+   - So it is the anchor in the Tagus's stream, fault 40's, the same for any ship that anchors in that road: **declared and carried.** The lay-up is not the worse for it.
+   - **The smack with her,** the same on the trunk at her berth on this hash (100 m S, 15.7 m): said dragging from minute 31, dragging 117 minutes, come home 1,300 m as it bit and 2,910 m after, aground 462 minutes from minute 319, ending 3,749 m off. She drags there too.
+5. **The charted dangers pinned** (`test_the_charted_dangers_keep_a_berth_off_them`): at Oporto the razee, the 64 and the 74, the hulls the rule moves there whose berths are where they are for a danger.
+   - Their circles there reach none whose head leaves less than a fathom under her keel. With the dangers taken from the chart, the rule lays each nearer, where her circle reaches the Filgueira: 2.3, 2.4 and 5.3 m nearer, and 11, 27 and 34 m off her berth.
+   - **A copy of the rule that leaves them out** (`on_her_circle` and the search without them) fails all three, at their first assertion.
+   - Your reader's copy moved the 64, the 74 and the corvette on 48f52093. On this rule the corvette's nearest berth is the same with the dangers or without them, so no case of hers could fail.
+6. **A berth too deep for her cable is no berth** (`regimes._too_deep_for_her_cable`, `scripts.cannot_anchor`'s rule: her anchor's whole cable three times the depth at the highest of the tide).
+   - The search passes over such a place. Where none is left, she is laid where she lies, with the take-up's line that no berth floats her.
+   - The take-up's own check of the berth (`cannot_anchor`, in `command._her_berth`) stays as it was; for depth it is now never met.
+   - **Made cases:**
+     - the razee at Falmouth with a cable of 90 m is laid at a shallower berth than with her own, where her circle keeps the fathom, and with 10 m at none (`test_a_berth_too_deep_for_her_cable_is_passed_over`);
+     - taken up where every place is made too deep for her cable, she is laid where she lies and told (`test_taken_up_with_no_berth_her_cable_reaches_she_is_laid_where_she_lies_and_told`). Old: she was laid where she lay, with nothing said.
+
+### The tables, old beside new (all in the notes)
+- **Over the 127 ports:** at the mark 1,409, moved 481, refused 15 (on 48f52093: 1,417, 473 and 15).
+  - 445 entries change. Eight hulls are moved that were at the mark: Ceuta's corvette, Collo's lugger, Dover's corvette, Leghorn's three-decker, Morlaix's hermaphrodite brig, Paimboeuf's bilander, Palma's smack and San Sebastián de la Gomera's bilander. None is refused that was not.
+  - Of the moved hulls that stay moved, 295 are laid further off than on 48f52093, 106 nearer, and 36 as far off at another place.
+  - The notes' table of the 59 ports with moves or refusals is made again, with every change old beside new. The 68 ports where every hull floats at the mark are as before.
+- **The 23 ports' pins:**
+  - `REGION_PORTS`: Morlaix's hermaphrodite brig and Paimboeuf's bilander are moved now.
+  - `BERTH_COUNTS`: 247, 69 and 6 (old 249, 67, 6). The three-decker's 11, 8 and 4 are as before.
+  - Carrick Road's berths: the frigate 172 m, the corvette 158 m, the 74 194 m, the razee 187 m (old 171, 154, 195 and 186 m). The three-decker is laid 302 m WNW (old 295 m).
+  - The dangers case (item 5) is new, as are the cable cases (item 6) and the nearness test (item 2).
+- **The truth's cases** are the same 24 (28 with her file): `test_the_truth_s_cases_are_the_rule_s` holds them to the rule, and no class changes at the five ports where the world lays ships up.
+- **The search's cost:** the 23 ports' 345 hulls, both grids, take 111 s of one worker on a quiet machine (69 s with the first grid alone). Each grid, circle and berth is kept for the process.
+
+### The proof (the summary whole, over 690 runs; `tools/fault38_proof.py summary`)
+**656 hold, 10 refused, 10 laid where they lie with no berth (said), and 14 do not hold** (on 48f52093: 654, 10, 10 and 16).
+- **As she bit,** the anchor came home 0 to 129.3 m (the middle 5.9 m), and was said dragging in 28 runs.
+- **After the bite,** it came home in 295 runs. Of the 656 that hold, the most is 113.1 m, Paimboeuf's frigate at her berth, never judged dragging. Next come 77.9 m (Dartmouth's corvette) and 42.9 m (Oporto's three-decker), and at Falmouth 38.5 m (the 64). The tool's ceiling stays 250 m, more than twice 113.1 m.
+- **Refused, 10:** the three-decker at Dartmouth, Morlaix, Paimboeuf and Santander; the razee, the 64 and the 74 at Paimboeuf and Santander.
+- **Laid where she lies, and said, 10:** the same hulls at the anchorage.
+- **Do not hold, 14:** Lisbon's smack, cutter, bilander, 64, 74 and three-decker, and Setúbal's three-decker, each at both places, by cause as in item 3.
+- **The time:** the 136 runs took 3.2 hours of one worker beside other work, and the 277 one-minute take-ups 7 minutes.
+- **To fault 40, as measures:**
+  - Paimboeuf's frigate, 113.1 m in 23 snubs;
+  - Lisbon's cutter, smack and bilander, 2.7, 2.8 and 3.1 km, and the trunk's cutter and smack at the same berths, 2.6 and 2.9 km;
+  - Lisbon's 64 and 74, judged dragging seven minutes each with no grounding.
+
+### The cloud's checks
+- On a8d6291f (run 46373427486) they passed: lint and the fast tier on Linux, 07:24 to 08:57 UTC, and the fast tier on Windows to 09:37.
+- On cc79902e (run 46351698486), the six alone, they passed: on Linux 04:12 to 06:12, and on Windows to 07:05.
+
+
+### The tiers on a8d6291f, Python 3.11.18 (shards drawn from the tree's own files, checked to cover it)
+**The fast tier whole:** 10,024 tests in 197 files: **10,023 passed, 1 xfailed, none failed**, in 80 minutes on four workers (07:59 to 09:19 UTC). The xfail is the trunk's own mark. The tree's other three test files hold slow tests alone. Truth 7-284 passed in it.
+
+**The old every-hull test for the fifteen** (`tests/test_take_up_at_anchor.py`, unmodified, with `--slow` and the three-decker's file from her branch, for the proof only): 42 passed in 111 s.
+
+**The berth tests with her file** (`tests/test_laid_afloat.py` with `--slow`, her file under her branch's name): 83 passed in 18 minutes on four workers.
+- **The truth's cases as they now fall:** the same 24, 28 with her file. Their cost is 3,019 s of the workers' time in all, the longest case 130 s (on cc79902e alone: 2,643 s).
+- **The nearness test:** 12 ports, 411 s in all (Dartmouth 151 s).
+- **The 23 ports' test and the counts test,** sharing a worker: 156 s and 54 s, with the three-decker's file.
+
+**The slow tier whole** (without the pace tests): **725 tests in 79 files: 714 passed, 11 xfailed, none failed**, in 148 minutes on four workers (09:39 to 12:07 UTC).
+- Its files are exactly the ones the hash's own tree collects for the slow tier, and it holds every slow test over every hull.
+- The 11 xfails are the trunk's own marks (the owner's rulings and known faults); this hash adds none.
+- The berth file's 36 slow tests are among them: the truth's 24 cases, 2,550 s of the workers' time in all (the longest 132 s), and the nearness test's 12 ports, 321 s in all (the longest 135 s, Dartmouth).
+- **Files and counts:** `test_agent_api` 6; `test_agents` 15; `test_bellerophon` 21; `test_bilander` 2; `test_boat_names` 2; `test_browser_probe` 12; `test_business` 9; `test_canvas` 3; `test_captain_trials` 5; `test_captains` 8; `test_captive` 2; `test_catalogue` 10; `test_chart` 4; `test_chart_audit` 1; `test_checkpoint` 9; `test_company_moved` 1; `test_court` 4; `test_crew_orders` 2; `test_crews` 3; `test_director` 2; `test_door_follows` 3; `test_evolutions` 3; `test_far_action` 12; `test_far_hail` 2; `test_far_last_list` 1; `test_fishing` 2; `test_flags` 4; `test_hands` 9; `test_harbour` 4; `test_held_hulls` 2; `test_knowledge` 18; `test_known_truths` 273; `test_laid_afloat` 36; `test_local_runner` 1; `test_log_lines` 1; `test_longitude` 4; `test_lying_to` 6; `test_mcp_server` 6; `test_mends_126` 32; `test_neufchatel` 1; `test_observer` 1; `test_orders_m4a` 2; `test_orders_places` 2; `test_parity` 1; `test_ports` 7; `test_prize_court` 1; `test_prize_scenarios` 2; `test_prizes` 3; `test_python_api` 5; `test_range_audit` 11; `test_readings` 7; `test_reckoning` 9; `test_regatta` 4; `test_replay` 2; `test_rig_geometry` 3; `test_rig_words` 1; `test_rollup` 4; `test_routine` 6; `test_sail_by_name` 1; `test_sea` 7; `test_server` 2; `test_ships_hierarchy` 10; `test_sights` 1; `test_signals` 4; `test_standing` 6; `test_staying` 12; `test_strain` 4; `test_studding` 9; `test_subtypes` 2; `test_sun` 3; `test_tackle_orders` 1; `test_take_up_at_anchor` 28; `test_tell` 3; `test_trim_order` 3; `test_via` 1; `test_visitor_name` 1; `test_weather` 4; `test_weather_script` 4; `test_weigh_signals_checkpoint` 7.
+
+**On cc79902e, the six alone**, before the merge:
+- the fast tier whole: 9,764 tests in 197 files, 9,763 passed and 1 xfailed;
+- the old test, 42 passed; the berth tests with her file, 83 passed;
+- the slow tier whole: 725 tests in 79 files, 714 passed and 11 xfailed, none failed.
+
+**A miscount of mine, corrected.** My report on 48f52093 said its fast tier held "9,759 tests in 199 files". The tree has 200 test files: 197 hold fast tests, and three hold slow tests alone (`test_boat_names`, `test_door_follows`, `test_ships_hierarchy`). So it was 9,759 tests in 197 files.
+
+### For the lead
+- **Gate `a8d6291f`.** It is ready before the lateen list's hash, so by nudges 139 and 142 it is staged first. The two share only the notes.
+- Faults 40 and 41 have the fourteen's measures, above and in the notes.
+- The *Concepción* reports after it joins.
+
+## b830cb46's list of five, the hash 08cd478a reported (nudges 141 to 144; 2026-12-03, 20:36 UTC)
+
+**The hash is `08cd478a`**, on `claude/pkg-90-served`. On the branch's 498d602a, in order:
+- `…/pkg-90` at `90934a0c` (the trunk at 75945ffa, b830cb46 as merged), taken as a fast-forward;
+- 1d1eb2b2, nudge 141's four, pushed before nudge 142 came;
+- 39b6b308, item 5;
+- b63fcf57, fault 38's successor's report, the report file alone;
+- 08cd478a, the merge of `…/pkg-90` at `a0aafeb2` (the trunk at 2ade28fe, package 128's census, by nudge 143). It merged clean: the census adds documents and one tool, and no test, game line or workflow.
+
+The five touch `freesail/evolutions/scripts.py`, `tests/test_lateen_whole.py` and `docs/dev/TuningNotes.md`, and nothing else of my own choosing.
+
+**`…/pkg-90` at `23706757`, with fault 38's mend in, is not merged** (nudge 144: "if you want it merged before your hash"). A trial merge of it into 08cd478a, never committed, is clean: the five and the mend share only the notes, and they merge on their own. Merged, the tree would carry the mend's tests, and the tiers below would be another tree's.
+
+### Item 1: the way out by her lie and her way, together
+- **The rule** (`scripts.lateen_way_out`):
+  - with headway (a knot and a half) and her head before the beam: "'Full and by' keeps her on her course";
+  - with no headway and her head inside the heave-to's far point (7 points): "'Fill away' fills her, and casts her head if she will not pay off", taken from there;
+  - else: "'Wear ship' fills her on the other tack, and she stands on."
+  - Old: in irons only inside the near point, so a hull drifting astern four or five points off was told to wear.
+- **Measured** on the probes' 61 failure states (the tartane probe at 1.0, 1.5 and 2.0 m and the xebec; 6 to 30 kn; by day and by night; 16 with the wind shifted) and her files' nine. Each order was followed 900 s from where she was told:
+  - **With headway, before the beam:** 18 states. `full and by` serves every one.
+  - **With headway, past the beam:** the lee-helmed probe (balance -3 m). `full and by` leaves her 133° off; `wear ship` serves. That is why the beam stays in the rule, and her old pin stands.
+  - **No headway, inside the far point:** 42 states. `fill away` serves 33 and `wear ship` 7. The other 9 are item 2's, where nothing tried serves.
+  - **No headway, past the far point:** her files' nine, 83° to 122° off, are each worn round. The probe at 2.0 m in 30 kn by day is the one where nothing serves.
+- **Your reader's four, old beside new** (pinned, each with the order seen to serve):
+  - the probe at 1.5 m, 30 kn by day, told 48.6° off with 1.4 kn of sternway: old `wear ship`, 17.5° off still drifting astern; new `fill away`, close-hauled at 8.9 kn;
+  - at 1.5 m, 15 kn by night, the wind shifted ten points, told 46.3° off: old 41.8° off, astern; new close-hauled at 6.2 kn;
+  - at 1.5 m, 20 kn by night, shifted six points back, told 49.1° off: old 36.5° off, astern; new close-hauled at 7.3 kn;
+  - at 2.0 m, 30 kn by day, told 116.4° off with 1.3 kn of sternway: told `wear ship` as before. The wear will not answer, and its give-up now says so truly: "Could not wear: she would not come round, nor pay off; nothing she sets fills her in this wind, and she lies as she is." From where it leaves her, `fill away`, `full and by`, `trim sails`, `box her off`, `let draw the jib` and `wear ship` again each left her so through 900 s.
+- A wear given up by any of today's ships says what it said.
+
+### Item 2: left in irons with no order named, carried wider
+- Where nothing tried serves, the cast's own give-up names no order, in its true words.
+- Measured, those states are:
+  - the probe at 2.0 m in 15, 20 and 25 kn by day and by night, and in 30 kn both;
+  - the probe at 1.5 m and at 1.0 m in 30 kn by night.
+- They are probes and no ship of the game. They are carried for the xebec's and the polacre's builders, now 15 to 30 kn.
+- Her files are the tartane's builder's to show. On b830cb46 her two files, in the road by night and by day in 10 to 35 kn on each watch, were never left in irons.
+
+### Item 3: the line that she is hove to no longer for her way, reached and pinned
+- **Her files reach it in 35 kn, and item 5's case pins it there** (below), on a hull of her rig.
+- **The case:** the xebec probe hove to in her air (2 kn), and the wind risen to 6 kn. She is told "She forereaches at two knots, the wind on the starboard bow: hove to no longer. The helm keeps her full and by.", and is 54° off at 2.7 kn 300 s after.
+- A copy without the line tells her nothing in those 300 s and fails the pin.
+- In 10 and 15 kn the same line comes with her head past the beam, names `wear ship`, and her watch's helm has her close-hauled by 300 s.
+
+### Item 4: the window for staying hove to, beside the window for being called so
+- **Called hove to:** between the near and far points (4 and 7) under a knot and a half.
+- **Kept hove to:** from a point through the wind to the beam (8 points, 120 s past it at most), under the same way (60 s over it at most).
+  - It is wider on purpose: by a point past the far point, as for every ship.
+  - Inside the near point it is open to a point through the wind, as the watch has been since package 37f. I keep it so, by measure.
+- **Measured:** every probe said hove to that then comes up inside the near point falls off again by herself and lies to 37° to 45° off with up to half a knot of sternway. Her spells under 3 points last up to 235 s and reach 3.9° off. None stays in irons. A limit there would only call out a hull lying to.
+- **Your reader's case, pinned:** said hove to at 322 s at 45.9° off, then kept the rest of the hour at 36.6° to 42.3° with 0.40 to 0.53 kn of sternway, with nothing said.
+
+### Item 5: hove to no longer with her topsail still to the mast
+- **The mend:**
+  - Her line of hove to no longer, with a square sail still to the mast from her heave-to, now says so and names the order that serves: "…: hove to no longer, the topsail still to the mast. 'Fill away' braces it full and fills her."
+  - `fill away` is taken from there while the sail is so.
+  - It fills her as it fills a ship hove to: head sheets aft, "Braced the topsail full.", and close-hauled on her tack.
+- **On her own files** (her road, read from her branch at b5393c7e for the measure alone; 35 kn, each watch and tack, by night and by day):
+  - the trader is said so in 6 runs of 8 and the guarda-costa in 4 (her report: 3). In 30 kn the guarda-costa once, by night with the larboard watch, as her report has it.
+  - `fill away` now has each close-hauled at 8.0 to 8.5 kn within 300 s.
+- **A hull of her rig on this tree: the tests' tartane probe set as her file is.** I matched it by steps on her road in 35 kn (8 runs each):
+  - her balance alone: none said so;
+  - with her plain sail's areas and her hull's figures: none;
+  - her whole rig on the probe's hull: 1;
+  - **her figures on the probe's own sails and spars of the same place, and her hull's figures: 7 of 8.** Its staysail, none of hers, is left out of plain sail. With her hull's drawn profile as well, the same to the hundredth.
+  - The probe keeps its own names, gear, groups, company and lines (`_probe_as_her_file`, the figures quoted from her file in the test).
+- **Pinned** by night and by day in 35 kn: hove to, said hove to no longer with the topsail to the mast and `fill away` named, `fill away` taken, the topsail braced full, close-hauled at 8.6 and 8.9 kn.
+- **Today's nineteen:** `fill away` is refused to them as today when they are not hove to.
+- **The tartane's builder runs her ten on her files against this hash**, as you ask.
+
+### Today's nineteen
+Byte for byte against `…/pkg-90` at `90934a0c`, measured on 39b6b308 (the census merged after it adds no game line): on every one of the nineteen files, by day and by night, in 8, 15 and 25 kn, `heave to` and then `fill away`. That is 114 scenes, her snapshot every 5 s and her graph every 60 s, every reply and line.
+
+### The cloud's checks
+- On 08cd478a (run 46416909237) they passed: lint and the fast tier on Linux, 12:16 to 14:18 UTC on 30 November, and the fast tier on Windows to 14:26.
+- On 39b6b308, the five before the census: Linux passed at 11:04; its Windows job was cancelled by the push of 08cd478a.
+
+### The tiers on 08cd478a, Python 3.11.18 (shards drawn from the tree's own files, checked to cover it)
+**The fast tier whole:** 9,990 tests in 196 files: **9,989 passed, 1 xfailed, none failed**, in 79 minutes on four workers (12:15 to 13:34 UTC on 30 November). The xfail is the trunk's own mark. The tree's other three test files hold slow tests alone. That is every fast test the tree collects (10,694 in all, 704 of them slow).
+
+**The slow tier whole** (without the pace tests): **689 tests in 78 files: 678 passed, 11 xfailed, none failed**, in 139 minutes of shards on four workers. The MCP server's held-call test, which failed once on b830cb46, passed.
+- Shards 1 to 4 ran on 30 November (13:34 to 15:20 UTC). My session was then paused, which stopped shard 5 and left shard 6 unrun; both ran again today on the same tree (20:02 to 20:35 UTC).
+- Its files are exactly the ones the hash's own tree collects for the slow tier, and it holds every slow test over every hull.
+- The 11 xfails are the trunk's own marks (the owner's rulings and known faults); this hash adds none.
+- **Files and counts:** `test_agent_api` 6; `test_agents` 15; `test_bellerophon` 21; `test_bilander` 2; `test_boat_names` 2; `test_browser_probe` 12; `test_business` 9; `test_canvas` 3; `test_captain_trials` 5; `test_captains` 8; `test_captive` 2; `test_catalogue` 10; `test_chart` 4; `test_chart_audit` 1; `test_checkpoint` 9; `test_company_moved` 1; `test_court` 4; `test_crew_orders` 2; `test_crews` 3; `test_director` 2; `test_door_follows` 3; `test_evolutions` 3; `test_far_action` 12; `test_far_hail` 2; `test_far_last_list` 1; `test_fishing` 2; `test_flags` 4; `test_hands` 9; `test_harbour` 4; `test_held_hulls` 2; `test_knowledge` 18; `test_known_truths` 273; `test_local_runner` 1; `test_log_lines` 1; `test_longitude` 4; `test_lying_to` 6; `test_mcp_server` 6; `test_mends_126` 32; `test_neufchatel` 1; `test_observer` 1; `test_orders_m4a` 2; `test_orders_places` 2; `test_parity` 1; `test_ports` 7; `test_prize_court` 1; `test_prize_scenarios` 2; `test_prizes` 3; `test_python_api` 5; `test_range_audit` 11; `test_readings` 7; `test_reckoning` 9; `test_regatta` 4; `test_replay` 2; `test_rig_geometry` 3; `test_rig_words` 1; `test_rollup` 4; `test_routine` 6; `test_sail_by_name` 1; `test_sea` 7; `test_server` 2; `test_ships_hierarchy` 10; `test_sights` 1; `test_signals` 4; `test_standing` 6; `test_staying` 12; `test_strain` 4; `test_studding` 9; `test_subtypes` 2; `test_sun` 3; `test_tackle_orders` 1; `test_take_up_at_anchor` 28; `test_tell` 3; `test_trim_order` 3; `test_via` 1; `test_visitor_name` 1; `test_weather` 4; `test_weather_script` 4; `test_weigh_signals_checkpoint` 7.
+
+### For the lead
+- **Gate `08cd478a`** after the *Concepción*, by nudge 143's order.
+
+## The seven where a wear served, under the rule as built (nudge 145; 2026-12-03, 20:43 UTC)
+
+**None of the seven is told an order that fails her.** In each, `fill away` serves as well as `wear ship`, and sooner.
+
+Of the 42 states with no headway and her head inside the far point, `fill away` served 33 and `wear ship` 7. The seven are all the tartane probe at a metre's balance by night or by day, 39° to 41° off with 0.6 to 0.7 kn of sternway:
+- in 10 kn by day;
+- in 10 and 15 kn by night;
+- in 10 kn by night with the wind shifted 4 or 8 points either way 100 s after `heave to`.
+
+**In my scans** (grid and shifts, the in-irons mark set by hand on the code before the rule), `fill away` served in each of the seven too. So the seven are inside the 33, and the states where only a wear served are none.
+
+**Run again tonight on 08cd478a's own code**, each from her heave-to's failure at 600 s, with the order typed as the told line names it, and followed 900 s:
+- **Told:** each is told "'Fill away' fills her, and casts her head if she will not pay off.", and the mark is set by the rule.
+- **`fill away`** is taken in each. She is close-hauled on the tack she was on within 2 to 3 minutes, 67.5° off at 4.3 to 6.1 kn by 900 s.
+- **`wear ship`** serves each as well, more slowly: close-hauled on the other tack at 2.8 to 4.2 kn, reached in 3 to 11 minutes.
+
+**The other 35 of the 42:** `fill away` alone served 26. The 9 carried states (item 2) are where nothing tried serves.
+
+So no state measured is told `fill away` where only a wear would serve. I push no mend, as you say.
