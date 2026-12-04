@@ -369,18 +369,41 @@ def test_truth_7_816_a_kept_jibs_strain_line_does_not_advise_an_order_given(
     assert during and all(t.endswith(": the hands are taking it in.") for t in during), during
 
 
+@pytest.fixture(scope="module")
+def brig_jib_dire_while_she_is_brought_to():
+    """The brig in 33 kn at seed 11, her jib kept (0.85 of its rating at `shorten sail`), `lie
+    a-try` given 2,950 s on: it begins at once, its hands at the foresail, the fore topsail, the
+    mainsail, the jib and the spanker together, and the jib comes to its dire line 100 s later
+    (3,050 s) with that work in hand."""
+    return _kept_jib_hour(BRIG, 33.0, 11, 2950, 3600)
+
+
 def test_truth_7_817_a_jib_in_the_gear_is_not_said_to_have_nothing_to_take_in(
-    razee_kept_jib, brig_kept_jib
+    razee_kept_jib, brig_kept_jib, brig_jib_dire_while_she_is_brought_to
 ):
     """Once she lies a-try, nothing says "The jib is in the gear; there is nothing to take in."
-    of a take in the captain never ordered (before: said at the moment she lay a-try, in both
-    of these hours); and the take in the hands gave is not left in the runner's hand."""
-    for w, start, _ in (razee_kept_jib, brig_kept_jib):
+    of a take in the captain never ordered, and no take in of the hands' is left in the runner's
+    hand. The hour that shows it is the third: her jib comes to its dire line while the hands
+    are already taking it in with the rest for `lie a-try`. The hands say so once ("Taking in
+    the jib before it goes: ...") and give no take in of their own to wait behind that work and
+    find the jib in its gear; before, one was given, and the line was said as she lay a-try. In
+    the first two hours the take in is given ahead of a `lie a-try` not yet begun (truth 7-815)
+    and the line cannot arise."""
+    for w, start, _ in (razee_kept_jib, brig_kept_jib, brig_jib_dire_while_she_is_brought_to):
         assert [e for e in _after(w, start, "ship.hove_to") if "Lying a-try" in e.text]
         stray = [e.text for e in _after(w, start) if "nothing to take in" in e.text]
         assert not stray, stray
         left = [i.evo.id for i in w.ship.extra["evolutions"].instances if i.subject_id == "jib"]
         assert not left, left
+    w, start, _ = brig_jib_dire_while_she_is_brought_to
+    begun = [e.tick - start for e in _after(w, start) if "bring her to under" in e.text]
+    assert begun == [2951], begun
+    assert _dire_tick(w, start) - start == 3050
+    said = [(e.tick - start, e.text) for e in _after(w, start, "sail.kept_jib")]
+    assert said == [(3051, "Taking in the jib before it goes: she will gripe without it.")], said
+    downhaul = [e for e in _after(w, start, "evolution.started") if "jib downhaul" in e.text]
+    assert not downhaul, [e.text for e in downhaul]  # no take in of its own was given
+    assert not w.ship.sails["jib"].is_set and not _after(w, start, "sail.blown_out")
 
 
 # -- 7-828: `ease` and `check` of a sheet said without a side act on the sheet that holds ------
@@ -533,17 +556,42 @@ def test_truth_7_818_from_rest_her_yards_are_braced_for_the_course_as_sail_is_ma
     assert not late, [(e.tick, e.text) for e in late]
 
 
-def test_truth_7_818_a_ship_under_way_with_her_yards_braced_by_order_is_left_to_her_captain():
-    """The frigate with four knots of way, `set plain sail` and `brace sharp up on the starboard
-    tack` given together and a course steered: the watch braces nothing of itself as the sails
-    go up (no line of it), and her lower yards stand where the order put them, sharp up."""
-    w = _open_sea(FRIGATE, 292.5, 12.0, speed_kn=4.0)
-    for text in ("set plain sail", "brace sharp up on the starboard tack", "steer 290"):
+@pytest.mark.parametrize(
+    ("ship", "first"),
+    [
+        (FRIGATE, ("set topsails", "set the jib", "set the spanker", "set the mainsail")),
+        (BRIG, ("set topsails", "set the jib")),
+    ],
+)
+def test_truth_7_818_a_ship_under_way_with_her_yards_braced_by_order_is_left_to_her_captain(
+    ship, first
+):
+    """A ship under way whose yards an order has braced is her captain's to trim, as on the
+    trunk (the lead's showing; the proof tool's suite `braced` has her log line for line the
+    trunk's on five ships). With five knots of way and the wind north at 15 kn: `brace sharp up
+    on the starboard tack` given first and alone, then her topsails and jib (the frigate her
+    spanker and mainsail too), a quarter of an hour by the wind with way on; then `set plain
+    sail` and `steer 225`, the wind on her quarter, for which sharp up is two points and more
+    from the course's trim (with the wind abeam and her way the trim is all but sharp up, and
+    would show nothing). As the rest of her sail is set the watch braces nothing of itself (no
+    line of it), and her lower yards stand sharp up as the order left them."""
+    w = _open_sea(ship, 292.5, 15.0, speed_kn=5.0)
+    w.submit("brace sharp up on the starboard tack")
+    w.run(240)
+    for text in first:
         w.submit(text)
     w.run(900)
+    assert _headway_kn(w) > 2.0 and w.ship.extra.get("yards_worked")
+    n = len(_kinds(w, "sail.set"))
+    w.submit("set plain sail")
+    w.submit("steer 225")
+    w.run(1500)
+    assert len(_kinds(w, "sail.set")) - n >= 4  # the rest of her plain sail set since
     assert not _kinds(w, "helm.brace_for_course")
-    fore = math.degrees(w.ship.parts["fore.yard"].brace_angle)
-    assert fore == pytest.approx(math.degrees(w.ship.parts["fore.yard"].brace_limit), abs=0.5)
+    fore = w.ship.parts["fore.yard"]
+    assert abs(math.degrees(fore.brace_angle)) == pytest.approx(
+        math.degrees(fore.brace_limit), abs=0.5
+    )
 
 
 @pytest.mark.parametrize(

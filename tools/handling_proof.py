@@ -21,10 +21,12 @@ The suites:
     words       the gun deck's words on every ship at quarters, `trim sails` at the first tick,
                 the far hail, and places on the land.
     braced      a ship under way whose yards an order has braced (`brace sharp up` given first
-                and alone, then her topsails, a quarter of an hour by the wind), given `set plain
-                sail` and a new course with the wind abeam: the frigate, the brig, the 74 and
-                the two schooners in 15 kn. The watch's bracing for a course is for yards no
-                order has braced; these are her captain's to trim, as they were.
+                and alone, then her topsails and jib and what else gives her way, a quarter of
+                an hour by the wind), given `set plain sail` and a new course with the wind on
+                the quarter (SW with the wind north, for which yards sharp up stand two points
+                and more from the trim): the frigate, the brig, the 74 and the two schooners in
+                15 kn. The watch's bracing for a course is for yards no order has braced; these
+                are her captain's to trim, as they were.
     scenarios   every scenario under data/scenarios (the trials among them, which are games left to
                 the game's own captain) begun as it begins and run an hour (`--seconds`).
 
@@ -310,27 +312,40 @@ def orders_suite(g: Game) -> list[tuple[str, object]]:
     return runs
 
 
-BRACED_SHIPS = ("frigate-36", "brig", "seventy-four", "privateer-schooner", "topsail-schooner")
+# The sail each is given first, braced sharp up, so that she is by the wind WITH WAY ON when her
+# plain sail and her new course are ordered (measured: 4.4, 3.1, 4.2, 2.4 and 2.4 kn of headway;
+# under her topsails alone a ship of three masts gathers sternway there)
+BRACED_SHIPS = {
+    "frigate-36": ("set topsails", "set the jib", "set the spanker", "set the mainsail"),
+    "brig": ("set topsails", "set the jib"),
+    "seventy-four": ("set topsails", "set the jib", "set the spanker", "set the mainsail"),
+    "privateer-schooner": ("set topsails", "set the jib", "set the foresail"),
+    "topsail-schooner": ("set topsails", "set the jib", "set the foresail"),
+}
 
 
 def braced_suite(g: Game) -> list[tuple[str, object]]:
-    def go_for(ship):
+    def go_for(ship, first):
         def go():
             w = g.sea(ship, 292.5, 15.0, speed=5.0)
             w.submit("brace sharp up on the starboard tack")
             w.run(240)
-            w.submit("set topsails")
+            for text in first:
+                w.submit(text)
             w.run(900)
+            way = g.units.ms_to_knots(w.ship.dyn.u)
             w.submit("set plain sail")
-            w.submit("steer 270")
+            w.submit("steer 225")
             w.run(1500)
-            return record(g, w)
+            return [f"# headway when her plain sail and her course are ordered: {way:+.2f} kn"] + (
+                record(g, w)
+            )
 
         return go
 
     return [
-        (f"{ship}-braced-by-order-then-plain-sail-and-a-course", go_for(ship))
-        for ship in BRACED_SHIPS
+        (f"{ship}-braced-by-order-then-plain-sail-and-a-course", go_for(ship, first))
+        for ship, first in BRACED_SHIPS.items()
     ]
 
 
