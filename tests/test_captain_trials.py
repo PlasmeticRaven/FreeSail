@@ -66,8 +66,13 @@ def books(world: World) -> list[str]:
 TRIAL_STATION_STRANGER_STATES = [
     (300, "keeping station"),
     (7200, "investigating a stranger"),
-    (9360, "chasing"),  # 9180 at package 45c
-    (18060, "keeping station"),  # package 57 (18960 at 43, 10440 at 45c, 24660 at 45)
+    # package 133 (a named exception, the lead's ruling of 2026-12-04): chasing at 9720 for
+    # 9360 and on her station again at 19140 for 18060. Her watch braces her yards for the
+    # course as her first square sail is set (218 s; carried fault 27), she stands on from
+    # another place, and her captain's minutes fall otherwise: the stranger is looked at from
+    # 7200 as before, chased six minutes later and for eighteen minutes longer
+    (9720, "chasing"),  # 9360 before package 133 (9180 at package 45c)
+    (19140, "keeping station"),  # 18060 before 133 (18960 at 43, 10440 at 45c, 24660 at 45)
 ]
 TRIAL_STATION_STRANGER_WITHIN_HAIL_TICKS: list[int] = []  # [10423] at 45c; never at 45
 # package 71: the King's brig makes the private signal to the Palinure once her colours are
@@ -79,7 +84,8 @@ TRIAL_STATION_STRANGER_WITHIN_HAIL_TICKS: list[int] = []  # [10423] at 45c; neve
 # the private signal broke out at and never showed it her; she answers it now (a reply at
 # 9840, one line more), the states, the books and the chase as before (TuningNotes, step 6)
 # package 127: 8 turn-waits (788 before), the states unmoved
-TRIAL_STATION_STRANGER_LINES = 796  # package 84 step 6 (787 at 71; 756 at 56, the glass; 754 at 57)
+# package 133: 818 lines for 796, the watch's bracing and the longer chase (as above)
+TRIAL_STATION_STRANGER_LINES = 818  # 796 at package 84 step 6 (787 at 71; 756 at 56; 754 at 57)
 # package 75, SW-4: the brig-sloop made out "ten ports a side" (RMG ZAZ4491, read), where the
 # words had sixteen; every tick and line the same, proved by bisection (the word put back gives
 # d56963daf49d566a again; docs/dev/TuningNotes.md, SW-4)
@@ -87,7 +93,8 @@ TRIAL_STATION_STRANGER_LINES = 796  # package 84 step 6 (787 at 71; 756 at 56, t
 # first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
 # the same, proved by bisection (the base head 93a15ee5 gives c1d54413006885aa; TuningNotes)
 # package 127, words alone, the states unmoved: was d1a7b668bec784ff
-TRIAL_STATION_STRANGER_DIGEST = "0e39292a7c3de4ff"  # the trim's words (c1d54413006885aa at SW-4)
+# package 133: was 0e39292a7c3de4ff; another day from 218 s, the states and the lines as above
+TRIAL_STATION_STRANGER_DIGEST = "098556c7e16737de"  # (c1d54413006885aa at SW-4)
 
 
 @pytest.fixture(scope="module")
@@ -348,13 +355,21 @@ def test_with_ushant_under_her_lee_she_is_not_left_hove_to_onto_it(station_lee_s
 # evasion cost her the port: at the twentieth hour she is on passage eleven miles from
 # Falmouth by account, where before she anchored in the outer road at 51849 and was in port
 # at 51900 (docs/dev/TuningNotes.md, package 88). The old figures beside each.
+# Package 133 (a difference declared to the lead and accepted, 2026-12-04; the privateer's
+# rules untouched): the schooner's plain sail is made head sails first where she must pay off
+# (carried fault 29), she stands on from another place, and the brig-sloop closes inside her
+# engaging mile, which starts her chase afresh. The schooner evades from 14640 (14580) until
+# 57840 (34200), hauling off 72 times (33), never fired into, never taken, never aground;
+# the trunk's nine tacks beating back are not reached in the twenty hours, and at the end
+# she is beating for Falmouth, 49 miles off (the trunk's on passage, eleven miles off).
+# With that one mend taken out her day is the trunk's.
 TRIAL_TRADE_STRANGER_STATES = [
     (300, "on passage"),
-    (14580, "evading"),  # 3660 before package 88
-    (34200, "on passage"),  # 18300 before 88 (17880 at 58b; 8100 at package 45c)
-    (36720, "beating"),  # 19020 before 88 (20400 at 58b; 31680 at 57, 31740 at 43b)
-    (66000, "on passage"),  # before 88: on passage 37380, beating 45600, at anchor 51240
-    # and in port 51900 (53040 at anchor and 53700 in port at 58b; 57360 at 57)
+    (14640, "evading"),  # 14580 before package 133 (3660 before package 88)
+    (57840, "on passage"),  # 34200 before 133 (18300 before 88; 17880 at 58b; 8100 at 45c)
+    (59940, "beating"),  # 36720 before 133 (19020 before 88; 20400 at 58b; 31680 at 57)
+    # before 133: on passage again at 66000; before 88: on passage 37380, beating 45600, at
+    # anchor 51240 and in port 51900 (53040 at anchor and 53700 in port at 58b; 57360 at 57)
 ]
 # package 58b ([57324] at 57, [56498] at 43b, [55413] at 43)
 TRIAL_TRADE_STRANGER_ANCHORED_TICKS: list[int] = []  # 88 ([51849] at 70; [53669] at 58b)
@@ -367,7 +382,8 @@ TRIAL_TRADE_STRANGER_ANCHORED_TICKS: list[int] = []  # 88 ([51849] at 70; [53669
 # brig-sloop's captain serving out the small arms on entering the action, so that her fire on
 # the schooner falls differently (the same lines, other texts); docs/dev/TuningNotes.md, 73
 # package 127: 23 turn-waits (1594 before), the states unmoved
-TRIAL_TRADE_STRANGER_LINES = 1617  # package 88 (1247 at 73; 1246 at 71; 1248 at 70; 1407 at 58b)
+# package 133: 1336 lines for 1617 (the longer evasion: no beat back, no tack; as above)
+TRIAL_TRADE_STRANGER_LINES = 1336  # 1617 at package 88 (1247 at 73; 1246 at 71; 1407 at 58b)
 # decision 45, the pilot's news: 0efa38e1d5d2f172 before; package 37p (a04a80a960eabc53 before)
 # package 43b on the merged tree with 44: every tick and line as on 43b's branch, a line's
 # words 44's (acd7581476d8ee74 on 43b's branch)
@@ -390,7 +406,9 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # 75's words, passed by the lead by its lines (aa04702e062bc64b before); package 76, item 8
     # (5e7bdba2a4f4770b at 75 SW-4; bf059c3211b7cc9c at 88;
     # package 127, words alone, the states unmoved: was 323b8966ceab6857
-    "7aafdf0eda574cd7"
+    # package 133: was 7aafdf0eda574cd7; another day from the first hour, the states and the
+    # lines as above
+    "b7f431f01cc7c4dc"
     # 02313d83240a11d5 at 84 step 6; 11b8a45bdc8c935a at 73)
     # package 90, A2 (the words of a rig with no yards, at their cause): the schooner, whose
     # yards are head yards alone, mans her head braces to heave to and fill away (11094, 12493,
@@ -418,7 +436,10 @@ def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_win
     she is recovered from lying aback at the start, meets the brig three hours later, and at
     the twentieth hour is on passage for Falmouth, eleven miles off, never aground and never
     taken (the port's hour what the recovery and the longer evasion cost her; the lead's
-    ruling of 2026-10-30)."""
+    ruling of 2026-10-30). Since package 133 the brig-sloop holds her chase twelve hours (the
+    schooner standing on from another place, the chase started afresh inside her engaging
+    mile), and at the twentieth hour the schooner is beating for Falmouth, forty-nine miles
+    off, never fired into, never aground and never taken (the lead's ruling of 2026-12-04)."""
     w = trade_stranger
     cap = w.captain
     assert cap.role == "merchant"
@@ -438,8 +459,9 @@ def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_win
     # stale chase up unfired (fired into at 17362 before)
     assert not [e for e in w.log if e.kind == "action.fired_at"]
     assert not getattr(w.ship, "struck", False)
-    # in port before package 88 (at anchor before package 45): on passage for Falmouth now
-    assert cap.state == "on passage" and cap.intent is not None
+    # in port before package 88 (at anchor before package 45); on passage for Falmouth at
+    # package 88; beating for it since package 133, her evasion ended at 57840 (as above)
+    assert cap.state == "beating" and cap.intent is not None
     assert len(w.log) == TRIAL_TRADE_STRANGER_LINES
     assert w.log.digest()[:16] == TRIAL_TRADE_STRANGER_DIGEST
     assert not [e for e in w.log if e.kind == "ship.aground"]  # package 43b: no xfail
@@ -479,7 +501,12 @@ TRIAL_TRADE_THICK_LINES = 429  # package 58b (489 at 56, the glass; 482 at 45)
 # (506bf46eaa6d66fe before; TuningNotes, "Package 90, A2")
 TRIAL_TRADE_THICK_DIGEST = (
     # package 127, words alone, the states unmoved: was f2f52d500f050950
-    "87ddf99e007efcde"
+    # package 133, one line's words (carried fault 27c: a trim whose braces only wait says so):
+    # at 451, "Two yards to be braced to the wind, ...; the braces wait for hands: the watch is
+    # setting the fore topsail, the fore topgallant and the fore staysail; ..." for "Braced two
+    # yards to the wind, ...". The 429 lines, every tick and kind, the states and the anchored
+    # tick the same; was 87ddf99e007efcde
+    "254ad5d9aa78d1ce"
 )
 
 

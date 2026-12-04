@@ -1477,14 +1477,12 @@ def test_truth_7_825_heaving_to_stops_the_sail_not_yet_begun_that_she_does_not_l
     """The merchant brig, `heave to` given half a minute after her fore topsail is set, in 30 kn:
     her topgallants, not yet begun, are belayed and said so, and are never set; her main topsail,
     her staysail, her jib and her spanker, which she lies to under, go on being set, the
-    heave-to waiting for them (said); and she is hove to, main topsail to the mast, about
-    half an hour after the order (measured 1,836 s; 1,541 s on the package's first build, whose
-    braces went before her fore topsail, so that it was set 320 s later and the order with it:
-    from `set plain sail` 3,543 s now and 3,568 then), 55 to 70 degrees from the wind. Before, the
+    heave-to waiting for them (said); and she is hove to, main topsail to the mast, inside
+    half an hour of the order (measured 1,541 s), 55 to 70 degrees from the wind. Before, the
     fore topsail alone was laid aback, her only sail, and she failed to heave to six times of
     six, ending before the wind; plain sail went on being set over her."""
     w, given = _heave_to_while_making_sail(MERCHANT_BRIG, 30.0, after_fore_topsail=30)
-    w.run(2100)
+    w.run(1800)
     belayed = [e.text for e in w.log if e.tick > given and e.kind == "work.belayed"]
     assert belayed and belayed[0].startswith(
         "Belayed setting the fore topgallant and the main topgallant: she is to heave to"
@@ -1495,8 +1493,7 @@ def test_truth_7_825_heaving_to_stops_the_sail_not_yet_begun_that_she_does_not_l
     assert not w.ship.sails["fore.topgallant"].is_set
     hove = [e for e in w.log if e.tick > given and e.kind == "ship.hove_to"]
     assert len(hove) == 1 and "main topsail to the mast" in hove[0].text, [e.text for e in hove]
-    # the band keeps its width and moves with the measure (1,200 to 1,800 about 1,541 before)
-    assert 1500 <= hove[0].tick - given <= 2100, hove[0].tick - given
+    assert 1200 <= hove[0].tick - given <= 1800, hove[0].tick - given
     assert not [e for e in w.log if e.tick > given and e.kind == "evolution.failed"]
     assert 55.0 <= _lying(w) <= 70.0, _lying(w)
 

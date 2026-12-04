@@ -780,9 +780,11 @@ def carry_out(ship: Any, judged: Judgement) -> tuple[str, dict[str, Any]]:
         if judged.helm_order:
             params[COURSE_HELM_ORDER] = True  # whose the course was (`course_manoeuvre_refused`)
         if judged.from_hold:
+            # marked only on a hold's manoeuvre, so that a tack or a wear the helm gives
+            # outright carries the orders it carried before the package, to the word
             params[COURSE_FROM_HOLD] = True
-        if judged.branch == "tack" and float(ship.dyn.u) <= HEADWAY_TO_HOLD_MS:
-            params[COURSE_NO_HEADWAY] = True
+            if judged.branch == "tack" and float(ship.dyn.u) <= HEADWAY_TO_HOLD_MS:
+                params[COURSE_NO_HEADWAY] = True
         try:
             _, text, data = verbs.manoeuvre_for_course(ship, judged.branch, params)
         except OrderError as exc:
@@ -811,7 +813,7 @@ PENDING_STAY_KN = 3.0
 # In a tack's or a wear's params beside its course: the course was a helm order's.
 COURSE_HELM_ORDER = "course_helm_order"
 # Beside them: the manoeuvre was given by the release of a course held for her sail
-# (`keep_course_pending`); and, of a tack, she had no headway when it was given
+# (`keep_course_pending`); and, of such a tack, she had no headway when it was given
 # (`HEADWAY_TO_HOLD_MS`). `course_tack_missed` asks both.
 COURSE_FROM_HOLD = "course_from_hold"
 COURSE_NO_HEADWAY = "course_no_headway"
