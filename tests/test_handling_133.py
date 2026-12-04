@@ -933,7 +933,7 @@ def test_truth_7_820_b_a_vessel_of_one_mast_is_not_held_for_her_square_topsail()
     two masts, with her fore topsail and topgallant still making at the same minute, is held
     as the rule above holds a ship: her fore topsail is sail she stays under (held for it she
     tacked in package 126's cruise with a minute and a half pressed aback in the hour; not
-    held, she was taken aback five times, nine minutes)."""
+    held, she was taken aback five times, nearly nine)."""
     w = _open_sea("data/ships/cutter.yaml", 270.0, 12.0, speed_kn=5.0)
     w.submit("set plain sail")
     w.run(450)
@@ -966,6 +966,48 @@ def test_truth_7_820_b_a_vessel_of_one_mast_is_not_held_for_her_square_topsail()
     reply = w.submit("steer 080")
     assert "and her sail is still making; she is kept full and by" in reply.text, reply.text
     assert not [i for i in runner.instances if i.evo.id in ("tack", "wear")]
+
+
+def test_truth_7_820_b_and_7_821_b_a_lugger_is_neither_held_for_her_sail_nor_worn_after_a_miss():
+    """A lugger is out of both rules, by measure (`scripts.sail_still_making`,
+    `navigation.course_tack_missed`): she goes about, and round by the stern, by dipping her
+    lugs, which is her captain's order and none of the helm's. Held for her mizen in package
+    126's cruise she would not keep full and by without it, fell off five points, was gybed by
+    the helm with her lugs against their masts and lay taken aback three times, five minutes
+    pressed aback in the hour, where the trunk's stood on with her way. So she is as she was
+    before the package. Her main topsail alone still making (five minutes after `set plain
+    sail`, lying west, the wind north at 12 kn, 5.0 kn on her), `steer 072` across the eye:
+    "she is put about for it" at the order, and she tacks on to her course (524 s). And in 25
+    kn, put about by the helm for the same course two minutes into her sail, she misses stays
+    (661 s) and falls off (729 s): nothing is held for her and nothing said of a wear; she
+    stands on on her old tack with her way, as on the trunk."""
+    lugger = "data/ships/lugger.yaml"
+    w = _open_sea(lugger, 270.0, 12.0, speed_kn=5.0)
+    w.submit("set plain sail")
+    w.run(300)
+    runner = w.ship.extra["evolutions"]
+    assert [i.subject_id for i in runner.instances if i.evo.verb == "set"] == ["main.topsail"]
+    reply = w.submit("steer 072")
+    assert "she is put about for it" in reply.text and "still making" not in reply.text
+    assert [i.evo.id for i in runner.instances if i.evo.id == "tack"]
+    w.run(300)
+    assert not _kinds(w, "ship.missed_stays")
+    tacked = _kinds(w, "ship.tacked")
+    assert len(tacked) == 1 and 514 <= tacked[0].tick <= 534, [e.tick for e in tacked]  # 524
+    assert _off(w, 72.0) <= 2.0, _head(w)
+
+    w = _open_sea(lugger, 270.0, 25.0, speed_kn=5.0)
+    w.submit("set plain sail")
+    w.run(120)
+    reply = w.submit("steer 072")
+    assert "she is put about for it" in reply.text, reply.text
+    w.run(1200)
+    assert [e.tick for e in _kinds(w, "ship.missed_stays")] == [661]
+    assert [e.tick for e in _kinds(w, "ship.fell_off")] == [729]
+    assert not _kinds(w, "helm.course_held", "helm.course_given", "ship.wore", "ship.tacked")
+    assert not _kinds(w, "sail.across_the_stern")
+    assert "course_pending" not in w.ship.extra
+    assert w.ship.dyn.tack == "starboard" and _headway_kn(w) > 5.0, (_head(w), _headway_kn(w))
 
 
 # -- 7-822: from rest a fore-and-after's sail is made in the order her course wants -----------

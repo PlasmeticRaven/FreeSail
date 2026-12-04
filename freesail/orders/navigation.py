@@ -841,13 +841,17 @@ def course_tack_missed(ship: Any, params: dict[str, Any]) -> None:
     by turns and made a knot and a quarter twenty-five minutes on, her course forgotten. Called
     by the runner as the tack ends (`Runner._fail`). The player's own `tack ship` carries no
     course and is left as it was; nothing at anchor or aground, nor on a hull with a whole
-    lateen."""
-    from freesail.evolutions.scripts import has_whole_lateen
+    lateen, nor on a lugger (to wear her is to gybe her by the helm with her lugs against their
+    masts, until her captain dips them: she is left as the trunk left her, on her old tack with
+    her way)."""
+    from freesail.evolutions.scripts import _lugs_all, has_whole_lateen
     from freesail.orders import handle
 
     extra = getattr(ship, "extra", None)
     course_deg = params.get("course_deg")
-    if not isinstance(extra, dict) or course_deg is None or has_whole_lateen(ship):
+    if not isinstance(extra, dict) or course_deg is None:
+        return
+    if has_whole_lateen(ship) or _lugs_all(ship):
         return
     tackle = extra.get("ground_tackle")
     if extra.get("aground") or (tackle is not None and tackle.at_anchor()):
@@ -912,15 +916,16 @@ def keep_course_pending(ship: Any, dt: float) -> None:
         )
         if ready and _sail_still_making(ship):
             # nor taken across the eye while her ordered sail is still making (package 133);
-            # where her head has since fallen off so that the course lies by the stern, or on
-            # the tack she is on, it is judged again now, as it was
-            from freesail.orders.prompt import world_of
-
-            wind = getattr(world_of(ship), "wind", None)
+            # where her head has since fallen off so that the helm's own judgement no longer
+            # holds the course (it lies by the stern now, or on the tack she is on), it is
+            # given her as that judgement has it, as it was. The judgement itself is asked, and
+            # not the shorter turn alone: a course too near the wind to be laid is held by the
+            # tack it lies on, whichever way round is shorter, and to ask anything else here
+            # gave the course and held it again every second (the lugger of package 126's
+            # cruise, kept full and by with no mizen yet to luff her, her head falling off)
             course_now = math.radians(float(pending["course_deg"]))
-            ready = wind is not None and (
-                _crosses(float(ship.dyn.heading), course_now, float(wind.direction_from)) != "eye"
-            )
+            again = judge_course(ship, course_now, helm_order=bool(pending["helm_order"]))
+            ready = again.branch != "pending"
     elif _square_sail_set(ship):
         ready = speed > WEAR_FOR_IT_MIN_MS
     else:

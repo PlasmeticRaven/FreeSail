@@ -4470,18 +4470,35 @@ def sail_still_making(ship: Ship) -> bool:
     whole lateen.
 
     On a vessel of one mast (the cutter, the smack) a square sail still making does not count:
-    she stays under her mainsail and head sails, and is put about as she was before with her
-    square topsail still to set or going up. Measured, held for it, on the cutter of the first
-    action (data/scenarios/first-action.yaml) and of package 126's cruise: with her mainsail,
-    foresail and jib set and over three knots of way she stayed at five minutes on the trunk
-    (tacked 511 s); held for her topsail she stood on south from her station, and her captain,
-    chasing and engaging from that tack, took her round by the stern by the helm and aback
-    (in the cruise fifteen minutes pressed aback in the hour against two; in the first action
-    no gun fired in the hour where the trunk's fired 39). A schooner's fore topsail does count
-    (measured the other way on the two schooners of the same cruise: held for it, tacked 1,166
-    s and a minute and a half pressed aback in the hour; not held, tacked 645 s and taken aback
-    five times, nine minutes; the trunk's, worn, five minutes)."""
-    if has_whole_lateen(ship):
+    a cutter does not wait for her flying square topsail to go about; she stays under her
+    mainsail and head sails, and is put about as she was before with her square topsail still
+    to set or going up, its setting belayed for the tack as a tack always has. JUDGEMENT (the
+    lead's word of 2026-12-04 on these measures), and no wider than one mast:
+
+    - held for it, the cutter of the first action (data/scenarios/first-action.yaml), who on
+      the trunk is put about at five minutes with 3.45 kn under mainsail, foresail and jib
+      (tacked 512 s, topsail set 756 s, 39 guns fired in her hour), stood on south from her
+      station, and her captain, chasing and engaging from that tack, took her round by the
+      stern by the helm and aback: twenty-seven minutes pressed aback and no gun fired in the
+      hour. Not held, she is the trunk's again at each of those points (512 s, 756 s, 39 guns);
+    - the cutter of package 126's cruise (tests/test_mends_126.py, `CRUISE`): held, fifteen
+      minutes pressed aback in the hour and off her course at the end; not held, the trunk's
+      (tacked 511 s, two minutes);
+    - the wider form, every fore-and-after (yards on fewer than two masts), was tried and was
+      worse: the two schooners of the same cruise, not held for their fore topsail, tacked 645
+      s and were taken aback five times, nearly nine minutes pressed aback; held, tacked 1,166
+      s and a minute and a half (the trunk's, worn round, five minutes). A schooner's fore
+      topsail is sail she stays under, and holds her.
+
+    Nor on a lugger (her dipping lugs, `_lugs_all`): she goes about, or round by the stern, by
+    dipping her lugs, which is an order of her captain's and none of the helm's, and without
+    her mizen she will not keep full and by to wait. Measured on the lugger of the same cruise:
+    held for her mizen she fell off five points in a minute and a half, the course then lay by
+    the stern and was given her as a gybe by the helm, her lugs against their masts, and she
+    lay taken aback three times and five minutes pressed aback in the hour, ending in irons
+    with sternway; not held she is the trunk's (put about at five minutes, missed stays, and
+    stood on with her way)."""
+    if has_whole_lateen(ship) or _lugs_all(ship):
         return False
     one_mast = sum(1 for p in ship.spars.values() if p.cls == "mast") == 1
     for sail_id, inst in _sets_in_hand(ship).items():
