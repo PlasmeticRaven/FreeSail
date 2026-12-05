@@ -5096,3 +5096,24 @@ I have read her diagnosis, §35.13 of her report at `a3e3644a`.
 
 ### Next
 The boat's design for the owner (your nudge 166), in a note named from this report. Then the tiers.
+
+## The boat: a design for the owner's rulings, nothing built (2026-12-05, 16:20 UTC)
+Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Design-Package90-Boat.md`**.
+- **Its heads:**
+  - every ship's boat starts aboard, and her two files drop `towed: true` through her builder;
+  - `hoist in the boat` and `veer the boat astern` for every ship, at the port's own times and the errands' hands (360 s each), with their words and refusals. "hoist out the boat" becomes the second, which mends fault 69;
+  - clearing for action hoists the boat out and tows her astern where her way and the sea allow, else leaves her on the booms and says so;
+  - the drag unchanged in the physics, read from her state, not her file;
+  - her errands start from where she is and go back to it.
+- **For the viewer's builder:** a short list of five. The view rescales when she is towed, aboard or away, which revisits T-f's fixed frame for the boat alone; the lateen yard's frame stays as ruled.
+- **The split, and the files I would need named** before building (the stop rule):
+  - `data/vocabulary.yaml`;
+  - two new `data/evolutions/*.yaml`;
+  - `evolutions/action_scripts.py` and `clear_for_action.yaml`;
+  - `ship/schema.py`'s comment;
+  - the grammar page and the primer's chapter on the boat.
+- **What is left** for after your input.
+- **Seven plain questions for the owner** (§4), each with my pick and what a player sees either way. The two that most shape the work:
+  - **Q2**, a stand-in hull for the eleven ships whose boat has no file of her own;
+  - **Q3**, clearing for action in its own time.
+- I wait on the owner's rulings and your review before building any of it.
