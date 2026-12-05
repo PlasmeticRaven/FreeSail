@@ -42368,6 +42368,63 @@ names are no function on the merge nor on the package's branch, so they mark not
 
 They are the trunk's, not her branch's; reported, not mended.
 
+### The merge of the package's branch at 80e6d8fa: package 133 and the engine's part of her seven, her road at three hours, her own orders and today's twenty on that tree (the lead's nudges 159 to 163, 2026-12-05)
+
+The package's branch merged at 80e6d8fa (21a0ef9), with no conflict. It holds package 133
+(014e6626) and the engine's part of her list of seven (34989a29, by the engine's merge 15cc43b7).
+Against the scratch tree I measured on before it (2c3788d with 014e6626 merged and 34989a29's
+code and tests applied, never committed), every file of code, data and tests is the same; only
+the engine's report and these notes differ. The generator writes all 22 ship files byte for byte
+as committed. No pin of hers moves.
+
+**Her road at the reader's hours as well as mine:** §34's road (nudge 153, above) at 02:00, 12:00
+and 14:00, her two files, 6 to 35 kn, both tacks, each watch, from 56, 68, 90, 112 and 135
+degrees off: 1,080 runs on each tree, with the same bar and chain. The probe now also holds each
+line that names a tack, or the side the wind is on, against the side she lies on at its tick (the
+wind within 10 degrees of her head or stern judged neither), and each line that says her way in
+knots against her headway then.
+
+| | 2c3788d, before the engine's part | 21a0ef9, the merge |
+|---|---:|---:|
+| Hove to from the beam and abaft it (90, 112, 135 degrees) | 648 of 648 | 648 of 648 |
+| Failed, or told hove to no longer, and served by the order named | 134 of 134 | 143 of 143 |
+| Served by the bar | 983 of 1,080 | 984 of 1,080 |
+| A line naming a tack or a side she does not lie on | 5, in 3 runs | none |
+| Past the beam with sternway at a minute's mark, not told in 900 s | 8 | 1 |
+| Her way said in knots more than a quarter knot from her headway | 15 of 35 | 1 of 36 |
+
+- The 143 told an order are told `wear ship` (94 failed, 31 hove to no longer) or `fill away` (18
+  hove to no longer). No order she is told is refused, and no wear is given up.
+- The one past the beam not told is a swing to 101 degrees at 120 s as her heave-to brings her to;
+  she is hove to at 82 degrees.
+- The one knot line off by more than a quarter: "two knots" of sternway said at 1.64 kn by the
+  line's tick, read at the start of that second at 1.97 kn.
+- The 96 not served by the bar are the light-air bar of nudge 153's entry: all from the beam and
+  abaft in 6 and 8 kn, held hove to and filled away, 67 to 71 degrees off at 1.15 to 1.49 kn.
+- On the merge, every one of the 1,080 runs is the same as on the scratch tree, line for line and
+  figure for figure. Against 2c3788d, every run differs in the engine's item 3 (the heave-to's and
+  the fill-away's braces, no "head"); with that set aside, 952 are the same, and the 128 that
+  differ are all from 56 and 68 degrees, the engine's items 1 and 4.
+
+**Her own orders,** 36 cases: her two files at 02:00, 12:00 and 14:00, in 8, 15 and 25 kn, on two
+roads, the ordinary orders and her own (`set all sail`, `set the treou`, `take in the treou`, `set
+the mainsail`, `lie a-try`, `shift the mainsail`, `reef the mainsail`, `tack ship and leave the
+lateens`, `wear ship`, `heave to`, `fill away`). On the merge, all 36 the same as on the scratch
+tree, 5,311 lines. Against the tree before package 133, 30 the same; the other six, the trader in
+25 kn, differ in one line each, package 133's waiting brace now said so: "Two yards to be braced
+to the wind, 67° on the starboard bow; the braces wait for hands: …", old "Braced two yards to
+the wind, …".
+
+**Today's twenty,** nudge 153's 69 cases (above): the package's branch at 80e6d8fa, with no file
+of hers, against the merge. The same in all 69, every line: 2,761 on the road and 2,611 in the
+scenarios. Against the tree before package 133, 18 differ, package 133's own.
+
+**Found on the road, reported and not mended** (her report, §35.9): carried fault 76 is reached
+once in the 1,080, the same on each tree (the reader's case left to her watch after `fill away`,
+going astern unsaid from 556 to 900 s; the first order she was told serves her). And every wear of
+the trader's comes round in 191 to 500 s but is done only at 620 to 896 s, when her lateens are
+shifted, the helm saying "Steady on …" every twenty seconds meanwhile, up to 36 times.
+
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
 **1. Filled away and not paying off by herself, a hull with a whole lateen set has her head cast by her watch** (`scripts._cast_if_she_luffs`, `tend_lateen_cast`, `leave_off_lateen_cast`; read from `watch_filled_away`, `Runner.step` and `Runner._begin`). The fill away itself is the trunk's again, every ship's, its lines at their own seconds.
