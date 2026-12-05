@@ -8781,10 +8781,15 @@ def test_a_boat_towed_astern_is_drawn_on_her_painter_at_her_length_on_the_water(
     and in tow by the snapshot, is drawn on the middle line astern on her painter: TOWED_ASTERN_M
     from the taffrail to her stem head, her length abaft it, on the water up to her gunwale, on the
     yawl's lines scaled to her length (her sides in five strips a side, each seen from its own
-    side, her gunwale on either side and her transom). Old: no boat drawn."""
+    side, her gunwale on either side and her transom). Old: no boat drawn.
+
+    Moved, old beside new (the boat's build, the engine's `20afc0a5`: her place served beside
+    `in_tow`, Design-Package90-Boat.md §2.5, item 1): old, the snapshot served her
+    `{"id", "in_tow": true}`; new, with `place` "in_tow". The drawing reads `in_tow` alone."""
     boats = towing.graph["boats"]
     assert boats == [{"id": "boat", "name": "the boat", "towed": True, "length_m": 4.572}]
-    assert towing.in_tow["boats"] == [{"id": "boat", "in_tow": True}]
+    in_tow = [{"id": "boat", "in_tow": True, "place": "in_tow"}]
+    assert towing.in_tow["boats"] == in_tow  # old: no "place"
     got = run_js(tmp_path, {"graph": towing.graph, "snap": towing.in_tow}, BOAT_FIGURES)
     length = boats[0]["length_m"]
     aft = _taffrail(towing.graph)
@@ -8831,8 +8836,13 @@ def test_a_boat_in_tow_floats_upright_as_she_heels_and_is_painted_where_she_lies
 def test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place(tmp_path, towing):
     """Served not in tow (sent away on an errand: `keep_in_tow`'s rule), she and her painter are not
     drawn; the frame holds her place astern all the same, so that the view does not rescale as she
-    is sent and comes back. With no snapshot, a static drawing, she is drawn as her file has her."""
-    assert towing.away["boats"] == [{"id": "boat", "in_tow": False}]
+    is sent and comes back. With no snapshot, a static drawing, she is drawn as her file has her.
+
+    Moved, old beside new (the boat's build, the engine's `20afc0a5`: her place served beside
+    `in_tow`): old, the snapshot served her `{"id", "in_tow": false}`; new, with `place`
+    "away". The drawing reads `in_tow` alone."""
+    away = [{"id": "boat", "in_tow": False, "place": "away"}]
+    assert towing.away["boats"] == away  # old: no "place"
     away = run_js(tmp_path, {"graph": towing.graph, "snap": towing.away}, BOAT_FIGURES)
     in_tow = run_js(tmp_path, {"graph": towing.graph, "snap": towing.in_tow}, BOAT_FIGURES)
     static = run_js(tmp_path, {"graph": towing.graph, "snap": None}, BOAT_FIGURES)
