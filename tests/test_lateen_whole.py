@@ -2763,13 +2763,25 @@ def test_the_rules_captains_own_work_shifts_the_lateens_the_bow_left_on_their_ma
 
 POLACRE_LATEENS = ("fore.lateen", "mizzen.lateen")
 ABACK_WAITS = "The mainsail is aback against the mast; it will not come in till she pays off."
+# What a take-in or a furl of the main behind `trim sails` waits on since the bad hand's trim
+# (her report's c477f93b): the trim draws the sheet the wind has put to windward on the lee.
+TAKE_IN_BEHIND_TRIM = (
+    "'Take in the mainsail' will follow 'trim the mainsail', which the hands are still at."
+)
+FURL_BEHIND_TRIM = (
+    "'Furl the mainsail' will follow 'trim the mainsail', which the hands are still at."
+)
 
 
 def test_a_take_in_behind_other_work_says_the_lateens_wait_at_the_order(xebec_in_a_breeze):
     """Nudge 53, item 2: `take in the mainsail` given while `trim sails` is in hand, the sail aback
-    in 25 kn, waits; it says why at the order, in the words of the order with no work before it,
-    once. Measured, seed 7: begun 69 s on, when the sheets are trimmed. Before, the player read
-    only "Order: take in the mainsail.", and nothing for the 69 s."""
+    in 25 kn, waits; it says why at the order, once. Before, the player read only "Order: take in
+    the mainsail.", and nothing while it waited. Since the bad hand's trim (her report's
+    c477f93b, the lead's nudges 167 and 168), the trim draws the main's sheet, which the wind
+    come eight points through her bow has put to windward, on the lee, and her lateens fill
+    10 s on: the take-in waits on the trim alone and says so. Measured, seed 7: old, "The
+    mainsail is aback against the mast; it will not come in till she pays off.", begun 69 s on;
+    new, the trim's words, begun 67 s on, brailed up 201 s on (old 202 s)."""
     world = _from(xebec_in_a_breeze)
     _shift_the_wind(world, -8.0)
     world.run(30)
@@ -2782,10 +2794,12 @@ def test_a_take_in_behind_other_work_says_the_lateens_wait_at_the_order(xebec_in
     world.run(3)
     (inst,) = [i for i in ship.extra["evolutions"].instances if i.evo.id == "take_in_lateen"]
     assert inst.waiting
-    assert [e.text for e in _after(world, n0) if e.kind == "evolution.waiting"] == [ABACK_WAITS]
+    waits = [e.text for e in _after(world, n0) if e.kind == "evolution.waiting"]
+    assert waits == [TAKE_IN_BEHIND_TRIM]
     world.run(300)
     assert main.state is SailState.IN_THE_GEAR
-    assert [e.text for e in _after(world, n0) if e.kind == "evolution.waiting"] == [ABACK_WAITS]
+    waits = [e.text for e in _after(world, n0) if e.kind == "evolution.waiting"]
+    assert waits == [TAKE_IN_BEHIND_TRIM]
 
 
 def test_a_take_in_whose_lateen_comes_aback_behind_other_work_says_so_when_its_turn_comes(
@@ -3306,7 +3320,10 @@ def test_a_furl_behind_trim_sails_of_a_lateen_held_aback_says_its_wait_at_the_or
     xebec_in_a_breeze,
 ):
     """Nudge 60, item 2: a furl behind `trim sails` waited 69 s with only the order said (the
-    take-in's case of nudge 53, item 2, which the furl now shares)."""
+    take-in's case of nudge 53, item 2, which the furl now shares). Since the bad hand's trim
+    (her report's c477f93b) the trim draws the main on the lee and the furl waits on it alone,
+    as the take-in does. Measured, seed 7: old, `LATEEN_ABACK_WAITS`, begun 69 s on, furled
+    379 s on; new, the trim's words, begun 67 s on, furled 380 s on."""
     world = _from(xebec_in_a_breeze)
     _shift_the_wind(world, -8.0)
     world.run(30)
@@ -3315,7 +3332,7 @@ def test_a_furl_behind_trim_sails_of_a_lateen_held_aback_says_its_wait_at_the_or
     world.submit("furl the mainsail")
     world.run(2)
     waits = [e.text for e in _after(world, n0) if e.kind == "evolution.waiting"]
-    assert waits == [LATEEN_ABACK_WAITS], waits
+    assert waits == [FURL_BEHIND_TRIM], waits
 
 
 def test_an_order_to_a_lateen_waiting_behind_other_work_says_so_at_the_order(xebec_in_a_breeze):
@@ -4978,22 +4995,31 @@ def test_in_irons_where_the_cast_fails_its_give_up_says_so_and_names_no_order(tm
 # she is told `fill away`, taken from there, which fills her; past it she is told to wear, and a
 # wear that will not answer says so truly. Each state is the reader's, measured here at 600 s.
 @pytest.mark.parametrize(
-    ("knots", "hour", "points", "told_at", "filled"),
+    ("knots", "hour", "points", "at_s", "told_at", "filled"),
     [
-        (30.0, 12, 0.0, (48.56, -1.40), 8.86),
-        (15.0, 2, 10.0, (46.27, -0.92), 6.23),
-        (20.0, 2, -6.0, (49.05, -0.74), 7.34),
+        (30.0, 12, 0.0, 100, (48.56, -1.40), 8.86),
+        (15.0, 2, 10.0, 100, (46.27, -0.92), 6.23),
+        (20.0, 2, -6.0, 50, (47.80, -1.25), 7.33),
     ],
     ids=["by-day-30kn", "by-night-15kn-shifted-ten-points", "by-night-20kn-shifted-six-back"],
 )
 def test_drifting_astern_near_the_wind_she_is_told_fill_away_and_it_fills_her(
-    tmp_path, knots, hour, points, told_at, filled
+    tmp_path, knots, hour, points, at_s, told_at, filled
 ):
     """The tartane probe at a balance of 1.5 m, told at 600 s while she drifts astern four or
     five points off the wind (old: told `wear ship`, which left her drifting astern, 17 to 42
     degrees off, 900 s after). The words name `fill away`; it is taken from where she lies, and
-    she is on her course close-hauled on the tack she was on 900 s after."""
-    world, told = _failed_heave_to(tmp_path, "tartane", 1.5, knots, hour, points)
+    she is on her course close-hauled on the tack she was on 900 s after.
+
+    The third case's stroke is moved, measured: old, the wind shifted 100 s after the order, told
+    49.05 degrees off at 0.74 knots astern, filled 7.34 knots. Since the bad hand's trim (her
+    report's c477f93b) the `trim sails` before the order draws her mizen, its sheet held to what
+    was then the weather, on the lee, where it had been left to windward and backed 300 s on;
+    with the stroke at 100 s she is then told on the larboard tack with headway, 48.05 degrees
+    off at 1.23 knots, and filled on it at 6.44 knots, as the old tree had her with the stroke at
+    150 s: no longer drifting astern. New, the stroke at 50 s: told 47.80 degrees off at 1.25
+    knots astern, filled 7.33 knots on the starboard tack."""
+    world, told = _failed_heave_to(tmp_path, "tartane", 1.5, knots, hour, points, at_s)
     off, way = _off_and_way(world)
     assert told.endswith(f"{scripts.LATEEN_FILL_AWAY}.")
     assert scripts.lateen_in_irons(world.ship)

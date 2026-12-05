@@ -43175,3 +43175,28 @@ The engine's (`freesail/orders/verbs.py`, `_work_sheet`), as my part on the engi
 
 ### Pins moved, old beside new
 None. The truth is new; no test of before is changed.
+
+## Package 90, three pins the bad hand's trim moved and its section said none had (2026-12-05)
+
+The trim's section above (`c477f93b`) says "No pin moved". That was wrong. I had run its three new truths and the twenty, and not the whole of `tests/test_lateen_whole.py`, which holds three tests the trim moves. Each passes on the hash before it (`55d42c0c`) and on her hash (`b00323a2`), and fails on `c477f93b` and every hash after it; T-w moves none of them, and nor does T-sh. Each is the trim doing what it was built to do, so the pin moves and the trim stands. Each moved pin fails with the trim out and passes with it in. Measured with seed 7.
+
+**1. `test_a_take_in_behind_other_work_says_the_lateens_wait_at_the_order`** (the xebec in 25 kn, the wind come eight points through her bow, her main lateen aback; `trim sails`, then `take in the mainsail`).
+- Old: the trim kept the main's sheet on the side the wind had put to windward. The take-in waited, saying "The mainsail is aback against the mast; it will not come in till she pays off."; her lateens filled 62 s on, as she paid off to 14° (the wind 104° off); the take-in was begun 69 s on and brailed up 202 s on.
+- New: the trim draws the sheet on the lee, and her lateens fill 10 s on. The take-in waits on the trim alone, saying "'Take in the mainsail' will follow 'trim the mainsail', which the hands are still at."; it is begun 67 s on and brailed up 201 s on. She does not pay off: she sails on close-hauled on the other tack, 40 to 60° off, and is told her sails are lifting 161 s on.
+- The pin moved: the words at the order, from `ABACK_WAITS` to `TAKE_IN_BEHIND_TRIM`. Still said once, still at the order, the sail still in the gear 300 s on.
+
+**2. `test_a_furl_behind_trim_sails_of_a_lateen_held_aback_says_its_wait_at_the_order`** (the same scene, `furl the mainsail` behind `trim sails`).
+- Old: `LATEEN_ABACK_WAITS` at the order; begun 69 s on, furled 379 s on.
+- New: "'Furl the mainsail' will follow 'trim the mainsail', which the hands are still at."; begun 67 s on, furled 380 s on.
+- The pin moved: the words at the order, to `FURL_BEHIND_TRIM`.
+
+**3. `test_drifting_astern_near_the_wind_she_is_told_fill_away_and_it_fills_her`, the case `by-night-20kn-shifted-six-back`** (the tartane probe at a balance of 1.5 m, 20 kn by night; `set plain sail`, 600 s, `trim sails`, 300 s, `heave to`, the wind shifted six points back at a stroke).
+- What the trim moves: at the `trim sails` her mizen's yard hangs to starboard, on the weather side, its sheet held to starboard. Old: the trim kept it there, and 300 s on it was held to windward, backed, at 68° off. New: the trim draws it on the lee, to larboard, and it is never to windward; she makes 7.20 kn as she is told to heave to, where she made 6.88.
+- Old, the stroke 100 s after the order: told 49.05° off at 0.74 kn astern on the starboard tack; filled 7.34 kn.
+- New, the stroke at 100 s, as before: told on the larboard tack with headway, 48.05° off at 1.23 kn, and filled on that tack at 6.44 kn. That is the tack she was on, and the state the old tree reached with the stroke at 150 s. It is right, but it is not the test's case, which is a hull drifting astern near the wind; its `way < 0` and its tack fail. Neither is loosened.
+- The case's stroke moved to 50 s, the nearest stroke at which she drifts astern again (measured at 50, 100, 150 and 200 s, and six points back as five and seven at 100 s; each of the strokes at 100 and 150 s and the shifts of five and seven points gives the same larboard-tack state): told 47.80° off at 1.25 kn astern on the starboard tack, filled 7.33 kn on it. The test takes the stroke as a parameter (`at_s`); the other two cases keep 100 s and are unmoved.
+
+### Pins moved, old beside new
+- `tests/test_lateen_whole.py`, the take-in behind `trim sails`: `ABACK_WAITS` at the order and again 300 s on → `TAKE_IN_BEHIND_TRIM`.
+- `tests/test_lateen_whole.py`, the furl behind `trim sails`: `LATEEN_ABACK_WAITS` → `FURL_BEHIND_TRIM`.
+- `tests/test_lateen_whole.py`, `by-night-20kn-shifted-six-back`: the stroke 100 s → 50 s; told (49.05°, −0.74 kn) → (47.80°, −1.25 kn); filled 7.34 → 7.33 kn.
