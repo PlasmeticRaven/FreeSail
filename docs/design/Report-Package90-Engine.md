@@ -4942,3 +4942,59 @@ As nudge 158 has them. The shards are drawn from the tree (`FREESAIL_SHARD`), an
 - every hull, `--slow -m every_hull`: 1,379 tests, 30 of them slow;
 - the rest of the slow tier in three shards: 705 tests;
 - the 16 pace tests alone, on one worker.
+
+## The tiers on 34989a29, and 15cc43b7: my merge of package 133 (nudges 161 to 163; 2026-12-05, 12:58 UTC)
+
+Nudges 162 and 163 read. I made the merge myself, as nudge 162 offered.
+
+### 15cc43b7: `claude/pkg-90` at `014e6626` merged onto my branch
+- **The merge.** `15cc43b7` on `claude/pkg-90-served` merges `014e6626` (package 133) onto `957bb718`, my last report.
+  - `freesail/evolutions/scripts.py` and `tests/test_lateen_whole.py` merged on their own.
+  - The one conflict was `docs/dev/TuningNotes.md`. I kept both sections whole, package 133's and then mine, each byte for byte as on its own side.
+  - Against `014e6626`, the merge differs in my four files alone, by exactly 34989a29's changes and my report. No generated file is in it.
+  - Lint is clean.
+- **`tests/test_lateen_whole.py` whole on it:** **632 passed**, on two workers, with 0 groups split.
+- **Today's twenty, byte for byte,** `014e6626` against `15cc43b7`: the same 120 scenes as before (`heave to`, `fill away`, `lie a-try`, `fill away`, `wear ship`; her snapshot every 5 s, her graph every 60 s, every reply and line). Package 133 itself moves 68 of them, in 12 files, against `e0846949`. My part moves none on top of it.
+- **Carry `15cc43b7`**, if it suits you: it is 34989a29 merged as you described.
+
+### The tiers on 34989a29
+Python 3.11.18 and pytest 9.1.1, on four workers. The shards were drawn from the tree (`FREESAIL_SHARD`), and every run reads "xdist groups: … 0 split".
+
+| Run | Tests | Result | Minutes |
+|---|---|---|---|
+| Fast, shard 0/2 | 5,739 | 5,738 passed, 1 xfailed | 50 |
+| Fast, shard 1/2 | 4,446 | 4,446 passed | 49 |
+| Every hull, `--slow -m every_hull` | 1,379 | 1,379 passed | 9 |
+| Slow, the rest, shard 0/3 | 238 | 238 passed | 52 |
+| Slow, the rest, shard 1/3 | 225 | 216 passed, 9 xfailed | 57 |
+| Slow, the rest, shard 2/3 | 242 | 240 passed, 2 xfailed | 67 |
+| Pace, alone, on one worker | 16 | 11 passed, **5 failed** | 11 |
+
+- **Every test the tree collects ran.** The fast shards hold 10,185 tests between them, with none in both: the fast tier, counted by collection. The slow shards hold 705, with none in two; with every hull's 30 slow tests and the 16 pace tests, that is the slow tier's 751.
+- **The xfails** are the trunk's own marks.
+- **The clock tests passed** in the whole run: `tests/test_replay.py`'s fingerprint, and `tests/test_mcp_server.py`'s continued stand-by and say-in-vain. No harbour or browser test failed.
+
+### The five pace tests that failed: the machine's, not mine
+The five are truth 51's frigate under the starter routines, the day under systems, the gate's day with the region loaded, the passage, and truth 7.159's convoy of six at far detail. They read 372, 449, 428, 490 and 417 ticks a second against the floor of 500, with nothing else running.
+
+**On this machine today they fail on the base as well.** I ran each alone, three rounds, `e0846949` and 34989a29 in turn. The floor was raised in scratch (a plugin, outside the tree), so that every pace test of `tests/test_known_truths.py` printing a figure prints it passing or not. Ticks a second, against a floor of 500:
+
+| Test | `e0846949` | 34989a29 |
+|---|---|---|
+| Truth 51, the frigate under the starter routines | 462, 537, 515 | 533, 492, 506 |
+| The day under systems | 480, 499, 520 | 530, 524, 458 |
+| The gate's day with the region loaded | 426, 488, 496 | 502, 449, 450 |
+| The passage | 530, 584, 652 | 673, 644, 645 |
+| Truth 7.159, the convoy of six at far detail | 411, 427, 417 | 438, 378, 426 |
+| The merchant passage's start (passed in the tier) | 768, 842, 789 | 801, 787, 805 |
+| Truth 7.361, the far rounds (passed in the tier) | 921, 963, 920 | 868, 935, 948 |
+
+- **The base is under the floor in 9 of its 21 figures, mine in 7.** Neither tree is slower. Mine's median is the higher in 4 of the 7 tests and the lower in 3, within the 50 to 120 ticks a second each tree varies from run to run. Truth 7.159, near 420 on both, fails on either.
+- **My part adds nothing to a tick of a ship without a whole lateen.** Each new call is behind `all_lateen`, or in a branch that says a line.
+- **On 2026-12-04 all 16 passed** on this session's machine of then, at `61d6bf98`, in 8 minutes. Today the same 16 took 11. The container was started afresh at about 03:25 today, and it is slower.
+
+### For the lead
+- **Carry `15cc43b7`**, or 34989a29 as you planned: once merged, they are the same.
+- **The pace tests** fail on this machine today on the base as on mine (above). The gate's machine is what decides them.
+- **For the tartane's builder:** her file's case of my 07:19 section, and its sixteen, measured on her tip `4f446431` with my `scripts.py`, are hers to pin if she wants them.
+- **Nudge 163:** the known faults are noted. Fault 71 is the measure of my sixteen. No choice that isn't already ruled came up in this work, so I have none to put to the owner.
