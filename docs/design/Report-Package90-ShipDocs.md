@@ -15,6 +15,20 @@ are X-1 to X-5, X-L, X-L2, X-R, X-R2, X-G, X-2b and X-D, and P-0 to P-4.
 
 ## 1. For the owner (two questions, both the xebec's; my pick first)
 
+**Both answered by the owner on 2026-12-05, as picked, and written into Xeb-D** (Part F, X-6 and
+X-7; the head, decisions row 10, §2.2, §3.2, §6, §7.1 to §7.3, §9.1, §11 item 5, §18.1 items 6 and
+7):
+- **X-6, "18 eight-pounders (Recommended)"**: her default is "cazador 1759", 18 eight-pounders
+  nine a side, one at every port, with 14 pedreros (JUDGEMENT for 1759). The Regulation's 14
+  four-pounders are kept as a fit. The Spanish iron 8's weight is still to be read; until then the
+  8 is filed at the nearest weight in Adye's tables, the weight listed (Xeb-D §7.2 item 4). The
+  builder checks her 113 against the heavier guns' crews (Xeb-D §7.3).
+- **X-7, "Nine gunports + sweeps (Recommended)"**: nine gunports a side, 2.35 m apart over
+  *Liebre*'s run, with a smaller sweep port between each pair. *Liebre*'s twelve are read as both
+  kinds, open to a sharp Simancas copy.
+
+The questions as they were put:
+
 1. **Which guns does the xebec carry by default, now that her hull is *Liebre*'s?** (Xeb-D §18.1
    item 6.) Her hull is a *Cazador*-class xebec's, 33.3 m long. That class carried 16 eight-pounders
    as built in 1750 and 18 by 1759 (Winfield et al. 2023, pp. 1141-1158). Her default is still the
@@ -136,6 +150,7 @@ drawn line is hers; level at 3.42 m is put to the lead (Pol-D §17.2 item 9).
 **Closed, and where:**
 - *Minorca* measured and Forfait's Table IV read on the page image: Plan §1.1, §1.2, §8.3.
 - The xebec's size and hull: §0's row 5, §8.3.
+- The xebec's default guns and ports a side (X-6, X-7): Plan's head, §8.3.
 - The polacre's jibs' stays: §8.2, §13.1 item 4 (P-3).
 - The polacre's brass guns' weights: §8.2.
 - The lateens' change on the new yards: §13.1 item 1.
@@ -145,9 +160,11 @@ drawn line is hers; level at 3.42 m is put to the lead (Pol-D §17.2 item 9).
 - *Gitano*'s draught and a polacra plan: the Biblioteca Virtual de Defensa served only its
   maintenance page on 2026-12-05. Gallica and the Biblioteca Digital Hispánica refused the
   polacre's session. To search again (Plan §8.2, §8.3; Pol-D §17.2 item 8; Xeb-D §18.3 item 6a).
-- *Le Requin*, the *Indiscret* class and Llinares' thesis (X-R, X-R2, X-D): not reached in a
-  documents-only pass. The thesis is to be downloaded and kept outside the tree (Xeb-D §18.3
-  item 6b).
+- *Le Requin*'s and the *Indiscret* class's figures (X-R, X-R2): Llinares' thesis, vol. 2 (X-D),
+  was reached by the coordinating session and kept outside the tree. It lists *Le Requin* with no
+  figures (p. 283), its *Caméléon* row is garbled in the scan's text layer, and Ozanne's drawing it
+  names is for the eye only. So it gives no new dimension, and the figures are left to another
+  source, Boudriot and Berti's monograph first (Xeb-D §18.3 item 6b).
 - *Liebre*'s table and her twelve ports: they need a sharp copy from Simancas (Xeb-D §3.1, §18.1
   item 7).
 - The xebec's deck at side against her drawn sills: the sills stand 0.89 m above line A (Xeb-D §7.2,
@@ -193,3 +210,11 @@ drawn line is hers; level at 3.42 m is put to the lead (Pol-D §17.2 item 9).
 | `python -m pytest tests/test_probes_90.py` | 91 passed |
 | `python -m pytest tests/test_view_geometry.py -k "V2 or polacre"` | 1 passed, 1,334 deselected |
 | `python -m pytest tests/test_yard_level.py` | 82 passed |
+
+## 7. After the owner's answers (2026-12-05)
+
+Package 90's branch at 123601ca, carrying Part F's X-6 and X-7, was merged into this report's
+branch by a merge commit. Then X-6 and X-7 and the thesis's result were written into Xeb-D and the
+plan, and this report was updated: §1's two questions are closed, and §3's open items are brought
+into line. Pushed as before; the branch waits there until the tartane's hash is reported. Nothing
+here touched a ship file, generator, engine, viewer or test, so the tests of §6 were not run again.
