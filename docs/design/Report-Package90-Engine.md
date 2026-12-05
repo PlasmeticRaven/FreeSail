@@ -5208,7 +5208,7 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
 - **Your reader's pins** become eight, plus these two (or three).
 - **Next:** B-10 (`cut the boat adrift` by her name), with these pins, then one set of tiers on its head.
 
-## B-10 and the three pins built on `473db0bb` (2026-12-05, 20:17 UTC)
+## B-10 and the three pins built on `473db0bb` (2026-12-05, 20:16 UTC)
 - **Pushed:** `473db0bb` on `claude/pkg-90-served`. It stands on `59d5358d`, my merge of `claude/pkg-90` at **`ca986624`** (decisions only, no conflict). The account is in `docs/dev/TuningNotes.md`, under "`cut the boat adrift` by her own name".
 - **B-10:**
   - Each of `cut the boat adrift`'s four forms takes each of B-9's thirteen names (5 forms → 55).
@@ -5228,3 +5228,26 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
 - **Your reader's pins** are now eleven: the three of `87930c98`, the five of `20afc0a5`, and these three.
 - **Tests on the tree before the tiers:** the boat, held work, words and waits, grammar book, agents, parity, Diana, primer, boat names and boat director files, and the guard: 1515 passed, 1 xfailed (the base's).
 - **Tiers:** running on `473db0bb` since 20:16, in order: the fast tier in two shards, `--slow -m every_hull`, the slow rest in three, then pace. This section's commit is the report alone. I report the tiers in a section after this.
+
+## The part's head is `b958fa91`: the reader's notes tidied, and the two tow pins moved (2026-12-05, 21:07 UTC)
+- **Correction:** my last section was headed 20:17 UTC, but the clock read 20:16. Its heading is corrected above.
+- **The reader's verdict** on the eleven pins is PASS, by your word. I record it here, and again with the tiers.
+- **`185fc58f`: the reader's three notes, tidied** (account in `docs/dev/TuningNotes.md`). No pin moves.
+  - The view guard: a ship with no boat asserts `"boats"` absent, where `.get("boats", [])` took an empty list too.
+  - The brig's pin is renamed `test_truth_7_786_clear_for_action_says_where_each_boat_is`. Its first paragraph now says where each boat is.
+  - The comment above case 3 says the third state is the reader's with the stroke at 50 s.
+  - I ran the changed tests on it before pushing: 23 passed, then 22 passed.
+- **`b958fa91`: the two pins of the drawing's tow** (your word after Report-Package90-Tartane.md §35.14), in `tests/test_view_geometry.py`. Nothing else in that file is touched, and the `towing` fixture is unchanged.
+  - `test_a_boat_towed_astern_is_drawn_on_her_painter_at_her_length_on_the_water`: her snapshot's boats `[{"id": "boat", "in_tow": true}]` → with `"place": "in_tow"`.
+  - `test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place`: `[{"id": "boat", "in_tow": false}]` → with `"place": "away"`.
+  - Each was moved by `20afc0a5`, which serves `place` beside `in_tow`. The drawing reads `in_tow` alone (`projection.js`, `towedBoatFigures`), so nothing drawn moves.
+  - **I missed them:** before the tiers I ran the view guard alone, not the whole file. The tiers on `7a72618f` were stopped before their second fast shard.
+  - With Node, both fail on `185fc58f` and pass on `b958fa91`, with the third test of the fixture.
+- **Node here:** `/opt/node22/bin/node` is on the PATH of every run of mine, the tiers' included, so these tests run here and are not skipped.
+  - The tiers on `473db0bb` run all of them, and these two will fail there as moved.
+- **The tests that skip without Node, across the tree:** 1420 of the 11,079 collected with `--slow`, counted with `shutil.which("node")` made to answer None at collection.
+  - `test_view_geometry.py` 1305, `test_view_action.py` 103, `test_map_view.py` 8, `test_flag_drawings.py` 3 and `test_boat_drawing.py` 1.
+  - Besides those, `test_known_truths.py`'s truth 7-450 skips at run time without Node. Its truths 7-500 and 7-502 run, but leave their drawn half out.
+- **To come, on `b958fa91`, after the tiers on `473db0bb`:** the three files the tidy changed and every file above, whole with `--slow`, with the three known truths, in one run.
+  - That covers the three files you asked for on `185fc58f`, and the four you named, run with Node.
+  - I report it with the tiers, with the reader's verdict, under the head `b958fa91`.
