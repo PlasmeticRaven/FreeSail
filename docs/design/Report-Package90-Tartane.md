@@ -5152,3 +5152,38 @@ tip.
   both helpers kept, as the engine did; `test_boat_towed.py` and `test_view_geometry.py`, the
   engine's guards kept with her rows) are resolved in scratch. The fast tier on that scratch tree
   is running.
+
+### 35.15 The fast tier on the scratch merge: four more of the engine's, failing on b958fa91 alone
+
+The whole fast tier on the scratch merge (`…/pkg-90` at 2a37b408, `…/pkg-90-served` at 185fc58f,
+my tip and §35.14's resolutions): 10,569 passed, 6 failed, 1 xfailed, in 1 h 14 min. None of the
+six is mine:
+- two are §35.14's, passing on the engine's fixed head b958fa91;
+- the other four fail on b958fa91 alone, without my branch, and none needs Node (77 run, 4
+  failed).
+
+The four:
+
+1. **`tests/test_ships.py:564`,
+   `test_a_chase_through_the_winds_wake_wears_her_and_does_not_leave_the_yards_braced`.**
+   - `give chase`, the brig broad on her starboard quarter, is now steered by the helm: "Gave
+     chase to a sail on the starboard quarter, bearing SE by S. Helm ordered: steer SSE (152°)."
+   - The test wants "lies across the wind from her head, by the stern; she is worn round for it".
+   - Not measured by me. T-w's judgement by the wind her sails feel, or T-w2's eight points, is
+     where I would look.
+2. **`tests/test_in_world.py:223`,
+   `test_the_library_topics_are_in_world_on_a_kings_ship[catalogue]`.**
+   - Line 195 of the catalogue reads `data/evolutions/clear_for_action.yaml`'s description.
+   - That now holds "2026-12-05" ("the owner's B-3, B-4 and B-8 of 2026-12-05"), flagged "a date
+     of the build".
+3. **`tests/test_settee.py:259`,
+   `test_only_the_settees_files_call_all_hands_where_the_watch_is_too_few`.**
+   - `veer_boat_astern` and `hoist_in_boat` now call all hands where the watch is too few.
+   - The guard's set does not name them.
+4. **`tests/test_known_truths.py:21844`, truth 7-606 [the-list-holds-its-kin].**
+   - Checkpoints hold `HoistInBoatScript`, `VeerBoatAsternScript` and `_BoatPlaceScript`.
+   - The list does not admit them.
+
+**Her own tests on that tree pass, with B-1 and the three conflicts resolved as §35.14 says.**
+Her slow tier, `--slow -m every_hull` and her pace are next, on the scratch merge moved to
+b958fa91.
