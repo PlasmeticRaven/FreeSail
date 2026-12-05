@@ -563,7 +563,8 @@ def resolve(ship: Ship, phrase: str, side_word: str | None, verb: str) -> Resolu
         if _fore_and_aft_sheets(ship, ids):
             # "haul the jib sheet" (package 32e): a fore-and-aft sail's pair of sheets named
             # without a side means the working one (the lee sheet; "to windward" the
-            # weather); the verb picks it (orders/verbs.py, `_pick_sheets`)
+            # weather; eased or checked, the sheet that holds the sail); the verb picks it
+            # (orders/verbs.py, `_pick_sheets`)
             return Resolution(ids, noun.kind, noun.name, None, None)
         raise errors.OrderError(
             f"Which {noun.name}: the starboard, the larboard (the weather or the lee), "

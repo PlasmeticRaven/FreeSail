@@ -1,0 +1,42 @@
+The suite 'boats', the trunk's beside the build's: the runs that differ and their first lines (tools/handling_proof.py diff).
+DIFFERS: boat-cutter-23.txt (53 lines against 51; the log differs)
+    - 1593	evolution.step	Pawl the capstan; stopper the cable. Stations for making sail! Cast off the gaskets of the jib; the halliards manned on deck.
+    + 1593	evolution.step	Stopper the cable. Stations for making sail! Cast off the gaskets of the lug; the halliard manned.
+    - 1873	evolution.step	The cable is up and down. Man the jib halliards!
+    + 1873	evolution.step	The cable is up and down. Man the lug halliard!
+    - 1938	evolution.step	Let go the downhauls, hoist away the jib, its sheet to windward! Helm a-lee for the stern-board.
+    + 1938	evolution.step	Hoist away the lug, its sheet eased off! Helm a-lee for the stern-board.
+    ...
+DIFFERS: boat-cutter-28.txt (53 lines against 53; the log differs)
+    - 1594	evolution.step	Pawl the capstan; stopper the cable. Stations for making sail! Cast off the gaskets of the jib; the halliards manned on deck.
+    + 1594	evolution.step	Stopper the cable. Stations for making sail! Cast off the gaskets of the lug; the halliard manned.
+    - 1874	evolution.step	The cable is up and down. Man the jib halliards!
+    + 1874	evolution.step	The cable is up and down. Man the lug halliard!
+    - 1939	evolution.step	Let go the downhauls, hoist away the jib, its sheet to windward! Helm a-lee for the stern-board.
+    - 1960	evolution.step	The grapnel up to the bows; avast heaving, pawl the capstan. Hook the cat.
+    ...
+DIFFERS: boat-launch-25.txt (55 lines against 53; the log differs)
+    - 1594	evolution.step	Pawl the capstan; stopper the cable. Stations for making sail! Cast off the gaskets of the jib; the halliards manned on deck.
+    + 1594	evolution.step	Stopper the cable. Stations for making sail! Cast off the gaskets of the lug; the halliard manned.
+    - 1874	evolution.step	The cable is up and down. Man the jib halliards!
+    + 1874	evolution.step	The cable is up and down. Man the lug halliard!
+    - 1939	evolution.step	Let go the downhauls, hoist away the jib, its sheet to windward! Helm a-lee for the stern-board.
+    - 1960	evolution.step	The grapnel up to the bows; avast heaving, pawl the capstan. Hook the cat.
+    ...
+DIFFERS: boat-launch-31.txt (54 lines against 53; the log differs)
+    - 1595	evolution.step	Pawl the capstan; stopper the cable. Stations for making sail! Cast off the gaskets of the jib; the halliards manned on deck.
+    + 1595	evolution.step	Stopper the cable. Stations for making sail! Cast off the gaskets of the lug; the halliard manned.
+    - 1876	evolution.step	The cable is up and down. Man the jib halliards!
+    + 1876	evolution.step	The cable is up and down. Man the lug halliard!
+    - 1941	evolution.step	Let go the downhauls, hoist away the jib, its sheet to windward! Helm a-lee for the stern-board.
+    - 1962	evolution.step	The grapnel up to the bows; avast heaving, pawl the capstan. Hook the cat.
+    ...
+DIFFERS: boat-yawl-16.txt (53 lines against 51; the log differs)
+    - 1593	evolution.step	Pawl the capstan; stopper the cable. Stations for making sail! Cast off the gaskets of the jib; the halliards manned on deck.
+    + 1593	evolution.step	Stopper the cable. Stations for making sail! Cast off the gaskets of the lug; the halliard manned.
+    - 1873	evolution.step	The cable is up and down. Man the jib halliards!
+    + 1873	evolution.step	The cable is up and down. Man the lug halliard!
+    - 1938	evolution.step	Let go the downhauls, hoist away the jib, its sheet to windward! Helm a-lee for the stern-board.
+    + 1938	evolution.step	Hoist away the lug, its sheet eased off! Helm a-lee for the stern-board.
+    ...
+5 runs on both sides; 5 differ or are on one side only

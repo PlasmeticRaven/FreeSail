@@ -884,6 +884,14 @@ def _fire_words(ship: Any, said: str, dry: bool = False) -> dict[str, Any]:
     if w in ("both broadsides", "both batteries", "both sides"):
         return {"side": "both"}
     guns = _guns_named(ship, w)
+    if not guns:
+        # "fire the quarterdeck", "fire the forecastle": after the word "fire" the place is its
+        # guns, as "fire the lower deck" and "fire the poop" are theirs (said bare anywhere else
+        # they are places of the ship and name no gun: `guns_named` is as it was)
+        as_guns = _a_bare_place_as_its_guns(w)
+        if as_guns:
+            w = as_guns
+            guns = _guns_named(ship, w)
     if guns:
         deck = _deck_said(w)
         if not deck:
@@ -900,6 +908,21 @@ def _fire_words(ship: Any, said: str, dry: bool = False) -> dict[str, Any]:
         f"'fire No. 3 gun{_of_her_gun_deck(ship)}', 'fire the bow chaser', 'fire the pivot gun', "
         f"'fire a shot across her bows' or 'fire a gun to leeward'; '{said}' names no gun of hers."
     )
+
+
+_A_BARE_PLACE = re.compile(r"^(quarterdeck|quarter deck|quarter-deck|forecastle)(?:'s)?(\s+to)?$")
+
+
+def _a_bare_place_as_its_guns(w: str) -> str:
+    """The words with "guns" put after a quarterdeck or a forecastle said bare, its side kept
+    ('starboard quarterdeck' gives 'starboard quarterdeck guns'), or "" where the words are not
+    such a place alone. For the order `fire` only, whose object can be nothing but guns."""
+    words = w.lower().replace(".", " ").split()
+    sides = [x for x in words if x in ("starboard", "larboard", "port")]
+    m = _A_BARE_PLACE.match(" ".join(x for x in words if x not in sides))
+    if m is None:
+        return ""
+    return " ".join(sides + [m.group(1), "guns"])
 
 
 def _numbered_by_deck(guns: dict[str, Gun]) -> bool:

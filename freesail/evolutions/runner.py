@@ -100,12 +100,17 @@ from freesail.crew.model import Crew, Station, Watch, number_words
 from freesail.evolutions import expr, registry
 from freesail.evolutions import trim as yard_trim
 from freesail.evolutions.scripts import (
+    BRACED_WITH_THE_SAIL,
     HANDED_ON,
+    HELD_TO_PAY_OFF,
     HELM_MANOEUVRES,
     LATEEN_ABACK_WAITS_WORDS,
     SCRIPTS,
+    YARDS_WORKED,
     Script,
     _world_of,
+    brace_for_the_course,
+    has_whole_lateen,
     helm_lost,
     helm_words,
     is_whole_lateen,
@@ -115,8 +120,12 @@ from freesail.evolutions.scripts import (
     lateen_take_in_waits,
     leave_off_lateen_cast,
     lying_to_hands_off,
+    sail_a_heave_to_stops,
+    sail_a_lie_a_try_stops,
+    sail_order_to_pay_off,
     tend_lateen_cast,
     watch_filled_away,
+    working_yards,
 )
 from freesail.ship.graph import Ship
 from freesail.ship.parts import Line, LineState, Part, Sail, SailState, Spar
@@ -283,6 +292,20 @@ TURN_WAIT = "turn_wait"
 # and the mark such a box carries (`Runner._box_not_wanted`; the lead's ruling at nudge 86).
 COMING_TO = ("heave_to", "lie_a_try")
 BOX_BEHIND_COMING_TO = "box_behind_coming_to"
+# The work she needs in order to answer her helm, given hands before the setting of sail that has
+# not begun (`Runner._turn_order`; package 133): a box off, a wear (short round and boxhauling
+# with it), a tack and heaving to, each with the bracing that is part of it, which is a brace of
+# her yards not yet begun that such a manoeuvre, ordered after it, is waiting on; and the
+# watch's own bracing for the course, ordered as a sail's setting ends (`scripts.
+# BRACED_WITH_THE_SAIL`), which goes with that sail. Any other brace-up or trim keeps its turn.
+# And the work that keeps its place before them: a sail taken in or reefed, by its file's id.
+ANSWERS_HER_HELM = frozenset({"box_off", "wear", "wear_short_round", "boxhaul", "tack", "heave_to"})
+ITS_BRACING = "brace"
+KEEPS_ITS_PLACE = ("take_in_", "reef_")
+SET_VERB = "set"
+# The mark of work the hands gave of themselves ahead of work not begun (`Runner.ahead`), in its
+# params: a kept jib's take-in at its dire line (package 133, carried fault 31).
+BY_THE_HANDS = "by_the_hands"
 # The sails a set waits to see taken in first, by id, in its params: those that do not stand on
 # her mast with the sail it sets (`scripts.stands_apart`; the lead's nudge 90).
 TAKEN_IN_FIRST = "taken_in_first"
@@ -444,10 +467,15 @@ QUARTERS_OWN = frozenset({"clear_for_action", "cast_loose_guns", "secure_guns"})
 KEEP_THEIR_STATIONS = frozenset({"helm", "powder", "carpenter", "surgeon"})
 
 
+def _by_order(inst: Instance) -> float:
+    return inst.order
+
+
 class Runner:
     """Runs evolutions for one ship. See the module docstring."""
 
     SHIP_SUBJECTS = ("ship", "her", "the ship")
+    _ahead = False  # a class default (a checkpoint from an earlier build); set by `ahead` alone
 
     def __init__(self, ship: Ship):
         self.ship = ship
@@ -513,6 +541,11 @@ class Runner:
                 raise OrderError(f"'{evolution_id}' names an unknown script '{evo.script}'.")
             inst.script = script_cls(ship, merged, self._timing(ship, evo))
         inst.holds = self._holds(ship, inst)
+        if self._ahead:
+            # the hands' own take-in of a kept jib (`orders.storm`; package 133, carried fault
+            # 31): marked, so that it goes before work not begun and ends without a line if
+            # the jib is in the gear when its turn comes
+            inst.params[BY_THE_HANDS] = True
         if self._crew(ship) is not None:
             try:
                 inst.want = hands.CrewRequest.from_mapping(self._crew_line_of(ship, inst))
@@ -530,19 +563,45 @@ class Runner:
             if not head_and_after_yards(ship)[0]:
                 raise OrderError("She has no head yards to brace abox.")
             inst.params[BOX_BEHIND_COMING_TO] = True
+        # heaving to and lying a-try stop the setting, not begun, of sail she does not need to
+        # lie under: when the order is taken (it waits its turn, or begins), never when it is
+        # refused; that work is not in its way
+        stopped: list[Instance] = []
+        coming_to = ("", "")
+        if evo.id == "heave_to":
+            stopped, coming_to = sail_a_heave_to_stops(ship), ("heave to", "lie to")
+        elif evo.id == "lie_a_try":
+            stopped, coming_to = sail_a_lie_a_try_stops(ship), ("lie a-try", "lie a-try")
+        stopping = {id(i) for i in stopped}
         blockers = [
             other
             for other in self.instances
             if self._in_the_way(ship, inst, other)
             and other is not inst
+            and id(other) not in stopping
             and not self._settees_only(ship, inst, other)
         ]
+        if self._ahead:
+            # a kept jib at its dire line is not left standing behind work that has not begun
+            # (a `lie a-try` waiting its own turn holds every sail it will hand): the take-in
+            # goes first and that work waits for it. Work the hands are at is waited for as ever.
+            passed = [b for b in blockers if b.waiting and not b.paused]
+            if passed:
+                blockers = [b for b in blockers if b not in passed]
+                inst.order = min(b.order for b in passed) - 0.5
         if blockers:
             # The subject is busy: the newcomer waits its turn. Its preconditions
             # are checked when it begins, since the earlier work may satisfy them.
+            self._coming_to_stops_sail(ship, stopped, *coming_to)
             self.instances.append(inst)
             handed = [b for b in blockers if b.params.get(HANDED_ON)]
             first = (handed or blockers)[0]
+            if evo.id == "heave_to" and not handed:
+                # a heave-to behind a manoeuvre and behind the sail it waits to see set
+                # (`HeaveToScript._awaited`) names the manoeuvre, which belays that setting
+                # as it begins (package 133: "will follow 'set the main topsail', which the
+                # hands are still at" was said on the tick a wear took them off it)
+                first = next((b for b in blockers if b.evo.verb != SET_VERB), first)
             mine, theirs = self._describe(inst), self._describe(first)
             # the same work behind the same work (a second brace of a yard being braced, a sail
             # set again): "the same work", where naming it twice told nothing apart
@@ -584,6 +643,18 @@ class Runner:
         reason = self._failing_condition(ship, inst, evo.preconditions + evo.requires)
         if reason is not None:
             raise OrderError(reason)
+        self._coming_to_stops_sail(ship, stopped, *coming_to)
+        if evo.verb == SET_VERB and sid in sail_order_to_pay_off(ship)[1]:
+            # a fore-and-after from rest who must pay off for her course: her after sail waits
+            # till she has paid off (carried fault 29); said at the order, once
+            self.instances.append(inst)
+            inst.params[HELD_TO_PAY_OFF] = True
+            words = (
+                f"The {part_name(ship, sid)} is kept off her till she has paid off for her "
+                "course; the head sails first."
+            )
+            ship.note(TURN_WAIT_SEVERITY, "evolution.waiting", words, sid)
+            return words
         if lateen_take_in_waits(ship, evo.verb, subject):
             # a whole lateen aback in a strong wind will not come in till she pays off (package
             # 90, A1d): the work waits, and begins when it fills or is drawn over
@@ -723,6 +794,18 @@ class Runner:
         return out
 
     # -- belaying work (package 29c) -------------------------------------------
+
+    @contextmanager
+    def ahead(self) -> Iterator[None]:
+        """While the hands give a kept jib's take-in at its dire line (`orders.storm`,
+        `see_kept_jibs_through`): the work started goes before work that has not begun
+        (`start`). Package 133, carried fault 31."""
+        outer = self._ahead
+        self._ahead = True
+        try:
+            yield
+        finally:
+            self._ahead = outer
 
     @contextmanager
     def giving(self, text: str = "") -> Iterator[int]:
@@ -1175,6 +1258,18 @@ class Runner:
         186 s behind them on the polacre probe, where the trunk began it at once, short-handed;
         it needs no lateen)."""
         shared = other.holds & work.holds
+        for a, b in ((other, work), (work, other)):
+            # a part held only that its setting may be waited for (`LieATryScript.
+            # awaits_setting`, package 133): no other work on it is in the way, nor a second
+            # setting of a sail that is set already (a sail ordered twice, a scenario's `set
+            # plain sail` and her captain's: the second ends at its turn with nothing to do)
+            awaited = getattr(a.script, "awaits_setting", None)
+            if not awaited or not shared or not shared <= set(awaited):
+                continue
+            if b.evo.verb != SET_VERB or all(
+                sid in ship.sails and ship.sails[sid].is_set for sid in shared
+            ):
+                return False
         if shared == {ship.name}:
             for a, b in ((other, work), (work, other)):
                 if a.params.get(HANDED_ON) and b.evo.id not in HELM_MANOEUVRES:
@@ -1217,6 +1312,13 @@ class Runner:
         inst.waiting = False
         inst.waiting_for = None
         inst.step_index = -1
+        if not ship.extra.get(YARDS_WORKED) and (
+            inst.evo.id == "brace"
+            or (inst.script is not None and any(y.id in inst.holds for y in working_yards(ship)))
+        ):
+            # her braces are worked from here on: the watch's bracing for a course steered is
+            # for yards square as rigged (`scripts.brace_for_the_course`; package 133)
+            ship.extra[YARDS_WORKED] = True
         if inst.script is not None:
             inst.script.begin(self._format_context(inst))
             self._note(ship, inst, inst.evo.on_start)
@@ -1352,10 +1454,145 @@ class Runner:
             elif off_deck is not None and (why := off_deck(s)) is not None:
                 self._post_off(ship, crew, s, work, f"{who} {why}", "post")
 
+    def _coming_to_stops_sail(self, ship: Ship, stopped: list[Any], to: str, under: str) -> None:
+        """`heave to` or `lie a-try` given: the setting, not yet begun, of sail she does not need
+        to lie under is belayed, and said (`scripts.sail_a_heave_to_stops`,
+        `scripts.sail_a_lie_a_try_stops`; package 133, carried fault 32 and the lead's ruling
+        of 2026-12-04 for lying a-try)."""
+        if not stopped:
+            return
+        names = list(
+            dict.fromkeys(
+                f"the {part_name(ship, i.subject_id)}" for i in sorted(stopped, key=_by_order)
+            )
+        )
+        belayed = self.belay(ship, stopped)
+        ship.note(
+            "notable",
+            "work.belayed",
+            f"Belayed setting {_and(names)}: she is to {to}, and it is not wanted to {under} "
+            "under.",
+            ship.name,
+            {"belayed": belayed},
+        )
+
+    @staticmethod
+    def _course_held_again(ship: Ship, inst: Instance) -> None:
+        """A tack or a wear ordered for a course, refused when its turn came: the course is held
+        for her again (`navigation.course_manoeuvre_refused`; package 133, carried fault 29)."""
+        if inst.evo.id in ("tack", "wear") and inst.params.get("course_deg") is not None:
+            from freesail.orders.navigation import course_manoeuvre_refused
+
+            course_manoeuvre_refused(ship, inst.params)
+
+    def _turn_order(self, ship: Ship) -> list[Instance]:
+        """The instances in the order their turn is tried: as they were ordered, but that a
+        manoeuvre she needs in order to answer her helm (`ANSWERS_HER_HELM`: a box off, a wear,
+        a tack, heaving to), waiting, is tried before the setting of sail that has not begun,
+        whoever ordered either, and with it the bracing that is part of it: a brace of her yards
+        not yet begun that the manoeuvre, ordered after it, waits on (package 133; the lead's
+        rulings of 2026-12-04 on carried faults 27, 29 and 31). Each is moved to stand just
+        before the earliest such set that was ordered before it, and among themselves they keep
+        the order they were ordered in. It never passes the taking in or the reefing of a sail
+        ordered before it (`KEEPS_ITS_PLACE`): that keeps its place, and the helm's work then
+        stands just after the last such, before the sail not begun that was ordered after that.
+        Nothing begun is dropped or held for it: it is only which waiting work the next free
+        hands go to. Work that shares a part still waits for what was ordered before it
+        (`_start_waiting`'s `busy`, by the order's number).
+
+        The watch's own bracing for the course, ordered as a square sail's setting ends while
+        she gets under way (`scripts.brace_for_the_course`, carried fault 27), goes with that
+        sail: before the sail not begun, as the manoeuvres do. It is the bracing of the fault's
+        own mend, the hands that set a sail bracing for what she steers as they set it. Kept in
+        its turn it stood behind every sail of `set plain sail`: the merchant brig from rest,
+        a watch of six, had her main yard square for 55 minutes (3,298 s; with it 482 s), and
+        the brig, kept full and by with a yard unbraced while a course was held for her sail,
+        fell off till the course lay by her stern and was worn for it with four of her sails'
+        setting belayed (339 s), where braced she is held, put about and loses none.
+
+        Any other brace-up or trim keeps its turn, as it had before the package: the helm's own
+        for full and by or a course, the captain's `trim to the course`, the player's `brace
+        sharp up` and `trim sails` with no manoeuvre waiting on them. The package's first
+        build gave every brace hands before sail not begun, and by measure that cost ships
+        under the game's own captain: the dispatch cutter out of Falmouth, her topsail kept
+        waiting for her captain's trim, was steady on her leg at 6,551 s for 4,260 and six
+        times aback for three; the corvette of the gale passage was taken aback once where she
+        never was; a brig's `shorten sail` fell five minutes later in more wind and she lost
+        her jib and fore topmast staysail. With the brace that keeps its turn those are as
+        they were, to the second.
+
+        Before the package the turn was the order's number alone, and a manoeuvre waited behind
+        a brace of its own yards that was itself waiting behind every sail of `set plain sail`:
+        the merchant brig from rest, her box off and her wear for the course behind the helm's
+        brace-up, was boxed off at 3,517 s and on her course at 4,011 (now 1,039 and 1,510),
+        and a `tack ship` given five minutes after `brace sharp up` was answered 3,109 s on
+        (now 294 s). A sail is set to give her way and her yards are braced that she may use
+        it: Luce 1884, ch. XXII, pp. 381-382, has the braces tended as the topsails are
+        hoisted and the rest of the sail made when she is trimmed and standing on.
+
+        A take in or a reef is not itself moved before sail not begun, and lying a-try is not
+        moved at all: the bilander's captain in a gale, his reefs of the fore topsail tried
+        before her main topsail's setting, had it begun two hours and twenty minutes on, and his
+        `lie a-try`, tried before it, was twice refused for want of the topsail she lies under.
+
+        A hull with a whole lateen is left as she was: her turns are her own rules'."""
+        by_order = sorted(self.instances, key=lambda i: i.order)
+        if has_whole_lateen(ship):
+            return by_order
+        # a fore-and-after from rest who must pay off for her course: her head sails' setting
+        # before any other sail's (`scripts.sail_order_to_pay_off`; carried fault 29)
+        heads, _ = sail_order_to_pay_off(ship)
+        unbegun = [
+            i.order for i in by_order if i.waiting and not i.paused and i.evo.verb == SET_VERB
+        ]
+        if not unbegun:
+            return by_order
+        first = min(unbegun)
+        kept = sorted(
+            i.order
+            for i in by_order
+            if i.waiting
+            and not i.paused
+            and i.order > first
+            and i.evo.id.startswith(KEEPS_ITS_PLACE)
+            and isinstance(i.subject, Sail)
+        )
+
+        manoeuvres = [
+            m for m in by_order if m.waiting and not m.paused and m.evo.id in ANSWERS_HER_HELM
+        ]
+
+        def its_bracing(i: Instance) -> bool:
+            """A brace not begun that a manoeuvre ordered after it waits on."""
+            return i.evo.id == ITS_BRACING and any(
+                m.order > i.order and self._in_the_way(ship, m, i) for m in manoeuvres
+            )
+
+        def with_the_sail(i: Instance) -> bool:
+            """The watch's own bracing for the course, ordered as a sail's setting ended."""
+            return i.evo.id == ITS_BRACING and bool(i.params.get(BRACED_WITH_THE_SAIL))
+
+        def turn(i: Instance) -> tuple[float, int, float]:
+            if not i.waiting or i.paused:
+                return (i.order, 0, i.order)
+            if i.order > first and (
+                i.evo.id in ANSWERS_HER_HELM or its_bracing(i) or with_the_sail(i)
+            ):
+                before = [k for k in kept if k < i.order]
+                if before:
+                    return (before[-1], 1, i.order)  # just after the last take in before it
+                return (first - 0.5, 0, i.order)
+            if i.evo.verb == SET_VERB and i.subject_id in heads:
+                return (first - 0.25, 0, i.order)
+            return (i.order, 0, i.order)
+
+        return sorted(by_order, key=turn)
+
     def _start_waiting(self, ship: Ship) -> None:
-        # Start waiting evolutions in the order they were given, when free.
+        # Start waiting evolutions in the order they were given, when free; the work she needs
+        # to answer her helm, and a take in, before sail not yet being set (`_turn_order`).
         crew = self._crew(ship)
-        for inst in sorted(self.instances, key=lambda i: i.order):
+        for inst in self._turn_order(ship):
             if inst not in self.instances:
                 continue  # belayed with its twin this tick (`_set_not_wanted`)
             if inst.paused and crew is not None:
@@ -1365,6 +1602,19 @@ class Runner:
                 continue
             if inst.evo.id in SPAR_WORK_BELAYED and ship.extra.get(SPAR_WORK_WEATHER_HELD):
                 continue  # the game's own captain holds a spar's work for the weather
+            if inst.evo.verb == SET_VERB and inst.subject_id in sail_order_to_pay_off(ship)[1]:
+                # a fore-and-after from rest who must pay off for her course: her after sail is
+                # set when she has paid off (carried fault 29); said once
+                if not inst.params.get(HELD_TO_PAY_OFF):
+                    inst.params[HELD_TO_PAY_OFF] = True
+                    ship.note(
+                        TURN_WAIT_SEVERITY,
+                        "evolution.waiting",
+                        f"The {part_name(ship, inst.subject_id)} is kept off her till she has "
+                        "paid off for her course; the head sails first.",
+                        inst.subject_id,
+                    )
+                continue
             # given first and holding a part of its, or a manoeuvre at work that it gave way to
             # on its settees alone (`_settees_only`): the work waits for the manoeuvre. A spar's
             # work held for her working stands in no one's way (the lead's list of 2026-11-27,
@@ -1411,8 +1661,10 @@ class Runner:
                     self._done_already(ship, inst, reason)
                 elif inst.evo.on_refused is not None:
                     self._refused(ship, inst, reason)
+                    self._course_held_again(ship, inst)
                 else:
                     self._fail(ship, inst, reason)
+                    self._course_held_again(ship, inst)
                 continue
             self._begin(ship, inst)
 
@@ -1535,6 +1787,10 @@ class Runner:
         else:
             self._note(ship, inst, inst.evo.on_complete)
         self._after_all_hands(ship, inst)
+        if inst.evo.id == "set_square":
+            # getting under way, her yards braced for the course as each square sail is set
+            # (package 133, carried fault 27)
+            brace_for_the_course(ship, self)
 
     def _fail(self, ship: Ship, inst: Instance, reason: str) -> None:
         self._remove(ship, inst)
@@ -1543,6 +1799,12 @@ class Runner:
         if key:
             self._group_done(ship, inst, key)
         self._after_all_hands(ship, inst)
+        if inst.evo.id == "tack" and inst.params.get("course_deg") is not None and not inst.waiting:
+            # a tack of the helm's ordering for a course, begun and missed: she is kept full and
+            # by on her tack and the course held, to be worn for (package 133, the eleventh fault)
+            from freesail.orders.navigation import course_tack_missed
+
+            course_tack_missed(ship, inst.params)
 
     def _refused(self, ship: Ship, inst: Instance, reason: str) -> None:
         """Work that waited its turn and could not begin when it came (a precondition
@@ -1649,6 +1911,12 @@ class Runner:
         playtests, 8.2: "Could not set the jib: The jib is set already" and its like
         were notable twenty-five times in game 9, each a failure in the log's count)."""
         self._remove(ship, inst)
+        if inst.params.get(BY_THE_HANDS):
+            # the hands' own take-in of a kept jib, the jib taken in meanwhile by other work:
+            # the captain asked nothing and is told nothing ("The jib is in the gear; there is
+            # nothing to take in." before; package 133, carried fault 31)
+            self._after_all_hands(ship, inst)
+            return
         text = reason.strip()
         if text and text[-1] not in ".!?":
             text += "."

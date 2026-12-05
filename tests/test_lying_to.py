@@ -352,7 +352,18 @@ def test_a_brig_under_her_topsails_alone_that_falls_off_is_said_to_be_hove_to_no
     """Under her two topsails the brig has no sheet to regulate by: forced round, she
     falls off and lies with the wind abaft the beam, which is not lying to, and the log
     says so urgently (before this package she lay so for hours, going astern at two knots,
-    the game answering "She is hove to")."""
+    the game answering "She is hove to").
+
+    Her yards are squared by order at 354 s (package 133, carried fault 27). Old: nothing
+    braced them, they stood square for the course steered, she was taken aback at 369 s and
+    had half a knot of way at the order; hove to at 1,132 s, forced round at 1,302 s, fallen
+    off at 1,587 s. Now the watch braces her yards for the course as her topsails are set
+    (braced at 353 s), she makes three knots full and by, and a brig under her two topsails
+    with that way on will not be hove to at all ("Could not heave to: she would not lie to on
+    the larboard tack, ..." at 1,200 s; the trunk's answer too once an order has braced her
+    yards). With her yards squared by her captain she is taken aback at 399 s, has 0.6 kn at
+    the order as she had, and is hove to at 1,140 s, forced round at 1,316 s and fallen off
+    at 1,602 s."""
     scenario = Scenario(
         start_time=START,
         wind_from_deg=225.0,
@@ -363,7 +374,10 @@ def test_a_brig_under_her_topsails_alone_that_falls_off_is_said_to_be_hove_to_no
     )
     world = make_world(7, BRIG, scenario)
     world.submit("set topsails")
-    world.run(600)
+    world.run(354)
+    world.submit("square the yards")
+    world.run(246)
+    assert events(world, "ship.aback")
     world.submit("heave to")
     world.run(1800)
     assert "hove_to" not in world.ship.extra
