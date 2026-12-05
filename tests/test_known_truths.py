@@ -4404,9 +4404,10 @@ GATE_5C_MERCHANT_LINES = 3134  # 98 step 5 (3107 at 65 step 3, 3100 at 58b, 3099
 GATE_5C_MERCHANT_DIGEST = (
     # package 127, words alone, the states unmoved: was 8259996fb122428e
     # package 133, words alone (carried fault 27, 27c: a trim whose braces wait says so, "Two
-    # yards to be braced to the wind, ...; the braces wait for hands: ..." where it said
-    # "Braced two yards to the wind, ..."): seventeen lines' words, all of the trim's, the
-    # 3,134 lines, every tick and every kind the same: was e8f0311b30fa8cb2
+    # yards to be braced to the wind, ...; the braces wait for hands: ..." in sixteen lines
+    # and "...; the braces wait their turn, behind work the hands are still at" in one, where
+    # it said "Braced two yards to the wind, ..."): seventeen lines' words, all of the trim's,
+    # the 3,134 lines, every tick and every kind the same: was e8f0311b30fa8cb2
     "a0147facde00afaa"
 )
 
@@ -15304,6 +15305,52 @@ def test_truth_7_340_aback_with_no_way_the_captain_eases_the_after_sail_and_she_
     old.run(2400)
     assert not [e for e in old.log if e.kind == "ship.boxed_off" or "aback with no way" in e.text]
     assert units.ms_to_knots(old.ship.dyn.u) < 0.5, old.ship.dyn.u
+
+
+def test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_he_recovers_her(
+    monkeypatch,
+):
+    """Truth 7-340 on the game as it sails since package 133 (a reader's finding on the test
+    above, which makes the old day by taking the watch's bracing out: the law should also be
+    shown on a day the game makes by itself). The owner's convoy at seed 7, the commodore
+    braced for her course and kept full and by; a header of six points at 1800, made as the
+    tests shift a wind. She is taken aback at 1810 and lies aback with no way at 2149; the
+    helm's own rule boxes her off (ordered 2260, boxed off 2397); the captain, by the
+    doctrine's three minutes, takes in the spanker to pay her off (ordered 2400, in at 2506),
+    and when she has way again sets it and shapes the leg (2880): three knots and a half at
+    3600. With the law's switch off no order of his is given for it, nothing is said of her
+    having way again, and the spanker comes in by the book's second shortening alone (2669)."""
+    from freesail.world import captains as C
+
+    def day():
+        w = _scenario_world(CONVOY_SIX)
+        w.run(1800)
+        wind = w.wind
+        wind.follow(units.wrap_2pi(wind.base_direction + 6 * units.POINT), wind.base_speed)
+        w.run(1800)
+        return w
+
+    w = day()
+    assert not [e for e in w.log if e.kind in ("ship.wore", "ship.tacked") and e.tick <= 1800]
+    aback = [e.tick for e in w.log if e.kind == "ship.aback"]
+    assert aback[:2] == [1810, 2149], aback
+    said = [e for e in w.log if e.kind == "order.accepted" and "aback with no way on" in e.text]
+    assert [(e.tick, e.text) for e in said] == [
+        (
+            2400,
+            "By the captain, beating: taking in the spanker (aback with no way on: to pay her "
+            "off).",
+        )
+    ], [(e.tick, e.text) for e in said]
+    assert [e.tick for e in w.log if e.kind == "sail.taken_in" and "spanker" in e.text] == [2506]
+    assert any(
+        e.tick == 2880 and "setting the spanker (she has way again)" in e.text for e in w.log
+    )
+    assert units.ms_to_knots(w.ship.dyn.u) >= 3.0, w.ship.dyn.u  # 3.5
+    monkeypatch.setattr(C, "ABACK_RECOVER", False)
+    old = day()
+    assert not [e for e in old.log if "aback with no way" in e.text or "way again" in e.text]
+    assert [e.tick for e in old.log if e.kind == "sail.taken_in" and "spanker" in e.text] == [2669]
 
 
 def test_truth_7_788_aback_with_no_way_and_headed_the_spanker_in_she_is_boxed_off(monkeypatch):
