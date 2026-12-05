@@ -5251,3 +5251,44 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
 - **To come, on `b958fa91`, after the tiers on `473db0bb`:** the three files the tidy changed and every file above, whole with `--slow`, with the three known truths, in one run.
   - That covers the three files you asked for on `185fc58f`, and the four you named, run with Node.
   - I report it with the tiers, with the reader's verdict, under the head `b958fa91`.
+
+## The tiers on `473db0bb` so far: four more of my part's, one of them a fault of T-w; two need files named (2026-12-05, 22:17 UTC)
+- **The tiers on `473db0bb`, so far:**
+  - fast shard 0: 5792 passed, 1 xfailed (the base's, `test_agents`, decision 60), 35 groups whole, 0 split, 53:10.
+  - fast shard 1: **6 failed**, 4516 passed, 35 whole, 0 split, 49:55.
+  - `--slow -m every_hull`: **1 failed** (the settee's, below), 1378 passed, 2 whole, 0 split, 10:03.
+  - The slow rest has run since 22:09, then pace. I let them run: my part's slow tier has not run whole since T-w either.
+- **Why these were not found before:** my part's tiers since T-w were each stopped before their second fast shard: `c477f93b`'s after four minutes, then `20afc0a5`'s and `7a72618f`'s for the next step. I ran each step's own files and the twenty, not the whole tier. That is mine.
+- **The six of fast shard 1:**
+  1. **and 2. The two tow pins of `tests/test_view_geometry.py`,** moved in `b958fa91` (my 21:07 section).
+  3. **`tests/test_ships.py`, `test_a_chase_through_the_winds_wake_wears_her_and_does_not_leave_the_yards_braced`: a fault of my T-w (`c477f93b`), not a pin.**
+     - It passes on the base `ca986624` and on `55d42c0c`, and fails from `c477f93b`.
+     - **What she does:** the frigate close-hauled on the larboard tack at 25, the wind from 315, `give chase` to a brig on 152.
+       - Before T-w: worn round, braced for the new tack, 6.09 knots on 152.
+       - Since: given to the helm, "steer SSE (152°)". She comes round with her yards braced for the larboard tack, the wind now on her starboard quarter, and makes 3.19 knots, never worn. That is the audit of m5c-c's C2, the defect the test was written for.
+     - **The cause:** T-w set the wake she turns through at her sails' wind's wake, as she lies now. Close-hauled at speed her sails' wind is 52.5° on her bow, two points forward of the mean wind, so its wake lay at 152.5, past the course.
+       - But her sails' wind swings aft as she bears away, and is astern where the mean wind is. The wake she turns through is the mean wind's (135).
+       - T-w's own scenes were all near dead before the wind, so none started close-hauled.
+     - **The mend at its cause** (`orders/navigation.py`, `_crosses`, named for me):
+       - The wake is the mean wind's, but her sails' wind's where her head lies between the two wakes. That is the T-w case: there her sails feel the wind on the other side of her stern.
+       - T-w's eight declared scenes are all of that case, so the mend keeps them by construction.
+     - **Its truth** (`tests/test_lateen_whole.py`): the brig at 25 under the frigate's angles. 130 is the helm's; 140 and 152 are worn for. It fails with the mend out (helm, helm, helm), as does the chase.
+     - **Built, not yet pushed.** I am measuring it now:
+       - T-w's 720 stern scenes, with the mend and without it, on the head;
+       - a new set of turns by the stern from close-hauled and from a broad reach, on every file: before T-w, T-w, and the mend.
+  4. **`tests/test_in_world.py`, the library's catalogue on a king's ship: mine, mended.**
+     - The opening comment of `data/evolutions/clear_for_action.yaml`, which the catalogue reads as the evolution's notes, carried "the owner's B-3, B-4 and B-8 of 2026-12-05". I wrote it in `20afc0a5` and `7a72618f`.
+     - Both the date and the rulings' names are out now; the words are otherwise the same. It goes with the mend.
+  5. **`tests/test_settee.py`, `test_only_the_settees_files_call_all_hands_where_the_watch_is_too_few`: a pin my boat's build moved, in a file not named for me.** I have not touched it.
+     - It needs: old `calling == set(SETTEE_FILES) | {"send_boat", "let_go_anchor", "heave_to", "fill_away"}` → new, with `"veer_boat_astern"` and `"hoist_in_boat"`, neither `until manned`.
+     - Why: the two evolutions want eleven hands and say `too_few: all hands`, as their files have since `20afc0a5`. A watch short of eleven calls all hands, as for `send_boat`, without "until manned": nobody mans her, the hands hoist her out or in.
+     - **Will you name `tests/test_settee.py` for this test alone, old beside new?** Or rule another way.
+  6. **`tests/test_known_truths.py`, truth 7-606 `[the-list-holds-its-kin]`: the checkpoint list lacks my boat's three script classes.** Neither file is named for me; I have touched neither.
+     - The classes are `HoistInBoatScript`, `VeerBoatAsternScript` and `_BoatPlaceScript` (`freesail/evolutions/scripts.py`, `20afc0a5`).
+     - **In play:** a checkpoint taken while her boat is hoisted out or in holds one of them. The loader's list refuses a name it lacks, so the save is not read from its checkpoint (truth 7-605's way).
+     - It needs `freesail/core/checkpoint_names.py` written again by its tool, `python tools/checkpoint_names.py --write`, on my head: the three names added, seen in the diff.
+     - **Will you name the list for that, written by its tool only?**
+- **Next:**
+  - Push the mend and the catalogue's words, with the measures, in `docs/dev/TuningNotes.md`.
+  - The settee's pin and the list wait for your word.
+  - Then one set of tiers on the head that holds them all. My queued run of the three files and the Node files on `b958fa91` will be overtaken by that set; I will stop it.
