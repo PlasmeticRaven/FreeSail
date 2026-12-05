@@ -43064,7 +43064,7 @@ All in `tests/test_lateen_whole.py`, each measured on the mended tree. No other 
 
 ## Package 90, the owner's answers T-35a and T-35b: the all-sail clause, and the wear's "Steady" said once with a line where she waits on her lateens (the lead's nudge 164, 2026-12-05)
 
-The owner answered two of the tartane's three choices while the lead's gate is closed (`…/pkg-90` `71074562`, Part F). Both are the engine's (`freesail/orders/__init__.py`, `freesail/evolutions/scripts.py`). The hash is cut on the engine's branch with `71074562` merged (`2543adb7`). Her files are not on `claude/pkg-90`, so the measures on them were made in scratch on her hash `b00323a2`, for the measure alone; the truths are on the tests' probes set as her file.
+The owner answered two of the tartane's three choices while the lead's gate is closed (`…/pkg-90` `71074562`, Part F). Both are the engine's (`freesail/orders/__init__.py`, `freesail/evolutions/scripts.py`). They are my part on the engine's branch, cut with `71074562` merged (`2543adb7`), for the lead to merge onto `claude/pkg-90` (the lead's nudge 166). Her files are not on `claude/pkg-90`, so the measures on them were made in scratch on her hash `b00323a2`, for the measure alone; the truths are on the tests' probes set as her file.
 
 **T-35a: `set all sail` refused with her plain sail set names her tréou** (`scripts.set_apart`; `orders._set_by_its_own_order`).
 - **The finding** (her report, section 35.3): her plain sail set, `set all sail` is refused in the group's composite words, and no word says the tréou is set by its own order. Her `all sail` does not set the tréou while her great lateen stands (the lead's nudge 90: they do not stand together on her mast).
@@ -43099,3 +43099,50 @@ The owner answered two of the tartane's three choices while the lead's gate is c
 
 ### Pins moved, old beside new
 None. The tests' helper `_hove_to_on_her_road` is split in two, `_on_her_road` (her road to the watch piped down, the watch now a parameter, the starboard as before) and the heave-to after it; its users answer as before.
+
+## Package 90, `trim sails` on the bad hand never takes a whole lateen aback, and a turn across the wind by the stern judged by the wind her sails feel (the lead's nudges 167 and 168, the owner's answer T-w, 2026-12-05)
+
+Both are the engine's (`freesail/evolutions/scripts.py`, `freesail/orders/navigation.py`), built together as nudge 168 asks, as my part on the engine's branch after T-35a and T-35b (`55d42c0c`), for the lead to merge onto `claude/pkg-90`. Her files are not on `claude/pkg-90`, so the measures on them were made in scratch on her hash `b00323a2`, for the measure alone; the truths are on the tests' probes and the brig.
+
+**The trim: a whole lateen's sheet held to the old lee is trimmed on the lee** (`TrimSheetScript.begin`).
+- **The finding** (her report, section 35.13, the owner's preview): the trader from rest, her head 180 in the north wind at 12 kn, `set plain sail`, 600 s, `steer 270`, 420 s, then `trim sails`. She was taken aback at 1139 s and spun through the wind.
+- **Why:** `steer 270` was a turn by the stern of 89.98°, eight points less a fiftieth, so the helm's (`WAKE_HELM_POINTS`), and her lateens were left on their masts on the bad hand. Each lateen's sheet was eased right off and held to the side it was drawn to, the old lee, now the weather. `trim sails` gives no side, and the trim kept the side it was held to (nudge 108's rule, "a side its sheet is drawn to is kept"), so the first fathom hauled the cloth across her deck to windward.
+- **New:** with no side said (or the lee said), a whole lateen's sheet held to what is now the weather side is trimmed on the lee: on the bad hand its cloth is pressed against its mast, never hauled aback. That is the side `set_sheet_angle` gives it (`evolutions/trim.py`). A sheet held to windward on purpose is a heave-to's, and `trim sails` is declined while she lies to. A sheet held to the lee is kept, as nudge 108 ruled.
+- **The place:** nudge 167 offered two places, and I built the second alone. The first was `watch_the_stern`, leading the sheet over when the wind crosses her stern by the helm. The trim is where every road to the bad hand meets: by the helm across her stern, by a tack that leaves her lateens, or by a shift of the wind. The first place would mend one road only.
+
+**T-w: a turn across the wind by the stern is judged by the wind her sails feel** (`navigation.sails_wind_from`; `_crosses`, its wake).
+- **New (every ship):** the wake a turn is judged against is that of the wind her sails feel, her head plus the apparent wind's angle on her bow. Before, it was the mean wind's. The wind's eye is the mean wind's, as before. It is read where a course is judged (`_judge_course`, both its crossings) and where a course waits on a manoeuvre (`course_manoeuvre_refused`). Where she has no reading yet (no apparent wind), the mean wind's wake is used, as before.
+- **The rule of eight points is unchanged:** a turn through the wake of eight points or less is the helm's (`WAKE_HELM_POINTS`). The owner's run itself is a turn of 89.98°, so it is the helm's under either wind and T-w does not wear it. Her lateens are left on their masts for the helm's turn, as before, and the trim above now draws them on the lee. (The report puts this to the owner as a choice.)
+- **Where it moves a judgement:** only where her head lies between the two wakes, a fraction of a degree past the mean wind's while her sails' wind is some degrees the other side, as in the owner's run (her head 180.02, her sails' wind 5.1° on her larboard quarter). There a turn of more than eight points to the other side is worn for, where it was given to the helm, and a turn the same way as before is the helm's, where it was worn.
+
+**The truths** (`tests/test_lateen_whole.py`):
+- `test_on_the_bad_hand_her_sheets_left_on_the_old_lee_her_trim_never_takes_her_aback`, the trim at its cause, for any whole lateen (the tartane probe and the polacre probe). Each is tacked, leaving her lateens, and each whole lateen's sheet is set eased right off and held to the old lee, as the helm's road leaves it. She is then trimmed every two minutes for fifteen minutes: never held to windward, never aback, no sail backed, on her course (67.5° off the wind), and faster than left untrimmed.
+  - The tartane probe makes 5.78 kn trimmed, 4.50 untrimmed; the polacre probe 4.61 and 4.03.
+  - With the mend out, the first trim holds a lateen to windward (the great lateen on the tartane probe, the fore lateen on the polacre probe): the test fails at its second 0, for each.
+- `test_the_owners_run_steered_across_her_stern_and_trimmed_on_the_bad_hand_she_draws`, the owner's run on the probe set as her file, with the command line's own Scenario. Her lateens lie on their masts on the bad hand, and `trim sails` then gives her: never held to windward, no sail backed in 600 s, her head within 3° of 270, 3.43 kn, where she makes 1.65 kn untrimmed.
+  - With the mend out, the great lateen is held to windward and she is spun.
+- `test_a_turn_across_the_wind_by_the_stern_is_judged_by_the_wind_her_sails_feel`, the judgement itself, on the brig and on the probe set as her file. Her head is half a degree one side of the mean wind's wake and her sails' wind 4½° the other side. A course nine points round to the side of her sails' wake is worn for, and the other way is the helm's; and the same with each set the other side.
+  - With T-w out, each of the four is judged the other way.
+
+**Measured on her two files**, from her hash `b00323a2`. Each is the owner's run with the command line's Scenario: 8, 12 and 20 kn; `steer 90`, `260`, `270` and `280`; trimmed and not. That is 48 runs on the hash, and the same 48 with the two mends.
+- **Never taken aback with the mends:** no sail backed and no line of "aback" in any of the 48.
+- **On the hash:** the trader trimmed was backed and spun in four (`steer 260` in 8, 12 and 20 kn, and `steer 270` in 12 kn, the owner's run). She lay at last with her head 295, 259, 75 and 66, and from 0.94 kn ahead to 1.21 kn astern. She was backed briefly in one more, `steer 90` in 8 kn, and the coastguard in one, `steer 90` in 20 kn.
+- **Trimmed is never slower than untrimmed** with the mends, in every pair of the 24. The owner's run itself makes 3.58 kn trimmed and 1.53 untrimmed; on the hash it went 1.21 kn astern.
+- **T-w moves no judgement on her files** in these 48: every steer's reply is the same on both. In the owner's run her head lay between the two wakes, but `steer 260` and `270` are eight points or less, the helm's under either wind; `steer 280` crosses both wakes and is worn under either, and `steer 90` crosses neither.
+- **The wears** (`steer 270` and `280` where the turn is more than eight points) are worn at the same second on both. Their only new line is T-35b's ("On her course; she is worn when …"), which was in the part before.
+
+**Today's twenty, against `55d42c0c`** (the part before this one):
+- **Nudge 160's orders, then `set all sail` and `make all sail`:** 120 scenes, each of the twenty in 8, 15 and 25 kn, by day and by night, read as the section above reads them. Byte for byte: every snapshot, graph, reply and line.
+- **A turn across the wind by the stern, in a steady wind:** 480 scenes. Each of the twenty in 8, 15 and 25 kn, settled before the wind with her head 1° or ¼° either side of the wake, then `steer 80` and `steer 280` from the same state, 600 s.
+  - 476 are byte for byte.
+  - 4 move, all the smack's in 15 kn, where she settled with her head 0.3° the other side of the wake from her sails' wind. Words only: the reply's clause "… lies across the wind from her head, by the stern; she gybes for it by the helm." moves from one course to the other. Her path, her snapshots and every other line are the same.
+- **The owner's run on each of the twenty:** 240 scenes. Each in 8, 12 and 20 kn with the command line's own Scenario (its wind's shifts and gusts), seeds 7 and 11, from rest with her head 180; `set plain sail`, 600 s; then `steer 80` and `steer 280` from the same state, 600 s.
+  - 236 are byte for byte.
+  - The lugger in 20 kn, seed 7 (her head 182.96, the mean wind from 3.2°, her sails' wind from 2.6°), moves in words only, as the smack does.
+  - The bilander in 8 kn, seed 11 (her head 180.38, the mean wind from 0.5°, her sails' wind from 0.28°; her topsails still being set), moves in her path:
+    - `steer 80`: old, the helm's; she was taken aback at 690 s and lay at last with her head 85.8 at 1.83 kn. New, worn: worn at 855 s, "Steady on E by N (80°)", 1.96 kn, never aback.
+    - `steer 280`: old, worn; the wear was not done at 1200 s, her head 40.0 at 0.21 kn. New, the helm's: taken aback at 695 s, then steered, her head 270.1 at 1.66 kn at 1200 s.
+- **Every scene that moves** has her head between the two wakes, and every such scene moves: 4 of the 480 and 4 of the 240. Those are the scenes T-w is for. I declare the eight.
+
+### Pins moved, old beside new
+None. The three truths are new; no test of before is changed.

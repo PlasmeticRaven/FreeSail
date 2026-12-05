@@ -437,19 +437,35 @@ def _side(x: float) -> str:
     return "starboard" if x < 0.0 else "larboard"
 
 
-def _crosses(now: float, to: float, wind_from: float) -> str | None:
+def _crosses(now: float, to: float, wind_from: float, wake_from: float | None = None) -> str | None:
     """Which of the wind's eye ('eye') and its wake ('wake') the shorter turn from her
     head `now` to `to` passes through; None when it passes through neither, the course
     lying on the tack she is on. A turn through the wake of `WAKE_HELM_POINTS` or less is
-    the helm's (`WAKE_HELM_POINTS`)."""
+    the helm's (`WAKE_HELM_POINTS`). The wake is that of `wake_from`, the wind her sails feel
+    (`sails_wind_from`), where it is given; else the mean wind's."""
     turn = units.wrap_pi(to - now)
-    for mark, name in ((wind_from, "eye"), (wind_from + math.pi, "wake")):
+    wake = (wind_from if wake_from is None else wake_from) + math.pi
+    for mark, name in ((wind_from, "eye"), (wake, "wake")):
         to_mark = units.wrap_pi(mark - now)
         if to_mark != 0.0 and (turn > 0) == (to_mark > 0) and abs(to_mark) < abs(turn):
             if name == "wake" and abs(turn) <= WAKE_HELM_POINTS * units.POINT + 1e-9:
                 return None
             return name
     return None
+
+
+def sails_wind_from(ship: Any, wind_from: float) -> float:
+    """The wind her sails feel, as the bearing it blows from: her head and the apparent wind's
+    angle on her bow (+ on the starboard side); the mean wind `wind_from` where she has no reading
+    yet. A turn across the wind by the stern is judged by it (the owner's answer T-w of
+    2026-12-05, "The wind her sails feel"): running before the wind, her head can lie a fraction
+    of a degree to one side of the mean wind's wake and her sails' wind some degrees to the other,
+    and a turn judged by the mean wind was given to the helm, her lateens left on their masts to
+    windward (her report's section 35.13)."""
+    dyn = getattr(ship, "dyn", None)
+    if dyn is None or float(getattr(dyn, "apparent_wind_speed", 0.0)) <= 0.0:
+        return wind_from
+    return units.wrap_2pi(float(dyn.heading) + float(dyn.apparent_wind_angle))
 
 
 def _square_sail_set(ship: Any) -> bool:
@@ -572,7 +588,8 @@ def _judge_course(
         aback = f"{shown} lies in the wind's eye from her head; she will be taken aback"
         return Judgement("aback", course, aback)
     own = _side(units.wrap_pi(now - wind_from))
-    crossing = _crosses(now, course, wind_from)
+    sails_from = sails_wind_from(ship, wind_from)
+    crossing = _crosses(now, course, wind_from, sails_from)
     if crossing is None:
         # from rest a course nearer the wind than she will lie is not steered for, whoever
         # gave it: she is kept full and by on her tack, as a course shaped too near the wind
@@ -597,7 +614,7 @@ def _judge_course(
         sign = 1.0 if said_tack == "larboard" else -1.0
         target, full_and_by = units.wrap_2pi(wind_from + sign * closest), True
         what = f"{shown} lies too near the wind to be laid"
-    crossing = _crosses(now, target, wind_from) or crossing
+    crossing = _crosses(now, target, wind_from, sails_from) or crossing
     if laid and crossing == "wake":
         what = f"{shown} lies across the wind from her head, by the stern"
     tail = f" and kept full and by on the {said_tack} tack" if full_and_by else ""
@@ -844,7 +861,10 @@ def course_manoeuvre_refused(ship: Any, params: dict[str, Any]) -> None:
     course = math.radians(float(course_deg))
     crossing = None
     if wind is not None:
-        crossing = _crosses(float(ship.dyn.heading), course, float(wind.direction_from))
+        wind_from = float(wind.direction_from)
+        crossing = _crosses(
+            float(ship.dyn.heading), course, wind_from, sails_wind_from(ship, wind_from)
+        )
     extra[COURSE_PENDING] = {
         "course_deg": float(course_deg),
         "helm_order": bool(params.get(COURSE_HELM_ORDER)),

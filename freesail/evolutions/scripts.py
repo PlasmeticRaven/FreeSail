@@ -9478,6 +9478,15 @@ class TrimSheetScript(Script):
                 weather = "larboard" if lee == "starboard" else "starboard"
                 if not yard_trim.keeps_its_side(sail) or side == "weather":
                     self.line.held_side = weather if side == "weather" else None
+                elif side in (None, "lee") and self.line.held_side == weather:
+                    # a whole lateen's sheet held to what is now the weather side, the wind come
+                    # across her stern or her bow since it was drawn, is trimmed on the lee: on the
+                    # bad hand its cloth is pressed against its mast, never hauled aback across her
+                    # deck (her report's section 35.13, the owner's preview: `steer 270` from a
+                    # run, then `trim sails`, and she was taken aback and spun; the lead's nudge
+                    # 167). A sheet held to windward on purpose is a heave-to's, whose `trim sails`
+                    # is declined while she lies to.
+                    self.line.held_side = lee
                 # a whole lateen's sheet is trimmed on the side it is drawn to, and keeps it
                 # (package 90, A1d: "a side its sheet is drawn to is kept"). Its side cleared, its
                 # cloth was read on its yard's side, on the bad hand to windward of its mast:
