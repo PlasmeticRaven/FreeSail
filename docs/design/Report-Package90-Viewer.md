@@ -1048,3 +1048,430 @@ their junit files.
 - **Commits:** each one's author is as the cloud gives it, with no trailer.
 
 I stop here and wait for the coordinating session's word.
+
+## 2026-12-05: T-v4b and T-v5, the hash a1f9330 on `claude/pkg-90-viewer`
+
+**The reported hash is a1f9330 on `claude/pkg-90-viewer`.** It carries the owner's notes T-v4,
+T-v4a and T-v4b (a whole lateen on the good hand) and T-v5 (the topsail over the tréou), built at
+their causes, in one hash, as Part F asks. Her hash waits for it (T-v4a).
+
+**The package's branch in it.** Since 6e99b66 I took `claude/pkg-90` by fast-forward at ed41491e,
+a78bb22c and de2e0da (the owner's notes T-v4 to T-v5 and the preview), and merged it at 88ef86a9
+by f5f37eb (docs only: the owner's notes V-d, T-w2, T-sh and B-1 to B-7). Neither brought code.
+**The base for every comparison below is f5f37eb.**
+
+| Commit | What |
+|---|---|
+| 3094d79 | T-v5: a square sail over a yard crossed only for its flying sail keeps its head as cut |
+| a76311a | T-v4b: a whole lateen on the good hand swings about its mast's raked line, its clew out with its sheet; on the bad hand a clew forward of its mast is pressed on it |
+| 6c6d1ef | the notes, under "Package 90, the viewer" |
+| 33dc4c1 | its reader's findings: the sheet holds the clew only while the cloth stands on it; the frame's reach for the clew; the docstring and the notes corrected |
+| a1f9330 | its reader's second reading: the notes count 82 square sails between two standing yards, not 84 (docs only) |
+
+Beyond f5f37eb the hash changes `client/projection.js`, `tests/test_view_geometry.py` and the
+notes, and this report. Her files are read from her branch at a3e3644 into scratch, never
+committed.
+
+### T-v4b: a whole lateen on the good hand
+
+**The causes, measured** (T-v4b's reading, and one more):
+1. **The swing's axis.** `lateenCut` swung the whole cut rigidly about the upright through its
+   slings, by its sheet's angle. A clew under the slings lay on that axis and never went out.
+   - Her great lateen's clew, filed on deck at the foot of her upright main (Forfait p. 121),
+     stood 0.20 m to leeward of her middle line at every sheet. The cloth converged on the mast's
+     foot: the owner's pinch.
+   - The mizen's clew (0.85 m forward of its slings) and the bouffette's (1.20 m) went to
+     windward as their peaks went to leeward.
+2. **A raked mast.** Below the slings a raked mast stands forward of the slings' upright, so the
+   cloth there swung to windward through the mast. Her mizen (raked 10 degrees) crossed its mast
+   by 0.01 m at 0.3 rad, 0.25 at 0.56, 0.56 at 0.9, 1.36 at 1.3 and 2.35 at 1.5, near its foot.
+
+T-v4's first reading, the leech's belly (`quadSail`), is not the cause (T-v4b corrects it), and
+the belly is unchanged. The leech-chord case I had begun for that reading is not built.
+
+**What is drawn now, and where** (`client/projection.js`, `lateenCut` and `clearOfMast`):
+- **The good hand** (`clearOfMast`: its yard and its cloth both to leeward, not aback). The cut
+  swings whole about its mast's raked line through its slings, by its sheet's angle: the same
+  swing as `mastCut`'s (Rodrigues). So the mast runs beside the plane of its tack, throat and
+  peak, to windward of it, and every length is kept. About an upright mast it is the old swing.
+- **Its clew stands out with its sheet,** the cloth hinged on its yard. It is held off its slings'
+  fore-and-aft plane, to leeward, by its distance below the head's line times the sine of the
+  sheet's angle, wherever the swing leaves it short of that (judgement, the hinge). Its height
+  and its place fore and aft are as filed: the sheet holds it down. Its tack stays at the car.
+- **The bad hand, not aback** (`pressed`): a clew forward of its mast at its own height is held
+  on the mast there, on the face its yard is on. That is the bouffette's. The great lateen's and
+  the mizen's clews, filed at or abaft their masts, are where they were.
+- **Only while the cloth stands on its sheet** (`sheeted`, 33dc4c1). Brailed up in its gear,
+  loosed or furled, the cloth hangs from its yard as cut, on its swing: the clew is neither held
+  out nor pressed.
+- **The bad hand otherwise, and aback,** are drawn as they were, on the old swing.
+- **The frame** (`reach`, `heights`) takes the swing about the raked line. Her projected bounds
+  are the same on her two files at 16 bearings and three heels, on both hands and aback, both
+  tacks, at sheets 0.2, 0.56, 1.3 and 1.48.
+
+**Her clews, measured** (starboard tack, athwart her middle line, to leeward +):
+
+| Sail | Hand | Sheet (rad) | Old | New |
+|---|---|---|---|---|
+| great lateen | good | 0.56 | 0.20 | 3.71 |
+| great lateen | good | 1.3 | 0.20 | 6.56 |
+| mizen | good | 0.56 | -0.25 | 2.06 |
+| mizen | good | 1.3 | -0.62 | 3.58 |
+| bouffette | good | 0.56 | -0.44 | 3.06 |
+| bouffette | good | 1.3 | -0.96 | 5.39 |
+| bouffette | bad | 0.56 | -0.84, 4.89 m forward of midships | -0.20, on the mast at 3.87 |
+| bouffette | bad | 1.3 | -1.35, 4.19 m forward | -0.20, on the mast at 3.87 |
+
+- **In the picture,** her great lateen's clew stood over her main's foot from every bearing. Now,
+  on the good hand from her lee side, it stands off the foot by this much (in metres on the
+  picture):
+
+  | Sheet | 60° | 75° | 90° | 105° | 120° | 146° |
+  |---|---|---|---|---|---|---|
+  | 0.5 rad | 1.58 | 0.82 | 0 | 0.82 | 1.58 | 2.62 |
+  | 1.3 rad | 3.18 | 1.65 | 0 | 1.65 | 3.18 | 5.27 |
+
+  Square on her beam it is still drawn over the foot: it goes out toward the eye there, and its
+  place fore and aft is her file's.
+- **The hinge stretches the cloth** (judgement, for the owner's eye). Its clew keeps its height
+  and its place fore and aft, so the foot runs farther from the tack at the car:
+
+  | Sail | Edge | Old | 0.56 rad | 1.3 rad |
+  |---|---|---|---|---|
+  | great lateen | foot | 7.28 m | 9.46 | 13.16 |
+  | great lateen | leech | 21.31 m | 20.45 | 18.31 |
+  | bouffette | foot | 5.91 m | 8.18 | 11.84 |
+  | mizen | foot | 3.60 m | 4.80 | 6.80 |
+
+  A true hinge about the head's line would keep every length but lift the great lateen's clew off
+  her deck, by about 1.0 m at 0.56 rad and 4.8 m at 1.3.
+- **Her mizen's yard,** swung about her raked mizen mast, stands with its peak 0.19 m higher at
+  0.56 rad and 0.90 m at 1.3. Its car is 0.10 and 0.47 m lower, and its length is 15.27 m as
+  before. Her main is upright, so the great lateen's yard and the bouffette's are where they were.
+- **Her mizen's cloth is clear of its mast** at every sheet from 0.3 to 1.48 rad. Measured
+  athwart the mast at the mast's own place fore and aft, from her deck up, its outline stands to
+  leeward of the mast's line by the yard's offset (0.20 m) at the least. Square to the cloth that
+  is 0.17 m at 0.56 rad and 0.05 at 1.3, as every lug's and lateen's cloth stands off its mast. By
+  the same measure it lay to windward of the mast's line by 0.01, 0.25, 0.56, 1.36 and 2.35 m at
+  0.3, 0.56, 0.9, 1.3 and 1.5 rad.
+- **The engine's probe** (its main raked 5.2 degrees), on the good hand at 1.3 rad: its clew 2.43
+  m from her middle line, now 4.60. Its mast had crossed the cloth's plane by 0.28 m at the deck
+  at 0.5 rad and 0.83 at 1.3; now it stands to windward of it.
+
+**The mizen's and the bouffette's clews to windward on the good hand** (the owner asked whether
+that is right too): **it was not right.** It came of the same swing about the slings' upright,
+their clews forward of the slings. Both now go to leeward with their sheets (the table).
+
+**The bouffette's abaft piece drawn as a figure eight, from larboard 79°: not in this mend, and
+why.** It is not the swing's doing, and the swing could not mend it.
+- **What it is.** At 1.3 rad from larboard 79° on the starboard tack, the bouffette's abaft piece
+  is a thin triangle: its slings, its peak, and its leech where it meets the mast's plane. Its
+  21.5 m2 are seen almost edge-on: the outline's straight lines close 1.55 m2 in the picture. Its
+  bellied leech then crosses the straight line along the mast in the picture.
+- **Old beside new.** The same happens on the old drawing, at the bearing where that piece turns
+  edge-on: from 67 to 73 degrees there, and from 79 to 82 now, as the cut point on the leech
+  moved. Over both tacks, sheets 0.3 to 1.48 rad and bearings 60 to 100 degrees on either side,
+  the bouffette's pieces cross themselves in 131 views on the old drawing and 116 on the new.
+- **Its cause** is how a piece is drawn: a bellied piece by its outline alone, and the cut at the
+  mast's upright plane (`piecesAtMast`) leaving a sliver. That is V-d's ground, which the owner
+  ruled comes after this hash (Part F, V-d). I take it into V-d's design.
+
+**The lugs and the settees, for the same causes.**
+- The first cause is not theirs: their clews lie abaft their slings and go out with their sheets.
+- The second is theirs on a raked mast. On the good hand at 0.56 rad, by the same measure, the
+  lugger's main and mizen lugs lie 0.04 and 0.65 m to windward of their masts' lines; her fore lug
+  is clear.
+- **Not built, for the lead.** The same swing about the mast's raked line would mend it, and would
+  move the committed lugs and settee on raked masts on the good hand: the lugger's fore, main and
+  mizen lugs and her taille-vent (raked 1.6 to 9.5 degrees), and the bilander's settee (2.8). The
+  boats' masts stand upright. T-v4b's ask was the whole lateens, so I left these unmoved.
+
+**Her mizen's clew on the bad hand: left as it was, for the lead** (the reader's finding).
+- **What it is.** Her mizen's clew is filed 1 mm abaft its raked mast's line at its own height,
+  and 0.85 m forward of its slings. So the press does not take it, and it stands where the swing
+  about the slings' upright puts it, as before: 0.45 m to windward of the mast's face at 0.56 rad
+  and 0.81 at 1.3. Below its slings the cloth stands off the raked mast to windward.
+- **Why I left it.** The bad hand was to stay unmoved, and the owner saw the mizen right on both
+  tacks ("The mizzen appears correctly on both tacks").
+- **The edge.** A clew filed a few millimetres forward of that line would be held on the mast,
+  0.45 m across. Drawing the bad hand too about the mast's raked line would hold the cloth on the
+  mast all along it and take the edge away, but would move that outline: for the lead to rule.
+
+### T-v5: the topsail over the tréou
+
+**The cause.** With the tréou's yard crossed and standing, `squareCut` cut the topsail as a sail cut
+to the yard below. Its clews went at nine-tenths of that yard's arms, and its head was solved from
+its area against them and clamped at half its own yard. But the topsail was cut for her plain
+sail, with no yard below.
+
+**What is drawn now, and where** (`squareCut`, with `crossedForFlying`):
+- **When:** the yard below is crossed only for its flying sail (every sail on it `flying`).
+- **The head** is as cut with no yard below: HEAD_SPREAD (0.9) of its own yard, never narrowed to
+  the file's area. Its own depth is its area over that head.
+- **The clews** come down onto the yard below, within its arms. They spread from its own breadth
+  toward CLEW_SPREAD of that yard by the share of the gap its own depth falls short of (judgement,
+  where between). Its sheets go to the arms, as before.
+
+**Her topsail with the tréou set** (her two files):
+
+| | Old | New |
+|---|---|---|
+| head | 5.20 m (0.50 of its yard) | 9.35 m (0.90) |
+| clews apart | 11.99 m (0.9 of the tréou's 13.32 m) | 9.89 m |
+| depth | 7.80 m, the gap | 7.80 m |
+| drawn area | 67.0 m2 | 75.0 m2 |
+
+- **The area is not forced.** The drawn sail is 17.0 m2 (29 per cent) larger than her file's 58,
+  since the sheeting stretches it. Clews at her own breadth would draw 72.9 m2.
+- **The topsail alone,** the tréou's yard on deck, is as it was: 9.35 m head and foot, 6.20 m deep,
+  58 m2. The tréou is as it was.
+
+**The survey: every committed ship, every sail set.**
+- **82 of the 109 square sails drawn on today's twenty files stand between two standing yards**,
+  their clews on the yard below (the client's own branch, counted). The schooners' two fore
+  topsails hang over a bare yard their files do not carry (`bareFoot`), their heads as cut: not
+  among them. I first counted them in, 84; the reader caught it:
+
+  | File | Sails |
+  |---|---|
+  | bilander | fore and main topsails and topgallants (4) |
+  | brig, merchant brig | fore and main topsails, topgallants and royals (6 each) |
+  | corvette, frigate, razee | the three masts' topsails, topgallants and royals (9 each) |
+  | 74, 64, three-decker | the same nine, and the sprit topsail (10 each) |
+  | hermaphrodite brig | fore topsail, topgallant and royal, main topgallant (4) |
+  | cutter | topsail, topgallant (2) |
+  | privateer schooner, topsail schooner | fore topgallant (1 each) |
+  | smack | topsail (1) |
+
+- **Narrowed below their own cut: 68 of the 82.** Each has its head solved from its file's area
+  against its clews at nine-tenths of the yard below, the same arithmetic as her topsail's. None is
+  clamped at half its yard; the narrowest heads are 0.57 to 0.78 of their yards, on the topsails
+  and topgallants of the 74, the 64, the razee and the three-decker.
+
+  | File | Between two yards | Narrower than their own cut | Heads, of their yards |
+  |---|---|---|---|
+  | bilander | 4 | 3 | 0.81 to 0.91 |
+  | brig, merchant brig | 6 each | 4 each | 0.82 to 0.91 |
+  | corvette | 9 | 8 | 0.81 to 0.93 |
+  | frigate | 9 | 7 | 0.82 to 0.93 |
+  | razee | 9 | 7 | 0.57 to 0.95 |
+  | 74 | 10 | 10 | 0.69 to 0.90 |
+  | 64 | 10 | 9 | 0.57 to 0.95 |
+  | three-decker | 10 | 10 | 0.70 to 0.89 |
+  | hermaphrodite brig | 4 | 3 | 0.82 to 0.90 |
+  | cutter | 2 | 2 | 0.83 to 0.86 |
+  | smack | 1 | 1 | 0.81 |
+  | privateer schooner, topsail schooner | 1 each | 0 | 0.93 |
+
+- **None of them moves.** None stands over a yard crossed only for a flying sail: the royals' yards
+  are such, and nothing is set over them. Every figure, the frame and the bounds of all twenty
+  files are the same (below).
+- **A choice for the lead: the test as asked is not built.** "With a standing yard below, a square
+  sail's head is never narrower than its no-yard-below cut" would move those 68 sails. Their heads
+  stand for their files' areas, which the cases pin. One is the 64's sprit topsail, pinned at a
+  9.30 m head and her file's 103 m2 by the slant, against Steel's 9.72 m and 15.43 m. Her topsail
+  differs: she was cut for no yard below, so the area-solved head was never hers. I kept the rule
+  to a sail over a yard crossed only for its flying sail, and pinned the twenty files unmoved. To
+  take the wider rule, the 68 move and their pins move, declared old beside new: for the lead to
+  rule on, not built.
+
+### Today's twenty files, unmoved
+
+Each file was drawn with every sail she can bend bent and set, sheeted as the trim wants at 40, 60,
+90 and 135 degrees on either tack, braced to the limits, on the good hand, the bad and aback.
+Every figure, the frame and the bounds are the same, old (f5f37eb) beside new. None carries a whole
+lateen.
+
+### Judgement, for the owner's eye
+
+- **The hinge:** how far a whole lateen's clew stands out on the good hand, its height and place
+  fore and aft kept as filed.
+- **The mizen's yard on its raked mast:** its peak rises up to 0.90 m as it swings about the mast's
+  line.
+- **T-v5's "where between":** the clews spread from her own breadth toward the tréou's arms by the
+  share of the gap her topsail's own depth falls short of.
+
+### The pictures: for the coordinating session
+
+The brief leaves the pictures to the coordinating session's live preview. A picture file in the
+tree would also need a file my §7.1 row does not name. These are the views that show each mend,
+her files at a3e3644, old (f5f37eb) beside new (a1f9330):
+1. **The good hand from the quarter,** as the preview's picture 4: the starboard tack heading WNW,
+   both lateens to leeward, from the lee quarter, by the wind and with the sheets eased.
+2. **The same from the lee beam,** as picture 5.
+3. **The bouffette bent in the great lateen's place,** on the good hand and the bad: on the bad it
+   lies on the mast.
+4. **The mizen from the weather quarter,** sheeted out: its cloth clear of its raked mast.
+5. **The topsail with the tréou set, and alone,** as pictures 6 and 7: from larboard 101 degrees on
+   the larboard tack.
+
+I drew these through the page's own painter on scratch and looked at them; they show the table's
+figures.
+
+### The pins
+
+**Moved, old beside new** (this package's own cases; in the notes, for a reader who did not move
+them):
+- `test_a_whole_lateen_lies_to_leeward_on_either_hand_and_against_its_mast_on_the_bad` (4):
+  - the bad hand is pinned exactly where it was;
+  - the good hand is pinned on the swing about the mast's raked line, its clew held out. The
+    probe's clew was 2.43 m from her middle line, now 4.60; her peak is 0.07 m higher.
+- `test_with_its_flying_sail_set_the_yard_below_takes_the_clews_as_before` is now
+  `test_with_its_flying_sail_set_the_yard_below_takes_the_clews_within_its_arms` (2):
+  - old: the clews at nine-tenths of the yard below's arms, 8.64 m apart, the head 6.22 m;
+  - new: on that yard at the share of the gap, 6.93 m apart, the head 6.93 m; at 20 m2, 7.23;
+  - the sheets to the arms, as before.
+- `test_a_whole_lateens_short_luff_at_its_car_is_not_drawn_as_a_tongue` (6) is unchanged and
+  passes: the swing keeps the luff's 0.30 m.
+- `test_a_whole_lateen_is_brailed_and_furled_aloft_under_its_yard` (2): its depth is taken from
+  the clew below its head as cut, which the swing keeps, where it took the set clew's. At f5f37eb
+  the two were one; at a76311a the set clew stood out on its sheet and the festoons followed it
+  (0.20 m lower at 25 degrees). Its assertions and figures are as at f5f37eb.
+- `test_a_whole_lateens_clew_under_its_slings_goes_out_with_its_sheet_on_the_good_hand` (4): its
+  plane's normal is taken to leeward, where it was turned toward the clew, so that its last
+  assertion is not true by construction (the reader's finding). Its assertions are as they were.
+
+**New** (35):
+
+| Case | Cases | What it pins |
+|---|---|---|
+| `test_a_whole_lateens_clew_under_its_slings_goes_out_with_its_sheet_on_the_good_hand` | 4 | the clew out, the mast to windward of the cloth |
+| `test_a_whole_lateens_clew_forward_of_its_mast_is_pressed_on_it_on_the_bad_hand` | 4 | the press; aback as it was |
+| `test_with_its_flying_sail_set_the_yard_below_takes_the_clews_within_its_arms` | 2 | the head as cut, the clews |
+| `test_no_square_sail_between_two_standing_yards_moved_with_the_topsail_over_the_treou` | 20 | every committed file |
+| `test_a_whole_lateens_clew_is_held_by_its_sheet_only_while_its_cloth_stands_on_it` | 4 | brailed and loosed, both hands |
+| `test_the_frame_reaches_about_the_whole_lateen_no_farther_than_it_goes` | 1 | the frame's reach |
+
+That makes 208 in this package, one of its own renamed (its one case now two), none of the base's
+removed or renamed. No threshold moved, and `tests/test_pictures.py` is untouched.
+
+| Mutant | Fails |
+|---|---|
+| T-v5's cut on every yard below | 14 |
+| no T-v5 | 2 |
+| no lean of the clew | 6 |
+| the lean on top of the swing | 6 |
+| the old swing on the good hand | 6 |
+| no press on the bad hand | 2 |
+| pressed aback too | 2 |
+| the good hand's swing on either hand | 6 |
+| the sheet's hold in every state | 4 |
+| the mast's press in every state | 2 |
+| the clew's hold added to its swing's reach, as at a76311a | 1 |
+
+### The reader
+
+A reader who did not move the pins read the hash twice, at 6c6d1ef and at 33dc4c1.
+
+**At 6c6d1ef.** Every pin's move and the eight mutants were as declared. It found two faults,
+both mended at their cause in 33dc4c1 (above):
+- **The festoons followed the sheet.** Brailed up, a whole lateen's festoons hung by the held
+  clew's depth: the probe's after festoon 0.16, 0.39 and 0.51 m lower at 25, 45 and 85 degrees,
+  her great lateen's 0.56 m at 0.56 rad and 1.26 at 1.3, not declared.
+- **The frame took the clew's hold on top of its swing's reach:** 17.53 m about the probe's slings
+  where its sail and yard go 10.42, so the probe was drawn smaller, its bounds up to 8.39 m wider.
+
+It also found the mizen's bad hand not pressed (its clew 1 mm abaft its mast's line), left for the
+lead (above), and five figures to correct: the share 0.18, the car 0.46, the measures at the masts
+named, the sprit topsail's pin, the count.
+
+**At 33dc4c1.**
+- **The pins:** declared, none loosened. The brailed test is back to what it pinned at f5f37eb and
+  now catches the hold-in-every-state mutant; the plane's normal to leeward makes that test
+  stronger.
+- **The notes' claims,** reproduced:
+  - her great lateen and bouffette brailed, loosed and furled as at f5f37eb point for point;
+  - the probe's reach 10.66 against 10.42 drawn;
+  - her bounds the same as at f5f37eb in 13,824 scenes, more than my 6,144;
+  - the stretch figures exact.
+- **The frame:** no point of the sail or its yard escapes it at any sheet from 0 to 90 degrees by
+  the quarter degree, on the probe and on her files; the tightest margin is 0.094 m.
+- **The mutants:** as declared. Two more of its own: no sampling of the hold, caught (2); sampling
+  every 15 degrees, not caught and harmless, since on these rigs the greatest reach falls at 0 or
+  90 degrees, which are sampled.
+- **Form:** clean.
+- **One figure not reproduced:** 84 square sails between two standing yards. The client's own
+  branch takes 82; the schooners' two fore topsails hang over a bare yard. Corrected in a1f9330,
+  docs only.
+- **Not checked by it:** the mizen's measure athwart its mast, and the lugger's 0.04 and 0.65 m.
+
+### The tests on a1f9330
+
+**The fast tier whole, on the hash against its base.** I ran it once on each tree, with
+`-n 4 -p no:cacheprovider -o addopts="--dist loadgroup"`, and compared them case by case from
+their junit files.
+
+| Tree | Cases | Passed | Skipped | Xfailed | Failed |
+|---|---|---|---|---|---|
+| the base, f5f37eb | 10,252 | 10,241 | 8 | 1 | 2 |
+| the hash, a1f9330 | 10,286 | 10,277 | 8 | 1 | 0 |
+
+- **Two browser tests of the base failed once,** both in `tests/test_pictures.py`.
+  - The API door's case timed out: "the door did not get there in time", at 38.8 s, where it takes
+    9.6 s on the hash.
+  - The MCP bridge's case then found the watcher's station still held by the first: "No station
+    is offered in this session".
+  - My depth survey ran beside part of that run, at nice 15. Run alone on the base, the file passed
+    twice, both cases. On the hash both pass.
+- **No other case changed its outcome.** One is gone, renamed and declared:
+  `test_with_its_flying_sail_set_the_yard_below_takes_the_clews_as_before`, now
+  `..._within_its_arms`, its one case now two.
+- **The 35 new cases all pass,** all in `test_view_geometry.py`:
+
+  | Case | New |
+  |---|---|
+  | `test_no_square_sail_between_two_standing_yards_moved_with_the_topsail_over_the_treou` | 20 |
+  | `test_a_whole_lateens_clew_under_its_slings_goes_out_with_its_sheet_on_the_good_hand` | 4 |
+  | `test_a_whole_lateens_clew_forward_of_its_mast_is_pressed_on_it_on_the_bad_hand` | 4 |
+  | `test_a_whole_lateens_clew_is_held_by_its_sheet_only_while_its_cloth_stands_on_it` | 4 |
+  | `test_with_its_flying_sail_set_the_yard_below_takes_the_clews_within_its_arms` | 2 |
+  | `test_the_frame_reaches_about_the_whole_lateen_no_farther_than_it_goes` | 1 |
+
+- **The time:** 88 minutes on the base, with the survey beside part of it, and 68 on the hash.
+
+**The slow tier, on a1f9330:**
+- **The touched files' slow-marked cases** (`--slow -m slow`): 18 passed: the 12 browser plans, 4
+  of the harbour's and 2 of the server's.
+- **The touched files whole with `--slow`,** as at 6e99b66: 1,670 passed, none failed or skipped.
+
+  | File | Passed |
+  |---|---|
+  | `test_view_geometry.py` | 1,369 |
+  | `test_view_action.py` | 105 |
+  | `test_server.py` | 61 |
+  | `test_harbour.py` | 52 |
+  | `test_flag_drawings.py` | 27 |
+  | `test_practice.py` | 25 |
+  | `test_browser_probe.py` | 13 |
+  | `test_map_view.py` | 9 |
+  | `test_boat_drawing.py` | 7 |
+  | `test_pictures.py` | 2 |
+
+- **`tests/test_pictures.py` and `tests/test_view_geometry.py` whole with `--slow`:** 1,371 passed.
+- **`--slow -m every_hull`,** as the coordinating session asked: 1,379 passed.
+- **The viewer's truths** (`-k "truth_7_43 or truth_7_44"`, with `--slow`): 20 passed.
+- **No harbour or browser test failed on the hash.**
+- **Geometry case counts,** slow included: 1,335 on f5f37eb and 1,369 on a1f9330. That is the 35
+  new less the one renamed. None of the base's cases is otherwise removed or renamed.
+- **Lint and line endings:** `ruff check` and `ruff format --check` are clean on the test file, and
+  no Python line added is over 100 characters. `git diff f5f37eb..a1f9330` holds no carriage
+  return.
+- **No threshold moved,** and `tests/test_pictures.py` is untouched.
+- **Commits:** each one's author is as the cloud gives it, with no trailer. No file or message
+  names an AI model or its maker, beyond the branches' own names.
+
+### Next: the boat's viewer list, then V-d
+
+- **The boat's test, untouched.** The coordinating session asked that
+  `test_no_committed_file_tows_a_boat_so_none_is_drawn`, which the engine's builder moves on its
+  branch, be left alone in this hash. It is: this hash's hunks in `tests/test_view_geometry.py`
+  end about 750 lines above it.
+- **The order of the next work,** as the coordinating session set it: the boat's viewer list
+  (Design-Package90-Boat.md §2.5, with B-7's step rescale) comes to me from it first, then the
+  depth survey.
+- **The survey is already measured** on this hash, in scratch, with a design and my pick. I hold
+  its section until the boat's list is done, so that the work goes in the order set. The
+  bouffette's figure eight goes into it.
+- **The hash for T-v4b and T-v5 stays a1f9330.**
+
+I stop here and wait for the coordinating session's word.
