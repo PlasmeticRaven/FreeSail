@@ -43335,3 +43335,9 @@ The engine's part of `docs/design/Design-Package90-Boat.md`, as the owner ruled 
 ### Pins moved, old beside new
 - The three above.
 - The new truth, in `tests/test_boat_towed.py`: every form of `cut the boat adrift` with each boat's name of every committed ship with a boat read as the order; on the brig at anchor, "cut the cutter adrift" and "cast the gig adrift" refused with her launch at the booms, and "cut the launch adrift" cutting her. It fails with the name check out (the cutter's order loses her launch).
+
+### The reader's three notes on `473db0bb`, tidied
+No pin moves; no number or line a truth holds is changed.
+- `tests/test_view_geometry.py`, the guard alone: a ship with no boat now asserts `"boats"` absent from her graph, where `.get("boats", [])` would have taken an empty list too. Stricter; the five boats' own files pass it as before.
+- `tests/test_words_and_waits.py`, the brig's pin: renamed `test_truth_7_786_clear_for_action_says_the_boats_are_on_the_booms` → `test_truth_7_786_clear_for_action_says_where_each_boat_is`. Its first paragraph now says her launch is towed astern and the other two stay on the booms. Its assertions are as above.
+- `tests/test_lateen_whole.py`: the comment above `test_drifting_astern_near_the_wind_she_is_told_fill_away_and_it_fills_her` says the third state is the reader's with the wind's stroke at 50 s, not 100 s, as that test's docstring already measured.

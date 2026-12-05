@@ -8857,13 +8857,14 @@ def test_no_committed_file_tows_a_boat_so_none_is_drawn(path):
     from freesail.world.boats import errands_boat
 
     boat = errands_boat(make_ship(path))
-    want = []
-    if boat is not None:
-        length_m = units.feet_to_m(float(boat.length_ft))
-        want = [{"id": boat.id, "name": boat.name, "towed": False, "length_m": length_m}]
-    served = graph_of(path).get("boats", [])
-    assert served == want
-    assert not [b for b in served if b["towed"] and b["length_m"] > 0]
+    graph = graph_of(path)
+    if boat is None:
+        assert "boats" not in graph  # served none: the key absent, as before
+        return
+    length_m = units.feet_to_m(float(boat.length_ft))
+    want = [{"id": boat.id, "name": boat.name, "towed": False, "length_m": length_m}]
+    assert graph["boats"] == want
+    assert not [b for b in graph["boats"] if b["towed"] and b["length_m"] > 0]
 
 
 # ---------------------------------------------------------------------------

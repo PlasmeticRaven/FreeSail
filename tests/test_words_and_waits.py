@@ -404,11 +404,13 @@ def test_truth_7_785_a_set_the_watch_is_too_few_for_says_what_it_waits_for():
 # ---------------------------------------------------------------------------
 
 
-def test_truth_7_786_clear_for_action_says_the_boats_are_on_the_booms():
-    """The brig, `clear for action`: her launch, cutter and jolly boat stay griped on the booms
-    (where a shot may stave them). Before, "The boats are out and towing astern; the ship is
-    clear."; now the line says where they are. A boat her file tows is said to be towing astern,
-    and a ship with no boat is clear.
+def test_truth_7_786_clear_for_action_says_where_each_boat_is():
+    """The brig, `clear for action`: her launch is hoisted out and towed astern, and her cutter
+    and jolly boat stay griped on the booms (where a shot may stave them). Before truth 7-786,
+    "The boats are out and towing astern; the ship is clear."; now the line says where each
+    is. A boat her file tows is said to be towing astern, and a ship with no boat is clear.
+    Named `test_truth_7_786_clear_for_action_says_the_boats_are_on_the_booms` until the
+    reader's note on `473db0bb`, when the launch had gone astern.
 
     Moved, old beside new (the owner's T-h, B-3 and B-4 of 2026-12-05; the lead's nudge 170):
     clearing for action now hoists her launch out and tows it astern, her way under the

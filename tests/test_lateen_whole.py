@@ -4993,7 +4993,9 @@ def test_in_irons_where_the_cast_fails_its_give_up_says_so_and_names_no_order(tm
 # wear, which sat in its bearing-away for 900 s and gave up naming nothing). Now by her lie and
 # her way together (`scripts.lateen_way_out`): with no headway, her head inside the far point,
 # she is told `fill away`, taken from there, which fills her; past it she is told to wear, and a
-# wear that will not answer says so truly. Each state is the reader's, measured here at 600 s.
+# wear that will not answer says so truly. The first two states are the reader's; the third is
+# the reader's with the wind's stroke at 50 s, not 100 s (the test's docstring says why). Each
+# is measured here at 600 s.
 @pytest.mark.parametrize(
     ("knots", "hour", "points", "at_s", "told_at", "filled"),
     [
