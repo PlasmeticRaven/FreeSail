@@ -2358,6 +2358,13 @@ def _work_sheet(
             line.held_side = weather
         elif sheet_to == "lee":
             line.held_side = lee if yard_trim.keeps_its_side(sail) else None
+        elif hauling and yard_trim.keeps_its_side(sail) and line.held_side == weather:
+            # hauled with no side said, a whole lateen's sheet held to what is now the weather
+            # side is hauled on the lee, as `trim sails` trims it: on the bad hand its cloth is
+            # pressed against its mast, never hauled aback across her deck (the owner's answer
+            # T-sh of 2026-12-05; the owner's run, `haul in the mainsail sheet` in the trim's
+            # place, was "…; aback." and spun). Said "to windward", it is hauled there.
+            line.held_side = lee
         elif not hauling and not yard_trim.keeps_its_side(sail):
             # eased, a whole lateen's sheet keeps the side it is drawn to, as its trim does
             # (package 90, A1d; the lead's nudge 108): cleared, its cloth was read on its yard's

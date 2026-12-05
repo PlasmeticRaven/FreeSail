@@ -43146,3 +43146,32 @@ Both are the engine's (`freesail/evolutions/scripts.py`, `freesail/orders/naviga
 
 ### Pins moved, old beside new
 None. The three truths are new; no test of before is changed.
+
+## Package 90, a whole lateen's sheet hauled with no side said is hauled on the lee (the owner's answer T-sh, the lead's nudge 169, 2026-12-05)
+
+The engine's (`freesail/orders/verbs.py`, `_work_sheet`), as my part on the engine's branch after the trim and T-w (`c477f93b`), for the lead to merge onto `claude/pkg-90`. Her files are not on `claude/pkg-90`, so the measure on them was made in scratch on her hash `b00323a2`; the truth is on the probe set as her file.
+
+**The finding** (my report of 16:19 UTC): the owner's run with `haul in the mainsail sheet` given in the trim's place. Her lateens lie on their masts on the bad hand after the helm's `steer 270`, each sheet eased right off and held to the old lee, now the weather. The literal sheet order kept the side the sheet was held to: "Hauled the main lateen sheet; the main lateen now 77° off the centreline; aback." She was backed, taken aback and spun.
+
+**New** (the owner's (B)): hauling a whole lateen's sheet (`yard_trim.keeps_its_side`: a lateen dipped round, not cut at the mast) with no side said, when it is held to what is now the weather side, hauls it on the lee. That is the side `trim sails` now trims it to (the section above), so the literal order and the trim agree.
+- Every word of `haul` with no side said takes this one road: `haul in`, `haul home`, `haul aft`, `round in` and the rest.
+- A side said is kept: "to windward" hauls it to the weather and takes her aback, as the player asked and as before; "to leeward" hauls it on the lee, as before.
+- A sheet held to the lee is kept, as nudge 108 ruled. A sail of any other kind is as before.
+
+**The truth** (`tests/test_lateen_whole.py`), `test_the_owners_run_her_sheet_hauled_on_the_bad_hand_with_no_side_said_is_hauled_on_the_lee`: the owner's run on the probe set as her file, the great lateen held to the weather before the order, then three orders from that state.
+- `haul in the mainsail sheet` and `haul home the mainsail sheet`: the reply has no "aback", the sheet is held to the lee, and in 600 s no sail is backed and her head stays within 3° of 270.
+- `haul the mainsail sheet to windward`: the reply ends "; aback.", the sheet is held to the weather, and a sail is backed: the side said is kept.
+- With the mend out, the first two fail (the reply ends "; aback."); the third passes on both.
+
+**Measured on her two files**, from her hash `b00323a2`, with and without the mend: the owner's run with the command line's Scenario (seed 7), 8, 12 and 20 kn; `steer 90`, `260`, `270` and `280`; then from that state each of five sheet orders, each from rest afresh, 600 s. 24 runs an order on each tree.
+- **With no side said** (`haul in the mainsail sheet`, `haul home the mainsail sheet`, `haul in the mizen sheet`): the reply said "aback" in 7 of the 24 for each order on the hash, and in none with the mend. A sail was backed or she was taken aback in 1, 1 and 3 of the 24 on the hash, and in none with the mend. 17 of the 24 for each order are the same on both.
+- **Of the 21 that move:**
+  - In 5 her path moves. The trader in 12 kn at `steer 270` (the owner's run), for all three orders: on the hash 0.01 kn, 0.99 kn and 0.46 kn astern, aback; with the mend 1.53, 1.73 and 1.54 kn on her course. The mizen sheet hauled at `steer 90`: the trader in 8 kn, 0.14 kn on the hash with her head fallen to 67, 0.98 kn on her course with the mend; the coastguard in 20 kn, 0.99 kn astern on the hash, 2.55 kn on her course with the mend.
+  - In 16, all at `steer 260`, in both files, only the reply's "aback" and the sheet's side move. Her head and way are the same to the tenth of a degree and the hundredth of a knot. At `steer 260` her sails' wind is on her beam (90.2° on the trader in 8 kn, as I read it), and the sheet eased right off was not held to windward in fact before the order (`read_sheet`), so the cloth lay the same with either side's lead.
+- **A side said:** "to windward" is aback in all 24 on both trees, and a sail backed in 13 on both; "to leeward" is aback in none on either. All 48 are the same on both.
+- Not one run is slower with the mend.
+
+**Today's twenty:** no sail of the twenty is a whole lateen, so the mend cannot reach them. The only lateens are the mizzen course and driver of the seventy-four and the sixty-four and the mizzen course of the three-decker, each cut at the mast and not dipped round (`trim.keeps_its_side` is false for them).
+
+### Pins moved, old beside new
+None. The truth is new; no test of before is changed.

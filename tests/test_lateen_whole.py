@@ -6138,6 +6138,61 @@ def test_the_owners_run_steered_across_her_stern_and_trimmed_on_the_bad_hand_she
     assert (way[True], way[False]) == (pytest.approx(3.43, abs=0.01), pytest.approx(1.65, abs=0.01))
 
 
+@pytest.mark.parametrize(
+    ("order", "said", "held", "aback"),
+    [
+        ("haul in the mainsail sheet", "Hauled the main lateen sheet;", "lee", False),
+        ("haul home the mainsail sheet", "Hauled the main lateen sheet flat aft;", "lee", False),
+        (
+            "haul the mainsail sheet to windward",
+            "Hauled the main lateen sheet to windward;",
+            "weather",
+            True,
+        ),
+    ],
+    ids=["haul-in", "haul-home", "to-windward"],
+)
+def test_the_owners_run_her_sheet_hauled_on_the_bad_hand_with_no_side_said_is_hauled_on_the_lee(
+    tmp_path, order, said, held, aback
+):
+    """The owner's answer T-sh of 2026-12-05 (the lead's nudge 169): the owner's run of the case
+    above, with a sheet order given in the trim's place. Hauled with no side said (`haul in`,
+    `haul home`), the great lateen's sheet, held to the old lee, now the weather, is hauled on the
+    lee: the reply says no "aback", and in 600 s no sail is backed and she is never aback, on her
+    course. Said `to windward`, it is hauled there and she is held aback, as before. Old: `haul
+    in the mainsail sheet` was hauled where the sheet was held, "...; aback.", the great lateen
+    backed and she taken aback."""
+    path = write_ship(_probe_as_her_file(), tmp_path, "probe-as-her")
+    scenario = Scenario()
+    scenario.wind_from_deg, scenario.wind_speed_kn, scenario.ship_heading_deg = 0.0, 12.0, 180.0
+    world = make_world(7, path, scenario)
+    ship = world.ship
+    world.submit("set plain sail")
+    world.run(600)
+    world.submit("steer 270")
+    world.run(420)
+    great = ship.sails["main.lateen"]
+    (sheet,) = ship.sheets_of(great)
+    lee = yard_trim.side_name(yard_trim.lee_side_sign(ship))
+    weather = "larboard" if lee == "starboard" else "starboard"
+    assert great.lug_side == weather and sheet.held_side == weather  # the bad hand, the old lee
+    n0 = len(world.log.all())
+    reply = world.submit(order)
+    assert reply.kind == "line.hauled" and reply.text.startswith(said)
+    assert reply.text.endswith("; aback.") is aback
+    assert sheet.held_side == {"lee": lee, "weather": weather}[held]
+    heads = []
+    for _ in range(600):
+        world.tick()
+        heads.append(units.rad_to_deg(ship.dyn.heading))
+    bad = [e.kind for e in world.log.all()[n0:] if e.kind in ("ship.aback", "sail.backed")]
+    if aback:
+        assert "sail.backed" in bad
+    else:
+        assert bad == []
+        assert all(abs(h - 270.0) < 3.0 for h in heads)
+
+
 @pytest.mark.parametrize("ship", ["brig", "probe-as-her"])
 def test_a_turn_across_the_wind_by_the_stern_is_judged_by_the_wind_her_sails_feel(tmp_path, ship):
     """The owner's answer T-w of 2026-12-05, "The wind her sails feel" (her report's section
