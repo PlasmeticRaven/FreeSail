@@ -231,7 +231,9 @@ Today's twenty and her own orders were read on that tree: the twenty the same in
 her files and without. Over every hull, `--slow -m every_hull`, 1,517 passed; the fast tier
 whole on 3707ebf, 10,472 passed and none failed. Put to the owner in plain words: the trader's
 wear saying "Steady" every twenty seconds while her lateens are shifted, and item 6's refusal
-clause; carried fault 76 is reached once. Her hash is the commit that adds §35.
+clause; carried fault 76 is reached once. Her hash is the commit that adds §35, b00323a. The
+owner's answers, given while the gate was closed, head §35: the clause added by the engine, the
+wear's words mended by the engine later, and no test of the sixteen for now.
 
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
@@ -4598,6 +4600,25 @@ this tree.
 - Nothing was rebased or forced.
 
 ## 35. The lead's nudges 159 to 163: held on a list of seven, the engine's five and my two, package 133, and her hash
+
+### Decided by the owner while the gate was closed
+
+**2026-12-05.** The owner's answers to the three choices this section put in plain words, as the
+coordinating session sent them and as recorded in the package's decisions, Part F, T-35a to T-35c
+(`docs/design/Decisions-Package90-2026-11.md` on `…/pkg-90` at 71074562). The owner's words are
+quoted as given.
+- **T-35a, `set all sail` with her plain sail set (§35.3):** "Add the clause (Recommended)". The
+  clause, "; the tréou is set by its own order, in the mainsail's place.", is the engine's to
+  build, in its next small hash. Her hash does not wait for it.
+- **T-35b, the trader's wear saying "Steady" every twenty seconds while her lateens are shifted
+  (§35.9):** "Engine mends it later (Recommended)". "Steady" is to be said once, as for a course
+  given, with a line when her lateens are shifted, and her wear's time unchanged. Carried until
+  then; her hash does not wait for it.
+- **T-35c, the engine's sixteen, her heave-to in a gale (§35.10):** "No test for now
+  (Recommended)".
+
+**Her hash stays b00323a.** This heading was added after it, in this report alone, at the
+coordinating session's asking; nothing else is pushed with it.
 
 **Held.** 3422812 was held on a list of seven (nudge 159). The coordinating session proposed a
 split and nudge 160 agreed it: the engine takes items 1, 2, 4 and 5, in
