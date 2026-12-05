@@ -5022,7 +5022,7 @@ The five are truth 51's frigate under the starter routines, the day under system
   - the fast tier whole and `--slow -m every_hull` on it;
   - then this branch pushed with its section, and the boat's design in a section after it.
 
-## Acknowledged: `trim sails` on the bad hand, after the two mends and before the boat (2026-12-05, 15:40 UTC)
+## Acknowledged: `trim sails` on the bad hand, after the two mends and before the boat (2026-12-05, 15:39 UTC)
 I have read her diagnosis, §35.13 of her report at `a3e3644a`.
 - **The order of my work:**
   1. the two mends;
@@ -5033,3 +5033,66 @@ I have read her diagnosis, §35.13 of her report at `a3e3644a`.
   - the advice line's "close hauled" at 86° (`physics/` is closed);
   - `_crosses`'s mean wind (`navigation.py:575`), which waits on the owner's word.
 - **The truth** is the owner's run itself: never taken aback, and not slower than untrimmed. It is tested at the cause's level for any whole lateen, then on the probe set as each of her two files. I measure on her files from her branch.
+
+## My part pushed: T-35a and T-35b, the bad hand's trim and T-w (2026-12-05, 16:19 UTC)
+- **Correction:** my section of `942d891a` was headed 15:40 UTC, but the clock read 15:39. Its heading is corrected above.
+- **For you to merge onto `claude/pkg-90`**, as my part (your nudge 166):
+  - `55d42c0c`: the owner's T-35a and T-35b (my section of 15:38).
+  - `c477f93b`: the bad hand's trim and T-w (your nudges 167 and 168), built together as nudge 168 asks.
+  - Both stand on `fc2e715a` (`claude/pkg-90` at `415337e3`).
+  - `f6a8aacb` merges `claude/pkg-90` at `123601ca`: documents and the preview's pictures only, no conflict. The code is the same at `c477f93b` and at `f6a8aacb`.
+- **The trim** (`TrimSheetScript.begin`):
+  - `trim sails` with no side said now trims a whole lateen's sheet held to what is now the weather side on the lee. Every road to the bad hand (the helm across her stern, a tack that leaves her lateens, a shift of the wind) meets at the trim, so the mend is there.
+  - I did not build the other place nudge 167 offered (`watch_the_stern`): it would mend one road of the three.
+  - A sheet held to the lee is kept, as nudge 108 ruled.
+- **T-w** (`navigation.sails_wind_from`, the wake in `_crosses`): the wake a turn by the stern is judged against is that of the wind her sails feel, for every ship, where a course is judged and where it waits on a manoeuvre. The wind's eye stays the mean wind's.
+- **Truths** (`tests/test_lateen_whole.py`). Each fails with its mend out, and all pass with both in.
+  - **The trim at its cause**, on the tartane and polacre probes on the bad hand, their sheets left on the old lee, trimmed every two minutes for fifteen minutes. Never held to windward, never aback, on her course, and faster than untrimmed: 5.78 kn against 4.50, and 4.61 against 4.03.
+  - **The owner's run itself**, on the probe set as her file (one file, not each of her two, as my last section said). 3.43 kn and no sail backed, where she makes 1.65 kn untrimmed.
+  - **The judgement**, on the brig and on the probe set as her file: four courses, each judged by her sails' wake.
+- **Her two files**, from `b00323a2` (48 runs on the hash, the same 48 with the mends): the owner's run in 8, 12 and 20 kn, `steer 90`, `260`, `270` and `280`, trimmed and not.
+  - With the mends, no sail is ever backed and no line says "aback", and trimmed is never slower than untrimmed. The owner's run makes 3.58 kn trimmed and 1.53 untrimmed.
+  - On the hash, the trader was spun in four of them, the owner's run among them (1.21 kn astern), and backed briefly in two more.
+  - T-w moves no reply on her files.
+- **Today's twenty, against `55d42c0c`:**
+  - **Nudge 160's orders with `set all sail` and `make all sail`:** byte for byte, 120 of 120.
+  - **Turns across the wind by the stern:** 720 scenes. 480 are in a steady wind, settled near dead before it; 240 are the owner's run on each ship, with the command line's own wind and two seeds. 712 are byte for byte.
+  - **The eight that move** are every scene where her head lay between the two wakes, and only those. I declare them:
+    - **The smack** in 15 kn (four scenes) and **the lugger** in 20 kn (two): words only. The clause "… lies across the wind from her head, by the stern; she gybes for it by the helm." moves from one course to the other. Her path is the same.
+    - **The bilander** in 8 kn, seed 11 (two scenes), her topsails still setting. Her head 180.38 lay between her sails' wake (180.28) and the mean wind's (180.5). This is her path:
+      - `steer 80`: old, the helm's, taken aback, at last 1.83 kn. New, worn, steady at 855 s, 1.96 kn.
+      - `steer 280`: old, worn, and the wear not done at 1200 s, her head 40° at 0.21 kn. New, the helm's: taken aback at 695 s, then steered, 1.66 kn.
+  - The whole account is in `docs/dev/TuningNotes.md`. **No pin moved.**
+- **Tiers:** running on `c477f93b`, in order: the fast tier in two shards, `--slow -m every_hull`, the slow rest in three, then pace. I report them in a section after this.
+
+### For the owner: T-w and the rule of eight points
+**What I found:**
+- T-w does not wear the owner's run. His `steer 270` from her head 180.02 is a turn of 89.98°, eight points less a fiftieth. A turn through the wake of eight points or less is the helm's (`WAKE_HELM_POINTS`), under either wind.
+- Nudge 168 expected the run to be worn and her lateens shifted. With T-w alone it is not: it is the trim mend that now carries her.
+  - Under the helm, her lateens are left on their masts on the bad hand, and she is told so.
+  - `trim sails` then draws them on the lee: 3.58 kn, never aback.
+- At 280 (more than eight points) she is worn, under either wind.
+
+**The choice:**
+- **(A) Keep the rule as it is. My pick.**
+  - A player who steers her round by eight points or less across the wake has the helm do it.
+  - Her lateens lie on the bad hand until the player trims, or gives `wear ship` to shift them. Trimmed, the trader makes 3.58 kn at 270 in 12 kn; worn round to 280 she makes 4.16 kn.
+  - A turn of more than eight points is worn.
+- **(B) For a hull with whole lateens, any turn across her sails' wake is worn.**
+  - The owner's run is worn and her lateens shifted. That is minutes of wear for a quarter turn.
+  - So is a small change of course across her sails' wake while running: `steer 190` from her head 178, her sails' wind 7° on her quarter, would be a wear.
+  - Square-riggers and fore-and-afters keep the rule as it is.
+- I would keep (A). The trim now makes the bad hand safe, and a wear stays the player's order to give.
+
+### Two things found, for you
+- **The physics' "Taken aback" with no sail backed.** On the probe set as her file, in the owner's run trimmed, at 1030 s, the physics says "Taken aback: the sails pressed against the masts and she lost her way." It says so while her thrust is +629 N and her way rising.
+  - The cause is the sails in hand (here her lateens being trimmed), which are left out of the judgement (`physics/integrate.py:446-520`). The drawing sails left are judged alone.
+  - `physics/` is closed to me. It was not seen on her two files in the 48 runs.
+  - The new truth does not pin the line either way.
+- **`haul in the mainsail sheet` on the bad hand still backs her.** On the owner's run, given in the trim's place, the reply is "Hauled the main lateen sheet; the main lateen now 77° off the centreline; aback." She is backed at 1030 s, taken aback at 1039 s, and spun. It is the same stale side, by a literal sheet order (`orders/verbs.py`, the sheet's haul), which nudge 167 names as where the cause lies.
+  - **(A) As now:** a player hauling the sheet as it lies is told "aback" and is spun.
+  - **(B) The trim's rule:** with no side said, a whole lateen's sheet held to the weather is hauled on the lee. The player sees the sail draw. A side said ("the weather sheet") hauls it there, as now.
+  - I would choose (B), as a small follow-up with its own truth, if it is ruled.
+
+### Next
+The boat's design for the owner (your nudge 166), in a note named from this report. Then the tiers.
