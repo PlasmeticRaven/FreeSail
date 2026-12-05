@@ -1,7 +1,7 @@
 # Report: the xebec's and the polacre's step 1 written into their designs (package 90, 2026-12-05)
 
 Documents only, by the owner's G-2: no ship file, generator, engine, viewer or test changed. On
-`claude/pkg-90-shipdocs`, cut from `claude/pkg-90` at 3e74e325 (the step 1 notes at bd052606).
+this report's own branch, cut from package 90's branch at 3e74e325 (the step 1 notes at bd052606).
 Three documents are revised:
 - `Design-Ship-Xebec.md` (**Xeb-D**);
 - `Design-Ship-Polacre.md` (**Pol-D**);
