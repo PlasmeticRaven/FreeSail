@@ -562,7 +562,9 @@ nowhere else (Pg §7: each ratio checks against its length).
 and 60 m². The table gives the total only (Pg §7). The cut by `tools/ships/lateen.py` on Forfait's
 yards and her masts' raked lines decides each sail's area, and Forfait's 581 m² is its check
 within the cut's error. Against the brig's 766 m² of plain sail on 413 t: about 1.6 m² a tonne,
-the brig 1.85.
+the brig 1.85. **A second check for the cut** (DC row 31, Pg §7): Table IV puts column 1's centre
+of effort 0.011 L before the middle and 1.656 B high, so about **0.37 m forward and 13.8 m high** on
+her figures (computed; the height's datum is not stated, JUDGEMENT: above the water).
 
 **The cut** (`tools/ships/lateen.py`): four corners `[tack, throat, peak, clew]` above the deck; the
 throat on the mast's raked line at the truss, a third of the yard before it; the peak along the yard
