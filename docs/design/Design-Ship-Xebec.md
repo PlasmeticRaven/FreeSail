@@ -773,8 +773,8 @@ sweeps:              # package 90 (the xebec's design §6): a ship's own sweeps;
 (1750), and 18 eight-pounders by 1759**. No fit of hers carries them yet. Whether they become a fit,
 or her default, is the owner's question (§18.1 item 6). The Armada's iron eight-pounder has its
 weight in the treatises the polacre's step 1 opened (Ibáñez and Barela 1770, p. 133, the iron
-ordinance of 1728; Ciscar 1830, pp. 43-46), not taken out there (Pol §7.1, which read the bronze
-series). Until it is read, the gun is filed at the nearest weight in Adye's tables with the weight
+ordinance of 1728; Ciscar 1830, pp. 43-46), not taken out there (`ships-design/pages-polacre.md` §7.1, which read
+the bronze series). Until it is read, the gun is filed at the nearest weight in Adye's tables with the weight
 listed (package 81's item 4).
 
 ### 7.2 By the checklist (Build-Ships §6's postscript)
@@ -1144,7 +1144,7 @@ research or judgement.
    once it is read. **2026-12-05: left open, smaller.** *Gitano*'s draught was not reached: the
    Biblioteca Virtual de Defensa was in maintenance (Decisions, Part F's note). The owner chose
    *Liebre*'s hull and size (X-4, X-5), so *Gitano* is a check on her proportions now, not her hull.
-   Seek it when the library is open, with the polacre's polacra plan (Pol §17.2).
+   Seek it when the library is open, with the polacre's polacra plan (Pol-D §17.2).
 6b. **Added 2026-12-05: *Le Requin* and the *Indiscret* class** (X-R, X-R2, X-D). The owner named the
    French chébec as a reference for her dimensions and her class as an avenue for plans, and asked
    that Llinares' thesis, vol. 2 (1994, HAL halshs-00699191v1, open access), be downloaded and kept
