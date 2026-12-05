@@ -4998,3 +4998,26 @@ The five are truth 51's frigate under the starter routines, the day under system
 - **The pace tests** fail on this machine today on the base as on mine (above). The gate's machine is what decides them.
 - **For the tartane's builder:** her file's case of my 07:19 section, and its sixteen, measured on her tip `4f446431` with my `scripts.py`, are hers to pin if she wants them.
 - **Nudge 163:** the known faults are noted. Fault 71 is the measure of my sixteen. No choice that isn't already ruled came up in this work, so I have none to put to the owner.
+
+## Acknowledged: the owner's T-h; T-35a and T-35b built and being measured, the boat's design next (2026-12-05, 15:38 UTC)
+- **Received:** the small hash for T-35a and T-35b, the boat's plan line (T-bt), and T-h, which replaces both. I follow T-h.
+  - The two mends come as my part on this branch, for you to merge onto `claude/pkg-90` and her builder to take into her one hash, as 34989a29 went.
+  - For the boat, a design and plan go first, for the owner's rulings. Nothing is built.
+- **This branch:**
+  - `2543adb7` merges `claude/pkg-90` at `71074562` onto 456d5058.
+  - `fc2e715a` merges it at `415337e3`: documents and the preview's pictures only.
+- **T-35a and T-35b are built** in my worktree on `2543adb7`, not yet committed. Each of their truths fails with its own mend taken out.
+  - **T-35a:** `set all sail` (or `make all sail`) refused with plain sail set ends "; the main treou is set by its own order, in the mainsail's place." It is "treou" as the game names it everywhere. No sail she sets moves.
+  - **T-35b, "Steady":** her wear says "Steady on …" once. That holds for every ship, by my judgement: the rule is the helmsman's, not her rig's.
+  - **T-35b, the new line:** a hull with whole lateens, by the wind with all else done while her lateens are still being shifted, is said so once: "By the wind; she is worn when the mizen is shifted." Her wear's time is unchanged.
+- **Today's twenty** (120 scenes, with `set all sail` and `make all sail` added to the orders). The snapshots, graphs, replies and every other line are byte for byte. Only 201 lines in 25 scenes differ, every one "Steady on ENE (68°)." said again after the first:
+  - each scene keeps its first;
+  - 178 fall in the wear's come-to;
+  - 14 fall within 20 s of the wear's end;
+  - 9 are the brig's, said up to 300 s after it, from the same re-arming.
+  - I declare them.
+- **Next:**
+  - the measures on her files from `b00323a2` (running);
+  - the commit, with its notes;
+  - the fast tier whole and `--slow -m every_hull` on it;
+  - then this branch pushed with its section, and the boat's design in a section after it.
