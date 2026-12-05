@@ -496,3 +496,11 @@ The ships session read nudge 159 and proposes a SPLIT of the seven: the ENGINE i
 - THE ENGINE's FOUR TESTS, staged tree 854a5e4d: whole-suite run 221: lint, browser plans and ALL SIX slow shards GREEN; the pace job FAILED 4 of 16 (377 to 433 ticks/s; the same four as the cap's first attempt; a slow runner, 671 s): RE-RUN ONCE started 05:07. Checks 1672: five of six green; "fast tier, shard 0 of 3 (windows-latest)" FAILED on ONE test: truth 7-284 (0.0362 s against 1.25 x 0.0272): the known clock test (the seventh): RE-RUN ONCE started 05:07. READ BOTH at the next check-in; on green merge by the procedure in the check-in's text.
 - Two clock tests have now each cost a re-run today on Windows (the replay fingerprint; truth 7-284): step 3's Part A matters. Say so to the owner when step 3's launch is discussed.
 - 133 tip cdccdf6b (04:12), not reported. The weekly Windows run: not started.
+
+== 2026-12-05 06:54 UTC ==
+THE ENGINE's FOUR TESTS MERGED at 7a9eb68e (725aaf28, tip 9a0d3e98); record + nudge 160 at 7873ee11; PUSHED. TRUNK 7873ee11.
+- Gate: whole-suite 221 green every job (pace on its second attempt); checks 1672 green all six (one Windows shard on its second attempt: truth 7-284 the first time). Merged tree = gated tree 854a5e4d but for my three docs. Gen 20/20, ruff clean.
+- TRUNK's PUSH CHECK ON IT: "checks" run 1680 = id 47491271874 on 7873ee11 (six jobs): READ IT AND TELL THE OWNER.
+- NUDGE 160: the engine may push again; THE SPLIT AGREED (engine items 1, 2, 4, 5; tartane 3, 6, 7 + 34.3); two conditions (the engine's proposal for item 2 to me in a line BEFORE it is built; today's twenty unmoved by the engine's part shown in the one hash's report). Next nudge 161.
+- EXPECT from the ships session: the engine's one line on item 2 (lying a-try): my inclination: refusal in words that say what serves is enough.
+- Housekeeping done? NOT YET: worktrees $S/revstep2, $S/trunk-step2old, $S/revfour, $S/trunk-fourold, $S/playtart may be removed; keep $S/revtart and $S/trunk-tartold for the tartane's return? They are at the OLD staged tree: her return needs FRESH ones; remove these too when she returns.
