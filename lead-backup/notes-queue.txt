@@ -520,3 +520,21 @@ The ships session: THE ENGINE's PART of the seven is pushed: 34989a29 on -served
 THE TRUNK's PUSH CHECK 1680 (id 47491271874, on 7873ee11, the engine's four tests): ALL SIX GREEN, no re-run. Owner told. Nothing owed on it.
 133 tip cdccdf6b unmoved (04:12); pkg-90 e0846949; tartane 2c3788d6; served 957bb718: nothing reported. No weekly run yet.
 Check-in re-armed for ~09:29.
+
+== 2026-12-05 09:20 UTC ==
+PACKAGE 133 REPORTED: THE HASH cdccdf6b523ff533fc758165ddd0b99d7adfb365 on claude/pkg-133 (by trigger message 09:19). Both tiers whole on it (fast 10,228 0 failed; slow 10,976, 1 failed = test_mcp_server's held call sends progress, a known clock test). Holds the trunk at 674fb57; NOT the engine's four tests / cap? (check: cap ed1ddf13 and step 2 fc86e33a: it says trunk at 674fb57 nudge 159: step 2 in? verify by merge-base).
+MINE TO SAY: (A) the trunk moved: the merge is MINE at the gate (staging merges; TuningNotes keepboth, trunk's section first). (B) tests/test_wardroom_doors.py's ...gives_a_seated_officer_the_deck_and_takes_it_back_to_evade re-aimed by its seconds (hourly look -> every five minutes; assertion untouched): within my word of 02:25; my reader checks it.
+ITEM 6 (0.9 item 53): THE CLOUD's LINUX (ubuntu-26.04) SAILS THE TRADE STRANGER's DAY OTHERWISE THAN THE BUILDER's MACHINE (Ubuntu 24.04, glibc 2.39), by a minute at least at the sixteenth hour; same Python 3.11.18 and numpy 2.4.6; not traced. CARRY (fault 72) and tell the owner; for step 3's brief maybe (a slow-tier day run in the cloud on both).
+Named exceptions (a)-(k); new since 02:24: on the trade stranger's day with an officer seated the deck is given again at 57,840 s (trunk 34,200).
+Cloud check on 45d4e9d (code = the hash's): five of six green; Linux shard 2 red by truth 7-284 alone.
+NEXT: stage in wtall3 (trunk + cdccdf6b), lint, names, gen 20, claude/trial-3, whole-suite dispatch, fresh worktrees, FRESH Opus reader who RUNS AGAIN. Read report section 0, 0.8, 0.9, 0.10, 2.7 myself.
+
+== 2026-12-05 09:24 UTC ==
+133 AT THE GATE. STAGED: trunk bc67a9e2 + cdccdf6b = commit 75affbe9 tree bff322f59da94c3404d5b0c72cec69b11bec4d89 on claude/trial-3 (TuningNotes keepboth 1 region; lint clean; names sweep empty; gen 20 same; no physics, no ship file; 50 files, +10,573 -221; freesail+data+tools 14 files +2,190).
+CLOUD: whole-suite run 222 = id 47503772734; push check 1689 = id 47503773947 (both on 75affbe9).
+WORKTREES: $S/rev133 (75affbe9), $S/trunk-133old (bc67a9e2); readers' folders $S/rev133-probes/A and /B.
+READERS (fresh, Opus, background): A = aed8b7c6684d5bfb4 (rules vs code; every changed old test; switched-off tests; 0.10 by play; scope; words). B = ac5a66c2dac93f4e3 (gale seeds on both trees; five trials; 7-153; passages; the proof tool; recorded days; scenarios; item 53 on this machine).
+BUILDER TOLD by trigger trig_01JNUMpTiFEq3SFKU27cvzVB (fired 09:23; I stamped it "09:50" without reading the clock: A SLIP, harmless): (A) the merge is mine, do not merge and re-run; (B) the wardroom re-aim within my word; push nothing, mend nothing.
+I READ section 0 whole, 2.7, 2.8, 2.9. The report is straight about what was measured where: 42 of 54 tied seed-days on the copy only -> reader B re-runs a sample on the staged tree.
+AT MERGE: carried faults from 0.9: items already carried (59 = item 18; 62 = item 20; 63 = item 40; 64 = item 47; 65 = item 50; 57/58...). New to carry from 72: item 53 (two Linuxes), 19 (the helm's two knots whatever the ship), 32 (the tie's cost), 37 (the counts do not see a line parted), 41, 42, 44 (a sail a mile off not sighted on a moonlit night), 45, 48, 49/51/52, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 36/38, 39, and section 1's 1-17: write as ONE carried entry pointing at the report's 0.9 with the heavier ones named.
+THEN: tell the owner the trunk is ready to play with the list; say before I play. Write Brief-Package134. Ask the owner on step 3.
