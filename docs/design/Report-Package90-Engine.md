@@ -4891,3 +4891,54 @@ Nudge 160 read. I fast-forwarded `claude/pkg-90-served` to `claude/pkg-90` at `e
 - **If you rule item 2 the other way,** it comes out whole: one constant, one check and one test.
 - **Measures.** They're read on her files from her branch (now `4f446431`), for the measure alone.
 - I'll report when it's pushed.
+
+## 34989a29 pushed, its tiers running; nudge 161's sixteen (nudges 160 and 161; 2026-12-05, 07:19 UTC)
+
+Nudge 161 read.
+
+**Pushed: `34989a29`** on `claude/pkg-90-served`. It is one commit on `e0846949`, after my two report sections, and holds:
+- items 1 to 5 in `freesail/evolutions/scripts.py`, with item 2 the refusal, as you ruled;
+- their truths and moved pins in `tests/test_lateen_whole.py`;
+- the notes, old beside new, in `docs/dev/TuningNotes.md`.
+
+The tiers are running on it now (below). I'll report them when they end, in about four hours.
+
+### Item 2: the sixteen, shortened first
+**Shortened, she lies to in 5 of 16, as under whole plain sail (5 of 16), so I've kept the words, and A8 stays carried.**
+- **What I chose:** her topsail and her mainsail reefed, by `reef the topsail` and `reef the mainsail`, one band each, as you named them. Her mainsail is her great lateen, the sail that drives her on. Both reefs were in before `heave to` in all 16, after 12 to 25 minutes' work by all hands.
+- **Why not `shorten sail`:** of its list only "reef the topsails, one reef" reaches her, so her lateens stand whole. I ran it too, for the record: she lies to in 6 of 16.
+- **Served:** reefed, every run not laid to is served by the order its failure names, 16 of 16 at the end. Under whole plain sail it is 13 of 16; under `shorten sail`, 14.
+- **Where:** her tip `4f446431` with this commit's `scripts.py`, the reader's scene as before.
+- **One more thing seen, every ship's.** In one of `shorten sail`'s sixteen (her file, 40 kn by night), the heave-to never began. It waited 900 s behind the trim's brace of the topsail yard, said once: "'Heave to' will follow 'brace the main topsail yard', which the hands are still at." That is the trunk's rule for an order waiting behind another, so I build nothing for it.
+
+### Today's twenty, byte for byte
+`e0846949` against `34989a29`'s tree, 120 scenes:
+- each of the twenty in 8, 15 and 25 kn, by day and by night;
+- the orders: `heave to` (900 s), `fill away` (600 s), `lie a-try` (900 s), `fill away` (600 s) and `wear ship` (600 s);
+- compared: her snapshot every 5 s, her graph every 60 s, and every reply and line.
+
+`lie a-try` was taken, and "Lying a-try" said, in 66 scenes. It was refused as before in 54: no topsail in 36, heaving to already in 12, the topsail not set in 6.
+
+### Each truth fails with its mend out
+In `tests/test_lateen_whole.py`, with each mend taken out alone:
+
+| Mend out | Tests failing |
+|---|---|
+| Item 1 | 4 |
+| Item 2 | 2 |
+| Item 3 | 3 |
+| Item 4 | 6 |
+| Item 5 | 9 |
+
+Item 2's was run on this tree. The others were run on this same `scripts.py` in scratch, with the test file less item 2's test.
+
+### Nudge 161's other lines
+- **Item 3** is mine, as found. Her builder keeps items 6 and 7 and §34.3.
+- **The wear's fifteen minutes:** not built. I've noted it as the trunk's fault 70.
+
+### The tiers, running on 34989a29
+As nudge 158 has them. The shards are drawn from the tree (`FREESAIL_SHARD`), and counted by collection there are 10,936 tests, 751 of them slow:
+- the fast tier in two shards: 10,185 tests;
+- every hull, `--slow -m every_hull`: 1,379 tests, 30 of them slow;
+- the rest of the slow tier in three shards: 705 tests;
+- the 16 pace tests alone, on one worker.
