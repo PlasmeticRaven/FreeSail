@@ -12628,6 +12628,119 @@ class SendBoatScript(Script):
         return max(0.0, left.get(self.phase, 600.0) - self.phase_t)
 
 
+class _BoatPlaceScript(PhasedScript):
+    """The errands' boat moved between the booms and the tow, unmanned, by the ship's hands (the
+    owner's T-h and B-1 to B-7 of 2026-12-05; docs/design/Design-Package90-Boat.md §2.2): one
+    boat stands for all (`world.boats.errands_boat`), and her place is her `towed`. Two phases of
+    the port's own figures, stretched by the runner's factor for a company short of hands. Holds
+    the boat and not the ship, as her errands do, so that the sails are tended meanwhile. Refused
+    at the order, as it begins, and as it is taken up after lying held (`standing`), in the words
+    of `world.boats`."""
+
+    holds_subject = False
+
+    def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
+        super().__init__(ship, params, timing)
+        self.boat_name = "the boat"
+
+    def holds(self) -> set[str]:
+        return {"the boat"}
+
+    def refused(self, world: Any, dealings: Any) -> str:
+        raise NotImplementedError
+
+    def _refusal(self) -> str | None:
+        world = _world_of(self.ship)
+        return self.refused(world, getattr(world, "dealings", None)) or None
+
+    def check(self, words: dict[str, Any]) -> str | None:
+        from freesail.world.boats import errands_boat
+
+        boat = errands_boat(self.ship)
+        if boat is not None:
+            self.boat_name = boat.name
+        return self._refusal()
+
+    def standing(self, words: dict[str, Any]) -> str | None:
+        """Through the work, as at its beginning (`world.boats`'s refusals, read afresh and not
+        through `check`): the boat still the ship's to work (not lost, stove or away), her place
+        not yet moved, and the ship's way and the sea still such as she may be moved in. Held
+        while the ship gathers way, the sea gets up, or the boat is stove, it is refused when
+        taken up and not run on (the lead's last list of 2026-11-14, 8). Her own going moves
+        none of these till its last phase ends."""
+        return self._refusal()
+
+    def words(self) -> dict[str, Any]:
+        return {"boat": self.boat_name, "boat_cap": _cap(self.boat_name)}
+
+
+class VeerBoatAsternScript(_BoatPlaceScript):
+    """`veer the boat astern` (data/evolutions/veer_boat_astern.yaml): the boat hoisted out by the
+    yard and stay tackles and veered astern on her painter, in tow from then (her drag on the
+    ship, `world.boats.keep_in_tow`). Belayed while she is hoisted out, she is left on the booms;
+    once she is veered, in tow."""
+
+    DEFAULTS = {"hoist_out": 300.0, "veer_astern": 60.0}
+
+    def refused(self, world: Any, dealings: Any) -> str:
+        from freesail.world.boats import veer_astern_refused
+
+        return veer_astern_refused(world, self.ship, dealings)
+
+    def begin(self, words: dict[str, Any]) -> None:
+        self.start_phases(["hoist_out", "veer_astern"])
+
+    def end_phase(self, name: str) -> None:
+        if name == "veer_astern":
+            from freesail.world.boats import put_in_tow
+
+            put_in_tow(self.ship)
+
+    def belayed(self) -> None:
+        super().belayed()
+        if self.phase == "veer_astern":
+            from freesail.world.boats import put_in_tow
+
+            put_in_tow(self.ship)  # in the water: left in tow (no place alongside is kept)
+
+    def left_words(self) -> str | None:
+        if self.phase == "veer_astern":
+            return (
+                f"the helm and the yards left as they stand, {self.boat_name} veered astern on "
+                "her painter"
+            )
+        return f"the helm and the yards left as they stand, {self.boat_name} left on the booms"
+
+
+class HoistInBoatScript(_BoatPlaceScript):
+    """`hoist in the boat` (data/evolutions/hoist_in_boat.yaml): the boat in tow hauled up
+    alongside by her painter and hoisted in by the yard and stay tackles, griped on the booms
+    (her drag off the ship at once, `world.boats.take_aboard`). Belayed before she is in, she is
+    veered astern on her painter again and left in tow."""
+
+    DEFAULTS = {"haul_alongside": 60.0, "hoist_in": 300.0}
+
+    def refused(self, world: Any, dealings: Any) -> str:
+        from freesail.world.boats import hoist_in_refused
+
+        return hoist_in_refused(world, self.ship, dealings)
+
+    def begin(self, words: dict[str, Any]) -> None:
+        self.start_phases(["haul_alongside", "hoist_in"])
+
+    def end_phase(self, name: str) -> None:
+        if name == "hoist_in":
+            from freesail.world.boats import take_aboard
+
+            take_aboard(self.ship)
+
+    def left_words(self) -> str | None:
+        return (
+            f"the helm and the yards left as they stand, {self.boat_name} veered astern on her "
+            "painter again"
+        )
+
+
 # ---------------------------------------------------------------------------
 # The fishing gear (package 56; spec M7b §21a)
 # ---------------------------------------------------------------------------
@@ -12988,6 +13101,8 @@ SCRIPTS: dict[str, type[Script]] = {
     "unmoor": UnmoorScript,
     "lay_out_kedge": LayOutKedgeScript,
     "send_boat": SendBoatScript,
+    "veer_boat_astern": VeerBoatAsternScript,
+    "hoist_in_boat": HoistInBoatScript,
     # the fishing gear (package 56)
     "fishing_gear": FishingGearScript,
 }

@@ -969,6 +969,20 @@ verbs:
                tow her]
     object: boat
     level: 1
+  # The boat between the booms and the tow (the owner's T-h and B-1 to B-7 of 2026-12-05;
+  # `freesail/orders/boat.py`, `freesail/world/boats.py`): the ship's hands hoist her out and
+  # veer her astern on her painter, unmanned, or haul her up alongside and hoist her in. One
+  # boat stands for all, the largest. "Hoist out the boat" is the first (carried fault 69: it
+  # was read as `set`); `veer the boat` alone stays the cable's.
+  veer the boat astern:
+    synonyms: [tow the boat astern, stream the boat astern, hoist out the boat, hoist the boat out]
+    object: boat
+    level: 1
+  hoist in the boat:
+    synonyms: [hoist the boat in, hoist the boat aboard, haul the boat aboard, take the boat aboard,
+               get the boat in]
+    object: boat
+    level: 1
   # The port (spec M5 §23; `freesail/orders/port.py`): the object `port` takes the words
   # after the verb as said (a person for the boat, a number of tons and a good, an item
   # of the yard, a number of hands and a rating).

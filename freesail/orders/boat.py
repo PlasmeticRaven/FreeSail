@@ -13,7 +13,9 @@ and the words of the refusals), `come alongside` (she pulls for her ship and, wi
 length, is hoisted in). The lug itself is the engine's: `set the lug`, `take in the lug`.
 On the ship: `cut the boat adrift`, `tow her with the boat [to <the point or bearing>]` (item
 5: the boat manned for the tow and pulling ahead on the line, `world.boats.tow_with_boat`),
-and `the boat alongside` to end a tow or recall a manned boat. Each is refused in words on a
+and `the boat alongside` to end a tow or recall a manned boat; `veer the boat astern` ("hoist
+out the boat") and `hoist in the boat`, her boat moved between the booms and the tow by the
+ship's hands (the owner's T-h of 2026-12-05). Each is refused in words on a
 hull that is no boat, or about a boat she has not got. The thrust the oars give is
 `physics/oars.py`'s.
 """
@@ -47,7 +49,15 @@ BOAT_VERBS = frozenset(
         "come alongside",
     }
 )
-SHIP_VERBS = frozenset({"cut the boat adrift", "tow her with the boat"})
+SHIP_VERBS = frozenset(
+    {"cut the boat adrift", "tow her with the boat", "hoist in the boat", "veer the boat astern"}
+)
+# The two that move her boat between the booms and the tow, each an evolution of the ship's
+# hands (the owner's T-h and B-1 to B-7 of 2026-12-05): the verb's evolution and its refusal
+BOAT_PLACE = {
+    "hoist in the boat": ("hoist_in_boat", "hoist_in_refused"),
+    "veer the boat astern": ("veer_boat_astern", "veer_astern_refused"),
+}
 
 _POSITION = re.compile(r"\d+\s*\d*\s*[NS]\b.*\d+\s*\d*\s*[EW]\b", re.I)
 
@@ -284,6 +294,12 @@ def _ship_order(world: Any, verb: str, rest: str) -> Result:
             raise OrderError("You are in the boat; the tow is ordered from the ship.")
         text = boats.tow_with_boat(world, hull, rest)
         return "boat.towing", text, {"bearing": rest or "ahead"}
+    if verb in BOAT_PLACE:
+        if boats.is_boat(hull):
+            raise OrderError(
+                "You are in the boat; she is veered astern or hoisted in from the ship."
+            )
+        return _boat_place(world, hull, verb)
     if verb == "come alongside":
         if boats.towing_hull(world, hull) is not None:
             text = boats.end_tow(world, hull)
@@ -294,6 +310,43 @@ def _ship_order(world: Any, verb: str, rest: str) -> Result:
         text = boats.come_alongside(world, manned)
         return "boat.alongside", f"The boat recalled: {text[:1].lower()}{text[1:]}", {}
     raise OrderError(f"'{verb}' is no order about the boat.")
+
+
+def _boat_place(world: Any, hull: Any, verb: str) -> Result:
+    """`veer the boat astern` or `hoist in the boat`: refused at once in `world.boats`'s words,
+    else begun (or waiting its turn) as the ship's evolution, as a whole-ship order is."""
+    from freesail.orders.verbs import runner_of
+    from freesail.world import boats
+
+    evo, refusal = BOAT_PLACE[verb]
+    runner = runner_of(hull.ship)
+    in_hand = [
+        i.evo.id
+        for i in getattr(runner, "instances", None) or []
+        if i.evo.id in ("hoist_in_boat", "veer_boat_astern")
+    ]
+    if in_hand:
+        # one at a time: her place is not hers to read till the work in hand is done
+        boat = boats.errands_boat(hull.ship)
+        name = boat.name if boat is not None else "the boat"
+        doing = (
+            f"veering {name} astern" if in_hand[0] == "veer_boat_astern" else f"hoisting {name} in"
+        )
+        if in_hand[0] == evo:
+            raise OrderError(f"The hands are {doing} already.")
+        raise OrderError(f"The hands are {doing}; belay that first.")
+    refused = getattr(boats, refusal)(world, hull.ship, getattr(hull, "dealings", None))
+    if refused:
+        raise OrderError(f"{refused[0].upper()}{refused[1:]}.")
+    text = runner.start(hull.ship, evo, "her", {})
+    data = {
+        "verb": verb,
+        "level": 1,
+        "subjects": ["her"],
+        "evolutions": [{"evolution": evo, "subject": "her", "params": {}}],
+        "failed": [],
+    }
+    return "evolution.started", text, data
 
 
 def _data(oars: Any) -> dict[str, Any]:

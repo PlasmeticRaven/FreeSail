@@ -31,6 +31,19 @@ pull for the ship
 
 **The boat lost.** A sea above her weather swamps a boat that is out in it (a short or heavy sea for a boat under twenty feet, a heavy sea for a launch), and her people with her; from the ship, `cut the boat adrift` loses her by order, refused while there are people in her. A boat lost is sent on no errand and manned by nobody, the reading says so (`the boat lost: swamped on the 12th; a new one is the yard's`), until `demand a boat of the yard` at a port with a yard puts a new one at the booms in two days for twenty-five pounds.
 
+## On the booms, or towing astern
+
+A ship's boat starts griped on the booms, unless her file starts her in tow. One boat stands for all of them here: the largest she carries, the one `send the boat` sends. `veer the boat astern` (or `hoist out the boat`, `tow the boat astern`) has the hands hoist her out with the yard and stay tackles and veer her astern on her painter, unmanned: five minutes, then one. `hoist in the boat` (or `hoist the boat in`, `take the boat aboard`) hauls her up alongside by the painter and hoists her in again: one minute, then five. The `the boat` reading says where she is (`the launch towing astern on her painter`, `the launch at the booms`). Her errands start from where she is, a minute from the tow and five from the booms, and she comes back to the same place.
+
+**In tow she drags.** A boat astern on her painter is a little resistance on the ship's way, and towed faster than her own hull speed she sheers about and ships water, which the log says. So she is veered astern only with no more way on the ship than that: 6.7 knots for the brig's launch, 7.5 for the frigate's, 5.4 for a yawl of sixteen feet. Above it the order is refused ("shorten sail before she is hoisted out"). She is hauled alongside to be hoisted in with three knots of way at most. Neither order is given in a sea that would swamp her astern or stave her against the side.
+
+**Clearing for action tows her astern.** In the time clearing for action gives the boats, all hands hoist her out and veer her astern ("The launch hoisted out and towing astern on her painter; the cutter and the jolly boat griped fast on the booms; the ship is clear."). A shot amidships may still stave her in tow and cut her adrift, as one may stave a boat on the booms; a boat stove on the booms is not hoisted out, by clearing or by the order, for she would fill. With more way on the ship than the boat may be towed at, or too much sea, she is left griped on the booms and the line says so; heave to and `veer the boat astern` if you want her out.
+
+```
+veer the boat astern
+hoist in the boat
+```
+
 ## A letter in the boat
 
 A letter is a thing (chapter 14), and the boat carries it as she carries any thing. `send the boat ashore with the letter to the agent at Brest` names the letter in your keeping or lying where you stand: it goes into the boat as she goes away, and at the quay it is given into its addressee's hand if he is there ashore, or landed on the quay with whatever else lies in her (*The letter to the agent at Brest landed from the boat at the quay below the castle of Brest.*), where it lies for whoever comes for it. Today nobody of the port comes for a letter, so a letter landed lies there; you may go ashore and take it up again. A letter the order names that you cannot lay hands on (in the mate's keeping, say) refuses the order, and the boat is not sent: *The letter to the agent at Brest is in Mr Hale's keeping; the boat is not sent.* `send the boat ashore with a letter` that names no letter of yours sends her on the errand as before, with the words alone.

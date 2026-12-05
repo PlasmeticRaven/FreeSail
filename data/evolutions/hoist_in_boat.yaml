@@ -1,0 +1,40 @@
+# Hoist in the boat: the ship's boat towed astern hauled up alongside by her painter and
+# hoisted in by the yard and stay tackles, griped on the booms. One boat stands for all, the
+# largest she carries (the one `send the boat` sends). Aboard, she is no drag on the ship's
+# way, and her errands start from the booms, hoisted out in five minutes. Luce 1866, 'Boats'
+# (hoisting in); Falconer 1780, BOAT and GRIPES.
+#
+# The boat hauled up alongside, then hoisted in (her errands' own figures: a minute and five,
+# judgement). Belayed before she is in, she is veered astern on her painter again and left in
+# tow.
+#
+# It is refused for a boat she has not got, lost or away, in the words of `send the boat`;
+# with her aboard already; with more than three knots of way on the ship, as for manning her
+# from the tow; and in a sea she would be stove in against the side, the sea that `tow her
+# with the boat` is refused in.
+#
+# The hands are her errands' (`send the boat`), the work all on deck; where the hands on deck
+# are too few, all hands are called for it.
+
+# Build notes (not served by the library's catalogue): the owner's T-h and B-1 to B-7 of
+# 2026-12-05 (docs/design/Design-Package90-Boat.md §2.2; B-5 for the sea). The script is
+# freesail/evolutions/scripts.py, HoistInBoatScript, holding the boat and not the ship, as her
+# errands' does; phases `haul_alongside` (ports.BOAT_HAUL_ALONGSIDE_S) and `hoist_in`
+# (ports.BOAT_HOIST_IN_S), aboard from the second's end (`world.boats.take_aboard`, her drag
+# and the words of towing too fast off the ship at once). Refused at the order by
+# `world.boats.hoist_in_refused`; the way's bound is `world.boats.HAUL_ALONGSIDE_WAY_MS`.
+id: hoist_in_boat
+verb: hoist_in_boat
+work: hoist in the boat
+applies_to: {class: ship}
+script: hoist_in_boat
+params: {}
+preconditions: []
+timing:
+  haul_alongside_s: 60 # ports.BOAT_HAUL_ALONGSIDE_S: judgement
+  hoist_in_s: 300      # ports.BOAT_HOIST_IN_S: judgement
+on_start: {log: "Haul {boat} up alongside and hoist her in."}
+on_complete: {log: "{boat_cap} hoisted in and griped on the booms.", kind: boat.in, severity: routine}
+on_fail: {log: "Could not hoist {boat} in: {reason}.", kind: evolution.failed, severity: notable}
+crew: {hands: 11, rating: ordinary, stations: [forecastle, afterguard, waisters], too_few: all hands}
+source: "Luce 1866, 'Boats' (hoisting in, and towing a boat astern by her painter); Falconer 1780, BOAT, GRIPES; the port's own figures for hauling alongside and hoisting in, judgement"

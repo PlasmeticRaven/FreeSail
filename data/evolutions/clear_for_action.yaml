@@ -1,10 +1,12 @@
 # Clear for action (scripted, ClearForActionScript in evolutions/action_scripts.py). The
 # cabin bulkheads down and the furniture struck below, the galley fire out, the decks
-# wetted and sanded with the match tubs and the shot garlands filled, the boats hoisted
-# out to tow astern; and then the drum beats to quarters and every man goes to his station
-# by the quarter bill (the ship's file, `crew.quarter_bill`; `freesail/crew/quarters.py`).
-# From the beat the hands are under the quarter bill until `secure the guns` or `pipe
-# down` put them back under the watch bill.
+# wetted and sanded with the match tubs and the shot garlands filled, her boat hoisted out
+# to tow astern where her way and the sea allow (`world.boats.clearing_tows`: up to the
+# boat's own towing speed, the owner's B-3 and B-4 of 2026-12-05; one boat stands for all,
+# the rest griped fast on the booms); and then the drum beats to quarters and every man goes
+# to his station by the quarter bill (the ship's file, `crew.quarter_bill`;
+# `freesail/crew/quarters.py`). From the beat the hands are under the quarter bill until
+# `secure the guns` or `pipe down` put them back under the watch bill.
 #
 # The frigate's quarter of an hour and the cutter's five minutes by her length between the
 # two, the phases' shares of it in the script (judgement; the logs of 1805 give "cleared

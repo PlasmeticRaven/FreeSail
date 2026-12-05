@@ -408,13 +408,24 @@ def test_truth_7_786_clear_for_action_says_the_boats_are_on_the_booms():
     """The brig, `clear for action`: her launch, cutter and jolly boat stay griped on the booms
     (where a shot may stave them). Before, "The boats are out and towing astern; the ship is
     clear."; now the line says where they are. A boat her file tows is said to be towing astern,
-    and a ship with no boat is clear."""
+    and a ship with no boat is clear.
+
+    Moved, old beside new (the owner's T-h, B-3 and B-4 of 2026-12-05; the lead's nudge 170):
+    clearing for action now hoists her launch out and tows it astern, her way under the
+    launch's towing speed (6.7 knots), and the other two stay on the booms. Old:
+    "The boats griped fast on the booms; the ship is clear.", nothing towing astern. New: "The
+    launch hoisted out and towing astern on her painter; the cutter and the jolly boat griped
+    fast on the booms; the ship is clear.", the launch in tow. The line's words for a ship alone
+    are as before."""
     w = _make(BRIG)
     w.submit("clear for action")
     w.run(700)
     steps = [x for _, x in _lines(w, 0, ("evolution.step",))]
-    assert "The boats griped fast on the booms; the ship is clear." in steps
-    assert not any("towing astern" in x for x in steps)
+    assert (
+        "The launch hoisted out and towing astern on her painter; the cutter and the jolly boat "
+        "griped fast on the booms; the ship is clear." in steps
+    )  # old: "The boats griped fast on the booms; the ship is clear."
+    assert "boat_in_tow" in w.ship.extra  # old: nothing towing astern
 
     def ship(*boats):
         return SimpleNamespace(spec=SimpleNamespace(boats=list(boats)))
