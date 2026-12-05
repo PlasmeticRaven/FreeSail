@@ -480,9 +480,13 @@ def test_the_posts_leaving_is_said_where_the_work_goes_on_short():
             break
     lines = _lines(world, n, start)
     shorts = [(t, text) for t, kind, text in lines if kind == "evolution.short_handed"]
+    # Package 133 (carried fault 27): her yards never braced since they stood square and her
+    # helm on a compass course, the watch braces them for the course as the foresail is set, on
+    # its tick (+304 s), the four short at the fore yard; on the trunk nothing followed the set.
     assert shorts == [
         (1, "Only five hands to the foresail; there are no more on deck."),
         (6, "Only four hands to the foresail; the master gone below."),
+        (304, "Only four hands to the fore yard; there are no more on deck."),
     ], shorts
     assert not [ln for ln in lines if ln[1] == "evolution.belayed"]
     (done,) = [t for t, kind, _ in lines if kind == "sail.set"]

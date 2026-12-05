@@ -3584,34 +3584,77 @@ def test_a_box_given_behind_a_heave_to_still_waiting_is_belayed_when_she_comes_t
 def test_a_box_given_while_her_heave_to_fails_begins_when_it_fails_and_boxes_her_off():
     """The lead's nudge 86, the reader's finding: a box given while a heave-to was failing saved
     her on the trunk, and the third pass refused it ("She is heaving to; she will not box off
-    while she comes to."), leaving her aback with her helm amidships. The brig in 12 kn under
-    plain sail, `heave to`, the wind four points onto her bow 20 s on, the box given 60 s on:
-    taken and waiting, her heave-to failed 600 s on ("Could not heave to: she would not lie to on
-    the starboard tack, ..."), the box begun at once, and "Boxed her off; braced sharp up on the
-    larboard tack, full and by." 709 s on, as on the trunk, line for line."""
+    while she comes to."), leaving her aback with her helm amidships. Its purpose: a box given
+    while a heave-to is failing waits, begins the second the heave-to fails, and boxes her off.
+
+    Re-aimed by package 133 (carried faults 27 and 32; the lead's ruling of 2026-12-04), the
+    brig in 12 kn. Old: `set plain sail`, 600 s, `heave to`, the wind four points onto her bow
+    20 s on, the box given 60 s on: her heave-to failed 600 s on and "Boxed her off; braced
+    sharp up on the larboard tack, full and by." 709 s on. Those orders no longer make a failing
+    heave-to: the watch braces her yards for the course at 173 s, her main topsail is set at 839
+    s for 433, the heave-to waits for it and begins with her spanker set and kept, and she lies
+    to (931 s), the box belayed. New: her plain sail all set first (300 s more, nothing of her
+    sail in hand) and the wind six points onto her bow: the box taken and waiting ("'Box off'
+    will follow 'heave to', ..."), her heave-to failed 600 s on ("Could not heave to: she would
+    not lie to on the starboard tack, ..."), the box begun that second, and "Boxed her off;
+    braced sharp up on the larboard tack, full and by." 708 s on. (Why six points: with her
+    plain sail all set, at four points she lies to 187 s after the order and the box is
+    belayed; at five she fails as at six, the same 600 and 708 s; a reader's measure.)"""
     world = _at_sea("data/ships/brig.yaml", 12.0)
-    n0 = len(world.log.all())
+    world.run(300)
+    runner = world.ship.extra["evolutions"]
+    assert not [i for i in runner.instances if i.evo.verb == "set"]
+    n0, t0 = len(world.log.all()), world.clock.tick
     assert world.submit("heave to").kind == "order.accepted"
     world.run(20)
-    _shift_the_wind(world, -4.0)
+    _shift_the_wind(world, -6.0)
     world.run(40)
     assert world.submit("box her off").kind == "order.accepted"
-    world.run(700)
+    world.run(2)
+    waits = [e.text for e in _after(world, n0) if e.kind == "evolution.waiting"]
+    assert waits == ["'Box off' will follow 'heave to', which the hands are still at."]
+    box = next(i for i in runner.instances if i.evo.id == "box_off")
+    for _ in range(537):  # to the second before her heave-to fails
+        assert box.waiting and "hove_to" not in world.ship.extra
+        world.tick()
+    world.run(161)
     after = _after(world, n0)
     failed = [e for e in after if e.kind == "evolution.failed"]
     boxed = [e for e in after if e.kind == "ship.boxed_off"]
     assert [e.text[:15] for e in failed] == ["Could not heave"], [e.text for e in failed]
-    assert boxed and boxed[0].tick > failed[0].tick, [e.text for e in after]
+    assert failed[0].tick - t0 == 600
+    begun = [e for e in after if e.kind == "evolution.started" and e.text.startswith("Box her")]
+    assert [e.tick for e in begun] == [failed[0].tick], [(e.tick - t0, e.text) for e in begun]
+    assert [(e.tick - t0, e.text) for e in boxed] == [
+        (708, "Boxed her off; braced sharp up on the larboard tack, full and by.")
+    ]
 
 
 def test_a_box_behind_a_lie_a_try_that_fails_its_own_check_is_still_carried_out():
     """Nudge 79, the declaration: a heave-to or lie a-try given and still waiting to begin is not
     `heave_to_in_hand`, for it may fail its own check, and a box behind it is wanted then. The
-    merchant brig, her main topsail not yet set: `lie a-try` taken, waiting behind her sail, and
-    failed 114 s on ("Could not bring her to: The main topsail is not set; ..."); the box behind
-    it carried out, "Boxed her off; braced sharp up on the starboard tack, full and by.", as
-    before."""
-    world = _at_sea("data/ships/merchant-brig.yaml")
+    merchant brig, her main topsail not set and no one having ordered it: `lie a-try` taken,
+    waiting behind her foresail in hand, and failed 57 s on ("Could not bring her to: The main
+    topsail is not set; ..."); the box behind it carried out, "Boxed her off; braced sharp up on
+    the starboard tack, full and by." (170 s on), as before.
+
+    The fixture alone re-aimed by package 133 (the lead's word of 2026-12-04), both assertions
+    as they were. Old: the brig ten minutes into `set plain sail`, her main topsail's setting
+    ordered and waiting, the `lie a-try` failed 114 s on. That fixture was a fault of its own
+    (the order taken, then refused for want of the one sail it had left waiting), now mended: a
+    `lie a-try` whose topsail has been ordered waits for it, and does not fail. New: the same
+    brig, wind and way, `set the foresail` alone and five minutes run."""
+    sc = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=15.0,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=270.0,
+        ship_speed_kn=5.0,
+    )
+    world = make_world(7, "data/ships/merchant-brig.yaml", sc)
+    world.submit("set the foresail")
+    world.run(300)
     n0 = len(world.log.all())
     assert world.submit("lie a-try").kind == "order.accepted"
     world.run(1)
@@ -4271,20 +4314,55 @@ def test_truth_a_sail_her_cast_held_left_aback_by_an_order_is_said_with_the_orde
         assert not yard_trim.read_sheet(ship, sail).held_to_windward, name
 
 
-def test_a_sheet_eased_on_a_ship_her_cast_does_not_hold_is_picked_as_before():
-    """The lead's nudge 132, item 1: the belayed sheet is picked for `ease` and `check` only on
-    a sail a cast holds. On the cutter hove to (no cast: today's ships have none), the trunk's
-    answers, word for word: the lee sheet's state."""
+def test_a_sheet_eased_outside_a_cast_is_the_holding_sheet_today_and_the_lee_on_a_lateen_hull(
+    tmp_path,
+):
+    """The lead's nudge 132, item 1, re-pinned by package 133 (carried fault 42, the lead's ruling
+    of 2026-12-04): the cast's rule (the belayed sheet for `ease` and `check` on a sail a cast
+    holds) has not spread. Outside a cast a ship of today picks by the general rule, the sheet
+    that holds the sail (`verbs._holding_sheet`), and a hull with a whole lateen by the engine's
+    as it was, the lee sheet.
+
+    The cutter hove to (no cast: today's ships have none), her fore staysail aback on its larboard
+    sheet. Old, the trunk's answer word for word, the lee sheet's state: "Order not carried out
+    ('ease the foresail sheet'): The starboard fore staysail sheet is already eased right off."
+    New: the larboard sheet is eased and she is aback still. The cutter is run three seconds
+    past the order: her heave-to now waits two for the braces the watch gave her yards for the
+    course steered (carried fault 27: "'Heave to' will follow 'brace the topgallant yard'"), and
+    her staysail is hauled to windward when it begins; on the trunk it began at the order, and
+    the trunk's answer above is the same three seconds on.
+
+    The tartane probe hove to by night (`_hove_to_by_night`, a metre of balance, 3.5 kn; no cast
+    in hand), her fore staysail held by its starboard sheet, the larboard let go: refused with
+    the larboard sheet's state, on this hash as on the trunk."""
     from tests.test_bellerophon import _hove_to_off_the_lizard
 
     world = _hove_to_off_the_lizard("data/ships/cutter.yaml")
+    world.run(3)
+    sheets = {ln.side: ln.state for ln in world.ship.sheets_of(world.ship.sails["fore.staysail"])}
+    assert sheets == {"larboard": LineState.BELAYED, "starboard": LineState.FREE}
     settled = replay.checkpoint_bytes(world)
     for words in ("ease the foresail sheet", "check the foresail sheet"):
+        world = _from(settled)
+        assert not scripts.cast_holds(world.ship, "fore.staysail")
+        reply = world.submit(words)
+        assert (reply.kind, reply.text) == (
+            "line.eased",
+            "Eased the larboard fore staysail sheet; the fore staysail now 47° off the "
+            "centreline; aback.",
+        ), reply.text
+
+    lateen = _hove_to_by_night(tmp_path, 1.0, 3.5)
+    assert not scripts.cast_holds(lateen.ship, "fore.staysail")
+    sheets = {ln.side: ln.state for ln in lateen.ship.sheets_of(lateen.ship.sails["fore.staysail"])}
+    assert sheets == {"starboard": LineState.BELAYED, "larboard": LineState.FREE}
+    settled = replay.checkpoint_bytes(lateen)
+    for words in ("ease the fore staysail sheet", "check the fore staysail sheet"):
         world = _from(settled)
         reply = world.submit(words)
         assert (reply.kind, reply.text) == (
             "order.rejected",
-            f"Order not carried out ('{words}'): The starboard fore staysail sheet is already "
+            f"Order not carried out ('{words}'): The larboard fore staysail sheet is already "
             "eased right off.",
         ), reply.text
 

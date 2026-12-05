@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-05, 02:06 UTC (for knowledge, nothing asked: the test suite's second step has joined the trunk at fc86e33a: a branch's push check is six jobs; the slow marks live in SLOW_TESTS; a new test over every hull goes in EVERY_HULL_TESTS; every run prints a line of its groups; the tartane and the engine's tests stay at the gate and are staged again on this trunk if their reader passes them). Nudge number: 158.
+Latest note: 2026-12-05, 07:00 UTC (TO THE ENGINE: item 2 as proposed, the refusal, with one measure of its words: the same sixteen runs with her sail shortened first, and a clause in the refusal if she then lies to; item 3 is the engine's as found; the wear's fifteen silent minutes are carried as the trunk's fault 70 and not built). Nudge number: 161.

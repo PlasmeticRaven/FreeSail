@@ -666,15 +666,30 @@ FROM_THE_GEAR = [
 ]
 
 
-def _set_once(w, name: str, sid: str) -> tuple[int, list, bool, int]:
+def _set_once(w, name: str, sid: str, braced_after: int = 0) -> tuple[int, list, bool, int]:
     """Set the sail now; the ticks it took, the log since, whether its hands were taken
-    as for work aloft, and how many of them go aloft by their rating."""
+    as for work aloft, and how many of them go aloft by their rating.
+
+    The ticks are counted to the tick the sail is set, read from the sail, and the runner
+    then run idle (package 133, carried fault 27: a square sail set while a course is
+    steered, the watch braces her yards for it after, 56 s of work that is no part of the
+    setting. Old, counted to the runner idle: the fore topsail from furled 333, from the gear
+    247. New, counted so: 389 and 247; counted to the sail set: 333 and 247, as they were)."""
     runner = runner_of(w)
     n0 = len(w.log)
     w.submit(f"set the {name}")
     inst = next(i for i in runner.instances if i.subject_id == sid)
     aloft = runner._aloft(inst)
-    t = tick_until_idle(w)
+    t = 0
+    while w.ship.sails[sid].state is not SailState.SET and t < 3000:
+        w.tick()
+        t += 1
+    # nothing is left hanging after the set (the old count to the runner idle caught it; a
+    # reader's finding on this re-pin): the runner is idle at once, or, after the first square
+    # sail set on her course and that one only, when the watch's braces for it are done
+    # (`braced_after`, 56 s measured)
+    after = tick_until_idle(w)
+    assert not runner.in_progress() and after == braced_after, (after, braced_after)
     return t, log_after(w, n0), aloft, inst.evo.id
 
 
@@ -690,7 +705,7 @@ def test_a_sail_set_from_the_gear_skips_the_stow_and_wants_no_hands_aloft(case):
     evo = registry.get(eid)
     steps = {s.do: s for s in evo.steps}
     assert steps[gear].aloft is False and steps[gear].duration_s < steps[stow].duration_s
-    furled_t, furled_log, _, _ = _set_once(w, name, sid)
+    furled_t, furled_log, _, _ = _set_once(w, name, sid, 56 if eid == "set_square" else 0)
     assert w.ship.sails[sid].state is SailState.SET
     w.submit(f"take in the {name}")
     tick_until_idle(w)
