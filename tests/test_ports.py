@@ -1487,12 +1487,15 @@ def test_the_pilot_warns_of_a_danger_ahead_by_name_in_time_to_act():
     warns = events(w, "port.pilot_warns")
     rock = [e for e in warns if e.data["danger"] == "black-rock-falmouth"]
     assert len(rock) == 1 and rock[0].severity is Severity.URGENT
-    # package 45: the hand to leave it on, as a pilot would say it
+    # package 45: the hand to leave it on, as a pilot would say it. Package 133 (carried fault
+    # 27, 27a): her yards are braced for the course as her sails are set (212 s), so she stands
+    # on at five knots and a half, warned at 420 s, seven cables off, and strikes at 841 s; on the
+    # trunk, her yards square, warned at 720 s, five cables off, struck at 1,201 s at three knots.
     assert rock[0].text == (
-        "The pilot warns: the Black Rock five cables ahead, right ahead; leave it to larboard, "
+        "The pilot warns: the Black Rock seven cables ahead, right ahead; leave it to larboard, "
         "the deeper water is to starboard."
     )
-    assert struck.tick - rock[0].tick >= 300  # in time to act
+    assert struck.tick - rock[0].tick >= 300  # in time to act (421 s; 481 s on the trunk)
     assert speaks_of_danger(rock[0].kind, rock[0].data) == "the pilot's warning"
     assert EVENTS["the pilot's warning"].kind == "port.pilot_warns"
     for name in ("pilot", "port", "people"):
@@ -1513,8 +1516,11 @@ def test_in_thick_weather_he_cannot_see_his_marks_and_warns_by_the_lead():
         "time run, and asks for the lead kept going and the anchor ready."
     )
     rock = [e for e in events(w, "port.pilot_warns") if e.data["danger"]]
+    # Package 133 (carried fault 27, 27a): her yards braced for the course as her sails are set,
+    # she stands on faster and is warned at 600 s, four cables off (struck at 841 s); on the
+    # trunk at 960 s, three cables off (struck at 1,201 s).
     assert [e.text for e in rock] == [
-        "The pilot, by the lead and the time run: the Black Rock three cables ahead; the "
+        "The pilot, by the lead and the time run: the Black Rock four cables ahead; the "
         "deeper water is to starboard."
     ]
     assert rock[0].data["thick"] is True

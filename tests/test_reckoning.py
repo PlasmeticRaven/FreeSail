@@ -1270,7 +1270,14 @@ def test_the_doubt_grows_by_the_hour_hove_to_and_becalmed_and_not_at_anchor():
     # hove to in a breeze: the same, and more for his doubt of her drift
     hove = chart_world(*IROISE, ship=BRIG, heading=300.0, start=datetime(1805, 6, 15, 10, 0))
     hove.submit("set topsails")
-    hove.run(600)
+    # her yards squared by order at 354 s (package 133, carried fault 27: the watch now braces
+    # them for the course steered as her topsails are set, at 359 s, and with three knots of
+    # way under her two topsails she will not be hove to; old, they stood square, she was taken
+    # aback at 376 s and hove to at 1,103 s; so squared she is aback at 399 s and hove to at
+    # 1,106 s)
+    hove.run(354)
+    hove.submit("square the yards")
+    hove.run(246)
     assert hove.submit("heave to").kind == "order.accepted"
     hove.run(600)
     assert "hove_to" in hove.ship.extra
@@ -2665,6 +2672,17 @@ def test_each_board_is_laid_down_by_itself(monkeypatch):
         w.submit("set plain sail")
         w.submit("steer N")
         w.run(1200)
+        # The account is brought up to this minute before it is set right, as the game's own
+        # orders that set it do (`set the reckoning`, the pilot's fix). Package 133 (carried
+        # fault 27; a reader's finding): set under the navigator's feet, as this was, it read
+        # out by her run since the last working on the same tick (1.38 miles), and the boards
+        # were then measured from there: 2.51 miles against 4.85 (0.52; "2.7 against 5.4" when
+        # this was written). The watch now braces her yards for her course (787 s), she is the
+        # faster on her first board (4.98 kn for 4.71), that run-on was 1.66 miles, and the
+        # same boards read 2.99 against 4.97 (0.6015), over the bound by the fixture's gap
+        # alone: from her first turn to the end the error grew the same, 1.08 miles, before
+        # the package and since. Brought up first, the account is right at the start (0.00).
+        nav.bring_up()
         nav.reckoning.set_position(w.position, w.clock.tick, sigma_nm=0.1)
         ordered = []
         for k in range(5):
@@ -2679,7 +2697,9 @@ def test_each_board_is_laid_down_by_itself(monkeypatch):
         assert any(tick < t <= tick + 3 * 60 for t in track), tick  # worked at the turn
     mean, _, mean_track = boards(99.0)  # the mean of her headings, as before
     assert len(track) >= len(mean_track) + 5
-    assert error < 0.6 * mean  # 2.7 miles against 5.4 at this seed
+    # 1.30 miles against 3.78 at this seed (0.35) since package 133; before it, with the account
+    # brought up as it now is in `boards`, 1.11 against 3.69 (0.30). The bound is as it was.
+    assert error < 0.6 * mean
 
 
 def test_a_fix_by_marks_on_one_hand_leaves_an_honest_account_at_anchor_in_the_bay():

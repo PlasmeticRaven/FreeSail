@@ -583,10 +583,29 @@ def see_kept_jibs_through(ship: Ship) -> None:
             continue
         rec["dire"] = dire
         name = _name(ship, sail)
+        if _handed_by_begun_work(ship, sid):
+            # work the hands are at is taking it in with the rest (`lie a-try`'s shortening of
+            # sail): no take in of its own is given to wait behind that work and to find, when
+            # its turn comes, the jib in the gear (package 133, carried fault 31)
+            ship.note(
+                "notable",
+                "sail.kept_jib",
+                f"Taking in the {name} before it goes: she will gripe without it.",
+                sid,
+            )
+            continue
         if not _work_on(ship, sid):
             vocab = vocab or load_vocabulary()
+            runner = ship.extra.get("evolutions")
             try:
-                _run(ship, f"take in the {name}", vocab)
+                if runner is not None and hasattr(runner, "ahead"):
+                    # before work that has not begun (a `lie a-try` waiting its turn holds the
+                    # jib with every sail it will hand): the jib does not stand past its dire
+                    # line for that work's wait (package 133, carried fault 31)
+                    with runner.ahead():
+                        _run(ship, f"take in the {name}", vocab)
+                else:
+                    _run(ship, f"take in the {name}", vocab)
             except OrderError as e:
                 ship.note(
                     "notable",
@@ -599,6 +618,42 @@ def see_kept_jibs_through(ship: Ship) -> None:
         ship.note(
             "notable", "sail.kept_jib", f"{doing} before it goes: she will gripe without it.", sid
         )
+
+
+def _handed_by_begun_work(ship: Ship, sail_id: str) -> bool:
+    """Whether work the hands are at, other than the sail's own, is taking it in with others:
+    `lie a-try` shortening sail (`LieATryScript.handed`, in its `hand_sails` phase)."""
+    runner = ship.extra.get("evolutions")
+    for inst in getattr(runner, "instances", None) or ():
+        script = getattr(inst, "script", None)
+        if getattr(inst, "waiting", True) or getattr(inst, "paused", False) or script is None:
+            continue
+        if getattr(script, "phase", None) == "hand_sails" and any(
+            getattr(sl, "id", None) == sail_id for sl in getattr(script, "handed", None) or ()
+        ):
+            return True
+    return False
+
+
+def kept_jib_strain_words(ship: Ship, subject: str | None, text: str) -> str:
+    """A kept jib's strain line as the log has it (package 133, carried fault 31): the strain's
+    own warning ends ": take in the jib." for a jib `shorten sail` left on her
+    (`physics.strain`, which reads that she is kept and not what the deck is doing, and is not
+    changed); where that order is given already the log does not advise it again: ": the hands
+    are taking it in." with hands on it, ": it is to be taken in." where the take in waits.
+    Any other line is returned as it came."""
+    marks = ship.extra.get(KEPT)
+    sail = ship.sails.get(subject) if subject else None
+    if not isinstance(marks, dict) or subject not in marks or sail is None:
+        return text
+    tail = f": take in the {_name(ship, sail)}."
+    if not text.endswith(tail):
+        return text
+    if _handed_by_begun_work(ship, subject) or _hands_on(ship, subject):
+        return text[: -len(tail)] + ": the hands are taking it in."
+    if _work_on(ship, subject):
+        return text[: -len(tail)] + ": it is to be taken in."
+    return text
 
 
 def _hands_on(ship: Ship, sail_id: str) -> bool:
