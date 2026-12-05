@@ -564,3 +564,16 @@ WAITING: reader B; cloud 222 / 1689.
 - Builder told by trigger trig_01Gz8JbDfxDXXghxJ9pUTJ7Q (10:36): merged; nothing asked; stand by; a mend of fault 72 only if the owner asks.
 - TO THE OWNER NOW: merged; ready to play + list; three decisions: (1) fault 72: mend now by 133's builder (a short pass, both tiers again ~5 h of its machine) or carry; (2) step 3: launch now? (my recommendation was "when 133 has joined": it has); (3) package 134: launch on the owner's word (brief ready). I intend to play a short solo session on the merged trunk now (say so).
 - The tartane must hold 133 (nudge 162).
+
+== 2026-12-05 10:37 UTC (second note of this minute) ==
+The ships session read nudge 162: claude/pkg-90 = 014e6626 (the trunk adb3ec70 with 133, merged clean, gen 20). The engine's 34989a29 to be carried in when its tiers end (TuningNotes the only conflict). The tartane holds her final tiers until pkg-90 holds both; then merges once, runs whole, reports ONE hash. Nothing owed by me; no nudge due.
+Owner told at ~10:37: 133 merged, the play list, three decisions (fault 72 carry or mend; step 3 launch; 134 launch), fault 74; I play a short solo session at the 11:13 check-in.
+
+== 2026-12-05 11:20 UTC ==
+MY PLAYTEST OF THE MERGED TRUNK: DONE ($S/play133 at adb3ec70; logs $S/play133-logs p1..p6; driven by the reader's probe.py). Do not repeat.
+- p5 frigate 12 kn: `heave to` two minutes into `set plain sail` -> hove to 593 s (the trunk refused); `fill away` -> filled 1,255, steady; `steer 090` across the wind -> put about, hangs in stays, boxed off, tacked 1,886 s, steady on E 4.6 kn. GOOD.
+- p1 topsail schooner from rest beam to wind, `steer 180`: foresail 207, mainsail 326, topsail 575, staysail 685, jib 709, topgallant 906; 5.5 kn on course. Fine (the topgallant-before-topsail case is the one that loses her way / pays off from 292.5).
+- p3 brig `set topsails` (no course): unbraced, aback 466 (as on the trunk: no course steered, 27a does not act); `heave to` -> "Could not heave to" 1,200; `back the main topsail` then `heave to` -> hove to 1,688; forced round 1,853; "hove to no longer" 2,137: as the report's item 18 says: under topsails alone she will not stay hove to.
+- p2 brig, a course too near the wind two minutes into making sail: FAULT 76 (both trees; new: once aback then 26 minutes silent going astern; the trunk three times aback, the same end). "she gybes by the helm" said of a brig.
+- p4 frigate 30 kn plain sail then `shorten sail`: reefs; nothing lost. p6 a launch: `set plain sail` refused "there is nothing in this ship it applies to" (a boat's; note only).
+Fault 76 pushed (docs only; does not touch the running check 1693). NEXT FREE FAULT 77.
