@@ -662,7 +662,6 @@ def test_truth_7_738_she_sails_as_a_fast_first_rate():
     assert all(45.0 <= o <= 65.0 for o in offs), (min(offs), max(offs))
 
 
-@pytest.mark.slow  # about 24 s, as the 74's twin is in the slow tier (tests/conftest.py)
 def test_her_helm_as_tuned_holds_truths_6_and_17():
     """Her `clr_x_m`, 6.3 m, a tuned figure (her file's note; docs/dev/TuningNotes.md, old beside
     new), held in the 74's forms of truths 6 and 17 (tests/test_bellerophon.py's own case; the

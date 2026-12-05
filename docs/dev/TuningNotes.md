@@ -42328,6 +42328,46 @@ own order, in the mainsail's place") belongs in the group's run (`freesail/order
 its list (`freesail/orders/storm.py`), keyed on `scripts.stands_apart`. My row names neither, so
 it is reported and not built.
 
+### The merge of the package's branch at e0846949: her renamed tests in the every-hull list (2026-12-05)
+
+Package 128's step 2 marks `every_hull` by a list of names (`EVERY_HULL_TESTS` in
+`tests/conftest.py`), made on the package's branch, where six of its functions still have the
+names they had before her files. Her branch renamed them when her files came in, so under their
+old names the list marked none of their tests. The merge gives the list her names, old beside new:
+
+| file | old name | new name | tests |
+|---|---|---|---|
+| `test_boat_towed.py` | `test_no_committed_file_is_served_a_towed_boat_or_a_lateen_shifting` | `test_a_committed_file_is_served_a_towed_boat_only_where_it_tows_and_no_lateen_shifting` | 22 |
+| `test_boat_towed.py` | `test_no_committed_file_tows_a_boat_so_no_ship_is_given_her_drag` | `test_a_committed_file_is_given_her_boats_drag_only_where_it_tows_her` | 22 |
+| `test_helm_kind.py` | `test_six_files_steer_by_a_tiller_with_a_note_and_the_rest_by_the_wheel` | `test_the_tiller_files_steer_by_a_tiller_with_a_note_and_the_rest_by_the_wheel` | 22 |
+| `test_pole_mast.py` | `test_the_smacks_main_is_the_one_committed_pole` | `test_the_smacks_main_and_the_tartanes_are_the_committed_poles` | 22 |
+| `test_view_geometry.py` | `test_no_committed_file_tows_a_boat_so_none_is_drawn` | `test_a_committed_file_serves_a_towed_boat_only_where_it_tows_her` | 22 |
+| `test_yard_level.py` | `test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of_todays_files_does` | `test_her_treou_and_her_great_lateen_stand_apart_on_her_files_and_no_other_sail_does` | 2 |
+
+And one function of hers that reads every committed file, added to the list as the step's report
+asks of a new test over every hull:
+`test_lateen_whole.py::test_the_committed_files_with_a_whole_lateen_are_the_tartanes_and_no_other`
+(1 test). Her one entry in `SLOW_TESTS` (truth 7-695, the
+lead's nudge 104, item 2) is kept, at the list's end.
+
+Measured with `python -m pytest -p no:cacheprovider -o addopts="" --slow --collect-only -q -m
+every_hull`:
+
+| tree | functions | tests |
+|---|---|---|
+| the package's branch at e0846949 (20 hulls) | 115 | 1,379 |
+| the merge, the list as the package's branch has it (counted: the seven's 113 tests unmarked) | 109 | 1,404 |
+| the merge, the list with her names | 116 | 1,517 |
+
+Every name in `EVERY_HULL_TESTS` is a function collected on the merge. Of `SLOW_TESTS`, four
+names are no function on the merge nor on the package's branch, so they mark nothing:
+- `test_orders_m4a.py::test_the_starter_file_loads_in_the_console_with_the_well_refused_and_the_rest_entered`;
+- `test_orders_m4a.py::test_the_starter_file_loads_in_the_console_with_the_well_held_and_the_rest_entered`;
+- `test_rollup.py::test_the_server_takes_speed_to_three_hundred_and_serves_the_store_by_ticks`;
+- `test_standing.py::test_the_well_is_held_in_the_book_and_never_fires`.
+
+They are the trunk's, not her branch's; reported, not mended.
+
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
 **1. Filled away and not paying off by herself, a hull with a whole lateen set has her head cast by her watch** (`scripts._cast_if_she_luffs`, `tend_lateen_cast`, `leave_off_lateen_cast`; read from `watch_filled_away`, `Runner.step` and `Runner._begin`). The fill away itself is the trunk's again, every ship's, its lines at their own seconds.
@@ -43865,3 +43905,12 @@ The list of five joined the trunk at 9a877dd4 (08cd478a). This list is owed befo
   - She stands for the tartane's hull, her file's heights, cuts and deck, and one of her tests is "a square yard over a whole lateen". So she is marked now: `dipping: true` on each whole lateen, as her files carry it and as `tests/test_lateen_whole.py` marks its probes (`_dipping`), at each of the file's three uses of the probe.
   - Marked, `has_whole_lateen` is true. On this tree every test of the file answers the same marked or not: 82 of 82, the same tests passing. Her tréou's two that package 133 re-measures (`test_set_the_treou_with_her_great_lateen_set_takes_the_lateen_in_first`, 107 s; `test_a_treou_going_up_is_belayed_by_set_the_mainsail_and_nothing_waits`, 48 s) keep the trunk's figures here. Under package 133's rules, which hold a hull marked so out, they go back to them there.
 - No pin moved by the fifth.
+
+## Package 90, the come-to's four tests: the changed copies no test noticed (the lead's nudge 153, 2026-12-04)
+
+The list of four and the fifth joined the trunk at e3fa84f1 (b6a1e93a). The lead's reader made four changed copies of nudge 148's come-to (item 4 (a), `HeaveToScript._come_to`) that every test passed. Four tests now catch them, each in `tests/test_lateen_whole.py`. No game code, and no pin, moves.
+- **The guard taken off the come-to** (every ship brought to the wind first): `test_a_ship_of_today_told_to_heave_to_with_the_wind_abaft_her_beam_is_laid_to_at_once`. The frigate and the cutter, plain sail in 15 kn, the wind 112 degrees off: no "Luffed her up", and their lines of laying to at the tick the heave-to begins. On the changed copy each is luffed, the frigate laid to 68 s after the line and the cutter 81 s.
+- **The yards not braced as she comes**, though the line says they are: `test_brought_to_the_wind_her_yard_is_braced_as_she_comes_before_she_is_laid_to`. The probe set as her file from 112 degrees in 20 kn: her topsail yard from -35.09 and 35.41 degrees at the order to 47.02 on her tack by the tick she is laid to, 40 s on. On the changed copy it stands at the order's angle until then.
+- **The two-minute cap ten times longer:** `test_brought_to_the_wind_in_light_air_she_is_laid_to_after_two_minutes_coming_at_most`. The probe set as her file in 1.5 kn by night, with almost no way on her: laid to 119 s after the line, 101 and 99 degrees off. On the changed copy, 201 and 181 s.
+- **The marks of an earlier failed heave-to left to the lay-to,** not cleared at the order: `test_the_mark_of_an_earlier_failed_heave_to_is_cleared_when_she_is_told_to_heave_to`. The mark a heave-to failed on the other tack leaves (set by the test as the failure sets it), `heave to` from 112 degrees, the heave-to belayed as she comes: `fill away` is refused. On the changed copy it is taken from the old mark, and her yards are braced full.
+- Each test fails on its changed copy and passes on the tree. The copy without the bracing also moves the light-air test.

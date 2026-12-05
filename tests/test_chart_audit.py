@@ -89,7 +89,6 @@ def test_the_sampled_grid_is_within_the_full_sweeps():
     assert some and some <= full
 
 
-@pytest.mark.slow
 def test_the_full_sweep_is_the_known_list_exactly():
     """The ratchet, slow: the full sweep's findings are the known list's, no more and no
     fewer, each within its ceiling: a finding mended takes its entry out."""

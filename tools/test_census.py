@@ -9,7 +9,9 @@ no workflow, and writes only into the folder it is given (`--out`).
         every test id as collected with `--slow`: file, tier, xdist group, cloud shard, and
         its skip and xfail marks with their reasons, evaluated on this machine; with
         `--verify-shards` it also collects the six shards as the cloud does
-        (`FREESAIL_SHARD=i/6`) and checks the shard column against them
+        (`FREESAIL_SHARD=i/6`) and checks the shard column against them, and that no
+        test is in two shards or in none; since step 2 it also gives each test's timing
+        key and the marks the conftest puts on by rule
     python tools/test_census.py times --inventory INV.csv --durations RUN.txt \\
             [--junit RUN.xml] --label fast --out DIR
         one run's per-test setup, call and teardown times and outcomes, tabulated by test,
@@ -24,6 +26,22 @@ no workflow, and writes only into the folder it is given (`--out`).
     python tools/test_census.py scan --out DIR
         a reading of the test files for what can pass with the game broken or hang: tests
         with no assert, sleeps and waits, wall-clock asserts, unbounded `while` loops
+    python tools/test_census.py timings --junit RUN.xml [RUN.xml ...] [--what TEXT] \\
+            [--out tests/timings.csv]
+        (step 2) the table the conftest deals the shards by: each collected test's seconds
+        from the junit files (a later file wins), keyed by tests/conftest.py's timing_key;
+        an old value is kept for a test still collected that no file timed, and a test no
+        longer collected is dropped
+    python tools/test_census.py compare --label L --before-inventory A.csv \\
+            --after-inventory B.csv --before-junit A.xml [...] --after-junit B.xml [...] \\
+            --out DIR
+        (step 2) the same tests with the same outcomes, before and after: every id with its
+        tier and outcome on each side and a verdict (same, new, gone, tier differs, outcome
+        differs; a skip's reason is compared too)
+    python tools/test_census.py mask FILE [FILE ...]
+        (step 2) a junit file made fit to keep in the repository: its key-shaped runs (some
+        test ids hold one on purpose) masked as the tables' are; `timings` and `compare`
+        read it as they read the run's own
 
 Run it again after the later steps of package 128 and compare the tables.
 """
@@ -145,10 +163,18 @@ class _Recorder:
     def pytest_collection_finish(self, session):
         from _pytest.skipping import evaluate_skip_marks, evaluate_xfail_marks
 
+        dealt = _shards_as_conftest(session)
         for item in session.items:
             marks = {m.name for m in item.iter_markers()}
-            group = item.get_closest_marker("xdist_group")
-            group_name = group.args[0] if group is not None and group.args else ""
+            # the group as xdist names it: every `xdist_group` mark's name, sorted, by "_"
+            group_name = "_".join(
+                sorted(
+                    {
+                        str(m.args[0] if m.args else m.kwargs.get("name", "default"))
+                        for m in item.iter_markers("xdist_group")
+                    }
+                )
+            )
             if item.path.name in BROWSER_FILES:
                 tier = "browser"
             elif "pace" in marks:
@@ -177,21 +203,59 @@ class _Recorder:
                 xfail_here = f"(condition raised {type(e).__name__})"
             key_now = _shard_key_as_conftest(item)
             key_meant = f"group:{group_name}" if group_name else item.nodeid
+            if dealt is not None:
+                shard = dealt[id(item)]
+            else:
+                shard = zlib.crc32(key_now.encode()) % CLOUD_SHARDS
             self.rows.append(
                 {
                     "nodeid": item.nodeid,
                     "file": item.path.name,
                     "tier": tier,
                     "xdist_group": group_name,
-                    "shard": zlib.crc32(key_now.encode()) % CLOUD_SHARDS,
+                    "shard": shard,
                     "shard_if_by_group": zlib.crc32(key_meant.encode()) % CLOUD_SHARDS,
                     "skip_marks": " | ".join(skip_reasons),
                     "skips_here": skipped_here,
                     "xfail_marks": " | ".join(xfail_reasons),
                     "xfail_here": xfail_here,
                     "params": len(getattr(getattr(item, "callspec", None), "params", {}) or {}),
+                    "timing_key": _timing_key(session, item),
+                    "marks": " ".join(sorted(marks & HARNESS_MARKS)),
                 }
             )
+
+
+# The marks the conftest puts on by its lists besides the tiers (package 128, step 2).
+HARNESS_MARKS = frozenset({"every_hull", "every_scenario"})
+
+
+def _conftest(session):
+    """The suite's own conftest module, as pytest loaded it."""
+    want = (ROOT / "tests" / "conftest.py").resolve()
+    for plugin in session.config.pluginmanager.get_plugins():
+        f = getattr(plugin, "__file__", None)
+        if f and Path(f).resolve() == want:
+            return plugin
+    return None
+
+
+def _shards_as_conftest(session) -> dict[int, int] | None:
+    """Each item's shard of `CLOUD_SHARDS` as tests/conftest.py deals them (package 128,
+    step 2: the groups whole, by measured time), from the conftest's own functions; None on
+    a tree whose conftest shards by the crc32 of the id (step 1's rule, read by
+    `_shard_key_as_conftest`)."""
+    c = _conftest(session)
+    if c is None or not hasattr(c, "_deal"):
+        return None
+    units = c._units(session.items, c._read_timings())
+    where = c._deal(units, CLOUD_SHARDS)
+    return {id(i): where[name] for _, name, its in units for i in its}
+
+
+def _timing_key(session, item) -> str:
+    c = _conftest(session)
+    return c.timing_key(item) if c is not None and hasattr(c, "timing_key") else ""
 
 
 INVENTORY_HEADER = [
@@ -206,6 +270,8 @@ INVENTORY_HEADER = [
     "xfail_marks",
     "xfail_here",
     "params",
+    "timing_key",
+    "marks",
 ]
 
 
@@ -297,15 +363,21 @@ def cmd_inventory(args) -> None:
     if args.verify_shards:
         mismatched = 0
         seen: set[str] = set()
+        twice: set[str] = set()
         mine = {r["nodeid"]: r["shard"] for r in rows}
         for i in range(CLOUD_SHARDS):
             got = collect_shard(i, CLOUD_SHARDS)
+            twice |= seen & got
             seen |= got
             wrong = [n for n in got if mine.get(n) != i]
             mismatched += len(wrong)
             print(f"shard {i}: {len(got)} collected, {len(wrong)} not where the table says")
         missing = set(mine) - seen
-        print(f"verify: {mismatched} misplaced, {len(missing)} in no shard")
+        extra = seen - set(mine)
+        print(
+            f"verify: {mismatched} misplaced, {len(missing)} in no shard, {len(twice)} in two, "
+            f"{len(extra)} not in the unsharded collection"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -1533,6 +1605,193 @@ def cmd_order(args) -> None:
         print(verdict, secs, first)
 
 
+# ---------------------------------------------------------------------------
+# Package 128, step 2: the timing table, and a run compared with another
+# ---------------------------------------------------------------------------
+
+TIMINGS = ROOT / "tests" / "timings.csv"
+
+
+def _junit_addresses(nodeid: str) -> set[tuple[str, str]]:
+    """(class name, name) of a node id as pytest's junit file spells it
+    (_pytest/junitxml.py, `mangle_test_address`), by both rules this suite meets: up to
+    pytest 9.1, split at "::" before the first "[" and the rest kept as it is; from 9.2,
+    split at "::" before the first "[" of the part after the file, the bracket's text
+    taken without a last "]" and put back between "[" and "]" (for an id with an xdist
+    group's suffix after its parameters, "t[1]@g" is spelt "t[1]@g]")."""
+    out = set()
+    path, bracket, params = nodeid.partition("[")
+    names = path.split("::")
+    names[0] = re.sub(r"\.py$", "", names[0].replace("/", "."))
+    names[-1] += bracket + params
+    out.add((".".join(names[:-1]), names[-1]))
+    file_part, sep, tail = nodeid.partition("::")
+    if sep:
+        name_part, bracket, params = tail.partition("[")
+        names = [re.sub(r"\.py$", "", file_part.replace("/", ".")), *name_part.split("::")]
+        if bracket:
+            names[-1] += f"[{params.removesuffix(']')}]"
+        out.add((".".join(names[:-1]), names[-1]))
+    return out
+
+
+def _junit_cases(paths: list[str], groups: dict[str, str]):
+    """(node id, outcome, message, seconds) of every testcase in the junit files, by the
+    node ids collected (`groups`: each id's xdist group, "" for none). A grouped test run
+    under `--dist loadgroup` is named in the file with its group's suffix ("...@group",
+    which may itself hold "::"): it is read back to its id without it. A case the
+    collection does not know keeps its junit spelling."""
+    known: dict[tuple[str, str], str] = {}
+    for n, group in groups.items():
+        for address in _junit_addresses(n) | (_junit_addresses(f"{n}@{group}") if group else set()):
+            known[address] = n
+            known[(_masked(address[0]), _masked(address[1]))] = n
+    for path in paths:
+        for case in ET.parse(path).getroot().iter("testcase"):
+            # a junit file kept in the repository has its key-shaped runs masked (`mask`)
+            cls, name = case.get("classname", ""), case.get("name", "")
+            nid = known.get((cls, name)) or known.get(
+                (_masked(cls), _masked(name)), f"{cls}::{name}"
+            )
+            outcome, msg = "passed", ""
+            for child in case:
+                if child.tag in ("failure", "error", "skipped"):
+                    outcome = {"failure": "failed", "error": "error", "skipped": "skipped"}[
+                        child.tag
+                    ]
+                    msg = (child.get("message") or "").replace("\n", " ")
+                    if child.tag == "skipped" and child.get("type") == "pytest.xfail":
+                        outcome = "xfailed"
+                    break
+            yield nid, outcome, msg, float(case.get("time") or 0.0)
+
+
+def read_timings(path: Path = TIMINGS) -> dict[str, float]:
+    out: dict[str, float] = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line and not line.startswith("#") and not line.startswith("seconds,"):
+                secs, _, key = line.partition(",")
+                out[key] = float(secs)
+    return out
+
+
+def cmd_timings(args) -> None:
+    """Write tests/timings.csv from the junit files of a run (the six shards' artifacts of a
+    whole-suite run, or a run here): each test's seconds by its timing key. A test still
+    collected but in none of the files keeps the seconds the table had for it; a test no
+    longer collected leaves the table. Later files win where two time the same test."""
+    os.chdir(ROOT)
+    rows = collect_inventory()
+    key_of = {r["nodeid"]: r["timing_key"] for r in rows}
+    if not any(key_of.values()):
+        raise SystemExit("this tree's conftest has no timing_key: nothing to write")
+    out = Path(args.out)
+    old = read_timings(out)
+    secs: dict[str, float] = {}
+    unknown = 0
+    group_of = {r["nodeid"]: r["xdist_group"] for r in rows}
+    for nid, _outcome, _msg, t in _junit_cases(args.junit, group_of):
+        if nid in key_of:
+            secs[key_of[nid]] = t
+        else:
+            unknown += 1
+    kept = 0
+    for key in set(key_of.values()):
+        if key not in secs and key in old:
+            secs[key] = old[key]
+            kept += 1
+    lines = [
+        "# Each test's measured seconds (setup, call and teardown, from a junit file), read by",
+        "# tests/conftest.py to deal the shards and to start the dearest first (package 128,",
+        "# step 2). The key is the test's file, class and function and the index of each",
+        "# parameter it takes (tests/conftest.py, timing_key): everything after the first comma.",
+        f"# Written by: python tools/test_census.py timings, from {args.what or 'junit files'},",
+        f"# at {_commit()[:12]}; {kept} tests kept from the table before.",
+        "seconds,key",
+    ]
+    lines += [f"{secs[k]:.2f},{k}" for k in sorted(secs)]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    untimed = len(set(key_of.values()) - set(secs))
+    print(
+        f"{len(secs)} tests timed ({kept} kept from before), {untimed} collected and untimed, "
+        f"{unknown} junit cases not collected here; {sum(secs.values()) / 3600:.2f} h in all"
+    )
+
+
+def cmd_mask(args) -> None:
+    """A junit file (or any text) made fit to keep in the repository: every key-shaped run
+    replaced by words saying so, as the tables are (`_masked`). Some test ids hold a key's
+    shape on purpose, and tests/test_api_door.py refuses any file of the repository that
+    holds one. `timings` and `compare` read a masked file as they read the run's own."""
+    for name in args.files:
+        path = Path(name)
+        text = path.read_text(encoding="utf-8")
+        masked = _masked(text)
+        if path.suffix == ".xml":
+            # in XML the words go escaped: a bare "<" would end the file's well-formedness
+            masked = masked.replace("<masked: a key's shape>", "&lt;masked: a key's shape&gt;")
+        if masked != text:
+            path.write_text(masked, encoding="utf-8")
+        print(f"{name}: {'masked' if masked != text else 'nothing to mask'}")
+
+
+def cmd_compare(args) -> None:
+    """Two runs of the same tier compared test by test: the ids collected (the inventories)
+    and the outcome of each (the junit files), before a change and after it."""
+    inv_b = {r["nodeid"]: r for r in read_table(Path(args.before_inventory))}
+    inv_a = {r["nodeid"]: r for r in read_table(Path(args.after_inventory))}
+    groups_b = {n: r.get("xdist_group", "") for n, r in inv_b.items()}
+    groups_a = {n: r.get("xdist_group", "") for n, r in inv_a.items()}
+    oc_b = {n: (o, m) for n, o, m, _ in _junit_cases(args.before_junit, groups_b)}
+    oc_a = {n: (o, m) for n, o, m, _ in _junit_cases(args.after_junit, groups_a)}
+    ids = sorted(set(inv_b) | set(inv_a) | set(oc_b) | set(oc_a))
+    rows = []
+    tally: dict[str, int] = defaultdict(int)
+    for n in ids:
+        tb, ta = inv_b.get(n, {}).get("tier", ""), inv_a.get(n, {}).get("tier", "")
+        (ob, mb), (oa, ma) = oc_b.get(n, ("", "")), oc_a.get(n, ("", ""))
+        if n not in inv_b:
+            verdict = "new"
+        elif n not in inv_a:
+            verdict = "gone"
+        elif tb != ta:
+            verdict = "tier differs"
+        elif ob != oa or (ob == "skipped" and mb != ma):
+            verdict = "outcome differs"
+        else:
+            verdict = "same"
+        tally[verdict] += 1
+        rows.append([n, tb, ta, ob, oa, mb[:200] if ob != "passed" else "", verdict])
+    write_table(
+        Path(args.out) / f"compare-{args.label}.csv",
+        f"the run '{args.label}' before ({args.before_what}) and after ({args.after_what}), "
+        "test by test: tier by the inventories, outcome by the junit files; a skip's reason is "
+        "compared too",
+        [
+            "nodeid",
+            "tier_before",
+            "tier_after",
+            "outcome_before",
+            "outcome_after",
+            "message",
+            "verdict",
+        ],
+        rows,
+    )
+    by = defaultdict(int)
+    for n in ids:
+        if n in oc_b:
+            by[("before", oc_b[n][0])] += 1
+        if n in oc_a:
+            by[("after", oc_a[n][0])] += 1
+    print(f"{args.label}: {dict(tally)}")
+    print(f"{args.label} outcomes: {dict(sorted(by.items()))}")
+    for r in rows:
+        if r[-1] not in ("same",):
+            print("  ", r[-1], r[0], r[3], "->", r[4])
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -1609,6 +1868,27 @@ def main(argv: list[str] | None = None) -> None:
     od.add_argument("--limit", type=int, default=7200)
     od.add_argument("--out", required=True)
     od.set_defaults(fn=cmd_order)
+
+    tm = sub.add_parser("timings")
+    tm.add_argument("--junit", nargs="+", required=True)
+    tm.add_argument("--what", default="", help="the run: workflow run, shards, machine")
+    tm.add_argument("--out", default=str(TIMINGS))
+    tm.set_defaults(fn=cmd_timings)
+
+    cp = sub.add_parser("compare")
+    cp.add_argument("--label", required=True)
+    cp.add_argument("--before-inventory", required=True)
+    cp.add_argument("--after-inventory", required=True)
+    cp.add_argument("--before-junit", nargs="+", required=True)
+    cp.add_argument("--after-junit", nargs="+", required=True)
+    cp.add_argument("--before-what", default="")
+    cp.add_argument("--after-what", default="")
+    cp.add_argument("--out", required=True)
+    cp.set_defaults(fn=cmd_compare)
+
+    mk = sub.add_parser("mask")
+    mk.add_argument("files", nargs="+")
+    mk.set_defaults(fn=cmd_mask)
     ns = p.parse_args(argv)
     ns.fn(ns)
 

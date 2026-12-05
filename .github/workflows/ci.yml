@@ -11,7 +11,15 @@ name: checks
 #   - on Linux and on Windows, the owner's platform, with UTF-8 as the owner runs it;
 #   - the suite on all the runner's cores (pytest-xdist), each module-scoped fixture on
 #     one worker (`--dist loadgroup`);
-#   - a newer push to the same branch cancels the run of the older one, both jobs.
+#   - in three shards on each system (package 128, step 2: one job took two to three
+#     hours), dealt by measured time as the whole suite's are (tests/conftest.py's
+#     FREESAIL_SHARD, tests/timings.csv), each shard's dearest tests first; the lint once,
+#     in the first Linux shard; the skipped tests named (`-rs`), a test past an hour ended
+#     as a failure (`--timeout 3600`, pytest-timeout; by a thread on Windows, which ends
+#     the worker, and there the shard ends with it, `--max-worker-restart 0`: xdist's
+#     replacement worker under `--dist loadgroup` waits for ever), and each shard's junit
+#     file kept as an artifact;
+#   - a newer push to the same branch cancels the run of the older one, every job.
 # The gate release workflow runs the whole suite on the gate commit.
 
 on:
@@ -45,14 +53,16 @@ concurrency:
 
 jobs:
   test:
-    name: ${{ inputs.slow && 'whole suite' || 'fast tier' }} (${{ matrix.os }})
+    name: ${{ inputs.slow && 'whole suite' || 'fast tier' }}, shard ${{ matrix.shard }} of 3 (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        shard: [0, 1, 2]
     runs-on: ${{ matrix.os }}
     env:
       PYTHONUTF8: "1"
+      FREESAIL_SHARD: ${{ matrix.shard }}/3
     defaults:
       run:
         # bash on both: Git for Windows' bash is on the Windows runner. `python` there is
@@ -64,10 +74,20 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install -e ".[dev,server]"
-      - name: Lint (once, on Linux)
-        if: runner.os == 'Linux'
+      - name: Lint (once, in the first Linux shard)
+        if: runner.os == 'Linux' && matrix.shard == 0
         run: |
           python -m ruff check .
           python -m ruff format --check .
-      - name: The fast tier (the whole suite when asked for)
-        run: python -m pytest -n auto --dist loadgroup ${{ inputs.slow && '--slow -rfE' || '' }}
+      - name: The fast tier, this shard (the whole suite when asked for)
+        run: >-
+          python -m pytest -n auto --dist loadgroup ${{ inputs.slow && '--slow' || '' }}
+          -rfEs --timeout 3600 ${{ runner.os == 'Windows' && '--timeout-method thread --max-worker-restart 0' || '' }}
+          --junitxml junit-shard-${{ matrix.shard }}.xml
+      - name: The shard's junit file
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-${{ matrix.os }}-shard-${{ matrix.shard }}
+          path: junit-shard-${{ matrix.shard }}.xml
+          if-no-files-found: warn

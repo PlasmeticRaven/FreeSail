@@ -300,7 +300,6 @@ def a_day_observed(hours: float = 24.0, follow_at_hour: float = 20.0):
     return w, hull, before
 
 
-@pytest.mark.slow
 def test_a_day_observed_runs_with_the_business_on_and_the_centre_where_the_observer_looks():
     w, hull, before = a_day_observed()
     assert w.followed == "medusa" and w.position == hull.position and hull.awake
