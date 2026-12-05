@@ -956,9 +956,32 @@ verbs:
                come alongside her, back to the ship]
     object: boat
     level: 1
+  # Each form takes the boat's own name as well (the owner's B-10 of 2026-12-05; B-9's names):
+  # the boat she names is the one cut adrift, and another of hers, or one she has not, is refused
+  # (`orders.boat`). "Cut the launch adrift" and "cut the cutter adrift" were its forms before,
+  # and cut her boat whatever the name.
   cut the boat adrift:
-    synonyms: [cut the boat loose, cast the boat adrift, cut the launch adrift, cut the cutter adrift,
-               let the boat go adrift]
+    synonyms: [cut the boat loose, cast the boat adrift, let the boat go adrift,
+               cut the launch adrift, cut the launch loose, cast the launch adrift,
+               let the launch go adrift, cut the long boat adrift, cut the long boat loose,
+               cast the long boat adrift, let the long boat go adrift, cut the yawl adrift,
+               cut the yawl loose, cast the yawl adrift, let the yawl go adrift,
+               cut the cutter adrift, cut the cutter loose, cast the cutter adrift,
+               let the cutter go adrift, cut the jolly boat adrift, cut the jolly boat loose,
+               cast the jolly boat adrift, let the jolly boat go adrift, cut the gig adrift,
+               cut the gig loose, cast the gig adrift, let the gig go adrift, cut the barge adrift,
+               cut the barge loose, cast the barge adrift, let the barge go adrift,
+               cut the pinnace adrift, cut the pinnace loose, cast the pinnace adrift,
+               let the pinnace go adrift, cut the punt adrift, cut the punt loose,
+               cast the punt adrift, let the punt go adrift, cut the first cutter adrift,
+               cut the first cutter loose, cast the first cutter adrift,
+               let the first cutter go adrift, cut the second cutter adrift,
+               cut the second cutter loose, cast the second cutter adrift,
+               let the second cutter go adrift, cut the small cutter adrift,
+               cut the small cutter loose, cast the small cutter adrift,
+               let the small cutter go adrift, cut the second launch adrift,
+               cut the second launch loose, cast the second launch adrift,
+               let the second launch go adrift]
     object: boat
     level: 1
   # The tow (package 82, item 5; `freesail/world/boats.py`): the boat ahead on a tow-line

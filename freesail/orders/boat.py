@@ -16,7 +16,8 @@ On the ship: `cut the boat adrift`, `tow her with the boat [to <the point or bea
 and `the boat alongside` to end a tow or recall a manned boat; `veer the boat astern` ("hoist
 out the boat") and `hoist in the boat`, her boat moved between the booms and the tow by the
 ship's hands (the owner's T-h of 2026-12-05), and by her own name as well ("hoist out the
-launch", the owner's B-9; another of her boats is refused). Each is refused in words on a
+launch", the owner's B-9; another of her boats is refused), as `cut the boat adrift` is
+(B-10). Each is refused in words on a
 hull that is no boat, or about a boat she has not got. The thrust the oars give is
 `physics/oars.py`'s.
 """
@@ -61,11 +62,13 @@ BOAT_PLACE = {
 }
 
 _POSITION = re.compile(r"\d+\s*\d*\s*[NS]\b.*\d+\s*\d*\s*[EW]\b", re.I)
-# The name the two said her by (the owner's B-9 of 2026-12-05): the words of the form between
-# its own ("veer the launch astern", "hoist in the long boat"); "boat" where none is read.
+# The name the two said her by (the owner's B-9 of 2026-12-05), and `cut the boat adrift` (B-10):
+# the words of the form between its own ("veer the launch astern", "hoist in the long boat",
+# "cut the cutter adrift"); "boat" where none is read.
 _NAMED = re.compile(
     r"^(?:(?:veer|tow|stream) the (.+) astern|hoist (?:out|in) the (.+)"
-    r"|hoist the (.+) (?:out|in|aboard)|(?:haul|take) the (.+) aboard|get the (.+) in)$"
+    r"|hoist the (.+) (?:out|in|aboard)|(?:haul|take) the (.+) aboard|get the (.+) in"
+    r"|(?:cut|cast) the (.+) (?:adrift|loose)|let the (.+) go adrift)$"
 )
 
 
@@ -294,6 +297,11 @@ def _ship_order(world: Any, verb: str, rest: str, phrase: str = "") -> Result:
     if verb == "cut the boat adrift":
         if boats.is_boat(hull):
             raise OrderError("You are in the boat; she is cut adrift from the ship, not from her.")
+        # by her name too (the owner's B-10 of 2026-12-05): the boat she names is the one cut
+        # adrift, the one her state stands for; another of hers, or one she has not, is refused
+        not_hers = _not_her_boat(hull, _boat_said(phrase), boats.state_boat(hull))
+        if not_hers:
+            raise OrderError(not_hers)
         text = boats.cut_adrift(world, hull)
         return "boat.lost", text, {"how": "cut adrift"}
     if verb == "tow her with the boat":
@@ -320,21 +328,23 @@ def _ship_order(world: Any, verb: str, rest: str, phrase: str = "") -> Result:
 
 
 def _boat_said(phrase: str) -> str:
-    """The boat's name in the words of `veer the boat astern` or `hoist in the boat` and their
-    forms (`_NAMED`): "launch" of "hoist out the launch"; "boat" for "the boat", or none read."""
+    """The boat's name in the words of `veer the boat astern`, `hoist in the boat` or `cut the
+    boat adrift` and their forms (`_NAMED`): "launch" of "hoist out the launch"; "boat" for "the
+    boat", or none read."""
     found = _NAMED.match(" ".join(str(phrase or "").lower().split()))
     return next((g for g in found.groups() if g), "boat") if found else "boat"
 
 
-def _not_her_boat(hull: Any, said: str) -> str:
-    """The refusal where the name said is not the boat the two orders move (the owner's B-9 of
-    2026-12-05; one boat stands for all, `world.boats.errands_boat`), or "": "the boat" and her
-    own name, kind or id (`world.boats.boat_named`, as `go to the launch` reads one) are hers;
-    another of her boats stays on the booms, and a boat she does not carry is none of hers. A
-    ship with no boat is left to the order's own refusal."""
+def _not_her_boat(hull: Any, said: str, mine: Any = None) -> str:
+    """The refusal where the name said is not the boat the order works on (the owner's B-9 and
+    B-10 of 2026-12-05; one boat stands for all: `mine`, by default the errands' boat the two
+    orders move, `world.boats.errands_boat`), or "": "the boat" and her own name, kind or id
+    (`world.boats.boat_named`, as `go to the launch` reads one) are hers; another of her boats
+    stays on the booms, and a boat she does not carry is none of hers. A ship with no boat is
+    left to the order's own refusal."""
     from freesail.world import boats
 
-    mine = boats.errands_boat(hull.ship)
+    mine = mine if mine is not None else boats.errands_boat(hull.ship)
     if said == "boat" or mine is None:
         return ""
     named = boats.boat_named(hull, said)

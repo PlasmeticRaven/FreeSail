@@ -973,6 +973,16 @@ def errands_boat(ship: Any) -> Any:
     return max(boats, key=lambda b: (b.tons, b.length_ft)) if boats else None
 
 
+def state_boat(ship_hull: Any) -> Any:
+    """The boat the ship's `BoatState` stands for, the one `cut the boat adrift` loses
+    (`lose_boat`): her file's boat by the state's `boat_id` (a boat manned, or sent by her
+    name), else the errands' boat (`errands_boat`); None for a ship with no boat."""
+    state = getattr(getattr(ship_hull, "dealings", None), "boat", None)
+    boats = getattr(getattr(getattr(ship_hull, "ship", None), "spec", None), "boats", None) or []
+    named = str(getattr(state, "boat_id", "") or "")
+    return next((b for b in boats if b.id == named), None) or errands_boat(ship_hull.ship)
+
+
 def _in_tow(ship: Any, state: Any) -> list[tuple[Any, Any]]:
     """Each towed boat in tow now with her hull (`keep_in_tow`'s): not the boat away or lost
     (`state`, the ship's `BoatState`: hers by id, or the errands' boat where it names none, as a

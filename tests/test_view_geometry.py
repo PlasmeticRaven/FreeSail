@@ -8846,9 +8846,24 @@ def test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place
 
 @pytest.mark.parametrize("path", EVERY_SHIP)
 def test_no_committed_file_tows_a_boat_so_none_is_drawn(path):
-    """The guard: no committed file tows a boat, so her graph serves none (`_towed_entry`) and the
-    drawing draws none; today's nineteen files, old beside new, the same point for point."""
-    assert "boats" not in graph_of(path)
+    """The guard: no committed file tows a boat, so the drawing draws none. Her graph serves her
+    one boat, the one that stands for all (`_towed_entry`; Design-Package90-Boat.md §2.5, item
+    1): her id, her name and her length, `towed` false; the drawing draws a boat served `towed`
+    alone (`towedBoatFigures`); a ship with no boat is served none. Old: no committed file's
+    graph served `boats`, when the graph named towed boats alone; moved by the boat's build
+    (the engine's `20afc0a5`, the lead naming this test alone to it). Today's files, old beside
+    new, the same point for point."""
+    from freesail import units
+    from freesail.world.boats import errands_boat
+
+    boat = errands_boat(make_ship(path))
+    want = []
+    if boat is not None:
+        length_m = units.feet_to_m(float(boat.length_ft))
+        want = [{"id": boat.id, "name": boat.name, "towed": False, "length_m": length_m}]
+    served = graph_of(path).get("boats", [])
+    assert served == want
+    assert not [b for b in served if b["towed"] and b["length_m"] > 0]
 
 
 # ---------------------------------------------------------------------------

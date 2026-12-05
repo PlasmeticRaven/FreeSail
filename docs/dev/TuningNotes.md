@@ -43307,3 +43307,31 @@ The engine's part of `docs/design/Design-Package90-Boat.md`, as the owner ruled 
   - B-8: the order refused with 1.5 kn astern and accepted with 0.4 astern and 1.0 ahead, in each of three forms; and the lugger hove to in 25 kn cleared with her boat on the booms.
   - B-9: every committed ship with a boat, every boat she carries, in every form of the two orders, read as the order; and at anchor, her own boat by her name works as "the boat" does, another of hers is refused, and a boat she does not carry is none of hers.
   - Each fails with its mend out. The B-9 truth fails on all fifteen ships without the mend, and again with the new words alone and no name read.
+
+## Package 90, `cut the boat adrift` by her own name, and three pins the boat's build moved (the owner's B-10, the lead's nudges of 2026-12-05 after the engine's 18:45 and 19:47 sections)
+
+**B-10.** `cut the boat adrift` carried "cut the launch adrift" and "cut the cutter adrift" among its forms, and read no name. So on the brig "cut the cutter adrift" cut her launch adrift. Now:
+- **The words** (`data/vocabulary.yaml`): each of its four forms of "the boat" (`cut the boat adrift`, `cut the boat loose`, `cast the boat adrift`, `let the boat go adrift`) takes each of B-9's thirteen names: 5 forms → 55. The grammar page, generated, grows 109,525 characters → 110,818.
+- **The name read** (`orders.boat._boat_said`, B-9's) and judged by B-9's check (`_not_her_boat`) against the boat the cut loses: the one her `BoatState` stands for (`world.boats.state_boat`: by its `boat_id`, a boat manned or sent by her name, else the errands' boat, the one that stands for all).
+  - Her boat by name, kind or id is cut adrift, as "the boat" is.
+  - Another of hers is refused: "The cutter stays griped on the booms; the launch stands for all her boats here."
+  - One she does not carry is refused: "She carries no gig; the launch stands for all her boats here."
+  - A ship with no boat keeps the order's own "She carries no boat: the ship's file lists none."
+
+**Today's twenty, `cut the boat adrift`, old (`7a72618f`) beside new.** Each committed file brought to her anchor in Carrick Road as the tests do, and a minute more; the boats' own files, which carry no anchor, lie in the roads as long. Then each of the order's six forms of before, on a copy: the reply, the lines of 5 s after, her `boat` reading and her snapshot's `boats`. That is 120 scenes.
+- **99 are byte for byte:** every form of "the boat" on every file, and every form on the five boats' own files ("She carries no boat").
+- **21 move, each as B-10 rules**, from "The boat cut adrift by order. A new one is the yard's." and her boat lost, to refused, her boat at the booms:
+  - "cut the cutter adrift" on all 15 ships with a boat, for no ship's boat that stands for all is a cutter. On the brig and the corvette: "The cutter stays griped on the booms; the launch stands for all her boats here." On the frigate, the razee, the seventy-four, the sixty-four and the three-decker, "the cutter" is her first cutter, by kind: "The first cutter stays griped on the booms; …". On the other eight: "She carries no cutter; the long-boat (or the boat) stands for all her boats here."
+  - "cut the launch adrift" on the 6 whose boat is no launch by name or kind: the cutter, the lugger and the smack (her boat a yawl) and the hermaphrodite brig and the two schooners (a long-boat). "She carries no launch; …".
+  - "cut the launch adrift" still cuts her launch on the brig, the corvette, the frigate, the razee and the three ships of the line, and the long-boat of the bilander and the merchant brig, which is of the launch's kind.
+
+**Today's twenty, every other order and clearing for action,** old (`7a72618f`) beside new: nudge 160's 120 scenes with nudge 164's two orders, and clearing for action's 120 (as in the boat's section above), **240 of 240 byte for byte**, the served `boats` included.
+
+**Three pins the boat's build (`20afc0a5`) moved, which I had not found** (its tier run was stopped, and I had run its test files and the twenty alone). Each fails from `20afc0a5` and passed before it. The lead named the first and accepted the other two as pins the step moves.
+- `tests/test_view_geometry.py`, `test_no_committed_file_tows_a_boat_so_none_is_drawn` (named by the lead for this test alone): `"boats" not in graph_of(path)` → her graph serves her one boat, the one that stands for all (`errands_boat`), `[{"id", "name", "towed": false, "length_m"}]`, her file's length in metres, and none is served `towed`, so the drawing (`towedBoatFigures`, which draws a boat served `towed` alone) draws none. A ship with no boat is served none, as before. The other 15 of the 20 files serve her boat; the five boats' own files serve none.
+- `tests/test_parity.py`, `SNAPSHOT_BLOCKS`: no `boats` block → `"boats"`, the reading `boat` (her boat at the booms, towing astern, away or lost).
+- `tests/test_diana.py`, `test_every_evolutions_want_against_her_watches_is_listed`: 113 evolutions → 115; 85 manned whole by either of her watches → 87 (the two new ones, eleven hands each); 28 all hands' work, unchanged.
+
+### Pins moved, old beside new
+- The three above.
+- The new truth, in `tests/test_boat_towed.py`: every form of `cut the boat adrift` with each boat's name of every committed ship with a boat read as the order; on the brig at anchor, "cut the cutter adrift" and "cast the gig adrift" refused with her launch at the booms, and "cut the launch adrift" cutting her. It fails with the name check out (the cutter's order loses her launch).

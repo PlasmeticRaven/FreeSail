@@ -1149,3 +1149,44 @@ def test_each_ships_boats_are_understood_by_their_own_names_in_both_orders(path)
             == f"She carries no gig; {name} stands for all her boats here."
         )
     assert w.submit(f"hoist out {name}").kind == "order.accepted"
+
+
+def test_cut_the_boat_adrift_by_her_name_cuts_her_and_no_other_boat():
+    """The owner's B-10: `cut the boat adrift` carried "cut the launch adrift" and "cut the cutter
+    adrift" among its forms and read no name, so the brig's "cut the cutter adrift" cut her launch
+    adrift. Now every form takes each of her boats' names (B-9's), and the boat she names is the
+    one cut adrift: the one her state stands for (`B.state_boat`: her errands' boat, the launch).
+    The brig at anchor in Carrick Road a minute more: "cut the cutter adrift" is refused and her
+    launch is not lost; a boat she does not carry is refused; "cut the launch adrift" cuts her."""
+    from freesail.orders import grammar
+    from freesail.orders.vocabulary import load_vocabulary
+
+    verb = "cut the boat adrift"
+    forms = [f for f in (verb, *load_vocabulary().verbs[verb].synonyms) if "the boat" in f]
+    assert len(forms) == 4
+    for path in BOAT_SHIPS:
+        ship = load_ship(str(path))
+        for boat in ship.spec.boats:
+            for form in forms:
+                said = form.replace("the boat", boat.name)
+                assert grammar.parse(ship, said).verb == verb, (path.stem, said)
+    w0 = at_anchor_in(CARRICK_ROAD, ship="data/ships/brig.yaml")
+    w0.run(60)
+    assert B.state_boat(w0.own).id == "launch"
+    for order, said in (
+        (
+            "cut the cutter adrift",
+            "The cutter stays griped on the booms; the launch stands for all her boats here.",
+        ),
+        ("cast the gig adrift", "She carries no gig; the launch stands for all her boats here."),
+    ):
+        w = replay.trial_copy(w0, raising=True)
+        r = w.submit(order)
+        w.run(2)
+        assert r.kind == "order.rejected" and r.text.split("): ", 1)[1] == said, r.text
+        assert not w.dealings.boat.lost and w.readings.words("boat") == "the launch at the booms"
+    w = replay.trial_copy(w0, raising=True)
+    assert w.submit("cut the launch adrift").kind == "boat.lost"
+    w.run(2)
+    assert w.dealings.boat.lost == "cut adrift"
+    assert w.readings.words("boat").startswith("the launch lost: cut adrift on the ")
