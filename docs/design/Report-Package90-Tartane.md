@@ -214,7 +214,24 @@ that she is told she is hove to no longer, is served by the order named, 84 of 8
 10 of 10. Today's twenty are unmoved, 69 cases line for line. On my head the fast tier passes
 whole: 10,382 tests, 10,373 passed. Over every hull with `--slow`, 5,280 tests, 5,270 passed; the
 two that failed are truth 51's pace floor, a clock test that fails alone on the package's branch
-too, with no file of hers. Her hash is the commit that adds §34.
+too, with no file of hers. *(Corrected in §35.6: two tests failed at truth 51's floor, the day
+under systems and 7-159's convoy of six. Alone, 7-159 failed on the package's branch both
+times, and the day under systems passed all four times on both trees, as §34.5 has it.)* Her
+hash is the commit that adds §34.
+
+**The lead's nudges 159 to 163 (§35).** 3422812 was held on a list of seven. The engine did
+items 1 to 5, item 3 settled as its own, in 34989a29; I did items 6 and 7 and §34.3's correction.
+`527fc3c` grounds three figures of her generator and makes her design's "all sail" what her file
+has. §34.3's claim that her road reached no untrue line was itself untrue, and is corrected in
+place, with the head of §34's pace sentence. `2c3788d` merges `…/pkg-90` at e0846949, and
+`21a0ef9` at 80e6d8fa, with package 133 and the engine's part. On her road at 02:00, 12:00 and
+14:00, 1,080 runs on that merge, no line names a tack she does not lie on (5 before), and every
+heave-to that fails, or that she is told she has left, is served by the order named, 143 of 143.
+Today's twenty and her own orders were read on that tree: the twenty the same in all 69 cases with
+her files and without. Over every hull, `--slow -m every_hull`, 1,517 passed; the fast tier
+whole on 3707ebf, 10,472 passed and none failed. Put to the owner in plain words: the trader's
+wear saying "Steady" every twenty seconds while her lateens are shifted, and item 6's refusal
+clause; carried fault 76 is reached once. Her hash is the commit that adds §35.
 
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
@@ -225,7 +242,8 @@ cb5ac42b, and §28's run is on that merge. `5179e5d` merges it at 34a2569a, and 
 that merge. `212874a` merges it at 90934a0c, and §30's run is on that merge. `047f694` merges it
 at 23706757, and §31's run is on that merge. `e0af8c4` merges it at c876139e, and §32's run is on
 that merge. `2bbc038` merges it at a9e75eef, and §33's run is on that merge. `f597eaa` merges it
-at b66ec807, and §34's run is on that merge. Nothing was rebased or forced.
+at b66ec807, and §34's run is on that merge. `2c3788d` merges it at e0846949, and `21a0ef9` at
+80e6d8fa, and §35's runs are on that merge. Nothing was rebased or forced.
 
 ## 1. The commits
 
@@ -266,6 +284,10 @@ at b66ec807, and §34's run is on that merge. Nothing was rebased or forced.
 | the pins the merge moved, in the notes (§33) | `8a9b01443ee7e8b5d9f1e70142c4612c73dd3084` | `docs/dev/TuningNotes.md` |
 | the merge of `…/pkg-90` at b66ec807, her stems in `JOINED` (§34) | `f597eaaa33225abf08576906933865e793596dbf` | one by meaning: `tests/test_laid_afloat.py` |
 | her `JOINED`, her road against the four and today's twenty, in the notes (§34) | `dc8675309ce11d61188c16af5b32bb7b36f8721c` | `docs/dev/TuningNotes.md` |
+| the lead's nudge 159, items 6 and 7: three figures of her generator grounded, her design's all sail (§35.2, §35.3) | `527fc3caa50d766f82323868cb2393d4adf9d81e`; the notes `4f4464316b621b4da27c8ceb16793052d1528d00` | `tools/ships/tartane.py`; `data/ships/coastguard-tartane.yaml` (generated); `docs/design/Design-Ship-Tartane.md`; `docs/dev/TuningNotes.md` |
+| the merge of `…/pkg-90` at e0846949, her renamed tests in the every-hull list (§35.4) | `2c3788d6b9751c018e8381097a1e00626ae08a8b` | one in conflict, `tests/conftest.py`, and its `EVERY_HULL_TESTS` by meaning; `docs/dev/TuningNotes.md` |
+| the merge of `…/pkg-90` at 80e6d8fa, package 133 and the engine's part of the seven (§35.4) | `21a0ef9583f0f483983bbe1bf269b103c9b38bee` | none in conflict |
+| her road at three hours, her own orders and today's twenty on it, in the notes (§35) | `3707ebf9e57b76c8155a4cb698d3026444ce28c8` | `docs/dev/TuningNotes.md` |
 | this report | `e743467`, and §10 in the commit that adds it | `docs/design/Report-Package90-Tartane.md` |
 
 **Step 1's commit carries the owner's name as its author.** I set it by hand for that one commit.
@@ -4391,7 +4413,11 @@ her way before the heave-to, whichever is less, and no topsail braced aback.
   every `wear ship` in it serves within 900 s. I did not run a shift of the wind.
 
 **By the owner's measure and the lead's rule as it now reads,** her own file reaches no line I
-found untrue on this road and no state that no order serves.
+found untrue on this road and no state that no order serves. *(Corrected in §35.6: untrue.
+The trader in 30 kn by day, the larboard tack and the larboard watch, was told twice that she
+was on the larboard tack while she lay on the starboard. At 12:00, which this grid had not,
+two more runs were told so, and one of them, the reader's case, was told no order and left
+going astern. The engine's item 1 of nudge 159 mends all three, §35.5.)*
 
 ### 34.4 Today's twenty unmoved
 
@@ -4570,3 +4596,370 @@ this tree.
 - Her files are §1's. Her two ship files join together, after the three-decker, as `JOINED` has
   them.
 - Nothing was rebased or forced.
+
+## 35. The lead's nudges 159 to 163: held on a list of seven, the engine's five and my two, package 133, and her hash
+
+**Held.** 3422812 was held on a list of seven (nudge 159). The coordinating session proposed a
+split and nudge 160 agreed it: the engine takes items 1, 2, 4 and 5, in
+`freesail/evolutions/scripts.py`; I take items 3, 6 and 7 and §34.3's correction, item 3 going to
+the engine if its words prove to be the evolutions' own. They did, and item 3 was settled as the
+engine's. Nudge 162 brought package 133 onto the trunk, and my one hash must hold it: the
+package's branch merged once, when it held both package 133 and the engine's part, and both
+tiers run whole on that tree. Nudge 163 closed the lead's gate until the week's usage turns over;
+a choice not already ruled is put here in plain words for the owner.
+
+### 35.1 Who did which
+
+| Item | What | Whose | Where |
+|---|---|---|---|
+| 1 | `fill away` in 25 and 30 kn spins her, and the tack said is wrong | the engine's | 34989a29; its notes, item 1 |
+| 2 | "Lying a-try" said while she sails on | the engine's | 34989a29; its report, "Nudge 160 read: item 2's line"; its notes, item 2 |
+| 3 | a square-rigger's words to her: "the head braces", "the head yards" | **the engine's**, as settled | 34989a29; its report, "Item 3: the engine's words, taken as mine"; its notes, item 3 |
+| 4 | a drift abaft the beam unsaid for up to 530 s | the engine's | 34989a29; its notes, item 4 |
+| 5 | "forereaches at two knots" said at 1.52 kn | the engine's | 34989a29; its notes, item 5 |
+| 6 | `set all sail` refused with nothing said of the tréou | mine, the design; the refusal's clause outside my row | §35.3 |
+| 7 | three figures of her generator with no source and no JUDGEMENT | mine | §35.2 |
+| — | §34.3's claim of no line untrue on her road | mine | §35.6 |
+
+**Item 3 is the engine's.** I measured it on my side before saying so: the words are chosen in
+`scripts.py` by the rig as built (`class_word`, `braces_manned`, `yards_told`, keyed on the count
+of masts and the foremost mast with a braced yard). Her file names no brace and no head yard: her
+one yard aloft is called a "head" yard by that rule. The engine's builder found the same from its
+side, and its mend tells a hull with a whole lateen, whose braced yards stand on one mast, as a
+one-masted vessel is told: "the braces", "the yards". Nothing in her files changes for it.
+
+**Would I split it otherwise?** Only item 6's clause. The design is mine and is mended. The
+refusal's clause belongs in the group's run (`freesail/orders/__init__.py`) or its list
+(`freesail/orders/storm.py`), neither in my row, so under the stop rule it is reported and not
+built (§35.3). It sits with the engine's `scripts.stands_apart`, so I would give it to the engine,
+or to me with those files named.
+
+### 35.2 Item 7: three figures grounded
+
+In `tools/ships/tartane.py`, by 527fc3c; the table, old beside new, is in docs/dev/TuningNotes.md
+("The lead's nudge 159, items 6 and 7").
+- **Her gun's weight,** `GUN_CWT`: 12 cwt 1 qr, Adye 1804 p. 155, the 4-pounder of 6 ft, the
+  nearest pattern in Adye's tables as her design's checklist asks (Tar-D §7, item 4). JUDGEMENT:
+  an English iron gun stands for Chapman's French one, her own nation's not found. The check:
+  Falconer 1780, CANNON, the table of 1753, 12 cwt 2 qr 13 lb. Old: 12½ cwt, the house's table,
+  from memory.
+- **Her guns' crew:** four to the pair, Falconer 1780, QUARTERS, "To a 4 ... 4"
+  (`period.FALCONER_CREW[4]`). Old: "Falconer's crew for a 4-pounder", no year or page. The
+  house's rule gave the same four, so no crew moves. Her complement's words said Falconer's three,
+  which is a 3-pounder's; they now say his four, in a ship manned to fight both sides at once, a
+  number that "may be occasionally reduced". Thirty-four stands, JUDGEMENT as before.
+- **`DESIGN_WIND`,** `lateen` 45 kn and `treou` 22 kn: each JUDGEMENT with its ground, no period
+  figure found for either. The lateen yards as the lugger's lug yards and the house's gaff, the
+  great yard kept aloft in a blow with the bouffette bent to it (Lescallier pp. 394-395); the
+  tréou's yard as the cutter's square-sail yard, a fair-wind sail set flying (Lescallier p. 401).
+  Old: "a lateen as a lug (the lugger's)", said of both. No figure moves.
+- **What moved:** `data/ships/coastguard-tartane.yaml` alone, by the generator: her eight guns'
+  `weight_cwt` 12.5 → 12.25, the guns' note and the complement's words. The other twenty-one files
+  are byte for byte. The trader carries no guns.
+- **What reads the weight:** the gunnery's share of a light gun's cycle (`combat/guns.py`,
+  `combat/far.py`), under its floor of 0.65 at both, so nothing moves; the chance a struck gun is
+  dismounted (`combat/hits.py`), 0.160 → 0.163 for a 4-pound shot; the prize court's guns at £4 the
+  hundredweight (`world/prize_court.py`), £408 → £400; the viewer's pattern, Adye's 6 ft as before.
+- **Measured on 527fc3c:** the fast tests of the 44 files over every hull, with
+  `tests/test_lee_ports.py` and `tests/test_check_viewer_guns.py`: 5,017 passed, none failed. No
+  pin moved.
+
+### 35.3 Item 6: her "all sail"
+
+- **Her design** said "all sail" was her plain sail and the tréou (its table of sails, §4.3, and
+  §4.4). Her file has left the tréou out since the lead's nudge 90: it does not stand with the
+  great lateen on her main and is set by its own order in its place. The design now says so, old
+  beside new (527fc3c).
+- **Measured,** on a scratch copy of her file with the tréou put in the group:
+  - `set all sail` reads the vocabulary's list (`set the plain sail` and the rest), not her group:
+    its refusal with her plain sail set is word for word the same;
+  - `set the all sail` reads her group: it took in her great lateen and set the tréou in its
+    place, against her design's T-8 and nudge 90.
+
+  So her group stays as it is.
+- **The refusal's clause** ("the tréou is set by its own order, in the mainsail's place") is not
+  built. It belongs in the group's run (`freesail/orders/__init__.py`) or its list
+  (`freesail/orders/storm.py`), keyed on `scripts.stands_apart`. My row names neither: under the
+  stop rule it is reported, and the refusal is today's composite words.
+- **A choice for the owner, not yet ruled** (the lead's nudge 163). What a player sees, either
+  way, with her plain sail set:
+  - **As built:** `set all sail` is refused: "Could not make all sail: 'set the plain sail':
+    Nothing done: the jib is already set; the main topsail is already set; the main lateen is
+    already set; the mizzen lateen is already set." It is true, but it does not say that she has
+    one more sail. `set the treou` is taken, and sets it in the great lateen's place.
+  - **With the clause:** the same refusal, ending "; the tréou is set by its own order, in the
+    mainsail's place."
+  - **I would choose the clause,** built by the engine, or by me with
+    `freesail/orders/__init__.py` or `freesail/orders/storm.py` named in my row. No sail she
+    sets changes either way.
+
+### 35.4 The merges
+
+- `2c3788d` merges `…/pkg-90` at e0846949 (the cap on `opentelemetry-api`, package 128's step 2,
+  the engine's four tests). One conflict, in `tests/conftest.py`: the step's lists are taken whole,
+  her truth 7-695 kept at the end of `SLOW_TESTS`. One by meaning: six functions of
+  `EVERY_HULL_TESTS` are named as they were before her files, and her branch has renamed them;
+  the list now names them as her branch does, and adds one function of hers over every file.
+  Old beside new in docs/dev/TuningNotes.md. Counted with `--slow --collect-only -m every_hull`:
+  115 functions and 1,379 tests on e0846949, 116 and 1,517 on the merge; with the old names the
+  merge would have marked 109 and 1,404.
+- `21a0ef9` merges it at 80e6d8fa, which holds package 133 (014e6626) and the engine's part of
+  the seven (34989a29, carried in by the engine's own merge 15cc43b7). No conflict. Against the
+  scratch tree I measured on before it (2c3788d with 014e6626 merged and 34989a29's code and tests
+  applied, never committed), every file of code, data and tests is the same; only the engine's
+  report and the notes differ. The generator writes all 22 ship files byte for byte as committed.
+  Lint is clean.
+- `3707ebf` adds the notes of this section's measures (docs/dev/TuningNotes.md, "The merge of the
+  package's branch at 80e6d8fa"). No pin of hers moves.
+
+### 35.5 Her road at the reader's hours
+
+**The road** is §34.3's, at the reader's hours as well as mine: 02:00, 12:00 and 14:00. Her two
+files, 6 to 35 kn (nine winds), both tacks, each watch, from 56, 68, 90, 112 and 135 degrees off:
+1,080 runs on each tree. The bar and the chain are §34.3's. One thing is new in the probe
+(`way160b.py`, scratch): every line that says what tack she is on, or what side the wind is on, is
+held against the side she lies on at that tick; and every line that says her way in knots against
+her headway then.
+
+**Two trees:** 2c3788d, her branch with the package's branch at e0846949, before the engine's
+part; and 21a0ef9, the merge, read after it was committed. Every one of the 1,080 runs on the
+merge is the same, line for line and figure for figure, as on the scratch trees I measured before
+it: 34989a29 alone, and 34989a29 with package 133.
+
+| | Before (2c3788d) | After (21a0ef9) |
+|---|---:|---:|
+| Hove to from the beam and abaft (90, 112, 135) | 648 of 648 | 648 of 648 |
+| Failed or hove to no longer, served by the order named | 134 of 134 | 143 of 143 |
+| Served by the bar | 983 of 1,080 | 984 of 1,080 |
+| A line naming a tack or a side she does not lie on | 5, in 3 runs | **none** |
+| Lying past the beam with sternway at a minute's mark, not told in 900 s | 8 | 1 |
+| Her way said in knots, more than a quarter knot from her headway | 15 of 35 | 1 of 36 |
+
+- **Item 1, the tack she lies on.** The three runs of §35.6 are now told the truth, and each order
+  named serves:
+  - the reader's case (the trader, 25 kn, 12:00, the larboard tack, the starboard watch), at
+    115 s after `fill away`: "Braced full on the larboard tack; her head has come up in the wind,
+    and she makes three knots of sternway. 'Box her off' pays her head off and fills her."; at
+    181 s, "She gathers way, but she has come round through the wind onto the starboard tack, the
+    wind on the starboard quarter, abaft the beam. 'Wear ship' fills her on the other tack, and
+    she stands on." Left to her watch, she lies 129° off with sternway at 900 s, as before; given
+    `box her off`, the first order named, she is close-hauled, 82° off at 6.6 kn, 900 s on;
+  - the two in 30 kn (12:00 and 14:00): told she has come round onto the other tack, the wind on
+    its quarter, and that `wear ship` fills her; served at 900 s as before.
+- **Item 4, told abaft the beam.** From 56 degrees, 31 runs are now told they are hove to no
+  longer, against 22, and each is served by the order named. The 8 found past the beam at a
+  minute's mark and never told are 1: a swing to 101° at 120 s as her heave-to brought her to,
+  then hove to at 82°.
+- **Item 5, her way to the half knot.** Before, "two knots" was said at 1.50 to 1.69 kn. After,
+  35 of 36 within a quarter knot; the 36th, "she makes two knots of sternway" with 1.64 kn by the
+  line's tick, reads the way at the start of that second, 1.97 kn: she was losing a third of a knot
+  a second.
+- **Item 3, her words.** "Hands to the braces; heave to." and "Fill away; man the braces." in
+  every run; no "head" brace or yard in any line.
+- **Line for line,** with item 3's words set aside: 952 of 1,080 the same. The 128 that differ are
+  all from 56 and 68 degrees, items 1 and 4. From the beam and abaft, every line is the same.
+- **Not served by the bar,** 96 after (97 before, the reader's case the one more): all from the beam
+  and abaft in 6 and 8 kn, held hove to and filled away, 67 to 71° off at 1.15 to 1.49 kn, none
+  aback. The light-air bar of §32 and §34.3.
+- **The before tree is §34's:** at 02:00 and 14:00 its 720 runs are §34.3's line for line, so
+  item 7's gun weight moved nothing on her road.
+- **Nothing refused,** no wear given up on either tree.
+
+### 35.6 §34.3 and the head of §34, corrected
+
+**§34.3 closed:** "her own file reaches no line I found untrue on this road and no state that no
+order serves." **That was untrue,** as the reader found (nudge 159, item 1).
+- **On my own 720 runs** (02:00 and 14:00), one run said a tack she did not lie on, twice: the
+  trader in 30 kn by day, on the larboard tack, the larboard watch. It is the run §34.3 names as
+  casting after filling away and giving the cast up. Filled away, she came up through the wind:
+  - at 159 s, "Braced full on the larboard tack; steering NNW (338°); she has no headway on her
+    yet.", the wind 52° on her starboard side, with 3.9 kn of sternway;
+  - at 187 s, "She gathers headway; filled away on the larboard tack.", 148° off on the starboard
+    tack.
+- **Why I did not see it:** I read her lines for the tack her road had given her, not for the side
+  the wind was on when each was said, and I counted the run served by where she lay at 900 s.
+- **At 12:00,** which my grid had not, two more: the trader in 30 kn on the starboard tack, the
+  larboard watch (said twice); and the reader's own case, the trader in 25 kn on the larboard
+  tack, the starboard watch. Told she had "filled away on the larboard tack" while she lay on the
+  starboard, and told no order, she was left at 900 s 129° off with sternway: a state no order
+  she was told serves.
+- **The probe now reads it** (`way160b.py`, scratch): each line that names a tack, or the side the
+  wind is on, is held against the side she lies on at that tick, the wind within 10° of her head
+  or her stern judged neither. Before the engine's part, on 2c3788d, over the three hours: 5 such
+  lines in 3 runs, the three above, and no other.
+- After the engine's part: §35.5.
+
+**The head of §34 said** "the two that failed are truth 51's pace floor, a clock test that fails
+alone on the package's branch too". Inexact: two tests failed at truth 51's floor, the day under
+systems and 7-159's convoy of six. Alone, 7-159 failed on the package's branch both times, and the
+day under systems passed all four times on both trees (§34.5 had it right). The head of §34 is
+corrected in place, old beside new.
+
+### 35.7 Today's twenty and her own orders, read on the tree that holds package 133
+
+**Read on the merge itself,** 21a0ef9, which holds package 133 and the engine's part (nudge 162):
+
+- **Today's twenty,** §34.4's 69 cases: each of the twenty's files on one road through the
+  ordinary orders, and the 49 shipped scenarios for an hour. Run on the package's branch at
+  80e6d8fa, with no file of hers, and on the merge: **the same in all 69, every line,** 2,761 on
+  the road and 2,611 in the scenarios. Against the tree before package 133, 18 differ, package
+  133's own, such as "Sail is made and she is steered SSW (202°): the watch braces her yards for
+  the course."
+- **Her own orders,** 36 cases: her two files at 02:00, 12:00 and 14:00, in 8, 15 and 25 kn, on
+  two roads. One is §34.4's ordinary orders. The other is hers: `set all sail`, `set the treou`,
+  `take in the treou`, `set the mainsail`, `lie a-try`, `shift the mainsail`, `reef the mainsail`,
+  `tack ship and leave the lateens`, `wear ship`, `heave to` and `fill away`. On the merge, all
+  36 are as on the scratch tree with package 133, 5,311 lines. Against the tree before package
+  133, 30 are the same line for line. The other 6, the trader in 25 kn, differ in one line's
+  words: her `trim sails` at 600 s is answered "Two yards to be braced to the wind, 67° on the
+  starboard bow; the braces wait for hands: the hands are setting the mizen; ..." where it was
+  "Braced two yards to the wind, ...". That is package 133's 27c, a brace that only waits says
+  so, and it is true: the next line, "Bracing the yards: not hands enough for all at once; the
+  hands take them in turn.", was there before, and every later line is the same.
+- **Her road** (§35.5) is the same on the merge as without package 133. Its §0.6 holds a hull with
+  a whole lateen out of its rules, and on her road it is so.
+
+**Today's twenty unmoved by the engine's part:** the engine's proof, carried here. It is in its
+report, `docs/design/Report-Package90-Engine.md`, as pushed at **456d5058** on `…/pkg-90-served`
+(after the package's branch took 15cc43b7), the section "The tiers on 34989a29, and 15cc43b7: my
+merge of package 133", under "15cc43b7", the point "Today's twenty, byte for byte". It ran
+`014e6626` against `15cc43b7`, 120 scenes: each of the twenty in 8, 15 and 25 kn, by day and by
+night, given `heave to` (900 s), `fill away` (600 s), `lie a-try` (900 s), `fill away` (600 s) and
+`wear ship` (600 s). Her snapshot every 5 s, her graph every 60 s, and every reply and line were
+compared. Package 133 moves 68 of them against e0846949, and the engine's part moves none on top
+of it. Its earlier proof on `e0846949` against 34989a29, the same 120 scenes, byte for byte, is
+in the section "34989a29 pushed, its tiers running; nudge 161's sixteen" (957bb71), and its notes
+are in docs/dev/TuningNotes.md, "Package 90, the tartane's list of seven, the engine's items".
+
+**My own check beside it,** the 69 cases on 2c3788d and on the scratch merge with 34989a29 alone:
+the same in all 69, every line, 2,876 on the road and 2,610 in the scenarios. On 2c3788d they are
+also §34.4's, line for line, so my items 6 and 7 moved none of them either.
+
+### 35.8 The gate's runs
+
+Both on 3707ebf, the merge and the notes, by `python -m pytest -n 4 -p no:cacheprovider -o
+addopts="--dist loadgroup"`, one after the other, never two at once.
+- **Over every hull, `--slow -m every_hull`: 1,517 tests, 1,517 passed,** none failed or skipped,
+  in 364 s. "xdist groups: 2 whole on one worker, 0 split". The same 1,517 as on the scratch
+  merge before it, each passing there and here, none gone and none come. The package's branch at
+  e0846949 marks 1,379 on its twenty hulls; her two files' share and her renamed tests make the
+  difference, as §35.4 counts.
+- **The fast tier whole: 10,473 tests, 10,472 passed, 1 xfailed,** none failed and none
+  skipped, in 3,868 s. "xdist groups: 73 whole on one worker, 0 split". The xfail is the trunk's
+  own mark (decision 60).
+- **Test by test against the scratch run** (the fast tier whole on 2c3788d with 34989a29 applied,
+  10,406 tests, every one passing or skipped):
+  - 69 came: 68 of package 133's, in `tests/test_handling_133.py`, and one of
+    `tests/test_lateen_whole.py` that package 133 renamed
+    (`test_a_sheet_eased_outside_a_cast_is_the_holding_sheet_today_and_the_lee_on_a_lateen_hull`);
+    all pass;
+  - 2 left: that test's old name, and `tests/test_director.py`'s
+    `test_the_directors_words_and_acts_reach_no_station_and_no_play_log_and_the_effects_do`, which
+    package 133 put in `SLOW_TESTS`;
+  - 8 skipped in the scratch worktree, where the base commit f5be9110 they read could not be
+    found, pass here;
+  - none that passed there fails here.
+- **The clock tests of nudge 146** passed in the whole run: `tests/test_replay.py`'s fingerprint
+  (0.08 s), and `tests/test_mcp_server.py`'s stand-by tests; truth 7-284 passed (0.34 s). None
+  failed, so none was run alone.
+- **The rest of the slow tier and the pace tests** are not this gate's; the engine ran them on
+  34989a29 (its report 456d5058), and the coordinating session will run pace on this hash on a free
+  machine.
+
+### 35.9 Found, not mended
+
+- Four names in `SLOW_TESTS` are no function on the merge nor on `…/pkg-90` at e0846949, so they
+  mark nothing (listed in docs/dev/TuningNotes.md). The trunk's, not mine.
+- `tests/test_schooner_mast.py`'s guard over every file is not in `EVERY_HULL_TESTS` on
+  `…/pkg-90` either; like truth 7-190, the step's choice, and I left it.
+- **The carried faults her road reaches** (`docs/dev/CarriedForward-M7.md` §4, as the trunk has
+  it at 3cd2363f). I held each of the 1,080 runs on each tree against them:
+  - **Fault 76, reached once in 1,080, on every tree alike** (2c3788d, the scratch merge, and
+    package 133's): the reader's case, left to her watch after `fill away`. She is told
+    'Box her off' at 115 s and 'Wear ship' at 181 and 215 s. Given neither, her watch casts her
+    at 307 s and gives the cast up at 426 s ("She will not cast; draw the jib and trim the mizen
+    as she lies."). She is taken aback at 435 s, and that is said. From 556 s to 900 s nothing is
+    said but the tide, while she goes astern at 0.1 to 1.5 kn, her head 95 to 129° off the wind,
+    the topsail aback at the end. That is fault 76's last sentence: aback with sternway, no
+    manoeuvre in hand, and not said again. Its cause is the engine's words and the helm's, not a
+    figure of hers. The first order she was told serves her: given `box her off`, she is
+    close-hauled at 82° and 6.6 kn 900 s on. No other run on her road ends a segment going astern
+    for 240 s or more with nothing said. Where she does so hove to, she was told she is hove to,
+    or told why not with the order that serves.
+  - **Fault 70** (a wear that will not answer, unsaid): not reached. Every one of her 125 wears
+    on the road is done, between 388 and 896 s; but see the next point for how near 900 s.
+  - **Fault 71** (lying to in a gale one case in three): hers, carried. The engine's builder
+    found it on her, and her design's A8, not built, is where it is mended.
+  - **Faults 72 and 74:** not on her road. It gives no course too near the wind, and it runs on
+    one system only.
+- **Found on her road and on no list: the trader's wear, held while her lateens are shifted, says
+  "Steady" every twenty seconds.** It is so on every tree, §34's too, and I missed it there.
+  - What happens: on the trader (`data/ships/tartane.yaml`), every one of her 67 wears comes
+    round and is steady on the new tack, close-hauled, 191 to 500 s after the order. She then
+    stands on at 6 to 7 kn, but "Wore ship" comes only 620 to 896 s after the order. Meanwhile the
+    helm says "Steady on SSW (202°)." (or NNW) every twenty seconds: 8 times in one wear, 17 to 36
+    in the other 66. Nothing else is said, and no line says her lateens are being shifted.
+  - The four longest, the trader in 35 kn at 02:00 with the larboard watch: I sailed them again
+    past 900 s, their lines not cut at forty. They were done at 873, 887, 887 and 896 s, with 35
+    or 36 "Steady" lines each. 896 s is four seconds inside the wear's give-up at 900 s
+    (`wear_timeout_s`, `data/evolutions/wear.yaml`). A little slower, and she would be told
+    "Could not wear" while standing on at 7 kn on the new tack.
+  - The coastguard's 58 wears are done in 388 to 657 s, with 1 to 13 such lines.
+  - The cause, as read and not traced: the wear's come-to ends when her whole lateens are
+    shifted (`freesail/evolutions/scripts.py`, `LateenChange`). Where her party of hands does not
+    serve every yard at once, it shifts them one after another, the main first. The trader's
+    hands are few, the coastguard's many. Meanwhile the come-to sets her helm's "steady" afresh
+    each tick when no course was given, so it is said again every twenty seconds. Its own comment
+    says a course ordered has it said once.
+  - Not mine to mend: both are in `scripts.py`, in no row of mine. Her ten hands are her
+    design's complement (§13).
+- **A choice for the owner, not yet ruled** (the lead's nudge 163). What a player sees, either
+  way:
+  - **Carried as it is:** after `wear ship` on the trader in 15 kn or more, the log reads
+    "Steady on SSW (202°)." up to 36 times over five to twelve minutes, with no word of the
+    lateens. Then "Wore ship". She is sailing well the whole time, and the player cannot tell
+    why the wear is still in hand. In a harder case she would be told "Could not wear" though
+    she has worn.
+  - **Mended by the engine:** "Steady on SSW (202°)." said once, as for a course given, and a
+    line when her lateens are shifted. Her wear's time is unchanged.
+  - **I would choose the mend,** by the engine, and carry it until then. Her wear's time is left
+    as the engine's rate for shifting a lateen makes it; only the words mislead.
+
+### 35.10 The engine's offer: her file's case and its sixteen, not pinned
+
+The engine offered me its 07:19 section's case on her file, and its sixteen, measured on my tip
+4f44643 with its `scripts.py`, to pin if I want them. These are the reader's scene in 25 to 40 kn,
+both watches, with `heave to` for `lie a-try`: she is laid to in 5 of 16 under whole plain sail,
+5 of 16 reefed, 6 under `shorten sail`, and every run not laid to is served by the order its
+failure names. **I have not pinned them.** They measure carried fault 71, and her design's A8, the
+gale's reduction to the mizen and the storm jib, is where it is mended. A pin of five in sixteen
+would hold the fault in place, and the engine's own truths of item 2 already hold the refusal's
+words (`tests/test_lateen_whole.py`). A player sees nothing either way: a pin changes no line she
+is told. If the owner would rather have the count held until A8, it is one test in
+`tests/test_tartane.py`, and slow.
+
+### 35.11 At this step's end, on 3707ebf
+
+- `python tools/gen_ships.py <scratch>` gave all twenty-two files byte for byte as committed.
+- ruff is clean.
+- Every file I touched is LF only.
+- No Python line was added in this step; in 527fc3c none is over 100 characters.
+- No line I added, and no message of this section's commits, names a model or its maker. The
+  merges bring the engine's report and notes, package 133's files and the lead's
+  `docs/dev/M7-WorkPackages.md`, which name branches and the tiers; they are theirs, and I have not
+  touched them.
+- Nothing under `docs/agents/consent/`.
+
+### 35.12 Her hash
+
+**Her hash is the commit that adds this section,** on 3707ebf (21a0ef9, the merge of `…/pkg-90`
+at 80e6d8fa, and the notes).
+- **Who did which:** the engine did items 1 to 5, item 3 among them, in 34989a29; I did items 6
+  and 7 (527fc3c, its notes in 4f44643) and §34.3's correction (§35.6).
+- It adds this report alone, and no test reads it, so the gate's runs on 3707ebf are her hash's.
+- Today's twenty and her own orders were read on the tree that holds package 133, the merge
+  itself (§35.7).
+- **Put to the owner, in plain words, with my choice:** item 6's refusal clause (§35.3); the
+  trader's wear saying "Steady" every twenty seconds while her lateens are shifted (§35.9); the
+  engine's sixteen, not pinned (§35.10).
+- Her files are §1's. Nothing was rebased or forced.
