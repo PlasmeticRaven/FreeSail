@@ -40,7 +40,6 @@ def _landed_at_brest():
     return w, enemy
 
 
-@pytest.mark.slow
 def test_the_court_martial_sits_by_the_form_hears_the_accused_reads_the_log_and_gives_its_verdict(
     tmp_path,
 ):
@@ -263,7 +262,6 @@ def test_the_adversarial_seat_is_refused_in_words_behind_the_flag_and_admitted_w
     assert P.adversarial_seat_why(w, w.vessels.find("Anna"), "captain") is None
 
 
-@pytest.mark.slow
 def test_the_captor_holding_the_players_person_is_refused_for_both_reasons(monkeypatch):
     """Package 117 turned the flag (decision 70): the gate behind it is tried with it turned
     back, and the flag turned, it refuses the captor nothing."""
@@ -359,7 +357,6 @@ def test_a_new_command_names_its_file_by_name_alone_and_a_replay_writes_nothing(
     assert "appointed to the cutter Alert at Falmouth" in _kinds(w2.log, "free.read")[0].text
 
 
-@pytest.mark.slow
 def test_the_court_is_dissolved_for_a_dead_or_a_missing_man_and_rises_with_everyone_at_its_place():
     """(B), (C), (D), (E) and (G) on the captive's scene: the exchange is heard by the man
     exchanged and the persons ashore at that port, and wakes no deck; `court: sits on the
@@ -454,7 +451,6 @@ def test_the_court_is_dissolved_for_a_dead_or_a_missing_man_and_rises_with_every
     assert CM.COURT_HOME not in w.registry.by_home
 
 
-@pytest.mark.slow
 def test_the_players_persons_mark_is_past_when_he_is_his_own_ships_captain_again():
     """(F), reproduced: the mark of the player's person, made at his taking, outlived his
     being his own ship's captain again, and `players_person` preferred it to the check that

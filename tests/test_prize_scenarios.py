@@ -11,8 +11,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import pytest
-
 from freesail import units
 from freesail.api.readings import director_readings
 from freesail.world import captive as C
@@ -139,7 +137,6 @@ def _by_order(w, description: str, nation: str, position, goal: str, intent: str
     return v
 
 
-@pytest.mark.slow
 def test_a_passage_with_the_player_taken_and_the_parole_exchanged_replays_by_both_roads():
     """84's acceptance form (truth 7-368): a French frigate put on the sea three cables off by
     the director's form and made a full ship at the first switch; the player's ship struck to
@@ -179,7 +176,6 @@ def test_a_passage_with_the_player_taken_and_the_parole_exchanged_replays_by_bot
         assert got == want, (road, got, want)
 
 
-@pytest.mark.slow
 def test_a_far_fights_passage_replays_by_both_roads_to_the_same_records():
     """Truth 7-368's second half: two far ships in anger twelve miles off, put on the sea by
     the director's forms (the French frigate on the King's cutter, the cap nought), the rounds

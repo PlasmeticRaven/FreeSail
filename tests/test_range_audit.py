@@ -1483,7 +1483,6 @@ def test_the_readers_road_is_load_ports_for_every_port_with_dated_rows(tree):
     assert checked >= 80
 
 
-@pytest.mark.slow
 def test_the_full_sweep_is_the_known_list_exactly(tree):
     """The ratchet, whole: the full sweep's findings are the known list's, no more and no
     fewer, each of the years listed and within its ceiling; the two roads agree on every
@@ -1560,7 +1559,6 @@ def test_same_is_by_type_as_well_as_by_value():
     assert not _same(date(1805, 6, 1), datetime(1805, 6, 1))
 
 
-@pytest.mark.slow
 def test_the_quick_loader_reads_every_file_as_the_games_own_does():
     """The audit's speed: libyaml's loader answers the game's `yaml.safe_load` while the
     audit runs. Every YAML file under data/ (all that the game can load under the swap:
