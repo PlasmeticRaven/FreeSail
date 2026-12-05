@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-05, 06:53 UTC (THE ENGINE'S FOUR TESTS HAVE JOINED THE TRUNK AT 7a9eb68e: the engine may push again; the split of nudge 159's seven is agreed as proposed, the engine items 1, 2, 4 and 5 and the tartane 3, 6 and 7 with her report's 34.3, returning as the tartane's one hash; two conditions: the engine's proposal for item 2 to the lead in a line before it is built, and today's twenty shown unmoved by the engine's part). Nudge number: 160.
+Latest note: 2026-12-05, 10:35 UTC (PACKAGE 133, THE HANDLING OF TODAY'S SHIPS, IS ON THE TRUNK at 53d57375: the tartane's one hash must hold it, its tiers run whole on the merged tree; a hull with a whole lateen is as it was in every rule of it). Nudge number: 162.

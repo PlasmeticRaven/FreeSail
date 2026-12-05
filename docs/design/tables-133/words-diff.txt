@@ -1,0 +1,251 @@
+The suite 'words', the trunk's beside the build's: the runs that differ and their first lines (tools/handling_proof.py diff).
+DIFFERS: far-hail.txt (87 lines against 87; the log differs)
+    - 0	hail.answered	The ship of the line answers the hail: 'The Mars of Guernsey, from Guernsey, cruising off The lizard, in ballast.'.
+    + 0	hail.answered	The ship of the line answers the hail: 'His Majesty's ship Mars. And what ship is that?'.
+    - 0	hail.answered	Hailed the ship of the line by the trumpet: 'what ship is that?'. The ship of the line answers: 'The Mars of Guernsey, from Guernsey, cruising off The lizard, in ballast.'
+    + 0	hail.answered	Hailed the ship of the line by the trumpet: 'what ship is that?'. The ship of the line answers: 'His Majesty's ship Mars. And what ship is that?'
+    - 5	hail.answered	The ship of the line answers the hail: 'In ballast.'.
+    + 5	hail.answered	The ship of the line answers the hail: 'No cargo: she is a King's ship.'.
+    ...
+DIFFERS: first-tick-trim-bilander.txt (6 lines against 19; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced seven yards to the wind, 92° on the larboard beam.
+    + 1	evolution.short_handed	Only five hands to the fore yard; there are no more on deck.
+    + 1	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 1	evolution.waiting	Not hands enough on deck to brace the fore topgallant yard; the watch is bracing the fore yard.
+    ...
+DIFFERS: first-tick-trim-brig.txt (7 lines against 17; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced eight yards to the wind, 92° on the larboard beam.
+    + 64	yard.braced	Braced eight yards to the wind; 38° from square.
+    + # yard fore.yard -37.6
+    + # yard fore.topsail.yard -37.6
+    ...
+DIFFERS: first-tick-trim-corvette-20.txt (9 lines against 25; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced twelve yards to the wind, 92° on the larboard beam.
+    + 1	evolution.short_handed	Only seven hands to the mizzen royal yard; the rest are bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    + 1	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 73	yard.braced	Braced twelve yards to the wind; 38° from square.
+    ...
+DIFFERS: first-tick-trim-cutter.txt (7 lines against 14; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced three yards to the wind, 92° on the larboard beam.
+    + 1	evolution.short_handed	Only seven hands to the topsail yard; the rest are bracing the square sail yard.
+    + 1	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 62	yard.braced	Braced three yards to the wind; 38° from square.
+    ...
+DIFFERS: first-tick-trim-frigate-36.txt (11 lines against 25; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced twelve yards to the wind, 92° on the larboard beam.
+    + 55	yard.braced	Braced twelve yards to the wind; 38° from square.
+    + # yard fore.yard -37.7
+    + # yard fore.topsail.yard -37.7
+    ...
+DIFFERS: first-tick-trim-hermaphrodite-brig.txt (8 lines against 16; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced six yards to the wind, 92° on the larboard beam.
+    + 55	yard.braced	Braced six yards to the wind; 38° from square.
+    + # yard fore.yard -37.6
+    + # yard fore.topsail.yard -37.6
+    ...
+DIFFERS: first-tick-trim-lugger.txt (7 lines against 7; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.rejected	Order not carried out ('trim sails'): Nothing to trim: no sail is set.
+DIFFERS: first-tick-trim-merchant-brig.txt (7 lines against 23; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced eight yards to the wind, 92° on the larboard beam.
+    + 1	evolution.short_handed	Only seven hands to the fore yard; there are no more on deck.
+    + 1	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 1	evolution.waiting	Not hands enough on deck to brace the fore topgallant yard; the watch is bracing the fore yard.
+    ...
+DIFFERS: first-tick-trim-privateer-schooner.txt (8 lines against 12; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced two yards to the wind, 92° on the larboard beam.
+    + 37	yard.braced	Braced two yards to the wind; 38° from square.
+    + # yard fore.topsail.yard -37.5
+    + # yard fore.topgallant.yard -37.5
+DIFFERS: first-tick-trim-razee-44.txt (11 lines against 26; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced 13 yards to the wind, 92° on the larboard beam.
+    + 55	yard.braced	Braced 13 yards to the wind; 30° to 38° from square.
+    + # yard fore.yard -37.9
+    + # yard fore.topsail.yard -37.9
+    ...
+DIFFERS: first-tick-trim-seventy-four.txt (13 lines against 29; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced 14 yards to the wind, 92° on the larboard beam.
+    + 55	yard.braced	Braced 14 yards to the wind; 30° to 38° from square.
+    + # yard fore.yard -37.8
+    + # yard fore.topsail.yard -37.8
+    ...
+DIFFERS: first-tick-trim-sixty-four.txt (12 lines against 28; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced 14 yards to the wind, 92° on the larboard beam.
+    + 55	yard.braced	Braced 14 yards to the wind; 30° to 38° from square.
+    + # yard fore.yard -37.8
+    + # yard fore.topsail.yard -37.8
+    ...
+DIFFERS: first-tick-trim-smack.txt (7 lines against 14; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced two yards to the wind, 92° on the larboard beam.
+    + 1	evolution.short_handed	Only five hands to the square sail yard; there are no more on deck.
+    + 1	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 38	evolution.short_handed	Only five hands to the topsail yard; there are no more on deck.
+    ...
+DIFFERS: first-tick-trim-three-decker.txt (14 lines against 30; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced 14 yards to the wind, 92° on the larboard beam.
+    + 55	yard.braced	Braced 14 yards to the wind; 30° to 38° from square.
+    + # yard fore.yard -38.0
+    + # yard fore.topsail.yard -38.0
+    ...
+DIFFERS: first-tick-trim-topsail-schooner.txt (8 lines against 12; the log differs)
+    - 0	order.rejected	Order not carried out ('trim sails'): There is no wind to trim to.
+    + 0	order.accepted	Order: trim sails.
+    + 0	sail.trimmed	Braced two yards to the wind, 92° on the larboard beam.
+    + 37	yard.braced	Braced two yards to the wind; 38° from square.
+    + # yard fore.topsail.yard -37.5
+    + # yard fore.topgallant.yard -37.5
+DIFFERS: guns-bilander.txt (31 lines against 31; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig out' was understood.)
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig in' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): She carries no guns.
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): She carries no guns.
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship; did you mean the main tacks, the main yard ourse or the main tack? ('rig out' was understood.)
+    - 315	order.rejected	Order not carried out ('run out the quarterdeck guns'): There is no such part as the quarterdeck guns in this ship. ('rig out' was understood.)
+    ...
+DIFFERS: guns-brig.txt (41 lines against 41; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig out' was understood.)
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig in' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): Her guns are run in together at the one word, every deck's: say 'run in the guns'.
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship; did you mean the main tacks, the main course or the main tack? ('rig out' was understood.)
+    - 315	order.rejected	Order not carried out ('run out the quarterdeck guns'): There is no such part as the quarterdeck guns in this ship. ('rig out' was understood.)
+    ...
+DIFFERS: guns-corvette-20.txt (39 lines against 39; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig out' was understood.)
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig in' was understood.)
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship; did you mean the main tacks, the main course or the main tack? ('rig out' was understood.)
+    - 315	order.rejected	Order not carried out ('run out the quarterdeck guns'): There is no such part as the quarterdeck guns in this ship. ('rig out' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): Her guns are run in together at the one word, every deck's: say 'run in the guns'.
+    ...
+DIFFERS: guns-cutter.txt (36 lines against 36; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig out' was understood.)
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig in' was understood.)
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship. ('rig out' was understood.)
+    - 315	order.rejected	Order not carried out ('run out the quarterdeck guns'): There is no such part as the quarterdeck guns in this ship. ('rig out' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): Her guns are run in together at the one word, every deck's: say 'run in the guns'.
+    ...
+DIFFERS: guns-frigate-36.txt (45 lines against 47; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig out' was understood.)
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig in' was understood.)
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship; did you mean the main tacks, the main course or the main tack? ('rig out' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): Her guns are run in together at the one word, every deck's: say 'run in the guns'.
+    + 295	order.rejected	Order not carried out ('run out the main deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    ...
+DIFFERS: guns-hermaphrodite-brig.txt (40 lines against 40; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig out' was understood.)
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig in' was understood.)
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship. ('rig out' was understood.)
+    - 315	order.rejected	Order not carried out ('run out the quarterdeck guns'): There is no such part as the quarterdeck guns in this ship. ('rig out' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): Her guns are run in together at the one word, every deck's: say 'run in the guns'.
+    ...
+DIFFERS: guns-lugger.txt (31 lines against 31; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship. ('rig out' was understood.)
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship. ('rig in' was understood.)
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship; did you mean the main tack? ('rig out' was understood.)
+    - 315	order.rejected	Order not carried out ('run out the quarterdeck guns'): There is no such part as the quarterdeck guns in this ship. ('rig out' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): She carries no guns.
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): She carries no guns.
+    ...
+DIFFERS: guns-merchant-brig.txt (39 lines against 39; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig out' was understood.)
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig in' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): Her guns are run in together at the one word, every deck's: say 'run in the guns'.
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship; did you mean the main tacks, the main course or the main tack? ('rig out' was understood.)
+    - 315	order.rejected	Order not carried out ('run out the quarterdeck guns'): There is no such part as the quarterdeck guns in this ship. ('rig out' was understood.)
+    ...
+DIFFERS: guns-privateer-schooner.txt (39 lines against 39; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship. ('rig out' was understood.)
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship. ('rig in' was understood.)
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship. ('rig out' was understood.)
+    - 315	order.rejected	Order not carried out ('run out the quarterdeck guns'): There is no such part as the quarterdeck guns in this ship. ('rig out' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): Her guns are run in together at the one word, every deck's: say 'run in the guns'.
+    ...
+DIFFERS: guns-razee-44.txt (45 lines against 47; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig out' was understood.)
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig in' was understood.)
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship; did you mean the main tacks, the main course or the main tack? ('rig out' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): Her guns are run in together at the one word, every deck's: say 'run in the guns'.
+    + 295	order.rejected	Order not carried out ('run out the main deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    ...
+DIFFERS: guns-seventy-four.txt (49 lines against 51; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig out' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig in' was understood.)
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship; did you mean the main tacks, the main course or the main tack? ('rig out' was understood.)
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): Her guns are run in together at the one word, every deck's: say 'run in the guns'.
+    + 295	order.rejected	Order not carried out ('run out the main deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    ...
+DIFFERS: guns-sixty-four.txt (48 lines against 50; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig out' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig in' was understood.)
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship; did you mean the main tacks, the main course or the main tack? ('rig out' was understood.)
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): Her guns are run in together at the one word, every deck's: say 'run in the guns'.
+    + 295	order.rejected	Order not carried out ('run out the main deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    ...
+DIFFERS: guns-smack.txt (30 lines against 30; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig out' was understood.)
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig in' was understood.)
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship. ('rig out' was understood.)
+    - 315	order.rejected	Order not carried out ('run out the quarterdeck guns'): There is no such part as the quarterdeck guns in this ship. ('rig out' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): She carries no guns.
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): She carries no guns.
+    ...
+DIFFERS: guns-three-decker.txt (50 lines against 52; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig out' was understood.)
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship; did you mean the lower yards? ('rig in' was understood.)
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship; did you mean the main tacks, the main course or the main tack? ('rig out' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): Her guns are run in together at the one word, every deck's: say 'run in the guns'.
+    + 295	order.rejected	Order not carried out ('run out the main deck guns'): Her guns are run out together at the one word, every deck's: say 'run out the guns'.
+    ...
+DIFFERS: guns-topsail-schooner.txt (32 lines against 32; the log differs)
+    - 255	order.rejected	Order not carried out ('run out the lower deck guns'): There is no such part as the lower deck guns in this ship. ('rig out' was understood.)
+    - 275	order.rejected	Order not carried out ('run in the lower deck guns'): There is no such part as the lower deck guns in this ship. ('rig in' was understood.)
+    - 295	order.rejected	Order not carried out ('run out the main deck guns'): There is no such part as the main deck guns in this ship. ('rig out' was understood.)
+    - 315	order.rejected	Order not carried out ('run out the quarterdeck guns'): There is no such part as the quarterdeck guns in this ship. ('rig out' was understood.)
+    + 255	order.rejected	Order not carried out ('run out the lower deck guns'): She carries no guns.
+    + 275	order.rejected	Order not carried out ('run in the lower deck guns'): She carries no guns.
+    ...
+DIFFERS: on-the-land.txt (794 lines against 794; the log differs)
+    - 0	world.order	World order (the harness): not carried out: the place '50 06.00 N 5 07.50 W' is on the land by the chart, and no ship is put there; the nearest water she floats in is S of it, 1 cables off, at 50° 06' N, 5° 08' W.
+    + 0	world.order	World order (the harness): not carried out: the place '50 06.00 N 5 07.50 W' is on the land by the chart, and no ship is put there; the nearest water she floats in is S by W of it, 1 cables off, at 50° 06' N, 5° 08' W.
+    - 0	world.order	World order (the harness): not carried out: the place '50 06.25 N 5 06.00 W' is on the land by the chart, and no ship is put there; the nearest water she floats in is SE of it, 3 cables off, at 50° 06' N, 5° 06' W.
+    - 0	world.order	World order (the harness): not carried out: the place '50 06.25 N 5 06.25 W' is on the land by the chart, and no ship is put there; the nearest water she floats in is S of it, 2 cables off, at 50° 06' N, 5° 06' W.
+    + 0	world.order	World order (the harness): not carried out: the place '50 06.25 N 5 06.00 W' is on the land by the chart, and no ship is put there; the nearest water she floats in is SE by E of it, 3 cables off, at 50° 06' N, 5° 06' W.
+    + 0	world.order	World order (the harness): not carried out: the place '50 06.25 N 5 06.25 W' is on the land by the chart, and no ship is put there; the nearest water she floats in is S by W of it, 2 cables off, at 50° 06' N, 5° 06' W.
+    ...
+32 runs on both sides; 32 differ or are on one side only

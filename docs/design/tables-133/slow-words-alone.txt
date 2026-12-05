@@ -1,0 +1,149 @@
+The four digests of the slow tier moved by words alone: every differing line of each day or passage, the trunk's (<) beside the build's (>). In each the tick and the kind of every line are the same on both trees (the count of lines whose tick or kind differs is given, and is nought); every differing line is a sail.trimmed.
+
+== the merchant passage (GATE_5C_MERCHANT_DIGEST e8f0311b30fa8cb2 -> a0147facde00afaa)
+trunk: digest e8f0311b30fa8cb2 lines 3134; build: digest a0147facde00afaa lines 3134
+lines whose tick or kind differs: 0
+lines whose words differ: 17; their kinds:      17 sail.trimmed 
+< 15922 sail.trimmed Braced two yards to the wind, 76° on the starboard bow; trimming the sheets of the mainsail and the jib.
+> 15922 sail.trimmed Two yards to be braced to the wind, 76° on the starboard bow; the braces wait for hands: the hands are getting under way; trimming the sheets of the mainsail and the jib.
+< 16380 sail.trimmed Braced two yards to the wind, 84° on the starboard bow; trimming the sheets of the mainsail and the jib.
+> 16380 sail.trimmed Two yards to be braced to the wind, 84° on the starboard bow; the braces wait for hands: the watch is setting the foresail, the fore topsail and the fore staysail; trimming the sheets of the mainsail and the jib.
+< 28851 sail.trimmed Braced two yards to the wind, 59° on the starboard bow; trimming the sheets of the foresail, the mainsail and the jib; the sheet of the fore staysail stands as trimmed.
+> 28851 sail.trimmed Two yards to be braced to the wind, 59° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail, the mainsail and the jib; the sheet of the fore staysail stands as trimmed.
+< 32438 sail.trimmed Braced two yards to the wind, 62° on the starboard bow; trimming the sheets of the foresail and the mainsail; the sheets of the fore staysail and the jib stand as trimmed.
+> 32438 sail.trimmed Two yards to be braced to the wind, 62° on the starboard bow; the braces wait for hands: the watch is heaving the log, trimming the foresail and the mainsail, and at other work; trimming the sheets of the foresail and the mainsail; the sheets of the fore staysail and the jib stand as trimmed.
+< 36020 sail.trimmed Braced two yards to the wind, 64° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 36020 sail.trimmed Two yards to be braced to the wind, 64° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 39620 sail.trimmed Braced two yards to the wind, 61° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 39620 sail.trimmed Two yards to be braced to the wind, 61° on the starboard bow; the braces wait for hands: the watch is heaving the log, trimming the foresail and the mainsail, and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 43220 sail.trimmed Braced two yards to the wind, 60° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 43220 sail.trimmed Two yards to be braced to the wind, 60° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 46829 sail.trimmed Braced two yards to the wind, 62° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 46829 sail.trimmed Two yards to be braced to the wind, 62° on the starboard bow; the braces wait for hands: the watch is heaving the log, trimming the foresail and the mainsail, and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 54049 sail.trimmed Braced two yards to the wind, 67° on the starboard bow; trimming the sheets of the jib; the sheets of the foresail, the mainsail and the fore staysail stand as trimmed.
+> 54049 sail.trimmed Two yards to be braced to the wind, 67° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the jib; the sheets of the foresail, the mainsail and the fore staysail stand as trimmed.
+< 57628 sail.trimmed Braced two yards to the wind, 66° on the starboard bow; trimming the sheets of the jib; the sheets of the foresail, the mainsail and the fore staysail stand as trimmed.
+> 57628 sail.trimmed Two yards to be braced to the wind, 66° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail; trimming the sheets of the jib; the sheets of the foresail, the mainsail and the fore staysail stand as trimmed.
+< 64850 sail.trimmed Braced two yards to the wind, 59° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 64850 sail.trimmed Two yards to be braced to the wind, 59° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the jib; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 68427 sail.trimmed Braced two yards to the wind, 62° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 68427 sail.trimmed Two yards to be braced to the wind, 62° on the starboard bow; the braces wait for hands: the watch is heaving the log and trimming the foresail and the mainsail; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 72020 sail.trimmed Braced two yards to the wind, 67° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 72020 sail.trimmed Two yards to be braced to the wind, 67° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 90759 sail.trimmed Braced two yards to the wind, 118° on the larboard quarter, abaft the beam; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 90759 sail.trimmed Two yards to be braced to the wind, 118° on the larboard quarter, abaft the beam; the braces wait their turn, behind work the hands are still at; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 99020 sail.trimmed Braced two yards to the wind, 56° on the larboard bow; trimming the sheets of the foresail and the mainsail; the sheets of the fore staysail and the jib stand as trimmed.
+> 99020 sail.trimmed Two yards to be braced to the wind, 56° on the larboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail and the mainsail; the sheets of the fore staysail and the jib stand as trimmed.
+< 110473 sail.trimmed Braced two yards to the wind, 126° on the larboard quarter, abaft the beam; trimming the sheets of the mainsail and the jib.
+> 110473 sail.trimmed Two yards to be braced to the wind, 126° on the larboard quarter, abaft the beam; the braces wait for hands: the watch is setting the foresail and the fore staysail and heaving the lead; trimming the sheets of the mainsail and the jib.
+< 113535 sail.trimmed Braced one yard to the wind, 75° on the larboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib; the yard is being trimmed already.
+> 113535 sail.trimmed One yard to be braced to the wind, 75° on the larboard bow; the braces wait for hands: the watch is heaving the lead, bracing the fore topsail yard, trimming the foresail, and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib; the yard is being trimmed already.
+
+== the merchant passage under the fake captain (GATE_6A_FAKE_CAPTAIN_DIGEST bdb0c738930bd644 -> 14f972e3302ae0a7)
+trunk: digest bdb0c738930bd644 lines 3146; build: digest 14f972e3302ae0a7 lines 3146
+lines whose tick or kind differs: 0
+lines whose words differ: 17; their kinds:      17 sail.trimmed 
+< 15922 sail.trimmed Braced two yards to the wind, 76° on the starboard bow; trimming the sheets of the mainsail and the jib.
+> 15922 sail.trimmed Two yards to be braced to the wind, 76° on the starboard bow; the braces wait for hands: the hands are getting under way; trimming the sheets of the mainsail and the jib.
+< 16380 sail.trimmed Braced two yards to the wind, 84° on the starboard bow; trimming the sheets of the mainsail and the jib.
+> 16380 sail.trimmed Two yards to be braced to the wind, 84° on the starboard bow; the braces wait for hands: the watch is setting the foresail, the fore topsail and the fore staysail; trimming the sheets of the mainsail and the jib.
+< 28851 sail.trimmed Braced two yards to the wind, 59° on the starboard bow; trimming the sheets of the foresail, the mainsail and the jib; the sheet of the fore staysail stands as trimmed.
+> 28851 sail.trimmed Two yards to be braced to the wind, 59° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail, the mainsail and the jib; the sheet of the fore staysail stands as trimmed.
+< 32438 sail.trimmed Braced two yards to the wind, 62° on the starboard bow; trimming the sheets of the foresail and the mainsail; the sheets of the fore staysail and the jib stand as trimmed.
+> 32438 sail.trimmed Two yards to be braced to the wind, 62° on the starboard bow; the braces wait for hands: the watch is heaving the log, trimming the foresail and the mainsail, and at other work; trimming the sheets of the foresail and the mainsail; the sheets of the fore staysail and the jib stand as trimmed.
+< 36020 sail.trimmed Braced two yards to the wind, 64° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 36020 sail.trimmed Two yards to be braced to the wind, 64° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 39620 sail.trimmed Braced two yards to the wind, 61° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 39620 sail.trimmed Two yards to be braced to the wind, 61° on the starboard bow; the braces wait for hands: the watch is heaving the log, trimming the foresail and the mainsail, and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 43220 sail.trimmed Braced two yards to the wind, 60° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 43220 sail.trimmed Two yards to be braced to the wind, 60° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 46829 sail.trimmed Braced two yards to the wind, 62° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 46829 sail.trimmed Two yards to be braced to the wind, 62° on the starboard bow; the braces wait for hands: the watch is heaving the log, trimming the foresail and the mainsail, and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 54049 sail.trimmed Braced two yards to the wind, 67° on the starboard bow; trimming the sheets of the jib; the sheets of the foresail, the mainsail and the fore staysail stand as trimmed.
+> 54049 sail.trimmed Two yards to be braced to the wind, 67° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the jib; the sheets of the foresail, the mainsail and the fore staysail stand as trimmed.
+< 57628 sail.trimmed Braced two yards to the wind, 66° on the starboard bow; trimming the sheets of the jib; the sheets of the foresail, the mainsail and the fore staysail stand as trimmed.
+> 57628 sail.trimmed Two yards to be braced to the wind, 66° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail; trimming the sheets of the jib; the sheets of the foresail, the mainsail and the fore staysail stand as trimmed.
+< 64850 sail.trimmed Braced two yards to the wind, 59° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 64850 sail.trimmed Two yards to be braced to the wind, 59° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the jib; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 68427 sail.trimmed Braced two yards to the wind, 62° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 68427 sail.trimmed Two yards to be braced to the wind, 62° on the starboard bow; the braces wait for hands: the watch is heaving the log and trimming the foresail and the mainsail; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 72020 sail.trimmed Braced two yards to the wind, 67° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 72020 sail.trimmed Two yards to be braced to the wind, 67° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 90759 sail.trimmed Braced two yards to the wind, 118° on the larboard quarter, abaft the beam; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 90759 sail.trimmed Two yards to be braced to the wind, 118° on the larboard quarter, abaft the beam; the braces wait their turn, behind work the hands are still at; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 99020 sail.trimmed Braced two yards to the wind, 56° on the larboard bow; trimming the sheets of the foresail and the mainsail; the sheets of the fore staysail and the jib stand as trimmed.
+> 99020 sail.trimmed Two yards to be braced to the wind, 56° on the larboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail and the mainsail; the sheets of the fore staysail and the jib stand as trimmed.
+< 110473 sail.trimmed Braced two yards to the wind, 126° on the larboard quarter, abaft the beam; trimming the sheets of the mainsail and the jib.
+> 110473 sail.trimmed Two yards to be braced to the wind, 126° on the larboard quarter, abaft the beam; the braces wait for hands: the watch is setting the foresail and the fore staysail and heaving the lead; trimming the sheets of the mainsail and the jib.
+< 113535 sail.trimmed Braced one yard to the wind, 75° on the larboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib; the yard is being trimmed already.
+> 113535 sail.trimmed One yard to be braced to the wind, 75° on the larboard bow; the braces wait for hands: the watch is heaving the lead, bracing the fore topsail yard, trimming the foresail, and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib; the yard is being trimmed already.
+
+== the schooner on an intent alone (GATE_6A_INTENT_DIGEST 75517a6246a755f4 -> de33d6ed41f12624)
+trunk: digest 75517a6246a755f4 lines 2108; build: digest de33d6ed41f12624 lines 2108
+lines whose tick or kind differs: 0
+lines whose words differ: 17; their kinds:      17 sail.trimmed 
+< 17463 sail.trimmed Braced two yards to the wind, 75° on the starboard bow; trimming the sheets of the mainsail and the jib.
+> 17463 sail.trimmed Two yards to be braced to the wind, 75° on the starboard bow; the braces wait for hands: the hands are getting under way; trimming the sheets of the mainsail and the jib.
+< 32330 sail.trimmed Braced two yards to the wind, 69° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 32330 sail.trimmed Braced two yards to the wind, 69° on the starboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 38842 sail.trimmed Braced two yards to the wind, 60° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 38842 sail.trimmed Two yards to be braced to the wind, 60° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 42440 sail.trimmed Braced two yards to the wind, 52° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 42440 sail.trimmed Two yards to be braced to the wind, 52° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 46040 sail.trimmed Braced two yards to the wind, 61° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 46040 sail.trimmed Two yards to be braced to the wind, 61° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 49640 sail.trimmed Braced two yards to the wind, 65° on the starboard bow; trimming the sheets of the foresail and the mainsail; the sheets of the fore staysail and the jib stand as trimmed.
+> 49640 sail.trimmed Two yards to be braced to the wind, 65° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail and the mainsail; the sheets of the fore staysail and the jib stand as trimmed.
+< 55040 sail.trimmed Braced two yards to the wind, 63° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 55040 sail.trimmed Two yards to be braced to the wind, 63° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 56840 sail.trimmed Braced two yards to the wind, 70° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 56840 sail.trimmed Two yards to be braced to the wind, 70° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 60440 sail.trimmed Braced two yards to the wind, 71° on the starboard bow; trimming the sheets of the jib; the sheets of the foresail, the mainsail and the fore staysail stand as trimmed.
+> 60440 sail.trimmed Two yards to be braced to the wind, 71° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail; trimming the sheets of the jib; the sheets of the foresail, the mainsail and the fore staysail stand as trimmed.
+< 66317 sail.trimmed Braced two yards to the wind, 65° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 66317 sail.trimmed Braced two yards to the wind, 65° on the starboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 67640 sail.trimmed Braced two yards to the wind, 69° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 67640 sail.trimmed Two yards to be braced to the wind, 69° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 74841 sail.trimmed Braced two yards to the wind, 71° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 74841 sail.trimmed Two yards to be braced to the wind, 71° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 82040 sail.trimmed Braced two yards to the wind, 65° on the starboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 82040 sail.trimmed Two yards to be braced to the wind, 65° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 84746 sail.trimmed Braced two yards to the wind, 60° on the starboard bow; trimming the sheets of the mainsail, the fore staysail and the jib; the sheet of the foresail stands as trimmed.
+> 84746 sail.trimmed Braced two yards to the wind, 60° on the starboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the mainsail, the fore staysail and the jib; the sheet of the foresail stands as trimmed.
+< 85647 sail.trimmed Braced two yards to the wind, 60° on the starboard bow; trimming the sheets of the jib; the sheets of the foresail, the mainsail and the fore staysail stand as trimmed.
+> 85647 sail.trimmed Two yards to be braced to the wind, 60° on the starboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail; trimming the sheets of the jib; the sheets of the foresail, the mainsail and the fore staysail stand as trimmed.
+< 88263 sail.trimmed Braced two yards to the wind, 126° on the larboard quarter, abaft the beam; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+> 88263 sail.trimmed Two yards to be braced to the wind, 126° on the larboard quarter, abaft the beam; the braces wait their turn, behind work the hands are still at; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+< 109786 sail.trimmed Braced two yards to the wind, 51° on the larboard bow; trimming the sheets of the foresail, the mainsail and the jib; the sheet of the fore staysail stands as trimmed.
+> 109786 sail.trimmed Two yards to be braced to the wind, 51° on the larboard bow; the braces wait for hands: the watch is trimming the foresail, the mainsail and the fore staysail and at other work; trimming the sheets of the foresail, the mainsail and the jib; the sheet of the fore staysail stands as trimmed.
+
+== the naval cruise (GATE_5C_CRUISE_DIGEST 96ed44410bfc8e9c -> 2d6f7f84bed551da)
+trunk: digest 96ed44410bfc8e9c lines 2268; build: digest 2d6f7f84bed551da lines 2268
+lines whose tick or kind differs: 0
+lines whose words differ: 13; their kinds:      13 sail.trimmed 
+< 6779 sail.trimmed Braced twelve yards to the wind, 92° on the starboard beam; trimming the sheets of the spanker and the jib.
+> 6779 sail.trimmed Twelve yards to be braced to the wind, 92° on the starboard beam; the braces wait for hands: the hands are getting under way; trimming the sheets of the spanker and the jib.
+< 72550 sail.trimmed Braced twelve yards to the wind, 52° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+> 72550 sail.trimmed Braced twelve yards to the wind, 52° on the larboard bow, the after yards two degrees sharper; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+< 79741 sail.trimmed Braced twelve yards to the wind, 51° on the starboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+> 79741 sail.trimmed Braced twelve yards to the wind, 51° on the starboard bow, the after yards two degrees sharper; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+< 86763 sail.trimmed Braced twelve yards to the wind, 79° on the larboard bow; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+> 86763 sail.trimmed Twelve yards to be braced to the wind, 79° on the larboard bow; the braces wait their turn, behind work the hands are still at; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+< 94136 sail.trimmed Braced twelve yards to the wind, 49° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+> 94136 sail.trimmed Braced twelve yards to the wind, 49° on the larboard bow, the after yards two degrees sharper; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+< 108518 sail.trimmed Braced twelve yards to the wind, 53° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+> 108518 sail.trimmed Braced twelve yards to the wind, 53° on the larboard bow, the after yards two degrees sharper; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+< 115207 sail.trimmed Braced twelve yards to the wind, 48° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+> 115207 sail.trimmed Twelve yards to be braced to the wind, 48° on the larboard bow, the after yards two degrees sharper; the braces wait their turn, behind work the hands are still at; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+< 122936 sail.trimmed Braced twelve yards to the wind, 53° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+> 122936 sail.trimmed Braced twelve yards to the wind, 53° on the larboard bow, the after yards two degrees sharper; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+< 137403 sail.trimmed Braced twelve yards to the wind, 51° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+> 137403 sail.trimmed Braced twelve yards to the wind, 51° on the larboard bow, the after yards two degrees sharper; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+< 144621 sail.trimmed Braced twelve yards to the wind, 54° on the starboard bow, the after yards two degrees sharper; trimming the sheets of the fore topmast staysail and the jib.
+> 144621 sail.trimmed Twelve yards to be braced to the wind, 54° on the starboard bow, the after yards two degrees sharper; the braces wait their turn, behind work the hands are still at; trimming the sheets of the fore topmast staysail and the jib.
+< 151782 sail.trimmed Braced twelve yards to the wind, 52° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the fore topmast staysail and the jib.
+> 151782 sail.trimmed Braced twelve yards to the wind, 52° on the larboard bow, the after yards two degrees sharper; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the fore topmast staysail and the jib.
+< 159126 sail.trimmed Braced twelve yards to the wind, 56° on the starboard bow, the after yards two degrees sharper; trimming the sheets of the fore topmast staysail and the jib.
+> 159126 sail.trimmed Twelve yards to be braced to the wind, 56° on the starboard bow, the after yards two degrees sharper; the braces wait their turn, behind work the hands are still at; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the fore topmast staysail and the jib.
+< 166129 sail.trimmed Braced twelve yards to the wind, 53° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the fore topmast staysail and the jib.
+> 166129 sail.trimmed Braced twelve yards to the wind, 53° on the larboard bow, the after yards two degrees sharper; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the fore topmast staysail and the jib.
