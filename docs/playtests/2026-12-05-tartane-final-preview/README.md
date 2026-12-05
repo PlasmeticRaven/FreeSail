@@ -1,0 +1,71 @@
+# The tartane's reported hash, in a live preview (5 December 2026)
+
+The owner sailed the trader *Saint-Pierre* (`data/ships/tartane.yaml`) in a browser preview of
+her reported hash, `claude/pkg-90-tartane` at b00323a2. It ran in a scratch worktree on the
+coordinating machine, never pushed. The game was started at seed 7, the wind N at 12 kn, heading
+S from rest.
+
+## The owner's note (a note, not a ruling)
+
+Verbatim, recorded in `docs/design/Decisions-Package90-2026-11.md` Part F, row T-v4:
+
+> "My main visual note is that the Tartane is solid, and I like that the lateens press against the
+> mast visually when on the incorrect side. The lateens also pinch towards the mast at the center
+> when on the correct tack, though, whereas they should fill to their normal shape when on the
+> correct side of the mast."
+
+And his guess at the cause, the same day:
+
+> "If I had to guess, it is something relating to how the sail is rendered to press against the
+> mast on the wrong tack, as it appears correctly when on the wrong side, it just doesn't fill out
+> fully as most of the sails do when on the correct side, visually."
+
+## The pictures
+
+1. **The bad hand, on the beam** (`pictures/1-bad-hand-on-the-beam.jpg`), 04:17: on the starboard
+   tack heading W after `steer 270`, her lateens lying on their masts. This is the look the owner
+   likes.
+2. **Aback after `trim sails`** (`pictures/2-aback-after-trim-sails.jpg`), 04:22. See the finding
+   below.
+3. **Boxed off** (`pictures/3-boxed-off-full-and-by.jpg`), 04:37: after `box her off`, full and by
+   on the larboard tack.
+4. **The good hand, from the quarter** (`pictures/4-good-hand-from-the-quarter.jpg`), 05:13: on the
+   starboard tack heading WNW, both lateens shifted by the owner to leeward of their masts. This
+   is the view he had when he gave his note.
+5. **The good hand, close up** (`pictures/5-good-hand-the-pinch-close-up.jpg`): the same moment from
+   the larboard beam (her lee side). It is the ship view's own drawing, set large in the browser
+   for the picture (no game state changed). The great lateen's leech bows in toward the foot of
+   its mast, and the mizen's likewise.
+
+## What the drawing does there (`client/projection.js` at b00323a2)
+
+- **The same on both hands.** `lateenCut` lays a whole lateen as a flat cloth swung about its
+  slings by its sheet's angle. The slings are at the mast, so the cloth passes through the mast
+  at the yard. The hand (`lug_side`) moves it only a mast's half-diameter (`LUG_LEE_OF_MAST_OF_BEAM`)
+  to the side its yard hangs. Nothing else in the drawing differs between the hands. So on the
+  good hand the cloth is drawn as it is on the bad hand: against its mast, the owner's guess.
+- **The leech bowed in.** `quadSail` bellies each edge along the cloth's normal, away from the
+  wind (`edgeControl`). Sheeted off (0.56 rad on the great lateen here), that normal points to
+  leeward and forward, about 0.53 of it forward. Seen from the side, the leech's middle is drawn
+  toward the mast, about 40 of the picture's pixels off the straight line from peak to clew.
+  The great lateen's clew is on deck at the foot of its mast by her file (Forfait p. 121, as her
+  design reads it), so the bowed leech meets the mast there and the cloth looks pinched.
+- **What is wanted.** On the good hand the cloth stands clear of its mast to leeward and fills to
+  its cut, as the other fore-and-aft sails do. On the bad hand it stays pressed on the mast as now.
+
+**Sent to the viewer's builder** to mend at the cause, and to look for it in the lugs and the
+settees, which are drawn the same way (`lugCut`).
+
+## A finding on her handling (to her builder, to be read and diagnosed)
+
+- **The run:** from rest heading S, `set plain sail`, then `steer 270` (W, the wind on the beam).
+  Her lateens stood on the bad hand: the game said so and told the player to shift them.
+- **The spin:** `trim sails` braced the topsail yard to the wind and trimmed the sheets. At 04:18
+  she was taken aback ("the sails pressed against the masts"), spun through the wind and fell off
+  on the larboard tack.
+- **The silence:** nothing was said while she lay aback from 04:24 to 04:32. That is carried
+  fault 76's silence, already known.
+- **The way out:** `box her off` served her, full and by at 2.6 kn within a minute.
+- **New:** the spin from a single trim on a beam reach with the lateens on the bad hand. Whether
+  her own file reaches it, or the engine's trim of a whole lateen on the bad hand, is for her
+  builder to read before the owner rules on it.
