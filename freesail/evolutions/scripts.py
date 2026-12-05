@@ -1432,6 +1432,25 @@ def one_masted(ship: Ship) -> bool:
     return sum(1 for sp in ship.spars.values() if sp.cls == "mast") < 2
 
 
+def yards_on_one_lateen_mast(ship: Ship) -> bool:
+    """A hull with a whole lateen (`has_whole_lateen`, set or not) whose braced yards, as built,
+    stand on one mast: the tartane's topsail over her great lateen, her one yard aloft. Her yards
+    are no head yards, as a vessel of one mast's are not: her braces are "the braces" (the lead's
+    nudge 159, item 3: "Hands to the head braces; heave to.", "Fill away; man the head braces."
+    and in her wear "Wind aft. Squared the head yards; ..." before it, her yard on her foremost
+    mast built with one, `_split_as_built`; today's cutter is told "Hands to the braces; ..."). A
+    yard under the bowsprit is not read. Every hull of today's has no whole lateen, and is as
+    before: the topsail schooner, her yards on her fore alone, has her head braces still."""
+    if not has_whole_lateen(ship):
+        return False
+    masts = {
+        id(ship.mast_of(sp))
+        for sp in ship.spars.values()
+        if sp.is_yard and not ship.under_bowsprit(sp)
+    }
+    return len(masts) == 1
+
+
 def told_of(ship: Ship, yards: list[Spar]) -> list[Spar]:
     """Of the yards an evolution's action swings at a phase, or holds unswung (its head or its
     after list, `head_and_after_yards`), those a line of that phase tells of: the ones her words
@@ -1459,7 +1478,7 @@ def class_word(ship: Ship, yards: list[Spar]) -> str:
     commit; the lead's nudge 40: "named by their as-built class"; `head_word` before it, of the
     masts alone, its point 3 at its cause: "the head yards" and "the head braces" said of the
     cutter and the smack)."""
-    if one_masted(ship):
+    if one_masted(ship) or yards_on_one_lateen_mast(ship):
         return ""
     _head, after = yards_told(ship)
     named = [y for y in yards if not ship.under_bowsprit(y)]
@@ -3647,7 +3666,65 @@ def lateen_wear_given_up(ship: Ship, off: float | None = None) -> str:
             "full and fills her"
         )
     ship.extra.pop(LATEEN_LEFT_ABACK, None)
-    return ", nor pay off. 'Box her off' pays her head off and fills her"
+    return f", nor pay off. {LATEEN_BOX_OFF}"
+
+
+# `lie a-try` refused an all-lateen hull (the lead's nudge 159, item 2): her lateens would drive her
+# on under the topsail, and her heave-to is her way of lying to
+LATEEN_NO_TRY = (
+    "Her lateens would drive her on under the topsail; 'heave to' is her way of lying to."
+)
+# with her head in the wind and no headway, `box her off` pays it off (`lateen_wear_given_up`;
+# filled away and come up head to wind, `lateen_astray`)
+LATEEN_BOX_OFF = "'Box her off' pays her head off and fills her"
+
+
+def lateen_astray(ship: Ship, sign: float) -> tuple[str, float] | None:
+    """How an all-lateen hull filled away for the tack `sign` lies where she is not on it (the
+    lead's nudge 159, item 1): ("wind", rel) with her head within half a point of the wind,
+    ("round", rel) come round through it onto the other tack, `rel` the wind's bearing on her bow
+    (radians, read from the wind itself); None where she lies on the tack more than half a point
+    off the wind. On her road in 25 and 30 kn, filled away from her heave-to with sternway on her,
+    the trader came up through the wind and was said "Braced full on the larboard tack", "She
+    gathers headway; filled away on the larboard tack." and "Filled away, she has lost her way
+    ..." on the starboard tack, 146 and 86 degrees off."""
+    world = _world_of(ship)
+    wind_from = world.wind.direction_from if world is not None else estimated_wind_from(ship)
+    rel = units.wrap_pi(wind_from - ship.dyn.heading)
+    off = sign * rel
+    if off >= 0.5 * POINT:
+        return None
+    return ("wind" if off > -0.5 * POINT else "round", rel)
+
+
+def lateen_astray_words(ship: Ship, astray: tuple[str, float], way_said: bool = True) -> str:
+    """The words of how she lies (`lateen_astray`), her way, and the order that fills her: with
+    her head in the wind `box her off`; come round, `wear ship`, which fills her on the tack she
+    was filled for. Measured on the trader's road in 25 kn by day, where she came round: at the
+    line, 66 s on, with her cast given up and 900 s on, each filled by either order, 67.5 to 82
+    degrees off at 5.5 to 6.7 kn; `fill away` refused ("She is not hove to.") and `full and by`
+    left her aback. "her head has come up in the wind, and she makes three knots of sternway.
+    'Box her off' pays her head off and fills her"; her way left out where the line says it
+    (`way_said` False)."""
+    how, rel = astray
+    u_kn = units.ms_to_knots(ship.dyn.u)
+    if u_kn <= -WAY_ON_KN:
+        way = f"makes {_knots(-u_kn)} of sternway"
+    elif u_kn < WAY_ON_KN:
+        way = "has no way on her"
+    else:
+        way = f"has {_knots(u_kn)} of headway"
+    if how == "wind":
+        lies = "her head has come up in the wind"
+        out = LATEEN_BOX_OFF
+    else:
+        tack = "starboard" if rel >= 0.0 else "larboard"
+        lies = (
+            f"she has come round through the wind onto the {tack} tack, the wind "
+            f"{units.wind_bearing_words(rel)}"
+        )
+        out = LATEEN_WAY_OUT
+    return f"{lies}, and she {way}. {out}" if way_said else f"{lies}. {out}"
 
 
 def lateen_in_irons(ship: Ship) -> bool:
@@ -3723,12 +3800,50 @@ def all_lateen(ship: Ship) -> bool:
     return True
 
 
+# An all-lateen hull's head as she lies, her yaw smoothed over this long (seconds): the mean the
+# watch reads her past the beam by (`_lateen_abaft`). JUDGEMENT: on her road from 56 degrees her
+# files yawed 89 to 97 degrees off, inside the beam for 6 to 11 s in each 40, and from 90 to 118.
+LATEEN_LIE_MEAN_S = 30.0
+
+
+def _lateen_abaft(record: dict[str, Any], off: float, dt: float, timing: dict[str, float]) -> bool:
+    """Whether an all-lateen hull has lain past the beam (`LATEEN_ABAFT_POINTS`) for the watch's
+    `abaft_s`, by her head's mean (`LATEEN_LIE_MEAN_S`) kept in her record (`off_mean`, with the
+    count `abaft_s`), as her heave-to brings her to and while she is hove to (the lead's nudge 159,
+    item 4). By her head alone, as before, the count began again whenever she yawed inside the
+    beam: hove to, her files yawed about it with a knot of sternway and were not told in 900 s;
+    and as she was brought to she was told only by the heave-to's own `way_off_timeout_s`."""
+    mean = record.get("off_mean")
+    mean = off if mean is None else mean + (off - mean) * (1.0 - math.exp(-dt / LATEEN_LIE_MEAN_S))
+    record["off_mean"] = mean
+    if mean > LATEEN_ABAFT_POINTS * POINT:
+        record["abaft_s"] = float(record.get("abaft_s", 0.0)) + dt
+    else:
+        record["abaft_s"] = 0.0
+    return record["abaft_s"] >= float(timing.get("abaft_s", 120.0))
+
+
+def _lateen_lies(record: dict[str, Any], off: float) -> float:
+    """Her head off the wind as the watch judged her past the beam (`_lateen_abaft`): its mean, her
+    yaw smoothed, by which her line says where the wind is and names the way out; her head now
+    where no mean is kept. Hove to on her road in 25 knots she yawed 89 to 104 degrees off: told
+    at a yaw of 94 she lay 98 to 100 by the mean, the wind on her quarter, abaft the beam."""
+    mean = record.get("off_mean")
+    return off if mean is None else float(mean)
+
+
 def _knots(kn: float) -> str:
-    """'a knot', 'three knots': a way in whole knots, as the deck says it."""
+    """'a knot and a half', 'three knots': a way to the half knot, as the deck says it (the lead's
+    nudge 159, item 5: to the whole knot before, so that 1.52 knots was said "two knots"). Read
+    by the lines of an all-lateen hull's way alone, said with a knot and a half or more."""
     from freesail.crew.model import number_words  # local import: the words' home
 
-    n = max(int(round(kn)), 1)
-    return "a knot" if n == 1 else f"{number_words(n)} knots"
+    halves = max(math.floor(kn * 2.0 + 0.5), 1)
+    whole, half = divmod(halves, 2)
+    if not whole:
+        return "half a knot"
+    said = "a knot" if whole == 1 else f"{number_words(whole)} knots"
+    return f"{said} and a half" if half else said
 
 
 # Hove to, a settee (package 75; docs/design/Design-ShipsEngineExtensions.md §5.7): kept with
@@ -4201,15 +4316,24 @@ def _judge_lying_to(
     # said with the way out
     lateen = all_lateen(ship)
     abaft = LATEEN_ABAFT_POINTS if lateen else float(timing.get("abaft_points", 9.0))
-    if off > abaft * POINT:
+    if lateen:
+        # her head's mean, her yaw smoothed (`_lateen_abaft`; the lead's nudge 159, item 4): by
+        # her head alone the count began again each time she yawed inside the beam, and she lay
+        # past it with sternway unsaid for the rest of the watch
+        fallen = _lateen_abaft(info, off, dt, timing)
+    elif off > abaft * POINT:
         info["abaft_s"] = float(info.get("abaft_s", 0.0)) + dt
     else:
         info["abaft_s"] = 0.0
-    if info["abaft_s"] >= float(timing.get("abaft_s", 120.0)):
-        rel = wind_rel(ship, wind)
+    if not lateen:
+        fallen = info["abaft_s"] >= float(timing.get("abaft_s", 120.0))
+    if fallen:
         far = float(timing.get("far_points", 7.0)) * POINT
         sign = float(info.get("sign", 1.0))
-        out = lateen_no_longer(ship, sign, off, far, way_off) if lateen else "."
+        # an all-lateen hull said as she lies by her head's mean, which the watch judged her by
+        lies = _lateen_lies(info, off) if lateen else off
+        rel = sign * lies if lateen else wind_rel(ship, wind)
+        out = lateen_no_longer(ship, sign, lies, far, way_off) if lateen else "."
         _hove_to_no_longer(
             ship,
             f"She has fallen off, the wind {units.wind_bearing_words(rel)}, and the helm and "
@@ -4848,27 +4972,35 @@ class HeaveToScript(Script):
             self.quiet_s += dt
         else:
             self.quiet_s = 0.0
+        # an all-lateen hull lying past the beam as she is brought to, by her head's mean with her
+        # yaw smoothed, for the watch's own time (`abaft_s`): she will not lie to, and is told so
+        # then (the lead's nudge 159, item 4: told at `way_off_timeout_s` alone before, so that on
+        # her road from 56 degrees she drifted astern past the beam unsaid for up to 580 s)
+        past = lateen and _lateen_abaft(self.info, self.off, dt, self.timing)
         if self.quiet_s >= self.timing_value("lie_s", 20.0):
             self._hove_to()
-        elif self.t >= self.timing_value("way_off_timeout_s", 600.0):
+        elif self.t >= self.timing_value("way_off_timeout_s", 600.0) or past:
             if not lateen and POINT < self.off < 8 * POINT and ahead_kn < most_kn:
                 self._hove_to()  # on her tack, the wind before the beam: she lies to
             else:
                 dyn.target_rudder = 0.0
+                # told past the beam by her head's mean, she is said as she lies by it
+                lies = _lateen_lies(self.info, self.off) if past else self.off
+                rel = self.sign * lies if past else wind_rel(self.ship, wind)
                 why = (
                     f"she would not lie to on the {_tack_name(self.sign)} tack, the wind "
-                    f"{units.wind_bearing_words(wind_rel(self.ship, wind))}; the "
+                    f"{units.wind_bearing_words(rel)}; the "
                     f"{self._backed_name()} left aback and the helm amidships"
                     if self.yards
                     else f"she would not lie to on the {_tack_name(self.sign)} tack; the helm "
                     "amidships"
                 )
                 if lateen:
-                    if way >= off_kn and near <= self.off <= far:
+                    if way >= off_kn and near <= lies <= far:
                         how = "forereaches" if ahead_kn > 0.0 else "drifts astern"
                         why += f", and she {how} at {_knots(way)}"
                     way_off = units.knots_to_ms(off_kn)
-                    said = lateen_way_out(self.ship, self.off, far, way_off)
+                    said = lateen_way_out(self.ship, lies, far, way_off)
                     aback = lateen_left_aback(self.ship, self.sign)
                     if said == LATEEN_FULL_AND_BY and aback:
                         # her helm keeps her on her course, but the topsail stays to the mast: the
@@ -4902,6 +5034,9 @@ class HeaveToScript(Script):
             self._lay_to()
 
     def _hove_to(self) -> None:
+        # the count of her time past the beam as she was brought to (`_lateen_abaft`) begins again
+        # once she lies to: the watch's own (nudge 159, item 4); only an all-lateen hull has one
+        self.info.pop("abaft_s", None)
         self.ship.extra["hove_to"] = self.info
         self.ship.extra.pop(LATEEN_IN_IRONS, None)
         self.ship.extra.pop(LATEEN_LEFT_ABACK, None)
@@ -5039,6 +5174,9 @@ class FillAwayScript(Script):
     # package 90, A1b: a whole lateen on her weather side, shifted first as she lies, as a
     # settee is dipped (set on the script only when one is, the pickle otherwise as before)
     lateen_change: LateenChange | None = None
+    # the lead's nudge 159, item 1: an all-lateen hull not on her tack as she is braced full, how
+    # she lies and the order that fills her (`lateen_astray_words`), for the line; set only then
+    astray = ""
 
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
         super().__init__(ship, params, timing)
@@ -5317,6 +5455,12 @@ class FillAwayScript(Script):
         it; one filled with way on her that then loses it and goes astern is told of then. A
         mark in `ship.extra` while it is watched, gone when it is said or the watch is out."""
         ship = self.ship
+        astray = lateen_astray(ship, self.sign) if all_lateen(ship) else None
+        if astray is not None:
+            # an all-lateen hull come up in the wind or round through it as she is braced full:
+            # her line says how she lies and names the order that fills her (the lead's nudge
+            # 159, item 1); her watch is kept as before, and works her as before
+            self.astray = lateen_astray_words(ship, astray)
         ahead = ship.dyn.u >= units.knots_to_ms(WAY_ON_KN)
         ship.extra[FILLED_WATCH] = {
             "t": 0.0,
@@ -5420,7 +5564,11 @@ class FillAwayScript(Script):
         # with no braces worked she is not said to be braced ("braced full and" before it)
         worked = braces_worked(self.ship)
         watch = self.ship.extra.get(FILLED_WATCH)
-        if isinstance(watch, dict) and not watch.get("ahead"):
+        if self.astray:
+            # not on her tack: braced full for it, and how she lies said (nudge 159, item 1)
+            filled = "Braced full" if worked else "Her sheets drawn"
+            course_words, yet, braced = self.astray, "", ""
+        elif isinstance(watch, dict) and not watch.get("ahead"):
             # no headway on her yet: braced full, or her helm righted, and not "Filled away",
             # which is said when she gathers way (`watch_filled_away`); before, it was said
             # with sternway on her, the lugger and the bilander lying to as they had lain
@@ -7655,25 +7803,44 @@ def watch_filled_away(ship: Ship, runner: Any, dt: float = 1.0) -> None:
                 watch["ahead"] = True
             else:
                 ship.extra.pop(FILLED_WATCH, None)
-            ship.note(
-                "notable", "ship.way", f"She gathers headway; filled away on the {tack} tack."
-            )
+            sign = 1.0 if tack == "starboard" else -1.0
+            astray = lateen_astray(ship, sign) if all_lateen(ship) else None
+            if astray is not None:
+                # an all-lateen hull gathering way where she is not on her tack is not filled away
+                # on it: said how she lies, and the order that fills her (the lead's nudge 159, item
+                # 1; before, "She gathers headway; filled away on the larboard tack." on the
+                # starboard); her watch goes on as before
+                said = f"She gathers way, but {lateen_astray_words(ship, astray, way_said=False)}."
+            else:
+                said = f"She gathers headway; filled away on the {tack} tack."
+            ship.note("notable", "ship.way", said)
         elif watch["t"] >= FILLED_WATCH_S:
             ship.extra.pop(FILLED_WATCH, None)
-            ship.note(
-                "notable",
-                "ship.way",
-                _no_way_words(ship, u_kn, "Braced full ten minutes, she has gathered no headway"),
-            )
+            sign = 1.0 if tack == "starboard" else -1.0
+            astray = lateen_astray(ship, sign) if all_lateen(ship) else None
+            none_yet = "Braced full ten minutes, she has gathered no headway"
+            if astray is not None:
+                # how she lies, and the order that fills her (nudge 159, item 1)
+                said = f"{none_yet}; {lateen_astray_words(ship, astray)}."
+            else:
+                said = _no_way_words(ship, u_kn, none_yet)
+            ship.note("notable", "ship.way", said)
         return
     if u_kn <= -WAY_ON_KN and not watch.get("lost"):
         if whole_lateens(ship) and not watch.get("cast"):
             watch["lost"] = True  # said once, and a whole lateen hull watched still for a luff
         else:
             ship.extra.pop(FILLED_WATCH, None)
-        ship.note(
-            "notable", "ship.way", _no_way_words(ship, u_kn, "Filled away, she has lost her way")
-        )
+        sign = 1.0 if tack == "starboard" else -1.0
+        astray = lateen_astray(ship, sign) if all_lateen(ship) else None
+        if astray is not None:
+            # nor is she said filled away with sternway on the other tack (the lead's nudge 159,
+            # item 1: "Filled away, she has lost her way and makes sternway, under a knot, the
+            # wind 88° on the starboard bow." on the starboard, filled for the larboard)
+            said = f"Her way lost, {lateen_astray_words(ship, astray)}."
+        else:
+            said = _no_way_words(ship, u_kn, "Filled away, she has lost her way")
+        ship.note("notable", "ship.way", said)
     elif watch["t"] >= FILLED_WATCH_S:
         ship.extra.pop(FILLED_WATCH, None)
 
@@ -8218,6 +8385,13 @@ class LieATryScript(Script):
             return "She has no topsail to lie a-try under."
         if "hove_to" in self.ship.extra:
             return "She is lying to already."
+        if all_lateen(self.ship):
+            # an all-lateen hull, her topsail over her great lateen: lie a-try hands her jib and
+            # leaves her lateens drawing, and she sails on (the lead's nudge 159, item 2: "Lying
+            # a-try under the topsail, helm a-lee." was said of the trader making five knots, and
+            # `trim sails` was then refused as hove to). Her heave-to lies her to, or says what
+            # fills her where she will not lie; today's ships set no lateen and are as before
+            return LATEEN_NO_TRY
         if not any(s.is_set for s in self.topsails):
             # close-reefed where it has the bands to be (package 90, A5: the smack's topsail,
             # a topsail by its level now, has none)

@@ -42773,3 +42773,67 @@ The list of four and the fifth joined the trunk at e3fa84f1 (b6a1e93a). The lead
 - **The two-minute cap ten times longer:** `test_brought_to_the_wind_in_light_air_she_is_laid_to_after_two_minutes_coming_at_most`. The probe set as her file in 1.5 kn by night, with almost no way on her: laid to 119 s after the line, 101 and 99 degrees off. On the changed copy, 201 and 181 s.
 - **The marks of an earlier failed heave-to left to the lay-to,** not cleared at the order: `test_the_mark_of_an_earlier_failed_heave_to_is_cleared_when_she_is_told_to_heave_to`. The mark a heave-to failed on the other tack leaves (set by the test as the failure sets it), `heave to` from 112 degrees, the heave-to belayed as she comes: `fill away` is refused. On the changed copy it is taken from the old mark, and her yards are braced full.
 - Each test fails on its changed copy and passes on the tree. The copy without the bracing also moves the light-air test.
+
+## Package 90, the tartane's list of seven, the engine's items: the tack she lies on, her braces by her rig, told abaft the beam in the watch's time, her way to the half knot, and `lie a-try` refused her for her heave-to (the lead's nudges 159 to 161, 2026-12-05)
+
+The tartane's hash is held on one list of seven. Items 1, 2, 4 and 5 are the engine's (`freesail/evolutions/scripts.py`), and item 3, her braces' words, was taken as the engine's too. Each reaches an all-lateen hull alone (`scripts.all_lateen`), or a hull with a whole lateen (item 3), and every ship of today has none: today's twenty answer as at `…/pkg-90` `e0846949`, byte for byte. That is 120 scenes: each of the twenty in 8, 15 and 25 kn, by day and by night, given `heave to` (900 s), `fill away` (600 s), `lie a-try` (900 s), `fill away` (600 s) and `wear ship` (600 s), with her snapshot every 5 s, her graph every 60 s, and every reply and line. `lie a-try` was taken and said in 66 scenes and refused as before in 54. The measures on her two files were made in scratch on her tip (`3422812f`; item 2's shortened sixteen on `4f446431`), her files not being on `claude/pkg-90`; the truths are on the probe set as her file (`_probe_as_her_file`).
+
+**Item 1: filled away and come round, she is told the tack she lies on** (`lateen_astray`, `lateen_astray_words`; `FillAwayScript.words`; `watch_filled_away`).
+- **The finding** (the lead's reader): her file on her road in 25 kn by day, her head 338, hove to and told `fill away` 900 s after. She came up through the wind and was said "Braced full on the larboard tack; steering NNW (338°); she has no headway on her yet." 2 degrees off with three knots of sternway, "She gathers headway; filled away on the larboard tack." 146 degrees off on the starboard, and "Filled away, she has lost her way and makes sternway, under a knot, the wind 88° on the starboard bow."
+- **New:** an all-lateen hull filled away for one tack whose head is within half a point of the wind, or round through it onto the other tack, is said so, with her way and the order that fills her: `box her off` with her head in the wind, `wear ship` come round. The four lines of her fill away and her watch (braced full; she gathers way; her way lost; ten minutes and no headway) are so said. Her watch and its cast are as before.
+- **Why the words alone.** A first copy ended her watch where she was astray. On her road from 68 degrees two of the reader's three runs, served before by the cast her watch began, were then unserved. With the watch kept, the 216 runs from 68 degrees are served as before (208), and none is said filled away on a tack she does not lie on (3 runs before).
+- **Measured:** her file in the reader's three, each order named given 10 s after its line: `box her off` once and `wear ship` five times, each close-hauled at 5.7 to 6.7 kn 900 s on. In the reader's own case she is told at 2215, 2281 and 2315 s; left so, her cast gives up at 2526 s in its own words, as before, and `wear ship` or `box her off` given at any of four moments to 3000 s serves.
+- **Pinned:** `test_filled_away_and_come_round_through_the_wind_she_is_told_so_and_wear_ship_fills_her` (braced full; she gathers way) and `test_her_watch_says_the_tack_she_has_come_round_onto_and_wear_ship_fills_her` (her way lost; ten minutes and no headway), the probe as her file on her road in 20 kn by night, the wind shifted at a stroke after the order.
+
+**Item 2: `lie a-try` refused her, in words that name her heave-to** (`LATEEN_NO_TRY`; `LieATryScript.check`).
+- **The finding:** "Lying a-try under the topsail, helm a-lee." was said of the trader as she sailed on. `lie a-try` hands her topsail and her jib and leaves her lateens drawing.
+- **New:** the second of the two ways nudge 160 names. An all-lateen hull is refused `lie a-try`: "Order not carried out ('lie a-try'): Her lateens would drive her on under the topsail; 'heave to' is her way of lying to." The check comes after the order's two refusals of before, so the xebec, with no topsail, is refused as before, and the polacre and today's ships lie a-try as before.
+- **The captain never meets it.** Her topsail, of No. 6, is lighter than `LIE_A_TRY_CANVAS_NO` (4), so he gives her `heave to` for the weather.
+- **Why not the first way:** a lie a-try of her own, her lateens brailed or lowered, would be a new evolution. Her heave-to lays her to, or says what fills her where she will not lie.
+- **Measured** in scratch on her tip `3422812f`: her two files, 25 to 40 kn, both watches (16 runs), with `heave to` given in its place:
+  - she is laid to in 5, and `fill away` serves each;
+  - in 11 the heave-to fails naming `wear ship`, which serves 8;
+  - in the other 3 the wear gives up at its 900 s, naming `box her off`, which serves 3 of 3.
+- **Shortened first** (the lead's nudge 161: a player told that heaving to is her way should not find it fails two times in three). The same sixteen on her tip `4f446431` with the mend, under whole plain sail, are as above: laid to in 5. Shortened first, she is laid to:
+  - in 5 of 16 with her topsail and her mainsail, her great lateen, reefed: each has one band, and both reefs were in before `heave to` in all 16. I chose this as her player would have it in that wind: her great lateen is the sail that drives her on;
+  - in 6 of 16 under `shorten sail`. Of its list only "reef the topsails, one reef" reaches her, and her lateens stand whole.
+  - Not in most, so the words are kept. Her lying-to canvas, the mizen and the storm jib, is her design's A8, which stays carried.
+- **Pinned:** `test_lie_a_try_is_refused_her_in_words_that_name_her_heave_to_and_it_lays_her_to`, the probe as her file on her road in 35 kn, by night and by day.
+
+**Item 3: her braces by her rig** (`yards_on_one_lateen_mast`, `class_word`).
+- **The finding:** "Hands to the head braces; heave to.", "Fill away; man the head braces." and, in her wear, "Wind aft. Squared the head yards; …": her one yard aloft, the topsail over her great lateen, stands on her foremost mast with yards, which `_split_as_built` reads as a head yard.
+- **New:** a hull with a whole lateen whose braced yards, as built, stand on one mast is told her braces and yards as a vessel of one mast is (`one_masted`): "the braces", "the yards". A yard under the bowsprit is not read. The topsail schooner, her yards on her fore alone, keeps her head braces.
+- **Pinned:** `test_a_hull_of_her_rig_mans_her_braces_and_squares_her_yards_with_no_head_word`.
+
+**Item 4: lying past the beam with sternway, told in the watch's own time** (`LATEEN_LIE_MEAN_S`, `_lateen_abaft`; `_judge_lying_to`; `HeaveToScript`, its taking off of her way).
+- **The finding:** hove to, she drifted abaft the beam with sternway and was not told for up to nine minutes.
+- **Why:** hove to, she yawed 89 to 104 degrees off, inside the beam 6 to 11 s in every 40, and each dip began the watch's 120 s (`abaft_s`) again. As her heave-to brought her to, nothing watched her but its own `way_off_timeout_s`, 600 s.
+- **New:** an all-lateen hull's head is read by its mean over 30 s (JUDGEMENT: her yaw's period, about 40 s), and the count is kept as her heave-to brings her to; past the beam by that mean for the watch's time, she is told, with the way out, as at the timeout.
+- **Measured** on her road from 56 and 68 degrees, 432 runs, from the first second she lay 95 degrees off with sternway to the line that tells her: from 56 degrees (92 runs) a median of 142 s, 90 in 100 within 200 s (old 495 and 524 s, 11 never in 900 s); from 68 degrees (38) a median of 253 s (old 480). Where it is longer she came back before the beam between: traced, she passed 95 degrees for a minute and lay 82.6 degrees off until the timeout told her, or yawed about the beam and was told 120 s after her mean passed it.
+- **Pinned:** `test_lying_past_the_beam_with_sternway_she_is_told_in_the_watchs_own_time` (hove to; as she is brought to).
+
+**Item 5: her way said to the half knot** (`_knots`).
+- **The finding:** "She forereaches at two knots …" said at 1.52 kn.
+- **New:** the all-lateen lines that say her way say it to the half knot: "half a knot", "a knot and a half", "two knots and a half". Old: to the whole knot, a knot at the least.
+- **Pinned:** `test_a_way_is_said_to_the_half_knot`.
+
+### Pins moved, old beside new
+All in `tests/test_lateen_whole.py`, each measured on the mended tree. No other pin moves: the tiers on the hash pass whole.
+
+- **Item 5, her way to the half knot:**
+  - `test_forereaching_when_she_is_told_full_and_by_keeps_her_on_her_course`, the xebec probe in 6 kn by day, told at 1.58 kn: "she forereaches at two knots" → "at a knot and a half".
+  - `test_hove_to_no_longer_with_her_topsail_to_the_mast_fill_away_is_named_taken_and_fills_her`, by day, at 2.31 kn: "She forereaches at two knots" → "at two knots and a half". By night it is "two knots" as before; the way said is now a parameter of the case.
+  - `test_a_heave_to_that_fails_with_her_topsail_aback_and_way_on_names_fill_away_and_fills_her`, as her file by night, at 2.51 kn: "and she forereaches at three knots" → "at two knots and a half". Plain by day, at 4.14 kn, it is "four knots" as before.
+- **Item 3, her braces by her rig:** `test_a_wear_given_up_past_the_far_point_names_box_her_off_and_it_fills_her`, by night and by day: "Brace abox the head yards!" → "Brace abox the yards!".
+- **Item 4, told by her head's mean.** The tests' `_failed_heave_to` read her at 601 s however early she had been told. It now reads her the tick after the line, which is 601 s for a heave-to failing at its timeout, as before.
+  - `test_fallen_off_when_she_is_told_wear_ship_fills_her_on_the_other_tack`: told at 600 s, 139 degrees off → at 295 s, 113.9 degrees off, running off at 2.8 kn. Worn, close-hauled on the other tack at 3.63 → 3.70 kn.
+  - `test_past_the_far_point_with_sternway_the_wear_that_will_not_answer_says_so_truly`:
+    - told at 600 s, 116.37 degrees off with 1.27 kn of sternway → at 224 s, 119.38 degrees off with 1.34 kn;
+    - the wear's give-up in the same words, after which she lies 64.45 → 62.93 degrees off;
+    - after `fill away`: "She will not cast; draw the foresail and the jib and trim the mizen as she lies." → "She has cast; draw the foresail and the jib.". She gathers headway on her tack and is taken round onto the other;
+    - 900 s on: 31.3 degrees off with 1.86 kn of sternway → 133.63 degrees off with 0.71 kn.
+    - Nothing serves here, as before: `fill away`, `full and by`, `trim sails`, `box her off`, `let draw the jib` and `wear ship` each leave her with sternway 900 s on.
+  - `test_hove_to_no_longer_past_the_far_point_with_her_topsail_to_the_mast_names_wear_ship`:
+    - she is told at 504 s and 457 s by her mean, 98 and 100 degrees off, so the line is as before, "the wind on the … quarter, abaft the beam". Said by her head that instant, 94 degrees, it would be "on the … beam";
+    - where she lies when told: 104.99 → 94.36 degrees off and 0.78 → 1.43 kn of sternway (starboard tack); 95.85 → 93.85 degrees off and 1.18 → 1.43 kn (larboard tack);
+    - worn: 5.37 → 5.49 kn and 5.77 → 5.81 kn.
