@@ -5125,3 +5125,37 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
   - the tartane's third drifting-astern case (20 kn by night, shifted six back): the trim before her heave-to now draws her mizen on the lee where it had been left backed, and with the stroke at 100 s she is told with headway on the other tack. Its stroke moves to 50 s, where she drifts astern again; no assertion loosened.
 - **`87930c98`** moves the three pins, measured, old beside new in `docs/dev/TuningNotes.md`. Both are pushed. If you merged `c477f93b` anywhere, `87930c98` is needed with it.
 - **Next:** the boat's engine part (nudge 170), then one set of tiers on the head, then my report.
+
+## The boat built: B-1 to B-7 on `20afc0a5` (2026-12-05, 18:03 UTC)
+- **Pushed:** `20afc0a5` on `claude/pkg-90-served`, after T-sh (`bc930ab8`) and the declared pins (`87930c98`). The whole account is in `docs/dev/TuningNotes.md`, under "the boat between the booms and the tow".
+- **The thresholds you asked for** (B-4: her towed hull's hull speed, the speed at which `_towed_too_fast` says she sheers and ships water):
+  - **the brig's launch, 6.7 kn** (her own 25-ft file);
+  - **the frigate's launch, 7.5 kn** (her own 31-ft file);
+  - **the tartane's boat, 5.4 kn** (her own 16-ft yawl's file).
+  - Stand-ins (B-2) are the boat file of her kind nearest her length, the shorter on a tie: the long-boats of 18 to 22 ft and the corvette's 28-ft launch tow as the 25-ft launch (6.7); the launches of 31 and 33 ft as the 31-ft launch (7.5); the smack's 11-ft boat as the yawl (5.4). `man the boat` (2 kn) and hauling alongside to hoist in (3 kn) keep their limits.
+- **What is built:**
+  - B-1: a boat's `towed` is her place at run time, and the file's value is where she starts.
+  - B-3 and B-7: `veer the boat astern` and `hoist in the boat` are each a step of its own time (300 s and 60 s; 60 s and 300 s). Clearing for action hoists her out at the end of its boats' share, adding no time.
+  - B-5 and B-6: refused in words for no boat, lost, away, stove by a shot, in tow already or aboard, too much way, or a sea that would swamp her. "Hoist out the boat" and four more phrasings are the veer, and `veer the boat` alone stays the cable's.
+  - Belayed, she is left where she is. Held, both works state what must still stand.
+  - Served (§2.5, items 1 and 5): the graph and the snapshot carry `boats` for every ship with a boat, with her `place`, for the viewer's builder to draw from.
+- **One departure from the design, for you to see:** the place is `towed` itself, not the design's new `BoatState.in_tow`. Every reader already read `towed` as "in tow now" (the shot's stoving, the port's hoisting out, the dealings, clearing, the served fields). One field cannot fall out of step with itself; a second would have to be kept in step with the first.
+- **Today's twenty:**
+  - Every order but clearing for action is byte for byte: nudge 160's 120 scenes with `set all sail` and `make all sail`, the served `boats` set aside. The new served field is the only change.
+  - Clearing for action, 120 scenes old beside new, declared in the notes. 46 do not move (the boats' own files, and clearings not done in the 1200 s). 8 move in their words alone (her way over the limit, left on the booms). 66 tow her astern, and in 61 of those her path moves by the boat's drag, her way at the end at most 0.21 kn less.
+  - Three scenes gain the tow's own warning that she is towed too fast. Each had sternway as her boats were cleared and gathered way later.
+- **Pins moved, old beside new in the notes:**
+  - the brig's pin (`tests/test_words_and_waits.py`, truth 7-786), as you named it;
+  - two served pins in `tests/test_boat_towed.py`;
+  - `SHIP_WORK_FILES` 24 → 26 in `tests/test_held_work.py`;
+  - the library's "113 evolutions" → "115" in `tests/test_agents.py`.
+- **Files beyond the ones you named, so that you see each:**
+  - `tests/test_held_work.py`: scripts.py's sweep of held work, which both new scripts join, so I take it as scripts.py's tests.
+  - `tests/test_agents.py`: the library's count of evolutions, a pin the two new files move.
+  - Nothing else outside your list and my row is touched.
+- **For you:**
+  - **Her merge.** Her hash keeps `_boats_all_astern` in `action_scripts.py` (her `0eb14fec`), which my branch has not. Merged in scratch with this head, it meets the boat's helper side by side; I kept both, and it reads `towed` as "in tow now", which B-1 makes true.
+  - **Her files as filed** (`towed: true`): clearing for action is byte for byte, 12 scenes. With `towed` dropped, as B-1 has them, she starts aboard. Clearing then tows her in 10 of 12, and in 25 kn under sail (5.84 and 7.05 kn, over her 5.4) leaves her on the booms, said so.
+  - **Sternway.** B-4's limit is on her way either way. In 9 of the twenty's scenes she was hoisted out and towed with sternway, up to 3.23 kn astern (the lugger hove to in 25 kn). I built it as ruled and have not ruled on it; if the owner wants none hoisted out with sternway, it is one line in `world.boats.clearing_tows` and the veer's refusal.
+  - **"Hoist out the launch"**, by her own name, is still read as `set`. The words name "the boat" alone, as B-6 asked.
+- **Tiers:** running on `20afc0a5` since 18:03, in order: the fast tier in two shards, `--slow -m every_hull`, the slow rest in three, then pace. About five hours. I report them in a section after this.
