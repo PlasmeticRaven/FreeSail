@@ -946,7 +946,6 @@ def test_a_boat_on_no_transfer_checkpoints_as_before_and_an_old_state_loads():
     assert {"hands", "load_no", "load_of"} <= set(moving.__getstate__())
 
 
-@pytest.mark.slow
 def test_a_save_with_a_transfer_replays_to_the_same_logs(tmp_path):
     """The order is journaled: the save replays to the same digests of both ships' logs, and a
     checkpoint taken with a load in the boat carries on to the same logs."""

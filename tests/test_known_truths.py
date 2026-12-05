@@ -11274,10 +11274,11 @@ def test_truth_7_190_every_armed_files_lowest_lee_port_shuts_at_its_heel_and_a_r
     `world.motion`) and read through `action._firer`, the rule run on her battery: no tick, no
     digest. Her lowest port with a gun in it, on her drawn hull: the brig's 17.5, the cutter's
     14.7, the frigate's 19.7, the merchant brig's 18.2, the long tom's 13.5, the razee's 14.5,
-    the 64's lower deck's 10.55, the *Neufchatel*'s 18.18, the 74's lower deck's 10.35 and the
-    Diana's 18.50 degrees (±0.05; hers since package 90's file). With no roll, no port of that deck
-    shut half a degree below that heel, and that port shut a degree above it, with 4, 2, 5, 2, 1,
-    6, 6, 3, 6 and 4 of the deck's lee ports; with a
+    the 64's lower deck's 10.55, the *Neufchatel*'s 18.18, the 74's lower deck's 10.35, the
+    Diana's 18.50 and the Concepción's lower deck's 11.33 degrees (±0.05; the Diana's since
+    package 90's file, the Concepción's since hers). With no roll, no port of that deck shut half
+    a degree below that heel, and that port shut a degree above it, with 4, 2, 5, 2, 1, 6, 6, 3,
+    6, 4 and 6 of the deck's lee ports; with a
     roll of 4 degrees on the World's motion, the same four degrees of heel sooner, a roll's
     amplitude, by the same counts. Her weather side open throughout; upright with no roll, every
     port open again once the minute's hold has run (the lead's ruling of 2026-11-06; at once
@@ -11355,8 +11356,9 @@ def test_truth_7_190_covers_every_armed_file():
     carries none, so that a ship file added or rearmed is not passed by in silence. Today the
     ten: the brig, the cutter, the frigate-36, the merchant brig, the privateer schooner, the
     razee and the 64 (since L3's review), the *Neufchatel* (package 75, B2), the 74 (package 75,
-    B7; old: eight files), and the Diana (package 90, her builder; old: nine files); the
-    bilander's guns are her armed fit's, not her default (unarmed). Drafted in
+    B7; old: eight files), the Diana (package 90, her builder; old: nine files) and the
+    Concepción (package 90, her builder; old: ten files); the bilander's guns are her armed fit's,
+    not her default (unarmed). Drafted in
     `tests/test_lee_ports.py` and moved here at Phase 5, as above."""
     from freesail.combat import ports
     from freesail.ship.loader import load_ship
@@ -11368,7 +11370,7 @@ def test_truth_7_190_covers_every_armed_file():
         if any(g.place in ports.PORT_PLACES for g in load_ship(path.as_posix()).guns.values())
     }
     assert armed == {row[0] for row in LOWEST_LEE_PORT}
-    assert len(armed) == 10  # old: 9, before the Diana's file (package 90)
+    assert len(armed) == 11  # old: 10, before the Concepción's file; 9 before the Diana's
 
 
 def test_truth_7_191_an_indiaman_holds_her_colours_through_a_merchantmans_striking_broadside():
@@ -12501,7 +12503,6 @@ def test_truth_7_230_the_64s_clauses_her_shift_and_her_polar_with_the_driver():
         assert kn_d > kn_c, (angle, kn_c, kn_d)
 
 
-@pytest.mark.slow
 def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_and_hails_home():
     """Package 84, step 4: the owner's acceptance test of the one-world design
     (docs/design/Design-OneWorld.md §2.12) walked with a fake at the tender's captain's
@@ -14939,7 +14940,6 @@ def test_truth_7_333_where_am_i_and_the_station_line_answer_the_hull_the_person_
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.slow
 def test_truth_7_320_a_world_with_no_followed_hull_runs_a_day_with_the_centre_where_it_looks():
     """A world with no followed hull (`ship: none`, `director: observe`) runs a day at
     seed 7 with its business on and a director observing, the centre on the observer's
@@ -16558,7 +16558,6 @@ def test_truth_7_351_a_ship_struck_near_is_possessed_by_take_possession_of_her()
     test_the_boarders_officer_killed_in_the_round_leaves_the_deck_carried_and_the_party_leads_on()
 
 
-@pytest.mark.slow
 def test_truth_7_352_the_cut_out_prize_parts_under_her_prize_crew_and_a_cruiser_retakes_her():
     """The brief's §20 first truth as the design amends it (§2.8, §2.9; the lead's ruling 7):
     the merchant brig cut out by the privateer schooner at far detail is possessed on the far
@@ -16575,7 +16574,6 @@ def test_truth_7_352_the_cut_out_prize_parts_under_her_prize_crew_and_a_cruiser_
     test_the_cut_out_prize_parts_for_brest_under_her_prize_crew_and_a_cruiser_retakes_her()
 
 
-@pytest.mark.slow
 def test_truth_7_353_the_prisoners_rise_on_a_thin_tired_prize_crew_and_the_odds_rule_holds():
     """The design's §2.8: a hundred and twenty-one prisoners over a prize crew of twenty-one
     (the King's ship's share, one man in twelve of the captor's fit), nineteen hours in her,
@@ -16679,7 +16677,6 @@ def test_truth_7_356_the_parole_is_asked_in_the_captors_words_and_answered_in_th
     test_a_bare_yes_gives_the_parole_and_a_bare_no_refuses_it_read_as_whole_words()
 
 
-@pytest.mark.slow
 def test_truth_7_357_the_prisoners_are_landed_to_the_ports_agent_and_a_cartel_brings_him_home():
     """The design's §3.3 and §3.4: the captor in port lands her prisoners to the port's agent
     for prisoners (le commissaire des prisonniers at Brest, el comisario de prisioneros at a
@@ -16697,7 +16694,6 @@ def test_truth_7_357_the_prisoners_are_landed_to_the_ports_agent_and_a_cartel_br
     test_the_prisoners_are_landed_to_the_agent_at_brest_and_a_cartel_brings_the_captive_home()
 
 
-@pytest.mark.slow
 def test_truth_7_358_two_far_ships_that_meet_in_anger_beyond_the_range_fight_by_the_rounds():
     """The design's §4.2, §4.3 and §4.5 (step 4): the far brain takes the engaging transition
     (the same rows as the near captain's) and closes to the doctrine's range; within gun's
@@ -16732,7 +16728,6 @@ def test_truth_7_359_the_near_fight_and_the_far_rounds_of_the_same_two_cutters_a
     test_the_near_fight_of_two_cutters_at_a_cable_and_the_far_rounds_agree_within_a_round()
 
 
-@pytest.mark.slow
 def test_truth_7_360_the_far_state_goes_into_the_near_body_at_her_waking_and_back_at_her_sleep():
     """The design's §4.4: a hull made or woken with a far record carries it in her parts (the
     men killed and wounded on her muster, the shot holes in her damage keeper, the guns, the
@@ -16806,7 +16801,6 @@ def test_truth_7_361_the_far_rounds_cost_the_frigates_tick_nothing_it_cannot_pay
     assert best >= BUILD_MACHINE_FLOOR, f"{best:.0f} ticks a second"
 
 
-@pytest.mark.slow
 def test_truth_7_369_the_cut_out_is_carried_from_hailing_distance_to_its_end_by_the_rounds():
     """The design's §4.3 (the brief's §20): 72's cut-out yields a merchantman without a shot
     where her doctrine yields when caught; a packet, whose doctrine fights for the mails,
@@ -16820,7 +16814,6 @@ def test_truth_7_369_the_cut_out_is_carried_from_hailing_distance_to_its_end_by_
     test_a_packet_that_fights_is_brought_to_by_the_privateers_rounds_and_taken()
 
 
-@pytest.mark.slow
 def test_truth_7_231_a_far_ship_of_war_that_engages_from_her_passage_keeps_the_sea_and_closes():
     """Package 75's (the lead's ruling (2) of 2026-11-13; its number the next of the spare block
     7-230 to 7-239 the lead gave the package on 2026-10-28, set here beside the far fight's
@@ -16894,7 +16887,6 @@ def test_truth_7_363_a_neutral_wrongly_taken_is_restored_with_costs_and_the_dire
     test_the_directors_word_to_the_court_is_doubted_against_the_rule_and_performs_with_a_reason()
 
 
-@pytest.mark.slow
 def test_truth_7_364_the_court_martial_is_the_directors_proceeding_at_the_ports_place(tmp_path):
     """The design's §7.1 (the brief's §20 court): the captive landed at Brest and exchanged at
     Falmouth by the director's form (doubted within a day of his landing), the court sat at the
@@ -16986,7 +16978,6 @@ def test_truth_7_367_the_readings_the_events_and_the_forms_perform_and_the_truth
     test_the_captive_scenario_begins_with_the_player_a_prisoner_aboard_the_captor()
 
 
-@pytest.mark.slow
 def test_truth_7_368_a_prize_passage_and_a_far_fight_replay_by_both_roads():
     """84's acceptance form: a passage with the player taken near, the captive aboard the captor
     and the parole exchanged replays by its transcript and by its acts to the same digests of
@@ -17043,7 +17034,6 @@ def test_truth_7_447_what_is_done_in_the_world_out_of_his_sight_is_not_his_own()
         assert not K.his_own(replace(e, actor="captain"), "master"), kind
 
 
-@pytest.mark.slow
 def test_truth_7_448_every_line_typed_ashore_and_below_is_answered_in_the_page(tmp_path):
     """Package 98, steps 1 and 2: the browser probe's plans ashore (the quay, the market and
     the tavern) and aboard (the deck, the cabin, the gunroom and aloft) played at the real
@@ -17998,7 +17988,6 @@ def test_truth_7_518_the_regencies_ports_and_tabarkas_and_carlofortes_dated_nati
     assert table.nations["tunis"].adjective == "Tunisian"
 
 
-@pytest.mark.slow
 def test_truth_7_519_the_frigate_sails_from_port_mahon_to_the_fort_genois_by_her_short_book():
     """The brief's item 7: the block's scenario (`bona.yaml`, June 1805) sailed at seed 7 by
     its short book: from off the mouth of Port Mahon round the Isla del Aire, across the seam
@@ -18063,7 +18052,6 @@ def test_truth_7_481_the_followed_ships_far_body_stands_at_her_truth():
     assert len(off) == 4 and max(off) < 50.0, off
 
 
-@pytest.mark.slow
 def test_truth_7_482_a_save_with_a_change_of_ship_replays_across_the_two_ships(tmp_path):
     """A save written after the change, with his orders after it, replays to the same log of
     each ship, its first block the game's first hull's (the frigate's file), the player's ship
@@ -18386,7 +18374,6 @@ def test_truth_7_564_where_the_weathers_boxes_and_the_regions_part():
     }
 
 
-@pytest.mark.slow
 def test_truth_7_565_the_full_sweep_finds_the_known_list_and_nothing_else():
     """Package 111, the ratchet: the audit's full sweep over every region finds exactly the
     findings `tools/audit_chart_known.yaml` owns, each within its count's ceiling."""
@@ -18940,7 +18927,6 @@ def test_truth_7_538_each_of_step_threes_roads_is_as_its_pilot_has_it_and_its_wo
         assert chart.depth_at(Position(lat, 15.7)) is not None
 
 
-@pytest.mark.slow
 def test_truth_7_539_the_frigate_sails_from_valletta_through_the_faro_to_palermo():
     """Package 105, step 3: the block's scenario (`the-faro.yaml`, April 1808) sailed at seed
     7 by its short book: from off the mouth of the Grand Harbour across the channel of Malta
@@ -19312,7 +19298,6 @@ def test_truth_7_528_the_business_trades_corn_west_and_timber_and_wine_east_amon
     )
 
 
-@pytest.mark.slow
 def test_truth_7_529_the_frigate_from_funchal_looks_into_santa_cruz_road_by_her_short_book():
     """The brief's item 8: the block's scenario (`canaries.yaml`, June 1805) sailed at seed 7 by
     its short book: from three miles north-east of Point Naga round the point and down the
@@ -19627,7 +19612,6 @@ def test_truth_7_558_the_tower_of_hassan_is_seen_and_the_ledges_take_a_frigate()
         assert hit is not None, fid
 
 
-@pytest.mark.slow
 def test_truth_7_559_the_brig_from_gibraltar_heaves_to_off_mogador_by_her_short_book():
     """The brief's item 6: the block's scenario (`morocco.yaml`, June 1805) sailed at seed 7 by
     its short book: from off El Araiche down the coast by the offing of Sallee and the mark west
@@ -19700,7 +19684,6 @@ def test_truth_7_545_no_goal_square_has_a_mark_on_dry_ground_or_a_leg_across_the
     assert squares == 33, squares
 
 
-@pytest.mark.slow
 def test_truth_7_570_every_charts_every_tile_reads_as_the_manifest_lays_it():
     """Package 112, step 1: one ordered list of layers a level. For every chart and every
     region the manifest names, every tile its levels list is read through the runtime and
@@ -19870,9 +19853,11 @@ def test_truth_7_590_the_ranges_audit_by_the_readers_road_is_its_known_list():
     """Package 103a, the ratchet: the tree seeded through the game's own readers on a day
     in every year from 1792 to 1825 and on the days either side of every date the data
     names makes the findings of the known list (`tools/range/audit-known.yaml`) and no
-    other: 61 mechanical (60 before the Diana's file, package 90, whose default fit of 1810 is
+    other: 62 mechanical (60 before the Diana's file, package 90, whose default fit of 1810 is
     `v-fit-ahead:corvette-20` as the other hulls' are; 61 until package 116 moved the cruiser's
-    prize keys under `thresholds:` and `v-nation-unknown:cruiser.stations` left the list; the
+    prize keys under `thresholds:` and `v-nation-unknown:cruiser.stations` left the list; 61
+    before the Concepción's file, package 90, whose default fit of 1797 is
+    `v-fit-ahead:three-decker`; the
     code's own years and the one finding only a whole world
     makes left to the audit's own test), among them the three wars of June 1805 in force
     before their own beginnings and before the prize court at peace, and 38 that rest on
@@ -19887,8 +19872,9 @@ def test_truth_7_590_the_ranges_audit_by_the_readers_road_is_its_known_list():
     assert not A.unlisted(audit, known)
     cheap = {k for k, e in known.items() if e.get("sweep") != "full" and k[0] in letters}
     assert audit.keys() == cheap - {"w-block-unread"}
-    # 60 before the Diana's file (package 90); 61 before package 116 (the cruiser's keys)
-    assert len(audit.keys(A.MECHANICAL)) == 61
+    # 60 before the Diana's file (package 90); 61 before package 116 (the cruiser's keys); 61
+    # before the Concepción's file (package 90)
+    assert len(audit.keys(A.MECHANICAL)) == 62
     assert len(audit.keys(A.REFERENCE)) == 38
     for foe in ("france", "spain", "batavian-republic"):
         pair = "+".join(sorted(("britain", foe)))
@@ -22812,7 +22798,7 @@ _MUSTERED_BEFORE_119 = {
 # their watches at seed 7, starboard and larboard, held by truth 7-700 beside the eighteen. The
 # Diana's (package 90, her builder): 71 and 70, her odd main top, mizzen top and afterguard
 # watched by turns. Old: none.
-_MUSTERED_AFTER_119 = {"corvette-20.yaml": (71, 70)}
+_MUSTERED_AFTER_119 = {"corvette-20.yaml": (71, 70), "three-decker.yaml": (398, 398)}
 
 
 def _mustered(path, seed=7):
@@ -22847,7 +22833,8 @@ def test_truth_7_700_every_ship_files_two_watches_are_equal_or_one_apart():
     142), the seventy-four's 530 are 265 and 265 (old 268 and 262). The other files are as they
     were: no other one had more than one odd station. And every file made after the rule
     (`_MUSTERED_AFTER_119`), the Diana's 141 seamen and soldiers 71 and 70 (package 90; old: the
-    eighteen files alone, every file of the tree)."""
+    eighteen files alone, every file of the tree), and the Concepción's 796, 398 and 398 (package
+    90; old: the Diana's alone)."""
     import glob
 
     from freesail.crew.model import Watch
@@ -23169,7 +23156,6 @@ def test_truth_7_650_weather_is_ordered_under_a_wind_limit_in_the_game_as_played
     assert kinds.count("director.order") == 1 and kinds.count("director.refused") == 1
 
 
-@pytest.mark.slow
 def test_truth_7_651_every_forms_example_is_answered_alike_with_a_driver_or_a_console_about(
     tmp_path,
 ):

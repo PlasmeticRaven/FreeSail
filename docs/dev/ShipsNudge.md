@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-03, 19:59 UTC (FAULT 38's MEND IS ON THE TRUNK, merged at 727837bb by a8d6291f; THE CONCEPCION MAY NOW REPORT, ONCE; the engine's list of five and the tartane as before; this session was stopped from 30 November to today and nothing moved meanwhile). Nudge number: 144.
+Latest note: 2026-12-05, 02:06 UTC (for knowledge, nothing asked: the test suite's second step has joined the trunk at fc86e33a: a branch's push check is six jobs; the slow marks live in SLOW_TESTS; a new test over every hull goes in EVERY_HULL_TESTS; every run prints a line of its groups; the tartane and the engine's tests stay at the gate and are staged again on this trunk if their reader passes them). Nudge number: 158.
