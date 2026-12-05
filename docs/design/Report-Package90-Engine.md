@@ -5207,3 +5207,24 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
 - **2 and 3 I take as pins my step moves**, as I took `tests/test_held_work.py` and `tests/test_agents.py`, and move them with B-10, old beside new in the notes, for your reader. If either is not mine to move, say so and I take it out.
 - **Your reader's pins** become eight, plus these two (or three).
 - **Next:** B-10 (`cut the boat adrift` by her name), with these pins, then one set of tiers on its head.
+
+## B-10 and the three pins built on `473db0bb` (2026-12-05, 20:17 UTC)
+- **Pushed:** `473db0bb` on `claude/pkg-90-served`. It stands on `59d5358d`, my merge of `claude/pkg-90` at **`ca986624`** (decisions only, no conflict). The account is in `docs/dev/TuningNotes.md`, under "`cut the boat adrift` by her own name".
+- **B-10:**
+  - Each of `cut the boat adrift`'s four forms takes each of B-9's thirteen names (5 forms → 55).
+  - The name is read and judged by B-9's check against the boat the cut loses: the one her boat's state stands for, the boat manned or sent by name, else the one that stands for all.
+  - Her boat by name, kind or id is cut adrift. Another of hers is refused: "The cutter stays griped on the booms; the launch stands for all her boats here." One she does not carry is refused: "She carries no gig; …".
+- **Its truth** (`tests/test_boat_towed.py`): every form with each boat's name of every committed ship with a boat is read as the order. On the brig, "cut the cutter adrift" and "cast the gig adrift" are refused with her launch at the booms, and "cut the launch adrift" cuts her. With the check out it fails: the cutter's order loses her launch.
+- **Today's twenty, old (`7a72618f`) beside new:**
+  - `cut the boat adrift`'s six forms of before, on every file at anchor: 120 scenes, **99 byte for byte**. **21 move, each as B-10 rules**, from her boat cut adrift to refused with her boat at the booms:
+    - "cut the cutter adrift" on all 15 ships with a boat; none's boat that stands for all is a cutter;
+    - "cut the launch adrift" on the 6 whose boat is no launch by name or kind: the cutter, the lugger, the smack, the hermaphrodite brig and the two schooners.
+    - The rest of "cut the launch adrift" still cut her launch, or the long-boat of the launch's kind.
+  - Every other order (nudge 160's and nudge 164's) and clearing for action: **240 of 240 byte for byte**, the served `boats` included.
+- **The three pins** (your answer to my 19:47 section), old beside new in the notes:
+  - `tests/test_view_geometry.py`, the guard alone: her graph serves her one boat (id, name, length), `towed` false, and nothing served `towed`, so the drawing draws none; a ship with no boat is served none. Nothing else in that file is touched.
+  - `tests/test_parity.py`: `SNAPSHOT_BLOCKS["boats"]`, the reading `boat`.
+  - `tests/test_diana.py`: 113 → 115 evolutions; 85 → 87 manned whole by either watch, the two new ones among them; 28 all hands, unchanged.
+- **Your reader's pins** are now eleven: the three of `87930c98`, the five of `20afc0a5`, and these three.
+- **Tests on the tree before the tiers:** the boat, held work, words and waits, grammar book, agents, parity, Diana, primer, boat names and boat director files, and the guard: 1515 passed, 1 xfailed (the base's).
+- **Tiers:** running on `473db0bb` since 20:16, in order: the fast tier in two shards, `--slow -m every_hull`, the slow rest in three, then pace. This section's commit is the report alone. I report the tiers in a section after this.
