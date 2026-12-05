@@ -548,6 +548,17 @@
       });
       return bent[0] || on[0] || null;
     }
+    /** Whether a yard is crossed only for flying sails (package 57: sent up with its sail and
+     *  struck with it): the tartane's tréou's, the royals'. A sail over such a yard was cut for
+     *  her plain sail, with no yard below it (`squareCut`, T-v5). */
+    function crossedForFlying(yardId) {
+      var list = (sailsBySpar[yardId] || []).filter(function (s) {
+        return (s.roles || {}).yard === yardId;
+      });
+      return list.length > 0 && list.every(function (s) {
+        return !!s.flying;
+      });
+    }
     /** Whether a yard is on deck with its flying sail sent down (package 57). */
     function yardOnDeck(yardId) {
       var list = (sailsBySpar[yardId] || []).filter(function (s) {
@@ -1718,7 +1729,17 @@
      *  yard as deep as its area over its breadth, less the reefs (a course's reef bands are
      *  at its head: its foot rises). A sprit topsail, between two yards under the bowsprit
      *  (package 75, the 64's stage B; Ext §6.2, risk 9): its depth is the slant between the
-     *  yards, along which the sail lies, not the heights between them. */
+     *  yards, along which the sail lies, not the heights between them.
+     *  A sail over a yard crossed only for a flying sail (`crossedForFlying`: the tartane's
+     *  topsail over her tréou's yard) was cut for her plain sail, when that yard is on deck:
+     *  its head as cut with no yard below, HEAD_SPREAD of its yard, and its own depth the area
+     *  over that. With the yard crossed and standing its clews are sheeted down to it, by its
+     *  sheets to the yard's arms, but are not cut to reach them: they come down onto the yard
+     *  spread from the sail's own breadth toward CLEW_SPREAD of the yard by the share of the
+     *  gap its own depth falls short of (T-v5, the owner's note of 2026-12-05). The head is
+     *  not narrowed to the file's area: the sail is drawn larger than it counts by what the
+     *  sheeting stretches it. Before, the head was solved from the area against the clews at
+     *  the arms, as for a sail cut to the yard below, and clamped at half its yard. */
     function squareCut(spec, dyn, Y) {
       var L = Y.half * 2;
       var belowId = yardBelowId[Y.id];
@@ -1729,6 +1750,12 @@
         var along = underBowsprit(Y.spec) ? len(sub(Y.centre, B.centre)) : gap;
         var foot = CLEW_SPREAD * B.half * 2;
         var head = Math.min(Math.max((2 * spec.area_m2) / along - foot, 0.5 * L), L);
+        if (crossedForFlying(belowId)) {
+          var own = HEAD_SPREAD * L;
+          var shortOf = 1 - spec.area_m2 / Math.max(own, 1) / along; // the share it falls short
+          head = own;
+          foot = Math.min(own + (foot - own) * Math.min(Math.max(shortOf, 0), 1), foot);
+        }
         // the clews at the yard below's arms; where that yard is lowered further than the
         // sail reaches (a topgallant set over a topsail on the cap), at the sail's own depth
         var reach = Y.centre[2] - gap * reefFraction(spec, dyn);

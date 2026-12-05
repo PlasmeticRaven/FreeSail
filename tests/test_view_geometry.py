@@ -8071,22 +8071,143 @@ def test_a_square_sail_over_a_yard_on_deck_with_its_flying_sail_hangs_from_its_o
 
 
 @needs_node
-def test_with_its_flying_sail_set_the_yard_below_takes_the_clews_as_before(tmp_path):
-    """V2: the square sail set flying set, its yard aloft, the topsail's clews at its arms and its
-    sheets to them, as every topsail's to the yard below (the tartane's with her tréou set: her
-    builder's table, unchanged)."""
-    ship = ship_from_dict(smack_flying_doc(), "smack-flying.yaml")
+@pytest.mark.parametrize("area", [None, 20.0])
+def test_with_its_flying_sail_set_the_yard_below_takes_the_clews_within_its_arms(tmp_path, area):
+    """V2, and T-v5 (the owner's note of 2026-12-05 on the tartane's topsail over her tréou: "The
+    head stays as cut, as it is with the topsail alone; not narrowed. The clews come to the tréou
+    yard less widely than its arms: nearer her own foot's breadth"): the square sail set flying
+    set, its yard aloft, the topsail over it, cut for her plain sail, has its head as cut with no
+    yard below, SPREAD_OF_YARD of its own yard, never narrower; its clews come down onto the yard
+    below, within its arms, spread from its own breadth toward CLEW_SPREAD of that yard by the
+    share of the gap its own depth, its area over its head, falls short of; its sheets to the
+    yard's arms, as every topsail's to the yard below. The fixture's topsail, 26 m2, is cut 3.75 m
+    deep, deeper than the 3.5 m gap: its clews at its own breadth, 6.93 m apart; at 20 m2, cut
+    2.89 m deep, they come 0.17 of the way out, 7.23 m apart. As at de2e0da its head was solved
+    from the area against clews at nine-tenths of the yard below's arms, 8.64 m apart: 6.22 m."""
+    doc = smack_flying_doc()
+    if area is not None:
+        next(s for s in doc["sails"] if s["id"] == POLE_TOPSAIL)["area_m2"] = area
+    ship = ship_from_dict(doc, "smack-flying.yaml")
     data = _pole_state(ship, {POLE_TOPSAIL: SailState.SET, "square_sail": SailState.SET})
     got = run_js(tmp_path, data, POLE_FIGURES)
     below = got["spars"][YARD_BELOW]
     assert not below["onDeck"]
-    _hl, _hr, clew_r, clew_l = got["sails"][POLE_TOPSAIL]["corners"]
-    mid = below["centre"]
-    for clew, arm in ((clew_l, below["a"]), (clew_r, below["b"])):
-        assert clew == pytest.approx([m + 0.9 * (a - m) for m, a in zip(mid, arm, strict=True)])
+    head_l, head_r, clew_r, clew_l = got["sails"][POLE_TOPSAIL]["corners"]
+    own = SPREAD_OF_YARD * 2.0 * got["spars"][POLE_TOPSAIL_YARD]["half"]
+    assert math.dist(head_l, head_r) == pytest.approx(own)
+    sail = next(s for s in data["graph"]["sails"] if s["id"] == POLE_TOPSAIL)
+    filed = {s["id"]: s for s in data["graph"]["spars"]}
+    gap = filed[POLE_TOPSAIL_YARD]["height_m"] - filed[YARD_BELOW]["height_m"]
+    widest = CLEW_SPREAD * 2.0 * below["half"]
+    shortfall = min(max(1.0 - sail["area_m2"] / own / gap, 0.0), 1.0)
+    foot = own + (widest - own) * shortfall
+    assert foot == pytest.approx(6.93 if area is None else 7.23, abs=0.005)
+    assert own <= foot <= widest < 2.0 * below["half"]  # on the yard, within its arms
+    mid, arm = below["centre"], below["arm"]
+    for clew, sign in ((clew_l, -1.0), (clew_r, 1.0)):
+        on_yard = [m + sign * a * foot / 2.0 for m, a in zip(mid, arm, strict=True)]
+        assert clew == pytest.approx(on_yard)
     for ln in got["lines"][POLE_TOPSAIL]:
         if ln["cls"] == "sheet":
             assert ln["pts"][1] in (pytest.approx(below["a"]), pytest.approx(below["b"]))
+
+
+SQUARES_AND_YARDS = """
+    return d.states.map(s => {
+      const sk = P.buildSkeleton(s.graph, s.snap);
+      const sails = {};
+      sk.figures.filter(f => f.kind === 'sail' && f.cls === 'square')
+        .forEach(f => { sails[f.id] = f.corners; });
+      const yards = {};
+      Object.keys(sk.spars).forEach(id => {
+        const r = sk.spars[id];
+        if (r.arm && r.centre) yards[id] = {centre: r.centre, arm: r.arm, half: r.half,
+                                            onDeck: !!r.onDeck};
+      });
+      return {sails: sails, yards: yards};
+    });
+"""
+
+
+def _yards_below(graph: dict) -> dict[str, str]:
+    """Each square yard's yard below, the yard next below it on its mast by the file's heights
+    (client/projection.js: `yardBelowId`)."""
+    filed = {s["id"]: s for s in graph["spars"]}
+
+    def top(spec: dict) -> str:
+        while spec.get("parent") in filed:
+            spec = filed[spec["parent"]]
+        return spec["id"]
+
+    yards = [s for s in graph["spars"] if s["class"] == "yard"]
+    below = {}
+    for y in yards:
+        lower = [
+            o
+            for o in yards
+            if o is not y
+            and top(o) == top(y)
+            and (o.get("height_m") or 0) < (y.get("height_m") or 0)
+        ]
+        if lower:
+            below[y["id"]] = max(lower, key=lambda o: o.get("height_m") or 0)["id"]
+    return below
+
+
+@needs_node
+@pytest.mark.parametrize("path", EVERY_SHIP)
+def test_no_square_sail_between_two_standing_yards_moved_with_the_topsail_over_the_treou(
+    tmp_path, path
+):
+    """T-v5 (the owner's note of 2026-12-05: "Check every committed ship for any other square
+    sail whose head clamps or narrows this way between two standing yards"): every committed file
+    with every sail she can bend bent and set, her yards braced to their limits and square on
+    either tack, the wind on the beam: every square sail over a standing yard below has its clews
+    at CLEW_SPREAD of that yard's arms, as before; none stands over a yard crossed only for flying
+    sails (the tartanes' topsails over their tréou, on their builder's files, are the case:
+    `test_with_its_flying_sail_set_the_yard_below_takes_the_clews_within_its_arms`)."""
+    states = []
+    for tack in ("starboard", "larboard"):
+        sign = 1.0 if tack == "starboard" else -1.0
+        for braced in (True, False):
+            ship = make_ship(path)
+            for sail in ship.sails.values():
+                sail.state = SailState.SET
+            for spar in ship.spars.values():
+                if spar.is_yard:
+                    spar.brace_angle = sign * spar.brace_limit if braced else 0.0
+            states.append(ship_state(ship, awa=math.radians(90.0) * sign, tack=tack))
+    graph = states[0]["graph"]
+    filed = {s["id"]: s for s in graph["spars"]}
+    below = _yards_below(graph)
+    flying_yards = {
+        y
+        for y in filed
+        if (on := [s for s in graph["sails"] if (s.get("roles") or {}).get("yard") == y])
+        and all(s.get("flying") for s in on)
+    }
+    checked = 0
+    for k, got in enumerate(run_js(tmp_path, {"states": states}, SQUARES_AND_YARDS)):
+        for sail in graph["sails"]:
+            y = (sail.get("roles") or {}).get("yard")
+            if sail["class"] != "square" or y not in below or sail["id"] not in got["sails"]:
+                continue
+            b = below[y]
+            gap = (filed[y].get("height_m") or 0) - (filed[b].get("height_m") or 0)
+            if b not in got["yards"] or got["yards"][b]["onDeck"] or gap <= 0.5:
+                continue
+            assert b not in flying_yards, (path, sail["id"])
+            yard = got["yards"][b]
+            _hl, _hr, clew_r, clew_l = got["sails"][sail["id"]]
+            for clew, sign in ((clew_l, -1.0), (clew_r, 1.0)):
+                at = [
+                    m + sign * a * CLEW_SPREAD * yard["half"]
+                    for m, a in zip(yard["centre"], yard["arm"], strict=True)
+                ]
+                assert clew == pytest.approx(at, abs=1e-6), (k, sail["id"])
+            checked += 1
+    squares = [s for s in graph["sails"] if s["class"] == "square"]
+    assert checked or not any((s.get("roles") or {}).get("yard") in below for s in squares)
 
 
 @needs_node
