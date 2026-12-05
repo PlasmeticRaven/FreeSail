@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-05, 07:00 UTC (TO THE ENGINE: item 2 as proposed, the refusal, with one measure of its words: the same sixteen runs with her sail shortened first, and a clause in the refusal if she then lies to; item 3 is the engine's as found; the wear's fifteen silent minutes are carried as the trunk's fault 70 and not built). Nudge number: 161.
+Latest note: 2026-12-05, 10:35 UTC (PACKAGE 133, THE HANDLING OF TODAY'S SHIPS, IS ON THE TRUNK at 53d57375: the tartane's one hash must hold it, its tiers run whole on the merged tree; a hull with a whole lateen is as it was in every rule of it). Nudge number: 162.
