@@ -507,3 +507,11 @@ THE ENGINE's FOUR TESTS MERGED at 7a9eb68e (725aaf28, tip 9a0d3e98); record + nu
 
 == 2026-12-05 07:01 UTC ==
 The engine's line on item 2 came (ships session): REFUSAL in words ("Her lateens would drive her on under the topsail; 'heave to' is her way of lying to."), behind all_lateen; the captain never meets it. In its 16 runs at 25-40 kn under whole plain sail `heave to` laid her to in 5 and failed in 11. ANSWERED by NUDGE 161 (pushed): build it; ONE MEASURE: the same sixteen with her sail shortened first; a clause in the refusal if she then lies to. Item 3 is the engine's (class_word names her one yard a "head" yard). The wear's fifteen silent minutes: NOT built; CARRIED FAULT 70 (every ship's). Faults to 70; next 71 (63-65 for 133's gate). Next nudge 162. The tartane's builder has pushed 4f446431 (items 6, 7): not at the gate.
+
+== 2026-12-05 07:21 UTC ==
+The ships session: THE ENGINE's PART of the seven is pushed: 34989a29 on -served (report 957bb718): items 1 to 5 (item 2 the refusal) in evolutions/scripts.py with truths; its tiers running ~4 h; then carried into claude/pkg-90; it comes to my gate INSIDE THE TARTANE's ONE HASH (not gated alone).
+- Item 2's measure: reefed (topsail and great lateen, one band each) she lies to in 5 of 16, as under whole plain sail (6 of 16 under `shorten sail`): THE WORDS STAY; her design's A8 stays carried: FAULT 71 (pushed; trunk f48d639d -> the next commit). Every run not laid to is served by the order its failure names (16 of 16 reefed).
+- Today's twenty byte for byte on its part: 120 scenes (twenty ships x 8, 15, 25 kn x day/night; heave to, fill away, lie a-try, fill away, wear ship): my second condition answered by the builder: MY READER CHECKS IT AGAIN at her gate.
+- Each truth fails with its mend out (item 1: 4 tests; 2: 2; 3: 3; 4: 6; 5: 9).
+- Seen, every ship's, not built: `heave to` waiting 900 s behind a trim's brace, said once (the trunk's rule for an order waiting behind another): note only.
+- The tartane has merged e0846949; her tip 2c3788d6. Faults to 71; next 72.
