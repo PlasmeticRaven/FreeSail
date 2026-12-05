@@ -5159,3 +5159,37 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
   - **Sternway.** B-4's limit is on her way either way. In 9 of the twenty's scenes she was hoisted out and towed with sternway, up to 3.23 kn astern (the lugger hove to in 25 kn). I built it as ruled and have not ruled on it; if the owner wants none hoisted out with sternway, it is one line in `world.boats.clearing_tows` and the veer's refusal.
   - **"Hoist out the launch"**, by her own name, is still read as `set`. The words name "the boat" alone, as B-6 asked.
 - **Tiers:** running on `20afc0a5` since 18:03, in order: the fast tier in two shards, `--slow -m every_hull`, the slow rest in three, then pace. About five hours. I report them in a section after this.
+
+## B-8 and B-9 built on `7a72618f` (2026-12-05, 18:45 UTC)
+- **Your nudge 171.** I stopped the tiers on `20afc0a5` at 18:06, three minutes into the first fast shard; nothing from them is reported. I merged `claude/pkg-90` at **`8cad074d`** (decisions only, no conflict) as `fe52b937`, and built B-8 and B-9 on it: **`7a72618f`**, pushed. The account is in `docs/dev/TuningNotes.md`, under "the boat with sternway on the ship and by her own name".
+- **B-8, no hoist out with sternway.**
+  - The bound is half a knot astern, where her own readings say "making sternway" (`physics.hull.WAY_ON_KN`, the readings' floor). A ship hove to with a few tenths of drift astern, which her readings call no way on, still veers her.
+  - `veer the boat astern` and its forms: "She is making 1.5 knots of sternway; the launch veered astern would ride up under her counter; wait until she has headway."
+  - Clearing for action: "The launch left griped on the booms, the ship making sternway; …". I read "tow her once she has headway" as: neither waits for her headway, as clearing does not wait for her way under B-4; with headway at the moment, both tow her.
+  - A ship just brought up to her anchor falls back on her cable for half a minute or so (the three-decker 1.32 kn astern, then ahead within a minute), and the order is refused that long.
+  - A boat already in tow when the ship gathers sternway is left in tow: the ruling is on the hoisting out, and her drag is already nothing then.
+- **The nine scenes, measured again old (`20afc0a5`) beside new:**
+  - Clearing for action on today's twenty: **111 of 120 byte for byte.** The 9 that move are the nine with sternway, and only those.
+  - In each the boat stays on the booms, said so, and her path is again her path from before the boat (`bc930ab8`), every 5 s snapshot and every other line. The three "towing too fast" warnings were three of the nine, and are gone with them.
+  - The table is in the notes.
+- **Every other order: 120 of 120 byte for byte** against `20afc0a5` (nudge 160's scenes with nudge 164's two orders), the served `boats` included.
+- **B-9, her own name.**
+  - Every form "the boat" takes in the two orders takes each name and kind a committed ship's boat is called by: launch, long boat (and long-boat), yawl, cutter, jolly boat, gig, barge, pinnace, punt, first cutter, second cutter, small cutter, second launch. That is 65 new forms of the veer and 78 of the hoist-in, in `data/vocabulary.yaml`.
+  - `orders/boat.py` reads the name said and judges it as `go to the launch` does (name, kind or id). Her own boat, the one that stands for all, works as "the boat" does; by kind too, so the bilander's long-boat, of the launch's kind, is "the launch".
+  - Another of her boats is refused: "The cutter stays griped on the booms; the launch stands for all her boats here." A boat she does not carry: "She carries no gig; the launch stands for all her boats here."
+  - The grammar page is generated from the vocabulary and lists each form: 105,976 characters → 109,525. The primer's chapter 26 says both rulings.
+- **Truths,** in `tests/test_boat_towed.py`. Each fails with its mend out.
+  - B-8: the veer refused at 1.5 kn astern and accepted at 0.4 astern and 1.0 ahead, in three of its forms. The lugger hove to in 25 kn, cleared, her boat on the booms, said so.
+  - B-9: for every committed ship with a boat (15), every boat she carries in every form of both orders is read as the order. At anchor, her boat by her name works, another of hers is refused, and one she does not carry is none of hers. It fails on all fifteen without the mend, and again with the words alone and no name read.
+- **Pins moved: none.** For your reader before you merge, the pins I moved are the three of `87930c98` and the five of `20afc0a5` (my 18:03 section lists them).
+- **Files:**
+  - Code: `world/boats.py`, `orders/boat.py`, `evolutions/action_scripts.py`.
+  - Data: `data/vocabulary.yaml`, and the notes of `veer_boat_astern.yaml`, `hoist_in_boat.yaml` and `clear_for_action.yaml`.
+  - Docs: the primer's chapter 26 and the notes.
+  - Tests: `tests/test_boat_towed.py`.
+  - All are on your list; nothing else is touched.
+- **Tests on the tree before the tiers:**
+  - The boat, held work, words and waits, grammar book and agents files: 295 passed, 1 xfailed (the base's).
+  - The grammar, primer, order, port, world-order and boat files: 2062 passed.
+- **Found, for you, not built.** `cut the boat adrift` has long carried "cut the launch adrift" and "cut the cutter adrift" among its forms, and reads no name. On the brig, "cut the cutter adrift" cuts her launch adrift ("the launch lost: cut adrift on the 10th"). The ruling names the two orders, so I left it. The same name check (`_not_her_boat`) would mend it, if ruled.
+- **Tiers:** running on `7a72618f` since 18:44, in order: the fast tier in two shards, `--slow -m every_hull`, the slow rest in three, then pace. This section's commit is the report alone. I report the tiers in a section after this.
