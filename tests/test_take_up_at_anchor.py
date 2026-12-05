@@ -94,7 +94,6 @@ def _laid(hull):
     return a
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize("place", PLACES)
 @pytest.mark.parametrize("words", sorted(RIGS.values()))
 def test_a_ship_taken_up_asleep_at_her_anchor_is_laid_at_it_on_every_hull(words, place):

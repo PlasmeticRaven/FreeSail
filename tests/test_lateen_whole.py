@@ -5106,10 +5106,11 @@ def _probe_as_her_file() -> dict:
     return doc
 
 
-def _hove_to_on_her_road(path, knots: float, hour: int, heading: float):
+def _hove_to_on_her_road(path, knots: float, hour: int, heading: float, before=None):
     """Her road (her report's section 30.4, the engine's own of nudge 123): seed 7, off the
     Lizard, the wind westerly; all hands set plain sail on her course 68 degrees off, `trim
-    sails`, piped down to the starboard watch; `heave to`."""
+    sails`, piped down to the starboard watch; `heave to`. `before`, where given, is done to the
+    world just before the order."""
     from freesail.crew.bill import Watch
 
     scenario = Scenario(
@@ -5135,6 +5136,8 @@ def _hove_to_on_her_road(path, knots: float, hour: int, heading: float):
     world.run(300)
     world.submit("pipe down")
     world.run(300)
+    if before is not None:
+        before(world)
     n0 = len(world.log.all())
     assert world.submit("heave to").kind == "order.accepted"
     return world, n0
@@ -5449,3 +5452,153 @@ def test_fill_away_is_refused_to_every_ship_of_today_not_hove_to_as_before():
         world = _at_sea(str(path), knots=10.0)
         said = world.submit("fill away")
         assert said.kind == "order.rejected" and said.text.endswith("She is not hove to."), path
+
+
+@pytest.mark.parametrize(
+    ("path", "laid"),
+    [
+        (
+            "data/ships/frigate-36.yaml",
+            [
+                "Hauled up the courses; brailed up the spanker.",
+                "Clewed up the fore topgallant.",
+                "Braced the main topsail aback; braced up the other yards; hauled aft the head "
+                "sheets; helm a-lee.",
+            ],
+        ),
+        (
+            "data/ships/cutter.yaml",
+            ["Hauled flat aft the mainsail sheet; the foresail sheet to windward; helm a-lee."],
+        ),
+    ],
+)
+def test_a_ship_of_today_told_to_heave_to_with_the_wind_abaft_her_beam_is_laid_to_at_once(
+    path, laid
+):
+    """The lead's nudge 153 (the reader's first changed copy): the coming to the wind before she is
+    laid to (nudge 148, item 4 (a); `HeaveToScript._come_to`) is an all-lateen hull's alone. A
+    ship of today under plain sail in 15 knots, the wind 112 degrees off, told to heave to: no
+    "Luffed her up" line, and her lines of laying to at the tick her heave-to begins, as on the
+    trunk before item 4. (A copy with the come-to let onto every ship luffs each up here, and
+    lays the frigate to 68 s after the line and the cutter 81 s; the reader counted today's ships
+    moved so in 52 cases of 60.)"""
+    scenario = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=15.0,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=248.0,
+        ship_speed_kn=5.0,
+    )
+    world = make_world(7, path, scenario)
+    world.submit("set plain sail")
+    world.run(600)
+    assert _off_and_way(world)[0] == pytest.approx(112.0, abs=0.5)
+    n0 = len(world.log.all())
+    assert world.submit("heave to").kind == "order.accepted"
+    world.run(120)
+    lines = world.log.all()[n0:]
+    assert not [e for e in lines if "Luffed her up" in e.text]
+    started = next(e for e in lines if e.kind == "evolution.started")
+    steps = [e for e in lines if e.kind == "evolution.step"]
+    assert [e.text for e in steps[: len(laid)]] == laid
+    assert {e.tick for e in steps[: len(laid)]} == {started.tick}
+
+
+@pytest.mark.parametrize(
+    ("hour", "heading", "at_order", "at_laid"),
+    [(2, 22.0, -35.09, -47.02), (12, 158.0, 35.41, 47.02)],
+    ids=["by-night", "by-day"],
+)
+def test_brought_to_the_wind_her_yard_is_braced_as_she_comes_before_she_is_laid_to(
+    tmp_path, hour, heading, at_order, at_laid
+):
+    """The lead's nudge 153 (the reader's second changed copy): "Luffed her up to bring the wind
+    abeam, trimming the yards and sheets as she comes." is true of her yards. A hull of her rig
+    (`_probe_as_her_file`) on her road in 20 knots, told to heave to from a broad reach, 112
+    degrees off: by the tick she is laid to, 40 s on, her topsail yard has been braced from where
+    it stood at the order (-35.09 and 35.41 degrees) to the trim for the wind on her beam (47.02
+    degrees, on her tack), before the lay-to backs it. (A copy that does not brace the yards as
+    she comes leaves it at the order's angle until the lay-to's own bracing.)"""
+    world, n0 = _hove_to_on_her_road(
+        write_ship(_probe_as_her_file(), tmp_path, "probe-as-her"), 20.0, hour, heading
+    )
+    yard = world.ship.spars["topsail.yard"]
+    assert units.rad_to_deg(yard.brace_angle) == pytest.approx(at_order, abs=0.01)
+    steps: list = []
+    for _ in range(300):
+        world.tick()
+        steps = [e for e in world.log.all()[n0:] if e.kind == "evolution.step"]
+        if len(steps) >= 2:
+            break
+    luffed, laid = steps[:2]
+    assert luffed.text.startswith("Luffed her up")
+    assert laid.text == "The jib sheet to windward; braced the topsail aback; helm a-lee."
+    assert laid.tick - luffed.tick == 40
+    assert units.rad_to_deg(yard.brace_angle) == pytest.approx(at_laid, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    ("heading", "at_order", "at_laid"),
+    [(22.0, (110.52, 0.17), (101.33, 0.21)), (158.0, (108.16, 0.24), (99.02, 0.27))],
+    ids=["larboard", "starboard"],
+)
+def test_brought_to_the_wind_in_light_air_she_is_laid_to_after_two_minutes_coming_at_most(
+    tmp_path, heading, at_order, at_laid
+):
+    """The lead's nudge 153 (the reader's third changed copy): her coming to the wind lasts two
+    minutes at most (`LATEEN_COME_TO_S`), and then she is laid to as she lies. A hull of her rig
+    on her road in a knot and a half by night, told to heave to from a broad reach with almost no
+    way on her: she cannot be brought up to the beam, and is laid to 119 s after the line that
+    luffs her (its own tick the first of her 120 s), 101 and 99 degrees off, still abaft the beam.
+    (With the cap ten times longer she is laid to 201 and 181 s after it.)"""
+    world, n0 = _hove_to_on_her_road(
+        write_ship(_probe_as_her_file(), tmp_path, "probe-as-her"), 1.5, 2, heading
+    )
+    off, way = _off_and_way(world)
+    assert off == pytest.approx(at_order[0], abs=0.05)
+    assert way == pytest.approx(at_order[1], abs=0.01)
+    steps: list = []
+    for _ in range(400):
+        world.tick()
+        steps = [e for e in world.log.all()[n0:] if e.kind == "evolution.step"]
+        if len(steps) >= 2:
+            break
+    luffed, laid = steps[:2]
+    assert luffed.text.startswith("Luffed her up")
+    assert laid.text == "The jib sheet to windward; braced the topsail aback; helm a-lee."
+    assert laid.tick - luffed.tick == 119
+    off, way = _off_and_way(world)
+    assert off == pytest.approx(at_laid[0], abs=0.05)
+    assert way == pytest.approx(at_laid[1], abs=0.01)
+
+
+@pytest.mark.parametrize(("hour", "heading"), [(2, 22.0), (12, 158.0)], ids=["by-night", "by-day"])
+def test_the_mark_of_an_earlier_failed_heave_to_is_cleared_when_she_is_told_to_heave_to(
+    tmp_path, hour, heading
+):
+    """The lead's nudge 153 (the reader's fourth changed copy): the marks a failed heave-to leaves,
+    from which `fill away` is taken (`LATEEN_IN_IRONS`, `LATEEN_LEFT_ABACK`), are cleared at the
+    order to heave to anew, not when she is laid to. A hull of her rig on her road in 20 knots,
+    a broad reach, 112 degrees off, with the mark a heave-to failed on the other tack leaves (set
+    here as the failure sets it): `fill away` would be taken from it. Told to heave to, she
+    comes to the wind; the heave-to is belayed while she comes, and `fill away` is refused: she
+    is not hove to. (A copy that leaves the mark to the lay-to takes it there, and braces her
+    yards full as if she had been left aback.)"""
+
+    def marked(world) -> None:
+        other = -1.0 if world.ship.dyn.tack == "starboard" else 1.0
+        world.ship.extra[scripts.LATEEN_LEFT_ABACK] = other
+        assert scripts.lateen_fill_away_taken(world.ship)
+
+    world, n0 = _hove_to_on_her_road(
+        write_ship(_probe_as_her_file(), tmp_path, "probe-as-her"), 20.0, hour, heading, marked
+    )
+    world.run(10)
+    assert [e.text for e in world.log.all()[n0:] if e.kind == "evolution.step"] == [
+        "Luffed her up to bring the wind abeam, trimming the yards and sheets as she comes."
+    ]
+    assert world.submit("belay that").kind == "work.belayed"
+    world.run(5)
+    said = world.submit("fill away")
+    assert said.kind == "order.rejected" and said.text.endswith("She is not hove to."), said.text
