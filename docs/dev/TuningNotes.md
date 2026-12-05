@@ -43380,3 +43380,20 @@ Found on `185fc58f` by the tartane's builder (Report-Package90-Tartane.md §35.1
 
 ### Pins moved, old beside new
 None. The chase's pin is restored as it was before T-w.
+
+## Package 90, the settee's pin and the checkpoint list the boat's build moved (the lead's word of 2026-12-05 on the engine's 22:17 section)
+Both were found by the fast tier's second shard on `473db0bb`; the settee's was found by `--slow -m every_hull` too. Each fails from `20afc0a5` (B-1 to B-7) and passes on `ca986624`. The lead named `tests/test_settee.py` for the one test, and `freesail/core/checkpoint_names.py`, written by its tool only.
+- **`tests/test_settee.py`, `test_only_the_settees_files_call_all_hands_where_the_watch_is_too_few`:**
+  - Old: `calling == set(SETTEE_FILES) | {"send_boat", "let_go_anchor", "heave_to", "fill_away"}`. New: with `"veer_boat_astern"` and `"hoist_in_boat"`, neither `until manned`.
+  - The two evolutions want eleven hands and say `too_few: all hands`, so a watch short of eleven calls all hands for them. It is not "until manned", as `send_boat`'s is: nobody mans her, and the hands hoist her out or in.
+- **`freesail/core/checkpoint_names.py`, by `python tools/checkpoint_names.py --write`** on the head with the T-w mend (`844dfb3b`; 334 names in the census).
+  - The diff is three names added, nothing else: `("freesail.evolutions.scripts", "HoistInBoatScript")`, `("freesail.evolutions.scripts", "VeerBoatAsternScript")` and `("freesail.evolutions.scripts", "_BoatPlaceScript")`.
+  - Truth 7-606 `[the-list-holds-its-kin]` passes again.
+- **Its truth** (`tests/test_boat_towed.py`, `test_a_checkpoint_taken_while_her_boat_is_hoisted_out_or_in_is_read_and_goes_on`, two cases):
+  - The frigate of the naval cruise at anchor in the Sound, her launch two minutes into being hoisted out, or into being hoisted in from the tow (in tow 425 s after `veer the boat astern`). The game is saved there.
+  - `--load` reads the save from its checkpoint, with the order still in hand. It runs on 400 s to the same log digest as the game not saved, and her boat ends in tow, or in.
+  - Old list: each case is refused ("the checkpoint names freesail.evolutions.scripts.VeerBoatAsternScript, which a checkpoint may not hold", and `HoistInBoatScript`), and the save is replayed from its journal.
+
+### Pins moved, old beside new
+- The settee's, above.
+- The list, by its tool: three names added.

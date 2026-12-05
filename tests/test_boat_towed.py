@@ -1190,3 +1190,46 @@ def test_cut_the_boat_adrift_by_her_name_cuts_her_and_no_other_boat():
     w.run(2)
     assert w.dealings.boat.lost == "cut adrift"
     assert w.readings.words("boat").startswith("the launch lost: cut adrift on the ")
+
+
+def _in_hand(world) -> set[str]:
+    """The scripts of the evolutions in hand, by their classes' names."""
+    runner = world.ship.extra["evolutions"]
+    return {type(i.script).__name__ for i in runner.instances if i.script is not None}
+
+
+@pytest.mark.parametrize("order", ["veer the boat astern", "hoist in the boat"])
+def test_a_checkpoint_taken_while_her_boat_is_hoisted_out_or_in_is_read_and_goes_on(
+    tmp_path, order
+):
+    """The checkpoint list (`freesail/core/checkpoint_names.py`, written by its tool) holds the
+    boat's scripts: `VeerBoatAsternScript`, `HoistInBoatScript` and `_BoatPlaceScript`, their
+    base. The frigate of the naval cruise at anchor in the Sound, her launch two minutes into
+    being hoisted out (or hoisted in from the tow) when the game is saved: the save is taken up
+    by `--load` from its checkpoint, the order still in hand, and runs on to the same log as the
+    game that was not saved, the boat in tow (or in). Old: the three names lacking from the list
+    (truth 7-606, its kin), the checkpoint was refused and the save replayed from its journal."""
+    from freesail.ui.server import prepare_game, server_parser
+
+    args = server_parser().parse_args(["--scenario", "data/scenarios/naval-cruise.yaml"])
+    world = prepare_game(args, say=lambda _line: None)
+    world.run(60)
+    if order == "hoist in the boat":
+        assert world.submit("veer the boat astern").kind == "order.accepted"
+        world.run(600)  # her launch in tow 425 s on
+        assert "boat_in_tow" in world.ship.extra
+    assert world.submit(order).kind == "order.accepted"
+    world.run(120)
+    script = "VeerBoatAsternScript" if order.startswith("veer") else "HoistInBoatScript"
+    assert script in _in_hand(world)
+    save = tmp_path / "mine.json"
+    replay.save_to_file(world, save)
+    args = server_parser().parse_args(["--load", str(save)])
+    loaded = prepare_game(args, say=lambda _line: None)
+    assert loaded.load_report.how == "checkpoint", loaded.load_report.checkpoint
+    assert script in _in_hand(loaded)
+    world.run(400)
+    loaded.run(400)
+    assert loaded.log.digest() == world.log.digest()
+    done = "boat.in_tow" if order.startswith("veer") else "boat.in"
+    assert [e.text for e in loaded.log.all() if e.kind == done]
