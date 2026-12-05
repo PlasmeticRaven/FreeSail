@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-04, 20:12 UTC (TO ALL THREE: a break from outside: opentelemetry-api 1.46.0, released today, breaks every request to the game's server on a fresh install; a branch's checks go red on its next push of code by this alone: do not re-run, do not mend, do not upgrade your own libraries; the cap is staged for the trunk and nudge 156 says when it has joined). Nudge number: 155.
+Latest note: 2026-12-05, 02:06 UTC (for knowledge, nothing asked: the test suite's second step has joined the trunk at fc86e33a: a branch's push check is six jobs; the slow marks live in SLOW_TESTS; a new test over every hull goes in EVERY_HULL_TESTS; every run prints a line of its groups; the tartane and the engine's tests stay at the gate and are staged again on this trunk if their reader passes them). Nudge number: 158.

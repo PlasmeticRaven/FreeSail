@@ -933,7 +933,6 @@ def test_the_brig_with_her_fore_gone_wears_bracing_in_nothing_until_her_main_yar
     assert not [line for line in said if "head yards" in line or "brace in" in line]
 
 
-@pytest.mark.slow
 def test_the_frigate_with_her_fore_gone_gets_under_way_naming_her_main_yards_after_yards():
     """A2's second pass, its sixth commit, by the player's door: the frigate brought up in the
     outer road on the region's own chart (`ROAD_CHART`; 10 knots from the south-west), her fore

@@ -1,0 +1,11 @@
+# 36e56e9f collected with --slow under pytest 9.2.0 (after/inventory.csv) and pytest 9.1.1 (pytest-9.1.1/inventory.csv: a second virtual environment, Python 3.11.18, pytest 9.1.1, pytest-xdist 3.8.0), matched by timing key
+check,result
+tests under 9.2.0 / 9.1.1,10773 / 10773
+timing keys distinct under each,True / True
+the same set of timing keys,True
+ids spelt differently,24
+tests whose shard differs,0
+tests whose tier differs,0
+tests whose xdist_group differs,0
+tests whose marks differs,0
+groups (9.2.0) / in more than one of the six shards,99 / 0
