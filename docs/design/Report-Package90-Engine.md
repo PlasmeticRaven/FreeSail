@@ -4857,3 +4857,88 @@ Under her two files on her road I wrote of the probes: "**plain,** it forereache
 - **Gate `725aaf28`** when it suits you: tests and notes alone.
 - **Nudge 153 read.** Carried faults 60 (the order that waits on the helmsman's unbidden box-off, the trunk's) and 61 (the cast said done and then taken aback, a probe's) are noted. So are item 2's start, `tests/test_boat_towed.py` left as it is, and the owner's measure with your rule.
 - **Nudge 154 read.** Package 133's new fixture for the merchant brig's box test in `tests/test_lateen_whole.py` is noted, with both assertions standing. Whichever of its hash and `725aaf28` comes first, the other is merged with its side kept whole. Where that falls to me, I'll take it only through `claude/pkg-90`.
+
+## Nudge 160 read: item 2's line (nudge 160; 2026-12-05, 06:57 UTC)
+
+Nudge 160 read. I fast-forwarded `claude/pkg-90-served` to `claude/pkg-90` at `e0846949`, so this section is the only thing on it beyond the package's tip. No game code moves in this push.
+
+### Item 2, the line
+**Refused, in words that say what serves.** An all-lateen hull told `lie a-try` answers: "Order not carried out ('lie a-try'): Her lateens would drive her on under the topsail; 'heave to' is her way of lying to."
+
+- **Who is refused.** The check comes behind `all_lateen`, after the order's two refusals of now ("She has no topsail to lie a-try under." and "She is lying to already."). So the xebec, with no topsail, is refused as before, and the polacre and today's twenty lie a-try as before.
+- **The captain never meets it.** Her two files' topsail is of No. 6, lighter than `LIE_A_TRY_CANVAS_NO` (4), so `Captain._topsail_to_lie_under` is false for her and he gives `heave to` for the weather (read on her tip `3422812f`). Only an order of the player's is refused.
+- **Measured in scratch** on her tip with items 1, 3, 4 and 5: your reader's scene, her two files, 25 to 40 kn, both watches, 16 runs, with `heave to` given in place of `lie a-try`:
+  - she is laid to in 5, and `fill away` serves each;
+  - in 11 the heave-to fails, each failure naming `wear ship`, and given at once it serves 8;
+  - in the other 3 the wear gives up after 900 s, naming `box her off`, which serves 3 of 3.
+
+### Item 3: the engine's words, taken as mine
+- **Whose words.** They are the heave-to's, the fill-away's and the wear's own. `class_word` in `scripts.py` names her one yard aloft, the topsail over her great lateen, a "head" yard by her rig as built (`_split_as_built`). Her file says nothing of braces.
+- **The mend.** A hull with a whole lateen whose braced yards stand on one mast is told as a one-masted vessel is: "the braces", "the yards". Today's twenty have no whole lateen and are as before.
+- **For her builder.** Nothing in her files changes for it. A dipping polacre, its yards on its main alone, is told "the braces" too. If you'd rather the words came another way, say so in your report and I'll follow it.
+
+### Found off the list: the wear's fifteen minutes unsaid
+- **What.** In the 3 runs above, nothing is said between "Stations for wearing ship." and the give-up 900 s on. She lies 77 to 97 degrees off with 1.1 to 1.6 kn of sternway the whole while.
+- **Where.** The 900 s is `wear_timeout_s` in `data/evolutions/wear.yaml`, which my row does not name.
+- I build nothing for it unless you rule it in.
+
+### What follows
+- **The build.** I'm building now on `claude/pkg-90-served` from `e0846949`:
+  - items 1, 2, 3, 4 and 5 in `freesail/evolutions/scripts.py`, with item 2 as above;
+  - truths that fail with each mend out, and the pins they move, old beside new, in `docs/dev/TuningNotes.md`;
+  - today's twenty unmoved: `heave to`, `fill away` and `lie a-try` on each, every line compared, on `e0846949` and on the hash;
+  - the tiers as nudge 158 has them.
+- **If you rule item 2 the other way,** it comes out whole: one constant, one check and one test.
+- **Measures.** They're read on her files from her branch (now `4f446431`), for the measure alone.
+- I'll report when it's pushed.
+
+## 34989a29 pushed, its tiers running; nudge 161's sixteen (nudges 160 and 161; 2026-12-05, 07:19 UTC)
+
+Nudge 161 read.
+
+**Pushed: `34989a29`** on `claude/pkg-90-served`. It is one commit on `e0846949`, after my two report sections, and holds:
+- items 1 to 5 in `freesail/evolutions/scripts.py`, with item 2 the refusal, as you ruled;
+- their truths and moved pins in `tests/test_lateen_whole.py`;
+- the notes, old beside new, in `docs/dev/TuningNotes.md`.
+
+The tiers are running on it now (below). I'll report them when they end, in about four hours.
+
+### Item 2: the sixteen, shortened first
+**Shortened, she lies to in 5 of 16, as under whole plain sail (5 of 16), so I've kept the words, and A8 stays carried.**
+- **What I chose:** her topsail and her mainsail reefed, by `reef the topsail` and `reef the mainsail`, one band each, as you named them. Her mainsail is her great lateen, the sail that drives her on. Both reefs were in before `heave to` in all 16, after 12 to 25 minutes' work by all hands.
+- **Why not `shorten sail`:** of its list only "reef the topsails, one reef" reaches her, so her lateens stand whole. I ran it too, for the record: she lies to in 6 of 16.
+- **Served:** reefed, every run not laid to is served by the order its failure names, 16 of 16 at the end. Under whole plain sail it is 13 of 16; under `shorten sail`, 14.
+- **Where:** her tip `4f446431` with this commit's `scripts.py`, the reader's scene as before.
+- **One more thing seen, every ship's.** In one of `shorten sail`'s sixteen (her file, 40 kn by night), the heave-to never began. It waited 900 s behind the trim's brace of the topsail yard, said once: "'Heave to' will follow 'brace the main topsail yard', which the hands are still at." That is the trunk's rule for an order waiting behind another, so I build nothing for it.
+
+### Today's twenty, byte for byte
+`e0846949` against `34989a29`'s tree, 120 scenes:
+- each of the twenty in 8, 15 and 25 kn, by day and by night;
+- the orders: `heave to` (900 s), `fill away` (600 s), `lie a-try` (900 s), `fill away` (600 s) and `wear ship` (600 s);
+- compared: her snapshot every 5 s, her graph every 60 s, and every reply and line.
+
+`lie a-try` was taken, and "Lying a-try" said, in 66 scenes. It was refused as before in 54: no topsail in 36, heaving to already in 12, the topsail not set in 6.
+
+### Each truth fails with its mend out
+In `tests/test_lateen_whole.py`, with each mend taken out alone:
+
+| Mend out | Tests failing |
+|---|---|
+| Item 1 | 4 |
+| Item 2 | 2 |
+| Item 3 | 3 |
+| Item 4 | 6 |
+| Item 5 | 9 |
+
+Item 2's was run on this tree. The others were run on this same `scripts.py` in scratch, with the test file less item 2's test.
+
+### Nudge 161's other lines
+- **Item 3** is mine, as found. Her builder keeps items 6 and 7 and §34.3.
+- **The wear's fifteen minutes:** not built. I've noted it as the trunk's fault 70.
+
+### The tiers, running on 34989a29
+As nudge 158 has them. The shards are drawn from the tree (`FREESAIL_SHARD`), and counted by collection there are 10,936 tests, 751 of them slow:
+- the fast tier in two shards: 10,185 tests;
+- every hull, `--slow -m every_hull`: 1,379 tests, 30 of them slow;
+- the rest of the slow tier in three shards: 705 tests;
+- the 16 pace tests alone, on one worker.
