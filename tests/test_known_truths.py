@@ -9299,7 +9299,15 @@ def test_truth_7_152_a_convoy_of_six_keeps_its_order_and_the_book_signals_the_st
     (data/scenarios/convoy-six.yaml), and she comes down: the private signal, her false reply,
     the convoy closed round the commodore (No. 8) and, as the convoy closes, the Friendship a
     straggler. Old (2040, 2182, 2340, 6060), from the commodore's stall; new (3360, 3442, 3540,
-    5880). Every ship within the 165 m from 7800, as before (152 m at the most, measured)"""
+    5880). Every ship within the 165 m from 7800, as before (152 m at the most, measured)
+
+    Package 133 (carried fault 27; re-measured): the commodore, braced for her course by her
+    watch and kept full and by, is not worn at 301 nor tacked at 1567 and makes four knots
+    from the start; the Friendship, a mile astern, has been out of her station ten minutes
+    at 1260 and is signalled then, before the privateer's exchange and not as the convoy
+    closes: (1260, 1333, 1500, 7080) for (3360, 3442, 3540, 5880). The convoy standing on
+    the faster, the dull sailer regains her station twenty minutes later than she did. Every
+    ship within the 165 m from 7800, as before (92 m at the most; 152 before)."""
     w = _scenario_world(CONVOY_SIX)
     sq = w.squadrons.find("the Falmouth trade")
     assert sq is not None and sq.kind == "convoy" and sq.commander == "the ship"
@@ -9325,7 +9333,8 @@ def test_truth_7_152_a_convoy_of_six_keeps_its_order_and_the_book_signals_the_st
     # package 88 (the recovery when aback, `captains.ABACK_RECOVER`): (2760, 2866, 3000, 6420)
     # before and with the switch off; 5280 for the last before 84's step 6 (the one clock)
     # package 127: (2040, 2182, 2340, 6060) from the commodore's stall, before (4)
-    assert when == (3360, 3442, 3540, 5880), when
+    # package 133: (3360, 3442, 3540, 5880) before the watch braced her yards for the course
+    assert when == (1260, 1333, 1500, 7080), when
     worst = 0.0
     for _ in range(6):
         w.run(600)
@@ -15454,7 +15463,14 @@ def test_truth_7_342_a_privateers_true_colours_once_shown_before_an_enemy_are_he
     the action over at 5640 and the same schooner still in sight, she investigates and
     chases her again under her French colours, held (`signalling.TRUE_COLOURS_HELD`): the
     law allowed the ruse until the first shot and made a shot under false colours a pirate's
-    act. With the switch off she hoisted the British colours again at 5700 (the flicker)."""
+    act. With the switch off she hoisted the British colours again at 5700 (the flicker).
+
+    Package 133 (carried fault 29, 29c; re-measured): the merchant schooner, making sail from
+    rest for the north, has her head sails set first (fore staysail 304 s and jib 332 for 604
+    and 663) and is not taken aback at 306 s; she has five knots and a half at seven minutes
+    where she was going astern, and the action is over at 4020 for 5640: the privateer
+    investigates at 4080 and chases at 4140 under her French colours, held (5700 and 5760
+    before), and with the switch off hoists the British again at 4080 (5700)."""
     from freesail.world import signalling as G
     from freesail.world import signals as S
     from tests.test_brains import put
@@ -15492,9 +15508,10 @@ def test_truth_7_342_a_privateers_true_colours_once_shown_before_an_enemy_are_he
     ], seq
     after = [st for t, st in seq if t >= 420]
     assert after and all(st[:2] == ("shown", "france") for st in after), seq
-    assert {"investigating a stranger", "chasing"} <= {st[2] for t, st in seq if t > 5640}, seq
+    # package 133: the action over at 4020 (5640 before), and the flicker at 4080 (5700)
+    assert {"investigating a stranger", "chasing"} <= {st[2] for t, st in seq if t > 4020}, seq
     old = colours_run(False)
-    assert (5700, ("false", "britain", "investigating a stranger")) in old, old
+    assert (4080, ("false", "britain", "investigating a stranger")) in old, old
 
 
 # ---------------------------------------------------------------------------
