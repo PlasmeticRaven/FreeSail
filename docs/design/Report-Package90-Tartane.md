@@ -233,7 +233,10 @@ whole on 3707ebf, 10,472 passed and none failed. Put to the owner in plain words
 wear saying "Steady" every twenty seconds while her lateens are shifted, and item 6's refusal
 clause; carried fault 76 is reached once. Her hash is the commit that adds §35, b00323a. The
 owner's answers, given while the gate was closed, head §35: the clause added by the engine, the
-wear's words mended by the engine later, and no test of the sixteen for now.
+wear's words mended by the engine later, and no test of the sixteen for now. The owner's preview
+of b00323a found one `trim sails` on the bad hand taking her aback. §35.13 diagnoses it, with
+nothing changed: the engine's, her lateens' sheets hauled on the weather side, a case its mend of
+nudge 108 did not reach. My pick is to mend it before she joins.
 
 **The branch.** `…/pkg-90-tartane`, cut from f6f26f8a (`git log -1` checked). Until §18 I merged
 nothing from `…/pkg-90`, so each section's base and final run were on the same tree. `f0d785d`
@@ -4984,3 +4987,137 @@ at 80e6d8fa, and the notes).
   trader's wear saying "Steady" every twenty seconds while her lateens are shifted (§35.9); the
   engine's sixteen, not pinned (§35.10).
 - Her files are §1's. Nothing was rebased or forced.
+
+### 35.13 The owner's preview of b00323a: one `trim sails` on the bad hand takes her aback
+
+Relayed by the coordinator after the owner's live preview of my hash. The record is
+`docs/playtests/2026-12-05-tartane-final-preview/README.md` on `…/pkg-90` at ed41491e. Diagnosed
+only: no code, ship file or test is changed, and her hash stays b00323a.
+
+The owner's run, reproduced exactly on the trader: seed 7, `--wind 0,12`, `--heading 180`, from
+rest; `set plain sail`, 600 s; `steer 270`, 420 s; then `trim sails`. The figures below are from
+that run, and from the same state at 1020 s given other orders (scratch probes, not committed).
+
+**1. Why she spins: her lateens' sheets are hauled in on the weather side.**
+
+- **How she came to the bad hand.** Her lateens were set to starboard, then the lee, the apparent
+  wind 175° on the larboard quarter, and each sheet was held to that side (`held_side`
+  "starboard"). At 600 s her head lay at 180.02°, a fiftieth of a degree past dead aft by the
+  mean wind. So the turn to 270 was judged to cross neither the eye nor the wake
+  (`freesail/orders/navigation.py:575`, `_crosses` at 440). It was given to the helm, not worn.
+  The coastguard, on the same orders, lay at 179.57° and was worn, her lateens shifted.
+- **What the line said.** At 615 s: "The wind has come across the stern to the starboard quarter:
+  the mainsail and the mizen lie on their masts; shift the mainsail and the mizen when you will"
+  (`watch_the_stern`, `navigation.py:1144`). That is words only. Nothing led the sheets over, so
+  each stayed held to starboard, now the weather side.
+- **Untrimmed, she was not aback.** At 1020 s both sheets were eased right off (hauled 0). A sheet
+  eased right off is read to the deck's lee whatever side it is held to
+  (`freesail/evolutions/trim.py:480–487`): its held side counts only once it is hauled. She held
+  W at 1.76 kn, her lateens lifting at 85° (thrust −0.01 kN).
+- **The trim's yard was not the cause.** `trim sails` braced the topsail yard first (five hands)
+  to 46°. It drew from 1050 s (+1.0 to +1.2 kN), and she went 1.76 → 2.34 kn.
+- **The trim's sheets were.** Each lateen's sheet is started with no side said
+  (`freesail/orders/verbs.py:1633`) for the lee-side angle of the wind she has (line 1624,
+  `trim.wanted_sheet_angle`). For a whole lateen, `TrimSheetScript.begin` keeps the side its sheet
+  is held to (`freesail/evolutions/scripts.py:9437–9446`, the mend of nudge 108). The held side
+  was starboard, so the first fathom hauled moves the read cloth from the lee to windward
+  (`trim.py:480–481`).
+  - The great lateen at 81.3° had a thrust of −0.47 kN at 1100 s, was backed at 1115 s, and was
+    hauled on to 50.5°.
+  - The mizen did the same from 1130 s and was backed by 1140 s.
+  - "Taken aback" came at 1139 s. The helm went hard over (−35° by 1210 s) and could not hold
+    her: 268° → 315°, her way gone (0.04 kn at 1215 s).
+
+The cause is the sheets, not the topsail yard and not the helm. From the same state at 1020 s:
+
+| Order | What she did |
+|---|---|
+| `brace the yards to the wind` (yards only, the same yard to 46.5°) | held W at 2.43 to 2.50 kn for five minutes, never aback |
+| `shift the mainsail and the mizen` (about thirteen minutes with her company), then `trim sails` | held W at 3.8 to 4.4 kn over five minutes |
+| `steer 090` instead (her lateens to leeward, the good hand), then `trim sails` | 3.95 kn on her course five minutes on |
+
+The fault lies where two things meet:
+- the wind is brought across the stern by the helm, and the sheets are left held to the old lee;
+- the trim keeps that side.
+
+Either alone is harmless. Together, the first fathom of a sheet carries the cloth across the
+deck.
+
+**2. The advice at 652 s (04:10): "Her sails lifting, the wind 86° on the starboard bow: the
+yards are not trimmed for this course; trim for close hauled, or keep her away."**
+
+- **True:**
+  - her sails lifting;
+  - the wind 86° on the bow;
+  - the yards not trimmed (the topsail yard square);
+  - "keep her away".
+- **Not hers: "close hauled".** At 86° she is four degrees before the beam. The order's own line
+  puts close hauled at 58°: "Braced two yards for close hauled, the wind to come, 58° on the
+  starboard bow". The words are fixed in `freesail/physics/integrate.py:283–291`: any square
+  yard with room to brace up, the wind forward of the beam, is told "close hauled" (package 45c).
+- **Obeyed on the bad hand,** `trim for close hauled` takes her aback as `trim sails` does:
+  - aback at 1140 s;
+  - round through the wind;
+  - her topsail and jib aback by 1271 s.
+  
+  `trim for the wind abeam` does the same.
+- **On the good hand** the advice serves: 3.96 kn, as `trim sails` gives.
+
+The advice does not spin her; the trim does. "Close hauled" at 86° names a point she is not on.
+That line is the engine's, for every ship, under `freesail/physics/`, which nudge 163 keeps
+closed. I would leave it.
+
+**3. Whose it is.**
+
+- **The engine's.** The cause is in `verbs.py`, `scripts.py`, `trim.py` and `navigation.py`. Her
+  file gives only her whole lateens.
+- **Her file reaches it.** The owner met it on the trader with the plainest orders. On the same
+  orders the coastguard was worn instead. Her code is the same, but I have not run her into it.
+- **By the measure's two parts, it is neither.** Each line said is true, save the point named at
+  04:10. And it is not a state no order serves: `box her off` served her.
+- **A ruling already owes it before her file.**
+  - The lead's ruling of 28 November (nudge 108): "`trim sails` on the bad hand taking her aback
+    is the engine's, owed before her file".
+  - The ruling of 29 November (nudges 113 to 117): "`trim sails` on the bad hand must not leave a
+    lateen hull slower than untrimmed".
+  - Both are in `docs/dev/CarriedForward-M7.md` §7.
+- **Why the mend at 0fb6af8c missed it.** Its truths reach the bad hand by `tack ship and leave
+  the lateens`, whose sheets are led over to the new lee: `tests/test_lateen_whole.py`,
+  `test_trimmed_on_the_bad_hand_a_whole_lateen_is_never_sheeted_onto_its_mast`, and T-4 in
+  `tests/test_tartane.py`. They do not reach a bad hand come by the helm across the stern, whose
+  sheets stay on the old lee.
+- **It is not among faults 37 to 76.** Fault 37 is a trim made while she gathers way after a tack
+  (mended by package 133). Fault 66 is a yard on deck braced.
+
+**4. What I would do.**
+
+- **Mended before she joins.** A player who runs her off and steers across the wind by the stern
+  is told her lateens lie on their masts. `trim sails` then braces her yard and hauls her
+  lateens' sheets on the lee side. She sails on, on the bad hand, slower than shifted (as T-4
+  measures it), and is never taken aback by her own trim.
+- **Carried to the engine, or left.** In her first hour, the same player is spun round by the
+  trim, or by the advice. The way out is `box her off`, which the owner found, or not trimming
+  at all, or shifting first.
+
+**My pick: mend before she joins, in the engine's hash, into the new hash she now waits for.**
+- The rulings of 28 and 29 November owe it before her file.
+- The owner met it in a first preview.
+- Her hash already waits until Thursday for the viewer's mend.
+
+Where to mend is the engine's choice. I read two places at the cause:
+- **(a)** When the wind comes across the stern by the helm, a whole lateen's sheet is led to the
+  new lee: `watch_the_stern` already sees the moment. Eased or hauled, she is then read on one
+  side.
+- **(b)** `TrimSheetScript.begin` holds a whole lateen's sheet to the lee when no side is said and
+  its held side is now the weather, as `set_sheet_angle` already does (`trim.py:563–566`). A
+  sheet held to windward on purpose is a heave-to's, and `trim sails` declines while she lies to.
+
+(a) is nearer the cause; (b) also guards any other way a held side is left to windward.
+
+The truth wanted is the owner's run itself: never aback, and not slower than untrimmed.
+
+**One more thing, the engine's (`navigation.py:575`).** The steer's judgement reads her head
+against the mean wind, while her sails lie to the apparent wind, here 5° the other side of dead
+aft. Within those few degrees, her two files were told apart by under half a degree of heading:
+one worn, one left to the helm. I would put it with the mend, so the owner can say whether a
+turn by the stern is judged by the wind her sails feel.
