@@ -5199,8 +5199,19 @@ def _probe_as_her_file() -> dict:
 def _hove_to_on_her_road(path, knots: float, hour: int, heading: float, before=None):
     """Her road (her report's section 30.4, the engine's own of nudge 123): seed 7, off the
     Lizard, the wind westerly; all hands set plain sail on her course 68 degrees off, `trim
-    sails`, piped down to the starboard watch; `heave to`. `before`, where given, is done to the
-    world just before the order."""
+    sails`, piped down to the starboard watch (`_on_her_road`); `heave to`. `before`, where
+    given, is done to the world just before the order."""
+    world = _on_her_road(path, knots, hour, heading)
+    if before is not None:
+        before(world)
+    n0 = len(world.log.all())
+    assert world.submit("heave to").kind == "order.accepted"
+    return world, n0
+
+
+def _on_her_road(path, knots: float, hour: int, heading: float, watch: str = "starboard"):
+    """Her road: seed 7, off the Lizard, the wind westerly; all hands set plain sail on her
+    course 68 degrees off, `trim sails`, piped down to the `watch`."""
     from freesail.crew.bill import Watch
 
     scenario = Scenario(
@@ -5216,7 +5227,7 @@ def _hove_to_on_her_road(path, knots: float, hour: int, heading: float, before=N
     )
     world = make_world(7, path, scenario)
     _ = world.people.all
-    world.ship.extra["crew"].watch_on_deck = Watch.STARBOARD
+    world.ship.extra["crew"].watch_on_deck = Watch(watch)
     world.ship.dyn.heading = units.deg_to_rad(heading)
     world.ship.dyn.speed = units.knots_to_ms(5.0)
     for order in ("call all hands", "set plain sail", f"steer {heading:g}"):
@@ -5226,11 +5237,7 @@ def _hove_to_on_her_road(path, knots: float, hour: int, heading: float, before=N
     world.run(300)
     world.submit("pipe down")
     world.run(300)
-    if before is not None:
-        before(world)
-    n0 = len(world.log.all())
-    assert world.submit("heave to").kind == "order.accepted"
-    return world, n0
+    return world
 
 
 @pytest.mark.parametrize(
@@ -6002,3 +6009,42 @@ def test_lie_a_try_is_refused_her_in_words_that_name_her_heave_to_and_it_lays_he
         hove = hove or "hove_to" in world.ship.extra
     assert hove
     assert not [e for e in world.log.all()[n0:] if "a-try" in e.text]
+
+
+@pytest.mark.parametrize(
+    ("hands", "waits", "worn_s"),
+    [
+        (None, [], 677),
+        (3, ["By the wind; she is worn when the mizen is shifted."], 765),
+    ],
+    ids=["her-company", "three-hands"],
+)
+def test_her_wear_says_steady_once_and_says_when_it_waits_on_her_lateens_alone(
+    tmp_path, monkeypatch, hands, waits, worn_s
+):
+    """The owner's answer T-35b of 2026-12-05 (her report's section 35.9): a hull of her rig
+    (`_probe_as_her_file`) on her road in 35 knots, the larboard watch on deck, told `wear ship`
+    on the starboard tack. Her come-to on the new tack is said "Steady on NNW (338°)." once, as
+    for a course given; with her company cut to three hands to give (`hands_to_give`), her
+    mainsail and then her mizen shifted one after another, she is by the wind with all else done
+    while the mizen is shifted, and a line says so, once. Her wear takes the seconds it took.
+    Old: "Steady on" said again every twenty seconds of her come-to, seven times and five, and no
+    word of what the wear waited on; worn at the same seconds."""
+    if hands is not None:
+        monkeypatch.setattr(scripts, "hands_to_give", lambda _ship: hands)
+    path = write_ship(_probe_as_her_file(), tmp_path, "probe-as-her")
+    world = _on_her_road(path, 35.0, 2, 202.0, watch="larboard")
+    n0, t0 = len(world.log.all()), world.clock.tick
+    assert world.submit("wear ship").kind == "order.accepted"
+    worn = None
+    for s in range(1, 901):
+        world.tick()
+        if any(e.kind == "ship.wore" for e in world.log.all()[n0:]):
+            worn = s
+            break
+    lines = world.log.all()[n0:]
+    assert worn == worn_s
+    assert [e.text for e in lines if e.kind == "helm.steady"] == ["Steady on NNW (338°)."]
+    assert [e.text for e in lines if "she is worn when" in e.text] == waits
+    shifted = [e.tick - t0 for e in lines if e.text.startswith("Shifted the")]
+    assert len(shifted) == 2 and max(shifted) <= worn_s

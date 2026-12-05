@@ -43061,3 +43061,41 @@ All in `tests/test_lateen_whole.py`, each measured on the mended tree. No other 
     - she is told at 504 s and 457 s by her mean, 98 and 100 degrees off, so the line is as before, "the wind on the … quarter, abaft the beam". Said by her head that instant, 94 degrees, it would be "on the … beam";
     - where she lies when told: 104.99 → 94.36 degrees off and 0.78 → 1.43 kn of sternway (starboard tack); 95.85 → 93.85 degrees off and 1.18 → 1.43 kn (larboard tack);
     - worn: 5.37 → 5.49 kn and 5.77 → 5.81 kn.
+
+## Package 90, the owner's answers T-35a and T-35b: the all-sail clause, and the wear's "Steady" said once with a line where she waits on her lateens (the lead's nudge 164, 2026-12-05)
+
+The owner answered two of the tartane's three choices while the lead's gate is closed (`…/pkg-90` `71074562`, Part F). Both are the engine's (`freesail/orders/__init__.py`, `freesail/evolutions/scripts.py`). The hash is cut on the engine's branch with `71074562` merged (`2543adb7`). Her files are not on `claude/pkg-90`, so the measures on them were made in scratch on her hash `b00323a2`, for the measure alone; the truths are on the tests' probes set as her file.
+
+**T-35a: `set all sail` refused with her plain sail set names her tréou** (`scripts.set_apart`; `orders._set_by_its_own_order`).
+- **The finding** (her report, section 35.3): her plain sail set, `set all sail` is refused in the group's composite words, and no word says the tréou is set by its own order. Her `all sail` does not set the tréou while her great lateen stands (the lead's nudge 90: they do not stand together on her mast).
+- **New:** `make all sail` refused (as `set all sail` or `make all sail`) ends, for each sail not standing that cannot stand with one standing on her mast (`stands_apart`), "; the main treou is set by its own order, in the mainsail's place." The sail is named as the game names it everywhere (`part_name`: "treou", "main treou" on the probe), the lateen as the owner wrote it, "the mainsail". The refusal's own list names the great lateen "the main lateen", as it did before.
+- **Nothing she sets changes**: the refusal is the same refusal, with the clause.
+- **Today's ships:** `stands_apart` is [] for every committed file, so the clause is never added (the twenty below).
+- **Pinned:** `test_set_all_sail_refused_her_with_plain_sail_set_says_the_treou_is_set_by_its_own_order` (`tests/test_yard_level.py`).
+
+**T-35b: the wear's "Steady" said once, and a line where she waits on her lateens alone** (`WearScript`, its come-to; `LateenChange.waiting_words`).
+- **The finding** (her report, section 35.9): the trader's wear in 15 kn and up said "Steady on NNW (338°)." every twenty seconds while her lateens were shifted, 35 times in one wear in 35 kn, and gave no word of why the wear stood on for up to nine minutes on her new tack.
+- **Why:** the come-to, with no course given, made the helmsman's "steady" afresh each tick (`dyn.steady = False`), and the helm's note is armed again whenever it is (`physics/integrate.py`, `_notice_helm_orders`, unchanged). With a course given it was made afresh only when the heading she comes to moved.
+- **New (for every ship):** the come-to makes "steady" afresh only when the heading she comes to moves, as for a course given: said once, as for a course given. I chose every ship, not the all-lateen hulls alone: the rule is the helmsman's, not her rig's. Today's twenty are unmoved (below): their wears end within twenty seconds of the helm's "steady".
+- **New (a hull with a whole lateen to shift):** by the wind with all else done (her head steady, her yards braced, her lugs dipped, her settee hoisted), she waits on her lateens alone, and is said so once: "By the wind; she is worn when the mainsail and the mizen are shifted, the mainsail first." where they are shifted one after another, "By the wind; she is worn when the mizen is shifted." where one is left ("On her course; …" worn for a course). Her wear's time is unchanged: the line is words alone.
+- **Measured** on her two files, from her hash `b00323a2`, 48 wears. Each was given `wear ship` straight after her road: 15, 25 and 35 kn; noon and 02:00; her head 202 and 338; both watches.
+  - Every wear is worn at the same second as before, and every line but the helm's is the same.
+  - "Steady on" was said 2 to 9 times in a wear before, and once now. One coastguard scene said it 0 times, as before.
+  - The trader is told "By the wind; she is worn when the mizen is shifted." in 24 of 24, 76 to 92 s before she is worn.
+  - The coastguard is told it in none: her company of 34 shifts both lateens together, and they are over before she is by the wind.
+  - **The case of section 35.9 itself:** the trader hove to in 35 kn by night, told `wear ship` where the heave-to named it. "Steady" was said 35 times and is now said once. "By the wind; she is worn when the mainsail and the mizen are shifted, the mainsail first." comes at 1916 s, and she is worn at 2604 s as before.
+- **Pinned:** `test_her_wear_says_steady_once_and_says_when_it_waits_on_her_lateens_alone` (`tests/test_lateen_whole.py`), the probe as her file on her road in 35 kn by night, the larboard watch, told `wear ship` on the starboard tack: her own company (her head yards the last, no line) and her hands to give cut to three (`hands_to_give`; the line, the mizen still to shift).
+  - Her own company: worn at 677 s, "Steady" 7 times → once, no line.
+  - Three hands: worn at 765 s, "Steady" 5 times → once, the line at 661 s.
+  - The wear's seconds are the same on the old tree.
+
+**Today's twenty, against `2543adb7`.** That is 120 scenes: each of the twenty in 8, 15 and 25 kn, by day and by night. Each is given nudge 160's orders (`heave to`, `fill away`, `lie a-try`, `fill away`, `wear ship`), then `set all sail` for 300 s and `make all sail` for 60 s. Her snapshot is read every 5 s, her graph every 60 s, and every reply and line.
+- **Byte for byte:** every snapshot, graph and reply, and every line but the helm's "Steady".
+  - The 68 refusals of `all sail` carry no clause, as before: no committed file has a sail that stands apart.
+- **Declared:** 201 lines in 25 scenes. Each is "Steady on ENE (68°)." said again after the first, and the first stays in every scene.
+  - By ship: bilander 48, brig 10, seventy-four 4, sixty-four 8, smack 116, three-decker 15.
+  - 178 were said in the wear's come-to, and 14 within 20 s of its end.
+  - 9 were said later, the brig's alone, up to 300 s on, while `set all sail` put her off her head. The old come-to had armed the helm's note again on its last tick.
+
+### Pins moved, old beside new
+None. The tests' helper `_hove_to_on_her_road` is split in two, `_on_her_road` (her road to the watch piped down, the watch now a parameter, the starboard as before) and the heave-to after it; its users answer as before.

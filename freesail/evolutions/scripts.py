@@ -442,6 +442,23 @@ def stands_apart(ship: Ship, sail: Sail) -> list[Sail]:
     return []
 
 
+def set_apart(ship: Ship) -> list[tuple[Sail, list[Sail]]]:
+    """Each sail of hers not standing that cannot stand with one standing on her mast
+    (`stands_apart`), with those it cannot stand with: the tartane's tréou while her great lateen
+    is set, which its own order sets in the lateen's place and no group sets (the owner's answer
+    T-35a of 2026-12-05). [] on a ship with no such lateen, as is every committed file."""
+    out: list[tuple[Sail, list[Sail]]] = []
+    for sail in ship.sails.values():
+        if sail.wrecked or sail.state in STANDING_STATES:
+            continue
+        standing = [
+            sl for sl in stands_apart(ship, sail) if sl.state in STANDING_STATES and not sl.wrecked
+        ]
+        if standing:
+            out.append((sail, standing))
+    return out
+
+
 def whole_lateens(ship: Ship) -> list[Sail]:
     """The whole lateens set (`is_whole_lateen`), by the ship's order: what a manoeuvre may shift
     round its mast, the stern and bow watches read against its mast, and a heave-to finds no
@@ -1045,6 +1062,7 @@ class LateenChange:
         self.done = not self.ids
         self.factor = 1.0  # the manoeuvre's last factor: no yard handed on works lighter
         self.handed: dict[str, float] = {}  # belayed: the yards handed on, their seconds
+        self.waited = False  # her wear's line said, that it waits on these (`waiting_words`)
 
     def _name(self, ids: list[str]) -> str:
         return names_of_sails(self.ship, [self.ship.sails[i] for i in ids])
@@ -1082,6 +1100,15 @@ class LateenChange:
             self.ship.sails[i].state = SailState.IN_THE_GEAR
         self.done = False
         return self._words(self.active)
+
+    def waiting_words(self) -> str:
+        """The lateens still to be shifted, for the line of a manoeuvre that waits on them alone
+        (the owner's answer T-35b): "the mainsail and the mizen are shifted, the mainsail first"
+        where they are shifted one after another, "the mizen is shifted" where one is left."""
+        ids = self.active + self.queue
+        are = "is" if len(ids) == 1 else "are"
+        first = f", {self._name(self.active)} first" if self.queue else ""
+        return f"{self._name(ids)} {are} shifted{first}"
 
     def left_s(self) -> float:
         """The seconds still to come, before the weather and the hands."""
@@ -3422,9 +3449,12 @@ class WearScript(Script):
                 self.new_course = units.wrap_2pi(wind.direction_from + self.sign * ch)
             changed = abs(units.wrap_pi(dyn.target_heading - self.new_course)) > 1e-6
             dyn.target_heading = self.new_course
-            if steer is None or changed:
-                # (on a course ordered, the helmsman's "steady" stands while the yards are
-                # trimmed to it, and is said once)
+            if changed:
+                # the helmsman's "steady" stands while the yards are trimmed and is said once,
+                # for a course ordered or by the wind, and afresh only when the heading she
+                # comes to moves (the owner's answer T-35b of 2026-12-05: with no course it was
+                # made afresh each tick and said every twenty seconds while her lateens were
+                # shifted, 35 times in one wear of the trader in 35 kn)
                 dyn.steady = False
             error = abs(units.wrap_pi(dyn.heading - self.new_course))
             steady = error <= units.deg_to_rad(self.timing_value("steady_deg", 5.0))
@@ -3471,7 +3501,16 @@ class WearScript(Script):
                     head_done = False
             lugs_up = self.dip is None or self.dip.done
             settee_up = self.settee_change is None or self.settee_change.done  # package 75
-            if self.lateen_change is not None and not self.lateen_change.done:
+            lateens = self.lateen_change
+            if lateens is not None and not lateens.done:
+                said = getattr(lateens, "waited", False)  # a change pickled before it
+                if steady and after_done and head_done and lugs_up and settee_up and not said:
+                    # by the wind with all else done, she waits on her lateens alone: said once
+                    # (the owner's answer T-35b: the trader stood on for up to nine minutes on
+                    # her new tack with no word of why the wear was still in hand)
+                    lateens.waited = True
+                    lead = "On her course" if self.for_the_course else "By the wind"
+                    self.note(f"{lead}; she is worn when {lateens.waiting_words()}.")
                 settee_up = False  # a whole lateen not yet shifted (package 90, A1b)
             if steady and after_done and head_done and lugs_up and settee_up:
                 if self.for_the_course:
