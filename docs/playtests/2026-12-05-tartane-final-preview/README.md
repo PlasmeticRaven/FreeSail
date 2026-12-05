@@ -56,6 +56,32 @@ And his guess at the cause, the same day:
 **Sent to the viewer's builder** to mend at the cause, and to look for it in the lugs and the
 settees, which are drawn the same way (`lugCut`).
 
+## Corrected: why only the great lateen pinches (the owner's comparison)
+
+The owner then compared her three whole lateens on both hands, verbatim (Part F, row T-v4b):
+
+> "I compared the bouffette and the main lateen again, and the mizzen, and only the main seems to
+> have this noticeable pinch on the correct tack. The mizzen appears correctly on both tacks. The
+> bouffette appears correct on the correct tack, and still filled on the incorrect tack, rather
+> than pressing against the mast."
+
+So the edge belly above is not the cause, or not the chief one. The cause is where each clew sits
+against the drawing's swing:
+- **The swing.** `lateenCut` swings the whole cut rigidly about the vertical through its slings,
+  by the sheet's angle.
+- **The great lateen.** Its clew is on deck at the foot of her upright main (her file, Forfait
+  p. 121), directly under the slings (dx 0.00 m). So it never moves while the peak swings to
+  leeward, and the cloth converges on the mast's foot on either hand.
+- **The mizen** is 0.85 m forward of its slings (its mast raked aft 10°), and **the bouffette**
+  1.20 m. Both swing.
+- **The press the owner likes** on the bad hand comes from the same geometry, on the great lateen
+  and the mizen. The bouffette has none.
+
+**What is wanted:**
+- on the good hand, each whole lateen fills as the mizen does, its clew going out with its sheet;
+- on the bad hand, each presses on its mast as the great lateen and the mizen do now, the
+  bouffette too.
+
 ## A finding on her handling (to her builder, to be read and diagnosed)
 
 - **The run:** from rest heading S, `set plain sail`, then `steer 270` (W, the wind on the beam).
