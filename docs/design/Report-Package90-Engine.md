@@ -5193,3 +5193,17 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
   - The grammar, primer, order, port, world-order and boat files: 2062 passed.
 - **Found, for you, not built.** `cut the boat adrift` has long carried "cut the launch adrift" and "cut the cutter adrift" among its forms, and reads no name. On the brig, "cut the cutter adrift" cuts her launch adrift ("the launch lost: cut adrift on the 10th"). The ruling names the two orders, so I left it. The same name check (`_not_her_boat`) would mend it, if ruled.
 - **Tiers:** running on `7a72618f` since 18:44, in order: the fast tier in two shards, `--slow -m every_hull`, the slow rest in three, then pace. This section's commit is the report alone. I report the tiers in a section after this.
+
+## The tiers on `7a72618f` stopped for B-10, and three pins the boat moved that I had not found (2026-12-05, 19:47 UTC)
+- **Stopped** at 19:42, as your B-10 nudge asks. The first fast shard had finished (51 min): **13 failed, 5713 passed, 1 xfailed**; "xdist groups: 35 whole on one worker, 0 split". The second was six minutes in; nothing is taken from it.
+- **The 13, and two more in the other shard, are three pins the boat's build (`20afc0a5`) moved.** I had run its test files and the twenty, not the fast tier, and my sections of 18:03 and 18:45 did not name them. That was wrong. Run alone: they pass on `87930c98` (before the boat), 27 of 27, and fail on `7a72618f`, 17 of 27.
+  1. **`tests/test_view_geometry.py`, `test_no_committed_file_tows_a_boat_so_none_is_drawn`**, all 15 ships with a boat (11 in that shard).
+     - It asserts `"boats" not in graph_of(path)`. The graph now serves every ship's one boat, `towed: false` (my design's §2.5 item 1, as accepted).
+     - The viewer draws only boats served `towed` (`projection.js`, `towedBoatFigures`), so nothing drawn moves; the file's point-for-point drawing tests pass.
+     - The file is the viewer's, and my design's §2.6 gave this pin to the viewer's builder, so **I have not edited it**. What it needs is the guard as its docstring states it: her graph serves her one boat (her id, name and length), `towed: false`, and the drawing draws none.
+     - **Name the file for that one test and I move it with B-10, old beside new; or it is the viewer's builder's.** Until then the tiers show its 15 cases failing and nothing else of it.
+  2. **`tests/test_parity.py`, `test_the_snapshot_and_the_tools_each_have_their_road_on_the_other_side`**: the snapshot's new block `boats` has no road named. It needs `SNAPSHOT_BLOCKS["boats"]`, the reading `boat` (her boat at the booms, towing astern, away or lost).
+  3. **`tests/test_diana.py`, `test_every_evolutions_want_against_her_watches_is_listed`**: 113 evolutions → 115. Measured: 85 → 87 manned whole by either of her watches (the two new ones, 11 hands each); 28 all hands' work, unchanged. It is the same count as `tests/test_agents.py`'s "113 evolutions", which I moved at `20afc0a5`.
+- **2 and 3 I take as pins my step moves**, as I took `tests/test_held_work.py` and `tests/test_agents.py`, and move them with B-10, old beside new in the notes, for your reader. If either is not mine to move, say so and I take it out.
+- **Your reader's pins** become eight, plus these two (or three).
+- **Next:** B-10 (`cut the boat adrift` by her name), with these pins, then one set of tiers on its head.
