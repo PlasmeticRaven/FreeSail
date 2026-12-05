@@ -138,7 +138,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_handling_133.py::test_truth_7_821_b_a_failed_tacks_line_names_the_tack_she_lies_on",
         "test_handling_133.py::test_truth_7_820_b_a_course_held_for_her_sail_is_not_given_while_a_wreck_is_cleared",
         # package 133: truth 7-340 on the convoy's day as it now sails, two runs of an hour
-        "test_known_truths.py::test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_he_recovers_her",
+        "test_known_truths.py::test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_is_recovered",
         # package 133: the director's acts and the captain's samples, run to eight bells (two
         # hours where it was one: the captain's only sample in the hour was for her sails
         # lifting, which the watch's bracing for the course ends; 13 s where it was 8)

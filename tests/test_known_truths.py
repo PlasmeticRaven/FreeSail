@@ -15264,7 +15264,18 @@ def test_truth_7b_114_the_players_boat_pulls_ashore_at_falmouth_and_sails_back_u
 def test_truth_7_340_aback_with_no_way_the_captain_eases_the_after_sail_and_she_pays_off(
     monkeypatch,
 ):
-    """Package 88, item 1 (package 86's finding, the convoy's stall): the commodore's brig in
+    """THIS TEST SAILS WITH A BEHAVIOUR OF PACKAGE 133 SWITCHED OFF: the watch's bracing of her
+    yards for the course (`runner.brace_for_the_course`, carried fault 27) is taken out for it
+    (the lead's ruling of 2026-12-05). On the convoy's day as it now sails the commodore is
+    braced for her course, kept full and by from the start, not worn at 301 nor tacked at 1567,
+    and never left with no way: the stall this law recovers her from does not arise there. The
+    stall is still a state of the game (a ship her watch has not braced has the helm as it
+    was), so the law is tested on the day as it was sailed before the package, which with the
+    bracing out is the old day to the second (worn 678, tacked 1567, aback with no way 1810,
+    and every tick below). It is not a re-aim. The law on the day as it now sails:
+    `test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_is_recovered`.
+
+    Package 88, item 1 (package 86's finding, the convoy's stall): the commodore's brig in
     the owner's convoy comes out of a short-handed tack with no way on while her book
     shortens sail, her head forty degrees off the wind, every square sail shaking and the
     spanker drawing. With no headway, square sail set and none drawing, no manoeuvre in
@@ -15284,14 +15295,7 @@ def test_truth_7_340_aback_with_no_way_the_captain_eases_the_after_sail_and_she_
     shaped at 2160, four knots at 2400; now she pays off on the spanker alone, way again and the
     spanker set at 2040, three knots at 2400. Where the spanker alone does not pay her off, the
     box-off is truth 7-788's case (this truth's name said "and boxes her off" before).
-
-    Package 133 (carried fault 27; re-aimed): the convoy's day as it was before the watch braced
-    her yards for the course, made by taking that bracing out for this test
-    (`runner.brace_for_the_course`). Braced for her course the commodore is kept full and by
-    from the start, is not worn at 301 nor tacked at 1567, and never comes out of a tack with
-    no way: the stall this law recovers her from does not arise in this scenario any longer.
-    The law is the captain's and is not changed; with the bracing out the day is the old day
-    to the second (worn 678, tacked 1567, aback with no way 1810, and every tick below)."""
+    """
     from freesail.evolutions import runner as the_runner
     from freesail.world import captains as C
 
@@ -15314,7 +15318,7 @@ def test_truth_7_340_aback_with_no_way_the_captain_eases_the_after_sail_and_she_
     assert units.ms_to_knots(old.ship.dyn.u) < 0.5, old.ship.dyn.u
 
 
-def test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_he_recovers_her(
+def test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_is_recovered(
     monkeypatch,
 ):
     """Truth 7-340 on the game as it sails since package 133 (a reader's finding on the test
@@ -15361,7 +15365,18 @@ def test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_
 
 
 def test_truth_7_788_aback_with_no_way_and_headed_the_spanker_in_she_is_boxed_off(monkeypatch):
-    """Package 88's recovery, its second half (the doctrine boxes her off where the driver in has
+    """THIS TEST SAILS WITH A BEHAVIOUR OF PACKAGE 133 SWITCHED OFF: the watch's bracing of her
+    yards for the course (`runner.brace_for_the_course`, carried fault 27) is taken out for it
+    (the lead's ruling of 2026-12-05). On the convoy's day as it now sails the commodore is
+    braced for her course, kept full and by from the start, not worn at 301 nor tacked at 1567,
+    and never left with no way: the stall this law recovers her from does not arise there. The
+    stall is still a state of the game (a ship her watch has not braced has the helm as it
+    was), so the law is tested on the day as it was sailed before the package, which with the
+    bracing out is the old day to the second (worn 678, tacked 1567, aback with no way 1810,
+    and every tick below). It is not a re-aim. The law on the day as it now sails:
+    `test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_is_recovered`.
+
+    Package 88's recovery, its second half (the doctrine boxes her off where the driver in has
     not paid her off; `captains._aback_with_no_way`): the owner's convoy at seed 7, the
     commodore's brig aback with no way at 1810, the work avasted and the spanker taken in at 1860
     (in at 2019); a header of one point at 2000, the wind drawing from 45 to 56 degrees with her
@@ -15376,14 +15391,7 @@ def test_truth_7_788_aback_with_no_way_and_headed_the_spanker_in_she_is_boxed_of
     three points does not (she pays off on the spanker), a header of one to three points does
     (boxed off 2147 to 2208). With the law's switch off she lies with sternway till the book's
     second shortening takes in her spanker at 2671.
-
-    Package 133 (carried fault 27; re-aimed): the convoy's day as it was before the watch braced
-    her yards for the course, made by taking that bracing out for this test
-    (`runner.brace_for_the_course`). Braced for her course the commodore is kept full and by
-    from the start, is not worn at 301 nor tacked at 1567, and never comes out of a tack with
-    no way: the stall this law recovers her from does not arise in this scenario any longer.
-    The law is the captain's and is not changed; with the bracing out the day is the old day
-    to the second (worn 678, tacked 1567, aback with no way 1810, and every tick below)."""
+    """
     from freesail.evolutions import runner as the_runner
     from freesail.world import captains as C
 
