@@ -1475,3 +1475,303 @@ their junit files.
 - **The hash for T-v4b and T-v5 stays a1f9330.**
 
 I stop here and wait for the coordinating session's word.
+
+## 2026-12-05: V-d, the depth survey and a design (a document, on 2a37b408)
+
+**A document only, for the owner: nothing is built from it** (the coordinating session's word,
+after a1f9330 was merged onto `claude/pkg-90` at 2a37b408). The owner ruled that the survey
+follow that hash (Part F, V-d), and set the work after it in order: the boat's viewer list, then
+the lugs and the settee on raked masts (V-l), then this. So the design below waits for the
+owner's word, and any build of it comes after V-l.
+
+**The package's branch in it.** I took `claude/pkg-90` at 2a37b408 by fast-forward. It brought
+docs only: the owner's words T-v6, V-p and V-l, and the preview's pictures 8 and 9. The client's
+code there is a1f9330's. Every figure below is measured on that code's projection, with her
+files at a3e3644 from her branch, in scratch.
+
+**In short:**
+- **At anchor and in working sail, the hull is nearly right.**
+- **The rig is wrong wherever two big pieces overlap.** In working sail, 12.6 m2 a view on
+  average is drawn in the wrong order by more than 0.3 m, 7.2 m2 by more than a metre. In light
+  airs, with everything set, that rises to 23.3 m2 and 10.1 m2. The worst is the 74 in light airs
+  from starboard 75 degrees, heeled: 149 m2.
+- **Four causes.** Three are the painter's: one depth per piece; package 57's order; the upright
+  cut at a raked mast. One is the hull's geometry: the schooners' streak is a hole, not an order.
+  The bouffette's figure eight is the first and the third together, on a sail seen nearly edge
+  on.
+- **My pick:** mend it in the painter. Draw each set sail as tiles of its own surface and each
+  spar in short pieces, every one sorted at its own middle, in a drawing list beside the figures.
+  Simulated on six files, that takes away 83 per cent of the working-sail faults and 93 per cent
+  of those deeper than a metre; in light airs, 78 and 89 per cent.
+
+### How it was measured
+
+- **A depth buffer in scratch.** Each view is projected by the client's own `project`, and every
+  drawn figure is rasterised at the page's scale, 960 by 600 in the view box `ShipView.render`
+  sets.
+  - A sail of three or four edges takes the surface its drawn edges bound: a Coons patch of its
+    curved edges. A sail cut at its mast takes its depth from its whole sail's surface, within
+    its own outline.
+  - Hull figures take their depth from their outline's triangles. Spars are strokes of their
+    drawn width.
+  - Per pixel, the figure the painter leaves on top is compared with the nearest figure.
+- **A fault** is a pixel where the painter's top figure lies farther than the nearest by more than
+  0.3 m. The checker's own error is below that: at 0.1 m the three-decker's side shows 34 m2 of
+  slivers along its wales and bands, the depth across a long strip's triangles, and they fall to
+  1.6 m2 at 0.3 m. At 1.0 m only gross faults are left.
+- **Three states, all on the starboard tack:**
+  - **As filed:** her sails as the files start, mostly furled.
+  - **Working sail, 60 degrees off the wind:** every square sail but the royals, the sprit yards'
+    sails and the tréou; every gaff, lug, lateen and sprit sail; the jib and the fore staysails.
+  - **Light airs, 135 degrees off the wind:** every sail but the storm sails and those set in
+    place of another, with the studding-sail booms rigged out.
+- **The views:** 24 facings at heels 0 and 0.15 rad, on the twenty committed files and hers: 3,024
+  views.
+- **A first pass discarded.** It set the storm sails and alternatives too, and left the
+  studding-sail booms housed. That drew each topmast studding sail's foot across its topsail to
+  the far side of her middle line, a state the game does not make (it rigs the boom out to set
+  the sail). Its studding-sail figures were the checker's state, not the painter's.
+
+| State | Wrong by 0.3 m, a view | Wrong by 1 m, a view | Views over 1 m2 at 0.3 m | Most of it |
+|---|---|---|---|---|
+| as filed | 0.63 m2 | 0.22 m2 | 193 of 1,008 | the hull among itself, the bowsprit at the head, guns at the side |
+| working sail | 12.55 | 7.24 | 742 | the headsails one over another; masts against courses and topsails; topsails against courses |
+| light airs | 23.29 | 10.11 | 746 | the staysails one over another; square sails against staysails; yards under the sails above |
+
+By ship, in working sail, a view at 0.3 m:
+- the three-decker 54.1 m2, the 74 36.9, the razee 28.4 and the 64 28.2;
+- the frigate 24.6, the hermaphrodite brig 17.1, the brigs 12.3 and the corvette 11.1;
+- the lugger 9.9, the schooners 6.2 and 5.9, the cutter 5.7, the bilander 4.4, the smack 4.2;
+- hers 2.0, and the boats 0.01.
+
+### The faults and their causes
+
+**1. One depth per piece: the most of it.** Each sail is one figure sorted at its centre. Where
+two big sails overlap and their depths cross, whichever is sorted nearer covers the other over
+the whole overlap.
+- **The headsails, one over another.** In working sail the jib and the fore topmast staysail
+  together make the largest pair, 2,729 m2 summed at 0.3 m. Each is sheeted to leeward at its own
+  place, so from near the beam one lies nearer at its luff and the other at its leech. The worst
+  is the three-decker from starboard 90 degrees, upright: 51.5 m2 of the fore topmast staysail
+  drawn under the jib where it lies nearer.
+- **The staysails between the masts,** in light airs, the same way: the three-decker's main
+  topmast staysail over her middle staysail, 74.4 m2 from larboard 75 degrees, upright. Jib-headed
+  sail against jib-headed sail (the jibs and the staysails) is 7,316 m2 summed in light airs, the
+  largest of all.
+- **A mast against its course.** The lower mast is one figure sorted at its middle, against a
+  course bellied before it. It is drawn over the course where the course lies nearer, and under
+  it where it does not: 1,138 and 1,005 m2 summed in working sail, the topmasts against their
+  topsails 808 and 716. The worst is the three-decker from starboard 120 degrees: her whole main
+  mast, 8.6 m2 of it, drawn over her main course, which lies nearer.
+- **A gaff sail against a course,** on the hermaphrodite brig, whose fore sail and fore course
+  hang on one mast: 23.7 m2 from starboard 105 degrees, heeled.
+
+**2. Package 57's order: each piece sorted against its own mast's middle.** Package 57 moved a
+sail's or a yard's sort point by its own mast's middle less that mast where the piece hangs, so
+that a topsail set before its topmast's head is not drawn behind the mast from ahead. A sail on
+the topmast and the yard below it, on the lower mast, are then sorted against two different
+middles.
+- **The 74 from astern, in light airs.** Her mizen topsail is sorted 0.70 m nearer than the
+  crossjack yard its clews stand on (−18.08 against −17.37), so it is drawn over that yard, which
+  lies nearer.
+- **The three-decker in light airs from her starboard quarter, heeled** (135 degrees, 0.15
+  rad). Nine yards are hidden under the sails sheeted to them, on all three masts, from her lower
+  yards to her topgallant yards: 0.7 to 3.3 m2 each, the whole yard or most of it.
+- Sail over yard is 470 m2 summed in light airs and yard over sail 440. Square sail against
+  square sail, worst a topsail and the course below it on the lower mast, is 1,007 m2 in working
+  sail: the same two middles, and one depth per piece.
+
+**3. The upright cut at a raked mast (`piecesAtMast`).** A staysail or lug that reaches across its
+mast is cut into the part forward and the part abaft, so the mast can be drawn between them. The
+cut is the upright plane through the mast where the sail's centre is. On a raked mast, above and
+below that height the mast stands off the cut, and that much cloth lies in the piece on the wrong
+side of it:
+
+| Ship | Sail, on | Rake | Mast off the cut, at the head; at the foot |
+|---|---|---|---|
+| privateer and topsail schooners | jib and fore staysail, fore mast | 11.3° | 1.58 m; 0.79 |
+| hermaphrodite brig | jib; fore staysail; main staysail, fore mast | 10.3° | 1.72, 1.33, 1.36 m; 0.86, 0.67, 0.82 |
+| tartane | mizen lateen | 10.0° | 1.20 m; 0.63 |
+| lugger | mizen lug; main lug | 9.5°; 4.8° | 1.02, 0.95 m; 0.83, 0.82 |
+| bilander | main settee | 2.8° | 0.43 m; 0.20 |
+
+The worst is the hermaphrodite brig in light airs from starboard 105 degrees, upright. Her main
+staysail's abaft piece is drawn behind her fore sail over 49.6 m2 where it lies nearer: the cut,
+and one depth per piece. The cut alone would mend for this cause by cutting along the mast's
+raked line (a shear of the path, which keeps its curves), but not the rest.
+
+V-l, after the boat's list, swings the lugs and the bilander's settee about their raked masts on
+the good hand. It moves their outlines and leaves this cut as it is: the cut is the painter's,
+and design A below takes it away.
+
+**4. The schooners' streak under the transom: a hole, not an order.** At facing 150, heel 0.147,
+the deck shows through between the foot of the transom and the side's after strip. Drawn at four
+times the page's scale, it is a thin pale wedge, and the depth buffer shows the same deck there,
+since nothing nearer covers that pixel. No sort order and no depth test can cure it, as the hull's
+notes found ("which no sort order cures"). It wants the hull's surface closed where the stern
+meets the side: a mend in the hull's geometry, whichever design is taken.
+
+**5. The bouffette's figure eight** (T-v4b, kept for here).
+- **What the owner saw.** From larboard 79 degrees at 1.3 rad, starboard tack, the bouffette's
+  abaft piece drawn as a figure eight.
+- **What it is.** That piece, cut at its mast's upright plane, is a thin triangle seen nearly
+  edge on: its slings, its peak, and its leech where it meets the cut. Its bellied leech crosses
+  the straight cut in the picture. The piece is filled as one outline at one depth, so the
+  crossing shows as two lobes.
+- **Measured over T-v4b's sweep** (both tacks, the good hand, sheets 0.3, 0.56, 0.9, 1.3 and
+  1.48 rad, bearings 60 to 100 degrees on either side every 3 degrees: 280 views):
+  - a piece's outline crosses itself in 116 views on a1f9330, 131 before it (the count in the
+    T-v4b section);
+  - the whole sail's outline, uncut, crosses itself in 127.
+- **So the cut is not the whole cause.** A bellied sail seen nearly edge on turns over in the
+  picture, its leech passing across its luff, as the cloth does. Filled as one outline at one
+  depth, cut or whole, it shows as a figure eight.
+- **Under design A** the sail is drawn whole, as tiles of its surface, each at its own depth, and
+  the cut is gone. Where the cloth turns over, a few tiles fold:
+  - with 5 by 5 tiles, in 99 of the 280 views: at most 3.2 per cent of the sail's drawn area in a
+    view, and 0.18 per cent over the sweep;
+  - with 3 by 3 tiles, in 70 views: at most 7.0 per cent, and 0.35 per cent over the sweep.
+
+  Those tiles lie along the turn, so the sail shows as the thin turned shape it is, with no lobe
+  filled across it.
+- **Under B** it is drawn exact. **Under C** it is not mended: C orders whole figures, and the
+  turned outline is one figure.
+
+**6. The hull among itself: small.** As filed, 0.63 m2 a view at 0.3 m.
+- The worst is the three-decker from larboard 15 degrees, heeled: 8.7 m2 in many slivers of
+  under half a square metre each, the bowsprit over her head and her wales and bands at the
+  side.
+- Also the 74's quarter gallery drawn under her side where it stands proud (2.6 m2 from 300
+  degrees, heeled), and a gun carriage at a port drawn over the side (58 m2 summed at 1 m over
+  1,008 views).
+
+### Designs, my pick first
+
+**A. Mend it in the painter: tiles and short pieces, each at its own middle (my pick).**
+- **What it is:**
+  - `project` keeps its figures as now, for the tests and the titles, and also returns a drawing
+    list.
+  - In that list each set sail is drawn as tiles of its own surface, the Coons patch of its drawn
+    edges (four by four or five by five), and each spar as pieces of a metre or two on the page.
+  - Every piece is sorted at its own middle, the hull's layers kept. Package 57's shift and the
+    upright cut at the mast are then not needed in the list: tiles and pieces meet each other
+    where they are.
+- **What a player sees,** simulated in scratch on six files (the brig, the lugger, the privateer
+  schooner, hers, the frigate and the three-decker; 16 views each), summed m2 at 0.3 m / 1 m:
+
+  | State | Now | 3 by 3 tiles, 2 m pieces | 5 by 5 tiles, 1 m pieces |
+  |---|---|---|---|
+  | as filed | 58.7 / 21.6 | 47.0 / 14.3 | 44.4 / 14.1 |
+  | working sail | 1,588 / 890 | 562 / 186 | 266 / 62 |
+  | light airs | 2,760 / 1,128 | 1,221 / 332 | 614 / 124 |
+
+  - The headsails, the staysails and the masts come out right over nearly all their overlaps.
+  - What is left is where two surfaces lie closer than a tile's span or cross each other. It is
+    drawn as a step along the tiles' edges, not over the whole overlap.
+  - The hull is untouched.
+- **Cost, moderate.**
+  - In `client/projection.js`, the drawing list: the patch, the tiles, the pieces and their sort,
+    about 250 lines. In `client/shipview.js`, drawing the list, about 40.
+  - The tests of the figures stand. The tests of the painter's order, in
+    `tests/test_view_geometry.py` and the hull's tests, move to the list, declared old beside
+    new.
+- **Risk:**
+  - **Seams:** a hairline between tiles where the antialiasing meets. Each tile is drawn with a
+    hairline stroke of its own fill, and the sail's edge stroke only along its outer edges.
+  - **More shapes in the page:** the three-decker in light airs draws 36 sails and 43 spars
+    among about 1,600 shapes. With 5 by 5 tiles and 1 m pieces, that becomes 875 tiles and 518
+    pieces, about 2,900 shapes in all. I judge that within what SVG draws at this size on each
+    redraw, but I have not timed it in a browser: a build would time it first.
+  - **The order's tests:** a broad set, to be moved with care and read by a reader who did not
+    move them.
+
+**B. True depth per pixel: the ship drawn through WebGL.**
+- **What it is:**
+  - The ship drawn in a WebGL canvas under the SVG, which keeps the sky, the sea, the effects and
+    the captions.
+  - Sails as meshes of their surfaces, hull strips as triangles, spars as screen-wide quads, all
+    against a depth buffer, with multisampling.
+- **What a player sees:** every crossing right, by construction. Where the model's own surfaces
+  pass through each other, they are shown passing through, as the checker shows them.
+- **Cost, high:**
+  - a second renderer, 600 to 900 lines;
+  - the states' strokes and dashes (spars sent down, a sail blown out) redone in it;
+  - the effects layered against it;
+  - the ship's picture for the model (`ship_view`, through headless Chromium) made by WebGL
+    under SwiftShader.
+- **Risk, high:**
+  - GPU and driver variance;
+  - the antialiasing of 1 to 3 px spars;
+  - the picture tests' floors for strokes and spread may move;
+  - two drawing paths to keep in step.
+
+**C. A mix: one figure per sail, ordered pair by pair by their depth where they overlap.**
+- **What it is:** Newell's order. For each pair of figures that overlap on the page, sample both
+  surfaces over the overlap and order the pair by the nearer, then sort topologically. Split a
+  figure only where a cycle remains.
+- **What a player sees:** at least what A gives, with no seams, and exact wherever two surfaces
+  do not cross.
+- **Cost, high:**
+  - polygon overlap in the painter;
+  - cycles, which staysails fanned between masts make;
+  - about ten thousand pair tests for the three-decker in light airs, most rejected by their
+    boxes.
+- **Risk, medium to high:** cycles in practice, and an order the tests can pin only through the
+  same machinery.
+
+**My pick is A.** It takes away most of what a player sees wrong, in the client alone, at
+moderate cost and with a known mitigation for its one new risk, and it mends the bouffette's
+figure eight, which C does not. Then C's pair test only where A
+leaves something the owner still sees. B only if the owner wants the drawing exact: its cost, and
+the risk to the picture the model is shown, are out of proportion to what A leaves.
+
+**Whichever is taken:** close the hull at the schooners' stern (cause 4). The small hull faults
+(cause 6) are mended one by one as found: B would cure them, A does not touch them.
+
+### The pictures: for the coordinating session
+
+V-d asks for pictures across ships and angles. The brief leaves the pictures to the coordinating
+session, and a picture or a design note would need a file my §7.1 row does not name, so under
+the stop rule I wrote none. These poses show each cause. "Starboard 75" is 75 degrees from
+her bow on her starboard side, her weather side on the starboard tack:
+1. **The three-decker in working sail,** starboard tack, 60 degrees off the wind, from starboard
+   90, upright: the jib over the fore topmast staysail (cause 1).
+2. **The three-decker the same, from starboard 120:** her main mast drawn over her main course
+   (cause 1).
+3. **The three-decker in light airs,** 135 degrees off the wind, from starboard 135, heeled: her
+   yards hidden under the sails above (cause 2).
+4. **The 74 in light airs, from astern:** the crossjack yard under her mizen topsail (cause 2).
+5. **The hermaphrodite brig in light airs, from starboard 105:** the main staysail's abaft piece
+   hidden behind the fore sail (causes 3 and 1).
+6. **A schooner at anchor, from starboard 150, heeled 0.147:** the pale streak under the transom
+   (cause 4).
+7. **The tartane, starboard tack, the bouffette set at 1.3 rad, from larboard 79:** the figure
+   eight (cause 5).
+
+I drew each through the checker in scratch, as three panels (the painter, the depth buffer, and
+the disagreement in red), and looked at them. They show what the text says.
+
+### The stop rule
+
+- **Not written:** pictures or a design note under `docs/playtests` or `docs/design` other than
+  this report. Both need a file my row does not name. If wanted, the coordinating session takes
+  the pictures from the poses above, or names a file for them.
+- **Not committed:** the checker, the survey and the simulation. They are scratch, under the
+  session's scratchpad (`vd/zcheck2.py`, `vd/survey2.py`, `vd/survey3.py`, `vd/sim.py`,
+  `vd/bouf.py`, and the instrumented copies of the projection, `vd/proj_inst.js` and
+  `vd/proj_sim.js`). A builder of A would want the checker as a test; it needs a file my row does
+  not name.
+
+### Next
+
+- **For the lead, recorded at 5ebe616e and not built** (as the coordinating session noted): the
+  wider T-v5 rule, the 68 square sails drawn narrower than their own cut between two standing
+  yards; and her mizen's edge on the bad hand.
+- **The boat's viewer list** (Design-Package90-Boat.md §2.5, with B-7's step rescale) comes
+  next, once the engine's served `boats` fields are merged onto `claude/pkg-90`. The coordinating
+  session will tell me when, and I do not merge the engine's branch.
+  `test_no_committed_file_tows_a_boat_so_none_is_drawn` is left as it is until then.
+- **Then V-l,** its own small hash, which does not hold the tartane. **Then V-d's build,** if the
+  owner takes a design.
+
+I stop here and wait for the coordinating session's word.
