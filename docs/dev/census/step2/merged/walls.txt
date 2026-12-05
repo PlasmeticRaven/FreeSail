@@ -1,0 +1,8 @@
+label=fast-0of2 shard=0/2 exit=1 wall=3215s start=1796385140 commit=04fd343
+label=fast-1of2 shard=1/2 exit=0 wall=3374s start=1796388360 commit=04fd343
+label=slow-0of6 shard=0/6 exit=0 wall=2539s start=1796391765 commit=04fd343
+label=slow-1of6 shard=1/6 exit=0 wall=2652s start=1796394308 commit=04fd343
+label=slow-2of6 shard=2/6 exit=0 wall=2802s start=1796396963 commit=04fd343
+label=slow-3of6 shard=3/6 exit=0 wall=2781s start=1796399769 commit=04fd343
+label=slow-4of6 shard=4/6 exit=0 wall=2681s start=1796402554 commit=04fd343
+label=slow-5of6 shard=5/6 exit=0 wall=2818s start=1796405240 commit=04fd343

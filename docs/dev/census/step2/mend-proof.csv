@@ -1,0 +1,5 @@
+# one shard of the real suite (FREESAIL_SHARD=0/12, the fast tier: 4 groups) run three ways on c38690a5, python -m pytest -n 4 --dist loadgroup, Python 3.11.18, pytest-xdist 3.8.0; the mend switched off only in a scratch copy of tests/conftest.py (_give_the_suffix returning False), never committed; each run's own summary line as printed
+pytest,the_mend,exit,wall_s,summary_line
+9.2.0,off,0,651,"xdist groups: 0 whole on one worker, 4 split (test_anchor.py::brought_up, test_bellerophon.py::her, test_bilander.py::her, test_in_world.py::kings_ship); ids given their group's suffix by tests/conftest.py: 0"
+9.1.1,on,0,611,"xdist groups: 4 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 0"
+9.2.0,on,0,591,"xdist groups: 4 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 37"

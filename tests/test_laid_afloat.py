@@ -762,7 +762,6 @@ def _own_nearest_berth(chart, tide, mark, fig, within_m: float, samples):
     return None, read
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize("port_id", sorted(p for p, (m, r) in REGION_PORTS.items() if m or r))
 def test_no_berth_is_nearer_than_the_rule_s_by_the_tests_own_search(port_id):
     """Each hull the rule moves at the port, and each it refuses: the tests' own search, by bearing
@@ -889,7 +888,6 @@ def test_the_truth_s_cases_are_the_rule_s():
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize(("words", "port_id", "place"), TRUTH_CASES)
 def test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide(
     words, port_id, place

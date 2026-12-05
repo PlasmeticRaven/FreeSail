@@ -1,0 +1,4 @@
+# the fast tier's two halves (FREESAIL_SHARD=0/2, 1/2, no --slow) collected on ed22f55f, where the after fast runs were made, and on 36e56e9f (the group-name mend between them): the ids, in collection order, compared whole; the after fast runs stand for 36e56e9f
+half,tests_on_ed22f55,tests_on_36e56e9,identical_ids_in_order,sha256_of_the_list
+0,5642,5642,True,d74d18375c4187de
+1,4391,4391,True,2f02729ece73cabd
