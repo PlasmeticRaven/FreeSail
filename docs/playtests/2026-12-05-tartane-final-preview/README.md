@@ -94,8 +94,9 @@ larboard tack:
   2 × 58 / 7.8 − 12.0, about 2.9 m, clamped to half her topsail yard, 5.2 m. So the head narrows
   from 9.35 m to 5.2 m.
 - **Why her topsail alone:** she is cut loose-footed, 0.9 of her own yard, for flying with no
-  yard below (decision 8). She is the one square sail narrower than the standing yard below her,
-  with the coastguard's.
+  yard below (decision 8). Her report found her topsail the one square sail over a flying yard,
+  with the coastguard's. Whether any other ship's square sail has its head clamped this way is
+  the viewer's to check.
 
 **Sent to the viewer** with the good-hand mend, in the same hash, which her hash waits for: keep
 the head as cut when the tréou is set, and sheet the clews to the tréou yard less widely.
