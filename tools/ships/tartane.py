@@ -734,7 +734,18 @@ SHROUDS = {"main": (6.0, 3), "mizzen": (3.5, 2)}  # a side
 BOUFFETTE_ROPE = {"sheet": (3.5, 2), "tack": (3.5, 1)}
 JIB_ROPE = {"halyard": (3.0, 2), "sheet": (3.0, 1), "downhaul": (2.5, 1)}
 JIB_STAY_IN = 5.0
-DESIGN_WIND = dict(g.DESIGN_WIND_KN, lateen=45.0, treou=22.0)  # a lateen as a lug (the lugger's)
+# The winds her yards are rated in (`g.design_kn`): the house's (`g.DESIGN_WIND_KN`), and two of
+# her own, each JUDGEMENT, no period figure for either found (the lead's nudge 159, item 7; old:
+# "a lateen as a lug (the lugger's)", said of both):
+# - `lateen`, 45 knots, her two lateen yards: the lugger's lug yards' (`g.lugger`: "a lug is
+#   carried reefed in a gale, as a gaff sail"), the house's gaff's ("the spanker is carried
+#   reefed in a gale"). A lateen is not reefed, but her great yard is kept aloft in a blow with
+#   the bouffette bent to it in the great lateen's place (Lescallier pp. 394-395; Forfait p. 129);
+# - `treou`, 22 knots, the tréou's yard: the cutter's square-sail yard's (`g.cutter`: "a
+#   fair-wind sail set flying from the deck"), which the tréou is, sent up with its yard and
+#   struck with it (Tar-D decision 9). It is set before the wind (Lescallier p. 401), where the
+#   wind on its yard is the true wind less her way.
+DESIGN_WIND = dict(g.DESIGN_WIND_KN, lateen=45.0, treou=22.0)
 
 
 @dataclass
@@ -1537,6 +1548,10 @@ def groups_and_aliases(b) -> None:
 # boy (mousse), ordinary, and a cook. The coastguard, thirty-four (§6.3; JUDGEMENT, inside the
 # Spanish místicos' 23 to 72, Winfield et al. 2023 pp. 1195-1201): the trader's ten for the sail
 # and three a gun for Chapman's eight 4-pounders, her master (her commander) and a mate as posts.
+# Three a gun is Falconer's four to a 4-pounder in a ship manned to fight both sides at once,
+# reduced as he allows (Falconer 1780, QUARTERS, OCR l. 14315-14340: "may be occasionally
+# reduced, and the guns nevertheless well managed"); old: "Falconer's crew for a small gun, the
+# bilander's rule", whose three is Falconer's for a 3-pounder (the lead's nudge 159, item 7).
 # The trader's stations four and three (JUDGEMENT; the lead's nudge 41, point 3): the muster
 # watches each station's hands alternately, the odd hands of odd stations by turns, the first to
 # the starboard (freesail/crew/muster.py, rule 3). So her forecastle's four able seamen go two a
@@ -1618,8 +1633,9 @@ def company(b, role: str) -> None:
         "Winfield's tartanas give no men (Winfield et al. 2023 pp. 1252-1253; VR-Sp §9), the prize "
         "papers the route; ten by the owner's word on what is not found.",
         COASTGUARD: "Thirty-four (Tar-D §6.3): three a gun for Chapman's eight 4-pounders "
-        "(Falconer's crew for a small gun, the bilander's rule, D31 (c)) and the trader's ten for "
-        "the sail, her master (her commander) and a mate as posts. JUDGEMENT: the tartanas' "
+        "(Falconer 1780, QUARTERS, gives four to a 4-pounder in a ship manned to fight both sides "
+        "at once, a number that 'may be occasionally reduced') and the trader's ten for the sail, "
+        "her master (her commander) and a mate as posts. JUDGEMENT: the tartanas' "
         "entries give no men; inside the Spanish navy's místicos' 23 to 72 for one to twelve guns "
         "(Winfield et al. 2023 pp. 1195-1201; VR-Sp §11), Terrible's 31 to 48 the nearest.",
     }[role]
@@ -1794,7 +1810,23 @@ BOAT_NOTE = (
 )
 
 GUN_POUNDER = 4
-GUN_CWT = g.LONG_GUN_CWT[GUN_POUNDER]  # the 4-pounder of 6 ft, 12½ cwt (the house's table)
+# Her gun's weight, the nearest pattern in Adye's tables as her design's checklist asks (Tar-D §7,
+# item 4): Adye 1804 p. 155, "Length and Weight of English Iron Guns", the 4-pounder of 6 ft 0 in,
+# 12 cwt 1 qr (the page image, IA leaf n178, read for the viewer's design, its table of patterns:
+# printed "22 1", read 12 cwt 1 qr by the page's own column of metal to the pound of shot,
+# Design-ViewerAction.md). `period.ADYE_LONG_GUN_CWT` holds no 4-pounder, and is not this
+# module's to append to. JUDGEMENT: an English iron 4-pounder stands for Chapman's French war
+# tartane's, whose weight is not found. The check: Falconer 1780, CANNON, "Length and weight of
+# iron guns used in the sea-service, according to the mensuration in 1753" (OCR
+# docs/references/falconer/, l. 4465-4583, read (OCR)): the 4-pounder of 6 ft 0 in, 12 cwt 2 qr
+# 13 lb. Old: 12½ cwt, the house's table, from memory (`g.LONG_GUN_CWT[4]`; the lead's nudge
+# 159, item 7).
+ADYE_4_PATTERN = (6, 0)
+GUN_CWT = 12.25
+# The men to the pair of a number: Falconer 1780, QUARTERS, "To a 4 ... 4" (`period.FALCONER_CREW`;
+# OCR l. 14315-14340, read (OCR)), as the bilander's 3-pounders are crewed. The house's rule
+# (`g.gun_crew`) gives the same four, so no figure moves by it.
+GUN_CREW = period.FALCONER_CREW[GUN_POUNDER]
 SWIVELS_X = (-6.53, -8.49)  # two a side aft (JUDGEMENT; none is drawn: Pages §5.7)
 SWIVEL_COUNT = 4
 SMALL_ARMS = 6
@@ -1805,8 +1837,8 @@ GUNS_NOTE = (
     "Winfield's Spanish rows replace them: the tartanas give no guns (Winfield et al. 2023 pp. "
     "1252-1253; VR-Sp §9), the místicos' 4- to 12-pounders the Spanish check (VR-Sp §11). Each in "
     "the war tartane's own port (Pages §5.7, measured), numbered from forward, its height the "
-    "sill's; the 4-pounder of 6 ft, 12½ cwt, the house's (from memory), four men to the pair "
-    "(Falconer's crew for a 4-pounder)."
+    "sill's; for hers an English iron 4-pounder of 6 ft, 12 cwt 1 qr (Adye 1804 p. 155; "
+    "JUDGEMENT, her own nation's not found), four men to the pair (Falconer 1780, QUARTERS)."
 )
 
 
@@ -1820,7 +1852,7 @@ def her_guns(profile: dict) -> list:
     ports = sorted(profile["ports_m"]["upper"], key=lambda t: -t[0])
     guns = []
     for i, (x, sill, _hb) in enumerate(ports, start=1):
-        guns += g.broadside_pair(
+        made = g.broadside_pair(
             i,
             "long",
             GUN_POUNDER,
@@ -1831,6 +1863,9 @@ def her_guns(profile: dict) -> list:
             deck="upper",
             round_to=0.01,
         )
+        for gun, _ in made:
+            gun["crew"] = GUN_CREW  # an existing key, so the key order stands
+        guns += made
     on_the_rail = g.swivels(
         SWIVEL_COUNT,
         list(SWIVELS_X),

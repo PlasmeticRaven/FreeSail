@@ -633,7 +633,7 @@ ground_tackle:
     cable_in: 5.5
     cable_kn: 46.9
 crew:
-  # Thirty-four (Tar-D §6.3): three a gun for Chapman's eight 4-pounders (Falconer's crew for a small gun, the bilander's rule, D31 (c)) and the trader's ten for the sail, her master (her commander) and a mate as posts. JUDGEMENT: the tartanas' entries give no men; inside the Spanish navy's místicos' 23 to 72 for one to twelve guns (Winfield et al. 2023 pp. 1195-1201; VR-Sp §11), Terrible's 31 to 48 the nearest.
+  # Thirty-four (Tar-D §6.3): three a gun for Chapman's eight 4-pounders (Falconer 1780, QUARTERS, gives four to a 4-pounder in a ship manned to fight both sides at once, a number that 'may be occasionally reduced') and the trader's ten for the sail, her master (her commander) and a mate as posts. JUDGEMENT: the tartanas' entries give no men; inside the Spanish navy's místicos' 23 to 72 for one to twelve guns (Winfield et al. 2023 pp. 1195-1201; VR-Sp §11), Terrible's 31 to 48 the nearest.
   complement: 34
   # Her people's names from the spanish list in data/crew/names.yaml (N1), which reads her as Spain's where a scenario gives no nation (world/nations.py); a scenario names her nation and her people as it will.
   names: spanish
@@ -729,7 +729,7 @@ armament:
       source: Chapman 1768 Pl. LVII No. 16, the reprint's table (eight 4-pounders, four swivels), read
         there; the ports measured on the plate (Pages §5.7)
       guns:
-      # Chapman's eight 4-pounders and four swivels (Chapman 1768 Pl. LVII No. 16, the reprint's table, read there: VesselReferences-2026-10.md §3.1), a French war tartane's, until Winfield's Spanish rows replace them: the tartanas give no guns (Winfield et al. 2023 pp. 1252-1253; VR-Sp §9), the místicos' 4- to 12-pounders the Spanish check (VR-Sp §11). Each in the war tartane's own port (Pages §5.7, measured), numbered from forward, its height the sill's; the 4-pounder of 6 ft, 12½ cwt, the house's (from memory), four men to the pair (Falconer's crew for a 4-pounder).
+      # Chapman's eight 4-pounders and four swivels (Chapman 1768 Pl. LVII No. 16, the reprint's table, read there: VesselReferences-2026-10.md §3.1), a French war tartane's, until Winfield's Spanish rows replace them: the tartanas give no guns (Winfield et al. 2023 pp. 1252-1253; VR-Sp §9), the místicos' 4- to 12-pounders the Spanish check (VR-Sp §11). Each in the war tartane's own port (Pages §5.7, measured), numbered from forward, its height the sill's; for hers an English iron 4-pounder of 6 ft, 12 cwt 1 qr (Adye 1804 p. 155; JUDGEMENT, her own nation's not found), four men to the pair (Falconer 1780, QUARTERS).
       - id: gun.1.starboard
         kind: long
         pounder: 4
@@ -739,7 +739,7 @@ armament:
         x_m: 5.93
         height_m: 1.57
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.1.larboard
         kind: long
@@ -750,7 +750,7 @@ armament:
         x_m: 5.93
         height_m: 1.57
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.2.starboard
         kind: long
@@ -761,7 +761,7 @@ armament:
         x_m: 3.21
         height_m: 1.18
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.2.larboard
         kind: long
@@ -772,7 +772,7 @@ armament:
         x_m: 3.21
         height_m: 1.18
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.3.starboard
         kind: long
@@ -783,7 +783,7 @@ armament:
         x_m: -1.94
         height_m: 1.11
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.3.larboard
         kind: long
@@ -794,7 +794,7 @@ armament:
         x_m: -1.94
         height_m: 1.11
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.4.starboard
         kind: long
@@ -805,7 +805,7 @@ armament:
         x_m: -4.66
         height_m: 1.37
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.4.larboard
         kind: long
@@ -816,7 +816,7 @@ armament:
         x_m: -4.66
         height_m: 1.37
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       # Four half-pounder swivels on the rail aft, two a side (Chapman's four; JUDGEMENT on their places, none drawn: Pages §5.7), a man each when a man is spare.
       - id: swivel.1.starboard

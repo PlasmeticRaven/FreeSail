@@ -351,7 +351,7 @@ ruling 7). It checks the main's rake and its yard, not her rig.
 | The topsail yard | `main.topsail.yard`; `yard`, **`on: main.mast`** (no topmast: a pole main) | 32 pieds (10.39 m), 6¼ pouces; hoisted on the main's head, about 15.5 m above the deck; braced as the cutter's topsail yard | Forfait, A; the brace limit the cutter's, JUDGEMENT. The engine reads it as a course today (§5.1a): A5 |
 | **The topsail** | `main.topsail`; `square` | cut between its yard and the hounds by the cutter's topsail rule, its sheets to the deck (no lower yard set); **loose-footed**, borne out by the owner's reading of the prints (2026-11-19) | Forfait's *Humble* crosses no lower yard; Röding; Winfield's Monleón "for stability"; the owner's reading (VR-Sp §9) |
 | The tréou's yard | `main.treou.yard`; `yard` | 41 pieds (13.32 m), 8½ pouces; crossed as the cutter's `square_sail.yard` is ("the type set this sail flying, the yard sent up with it"; the file crosses it). **Revised 2026-11-19: not crossed in plain sail**; sent up with the tréou and struck with it (decision 9), since the prints show no yard under the topsail | Forfait's *Espiègle* and square-sail column, A; the cutter's precedent, departed from on the owner's reading |
-| **The tréou** | `main.treou`; `square` | from its yard to near the deck; in "square sails" and "all sail", **never plain sail**; set before the wind and in too much wind | Lescallier pp. 395, 401; Steel; Falconer TREOU and SQUARE-SAIL, A |
+| **The tréou** | `main.treou`; `square` | from its yard to near the deck; in "square sails", **never plain sail nor "all sail"**, set by its own order in the great lateen's place (the lead's nudge 90; old: in "all sail", corrected here by the lead's nudge 159, item 6); set before the wind and in too much wind | Lescallier pp. 395, 401; Steel; Falconer TREOU and SQUARE-SAIL, A |
 | The bouffette | `main.bouffette`; `lateen`, whole, in the sail room | a smaller lateen bent to the great yard in the great lateen's place; its area JUDGEMENT (two-thirds) | Lescallier pp. 394-395 (the galley's); the lugger's taille-vent precedent |
 
 - **No topgallant.** Forfait's *Humble* carries one (24½ pieds, 7.96 m); the owner's picture,
@@ -391,7 +391,10 @@ ruling 7). It checks the main's rake and its yard, not her rig.
 ### 4.4 Groups and aliases
 
 - **"plain sail"**: the great lateen, the topsail, the mizen lateen, the jib. **"all sail"**: those
-  and the tréou. **"square sails"**: the topsail, the tréou. **"fore-and-aft sails"**: the two
+  four, the tréou left out. It does not stand with the great lateen on her mast, and is set by its
+  own order (`set the treou`) in the great lateen's place, as a studding sail is no part of a ship's
+  sail by the wind (the lead's nudge 90; old: "those and the tréou", left unmended in the design
+  until the lead's nudge 159, item 6). **"square sails"**: the topsail, the tréou. **"fore-and-aft sails"**: the two
   lateens and the jib. **"headsails"**, **"jibs"**: the jib. **"storm canvas"**: the storm jib.
   **"topsails"**: the topsail. No "courses" (her lateen is no course: the gale's reduction must not
   reef it as one; §5.4 item 6).
@@ -704,8 +707,11 @@ ten, the net worked by all hands.
 
 ### 6.3 The coastguard (the second file)
 
-**Provisional thirty-four**: three a gun for the eight 4-pounders (Falconer's crew for a small gun,
-the bilander's 3-pounders' rule, D31 (c)), the trader's ten for the sail, posts a master (her
+**Provisional thirty-four**: three a gun for the eight 4-pounders (Falconer 1780, QUARTERS, gives
+four to a 4-pounder in a ship manned to fight both sides at once, a number that "may be occasionally
+reduced"; old: "Falconer's crew for a small gun, the bilander's 3-pounders' rule, D31 (c)", whose
+three is Falconer's for a 3-pounder, corrected by the lead's nudge 159, item 7), the trader's ten for
+the sail, posts a master (her
 commander) and a mate; JUDGEMENT until Winfield's men are read. The people file the cutter's form
 for a King's small craft. **2026-11-19:** the tartanas' entries give no men, so thirty-four stays
 JUDGEMENT, by the owner's word; it now has a Spanish check: the navy's místicos, lateen coastguard
@@ -742,7 +748,9 @@ scenario's.
    the sections' alone, the builder's choice: Pages §5.7);
 4. each gun's `kind` (long gun), `pounder` (4, in the nation's pound as Winfield gives it, or the
    French livre's as Chapman's; the game's English pounds beside it), `place`, `side`, `x_m`,
-   `weight_cwt` (the nearest pattern in Adye's tables, listed if more than a tenth off), `deck`;
+   `weight_cwt` (the nearest pattern in Adye's tables, listed if more than a tenth off), `deck`.
+   **2026-12-05:** Adye's 4-pounder of 6 ft, 12 cwt 1 qr (p. 155), an English gun standing for
+   hers (JUDGEMENT); old: 12½ cwt, the house's from memory (the lead's nudge 159, item 7);
    the four swivels on the rail, half-pounders, two a side aft (JUDGEMENT; none is drawn on the plate,
    Pages §5.7);
 5. then `python tools/check_viewer_guns.py data/ships/coastguard-tartane.yaml` clean, and its test.
