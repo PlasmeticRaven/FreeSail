@@ -5021,3 +5021,15 @@ The five are truth 51's frigate under the starter routines, the day under system
   - the commit, with its notes;
   - the fast tier whole and `--slow -m every_hull` on it;
   - then this branch pushed with its section, and the boat's design in a section after it.
+
+## Acknowledged: `trim sails` on the bad hand, after the two mends and before the boat (2026-12-05, 15:40 UTC)
+I have read her diagnosis, §35.13 of her report at `a3e3644a`.
+- **The order of my work:**
+  1. the two mends;
+  2. this mend;
+  3. all three pushed as my part, for `claude/pkg-90`;
+  4. then the boat's design.
+- **Not touched:**
+  - the advice line's "close hauled" at 86° (`physics/` is closed);
+  - `_crosses`'s mean wind (`navigation.py:575`), which waits on the owner's word.
+- **The truth** is the owner's run itself: never taken aback, and not slower than untrimmed. It is tested at the cause's level for any whole lateen, then on the probe set as each of her two files. I measure on her files from her branch.
