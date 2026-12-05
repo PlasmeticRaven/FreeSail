@@ -577,3 +577,8 @@ MY PLAYTEST OF THE MERGED TRUNK: DONE ($S/play133 at adb3ec70; logs $S/play133-l
 - p2 brig, a course too near the wind two minutes into making sail: FAULT 76 (both trees; new: once aback then 26 minutes silent going astern; the trunk three times aback, the same end). "she gybes by the helm" said of a brig.
 - p4 frigate 30 kn plain sail then `shorten sail`: reefs; nothing lost. p6 a launch: `set plain sail` refused "there is nothing in this ship it applies to" (a boat's; note only).
 Fault 76 pushed (docs only; does not touch the running check 1693). NEXT FREE FAULT 77.
+
+== 2026-12-05 12:06 UTC ==
+THE TRUNK's PUSH CHECK 1693 on the merge of 133 (adb3ec70): ALL SIX GREEN, no re-run. Owner told. Nothing owed on it.
+THE FIRST WEEKLY WHOLE SUITE ON WINDOWS HAS STARTED: run id 47513184952 (schedule, created 11:11 UTC; scheduled 02:41, so it started eight and a half hours late). The owner is owed its end.
+Branch tips unmoved: pkg-90 014e6626; tartane 2c3788d6; served 957bb718. Check-in re-armed for ~12:56.
