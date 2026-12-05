@@ -2,8 +2,8 @@
 
 **Revised 2026-12-05 on her step 1 and the owner's rulings of that day** (`Decisions-Package90-2026-11.md`
 Part F, "Decided by the owner while the gate was closed": X-1 to X-5, X-L, X-L2, X-R, X-R2, X-G,
-X-2b and X-D; this revision by G-2, documents only: no ship file, generator, engine or test
-changed). Her step 1 measured three sources, each in its note in `docs/design/ships-design/`:
+X-2b and X-D, and X-6 and X-7, which answered this revision's two questions the same day; this
+revision by G-2, documents only: no ship file, generator, engine or test changed). Her step 1 measured three sources, each in its note in `docs/design/ships-design/`:
 - *Minorca* (RMG ZAZ4270) with Forfait's Table IV read on the page image (`pages-zaz4270.md`,
   **Pg**);
 - Chapman's Algerine xebec, Pl. LVIII No. 17 (`pages-chapman-pl58-17.md`, **Ch**);
@@ -48,10 +48,13 @@ true to her type before any one ship, her sources blended for it (X-L2). Old bes
     ruled;
   - *Gitano*'s draught was sought and not reached: the Biblioteca Virtual de Defensa showed only
     its maintenance page;
-  - *Le Requin* and her *Indiscret* class are a further avenue (X-R, X-R2), and Llinares' thesis is
-    to be read for them (X-D). None of it is read yet.
-- **For the owner** (§18.1 items 6 and 7): her default guns on *Liebre*'s hull, and her ports a
-  side.
+  - *Le Requin* and her *Indiscret* class are a further avenue (X-R, X-R2). Llinares' thesis,
+    vol. 2 (X-D), was reached and gives neither a dimension (§18.3 item 6b).
+- **Answered by the owner** (X-6, X-7; §18.1 items 6 and 7):
+  - **her default guns are her class's of 1759, 18 eight-pounders**, nine a side, one at every
+    port ("cazador 1759"), was the Regulation's 14 four-pounders, kept as a fit (§7.1);
+  - **nine gunports a side**, 2.35 m apart over *Liebre*'s run, **with a smaller sweep port between
+    each pair**; *Liebre*'s twelve read as both kinds, open to a sharp Simancas copy (§7.2).
 
 **Revised 2026-11-19 on Winfield's passages sent by the owner, and the owner's answers of that
 day.** The xebecs after 1750 (Winfield et al. 2023, pp. 1141-1158), the complements of 1788 (p.
@@ -178,7 +181,7 @@ option of her fits by a key of the ship's own; the King's xebec of the 1752 Regu
 | 7 | **A second suit of small lateens**, unbent, each `in_place_of` its lateen (package 75's bending rule), in "storm canvas"; no reef band on the large lateens; the square sails for running booked | Falconer, Fincham, Steel; she changes sails rather than reefing (Xeb §3.5); the rule runs today (Xeb §9 item 7) |
 | 8 | **She tacks and wears as other vessels do** (the owner's answer to question 3, 2026-11-18). Each yard is changed round its mast, the column shrouds shifted, in stays once her head is through the wind or in the wear at the wind aft, by the order's clause or her practice ("shift" in both by default); or it is left, the lateen on the bad hand until shifted. Her mizen lateen is eased as she pays off from a tack, since she carries no head sail. The change is the plan's A1a to A1c, with A1d (taken aback and on the bad hand, built by the owner's decision of 2026-11-18), designed once for the three lateen hulls | The owner (Dec 3, Part F); "pour virer de bord", either way (Lescallier p. 378; Steel; Fincham p. 60); no text read says a xebec tacked or that she never did (Xeb §3.4), and James's armed xebec of 1811 "tacked" (B; GA §2.3); the mizen "to keep them better to the wind" (Steel I p. 237). Question 2, answered |
 | 9 | **Her sweeps an option of the fit** (the brief), each fit saying whether she carries them and how many; their law's figures a key of the ship's own, `sweeps:`, never package 82's `oars:` (which makes a hull a boat: Xeb §9 item 8); package 82's oar law reused; her own orders, her own hands, sail and sweep together allowed | the brief; Xeb §4; the engine note §5; the owner's question (§18, 3) |
-| 10 | Fits: **"regulation 1752"** the default (14 × 4-pdr, 20 pedreros); **"africa 1799"**; **"regency 1815"** (18 guns); **"privateer"**; the trader's file **"unarmed"** with an armed merchant fit | Xeb §§2.1, 2.3, 5 |
+| 10 | Fits: **"cazador 1759"** the default since 2026-12-05 (X-6: 18 × 8-pdr, 14 pedreros), was **"regulation 1752"** (14 × 4-pdr, 20 pedreros), kept as a fit; **"africa 1799"**; **"regency 1815"** (18 guns); **"privateer"**; the trader's file **"unarmed"** with an armed merchant fit | Xeb §§2.1, 2.3, 5 |
 | 11 | Roles: the King's xebec `kings-ship`, `cruiser`, `commodore`; the regency's `corsair`, a new captain's file on package 116's road; the privateer `privateer`; the trader `merchant` | §9; `Design-SlaveryAndSuppression.md` §8 |
 | 12 | Company **113** in the King's file (*África*'s 75 seamen and 38 soldiers), **18** in the trader's (JUDGEMENT); the regency's 150 and the privateer's 59 recorded as departures until the ship's configuration gives a number | Xeb §6; the coasting cutter's road |
 | 13 | Steered by **a wheel** (JUDGEMENT, the brig-sloop's of her size), so that package 116's wheel and its repair stand unchanged; Winfield asked, and a tiller, if the book shows one, takes the engine note's helm key (its §10) | §12 |
@@ -311,8 +314,8 @@ agreeing:
 (*Gitano*, 27.43 × 6.71 m, 4.1 beams long, *Liebre*'s proportion within 3%). The *Cazador* class
 carried 16 eight-pounders and 14 pedreros as built and 18 eight-pounders by 1759 (book, Winfield
 pp. 1141-1158, by Lie §0): inside the small class of 14 to 22 guns (X-5), her eslora *Gavilán*'s,
-her beam broader than every row of 14 to 22 guns (Lie §8). Her fits (§7.1) keep the Regulation's
-until the owner answers §18.1 item 6. **The slide's limits**: a pixel is 8 cm of her, so lines
+her beam broader than every row of 14 to 22 guns (Lie §8). Her default fit is her class's 18
+eight-pounders of 1759, by the owner's X-6 (§7.1). **The slide's limits**: a pixel is 8 cm of her, so lines
 stand to ±3 to 4 cm and the ends of lengths to ±25 to 50 cm (Lie §0); a sharp copy from Simancas
 would read her table, her ports and her stern's post (Lie §10).
 
@@ -406,8 +409,9 @@ Distinct from every hull of the eighteen files (§5.0 principle 1). **Revised 20
 - **a stern raked about 29°** from the upright (measured on its drawn line), no quarter gallery.
 - **nine gunports a side**, sills about 1.5 m above the water, with a small **sweep port** between
   each pair (Willaumez; drawn by the viewer, §11). Neither plan draws a separate row of sweep ports.
-  *Liebre*'s twelve small ports a side are not identified (Lie §5.3); the count is the owner's
-  question (§18.1 item 7).
+  *Liebre*'s twelve small ports a side are not identified (Lie §5.3). The owner kept nine gunports
+  with the sweep ports between and reads the twelve as both kinds (X-7); a sharp Simancas copy may
+  settle them later.
 - no channels for the fore and main (column shrouds to eyebolts on the gunwale), a channel for the
   mizen (Lescallier p. 398).
 - **no figurehead**: *Liebre*'s stem head is a post with a knob, her beak beyond it (read).
@@ -707,8 +711,9 @@ a few more, then nothing (Forfait p. 126); a xebec "having more sweeps and more 
 brig at hers (James III p. 149). **2026-12-05, the two plans** (Lie §5.3, §7; Pg §5.4): neither
 draws a separate row of sweep ports. *Liebre* draws a round port in her section's bulwark
 (*judgement*: an oar port) and a round port aft, and her twelve small square ports a side are not
-identified: gunports drawn small, oar ports, or both. The owner kept the sweep ports (X-3), so the
-figures below stand on Willaumez, and their count against *Liebre*'s twelve is §18.1 item 7.
+identified: gunports drawn small, oar ports, or both. The owner kept the sweep ports (X-3) and
+their count, a smaller sweep port between each pair of the nine gunports, *Liebre*'s twelve read as
+both kinds (X-7). So the figures below stand on Willaumez.
 
 **Her figures** (JUDGEMENT throughout, until Winfield's entries give her *remos*). **2026-11-19:**
 the xebecs' entries give no oars (VR-Sp §13); the only oars in the passages are the místico
@@ -763,7 +768,8 @@ sweeps:              # package 90 (the xebec's design §6): a ship's own sweeps;
 
 | Fit | Guns | Source | Note |
 |---|---|---|---|
-| **"regulation 1752"** (the default) | 14 × 4-pdr long guns, broadside, 7 a side, at the seven ports of nine nearest midships; 20 × 2-pdr pedreros (swivels) on the rail, 10 a side | Winfield pp. 1134 to 1136 (B), the Regulation of 5 August 1752 | the foremost and the aftermost port of each side empty (JUDGEMENT: the weight amidships) |
+| **"cazador 1759"** (the default since 2026-12-05, X-6) | 18 × 8-pdr long guns (the Armada's iron), broadside, 9 a side, a gun at every port; 14 pedreros on the rail, 7 a side | Winfield pp. 1141-1158 (B), the *Cazador* class by 1759 (by Lie §0); the owner's X-6, "18 eight-pounders (Recommended)" | the pedreros' 14 are the class's as built in 1750 (JUDGEMENT for 1759: the book gives none then); the 8's weight to be read (below) |
+| **"regulation 1752"** (the default until 2026-12-05, kept as a fit) | 14 × 4-pdr long guns, broadside, 7 a side, at the seven ports of nine nearest midships; 20 × 2-pdr pedreros (swivels) on the rail, 10 a side | Winfield pp. 1134 to 1136 (B), the Regulation of 5 August 1752 | the foremost and the aftermost port of each side empty (JUDGEMENT: the weight amidships) |
 | "regulation 1752, of 18" | 18 × 6-pdr, 9 a side, a gun at every port; 30 pedreros | the same | the Regulation's xebec of 18, *Minorca*'s own count, and *Liebre*'s class's count by 1759 |
 | **"africa 1799"** | 14 long Spanish 4-pdr, 4 brass 4-pdr swivels | James II p. 365 (B) | |
 | **"regency 1815"** | 18 guns, 9 a side (6-pdrs, JUDGEMENT: the Regulation's 18 the nearest sourced pounder), swivels JUDGEMENT | *Niles* VIII p. 280 (B) | "taken from the Portuguese, ten years old": her guns not given |
@@ -772,8 +778,9 @@ sweeps:              # package 90 (the xebec's design §6): a ship's own sweeps;
 
 **Her own class's guns, recorded 2026-12-05** (book: Winfield pp. 1141-1158, by Lie §0): the
 *Cazador* class, whose hull she now is, carried **16 eight-pounders and 14 pedreros as built
-(1750), and 18 eight-pounders by 1759**. No fit of hers carries them yet. Whether they become a fit,
-or her default, is the owner's question (§18.1 item 6). The Armada's iron eight-pounder has its
+(1750), and 18 eight-pounders by 1759**. **By the owner's X-6 the 1759 guns are her default**, the
+fit "cazador 1759" above; the 1750 count of 16 is recorded, not filed. The Armada's iron
+eight-pounder has its
 weight in the treatises the polacre's step 1 opened (Ibáñez and Barela 1770, p. 133, the iron
 ordinance of 1728; Ciscar 1830, pp. 43-46), not taken out there (`ships-design/pages-polacre.md` §7.1, which read
 the bronze series). Until it is read, the gun is filed at the nearest weight in Adye's tables with the weight
@@ -785,7 +792,8 @@ listed (package 81's item 4).
    **§3.4's points**, measured on *Liebre*.
 2. `ports_m.upper`: nine triples [x, sill, half-breadth] a side. **Revised 2026-12-05**: no longer
    *Minorca*'s sheet (Pg §6.2, DC row 16). They are **nine ports evenly over *Liebre*'s drawn run of
-   ports** (x −8.88 to +9.89, 2.35 m apart), JUDGEMENT on the count (§18.1 item 7). Their sills
+   ports** (x −8.88 to +9.89, 2.35 m apart), the count by the owner's X-7 ("Nine gunports + sweeps
+   (Recommended)"), with a smaller sweep port between each pair (§6, §11 item 5). Their sills
    follow *Liebre*'s drawn sills at each x (measured, Lie §5.3), as X-4 has them, about 1.5 m above
    the water. Their half-breadths are §3.4's greatest breadths at each x (JUDGEMENT: the sills lie
    at the top of her greatest breadth):
@@ -809,11 +817,14 @@ listed (package 81's item 4).
    *Minorca*'s measured 6-pounder ports (Pg §5.4), JUDGEMENT for her 4- to 8-pounders. *Liebre*'s
    drawn ports, about 0.4 m square, are too small for her class's eight-pounders and not
    identified (Lie §5.3).
-4. Every gun's `kind` (`long gun`, `swivel`), `pounder` (4, 6, 2: **the nominal Spanish pounder**, the
+4. Every gun's `kind` (`long gun`, `swivel`), `pounder` (8, 4, 6, 2: **the nominal Spanish pounder**, the
    *libra*; a note says so and gives Winfield's pair of libras and English pounds where the book gives one:
    for the lead, §18.3), `place` (`broadside`; the pedreros `rail`), `side`, `x_m`, `weight_cwt`
    (Adye's British pattern of the nominal pounder, no Spanish weight being found: Xeb §5, so the
-   checker lists nothing), `deck: upper` for the broadside guns.
+   checker lists nothing), `deck: upper` for the broadside guns. **2026-12-05:** the default's 8 has
+   no British pattern in Adye's tables (the British run 6 and 9). Until the Spanish iron 8's weight
+   is read (§7.1), it is filed at the nearest weight there and the weight is listed (package 81's
+   item 4).
 5. `python tools/check_viewer_guns.py data/ships/xebec.yaml` clean, and the test.
 
 **Chase guns**: none (no source read gives a xebec's; Xeb §5). **Closed or hanging ports**: the
@@ -824,7 +835,9 @@ listed (package 81's item 4).
 By package 70's shape: the gun crews by the new ships' rule (Falconer's numbers for the gun's size,
 D31 (c)); the pedreros one man each; the magazine a cruiser's for the King's fits and a trader's
 (`MERCHANT_ROUNDS`) for the armed merchant; the quarter bill on one deck, the soldiers at small arms
-and the sweeps (§6).
+and the sweeps (§6). **2026-12-05:** her default now works nine 8-pounders a side (X-6), heavier
+than the four-pounders the bill was first drawn for. The builder checks her 113 against their crews
+by the rule and says any shortfall in the note as a departure (JUDGEMENT).
 
 ## 8. The company and her watches
 
@@ -883,7 +896,7 @@ The regency's cruiser's people are not named but her rais, and the rais by a sou
 
 | Row | File | Fit | Roles | Who sails her |
 |---|---|---|---|---|
-| `xebec` | `xebec.yaml` | regulation 1752 | `kings-ship`, `cruiser`, `commodore` | Spain's navy: the coastguard against the Barbary corsairs and the British cruisers, the escort of the coasting convoys (James III p. 135, Oropesa) |
+| `xebec` | `xebec.yaml` | cazador 1759 (X-6; was regulation 1752) | `kings-ship`, `cruiser`, `commodore` | Spain's navy: the coastguard against the Barbary corsairs and the British cruisers, the escort of the coasting convoys (James III p. 135, Oropesa) |
 | `regency xebec` | `xebec.yaml` | regency 1815 | `corsair` | Algiers (and Tunis, Tripoli by the scenario), under the regency's flag; the dated windows and the wars of `Design-SlaveryAndSuppression.md` §7.1 |
 | `privateer xebec` | `xebec.yaml` | privateer | `privateer` | Barcelona's (the *César*), France's (the *Espérance*), an American's (the *Ultor*) |
 | `merchant xebec` | `merchant-xebec.yaml` | unarmed | `merchant` | the coasting trade of Catalonia, the Balearics, Genoa and Malta |
@@ -961,7 +974,8 @@ glass):
    with balusters, its rail rising aft; the stern raked about 29°.
 5. **Nine gunports a side** by package 81's rule, and **the sweep ports** between them: a new drawn
    feature (a key `sweep_ports_m` of x's, or the sweeps' number spread between the ports by rule:
-   the viewer's next owner's, for the lead). The count against *Liebre*'s twelve is §18.1 item 7.
+   the viewer's next owner's, for the lead). The count is the owner's X-7: a sweep port between each
+   pair of the nine gunports (§18.1 item 7).
 6. **The sweeps out**, as lines from the sweep ports to the water, while `sweeps.out` is served.
 7. **The small lateens** on the same yards when bent.
 8. Nothing of the deck's camber or gratings (below the rail; §5.0 principle 2).
@@ -1094,7 +1108,9 @@ gives a xebec's.
    every port, her broadside 72 Spanish pounds of shot, about two and a half times the default's.
    *Or*: the Regulation's 14 four-pounders stay her default and her class's 8s are a fit; the player
    sees seven light guns a side, the foremost and aftermost ports empty, a broadside of 28 pounds.
-   The 8's weight is to be read either way (§7.1).
+   The 8's weight is to be read either way (§7.1). *Answered 2026-12-05 as picked* (X-6, "18
+   eight-pounders (Recommended)"): her class's guns of 1759 her default, the 14 four-pounders kept
+   as a fit, the Spanish iron 8's weight still to be read (§7.1, §7.2 item 4).
 7. **Added 2026-12-05. How many ports a side?** *Liebre* draws twelve small square ports a side
    (Lie §5.3), not identified: gunports drawn small, oar ports, or both. The design has nine gunports
    a side with sweep ports between them (X-3; §7.2). *My pick: nine gunports a side, the sweep ports
@@ -1102,7 +1118,10 @@ gives a xebec's.
    kinds. A player would see nine gun-ports and eight smaller sweep ports in a row along her side,
    the guns spaced 2.35 m apart. *Or*: twelve gunports a side, as she is drawn, the sweeps pulled
    through them or over the rail; the player sees a closer row of twelve, and a fit of 18 leaves three
-   empty a side. Nothing else moves either way; the count is drawn and counted only.
+   empty a side. Nothing else moves either way; the count is drawn and counted only. *Answered
+   2026-12-05 as picked* (X-7, "Nine gunports + sweeps (Recommended)"): nine gunports a side 2.35 m
+   apart over *Liebre*'s run, a smaller sweep port between each pair; a sharp Simancas copy may
+   settle the twelve later (§7.2).
 
 ### 18.2 Winfield's passages to ask for (by title and class)
 
@@ -1150,12 +1169,17 @@ research or judgement.
 6b. **Added 2026-12-05: *Le Requin* and the *Indiscret* class** (X-R, X-R2, X-D). The owner named the
    French chébec as a reference for her dimensions and her class as an avenue for plans, and asked
    that Llinares' thesis, vol. 2 (1994, HAL halshs-00699191v1, open access), be downloaded and kept
-   outside the repository. Not done here: this pass is documents only. The figures given in the
+   outside the repository. **Reached** by the coordinating session (vol. 2, 222 pp., kept outside
+   the tree) and **it gives no new dimension**: *Le Requin* is listed with no figures in its aviso
+   table (p. 283); the *Caméléon*'s 1751 row is garbled in the scan's text layer; and it names
+   Ozanne's drawing of a 12-gun corvette and a 14-gun chébec (Musée de la Marine J718, 1765-70),
+   for the eye only. *Le Requin*'s and the *Indiscret* class's figures are left to another source.
+   The figures given in the
    ruling (about 114 to 115 pieds long, 25 to 26 broad, 8 of draught: 37.0-37.4 by 8.1-8.4 m,
    2.6 m) are secondary and are not used yet. They make her about 4.4 to 4.6 beams long, near
    *Liebre*'s 4.0 and longer. Boudriot and Berti's monograph (Ancre 1987) is the firmer source, not in
-   hand. For the next step: read the thesis's pages on the Toulon chébecs and set *Le Requin*'s row
-   in §2.2 beside *Liebre*'s, by page.
+   hand. For the next step: that monograph or another source for *Le Requin*'s row in §2.2 beside
+   *Liebre*'s, by page.
 6c. **Added 2026-12-05: her deck at side against her drawn sills** (§2.1, §7.2 item 2). Line A on
    *Liebre* puts the deck at side 0.64 m above the water (judgement, the puntal fits it). The drawn
    sills stand 0.89 m above it, high for a carriage gun. The builder files A and the drawn sills and
