@@ -69,3 +69,33 @@ settees, which are drawn the same way (`lugCut`).
 - **New:** the spin from a single trim on a beam reach with the lateens on the bad hand. Whether
   her own file reaches it, or the engine's trim of a whole lateen on the bad hand, is for her
   builder to read before the owner rules on it.
+
+## The topsail over the tréou (the owner's second note)
+
+The owner set the tréou and asked whether the change to the topsail was intended. Then, verbatim
+(Part F, row T-v5):
+
+> "I like the idea of sheeting it to the treou yard, it may just need some adjustment of how the
+> drawing changes. You can get a picture with the topsail currently set alone to see the
+> difference, I think if the upper part of the sail did not become narrower, and the sheeting to
+> the yard was a bit less extreme, it might be right."
+
+Both pictures are the ship view's own drawing, set large, from larboard 101° from the bow, on the
+larboard tack:
+6. **The tréou set** (`pictures/6-topsail-over-the-treou-set.jpg`), 05:46. The topsail's head is
+   about half its yard. Its clews are at the tréou yard's arms, the sail a tall trapezoid.
+7. **The topsail alone** (`pictures/7-topsail-alone.jpg`), the tréou taken in. Head and foot are
+   0.9 of its yard (9.04 m of 10.05 m, measured on the drawing's paths), 6.2 m deep.
+
+**What the drawing does** (`squareCut` in `client/projection.js`):
+- **The clews:** with a standing yard below, it hangs the clews at `CLEW_SPREAD` (0.9) of that
+  yard, 12.0 m on the tréou's 13.32 m yard.
+- **The head:** it solves the head from the sail's area over the gap between the yards. That is
+  2 × 58 / 7.8 − 12.0, about 2.9 m, clamped to half her topsail yard, 5.2 m. So the head narrows
+  from 9.35 m to 5.2 m.
+- **Why her topsail alone:** she is cut loose-footed, 0.9 of her own yard, for flying with no
+  yard below (decision 8). She is the one square sail narrower than the standing yard below her,
+  with the coastguard's.
+
+**Sent to the viewer** with the good-hand mend, in the same hash, which her hash waits for: keep
+the head as cut when the tréou is set, and sheet the clews to the tréou yard less widely.
