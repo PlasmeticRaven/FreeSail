@@ -42280,6 +42280,54 @@ row. Clearing for action gives a boat's share no time when every boat tows aster
 towed boat hauled alongside is in the boat at the side. `SIZE_RANK` has the guarda-costa's row.
 No file of today's tows a boat.
 
+### The lead's nudge 159, items 6 and 7: her "all sail" in her design, and three figures of her generator grounded (2026-12-05)
+
+**Item 7: three figures with no source and no JUDGEMENT** (`tools/ships/tartane.py`):
+
+| Figure | Old | New |
+|---|---|---|
+| her gun's weight, `GUN_CWT` | 12½ cwt, the house's table, from memory (`gen_ships.LONG_GUN_CWT[4]`) | **12 cwt 1 qr (12.25)**: Adye 1804 p. 155, the 4-pounder of 6 ft, as read for the viewer's design (Design-ViewerAction.md), the nearest pattern in Adye's tables, as her design's checklist asks (Tar-D §7, item 4). JUDGEMENT: an English iron gun stands for Chapman's French one. The check: Falconer 1780, CANNON, the table of 1753 (OCR l. 4465-4583), 12 cwt 2 qr 13 lb |
+| her guns' crew, four to the pair | "Falconer's crew for a 4-pounder", no year or page; the figure by the house's rule (`gen_ships.gun_crew`) | four by `period.FALCONER_CREW[4]`: Falconer 1780, QUARTERS (OCR l. 14315-14340), "To a 4 ... 4". The house's rule gives the same four, so no crew moves |
+| `DESIGN_WIND`: `lateen` 45 kn, `treou` 22 kn | "a lateen as a lug (the lugger's)", said of both | each JUDGEMENT with its ground: the lateen yards as the lugger's lug yards and the house's gaff, 45 kn, the great yard kept aloft in a blow with the bouffette bent to it (Lescallier pp. 394-395); the tréou's yard as the cutter's square-sail yard, 22 kn, a fair-wind sail set flying, set before the wind (Lescallier p. 401). No figure moves |
+
+- **What moved:** `data/ships/coastguard-tartane.yaml` alone, by the generator:
+  - her eight 4-pounders' `weight_cwt`, 12.5 → 12.25;
+  - the guns' note;
+  - the complement's words (below).
+
+  The other twenty-one files are byte for byte. The trader carries no guns.
+- **The complement's words** said "three a gun for Chapman's eight 4-pounders (Falconer's crew for
+  a small gun, the bilander's rule, D31 (c))", but Falconer's three is a 3-pounder's. Now:
+  "Falconer 1780, QUARTERS, gives four to a 4-pounder in a ship manned to fight both sides at once,
+  a number that 'may be occasionally reduced'". Thirty-four stands, JUDGEMENT as before.
+- **What reads the weight:**
+  - the gunnery's share of a light gun's cycle (`combat/guns.py`, `combat/far.py`): 12.5 and 12.25
+    over 42 both fall under its floor of 0.65, so nothing moves;
+  - a gun struck by a shot is dismounted with a chance of 0.5 times the shot's pounds over the
+    gun's weight (`combat/hits.py`): for a 4-pound shot, 0.160 → 0.163;
+  - the prize court's guns at £4 the hundredweight (`world/prize_court.py`): £408 → £400, her
+    swivels' two hundredweight among them;
+  - the viewer draws her gun at Adye's 6-ft pattern, as before: the nearest pattern to 12.5 was
+    12¼ already.
+- **Measured, on 527fc3c:** the fast tests of the 44 files that range over every hull (§34.5's
+  list), with `tests/test_lee_ports.py` and `tests/test_check_viewer_guns.py`: 5,017 passed,
+  none failed. No pin moved.
+
+**Item 6: her design's "all sail".** Her design said "all sail" was plain sail and the tréou (its
+table of sails, §4.3, and §4.4). Her file has left the tréou out since the lead's nudge 90, for the
+tréou does not stand with the great lateen on her mast and is set by its own order in its place.
+The design now says so, old beside new. Two things were measured on a scratch copy of her file with
+the tréou added to the group:
+- `set all sail` reads the vocabulary's list (`set the plain sail` and the rest), not her group.
+  Its refusal with her plain sail set is word for word the same;
+- `set the all sail` reads her group: it took in her great lateen and set the tréou in its place.
+  That is against her design's T-8 and nudge 90.
+
+So the group stays as it is. The clause the lead asks for in the refusal ("the tréou is set by its
+own order, in the mainsail's place") belongs in the group's run (`freesail/orders/__init__.py`) or
+its list (`freesail/orders/storm.py`), keyed on `scripts.stands_apart`. My row names neither, so
+it is reported and not built.
+
 ## Package 90, a lateen hull casts her head where she will not pay off, the tow's words, the tréou through a belay, and a whole lateen's set and trim (the lead's nudges 104 to 108, 2026-11-28 and 29)
 
 **1. Filled away and not paying off by herself, a hull with a whole lateen set has her head cast by her watch** (`scripts._cast_if_she_luffs`, `tend_lateen_cast`, `leave_off_lateen_cast`; read from `watch_filled_away`, `Runner.step` and `Runner._begin`). The fill away itself is the trunk's again, every ship's, its lines at their own seconds.
