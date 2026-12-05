@@ -7556,11 +7556,11 @@ def test_a_whole_lateens_clew_under_its_slings_goes_out_with_its_sheet_on_the_go
         assert p == pytest.approx(want, abs=1e-6)
     held = _below_head(cut) * math.sin(sheet_rad)
     assert lee * (drawn[3][1] - sling[1]) == pytest.approx(held)  # out with its sheet
-    # the plane of the swung tack, throat and peak, its normal toward the clew's side
+    # the plane of the swung tack, throat and peak, its normal to leeward
     t, h, k = drawn[:3]
     up_head = [b - a for a, b in zip(t, h, strict=True)]
     n = _cross3(up_head, [b - a for a, b in zip(t, k, strict=True)])
-    if sum(ni * (ci - ti) for ni, ci, ti in zip(n, drawn[3], t, strict=True)) < 0.0:
+    if lee * n[1] < 0.0:
         n = [-ni for ni in n]
     size = math.hypot(*n)
     mast_foot = [got["mx"] + got["rake"] * (deck - sling[2]), 0.0, deck]
@@ -7570,7 +7570,7 @@ def test_a_whole_lateens_clew_under_its_slings_goes_out_with_its_sheet_on_the_go
         for p in (mast_foot, mast_top, drawn[3])
     ]
     assert side[0] == pytest.approx(side[1], abs=1e-9) and side[0] < 0.0  # beside it, to windward
-    assert side[2] > 0.0
+    assert side[2] > 0.0  # the clew to leeward of it
 
 
 @needs_node
@@ -7610,29 +7610,69 @@ def test_a_whole_lateens_clew_forward_of_its_mast_is_pressed_on_it_on_the_bad_ha
 
 
 @needs_node
+@pytest.mark.parametrize("state", [SailState.IN_THE_GEAR, SailState.LOOSED])
+@pytest.mark.parametrize("hand", ["good hand", "bad hand"])
+def test_a_whole_lateens_clew_is_held_by_its_sheet_only_while_its_cloth_stands_on_it(
+    tmp_path, hand, state
+):
+    """Package 90 (T-v4b, its reader's finding): its sheet holds a whole lateen's clew out to
+    leeward on the good hand, and its mast holds one forward of it on the bad, while its cloth
+    stands on its sheet; brailed up in its gear or loosed, the cloth hangs from its yard as cut, on
+    its swing, its clew where the swing puts it, and in its gear its festoons as deep as cut. The
+    probe's clew under its slings at 85 degrees on the good hand, and 1.2 m forward of them at 25
+    on the bad (the two cases above, set). At a76311a the sheet held the clew in every state: in its
+    gear on the good hand the probe's after festoon's clew 0.16, 0.39 and 0.51 m lower at 25, 45
+    and 85 degrees, the tartane's great lateen's 0.56 m at 0.56 rad and 1.26 at 1.3."""
+    tack = "starboard"
+    lee = _lee(tack)
+    good = hand == "good hand"
+    sheet_deg = 85.0 if good else 25.0
+    data = lateen_with_its_clew(
+        tack, 0.0 if good else 1.2, sheet_deg, state=state, side=None if good else tack
+    )
+    got = run_js(tmp_path, data, CLOTH_PIECES)
+    sail = next(s for s in data["graph"]["sails"] if s["id"] == LATEEN)
+    cut, deck = sail["corners_m"], data["graph"]["hull"]["deck_height_m"]
+    sling, a = got["sling"], math.radians(sheet_deg)
+    sx = cut[3][0] - (0.0 if good else 1.2)
+    clew = got["corners"][2]
+    if good:
+        want = _about_the_mast(cut[3], sx, deck, sling, got["rake"], -lee * a)
+        assert lee * (clew[1] - sling[1]) < _below_head(cut) * math.sin(a) - 1.0  # not held out
+    else:
+        x, z = cut[3]
+        want = [
+            sling[0] + (x - sx) * math.cos(a),
+            sling[1] - lee * (x - sx) * math.sin(a),
+            deck + z,
+        ]
+        mast = got["mx"] + got["rake"] * (deck + z - sling[2])
+        assert x > mast and abs(clew[0] - mast) > 0.1  # forward of its mast, not held on it
+    assert clew == pytest.approx(want, abs=1e-6)
+
+
+@needs_node
 @pytest.mark.parametrize("tack", ["starboard", "larboard"])
 def test_a_whole_lateen_is_brailed_and_furled_aloft_under_its_yard(tmp_path, tack):
     """V1 (Design-Ship-Tartane.md §5.4 item 7): a whole lateen's yard is never lowered, as a lug's
     is: in its gear the sail is brailed up under its yard aloft, its festoons straight down by the
     gear's share of its depth square to the yard, its sheet from the clew in the after festoon;
     furled, a bundle along its head aloft, no sheet drawn; the yard where it stands set. Before V1
-    it lay on deck with its yard in either, as a lowered lug."""
-    set_ = run_js(tmp_path, lateen_by_the_wind(tack), LATEEN_FIGURES)
+    it lay on deck with its yard in either, as a lowered lug. Its depth is its clew's below its head
+    as cut, which its swing keeps (T-v4b: the set clew stands out on its sheet, the brailed one
+    does not; at f5f37eb this case took the set clew's, then the same)."""
+    data = lateen_by_the_wind(tack)
+    set_ = run_js(tmp_path, data, LATEEN_FIGURES)
     gear = run_js(tmp_path, lateen_by_the_wind(tack, state=SailState.IN_THE_GEAR), LATEEN_FIGURES)
     furled = run_js(tmp_path, lateen_by_the_wind(tack, state=SailState.FURLED), LATEEN_FIGURES)
     for got in (gear, furled):
         assert got["car"] == pytest.approx(set_["car"])
         assert got["penne"] == pytest.approx(set_["penne"])
         assert got["hoist"] == 1 and not got["onDeck"]
-    throat, peak, clew = set_["corners"][0], set_["corners"][1], set_["corners"][2]
-    head = [b - a for a, b in zip(throat, peak, strict=True)]
-    cl = [b - a for a, b in zip(throat, clew, strict=True)]
-    cross = [
-        head[1] * cl[2] - head[2] * cl[1],
-        head[2] * cl[0] - head[0] * cl[2],
-        head[0] * cl[1] - head[1] * cl[0],
-    ]
-    deep = math.hypot(*cross) / math.hypot(*head)
+    throat, peak = set_["corners"][0], set_["corners"][1]
+    cut = next(s for s in data["graph"]["sails"] if s["id"] == LATEEN)["corners_m"]
+    (hx, hz), (cx, cz) = ([q[k] - cut[1][k] for k in (0, 1)] for q in (cut[2], cut[3]))
+    deep = abs(hx * cz - hz * cx) / math.hypot(hx, hz)
     hang = GEAR_DEPTH * deep
     for p in gear["path"]:
         assert _off_the_segment(p, throat, peak) <= hang * 1.6 + 1e-6
@@ -7682,6 +7722,44 @@ def test_the_frame_holds_the_whole_lateen_across_states(tmp_path, facing_deg):
             lateen_by_the_wind(tack, state=SailState.IN_THE_GEAR, side=tack)
         )
     _the_frame_holds_the_great_lateen(_great_lateen_in_the_frame(tmp_path, states, facing_deg))
+
+
+@needs_node
+def test_the_frame_reaches_about_the_whole_lateen_no_farther_than_it_goes(tmp_path):
+    """Package 90 (T-v4b, its reader's finding): the frame takes the whole lateen's reach about its
+    slings as far as it goes, its clew held out by its sheet swung any way, and no farther, so that
+    the view is not drawn smaller than it need be: within a mast's half-diameter and the last five
+    degrees of the swing of the farthest the probe's sail and yard are drawn from their slings, at
+    8 to 85 degrees on either tack and hand (10.42 m; its reach 10.66). At a76311a the clew's hold
+    was added to its swing's reach, not taken with it: 17.53 m; at f5f37eb, 9.41 against 9.24."""
+    body = """
+        const out = [];
+        Object.keys(d).forEach(k => {
+          const sk = P.buildSkeleton(d[k].graph, d[k].snap);
+          const y = sk.spars['main.lateen_yard'], at = y.pivot || y.centre;
+          let far = 0;
+          const ours = f => f.id === 'main.lateen' || f.id === 'main.lateen_yard';
+          sk.figures.filter(ours).forEach(f => {
+            (f.path ? P.flattenPath(f.path) : f.pts).forEach(p => {
+              far = Math.max(far, Math.hypot(p[0] - at[0], p[1] - at[1]));
+            });
+          });
+          out.push([y.reach, far]);
+        });
+        return out;
+    """
+    states = {
+        f"{tack}-{sheet}-{side}": lateen_by_the_wind(tack, sheet, side=side)
+        for tack in ("starboard", "larboard")
+        for sheet in (8.0, 25.0, 45.0, 65.0, 85.0)
+        for side in (None, tack)
+    }
+    got = run_js(tmp_path, states, body)
+    reach = {r for r, _far in got}
+    assert len(reach) == 1  # the frame's, whatever the state
+    far = max(f for _r, f in got)
+    beam = states["starboard-8.0-None"]["graph"]["hull"]["beam_m"]
+    assert far < reach.pop() < far + LUG_LEE_OF_BEAM * beam + 0.1
 
 
 def _great_lateen_in_the_frame(tmp_path, states: dict, facing_deg: float) -> dict:
@@ -8244,7 +8322,7 @@ def test_with_its_flying_sail_set_the_yard_below_takes_the_clews_within_its_arms
     share of the gap its own depth, its area over its head, falls short of; its sheets to the
     yard's arms, as every topsail's to the yard below. The fixture's topsail, 26 m2, is cut 3.75 m
     deep, deeper than the 3.5 m gap: its clews at its own breadth, 6.93 m apart; at 20 m2, cut
-    2.89 m deep, they come 0.17 of the way out, 7.23 m apart. As at de2e0da its head was solved
+    2.89 m deep, they come 0.18 of the way out, 7.23 m apart. As at de2e0da its head was solved
     from the area against clews at nine-tenths of the yard below's arms, 8.64 m apart: 6.22 m."""
     doc = smack_flying_doc()
     if area is not None:

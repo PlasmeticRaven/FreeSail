@@ -698,14 +698,22 @@
      *  On the good hand (`clearOfMast`) the cut swings whole about its mast's raked line through
      *  its slings, as a course cut at the mast does (`mastCut`), where it swung about the slings'
      *  upright, so that a raked mast passed through the cloth wherever that lay forward of the
-     *  upright below the slings (the mizen's, by 0.25 m at 0.56 rad; the engine's probe's 5.2
-     *  degrees, by 0.83 m at the deck at 1.3); about an upright mast the two swings are one. Its
-     *  clew stands out to leeward with its sheet, the cloth hinged on its yard: off its slings'
-     *  fore-and-aft plane by its distance below the head's line times the sine of the sheet's
-     *  angle (`belowHead`), where the swing leaves it short of that; its tack stays at the car.
-     *  On the bad hand, not aback, it is pressed on its mast, where its yard lies to windward:
-     *  a clew forward of its mast is held on the mast at its height, on the face its yard is on, as the great
-     *  lateen's and the mizen's, which are filed there, always were. Aback, as before.
+     *  upright below the slings (the mizen's outline, athwart the mast at its own place, 0.25 m to
+     *  windward of its line at 0.56 rad; the engine's probe's 5.2 degrees, the mast 0.83 m to the
+     *  lee of the cloth's plane at the deck at 1.3); about an upright mast the two swings are one.
+     *  While its cloth stands on its sheet (not brailed up in its gear, loosed or furled, when it
+     *  hangs from its yard as cut, on its swing) its clew stands out to leeward with its sheet on
+     *  the good hand, the cloth hinged on its yard: off its slings' fore-and-aft plane by its
+     *  distance below the head's line times the sine of the sheet's angle (`belowHead`), where the
+     *  swing leaves it short of that, its height and its place fore and aft as cut; its tack stays
+     *  at the car. On the bad hand, not aback, it is pressed on its mast, where its yard lies to
+     *  windward: a clew forward of its mast at its own height is held on the mast there, on the
+     *  face its yard is on (the bouffette's). One at or abaft it stands where the swing about the
+     *  slings' upright puts it, as before: the great lateen's, under its slings at its upright
+     *  main, lies on the mast; the mizen's, filed 1 mm abaft its raked mast's line at its height,
+     *  0.85 m forward of its slings, lies 0.45 m to windward of the mast's face at 0.56 rad, the
+     *  cloth standing off the raked mast below the slings, as the owner saw it ("The mizzen
+     *  appears correctly on both tacks"). Aback, as before.
      *  Returns {pts, sling, car, penne, peaked, along, normal, cloth, pivotMast, reach, heights},
      *  or null for any other sail. */
     function lateenCut(spec, mastAt, inPlane) {
@@ -759,28 +767,37 @@
         return add(base, mul(axis, d));
       }
       var pts = c.map(place);
-      if (clear) {
+      // its sheet holds its clew while its cloth stands on it: brailed up in its gear, loosed or
+      // furled, the cloth hangs from its yard as cut, on its swing
+      var sheeted = !inPlane && !GATHERED[dyn.state] && !FURLED_ISH[dyn.state];
+      if (clear && sheeted) {
         // its clew out to leeward with its sheet, as far as the cloth hinged on its yard holds it
         // off its slings' plane, where the swing leaves it short of that
         var held = belowHead(c[3]) * sa, off = sw * (pts[3][1] - ss * lugLee);
         if (held > off) pts[3][1] += sw * (held - off);
       }
       var clewX = M && M.xAt ? M.xAt(deck + c[3][1]) : null;
-      if (pressed && clewX !== null && c[3][0] > clewX) pts[3] = v(clewX, ss * lugLee, deck + c[3][1]);
+      if (pressed && sheeted && clewX !== null && c[3][0] > clewX) pts[3] = v(clewX, ss * lugLee, deck + c[3][1]);
       // its reach about its slings and the heights it reaches, swung any way on either hand: on
       // the good hand each point about its mast's raked line, which carries it up or down as far
-      // as it lies off that line times the rake's sine, its clew out by its distance below the
-      // head; on the bad hand a clew may lie on its mast
+      // as it lies off that line times the rake's sine; on the bad hand a clew may lie on its mast
       var reach = clewX === null ? 0 : Math.abs(clewX - mx);
       var heights = [deck + carQ[1], deck + penneQ[1], deck + c[0][1], deck + c[3][1]];
       var rake = Math.sqrt(Math.max(0, 1 - axis[2] * axis[2]));
-      [carQ, penneQ].concat(c).forEach(function (q, i) {
+      [carQ, penneQ].concat(c).forEach(function (q) {
         var r = v(q[0] - sx, 0, q[1] - sz);
         var par = dot(axis, r), off = len(sub(r, mul(axis, par)));
-        var out = i === 5 ? belowHead(q) : 0; // the clew's
-        reach = Math.max(reach, Math.abs(q[0] - sx) + out, Math.abs(par) * rake + off + out);
+        reach = Math.max(reach, Math.abs(q[0] - sx), Math.abs(par) * rake + off);
         if (rake > 1e-9) heights.push(deck + sz + par * axis[2] - off * rake, deck + sz + par * axis[2] + off * rake);
       });
+      // and its clew held out by its sheet on the good hand, as far as it goes at any sheet: swung
+      // about the raked line, its hold square to the cloth's fore-and-aft plane (by the degree)
+      var rc = v(c[3][0] - sx, 0, c[3][1] - sz), bh = belowHead(c[3]);
+      for (var deg = 0; deg <= 90; deg++) {
+        var cg = Math.cos((deg * Math.PI) / 180), sg = Math.sin((deg * Math.PI) / 180);
+        var pc = add(add(mul(rc, cg), mul(cross(axis, rc), sg)), mul(axis, dot(axis, rc) * (1 - cg)));
+        reach = Math.max(reach, Math.hypot(pc[0], Math.max(Math.abs(pc[1]), bh * sg)));
+      }
       var along = [-ca, sw * sa, 0];
       return {
         pts: pts,
