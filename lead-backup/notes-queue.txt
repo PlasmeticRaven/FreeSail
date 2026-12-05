@@ -515,3 +515,8 @@ The ships session: THE ENGINE's PART of the seven is pushed: 34989a29 on -served
 - Each truth fails with its mend out (item 1: 4 tests; 2: 2; 3: 3; 4: 6; 5: 9).
 - Seen, every ship's, not built: `heave to` waiting 900 s behind a trim's brace, said once (the trunk's rule for an order waiting behind another): note only.
 - The tartane has merged e0846949; her tip 2c3788d6. Faults to 71; next 72.
+
+== 2026-12-05 08:38 UTC ==
+THE TRUNK's PUSH CHECK 1680 (id 47491271874, on 7873ee11, the engine's four tests): ALL SIX GREEN, no re-run. Owner told. Nothing owed on it.
+133 tip cdccdf6b unmoved (04:12); pkg-90 e0846949; tartane 2c3788d6; served 957bb718: nothing reported. No weekly run yet.
+Check-in re-armed for ~09:29.
