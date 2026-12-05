@@ -594,3 +594,6 @@ The ships session, for my record (no reply needed): nudge 163 read and relayed; 
 
 == 2026-12-05 (see the clock line of this command) ==
 The ships session, for my record: THE ENGINE's PART IS IN claude/pkg-90 at 80e6d8fa (the engine's own merge with 133 = 15cc43b7; its tiers on 34989a29: fast 10,185 none failed; every_hull 1,379 passed; rest of slow 705 none failed; test_lateen_whole on 15cc43b7 632 passed; today's twenty byte for byte 014e6626 vs 15cc43b7 over 120 scenes; pace floors failing in its container on the base too: to be run on the owner's machine). THE TARTANE merges 80e6d8fa once, finishes 6, 7 and 34.3, runs her road and tiers, reports ONE hash: FIRST AT MY GATE. At her gate: my reader checks the twenty again and her orders on the tree holding 133.
+
+== 2026-12-05 13:02 UTC ==
+THE FIRST WEEKLY WINDOWS WHOLE SUITE (run 47513184952 on adb3ec70) ENDED RED: slow shards 0, 1, 3, 5 red by eleven tests (pinned long days differing on Windows: three captains' trials, the merchant passage + truths 77-79, the schooner on an intent, the schooner's passage), one clock test (mcp stand-by), test_harbour's maker (a ship file named by its whole path on Windows), pace red on a slow runner. Logs in $S/weekly/. NOT re-run (not clock tests alone). FAULT 77 written and pushed. NEXT FREE FAULT 78. Owner told. For step 3's launch prompt: fault 74 + fault 77.
