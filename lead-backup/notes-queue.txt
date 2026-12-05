@@ -538,3 +538,8 @@ BUILDER TOLD by trigger trig_01JNUMpTiFEq3SFKU27cvzVB (fired 09:23; I stamped it
 I READ section 0 whole, 2.7, 2.8, 2.9. The report is straight about what was measured where: 42 of 54 tied seed-days on the copy only -> reader B re-runs a sample on the staged tree.
 AT MERGE: carried faults from 0.9: items already carried (59 = item 18; 62 = item 20; 63 = item 40; 64 = item 47; 65 = item 50; 57/58...). New to carry from 72: item 53 (two Linuxes), 19 (the helm's two knots whatever the ship), 32 (the tie's cost), 37 (the counts do not see a line parted), 41, 42, 44 (a sail a mile off not sighted on a moonlit night), 45, 48, 49/51/52, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 36/38, 39, and section 1's 1-17: write as ONE carried entry pointing at the report's 0.9 with the heavier ones named.
 THEN: tell the owner the trunk is ready to play with the list; say before I play. Write Brief-Package134. Ask the owner on step 3.
+
+== 2026-12-05 09:32 UTC ==
+Brief-Package134.md WRITTEN and pushed (trunk d547d280, docs only): branch claude/pkg-134, truths 7-830 to 7-839, step 0 = the equation and its source before any line under freesail/physics; scope: cable's pull, anchor coming home, helm at take-up, the log in a weather tide, "Under way" aground. NOT launched: after 133 joins, on the owner's word (approved on Opus 3 Dec; I say when I launch, with the usage flag).
+At 133's merge the diff against the gated tree bff322f5 will show docs/dev/briefs/Brief-Package134.md and CarriedForward (fault 71) = my docs only. (Fault 71 was already in bc67a9e2, so only the brief.)
+Check-in armed for 10:21 (trig_01TUjfvRhyKz9Dn9AfQCNiSx). Waiting on readers A, B and cloud runs 222 / 1689.
