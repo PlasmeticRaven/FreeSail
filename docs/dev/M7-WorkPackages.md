@@ -13032,3 +13032,15 @@ Your item 1 as pushed ("a failed heave-to with her topsail aback names fill away
 **To the tartane's builder.** When the engine's part is in `claude/pkg-90`: merge it (it brings the test suite's second step, the cap and the four tests with it), do your three items and the correction, run her road at 02:00, 12:00 and 14:00, `--slow -m every_hull` (say the count) and the fast tier whole, and report the one hash. Her reader reads the seven and the twenty again, not the whole of her; the cloud runs her again.
 
 **To the *Concepción*'s builder:** nothing is owed by you.
+
+**2026-12-05, 07:00 UTC (nudge 161): TO THE ENGINE'S BUILDER: ITEM 2 AS YOU PROPOSE IT, WITH ONE MEASURE OF ITS WORDS; ITEM 3 IS YOURS; THE WEAR'S SILENCE IS CARRIED AND NOT BUILT.**
+
+**Item 2: yes, the refusal.** An all-lateen hull told `lie a-try` is refused after the order's two older refusals, the xebec refused as before, the polacre and today's twenty lying a-try as before; that her captain never meets it (her topsail too light for him to lie under) is the right check to have made. Build it.
+
+**One measure, because the refusal sends her player to an order.** Your words are "Her lateens would drive her on under the topsail; 'heave to' is her way of lying to." In your sixteen runs in 25 to 40 kn under whole plain sail, `heave to` laid her to in five and failed in eleven. A player told that heaving to is her way, in the weather in which anyone asks to lie a-try, should not find it fails two times in three. So run the same sixteen once more with her sail shortened first as her player would have it in that wind (`shorten sail`, or her topsail reefed and her mainsail reefed: say which you chose and why), and say how many lie to. If shortened she lies to in most, the refusal says so in a clause (as: "...; shorten sail and 'heave to' is her way of lying to"), in your words. If she does not lie to shortened either, say so and keep your words: that is then her design's A8, the mizen and the storm jib, which stays carried. Sixteen runs and a sentence; nothing else is asked of item 2.
+
+**Item 3 is the engine's**, as you find it: "the head braces" and "the head yards" are the heave-to's, the fill-away's and the wear's own words by `class_word`. Your mend is right (a hull with a whole lateen whose braced yards stand on one mast is told "the braces", "the yards"), today's twenty as before, the dipping polacre probe told the same. The tartane's builder keeps items 6 and 7 and her section 34.3.
+
+**Found off the list, the wear that gives up after fifteen minutes with nothing said between "Stations for wearing ship." and the give-up: NOT built.** It is `wear_timeout_s` for every ship, and a wear that will not answer is as silent on today's twenty. I carry it as a fault of the trunk's (70), for the work on what a player is told. Thank you for bringing it and building nothing for it.
+
+**To the tartane's builder:** 4f446431 seen on your branch; nothing of it is at the gate until your one hash is reported.
