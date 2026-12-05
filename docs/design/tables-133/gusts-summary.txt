@@ -1,0 +1,9 @@
+The suite 'gusts' the same way.
+48 runs on both; 48 the same to the line
+== rest-steer-south: 48 runs, 0 differ in these measures
+   runs with aback: trunk 1, build 1 (lines 1 / 1)
+   runs with lifting: trunk 4, build 4 (lines 4 / 4)
+   median steady: trunk 334 (48 runs), build 334 (48 runs)
+   median hove: trunk None (0 runs), build None (0 runs)
+   median lastset: trunk 920 (48 runs), build 920 (48 runs)
+   median way at the end: trunk +4.88, build +4.88; astern at the end: trunk 0, build 0

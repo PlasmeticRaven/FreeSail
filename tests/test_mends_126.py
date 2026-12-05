@@ -267,13 +267,13 @@ orders:
 """
 
 
-def _cruising(ship: str):
+def _cruising(ship: str, seconds: int = 600):
     path = Path(tempfile.mkdtemp()) / "cruise.yaml"
     path.write_text(CRUISE.format(ship=ship), encoding="utf-8")
     sf = load_scenario(str(path))
     w = make_scenario_world(sf)
     begin(w, sf)
-    w.run(600)
+    w.run(seconds)
     return w
 
 
@@ -368,7 +368,16 @@ def test_truth_7_777_none_where_she_has_no_spare_none_under_fire_and_none_with_h
     from freesail.combat.hits import damage_of
     from tests.test_damage_control import _hole
 
-    w = _cruising("brig")
+    # Seven minutes into her cruise for ten (package 133, carried fault 27 and the lead's ruling
+    # of 2026-12-04, the cruising brig its named exception): on the trunk the helm wore her at
+    # 300 s and her captain's `trim to the course` when she steadied, 551 s, left braces
+    # waiting for hands at 600 s, which is what this needs. Now the helm holds her course
+    # while her sail is making, she steadies full and by at 362 s, his trim's braces wait for
+    # hands from 363 s and are all in hand by 475 s (his jib's trim in hand at 477 s and done
+    # at 533 s), and at 600 s nothing waits. At 420 s the braces of her main yards and her fore
+    # royal yard wait for hands, as his did, with the trims of her fore topmast staysail and
+    # her jib.
+    w = _cruising("brig", 420)
     _carry_away(w, "main.topmast")
     cap, ship = w.captain, w.ship
 
@@ -652,11 +661,14 @@ def test_truth_7_777_d_a_spars_work_held_is_taken_up_only_when_nothing_has_wante
 
 
 def _wrecked_cruising(
-    spar: str = "main.topmast", keep_waiting: bool = False, ship_file: str = "brig"
+    spar: str = "main.topmast",
+    keep_waiting: bool = False,
+    ship_file: str = "brig",
+    seconds: int = 600,
 ):
     from freesail.world.captains import Perception
 
-    w = _cruising(ship_file)
+    w = _cruising(ship_file, seconds)
     _carry_away(w, spar)
     runner = w.ship.extra["evolutions"]
     if not keep_waiting:
@@ -697,9 +709,19 @@ def test_truth_7_777_e_no_spars_work_in_heavy_weather_unless_she_lies_to():
     w, cap, ship, runner, p = _wrecked_cruising()
     cap.trend = "steady"
     assert w.submit("clear away the wreck of the main topmast").kind == "order.accepted"
-    w.run(120)
+    # Package 133 (the lead's rulings of 2026-12-04, the cruising brig a named exception): the
+    # clearing was in hand two minutes after its order on the trunk, whose helm had worn her at
+    # five minutes and belayed her topgallants' setting for it. Now the helm holds her course
+    # while her sail is making, so the order finds the hands still at her main topgallant, on
+    # the mast the fixture has carried away: the clearing follows it and is begun 188 s after
+    # the order, when that setting fails. The held course is not given while the wreck is
+    # clearing (a setting that failed is not sail made, and the helm calls no hands from a
+    # wreck): she is not put about under it. Run on until the clearing is in hand, as the test
+    # needs it: 200 s for 120.
+    w.run(200)
     clearing = _clearing(w)
     assert clearing is not None and not clearing.paused and not clearing.waiting
+    assert not [e for e in w.log if e.kind in ("ship.tacked", "ship.wore") and e.tick > 600]
     n0 = len(w.log)
     cap._hold_spar_work_for_weather(dataclasses.replace(_perceive(w), wind_kn=line + 5.0))
     assert clearing.paused and ship.extra.get(SPAR_WORK_WEATHER_HELD)
@@ -732,7 +754,7 @@ def test_truth_7_777_e_no_spars_work_in_heavy_weather_unless_she_lies_to():
     w, cap, ship, runner, p = _wrecked_cruising()
     cap.trend = "steady"
     assert w.submit("clear away the wreck of the main topmast").kind == "order.accepted"
-    w.run(120)
+    w.run(200)  # 120 on the trunk: in hand when her main topgallant's setting fails, as above
     clearing = _clearing(w)
     assert clearing is not None and not clearing.paused and not clearing.waiting
     cap.state = "on passage"
@@ -775,7 +797,16 @@ def test_truth_7_777_f_all_hands_for_a_wreck_at_the_hour_in_settled_weather_and_
     from freesail.world.captains import WRECK_HANDS_UP_S
 
     assert WRECK_HANDS_UP_S == 3600
-    w, cap, ship, runner, p = _wrecked_cruising(keep_waiting=True)
+    # Seven minutes into her cruise for ten (package 133, carried fault 27 and the lead's ruling
+    # of 2026-12-04, the cruising brig its named exception): on the trunk the helm wore her at
+    # 300 s and her captain's `trim to the course` when she steadied, 551 s, left braces
+    # waiting for hands at 600 s, which is what this needs. Now the helm holds her course
+    # while her sail is making, she steadies full and by at 362 s, his trim's braces wait for
+    # hands from 363 s and are all in hand by 475 s (his jib's trim in hand at 477 s and done
+    # at 533 s), and at 600 s nothing waits. At 420 s the braces of her main yards and her fore
+    # royal yard wait for hands, as his did, with the trims of her fore topmast staysail and
+    # her jib.
+    w, cap, ship, runner, p = _wrecked_cruising(keep_waiting=True, seconds=420)
     assert any(i.waiting for i in runner.instances), "her trims wait for hands"
     cap.trend = "steady"
     line = float(cap._th("shorten_sail_kn", 30.0))
@@ -818,8 +849,24 @@ def test_truth_7_777_g_the_wreck_cleared_that_took_her_head_sails_a_head_sail_is
     set once, the order said with its reason, in settled weather (the reader's mutant N13, the
     head sail after the clearing dropped, survived)."""
     from freesail.ship.parts import SailState
+    from freesail.world.captains import Perception
 
-    w, cap, ship, runner, p = _wrecked_cruising("fore.topmast", ship_file="seventy-four")
+    # Package 133 (carried fault 27 and the lead's ruling of 2026-12-04): on the trunk the helm
+    # put her about at 301 s with her topsails going up, she missed stays at 368 s and at 600 s
+    # stood south again with 1.8 m/s of headway, under command. Now her yards are braced for
+    # the course as her plain sail is set, the helm holds her course till her sail is made (322
+    # s), she is put about then and tacked at 678 s: at 600 s she is in stays with 0.85 m/s on
+    # her, not under command, so that the head sail is not set (None). Her fore topmast carried
+    # away at 900 s instead (`_wrecked_cruising`'s own steps, five minutes on): under command
+    # from 700 s, 3.0 m/s of headway at 900 s and no work in hand, as she was at 600 s on the
+    # trunk.
+    w = _cruising("seventy-four")
+    w.run(300)
+    _carry_away(w, "fore.topmast")
+    cap, ship, runner = w.captain, w.ship, w.ship.extra["evolutions"]
+    runner.instances[:] = [i for i in runner.instances if not i.waiting]
+    p = Perception.read(w)
+    assert p.tick == 900 and cap._under_command(ship, p), (p.tick, ship.dyn.u)
     cap.trend = "steady"
     heads = list(ship.groups.get("headsails", []))
     from freesail.evolutions.scripts import gone_spar
@@ -998,10 +1045,11 @@ def test_truth_7_778_with_no_topsail_set_to_lie_a_try_under_she_heaves_to_in_the
 # -- the spar's work leaves her no worse off --------------------------------------------------
 
 
-def _three_hours_on(ship: str, spar: str, spar_work: bool, monkeypatch) -> dict:
+def _three_hours_on(ship: str, spar: str, spar_work: bool, monkeypatch, minutes: int = 180) -> dict:
     """Her way through the third hour after a spar carried away out of action, how often she
     was taken aback, and what the captain said, with his spar work or without it (the trunk's
-    captain, who left the spar as it fell)."""
+    captain, who left the spar as it fell). `minutes` is the run's length, three hours; her way
+    is read from the end of the second hour to the run's end."""
     from freesail.world import captains as C
 
     given: list[dict] = []
@@ -1029,7 +1077,7 @@ def _three_hours_on(ship: str, spar: str, spar_work: bool, monkeypatch) -> dict:
     _carry_away(w, spar)
     n0 = len(w.log)
     way: list[float] = []
-    for minute in range(180):
+    for minute in range(minutes):
         w.run(60)
         if minute >= 120:
             way.append(float(w.ship.dyn.u) * 1.943844)
@@ -1061,9 +1109,20 @@ def test_truth_7_779_her_spar_shifted_she_makes_no_less_way_and_is_no_more_often
     through the third hour, and is taken aback no more often, than the same ship with the
     same loss and no spar work; the sail that stood on the spar is bent again, set by him,
     and drawing; he gave no spar's order while she was in a manoeuvre, and every order of the
-    work (the wreck, the shift, the bend, the set) said why."""
-    on = _three_hours_on(ship, spar, True, monkeypatch)
-    off = _three_hours_on(ship, spar, False, monkeypatch)
+    work (the wreck, the shift, the bend, the set) said why.
+
+    The seventy-four's run is nine minutes longer, 189 minutes for 180, both with the spar's
+    work and without it; nothing else of the test is moved. Package 133, a named exception by
+    the lead's ruling of 2026-12-04: from rest the trunk's helm put her about at 301 s with no
+    way on her, she was twice aback and steadied on S at 745 s with her course astern of her;
+    now, her course held while her sail is making, she is put about at 322 s and steadies on
+    her course at 791 s. Her captain gives no spar's order with a manoeuvre in hand, so the
+    wreck's clearing is ordered at 780 s for 660, and he works by his minutes after it: each
+    step of the spar's work follows later, and her fore topsail is set at 11,664 s for 11,124,
+    540 s. The run ended at 11,400 s; it ends at 11,940 s, the margin kept (276 s)."""
+    minutes = 189 if ship == "seventy-four" else 180
+    on = _three_hours_on(ship, spar, True, monkeypatch, minutes)
+    off = _three_hours_on(ship, spar, False, monkeypatch, minutes)
     assert on["mean"] >= off["mean"], (on["mean"], off["mean"])
     assert on["least"] > 0.0, on["least"]  # never going astern in the third hour
     assert on["aback"] <= off["aback"], (on["aback"], off["aback"])
@@ -1294,26 +1353,6 @@ PASSAGE_DECLARED: dict[tuple[str, str, int], str] = {
         "trunk's captain, refused `lie a-try`, let her sail on: brought to where the trunk's "
         "captain was not (the lead's ruling of 2026-11-27, (a))"
     ),
-    ("frigate-36", "25", 7): (
-        "the wreck's sails lowered to the deck, its windage gone (the carried list, fault 22): "
-        "aback eleven times against eight in her wears; 4.65 nm against 4.23, 15 minutes astern "
-        "against 19"
-    ),
-    ("frigate-36", "20-38", 3): (
-        "the wreck's sails lowered to the deck, its windage gone (the carried list, fault 22) "
-        "before the rise, her jib kept on her at `shorten sail` (package 125's rule D): given "
-        "`lie a-try` at the trunk's tick, she lies a-try 654 s after it; 15.77 nm against "
-        "12.56, 12 minutes astern against 17"
-    ),
-    ("seventy-four", "25", 7): (
-        "the wreck's sails lowered to the deck, its windage gone (the carried list, fault 22): "
-        "117 minutes astern against the wreck cleared at once's 111 and the trunk's 96"
-    ),
-    ("seventy-four", "20-38", 3): (
-        "the wreck's sails lowered to the deck, its windage gone (the carried list, fault 22) "
-        "before the rise: 7.30 nm against the trunk's 8.58 and the wreck cleared at once's "
-        "11.17, 97 minutes astern as the latter's"
-    ),
     ("topsail-schooner", "12-heading", 11): (
         "the clearing in hand through her wear and her tack, the hands turned up for it at the "
         "hour: 21 minutes astern against 15, and 8.98 nm made good against 6.64"
@@ -1330,6 +1369,53 @@ PASSAGE_DECLARED: dict[tuple[str, str, int], str] = {
     ("seventy-four", "12-heading", 8): (
         "the wreck's sails lowered to the deck, its windage gone (the carried list, fault 22): "
         "144 minutes astern against 138, the wreck cleared at once's 143"
+    ),
+    # Package 133 (the lead's ruling of 2026-12-05): the set for the days as they are since the
+    # watch braces her yards for the course (carried fault 27). Four come inside and are gone
+    # from this table (the frigate in 25 kn at seed 7 and in 20 to 38 at seed 3; the
+    # seventy-four in 25 at seed 7 and in 20 to 38 at seed 3); the eight below fall outside. The
+    # helm's hold for her sail acts in none of the eight: they are other days. Three turn on a
+    # missed tack (the frigate with the wind heading her at seeds 3 and 9, the merchant brig);
+    # in the five others (the frigate, the brig and the seventy-four in the rise) no tack is
+    # missed by either captain, and the rise of the wind finds her at another minute of her
+    # work. Eighteen of 140 before, twenty-two now; the whole table, before beside since, is in
+    # docs/dev/TuningNotes.md ("Package 133"), and seed by seed in
+    # docs/design/tables-133/truth-7-779-b-cells.txt.
+    ("frigate-36", "20-38", 9): (
+        "no wear, no tack, and never aback in her first fifty-eight minutes; `shorten sail` for "
+        "the rise (3,180 s) finds her close-hauled: her jib down (3,264 s), three times aback "
+        "(3,502, 3,705 and 3,816 s) with sixty degrees and more of leeway, lying a-try at "
+        "4,969 s; 10.07 nm against 12.16, three times aback against once"
+    ),
+    ("frigate-36", "12-heading", 3): (
+        "put about at 2,821 s, the wreck's clearing belayed for it, she misses stays and is "
+        "twice aback, where the trunk's captain wears at 3,363 s: 4.67 nm against 6.31, 7 "
+        "minutes astern against 1, twice aback against never"
+    ),
+    ("frigate-36", "12-heading", 9): (
+        "both miss stays at about 2,890 s; she is worn at 5,246 s and tacked at 8,676 s where "
+        "the trunk's captain's is boxed off and stands on: 4.53 nm against 6.63"
+    ),
+    ("merchant-brig", "25", 3): (
+        "both miss stays at 3,992 s; with the wreck's clearing thrice belayed (for the deep-sea "
+        "lead at 5,409 s, for the bracing of her fore yard at 8,452 and 10,562 s) she is 45 "
+        "minutes astern against 22, and makes the better way, -1.04 nm against -4.64"
+    ),
+    ("brig", "20-38", 3): (
+        "12.59 nm against the trunk's captain's 17.05 and the wreck cleared at once's 14.84, "
+        "7 minutes astern against 14 and none"
+    ),
+    ("brig", "20-38", 7): (
+        "brought to 341 s after the trunk's captain (6,076 s against 5,735), who lies a-try "
+        "after thirty minutes astern: 11.06 nm against 4.19, never astern, never aback"
+    ),
+    ("brig", "20-38", 9): (
+        "brought to 412 s after the trunk's captain (6,099 s against 5,687), who lies a-try "
+        "after twenty-three minutes astern: 12.27 nm against 4.43, never astern, never aback"
+    ),
+    ("seventy-four", "20-38", 9): (
+        "11.21 nm against the trunk's captain's 14.27, 86 minutes astern against 24; the wreck "
+        "cleared at once is far the worse of the three, 3.22 nm and 134 minutes astern"
     ),
 }
 
@@ -1392,8 +1478,9 @@ def test_truth_7_779_b_her_spar_carried_away_she_does_no_worse_than_the_trunk_on
     outside are `PASSAGE_DECLARED`'s, exactly. "The trunk's captain" is the stand-in
     `_spar_passage` runs: the captain before package 126 on TODAY's tree, all else equal, and all
     else includes what came after him, package 125's rule D among it wherever D acts (the
-    frigate's in twenty rising to thirty-eight at seed 3 reads 12.34 nm on the trunk's tree
-    before D and 12.56 on today's; the lead's list of 2026-11-28, 09:35, (2)). The truth weighs
+    frigate's in twenty rising to thirty-eight at seed 3 read 12.34 nm on the trunk's tree
+    before D and 12.56 after it, and reads 12.67 since package 133; the lead's list of
+    2026-11-28, 09:35, (2)). The truth weighs
     package 126's captain against the one before it, not today's ship against the trunk's."""
     outside = {}
     for seed in PASSAGE_SEEDS:
@@ -1409,15 +1496,19 @@ def test_truth_7_779_b_the_stand_in_carries_rule_d_where_it_acts():
     """The lead's list of 2026-11-28, 09:35, (2): on a cell where package 125's rule D acts (the
     frigate in twenty knots rising to thirty-eight, seed 3: her jib kept at `shorten sail`), the
     stand-in for the trunk's captain is the captain before package 126 on today's tree, rule D
-    in it: 12.56 nm made good, 17 minutes astern, 5 times aback, brought to at 5291 s. On the
-    trunk's tree before D (e3d50aac) it read 12.34 nm, 17, 5, 5293 s. A change to the stand-in,
-    or to D's part in it, moves this."""
+    in it: 12.67 nm made good, 19 minutes astern, 5 times aback, brought to at 5295 s. On the
+    trunk's tree before D (e3d50aac) it read 12.34 nm, 17, 5, 5293 s; with D, before package
+    133, 12.56 nm, 17, 5, 5291 s. A change to the stand-in, or to D's part in it, moves this.
+
+    Package 133 (carried fault 27) moved it, re-measured: the stand-in sails today's ship,
+    whose watch braces her yards for the course as her sail is made, and the stand-in's day
+    moves with hers as every captain's does."""
     got = _spar_passage("frigate-36", "20-38", 3, "trunk")
     assert (round(got["made_good"], 2), got["astern"], got["aback"], got["brought_to"]) == (
-        12.56,
-        17,
+        12.67,  # 12.56 before package 133
+        19,  # 17
         5,
-        5291,
+        5295,  # 5291
     )
 
 

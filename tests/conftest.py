@@ -120,6 +120,29 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 133: the kept jib's two hours (a razee's and a brig's, a module's fixtures)
+        "test_handling_133.py::test_truth_7_815_a_kept_jibs_take_in_does_not_wait_behind_lie_a_try",
+        "test_handling_133.py::test_truth_7_816_a_kept_jibs_strain_line_does_not_advise_an_order_given",
+        "test_handling_133.py::test_truth_7_817_a_jib_in_the_gear_is_not_said_to_have_nothing_to_take_in",
+        # package 133: the merchant brig's hour from rest (6 to 7 s alone)
+        "test_handling_133.py::test_truth_7_820_the_braces_are_manned_before_the_next_sail_and_she_wears_for_her_course",
+        "test_handling_133.py::test_truth_7_820_a_trim_given_while_sail_is_making_keeps_its_turn_behind_the_sail_not_begun",
+        "test_handling_133.py::test_truth_7_821_a_wear_refused_at_its_turn_leaves_the_course_held_and_she_is_brought_to_it",
+        "test_handling_133.py::test_truth_7_825_heaving_to_stops_the_sail_not_yet_begun_that_she_does_not_lie_to_under",
+        # package 133: the sixty-four settled by the wind and followed twenty-five minutes after
+        # a missed tack (6 s with its module's fixture)
+        "test_handling_133.py::test_truth_7_821_b_a_tack_the_helm_gives_outright_that_misses_stays_is_left_as_it_was",
+        "test_handling_133.py::test_truth_7_821_b_after_a_hold_for_her_sail_the_helms_next_tack_that_misses_is_answered_too",
+        # package 133: the convoy's commodore to her missed tack, an hour and twenty minutes (39 s);
+        # the cruising brig held while her wreck is cleared, an hour (10 s)
+        "test_handling_133.py::test_truth_7_821_b_a_failed_tacks_line_names_the_tack_she_lies_on",
+        "test_handling_133.py::test_truth_7_820_b_a_course_held_for_her_sail_is_not_given_while_a_wreck_is_cleared",
+        # package 133: truth 7-340 on the convoy's day as it now sails, two runs of an hour
+        "test_known_truths.py::test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_is_recovered",
+        # package 133: the director's acts and the captain's samples, run to eight bells (two
+        # hours where it was one: the captain's only sample in the hour was for her sails
+        # lifting, which the watch's bracing for the course ends; 13 s where it was 8)
+        "test_director.py::test_the_directors_words_and_acts_reach_no_station_and_no_play_log_and_the_effects_do",
         # package 76 (item 8): the flags read by the lookout and the private signals in
         # succession, each a quarter of an hour sailed (7 to 13 s on four loaded cores)
         "test_flags.py::test_the_lookout_reads_the_pendant_and_the_broad_pendant_at_the_colours_range",
