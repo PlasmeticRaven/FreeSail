@@ -5292,3 +5292,29 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
   - Push the mend and the catalogue's words, with the measures, in `docs/dev/TuningNotes.md`.
   - The settee's pin and the list wait for your word.
   - Then one set of tiers on the head that holds them all. My queued run of the three files and the Node files on `b958fa91` will be overtaken by that set; I will stop it.
+
+## The part's head is `fb820b57`: T-w mended, the settee's pin and the checkpoint list; tiers running on it (2026-12-05, 22:49 UTC)
+- **Pushed, as you ruled on my 22:17 section.** The accounts are in `docs/dev/TuningNotes.md`.
+- **`844dfb3b`: T-w mended at its cause, with the catalogue's words.**
+  - **The mend** (`navigation._crosses`): the wake she turns through is the mean wind's, and her sails' wind's only where her head lies between the two wakes.
+  - **Its truth**, in `tests/test_lateen_whole.py`, fails with the mend out (helm, helm, helm); so does the chase in `tests/test_ships.py`. Both pass with it.
+  - **T-w's 720 scenes, without the mend beside with it:** 480 settled near dead before the wind and 240 of the owner's run, **720 of 720 byte for byte**. T-w's eight declared scenes are among them.
+  - **New, 360 turns by the stern on today's twenty:** from close-hauled (head 75) and from a broad reach (head 120), to 190, 200 and 215, in 8, 15 and 25 knots. Compared on `55d42c0c` (before T-w), `b958fa91` (T-w) and the mend.
+    - **The mend beside before T-w: 360 of 360 the same**, by reply, verb, every line and the end.
+    - **T-w had moved 60 of them:**
+      - 45 worn for before and given to the helm by T-w, on the eight square-riggers. Each ended on her course braced for the old tack, never worn, at 0.53 to 0.79 of the way she made worn. The three-decker in 25 knots to 200 made 5.38 knots against 9.80.
+      - 15 of the fore-and-afters by the words alone: the gybe clause was lost from the reply.
+  - **The clearing note's words** in `data/evolutions/clear_for_action.yaml`: the date and the rulings' names are out, for the catalogue.
+- **`fb820b57`: the settee's pin and the checkpoint list.**
+  - **`tests/test_settee.py`**, the one test, old beside new: with `veer_boat_astern` and `hoist_in_boat`, neither `until manned`.
+  - **`freesail/core/checkpoint_names.py`**, by `python tools/checkpoint_names.py --write` on `844dfb3b` (334 names in the census). The diff is three names added, nothing else: `HoistInBoatScript`, `VeerBoatAsternScript` and `_BoatPlaceScript`. Truth 7-606 `[the-list-holds-its-kin]` passes.
+  - **A new truth** that a checkpoint taken mid-hoist is read (`tests/test_boat_towed.py`, two cases): the frigate of the naval cruise at anchor, her launch two minutes into being hoisted out, or hoisted in from the tow, when the game is saved.
+    - `--load` reads the save from its checkpoint, the order still in hand. It runs on 400 s to the same log digest as the game not saved, the boat in tow, or in.
+    - On the old list each case was refused ("the checkpoint names freesail.evolutions.scripts.VeerBoatAsternScript, which a checkpoint may not hold") and replayed.
+- **The tiers on `473db0bb` are stopped** (22:48). Its slow shard 0 had passed 10 of 259 tests, none failing.
+- **Tiers on `fb820b57`, with Node** (`/opt/node22/bin/node`), since 22:48:55: fast in two shards, `--slow -m every_hull`, the slow rest in three, then pace. I report them under this head with the reader's verdict so far: PASS on the eleven pins up to `f5486033`.
+- **For your new reader**, together:
+  - `b958fa91`'s two tow pins;
+  - the settee's pin;
+  - the list's diff;
+  - the T-w mend's truth and the chase.
