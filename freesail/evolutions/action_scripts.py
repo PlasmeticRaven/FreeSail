@@ -145,9 +145,11 @@ class ClearForActionScript(_QuartersScript):
 
 
 # Clearing for action's boat, as `world.boats.clearing_tows` leaves her: hoisted out by it and
-# towing astern, or left on the booms with too much way or sea for it
+# towing astern, or left on the booms with sternway on the ship (the owner's B-8), or too much
+# way or sea for it
 _CLEARING_TOW_WORDS = {
     "towed": "{boat} hoisted out and towing astern on her painter",
+    "sternway": "{boat} left griped on the booms, the ship making sternway",
     "way": "{boat} left griped on the booms, too much way on her to hoist her out",
     "sea": "{boat} left griped on the booms, too much sea to hoist her out",
 }
@@ -158,12 +160,12 @@ def _boats_cleared_words(ship: Ship, hoisted: str = "") -> str:
     (Falconer 1780, 'Gripes': the lashings that secure the boats on deck at sea), or towing
     astern on their painters (a boat's `towed`, her place now), and the ship clear. `hoisted`,
     what clearing did with her boat (`world.boats.clearing_tows`; the owner's T-h, B-3 and B-4
-    of 2026-12-05): "towed", hoisted out by it and towing astern; "way" or "sea", left on the
-    booms and why; "" for nothing done, as before it. The others are griped fast on the booms,
-    where a shot may stave them (`combat.hits`): one boat stands for all, the largest. A ship
-    with no boats is clear. Her boat lost (swamped, cut adrift, or stove by a shot as she towed:
-    package 90, the lead's nudges 77 and 80) is said lost by her file's name, and not griped
-    fast nor towing."""
+    of 2026-12-05): "towed", hoisted out by it and towing astern; "sternway" (B-8), "way" or
+    "sea", left on the booms and why; "" for nothing done, as before it. The others are griped
+    fast on the booms, where a shot may stave them (`combat.hits`): one boat stands for all, the
+    largest. A ship with no boats is clear. Her boat lost (swamped, cut adrift, or stove by a
+    shot as she towed: package 90, the lead's nudges 77 and 80) is said lost by her file's name,
+    and not griped fast nor towing."""
     spec = getattr(ship, "spec", None)
     if getattr(spec, "oars", None) is not None:
         return "The boat is clear."  # a boat's own clearing: she carries no boats of her own

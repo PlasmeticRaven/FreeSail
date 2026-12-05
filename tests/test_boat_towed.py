@@ -1054,3 +1054,98 @@ def test_a_boat_stove_on_the_booms_is_not_hoisted_out_by_the_order_or_by_clearin
     said = [e.text for e in w.log.all()[n0:] if "the ship is clear" in e.text]
     assert said == ["The boats griped fast on the booms; the ship is clear."]
     assert not B.errands_boat(w.ship).towed and "boat_in_tow" not in w.ship.extra
+
+
+@pytest.mark.parametrize(
+    "order", ["veer the boat astern", "hoist out the boat", "tow the boat astern"]
+)
+def test_with_sternway_on_her_the_boat_is_not_hoisted_out_and_with_headway_she_is(tmp_path, order):
+    """The owner's B-8: a boat on her painter with the ship going astern rides up under her
+    counter, so with sternway on the ship the order is refused, in words. The bound is the half
+    knot at which her readings say she is making sternway (`B.STERNWAY_HOIST_OUT_KN`, the
+    readings' `READING_SPEED_FLOOR_KN`): with 1.5 knots astern she is refused; with 0.4, which
+    they call no way on, and with headway, she is hoisted out. The probe at anchor in Carrick
+    Road."""
+    from freesail import units
+    from freesail.api.readings import READING_SPEED_FLOOR_KN
+
+    assert B.STERNWAY_HOIST_OUT_KN == READING_SPEED_FLOOR_KN == 0.5
+    w = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path, towed=False))
+    w.ship.dyn.u = units.knots_to_ms(-1.5)
+    r = w.submit(order)
+    assert r.kind == "order.rejected"
+    assert r.text.split("): ", 1)[1] == (
+        "She is making 1.5 knots of sternway; the boat veered astern would ride up under her "
+        "counter; wait until she has headway."
+    )
+    assert not B.errands_boat(w.ship).towed
+    for knots in (-0.4, 1.0):
+        w = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path, towed=False))
+        w.ship.dyn.u = units.knots_to_ms(knots)
+        assert w.submit(order).kind == "order.accepted", knots
+
+
+def test_clearing_for_action_with_sternway_on_her_leaves_her_boat_on_the_booms_said_so():
+    """The owner's B-8, on the lugger hove to in 25 kn (today's twenty's scene, measured): she
+    makes 3.23 knots of sternway as her boats are cleared, and her boat, hoisted out and veered
+    astern at 20afc0a5, stays griped on the booms and the line says why. Her path is the one of
+    before the boat's build. Hove to with headway, the brig's launch is towed
+    (`test_clearing_for_action_tows_her_astern_up_to_her_towing_speed`)."""
+    said, w = _cleared("data/ships/lugger.yaml", 25.0, hove_to=True)
+    assert said == [
+        "The boat left griped on the booms, the ship making sternway; the ship is clear."
+    ]
+    assert not B.errands_boat(w.ship).towed and "boat_in_tow" not in w.ship.extra
+
+
+BOAT_SHIPS = [p for p in SHIP_FILES if load_ship(str(p)).spec.boats]
+
+
+@pytest.mark.parametrize("path", BOAT_SHIPS, ids=[p.stem for p in BOAT_SHIPS])
+def test_each_ships_boats_are_understood_by_their_own_names_in_both_orders(path):
+    """The owner's B-9: every form "the boat" takes in the two orders takes each of her boats'
+    own names as the game names them ("hoist out the launch", "hoist in the long-boat", "veer
+    the first cutter astern"): read as the order, never as `set`. At anchor in Carrick Road, a
+    minute more riding to her cable (brought up, the three-decker falls back on it with 1.3
+    knots of sternway, and B-8 holds her boat till she has none), her own boat (the largest,
+    `B.errands_boat`) by her name works as "the boat" does: hoisted in, she is aboard already;
+    hoisted out, the work begins. Another of hers is refused, the one that goes named; a boat
+    she does not carry is none of hers."""
+    from freesail.orders import grammar
+    from freesail.orders.vocabulary import load_vocabulary
+
+    vocab = load_vocabulary()
+    ship = load_ship(str(path))
+    for verb in ("veer the boat astern", "hoist in the boat"):
+        forms = [verb, *vocab.verbs[verb].synonyms]
+        forms = [f for f in forms if "the boat" in f]
+        assert len(forms) == {"veer the boat astern": 5, "hoist in the boat": 6}[verb]
+        for boat in ship.spec.boats:
+            for form in forms:
+                said = form.replace("the boat", boat.name)
+                assert grammar.parse(ship, said).verb == verb, said
+    mine = B.errands_boat(ship)
+    others = [b for b in ship.spec.boats if b is not mine]
+    w = at_anchor_in(CARRICK_ROAD, ship=str(path))
+    w.run(60)
+
+    def said(order):
+        r = w.submit(order)
+        assert r.kind == "order.rejected", (order, r.text)
+        return r.text.split("): ", 1)[1]
+
+    name = mine.name
+    assert (
+        said(f"hoist in {name}") == f"{name[:1].upper()}{name[1:]} is aboard, griped on the booms."
+    )
+    for other in others:
+        assert said(f"veer {other.name} astern") == (
+            f"{other.name[:1].upper()}{other.name[1:]} stays griped on the booms; {name} stands "
+            "for all her boats here."
+        )
+    if "gig" not in {b.kind for b in ship.spec.boats} | {b.name for b in ship.spec.boats}:
+        assert (
+            said("hoist out the gig")
+            == f"She carries no gig; {name} stands for all her boats here."
+        )
+    assert w.submit(f"hoist out {name}").kind == "order.accepted"

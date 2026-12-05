@@ -43260,3 +43260,50 @@ The engine's part of `docs/design/Design-Package90-Boat.md`, as the owner ruled 
 - `tests/test_boat_towed.py`, `test_no_committed_file_is_served_a_towed_boat_or_a_lateen_shifting`: no committed file was served `boats` → every one with a boat is served her one boat, not towed and "aboard"; the boats' own files none, as before.
 - `tests/test_held_work.py`: `SHIP_WORK_FILES` 24 → 26, the two new files naming their work. `SHIP_WORK_WORDS` and `STANDS` gain the two works; these are new entries, and no entry of before moves.
 - `tests/test_agents.py`, the library's contents: "113 evolutions" → "115 evolutions".
+
+## Package 90, the boat with sternway on the ship and by her own name (the owner's B-8 and B-9, the lead's nudge 171, 2026-12-05)
+
+**B-8, no hoist out with sternway.** A boat veered astern on her painter with the ship going astern rides up under her counter. So with sternway on the ship she stays griped on the booms, and the game says why.
+- **The bound** (`world.boats.STERNWAY_HOIST_OUT_KN`, `sternway_kn`): half a knot astern, the bound at which her own readings say "making sternway" (`physics.hull.WAY_ON_KN`, `api.readings.READING_SPEED_FLOOR_KN`). JUDGEMENT: the readings' own floor. A ship hove to with a few tenths of drift astern, which her readings call no way on, still veers her.
+- **The order:** `veer the boat astern` and each of its forms is refused: "She is making 1.5 knots of sternway; the launch veered astern would ride up under her counter; wait until she has headway." Begun later or taken up after lying held, it reads "Could not veer the launch astern: she is making …", as before.
+- **Clearing for action** leaves her griped on the booms and the line says so: "The launch left griped on the booms, the ship making sternway; the cutter and the jolly boat griped fast on the booms; the ship is clear." It does not wait for her headway, as it does not for her way (B-4). With headway, clearing and `veer the boat astern` tow her.
+- **A ship just brought up to her anchor** falls back on her cable for half a minute or so. Measured in Carrick Road (the tests' `at_anchor_in`): the three-decker makes 1.32 kn astern as she is brought up and 0.13 kn ahead a minute later; the sixty-four 0.51 astern, then ahead within 30 s. The order is refused for that half minute.
+- **A boat already in tow** when the ship gathers sternway is left in tow. B-8 rules the hoisting out, and her drag is already nothing with sternway on the ship.
+
+**Today's twenty, clearing for action, old beside new.** Old: the boat at `20afc0a5`. New: the same with B-8 and B-9. The same 120 scenes as the boat's section above.
+- **111 are byte for byte.**
+- **The 9 that move** are the nine with sternway as her boats were cleared, and only those. In each the boat now stays griped on the booms, said so, and her path is again the one from before the boat (`bc930ab8`), every 5 s snapshot and every other line.
+
+| Scene | Sternway as cleared | Her way at the end, 20afc0a5 → new (before the boat) |
+|---|---|---|
+| bilander, 8 kn, under sail | 0.91 kn | −1.082 → −1.082 (−1.082) |
+| bilander, 15 kn, under sail | 1.46 kn | −1.596 → −1.596 (−1.596) |
+| bilander, 25 kn, under sail | 1.05 kn | 0.179 → 0.180 (0.180) |
+| lugger, 8 kn, hove to | 0.74 kn | −0.738 → −0.738 (−0.738) |
+| lugger, 15 kn, hove to | 1.51 kn | −1.509 → −1.509 (−1.509) |
+| lugger, 25 kn, hove to | 3.23 kn | −3.226 → −3.226 (−3.226) |
+| privateer schooner, 25 kn, under sail | 2.33 kn | 7.487 → 7.669 (7.669) |
+| topsail schooner, 25 kn, under sail | 2.33 kn | 7.487 → 7.669 (7.669) |
+| smack, 15 kn, under sail | 1.14 kn | 5.417 → 5.630 (5.630) |
+
+- **The line's words in the nine**, old beside new: "The long-boat hoisted out and towing astern on her painter; the ship is clear." → "The long-boat left griped on the booms, the ship making sternway; the ship is clear." (the bilander). "The boat hoisted out and towing astern on her painter; the ship is clear." → "The boat left griped on the booms, the ship making sternway; the ship is clear." (the lugger, the smack). "The long-boat hoisted out and towing astern on her painter; the yawl griped fast on the booms; the ship is clear." → "The long-boat left griped on the booms, the ship making sternway; the yawl griped fast on the booms; the ship is clear." (the two schooners).
+- **The tow's warning goes with them.** The three scenes that gained "The boat towing too fast for her, sheering about astern on her painter and shipping water; shorten sail to ease her." at `20afc0a5` (the two schooners in 25 kn, the smack in 15 kn) were three of the nine. Not hoisted out, they say it no more.
+- **The counts against before the boat** (`bc930ab8`) are now: 46 do not move; 8 move in their words alone, too much way; 9 move in their words alone, sternway; 57 tow her astern, and in each her path moves by the boat's drag.
+
+**Today's twenty, every other order: byte for byte.** Nudge 160's 120 scenes with nudge 164's two orders, as in the boat's section above, old (`20afc0a5`) beside new: **120 of 120**, the served `boats` included.
+
+**B-9, her own name.** Every form "the boat" takes in the two orders takes her own name as well: "hoist out the launch", "hoist in the long-boat", "veer the yawl astern", "tow the cutter astern".
+- **The words** (`data/vocabulary.yaml`): each of the five forms of `veer the boat astern` and the six of `hoist in the boat`, with each name and kind a committed ship's boat is called by. These are `world.boats.BOAT_WORDS` (launch, long boat, yawl, cutter, jolly boat, gig, barge, pinnace) and the files' own names (punt, first cutter, second cutter, small cutter, second launch). That is 65 new forms of the one and 78 of the other. "Long-boat" is read as "long boat", the grammar's hyphen.
+- **The name read** (`orders.boat._boat_said`) and judged as `go to the launch` judges one (`world.boats.boat_named`: her name, her kind or her id):
+  - Her own boat, the one that stands for all (`errands_boat`), works as "the boat" does. By kind too: the bilander's long-boat is of the launch's kind, so "hoist out the launch" hoists her out; the cutter's boat is a yawl.
+  - Another of her boats is refused, the one that goes named: "The cutter stays griped on the booms; the launch stands for all her boats here." On the frigate "the cutter" is her first cutter, by kind, and is refused so.
+  - A boat she does not carry: "She carries no gig; the launch stands for all her boats here."
+  - A ship with no boat keeps the order's own refusal: "She carries no boat: the ship's file lists none."
+- **The grammar page** is generated from the vocabulary, and it lists each form: 105,976 characters → 109,525.
+- No reply of before moves: every form the game took before reads as it did (the other orders' 120 scenes above).
+
+### Pins moved, old beside new
+- None. The new truths, in `tests/test_boat_towed.py`:
+  - B-8: the order refused with 1.5 kn astern and accepted with 0.4 astern and 1.0 ahead, in each of three forms; and the lugger hove to in 25 kn cleared with her boat on the booms.
+  - B-9: every committed ship with a boat, every boat she carries, in every form of the two orders, read as the order; and at anchor, her own boat by her name works as "the boat" does, another of hers is refused, and a boat she does not carry is none of hers.
+  - Each fails with its mend out. The B-9 truth fails on all fifteen ships without the mend, and again with the new words alone and no name read.

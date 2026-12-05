@@ -36,6 +36,7 @@ from typing import Any
 from freesail import units
 from freesail.core.events import Severity
 from freesail.orders.errors import OrderError
+from freesail.physics.hull import WAY_ON_KN
 from freesail.physics.oars import FULL as FULL_STROKE
 from freesail.world.geo import distance_words
 
@@ -82,6 +83,12 @@ HOIST_OUT_OFF_M = 15.0
 # and a little, so that she rides clear of the ship's stern).
 HAUL_ALONGSIDE_WAY_MS = 3.0 * 0.514444
 TOWED_ASTERN_M = 12.0
+# A boat is hoisted out and veered astern unmanned with no sternway on the ship (the owner's B-8
+# of 2026-12-05): a boat on her painter with the ship going astern rides up under the counter.
+# The bound is the half knot at which the ship's own readings say she is making sternway
+# (`physics.hull.WAY_ON_KN`, `api.readings.STERNWAY_WORDS`), so that a ship hove to with a few
+# tenths of drift astern, which her readings call no way on, still veers her.
+STERNWAY_HOIST_OUT_KN = WAY_ON_KN
 # Within this of a port's shore (metres), the boat is at the quay (a cable: the shore's spot
 # is a point of the chart, and the boat takes the ground or lies off the steps; judgement).
 QUAY_M = 200.0
@@ -1201,18 +1208,32 @@ def _boat_gone(ship: Any, dealings: Any, stove: bool = True) -> tuple[Any, str]:
     return boat, ""
 
 
+def sternway_kn(ship: Any) -> float:
+    """Her sternway in knots where her readings say she is making sternway
+    (`STERNWAY_HOIST_OUT_KN` or more astern), else 0: no boat is hoisted out with it (B-8)."""
+    u = float(getattr(getattr(ship, "dyn", None), "u", 0.0) or 0.0)
+    astern = units.ms_to_knots(-u)
+    return astern if astern >= STERNWAY_HOIST_OUT_KN else 0.0
+
+
 def veer_astern_refused(world: Any, ship: Any, dealings: Any) -> str:
     """The words refusing `veer the boat astern` (the owner's B-4 to B-6 of 2026-12-05), or "",
     as a clause: the order's reply makes it a sentence, and the work's `on_fail` reads it after
     "Could not veer the boat astern:", as the house's refusals read. No boat, lost or away; in
-    tow already; more way on her than the boat may be towed at (`tow_limit_ms`); a sea she would
-    swamp in astern."""
+    tow already; sternway on her (`sternway_kn`, the owner's B-8); more way on her than the boat
+    may be towed at (`tow_limit_ms`); a sea she would swamp in astern."""
     boat, gone = _boat_gone(ship, dealings)
     if gone:
         return gone
     name = boat.name
     if getattr(boat, "towed", False):
         return f"{name} is towing astern on her painter already"
+    astern = sternway_kn(ship)
+    if astern:
+        return (
+            f"she is making {astern:.1f} knots of sternway; {name} veered astern would ride up "
+            "under her counter; wait until she has headway"
+        )
     way = abs(float(getattr(getattr(ship, "dyn", None), "u", 0.0) or 0.0))
     limit = tow_limit_ms(boat)
     if way > limit:
@@ -1274,9 +1295,9 @@ def clearing_tows(ship: Any) -> str:
     """Clearing for action's boats (the owner's T-h, B-3 and B-4 of 2026-12-05): the errands'
     boat on the booms is hoisted out and towed astern where her way and the sea allow, unmanned,
     in the boats share's own time (all hands at it). Returns what was done: "towed" (in tow from
-    now), "way" or "sea" (left griped on the booms, and why), or "" where nothing is hers to do
-    (no boat, lost, away, stove, in tow already, a boat's own hull, or a ship alone with no
-    World)."""
+    now), "sternway" (the owner's B-8), "way" or "sea" (left griped on the booms, and why), or ""
+    where nothing is hers to do (no boat, lost, away, stove, in tow already, a boat's own hull,
+    or a ship alone with no World)."""
     from freesail.evolutions.scripts import _world_of
 
     if not isinstance(getattr(ship, "extra", None), dict):
@@ -1290,6 +1311,8 @@ def clearing_tows(ship: Any) -> str:
         return ""
     if _boat_gone(ship, dealings)[1]:
         return ""  # lost, away or stove: griped on the booms, or gone, as before
+    if sternway_kn(ship):
+        return "sternway"
     way = abs(float(getattr(getattr(ship, "dyn", None), "u", 0.0) or 0.0))
     if way > tow_limit_ms(boat):
         return "way"

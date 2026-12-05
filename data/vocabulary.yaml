@@ -973,14 +973,68 @@ verbs:
   # `freesail/orders/boat.py`, `freesail/world/boats.py`): the ship's hands hoist her out and
   # veer her astern on her painter, unmanned, or haul her up alongside and hoist her in. One
   # boat stands for all, the largest. "Hoist out the boat" is the first (carried fault 69: it
-  # was read as `set`); `veer the boat` alone stays the cable's.
+  # was read as `set`); `veer the boat` alone stays the cable's. Each form takes the boat's own
+  # name as well (the owner's B-9 of 2026-12-05: "hoist out the launch", "hoist in the long
+  # boat", "veer the yawl astern"): every name and kind a committed ship's boat is called by
+  # (`world.boats.BOAT_WORDS` and the files' names). `orders.boat` reads the name said: her
+  # boat's works as "the boat" does, and another of hers is refused, naming the one that goes.
   veer the boat astern:
-    synonyms: [tow the boat astern, stream the boat astern, hoist out the boat, hoist the boat out]
+    synonyms: [tow the boat astern, stream the boat astern, hoist out the boat, hoist the boat out,
+               veer the launch astern, tow the launch astern, stream the launch astern,
+               hoist out the launch, hoist the launch out, veer the long boat astern,
+               tow the long boat astern, stream the long boat astern, hoist out the long boat,
+               hoist the long boat out, veer the yawl astern, tow the yawl astern,
+               stream the yawl astern, hoist out the yawl, hoist the yawl out,
+               veer the cutter astern, tow the cutter astern, stream the cutter astern,
+               hoist out the cutter, hoist the cutter out, veer the jolly boat astern,
+               tow the jolly boat astern, stream the jolly boat astern, hoist out the jolly boat,
+               hoist the jolly boat out, veer the gig astern, tow the gig astern,
+               stream the gig astern, hoist out the gig, hoist the gig out, veer the barge astern,
+               tow the barge astern, stream the barge astern, hoist out the barge,
+               hoist the barge out, veer the pinnace astern, tow the pinnace astern,
+               stream the pinnace astern, hoist out the pinnace, hoist the pinnace out,
+               veer the punt astern, tow the punt astern, stream the punt astern,
+               hoist out the punt, hoist the punt out, veer the first cutter astern,
+               tow the first cutter astern, stream the first cutter astern,
+               hoist out the first cutter, hoist the first cutter out,
+               veer the second cutter astern, tow the second cutter astern,
+               stream the second cutter astern, hoist out the second cutter,
+               hoist the second cutter out, veer the small cutter astern,
+               tow the small cutter astern, stream the small cutter astern,
+               hoist out the small cutter, hoist the small cutter out,
+               veer the second launch astern, tow the second launch astern,
+               stream the second launch astern, hoist out the second launch,
+               hoist the second launch out]
     object: boat
     level: 1
   hoist in the boat:
     synonyms: [hoist the boat in, hoist the boat aboard, haul the boat aboard, take the boat aboard,
-               get the boat in]
+               get the boat in, hoist in the launch, hoist the launch in, hoist the launch aboard,
+               haul the launch aboard, take the launch aboard, get the launch in,
+               hoist in the long boat, hoist the long boat in, hoist the long boat aboard,
+               haul the long boat aboard, take the long boat aboard, get the long boat in,
+               hoist in the yawl, hoist the yawl in, hoist the yawl aboard, haul the yawl aboard,
+               take the yawl aboard, get the yawl in, hoist in the cutter, hoist the cutter in,
+               hoist the cutter aboard, haul the cutter aboard, take the cutter aboard,
+               get the cutter in, hoist in the jolly boat, hoist the jolly boat in,
+               hoist the jolly boat aboard, haul the jolly boat aboard, take the jolly boat aboard,
+               get the jolly boat in, hoist in the gig, hoist the gig in, hoist the gig aboard,
+               haul the gig aboard, take the gig aboard, get the gig in, hoist in the barge,
+               hoist the barge in, hoist the barge aboard, haul the barge aboard,
+               take the barge aboard, get the barge in, hoist in the pinnace, hoist the pinnace in,
+               hoist the pinnace aboard, haul the pinnace aboard, take the pinnace aboard,
+               get the pinnace in, hoist in the punt, hoist the punt in, hoist the punt aboard,
+               haul the punt aboard, take the punt aboard, get the punt in,
+               hoist in the first cutter, hoist the first cutter in, hoist the first cutter aboard,
+               haul the first cutter aboard, take the first cutter aboard, get the first cutter in,
+               hoist in the second cutter, hoist the second cutter in,
+               hoist the second cutter aboard, haul the second cutter aboard,
+               take the second cutter aboard, get the second cutter in, hoist in the small cutter,
+               hoist the small cutter in, hoist the small cutter aboard,
+               haul the small cutter aboard, take the small cutter aboard, get the small cutter in,
+               hoist in the second launch, hoist the second launch in,
+               hoist the second launch aboard, haul the second launch aboard,
+               take the second launch aboard, get the second launch in]
     object: boat
     level: 1
   # The port (spec M5 §23; `freesail/orders/port.py`): the object `port` takes the words
