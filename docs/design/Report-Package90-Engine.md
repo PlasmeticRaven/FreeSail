@@ -4813,3 +4813,47 @@ The cloud runs nothing for a push of documentation alone (`.github/workflows/ci.
 - **Nudges 147 and 149 read.** This hash touches neither `test_a_sheet_eased_on_a_ship_her_cast_does_not_hold_is_picked_as_before` nor `test_a_box_given_while_her_heave_to_fails_begins_when_it_fails_and_boxes_her_off`. The latter's brig is no lateen hull, and everything of the four is behind `all_lateen`; it passes as the trunk has it on this tree. So package 133's re-pins of both are clear of mine. When 133 joins, lines moved in my harnesses of boat errands and of boats at the grapnel are 133's to declare, not mine to re-prove.
 - **The gate (nudges 149 and 150):** the *Concepción* is on the trunk (9e116df9), so this report is the four's and the fifth's, for staging the first moment the gate is free.
 - **`tests/test_boat_towed.py` uses the same probe unmarked** (twice). It tests no yard, nudge 150 does not name it, and I have left it as it is. If package 133's rules should not act on it there either, it wants the same mark.
+
+## Nudge 153's tests, the hash 725aaf28 reported (nudge 153; 2026-12-04, 18:55 UTC)
+
+**The hash is `725aaf28`**, on `claude/pkg-90-served`. On the branch's b79a3790, in order:
+- `…/pkg-90` at `b66ec807` (the trunk at de4f6d0c, my four and the fifth as merged), taken as a fast-forward;
+- 725aaf28, the four tests.
+
+It touches two files and no game code, and no pin moves:
+- `tests/test_lateen_whole.py`: four tests, eight cases, all new. The road helper (`_hove_to_on_her_road`) takes an optional step done just before the order, which only the fourth test uses;
+- `docs/dev/TuningNotes.md`: a short section of its own at the end.
+
+### The four changed copies, each now caught
+Each copy was made of `freesail/evolutions/scripts.py` in a scratch worktree, never committed, and the four tests were run on it. On the tree all eight cases pass, and the whole file passes (616).
+
+| The reader's changed copy | The test that fails on it | On the copy |
+|---|---|---|
+| The all-lateen guard taken off `_come_to` | `test_a_ship_of_today_told_to_heave_to_with_the_wind_abaft_her_beam_is_laid_to_at_once` (the frigate and the cutter) | Each is luffed up: "Luffed her up …" at the heave-to's first tick, the frigate laid to 68 s after it and the cutter 81 s |
+| The yards not braced while she comes | `test_brought_to_the_wind_her_yard_is_braced_as_she_comes_before_she_is_laid_to` (by night and by day) | Her topsail yard stands at -35.09 and 35.41 degrees when she is laid to, where the tree has it at 47.02 on her tack. The light-air test below fails on this copy too |
+| The two-minute cap ten times longer | `test_brought_to_the_wind_in_light_air_she_is_laid_to_after_two_minutes_coming_at_most` (both tacks) | Laid to 201 and 181 s after the line, where the tree lays her to at 119 s |
+| The marks of an earlier failed heave-to not cleared at the order (both removed, and moved back to the lay-to) | `test_the_mark_of_an_earlier_failed_heave_to_is_cleared_when_she_is_told_to_heave_to` (by night and by day) | `fill away` is taken after the belay, "Braced the yards full.", where the tree refuses it: "She is not hove to." |
+
+- **The first, as you asked:** a ship of today under plain sail in 15 kn, the wind 112 degrees off (`ship_heading_deg` 248, the wind from the north), told to heave to. There is no "Luffed her up" line, and her lines of laying to come at the tick her heave-to begins, the tick after the order is taken. Your reader's 56 s for the frigate was their scene; in this one she is laid to 68 s after the line, and the docstring says so.
+- **The second, as you asked:** the probe set as her file on her road in 20 kn, from 112 degrees. By the tick she is laid to, 40 s on, her topsail yard has been braced from where it stood at the order to the trim for the wind on her beam, before the lay-to backs it. Her lateen yards do not move in the come-to; the line's sheets are her lateens' and her jib's.
+- **The third** came cheaply: the probe set as her file on her road in 1.5 kn by night, with almost no way on her (0.17 and 0.24 kn). She cannot be brought up to the beam, and is laid to 119 s after the line, 101 and 99 degrees off: her 120th second coming, the line's own tick the first.
+- **The fourth** came cheaply, but only one way. Given while she comes, `fill away` waits behind the heave-to ("'Fill away' will follow 'heave to' …"), and the mark is not read then. Once she is hove to, both marks are cleared. The clearing at the order shows where her heave-to ends before either, as when it is belayed while she comes. So the test sets the mark a heave-to failed on the other tack leaves, as the failure sets it, gives `heave to` from 112 degrees, belays it as she comes, and finds `fill away` refused.
+
+### A line of b6a1e93a's report corrected (your reader's finding)
+Under her two files on her road I wrote of the probes: "**plain,** it forereaches when laid to, from either tree, and is told `fill away` (item 1), which serves each". That held where I had measured it, from 112 and 135 degrees. It does not hold from 45 and 56 degrees, in three states your reader found:
+- **From 45 degrees in 25 kn by night** (her road, head 225; reproduced on this tree): she fails on the larboard tack 69.4 degrees off, forereaching at 3.6 kn, and is told `fill away`. Given at once, it leaves her 48.3 degrees off with 1.17 kn of sternway 900 s on. `full and by`, `trim sails`, `wear ship` and `box her off`, each given at the told moment, keep her under way at 3.6 to 8.9 kn.
+- **From 56 degrees in 35 kn** (your reader's two, by night and by day): `fill away` serves at the told moment, but not 900 s on, when she has run off to 155 degrees. My notes for nudge 148 have three such runs from 56 degrees in 35 kn (named `fill away`, served given at once, not at 900 s). The report's line left them out.
+- They are the probe's, and neither of the tartane's files reaches them. By the owner's measure and your rule they are carried with the orders that serve, not mended.
+
+### The tiers on 725aaf28, Python 3.11.18 (shards drawn from the tree's own files, checked to cover it)
+**The fast tier whole:** 10,169 tests in 198 files: **10,168 passed, 1 xfailed, none failed**, in 98 minutes on four workers (16:58 to 18:36 UTC). The xfail is the trunk's own mark. The eight cases this hash adds are the whole difference from b6a1e93a's 10,161, and `tests/test_lateen_whole.py` passes 616 of 616.
+- No clock test failed, nor any harbour or browser test. The say-in-vain clock test (`tests/test_mcp_server.py`), which failed once in b6a1e93a's run, passed in this one.
+
+**The slow tier of the three test files** (`--slow -m "slow and not pace"`): **43 passed, none failed**, in 18 minutes (18:36 to 18:54 UTC). All 43 are `tests/test_laid_afloat.py`'s. `tests/test_lateen_whole.py` and `tests/test_yard_level.py` hold no slow tests, so the fast tier ran them whole (616 and 82). None of the three holds a pace test.
+
+**The cloud's fast tier** on 725aaf28 passed on Ubuntu and on Windows (18:38 and 18:47 UTC).
+
+### For the lead
+- **Gate `725aaf28`** when it suits you: tests and notes alone.
+- **Nudge 153 read.** Carried faults 60 (the order that waits on the helmsman's unbidden box-off, the trunk's) and 61 (the cast said done and then taken aback, a probe's) are noted. So are item 2's start, `tests/test_boat_towed.py` left as it is, and the owner's measure with your rule.
+- **Nudge 154 read.** Package 133's new fixture for the merchant brig's box test in `tests/test_lateen_whole.py` is noted, with both assertions standing. Whichever of its hash and `725aaf28` comes first, the other is merged with its side kept whole. Where that falls to me, I'll take it only through `claude/pkg-90`.
