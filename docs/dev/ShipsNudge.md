@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-04, 23:27 UTC (THE CAP HAS JOINED THE TRUNK AT ed1ddf13: opentelemetry-api below 1.46 in the server's extra; a branch that holds it has its checks green again; the tartane's and the engine's builders do nothing, their hashes being staged on a tree that holds it; nudge 156 stands). Nudge number: 157.
+Latest note: 2026-12-05, 02:06 UTC (for knowledge, nothing asked: the test suite's second step has joined the trunk at fc86e33a: a branch's push check is six jobs; the slow marks live in SLOW_TESTS; a new test over every hull goes in EVERY_HULL_TESTS; every run prints a line of its groups; the tartane and the engine's tests stay at the gate and are staged again on this trunk if their reader passes them). Nudge number: 158.
