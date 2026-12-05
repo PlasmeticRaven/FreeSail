@@ -43346,3 +43346,37 @@ No pin moves; no number or line a truth holds is changed.
 Found on `185fc58f` by the tartane's builder (Report-Package90-Tartane.md §35.14). The lead named `tests/test_view_geometry.py` to me for the `towing` fixture and these two tests alone. Both need Node, and each fails from `20afc0a5`, whose snapshot serves each boat's `place` beside `in_tow`. I had run the view guard alone before the tiers, not the whole file. The drawing reads `in_tow` alone (`towedBoatFigures`), so nothing drawn moves. The fixture is unchanged.
 - `test_a_boat_towed_astern_is_drawn_on_her_painter_at_her_length_on_the_water`: her snapshot's boats `[{"id": "boat", "in_tow": true}]` → `[{"id": "boat", "in_tow": true, "place": "in_tow"}]`.
 - `test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place`: `[{"id": "boat", "in_tow": false}]` → `[{"id": "boat", "in_tow": false, "place": "away"}]`.
+
+## Package 90, T-w mended at its cause: a turn by the stern from close-hauled (the lead's word of 2026-12-05 on the engine's 22:17 section)
+**Found** by the fast tier's second shard on `473db0bb`: `tests/test_ships.py`, `test_a_chase_through_the_winds_wake_wears_her_and_does_not_leave_the_yards_braced`. It passes on `ca986624` and `55d42c0c`, and fails from `c477f93b` (T-w).
+- The frigate is close-hauled on the larboard tack at 25, the wind from 315, and `give chase` to a brig on 152.
+  - Before T-w she was worn round and braced for the new tack: 6.09 knots on 152.
+  - With T-w she was given to the helm, "steer SSE (152°)". She came round with her yards braced for the old tack and made 3.19 knots 900 s on, never worn. That is the audit of m5c-c's C2, which the test pins.
+- **The cause:** T-w put the wake she turns through at her sails' wind's wake, as she lies now. Close-hauled at speed her sails' wind is 52.5 degrees on her bow, two points forward of the mean wind, so its wake lay at 152.5, past the course.
+  - Her sails' wind swings aft as she bears away and is astern where the mean wind is. The wake she turns through is the mean wind's.
+  - T-w's measures (the section on the bad hand's trim and T-w, above) all began near dead before the wind, so no turn there began close-hauled.
+- **The mend** (`navigation._crosses`): the wake is the mean wind's, but her sails' wind's where her head lies between the two wakes. That is the case T-w was ruled for: there her sails feel the wind on the other side of her stern from the mean wind's.
+- **Its truth** (`tests/test_lateen_whole.py`, `test_a_turn_by_the_stern_from_close_hauled_is_judged_through_the_mean_winds_wake`):
+  - The brig at 25, the wind from 315, her sails' wind 52.5 degrees on her larboard bow: 130 is the helm's; 140 and 152 are worn for.
+  - With the mend out it reads helm, helm, helm, and the chase fails.
+
+**T-w's 720 scenes, the head without the mend (`b958fa91`) beside it with the mend:**
+- 480 settled near dead before the wind: **480 byte for byte**, every log line and every snapshot's digest.
+- The owner's run on each of the twenty, 240 scenes: **240 byte for byte**.
+- T-w's eight declared scenes are among them, unmoved: her head lay between the two wakes in each.
+
+**Turns by the stern from close-hauled and from a broad reach, new, on today's twenty:**
+- **The set:** each file settled with her head 75 (close-hauled on the larboard tack) or 120 (a broad reach), the wind from the north at 8, 15 or 25 knots, steady, seed 7, 600 s. Then `steer 190`, `200` or `215`, each past the mean wind's wake by the stern, 600 s: 360 scenes.
+- **Compared on three trees:** `55d42c0c` (before T-w), `b958fa91` (T-w) and the mend. Each scene is compared by the reply, its verb, every log line and the end.
+- **The mend beside before T-w: 360 of 360 the same.**
+- **T-w moved 60:**
+  - **45 worn for before, given to the helm by T-w.** The brig 3, the corvette 3, the frigate 7, the hermaphrodite brig 8, the razee 6, the seventy-four 6, the sixty-four 6 and the three-decker 6.
+    - 23 are from 75 to 190 and 19 from 75 to 200, each course between the two wakes; 3 are from 120 to 215.
+    - Each ended on her course with her yards braced for the old tack, never worn, her way 0.53 to 0.79 of the way she made worn. For example, the three-decker in 25 knots to 200 made 5.38 knots against 9.80; the brig in 15 knots to 190, 4.38 against 5.83.
+  - **15 of the fore-and-afters, the words alone.** The cutter 5, the lugger 8, the privateer schooner 1 and the topsail schooner 1.
+    - The reply lost its clause "… lies across the wind from her head, by the stern; she gybes for it by the helm."
+    - Every other line and the end are the same.
+  - The mend gives all 60 back as before T-w.
+
+### Pins moved, old beside new
+None. The chase's pin is restored as it was before T-w.

@@ -2,10 +2,10 @@
 # cabin bulkheads down and the furniture struck below, the galley fire out, the decks
 # wetted and sanded with the match tubs and the shot garlands filled, her boat hoisted out
 # to tow astern where her way and the sea allow (`world.boats.clearing_tows`: up to the
-# boat's own towing speed and with no sternway on the ship, the owner's B-3, B-4 and B-8 of
-# 2026-12-05; one boat stands for all, the rest griped fast on the booms); and then the drum
-# beats to quarters and every man goes to his station by the quarter bill (the ship's file,
-# `crew.quarter_bill`; `freesail/crew/quarters.py`). From the beat the hands are under the
+# boat's own towing speed and with no sternway on the ship; one boat stands for all, the rest
+# griped fast on the booms); and then the drum beats to quarters and every man goes to his
+# station by the quarter bill (the ship's file, `crew.quarter_bill`;
+# `freesail/crew/quarters.py`). From the beat the hands are under the
 # quarter bill until `secure the guns` or `pipe down` put them back under the watch bill.
 #
 # The frigate's quarter of an hour and the cutter's five minutes by her length between the

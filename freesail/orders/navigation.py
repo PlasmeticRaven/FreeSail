@@ -441,10 +441,21 @@ def _crosses(now: float, to: float, wind_from: float, wake_from: float | None = 
     """Which of the wind's eye ('eye') and its wake ('wake') the shorter turn from her
     head `now` to `to` passes through; None when it passes through neither, the course
     lying on the tack she is on. A turn through the wake of `WAKE_HELM_POINTS` or less is
-    the helm's (`WAKE_HELM_POINTS`). The wake is that of `wake_from`, the wind her sails feel
-    (`sails_wind_from`), where it is given; else the mean wind's."""
+    the helm's (`WAKE_HELM_POINTS`). The wake is the mean wind's, but where her head lies
+    between it and the wake of `wake_from`, the wind her sails feel (`sails_wind_from`): there
+    her sails feel the wind on the other side of her stern from the mean wind's (the owner's
+    T-w). Elsewhere the wind her sails feel swings aft as she bears away and is astern where the
+    mean wind is, so that its wake as she lies now is not the one she turns through: close-hauled
+    at speed it lies two points or so beyond the mean wind's, and a course between the two was
+    given to the helm, her yards left braced for the old tack (the frigate's chase of
+    `tests/test_ships.py`, the audit of m5c-c's C2, moved by `c477f93b`)."""
     turn = units.wrap_pi(to - now)
-    wake = (wind_from if wake_from is None else wake_from) + math.pi
+    wake = wind_from + math.pi
+    if wake_from is not None:
+        sails = wake_from + math.pi
+        between = abs(units.wrap_pi(now - wake)) + abs(units.wrap_pi(now - sails))
+        if between <= abs(units.wrap_pi(sails - wake)) + 1e-9:
+            wake = sails
     for mark, name in ((wind_from, "eye"), (wake, "wake")):
         to_mark = units.wrap_pi(mark - now)
         if to_mark != 0.0 and (turn > 0) == (to_mark > 0) and abs(to_mark) < abs(turn):
@@ -457,11 +468,12 @@ def _crosses(now: float, to: float, wind_from: float, wake_from: float | None = 
 def sails_wind_from(ship: Any, wind_from: float) -> float:
     """The wind her sails feel, as the bearing it blows from: her head and the apparent wind's
     angle on her bow (+ on the starboard side); the mean wind `wind_from` where she has no reading
-    yet. A turn across the wind by the stern is judged by it (the owner's answer T-w of
-    2026-12-05, "The wind her sails feel"): running before the wind, her head can lie a fraction
-    of a degree to one side of the mean wind's wake and her sails' wind some degrees to the other,
-    and a turn judged by the mean wind was given to the helm, her lateens left on their masts to
-    windward (her report's section 35.13)."""
+    yet. A turn across the wind by the stern is judged by it where her head lies between its wake
+    and the mean wind's (`_crosses`; the owner's answer T-w of 2026-12-05, "The wind her sails
+    feel"): running before the wind, her head can lie a fraction of a degree to one side of the
+    mean wind's wake and her sails' wind some degrees to the other, and a turn judged by the mean
+    wind was given to the helm, her lateens left on their masts to windward (her report's section
+    35.13)."""
     dyn = getattr(ship, "dyn", None)
     if dyn is None or float(getattr(dyn, "apparent_wind_speed", 0.0)) <= 0.0:
         return wind_from

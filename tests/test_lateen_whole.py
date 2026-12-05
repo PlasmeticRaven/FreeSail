@@ -6259,3 +6259,32 @@ def test_a_turn_across_the_wind_by_the_stern_is_judged_by_the_wind_her_sails_fee
         dyn.heading, dyn.apparent_wind_angle = math.radians(head), math.radians(felt)
         judged.append(navigation.judge_course(world.ship, math.radians(course), True).branch)
     assert judged == ["wear", "helm", "wear", "helm"]
+
+
+def test_a_turn_by_the_stern_from_close_hauled_is_judged_through_the_mean_winds_wake():
+    """T-w mended at its cause (`navigation._crosses`): her sails' wind is judged by where her
+    head lies between its wake and the mean wind's, and elsewhere the wake she turns through is
+    the mean wind's, for her sails' wind swings aft as she bears away. The brig close-hauled on
+    the larboard tack at 25, the wind from 315 (its wake 135) and her sails' wind two points
+    forward of it (52.5 degrees on her larboard bow, its wake 152.5): a course of 140 or 152,
+    past the mean wind's wake, is worn for, and 130, short of it, is the helm's. Old
+    (`c477f93b`): 140 and 152 given to the helm by her sails' wake, her yards left braced for
+    the larboard tack; the frigate's chase of `tests/test_ships.py` on 152 made 3.19 knots so,
+    and 6.09 worn (`docs/dev/TuningNotes.md`)."""
+    scenario = Scenario(
+        wind_from_deg=315.0,
+        wind_speed_kn=12.0,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=25.0,
+        ship_speed_kn=4.0,
+    )
+    world = make_world(7, "data/ships/brig.yaml", scenario)
+    world.submit("set plain sail")
+    world.run(300)
+    dyn = world.ship.dyn
+    judged = []
+    for course in (130.0, 140.0, 152.0):
+        dyn.heading, dyn.apparent_wind_angle = math.radians(25.0), math.radians(-52.5)
+        judged.append(navigation.judge_course(world.ship, math.radians(course), True).branch)
+    assert judged == ["helm", "wear", "wear"]
