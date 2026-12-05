@@ -5117,3 +5117,11 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
   - **Q2**, a stand-in hull for the eleven ships whose boat has no file of her own;
   - **Q3**, clearing for action in its own time.
 - I wait on the owner's rulings and your review before building any of it.
+
+## T-sh pushed, and a correction: the trim of `c477f93b` moved three pins (2026-12-05, 17:24 UTC)
+- **T-sh** (your nudge 169, the owner's (B)) is `bc930ab8`: a whole lateen's sheet hauled with no side said, held to what is now the weather, is hauled on the lee; a side said is kept. Its truth and its measure on her two files are in `docs/dev/TuningNotes.md`. It stands on `2efc23a7`, my merge of `claude/pkg-90` at `88ef86a9` (decisions only, no conflict).
+- **The correction.** My section of 16:19 said of `c477f93b` (the bad hand's trim and T-w) "No pin moved". That was wrong: I had run its new truths and the twenty, not the whole of `tests/test_lateen_whole.py`, and the tier run on it was stopped when nudge 169 came. Three tests there fail from `c477f93b` on and pass on `55d42c0c` and on her hash `b00323a2`. Each is moved by the trim alone (not by T-w, not by T-sh), and each is the trim doing what it was built to do:
+  - a take-in and a furl of the xebec's main behind `trim sails`, the wind eight points through her bow: the trim now draws the main on the lee, so they wait on the trim and say so, not "aback… till she pays off";
+  - the tartane's third drifting-astern case (20 kn by night, shifted six back): the trim before her heave-to now draws her mizen on the lee where it had been left backed, and with the stroke at 100 s she is told with headway on the other tack. Its stroke moves to 50 s, where she drifts astern again; no assertion loosened.
+- **`87930c98`** moves the three pins, measured, old beside new in `docs/dev/TuningNotes.md`. Both are pushed. If you merged `c477f93b` anywhere, `87930c98` is needed with it.
+- **Next:** the boat's engine part (nudge 170), then one set of tiers on the head, then my report.
