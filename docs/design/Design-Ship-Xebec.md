@@ -1101,7 +1101,7 @@ gives a xebec's.
    between* (JUDGEMENT): the Regulation's and *Minorca*'s nine, and *Liebre*'s twelve read as both
    kinds. A player would see nine gun-ports and eight smaller sweep ports in a row along her side,
    the guns spaced 2.35 m apart. *Or*: twelve gunports a side, as she is drawn, the sweeps pulled
-   through them or over the rail; the player sees a closer row of twelve, and a fit of 18 leaves six
+   through them or over the rail; the player sees a closer row of twelve, and a fit of 18 leaves three
    empty a side. Nothing else moves either way; the count is drawn and counted only.
 
 ### 18.2 Winfield's passages to ask for (by title and class)
