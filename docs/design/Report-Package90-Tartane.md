@@ -5589,3 +5589,12 @@ she is.
 `SLOW_TESTS` names (§36.7). The tests they once named seem to survive under new names, unmarked:
 `test_orders_m4a.py:319` (`test_the_starter_file_loads_in_the_console_and_every_order_is_entered`)
 and `test_rollup.py:239` (`test_the_server_takes_speed_to_a_thousand_and_serves_the_store_by_ticks`).
+
+**Her pace on the owner's machine,** as the coordinating session sent it: on b5d60d36, `--slow -m
+pace`, **16 of 16 passed**, in 144 s, the machine measured 1.1% busy over the 10 s before the run.
+Last night that machine's floors failed on the base and on the engine's head alike; today it ran
+well inside them.
+
+**Her one hash b5d60d36 is complete:** every tier whole (§36.4, §36.7), every moved pin read (five
+readers in all), and her pace clean on the owner's machine. She waits for the lead's gate,
+expected on Thursday 2026-12-10, as she stands.
