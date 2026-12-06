@@ -1047,8 +1047,11 @@ class BoatSpec:
     # package 82 (item 4): her own ship file, by which she is manned as a hull; None, a boat
     # of the script's errands alone
     file: str | None = None
-    # package 90, stage 0 (the engine's note §3): towed astern, not stowed on deck; read by
-    # nothing yet (step A4). Left out of the pickle while false.
+    # package 90, stage 0 (the engine's note §3) and A4: towed astern on her painter, not on the
+    # booms. The file's value is where she starts (the owner's B-1 of 2026-12-05: aboard unless
+    # it says so); at run time it is her place, set by `veer the boat astern`, `hoist in the
+    # boat` and clearing for action (`world.boats`), and read by her drag, her errands, her
+    # words and a shot amidships. Left out of the pickle while false.
     towed: bool = False
 
     def __getstate__(self) -> dict[str, Any]:

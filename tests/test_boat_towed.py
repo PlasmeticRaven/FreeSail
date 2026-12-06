@@ -607,38 +607,58 @@ def test_her_towed_boat_is_served_with_her_length_and_whether_she_is_in_tow_now(
     her file tows astern, her id, name, `towed` key and length (her file's 15 ft, in metres as
     the graph is), and the snapshot whether she is in tow now, by `keep_in_tow`'s rule: in tow
     at sea, and not once stove by a shot or lost, as her drag leaves the ship then. Old: neither
-    served a boat; she was in `ship.extra["boat_in_tow"]` alone. Her boat on deck, nothing."""
+    served a boat; she was in `ship.extra["boat_in_tow"]` alone.
+
+    Moved, old beside new (the owner's T-h of 2026-12-05; Design-Package90-Boat.md §2.5, item 1:
+    every ship's boat served, and her place): each snapshot entry carries her `place`, "in_tow",
+    then "lost" once stove (cut adrift) or cut adrift by order, where it carried `id` and
+    `in_tow` alone. Her boat on deck was served nothing, neither on the graph nor the snapshot;
+    now she is served as every ship's boat is, `towed` false and her place "aboard"."""
     w = _at_sea(_probe(tmp_path))
     boat = {"id": "boat", "name": "the boat", "towed": True, "length_m": 4.572}
     assert queries.ship_graph(w.ship)["boats"] == [boat]
-    assert queries.snapshot(w)["boats"] == [{"id": "boat", "in_tow": True}]
+    assert queries.snapshot(w)["boats"] == [{"id": "boat", "in_tow": True, "place": "in_tow"}]
     w.submit("set plain sail")
     w.run(60)
     assert "boat_in_tow" in w.ship.extra
-    assert queries.snapshot(w)["boats"] == [{"id": "boat", "in_tow": True}]
+    assert queries.snapshot(w)["boats"] == [{"id": "boat", "in_tow": True, "place": "in_tow"}]
     w.ship.extra["boats_stove"] = ("boat",)
-    assert queries.snapshot(w)["boats"] == [{"id": "boat", "in_tow": False}]
+    assert queries.snapshot(w)["boats"] == [{"id": "boat", "in_tow": False, "place": "lost"}]
     w.run(1)
     assert "boat_in_tow" not in w.ship.extra
     lost = _at_sea(_probe(tmp_path))
     assert lost.submit("cut the boat adrift").text.startswith("The boat cut adrift by order.")
-    assert queries.snapshot(lost)["boats"] == [{"id": "boat", "in_tow": False}]
+    assert queries.snapshot(lost)["boats"] == [{"id": "boat", "in_tow": False, "place": "lost"}]
     assert queries.ship_graph(lost.ship)["boats"] == [boat]
     on_deck = _at_sea(_probe(tmp_path, towed=False))
-    assert "boats" not in queries.ship_graph(on_deck.ship)
-    assert "boats" not in queries.snapshot(on_deck)
+    assert queries.ship_graph(on_deck.ship)["boats"] == [{**boat, "towed": False}]
+    assert queries.snapshot(on_deck)["boats"] == [
+        {"id": "boat", "in_tow": False, "place": "aboard"}
+    ]  # old: "boats" in neither
 
 
 @pytest.mark.parametrize("path", SHIP_FILES, ids=[p.stem for p in SHIP_FILES])
 def test_no_committed_file_is_served_a_towed_boat_or_a_lateen_shifting(path):
     """The guard of the lead's nudge 88: no committed file tows a boat or has a whole lateen, so
-    none is served `boats` on her graph or her snapshot, nor `shifting` on a sail (the proof
-    byte for byte, at rest and through a tack, a wear and a box off, is the report's)."""
+    none is served a boat in tow on her graph or her snapshot, nor `shifting` on a sail (the
+    proof byte for byte, at rest and through a tack, a wear and a box off, is the report's).
+
+    Moved, old beside new (the owner's T-h of 2026-12-05; Design-Package90-Boat.md §2.5, item 1:
+    every ship's boat served, and her place): old, none was served `boats` at all; new, every
+    ship with a boat is served her one boat (the largest, which stands for all) on her graph,
+    `towed` false, and on her snapshot, not in tow and "aboard". A boat's own file carries no
+    boat and is served none, as before."""
     w = _at_sea(str(path))
     w.submit("set plain sail")
     w.run(30)
     snap = queries.snapshot(w)
-    assert "boats" not in queries.ship_graph(w.ship) and "boats" not in snap
+    boat = B.errands_boat(w.ship)
+    if boat is None:
+        assert "boats" not in queries.ship_graph(w.ship) and "boats" not in snap
+    else:
+        (graph,) = queries.ship_graph(w.ship)["boats"]
+        assert (graph["id"], graph["towed"]) == (boat.id, False)
+        assert snap["boats"] == [{"id": boat.id, "in_tow": False, "place": "aboard"}]
     assert not any("shifting" in sl for sl in snap["sails"])
 
 
@@ -693,3 +713,523 @@ def test_a_towed_boat_belayed_as_she_is_hauled_alongside_is_said_in_the_tows_wor
         "veered astern again on her painter.",
         False: "Belayed sending the boat; the helm and the yards left as they stand at hoist out.",
     }
+
+
+# ---------------------------------------------------------------------------
+# The boat between the booms and the tow, for every ship (the owner's T-h and B-1 to B-7 of
+# 2026-12-05; docs/design/Design-Package90-Boat.md §2; the lead's nudge 170)
+# ---------------------------------------------------------------------------
+
+# Every committed ship with a boat: her errands' boat (one stands for all, the largest), the hull
+# she is towed by (her own file, or the stand-in nearest her kind and length, B-2), and the most
+# way she is hoisted out and towed with (that hull's hull speed, B-4), in knots
+TOWED_BY = {
+    "bilander": ("long_boat", "boat-launch-25", 6.7),
+    "brig": ("launch", "boat-launch-25", 6.7),
+    "corvette-20": ("launch", "boat-launch-25", 6.7),
+    "cutter": ("boat", "boat-yawl-16", 5.4),
+    "frigate-36": ("launch", "boat-launch-31", 7.5),
+    "hermaphrodite-brig": ("long_boat", "boat-launch-25", 6.7),
+    "lugger": ("boat", "boat-yawl-16", 5.4),
+    "merchant-brig": ("long_boat", "boat-launch-25", 6.7),
+    "privateer-schooner": ("long_boat", "boat-launch-25", 6.7),
+    "razee-44": ("launch", "boat-launch-31", 7.5),
+    "seventy-four": ("launch", "boat-launch-31", 7.5),
+    "sixty-four": ("launch", "boat-launch-31", 7.5),
+    "smack": ("boat", "boat-yawl-16", 5.4),
+    "three-decker": ("launch", "boat-launch-31", 7.5),
+    "topsail-schooner": ("long_boat", "boat-launch-25", 6.7),
+}
+
+
+@pytest.mark.parametrize("path", SHIP_FILES, ids=[p.stem for p in SHIP_FILES])
+def test_every_ship_starts_with_her_boat_aboard_and_is_towed_by_her_own_hull_or_a_stand_in(path):
+    """B-1: her boat starts griped on the booms (no committed file starts one in tow). B-2: a boat
+    with no file of her own (eleven of the fifteen ships) is towed by the committed boat file
+    nearest her kind and length, the shorter of two as near (the corvette's 28-ft launch on the
+    25-ft launch's file). B-4: she is hoisted out and towed with up to that hull's hull speed,
+    the speed past which `_towed_too_fast` says she sheers: 6.7 knots for the brig's launch, 7.5
+    for the frigate's, 5.4 for the cutter's and the lugger's yawl (and her two files' boat, on
+    the same yawl's file)."""
+    ship = load_ship(path)
+    boat = B.errands_boat(ship)
+    if path.stem not in TOWED_BY:
+        assert boat is None
+        return
+    assert not boat.towed
+    hull = (boat.file or B.stand_in_file(boat)).removeprefix("data/ships/").removesuffix(".yaml")
+    limit = round(B.tow_limit_ms(boat) / 0.514444, 1)
+    assert (boat.id, hull, limit) == TOWED_BY[path.stem]
+
+
+def test_veered_astern_she_is_in_tow_with_her_drag_and_hoisted_in_she_is_aboard_without_it(
+    tmp_path,
+):
+    """The probe as filed, her boat on the booms, at anchor in Carrick Road, seed 7. Measured:
+    `veer the boat astern` has her in tow 342 s on (hoisted out, then veered, the port's 300 s
+    and 60 s by her hands), her hull the yawl's file and her drag on the ship, served in tow;
+    `hoist in the boat` has her aboard 341 s on, her drag off at once and served aboard."""
+    w = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path, towed=False))
+    assert w.readings.words("boat") == "the boat at the booms"
+    t0, n0 = w.clock.tick, len(w.log.all())
+    assert w.submit("veer the boat astern").kind == "order.accepted"
+    w.run(400)
+    lines = [(e.tick - t0, e.kind, e.text) for e in w.log.all()[n0:] if e.kind != "order.accepted"]
+    assert [x for x in lines if x[1].startswith(("boat", "evolution"))] == [
+        (1, "evolution.started", "Hoist out the boat and veer her astern on her painter."),
+        (342, "boat.in_tow", "The boat veered astern on her painter."),
+    ]
+    (hull,) = w.ship.extra["boat_in_tow"]
+    assert hull.wetted_area == load_ship("data/ships/boat-yawl-16.yaml").hull.wetted_area
+    assert w.readings.words("boat") == "the boat towing astern on her painter"
+    assert queries.snapshot(w)["boats"] == [{"id": "boat", "in_tow": True, "place": "in_tow"}]
+    assert queries.ship_graph(w.ship)["boats"][0]["towed"] is True
+    t0, n0 = w.clock.tick, len(w.log.all())
+    assert w.submit("hoist in the boat").kind == "order.accepted"
+    w.run(400)
+    lines = [(e.tick - t0, e.kind, e.text) for e in w.log.all()[n0:] if e.kind != "order.accepted"]
+    assert [x for x in lines if x[1].startswith(("boat", "evolution"))] == [
+        (1, "evolution.started", "Haul the boat up alongside and hoist her in."),
+        (341, "boat.in", "The boat hoisted in and griped on the booms."),
+    ]
+    assert "boat_in_tow" not in w.ship.extra
+    assert w.readings.words("boat") == "the boat at the booms"
+    assert queries.snapshot(w)["boats"] == [{"id": "boat", "in_tow": False, "place": "aboard"}]
+
+
+def test_her_errands_start_from_where_she_is_and_bring_her_back_there(tmp_path):
+    """`send the boat ashore` from the tow: hauled alongside (57 s), and veered astern on her
+    painter again at the end, in tow; from the booms: hoisted out (291 s), and hoisted in at
+    the end, aboard. Measured, seed 7, Carrick Road, the probe with her boat aboard: veered
+    astern, sent ashore and home, hoisted in, and sent again."""
+    w = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path, towed=False))
+    w.submit("veer the boat astern")
+    w.run(400)
+    w.submit("send the boat ashore")
+    assert _phases(w)[:2] == [(1, "hauling alongside"), (57, "pulling for the shore")]
+    assert B.errands_boat(w.ship).towed and "boat_in_tow" in w.ship.extra
+    w.submit("hoist in the boat")
+    w.run(400)
+    w.submit("send the boat ashore")
+    assert _phases(w)[:2] == [(1, "hoisting out"), (291, "pulling for the shore")]
+    assert not B.errands_boat(w.ship).towed and "boat_in_tow" not in w.ship.extra
+
+
+def test_the_two_orders_are_refused_in_words(tmp_path, monkeypatch):
+    """Each refusal, at the order (the owner's B-4 to B-6): aboard already, towing already, the
+    work in hand, more way than she is towed at (her yawl's 5.4 knots) or hauled alongside with
+    (3 knots), a sea she would swamp in (a short sea, for a boat under twenty feet), away, lost,
+    and a ship with no boat."""
+    from types import SimpleNamespace
+
+    from freesail import units
+
+    def said(w, order):
+        r = w.submit(order)
+        assert r.kind == "order.rejected", (order, r.text)
+        return r.text.split("): ", 1)[1]
+
+    short_sea = SimpleNamespace(reading=lambda: SimpleNamespace(state="short", words="a short sea"))
+    w = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path, towed=False))
+    assert w.sea is None
+    assert said(w, "hoist in the boat") == "The boat is aboard, griped on the booms."
+    w.ship.dyn.u = units.knots_to_ms(6.0)
+    assert said(w, "veer the boat astern") == (
+        "She has 6.0 knots of way on her; the boat towed at more than 5.4 sheers about and ships "
+        "water; shorten sail before she is hoisted out."
+    )
+    w.ship.dyn.u = 0.0
+    monkeypatch.setattr(w, "sea", short_sea)  # Carrick Road keeps no sea of its own
+    assert said(w, "veer the boat astern") == (
+        "The boat would swamp astern in this sea (a short sea); wait for it to go down."
+    )
+    monkeypatch.setattr(w, "sea", None)
+    assert w.submit("veer the boat astern").kind == "order.accepted"
+    w.run(10)
+    assert said(w, "veer the boat astern") == "The hands are veering the boat astern already."
+    assert (
+        said(w, "hoist in the boat") == "The hands are veering the boat astern; belay that first."
+    )
+    w.run(400)
+    assert said(w, "hoist out the boat") == "The boat is towing astern on her painter already."
+    w.ship.dyn.u = units.knots_to_ms(3.5)
+    assert said(w, "hoist in the boat") == (
+        "She has 3.5 knots of way on her; heave to or shorten sail before the boat is hauled "
+        "alongside and hoisted in."
+    )
+    w.ship.dyn.u = 0.0
+    monkeypatch.setattr(w, "sea", short_sea)
+    assert said(w, "hoist in the boat") == (
+        "Too much sea to hoist the boat in (a short sea); she would be stove against the side."
+    )
+    monkeypatch.setattr(w, "sea", None)
+    w.submit("send the boat ashore")
+    w.run(5)
+    assert said(w, "hoist in the boat") == "The boat is away already."
+    lost = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path, towed=False))
+    lost.submit("cut the boat adrift")
+    lost.run(1)
+    text = said(lost, "veer the boat astern")
+    assert text.startswith("The boat is lost: cut adrift on the ") and text.endswith(
+        "; a new one is the yard's."
+    )
+    doc = tartane_probe_doc()
+    doc["boats"] = []
+    none = at_anchor_in(CARRICK_ROAD, ship=str(write_ship(doc, tmp_path, "tartane-no-boat")))
+    for order in ("veer the boat astern", "hoist in the boat"):
+        assert said(none, order) == "She carries no boat: the ship's file lists none."
+
+
+def test_belayed_she_is_left_where_the_belay_finds_her(tmp_path):
+    """`veer the boat astern` belayed while she is hoisted out leaves her on the booms; belayed
+    as she is veered, in tow. `hoist in the boat` belayed leaves her veered astern again, in
+    tow. Said in the boat's words."""
+    said = {}
+    for order, secs in (("veer the boat astern", 100), ("veer the boat astern", 300)):
+        w = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path, towed=False))
+        w.submit(order)
+        w.run(secs)
+        r = w.submit("belay that")
+        assert r.kind == "work.belayed", r.text
+        w.run(2)
+        said[secs] = (r.text, B.errands_boat(w.ship).towed, "boat_in_tow" in w.ship.extra)
+    w.submit("hoist in the boat")
+    w.run(100)
+    r = w.submit("belay that")
+    w.run(2)
+    said["in"] = (r.text, B.errands_boat(w.ship).towed, "boat_in_tow" in w.ship.extra)
+    assert said == {
+        100: (
+            "Belayed veering the boat astern; the helm and the yards left as they stand, the boat "
+            "left on the booms.",
+            False,
+            False,
+        ),
+        300: (
+            "Belayed veering the boat astern; the helm and the yards left as they stand, the boat "
+            "veered astern on her painter.",
+            True,
+            True,
+        ),
+        "in": (
+            "Belayed hoisting in the boat; the helm and the yards left as they stand, the boat "
+            "veered astern on her painter again.",
+            True,
+            True,
+        ),
+    }
+
+
+def test_a_checkpoint_either_side_keeps_where_she_is(tmp_path):
+    """Her place is her `towed`, pickled with her ship's file while true: a copy of the world in
+    tow sails on in tow with her drag, and one aboard sails on aboard."""
+    w = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path, towed=False))
+    w.submit("veer the boat astern")
+    w.run(400)
+    copy = replay.trial_copy(w, raising=True)
+    assert B.errands_boat(copy.ship).towed and "boat_in_tow" in copy.ship.extra
+    copy.run(60)
+    assert "boat_in_tow" in copy.ship.extra
+    w.submit("hoist in the boat")
+    w.run(400)
+    copy = replay.trial_copy(w, raising=True)
+    assert not B.errands_boat(copy.ship).towed
+    copy.run(60)
+    assert "boat_in_tow" not in copy.ship.extra
+
+
+def test_a_ship_with_no_boat_file_is_towed_by_the_stand_ins_hull(tmp_path):
+    """The bilander's 18-ft long-boat has no file: veered astern, her drag is the 25-ft launch's
+    hull's (B-2), as a boat with a file of her own is her own."""
+    w = at_anchor_in(CARRICK_ROAD, ship="data/ships/bilander.yaml")
+    w.submit("veer the boat astern")
+    w.run(700)
+    (hull,) = w.ship.extra["boat_in_tow"]
+    assert hull.wetted_area == load_ship("data/ships/boat-launch-25.yaml").hull.wetted_area
+
+
+def test_hoist_out_the_boat_is_understood_and_veer_the_boat_is_still_the_cables():
+    """Carried fault 69 (B-6): "hoist out the boat" was read as `set` and refused "There is no
+    such part as the out in this ship"; it is `veer the boat astern`. `veer the boat` alone is
+    the cable's, as before ("Veer how much?")."""
+    from freesail.orders import grammar
+
+    ship = load_ship("data/ships/brig.yaml")
+    for words in ("hoist out the boat", "hoist the boat out", "tow the boat astern"):
+        assert grammar.parse(ship, words).verb == "veer the boat astern", words
+    for words in ("hoist the boat in", "take the boat aboard", "get the boat in"):
+        assert grammar.parse(ship, words).verb == "hoist in the boat", words
+    assert grammar.parse(ship, "veer the boat").verb == "veer cable"
+
+
+def _cleared(path: str, kn: float, hove_to: bool) -> tuple[list[str], object]:
+    """Today's twenty's measure of the boat (the lead's nudge 170): settled as nudge 160's scenes
+    are (seed 7, the wind from the north at `kn`, steady, her head 292.5 at 5 kn, plain sail
+    trimmed every two minutes after five, 900 s), then `heave to` and 900 s where asked, then
+    `clear for action`, 1200 s. Her boats' line, and the world."""
+    from datetime import datetime
+
+    sc = Scenario(
+        start_time=datetime(1805, 6, 12, 12, 0),
+        wind_from_deg=0.0,
+        wind_speed_kn=kn,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=292.5,
+        ship_speed_kn=5.0,
+    )
+    w = make_world(7, path, sc)
+    w.submit("set plain sail")
+    for i in range(900):
+        if i % 120 == 0 and i > 300:
+            w.submit("trim sails")
+        w.tick()
+    if hove_to:
+        w.submit("heave to")
+        w.run(900)
+    n0 = len(w.log.all())
+    w.submit("clear for action")
+    w.run(1200)
+    return [e.text for e in w.log.all()[n0:] if "the ship is clear" in e.text], w
+
+
+def test_clearing_for_action_tows_her_astern_up_to_her_towing_speed():
+    """B-3 and B-4, on the brig, measured: in 25 kn under plain sail she makes 7.3 knots as her
+    boats are cleared, more than her launch's 6.7, and the launch is left on the booms, said so;
+    hove to in the same wind, the launch is hoisted out and towed astern, in the boats share's
+    own time, her drag on. The rest stay griped on the booms."""
+    under_sail, w = _cleared("data/ships/brig.yaml", 25.0, hove_to=False)
+    assert under_sail == [
+        "The launch left griped on the booms, too much way on her to hoist her out; the cutter "
+        "and the jolly boat griped fast on the booms; the ship is clear."
+    ]
+    assert "boat_in_tow" not in w.ship.extra
+    hove_to, w = _cleared("data/ships/brig.yaml", 25.0, hove_to=True)
+    assert hove_to == [
+        "The launch hoisted out and towing astern on her painter; the cutter and the jolly boat "
+        "griped fast on the booms; the ship is clear."
+    ]
+    assert "boat_in_tow" in w.ship.extra
+
+
+def test_clearing_for_action_in_a_sea_that_would_swamp_her_leaves_her_on_the_booms():
+    """B-3: in a sea she would swamp in astern (a heavy sea, for a launch), clearing leaves her
+    griped on the booms and says so. The brig at rest under bare poles, the sea kept, 25 kn: a
+    heavy sea from the first tick."""
+    w = make_world(
+        7,
+        "data/ships/brig.yaml",
+        Scenario(
+            sea=True,
+            wind_from_deg=0.0,
+            wind_speed_kn=25.0,
+            ship_heading_deg=90.0,
+            ship_speed_kn=0.0,
+        ),
+    )
+    assert w.sea.reading().state == "heavy"
+    n0 = len(w.log.all())
+    w.submit("clear for action")
+    w.run(900)
+    said = [e.text for e in w.log.all()[n0:] if "the ship is clear" in e.text]
+    assert said == [
+        "The launch left griped on the booms, too much sea to hoist her out; the cutter and the "
+        "jolly boat griped fast on the booms; the ship is clear."
+    ]
+    assert not B.errands_boat(w.ship).towed
+
+
+def test_a_boat_stove_on_the_booms_is_not_hoisted_out_by_the_order_or_by_clearing():
+    """A boat stove on the booms by a shot (`combat.hits`, `boats_stove`) would fill astern: the
+    order is refused in words, and clearing for action leaves her on the booms with the rest, in
+    the words of before the boat's build. The brig at anchor in Carrick Road, her launch stove."""
+    w = at_anchor_in(CARRICK_ROAD, ship="data/ships/brig.yaml")
+    w.ship.extra.setdefault("boats_stove", []).append("launch")
+    r = w.submit("veer the boat astern")
+    assert r.kind == "order.rejected"
+    assert r.text.split("): ", 1)[1] == "The launch is stove by a shot; she would fill."
+    n0 = len(w.log.all())
+    w.submit("clear for action")
+    w.run(1200)
+    said = [e.text for e in w.log.all()[n0:] if "the ship is clear" in e.text]
+    assert said == ["The boats griped fast on the booms; the ship is clear."]
+    assert not B.errands_boat(w.ship).towed and "boat_in_tow" not in w.ship.extra
+
+
+@pytest.mark.parametrize(
+    "order", ["veer the boat astern", "hoist out the boat", "tow the boat astern"]
+)
+def test_with_sternway_on_her_the_boat_is_not_hoisted_out_and_with_headway_she_is(tmp_path, order):
+    """The owner's B-8: a boat on her painter with the ship going astern rides up under her
+    counter, so with sternway on the ship the order is refused, in words. The bound is the half
+    knot at which her readings say she is making sternway (`B.STERNWAY_HOIST_OUT_KN`, the
+    readings' `READING_SPEED_FLOOR_KN`): with 1.5 knots astern she is refused; with 0.4, which
+    they call no way on, and with headway, she is hoisted out. The probe at anchor in Carrick
+    Road."""
+    from freesail import units
+    from freesail.api.readings import READING_SPEED_FLOOR_KN
+
+    assert B.STERNWAY_HOIST_OUT_KN == READING_SPEED_FLOOR_KN == 0.5
+    w = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path, towed=False))
+    w.ship.dyn.u = units.knots_to_ms(-1.5)
+    r = w.submit(order)
+    assert r.kind == "order.rejected"
+    assert r.text.split("): ", 1)[1] == (
+        "She is making 1.5 knots of sternway; the boat veered astern would ride up under her "
+        "counter; wait until she has headway."
+    )
+    assert not B.errands_boat(w.ship).towed
+    for knots in (-0.4, 1.0):
+        w = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path, towed=False))
+        w.ship.dyn.u = units.knots_to_ms(knots)
+        assert w.submit(order).kind == "order.accepted", knots
+
+
+def test_clearing_for_action_with_sternway_on_her_leaves_her_boat_on_the_booms_said_so():
+    """The owner's B-8, on the lugger hove to in 25 kn (today's twenty's scene, measured): she
+    makes 3.23 knots of sternway as her boats are cleared, and her boat, hoisted out and veered
+    astern at 20afc0a5, stays griped on the booms and the line says why. Her path is the one of
+    before the boat's build. Hove to with headway, the brig's launch is towed
+    (`test_clearing_for_action_tows_her_astern_up_to_her_towing_speed`)."""
+    said, w = _cleared("data/ships/lugger.yaml", 25.0, hove_to=True)
+    assert said == [
+        "The boat left griped on the booms, the ship making sternway; the ship is clear."
+    ]
+    assert not B.errands_boat(w.ship).towed and "boat_in_tow" not in w.ship.extra
+
+
+BOAT_SHIPS = [p for p in SHIP_FILES if load_ship(str(p)).spec.boats]
+
+
+@pytest.mark.parametrize("path", BOAT_SHIPS, ids=[p.stem for p in BOAT_SHIPS])
+def test_each_ships_boats_are_understood_by_their_own_names_in_both_orders(path):
+    """The owner's B-9: every form "the boat" takes in the two orders takes each of her boats'
+    own names as the game names them ("hoist out the launch", "hoist in the long-boat", "veer
+    the first cutter astern"): read as the order, never as `set`. At anchor in Carrick Road, a
+    minute more riding to her cable (brought up, the three-decker falls back on it with 1.3
+    knots of sternway, and B-8 holds her boat till she has none), her own boat (the largest,
+    `B.errands_boat`) by her name works as "the boat" does: hoisted in, she is aboard already;
+    hoisted out, the work begins. Another of hers is refused, the one that goes named; a boat
+    she does not carry is none of hers."""
+    from freesail.orders import grammar
+    from freesail.orders.vocabulary import load_vocabulary
+
+    vocab = load_vocabulary()
+    ship = load_ship(str(path))
+    for verb in ("veer the boat astern", "hoist in the boat"):
+        forms = [verb, *vocab.verbs[verb].synonyms]
+        forms = [f for f in forms if "the boat" in f]
+        assert len(forms) == {"veer the boat astern": 5, "hoist in the boat": 6}[verb]
+        for boat in ship.spec.boats:
+            for form in forms:
+                said = form.replace("the boat", boat.name)
+                assert grammar.parse(ship, said).verb == verb, said
+    mine = B.errands_boat(ship)
+    others = [b for b in ship.spec.boats if b is not mine]
+    w = at_anchor_in(CARRICK_ROAD, ship=str(path))
+    w.run(60)
+
+    def said(order):
+        r = w.submit(order)
+        assert r.kind == "order.rejected", (order, r.text)
+        return r.text.split("): ", 1)[1]
+
+    name = mine.name
+    assert (
+        said(f"hoist in {name}") == f"{name[:1].upper()}{name[1:]} is aboard, griped on the booms."
+    )
+    for other in others:
+        assert said(f"veer {other.name} astern") == (
+            f"{other.name[:1].upper()}{other.name[1:]} stays griped on the booms; {name} stands "
+            "for all her boats here."
+        )
+    if "gig" not in {b.kind for b in ship.spec.boats} | {b.name for b in ship.spec.boats}:
+        assert (
+            said("hoist out the gig")
+            == f"She carries no gig; {name} stands for all her boats here."
+        )
+    assert w.submit(f"hoist out {name}").kind == "order.accepted"
+
+
+def test_cut_the_boat_adrift_by_her_name_cuts_her_and_no_other_boat():
+    """The owner's B-10: `cut the boat adrift` carried "cut the launch adrift" and "cut the cutter
+    adrift" among its forms and read no name, so the brig's "cut the cutter adrift" cut her launch
+    adrift. Now every form takes each of her boats' names (B-9's), and the boat she names is the
+    one cut adrift: the one her state stands for (`B.state_boat`: her errands' boat, the launch).
+    The brig at anchor in Carrick Road a minute more: "cut the cutter adrift" is refused and her
+    launch is not lost; a boat she does not carry is refused; "cut the launch adrift" cuts her."""
+    from freesail.orders import grammar
+    from freesail.orders.vocabulary import load_vocabulary
+
+    verb = "cut the boat adrift"
+    forms = [f for f in (verb, *load_vocabulary().verbs[verb].synonyms) if "the boat" in f]
+    assert len(forms) == 4
+    for path in BOAT_SHIPS:
+        ship = load_ship(str(path))
+        for boat in ship.spec.boats:
+            for form in forms:
+                said = form.replace("the boat", boat.name)
+                assert grammar.parse(ship, said).verb == verb, (path.stem, said)
+    w0 = at_anchor_in(CARRICK_ROAD, ship="data/ships/brig.yaml")
+    w0.run(60)
+    assert B.state_boat(w0.own).id == "launch"
+    for order, said in (
+        (
+            "cut the cutter adrift",
+            "The cutter stays griped on the booms; the launch stands for all her boats here.",
+        ),
+        ("cast the gig adrift", "She carries no gig; the launch stands for all her boats here."),
+    ):
+        w = replay.trial_copy(w0, raising=True)
+        r = w.submit(order)
+        w.run(2)
+        assert r.kind == "order.rejected" and r.text.split("): ", 1)[1] == said, r.text
+        assert not w.dealings.boat.lost and w.readings.words("boat") == "the launch at the booms"
+    w = replay.trial_copy(w0, raising=True)
+    assert w.submit("cut the launch adrift").kind == "boat.lost"
+    w.run(2)
+    assert w.dealings.boat.lost == "cut adrift"
+    assert w.readings.words("boat").startswith("the launch lost: cut adrift on the ")
+
+
+def _in_hand(world) -> set[str]:
+    """The scripts of the evolutions in hand, by their classes' names."""
+    runner = world.ship.extra["evolutions"]
+    return {type(i.script).__name__ for i in runner.instances if i.script is not None}
+
+
+@pytest.mark.parametrize("order", ["veer the boat astern", "hoist in the boat"])
+def test_a_checkpoint_taken_while_her_boat_is_hoisted_out_or_in_is_read_and_goes_on(
+    tmp_path, order
+):
+    """The checkpoint list (`freesail/core/checkpoint_names.py`, written by its tool) holds the
+    boat's scripts: `VeerBoatAsternScript`, `HoistInBoatScript` and `_BoatPlaceScript`, their
+    base. The frigate of the naval cruise at anchor in the Sound, her launch two minutes into
+    being hoisted out (or hoisted in from the tow) when the game is saved: the save is taken up
+    by `--load` from its checkpoint, the order still in hand, and runs on to the same log as the
+    game that was not saved, the boat in tow (or in). Old: the three names lacking from the list
+    (truth 7-606, its kin), the checkpoint was refused and the save replayed from its journal."""
+    from freesail.ui.server import prepare_game, server_parser
+
+    args = server_parser().parse_args(["--scenario", "data/scenarios/naval-cruise.yaml"])
+    world = prepare_game(args, say=lambda _line: None)
+    world.run(60)
+    if order == "hoist in the boat":
+        assert world.submit("veer the boat astern").kind == "order.accepted"
+        world.run(600)  # her launch in tow 425 s on
+        assert "boat_in_tow" in world.ship.extra
+    assert world.submit(order).kind == "order.accepted"
+    world.run(120)
+    script = "VeerBoatAsternScript" if order.startswith("veer") else "HoistInBoatScript"
+    assert script in _in_hand(world)
+    save = tmp_path / "mine.json"
+    replay.save_to_file(world, save)
+    args = server_parser().parse_args(["--load", str(save)])
+    loaded = prepare_game(args, say=lambda _line: None)
+    assert loaded.load_report.how == "checkpoint", loaded.load_report.checkpoint
+    assert script in _in_hand(loaded)
+    world.run(400)
+    loaded.run(400)
+    assert loaded.log.digest() == world.log.digest()
+    done = "boat.in_tow" if order.startswith("veer") else "boat.in"
+    assert [e.text for e in loaded.log.all() if e.kind == done]
