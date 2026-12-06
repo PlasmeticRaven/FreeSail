@@ -2502,3 +2502,57 @@ three miles south of the harbour's mouth on a June evening.
 5. **`&sun=330,-12&lanterns=stern&facing=180`, the wheel three steps out:** night from right
    astern, her stern lantern and its streak on the water toward the eye, and the land dark
    against the sky.
+
+## 2026-12-06: the orbit held to the world, at 6edf111
+
+On `claude/pkg-90-webgl-pilot` alone, never merged. The owner's word on the orbit: "it should
+have an option to unlock the camera from the ship rotation when in orbit mode." The
+coordinating session put it next, before experiments (a) to (d).
+
+### What it does
+
+- **`&orbit=world`, or the key w in the orbit,** holds the eye's bearing to the world. She turns
+  under it.
+- **The default is unchanged:** `&orbit=1` turns the eye with her heading.
+- **The key w was free:** no key of the page, the chart's or the pilot's took it.
+- **How:** her turn between two snapshots is taken off the view's bearing, which is reckoned
+  from her bow.
+- **As before:**
+  - the eye's distance and tilt;
+  - the double-click, home to her lee side by her heading at that moment;
+  - [ and ], a point each way.
+- **The log:** the orbit's line names the key. Each press of w says which way it now holds.
+
+### Measured
+
+Off Cartagena (experiment three's scenario), she was ordered to steer north at 10x, from
+heading 90 degrees. Her heading, the view's bearing from her bow, and their sum, the eye's
+bearing to the world, at each snapshot read:
+
+| Heading | Held to the world: from her bow | Its world bearing | As before: from her bow | Its world bearing |
+|---|---|---|---|---|
+| 90 | 120 | 210 | 120 | 210 |
+| 81 | 129 | 210 | 120 | 201 |
+| 53 | 157 | 210 | 120 | 173 |
+| 23 | 187 | 210 | 120 | 143 |
+| 11 | 199 | 210 | 120 | 131 |
+
+- **After a double-click** at heading 9 to 10: 90 degrees from her bow, her lee side, both ways.
+- **After ] once:** 101 degrees, a point on.
+- **The tilt and the zoom** stayed where they were throughout.
+
+### The model's picture, the fixed view and the speed
+
+- **All three unchanged:** this touches the page alone, and only while the orbit is held.
+- **The renderer is untouched.** A held orbit draws as an orbit at that bearing.
+
+### The tests
+
+On 6edf111: the server's tests, the map view's, and the browser's probe. 69 passed, none failed
+or skipped. No test was added, skipped, xfailed or loosened.
+
+### Pose, for the coordinating session
+
+**The Cartagena scenario, `?view=webgl&orbit=world&coast=1&light=1&facing=120`,** then the order
+`steer north` and the clock at 10x. The hills stay where they are in the view, and she swings
+under the eye.
