@@ -5822,3 +5822,78 @@ Nothing under `freesail/physics/`, and nothing in `client/projection.js`.
    its first second.
 3. **A broadside with "fire on the down roll" at 10x** (V-g29's pose): each flash is drawn
    whole at her down roll, on the same clock as the cloth and the sea.
+
+## 2026-12-06: V-g37, the method for the coast's heights, ports first, at 9f72fa7
+
+The coordinating session's order (Part F, V-g37, at 74a5448c on the package's branch). The
+owner's words: "I'd like you to have the viewer session organize the methodology that was used
+for constructing Cartagena's coastline, for future expansions of the coastline by the chart
+session and sub-sessions. The focus should be on ports, as always, with the coastline most
+detailed there, and the precise detail less important farther from marked locations."
+
+### The file
+
+- **`docs/design/Method-Coastline-Heights.md`,** a file of its own, at 9f72fa7. It touches
+  nothing else.
+- **For the coordinating session to carry** onto the package's branch alone, docs only, for the
+  chart session and the lead. This branch stays unmerged.
+
+### What it holds
+
+1. **What was done for Cartagena,** step by step: the source and its two tiles and how they were
+   fetched; the licence and its notice; the chart's mask and line kept as the shore; the 3" step,
+   the mean of nine, the datum; the file and its size; how the view draws it; the checks.
+2. **The method for a new region, ports first:**
+   - three tiers by distance from the marked places, each with its step, its checks and its bounds;
+   - what to check at a port: the height points, the shore, the leading marks and transits, the
+     landfall mark, the views, the modern works, the step at the patch's edge;
+   - the order of work, with the game's 127 ports by region as its spine.
+3. **How it fits the chart's build:** the presentation's section as ten steps, from the fetch to
+   the page.
+4. **How it divides among sub-sessions:** the chart session's own hash first, then a sub-session's
+   brief, what it produces, checks and sends back.
+5. **The rulings owed:** the notice; Teide and int16; the coast true or by her reckoning; the
+   tiers; judged heights replaced; the modern works.
+
+### Measured for it, beyond what was written before
+
+No new downloads: the two tiles already in scratch, the bucket's readme saved at the fetch, and
+the chart as committed.
+1. **The seven height points in Cartagena's box,** each against the model within 100 m, 300 m and
+   1 km.
+   - Only Galeras's height is from a source (Smyth 1854, p. 431), and it agrees: 208 m.
+   - The other six are the chart's judgement or memory. The Podadera's 50 m reads 91 m within
+     100 m, and Navidad's point stands at the water.
+2. **The chart's level-2 tiles already clip** at int16's 3,276.7 m: 374 cells under Teide and 114
+   under Mulhacén. Etna's tile reaches 3,263.1 m in GEBCO's fill. So Teide is not alone in the
+   ruling.
+3. **The game's 127 ports placed:** 112 lie in a level-3 harbour patch and 14 do not.
+4. **The scenarios' ports by use:** of 48 that name ports, Falmouth and Plymouth are in 32 each and
+   Brest in 29. So the western Channel comes first.
+5. **The model's tiles are 2400 columns wide from 50° N** (the bucket's readme). The Channel reads
+   both widths, where the Cartagena reader assumed 3600.
+
+### Judgement
+
+Every choice that is not a measure or a source is marked in the file. The tiers' radii and steps
+are proposals for the owner and the lead:
+- the port's harbour patch, and at least 3 miles about its points, at 1";
+- 1 mile about each mark and along each transit, at 3";
+- the rest of level 2 at 3", and level 1 at 30" beyond.
+
+### The bounds kept
+
+- No code and no new download. The subagent's scratch scripts were read for the steps; none is
+  committed.
+- The owner's books are cited by page from the chart's own features file, never their text.
+
+### The tests
+
+On this tree with the file: `tests/test_downloads.py`, which checks the files the game ships by
+their folders, 20 passed. No other test reads `docs/design/`. No test was added, skipped, xfailed
+or loosened.
+
+### Next
+
+The owner says this closes the week's work. I stop here and wait for the coordinating session's
+message.
