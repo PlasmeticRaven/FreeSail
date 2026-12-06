@@ -91,9 +91,10 @@
   // her lanterns (judgement, the game giving no places): a stern lantern on its crane above the
   // taffrail; a top light in each lower mast's top, abaft the mast, above the topmast's heel; a
   // fishing vessel's lantern in her foremost rigging above the mast's foot. A lantern lights a face
-  // by LAMP_K at its foot falling to half at LAMP_HALF_M; at most MAX_LAMPS are drawn
+  // by LAMP_K at its foot falling to half at LAMP_HALF_M; at most SHIP_LAMPS a ship, MAX_LAMPS in
+  // all with the ships in sight (experiment (e)), hers first
   var LANTERN_ABOVE_RAIL_M = 0.9, TOP_LIGHT_ABAFT_M = 1.5, TOP_LIGHT_ABOVE_M = 1.0, NETS_LANTERN_M = 4.0;
-  var LAMP_K = 0.9, LAMP_HALF_M = 4.0, MAX_LAMPS = 4;
+  var LAMP_K = 0.9, LAMP_HALF_M = 4.0, SHIP_LAMPS = 4, MAX_LAMPS = 16;
   var LAMP_COLOUR = [1.0, 0.76, 0.42];
   // the guns' flashes as lights (experiment (a), judgement): a flash lights a face by FLASH_K at
   // its foot, times its strength (its charge over 6 lb, fading as the square of its time left),
@@ -1643,10 +1644,11 @@
    *  by the page's time (CLOTH_MAX_RATE, CLOTH_MAX_FRAME_S), or let settle CLOTH_SETTLE_S when
    *  new; and its parts and outlines laid on it: {fill, stroke, clear} (each {a, n}, the
    *  layouts' floats), `ms`, the cloth's work, and `steps`, the steps taken. */
-  function clothOf(c, skeleton, o) {
+  function clothOf(c, skeleton, o, key) {
     var t0 = now();
     var T = clothTemplate(skeleton, o.angle || 0);
-    var states = c.cloths || (c.cloths = {}), seen = {};
+    // another ship's flags (experiment (e)) kept apart by her key
+    var states = key ? (c.clothsOf || (c.clothsOf = {}))[key] || (c.clothsOf[key] = {}) : c.cloths || (c.cloths = {}), seen = {};
     var w = P().windVector(o.angle || 0), wl = Math.hypot(w[0], w[1]) || 1, air = [w[0] / wl, w[1] / wl, 0];
     var speed = Math.max(o.speed || 0, 0), steps = 0, moved = false;
     var live = T.flags.map(function (F) {
@@ -1704,7 +1706,7 @@
       if (!seen[id]) delete states[id];
     });
     // how many times the cloth has moved on this context (the sun's shadows draw it anew then)
-    if (steps || moved) c.clothMoves = (c.clothMoves || 0) + 1;
+    if ((steps || moved) && !key) c.clothMoves = (c.clothMoves || 0) + 1;
     return { fill: T.fill, stroke: T.stroke, clear: T.clear, flags: T.flags.length, ms: now() - t0, steps: steps };
   }
 
@@ -1924,16 +1926,17 @@
         gl.uniform3fv(gl.getUniformLocation(prog, "uSunCol"), L.sunCol);
         gl.uniform3fv(gl.getUniformLocation(prog, "uLines"), L.lines);
         gl.uniform3fv(gl.getUniformLocation(prog, "uToViewer"), toViewer);
-        // her lanterns light her alone: another ship's faces take none of them
-        gl.uniform1i(gl.getUniformLocation(prog, "uLampN"), ship === ships[0] ? L.lamps.length : 0);
+        // her lanterns light her alone, another ship's faces taking none of them; with the ships
+        // in sight as themselves (experiment (e)), every lantern lights every ship
+        gl.uniform1i(gl.getUniformLocation(prog, "uLampN"), ship === ships[0] || view.lightOthers ? L.lamps.length : 0);
         if (L.lamps.length) {
-          gl.uniform3fv(gl.getUniformLocation(prog, "uLamps"), [].concat.apply([], L.lamps.map(function (q) { return heeled(q, Math.cos(ship.heel || 0), Math.sin(ship.heel || 0), 0); })));
+          gl.uniform3fv(gl.getUniformLocation(prog, "uLamps"), [].concat.apply([], L.lamps.map(function (q) { return heeled(q, Math.cos(ships[0].heel || 0), Math.sin(ships[0].heel || 0), 0); })));
           gl.uniform3fv(gl.getUniformLocation(prog, "uLampCol"), scale3(LAMP_COLOUR, LAMP_K * L.night));
         }
       }
       shadowUniforms(gl, prog, sh);
-      // the guns' flashes light her alone, as her lanterns do
-      var nf = ship === ships[0] ? flashes.length : 0;
+      // the guns' flashes light her alone, as her lanterns do; every ship, with the ships in sight
+      var nf = ship === ships[0] || view.lightOthers ? flashes.length : 0;
       gl.uniform1i(gl.getUniformLocation(prog, "uFlashN"), nf);
       if (nf) {
         gl.uniform4fv(gl.getUniformLocation(prog, "uFlashes"), flashAt);
@@ -2039,6 +2042,20 @@
       clothPass(0, c.fill);
       clothPass(1, c.stroke);
     }
+    // another ship's flags as cloth (experiment (e)), each on her own
+    function otherCloth(i, prog) {
+      (view.otherCloths || []).forEach(function (oc) {
+        var part = c.clothParts[i], data = [oc.cl.fill, oc.cl.stroke, oc.cl.clear][i];
+        if (!data.n) return;
+        gl.bindBuffer(gl.ARRAY_BUFFER, part.buf);
+        gl.bufferData(gl.ARRAY_BUFFER, data.a.subarray(0, data.n), gl.DYNAMIC_DRAW);
+        uniforms(prog, ships[oc.ship]);
+        gl.bindVertexArray(part.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, data.n / (i ? STROKE_FLOATS : FILL_FLOATS));
+      });
+    }
+    otherCloth(0, c.fill);
+    otherCloth(1, c.stroke);
     if (!view.mode) {
       // the see-through strokes (the faint lines), left out of the measures
       gl.enable(gl.BLEND);
@@ -2046,6 +2063,7 @@
       gl.depthMask(false);
       pass(2);
       if (cl) clothPass(2, c.stroke);
+      otherCloth(2, c.stroke);
       if (view.smoke && view.smoke.n) {
         // the smoke's puffs, the farthest first, each over those behind it: read against the
         // depth, so that her sails and hull before a puff hide it, and written to none
@@ -2324,9 +2342,15 @@
 
   /** The coast's place in her own axes from her place (`here`, {lat, lon}) and heading (radians
    *  from north to the east): its turn and the box's middle in metres ahead and to starboard. */
-  function coastPlace(mesh, here, heading) {
-    var kx = M_PER_DEG * Math.cos((here.lat * Math.PI) / 180);
-    var n = (mesh.origin.lat - here.lat) * M_PER_DEG, e = (mesh.origin.lon - here.lon) * kx;
+  function coastPlace(mesh, here, heading, from) {
+    // its middle by her reckoned place (`here`), or as served from her truth (`from`: metres
+    // north and east, V-g17)
+    var n = from ? from[0] : 0, e = from ? from[1] : 0;
+    if (!from) {
+      var kx = M_PER_DEG * Math.cos((here.lat * Math.PI) / 180);
+      n = (mesh.origin.lat - here.lat) * M_PER_DEG;
+      e = (mesh.origin.lon - here.lon) * kx;
+    }
     var ch = Math.cos(heading), sh = Math.sin(heading);
     return { turn: -heading, at: [n * ch + e * sh, -n * sh + e * ch, 0] };
   }
@@ -2374,7 +2398,18 @@
       var fore = list.reduce(function (a, m) { return m.foot[0] > a.foot[0] ? m : a; });
       out.push([fore.foot[0] - 0.3, 0, fore.foot[2] + NETS_LANTERN_M]);
     }
-    return out.slice(0, MAX_LAMPS);
+    return out.slice(0, SHIP_LAMPS);
+  }
+
+  /** A point of another ship drawn with her (`o`: {heel, heading, at}, as `render`'s `others`)
+   *  in her own unheeled axes, for her heel `heel`: where the shaders put the point heeled and
+   *  placed, taken back through her heel; `dir` true for a way, not a place. */
+  function intoHers(p, o, heel, dir) {
+    var q = heeled(p, Math.cos(o.heel || 0), Math.sin(o.heel || 0), 0);
+    var ct = Math.cos(o.heading || 0), st = Math.sin(o.heading || 0);
+    var w = [q[0] * ct - q[1] * st, q[0] * st + q[1] * ct, q[2]];
+    if (!dir) w = [w[0] + o.at[0], w[1] + o.at[1], w[2] + (o.at[2] || 0)];
+    return heeled(w, Math.cos(heel || 0), -Math.sin(heel || 0), 0);
   }
 
   function lightOf(sun, facing) {
@@ -2512,7 +2547,7 @@
     var others = (opts.others || []).map(function (o) {
       return (o.mesh = o.mesh || meshOf(o.skeleton, opts));
     });
-    var cm = opts.coast && opts.coast.here ? (opts.coast.mesh = opts.coast.mesh || coastMeshOf(opts.coast.data)) : null;
+    var cm = opts.coast && (opts.coast.here || opts.coast.from) ? (opts.coast.mesh = opts.coast.mesh || coastMeshOf(opts.coast.data)) : null;
     if (cm) others.push(cm);
     (c.others || []).forEach(function (m) {
       if (others.indexOf(m) < 0 && m !== mesh) {
@@ -2521,8 +2556,11 @@
       }
     });
     c.others = others;
-    (opts.others || []).forEach(function (o) {
+    var otherCloths = [];
+    (opts.others || []).forEach(function (o, i) {
       var at = [o.at[0], o.at[1], 0];
+      // her flags as cloth (experiment (e)), her own apparent wind on them, kept by her key
+      if (opts.cloth && o.cloth && !opts.mode) otherCloths.push({ ship: ships.length, cl: clothOf(c, o.skeleton, o.cloth, o.key || "o" + i) });
       ships.push({ parts: uploaded(c, o.mesh), heel: o.heel || 0, turn: o.heading || 0, at: at });
       var sp = spanOf(o.skeleton, facing, o.heel, o.heading, at);
       near = Math.min(near, sp[0] - 1);
@@ -2530,7 +2568,7 @@
     });
     var curve = 0;
     if (cm) {
-      var place = coastPlace(cm, opts.coast.here, opts.coast.heading || 0);
+      var place = coastPlace(cm, opts.coast.here, opts.coast.heading || 0, opts.coast.from);
       ships.push({ parts: uploaded(c, cm), heel: 0, turn: place.turn, at: place.at });
       var csp = spanOf({ frame: cm.frame }, facing, 0, place.turn, place.at);
       near = Math.min(near, csp[0] - 1);
@@ -2552,6 +2590,16 @@
     var box = viewBox(bv.bounds);
     var light = opts.light && !opts.mode ? lightOf(opts.light, facing) : null;
     if (light && opts.lanterns) light.lamps = lanternsOf(skeleton, opts.lanterns);
+    if (light) {
+      // the lanterns of the ships in sight (experiment (e)), in her own axes, after hers
+      (opts.others || []).forEach(function (o) {
+        if (!o.lanterns) return;
+        lanternsOf(o.skeleton, o.lanterns).forEach(function (q) {
+          light.lamps.push(intoHers(q, o, heel));
+        });
+      });
+      light.lamps = light.lamps.slice(0, MAX_LAMPS);
+    }
     var hc = Math.cos(heel || 0), hs = Math.sin(heel || 0);
     var flashes = opts.mode ? [] : (opts.flashes || [])
       .slice()
@@ -2575,7 +2623,7 @@
       mesh.__shadowId = mesh.__shadowId || ++shadowSerial;
       shadow.key = [mesh.__shadowId, heel, light.sun.join(","), curve, cloth ? c.clothMoves || 0 : -1].join("|");
     }
-    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit, flashes: flashes, smoke: smoke, cloth: cloth, shadow: shadow });
+    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit, flashes: flashes, smoke: smoke, cloth: cloth, shadow: shadow, otherCloths: otherCloths, lightOthers: !!opts.lightOthers });
     if (opts.finish) c.gl.finish();
     var t3 = now();
     return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, light: light, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0, shadow: !!shadow };
@@ -2604,5 +2652,6 @@
     lightOf: lightOf,
     lanternsOf: lanternsOf,
     coastMeshOf: coastMeshOf,
+    intoHers: intoHers,
   };
 })(window);
