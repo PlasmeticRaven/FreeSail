@@ -41285,6 +41285,69 @@ New: `test_every_ships_boat_is_drawn_while_in_tow_and_the_view_rescales_in_one_s
 
 **Its reader's findings** (a reader who did not move the pins, at fad4699): no fault in the code or the tests, and every figure here reproduced but the one named above. Mended at their cause, in a second commit: the static drawing pinned (above); the scale table's page and scene stated, with the model's picture beside it; the guard's name, the renamed case's narrowed least x, and the citations below; the drawing's comment, which said a second boat hung from the first's transom.
 
+### V-l: the lugs and the settee on raked masts swung about the mast's raked line on the good hand (the owner's ruling of 2026-12-05; 2026-12-06)
+
+**The cause, measured** (T-v4b's second cause, on the lugs): a lug's cut, and a settee's, swung whole about its slings' upright by its sheet's angle, on either hand. Below the slings a mast raked aft stands forward of that upright, so the cloth there swung to windward through the mast. Two measures, old (5aac478) beside new, on the good hand, the starboard tack (the larboard the same):
+
+1. T-v4b's (`clear_lugs.py` in the session's scratch): the drawn outline athwart its mast at the mast's own place fore and aft, from her deck up, its least distance to leeward of the mast's line (negative, to windward):
+
+   | Sail | Rake | 0.3 rad | 0.56 rad | 0.9 rad |
+   |---|---|---|---|---|
+   | lugger, fore lug | 1.6 degrees | 0.20 / 0.20 | 0.19 / 0.20 | 0.20 / 0.20 |
+   | lugger, main lug | 4.8 | 0.19 / 0.19 | -0.04 / 0.19 | -1.02 / 0.20 |
+   | lugger, mizen lug | 9.5 | -0.12 / 0.19 | -0.65 / 0.20 | -1.23 / 0.20 |
+   | bilander, settee | 2.8 | 0.18 / 0.18 | 0.18 / 0.18 | 0.19 / 0.19 |
+
+   It does not hold at 1.3 rad: the cloth stands nearly athwart, so a level slice meets the mast's place fore and aft at a glancing angle, and a lug's fore third lies to windward of its mast by design (a lug running is an offset square).
+2. One that holds at every sheet: the mast's raked line against the plane of the drawn tack, throat and peak, at the deck (metres, to leeward of the plane positive):
+
+   | Sail | 0.3 rad | 0.56 rad | 0.9 rad | 1.3 rad |
+   |---|---|---|---|---|
+   | lugger, fore lug | -0.06 / -0.18 | 0.06 / -0.16 | 0.21 / -0.12 | 0.35 / -0.05 |
+   | lugger, main lug | 0.28 / -0.18 | 0.67 / -0.16 | 1.10 / -0.12 | 1.44 / -0.05 |
+   | lugger, mizen lug | 0.31 / -0.18 | 0.73 / -0.16 | 1.19 / -0.12 | 1.55 / -0.05 |
+   | bilander, settee | -0.08 / -0.17 | 0.02 / -0.15 | 0.14 / -0.11 | 0.26 / -0.05 |
+
+   At the slings the mast's line stood to windward of the plane, old and new, by a mast's half-diameter times the cosine of the sheet's angle (the new figures above). So old, wherever the deck's figure is positive, the mast came through the cloth's plane between the slings and the deck; new, it runs beside the plane, as far to windward at the deck as at the slings.
+
+**Now** (`client/projection.js`, `lugCut`): on the good hand (`clearOfMast`, the pivot's: the yard and the cloth to leeward, not aback) on a raked mast, the cut swings whole about its pivot mast's raked line through its slings by its sheet's angle, as a whole lateen's does since T-v4b and a course cut at the mast does. Every length is kept.
+- **A lug topsail** swings with its lower lug, about that lug's mast and slings, so its clew stays at that lug's peak.
+- **The bad hand, aback and lowered** are drawn as before. About an upright mast (the boats') the two swings are one, and the old arithmetic is kept, so the boats' figures are the same to the last digit.
+- **The clews are not held out** by their sheets as a whole lateen's are: a lug's and a settee's lie abaft their slings and go out with their sheets, so T-v4b's first cause is not theirs.
+- **The settee's sheet block** stands a fathom abaft where the clew stands at the sail's floor, abreast of it, on the good hand, so it is placed by the same swing. On the bilander it is 0.026 m farther to leeward and 0.002 m forward ([-11.413, -1.213, 2.796] then, [-11.411, -1.239, 2.796] now, on the starboard tack at 0.56 rad).
+
+**What moves, old (5aac478) beside new.** Every committed file, as filed, as a static drawing, and with every sail she bends set at 0.56 rad, her lugs on the good hand and on the bad, on both tacks; every figure and the frame, point for point:
+- **the lugger:** her fore, main and mizen lugs and her two lug topsails, their yards, their sheets, and the topsails' braces and lifts. Her taille-vent files no cut and is drawn from its yard's ends, unmoved;
+- **the bilander:** her settee, its yard, its sheet and its derrick;
+- **nothing else in any file.** The frame is the same in every state, so the view's bounds are.
+
+How far a corner moves at most on the good hand (metres):
+
+| Sail | 0.3 rad | 0.56 rad | 0.9 rad | 1.3 rad |
+|---|---|---|---|---|
+| lugger, fore lug | 0.12 | 0.22 | 0.34 | 0.48 |
+| lugger, main lug | 0.44 | 0.82 | 1.29 | 1.82 |
+| lugger, mizen lug | 0.45 | 0.84 | 1.32 | 1.84 |
+| lugger, fore topsail | 0.06 | 0.11 | 0.18 | 0.26 |
+| lugger, main topsail | 0.19 | 0.35 | 0.56 | 0.81 |
+| bilander, settee | 0.11 | 0.21 | 0.34 | 0.51 |
+
+The swing carries a corner abaft the mast up as it goes out, and one forward of it down. At 0.56 rad the main lug's peak is 0.08 m higher and its clew 0.11, and its throat 0.04 m lower and its tack 0.02.
+
+**Found beside it, and not built: the lugger's fixed frame does not hold her lugs** (for the lead; the owner's T-f and B-7). Her frame (`fullRigFrame`) swings each lug yard about its middle by half its length, at its middle's height, as every yard. A lug is slung a third from its fore end, and her lug topsails stand above the lower mastheads. Her drawing's width and height over her bounds' (1.000 where the bounds hold her), the most over 16 bearings at three heels (0 and 0.15 rad either way), both tacks, with and without her topsails:
+
+| Sheet | 0 rad | 0.3 | 0.56 | 0.9 | 1.1 | 1.3 | 1.48 |
+|---|---|---|---|---|---|---|---|
+| width, old | 1.000 | 1.000 | 1.000 | 1.000 | 1.024 | 1.055 | 1.069 |
+| width, new | 1.000 | 1.000 | 1.000 | 1.042 | 1.097 | 1.171 | 1.209 |
+| height, old | 1.050 | 1.059 | 1.066 | 1.073 | 1.076 | 1.078 | 1.079 |
+| height, new | 1.050 | 1.058 | 1.066 | 1.075 | 1.080 | 1.085 | 1.088 |
+
+- **The height is the old fault alone.** Her topsails rise above the frame at every sheet, 5 to 8%.
+- **The width grows with V-l.** The swing about the raked line carries a clew below the slings out on a longer arm. Seen from ahead or astern, eased off past 0.9 rad, her lugs now run past the bounds' sides by as much as 21% of the width, where they ran 7% from 1.1 rad.
+- **The mend:** her frame would take each lug yard about its slings, reaching its cut's furthest corner and its topsail's, every way, at the heights its swing reaches (as the whole lateen's does since V1). That moves the lugger's bounds, and so her scale, in every state: for the lead and the owner to rule on, as a rescale (B-7).
+- The bilander's frame holds her settee at every sheet, old and new (`test_the_frame_holds_the_settee_across_states`).
+
 ### Pins moved, old beside new
 
 None of the base's. No case of `tests/test_view_geometry.py` or `tests/test_pictures.py` from before this package was changed but one docstring's words (`test_a_whole_lateen_with_its_cut_is_drawn_as_a_standing_lug_to_leeward`: its lateen carries neither key, `dipping` nor `cut_at_mast`, and its words now say so; its name and its assertions are kept), and no threshold moved. New: V1's 24 cases, V2's 19 and the edge's belly's 28 in `tests/test_view_geometry.py` (71, none of the base's removed or renamed).
@@ -41308,11 +41371,19 @@ The boat's viewer list (2026-12-06), this package's own cases, old beside new as
 
 New: 21, above. That makes 229 in this package, two of its own renamed, none of the base's removed or renamed: a running sum of each entry's new cases (the guard counted 19 in V3's entry and 20 since), not the cases collected today. No threshold moved, and `tests/test_pictures.py` is untouched.
 
+V-l (2026-12-06), old beside new as at 5aac478, in `tests/test_view_geometry.py`:
+- `test_the_settee_swung_by_its_sheet_lies_to_leeward_on_its_cut` (6). Old: each corner as high as the file has it and as far from the slings' upright as the file has it fore and aft, the head swung through the sheet's angle in plan. New: each corner on the swing about the main mast's raked line through its slings, to a micrometre (`_about_the_mast`, T-v4b's helper), and the mast's line beside the plane of the swung tack, throat and peak, to windward of it as far at the deck as at the slings. Its other assertions are kept.
+- `test_with_its_yard_on_the_weather_side_the_settee_lies_against_the_mast_to_leeward` (2). Old: the weather side's corners were the lee side's moved across by the mast's diameter. New: the weather side's corners on the swing about the slings' upright, each as high as filed, as drawn before; the good hand is no longer that swing. Its other assertions are kept.
+- `settee_block`, the helper that places the sheet's block, swings the clew to the floor as the drawing does on the good hand: 0.040 m farther to leeward and 0.003 m forward on the fixture's settee ([-14.199, -1.381, 1.650] then, [-14.197, -1.420, 1.649] now). Its two cases' assertions (`test_the_settees_sheet_leads_to_its_block_a_fathom_abaft_its_clew_at_its_floor`, 2, and the weather case's) are unchanged.
+- `test_a_whole_lateen_with_its_cut_is_drawn_as_a_standing_lug_to_leeward` (1): its yard's ends on the swing about the fixture's mizzen's raked line (4.5 degrees), where they stood at the cut's heights: the throat 0.027 m lower than then, the peak 0.054 m higher.
+
+New: `test_the_lugs_on_the_good_hand_swing_about_their_raked_masts` (4: the good hand and the bad, at 0.56 and 1.3 rad). The old drawing fails 13 of the 15 moved and new cases; the bad hand's two pass on both, as they must. A mutant swinging the bad hand too about the raked line fails 4 (the bad hand's two and the weather case's two). That makes 233 in this package, none removed or renamed. No threshold moved, and `tests/test_pictures.py` is untouched.
+
 ### Not built, for the lead
 
 Nothing. V3, a manoeuvre's change of the lateens and the foot's arithmetic, held here until the engine's served step (the lead's rulings, nudge 88: V3 waited for the step; the change served in it and drawn with V3; the foot mended in it and followed), are built in V3's hash: above.
 
-T-v4b's second cause on a lug's or a settee's raked mast: their cut swings about its slings' upright on either hand, and below the slings the mast stands forward of that upright, so that on the good hand at 0.56 rad the lugger's main and mizen lugs lie 0.04 and 0.65 m to windward of their masts' lines (their outlines athwart each mast at its own place, from her deck up; her fore lug clear). The same swing about the mast's raked line would mend it there, and would move the committed lugs and settee on raked masts on the good hand: the lugger's fore, main and mizen lugs and her taille-vent (1.6 to 9.5 degrees), and the bilander's settee (2.8); the boats' masts stand upright. Not built under T-v4b, whose ask was the whole lateens: for the lead to rule on.
+T-v4b's second cause on a lug's or a settee's raked mast: their cut swings about its slings' upright on either hand, and below the slings the mast stands forward of that upright, so that on the good hand at 0.56 rad the lugger's main and mizen lugs lie 0.04 and 0.65 m to windward of their masts' lines (their outlines athwart each mast at its own place, from her deck up; her fore lug clear). The same swing about the mast's raked line would mend it there, and would move the committed lugs and settee on raked masts on the good hand: the lugger's fore, main and mizen lugs and her taille-vent (1.6 to 9.5 degrees), and the bilander's settee (2.8); the boats' masts stand upright. Not built under T-v4b, whose ask was the whole lateens. **Built under V-l** (2026-12-06, the owner's ruling), above; the lugger's fixed frame, found beside it, is not built (V-l, above).
 
 The boat's viewer list leaves, as the design does (§3), the boat drawn on the booms while aboard and each boat her own place and drawing; and, by B-7 ("the viewer's builder may refine it later"), a rescale eased over seconds in place of the step.
 

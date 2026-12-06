@@ -953,6 +953,65 @@ def test_a_lug_running_is_an_offset_square_two_thirds_to_one_side(tmp_path):
     assert abs(peak[1]) == pytest.approx(2.0 * abs(throat[1]), rel=0.25)
 
 
+LUGS_RAKED = """
+    const sk = P.buildSkeleton(d.graph, d.snap);
+    const deck = d.graph.hull.deck_height_m;
+    const out = {};
+    ['fore', 'main', 'mizen'].forEach(n => {
+      const y = sk.spars[n + '.lug_yard'], m = sk.spars[n + '.mast'];
+      out[n] = {corners: sk.figures.filter(f => f.id === n + '.lug')[0].corners, sling: y.centre,
+                run: m.xAt(y.centre[2] + 1) - m.xAt(y.centre[2]), foot: m.xAt(deck),
+                top: m.xAt(y.centre[2])};
+    });
+    return out;
+"""
+
+
+@needs_node
+@pytest.mark.parametrize("sheet_rad", [0.56, 1.3])
+@pytest.mark.parametrize("hand", ["good hand", "bad hand"])
+def test_the_lugs_on_the_good_hand_swing_about_their_raked_masts(tmp_path, hand, sheet_rad):
+    """Package 90 (V-l, the owner's ruling of 2026-12-05): swung about its slings' upright, a lug's
+    cloth below them swung to windward through a raked mast, which stands forward of that upright
+    there. The lugger's lugs on the starboard tack, their masts raked 1.6, 4.8 and 9.5 degrees: on
+    the good hand, the yard to leeward, each cut swings whole about its mast's raked line through
+    its slings, each corner where that swing puts it, and the mast's line runs beside the plane of
+    its tack, throat and peak, to windward of it as far at the deck as at the slings. On the bad
+    hand, the yard to windward, each swings about its slings' upright as before, each corner as
+    high as the file has it. As at 5aac478 the good hand swung about the upright too, and the
+    mast's line at the deck stood to leeward of that plane: the fore's, the main's and the mizen's
+    by 0.06, 0.67 and 0.73 m at 0.56 rad, and 0.35, 1.44 and 1.55 m at 1.3 rad."""
+    tack = "starboard"
+    lee = _lee(tack)
+    data = lugger_by_the_wind(tack, math.degrees(sheet_rad), topsails=False)
+    good = hand == "good hand"
+    if not good:
+        for s in data["snap"]["sails"]:
+            if s["id"] in ("fore.lug", "main.lug"):
+                s["lug_side"] = tack
+    got = run_js(tmp_path, data, LUGS_RAKED)
+    deck = data["graph"]["hull"]["deck_height_m"]
+    a = sheet_rad
+    for name in ("fore", "main", "mizen") if good else ("fore", "main"):
+        g = got[name]
+        assert g["run"] < -0.02, name  # raked aft
+        cut = next(s for s in data["graph"]["sails"] if s["id"] == name + ".lug")["corners_m"]
+        sx = cut[1][0] + (cut[2][0] - cut[1][0]) / 3.0
+        drawn = [g["corners"][i] for i in (3, 0, 1, 2)]  # tack, throat, peak, clew
+        sling = g["sling"]
+        for p, q in zip(drawn, cut, strict=True):
+            if good:
+                want = _about_the_mast(q, sx, deck, sling, g["run"], -lee * a)
+            else:
+                dx = q[0] - sx
+                want = [sling[0] + dx * math.cos(a), sling[1] + lee * dx * math.sin(a), deck + q[1]]
+            assert p == pytest.approx(want, abs=1e-6), name
+        if good:
+            ends = [[g["foot"], 0.0, deck], [g["top"], 0.0, sling[2]]]
+            side = _mast_beside_the_cloth(drawn, lee, ends)
+            assert side[0] == pytest.approx(side[1], abs=1e-9) and side[0] < 0.0, name
+
+
 @needs_node
 def test_a_lowered_lug_lies_on_deck_and_a_sent_down_topsail_is_not_drawn(tmp_path):
     data = lugger_by_the_wind("starboard", topsails=False)
@@ -3286,8 +3345,12 @@ def test_a_reef_raises_the_courses_foot_up_the_mast(tmp_path, rig):
 def test_a_whole_lateen_with_its_cut_is_drawn_as_a_standing_lug_to_leeward(tmp_path):
     """Ext §6.1: a lateen with four corners and no key, neither cut at the mast nor `dipping` (no
     file's), is drawn by the lug's cut as a standing sail on the lee side of its tack, its yard from
-    the cut's throat to its peak, not at the fixed tilt a lateen yard with no cut keeps. A whole
-    lateen, with `dipping`, is drawn as its own since package 90 (V1, the cases at the end)."""
+    the cut's throat to its peak, not at the fixed tilt a lateen yard with no cut keeps; on the good
+    hand, as every lug's, swung about its mast's raked line through its slings (package 90, V-l):
+    the fixture's mizzen, raked 4.5 degrees. A whole lateen, with `dipping`, is drawn as its own
+    since package 90 (V1, the cases at the end). As at 5aac478 the yard's ends stood at the cut's
+    heights, swung about the slings' upright: the throat 0.027 m higher than now and the peak 0.054
+    m lower."""
     doc = frigate_with_mizen_yard_doc()
     next(s for s in doc["sails"] if s["id"] == MIZEN_COURSE).pop("cut_at_mast")
     ship = ship_from_dict(doc, "whole.yaml")
@@ -3300,18 +3363,23 @@ def test_a_whole_lateen_with_its_cut_is_drawn_as_a_standing_lug_to_leeward(tmp_p
         data,
         """
         const sk = P.buildSkeleton(d.graph, d.snap);
-        const y = sk.spars['mizzen.yard'];
+        const y = sk.spars['mizzen.yard'], m = sk.spars['mizzen.mast'];
         const pieces = sk.figures.filter(f => f.id === 'mizzen.course');
-        return {a: y.a, b: y.b, cut: !!y.cutAtMast, n: pieces.length,
-                corners: pieces[0].corners};
+        return {a: y.a, b: y.b, sling: y.centre, run: m.xAt(y.centre[2] + 1) - m.xAt(y.centre[2]),
+                cut: !!y.cutAtMast, n: pieces.length, corners: pieces[0].corners};
         """,
     )
     deck = data["graph"]["hull"]["deck_height_m"]
     sail = next(s for s in data["graph"]["sails"] if s["id"] == MIZEN_COURSE)
+    a = next(s for s in data["snap"]["sails"] if s["id"] == MIZEN_COURSE)["sheet_angle"]
     _tack, throat, peak, _clew = sail["corners_m"]
+    sx = throat[0] + (peak[0] - throat[0]) / 3.0
     assert not got["cut"] and got["n"] >= 1
-    assert got["a"][2] == pytest.approx(deck + throat[1])
-    assert got["b"][2] == pytest.approx(deck + peak[1])
+    assert got["run"] < -0.05  # raked aft
+    # to starboard, the lee of the larboard tack
+    for end, q in (("a", throat), ("b", peak)):
+        want = _about_the_mast(q, sx, deck, got["sling"], got["run"], -a)
+        assert got[end] == pytest.approx(want, abs=1e-6)
     assert got["b"][1] > 0.5 and got["corners"][2][1] > 0.5  # the peak and the clew to leeward
 
 
@@ -6854,17 +6922,38 @@ def served_deck_at(hull: dict, x: float) -> float:
 def settee_block(graph: dict, tack: str) -> list:
     """Where the settee's sheet is drawn to (Ext §5.9 with the lead's ruling on the bilander's §17
     lead item 4): a fathom abaft the clew at the sail's floor and abreast of it, by the trim's own
-    floor and lead (`TRIM_RANGE`, `LOOSE_FOOTED_LEAD_AFT_M`), with the cut swung about its slings
-    as it is drawn, the slings on the lee side of the mast; on the drawn deck there, read from the
-    served graph (the fixture's or a file's), or on the datum with no profile."""
+    floor and lead (`TRIM_RANGE`, `LOOSE_FOOTED_LEAD_AFT_M`), with the cut swung as it is drawn on
+    the good hand, about the main mast's raked line through its slings (package 90, V-l), the
+    slings on the lee side of the mast; on the drawn deck there, read from the served graph (the
+    fixture's or a file's), or on the datum with no profile."""
     sail, deck, beam = _settee_of(graph)
     sx, sz = _slings_of(graph)
-    cx = sail["corners_m"][3][0]
-    shift = _main_mast_x(graph, deck + sz) - sx
-    floor = TRIM_RANGE["lug"][0]
-    x = sx + shift + (cx - sx) * math.cos(floor) - LOOSE_FOOTED_LEAD_AFT_M
-    y = _lee(tack) * (LUG_LEE_OF_BEAM * beam - (cx - sx) * math.sin(floor))
-    return [x, y, served_deck_at(graph["hull"], x)]
+    lee = _lee(tack)
+    sling = [_main_mast_x(graph, deck + sz), lee * LUG_LEE_OF_BEAM * beam, deck + sz]
+    clew = _about_the_mast(
+        sail["corners_m"][3], sx, deck, sling, _main_mast_run(graph), -lee * TRIM_RANGE["lug"][0]
+    )
+    x = clew[0] - LOOSE_FOOTED_LEAD_AFT_M
+    return [x, clew[1], served_deck_at(graph["hull"], x)]
+
+
+def _main_mast_run(graph: dict) -> float:
+    """The main mast's raked line's run fore and aft in a metre's rise (`xAt`): negative, raked
+    aft."""
+    deck = graph["hull"]["deck_height_m"]
+    return _main_mast_x(graph, deck + 1.0) - _main_mast_x(graph, deck)
+
+
+def _mast_beside_the_cloth(drawn: list, lee: float, pts: list) -> list:
+    """How far each point lies from the plane of a cut's drawn tack, throat and peak (`drawn`,
+    [tack, throat, peak, clew]), to leeward of it positive."""
+    t, h, k = drawn[:3]
+    up_head = [b - a for a, b in zip(t, h, strict=True)]
+    n = _cross3(up_head, [b - a for a, b in zip(t, k, strict=True)])
+    if lee * n[1] < 0.0:
+        n = [-ni for ni in n]
+    size = math.hypot(*n)
+    return [sum(ni * (pi - ti) for ni, pi, ti in zip(n, p, t, strict=True)) / size for p in pts]
 
 
 @needs_node
@@ -6901,11 +6990,16 @@ def test_the_settee_unswung_lies_on_its_files_corners_slung_on_the_mast(tmp_path
 @pytest.mark.parametrize("sheet_deg", [8.0, 30.0, 85.0])
 @pytest.mark.parametrize("tack", ["starboard", "larboard"])
 def test_the_settee_swung_by_its_sheet_lies_to_leeward_on_its_cut(tmp_path, tack, sheet_deg):
-    """Ext §6.3: set, the cut swung whole about its slings by its sheet's angle to the lee of the
-    tack, on either tack: each corner as high as the file has it and as far from the slings' upright
-    as the file has it fore and aft; the head swung through the sheet's angle; the peak and the
-    clew to leeward, the tack to windward of the clew; the yard along the head; cut at the mast in
-    two pieces while the mast stands within the cloth."""
+    """Ext §6.3 and package 90 (V-l, the owner's ruling of 2026-12-05): set on the good hand, its
+    yard to leeward, the cut swung whole by its sheet's angle to the lee of the tack about the main
+    mast's raked line through its slings, on either tack: each corner where that swing puts it,
+    every length kept; the mast's line beside the plane of the swung tack, throat and peak, to
+    windward of it as far at the deck as at the slings; the peak and the clew to leeward, the tack
+    to windward of the clew; the yard along the head; cut at the mast in two pieces while the mast
+    stands within the cloth. As at 5aac478 it swung about its slings' upright, each corner as high
+    as the file has it, and the mast's line below the slings came through that plane: at the deck
+    0.19 m to windward of it at 8 degrees, 0.02 m to leeward at 30 and 0.46 m at 85 (0.26, 0.22 and
+    0.02 m to windward at the slings)."""
     data = settee_by_the_wind(tack, sheet_deg)
     got = run_js(tmp_path, data, SETTEE_FIGURES)
     sail, deck, _beam = _settee_of(data["graph"])
@@ -6913,12 +7007,14 @@ def test_the_settee_swung_by_its_sheet_lies_to_leeward_on_its_cut(tmp_path, tack
     lee = _lee(tack)
     sling = got["sling"]
     drawn = [got["corners"][i] for i in (3, 0, 1, 2)]  # tack, throat, peak, clew
-    for p, (x, z) in zip(drawn, sail["corners_m"], strict=True):
-        assert p[2] == pytest.approx(deck + z)
-        assert math.hypot(p[0] - sling[0], p[1] - sling[1]) == pytest.approx(abs(x - sx))
+    run, turn = _main_mast_run(data["graph"]), -lee * math.radians(sheet_deg)
+    for p, q in zip(drawn, sail["corners_m"], strict=True):
+        assert p == pytest.approx(_about_the_mast(q, sx, deck, sling, run, turn), abs=1e-6)
+    foot = [_main_mast_x(data["graph"], deck), 0.0, deck]
+    top = [_main_mast_x(data["graph"], sling[2]), 0.0, sling[2]]
+    side = _mast_beside_the_cloth(drawn, lee, [foot, top])
+    assert side[0] == pytest.approx(side[1], abs=1e-9) and side[0] < 0.0
     peak = drawn[2]
-    swung = math.degrees(math.atan2(abs(peak[1] - sling[1]), sling[0] - peak[0]))
-    assert swung == pytest.approx(sheet_deg, abs=1e-6)
     assert peak[1] * lee > 0.5 and drawn[3][1] * lee > 0.5
     assert drawn[0][1] * lee < drawn[3][1] * lee
     assert got["yardFig"] == [pytest.approx(drawn[1]), pytest.approx(drawn[2])]
@@ -6938,7 +7034,10 @@ def test_with_its_yard_on_the_weather_side_the_settee_lies_against_the_mast_to_l
     now the weather side, and the one sheet lies the sail to the new lee (`read_sheet`), so that it
     lies against the mast: drawn with its slings a mast's half-diameter to windward of the mast,
     the cloth swung to leeward by its sheet, its sheet to the lee block. Dipped, the yard comes to
-    the lee side and the slings with it (the cases above)."""
+    the lee side and the slings with it (the cases above). On this hand the cut swings about its
+    slings' upright, each corner as high as the file has it: package 90 (V-l) swings the good hand
+    alone about the mast's raked line. As at 5aac478 the two hands were the same cut and the same
+    swing, moved across by the mast's diameter."""
     lee = _lee(tack)
     weather = run_js(tmp_path, settee_by_the_wind(tack, side=tack), SETTEE_FIGURES)
     data = settee_by_the_wind(tack)
@@ -6949,9 +7048,14 @@ def test_with_its_yard_on_the_weather_side_the_settee_lies_against_the_mast_to_l
     assert weather["sling"][0] == pytest.approx(weather["mx"])
     peak, clew = weather["corners"][1], weather["corners"][2]
     assert peak[1] * lee > 0.5 and clew[1] * lee > 0.5  # the cloth to leeward of the tack
-    # the same cut and the same swing, moved across by the mast's diameter
-    for p, q in zip(weather["corners"], leeward["corners"], strict=True):
-        assert [p[0], p[1] - q[1], p[2]] == pytest.approx([q[0], -2.0 * lee * across, q[2]])
+    # about the slings' upright, by the fixture's 20 degrees
+    sail, deck, _beam = _settee_of(data["graph"])
+    sx, _sz = _slings_of(data["graph"])
+    ca, sa = math.cos(math.radians(20.0)), math.sin(math.radians(20.0))
+    drawn = [weather["corners"][i] for i in (3, 0, 1, 2)]  # tack, throat, peak, clew
+    for p, (x, z) in zip(drawn, sail["corners_m"], strict=True):
+        want = [weather["sling"][0] + (x - sx) * ca, -lee * (across + (x - sx) * sa), deck + z]
+        assert p == pytest.approx(want, abs=1e-6)
     (sheet,) = [ln["pts"] for ln in weather["lines"] if ln["cls"] == "sheet"]
     assert sheet[1] == pytest.approx(settee_block(data["graph"], tack))
 

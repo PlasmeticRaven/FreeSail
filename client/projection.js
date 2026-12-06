@@ -536,8 +536,9 @@
      *  both tacks", and the bouffette stays "filled on the incorrect tack, rather than pressing
      *  against the mast"). Whether a whole lateen is on the good hand (`lateenCut`): its yard to
      *  leeward of its mast (`ss`, +1 starboard), its cloth there too (`sw`), and not held aback. A
-     *  lug's and a settee's cut is swung as before on either hand (`lugCut`): their clews lie
-     *  abaft their slings and go out with their sheets. */
+     *  lug's and a settee's cut swings on the good hand about its mast's raked line (`lugCut`,
+     *  V-l), and their clews are not held out: they lie abaft their slings and go out with their
+     *  sheets. */
     function clearOfMast(ss, sw, backed) {
       var lee = tack === "starboard" ? -1 : 1;
       return !backed && ss === lee && sw === lee;
@@ -608,8 +609,15 @@
      *  against the mast. Held over (hung in stays, Ext §5.5 step 2, or hauled to windward by
      *  order) it is drawn on the side its sheet holds it (`sheet_side`, package 98, step 3).
      *  And its sheet's block (`block`, SETTEE_SHEET_FLOOR), on the lee side wherever the sheet
-     *  holds the cloth. Returns {pts, pivotMast, along, normal, onDeck, block}, or null with
-     *  no cut. */
+     *  holds the cloth. Package 90 (V-l, the owner's ruling of 2026-12-05): swung about its
+     *  slings' upright, the cloth below them swung to windward through a raked mast, which
+     *  stands forward of that upright there (on the good hand at 0.56 rad the lugger's main and
+     *  mizen lugs 0.04 and 0.65 m to windward of their masts' lines, at 5aac478). On the good
+     *  hand (`clearOfMast`, its pivot's) the cut swings whole about its pivot mast's raked line
+     *  through its slings, as a whole lateen's does (`lateenCut`); about an upright mast the two
+     *  swings are one. A lug topsail swings with its lower lug, its clew at that lug's peak; a
+     *  settee's block stands by its clew on that swing. Returns {pts, pivotMast, along, normal,
+     *  onDeck, block}, or null with no cut. */
     function lugCut(spec, mastAt) {
       if (!spec || !spec.corners_m || spec.corners_m.length !== 4) return null;
       var host = spec.sheeted_to ? sailSpecs[spec.sheeted_to] : null;
@@ -627,21 +635,35 @@
       var held = spec.settee ? sailDyn(spec).sheet_side : null;
       var sw = spec.settee ? (held ? (held === "starboard" ? 1 : -1) : tack === "starboard" ? -1 : 1) : ss;
       var ca = Math.cos(a), sa = Math.sin(a);
+      var mx = sx + shift;
+      var run = M && M.xAt ? M.xAt(deck + sz + 1) - mx : 0;
+      var axis = norm(v(run, 0, 1));
+      // the good hand on a raked mast: about its pivot mast's raked line through its slings (V-l);
+      // about an upright one the two swings are one, and the upright's is kept to the last digit
+      var clear = !down && run !== 0 && clearOfMast(ss, sw, sailDyn(host || spec).backed);
+      /** A corner of the cut, from its slings, swung by `turn` about that line (Rodrigues). */
+      function about(q, turn) {
+        var r = v(q[0] - sx, 0, q[1] - sz), ct = Math.cos(turn), st = Math.sin(turn);
+        return add(add(mul(r, ct), mul(cross(axis, r), st)), mul(axis, dot(axis, r) * (1 - ct)));
+      }
       var pts = spec.corners_m.map(function (q) {
         var dx = q[0] - sx;
-        if (down) return v(sx + shift + dx, 0, deck + ON_DECK_M);
-        return v(sx + shift + dx * ca, ss * lugLee - sw * dx * sa, deck + q[1]);
+        if (down) return v(mx + dx, 0, deck + ON_DECK_M);
+        if (!clear) return v(mx + dx * ca, ss * lugLee - sw * dx * sa, deck + q[1]);
+        var p = about(q, -sw * a);
+        return v(mx + p[0], ss * lugLee + p[1], deck + sz + p[2]);
       });
       var along = down ? [-1, 0, 0] : [-ca, sw * sa, 0];
       var block = null;
       if (spec.settee) {
         // a fathom abaft the clew at the sail's floor and abreast of it, on the lee side, with
-        // the yard on that side of the mast: a fixed block, wherever the yard hangs now
-        var cdx = spec.corners_m[3][0] - sx;
-        var bx = sx + shift + cdx * Math.cos(SETTEE_SHEET_FLOOR) - SETTEE_LEAD_AFT_M;
-        var bz = profile ? deckAt(profile, bx) : null;
+        // the yard on that side of the mast, on the good hand's swing: a fixed block, wherever
+        // the yard hangs now
         var leeSign = tack === "starboard" ? -1 : 1;
-        block = v(bx, leeSign * (lugLee - cdx * Math.sin(SETTEE_SHEET_FLOOR)), bz === null ? deck : bz);
+        var floorClew = about(spec.corners_m[3], -leeSign * SETTEE_SHEET_FLOOR);
+        var bx = mx + floorClew[0] - SETTEE_LEAD_AFT_M;
+        var bz = profile ? deckAt(profile, bx) : null;
+        block = v(bx, leeSign * lugLee + floorClew[1], bz === null ? deck : bz);
       }
       return {
         pts: pts,
