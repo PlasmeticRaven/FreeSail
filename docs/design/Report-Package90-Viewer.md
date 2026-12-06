@@ -5563,3 +5563,262 @@ All on this tree, 8cdae52: the pilot's code as at bbd7208, its last.
 - **The checks of the owner's pictures** ran on scratch servers beside the fast tier, at a low
   priority: the first picture on the pilot's server, and the caption on the trunk's and the
   viewer's own. Their scenario is scratch and never committed.
+
+## 2026-12-06: V-g36, the seaway's jumps mended at their causes, at cc370f4
+
+The coordinating session's order (Part F, V-g36, at 2e8cc9b1 on the package's branch). The owner
+played a local build of package 90 at f4427812 with this pilot at 47d80807 laid on: a bilander out
+of Torbay, started from the harbour, the season's weather, the business on and the sea kept.
+- At 1x, "the movement of the waves and roll of the ship appear choppy in a way that they did
+  not in the initial pilot".
+- At 10x, "there is still a noticeable intermittent jump".
+
+The order named two faults and a third, smaller, and asked for each to be mended at its cause,
+for the same causes to be looked for elsewhere, and for a test at their level. All three are
+mended here, on the pilot's branch alone, and `tools/pilot_sea_check.py` is the test. The
+measures below are old (47d8080) beside new, at 1x and 10x, over a game aged to tick 10,600.
+
+### What changed
+
+**1. Each game has its own drawn sea, and nothing is counted from where it began (fault 1).**
+- **The cause:** `pilot_ships.ships_routes` took where the game began once, at the server's start.
+  A server started the harbour's way has no game then, so every harbour game had no origin. The
+  page then set her run to nought at each asking, and the water snapped back by her way each
+  second. A server started with a scenario kept that game's origin for every later harbour game.
+- **The mend:** there is no origin. The sea is carried from asking to asking (2), and the
+  carry belongs to its game. The routes make it anew, with the far ships' copies, whenever the
+  driver's world is another (a harbour game, or a save taken up).
+- **Measured at the routes:** a driver started with no scenario, then the harbour's games in
+  turn (the bilander, then `data/scenarios/canaries.yaml`).
+  - **Old:** `run_m` was null in every game.
+  - **Old, the driver started with the bilander:** the Canaries game was served a run of 2,418 km
+    south and 901 km west of Torbay.
+  - **New:** each game's first asking starts its own sea, with its sums at nought.
+- **The same cause elsewhere:**
+  - **`FarCopies`, keyed by vessel id, file and fit, was also kept across games.** It is set
+    anew at each asking from the far body's word, so I found no wrong drawing from it. But it
+    held the last game's copies, and anything on them that the setting does not touch. It is
+    now made anew for each game.
+  - **Nothing else in the routes outlives a game.**
+  - **The page keeps nothing across games:** it reloads itself on the driver's restart message
+    when the harbour takes up a new game.
+
+**2. The waves are carried, never counted from the game's start (fault 2).**
+- **The cause:** each wave's phase was a closed form of the game's clock and her run from the
+  start, by the train's period and bearing at the asking. The engine moves the wind sea once a
+  game minute (here its bearing by about 0.3°, its period by about 0.01 s). Each move re-phased
+  every wave by its change times the whole game's time and run, so the error grew as the game
+  aged.
+- **The mend:** the server carries each train (`SeaCarry`, `train_carried`):
+  - **Its height, period and bearing,** eased toward the served over SEA_EASE_S, 20 game
+    seconds (judgement);
+  - **three sums:** its peak frequency over the game's time, and its square along her way over
+    the ground, both along the train's bearing and across it.
+  - **Each wave's phase at her middle** follows from the three sums. Its height, length and
+    bearing follow from the train's as eased.
+  - **Her heavier roll, her heave and her roll period,** which her drawn motion is scaled to,
+    are eased by the same rule.
+- **The page carries each train between askings by the server's own rule** (`ShipGL.trainsAt`,
+  `stateAt`, `motionServedAt`):
+  - the heights, periods, bearings and the frequency's sum in closed form;
+  - her run's two sums over the same five points of Gauss and Legendre (judgement).
+- **So each asking takes up exactly where the page had come to.** Over 600 askings at 1x and 180
+  at 10x, the page's carry and the server's next asking differ by nought in every value, to the
+  last digit.
+- **Her roll's response is taken from the waves as carried, every frame**, not as at the asking.
+- **The crossing rule moves to the server:** a swell within five points of the wind sea is the
+  same water, and the greater of the two is drawn alone. The handover is therefore eased too.
+  - At tick 10,800 of the measured game, the swell grew past the wind sea.
+  - With the phases carried but the heights held between askings, this was the largest jump
+    left: 2.75° at 10x, in ten-second steps.
+  - A train easing away is kept until under 2 mm, not dropped at 2 cm.
+- **The same cause elsewhere:** I read the pilot's other moving parts for anything drawn as a
+  closed form of the time since a start, by a rate served now.
+  - **The cloth** is stepped on, a step at a time. The night signals, the flashes and the guns'
+    recoil run from their own tick, by fixed constants.
+  - **Her roll and heave, and the other ships' riding in her seaway,** are drawn from the waves
+    as carried.
+  - **The smoke is the one of the kind, and a small one.** Each puff is placed by the apparent
+    wind as now, times its age. A move of the wind therefore moves every puff alive by the move
+    times its age, which is at most 30 seconds, not the game's.
+    - **Measured** over 2,400 ticks of each of the two scenarios here, the apparent wind moved
+      between 10x's snapshots by 0.06 m/s (median), 0.18 at most. A puff ten seconds old so
+      moves about half a metre, against its own breadth of some seven.
+    - **Not mended:** the mend would carry each round's drift, summed from its firing. It is
+      written here for the real build's list.
+
+**3. The page's clock eases its rate and is never clamped (the third).**
+- **The cause:** `P.clockAt` stops at the next snapshot's tick and waits for it, so a late
+  snapshot froze the clock for some frames.
+- **The mend:** the pilot's own clock (`gameNow` in `client/app.js`).
+  - **Its rate is the snapshots' own,** measured between their arrivals, each new pair weighed in
+    by three tenths (judgement). A server that cannot keep up runs slower than its compression:
+    at 10x the scratch server below ran its ten ticks in about 1.04 real seconds.
+  - **It runs CLOCK_LAG_S,** a tenth of a real second, behind the newest snapshot's clock carried
+    on at that rate.
+  - **It gains on that clock, or falls back toward it,** by its error over one real second, at
+    between half and one and a half times the compression, never backward.
+  - **It steps only to an error beyond three snapshots' ticks or two real seconds** (a new game,
+    or the clock moved on by hand).
+  - **Held,** it runs on to the held tick and stops there.
+  - **The lag is a judgement:** a snapshot up to that late is in hand before its time is drawn,
+    so a round stamped with its tick is drawn from its start.
+- **One clock draws all the pilot's moving parts:** her flashes and smoke, the cloth, the night
+  signals, the sea and her guns' recoil.
+  - The action's frame now runs on to a round that is in hand before its time.
+  - The model's picture gives its own clock, as before.
+- **Today's view keeps `clockAt` and its clamp.** It is in `client/projection.js`, which this
+  branch may not edit further, and the default view's rounds are drawn as before. The same mend
+  in the real build is a ruling for the lead.
+
+### Measured, old beside new
+
+**The game:** a scratch bilander out of Torbay, as the owner's (seed 7, 12 June 1805, the
+season's weather, the sea kept, the business on, under way south-south-east at 3 knots). It was
+ticked to 10,600 and asked as the page asks, once a snapshot:
+- each tick at 1x, from 10,600 to 11,200;
+- each tenth tick at 10x, from 10,600 to 12,400.
+
+The sea was moderate: the wind sea 0.73 m and the swell 0.66 to 0.73 m from about the same
+bearing, the swell overtaking it at 10,800. The engine moved the wind sea ten times in the 1x
+window and thirty in the 10x. Each jump is the drawn value by the new asking's seaway less that
+by the one before, both at the new asking's tick, by each tree's own `client/shipgl.js`.
+
+**Her drawn roll's jump at each asking, in degrees** (median, 95%, most; her served heavier roll
+7.4° and 7.1°):
+
+| | 1x, 600 askings | 10x, 180 askings |
+|---|---|---|
+| Old, the harbour's start (no origin) | 0.57, 1.62, 2.56 | 2.83, 7.80, 11.84 |
+| Old, a server started with the game | 0.004, 0.017, 10.94 | 0.03, 4.49, 10.92 |
+| New | 0.000, 0.003, 0.014 | 0.004, 0.023, 0.057 |
+
+- **Old, the harbour's start:** over a third of the askings at 1x jumped by more than half a
+  degree. The owner's 3.05, -4.74, 2.30, 1.78 and -2.77 at 1x, tick 5,250, are of this kind.
+- **Old, a server started with the game:** the jumps fell at the sea's moves, up to 10.9°.
+- **New:** none over a tenth of a degree. What is left is her served heading and speed, which
+  move her response at each snapshot.
+
+**The water's jump at each asking,** at points fixed 100 and 300 m north and east of her middle,
+as a share of the sea's height there (most of the four points; 95% in brackets):
+
+| | 1x | 10x |
+|---|---|---|
+| Old, the harbour's start | 44% (18%) | 125% (74%) |
+| Old, a server started with the game | 104% (0.2%) | 109% (42%) |
+| New | 0.1% (0%) | 0.2% (0%) |
+
+**The page's clock and her roll, in the page.** A scratch server from each tree, started the
+harbour's way, and the same bilander's game taken up from the harbour on its page
+(`?view=webgl&orbit=1&sea=1`, headless Chromium at 60 frames a second). The game was held, aged
+to tick 10,600 by the driver's tick, then run a minute at 1x and a minute at 10x. The page
+recorded each frame's clock and her drawn roll, each snapshot's arrival with the clock drawn
+then, and at each new seaway the jump in her drawn roll (both seaways at the clock drawn).
+
+| | Frames it stood still | Its rate over the compression (5%, median, 95%) | Against each snapshot as it came, game s (most, median) | Her drawn roll's jump at a new seaway, degrees (median, 95%, most) |
+|---|---|---|---|---|
+| Old, 1x | 0 of 3,599 | 0.97, 1.00, 1.02 | +0.023, +0.007 | 0.009, 1.57, 2.09 |
+| New, 1x | 0 of 3,600 | 0.97, 0.99, 1.01 | -0.066, -0.077 | 0.000, 0.006, 0.007 |
+| Old, 10x | 94 of 3,594, up to 49 ms | 0.56, 1.00, 1.02 | +0.144, +0.090 | 0.27, 6.07, 9.59 |
+| New, 10x | 0 of 3,600 | 0.94, 0.96, 0.98 | -0.533, -0.736 | 0.002, 0.015, 0.056 |
+
+- **Old, 10x:** the snapshots came 1,043 ms apart (median), not 1,000. The old clock ran at the
+  compression, reached the next snapshot's tick first and stood there until it came: 94 frames
+  in the minute, up to three together. Each snapshot came to a clock at its tick or just past it
+  (by 0.09 game seconds, median), so a round stamped with that tick was never in hand before its
+  time.
+- **New:** the clock never stood, ran at the server's own pace (0.96 of 10x here), and was behind
+  every snapshot as it came: by about 0.07 game seconds at 1x, and 0.5 to 0.7 at 10x. A round
+  stamped with the newest snapshot's tick is in hand before its time, and drawn from its start.
+- **Her roll in the page:** at 10x, a jump of up to 9.6° old and 0.06° new. The old 1x jumps are
+  the harbour game's missing origin (1).
+
+**V-g29's measure, on the page's clock and the carried sea.** (h)'s broadside in a seaway, from
+its scratch scenario, at 10x: 15 game minutes of "fire as they bear", then 15 of "fire on the
+down roll". The share of her rounds drawn within a tenth of a roll period of a down roll:
+
+| | With the order | Without it |
+|---|---|---|
+| Old (47d8080) | 97% (155 of 159) | 41% (69 of 167) |
+| New | 99% (158 of 160) | 39% (65 of 166) |
+
+Every round was drawn, old and new. Her served heavier roll was 3.96° in both, against 8.58°
+when (h) was measured on an earlier base, so these are beside each other and not beside (h)'s.
+
+### The test at their level: `tools/pilot_sea_check.py`
+
+On the pilot's branch only, beside `pilot_flags_check.py`. It runs in about half a minute and
+exits 1 on a fault.
+1. **Each game its own sea:** a driver started with no scenario, the pilot's routes on it, and
+   three harbour games taken up in turn. Each game's first asking must start its own carry,
+   and its second must have carried it on.
+2. **The page and the server agree:** the game aged to `--age` and asked as the page asks, at 1x
+   and 10x. The page's own `shipgl.js`, run in node (`tools/pilot_sea_check.js`), carries each
+   asking on to the next. Every train's values, and her motion's, must be the server's within
+   1e-9.
+3. **What is drawn does not jump:** the water at the four fixed points must move by no more than
+   1% of its height at a new asking. Her roll's jump is printed.
+
+On this tree it gives:
+- **1x:** a difference of nought, her roll's jump at most 0.014°, and the water's 0.14% of its
+  0.70 m.
+- **10x:** nought, at most 0.057°, and 0.16% of 0.71 m.
+
+The old code cannot be put through it, since it has no carry; its figures above are from the same
+askings, measured by its own `shipgl.js`.
+
+### What is not the same as before
+
+**The drawn sea at a tick is now this game's carry on this server, not a function of the tick
+alone.**
+- **On one server:** every page and the model's picture draw the same sea at the same tick. A
+  second asking at the same tick carries nothing on.
+- **On a second server playing the same game, asked at other moments:** the waves have the same
+  heights, lengths and bearings to within the ease, but other phases.
+- **For the real build:** the engine would carry the phases itself, once a tick, and every server
+  would agree. This joins the roll's phase served by the engine (V-g29) in its list.
+
+### The tests
+
+On this tree, the code as committed at cc370f4, with four workers:
+- **The slow subset, with `--slow`:** the same twelve files as at 8cdae52
+  (`tests/test_pictures.py`, `test_view_geometry.py`, `test_view_action.py`,
+  `test_boat_drawing.py`, `test_boat_towed.py`, `test_harbour.py`, `test_server.py`,
+  `test_flags.py`, `test_flag_drawings.py`, `test_browser_probe.py`, `test_map_view.py` and
+  `test_practice.py`). 1,804 passed and none skipped, in 9 m 25 s, as at 8cdae52.
+- **The fast files that read the client or the tools:** `tests/test_downloads.py`,
+  `test_ship_loader.py`, `test_agents.py`, `test_agent_api.py` and `test_director.py`. 234
+  passed and 1 xfailed, the suite's own.
+- **No test failed.** The whole fast tier was not run again: the change is the pilot's server
+  file, two of its client files and two new tools.
+- **`tools/pilot_sea_check.py`** exits 0, in 36 s, with the figures above.
+- **Lint:** ruff is clean, `node --check` passes on the three scripts, and no Python line is over
+  100. No client file names a web address or a CDN.
+- **Today's view:** the new clock is called only where the pilot's view is on, so today's view
+  draws by `clockAt` as before; the picture tests above draw it.
+
+No test was added, skipped, xfailed or loosened. The new check is a tool beside the pilot's
+others, not a test in the suite.
+
+### Files touched
+
+- `freesail/ui/pilot_ships.py`: `SeaCarry`, `train_carried` and the crossing rule; the routes'
+  state per game; no origin.
+- `client/shipgl.js`: the seaway's waves, response and motion as carried (`wavesOf`,
+  `trainsAt`, `motionServedAt`, `stateAt`, `motionAt`, `seawayAt`, `ridingAt`, `nextRoll`).
+- `client/app.js`: the page's clock (`gameNow`), and the pilot's flashes, smoke and action
+  frame on it.
+- `tools/pilot_sea_check.py` and `tools/pilot_sea_check.js`: new.
+- This note.
+
+Nothing under `freesail/physics/`, and nothing in `client/projection.js`.
+
+### Poses, for the coordinating session
+
+1. **The owner's own:** the owner's bilander from the harbour, the sea kept, aged past an hour,
+   at 1x, then at 10x. The water and her roll should run on through each second's asking and
+   each minute's move of the sea.
+2. **A harbour game after another, on one server:** the second game's water is its own from
+   its first second.
+3. **A broadside with "fire on the down roll" at 10x** (V-g29's pose): each flash is drawn
+   whole at her down roll, on the same clock as the cloth and the sea.
