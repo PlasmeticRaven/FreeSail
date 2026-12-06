@@ -34,6 +34,8 @@
  *   from hers, sunk by the earth's curve.
  * - the orbit (`opts.orbit`, `orbitOf`): a free camera in perspective about her, at the view's
  *   bearing, tilted above the water and nearer or farther; the sea a plane to the horizon.
+ * - the guns' flashes as lights (`opts.flashes`): each lights her faces, her sails and the water
+ *   near it, and glows at the muzzle, by day or night.
  */
 (function (root) {
   "use strict";
@@ -57,6 +59,12 @@
   var LANTERN_ABOVE_RAIL_M = 0.9, TOP_LIGHT_ABAFT_M = 1.5, TOP_LIGHT_ABOVE_M = 1.0, NETS_LANTERN_M = 4.0;
   var LAMP_K = 0.9, LAMP_HALF_M = 4.0, MAX_LAMPS = 4;
   var LAMP_COLOUR = [1.0, 0.76, 0.42];
+  // the guns' flashes as lights (experiment (a), judgement): a flash lights a face by FLASH_K at
+  // its foot, times its strength (its charge over 6 lb, fading as the square of its time left),
+  // falling to half at FLASH_HALF_M; its glow drawn FLASH_GLOW times the flash's own radius; at
+  // most MAX_FLASHES at once, the youngest
+  var FLASH_K = 3.0, FLASH_HALF_M = 3.0, FLASH_GLOW = 3.0, MAX_FLASHES = 16;
+  var FLASH_COLOUR = [1.0, 0.8, 0.52];
   // the coast experiment: the land's colour and its line's (judgement), the earth's radius and the
   // refraction that lifts what lies low on the horizon (the navigator's 0.13 of the curve)
   var LAND_COLOUR = [0.6, 0.56, 0.44, 1], COAST_LINE = [0.3, 0.29, 0.25, 1];
@@ -639,7 +647,7 @@
     "  float half_w = 0.5 * aWidth * uPxRatio / (uEye > 0.0 ? at.w : 1.0);",
     "  vec2 off = nrm * aEnd.y * half_w + dir * (aEnd.x > 0.5 ? half_w : -half_w);",
     "  gl_Position = vec4((s + off / uPx) * at.w, at.z, at.w);",
-    "  vec3 q = world(aEnd.x > 0.5 ? aB : aA, aFlags.x); vH = q.z; vZ = dot(q, uToShip); vSea = aFlags.y;",
+    "  vec3 q = world(aEnd.x > 0.5 ? aB : aA, aFlags.x); vW = q; vH = q.z; vZ = dot(q, uToShip); vSea = aFlags.y;",
     "  vCol = aCol; vCull = culled(aOut, aFlags.x, q - uFrom); vNum = aFlags.w; }",
   ].join("\n");
 
@@ -658,15 +666,26 @@
     "uniform float uLight; uniform vec3 uSun; uniform vec3 uAmb; uniform vec3 uSunCol; uniform vec3 uLines;",
     "uniform vec3 uToViewer; uniform vec3 uLamps[" + MAX_LAMPS + "]; uniform int uLampN; uniform vec3 uLampCol;",
     "uniform vec3 uHaze; uniform float uHazeM; uniform float uOrbit; uniform vec3 uEyeW;",
+    "uniform vec4 uFlashes[" + MAX_FLASHES + "]; uniform int uFlashN; uniform vec3 uFlashCol;",
     "void main() { if (vCull > 0.5) discard; if (vSea > 0.5 && vH < 0.0) discard;",
     "  if (uMode == 1) { float n = vNum; outColour = vec4(mod(n, 256.0), mod(floor(n / 256.0), 256.0),",
     "    floor(n / 65536.0), 255.0) / 255.0; return; }",
     "  if (uMode == 2) { float z = floor(clamp((vZ - uDepth.x) / (uDepth.y - uDepth.x), 0.0, 1.0) * 16777215.0);",
     "    outColour = vec4(mod(z, 256.0),",
     "    mod(floor(z / 256.0), 256.0), floor(z / 65536.0), 255.0) / 255.0; return; }",
-    "  vec3 rgb = vCol.rgb;",
+    "  vec3 rgb = vCol.rgb; vec3 flash = vec3(0.0);",
+    // the guns' flashes, by day or night: a line takes half of each, a face its share by its
+    // normal turned to the viewer's side, a sail's from behind through it
+    "  if (uFlashN > 0) { bool line = vHow > " + (LINE - 0.5).toFixed(1) + ";",
+    "    vec3 n = normalize(vNrm); vec3 tv = uOrbit > 0.5 ? normalize(uEyeW - vW) : uToViewer;",
+    "    if (vHow > 0.5 && dot(n, tv) < 0.0) n = -n; bool cloth = vHow > " + (CLOTH - 0.5).toFixed(1) + ";",
+    "    for (int i = 0; i < " + MAX_FLASHES + "; i++) { if (i >= uFlashN) break;",
+    "      vec3 L = uFlashes[i].xyz - vW; float d = length(L); float c = dot(n, L / max(d, 1e-3));",
+    "      float k = line ? 0.5 : cloth && c < 0.0 ? -c * " + TRANSMIT.toFixed(2) + " : max(c, 0.0);",
+    "      flash += uFlashCol * uFlashes[i].w * k / (1.0 + d * d / " + (FLASH_HALF_M * FLASH_HALF_M).toFixed(1) + "); }",
+    "    rgb *= uLight > 0.5 ? vec3(1.0) : 1.0 + flash; }",
     "  if (uLight > 0.5) {",
-    "    if (vHow > " + (LINE - 0.5).toFixed(1) + ") rgb *= uLines;",
+    "    if (vHow > " + (LINE - 0.5).toFixed(1) + ") rgb *= uLines + flash;",
     "    else { vec3 n = normalize(vNrm); vec3 tv = uOrbit > 0.5 ? normalize(uEyeW - vW) : uToViewer;",
     "      if (vHow > 0.5 && dot(n, tv) < 0.0) n = -n;",
     "      float s = dot(n, uSun); bool cloth = vHow > " + (CLOTH - 0.5).toFixed(1) + ";",
@@ -676,8 +695,9 @@
     "        vec3 L = uLamps[i] - vW; float d = length(L); float c = dot(n, L / max(d, 1e-3));",
     "        float k = cloth && c < 0.0 ? -c * " + TRANSMIT.toFixed(2) + " : max(c, 0.0);",
     "        lamps += uLampCol * k / (1.0 + d * d / " + (LAMP_HALF_M * LAMP_HALF_M).toFixed(1) + "); }",
-    "      rgb *= uAmb + uSunCol * lit + lamps; }",
+    "      rgb *= uAmb + uSunCol * lit + lamps + flash; }",
     "    rgb = min(rgb, vec3(1.0)); }",
+    "  else if (uFlashN > 0) rgb = min(rgb, vec3(1.0));",
     "  if (uHazeM > 0.0) rgb = mix(rgb, uHaze, 1.0 - exp(-max(vZ, 0.0) / uHazeM));",
     "  outColour = vec4(rgb * vCol.a, vCol.a); }",
   ].join("\n");
@@ -723,6 +743,7 @@
     "uniform vec3 uSea; uniform vec3 uSky; uniform float uHazeM; uniform float uLit;",
     "uniform vec3 uSun; uniform vec3 uSunCol; uniform float uSlope2; uniform vec2 uSunDisc;",
     "uniform vec3 uLamps[" + MAX_LAMPS + "]; uniform int uLampN; uniform vec3 uLampSea;",
+    "uniform vec4 uFlashes[" + MAX_FLASHES + "]; uniform int uFlashN; uniform vec3 uFlashCol;",
     // the light a lit point (along L) sends off the waves to the eye (along -dir): the share of
     // the facets tilted to mirror it, by their slopes' spread (uSlope2), their reflectance, and
     // the share of them the waves nearer the eye hide when it looks along the sea (Smith's)
@@ -743,6 +764,9 @@
     "  if (uLit > 0.5) { col += uSunCol * (1.0 - exp(-0.12 * glint(uSun, dir, c))) * step(0.0, uSun.z);",
     "    for (int i = 0; i < " + MAX_LAMPS + "; i++) { if (i >= uLampN) break;",
     "      vec3 L = uLamps[i] - at; col += uLampSea * (1.0 - exp(-240.0 * glint(normalize(L), dir, c) / dot(L, L))); } }",
+    // the guns' flashes on the water, by day or night
+    "  for (int i = 0; i < " + MAX_FLASHES + "; i++) { if (i >= uFlashN) break;",
+    "    vec3 L = uFlashes[i].xyz - at; col += uFlashCol * 0.5 * (1.0 - exp(-40.0 * uFlashes[i].w * glint(normalize(L), dir, c) / dot(L, L))); }",
     "  col = mix(col, uSky, 1.0 - exp(-t / uHazeM));",
     "  outColour = vec4(min(col, vec3(1.0)), 1.0); }",
   ].join("\n");
@@ -753,8 +777,10 @@
     "#version 300 es",
     "in vec3 aPos;",
     COMMON,
-    "uniform float uSize;",
-    "void main() { gl_Position = place(aPos, 1.0, 0.0); gl_PointSize = uSize; }",
+    "uniform float uSize; uniform float uSizeM;",
+    // a lantern's glow is `uSize` pixels; a flash's, `uSizeM` metres across where it stands
+    "void main() { gl_Position = place(aPos, 1.0, 0.0);",
+    "  gl_PointSize = uSizeM > 0.0 ? uSizeM * uNdc.x * uPx.x / gl_Position.w : uSize; }",
   ].join("\n");
   var LAMP_FS = [
     "#version 300 es",
@@ -885,6 +911,8 @@
     var right = [Math.sin(facing), -Math.cos(facing), 0], toShip = [-Math.cos(facing), -Math.sin(facing), 0];
     var toViewer = [Math.cos(facing), Math.sin(facing), 0], up = [0, 0, 1], from = [0, 0, 0];
     var o = view.orbit;
+    var flashes = view.flashes || [];
+    var flashAt = [].concat.apply([], flashes.map(function (f) { return [f.at[0], f.at[1], f.at[2], f.strength]; }));
     if (o) {
       // the orbit's lens: a metre across the view at the eye's distance from her middle
       var fy = 1 / Math.tan(ORBIT_FOV / 2), fx = (fy * H) / W;
@@ -933,6 +961,13 @@
           gl.uniform3fv(gl.getUniformLocation(prog, "uLampCol"), scale3(LAMP_COLOUR, LAMP_K * L.night));
         }
       }
+      // the guns' flashes light her alone, as her lanterns do
+      var nf = ship === ships[0] ? flashes.length : 0;
+      gl.uniform1i(gl.getUniformLocation(prog, "uFlashN"), nf);
+      if (nf) {
+        gl.uniform4fv(gl.getUniformLocation(prog, "uFlashes"), flashAt);
+        gl.uniform3fv(gl.getUniformLocation(prog, "uFlashCol"), FLASH_COLOUR);
+      }
     }
     function pass(i) {
       ships.forEach(function (ship) {
@@ -962,6 +997,11 @@
       if (L0) {
         gl.uniform3fv(gl.getUniformLocation(os, "uSun"), L0.sun);
         gl.uniform3fv(gl.getUniformLocation(os, "uSunCol"), L0.sunCol);
+      }
+      gl.uniform1i(gl.getUniformLocation(os, "uFlashN"), flashes.length);
+      if (flashes.length) {
+        gl.uniform4fv(gl.getUniformLocation(os, "uFlashes"), flashAt);
+        gl.uniform3fv(gl.getUniformLocation(os, "uFlashCol"), FLASH_COLOUR);
       }
       gl.uniform1i(gl.getUniformLocation(os, "uLampN"), lamps.length);
       if (lamps.length) {
@@ -1010,6 +1050,7 @@
         var pr = view.pxRatio || 1, night = view.light.night;
         uniforms(c.lamp, ships[0]);
         gl.uniform1f(gl.getUniformLocation(c.lamp, "uSize"), (8 + 40 * night) * pr);
+        gl.uniform1f(gl.getUniformLocation(c.lamp, "uSizeM"), 0);
         gl.uniform1f(gl.getUniformLocation(c.lamp, "uCore"), 4 / (8 + 40 * night));
         gl.uniform1f(gl.getUniformLocation(c.lamp, "uHalo"), 0.15 + 0.6 * night);
         gl.uniform3fv(gl.getUniformLocation(c.lamp, "uLampCol"), LAMP_COLOUR);
@@ -1018,6 +1059,22 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, c.lampBuf);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([].concat.apply([], view.light.lamps.map(function (q) { return heeled(q, Math.cos(ships[0].heel || 0), Math.sin(ships[0].heel || 0), 0); }))), gl.DYNAMIC_DRAW);
         gl.drawArrays(gl.POINTS, 0, view.light.lamps.length);
+      }
+      if (flashes.length) {
+        // the flashes' glows: a core and a halo FLASH_GLOW times the flash across, over all,
+        // hidden where a nearer face is
+        uniforms(c.lamp, ships[0]);
+        gl.uniform1f(gl.getUniformLocation(c.lamp, "uCore"), 1 / FLASH_GLOW);
+        gl.uniform1f(gl.getUniformLocation(c.lamp, "uHalo"), 0.9);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.bindVertexArray(c.lampVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, c.lampBuf);
+        flashes.forEach(function (f) {
+          gl.uniform1f(gl.getUniformLocation(c.lamp, "uSizeM"), 2 * f.radius * FLASH_GLOW);
+          gl.uniform3fv(gl.getUniformLocation(c.lamp, "uLampCol"), scale3(FLASH_COLOUR, Math.min(1, f.strength / FLASH_K)));
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(f.at), gl.DYNAMIC_DRAW);
+          gl.drawArrays(gl.POINTS, 0, 1);
+        });
       }
     }
     gl.bindVertexArray(null);
@@ -1289,7 +1346,11 @@
    *  The orbit: `opts.orbit` ({tilt, zoom}, as `orbitOf` takes them) draws all in perspective from
    *  a free eye about her, `opts.eye` aside, the sea a plane to the horizon, its waves' slopes
    *  spread by `opts.wind` (the wind's mean speed, m/s); the result's `orbit` gives the tilt and
-   *  the zoom as kept within their limits. */
+   *  the zoom as kept within their limits.
+   *
+   *  The flashes: `opts.flashes` ([{at, radius, strength}]: the muzzle's flash in her own axes as
+   *  upright, its radius in metres, and its strength, 1 for 6 lb of powder at its first instant)
+   *  light her as her lanterns do and glow; the strongest MAX_FLASHES are drawn. */
   function render(canvas, skeleton, facing, heel, opts) {
     opts = opts || {};
     var t0 = now();
@@ -1339,6 +1400,12 @@
     var box = viewBox(bv.bounds);
     var light = opts.light && !opts.mode ? lightOf(opts.light, facing) : null;
     if (light && opts.lanterns) light.lamps = lanternsOf(skeleton, opts.lanterns);
+    var hc = Math.cos(heel || 0), hs = Math.sin(heel || 0);
+    var flashes = opts.mode ? [] : (opts.flashes || [])
+      .slice()
+      .sort(function (a, b) { return b.strength - a.strength; })
+      .slice(0, MAX_FLASHES)
+      .map(function (f) { return { at: heeled(f.at, hc, hs, 0), radius: f.radius, strength: FLASH_K * f.strength }; });
     var plain = function (cls, dflt) { return (styleOf("rect", cls).fill || dflt).slice(0, 3); };
     var sea = opts.mode ? null : light ? { colour: light.sea, glint: light.glint } : opts.eye || orbit ? { colour: plain("sea", [0.3, 0.45, 0.55]), glint: [0, 0, 0] } : null;
     if (sea && orbit) {
@@ -1346,7 +1413,7 @@
       sea.slope2 = SLOPE2[0] + SLOPE2[1] * Math.max(opts.wind || 0, 0);
     }
     var haze = opts.haze && !opts.mode ? { colour: light ? light.skyRgb : plain("sky", [0.85, 0.9, 0.95]), metres: opts.haze } : null;
-    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit });
+    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit, flashes: flashes });
     if (opts.finish) c.gl.finish();
     var t3 = now();
     return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, light: light, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2 } };

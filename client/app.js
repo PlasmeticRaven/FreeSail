@@ -107,7 +107,7 @@
   // so, the view in perspective from EYE metres off (150 unless said); there for the pilot's
   // measures, since the game serves no second ship's drawing.
 
-  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null, orbit: false, cam: null, orbitSaid: false, orbitWorld: false };
+  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null, orbit: false, cam: null, orbitSaid: false, orbitWorld: false, flash: false };
 
   // The orbit (the pilot's branch only): `&orbit=1` or the key O (shift and o: o alone is the
   // chart's ring), with the WebGL view. A free eye in perspective about her: a drag turns it
@@ -131,6 +131,55 @@
     if (prev.ship.name !== snap.ship.name || typeof prev.ship.heading !== "number" || typeof snap.ship.heading !== "number") return;
     var current = state.facingOverride !== null ? state.facingOverride : P.leewardFacing(prev.ship.tack);
     state.facingOverride = U.wrap2pi(current - (snap.ship.heading - prev.ship.heading));
+  }
+
+  // The guns' flashes as lights (the pilot's branch only): `&flash=1` or the key f, with the
+  // WebGL view. Each flash the action draws (package 81) lights her faces, her sails and the
+  // water near it, and glows at the muzzle in the WebGL, the SVG's star left out. The rounds one
+  // snapshot shows, which the game stamps with its one tick, are rippled through that tick from
+  // forward aft, RIPPLE_S between the first and the last (judgement: the game keeps no time
+  // within a tick).
+  var RIPPLE_S = 1;
+
+  function ripple(fresh) {
+    var x = {};
+    (state.ship.guns || []).forEach(function (g) {
+      x[g.id] = g.x_m;
+    });
+    var byTick = {};
+    fresh.forEach(function (f) {
+      (byTick[f.tick] = byTick[f.tick] || []).push(f);
+    });
+    Object.keys(byTick).forEach(function (k) {
+      var fs = byTick[k].sort(function (a, b) {
+        return (x[b.gun] || 0) - (x[a.gun] || 0);
+      });
+      fs.forEach(function (f, i) {
+        f.tick += fs.length > 1 ? (RIPPLE_S * i) / (fs.length - 1) : 0;
+      });
+    });
+    return fresh;
+  }
+
+  /** The flashes alive on the clock now: each at its muzzle (ship coordinates), its radius, and
+   *  its strength (its charge over 6 lb, fading as the square of its time left). */
+  function flashesOf(snap) {
+    var A = state.action, d = state.driver || {};
+    if (!A.firings.length || !state.ship) return [];
+    var t = P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
+    var charge = {};
+    (state.ship.guns || []).forEach(function (g) {
+      charge[g.id] = g.charge_lb;
+    });
+    return P.effects(state.ship, snap, A.firings, t, A.runs)
+      .figures.filter(function (f) {
+        return f.cls === "flash";
+      })
+      .map(function (f) {
+        var round = A.firings[Number(f.id.split(".")[1])];
+        var left = 1 - (t - round.tick) / P.constants.FLASH_S;
+        return { at: f.at, radius: f.radius, strength: left * left * ((charge[round.gun] || 6) / 6) };
+      });
   }
 
   // The light experiment (the pilot's branch only): `&light=1` or the key u, with the WebGL view.
@@ -270,7 +319,7 @@
       eye = 0;
       haze = hazeOf(snap);
     }
-    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: eye, haze: haze, light: light, lanterns: glView.lanterns, coast: coast, orbit: orbit, wind: snap.wind ? snap.wind.mean_speed : 0 });
+    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: eye, haze: haze, light: light, lanterns: glView.lanterns, coast: coast, orbit: orbit, wind: snap.wind ? snap.wind.mean_speed : 0, flashes: glView.flash ? flashesOf(snap) : null });
     if (!made) {
       if (!glView.said) note("This browser gives no WebGL2; the ship is drawn as before.");
       glView.said = true;
@@ -318,11 +367,12 @@
       A.runs = {};
       return;
     }
+    var fresh = P.firingsBetween(prev, snap);
     A.firings = A.firings
       .filter(function (f) {
         return snap.tick - f.tick <= P.constants.PLUME_LIFE_S;
       })
-      .concat(P.firingsBetween(prev, snap));
+      .concat(glView.on && glView.flash ? ripple(fresh) : fresh);
     var was = {};
     (prev.guns || []).forEach(function (g) {
       was[g.id] = g.state;
@@ -346,9 +396,18 @@
     var t = P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
     var e = P.effects(state.ship, snap, A.firings, t, A.runs);
     var moving = Object.keys(e.moving).length > 0;
-    if (moving || A.wasMoving) drawShip(moving ? e.moving : null);
+    // the flashes' lights in the WebGL: drawn every frame while one is alive, and once after
+    var gl = glView.on && glView.flash;
+    var flashing = gl && e.figures.some(function (f) {
+      return f.cls === "flash";
+    });
+    if (moving || A.wasMoving || flashing || A.wasFlashing) drawShip(moving ? e.moving : null);
     A.wasMoving = moving;
-    root.ShipView.renderEffects(svg, P.projectEffects(e.figures, A.facing, A.heel));
+    A.wasFlashing = flashing;
+    var shown = gl ? e.figures.filter(function (f) {
+      return f.cls !== "flash";
+    }) : e.figures;
+    root.ShipView.renderEffects(svg, P.projectEffects(shown, A.facing, A.heel));
     if (e.alive) A.raf = requestAnimationFrame(actionFrame);
   }
 
@@ -978,6 +1037,7 @@
     glView.coast = params.get("coast") === "1";
     glView.orbit = params.get("orbit") === "1" || params.get("orbit") === "world";
     glView.orbitWorld = params.get("orbit") === "world";
+    glView.flash = params.get("flash") === "1";
     if (params.has("facing")) {
       var f = Number(params.get("facing"));
       if (!isNaN(f)) state.facingOverride = U.rad(f);
@@ -1131,10 +1191,11 @@
         if (glView.on && glView.orbit) note(glView.orbitWorld ? "The orbit holds its bearing to the world: she turns under it." : "The orbit turns with her again.");
         return;
       }
-      if (ev.key === "u" || ev.key === "y" || ev.key === "k" || ev.key === "c" || ev.key === "O") {
+      if (ev.key === "u" || ev.key === "y" || ev.key === "k" || ev.key === "c" || ev.key === "O" || ev.key === "f") {
         // the experiments' switches: the light, her lanterns in turn, the ships in sight, the
-        // coast, the orbit (O, shift and o: o alone is the chart's ring)
+        // coast, the orbit (O, shift and o: o alone is the chart's ring), the flashes' lights
         if (ev.key === "u") glView.light = !glView.light;
+        else if (ev.key === "f") glView.flash = !glView.flash;
         else if (ev.key === "O") glView.orbit = !glView.orbit;
         else if (ev.key === "k") glView.scene = !glView.scene;
         else if (ev.key === "c") glView.coast = !glView.coast;
