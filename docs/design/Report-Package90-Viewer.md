@@ -1972,3 +1972,149 @@ The owner's reorder (Part F, V-o) puts the pilot first and V-l last:
   line on the good hand. It is its own small hash, which does not hold the tartane.
 
 This hash is whole. I go on with the pilot on its own branch, as ordered.
+
+## 2026-12-06: V-l, the lugs and the settee swung about their raked mast's line, at 051d45c
+
+The owner's ruling of 2026-12-05 (Part F, V-l): "Yes, after the boat list". The order put it
+last, after the pilot (V-o, V-g4). It is its own small hash on this branch: the
+commit 69c257d on 5aac478, then the package's branch at 0876d794 merged in by a merge commit,
+051d45c, as the coordinating session ordered. Nothing was rebased. The merge brings only the
+owner's words (V-g8 to V-g26) and the pilot's four pictures. It touches no viewer file and needed
+no hand. It does not hold the tartane. V-l touches `client/projection.js`,
+`tests/test_view_geometry.py` and `docs/dev/TuningNotes.md` (under "Package 90, the viewer", V-l).
+
+### The cause
+
+T-v4b's second cause, on the lugs. A lug's cut, and a settee's, swung whole about its slings'
+upright by its sheet's angle, on either hand. Below the slings a mast raked aft stands forward of
+that upright, so the cloth there swung to windward through the mast.
+
+**Measured old (5aac478) beside new, on the good hand.** T-v4b's own measure is the drawn outline
+athwart its mast at the mast's own place fore and aft, from her deck up, to leeward of the mast's
+line. By it:
+
+| Sail | Rake | 0.3 rad | 0.56 rad | 0.9 rad |
+|---|---|---|---|---|
+| lugger, main lug | 4.8 degrees | 0.19 / 0.19 m | -0.04 / 0.19 | -1.02 / 0.20 |
+| lugger, mizen lug | 9.5 | -0.12 / 0.19 | -0.65 / 0.20 | -1.23 / 0.20 |
+
+Her fore lug (1.6 degrees) and the bilander's settee (2.8) were clear by it at these sheets.
+
+A second measure holds at every sheet: where the mast's raked line stands against the plane of
+the drawn tack, throat and peak.
+- **Old:** the mast's line at the deck stood to leeward of that plane, through the cloth, by up
+  to 1.55 m (the mizen lug at 1.3 rad), and on the settee by up to 0.26 m.
+- **New:** it runs beside the plane, to windward of it, as far at the deck as at the slings: a
+  mast's half-diameter times the cosine of the sheet's angle.
+
+The tables are in the tuning notes.
+
+### What is drawn now (`client/projection.js`, `lugCut`)
+
+- **On the good hand, on a raked mast,** the cut swings whole about its pivot mast's raked line
+  through its slings, as a whole lateen's has since T-v4b. Every length is kept. The good hand is
+  the yard and the cloth to leeward, not aback.
+- **A lug topsail** swings with its lower lug, its clew at that lug's peak.
+- **The settee's sheet block** is placed by the same swing. On the bilander it stands 0.026 m
+  farther to leeward.
+- **As before:**
+  - the bad hand, aback and lowered;
+  - the clews, not held out by their sheets as a whole lateen's are (they lie abaft their
+    slings);
+  - every upright mast, to the last digit: the boats' lugs.
+
+**What moves.** Every committed file was compared old beside new: as filed, as a static drawing,
+and with every sail set at 0.56 rad, the lugs on the good hand and the bad, on both tacks. Every
+figure and the frame were compared, point for point.
+- **The lugger:** her fore, main and mizen lugs and her two lug topsails, with their yards, sheets,
+  and the topsails' braces and lifts.
+- **The bilander:** her settee, its yard, its sheet and its derrick.
+- **Nothing else moves, and no frame does.**
+
+A corner moves at most 0.84 m at 0.56 rad and 1.84 m at 1.3 rad, both on the mizen lug, carried out
+on its longer arm about the raked line. Her taille-vent files no cut and is drawn from its yard,
+unmoved; T-v4b's list had named it.
+
+### Found beside it, for the lead: the lugger's fixed frame does not hold her lugs
+
+Her frame swings each lug yard about its middle by half its length, as every yard. A lug is slung
+a third from its fore end, and her lug topsails stand above her lower mastheads.
+
+**The fault was there before V-l.** Her topsails rise above her bounds by 5 to 8% of their height
+at every sheet.
+
+**V-l makes it larger in width.** The swing about the raked line carries a clew below the slings
+out on a longer arm. Seen from ahead or astern, eased off past 0.9 rad, her lugs run past her
+bounds' sides:
+
+| Sheet | 0.9 rad | 1.1 rad | 1.3 rad | 1.48 rad |
+|---|---|---|---|---|
+| old | within | 2.4% | 5.5% | 6.9% |
+| new | 4.2% | 9.7% | 17.1% | 20.9% |
+
+**The mend.** Her frame would take each lug yard about its slings, reaching its cut's and its
+topsail's furthest corner, every way, at the heights its swing reaches, as the whole lateen's
+frame does. That moves her bounds, and so her scale, in every state: a rescale, for the lead and
+the owner to rule on (T-f, B-7). Not built.
+
+The bilander's frame holds her settee at every sheet, old and new.
+
+### The tests
+
+All on the merged hash, 051d45c, with four workers, beside the commit 69c257d's own run before
+the merge:
+
+| | 69c257d | 051d45c |
+|---|---|---|
+| The fast tier | 10,368 passed, 8 skipped, 1 xfailed (87 m) | 10,368 passed, 8 skipped, 1 xfailed (71 m) |
+| `-m slow` on eleven files | 18 passed (5 m 17 s) | 18 passed (4 m 55 s) |
+| `--slow` on the pictures, the view's geometry and the boat in tow | 1,515 passed (5 m 52 s) | 1,515 passed (5 m 4 s) |
+| `-m every_hull` | 1,379 passed (7 m 56 s) | 1,379 passed (6 m 6 s) |
+
+- **The same ids on both:** the fast tier's 10,377 ids are the same on both hashes, each in the
+  same state. The skipped eight and the xfailed one are the suite's own.
+- **No test failed on either.**
+- **ruff** is clean, and no Python line is over 100.
+
+No test was skipped, xfailed or loosened by me. The pins that moved are in the tuning notes under
+"Package 90, the viewer", V-l, old beside new.
+
+### Poses, for the coordinating session
+
+1. **The lugger close-hauled on the starboard tack, her lugs on the good hand at 0.56 rad,** from
+   her lee bow, old beside new. Her mizen lug's cloth, which came through the mizen mast below the
+   slings, now stands to leeward of the mast all the way down.
+2. **The same eased off to 1.3 rad, seen from right ahead:** her main lug's clew out on the swing.
+   This is the frame's finding: the clew runs past the view's side.
+3. **The bilander on the larboard tack, her settee at 0.9 rad,** from her lee quarter: the
+   settee's luff beside the raked main mast.
+
+### Found while checking the owner's pictures of (f), for the coordinating session
+
+The combined pilot and its presentation are on the pilot's branch at 47d8080, in its own copy of
+this report. There, V-g34's five items are answered under "The open faults". Two of them are in
+the trunk's own code, not the pilot's, so they are written here as well. Neither is mended: V-l's
+hash holds the lugs alone.
+- **The caption runs off the picture at the quarter facings, in the trunk's plain picture.** At
+  3465f79, and on this branch at 051d45c, the frigate's caption ends at 1,041 px of a picture 960
+  wide at 48°, at 1,060 px at 135°, and at 775 px at the beam.
+  - **The cause:** `client/shipview.js`, a viewer file, sets the caption's type at 3.5% of the
+    view box's height, while its words grow with the facing. At a quarter the box is bound by its
+    height, so the type is largest (25 px against 21 at the beam) where the words are longest.
+  - **The mend proposed:** the type also bounded by the box's width, measured on the drawn words,
+    or the words set in two lines. It moves the pictures, so their pins are to be checked first.
+    It waits for an order.
+- **The console's caption says "(to leeward)" for any facing** while the live view is at its own
+  default. `facingWords` in `client/app.js`, not a viewer file, asks the live view's state, not
+  the facing asked. The model's tool sends its own words, so its picture is right.
+
+### The pilot's V-g36, for the coordinating session
+
+V-g36's mend is on the pilot's branch alone: its code at cc370f4, and its note at 33768bf in
+that branch's own copy of this report, under "V-g36". It mends the drawn sea's two jumps and
+the page's clock, old beside new at 1x and 10x over an aged game. It touches no file of this
+branch.
+
+### Next
+
+This is the last item of the order. I stop here and wait for the coordinating session's message.
