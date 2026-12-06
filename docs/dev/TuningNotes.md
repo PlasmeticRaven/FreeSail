@@ -43352,7 +43352,7 @@ Found on `185fc58f` by the tartane's builder (Report-Package90-Tartane.md §35.1
 - The frigate is close-hauled on the larboard tack at 25, the wind from 315, and `give chase` to a brig on 152.
   - Before T-w she was worn round and braced for the new tack: 6.09 knots on 152.
   - With T-w she was given to the helm, "steer SSE (152°)". She came round with her yards braced for the old tack and made 3.19 knots 900 s on, never worn. That is the audit of m5c-c's C2, which the test pins.
-- **The cause:** T-w put the wake she turns through at her sails' wind's wake, as she lies now. Close-hauled at speed her sails' wind is 52.5 degrees on her bow, two points forward of the mean wind, so its wake lay at 152.5, past the course.
+- **The cause:** T-w put the wake she turns through at her sails' wind's wake, as she lies now. Close-hauled at speed her sails' wind is 52.5 degrees on her bow, 17.5 degrees (about a point and a half) forward of the mean wind's 70, so its wake lay at 152.5, past the course.
   - Her sails' wind swings aft as she bears away and is astern where the mean wind is. The wake she turns through is the mean wind's.
   - T-w's measures (the section on the bad hand's trim and T-w, above) all began near dead before the wind, so no turn there began close-hauled.
 - **The mend** (`navigation._crosses`): the wake is the mean wind's, but her sails' wind's where her head lies between the two wakes. That is the case T-w was ruled for: there her sails feel the wind on the other side of her stern from the mean wind's.
@@ -43397,3 +43397,37 @@ Both were found by the fast tier's second shard on `473db0bb`; the settee's was 
 ### Pins moved, old beside new
 - The settee's, above.
 - The list, by its tool: three names added.
+
+## Package 90, the merchant's trial and T-w3 (the lead's word of 2026-12-06 on the engine's 01:31 section)
+**Found** by the slow tier: on `b958fa91` by the tartane's builder (Report-Package90-Tartane.md §35.16), and on `fb820b57`. The test is `tests/test_captain_trials.py`, `test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind`: beating at 60,240 for 59,940.
+- **Where it fails:** it passes on `ca986624` and `55d42c0c`, and fails from `c477f93b` (T-w). On `fb820b57` with T-w taken out (her sails' wind made the mean wind) it passes.
+- **It is a ruled change working as ruled, not a fault.** The ruling is T-w3, the owner's (Part F, on claude/pkg-90): the wake she turns through is the mean wind's, and her sails' wind's where her head lies between the two wakes.
+- **The one judgement:** over the twenty hours, T-w changes the answer of `_crosses` twice, both at 52,440 s and both for the French brig-sloop (hull `brig.yaml`).
+  - Her captain gives up his chase there and shapes a course for his mark: WSW (245.4 degrees), then 215.2.
+  - She is running: her head 103.1, the mean wind from 282.7 (its wake 102.7, 0.45 degrees from her head), her sails' wind from 289.4 (its wake 109.4).
+  - Her head lies between the two wakes. Her sails feel the wind on her larboard quarter, and the course lies on the starboard tack.
+  - **Old:** she was given to the helm, "Braced up for the larboard tack", and came to "full and by, the wind 65° on the larboard bow". She stood NW, about 100 degrees from her course: a turn through the wake left to the helm, her yards braced for the old tack, the defect T-w was ruled for.
+  - **New:** she secures her guns, wears at 52,591, and stands by the wind on the starboard tack, SW by S, the better board for WSW.
+- **That judgement is the whole move.** On `fb820b57`, with the mean wind's answer given at 52,440 alone and T-w kept at every other judgement, the trial gives every old figure: the states, 1,336 lines, digest `b7f431f01cc7c4dc`.
+- **The schooner after:**
+  - Her lookout has the brig standing SW by S, not NW, from 53,040. Her course for hauling off moves from then on: at 56,040 she steers E by N (79 degrees) for ESE (107).
+  - She loses sight of the brig at 57,840, as before, 61 miles from her leg's end for 59.
+  - Her course for Falmouth is W by S, and she now wears before she heaves to for her cast of the deep-sea lead: she wore at 58,131, and the lead goes at 58,320 for 58,020.
+  - She is beating at 60,240 for 59,940: the 300 s of the wear.
+
+| Seed 7, twenty hours | Old (`55d42c0c`, before T-w) | New (`fb820b57`) |
+|---|---|---|
+| states | (300, on passage), (14640, evading), (57840, on passage), (59940, beating) | the same, but beating at 60240 |
+| lines | 1336 | 1347 |
+| digest | `b7f431f01cc7c4dc` | `b671f1c835ad9076` |
+| hauled off, anchored, waits, fired into, aground, struck, state at the end | 72, none, 0, 0, 0, no, beating | the same |
+| her last course laid | 70,740 s: W by N, 48 miles | 71,040 s: W, 49 miles |
+
+### Pins moved, old beside new
+- `TRIAL_TRADE_STRANGER_STATES`, the fourth row: `(59940, "beating")` → `(60240, "beating")`.
+- `TRIAL_TRADE_STRANGER_LINES`: 1336 → 1347.
+- `TRIAL_TRADE_STRANGER_DIGEST`: `b7f431f01cc7c4dc` → `b671f1c835ad9076`.
+
+### A wording corrected
+- Close-hauled, her sails' wind lies 17.5 degrees, about a point and a half, forward of the mean wind's 70 (52.5 degrees on her bow). Before, it read "two points forward"; the second reader measured it.
+- Corrected in the section "T-w mended at its cause" above, and in the truth's docstring (`tests/test_lateen_whole.py`, `test_a_turn_by_the_stern_from_close_hauled_is_judged_through_the_mean_winds_wake`).
