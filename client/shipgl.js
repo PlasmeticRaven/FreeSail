@@ -28,6 +28,8 @@
  * - the light (`opts.light`, a sun): the cloth, the hull and the sea shaded by it, the outlines
  *   kept (`lightOf`, `sunAt`); and her lanterns (`opts.lanterns`, `lanternsOf`), each a glow that
  *   lights what is near it and the sea below.
+ * - the scene: other ships (`opts.others`) seen in perspective (`opts.eye`), the sea drawn across
+ *   the whole view, and the haze of the air with the distance beyond her (`opts.haze`).
  */
 (function (root) {
   "use strict";
@@ -514,6 +516,7 @@
     "uniform int uMode; uniform vec2 uDepth; out vec4 outColour;",
     "uniform float uLight; uniform vec3 uSun; uniform vec3 uAmb; uniform vec3 uSunCol; uniform vec3 uLines;",
     "uniform vec3 uToViewer; uniform vec3 uLamps[" + MAX_LAMPS + "]; uniform int uLampN; uniform vec3 uLampCol;",
+    "uniform vec3 uHaze; uniform float uHazeM;",
     "void main() { if (vCull > 0.5) discard; if (vSea > 0.5 && vH < 0.0) discard;",
     "  if (uMode == 1) { float n = vNum; outColour = vec4(mod(n, 256.0), mod(floor(n / 256.0), 256.0),",
     "    floor(n / 65536.0), 255.0) / 255.0; return; }",
@@ -533,6 +536,7 @@
     "        lamps += uLampCol * k / (1.0 + d * d / " + (LAMP_HALF_M * LAMP_HALF_M).toFixed(1) + "); }",
     "      rgb *= uAmb + uSunCol * lit + lamps; }",
     "    rgb = min(rgb, vec3(1.0)); }",
+    "  if (uHazeM > 0.0) rgb = mix(rgb, uHaze, 1.0 - exp(-max(vZ, 0.0) / uHazeM));",
     "  outColour = vec4(rgb * vCol.a, vCol.a); }",
   ].join("\n");
 
@@ -550,11 +554,13 @@
     "#version 300 es",
     "precision highp float;",
     "in float vDown; in float vX; uniform vec3 uSea; uniform vec3 uGlint; out vec4 outColour;",
+    "uniform vec3 uHaze; uniform float uHorizon;",
     "uniform float uLampX[" + MAX_LAMPS + "]; uniform int uLampN; uniform vec3 uLampSea; uniform float uPxW;",
     "void main() { vec3 c = uSea + uGlint * exp(-4.0 * vDown);",
     "  for (int i = 0; i < " + MAX_LAMPS + "; i++) { if (i >= uLampN) break;",
     "    float dx = (vX - uLampX[i]) * uPxW / (3.0 + 10.0 * vDown);",
     "    c += uLampSea * exp(-dx * dx) * exp(-2.5 * vDown); }",
+    "  c = mix(c, uHaze, uHorizon * exp(-6.0 * vDown));",
     "  outColour = vec4(min(c, vec3(1.0)), 1.0); }",
   ].join("\n");
 
@@ -701,6 +707,8 @@
       gl.uniform1f(gl.getUniformLocation(prog, "uPxRatio"), view.pxRatio || 1);
       gl.uniform1i(gl.getUniformLocation(prog, "uMode"), view.mode || 0);
       var L = view.light;
+      gl.uniform1f(gl.getUniformLocation(prog, "uHazeM"), view.haze ? view.haze.metres : 0);
+      if (view.haze) gl.uniform3fv(gl.getUniformLocation(prog, "uHaze"), view.haze.colour);
       gl.uniform1f(gl.getUniformLocation(prog, "uLight"), L ? 1 : 0);
       if (L) {
         gl.uniform3fv(gl.getUniformLocation(prog, "uSun"), L.sun);
@@ -726,14 +734,18 @@
       });
     }
     gl.disable(gl.BLEND);
-    if (view.light && !view.mode) {
-      // the sea's band, under everything, written to no depth
+    if (view.sea && !view.mode) {
+      // the sea's band, under everything, written to no depth: the view box's width, or the whole
+      // view's in the scene, where other ships stand beyond the box
       gl.useProgram(c.sea);
       var yb = -(box[1] + box[3]) * ndc[2] + ndc[3];
-      gl.uniform4f(gl.getUniformLocation(c.sea, "uRect"), box[0] * ndc[0] + ndc[1], (box[0] + box[2]) * ndc[0] + ndc[1], ndc[3], yb);
-      gl.uniform3fv(gl.getUniformLocation(c.sea, "uSea"), view.light.sea);
-      gl.uniform3fv(gl.getUniformLocation(c.sea, "uGlint"), view.light.glint);
-      var hl = view.light.lamps.map(function (q) {
+      var x0 = view.eye ? -1 : box[0] * ndc[0] + ndc[1], x1 = view.eye ? 1 : (box[0] + box[2]) * ndc[0] + ndc[1];
+      gl.uniform4f(gl.getUniformLocation(c.sea, "uRect"), x0, x1, ndc[3], view.eye ? -1 : yb);
+      gl.uniform3fv(gl.getUniformLocation(c.sea, "uSea"), view.sea.colour);
+      gl.uniform3fv(gl.getUniformLocation(c.sea, "uGlint"), view.sea.glint);
+      gl.uniform3fv(gl.getUniformLocation(c.sea, "uHaze"), view.haze ? view.haze.colour : [0, 0, 0]);
+      gl.uniform1f(gl.getUniformLocation(c.sea, "uHorizon"), view.haze ? 0.6 : 0);
+      var hl = (view.light ? view.light.lamps : []).map(function (q) {
         var h = heeled(q, Math.cos(ships[0].heel || 0), Math.sin(ships[0].heel || 0), 0);
         var x = h[0] * Math.sin(facing) - h[1] * Math.cos(facing), d = -h[0] * Math.cos(facing) - h[1] * Math.sin(facing);
         var w = view.eye ? (d + view.eye) / view.eye : 1;
@@ -741,7 +753,7 @@
       });
       gl.uniform1i(gl.getUniformLocation(c.sea, "uLampN"), hl.length);
       if (hl.length) gl.uniform1fv(gl.getUniformLocation(c.sea, "uLampX"), hl);
-      gl.uniform3fv(gl.getUniformLocation(c.sea, "uLampSea"), scale3(LAMP_COLOUR, 0.45 * view.light.night));
+      gl.uniform3fv(gl.getUniformLocation(c.sea, "uLampSea"), scale3(LAMP_COLOUR, view.light ? 0.45 * view.light.night : 0));
       gl.uniform1f(gl.getUniformLocation(c.sea, "uPxW"), W / 2);
       gl.depthMask(false);
       gl.bindVertexArray(c.seaVao);
@@ -889,6 +901,7 @@
       sea: sea,
       glint: scale3(warm, 0.6 * Math.pow(toward, 3) * up * (1 - smooth(10, 50, deg))),
       sky: "rgb(" + sky.map(function (v) { return Math.round(v * 255); }).join(", ") + ")",
+      skyRgb: sky,
     };
   }
 
@@ -922,7 +935,11 @@
    *  The light experiment: `opts.light`, the sun along a unit vector in this ship's own axes (z
    *  up), shades the faces and draws the sea's band; the result's `light` gives the sky's colour
    *  for the SVG behind. Never in the measures' modes. With it, `opts.lanterns` (the game's words
-   *  for her lights) hangs her lanterns, lit. */
+   *  for her lights) hangs her lanterns, lit.
+   *
+   *  The scene experiment: with `opts.eye` the sea is drawn across the whole view; `opts.haze`, the
+   *  metres in which the air takes 63% of a thing's colour toward the sky's, hazes what lies
+   *  beyond her middle. */
   function render(canvas, skeleton, facing, heel, opts) {
     opts = opts || {};
     var t0 = now();
@@ -960,7 +977,10 @@
     var box = viewBox(bv.bounds);
     var light = opts.light && !opts.mode ? lightOf(opts.light, facing) : null;
     if (light && opts.lanterns) light.lamps = lanternsOf(skeleton, opts.lanterns);
-    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light });
+    var plain = function (cls, dflt) { return (styleOf("rect", cls).fill || dflt).slice(0, 3); };
+    var sea = opts.mode ? null : light ? { colour: light.sea, glint: light.glint } : opts.eye ? { colour: plain("sea", [0.3, 0.45, 0.55]), glint: [0, 0, 0] } : null;
+    var haze = opts.haze && !opts.mode ? { colour: light ? light.skyRgb : plain("sky", [0.85, 0.9, 0.95]), metres: opts.haze } : null;
+    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze });
     if (opts.finish) c.gl.finish();
     var t3 = now();
     return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, light: light, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2 } };

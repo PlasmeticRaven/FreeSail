@@ -105,7 +105,7 @@
   // so, the view in perspective from EYE metres off (150 unless said); there for the pilot's
   // measures, since the game serves no second ship's drawing.
 
-  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null };
+  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false };
 
   // The light experiment (the pilot's branch only): `&light=1` or the key u, with the WebGL view.
   // The sun by the ship's clock (`ship_time`) at her reckoned latitude, 50° N where the snapshot
@@ -121,6 +121,36 @@
     var n = String(text || "").split(",").map(Number);
     if (n.length < 2 || isNaN(n[0]) || isNaN(n[1])) return null;
     return { azimuth: U.rad(n[0]), elevation: U.rad(n[1]) };
+  }
+
+  // The scene experiment (the pilot's branch only): `&scene=1` or the key k, with the WebGL view.
+  // Each sail in sight as the snapshot serves her (`strangers`), and no more: at her bearing and
+  // the lookout's estimate of her distance, never her position; turned to the course made out of
+  // her where the lookout's words give its point, else with her beam to us; unheeled, her heel not
+  // served; drawn as herself, the game serving the page no other ship's drawing. The view in
+  // perspective from SCENE_EYE_M beyond her middle, the air hazing what lies beyond her by the
+  // visibility served (`weather.visibility_miles`, the distance at which the haze leaves 2% of a
+  // thing's contrast), SCENE_VISIBILITY_NM where none is.
+  var SCENE_EYE_M = 400, SCENE_VISIBILITY_NM = 10, SCENE_SHIPS = 4;
+
+  function strangersOf(snap) {
+    var items = (snap.strangers && snap.strangers.items) || [];
+    return items
+      .filter(function (i) {
+        return typeof i.estimate_m === "number" && typeof i.bearing_deg === "number";
+      })
+      .slice(0, SCENE_SHIPS)
+      .map(function (i) {
+        var rel = U.rad(i.bearing_deg) - snap.ship.heading;
+        var m = /\(([NESW][NESW by]*)\)/.exec(i.known || "");
+        var k = m ? U.POINTS.indexOf(m[1].trim()) : -1;
+        return { at: [i.estimate_m * Math.cos(rel), i.estimate_m * Math.sin(rel)], heading: k >= 0 ? k * U.POINT - snap.ship.heading : rel + Math.PI / 2 };
+      });
+  }
+
+  function hazeOf(snap) {
+    var w = snap.weather, nm = w && typeof w.visibility_miles === "number" && w.visibility_miles > 0 ? w.visibility_miles : SCENE_VISIBILITY_NM;
+    return (nm * 1852) / 3.912;
   }
 
   /** The sun along a unit vector in her own axes (x ahead, y to starboard, z up), or null. */
@@ -164,8 +194,16 @@
     var t2 = root.performance.now();
     var k = glView.sketch;
     var others = k ? [{ skeleton: skeleton, mesh: mesh, heel: snap.ship.heel, heading: k.turn, at: k.at }] : null;
+    var eye = k ? k.eye : 0, haze = 0;
+    if (!k && glView.scene) {
+      others = strangersOf(snap).map(function (o) {
+        return { skeleton: skeleton, mesh: mesh, heel: 0, heading: o.heading, at: o.at };
+      });
+      eye = SCENE_EYE_M;
+      haze = hazeOf(snap);
+    }
     var light = glView.light ? sunVector(snap) : null;
-    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: k ? k.eye : 0, light: light, lanterns: glView.lanterns });
+    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: eye, haze: haze, light: light, lanterns: glView.lanterns });
     if (!made) {
       if (!glView.said) note("This browser gives no WebGL2; the ship is drawn as before.");
       glView.said = true;
@@ -809,6 +847,7 @@
     glView.light = params.get("light") === "1";
     glView.sun = sunOf(params.get("sun"));
     glView.lanterns = LANTERN_WORDS[params.get("lanterns")] || null;
+    glView.scene = params.get("scene") === "1";
     if (params.has("facing")) {
       var f = Number(params.get("facing"));
       if (!isNaN(f)) state.facingOverride = U.rad(f);
@@ -956,9 +995,10 @@
         drawShip();
         return;
       }
-      if (ev.key === "u" || ev.key === "y") {
-        // the light experiment's switches: the light, and her lanterns in turn
+      if (ev.key === "u" || ev.key === "y" || ev.key === "k") {
+        // the experiments' switches: the light, her lanterns in turn, the scene
         if (ev.key === "u") glView.light = !glView.light;
+        else if (ev.key === "k") glView.scene = !glView.scene;
         else glView.lanterns = LANTERN_TURN[(LANTERN_TURN.indexOf(glView.lanterns) + 1) % LANTERN_TURN.length];
         drawShip();
         return;
