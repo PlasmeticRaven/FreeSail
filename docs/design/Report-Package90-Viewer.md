@@ -1775,3 +1775,200 @@ the disagreement in red), and looked at them. They show what the text says.
   owner takes a design.
 
 I stop here and wait for the coordinating session's word.
+
+## 2026-12-06: the boat's viewer list, the hash 770cc05 on `claude/pkg-90-viewer`
+
+**The reported hash is 770cc05 on `claude/pkg-90-viewer`.** It carries the boat's viewer list
+(Design-Package90-Boat.md §2.5; the owner's T-h, B-1 and B-7) in its own small hash. It
+follows the tartane's hash and does not hold it (the owner's B-11: "No, it can follow").
+
+**The package's branch in it.** I merged `claude/pkg-90` at 83c6ac9c by a merge commit, 12cf098:
+the engine's part, with every ship's boat served. My V-d report's commit was not on the
+package's branch, so it could not be taken by fast-forward. The package's branch has since gained
+73695314, one line of Part F (B-11); the coordinating session allowed either as my base, and I
+kept 83c6ac9c, where the tiers ran. **The base for every comparison below is 12cf098.**
+
+| Commit | What |
+|---|---|
+| 12cf098 | the merge of `claude/pkg-90` at 83c6ac9c |
+| ca45d94 | every ship's boat drawn astern while her served place is in tow, the frame holding her box only then, so the view rescales at a step; and its cases |
+| fad4699 | the notes, under "Package 90, the viewer" |
+| 770cc05 | its reader's findings: the static drawing pinned for every ship, the scale table's page and scene, the guard's name, the drawing's comment |
+
+Beyond 12cf098 the hash changes `client/projection.js` (`towedBoatFigures` and one comment),
+`tests/test_view_geometry.py` and the notes, and this report.
+
+### The cause, measured
+
+- **The drawing chose the boats to draw by the graph's `towed`.** The client fetches the graph
+  once, on following her (`client/app.js`). Every committed file's boat is served `towed` false,
+  aboard, so a boat veered astern afterwards was never drawn. The brig's launch in tow drew 0
+  figures on the graph as fetched, and 13 on a graph fetched again afterwards.
+- **The frame held her box wherever the graph said `towed`,** in tow or not: T-f's fixed frame,
+  taken for the boat by V3.
+
+### What is drawn now, item by item (§2.5)
+
+1. **Every ship's boat is served:** the engine's part, read as served.
+2. **She is drawn astern on her painter while in tow, for every ship.** `towedBoatFigures` draws
+   each boat the graph serves while the snapshot serves her `place` "in_tow", by V3's drawing:
+   12 m (TOWED_ASTERN_M) from the taffrail to her stem head, on the yawl's lines at her length.
+3. **The view rescales in one step.** The frame holds her box while she is drawn, and not while
+   she is aboard, away or lost. `ShipView.render` works the view box from the bounds at every
+   render, so the view rescales at the snapshot that changes her place, and at no other (B-7: a
+   step). The lateen yard's fixed frame stays as ruled.
+4. **The pins move,** old beside new (below).
+5. **Aboard, she is not drawn.** Nor is she drawn away or lost.
+
+Beyond the list:
+- **A static drawing,** with no snapshot, draws her as the graph serves her: in tow where
+  `towed`. The client always draws with a snapshot.
+- **A second boat in tow** hangs from the transom of the boat before her in tow, or from the
+  taffrail where no boat before her is in tow. Before, she hung from that boat's place, empty
+  while that boat was away.
+- **`in_tow` is still served beside `place`,** and the drawing reads `place`. The two agree on
+  every snapshot the engine serves (`boat_place`), so no case can tell which is read.
+
+### What a player sees: the ship drawn smaller while her boat is in tow
+
+Her drawn scale in tow over aboard, by the view box `ShipView.render` sets. The pose: unheeled,
+her head east in 12 kn from the north. That is the larboard tack, so her starboard beam is her
+lee side, the view the game opens on. The step hangs on the page's shape, so two pages are
+given: 960 by 600, and the model's picture at 960 by 720.
+
+| Ship | Boat | Lee beam, 960 by 600 | Lee beam, 960 by 720 | Weather quarter (larboard 135°) | Right astern |
+|---|---|---|---|---|---|
+| smack | the boat, 11 ft | 0.775 | 0.660 | 0.975 | 1.000 |
+| bilander | the long-boat, 18 ft | 0.813 | 0.732 | 0.975 | 1.000 |
+| brig | the launch, 25 ft | 0.876 | 0.784 | 0.988 | 1.000 |
+| frigate | the launch, 31 ft | 0.882 | 0.882 | 0.996 | 1.000 |
+| cutter | the boat, 15 ft | 0.930 | 0.775 | 0.987 | 1.000 |
+| three-decker | the launch, 31 ft | 0.988 | 0.889 | 0.994 | 1.000 |
+
+The notes give all fifteen ships. From right astern the boat lies along the line of sight. On
+the wider page a tall ship's view is set by her height, so her boat widens it little.
+
+**Today's twenty files are unmoved as they start.** I compared every committed file old (12cf098)
+beside new, with her boat aboard as served at the start: her sails as filed, then with every sail
+she can set, and as a static drawing. Every figure, the frame and the bounds are the same at 16
+bearings and two heels. The five boats' own files serve no boat and draw none.
+
+### The pins, old beside new
+
+- **`test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place`** is now
+  `..._and_the_frame_lets_her_go`.
+  - Old: `away["frame"] == in_tow["frame"]`.
+  - New: the frame away is the ship's alone, as with no boat served. The frame in tow is that
+    plus her box's eight points.
+  - Its least x is taken over the box, where it was taken over the whole frame in tow: the same
+    point, her transom.
+  - The old name is gone.
+- **`test_a_boat_towed_astern_is_drawn_on_her_painter_at_her_length_on_the_water`** and
+  **`test_no_committed_file_tows_a_boat_so_none_is_drawn`** are as the engine left them. Only
+  their docstrings' words on what the drawing reads changed, and their assertions pass.
+  - The guard keeps its name. It is a guard on the files, none of which tows a boat as filed.
+  - The case that veers every ship's boat astern is the new one, which §2.5 item 4 foresaw.
+- **New: 21.**
+  - `test_every_ships_boat_is_drawn_while_in_tow_and_the_view_rescales_in_one_step`, 20 cases,
+    one per committed file. Her graph is served once with her boat aboard. Then come her
+    snapshots: aboard, veered astern, away from the tow, hoisted in again and lost; and the
+    static drawing.
+  - `test_a_second_boat_in_tow_hangs_from_the_boat_before_her_in_tow`, 1 case.
+  - On the old drawing 17 of them fail: the fifteen ships with a boat, the second boat, and the
+    away case. The five boats' own files pass on both.
+- **No threshold moved,** and `tests/test_pictures.py` is untouched.
+
+### Its reader
+
+A reader who did not move the pins read fad4699 and found no fault in the code or the tests.
+Every figure in the notes reproduced. They checked:
+- §2.5's items;
+- each pin's declaration, by a syntax-tree diff of the test file;
+- the count: 1,369 cases at the base, 1,390 now;
+- the 17 failures on the old drawing;
+- the scale table, against `ShipView.render` itself;
+- the twenty unmoved;
+- the brig's 0 and 13.
+
+**Ten mutants.** Eight failed.
+- **One passed, and is mended:** a static drawing that draws every boat served, whatever her
+  `towed`. The static drawing is now in the case of every ship, which fails 15 times on that
+  mutant.
+- **One passes, as it must:** `in_tow` read for `place` (above).
+
+**Mended at the cause, at 770cc05:**
+- **The scale table** now names its page and scene, with the model's picture beside it. The
+  reader measured the step there as larger.
+- **The guard's name** is explained.
+- **The renamed case's narrowed least x** is declared.
+- **Two citations** in the notes are corrected.
+- **The drawing's comment** said a second boat hung from the first's transom; it no longer does.
+
+**The branch's name** is the one word in the notes the reader thought borderline under the rule
+on names. The notes no longer name it. This report names the branches, as the brief asks.
+
+### The tests
+
+The fast tier, with four workers, on the base and on the hash:
+
+| | Base 12cf098 | Hash 770cc05 |
+|---|---|---|
+| Passed | 10,341 | 10,364 |
+| Failed | 2 | 0 |
+| Skipped | 8 | 8 |
+| Xfailed | 1 | 1 |
+| Time | 70 m 28 s | 65 m 50 s |
+
+- **Two browser tests of the base failed once, on a tree with my files** (the base holds my
+  earlier viewer work):
+  - `test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_says_what_it_saw`:
+    the door did not get there in time.
+  - `test_the_mcp_bridge_returns_the_chart_and_the_ships_view_as_images_that_are_not_blank`:
+    the station was still held.
+  - Run again alone on the base, each passed twice (18.6 s, 17.8 s). On the hash both pass in
+    the whole tier.
+- **The ids:** 22 are new on the hash and 1 is gone. The new are the 21 cases and the renamed
+  case's new name; the gone is its old name. Every other id passes on both, save the base's two
+  above.
+- **The skipped eight and the xfailed one** are the same ids on both, the base's own.
+
+The slow tiers, on the hash:
+- `-m slow` on eleven files (the view, the browser, the harbour, the pictures, the boats): 18
+  passed (4 m 29 s).
+- `--slow` on the pictures, the view's geometry and the boat in tow: 1,511 passed (4 m 40 s).
+- `-m every_hull`: 1,379 passed (5 m 24 s).
+
+No test was skipped, xfailed or loosened by me, and no threshold moved.
+
+### Pictures: for the coordinating session
+
+The brief leaves the pictures to the coordinating session's live preview. These poses show the
+list:
+1. **The brig at sea in a light breeze,** before and after `veer the boat astern`, from her lee
+   beam (the view the game opens on): the launch astern on her painter, and the step.
+2. **The smack, the largest step,** her boat in tow, from her lee beam.
+3. **The three-decker, her launch in tow, from right astern:** the boat painted over her hull,
+   nearer. **And from ahead:** the boat under it.
+4. **The frigate cleared for action** with little way on: the launch towing astern at the end,
+   from her lee quarter.
+5. **The bilander, her long-boat in tow, from her lee quarter.** She has no hull file of her own,
+   and is drawn on the yawl's lines at her 18 ft.
+6. **`send the boat` from the tow:** the boat not drawn while she is away, and the view back to
+   the ship's alone at that step.
+
+### Not built, as the design leaves it
+
+- The boat drawn on the booms while aboard, and each boat her own place and drawing (§3).
+- A rescale eased over seconds in place of the step. B-7: "the viewer's builder may refine it
+  later".
+
+### Next
+
+The owner's reorder (Part F, V-o) puts the pilot first and V-l last:
+- **The WebGL pilot (V-g), now,** on its own branch `claude/pkg-90-webgl-pilot`, cut from
+  `claude/pkg-90` at ebba8e5c and never merged. Pushing to that branch was allowed in this
+  session. Its report is on that branch's own copy of this file.
+- **V-l, last:** the lugs and the bilander's settee on raked masts, swung about the mast's raked
+  line on the good hand. It is its own small hash, which does not hold the tartane.
+
+This hash is whole. I go on with the pilot on its own branch, as ordered.
