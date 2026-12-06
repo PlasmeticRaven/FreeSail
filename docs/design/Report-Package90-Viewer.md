@@ -2859,3 +2859,150 @@ and give `fire`.
 4. **The same by day in the fixed view, `&facing=270`:** her larboard beam, the cloud drifted
    across to leeward before her hull and under her courses.
 5. **The second pose without `&smoke=1`:** the SVG's plume, a disc a round, under her hull.
+
+## 2026-12-06: experiment (c), the flags as cloth, at f4fc231
+
+On `claude/pkg-90-webgl-pilot` alone, never merged. The order V-g6, item (c): "the flags as
+cloth: mass-spring or PBD, in the served apparent wind, at package 102's sizes, with a CPU cost
+figure". Behind its own switch, with the WebGL view on: `&cloth=1`, or the key b, which was
+free. Off by default. It works with the light on or off, in the fixed view and in the orbit.
+
+### What it is drawn from
+
+- **The flags are the ones the game serves,** as package 102 draws them:
+  - her colours;
+  - her signals' hoists;
+  - her flags while she is dressed.
+- **Each flag's place, size and drawing are the projection's own figures,** read back from them:
+  - its luff (the points least far to leeward) and its head (the highest of them);
+  - its fly and hoist;
+  - its parts and outlines, with their colours.
+- **Package 102's sizes, as served for the frigate** (beam about 11.7 m):
+
+  | The flag | Fly, m | Hoist, m | Its grid |
+  |---|---|---|---|
+  | Her ensign, two | 5.85 | 2.93 | 13 by 7 |
+  | Her pendant | 14.58 | 0.30 | 25 by 2 |
+  | The jack | 2.93 | 1.46 | 13 by 7 |
+  | A signal flag, dressed: 20 of them | 3.51 | 2.34 | 10 by 7 |
+  | A signal flag of another proportion: 5 | 3.51 | 1.75 | 13 by 7 |
+  | A signal pendant: 4 | 7.02 | 1.17 or 0.35 | 25 by 5 or 2 |
+
+- **The wind is the served apparent wind,** its angle and speed: 4.3 to 4.8 m/s in the poses'
+  scenario. The flat flag stands to leeward of it, drooped 15 degrees whatever the wind.
+- **The flat flags are left out of her mesh while the switch is on.** The cloth takes their place.
+
+### The model, position-based dynamics
+
+- **Each flag is a grid of particles.** A cell is a sixth of its hoist, and never shorter than
+  a 24th of its fly.
+- **Its luff is held on its halyard,** straight down from its head.
+- **The rest moves by Verlet steps** of 1/120 s, the page's frames taken in whole steps.
+- **Six passes a step hold its lengths:**
+  - along and down the cloth, at full stiffness;
+  - across the cells' diagonals, at 0.003 (shear);
+  - across two cells, at 0.02 (bending).
+  - A hundredth of its motion is taken off each step.
+- **Its weight** is bunting's, 0.2 kg a square metre.
+- **The wind's pressure on each half-cell:**
+  - across the cloth, by 1.2 times its dynamic pressure;
+  - along it, by 0.12: a fluttering flag's drag.
+  - Both are figured from the air's motion relative to the cloth.
+- **The flutter comes from the wind,** varied where it reaches the cloth:
+  - its speed by 15%;
+  - turned by 30% of its speed across and 18% up and down;
+  - in waves of 7, 2.9 and 1.3 m travelling with it.
+- **A new flag is let settle 2 s** before it is first drawn. No frame is taken as longer than
+  0.05 s.
+- **When the wind shifts,** the cloth swings to the new wind. It is not laid out anew.
+- **Its parts and outlines are laid on the cloth:**
+  - Each is cut along the grid's cells, once a snapshot.
+  - Each frame they are carried by the cells' corners, with each particle's normal for the light.
+  - The cloth takes the light as the flat flag does: through itself from behind.
+- **All of that is judgement.** At first, with shear at 0.7, the flag swung as a stiff plate:
+  16 degrees of droop at any wind. Shear and bending were let down until it hung and fluttered.
+
+### Measured, the cloth alone
+
+A flag in a steady apparent wind, its figures as the frigate's, the same code taken out of the
+page and run in Node. "Droop" is the fly's middle below its head, as an angle. "Flutter" is the
+spread of the fly's middle across the wind, as a share of the fly.
+
+| The flag | 2 m/s | 4.6 m/s | 8 m/s | 12 m/s | Flutter | A step |
+|---|---|---|---|---|---|---|
+| Ensign, 6 by 3 m | 55° | 34° | 16° | 7° | 4 to 6% | 45 to 63 µs |
+| Signal flag, 3.6 by 2.4 m | 52° | 32° | 14° | 6° | 5 to 8% | 34 to 37 µs |
+| Pendant, 15 by 0.3 m | 63° | 36° | 17° | 6° | 1 to 3% | 20 to 24 µs |
+
+- **The cloth hangs lower in light airs and streams out in a breeze.** The flat flag's 15
+  degrees sits about 8 m/s.
+
+### The CPU's cost
+
+In headless Chromium, whose WebGL2 is software (on the CPU). The cloth's own time each frame is
+its steps, its normals and its parts laid on it; uploading those to the card is the draw's.
+Three seconds of the page's frames, three runs each; the time a second from the third run.
+
+| | Flags | Cloth, ms a frame (median) | Cloth, ms a second | Frames in 3 s | Frame median, ms |
+|---|---|---|---|---|---|
+| Her own, fixed | 4 | 0.8 to 0.9 | 47 | 172 to 174 | 16.7 |
+| Her own, orbit | 4 | 0.9 to 1.1 | 41 | 118 to 129 | 16.7 to 33.3 |
+| Dressed with a hoist, fixed | 33 | 5.6 to 9.5 | 276 | 84 to 101 | 33.3 to 33.4 |
+| Dressed with a hoist, orbit | 33 | 6.4 to 10.7 | 233 | 71 to 79 | 33.3 to 33.4 |
+| The switch off, either | 4 or 33 | none | none | 180 to 181 | 16.7 |
+
+- **The cost figure, the CPU's:**
+  - in the page, 60 to 100 µs a flag for each step of 1/120 s, laying its drawing on it
+    included; the step alone, 20 to 63 µs;
+  - her own four flags, 4 to 5% of one core;
+  - dressed, 33 flags, a quarter of one core.
+- **The frames:**
+  - With her own flags, the fixed view keeps 60 a second. The orbit falls to about 40.
+  - Dressed, both fall to 30.
+- **The WebGL is drawn anew every frame while the switch is on.** With her own flags the cloth
+  takes 1 ms of a frame, so most of the orbit's fall is the browser presenting the canvas each
+  frame in software, as with the smoke. Dressed, the cloth's 6 to 11 ms is a part of it. Inferred
+  from these figures, not measured apart.
+- **One mend in the code, the pilot's own:** the first build made its arrays anew each step and
+  each vertex, 18 to 22 ms a frame for the 33 flags. It now steps in plain numbers into arrays
+  made once.
+
+### What it does not do, for a real build
+
+- **No collision:** a flag passes through its staff, the rigging, a sail, and its neighbours in a
+  hoist.
+- **Its weight acts down her own mast,** not straight down when she heels.
+- **On the page's own clock.** The cloth flutters while the game is held, and at 10x the wind's
+  waves still pass at their own pace.
+- **The tapered pendants are simulated as rectangles,** their drawing laid on the rectangle.
+- **Another ship in the scene** shows her flags as cloth only where she is drawn from the same
+  parts as the first ship.
+- **The steps run on the CPU.** A real build would run them in a worker, or on the graphics card
+  by transform feedback.
+
+### The model's picture, and the fixed view
+
+- **The fixed view, the switch off:** every pixel the same, old (1efa7c5) beside new, for the
+  same 60 views as the orbit's note.
+- **The model's picture is unchanged.** Its path passes no cloth.
+
+### The tests
+
+On f4fc231: the server's tests, the map view's, and the browser's probe. 69 passed, none failed
+or skipped. No test was added, skipped, xfailed or loosened.
+
+### Poses, for the coordinating session
+
+**The scenario** is experiment (b)'s by day: the dusk guns with `set plain sail` first in its
+orders, in scratch. Give `dress ship` and `make the signal to tack`, and run it at 10x for about
+40 s of the page's time.
+
+1. **`?view=webgl&cloth=1&light=1&orbit=1&facing=180&sun=200,35`,** the eye lifted a little and
+   the wheel in: from astern. Her colours, her pendant, her hoist and her flags dressed overall
+   hang and flutter to leeward, each at its own droop.
+2. **The same with the key b:** the flat flags, every one at 15 degrees.
+3. **`&facing=270`,** her larboard beam: the ensign at her peak in its wind, the cloth's shading
+   moving across it.
+4. **The fixed view, `?view=webgl&cloth=1&light=1&facing=90&sun=200,35`.**
+5. **Without dressing her, the order `make the signal to tack` alone:** her ensign, her pendant
+   and the hoist, the pendant's 14.6 m streaming and turning.
