@@ -1516,8 +1516,11 @@
         else if (ev.key === "k") glView.scene = !glView.scene;
         else if (ev.key === "c") glView.coast = !glView.coast;
         else if (ev.key === "e") glView.ships = !glView.ships;
-        if (glView.on && (glView.ships || glView.coast)) askShips();
         else glView.lanterns = LANTERN_TURN[(LANTERN_TURN.indexOf(glView.lanterns) + 1) % LANTERN_TURN.length];
+        // the ships in sight and the coast asked of the server after any switch (V-g24: the
+        // asking had been put between the switches and the lanterns' turn, which then went
+        // with any other key while both were off, and never with y while either was on)
+        if (glView.on && (glView.ships || glView.coast)) askShips();
         drawShip();
         startCloth();
         return;
@@ -1540,6 +1543,106 @@
     connect();
   }
 
-  root.FreeSailApp = { init: init, state: state, drawShip: drawShip, picture: picture, glView: glView, pilotShips: pilotShips };
+  // V-g24's check (the pilot's branch only): her served flags (`flags`, and the hoists of her
+  // signals) drawn in the WebGL view under every combination of its switches, read from the
+  // canvas's own pixels, in this browser on its own card. For each combination the view is drawn
+  // as it stands, then once with each served flag left out (its place made no place, so that the
+  // others keep their names and their cloth its state), and the pixels that differ are counted.
+  // A flag that shows in the view of its camera alone (the orbit's; the scene's eye, which the
+  // coast and the ships in sight take too; or the fixed view) and in no pixel under a combination
+  // is a fault. Run with the clock held, from the page's console: `FreeSailApp.flagsDrawn()`.
+  var CHECK_SWITCHES = ["light", "scene", "coast", "orbit", "flash", "smoke", "cloth", "ships", "aback", "shadow"];
+  var CHECK_DIFFER = 6; // the four channels' differences, summed, that make a pixel differ
+
+  function flagsDrawn(names) {
+    var snap = state.snapshot;
+    if (!glView.on || !snap || !state.ship) return null;
+    names = names || CHECK_SWITCHES;
+    var t0 = root.performance.now(), keep = {}, keepCam = glView.cam;
+    CHECK_SWITCHES.forEach(function (k) {
+      keep[k] = glView[k];
+    });
+    var served = [];
+    (snap.flags || []).forEach(function (f, i) {
+      served.push({ kind: "flags", i: i, name: f.name + " at the " + f.place });
+    });
+    (snap.hoists || []).forEach(function (h, i) {
+      served.push({ kind: "hoists", i: i, name: "the hoist " + (h.words || i) + " at the " + h.place });
+    });
+    function pixels() {
+      var gl = glView.canvas && glView.canvas.__shipgl && glView.canvas.__shipgl.gl;
+      if (!gl) return null;
+      var a = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+      gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, a);
+      return a;
+    }
+    function drawn(s) {
+      state.snapshot = s;
+      drawShip();
+      return pixels();
+    }
+    function without(s) {
+      var copy = Object.assign({}, snap);
+      copy[s.kind] = snap[s.kind].map(function (x, j) {
+        return j === s.i ? Object.assign({}, x, { place: "nowhere" }) : x;
+      });
+      return copy;
+    }
+    function differ(a, b) {
+      if (!a || !b || a.length !== b.length) return -1;
+      var n = 0;
+      for (var i = 0; i < a.length; i += 4) {
+        if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) + Math.abs(a[i + 3] - b[i + 3]) > CHECK_DIFFER) n++;
+      }
+      return n;
+    }
+    function camera(on) {
+      return on.orbit ? "orbit" : on.scene || on.coast || on.ships ? "eye" : "fixed";
+    }
+    var rows = [];
+    try {
+      for (var m = 0; m < 1 << names.length; m++) {
+        var on = {};
+        CHECK_SWITCHES.forEach(function (k) {
+          on[k] = false;
+        });
+        names.forEach(function (k, b) {
+          on[k] = !!(m & (1 << b));
+        });
+        Object.assign(glView, on);
+        glView.cam = keepCam;
+        var whole = drawn(snap);
+        rows.push({
+          on: names.filter(function (k) { return on[k]; }),
+          camera: camera(on),
+          px: served.map(function (s) { return differ(whole, drawn(without(s))); }),
+        });
+      }
+    } finally {
+      state.snapshot = snap;
+      Object.assign(glView, keep);
+      glView.cam = keepCam;
+      drawShip();
+    }
+    // each camera's view alone: the fixed view; the scene's eye (the first of the scene, the
+    // coast and the ships in sight checked); the orbit
+    var alone = {};
+    rows.forEach(function (r) {
+      var only = r.on.length === 0 || (r.on.length === 1 && ["orbit", "scene", "coast", "ships"].indexOf(r.on[0]) >= 0);
+      if (only && !alone[r.camera]) alone[r.camera] = r.px;
+    });
+    var faults = [];
+    rows.forEach(function (r) {
+      var base = alone[r.camera];
+      r.px.forEach(function (n, i) {
+        if (n <= 0 && base && base[i] > 0) faults.push({ on: r.on, flag: served[i].name, px: n, alone: base[i] });
+      });
+    });
+    var gl = glView.canvas && glView.canvas.__shipgl && glView.canvas.__shipgl.gl, dbg = gl && gl.getExtension("WEBGL_debug_renderer_info");
+    var renderer = gl ? String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : "";
+    return { flags: served.map(function (s) { return s.name; }), combinations: rows.length, alone: alone, faults: faults, rows: rows, ms: root.performance.now() - t0, renderer: renderer, depthBits: gl ? gl.getParameter(gl.DEPTH_BITS) : 0 };
+  }
+
+  root.FreeSailApp = { init: init, state: state, drawShip: drawShip, picture: picture, glView: glView, pilotShips: pilotShips, flagsDrawn: flagsDrawn };
   document.addEventListener("DOMContentLoaded", init);
 })(window);
