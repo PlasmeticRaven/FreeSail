@@ -169,38 +169,153 @@ def own_lights(world: Any) -> dict[str, Any]:
     }
 
 
-def own_sea(world: Any, origin: Any = None) -> dict[str, Any] | None:
+# The drawn sea's trains carried from asking to asking (experiment (h), mended for the owner's
+# V-g36): each train's height, period and bearing eased toward the served over SEA_EASE_S of
+# the game's time (judgement: the engine moves the wind sea once a game minute, by a little); a
+# swell within CROSS_SEA_RAD of the wind sea the same water, the greater drawn alone, as the
+# engine counts it (the page's own rule before, now here so that the change is eased too). The
+# page carries each train on between askings by the same rule (`ShipGL.trainsAt`), so that each
+# asking finds the page where the server has come to: SEA_NODES and SEA_WEIGHTS are the five
+# points of Gauss and Legendre over which both sum her run, and must match the page's.
+SEA_EASE_S = 20.0
+CROSS_SEA_RAD = math.radians(5 * 11.25)
+SEA_TRAINS = ("sea", "swell")
+SEA_PERIOD_S = 8.0  # a train's period before any is served (judgement; its height is nil then)
+SEA_MOTION = ("roll_deg", "heave_m", "roll_period_s")  # her motion as the engine serves it
+_GL_X, _GL_W = (0.9061798459386640, 0.5384693101056831), (0.2369268850561891, 0.4786286704993665)
+SEA_NODES = (-_GL_X[0], -_GL_X[1], 0.0, _GL_X[1], _GL_X[0])
+SEA_WEIGHTS = (_GL_W[0], _GL_W[1], 0.5688888888888889, _GL_W[1], _GL_W[0])
+
+
+def _bearing_between(a: float, b: float) -> float:
+    return math.atan2(math.sin(a - b), math.cos(a - b))
+
+
+def _train_targets(served: dict[str, float]) -> dict[str, dict[str, float | None]]:
+    """Each train's height, period and bearing as served, the crossing rule applied."""
+    m = {name: max(float(served[f"{name}_m"] or 0.0), 0.0) for name in SEA_TRAINS}
+    crossing = abs(_bearing_between(served["swell_from"], served["sea_from"])) > CROSS_SEA_RAD
+    if not crossing:
+        m["sea" if m["swell"] > m["sea"] else "swell"] = 0.0
+    out: dict[str, dict[str, float | None]] = {}
+    for name in SEA_TRAINS:
+        period = float(served[f"{name}_period_s"] or 0.0)
+        out[name] = {
+            "m": m[name],
+            "period_s": period if period > 0 else None,
+            "from": float(served[f"{name}_from"] or 0.0),
+        }
+    return out
+
+
+def train_carried(tr: dict[str, float], tau: float, way: tuple[float, float]) -> dict[str, float]:
+    """A train `tr` carried on `tau` seconds of the game's time at her way over the ground `way`
+    (m/s north and east), as the page carries it (`ShipGL.trainsAt`, the same rule): its height
+    (`m`), period and bearing (`from`) eased toward their targets (`m_to`, `period_to`,
+    `from_to`) by e = exp(-tau / ease_s); its peak frequency summed over the time (`omega`), in
+    closed form; and its square summed along her way, along the train's bearing (`p`) and
+    across it (`q`), over the five points."""
+    big_e, vn, ve = tr["ease_s"], way[0], way[1]
+    e = math.exp(-tau / big_e)
+    t_to, d_per = tr["period_to"], tr["period_s"] - tr["period_to"]
+    turn = _bearing_between(tr["from_to"], tr["from"])
+    out = dict(tr)
+    out["omega"] = tr["omega"] + (2 * math.pi / t_to) * (
+        tau + big_e * math.log((t_to + d_per * e) / (t_to + d_per))
+    )
+    p, q = tr["p"], tr["q"]
+    for x, w in zip(SEA_NODES, SEA_WEIGHTS, strict=True):
+        s = tau * (1 + x) / 2
+        es = math.exp(-s / big_e)
+        wp = 2 * math.pi / (t_to + d_per * es)
+        f = tr["from"] + turn * (1 - es)
+        k = w * tau / 2 * wp * wp
+        p += k * (math.cos(f) * vn + math.sin(f) * ve)
+        q += k * (math.cos(f) * ve - math.sin(f) * vn)
+    out["p"], out["q"] = p, q
+    out["m"] = tr["m_to"] + (tr["m"] - tr["m_to"]) * e
+    out["period_s"] = t_to + d_per * e
+    out["from"] = (tr["from"] + turn * (1 - e)) % (2 * math.pi)
+    return out
+
+
+class SeaCarry:
+    """One game's drawn sea (the owner's V-g36): each train's height (`m`), period and bearing
+    (`from`) eased toward the served (`m_to`, `period_to`, `from_to`), and three sums from which
+    the page has each of its waves' phase at her middle (`ShipGL.wavesOf`, `trainsAt`): the
+    train's peak frequency summed over the game's time (`omega`, radians), and its square
+    summed along her way over the ground, along the train's bearing and across it (`p`, `q`);
+    and her heavier roll, her heave and her roll period (`motion`: SEA_MOTION, each with its
+    target `<name>_to`), to which the page scales her motion, eased by the same rule. Each
+    asking carries every train and her motion on from the asking before by that asking's
+    targets and way (`train_carried`), as the page carries them between askings, then takes the
+    new served values as its targets: a new asking takes up where the page had come to, and a
+    change of the sea or of her motion moves the drawn sea and her rolling a little at a time,
+    never at once. Nothing is counted from where or when the game began, and nothing of her
+    place."""
+
+    def __init__(self) -> None:
+        self.tick: int | None = None
+        self.way = (0.0, 0.0)
+        self.trains: dict[str, dict[str, float]] = {}
+        self.motion: dict[str, float] = {}
+
+    def carried(
+        self, tick: int, served: dict[str, float], way: list[float] | None
+    ) -> dict[str, Any]:
+        targets = _train_targets(served)
+        if self.tick is None or tick < self.tick:
+            self.trains = {}
+            for name, t in targets.items():
+                m, per, frm = float(t["m"] or 0.0), t["period_s"] or SEA_PERIOD_S, t["from"]
+                self.trains[name] = {"m": m, "period_s": per, "from": float(frm or 0.0)}
+                self.trains[name].update(ease_s=SEA_EASE_S, omega=0.0, p=0.0, q=0.0)
+            self.motion = {name: float(served[name]) for name in SEA_MOTION}
+            self.motion["ease_s"] = SEA_EASE_S
+        else:
+            dt = float(tick - self.tick)
+            for name, tr in self.trains.items():
+                self.trains[name] = train_carried(tr, dt, self.way)
+            e = math.exp(-dt / SEA_EASE_S)
+            for name in SEA_MOTION:
+                to = self.motion[f"{name}_to"]
+                self.motion[name] = to + (self.motion[name] - to) * e
+        for name, tr in self.trains.items():
+            t = targets[name]
+            tr["m_to"] = float(t["m"] or 0.0)
+            tr["period_to"] = t["period_s"] or tr["period_s"]
+            tr["from_to"] = float(t["from"] or 0.0)
+        for name in SEA_MOTION:
+            self.motion[f"{name}_to"] = float(served[name])
+        self.tick = tick
+        self.way = (float(way[0]), float(way[1])) if way else (0.0, 0.0)
+        return {
+            "trains": {name: dict(tr) for name, tr in self.trains.items()},
+            "motion": dict(self.motion),
+        }
+
+
+def own_sea(world: Any, carry: SeaCarry | None = None) -> dict[str, Any] | None:
     """The sea about her and her motion as the engine has them (experiment (h), the owner's
     V-g27 and V-g29), which the game's snapshot gives only as words and two angles: the wind
     sea's and the swell's heights (m), bearings (radians true, from) and periods (s); her roll,
     pitch and heave as `physics.motion` keeps them (the heavier rolls of the watch, no phase),
     her natural roll period and her waterline length; the battery's order to fire on the roll
-    ("up", "down" or None); the game's seed; and her run from where the game began (`run_m`:
-    metres north and east, by the coast's flat measure) and her way over the ground (`run_ms`:
-    metres a second north and east, her leeway and the stream's set with her headway), read
-    only to keep the drawn waves fixed in the water as she sails through them. None without
-    the sea."""
+    ("up", "down" or None); the game's seed; her way over the ground (`run_ms`: metres a second
+    north and east, her leeway and the stream's set with her headway); and the trains and her
+    motion as this game's `carry` has them (`trains`, `motion`, the owner's V-g36), from which
+    the page draws the waves fixed in the water as she sails through them, and her motion on
+    them. None without the sea."""
     sea, motion = getattr(world, "sea", None), getattr(world, "motion", None)
     if sea is None or motion is None:
         return None
     r, m = sea.reading(), motion.reading()
     extra = getattr(getattr(world, "ship", None), "extra", None)
     battery = extra.get("battery") if isinstance(extra, dict) else None
-    own_pos = getattr(world, "position", None)
-    run = None
-    if origin is not None and own_pos is not None:
-        run = [
-            round((own_pos.lat_deg - origin.lat_deg) * M_PER_DEG, 2),
-            round(
-                (own_pos.lon_deg - origin.lon_deg)
-                * M_PER_DEG
-                * math.cos(math.radians(origin.lat_deg)),
-                2,
-            ),
-        ]
-    return {
+    way = _ground_way(getattr(world, "ship", None))
+    out: dict[str, Any] = {
         "seed": getattr(world, "seed", 0),
-        "run_ms": _ground_way(getattr(world, "ship", None)),
+        "run_ms": way,
         "words": r.words,
         "height_m": round(r.height_m, 2),
         "sea_m": round(r.sea_m, 2),
@@ -215,8 +330,21 @@ def own_sea(world: Any, origin: Any = None) -> dict[str, Any] | None:
         "roll_period_s": round(m.roll_period_s, 2),
         "length_m": round(motion.particulars.length_m, 2),
         "roll_doctrine": getattr(battery, "roll_doctrine", None),
-        "run_m": run,
     }
+    if carry is not None:
+        served = {
+            "sea_m": r.sea_m,
+            "sea_from": r.sea_from_rad,
+            "sea_period_s": sea.sea_period_s,
+            "swell_m": r.swell_m,
+            "swell_from": r.swell_from_rad,
+            "swell_period_s": r.swell_period_s,
+            "roll_deg": m.roll_deg,
+            "heave_m": m.heave_m,
+            "roll_period_s": m.roll_period_s,
+        }
+        out.update(carry.carried(world.clock.tick, served, way))
+    return out
 
 
 def _ground_way(ship: Any) -> list[float] | None:
@@ -355,13 +483,14 @@ class FarCopies:
         return out
 
 
-def ships_in_sight(world: Any, far: FarCopies, origin: Any = None) -> dict[str, Any]:
+def ships_in_sight(world: Any, far: FarCopies, carry: SeaCarry | None = None) -> dict[str, Any]:
     """`GET /api/pilot/ships`: each sail in sight and the coast's place, from her truth; and
-    the sea and her motion (`own.sea`, experiment (h)), `origin` where the game began."""
+    the sea and her motion (`own.sea`, experiment (h)), its trains carried by this game's
+    `carry`."""
     own_pos = getattr(world, "position", None)
     out: dict[str, Any] = {"tick": world.clock.tick, "ships": [], "coast": None}
     out["own"] = own_lights(world)
-    out["own"]["sea"] = own_sea(world, origin)
+    out["own"]["sea"] = own_sea(world, carry)
     if own_pos is None:
         return out  # on the plane: no sphere to place them on
     own_heading = _heading_rad(world)
@@ -415,19 +544,25 @@ def ship_graph_of(world: Any, far: FarCopies, vessel_id: str) -> dict[str, Any] 
 def ships_routes(driver: Driver) -> APIRouter:
     """The pilot's routes, read under the driver's lock."""
     router = APIRouter()
-    far = FarCopies()
-    with driver.lock:
-        start = getattr(driver.world, "position", None)
-        origin = SimpleNamespace(lat_deg=start.lat_deg, lon_deg=start.lon_deg) if start else None
+    # this game's own, made anew for each game the server plays (the harbour's new games, and
+    # a save loaded): the far ships' copies and the drawn sea (the owner's V-g36)
+    games: dict[str, Any] = {"world": None, "far": None, "sea": None}
+
+    def this_game() -> tuple[FarCopies, SeaCarry]:
+        if games["world"] is not driver.world:
+            games.update(world=driver.world, far=FarCopies(), sea=SeaCarry())
+        return games["far"], games["sea"]
 
     @router.get("/api/pilot/ships")
     def pilot_ships() -> dict[str, Any]:
         with driver.lock:
-            return ships_in_sight(driver.world, far, origin)
+            far, sea = this_game()
+            return ships_in_sight(driver.world, far, sea)
 
     @router.get("/api/pilot/ships/{vessel_id}/graph")
     def pilot_ship_graph(vessel_id: str) -> dict[str, Any]:
         with driver.lock:
+            far, _sea = this_game()
             graph = ship_graph_of(driver.world, far, vessel_id)
         if graph is None:
             raise HTTPException(status_code=404, detail="no such ship in sight")

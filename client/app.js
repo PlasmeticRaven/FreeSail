@@ -315,9 +315,9 @@
   /** The flashes alive on the clock now: each at its muzzle (ship coordinates), its radius, and
    *  its strength (its charge over 6 lb, fading as the square of its time left). */
   function flashesOf(snap, at) {
-    var A = state.action, d = state.driver || {};
+    var A = state.action;
     if (!A.firings.length || !state.ship) return [];
-    var t = at !== undefined ? at : P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
+    var t = at !== undefined ? at : gameNow(snap);
     var charge = {};
     (state.ship.guns || []).forEach(function (g) {
       charge[g.id] = g.charge_lb;
@@ -886,9 +886,9 @@
   }
 
   function smokeIn(snap, at) {
-    var A = state.action, d = state.driver || {};
+    var A = state.action;
     if (!A.firings.length || !state.ship) return null;
-    var t = at !== undefined ? at : P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
+    var t = at !== undefined ? at : gameNow(snap);
     var drift = airDrift(snap);
     var charge = {};
     (state.ship.guns || []).forEach(function (g) {
@@ -931,11 +931,58 @@
   // in place of the flat flag; on the game's clock, as the action's flashes and smoke are: still
   // while it is held, and drawn anew each frame while it runs.
 
-  /** The game's clock now, in seconds, between snapshots: the action's (`clockAt`), held while
-   *  the clock is held. */
+  // The page's clock (the owner's V-g36), which the pilot's flashes, smoke, cloth, night signals,
+  // sea and guns all draw by: the game's time carried on between snapshots at the rate the
+  // snapshots come at and eased toward them, never clamped, so that a snapshot that comes late
+  // does not stop it (today's `clockAt` runs at the clock's compression, stops at the next
+  // snapshot's tick and waits for it).
+  // - Its rate: the game's seconds a real second between the snapshots' arrivals, each new pair
+  //   weighed in by CLOCK_RATE_WEIGHT; the compression at first, again after a hold or a change
+  //   of compression (a server that cannot keep up runs slower than its compression).
+  // - It runs CLOCK_LAG_S of real time behind the newest snapshot's clock, so that a snapshot up
+  //   to that late is in hand before its time is drawn, and its rounds are drawn from their
+  //   start (judgement).
+  // - It gains on that clock, or falls back toward it, by its error over CLOCK_EASE_S of real
+  //   time, at between CLOCK_RATE's half and one and a half times the compression, never
+  //   backward; it steps, forward or back, only to an error beyond three snapshots' ticks or two
+  //   real seconds' (a new game, the clock moved on by hand).
+  // - Held, it runs on to the held tick at half the compression and stops there.
+  var CLOCK_LAG_S = 0.1, CLOCK_EASE_S = 1, CLOCK_RATE = [0.5, 1.5], CLOCK_RATE_WEIGHT = 0.3;
+  var pageClock = { t: null, ms: null, rate: null, comp: null, tick: null, arrived: null };
+
+  /** The game's clock now, in seconds, as the pilot draws it (above). */
   function gameNow(snap) {
-    var d = state.driver || {};
-    return P.clockAt(snap.tick, state.action.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
+    var d = state.driver || {}, C = pageClock, now = performance.now(), arrived = state.action.arrived;
+    var comp = d.compression || 1, every = d.snapshot_every || 1, least = CLOCK_RATE[0] * comp, most = CLOCK_RATE[1] * comp;
+    if (!d.running || C.comp !== comp) {
+      C.rate = comp;
+      C.comp = comp;
+      C.tick = null;
+    }
+    if (d.running && arrived !== C.arrived) {
+      // a snapshot come since the last frame: the rate the game has run at since the one before
+      if (C.tick !== null && snap.tick > C.tick && arrived > C.arrived) {
+        var seen = (snap.tick - C.tick) / ((arrived - C.arrived) / 1000);
+        C.rate = Math.min(Math.max(C.rate + (seen - C.rate) * CLOCK_RATE_WEIGHT, least), most);
+      }
+      C.tick = snap.tick;
+      C.arrived = arrived;
+    }
+    var target = d.running ? snap.tick + ((now - arrived) / 1000 - CLOCK_LAG_S) * C.rate : snap.tick;
+    if (C.t === null || Math.abs(target - C.t) > Math.max(3 * every, 2 * comp)) {
+      C.t = target;
+      C.ms = now;
+      return C.t;
+    }
+    var dt = (now - C.ms) / 1000;
+    C.ms = now;
+    if (!d.running) {
+      C.t = C.t < snap.tick ? Math.min(C.t + least * Math.max(dt, 0), snap.tick) : snap.tick;
+      return C.t;
+    }
+    if (dt <= 0) return C.t;
+    C.t += Math.min(Math.max(C.rate + (target - C.t) / CLOCK_EASE_S, least), most) * dt;
+    return C.t;
   }
 
   function clothIn(snap) {
@@ -998,7 +1045,8 @@
     var snap = state.snapshot;
     if (!state.ship || !snap || !svg) return;
     var d = state.driver || {};
-    var t = P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
+    // the pilot's view on the page's clock (V-g36), today's on `clockAt` as before
+    var t = glView.on ? gameNow(snap) : P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
     var e = P.effects(state.ship, snap, A.firings, t, A.runs);
     var moving = Object.keys(e.moving).length > 0;
     // the flashes' lights and the smoke's puffs in the WebGL: drawn every frame while one is
@@ -1025,7 +1073,11 @@
       return !(gl && f.cls === "flash") && !(smoky && f.cls === "plume");
     });
     root.ShipView.renderEffects(svg, P.projectEffects(shown, A.facing, A.heel));
-    if (e.alive || others) A.raf = requestAnimationFrame(actionFrame);
+    // on the page's clock a round can be in hand before its time: the frames run on to it
+    var coming = glView.on && A.firings.some(function (f) {
+      return f.tick > t;
+    });
+    if (e.alive || others || coming) A.raf = requestAnimationFrame(actionFrame);
   }
 
   function startAction() {
