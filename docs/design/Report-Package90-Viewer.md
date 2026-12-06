@@ -5025,3 +5025,541 @@ frames, three runs, the clock held, at the pose:
   shot and run out, a mark four cables on her larboard beam, her fire held. Run to her larboard
   guns loaded and her roll built, then "fire as they bear", then "fire on the down roll", at ten
   times. Look at `?view=webgl&light=1&ships=1&coast=1&orbit=1&sea=1&flash=1&smoke=1&facing=270`.
+
+
+## 2026-12-06: the combined pilot and its presentation, for the owner and the lead, at 8cdae52
+
+On the pilot's branch alone, never merged. The owner's V-g4: "The final pilot can combine all
+three light, second ship, and coastline together, once all constructed, for presentation to me
+and to the lead when they are next available." This is that pilot, with everything built since:
+the orbit, the flashes, the smoke, the cloth, the sails held, the shadows, the ships in sight as
+themselves, her lights and the night signals, the model's picture and the seaway. The owner
+approved the last of them, the seaway, in V-g34, and that ended the experiments. Each has its own
+section above, with its measures, its poses and its limits. This one is the presentation:
+- how to see it all;
+- what each part showed and what it costs, on this container's card and on the owner's;
+- where the model's picture stands, the owner's condition for the full game;
+- the owner's rulings, V-g2 to V-g34;
+- the rulings owed to the lead;
+- what the real build would take, in steps for the lead to size, the SVG kept as the fallback;
+- the open faults, as seen once or as described, with what the owner's pictures of (f) and (h)
+  showed.
+
+Every part was built as a proof of concept, as the owner asked (V-g30). The grander design of
+each is in its section's real-build list and gathered below. Three things are left to the real
+build and not drawn in the pilot: the night eye (V-g32), her pitch, and the roll's phase served
+by the engine (V-g29). Nothing here is merged, and the game's own view is unchanged until a
+switch is pressed.
+
+### How to see it
+
+**The pilot's server** is the game's own with one more flag, which serves the ships in sight,
+the coast's place, her lights and signals, and the sea (`freesail/ui/pilot_ships.py`, the pilot's
+file):
+
+```bash
+python -m freesail.ui.pilot_ships --pilot-ships --scenario <a scenario>
+```
+
+**Everything at once:**
+`?view=webgl&light=1&ships=1&coast=1&orbit=1&flash=1&smoke=1&cloth=1&aback=1&shadow=1&sea=1`
+
+**Each part has its switch, and its key on the page.** Today's view is the default; the key g
+turns the WebGL view on and off, and each key below turns its part on and off with it on.
+
+| Switch | Key | What it draws | Its section |
+|---|---|---|---|
+| `?view=webgl` | g | The ship's view drawn by WebGL2. The SVG stays behind it, for its caption, and as the fallback where the browser gives no WebGL2 | The measures |
+| `&light=1` | u | The sun by her clock and place, the cloth and the hull shaded by it, the sky and the sea by its height. By night, her lanterns as the game serves them, and the night signals made | The first experiment; (g) |
+| `&lanterns=none`, `stern`, `top` or `nets` | y, in turn | Her lanterns set over the served ones | The first experiment; (g) |
+| `&sun=AZIMUTH,ALTITUDE` | | A fixed sun for a pose, in degrees true | The first experiment |
+| `&shadow=1` | h | The sun's shadows: her faces, sails, masts and spars on one another, on the smoke and on the orbit's sea | (d); V-g22 |
+| `&orbit=1`, or `&orbit=world` | O (shift and o); w | A free eye about her: drag to turn and tilt it, the wheel to come nearer, a double-click for her lee side. w holds its bearing to the world as she turns under it | The orbit; the orbit held to the world |
+| `&ships=1` | e | The ships in sight as themselves, at their true places, from their own ship files: their sails, heel, flags, lights, guns run out, flashes and smoke | (e); V-g17; V-g24 |
+| `&scene=1` | k | The second experiment's stand-ins at the lookout's bearing and estimate, when e is off | The second experiment |
+| `&coast=1` | c | The coast off Cartagena with its real heights, at its true place, hazed | The third experiment; V-g17 |
+| `&flash=1` | f | The guns' flashes as lights on her, the sea and the smoke | (a) |
+| `&smoke=1` | s | The guns' smoke as particles, drifting in the wind | (b) |
+| `&cloth=1` | b | The flags as cloth in the apparent wind, on the game's clock | (c); the game's clock |
+| `&aback=1` | a | A sail aback held by her masts, its leeches bellied beside them | Sails aback; V-g22 |
+| `&sea=1` | v | The seaway: the served sea's waves, she and the ships in sight rolling and heaving on them, her rounds on the roll the order names | (h); V-g29 |
+| `&picture=pilot` (`&pss=N`, `&pshadow=PX`) | | The model's picture drawn by the WebGL with all of the pilot's things | (f) |
+| `&facing=DEGREES` | [ and ], \ | The view's bearing from her bow, a point at a time; \ for her lee side again | |
+
+The night signals (g) are drawn with the light, the flashes or the smoke on. The orbit's sea
+draws the waves; the fixed view draws her roll alone, its sea a band.
+
+### The poses
+
+The scenarios are kept in scratch and never committed. The coordinating session takes the
+pictures. Each part's own poses are in its section; these show them together:
+1. **The seaway off Cartagena, by day:** experiment (h)'s pose. The wind is raised to sixteen
+   knots from the north, and a long swell from the south-west crosses it. The frigate heads east
+   under plain sail, the French brig-sloop a cable and a half on her beam, the merchant brig a
+   mile off, the hills behind.
+   - With everything on, the orbit low on her starboard beam: her roll, the waves crossing, the
+     coast's hills hazed, her flags as cloth, the shadows of her sails.
+2. **Her broadside on the down roll:** (h)'s broadside pose, `&flash=1&smoke=1&facing=270`, at
+   quarters with her guns run out, a mark on her larboard beam. "Fire as they bear", then "fire
+   on the down roll": her rounds go off as she rolls toward the mark.
+3. **By night:** experiment (g)'s pose, off Cartagena at 21:50 with her top lights hoisted and
+   the British brig-sloop and merchant brig in sight. Her signals to reef the topsails (its
+   lanterns and its rocket's burst, now 4 s, V-g31), "enemy in sight" (its guns and rocket) and
+   "negative" (its two false fires), and the brig-sloop's own signal, a strange sail in sight.
+4. **The model's picture:** `&picture=pilot`, `ship_view` from her lee beam and from 135°, in
+   pose 1 (her roll drawn) and in (f)'s broadside by night.
+5. **Today's view, for the comparison:** the key g on any of them.
+6. **The ship between (the owner's second picture of (f)):** (f)'s day off Cartagena from 16:30,
+   the wind north at eight knots, the frigate heading east at four, the British brig-sloop a
+   cable and a half on her starboard beam. From the game's start, the clock held at tick 30,
+   `ship_view` from her starboard beam (90); then the clock run on to tick 330 and the same picture
+   again. The first shows the brig-sloop between the eye and her, the second shows her (the open
+   faults, below).
+7. **The caption at the quarters:** the same at tick 330, `ship_view` at 48° and 135°, today's
+   picture beside the pilot's.
+
+### What it costs, all together
+
+**How it was measured:** on the live page in pose 1, the clock held, 1,400 by 900. A finished
+frame was timed (each frame finished by reading a pixel back), with each part alone and all
+together, in the fixed view and in the orbit. Three rounds, interleaved; the median of each
+round's fifteen frames, and the rounds' range given. This container's WebGL2 is software
+(SwiftShader, on the CPU); no graphics card was measured.
+
+| Part, alone | Fixed view (ms) | Orbit (ms) |
+|---|---|---|
+| Every switch off | 8 to 12 | 13 to 19 |
+| The light | 10 to 11 | 15 to 23 |
+| The light and the shadows | 17 to 21 | 25 to 30 |
+| The ships in sight | 11 to 14 | 15 to 20 |
+| The coast | 14 to 23 | 18 to 24 |
+| The cloth | 9 to 17 | 14 to 16 |
+| The sails held | 8 to 15 | 13 to 14 |
+| The seaway | 8 to 15 (her roll alone) | 49 to 50 (the waves) |
+| The flashes and the smoke, none alive | 8 to 15 | 14 to 20 |
+| **All together** | **29 to 30** | **70 to 73** |
+
+**What the parts cost beyond this table,** as measured in their sections:
+- **The guns' rounds:** a broadside's flashes and smoke. The smoke is most of it: (b) measured
+  the puffs' placing at 0.4 ms for 480 to 2.9 ms for 4,080, and (g) a false fire's smoke let go
+  every 2 s at +17 ms.
+- **By night:** (g)'s full hoist (9 lanterns, 13 flashes, 19 smoke rounds) took the orbit from
+  20 to 24 ms to 52 to 56 ms.
+- **A new snapshot:** each ship's mesh is made anew when what is served of her changes; the
+  sections give each.
+- **The waves:** about 3.5 ms a wave in software. The orbit's waves are most of its cost
+  all together.
+- **On a graphics card** these pixels run in parallel and would cost far less. Every frame in
+  this table is the CPU's.
+
+**On the owner's card** (an RTX 4090 through ANGLE on Direct3D11, a pixel ratio of 1), from the
+coordinating session's pictures of 6 December:
+- **The model's picture** took 25 to 140 ms at ×2, from the request to the picture made. This
+  container's software card took 650 to 950 ms for the same.
+- **No live frame was timed on it.** The owner played the seaway at 8cdae52 with every switch on,
+  and named no slowness (V-g34).
+
+### What each part showed
+
+Each part's cost is a finished frame here, alone, in the fixed view and in the orbit (the table
+above). On the owner's card only the model's picture was timed.
+
+| Part | What it showed | Its cost here (ms) | The owner |
+|---|---|---|---|
+| The conversion (`view=webgl`) | Today's ship drawn by WebGL2 from the same skeleton: the sails layered right at every angle, the painter's faults the checker found gone, a turn of the view at a seventh of the SVG's cost | 8 to 12; 13 to 19 | V-g2: "a plain upgrade" |
+| The light (`light`, `lanterns`) | The sun by her clock and place, the sky and the sea by its height, her lanterns lit by night | 10 to 11; 15 to 23 | V-g6: "a very good baseline" |
+| The stand-ins (`scene`) | Other ships at the lookout's bearing and estimate | in the ships' row | V-g8 |
+| The coast (`coast`) | The coast off Cartagena with its real heights, at its true place, hazed | 14 to 23; 18 to 24 | V-g8, V-g11 |
+| The orbit (`orbit`, w) | A free eye about her, the sea to the horizon, held to the world by w | the orbit's column | V-g12: passed |
+| (a) The flashes | The guns' flashes as lights on her, the sea and the smoke | 8 to 15; 14 to 20, none alive | V-g13, V-g14: approved |
+| (b) The smoke | The smoke as particles in the wind, lit from inside by the flashes | its placing, 0.4 for 480 puffs to 2.9 for 4,080 | V-g14: approved |
+| (c) The cloth | The flags as cloth in the apparent wind, on the game's clock | 9 to 17; 14 to 16 | V-g18: approved |
+| (d) The shadows | Her faces, sails, masts and spars shadowing one another, the spars at true widths | 17 to 21; 25 to 30, with the light | V-g22, V-g23 |
+| The sails held (`aback`) | A square sail aback pressed against its mast, its leeches bellied beside it | 8 to 15; 13 to 14 | V-g19, V-g22 |
+| (e) The ships as themselves | The ships in sight from their own ship files, at their true places | 11 to 14; 15 to 20 | V-g15 to V-g17, V-g25 |
+| (f) The model's picture | The model captains' picture at the pilot's standard, deterministic, within its budget | 650 to 950 a picture; 25 to 140 on the owner's card | V-g20, V-g28, V-g32, V-g33 |
+| (g) Her lights and the night signals | Her lanterns from the game, and the night book's signals drawn, hers and the ships in sight's | the full hoist took the orbit from 20 to 24 to 52 to 56 | V-g21, V-g31: approved |
+| (h) The seaway | The served sea's waves, her roll and heave, the ships in sight riding them, her rounds on the roll the order names | 8 to 15, her roll alone; 49 to 50, the waves | V-g27, V-g29, V-g34: approved |
+| **All together** | | **29 to 30; 70 to 73** | V-g34: "very very good" |
+
+### The model's picture: the owner's condition for the full game
+
+The owner's condition for bringing the WebGL into the full game is that the model's ship view
+stands at the pilot's standard. Experiment (f) and (h) show where it stands:
+- **What it draws:** `&picture=pilot` draws the ship's picture by the WebGL, with all of the
+  pilot's things on whatever the page's own switches. That is the light by the hour, her
+  lanterns and the night signals, the coast and the ships in sight at their true places, the
+  flashes and the smoke, the cloth settled from rest, the sails held, the shadows, and her roll
+  and the ships in sight's at its tick.
+- **The tool is unchanged:** its request and its post are today's.
+- **Deterministic:** the same state gives the same picture. The same page twice, a fresh page,
+  and a plain page against one with every switch on, all gave the same bytes, by day, by night
+  and in the seaway. The one limit is rounds already fired: a fresh page does not know them,
+  because the snapshot serves each gun's count and not its tick.
+- **Within its budget** (V-g28): 1.5 s proposed against the tool's 5 s wait. The worst
+  measured was 1.1 s, a broadside by night on a fresh page; the seaway's first picture took
+  0.7 to 0.95 s. On the owner's card a picture took 25 to 140 ms.
+- **The picture tests' floors** pass by day and at dusk. By night, the frame is honestly dark.
+  - The spread is held by the caption and her lanterns.
+  - The night test of the picture's record is still the lead's to rule.
+  - The night eye is ruled into the real build (V-g32).
+- **The tool's arguments,** proposed and not built: a facing, a height, a zoom, the coast and
+  the ships shown, and the light a choice as the key u is, the true hour the default (V-g33).
+
+### The owner's rulings, V-g2 to V-g34
+
+Each is a row of the package's decisions (Part F), given here by its gist; the owner's own words
+are quoted where they are short.
+- **V-g2:** the first frame seen live, "a plain upgrade"; full integration the lead's.
+- **V-g3:** a further pilot of experiments on its own branch, nothing merged until the lead
+  approves.
+- **V-g4:** a small real coast with its heights sourced for the pilot; the final pilot combining
+  the light, the second ship and the coast, for the owner and the lead. This is that pilot.
+- **V-g5:** her lanterns in the light experiment.
+- **V-g6:** the light kept as the pilot's baseline, "a very good baseline"; the stern's flicker
+  to be mended; asked for the flashes, the smoke, the cloth, and the light pushed further.
+- **V-g7:** a free orbiting camera.
+- **V-g8:** the scene off Cartagena: "very very intrigued, as it looks quite evocative
+  initially".
+- **V-g9:** WebGPU "Only if WebGL falls short".
+- **V-g10:** a play off Cartagena, a note: "just enjoying having the view". The scratch
+  scenario's merchant brig, given a cruiser's errand, fired on the frigate; the game's accepting
+  that without remark is noted for the lead.
+- **V-g11:** the verdict for the lead: "Overall, a great pilot, and very strong for convincing me
+  to bring it in to the full game, as it adds a lot right away to the feel." Consistent coastline
+  heights are the hardest part, after the chart's coast is brought up to spec.
+- **V-g12:** the orbit passed. In orbit, an option to hold the eye's bearing to the world: the
+  key w.
+- **V-g13 and V-g14:** the flashes approved, "a solid broadside ripple in the dark"; then the
+  flashes and the smoke together: "I am quite pleased with the test, and I don't see any
+  immediate problem with it."
+- **V-g15 and V-g16:** other ships drawn as themselves, in the pilot. The engine change, and the
+  parity rule on what the captains may read, wait for the lead. Inside about a mile, once made
+  out, a ship is drawn where she is.
+- **V-g17:** the owner's reading of "never her position", for the lead: the view may draw what is
+  in sight, ships and land, where it truly lies from her; her own position is never given.
+- **V-g18:** the cloth approved, to step by the game's clock and stand still while it is held,
+  and the same looked for in every moving thing. Done.
+- **V-g19:** a square sail aback pressed back against its mast, tried in the pilot; today's view
+  after the lead.
+- **V-g20:** the owner's condition for the full game: the model captains' ship view kept to the
+  same standard. Experiment (f).
+- **V-g21:** her lanterns from her served lights, and the night book's signals drawn, in the
+  pilot. Experiment (g).
+- **V-g22:** her masts and spars to cast and take the sun's shadow; the backed tint dropped under
+  the press in the pilot, kept in today's view until the lead rules.
+- **V-g23:** the pilot's spar widths stand for the pilot; afterwards each ship's spars get their
+  own diameters, sourced spar by spar.
+- **V-g24 and V-g24a:** her ensign at the peak not drawn once in the owner's preview. No cause
+  was found and it was not seen again, so it was set aside, not mended; the check stays.
+- **V-g25:** for the lead: the 3D view's chief gain for a player is judging range, relative place
+  and motion, on the simulation already built.
+- **V-g26:** for the lead: navigation by the land in sight; charts with the period's errors made
+  playable when the land is seen truly; tests of how the model captains handle it; a ruling for
+  the captains who read no images.
+- **V-g27:** the seaway, experiment (h): the drawn sea from the game's own, nothing under the
+  physics changed.
+- **V-g28:** the model's picture is drawn on request, so it may spend more time than the live
+  view, within a budget the pilot proposes, deterministic for the same state.
+- **V-g29:** the guns on the down roll as drawn, in the pilot; for the real build, the engine to
+  keep the roll's phase and the gun captain to wait for the roll the order names.
+- **V-g30:** each remaining experiment a proof of concept: "no need to rush larger changes for
+  the pilot, a proof of concept is still enough, even if planned grander in design."
+- **V-g31:** (g) approved; the rocket's stars to burn longer and fall farther. Done.
+- **V-g32:** the night eye in the real build, in the live view and the model's picture alike; the
+  pilot and the picture tests' floor left as they are; their night test for the lead.
+- **V-g33:** the model's picture takes a `light` choice as the player's key u does; the true hour
+  the default.
+- **V-g34:** (h) approved, the last of the experiments: "Really good, I wish I more detail to
+  say, but everything is striking me in how well it's working. Further rumination and testing
+  will surely show problems, but for now, very very good."
+
+### The rulings owed to the lead
+
+1. **The WebGL view into the full game, and when** (V-g2, V-g11, V-g20): the steps below, the
+   default switched, and the SVG kept as the fallback.
+2. **What the view may show, before the ships in sight and the coast:** the parity rule (V-g15)
+   and "never her position" as the owner reads it (V-g16, V-g17).
+3. **The night:** the night test of the picture's record, and the night eye's design (V-g32).
+   Her ensign stays flying by night (the owner's pictures of (f)): the game serves it at every
+   hour, and the view draws what is served. Whether she strikes her colours at sunset, or shows
+   them by night for a ship in sight, is the engine's.
+4. **The engine's part:** her lights served in the snapshot (V-g21); each round's moment and each
+   gun's last fired tick; the roll's phase and the gun captain's wait (V-g29); a signal's guns
+   fired; the ships in sight's motion served.
+5. **Today's view:** a square sail aback pressed on its mast, and the backed tint (V-g19, V-g22).
+6. **The spars' sources** (V-g23), with the owner.
+7. **The coast:** the source's licence and its notice; Teide above int16's 3,276.7 m (metres on
+   land, or a clip); the coast drawn true against her reckoning (V-g17).
+8. **The captains who read no images,** and the period's charts (V-g26). A merchant brig set up
+   as a King's cruiser, accepted without remark (V-g10).
+9. **The model's picture's frame** (the open faults, below): a signal alive drawn whole, and a
+   ship between the eye and her.
+
+### For the real build, in steps for the lead to size
+
+1. **The WebGL view made whole,** as the measures' section set out:
+   - the dashes;
+   - the words under the pointer, by the pass of figure numbers the pilot already draws;
+   - a lost context handled;
+   - each figure's vertices kept, and strokes drawn instanced;
+   - the hull laid from her stations, not from her strips' outlines;
+   - the checker a committed test of the WebGL view, and its pictures as tests;
+   - the default switched when the owner and the lead rule.
+   - **The SVG kept as the fallback.** Today's painter stays and keeps its tests. It draws the
+     view wherever a browser gives no WebGL2 or loses its context, and the model's picture falls
+     back to today's picture. Where the WebGL draws, the SVG stays behind it for its caption,
+     as in the pilot.
+   - The caption fitted to the picture's width (the open faults, below), in today's view first.
+2. **The light and the night:**
+   - the sun worked as the page works it, or served; the scenario's latitude on the plane served
+     with it;
+   - her lights served in the game's snapshot, beside her flags (the pilot serves them on its
+     own route);
+   - the night eye, the moon and the starlight from the almanac (V-g32), with the twilight's
+     light by the sun's depth down to 18° below, where the pilot's ends at 7° (the open faults);
+   - each light's own colour on the faces;
+   - the night book in full: the 1799 book's figures of lights, the places each book gives its
+     lights, and the lanterns hoisted in the time the game gives a hoist;
+   - the engine to fire a signal's guns, a rocket's true height, the fog signals kept and served.
+3. **The shadows:** the smoke and the other ships casting, and the far and the near drawn in two
+   depth passes (WebGL2 has no reversed depth).
+4. **The guns' rounds:**
+   - each round stamped with its own moment in the engine, and each gun's last fired tick served,
+     so the picture draws a broadside from the state alone;
+   - the smoke's puffs placed on the graphics card and left in the world's frame as she turns;
+   - a false fire's smoke as one stream.
+5. **The cloth:** collisions with its staff and rigging, its weight down the true vertical as she
+   heels, and its steps in a worker or on the card.
+6. **The sails held:** moved into the projection's belly for both views. The two placements that
+   meet the pressed cloth at a topsail's foot need looking at, and the tops, crosstrees and caps
+   would hold the cloth too once drawn.
+7. **The spars' own diameters** (V-g23): each ship's spars given their own diameters, sourced
+   spar by spar, as a field the ship files and the generator carry. It needs:
+   - a source for each spar of each ship (a table of masts and yards for her rate and year, or
+     her own draught), and the owner's word on which sources stand;
+   - a field in the ship file's spar entries (a diameter at the partners or the slings, and at
+     the head or the arms where it tapers), read by the loader and carried in the graph;
+   - the generator to write it, and every generated file regenerated byte for byte;
+   - the viewer to read it where given and the pilot's rule where not (masts: their run over 72;
+     other spars: their length over 96), with a test that each ship file's spars carry it;
+   - the shadows' widths and the rods' radii then taken from it.
+8. **The ships in sight,** with two rulings first (experiment (e)):
+   - **The parity rule:** the captains given what the view shows (their true range and bearing,
+     her sail plan and heel, her guns run out), or the parity test given a declared list of what
+     the view alone shows, and why.
+   - **"Never her position"** (package 36, as the owner reads it in V-g17): the coast served
+     already placed in her frame, never an offset from a point whose latitude the page holds;
+     what is in sight served only as far as it is in sight; and a test that no payload the view
+     receives gives her place by a sum. (h)'s served run from where the game began is such a
+     thing too: the real build's seaway lives in the engine (step 11), and the run is not
+     served.
+   - Then: a far ship's visible state kept with her far body, the snapshot's helpers made public
+     or the ships served from `queries` itself, a level of detail with the distance, and the
+     ships in sight served through the game's own snapshot.
+9. **The coast:** consistent heights along the whole chart (below), and its ruling on her
+   reckoning against the truth.
+10. **The model's picture** (f):
+    - the picture's own record of what it drew returned with the tool's words;
+    - the tool's arguments as proposed, with the light a choice (V-g33);
+    - the night test of the record, the lead's to rule;
+    - **its frame:** everything drawn that is still alive inside it. A signal's rocket at its true
+      height and its stars' fall are taken into the view box in one step when it is let go, and
+      held until the last star is out, as the boat list rescales for a boat (B-7). The caption
+      gets a band of its own above the drawing, never under it;
+    - **a ship between the eye and her:** the eye brought in short of that ship, or the ship drawn
+      and named in the caption as between, the owner's choice (the open faults);
+    - a page always open to paint: the lead's design (one painter, the player's page) stands,
+      and a hidden browser kept by the server for the models' stations is the grander step.
+11. **The seaway** (h, V-g29):
+    - **The engine keeps the roll's phase:** a seaway state, each wave's phase from the seed,
+      carried by the clock and her run, her roll and pitch as driven oscillators. It serves her
+      roll, its rate and its phase, so the log's "rolling heavily" and the drawn roll are one
+      motion on any page. Physics, the lead's to rule.
+    - **The gun captain waits for the roll the order names,** up to half a roll period, the
+      order's true cost against its steadier aim; and the round's moment within its tick
+      served. Combat, the lead's to rule.
+    - **The sea:** an FFT ocean or a baked tile of heights and normals for a constant cost a
+      pixel; Gerstner's sharper crests; the fixed view drawing the near water, so her heave and
+      waterline are drawn in every view.
+    - **Her pitch** as a second axis through the shaders, the bounds and the shadows.
+    - **The bow spray** as particles, **her wake** from her track, **a foam line** at the hull.
+    - **The ships in sight's motion** served as hers is, and her boat in tow by its own table.
+12. **The orbit:** touch (a pinch, a drag with two fingers), and her hull and rig kept out of the
+    eye's way when it comes close.
+13. **Later, WebGPU's compute,** where WebGL2 strains: the smoke's sort, the cloth's steps and
+    collisions, many lights, the FFT sea, and draws made on the card. The browser here has
+    WebGPU but no adapter, so nothing was tried.
+
+### Consistent coastline heights across the whole chart
+
+The owner names this the hardest part, once the chart's coast is brought up to spec. What it would
+take, measured against the chart as committed:
+
+1. **The source.** The pilot's own, Copernicus GLO-30, for every coast the game charts.
+   - The chart's coast files run 34,832 km of line in 24 regions, from the Channel to Sicily and
+     out to the Azores and the Canaries. They touch 200 of the model's one-degree tiles.
+   - The two tiles off Cartagena were 27.7 MB and 5.0 MB as downloaded, so the 200 would be
+     between 1 and 6 GB. The build would fetch them once, and they would never be committed, as
+     with the chart's other sources.
+2. **The licence and its notice.** The same licence as the piece's.
+   - The chart's build already writes each source's licence, attribution, address, retrieval
+     date and checksum into the chart's manifest, and the attribution block the game shows in its
+     about text. The model's notice would join them.
+   - Its liability sentence must go into the licence the chart's data go out under, with the
+     same terms on anyone they are passed to.
+3. **Where the heights go, and the size.** The chart's tiles already hold the land, as height
+   above their datum. The level-2 tiles, at 3" (the pilot's own step), carry GEBCO's smooth fill
+   under the land, in whole decimetres (int16).
+   - The model's heights would be written into those same cells: no new tiles. The 307 MB of
+     level-2 tiles would grow only as rough land compresses worse than the smooth fill. That is
+     to be measured on one region first.
+   - int16 decimetres stop at 3,276.7 m. Teide, on Tenerife, is 3,715 m. Metres on land, or a
+     clip, is a ruling.
+   - Land seen from the sea beyond a level-2 tile, out to the served visibility, would take its
+     heights from the level-1 tiles (30", in metres).
+4. **The chart's shore against the model's.** The mask stays the chart's, as in the pilot: a cell
+   is land where the chart says so.
+   - Off Cartagena the two differed on 496 cells of 16,393 (3%). 205 the chart calls sea are
+     cliffs in the model, up to 79 m, so the headland is drawn cut. 291 the chart calls land are
+     at the model's sea level, and are drawn as a low fringe.
+   - Across the chart this is a measure per region. Its worst places are where the chart's coast
+     most needs bringing up to spec. A cliff the chart cuts off is mended in the chart, not in the
+     heights.
+5. **The datum.** The model's heights are above the EGM2008 geoid, near mean sea level. The
+   level-2 tiles' datum is lowest astronomical tide. The build already raises GEBCO's land by the
+   mean level above that datum, and the same raise would serve.
+6. **A build step,** in the chart's build after its merge:
+   - for each level-2 and level-3 tile, each land cell takes the mean of the model's one-second
+     samples over it, raised to the datum and written over the fill (level 3, at half a second,
+     is finer than the model: interpolated there);
+   - the manifest gains the source, and the build's report the shore's measure, region by
+     region;
+   - it runs where the downloads are present, as the chart's other sources do.
+7. **Its tests:**
+   - every land cell above the datum, and every sea cell below it, as the mask says;
+   - the chart's own height points against the model's highest within a set distance. The fort
+     of Galeras (200 m) agrees: 208 m, 470 m from its point. The Cabeço de Roldán's point (500 m)
+     stands on its shore, and its summit (483 m) is 1.06 km north;
+   - the shore's disagreement under a bound set region by region;
+   - no height clipped unless ruled;
+   - the notice in the manifest and in the about text;
+   - the tiles byte for byte, as the chart's tests already hold them.
+8. **To the page:** the heights about her, served by region as she nears, the level-2 tiles near
+   and level 1 beyond. Served in her frame, by step 8 above.
+
+### The open faults
+
+**From the owner's pictures of (f), at 1368120a on the owner's card** (the package's branch,
+`docs/playtests/2026-12-06-webgl-pilot-model-pictures-and-seaway/`):
+
+1. **The first picture "drawn twice too large" was a ship between the eye and her.** Found and
+   reproduced; it is not a size.
+   - **The cause:** the picture's eye stands 400 m from her middle on the facing asked
+     (`SCENE_EYE_M`), in perspective. At the game's start the brig-sloop lies a cable and a half
+     on her starboard beam, so from the starboard beam the brig is between the eye and her, about
+     a third as far from the eye. She is drawn over the frigate, larger. In the owner's picture
+     2, the frigate's stern, mizen and ensign still show at its left.
+   - **Reproduced** here in a scratch scenario like the owner's, from the start, the clock held:
+     at tick 30 the brig is served 7 m ahead and 278 m to starboard, 123 m from the eye, and she
+     fills the picture. At tick 330 she is 669 m astern, and the same picture shows the frigate.
+     The owner's reloads did not bring it back because the game had run on.
+   - **Not mended:** what the picture does with a ship between is a choice for the real build
+     (step 10). The caption is laid under the drawing, so the near ship covered it too.
+2. **The caption runs off at the quarter facings, and it is the trunk's own.** The trunk's plain
+   picture at 3465f79 does the same, to the pixel, and so does the viewer's branch:
+
+   | Facing | The caption's end (px, the picture 960 wide) | The type (px) |
+   |---|---|---|
+   | 48° (starboard, 48° from the bow) | 1,041 | 25 |
+   | 90° (the starboard beam) | 775 | 21 |
+   | 135° (starboard, 135° from the bow) | 1,060 | 25 |
+
+   - **The cause,** in `client/shipview.js`: the caption's type is 3.5% of the view box's
+     height, while its words grow with the facing. At a quarter the box is bound by its height,
+     so the type is largest where the words are longest.
+   - **Not mended in the pilot,** as the order said. The mend is the viewer's, in
+     `client/shipview.js`: the caption's type also bounded by the box's width, measured on the
+     drawn words, or the words set in two lines. For the coordinating session to order; it moves
+     the pictures, and their pins are to be checked.
+3. **The rocket's burst at the picture's top edge.** The pilot's rocket rises only 6 m above her
+   highest masthead (`ROCKET_ABOVE_M`), far below a true signal rocket, so that its burst falls
+   in the view's margin above her trucks. Its stars then fall across the caption. The real build
+   frames a signal still alive whole (step 10): the box taken out in one step to its true height,
+   and held until the last star is out. At a true height she is smaller in the frame for those
+   seconds. The other way is to keep her scale, and name a burst above the frame in the caption.
+   That is the owner's choice.
+4. **The dusk at 19:51 drawn as dark as the night at 21:56:** true of the pilot, not of the sky.
+   - **The pilot's light** goes from full day at 3° above the horizon to full night at 7° below,
+     "past civil twilight's end; no moon".
+   - **On 14 June 1805 off Cartagena** (37° 31.8′ N), by the game's clock and the pilot's own sun:
+
+     | The game's clock | The sun | The pilot's share of the day's light |
+     |---|---|---|
+     | 19:22 | sets | 0.67 |
+     | 19:51 | 5.7° below | 0.05 |
+     | 19:53 | 6° below: civil twilight ends | 0.03 |
+     | 20:00 | 7° below | 0: the pilot's full night |
+     | 20:32 | 12° below: nautical twilight ends | 0 |
+     | 21:16 | 18° below: astronomical night | 0 |
+     | 21:56 | 22.6° below | 0 |
+
+   - **At 19:51 the sky is still light.** A seaman sees the horizon, her hull and her sails
+     plainly at the end of civil twilight, and the sky's light falls on until 18° below. The
+     pilot gives that moment 5% of the day's light, so the dusk is drawn too dark. 21:56 is full
+     night, drawn right.
+   - **Not mended:** V-g32 left the pilot's look as it is and ruled the night eye into the real
+     build. The twilight's fall belongs with it (step 2).
+5. **Her ensign stays flying by night.** The game serves it at every hour, and the pilot draws
+   what is served. On the lead's list.
+6. **The console's caption** says "(to leeward)" for any facing while the live view is at its own
+   default (`facingWords` in `client/app.js` asks the live view's state, not the facing asked).
+   The trunk does the same. The tool sends its own words, so a model's picture is right. For the
+   coordinating session.
+
+**Seen once and set aside:** her ensign at the peak not drawn (V-g24, V-g24a). The check stays
+on the pilot's branch, for where the fault shows.
+
+**As described in the sections,** and left for the real build:
+- her pitch, not drawn (h);
+- the fixed view's sea a band, and her heave drawn in the orbit alone (h);
+- her drawn roll a phase the page makes, not the engine's (h, V-g29);
+- rounds already fired unknown to a fresh page's picture (f);
+- the two placements that meet the pressed cloth at a topsail's foot (the sails held).
+
+### My pick
+
+**Bring the WebGL view in as the ship's view, by the real build's steps above, the SVG kept as
+its fallback.** It is the owner's and the lead's to rule.
+- **It removes the painter's faults** the checker found, and draws what no painter's order can.
+- **It turns the view at a seventh of the SVG's cost.** On that it carries the light, the ships
+  and the coast that the owner found "adds a lot right away to the feel".
+- **The model's picture stands at its standard** by day, deterministic and within its budget.
+  By night it waits on the night eye and the night test (V-g32). Its frame, and its caption at
+  the quarters, are the open faults' items 1 to 3.
+- **Its price:**
+  - a second drawing of the skeleton to keep in step;
+  - the parity and "never her position" rulings that seeing the truth brings;
+  - the engine work that makes the drawn world and the game's one by construction: the rounds'
+    moments, the roll's phase, the signal guns.
+- **The order I would take it in:**
+  1. step 1, the renderer made whole and its tests, with the light (step 2's first half) and the
+     shadows;
+  2. then the rulings of step 8;
+  3. then the ships in sight, the coast and the seaway, each with its engine part.
+
+### The tests
+
+All on this tree, 8cdae52: the pilot's code as at bbd7208, its last.
+- **The fast tier, whole:** 10,343 passed, 8 skipped and 1 xfailed, in 88 minutes on three
+  workers. The skips and the xfail are the suite's own, as on the base. No test failed.
+- **The slow subset,** with `--slow`: `tests/test_pictures.py`, `test_view_geometry.py`,
+  `test_view_action.py`, `test_boat_drawing.py`, `test_boat_towed.py`, `test_harbour.py`,
+  `test_server.py`, `test_flags.py`, `test_flag_drawings.py`, `test_browser_probe.py`,
+  `test_map_view.py` and `test_practice.py`: 1,804 passed, none skipped. No test failed.
+- **(h)'s own,** on the same code: the fixed view, the sea's switch off, the same 60 views as
+  before it, lit and by night.
+- **ruff** is clean, and no Python line is over 100.
+- **The checks of the owner's pictures** ran on scratch servers beside the fast tier, at a low
+  priority: the first picture on the pilot's server, and the caption on the trunk's and the
+  viewer's own. Their scenario is scratch and never committed.
