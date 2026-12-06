@@ -100,9 +100,11 @@ class _QuartersScript(PhasedScript):
 class ClearForActionScript(_QuartersScript):
     """Clear for action: the cabin bulkheads down and the furniture struck below, the
     galley fire out, the decks wetted and sanded and the match tubs and shot garlands
-    filled, the boats secured where they lie (`_boats_cleared_words`); then the drum beats to
-    quarters. Phases `bulkheads`, `galley`, `decks`, `boats`, `quarters`, their seconds shares
-    of the ship's clearing time (`clear_seconds`), the beat its own."""
+    filled, her boat hoisted out and towed astern where her way and the sea allow
+    (`world.boats.clearing_tows`) and the rest secured where they lie (`_boats_cleared_words`);
+    then the drum beats to quarters. Phases `bulkheads`, `galley`, `decks`, `boats`,
+    `quarters`, their seconds shares of the ship's clearing time (`clear_seconds`), the beat its
+    own."""
 
     DEFAULTS = {"quarters": 90.0}
     SHARES = {"bulkheads": 0.35, "galley": 0.1, "decks": 0.35, "boats": 0.2}
@@ -130,8 +132,10 @@ class ClearForActionScript(_QuartersScript):
         elif name == "decks":
             self.note("The decks wetted and sanded; the match tubs and the shot garlands filled.")
         elif name == "boats":
+            from freesail.world.boats import clearing_tows
+
             self.ship.extra["cleared"] = True
-            self.note(_boats_cleared_words(self.ship))
+            self.note(_boats_cleared_words(self.ship, clearing_tows(self.ship)))
         elif name == "quarters":
             self._beat()
 
@@ -140,15 +144,28 @@ class ClearForActionScript(_QuartersScript):
         return {"quarters": " ".join(q.describe()[:2]) if q is not None else ""}
 
 
-def _boats_cleared_words(ship: Ship) -> str:
+# Clearing for action's boat, as `world.boats.clearing_tows` leaves her: hoisted out by it and
+# towing astern, or left on the booms with sternway on the ship (the owner's B-8), or too much
+# way or sea for it
+_CLEARING_TOW_WORDS = {
+    "towed": "{boat} hoisted out and towing astern on her painter",
+    "sternway": "{boat} left griped on the booms, the ship making sternway",
+    "way": "{boat} left griped on the booms, too much way on her to hoist her out",
+    "sea": "{boat} left griped on the booms, too much sea to hoist her out",
+}
+
+
+def _boats_cleared_words(ship: Ship, hoisted: str = "") -> str:
     """The boats' line as the ship is cleared, by where her boats are: griped fast on the booms
     (Falconer 1780, 'Gripes': the lashings that secure the boats on deck at sea), or towing
-    astern on their painters where her file tows them (a boat's `towed`), and the ship clear.
-    No boat is hoisted out by clearing for action, and none was: the line said "The boats are
-    out and towing astern" of every ship, her boats on the booms all the while, where a shot
-    may stave them (`combat.hits`). A ship with no boats is clear. Her boat lost (swamped, cut
-    adrift, or stove by a shot as she towed: package 90, the lead's nudges 77 and 80) is said
-    lost by her file's name, and not griped fast nor towing."""
+    astern on their painters (a boat's `towed`, her place now), and the ship clear. `hoisted`,
+    what clearing did with her boat (`world.boats.clearing_tows`; the owner's T-h, B-3 and B-4
+    of 2026-12-05): "towed", hoisted out by it and towing astern; "sternway" (B-8), "way" or
+    "sea", left on the booms and why; "" for nothing done, as before it. The others are griped
+    fast on the booms, where a shot may stave them (`combat.hits`): one boat stands for all, the
+    largest. A ship with no boats is clear. Her boat lost (swamped, cut adrift, or stove by a
+    shot as she towed: package 90, the lead's nudges 77 and 80) is said lost by her file's name,
+    and not griped fast nor towing."""
     spec = getattr(ship, "spec", None)
     if getattr(spec, "oars", None) is not None:
         return "The boat is clear."  # a boat's own clearing: she carries no boats of her own
@@ -156,10 +173,22 @@ def _boats_cleared_words(ship: Ship) -> str:
     lost = _lost_boat(ship)
     if lost is not None:
         boats = [b for b in boats if b.id != lost.id]
+    said: list[str] = []
+    if hoisted in _CLEARING_TOW_WORDS:
+        from freesail.world.boats import errands_boat
+
+        boat = errands_boat(ship)
+        boats = [b for b in boats if b is not boat]
+        said.append(_CLEARING_TOW_WORDS[hoisted].format(boat=boat.name))
     towed = [b for b in boats if getattr(b, "towed", False)]
     booms = [b for b in boats if not getattr(b, "towed", False)]
-    said: list[str] = []
-    if booms:
+    if booms and said:
+        said.append(
+            f"{_names(booms)} griped fast on the booms"
+            if len(booms) <= 2
+            else "the other boats griped fast on the booms"
+        )
+    elif booms:
         said.append(
             f"{booms[0].name} griped fast on the booms"
             if len(booms) == 1
@@ -177,6 +206,11 @@ def _boats_cleared_words(ship: Ship) -> str:
         return "The ship is clear."
     head = "; ".join(said)
     return f"{head[:1].upper()}{head[1:]}; the ship is clear."
+
+
+def _names(boats: list[Any]) -> str:
+    """'the cutter', or 'the cutter and the jolly boat'."""
+    return " and ".join(b.name for b in boats)
 
 
 def _lost_boat(ship: Ship) -> Any:

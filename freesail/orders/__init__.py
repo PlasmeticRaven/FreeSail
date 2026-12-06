@@ -458,6 +458,8 @@ def _group_evolution(
         ordered.update(data.get("failed_subjects", []))
     if not done:
         detail = errors.sentence_list(failed) or "there is nothing in this ship it applies to"
+        if order.verb == "make all sail":
+            detail += _set_by_its_own_order(ship)
         raise OrderError(f"Could not {order.verb}: {detail}.")
     # a line's words the runner said itself are none here (`verbs.unsaid`)
     text = f"{order.verb[0].upper()}{order.verb[1:]}: " + " ".join(t for t in texts if t)
@@ -482,6 +484,26 @@ def _group_evolution(
         "failed": failed,
     }
     return "evolution.started", text, data
+
+
+def _set_by_its_own_order(ship: Ship) -> str:
+    """The clause `make all sail` refused ends with (the owner's answer T-35a of 2026-12-05): a
+    sail of hers that does not stand on her mast with one set there, the tartane's tréou with her
+    great lateen, is set by its own order in that one's place, and no group sets it
+    (`scripts.set_apart`; the lead's nudge 90): "; the tréou is set by its own order, in the
+    mainsail's place". "" on a ship with none, as is every committed file."""
+    from freesail.evolutions import scripts
+    from freesail.evolutions.runner import part_name
+
+    out: list[str] = []
+    for sail, others in scripts.set_apart(ship):
+        names = [f"the {part_name(ship, sl.id)}" for sl in others]
+        if len(names) == 1:
+            place = f"in {names[0]}'s place"
+        else:
+            place = f"in the place of {errors.join_names(names, 'and')}"
+        out.append(f"; the {part_name(ship, sail.id)} is set by its own order, {place}")
+    return "".join(out)
 
 
 def _refuse_a_captive(ship: Any) -> None:
