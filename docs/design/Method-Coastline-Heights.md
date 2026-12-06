@@ -19,6 +19,32 @@ place). The pilot's branch is never merged: this file alone is carried to the pa
 "(judgement)" marks every choice that is not a measure or a source. Every figure is measured on
 the chart as committed at 8cdae52 (the pilot's base) unless it says otherwise.
 
+## Ruled by the owner, 2026-12-06 (Part F, V-g38): the historical chart is the basis
+
+Added on the package's branch by the coordinating session after this file was carried. It
+**overrides** every step below that it touches.
+
+The owner's words: "For modern height data, or discrepancies in general, we will ignore height
+data that doesn't match our historical chart basis, and where our historical chart has a feature
+that is not included in the modern heightmap, we will use judgement to fill it out so it reads
+logically."
+
+1. **Where the model and the chart disagree, the chart wins.** The model's heights there are not
+   used, and the chart is never mended to fit the model.
+   - **2.1, tier 1's bound 1 is reversed.** A cell the chart calls sea stays sea, whatever cliff
+     the model stands there. The chart is not mended for it.
+   - **2.2, item 1:** a height from a source, or a judged one, that the model contradicts is
+     kept. The model's height there is not used. Still check the point's place, as written. Rule
+     5.5 is settled: kept.
+   - **2.2, item 7, and rule 5.6:** today's breakwaters, cranes, chimneys and buildings that the
+     historical chart does not have are not used. They are taken out of the heights, not drawn.
+2. **A feature the chart has and the model lacks is filled by judgement, to read logically.**
+   Examples are a fort's height, a hill since quarried away, an island or bank since built over.
+   - Shape it to the chart's own words, heights and views, and the sources by page.
+   - Mark it "(judgement)" in the build's report, with what it rests on.
+3. **Everything else stands as written:** the tiers, the steps, the checks, and rules 5.1 to 5.4,
+   which are still owed.
+
 ## 1. What was done for Cartagena
 
 ### 1.1 The piece
