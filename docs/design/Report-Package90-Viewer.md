@@ -2118,3 +2118,19 @@ branch.
 ### Next
 
 This is the last item of the order. I stop here and wait for the coordinating session's message.
+
+## 2026-12-06: V-g37, the method for the coast's heights, on the pilot's branch
+
+The coordinating session's order V-g37 (the owner's, at 74a5448c on the package's branch): the
+method used to build Cartagena's coast with its real heights, for the chart session and its
+sub-sessions, ports first.
+- **It is on the pilot's branch alone,** in a file of its own,
+  `docs/design/Method-Coastline-Heights.md`, at 9f72fa7. Its note is at 6f763af in that branch's
+  copy of this report.
+- **It is for the coordinating session to carry** onto the package's branch alone, docs only.
+- **It touches no file of this branch.**
+
+### Next
+
+The owner says this closes the week's work. I stop here and wait for the coordinating session's
+message.
