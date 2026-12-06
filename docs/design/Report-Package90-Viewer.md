@@ -2671,3 +2671,191 @@ bring the clock to 1x, and give `fire`.
 3. **`&sun=200,35` in place of the night:** by day, the pools faint at the ports.
 4. **The same first pose without `&flash=1`:** the SVG's stars, all at once in the tick, as
    before.
+
+## 2026-12-06: experiment (b), the smoke as particles, at 4cc63c9
+
+On `claude/pkg-90-webgl-pilot` alone, never merged. The order V-g6, item (b): "the smoke as
+particles, replacing the plume: seeded from firing, along the barrel, rising, expanding, drifting
+with the served wind, fading, lit; give the count and cost; mind the blending order against the
+sails". Behind its own switch, with the WebGL view on: `&smoke=1`, or the key s, which was free.
+Off by default. It works with the light on or off, in the fixed view and in the orbit.
+
+The owner's word on (a), through the coordinating session: "I won't cast final judgement until I
+see it along with the smoke." So the flash lights the smoke from inside, and the first pose is
+after dark.
+
+### What it is drawn from
+
+- **The rounds are the game's own,** as experiment (a) reads them: the rise in each gun's served
+  `fired` count between two snapshots.
+- **From the action's plume (`effects`), once a round:** its muzzle as run out, its barrel's
+  direction, and its charge's scale, (charge / 6 lb) to the third, as the plume's.
+- **The drift is the served apparent wind,** its angle and speed, as the plume's.
+- **The life is the plume's,** 30 s.
+- **The rounds of one tick are rippled,** forward aft over a second, as with the flashes. The
+  ripple now comes with either switch.
+
+### The puffs
+
+Each round lets go 40 puffs: half in the blast, the rest over a quarter of a second. Each puff
+is a disc turned to the eye, soft at its edge and lumped by a noise of its own.
+- **Along the barrel:** thrown out to about the plume's 4 m, spread a little about the barrel,
+  most of the way in a tenth of a second.
+- **Rising:** 0.8 m in the first seconds, then 0.12 m a second.
+- **Expanding:** each puff swells from 0.3 m by 1 m in the blast's first few hundredths of a
+  second, then grows by 0.75 m a root second.
+- **Drifting:** each takes up the apparent wind over a second and a half, then moves with it. It
+  wanders a little, 0.35 m a root second.
+- **Fading:** its opacity thins as the plume's life runs out. A puff never sinks below the water.
+
+All of that is judgement, held to the plume's own figures. Seen as a whole, one 18-pounder's cloud
+keeps about the plume's opacity. These are the cloud's column opacities from ahead, on a quarter-
+metre grid, the mean where it is above a tenth:
+
+| Seconds after | 0.04 | 0.15 | 1 | 4 | 12 | 20 | 25 |
+|---|---|---|---|---|---|---|---|
+| The puffs: opacity | 0.65 | 0.66 | 0.67 | 0.61 | 0.46 | 0.29 | 0.17 |
+| The puffs: area, m² | 7 | 22 | 39 | 57 | 77 | 74 | 48 |
+| The plume: opacity | 0.85 | 0.85 | 0.82 | 0.74 | 0.51 | 0.28 | 0.14 |
+| The plume: area, m² | 2 | 2 | 9 | 32 | 54 | 82 | 102 |
+
+- **The cloud is larger than the plume in its first seconds:** a blast throws its smoke out at
+  once, where the plume grows over 2.5 s.
+- **It is smaller in its last seconds,** where the plume's disc grows on.
+
+### Lit
+
+- **By the sun and the sky,** as a ball of smoke: each puff shaded across its face, brighter
+  toward the sun.
+- **By her lanterns,** as her faces are.
+- **By the guns' flashes, from inside.**
+  - The smoke takes a flash's light twice as strongly as a face does, and falling to half at
+    6 m, not 3. Smoke scatters the light through itself, so a cloud glows about the flash.
+    Judgement.
+  - The blast's own cloud is there while its flash lives: 3 m² of it in its first 0.02 s and
+    7 m² by 0.04 s. So each gun lights its own smoke and the smoke of the guns before it.
+  - Measured with the switch on and its first figures, before this was mended: the blast's puffs
+    were a few half-metre dots until a tenth of a second, by when the flash had faded to a tenth.
+    Seen whole, no flash lit the smoke visibly.
+- **Hazed** with the distance, as the ship is.
+
+### The blending order, against the sails
+
+- **Drawn after her solid parts and the faint lines,** before her lanterns' and the flashes'
+  glows.
+- **Read against the depth, written to none.** A sail, a spar or her hull before a puff hides it.
+  A puff before them veils them.
+- **The puffs among themselves:** sorted every frame from the farthest to the nearest, by their
+  middles along the view, each laid over those behind it, its colour premultiplied by its
+  opacity.
+- **The flashes' glows are drawn after the smoke,** so a flash shows through its own cloud.
+- **Seen with plain sail set,** from either side and in the orbit: the smoke blown across her deck
+  under the courses is hidden where a course stands before it and veils the course where it lies
+  before it.
+- **Two faults remain, plainly:**
+  - **Where a puff cuts through her deck or side,** the cut is a hard line. Soft edges there need
+    the depth as a texture, so her parts drawn first to a framebuffer of their own; the pilot does
+    not.
+  - **A faint line** (the see-through strokes, also unwritten to the depth) before a puff is drawn
+    under it, not over it.
+
+### The count
+
+- 40 puffs a round.
+- The frigate's broadside, rippled, 11 to 12 rounds: 440 to 480 puffs.
+- A three-decker's broadside, 50 rounds: 2000 puffs.
+- At most 4096, about two three-deckers' broadsides together; past that, the later rounds' puffs
+  are not drawn.
+
+### The cost
+
+Measured unloaded this time: V-l's tiers had finished. In headless Chromium, whose WebGL2 is
+software (on the CPU).
+
+**A draw in the harness.** The three-decker at 960 by 600, her mesh kept, with a broadside's
+2000 puffs (50 rounds) at three ages. Each figure is the median of three runs of twelve draws, in
+ms.
+
+| | Fixed, light off | Fixed, light on | Orbit, light off | Orbit, light on |
+|---|---|---|---|---|
+| No smoke | 1.4 | 1.5 | 2.7 | 3.0 |
+| 1 s after | 3.4 | 3.9 | 5.9 | 5.2 |
+| 5 s after | 3.0 | 3.3 | 4.6 | 5.9 |
+| 15 s after | 3.5 | 3.3 | 5.6 | 4.6 |
+
+- **Most of the 2 to 3 ms is the CPU's,** placing and sorting the puffs every frame. Timed alone,
+  in the same engine:
+  - 480 puffs: 0.4 ms, after the first call (1.4 ms, before the engine had compiled it);
+  - 2000: 1.2 to 1.6 ms;
+  - 4080: 2.7 to 2.9 ms.
+- **A real build would place them on the graphics card:** each puff's constants sent once, its
+  place at the moment worked out in the vertex shader. Only the sort would stay on the CPU.
+
+**The page's own redraw.** The frigate's 12 rounds, 5 s after, the browser made to finish each
+redraw, the median of 30.
+
+| | No smoke | Smoke |
+|---|---|---|
+| Fixed, ms | 1.4 | 1.8 |
+| Orbit, ms | 1.5 | 2.1 |
+
+**The live frames.** The frigate's broadside: 3 s in each state, from 2.5 s after the rounds'
+arrival, in ms, two runs.
+
+| | Frames in 3 s | Median | 95th | Longest |
+|---|---|---|---|---|
+| Fixed, smoke off | 178, 168 | 16.7, 16.7 | 16.8, 33.3 | 33, 67 |
+| Fixed, smoke on | 115, 107 | 16.7, 16.7 | 33.4, 50.1 | 117, 100 |
+| Orbit, smoke off | 131, 171 | 16.7, 16.7 | 50.0, 16.8 | 67, 100 |
+| Orbit, smoke on | 95, 88 | 33.3, 33.3 | 50.0, 50.1 | 133, 83 |
+
+- **With the smoke, the WebGL is drawn anew every frame while a round's smoke lives,** 30 s. With
+  it off, the page redraws only the SVG's plume.
+- **The frames fall from 60 a second to 29 to 38.** The redraw itself is 2 ms of a frame's 17.
+  The rest is the browser presenting the canvas anew each frame, which this machine does in
+  software. That is inferred from these figures, not measured apart.
+- **One mend in the page, the pilot's own:** it set the canvas's size on every redraw, which makes
+  its buffer anew even at the same size. It now sets it only when the size changes.
+  - Before the mend, the fixed view with the smoke ran 100 and 92 frames in the 3 s, median
+    33.3 ms both.
+  - Nothing it draws changed.
+
+### What it does not do, for a real build
+
+- **The smoke is placed in her own frame,** as the game's plume is. When she turns, the smoke
+  already let go turns with her. A real build would leave it in the world's frame.
+- **No gusts and no eddies:** the air moves the smoke evenly, and each puff wanders on its own.
+- **No shadow,** neither the smoke's on her nor hers on it.
+- **The places are worked out on the CPU** (above).
+
+### The model's picture, and the fixed view
+
+- **The fixed view, the switch off:** every pixel the same, old (1efa7c5) beside new, for the
+  same 60 views as the orbit's note.
+- **The model's picture is unchanged.** Its path passes no smoke.
+
+### The tests
+
+On 4cc63c9: the server's tests, the map view's, and the browser's probe. 69 passed, none failed
+or skipped. No test was added, skipped, xfailed or loosened.
+
+### Poses, for the coordinating session
+
+**The scenario** is experiment (a)'s: the dusk guns, in scratch. Run it at 10x until her
+starboard guns are loaded and run out (about two minutes of her clock), bring the clock to 1x,
+and give `fire`.
+
+1. **After dark, the orbit:**
+   **`?view=webgl&smoke=1&flash=1&light=1&orbit=1&facing=60&sun=300,-10`,** the wheel in a little.
+   Each flash lights the smoke about it from inside, warm. The cloud runs aft along her side with
+   the ripple, and the guns aft light the smoke of the guns before them.
+2. **After dark, the fixed view: `?view=webgl&smoke=1&flash=1&light=1&facing=90&sun=300,-10`.**
+   The same broadside along her starboard side.
+3. **By day, with sail set:** the scenario with `set plain sail` first in its orders, and
+   **`?view=webgl&smoke=1&flash=1&light=1&orbit=1&facing=250&sun=200,35`.**
+   - From abaft her larboard beam, low, the wheel in a little.
+   - The smoke is blown across her deck under the courses, hidden by the courses before it.
+   - Eight seconds on, it lies to leeward of her, before her hull.
+4. **The same by day in the fixed view, `&facing=270`:** her larboard beam, the cloud drifted
+   across to leeward before her hull and under her courses.
+5. **The second pose without `&smoke=1`:** the SVG's plume, a disc a round, under her hull.
