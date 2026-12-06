@@ -23,6 +23,11 @@
  *
  * The pilot draws no effects (smoke, flash), no dashes and no titles; those stay the SVG view's.
  * Built for the pilot's measures; nothing of it is read by the SVG view.
+ *
+ * The experiments, on the pilot's branch only, each behind its own switch and none on by default:
+ * - the light (`opts.light`, a sun): the cloth, the hull and the sea shaded by it, the outlines
+ *   kept (`lightOf`, `sunAt`); and her lanterns (`opts.lanterns`, `lanternsOf`), each a glow that
+ *   lights what is near it and the sea below.
  */
 (function (root) {
   "use strict";
@@ -33,6 +38,19 @@
   var OUTLINE_LAYER = 0.5; // an outline over its own fill
   var SPAR_LAYER = 1; // a spar over the edge of the sail bent to it
   var FLAG_LAYER = 0.2; // a flag's parts lie in one plane, each laid over the last in its drawing's order
+  // the light experiment: how a face takes the light. SOLID a face shown from its outward side
+  // only (the hull's); TWO_SIDED one shown from either (a deck, a boat's thwart); CLOTH a sail or
+  // a flag, lit through from behind by TRANSMIT of the sun; LINE an outline, a spar or a line,
+  // dimmed with the sky and never shaded
+  var SOLID = 0, TWO_SIDED = 1, CLOTH = 2, LINE = 3;
+  var TRANSMIT = 0.6;
+  // her lanterns (judgement, the game giving no places): a stern lantern on its crane above the
+  // taffrail; a top light in each lower mast's top, abaft the mast, above the topmast's heel; a
+  // fishing vessel's lantern in her foremost rigging above the mast's foot. A lantern lights a face
+  // by LAMP_K at its foot falling to half at LAMP_HALF_M; at most MAX_LAMPS are drawn
+  var LANTERN_ABOVE_RAIL_M = 0.9, TOP_LIGHT_ABAFT_M = 1.5, TOP_LIGHT_ABOVE_M = 1.0, NETS_LANTERN_M = 4.0;
+  var LAMP_K = 0.9, LAMP_HALF_M = 4.0, MAX_LAMPS = 4;
+  var LAMP_COLOUR = [1.0, 0.76, 0.42];
 
   function P() {
     return root.Projection;
@@ -235,9 +253,32 @@
   }
 
   // A fill vertex: position (3), colour (4), outward (3), flags (4: upright, cut at the water,
-  // layer, figure's number). A stroke vertex: its segment's ends a (3) and b (3), which end and
-  // which side (2), its width in pixels (1), colour (4), outward (3), flags (4).
-  var FILL_FLOATS = 14, STROKE_FLOATS = 20;
+  // layer, figure's number), its face's normal and how it takes the light (4, the light
+  // experiment's). A stroke vertex: its segment's ends a (3) and b (3), which end and which side
+  // (2), its width in pixels (1), colour (4), outward (3), flags (4).
+  var FILL_FLOATS = 18, STROKE_FLOATS = 20;
+
+  // an outline's plane's normal (Newell's), any length; straight up for an outline with no plane
+  function newell(pts) {
+    var n = [0, 0, 0];
+    for (var i = 0; i < pts.length; i++) {
+      var a = pts[i], b = pts[(i + 1) % pts.length];
+      n[0] += (a[1] - b[1]) * (a[2] + b[2]);
+      n[1] += (a[2] - b[2]) * (a[0] + b[0]);
+      n[2] += (a[0] - b[0]) * (a[1] + b[1]);
+    }
+    return n[0] * n[0] + n[1] * n[1] + n[2] * n[2] > 1e-18 ? n : [0, 0, 1];
+  }
+
+  // a sail's normal at a point of its patch's grid, across its neighbours; its outline's plane's
+  // where the patch folds to a point (a three-edged sail's corner)
+  function gridNormal(g, i, j, plane) {
+    var a = g[Math.min(i + 1, GRID)][j], b = g[Math.max(i - 1, 0)][j];
+    var c = g[i][Math.min(j + 1, GRID)], d = g[i][Math.max(j - 1, 0)];
+    var u = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v = [c[0] - d[0], c[1] - d[1], c[2] - d[2]];
+    var n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    return n[0] * n[0] + n[1] * n[1] + n[2] * n[2] > 1e-18 ? n : plane;
+  }
 
   function Grow(floats) {
     this.a = new Float32Array(floats * 1024);
@@ -273,11 +314,12 @@
       var num = fi + 1;
       names.push(f);
       var out = f.outward || [0, 0, 0];
+      var solid = out[0] !== 0 || out[1] !== 0 || out[2] !== 0;
       var sea = f.sea ? 1 : 0;
       var layer = f.kind === "hull" ? HULL_LAYER[f.part] || 0 : 0;
       if (f.kind === "flag") layer = FLAG_LAYER * (Number(String(f.id).slice(String(f.of).length + 1)) || 0);
-      function fv(p, i, col) {
-        fill.push([p[0], p[1], p[2], col[0], col[1], col[2], col[3] * st.opacity, out[0], out[1], out[2], uprightAt(f, i), sea, layer, num]);
+      function fv(p, i, col, n, how) {
+        fill.push([p[0], p[1], p[2], col[0], col[1], col[2], col[3] * st.opacity, out[0], out[1], out[2], uprightAt(f, i), sea, layer, num, n[0], n[1], n[2], how]);
       }
       function seg(a, b, ia, ib, col, width, lay, into) {
         var o = col[3] * st.opacity;
@@ -312,22 +354,28 @@
           wholes.push(f.whole);
         }
         var S = coons(path);
+        var ring = sampled(path, GRID);
+        var plane = newell(ring);
         if (st.fill && S) {
-          var g = [];
+          var g = [], nm = [];
           for (var i = 0; i <= GRID; i++) {
             g.push([]);
             for (var j = 0; j <= GRID; j++) g[i].push(S(i / GRID, j / GRID));
           }
+          for (var i2 = 0; i2 <= GRID; i2++) {
+            nm.push([]);
+            for (var j2 = 0; j2 <= GRID; j2++) nm[i2].push(gridNormal(g, i2, j2, plane));
+          }
           for (var a = 0; a < GRID; a++) for (var b = 0; b < GRID; b++) {
             var p00 = g[a][b], p10 = g[a + 1][b], p11 = g[a + 1][b + 1], p01 = g[a][b + 1];
-            fv(p00, 0, st.fill); fv(p10, 0, st.fill); fv(p11, 0, st.fill);
-            fv(p00, 0, st.fill); fv(p11, 0, st.fill); fv(p01, 0, st.fill);
+            var n00 = nm[a][b], n10 = nm[a + 1][b], n11 = nm[a + 1][b + 1], n01 = nm[a][b + 1];
+            fv(p00, 0, st.fill, n00, CLOTH); fv(p10, 0, st.fill, n10, CLOTH); fv(p11, 0, st.fill, n11, CLOTH);
+            fv(p00, 0, st.fill, n00, CLOTH); fv(p11, 0, st.fill, n11, CLOTH); fv(p01, 0, st.fill, n01, CLOTH);
           }
         }
-        var ring = sampled(path, GRID);
         if (st.fill && !S) {
           earClip(ring).forEach(function (t) {
-            fv(ring[t[0]], 0, st.fill); fv(ring[t[1]], 0, st.fill); fv(ring[t[2]], 0, st.fill);
+            fv(ring[t[0]], 0, st.fill, plane, CLOTH); fv(ring[t[1]], 0, st.fill, plane, CLOTH); fv(ring[t[2]], 0, st.fill, plane, CLOTH);
           });
         }
         outline(ring, false, OUTLINE_LAYER);
@@ -337,8 +385,10 @@
       if (!pts || pts.length < 2) return;
       var closed = c[0] === "polygon";
       if (st.fill && closed && pts.length >= 3) {
+        var how = f.kind === "flag" ? CLOTH : solid ? SOLID : TWO_SIDED;
+        var n = how === SOLID ? out : newell(pts);
         trianglesOf(pts).forEach(function (t) {
-          fv(pts[t[0]], t[0], st.fill); fv(pts[t[1]], t[1], st.fill); fv(pts[t[2]], t[2], st.fill);
+          fv(pts[t[0]], t[0], st.fill, n, how); fv(pts[t[1]], t[1], st.fill, n, how); fv(pts[t[2]], t[2], st.fill, n, how);
         });
       }
       // a strip's stroke is its own fill's, there to close SVG's seams, which triangles do not open
@@ -417,12 +467,14 @@
 
   var FILL_VS = [
     "#version 300 es",
-    "in vec3 aPos; in vec4 aCol; in vec3 aOut; in vec4 aFlags;",
+    "in vec3 aPos; in vec4 aCol; in vec3 aOut; in vec4 aFlags; in vec3 aNrm; in float aHow;",
     COMMON,
     "out vec4 vCol; out float vH; out float vZ; out float vSea; out float vCull; flat out float vNum;",
-    "void main() { vec3 q = world(aPos, aFlags.x);",
+    "out vec3 vNrm; flat out float vHow; out vec3 vW;",
+    "void main() { vec3 q = world(aPos, aFlags.x); vW = q;",
     "  gl_Position = place(aPos, aFlags.x, aFlags.z); vCol = aCol; vH = q.z; vZ = dot(q, uToShip);",
-    "  vSea = aFlags.y; vCull = culled(aOut, aFlags.x); vNum = aFlags.w; }",
+    "  vSea = aFlags.y; vCull = culled(aOut, aFlags.x); vNum = aFlags.w;",
+    "  vNrm = turned(heelP(aNrm, aFlags.x)); vHow = aHow; }",
   ].join("\n");
 
   // a stroke's quad is laid in the canvas's pixels about its segment as seen, so that its width
@@ -433,7 +485,9 @@
     "in vec3 aA; in vec3 aB; in vec2 aEnd; in float aWidth; in vec4 aCol; in vec3 aOut; in vec4 aFlags;",
     COMMON,
     "out vec4 vCol; out float vH; out float vZ; out float vSea; out float vCull; flat out float vNum;",
+    "out vec3 vNrm; flat out float vHow; out vec3 vW;",
     "void main() {",
+    "  vNrm = vec3(0.0, 0.0, 1.0); vHow = " + LINE.toFixed(1) + "; vW = vec3(0.0);",
     "  vec4 a = place(aA, aFlags.x, aFlags.z); vec4 b = place(aB, aFlags.x, aFlags.z);",
     "  vec2 sa = a.xy / a.w; vec2 sb = b.xy / b.w;",
     "  vec2 dir = (sb - sa) * uPx; float len = length(dir);",
@@ -448,19 +502,80 @@
 
   // the look (colour), each figure by its number (ids) and its depth in metres along the view,
   // between the near and far planes, packed in 24 bits and taken before any layer's nudge (depth):
-  // the last two for the pilot's measures against the depth checker
+  // the last two for the pilot's measures against the depth checker. With the light experiment on
+  // (`uLight`), a face's colour is the stylesheet's under the sky's light (`uAmb`) and the sun's
+  // (`uSunCol`, along `uSun`) by its normal turned to the viewer's side, a sail's taking TRANSMIT
+  // of the sun through it from behind; an outline's is dimmed with the sky (`uLines`)
   var FS = [
     "#version 300 es",
     "precision highp float;",
     "in vec4 vCol; in float vH; in float vZ; in float vSea; in float vCull; flat in float vNum;",
+    "in vec3 vNrm; flat in float vHow; in vec3 vW;",
     "uniform int uMode; uniform vec2 uDepth; out vec4 outColour;",
+    "uniform float uLight; uniform vec3 uSun; uniform vec3 uAmb; uniform vec3 uSunCol; uniform vec3 uLines;",
+    "uniform vec3 uToViewer; uniform vec3 uLamps[" + MAX_LAMPS + "]; uniform int uLampN; uniform vec3 uLampCol;",
     "void main() { if (vCull > 0.5) discard; if (vSea > 0.5 && vH < 0.0) discard;",
     "  if (uMode == 1) { float n = vNum; outColour = vec4(mod(n, 256.0), mod(floor(n / 256.0), 256.0),",
     "    floor(n / 65536.0), 255.0) / 255.0; return; }",
     "  if (uMode == 2) { float z = floor(clamp((vZ - uDepth.x) / (uDepth.y - uDepth.x), 0.0, 1.0) * 16777215.0);",
     "    outColour = vec4(mod(z, 256.0),",
     "    mod(floor(z / 256.0), 256.0), floor(z / 65536.0), 255.0) / 255.0; return; }",
-    "  outColour = vec4(vCol.rgb * vCol.a, vCol.a); }",
+    "  vec3 rgb = vCol.rgb;",
+    "  if (uLight > 0.5) {",
+    "    if (vHow > " + (LINE - 0.5).toFixed(1) + ") rgb *= uLines;",
+    "    else { vec3 n = normalize(vNrm); if (vHow > 0.5 && dot(n, uToViewer) < 0.0) n = -n;",
+    "      float s = dot(n, uSun); bool cloth = vHow > " + (CLOTH - 0.5).toFixed(1) + ";",
+    "      float lit = cloth && s < 0.0 ? -s * " + TRANSMIT.toFixed(2) + " : max(s, 0.0);",
+    "      vec3 lamps = vec3(0.0);",
+    "      for (int i = 0; i < " + MAX_LAMPS + "; i++) { if (i >= uLampN) break;",
+    "        vec3 L = uLamps[i] - vW; float d = length(L); float c = dot(n, L / max(d, 1e-3));",
+    "        float k = cloth && c < 0.0 ? -c * " + TRANSMIT.toFixed(2) + " : max(c, 0.0);",
+    "        lamps += uLampCol * k / (1.0 + d * d / " + (LAMP_HALF_M * LAMP_HALF_M).toFixed(1) + "); }",
+    "      rgb *= uAmb + uSunCol * lit + lamps; }",
+    "    rgb = min(rgb, vec3(1.0)); }",
+    "  outColour = vec4(rgb * vCol.a, vCol.a); }",
+  ].join("\n");
+
+  // the light experiment's sea: the view's band below the water (`uRect`: its left, right, top and
+  // bottom in device coordinates), its colour by the sky's light, and the sun's glint on it,
+  // brightest at the water's edge, when the view looks toward a low sun
+  // and each lantern's streak down the water below it (`uLampX`, its x in device coordinates)
+  var SEA_VS = [
+    "#version 300 es",
+    "in vec2 aC; uniform vec4 uRect; out float vDown; out float vX;",
+    "void main() { vX = mix(uRect.x, uRect.y, aC.x);",
+    "  gl_Position = vec4(vX, mix(uRect.z, uRect.w, aC.y), 0.999, 1.0); vDown = aC.y; }",
+  ].join("\n");
+  var SEA_FS = [
+    "#version 300 es",
+    "precision highp float;",
+    "in float vDown; in float vX; uniform vec3 uSea; uniform vec3 uGlint; out vec4 outColour;",
+    "uniform float uLampX[" + MAX_LAMPS + "]; uniform int uLampN; uniform vec3 uLampSea; uniform float uPxW;",
+    "void main() { vec3 c = uSea + uGlint * exp(-4.0 * vDown);",
+    "  for (int i = 0; i < " + MAX_LAMPS + "; i++) { if (i >= uLampN) break;",
+    "    float dx = (vX - uLampX[i]) * uPxW / (3.0 + 10.0 * vDown);",
+    "    c += uLampSea * exp(-dx * dx) * exp(-2.5 * vDown); }",
+    "  outColour = vec4(min(c, vec3(1.0)), 1.0); }",
+  ].join("\n");
+
+  // a lantern's glow: its flame's core and its halo, a point of `uSize` pixels at its place, its
+  // light added to what is behind it and hidden by what is nearer
+  var LAMP_VS = [
+    "#version 300 es",
+    "in vec3 aPos;",
+    COMMON,
+    "uniform float uSize;",
+    "void main() { gl_Position = place(aPos, 1.0, 0.0); gl_PointSize = uSize; }",
+  ].join("\n");
+  var LAMP_FS = [
+    "#version 300 es",
+    "precision highp float;",
+    "uniform vec3 uLampCol; uniform float uHalo; uniform float uCore; out vec4 outColour;",
+    "void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float r = length(p); if (r > 1.0) discard;",
+    "  float core = 1.0 - smoothstep(uCore * 0.6, uCore, r);",
+    "  float halo = uHalo * exp(-r * r * 6.0) * (1.0 - r);",
+    "  vec3 c = mix(uLampCol, vec3(1.0, 0.97, 0.88), core) * max(core, halo);",
+    "  outColour = vec4(c, max(core, halo)); }",
   ].join("\n");
 
   function compile(gl, vs, fs) {
@@ -480,7 +595,7 @@
   }
 
   var LAYOUT = {
-    fill: [["aPos", 3], ["aCol", 4], ["aOut", 3], ["aFlags", 4]],
+    fill: [["aPos", 3], ["aCol", 4], ["aOut", 3], ["aFlags", 4], ["aNrm", 3], ["aHow", 1]],
     stroke: [["aA", 3], ["aB", 3], ["aEnd", 2], ["aWidth", 1], ["aCol", 4], ["aOut", 3], ["aFlags", 4]],
   };
 
@@ -489,7 +604,22 @@
     if (canvas.__shipgl) return canvas.__shipgl;
     var gl = canvas.getContext("webgl2", { antialias: !(opts && opts.noAntialias), premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: !!(opts && opts.preserve) });
     if (!gl) return null;
-    var c = { gl: gl, fill: compile(gl, FILL_VS, FS), stroke: compile(gl, STROKE_VS, FS) };
+    var c = { gl: gl, fill: compile(gl, FILL_VS, FS), stroke: compile(gl, STROKE_VS, FS), sea: compile(gl, SEA_VS, SEA_FS), lamp: compile(gl, LAMP_VS, LAMP_FS) };
+    c.seaVao = gl.createVertexArray();
+    gl.bindVertexArray(c.seaVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(c.sea, "aC");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 8, 0);
+    c.lampVao = gl.createVertexArray();
+    gl.bindVertexArray(c.lampVao);
+    c.lampBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, c.lampBuf);
+    var lp = gl.getAttribLocation(c.lamp, "aPos");
+    gl.enableVertexAttribArray(lp);
+    gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 12, 0);
+    gl.bindVertexArray(null);
     canvas.__shipgl = c;
     return c;
   }
@@ -570,6 +700,21 @@
       gl.uniform2f(gl.getUniformLocation(prog, "uPx"), W / 2, H / 2);
       gl.uniform1f(gl.getUniformLocation(prog, "uPxRatio"), view.pxRatio || 1);
       gl.uniform1i(gl.getUniformLocation(prog, "uMode"), view.mode || 0);
+      var L = view.light;
+      gl.uniform1f(gl.getUniformLocation(prog, "uLight"), L ? 1 : 0);
+      if (L) {
+        gl.uniform3fv(gl.getUniformLocation(prog, "uSun"), L.sun);
+        gl.uniform3fv(gl.getUniformLocation(prog, "uAmb"), L.amb);
+        gl.uniform3fv(gl.getUniformLocation(prog, "uSunCol"), L.sunCol);
+        gl.uniform3fv(gl.getUniformLocation(prog, "uLines"), L.lines);
+        gl.uniform3f(gl.getUniformLocation(prog, "uToViewer"), Math.cos(facing), Math.sin(facing), 0);
+        // her lanterns light her alone: another ship's faces take none of them
+        gl.uniform1i(gl.getUniformLocation(prog, "uLampN"), ship === ships[0] ? L.lamps.length : 0);
+        if (L.lamps.length) {
+          gl.uniform3fv(gl.getUniformLocation(prog, "uLamps"), [].concat.apply([], L.lamps.map(function (q) { return heeled(q, Math.cos(ship.heel || 0), Math.sin(ship.heel || 0), 0); })));
+          gl.uniform3fv(gl.getUniformLocation(prog, "uLampCol"), scale3(LAMP_COLOUR, LAMP_K * L.night));
+        }
+      }
     }
     function pass(i) {
       ships.forEach(function (ship) {
@@ -581,6 +726,27 @@
       });
     }
     gl.disable(gl.BLEND);
+    if (view.light && !view.mode) {
+      // the sea's band, under everything, written to no depth
+      gl.useProgram(c.sea);
+      var yb = -(box[1] + box[3]) * ndc[2] + ndc[3];
+      gl.uniform4f(gl.getUniformLocation(c.sea, "uRect"), box[0] * ndc[0] + ndc[1], (box[0] + box[2]) * ndc[0] + ndc[1], ndc[3], yb);
+      gl.uniform3fv(gl.getUniformLocation(c.sea, "uSea"), view.light.sea);
+      gl.uniform3fv(gl.getUniformLocation(c.sea, "uGlint"), view.light.glint);
+      var hl = view.light.lamps.map(function (q) {
+        var h = heeled(q, Math.cos(ships[0].heel || 0), Math.sin(ships[0].heel || 0), 0);
+        var x = h[0] * Math.sin(facing) - h[1] * Math.cos(facing), d = -h[0] * Math.cos(facing) - h[1] * Math.sin(facing);
+        var w = view.eye ? (d + view.eye) / view.eye : 1;
+        return (x * ndc[0]) / w + ndc[1];
+      });
+      gl.uniform1i(gl.getUniformLocation(c.sea, "uLampN"), hl.length);
+      if (hl.length) gl.uniform1fv(gl.getUniformLocation(c.sea, "uLampX"), hl);
+      gl.uniform3fv(gl.getUniformLocation(c.sea, "uLampSea"), scale3(LAMP_COLOUR, 0.45 * view.light.night));
+      gl.uniform1f(gl.getUniformLocation(c.sea, "uPxW"), W / 2);
+      gl.depthMask(false);
+      gl.bindVertexArray(c.seaVao);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
     gl.depthMask(true);
     pass(0);
     pass(1);
@@ -590,6 +756,20 @@
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
       pass(2);
+      if (view.light && view.light.lamps.length) {
+        // her lanterns' glows, over all, hidden where a nearer face is
+        var pr = view.pxRatio || 1, night = view.light.night;
+        uniforms(c.lamp, ships[0]);
+        gl.uniform1f(gl.getUniformLocation(c.lamp, "uSize"), (8 + 40 * night) * pr);
+        gl.uniform1f(gl.getUniformLocation(c.lamp, "uCore"), 4 / (8 + 40 * night));
+        gl.uniform1f(gl.getUniformLocation(c.lamp, "uHalo"), 0.15 + 0.6 * night);
+        gl.uniform3fv(gl.getUniformLocation(c.lamp, "uLampCol"), LAMP_COLOUR);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.bindVertexArray(c.lampVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, c.lampBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([].concat.apply([], view.light.lamps.map(function (q) { return heeled(q, Math.cos(ships[0].heel || 0), Math.sin(ships[0].heel || 0), 0); }))), gl.DYNAMIC_DRAW);
+        gl.drawArrays(gl.POINTS, 0, view.light.lamps.length);
+      }
     }
     gl.bindVertexArray(null);
     gl.depthMask(true);
@@ -598,6 +778,118 @@
 
   function now() {
     return root.performance ? root.performance.now() : Date.now();
+  }
+
+  // -- the light experiment -----------------------------------------------------------------
+
+  function smooth(a, b, x) {
+    var t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  }
+  function mix3(a, b, t) {
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  }
+  function scale3(a, k) {
+    return [a[0] * k, a[1] * k, a[2] * k];
+  }
+
+  /** The sun's place by the ship's clock (`iso`, the snapshot's `ship_time`) at `latDeg`, for a
+   *  ship `eastDeg` east of the clock's meridian: {elevation, azimuth} in radians, the azimuth from
+   *  north to the east; `freesail.core.sun`'s working (Spencer's series as NOAA gives them), with
+   *  the azimuth that module does not need. */
+  function sunAt(iso, latDeg, eastDeg) {
+    var m = /^(-?\d+)-(\d+)-(\d+)T(\d+):(\d+)(?::(\d+))?/.exec(String(iso || ""));
+    if (!m) return null;
+    var Y = +m[1], M = +m[2], D = +m[3];
+    var hour = +m[4] + +m[5] / 60 + (+m[6] || 0) / 3600;
+    var leap = (Y % 4 === 0 && Y % 100 !== 0) || Y % 400 === 0;
+    var doy = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][M - 1] + D + (leap && M > 2 ? 1 : 0);
+    var gamma = ((2 * Math.PI) / (leap ? 366 : 365)) * (doy - 1 + (hour - 12) / 24);
+    var eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+    var decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+    var trueSolar = hour * 60 + eqtime + 4 * (eastDeg || 0);
+    var H = ((trueSolar / 4 - 180) * Math.PI) / 180;
+    var lat = (latDeg * Math.PI) / 180;
+    var sinE = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(H);
+    var e = Math.asin(Math.max(-1, Math.min(1, sinE)));
+    var az = Math.atan2(-Math.sin(H) * Math.cos(decl), Math.sin(decl) * Math.cos(lat) - Math.cos(decl) * Math.sin(lat) * Math.cos(H));
+    return { elevation: e, azimuth: (az + 2 * Math.PI) % (2 * Math.PI) };
+  }
+
+  /** The light for a sun along `sun` (a unit vector in the followed ship's own axes, z up), seen
+   *  at `facing`: the sky's light on every face (`amb`), the sun's on a face turned to it
+   *  (`sunCol`), the outlines' dimming (`lines`), the sea's colour and the sun's glint on it, and
+   *  the sky's colour for the SVG behind (`sky`, CSS). All by the sun's height: full day from 3°,
+   *  the sun's own light from the horizon, warmer below 25°, the sky warmer below 15° and the sea
+   *  taking its colour, the sky's light gone at 7° below (past civil twilight's end; no moon). */
+  /** Her lanterns' places, in her own metres, for `which` (the game's words for her lights: "stern
+   *  lantern", "top lights", "a lantern at her nets"; anything else none), from the skeleton as
+   *  drawn: the transom's top (else the hull's highest point at her stern) for the stern lantern,
+   *  each lower mast and its topmast's heel for the top lights, the foremost mast's foot for the
+   *  nets. */
+  function lanternsOf(skeleton, which) {
+    var figs = skeleton.figures, out = [];
+    if (which === "stern lantern") {
+      var pool = figs.filter(function (f) { return f.kind === "hull" && f.part === "transom" && f.pts; });
+      var aft = !pool.length;
+      if (aft) pool = figs.filter(function (f) { return f.kind === "hull" && f.pts; });
+      var pts = [];
+      pool.forEach(function (f) { pts.push.apply(pts, f.pts); });
+      if (aft) {
+        var minX = Math.min.apply(null, pts.map(function (p) { return p[0]; }));
+        pts = pts.filter(function (p) { return p[0] < minX + 0.6; });
+      }
+      var top = pts.reduce(function (a, p) { return !a || p[2] > a[2] ? p : a; }, null);
+      if (top) out.push([top[0], 0, top[2] + LANTERN_ABOVE_RAIL_M]);
+      return out;
+    }
+    var masts = {};
+    figs.forEach(function (f) {
+      if (f.kind !== "spar" || !f.pts) return;
+      var stick = String(f.id).split(".")[0];
+      var m = masts[stick] || (masts[stick] = { foot: null, head: null, heel: null });
+      f.pts.forEach(function (p) {
+        if (f.cls === "mast") {
+          if (!m.foot || p[2] < m.foot[2]) m.foot = p;
+          if (!m.head || p[2] > m.head[2]) m.head = p;
+        } else if (f.cls === "topmast" && (!m.heel || p[2] < m.heel[2])) m.heel = p;
+      });
+    });
+    var list = Object.keys(masts).map(function (k) { return masts[k]; }).filter(function (m) { return m.head; });
+    if (which === "top lights") {
+      list.forEach(function (m) {
+        var z = m.heel ? m.heel[2] : m.head[2] - TOP_LIGHT_ABOVE_M;
+        out.push([m.head[0] - TOP_LIGHT_ABAFT_M, 0, z + TOP_LIGHT_ABOVE_M]);
+      });
+    } else if (which === "a lantern at her nets" && list.length) {
+      var fore = list.reduce(function (a, m) { return m.foot[0] > a.foot[0] ? m : a; });
+      out.push([fore.foot[0] - 0.3, 0, fore.foot[2] + NETS_LANTERN_M]);
+    }
+    return out.slice(0, MAX_LAMPS);
+  }
+
+  function lightOf(sun, facing) {
+    var deg = (Math.asin(Math.max(-1, Math.min(1, sun[2]))) * 180) / Math.PI;
+    var day = smooth(-7, 3, deg), up = smooth(-1, 4, deg), low = 1 - smooth(2, 25, deg);
+    var warm = mix3([1, 1, 0.95], [1, 0.72, 0.48], low);
+    var skyBase = (styleOf("rect", "sky").fill || [0.85, 0.9, 0.95]).slice(0, 3);
+    var seaBase = (styleOf("rect", "sea").fill || [0.3, 0.45, 0.55]).slice(0, 3);
+    var flat = Math.hypot(sun[0], sun[1]) || 1;
+    var toward = Math.max(0, (-Math.cos(facing) * sun[0] - Math.sin(facing) * sun[1]) / flat);
+    var sky = mix3([0.05, 0.07, 0.15], mix3(skyBase, [0.93, 0.66, 0.5], 0.55 * (1 - smooth(0, 15, deg))), day);
+    var sea = mix3(mix3(scale3(seaBase, 0.25), seaBase, day), sky, 0.25 * low * day);
+    return {
+      deg: deg,
+      night: 1 - 0.85 * day,
+      lamps: [],
+      sun: sun,
+      amb: mix3([0.2, 0.23, 0.34], [0.55, 0.56, 0.6], day),
+      sunCol: scale3(warm, 0.7 * up),
+      lines: mix3([0.45, 0.48, 0.6], [1, 1, 1], day),
+      sea: sea,
+      glint: scale3(warm, 0.6 * Math.pow(toward, 3) * up * (1 - smooth(10, 50, deg))),
+      sky: "rgb(" + sky.map(function (v) { return Math.round(v * 255); }).join(", ") + ")",
+    };
   }
 
   /** The depths along the view of a ship's frame, heeled, turned and placed: [near, far]. */
@@ -625,7 +917,12 @@
    *  ([{skeleton, mesh, heel, heading, at}]: `heading` hers less this ship's, radians; `at` her
    *  place in metres, in this ship's own axes, x ahead and y to starboard), drawn in the same
    *  depth buffer; and `opts.eye`, the eye's distance from this ship's middle for a view in
-   *  perspective (0: none, the game's view). The view box stays this ship's. */
+   *  perspective (0: none, the game's view). The view box stays this ship's.
+   *
+   *  The light experiment: `opts.light`, the sun along a unit vector in this ship's own axes (z
+   *  up), shades the faces and draws the sea's band; the result's `light` gives the sky's colour
+   *  for the SVG behind. Never in the measures' modes. With it, `opts.lanterns` (the game's words
+   *  for her lights) hangs her lanterns, lit. */
   function render(canvas, skeleton, facing, heel, opts) {
     opts = opts || {};
     var t0 = now();
@@ -661,10 +958,12 @@
     if (opts.eye) near = Math.max(near, 1 - opts.eye);
     var t2 = now();
     var box = viewBox(bv.bounds);
-    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0 });
+    var light = opts.light && !opts.mode ? lightOf(opts.light, facing) : null;
+    if (light && opts.lanterns) light.lamps = lanternsOf(skeleton, opts.lanterns);
+    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light });
     if (opts.finish) c.gl.finish();
     var t3 = now();
-    return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2 } };
+    return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, light: light, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2 } };
   }
 
   /** Whether this browser gives WebGL2. */
@@ -686,5 +985,8 @@
     styleOf: styleOf,
     coons: coons,
     earClip: earClip,
+    sunAt: sunAt,
+    lightOf: lightOf,
+    lanternsOf: lanternsOf,
   };
 })(window);
