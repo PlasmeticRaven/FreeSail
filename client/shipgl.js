@@ -36,6 +36,10 @@
  *   bearing, tilted above the water and nearer or farther; the sea a plane to the horizon.
  * - the guns' flashes as lights (`opts.flashes`): each lights her faces, her sails and the water
  *   near it, and glows at the muzzle, by day or night.
+ * - the night signals (`nightShow`, `signalLampsOf`, `signalFlashesOf`, `signalSmokeOf`): what
+ *   the words of a night or fog signal show, on its own clock; its lanterns in their figure at
+ *   their place (`opts.signalLamps`, glowing and lighting as her lanterns do), its rockets'
+ *   trails and bursts and its false fires (flashes of their own colour), the fires' smoke.
  * - the smoke as particles (`opts.smoke`: {rounds, t, drift}, `smokeOf`): each round's smoke a
  *   cloud of puffs let go along the barrel, rising, growing, taking up the apparent wind and
  *   thinning, lit by the sun, her lanterns and the flashes; drawn after her solid parts, the
@@ -1884,7 +1888,10 @@
     var toViewer = [Math.cos(facing), Math.sin(facing), 0], up = [0, 0, 1], from = [0, 0, 0];
     var o = view.orbit;
     var flashes = view.flashes || [];
-    var flashAt = [].concat.apply([], flashes.map(function (f) { return [f.at[0], f.at[1], f.at[2], f.strength]; }));
+    // the strongest MAX_FLASHES light the faces and the sea, a rocket's none; every one glows
+    // (experiment (g))
+    var flashAt = [].concat.apply([], flashes.filter(function (f) { return !f.glowOnly; }).slice(0, MAX_FLASHES).map(function (f) { return [f.at[0], f.at[1], f.at[2], f.strength]; }));
+    var lampsLit = view.light ? view.light.lamps.slice(0, MAX_LAMPS) : [];
     if (o) {
       // the orbit's lens: a metre across the view at the eye's distance from her middle
       var fy = 1 / Math.tan(ORBIT_FOV / 2), fx = (fy * H) / W;
@@ -1928,15 +1935,15 @@
         gl.uniform3fv(gl.getUniformLocation(prog, "uToViewer"), toViewer);
         // her lanterns light her alone, another ship's faces taking none of them; with the ships
         // in sight as themselves (experiment (e)), every lantern lights every ship
-        gl.uniform1i(gl.getUniformLocation(prog, "uLampN"), ship === ships[0] || view.lightOthers ? L.lamps.length : 0);
-        if (L.lamps.length) {
-          gl.uniform3fv(gl.getUniformLocation(prog, "uLamps"), [].concat.apply([], L.lamps.map(function (q) { return heeled(q, Math.cos(ships[0].heel || 0), Math.sin(ships[0].heel || 0), 0); })));
+        gl.uniform1i(gl.getUniformLocation(prog, "uLampN"), ship === ships[0] || view.lightOthers ? lampsLit.length : 0);
+        if (lampsLit.length) {
+          gl.uniform3fv(gl.getUniformLocation(prog, "uLamps"), [].concat.apply([], lampsLit.map(function (q) { return heeled(q, Math.cos(ships[0].heel || 0), Math.sin(ships[0].heel || 0), 0); })));
           gl.uniform3fv(gl.getUniformLocation(prog, "uLampCol"), scale3(LAMP_COLOUR, LAMP_K * L.night));
         }
       }
       shadowUniforms(gl, prog, sh);
       // the guns' flashes light her alone, as her lanterns do; every ship, with the ships in sight
-      var nf = ship === ships[0] || view.lightOthers ? flashes.length : 0;
+      var nf = ship === ships[0] || view.lightOthers ? flashAt.length / 4 : 0;
       gl.uniform1i(gl.getUniformLocation(prog, "uFlashN"), nf);
       if (nf) {
         gl.uniform4fv(gl.getUniformLocation(prog, "uFlashes"), flashAt);
@@ -1955,7 +1962,7 @@
     gl.disable(gl.BLEND);
     if (o && view.sea && !view.mode) {
       // the orbit's sea, to the horizon, under everything and written to no depth
-      var os = c.orbitSea, L0 = view.light, lamps = L0 ? L0.lamps : [];
+      var os = c.orbitSea, L0 = view.light, lamps = lampsLit;
       gl.useProgram(os);
       gl.uniform3fv(gl.getUniformLocation(os, "uEyeW"), o.eye);
       gl.uniform3fv(gl.getUniformLocation(os, "uF"), o.F);
@@ -1973,8 +1980,8 @@
         gl.uniform3fv(gl.getUniformLocation(os, "uSunCol"), L0.sunCol);
       }
       shadowUniforms(gl, os, sh);
-      gl.uniform1i(gl.getUniformLocation(os, "uFlashN"), flashes.length);
-      if (flashes.length) {
+      gl.uniform1i(gl.getUniformLocation(os, "uFlashN"), flashAt.length / 4);
+      if (flashAt.length) {
         gl.uniform4fv(gl.getUniformLocation(os, "uFlashes"), flashAt);
         gl.uniform3fv(gl.getUniformLocation(os, "uFlashCol"), FLASH_COLOUR);
       }
@@ -1997,7 +2004,7 @@
       gl.uniform3fv(gl.getUniformLocation(c.sea, "uGlint"), view.sea.glint);
       gl.uniform3fv(gl.getUniformLocation(c.sea, "uHaze"), view.haze ? view.haze.colour : [0, 0, 0]);
       gl.uniform1f(gl.getUniformLocation(c.sea, "uHorizon"), view.haze ? 0.6 : 0);
-      var hl = (view.light ? view.light.lamps : []).map(function (q) {
+      var hl = lampsLit.map(function (q) {
         var h = heeled(q, Math.cos(ships[0].heel || 0), Math.sin(ships[0].heel || 0), 0);
         var x = h[0] * Math.sin(facing) - h[1] * Math.cos(facing), d = -h[0] * Math.cos(facing) - h[1] * Math.sin(facing);
         var w = view.eye ? (d + view.eye) / view.eye : 1;
@@ -2100,7 +2107,7 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, c.lampBuf);
         flashes.forEach(function (f) {
           gl.uniform1f(gl.getUniformLocation(c.lamp, "uSizeM"), 2 * f.radius * FLASH_GLOW);
-          gl.uniform3fv(gl.getUniformLocation(c.lamp, "uLampCol"), scale3(FLASH_COLOUR, Math.min(1, f.strength / FLASH_K)));
+          gl.uniform3fv(gl.getUniformLocation(c.lamp, "uLampCol"), scale3(f.colour || FLASH_COLOUR, Math.min(1, f.strength / FLASH_K)));
           gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(f.at), gl.DYNAMIC_DRAW);
           gl.drawArrays(gl.POINTS, 0, 1);
         });
@@ -2401,6 +2408,267 @@
     return out.slice(0, SHIP_LAMPS);
   }
 
+  // The night signals (experiment (g), the owner's V-g21), drawn from the words of what is shown
+  // or fired (`Entry.show`, `Entry.fire`, the private table's), on the game's clock from the
+  // hoist's breaking out; judgement where the books give no times. In the words' order, one after
+  // another: a gun every SIGNAL_GUN_S (QUICK_GUN_S quick, SLOW_GUN_S slow), "a minute after" from
+  // the last gun before; a rocket ROCKET_GAP_S after what went before; a false fire burning
+  // FALSE_FIRE_S; lanterns shown from where their words come until the signal is hauled down;
+  // guns "at intervals" or "repeated" every INTERVAL_GUN_S, "every half hour" every 1800 s
+  var SIGNAL_GUN_S = 5, QUICK_GUN_S = 2, SLOW_GUN_S = 15, INTERVAL_GUN_S = 120, ROCKET_GAP_S = 4;
+  var FALSE_FIRE_S = 60;
+  var NUMBER_WORDS = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
+  var NW = "\\b(a|an|one|two|three|four|five|six|seven|eight)";
+  var SIGNAL_PLACES = "(mizen peak|ensign staff|main topmast head|fore topmast head|mizen topmast head|masthead)";
+  // how they are drawn (judgement, the books giving no figures): a signal's lanterns SIGNAL_GAP_M
+  // apart, hung below their place, or, fore and aft with no place, at her mastheads and her
+  // ensign staff; a rocket let go from her lee quarter, rising to ROCKET_ABOVE_M above her
+  // highest masthead (far less than a signal rocket rose, so that its burst is seen within the
+  // view about her, which frames her with little above her trucks) in ROCKET_RISE_S with ROCKET_TRAIL sparks behind it, then bursting into ROCKET_STARS stars thrown
+  // at ROCKET_STAR_MS and falling, gone in ROCKET_BURST_S; a false fire held FALSE_FIRE_OUT_M out
+  // beyond her quarter and FALSE_FIRE_UP_M above her rail, burning at about FALSE_FIRE_K with a
+  // flicker, its smoke let go every FALSE_FIRE_SMOKE_S; at most MAX_GLOWS glows in all, the
+  // lanterns and the flashes lighting her faces the first MAX_LAMPS and MAX_FLASHES of them
+  var SIGNAL_GAP_M = 1.5, ROCKET_ABOVE_M = 6, ROCKET_RISE_S = 2.5, ROCKET_TRAIL = 4, ROCKET_STARS = 10;
+  var ROCKET_STAR_MS = 12, ROCKET_BURST_S = 1.6, FALSE_FIRE_OUT_M = 1.0, FALSE_FIRE_UP_M = 1.5;
+  var FALSE_FIRE_K = 1.5, FALSE_FIRE_SMOKE_S = 4, MAX_GLOWS = 48;
+  var ROCKET_COLOUR = [1.0, 0.9, 0.7], STAR_COLOUR = [1.0, 0.97, 0.9], FALSE_FIRE_COLOUR = [0.8, 0.88, 1.0];
+
+  /** What the words of a night or fog signal show, on its own clock from its breaking out:
+   *  {lights: [{t, figure, n, low, place, digits}], guns: [t], rockets: [t], fires: [{t, side}],
+   *  every (s, the guns repeated so, else 0), unread: [the words drawn as nothing]}. */
+  function nightShow(words) {
+    var w = String(words || "").toLowerCase().replace(/^at anchor,\s*/, "").replace(/guns, \w+ quick and \w+ slow/, "guns");
+    var show = { lights: [], guns: [], rockets: [], fires: [], every: 0, unread: [] };
+    var found = [];
+    function scan(re, fn) {
+      var m;
+      re.lastIndex = 0;
+      while ((m = re.exec(w))) found.push({ at: m.index, end: m.index + m[0].length, m: m, fn: fn });
+    }
+    var n = function (word) { return NUMBER_WORDS[word] || 1; };
+    // lanterns and lights
+    scan(/lanterns in the figures of no\. (\d+)/g, function (m, c) { show.lights.push({ t: c.t, figure: "column", n: m[1].length, digits: m[1] }); });
+    scan(/the night signal no\. (\d+) by lanterns/g, function (m, c) { show.lights.push({ t: c.t, figure: "column", n: m[1].length, digits: m[1] }); });
+    scan(/lights at every masthead/g, function (m, c) { show.lights.push({ t: c.t, figure: "mastheads", n: 0 }); });
+    scan(new RegExp(NW + " lanterns? high and " + NW + " lanterns? low", "g"), function (m, c) { show.lights.push({ t: c.t, figure: "high and low", n: n(m[1]), low: n(m[2]) }); });
+    scan(new RegExp(NW + " lanterns? in one place", "g"), function (m, c) { show.lights.push({ t: c.t, figure: "one place", n: n(m[1]) }); });
+    scan(new RegExp(NW + " lights?(?:,? (abreast|horizontal|one over the other|in a triangle|in a square))?(?: at the " + SIGNAL_PLACES + ")?", "g"), function (m, c) {
+      var fig = { abreast: "row", horizontal: "row", "one over the other": "column", "in a triangle": "triangle", "in a square": "square" }[m[2]] || "fore and aft";
+      show.lights.push({ t: c.t, figure: fig, n: n(m[1]), place: m[3] });
+    });
+    // rockets and false fires ("a rocket or false fire", "a rocket or the stern lanterns lit": a
+    // rocket, the maker's choice taken)
+    scan(new RegExp(NW + " rockets?(?: or (?:a )?false fire| or the stern lanterns (?:left )?lit)?", "g"), function (m, c) {
+      for (var i = 0; i < n(m[1]); i++) {
+        show.rockets.push(c.t);
+        c.t += ROCKET_GAP_S;
+      }
+    });
+    scan(new RegExp(NW + " false fires?(, one after another)?|a bengal light", "g"), function (m, c) {
+      var k = m[1] ? n(m[1]) : 1;
+      for (var i = 0; i < k; i++) {
+        show.fires.push({ t: c.t, side: i % 2 ? -1 : 1 });
+        if (m[2]) c.t += FALSE_FIRE_S;
+      }
+      if (!m[2]) c.t += ROCKET_GAP_S;
+    });
+    // guns: "N guns [quick|slow|preparatory]", "(a minute|...) after N guns", "N quick", "one for
+    // each point altered" (one drawn), "at half a minute's interval"; repeated
+    scan(new RegExp("(?:(a full minute|a minute|half a minute|two minutes|half an hour) after )?\\b(" + NW.slice(3, -1) + "|guns)(?: guns?)?(?: (quick|slow|preparatory))?(?: at half a minute's interval)?(?= |,|$)", "g"), function (m, c) {
+      var word = m[2], isGun = !!m[1] || /guns?\b/.test(m[0]) || m[3] === "quick" || m[3] === "slow" || /for each point/.test(w.slice(c.end, c.end + 22));
+      if (!isGun) return false;
+      var k = word === "guns" ? 1 : n(word);
+      var gap = m[3] === "quick" ? QUICK_GUN_S : m[3] === "slow" ? SLOW_GUN_S : /half a minute's interval/.test(m[0]) ? 30 : SIGNAL_GUN_S;
+      var after = { "a full minute": 60, "a minute": 60, "half a minute": 30, "two minutes": 120, "half an hour": 1800 }[m[1]];
+      var t = after !== undefined ? c.lastGun + after : c.t;
+      for (var i = 0; i < k; i++) {
+        show.guns.push(t + i * gap);
+        c.lastGun = t + i * gap;
+      }
+      c.t = c.lastGun + SIGNAL_GUN_S;
+    });
+    if (/every half hour/.test(w)) show.every = 1800;
+    else if (/every hour/.test(w)) show.every = 3600;
+    else if (/each quarter of an hour/.test(w)) show.every = 900;
+    else if (/at intervals|repeated/.test(w)) show.every = INTERVAL_GUN_S;
+    // in the words' order, the earliest and longest first, none overlapping another
+    found.sort(function (a, b) { return a.at - b.at || b.end - a.end; });
+    var c = { t: 0, lastGun: 0, end: 0 }, upTo = 0;
+    found.forEach(function (f) {
+      if (f.at < upTo) return;
+      c.end = f.end;
+      if (f.fn(f.m, c) === false) return;
+      upTo = f.end;
+    });
+    ["the private signal's lights", "muskets", "musketry", "drum", "bell", "horns", "conchs", "swivel"].forEach(function (k) {
+      if (w.indexOf(k) >= 0) show.unread.push(k);
+    });
+    return show;
+  }
+
+  /** Her masts as drawn, foremost first: each {foot, head, top (the topmast's head, else the
+   *  mast's), peak (the outer end of a gaff on it, if any)}; and her stern lantern's place. */
+  function rigOf(skeleton) {
+    if (skeleton.__rig) return skeleton.__rig;
+    var sticks = {};
+    skeleton.figures.forEach(function (f) {
+      if (f.kind !== "spar" || !f.pts) return;
+      var stick = String(f.id).split(".")[0];
+      var m = sticks[stick] || (sticks[stick] = { foot: null, head: null, top: null, peak: null, high: null });
+      f.pts.forEach(function (p) {
+        if (f.cls === "mast") {
+          if (!m.foot || p[2] < m.foot[2]) m.foot = p;
+          if (!m.head || p[2] > m.head[2]) m.head = p;
+        } else if (f.cls === "topmast" && (!m.top || p[2] > m.top[2])) m.top = p;
+        else if (f.cls === "gaff" && (!m.peak || p[2] > m.peak[2])) m.peak = p;
+        if (/mast$/.test(f.cls) && (!m.high || p[2] > m.high[2])) m.high = p;
+      });
+    });
+    var masts = Object.keys(sticks)
+      .map(function (k) { return sticks[k]; })
+      .filter(function (m) { return m.foot && m.head; })
+      .sort(function (a, b) { return b.foot[0] - a.foot[0]; });
+    masts.forEach(function (m) {
+      m.top = m.top || m.head;
+      m.high = m.high || m.top;
+    });
+    var stern = lanternsOf(skeleton, "stern lantern")[0] || [0, 0, 5];
+    var hull = [];
+    skeleton.figures.forEach(function (f) {
+      if (f.kind === "hull" && f.pts) hull.push.apply(hull, f.pts);
+    });
+    var half = hull.reduce(function (a, p) { return Math.max(a, Math.abs(p[1])); }, 2);
+    return (skeleton.__rig = { masts: masts, stern: stern, half: half });
+  }
+
+  /** A signal place's point on her, in her own metres ("mizen peak": the aftermost gaff's outer
+   *  end, else the aftermost mast's head; "X topmast head": that mast's topmast head, the mizen
+   *  her aftermost, the fore her foremost; "ensign staff": above her stern lantern; "masthead"
+   *  and none: her main's highest point, a ship of one mast her only one's). */
+  function signalPlaceOf(skeleton, place) {
+    var rig = rigOf(skeleton), ms = rig.masts;
+    if (!ms.length) return [rig.stern[0], 0, rig.stern[2] + 6];
+    var fore = ms[0], aft = ms[ms.length - 1], main = ms.length > 2 ? ms[1] : ms.length > 1 ? (ms[0].high[2] >= ms[1].high[2] ? ms[0] : ms[1]) : ms[0];
+    if (place === "mizen peak") return (aft.peak || aft.head).slice();
+    if (place === "ensign staff") return [rig.stern[0] - 0.5, 0, rig.stern[2] + 2.6];
+    if (place === "fore topmast head") return fore.top.slice();
+    if (place === "main topmast head") return main.top.slice();
+    if (place === "mizen topmast head") return aft.top.slice();
+    return main.high.slice();
+  }
+
+  /** The lanterns a night signal shows `s` seconds after it breaks out, in her own metres. */
+  function signalLampsOf(skeleton, show, s) {
+    var out = [], rig = rigOf(skeleton), g = SIGNAL_GAP_M;
+    show.lights.forEach(function (L) {
+      if (s < L.t) return;
+      var i, p;
+      if (L.figure === "mastheads") {
+        rig.masts.forEach(function (m) { out.push([m.high[0], 0, m.high[2] + 0.4]); });
+        return;
+      }
+      if (L.figure === "fore and aft" && !L.place && L.n > 1 && rig.masts.length) {
+        // fore and aft along her: at her mastheads, foremost first, and her ensign staff,
+        // spread over them; more than they hold hung below them in turn
+        var at = rig.masts.map(function (m) { return [m.high[0], 0, m.high[2] + 0.4]; });
+        at.push(signalPlaceOf(skeleton, "ensign staff"));
+        for (i = 0; i < L.n; i++) {
+          var j = L.n <= at.length ? Math.round((i * (at.length - 1)) / (L.n - 1)) : i % at.length;
+          var q = at[j];
+          out.push([q[0], 0, q[2] - g * Math.floor(i / at.length)]);
+        }
+        return;
+      }
+      if (L.figure === "high and low") {
+        var hi = signalPlaceOf(skeleton, "main topmast head"), lo = rig.masts.length ? rig.masts[Math.min(1, rig.masts.length - 1)].foot : rig.stern;
+        for (i = 0; i < L.n; i++) out.push([hi[0] - 0.8, (i - (L.n - 1) / 2) * g, hi[2] - 0.6]);
+        for (i = 0; i < L.low; i++) out.push([lo[0] - 1.5, (i - (L.low - 1) / 2) * g, lo[2] + 3]);
+        return;
+      }
+      p = signalPlaceOf(skeleton, L.place);
+      var below = L.place === "ensign staff" ? 0 : 0.6;
+      for (i = 0; i < L.n; i++) {
+        var dy = 0, dz = 0;
+        if (L.figure === "row") dy = (i - (L.n - 1) / 2) * g;
+        else if (L.figure === "column" || L.figure === "fore and aft") dz = -i * g;
+        else if (L.figure === "triangle") { dy = [0, -0.5, 0.5][i % 3] * g; dz = [0, -0.9, -0.9][i % 3] * g; }
+        else if (L.figure === "square") { dy = [-0.5, 0.5, -0.5, 0.5][i % 4] * g; dz = [0, 0, -1, -1][i % 4] * g; }
+        else if (L.figure === "one place") { dy = [0, 0.3, -0.3, 0, 0.3, -0.3][i % 6]; dz = -0.3 * Math.floor(i / 3); }
+        out.push([p[0] - 0.4, dy, p[2] - below + dz]);
+      }
+    });
+    return out;
+  }
+
+  /** Her quarter on side `side` (1 starboard, -1 larboard) at her rail, in her own metres. */
+  function quarterOf(skeleton, side) {
+    var rig = rigOf(skeleton);
+    return [rig.stern[0] + 3, side * 0.85 * rig.half, rig.stern[2] - 0.9];
+  }
+
+  function hashOf(key, i, k) {
+    var x = Math.sin((key % 9973) * 12.9898 + i * 78.233 + k * 37.719) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  /** A night signal's rockets and false fires `s` seconds after it breaks out, as flashes in her
+   *  own metres ([{at, radius, strength, colour, glowOnly}], strength 1 for a 6 lb gun's flash
+   *  at its first instant); `side` her lee (1 starboard, -1 larboard), `key` a number of the
+   *  signal's own, so that the same signal bursts alike in every frame and every view. A
+   *  rocket's are `glowOnly`: they glow, and light no face and no sea, being far above her (a
+   *  flash's light falls to half in FLASH_HALF_M). */
+  function signalFlashesOf(skeleton, show, s, side, key) {
+    var out = [];
+    show.rockets.forEach(function (t0, r) {
+      var u = s - t0;
+      if (u < 0 || u > ROCKET_RISE_S + ROCKET_BURST_S) return;
+      var q = quarterOf(skeleton, side), rig = rigOf(skeleton);
+      var high = rig.masts.reduce(function (a, m) { return Math.max(a, m.high[2]); }, q[2] + 10);
+      var up = high + ROCKET_ABOVE_M - q[2];
+      var rise = function (v) {
+        var f = Math.min(Math.max(v / ROCKET_RISE_S, 0), 1);
+        return [q[0] - 0.05 * up * f, q[1] + side * 0.05 * up * f, q[2] + up * (1 - (1 - f) * (1 - f))];
+      };
+      if (u < ROCKET_RISE_S) {
+        out.push({ at: rise(u), radius: 0.3, strength: 1.2, colour: ROCKET_COLOUR, glowOnly: true });
+        for (var k = 1; k <= ROCKET_TRAIL; k++) {
+          if (u - 0.08 * k > 0) out.push({ at: rise(u - 0.08 * k), radius: 0.18, strength: 0.6 * (1 - k / (ROCKET_TRAIL + 1)), colour: ROCKET_COLOUR, glowOnly: true });
+        }
+        return;
+      }
+      var b = u - ROCKET_RISE_S, top = rise(ROCKET_RISE_S), left = 1 - b / ROCKET_BURST_S;
+      if (b < 0.2) out.push({ at: top, radius: 2, strength: 3 * (1 - b / 0.2), colour: STAR_COLOUR, glowOnly: true });
+      for (var i = 0; i < ROCKET_STARS; i++) {
+        var th = (2 * Math.PI * (i + hashOf(key + r, i, 1))) / ROCKET_STARS, el = -0.3 + 1.1 * hashOf(key + r, i, 2);
+        var go = ROCKET_STAR_MS * b * (1 - b / (2 * ROCKET_BURST_S));
+        out.push({ at: [top[0] + go * Math.cos(th) * Math.cos(el), top[1] + go * Math.sin(th) * Math.cos(el), top[2] + go * Math.sin(el) - 2 * b * b], radius: 0.4, strength: 1.5 * left * left, colour: STAR_COLOUR, glowOnly: true });
+      }
+    });
+    show.fires.forEach(function (f) {
+      var u = s - f.t;
+      if (u < 0 || u > FALSE_FIRE_S) return;
+      var q = quarterOf(skeleton, side * f.side);
+      var up = Math.min(1, u / 2) * Math.min(1, (FALSE_FIRE_S - u) / 3);
+      var flicker = 0.85 + 0.15 * Math.sin(31 * u + key) * Math.sin(17.3 * u + 1);
+      out.push({ at: [q[0], q[1] + side * f.side * FALSE_FIRE_OUT_M, q[2] + FALSE_FIRE_UP_M], radius: 0.6, strength: FALSE_FIRE_K * up * flicker, colour: FALSE_FIRE_COLOUR });
+    });
+    return out;
+  }
+
+  /** A night signal's false fires' smoke, as the smoke's rounds ({dt: seconds after it breaks
+   *  out, muzzle, dir, scale, seed}), in her own metres. */
+  function signalSmokeOf(skeleton, show, side, key) {
+    var out = [];
+    show.fires.forEach(function (f, j) {
+      var q = quarterOf(skeleton, side * f.side);
+      for (var u = 0; u < FALSE_FIRE_S; u += FALSE_FIRE_SMOKE_S) {
+        out.push({ dt: f.t + u, muzzle: [q[0], q[1] + side * f.side * FALSE_FIRE_OUT_M, q[2] + FALSE_FIRE_UP_M + 0.5], dir: [0, 0, 1], scale: 0.45, seed: (key * 7 + j * 31 + u) % 997 });
+      }
+    });
+    return out;
+  }
+
   /** A point of another ship drawn with her (`o`: {heel, heading, at}, as `render`'s `others`)
    *  in her own unheeled axes, for her heel `heel`: where the shaders put the point heeled and
    *  placed, taken back through her heel; `dir` true for a way, not a place. */
@@ -2526,7 +2794,12 @@
    *
    *  The flashes: `opts.flashes` ([{at, radius, strength}]: the muzzle's flash in her own axes as
    *  upright, its radius in metres, and its strength, 1 for 6 lb of powder at its first instant)
-   *  light her as her lanterns do and glow; the strongest MAX_FLASHES are drawn. */
+   *  light her as her lanterns do and glow; the strongest MAX_FLASHES light her, and up to
+   *  MAX_GLOWS glow, each in its own `colour` where it has one (a rocket's, a false fire's).
+   *
+   *  The night signals (experiment (g)): `opts.signalLamps`, the lanterns of the signals shown,
+   *  in her own axes as upright, glow with hers; the first MAX_LAMPS of hers, theirs and the
+   *  ships' in sight light the faces and the sea. */
   var shadowSerial = 0;
 
   function render(canvas, skeleton, facing, heel, opts) {
@@ -2590,6 +2863,7 @@
     var box = viewBox(bv.bounds);
     var light = opts.light && !opts.mode ? lightOf(opts.light, facing) : null;
     if (light && opts.lanterns) light.lamps = lanternsOf(skeleton, opts.lanterns);
+    if (light && opts.signalLamps) light.lamps = light.lamps.concat(opts.signalLamps);
     if (light) {
       // the lanterns of the ships in sight (experiment (e)), in her own axes, after hers
       (opts.others || []).forEach(function (o) {
@@ -2598,14 +2872,16 @@
           light.lamps.push(intoHers(q, o, heel));
         });
       });
-      light.lamps = light.lamps.slice(0, MAX_LAMPS);
+      // the night signals' lanterns (experiment (g)) glow, all of them up to MAX_GLOWS; the
+      // first MAX_LAMPS light the faces and the sea
+      light.lamps = light.lamps.slice(0, MAX_GLOWS);
     }
     var hc = Math.cos(heel || 0), hs = Math.sin(heel || 0);
     var flashes = opts.mode ? [] : (opts.flashes || [])
       .slice()
       .sort(function (a, b) { return b.strength - a.strength; })
-      .slice(0, MAX_FLASHES)
-      .map(function (f) { return { at: heeled(f.at, hc, hs, 0), radius: f.radius, strength: FLASH_K * f.strength }; });
+      .slice(0, MAX_GLOWS)
+      .map(function (f) { return { at: heeled(f.at, hc, hs, 0), radius: f.radius, strength: FLASH_K * f.strength, colour: f.colour, glowOnly: !!f.glowOnly }; });
     var plain = function (cls, dflt) { return (styleOf("rect", cls).fill || dflt).slice(0, 3); };
     var sea = opts.mode ? null : light ? { colour: light.sea, glint: light.glint } : opts.eye || orbit ? { colour: plain("sea", [0.3, 0.45, 0.55]), glint: [0, 0, 0] } : null;
     if (sea && orbit) {
@@ -2651,6 +2927,10 @@
     sunAt: sunAt,
     lightOf: lightOf,
     lanternsOf: lanternsOf,
+    nightShow: nightShow,
+    signalLampsOf: signalLampsOf,
+    signalFlashesOf: signalFlashesOf,
+    signalSmokeOf: signalSmokeOf,
     coastMeshOf: coastMeshOf,
     intoHers: intoHers,
   };

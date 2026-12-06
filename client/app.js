@@ -107,7 +107,7 @@
   // so, the view in perspective from EYE metres off (150 unless said); there for the pilot's
   // measures, since the game serves no second ship's drawing.
 
-  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null, orbit: false, cam: null, orbitSaid: false, orbitWorld: false, flash: false, smoke: false, cloth: false, meshCloth: false, clothRaf: null, clothAt: null, aback: false, meshAback: false, shadow: false, ships: false };
+  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null, orbit: false, cam: null, orbitSaid: false, orbitWorld: false, flash: false, smoke: false, cloth: false, meshCloth: false, clothRaf: null, clothAt: null, aback: false, meshAback: false, shadow: false, ships: false, nightAlive: false, night: null };
 
   // The orbit (the pilot's branch only): `&orbit=1` or the key O (shift and o: o alone is the
   // chart's ring), with the WebGL view. A free eye in perspective about her: a drag turns it
@@ -187,10 +187,20 @@
   // gives none (the engine's default; a scenario's own latitude on the plane is not served), and
   // on the plane her easting (`ship.x`) as `freesail.core.sun` takes it; on the sphere her run
   // east since the start is not served, and the clock is taken for her own meridian's.
-  // `&sun=AZIMUTH,ALTITUDE` (degrees, true) fixes it. Her lanterns: `&lanterns=stern|top|nets` or
-  // the key y, since the snapshot does not serve her lights.
-  var LANTERN_WORDS = { stern: "stern lantern", top: "top lights", nets: "a lantern at her nets" };
-  var LANTERN_TURN = [null, "stern lantern", "top lights", "a lantern at her nets"];
+  // `&sun=AZIMUTH,ALTITUDE` (degrees, true) fixes it. Her lanterns as the pilot's server serves
+  // them (her locker's `lights`, `own.lights`: experiment (g), the owner's V-g21), the game's
+  // snapshot serving none; `&lanterns=none|stern|top|nets` or the key y in turn sets them over
+  // the served (the turn: as served, none, stern, top, nets).
+  var LANTERN_WORDS = { none: null, stern: "stern lantern", top: "top lights", nets: "a lantern at her nets" };
+  var LANTERN_TURN = [undefined, null, "stern lantern", "top lights", "a lantern at her nets"];
+
+  /** Her lanterns' words: the override's (`glView.lanterns`, undefined for none), else her
+   *  served lights, else none. */
+  function herLanterns() {
+    if (glView.lanterns !== undefined) return glView.lanterns;
+    var own = pilotShips.data && pilotShips.data.own;
+    return own && own.lights && own.lights !== "none" ? own.lights : null;
+  }
 
   function sunOf(text) {
     var n = String(text || "").split(",").map(Number);
@@ -279,6 +289,10 @@
 
   /** The ships in sight asked of the server, one asking at a time. */
   function askShips() {
+    if (pilotShips.missing && !pilotShips.said && (glView.ships || glView.coast)) {
+      pilotShips.said = true;
+      note("The server serves no ships in sight (it was started without --pilot-ships): they are not drawn as themselves.");
+    }
     if (pilotShips.asking || pilotShips.missing) return;
     pilotShips.asking = true;
     var t0 = root.performance.now();
@@ -289,8 +303,9 @@
       .then(function (text) {
         pilotShips.asking = false;
         if (text === null) {
+          // said once the ships in sight or the coast are asked for; her lights alone, quietly
           pilotShips.missing = true;
-          note("The server serves no ships in sight (it was started without --pilot-ships): they are not drawn as themselves.");
+          askShips();
           return;
         }
         pilotShips.ms = root.performance.now() - t0;
@@ -298,6 +313,7 @@
         takeShips(JSON.parse(text));
         drawShip();
         startAction();
+        startCloth();
       })
       .catch(function () {
         pilotShips.asking = false;
@@ -372,25 +388,63 @@
     return out;
   }
 
+  /** A ship's flashes alive at `t` from her rounds `fs` (her graph `g`, her snapshot `sn`), in
+   *  her own axes, or, for a ship in sight `o`, taken into the followed ship's (her heel `heel`). */
+  function flashesFor(o, fs, g, sn, t, heel) {
+    if (!fs.length || !g) return [];
+    var charge = {};
+    (g.guns || []).forEach(function (gg) {
+      charge[gg.id] = gg.charge_lb;
+    });
+    return P.effects(g, sn, fs, t, {})
+      .figures.filter(function (f) {
+        return f.cls === "flash";
+      })
+      .map(function (f) {
+        var round = fs[Number(f.id.split(".")[1])];
+        var left = 1 - (t - round.tick) / P.constants.FLASH_S;
+        return { at: o ? root.ShipGL.intoHers(f.at, o, heel) : f.at, radius: f.radius, strength: left * left * ((charge[round.gun] || 6) / 6) };
+      });
+  }
+
+  /** A ship's rounds whose smoke may be alive, read once from each one's plume (`smokeIn`), in
+   *  her own axes, or, for a ship in sight `o`, taken into the followed ship's. */
+  function roundsFor(o, fs, g, sn, heel) {
+    var out = [];
+    if (!fs.length || !g) return out;
+    var wind = sn.wind || {};
+    var drift = P.windVector(wind.apparent_angle || 0).map(function (v) {
+      return v * (wind.apparent_speed || 0);
+    });
+    var charge = {};
+    (g.guns || []).forEach(function (gg) {
+      charge[gg.id] = gg.charge_lb;
+    });
+    fs.forEach(function (f) {
+      if (!f.smokeFrom) {
+        var plume = P.effects(g, sn, [f], f.tick + 1, {}).figures.filter(function (x) {
+          return x.cls === "plume";
+        })[0];
+        if (!plume) return;
+        var go = [plume.centre[0] - drift[0], plume.centre[1] - drift[1], plume.centre[2] - drift[2]];
+        var n = Math.sqrt(go[0] * go[0] + go[1] * go[1] + go[2] * go[2]) || 1;
+        var seed = 0;
+        ((o ? o.key : "") + String(f.gun)).split("").forEach(function (ch) {
+          seed = (seed * 31 + ch.charCodeAt(0)) % 9973;
+        });
+        f.smokeFrom = { muzzle: plume.origin, dir: [go[0] / n, go[1] / n, go[2] / n], scale: Math.pow((charge[f.gun] || 6) / 6, 1 / 3), seed: ((seed + f.tick * 7.31) % 1000) / 10 };
+      }
+      var k = f.smokeFrom;
+      out.push({ tick: f.tick, muzzle: o ? root.ShipGL.intoHers(k.muzzle, o, heel) : k.muzzle, dir: o ? root.ShipGL.intoHers(k.dir, o, heel, true) : k.dir, scale: k.scale, seed: k.seed });
+    });
+    return out;
+  }
+
   /** The ships in sight's flashes alive now, in her own axes (`ShipGL.intoHers`). */
   function othersFlashes(snap, others) {
     var t = gameNow(snap), out = [];
     others.forEach(function (o) {
-      var fs = pilotShips.firings[o.key] || [], g = pilotShips.graphs[o.key];
-      if (!fs.length) return;
-      var charge = {};
-      (g.guns || []).forEach(function (gg) {
-        charge[gg.id] = gg.charge_lb;
-      });
-      P.effects(g, o.served.snap, fs, t, {})
-        .figures.filter(function (f) {
-          return f.cls === "flash";
-        })
-        .forEach(function (f) {
-          var round = fs[Number(f.id.split(".")[1])];
-          var left = 1 - (t - round.tick) / P.constants.FLASH_S;
-          out.push({ at: root.ShipGL.intoHers(f.at, o, snap.ship.heel), radius: f.radius, strength: left * left * ((charge[round.gun] || 6) / 6) });
-        });
+      out = out.concat(flashesFor(o, pilotShips.firings[o.key] || [], pilotShips.graphs[o.key], o.served.snap, t, snap.ship.heel));
     });
     return out;
   }
@@ -400,33 +454,108 @@
   function othersRounds(snap, others) {
     var out = [];
     others.forEach(function (o) {
-      var fs = pilotShips.firings[o.key] || [], g = pilotShips.graphs[o.key], sn = o.served.snap;
-      if (!fs.length) return;
-      var wind = sn.wind || {};
-      var drift = P.windVector(wind.apparent_angle || 0).map(function (v) {
-        return v * (wind.apparent_speed || 0);
+      out = out.concat(roundsFor(o, pilotShips.firings[o.key] || [], pilotShips.graphs[o.key], o.served.snap, snap.ship.heel));
+    });
+    return out;
+  }
+
+  // The night signals (the pilot's branch only, experiment (g), the owner's V-g21): with the
+  // WebGL view, the signals of the night's book, the fog's and the private signal and its reply
+  // that she and each ship in sight have made and not hauled down, as the pilot's server serves
+  // them (`own.signals`, each ship's `signals`; the 2026-11-11 viewer ruling served no ship's
+  // signals but her own, and this serves the others' as V-g16 and V-g21 ask), drawn from their
+  // words (`ShipGL.nightShow`) on the game's clock from each one's breaking out: with the light,
+  // the lanterns in their figure, the rockets and the false fires; with the flashes, the guns'
+  // flashes; with the smoke, the guns' and the fires' smoke. A signal gun is the next of her lee
+  // side's guns, fore to aft (judgement: guns fired to leeward); a rocket and a false fire from
+  // her lee quarter.
+  var nightKept = {};
+
+  /** One ship's night signals at `t`: her lanterns, rockets' and fires' flashes, and the guns
+   *  fired, in her own axes (or, for a ship in sight `o`, the followed ship's); `alive` while
+   *  any of them is yet to come or still burning. */
+  function nightOfShip(o, signals, skeleton, g, sn, t, heel, out) {
+    if (!signals || !signals.length || !skeleton) return;
+    var drift = P.windVector((sn.wind || {}).apparent_angle || 0);
+    var side = drift[1] >= 0 ? 1 : -1;
+    var lee = ((g && g.guns) || [])
+      .filter(function (gg) {
+        return (gg.side === "starboard" ? 1 : gg.side === "larboard" || gg.side === "port" ? -1 : 0) === side;
+      })
+      .sort(function (a, b) {
+        return b.x_m - a.x_m;
       });
-      var charge = {};
-      (g.guns || []).forEach(function (gg) {
-        charge[gg.id] = gg.charge_lb;
-      });
-      fs.forEach(function (f) {
-        if (!f.smokeFrom) {
-          var plume = P.effects(g, sn, [f], f.tick + 1, {}).figures.filter(function (x) {
-            return x.cls === "plume";
-          })[0];
-          if (!plume) return;
-          var go = [plume.centre[0] - drift[0], plume.centre[1] - drift[1], plume.centre[2] - drift[2]];
-          var n = Math.sqrt(go[0] * go[0] + go[1] * go[1] + go[2] * go[2]) || 1;
-          var seed = 0;
-          (o.key + String(f.gun)).split("").forEach(function (ch) {
-            seed = (seed * 31 + ch.charCodeAt(0)) % 9973;
+    var into = function (p) {
+      return o ? root.ShipGL.intoHers(p, o, heel) : p;
+    };
+    signals.forEach(function (sig) {
+      // kept by the hoist's key, its breaking out and its words, as the server serves them
+      var id = [o ? o.key : "her", sig.key, sig.breaks_out, sig.shown].join("|");
+      var k = nightKept[id];
+      if (!k) {
+        var num = 0;
+        id.split("").forEach(function (ch) {
+          num = (num * 31 + ch.charCodeAt(0)) % 9973;
+        });
+        k = nightKept[id] = { show: root.ShipGL.nightShow(sig.shown), num: num, firings: {} };
+      }
+      k.seen = t;
+      var show = k.show, s = t - sig.breaks_out;
+      var last = Math.max.apply(null, [0].concat(show.guns, show.rockets.map(function (r) { return r + 5; }), show.fires.map(function (f) { return f.t + 60; })));
+      if (s < last + P.constants.PLUME_LIFE_S || show.every) out.alive = true;
+      out.unread = out.unread.concat(show.unread);
+      if (glView.light) {
+        root.ShipGL.signalLampsOf(skeleton, show, s).forEach(function (p) {
+          out.lamps.push(into(p));
+        });
+        root.ShipGL.signalFlashesOf(skeleton, show, s, side, k.num).forEach(function (f) {
+          out.flashes.push({ at: into(f.at), radius: f.radius, strength: f.strength, colour: f.colour, glowOnly: f.glowOnly });
+        });
+      }
+      if (glView.smoke) {
+        root.ShipGL.signalSmokeOf(skeleton, show, side, k.num).forEach(function (r) {
+          if (s - r.dt < 0 || s - r.dt > P.constants.PLUME_LIFE_S) return;
+          out.rounds.push({ tick: sig.breaks_out + r.dt, muzzle: into(r.muzzle), dir: o ? root.ShipGL.intoHers(r.dir, o, heel, true) : r.dir, scale: r.scale, seed: r.seed });
+        });
+      }
+      if ((glView.flash || glView.smoke) && lee.length && show.guns.length) {
+        // the guns of the signal, and of its repeats, whose flash or smoke may be alive now
+        var fired = [];
+        var from = show.every ? Math.max(0, Math.floor((s - P.constants.PLUME_LIFE_S - last) / show.every)) : 0;
+        var to = show.every ? Math.max(0, Math.floor(s / show.every)) : 0;
+        for (var rep = from; rep <= to; rep++) {
+          show.guns.forEach(function (gt, i) {
+            var at = rep * show.every + gt;
+            if (s < at || s - at > P.constants.PLUME_LIFE_S) return;
+            var fk = rep + ":" + i;
+            fired.push(k.firings[fk] || (k.firings[fk] = { gun: lee[(rep * show.guns.length + i) % lee.length].id, tick: sig.breaks_out + at }));
           });
-          f.smokeFrom = { muzzle: plume.origin, dir: [go[0] / n, go[1] / n, go[2] / n], scale: Math.pow((charge[f.gun] || 6) / 6, 1 / 3), seed: ((seed + f.tick * 7.31) % 1000) / 10 };
         }
-        var k = f.smokeFrom;
-        out.push({ tick: f.tick, muzzle: root.ShipGL.intoHers(k.muzzle, o, snap.ship.heel), dir: root.ShipGL.intoHers(k.dir, o, snap.ship.heel, true), scale: k.scale, seed: k.seed });
-      });
+        if (glView.flash) out.flashes = out.flashes.concat(flashesFor(o, fired, g, sn, t, heel));
+        if (glView.smoke) out.rounds = out.rounds.concat(roundsFor(o, fired, g, sn, heel));
+        out.guns += fired.length;
+      }
+    });
+  }
+
+  /** Her night signals and the ships in sight's, now: {lamps, flashes, rounds, guns, alive,
+   *  unread}, in her own axes. */
+  function nightIn(snap, skeleton, ships) {
+    var d = pilotShips.data, t = gameNow(snap);
+    var out = { lamps: [], flashes: [], rounds: [], guns: 0, alive: false, unread: [], signals: 0 };
+    if (!d) return out;
+    var own = (d.own && d.own.signals) || [];
+    out.signals += own.length;
+    nightOfShip(null, own, skeleton, state.ship, snap, t, snap.ship.heel, out);
+    (ships || []).forEach(function (o) {
+      var sigs = o.served && o.served.signals;
+      if (!sigs || !sigs.length) return;
+      out.signals += sigs.length;
+      nightOfShip(o, sigs, o.skeleton, pilotShips.graphs[o.key], o.served.snap, t, snap.ship.heel, out);
+    });
+    // what was kept of a signal no longer served let go
+    Object.keys(nightKept).forEach(function (id) {
+      if (nightKept[id].seen !== t) delete nightKept[id];
     });
     return out;
   }
@@ -508,13 +637,24 @@
       haze = hazeOf(snap);
     }
     var flashes = glView.flash ? flashesOf(snap) : null, smoke = glView.smoke ? smokeIn(snap) : null;
+    var rounds = [];
     if (ships && ships.length) {
       // the ships in sight's own flashes and smoke, with hers
       if (flashes) flashes = flashes.concat(othersFlashes(snap, ships));
-      var rounds = glView.smoke ? othersRounds(snap, ships) : [];
-      if (rounds.length) smoke = smoke ? { rounds: smoke.rounds.concat(rounds), t: smoke.t, drift: smoke.drift } : { rounds: rounds, t: gameNow(snap), drift: airDrift(snap) };
+      if (glView.smoke) rounds = othersRounds(snap, ships);
     }
-    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: eye, haze: haze, light: light, lanterns: glView.lanterns, coast: coast, orbit: orbit, wind: snap.wind ? snap.wind.mean_speed : 0, flashes: flashes, smoke: smoke, cloth: glView.cloth ? clothIn(snap) : null, shadow: glView.shadow, lightOthers: !!ships });
+    // the night signals, hers and the ships in sight's (experiment (g))
+    var tn = root.performance.now();
+    var night = glView.light || glView.flash || glView.smoke ? nightIn(snap, skeleton, ships) : null;
+    if (night) {
+      if (night.flashes.length) flashes = (flashes || []).concat(night.flashes);
+      rounds = rounds.concat(night.rounds);
+      night.ms = root.performance.now() - tn;
+    }
+    glView.night = night;
+    glView.nightAlive = !!(night && night.alive);
+    if (rounds.length) smoke = smoke ? { rounds: smoke.rounds.concat(rounds), t: smoke.t, drift: smoke.drift } : { rounds: rounds, t: gameNow(snap), drift: airDrift(snap) };
+    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: eye, haze: haze, light: light, lanterns: herLanterns(), signalLamps: night ? night.lamps : null, coast: coast, orbit: orbit, wind: snap.wind ? snap.wind.mean_speed : 0, flashes: flashes, smoke: smoke, cloth: glView.cloth ? clothIn(snap) : null, shadow: glView.shadow, lightOthers: !!ships });
     if (!made) {
       if (!glView.said) note("This browser gives no WebGL2; the ship is drawn as before.");
       glView.said = true;
@@ -522,6 +662,7 @@
       return false;
     }
     glView.snap = outs ? null : snap;
+    glView.clothAt = gameNow(snap); // the game's clock as drawn: a frame draws again only as it moves
     glView.skeleton = outs ? null : skeleton;
     glView.mesh = outs ? null : made.mesh;
     glView.meshCloth = glView.cloth;
@@ -632,18 +773,19 @@
     return { t: t, wall: performance.now() / 1000, angle: wind.apparent_angle || 0, speed: wind.apparent_speed || 0 };
   }
 
-  /** A frame of the cloth, while it is on, the game's clock has moved since the last, and
-   *  nothing of the action is drawing her. */
+  /** A frame of the cloth, or of the night signals while one of them is yet to come or still
+   *  burning (experiment (g)), while the game's clock has moved since the last and nothing of
+   *  the action is drawing her. */
   function clothFrame() {
     glView.clothRaf = null;
-    if (!glView.on || !glView.cloth) return;
+    if (!glView.on || !(glView.cloth || glView.nightAlive)) return;
     var snap = state.snapshot;
     if (state.action.raf === null && snap && gameNow(snap) !== glView.clothAt) drawShip();
     glView.clothRaf = requestAnimationFrame(clothFrame);
   }
 
   function startCloth() {
-    if (glView.clothRaf === null && glView.on && glView.cloth && typeof requestAnimationFrame === "function") {
+    if (glView.clothRaf === null && glView.on && (glView.cloth || glView.nightAlive) && typeof requestAnimationFrame === "function") {
       glView.clothRaf = requestAnimationFrame(clothFrame);
     }
   }
@@ -778,7 +920,7 @@
     seaMap.draw(snap);
     drawShip();
     startAction();
-    if (glView.on && (glView.ships || glView.coast)) askShips(); // the pilot's (e), V-g17
+    if (glView.on && (glView.ships || glView.coast || glView.light)) askShips(); // the pilot's (e), V-g17, (g)
     updateDriverButtons();
   }
 
@@ -1336,7 +1478,7 @@
     glView.sketch = sketchOf(params.get("sketch"));
     glView.light = params.get("light") === "1";
     glView.sun = sunOf(params.get("sun"));
-    glView.lanterns = LANTERN_WORDS[params.get("lanterns")] || null;
+    glView.lanterns = params.has("lanterns") ? LANTERN_WORDS[params.get("lanterns")] || null : undefined;
     glView.scene = params.get("scene") === "1";
     glView.coast = params.get("coast") === "1";
     glView.orbit = params.get("orbit") === "1" || params.get("orbit") === "world";
@@ -1517,10 +1659,11 @@
         else if (ev.key === "c") glView.coast = !glView.coast;
         else if (ev.key === "e") glView.ships = !glView.ships;
         else glView.lanterns = LANTERN_TURN[(LANTERN_TURN.indexOf(glView.lanterns) + 1) % LANTERN_TURN.length];
-        // the ships in sight and the coast asked of the server after any switch (V-g24: the
-        // asking had been put between the switches and the lanterns' turn, which then went
-        // with any other key while both were off, and never with y while either was on)
-        if (glView.on && (glView.ships || glView.coast)) askShips();
+        // the ships in sight, the coast and her lights asked of the server after any switch
+        // (V-g24: the asking had been put between the switches and the lanterns' turn, which
+        // then went with any other key while both were off, and never with y while either was
+        // on)
+        if (glView.on && (glView.ships || glView.coast || glView.light)) askShips();
         drawShip();
         startCloth();
         return;

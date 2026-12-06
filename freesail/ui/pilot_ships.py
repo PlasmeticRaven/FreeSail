@@ -14,9 +14,17 @@ represented"):
   radians) and her heel; her lights (her locker's `lights`); and `snap`, what of her the deck can
   see, in the shape of the game's own snapshot (`queries.snapshot`), for the page's skeleton:
   her sails set and their yards braced, her lines, her guns and the rounds they have fired, her
-  shot holes, her colours and the signals she flies, and the apparent wind at her. And the
-  coast's true place from her: the metres north and east from her to the middle of the pilot's
-  piece of coast (`client/coast-cartagena.json`'s box), where it is within `COAST_REACH_M`.
+  shot holes, her colours and the signals she flies, and the apparent wind at her; and her night
+  signals (`signals`: below). And the coast's true place from her: the metres north and east from
+  her to the middle of the pilot's piece of coast (`client/coast-cartagena.json`'s box), where it
+  is within `COAST_REACH_M`. And the followed ship's own lights and night signals (`own`,
+  experiment (g), the owner's V-g21), which the game's snapshot leaves out.
+- A ship's night signals: each signal of the night's book, the fog's, and the private signal and
+  its reply, that she has made and not hauled down, with the words of what is shown or fired
+  (`Entry.show`, `Entry.fire`, the private table's), its book, its meaning, when it was made and
+  when it breaks out (`signals`); the page draws what the words show, on the game's clock. The
+  viewer's ruling of 2026-11-11 served no ship's signals but the followed ship's own; this serves
+  the others' too, as V-g16 and V-g21 ask, on the pilot's branch alone.
 - `GET /api/pilot/ships/{id}/graph`: her drawing (`queries.ship_graph`), once.
 
 What the page is served of her:
@@ -113,6 +121,50 @@ def _locker(vessel: Any) -> Any:
             flag=str(getattr(vessel, "flag", "") or ""),
         )
     )
+
+
+# the books whose signals are shown by lights, fires, rockets or guns (`Hoist.shown`)
+NIGHT_BOOKS = ("night", "fog", "private", "reply")
+
+
+def night_signals(locker: Any) -> list[dict[str, Any]]:
+    """A locker's night signals made and not hauled down (`Locker.flying`), each with the words
+    of what is shown or fired, its book and meaning, when it was made and when it breaks out;
+    a private signal or its reply only when shown by lights or fire (by day it is flags, served
+    as flags). The locker is read, never made; one bent on and never run up is left out."""
+    from freesail.world.signals import NOT_YET
+
+    out: list[dict[str, Any]] = []
+    for h in getattr(locker, "flying", None) or ():
+        if h.book not in NIGHT_BOOKS or not h.shown or h.down is not None:
+            continue
+        if h.breaks_out >= NOT_YET:
+            continue
+        low = h.shown.lower()
+        if h.book in ("private", "reply") and "light" not in low and "false fire" not in low:
+            continue
+        out.append(
+            {
+                "key": h.key,
+                "book": h.book,
+                "shown": h.shown,
+                "meaning": h.meaning,
+                "since": h.since,
+                "breaks_out": h.breaks_out,
+            }
+        )
+    return out
+
+
+def own_lights(world: Any) -> dict[str, Any]:
+    """The followed ship's own lights and night signals, from her locker as it stands (never
+    made: a ship that has never had one shows none)."""
+    extra = getattr(getattr(world, "ship", None), "extra", None)
+    locker = extra.get("signals") if isinstance(extra, dict) else None
+    return {
+        "lights": str(getattr(locker, "lights", "none") or "none"),
+        "signals": night_signals(locker),
+    }
 
 
 def _sails(ship: Ship, state_of: Any) -> list[dict[str, Any]]:
@@ -243,6 +295,7 @@ def ships_in_sight(world: Any, far: FarCopies) -> dict[str, Any]:
     """`GET /api/pilot/ships`: each sail in sight and the coast's place, from her truth."""
     own_pos = getattr(world, "position", None)
     out: dict[str, Any] = {"tick": world.clock.tick, "ships": [], "coast": None}
+    out["own"] = own_lights(world)
     if own_pos is None:
         return out  # on the plane: no sphere to place them on
     own_heading = _heading_rad(world)
@@ -270,6 +323,7 @@ def ships_in_sight(world: Any, far: FarCopies) -> dict[str, Any]:
                 "heading": snap["ship"]["heading"] - own_heading,
                 "heel": snap["ship"]["heel"],
                 "lights": str(getattr(_locker(vessel), "lights", "none") or "none"),
+                "signals": night_signals(getattr(vessel, "signals", None)),
                 "snap": snap,
             }
         )
