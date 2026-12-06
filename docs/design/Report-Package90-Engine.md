@@ -5266,7 +5266,7 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
      - **What she does:** the frigate close-hauled on the larboard tack at 25, the wind from 315, `give chase` to a brig on 152.
        - Before T-w: worn round, braced for the new tack, 6.09 knots on 152.
        - Since: given to the helm, "steer SSE (152°)". She comes round with her yards braced for the larboard tack, the wind now on her starboard quarter, and makes 3.19 knots, never worn. That is the audit of m5c-c's C2, the defect the test was written for.
-     - **The cause:** T-w set the wake she turns through at her sails' wind's wake, as she lies now. Close-hauled at speed her sails' wind is 52.5° on her bow, two points forward of the mean wind, so its wake lay at 152.5, past the course.
+     - **The cause:** T-w set the wake she turns through at her sails' wind's wake, as she lies now. Close-hauled at speed her sails' wind is 52.5° on her bow, 17.5° (about a point and a half) forward of the mean wind's 70°, so its wake lay at 152.5, past the course.
        - But her sails' wind swings aft as she bears away, and is astern where the mean wind is. The wake she turns through is the mean wind's (135).
        - T-w's own scenes were all near dead before the wind, so none started close-hauled.
      - **The mend at its cause** (`orders/navigation.py`, `_crosses`, named for me):
@@ -5318,3 +5318,50 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
   - the settee's pin;
   - the list's diff;
   - the T-w mend's truth and the chase.
+
+## The two slow failures on `fb820b57`: the frigate's truth is cured; the merchant's trial is T-w3 working as ruled, measured, and needs one file named (2026-12-06, 01:31 UTC)
+- **Truth 7-499** (the frigate aground at tick 5,033): **it does not persist.**
+  - It is literal T-w: it passes on `55d42c0c`, fails on `c477f93b` and `b958fa91`, and passes on `fb820b57`. The mend cured it.
+- **The merchant's trial persists.** That is `tests/test_captain_trials.py:453`, `test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind`. **Its cause is T-w3 working as ruled, not a fault.**
+  - **Where it fails:** it passes on `ca986624` and `55d42c0c`, and fails on `c477f93b`, `87930c98`, `20afc0a5`, `7a72618f` and `fb820b57`.
+    - On `fb820b57` with T-w taken out (her sails' wind made the mean wind) it passes.
+    - So the cause is neither the trim on the bad hand nor the boat's B-4/B-8.
+  - **The one judgement moved:** over the twenty hours, T-w changes the answer of `_crosses` twice, both at 52,440 s and both for the French brig-sloop (hull `brig.yaml`), not the schooner.
+    - Her captain gives up the chase there and shapes a course for his own mark: WSW (245°), then 215°.
+    - She is running: her head 103.1°, the mean wind from 282.7° (its wake 102.7°, 0.45° from her head), her sails' wind from 289.4° (its wake 109.4°).
+    - Her head lies between the two wakes, which is T-w3's case. Her sails feel the wind on her larboard quarter, and the course lies on the starboard tack.
+    - **Before T-w:** she is given to the helm, "Braced up for the larboard tack", and comes to "full and by, the wind 65° on the larboard bow". She stands NW, about 100° from her course.
+      - That is the defect T-w was ruled for: a turn through the wake left to the helm, her yards braced for the old tack.
+    - **On `fb820b57`:** she secures her guns, wears at 52,591, and stands by the wind on the starboard tack, SW by S. That is the better board for WSW.
+  - **That judgement is the whole move.**
+    - On `fb820b57`, with the mean wind's answer given at 52,440 alone and T-w kept at every other judgement, the trial gives every old figure: the states, 1,336 lines, digest `b7f431f01cc7c4dc`.
+    - Nothing else in my part moves this trial.
+  - **What the schooner does after:**
+    - Her lookout has the brig standing SW by S, not NW, from 53,040. Her course for hauling off moves from then on: at 56,040 she steers E by N (79°) for ESE (107°).
+    - She loses sight of the brig at 57,840, as before, 61 miles from her leg's end for 59.
+    - Her course for Falmouth is W by S, and she now wears before she heaves to for her cast of the deep-sea lead: she wore at 58,131, and the lead goes at 58,320 for 58,020.
+    - So she is beating at 60,240 for 59,940: the 300 s of the wear.
+  - **Old beside new, measured.** Seed 7, twenty hours; by a scratch script that wraps `_crosses`, and the trial as the test runs it.
+
+    | | before T-w (`55d42c0c`, the pins) | `fb820b57` |
+    |---|---|---|
+    | states | (300, on passage), (14640, evading), (57840, on passage), (59940, beating) | the same, but beating at **60240** |
+    | lines | 1336 | **1347** |
+    | digest | `b7f431f01cc7c4dc` | **`b671f1c835ad9076`** |
+    | hauled off (72), anchored (none), waits (0), fired into (0), aground (0), struck (no), state at the end (beating) | as listed | the same |
+    | her last course laid | 70,740 s: W by N, 48 miles | 71,040 s: W, 49 miles |
+
+  - **It needs `tests/test_captain_trials.py` named**, for three pins of this test alone, old beside new, with the account in `docs/dev/TuningNotes.md`:
+    1. `TRIAL_TRADE_STRANGER_STATES`'s fourth row: 59940 → 60240.
+    2. `TRIAL_TRADE_STRANGER_LINES`: 1336 → 1347.
+    3. `TRIAL_TRADE_STRANGER_DIGEST`: `b7f431f01cc7c4dc` → `b671f1c835ad9076`.
+  - **Will you name it?** I have not touched it. I would make the change after the tiers, so that the head does not move while they run.
+- **The tiers on `fb820b57`, so far, with Node:**
+  - fast shard 0: 5,728 passed, 1 xfailed (the base's, `test_agents`, decision 60), 35 groups whole, 0 split, 50:33.
+  - fast shard 1: 4,589 passed, 35 whole, 0 split, 50:43.
+  - The fast total of 10,318 is 10,315 on `473db0bb` plus my three new truths.
+  - `--slow -m every_hull`: 1,379 passed, 2 whole, 0 split, 11:43.
+  - The slow rest's shard 0 has run since 00:41:58; then shards 1 and 2, then pace.
+- **A correction, from the second reader:** my 22:17 section said that close-hauled her sails' wind lay "two points forward of the mean wind".
+  - It is 17.5° (52.5° on her bow against the mean wind's 70°), about a point and a half. I have corrected that line.
+  - The same words are in `docs/dev/TuningNotes.md` and in the truth's docstring in `tests/test_lateen_whole.py`. I will correct them with my next change to those files, not while the tiers run.
