@@ -1946,3 +1946,94 @@ whole tiers are run on the combined pilot. No test was added, skipped, xfailed o
      on 1 June, 50° N, is a grey dawn with the sun just under the horizon.
    - Then y for her lanterns, and u to compare.
    - `&sun=200,-15&lanterns=stern` is a night with her stern lantern lit.
+
+## 2026-12-06: the pilot's second experiment, the ships in sight, at c106e49
+
+On `claude/pkg-90-webgl-pilot` alone, never merged. Behind its own switch, with the WebGL view on:
+`&scene=1`, or the key k. Off by default.
+
+### What it draws
+
+**Each sail in sight, as the snapshot serves her (`strangers`), and from nothing more:**
+- **At her bearing.** The lookout gives a sail's bearing as taken (package 37j: she is no mark).
+- **At the lookout's estimate of her distance,** never her position: the game serves the page
+  none, by design (package 36: "never her position").
+- **Turned to the course made out of her,** where the lookout's words give its point ("standing
+  to the north-westward (NW by W)"). Until her course is made out, she shows her beam.
+- **Unheeled:** her heel is not served.
+- **Drawn as herself,** a stand-in: the game serves the page no other ship's drawing. A cutter is
+  drawn as the frigate, and is said to be one.
+- At most four sails.
+
+**The view.**
+- It is in perspective, from 400 m beyond her middle, so that a far ship is small. The eye is at
+  the water's height: every ship stands on the one horizon.
+- The sea is drawn across the whole view, where the SVG's sea band ends at her own box.
+- **The air's haze.** Whatever lies beyond her middle is hazed toward the sky by the visibility
+  the snapshot serves (`weather.visibility_miles`). The haze leaves 2% of a thing's contrast at
+  that distance, as a seaman's "visible" means. Where no visibility is served, 10 miles is used
+  (judgement).
+
+### What a real scene needs: steps for the lead
+
+1. **The engine to serve each sail in sight:**
+   - her drawing's graph once, as `/api/ship` serves her own;
+   - at each snapshot, her heading, heel and sails.
+2. **A ruling on her distance.** Today the page has the lookout's estimate, as the captain has.
+   Drawing her there keeps the game's rule that the page is told no truth the deck does not know.
+   It also draws her where the deck judges her, not where she is.
+3. **A level of detail with the distance:** no lines or guns beyond a few cables.
+4. **Her own lanterns by night,** with the light experiment, once her lights are served.
+
+### The model's picture
+
+**Unchanged.** The picture's path draws her alone.
+
+### Speed
+
+**How it was measured.** The measures' setting: the three-decker in light airs, 960 by 600, in
+headless Chromium, whose WebGL2 is software (ANGLE on SwiftShader, on the CPU). Measured once for
+all three experiments, on the code with all three in it: every switch off, and each switch alone,
+in one run. Five rounds, interleaved; the medians of the rounds' medians, in milliseconds. The
+whole table is in the combined pilot's section.
+- **A turn, script and pixels:** the view turned and drawn, then one pixel read back, which makes
+  the browser finish the picture. In software, that is where these experiments cost.
+- **Frames come in slots** of 16.7 ms here: 60 frames a second, or 30, or 20. The WebGL view with
+  every switch off turns at 60, at the slot's edge: one frame in twenty already takes two.
+- **No graphics card was measured.** There is none here. On one, the pixels' work runs in
+  parallel, and these costs would be far smaller; how much smaller is not measured.
+
+| | Switches off | The ships in sight |
+|---|---|---|
+| **A new snapshot,** script (its mesh, its upload) | 23.1 (14.7, 2.5) | 22.7 (15.7, 3.7) |
+| **A turn of the view,** script | 1.5 | 2.7 |
+| **A turn, script and pixels** | 16.7 | 29.6 |
+| **Frames turning,** between: median / 95th | 16.7 / 33.4 | 33.3 / 50.0 |
+
+Four stand-ins, at 1.5 to 4.5 km.
+
+- **A snapshot costs no more script,** within this run's noise. Each stand-in is her own mesh,
+  drawn again at its own place and turn: nothing more is built or uploaded on the page. A sail
+  served with her own drawing would need her own mesh, once, and again when her sails change.
+- **A turn costs 1.2 ms of script,** five ships drawn where one was, **and 13 ms of pixels:** the
+  four ships, the sea across the whole view, and the haze worked in every pixel. That takes the
+  turning here from 60 frames a second to 30.
+- **Far ships are small,** and their pixels few; at a few cables their pixels would cost as hers
+  do. A level of detail with the distance would cut the script.
+
+### The tests
+
+On c106e49: the tests that read the client or drive its browser, ten files (the server, the
+harbour, the browser's probe, the downloads, the map view, the pictures, the flags' drawings, the
+known truths, the director and the agents' API), 860 passed, none failed or skipped (21 min). The
+whole tiers are run on the combined pilot. No test was added, skipped, xfailed or loosened.
+
+### Poses, for the coordinating session
+
+1. **The encounter at its start** (`--scenario data/scenarios/encounter.yaml`), with
+   `?view=webgl&scene=1&facing=180`. The view is from right astern of the Amazon, looking ahead.
+   - The cutter Renard is right ahead. The lookout makes her "two miles", and the page draws her
+     at 4,416 m, small on the horizon and faded by the haze.
+   - The brig Two Brothers, on the larboard bow, lies past the view's edge, as the perspective
+     puts her. The key [ turns the view to bring her in.
+2. **The same with `&light=1`:** the June forenoon's sun on both.
