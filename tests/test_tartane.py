@@ -1220,11 +1220,15 @@ def test_clearing_for_action_gives_no_time_to_her_boat_towing_astern(tmp_path):
     one boat towing astern, clearing for action has no boat to secure and the boats' share of
     her clearing time is none: a copy of her file that starts her in tow (`towed: true`, which a
     file may still say, the owner's B-1) is clear 282 s after the order and at quarters at 387 s.
-    Her file as committed starts her aboard (B-1): at 4 kn clearing leaves her on the booms,
-    too much way to hoist her out, clear at 351 s and at quarters at 456 s. Its line says where
-    the boat is and never that she was got out. Moved, old beside new: old, her file towed her
-    (282 and 387 s) and the copy had her on deck ("The boat griped fast on the booms; the ship is
-    clear", 351 and 456 s)."""
+    Her file as committed starts her aboard (B-1). Started at 4 kn with no sail set, she has
+    lost her way and makes 0.64 kn sternway when her boats' share comes, so clearing leaves her
+    boat on the booms, "the ship making sternway" (the owner's B-8: no hoist out with sternway):
+    clear at 351 s and at quarters at 456 s. Its line says where the boat is and never that she
+    was got out. Moved, old beside new: old, her file towed her (282 and 387 s) and the copy had
+    her on deck ("The boat griped fast on the booms; the ship is clear", 351 and 456 s). Old
+    words of this docstring, mended at the reader's word on 9135d066: "at 4 kn clearing leaves
+    her on the booms, too much way to hoist her out", which is B-4's line, not the one
+    asserted."""
     from tests.test_known_truths import make
 
     doc = (ROOT / HER).read_text(encoding="utf-8")

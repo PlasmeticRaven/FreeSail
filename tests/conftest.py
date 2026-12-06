@@ -22,9 +22,10 @@ module-scoped fixture of its own module is put in an `xdist_group` named for the
 `pyproject.toml`'s `addopts`) sends each group whole to one worker: each fixture is built
 once a run and every other test still spreads, one at a time.
 
-A test renamed or a new long test is not caught by the node ids: re-measure with
-`python -m pytest -n 4 --slow --durations=0` and bring `SLOW_TESTS` up to date when the
-fast tier grows slow.
+A name in these lists that no test bears any more, a test renamed or gone, is caught by
+`tests/test_conftest_lists.py`, which reads each against its file. A new long test is not
+caught by the node ids: re-measure with `python -m pytest -n 4 --slow --durations=0` and
+bring `SLOW_TESTS` up to date when the fast tier grows slow.
 
 **The shards and the order** (package 128, step 2). The groups are made first, and a
 shard (`FREESAIL_SHARD=i/n`, the cloud's runs) takes whole groups: the units (a group, or
@@ -837,9 +838,8 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_before_without",
         "test_bill_marines_and_flag.py::test_a_fit_gives_its_own_marines_only_where_ruled_and"
         "_pickles_as_before_without",
-        "test_boat_towed.py::test_a_committed_file_is_given_her_boats_drag_only_where_it_tows_her",
-        "test_boat_towed.py::test_a_committed_file_is_served_a_towed_boat_only_where_it_tows_and"
-        "_no_lateen_shifting",
+        "test_boat_towed.py::test_no_committed_file_is_served_a_towed_boat_or_a_lateen_shifting",
+        "test_boat_towed.py::test_no_committed_file_tows_a_boat_so_no_ship_is_given_her_drag",
         "test_check_viewer_guns.py::test_every_ship_file_passes_the_checker",
         "test_check_viewer_guns.py::test_the_checker_runs_clean_over_the_tree",
         "test_diana.py::test_no_committed_ships_reading_holds_a_doubled_article",
@@ -936,7 +936,6 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_view_geometry.py::test_a_brace_leads_aft_to_the_next_mast_and_never_to_its_own",
         "test_view_geometry.py::test_a_brace_leads_aft_to_the_next_mast_with_every_sail_set"
         "_royals_and_all",
-        "test_view_geometry.py::test_a_committed_file_serves_a_towed_boat_only_where_it_tows_her",
         "test_view_geometry.py::test_a_deck_is_drawn_only_where_its_top_is_seen",
         "test_view_geometry.py::test_a_face_seen_from_inside_goes_first_among_the_hull",
         "test_view_geometry.py::test_a_graph_with_no_profile_draws_its_lens_with_no_nan",
@@ -961,6 +960,7 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_view_geometry.py::test_every_port_is_named_by_its_deck_as_the_log_names_it",
         "test_view_geometry.py::test_her_headsails_sheets_lead_to_her_drawn_side_abaft_the_fore"
         "_mast",
+        "test_view_geometry.py::test_no_committed_file_tows_a_boat_so_none_is_drawn",
         "test_view_geometry.py::test_no_set_sail_of_any_file_bellies_an_edge_past_its_own_length",
         "test_view_geometry.py::test_no_side_figure_stands_forward_of_the_head_rule_above_the"
         "_water",
