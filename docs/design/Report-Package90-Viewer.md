@@ -4593,7 +4593,7 @@ by default. A model captain could ask:
 | `facing` | As now: where the eye stands, from her bow | None | As now |
 | `height` | The eye's height: the orbit's tilt, from the water near her rail to looking down on her trucks, in degrees or words ("low", "from aloft") | The orbit's view draws its own sky and sea: about twice the fixed view's frame in the live view (20 to 24 ms against 11 to 14). Estimated from the live frames, not measured in the picture. | The player can orbit freely in the pilot; the model would get the same eye, one still at a time |
 | `zoom` | Nearer to read her rig, farther to see the ships about her, within the orbit's limits | None in pixels; the shadow map's reach | As the player's wheel |
-| `light` | The light by the hour, on or off | Not measured here | **Off at night shows her as by day,** which no eye on deck sees. I'd rule the light always on in the model's picture, the truth of what is seen. The player's switch (the key u) is a viewer's comfort for the real build to reconsider. |
+| `light` | The light by the hour, on or off; the true hour by default | Not measured here | **Amended after the owner's V-g33** ("Model may switch it off"): the model's picture takes a `light` choice as the player's key u does, one still at a time, and the true hour stays the default. My proposal had been the light always on, because off at night shows her as by day, which no eye on deck sees. |
 | `coast`, `ships` | Shown or not | Less, never more: their meshes and one asking of the server (5 to 30 ms) | Off only takes away; a model might want her own rig clear of them |
 
 - **The parity rule:** the player and a model are at parity for the roles on ships, and every
@@ -4645,8 +4645,12 @@ by default. A model captain could ask:
   the picture draw a broadside from the state alone, on any page. This is combat's, the lead's.
 - **The picture's own record** of what it drew goes back with the tool's words, so a model knows
   what was there to see, and a night test reads it.
-- **The tool call's arguments as proposed,** with the light ruled always on.
-- **The night eye:** the moon and the starlight from the almanac.
+- **The tool call's arguments as proposed,** with the light a choice as the key u is and the
+  true hour the default (amended after the owner's V-g33).
+- **The night eye:** the moon and the starlight from the almanac, so that her hull and spars
+  stand grey against the night sky, in the live view and the model's picture alike (ruled for
+  the real build by the owner's V-g32; the pilot's look and the picture tests' floor stay as
+  they are, and the night test of the picture's record is still the lead's to rule).
 - **A page always open to paint:** the picture still needs an open page. The lead's design (one
   painter, the player's page) stands. A hidden browser kept by the server for the models' stations
   is the grander step, for the lead to weigh.
@@ -4725,3 +4729,299 @@ down further, for effect."
   - `?view=webgl&light=1&flash=1&smoke=1&ships=1&orbit=1&facing=250`;
   - after five minutes, the order `make the signal to reef the topsails`, held at seconds 3, 4,
     5 and 6 after it breaks out (66 s after the order).
+
+## 2026-12-06: experiment (h), the sea state and the ship in the seaway (V-g27), the roll's coherence for the guns (V-g29), and the owner's rulings V-g32 and V-g33, at bbd7208
+
+On the pilot's branch alone, never merged. Built as a proof of concept, as the owner asked
+(V-g30): each stage shown live and measured, the first stage proved well, the rest proved where
+it was small and described where it was large. The grander design is under "For the real
+build" below. Nothing under `freesail/physics/` changed: the view reads what the engine serves.
+
+**What it does.** `&sea=1`, or the key v, with the WebGL view and the pilot's server:
+- **The sea served.** The pilot's server serves the sea about her and her motion (`own.sea`),
+  which the game's snapshot gives only as words and two angles:
+  - the wind sea's and the swell's heights, bearings and periods (`world/sea.py`);
+  - her roll, pitch and heave as `physics/motion.py` keeps them, her natural roll period and her
+    waterline length (`Particulars`);
+  - the battery's order to fire on the roll (`roll_doctrine`: "up", "down" or none);
+  - the game's seed;
+  - her run from where the game began and her way over the ground, read only to keep the drawn
+    waves fixed in the water as she sails through them.
+  - Each ship in sight also gains her natural roll period and length.
+- **Stage 1, the waves** (proved): the served sea's waves run on the orbit's sea to the horizon.
+- **Stage 2, her motion** (proved for the roll and the heave; the pitch described): she rolls and
+  heaves on those waves by her own response, her heavier rolls the engine's. The ships in sight
+  ride the same water at their places, by their own roll periods.
+- **Stage 3, the details** (the whitecaps and the waterline proved; the spray and the wake
+  described): whitecaps on the crests by the wind's force; the water's own depth written, so a
+  crest hides her hull below it.
+- **V-g29, the roll for the guns** (proved and measured): while the order to fire on the down
+  (or up) roll is in force, each of her rounds' flash, smoke and recoil is drawn at her next
+  roll of that name on its side, its ripple about it.
+- **The model's picture** (`&picture=pilot`, experiment (f)) draws her roll and the ships in
+  sight's at its tick, whatever the page's switches.
+- **On the game's clock:** the sea and the ships' motion move as the clock runs and stand still
+  while it is held, as the flashes, the smoke and the cloth do.
+
+**The choice: a sum of regular waves, in closed form of the clock, in the orbit's sea shader.**
+- **What it is:**
+  - The wind sea is ten waves, in bins from 0.75 to 2.5 times its peak frequency, their heights
+    by Pierson and Moskowitz's spectrum about the served period, their bearings spread 35° either
+    side of the wind's.
+  - The swell is four waves, narrow about its own period (0.88 to 1.15) and bearing (8°).
+  - The heights are set so that each train's drawn significant height (four times the root of
+    its variance) is the served one. The bearings within the spread and the phases are numbers of
+    the game's seed.
+  - A swell within five points of the wind sea is the same water, as the engine counts it: the
+    greater of the two is drawn alone.
+  - Each pixel's ray meets the flat water, then takes two steps toward the waves' height (the
+    heights alone), and the water's normal and its whitecaps are taken there from the whole sum.
+  - A wave shorter than a few of a pixel's footprint is let go where it lies, so the far sea does
+    not shimmer.
+- **Why this one:**
+  - **It is a function of the state and the clock alone.** The same seed, served sea and tick
+    draw the same water in any frame and in the model's picture: (f)'s determinism holds with
+    nothing kept between frames.
+  - **Gerstner sums in the vertex shader** would need a mesh of the sea out to the horizon, where
+    the orbit's sea is one full-screen ray-cast plane today. Their trochoid's sharper crests are
+    the look's gain, for the real build.
+  - **An FFT ocean** needs float render targets and several passes a frame. It is the real
+    build's answer to the cost (below), and too much for a proof.
+  - **Pre-baked looping textures per sea state:** the served sea moves continuously (its heights,
+    periods and bearings change through the hour), so the bake would want many states or a blend
+    between them, and a loop's seam in time.
+- **The cost:** see "The cost of each stage".
+
+**Stage 2: her response.**
+- **Her table:** for each drawn wave, worked once for the served waves when the seaway is made
+  (fourteen rows, 0.1 ms), not baked over every period and heading. The numbers are the same.
+  - **Her roll:** the wave's slope across her (by its bearing from her heading) through her
+    natural roll as a driven oscillator. Her roll period is served, worked as `physics/motion.py`
+    works it (2πk/√(gGM), k = 0.4 of her beam); her damping is the engine's (`ROLL_DAMPING`,
+    0.2); the frequency is the one she meets the wave at, by her speed through the water.
+  - **Her heave:** the water's height under her middle, each wave by the share of her length it
+    spans (the engine's `PITCH_WAVE_LENGTHS`).
+- **Scaled to the engine:** her drawn roll's significant swing times `MOTION_GAIN` (1.27) is the
+  served `roll_deg`, so the heaviest tenth of her drawn swings is the engine's "heavier rolls of
+  the watch"; her heave likewise.
+- **The phase:** each wave's phase at her middle is taken from her run from where the game began,
+  carried on between askings at her way over the ground.
+- **Measured over an hour of game time** in the pose at tick 498 (the served roll 8.6°, heave
+  1.24 m, pitch 2.9°):
+
+| | Served | Drawn |
+|---|---|---|
+| Her heavier rolls (the heaviest tenth of her swings) | 8.6° | 8.3° (her largest 10.9°) |
+| Her roll's spread (σ) | | 3.39°; 2.54σ, the heaviest tenth of a Rayleigh train, is 8.61° |
+| Her heave | 1.24 m | σ 0.49 m; 1.27 × 2σ is 1.24 m |
+| The French brig-sloop's heavier rolls (her period 7.08 s, 1.9 km off) | none served | 9.9° |
+| The merchant brig's (7.08 s, 1.7 km off) | none served | 9.4° |
+
+  - **The heaviest tenth falls 4% short of the served** because the shorter sea's small
+    wavering about level counts as swings: 104 of 1,009 swings in the hour were under 1°.
+- **Her pitch is not drawn.** The shaders place every ship by her heel alone, about one axis.
+  Pitch is a second axis through every program, the view's bounds, the shadows and the ships in
+  sight's placing: for the real build. Her served pitch was 2.9°.
+- **The fixed view draws her roll, not her heave.** Its sea is a flat band with no water at her
+  side. A heave drawn there lifted her clear of the band in the model's picture, her keel shown
+  above the sea: mended by drawing the heave (hers and the ships in sight's) only where the water
+  is drawn, in the orbit.
+- **Her boat in tow** is drawn as part of her (experiment V3's painter), so she carries it as she
+  rolls. Its own response at its place on the painter is for the real build. No boat was in tow
+  in this pose.
+- **The ships in sight** are scaled by her own ratio of the engine's roll to the drawn: the
+  engine serves no motion for them. Their snapshots serve no speed through the water, so they
+  meet the waves as if lying still.
+
+**Stage 3: the details.**
+- **The whitecaps** (proved): on the crests above 0.55 of the drawn sea's highest, from 5.5 m/s
+  of wind (a moderate breeze's) to full at 14. In the pose's 16 knots (8.2 m/s) they are a
+  quarter on.
+- **The waterline** (proved): the orbit's sea writes its own depth, so the water's surface hides
+  her hull below it as she rolls and heaves. On a roll to windward her bilge comes out of the
+  water on the near side, as it should.
+- **The bow spray and the wake** (described, under the real build).
+
+**What was seen.** In the pose below, the clock stepped:
+- **In the orbit, from the starboard beam:** at tick 420 her roll was +3.3° (her starboard side
+  down, toward the eye) and her deck showed. At 423 it was -8.7°, and her side and her bilge stood
+  out of the water. Her masts swung between the frames.
+- **The waves:** the two trains crossing, the long swell under the short sea; at a distance they
+  read as a fine texture, and the far sea is calm, the short waves let go there.
+- **A 2.2 m sea's slopes are gentle** (the swell's about 3°, the wind sea's about 7°). From a
+  high eye the waves read as texture more than as hills. A low eye near her shows them better.
+  The trochoid's sharper crests (Gerstner) would help here in the real build.
+
+**V-g29: her rounds on the roll.**
+- **Built:**
+  - **The named roll:** her side passing level going down (or up), in a swing that goes on to at
+    least 0.3 of her significant roll. The short sea's wavering about level is passed over
+    (judgement: no gun captain fires on a wobble).
+  - **Her rounds:** while the order is in force and the sea is drawn, each round fired in a tick
+    is drawn at her next named roll on its side after that tick, its ripple centred on it. Its
+    flash, its smoke and its recoil all follow, as they all read the round's drawn time.
+  - **Rounds yet to be drawn** are placed again at each newer asking of the server.
+  - **The engine's tick for each round is unchanged:** the view draws it when she is on the
+    roll, up to a roll and a half later.
+- **The measure:** the broadside pose below, at ten times, her larboard guns firing as they bear
+  at a mark on her beam. First 900 game seconds without the order, then 900 with "fire on the
+  down roll". For each round, the distance from its drawn time to her nearest down roll on its
+  side:
+  - **as drawn:** by the seaway she was drawn rolling by at that time;
+  - **as placed:** by the seaway it was placed by.
+
+| Her rounds | Rounds (ticks fired in) | Within a tenth of a roll period (0.82 s) of a down roll, as drawn | As placed |
+|---|---|---|---|
+| Without the order | 147 (63) | 24% | 23% |
+| With "fire on the down roll" | 145 (67) | **94%** | 100% |
+
+  - **By chance:** 406 down rolls came in the hour, one every 8.9 s, so about 19% of rounds would
+    land within 0.82 s of one. Without the order, 24% did.
+  - **The wait:** with the order, a round was drawn a median of 4.9 s after its tick, at most
+    13.5 s.
+  - **The up roll with the order:** 1% of rounds drawn near one.
+- **Two mends found by the measure, old beside new** (the share as drawn, with the order):
+  1. **Her run carried on by her speed through the water along her heading:** 61%. Her track over
+     the ground ran about 8% faster than that and about 2° off it (her leeway and the stream). Mended at the
+     cause: the server serves her way over the ground as the world's dealings take it, and the
+     run is carried on at that. 86%.
+  2. **A round placed once, as it came:** 86%. It was then drawn seconds later by a seaway asked
+     later. Mended: a round whose ripple has not begun is placed again by each newer seaway.
+     94%.
+- **What still parts them:** two askings ten seconds apart now agree on her named rolls within
+  0.05 s and on her roll within 1°. Sixty seconds apart, while she gathered way (3.0 to 3.25 m/s)
+  and came up 2°, they were up to 8° of roll apart. The view guesses at her track between
+  askings, and that is the case for the engine keeping the phase (below).
+
+**Determinism in the model's picture.**
+- **The roll:** the picture asks the pilot's server at its tick and draws her roll and the ships
+  in sight's from that asking. In the pose at tick 423, and again at tick 498 on the final tree:
+  - the same page twice gave the same bytes;
+  - a fresh page gave the same bytes;
+  - a plain page and a page with the sea, the orbit, the light and the ships on gave the same
+    bytes as each other.
+  - The picture's own record carries her drawn roll (-8.68° at tick 423), the live view's at
+    that tick.
+- **Her rounds on the roll:** the picture keeps the page's placing of each round, so the picture
+  and the live view agree. A fresh page knows no rounds already fired: experiment (f)'s limit,
+  unchanged.
+- **A still at a whole tick:** a round's flash lasts a fraction of a second, so the picture at a
+  whole tick shows it only when the named roll falls just before the tick. The smoke shows
+  either way. The real build's served firing moment (below) would let a picture be asked at the
+  flash.
+
+**The cost of each stage.** Timed as in (f) and (g): this container's software card
+(SwiftShader), a canvas of 915 by 436, each frame finished by reading a pixel back, fifteen
+frames, three runs, the clock held, at the pose:
+
+| The view (the light, the ships in sight, the coast) | Without the seaway (ms) | Her motion, the waves dropped (ms) | Her motion and the waves (ms) |
+|---|---|---|---|
+| The fixed view (draws no waves) | 18 to 22 | 17 to 21 | 19 to 24 |
+| The orbit | 25 to 26 | 23 to 26 | 59 to 63 |
+| The orbit, every switch on (the flashes, the smoke, the cloth, the shadows, the sails held) | 37 to 48 | 37 to 42 | 71 to 78 |
+
+- **Her motion** costs nothing seen: working the seaway and her roll takes 0.1 ms a frame.
+- **The waves** cost about 3.5 ms each on the software card, in the orbit, per frame: with 0, 1,
+  4, 8 and 14 waves, 26, 28, 44 to 54, 58 to 95 and 77 to 92 ms (two runs each, the three march
+  steps of the first build).
+  - **The march's steps, old beside new:**
+
+| March | Frame (ms) | Pixels moved by more than 8 levels in 255, against three steps |
+|---|---|---|
+| Three steps (the first build) | 70 to 74 | |
+| Two (kept) | 61 to 64 | 0.8% |
+| One | 51 to 57 | 3.3% |
+
+  - **The heights alone in the march** (no slopes until the last) made no difference measured.
+  - On a real card, fourteen waves with two steps are about 60 sines and cosines a pixel. Far
+    under a millisecond at this size, by estimate: no real card was measured here.
+- **The whitecaps and the water's depth** are in the waves' pass. The depth written alone (the
+  waves on, none summed) cost nothing measured.
+
+**Where the drawn motion and the engine's reduced model can disagree.**
+- **The engine keeps no phase.** It holds the heavier rolls' size, eased over 90 s, and nothing
+  of when she rolls. The view invents the when from the seed and the clock, and its size is
+  tied to the engine's. The guns' steadiness under the order (`combat/shot.py`) halves the
+  roll's share of the scatter whenever the round goes, whatever the drawn roll.
+- **The rounds' times.** The engine fires each round at its tick. With the order, the view draws
+  it up to 13.5 s later, on the roll.
+- **Which waves roll her.** The engine rolls her by the significant wave's slope on the beam,
+  magnified near her period and capped. The view rolls her by each wave's slope through her
+  response. They agree in size by the scale, not in the make-up.
+- **Her track between askings,** guessed at her way over the ground (above).
+- **Her pitch,** served and not drawn.
+- **The ships in sight's motion,** not served: drawn at her scale, as if lying still.
+
+**For the real build (the grander design).**
+- **The engine keeps the roll's phase.** A seaway state in the engine: each wave's phase from the
+  seed, carried by the clock and her own run, with her roll and pitch as driven oscillators. It
+  serves the roll, its rate and its phase to the view. The data and the picture then agree by
+  construction: the log's "rolling heavily" and the drawn roll are one motion, on any page.
+  Physics, the lead's to rule.
+- **The gun captain waits for the roll the order names,** up to half a roll period: the order's
+  true cost against its steadier aim. The round's moment is served within its tick, so its flash
+  is drawn when it went off and the picture can be asked at it. Combat, the lead's to rule.
+- **The sea:**
+  - An FFT ocean, or a tile of heights and normals baked per train each frame, for a constant
+    cost a pixel whatever the count of waves.
+  - Gerstner's sharper crests.
+  - The fixed view to draw the water near her too, so that her heave and the waterline are drawn
+    in every view.
+- **Her pitch:** a second axis through the shaders' placing, the bounds and the shadows.
+- **Her bow spray:** particles (the smoke's system) when her bow meets a crest, by her pitch's
+  rate and her speed.
+- **Her wake:** a trail on the water from her track (her run served), fading with the distance
+  astern, its width by her speed; pre-baked as a texture if liked.
+- **A foam line where the hull meets the water,** from the depth's difference.
+- **The ships in sight's motion** served as hers is, and her boat in tow riding its own place on
+  the painter by its own table.
+
+**The owner's rulings on (f), recorded.**
+- **V-g32, the night eye:** "Yes, in the real build". The moon and the starlight from the
+  almanac, so her hull and spars stand grey against the night sky, in the live view and the
+  model's picture alike.
+  - Written into the real-build list in (f)'s section above and into the combined pilot's.
+  - The pilot's look stays as it is, and the picture tests' floor does not move.
+  - The night test of the picture's record is still the lead's to rule.
+- **V-g33, the light in the model's picture:** "Model may switch it off". The model's picture
+  takes a `light` choice as the player's key u does, one still at a time, and the true hour stays
+  the default.
+  - (f)'s proposed `ship_view` arguments are amended above to match.
+  - My proposal had been the light always on. Nothing was built for the pilot.
+
+**The fixed view and the tests.**
+- **The fixed view, the sea's switch off:** every pixel the same, old (1368120) beside new, for
+  the same 60 views, lit and by night.
+- **The model's picture without the served sea** draws as before: it draws her roll only where
+  the pilot's server serves the sea.
+- **The tests:** `tests/test_server.py`, `tests/test_map_view.py`, `tests/test_browser_probe.py`
+  and `tests/test_pictures.py`, with `--slow`, on this tree: 85 passed, none skipped. No test
+  failed on the way.
+- **ruff** is clean on the server's file, and no Python line is over 100.
+
+**The files touched.**
+- `client/app.js`, the pilot's switch file: the switch and its key, the server asked with it,
+  her roll and heave, the ships in sight riding, her rounds placed on the roll and the measure,
+  and the picture's seaway.
+- `client/shipgl.js`, the pilot's own file: the waves, her response, the named roll, the orbit's
+  sea shader's waves, whitecaps and depth.
+- `freesail/ui/pilot_ships.py`, the pilot's own file: `own.sea` and each ship in sight's roll
+  period and length.
+- This note.
+- Nothing under `freesail/physics/` or any other engine file.
+
+**The poses** (scratch scenarios, never committed; the coordinating session takes the pictures):
+- **The seaway:** Off Cartagena with the wind raised to 16 knots from the north (a moderate sea on
+  her beam), a long swell from the south-west left by a gale six hours before (put into the
+  sea's hourly record by the scratch script before the start). The frigate heads east at 4 knots
+  under plain sail, the French brig-sloop a cable and a half on her starboard beam and the
+  merchant brig a mile to the north. "A confused sea, the swell from the south-westward": wind
+  sea 1.07 m at 4.1 s, swell 1.92 m at 8.3 s. Run seven minutes at ten times for her roll to
+  build (the engine eases it over 90 s), then held. Look at
+  `?view=webgl&light=1&ships=1&coast=1&orbit=1&sea=1`:
+  - from the starboard beam, low and near (tilt about 3°, zoom 0.5), at ticks 420 and 423;
+  - from 30° off her starboard bow, a little higher (tilt 7°, zoom 0.6).
+- **Her broadside on the roll:** the same, at quarters, her guns cast loose, loaded with round
+  shot and run out, a mark four cables on her larboard beam, her fire held. Run to her larboard
+  guns loaded and her roll built, then "fire as they bear", then "fire on the down roll", at ten
+  times. Look at `?view=webgl&light=1&ships=1&coast=1&orbit=1&sea=1&flash=1&smoke=1&facing=270`.
