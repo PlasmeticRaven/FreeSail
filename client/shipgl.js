@@ -40,7 +40,7 @@
  *   cloud of puffs let go along the barrel, rising, growing, taking up the apparent wind and
  *   thinning, lit by the sun, her lanterns and the flashes; drawn after her solid parts, the
  *   farthest first, read against the depth and written to none.
- * - the flags as cloth (`opts.cloth`: {t, angle, speed}, `clothOf`): each flag a grid of
+ * - the flags as cloth (`opts.cloth`: {t, wall, angle, speed}, `clothOf`): each flag a grid of
  *   particles held at its luff, moved in the apparent wind by position-based dynamics, its own
  *   parts and outlines laid on it each frame; the flags' figures left out of her mesh.
  */
@@ -95,11 +95,13 @@
   // half-cell (the air AIR_KG_M3, across the cloth by CLOTH_CN and along it by CLOTH_CF, a
   // fluttering flag's drag); the wind there varied by CLOTH_GUST of its speed and
   // turned by CLOTH_VEER, in waves of CLOTH_WAVES metres travelling with it, so that the cloth
-  // flutters; a new flag let settle CLOTH_SETTLE_S, and no frame taken as longer than
-  // CLOTH_MAX_FRAME_S
+  // flutters; a new flag let settle CLOTH_SETTLE_S. It runs on the game's clock: still while
+  // the clock is held, and as the clock runs, but never more than CLOTH_MAX_RATE times as fast as
+  // the page's own time, nor a frame of the page's taken as longer than CLOTH_MAX_FRAME_S; past
+  // that its wind and its motion run together on its own time, slower than the game's
   var CLOTH_CELLS = 6, CLOTH_MAX_ALONG = 24, CLOTH_STEP_S = 1 / 120, CLOTH_ITER = 6, CLOTH_SHEAR = 0.003, CLOTH_BEND = 0.02, CLOTH_DAMP = 0.01;
   var CLOTH_KG_M2 = 0.2, AIR_KG_M3 = 1.2, CLOTH_CN = 1.2, CLOTH_CF = 0.12, CLOTH_GUST = 0.15, CLOTH_VEER = 0.3;
-  var CLOTH_WAVES = [7, 2.9, 1.3], CLOTH_SETTLE_S = 2, CLOTH_MAX_FRAME_S = 0.05;
+  var CLOTH_WAVES = [7, 2.9, 1.3], CLOTH_SETTLE_S = 2, CLOTH_MAX_FRAME_S = 0.05, CLOTH_MAX_RATE = 2;
   // the coast experiment: the land's colour and its line's (judgement), the earth's radius and the
   // refraction that lifts what lies low on the horizon (the navigator's 0.13 of the curve)
   var LAND_COLOUR = [0.6, 0.56, 0.44, 1], COAST_LINE = [0.3, 0.29, 0.25, 1];
@@ -1154,7 +1156,7 @@
       link(ii, jj, ii + 2, jj, CLOTH_BEND);
       link(ii, jj, ii, jj + 2, CLOTH_BEND);
     }
-    return { x: x, xp: new Float64Array(x), f: new Float64Array(3 * n), cons: new Float64Array(cons), mass: (CLOTH_KG_M2 * T.fly * T.hoist) / n, head: T.head.slice(), t: null, acc: 0, nx: nx, ny: ny };
+    return { x: x, xp: new Float64Array(x), f: new Float64Array(3 * n), cons: new Float64Array(cons), mass: (CLOTH_KG_M2 * T.fly * T.hoist) / n, head: T.head.slice(), t: null, wall: null, time: 0, acc: 0, nx: nx, ny: ny };
   }
 
   /** One step of a flag's cloth: the air's pressure on each half-cell, across the cloth and
@@ -1231,29 +1233,38 @@
     }
   }
 
-  /** The flags as cloth now (`o`: {t, the clock in seconds; angle and speed, the apparent
-   *  wind's}): each flag's cloth carried on from the last frame on the canvas's context, or let
-   *  settle CLOTH_SETTLE_S when new, and its parts and outlines laid on it: {fill, stroke, clear}
-   *  (each {a, n}, the layouts' floats), and `ms`, the cloth's work. */
+  /** The flags as cloth now (`o`: {t, the game's clock in seconds; wall, the page's own; angle
+   *  and speed, the apparent wind's}): each flag's cloth carried on from the last frame on the
+   *  canvas's context by the game's time since (none while the clock is held), its steps capped
+   *  by the page's time (CLOTH_MAX_RATE, CLOTH_MAX_FRAME_S), or let settle CLOTH_SETTLE_S when
+   *  new; and its parts and outlines laid on it: {fill, stroke, clear} (each {a, n}, the
+   *  layouts' floats), `ms`, the cloth's work, and `steps`, the steps taken. */
   function clothOf(c, skeleton, o) {
     var t0 = now();
     var T = clothTemplate(skeleton, o.angle || 0);
     var states = c.cloths || (c.cloths = {}), seen = {};
     var w = P().windVector(o.angle || 0), wl = Math.hypot(w[0], w[1]) || 1, air = [w[0] / wl, w[1] / wl, 0];
-    var speed = Math.max(o.speed || 0, 0);
+    var speed = Math.max(o.speed || 0, 0), steps = 0;
     var live = T.flags.map(function (F) {
       seen[F.id] = true;
       var S = states[F.id];
       if (!S || S.nx !== F.nx || S.ny !== F.ny) {
         S = states[F.id] = clothNew(F);
         S.t = o.t;
-        for (var s = 0; s < CLOTH_SETTLE_S / CLOTH_STEP_S; s++) clothStep(S, F, air, speed, o.t - CLOTH_SETTLE_S + s * CLOTH_STEP_S, CLOTH_STEP_S);
+        S.wall = o.wall;
+        for (var s = 0; s < CLOTH_SETTLE_S / CLOTH_STEP_S; s++) clothStep(S, F, air, speed, s * CLOTH_STEP_S, CLOTH_STEP_S);
+        S.time = CLOTH_SETTLE_S;
       }
-      S.acc += Math.min(Math.max(o.t - S.t, 0), CLOTH_MAX_FRAME_S);
+      // the game's time since the last frame, no more than the page's own allows
+      var most = CLOTH_MAX_RATE * Math.min(Math.max(o.wall - S.wall, 0), CLOTH_MAX_FRAME_S);
+      S.acc += Math.min(Math.max(o.t - S.t, 0), most);
       S.t = o.t;
+      S.wall = o.wall;
       while (S.acc >= CLOTH_STEP_S) {
-        clothStep(S, F, air, speed, o.t - S.acc, CLOTH_STEP_S);
+        S.time += CLOTH_STEP_S;
+        clothStep(S, F, air, speed, S.time, CLOTH_STEP_S);
         S.acc -= CLOTH_STEP_S;
+        steps++;
       }
       // each particle's normal, across its neighbours
       var x = S.x, nx = F.nx, ny = F.ny, nm = S.nm || (S.nm = new Float64Array(3 * nx * ny));
@@ -1287,7 +1298,7 @@
     Object.keys(states).forEach(function (id) {
       if (!seen[id]) delete states[id];
     });
-    return { fill: T.fill, stroke: T.stroke, clear: T.clear, flags: T.flags.length, ms: now() - t0 };
+    return { fill: T.fill, stroke: T.stroke, clear: T.clear, flags: T.flags.length, ms: now() - t0, steps: steps };
   }
 
   function compile(gl, vs, fs) {
@@ -1971,7 +1982,7 @@
     draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit, flashes: flashes, smoke: smoke, cloth: cloth });
     if (opts.finish) c.gl.finish();
     var t3 = now();
-    return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, light: light, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0 }, flags: cloth ? cloth.flags : 0 };
+    return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, light: light, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0 };
   }
 
   /** Whether this browser gives WebGL2. */

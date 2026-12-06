@@ -107,7 +107,7 @@
   // so, the view in perspective from EYE metres off (150 unless said); there for the pilot's
   // measures, since the game serves no second ship's drawing.
 
-  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null, orbit: false, cam: null, orbitSaid: false, orbitWorld: false, flash: false, smoke: false, cloth: false, meshCloth: false, clothRaf: null };
+  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null, orbit: false, cam: null, orbitSaid: false, orbitWorld: false, flash: false, smoke: false, cloth: false, meshCloth: false, clothRaf: null, clothAt: null };
 
   // The orbit (the pilot's branch only): `&orbit=1` or the key O (shift and o: o alone is the
   // chart's ring), with the WebGL view. A free eye in perspective about her: a drag turns it
@@ -407,19 +407,30 @@
   // The flags as cloth (the pilot's branch only): `&cloth=1` or the key b, with the WebGL view.
   // Each flag she shows (her colours, her signals' hoists, her flags while she is dressed) at
   // its served place and size, as cloth in the served apparent wind (`ShipGL.render`'s `cloth`),
-  // in place of the flat flag; the WebGL drawn every frame while it is on, on the page's own
-  // clock, whatever the game's.
+  // in place of the flat flag; on the game's clock, as the action's flashes and smoke are: still
+  // while it is held, and drawn anew each frame while it runs.
+
+  /** The game's clock now, in seconds, between snapshots: the action's (`clockAt`), held while
+   *  the clock is held. */
+  function gameNow(snap) {
+    var d = state.driver || {};
+    return P.clockAt(snap.tick, state.action.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
+  }
 
   function clothIn(snap) {
     var wind = snap.wind || {};
-    return { t: performance.now() / 1000, angle: wind.apparent_angle || 0, speed: wind.apparent_speed || 0 };
+    var t = gameNow(snap);
+    glView.clothAt = t;
+    return { t: t, wall: performance.now() / 1000, angle: wind.apparent_angle || 0, speed: wind.apparent_speed || 0 };
   }
 
-  /** A frame of the cloth, while it is on and nothing of the action is drawing her. */
+  /** A frame of the cloth, while it is on, the game's clock has moved since the last, and
+   *  nothing of the action is drawing her. */
   function clothFrame() {
     glView.clothRaf = null;
     if (!glView.on || !glView.cloth) return;
-    if (state.action.raf === null) drawShip();
+    var snap = state.snapshot;
+    if (state.action.raf === null && snap && gameNow(snap) !== glView.clothAt) drawShip();
     glView.clothRaf = requestAnimationFrame(clothFrame);
   }
 
@@ -477,8 +488,11 @@
     var smoking = smoky && e.figures.some(function (f) {
       return f.cls === "plume";
     });
-    var clothing = glView.on && glView.cloth;
-    if (moving || A.wasMoving || flashing || A.wasFlashing || smoking || A.wasSmoking || clothing) drawShip(moving ? e.moving : null);
+    // the pilot's flashes, smoke and cloth are the game's, drawn anew only as its clock moves
+    var ticking = t !== A.lastT;
+    A.lastT = t;
+    var clothing = glView.on && glView.cloth && t !== glView.clothAt;
+    if (moving || A.wasMoving || (ticking && (flashing || A.wasFlashing || smoking || A.wasSmoking)) || clothing) drawShip(moving ? e.moving : null);
     A.wasMoving = moving;
     A.wasFlashing = flashing;
     A.wasSmoking = smoking;
