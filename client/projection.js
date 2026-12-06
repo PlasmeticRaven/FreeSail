@@ -4435,8 +4435,9 @@
   // draws her as the graph serves her, in tow where `towed`. Her painter runs
   // TOWED_ASTERN_M from the taffrail on the middle line to her stem head (the engine's scope,
   // `world/boats.py`: a short painter's length, so that she rides clear of the stern), and she lies
-  // on the water on the middle line abaft it, her file's length; a second boat, if a file tows two,
-  // on her own painter from the first's transom, as boats are towed in a string. She is drawn on
+  // on the water on the middle line abaft it, her file's length; a second boat in tow, on her own
+  // painter from the transom of the boat before her in tow, as boats are towed in a string, or
+  // from the taffrail where no boat before her is in tow. She is drawn on
   // the lines of the sixteen-foot yawl's file (BOAT_LINES), the boat the tartane tows, scaled to
   // her length (judgement: she is served her length alone; the five committed boats' files are a
   // quarter as broad as they are long, 0.245 to 0.257). She floats upright, so her figures are
@@ -4444,8 +4445,9 @@
   // her box while she is drawn, and not while she is aboard, away or lost, so the view rescales in
   // one step as she is veered astern, hoisted in or sent away (the owner's T-h and B-7; §2.5,
   // item 3). That revisits T-f's fixed frame for the boat alone: until then her box was held
-  // whenever her file towed her, in tow or not. A second boat in tow hangs from the transom of
-  // the one before her in tow.
+  // whenever her file towed her, in tow or not. The snapshot serves `in_tow` beside `place`,
+  // which agrees with it on every snapshot the engine serves (`boat_place`); the drawing reads
+  // `place`, as §2.5 names it.
   var TOWED_ASTERN_M = 12.0;
   // Her lines, each a fraction of her length: [from her transom along her, half-breadth at the
   // water, at the gunwale, the gunwale's height over the water], the yawl's (4.9 m between her

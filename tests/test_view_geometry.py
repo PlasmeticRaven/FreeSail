@@ -9289,7 +9289,8 @@ def test_every_ships_boat_is_drawn_while_in_tow_and_the_view_rescales_in_one_ste
     - In tow she is drawn on her painter, TOWED_ASTERN_M from the taffrail to her stem head and
       her length abaft it (items 1 and 2), and the frame is the ship's and her box.
     - Aboard, away or lost she is not drawn, and the frame is the ship's alone, as with no boat
-      served (items 3 and 5).
+      served (items 3 and 5); and so as a static drawing, with no snapshot, the graph serving her
+      `towed` false.
     So the view's bounds change at the snapshot that changes her place, and at no other: a step
     (B-7). A ship with no boat (a boat's own file) serves none and draws none.
     Old: a boat was drawn only where her file towed her, and the frame held her box in tow or not;
@@ -9318,12 +9319,19 @@ def test_every_ships_boat_is_drawn_while_in_tow_and_the_view_rescales_in_one_ste
     (served,) = graph["boats"]
     assert served["id"] == boat.id and served["towed"] is False
     ship_alone = {k: x for k, x in graph.items() if k != "boats"}
-    (alone,) = run_js(tmp_path, {"graph": ship_alone, "snaps": snaps[:1]}, BOAT_PLACES)
-    got = run_js(tmp_path, {"graph": graph, "snaps": snaps}, BOAT_PLACES)
+    alone, alone_static = run_js(
+        tmp_path, {"graph": ship_alone, "snaps": [snaps[0], None]}, BOAT_PLACES
+    )
+    got = run_js(tmp_path, {"graph": graph, "snaps": [*snaps, None]}, BOAT_PLACES)
+    static = got.pop()
     in_tow = got.pop(1)
     for other in got:  # aboard, away, hoisted in again, lost
         assert other["boat"] == 0 and other["painter"] == []
         assert other["frame"] == alone["frame"] and other["bounds"] == alone["bounds"]
+    # a static drawing, with no snapshot: as the graph serves her, `towed` false, not drawn
+    assert static["boat"] == 0 and static["painter"] == []
+    assert static["frame"] == alone_static["frame"]
+    assert static["bounds"] == alone_static["bounds"]
     assert in_tow["boat"] == 13  # five strips and a gunwale a side, and her transom
     aft = _taffrail(graph)
     stem = aft[0] - TOWED_ASTERN_M
@@ -9345,11 +9353,10 @@ def test_no_committed_file_tows_a_boat_so_none_is_drawn(path):
     one boat, the one that stands for all (`_towed_entry`; Design-Package90-Boat.md §2.5, item
     1): her id, her name and her length, `towed` false; a static drawing draws a boat served
     `towed` alone (`towedBoatFigures`), and with a snapshot the drawing draws her by her served
-    `place` (every ship's boat veered astern, in the test above); a ship with no boat is served
-    none. Old: no committed file's
-    graph served `boats`, when the graph named towed boats alone; moved by the boat's build
-    (the engine's `20afc0a5`, the lead naming this test alone to it). Today's files, old beside
-    new, the same point for point."""
+    `place` (every ship's boat veered astern, and the static drawing, in the test above); a ship
+    with no boat is served none. Old: no committed file's graph served `boats`, when the graph
+    named towed boats alone; moved by the boat's build (the engine's `20afc0a5`, the lead naming
+    this test alone to it). Today's files, old beside new, the same point for point."""
     from freesail import units
     from freesail.world.boats import errands_boat
 
