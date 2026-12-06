@@ -35,3 +35,22 @@ taken after the owner's `belay all`, the launch left on the booms.
 > hoisted in and out."
 
 The hash joins the package's branch after the tartane's one hash is reported (Part F, B-11).
+
+## 3. The pilot with every switch on, off Cartagena (`claude/pkg-90-webgl-pilot` at 1b55a427)
+
+The frigate *Amazon* in the pilot's scene off Cartagena (a scratch scenario, never committed), on
+the evening of 14 June. Every switch was on: the orbit camera, the light and the sun's shadows,
+the sails held aback, the coast with its heights, the ships in sight, the flashes, the smoke and
+the flags as cloth. The owner hove her to and called the second picture to be looked at.
+
+- `pictures/3-pilot-amazon-hove-to-main-topsail-aback.jpg`: from larboard, 94° from the bow. She
+  lies to on the larboard tack, her main topsail laid aback against the main topmast, the fore and
+  mizen topsails full. Her courses are hauled up and the spanker brailed.
+- `pictures/4-pilot-amazon-off-cartagena-the-coast-behind.jpg`: from her starboard beam, looking
+  north. The coast of the approaches lies along the horizon, hazed: the ridge toward the Roldán
+  massif to the west and the hills by Escombrera to the east. Her sails throw their shadow east
+  across the sea under the low western sun.
+
+**The owner's words,** verbatim: "Otherwise, she looks great! Go ahead and take a look at her hove
+to there." Then: "Take another look there, there's the coast!" And: "Absolutely, positively
+wonderful". His notes on the shadows and the backed sails' tint are Part F's V-g22.
