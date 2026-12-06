@@ -106,10 +106,11 @@
     if (!root.ShipGL) return false;
     var canvas = glView.canvas || (glView.canvas = $("ship-gl"));
     if (!canvas) return false;
-    var panel = canvas.parentNode.getBoundingClientRect(), r = svg.getBoundingClientRect();
+    // laid over the view's own box, within the panel's border
+    var holder = canvas.parentNode, panel = holder.getBoundingClientRect(), r = svg.getBoundingClientRect();
     var dpr = root.devicePixelRatio || 1;
-    canvas.style.left = r.left - panel.left + "px";
-    canvas.style.top = r.top - panel.top + "px";
+    canvas.style.left = r.left - panel.left - holder.clientLeft + "px";
+    canvas.style.top = r.top - panel.top - holder.clientTop + "px";
     canvas.style.width = r.width + "px";
     canvas.style.height = r.height + "px";
     canvas.width = Math.max(1, Math.round(r.width * dpr));

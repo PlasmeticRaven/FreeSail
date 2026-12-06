@@ -1784,6 +1784,9 @@
           piece.piece = k === 0 ? "forward" : "abaft";
           piece.mast = m.id;
           piece.cut = mx; // the mast's x at the sail's centre height, where it is cut
+          // the WebGL pilot (package 90, V-o): the whole sail's path, which a depth buffer draws
+          // once, sorting it against the mast pixel by pixel; `project` does not carry it
+          piece.whole = fig.path;
           out.push(piece);
         });
         return out.length ? out : [fig];
