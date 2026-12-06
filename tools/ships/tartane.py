@@ -40,9 +40,10 @@ tests, where it cannot go stale.
 **The engine's keys she carries** (stage 0's, each a row of `tests/test_probes_90.py`'s
 `KEY_CARRIERS`), written once their steps were merged into the package's branch (8a27d9b1):
 `dipping` on her whole lateens, the great lateen, the mizen and the bouffette (A1a: each set to
-leeward and shifted round its mast by itself), the hull's `helm: tiller` (A3), and her boat
-`towed` astern on her own file's hull (A4). Her topsail on her pole main is a topsail to the
-engine by A5 and A6.
+leeward and shifted round its mast by itself), and the hull's `helm: tiller` (A3). Her boat is on
+her own file's hull (A4) and starts aboard, as every ship's does (the owner's B-1, 2026-12-05);
+old, her boat carried `towed` and started astern. Her topsail on her pole main is a topsail to
+the engine by A5 and A6.
 
 The module is imported only by the generator's entry block, after `gen_ships` is made the running
 script, and takes every helper as `g.<name>`. No function or table of the generator is changed;
@@ -1786,9 +1787,6 @@ def hold_pumps_boat(b, role: str) -> None:
             ],
         ),
     )
-    # towed astern on her painter (A4): the generator's boats take no such key, so it is set
-    # here on her one boat, after the rest of its mapping
-    b.doc["boats"][0]["towed"] = True
 
 
 # ---------------------------------------------------------------------------
@@ -1797,16 +1795,18 @@ def hold_pumps_boat(b, role: str) -> None:
 
 # Her boat (Tar-D §11, decision 19): one, about 4.5 m, manned as a hull on the house's 16-ft
 # yawl's file (package 82), a foot longer than hers by Luce's rule, as the cutter's 15-ft boat is
-# on it (JUDGEMENT); towed astern on passage (A4), the first file that tows.
+# on it (JUDGEMENT); towed astern on passage by her design (A4), and aboard at the start, as every
+# ship's boat is (the owner's B-1).
 BOAT_FILE = "data/ships/boat-yawl-16.yaml"
 BOAT_NOTE = (
     "Her one boat, about 4.5 m (Tar-D §11, decision 19; JUDGEMENT on its size), a yawl by the "
     "house's kinds, manned as a hull on the 16-ft yawl's file (package 82), a foot longer than "
     "hers as the cutter's boat is on it (JUDGEMENT). Towed astern on her painter on passage by her "
-    "design (the engine's step A4): hauled up alongside and manned, and veered astern again. No "
-    "order veers her long or hoists her in on passage, as her design has her in a blow (Tar-D "
-    "§11: listed for the ship and her people's milestone); in tow she drags as the yawl does at "
-    "her speed, the more the farther past the yawl's own hull speed she is driven."
+    "design (the engine's step A4); griped on the booms at the start, as every ship's boat is, "
+    "veered astern by order ('veer the boat astern') or in clearing for action where her way and "
+    "the sea allow, hauled up alongside and manned, and hoisted in again ('hoist in the boat'). "
+    "In tow she drags as the yawl does at her speed, the more the farther past the yawl's own "
+    "hull speed she is driven."
 )
 
 GUN_POUNDER = 4

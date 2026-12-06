@@ -749,6 +749,33 @@ def test_set_the_treou_with_her_great_lateen_set_takes_the_lateen_in_first(tmp_p
     )
 
 
+def test_set_all_sail_refused_her_with_plain_sail_set_says_the_treou_is_set_by_its_own_order(
+    tmp_path,
+):
+    """The owner's answer T-35a of 2026-12-05 (her report's section 35.3): her plain sail set and
+    standing, `set all sail` and `make all sail` are refused, all of it set; the refusal ends by
+    saying the tréou, which no group sets while her great lateen stands on her mast, is set by
+    its own order in the mainsail's place. Nothing she sets moves. Old: the same words, ending at
+    "The fore staysail is already set.", with no word of the tréou."""
+    world = _her_treou_world(tmp_path)
+    world.submit("set plain sail")
+    world.run(900)
+    sails = world.ship.sails
+    before = {sid: sail.state for sid, sail in sails.items()}
+    for order in ("set all sail", "make all sail"):
+        reply = world.submit(order)
+        assert (reply.kind, reply.text) == (
+            "order.rejected",
+            f"Order not carried out ('{order}'): Could not make all sail: 'set the plain sail': "
+            "Nothing done: the main lateen is already set; the fore staysail is already set; the "
+            "jib is already set; the topsail is already set; the mizzen lateen is already set; "
+            "'set the staysails': The fore staysail is already set; the main treou is set by its "
+            "own order, in the mainsail's place.",
+        )
+    world.run(60)
+    assert {sid: sail.state for sid, sail in sails.items()} == before
+
+
 def test_a_treou_going_up_is_belayed_by_set_the_mainsail_and_nothing_waits(tmp_path):
     """The tréou crossed, its set given and its hands still aloft to loose it 200 s on:
     `set the mainsail` countermands it (`_countermand_the_set`), the tréou left furled and said

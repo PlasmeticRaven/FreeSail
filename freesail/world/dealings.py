@@ -2604,8 +2604,15 @@ class Dealings:
             from freesail.ship.parts import SpareSail, booms, cordage, sail_room
 
             if item == "boat":
-                # a new boat for one lost (package 82, item 4): hers again, at the booms
+                # a new boat for one lost (package 82, item 4): hers again, at the booms, and
+                # not in tow, whatever her place was when the old was lost (the owner's B-1 of
+                # 2026-12-05: a boat's `towed` is her place now, and she is hoisted in)
                 name = self.boat.boat_name or "the boat"
+                boats = getattr(ship.spec, "boats", None) or []
+                new = next((b for b in boats if b.id == self.boat.boat_id), None)
+                new = new or self.boat_spec()
+                if new is not None and getattr(new, "towed", False):
+                    new.towed = False
                 self.boat = BoatState(boat_name=name, boat_id=self.boat.boat_id)
                 done = (
                     f"a new {name.removeprefix('the ')} came off from the yard and was hoisted in"

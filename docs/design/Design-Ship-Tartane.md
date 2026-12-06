@@ -203,7 +203,7 @@ today.
 | 16 | The trader **unarmed**; the coastguard **Chapman's eight 4-pounders and four swivels**, until Winfield's Spanish rows replace them. **2026-11-19:** the tartanas' entries give no guns (pp. 1252-1253), so Chapman's stand, by the owner's word on what is not found | Chapman Pl. LVII No. 16 (read there; **2026-11-20:** its four ports a side read on the plate, Pages §5.7); Winfield et al. 2023, pp. 1252-1253 (VR-Sp §9) |
 | 17 | Roles: the trader `merchant`, a `fishing tartane` description `fisherman` (the trawl, its grounds to source: booked, the plan's card); the coastguard, description key `guarda-costa tartane`, role `revenue`, the revenue cutter's book read from `thresholds:` | Build §8; package 116's road; Tar §5 |
 | 18 | Rig word **"a tartane"**, size rank 1; no nation in the file (the scenario's, as the *Neufchatel*'s) | The made-out rule; D16's bilander precedent; the type named on sight |
-| 19 | **Her boat towed astern** on passage by default | Decision 11 ("the boat in tow"); the watercolour. Question 6 |
+| 19 | **Her boat towed astern** on passage by default *(Revisited by the owner's B-1, 2026-12-05: she starts with her boat griped on the booms, as every ship does; `veer the boat astern`, or clearing for action where her way and the sea allow, tows her, and `hoist in the boat` hoists her in.)* | Decision 11 ("the boat in tow"); the watercolour. Question 6 |
 | 20 | Her name: a saint's, as Provençal tartanes were named; **Saint-Pierre** proposed | JUDGEMENT; the owner's taste (§16) |
 
 ---
@@ -1001,7 +1001,9 @@ and 4 as picked, 5 and 6 standing as recommended, question 2 in the owner's own 
   by up to 0.02 m at fore 8 and fore 9 than the plan's line (computed by the sections' flare).
 - **Her boat in a blow** (the lead's nudges 44 and 45): no order veers her towed boat long or
   hoists her in on passage, as §11 has her; her ship file's note on her boat says so, with her
-  drag past the yawl's hull speed. Listed for the ship and her people's milestone.
+  drag past the yawl's hull speed. Listed for the ship and her people's milestone. *(Since the
+  owner's B-1, 2026-12-05: she starts aboard, and `hoist in the boat` hoists her in, for every
+  ship; veering her long is still not built.)*
 
 ---
 

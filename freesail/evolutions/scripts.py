@@ -442,6 +442,23 @@ def stands_apart(ship: Ship, sail: Sail) -> list[Sail]:
     return []
 
 
+def set_apart(ship: Ship) -> list[tuple[Sail, list[Sail]]]:
+    """Each sail of hers not standing that cannot stand with one standing on her mast
+    (`stands_apart`), with those it cannot stand with: the tartane's tréou while her great lateen
+    is set, which its own order sets in the lateen's place and no group sets (the owner's answer
+    T-35a of 2026-12-05). [] on a ship with no such lateen, as is every committed file."""
+    out: list[tuple[Sail, list[Sail]]] = []
+    for sail in ship.sails.values():
+        if sail.wrecked or sail.state in STANDING_STATES:
+            continue
+        standing = [
+            sl for sl in stands_apart(ship, sail) if sl.state in STANDING_STATES and not sl.wrecked
+        ]
+        if standing:
+            out.append((sail, standing))
+    return out
+
+
 def whole_lateens(ship: Ship) -> list[Sail]:
     """The whole lateens set (`is_whole_lateen`), by the ship's order: what a manoeuvre may shift
     round its mast, the stern and bow watches read against its mast, and a heave-to finds no
@@ -1045,6 +1062,7 @@ class LateenChange:
         self.done = not self.ids
         self.factor = 1.0  # the manoeuvre's last factor: no yard handed on works lighter
         self.handed: dict[str, float] = {}  # belayed: the yards handed on, their seconds
+        self.waited = False  # her wear's line said, that it waits on these (`waiting_words`)
 
     def _name(self, ids: list[str]) -> str:
         return names_of_sails(self.ship, [self.ship.sails[i] for i in ids])
@@ -1082,6 +1100,15 @@ class LateenChange:
             self.ship.sails[i].state = SailState.IN_THE_GEAR
         self.done = False
         return self._words(self.active)
+
+    def waiting_words(self) -> str:
+        """The lateens still to be shifted, for the line of a manoeuvre that waits on them alone
+        (the owner's answer T-35b): "the mainsail and the mizen are shifted, the mainsail first"
+        where they are shifted one after another, "the mizen is shifted" where one is left."""
+        ids = self.active + self.queue
+        are = "is" if len(ids) == 1 else "are"
+        first = f", {self._name(self.active)} first" if self.queue else ""
+        return f"{self._name(ids)} {are} shifted{first}"
 
     def left_s(self) -> float:
         """The seconds still to come, before the weather and the hands."""
@@ -3422,9 +3449,12 @@ class WearScript(Script):
                 self.new_course = units.wrap_2pi(wind.direction_from + self.sign * ch)
             changed = abs(units.wrap_pi(dyn.target_heading - self.new_course)) > 1e-6
             dyn.target_heading = self.new_course
-            if steer is None or changed:
-                # (on a course ordered, the helmsman's "steady" stands while the yards are
-                # trimmed to it, and is said once)
+            if changed:
+                # the helmsman's "steady" stands while the yards are trimmed and is said once,
+                # for a course ordered or by the wind, and afresh only when the heading she
+                # comes to moves (the owner's answer T-35b of 2026-12-05: with no course it was
+                # made afresh each tick and said every twenty seconds while her lateens were
+                # shifted, 35 times in one wear of the trader in 35 kn)
                 dyn.steady = False
             error = abs(units.wrap_pi(dyn.heading - self.new_course))
             steady = error <= units.deg_to_rad(self.timing_value("steady_deg", 5.0))
@@ -3471,7 +3501,16 @@ class WearScript(Script):
                     head_done = False
             lugs_up = self.dip is None or self.dip.done
             settee_up = self.settee_change is None or self.settee_change.done  # package 75
-            if self.lateen_change is not None and not self.lateen_change.done:
+            lateens = self.lateen_change
+            if lateens is not None and not lateens.done:
+                said = getattr(lateens, "waited", False)  # a change pickled before it
+                if steady and after_done and head_done and lugs_up and settee_up and not said:
+                    # by the wind with all else done, she waits on her lateens alone: said once
+                    # (the owner's answer T-35b: the trader stood on for up to nine minutes on
+                    # her new tack with no word of why the wear was still in hand)
+                    lateens.waited = True
+                    lead = "On her course" if self.for_the_course else "By the wind"
+                    self.note(f"{lead}; she is worn when {lateens.waiting_words()}.")
                 settee_up = False  # a whole lateen not yet shifted (package 90, A1b)
             if steady and after_done and head_done and lugs_up and settee_up:
                 if self.for_the_course:
@@ -9439,6 +9478,15 @@ class TrimSheetScript(Script):
                 weather = "larboard" if lee == "starboard" else "starboard"
                 if not yard_trim.keeps_its_side(sail) or side == "weather":
                     self.line.held_side = weather if side == "weather" else None
+                elif side in (None, "lee") and self.line.held_side == weather:
+                    # a whole lateen's sheet held to what is now the weather side, the wind come
+                    # across her stern or her bow since it was drawn, is trimmed on the lee: on the
+                    # bad hand its cloth is pressed against its mast, never hauled aback across her
+                    # deck (her report's section 35.13, the owner's preview: `steer 270` from a
+                    # run, then `trim sails`, and she was taken aback and spun; the lead's nudge
+                    # 167). A sheet held to windward on purpose is a heave-to's, whose `trim sails`
+                    # is declined while she lies to.
+                    self.line.held_side = lee
                 # a whole lateen's sheet is trimmed on the side it is drawn to, and keeps it
                 # (package 90, A1d: "a side its sheet is drawn to is kept"). Its side cleared, its
                 # cloth was read on its yard's side, on the bad hand to windward of its mast:
@@ -12580,6 +12628,119 @@ class SendBoatScript(Script):
         return max(0.0, left.get(self.phase, 600.0) - self.phase_t)
 
 
+class _BoatPlaceScript(PhasedScript):
+    """The errands' boat moved between the booms and the tow, unmanned, by the ship's hands (the
+    owner's T-h and B-1 to B-7 of 2026-12-05; docs/design/Design-Package90-Boat.md §2.2): one
+    boat stands for all (`world.boats.errands_boat`), and her place is her `towed`. Two phases of
+    the port's own figures, stretched by the runner's factor for a company short of hands. Holds
+    the boat and not the ship, as her errands do, so that the sails are tended meanwhile. Refused
+    at the order, as it begins, and as it is taken up after lying held (`standing`), in the words
+    of `world.boats`."""
+
+    holds_subject = False
+
+    def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
+        super().__init__(ship, params, timing)
+        self.boat_name = "the boat"
+
+    def holds(self) -> set[str]:
+        return {"the boat"}
+
+    def refused(self, world: Any, dealings: Any) -> str:
+        raise NotImplementedError
+
+    def _refusal(self) -> str | None:
+        world = _world_of(self.ship)
+        return self.refused(world, getattr(world, "dealings", None)) or None
+
+    def check(self, words: dict[str, Any]) -> str | None:
+        from freesail.world.boats import errands_boat
+
+        boat = errands_boat(self.ship)
+        if boat is not None:
+            self.boat_name = boat.name
+        return self._refusal()
+
+    def standing(self, words: dict[str, Any]) -> str | None:
+        """Through the work, as at its beginning (`world.boats`'s refusals, read afresh and not
+        through `check`): the boat still the ship's to work (not lost, stove or away), her place
+        not yet moved, and the ship's way and the sea still such as she may be moved in. Held
+        while the ship gathers way, the sea gets up, or the boat is stove, it is refused when
+        taken up and not run on (the lead's last list of 2026-11-14, 8). Her own going moves
+        none of these till its last phase ends."""
+        return self._refusal()
+
+    def words(self) -> dict[str, Any]:
+        return {"boat": self.boat_name, "boat_cap": _cap(self.boat_name)}
+
+
+class VeerBoatAsternScript(_BoatPlaceScript):
+    """`veer the boat astern` (data/evolutions/veer_boat_astern.yaml): the boat hoisted out by the
+    yard and stay tackles and veered astern on her painter, in tow from then (her drag on the
+    ship, `world.boats.keep_in_tow`). Belayed while she is hoisted out, she is left on the booms;
+    once she is veered, in tow."""
+
+    DEFAULTS = {"hoist_out": 300.0, "veer_astern": 60.0}
+
+    def refused(self, world: Any, dealings: Any) -> str:
+        from freesail.world.boats import veer_astern_refused
+
+        return veer_astern_refused(world, self.ship, dealings)
+
+    def begin(self, words: dict[str, Any]) -> None:
+        self.start_phases(["hoist_out", "veer_astern"])
+
+    def end_phase(self, name: str) -> None:
+        if name == "veer_astern":
+            from freesail.world.boats import put_in_tow
+
+            put_in_tow(self.ship)
+
+    def belayed(self) -> None:
+        super().belayed()
+        if self.phase == "veer_astern":
+            from freesail.world.boats import put_in_tow
+
+            put_in_tow(self.ship)  # in the water: left in tow (no place alongside is kept)
+
+    def left_words(self) -> str | None:
+        if self.phase == "veer_astern":
+            return (
+                f"the helm and the yards left as they stand, {self.boat_name} veered astern on "
+                "her painter"
+            )
+        return f"the helm and the yards left as they stand, {self.boat_name} left on the booms"
+
+
+class HoistInBoatScript(_BoatPlaceScript):
+    """`hoist in the boat` (data/evolutions/hoist_in_boat.yaml): the boat in tow hauled up
+    alongside by her painter and hoisted in by the yard and stay tackles, griped on the booms
+    (her drag off the ship at once, `world.boats.take_aboard`). Belayed before she is in, she is
+    veered astern on her painter again and left in tow."""
+
+    DEFAULTS = {"haul_alongside": 60.0, "hoist_in": 300.0}
+
+    def refused(self, world: Any, dealings: Any) -> str:
+        from freesail.world.boats import hoist_in_refused
+
+        return hoist_in_refused(world, self.ship, dealings)
+
+    def begin(self, words: dict[str, Any]) -> None:
+        self.start_phases(["haul_alongside", "hoist_in"])
+
+    def end_phase(self, name: str) -> None:
+        if name == "hoist_in":
+            from freesail.world.boats import take_aboard
+
+            take_aboard(self.ship)
+
+    def left_words(self) -> str | None:
+        return (
+            f"the helm and the yards left as they stand, {self.boat_name} veered astern on her "
+            "painter again"
+        )
+
+
 # ---------------------------------------------------------------------------
 # The fishing gear (package 56; spec M7b §21a)
 # ---------------------------------------------------------------------------
@@ -12940,6 +13101,8 @@ SCRIPTS: dict[str, type[Script]] = {
     "unmoor": UnmoorScript,
     "lay_out_kedge": LayOutKedgeScript,
     "send_boat": SendBoatScript,
+    "veer_boat_astern": VeerBoatAsternScript,
+    "hoist_in_boat": HoistInBoatScript,
     # the fishing gear (package 56)
     "fishing_gear": FishingGearScript,
 }
