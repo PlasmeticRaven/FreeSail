@@ -3998,3 +3998,168 @@ To keep the rule's spirit, a real build would need:
    coast's scenario: the hills by the reckoning, a mile out, and at their true place.
 6. **The switch off, `?view=webgl&scene=1`:** the stand-ins as before; the key e for the ships as
    themselves.
+
+## 2026-12-06: her ensign at the peak (V-g24), at 64aa193
+
+On the pilot's branch alone, never merged. The owner, seeing experiment (e) live off Cartagena
+with every switch on: "It's looking absolutely fantastic so far, but I notice, the red ensign at
+the peak no longer seems to render." The order was to find the cause by turning the cloth (b),
+the ships (e), the shadows (h) and the sails held (a) off one at a time, mend it at its cause,
+and add a check that her served flags are all drawn under every combination of the switches.
+
+**Not found: the fault does not show in this container's browser.** Her ensign at the peak was
+drawn in every pose and every combination tried. So it is not mended; nothing was changed in the
+drawing on a guess. The check is added, and it can be run in the owner's own browser, where the
+fault shows. One other fault of (e)'s was found on the way, in the keys, and is mended; it does not
+touch the flags.
+
+### The pose
+
+The owner's pose, as near as picture 3's log shows it: the game's frigate *Amazon* off Cartagena
+from 1805-06-14T17:30, plain sail set, the British merchant brig *Two Brothers* to the northward.
+This is (e)'s by-day scenario without the French brig-sloop and without `beat to quarters`. The
+brig starts 2.8 km off, as the coordinating session found. Her flags were served as the
+coordinating session saw them: the red ensign at the peak and the red pendant at the main truck.
+The page's address was the owner's:
+`?view=webgl&orbit=1&light=1&shadow=1&aback=1&coast=1&ships=1&flash=1&smoke=1&cloth=1`.
+
+### What was tried, and the ensign drawn in each
+
+- **The four switches off one at a time** (b, e, h, a), and b with e: drawn in each. This was done
+  at tick 0, and at tick 600 with her sails set and hove to. It was done in the owner's pose and
+  in (e)'s by-day pose, where the brig-sloop lies a cable and a half off and her flags are cloth
+  too.
+- **The page opened at the start and held open,** as the owner's was, the clock run at 10x for ten
+  minutes of the game: drawn in each of ten shots.
+- **The clock at 1x, 10x, 60x and 300x** in turn, with her cloth's particles read after each: every
+  number finite, and the ensign drawn.
+- **The orbit at eight bearings,** at 17:40 and again at 19:10 under the low sun: drawn in each.
+- **Other screens:** 1920 by 1080 at a pixel ratio of 1.25; 1440 by 900 at 2; 2560 by 1440 at 1.
+  Over the 64 combinations of the orbit, the cloth, the ships, the shadows, the sails held and the
+  coast, there was no fault on any of them.
+- **The new check over every combination of the ten switches:** 1,024 combinations at 19:10,
+  with no fault. The ensign showed in at least 444 pixels, the pendant in at least 120.
+
+### The three suspects, read through
+
+- **Another ship's cloth in her buffers** (`otherCloth` sends its fills to `c.clothParts`, the
+  buffers her own cloth draws from). This is not it, by the code and by the pose.
+  - Her fills are sent again before she is drawn in every frame (`clothPass`: `if (i ||
+    !clothUp)`), except a frame in which the sun's map has just sent them. The map sends them
+    each time it is drawn anew, before her pass, with nothing between.
+  - In (e)'s by-day pose the brig-sloop's flags were cloth beside hers, and hers were drawn.
+  - In the owner's pose the brig lies beyond `SHIPS_CLOTH_M`, and no other cloth was made.
+- **Her mesh's flags left out while her cloth isn't built.** Not it. The mesh leaves her flags out
+  on the same switch the cloth is built on (`glView.cloth`), in the same draw. The kept mesh is
+  only kept while its switch is the same (`same` asks `meshCloth === cloth`).
+- **V-g22's spars covering the peak.** Not it. A spar's round face is drawn on its own stroke's
+  quad, as wide as the gaff's line on the screen, and the ensign showed clear of the gaff in
+  every shot.
+
+### Why it may not show here
+
+This container gives one WebGL2: SwiftShader, a software card, through ANGLE on Vulkan. It has
+24-bit depth and four samples. Asking Chromium for any other ANGLE back end gave the same card.
+The owner's browser draws on their own card.
+
+So the fault is one of two things:
+- **the card's:** a difference this browser cannot show;
+- **a state of the game the poses here did not reach:** a flag served otherwise, a wind, or a
+  sequence of keys.
+
+The page's files are served with `Cache-Control: no-cache`, so a stale script in the owner's
+browser is unlikely.
+
+### The check
+
+- **In the page:** `FreeSailApp.flagsDrawn(names)` (`client/app.js`). It needs the clock held and
+  is run from the browser's console.
+  - **Which flags:** her served flags, `flags` and her signals' `hoists`.
+  - **The combinations:** every combination of the switches named, by default all ten: the
+    light, the scene, the coast, the orbit, the flashes, the smoke, the cloth, the ships, the
+    sails held and the shadows.
+  - **How each flag is tested:** for each combination the view is drawn as it stands, then once
+    more with each flag left out, and the canvas's pixels that differ are counted (a pixel
+    differs by more than 6 in its four channels summed).
+    - A flag is left out by making its place no place, so the other flags keep their names and
+      their cloth keeps its state.
+  - **A fault:** a flag that shows in the view of its camera alone, but in no pixel under a
+    combination. The cameras are the fixed view; the scene's eye, which the coast and the ships
+    in sight take too; and the orbit.
+  - **What it returns:** each combination's pixels, the faults, and the browser's card
+    (`renderer`) and depth bits.
+  - **The cost here:** two seconds for 16 combinations, 130 seconds for all 1,024.
+- **On the command line:** `python tools/pilot_flags_check.py` (new). It works through these
+  steps:
+  1. It serves the game with the ships in sight, in a thread of its own process on a free port.
+     Its consent records and saves go to a temporary folder.
+  2. It opens the page in the pre-installed Chromium with every switch on.
+  3. It advances the clock 600 ticks and holds it, then runs the page's check.
+  4. It prints each flag's fewest pixels and every fault, and exits 1 on a fault or a page
+     error.
+  - **Options:** `--scenario`, `--ticks` and `--switches`.
+  - **The pose:** with no scenario it writes the owner's pose, with the brig-sloop a cable and a
+    half off as well, so that another ship's flags are cloth too.
+  - **Its run on 64aa193:** 1,024 combinations at tick 600, with no fault, in 156 seconds
+    (3 minutes 38 seconds with the serving and the page's opening). The red ensign at the peak
+    showed in 428 pixels at the fewest, the red pendant at the main truck in 119. Each camera
+    alone: the fixed view 563 and 136, the scene's eye 619 and 143, the orbit 511 and 125. Exit 0.
+  - **Why it is not a test:** the slow tier is chosen in `tests/conftest.py`, which is not the
+    pilot's file. A test file would have put a two-minute browser run in the fast tier.
+
+### What would find the cause
+
+These steps are on the owner's machine. Set the pose where the ensign is missing, and hold the
+clock. Then, in the browser's console:
+
+```js
+FreeSailApp.flagsDrawn(["cloth", "ships", "shadow", "aback"])
+```
+
+This takes a couple of seconds here. Then run `FreeSailApp.flagsDrawn()`, all 1,024
+combinations, which takes a few minutes. What to bring back:
+- the result's `faults` and `alone`;
+- its `renderer` and `depthBits`;
+- a picture of the view with the ensign missing, and its bearing.
+
+A fault names the switches it needs, and the renderer names the card. With those, the cause can
+be found and mended at its root.
+
+### Found on the way, and mended: the keys
+
+(e) put the asking of the ships in sight between the switches' keys and the lanterns' turn, so the
+lanterns' `else` hung from the asking:
+- With the ships or the coast on, the y key did nothing.
+- With both off, every other switch's key turned her lanterns as well.
+
+Pressing y, y, u, f, b, e, e, y gave:
+- **At d605c54, ships and coast on:** her lanterns stayed none throughout.
+- **At d605c54, both off:** stern, top, nets, none, stern, stern, top, nets.
+- **Now, in both:** stern, top, top, top, top, top, top, nets.
+
+The asking now follows the whole chain, after any switch.
+
+### Files touched
+
+- `client/app.js`: the keys, and the check.
+- `tools/pilot_flags_check.py`, new: ruff clean, no line over 100.
+
+`client/shipgl.js` is untouched, so the fixed view's pixels and the model's picture are as they
+were. The page never calls the check itself.
+
+### Tests
+
+- `tests/test_server.py`, `tests/test_map_view.py` and `tests/test_browser_probe.py` with
+  `--slow`: 83 passed, none skipped, in 310 seconds. They were run on the tree that became
+  64aa193, with (g)'s server side beside it uncommitted (`freesail/ui/pilot_ships.py`, not in
+  this commit).
+- `ruff check` and `ruff format --check` on the new tool: clean; no line over 100.
+- No test was skipped, xfailed or loosened, and no pin moved.
+
+### Poses, for the coordinating session
+
+- **The owner's pose:** the scenario above, served with
+  `python -m freesail.ui.pilot_ships --pilot-ships --scenario <file>`, and the owner's address. The
+  ensign shows from 17:30 on.
+- **The check:** `python tools/pilot_flags_check.py` on the pilot's branch, or
+  `FreeSailApp.flagsDrawn()` in any browser with the clock held.
