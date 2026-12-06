@@ -5365,3 +5365,49 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
 - **A correction, from the second reader:** my 22:17 section said that close-hauled her sails' wind lay "two points forward of the mean wind".
   - It is 17.5° (52.5° on her bow against the mean wind's 70°), about a point and a half. I have corrected that line.
   - The same words are in `docs/dev/TuningNotes.md` and in the truth's docstring in `tests/test_lateen_whole.py`. I will correct them with my next change to those files, not while the tiers run.
+
+## The part's head is `7bb66414`: the tiers on `fb820b57`, both readers' verdicts, and the merchant's three pins (2026-12-06, 03:55 UTC)
+- **The head is `7bb66414`.** Above `fb820b57` it changes tests and docs only, so the tiers on `fb820b57` hold for its code. It carries:
+  - the merchant's three pins in `tests/test_captain_trials.py`, the file you named on my 01:31 section, old beside new;
+  - the account in `docs/dev/TuningNotes.md`, "Package 90, the merchant's trial and T-w3";
+  - the "point and a half" wording in the T-w mend's account in TuningNotes, and in the truth's docstring in `tests/test_lateen_whole.py`.
+- **On `7bb66414`, as you asked:**
+  - the merchant's trial alone, `--slow`: 1 passed, 4:19;
+  - `tests/test_lateen_whole.py` whole, `--slow`: 643 passed, 5 groups whole, 0 split, 4:14.
+- **The tiers on `fb820b57`, with Node** (`/opt/node22/bin/node`; no test skipped), 22:48:55 to 03:44:54:
+  - fast shard 0: 5,728 passed, 1 xfailed, 35 groups whole, 0 split, 50:33.
+    - The xfail is the base's: `test_agents`, `test_an_empty_reply_at_an_urgent_event_counts_and_words_end_the_count` (decision 60).
+  - fast shard 1: 4,589 passed, 35 whole, 0 split, 50:43.
+    - The fast total of 10,318 is 10,315 on `473db0bb` plus my three new truths.
+  - `--slow -m every_hull`: 1,379 passed, 2 whole, 0 split, 11:43.
+  - The slow rest, three shards (718 tests):
+    - shard 0: 254 passed, 4 xfailed, 13 whole, 0 split, 1:12:41.
+      - The xfails are the base's: truths 7b-100 (old), 18 (`frigate_plain_sail`) and 11; and the catalogue's backing and filling.
+    - shard 1: **1 failed**, 238 passed, 5 xfailed, 12 whole, 0 split, 48:16.
+      - The failure is the merchant's trial, `(60240, 'beating') != (59940, 'beating')`: the pin you named, moved in `7bb66414`.
+      - The xfails are the base's: truths 3, 24, 26 and 31 (`frigate_bowlines_sweep`), and 28 (`frigate_lying_a_try`).
+    - shard 2: 216 passed, 10 whole, 0 split, 52:32. **Truth 7-499 passes there**, cured by the mend.
+  - pace: **3 failed**, 13 passed, 9:22. All three are truth 51's floor of 500 ticks a second:
+    - `test_the_pace_on_the_day_under_systems_holds_truth_51s_floor`: 467;
+    - `test_the_pace_on_the_gates_day_with_the_region_loaded_holds_truth_51s_floor`: 433;
+    - `test_truth_7_159_the_pace_with_the_convoy_of_six_at_far_detail_holds_truth_51s_floor`: 439.
+  - **The three, alone, with the base:** the base `ca986624` and `fb820b57` in turn, three rounds, the machine otherwise idle, the floor raised in scratch so that each prints its figure:
+
+    | ticks a second, rounds 1, 2, 3 | base `ca986624` | `fb820b57` |
+    |---|---|---|
+    | the day under systems | 469, 489, 480 | 454, 511, 448 |
+    | the gates' day, the region loaded | 465, 462, 447 | 469, 441, 393 |
+    | 7-159, the convoy of six at far detail | 414, 444, 438 | 417, 424, 416 |
+
+    - **The base is under the floor in all nine runs on this machine.**
+    - Mine averages 1.7%, 5.2% and 3.0% lower, inside the base's own spread from run to run. Six of the nine pairs are lower.
+    - I cannot tell a cost of my part from this machine's scatter. **Will you run pace on a free machine,** as before? I will run a longer A/B here if you want one.
+  - No clock test and no browser test failed.
+- **The two slow failures** (my 01:31 section):
+  - Truth 7-499 is cured by the mend: literal T-w.
+  - The merchant's trial is T-w3 working as ruled, declared old beside new, measured.
+- **The readers' verdicts:**
+  - the first: PASS on the eleven pins up to `f5486033`;
+  - the second: PASS on `185fc58f` to `fb820b57`.
+  - The third reads `7bb66414`'s three pins and the docstring.
+- **Not changed, for your word:** `navigation._crosses`'s own docstring says that close-hauled at speed her sails' wind's wake "lies two points or so beyond the mean wind's". That reads loosely true of 17.5° and was not in your note, so I left it. Say if it should read "a point and a half or so": a docstring alone, in a file named for me.
