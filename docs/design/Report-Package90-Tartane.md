@@ -5569,3 +5569,23 @@ declared and one reason I had misworded. Both are mended in **b5d60d36**, which 
     b5d60d36 does not change: it changes test lists and the words of a docstring and the notes.
 - **Her one hash is b5d60d36.** This section is pushed after it, in a commit that adds this
   report alone.
+
+### 36.8 The reader's verdict on b5d60d36: PASS
+
+As the coordinating session sent it:
+- `EVERY_HULL_TESTS` is 83c6ac9c's list plus four names of her branch's own, and the three
+  guards are defined at their lines.
+- `tests/test_conftest_lists.py` would fail on 9135d066, naming the three, and passes on
+  b5d60d36.
+- `CARRIED_DEAD` is narrow, exact and two-way. Its four names match no function at 3465f79c,
+  83c6ac9c or b5d60d36, so the exemption skips no test.
+- `tests/test_tartane.py` moves its docstring only, naming B-8's sternway line.
+
+**Her one hash is b5d60d36.** What remains is her pace on the owner's machine, which the
+coordinating session runs when the machine is free. If it holds, she waits for the lead's gate as
+she is.
+
+**For the lead's list (carried by the coordinating session):** the trunk's four dead
+`SLOW_TESTS` names (§36.7). The tests they once named seem to survive under new names, unmarked:
+`test_orders_m4a.py:319` (`test_the_starter_file_loads_in_the_console_and_every_order_is_entered`)
+and `test_rollup.py:239` (`test_the_server_takes_speed_to_a_thousand_and_serves_the_store_by_ticks`).
