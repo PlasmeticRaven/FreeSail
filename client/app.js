@@ -90,6 +90,8 @@
     if (glView.on && drawShipGL(snap, facing, outs, info)) return;
     if (glView.canvas) glView.canvas.hidden = true;
     svg.style.background = "";
+    svg.style.position = "";
+    svg.style.zIndex = "";
     var skeleton = P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
     var scene = P.project(skeleton, facing, snap.ship.heel);
     root.ShipView.render(svg, scene, info);
@@ -105,7 +107,20 @@
   // so, the view in perspective from EYE metres off (150 unless said); there for the pilot's
   // measures, since the game serves no second ship's drawing.
 
-  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null };
+  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null, orbit: false, cam: null, orbitSaid: false };
+
+  // The orbit (the pilot's branch only): `&orbit=1` or the key O (shift and o: o alone is the
+  // chart's ring), with the WebGL view. A free eye in perspective about her: a drag turns it
+  // round her and tilts it from the water up to above her trucks, the wheel brings it nearer or
+  // takes it farther within limits, and a double-click brings it back to her lee side; [ and ]
+  // still turn it a point. The ships in sight and the coast are seen from the same eye. The SVG's
+  // sea, its line and its smoke and flashes, drawn for the view from afar, are hidden while it
+  // orbits: the WebGL draws the sea to the horizon.
+  var ORBIT_TILT = U.rad(4), ORBIT_HOME_ZOOM = 0.7, ORBIT_TURN = U.rad(0.4), ORBIT_ZOOM_STEP = 0.0015;
+
+  function orbitHome() {
+    glView.cam = { tilt: ORBIT_TILT, zoom: ORBIT_HOME_ZOOM };
+  }
 
   // The light experiment (the pilot's branch only): `&light=1` or the key u, with the WebGL view.
   // The sun by the ship's clock (`ship_time`) at her reckoned latitude, 50° N where the snapshot
@@ -239,7 +254,12 @@
     }
     var coast = !k && glView.coast ? coastOf(snap) : null;
     var light = glView.light ? sunVector(snap) : null;
-    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: eye, haze: haze, light: light, lanterns: glView.lanterns, coast: coast });
+    var orbit = glView.orbit ? glView.cam || (orbitHome(), glView.cam) : null;
+    if (orbit) {
+      eye = 0;
+      haze = hazeOf(snap);
+    }
+    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: eye, haze: haze, light: light, lanterns: glView.lanterns, coast: coast, orbit: orbit, wind: snap.wind ? snap.wind.mean_speed : 0 });
     if (!made) {
       if (!glView.said) note("This browser gives no WebGL2; the ship is drawn as before.");
       glView.said = true;
@@ -253,6 +273,21 @@
     svg.style.background = made.light ? made.light.sky : "";
     var skyRect = svg.querySelector(".sky");
     if (skyRect && made.light) skyRect.style.fill = made.light.sky;
+    // orbiting, the WebGL draws the sky and the sea, and the SVG, with its caption alone, lies
+    // over it
+    svg.style.position = made.orbit ? "relative" : "";
+    svg.style.zIndex = made.orbit ? "1" : "";
+    if (made.orbit) {
+      // kept within its limits
+      glView.cam.tilt = made.orbit.tilt;
+      glView.cam.zoom = made.orbit.zoom;
+      if (!glView.orbitSaid) note("The view orbits: drag to turn it round her and tilt it, the wheel to come nearer or go farther, a double-click for her lee side again.");
+      glView.orbitSaid = true;
+      svg.style.background = "transparent";
+      Array.prototype.forEach.call(svg.querySelectorAll(".sky, .sea, .sea-line, .effects"), function (e) {
+        e.style.display = "none";
+      });
+    }
     canvas.hidden = false;
     made.ms.skeleton = t1 - t0;
     made.ms.mesh = t2 - t1;
@@ -870,6 +905,50 @@
     log.append({ tick: state.snapshot ? state.snapshot.tick : 0, ship_time: state.snapshot ? state.snapshot.ship_time : "T", severity: "routine", kind: "client.note", text: text, stamp: "" });
   }
 
+  // The orbit's drag, wheel and double-click, on the ship's panel; nothing unless it orbits.
+  function orbitControls() {
+    var holder = svg && svg.parentNode, from = null;
+    if (!holder) return;
+    function orbiting() {
+      return glView.on && glView.orbit && state.snapshot;
+    }
+    holder.addEventListener("mousedown", function (ev) {
+      if (!orbiting() || ev.button !== 0) return;
+      from = [ev.clientX, ev.clientY];
+      ev.preventDefault();
+    });
+    window.addEventListener("mousemove", function (ev) {
+      if (!from || !orbiting()) return;
+      var dx = ev.clientX - from[0], dy = ev.clientY - from[1];
+      from = [ev.clientX, ev.clientY];
+      if (!glView.cam) orbitHome();
+      var current = state.facingOverride !== null ? state.facingOverride : P.leewardFacing(state.snapshot.ship.tack);
+      state.facingOverride = U.wrap2pi(current - dx * ORBIT_TURN);
+      glView.cam.tilt += dy * ORBIT_TURN;
+      drawShip();
+    });
+    window.addEventListener("mouseup", function () {
+      from = null;
+    });
+    holder.addEventListener(
+      "wheel",
+      function (ev) {
+        if (!orbiting()) return;
+        ev.preventDefault();
+        if (!glView.cam) orbitHome();
+        glView.cam.zoom *= Math.exp(ev.deltaY * ORBIT_ZOOM_STEP);
+        drawShip();
+      },
+      { passive: false }
+    );
+    holder.addEventListener("dblclick", function () {
+      if (!orbiting()) return;
+      state.facingOverride = null;
+      orbitHome();
+      drawShip();
+    });
+  }
+
   // -- wiring -----------------------------------------------------------------------
 
   function init() {
@@ -885,6 +964,7 @@
     glView.lanterns = LANTERN_WORDS[params.get("lanterns")] || null;
     glView.scene = params.get("scene") === "1";
     glView.coast = params.get("coast") === "1";
+    glView.orbit = params.get("orbit") === "1";
     if (params.has("facing")) {
       var f = Number(params.get("facing"));
       if (!isNaN(f)) state.facingOverride = U.rad(f);
@@ -1032,9 +1112,11 @@
         drawShip();
         return;
       }
-      if (ev.key === "u" || ev.key === "y" || ev.key === "k" || ev.key === "c") {
-        // the experiments' switches: the light, her lanterns in turn, the ships in sight, the coast
+      if (ev.key === "u" || ev.key === "y" || ev.key === "k" || ev.key === "c" || ev.key === "O") {
+        // the experiments' switches: the light, her lanterns in turn, the ships in sight, the
+        // coast, the orbit (O, shift and o: o alone is the chart's ring)
         if (ev.key === "u") glView.light = !glView.light;
+        else if (ev.key === "O") glView.orbit = !glView.orbit;
         else if (ev.key === "k") glView.scene = !glView.scene;
         else if (ev.key === "c") glView.coast = !glView.coast;
         else glView.lanterns = LANTERN_TURN[(LANTERN_TURN.indexOf(glView.lanterns) + 1) % LANTERN_TURN.length];
@@ -1052,6 +1134,7 @@
     window.addEventListener("resize", function () {
       if (state.snapshot) seaMap.draw(state.snapshot);
     });
+    orbitControls();
 
     input.focus();
     connect();
