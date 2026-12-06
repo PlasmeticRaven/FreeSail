@@ -107,7 +107,7 @@
   // so, the view in perspective from EYE metres off (150 unless said); there for the pilot's
   // measures, since the game serves no second ship's drawing.
 
-  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null, orbit: false, cam: null, orbitSaid: false };
+  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null, orbit: false, cam: null, orbitSaid: false, orbitWorld: false };
 
   // The orbit (the pilot's branch only): `&orbit=1` or the key O (shift and o: o alone is the
   // chart's ring), with the WebGL view. A free eye in perspective about her: a drag turns it
@@ -115,11 +115,22 @@
   // takes it farther within limits, and a double-click brings it back to her lee side; [ and ]
   // still turn it a point. The ships in sight and the coast are seen from the same eye. The SVG's
   // sea, its line and its smoke and flashes, drawn for the view from afar, are hidden while it
-  // orbits: the WebGL draws the sea to the horizon.
+  // orbits: the WebGL draws the sea to the horizon. By default the eye turns with her heading;
+  // `&orbit=world` or the key w holds its bearing to the world, so that she turns under it (the
+  // owner's word of 2026-12-06), its distance, its tilt and the controls as before.
   var ORBIT_TILT = U.rad(4), ORBIT_HOME_ZOOM = 0.7, ORBIT_TURN = U.rad(0.4), ORBIT_ZOOM_STEP = 0.0015;
 
   function orbitHome() {
     glView.cam = { tilt: ORBIT_TILT, zoom: ORBIT_HOME_ZOOM };
+  }
+
+  /** The orbit held to the world: her turn between two snapshots taken off the view's bearing,
+   *  which is her own, so that the eye keeps its bearing to the world. */
+  function holdBearing(prev, snap) {
+    if (!glView.on || !glView.orbit || !glView.orbitWorld || !prev || !prev.ship || !snap.ship) return;
+    if (prev.ship.name !== snap.ship.name || typeof prev.ship.heading !== "number" || typeof snap.ship.heading !== "number") return;
+    var current = state.facingOverride !== null ? state.facingOverride : P.leewardFacing(prev.ship.tack);
+    state.facingOverride = U.wrap2pi(current - (snap.ship.heading - prev.ship.heading));
   }
 
   // The light experiment (the pilot's branch only): `&light=1` or the key u, with the WebGL view.
@@ -281,7 +292,7 @@
       // kept within its limits
       glView.cam.tilt = made.orbit.tilt;
       glView.cam.zoom = made.orbit.zoom;
-      if (!glView.orbitSaid) note("The view orbits: drag to turn it round her and tilt it, the wheel to come nearer or go farther, a double-click for her lee side again.");
+      if (!glView.orbitSaid) note("The view orbits: drag to turn it round her and tilt it, the wheel to come nearer or go farther, a double-click for her lee side again; w holds its bearing to the world as she turns under it, or lets it turn with her again.");
       glView.orbitSaid = true;
       svg.style.background = "transparent";
       Array.prototype.forEach.call(svg.querySelectorAll(".sky, .sea, .sea-line, .effects"), function (e) {
@@ -391,6 +402,7 @@
 
   function onSnapshot(snap) {
     noteAction(state.snapshot, snap);
+    holdBearing(state.snapshot, snap);
     state.snapshot = snap;
     if (snap.driver) state.driver = snap.driver;
     var followed = followedId(snap);
@@ -964,7 +976,8 @@
     glView.lanterns = LANTERN_WORDS[params.get("lanterns")] || null;
     glView.scene = params.get("scene") === "1";
     glView.coast = params.get("coast") === "1";
-    glView.orbit = params.get("orbit") === "1";
+    glView.orbit = params.get("orbit") === "1" || params.get("orbit") === "world";
+    glView.orbitWorld = params.get("orbit") === "world";
     if (params.has("facing")) {
       var f = Number(params.get("facing"));
       if (!isNaN(f)) state.facingOverride = U.rad(f);
@@ -1110,6 +1123,12 @@
       if (ev.key === "g") {
         glView.on = !glView.on; // the WebGL pilot's switch
         drawShip();
+        return;
+      }
+      if (ev.key === "w") {
+        // the orbit's bearing held to the world, or turning with her again
+        glView.orbitWorld = !glView.orbitWorld;
+        if (glView.on && glView.orbit) note(glView.orbitWorld ? "The orbit holds its bearing to the world: she turns under it." : "The orbit turns with her again.");
         return;
       }
       if (ev.key === "u" || ev.key === "y" || ev.key === "k" || ev.key === "c" || ev.key === "O") {
