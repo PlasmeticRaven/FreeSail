@@ -80,15 +80,59 @@
     if (!state.ship || !state.snapshot || !svg) return;
     var snap = state.snapshot;
     var facing = state.facingOverride !== null ? state.facingOverride : P.leewardFacing(snap.ship.tack);
-    var skeleton = P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
-    var scene = P.project(skeleton, facing, snap.ship.heel);
     state.action.facing = facing;
     state.action.heel = snap.ship.heel;
-    root.ShipView.render(svg, scene, {
+    var info = {
       name: state.ship.name,
       facingWords: facingWords(facing),
       heelWords: U.formatSigned(snap.ship.heel, "to starboard", "to larboard"),
-    });
+    };
+    if (glView.on && drawShipGL(snap, facing, outs, info)) return;
+    if (glView.canvas) glView.canvas.hidden = true;
+    var skeleton = P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
+    var scene = P.project(skeleton, facing, snap.ship.heel);
+    root.ShipView.render(svg, scene, info);
+  }
+
+  // -- the WebGL pilot (package 90, the owner's V-g and V-o) ---------------------------------
+  // The ship drawn through WebGL (client/shipgl.js) on a canvas over the SVG view, behind a
+  // switch: `?view=webgl` on the page's address, or the key g. Off by default, when the view is
+  // today's. On, the SVG draws the sky, the sea, the caption and the effects as before, with no
+  // figures, at the view box the canvas is drawn to; a turn of the view rebuilds no mesh.
+
+  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false };
+
+  function drawShipGL(snap, facing, outs, info) {
+    if (!root.ShipGL) return false;
+    var canvas = glView.canvas || (glView.canvas = $("ship-gl"));
+    if (!canvas) return false;
+    var panel = canvas.parentNode.getBoundingClientRect(), r = svg.getBoundingClientRect();
+    var dpr = root.devicePixelRatio || 1;
+    canvas.style.left = r.left - panel.left + "px";
+    canvas.style.top = r.top - panel.top + "px";
+    canvas.style.width = r.width + "px";
+    canvas.style.height = r.height + "px";
+    canvas.width = Math.max(1, Math.round(r.width * dpr));
+    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    var t0 = root.performance.now();
+    var same = !outs && glView.snap === snap && glView.skeleton;
+    var skeleton = same ? glView.skeleton : P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
+    var t1 = root.performance.now();
+    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: same ? glView.mesh : null, pxRatio: dpr });
+    if (!made) {
+      if (!glView.said) note("This browser gives no WebGL2; the ship is drawn as before.");
+      glView.said = true;
+      glView.on = false;
+      return false;
+    }
+    glView.snap = outs ? null : snap;
+    glView.skeleton = outs ? null : skeleton;
+    glView.mesh = outs ? null : made.mesh;
+    root.ShipView.render(svg, { figures: [], bounds: made.bounds }, info);
+    canvas.hidden = false;
+    made.ms.skeleton = t1 - t0;
+    glView.last = made.ms;
+    return true;
   }
 
   // -- the action between snapshots (package 81, Design-ViewerAction.md §4, §6) -----------
@@ -337,9 +381,17 @@
     off.setAttribute("height", h);
     holder.appendChild(off);
     document.body.appendChild(holder);
-    var sky;
+    var sky, gl = null;
     try {
-      var scene = P.project(P.buildSkeleton(state.ship, snap), facing, snap.ship.heel);
+      // the WebGL pilot: the ship drawn on a canvas of SHIP_PX laid over the backdrop below
+      if (glView.on && root.ShipGL) {
+        var gc = glView.pictureCanvas || (glView.pictureCanvas = document.createElement("canvas"));
+        gc.width = w;
+        gc.height = h;
+        gl = root.ShipGL.render(gc, P.buildSkeleton(state.ship, snap), facing, snap.ship.heel, { preserve: true, finish: true });
+        if (gl) gl.canvas = gc;
+      }
+      var scene = gl ? { figures: [], bounds: gl.bounds } : P.project(P.buildSkeleton(state.ship, snap), facing, snap.ship.heel);
       root.ShipView.render(off, scene, {
         name: state.ship.name,
         facingWords: req.facing_words || facingWords(facing),
@@ -366,6 +418,7 @@
         ctx.fillStyle = sky && sky !== "rgba(0, 0, 0, 0)" ? sky : "#dfe7ea";
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
+        if (gl) ctx.drawImage(gl.canvas, 0, 0, w, h);
         lastPaint = { view: "ship", ms: (root.performance ? root.performance.now() : 0) - t0, span: "" };
         ok(c);
       };
@@ -700,6 +753,7 @@
     svg = $("ship-view");
 
     var params = new URLSearchParams(location.search);
+    glView.on = params.get("view") === "webgl";
     if (params.has("facing")) {
       var f = Number(params.get("facing"));
       if (!isNaN(f)) state.facingOverride = U.rad(f);
@@ -842,6 +896,11 @@
         mapTool(MAP_KEYS[ev.key]);
         return;
       }
+      if (ev.key === "g") {
+        glView.on = !glView.on; // the WebGL pilot's switch
+        drawShip();
+        return;
+      }
       var current = state.facingOverride !== null ? state.facingOverride : state.snapshot ? P.leewardFacing(state.snapshot.ship.tack) : Math.PI / 2;
       if (ev.key === "]") state.facingOverride = U.wrap2pi(current + U.POINT);
       else if (ev.key === "[") state.facingOverride = U.wrap2pi(current - U.POINT);
@@ -858,6 +917,6 @@
     connect();
   }
 
-  root.FreeSailApp = { init: init, state: state, drawShip: drawShip, picture: picture };
+  root.FreeSailApp = { init: init, state: state, drawShip: drawShip, picture: picture, glView: glView };
   document.addEventListener("DOMContentLoaded", init);
 })(window);

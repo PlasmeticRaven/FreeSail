@@ -1475,3 +1475,55 @@ their junit files.
 - **The hash for T-v4b and T-v5 stays a1f9330.**
 
 I stop here and wait for the coordinating session's word.
+
+## 2026-12-06: the WebGL pilot, a first frame, on `claude/pkg-90-webgl-pilot`
+
+**This branch is the pilot's alone.** It was cut from `claude/pkg-90` at ebba8e5c by the owner's
+word (Part F, V-o), and is never to be merged. Pushing to it was allowed in this session.
+Today's SVG view stays the default, and is unchanged.
+
+**What draws.** A new file, `client/shipgl.js`, draws the ship through raw WebGL2, with no library,
+no build step and no network. It takes `Projection.buildSkeleton`'s figures in the ship's own
+metres, and replaces only the last step (the painter's order and the SVG elements) by triangles
+drawn against a depth buffer:
+- a sail of three or four edges as the Coons patch of its curved edges, 8 by 8;
+- any other outline ear-clipped in its own plane, the shortest ear first;
+- spars, lines and outlines as quads of the stylesheet's widths in pixels;
+- the colours and widths read from style.css;
+- the heel, the facing, the faces seen from one side only (`outward`) and the cut at the water
+  (`sea`) done in the shaders, as `project` does them;
+- the view box `ShipView.render`'s, from the same bounds.
+
+The SVG still draws the sky, the sea, the caption and the effects, under the canvas.
+
+**The switch:** `?view=webgl` on the page's address, or the key g. Beside the new file, it changes:
+- `client/app.js`: the WebGL branch of `drawShip` and of the model's picture, and the switch;
+- `client/index.html`: the canvas and the script;
+- `client/style.css`: the canvas laid over the view.
+
+**The first frame:** the three-decker in light airs, from her starboard beam, unheeled. That is
+every sail she can set, 135° off the wind on the starboard tack. Her 2,230 figures make 23,427
+triangles, on the same view box as the SVG's to the pixel.
+
+**Seen already, to be judged against the depth checker in the measures:**
+- **The hull's flush figures need their triangles laid on her curved side.** The first ear-clip
+  fanned long chords across a strip of the side, and the bands broke behind them. The shortest
+  ear first lays a strip rung by rung, and the bands are whole.
+- **The port lids are drawn whole over the bands.** The SVG's painter lays part of each lid under
+  a band's strip.
+- **The lower studding sail at the fore** is drawn before the hull's bow, where the painter has it
+  behind.
+
+**The pose to look at:** the three-decker, every sail set in light airs, from her lee beam. Load
+the page with `?view=webgl`, and press g to see today's view in its place.
+
+**The committed tests are unchanged.** The server's, the pictures' and the harbour's files pass on
+this branch: 109 passed, none skipped. The whole tier comes with the measures.
+
+**Next, the measures:**
+1. correctness against the depth checker on the named poses;
+2. speed;
+3. the look;
+4. the model's picture;
+5. a second ship;
+6. the cost.
