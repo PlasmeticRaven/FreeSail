@@ -107,7 +107,7 @@
   // so, the view in perspective from EYE metres off (150 unless said); there for the pilot's
   // measures, since the game serves no second ship's drawing.
 
-  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null, orbit: false, cam: null, orbitSaid: false, orbitWorld: false, flash: false };
+  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null, orbit: false, cam: null, orbitSaid: false, orbitWorld: false, flash: false, smoke: false };
 
   // The orbit (the pilot's branch only): `&orbit=1` or the key O (shift and o: o alone is the
   // chart's ring), with the WebGL view. A free eye in perspective about her: a drag turns it
@@ -292,8 +292,10 @@
     canvas.style.top = r.top - panel.top - holder.clientTop + "px";
     canvas.style.width = r.width + "px";
     canvas.style.height = r.height + "px";
-    canvas.width = Math.max(1, Math.round(r.width * dpr));
-    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    // its buffer sized only when the size changes: setting it, even to the same, makes it anew
+    var cw = Math.max(1, Math.round(r.width * dpr)), ch = Math.max(1, Math.round(r.height * dpr));
+    if (canvas.width !== cw) canvas.width = cw;
+    if (canvas.height !== ch) canvas.height = ch;
     var t0 = root.performance.now();
     var same = !outs && glView.snap === snap && glView.skeleton;
     var skeleton = same ? glView.skeleton : P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
@@ -319,7 +321,7 @@
       eye = 0;
       haze = hazeOf(snap);
     }
-    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: eye, haze: haze, light: light, lanterns: glView.lanterns, coast: coast, orbit: orbit, wind: snap.wind ? snap.wind.mean_speed : 0, flashes: glView.flash ? flashesOf(snap) : null });
+    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: eye, haze: haze, light: light, lanterns: glView.lanterns, coast: coast, orbit: orbit, wind: snap.wind ? snap.wind.mean_speed : 0, flashes: glView.flash ? flashesOf(snap) : null, smoke: glView.smoke ? smokeIn(snap) : null });
     if (!made) {
       if (!glView.said) note("This browser gives no WebGL2; the ship is drawn as before.");
       glView.said = true;
@@ -357,6 +359,50 @@
 
   // -- the action between snapshots (package 81, Design-ViewerAction.md §4, §6) -----------
 
+  // The smoke as particles (the pilot's branch only): `&smoke=1` or the key s, with the WebGL
+  // view. Each round's smoke a cloud of puffs in the WebGL (`ShipGL.render`'s `smoke`), let go
+  // from the muzzle along the barrel, rising, growing, drifting with the served apparent wind and
+  // thinning over the action's plume's life; drawn among her sails and hull by their depth, the
+  // SVG's plume left out. The rounds of one tick are rippled as the flashes' are, with either
+  // switch.
+
+  /** The rounds whose smoke may be alive, for the WebGL: each with its moment, its muzzle (ship
+   *  coordinates), its barrel's direction, its charge's scale and a number of its own, read once
+   *  from the action's plume (`effects`) a second after it; the clock now; the air's drift. */
+  function smokeIn(snap) {
+    var A = state.action, d = state.driver || {};
+    if (!A.firings.length || !state.ship) return null;
+    var t = P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
+    var wind = snap.wind || {};
+    var drift = P.windVector(wind.apparent_angle || 0).map(function (v) {
+      return v * (wind.apparent_speed || 0);
+    });
+    var charge = {};
+    (state.ship.guns || []).forEach(function (g) {
+      charge[g.id] = g.charge_lb;
+    });
+    var rounds = [];
+    A.firings.forEach(function (f) {
+      if (!f.smokeFrom) {
+        var plume = P.effects(state.ship, snap, [f], f.tick + 1, {}).figures.filter(function (g) {
+          return g.cls === "plume";
+        })[0];
+        if (!plume) return;
+        // a second out, the plume's centre is its throw along the barrel and a second's drift
+        var go = [plume.centre[0] - drift[0], plume.centre[1] - drift[1], plume.centre[2] - drift[2]];
+        var n = Math.sqrt(go[0] * go[0] + go[1] * go[1] + go[2] * go[2]) || 1;
+        var seed = 0;
+        String(f.gun).split("").forEach(function (ch) {
+          seed = (seed * 31 + ch.charCodeAt(0)) % 9973;
+        });
+        f.smokeFrom = { muzzle: plume.origin, dir: [go[0] / n, go[1] / n, go[2] / n], scale: Math.pow((charge[f.gun] || 6) / 6, 1 / 3), seed: ((seed + f.tick * 7.31) % 1000) / 10 };
+      }
+      var k = f.smokeFrom;
+      rounds.push({ tick: f.tick, muzzle: k.muzzle, dir: k.dir, scale: k.scale, seed: k.seed });
+    });
+    return { rounds: rounds, t: t, drift: drift };
+  }
+
   /** What the new snapshot says happened since the last: the rounds fired, stamped with its
    *  tick, and the guns run out; what has burnt out is let go. */
   function noteAction(prev, snap) {
@@ -372,7 +418,7 @@
       .filter(function (f) {
         return snap.tick - f.tick <= P.constants.PLUME_LIFE_S;
       })
-      .concat(glView.on && glView.flash ? ripple(fresh) : fresh);
+      .concat(glView.on && (glView.flash || glView.smoke) ? ripple(fresh) : fresh);
     var was = {};
     (prev.guns || []).forEach(function (g) {
       was[g.id] = g.state;
@@ -396,17 +442,22 @@
     var t = P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
     var e = P.effects(state.ship, snap, A.firings, t, A.runs);
     var moving = Object.keys(e.moving).length > 0;
-    // the flashes' lights in the WebGL: drawn every frame while one is alive, and once after
-    var gl = glView.on && glView.flash;
+    // the flashes' lights and the smoke's puffs in the WebGL: drawn every frame while one is
+    // alive, and once after
+    var gl = glView.on && glView.flash, smoky = glView.on && glView.smoke;
     var flashing = gl && e.figures.some(function (f) {
       return f.cls === "flash";
     });
-    if (moving || A.wasMoving || flashing || A.wasFlashing) drawShip(moving ? e.moving : null);
+    var smoking = smoky && e.figures.some(function (f) {
+      return f.cls === "plume";
+    });
+    if (moving || A.wasMoving || flashing || A.wasFlashing || smoking || A.wasSmoking) drawShip(moving ? e.moving : null);
     A.wasMoving = moving;
     A.wasFlashing = flashing;
-    var shown = gl ? e.figures.filter(function (f) {
-      return f.cls !== "flash";
-    }) : e.figures;
+    A.wasSmoking = smoking;
+    var shown = e.figures.filter(function (f) {
+      return !(gl && f.cls === "flash") && !(smoky && f.cls === "plume");
+    });
     root.ShipView.renderEffects(svg, P.projectEffects(shown, A.facing, A.heel));
     if (e.alive) A.raf = requestAnimationFrame(actionFrame);
   }
@@ -1038,6 +1089,7 @@
     glView.orbit = params.get("orbit") === "1" || params.get("orbit") === "world";
     glView.orbitWorld = params.get("orbit") === "world";
     glView.flash = params.get("flash") === "1";
+    glView.smoke = params.get("smoke") === "1";
     if (params.has("facing")) {
       var f = Number(params.get("facing"));
       if (!isNaN(f)) state.facingOverride = U.rad(f);
@@ -1191,11 +1243,13 @@
         if (glView.on && glView.orbit) note(glView.orbitWorld ? "The orbit holds its bearing to the world: she turns under it." : "The orbit turns with her again.");
         return;
       }
-      if (ev.key === "u" || ev.key === "y" || ev.key === "k" || ev.key === "c" || ev.key === "O" || ev.key === "f") {
+      if (ev.key === "u" || ev.key === "y" || ev.key === "k" || ev.key === "c" || ev.key === "O" || ev.key === "f" || ev.key === "s") {
         // the experiments' switches: the light, her lanterns in turn, the ships in sight, the
-        // coast, the orbit (O, shift and o: o alone is the chart's ring), the flashes' lights
+        // coast, the orbit (O, shift and o: o alone is the chart's ring), the flashes' lights,
+        // the smoke's puffs
         if (ev.key === "u") glView.light = !glView.light;
         else if (ev.key === "f") glView.flash = !glView.flash;
+        else if (ev.key === "s") glView.smoke = !glView.smoke;
         else if (ev.key === "O") glView.orbit = !glView.orbit;
         else if (ev.key === "k") glView.scene = !glView.scene;
         else if (ev.key === "c") glView.coast = !glView.coast;

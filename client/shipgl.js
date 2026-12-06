@@ -36,6 +36,10 @@
  *   bearing, tilted above the water and nearer or farther; the sea a plane to the horizon.
  * - the guns' flashes as lights (`opts.flashes`): each lights her faces, her sails and the water
  *   near it, and glows at the muzzle, by day or night.
+ * - the smoke as particles (`opts.smoke`: {rounds, t, drift}, `smokeOf`): each round's smoke a
+ *   cloud of puffs let go along the barrel, rising, growing, taking up the apparent wind and
+ *   thinning, lit by the sun, her lanterns and the flashes; drawn after her solid parts, the
+ *   farthest first, read against the depth and written to none.
  */
 (function (root) {
   "use strict";
@@ -65,6 +69,20 @@
   // most MAX_FLASHES at once, the youngest
   var FLASH_K = 3.0, FLASH_HALF_M = 3.0, FLASH_GLOW = 3.0, MAX_FLASHES = 16;
   var FLASH_COLOUR = [1.0, 0.8, 0.52];
+  // the smoke as particles (experiment (b), judgement, the plume's figures kept: its throw, its
+  // growth, its life): SMOKE_PER_ROUND puffs a round, SMOKE_BLAST of them let go in the blast and
+  // the rest over SMOKE_EMIT_S, thrown along the barrel to about the plume's throw over
+  // SMOKE_TAU_S, taking up the apparent wind over SMOKE_TAKE_S, rising at SMOKE_RISE (m/s) and
+  // by SMOKE_LIFT_M at first, wandering by SMOKE_WANDER (m a root second); each puff's radius
+  // SMOKE_R0_M, swelling by SMOKE_SWELL_M over SMOKE_SWELL_S in the blast and growing by
+  // SMOKE_GROW (m a root second); its opacity SMOKE_ALPHA thinning with the plume's life; at most
+  // MAX_SMOKE puffs. The blast's smoke is there while the flash lives, for it to light. The
+  // smoke takes a flash's light SMOKE_FLASH_K times as a face does, falling to half at
+  // SMOKE_FLASH_HALF_M: smoke scatters the light through itself, so a cloud glows at the flash
+  var SMOKE_PER_ROUND = 40, SMOKE_BLAST = 0.5, SMOKE_EMIT_S = 0.25, SMOKE_TAU_S = 0.1, SMOKE_TAKE_S = 1.5;
+  var SMOKE_RISE = 0.12, SMOKE_LIFT_M = 0.8, SMOKE_WANDER = 0.35, SMOKE_R0_M = 0.3, SMOKE_GROW = 0.75;
+  var SMOKE_SWELL_M = 1.0, SMOKE_SWELL_S = 0.04, SMOKE_FLASH_K = 2, SMOKE_FLASH_HALF_M = 6;
+  var SMOKE_ALPHA = 0.45, SMOKE_THROW_M = 4, SMOKE_LIFE_S = 30, MAX_SMOKE = 4096;
   // the coast experiment: the land's colour and its line's (judgement), the earth's radius and the
   // refraction that lifts what lies low on the horizon (the navigator's 0.13 of the curve)
   var LAND_COLOUR = [0.6, 0.56, 0.44, 1], COAST_LINE = [0.3, 0.29, 0.25, 1];
@@ -793,6 +811,113 @@
     "  outColour = vec4(c, max(core, halo)); }",
   ].join("\n");
 
+  // the smoke's puffs (experiment (b)): each a quad facing the eye, `aC` its corner, at `aCentre`
+  // (her own axes as upright: the smoke is in the air), `aSize` metres in radius, `aAlpha` its
+  // opacity at its middle and `aSeed` its lumps; lit as a ball of smoke by the sun, the sky, her
+  // lanterns and the guns' flashes, hazed as the ship is
+  var SMOKE_VS = [
+    "#version 300 es",
+    "in vec2 aC; in vec3 aCentre; in float aSize; in float aAlpha; in float aSeed;",
+    COMMON,
+    "out vec2 vUV; out float vAlpha; out float vSeed; out vec3 vW; out float vZ;",
+    "void main() { vec2 k = aC * 2.0 - 1.0; vec4 c = place(aCentre, 1.0, 0.0);",
+    "  gl_Position = c + vec4(k.x * aSize * uNdc.x, -k.y * aSize * uNdc.z, 0.0, 0.0);",
+    "  vUV = k; vAlpha = aAlpha; vSeed = aSeed; vW = world(aCentre, 1.0); vZ = dot(vW, uToShip); }",
+  ].join("\n");
+  var SMOKE_FS = [
+    "#version 300 es",
+    "precision highp float;",
+    "in vec2 vUV; in float vAlpha; in float vSeed; in vec3 vW; in float vZ; out vec4 outColour;",
+    "uniform vec3 uSmoke; uniform float uLight; uniform vec3 uSun; uniform vec3 uAmb; uniform vec3 uSunCol;",
+    "uniform vec3 uRight; uniform vec3 uUp; uniform vec3 uToViewer; uniform float uOrbit; uniform vec3 uEyeW;",
+    "uniform vec3 uLamps[" + MAX_LAMPS + "]; uniform int uLampN; uniform vec3 uLampCol;",
+    "uniform vec4 uFlashes[" + MAX_FLASHES + "]; uniform int uFlashN; uniform vec3 uFlashCol;",
+    "uniform vec3 uHaze; uniform float uHazeM;",
+    "float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
+    "float lumps(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);",
+    "  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }",
+    "void main() { float r2 = dot(vUV, vUV); if (r2 > 1.0) discard;",
+    "  float a = vAlpha * (1.0 - r2) * (1.0 - r2) * (0.55 + 0.9 * lumps(vUV * 1.8 + vSeed * 37.0));",
+    "  vec3 tv = uOrbit > 0.5 ? normalize(uEyeW - vW) : uToViewer;",
+    "  vec3 n = normalize(vUV.x * uRight + vUV.y * uUp + sqrt(1.0 - r2) * tv);",
+    "  vec3 glow = vec3(0.0);",
+    "  for (int i = 0; i < " + MAX_FLASHES + "; i++) { if (i >= uFlashN) break;",
+    "    vec3 L = uFlashes[i].xyz - vW; float d = length(L);",
+    "    glow += uFlashCol * uFlashes[i].w * " + SMOKE_FLASH_K.toFixed(1) + " * (0.6 + 0.4 * dot(n, L / max(d, 1e-3))) / (1.0 + d * d / " + (SMOKE_FLASH_HALF_M * SMOKE_FLASH_HALF_M).toFixed(1) + "); }",
+    "  vec3 rgb = uSmoke;",
+    "  if (uLight > 0.5) { vec3 lamps = vec3(0.0);",
+    "    for (int i = 0; i < " + MAX_LAMPS + "; i++) { if (i >= uLampN) break;",
+    "      vec3 L = uLamps[i] - vW; float d = length(L);",
+    "      lamps += uLampCol * (0.6 + 0.4 * dot(n, L / max(d, 1e-3))) / (1.0 + d * d / " + (LAMP_HALF_M * LAMP_HALF_M).toFixed(1) + "); }",
+    "    rgb *= uAmb + uSunCol * (0.35 + 0.65 * max(dot(n, uSun), 0.0)) + lamps + glow; }",
+    "  else rgb *= 1.0 + glow;",
+    "  rgb = min(rgb, vec3(1.0));",
+    "  if (uHazeM > 0.0) rgb = mix(rgb, uHaze, 1.0 - exp(-max(vZ, 0.0) / uHazeM));",
+    "  outColour = vec4(rgb * a, a); }",
+  ].join("\n");
+
+  /** The smoke's puffs at time `t` (s, the action's clock) from the rounds fired
+   *  ([{tick, muzzle, dir, scale, seed}]: the round's moment, its muzzle in her own axes as
+   *  upright, the barrel's unit direction, the charge's (charge / 6 lb)^(1/3) and a number of its
+   *  own), the muzzles heeled by `heel`, the air moving by `drift` (m/s, her own axes: the
+   *  apparent wind): [x, y, z, radius, opacity, seed] a puff, in the air. */
+  function smokeOf(rounds, t, heel, drift) {
+    var hc = Math.cos(heel || 0), hs = Math.sin(heel || 0), puffs = [];
+    function rnd(seed, j, k) {
+      var x = Math.sin(seed * 12.9898 + j * 78.233 + k * 37.719) * 43758.5453;
+      return x - Math.floor(x);
+    }
+    rounds.forEach(function (r) {
+      var since = t - r.tick;
+      if (since < 0 || since > SMOKE_LIFE_S) return;
+      var m = heeled(r.muzzle, hc, hs, 0), dir = heeled(r.dir, hc, hs, 0);
+      for (var j = 0; j < SMOKE_PER_ROUND && puffs.length < MAX_SMOKE; j++) {
+        var blast = SMOKE_BLAST * SMOKE_PER_ROUND;
+        var age = since - (j < blast ? 0 : (SMOKE_EMIT_S * (j - blast)) / (SMOKE_PER_ROUND - blast));
+        if (age < 0) continue;
+        var u = [0, 1, 2, 3, 4, 5, 6].map(function (k) { return rnd(r.seed, j, k); });
+        // let go along the barrel, a little spread, at about the plume's throw
+        var th = 2 * Math.PI * u[1], ph = Math.acos(2 * u[2] - 1);
+        var sp = [Math.sin(ph) * Math.cos(th), Math.sin(ph) * Math.sin(th), Math.cos(ph)];
+        var go = [dir[0] + 0.35 * sp[0], dir[1] + 0.35 * sp[1], dir[2] + 0.35 * sp[2]];
+        var len = Math.sqrt(go[0] * go[0] + go[1] * go[1] + go[2] * go[2]) || 1;
+        var out = (SMOKE_THROW_M * r.scale * (0.5 + u[0]) * (1 - Math.exp(-age / SMOKE_TAU_S))) / len;
+        var took = age - SMOKE_TAKE_S * (1 - Math.exp(-age / SMOKE_TAKE_S));
+        var th2 = 2 * Math.PI * u[3], ph2 = Math.acos(2 * u[4] - 1), wander = SMOKE_WANDER * Math.sqrt(age);
+        var lift = SMOKE_LIFT_M * (1 - Math.exp(-age / 3)) + SMOKE_RISE * age;
+        var swell = SMOKE_SWELL_M * (1 - Math.exp(-age / SMOKE_SWELL_S));
+        var radius = r.scale * (SMOKE_R0_M + swell + SMOKE_GROW * Math.sqrt(age)) * (0.7 + 0.6 * u[5]);
+        var p = [
+          m[0] + go[0] * out + drift[0] * took + wander * Math.sin(ph2) * Math.cos(th2),
+          m[1] + go[1] * out + drift[1] * took + wander * Math.sin(ph2) * Math.sin(th2),
+          m[2] + go[2] * out + drift[2] * took + wander * Math.cos(ph2) + lift,
+        ];
+        // the smoke lies on the water, it does not sink into it
+        p[2] = Math.max(p[2], radius * 0.5);
+        var left = Math.max(0, 1 - since / SMOKE_LIFE_S);
+        var alpha = (SMOKE_ALPHA * Math.pow(left, 1.2) * Math.min(1, age / 0.02)) / (1 + 0.15 * age);
+        if (alpha > 0.002) puffs.push([p[0], p[1], p[2], radius, alpha, u[6]]);
+      }
+    });
+    return puffs;
+  }
+
+  /** The puffs (`smokeOf`) for the GPU, the farthest from the eye first along `toShip`, so that
+   *  each is laid over those behind it: {data (six floats a puff), n}. */
+  function packed(puffs, toShip) {
+    var keyed = puffs.map(function (p) {
+      return { p: p, d: p[0] * toShip[0] + p[1] * toShip[1] + p[2] * toShip[2] };
+    });
+    keyed.sort(function (a, b) {
+      return b.d - a.d;
+    });
+    var data = new Float32Array(puffs.length * 6);
+    keyed.forEach(function (k, i) {
+      data.set(k.p, i * 6);
+    });
+    return { data: data, n: puffs.length };
+  }
+
   function compile(gl, vs, fs) {
     function sh(type, src) {
       var s = gl.createShader(type);
@@ -819,7 +944,7 @@
     if (canvas.__shipgl) return canvas.__shipgl;
     var gl = canvas.getContext("webgl2", { antialias: !(opts && opts.noAntialias), premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: !!(opts && opts.preserve) });
     if (!gl) return null;
-    var c = { gl: gl, fill: compile(gl, FILL_VS, FS), stroke: compile(gl, STROKE_VS, FS), sea: compile(gl, SEA_VS, SEA_FS), lamp: compile(gl, LAMP_VS, LAMP_FS), orbitSea: compile(gl, ORBIT_SEA_VS, ORBIT_SEA_FS) };
+    var c = { gl: gl, fill: compile(gl, FILL_VS, FS), stroke: compile(gl, STROKE_VS, FS), sea: compile(gl, SEA_VS, SEA_FS), lamp: compile(gl, LAMP_VS, LAMP_FS), orbitSea: compile(gl, ORBIT_SEA_VS, ORBIT_SEA_FS), smoke: compile(gl, SMOKE_VS, SMOKE_FS) };
     var quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]), gl.STATIC_DRAW);
@@ -833,6 +958,21 @@
     var oloc = gl.getAttribLocation(c.orbitSea, "aC");
     gl.enableVertexAttribArray(oloc);
     gl.vertexAttribPointer(oloc, 2, gl.FLOAT, false, 8, 0);
+    // the smoke's puffs: the quad's corners for every puff, then each puff's own
+    c.smokeVao = gl.createVertexArray();
+    gl.bindVertexArray(c.smokeVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    var sc = gl.getAttribLocation(c.smoke, "aC");
+    gl.enableVertexAttribArray(sc);
+    gl.vertexAttribPointer(sc, 2, gl.FLOAT, false, 8, 0);
+    c.smokeBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, c.smokeBuf);
+    [["aCentre", 3, 0], ["aSize", 1, 12], ["aAlpha", 1, 16], ["aSeed", 1, 20]].forEach(function (a) {
+      var l = gl.getAttribLocation(c.smoke, a[0]);
+      gl.enableVertexAttribArray(l);
+      gl.vertexAttribPointer(l, a[1], gl.FLOAT, false, 24, a[2]);
+      gl.vertexAttribDivisor(l, 1);
+    });
     c.lampVao = gl.createVertexArray();
     gl.bindVertexArray(c.lampVao);
     c.lampBuf = gl.createBuffer();
@@ -1045,6 +1185,16 @@
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
       pass(2);
+      if (view.smoke && view.smoke.n) {
+        // the smoke's puffs, the farthest first, each over those behind it: read against the
+        // depth, so that her sails and hull before a puff hide it, and written to none
+        uniforms(c.smoke, ships[0]);
+        gl.uniform3fv(gl.getUniformLocation(c.smoke, "uSmoke"), view.smoke.colour);
+        gl.bindVertexArray(c.smokeVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, c.smokeBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, view.smoke.data, gl.DYNAMIC_DRAW);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, view.smoke.n);
+      }
       if (view.light && view.light.lamps.length) {
         // her lanterns' glows, over all, hidden where a nearer face is
         var pr = view.pxRatio || 1, night = view.light.night;
@@ -1394,7 +1544,16 @@
       far = Math.max(far, csp[1] + 1);
       curve = (1 - REFRACTION) / (2 * EARTH_R_M);
     }
-    var orbit = opts.orbit ? orbitOf(skeleton, facing, heel, opts.orbit, Math.max(Math.abs(near), Math.abs(far))) : null;
+    // the smoke's puffs (experiment (b)), taken into the depth's span and the orbit's reach
+    var puffs = opts.smoke && !opts.mode ? smokeOf(opts.smoke.rounds, opts.smoke.t, heel, opts.smoke.drift || [0, 0, 0]) : [];
+    var along = [-Math.cos(facing), -Math.sin(facing), 0], reach = Math.max(Math.abs(near), Math.abs(far));
+    puffs.forEach(function (p) {
+      var d = p[0] * along[0] + p[1] * along[1];
+      near = Math.min(near, d - p[3] - 1);
+      far = Math.max(far, d + p[3] + 1);
+      reach = Math.max(reach, Math.sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]) + p[3]);
+    });
+    var orbit = opts.orbit ? orbitOf(skeleton, facing, heel, opts.orbit, reach) : null;
     if (opts.eye && !orbit) near = Math.max(near, 1 - opts.eye);
     var t2 = now();
     var box = viewBox(bv.bounds);
@@ -1413,7 +1572,9 @@
       sea.slope2 = SLOPE2[0] + SLOPE2[1] * Math.max(opts.wind || 0, 0);
     }
     var haze = opts.haze && !opts.mode ? { colour: light ? light.skyRgb : plain("sky", [0.85, 0.9, 0.95]), metres: opts.haze } : null;
-    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit, flashes: flashes });
+    var smoke = puffs.length ? packed(puffs, orbit ? orbit.F : along) : null;
+    if (smoke) smoke.colour = (styleOf("polygon", "effect plume").fill || [0.86, 0.85, 0.82]).slice(0, 3);
+    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit, flashes: flashes, smoke: smoke });
     if (opts.finish) c.gl.finish();
     var t3 = now();
     return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, light: light, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2 } };
