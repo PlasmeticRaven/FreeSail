@@ -5236,3 +5236,277 @@ reported runs: those come on my one merge of `…/pkg-90`.
   merged onto `…/pkg-90`.
 - **Waiting:** I merge `…/pkg-90` once, when the engine's final head is in it. Then come the tiers,
   every hull and her pace on that one hash, and the owner's decisions of 2026-12-05 in my report.
+
+## 36. Her one hash: the package's branch merged once with the engine's part, her boat aboard
+
+The coordinating session merged the engine's part onto `…/pkg-90` at 83c6ac9c (the engine's head
+7bb66414, its report 9060d366) and asked me to merge `…/pkg-90` once and make my one hash. **It
+is 9135d066**, the merge, on 12ac547c (§35.17). This section is pushed after it, in a commit that
+adds this report alone; no test reads it, so the runs on 9135d066 (§36.4) are the tip's too.
+
+### Decided by the owner while the gate was closed
+
+**2026-12-05,** and B-11 on 2026-12-06. The owner's answers, quoted as given, as Part F records
+them (`docs/design/Decisions-Package90-2026-11.md` on `…/pkg-90`: at 83c6ac9c, and B-11 at
+73695314), with what each asked in a few words. The first three are §35's, repeated here so that
+the whole list is in one place. B-11's row is on `…/pkg-90` after my merge. It is docs only, and
+I have not merged `…/pkg-90` a second time for it: my one merge stands.
+- **T-35a** (`set all sail` with her plain sail set, §35.3): "Add the clause (Recommended)" (the
+  engine's; in its part, so in this hash).
+- **T-35b** (the trader's wear saying "Steady" every twenty seconds while her lateens are shifted,
+  §35.9): "Engine mends it later (Recommended)" (the engine's; in its part, so in this hash).
+- **T-35c** (the engine's sixteen, her heave-to in a gale, §35.10): "No test for now
+  (Recommended)".
+- **T-bt** (her boat, towed astern on passage by her design: an order to hoist it in or veer it, for
+  every ship): "I think that it should definitely come, but it needn't hold up the hash. My idea was
+  that the boat, when towed astern (as it is when cleared for action, or otherwise), would be shown
+  in the viewer, and that the Tartane would be a good first usage of that as the painting reference
+  showed it clearly. Logically, I think the boat should be able to be kept aboard somehow, no
+  differently than any other ship keeping it's boat, and that hauling or hoisting it in shouldn't be
+  too complex of an order." (an order to hoist or haul a towed boat aboard, and to veer it astern
+  again, for every ship; the engine's, as its own small hash after her; her hash b00323a2 not
+  waiting)
+- **T-v4** (her hash b00323a seen live (a note, not a ruling)): "My main visual note is that the
+  Tartane is solid, and I like that the lateens press against the mast visually when on the
+  incorrect side. The lateens also pinch towards the mast at the center when on the correct tack,
+  though, whereas they should fill to their normal shape when on the correct side of the mast."
+  Then: "If I had to guess, it is something relating to how the sail is rendered to press against
+  the mast on the wrong tack, as it appears correctly when on the wrong side, it just doesn't fill
+  out fully as most of the sails do when on the correct side, visually." (its cause, read in the
+  drawing: `lateenCut` draws a whole lateen the same on both hands, a flat cloth through its slings
+  at the mast, moved only a mast's half-diameter to its yard's side; and `quadSail` bellies its
+  leech along the cloth's normal, which sheeted off points to leeward and forward, so the leech bows
+  in toward the mast; sent to the viewer, the bad hand's press kept)
+- **T-v4a** (whether her hash waits for the viewer's mend of T-v4): "I think it can wait for it, as
+  we have time to work until Thursday when the weekly reset occurs. Let's improve some things." (her
+  hash b00323a2 waits: the viewer's hash goes onto claude/pkg-90, her branch takes it, and her one
+  hash is reported again with both tiers whole and her pace run; the lead's gate expected back on
+  Thursday 2026-12-10)
+- **T-v4b** (her three whole lateens compared in the preview (a note, not a ruling)): "I compared
+  the bouffette and the main lateen again, and the mizzen, and only the main seems to have this
+  noticeable pinch on the correct tack. The mizzen appears correctly on both tacks. The bouffette
+  appears correct on the correct tack, and still filled on the incorrect tack, rather than pressing
+  against the mast." (its cause, read in the drawing and her file: `lateenCut` swings a whole lateen
+  rigidly about the vertical through its slings; her great lateen's clew is on deck at the foot of
+  her upright main (Forfait p. 121), directly under the slings, so it never moves while the peak
+  swings to leeward, and the cloth converges on the mast on either hand; the mizen's clew is 0.85 m
+  forward of its slings (its mast raked aft 10°) and the bouffette's 1.20 m, so both swing. The
+  press on the bad hand that the owner likes comes from the same geometry on the great lateen and
+  the mizen; the bouffette has none. Corrects T-v4's reading of the belly, sent to the viewer)
+- **T-v5** (her topsail with the tréou set, sheeted to the tréou yard): "I like the idea of sheeting
+  it to the treou yard, it may just need some adjustment of how the drawing changes. You can get a
+  picture with the topsail currently set alone to see the difference, I think if the upper part of
+  the sail did not become narrower, and the sheeting to the yard was a bit less extreme, it might be
+  right." (sheeted to the tréou yard, kept; the head as cut, not narrowed; the clews brought in from
+  the yard's arms; the viewer's, in the hash with T-v4's mend, which her hash waits for)
+- **T-v6** (the viewer's hash a1f9330 (T-v4b and T-v5)): "Much better, and good to merge by me."
+  (merged onto claude/pkg-90 with its judgements as built: the clew's hinge, the mizen's yard on its
+  raked mast, the topsail's clews between her breadth and the tréou's arms; her hash takes it)
+- **T-h** (which of her pending items go into her one hash): "For the boat order, I think that this
+  deserves a look as I believe some of my rulings may have been the wrong ones. The boat needn't be
+  towed astern as a default state, the view should re-scale when the boat is towed astern or
+  away/aboard, and the hoisting aboard/veering astern can be built to be  generalized across ships.
+  We can focus on the basic functionality first, allowing for some further refinement and expansion
+  once the lead has their input. For now, the hoist in and veer/tow astern orders, and clearing for
+  action towing the boats astern, visualized by the single boat for now for generality. I am
+  available for design rulings and plan review for this as it is a larger feature." With "Engine's
+  two small mends (Recommended)", "The boat order" and "The trim spin, if hers". (all three into her
+  one hash. The boat, revisiting T-bt and her design's decision 11: not towed astern by default; the
+  view rescaled when the boat is towed astern, away or aboard, revisiting the fixed frame of T-f for
+  the boat; orders to hoist a towed boat aboard and to veer or tow it astern, general to every ship;
+  clearing for action tows the boats astern, drawn as one boat for now. The basic function first,
+  refined once the lead has given their input; a design and plan for the owner's rulings and review
+  before it is built)
+- **T-w** (a turn across the wind by the stern judged by the mean wind or by the wind her sails
+  feel): "The wind her sails feel (Recommended)" (judged by the apparent wind, for every ship: such
+  a turn is worn and a lateen ship's lateens shifted to the new lee; the engine's, with its mend of
+  the bad hand's trim, owed before her file by the lead's rulings of 28 and 29 November)
+- **T-w2** (T-w as built does not wear the owner's run: the eight-point rule kept or not): "Keep the
+  eight-point rule (Recommended)" (a turn of more than eight points is worn, under her sails' wind;
+  T-w's eight moved scenes of today's twenty declared in TuningNotes, no pin moved)
+- **T-w3** (T-w as mended by the engine at 844dfb3b: the wake a turn by the stern crosses is the
+  mean wind's, her sails' wind's only where her head lies between the two wakes): "Yes, the mended
+  reading (Recommended)" (the owner's ruling, replacing T-w's literal reading)
+- **T-sh** (a sheet order with no side said on the bad hand, hauled on the old lee): "Yes, in her
+  hash (Recommended)" (the engine's, a small mend with its own truth, before the boat is built; into
+  the tartane's one hash)
+- **B-1** (every ship starts with her boat aboard; whether a file may still start her in tow):
+  "Aboard; file may start in tow (Recommended)"
+- **B-2** (a boat with no hull file of her own towed by a stand-in hull): "Stand-in hull
+  (Recommended)"
+- **B-3** (clearing for action hoisting the boat out within its boats share's own time): "Within its
+  own time (Recommended)"
+- **B-4** (the way a ship may have and still hoist the boat out to tow): "Up to her towing speed
+  (Recommended)" (above it she is left griped on the booms and said so; clearing under sail usually
+  tows her, her drag slowing a chase a little)
+- **B-5** (`hoist in the boat` in a sea that would swamp a boat alongside): "Refused in such seas
+  (Recommended)"
+- **B-6** ("hoist out the boat" (fault 69) the same as `veer the boat astern`): "Same as veer astern
+  (Recommended)"
+- **B-7** (the ship view's rescale as the boat goes into or out of the tow): "A step (Recommended)"
+  (the viewer's builder may refine it later)
+- **B-8** (the boat hoisted out and towed with sternway): "No hoist out with sternway (Recommended)"
+  (with sternway the boat stays griped on the booms and the game says why; clearing and `veer the
+  boat astern` tow her once she has headway)
+- **B-9** (the boat orders by the boat's own name): "Yes, her own name too (Recommended)" ("hoist
+  out the launch", "hoist in the long boat", "veer the yawl astern", as the game's own lines name
+  her)
+- **B-10** (`cut the boat adrift` by the boat's name): "Mend it now (Recommended)" (the boat she
+  names is the one cut adrift, one she does not carry refused; in the engine's part for the
+  tartane's hash, its tiers run once on the head with it)
+- **B-11** (2026-12-06; whether her one hash waits for the viewer's part of the boat, every ship's
+  boat drawn astern while in tow and the view rescaled in a step (B-7), which T-h's words included,
+  or that part follows as the viewer's own hash): "No, it can follow" (her hash goes with the
+  engine's part alone; the viewer's boat list is its own hash after, not holding her)
+
+### 36.1 Who did which
+
+- **The engine's builder,** on `…/pkg-90-served` to 7bb66414: T-35a and T-35b; the bad hand's trim
+  and T-w, then T-w mended at its cause (the owner's T-w3); T-sh; the boat, B-1 to B-10; the
+  settee's pin and the checkpoint list the boat moved; the merchant's three trial pins. These
+  include the eight failures I found on the scratch merges (§35.14 to §35.16). The coordinating
+  session says three readers passed every pin.
+- **The viewer's builder:** T-v4's mend and T-v5, on `…/pkg-90` since 2a37b408 (T-v6: the owner's
+  "good to merge").
+- **Mine, in 9135d066:**
+  - the merge itself;
+  - B-1 in her builder and her two files;
+  - the three conflicts;
+  - her tests and docs moved to her boat starting aboard;
+  - `OVER_A_FLYING_YARD` in the viewer's T-v5 guard;
+  - T-4's figures;
+  - the notes section, "Package 90, the tartane's merge of the engine's part" in
+    `docs/dev/TuningNotes.md`.
+
+### 36.2 The merge
+
+- **9135d066** merges `…/pkg-90` at 83c6ac9c into 12ac547c, a merge commit; nothing was rebased
+  or forced. Git stopped on the three files I had resolved in scratch (§35.14):
+  - `freesail/evolutions/action_scripts.py`: both helpers kept. The engine's boat helper hoists
+    out a boat on the booms where her way and the sea allow (B-3, B-4). Mine,
+    `_boats_all_astern` (nudge 44, point 3), gives the boats' share of clearing no time where
+    every boat she has already tows astern. Its rule now reads a boat's `towed` as her place at
+    run time (B-1).
+  - `tests/test_boat_towed.py` and `tests/test_view_geometry.py`: the engine's guards kept, with
+    her rows (§36.3).
+- **B-1:** her builder (`tools/ships/tartane.py`) no longer sets her boat's `towed`, and her
+  boat's note says she starts aboard. `python tools/gen_ships.py <scratch>` gave all twenty-two
+  files byte for byte as committed, her two among them; neither says `towed`.
+- **Checked against the scratch merge of §35.17:** the tree differs only in the engine's last
+  four files (7bb66414 and 9060d366: its report, its notes, `tests/test_captain_trials.py` and
+  `tests/test_lateen_whole.py`) and in this report. `tests/test_lateen_whole.py` differs from
+  83c6ac9c only by my own lines, the same lines as on my branch before the merge.
+- Her boat veered astern by her watch of six is in tow 549 s after `veer the boat astern`, at
+  anchor off Groix as at sea.
+
+### 36.3 The pins moved, declared for a reader
+
+Each is old beside new in its docstring or comment and in the notes section of §36.1. None is
+loosened or skipped. Most follow from the boat's build: B-1 starts every ship's boat aboard, where
+her files towed hers from the start, and the engine's guards list each committed file with a
+boat, so her rows join them. Two do not: the T-v5 guard's rows follow from her files joining the
+viewer's guard, and T-4's figures from the engine's trim and her boat aboard.
+- **`tests/test_tartane.py`:**
+  - `test_clearing_for_action_gives_no_time_to_her_boat_towing_astern` (12 kn on 292, seed 7).
+    - Old: her file towed her boat. Clear at 282 s ("The boat towing astern on her painter; the
+      ship is c…") and at quarters at 387 s. A copy without `towed` was clear at 351 s ("The
+      boat griped fast on the booms; the ship is clear") and at quarters at 456 s.
+    - New: a copy with `towed: true` (which a file may still say, B-1) gives 282 and 387 s, with
+      the same line. Her file as committed gives 351 s ("The boat left griped on the booms, the
+      ship making s…") and 456 s. The times are as before. The booms' new words are the
+      engine's: at 4 kn she has too much way to hoist her boat out (B-4).
+  - `test_one_in_her_towed_boat_hauled_alongside_is_in_the_boat_at_the_side`. Old: her boat in
+    tow from the start. New: `veer the boat astern` and 600 s first, asserting "the boat towing
+    astern on her painter", then `go ashore` and the belay as before.
+  - `test_truth_7_684_on_the_bad_hand_her_great_lateen_draws_less_and_shifting_it_mends_it`:
+    its docstring's figures, as in §35.17. No assertion moves.
+- **`tests/test_boat_towed.py`:**
+  - `SERVED_IN_TOW` (her two files served her boat in tow, both ways) is removed. The engine's
+    `test_no_committed_file_is_served_a_towed_boat_or_a_lateen_shifting` now holds for hers.
+  - `test_a_committed_file_is_given_her_boats_drag_only_where_it_tows_her` is renamed
+    `test_no_committed_file_tows_a_boat_so_no_ship_is_given_her_drag`. Old: her two files were
+    given `boat_in_tow` and no other file was. New: no file's boat is towed, and none is given
+    her drag, aboard, away or lost.
+  - `TOWED_BY`: two rows added, `coastguard-tartane` and `tartane`, each towing her own yawl's
+    file (`boat-yawl-16`, 5.4 kn). Old: no row of hers.
+- **`tests/test_view_geometry.py`:**
+  - `TOWED_ON_FILE` (her two files drawn in tow from the start) is removed. The engine's
+    `test_no_committed_file_tows_a_boat_so_none_is_drawn` holds for hers.
+  - `test_her_committed_files_boat_is_drawn_astern_on_her_painter` is renamed
+    `test_her_boat_veered_astern_is_drawn_astern_on_her_painter`, for both her files. Old: drawn
+    astern at the start. New: `veer the boat astern` and 600 s first, then her snapshot's boats
+    `[{"id": "boat", "in_tow": true, "place": "in_tow"}]`, 13 figures, her stem at the taffrail
+    less `TOWED_ASTERN_M`, 4.572 m long.
+  - **`OVER_A_FLYING_YARD`, in the viewer's T-v5 guard**
+    (`test_no_square_sail_between_two_standing_yards_moved_with_the_topsail_over_the_treou`).
+    The coordinating session accepted these rows as mine to add in my merge.
+    - Old: the guard read that no file's square sail stands over a flying yard. Once her two
+      files joined it failed on both (§35.14).
+    - New: `{TARTANE: {"main.topsail"}, COASTGUARD_TARTANE: {"main.topsail"}}`. Her topsail
+      over the tréou's flying yard is asserted as such, exactly that set for each file and none
+      for any other. It is left out of the squares the guard counts.
+- **`tests/test_probes_90.py`:** `KEY_CARRIERS["towed"]`, a boat starting in tow. Old: her two
+  files. New: none.
+- **Docs:**
+  - `docs/design/Design-Ship-Tartane.md`: decision 19's row and the bullet "Her boat in a blow"
+    each gain a note that B-1 revisits them. The old words stand.
+  - `docs/primer/28-the-ships.md`, her boat's paragraph: she starts griped on the booms; she is
+    towed by `veer the boat astern` or by clearing for action, and hoisted in by
+    `hoist in the boat`.
+
+### 36.4 The runs on 9135d066
+
+One tier at a time, in this container, with Node (v22). Nothing else was running.
+
+| Run | Result | Groups | Time |
+|---|---|---|---|
+| The fast tier | 10,578 passed, 1 xfailed | 73 whole, 0 split | 1 h 04 min |
+| The slow tier, `-m "slow and not pace"` | 744 passed, 9 xfailed | 35 whole, 0 split | 1 h 47 min |
+| `--slow -m every_hull` | 1,451 passed | | 6 min 20 s |
+| Pace, `--slow -m pace`, alone, last, on one process | 16 passed | | 6 min 39 s |
+| The base's pace, 83c6ac9c, the same way, after | 16 passed | | 7 min 07 s |
+
+- **Nothing failed.** The fast tier's xfail is the base's (`tests/test_agents.py`, decision 60).
+  The slow tier's nine are the base's nine, as in the engine's three shards on fb820b57.
+- **Her own tests are in each tier and pass.** Every hull is 1,451, as on the scratch merge
+  (§35.16); its one failure there, the settee's guard, is the engine's and is mended.
+- **Pace beside the base's.** Truth 51's floor (500 ticks a second) held in both pace runs on this
+  machine this morning. For figures, as the engine gave them: the three floor tests that failed on
+  the engine's machine last night, alone, the base and 9135d066 in turn, three rounds, the
+  machine otherwise idle. The floor is raised in scratch so that each prints its figure: a plugin
+  in my scratch directory sets the test module's `BUILD_MACHINE_FLOOR` after collection, and no
+  file of either tree is changed.
+
+  | ticks a second, rounds 1, 2, 3 (mean) | base 83c6ac9c | 9135d066 |
+  |---|---|---|
+  | the day under systems | 730, 731, 741 (734) | 728, 731, 722 (727) |
+  | the gates' day, the region loaded | 711, 672, 655 (679) | 671, 676, 691 (679) |
+  | 7-159, the convoy of six at far detail | 661, 664, 633 (653) | 636, 640, 689 (655) |
+
+  - The means differ by −1.0%, 0.0% and +0.4%, inside the base's own spread from run to run
+    (11, 56 and 31 ticks a second). Of the nine pairs, five are lower, one is equal and three
+    are higher.
+  - This machine ran far faster this morning than the engine's or the owner's did last night, so
+    these figures say nothing of the owner's machine. The coordinating session will run her pace
+    there.
+
+### 36.5 At this step's end, on 9135d066
+
+- `python tools/gen_ships.py <scratch>` gave all twenty-two files byte for byte as committed.
+- ruff is clean; every file I touched is LF only, and no Python line I added is over 100
+  characters.
+- No line I added, and no message of this section's commits, names a model or its maker. The
+  merge brings the engine's report and notes and the package's decisions, which are theirs; I
+  have not touched them.
+- Nothing under `docs/agents/consent/`. Nothing was rebased or forced.
+
+### 36.6 Her one hash
+
+**9135d066**, the merge of `…/pkg-90` at 83c6ac9c, with her boat aboard (B-1) and the pins of
+§36.3. This section is pushed after it, in a commit that adds this report alone.
+- **The tiers on it are whole:** the fast tier, the slow tier, every hull and pace, as in §36.4.
+- **In it, besides mine:** the engine's part, and the viewer's T-v4 and T-v5. The viewer's part of
+  the boat follows as its own hash, by the owner's B-11.
+- **Carried, not hers to mend now:**
+  - veering her boat long in a blow, not built (her design, "Her boat in a blow");
+  - T-35c, no test for the engine's sixteen.
