@@ -5414,7 +5414,9 @@ viewer's guard, and T-4's figures from the engine's trim and her boat aboard.
     - New: a copy with `towed: true` (which a file may still say, B-1) gives 282 and 387 s, with
       the same line. Her file as committed gives 351 s ("The boat left griped on the booms, the
       ship making s…") and 456 s. The times are as before. The booms' new words are the
-      engine's: at 4 kn she has too much way to hoist her boat out (B-4).
+      engine's, the owner's B-8 sternway line: started at 4 kn with no sail set, she makes
+      0.64 kn sternway when her boats' share comes. (Mended at the reader's word on 9135d066,
+      §36.7. Old words: "at 4 kn she has too much way to hoist her boat out (B-4)".)
   - `test_one_in_her_towed_boat_hauled_alongside_is_in_the_boat_at_the_side`. Old: her boat in
     tow from the start. New: `veer the boat astern` and 600 s first, asserting "the boat towing
     astern on her painter", then `go ashore` and the belay as before.
@@ -5510,3 +5512,60 @@ One tier at a time, in this container, with Node (v22). Nothing else was running
 - **Carried, not hers to mend now:**
   - veering her boat long in a blow, not built (her design, "Her boat in a blow");
   - T-35c, no test for the engine's sixteen.
+
+### 36.7 The reader's two on 9135d066, mended: her one hash is now b5d60d36
+
+The reader read 9135d066. Every pin §36.3 declares passes on its assertions, and the resolution
+in `action_scripts.py` is clean. The verdict was a narrow FAIL, for one weakening I had not
+declared and one reason I had misworded. Both are mended in **b5d60d36**, which succeeds
+9135d066 as her one hash. It changes test lists and words, and no code of the game.
+- **1. The every-hull names the merge kept** (`tests/conftest.py`, `EVERY_HULL_TESTS`).
+  - The fault: the merge kept her branch's three old names. No test bears them since the
+    engine's guards replaced those tests, so the engine's three guards lost their `every_hull`
+    mark:
+    - `test_boat_towed.py::test_no_committed_file_tows_a_boat_so_no_ship_is_given_her_drag`;
+    - `test_boat_towed.py::test_no_committed_file_is_served_a_towed_boat_or_a_lateen_shifting`;
+    - `test_view_geometry.py::test_no_committed_file_tows_a_boat_so_none_is_drawn`.
+    They ran in the fast tier on 9135d066, so nothing went unrun, but not under
+    `--slow -m every_hull`. I ran every hull and saw it whole, and did not check its count
+    against the engine's lists.
+  - Mended: the engine's three names back, as on `…/pkg-90` at 83c6ac9c, and the dead three
+    out.
+  - **At its cause, a new check:** `tests/test_conftest_lists.py`, three tests.
+    - Every list of node ids in conftest.py, found by what it holds (today `SLOW_TESTS`,
+      `EVERY_HULL_TESTS` and `EVERY_SCENARIO_TESTS`), names only tests its file defines, read
+      by the file's syntax tree. A test's parameters are read only in `SLOW_TESTS`, as conftest
+      reads them.
+    - Every fixture `DAY_FIXTURES` names is a fixture its file defines.
+    - Run on 9135d066's lists, it fails, naming the three.
+  - **Dead on the trunk's lists today:** four, on the trunk at 3465f79c and on `…/pkg-90` at
+    83c6ac9c alike, all in `SLOW_TESTS` and none of my merge's. No function of these names is in
+    their files now. They are declared in the test (`CARRIED_DEAD`), so that it holds today and
+    fails on any name newly dead, and are not mended:
+    - `test_orders_m4a.py::test_the_starter_file_loads_in_the_console_with_the_well_refused_and_the_rest_entered`;
+    - `test_orders_m4a.py::test_the_starter_file_loads_in_the_console_with_the_well_held_and_the_rest_entered`;
+    - `test_rollup.py::test_the_server_takes_speed_to_three_hundred_and_serves_the_store_by_ticks`;
+    - `test_standing.py::test_the_well_is_held_in_the_book_and_never_fires`.
+
+    Whatever those tests became now runs unmarked, in the fast tier, if it is still slow.
+    `DAY_FIXTURES` has none dead. conftest.py's own note that a renamed test is not caught by
+    the node ids now names the check.
+- **2. The reason misworded**
+  (`test_clearing_for_action_gives_no_time_to_her_boat_towing_astern`).
+  - The line asserted, "The boat left griped on the booms, the ship making s…", is the owner's
+    B-8 sternway line (`_CLEARING_TOW_WORDS["sternway"]`), not B-4's "too much way". Started
+    at 4 kn with no sail set, she has lost her way by the time her boats' share comes, and makes
+    0.64 kn sternway (measured).
+  - Mended in its docstring, in §36.3 above and in my TuningNotes section. Each keeps the old
+    words beside the new. No assertion moves.
+- **The runs on b5d60d36**, one at a time, with Node:
+  - `--slow -m every_hull`: **1,517 passed**, 2 groups whole, 0 split, 5 min 45 s. The three
+    guards are back in it, each over the twenty-two files: 66 cases more than 1,451 on
+    9135d066.
+  - The new test and her own file with `--slow` (`tests/test_conftest_lists.py`,
+    `tests/test_tartane.py`): **67 passed**, 33 s.
+  - ruff is clean; every file touched is LF only; no Python line is over 100 characters.
+  - The fast and slow tiers and pace of §36.4 on 9135d066 stand for the game's code, which
+    b5d60d36 does not change: it changes test lists and the words of a docstring and the notes.
+- **Her one hash is b5d60d36.** This section is pushed after it, in a commit that adds this
+  report alone.
