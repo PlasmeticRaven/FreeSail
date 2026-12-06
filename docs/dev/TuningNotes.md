@@ -41246,6 +41246,45 @@ Left as it was: her mizen's clew on the bad hand, filed 1 mm abaft its raked mas
 
 New: `test_a_whole_lateens_clew_under_its_slings_goes_out_with_its_sheet_on_the_good_hand` (4), `test_a_whole_lateens_clew_forward_of_its_mast_is_pressed_on_it_on_the_bad_hand` (4: the bad hand and aback), `test_with_its_flying_sail_set_the_yard_below_takes_the_clews_within_its_arms` (2: the smack's fixture as filed and at 20 m2) and `test_no_square_sail_between_two_standing_yards_moved_with_the_topsail_over_the_treou` (20, every committed file); after its reader, `test_a_whole_lateens_clew_is_held_by_its_sheet_only_while_its_cloth_stands_on_it` (4: in its gear and loosed, the good hand and the bad) and `test_the_frame_reaches_about_the_whole_lateen_no_farther_than_it_goes` (1). The mutants, each failing: the T-v5 cut on every yard below (14); none (2); no lean of the clew (6); the lean on top of the swing (6); the old swing on the good hand (6); no press on the bad hand (2); pressed aback too (2); the good hand's swing on either hand (6); the sheet's hold in every state (4); the mast's press in every state (2); the clew's hold added to its swing's reach, as at a76311a (1).
 
+### The boat's viewer list: every ship's boat drawn while in tow, and the view rescaled at a step (the owner's T-h and B-7; Design-Package90-Boat.md §2.5; 2026-12-06)
+
+On the package's branch at 83c6ac9c, the engine's part merged: every ship's one boat served in the graph (her id, name, `towed` and length) and her `place` in the snapshot (aboard, in_tow, away or lost).
+
+**The cause, measured.** The drawing took the boats to draw from the graph's `towed` (`towedBoatFigures`), and the client fetches the graph once, on following her (`client/app.js`). Every committed file's boat is served `towed` false, aboard, so a boat veered astern after was never drawn: the brig's launch in tow, 0 figures on the graph as fetched, 13 on a graph fetched again after. The frame held her box wherever the graph said `towed`, in tow or not (T-f's fixed frame, taken for the boat by V3).
+
+**Now** (`client/projection.js`, `towedBoatFigures`):
+- **Drawn by her served place:** each boat the graph serves is drawn on her painter while the snapshot serves her `place` "in_tow", for every ship (§2.5, items 1 and 2), by V3's drawing (TOWED_ASTERN_M, 12 m, from the taffrail to her stem head, on the yawl's lines at her length). Aboard, away or lost she is not drawn (item 5). A static drawing, with no snapshot, draws her as the graph serves her, in tow where `towed`.
+- **The frame holds her box while she is drawn,** and not while she is aboard, away or lost (item 3). The view box is worked from the bounds at every render (`ShipView.render`), so the view rescales in one step at the snapshot that changes her place, and at no other (B-7: a step). The lateen yard's fixed frame stays as ruled.
+- **A second boat in tow** hangs from the transom of the boat before her in tow, or from the taffrail where no boat before her is in tow, where it hung from that boat's place, empty while she was away.
+- `in_tow` is still served beside `place`, and the drawing reads `place`. The two agree on every snapshot the engine serves (`boat_place`), so no case can tell which is read (its reader's mutant reading `in_tow` passes every case).
+
+**What a player sees: the ship drawn smaller while her boat is in tow.** Her drawn scale in tow over aboard, by the view box `ShipView.render` sets, unheeled, her head east in 12 kn from the north: on the larboard tack, so her starboard beam is her lee side, the view the game opens on, and larboard 135° her weather quarter. The step hangs on the page's shape, so two pages are given: 960 by 600, and 960 by 720, the model's picture (`SHIP_PX`). The live view is the window's.
+
+| Ship | Boat | Starboard beam, 960 by 600 | Starboard beam, 960 by 720 | Larboard 135°, 960 by 600 | Right astern |
+|---|---|---|---|---|---|
+| smack | the boat, 11 ft | 0.775 | 0.660 | 0.975 | 1.000 |
+| bilander | the long-boat, 18 ft | 0.813 | 0.732 | 0.975 | 1.000 |
+| hermaphrodite brig | the long-boat, 22 ft | 0.850 | 0.822 | 0.993 | 1.000 |
+| brig | the launch, 25 ft | 0.876 | 0.784 | 0.988 | 1.000 |
+| corvette | the launch, 28 ft | 0.881 | 0.859 | 0.994 | 1.000 |
+| frigate | the launch, 31 ft | 0.882 | 0.882 | 0.996 | 1.000 |
+| privateer and topsail schooners | the long-boat, 20 ft | 0.893 | 0.893 | 1.000 | 1.000 |
+| merchant brig | the long-boat, 20 ft | 0.896 | 0.802 | 0.991 | 1.000 |
+| cutter | the boat, 15 ft | 0.930 | 0.775 | 0.987 | 1.000 |
+| razee | the launch, 33 ft | 0.933 | 0.924 | 1.000 | 1.000 |
+| 64 | the launch, 33 ft | 0.936 | 0.862 | 0.995 | 1.000 |
+| lugger | the boat, 16 ft | 0.965 | 0.819 | 0.989 | 1.000 |
+| 74 | the launch, 31 ft | 0.988 | 0.890 | 0.997 | 1.000 |
+| three-decker | the launch, 31 ft | 0.988 | 0.889 | 0.994 | 1.000 |
+
+On the wider page a tall ship's view is set by her height, so her box astern widens it little; on the taller page it is set by her length, and the step is larger. From right astern the boat lies along the line of sight. The figures are of the raw bounds; the view box `ShipView.render` sets is rounded to 0.01 m, which moves the third decimal at most (its reader's check: the smack at larboard 135°, 0.976).
+
+**Today's twenty files, unmoved as they start.** Every committed file, her boat aboard as served at the start, her sails as filed and with every sail she can set, and as a static drawing: every figure, the frame and the bounds the same, old (12cf098) beside new, at 16 bearings and two heels. The five boats' own files serve no boat and draw none.
+
+New: `test_every_ships_boat_is_drawn_while_in_tow_and_the_view_rescales_in_one_step` (20, every committed file: her graph served once with her boat aboard, then her snapshots aboard, veered astern, away from the tow, hoisted in again and lost) and `test_a_second_boat_in_tow_hangs_from_the_boat_before_her_in_tow` (1). The mutants, each failing: the old drawing (17: the fifteen ships with a boat, the second boat, and the away case below). Its reader's mutants (`-k boat`, 89 cases), each failing: the frame held for boats not drawn (17); the old shape read by `place` (17); no frame for the boat (17); drawn aboard too (15); drawn only where both `towed` and in tow (15); the string's start moved on for boats not drawn (1, the second boat); the static drawing read by the snapshot (1, the away case); drawn where `towed` or in tow (2). One passed, and was mended: a static drawing drawing every boat served whatever her `towed` (now 15, the static drawing taken into the case of every ship). One passes, as it must: `in_tow` read for `place` (above).
+
+**Its reader's findings** (a reader who did not move the pins, at fad4699): no fault in the code or the tests, and every figure here reproduced but the one named above. Mended at their cause, in a second commit: the static drawing pinned (above); the scale table's page and scene stated, with the model's picture beside it; the guard's name, the renamed case's narrowed least x, and the citations below; the drawing's comment, which said a second boat hung from the first's transom.
+
 ### Pins moved, old beside new
 
 None of the base's. No case of `tests/test_view_geometry.py` or `tests/test_pictures.py` from before this package was changed but one docstring's words (`test_a_whole_lateen_with_its_cut_is_drawn_as_a_standing_lug_to_leeward`: its lateen carries neither key, `dipping` nor `cut_at_mast`, and its words now say so; its name and its assertions are kept), and no threshold moved. New: V1's 24 cases, V2's 19 and the edge's belly's 28 in `tests/test_view_geometry.py` (71, none of the base's removed or renamed).
@@ -41263,11 +41302,19 @@ T-v4b and T-v5 (2026-12-05), this package's own cases, old beside new as at f5f3
 
 New: 35, above, the renamed case's two among them in place of its one. That makes 208 in this package (203 before its reader's findings), one of its own renamed, none of the base's removed or renamed.
 
+The boat's viewer list (2026-12-06), this package's own cases, old beside new as at 12cf098 (the engine's part merged):
+- `test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place` is now `test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_lets_her_go` (1). Old: `away["frame"] == in_tow["frame"]`, the frame holding her place astern while she was away. New: the frame away is the ship's alone, as with no boat served (the graph without `boats`), and the frame in tow is that and her box's eight points, from her stem head 12 m abaft the taffrail to her transom. Its served `place` "away", her not drawn, and the static drawing as in tow are kept. Its least x is taken over her box's eight points, where it was taken over the whole frame in tow: the same point, her transom at x -26.08 m on the probe, the whole frame's least x in tow as before. Its old name is gone.
+- `test_a_boat_towed_astern_is_drawn_on_her_painter_at_her_length_on_the_water` (1) and `test_no_committed_file_tows_a_boat_so_none_is_drawn` (20), as the engine left them: their docstrings' words on what the drawing reads (her `place`, where they said `in_tow` and `towed` alone). Their assertions are unchanged and pass. The guard keeps its name: it is a guard on the files, none of which tows a boat as filed, so a static drawing of each draws none (asserted in the new case of every ship, which veers each ship's boat astern too). Design §2.5 item 4 has it move "with the first boat veered astern in a test": that case is the new one, and the guard's assertions, on the graph, stand.
+
+New: 21, above. That makes 229 in this package, two of its own renamed, none of the base's removed or renamed: a running sum of each entry's new cases (the guard counted 19 in V3's entry and 20 since), not the cases collected today. No threshold moved, and `tests/test_pictures.py` is untouched.
+
 ### Not built, for the lead
 
 Nothing. V3, a manoeuvre's change of the lateens and the foot's arithmetic, held here until the engine's served step (the lead's rulings, nudge 88: V3 waited for the step; the change served in it and drawn with V3; the foot mended in it and followed), are built in V3's hash: above.
 
 T-v4b's second cause on a lug's or a settee's raked mast: their cut swings about its slings' upright on either hand, and below the slings the mast stands forward of that upright, so that on the good hand at 0.56 rad the lugger's main and mizen lugs lie 0.04 and 0.65 m to windward of their masts' lines (their outlines athwart each mast at its own place, from her deck up; her fore lug clear). The same swing about the mast's raked line would mend it there, and would move the committed lugs and settee on raked masts on the good hand: the lugger's fore, main and mizen lugs and her taille-vent (1.6 to 9.5 degrees), and the bilander's settee (2.8); the boats' masts stand upright. Not built under T-v4b, whose ask was the whole lateens: for the lead to rule on.
+
+The boat's viewer list leaves, as the design does (§3), the boat drawn on the booms while aboard and each boat her own place and drawing; and, by B-7 ("the viewer's builder may refine it later"), a rescale eased over seconds in place of the step.
 
 Built by the viewer's session; to be passed by an independent reader (the plan's §10.4).
 

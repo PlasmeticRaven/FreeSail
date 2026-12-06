@@ -157,6 +157,7 @@ from freesail.ship.loader import ship_from_dict
 from freesail.ship.parts import LineState, SailState
 from freesail.ship.profile import deck_at, interp
 from freesail.ship.schema import HullStern
+from freesail.world.boats import errands_boat, put_in_tow, take_aboard
 from freesail.world.ports import BoatState
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9097,6 +9098,7 @@ TOWED_ASTERN_M = 12.0  # the engine's (`world/boats.py`): her painter's scope, t
 BOAT_HALF_BEAM_OF_LENGTH = 0.122
 BOAT_STEM_HEAD_OF_LENGTH = 0.069
 BOAT_TRANSOM_OF_LENGTH = 0.045
+BOAT_TRANSOM_HEIGHT_OF_LENGTH = 0.051  # her gunwale at her transom, where a second boat's painter
 BOAT_FIGURES = """
     const sk = P.buildSkeleton(d.graph, d.snap);
     const pick = r => ({
@@ -9146,7 +9148,8 @@ def test_a_boat_towed_astern_is_drawn_on_her_painter_at_her_length_on_the_water(
 
     Moved, old beside new (the boat's build, the engine's `20afc0a5`: her place served beside
     `in_tow`, Design-Package90-Boat.md §2.5, item 1): old, the snapshot served her
-    `{"id", "in_tow": true}`; new, with `place` "in_tow". The drawing reads `in_tow` alone."""
+    `{"id", "in_tow": true}`; new, with `place` "in_tow". The drawing read `in_tow` then, and
+    reads her `place` since the boat's viewer list (§2.5, item 2)."""
     boats = towing.graph["boats"]
     assert boats == [{"id": "boat", "name": "the boat", "towed": True, "length_m": 4.572}]
     in_tow = [{"id": "boat", "in_tow": True, "place": "in_tow"}]
@@ -9194,36 +9197,166 @@ def test_a_boat_in_tow_floats_upright_as_she_heels_and_is_painted_where_she_lies
 
 
 @needs_node
-def test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place(tmp_path, towing):
-    """Served not in tow (sent away on an errand: `keep_in_tow`'s rule), she and her painter are not
-    drawn; the frame holds her place astern all the same, so that the view does not rescale as she
-    is sent and comes back. With no snapshot, a static drawing, she is drawn as her file has her.
+def test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_lets_her_go(tmp_path, towing):
+    """Served away (sent on an errand: `keep_in_tow`'s rule), she and her painter are not drawn,
+    and the frame lets her go: it is the ship's alone, as with no boat served, so the view
+    rescales in one step as she is sent and again as she comes back (the owner's T-h and B-7;
+    Design-Package90-Boat.md §2.5, item 3). In tow, the frame is the ship's and her box. With no
+    snapshot, a static drawing, she is drawn as the graph serves her.
 
-    Moved, old beside new (the boat's build, the engine's `20afc0a5`: her place served beside
-    `in_tow`): old, the snapshot served her `{"id", "in_tow": false}`; new, with `place`
-    "away". The drawing reads `in_tow` alone."""
+    Moved, old beside new (the boat's viewer list): old, the frame held her place astern all the
+    same, `away["frame"] == in_tow["frame"]` (T-f's fixed frame, taken for the boat by V3); new,
+    the frame away is the ship's alone. Her place served beside `in_tow` (the engine's
+    `20afc0a5`): old, the snapshot served her `{"id", "in_tow": false}`; new, with `place`
+    "away"."""
     away = [{"id": "boat", "in_tow": False, "place": "away"}]
     assert towing.away["boats"] == away  # old: no "place"
+    ship_alone = {k: x for k, x in towing.graph.items() if k != "boats"}
+    alone = run_js(tmp_path, {"graph": ship_alone, "snap": towing.away}, BOAT_FIGURES)
     away = run_js(tmp_path, {"graph": towing.graph, "snap": towing.away}, BOAT_FIGURES)
     in_tow = run_js(tmp_path, {"graph": towing.graph, "snap": towing.in_tow}, BOAT_FIGURES)
     static = run_js(tmp_path, {"graph": towing.graph, "snap": None}, BOAT_FIGURES)
     assert away["boat"] == [] and away["painter"] == []
-    assert away["frame"] == in_tow["frame"]
-    xs = [p[0] for p in in_tow["frame"]]
+    assert away["frame"] == alone["frame"]  # old: away["frame"] == in_tow["frame"]
+    n = len(alone["frame"])
+    assert in_tow["frame"][:n] == alone["frame"] and len(in_tow["frame"]) == n + 8
+    xs = [p[0] for p in in_tow["frame"][n:]]
     length = towing.graph["boats"][0]["length_m"]
-    assert min(xs) == pytest.approx(_taffrail(towing.graph)[0] - TOWED_ASTERN_M - length)
+    stem = _taffrail(towing.graph)[0] - TOWED_ASTERN_M
+    assert min(xs) == pytest.approx(stem - length) and max(xs) == pytest.approx(stem)
     assert static["boat"] == in_tow["boat"] and static["painter"] == in_tow["painter"]
+
+
+@needs_node
+def test_a_second_boat_in_tow_hangs_from_the_boat_before_her_in_tow(tmp_path, towing):
+    """Two boats served (a file that tows a second beside her errands' boat; the probe's boat
+    served twice, the second as "the yawl"): the second hangs on her painter from the first's
+    transom while the first is in tow, and from the taffrail while the first is away, the frame
+    holding the boats drawn alone (the boat's viewer list, Design-Package90-Boat.md §2.5, item
+    3). Old: the first's place astern was held in tow or not, and the second hung from it."""
+    first = towing.graph["boats"][0]
+    graph = dict(towing.graph, boats=[first, dict(first, id="yawl", name="the yawl")])
+
+    def served(place):
+        boats = [
+            {"id": "boat", "in_tow": place == "in_tow", "place": place},
+            {"id": "yawl", "in_tow": True, "place": "in_tow"},
+        ]
+        return dict(towing.in_tow, boats=boats)
+
+    both = run_js(tmp_path, {"graph": graph, "snap": served("in_tow")}, BOAT_FIGURES)
+    one = run_js(tmp_path, {"graph": graph, "snap": served("away")}, BOAT_FIGURES)
+    length, aft = first["length_m"], _taffrail(towing.graph)
+    stem = aft[0] - TOWED_ASTERN_M
+    stern = [stem - length, 0.0, BOAT_TRANSOM_HEIGHT_OF_LENGTH * length]
+    first_painter, second_painter = both["painter"]
+    assert first_painter[0] == pytest.approx(aft, abs=1e-9)
+    assert second_painter[0] == pytest.approx(stern, abs=1e-9)
+    assert second_painter[1][0] == pytest.approx(stern[0] - TOWED_ASTERN_M, abs=1e-9)
+    (painter,) = one["painter"]  # old: from the first's transom, she away
+    assert painter[0] == pytest.approx(aft, abs=1e-9)
+    assert painter[1][0] == pytest.approx(stem, abs=1e-9)
+    assert len(one["boat"]) == 13 and len(both["boat"]) == 26
+    assert len(one["frame"]) == len(both["frame"]) - 8
+
+
+# Her graph served once, as the client fetches it on following her (`client/app.js`), and her
+# snapshots as her boat's place changes; each projected on her starboard beam, upright
+BOAT_PLACES = """
+    return d.snaps.map(snap => {
+      const sk = P.buildSkeleton(d.graph, snap);
+      const r = P.project(sk, Math.PI / 2, 0);
+      return {
+        boat: sk.figures.filter(f => f.kind === 'boat').length,
+        painter: sk.figures.filter(f => f.kind === 'line' && f.cls === 'painter').map(f => f.pts),
+        frame: sk.frame, bounds: r.bounds,
+      };
+    });
+"""
+BOAT_SCENARIO = Scenario(
+    wind_from_deg=0.0, wind_speed_kn=12.0, ship_heading_deg=90.0, ship_speed_kn=3.0
+)
+
+
+@needs_node
+@pytest.mark.parametrize("path", EVERY_SHIP)
+def test_every_ships_boat_is_drawn_while_in_tow_and_the_view_rescales_in_one_step(tmp_path, path):
+    """The boat's viewer list (Design-Package90-Boat.md §2.5; the owner's T-h, B-1 and B-7). Her
+    graph is served once, as the client fetches it on following her, her boat aboard (`towed`
+    false). Then her snapshots, as the engine serves her boat's place: aboard; veered astern
+    (`put_in_tow`, as `veer the boat astern` ends); away on an errand from the tow; hoisted in
+    again (`take_aboard`); lost.
+    - In tow she is drawn on her painter, TOWED_ASTERN_M from the taffrail to her stem head and
+      her length abaft it (items 1 and 2), and the frame is the ship's and her box.
+    - Aboard, away or lost she is not drawn, and the frame is the ship's alone, as with no boat
+      served (items 3 and 5); and so as a static drawing, with no snapshot, the graph serving her
+      `towed` false.
+    So the view's bounds change at the snapshot that changes her place, and at no other: a step
+    (B-7). A ship with no boat (a boat's own file) serves none and draws none.
+    Old: a boat was drawn only where her file towed her, and the frame held her box in tow or not;
+    no committed file towed one, so no committed ship drew a boat, in tow or not."""
+    world = make_world(7, path, BOAT_SCENARIO)
+    graph = queries.ship_graph(world.ship)
+    boat = errands_boat(world.ship)
+    if boat is None:
+        snap = queries.snapshot(world)
+        assert "boats" not in graph and "boats" not in snap
+        (got,) = run_js(tmp_path, {"graph": graph, "snaps": [snap]}, BOAT_PLACES)
+        assert got["boat"] == 0 and got["painter"] == []
+        return
+    snaps = [queries.snapshot(world)]
+    put_in_tow(world.ship)
+    snaps.append(queries.snapshot(world))
+    world.dealings.boat = BoatState(away=True, boat_id=boat.id)
+    snaps.append(queries.snapshot(world))
+    world.dealings.boat = BoatState()
+    take_aboard(world.ship)
+    snaps.append(queries.snapshot(world))
+    world.dealings.boat = BoatState(lost=True, boat_id=boat.id)
+    snaps.append(queries.snapshot(world))
+    places = [[b["place"] for b in s["boats"]] for s in snaps]
+    assert places == [["aboard"], ["in_tow"], ["away"], ["aboard"], ["lost"]]
+    (served,) = graph["boats"]
+    assert served["id"] == boat.id and served["towed"] is False
+    ship_alone = {k: x for k, x in graph.items() if k != "boats"}
+    alone, alone_static = run_js(
+        tmp_path, {"graph": ship_alone, "snaps": [snaps[0], None]}, BOAT_PLACES
+    )
+    got = run_js(tmp_path, {"graph": graph, "snaps": [*snaps, None]}, BOAT_PLACES)
+    static = got.pop()
+    in_tow = got.pop(1)
+    for other in got:  # aboard, away, hoisted in again, lost
+        assert other["boat"] == 0 and other["painter"] == []
+        assert other["frame"] == alone["frame"] and other["bounds"] == alone["bounds"]
+    # a static drawing, with no snapshot: as the graph serves her, `towed` false, not drawn
+    assert static["boat"] == 0 and static["painter"] == []
+    assert static["frame"] == alone_static["frame"]
+    assert static["bounds"] == alone_static["bounds"]
+    assert in_tow["boat"] == 13  # five strips and a gunwale a side, and her transom
+    aft = _taffrail(graph)
+    stem = aft[0] - TOWED_ASTERN_M
+    (painter,) = in_tow["painter"]
+    assert painter[0] == pytest.approx(aft, abs=1e-9)
+    assert painter[1][0] == pytest.approx(stem, abs=1e-9)
+    n = len(alone["frame"])
+    assert in_tow["frame"][:n] == alone["frame"] and len(in_tow["frame"]) == n + 8
+    xs = [p[0] for p in in_tow["frame"][n:]]
+    assert min(xs) == pytest.approx(stem - served["length_m"]) and max(xs) == pytest.approx(stem)
+    # her box astern widens the view on her beam: drawn smaller while she is in tow
+    alone_w = alone["bounds"]["maxX"] - alone["bounds"]["minX"]
+    assert in_tow["bounds"]["maxX"] - in_tow["bounds"]["minX"] > alone_w
 
 
 @pytest.mark.parametrize("path", EVERY_SHIP)
 def test_no_committed_file_tows_a_boat_so_none_is_drawn(path):
     """The guard: no committed file tows a boat, so the drawing draws none. Her graph serves her
     one boat, the one that stands for all (`_towed_entry`; Design-Package90-Boat.md §2.5, item
-    1): her id, her name and her length, `towed` false; the drawing draws a boat served `towed`
-    alone (`towedBoatFigures`); a ship with no boat is served none. Old: no committed file's
-    graph served `boats`, when the graph named towed boats alone; moved by the boat's build
-    (the engine's `20afc0a5`, the lead naming this test alone to it). Today's files, old beside
-    new, the same point for point."""
+    1): her id, her name and her length, `towed` false; a static drawing draws a boat served
+    `towed` alone (`towedBoatFigures`), and with a snapshot the drawing draws her by her served
+    `place` (every ship's boat veered astern, and the static drawing, in the test above); a ship
+    with no boat is served none. Old: no committed file's graph served `boats`, when the graph
+    named towed boats alone; moved by the boat's build (the engine's `20afc0a5`, the lead naming
+    this test alone to it). Today's files, old beside new, the same point for point."""
     from freesail import units
     from freesail.world.boats import errands_boat
 
