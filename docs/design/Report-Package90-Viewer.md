@@ -1810,3 +1810,139 @@ today's view the default, with its speed measured beside it:
 3. the coast behind.
 
 Then V-l.
+
+## 2026-12-06: the pilot's first experiment, light and shade, and her lanterns, at b8522ca
+
+On `claude/pkg-90-webgl-pilot` alone, never merged. Behind its own switches, with the WebGL view
+on; off by default.
+- **The light:** `&light=1`, or the key u.
+- **Her lanterns:** `&lanterns=stern`, `top` or `nets`, or the key y in turn.
+- **A fixed sun for a pose:** `&sun=AZIMUTH,ALTITUDE`, degrees true.
+
+The owner asked for the lanterns during the work: "lanterns could be added for the light tests
+too, if feasible." They are added.
+
+### What it draws
+
+**The sun.**
+- It is worked from the ship's clock (`ship_time`) at her reckoned latitude, as the engine works
+  it in `freesail.core.sun`, with Spencer's series as NOAA gives them. On the plane her easting
+  counts as well (`ship.x`).
+- The page's elevation agrees with the engine's to 0.0001° at five times through the year. Its
+  azimuth is worked beside it; the engine does not need one.
+- **Two things the snapshot does not serve, so the page goes without:**
+  - A scenario's own latitude on the plane: the page takes the engine's default, 50° N.
+  - Her run east since the start on the sphere: the clock is taken for her own meridian's. That
+    is 4 minutes of the sun's hour for each degree she has made east.
+
+**The cloth.**
+- Each sail is lit by its normal across its patch, on the face seen. The belly shows as a
+  gradient from luff to leech.
+- A sail seen from its shaded side takes 60% of the sun through it: canvas glows against the
+  light.
+
+**The hull.** Each face is lit by its outward normal. A deck, or another face seen from both
+sides, takes its normal turned to the viewer.
+
+**The sea.**
+- The band takes the sky's light.
+- It takes the sun's glint, brightest at the water's edge, when the view looks toward a low sun.
+- At sunset it takes the sky's warmth.
+
+**The sky.** The SVG's sky behind the canvas is recoloured by the sun's height:
+- the stylesheet's own above 15°;
+- warmer below that;
+- dimming from 3° above the horizon;
+- a night blue from 7° below.
+
+There is no moon.
+
+**The outlines** are kept, dimmed with the sky.
+
+**Her lanterns.** Each is a glow, a white core in a warm halo, larger by night. It lights the
+cloth and the hull near it, half as bright at 4 m and a tenth at 12 m, and lays a streak down the
+sea below it.
+- **The stern lantern** stands on its crane 0.9 m above the taffrail, at the top of the transom as
+  drawn.
+- **The top lights:** one in each lower mast's top, 1.5 m abaft the mast and 1 m above the
+  topmast's heel.
+- **A lantern at her nets:** in her foremost rigging, 4 m above the mast's foot.
+- **The places are judgement:** the game names the lights, not where they hang.
+- **The game knows her lights but does not serve them.** They are kept in her signal locker
+  (`hoist the lights`, `hoist the top lights`), and the `lights` reading gives them. The
+  snapshot's flags for the viewer leave the night's lights out (`freesail/api/viewer_flags.py`).
+  So the page takes them from its address or the key. Serving `lights` beside `flags` would let
+  the view show what she shows: one step in the engine, not the viewer's, for the lead to rule.
+
+### What it does not draw
+
+- **Shadows:** of the sails on the sails and the deck, and of the hull on the sea. Each needs a
+  second depth pass from the sun: about 150 lines, and about twice the draw.
+- **The moon,** and the stars.
+- **Another ship's lanterns.**
+- **The light on the waves:** the sea is a band seen edge-on, so the glint and a lantern's streak
+  are laid on it as gradients.
+
+### The model's picture
+
+**Unchanged.** The picture's path passes no light: a lit picture would change with the hour, and
+the picture tests' floors are set by day. It stays out of the picture's path until it is measured
+there.
+
+### Speed
+
+**How it was measured.** The measures' setting: the three-decker in light airs, 960 by 600, in
+headless Chromium, whose WebGL2 is software (ANGLE on SwiftShader, on the CPU). Measured once for
+all three experiments, on the code with all three in it: every switch off, and each switch alone,
+in one run. Five rounds, interleaved; the medians of the rounds' medians, in milliseconds. The
+whole table is in the combined pilot's section.
+- **A turn, script and pixels:** the view turned and drawn, then one pixel read back, which makes
+  the browser finish the picture. In software, that is where these experiments cost.
+- **Frames come in slots** of 16.7 ms here: 60 frames a second, or 30, or 20. The WebGL view with
+  every switch off turns at 60, at the slot's edge: one frame in twenty already takes two.
+- **No graphics card was measured.** There is none here. On one, the pixels' work runs in
+  parallel, and these costs would be far smaller; how much smaller is not measured.
+
+| | Switches off | The light | Her lanterns, by night |
+|---|---|---|---|
+| **A new snapshot,** script (its mesh) | 23.1 (14.7) | 24.1 (15.1) | 21.6 (15.2) |
+| **A turn of the view,** script | 1.5 | 1.4 | 1.7 |
+| **A turn, script and pixels** | 16.7 | 19.0 | 23.2 |
+| **Frames turning,** between: median / 95th | 16.7 / 33.4 | 16.7 / 33.4 | 33.3 / 33.4 |
+
+The lanterns are her three top lights, under a sun 20 degrees below the horizon.
+
+- **The light costs the script little:** about 1 ms a snapshot, near this run's noise (her
+  lanterns' snapshot measured less than none), and nothing measurable on a turn. It costs 2.3 ms
+  of pixels a turn, and still turns at 60 frames a second here.
+- **The lanterns cost 6.5 ms of pixels a turn:** each pixel of the cloth and the hull is lit by
+  each lantern, each glow is drawn, and the sea's every pixel takes each streak. That takes the
+  turning here from 60 frames a second to 30.
+- **The normals are carried with every switch off:** 18 floats a vertex, where the measures' code
+  had 14. A snapshot with every switch off measured 23.1 ms here (upload 2.5); the measures' code
+  measured 22.6 (upload 2.1) in their own run.
+
+### The tests
+
+On b8522ca: the tests that read the client or drive its browser, ten files (the server, the
+harbour, the browser's probe, the downloads, the map view, the pictures, the flags' drawings, the
+known truths, the director and the agents' API), 860 passed, none failed or skipped (21 min). The
+whole tiers are run on the combined pilot. No test was added, skipped, xfailed or loosened.
+
+### Poses, for the coordinating session
+
+1. **The three-decker in light airs, from her starboard beam, by day:** the sun 40° up, broad on
+   her starboard bow, on the viewer's side. In the game that is `&light=1&sun=AZ,40` with AZ her
+   heading plus 45°. The belly of each sail is shaded.
+2. **The same against the light:** the sun 30° up on her larboard beam, beyond her (AZ her heading
+   plus 270°). The square sails are seen from their shaded side and glow, and the sea glints.
+3. **The hermaphrodite brig in working sail, heeled, from her starboard quarter, at night, her
+   stern lantern lit:** the foot of her mainsail is warm in its light, and its streak is on the
+   sea.
+4. **The three-decker at night with her top lights:** a light in each top, each sail near it
+   warm.
+5. **In the game:**
+   - `?view=webgl&light=1` lights her by the game's own clock. The three-decker's start at 04:00
+     on 1 June, 50° N, is a grey dawn with the sun just under the horizon.
+   - Then y for her lanterns, and u to compare.
+   - `&sun=200,-15&lanterns=stern` is a night with her stern lantern lit.
