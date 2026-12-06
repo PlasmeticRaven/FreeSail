@@ -1152,6 +1152,42 @@
     "  outColour = vec4(min(c, vec3(1.0)), 1.0); }",
   ].join("\n");
 
+  // -- the seaway (experiment (h), the owner's V-g27 and V-g29) ------------------------------
+  // The sea drawn from the game's own (`physics`'s reduced sea, served by the pilot's server as
+  // `own.sea`): each train a sum of regular deep-water waves, in closed form of the game's clock,
+  // so that the same state draws the same sea in any frame and in the model's picture.
+  // - The wind sea: SEA_N waves from SEA_BAND[0] to SEA_BAND[1] of its peak frequency, their
+  //   heights by Pierson and Moskowitz's spectrum about the served period, their bearings spread
+  //   SEA_SPREAD either side of the wind's; the swell: SWELL_N waves, narrow about its own period
+  //   and bearing (SWELL_BAND, SWELL_SPREAD). Their heights so that the drawn significant height
+  //   (four times the root of the variance) is the served; their bearings within the spread and
+  //   their phases by numbers of the game's seed. A swell within CROSS_SEA of the wind sea is the
+  //   same water, as the engine counts it: the greater of the two drawn alone.
+  // - Fixed in the water: a wave's phase at her middle is taken at her run from where the game
+  //   began (served), carried on between askings at her way over the ground (served; her speed
+  //   along her heading where it is not).
+  // - Her roll is the waves' slope across her through her natural roll as a driven oscillator
+  //   (her roll period served, ROLL_DAMPING the engine's), each wave at the frequency she meets
+  //   it; her heave the water's height under her middle, each wave by the engine's length rule
+  //   (PITCH_WAVE_LENGTHS). Both scaled so that their heavier swings (MOTION_GAIN times their
+  //   significant) are the engine's served roll and heave: the log and the picture agree in size.
+  // - The ships in sight ride the same water at their places, by their own roll periods, at her
+  //   scale.
+  // Judgement throughout, the engine holding no more than a height, a period and a bearing a train.
+  var SEA_N = 10, SEA_BAND = [0.75, 2.5], SEA_SPREAD = (35 * Math.PI) / 180;
+  var SWELL_N = 4, SWELL_BAND = [0.88, 1.15], SWELL_SPREAD = (8 * Math.PI) / 180;
+  var CROSS_SEA = (5 * 11.25 * Math.PI) / 180, MAX_WAVES = 16, G_MS2 = 9.81;
+  var ROLL_DAMPING = 0.2, MOTION_GAIN = 1.27, PITCH_WAVE_LENGTHS = 2.0;
+  // a roll named for the guns (V-g29) is a swing past level that goes on to this share of her
+  // significant roll (judgement: the shorter sea's wavering about level is no roll to a gun
+  // captain)
+  var ROLL_NAMED_SHARE = 0.3;
+  // the sea's march: the steps a ray takes from the flat water toward the waves' height (two: a
+  // third moved under 1% of the orbit's pixels by more than 8 levels in 255 and cost a sixth
+  // more); the whitecaps from WHITECAP_MS of wind (a moderate breeze's, where they begin), full
+  // at WHITECAP_FULL_MS, on the crests above WHITECAP_ABOVE of the drawn sea's highest
+  var SEA_MARCH = 2, WHITECAP_MS = 5.5, WHITECAP_FULL_MS = 14, WHITECAP_ABOVE = 0.55;
+
   // the orbit's sea: a plane at the water out to the horizon, each pixel's ray from the eye taken
   // to where it meets the water; the sky's colour taken into it by Fresnel's law (water's 2% seen
   // from above, all of it at the horizon), the sun's glitter and each lantern's on it, and the
@@ -1170,12 +1206,32 @@
     "uniform vec3 uSun; uniform vec3 uSunCol; uniform float uSlope2; uniform vec2 uSunDisc;",
     "uniform vec3 uLamps[" + MAX_LAMPS + "]; uniform int uLampN; uniform vec3 uLampSea;",
     "uniform vec4 uFlashes[" + MAX_FLASHES + "]; uniform int uFlashN; uniform vec3 uFlashCol;",
+    // the seaway (experiment (h)): each wave's [dx, dy, k, a] in her axes and its phase at her
+    // middle, how many, the pixel's angle, the waves' summed heights, the whitecaps' share by the
+    // wind, and the water's depth written (uClipS the orbit's near and far) for her waterline
+    "uniform vec4 uWave[" + MAX_WAVES + "]; uniform float uWavePh[" + MAX_WAVES + "]; uniform int uWaveN;",
+    "uniform float uPxAng; uniform float uWaveHigh; uniform float uFoam; uniform vec2 uClipS;",
     SHADOWED,
+    // the water's height at `p` and its slopes, the waves shorter than a few of the pixel's
+    // footprint there (`fp`, metres) let go, the longest first
+    "vec3 waveAt(vec2 p, float fp) { vec3 r = vec3(0.0);",
+    "  for (int i = 0; i < " + MAX_WAVES + "; i++) { if (i >= uWaveN) break; vec4 w = uWave[i];",
+    "    float f = smoothstep(2.0 * fp, 6.0 * fp, 6.2832 / w.z); if (f <= 0.0) break;",
+    "    float th = w.z * dot(w.xy, p) + uWavePh[i]; float a = w.w * f;",
+    "    r.x += a * cos(th); r.yz -= a * w.z * sin(th) * w.xy; }",
+    "  return r; }",
+    // its height alone, for the march (half the work: no slopes)
+    "float heightAt(vec2 p, float fp) { float h = 0.0;",
+    "  for (int i = 0; i < " + MAX_WAVES + "; i++) { if (i >= uWaveN) break; vec4 w = uWave[i];",
+    "    float f = smoothstep(2.0 * fp, 6.0 * fp, 6.2832 / w.z); if (f <= 0.0) break;",
+    "    h += w.w * f * cos(w.z * dot(w.xy, p) + uWavePh[i]); }",
+    "  return h; }",
     // the light a lit point (along L) sends off the waves to the eye (along -dir): the share of
-    // the facets tilted to mirror it, by their slopes' spread (uSlope2), their reflectance, and
-    // the share of them the waves nearer the eye hide when it looks along the sea (Smith's)
-    "float glint(vec3 L, vec3 dir, float c) { vec3 h = normalize(L - dir); float hz = max(h.z, 0.05);",
-    "  float t2 = dot(h.xy, h.xy) / (hz * hz), f = 0.02 + 0.98 * pow(1.0 - max(dot(-dir, h), 0.0), 5.0);",
+    // the facets tilted to mirror it, by their slopes' spread (uSlope2) about the water's normal
+    // `n`, their reflectance, and the share of them the waves nearer the eye hide when it looks
+    // along the sea (Smith's)
+    "float glint(vec3 L, vec3 dir, float c, vec3 n) { vec3 h = normalize(L - dir); float hz = max(dot(h, n), 0.05);",
+    "  float t2 = (1.0 - hz * hz) / (hz * hz), f = 0.02 + 0.98 * pow(1.0 - max(dot(-dir, h), 0.0), 5.0);",
     "  float v = c / (max(sqrt(1.0 - c * c), 1e-4) * sqrt(2.0 * uSlope2));",
     "  float seen = v < 1.6 ? (3.535 * v + 2.181 * v * v) / (1.0 + 2.276 * v + 2.577 * v * v) : 1.0;",
     "  return seen * f * exp(-t2 / uSlope2) / (4.0 * uSlope2 * hz * hz * hz * hz * max(c, 0.02)); }",
@@ -1184,19 +1240,32 @@
     // the sky: its colour, and with the light the sun's disc and its aureole while it is up
     "    if (uLit > 0.5 && uSun.z > -0.01) { float g = dot(dir, uSun);",
     "      sky += uSunCol * (0.25 * pow(max(g, 0.0), 300.0) + smoothstep(uSunDisc.x, uSunDisc.y, g)); }",
-    "    outColour = vec4(min(sky, vec3(1.0)), 1.0); return; }",
-    "  float t = -uEyeW.z / dir.z; vec3 at = uEyeW + t * dir; float c = -dir.z;",
+    "    outColour = vec4(min(sky, vec3(1.0)), 1.0); gl_FragDepth = 0.99999; return; }",
+    "  float t = -uEyeW.z / dir.z; vec3 at = uEyeW + t * dir; vec3 n = vec3(0.0, 0.0, 1.0); float foam = 0.0;",
+    // the seaway (experiment (h)): from the flat water, SEA_MARCH steps along the ray toward where
+    // it meets the waves' height; the water's normal there, and its whitecaps on the crests
+    "  if (uWaveN > 0) { float fp = 0.0;",
+    "    for (int j = 0; j < " + SEA_MARCH + "; j++) { fp = t * uPxAng / max(-dir.z, 0.05);",
+    "      t = max((uEyeW.z - heightAt((uEyeW + t * dir).xy, fp)) / -dir.z, 0.0); }",
+    "    at = uEyeW + t * dir; vec3 hw = waveAt(at.xy, t * uPxAng / max(-dir.z, 0.05));",
+    "    n = normalize(vec3(-hw.y, -hw.z, 1.0));",
+    "    foam = uFoam * smoothstep(" + WHITECAP_ABOVE.toFixed(2) + " * uWaveHigh, uWaveHigh, hw.x); }",
+    "  float c = max(dot(-dir, n), 0.0);",
     // in her shadow (experiment (d)), the water's own colour lit by less, and no glitter
-    "  float sl = uLit > 0.5 && uSun.z > 0.0 ? sunlit(at, vec3(0.0, 0.0, 1.0)) : 1.0;",
+    "  float sl = uLit > 0.5 && uSun.z > 0.0 ? sunlit(at, n) : 1.0;",
     "  vec3 col = mix(uSea * (1.0 - " + SEA_SHADE.toFixed(2) + " * (1.0 - sl)), uSky, 0.02 + 0.98 * pow(1.0 - c, 5.0));",
+    "  col = mix(col, uSky * 1.15 + 0.1, foam);",
     // the glitter on a soft shoulder to white, not cut off at it
-    "  if (uLit > 0.5) { col += uSunCol * (1.0 - exp(-0.12 * glint(uSun, dir, c))) * step(0.0, uSun.z) * sl;",
+    "  if (uLit > 0.5) { col += uSunCol * (1.0 - exp(-0.12 * glint(uSun, dir, c, n))) * step(0.0, uSun.z) * sl;",
     "    for (int i = 0; i < " + MAX_LAMPS + "; i++) { if (i >= uLampN) break;",
-    "      vec3 L = uLamps[i] - at; col += uLampSea * (1.0 - exp(-240.0 * glint(normalize(L), dir, c) / dot(L, L))); } }",
+    "      vec3 L = uLamps[i] - at; col += uLampSea * (1.0 - exp(-240.0 * glint(normalize(L), dir, c, n) / dot(L, L))); } }",
     // the guns' flashes on the water, by day or night
     "  for (int i = 0; i < " + MAX_FLASHES + "; i++) { if (i >= uFlashN) break;",
-    "    vec3 L = uFlashes[i].xyz - at; col += uFlashCol * 0.5 * (1.0 - exp(-40.0 * uFlashes[i].w * glint(normalize(L), dir, c) / dot(L, L))); }",
+    "    vec3 L = uFlashes[i].xyz - at; col += uFlashCol * 0.5 * (1.0 - exp(-40.0 * uFlashes[i].w * glint(normalize(L), dir, c, n) / dot(L, L))); }",
     "  col = mix(col, uSky, 1.0 - exp(-t / uHazeM));",
+    // the water's depth, as the ships' (`onEye`), so that a crest hides what lies below it
+    "  float m = max(dot(at - uEyeW, uF), 1e-4);",
+    "  gl_FragDepth = uWaveN > 0 ? 0.5 + 0.5 * (uClipS.y + uClipS.x - 2.0 * uClipS.x * uClipS.y / m) / (uClipS.y - uClipS.x) : gl_FragCoord.z;",
     "  outColour = vec4(min(col, vec3(1.0)), 1.0); }",
   ].join("\n");
 
@@ -1980,6 +2049,17 @@
         gl.uniform3fv(gl.getUniformLocation(os, "uSunCol"), L0.sunCol);
       }
       shadowUniforms(gl, os, sh);
+      // the seaway (experiment (h)): its waves, and the water's depth written for her waterline
+      var wv = view.waves;
+      gl.uniform1i(gl.getUniformLocation(os, "uWaveN"), wv ? wv.n : 0);
+      if (wv) {
+        gl.uniform4fv(gl.getUniformLocation(os, "uWave"), wv.w);
+        gl.uniform1fv(gl.getUniformLocation(os, "uWavePh"), wv.ph);
+        gl.uniform1f(gl.getUniformLocation(os, "uPxAng"), (2 * Math.tan(ORBIT_FOV / 2)) / H);
+        gl.uniform1f(gl.getUniformLocation(os, "uWaveHigh"), wv.high);
+        gl.uniform1f(gl.getUniformLocation(os, "uFoam"), smooth(WHITECAP_MS, WHITECAP_FULL_MS, view.wind));
+        gl.uniform2f(gl.getUniformLocation(os, "uClipS"), o.clip[0], o.clip[1]);
+      }
       gl.uniform1i(gl.getUniformLocation(os, "uFlashN"), flashAt.length / 4);
       if (flashAt.length) {
         gl.uniform4fv(gl.getUniformLocation(os, "uFlashes"), flashAt);
@@ -1990,7 +2070,7 @@
         gl.uniform3fv(gl.getUniformLocation(os, "uLamps"), [].concat.apply([], lamps.map(function (q) { return heeled(q, Math.cos(ships[0].heel || 0), Math.sin(ships[0].heel || 0), 0); })));
         gl.uniform3fv(gl.getUniformLocation(os, "uLampSea"), scale3(LAMP_COLOUR, 0.45 * L0.night));
       }
-      gl.depthMask(false);
+      gl.depthMask(!!wv);
       gl.bindVertexArray(c.orbitSeaVao);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     } else if (view.sea && !view.mode) {
@@ -2813,6 +2893,156 @@
    *  ships' in sight light the faces and the sea. */
   var shadowSerial = 0;
 
+  // -- the seaway (experiment (h)): its waves and the ships' motion on them (see its constants)
+
+  /** The waves of the served sea in the water: [{to: [north, east] it runs toward, k, w, a, ph}],
+   *  the longest first. */
+  function wavesOf(sea) {
+    var out = [], seed = Math.abs(Math.round(sea.seed || 0));
+    var crossing = Math.abs(Math.atan2(Math.sin(sea.swell_from - sea.sea_from), Math.cos(sea.swell_from - sea.sea_from))) > CROSS_SEA;
+    var seaH = sea.sea_m || 0, swellH = sea.swell_m || 0;
+    if (!crossing) {
+      if (swellH > seaH) seaH = 0;
+      else swellH = 0;
+    }
+    function train(h, period, from, n, band, spread, tag) {
+      if (!(h > 0.02) || !(period > 0)) return;
+      var wp = (2 * Math.PI) / period, step = Math.log(band[1] / band[0]) / n, s = [], tot = 0, i;
+      for (i = 0; i < n; i++) {
+        var w = wp * band[0] * Math.exp(step * (i + 0.5));
+        var e = Math.pow(w, -5) * Math.exp(-1.25 * Math.pow(wp / w, 4)) * w * step;
+        s.push([w, e]);
+        tot += e;
+      }
+      var variance = (h / 4) * (h / 4);
+      s.forEach(function (x, j) {
+        var b = from + Math.PI + spread * (2 * hashOf(seed + tag, j, 1) - 1);
+        out.push({ to: [Math.cos(b), Math.sin(b)], k: (x[0] * x[0]) / G_MS2, w: x[0], a: Math.sqrt((2 * variance * x[1]) / tot), ph: 2 * Math.PI * hashOf(seed + tag, j, 2) });
+      });
+    }
+    train(seaH, sea.sea_period_s, sea.sea_from, SEA_N, SEA_BAND, SEA_SPREAD, 101);
+    train(swellH, sea.swell_period_s, sea.swell_from, SWELL_N, SWELL_BAND, SWELL_SPREAD, 202);
+    out.sort(function (a, b) {
+      return a.k - b.k;
+    });
+    return out.slice(0, MAX_WAVES);
+  }
+
+  /** A body's response to each wave at her place (`at`, metres in the followed ship's axes) and
+   *  turn (`turn`, her heading less the followed ship's), her roll period `rollS`, length
+   *  `lengthM` and speed `speed` (m/s): per wave, its slope across her to her roll (gain and
+   *  lag) and its height to her heave. */
+  function responseOf(sw, at, turn, rollS, lengthM, speed) {
+    var wn = (2 * Math.PI) / Math.max(rollS || 8, 1), out = [], vr = 0, vh = 0;
+    sw.waves.forEach(function (wv) {
+      var dx = wv.dh[0], dy = wv.dh[1];
+      var across = -dx * Math.sin(turn) + dy * Math.cos(turn), ahead = dx * Math.cos(turn) + dy * Math.sin(turn);
+      var we = wv.w - wv.k * (speed || 0) * ahead, r = Math.abs(we) / wn;
+      var gain = 1 / Math.sqrt((1 - r * r) * (1 - r * r) + 4 * ROLL_DAMPING * ROLL_DAMPING * r * r);
+      var lag = (we < 0 ? -1 : 1) * Math.atan2(2 * ROLL_DAMPING * r, 1 - r * r);
+      var share = Math.min(1, (2 * Math.PI) / wv.k / (PITCH_WAVE_LENGTHS * (lengthM || 40)));
+      var roll = wv.a * wv.k * across * gain, heave = wv.a * share;
+      vr += (roll * roll) / 2;
+      vh += (heave * heave) / 2;
+      out.push({ roll: roll, lag: lag, heave: heave, off: wv.k * (wv.dh[0] * at[0] + wv.dh[1] * at[1]) });
+    });
+    return { waves: out, sigRoll: 2 * Math.sqrt(vr), sigHeave: 2 * Math.sqrt(vh) };
+  }
+
+  /** The seaway for the served sea (`sea`, the pilot's server's `own.sea`, asked at `tick`) about
+   *  her on `heading` (radians true) at `speed` (m/s), or null with no sea to draw: the waves
+   *  in her axes, her response, and the scales that make her heavier rolls and heave the
+   *  engine's. */
+  function seawayOf(sea, tick, heading, speed) {
+    if (!sea) return null;
+    var waves = wavesOf(sea);
+    if (!waves.length) return null;
+    waves.forEach(function (wv) {
+      var rel = Math.atan2(wv.to[1], wv.to[0]) - heading;
+      wv.dh = [Math.cos(rel), Math.sin(rel)];
+    });
+    var run = sea.run_m || [0, 0];
+    // her way over the ground as served (north, east), else her speed along her heading
+    var way = sea.run_ms || [(speed || 0) * Math.cos(heading), (speed || 0) * Math.sin(heading)];
+    var sw = { sea: sea, waves: waves, tick: tick, heading: heading, speed: speed || 0, run: run, way: way, rollS: sea.roll_period_s || 8 };
+    sw.her = responseOf(sw, [0, 0], 0, sw.rollS, sea.length_m, speed);
+    var rollRad = ((sea.roll_deg || 0) * Math.PI) / 180;
+    sw.rollScale = sw.her.sigRoll > 1e-9 ? rollRad / (MOTION_GAIN * sw.her.sigRoll) : 0;
+    sw.heaveScale = sw.her.sigHeave > 1e-9 ? (sea.heave_m || 0) / (MOTION_GAIN * sw.her.sigHeave) : 0;
+    return sw;
+  }
+
+  /** Each wave's phase at her middle at game time `t` (s), within a turn: her run from the
+   *  asking carried on at her way over the ground. */
+  function phasesAt(sw, t) {
+    var dt = t - sw.tick, n = sw.run[0] + sw.way[0] * dt, e = sw.run[1] + sw.way[1] * dt;
+    return sw.waves.map(function (wv) {
+      var p = (wv.k * (wv.to[0] * n + wv.to[1] * e) - wv.w * t + wv.ph) % (2 * Math.PI);
+      return p < 0 ? p + 2 * Math.PI : p;
+    });
+  }
+
+  /** A body's roll (radians, to starboard) and heave (m) at the phases `ph`, by her response
+   *  `rs`, and her roll's rate (radians a second). */
+  function motionAt(sw, rs, ph) {
+    var roll = 0, heave = 0, rate = 0;
+    rs.waves.forEach(function (x, i) {
+      var th = ph[i] + x.off, wv = sw.waves[i];
+      var we = wv.w - wv.k * sw.speed * wv.dh[0];
+      roll += x.roll * Math.sin(th + x.lag);
+      rate -= x.roll * Math.cos(th + x.lag) * we;
+      heave += x.heave * Math.cos(th);
+    });
+    return { roll: roll * sw.rollScale, heave: heave * sw.heaveScale, rate: rate * sw.rollScale };
+  }
+
+  /** The seaway at game time `t`: the waves for the orbit's sea ([dx, dy, k, a] in her axes and
+   *  each one's phase at her middle), and her roll, its rate and her heave. */
+  function seawayAt(sw, t) {
+    var ph = phasesAt(sw, t), m = motionAt(sw, sw.her, ph);
+    var waves = [], phases = [];
+    sw.waves.forEach(function (wv, i) {
+      waves.push(wv.dh[0], wv.dh[1], wv.k, wv.a);
+      phases.push(ph[i]);
+    });
+    m.waves = { n: sw.waves.length, w: waves, ph: phases, high: sw.waves.reduce(function (s, wv) { return s + wv.a; }, 0) };
+    return m;
+  }
+
+  /** A ship in sight's roll and heave on the same water at game time `t`: `o` with `at`, `heading`
+   *  (hers less the followed ship's), and her `rollS`, `lengthM` and `speed`; her response kept
+   *  on `o.sea` for the seaway it was made for. */
+  function ridingAt(sw, o, t) {
+    if (!o.sea || o.sea.sw !== sw) o.sea = { sw: sw, rs: responseOf(sw, o.at, o.heading || 0, o.rollS, o.lengthM, o.speed) };
+    return motionAt(sw, o.sea.rs, phasesAt(sw, t));
+  }
+
+  /** The next named roll after `t0` (V-g29): the moment her `side` (1 starboard, -1 larboard)
+   *  passes level going down ("down") or up ("up"), the swing about her mean heel, in a roll:
+   *  a swing that goes on to ROLL_NAMED_SHARE of her significant roll at least, the shorter
+   *  sea's wavering about level passed over; within one and a half of her roll periods, or
+   *  null. */
+  function nextRoll(sw, t0, side, which) {
+    var sign = which === "up" ? -1 : 1, step = 0.05, end = t0 + 1.5 * sw.rollS;
+    var least = ROLL_NAMED_SHARE * sw.her.sigRoll * sw.rollScale, at = null, most = 0;
+    var prev = side * motionAt(sw, sw.her, phasesAt(sw, t0)).roll;
+    for (var t = t0 + step; t <= end + sw.rollS / 2; t += step) {
+      var r = side * motionAt(sw, sw.her, phasesAt(sw, t)).roll;
+      if (at !== null) {
+        // the swing after the crossing, to the next: a roll if it goes far enough
+        if (sign * r <= 0) at = null;
+        else if ((most = Math.max(most, sign * r)) >= least) return at;
+      }
+      if (at === null && t <= end && sign * prev <= 0 && sign * r > 0) {
+        at = t - step + (step * -prev) / (r - prev || 1e-9);
+        most = sign * r;
+        if (most >= least) return at;
+      }
+      prev = r;
+    }
+    return null;
+  }
+
   function render(canvas, skeleton, facing, heel, opts) {
     opts = opts || {};
     var t0 = now();
@@ -2825,7 +3055,7 @@
       c.mesh.__parts = null;
     }
     c.mesh = mesh;
-    var ships = [{ parts: uploaded(c, mesh), heel: heel, turn: 0, at: [0, 0, 0] }];
+    var ships = [{ parts: uploaded(c, mesh), heel: heel, turn: 0, at: [0, 0, opts.heave || 0] }];
     var bv = boundsOf(skeleton, facing, heel);
     var near = bv.near, far = bv.far;
     var others = (opts.others || []).map(function (o) {
@@ -2842,7 +3072,7 @@
     c.others = others;
     var otherCloths = [];
     (opts.others || []).forEach(function (o, i) {
-      var at = [o.at[0], o.at[1], 0];
+      var at = [o.at[0], o.at[1], o.at[2] || 0];
       // her flags as cloth (experiment (e)), her own apparent wind on them, kept by her key
       if (opts.cloth && o.cloth && !opts.mode) otherCloths.push({ ship: ships.length, cl: clothOf(c, o.skeleton, o.cloth, o.key || "o" + i) });
       ships.push({ parts: uploaded(c, o.mesh), heel: o.heel || 0, turn: o.heading || 0, at: at });
@@ -2910,7 +3140,7 @@
       mesh.__shadowId = mesh.__shadowId || ++shadowSerial;
       shadow.key = [mesh.__shadowId, heel, light.sun.join(","), curve, cloth ? c.clothMoves || 0 : -1, shadow.px].join("|");
     }
-    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit, flashes: flashes, smoke: smoke, cloth: cloth, shadow: shadow, otherCloths: otherCloths, lightOthers: !!opts.lightOthers });
+    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit, flashes: flashes, smoke: smoke, cloth: cloth, shadow: shadow, otherCloths: otherCloths, lightOthers: !!opts.lightOthers, waves: orbit && !opts.mode ? opts.waves || null : null, wind: opts.wind || 0 });
     if (opts.finish) c.gl.finish();
     var t3 = now();
     return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, light: light, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0, shadow: !!shadow };
@@ -2939,6 +3169,11 @@
     lightOf: lightOf,
     lanternsOf: lanternsOf,
     nightShow: nightShow,
+    wavesOf: wavesOf,
+    seawayOf: seawayOf,
+    seawayAt: seawayAt,
+    ridingAt: ridingAt,
+    nextRoll: nextRoll,
     ROCKET_S: ROCKET_RISE_S + ROCKET_BURST_S,
     FALSE_FIRE_S: FALSE_FIRE_S,
     signalLampsOf: signalLampsOf,

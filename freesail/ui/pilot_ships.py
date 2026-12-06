@@ -53,6 +53,8 @@ from fastapi import APIRouter, HTTPException
 
 from freesail.api import queries, viewer_flags, viewer_guns
 from freesail.evolutions.scripts import lateens_shifting
+from freesail.physics.integrate import water_velocity
+from freesail.physics.motion import Particulars
 from freesail.ship.graph import Ship
 from freesail.ui.server import (
     CLIENT_DIR,
@@ -165,6 +167,68 @@ def own_lights(world: Any) -> dict[str, Any]:
         "lights": str(getattr(locker, "lights", "none") or "none"),
         "signals": night_signals(locker),
     }
+
+
+def own_sea(world: Any, origin: Any = None) -> dict[str, Any] | None:
+    """The sea about her and her motion as the engine has them (experiment (h), the owner's
+    V-g27 and V-g29), which the game's snapshot gives only as words and two angles: the wind
+    sea's and the swell's heights (m), bearings (radians true, from) and periods (s); her roll,
+    pitch and heave as `physics.motion` keeps them (the heavier rolls of the watch, no phase),
+    her natural roll period and her waterline length; the battery's order to fire on the roll
+    ("up", "down" or None); the game's seed; and her run from where the game began (`run_m`:
+    metres north and east, by the coast's flat measure) and her way over the ground (`run_ms`:
+    metres a second north and east, her leeway and the stream's set with her headway), read
+    only to keep the drawn waves fixed in the water as she sails through them. None without
+    the sea."""
+    sea, motion = getattr(world, "sea", None), getattr(world, "motion", None)
+    if sea is None or motion is None:
+        return None
+    r, m = sea.reading(), motion.reading()
+    extra = getattr(getattr(world, "ship", None), "extra", None)
+    battery = extra.get("battery") if isinstance(extra, dict) else None
+    own_pos = getattr(world, "position", None)
+    run = None
+    if origin is not None and own_pos is not None:
+        run = [
+            round((own_pos.lat_deg - origin.lat_deg) * M_PER_DEG, 2),
+            round(
+                (own_pos.lon_deg - origin.lon_deg)
+                * M_PER_DEG
+                * math.cos(math.radians(origin.lat_deg)),
+                2,
+            ),
+        ]
+    return {
+        "seed": getattr(world, "seed", 0),
+        "run_ms": _ground_way(getattr(world, "ship", None)),
+        "words": r.words,
+        "height_m": round(r.height_m, 2),
+        "sea_m": round(r.sea_m, 2),
+        "sea_from": r.sea_from_rad,
+        "sea_period_s": round(sea.sea_period_s, 2),
+        "swell_m": round(r.swell_m, 2),
+        "swell_from": r.swell_from_rad,
+        "swell_period_s": round(r.swell_period_s, 2),
+        "roll_deg": round(m.roll_deg, 2),
+        "pitch_deg": round(m.pitch_deg, 2),
+        "heave_m": round(m.heave_m, 2),
+        "roll_period_s": round(m.roll_period_s, 2),
+        "length_m": round(motion.particulars.length_m, 2),
+        "roll_doctrine": getattr(battery, "roll_doctrine", None),
+        "run_m": run,
+    }
+
+
+def _ground_way(ship: Any) -> list[float] | None:
+    """Her way over the ground, metres a second north and east, as the world's dealings take
+    it (`Dealings._ground_velocity`): her headway and leeway in the water and the water's own
+    set; None for a body without them."""
+    dyn = getattr(ship, "dyn", None)
+    if dyn is None:
+        return None
+    wx, wy = water_velocity(ship)
+    ex, ey = math.sin(dyn.heading), math.cos(dyn.heading)
+    return [round(dyn.u * ey - dyn.v * ex + wy, 4), round(dyn.u * ex + dyn.v * ey + wx, 4)]
 
 
 def _sails(ship: Ship, state_of: Any) -> list[dict[str, Any]]:
@@ -291,11 +355,13 @@ class FarCopies:
         return out
 
 
-def ships_in_sight(world: Any, far: FarCopies) -> dict[str, Any]:
-    """`GET /api/pilot/ships`: each sail in sight and the coast's place, from her truth."""
+def ships_in_sight(world: Any, far: FarCopies, origin: Any = None) -> dict[str, Any]:
+    """`GET /api/pilot/ships`: each sail in sight and the coast's place, from her truth; and
+    the sea and her motion (`own.sea`, experiment (h)), `origin` where the game began."""
     own_pos = getattr(world, "position", None)
     out: dict[str, Any] = {"tick": world.clock.tick, "ships": [], "coast": None}
     out["own"] = own_lights(world)
+    out["own"]["sea"] = own_sea(world, origin)
     if own_pos is None:
         return out  # on the plane: no sphere to place them on
     own_heading = _heading_rad(world)
@@ -312,6 +378,8 @@ def ships_in_sight(world: Any, far: FarCopies) -> dict[str, Any]:
         if snap is None:
             continue
         at, dist = relative_place(own_pos, own_heading, hull.position if awake else vessel.position)
+        body = hull.ship if awake else far.ship_of(vessel)
+        particulars = Particulars.of(body) if body is not None else Particulars()
         out["ships"].append(
             {
                 "id": vessel.id,
@@ -325,6 +393,9 @@ def ships_in_sight(world: Any, far: FarCopies) -> dict[str, Any]:
                 "lights": str(getattr(_locker(vessel), "lights", "none") or "none"),
                 "signals": night_signals(getattr(vessel, "signals", None)),
                 "snap": snap,
+                # her natural roll period and length, for riding the drawn sea (experiment (h))
+                "roll_period_s": round(particulars.roll_period_s, 2),
+                "length_m": round(particulars.length_m, 2),
             }
         )
     return out
@@ -345,11 +416,14 @@ def ships_routes(driver: Driver) -> APIRouter:
     """The pilot's routes, read under the driver's lock."""
     router = APIRouter()
     far = FarCopies()
+    with driver.lock:
+        start = getattr(driver.world, "position", None)
+        origin = SimpleNamespace(lat_deg=start.lat_deg, lon_deg=start.lon_deg) if start else None
 
     @router.get("/api/pilot/ships")
     def pilot_ships() -> dict[str, Any]:
         with driver.lock:
-            return ships_in_sight(driver.world, far)
+            return ships_in_sight(driver.world, far, origin)
 
     @router.get("/api/pilot/ships/{vessel_id}/graph")
     def pilot_ship_graph(vessel_id: str) -> dict[str, Any]:
