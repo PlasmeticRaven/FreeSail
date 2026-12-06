@@ -4430,3 +4430,298 @@ noise):
      (`signals.make_hoist(vessel_locker(v), books, entry, quals, "wasp", 90, at_once=True)`, the
      entry `books.find("a strange sail in sight", "night")`), in a launcher of a few lines. Seen
      at `facing=336` from tick 95 to about 100.
+
+## 2026-12-06: experiment (f), the model captains' picture at the pilot's standard (V-g20, V-g28), and the rocket's longer burst (V-g31), at c4d46bc
+
+On the pilot's branch alone, never merged. Built as a proof of concept, as the owner asked
+(V-g30): enough to show it works, to measure it and to show it live. The grander design is under
+"For the real build" below. The owner's condition for bringing the WebGL into the full game is
+that this standard holds for the model's ship view; this section is that case, and it goes into
+the combined pilot's presentation.
+
+**What it does.**
+- **`&picture=pilot`:** the ship's picture that `ship_view` asks of the page is drawn by the
+  pilot's WebGL, with all of the pilot's things on, whatever the page's own switches:
+  - the light by the hour, her lanterns and the night signals as served;
+  - the coast and the ships in sight at their true places, in the scene's perspective and haze;
+  - the flashes and the smoke;
+  - the flags as cloth, at their state when the picture is taken;
+  - the sails held by her masts, and the sun's shadows.
+- **The tool's request and post are today's.** `freesail/agents/pictures.py` and the server's
+  `/api/picture` are untouched. The page asks the pilot's server for the ships in sight, her
+  lights and the coast when the picture is asked, draws, and posts the picture as before.
+- **Without the switch, the picture is today's.** Checked byte for byte against the pushed pilot
+  (2e505a2) in the same pose and tick: the plain picture and the `view=webgl` one alike.
+- **`&pss=N`:** drawn N times as large each way and scaled down (supersampling), 1 to 4. The
+  default is 2 (below).
+- **`&pshadow=PX`:** the size of the sun's shadow map, 256 to 8192. The default is 2048, the live
+  view's.
+
+**The stop rule.** The order says a pilot picture path must be a new file, or stop and say so.
+It lives in `client/app.js`, one of the pilot's client switch files, beside the switches it
+reads. It touches no server or tool file. `client/shipgl.js`, the pilot's own file, gains the
+shadow map's size as an option.
+
+### The two mends found on the way
+
+- **The night sky behind her.** The WebGL leaves the sky clear, and the picture's backdrop kept
+  the day's grey under it. At dusk and by night she stood in a pale box under a dark band. The
+  picture now gives its backdrop the sky by the hour, as the live view does. By day no pixel
+  changed.
+- **The broadside's ripple.** The page spreads a broadside's rounds over a second, fore to aft,
+  only when its own live view draws WebGL flashes or smoke. On a page with the plain view, the
+  picture drew all eleven flashes at once at the firing tick: the picture hung on the page's
+  switches.
+  - **Mended at the cause:** each round now keeps its time within the ripple whatever the
+    switches. Its tick moves by it only where the WebGL view draws the flashes or the smoke, as
+    before, so the default view's rounds are unchanged.
+  - **The picture** draws copies of the rounds at their times within the ripple.
+  - **Checked:** two pages watched the same broadside, one plain and one with every WebGL switch
+    on. Their pictures were byte-identical at the firing tick, two seconds on and six on.
+
+### The poses
+
+All are off Cartagena with the frigate *Amazon*, the hidden browser's software WebGL, and the
+clock held.
+
+| Pose | Hour | Tick | What is in it |
+|---|---|---|---|
+| Day | 17:30 | 613 | The French brig-sloop on her beam, the merchant brig, the coast |
+| Dusk | 20:40 | 0 | The French brig-sloop, the coast; her sails not yet set (the start) |
+| Night | 21:50 | 110 | The British brig-sloop with her stern lantern and her night signal's two lanterns; the signal gun's smoke; her own stern lantern; her sails not yet set |
+| Night, her broadside | 21:50 | 374 to 543 | Plain sail set, her larboard battery fired at a mark, seen from larboard; the brig-sloop beyond her |
+
+### The measures
+
+The picture tests' own measures (`tests/test_pictures.py`): the spread of the luminance over
+white (the floor `BLANK_STD` 4.0) and the share of pixels under `DARK_LEVEL` 110 (the floor
+`DARK_FRACTION` 0.001). Times are in ms, from the tool's request on the page to the picture made:
+
+- the first picture on a fresh page, which pays the context, the shaders and her mesh;
+- the same page again;
+- a fresh page again.
+
+| Pose | Picture | Times (ms) | Spread | Dark share |
+|---|---|---|---|---|
+| Day | Today's (plain) | 105 / 50 / 128 | 46.2 | 0.040 |
+| Day | Today's with `view=webgl` | 458 / 59 / 368 | 45.9 | 0.040 |
+| Day | Pilot, ×1 | 795 / 149 / 719 | 48.9 | 0.043 |
+| Day | Pilot, ×2 (the default) | 938 / 224 / 850 | 48.9 | 0.043 |
+| Day | Pilot, ×2, map 4096 | 845 / 277 / 904 | 49.1 | 0.044 |
+| Day | Pilot, ×3 | 979 / 344 / 985 | 48.8 | 0.043 |
+| Dusk | Today's (plain) | 78 / 40 / 170 | 45.2 | 0.038 |
+| Dusk | Pilot, ×1 | 792 / 102 / 592 | 6.6 | 1.0 |
+| Dusk | Pilot, ×2 | 665 / 132 / 648 | 6.6 | 1.0 |
+| Dusk | Pilot, ×2, map 4096 | 787 / 171 / 709 | 6.6 | 1.0 |
+| Dusk | Pilot, ×3 | 737 / 195 / 854 | 6.6 | 1.0 |
+| Night | Today's (plain) | 99 / 57 / 95 | 45.2 | 0.038 |
+| Night | Pilot, ×1 | 645 / 79 / 671 | 5.8 | 1.0 |
+| Night | Pilot, ×2 | 718 / 136 / 760 | 5.7 | 1.0 |
+| Night | Pilot, ×2, map 4096 | 720 / 181 / 886 | 5.7 | 1.0 |
+| Night | Pilot, ×3 | 863 / 207 / 835 | 5.7 | 1.0 |
+| Night, broadside, at the firing tick | Pilot, ×1 | 654 / 179 | 16.3 | 0.999 |
+| Night, broadside, 6 s on | Pilot, ×1 | 405 / 274 | 15.7 | 0.998 |
+| Night, broadside, at the firing tick | Pilot, ×2 | 1106 / 331 | 16.4 | 0.999 |
+| Night, broadside, 6 s on | Pilot, ×2 | 248 / 284 | 16.2 | 0.997 |
+
+- **Of the time:** the pilot's server is asked in 5 to 30 ms, and 130 to 165 ms three times
+  while it was busy. The WebGL's own drawing is 45 to 90 ms on a page that has drawn before, and
+  250 to 475 ms the first time.
+- **Plain sail set, by night,** the spread is about 15 to 16.
+- **Every picture passes both floors.**
+
+### Where the floors would fail: by night (a ruling for the lead, nothing moved)
+
+- **By day** the pilot's picture stands far above both floors: a spread of 49, against 4.0.
+- **At dusk and by night the frame is honestly dark.** Every pixel but the caption, her lanterns
+  and the flashes is under 110. So:
+  - **The dark share can't fail and says nothing:** it is 1.0 whether she is drawn or not.
+  - **The spread is held by the caption and her lanterns.** It is 5.7 at night with her sails
+    furled, and 4.3 to 4.5 without the caption's band, against the floor of 4.0.
+  - **Within her own drawn box it is no better:** 4.1 by night and 3.2 at dusk, her sails
+    furled. Measuring her box alone would not hold it.
+  - **Her sails set hold it:** pale canvas on the dark sky gives 15 to 16 for the frame and 19.6
+    in her box.
+- **Where it would fail:** a ship at anchor or with her sails furled, by night, with her lanterns
+  out of the frame. For instance, seen from the side away from her stern lantern, or with the
+  lantern doused. The caption alone would carry the spread, at about 4.5, a hair above the floor.
+- **What would hold them, for the lead to rule:**
+  1. **The picture tests' poses stay by day, as now.** `lesson-falmouth` starts at 08:00. A
+     night picture gets its own test of what the page says it drew, beside its pixels: the
+     picture's own record of the ships, lanterns, flashes, rounds and coast drawn (the pilot
+     keeps it as `pilot.what`).
+  2. **A night eye, the owner's to rule:** the moon and the starlight from the almanac, so that
+     her hull and furled spars stand grey against the sky, as a dark-adapted eye on deck sees
+     them. It is a change of the look, not of the test.
+- My recommendation is (1) now and (2) in the real build. The floor is not moved, and should not
+  be: 4.0 is a blank frame's measure, and a true night picture is near one.
+
+### The budget (V-g28)
+
+- **The wait:** the tool waits `PAINT_WAIT_S` = 5.0 s for the page's post.
+- **The budget proposed:** 1.5 s from the request to the picture made, in this container's
+  software WebGL, for the worst pose. That pose is night, every switch on, a broadside's flashes
+  and smoke, and the first picture on a page. The rest of the 5 s is for the PNG's encoding,
+  the post, and a machine that is busy or has the tab in the background.
+- **Measured against it:** the worst was 1.1 s, the broadside at the firing tick at ×2 on a
+  fresh page. On a page that has drawn before, it was 0.15 to 0.35 s. Every pose and setting
+  fits the budget.
+
+**What each addition costs, on a page that has drawn before:**
+
+| Addition | Cost | What it buys |
+|---|---|---|
+| The pilot's things over today's GL picture | +90 ms by day | The light, the scene, the ships, the coast, the cloth, the shadows |
+| ×2 supersampling | +30 to +80 ms | The rigging's lines smoother; 0.9 % of the pixels change by more than 8 of 255 by day. Taken as the default. |
+| ×3 supersampling | +60 to +120 ms more | Almost nothing more: 0.8 % against ×2 by day, 0.02 % by night |
+| A 4096 shadow map | +40 to +55 ms | 0.2 % of the pixels by day, none by night. Not taken. |
+| A broadside's flashes and smoke | +70 to +190 ms, in a pose with her sails set as well, so not the rounds alone | The rounds drawn |
+
+- **Smoke settled:** the smoke needs no settling. Each puff is placed from its round's own age
+  and numbers, not stepped from frame to frame, so it is settled by construction.
+- **The cloth settled:** the cloth settles from rest for `CLOTH_SETTLE_S` (2 s) in fixed steps.
+  Its cost is in the times above.
+- **(h)'s sea** will be measured against the same budget, its components counted in.
+
+### The tool call, refined (proposed, not built)
+
+Today the tool is `ship_view(facing)`, where `facing` is degrees from the bow or a name, leeward
+by default. A model captain could ask:
+
+| Argument | What it is | Cost | Parity and fairness |
+|---|---|---|---|
+| `facing` | As now: where the eye stands, from her bow | None | As now |
+| `height` | The eye's height: the orbit's tilt, from the water near her rail to looking down on her trucks, in degrees or words ("low", "from aloft") | The orbit's view draws its own sky and sea: about twice the fixed view's frame in the live view (20 to 24 ms against 11 to 14). Estimated from the live frames, not measured in the picture. | The player can orbit freely in the pilot; the model would get the same eye, one still at a time |
+| `zoom` | Nearer to read her rig, farther to see the ships about her, within the orbit's limits | None in pixels; the shadow map's reach | As the player's wheel |
+| `light` | The light by the hour, on or off | Not measured here | **Off at night shows her as by day,** which no eye on deck sees. I'd rule the light always on in the model's picture, the truth of what is seen. The player's switch (the key u) is a viewer's comfort for the real build to reconsider. |
+| `coast`, `ships` | Shown or not | Less, never more: their meshes and one asking of the server (5 to 30 ms) | Off only takes away; a model might want her own rig clear of them |
+
+- **The parity rule:** the player and a model are at parity for the roles on ships, and every
+  drawn thing is first a reading.
+  - **What the picture draws is each a reading:** the ships in sight (the lookout's list, at
+    their true places by the owner's V-g17), the coast in sight, her lights and her signals, the
+    guns' rounds, the hour and the wind.
+  - **It adds no reading.** The only things drawn beyond a reading's words are the places
+    themselves, which the owner allowed for the player and the model alike.
+- **Fairness against the player:**
+  - The player watches the live view continuously, with its motion.
+  - The model sees a still on request, at the cost of a tool call and an image in its context.
+  - The arguments above give it the player's freedom of eye, one still at a time. Nothing in
+    them shows the model more than the player can see.
+
+### Determinism (for the tests)
+
+- **No chance:** the pilot uses no `Math.random`. Every scatter is a hash of the game's own
+  numbers: a round's gun and tick, a signal's key.
+- **What moves with wall time in the live view:**
+  - the clock between snapshots, carried on by the wall clock;
+  - the cloth, stepped from frame to frame with a step capped by the wall clock;
+  - the ships in sight, as last asked every few seconds;
+  - so the flashes, the smoke and the signals as drawn at the frame's clock.
+- **How the picture fixes each:**
+  - everything is drawn at the snapshot's own tick;
+  - the server is asked anew when the picture is asked;
+  - the cloth is made anew and settled from rest, with no wall time;
+  - the rounds are drawn at their times within the ripple, whatever the switches (the mend
+    above).
+- **Measured:**
+  - Every picture taken twice from the same page was byte-identical: every pose and setting in
+    the table, and each of the broadside's.
+  - A fresh page gave the same bytes in every pose without her rounds alive. That includes the
+    brig-sloop's signal gun's smoke at night, which is drawn from the signal's served break-out
+    tick and so needs no watching.
+  - The picture is the same whether the page's own view is plain or WebGL with every switch on.
+- **The limit:** her rounds, and the others', are known only by the page's watching. The
+  snapshot serves each gun's count of rounds, not their ticks.
+  - So a fresh page opened after a broadside draws none of its smoke, and the measure says so
+    (`freshSame` false, rounds 0).
+  - The others' rounds are drawn only on a page that asks the ships (`ships=1`).
+  - The tests' pictures, with no rounds alive, are unaffected.
+
+### For the real build
+
+- **Serve each gun's last fired tick.** Today the engine keeps each gun's count and the battery's
+  last tick. Serving the tick in the snapshot (`snapshot_guns`) and in each ship in sight's lets
+  the picture draw a broadside from the state alone, on any page. This is combat's, the lead's.
+- **The picture's own record** of what it drew goes back with the tool's words, so a model knows
+  what was there to see, and a night test reads it.
+- **The tool call's arguments as proposed,** with the light ruled always on.
+- **The night eye:** the moon and the starlight from the almanac.
+- **A page always open to paint:** the picture still needs an open page. The lead's design (one
+  painter, the player's page) stands. A hidden browser kept by the server for the models' stations
+  is the grander step, for the lead to weigh.
+
+### The rocket's burst, longer (V-g31)
+
+The owner, at 2e505a2: "the rockets' burst could have the particles last a bit longer and drift
+down further, for effect."
+
+| | Before | Now |
+|---|---|---|
+| The stars burn | 1.6 s | 4.0 s |
+| Thrown out | at 12 m/s, slowing to a stop at the end: 9.6 m out | at 12 m/s, slowed by the air in 0.8 s: 8.3 m at 1.6 s, 9.5 m at the end |
+| Falling | 2 m/s² from rest: 5.1 m by the end | sinking to 4.5 m/s, reached in about half a second: 5.2 m at 1.6 s, 16 m by the end |
+| Fading | as the square of the time left | slower at first, quicker at the end |
+| Size | 0.4 m | from 0.4 m to 0.25 m as they fade |
+
+- **The page's rule for a signal still alive** now follows the rocket's and the false fire's own
+  lengths, which `ShipGL` gives (`ROCKET_S`, `FALSE_FIRE_S`). Before, they were hand-set figures
+  in the page.
+- **Within the orbit's frame, as before.** The burst is where it was, 6 m above her highest
+  masthead. The stars fall from it toward her mizen masthead, inside the frame throughout.
+- **The cost:** the same ten glows, for 2.4 s longer.
+- **Seen, old beside new:** two servers in the same pose, at 2e505a2 and now.
+  - Old, seconds 3 to 6 after the signal broke out: the stars at 3 and 4, gone at 5.
+  - New: the stars at 3, 4, 5 and 6, sinking toward her mizen masthead and fading. They are
+    gone at 6.5.
+  - The poses are below.
+
+### The fixed view and the tests
+
+- **The 60-view check** of the fixed view against 1efa7c5: same 60, differ 0.
+- **The tests:** `tests/test_server.py`, `tests/test_map_view.py`, `tests/test_browser_probe.py`
+  and `tests/test_pictures.py`, with `--slow`: 85 passed.
+- **A browser test failed once on this tree, and it was mine.** The first run failed the browser
+  probe's `boat-and-visitor` plan at step 21 (the ship's view not drawn), with the page's error
+  `Cannot read properties of null (reading 'guns')`.
+  - **The cause:** the ripple, now run on every snapshot, read her guns before the page had her
+    ship.
+  - **Mended:** a guard. The whole set then passed.
+
+### Files touched
+
+- `client/app.js` (a switch file):
+  - the picture path behind `&picture=pilot`, `&pss=` and `&pshadow=`;
+  - the sky by the hour behind the picture;
+  - the rounds' ripple kept whatever the switches;
+  - the alive rule from `ShipGL`'s lengths.
+- `client/shipgl.js` (the pilot's own):
+  - the shadow map's size as an option;
+  - the rocket's longer burst;
+  - `ROCKET_S` and `FALSE_FIRE_S` given out.
+
+### Poses, for the coordinating session
+
+- **The day, dusk and night pictures:**
+  - the (e) pose (`Off Cartagena, the brig in sight`, from 1805-06-14T17:30), and the same at
+    20:40 for the dusk;
+  - (g)'s night pose (from 21:50, with the brig-sloop's night signal made on her locker at tick
+    90);
+  - served with `python -m freesail.ui.pilot_ships --pilot-ships --scenario <file>`;
+  - the address `?picture=pilot` (and `&pss=1|2|3`, `&pshadow=4096`);
+  - `FreeSailApp.picture("ship")` in the page's console gives the picture.
+- **Her broadside by night:**
+  - (g)'s night pose with these orders added: `beat to quarters`, `cast loose the guns`, `load
+    with round shot`, `run out the guns`, `engage a mark four cables on the larboard beam`, `hold
+    your fire`;
+  - at ten times the clock until her larboard guns are run out (about tick 370), then held, the
+    word `fire`, and a tick at a time;
+  - the picture from the larboard beam (`FreeSailApp.picture("ship", 270)`), at the firing tick
+    and six seconds on;
+  - a second page at `?picture=pilot&view=webgl&light=1&flash=1&smoke=1&cloth=1&ships=1&coast=1&shadow=1&aback=1`
+    takes the same picture.
+- **The rocket, old beside new:**
+  - (g)'s night pose, at 2e505a2 and at this commit;
+  - `?view=webgl&light=1&flash=1&smoke=1&ships=1&orbit=1&facing=250`;
+  - after five minutes, the order `make the signal to reef the topsails`, held at seconds 3, 4,
+    5 and 6 after it breaks out (66 s after the order).
