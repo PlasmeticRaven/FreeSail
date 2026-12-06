@@ -1527,3 +1527,286 @@ this branch: 109 passed, none skipped. The whole tier comes with the measures.
 4. the model's picture;
 5. a second ship;
 6. the cost.
+
+## 2026-12-06: the WebGL pilot's measures, on `claude/pkg-90-webgl-pilot` at ab026cf
+
+The owner saw the first frame live and wrote two notes. In Part F, V-g2: "a plain upgrade". In
+V-g3: "a further pilot is entirely reasonable". The six measures the pilot was briefed for come
+first, in this section. The experiments come after, each in a section of its own. Nothing of the
+pilot is to be merged; full integration is the lead's to rule.
+
+### What the pilot is, file by file
+
+| File | What |
+|---|---|
+| `client/shipgl.js`, new, 690 lines | the renderer: the mesh from the skeleton, the shaders, the draw |
+| `client/app.js`, 84 lines added, 7 removed | the switch, the WebGL branch of `drawShip` and of the model's picture, the scene's sketch |
+| `client/index.html`, 2 lines | the canvas and the script |
+| `client/style.css`, 3 lines | the canvas laid over the view |
+| `client/projection.js`, 3 lines | a sail's pieces carry their whole sail's path (`whole`); `project` does not copy it, so the SVG view is unchanged |
+
+**The switches:**
+- `?view=webgl` on the page's address, or the key g. Today's SVG view is the default.
+- `&sketch=RANGE,BEARING[,EYE[,TURN]]` for the scene's sketch (measure 5).
+
+**Since the first frame, three mends came from the checker and the look:**
+- **A sail cut at a mast for the painter is drawn whole, once,** on its own curved surface. The
+  depth buffer sorts it against the mast pixel by pixel. Laid flat, its pieces had stood off the
+  surface: 15.5 m² of fault per view on the brig's jib, and 16.1 m² on the bouffette, at 0.3 m.
+  Both are nothing now.
+- **A hull strip is laid rung by rung** (the shortest ear first), so the bands and lids flush on
+  her side are whole.
+- **A flag's parts are laid in their drawing's order,** so the ensign's canton shows.
+
+### 1. Correctness, against the depth checker
+
+**The method.** V-d's checker (`zcheck2`, in scratch) and WebGL each draw every view at 960 by
+600 pixels:
+- WebGL draws a pass of each figure's number, and a pass of its depth in metres.
+- For each pixel both cover, the checker gives the nearest figure and its depth.
+- A fault is a pixel where the figure shown is a different one, farther than the nearest by more
+  than the tolerance. The painter's (today's SVG) is measured the same way.
+- A fault pixel is counted only where its four neighbours are faults too. The two rasterisers'
+  edges differ by a pixel, and those pixels are not counted.
+
+**The poses,** as named: working sail, 60° off the wind, and light airs, every sail she can set,
+135° off. Each pose has 16 views: eight bearings, unheeled and heeled 0.15 rad. The tartane, with
+her bouffette set, has 22 views: six more are in the bearings where its outline crosses itself.
+
+The fault per view, mean, m² of the ship's own plane:
+
+| Pose | Views | Painter, at 0.3 m | WebGL, at 0.3 m | Painter, at 1 m | WebGL, at 1 m | Views over 0.1 m² at 0.3 m, painter / WebGL |
+|---|---|---|---|---|---|---|
+| three-decker, working sail | 16 | 22.04 | 0.41 | 14.55 | 0.25 | 15 / 5 |
+| three-decker, light airs | 16 | 51.50 | 0.40 | 22.30 | 0.25 | 16 / 5 |
+| 74, working sail | 16 | 15.58 | 0.14 | 9.07 | 0.04 | 15 / 4 |
+| 74, light airs | 16 | 40.32 | 0.14 | 16.91 | 0.04 | 16 / 4 |
+| hermaphrodite brig, working sail | 16 | 10.85 | 0.02 | 6.20 | 0.00 | 14 / 1 |
+| hermaphrodite brig, light airs | 16 | 29.35 | 0.02 | 14.81 | 0.00 | 16 / 1 |
+| tartane, the bouffette's figure eight | 22 | 2.44 | 0.00 | 1.29 | 0.00 | 20 / 0 |
+
+- **Of the painter's fault, WebGL shows the nearest figure on 98% to 100%,** pose by pose. On the
+  tartane the share is 90%; the rest is pixels on an edge.
+- **The bouffette's figure eight is drawn right in every view.** Where its outline crosses itself
+  as seen, its whole surface folds, and the depth buffer draws the fold. The painter faults in 20
+  of the 22 views at 0.1 m.
+- **What is left of WebGL's fault is the hull at her stern:** the transom against the side, and
+  one strip of the side against another. A strip there is far from flat: one runs from the side
+  under the counter to the keel. The checker lays it flat on the screen, and WebGL flat in its own
+  plane. The two flat forms of one bent outline differ by up to 1.85 m inside it.
+- **Where both show the same figure,** its depth differs by more than 0.3 m over 0 to 4.6 m² per
+  view. That is the same cause, and it is not counted, since the figure shown is the same.
+- **A real build would lay the hull's surface from her stations,** not from her strips' outlines.
+- **The checker's own form moves this little.** With its ear-clip taking the shortest ear first,
+  WebGL's fault at 0.3 m is 0.77 m² on the three-decker, 0.09 on the 74, 0.06 on the brig and 0
+  on the tartane.
+
+### 2. Speed
+
+**The setting.** The three-decker in light airs: 2,230 figures, 23,263 triangles. The view is 960
+by 600, in headless Chromium, the preview's kind of browser. **Its WebGL2 is software:** ANGLE on
+SwiftShader, run on the CPU. Times are the median of three runs, in milliseconds.
+
+| | SVG | WebGL |
+|---|---|---|
+| **A new snapshot,** script | 15.5 (skeleton 4.4, project 4.4, render 6.2) | 22.6 (skeleton 5.1, mesh 16.0, upload 2.1, draw 0.2) |
+| **A turn of the view,** script | 12.2 | 1.7 |
+| **Frames, turning a step each frame:** between frames, median / 95th | 16.7 / 33.4 | 16.7 / 33.4 |
+| the same, script in each frame | 11.7 | 1.2 |
+| **Frames, a new snapshot each frame:** between frames, median | 16.7 | 33.4 |
+| the same, script in each frame | 15.3 | 18.0 |
+
+- **A turn costs a seventh of the SVG's.** The mesh is kept, and only the view's uniforms change.
+- **A new snapshot costs half as much again as the SVG's.** The cost is the mesh: 16 ms. The
+  hull's triangles are already kept while her points are.
+- **A real build would keep each figure's vertices while its points are,** and draw a stroke as
+  one instance, not six vertices. That cuts the mesh to the sails, the lines and the guns that
+  move.
+- **The snapshot comes once a tick.** That is once a second at 1x. At 60x it is once a game
+  minute, still one snapshot a second on the page.
+- **The first skeleton of a session** takes 150 ms both ways: it builds the hull's caches.
+
+### 3. The look
+
+**What holds.**
+- **The fills are flat and the outlines kept,** at the stylesheet's widths, sharp at the screen's
+  pixel ratio. The colours are read from style.css, so the stylesheet still dresses the ship.
+- **The edges are smoothed** by the canvas's multisampling, where SVG smooths them exactly. At 1x
+  the difference is a shade on the edge pixels.
+
+**What differs, and why.** Every difference is what the depth says:
+- the sails layered as they stand, at every angle (the owner's "consistent and correct");
+- a yard before its sail where the yard is nearer;
+- a mast behind its sail where the sail is nearer;
+- a port lid whole over its band;
+- the lower studding sail before her bow;
+- a sail seen nearly edge-on shows the crescent its belly makes, where the painter fills its
+  outline;
+- the bouffette's fold;
+- a piece's cut along its mast is not stroked, since the sail is drawn whole.
+
+**Left out of the pilot:**
+- The smoke and the flash stay in the SVG, under the canvas. Smoke before her is hidden by her.
+- The dashes are not drawn.
+- The words each figure gives under the pointer (the SVG's titles) are not given.
+
+**Real lighting, plainly: light and shade on the cloth and the hull.**
+1. **The normals.**
+   - A sail's patch gives its normal at every vertex, from its two edges' slopes.
+   - The hull's comes from her stations: the strips share their points, and the normals are
+     averaged across them.
+   - A spar is shaded across its stroke's width, as a round thing, or drawn as a tube.
+2. **A sun.** Its bearing and height come from the ship's time, date and place, in a few lines.
+   The sky's colour comes from it.
+3. **Shading.**
+   - The cloth is lit by its face's angle to the sun. On the far side, it is lit by the light
+     through it: canvas glows with the sun behind it.
+   - The hull is lit by her faces.
+   - Today's flat colours become the cloth's and the paint's own colours. The outlines stay on
+     top.
+   - This is about 100 to 150 lines of shader and mesh. Its cost at the draw is small: a few sums
+     a pixel.
+4. **Shadows,** of sails on sails and on the deck, and of the hull on the sea. They need a second
+   depth pass from the sun: about 150 lines, and about twice the draw.
+5. **The sea.** It must be drawn in WebGL, a plane to the horizon, to be lit or to show the sun's
+   glitter: the SVG band cannot be lit.
+6. **Night and the model's picture.** A lit picture changes with the hour. The picture tests'
+   floors hold by day; night needs a ruling (the moon, the lanterns). Until measured, the
+   picture's path stays unlit.
+
+**Other ships and a coastline behind,** plainly: see measure 5.
+
+### 4. The model's picture
+
+- **The hidden browser draws WebGL2 in software:** ANGLE on SwiftShader, in the pre-installed
+  Chromium the picture tests launch.
+- **The picture follows the switch.** With the page in WebGL mode, `ship_view`'s picture is drawn
+  by WebGL on its own canvas of 960 by 720, over the SVG's sky, sea and caption. By default it is
+  today's.
+- **Measured by the committed picture checks' own measures,** through a scratch copy of the
+  picture test that opens the page in WebGL mode (never committed). Both checks pass: the API
+  door's and the MCP bridge's.
+  - The picture's spread of shades (the test's floor 4.0): 44.1 in WebGL, 44.6 in SVG.
+  - Its share of dark pixels (the floor 0.1%): 3.49% in WebGL, 3.60% in SVG.
+  - It is drawn in about 37 ms in WebGL, against 75 ms in SVG: medians of ten pictures at eight
+    bearings, of the frigate in the Falmouth lesson.
+- **No threshold moves,** and `tests/test_pictures.py` is untouched.
+
+### 5. A second ship, and what terrain needs
+
+**Built, as a sketch:**
+- `ShipGL.render` takes other ships, each placed and turned among the ships drawn, and an eye for
+  perspective.
+- Every ship is drawn in the one depth buffer. The near plane, a metre before the eye, clips what
+  is behind it.
+- In the game, `&sketch=400,60` draws herself again, 400 m off on her starboard bow, seen in
+  perspective from 150 m. The game serves the viewer no second ship's drawing, so the sketch
+  draws her own twice. The two share one mesh, so the sketch adds a draw and no mesh.
+
+**What a scene needs beyond the sketch:**
+- **Every ship in sight served to the viewer:** her graph once, and her state at each snapshot.
+  That is her place, heading, heel, sails and yards.
+- **A level of detail by distance:** no lines or guns beyond a few hundred metres.
+- **An eye at a height,** so that the sea has a horizon and a far ship stands on it. Today's view
+  fits one ship and is seen from afar; in the sketch the far ship stands past the SVG's sea band.
+- **The sea drawn in WebGL** to the horizon, with haze.
+- **Strokes thinned with distance,** as the sketch does.
+- **A view's framing that is not one ship's box.**
+
+**Terrain.** What the charts hold:
+- the coast's outlines: 6.2 MB of GeoJSON;
+- the depth tiles: 385 MB, an elevation grid whose land cells are not heights. At the summit of
+  Pico, 2,351 m, they read 0 to 44 m;
+- 1,955 heights at points: hills, headlands, lights and towns, in `data/charts/features`.
+
+A land surface needs one of two sources:
+- a height model brought into the chart build, with its licence;
+- heights drawn from the features' points: a hill raised to its height, falling to the coast.
+
+Then it needs:
+- the land meshed within the coast;
+- the earth's curve: a coast 10 nautical miles off has sunk about 15.6 m;
+- haze with distance;
+- depth over miles: the land drawn first in its own depth range, the ships after in theirs.
+
+**No terrain is built.**
+
+### 6. The cost
+
+**The lines:** 690 new, and 92 added and 7 removed in four files (above).
+
+**The dependency:** none. It is WebGL2 itself, with no library, no build step and no network. The
+client's network rule holds.
+
+**The risks:**
+1. **WebGL2 missing or blocked** (old graphics, some virtual machines). The pilot falls back to
+   the SVG, with a line in the log.
+2. **A lost context** (the graphics reset) is not handled in the pilot.
+3. **A second drawing of the same skeleton to keep in step.**
+   - The class of each figure is spelt twice: in `ShipView.render` and in `shipgl.js`.
+   - The tests pin the skeleton and the SVG, not WebGL's pixels.
+   - A real build needs the checker as a committed test of the WebGL view, and its pictures.
+4. **The words under the pointer** are lost unless a pass of figure numbers finds the figure
+   under it. The pilot already draws that pass for its measures.
+5. **Software speed** where no graphics card is. Here it holds 60 frames a second turning.
+6. **The hull's bent strips** (measure 1), until the hull is laid from her stations.
+
+**What a real build would take, in steps for the lead to size:**
+1. **The renderer made whole:**
+   - the smoke and the flash in WebGL;
+   - the dashes;
+   - the words under the pointer;
+   - a lost context handled;
+   - each figure's vertices kept, and instanced strokes;
+   - the hull from her stations.
+2. **The checker a committed test** of the WebGL view, on these poses. The pictures as tests.
+3. **The default switched** when the owner and the lead rule, the SVG kept where WebGL2 is not.
+4. **Then, each its own step:** light and shade, other ships, a coastline behind.
+
+### My pick
+
+**Take the WebGL view forward as the ship's view, in the real build's steps, the SVG kept as its
+fallback.** It is the lead's to rule.
+- Against the checker, it removes the painter's faults: from 2.4 to 51.5 m² per view at 0.3 m,
+  down to the hull's bent strips, under half a square metre.
+- It draws the figure eight that no painter's order can.
+- It turns the view at a seventh of the cost, and opens the way to light, ships and coast.
+- Its price is a second drawing to keep in step, and a mesh dearer than the SVG's at each
+  snapshot.
+- V-d's designs A, B and C for the painter would not then be needed. None is built.
+
+### Poses, for the coordinating session
+
+1. **The three-decker, every sail set in light airs,** studding sails out, from her starboard beam,
+   `?view=webgl`, with g to compare: the lower studding sail before her bow, and the lids whole.
+2. **The hermaphrodite brig in working sail, heeled, from her starboard quarter:** a yard before
+   its sail, and her mainmast behind its sail where the sail is nearer.
+3. **The tartane, her bouffette set on the starboard tack,** sheet eased, from 80° on her starboard
+   bow: the figure eight drawn as one sail folding.
+   - Her file is on the tartane's branch, not on this one. Her pose needs this branch's client
+     files over that tree.
+4. **The three-decker from her lee beam with `&sketch=400,60`:** a second ship in the scene.
+5. **The model's picture,** `ship_view` from her lee beam and from 135°, with the page in WebGL
+   mode, beside today's.
+
+### The tests
+
+On ab026cf, the pilot's code as measured. The pilot adds and changes no test.
+- **The fast tier whole:** 10,343 passed, 8 skipped and 1 xfailed, none failed (70 m 35 s). The
+  skipped and the xfailed are the base's own: the eight read a commit this clone has not got
+  (f5be9110), and the one is decision 60's.
+- **The slow tier** (`--slow`) of the pictures, the view's geometry and action, the boats' drawing
+  and tow, the harbour, the server and the flags: 1,742 passed (6 m 58 s).
+- No harbour or browser test failed.
+
+No test was skipped, xfailed or loosened by me, and no threshold moved.
+
+### Next
+
+The experiments, each pushed with a note and a pose in a section of its own, behind a switch,
+today's view the default, with its speed measured beside it:
+1. light and shade;
+2. a second ship from the world;
+3. the coast behind.
+
+Then V-l.
