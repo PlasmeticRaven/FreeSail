@@ -3688,3 +3688,313 @@ in ms, her mesh kept.
    her quarter: the yards' shadows lie across the sails below them.
 3. **The backed tint:** the frigate hove to, `&aback=1&light=1`, from her quarter; then the key a
    to see the tint come back with the press off.
+
+## 2026-12-06: experiment (e), the ships in sight as themselves, with V-g17, at 996749e
+
+On the pilot's branch alone, never merged. The orders V-g15 and V-g16, item (e): "other
+ships drawn as themselves, not as a mirror of hers"; and V-g17, the owner's reading of "never her
+position": "If the player could see another ship with their eyes, or the land, for instance, I
+don't have a problem with the 'true position' being represented."
+
+Behind its own switch, with the WebGL view: `&ships=1`, or the key e, which was free. Off by
+default. It needs a server started with the pilot's flag:
+
+```bash
+python -m freesail.ui.pilot_ships --pilot-ships --scenario <file>
+```
+
+Without the flag, or with the game's own server, the page says once that no ships in sight are
+served and draws what it drew before. With the switch off, `&scene=1`'s stand-ins are as they were.
+It works in the fixed view and in the orbit, by day and by night, with every other switch.
+
+### What is drawn
+
+**Each sail the lookout lists in sight** (her readings' `strangers`), the four nearest
+(`SHIPS_MAX`, judgement):
+- **Her own ship's drawing,** from her own graph (asked once, `/api/pilot/ships/<id>/graph`), by the
+  same skeleton code as hers (`buildSkeleton`, `meshOf`).
+- **What the deck can see of her, at each snapshot** (`/api/pilot/ships`, asked once a snapshot):
+  - her heading and heel;
+  - her sails set, reefed, backed or shivering, and her yards braced; her lines;
+  - her colours and the signals she flies, as flags, or as cloth when `&cloth=1`, on her own
+    apparent wind;
+  - her guns run out;
+  - her own rounds: their flashes, which light every ship, and their smoke, from her guns' rounds
+    counted between two snapshots, rippled along her guns as hers are;
+  - her shot holes, where the game has them.
+- **Her place: her true place from her, in her own axes, at any range she is in sight** (V-g17).
+  - The lookout's estimate stays for the words alone.
+  - So nothing blends across a mile, and nothing jumps when the glass makes her out. She is drawn
+    where she is from the first snapshot, and moves as she moves.
+  - She is not drawn between snapshots: she steps once a snapshot, by her run in it (about 3 m a
+    second at six knots, at the game's speed of 1).
+- **Less of her with distance** (judgement):
+  - her lines within 1,500 m (`SHIPS_LINES_M`);
+  - her flags within 4,000 m (`SHIPS_FLAGS_M`);
+  - her flags as cloth within 1,000 m (`SHIPS_CLOTH_M`);
+  - beyond, her hull, spars and sails, in the scene's haze as the stand-ins were.
+- **Her lanterns by night,** by her locker's `lights` as served (a stern lantern, top lights, a
+  lantern at her nets), placed as hers are. At most four a ship and sixteen in all, hers first.
+  With the ships on, every lantern lights every ship.
+
+**The glass's gate was not applied.** V-g15 said "once the glass has made her out"; V-g17 widened it
+to "at ANY range she's in sight". She is drawn as herself as soon as the lookout lists her, at any
+level the glass has made out (`made_out` is served beside her, unused by the drawing).
+
+**Awake and far.**
+- **A ship awake** (her hull's physics running) is read from her hull as the game's snapshot reads
+  hers: her heel, sails, guns, rounds and holes as they are.
+- **A ship asleep, or far,** has no rig of her own in the world. A copy of her ship is loaded from
+  her file on the server (kept per vessel), and her sail set on it by her far body's word, by the
+  game's own rule for a promotion (`crews._set_sail`), trimmed to the wind at her heading. She is
+  drawn unheeled, her guns housed, her hull whole. Nothing of the world is changed by it.
+
+**What it does not do:**
+- **Other ships cast no shadow,** and take none of hers. The sun's map is hers alone.
+- **She is not blended between snapshots** (above).
+- **Her far copy is not her:** a far ship's guns, holes and heel are not hers until she wakes.
+
+### The coast at its true place (V-g17, item 2)
+
+- **The server serves the coast's place from her truth:** the metres north and east from her true
+  place to the middle of the pilot's piece of coast (`coast` in `/api/pilot/ships`), within about
+  32 miles (`COAST_REACH_M`, judgement).
+- **The page places the coast by it,** in place of her reckoning, wherever it is served. With the
+  game's own server, it is placed by the reckoning as before.
+- **The chart and her account are untouched:** they keep the reckoning.
+- **Measured, old beside new,** in a scratch launcher that set her account a mile to the SSW
+  (200°) of her true place at the start, the frigate heading east off Cartagena, from her
+  starboard beam (`coast=1&facing=90`):
+  - **Old,** by the reckoning: the coast's middle 7,296 m north and 193 m east of her (ahead).
+  - **New,** at its true place: 5,556 m north and 441 m west of her (astern).
+  - The hills stand 1.7 km nearer and 634 m further aft, as they truly lie: larger, and moved
+    toward her stern.
+  - The heights' file and the mesh are the same; only the coast's place differs.
+
+### The page never shows her position (V-g17, item 3)
+
+- No latitude or longitude of hers, or of any other ship's, is served or shown. Each thing's place
+  is given from her, in her own axes or in metres north and east.
+- **But the coast's offset is a fix.** The page holds the coast's file, whose box is in latitude
+  and longitude. Her true place is the box's middle less the served offset, to the metre. Nothing
+  on the page does that sum, but anyone reading the page's traffic could. The ruling below says
+  what a real build would need.
+
+### The engine side, and the files touched
+
+The engine side is one new file, on the pilot branch alone:
+- **`freesail/ui/pilot_ships.py` (new):** the game's server as `freesail.ui.server` starts it, with
+  one more flag, `--pilot-ships`, and two routes read under the driver's lock:
+  - `GET /api/pilot/ships`: each sail in sight, nearest first, with her place, heading, heel,
+    lights, the glass's level and what the deck can see of her, in the shape of the game's own
+    snapshot; and the coast's place;
+  - `GET /api/pilot/ships/{id}/graph`: her drawing, once.
+
+The page's side:
+- **`client/app.js`:** the switch, the key e, the asking once a snapshot, each ship's skeleton and
+  mesh kept until what is served of her changes, her rounds' flashes and smoke, and the coast's
+  served place.
+- **`client/shipgl.js`:** another ship's flags as cloth, kept by her key; every lantern and flash
+  lighting every ship with the ships on; a point of hers taken into her axes (`intoHers`); the coast
+  placed by a served offset.
+
+No other file was changed. The new file reads, and does not change, the game's own:
+- `queries.ship_graph` and `queries._action_entries`;
+- the snapshot's private helpers `_lug_side`, `_only_when_true`, `_settee_sheet_side`,
+  `_spar_state` and `_sail_state`;
+- `crews._set_sail`, `loader.load_ship`, `viewer_flags`, `viewer_guns` and `signals.Locker`.
+
+A real build would make those helpers public, or serve the ships in sight from `queries` itself.
+
+### Measured
+
+In headless Chromium on SwiftShader (software, on the CPU), as for every pilot experiment. Each
+redraw figure is the median of 30 redraws, the browser made to finish each (`gl.finish`), in ms,
+two runs. The game's frigate, the clock held, the ships' graphs in hand.
+
+**The redraw, with the ships off, on (their meshes kept), and on with each one's mesh made anew
+every draw:**
+
+| | Off | On, kept | On, each made anew |
+|---|---|---|---|
+| Two ships (the brig at 287 m, the merchant brig at 2.8 km), fixed view | 1.2, 0.9 | 1.6, 1.2 | 13.2, 16.5 |
+| Two ships, the orbit, lit by day | 1.5, 1.7 | 2.0, 1.9 | 15.8, 13.5 |
+| Four ships (and a schooner at 1.6 km, a cutter at 2.3 km), fixed view | 1.3, 1.3 | 2.1, 1.4 | 30.0, 28.5 |
+| Four ships, the orbit, lit by day | 1.7, 1.9 | 2.3, 2.1 | 24.9, 24.1 |
+
+- **Drawn with their meshes kept, the ships cost little:** about 0.2 to 0.8 ms a redraw for two or
+  four.
+- **Made anew, each ship costs about 6 to 7 ms:** her skeleton, her mesh and its upload.
+
+**Her mesh's cost,** kept, in ms (her skeleton, then her mesh), over the four runs, and the
+vertices of her faces:
+
+| Ship | Range | Skeleton | Mesh | Vertices |
+|---|---|---|---|---|
+| The brig-sloop (lines, flags) | 287 m | 0.7 to 1.4 | 4.3 to 4.9 | 18,015 |
+| The schooner (flags) | 1.6 km | 0.4 to 1.1 | 2.5 to 3.3 | 11,151 |
+| The cutter (flags) | 2.3 km | 0.4 to 1.5 | 3.5 to 4.2 | 16,833 |
+| The merchant brig (flags) | 2.8 km | 0.7 to 1.1 | 4.2 to 6.8 | 17,511 |
+
+**Her updates a snapshot:**
+- **The ships are asked once a snapshot,** one asking at a time. Counted: 30 askings in 30
+  snapshots.
+  - The server sends a snapshot every tick below 10x, every ten at 10x and every sixty at 60x.
+  - So that is one asking a second at 1x, 10x and 60x, and up to nine a second at 9x.
+- **Each asking's size:** 54.5 KB for two ships, 75 KB for four, 94 to 97 KB for three with a
+  frigate among them (what the deck can see of a frigate is the largest part).
+- **Each asking's time:**
+  - About 3 ms on the server, the clock held (from the shell, the median of five). The first
+    asking, which loads the far ships' copies from their files, took 244 ms.
+  - In the page, from asking to answer, a median of 64 ms (at most 127 ms) as the clock stepped,
+    the asking waiting on the driver's lock while the tick ran.
+- **Each ship's graph is asked once:** 45 to 84 KB a ship (the schooner 44.7 KB, the cutter 49.9,
+  the merchant brig 78.3, the brig-sloop 83.7).
+- **Each ship's mesh is made anew whenever what is served of her changes.**
+  - Her snapshot's tick is left out of the key: a mend made in this experiment (see below).
+  - Counted over 30 snapshots, each of the four ships was made anew at every one, the far ships
+    too. The wind's gusts move a far ship's yards and sheets each second on her copy.
+  - So, at 1x, about 6 to 7 ms of the CPU a ship a second, and up to nine times that at 9x.
+
+**A mend at the cause, made during the measure.** At first each ship's mesh was keyed on her
+snapshot's tick, so she was made anew at every snapshot, whether or not anything of her had
+changed. Now it is keyed on what is served of her, read once an asking (0.03 to 0.07 ms a ship).
+The count above shows that, with the wind's gusts, it spares nothing in this scene. It spares the
+mesh when the wind is steady or the clock is held and the page asks again.
+
+### The fight, by day and after dark
+
+**No ship in sight fired at her in five tries.** The model captains chose not to:
+- **The frigate with the French brig-sloop on her beam,** a cable and a half, then a cable on a
+  parallel course: the brig ran from the frigate, by the game's rule for a cruiser before a superior
+  force (`_overmatched`). The frigate fired at about four cables as the brig ran.
+- **A British brig-sloop of a size with her:** the French brig kept British colours, shifted to her
+  own when fired on, answered by the private signal's reply, and did not fire, in 1,140 seconds.
+- **A British cutter, the weaker:** the same. The cutter fired; the brig did not.
+- **The cutter, with a British frigate cruising for prizes a cable beyond the brig:** the frigate
+  did not engage the brig, under British colours or, once the cutter fired on her, her own, in the
+  four minutes watched after.
+
+**So the rounds of a ship in sight were checked by a broadside put into the page.** The page's own
+store of her rounds was given the broadside as a served round lands there (her guns' rounds counted
+between two snapshots, `firingsBetween`, the path her own rounds take). The frigate's starboard
+broadside, twenty guns, at 420 m by day and 565 m after dark, was stamped just now and four seconds
+ago:
+- **By day:** the flashes run along her side and light her sails above them, with the glitter on
+  the water toward the eye. Four seconds on, the smoke lies along her side.
+- **After dark:** the same flashes light her side and sails out of the dark; her top lights and the
+  brig's stern lantern burn, each with its streak on the water. The cutter's own stern lantern (the
+  override `&lanterns=stern`) lights her quarter.
+- In every shot, no errors.
+
+Her own rounds, fired by the game, came to the page as before: counted in the runs, the frigate's at
+about four cables, the brig-sloop's and the cutter's at a cable.
+
+**The strangers' lights were set by hand for the night pose.** The scenario's world orders
+`ship "Lively": hoist the top lights` and `ship "Railleur": hoist a stern lantern` set nothing at
+the start; I did not find why, and it is outside the pilot. A scratch launcher set their lockers'
+`lights` at the start, and the server served them as set: "top lights", "stern lantern".
+
+### Two rulings for the real build, not made here
+
+**The parity rule** (tests/test_parity.py: what the page sees, the model captains can read).
+- **What the page now sees of a ship in sight:** her true bearing and range to the metre at any
+  range; her heel; her sails set, reefed and braced; her guns run out; her rounds; her holes; her
+  lights. The coast's true place.
+- **What the captains read today:** the lookout's bearing and estimate (in the words' steps:
+  "two cables", "a mile"), the glass's level of what is made out, her colours and signals.
+- **Giving the captains the same** would mean `Perception.strangers` carrying her true range and
+  bearing, her sail plan and heel, and her guns run out:
+  - their judgement sharpens: the book's range opens at the true range, a chase is judged on her
+    true rate of closing, a ship's guns run out are seen before she fires;
+  - the lookout's levels lose their part in place, and the model captains' behaviour moves, so
+    every pinned trial of a meeting at sea would be measured again;
+  - the coast's true place would be a fix for them, which the reckoning's whole game is built to
+    withhold.
+- **Or only the view shows them:** the parity test gains a declared list of what the view shows and
+  no reading carries (each thing's true place in sight, her heel, her sails as drawn), and says why.
+- The lead's to rule.
+
+**"Never her position" (package 36), as the owner reads it in V-g17.** The pilot serves no
+position, but two things let a page work one out:
+- **The coast's offset,** with the coast's file in latitude and longitude, gives her true place to
+  the metre (above).
+- **A ship in sight at her true place** gives it too, to anyone who knows where that ship is.
+
+To keep the rule's spirit, a real build would need:
+- **The coast served already placed in her frame** (its mesh turned and set from her by the
+  server), never an offset to a point whose latitude the page holds; or the coast's file served in
+  her frame with no latitude in it.
+- **What is in sight served only as far as it is in sight,** by the same visibility and haze the
+  lookout uses: a hill or a ship beyond the horizon is not served.
+- **A test that no payload the view receives holds a latitude or longitude of hers, or a point from
+  which hers follows by a sum.**
+
+**What serving true relative places means for the engine:**
+- **A second channel from the truth to the page,** beside the readings: the view reads where things
+  are, not what the crew reckons. It must be kept apart from every reading a captain takes, or the
+  parity rule decides it (above).
+- **A visible state for far ships:** a far body has no rig, heel or guns. The pilot loads a copy of
+  her file and sets her sail by the far body's word; a real build would keep that copy with her far
+  body, or serve less of a far ship (her hull and sails alone).
+- **A cost a snapshot,** measured above, which grows with the ships in sight.
+
+### The fixed view, the model's picture and the tests
+
+- **The fixed view, the switches off:** every pixel the same, old (1efa7c5) beside new, for the
+  same 60 views.
+- **The page with the switch off:** nothing is asked of the server and nothing is drawn but what
+  was drawn before. The key e turns it on and off again; on the game's own server it says once
+  that no ships in sight are served (the asking's 404 is the browser's one console line), and
+  draws as before.
+- **The model's picture is unchanged.** Its path draws her alone and passes no ships, no coast and
+  no lights of theirs.
+- **On 996749e:** the server's tests, the map view's and the browser's probe. 69 passed, none failed
+  or skipped. No test was added, skipped, xfailed or loosened. The new file is ruff clean, with no
+  line over 100.
+- **With every switch on together** (the light, the cloth, the shadows, the sails held, the smoke,
+  the flashes, the coast and the ships), in the fixed view and the orbit, by day and after dark: no
+  errors.
+
+### Poses, for the coordinating session
+
+**The scenarios,** kept in scratch, each started with
+`python -m freesail.ui.pilot_ships --pilot-ships --scenario <file>`:
+- **By day:** the game's frigate (`data/ships/frigate-36.yaml`) off Cartagena, from
+  1805-06-14T17:30, at 37 31.8 N 0 59.1 W, heading 090° at four knots, the wind north at eight
+  knots, clear. In sight:
+  - the French brig-sloop *Railleur* at 37 31.65 N 0 59.05 W, cruising for prizes off Cartagena,
+    her colours shown;
+  - the British merchant brig *Two Brothers* at 37 33.3 N 0 59.4 W.
+  - Orders: `set plain sail`, `beat to quarters`.
+- **Four sail:** the same, with a Spanish schooner at 37 32.4 N 0 58.3 W and a British cutter at
+  37 30.9 N 1 00.2 W, both cruising off Cartagena.
+- **The fight:** the game's cutter (`data/ships/cutter.yaml`) heading 248°, the brig at
+  37 31.60 N 0 59.05 W, and the British frigate *Lively* at 37 31.50 N 0 59.03 W, cruising for
+  prizes. Give the cutter `engage the brig-sloop to larboard`.
+- **The fight after dark:** the same from 21:50. The frigate's top lights and the brig's stern
+  lantern are set at the start by hand: `vessel_locker(v).lights = "top lights"` (and
+  `"stern lantern"`) after `prepare_game`, in a launcher of a few lines.
+- **The coast:** the by-day scenario, her account set a mile to the SSW (200°) of her true place
+  after `prepare_game` (`world.navigation.reckoning.set_position`), served once with
+  `--pilot-ships` and once without.
+
+**The poses:**
+1. **By day, `?view=webgl&ships=1&light=1&orbit=1&facing=250&sun=200,35`,** after five minutes or
+   so of her clock, her sail set: the brig as herself, seen across the frigate from her larboard
+   quarter, at her true place under two cables to starboard, her colours, sails and lines; the
+   merchant brig far off, without her lines.
+2. **Four sail, the same address:** the schooner and the cutter at a mile or more, each her own
+   rig, in the haze.
+3. **The fight by day, `?view=webgl&ships=1&flash=1&smoke=1&light=1&orbit=1&facing=90&sun=200,35`,**
+   on the cutter, the clock held. Her broadside, stamped now, given in the browser's console:
+   `var P = FreeSailApp.pilotShips, s = P.data.ships.find(x => x.id === "lively"),
+   t = FreeSailApp.state.snapshot.tick; P.firings.lively = s.snap.guns.filter(g =>
+   g.id.endsWith(".starboard")).map((g, i) => ({gun: g.id, tick: t - 0.02 - i * 0.01}));
+   FreeSailApp.drawShip();` (`t - 4` for her smoke).
+4. **The fight after dark,** the same address without `&sun=` and with `&lanterns=stern`: her
+   flashes out of the dark, her top lights, the brig's stern lantern and the cutter's own.
+5. **The coast, old beside new, `?view=webgl&coast=1&facing=90`,** on the two servers of the
+   coast's scenario: the hills by the reckoning, a mile out, and at their true place.
+6. **The switch off, `?view=webgl&scene=1`:** the stand-ins as before; the key e for the ships as
+   themselves.
