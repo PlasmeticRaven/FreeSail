@@ -2473,7 +2473,8 @@
     // package 81: the guns, the ports, the shot holes and the flags (Design-ViewerAction.md);
     // `options.outs` moves a gun's muzzle while it recoils or runs out between snapshots
     figures.push.apply(figures, actionFigures(graph, snapshot, hull, spars, options && options.outs, stayFoot));
-    // package 90 (V3): the boats she tows astern, her frame holding them in tow or not
+    // package 90 (V3): the boats she tows astern, her frame holding each while she is drawn in
+    // tow (the boat's viewer list, Design-Package90-Boat.md §2.5, item 3)
     var tow = towedBoatFigures(graph, snapshot, hull);
     figures.push.apply(figures, tow.figures);
     var frame = fullRigFrame(graph, home, hull).concat(actionFrame(graph, hull, home), tow.frame);
@@ -4427,9 +4428,11 @@
 
   // -- the boat in tow (package 90, V3; A4; the tartane's design §10 item 6) -------------------
   //
-  // Each boat her file tows astern (the graph's `boats`: her id, her name, `towed` and her length,
-  // served since the engine's step for it), drawn on her painter while the snapshot serves her
-  // `in_tow`; a static drawing, with no snapshot, as her file has her, in tow. Her painter runs
+  // Each boat the graph serves (`boats`: her id, her name, `towed` and her length; every ship's
+  // one boat, which stands for all, and any her file tows: Design-Package90-Boat.md §2.5, item
+  // 1), drawn on her painter while the snapshot serves her `place` "in_tow", for every ship (§2.5,
+  // item 2); aboard, away or lost, she is not drawn (item 5). A static drawing, with no snapshot,
+  // draws her as the graph serves her, in tow where `towed`. Her painter runs
   // TOWED_ASTERN_M from the taffrail on the middle line to her stem head (the engine's scope,
   // `world/boats.py`: a short painter's length, so that she rides clear of the stern), and she lies
   // on the water on the middle line abaft it, her file's length; a second boat, if a file tows two,
@@ -4438,8 +4441,11 @@
   // her length (judgement: she is served her length alone; the five committed boats' files are a
   // quarter as broad as they are long, 0.245 to 0.257). She floats upright, so her figures are
   // drawn unheeled (`upright`), and her painter's inboard end heels with the ship. The frame holds
-  // her box whenever her file tows her, in tow or not, so that the view does not rescale as she
-  // is sent away and comes back (the full rig's convention, every state's figures).
+  // her box while she is drawn, and not while she is aboard, away or lost, so the view rescales in
+  // one step as she is veered astern, hoisted in or sent away (the owner's T-h and B-7; §2.5,
+  // item 3). That revisits T-f's fixed frame for the boat alone: until then her box was held
+  // whenever her file towed her, in tow or not. A second boat in tow hangs from the transom of
+  // the one before her in tow.
   var TOWED_ASTERN_M = 12.0;
   // Her lines, each a fraction of her length: [from her transom along her, half-breadth at the
   // water, at the gunwale, the gunwale's height over the water], the yawl's (4.9 m between her
@@ -4455,12 +4461,14 @@
 
   /** The boats in tow, {figures, frame} (see above). */
   function towedBoatFigures(graph, snapshot, hull) {
+    var served = indexBy(snapshot && snapshot.boats, "id");
     var towed = (graph.boats || []).filter(function (b) {
-      return b.towed && b.length_m > 0;
+      if (!(b.length_m > 0)) return false;
+      if (!snapshot) return !!b.towed;
+      return !!served[b.id] && served[b.id].place === "in_tow";
     });
     var out = { figures: [], frame: [] };
     if (!towed.length) return out;
-    var served = indexBy(snapshot && snapshot.boats, "id");
     var from = taffrail(hull);
     var fromShip = true;
     var widest = Math.max.apply(null, BOAT_LINES.map(function (l) { return l[2]; }));
@@ -4475,34 +4483,31 @@
           out.frame.push(at(t, sign * widest, 0), at(t, sign * widest, highest));
         });
       });
-      var inTow = snapshot ? !!(served[b.id] && served[b.id].in_tow) : true;
       var stern = at(0, 0, BOAT_LINES[0][3]);
-      if (inTow) {
-        var words = (b.name || "the boat") + ", in tow";
-        [1, -1].forEach(function (sign) {
-          var side = sign > 0 ? "starboard" : "larboard";
-          for (var i = 0; i + 1 < BOAT_LINES.length; i++) {
-            var p = BOAT_LINES[i], q = BOAT_LINES[i + 1];
-            var pts = [at(p[0], sign * p[1], 0), at(q[0], sign * q[1], 0), at(q[0], sign * q[2], q[3]), at(p[0], sign * p[2], p[3])];
-            var n = norm(cross(sub(pts[1], pts[0]), sub(pts[3], pts[0])));
-            if (n[1] * sign < 0) n = mul(n, -1);
-            out.figures.push({ kind: "boat", part: "side", cls: "strip", side: side, id: b.id, words: words, pts: pts, outward: n, upright: true });
-          }
-          out.figures.push({
-            kind: "boat", part: "gunwale", side: side, id: b.id, words: words, upright: true,
-            pts: BOAT_LINES.map(function (l) {
-              return at(l[0], sign * l[2], l[3]);
-            }),
-          });
-        });
-        var t0 = BOAT_LINES[0];
+      var words = (b.name || "the boat") + ", in tow";
+      [1, -1].forEach(function (sign) {
+        var side = sign > 0 ? "starboard" : "larboard";
+        for (var i = 0; i + 1 < BOAT_LINES.length; i++) {
+          var p = BOAT_LINES[i], q = BOAT_LINES[i + 1];
+          var pts = [at(p[0], sign * p[1], 0), at(q[0], sign * q[1], 0), at(q[0], sign * q[2], q[3]), at(p[0], sign * p[2], p[3])];
+          var n = norm(cross(sub(pts[1], pts[0]), sub(pts[3], pts[0])));
+          if (n[1] * sign < 0) n = mul(n, -1);
+          out.figures.push({ kind: "boat", part: "side", cls: "strip", side: side, id: b.id, words: words, pts: pts, outward: n, upright: true });
+        }
         out.figures.push({
-          kind: "boat", part: "transom", id: b.id, words: words, upright: true, outward: v(-1, 0, 0),
-          pts: [at(0, -t0[1], 0), at(0, t0[1], 0), at(0, t0[2], t0[3]), at(0, -t0[2], t0[3])],
+          kind: "boat", part: "gunwale", side: side, id: b.id, words: words, upright: true,
+          pts: BOAT_LINES.map(function (l) {
+            return at(l[0], sign * l[2], l[3]);
+          }),
         });
-        var last = BOAT_LINES[BOAT_LINES.length - 1];
-        out.figures.push({ kind: "line", id: b.id + ".painter", cls: "painter", state: "belayed", of: b.id, pts: [from, at(1, 0, last[3])], busy: false, upright: [!fromShip, true] });
-      }
+      });
+      var t0 = BOAT_LINES[0];
+      out.figures.push({
+        kind: "boat", part: "transom", id: b.id, words: words, upright: true, outward: v(-1, 0, 0),
+        pts: [at(0, -t0[1], 0), at(0, t0[1], 0), at(0, t0[2], t0[3]), at(0, -t0[2], t0[3])],
+      });
+      var last = BOAT_LINES[BOAT_LINES.length - 1];
+      out.figures.push({ kind: "line", id: b.id + ".painter", cls: "painter", state: "belayed", of: b.id, pts: [from, at(1, 0, last[3])], busy: false, upright: [!fromShip, true] });
       from = stern;
       fromShip = false;
     });
