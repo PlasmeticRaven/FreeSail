@@ -396,8 +396,9 @@
   // A point of a ship's own (metres) to the view: her heel (none for a point that floats upright),
   // her turn and her place among the ships drawn (`uTurn`, `uAt`: none for the ship followed),
   // then the view's facing; seen from afar (`uEye` 0, the game's view, every ship seen square) or
-  // in perspective (`uEye` metres from her middle toward the viewer: the scene's sketch). Its depth
-  // is linear in metres between the near and far planes, nudged nearer by `layer`.
+  // in perspective (`uEye` metres from her middle toward the viewer: the scene's sketch, where the
+  // near plane, a metre before the eye, clips what is behind it). Its depth is linear in metres
+  // between the near and far planes, nudged nearer by `layer`.
   var COMMON = [
     "uniform vec3 uRight; uniform vec3 uToShip; uniform vec3 uToViewer; uniform vec2 uHeel;",
     "uniform vec4 uNdc; uniform vec2 uDepth; uniform float uLayer; uniform vec2 uPx; uniform float uPxRatio;",
@@ -407,7 +408,7 @@
     "vec3 turned(vec3 q) { return vec3(q.x * uTurn.x - q.y * uTurn.y, q.x * uTurn.y + q.y * uTurn.x, q.z); }",
     "vec3 world(vec3 p, float up) { return turned(heelP(p, up)) + uAt; }",
     "vec4 place(vec3 p, float up, float layer) { vec3 q = world(p, up); float d = dot(q, uToShip);",
-    "  float w = uEye > 0.0 ? max((d + uEye) / uEye, 1e-3) : 1.0;",
+    "  float w = uEye > 0.0 ? (d + uEye) / uEye : 1.0;",
     "  float z = (d - uDepth.x) / (uDepth.y - uDepth.x) * 2.0 - 1.0 - layer * uLayer;",
     "  return vec4(dot(q, uRight) * uNdc.x + uNdc.y * w, -q.z * uNdc.z + uNdc.w * w, z * w, w); }",
     "float culled(vec3 o, float up) { if (dot(o, o) == 0.0) return 0.0;",

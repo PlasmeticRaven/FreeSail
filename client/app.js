@@ -99,8 +99,19 @@
   // switch: `?view=webgl` on the page's address, or the key g. Off by default, when the view is
   // today's. On, the SVG draws the sky, the sea, the caption and the effects as before, with no
   // figures, at the view box the canvas is drawn to; a turn of the view rebuilds no mesh.
+  // The scene's sketch (`&sketch=RANGE,BEARING[,EYE[,TURN]]`: metres, degrees from her bow to
+  // starboard, metres, degrees): a second ship, herself again, at that range and bearing, turned
+  // so, the view in perspective from EYE metres off (150 unless said); there for the pilot's
+  // measures, since the game serves no second ship's drawing.
 
-  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false };
+  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null };
+
+  function sketchOf(text) {
+    var n = String(text || "").split(",").map(Number);
+    if (n.length < 2 || isNaN(n[0]) || isNaN(n[1])) return null;
+    var b = U.rad(n[1]);
+    return { at: [n[0] * Math.cos(b), n[0] * Math.sin(b)], eye: n.length > 2 && n[2] > 0 ? n[2] : 150, turn: n.length > 3 ? U.rad(n[3]) || 0 : 0 };
+  }
 
   function drawShipGL(snap, facing, outs, info) {
     if (!root.ShipGL) return false;
@@ -119,7 +130,11 @@
     var same = !outs && glView.snap === snap && glView.skeleton;
     var skeleton = same ? glView.skeleton : P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
     var t1 = root.performance.now();
-    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: same ? glView.mesh : null, pxRatio: dpr });
+    var mesh = same ? glView.mesh : root.ShipGL.meshOf(skeleton);
+    var t2 = root.performance.now();
+    var k = glView.sketch;
+    var others = k ? [{ skeleton: skeleton, mesh: mesh, heel: snap.ship.heel, heading: k.turn, at: k.at }] : null;
+    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: k ? k.eye : 0 });
     if (!made) {
       if (!glView.said) note("This browser gives no WebGL2; the ship is drawn as before.");
       glView.said = true;
@@ -132,6 +147,7 @@
     root.ShipView.render(svg, { figures: [], bounds: made.bounds }, info);
     canvas.hidden = false;
     made.ms.skeleton = t1 - t0;
+    made.ms.mesh = t2 - t1;
     glView.last = made.ms;
     return true;
   }
@@ -755,6 +771,7 @@
 
     var params = new URLSearchParams(location.search);
     glView.on = params.get("view") === "webgl";
+    glView.sketch = sketchOf(params.get("sketch"));
     if (params.has("facing")) {
       var f = Number(params.get("facing"));
       if (!isNaN(f)) state.facingOverride = U.rad(f);
