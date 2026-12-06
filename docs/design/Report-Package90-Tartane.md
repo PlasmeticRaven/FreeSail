@@ -5216,3 +5216,23 @@ no conflict). These are not the reported runs: those come on my one merge of `�
 
   The tow's drag costs her 0.06 kn at about 4 kn. The figures in that test's docstring (3.96 and
   4.19 kn) were measured on an older tree. I will correct them, old beside new, in my merge.
+
+### 35.17 The fast tier on the scratch merge at fb820b57: whole
+
+On the scratch merge moved to the engine's head fb820b57 (its report at 19fce118) and to `…/pkg-90`
+at 59e00713 (Part F's T-w3), both merged over §35.16's tree with no conflict. These are not the
+reported runs: those come on my one merge of `…/pkg-90`.
+
+- **The fast tier, with Node:** 10,578 passed, 1 xfailed (the base's), 73 groups whole, 0 split,
+  in 1 h 08 min. §35.14's two view tests and §35.15's four now pass; none of the tier fails.
+- **Her own files' tests** (`test_tartane.py`, `test_boat_towed.py`, `test_view_geometry.py`,
+  `test_probes_90.py`, `test_lateen_whole.py`): 2,406 passed.
+- **T-4's docstring, corrected in scratch for my merge, old beside new.** On the bad hand,
+  untrimmed, 3.96 → 4.09 kn. Shifted, 4.19 → 4.28 kn, so the bad hand's loss is 5.5% → 4.4%. The
+  great lateen is still shifted in 564 s. Trimmed every two minutes, 3.57 kn with her topsail yard
+  braced in from 64° to 56° → 4.14 kn with the yard left at 64°. No assertion moves.
+- **The engine's 210b8521, read:** the merchant's trial moves by T-w3 as ruled, and its three pins
+  are in `tests/test_captain_trials.py`, which my part does not touch. I take whatever head is
+  merged onto `…/pkg-90`.
+- **Waiting:** I merge `…/pkg-90` once, when the engine's final head is in it. Then come the tiers,
+  every hull and her pace on that one hash, and the owner's decisions of 2026-12-05 in my report.
