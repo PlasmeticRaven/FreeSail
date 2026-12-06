@@ -2037,3 +2037,196 @@ whole tiers are run on the combined pilot. No test was added, skipped, xfailed o
    - The brig Two Brothers, on the larboard bow, lies past the view's edge, as the perspective
      puts her. The key [ turns the view to bring her in.
 2. **The same with `&light=1`:** the June forenoon's sun on both.
+
+## 2026-12-06: the pilot's third experiment, the coast behind, with real heights, at da8160a
+
+On `claude/pkg-90-webgl-pilot` alone, never merged. Behind its own switch, with the WebGL view on:
+`&coast=1`, or the key c. Off by default. The owner's V-g4 allowed a subagent to source the
+heights, and one did. The place is the coordinating session's suggestion: Cartagena's
+approaches, from the Cabeço de Roldán to the little isle Escombrera.
+
+### What is real, and what is judgement
+
+**Real:**
+- **Where the land is.**
+  - The mask is the game's chart's own: a cell is land where the chart's point reading
+    (`Chart.depth_at`) puts dry ground at its middle. The chart answers from its level-3 tiles,
+    0.5" here. The subagent's copy of the rule gives the chart's own answer at all 16,393 points.
+  - The line drawn along the water is the chart's own coast, from
+    `data/charts/coast/mediterranean-west.geojson`: 12 lines of 157 points in the piece.
+- **How high it is.**
+  - Copernicus DEM GLO-30, the Copernicus WorldDEM-30: a 1" surface model, its 2021 release,
+    metres above the EGM2008 geoid.
+  - It came from the dataset's open bucket in the Registry of Open Data, with no sign-in. Two
+    tiles: Copernicus_DSM_COG_10_N37_00_W002_00_DEM (27,713,326 bytes) and
+    Copernicus_DSM_COG_10_N37_00_W001_00_DEM (5,020,532 bytes), each 3600 by 3600 floats.
+  - Each cell of the piece is the mean of the 3 by 3 one-second samples about it.
+  - The highest is 474 m (483 m at 1"), the Roldán massif west of the harbour.
+- **Where it lies from her:** her reckoned position, since the snapshot serves the page no
+  other. Where her reckoning is out, the land is drawn out with it. To draw it where it truly is,
+  the page would have to be told her true position, which the game keeps from it by design (the
+  snapshot's comment, package 33a). That is a ruling for the owner and the lead.
+
+**Judgement:**
+- the land's colour;
+- the haze: the served visibility, as for the ships (12 miles in the pose);
+- the resolution: 3", about 90 m by 75 m;
+- the land falling to the water across a cell at the shore;
+- the earth's curve, less the navigator's 0.13 for refraction;
+- the eye at the water, 400 m beyond her middle.
+
+### What the data say, and do not
+
+- **It is a surface model.** Buildings, the Escombreras works and trees stand on the ground, and
+  cannot be parted from it. The town reads 17 m.
+- **The game's shore and the model's differ by a cell in places,** and the game's rule wins.
+  - 205 cells the game calls sea have land in the model, up to 79 m: chiefly the headlands of the
+    Podadera and Navidad at the harbour's mouth, where the chart's shore (EMODnet) lies inside
+    the model's cliffs. They are drawn as sea.
+  - 291 cells the game calls land lie at sea level in the model. They are drawn as a low
+    fringe.
+  - The best shift of the model by whole seconds cuts the 496 cells only to 415. So the
+    difference is the chart's coarser shore, not a misreading.
+- **The chart's own heights agree, where its points stand on the heights.**
+  - The fort of Galeras is said to be 200 m; its hilltop reads 208 m, 470 m from the feature's
+    point.
+  - The chart's point for the Cabeço de Roldán ("500 m") stands on its shore. Its summit, 483 m,
+    is 1.06 km north. A chart point names a hill; it does not stand on its top.
+- **No voids:** the sea reads 0 in the model.
+
+### The files, and the licence
+
+Committed, on this branch alone, and never the raw download:
+- **`client/coast-cartagena.json`,** 55,828 bytes: the 97 by 169 cells, the chart's lines in the
+  piece, and the sources, licence and attribution in words.
+- **`client/coast-cartagena.licence.txt`,** 3,524 bytes:
+  - the licence's name;
+  - its attribution;
+  - its sentence on liability, which it requires in the notice the heights are distributed
+    under;
+  - what it allows and requires;
+  - the source tiles;
+  - the game's own chart's part.
+
+Both sit in `client/` itself: the client's own test reads every entry there as a file, so a
+folder would fail it.
+
+**The licence:** "Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free &
+Open". It is a section of ESA's "Copernicus Contributing Mission Data Access Licence" (issued 21
+February 2025), which the provider's page for the dataset links to.
+- **It allows,** free of charge, worldwide and for all time: reproduction, distribution, showing
+  to the public, and adaptation and combination with other data.
+- **It requires:**
+  - its notice wherever the data are shown, adapted or not: "produced using Copernicus
+    WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided
+    under COPERNICUS by the European Union and ESA; all rights reserved";
+  - its liability sentence in the licence the data go out under;
+  - no suggestion of endorsement;
+  - the same terms on anyone allowed to pass the data on.
+- **How the pilot meets it.** The page writes the notice in the log when the coast is first
+  drawn. The licence file beside the data carries it.
+- **A real build** would carry the notice in the game's about text, with the chart's own.
+
+### What a real build needs, for the lead
+
+1. **The heights for every charted coast,** by the same steps in the chart build.
+   - This piece, about 13 km by 9 km, is 56 KB at 3".
+   - A band a few miles deep along every coast the game charts would be tens of megabytes. It
+     would be served by region and fetched as she nears, at a coarser step with the distance.
+2. **A ruling on where the land is drawn:** her reckoning, as here, or the truth.
+3. **The far land** beyond the piece, and a level of detail.
+4. **The chart's height points checked against the model,** where they disagree as Roldán's does.
+
+### The model's picture
+
+**Unchanged.** The picture's path draws no coast.
+
+### Speed
+
+**How it was measured.** The measures' setting: the three-decker in light airs, 960 by 600, in
+headless Chromium, whose WebGL2 is software (ANGLE on SwiftShader, on the CPU). Measured once for
+all three experiments, on the code with all three in it: every switch off, and each switch alone,
+in one run. Five rounds, interleaved; the medians of the rounds' medians, in milliseconds. The
+whole table is in the combined pilot's section.
+- **A turn, script and pixels:** the view turned and drawn, then one pixel read back, which makes
+  the browser finish the picture. In software, that is where these experiments cost.
+- **Frames come in slots** of 16.7 ms here: 60 frames a second, or 30, or 20. The WebGL view with
+  every switch off turns at 60, at the slot's edge: one frame in twenty already takes two.
+- **No graphics card was measured.** There is none here. On one, the pixels' work runs in
+  parallel, and these costs would be far smaller; how much smaller is not measured.
+
+| | Switches off | The coast |
+|---|---|---|
+| **The first draw with it on,** script | 28.5 | 46.1 |
+| **A new snapshot,** script (its mesh) | 23.1 (14.7) | 22.2 (15.0) |
+| **A turn of the view,** script | 1.5 | 1.5 |
+| **A turn, script and pixels** | 16.7 | 21.5 |
+| **Frames turning,** between: median / 95th | 16.7 / 33.4 | 33.2 / 33.4 |
+
+- **The land's mesh is built once,** on the first draw: 16,393 cells, about 18 ms, kept for the
+  session and uploaded once.
+- **A snapshot and a turn cost no script measurable.** The land is placed by her reckoning and
+  heading at each draw: a turn and a shift.
+- **It costs 4.8 ms of pixels a turn:** the land, the sea across the whole view, and the haze in
+  every pixel. That takes the turning here from 60 frames a second to 30.
+- **The file is fetched once,** 55,828 bytes, when the switch is first turned on.
+
+### The tests
+
+On da8160a: the server's and the map view's tests, which read every file of the client, the two new
+ones with them: 68 passed, none failed or skipped. The whole tiers on this hash are in the
+combined pilot's section. No test was added, skipped, xfailed or loosened.
+
+### Poses, for the coordinating session
+
+**The pose's scenario.** It is scratch and not committed: a scenario file is read by the tests'
+sweeps, and this branch adds none. To run it, save these lines as a scenario file and start the
+server with `--scenario` on it:
+
+```yaml
+name: Off Cartagena, the pilot's coast pose
+seed: 7
+start: 1805-06-14T17:30
+position: 37 31.8 N 0 59.1 W
+region: mediterranean-west
+nation: britain
+ports: [cartagena]
+ship:
+  file: data/ships/frigate-36.yaml
+  heading_deg: 90
+  speed_kn: 4
+wind:
+  gustiness: 0.2
+  variability: 0.2
+weather:
+  wind:
+    - {at: 1805-06-14T00:00, from_deg: 0, knots: 8, air_mass: neutral}
+  background:
+    {hpa: 1018, gradient_hpa_per_100km: 0.4, high_toward_deg: 200}
+  systems:
+    - name: a summer high
+      kind: high
+      radius_km: 900
+      track:
+        - {at: 1805-06-13T12:00, x_km: 300, y_km: -500, hpa: 1024}
+        - {at: 1805-06-15T12:00, x_km: 500, y_km: -600, hpa: 1022}
+  sky: {sky: clear, weather: fine, visibility: the horizon}
+  sea: true
+ships:
+  - {id: two-brothers, description: merchant brig, name: Two Brothers, nation: britain,
+     position: 37 33.3 N 0 59.4 W, goal: "cruising off Cartagena within 5 miles",
+     intent: "cruise off Cartagena within 5 miles", colours: shown}
+orders:
+  - set plain sail
+```
+
+The frigate is three miles south of the mouth on a June evening, heading east, the land on her
+larboard hand.
+
+1. **`?view=webgl&coast=1&facing=90`:** from her starboard beam, looking north to the land.
+   - The Roldán massif rises behind her stern, the hills of Escombrera behind her bow.
+   - Both are pale with the haze at about three miles.
+2. **`&light=1` added:** the game's 17:30 sun, 20 degrees up and west by north, lights the
+   western faces of the hills. Her starboard side is in shade.
+3. **`&sun=330,-12&lanterns=stern` added:** night. The land is a dark silhouette against the sky,
+   her stern lantern lit.
