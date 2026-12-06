@@ -2123,8 +2123,13 @@
    *  where the cloth's fills were sent to the card for it. */
   function shadowPass(c, ship, view) {
     var gl = c.gl, sh = view.shadow, cl = view.cloth;
-    if (!c.shadowTex) {
-      c.shadowTex = depthTexture(gl, SHADOW_PX);
+    if (!c.shadowTex || c.shadowPx !== sh.px) {
+      // a map of the size asked (the model's picture may ask a finer one: experiment (f))
+      if (c.shadowTex) gl.deleteTexture(c.shadowTex);
+      if (c.shadowFbo) gl.deleteFramebuffer(c.shadowFbo);
+      c.shadowTex = depthTexture(gl, sh.px);
+      c.shadowPx = sh.px;
+      c.shadowKey = null;
       c.shadowFbo = gl.createFramebuffer();
       gl.bindFramebuffer(gl.FRAMEBUFFER, c.shadowFbo);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, c.shadowTex, 0);
@@ -2133,7 +2138,7 @@
     if (c.shadowKey === sh.key) return false;
     var sent = false, sp = c.shadowProg;
     gl.bindFramebuffer(gl.FRAMEBUFFER, c.shadowFbo);
-    gl.viewport(0, 0, SHADOW_PX, SHADOW_PX);
+    gl.viewport(0, 0, sh.px, sh.px);
     gl.depthMask(true);
     gl.clearDepth(1);
     gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -2218,7 +2223,8 @@
    *  depth there (0 nearest the sun, 1 at the far side of her frame and beyond), each 0 to 1; the
    *  texel in metres; and the samples' spacing in the map's coordinates. Null with the sun below
    *  the horizon. */
-  function shadowOf(skeleton, heel, sun) {
+  function shadowOf(skeleton, heel, sun, px) {
+    px = px || SHADOW_PX;
     if (!(sun[2] > 0)) return null;
     var ref = Math.abs(sun[2]) < 0.99 ? [0, 0, 1] : [1, 0, 0];
     var lx = cross(ref, sun), ll = Math.sqrt(dot(lx, lx));
@@ -2243,7 +2249,8 @@
         [ly[0] / ext, ly[1] / ext, ly[2] / ext, -y0 / ext],
         [-sun[0] / deep, -sun[1] / deep, -sun[2] / deep, top / deep],
       ],
-      texel: ext / SHADOW_PX,
+      texel: ext / px,
+      px: px,
       soft: SHADOW_SOFT_M / ext,
     };
   }
@@ -2425,12 +2432,15 @@
   // ensign staff; a rocket let go from her lee quarter, rising to ROCKET_ABOVE_M above her
   // highest masthead (far less than a signal rocket rose, so that its burst is seen within the
   // view about her, which frames her with little above her trucks) in ROCKET_RISE_S with ROCKET_TRAIL sparks behind it, then bursting into ROCKET_STARS stars thrown
-  // at ROCKET_STAR_MS and falling, gone in ROCKET_BURST_S; a false fire held FALSE_FIRE_OUT_M out
+  // at ROCKET_STAR_MS and slowed by the air in ROCKET_STAR_DRAG_S, sinking as they fade to
+  // ROCKET_STAR_SINK_MS (reached in about ROCKET_STAR_SINK_S), burning ROCKET_BURST_S (the owner's
+  // V-g31: longer, and falling farther, than the 1.6 s and 5 m first drawn); a false fire held FALSE_FIRE_OUT_M out
   // beyond her quarter and FALSE_FIRE_UP_M above her rail, burning at about FALSE_FIRE_K with a
   // flicker, its smoke let go every FALSE_FIRE_SMOKE_S; at most MAX_GLOWS glows in all, the
   // lanterns and the flashes lighting her faces the first MAX_LAMPS and MAX_FLASHES of them
   var SIGNAL_GAP_M = 1.5, ROCKET_ABOVE_M = 6, ROCKET_RISE_S = 2.5, ROCKET_TRAIL = 4, ROCKET_STARS = 10;
-  var ROCKET_STAR_MS = 12, ROCKET_BURST_S = 1.6, FALSE_FIRE_OUT_M = 1.0, FALSE_FIRE_UP_M = 1.5;
+  var ROCKET_STAR_MS = 12, ROCKET_STAR_DRAG_S = 0.8, ROCKET_STAR_SINK_MS = 4.5, ROCKET_STAR_SINK_S = 0.45;
+  var ROCKET_BURST_S = 4.0, FALSE_FIRE_OUT_M = 1.0, FALSE_FIRE_UP_M = 1.5;
   var FALSE_FIRE_K = 1.5, FALSE_FIRE_SMOKE_S = 4, MAX_GLOWS = 48;
   var ROCKET_COLOUR = [1.0, 0.9, 0.7], STAR_COLOUR = [1.0, 0.97, 0.9], FALSE_FIRE_COLOUR = [0.8, 0.88, 1.0];
 
@@ -2641,8 +2651,9 @@
       if (b < 0.2) out.push({ at: top, radius: 2, strength: 3 * (1 - b / 0.2), colour: STAR_COLOUR, glowOnly: true });
       for (var i = 0; i < ROCKET_STARS; i++) {
         var th = (2 * Math.PI * (i + hashOf(key + r, i, 1))) / ROCKET_STARS, el = -0.3 + 1.1 * hashOf(key + r, i, 2);
-        var go = ROCKET_STAR_MS * b * (1 - b / (2 * ROCKET_BURST_S));
-        out.push({ at: [top[0] + go * Math.cos(th) * Math.cos(el), top[1] + go * Math.sin(th) * Math.cos(el), top[2] + go * Math.sin(el) - 2 * b * b], radius: 0.4, strength: 1.5 * left * left, colour: STAR_COLOUR, glowOnly: true });
+        var go = ROCKET_STAR_MS * ROCKET_STAR_DRAG_S * (1 - Math.exp(-b / ROCKET_STAR_DRAG_S));
+        var sink = ROCKET_STAR_SINK_MS * (b - ROCKET_STAR_SINK_S * (1 - Math.exp(-b / ROCKET_STAR_SINK_S)));
+        out.push({ at: [top[0] + go * Math.cos(th) * Math.cos(el), top[1] + go * Math.sin(th) * Math.cos(el), top[2] + go * Math.sin(el) - sink], radius: 0.25 + 0.15 * left, strength: 1.5 * (1 - (1 - left) * (1 - left)), colour: STAR_COLOUR, glowOnly: true });
       }
     });
     show.fires.forEach(function (f) {
@@ -2894,10 +2905,10 @@
     if (smoke) smoke.colour = (styleOf("polygon", "effect plume").fill || [0.86, 0.85, 0.82]).slice(0, 3);
     // the sun's shadows (experiment (d)), with the light: the map kept while her mesh, her heel,
     // the sun and her flags' cloth are as they were, so that a turn of the view draws no new one
-    var shadow = light && opts.shadow ? shadowOf(skeleton, heel, light.sun) : null;
+    var shadow = light && opts.shadow ? shadowOf(skeleton, heel, light.sun, opts.shadowPx) : null;
     if (shadow) {
       mesh.__shadowId = mesh.__shadowId || ++shadowSerial;
-      shadow.key = [mesh.__shadowId, heel, light.sun.join(","), curve, cloth ? c.clothMoves || 0 : -1].join("|");
+      shadow.key = [mesh.__shadowId, heel, light.sun.join(","), curve, cloth ? c.clothMoves || 0 : -1, shadow.px].join("|");
     }
     draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit, flashes: flashes, smoke: smoke, cloth: cloth, shadow: shadow, otherCloths: otherCloths, lightOthers: !!opts.lightOthers });
     if (opts.finish) c.gl.finish();
@@ -2928,6 +2939,8 @@
     lightOf: lightOf,
     lanternsOf: lanternsOf,
     nightShow: nightShow,
+    ROCKET_S: ROCKET_RISE_S + ROCKET_BURST_S,
+    FALSE_FIRE_S: FALSE_FIRE_S,
     signalLampsOf: signalLampsOf,
     signalFlashesOf: signalFlashesOf,
     signalSmokeOf: signalSmokeOf,

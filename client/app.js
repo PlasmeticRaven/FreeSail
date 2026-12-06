@@ -141,9 +141,12 @@
   // within a tick).
   var RIPPLE_S = 1;
 
-  function ripple(fresh, guns) {
+  // Each round keeps its time within the ripple (`within`, s) whatever the page's switches, for
+  // the model's picture (experiment (f)); its tick is moved by it only where the WebGL view
+  // draws the flashes or the smoke (`shift`), so the default view's rounds are as before.
+  function ripple(fresh, guns, shift) {
     var x = {};
-    (guns || state.ship.guns || []).forEach(function (g) {
+    (guns || (state.ship && state.ship.guns) || []).forEach(function (g) {
       x[g.id] = g.x_m;
     });
     var byTick = {};
@@ -155,7 +158,9 @@
         return (x[b.gun] || 0) - (x[a.gun] || 0);
       });
       fs.forEach(function (f, i) {
-        f.tick += fs.length > 1 ? (RIPPLE_S * i) / (fs.length - 1) : 0;
+        f.within = fs.length > 1 ? (RIPPLE_S * i) / (fs.length - 1) : 0;
+        if (shift) f.tick += f.within;
+        f.shifted = !!shift;
       });
     });
     return fresh;
@@ -163,10 +168,10 @@
 
   /** The flashes alive on the clock now: each at its muzzle (ship coordinates), its radius, and
    *  its strength (its charge over 6 lb, fading as the square of its time left). */
-  function flashesOf(snap) {
+  function flashesOf(snap, at) {
     var A = state.action, d = state.driver || {};
     if (!A.firings.length || !state.ship) return [];
-    var t = P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
+    var t = at !== undefined ? at : P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
     var charge = {};
     (state.ship.guns || []).forEach(function (g) {
       charge[g.id] = g.charge_lb;
@@ -349,7 +354,7 @@
       }
       var old = was[s.id];
       var fresh = old && old.snap.tick <= s.snap.tick ? P.firingsBetween(old.snap, s.snap) : [];
-      if (g && fresh.length && glView.on && (glView.flash || glView.smoke)) ripple(fresh, g.guns);
+      if (g && fresh.length) ripple(fresh, g.guns, glView.on && (glView.flash || glView.smoke));
       pilotShips.firings[s.id] = (pilotShips.firings[s.id] || [])
         .filter(function (f) {
           return s.snap.tick - f.tick <= P.constants.PLUME_LIFE_S;
@@ -362,10 +367,10 @@
 
   /** The ships in sight for the WebGL's `others`, nearest first: each one's skeleton and mesh
    *  made anew as a snapshot of her comes (or the detail asked of her changes). */
-  function shipsIn(snap) {
+  function shipsIn(snap, at) {
     var d = pilotShips.data;
     if (!d) return [];
-    var out = [], t = gameNow(snap);
+    var out = [], t = at !== undefined ? at : gameNow(snap);
     d.ships.slice(0, SHIPS_MAX).forEach(function (s) {
       var g = pilotShips.graphs[s.id];
       if (!g || g.undrawn) return;
@@ -382,7 +387,7 @@
         k = pilotShips.kept[s.id] = { key: key, skeleton: sk, mesh: mesh, ms: { skeleton: t1 - t0, mesh: root.performance.now() - t1 }, made: ((k && k.made) || 0) + 1 };
       }
       var o = { key: s.id, skeleton: k.skeleton, mesh: k.mesh, heel: s.heel, heading: s.heading, at: s.at, lanterns: s.lights && s.lights !== "none" ? s.lights : null, served: s };
-      if (cloth) o.cloth = { t: t, wall: root.performance.now() / 1000, angle: s.snap.wind.apparent_angle || 0, speed: s.snap.wind.apparent_speed || 0 };
+      if (cloth) o.cloth = { t: t, wall: at !== undefined ? 0 : root.performance.now() / 1000, angle: s.snap.wind.apparent_angle || 0, speed: s.snap.wind.apparent_speed || 0 };
       out.push(o);
     });
     return out;
@@ -441,8 +446,8 @@
   }
 
   /** The ships in sight's flashes alive now, in her own axes (`ShipGL.intoHers`). */
-  function othersFlashes(snap, others) {
-    var t = gameNow(snap), out = [];
+  function othersFlashes(snap, others, at) {
+    var t = at !== undefined ? at : gameNow(snap), out = [];
     others.forEach(function (o) {
       out = out.concat(flashesFor(o, pilotShips.firings[o.key] || [], pilotShips.graphs[o.key], o.served.snap, t, snap.ship.heel));
     });
@@ -501,7 +506,7 @@
       }
       k.seen = t;
       var show = k.show, s = t - sig.breaks_out;
-      var last = Math.max.apply(null, [0].concat(show.guns, show.rockets.map(function (r) { return r + 5; }), show.fires.map(function (f) { return f.t + 60; })));
+      var G = root.ShipGL, last = Math.max.apply(null, [0].concat(show.guns, show.rockets.map(function (r) { return r + G.ROCKET_S; }), show.fires.map(function (f) { return f.t + G.FALSE_FIRE_S; })));
       if (s < last + P.constants.PLUME_LIFE_S || show.every) out.alive = true;
       out.unread = out.unread.concat(show.unread);
       if (glView.light) {
@@ -540,8 +545,8 @@
 
   /** Her night signals and the ships in sight's, now: {lamps, flashes, rounds, guns, alive,
    *  unread}, in her own axes. */
-  function nightIn(snap, skeleton, ships) {
-    var d = pilotShips.data, t = gameNow(snap);
+  function nightIn(snap, skeleton, ships, at) {
+    var d = pilotShips.data, t = at !== undefined ? at : gameNow(snap);
     var out = { lamps: [], flashes: [], rounds: [], guns: 0, alive: false, unread: [], signals: 0 };
     if (!d) return out;
     var own = (d.own && d.own.signals) || [];
@@ -553,10 +558,13 @@
       out.signals += sigs.length;
       nightOfShip(o, sigs, o.skeleton, pilotShips.graphs[o.key], o.served.snap, t, snap.ship.heel, out);
     });
-    // what was kept of a signal no longer served let go
-    Object.keys(nightKept).forEach(function (id) {
-      if (nightKept[id].seen !== t) delete nightKept[id];
-    });
+    // what was kept of a signal no longer served let go (the live view's alone: a picture
+    // drawn at another moment lets nothing go)
+    if (at === undefined) {
+      Object.keys(nightKept).forEach(function (id) {
+        if (nightKept[id].seen !== t) delete nightKept[id];
+      });
+    }
     return out;
   }
 
@@ -713,10 +721,10 @@
     });
   }
 
-  function smokeIn(snap) {
+  function smokeIn(snap, at) {
     var A = state.action, d = state.driver || {};
     if (!A.firings.length || !state.ship) return null;
-    var t = P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
+    var t = at !== undefined ? at : P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
     var drift = airDrift(snap);
     var charge = {};
     (state.ship.guns || []).forEach(function (g) {
@@ -805,7 +813,7 @@
       .filter(function (f) {
         return snap.tick - f.tick <= P.constants.PLUME_LIFE_S;
       })
-      .concat(glView.on && (glView.flash || glView.smoke) ? ripple(fresh) : fresh);
+      .concat(ripple(fresh, null, glView.on && (glView.flash || glView.smoke)));
     var was = {};
     (prev.guns || []).forEach(function (g) {
       was[g.id] = g.state;
@@ -1035,16 +1043,186 @@
     return Promise.resolve(c);
   }
 
+  // The model captains' picture at the pilot's standard (the pilot's branch only, experiment
+  // (f), the owner's V-g20 and V-g28): `&picture=pilot`. The ship's view as a model captain is
+  // shown it, drawn by the WebGL with all the pilot's things whatever the page's own switches:
+  // the light by the hour, her lanterns and the night signals as served, the coast and the ships
+  // in sight at their true places in the scene's perspective and haze, the flashes and the smoke,
+  // the flags as cloth, the sails held by her masts, the sun's shadows. It is drawn on request,
+  // not at a frame rate, and the same state of the game gives the same picture:
+  // - everything is drawn at the snapshot's own tick, not at the page's clock between snapshots;
+  // - the ships in sight, her lights and signals and the coast's place are asked of the pilot's
+  //   server when the picture is asked, not taken from the page's last asking;
+  // - the flags' cloth is made anew for each picture and let settle from rest at the served
+  //   wind (CLOTH_SETTLE_S), never carried on from the page's own;
+  // - the smoke's puffs are placed by numbers of each round's own (its gun and its tick);
+  // - a broadside's rounds are drawn at their times within the ripple whatever the page's own
+  //   switches (`rippledOf`).
+  // The rounds whose smoke is drawn are those the page has seen fired (the snapshot serves each
+  // gun's count of rounds, not their ticks), as the live view's are. `&pss=N` draws it N times
+  // as large each way and scales it down (supersampling); `&pshadow=PX` the sun's map's size.
+  // Twice each way by default: the rigging's lines smoother for some 80 ms more in this
+  // container's software card; three times, or a map of 4096, changed almost no pixel more
+  // (measured by day, at dusk and by night: the pilot's report, experiment (f)).
+  var PICTURE_SS = 2, PICTURE_SHADOW_PX = 2048;
+
+  /** The pilot's picture of her (`&picture=pilot`): what the server serves now asked first,
+   *  then drawn on a canvas of its own at the snapshot's tick; resolves to the drawing's result
+   *  (`ShipGL.render`'s, with its canvas, `ss`, and its times). */
+  function pilotPictureGL(req) {
+    var asked = root.performance.now();
+    var ships = fetch("/api/pilot/ships")
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
+      .catch(function () {
+        return null;
+      });
+    var coast = glView.coastData
+      ? Promise.resolve(glView.coastData)
+      : fetch(COAST_FILE)
+          .then(function (r) {
+            return r.ok ? r.json() : null;
+          })
+          .catch(function () {
+            return null;
+          });
+    return Promise.all([ships, coast])
+      .then(function (got) {
+        if (got[1]) glView.coastData = got[1];
+        var d = got[0];
+        var need = d ? d.ships.slice(0, SHIPS_MAX).filter(function (s) { return !pilotShips.graphs[s.id]; }) : [];
+        return Promise.all(
+          need.map(function (s) {
+            return fetch("/api/pilot/ships/" + encodeURIComponent(s.id) + "/graph")
+              .then(function (r) {
+                return r.ok ? r.json() : null;
+              })
+              .then(function (g) {
+                pilotShips.graphs[s.id] = g;
+              })
+              .catch(function () {});
+          })
+        ).then(function () {
+          return d;
+        });
+      })
+      .then(function (d) {
+        var ready = root.performance.now();
+        var made = pilotPictureDrawn(req, d);
+        made.ms.asked = ready - asked;
+        made.ms.picture = root.performance.now() - ready;
+        return made;
+      });
+  }
+
+  /** The rounds as the picture draws them: each at its time within the ripple, as the WebGL
+   *  view draws them, whatever the page's own switches (copies; the page's own are kept). */
+  function rippledOf(rounds) {
+    return (rounds || []).map(function (f) {
+      if (f.shifted || !f.within) return f;
+      var c = Object.assign({}, f, { tick: f.tick + f.within, shifted: true });
+      delete c.smokeFrom;
+      return c;
+    });
+  }
+
+  function pilotPictureDrawn(req, d) {
+    var snap = state.snapshot, t = snap.tick, ss = glView.pictureSS, w = SHIP_PX[0], h = SHIP_PX[1];
+    var facing = req.facing === null || req.facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(req.facing);
+    var gc = glView.pilotPictureCanvas || (glView.pilotPictureCanvas = document.createElement("canvas"));
+    gc.width = w * ss;
+    gc.height = h * ss;
+    var on = { light: true, flash: true, smoke: true, cloth: true, ships: true, coast: true, aback: true, shadow: true };
+    var keep = {}, keepData = pilotShips.data, keepFirings = state.action.firings, keepOthers = pilotShips.firings;
+    Object.keys(on).forEach(function (k) {
+      keep[k] = glView[k];
+    });
+    try {
+      state.action.firings = rippledOf(keepFirings);
+      pilotShips.firings = {};
+      Object.keys(keepOthers).forEach(function (id) {
+        pilotShips.firings[id] = rippledOf(keepOthers[id]);
+      });
+      if (d) {
+        d.ships.forEach(function (s) {
+          var served = Object.assign({}, s.snap);
+          delete served.tick;
+          s.seen = JSON.stringify(served);
+        });
+        pilotShips.data = d;
+      }
+      Object.assign(glView, on);
+      var skeleton = P.buildSkeleton(state.ship, snap);
+      var mesh = root.ShipGL.meshOf(skeleton, { noFlags: true, aback: true });
+      var ships = d ? shipsIn(snap, t) : [];
+      var flashes = flashesOf(snap, t).concat(othersFlashes(snap, ships, t));
+      var mine = smokeIn(snap, t), rounds = (mine ? mine.rounds : []).concat(othersRounds(snap, ships));
+      var night = nightIn(snap, skeleton, ships, t);
+      flashes = flashes.concat(night.flashes);
+      rounds = rounds.concat(night.rounds);
+      // the cloth made anew, settled from rest (see above)
+      var ctx = gc.__shipgl;
+      if (ctx) {
+        ctx.cloths = {};
+        ctx.clothsOf = {};
+      }
+      var wind = snap.wind || {};
+      var made = root.ShipGL.render(gc, skeleton, facing, snap.ship.heel, {
+        mesh: mesh,
+        pxRatio: ss,
+        others: ships,
+        eye: SCENE_EYE_M,
+        haze: hazeOf(snap),
+        light: sunVector(snap),
+        lanterns: herLanterns(),
+        signalLamps: night.lamps,
+        coast: d ? coastOf(snap) : null,
+        wind: wind.mean_speed || 0,
+        flashes: flashes,
+        smoke: rounds.length ? { rounds: rounds, t: t, drift: airDrift(snap) } : null,
+        cloth: { t: t, wall: 0, angle: wind.apparent_angle || 0, speed: wind.apparent_speed || 0 },
+        shadow: true,
+        shadowPx: glView.pictureShadowPx,
+        lightOthers: true,
+        preserve: true,
+        finish: true,
+      });
+      if (!made) throw new Error("this browser gives no WebGL2 for the picture");
+      made.canvas = gc;
+      made.ss = ss;
+      made.pilot = { ships: ships.length, lamps: night.lamps.length, flashes: flashes.length, rounds: rounds.length, coast: !!(d && d.coast) };
+      return made;
+    } finally {
+      Object.keys(keep).forEach(function (k) {
+        glView[k] = keep[k];
+      });
+      pilotShips.data = keepData;
+      state.action.firings = keepFirings;
+      pilotShips.firings = keepOthers;
+    }
+  }
+
   /** The ship's view as a picture: the viewer's drawing again at the facing asked, in an
    *  offscreen <svg> of SHIP_PX with the stylesheet's class, its computed styles written
    *  into it, serialised and drawn through an Image onto a canvas filled first with the
    *  view's own sky (package 45: see the head of this file for what was blank before). */
   function shipPicture(req) {
     if (!state.ship || !state.snapshot) return Promise.reject(new Error("the viewer has no ship drawn yet"));
+    var t0 = root.performance ? root.performance.now() : 0;
+    // the pilot's picture (experiment (f)), drawn first and laid over the caption below
+    if (glView.picture && root.ShipGL) {
+      return pilotPictureGL(req).then(function (made) {
+        return composedPicture(req, made, t0);
+      });
+    }
+    return composedPicture(req, null, t0);
+  }
+
+  function composedPicture(req, pilot, t0) {
     var snap = state.snapshot;
     var facing = req.facing === null || req.facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(req.facing);
     var w = SHIP_PX[0], h = SHIP_PX[1];
-    var t0 = root.performance ? root.performance.now() : 0;
     // the holder hides the copy; the copy's own style carries nothing but the viewer's
     var holder = document.createElement("div");
     holder.style.position = "absolute";
@@ -1058,10 +1236,10 @@
     off.setAttribute("height", h);
     holder.appendChild(off);
     document.body.appendChild(holder);
-    var sky, gl = null;
+    var sky, gl = pilot;
     try {
       // the WebGL pilot: the ship drawn on a canvas of SHIP_PX laid over the backdrop below
-      if (glView.on && root.ShipGL) {
+      if (!pilot && glView.on && root.ShipGL) {
         var gc = glView.pictureCanvas || (glView.pictureCanvas = document.createElement("canvas"));
         gc.width = w;
         gc.height = h;
@@ -1074,6 +1252,12 @@
         facingWords: req.facing_words || facingWords(facing),
         heelWords: U.formatSigned(snap.ship.heel, "to starboard", "to larboard"),
       });
+      if (pilot && pilot.light) {
+        // the sky by the hour behind her, as the live view's (the WebGL leaves the sky clear)
+        off.style.background = pilot.light.sky;
+        var skyRect = off.querySelector(".sky");
+        if (skyRect) skyRect.style.fill = pilot.light.sky;
+      }
       sky = getComputedStyle(off).backgroundColor;
       // the page's styles written into the picture, which an image does not read
       Array.prototype.forEach.call(off.querySelectorAll("*"), function (node) {
@@ -1092,11 +1276,13 @@
         c.width = w;
         c.height = h;
         var ctx = c.getContext("2d");
-        ctx.fillStyle = sky && sky !== "rgba(0, 0, 0, 0)" ? sky : "#dfe7ea";
+        ctx.fillStyle = pilot && pilot.light ? pilot.light.sky : sky && sky !== "rgba(0, 0, 0, 0)" ? sky : "#dfe7ea";
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
+        if (pilot) ctx.imageSmoothingQuality = "high"; // the supersampled drawing scaled down
         if (gl) ctx.drawImage(gl.canvas, 0, 0, w, h);
         lastPaint = { view: "ship", ms: (root.performance ? root.performance.now() : 0) - t0, span: "" };
+        if (pilot) lastPaint.pilot = { asked: pilot.ms.asked, drawn: pilot.ms.picture, ss: pilot.ss, shadowPx: glView.pictureShadowPx, what: pilot.pilot };
         ok(c);
       };
       img.onerror = function () { no(new Error("the ship's view did not draw")); };
@@ -1109,7 +1295,7 @@
   function picture(view, arg) {
     var made = view === "chart" ? chartPicture({ span: arg || "" }) : shipPicture({ facing: arg });
     return made.then(function (c) {
-      return { width: c.width, height: c.height, ms: lastPaint.ms, span: lastPaint.span, png: c.toDataURL("image/png") };
+      return { width: c.width, height: c.height, ms: lastPaint.ms, span: lastPaint.span, png: c.toDataURL("image/png"), pilot: lastPaint.pilot };
     });
   }
 
@@ -1479,6 +1665,9 @@
     glView.light = params.get("light") === "1";
     glView.sun = sunOf(params.get("sun"));
     glView.lanterns = params.has("lanterns") ? LANTERN_WORDS[params.get("lanterns")] || null : undefined;
+    glView.picture = params.get("picture") === "pilot"; // experiment (f)
+    glView.pictureSS = Math.min(Math.max(Math.round(Number(params.get("pss")) || PICTURE_SS), 1), 4);
+    glView.pictureShadowPx = Math.min(Math.max(Math.round(Number(params.get("pshadow")) || PICTURE_SHADOW_PX), 256), 8192);
     glView.scene = params.get("scene") === "1";
     glView.coast = params.get("coast") === "1";
     glView.orbit = params.get("orbit") === "1" || params.get("orbit") === "world";
