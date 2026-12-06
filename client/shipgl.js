@@ -47,6 +47,9 @@
  *   through a mast (a square sail aback; the bowsprit and jib boom alike), the cloth is stopped at
  *   the mast's face and lies against it, falling away behind it beside the mast, the rest of the
  *   belly as it was.
+ * - the sun's shadows (`opts.shadow`, with the light; `shadowOf`): a map of the depths of her
+ *   faces as the sun sees them, drawn before all; a face, a sail from behind, a puff of smoke and
+ *   the orbit's sea take the sun's light by the share of it no nearer face of hers stops.
  */
 (function (root) {
   "use strict";
@@ -118,6 +121,14 @@
   var CLOTH_CELLS = 6, CLOTH_MAX_ALONG = 24, CLOTH_STEP_S = 1 / 120, CLOTH_ITER = 6, CLOTH_SHEAR = 0.003, CLOTH_BEND = 0.02, CLOTH_DAMP = 0.01;
   var CLOTH_KG_M2 = 0.2, AIR_KG_M3 = 1.2, CLOTH_CN = 1.2, CLOTH_CF = 0.12, CLOTH_GUST = 0.15, CLOTH_VEER = 0.3;
   var CLOTH_WAVES = [7, 2.9, 1.3], CLOTH_SETTLE_S = 2, CLOTH_MAX_FRAME_S = 0.05, CLOTH_MAX_RATE = 2;
+  // the sun's shadows (experiment (d), judgement): a map of SHADOW_PX by SHADOW_PX depths seen
+  // from the sun, a square about her frame as the sun sees it with SHADOW_MARGIN_M to spare; a
+  // point takes the sun by the share of a square of nine samples, SHADOW_SOFT_M apart about it,
+  // that no nearer face stops, the point first lifted SHADOW_LIFT texels off its face toward the
+  // sun; in her shadow, the sea's own colour (what the water gives up from beneath, lit by the
+  // sun) takes SEA_SHADE less, and the sun's glitter on it none
+  var SHADOW_PX = 2048, SHADOW_MARGIN_M = 2, SHADOW_SOFT_M = 0.05, SHADOW_LIFT = 1.5, SEA_SHADE = 0.4;
+  var SHADOW_UNIT = 1; // the texture unit the map is read from
   // the coast experiment: the land's colour and its line's (judgement), the earth's radius and the
   // refraction that lifts what lies low on the horizon (the navigator's 0.13 of the curve)
   var LAND_COLOUR = [0.6, 0.56, 0.44, 1], COAST_LINE = [0.3, 0.29, 0.25, 1];
@@ -920,6 +931,24 @@
     "  return dot(normalize(turned(heelP(o, up > 1.5 ? 1.0 : 0.0))), v) <= 1e-9 ? 1.0 : 0.0; }",
   ].join("\n");
 
+  // the sun's shadows (experiment (d)): the share of the sun's light that reaches `p` past her
+  // faces, from the map of their depths as the sun sees them (`uShadowMap`; `uSh0`, `uSh1` and
+  // `uSh2` take a point to the map's two coordinates and its depth there), the point lifted off
+  // its face along `n` (turned to the sun) by SHADOW_LIFT texels (`uShStep.x`, metres), nine
+  // samples `uShStep.y` apart; all of it off the map, or with the switch off (`uShadow`)
+  var SHADOWED = [
+    "uniform float uShadow; uniform highp sampler2DShadow uShadowMap; uniform vec4 uSh0; uniform vec4 uSh1; uniform vec4 uSh2;",
+    "uniform vec2 uShStep;",
+    "float sunlit(vec3 p, vec3 n) { if (uShadow < 0.5) return 1.0;",
+    "  vec3 q = p + n * uShStep.x * " + SHADOW_LIFT.toFixed(2) + ";",
+    "  vec3 m = vec3(dot(uSh0.xyz, q) + uSh0.w, dot(uSh1.xyz, q) + uSh1.w, min(dot(uSh2.xyz, q) + uSh2.w, 1.0));",
+    "  if (m.x < 0.0 || m.x > 1.0 || m.y < 0.0 || m.y > 1.0) return 1.0;",
+    "  float k = 0.0;",
+    "  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++)",
+    "    k += texture(uShadowMap, vec3(m.xy + vec2(float(i), float(j)) * uShStep.y, m.z));",
+    "  return k / 9.0; }",
+  ].join("\n");
+
   var FILL_VS = [
     "#version 300 es",
     "in vec3 aPos; in vec4 aCol; in vec3 aOut; in vec4 aFlags; in vec3 aNrm; in float aHow;",
@@ -971,6 +1000,7 @@
     "uniform vec3 uToViewer; uniform vec3 uLamps[" + MAX_LAMPS + "]; uniform int uLampN; uniform vec3 uLampCol;",
     "uniform vec3 uHaze; uniform float uHazeM; uniform float uOrbit; uniform vec3 uEyeW;",
     "uniform vec4 uFlashes[" + MAX_FLASHES + "]; uniform int uFlashN; uniform vec3 uFlashCol;",
+    SHADOWED,
     "void main() { if (vCull > 0.5) discard; if (vSea > 0.5 && vH < 0.0) discard;",
     "  if (uMode == 1) { float n = vNum; outColour = vec4(mod(n, 256.0), mod(floor(n / 256.0), 256.0),",
     "    floor(n / 65536.0), 255.0) / 255.0; return; }",
@@ -994,6 +1024,9 @@
     "      if (vHow > 0.5 && dot(n, tv) < 0.0) n = -n;",
     "      float s = dot(n, uSun); bool cloth = vHow > " + (CLOTH - 0.5).toFixed(1) + ";",
     "      float lit = cloth && s < 0.0 ? -s * " + TRANSMIT.toFixed(2) + " : max(s, 0.0);",
+    // the sun's shadows: the sun on the face, or through a sail from behind, by the share of it
+    // that reaches the face past her nearer faces
+    "      if (lit > 0.0) lit *= sunlit(vW, s < 0.0 ? -n : n);",
     "      vec3 lamps = vec3(0.0);",
     "      for (int i = 0; i < " + MAX_LAMPS + "; i++) { if (i >= uLampN) break;",
     "        vec3 L = uLamps[i] - vW; float d = length(L); float c = dot(n, L / max(d, 1e-3));",
@@ -1048,6 +1081,7 @@
     "uniform vec3 uSun; uniform vec3 uSunCol; uniform float uSlope2; uniform vec2 uSunDisc;",
     "uniform vec3 uLamps[" + MAX_LAMPS + "]; uniform int uLampN; uniform vec3 uLampSea;",
     "uniform vec4 uFlashes[" + MAX_FLASHES + "]; uniform int uFlashN; uniform vec3 uFlashCol;",
+    SHADOWED,
     // the light a lit point (along L) sends off the waves to the eye (along -dir): the share of
     // the facets tilted to mirror it, by their slopes' spread (uSlope2), their reflectance, and
     // the share of them the waves nearer the eye hide when it looks along the sea (Smith's)
@@ -1063,9 +1097,11 @@
     "      sky += uSunCol * (0.25 * pow(max(g, 0.0), 300.0) + smoothstep(uSunDisc.x, uSunDisc.y, g)); }",
     "    outColour = vec4(min(sky, vec3(1.0)), 1.0); return; }",
     "  float t = -uEyeW.z / dir.z; vec3 at = uEyeW + t * dir; float c = -dir.z;",
-    "  vec3 col = mix(uSea, uSky, 0.02 + 0.98 * pow(1.0 - c, 5.0));",
+    // in her shadow (experiment (d)), the water's own colour lit by less, and no glitter
+    "  float sl = uLit > 0.5 && uSun.z > 0.0 ? sunlit(at, vec3(0.0, 0.0, 1.0)) : 1.0;",
+    "  vec3 col = mix(uSea * (1.0 - " + SEA_SHADE.toFixed(2) + " * (1.0 - sl)), uSky, 0.02 + 0.98 * pow(1.0 - c, 5.0));",
     // the glitter on a soft shoulder to white, not cut off at it
-    "  if (uLit > 0.5) { col += uSunCol * (1.0 - exp(-0.12 * glint(uSun, dir, c))) * step(0.0, uSun.z);",
+    "  if (uLit > 0.5) { col += uSunCol * (1.0 - exp(-0.12 * glint(uSun, dir, c))) * step(0.0, uSun.z) * sl;",
     "    for (int i = 0; i < " + MAX_LAMPS + "; i++) { if (i >= uLampN) break;",
     "      vec3 L = uLamps[i] - at; col += uLampSea * (1.0 - exp(-240.0 * glint(normalize(L), dir, c) / dot(L, L))); } }",
     // the guns' flashes on the water, by day or night
@@ -1105,20 +1141,22 @@
     "#version 300 es",
     "in vec2 aC; in vec3 aCentre; in float aSize; in float aAlpha; in float aSeed;",
     COMMON,
-    "out vec2 vUV; out float vAlpha; out float vSeed; out vec3 vW; out float vZ;",
+    "out vec2 vUV; out float vAlpha; out float vSeed; out vec3 vW; out float vZ; out vec3 vS;",
     "void main() { vec2 k = aC * 2.0 - 1.0; vec4 c = place(aCentre, 1.0, 0.0);",
     "  gl_Position = c + vec4(k.x * aSize * uNdc.x, -k.y * aSize * uNdc.z, 0.0, 0.0);",
-    "  vUV = k; vAlpha = aAlpha; vSeed = aSeed; vW = world(aCentre, 1.0); vZ = dot(vW, uToShip); }",
+    "  vUV = k; vAlpha = aAlpha; vSeed = aSeed; vW = world(aCentre, 1.0); vZ = dot(vW, uToShip);",
+    "  vS = vW + aSize * (k.x * uRight + k.y * uUp); }",
   ].join("\n");
   var SMOKE_FS = [
     "#version 300 es",
     "precision highp float;",
-    "in vec2 vUV; in float vAlpha; in float vSeed; in vec3 vW; in float vZ; out vec4 outColour;",
+    "in vec2 vUV; in float vAlpha; in float vSeed; in vec3 vW; in float vZ; in vec3 vS; out vec4 outColour;",
     "uniform vec3 uSmoke; uniform float uLight; uniform vec3 uSun; uniform vec3 uAmb; uniform vec3 uSunCol;",
     "uniform vec3 uRight; uniform vec3 uUp; uniform vec3 uToViewer; uniform float uOrbit; uniform vec3 uEyeW;",
     "uniform vec3 uLamps[" + MAX_LAMPS + "]; uniform int uLampN; uniform vec3 uLampCol;",
     "uniform vec4 uFlashes[" + MAX_FLASHES + "]; uniform int uFlashN; uniform vec3 uFlashCol;",
     "uniform vec3 uHaze; uniform float uHazeM;",
+    SHADOWED,
     "float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
     "float lumps(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);",
     "  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }",
@@ -1135,11 +1173,28 @@
     "    for (int i = 0; i < " + MAX_LAMPS + "; i++) { if (i >= uLampN) break;",
     "      vec3 L = uLamps[i] - vW; float d = length(L);",
     "      lamps += uLampCol * (0.6 + 0.4 * dot(n, L / max(d, 1e-3))) / (1.0 + d * d / " + (LAMP_HALF_M * LAMP_HALF_M).toFixed(1) + "); }",
-    "    rgb *= uAmb + uSunCol * (0.35 + 0.65 * max(dot(n, uSun), 0.0)) + lamps + glow; }",
+    "    rgb *= uAmb + uSunCol * (0.35 + 0.65 * max(dot(n, uSun), 0.0)) * sunlit(vS, vec3(0.0)) + lamps + glow; }",
     "  else rgb *= 1.0 + glow;",
     "  rgb = min(rgb, vec3(1.0));",
     "  if (uHazeM > 0.0) rgb = mix(rgb, uHaze, 1.0 - exp(-max(vZ, 0.0) / uHazeM));",
     "  outColour = vec4(rgb * a, a); }",
+  ].join("\n");
+
+  // the sun's shadows (experiment (d)): her faces' depths as the sun sees them, into the map;
+  // what lies below the water casts none
+  var SHADOW_VS = [
+    "#version 300 es",
+    "in vec3 aPos; in vec4 aFlags;",
+    COMMON,
+    "uniform vec4 uSh0; uniform vec4 uSh1; uniform vec4 uSh2; out float vH; out float vSea;",
+    "void main() { vec3 q = world(aPos, aFlags.x); vH = q.z; vSea = aFlags.y;",
+    "  gl_Position = vec4(dot(uSh0.xyz, q) + uSh0.w, dot(uSh1.xyz, q) + uSh1.w, dot(uSh2.xyz, q) + uSh2.w, 1.0) * 2.0 - 1.0; }",
+  ].join("\n");
+  var SHADOW_FS = [
+    "#version 300 es",
+    "precision highp float;",
+    "in float vH; in float vSea;",
+    "void main() { if (vSea > 0.5 && vH < 0.0) discard; }",
   ].join("\n");
 
   /** The smoke's puffs at time `t` (s, the action's clock) from the rounds fired
@@ -1509,7 +1564,7 @@
     var T = clothTemplate(skeleton, o.angle || 0);
     var states = c.cloths || (c.cloths = {}), seen = {};
     var w = P().windVector(o.angle || 0), wl = Math.hypot(w[0], w[1]) || 1, air = [w[0] / wl, w[1] / wl, 0];
-    var speed = Math.max(o.speed || 0, 0), steps = 0;
+    var speed = Math.max(o.speed || 0, 0), steps = 0, moved = false;
     var live = T.flags.map(function (F) {
       seen[F.id] = true;
       var S = states[F.id];
@@ -1519,6 +1574,7 @@
         S.wall = o.wall;
         for (var s = 0; s < CLOTH_SETTLE_S / CLOTH_STEP_S; s++) clothStep(S, F, air, speed, s * CLOTH_STEP_S, CLOTH_STEP_S);
         S.time = CLOTH_SETTLE_S;
+        moved = true;
       }
       // the game's time since the last frame, no more than the page's own allows
       var most = CLOTH_MAX_RATE * Math.min(Math.max(o.wall - S.wall, 0), CLOTH_MAX_FRAME_S);
@@ -1563,10 +1619,12 @@
     Object.keys(states).forEach(function (id) {
       if (!seen[id]) delete states[id];
     });
+    // how many times the cloth has moved on this context (the sun's shadows draw it anew then)
+    if (steps || moved) c.clothMoves = (c.clothMoves || 0) + 1;
     return { fill: T.fill, stroke: T.stroke, clear: T.clear, flags: T.flags.length, ms: now() - t0, steps: steps };
   }
 
-  function compile(gl, vs, fs) {
+  function compile(gl, vs, fs, places) {
     function sh(type, src) {
       var s = gl.createShader(type);
       gl.shaderSource(s, src);
@@ -1577,6 +1635,10 @@
     var p = gl.createProgram();
     gl.attachShader(p, sh(gl.VERTEX_SHADER, vs));
     gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+    // a program drawn from another's vertex arrays takes its attributes at the same places
+    Object.keys(places || {}).forEach(function (name) {
+      gl.bindAttribLocation(p, places[name], name);
+    });
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     return p;
@@ -1593,6 +1655,10 @@
     var gl = canvas.getContext("webgl2", { antialias: !(opts && opts.noAntialias), premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: !!(opts && opts.preserve) });
     if (!gl) return null;
     var c = { gl: gl, fill: compile(gl, FILL_VS, FS), stroke: compile(gl, STROKE_VS, FS), sea: compile(gl, SEA_VS, SEA_FS), lamp: compile(gl, LAMP_VS, LAMP_FS), orbitSea: compile(gl, ORBIT_SEA_VS, ORBIT_SEA_FS), smoke: compile(gl, SMOKE_VS, SMOKE_FS) };
+    // the sun's shadows: the map's program, drawn from her faces' vertex arrays, and a map of one
+    // texel for the shaders while there is none
+    c.shadowProg = compile(gl, SHADOW_VS, SHADOW_FS, { aPos: gl.getAttribLocation(c.fill, "aPos"), aFlags: gl.getAttribLocation(c.fill, "aFlags") });
+    c.noShadow = depthTexture(gl, 1);
     var quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]), gl.STATIC_DRAW);
@@ -1633,6 +1699,21 @@
     gl.bindVertexArray(null);
     canvas.__shipgl = c;
     return c;
+  }
+
+  /** A map of depths, `size` texels square, read by comparison and filtered between texels. */
+  function depthTexture(gl, size) {
+    var t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, size, size);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    return t;
   }
 
   function bind(c, prog, layout, data) {
@@ -1686,6 +1767,14 @@
   function draw(c, ships, view) {
     var gl = c.gl, facing = view.facing, box = view.box, span = view.span;
     var W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
+    var sh = view.shadow, cl = view.cloth, clothUp = false;
+    gl.activeTexture(gl.TEXTURE0 + SHADOW_UNIT);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.activeTexture(gl.TEXTURE0);
+    if (sh) clothUp = shadowPass(c, ships[0], view);
+    gl.activeTexture(gl.TEXTURE0 + SHADOW_UNIT);
+    gl.bindTexture(gl.TEXTURE_2D, sh ? c.shadowTex : c.noShadow);
+    gl.activeTexture(gl.TEXTURE0);
     gl.viewport(0, 0, W, H);
     // the orbit draws its own sky, the sky's colour behind all; else nothing behind the ship
     var sky = view.orbit && view.sea && !view.mode ? view.sea.sky : null;
@@ -1751,6 +1840,7 @@
           gl.uniform3fv(gl.getUniformLocation(prog, "uLampCol"), scale3(LAMP_COLOUR, LAMP_K * L.night));
         }
       }
+      shadowUniforms(gl, prog, sh);
       // the guns' flashes light her alone, as her lanterns do
       var nf = ship === ships[0] ? flashes.length : 0;
       gl.uniform1i(gl.getUniformLocation(prog, "uFlashN"), nf);
@@ -1788,6 +1878,7 @@
         gl.uniform3fv(gl.getUniformLocation(os, "uSun"), L0.sun);
         gl.uniform3fv(gl.getUniformLocation(os, "uSunCol"), L0.sunCol);
       }
+      shadowUniforms(gl, os, sh);
       gl.uniform1i(gl.getUniformLocation(os, "uFlashN"), flashes.length);
       if (flashes.length) {
         gl.uniform4fv(gl.getUniformLocation(os, "uFlashes"), flashAt);
@@ -1829,13 +1920,13 @@
     gl.depthMask(true);
     pass(0);
     pass(1);
-    // the flags as cloth, on her and on every ship drawn as herself
-    var cl = view.cloth;
+    // the flags as cloth, on her and on every ship drawn as herself (their fills sent to the card
+    // once a frame: already, where the sun's shadows took them)
     function clothPass(i, prog) {
       var part = c.clothParts[i], data = [cl.fill, cl.stroke, cl.clear][i];
       if (!data.n) return;
       gl.bindBuffer(gl.ARRAY_BUFFER, part.buf);
-      gl.bufferData(gl.ARRAY_BUFFER, data.a.subarray(0, data.n), gl.DYNAMIC_DRAW);
+      if (i || !clothUp) gl.bufferData(gl.ARRAY_BUFFER, data.a.subarray(0, data.n), gl.DYNAMIC_DRAW);
       ships.forEach(function (ship) {
         if (ship.parts !== ships[0].parts) return;
         uniforms(prog, ship);
@@ -1899,6 +1990,107 @@
     gl.bindVertexArray(null);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
+  }
+
+  /** The sun's shadows (experiment (d)): the map drawn anew for `ship` (the ship followed: her
+   *  faces, and her flags as cloth) where `view.shadow.key` differs from the last drawn; true
+   *  where the cloth's fills were sent to the card for it. */
+  function shadowPass(c, ship, view) {
+    var gl = c.gl, sh = view.shadow, cl = view.cloth;
+    if (!c.shadowTex) {
+      c.shadowTex = depthTexture(gl, SHADOW_PX);
+      c.shadowFbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, c.shadowFbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, c.shadowTex, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    if (c.shadowKey === sh.key) return false;
+    var sent = false, sp = c.shadowProg;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, c.shadowFbo);
+    gl.viewport(0, 0, SHADOW_PX, SHADOW_PX);
+    gl.depthMask(true);
+    gl.clearDepth(1);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LESS);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.CULL_FACE);
+    // each face's depth pushed a little away from the sun by its slope, against its own shadow
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(1.5, 2);
+    gl.useProgram(sp);
+    gl.uniform2f(gl.getUniformLocation(sp, "uHeel"), Math.cos(ship.heel || 0), Math.sin(ship.heel || 0));
+    gl.uniform2f(gl.getUniformLocation(sp, "uTurn"), Math.cos(ship.turn || 0), Math.sin(ship.turn || 0));
+    gl.uniform3f(gl.getUniformLocation(sp, "uAt"), ship.at[0], ship.at[1], ship.at[2]);
+    gl.uniform1f(gl.getUniformLocation(sp, "uCurve"), view.curve || 0);
+    ["uSh0", "uSh1", "uSh2"].forEach(function (name, i) {
+      gl.uniform4fv(gl.getUniformLocation(sp, name), sh.rows[i]);
+    });
+    var faces = ship.parts[0];
+    if (faces.count) {
+      gl.bindVertexArray(faces.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, faces.count);
+    }
+    if (cl && cl.fill.n) {
+      var part = c.clothParts[0];
+      gl.bindBuffer(gl.ARRAY_BUFFER, part.buf);
+      gl.bufferData(gl.ARRAY_BUFFER, cl.fill.a.subarray(0, cl.fill.n), gl.DYNAMIC_DRAW);
+      gl.bindVertexArray(part.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, cl.fill.n / FILL_FLOATS);
+      sent = true;
+    }
+    gl.bindVertexArray(null);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.depthFunc(gl.LEQUAL);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    c.shadowKey = sh.key;
+    return sent;
+  }
+
+  /** The map's uniforms for a program that reads it (`SHADOWED`), or none where `sh` is null. */
+  function shadowUniforms(gl, prog, sh) {
+    gl.uniform1i(gl.getUniformLocation(prog, "uShadowMap"), SHADOW_UNIT);
+    gl.uniform1f(gl.getUniformLocation(prog, "uShadow"), sh ? 1 : 0);
+    if (!sh) return;
+    gl.uniform4fv(gl.getUniformLocation(prog, "uSh0"), sh.rows[0]);
+    gl.uniform4fv(gl.getUniformLocation(prog, "uSh1"), sh.rows[1]);
+    gl.uniform4fv(gl.getUniformLocation(prog, "uSh2"), sh.rows[2]);
+    gl.uniform2f(gl.getUniformLocation(prog, "uShStep"), sh.texel, sh.soft);
+  }
+
+  /** The sun's map about her (`skeleton` at `heel`) for the sun along `sun` (a unit vector, z up):
+   *  the rows that take a point (metres, her own axes, heeled) to the map's two coordinates and its
+   *  depth there (0 nearest the sun, 1 at the far side of her frame and beyond), each 0 to 1; the
+   *  texel in metres; and the samples' spacing in the map's coordinates. Null with the sun below
+   *  the horizon. */
+  function shadowOf(skeleton, heel, sun) {
+    if (!(sun[2] > 0)) return null;
+    var ref = Math.abs(sun[2]) < 0.99 ? [0, 0, 1] : [1, 0, 0];
+    var lx = cross(ref, sun), ll = Math.sqrt(dot(lx, lx));
+    lx = scale3(lx, 1 / ll);
+    var ly = cross(sun, lx);
+    var c = Math.cos(heel || 0), s = Math.sin(heel || 0);
+    var lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    (skeleton.frame || []).forEach(function (p) {
+      var q = heeled(p, c, s, 0), v = [dot(q, lx), dot(q, ly), dot(q, sun)];
+      for (var i = 0; i < 3; i++) {
+        lo[i] = Math.min(lo[i], v[i]);
+        hi[i] = Math.max(hi[i], v[i]);
+      }
+    });
+    if (!(hi[0] >= lo[0])) return null;
+    var ext = Math.max(hi[0] - lo[0], hi[1] - lo[1]) + 2 * SHADOW_MARGIN_M;
+    var x0 = (lo[0] + hi[0] - ext) / 2, y0 = (lo[1] + hi[1] - ext) / 2;
+    var top = hi[2] + SHADOW_MARGIN_M, deep = hi[2] - lo[2] + 2 * SHADOW_MARGIN_M;
+    return {
+      rows: [
+        [lx[0] / ext, lx[1] / ext, lx[2] / ext, -x0 / ext],
+        [ly[0] / ext, ly[1] / ext, ly[2] / ext, -y0 / ext],
+        [-sun[0] / deep, -sun[1] / deep, -sun[2] / deep, top / deep],
+      ],
+      texel: ext / SHADOW_PX,
+      soft: SHADOW_SOFT_M / ext,
+    };
   }
 
   function now() {
@@ -2170,6 +2362,8 @@
    *  The flashes: `opts.flashes` ([{at, radius, strength}]: the muzzle's flash in her own axes as
    *  upright, its radius in metres, and its strength, 1 for 6 lb of powder at its first instant)
    *  light her as her lanterns do and glow; the strongest MAX_FLASHES are drawn. */
+  var shadowSerial = 0;
+
   function render(canvas, skeleton, facing, heel, opts) {
     opts = opts || {};
     var t0 = now();
@@ -2244,10 +2438,17 @@
     var smoke = puffs.length ? packed(puffs, orbit ? orbit.F : along) : null;
     var cloth = opts.cloth && !opts.mode ? clothOf(c, skeleton, opts.cloth) : null;
     if (smoke) smoke.colour = (styleOf("polygon", "effect plume").fill || [0.86, 0.85, 0.82]).slice(0, 3);
-    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit, flashes: flashes, smoke: smoke, cloth: cloth });
+    // the sun's shadows (experiment (d)), with the light: the map kept while her mesh, her heel,
+    // the sun and her flags' cloth are as they were, so that a turn of the view draws no new one
+    var shadow = light && opts.shadow ? shadowOf(skeleton, heel, light.sun) : null;
+    if (shadow) {
+      mesh.__shadowId = mesh.__shadowId || ++shadowSerial;
+      shadow.key = [mesh.__shadowId, heel, light.sun.join(","), curve, cloth ? c.clothMoves || 0 : -1].join("|");
+    }
+    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit, flashes: flashes, smoke: smoke, cloth: cloth, shadow: shadow });
     if (opts.finish) c.gl.finish();
     var t3 = now();
-    return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, light: light, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0 };
+    return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, light: light, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0, clothSteps: cloth ? cloth.steps : 0 }, flags: cloth ? cloth.flags : 0, shadow: !!shadow };
   }
 
   /** Whether this browser gives WebGL2. */
