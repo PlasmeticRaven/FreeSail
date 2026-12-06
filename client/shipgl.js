@@ -46,10 +46,14 @@
  * - a sail held by her masts (`opts.aback`, `pressed`): where a sail's belly would carry its cloth
  *   through a mast (a square sail aback; the bowsprit and jib boom alike), the cloth is stopped at
  *   the mast's face and lies against it, falling away behind it beside the mast, the rest of the
- *   belly as it was.
+ *   belly as it was. A backed sail then takes the plain canvas, its shape and light showing it
+ *   backed; without the press it keeps its darker tint.
  * - the sun's shadows (`opts.shadow`, with the light; `shadowOf`): a map of the depths of her
  *   faces as the sun sees them, drawn before all; a face, a sail from behind, a puff of smoke and
- *   the orbit's sea take the sun's light by the share of it no nearer face of hers stops.
+ *   the orbit's sea take the sun's light by the share of it no nearer face of hers stops. Her
+ *   spars are round things of their true widths there (`sparRadii`): each casts as a quad about
+ *   its axis turned to the sun (`rodQuads`), and is drawn over its own stroke lit across its
+ *   width, taking the shadow at its face (`ROD_VS`).
  */
 (function (root) {
   "use strict";
@@ -67,6 +71,12 @@
   var SPAR_RADIUS = 1 / 72, ABACK_ALONG = 0.5, ABACK_CLEAR = 0.05, ABACK_DRAPE = 0.5, ABACK_PASSES = 3;
   var ABACK_SHIFT = 0.45;
   var MAST_RUNS = { mast: 1, topmast: 1, topgallant_mast: 1, royal_mast: 1, bowsprit: 1, jib_boom: 1 };
+  // the masts and spars in the sun's shadows (V-g22): each a round spar of its true width, a mast
+  // by the press's rule (SPAR_RADIUS) and every other spar (a yard, a gaff, a boom, a sprit, a
+  // flying jib boom, a studding sail boom) three-quarters of an inch across for each yard of its
+  // own length (judgement: the ship files give no spar's diameter); drawn over its own stroke a
+  // share of a layer nearer (ROD_NUDGE), lit round across its width
+  var ROD_RADIUS = 1 / 96, ROD_NUDGE = 0.1;
   var LAYER_M = 0.03; // metres nearer for each layer of a figure flush on another
   var HULL_LAYER = { wale: 1, band: 1, light: 2, port: 2, lid: 2, hole: 3 };
   var OUTLINE_LAYER = 0.5; // an outline over its own fill
@@ -467,7 +477,7 @@
   // layer, figure's number), its face's normal and how it takes the light (4, the light
   // experiment's). A stroke vertex: its segment's ends a (3) and b (3), which end and which side
   // (2), its width in pixels (1), colour (4), outward (3), flags (4).
-  var FILL_FLOATS = 18, STROKE_FLOATS = 20;
+  var FILL_FLOATS = 18, STROKE_FLOATS = 20, ROD_FLOATS = 21;
 
   // an outline's plane's normal (Newell's), any length; straight up for an outline with no plane
   function newell(pts) {
@@ -515,6 +525,29 @@
       var lo = [Math.min(a[0], z[0]), Math.min(a[1], z[1]), Math.min(a[2], z[2])];
       var hi = [Math.max(a[0], z[0]), Math.max(a[1], z[1]), Math.max(a[2], z[2])];
       out.push({ a: a, d: [d[0] / l, d[1] / l, d[2] / l], len: l, r: run * SPAR_RADIUS, lo: lo, hi: hi });
+    });
+    return out;
+  }
+
+  /** Each spar figure's radius in metres by its number in `skeleton.figures` (V-g22): a mast's,
+   *  the bowsprit's and the jib boom's by their stick's whole run of their class (`sparStops`'s
+   *  rule), every other spar's by the run of its own pieces (ROD_RADIUS). */
+  function sparRadii(skeleton) {
+    var runs = {}, out = {};
+    function key(f) {
+      return MAST_RUNS[f.cls] ? String(f.id).split(".")[0] + "|" + f.cls : "=" + f.id;
+    }
+    function len(f) {
+      var d = sub(f.pts[1], f.pts[0]);
+      return Math.sqrt(dot(d, d));
+    }
+    skeleton.figures.forEach(function (f) {
+      if (f.kind !== "spar" || !f.pts || f.pts.length < 2) return;
+      runs[key(f)] = (runs[key(f)] || 0) + len(f);
+    });
+    skeleton.figures.forEach(function (f, i) {
+      if (f.kind !== "spar" || !f.pts || f.pts.length < 2) return;
+      out[i] = runs[key(f)] * (MAST_RUNS[f.cls] ? SPAR_RADIUS : ROD_RADIUS);
     });
     return out;
   }
@@ -764,6 +797,7 @@
    *  leaves the lines out, as the depth checker does. */
   function meshOf(skeleton, opts) {
     var fill = new Grow(FILL_FLOATS), stroke = new Grow(STROKE_FLOATS), clear = new Grow(STROKE_FLOATS);
+    var rods = new Grow(ROD_FLOATS), rodList = [], radii = sparRadii(skeleton);
     var names = [], wholes = [];
     var stops = opts && opts.aback ? sparStops(skeleton) : null;
     skeleton.figures.forEach(function (f, fi) {
@@ -771,7 +805,9 @@
       if (!c || (opts && opts.noLines && f.kind === "line")) return;
       // the flags as cloth are drawn apart (`clothOf`)
       if (opts && (opts.noFlags || opts.cloth) && f.kind === "flag") return;
-      var st = styleOf(c[0], c[1]);
+      // a backed sail with the sails held (V-g22): its shape on her mast and its light show
+      // it backed, and it takes the plain canvas; without the press it keeps its tint
+      var st = styleOf(c[0], opts && opts.aback && f.kind === "sail" && f.backed ? c[1].replace(" backed", "") : c[1]);
       var num = fi + 1;
       names.push(f);
       var out = f.outward || [0, 0, 0];
@@ -802,6 +838,14 @@
         if (!st.stroke) return;
         var into = st.opacity < 1 || st.stroke[3] < 1 ? clear : stroke;
         seg(f.pts[0], f.pts[1], 0, 1, st.stroke, st.width || 1, f.kind === "spar" ? SPAR_LAYER : 0, into);
+        if (f.kind === "spar" && into === stroke && radii[fi] > 0) {
+          // the spar as a round thing (V-g22), for the sun's shadows: its stroke again, with its
+          // radius, and its axis for the map
+          var ro = [];
+          seg(f.pts[0], f.pts[1], 0, 1, st.stroke, st.width || 1, SPAR_LAYER + ROD_NUDGE, { push: function (v) { ro.push(v); } });
+          ro.forEach(function (v) { rods.push(v.concat([radii[fi]])); });
+          rodList.push({ a: f.pts[0], b: f.pts[1], r: radii[fi], ua: uprightAt(f, 0), ub: uprightAt(f, 1), sea: sea, num: num });
+        }
         return;
       }
       if (f.kind === "sail" && f.path) {
@@ -856,7 +900,7 @@
       // a strip's stroke is its own fill's, there to close SVG's seams, which triangles do not open
       if ((f.cls || "").indexOf("strip") < 0) outline(pts, closed, layer + (f.kind === "flag" ? FLAG_LAYER / 2 : OUTLINE_LAYER));
     });
-    return { fill: fill, stroke: stroke, clear: clear, names: names };
+    return { fill: fill, stroke: stroke, clear: clear, names: names, rods: rods, rodList: rodList };
   }
 
   // -- the view ------------------------------------------------------------------------------
@@ -984,6 +1028,39 @@
     "  vCol = aCol; vCull = culled(aOut, aFlags.x, q - uFrom); vNum = aFlags.w; }",
   ].join("\n");
 
+  // a spar as a round thing (V-g22), drawn over its own stroke with the sun's shadows: the same
+  // quad, a share of a layer nearer (the layer in its flags), its pixels across it read as the
+  // spar's round face, from the side to the viewer's right of its way on the canvas (`vSide`)
+  // through the face toward the viewer (`vFront`) to the other side
+  var ROD_VS = [
+    "#version 300 es",
+    "in vec3 aA; in vec3 aB; in vec2 aEnd; in float aWidth; in vec4 aCol; in vec3 aOut; in vec4 aFlags; in float aRad;",
+    COMMON,
+    "out vec4 vCol; out float vH; out float vZ; out float vSea; out float vCull; flat out float vNum;",
+    "out vec3 vNrm; flat out float vHow; out vec3 vW;",
+    "out float vAcross; out vec3 vSide; out vec3 vFront; flat out float vRad;",
+    "vec2 onCanvas(vec3 w) { vec3 q = w - uFrom; float d = dot(q, uToShip); float k = uEye > 0.0 ? (d + uEye) / uEye : 1.0;",
+    "  return vec2(dot(q, uRight) * uNdc.x + uNdc.y * k, -dot(q, uUp) * uNdc.z + uNdc.w * k) / k * uPx; }",
+    "void main() {",
+    "  vHow = " + SOLID.toFixed(1) + ";",
+    "  vec4 a = place(aA, aFlags.x, aFlags.z); vec4 b = place(aB, aFlags.x, aFlags.z);",
+    "  vec2 sa = a.xy / a.w; vec2 sb = b.xy / b.w;",
+    "  vec2 dir = (sb - sa) * uPx; float len = length(dir);",
+    "  dir = len > 1e-6 ? dir / len : vec2(1.0, 0.0); vec2 nrm = vec2(-dir.y, dir.x);",
+    "  vec4 at = aEnd.x > 0.5 ? b : a; vec2 s = aEnd.x > 0.5 ? sb : sa;",
+    "  float half_w = 0.5 * aWidth * uPxRatio / (uEye > 0.0 ? at.w : 1.0);",
+    "  vec2 off = nrm * aEnd.y * half_w + dir * (aEnd.x > 0.5 ? half_w : -half_w);",
+    "  gl_Position = vec4((s + off / uPx) * at.w, at.z, at.w);",
+    "  vec3 q = world(aEnd.x > 0.5 ? aB : aA, aFlags.x); vW = q; vH = q.z; vZ = dot(q, uToShip); vSea = aFlags.y;",
+    "  vCol = aCol; vCull = 0.0; vNum = aFlags.w;",
+    "  vec3 wa = world(aA, aFlags.x); vec3 wb = world(aB, aFlags.x); vec3 d = wb - wa; float dl = length(d);",
+    "  d = dl > 1e-6 ? d / dl : vec3(0.0, 0.0, 1.0); vec3 mid = 0.5 * (wa + wb);",
+    "  vec3 tv = uEye > 0.0 ? normalize(uFrom - uEye * uToShip - mid) : uToViewer;",
+    "  vec3 f = tv - d * dot(tv, d); float fl = length(f); f = fl > 1e-4 ? f / fl : tv;",
+    "  vec3 side = cross(d, f); if (dot(onCanvas(mid + side) - onCanvas(mid), nrm) < 0.0) side = -side;",
+    "  vAcross = aEnd.y; vSide = side; vFront = f; vNrm = f; vRad = aRad; }",
+  ].join("\n");
+
   // the look (colour), each figure by its number (ids) and its depth in metres along the view,
   // between the near and far planes, packed in 24 bits and taken before any layer's nudge (depth):
   // the last two for the pilot's measures against the depth checker. With the light experiment on
@@ -995,6 +1072,9 @@
     "precision highp float;",
     "in vec4 vCol; in float vH; in float vZ; in float vSea; in float vCull; flat in float vNum;",
     "in vec3 vNrm; flat in float vHow; in vec3 vW;",
+    "#ifdef ROD",
+    "in float vAcross; in vec3 vSide; in vec3 vFront; flat in float vRad;",
+    "#endif",
     "uniform int uMode; uniform vec2 uDepth; out vec4 outColour;",
     "uniform float uLight; uniform vec3 uSun; uniform vec3 uAmb; uniform vec3 uSunCol; uniform vec3 uLines;",
     "uniform vec3 uToViewer; uniform vec3 uLamps[" + MAX_LAMPS + "]; uniform int uLampN; uniform vec3 uLampCol;",
@@ -1021,12 +1101,16 @@
     "  if (uLight > 0.5) {",
     "    if (vHow > " + (LINE - 0.5).toFixed(1) + ") rgb *= uLines + flash;",
     "    else { vec3 n = normalize(vNrm); vec3 tv = uOrbit > 0.5 ? normalize(uEyeW - vW) : uToViewer;",
-    "      if (vHow > 0.5 && dot(n, tv) < 0.0) n = -n;",
+    "      if (vHow > 0.5 && dot(n, tv) < 0.0) n = -n; vec3 at = vW;",
+    // a spar's round face (V-g22): its normal across its width, the sun's shadow read at its face
+    "#ifdef ROD",
+    "      n = normalize(vAcross * vSide + sqrt(max(1.0 - vAcross * vAcross, 0.0)) * vFront); at = vW + n * vRad;",
+    "#endif",
     "      float s = dot(n, uSun); bool cloth = vHow > " + (CLOTH - 0.5).toFixed(1) + ";",
     "      float lit = cloth && s < 0.0 ? -s * " + TRANSMIT.toFixed(2) + " : max(s, 0.0);",
     // the sun's shadows: the sun on the face, or through a sail from behind, by the share of it
     // that reaches the face past her nearer faces
-    "      if (lit > 0.0) lit *= sunlit(vW, s < 0.0 ? -n : n);",
+    "      if (lit > 0.0) lit *= sunlit(at, s < 0.0 ? -n : n);",
     "      vec3 lamps = vec3(0.0);",
     "      for (int i = 0; i < " + MAX_LAMPS + "; i++) { if (i >= uLampN) break;",
     "        vec3 L = uLamps[i] - vW; float d = length(L); float c = dot(n, L / max(d, 1e-3));",
@@ -1647,6 +1731,7 @@
   var LAYOUT = {
     fill: [["aPos", 3], ["aCol", 4], ["aOut", 3], ["aFlags", 4], ["aNrm", 3], ["aHow", 1]],
     stroke: [["aA", 3], ["aB", 3], ["aEnd", 2], ["aWidth", 1], ["aCol", 4], ["aOut", 3], ["aFlags", 4]],
+    rod: [["aA", 3], ["aB", 3], ["aEnd", 2], ["aWidth", 1], ["aCol", 4], ["aOut", 3], ["aFlags", 4], ["aRad", 1]],
   };
 
   /** A context on `canvas` with its programs, kept on the canvas. */
@@ -1659,6 +1744,10 @@
     // texel for the shaders while there is none
     c.shadowProg = compile(gl, SHADOW_VS, SHADOW_FS, { aPos: gl.getAttribLocation(c.fill, "aPos"), aFlags: gl.getAttribLocation(c.fill, "aFlags") });
     c.noShadow = depthTexture(gl, 1);
+    // the spars as round things (V-g22): their program, and their quads turned to the sun for the
+    // map, drawn by the map's program from a vertex array of the faces' layout
+    c.rod = compile(gl, ROD_VS, FS.replace("#version 300 es", "#version 300 es\n#define ROD"));
+    c.rodShadow = bind(c, c.fill, LAYOUT.fill, null);
     var quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]), gl.STATIC_DRAW);
@@ -1718,7 +1807,7 @@
 
   function bind(c, prog, layout, data) {
     var gl = c.gl;
-    var key = layout === LAYOUT.fill ? "fill" : "stroke";
+    var key = layout === LAYOUT.fill ? "fill" : layout === LAYOUT.rod ? "rod" : "stroke";
     var vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     var buf = gl.createBuffer();
@@ -1749,10 +1838,12 @@
   function uploaded(c, mesh) {
     if (mesh.__parts && mesh.__parts.gl === c.gl) return mesh.__parts;
     var parts = [bind(c, c.fill, LAYOUT.fill, mesh.fill), bind(c, c.stroke, LAYOUT.stroke, mesh.stroke), bind(c, c.stroke, LAYOUT.stroke, mesh.clear)];
+    if (mesh.rods) parts.push(bind(c, c.rod, LAYOUT.rod, mesh.rods)); // the spars as round things (V-g22)
     parts.forEach(function (p) {
       p.gl = c.gl;
     });
     parts.gl = c.gl;
+    parts.rodList = mesh.rodList || [];
     mesh.__parts = parts;
     return parts;
   }
@@ -1920,6 +2011,16 @@
     gl.depthMask(true);
     pass(0);
     pass(1);
+    if (sh && !view.mode) {
+      // the spars as round things (V-g22), each over its own stroke, lit across its width
+      ships.forEach(function (ship) {
+        var p = ship.parts[3];
+        if (!p || !p.count) return;
+        uniforms(c.rod, ship);
+        gl.bindVertexArray(p.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, p.count);
+      });
+    }
     // the flags as cloth, on her and on every ship drawn as herself (their fills sent to the card
     // once a frame: already, where the sun's shadows took them)
     function clothPass(i, prog) {
@@ -2031,6 +2132,14 @@
       gl.bindVertexArray(faces.vao);
       gl.drawArrays(gl.TRIANGLES, 0, faces.count);
     }
+    var rq = rodQuads(ship.parts.rodList, ship.heel, view.light.sun);
+    if (rq.length) {
+      // the spars (V-g22): each a quad of its true width about its axis, turned to the sun
+      gl.bindBuffer(gl.ARRAY_BUFFER, c.rodShadow.buf);
+      gl.bufferData(gl.ARRAY_BUFFER, rq, gl.DYNAMIC_DRAW);
+      gl.bindVertexArray(c.rodShadow.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, rq.length / FILL_FLOATS);
+    }
     if (cl && cl.fill.n) {
       var part = c.clothParts[0];
       gl.bindBuffer(gl.ARRAY_BUFFER, part.buf);
@@ -2045,6 +2154,27 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     c.shadowKey = sh.key;
     return sent;
+  }
+
+  /** The spars' quads for the sun's map (V-g22): each spar (`rodList`) as the sun sees a round
+   *  spar, a quad about its axis its diameter across, square to the sun and to the axis; laid
+   *  heeled, in the faces' layout, its points marked upright so that the map's program takes
+   *  them as they are. */
+  function rodQuads(rodList, heel, sun) {
+    var hc = Math.cos(heel || 0), hs = Math.sin(heel || 0);
+    var out = new Float32Array((rodList || []).length * 6 * FILL_FLOATS), n = 0;
+    (rodList || []).forEach(function (r) {
+      var a = heeled(r.a, hc, hs, r.ua), b = heeled(r.b, hc, hs, r.ub);
+      var w = cross(sub(b, a), sun), wl = Math.sqrt(dot(w, w));
+      if (!(wl > 1e-9)) return;
+      w = scale3(w, r.r / wl);
+      var q = [sub(a, w), [a[0] + w[0], a[1] + w[1], a[2] + w[2]], [b[0] + w[0], b[1] + w[1], b[2] + w[2]], sub(b, w)];
+      [0, 1, 2, 0, 2, 3].forEach(function (k) {
+        out.set([q[k][0], q[k][1], q[k][2], 0, 0, 0, 0, 0, 0, 0, 1, r.sea, 0, r.num, 0, 0, 0, 0], n);
+        n += FILL_FLOATS;
+      });
+    });
+    return out.subarray(0, n);
   }
 
   /** The map's uniforms for a program that reads it (`SHADOWED`), or none where `sh` is null. */

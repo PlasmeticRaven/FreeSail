@@ -3563,3 +3563,128 @@ What follows is judgement, not measured.
    into her shadow.
 4. **The fixed view, `?view=webgl&light=1&shadow=1&facing=90&sun=200,35`:** her beam, the shadows
    on her side and deck.
+
+## 2026-12-06: the masts in the shadows and the backed tint under the press (V-g22)
+
+On `claude/pkg-90-webgl-pilot` alone, never merged. The owner on (d) and the aback trial, seen live
+off Cartagena with every switch on (V-g22): "The shadows don't seem to be showing every part of
+the ship, such as the masts. The sails aback no longer need to be shaded, as they are quite well
+visually shown backed." Two small mends, before (e). Only `client/shipgl.js` was touched.
+
+### 1. The masts in the shadows
+
+**The cause.** Her spars were drawn only as lines a few pixels wide on the screen, with no width in
+the world, so they had nothing to put into the sun's map.
+
+**The mend.** With the shadows on (`&shadow=1` or h, with the light), each spar is a round thing of
+its true width:
+- **Its radius** (`sparRadii`):
+  - A mast, a topmast and the masts above, the bowsprit and the jib boom take the press's rule:
+    an inch across for each yard of the stick's whole run of that class (`SPAR_RADIUS`, 1/72).
+  - **The ship files give no spar's diameter.** The 74's file names her fore topsail yard's
+    diameter in a comment only, not as a field. So every other spar (a yard, a lug or lateen
+    yard, a gaff, a boom, a sprit, the flying jib boom, a studding sail boom) takes three-quarters
+    of an inch for each yard of its own length (`ROD_RADIUS`, 1/96). That is judgement.
+  - What it gives, in metres across: the frigate's main mast 0.63, fore mast 0.49, main topmast
+    0.36, fore yard 0.46, fore topsail yard 0.34, bowsprit 0.31, mizzen boom 0.28; the
+    three-decker's main mast 0.74 and fore yard 0.62; the cutter's mast 0.45 and boom 0.30.
+  - The three-decker's lateen mizzen yard comes out 0.63 across, which is likely too thick for a
+    yard of two spars fished together. The rule does not know that.
+- **It casts** (`rodQuads`): into the map, each spar is a quad about its axis, its diameter
+  across, turned square to the sun and to the axis: the outline a round spar shows the sun.
+  - The quads are made on the CPU only when the map is drawn anew (her mesh, her heel, the sun or
+    the cloth changed). The map's key is as before.
+  - They cast on her sails, her deck and the orbit's sea.
+- **It takes the shadow, lit round across its width** (`ROD_VS` and the `ROD` lines of the
+  fragment shader):
+  - Each spar's stroke is drawn again over itself, the same quad a tenth of a layer nearer
+    (`ROD_NUDGE`, 3 mm).
+  - Each pixel across it is read as a point on the spar's round face: from the side to the
+    viewer's right of its way on the canvas, through the face toward the viewer, to the other
+    side.
+  - The point takes the sun by its slope and by the share of the sun's light the map lets reach
+    it, read at its face (the axis plus its radius along its normal). It takes the sky's light,
+    her lanterns and the guns' flashes as a face does.
+  - Without the shadows, her spars are drawn as before: one stroke, dimmed with the sky.
+- **The drawn width is still the stylesheet's,** a few pixels whatever the range. Its shadow is
+  its true width. Close in, in the orbit, a mast's shadow on the deck is wider than the mast as
+  drawn. Drawing the spars at their true width as seen would be the next step. It was not asked
+  for, and it was not built.
+
+**Seen.**
+- The frigate with her sails furled, from above, the sun at 250°, 55° high: each mast's shadow
+  lies across her deck from its foot to her side and on over the water. The bowsprit, the jib
+  boom and the mizzen boom lay theirs on the water and the deck.
+- With sail set (the aback trial's frigate, sun at 200°, 35°): the yards lay thin shadows across
+  the sails below and before them, and the mizzen mast lays one on the spanker.
+- The masts are darker on the side away from the sun.
+- In the live page (the game's frigate, dusk with sail set) with every switch on (the light, the
+  shadows, the sails held, the cloth, the smoke and the flashes), in the fixed view and the orbit:
+  no errors.
+
+**The rigging, tried and not built.**
+- In a scratch copy, each of her lines (34 on the frigate) was cast the same way, 2 cm in radius:
+  a shroud of about four inches across (judgement).
+- On a map of about 3.3 cm a texel, softened over nine samples 5 cm apart, a line 4 cm across
+  casts a faint grey hairline, broken where it crosses the texels. From above the frigate's deck,
+  in the sun at 55°, they could barely be found. At the view's usual range they were not to be
+  seen.
+- The cost was within the spread between runs: about 2.7 to 3.3 ms a draw, against 1.8 to 3.6
+  without them, the map drawn anew each time.
+- So they add little, and nothing that reads as rigging. They were left out.
+- What would make them tell is a map fine enough to hold a line, about a centimetre a texel
+  close in. That is a map of her rig alone, or the cascades of (d)'s ceiling note.
+
+### 2. The backed tint
+
+- **With the sails held** (`&aback=1` or a), a backed sail takes the plain canvas in the WebGL
+  (`meshOf`: its style read without its `backed` class). Its shape on the mast and its light show
+  it backed.
+- **Without the press,** it keeps its darker tint (`--canvas-backed`), as the shape alone does not
+  show it.
+- **All the backed sails take it, the fore-and-aft ones too:** a jib or a spanker held to windward,
+  whose belly lies to windward and shows it.
+- **Lit, a backed sail turned to the sun is near white,** as a sail drawing in the same sun is: the
+  plain canvas under the full sun. It was darker before only by its tint.
+- **Today's SVG view keeps its tint.** That is the lead's to rule.
+- Seen: the frigate, the brig and the three-decker hove all aback, from the quarter and in the fixed
+  view, lit with and without the shadows, and unlit: only the backed sails changed.
+
+### The cost
+
+In headless Chromium's software WebGL2 (SwiftShader). A lit draw with the shadows, the renderer
+before this mend (old) beside it (new). Each figure is the median of three runs of twelve draws,
+in ms, her mesh kept.
+
+| | Fixed, the map kept | Fixed, the map anew each draw | Orbit, the map kept | Orbit, the map anew |
+|---|---|---|---|---|
+| Three-decker, old | 1.3 | 1.3 | 2.6 | 2.5 |
+| Three-decker, new | 1.4 | 2.0 | 2.5 | 3.5 |
+| Frigate aback, old | 1.1 | 1.0 | 1.7 | 1.8 |
+| Frigate aback, new | 1.0 | 1.2 | 2.4 | 2.7 |
+
+- **With the map kept** (a turn of the view): the spars drawn again cost nothing that the runs'
+  spread lets be seen.
+- **With the map drawn anew:** about 0.2 to 1 ms more, the spars' quads made and sent each time.
+  The map is drawn anew only as she, her heel, the sun or the cloth changes.
+- Her spars: 43 on the frigate and the three-decker, 33 on the brig, 10 on the cutter.
+
+### The fixed view, the model's picture and the tests
+
+- **The fixed view, the switches off,** and lit, by night and in the scene's sketch: every pixel
+  the same, old (1efa7c5) beside new, for the same 60 views. The spars' second drawing is made
+  only with the shadows on.
+- **The model's picture is unchanged.** Its path passes no shadow and no press.
+- **On the working tree:** the server's tests, the map view's and the browser's probe. 69 passed,
+  none failed or skipped. No test was added, skipped, xfailed or loosened.
+
+### Poses, for the coordinating session
+
+1. **The masts across her deck:** `?view=webgl&light=1&shadow=1&orbit=1`, with `&sun=` 55° high
+   and abaft her beam (its azimuth, from north, her heading less about 110°), the game's frigate
+   with her sails furled, the eye lifted high over her beam. Each mast's shadow runs from its
+   foot across the deck and over the side.
+2. **The yards on the sails:** the same with sail set and `&sun=` 35° high, nearly astern, from
+   her quarter: the yards' shadows lie across the sails below them.
+3. **The backed tint:** the frigate hove to, `&aback=1&light=1`, from her quarter; then the key a
+   to see the tint come back with the press off.
