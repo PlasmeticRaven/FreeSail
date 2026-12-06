@@ -2230,3 +2230,142 @@ larboard hand.
    western faces of the hills. Her starboard side is in shade.
 3. **`&sun=330,-12&lanterns=stern` added:** night. The land is a dark silhouette against the sky,
    her stern lantern lit.
+
+## 2026-12-06: the stern's flicker under the light, found and mended at its cause, at 96e9522
+
+On `claude/pkg-90-webgl-pilot` alone, never merged. The order V-g6's first item: "The stern's
+flicker: find its cause and mend it first. ... Mend it at its cause, and say which it was." The
+light at b8522ca stays the baseline under `&light=1`, unchanged.
+
+### Which it was
+
+**The coordinating session's second guess: the transom and a side strip, fighting in depth.** They
+are not near each other in the drawing. The pilot's own triangles put them in one plane.
+
+- **The figure.** Her last strip of the side, on each hand (the three-decker's figures 424 and
+  429), is one outline. It runs from the side under the counter to the sternpost, up the post to
+  the foot of the transom, and out along that foot to the transom's corner. Seen square to her
+  side, which is the strip's own plane (Newell's), the transom's foot is a point: its two ends fall
+  together.
+- **What the pilot did there.** Its ear clip found no ear left, and its last resort fanned the five
+  points left from the transom's upper corner. Three long triangles went across the stern.
+  - One lay in the transom's own plane, over half the transom from its foot to its upper corner,
+    0 to 0.1 mm from the transom's strips and at the same layer.
+  - The depth test chose between the two by rounding, and the choice changed as she rolled.
+- **Why under the light.** The fight was there with the light off, between two near shades of the
+  same brown (0.29 and 0.35), and showed little. The light shades the strip by its own plane and
+  the transom by the transom's, about 82 degrees apart. The fight became dark wedges flickering in
+  a lit transom.
+- **The owner's pose.** From the lee beam itself, the transom is edge-on, and on this machine the
+  fight did not show there. A little aft of the beam (`facing=240`), it does: measured below.
+- **The measures' section saw its trace.** It put "what is left of WebGL's fault" at the stern,
+  "the transom against the side", and laid it to the strip being far from flat. Its flatness was
+  not the cause: the fan was.
+
+### The mend (`client/shipgl.js`, `earClip`)
+
+- **Where the ear clip finds no ear in the outline's own plane,** it now clips the outline in the
+  planes nearest that one where the outline is simple: no two points together, and no two edges
+  crossing. That is how the SVG view fills it, seen from that side.
+  - The planes are the outline's own turned about her three axes, each way: an eighth of a right
+    angle first, then a quarter, then three eighths.
+  - Of the simple ones at the least turn, the triangles of least area are kept: the surface that
+    spans the outline with no fold. A strip and its fellow on the other side choose alike by it.
+- **Only where none is simple** does it fall back, to the shortest cuts in the ship's metres, never
+  to a fan.
+- **Every outline the old clip finished is clipped as before,** triangle for triangle.
+
+### What moves
+
+**Every ship's outlines, old beside new,** from the game's 20 ship files, the boats with them:
+- **241 outlines** the old clip could not finish are clipped anew, 5 to 34 a ship:
+  - 170 strips of the side;
+  - 20 of the bottom, 8 of the wales and 1 of the deck;
+  - 22 outlines, 12 bulkheads and 8 heads.
+- **Their triangles' area falls** from 880.1 m² to 755.6 m² in all. The three-decker's falls from
+  266.9 to 203.4, the hermaphrodite brig's from 26.7 to 14.9.
+- **No triangle's longest edge grows.**
+- **The area grows on 12, by at most 1.14 m²:** the 74's after strips of the side, 41.26 to 42.39
+  on each hand.
+
+**Nothing else moves:** no other figure, no colour, no layer and no light.
+
+### Measured, old beside new
+
+**Live: the figure under each pixel, snapshot to snapshot, with the clock running at 1x.** This is
+the measures' own pass of each figure's number: 20 snapshots 0.4 s apart, at 1400 by 900. The
+count is the pixels traded between a strip of the side and a strip of the transom.
+
+| Ship and view | Old (c3f93d5) | New |
+|---|---|---|
+| three-decker, the game's start, her starboard quarter (`facing=135`), lit | 3,976 | 0 |
+| the same, the light off | 4,231 | 0 |
+| the same, her larboard quarter (225), lit | 3,660 | 0 |
+| three-decker, the owner's pose (`--wind 0,7 --heading 225`), a little aft of the lee beam (240), lit | 455 | 0 |
+| the same, from the lee beam itself (270), lit | 0 | 0 |
+| the cutter, the 74 and the hermaphrodite brig, each at her two quarters (135 and 225), lit | 0 in all six | 0 in all six |
+
+What still changes figure at the stern is a thing moving: the ensign flying, and the edges of the
+quarter galleries as she rolls. No two strips trade there.
+
+**The depth checker,** as the measures' section ran it, old (its own run) beside new. This is
+WebGL's fault at 0.3 m: the mean m² a view where the figure shown is farther than the nearest by
+more than that.
+
+| Pose | Views | Old | New |
+|---|---|---|---|
+| three-decker, working sail | 16 | 0.41 | 0.00 |
+| three-decker, light airs | 16 | 0.40 | 0.00 |
+| 74, working sail and light airs | 16 each | 0.14 | 0.14 |
+| hermaphrodite brig, working sail and light airs | 16 each | 0.02 | 0.08 |
+| tartane, the bouffette | 22 | 0.00 | 0.00 |
+
+- **The three-decker's fault is gone:** it was the transom against the side.
+- **The brig's rises, in the two views from right astern** (0.63 m² in each). Her last strip of the
+  side runs under a counter that stands out over her run.
+  - The new triangles keep the counter's underside level, the surface of least area. So from
+    right astern, her side farther forward shows below the counter.
+  - The checker lays the same outline flat on the screen, and shows the strip itself there. The
+    old fan had closed the stern below the counter with a flat face.
+  - Which is right is the hull's own surface, which the strips' outlines do not carry. The
+    measures' section said it: a real build lays the hull from her stations.
+- **The 74's is the same:** her faults are elsewhere on the side.
+
+### Speed
+
+- **A snapshot, unchanged:** the outlines' triangles are kept from snapshot to snapshot, as before.
+  The mesh built from a fresh skeleton took 13.9 and 13.8 ms old, and 13.3 and 14.9 ms new, in
+  two runs each (the three-decker in the page).
+- **The first draw, or a new ship:** her outlines are clipped afresh once. The outlines the old
+  clip finished cost the same. Those it could not finish are now clipped in up to six planes each.
+  - Over every figure, in Node, two runs each, old then new:
+
+    | Ship | Old | New |
+    |---|---|---|
+    | three-decker | 2.2, 2.8 ms | 3.1, 4.3 ms |
+    | 74 | 7.1, 7.0 ms | 11.9, 11.7 ms |
+    | smack (34 such outlines, the most) | 2.7, 1.6 ms | 10.5, 6.8 ms |
+
+  - This machine was loaded when these were taken, so they hold to a few milliseconds.
+
+### The model's picture
+
+- **With the WebGL view on,** the picture is drawn from the same triangles, so its stern is
+  mended with the view's. A picture is one frame, so the fight showed there as a fixed pattern of
+  wedges, not a flicker.
+- **With the view off (the default),** the picture is the SVG's, unchanged.
+
+### The tests
+
+On 96e9522: the server's tests, the map view's and the browser's probe, which read every file of
+the client and load the page: 69 passed, none failed or skipped. The whole tiers run on the
+combined pilot. No test was added, skipped, xfailed or loosened.
+
+### Poses, for the coordinating session
+
+1. **The owner's own pose, turned a little aft of the lee beam:** the three-decker with
+   `--wind 0,7 --heading 225`, `?view=webgl&facing=240&light=1`, the clock running from 04:20 at
+   1x and faster. Her lee quarter, the transom lit, with no dark wedges coming and going on it.
+2. **The game's default start,** `?view=webgl&facing=135&light=1`: her starboard quarter, where
+   the old fight was strongest.
+3. **The same with the light off:** the transom one even shade.
