@@ -105,7 +105,7 @@
   // so, the view in perspective from EYE metres off (150 unless said); there for the pilot's
   // measures, since the game serves no second ship's drawing.
 
-  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false };
+  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null };
 
   // The light experiment (the pilot's branch only): `&light=1` or the key u, with the WebGL view.
   // The sun by the ship's clock (`ship_time`) at her reckoned latitude, 50° N where the snapshot
@@ -146,6 +146,39 @@
         var k = m ? U.POINTS.indexOf(m[1].trim()) : -1;
         return { at: [i.estimate_m * Math.cos(rel), i.estimate_m * Math.sin(rel)], heading: k >= 0 ? k * U.POINT - snap.ship.heading : rel + Math.PI / 2 };
       });
+  }
+
+  // The coast experiment (the pilot's branch only): `&coast=1` or the key c, with the WebGL view.
+  // A piece of real coast (client/coast-cartagena.json, its licence beside it: Cartagena's
+  // approaches, the chart's own line lifted by open elevation data), laid at its place from her
+  // reckoned position, the snapshot serving the page no other: where the reckoning is out, the
+  // land is drawn out with it. In the scene's perspective and haze. Nothing where no reckoning is
+  // served (on the plane).
+  var COAST_FILE = "/client/coast-cartagena.json";
+
+  function coastOf(snap) {
+    if (!glView.coastData) {
+      if (!glView.coastAsked) {
+        glView.coastAsked = true;
+        fetch(COAST_FILE)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            glView.coastData = d;
+            if (!d) return;
+            // the heights' licence asks its notice wherever they are shown
+            note("The coast's heights: " + d.attribution + ".");
+            drawShip();
+          })
+          .catch(function () {});
+      }
+      return null;
+    }
+    var rk = snap.reckoning;
+    if (!rk || typeof rk.lat_deg !== "number" || typeof rk.lon_deg !== "number") return null;
+    var c = glView.coastOpts || (glView.coastOpts = { data: glView.coastData });
+    c.here = { lat: rk.lat_deg, lon: rk.lon_deg };
+    c.heading = snap.ship.heading;
+    return c;
   }
 
   function hazeOf(snap) {
@@ -195,15 +228,18 @@
     var k = glView.sketch;
     var others = k ? [{ skeleton: skeleton, mesh: mesh, heel: snap.ship.heel, heading: k.turn, at: k.at }] : null;
     var eye = k ? k.eye : 0, haze = 0;
-    if (!k && glView.scene) {
-      others = strangersOf(snap).map(function (o) {
-        return { skeleton: skeleton, mesh: mesh, heel: 0, heading: o.heading, at: o.at };
-      });
+    if (!k && (glView.scene || glView.coast)) {
+      if (glView.scene) {
+        others = strangersOf(snap).map(function (o) {
+          return { skeleton: skeleton, mesh: mesh, heel: 0, heading: o.heading, at: o.at };
+        });
+      }
       eye = SCENE_EYE_M;
       haze = hazeOf(snap);
     }
+    var coast = !k && glView.coast ? coastOf(snap) : null;
     var light = glView.light ? sunVector(snap) : null;
-    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: eye, haze: haze, light: light, lanterns: glView.lanterns });
+    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: eye, haze: haze, light: light, lanterns: glView.lanterns, coast: coast });
     if (!made) {
       if (!glView.said) note("This browser gives no WebGL2; the ship is drawn as before.");
       glView.said = true;
@@ -848,6 +884,7 @@
     glView.sun = sunOf(params.get("sun"));
     glView.lanterns = LANTERN_WORDS[params.get("lanterns")] || null;
     glView.scene = params.get("scene") === "1";
+    glView.coast = params.get("coast") === "1";
     if (params.has("facing")) {
       var f = Number(params.get("facing"));
       if (!isNaN(f)) state.facingOverride = U.rad(f);
@@ -995,10 +1032,11 @@
         drawShip();
         return;
       }
-      if (ev.key === "u" || ev.key === "y" || ev.key === "k") {
-        // the experiments' switches: the light, her lanterns in turn, the scene
+      if (ev.key === "u" || ev.key === "y" || ev.key === "k" || ev.key === "c") {
+        // the experiments' switches: the light, her lanterns in turn, the ships in sight, the coast
         if (ev.key === "u") glView.light = !glView.light;
         else if (ev.key === "k") glView.scene = !glView.scene;
+        else if (ev.key === "c") glView.coast = !glView.coast;
         else glView.lanterns = LANTERN_TURN[(LANTERN_TURN.indexOf(glView.lanterns) + 1) % LANTERN_TURN.length];
         drawShip();
         return;

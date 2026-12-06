@@ -30,6 +30,8 @@
  *   lights what is near it and the sea below.
  * - the scene: other ships (`opts.others`) seen in perspective (`opts.eye`), the sea drawn across
  *   the whole view, and the haze of the air with the distance beyond her (`opts.haze`).
+ * - the coast: a piece of land from a heightmap (`opts.coast`, `coastMeshOf`), laid at its place
+ *   from hers, sunk by the earth's curve.
  */
 (function (root) {
   "use strict";
@@ -53,6 +55,10 @@
   var LANTERN_ABOVE_RAIL_M = 0.9, TOP_LIGHT_ABAFT_M = 1.5, TOP_LIGHT_ABOVE_M = 1.0, NETS_LANTERN_M = 4.0;
   var LAMP_K = 0.9, LAMP_HALF_M = 4.0, MAX_LAMPS = 4;
   var LAMP_COLOUR = [1.0, 0.76, 0.42];
+  // the coast experiment: the land's colour and its line's (judgement), the earth's radius and the
+  // refraction that lifts what lies low on the horizon (the navigator's 0.13 of the curve)
+  var LAND_COLOUR = [0.6, 0.56, 0.44, 1], COAST_LINE = [0.3, 0.29, 0.25, 1];
+  var EARTH_R_M = 6371000, REFRACTION = 0.13, M_PER_DEG = 111120;
 
   function P() {
     return root.Projection;
@@ -454,11 +460,11 @@
   var COMMON = [
     "uniform vec3 uRight; uniform vec3 uToShip; uniform vec3 uToViewer; uniform vec2 uHeel;",
     "uniform vec4 uNdc; uniform vec2 uDepth; uniform float uLayer; uniform vec2 uPx; uniform float uPxRatio;",
-    "uniform vec2 uTurn; uniform vec3 uAt; uniform float uEye;",
+    "uniform vec2 uTurn; uniform vec3 uAt; uniform float uEye; uniform float uCurve;",
     "vec3 heelP(vec3 p, float up) { float c = up > 0.5 ? 1.0 : uHeel.x; float s = up > 0.5 ? 0.0 : uHeel.y;",
     "  return vec3(p.x, p.y * c + p.z * s, -p.y * s + p.z * c); }",
     "vec3 turned(vec3 q) { return vec3(q.x * uTurn.x - q.y * uTurn.y, q.x * uTurn.y + q.y * uTurn.x, q.z); }",
-    "vec3 world(vec3 p, float up) { return turned(heelP(p, up)) + uAt; }",
+    "vec3 world(vec3 p, float up) { vec3 w = turned(heelP(p, up)) + uAt; w.z -= dot(w.xy, w.xy) * uCurve; return w; }",
     "vec4 place(vec3 p, float up, float layer) { vec3 q = world(p, up); float d = dot(q, uToShip);",
     "  float w = uEye > 0.0 ? (d + uEye) / uEye : 1.0;",
     "  float z = (d - uDepth.x) / (uDepth.y - uDepth.x) * 2.0 - 1.0 - layer * uLayer;",
@@ -700,6 +706,7 @@
       gl.uniform2f(gl.getUniformLocation(prog, "uTurn"), Math.cos(ship.turn || 0), Math.sin(ship.turn || 0));
       gl.uniform3f(gl.getUniformLocation(prog, "uAt"), ship.at[0], ship.at[1], ship.at[2]);
       gl.uniform1f(gl.getUniformLocation(prog, "uEye"), view.eye || 0);
+      gl.uniform1f(gl.getUniformLocation(prog, "uCurve"), view.curve || 0);
       gl.uniform4f(gl.getUniformLocation(prog, "uNdc"), ndc[0], ndc[1], -ndc[2], ndc[3]);
       gl.uniform2f(gl.getUniformLocation(prog, "uDepth"), span[0], span[1]);
       gl.uniform1f(gl.getUniformLocation(prog, "uLayer"), (2 * LAYER_M) / (span[1] - span[0]));
@@ -834,6 +841,68 @@
    *  the sky's colour for the SVG behind (`sky`, CSS). All by the sun's height: full day from 3°,
    *  the sun's own light from the horizon, warmer below 25°, the sky warmer below 15° and the sea
    *  taking its colour, the sky's light gone at 7° below (past civil twilight's end; no moon). */
+  // -- the coast experiment -----------------------------------------------------------------
+
+  /** A heightmap (`data`: `box` in degrees, `step_deg`, `rows` by `cols` of `heights` in metres,
+   *  south row first, -1 the sea; `coast`, the chart's lines as [lat, lon]) as a mesh laid in
+   *  metres north (x) and east (y) of the box's middle (`origin`): every cell with land at a
+   *  corner, its sea corners at the water, each point's normal across its neighbours; and the
+   *  chart's line at the water. Every point floats upright, the land heeling with no ship. */
+  function coastMeshOf(data) {
+    var fill = new Grow(FILL_FLOATS), stroke = new Grow(STROKE_FLOATS), clear = new Grow(STROKE_FLOATS);
+    var b = data.box, step = data.step_deg, R = data.rows, C = data.cols, H = data.heights;
+    var origin = { lat: (b.south + b.north) / 2, lon: (b.west + b.east) / 2 };
+    var kx = M_PER_DEG * Math.cos((origin.lat * Math.PI) / 180);
+    function at(lat, lon, z) {
+      return [(lat - origin.lat) * M_PER_DEG, (lon - origin.lon) * kx, z];
+    }
+    function h(r, c) {
+      r = Math.max(0, Math.min(R - 1, r));
+      c = Math.max(0, Math.min(C - 1, c));
+      return Math.max(H[r * C + c], 0);
+    }
+    var dn = step * M_PER_DEG, de = step * kx;
+    function vertex(r, c) {
+      var n = [-(h(r + 1, c) - h(r - 1, c)) / (2 * dn), -(h(r, c + 1) - h(r, c - 1)) / (2 * de), 1];
+      var p = at(b.south + r * step, b.west + c * step, h(r, c));
+      return p.concat(LAND_COLOUR, [0, 0, 0], [2, 0, 0, 0], n, [SOLID]);
+    }
+    var top = 0;
+    for (var r = 0; r + 1 < R; r++) {
+      for (var c = 0; c + 1 < C; c++) {
+        if (H[r * C + c] < 0 && H[r * C + c + 1] < 0 && H[(r + 1) * C + c] < 0 && H[(r + 1) * C + c + 1] < 0) continue;
+        var a = vertex(r, c), bb = vertex(r, c + 1), cc = vertex(r + 1, c + 1), d = vertex(r + 1, c);
+        fill.push(a); fill.push(bb); fill.push(cc);
+        fill.push(a); fill.push(cc); fill.push(d);
+        top = Math.max(top, a[2], bb[2], cc[2], d[2]);
+      }
+    }
+    (data.coast || []).forEach(function (line) {
+      for (var i = 0; i + 1 < line.length; i++) {
+        var p = at(line[i][0], line[i][1], 0.5), q = at(line[i + 1][0], line[i + 1][1], 0.5);
+        [[0, -1], [0, 1], [1, 1], [0, -1], [1, 1], [1, -1]].forEach(function (k) {
+          stroke.push(p.concat(q, k, [1], COAST_LINE, [0, 0, 0], [2, 0, 0, 0]));
+        });
+      }
+    });
+    var frame = [];
+    [b.south, b.north].forEach(function (lat) {
+      [b.west, b.east].forEach(function (lon) {
+        frame.push(at(lat, lon, 0), at(lat, lon, top));
+      });
+    });
+    return { fill: fill, stroke: stroke, clear: clear, names: [], origin: origin, frame: frame, top: top };
+  }
+
+  /** The coast's place in her own axes from her place (`here`, {lat, lon}) and heading (radians
+   *  from north to the east): its turn and the box's middle in metres ahead and to starboard. */
+  function coastPlace(mesh, here, heading) {
+    var kx = M_PER_DEG * Math.cos((here.lat * Math.PI) / 180);
+    var n = (mesh.origin.lat - here.lat) * M_PER_DEG, e = (mesh.origin.lon - here.lon) * kx;
+    var ch = Math.cos(heading), sh = Math.sin(heading);
+    return { turn: -heading, at: [n * ch + e * sh, -n * sh + e * ch, 0] };
+  }
+
   /** Her lanterns' places, in her own metres, for `which` (the game's words for her lights: "stern
    *  lantern", "top lights", "a lantern at her nets"; anything else none), from the skeleton as
    *  drawn: the transom's top (else the hull's highest point at her stern) for the stern lantern,
@@ -939,7 +1008,11 @@
    *
    *  The scene experiment: with `opts.eye` the sea is drawn across the whole view; `opts.haze`, the
    *  metres in which the air takes 63% of a thing's colour toward the sky's, hazes what lies
-   *  beyond her middle. */
+   *  beyond her middle.
+   *
+   *  The coast experiment: `opts.coast` ({data, here: {lat, lon}, heading}: a heightmap, her place
+   *  and her heading) lays the land at its place from hers, every point sunk by the earth's curve
+   *  less the refraction; its mesh is kept on `opts.coast.mesh`. */
   function render(canvas, skeleton, facing, heel, opts) {
     opts = opts || {};
     var t0 = now();
@@ -958,6 +1031,8 @@
     var others = (opts.others || []).map(function (o) {
       return (o.mesh = o.mesh || meshOf(o.skeleton, opts));
     });
+    var cm = opts.coast && opts.coast.here ? (opts.coast.mesh = opts.coast.mesh || coastMeshOf(opts.coast.data)) : null;
+    if (cm) others.push(cm);
     (c.others || []).forEach(function (m) {
       if (others.indexOf(m) < 0 && m !== mesh) {
         release(m.__parts);
@@ -972,6 +1047,15 @@
       near = Math.min(near, sp[0] - 1);
       far = Math.max(far, sp[1] + 1);
     });
+    var curve = 0;
+    if (cm) {
+      var place = coastPlace(cm, opts.coast.here, opts.coast.heading || 0);
+      ships.push({ parts: uploaded(c, cm), heel: 0, turn: place.turn, at: place.at });
+      var csp = spanOf({ frame: cm.frame }, facing, 0, place.turn, place.at);
+      near = Math.min(near, csp[0] - 1);
+      far = Math.max(far, csp[1] + 1);
+      curve = (1 - REFRACTION) / (2 * EARTH_R_M);
+    }
     if (opts.eye) near = Math.max(near, 1 - opts.eye);
     var t2 = now();
     var box = viewBox(bv.bounds);
@@ -980,7 +1064,7 @@
     var plain = function (cls, dflt) { return (styleOf("rect", cls).fill || dflt).slice(0, 3); };
     var sea = opts.mode ? null : light ? { colour: light.sea, glint: light.glint } : opts.eye ? { colour: plain("sea", [0.3, 0.45, 0.55]), glint: [0, 0, 0] } : null;
     var haze = opts.haze && !opts.mode ? { colour: light ? light.skyRgb : plain("sky", [0.85, 0.9, 0.95]), metres: opts.haze } : null;
-    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze });
+    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve });
     if (opts.finish) c.gl.finish();
     var t3 = now();
     return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, light: light, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2 } };
@@ -1008,5 +1092,6 @@
     sunAt: sunAt,
     lightOf: lightOf,
     lanternsOf: lanternsOf,
+    coastMeshOf: coastMeshOf,
   };
 })(window);

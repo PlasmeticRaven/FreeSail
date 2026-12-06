@@ -1,0 +1,53 @@
+Cartagena approaches heightmap: licence, attribution and sources
+
+LICENCE
+Licence for the use of the Copernicus WorldDEM-30 (Copernicus DEM instance COP-DEM-GLO-30-F, Global 30m Full, Free and Open).
+Granted for the Copernicus programme of the European Union by the European Space Agency;
+the data's provider is Airbus Defence and Space GmbH, Germany. Using the data means
+accepting the licence (its Article 1).
+
+ATTRIBUTION (the notice the licence requires where the data have been adapted or
+modified, as these heights have been)
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
+
+LIABILITY SENTENCE (the licence requires it in any licence or legal notice under which
+the data, modified or not, are distributed or communicated to the public)
+"The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30".
+
+WHAT THE LICENCE ALLOWS
+Free of charge, worldwide, without limit in time, non-exclusive: reproduction;
+distribution; communication to the general public; and adaptation, modification and
+combination with other data and information. A derived heightmap like this one, made
+from the data and combined with the game's chart, may therefore be made and distributed
+with the game.
+
+WHAT IT REQUIRES OF A DERIVED PRODUCT LIKE THIS ONE
+- Show the attribution above wherever the heights are distributed or shown to the public.
+- Put the liability sentence above into the licence or legal notice the heights are
+  distributed under, so that later users understand that no body in charge of the
+  Copernicus programme is liable for them.
+- Do not suggest that the work is endorsed by the provider, the licensor or any body in
+  charge of the Copernicus programme.
+- Anyone given the right to redistribute the heights must be bound by the same terms.
+- The data come as they are, with no warranty; the user bears the risk of using them.
+- The provider keeps its intellectual property rights; the licence gives no right to
+  its trade marks or logos beyond naming the Copernicus WorldDEM-30 in these terms.
+- A breach lets the licensor end the licence, and all rights under it with it.
+
+SOURCE TILES
+Copernicus DEM GLO-30 Public (the Copernicus WorldDEM-30, 1 arc-second digital surface
+model, 2021 release, heights in metres above the EGM2008 geoid), cloud-optimised GeoTIFFs
+from the Copernicus DEM open-data bucket listed in the AWS Registry of Open Data:
+- Copernicus_DSM_COG_10_N37_00_W002_00_DEM: 27,713,326 bytes, 3600 by 3600 pixels (32-bit floats)
+- Copernicus_DSM_COG_10_N37_00_W001_00_DEM: 5,020,532 bytes, 3600 by 3600 pixels (32-bit floats)
+The licence was read in the provider's document "Copernicus Contributing Mission Data
+Access Licence between ESA and Copernicus User" (issue date 21 February 2025), in its
+section "Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free &
+Open", which the Copernicus Data Space Ecosystem's page for the Copernicus DEM links to,
+and to which the open-data registry's entry for the dataset points.
+
+THE GAME'S OWN DATA IN THIS FILE
+The land mask and the coast lines come from the game's chart (region mediterranean-west),
+which its manifest records as made from the EMODnet Bathymetry DTM 2024 (Creative Commons
+Attribution 4.0) with the GEBCO 2025 Grid (public domain) under it; their attribution is
+the chart's own, in its manifest.
