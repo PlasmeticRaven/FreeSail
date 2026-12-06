@@ -3116,3 +3116,254 @@ rounds. Two seconds of the page's time:
 1. Hold the clock: the flags stop where they are.
 2. Let it go at 1x: they flutter as before.
 3. At 10x: they flutter faster, at twice the pace of 1x.
+
+## 2026-12-06: square sails aback held by her masts, at 109547f
+
+On `claude/pkg-90-webgl-pilot` alone, never merged. The owner, through the coordinating session
+(V-g19): "...when aback, let's try, rather than having them flip through the mast, press against
+it as the lateens on the wrong side do the mast." Behind its own switch, with the WebGL view on:
+`&aback=1`, or the key a, which was free. Off by default. Her mesh is made anew when it is turned.
+The SVG view is not touched.
+
+### The cause
+
+- **The belly's direction:** the projection turns a backed sail's belly aft, and a square sail's
+  yard hangs before its mast. So the belly carries the cloth through the mast: the course through
+  the lower mast, the topsail through the topmast and the lower masthead, and so on up.
+- **Nothing in the drawing knows the mast is there.** The belly is laid over the corners' surface
+  whatever stands in its way.
+- **The cause proper is projection.js's belly,** for both views. The pilot may not edit
+  projection.js further (its three lines are used), so the trial is laid in `shipgl.js` over the
+  skeleton, on the sail's Coons grid. A real build would move it into the projection's belly, so
+  that the SVG view and the WebGL view hold the cloth alike.
+
+### The mend (`pressed`, in shipgl.js)
+
+1. **Which masts hold:** her masts, her bowsprit and her jib boom, each piece of each stick.
+   - **Each one's radius:** an inch across for each yard of its stick's whole run (r = run / 72),
+     the old rule of thumb. Judgement.
+   - **Yards, gaffs, booms and studding-sail booms hold nothing.** Tried, a yard meeting a
+     studding sail's inner clew pulled the drawing studding sail by up to 1.48 m (the 74 under
+     all sail and her studding sails).
+2. **When a mast holds a sail:** where the belly has carried the cloth across it.
+   - **Either:** its axis passes through the drawn cloth more than its radius inside the sail's
+     outline.
+   - **Or:** it stands in the belly's pocket. A point of the belly, two cells or more from the
+     sail's corners, passes within the mast's radius of its axis, where the axis lies 0.05 m or more
+     before the corners' surface (ABACK_CLEAR). This is the lower mast rising into a topsail's
+     belly through its open foot, which the first test alone missed.
+   - **It must lie along the sail,** within 30 degrees of the corners' surface (ABACK_ALONG). A
+     mast standing more steeply through that surface is where the rig is laid, not where the belly
+     carries the cloth, and is left. None of the 22 poses below has one.
+   - **The mast a sail is laced or made fast to** lies at its edges and in its corners' surface,
+     within a hundredth of a metre, and holds nothing.
+3. **A column of the cloth is run down the mast's place first.**
+   - With a yard braced round, its slings before the mast, the mast's place falls off the middle
+     column, between two columns of points. The hove-to frigate's main topsail, braced 66 degrees
+     from square, has it 0.53 m off the middle, where the columns are 1.85 m apart. No point lay on
+     it to be held, and the mast passed through the cell between them.
+   - So the column nearest the mast's place is drawn anew at it, row by row, moved at most 0.45 of a
+     cell (ABACK_SHIFT).
+   - A yard square has a column on it already, and nothing is moved.
+4. **The cloth is held on the side of the mast its head lies,** its yard's side, in the sail's own
+   frame (the corners' surface's normal, turned to that side).
+   - At each point, the cloth may lie no nearer the mast's axis, level with the point, than its
+     radius.
+   - Beside the mast, it may fall behind that by half its distance across the sail from the mast,
+     past the radius (ABACK_DRAPE, 0.5).
+   - Cloth behind that is brought forward to it along the normal. The rest of the belly is as it
+     was, and the head stays on its yard.
+   - So the cloth lies flat against the mast's face down the sail's middle, and the leeches and the
+     foot still belly aft where the mast does not hold them.
+   - Where her mast rakes before a plumb course's clews, the cloth lies against the mast's face
+     before the corners.
+5. **Cloth so pressed may meet another mast:** the lower masthead below a topsail's topmast, drawn
+   on the same axis with a larger radius. Up to three times (ABACK_PASSES), the masts the pressed
+   cloth now crosses hold it too.
+
+All the constants are judgement, set by the crossings measured below and by looking from her beam
+and quarters.
+
+**What it does not hold:**
+- **Her tops, crosstrees and caps:** the skeleton draws none, so the cloth is held by the mast
+  alone, not by the top.
+- **The yard's slings** hold through the head, which stays on its yard.
+
+### Each sail that can be backed: does it pass through a spar today?
+
+Measured on 13 rigs, each with every bent sail set and backed, the wind 20 degrees on her
+starboard bow and her yards square. Also on 9 more poses:
+- the 74, the three-decker and the hermaphrodite under all sail and studding sails, the wind on
+  her quarter ("light"), and under working sail, the wind 60 degrees on her bow ("working");
+- the tartane with her bouffette;
+- the game's frigate hove to and drawing. With
+the press off ("today"), the depth is how far inside the sail's outline a spar's axis crosses
+it.
+
+| The sail | Through a spar today? | With the press |
+|---|---|---|
+| **Square sails aback,** every square rig: frigate, three-decker, 64, corvette, brig, hermaphrodite, both schooners' topsails, cutter, smack, bilander, the tartane's main topsail | **Yes, through their own masts:** 103 crossings, 0.44 to 3.81 m inside | None |
+| **Square sails drawing with the wind before the beam,** yards square (the working poses, not flagged backed) | **Yes, the same way:** their belly is laid aft, 0.6 to 2.4 m inside | None |
+| **A course hung plumb under a mast raked before its clews,** drawing (the hermaphrodite's fore course, the wind on her quarter) | **Yes,** 0.77 m | None: the cloth lies against the mast's face before the corners |
+| **Square topsails over a gaff:** the brig's main topsail, the schooners' and the hermaphrodite's fore topsails, the frigate's and corvette's mizzen topsails, the cutter's and smack's square sails | **Yes, through the gaff,** 0.5 to 3.3 m | None: held before the mast, the cloth clears the gaff's jaws |
+| **The mizzen topsail over a lateen yard** (the three-decker, the 74 working) | **Yes,** 0.41 and 0.76 m | None |
+| **The three-decker's sprit topsail,** lying along her bowsprit and jib boom at 33 degrees from level | **Yes,** 2.80 and 3.81 m | None: held under them |
+| **Gaff sails** (spankers, schooners' and cutters' mainsails) | **No.** They meet their mast and gaff only at their luff and head | Unmoved |
+| **Staysails and jibs** | **No.** They meet the bowsprit, jib boom or mast only at their tack | Unmoved |
+| **Gaff topsails** | **No.** | Unmoved |
+| **Lugs and settees** (the lugger, the bilander's settee) | **No crossing at all** | Unmoved |
+| **Lateens,** the 74's, 64's and three-decker's mizzen courses, the tartane's lateen and bouffette held aback (A1d) | **No.** They meet the mast and yard only at their edges: the projection already lays a lateen on the wrong side against its mast | Unmoved |
+| **Studding sails** | **No deeper than a boom's own radius** | Unmoved |
+
+**The crossings, the press off beside on.** "Deep" is more than the spar's own radius inside the
+sail's outline. Spars other than masts are given a radius of their own length / 72 for this count.
+
+| | Masts, off | Masts, on | Other spars, off | Other spars, on |
+|---|---|---|---|---|
+| The 13 rigs aback | 79 | 0 | 17 | 8 |
+| The 74, the three-decker and the hermaphrodite, light and working; the tartane's bouffette | 21 | 0 | 5 | 4 |
+| The game's frigate, hove to and drawing | 3 | 0 | 5 | 8 |
+| All 22 poses | 103 | 0 | 27 | 20 |
+
+**The deepest mast crossing today, by rig:**
+
+| Rig | Depth, m |
+|---|---|
+| The three-decker | 3.81: her sprit topsail, by the jib boom |
+| The 64 | 2.41: her mizzen topsail |
+| The frigate | 1.62: her mizzen royal |
+| The corvette | 1.19 |
+| The brig | 1.02 |
+| The hermaphrodite | 0.88 |
+| The schooners | 0.80 |
+| The tartane's main topsail | 0.73 |
+| The bilander | 0.67 |
+| The cutter | 0.66 |
+| The smack | 0.46 |
+
+All are 0 with the press.
+
+### The 20 crossings left, none of them a mast's, and their causes
+
+1. **The topsails' and topgallants' clews at their studding-sail booms:** the frigate, the brig and
+   the 64, 0.09 to 0.21 m inside. That is a boom's radius or a little more, and the same off and
+   on. The booms run out at the yard arms through the clews: the rig's placement.
+2. **The hermaphrodite working, her fore gaff sail by her lower studding-sail booms:** 1.46 m, the
+   same off and on. The booms lie across the gaff sail's foot.
+3. **The game's frigate hove to: other masts' yards in braced sails.** The same off and on.
+   - Her fore topsail by her main yard: 1.61 m.
+   - Her main course by her fore yard: 1.45 m.
+   - Her main course by her crossjack yard: 1.47 m.
+   - Her spanker by her crossjack yard: 0.41 m.
+
+   She serves her yards braced 59 to 68 degrees from square. At that, the yards' length reaches
+   across the space between her masts.
+4. **New with the press, at a topsail's foot, where it is held at the lower masthead:** two
+   placements in projection.js, both inside the lower mast's radius.
+   - **The 74 working: her main topsail by her run-in topmast studding-sail booms,** 1.04 m, at the
+     foot's middle.
+     - The booms are drawn run in at the topsail yard's x, 0.45 m abaft the lower yard. That is
+       0.26 m before the mast's axis, inside its 0.32 m radius, and they span across the mast.
+   - **The game's frigate hove to:**
+     - her main topsail by her main yard, 0.81 m;
+     - the same sail by her two run-in topmast studding-sail booms, 0.79 and 0.80 m;
+     - her main topgallant by a topgallant studding-sail boom, 0.38 m.
+
+     All are at the foot's middle.
+     - **The main yard** is braced 64 degrees about its slings, 0.6 m before the mast, so its axis
+       passes 0.25 m from the lower mast's axis, inside the mast's 0.32 m radius.
+     - **The run-in booms** are drawn from the mast's axis itself, at the lower yard's height.
+   - **What happens:** the press brings the topsail's foot to the masthead's face, where the
+     projection has drawn the yard and the booms.
+   - Without the press, the mast passed through the cloth there instead. Before the column was run
+     down the mast's place, her main topsail crossed her main topmast by 0.98 m and her topgallant
+     crossed its mast by 0.51 m.
+
+### The frigate aback, from her beam and her quarters
+
+**The game's own frigate,** experiment (b)'s by-day scenario.
+- The order `brace the main yards aback` at 10x, then the clock held after 12 s of the page's
+  time.
+- At tick 692 she lies with her main course, topsail and topgallant backed, the apparent wind 55
+  degrees on her starboard bow.
+- She serves her main yards braced 64 to 68 degrees from square, her fore and mizzen 59.
+- **The game refuses `brace all the yards aback`:** it does not understand "all".
+- **`brace the fore yards aback` and `brace the mizzen yards aback` after it** let her pay off to
+  87 degrees, with nothing backed. That pose was measured too, and the press moves nothing in it.
+
+**The fixed view, 960 by 600:** the pixels each figure shows (its figure number drawn as its
+colour), the press off beside on.
+
+| Facing | Her main mast, px | Her fore and mizzen masts, px | Her backed sails, px |
+|---|---|---|---|
+| 90, her starboard beam (windward) | 1033 → 213 | 902, 806 unchanged | 50402 → 51302 |
+| 135, her starboard quarter | 1029 → 184 | 967, 817 unchanged | 19189 → 20206 |
+| 225, her larboard quarter | 155 → 979 | 178, 103 unchanged | 55973 → 55084 |
+| 270, her larboard beam (leeward) | 233 → 1079 | 149, 76 unchanged | 48575 → 47581 |
+
+- **Today the belly carries her main sails through her main mast.** So the mast shows from
+  windward, where the cloth should hide it, and is hidden from leeward, where it stands before
+  the cloth.
+- **With the press, it is the other way.**
+  - From windward the backed cloth hides her main mast: the mast stands behind it.
+  - From leeward her main mast stands before the cloth all the way up.
+- **The backed sails' area changes by 2 to 5%.** The cloth is held, not cut away.
+- **Seen from her beam, her quarters, astern and her bow,** the cloth lies flat down the mast's
+  face, and the leeches still belly aft beside it.
+  - From windward, faint dashes of her topgallant mast still show through near the topgallant's
+    head. The spars' strokes are drawn 0.03 m nearer than their axes, and the topgallant mast's
+    radius is 0.08 m.
+
+### The cost
+
+To make her mesh, the press off beside on: the median of 41 builds each, alternated, two runs,
+in ms.
+
+| Pose | Off | On |
+|---|---|---|
+| The frigate, all aback | 11.8, 9.4 | 12.8, 10.4 |
+| The three-decker, all aback | 16.4, 11.1 | 18.1, 11.9 |
+| The game's frigate hove to | 8.2, 7.4 | 8.5, 7.9 |
+| The 74, light, nothing held | 16.0, 23.7 | 16.6, 24.9 |
+| The cutter, all aback | 3.6, 4.6 | 4.1, 4.8 |
+
+- **The press costs 0.2 to 1.7 ms a build.** The mesh is made once a snapshot, and when the
+  switch is turned, not each frame.
+- **The outline's floats are the same count off and on** in every pose.
+- **A draw is unchanged:** her mesh has the same number of vertices off and on. That is from the
+  code; the frames were not timed.
+
+### The fixed view, the model's picture and the tests
+
+- **The fixed view, the switches off:** every pixel the same, old (1efa7c5) beside new, for the
+  same 60 views.
+- **The model's picture is unchanged.** Its path passes no press.
+- **On 109547f:** the server's tests, the map view's and the browser's probe. 69 passed, none failed
+  or skipped. No test was added, skipped, xfailed or loosened.
+
+### For a real build
+
+- **Move the hold into projection.js's belly,** for both views, and keep a column of the sail on
+  the mast's place.
+- **Two placements in projection.js meet the pressed cloth at a topsail's foot,** and would want
+  looking at:
+  - a lower yard braced round its slings swings inside its mast's radius;
+  - the run-in studding-sail booms are drawn across or from the mast's axis.
+- **Tops, crosstrees and caps would hold the cloth too,** once drawn.
+
+### Poses, for the coordinating session
+
+1. **The live game hove to.**
+   - The scenario: experiment (b)'s by day, the dusk guns with `set plain sail` first in its
+     orders, in scratch.
+   - At 10x give `brace the main yards aback`, and hold the clock when her main yards have come
+     round, about 12 s of the page's time.
+   - The view: **`?view=webgl&aback=1&light=1&orbit=1&facing=225&sun=200,35`,** from her larboard
+     quarter, the eye lifted a little.
+   - Her main mast stands before her backed main course, topsail and topgallant all the way up.
+     The cloth lies flat against it down their middles, their leeches bellied aft beside it.
+   - The key a gives today's drawing: the mast lost in the cloth in patches.
+2. **The same, `&facing=90`, her windward beam:** the backed cloth before her main mast, which
+   today shows through it.
+3. **The fixed view, `?view=webgl&aback=1&light=1&facing=135&sun=200,35`,** her starboard
+   quarter, the key a to compare.
