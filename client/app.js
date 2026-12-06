@@ -107,7 +107,7 @@
   // so, the view in perspective from EYE metres off (150 unless said); there for the pilot's
   // measures, since the game serves no second ship's drawing.
 
-  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null, orbit: false, cam: null, orbitSaid: false, orbitWorld: false, flash: false, smoke: false };
+  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, sketch: null, light: false, sun: null, lanterns: null, scene: false, coast: false, coastData: null, coastAsked: false, coastOpts: null, orbit: false, cam: null, orbitSaid: false, orbitWorld: false, flash: false, smoke: false, cloth: false, meshCloth: false, clothRaf: null };
 
   // The orbit (the pilot's branch only): `&orbit=1` or the key O (shift and o: o alone is the
   // chart's ring), with the WebGL view. A free eye in perspective about her: a drag turns it
@@ -297,10 +297,10 @@
     if (canvas.width !== cw) canvas.width = cw;
     if (canvas.height !== ch) canvas.height = ch;
     var t0 = root.performance.now();
-    var same = !outs && glView.snap === snap && glView.skeleton;
+    var same = !outs && glView.snap === snap && glView.skeleton && glView.meshCloth === glView.cloth;
     var skeleton = same ? glView.skeleton : P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
     var t1 = root.performance.now();
-    var mesh = same ? glView.mesh : root.ShipGL.meshOf(skeleton);
+    var mesh = same ? glView.mesh : root.ShipGL.meshOf(skeleton, { noFlags: glView.cloth });
     var t2 = root.performance.now();
     var k = glView.sketch;
     var others = k ? [{ skeleton: skeleton, mesh: mesh, heel: snap.ship.heel, heading: k.turn, at: k.at }] : null;
@@ -321,7 +321,7 @@
       eye = 0;
       haze = hazeOf(snap);
     }
-    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: eye, haze: haze, light: light, lanterns: glView.lanterns, coast: coast, orbit: orbit, wind: snap.wind ? snap.wind.mean_speed : 0, flashes: glView.flash ? flashesOf(snap) : null, smoke: glView.smoke ? smokeIn(snap) : null });
+    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, others: others, eye: eye, haze: haze, light: light, lanterns: glView.lanterns, coast: coast, orbit: orbit, wind: snap.wind ? snap.wind.mean_speed : 0, flashes: glView.flash ? flashesOf(snap) : null, smoke: glView.smoke ? smokeIn(snap) : null, cloth: glView.cloth ? clothIn(snap) : null });
     if (!made) {
       if (!glView.said) note("This browser gives no WebGL2; the ship is drawn as before.");
       glView.said = true;
@@ -331,6 +331,7 @@
     glView.snap = outs ? null : snap;
     glView.skeleton = outs ? null : skeleton;
     glView.mesh = outs ? null : made.mesh;
+    glView.meshCloth = glView.cloth;
     root.ShipView.render(svg, { figures: [], bounds: made.bounds }, info);
     svg.style.background = made.light ? made.light.sky : "";
     var skyRect = svg.querySelector(".sky");
@@ -403,6 +404,31 @@
     return { rounds: rounds, t: t, drift: drift };
   }
 
+  // The flags as cloth (the pilot's branch only): `&cloth=1` or the key b, with the WebGL view.
+  // Each flag she shows (her colours, her signals' hoists, her flags while she is dressed) at
+  // its served place and size, as cloth in the served apparent wind (`ShipGL.render`'s `cloth`),
+  // in place of the flat flag; the WebGL drawn every frame while it is on, on the page's own
+  // clock, whatever the game's.
+
+  function clothIn(snap) {
+    var wind = snap.wind || {};
+    return { t: performance.now() / 1000, angle: wind.apparent_angle || 0, speed: wind.apparent_speed || 0 };
+  }
+
+  /** A frame of the cloth, while it is on and nothing of the action is drawing her. */
+  function clothFrame() {
+    glView.clothRaf = null;
+    if (!glView.on || !glView.cloth) return;
+    if (state.action.raf === null) drawShip();
+    glView.clothRaf = requestAnimationFrame(clothFrame);
+  }
+
+  function startCloth() {
+    if (glView.clothRaf === null && glView.on && glView.cloth && typeof requestAnimationFrame === "function") {
+      glView.clothRaf = requestAnimationFrame(clothFrame);
+    }
+  }
+
   /** What the new snapshot says happened since the last: the rounds fired, stamped with its
    *  tick, and the guns run out; what has burnt out is let go. */
   function noteAction(prev, snap) {
@@ -451,7 +477,8 @@
     var smoking = smoky && e.figures.some(function (f) {
       return f.cls === "plume";
     });
-    if (moving || A.wasMoving || flashing || A.wasFlashing || smoking || A.wasSmoking) drawShip(moving ? e.moving : null);
+    var clothing = glView.on && glView.cloth;
+    if (moving || A.wasMoving || flashing || A.wasFlashing || smoking || A.wasSmoking || clothing) drawShip(moving ? e.moving : null);
     A.wasMoving = moving;
     A.wasFlashing = flashing;
     A.wasSmoking = smoking;
@@ -1090,6 +1117,7 @@
     glView.orbitWorld = params.get("orbit") === "world";
     glView.flash = params.get("flash") === "1";
     glView.smoke = params.get("smoke") === "1";
+    glView.cloth = params.get("cloth") === "1";
     if (params.has("facing")) {
       var f = Number(params.get("facing"));
       if (!isNaN(f)) state.facingOverride = U.rad(f);
@@ -1235,6 +1263,7 @@
       if (ev.key === "g") {
         glView.on = !glView.on; // the WebGL pilot's switch
         drawShip();
+        startCloth();
         return;
       }
       if (ev.key === "w") {
@@ -1243,18 +1272,20 @@
         if (glView.on && glView.orbit) note(glView.orbitWorld ? "The orbit holds its bearing to the world: she turns under it." : "The orbit turns with her again.");
         return;
       }
-      if (ev.key === "u" || ev.key === "y" || ev.key === "k" || ev.key === "c" || ev.key === "O" || ev.key === "f" || ev.key === "s") {
+      if (ev.key === "u" || ev.key === "y" || ev.key === "k" || ev.key === "c" || ev.key === "O" || ev.key === "f" || ev.key === "s" || ev.key === "b") {
         // the experiments' switches: the light, her lanterns in turn, the ships in sight, the
         // coast, the orbit (O, shift and o: o alone is the chart's ring), the flashes' lights,
-        // the smoke's puffs
+        // the smoke's puffs, the flags as cloth
         if (ev.key === "u") glView.light = !glView.light;
         else if (ev.key === "f") glView.flash = !glView.flash;
         else if (ev.key === "s") glView.smoke = !glView.smoke;
+        else if (ev.key === "b") glView.cloth = !glView.cloth;
         else if (ev.key === "O") glView.orbit = !glView.orbit;
         else if (ev.key === "k") glView.scene = !glView.scene;
         else if (ev.key === "c") glView.coast = !glView.coast;
         else glView.lanterns = LANTERN_TURN[(LANTERN_TURN.indexOf(glView.lanterns) + 1) % LANTERN_TURN.length];
         drawShip();
+        startCloth();
         return;
       }
       var current = state.facingOverride !== null ? state.facingOverride : state.snapshot ? P.leewardFacing(state.snapshot.ship.tack) : Math.PI / 2;
@@ -1269,6 +1300,7 @@
       if (state.snapshot) seaMap.draw(state.snapshot);
     });
     orbitControls();
+    startCloth();
 
     input.focus();
     connect();

@@ -40,6 +40,9 @@
  *   cloud of puffs let go along the barrel, rising, growing, taking up the apparent wind and
  *   thinning, lit by the sun, her lanterns and the flashes; drawn after her solid parts, the
  *   farthest first, read against the depth and written to none.
+ * - the flags as cloth (`opts.cloth`: {t, angle, speed}, `clothOf`): each flag a grid of
+ *   particles held at its luff, moved in the apparent wind by position-based dynamics, its own
+ *   parts and outlines laid on it each frame; the flags' figures left out of her mesh.
  */
 (function (root) {
   "use strict";
@@ -83,6 +86,20 @@
   var SMOKE_RISE = 0.12, SMOKE_LIFT_M = 0.8, SMOKE_WANDER = 0.35, SMOKE_R0_M = 0.3, SMOKE_GROW = 0.75;
   var SMOKE_SWELL_M = 1.0, SMOKE_SWELL_S = 0.04, SMOKE_FLASH_K = 2, SMOKE_FLASH_HALF_M = 6;
   var SMOKE_ALPHA = 0.45, SMOKE_THROW_M = 4, SMOKE_LIFE_S = 30, MAX_SMOKE = 4096;
+  // the flags as cloth (experiment (c), judgement): each flag a grid of particles, a cell a
+  // CLOTH_CELLS-th of its hoist and never shorter than a CLOTH_MAX_ALONG-th of its fly, its luff
+  // held on its halyard, moved by position-based dynamics (Verlet, CLOTH_STEP_S a step,
+  // CLOTH_ITER passes over its lengths, CLOTH_SHEAR and CLOTH_BEND the stiffness of its shear's
+  // and bending's, its own lengths' 1; CLOTH_DAMP of its motion taken off a step) under its
+  // weight (bunting, CLOTH_KG_M2 a square metre) and the apparent wind's pressure on each
+  // half-cell (the air AIR_KG_M3, across the cloth by CLOTH_CN and along it by CLOTH_CF, a
+  // fluttering flag's drag); the wind there varied by CLOTH_GUST of its speed and
+  // turned by CLOTH_VEER, in waves of CLOTH_WAVES metres travelling with it, so that the cloth
+  // flutters; a new flag let settle CLOTH_SETTLE_S, and no frame taken as longer than
+  // CLOTH_MAX_FRAME_S
+  var CLOTH_CELLS = 6, CLOTH_MAX_ALONG = 24, CLOTH_STEP_S = 1 / 120, CLOTH_ITER = 6, CLOTH_SHEAR = 0.003, CLOTH_BEND = 0.02, CLOTH_DAMP = 0.01;
+  var CLOTH_KG_M2 = 0.2, AIR_KG_M3 = 1.2, CLOTH_CN = 1.2, CLOTH_CF = 0.12, CLOTH_GUST = 0.15, CLOTH_VEER = 0.3;
+  var CLOTH_WAVES = [7, 2.9, 1.3], CLOTH_SETTLE_S = 2, CLOTH_MAX_FRAME_S = 0.05;
   // the coast experiment: the land's colour and its line's (judgement), the earth's radius and the
   // refraction that lifts what lies low on the horizon (the navigator's 0.13 of the curve)
   var LAND_COLOUR = [0.6, 0.56, 0.44, 1], COAST_LINE = [0.3, 0.29, 0.25, 1];
@@ -475,6 +492,8 @@
     skeleton.figures.forEach(function (f, fi) {
       var c = classOf(f);
       if (!c || (opts && opts.noLines && f.kind === "line")) return;
+      // the flags as cloth are drawn apart (`clothOf`)
+      if (opts && (opts.noFlags || opts.cloth) && f.kind === "flag") return;
       var st = styleOf(c[0], c[1]);
       var num = fi + 1;
       names.push(f);
@@ -918,6 +937,359 @@
     return { data: data, n: puffs.length };
   }
 
+  // -- the flags as cloth (experiment (c)) ---------------------------------------------------
+
+  /** Each flag of the skeleton laid out as cloth: its luff's head (`head`, her own axes), its
+   *  fly's way as the figures lay it (`flyDir`: to leeward of `angle`, the apparent wind's,
+   *  drooped as `project` droops it), its fly and hoist (metres), its grid (nx along the fly, ny
+   *  down the hoist, da by db), and its parts and outlines cut along the grid's cells in its own
+   *  metres (a along the fly, b down from the head), with their colours, layers and numbers;
+   *  kept on the skeleton. */
+  function clothTemplate(skeleton, angle) {
+    if (skeleton.__cloth && skeleton.__cloth.angle === angle) return skeleton.__cloth;
+    var w = P().windVector(angle || 0), wl = Math.hypot(w[0], w[1]) || 1, lee = [w[0] / wl, w[1] / wl];
+    var droop = (P().constants.FLAG_DROOP_DEG * Math.PI) / 180, cd = Math.cos(droop), sd = Math.sin(droop);
+    var groups = {}, order = [];
+    skeleton.figures.forEach(function (f, fi) {
+      if (f.kind !== "flag") return;
+      if (!groups[f.of]) {
+        groups[f.of] = [];
+        order.push(f.of);
+      }
+      groups[f.of].push({ f: f, num: fi + 1 });
+    });
+    var flags = order.map(function (of) {
+      var figs = groups[of], s0 = Infinity, head = null;
+      figs.forEach(function (g) {
+        g.f.pts.forEach(function (p) {
+          s0 = Math.min(s0, p[0] * lee[0] + p[1] * lee[1]);
+        });
+      });
+      // its luff: its points least far to leeward; its head the highest of them
+      figs.forEach(function (g) {
+        g.f.pts.forEach(function (p) {
+          if (p[0] * lee[0] + p[1] * lee[1] - s0 < 1e-6 && (!head || p[2] > head[2])) head = p;
+        });
+      });
+      var fly = 0, hoist = 0;
+      figs.forEach(function (g) {
+        g.ab = g.f.pts.map(function (p) {
+          var a = ((p[0] - head[0]) * lee[0] + (p[1] - head[1]) * lee[1]) / cd;
+          return [a, head[2] - p[2] - a * sd];
+        });
+        g.ab.forEach(function (q) {
+          fly = Math.max(fly, q[0]);
+          hoist = Math.max(hoist, q[1]);
+        });
+      });
+      var cell = Math.max(hoist / CLOTH_CELLS, fly / CLOTH_MAX_ALONG);
+      var nx = Math.max(2, Math.round(fly / cell)) + 1, ny = Math.max(1, Math.round(hoist / cell)) + 1;
+      var da = fly / (nx - 1), db = hoist / (ny - 1);
+      var tris = [], segs = [];
+      figs.forEach(function (g) {
+        var cls = classOf(g.f), st = styleOf(cls[0], cls[1]);
+        var layer = FLAG_LAYER * (Number(String(g.f.id).slice(String(g.f.of).length + 1)) || 0);
+        var lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+        g.ab.forEach(function (q) {
+          lo = [Math.min(lo[0], q[0]), Math.min(lo[1], q[1])];
+          hi = [Math.max(hi[0], q[0]), Math.max(hi[1], q[1])];
+        });
+        if (st.fill) {
+          var col = [st.fill[0], st.fill[1], st.fill[2], st.fill[3] * st.opacity];
+          for (var i = Math.max(0, Math.floor(lo[0] / da) - 1); i < Math.min(nx - 1, Math.ceil(hi[0] / da) + 1); i++) {
+            for (var j = Math.max(0, Math.floor(lo[1] / db) - 1); j < Math.min(ny - 1, Math.ceil(hi[1] / db) + 1); j++) {
+              var piece = clipToCell(g.ab, i * da, (i + 1) * da, j * db, (j + 1) * db);
+              if (piece.length < 3) continue;
+              var flat = piece.map(function (q) { return [q[0], q[1], 0]; });
+              earClip(flat).forEach(function (t) {
+                tris.push({ i: i, j: j, pts: [piece[t[0]], piece[t[1]], piece[t[2]]], col: col, layer: layer, num: g.num });
+              });
+            }
+          }
+        }
+        if (st.stroke && st.width > 0) {
+          var sc = [st.stroke[0], st.stroke[1], st.stroke[2], st.stroke[3] * st.opacity];
+          var see = st.opacity < 1 || st.stroke[3] < 1;
+          for (var e = 0; e < g.ab.length; e++) {
+            splitAtCells(g.ab[e], g.ab[(e + 1) % g.ab.length], da, db, nx, ny).forEach(function (s) {
+              segs.push({ i: s.i, j: s.j, a: s.a, b: s.b, col: sc, width: st.width, layer: layer + FLAG_LAYER / 2, num: g.num, clear: see });
+            });
+          }
+        }
+      });
+      return { id: of + "|" + fly.toFixed(3) + "|" + hoist.toFixed(3), head: head, fly: fly, hoist: hoist, nx: nx, ny: ny, da: da, db: db, flyDir: [lee[0] * cd, lee[1] * cd, -sd], tris: tris, segs: segs };
+    });
+    skeleton.__cloth = { angle: angle, flags: flags, fill: laidFill(flags), stroke: laidStroke(flags, false), clear: laidStroke(flags, true) };
+    return skeleton.__cloth;
+  }
+
+  // The flags' fills as the fill layout's floats, all but their places and normals set once:
+  // each vertex's flag, its cell's first particle (x3), and where it lies in the cell
+  function laidFill(flags) {
+    var n = 0;
+    flags.forEach(function (F) {
+      n += 3 * F.tris.length;
+    });
+    var a = new Float32Array(n * FILL_FLOATS), ref = new Int32Array(2 * n), at = new Float32Array(2 * n), v = 0;
+    flags.forEach(function (F, fi) {
+      F.tris.forEach(function (tr) {
+        tr.pts.forEach(function (q) {
+          a.set([0, 0, 0, tr.col[0], tr.col[1], tr.col[2], tr.col[3], 0, 0, 0, 0, 0, tr.layer, tr.num, 0, 0, 1, CLOTH], v * FILL_FLOATS);
+          ref[2 * v] = fi;
+          ref[2 * v + 1] = 3 * (tr.j * F.nx + tr.i);
+          at[2 * v] = q[0] / F.da - tr.i;
+          at[2 * v + 1] = q[1] / F.db - tr.j;
+          v++;
+        });
+      });
+    });
+    return { a: a, n: a.length, ref: ref, at: at, count: n };
+  }
+
+  // The flags' outlines (the see-through ones, or the rest) as the stroke layout's floats, six
+  // vertices a piece, all but their ends set once: each piece's flag, and each end's cell's first
+  // particle and where it lies in the cell
+  function laidStroke(flags, see) {
+    var n = 0;
+    flags.forEach(function (F) {
+      F.segs.forEach(function (sg) {
+        if (sg.clear === see) n++;
+      });
+    });
+    var a = new Float32Array(6 * n * STROKE_FLOATS), ref = new Int32Array(3 * n), at = new Float32Array(4 * n), g = 0;
+    var corners = [[0, -1], [0, 1], [1, 1], [0, -1], [1, 1], [1, -1]];
+    flags.forEach(function (F, fi) {
+      F.segs.forEach(function (sg) {
+        if (sg.clear !== see) return;
+        corners.forEach(function (k, m) {
+          a.set([0, 0, 0, 0, 0, 0, k[0], k[1], sg.width, sg.col[0], sg.col[1], sg.col[2], sg.col[3], 0, 0, 0, 0, 0, sg.layer, sg.num], (6 * g + m) * STROKE_FLOATS);
+        });
+        ref[3 * g] = fi;
+        ref[3 * g + 1] = 3 * (sg.j * F.nx + sg.i);
+        ref[3 * g + 2] = 3 * (sg.j * F.nx + sg.i);
+        at[4 * g] = sg.a[0] / F.da - sg.i;
+        at[4 * g + 1] = sg.a[1] / F.db - sg.j;
+        at[4 * g + 2] = sg.b[0] / F.da - sg.i;
+        at[4 * g + 3] = sg.b[1] / F.db - sg.j;
+        g++;
+      });
+    });
+    return { a: a, n: a.length, ref: ref, at: at, count: n };
+  }
+
+  // a point of a flag's cloth, where it lies in the cell whose first particle is k (x3), from
+  // `arr` (its particles, or their normals) into `out` at `o`
+  function onCloth(arr, nx, k, s, t, out, o) {
+    var k10 = k + 3, k01 = k + 3 * nx, k11 = k01 + 3;
+    for (var m = 0; m < 3; m++) out[o + m] = (arr[k + m] * (1 - s) + arr[k10 + m] * s) * (1 - t) + (arr[k01 + m] * (1 - s) + arr[k11 + m] * s) * t;
+  }
+
+  // a polygon ([a, b] points) clipped to the cell [a0, a1] by [b0, b1] (Sutherland and Hodgman)
+  function clipToCell(poly, a0, a1, b0, b1) {
+    var out = poly;
+    [[0, a0, 1], [0, a1, -1], [1, b0, 1], [1, b1, -1]].forEach(function (h) {
+      var k = h[0], at = h[1], sgn = h[2], inp = out;
+      out = [];
+      for (var n = 0; n < inp.length; n++) {
+        var p = inp[n], q = inp[(n + 1) % inp.length];
+        var pin = (p[k] - at) * sgn >= -1e-12, qin = (q[k] - at) * sgn >= -1e-12;
+        if (pin) out.push(p);
+        if (pin !== qin) {
+          var t = (at - p[k]) / (q[k] - p[k]);
+          out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+        }
+      }
+    });
+    return out;
+  }
+
+  // a segment cut where it crosses the grid's lines, each piece with its cell
+  function splitAtCells(p, q, da, db, nx, ny) {
+    var ts = [0, 1];
+    [[0, da, nx], [1, db, ny]].forEach(function (h) {
+      var k = h[0], step = h[1], lo = Math.min(p[k], q[k]), hi = Math.max(p[k], q[k]);
+      if (hi - lo < 1e-12) return;
+      for (var m = Math.ceil(lo / step); m * step < hi; m++) {
+        var t = (m * step - p[k]) / (q[k] - p[k]);
+        if (t > 1e-9 && t < 1 - 1e-9) ts.push(t);
+      }
+    });
+    ts.sort(function (x, y) { return x - y; });
+    var out = [];
+    for (var n = 0; n + 1 < ts.length; n++) {
+      if (ts[n + 1] - ts[n] < 1e-9) continue;
+      var a = [p[0] + (q[0] - p[0]) * ts[n], p[1] + (q[1] - p[1]) * ts[n]];
+      var b = [p[0] + (q[0] - p[0]) * ts[n + 1], p[1] + (q[1] - p[1]) * ts[n + 1]];
+      var mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      out.push({ i: Math.min(nx - 2, Math.max(0, Math.floor(mid[0] / da))), j: Math.min(ny - 2, Math.max(0, Math.floor(mid[1] / db))), a: a, b: b });
+    }
+    return out;
+  }
+
+  /** A flag's cloth at rest as the figures lay it: its particles (x, and xp a step before), its
+   *  lengths to keep (structure, shear and bending, each with its stiffness), each particle's
+   *  mass. */
+  function clothNew(T) {
+    var nx = T.nx, ny = T.ny, n = nx * ny, x = new Float64Array(3 * n);
+    for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+      var k = 3 * (j * nx + i);
+      x[k] = T.head[0] + T.flyDir[0] * i * T.da;
+      x[k + 1] = T.head[1] + T.flyDir[1] * i * T.da;
+      x[k + 2] = T.head[2] + T.flyDir[2] * i * T.da - j * T.db;
+    }
+    // each length: its two particles, its rest, and each end's share of the mending, the luff's
+    // none, since it is held
+    var cons = [];
+    function link(i1, j1, i2, j2, stiff) {
+      if (i2 >= nx || j2 >= ny || i2 < 0 || j2 < 0 || (i1 === 0 && i2 === 0)) return;
+      var a = j1 * nx + i1, b = j2 * nx + i2, wa = i1 === 0 ? 0 : 1, wb = i2 === 0 ? 0 : 1;
+      var d = Math.hypot(x[3 * a] - x[3 * b], x[3 * a + 1] - x[3 * b + 1], x[3 * a + 2] - x[3 * b + 2]);
+      cons.push(3 * a, 3 * b, d, (stiff * wa) / (wa + wb), (stiff * wb) / (wa + wb));
+    }
+    for (var jj = 0; jj < ny; jj++) for (var ii = 0; ii < nx; ii++) {
+      link(ii, jj, ii + 1, jj, 1);
+      link(ii, jj, ii, jj + 1, 1);
+      link(ii, jj, ii + 1, jj + 1, CLOTH_SHEAR);
+      link(ii + 1, jj, ii, jj + 1, CLOTH_SHEAR);
+      link(ii, jj, ii + 2, jj, CLOTH_BEND);
+      link(ii, jj, ii, jj + 2, CLOTH_BEND);
+    }
+    return { x: x, xp: new Float64Array(x), f: new Float64Array(3 * n), cons: new Float64Array(cons), mass: (CLOTH_KG_M2 * T.fly * T.hoist) / n, head: T.head.slice(), t: null, acc: 0, nx: nx, ny: ny };
+  }
+
+  /** One step of a flag's cloth: the air's pressure on each half-cell, across the cloth and
+   *  along it, by the wind there and the cloth's own motion; its weight; Verlet; the luff held;
+   *  its lengths kept. `air` is the way the air moves (unit, her own axes), `speed` its speed,
+   *  `time` the clock (s). */
+  function clothStep(S, T, air, speed, time, dt) {
+    var x = S.x, xp = S.xp, f = S.f, nx = T.nx, ny = T.ny, n = nx * ny;
+    f.fill(0);
+    var sx = -air[1], sy = air[0];
+    var k1 = (2 * Math.PI) / CLOTH_WAVES[0], k2 = (2 * Math.PI) / CLOTH_WAVES[1], k3 = (2 * Math.PI) / CLOTH_WAVES[2];
+    var half = 0.5 * AIR_KG_M3, inv = 1 / (3 * dt);
+    function tri(a, b, c) {
+      var a3 = 3 * a, b3 = 3 * b, c3 = 3 * c;
+      var ax = x[a3], ay = x[a3 + 1], az = x[a3 + 2];
+      var e1x = x[b3] - ax, e1y = x[b3 + 1] - ay, e1z = x[b3 + 2] - az;
+      var e2x = x[c3] - ax, e2y = x[c3 + 1] - ay, e2z = x[c3 + 2] - az;
+      var nnx = e1y * e2z - e1z * e2y, nny = e1z * e2x - e1x * e2z, nnz = e1x * e2y - e1y * e2x;
+      var a2 = Math.sqrt(nnx * nnx + nny * nny + nnz * nnz);
+      if (a2 < 1e-12) return;
+      var hx = nnx / a2, hy = nny / a2, hz = nnz / a2, area = a2 / 2;
+      var cx = (ax + x[b3] + x[c3]) / 3, cy = (ay + x[b3 + 1] + x[c3 + 1]) / 3, cz = (az + x[b3 + 2] + x[c3 + 2]) / 3;
+      // the wind at the half-cell, varied along its way in waves that travel with it
+      var along = cx * air[0] + cy * air[1] - speed * time;
+      var u = speed * (1 + CLOTH_GUST * Math.sin(k1 * along));
+      var veer = speed * CLOTH_VEER * Math.sin(k2 * along + 1.3), lift = speed * CLOTH_VEER * 0.6 * Math.sin(k3 * along + 0.7 + cz);
+      var vx = air[0] * u + sx * veer - (x[a3] - xp[a3] + x[b3] - xp[b3] + x[c3] - xp[c3]) * inv;
+      var vy = air[1] * u + sy * veer - (x[a3 + 1] - xp[a3 + 1] + x[b3 + 1] - xp[b3 + 1] + x[c3 + 1] - xp[c3 + 1]) * inv;
+      var vz = lift - (x[a3 + 2] - xp[a3 + 2] + x[b3 + 2] - xp[b3 + 2] + x[c3 + 2] - xp[c3 + 2]) * inv;
+      var vn = vx * hx + vy * hy + vz * hz;
+      var tx = vx - vn * hx, ty = vy - vn * hy, tz = vz - vn * hz, tl = Math.sqrt(tx * tx + ty * ty + tz * tz);
+      var pn = (half * CLOTH_CN * vn * Math.abs(vn) * area) / 3, pt = (half * CLOTH_CF * tl * area) / 3;
+      var fx = hx * pn + tx * pt, fy = hy * pn + ty * pt, fz = hz * pn + tz * pt;
+      f[a3] += fx; f[a3 + 1] += fy; f[a3 + 2] += fz;
+      f[b3] += fx; f[b3 + 1] += fy; f[b3 + 2] += fz;
+      f[c3] += fx; f[c3 + 1] += fy; f[c3 + 2] += fz;
+    }
+    for (var j = 0; j + 1 < ny; j++) for (var i = 0; i + 1 < nx; i++) {
+      var k00 = j * nx + i, k10 = k00 + 1, k01 = k00 + nx, k11 = k01 + 1;
+      tri(k00, k10, k11);
+      tri(k00, k11, k01);
+    }
+    var dt2 = dt * dt, keep = 1 - CLOTH_DAMP;
+    for (var k = 0; k < n; k++) {
+      if (k % nx === 0) continue;
+      for (var r = 0; r < 3; r++) {
+        var p = x[3 * k + r], acc = f[3 * k + r] / S.mass - (r === 2 ? 9.81 : 0);
+        x[3 * k + r] = p + (p - xp[3 * k + r]) * keep + acc * dt2;
+        xp[3 * k + r] = p;
+      }
+    }
+    // the luff held on its halyard, straight down from the head
+    for (var jj = 0; jj < ny; jj++) {
+      var kk = 3 * jj * nx;
+      x[kk] = xp[kk] = T.head[0];
+      x[kk + 1] = xp[kk + 1] = T.head[1];
+      x[kk + 2] = xp[kk + 2] = T.head[2] - jj * T.db;
+    }
+    var cons = S.cons, nc = cons.length;
+    for (var it = 0; it < CLOTH_ITER; it++) {
+      for (var cn = 0; cn < nc; cn += 5) {
+        var a = cons[cn], b = cons[cn + 1];
+        var dx = x[b] - x[a], dy = x[b + 1] - x[a + 1], dz = x[b + 2] - x[a + 2];
+        var d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (d < 1e-12) continue;
+        var r = (d - cons[cn + 2]) / d, ra = r * cons[cn + 3], rb = r * cons[cn + 4];
+        x[a] += dx * ra;
+        x[a + 1] += dy * ra;
+        x[a + 2] += dz * ra;
+        x[b] -= dx * rb;
+        x[b + 1] -= dy * rb;
+        x[b + 2] -= dz * rb;
+      }
+    }
+  }
+
+  /** The flags as cloth now (`o`: {t, the clock in seconds; angle and speed, the apparent
+   *  wind's}): each flag's cloth carried on from the last frame on the canvas's context, or let
+   *  settle CLOTH_SETTLE_S when new, and its parts and outlines laid on it: {fill, stroke, clear}
+   *  (each {a, n}, the layouts' floats), and `ms`, the cloth's work. */
+  function clothOf(c, skeleton, o) {
+    var t0 = now();
+    var T = clothTemplate(skeleton, o.angle || 0);
+    var states = c.cloths || (c.cloths = {}), seen = {};
+    var w = P().windVector(o.angle || 0), wl = Math.hypot(w[0], w[1]) || 1, air = [w[0] / wl, w[1] / wl, 0];
+    var speed = Math.max(o.speed || 0, 0);
+    var live = T.flags.map(function (F) {
+      seen[F.id] = true;
+      var S = states[F.id];
+      if (!S || S.nx !== F.nx || S.ny !== F.ny) {
+        S = states[F.id] = clothNew(F);
+        S.t = o.t;
+        for (var s = 0; s < CLOTH_SETTLE_S / CLOTH_STEP_S; s++) clothStep(S, F, air, speed, o.t - CLOTH_SETTLE_S + s * CLOTH_STEP_S, CLOTH_STEP_S);
+      }
+      S.acc += Math.min(Math.max(o.t - S.t, 0), CLOTH_MAX_FRAME_S);
+      S.t = o.t;
+      while (S.acc >= CLOTH_STEP_S) {
+        clothStep(S, F, air, speed, o.t - S.acc, CLOTH_STEP_S);
+        S.acc -= CLOTH_STEP_S;
+      }
+      // each particle's normal, across its neighbours
+      var x = S.x, nx = F.nx, ny = F.ny, nm = S.nm || (S.nm = new Float64Array(3 * nx * ny));
+      for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+        var a = 3 * (j * nx + Math.min(i + 1, nx - 1)), b = 3 * (j * nx + Math.max(i - 1, 0));
+        var cc = 3 * (Math.min(j + 1, ny - 1) * nx + i), d = 3 * (Math.max(j - 1, 0) * nx + i);
+        var ux = x[a] - x[b], uy = x[a + 1] - x[b + 1], uz = x[a + 2] - x[b + 2];
+        var vx = x[cc] - x[d], vy = x[cc + 1] - x[d + 1], vz = x[cc + 2] - x[d + 2];
+        var k = 3 * (j * nx + i);
+        nm[k] = uy * vz - uz * vy;
+        nm[k + 1] = uz * vx - ux * vz;
+        nm[k + 2] = ux * vy - uy * vx;
+      }
+      return S;
+    });
+    // the parts and outlines laid on the cloth, in place
+    var L = T.fill;
+    for (var v = 0; v < L.count; v++) {
+      var F = T.flags[L.ref[2 * v]], S = live[L.ref[2 * v]], k = L.ref[2 * v + 1], s = L.at[2 * v], t = L.at[2 * v + 1];
+      onCloth(S.x, F.nx, k, s, t, L.a, v * FILL_FLOATS);
+      onCloth(S.nm, F.nx, k, s, t, L.a, v * FILL_FLOATS + 14);
+    }
+    [T.stroke, T.clear].forEach(function (G) {
+      for (var g = 0; g < G.count; g++) {
+        var F = T.flags[G.ref[3 * g]], S = live[G.ref[3 * g]], o0 = 6 * g * STROKE_FLOATS;
+        onCloth(S.x, F.nx, G.ref[3 * g + 1], G.at[4 * g], G.at[4 * g + 1], G.a, o0);
+        onCloth(S.x, F.nx, G.ref[3 * g + 2], G.at[4 * g + 2], G.at[4 * g + 3], G.a, o0 + 3);
+        for (var m = 1; m < 6; m++) G.a.copyWithin(o0 + m * STROKE_FLOATS, o0, o0 + 6);
+      }
+    });
+    Object.keys(states).forEach(function (id) {
+      if (!seen[id]) delete states[id];
+    });
+    return { fill: T.fill, stroke: T.stroke, clear: T.clear, flags: T.flags.length, ms: now() - t0 };
+  }
+
   function compile(gl, vs, fs) {
     function sh(type, src) {
       var s = gl.createShader(type);
@@ -973,6 +1345,8 @@
       gl.vertexAttribPointer(l, a[1], gl.FLOAT, false, 24, a[2]);
       gl.vertexAttribDivisor(l, 1);
     });
+    // the flags as cloth: their fills, outlines and see-through outlines, laid anew each frame
+    c.clothParts = [bind(c, c.fill, LAYOUT.fill, null), bind(c, c.stroke, LAYOUT.stroke, null), bind(c, c.stroke, LAYOUT.stroke, null)];
     c.lampVao = gl.createVertexArray();
     gl.bindVertexArray(c.lampVao);
     c.lampBuf = gl.createBuffer();
@@ -992,7 +1366,7 @@
     gl.bindVertexArray(vao);
     var buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, data.a.subarray(0, data.n), gl.STATIC_DRAW);
+    if (data) gl.bufferData(gl.ARRAY_BUFFER, data.a.subarray(0, data.n), gl.STATIC_DRAW);
     var stride = layout.reduce(function (s, l) { return s + l[1]; }, 0);
     var off = 0;
     layout.forEach(function (l) {
@@ -1004,7 +1378,7 @@
       off += l[1];
     });
     gl.bindVertexArray(null);
-    return { vao: vao, buf: buf, count: data.n / stride, key: key };
+    return { vao: vao, buf: buf, count: data ? data.n / stride : 0, key: key };
   }
 
   function release(parts) {
@@ -1179,12 +1553,31 @@
     gl.depthMask(true);
     pass(0);
     pass(1);
+    // the flags as cloth, on her and on every ship drawn as herself
+    var cl = view.cloth;
+    function clothPass(i, prog) {
+      var part = c.clothParts[i], data = [cl.fill, cl.stroke, cl.clear][i];
+      if (!data.n) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, part.buf);
+      gl.bufferData(gl.ARRAY_BUFFER, data.a.subarray(0, data.n), gl.DYNAMIC_DRAW);
+      ships.forEach(function (ship) {
+        if (ship.parts !== ships[0].parts) return;
+        uniforms(prog, ship);
+        gl.bindVertexArray(part.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, data.n / (i ? STROKE_FLOATS : FILL_FLOATS));
+      });
+    }
+    if (cl) {
+      clothPass(0, c.fill);
+      clothPass(1, c.stroke);
+    }
     if (!view.mode) {
       // the see-through strokes (the faint lines), left out of the measures
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
       pass(2);
+      if (cl) clothPass(2, c.stroke);
       if (view.smoke && view.smoke.n) {
         // the smoke's puffs, the farthest first, each over those behind it: read against the
         // depth, so that her sails and hull before a puff hide it, and written to none
@@ -1573,11 +1966,12 @@
     }
     var haze = opts.haze && !opts.mode ? { colour: light ? light.skyRgb : plain("sky", [0.85, 0.9, 0.95]), metres: opts.haze } : null;
     var smoke = puffs.length ? packed(puffs, orbit ? orbit.F : along) : null;
+    var cloth = opts.cloth && !opts.mode ? clothOf(c, skeleton, opts.cloth) : null;
     if (smoke) smoke.colour = (styleOf("polygon", "effect plume").fill || [0.86, 0.85, 0.82]).slice(0, 3);
-    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit, flashes: flashes, smoke: smoke });
+    draw(c, ships, { facing: facing, box: box, span: [near, far], mode: opts.mode || 0, pxRatio: opts.pxRatio || 1, eye: opts.eye || 0, light: light, sea: sea, haze: haze, curve: curve, orbit: orbit, flashes: flashes, smoke: smoke, cloth: cloth });
     if (opts.finish) c.gl.finish();
     var t3 = now();
-    return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, light: light, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2 } };
+    return { bounds: bv.bounds, box: box, near: near, far: far, mesh: mesh, light: light, orbit: orbit ? { tilt: orbit.tilt, zoom: orbit.zoom } : null, ms: { mesh: t1 - t0, upload: t2 - t1, draw: t3 - t2, cloth: cloth ? cloth.ms : 0 }, flags: cloth ? cloth.flags : 0 };
   }
 
   /** Whether this browser gives WebGL2. */
