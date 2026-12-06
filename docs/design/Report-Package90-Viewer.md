@@ -2369,3 +2369,136 @@ combined pilot. No test was added, skipped, xfailed or loosened.
 2. **The game's default start,** `?view=webgl&facing=135&light=1`: her starboard quarter, where
    the old fight was strongest.
 3. **The same with the light off:** the transom one even shade.
+
+## 2026-12-06: the free orbiting camera, at 390ae73
+
+On `claude/pkg-90-webgl-pilot` alone, never merged. The order V-g7: "a free orbiting camera,
+right after the flicker and before (a) to (d)". Behind its own switch, with the WebGL view on:
+`&orbit=1`, or the key O. Off by default.
+
+**The key is O, shift and o.** The key o alone is the chart's ring tool (package 37n), so the
+orbit could not take it.
+
+### What it does
+
+- **A drag** turns the eye round her, all the way round, and tilts it.
+  - The eye's height runs from 0.5 m above the water up to a quarter of her height above her
+    trucks, and the tilt is never steeper than 85 degrees.
+  - Zoomed far out, that height holds the tilt low: 7.6 degrees for the frigate at the wheel's
+    1.7.
+- **The wheel** brings the eye nearer or takes it farther, from 0.15 to 4 times the distance at
+  which she fills the view from any bearing.
+- **A double-click** brings it back to her lee side: 4 degrees up, at 0.7 of that distance.
+- **[ and ]** still turn it a point, and \\ back to leeward.
+- **The eye looks at the middle of her frame,** through a lens 40 degrees high.
+
+### What is drawn, and how
+
+- **In perspective, the depth in metres from the eye.**
+  - The near plane lies half the way to her nearest point, and never nearer the eye than 5 cm.
+    A close view keeps what is close, and a far one its depth's steps.
+  - The far plane lies beyond the farthest thing drawn: the coast, or a ship in sight.
+  - Her faces are turned to the eye from where it stands, not from a view along one bearing.
+- **The sea is a plane to the horizon.** It is drawn first and writes no depth, as the fixed
+  view's band of sea does, so her hull below the water is drawn as served.
+  - Its colour is the sea's, taking the sky's by Fresnel's share at the angle the eye meets it.
+    It is hazed to the sky by the served visibility, as the ships are.
+  - The plane is flat. The horizon is the plane's own, with no dip: from 20 m the dip is 0.13
+    degrees, a pixel and a half in this panel. The coast keeps the earth's curve, as in
+    experiment three.
+- **With the light (`&light=1`):**
+  - The sun's disc, 0.54 degrees across, and its aureole, are in the sky while it is up.
+  - Its glitter on the water is the share of the waves' facets tilted to mirror it to the eye.
+    - The facets' slopes spread by the served wind: Cox and Munk's fit for a clean sea, a mean
+      square slope of 0.003 + 0.00512 times the mean wind in m/s. At 8 knots that is 0.024.
+    - Their reflectance is Fresnel's. The facets hidden by nearer waves, looking along the sea,
+      are left out by Smith's share.
+    - So the glitter is a broad path under the sun, brightest toward the horizon, and wider in
+      more wind.
+  - Her lanterns light the water by the same slopes: each a streak toward the eye.
+- **The coast and the ships in sight** are seen from the same eye.
+  - Off Cartagena, the brig in sight three kilometres off stands small and hazed against the
+    hills.
+- **Hidden while it orbits:** the SVG's sky, sea, sea line and its smoke and flashes, drawn for
+  the view from afar. The WebGL draws the sky and the sea. The smoke and the flashes come back
+  in the WebGL with experiments (a) and (b).
+
+**Judgement:**
+- the lens, 40 degrees;
+- the home view;
+- the limits of the height and the zoom;
+- the near plane's half;
+- the glitter's exposure: a soft shoulder to white, not cut off at it;
+- the lanterns' streaks' strength;
+- the sun's disc's soft edge.
+
+### What it does not do, for a real build
+
+- **Touch:** a pinch and a drag with two fingers. The pilot takes the mouse alone.
+- **Her hull and rig are not kept out of the eye's way.** At the nearest zoom, from some
+  bearings the eye passes into her rig, and close under her side it can pass into her hull.
+- **Waves as shapes.** The sea is a flat plane, so she stands on it with no wave along her side.
+- **Depth far off with the eye close.** The depth's step grows as the square of the distance
+  over the near plane.
+  - With the eye inside her rig, the near plane falls to 5 cm. By the depth buffer's 24 bits,
+    the browser's usual, the step at the coast's 8 km is then about 76 m, so the hills' ridges
+    may cross wrongly. That is computed, not measured.
+  - WebGL2 has no reversed depth, so a real build would draw the far and the near in two passes.
+
+### The model's picture, and the fixed view
+
+- **The fixed view is unchanged:** every pixel the same, old (1efa7c5) beside new. That held for
+  60 views:
+  - the three-decker and the hermaphrodite brig;
+  - unlit, lit, and at night with her stern lantern;
+  - five bearings each;
+  - with the ship alone and in the scene's perspective.
+- **The model's picture is unchanged.** Its path takes no orbit.
+
+### Speed
+
+Measured as the pilot's measures were: the three-decker at 960 by 600, in headless Chromium,
+whose WebGL2 is software (ANGLE on SwiftShader, on the CPU), her mesh kept.
+- **"A draw"** is the whole picture to its last pixel, with the browser made to finish it.
+- **"Frames"** is the time between frames as the browser shows them, the view stepped once a
+  frame, 40 frames.
+- **Under load:** V-l's test tiers ran beside these, four workers. Each figure is the median of
+  six (three runs, twice each), the range in brackets.
+
+| | The fixed view's turn | The orbit's turn | Its tilt | Its zoom |
+|---|---|---|---|---|
+| Light off: a draw, ms | 1.5 (1.2 to 2.2) | 6.7 (2.6 to 9.2) | 3.8 (2.4 to 6.7) | 4.4 (2.6 to 7.6) |
+| Light off: frames, median / 95th, ms | 33 / 50 | 33 / 58 | 33 / 67 | 33 / 75 |
+| Light on: a draw, ms | 1.9 (1.5 to 7.7) | 4.2 (2.8 to 7.3) | 4.3 (3.0 to 5.0) | 3.8 (3.4 to 5.6) |
+| Light on: frames, median / 95th, ms | 33 / 58 | 50 / 75 | 33 / 67 | 33 / 75 |
+
+- **The orbit's cost is the sea:** a ray to the plane for every pixel, with its Fresnel, haze
+  and glitter, where the fixed view draws a band.
+  - In software that is work on the CPU, 2 to 5 ms a draw here.
+  - On a graphics card it is a pixel shader of a few dozen operations.
+- **The frames held at 30 a second under this load,** the orbit's lit turn at 20.
+  - The pilot's own measures, on this machine unloaded, held 60 turning.
+  - The orbit has not been measured unloaded. It is measured again with the combined pilot.
+
+### The tests
+
+On 390ae73: the server's tests, the map view's, and the browser's probe, which reads every file
+of the client and loads the page. 69 passed, none failed or skipped. The whole tiers run on the
+combined pilot. No test was added, skipped, xfailed or loosened.
+
+### Poses, for the coordinating session
+
+The scenario is experiment three's, off Cartagena (its lines are in that note), the frigate
+three miles south of the harbour's mouth on a June evening.
+
+1. **`?view=webgl&orbit=1&coast=1&scene=1&light=1&facing=120`:** her starboard quarter, the lit
+   hills behind her. Drag to turn her round and lift the eye. Double-click to come home.
+2. **The same at `facing=0`:** from right ahead, looking west into the evening sun, its glitter
+   on the water to starboard of her.
+3. **The same at `facing=100`:** the brig in sight, small and hazed against the hills, well left
+   of her.
+4. **The wheel three steps in, then a drag down:** low and close under her rig, the near plane
+   holding her spars whole.
+5. **`&sun=330,-12&lanterns=stern&facing=180`, the wheel three steps out:** night from right
+   astern, her stern lantern and its streak on the water toward the eye, and the land dark
+   against the sky.
