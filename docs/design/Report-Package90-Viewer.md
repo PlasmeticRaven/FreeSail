@@ -3006,3 +3006,113 @@ orders, in scratch. Give `dress ship` and `make the signal to tack`, and run it 
 4. **The fixed view, `?view=webgl&cloth=1&light=1&facing=90&sun=200,35`.**
 5. **Without dressing her, the order `make the signal to tack` alone:** her ensign, her pendant
    and the hoist, the pendant's 14.6 m streaming and turning.
+
+## 2026-12-06: the pilot's motion on the game's clock, at 4ca8c68
+
+On `claude/pkg-90-webgl-pilot` alone, never merged. The owner on experiment (c), through the
+coordinating session (V-g18): "One small note, the flags still move when the clock is paused.
+Small thing, but noticeable." The order: mend it at its cause, before (d), and look for the same
+cause in everything else the pilot moves.
+
+### The cause
+
+The cloth stepped by the page's own time between frames, whatever the game's clock was doing.
+Everything else the pilot moves already took the action's clock (`clockAt`, package 81's): the
+game's time between snapshots, held while the clock is held.
+
+### The mend
+
+- **The cloth now steps by the game's clock,** the action's:
+  - **held:** still, and not drawn anew;
+  - **at 1x:** as before;
+  - **faster:** stepped faster.
+- **How it is capped:** its time runs at most twice the page's own (CLOTH_MAX_RATE, 2), and no
+  frame of the page's counts for more than 0.05 s.
+  - Each step stays 1/120 s, so it is as stable as at 1x.
+  - Its cost is at most about twice its cost at 1x.
+  - Past the cap, the cloth's wind and its motion run together on the cloth's own time, slower
+    than the game's. So at 10x it still flutters evenly, at twice the pace of 1x.
+- **The page draws the flashes, the smoke and the cloth anew only as the game's clock moves.**
+
+### Item by item
+
+1. **The flags as cloth:** on the page's own time. It moved while the clock was held. Mended
+   above.
+2. **The smoke's puffs:** already on the game's clock: each puff is placed from its round's moment,
+   so the smoke was still while the clock was held.
+   - It was drawn anew every frame while held, with nothing changed: about 50 draws a second.
+   - Mended: drawn only as the clock moves.
+3. **The flashes' fade and the ripple:** the same clock as the smoke.
+   - Still while held. The ripple's second is the game's, so at 10x a broadside's ripple takes a
+     tenth of a second.
+   - The same needless draws while held, mended with the smoke's.
+4. **The glitter and the lanterns:** nothing in them moves. The sea's glitter and the lanterns'
+   glows have no time in them. They change only with her, by snapshot.
+5. **The orbit's own motion:** the page's, as it should be.
+   - The drag, the wheel, the double-click and [ ] redraw at once, held or not.
+   - A turn of the eye while the clock is held leaves the cloth, the smoke and the flashes still.
+   - The orbit held to the world turns with her heading as each snapshot serves it: the game's.
+6. **Not the pilot's, and already on the game's clock:** the guns' recoil and the SVG's own plume
+   and flash (package 81).
+
+When the clock is held, the server sends a snapshot at the game's own tick. Between snapshots the
+page's clock is its own reckoning of the game's, so the smoke and flashes may settle to the game's
+time by a fraction of a snapshot's interval at the moment of the hold. That is inferred from the
+code, not measured, and is as package 81's recoil does.
+
+### Measured
+
+**Her own four flags** (two ensigns, her pendant and the jack), the dusk scenario. Two seconds of
+the page's time in each state.
+- "Moved" is whether the cloth's particles moved.
+- "Drawn" is the page's draws.
+
+| The clock | The game's time, s | The cloth's time, s | Drawn | Moved |
+|---|---|---|---|---|
+| Held | 0 | 0 | 0 | no |
+| 1x | 2.01 | 2.01 | 112 | yes |
+| 2x | 3.98 | 3.97 | 108 | yes |
+| 10x | 19.90 | 4.07 | 105 | yes |
+| Held again | 0 | 0 | 0 | no |
+
+- **Before the mend** (93cb581), held: 112 draws in the two seconds, and the cloth moved.
+- **After it:** none, and still. A second run gave the same.
+- **A draw forced while held** (as a turn of the eye forces one) left the cloth's particles where
+  they were.
+
+**The smoke and the flashes,** a broadside of the dusk scenario, the clock held a second after the
+rounds. Two seconds of the page's time:
+
+| | Drawn, held | Their pixels, held |
+|---|---|---|
+| Before the mend (93cb581) | 96 | unchanged |
+| After it | 0 | unchanged |
+
+- The pixels are read from a draw forced at each end.
+- Let go again, both drew 55 to 98 times and moved.
+
+**The cost, dressed with a hoist** (33 flags), three seconds of the page's frames, two runs:
+
+| The clock | Cloth, ms a second | Cloth, ms a draw (median) | Frames in 3 s |
+|---|---|---|---|
+| Held | 0 | none drawn | 180, 180 |
+| 1x | 226, 272 | 5.5, 9.9 | 104, 75 |
+| 10x | 420, 416 | 23.5, 22.3 | 54, 57 |
+
+- **Held,** the page keeps 60 frames a second.
+- **At 10x,** the cloth takes about twice its time at 1x, as capped.
+
+### The fixed view, the model's picture and the tests
+
+- **The fixed view, the switches off:** every pixel the same, old (1efa7c5) beside new, for the
+  same 60 views.
+- **The model's picture is unchanged.** Its path passes none of this.
+- **On 4ca8c68:** the server's tests, the map view's, and the browser's probe. 69 passed, none
+  failed or skipped. No test was added, skipped, xfailed or loosened.
+
+### Pose, for the coordinating session
+
+**Experiment (c)'s scenario, `?view=webgl&cloth=1&light=1&facing=90&sun=200,35`.**
+1. Hold the clock: the flags stop where they are.
+2. Let it go at 1x: they flutter as before.
+3. At 10x: they flutter faster, at twice the pace of 1x.
