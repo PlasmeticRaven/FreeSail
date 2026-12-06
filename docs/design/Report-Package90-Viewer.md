@@ -4163,3 +4163,270 @@ were. The page never calls the check itself.
   ensign shows from 17:30 on.
 - **The check:** `python tools/pilot_flags_check.py` on the pilot's branch, or
   `FreeSailApp.flagsDrawn()` in any browser with the clock held.
+
+## 2026-12-06: experiment (g), her lights from the game and the night signals drawn (V-g21), at 4bd9025
+
+On the pilot's branch alone, never merged. Built as a proof of concept, as the owner asked
+(V-g30): enough to show it works, to measure it and to show it live. The grander design is under
+"For the real build" below.
+
+**What it does.**
+- **Her lanterns come from the game:** her locker's `lights`, served by the pilot's server.
+  `&lanterns=` and the key y now set them over the served lights.
+- **The night signals are drawn:** hers and each ship in sight's, read from the words of what
+  is shown or fired, on the game's clock from each one's breaking out.
+  - With the light (u): their lanterns in their figure, their rockets and their false fires.
+  - With the flashes (f): their guns' flashes.
+  - With the smoke (s): the guns' and the fires' smoke.
+- **They need the pilot's server:** `python -m freesail.ui.pilot_ships --pilot-ships`. The page
+  asks it for her lights whenever the light is on, as it asks for the ships in sight.
+- **Others' signals are served, contrary to the viewer's ruling of 2026-11-11.** That ruling
+  served no ship's signals but the followed ship's own. The pilot serves the others' too, as
+  V-g16 and V-g21 ask.
+
+### Her lanterns
+
+- **Served:** `own.lights`, the words her locker keeps: none, stern lantern, top lights, or a
+  lantern at her nets. The game's snapshot serves none of them.
+- **The override:** `&lanterns=none|stern|top|nets`, or the key y in turn: as served, none,
+  stern, top, nets, then as served again.
+- **Seen:** her stern lantern as served in each night pose below. The game gives a ship in
+  company her stern lantern for `hoist the top lights`.
+- **Checked:** the turn from each start (served, `none`, `top`), six presses of y each, the
+  words given to the drawing at each step.
+
+### What the words are read as
+
+`ShipGL.nightShow(words)` reads the words of a night or fog signal into:
+- its lanterns, each set in a figure with its count and its place;
+- its guns, rockets and false fires, each at a time from the breaking out;
+- whether the guns repeat;
+- the words it draws as nothing.
+
+It was run over every distinct form in the six books' night and fog signals (271), and three of
+the private tables' night forms: 274 in all.
+- Each was read as the words say, after two mends in the draft: a light's place lost when no
+  figure came before it, and "half a minute after one" not counted as a gun.
+- 14 forms have parts drawn as nothing: muskets, musketry, a drum, a bell, horns, conchs, a
+  swivel, and "the private signal's lights".
+- Four are drawn as nothing at all: "a volley of musketry", "bells rung", "drums beaten" and
+  "the private signal's lights" (that last needs the month's table, which is not served).
+
+**The times are judgement** (the books give none):
+- **The order:** each part in the words' order, one after another.
+- **Guns:** one every 5 s; 2 s quick; 15 s slow; 30 s "at half a minute's interval". "A minute
+  after" counts from the last gun before.
+- **Rockets:** a rocket 4 s after what went before.
+- **False fires:** a false fire burns 60 s; "one after another" lights each as the last goes out.
+- **Lanterns:** shown from where their words come until the signal is hauled down.
+- **Repeats:** guns "at intervals" or "repeated" fire every 120 s; "every half hour" every 1800 s;
+  "every hour" every 3600 s.
+- **The maker's choice:** "a rocket or false fire" is drawn as a rocket.
+
+### How they are drawn (judgement)
+
+- **The places:**
+  - **The mizen peak:** the aftermost gaff's outer end, else the aftermost mast's head.
+  - **A named topmast head:** that mast's topmast head; a two-masted ship's mizen is her main.
+  - **The ensign staff:** 2.6 m above her stern lantern.
+  - **The masthead, and no place given:** her main's highest point.
+- **The figures:** the lanterns are 1.5 m apart, hung below their place.
+  - Abreast or horizontal: across her.
+  - One over the other: a column.
+  - A triangle or a square: their corners.
+  - In one place: a cluster.
+  - High and low: across her by the main topmast head, and 3 m above her main mast's foot.
+  - Lights at every masthead: one at each.
+- **"N lights" with no place:** fore and aft, at her mastheads and her ensign staff, spread over
+  them.
+  - The first try hung them along a line from her fore top to her stern lantern. They stood among
+    her sails and read as glows on the canvas.
+  - At the trucks they stand clear above the sails.
+- **A rocket:**
+  - **The rise:** let go from her lee quarter, it rises in 2.5 s to 6 m above her highest
+    masthead, with four sparks trailing.
+  - **The burst:** ten stars, thrown out and falling, gone in 1.6 s.
+  - **Its height:** far less than a signal rocket rose. The orbit frames her with about 13 m
+    above her trucks, so a burst 55 m above her rail lay at the frame's top edge and out of it.
+  - **Its light:** a rocket's sparks and stars glow and light nothing. They are 60 m up, and a
+    flash's light falls to half in 3 m, so lighting her with them changed no pixel. It cost
+    28 ms a frame in the orbit, where the sea's every pixel summed them.
+- **A false fire:** held 1 m out beyond her quarter and 1.5 m above her rail, both quarters in
+  turn. It burns about half again as strong as a 6 lb gun's flash at its first instant, with a
+  flicker and two seconds to catch. Its smoke is let go every 4 s as a small round's.
+- **A signal gun:** the next of her lee side's guns, fore to aft (judgement: guns fired to
+  leeward). Its flash and smoke are made by the action's own code (`effects`), as the ships in
+  sight's rounds are.
+- **The colours:** each glow takes its own colour: the lanterns warm, a rocket's a pale gold, a
+  false fire's a blue-white.
+  - The light a false fire throws on her faces takes the flashes' one colour, warm, since the
+    faces' shader has one colour for all the flashes.
+- **The limits:**
+  - **Glows:** up to 48 in all.
+  - **Lighting:** the first 16 lanterns (hers, then the signals', then the ships in sight's)
+    light the faces and the sea, as before. So do the 16 strongest flashes that light at all.
+
+**The clock.** Each signal is timed from its breaking out on the game's clock, as the action's
+flashes and smoke are: still while the clock is held, and drawn anew each frame while it runs.
+The cloth's frame carries the drawing while any signal is yet to come or still burning (its
+smoke included).
+
+### What is served, and what is not
+
+**Served,** pilot-only, by `GET /api/pilot/ships`:
+- **`own.lights`.**
+- **`own.signals`, and `signals` on each ship in sight:** each night signal, fog signal,
+  private signal and reply she has made and not hauled down, with:
+  - its key, its book and its words (`Entry.show`, `Entry.fire`, the private table's);
+  - its meaning;
+  - the tick it was made, and the tick it breaks out.
+- **A private signal or its reply:** only when it is by lights or fire. By day it is flags, and
+  is served as flags already.
+
+**Not served:**
+- **A hoist not yet run up.** Hers appeared once it broke out, 66 s after the order, and not
+  before. So the page never sees a signal before it shows.
+- **The fog signals kept** (`Locker.fog_signals`, `fog_since`): a bell every two minutes at
+  anchor, a gun every half hour under way in company, the drum alone. They are sound, apart from
+  the gun. Serving `fog_since` would draw that gun as a repeated signal.
+- **An answer by night.** The game's answer is the answering pendant, a flag, by night as by
+  day. It is not a night signal, and is not drawn.
+- **The month's private table.** So "the private signal's lights" is drawn as nothing.
+
+### What was seen
+
+The pose: the game's frigate *Amazon* off Cartagena after dark (from 1805-06-14T21:50), plain
+sail set. The British brig-sloop *Wasp* lies a cable and a half on her starboard beam, and the
+merchant brig is to the northward. Every shot was taken with the clock held at the second named.
+
+1. **"Make the signal to reef the topsails"** (the night book's No. 9: four lights and a rocket
+   or false fire), the orbit from her larboard quarter:
+   - **At once:** four lanterns, at her three mastheads and her ensign staff.
+   - **Seconds 1 and 2:** the rocket rising from her lee quarter with its trail.
+   - **Second 3:** its stars above her trucks.
+   - **Second 10:** the stars gone, the lanterns burning on.
+2. **"Make the signal enemy in sight"** (two guns and a rocket or false fire):
+   - **The guns:** her foremost lee gun at second 0 and the next at second 5, each with its
+     flash and smoke.
+   - **The rocket:** at second 10.
+3. **"Make the signal negative"** (two false fires): one at each quarter, lighting her mizen,
+   their smoke drifting off to leeward. Still burning at second 30.
+4. **The brig-sloop's own signal, served:**
+   - **How it was made:** in a launcher in scratch, since the game's captains made none in this
+     pose. It sets her stern lantern and makes the night book's "a strange sail in sight" (one
+     gun, two lights one over the other and a rocket) on her locker at tick 90, as her captain
+     would.
+   - **Seen across the frigate from her larboard bow** at 318 m: her gun, her two lanterns, her
+     stern lantern, and her rocket bursting over her.
+
+No error on the page in any of them. On the game's own server, with the light alone, the page
+says nothing and draws as before (her lights are asked once, and the 404 is the console's one
+line, as with the ships). With the ships on as well, it says once that no ships in sight are
+served.
+
+### The cost by night
+
+A finished frame was timed in this container's software card (SwiftShader), the clock held at
+about 21:52:
+- **The timing:** fifteen frames, each finished by reading a pixel back. Three runs each, the
+  range given.
+- **The full hoist,** put into the page at once:
+  - her reef signal's four lanterns as its rocket bursts;
+  - her enemy-in-sight's first gun as it fires;
+  - two false fires half a minute alight with their smoke;
+  - lights at every masthead, with a gun;
+  - the brig-sloop's own signal at eight seconds.
+- **What that makes:** 9 lanterns, 13 flashes (3 that light), 19 smoke rounds and 3 guns.
+
+| The view (the light, the flashes, the smoke, the ships in sight) | Without the signals (ms) | The full hoist (ms) |
+|---|---|---|
+| The fixed view | 11 to 14 | 33 to 35 |
+| The orbit | 20 to 24 | 52 to 56 |
+| The orbit, every switch on (the cloth, the shadows, the sails held, the coast as well) | 23 to 26 | 52 to 64 |
+
+Each part alone, against 10 to 11 ms with none in the fixed view (one run each, about 2 ms of
+noise):
+
+| Part | Fixed view (ms) | Orbit (ms, against 21) |
+|---|---|---|
+| Four lanterns | up to +2 | +5 |
+| A rocket's burst (glowing only) | none | none |
+| A rocket's burst, lighting as the flashes do (the first try) | +5 | +28 |
+| A gun as it fires | up to +3 | none |
+| A gun's smoke at 10 s | +1 | none |
+| Two false fires, without their smoke | +1 | +2 |
+| Two false fires with their smoke (16 rounds) | +7 to +8 | +6 |
+
+- **The smoke is the most of it.** A false fire's smoke let go every 2 s (32 rounds) cost
+  +17 ms; every 4 s it costs about half that.
+- **Reading the signals:** at most 0.3 ms a frame. Each signal's words are read once and kept by
+  its key, its breaking out and its words.
+
+### The fixed view, the model's picture and the tests
+
+- **The fixed view, the switches off:** every pixel the same, old (1efa7c5) beside new, for the
+  same 60 views, lit and by night.
+- **The model's picture is unchanged.** Its path draws her alone, without the light, her
+  lanterns or any signal.
+- **The page on the game's own server:** as above.
+- **The tests:** `tests/test_server.py`, `tests/test_map_view.py` and `tests/test_browser_probe.py`
+  with `--slow`, on 4bd9025's tree: 83 passed, none skipped, in 295 seconds. No test was
+  skipped, xfailed or loosened, and no pin moved. `freesail/ui/pilot_ships.py` is ruff clean.
+
+### For the real build
+
+- **The night book in full.** The figures of the 1799 book's leaves 38 and 39 (lights in figures
+  in the presence of an enemy), the places each book gives its lights, and the signal's lanterns
+  hoisted by their halyards in the time the game gives a hoist.
+- **The game to fire a signal's guns.** The game fires no gun for a signal, so the guns are
+  drawn on the page's times. The engine should time each gun within the signal, so the game and
+  the picture agree by construction. A signal gun would then be heard where the game hears it.
+- **A rocket's true height,** with a view that can follow it up.
+- **Each light's own colour on the faces:** a colour for each flash in the shader, so a false
+  fire's blue-white lights her as it glows.
+- **The fog signals kept** (`fog_since`) served and drawn, and the sounds (a bell, a drum,
+  muskets) said in words, since they cannot be seen.
+- **Served through the game's own snapshot**, not the pilot's route, under a ruling on whether
+  others' signals are served.
+- **A false fire's smoke as one stream** in place of rounds: fewer puffs, at a fraction of the
+  cost.
+
+### Files touched
+
+- `client/shipgl.js`:
+  - `nightShow`, `signalLampsOf`, `signalFlashesOf`, `signalSmokeOf`, with a rig's places
+    (`rigOf`, `signalPlaceOf`, `quarterOf`);
+  - `opts.signalLamps`;
+  - each flash's own colour, and glowing only;
+  - glows up to `MAX_GLOWS`, with `MAX_LAMPS` and `MAX_FLASHES` lighting.
+- `client/app.js`:
+  - her lanterns as served (`herLanterns`), the override's turn;
+  - the night signals (`nightIn`, `nightOfShip`), the others' flashes and smoke as one ship's
+    (`flashesFor`, `roundsFor`);
+  - the server asked with the light on, the missing server said once with the ships or the coast;
+  - the cloth's frame kept while a signal is alive.
+- `freesail/ui/pilot_ships.py`: `own` (`own_lights`), and `signals` on each ship in sight
+  (`night_signals`). It is ruff clean, with no line over 100.
+
+### Poses, for the coordinating session
+
+- **The scenario,** in scratch: the game's frigate (`data/ships/frigate-36.yaml`) off Cartagena,
+  from 1805-06-14T21:50, at 37 31.8 N 0 59.1 W, heading 090° at four knots, the wind north at
+  eight knots, clear.
+  - In sight: a British brig-sloop (`brig-sloop`) at 37 31.65 N 0 59.05 W, and the British
+    merchant brig *Two Brothers* at 37 33.3 N 0 59.4 W, both cruising off Cartagena.
+  - Orders: `set plain sail`, `hoist the top lights`.
+  - Served with `python -m freesail.ui.pilot_ships --pilot-ships --scenario <file>`.
+- **The address:** `?view=webgl&light=1&flash=1&smoke=1&ships=1&orbit=1&facing=250`, and
+  `facing=336` to look across her at the brig-sloop.
+- **The poses:**
+  1. After five minutes or so, her sail set, order `make the signal to reef the topsails`. Hold
+     the clock a second to three seconds after it breaks out (66 s after the order) for the
+     rocket and its burst; the lanterns stay.
+  2. `make the signal enemy in sight`: hold at its breaking out, and five seconds after, for the
+     guns; ten to thirteen seconds after for the rocket.
+  3. `make the signal negative`: the two false fires, any time in the minute after.
+  4. **The brig-sloop's signal:** her signal made on her locker after `prepare_game`, at tick 90
+     (`signals.make_hoist(vessel_locker(v), books, entry, quals, "wasp", 90, at_once=True)`, the
+     entry `books.find("a strange sail in sight", "night")`), in a launcher of a few lines. Seen
+     at `facing=336` from tick 95 to about 100.
