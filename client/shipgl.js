@@ -183,7 +183,8 @@
     };
   }
 
-  /** Triangles [i, j, k] of a 3D outline by ear clipping in its own plane (Newell's normal). */
+  /** Triangles [i, j, k] of a 3D outline by ear clipping in its own plane (Newell's normal), or,
+   *  where the outline folds in that plane, in the nearest plane where it does not (`unfolded`). */
   function earClip(pts) {
     var n = pts.length;
     if (n > 1 && Math.abs(pts[0][0] - pts[n - 1][0]) + Math.abs(pts[0][1] - pts[n - 1][1]) + Math.abs(pts[0][2] - pts[n - 1][2]) < 1e-9) n -= 1;
@@ -202,9 +203,110 @@
     else if (ay >= az) { X = 2; Y = 0; s = N[1]; }
     var q = [];
     for (var j = 0; j < n; j++) q.push([pts[j][X], pts[j][Y]]);
+    var tris = clipFlat(pts, n, q, s < 0, false);
+    if (tris) return tris;
+    // No ear: the outline folds in its own plane, two of its points falling together there. A strip
+    // of the side carried round the quarter to the stern's middle line, along the foot of the
+    // transom, is one: seen square to her side, that foot is a point. A fan from one point, as
+    // here before, laid long triangles across the stern, one of them in the transom's own plane,
+    // and the two fought in depth: the stern's flicker under the light (V-g6). So the outline is
+    // clipped in the planes nearest its own where it is simple, as the SVG view fills it from that
+    // side, and of them the triangles of least area are kept: the surface spanning it with no
+    // fold. Least area is a choice a strip and its fellow on the other side make alike.
+    for (var step = 1; step <= 3; step++) {
+      var planes = unfolded(N, step), least = Infinity, kept = null;
+      for (var c = 0; c < planes.length; c++) {
+        var u = planes[c][0], w = planes[c][1], r = [], turn = 0;
+        for (var k = 0; k < n; k++) r.push([dot(pts[k], u), dot(pts[k], w)]);
+        if (!simple(r)) continue;
+        for (var e = 0; e < n; e++) turn += r[e][0] * r[(e + 1) % n][1] - r[(e + 1) % n][0] * r[e][1];
+        tris = clipFlat(pts, n, r, turn < 0, false);
+        var area = tris ? areaOf(pts, tris) : Infinity;
+        if (area < least - 1e-9) {
+          least = area;
+          kept = tris;
+        }
+      }
+      if (kept) return kept;
+    }
+    return clipFlat(pts, n, q, s < 0, true); // none: the shortest cuts, in the ship's metres
+  }
+
+  // the triangles' whole area, in the ship's square metres
+  function areaOf(pts, tris) {
+    var sum = 0;
+    tris.forEach(function (t) {
+      var a = pts[t[0]], b = pts[t[1]], c = pts[t[2]];
+      var u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      var x = u[1] * v[2] - u[2] * v[1], y = u[2] * v[0] - u[0] * v[2], z = u[0] * v[1] - u[1] * v[0];
+      sum += Math.sqrt(x * x + y * y + z * z) / 2;
+    });
+    return sum;
+  }
+
+  function dot(a, b) {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  }
+
+  // planes near the one square to `N`, as [u, w] across each: `N` turned about her three axes
+  // each way by `step` eighths of a right angle
+  function unfolded(N, step) {
+    var len = Math.sqrt(dot(N, N)), out = [];
+    if (!(len > 0)) return out;
+    var m = [N[0] / len, N[1] / len, N[2] / len];
+    [0, 1, 2].forEach(function (axis) {
+      [1, -1].forEach(function (sign) {
+        var t = (sign * step * Math.PI) / 8, c = Math.cos(t), s = Math.sin(t);
+        var a = (axis + 1) % 3, b = (axis + 2) % 3, M = m.slice();
+        M[a] = c * m[a] - s * m[b];
+        M[b] = s * m[a] + c * m[b];
+        if (Math.abs(dot(M, m)) > 1 - 1e-9) return; // `N` along this axis: no turn
+        var e = [0, 0, 0];
+        e[Math.abs(M[0]) < Math.abs(M[1]) ? (Math.abs(M[0]) < Math.abs(M[2]) ? 0 : 2) : Math.abs(M[1]) < Math.abs(M[2]) ? 1 : 2] = 1;
+        var u = [M[1] * e[2] - M[2] * e[1], M[2] * e[0] - M[0] * e[2], M[0] * e[1] - M[1] * e[0]];
+        var ul = Math.sqrt(dot(u, u));
+        u = [u[0] / ul, u[1] / ul, u[2] / ul];
+        out.push([u, [M[1] * u[2] - M[2] * u[1], M[2] * u[0] - M[0] * u[2], M[0] * u[1] - M[1] * u[0]]]);
+      });
+    });
+    return out;
+  }
+
+  // an outline flat in its plane with no two points together and no two edges crossing or touching
+  // but at the point they share
+  function simple(r) {
+    var n = r.length, lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+    r.forEach(function (p) {
+      lo = [Math.min(lo[0], p[0]), Math.min(lo[1], p[1])];
+      hi = [Math.max(hi[0], p[0]), Math.max(hi[1], p[1])];
+    });
+    var eps = 1e-6 * Math.max(hi[0] - lo[0], hi[1] - lo[1], 1e-9);
+    function cr(o, u, w) {
+      return (u[0] - o[0]) * (w[1] - o[1]) - (u[1] - o[1]) * (w[0] - o[0]);
+    }
+    function meet(a, b, c, d) {
+      var d1 = cr(c, d, a), d2 = cr(c, d, b), d3 = cr(a, b, c), d4 = cr(a, b, d);
+      var tol = eps * Math.max(Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]), Math.abs(d[0] - c[0]) + Math.abs(d[1] - c[1]));
+      return d1 * d2 <= tol * tol && d3 * d4 <= tol * tol &&
+        Math.max(a[0], b[0]) >= Math.min(c[0], d[0]) - eps && Math.max(c[0], d[0]) >= Math.min(a[0], b[0]) - eps &&
+        Math.max(a[1], b[1]) >= Math.min(c[1], d[1]) - eps && Math.max(c[1], d[1]) >= Math.min(a[1], b[1]) - eps;
+    }
+    for (var i = 0; i < n; i++) {
+      for (var j = i + 1; j < n; j++) {
+        if (Math.abs(r[i][0] - r[j][0]) + Math.abs(r[i][1] - r[j][1]) < eps) return false;
+        if (j === i + 1 || (i === 0 && j === n - 1)) continue;
+        if (meet(r[i], r[(i + 1) % n], r[j], r[(j + 1) % n])) return false;
+      }
+    }
+    return true;
+  }
+
+  /** Ear clipping of the outline `pts` (its first `n` points) flat as `q`, in its turn reversed or
+   *  not; null where no ear is left before the end, unless `force`, which then cuts the shortest. */
+  function clipFlat(pts, n, q, reversed, force) {
     var idx = [];
     for (var k = 0; k < n; k++) idx.push(k);
-    if (s < 0) idx.reverse();
+    if (reversed) idx.reverse();
     function cr(o, u, w) {
       return (u[0] - o[0]) * (w[1] - o[1]) - (u[1] - o[1]) * (w[0] - o[0]);
     }
@@ -215,6 +317,19 @@
     function far2(a, b) {
       var x = pts[a][0] - pts[b][0], y = pts[a][1] - pts[b][1], z = pts[a][2] - pts[b][2];
       return x * x + y * y + z * z;
+    }
+    // of the ears left with none clean, those not turned in first, and of them the shortest cut
+    function shortestCut() {
+      var m = idx.length, best = -1, bestIn = true, bestLen = Infinity;
+      for (var e = 0; e < m; e++) {
+        var i0 = idx[(e + m - 1) % m], i2 = idx[(e + 1) % m];
+        var inward = cr(q[i0], q[idx[e]], q[i2]) < -1e-12, len = far2(i0, i2);
+        if ((inward && !bestIn) || (inward === bestIn && len >= bestLen)) continue;
+        best = e;
+        bestIn = inward;
+        bestLen = len;
+      }
+      return best;
     }
     var tris = [], guard = 0;
     while (idx.length > 3 && guard++ < 4 * n) {
@@ -236,7 +351,10 @@
         best = e;
         bestLen = len;
       }
-      if (best < 0) break;
+      if (best < 0) {
+        if (!force) return null;
+        best = shortestCut();
+      }
       tris.push([idx[(best + m - 1) % m], idx[best], idx[(best + 1) % m]]);
       idx.splice(best, 1);
     }
