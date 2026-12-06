@@ -2556,3 +2556,118 @@ or skipped. No test was added, skipped, xfailed or loosened.
 **The Cartagena scenario, `?view=webgl&orbit=world&coast=1&light=1&facing=120`,** then the order
 `steer north` and the clock at 10x. The hills stay where they are in the view, and she swings
 under the eye.
+
+## 2026-12-06: experiment (a), the guns' flashes as lights, at 6bf2f26
+
+On `claude/pkg-90-webgl-pilot` alone, never merged. The order V-g6, item (a): "the gun's flash as
+a point light from the firing events, a ripple in a broadside". Behind its own switch, with the
+WebGL view on: `&flash=1`, or the key f, which was free. Off by default. It works with the light
+on or off, and in the orbit.
+
+### What it is drawn from
+
+- **The firing events are the game's own,** as package 81 reads them: the rise in each gun's
+  served `fired` count between two snapshots.
+- **The flash's place and its 0.15 s** are the action's own (`effects`), at the muzzle as run
+  out.
+- **Its strength** is the gun's served charge over 6 lb: 1 for the frigate's 18-pounders, 2 for
+  a 36-pounder's 12 lb. It fades as the square of its time left.
+
+### The light
+
+- **A point light at the muzzle** while the flash lives, warm white.
+  - It lights a face by 3 at its foot, times its strength, falling to half at 3 m: judgement.
+  - A face takes it by its own normal, turned to the viewer's side, as it takes the sun and her
+    lanterns. A sail takes it through the cloth from behind, as the sun's. A line takes half.
+  - It lights her alone, as her lanterns do: another ship takes none of it.
+- **A glow at the muzzle,** three times the flash's own size, drawn in the WebGL. The SVG's star
+  is left out while the switch is on.
+- **On the water, in the orbit:** each flash is a streak toward the eye by the waves' slopes, as
+  her lanterns' are, at about a lantern's strength. The fixed view's band of sea takes none.
+- **At most 16 at once,** the strongest. A frigate's broadside, rippled, has two or three alive
+  at once.
+- **The WebGL is redrawn every frame while a flash is alive,** and once after.
+
+### The ripple
+
+- **What the game serves.** A broadside at the word fires every gun that is ready and bears in
+  one tick (`Battery._broadside`). The snapshot stamps every round with that tick, which the
+  design's §4.1 already said ("Plainly, for the lead").
+- **What the pilot draws.** The rounds that share a stamp are rippled through that tick from
+  forward aft, evenly, one second from the first to the last.
+  - The plume and the recoil follow each round's own moment, so the smoke runs aft with the
+    flashes.
+  - Rounds the game stamps in different ticks, as "fire as they bear" does, keep their own.
+- **Judgement, plainly.** The game keeps no time within a tick. The ripple's order and length are
+  the pilot's. A real build would stamp each round with its own moment in the engine.
+
+### Measured
+
+**The broadside stepped.** The page's action clock was pinned once the broadside was served,
+then stepped a tenth of a second at a time, a frame at each step.
+- The frigate fired 11 rounds at the word, and in a second run 19.
+- The flashes ran from her forecastle gun aft, two alive at each step. Each lit her side about
+  its port, a warm pool fading over 3 to 6 m.
+- By day (the sun 35 degrees up) the pools show faintly at the ports. At dusk and by night they
+  are bright.
+
+**Speed.** The three-decker at 960 by 600 in the harness, her mesh kept, a draw to its last pixel.
+Each figure is the median of three runs of twelve draws, in ms. V-l's tiers ran beside these, so
+they hold to a few milliseconds.
+
+| | Fixed, light off | Fixed, light on | Orbit, light off | Orbit, light on |
+|---|---|---|---|---|
+| No flash | 2.7 | 2.2 | 4.4 | 6.9 |
+| 16 flashes, the most | 3.6 | 2.4 | 6.7 | 7.4 |
+
+**The live frames through a broadside:** the frigate's, 2.5 s from the rounds' arrival, the time
+between frames as the page shows them, in ms, two runs each.
+
+| | Frames | Median | 95th | Longest |
+|---|---|---|---|---|
+| The switch off | 127, 71 | 16.7, 33.3 | 50, 67 | 100, 150 |
+| The switch on | 66, 97 | 33.3, 16.7 | 83, 67 | 100, 100 |
+
+- **No difference shows** beyond the machine's own swing.
+- **The heavier work in a broadside is the recoil's, as before the switch.** While a gun runs in,
+  her skeleton and mesh are rebuilt each frame. The ripple spreads that over the second.
+
+### What it does not do, for a real build
+
+- **No shadow.** A flash lights every face turned to it, even one that another part of her hull
+  stands in front of.
+- **The smoke is not lit by it yet.** The plume is still the SVG's here, under the WebGL's
+  canvas where her hull is. Experiment (b) draws the smoke in the WebGL.
+- **The fixed view's sea** takes no flash.
+
+### The model's picture, and the fixed view
+
+- **The fixed view, the switch off:** every pixel the same, old (1efa7c5) beside new. That held
+  for the same 60 views as the orbit's note.
+- **The model's picture is unchanged.** Its path passes no flash.
+
+### The tests
+
+On 6bf2f26: the server's tests, the map view's, and the browser's probe. 69 passed, none failed
+or skipped. No test was added, skipped, xfailed or loosened.
+
+### Poses, for the coordinating session
+
+**The pose's scenario** is the game's own `data/scenarios/exercising-the-great-guns.yaml` with
+three changes, kept in scratch:
+- `start: 1805-06-14T20:40`, dusk;
+- no `standing_orders`;
+- these orders in its `orders:` list: `beat to quarters`, `cast loose the guns`, `load with round
+  shot`, `run out the guns`, `engage a mark four cables on the starboard beam` and `hold your
+  fire`.
+
+Run it at 10x until her starboard guns are loaded and run out (about two minutes of her clock),
+bring the clock to 1x, and give `fire`.
+
+1. **`?view=webgl&flash=1&light=1&facing=90`:** her starboard broadside at dusk. The flashes run
+   aft along her side in a second, each lighting her side about its port.
+2. **`?view=webgl&flash=1&light=1&orbit=1&facing=60&sun=300,-10`:** at night from her starboard
+   bow, in the orbit. Each flash streaks the water toward the eye.
+3. **`&sun=200,35` in place of the night:** by day, the pools faint at the ports.
+4. **The same first pose without `&flash=1`:** the SVG's stars, all at once in the tick, as
+   before.
