@@ -3367,3 +3367,199 @@ in ms.
    today shows through it.
 3. **The fixed view, `?view=webgl&aback=1&light=1&facing=135&sun=200,35`,** her starboard
    quarter, the key a to compare.
+
+## 2026-12-06: experiment (d), the sun's shadows, at 4cbe72f
+
+On `claude/pkg-90-webgl-pilot` alone, never merged. The order V-g6, item (d): "Lighting pushed
+further, your pick: sun shadows, a scattering sky, a lit sea to the horizon with Fresnel and
+glitter, tone mapping and bloom, AO; plus a short note on the ceiling in WebGL2: PBR, cascaded
+shadows, SSAO, SSR, volumetrics; what needs WebGPU compute; costs."
+
+Behind its own switch, with the WebGL view and the light on: `&shadow=1`, or the key h, which was
+free. Off by default. It does nothing without the light. It works in the fixed view and in the
+orbit, with every other switch.
+
+### The pick, and why
+
+- **Sun shadows.** With the light on (experiment 1), each face takes the sun by its slope alone, so
+  a course under a topsail, the deck under the courses and the water under her lee are as bright
+  as the topsail itself. Shadow is the largest cue the light still lacks.
+- **The lit sea is in place already:** the orbit's sea to the horizon has its glitter, and turns to
+  the sky's colour toward the horizon by Schlick's Fresnel (experiment 1 and the orbit).
+- **Not built:** the scattering sky, tone mapping and bloom, and AO. The ceiling note below says
+  what they would take.
+
+### How it is drawn (`shadowOf`, `shadowPass`, `sunlit` in shipgl.js)
+
+1. **A map of her faces' depths as the sun sees them,** drawn before all else.
+   - 2048 by 2048 depths, square about her frame as the sun sees it, with 2 m to spare.
+   - A texel of 3.3 to 4.2 cm for the frigate as the sun moves, 4.2 to 5.1 cm for the three-decker,
+     1.7 to 1.9 cm for the cutter (worked from her frame as the map's code does).
+   - Each face's depth is pushed a little away from the sun by its slope (a polygon offset of 1.5
+     by its slope and 2 units), against its own shadow.
+   - What lies below the water casts none.
+2. **A point takes the sun by the share no nearer face of hers stops.**
+   - The point is first lifted 1.5 texels off its face toward the sun.
+   - Nine samples, 5 cm apart about it, are compared by the card (a shadow sampler), and their
+     share is the light.
+   - This softens the edge by a few centimetres. A real penumbra would grow with the distance to
+     the face that casts it; this one does not.
+3. **What takes the shadow:**
+   - **her faces:** her hull, her deck and her fittings;
+   - **her sails, from either side:** a sail lit through from behind is darkened by what shades its
+     sunward side;
+   - **the flags, flat or as cloth;**
+   - **the smoke's puffs:** a puff in her shadow is darker;
+   - **the orbit's sea:** in her shadow, the water's own colour (what it gives up from beneath, lit
+     by the sun) takes 40% less, and the sun's glitter on it none.
+4. **What casts it:** her faces, her sails and her flags. The flags as cloth go into the map as
+   they move.
+5. **The map is kept** while her mesh, her heel, the sun and her flags' cloth are as they were.
+   - A turn of the view, the orbit's drag or the wheel draws no new map.
+   - Counted, in the harness: over six turns of the view, the map's framebuffer was bound twice,
+     to make it and to draw it once. With her heel moved by a millionth each draw, it was bound 6
+     times in 6.
+   - Counted, in the page with the flags as cloth: with the clock held, it was drawn anew in none of
+     30 redraws. With the clock let go at 1x, it was drawn anew on every draw: 50, counting the
+     page's own frames between them.
+
+All its figures are judgement:
+- the map's size and margin;
+- the offset and the lift;
+- the nine samples' spacing;
+- the sea's 40%.
+
+They were set by looking for acne and for light leaking at the feet of her sails, from her beam,
+her quarter, her bow, astern, above and low, by day.
+
+**What it does not do:**
+- **Her spars and rigging cast and take no shadow.** They are lines drawn a few pixels wide on the
+  screen, with no width in the world.
+- **The smoke casts none,** on her or on itself.
+- **Other ships in the scene cast none.** The map is hers alone.
+- **Only the sun casts.** Her lanterns and the guns' flashes light without shadows.
+- **The penumbra does not grow with distance** (above).
+
+### Seen
+
+By day, `sun=200,35` and `sun=230,35`, from her beam, quarter, astern, above and low:
+- **Her sails shade the sails below and to leeward of them,** and the deck under the courses.
+- **Her shadow lies on the orbit's sea,** darker and without the glitter.
+- **The smoke is darker in her shadow.**
+- **No acne was seen** on her faces or her sails.
+- **Thin bright slivers cross a few shadowed sails and her deck** where the sun comes between two
+  sails. One sliver on the deck by her main mast's foot could not be told, by looking, from light
+  leaking under a sail's foot.
+- **With every switch on together** (the light, the cloth, the shadows, the sails held, the smoke
+  and the flashes), in the live page, in the orbit and the fixed view: no errors.
+
+### The cost
+
+In headless Chromium, whose WebGL2 is SwiftShader: software, on the CPU. This browser offers no
+timer query, so the card's own time cannot be read apart. Every figure here is the CPU's time
+with the browser made to finish the draw.
+
+**A draw in the harness:** the three-decker lit, 960 by 600, her mesh kept. Each figure is the
+median of three runs of twelve draws, in ms, two runs: an earlier one on the shadows' code before
+it was merged with the press, and one on 4cbe72f.
+
+| | No shadows | Shadows, the map kept | Shadows, the map drawn anew every draw |
+|---|---|---|---|
+| Fixed view | 1.5, 1.3 | 2.1, 2.0 | 2.2, 1.9 |
+| Orbit | 3.2, 2.6 | 4.0, 3.0 | 3.3, 3.5 |
+
+- **The shadows add about 0.4 to 0.8 ms a draw,** the nine samples a pixel.
+- **The map drawn anew adds little on top:** the map's own draw is her faces once, with no shading.
+
+**The page's own redraw on 4cbe72f.** The game's frigate dressed, with sail set, `sun=200,35`,
+`facing=250`. Each figure is the median of 30 redraws, the browser made to finish each, in ms,
+two runs.
+
+| | Shadows off | Shadows on |
+|---|---|---|
+| Flags flat, fixed | 1.8, 1.9 | 1.4, 1.3 |
+| Flags flat, orbit | 1.7, 2.4 | 2.1, 2.9 |
+| Flags as cloth, clock held, fixed | 2.2, 2.0 | 2.0, 2.6 |
+| Flags as cloth, clock held, orbit | 2.2, 2.2 | 3.5, 2.4 |
+| Flags as cloth moving (clock at 1x), fixed: the map drawn anew each frame | 2.7, 2.3 | 2.6, 2.4 |
+| Flags as cloth moving (clock at 1x), orbit: the map drawn anew each frame | 3.7, 2.5 | 3.5, 3.0 |
+
+- **In the page, the shadows cost about as much as the spread between runs:** at most 1.3 ms a
+  redraw, and often nothing to be seen.
+- **A turn of the view draws no new map.** The map is drawn anew only as she, her heel, the sun or
+  the cloth changes.
+
+### The fixed view, the model's picture and the tests
+
+- **The fixed view, the switches off:** every pixel the same, old (1efa7c5) beside new, for the
+  same 60 views.
+- **The model's picture is unchanged.** Its path passes no shadow.
+- **On 4cbe72f:** the server's tests, the map view's and the browser's probe. 69 passed, none failed
+  or skipped. No test was added, skipped, xfailed or loosened.
+
+### The ceiling in WebGL2: a short note
+
+**What this machine's browser gives,** measured:
+- the renderer: ANGLE over Vulkan on SwiftShader, a software device;
+- WebGL 2.0 with GLSL ES 3.00;
+- textures up to 8192, 2048 array layers, 3D textures up to 2048;
+- up to 4 samples of antialiasing;
+- 8 colour attachments, and float colour buffers (`EXT_color_buffer_float`) with linear filtering;
+- transform feedback;
+- `WEBGL_multi_draw` and `OVR_multiview2`;
+- no timer query;
+- WebGPU offered, but with no adapter.
+
+What follows is judgement, not measured.
+
+- **Physically based shading** (a GGX highlight, lit from a prefiltered sky): within WebGL2. Each
+  pixel's shading costs a little more.
+  - She is drawn in flat colours without textures. It would show in her paint and the sea's
+    highlight more than in her canvas.
+- **Cascaded shadows:** within WebGL2, as a texture array (one layer a cascade) or an atlas, each
+  cascade drawn anew as the view moves.
+  - They are needed once the scene spans more than her: the ships in sight at range, the coast.
+  - Her one map covers her alone at about 3 cm a texel. A ship a mile off would need a cascade of
+    its own, or a map a ship.
+  - Cost: a draw of the casters for each cascade, each frame the view moves.
+- **Ambient occlusion (SSAO):** within WebGL2.
+  - Her depth and normals go to two colour attachments in the first pass, then one full-screen
+    pass of 8 to 16 depth samples a pixel, and a blur.
+  - It would darken her deck under the gangways, her guns' ports and the sails' feet.
+  - Cost: two full-screen passes a frame. On this machine's software device that would be the
+    expensive part; on a graphics card, far less.
+- **Screen-space reflections (SSR):** possible in WebGL2, by marching each pixel's ray through the
+  depth buffer.
+  - But her sea is a plane, and a plane's reflection is cheaper and exact drawn as her mirror: her
+    mesh drawn a second time, flipped about the water, into a texture.
+  - SSR loses what is off the screen; the mirror does not.
+- **Volumetrics** (light shafts through the smoke, haze lit by the sun, the smoke shading itself):
+  within WebGL2, by marching rays in a fragment shader through a 3D texture, or through a map of
+  the smoke's opacity as the sun sees it (float targets are there).
+  - Cost: per pixel and per step. The heaviest of these.
+- **What wants WebGPU's compute:**
+  - **Sorting the smoke's puffs on the card:** WebGL2 has no compute, so the sort stays on the CPU
+    (experiment (b)).
+  - **The cloth's steps on the card:** transform feedback can do the steps in WebGL2. Compute does
+    them, and the collisions with her rigging, more plainly.
+  - **Many lights:** her lanterns, the flashes and other ships' lights. Compute culls them into a
+    grid over the screen (clustered lighting). WebGL2 must loop over every light for each pixel,
+    which keeps them to a few dozen at a bearable cost.
+  - **A sea of waves by FFT:** possible in WebGL2 by ping-ponging fragment passes, natural in
+    compute.
+  - **Draws made on the card** (indirect draws): for a fleet or a coast drawn in pieces.
+- **The browser here has WebGPU but no adapter.** Nothing WebGPU could be tried on this machine.
+
+### Poses, for the coordinating session
+
+1. **By day, the orbit: `?view=webgl&light=1&shadow=1&orbit=1&facing=250&sun=200,35`,** the game's
+   frigate with sail set (experiment (b)'s by-day scenario), the eye lifted a little.
+   - Her topsails shade her courses, her courses shade her deck, and her shadow lies on the water
+     to leeward without the glitter.
+   - The key h for the same without the shadows.
+2. **From astern, low, `&facing=180`:** her sails shading one another down the masts, the spanker
+   shading the ensign.
+3. **With `&smoke=1&flash=1` and `fire` (the dusk guns by day):** the smoke darker where it drifts
+   into her shadow.
+4. **The fixed view, `?view=webgl&light=1&shadow=1&facing=90&sun=200,35`:** her beam, the shadows
+   on her side and deck.
