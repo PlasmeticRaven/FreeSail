@@ -5187,3 +5187,32 @@ The four:
 **Her own tests on that tree pass, with B-1 and the three conflicts resolved as §35.14 says.**
 Her slow tier, `--slow -m every_hull` and her pace are next, on the scratch merge moved to
 b958fa91.
+
+### 35.16 Every hull and the slow tier on the scratch merge: my part clean, two more of the engine's
+
+On the scratch merge moved to b958fa91 (§35.15's tree with the engine's fixed head merged over it,
+no conflict). These are not the reported runs: those come on my one merge of `…/pkg-90`.
+
+- **Every hull, `--slow -m every_hull`:** 1,451 tests, 1,450 passed. The one failure is §35.15's
+  settee guard, the engine's.
+- **The slow tier, `--slow -m "slow and not pace"`:** 753 tests, 742 passed, 9 xfailed (the
+  trunk's own marks), 2 failed, in 1 h 53 min. Neither failure is on her files; both fail the same
+  way on b958fa91 alone:
+  - `tests/test_known_truths.py`, truth 7-499 (the frigate from Port Mahon to Tarragona's road by
+    her short book): an urgent line at tick 5,033, at 5.3 kn, where the truth wants none (line
+    17833 on b958fa91).
+  - `tests/test_captain_trials.py:453`,
+    `test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind`: her fourth
+    step, "beating", comes at 60,240 s where the pin has 59,940.
+- **None of her tests failed** in any tier of the scratch merge, with B-1 dropping her boat's
+  `towed`.
+- **What B-1 does to her way, measured once.** T-4's case (truth 7-684, seed 7, 15 kn, tacked
+  leaving her lateens; the test asserts only the ratio):
+
+  | Her boat | On the bad hand | Shifted |
+  |---|---|---|
+  | aboard, as filed now | 4.09 kn | 4.28 kn |
+  | a copy starting her in tow | 4.03 kn | 4.22 kn |
+
+  The tow's drag costs her 0.06 kn at about 4 kn. The figures in that test's docstring (3.96 and
+  4.19 kn) were measured on an older tree. I will correct them, old beside new, in my merge.
