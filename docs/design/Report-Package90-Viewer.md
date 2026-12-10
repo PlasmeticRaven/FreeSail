@@ -1631,3 +1631,135 @@ item 3 names, its line moved by this commit's lines above it:
   6582 and 6669).
 
 I go back to package 135's step 1, whose tiers are running.
+
+## 2026-12-10: the polacre's rules, b9e4d0c on `pkg-90-viewer-polacre` (nudge 182)
+
+**In short.**
+- **Three commits** on the branch `pkg-90-viewer-polacre`, cut from her branch at e9ea783:
+  - 7ac3b95, the xebec's four rules (7440f16) carried unchanged, so that the two branches meet in
+    the trunk as one change;
+  - b9e4d0c, the polacre's;
+  - the xebec's report section (5191ea4), carried unchanged for the same reason, before this one.
+- **Tests only,** in `tests/test_view_geometry.py`. Nothing of hers is changed. The drawing does
+  not change, and no pin moves.
+- **Her four items:**
+  - two take a new rule: the courses' sheet guard, and the jib-boom she has not got;
+  - one is met by the xebec's rule: her lower mast's foot;
+  - one is a row (`STEM_TACKED`), with a drawing departure measured for fault 86.
+
+| Her item | Test | What it takes |
+|---|---|---|
+| The lower mast's foot | a lower mast's foot sorted behind the near side | the xebec's rule: the deck under the foot found by its height at the foot's x |
+| The courses' sheet guard | the courses' sheet leads to the taffrail of a hull drawn from its profile | the same sheet drawn on her hull with no profile ends more than 0.1 m from hers |
+| The yards hang from the bowsprit | that test, and the level-root test | a bowsprit that rises carries a jib-boom, or is one piece with her head sails on it (`ONE_PIECE_BOWSPRIT`) |
+| `STEM_TACKED` | a stay to the stem lands on the stem head | a row, the empty set: her head sails cut from her file's corners |
+
+**Measured.** The tests I touched pass on every other committed file; only her two fail them, at
+her rows. Each new rule fails a file that forgets. I planted each fault in memory, in the graph or
+the state the test reads:
+- the frigate with her jib-booms taken away: the level-root test fails, she having neither a
+  jib-boom nor a row;
+- the polacre's outer jib tacked at x 21.5, beyond her drawn spar's end: it fails;
+- her jib with no corners: it fails;
+- her taffrail put on the stern drawn without a profile: the sheet guard fails.
+
+With her rows tried in my tree and not committed, all her tests of these items pass on both
+files: `ONE_PIECE_BOWSPRIT` with her two files, `BOWSPRIT_DRAWN` (1.170, 4.08) and `STEM_TACKED`
+empty.
+
+### Her lower mast's foot: the xebec's rule
+
+Her fore mast's foot stands at x +10.205, 1.423 m above the trader's water (1.703 on the polacre
+of war). The deck strip under it runs from 9.500 to 11.000, its ends at 1.302 and 1.559 m: it
+rises 0.258 m across the strip, its ends 0.121 m under the foot and 0.137 m over it. The xebec's
+rule, the strip's height at the foot's x, finds it. Her main and mizzen feet were found before.
+
+### The courses' sheet guard
+
+**Old.** The taffrail's x more than 0.1 m from 0.52 of her length abaft the middle, where a stern
+drawn without a profile stands. Hers meets it within 0.018 m on the trader (x −12.93 against
+−12.948) and 0.044 m on the polacre of war (against −12.886).
+
+**New.** The same sheet, drawn on her hull with its profile taken away, ends at the stern drawn
+without one. The sheet on her hull must end more than 0.1 m from it, in space.
+- **The trader:** her sheet ends at (−12.93, 0, 3.45) and the bare one at (−12.948, 0, 0.428),
+  3.02 m apart.
+- **The polacre of war:** 3.02 m apart again, at (−12.93, 0, 3.73) and (−12.886, 0, 0.714).
+
+### The jib-boom she has not got
+
+**New.** A table, `ONE_PIECE_BOWSPRIT`, empty here; its rows are hers. The level-root test holds it
+to the geometry: a bowsprit that rises from the stem head carries a jib-boom, or is in the table.
+- A spar in the table must have every head sail (`jibheaded`) cut from her file's corners.
+- Each tack forward of the stem head must stand no farther out than the drawn spar's end and
+  0.15 m.
+- The sprit yards' test leaves the table's files out. It has no jib-boom to cut the sprit
+  topsail's yard on.
+
+**Hers.** Her head sails tack forward of her stem head (x 12.75) at:
+- 16.95, the fore staysail and the storm staysail;
+- 18.66, the jib;
+- 20.37, the outer jib.
+
+Her drawn spar ends at 20.74.
+
+### `STEM_TACKED`: a row, and a drawing departure
+
+**The row.** I tried `STEM_TACKED` as the empty set for both files, not committed. Her head sails
+are cut from her file's corners, as the 64's, the 74's, the *Concepción*'s and the tartane's are.
+The stay test then passes on both files, on both tacks.
+
+**The departure.** The viewer lands a stay by its spar's class.
+- Her three head stays are each of her fore mast, a lower mast. So all three are drawn from her
+  fore masthead (x 11.93, 15.30 m) to her stem head (12.75, 3.85).
+- Her file leads them to her bowsprit, where her head sails tack. Each tack stands off its drawn
+  stay, alike on both files:
+  - the fore staysail's, 4.17 m;
+  - the jib's, 5.90 m;
+  - the outer jib's, 7.64 m.
+- The drawing's change is package 135's, with fault 86, by nudge 184. It would be either:
+  - a stay landed where its sail tacks; or
+  - a stay's level read on a pole as the engine's step A5 reads a yard's.
+
+### Her bowsprit's row: the measures
+
+As nudge 179 ruled for the xebec's boomkin, her row is held where the drawn spar is rooted: a named
+stand-in with its reason in words. The figures:
+
+| | The trader | The polacre of war |
+|---|---|---|
+| The drawn root: her stem head, x 12.75 (her rail there the same) | 3.85 m | 4.13 m |
+| Her file's spar at its `x_m`, 12.63, where it leaves the stem: its end's height less 8.01 × sin 15° | 2.35 m | 2.63 m |
+| The drawn root over it | 1.50 m | 1.50 m |
+| Her file's spar's end (x 20.37) and the drawn spar's (x 20.74) | 4.42 m, 4.42 m | 4.70 m, 4.70 m |
+| `BOWSPRIT_DRAWN`: forward, drawn steeve | 1.170 m, 4.08° | 1.170 m, 4.08° |
+
+**Her file's line.** Her file's spar runs from (12.63, 2.35) up 15° to (20.37, 4.42) on the trader.
+Her head sails' tacks lie on it to the centimetre: the fore staysail's at (16.95, 3.51) and the
+jib's at (18.66, 3.96).
+
+**The drawn line.** The drawn spar runs from her stem head at 4.08°. It stands:
+- 0.64 m over her fore staysail's tack;
+- 0.31 m over her jib's;
+- through her outer jib's, at its end (0.03 m under it).
+
+Her builder states the gap at the stem as 1.55 m. I measure 1.50 at x 12.63, her file's own place
+for the spar.
+
+### What stays hers
+
+After these rules her two files fail 34 tests, 17 each. Each fails at a row:
+- **`BOWSPRIT_DRAWN`:** 1442.
+- **`ONE_PIECE_BOWSPRIT`:** 6560. The sprit yards' test at 4007 also passes once that row takes her
+  out of it.
+- **`STEM_TACKED`:** 6484.
+- **`RIGHTLY_WITHOUT`** (no gallery, lights or wale): 1823, 2162 and 2626.
+- **`TIERS_IN_THE_SIDE`:** 2727.
+- **`CHORD_OFF_THE_SIDE_M`:** 2857.
+- **`NO_BOOM` and the boomed files:** 5094 and 5216.
+- **`LINES_ON_THE_RAIL`:** 6397, 6725 and 6895.
+
+Her report's list of the files whose yards the engine takes on a pole is in another test file, so
+it is not counted here.
+
+I go back to package 135's step 1, whose slow tier is running.
