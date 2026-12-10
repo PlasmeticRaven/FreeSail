@@ -301,6 +301,25 @@ DESCRIPTIONS: dict[str, dict[str, str]] = {
         "rig": "a tartane",
         "what": "a King's tartane, armed, a guarda-costa",
     },
+    # package 90 (docs/design/Design-Ship-Xebec.md §9, §10): the Spanish navy's xebec under three
+    # lateens, the King's; her privateer's fit and role in the same file; and the merchant xebec of
+    # the same hull in a file of her own (one class in two files). The tops make out a xebec at the
+    # rig's distance (three masts, long lateen yards, the fore raked far forward)
+    "xebec": {
+        "file": "data/ships/xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec of war, nine ports a side",
+    },
+    "privateer xebec": {
+        "file": "data/ships/xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec, pierced for guns, full of men",
+    },
+    "merchant xebec": {
+        "file": "data/ships/merchant-xebec.yaml",
+        "rig": "a xebec",
+        "what": "a xebec, deep laden",
+    },
     # package 90 (docs/design/Design-Ship-Diana.md §8): the corvette Diana, the Danish light
     # frigate of 1804 in the Spanish navy to 1832. The tops make out a ship at her rig's distance,
     # a frigate's class until made out (JUDGEMENT, held as designed by the lead's nudge 32: her
@@ -431,6 +450,20 @@ _DESCRIPTION_WORDS = {
     "garda-costa": "guarda-costa tartane",
     "a guarda-costa tartane": "guarda-costa tartane",
     "guarda-costa tartane": "guarda-costa tartane",
+    # package 90 (Design-Ship-Xebec.md §10): her rig's word and the period's spellings, the English
+    # "chebec" and "zebec" and the Spanish "jabeque"; her sub-types' by their roles
+    "a xebec": "xebec",
+    "xebec": "xebec",
+    "a chebec": "xebec",
+    "chebec": "xebec",
+    "a zebec": "xebec",
+    "zebec": "xebec",
+    "a jabeque": "xebec",
+    "jabeque": "xebec",
+    "a privateer xebec": "privateer xebec",
+    "privateer xebec": "privateer xebec",
+    "a merchant xebec": "merchant xebec",
+    "merchant xebec": "merchant xebec",
     # package 90 (Design-Ship-Diana.md §8.2): the corvette's words and the ship-sloop's; never "a
     # sloop of war" (the brig-sloop's), "a light frigate" or "a frigate", which would rank her a
     # frigate made out

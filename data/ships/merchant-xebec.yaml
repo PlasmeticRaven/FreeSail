@@ -41,7 +41,7 @@ hull:
   # 1.0 m, JUDGEMENT (Falconer 1780's 'great breadth' of the type; Xeb-D §2.1). Her KM, about 4.8 to 4.95 m above the keel's lower edge (Minorca's measured BM scaled to her figures; computed in the design), puts her centre of gravity about 0.7 to 0.85 m above her water.
   gm_m: 1.0
   # Set for her helm as the house sets it (the tartane's, the bilander's), by quarter metres: a little weather helm close-hauled and abeam under plain sail in 15 kn (docs/dev/TuningNotes.md, the xebec's section). Her drawn lateral plane's centroid is in her report; the figure is the engine's balance, not a drawn point.
-  clr_x_m: 0.0
+  clr_x_m: -0.5
   # Her profile under C, the keel and the forefoot, with the stern's inner line, the rudder's band left out (Xeb-D §2.1: about 98 m², JUDGEMENT on the forefoot's curve and on which stern line is the post): computed from her file's own lines, the figure in her report. The generator's 0.85 rule would give 87.5.
   lateral_area_m2: 96.8
   # The files' rule, 1.34 x the root of her waterline in feet, 108.9 ft (computed; Xeb-D §2.1, R).

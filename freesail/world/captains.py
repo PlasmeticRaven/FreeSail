@@ -471,6 +471,10 @@ SIZE_RANK: dict[str, int] = {
     "guarda-costa tartane": 1,
     "polacre": 2,
     "xebec": 2,
+    # her sub-types, one in her file and one in a file of its own, her hull's class (package 90,
+    # the xebec's builder; Design-Ship-Xebec.md §10)
+    "privateer xebec": 2,
+    "merchant xebec": 2,
     "corvette": 2,
     "three-decker": 5,
 }

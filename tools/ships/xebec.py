@@ -275,7 +275,7 @@ SEA_T_PER_M3 = 1.026
 # Her helm (the house's way, the tartane's and the bilander's): clr_x_m set for a little weather
 # helm close-hauled and abeam under plain sail in 15 kn, measured by quarter metres
 # (docs/dev/TuningNotes.md, the xebec's section).
-CLR_X_M = 0.0
+CLR_X_M = -0.5
 # Her rudder (JUDGEMENT: none drawn whole on the slide; the brig-sloop's blade by her size):
 # about 3 per cent of her lateral plane, its span her draught less the heel's room, a wheel's
 # rate (the brig's), 35 degrees the period's stop.
