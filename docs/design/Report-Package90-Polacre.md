@@ -470,3 +470,70 @@ leave the file as it stands. By kind:
   - the slow tier;
   - `--slow -m every_hull`;
   - the testing report, pushed last.
+
+## 5. 2026-12-10: her rows in the viewer's test; her wale, a question (59a358c)
+
+Read: the lead's nudge 182 (trunk e2ef5596), through your message. Kept as ruled: `clr_x_m` at
+1.0; truth 7-722 as it stands until the engine's ease is on the tack-reading hash; the headsail's
+filed area as it is (fault 87).
+
+### 5.1 Her rows, by the viewer's own probes (42e27dc, 59a358c)
+
+Written in `tests/test_view_geometry.py`, on both files alike. Each is new (old: no row) but
+the pole list, and each is in `docs/dev/TuningNotes.md` ("The lead's nudge 182"):
+
+- `POLACRE`, `POLACRE_OF_WAR`, `POLACRES`.
+- **`BOWSPRIT_DRAWN` (1.170, 4.08), the named stand-in** as ruled. The drawn spar is rooted on her
+  stem head at x +12.75, 3.85 m over the trader's water (4.13 the polacre of war's), and runs its
+  8.01 m up to her end's height, 4.08°. Its words: her file heels the spar on deck at the fore
+  mast, steeved 15°, crossing the stem's fore face 1.55 m under the stem head. Her bow drawn as
+  filed waits on fault 86.
+- **`TIERS_IN_THE_SIDE`:** `upper` and `quarterdeck`, each port's middle 0.87 and 1.00 m under her
+  rail.
+- **`CHORD_OFF_THE_SIDE_M`:** 0.000 (0.0002 m).
+- **`LINES_ON_THE_RAIL`:** each lateen's one sheet, and both sides of her three head sails'
+  sheets, her main course's, her mizen topsail's and its yard's braces, on both tacks.
+- **`STEM_TACKED`:** none. Her head sails are cut from her file's corners.
+- **`UNGALLERIED_POLACRES`** in `RIGHTLY_WITHOUT`'s gallery and light: none is read on her.
+- **`NO_BOOM`:** her mizen's outrigger is filed as no spar, as the tartane's.
+- **`WALE_UNREAD`:** see 5.2.
+- **The pole list, moved:** old the coastguard tartane, the smack and the tartane; new with her two
+  files between them. `Ship.on_pole` takes her main topsail's, main topgallant's and mizen
+  topsail's yards. The viewer already drew them as the engine hands them.
+
+On 59a358c the viewer's tests that name her run **113 passed, 6 failed**. The six are the
+viewer's rules on each file, waiting on `claude/pkg-90-viewer-polacre`:
+- the courses' sheet at the taffrail (0.018 m on the trader, 0.044 on the polacre of war);
+- the lower mast's foot over a deck strip that rises (her fore mast, "to leeward");
+- the yards under the bowsprit (`KeyError: 'jib_boom'`).
+
+The stay-to-the-stem test passes with her row: the viewer lands her three head stays on her stem
+head. Whether that is where a stay to her bowsprit should land is the viewer's fourth rule.
+
+### 5.2 Her wale: a question
+
+The closed-hull test found that her files file no `wales_m`. Every file must file one or be
+named with its reason.
+- **Read:** Steel's rule for a merchantman gives the wale's lower edge with the lower height of
+  breadth, at about the load line amidships, lifted to the hawse holes forward and a little above
+  the wing transom aft (pages-polacre.md §2.2). That is her `breadth_line_m`, already filed.
+- **Not read:** no depth. No plate of her lines is in the tree.
+- **Judged, not filed:** the merchant brig's sourced 2 ft 1 in (0.64 m, her nearest hull in
+  size), carried by her breadth, would be 0.56 m. At x −12.0 it would stand 1.70 to 2.26 m over
+  the trader's water and run through her stern chase ports, whose sill is 1.98 m. The tartane's
+  0.26 m (her plate), carried, would be 0.30 m and stand 2 cm over that sill.
+
+I have named her in `WALE_UNREAD` beside the *Neufchatel*, with that reason in words. I have
+invented nothing in her file. **Your choice:**
+- **(a)** she stays in the set until a depth is read;
+- **(b)** her module files the wale on her breadth line at a depth you name, and her stern chase
+  ports move up or the wale runs under them;
+- **(c)** another depth by rule.
+
+### 5.3 Next
+
+- When you say they are there, merge `claude/pkg-90-tack-reading` and
+  `claude/pkg-90-viewer-polacre` as merge commits. Then pin her tack in 7-724, old beside new;
+  her heave-to's rows should pass with the engine's ease.
+- Her fast tier on e9ea783's files is running against the base. It will be run again whole on
+  her hash, with the slow tier and `every_hull`, and the testing report goes last.

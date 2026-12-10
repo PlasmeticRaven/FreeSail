@@ -44941,3 +44941,27 @@ Only the old clew, at the foot of the mast, held all three winds. Her design nam
   |---|---|---|---|
   | `test_lateen_whole.py` | `test_the_committed_files_with_a_whole_lateen_are_the_tartanes_and_no_other` | `test_each_committed_files_whole_lateens_are_its_row_and_no_other` | 1 |
   | `test_pole_mast.py` | `test_the_smacks_main_and_the_tartanes_are_the_committed_poles` | `test_each_committed_files_poles_and_the_sails_on_them_are_its_row` | 24 |
+
+### The lead's nudge 182: her rows in the viewer's test
+
+Her rows in `tests/test_view_geometry.py` were written by the viewer's own probes on her two files (2026-12-10). The two files read alike. Each row is new (old: no row), except the pole list, a guard that counts files:
+
+| row | hers | the probe |
+|---|---|---|
+| `BOWSPRIT_DRAWN` | (1.170, 4.08), a named stand-in: the drawn spar rooted on her stem head (x +12.75, 3.85 m over the trader's water, 4.13 the polacre of war's), its 8.01 m up to her end's height, where her file heels it on deck at the fore mast steeved 15° (her bow drawn as filed waits on fault 86) | `SPARS_DRAWN` |
+| `TIERS_IN_THE_SIDE` | `upper` and `quarterdeck`, each port's middle 0.87 and 1.00 m under her rail | `FACES_SEEN` |
+| `CHORD_OFF_THE_SIDE_M` | 0.000 (0.0002 m, her two port bands) | `BANDS` |
+| `LINES_ON_THE_RAIL` | both lateens' one sheet; both sides of her three head sails' sheets, her main course's, her mizen topsail's and its yard's braces; on both tacks | `LINE_ENDS` |
+| `STEM_TACKED` | none: her head sails are cut from her file's corners | `LINE_ENDS` |
+| `RIGHTLY_WITHOUT` gallery and light (`UNGALLERIED_POLACRES`) | no gallery and no stern light read on her | `CLOSED` |
+| `NO_BOOM` | her lateens, square sails and head sails on no boom; the mizen's outrigger is filed as no spar | `test_every_boom_on_a_drawn_hull_is_topped_up_to_clear_her_taffrail` |
+| `WALE_UNREAD` | her wale's depth not read (Steel gives its lower edge, her breadth line); for the lead | `CLOSED` |
+
+The pole list (`test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_below`, its `file` case) moved:
+
+| | the committed files with a yard on a pole |
+|---|---|
+| old | the coastguard tartane, the smack, the tartane |
+| new | the coastguard tartane, the polacre of war, the polacre, the smack, the tartane |
+
+On both of her files, `Ship.on_pole` takes `main.topsail.yard`, `main.topgallant.yard` and `mizzen.topsail.yard`. The viewer already drew her poles as the engine hands them.
