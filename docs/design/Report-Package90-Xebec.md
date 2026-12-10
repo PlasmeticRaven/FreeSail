@@ -446,3 +446,260 @@ No figure of another ship moved.
 
 Left for the owner's live preview at her stopping point, as the brief has it. None is in the
 repository.
+
+## 2026-12-10, later: the lead's nudges 178 and 179, done where they are mine
+
+**In short.**
+- **Her main is her largest sail** (choice 2, as ruled; the owner's note of Part F, X-8, agreeing):
+  233, 287 and 62 m², each within a twentieth of the design's split by the squares of the yards.
+  Forfait's total and her yards' slinging and peak are as they were.
+- **Her helm.** Her sail's centre moved 0.98 m aft, and her lateral plane's tuned centre follows it
+  to -1.5 m. Her helm is as it was.
+- **Her rows in `tests/test_view_geometry.py`** are written, each read by the test's own probe on
+  her files.
+- **The viewer's branch** is merged twice: its four rules at 7440f16b, its report at 5191ea4b.
+- **Every case of the viewer's file passes on her files, and the file whole passes.**
+- **Questions 1 and 2** wait on the engine's `…/pkg-90-tack-reading` reaching the trunk.
+  **Question 4:** the name is kept.
+- **For the gate:** X3, X5 and X6 as a player meets them today (§15). `out sweeps` is refused, but
+  not in words that say so; those words are not my row's (§15.2).
+
+### 12. The commits
+
+| Commit | What |
+|---|---|
+| 815f9dd0 | Her split by the squares of the yards; her lateral plane at -1.5 m; her tests' figures |
+| 46c79a88 | Her rows in the viewer's geometry tests; `NO_HEAD_SAIL`; the tuning notes |
+| f139fced | The merge of the viewer's four rules (`…/pkg-90-viewer-xebec` at 7440f16b) |
+| ca7a44fa | The merge of the viewer's report (5191ea4b) |
+| ac5f9c5b | Her boomkin's rows, `LEVEL_ROOT_M` and `BOWSPRIT_DRAWN` (nudge 179) |
+
+Each was pushed as it was made. No trailer on any.
+
+**A slip of mine, against the brief's rule on names:** the two merge messages, f139fced and
+ca7a44fa, give the viewer's branch its full name, whose prefix is a maker's name. They are pushed,
+and mending them would need a force-push, so they stay. Every later message and file writes a
+branch as `…/pkg-90-…`.
+
+### 13. Her main her largest sail (choice 2)
+
+**How it is cut** (`tools/ships/xebec.py`, `by_the_yards` and `clew_shares`):
+- The mizen's clew stays at the platform's end, its sheet's lead.
+- What its cut leaves of Forfait's 581.5 m² is shared between the fore and the main as the squares
+  of their yards (30.50 and 33.88 m: Forfait's fore 0.9 of the main).
+- Each of their clews is then put, by halving, where its sail has its share.
+- **Marked:** JUDGEMENT on the rule and on the clew as the corner that moves. Forfait gives the
+  total and no corner (Pg §7).
+- **Checked in words** (`check_rig`): each sail within a twentieth of the design's split, and the
+  main the largest.
+
+| | Fore | Main | Mizen | Total |
+|---|---|---|---|---|
+| The design, by the squares of the yards (rule) | 233.2 | 287.9 | 60.5 | 581.5 |
+| **New** (cut) | **232.7** (-0.2%) | **287.3** (-0.2%) | **61.5** (+1.7%) | 581.5 |
+| Old, one share 0.725 (cut) | 265 | 255 | 62 | 581.5 |
+| The small lateens, 0.62 of each (new; old 163, 157, 38) | 143 | 177 | 38 | |
+
+- **The clews.** Old: both at 0.725 of the way aft to the next mast. New: the fore's at 0.529 of the
+  way to the main (x +5.95), the main's at 0.932 of the way to the mizen (x -13.07).
+  - The main's foot now runs aft past the mizen's tack (x -11.40), as a lateen rig's sails overlap
+    in profile.
+- **Her plain sail's centre:** (-0.70, 12.71) old, **(-1.68, 12.89)** new. Forfait's (+0.36,
+  13.82) is reported, not tuned to.
+- **The words.** The main's sail words read "her largest sail, on the longest of her yards"; they
+  have read "on the longest of her yards" since 2742ebb2. My §7.2's "now reads" meant that its
+  name no longer named the largest sail. It does again.
+- **The owner's plate** (Macfie's Algerian xebec, Part F) is a check for the eye only. Its fore yard
+  is about 0.89 of its main's, as Forfait's 0.9. No figure of hers is taken from it. Her design's
+  mizen stands.
+
+### 14. What moved with it
+
+**Her helm** (docs/dev/TuningNotes.md, her heading, the table again on the new cut). Her lateral
+plane's centre is **-1.5 m** (old -0.5): +1.90° of weather helm close-hauled and +5.30° abeam,
+against her first cut's +1.95 and +5.25 at -0.5. At -0.5 on the new cut she carried +5.59 and
++6.87. Her drawn lateral plane's centroid is +0.23 m. The figure is tuned (rule: the house's
+way), as before.
+
+**Her polar** (15 kn, seed 7):
+
+| | Old | New |
+|---|---|---|
+| `polar_of`: closest with a knot of way | 40° | 40° |
+| `polar_of`: best | 6.76 kn at 100° | 6.78 kn at 100° |
+| `polar_of`: at 180° over her best | 5.22, 0.772 | 5.23, **0.771** (the brig 0.723) |
+| Sailed: closest, best to windward (pointing sweep) | 42.0°, 52.1° | 42.0°, 52.0° (the brig 55.9°, 64.0°) |
+| Sailed: best | 7.06 kn at 100° | 7.07 kn at 100° |
+| Sailed: "180°" over her best | 5.24 at **173.8°** held, 0.742 | 4.68 at **178.8°** held, **0.662** (the brig 0.734 at 177.8°) |
+| Sailed: at 170° | 5.26 | 5.26 |
+
+The sailed "180°" row moved mostly because she settled nearer dead before the wind. At 170° the
+two cuts are the same.
+
+**Her tack, wear and put-about** (seed 7, by the wind on the starboard tack; in 15 kn unless
+said):
+
+| | Old | New |
+|---|---|---|
+| The King's tack | 442 s | **450** |
+| The King's wear | 457 | **576** |
+| The King's put-about in 25 kn | 538 | **569** |
+| The trader's tack | 959 | **966** |
+| The trader's wear, her lateens changed | given up at 901 | given up at 901 |
+| The trader, `wear ship and leave the lateens` | 270 | **290** |
+| The trader, `tack ship and leave the lateens` | 346 | **334** |
+
+- **The King's tack:**
+  - the shift began at 84 s;
+  - the mizen was shifted at 250, the fore at 412 and the main at 450;
+  - steady at 554 (old 591).
+  - It is called at 450 in new words. Old: "Tacked; full and by on the larboard tack, heading E by
+    N (77°)". New: "Tacked; through the wind on the larboard tack, heading E by N (82°), but she
+    has fallen off: she lies 82° off the wind with no way on her."
+- **The King's wear:**
+  - wind aft at 87 s;
+  - the mizen shifted at 253; by the wind at 302;
+  - the fore shifted at 415 and the main at 451;
+  - worn at **576**, steady at 624.
+  - Old: the main shifted at 447 and worn at 457. With the larger main she comes up nearer the wind
+    as the yards are shifted and pays off to within 5° of full and by the slower. The wear's
+    `steady_deg` is 5.
+- **The trader's wear:** the mizen begun at 790 (old 786), steady on ENE at 897, given up at 901,
+  "she would not come round", as before (question 1).
+- **Her mizen in the tack:** as before. Hauled aft to 8.0° at "helm's a-lee", eased to 85° as her
+  head crosses the wind, drawn to 24.3° one second later (question 2).
+- **Her tests:** her own 29 hold the new figures in their bands of a sixth; each is written old
+  beside new in its docstring.
+
+### 15. For the gate: X3, X5 and X6 as a player meets them today (the lead's lateen rule)
+
+#### 15.1 X3, before the wind
+
+- **What a player meets.** Before the wind in 15 knots she runs at about 4.7 knots dead before it
+  and 5.3 with the wind 10° on her quarter. The brig makes 5.7 dead before it.
+- **The truth** wants her to give up more of her best before the wind than the brig.
+  - Sailed (the tests' helpers), she does: 0.662 against the brig's 0.734.
+  - On her file's polar (`polar_of`, what the chart and the captain read), she does not: 0.771
+    against 0.723.
+  - Sailed, she holds it today only by where she settles, so I do not call it held. **Held on
+    A8.**
+- **Which order serves.** None is needed: no order is refused her, and she is not stopped. A
+  course 10° off dead before it gains her half a knot.
+
+#### 15.2 X5, her sweeps
+
+- **What a player meets.** In a calm (1 knot of wind), `out sweeps`, `man the sweeps`, `get out
+  the sweeps` and `sweep her` are each refused as an order "this ship understands" not. The first
+  reads: "'out sweeps' is not an order this ship understands. An order begins with a verb such as
+  set, take in, furl, reef, shake out, brace, …" She lies at her drift.
+- **This is not "refused in words that say so".**
+  - No word of the order's grammar knows "sweeps" (`freesail/orders`, `freesail/api`): only the
+    schema reads her `sweeps:` section, and nothing reads it (A7).
+  - Words that say so ("she has her sweeps but they are not yet worked") are the order grammar's
+    or A7's. They are not my row's: neither file is in it.
+- **Which order serves meanwhile.** None: in a calm she lies still, as any sailing ship does.
+- **For the lead:** with no such words she waits on A7, by nudge 178. I hold no file that could
+  give them.
+
+#### 15.3 X6, a gale as filed
+
+**What a player meets.** Measured by the wind on the starboard tack, seed 7, under plain sail
+(`call all hands`, `set plain sail`, `trim sails`), then 30 minutes with no order:
+
+| | 30 kn | 40 kn |
+|---|---|---|
+| **The xebec**, her three large lateens | 9.3 kn, **heeled 27.5°**, no strain called | 9.4 kn, **heeled 39.8°**, no strain called |
+| The brig, her plain sail | 8.9 kn, 17.8° | 9.5 kn, 32.3°; strain called on her main topgallant yard, jib, spanker and fore topmast staysail |
+| The tartane, her plain sail | 8.0 kn, 15.4° | 8.8 kn, 25.8°; strain called on her topsail |
+
+She heels further than either and is never warned.
+
+**The orders, each from plain sail in the same wind:**
+- **`reduce sail` and `shorten sail`:** refused, "Could not shorten sail: there is nothing in this
+  ship it applies to." The gale's reduction finds no reef band and no course on her.
+- **`set the storm canvas`:** refused, "the fore small lateen is unbent; there is no sail on the
+  yard. Bend one first", and the same for the main and the mizen.
+- **`bend the small mainsail`:** refused, "The mainsail is bent in the small mainsail's place;
+  unbend it first, or shif[t]…".
+- **`shift the mainsail for the small mainsail`:** the square sail's road (my first entry, §4). The
+  hands lay out on the yard, and the small mainsail is not set by 1,500 s.
+- **`take in the mainsail`: this serves.** The hands go to the brails; it is taken in, "brailed up
+  to its yard":
+  - in 30 kn, at 542 s: she makes 7.8 kn, 81.5° off, heeled 15.2°;
+  - in 40 kn, at 328 s: 8.2 kn, 67.8° off, heeled 26.1°. Her mizen and foresail are then called
+    "straining at the bolt-ropes", at 329 and 331 s and again at 929 and 931.
+  - With `take in the foresail` as well, in 40 kn: the mizen alone, 2.4 kn, heeled 11.3°.
+
+**Plainly:** as filed, a gale finds her under her three large lateens, heeling 28° in 30 knots and
+40° in 40 with no warning. The serving orders are `take in the mainsail` and `take in the
+foresail`. The road to her small lateens, `shift … for the small …`, is slow and in a square
+sail's words. **Whether she joins before A8 is the lead's**, as nudge 178 has it.
+
+### 16. Her rows in the viewer's tests, done (question 3)
+
+Each figure was read by the test's own probe on her files (`tests/test_view_geometry.py`; old
+beside new in docs/dev/TuningNotes.md):
+
+| Row | Hers | Old |
+|---|---|---|
+| `XEBEC`, `MERCHANT_XEBEC`, `XEBECS` | her two paths | none |
+| `RIGHTLY_WITHOUT`, gallery and light | `UNGALLERIED_XEBECS`, with its reason: *Liebre*'s raked stern drawn with no gallery; no stern light read on a profile (JUDGEMENT) | not there: `AssertionError: gallery`, `KeyError` |
+| `TIERS_IN_THE_SIDE` | `{"upper"}` each | `KeyError` |
+| `CHORD_OFF_THE_SIDE_M` | 0.109 each: her port band's fore end, x 10.20 | `KeyError` |
+| `NO_BOOM` | her two | not there |
+| `LINES_ON_THE_RAIL` | her three lateens' one sheet each, both tacks | `KeyError` |
+| `STEM_TACKED` | empty each | `KeyError` |
+| `NO_HEAD_SAIL` (new) | her two | none |
+| `LEVEL_ROOT_M` | (2.09, 3.70, 2.09) each, its reason in words (nudge 179) | `KeyError`, and the jib boom's test |
+| `BOWSPRIT_DRAWN` | (0.069, 0.0) each | `KeyError` |
+
+- **`NO_HEAD_SAIL`** names her two files: no head sail, no stay to the stem, so no weather sheet
+  comes across her. Three tests read it. Each still fails for a file that forgets a head sail, a
+  stay or a sheet across her and is not in it, and for one of hers that gains one:
+  - the head sails' sheets: `assert heads` → `assert bool(heads) == (path not in NO_HEAD_SAIL)`;
+  - the stay to the stem: `assert stays` → the same form;
+  - the sheet across her, with and without her profile: `assert got["across"]` → the same form.
+- **The viewer's four rules, merged.** Her twelve cases in six tests pass with her two rows above.
+- **On her files:** 112 cases, all pass. **The file whole:** 1,587, all pass, on 46c79a88 with
+  the rules merged; her affected cases again on ac5f9c5b, 213, all pass.
+- **Her `head_m`** (owed by nudge 179):
+  - In her file it is her beak's upper edge, rising 6° from 1.50 m at the stem's face to 2.09 at
+    its tip.
+  - That is not the schema's meaning: the knee of the head's fore edge, from where it leaves the
+    stem to its top, which the viewer closes with a level top back to the stem.
+  - No key the schema has says a rising top (`form.head`'s words are none, knee, scroll, billet and
+    figure), so none is used and none added.
+  - Her bow drawn as her sheet has it is fault 86, package 135's.
+
+### 17. The other rulings
+
+- **Choices 1, 3, 4 and 5 stand.** Nothing moved.
+- **Question 4:** the test's name is kept; the polacre's rename is followed by whichever joins
+  second.
+- **Questions 1 and 2:** the engine's hash `…/pkg-90-tack-reading`, merged into my branch
+  when it is on the trunk. Then her tack, wear and mizen are measured again, and her tests' states
+  are moved, each recorded.
+
+### 18. The tests now
+
+- **Her own 29:** pass.
+- **The pins' files** (§9's list and `test_range_audit`): 1,199 pass on the new cut.
+- **The ranges audit `--known --check ux`:** no finding the list lacks, no count over its ceiling.
+- **`tests/test_view_geometry.py`:** whole, 1,587 pass.
+- **§7.3's checks:**
+  - the generator into scratch;
+  - the 24 files compared, 0 differ;
+  - her two the only ones moved;
+  - `check_viewer_guns` clean;
+  - her load case at every fit;
+  - ruff clean; no CR.
+- **The fast tier.**
+  - My run on d04d60b7 was stopped once this nudge made that tree old.
+  - The base on 136f2923 runs (12% at 70 minutes, the container's four cores shared with these
+    measures).
+  - **Her final tree** is the one with the engine's hash merged: both tiers whole run there, each
+    with `--junitxml`, compared test by test, the comparison under its own dated heading.
+  - If the trunk I merge for the engine's hash brings other work, my base should be that trunk's
+    tier. I would take the lead's junit of it rather than run it again here, if the lead has one.
+
+I wait for the lead's message, and for the engine's hash on the trunk.
