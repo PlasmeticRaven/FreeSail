@@ -5973,3 +5973,63 @@ This amends the list "For the real build, in steps" above. It was read at 9d5dec
 ### Next
 
 I stop here and wait for the coordinating session's message.
+
+## 2026-12-10: the steps with nudges 168 and 169 folded in
+
+This amends the steps in V-g39's note above, as the lead's nudge 168 (trunk fe12de9e) and nudge
+169 (trunk dfdfbdc8) have them. Nudge 169 follows the owner's V-g40: the sun is drawn truly.
+The step-1 plan, `docs/design/Plan-Package135-Step1.md` at 324faf4, is not rewritten. Its items
+7 and 8 are read as below. Step 1 still waits for the tartane, whose hash is not yet in the
+trunk at dfdfbdc8.
+
+### Step 1, as the plan has it, with these words
+
+1. **`client/projection.js`:** the pilot's three lines are allowed, one computation that both
+   views read. The condition: the SVG's tests untouched and passing, its pinned pictures
+   unmoved.
+2. **The sun is a stand-in.** The light works the sun in the page from her reckoning, and it is
+   named a stand-in in the code and in the report. Nothing is served, and the rules'
+   fingerprint stays equal.
+3. **The payload test, by the rule as now written.** It fails on a stated place: her latitude
+   or longitude, her true run from the start, a thing's latitude and longitude, or an offset
+   from a point whose place the page holds. It passes what is seen from her. The plan's sum
+   check (item 7) is struck with the words it rested on. Declared in it, each with its reason:
+   - **the reckoning:** what her master makes of it, not her place;
+   - **the plane:** exempt, since it has no globe. The test asserts the ground of that: a world
+     on the plane carries no reckoning. If one ever does, the test fails and the lead rules
+     again. `shipgl.js` reads neither `ship.x` nor `ship.y`;
+   - **the observer's view:** its reckoning block is the truth by design, with no hull
+     followed;
+   - **the player's pencil marks in the socket's hello:** places the player clicked on the
+     chart, never the truth's (`ui/server.py`'s note on the marks).
+4. **What I checked of the lookout's items** in the snapshot, at dfdfbdc8, corrects the plan's
+   item 7. No item carries a latitude or longitude, and the true metres are taken out. A mark's
+   bearing is served to the nearest point, 11.25°, and a sail's to a tenth of a degree. The
+   distance served is the eye's estimate.
+5. **The chart's own route,** `/api/chart`, states the charted places as a printed chart does.
+   It is the chart pane's, not the view's, so the test does not walk it. Whether it should is
+   the lead's to say.
+6. **No committed test pins the bytes of a WebGL picture.** The tests pin what two systems both
+   meet:
+   - the depth checker's fault area under its measured bound;
+   - a floor of spread;
+   - the words under a set pixel;
+   - the picture's own record of what it drew.
+
+   The model's PNG, hashed on the base and on the hash, is a showing in the report only.
+7. **The step's report** gives a finished frame's time on the suite's software card, for the
+   fixed view and with the light and the shadows. It also names each of the pilot's switches
+   that the step makes real.
+
+### Step 2, the light and the night
+
+Beside what V-g39's note adds to it:
+- **The engine serves the true sun, moon and stars** as seen from her true place, in her frame.
+  Each is given by bearing and altitude to a tenth of a degree, and the stars come from the
+  almanac at her true place to the same tenth. The sun's stand-in goes.
+- **The payload test passes them as seen from her.** It fails on anything that would state
+  where she is.
+
+### Next
+
+I stop here and wait for the coordinating session's message.
