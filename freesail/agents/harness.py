@@ -5221,6 +5221,7 @@ class Playback(Transcript):
     # before, whose entries are given as they always were.
     placed: Any = None
     station = ""  # whose transcript it is, for the loader's words (package 138)
+    ship = ""  # and the hull it was seated on, "" for the game's first (package 138)
 
     def __init__(self, world: World, entries: list[dict[str, Any]]):
         super().__init__([Reply.from_dict(e["reply"]) for e in entries if "reply" in e])
@@ -5264,8 +5265,9 @@ class Playback(Transcript):
             note_parting(
                 self.world,
                 int(e.get("tick") or 0),
-                f"a reply taken at it in play was given at tick {self.world.clock.tick}",
+                f"its reply, taken at it in play, was given at tick {self.world.clock.tick}",
                 self.station,
+                self.ship,
             )
         self.given = e  # the entry given, whose note of a picture shown is kept (42)
         return Reply.from_dict(e["reply"])
@@ -5341,8 +5343,9 @@ def restore(world: World, data: dict[str, Any], model: Model | None = None) -> l
         if record.get("ident"):
             h.ident = str(record["ident"])  # a save from before derives it as it was made
         if isinstance(h.model, Playback):
-            hid = hull_id_of(world)
-            h.model.station = f"{hid}/{station.name}" if hid else station.name
+            from freesail.core.acts import hull_id_of as ship_of
+
+            h.model.station, h.model.ship = station.name, ship_of(world)
         if h.due_to_start():
             h.start()
         out.append(h)
@@ -5683,12 +5686,13 @@ def game_of(world: Any) -> Any:
     return (getattr(world, "__dict__", None) or {}).get("world") or world
 
 
-def note_parting(world: Any, tick: int, why: str, station: str = "") -> None:
-    """A replay found it has parted from the play (package 138): the tick and the words,
-    kept on the replaying World for the loader to say; the earliest is said."""
+def note_parting(world: Any, tick: int, why: str, station: str = "", ship: str = "") -> None:
+    """A replay found it has parted from the play (package 138): the tick, the words, the
+    station and the hull it was seated on, kept on the replaying World for the loader to
+    say; the earliest is said."""
     game = game_of(world)
     found = game.__dict__.setdefault("replay_partings", [])
-    found.append({"tick": int(tick), "why": why, "station": station})
+    found.append({"tick": int(tick), "why": why, "station": station, "ship": ship})
 
 
 def placed(world: Any, between: bool = False) -> dict[str, Any]:

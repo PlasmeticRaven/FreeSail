@@ -334,6 +334,7 @@ def replay(
                     int(e.get("tick") or 0),
                     f"{what} came with no turn of the station's open to take it",
                     m.station,
+                    m.ship,
                 )
 
     while True:
@@ -380,7 +381,9 @@ def replay(
             e = m.peek()
             if e is not None and int(e.get("tick") or 0) <= end and not h.agent.released:
                 what = f"its door's act ({e['door']})" if "door" in e else "its reply"
-                note_parting(world, int(e.get("tick") or 0), f"{what} was never given", m.station)
+                note_parting(
+                    world, int(e.get("tick") or 0), f"{what} was never given", m.station, m.ship
+                )
             m.placed = None
     world.__dict__.pop("_placing", None)
     # the game's replies kept with their places from its start, or not, as the save's were;
@@ -951,7 +954,7 @@ def stamp_at(data: dict[str, Any], tick: int) -> str:
     """The ship's time at a tick of a save's game, in the log's words."""
     from datetime import timedelta
 
-    from freesail.core import units
+    from freesail import units
 
     start = Scenario.from_dict(data["scenario"]).start_time
     return units.time_stamp(start + timedelta(seconds=int(tick)))
@@ -976,7 +979,7 @@ def placed_words(data: dict[str, Any], road: str) -> list[str]:
         "This save was made before each station's reply was kept with its place between the "
         "ticks, and before its stations' acts were kept whole: its recorded replies are handed "
         "back where this replay opens a turn, so from "
-        f"{stamp_at(data, first)} (tick {first}), its stations' first reply, its replay may "
+        f"{stamp_at(data, first)}, tick {first}, its stations' first reply, its replay may "
         "part from what was played."
     ]
 
@@ -1023,13 +1026,17 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
     out: list[str] = []
     if found:
         first = min(found, key=lambda f: int(f["tick"]))
-        whose = f" the {first['station']}'s" if first.get("station") else ""
         why = str(first["why"])
-        if whose and why.startswith("its "):
-            why = whose.strip() + why[3:]
+        if first.get("station") and why.startswith("its "):
+            whose = f"the {first['station']}'s"
+            ship = str(first.get("ship") or "")
+            if ship:
+                vessel = world.vessels.find(ship) if getattr(world, "vessels", None) else None
+                whose = f"{whose} (of the {getattr(vessel, 'name', None) or ship})"
+            why = f"{whose} {why[4:]}"
         out.append(
             f"Its replay parted from the game as it was played at "
-            f"{stamp_at(data, int(first['tick']))} (tick {first['tick']}): {why}. From there "
+            f"{stamp_at(data, int(first['tick']))}, tick {first['tick']}: {why}. From there "
             "the log is another game's from the same beginning."
         )
     if until == end and isinstance(data.get("log_end"), dict):
@@ -1141,6 +1148,7 @@ def check_replay(
             f"Replayed all the same, as asked (--replay-anyway), since {why}.",
             f"{differs} Read its log as another game from the same beginning.",
         ]
+        report.words += placed_words(data, report.road)
         return report
     report.how = "refused"
     report.words = [
