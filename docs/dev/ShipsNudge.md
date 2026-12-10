@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 23:44 UTC (A NUMBER SET RIGHT: fault 87 is the headsail's filed area; 88 and 89 are two long days Windows sails otherwise; box her off, if no order serves a ship of lateens aback, is fault 90; no reply needed). Nudge number: 183.
+Latest note: 2026-12-10, 23:51 UTC (THE POLACRE'S WALE: she stays in WALE_UNREAD beside the Neufchatel until a depth is read; a wale at a carried depth is the owner's and is asked with package 135's pictures of her, not now; no port of hers moves). Nudge number: 184.
