@@ -703,3 +703,113 @@ beside new in docs/dev/TuningNotes.md):
     tier. I would take the lead's junit of it rather than run it again here, if the lead has one.
 
 I wait for the lead's message, and for the engine's hash on the trunk.
+
+## 2026-12-10, late: a fault for the engine's Q1 hash, and her gale day as filed
+
+The lead's nudge 180 is read. Her gate waits on the engine's two hashes. Meanwhile I measured a
+rules-based captain in her through one gale day as filed, so that the line nudge 180 asks for will
+have its old beside its new. That run showed a fault on the engine's side, which bears on Q1's
+hash while it is being built. I write it now for that reason; nothing of mine is committed but
+this entry.
+
+### 19. A fault: a manoeuvre given up leaves a whole lateen in its gear, unsaid
+
+- **Her gale day (§20), at minute 1,382:** `wear ship`. "Shift the mainsail and the foresail and
+  the mizen: … peak up the yards and pass the cars round." The mizen is shifted at 1,389 and the
+  foresail at 1,395.
+  - At 1,396 min 55 s the wear's `wear_timeout_s` of 900 gives it up: "Could not wear: she would
+    not come round."
+  - In the same second: "Could not trim the mainsail sheet: The mainsail is in the gear; there is
+    no sail to trim."
+  - No line says her main was left in its gear, and nothing sets it again. She ends the day under
+    the fore and the mizen, her main `IN_THE_GEAR`.
+- **Her trader, the same.** Her test's wear
+  (`test_the_traders_wear_with_her_lateens_changed_is_given_up_at_the_wears_900_s`) is given up at
+  901 s, the mizen's change begun at 790. The mizen is `IN_THE_GEAR` at 905, 1,200 and 2,100 s,
+  and no line names it.
+- **The cause, as I read it.** `Runner._fail` (`freesail/evolutions/runner.py`) removes a failed
+  manoeuvre and says its fail line. It does not call the script's `belayed()` or `handed_on()`, as
+  a belay's road does (the same file, about l. 873–879). So a whole lateen whose change was begun
+  is not finished, not handed on as a shift by itself, and not said. Nudge 46's rule, that no sail
+  is left in its gear without a line that names it (`changes_left_words`), holds for a belay only.
+- **Elsewhere, read, not measured.** Two scripts that carry a `lateen_change` can be given up by a
+  clock while it is in hand:
+  - the wear (`wear_timeout_s`, 900);
+  - the box-haul and the box off (`box_timeout_s`, 900).
+
+  The tack, as I read it, waits for its change before it ends.
+- **Q1 (a)** stops the wear's limit counting while the change it ordered is in hand. That mends
+  the two cases above, but not the road: any manoeuvre given up with a change begun still leaves
+  the yard where it lies.
+- **Not mine to mend:** `runner.py` is not on my row. **For the lead:** will the engine's
+  `…/pkg-90-tack-reading` mend it at the fail's road, with a test at that level? The road's mend
+  would finish or hand on the begun yards and name them, as a belay does. A wear given up with a
+  change in hand would serve as the test.
+
+### 20. A rules-based captain in her through one gale day, as filed
+
+This is before the engine's `shorten sail` for whole lateens. The scenario is truth 7-778's
+(`tests/test_mends_126.py`, `_gale`): seed 7, bound for Falmouth, the wind westerly, 20 knots
+rising to 35 from 04:30 to 05:30 and held. The captain's rules act alone for 24 hours, read each
+minute.
+
+- **Her sail.** Plain sail all day. `shorten sail` is called 10 times, by the captain's rules and
+  by the standing order "shorten sail for weather". Each is refused: "there is nothing in this ship
+  it applies to."
+- **Her heave-to.** Three times the captain's state is "hove to for weather" (at minutes 89, 341
+  and 824). `heave to` is refused five times, and once begun and failed, each in her words: "She
+  will not lie to under her lateens …". The storm canvas order's storm staysails and topgallant
+  masts are each refused: she has none.
+- **Her heel.**
+  - The game cries "On her beam ends" 32 times, at 40° to 44°. The most in any hour is 49.0°.
+  - She is not capsized; she sails on.
+  - Strain is called 68 times.
+- **Her speed.** Each hour's median is 8 to 13 knots, except two hours taken aback (3.3 and 3.2).
+- **Other refusals in her words.** Taken aback three times, `box her off` is refused each time:
+  "She has no head yards to brace abox." The beating book's `set the topsails` is refused twice.
+- **Her end.** As §19: her main is left in its gear by a wear given up. She ends under the fore and
+  mizen lateens.
+
+**In a line, as filed:** the captain can neither shorten her sail nor lay her to, so she carries
+her three large lateens through the gale. She is cried on her beam ends 32 times, and a wear given
+up leaves her main in its gear at the day's end.
+
+The same day is measured again on the engine's hash when it lands, old beside this.
+
+### 21. At 40° of heel, what acts on her
+
+Measured as filed: seed 7, plain sail, the wind on the starboard tack. After settling, `beat to
+quarters` and `cast loose the guns`, then 600 s.
+
+| Wind | Heel | What the game says |
+|---|---|---|
+| 20 kn | 14.5° | The guns cast loose, both sides open |
+| 30 kn | 27.5° | "The lee upper-deck ports are shut, the sea at their sills." |
+| 40 kn | 39.8° | The same, and at 1,116 s "On her beam ends, 40° to larboard; she would not have come up again." |
+
+What reads her heel, from the code:
+
+- **Her guns.**
+  - A lee port is shut when the sea reaches its sill (heel and roll), and its gun is silent
+    (`combat/ports.py`). Hers shut by 27.5°.
+  - The heel adds to the lee battery's depression and the weather battery's elevation
+    (`combat/shot.py`). Beyond the quoin's limit, the lee gun fires into the water close aboard
+    and the weather gun over.
+  - So at 40° her lee battery is silent, and her weather battery fires high.
+- **Water.** None comes through her ports or over her rail. The sea enters only by:
+  - a shot hole under the heeled waterline;
+  - the ground;
+  - her seams working, by the roll;
+  - the open hatches in a heavy sea, by the sea's height and not the heel (`world/water.py`).
+- **Her work.** Every evolution is slowed by the heel, up to half again at 25° and no more
+  (`weather_factor`, `HARD_HEEL_DEG`).
+- **Her sails' drive** falls as the cosine of the heel (`physics/sails.py`).
+- **The cry** at 40° (`physics/integrate.py`, `BEAM_ENDS_HEEL`) is said once each time she goes
+  over. It wakes the captain (`world/knowledge.py`). Nothing else follows from it: she is not
+  capsized, takes no water by it, and loses no one.
+
+**Plainly:** at 40° the game acts on her guns (the lee ports shut, the weather guns high) and her
+work's pace, and says a word. No water comes in by the heel, and nothing sinks or capsizes her.
+Beyond the guns and the cry, it is the picture alone.
+
+I wait for the lead's message and for the engine's hashes on the trunk.
