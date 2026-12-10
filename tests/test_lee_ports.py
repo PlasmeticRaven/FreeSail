@@ -52,6 +52,7 @@ SEVENTY_FOUR = "data/ships/seventy-four.yaml"  # package 75, B7
 COASTGUARD = "data/ships/coastguard-tartane.yaml"  # package 90, the tartane's builder
 DIANA = "data/ships/corvette-20.yaml"  # package 90, her builder
 CONCEPCION = "data/ships/three-decker.yaml"  # package 90, her builder
+POLACRE_OF_WAR = "data/ships/polacre-of-war.yaml"  # package 90, her builder
 LAUNCH = "data/ships/boat-launch-31.yaml"
 # A real checkpoint of a cutter with her guns cast loose, written by the commit before package
 # 75's stage 0 (c5140483): her guns hold no deck and her hull no profile, her sills 1.5 m. A
@@ -1663,6 +1664,13 @@ LOWEST_LEE_PORT = (
     # five more of her lee lower tier within the next degree (her truth 7-737,
     # tests/test_concepcion.py). Old: no row, ten files
     (CONCEPCION, "concepcion 1797", "lower", 11.33, 6),
+    # package 90, the polacre's builder: the polacre of war's San Josef fit of 1800, her lowest
+    # lee port with a gun in it her No. 4 of the waist's six (x -0.76, a long 4-pounder, its
+    # height 0.84 m over her water: her deck 0.42 m and the sill 0.40 above it, a deep-laden
+    # trader's hull pierced), shut at 8.36 degrees of heel alone, ports 3 and 5 within the next
+    # degree, measured by the truth's helpers on her file (2026-12-10). Old: no row; the trader's
+    # default fit is unarmed, so no row of hers
+    (POLACRE_OF_WAR, "spanish navy 1800", "upper", 8.36, 3),
 )
 # The razee's three decks with guns in them, as lines of the truth (§15, "Not truths, said";
 # Indf §3.4): her main battery the 64's lower deck raised by her rise, and the two above it.

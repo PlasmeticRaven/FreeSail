@@ -44726,3 +44726,98 @@ Her files are the only committed files that towed a boat from the start (A4, `to
 ### Pins moved, old beside new
 - `EVERY_HULL_TESTS`, the three names above.
 - `test_clearing_for_action_gives_no_time_to_her_boat_towing_astern`: its docstring's reason, B-4's line for B-8's, above. No assertion moves.
+
+## Package 90, the polacre (2026-12-10)
+Her module, `tools/ships/polacre.py`, writes `data/ships/polacre.yaml` (the trader *San Antonio*, sixteen) and `data/ships/polacre-of-war.yaml` (*Angel de la Guarda*, seventy-one), one hull and one rig in two files (Pol-D; her report, `docs/design/Report-Package90-Polacre.md`). Every figure below is measured on her files at seed 7, by the wind on the starboard tack under plain sail, all hands called, unless it says otherwise. Every other ship file stays byte for byte (`python tools/gen_ships.py` into scratch, `cmp`).
+
+### Her balance, tuned: `clr_x_m`, old beside new
+Her centre of lateral resistance is the one figure tuned on her file (JUDGEMENT; her heave-to is the lever, Pol-D §5.2). Old: 0.5 m before the middle, the drawn lateral plane's figure moved forward by the beak's share. New: **1.0 m**. Her polar does not read it (`polar_of` balances no helm), so her speeds are as before.
+
+Her weather helm (degrees, `dyn.weather_helm`) in 15 kn, by the figure:
+
+| `clr_x_m` | −0.5 | 0.5 (old) | 0.75 | **1.0 (new)** | 1.25 | 1.5 | 2.0 | 2.5 | 3.0 |
+|---|---|---|---|---|---|---|---|---|---|
+| close-hauled, 67.5° off | −7.23 | −3.45 | −2.59 | **−1.76** | −0.97 | −0.20 | +1.25 | +2.62 | +4.11 |
+| the wind abeam | −0.75 | +1.27 | +1.73 | **+2.17** | +2.59 | +3.00 | +3.77 | +4.49 | +5.17 |
+
+Her speed did not move with it: 3.97 kn close-hauled, 5.17 kn abeam.
+
+`heave to`, her speed at +300 s and her head off the wind over the ten minutes after:
+- **Old, 0.5:** 63 to 67 degrees off, past truth 12's 65.
+- **1.25 and more:** sternway, and in 8 kn she comes up to 22 degrees or less.
+- **New, 1.0:** within truth 12's band in every wind run, on both files:
+
+  | Wind | 8 kn | 10 kn | 15 kn | 20 kn | 25 kn | 30 kn |
+  |---|---|---|---|---|---|---|
+  | the trader | 0.43 kn, 54.5–62.0° | 0.58, 58.2–60.3° | 0.87, 58.7–60.4° | 1.14, 58.8–59.9° | 1.18, 58.1–59.3° | 1.20, 58.3–59.3° |
+  | the polacre of war | 0.43, 54.5–62.0° | 0.58, 58.0–60.3° | 0.88, 58.9–60.4° | 1.14, 58.6–59.7° | 1.26, 58.8–59.7° | 1.25, 58.6–59.5° |
+
+  Her main topsail is to the mast, her course in the gear, and her lateens, mizen topsail and jib are set. She is never aback.
+
+### Her polar beside the merchant brig's (P2 waits on A8)
+`polar_of`, plain sail, 15 kn, knots:
+
+| Off the wind | 40° | 50° | 60° | 70° | 80° | 90° | 120° | 150° | 180° |
+|---|---|---|---|---|---|---|---|---|---|
+| the polacre | 0.0 | 1.4 | 3.0 | 4.3 | 5.1 | 5.4 | 5.5 | 4.9 | 4.5 |
+| the merchant brig | 0.1 | 2.6 | 4.3 | 5.9 | 7.2 | 7.8 | 7.5 | 6.3 | 5.7 |
+
+`beat_deg` is 60 for both. She is the slower: her plain sail is 289 m² on 322 t, the brig's 766 m² on 413 t. Her fore lateen is 64 m², its clew at the foot of its mast by the tartane's reading of Forfait p. 121; with the clew 7 m further aft it would be about 139 m². Her report asks the lead which to take. Nothing is tuned: the lateen row is A8's. Her test file records the polar and pins no point nearer the wind.
+
+### Her handling (truths 7-722 to 7-724, `tests/test_polacre.py`)
+- **7-722, hove to:** the rows above (8, 15 and 25 kn on the trader; 15 and 25 kn on the polacre of war).
+- **7-723, "amener en paquet"** (12 kn, the main topgallant set, both take-ins ordered at once):
+  - the trader has both in the gear 145 s from the order (six hands to the topgallant and eight to the topsail while the rest brace her mizen topsail);
+  - the polacre of war has both in 72 s;
+  - the merchant brig takes 230 s from her first hand to the last sail, her hands bracing for the first 164 s.
+- **7-724, the wear** (15 kn), from the order to "Wore ship":
+  - the trader: 489 s with her lateens shifted (the foresail 71 to 316 s, then the mizen 316 to 444 s) and 489 s with them left;
+  - the polacre of war: 490 s shifted, both yards together, and 489 s left;
+  - the merchant brig: 722 s, 240 s of it before her hands were free.
+- **Her tack is not pinned.** On the engine as it stands she misses stays:
+  - the trader: missed stays at 533 s with her lateens shifted; left, she comes round by the stern, "Tacked" at 457 s;
+  - the polacre of war: "Tacked" at 440 s after she has fallen back and come round before the wind.
+
+  The cause, traced, is the engine's, not her file's:
+  - Her head yards are her main's (`scripts.head_and_after_yards`: the foremost mast with yards), at x −1.1 m, abaft her centre of lateral resistance.
+  - Her mizen topsail yard is her after yard. Its swing at "main-topsail haul" (46 to 101 s) holds back "let go and haul".
+  - Meanwhile her main's square sails lie aback and turn her head back across the wind (−4 to −10 kN·m between 50 and 100 s), and her head sheets are drawn on the new side once she has fallen back.
+
+  None of these moved it, all measured in scratch:
+  - her `clr_x_m` from 0.5 to 1.0;
+  - her fore lateen at 139 or 183 m²;
+  - `slack_in_stays`;
+  - her mizen topsail taken in first.
+
+  **In process only**, a monkeypatch reading every yard of hers as an after yard (Pol-D §5.4: "the mizen topsail is handled with the main's yards at 'mainsail haul', a ship's way") brings her through the wind and pays her off:
+  - "Tacked" at 252 s with her lateens left;
+  - 479 s with them shifted.
+
+  Reading every yard as a head yard does not. The engine is not her builder's to change; her report puts it to the lead.
+
+### Pins moved, old beside new
+Each is a guard that counts or names committed ship files (the plan's §10.4, "each hull"). Each row's old reading is the trunk's at 136f2924. A name that conftest.py's lists hold is kept, though it names the tartanes alone (`tests/test_conftest_lists.py`).
+- **`tests/test_profile.py`, `MODULE_FILES["ships.polacre"]`:** old `[]`, the stub; new `["polacre-of-war.yaml", "polacre.yaml"]`.
+- **`tests/test_lateen_whole.py`, `WHOLE_LATEENS_OF`:** old: the tartane's two files alone; new: hers too, each `{"fore.lateen", "mizzen.lateen"}`. `NO_WHOLE_LATEEN` follows from it. This moves nine guards by the table alone, and their docstrings name her:
+  - `test_the_committed_files_with_a_whole_lateen_are_the_tartanes_and_no_other`;
+  - `test_no_committed_file_is_trimmed_as_a_lateen_hull_by_the_wind`;
+  - `test_no_ship_of_today_carries_a_whole_lateen_so_none_is_all_lateen`;
+  - `test_truth_filled_away_with_no_way_on_her_no_ship_without_a_whole_lateen_casts`;
+  - `test_a_whole_lateens_sheet_keeps_the_side_it_is_drawn_to_and_no_other_sail_does`;
+  - `test_leave_is_no_order_of_a_ship_with_no_whole_lateen_and_answers_as_before`;
+  - `test_the_rows_not_to_be_had_are_counted_as_at_the_trunk_on_a_ship_with_no_lateen`;
+  - `test_the_practices_row_is_in_no_sample_of_a_ship_with_no_whole_lateen`;
+  - `test_fill_away_is_refused_to_every_ship_of_today_not_hove_to_as_before`.
+- **`tests/test_probes_90.py`:**
+  - `KEY_CARRIERS["dipping"]`: old: the tartane's two files; new: hers too (`POLACRES`).
+  - `FILLED`: old `("tartane", "diana", "concepcion")`; new: `"polacre"` with them. Her module is no stub.
+- **`tests/test_boat_towed.py`, `TOWED_BY`:** two rows added, `polacre` and `polacre-of-war`. Each is `("long_boat", "boat-launch-25", 6.7)`: her 19-ft and 24-ft launches on the 25-ft launch's file. Old: no row of hers.
+- **`tests/test_pole_mast.py`, `test_the_smacks_main_and_the_tartanes_are_the_committed_poles`:** old: the smack's main and the tartane's. New: hers too, her main and mizen poles, with her main topsail, main topgallant and mizen topsail on them.
+- **`tests/test_schooner_mast.py`:** `test_the_guard_reads_twenty_two_files_…` becomes `test_the_guard_reads_twenty_four_files_…`, and `len(SHIP_FILES)` goes from 22 to 24. The rule names none of hers.
+- **`tests/test_neufchatel.py`:**
+  - `ROLE_BY_INTENT`: three rows added. "polacre" and "armed polacre" are merchants and "polacre of war" a King's ship at the four ruled intents, each then the tail's four as every row. Old: no rows.
+  - The own-file map: `polacre.yaml` merchant, `polacre-of-war.yaml` kings-ship.
+- **`tests/test_profiles.py`, `SAME_HULL_BY_INTENT`:** the pair `polacre` and `polacre-of-war` added, one class in two roles, with the owner's reason (Part E of 2026-11-19). Old: the brig's, the schooners' and the tartane's pairs.
+- **Truth 7-190, `tests/test_lee_ports.py`'s `LOWEST_LEE_PORT`:** a row added, `(POLACRE_OF_WAR, "spanish navy 1800", "upper", 8.36, 3)`. Her lowest lee port with a gun in it is her No. 4 of the waist's six (x −0.76, a long 4-pounder, 0.84 m over her water), shut at 8.36 degrees of heel alone, with Nos. 3 and 5 within the next degree. It was measured by the truth's helpers on her file. The trader's default fit is unarmed, so she has no row. Old: no row. `tests/test_known_truths.py`, `test_truth_7_190_covers_every_armed_file`: `len(armed)` goes from 12 to 13, and both truths' docstrings name her.
+- **Truth 7-700, `tests/test_known_truths.py`'s `_MUSTERED_AFTER_119`:** two rows added, `polacre.yaml` (6, 6) and `polacre-of-war.yaml` (31, 31), her watches at seed 7. Old: the tartane's two, the Diana's and the Concepción's.
+- **Not a pin, a fault of her first commit:** `test_profiles.py::test_a_mark_on_every_shape_line_of_every_file` found her stern's `knuckle_z_m` and `transom_hb_m` unmarked. Both are now marked `judged` in her module's `MARKS`, and her files are regenerated. No other module lacks one: the guard reads every file.

@@ -50,12 +50,17 @@ from freesail.world import captains as C
 
 XEBEC_LATEENS = ("fore.lateen", "main.lateen", "mizzen.lateen")
 # The committed files with a whole lateen, and its sails (package 90: the tartane's two files,
-# her builder's, her great lateen, her mizen and her bouffette dipping; old: none, every guard
-# below over every committed file). The guards of "a ship with no whole lateen" range over the
-# rest, `NO_WHOLE_LATEEN`; her own cases are hers (`tests/test_tartane.py`).
+# her builder's, her great lateen, her mizen and her bouffette dipping; the polacre's two, her
+# builder's, her fore lateen and her mizen dipping; old: the tartane's alone, and before them
+# none, every guard below over every committed file). The guards of "a ship with no whole
+# lateen" range over the rest, `NO_WHOLE_LATEEN`; their own cases are theirs
+# (`tests/test_tartane.py`, `tests/test_polacre.py`).
 WHOLE_LATEENS_OF = {
-    stem: {"main.lateen", "mizzen.lateen", "main.bouffette"}
-    for stem in ("coastguard-tartane", "tartane")
+    **{
+        stem: {"main.lateen", "mizzen.lateen", "main.bouffette"}
+        for stem in ("coastguard-tartane", "tartane")
+    },
+    **{stem: {"fore.lateen", "mizzen.lateen"} for stem in ("polacre", "polacre-of-war")},
 }
 NO_WHOLE_LATEEN = [
     str(p) for p in sorted(Path("data/ships").glob("*.yaml")) if p.stem not in WHOLE_LATEENS_OF
@@ -70,7 +75,8 @@ NOT_HERS = (
 def test_the_committed_files_with_a_whole_lateen_are_the_tartanes_and_no_other():
     """The table both ways: each committed file's whole lateens (`scripts.is_whole_lateen`) are its
     row of `WHOLE_LATEENS_OF`, and a file with no row has none (package 90, the tartane's builder;
-    old: no committed file carried one)."""
+    old: no committed file carried one). The polacre's two files have rows since her builder's
+    (the name kept, as the slow tier's lists hold it: the polacre's report)."""
     for path in sorted(Path("data/ships").glob("*.yaml")):
         whole = {sl.id for sl in load_ship(path).sails.values() if scripts.is_whole_lateen(sl)}
         assert whole == WHOLE_LATEENS_OF.get(path.stem, set()), path
@@ -1177,7 +1183,8 @@ def test_a_whole_lateens_sheet_keeps_the_side_it_is_drawn_to_and_no_other_sail_d
     """`set_sheet_angle` keeps a whole lateen's drawn side, the lee included (Eng §2.4.3), so
     that the wind come round ahead holds it there; a jib-headed sail's single sheet is held only
     off the lee, as it always was. No sail of a committed file keeps its side but a whole
-    lateen's (`WHOLE_LATEENS_OF`: the tartane's; old: none)."""
+    lateen's (`WHOLE_LATEENS_OF`: the tartane's and the polacre's; old: the tartane's, and before
+    them none)."""
     world = _from(xebec)
     ship = world.ship
     main = ship.sails["main.lateen"]
@@ -4460,11 +4467,11 @@ SHIP_FILES = sorted(Path("data/ships").glob("*.yaml"))
 def test_truth_filled_away_with_no_way_on_her_no_ship_without_a_whole_lateen_casts(path):
     """The lead's nudge 107, item 1: nothing of the cast reaches a ship with no whole lateen set,
     every committed file without one (`NO_WHOLE_LATEEN`, as the guards above range: the tartane's
-    two files set a whole lateen, and her cast is her report's proof, the four roads by night;
-    old: every committed file, today's nineteen). Each in six knots (the brig's light airs, where
-    the cast built for every ship moved her fill away), plain sail and `heave to`, then sternway
-    put on her (0.8 kn) and `fill away`, 900 s: never cast, never said, and her watch's mark as
-    it always was, with no furthest or luff of the cast's in it."""
+    two files set a whole lateen, and her cast is her report's proof, the four roads by night,
+    and so do the polacre's two; old: every committed file, today's nineteen). Each in six knots
+    (the brig's light airs, where the cast built for every ship moved her fill away), plain sail
+    and `heave to`, then sternway put on her (0.8 kn) and `fill away`, 900 s: never cast, never
+    said, and her watch's mark as it always was, with no furthest or luff of the cast's in it."""
     world = _at_sea(str(path), knots=6.0)
     world.submit("heave to")
     world.run(600)
@@ -4771,7 +4778,8 @@ def test_no_committed_file_is_trimmed_as_a_lateen_hull_by_the_wind():
     """The lead's nudge 114: a square yard's trim is every ship's, so the lateen hull's is kept to
     a hull with a whole lateen set; none of today's nineteen is one, on either tack. Over
     `NO_WHOLE_LATEEN`, as the file's other guards of a ship with no whole lateen: the tartane's
-    two files set one (her report §26.9 and §30; old: every committed file)."""
+    two files set one (her report §26.9 and §30; old: every committed file), and the polacre's
+    two (package 90, her builder)."""
     from freesail.orders import verbs
 
     for path in map(Path, NO_WHOLE_LATEEN):
@@ -4817,7 +4825,8 @@ def test_no_ship_of_today_carries_a_whole_lateen_so_none_is_all_lateen():
     """Item 3 reaches an all-lateen hull alone (`scripts.all_lateen`), which carries a whole
     lateen: no committed file does, so that today's ships heave to as before. Over
     `NO_WHOLE_LATEEN`, as the file's other guards of a ship with no whole lateen: the tartane's
-    two files carry one (her report §26.9 and §30; old: every committed file)."""
+    two files carry one (her report §26.9 and §30; old: every committed file), and the polacre's
+    two (package 90, her builder)."""
     for path in map(Path, NO_WHOLE_LATEEN):
         ship = load_ship(str(path))
         assert not [s.id for s in ship.sails.values() if scripts.is_whole_lateen(s)], path.stem
@@ -5655,7 +5664,7 @@ def test_fill_away_is_refused_to_every_ship_of_today_not_hove_to_as_before():
     """The lead's nudge 137: today's nineteen answer as before, `fill away` refused to each that
     is not hove to, in the trunk's words. Over `NO_WHOLE_LATEEN`, as the file's other guards of a
     ship with no whole lateen: the tartane's two files set one (her report §26.9 and §30; old:
-    every committed file)."""
+    every committed file), and the polacre's two (package 90, her builder)."""
     for path in map(Path, NO_WHOLE_LATEEN):
         world = _at_sea(str(path), knots=10.0)
         said = world.submit("fill away")

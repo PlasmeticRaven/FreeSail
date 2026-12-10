@@ -35,13 +35,18 @@ def test_the_smacks_main_and_the_tartanes_are_the_committed_poles(path):
     lower mast with no topmast (`data/ships/smack.yaml`: "No topmast to strike: the topsail yard
     crosses the mast's own head"), and her topsail is on one; and so the tartane's two files'
     (package 90, her builder): her topsail on her pole main over her tréou's yard (old: the
-    smack's alone, the name `..._the_one_committed_pole`, before her files)."""
+    smack's alone, the name `..._the_one_committed_pole`, before her files). The polacre's two
+    (package 90, her builder; Pol-D decision 5): her main a pole with its topsail and topgallant
+    over the course yard, and her mizen a pole with its topsail over the lateen (old: the smack's
+    and the tartane's alone; the name kept, as the slow tier's lists hold it)."""
     ship = load_ship(path)
     poles = [sp.id for sp in ship.spars.values() if sp.cls == "mast" and ship.is_pole_mast(sp)]
     on = [sl.id for sl in ship.sails.values() if ship.on_pole(sl)]
     want = {"smack": (["main.mast"], ["topsail"])}
     tartanes = ("tartane", "coastguard-tartane")
     want.update({stem: (["main.mast"], ["main.topsail"]) for stem in tartanes})
+    polacre = (["main.mast", "mizzen.mast"], ["main.topsail", "main.topgallant", "mizzen.topsail"])
+    want.update({stem: polacre for stem in ("polacre", "polacre-of-war")})
     assert (poles, on) == want.get(path.stem, ([], []))
 
 

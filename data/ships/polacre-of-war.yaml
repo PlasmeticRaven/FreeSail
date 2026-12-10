@@ -41,22 +41,20 @@ hull:
   displacement_kg: 321500.0
   # 1.06 m: Chapman's loaded GM at the pinks' breadth (the pinks' Table No. 3, PP §3.1), JUDGEMENT not to add the rise of her BM on her broader beam (2.00 m against the pinks' 1.85); her KM about 4.33 m above the keel's underside (PP §3.3), so her centre of gravity about 0.17 m under her water.
   gm_m: 1.06
-  # Set for her helm as the house sets it (the cutter's, the bilander's, the tartane's), by quarter metres: a little weather helm close-hauled and abeam under plain sail in 15 kn (docs/dev/TuningNotes.md, "Package 90, the polacre"). Her drawn lateral plane's centroid is in her report; the figure is the engine's balance, not a drawn point.
-  clr_x_m: 0.5
+  # Tuned for her helm as the house tunes it (the bilander's, the tartane's), under plain sail in 15 kn by quarter metres: +1.0 m, the most weather helm her heave-to allows in 8 to 25 kn (docs/dev/TuningNotes.md, "Package 90, the polacre"): 1.76 degrees of lee helm close-hauled (67.5 degrees off) and 2.17 of weather helm abeam; hove to she lies 54 to 62 degrees off. At +1.25 hove to in 8 kn she came up to 22 degrees off the wind with sternway; at +0.5, the brig's, 3.45 of lee helm and 1.27 of weather, and hove to 63 to 67 degrees off, over truth 12's 65. Her drawn lateral plane's centroid is in her report; the figure is the engine's balance, not a drawn point.
+  clr_x_m: 1.0
   # The profile under her water: the post's after face, the keel's lower edge and the stem's fore face, no rudder drawn (computed).
   lateral_area_m2: 80.9
   # The files' rule, 1.34 x the root of her waterline in feet (computed), as the tartane's.
   hull_speed_kn: 12.1
   # The deck at side amidships, about 0.42 m above the water (PP §3.4; the owner's P-2, 'Low, about 0.4 m', provisional): her puntal of 3.34 m and the Diana's keel-to-deck offset of 0.50 m (PB-021, measured), less her draught; band 0.27 to 0.54 m. A laden trader's low waist under a high bulwark, as Chapman draws the tartane's.
   deck_height_m: 0.42
-  # No rudder sourced: the merchant brig's blade brought to her lateral plane and her after draught, 2.7 m² and a span of 3.3 m (JUDGEMENT); 35 degrees the period's stop, a wheel's rate, the brig's (JUDGEMENT).
+  # No rudder sourced: the merchant brig's blade brought to her lateral plane and her after draught, 2.7 m² and a span of 3.3 m (JUDGEMENT); 35 degrees the period's stop, a wheel's rate, the brig's (JUDGEMENT). She steers by a wheel, the hull's helm by default, its key not written as no wheel ship's is (JUDGEMENT, Pol-D §7.1: a trader of her size steering by a wheel and not a tiller; no source of the type read); package 116's relieving tackles and 'repair the wheel' reach her as every wheel ship.
   rudder:
     area_m2: 2.7
     max_angle_deg: 35
     rate_deg_s: 3.5
     span_m: 3.3
-  # She steers by a wheel (JUDGEMENT, Pol-D §7.1: a trader of her size steering by a wheel and not a tiller; no source of the type read); package 116's relieving tackles and 'repair the wheel' reach her as every wheel ship.
-  helm: wheel
   # Her lines (Build-Ships.md §5.0-§5.3; Pol-D §3; PP §4): no plan of a polacre was found (PP §1.1, §9), so her hull by rule on her row: Chapman 1781's pinks (Tables No. 1 and No. 3) and Steel 1805 (pp. 235-236), and the stated differences of her type (a beak, a merchantman's floor, a stepped sheer and a square stern), each JUDGEMENT set to hold the owner's reading of Monleón's print (a check for the eye, never a source of points). Provisional (P-0) until the Biblioteca Virtual de Defensa is searched again.
   profile:
     # The bulwark's top, taffrail to stem head: 2.05 m amidships, Steel's top-timber line (rule); the rest JUDGEMENT on the owner's 'reasonably aggressive sheer, a clear step in the rail for the raised quarterdeck area': forward 1.80 m of rise over 12.75 m, between the Diana's measured sheer and the tartane's; aft 0.15 m to the step, its 0.75 m at x -4.0, 0.50 m to the taffrail (PP §4.1).
@@ -115,6 +113,8 @@ hull:
       rabbet_m: rule
       form.fullness: rule
       form.stern: judged
+      form.stern.knuckle_z_m: judged
+      form.stern.transom_hb_m: judged
       form.head: judged
 spars:
 # the fore, a lateen mast of one stick (Lescallier 1791 p. 376: 'gros & courts'), 17.30 m heel to head, 2.300 of her breadth, its head 1.50 m (6/30 B), 0.48 m at the deck (23 pouces on 69 pieds), stepped 0.407 of her length before the middle and raked forward 18 lignes a pied, 7.1 degrees (Forfait 1788 Table IV column 3, p. 136, read on the page image: PP §5.1, R). Its heel on the keelson about 2.0 m under the water, following the drag (JUDGEMENT, PP §4.2). Its rating by every sail on it, the lateen and the three headsails on their stays from its head. Provisional (truth 9), see gen_ships.py. Rating: fore.lateen, fore.staysail, jib, outer_jib in 55 kn.

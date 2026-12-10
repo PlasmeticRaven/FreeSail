@@ -120,7 +120,7 @@ TUMBLEHOME = 0.20  # JUDGEMENT: the rail's half-breadth inside the main breadth 
 GM = 1.06  # Chapman's loaded GM at the pinks' breadth (PP §3.1), JUDGEMENT not to add her BM's rise
 # Her helm (the house's way): clr_x_m set for a little weather helm close-hauled and abeam under
 # plain sail in 15 kn, by quarter metres (docs/dev/TuningNotes.md, "Package 90, the polacre").
-CLR_X_M = 0.5
+CLR_X_M = 1.0
 # The merchant brig's blade (3.0 m², span 3.7 m) by her lateral plane and after draught: 2.7 m²
 # and 3.3 m (JUDGEMENT); 35 degrees the period's stop, a wheel's rate, the brig's.
 RUDDER = {"area_m2": 2.7, "max_angle_deg": 35, "rate_deg_s": 3.5, "span_m": 3.3}
@@ -314,10 +314,14 @@ HULL_NOTES = {
     "§3.1), JUDGEMENT not to add the rise of her BM on her broader beam (2.00 m against the "
     "pinks' 1.85); her KM about 4.33 m above the keel's underside (PP §3.3), so her centre of "
     "gravity about 0.17 m under her water.",
-    "clr_x_m": "Set for her helm as the house sets it (the cutter's, the bilander's, the "
-    "tartane's), by quarter metres: a little weather helm close-hauled and abeam under plain sail "
-    'in 15 kn (docs/dev/TuningNotes.md, "Package 90, the polacre"). Her drawn lateral plane\'s '
-    "centroid is in her report; the figure is the engine's balance, not a drawn point.",
+    "clr_x_m": "Tuned for her helm as the house tunes it (the bilander's, the tartane's), under "
+    "plain sail in 15 kn by quarter metres: +1.0 m, the most weather helm her heave-to allows in "
+    '8 to 25 kn (docs/dev/TuningNotes.md, "Package 90, the polacre"): 1.76 degrees of lee helm '
+    "close-hauled (67.5 degrees off) and 2.17 of weather helm abeam; hove to she lies 54 to 62 "
+    "degrees off. At +1.25 hove to in 8 kn she came up to 22 degrees off the wind with sternway; "
+    "at +0.5, the brig's, 3.45 of lee helm and 1.27 of weather, and hove to 63 to 67 degrees off, "
+    "over truth 12's 65. Her drawn lateral plane's centroid is in her report; the figure is the "
+    "engine's balance, not a drawn point.",
     "lateral_area_m2": "The profile under her water: the post's after face, the keel's lower "
     "edge and the stem's fore face, no rudder drawn (computed).",
     "hull_speed_kn": "The files' rule, 1.34 x the root of her waterline in feet (computed), as "
@@ -328,9 +332,9 @@ HULL_NOTES = {
     "laden trader's low waist under a high bulwark, as Chapman draws the tartane's.",
     "rudder": "No rudder sourced: the merchant brig's blade brought to her lateral plane and "
     "her after draught, 2.7 m² and a span of 3.3 m (JUDGEMENT); 35 degrees the period's stop, a "
-    "wheel's rate, the brig's (JUDGEMENT).",
-    "helm": "She steers by a wheel (JUDGEMENT, Pol-D §7.1: a trader of her size steering by a "
-    "wheel and not a tiller; no source of the type read); package 116's relieving tackles and "
+    "wheel's rate, the brig's (JUDGEMENT). She steers by a wheel, the hull's helm by default, its "
+    "key not written as no wheel ship's is (JUDGEMENT, Pol-D §7.1: a trader of her size steering "
+    "by a wheel and not a tiller; no source of the type read); package 116's relieving tackles and "
     "'repair the wheel' reach her as every wheel ship.",
 }
 
@@ -411,6 +415,8 @@ MARKS = {
     "rabbet_m": "rule",
     "form.fullness": "rule",
     "form.stern": "judged",
+    "form.stern.knuckle_z_m": "judged",  # at the quarterdeck's level (KNUCKLE)
+    "form.stern.transom_hb_m": "judged",  # a merchantman's, 0.27 and 0.24 B (TRANSOM_HB)
     "form.head": "judged",
 }
 
@@ -494,7 +500,6 @@ def particulars() -> Particulars:
         "hull_speed_kn": round(1.34 * math.sqrt(LWL / FT), 1),
         "deck_height_m": DATUM,
         "rudder": dict(RUDDER),
-        "helm": "wheel",
     }
     return Particulars(hull=hull, hull_notes=dict(HULL_NOTES), lines=hull_lines())
 
