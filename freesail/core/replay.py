@@ -175,6 +175,9 @@ def build_world(
     world = World(seed=data["seed"], scenario=scenario, ship=ship)
     if placing is not None:
         world.__dict__["_placing"] = placing
+    # a replay is running: a recorded entry given late is noted as a parting (package 138),
+    # and not once the game is played on from it
+    world.__dict__["_replaying"] = True
     # Systems that need the World itself (the crew, mustered from its seed and kept by its
     # clock) are attached now, before the first order, as `make_world` attaches them.
     on_world = (getattr(ship, "extra", None) or {}).pop("on_world", None)
@@ -293,10 +296,21 @@ def replay(
         if placing is None:
             return
         while True:
-            best: tuple[Any, dict[str, Any], int] | None = None
+            best: tuple[Any, dict[str, Any] | None, int] | None = None
             for h in every_agent():
                 m = getattr(h, "model", None)
                 if getattr(m, "placed", None) is not placing:
+                    continue
+                if h._start_placed and h._start_at is not None:
+                    # a station a door seated between two ticks (package 138's reader: one
+                    # seated partway through a game was seated inside the World's tick)
+                    placing.handing = h
+                    try:
+                        due = h.due_to_start()
+                    finally:
+                        placing.handing = None
+                    if due and (best is None or int(h._start_seq) < best[2]):
+                        best = (h, None, int(h._start_seq))
                     continue
                 e = m.peek()
                 if e is None or m.seq_of(e) is None or id(e) in placing.loose:
@@ -312,6 +326,13 @@ def replay(
             if best is None:
                 return
             h, e, _ = best
+            if e is None:
+                placing.handing = h
+                try:
+                    h.start()
+                finally:
+                    placing.handing = None
+                continue
             m = h.model
             at = m.at
             placing.handing = e
@@ -386,12 +407,16 @@ def replay(
                 )
             m.placed = None
     world.__dict__.pop("_placing", None)
+    world.__dict__.pop("_replaying", None)
     # the game's replies kept with their places from its start, or not, as the save's were;
     # and their count goes on from the save's (package 138)
     world.replies_placed = replies_placed(data)
     seqs = [
         int(e["seq"]) for r in agent_records(data) for e in r.get("transcript") or [] if "seq" in e
     ] + [int(n) for r in agent_records(data) for n in r.get("door_seqs") or []]
+    seqs += [
+        int(r["stationed_seq"]) for r in agent_records(data) if r.get("stationed_seq") is not None
+    ]
     if seqs:
         world.replies_seq = max(int(world.__dict__.get("replies_seq") or 0), max(seqs) + 1)
     if road == BY_ACTS:
@@ -412,6 +437,13 @@ def replay(
                     if int(e.get("tick") or 0) <= world.clock.tick
                 ]
                 h.take_up_after_replay(kept)
+                # the kept acts from outside the loop keep their numbers (package 138)
+                doors = sum(1 for e in kept if "door" in e)
+                seqs = list((records.get(name) or {}).get("door_seqs") or [])[:doors]
+                h._door_seqs = seqs if len(seqs) == doors and seqs else None
+                start = (records.get(name) or {}).get("stationed_seq")
+                if start is not None:
+                    h._start_seq = int(start)
     return world
 
 
@@ -559,6 +591,9 @@ class _Pickler(pickle.Pickler):
             state = dict(obj.__dict__)
             state["chart"] = None
             state.pop("load_report", None)  # how this run was loaded is not the game's state
+            # nor where its replay parted, nor a replay's hand (package 138)
+            for key in ("replay_partings", "_placing", "_replaying"):
+                state.pop(key, None)
             state["_acts_frames"] = []  # the stations acting now (package 42), none at rest
             return _new, (cls,), state
         if name == "freesail.world.hulls.Hull":
@@ -999,7 +1034,9 @@ def journal_parting(data: dict[str, Any], world: Any, until: int) -> int | None:
             j = (journals or {}).get(name)
             again = [e for e in (j.save() if j is not None else []) if int(e["tick"]) <= until]
             for a, b in zip(played, again, strict=False):
-                if a != b:
+                # what the saved entry holds, and no key a later build writes besides (a
+                # journal from before package 37g has no `by`)
+                if a != {k: b.get(k) for k in a}:
                     found.append(min(int(a.get("tick") or 0), int(b.get("tick") or 0)))
                     break
             else:
@@ -1052,7 +1089,10 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
                 continue
             if len(log) == saved.get("lines") and log.digest() == saved.get("digest"):
                 continue
-            whose = "the log" if hid is None else f"{hid}'s log"
+            vessel = world.vessels.find(hid) if hid and getattr(world, "vessels", None) else None
+            whose = (
+                "the log" if hid is None else f"the {getattr(vessel, 'name', None) or hid}'s log"
+            )
             if not out:
                 counted = (
                     f"{len(log)} lines where the play had {saved.get('lines')}"
@@ -1067,12 +1107,7 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
             break
     if out:
         made, here = data.get("system"), system_stamp()
-        if not isinstance(made, dict):
-            out.append(
-                "The save does not say which system it was made on: a long day's last hours "
-                "can sail otherwise on another system, which may be the reason."
-            )
-        elif made != here:
+        if isinstance(made, dict) and made != here:
             out.append(
                 f"It was made on another system ({made.get('kind')}, Python "
                 f"{made.get('python')}; this is {here['kind']}, Python {here['python']}): a "
@@ -1142,13 +1177,13 @@ def check_replay(
         "handed back wherever today's rules open a sample (a save from before package 42, "
         "whose stations' acts are not inputs)."
     )
+
     if replay_anyway:
         report.words = [
             wrote,
             f"Replayed all the same, as asked (--replay-anyway), since {why}.",
             f"{differs} Read its log as another game from the same beginning.",
         ]
-        report.words += placed_words(data, report.road)
         return report
     report.how = "refused"
     report.words = [
@@ -1235,6 +1270,9 @@ def load_report(
     report = check_replay(data, path, replay_anyway, why)
     report.words += followed_body_words(data, "replay")
     world = replay(data, ship_factory, until_tick=until_tick, road=report.road)
+    if report.anyway and report.how == "replay":
+        # another build's save replayed as asked: from which tick it may part (package 138)
+        report.words += placed_words(data, report.road)
     # where the replay parted from the play, said (package 138)
     report.words += parting_words(data, world, until_tick)
     if until_tick is not None and until_tick < int(data["end_tick"]):

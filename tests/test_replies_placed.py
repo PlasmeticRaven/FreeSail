@@ -178,6 +178,15 @@ def test_truth_7_900_a_game_of_two_hours_with_three_stations_on_two_hulls_replay
         loaded.hulls[renard.id].agents["lookout"].transcript == renard.agents["lookout"].transcript
     )
     assert not any("parted" in w or "not the game as it was played" in w for w in report.words)
+    # a hull's log at the end checked too, the ship named
+    d = json.loads(json.dumps(gate["data"]))
+    d["hulls"][0]["log_end"]["digest"] = "0" * 64
+    assert replay.parting_words(d, loaded, None) == [
+        "Its replay is not the game as it was played: the Renard's log at the save's end is not "
+        f"the one the save was written with (its {len(renard.log)} lines as many as the play's, "
+        "but not the same). From some tick before it the log is another game's from the same "
+        "beginning."
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -266,6 +275,42 @@ def two_doors(case: str) -> Any:
     return world
 
 
+def late_seat() -> Any:
+    """The frigate, ten minutes: the officer of the watch seated at the start, the lookout
+    seated by his door at tick 100, between two ticks; their doors answer every seventh tick
+    (package 138's reader: a station seated partway through was seated by the replay inside
+    the World's tick, and held the station in the readings from tick 0)."""
+    world = make_world(
+        7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=22, gustiness=0.0, variability=0.0)
+    )
+    every = SamplingPolicy.in_lockstep(60, "notable", "urgent")
+    off = seat(world, officer(every, world=world), "the fake officer")
+    seats = [(off, Fake([call("submit_order", text="set the royals")], loop=True))]
+    world.submit("set the topsails")
+    for _ in range(600):
+        world.tick()
+        if world.clock.tick == 100:
+            look = seat(world, lookout(every, world=world), "the fake lookout")
+            hail = Fake(
+                [call("submit_order", text="hail Deck there! Nothing in sight.")], loop=True
+            )
+            seats.append((look, hail))
+        if world.clock.tick % 7 == 0:
+            answer(seats)
+    return world
+
+
+def test_truth_7_902_c_a_station_seated_partway_through_replays_in_its_place(tmp_path):
+    world = late_seat()
+    seated = [e.tick for e in world.log if e.kind == "agent.stationed"]
+    assert seated == [0, 100]
+    loaded, report, data = save_and_load(world, tmp_path, "late.json")
+    assert report.road == replay.BY_TRANSCRIPT
+    assert [e.tick for e in loaded.log if e.kind == "agent.stationed"] == seated
+    assert lines(loaded) == lines(world)
+    assert not any("parted" in w for w in report.words)
+
+
 @pytest.mark.parametrize("case", ["a", "b"])
 def test_truth_7_902_replies_come_back_in_the_doors_order_after_the_inputs_before_them(
     case, tmp_path
@@ -341,16 +386,20 @@ def test_truth_7_904_a_save_with_neither_is_loaded_as_before_and_told_from_which
     assert report.road == replay.BY_TRANSCRIPT
     first = min(e["tick"] for r in replay.agent_records(d) for e in r["transcript"] if "reply" in e)
     said = " ".join(report.words)
+    assert first == 20
     assert (
-        f"so from {replay.stamp_at(d, first)}, tick {first}, its stations' first reply, its "
-        "replay may part from what was played." in said
+        "so from Morning watch (04:00), tick 20, its stations' first reply, its replay may "
+        "part from what was played." in said
     ), said
     # another build's, replayed when asked: the same words beside the old
     path.write_text(json.dumps(dict(d, build={"name": "m7", "rules": "0000000000000000"})))
     with pytest.raises(replay.ReplayRefused):
         replay.load_report(path, ship_factory)
     _, anyway = replay.load_report(path, ship_factory, replay_anyway=True)
-    assert any(f", tick {first}, its stations' first reply" in w for w in anyway.words)
+    assert any(
+        "from Morning watch (04:00), tick 20, its stations' first reply, its replay may" in w
+        for w in anyway.words
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -361,7 +410,8 @@ def test_truth_7_904_a_save_with_neither_is_loaded_as_before_and_told_from_which
 
 def stood_by_reply_moved(tmp_path: Path) -> dict[str, Any]:
     """The officer standing by until eight bells at each turn, his door answering at every
-    fifth tick; in the save, his first reply copied to tick 100, inside his stand-by."""
+    fifth tick, from twenty to noon to past it; in the save, his first reply copied to tick
+    100, inside his stand-by, which noon ends."""
     world = make_world(
         7,
         FRIGATE,
@@ -370,19 +420,21 @@ def stood_by_reply_moved(tmp_path: Path) -> dict[str, Any]:
             wind_speed_kn=22,
             gustiness=0.0,
             variability=0.0,
-            start_time=__import__("datetime").datetime(1805, 6, 1, 10, 0),
+            start_time=__import__("datetime").datetime(1805, 6, 1, 11, 40),
         ),
     )
     off = seat(world, officer(EVERY, world=world), "the fake officer")
     stand_by = Fake([call("stand_by", until="eight bells")], loop=True)
-    for _ in range(1200):
+    for _ in range(1500):
         world.tick()
         if world.clock.tick % 5 == 0:
             answer([(off, stand_by)])
     data = json.loads(json.dumps(world.save()))
     entries = data["agents"][0]["transcript"]
     first = next(e for e in entries if e.get("between"))
-    assert first["tick"] < 100 and all(e["tick"] < 100 or e["tick"] > 120 for e in entries)
+    assert first["tick"] < 100 and not [e for e in entries if 100 <= e["tick"] < 1000], [
+        e["tick"] for e in entries
+    ]
     copy = dict(first, tick=100, seq=first["seq"] + 1)
     for e in entries:
         if e.get("seq", -1) > first["seq"]:
@@ -412,7 +464,7 @@ def test_truth_7_905_the_loader_says_where_a_replay_parted_and_on_which_system(t
     # station standing by until eight bells, its reply given again inside the stand-by)
     words = load(stood_by_reply_moved(tmp_path))
     assert any(
-        "Its replay parted from the game as it was played at Forenoon watch (10:01), tick 100: "
+        "Its replay parted from the game as it was played at Forenoon watch (11:41), tick 100: "
         "the officer of the watch's reply came with no turn of the station's open to take it. "
         "From there the log is another game's from the same beginning." == w
         for w in words
@@ -438,15 +490,42 @@ def test_truth_7_905_the_loader_says_where_a_replay_parted_and_on_which_system(t
     ), words
     # where it parted and the system was another, said; and not said where it did not part
     d["system"] = {"kind": "Windows", "python": "3.12"}
-    here = replay.system_stamp()
+    import platform
+    import sys
+
+    here = f"{platform.system()}, Python {sys.version_info[0]}.{sys.version_info[1]}"
     assert any(
-        w.startswith("It was made on another system (Windows, Python 3.12; this is ")
-        and f"{here['kind']}, Python {here['python']})" in w
+        w == f"It was made on another system (Windows, Python 3.12; this is {here}): a long day's "
+        "last hours can sail otherwise on another system, which may be the reason."
         for w in load(d)
     )
     d = json.loads(json.dumps(data))
     d["system"] = {"kind": "Windows", "python": "3.12"}
-    assert not any("another system" in w for w in load(d))
+    assert not any("another system" in w for w in load(d))  # it did not part
+    d["log_end"]["digest"] = "0" * 64
+    del d["system"]
+    assert not any("system" in w for w in load(d))  # a save that names none: nothing said
+    # (iv) a reply of the replayed span never given
+    d = json.loads(json.dumps(data))
+    entries = d["agents"][1]["transcript"]
+    extra = dict(entries[-1], tick=1100, after_inputs=len(d["inputs"]) + 5, seq=10**6)
+    entries.append(extra)
+    words = load(d)
+    assert any(
+        "Its replay parted from the game as it was played at Morning watch (04:18), tick 1100: "
+        "the lookout's reply was never given." in w
+        for w in words
+    ), words
+    # (v) a reply taken inside the loop in play and given later by the replay
+    d = stood_by_reply_moved(tmp_path)
+    copy = next(e for e in d["agents"][0]["transcript"] if e["tick"] == 100)
+    del copy["between"]
+    words = load(d)
+    assert any(
+        "at Forenoon watch (11:41), tick 100: the officer of the watch's reply, taken at it in "
+        "play, was given at tick 1200." in w
+        for w in words
+    ), words
 
 
 # ---------------------------------------------------------------------------
@@ -536,9 +615,24 @@ def test_truth_7_907_the_trunks_save_of_a_game_with_no_station_loads_to_its_dige
 
 def test_truth_7_908_a_save_keeps_each_reply_with_its_place_and_the_log_at_its_end(tmp_path):
     world = two_doors("b")
+    look = world.agents["lookout"]
+    look.door_act("journal", "Nothing in sight all the forenoon.", "out of turn")
+    played = dict(look.transcript[-1])
+    world.run(30)
     path = replay.save_to_file(world, tmp_path / "game.json", checkpoint=False)
     data = json.loads(path.read_text())
     assert data["format"] == 1 and data["replies_placed"] == 1
+    # the door's act as it always was written, its number beside the transcript
+    assert played == {
+        "tick": 1200,
+        "after_orders": len(world.journal),
+        "after_inputs": len(world.inputs),
+        "door": "journal",
+        "reason": "Nothing in sight all the forenoon.",
+        "by": "out of turn",
+    }
+    record = next(r for r in data["agents"] if r["station"]["name"] == "lookout")
+    assert len(record["door_seqs"]) == 1
     assert set(data["system"]) == {"kind", "python"}
     assert data["log_end"] == {"lines": len(world.log), "digest": world.log.digest()}
     entries = [e for r in replay.agent_records(data) for e in r["transcript"]]
@@ -546,6 +640,7 @@ def test_truth_7_908_a_save_keeps_each_reply_with_its_place_and_the_log_at_its_e
     assert replies and all({"after_inputs", "seq"} <= set(e) for e in replies)
     # a door's act keeps its words; its number is beside the transcript, in its order
     doors = [n for r in replay.agent_records(data) for n in r.get("door_seqs") or []]
+    doors += [r["stationed_seq"] for r in replay.agent_records(data)]
     assert all(
         set(e) == {"tick", "after_orders", "after_inputs", "door", "reason", "by"}
         for e in entries

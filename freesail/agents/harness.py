@@ -727,6 +727,10 @@ class Harness:
     _delivering = False
     # ...and each act from outside the loop's number among them (`door_act`), in order
     _door_seqs: list[int] | None = None
+    # ...the seating's number (`start`), and, in a replay that places them, whether the
+    # replay seats it at its place and nowhere else (`core.replay`); class defaults
+    _start_seq: int | None = None
+    _start_placed = False
     # Package 82b (`docs/design/Design-DoorAndVisitor.md` §2): the harness's identity, made
     # once when it is made and never changed by a move, a reseat or a take-over: the hull it
     # was first seated on and its station there, '#2' on where another harness of the game
@@ -1016,6 +1020,9 @@ class Harness:
         self.agent.stationed_tick = world.clock.tick
         self.agent.last_heard_tick = world.clock.tick
         self._start_at = None
+        # its number among every station's replies and acts from outside the loop (package
+        # 138): a door seats a station between two ticks, and a replay seats it there
+        self._start_seq = placed(world)["seq"]
         self._start_after_orders = len(world.journal)
         self._start_after_inputs = len(world.inputs)
         if self.first_model_name is None:
@@ -1400,6 +1407,11 @@ class Harness:
         if self._start_at is None:
             return False
         world = self.world
+        if self._start_placed:
+            # seated by the replay at its place (package 138), as the door seated it
+            placing = game_of(world).__dict__.get("_placing")
+            if placing is not None and placing.handing is not self:
+                return False
         if world.clock.tick < self._start_at:
             return False
         if self._start_after_inputs is not None:
@@ -5154,46 +5166,50 @@ class Harness:
         # on (the lead's finding on step 1: a save taken mid-visit seated a passenger's voice
         # on his own ship and his orders had no deck to be given from)
         station = self._home[1] if self._home is not None else self.station
-        return {
-            "station": station.save(),
-            "session_kind": a.session_kind,
-            "door_note": self.door_note,
-            "stationed_tick": a.stationed_tick,
-            "stationed_after_orders": self._start_after_orders,
-            # the inputs before the stationing, by which a replay seats it (package 37d)
-            "stationed_after_inputs": self._start_after_inputs,
-            "state": a.state,
-            "state_words": a.words(),
-            "last_sample_tick": a.last_sample_tick,
-            "model_name": self.model_name,
-            "door": self.door,
-            "stand_by_ends_turn": self.stand_by_ends_turn,
-            "transcript": list(self.transcript),
-            # a station with authority (package 37): the deck, as the save reads it; a
-            # replay rebuilds it from the captain's journaled orders
-            "deck": a.deck,
-            "seatings": a.seatings,
-            "budget_tokens": self.budget_tokens,
-            # package 37g: the identity and the door of the first seating, which a replay
-            # seats the station under (a later seating may be another model's, and its
-            # reseat act says whose); and the handover's reserve, where the door gave one
-            "first_model_name": (
-                self.model_name if self.first_model_name is None else self.first_model_name
-            ),
-            "first_door": self.door if self.first_door is None else self.first_door,
-            "reserve_tokens": self.reserve_tokens,
-            # package 42: whether every act of the station is in the save's `station_acts`,
-            # from before it started, so that another build replays it by them
-            "acts": bool(self._acts_complete),
-            # package 82: the hull it was first seated on, by which the save groups it and
-            # a replay seats it there before the replayed moves carry it on
-            "seated_on": self.seated_on,
-            # package 82b: its identity, by which the desk's seat follows it
-            "ident": self.ident,
-        } | (
-            # package 138: each act from outside the loop's number among every station's
-            # replies and acts, in the transcript's order, by which a replay makes it there
-            {"door_seqs": list(self._door_seqs)} if self._door_seqs else {}
+        return (
+            {
+                "station": station.save(),
+                "session_kind": a.session_kind,
+                "door_note": self.door_note,
+                "stationed_tick": a.stationed_tick,
+                "stationed_after_orders": self._start_after_orders,
+                # the inputs before the stationing, by which a replay seats it (package 37d)
+                "stationed_after_inputs": self._start_after_inputs,
+                "state": a.state,
+                "state_words": a.words(),
+                "last_sample_tick": a.last_sample_tick,
+                "model_name": self.model_name,
+                "door": self.door,
+                "stand_by_ends_turn": self.stand_by_ends_turn,
+                "transcript": list(self.transcript),
+                # a station with authority (package 37): the deck, as the save reads it; a
+                # replay rebuilds it from the captain's journaled orders
+                "deck": a.deck,
+                "seatings": a.seatings,
+                "budget_tokens": self.budget_tokens,
+                # package 37g: the identity and the door of the first seating, which a replay
+                # seats the station under (a later seating may be another model's, and its
+                # reseat act says whose); and the handover's reserve, where the door gave one
+                "first_model_name": (
+                    self.model_name if self.first_model_name is None else self.first_model_name
+                ),
+                "first_door": self.door if self.first_door is None else self.first_door,
+                "reserve_tokens": self.reserve_tokens,
+                # package 42: whether every act of the station is in the save's `station_acts`,
+                # from before it started, so that another build replays it by them
+                "acts": bool(self._acts_complete),
+                # package 82: the hull it was first seated on, by which the save groups it and
+                # a replay seats it there before the replayed moves carry it on
+                "seated_on": self.seated_on,
+                # package 82b: its identity, by which the desk's seat follows it
+                "ident": self.ident,
+            }
+            | ({"stationed_seq": self._start_seq} if self._start_seq is not None else {})
+            | (
+                # package 138: each act from outside the loop's number among every station's
+                # replies and acts, in the transcript's order, by which a replay makes it there
+                {"door_seqs": list(self._door_seqs)} if self._door_seqs else {}
+            )
         )
 
     def snapshot(self) -> dict[str, Any]:
@@ -5361,6 +5377,9 @@ def restore(world: World, data: dict[str, Any], model: Model | None = None) -> l
         h.seated_on = str(record.get("seated_on") or hull_id_of(world))
         if record.get("ident"):
             h.ident = str(record["ident"])  # a save from before derives it as it was made
+        if record.get("stationed_seq") is not None and game_of(world).__dict__.get("_placing"):
+            # seated by the replay at its place among the doors' acts (package 138)
+            h._start_seq, h._start_placed = int(record["stationed_seq"]), True
         if isinstance(h.model, Playback):
             from freesail.core.acts import hull_id_of as ship_of
 
@@ -5714,6 +5733,8 @@ def note_parting(world: Any, tick: int, why: str, station: str = "", ship: str =
     station and the hull it was seated on, kept on the replaying World for the loader to
     say; the earliest is said."""
     game = game_of(world)
+    if not game.__dict__.get("_replaying"):
+        return  # the game played on after a replay: nothing is to be checked against
     found = game.__dict__.setdefault("replay_partings", [])
     found.append({"tick": int(tick), "why": why, "station": station, "ship": ship})
 
