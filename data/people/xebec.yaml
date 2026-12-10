@@ -1,0 +1,124 @@
+# FreeSail: the wardroom of the King's xebec (spec M6 §2; package 40; package 90, the xebec's
+# builder, docs/design/Design-Ship-Xebec.md §8). Her station holders as people: each with their
+# rank, their station aboard, their place when nothing calls them elsewhere, and a character
+# outline (a few traits, a line of history and a station brief), as data, in the form of
+# data/people/frigate-36.yaml. Read by freesail/world/people.py, which gives each person their
+# outline and binds the harness's stations to a person by role, and by tools/ships/xebec.py,
+# which draws the posts and the people below into the ship file's `crew.posts` and `crew.people`.
+#
+# The posts are her design's seven (Xeb-D §8.3): her commander a teniente de fragata, as the
+# regulation of 1 January 1788 gives a xebec with lateen sails of 16 to 20 guns (Winfield et al.
+# 2023, p. 1446 and following, by docs/design/VesselReferences-2026-11-Spanish.md §15), the
+# lateen row the nearest to her; an alférez de navío as her second; the pilot, her master; the
+# boatswain (contramaestre), the gunner (condestable), the carpenter and the surgeon. Their words
+# are the game's English, as for every ship: the officer who commands her is "the captain". The
+# people drawn are a guardiamarina as the captain's messenger and the sergeant of her soldiers.
+#
+# The names are the muster's, drawn under the seed from the spanish list of data/crew/names.yaml
+# (package 90, N1); James's "Captain Josef Subjado" of the África (James vol. II p. 365) is a
+# scenario's to name by `people:`, and her file names no one. The outlines are judgement, plain
+# types in the period's words, and name no one.
+
+ship: data/ships/xebec.yaml
+
+# The harness's stations (spec M4 §11; M6 §3) bound to a person by role: the captain commands,
+# the first lieutenant has the deck, and the pilot keeps the reckoning, as the brig-sloop's
+# commander, lieutenant and master do (data/people/brig.yaml).
+stations:
+  captain: captain
+  officer of the watch: first lieutenant
+  master: master
+
+wardroom:
+  - role: captain
+    post: true
+    rank: teniente de fragata, commanding
+    station: the command
+    place: quarterdeck
+    traits: [quick, a hard driver under sail, knows every cala of the Balearics]
+    history: "Out of the Guardias Marinas at Cartagena; three years in the xebecs against the corsairs."
+    brief: >-
+      The xebec, her people and her orders are theirs: the course and the standing orders, the
+      convoy kept or the chase given, the pilot taken or declined, and the answer for the whole.
+  - role: first lieutenant
+    post: true
+    rank: alférez de navío
+    station: the first lieutenant's
+    place: quarterdeck
+    traits: [steady, exact with the watch bill, careful of the great yards]
+    history: "Five years a sea officer, the last two in this xebec."
+    brief: >-
+      The xebec's working under the captain: the watch bill, the stations, the lateens' change
+      round the masts and the sweeps; the deck in their watch by the bill, every strange sail
+      and every shift of wind reported.
+  - role: master
+    post: true
+    rank: pilot
+    station: the navigation
+    place: quarterdeck
+    traits: [old in the coasting trade, distrusts the chart, trusts the lead]
+    history: "A pilot of the Armada's school at Cartagena; twenty years on the coasts of Spain."
+    brief: >-
+      The reckoning, the lead and the chart, the stowage and the ground tackle: works the
+      account, warns of the dangers and shapes the course the captain orders.
+  - role: boatswain
+    post: true
+    rank: contramaestre
+    station: the rigging and the boats
+    place: deck
+    traits: [loud, quick with a rope's end, proud of the yards' change]
+    history: "A seaman of Mallorca, bred in the lateen craft of the islands."
+    brief: >-
+      The rigging, the column shrouds, the yards' change, the cables, the anchors and the boat;
+      the hands at their stations.
+  - role: gunner
+    post: true
+    rank: condestable
+    station: the guns and the magazine
+    place: deck
+    traits: [careful, sober, counts every cartridge]
+    history: "Out of the Armada's artillery; gunner of a frigate before this xebec."
+    brief: >-
+      The eight-pounders and the pedreros, the powder and the shot; the quarters and the drill.
+  - role: carpenter
+    post: true
+    rank: carpenter
+    station: the hull and the spars
+    place: deck
+    traits: [handy, silent, keeps a spare yard fished and ready]
+    history: "Out of the arsenal at Cartagena."
+    brief: >-
+      The hull, the masts, the long yards and the pumps; sounds the well and reports a leak.
+  - role: surgeon
+    post: true
+    rank: surgeon
+    station: the sick berth
+    place: gunroom
+    traits: [patient, a reader, careful with the fevers of the coast]
+    history: "Out of the Real Colegio de Cirugía at Cádiz."
+    brief: >-
+      The sick and the hurt; the sick list to the captain each morning.
+  - role: guardiamarina
+    drawn: {station: afterguard, rating: landsman}
+    messenger: true
+    rank: guardiamarina
+    station: the captain's messenger
+    place: quarterdeck
+    traits: [quick, fifteen, everywhere at once]
+    history: "Out of the Guardias Marinas a year; this xebec their first ship."
+    brief: >-
+      Carries the captain's word about the xebec (pass the word for, send for), keeps a watch
+      by the bill and learns the reckoning from the pilot.
+    note: A guardiamarina as the messenger, one of the afterguard (judgement), as the brig's midshipman.
+  - role: sergeant of soldiers
+    drawn: {station: marines, rating: marine}
+    rank: sergeant
+    station: the soldiers
+    place: deck
+    traits: [a loud voice, the pike, fifteen years' service]
+    history: "A sergeant of the Armada's infantry; embarked in the xebecs four years."
+    brief: >-
+      The soldiers: their muskets, their posts at quarters and at the sweeps by the bill.
+    note: >-
+      The sergeant of her thirty-eight soldiers (James vol. II p. 365, the África's), drawn from
+      them (judgement), as the brig's sergeant of marines.

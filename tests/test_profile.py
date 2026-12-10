@@ -508,7 +508,7 @@ MODULE_FILES = {
     "ships.bellerophon": ["seventy-four.yaml"],
     "ships.tartane": ["coastguard-tartane.yaml", "tartane.yaml"],
     "ships.polacre": [],
-    "ships.xebec": [],
+    "ships.xebec": ["merchant-xebec.yaml", "xebec.yaml"],  # package 90, her builder (old: [])
     "ships.diana": ["corvette-20.yaml"],  # package 90, her builder (old: [], a stub)
     "ships.concepcion": ["three-decker.yaml"],  # package 90, her builder (old: [], a stub)
 }
@@ -522,7 +522,8 @@ def test_the_hook_runs_the_nine_ships_modules_after_the_eight_each_writing_its_o
     Concepción) after `gen_ships` is made the running script; each build adds its own files and
     no other (§4.1), a stub none. (Old: the four modules; the name said four.) Since the Diana's
     builder, her module writes `corvette-20.yaml` (old: none, a stub); since the Concepción's,
-    hers writes `three-decker.yaml` (old: none, a stub)."""
+    hers writes `three-decker.yaml` (old: none, a stub); since the xebec's, hers writes
+    `xebec.yaml` and `merchant-xebec.yaml` (old: none, a stub)."""
     out = tmp_path / "ships"
     run = subprocess.run(
         [sys.executable, "-c", HOOK_PROBE, str(ROOT / "tools" / "gen_ships.py"), str(out)],
