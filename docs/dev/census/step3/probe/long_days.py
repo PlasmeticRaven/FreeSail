@@ -74,8 +74,14 @@ class Trace:
 T = Trace
 
 
-def _wrap(name: str, f):
-    code = WATCHED.index(name)
+def _hex(x) -> str:
+    if isinstance(x, complex):
+        return f"({x.real.hex()}+{x.imag.hex()}j)"
+    return float(x).hex() if isinstance(x, (int, float)) else repr(x)
+
+
+def _wrap(name: str, f, code: int | None = None):
+    code = WATCHED.index(name) if code is None else code
 
     def watched(*a):
         r = f(*a)
@@ -83,13 +89,13 @@ def _wrap(name: str, f):
         try:
             packed = struct.pack(f"<B{len(a) + 1}d", code, *a, r)
         except (struct.error, TypeError, OverflowError):
-            packed = f"{name}{a!r}{r!r}".encode()
+            packed = (name + ",".join(_hex(x) for x in a) + _hex(r)).encode()
         T.crc = zlib.crc32(packed, T.crc)
         if T.calls_out is not None and (T.tick < 0 or T.tick in T.calls_for):
             fr = sys._getframe(1)
             where = f"{Path(fr.f_code.co_filename).name}:{fr.f_lineno}:{fr.f_code.co_name}"
-            args = ",".join(float(x).hex() if isinstance(x, (int, float)) else repr(x) for x in a)
-            res = float(r).hex() if isinstance(r, (int, float)) else repr(r)
+            args = ",".join(_hex(x) for x in a)
+            res = _hex(r)
             T.calls_out.write(f"{T.tick}\t{T.count}\t{name}\t{args}\t{res}\t{where}\n")
         return r
 
@@ -115,7 +121,23 @@ def _install(ticks_out, state_out, state_every: int) -> None:
         f = getattr(math, name, None)
         if f is not None:
             setattr(math, name, _wrap(name, f))
+    # the complex mathematics of the tide: `cmath` calls the C library's cos, sin and atan2
+    # of itself, and the modulus of a complex number its hypot, none of them through `math`
+    import cmath
+
     from freesail.core.world import World
+    from freesail.world import reckoning, tide
+
+    for i, name in enumerate(("rect", "phase")):
+        setattr(cmath, name, _wrap(f"cmath.{name}", getattr(cmath, name), 100 + i))
+    plain_abs = abs
+    seen_abs = _wrap("abs(complex)", plain_abs, 110)
+
+    def watched_abs(x):
+        return seen_abs(x) if isinstance(x, complex) else plain_abs(x)
+
+    tide.abs = watched_abs
+    reckoning.abs = watched_abs
 
     plain = World.tick
 
@@ -305,7 +327,24 @@ def libm(out: Path) -> None:
     }
     n = 20000
     report = {}
+    import cmath
+
     with gzip.open(out / "libm.txt.gz", "wt", encoding="utf-8") as f:
+        # the complex mathematics the tide uses, and the tide's own power of a distance
+        for name, fn in (
+            ("cmath.rect", lambda x, y: cmath.rect(abs(x) / 20.0, y / 10.0)),
+            ("cmath.phase", lambda x, y: cmath.phase(complex(x, y) / 50.0)),
+            ("abs(complex)", lambda x, y: abs(complex(x, y) / 50.0)),
+            ("op_pow_2.0", lambda x, y: (abs(x) * 1852.0 + 1.0) ** 2.0),
+        ):
+            crc = 0
+            for _ in range(n):
+                x, y = two["atan2"]()
+                r = fn(x, y)
+                text = _hex(r)
+                crc = zlib.crc32(text.encode(), crc)
+                f.write(f"{name}\t{x.hex()},{y.hex()}\t{text}\n")
+            report[name] = crc
         for name, draw in one.items():
             fn = getattr(math, name, None)
             crc = 0

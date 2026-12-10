@@ -56,6 +56,7 @@ jobs:
       - name: The days, sailed and written down
         run: >-
           python docs/dev/census/step3/probe/long_days.py --out probe-out
+          --calls 1-3,58-62,178-182,358-362,478-482,658-662,838-842,898-902
           ${{ matrix.group.libm }} ${{ matrix.group.days }}
       - name: What was written
         if: always()
