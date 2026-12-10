@@ -74,6 +74,9 @@ for _ship in ("cutter", "frigate-36"):
         "rising": [10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0],
     }
 
+for _name in [k for k in CASES if k.startswith("gale-")]:
+    CASES[f"{_name}-righted"] = dict(CASES[_name], then=CASES[_name]["then"] + ["@helm-amidships"])
+
 
 def one_case(spec: dict) -> dict:
     from freesail.api.session import make_world
