@@ -44816,3 +44816,12 @@ Two pins move, both in `tests/test_boat_towed.py`, for the words of fault 81's i
 - `test_the_two_orders_are_refused_in_words`, the veer at 6.0 kn:
   - old: "She has 6.0 knots of way on her; the boat towed at more than 5.4 sheers about and ships water; shorten sail before she is hoisted out.";
   - new: "She has 6.0 knots of way on her; the boat towed at more than 5.4 sheers about astern; shorten sail before she is hoisted out."
+
+### The tiers on the hash: a third pin, moved by fault 79 and declared after the hash
+The first fast shard of the tiers on `edfa2b41` (2026-12-10, 22:49 UTC) found a pin the hash moves and the list above left out. It is declared here and mended in the commit after the hash, a test and this note alone. The code is the hash's.
+- `tests/test_lateen_whole.py`, `test_a_wear_given_up_by_a_ship_of_today_says_what_it_said`: for every committed ship file as it loads, `lateen_wear_given_up` adds nothing to the wear's give-up.
+- Fault 79 reads a lateen hull by her rig, so the tartane and the guarda-costa are all-lateen hulls as they load, their lateens furled. With no way and nothing to the mast, the give-up adds the box-off.
+  - Old (the trunk, `b37b133a`): "" for both, read as they lay with no lateen set.
+  - New: ", nor pay off. 'Box her off' pays her head off and fills her" for both.
+  - The other twenty files: "" on both sides.
+- The test now pins each file: the twenty to "", and every all-lateen hull (the two tartanes among them) to the box-off words. Nothing is skipped or loosened.
