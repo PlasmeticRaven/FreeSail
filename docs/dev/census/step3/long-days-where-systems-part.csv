@@ -1,36 +1,42 @@
-run,day,a,b,first_tick_library_answers_differ,first_tick_her_state_differs,first_log_line_differing_in_a_figure,first_log_line_differing_in_tick_kind_or_words,lines_a,lines_b
-as it is,trial-station-stranger,ubuntu-24.04,ubuntu-latest,60,660,967,,818,818
-as it is,trial-station-stranger,ubuntu-24.04,windows-latest,1,14,140,,818,818
-as it is,trial-station-stranger,ubuntu-latest,windows-latest,1,14,140,,818,818
-as it is,trial-station-gale,ubuntu-24.04,ubuntu-latest,1,61,300,,1749,1749
-as it is,trial-station-gale,ubuntu-24.04,windows-latest,1,25,127,,1749,1749
-as it is,trial-station-gale,ubuntu-latest,windows-latest,1,25,127,,1749,1749
-as it is,trial-station-lee-shore,ubuntu-24.04,ubuntu-latest,1,901,1785,47880,1591,1591
-as it is,trial-station-lee-shore,ubuntu-24.04,windows-latest,1,8,300,47880,1591,1591
-as it is,trial-station-lee-shore,ubuntu-latest,windows-latest,1,8,300,,1591,1591
-as it is,trial-trade-stranger,ubuntu-24.04,ubuntu-latest,1,62,162,11823,1336,1398
-as it is,trial-trade-stranger,ubuntu-24.04,windows-latest,1,1,102,11964,1336,1415
-as it is,trial-trade-stranger,ubuntu-latest,windows-latest,1,1,102,11823,1398,1415
-as it is,trial-trade-thick,ubuntu-24.04,ubuntu-latest,360,360,383,5464,429,427
-as it is,trial-trade-thick,ubuntu-24.04,windows-latest,1,1,238,5584,429,429
-as it is,trial-trade-thick,ubuntu-latest,windows-latest,1,1,238,5464,427,429
-as it is,wardroom-officer,ubuntu-24.04,ubuntu-latest,1,62,162,11823,1489,1581
-as it is,wardroom-officer,ubuntu-24.04,windows-latest,1,1,102,11964,1489,1573
-as it is,wardroom-officer,ubuntu-latest,windows-latest,1,1,102,11823,1581,1573
-as it is,merchant-passage,ubuntu-24.04,ubuntu-latest,1,181,15504,18388,3134,2938
-as it is,merchant-passage,ubuntu-24.04,windows-latest,1,1,15504,18580,3134,2935
-as it is,merchant-passage,ubuntu-latest,windows-latest,1,1,15504,18387,2938,2935
-as it is,merchant-fake-captain,ubuntu-24.04,ubuntu-latest,1,181,15504,18388,3146,2950
-as it is,merchant-fake-captain,ubuntu-24.04,windows-latest,1,1,15504,18580,3146,2947
-as it is,merchant-fake-captain,ubuntu-latest,windows-latest,1,1,15504,18387,2950,2947
-as it is,merchant-intent,ubuntu-24.04,ubuntu-latest,1,181,17224,19955,2108,2107
-as it is,merchant-intent,ubuntu-24.04,windows-latest,1,1,17224,19955,2108,2127
-as it is,merchant-intent,ubuntu-latest,windows-latest,1,1,17224,19956,2107,2127
-as it is,schooner-octant,ubuntu-24.04,ubuntu-latest,1,840,14242,30259,788,789
-as it is,schooner-octant,ubuntu-24.04,windows-latest,1,1,40,30259,788,789
-as it is,schooner-octant,ubuntu-latest,windows-latest,1,1,40,60507,789,789
-math.hypot in the tide's modulus,trial-trade-stranger,ubuntu-24.04,ubuntu-latest,,,,,1336,1336
-math.hypot in the tide's modulus,trial-trade-thick,ubuntu-24.04,ubuntu-latest,,,,,427,427
-math.hypot in the tide's modulus,wardroom-officer,ubuntu-24.04,ubuntu-latest,,,,,1489,1489
-math.hypot in the tide's modulus,merchant-passage,ubuntu-24.04,ubuntu-latest,,,,,3134,3134
-math.hypot in the tide's modulus,merchant-fake-captain,ubuntu-24.04,ubuntu-latest,,,,,3146,3146
+# package 128, step 3: the probe docs/dev/census/step3/probe/long_days.py, sailed in the cloud on the tree 77e94b02 (the trunk merged at 4fd1ccd0), Python 3.11; ubuntu-24.04 is glibc 2.39, ubuntu-latest glibc 2.43
+run,day,a,b,first_tick_library_answers_differ,first_tick_her_state_differs,first_log_line_differing_in_a_figure_at_tick,first_log_line_differing_in_tick_kind_or_words_at_tick,lines_a,lines_b
+the game as it is (the C library's hypot in the tide's modulus),trial-station-stranger,ubuntu-24.04,ubuntu-latest,60,660,967,never,818,818
+the game as it is (the C library's hypot in the tide's modulus),trial-station-stranger,ubuntu-24.04,windows-latest,1,14,140,never,818,818
+the game as it is (the C library's hypot in the tide's modulus),trial-station-stranger,ubuntu-latest,windows-latest,1,14,140,never,818,818
+the game as it is (the C library's hypot in the tide's modulus),trial-station-gale,ubuntu-24.04,ubuntu-latest,1,61,300,never,1749,1749
+the game as it is (the C library's hypot in the tide's modulus),trial-station-gale,ubuntu-24.04,windows-latest,1,25,127,never,1749,1749
+the game as it is (the C library's hypot in the tide's modulus),trial-station-gale,ubuntu-latest,windows-latest,1,25,127,never,1749,1749
+the game as it is (the C library's hypot in the tide's modulus),trial-station-lee-shore,ubuntu-24.04,ubuntu-latest,1,901,1785,47880,1591,1591
+the game as it is (the C library's hypot in the tide's modulus),trial-station-lee-shore,ubuntu-24.04,windows-latest,1,8,300,47880,1591,1591
+the game as it is (the C library's hypot in the tide's modulus),trial-station-lee-shore,ubuntu-latest,windows-latest,1,8,300,never,1591,1591
+the game as it is (the C library's hypot in the tide's modulus),trial-trade-stranger,ubuntu-24.04,ubuntu-latest,1,62,162,11823,1347,1398
+the game as it is (the C library's hypot in the tide's modulus),trial-trade-stranger,ubuntu-24.04,windows-latest,1,1,102,11964,1347,1338
+the game as it is (the C library's hypot in the tide's modulus),trial-trade-stranger,ubuntu-latest,windows-latest,1,1,102,11823,1398,1338
+the game as it is (the C library's hypot in the tide's modulus),trial-trade-thick,ubuntu-24.04,ubuntu-latest,360,360,383,5464,429,427
+the game as it is (the C library's hypot in the tide's modulus),trial-trade-thick,ubuntu-24.04,windows-latest,1,1,238,5584,429,429
+the game as it is (the C library's hypot in the tide's modulus),trial-trade-thick,ubuntu-latest,windows-latest,1,1,238,5464,427,429
+the game as it is (the C library's hypot in the tide's modulus),wardroom-officer,ubuntu-24.04,ubuntu-latest,1,62,162,11823,1503,1581
+the game as it is (the C library's hypot in the tide's modulus),wardroom-officer,ubuntu-24.04,windows-latest,1,1,102,11964,1503,1491
+the game as it is (the C library's hypot in the tide's modulus),wardroom-officer,ubuntu-latest,windows-latest,1,1,102,11823,1581,1491
+the game as it is (the C library's hypot in the tide's modulus),merchant-passage,ubuntu-24.04,ubuntu-latest,1,181,15504,18388,3134,2938
+the game as it is (the C library's hypot in the tide's modulus),merchant-passage,ubuntu-24.04,windows-latest,1,1,15504,18580,3134,2935
+the game as it is (the C library's hypot in the tide's modulus),merchant-passage,ubuntu-latest,windows-latest,1,1,15504,18387,2938,2935
+the game as it is (the C library's hypot in the tide's modulus),merchant-fake-captain,ubuntu-24.04,ubuntu-latest,1,181,15504,18388,3146,2950
+the game as it is (the C library's hypot in the tide's modulus),merchant-fake-captain,ubuntu-24.04,windows-latest,1,1,15504,18580,3146,2947
+the game as it is (the C library's hypot in the tide's modulus),merchant-fake-captain,ubuntu-latest,windows-latest,1,1,15504,18387,2950,2947
+the game as it is (the C library's hypot in the tide's modulus),merchant-intent,ubuntu-24.04,ubuntu-latest,1,181,17224,19955,2108,2107
+the game as it is (the C library's hypot in the tide's modulus),merchant-intent,ubuntu-24.04,windows-latest,1,1,17224,19955,2108,2127
+the game as it is (the C library's hypot in the tide's modulus),merchant-intent,ubuntu-latest,windows-latest,1,1,17224,19956,2107,2127
+the game as it is (the C library's hypot in the tide's modulus),schooner-octant,ubuntu-24.04,ubuntu-latest,1,840,14242,30259,788,789
+the game as it is (the C library's hypot in the tide's modulus),schooner-octant,ubuntu-24.04,windows-latest,1,1,40,30259,788,789
+the game as it is (the C library's hypot in the tide's modulus),schooner-octant,ubuntu-latest,windows-latest,1,1,40,60507,789,789
+"the probe's trial of a mend (math.hypot in the tide's modulus, in memory only)",trial-station-stranger,ubuntu-24.04,ubuntu-latest,never,never,never,never,818,818
+"the probe's trial of a mend (math.hypot in the tide's modulus, in memory only)",trial-station-gale,ubuntu-24.04,ubuntu-latest,never,never,never,never,1749,1749
+"the probe's trial of a mend (math.hypot in the tide's modulus, in memory only)",trial-station-lee-shore,ubuntu-24.04,ubuntu-latest,never,never,never,never,1591,1591
+"the probe's trial of a mend (math.hypot in the tide's modulus, in memory only)",trial-trade-stranger,ubuntu-24.04,ubuntu-latest,never,never,never,never,1347,1347
+"the probe's trial of a mend (math.hypot in the tide's modulus, in memory only)",trial-trade-thick,ubuntu-24.04,ubuntu-latest,never,never,never,never,427,427
+"the probe's trial of a mend (math.hypot in the tide's modulus, in memory only)",wardroom-officer,ubuntu-24.04,ubuntu-latest,never,never,never,never,1503,1503
+"the probe's trial of a mend (math.hypot in the tide's modulus, in memory only)",merchant-passage,ubuntu-24.04,ubuntu-latest,never,never,never,never,3134,3134
+"the probe's trial of a mend (math.hypot in the tide's modulus, in memory only)",merchant-fake-captain,ubuntu-24.04,ubuntu-latest,never,never,never,never,3146,3146
+"the probe's trial of a mend (math.hypot in the tide's modulus, in memory only)",merchant-intent,ubuntu-24.04,ubuntu-latest,never,never,never,never,2108,2108
+"the probe's trial of a mend (math.hypot in the tide's modulus, in memory only)",schooner-octant,ubuntu-24.04,ubuntu-latest,never,never,never,never,788,788

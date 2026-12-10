@@ -1,3 +1,4 @@
+# package 128, step 3: the probe docs/dev/census/step3/probe/long_days.py, sailed in the cloud on the tree 77e94b02 (the trunk merged at 4fd1ccd0), Python 3.11; ubuntu-24.04 is glibc 2.39, ubuntu-latest glibc 2.43
 function,arguments,glibc_2.39_against_glibc_2.43,glibc_2.39_against_windows,glibc_2.43_against_windows
 cmath.rect,20000,0,1045,1045
 cmath.phase,20000,0,19,19
