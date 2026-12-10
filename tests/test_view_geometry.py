@@ -1380,6 +1380,11 @@ BOWSPRIT_DRAWN = {
     # measured on her files (2026-11-20)
     TARTANE: (0.902, 0.0),
     COASTGUARD_TARTANE: (0.902, 0.0),
+    # package 90, the xebec: her boomkin, level, laid on her beak's top (`LEVEL_ROOT_M`), from
+    # x +16.27 to +25.82, 25.820 against B5.1's 25.751, measured on her files (2026-12-10) and by
+    # the viewer (its report, nudge 178, item 3)
+    XEBEC: (0.069, 0.0),
+    MERCHANT_XEBEC: (0.069, 0.0),
 }
 # The three whose files' ends give no rise from the stem head (the viewer step for the rig's lines,
 # the lead's ruling of 2026-10-31: "rooted at the sheet's height"), metres above her water-line: the
@@ -1402,6 +1407,17 @@ LEVEL_ROOT_M = {
     # 3.67, 0.82 m above her sheet's
     TARTANE: (2.85, 3.67, 2.85),
     COASTGUARD_TARTANE: (2.85, 3.67, 2.85),
+    # package 90, the xebec (measured on her files, 2026-12-10; the lead's nudge 179): her
+    # boomkin's root 2.09 m, at her beak's tip, where the drawn spar is rooted (`levelRoot`, the
+    # head's top). Her sheet steeves the spar about 5 degrees along a beak whose upper edge rises
+    # from 1.50 m at the stem to 2.09 at its tip (pages-liebre.md §5.1; the tip's height her
+    # file's JUDGEMENT by the slope), and the old view draws it level at the tip: the sheet's
+    # height there, 2.09, not her file's end, 1.79 (the beak's mean height), nor the stem's 1.50,
+    # neither being where the drawn spar is. Her rail at the stem, 3.70, the old root, her stem
+    # head's post standing 0.15 m over it. Her bow drawn as her sheet has it waits on fault 86
+    # (package 135). Old: no row
+    XEBEC: (2.09, 3.70, 2.09),
+    MERCHANT_XEBEC: (2.09, 3.70, 2.09),
 }
 
 

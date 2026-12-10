@@ -44792,4 +44792,8 @@ At -1.5 m her helm is her first cut's at -0.5 to within 0.05 degree, the figure 
   - `test_a_stay_to_the_stem_lands_on_the_stem_head_and_its_sails_foot_stands_over_the_rail`: `assert stays` became `assert bool(stays) == (path not in NO_HEAD_SAIL)`;
   - `test_a_sheet_that_comes_across_her_is_drawn_at_the_depth_of_its_far_end`: `assert got["across"]` became `assert bool(got["across"]) == (path not in NO_HEAD_SAIL)`, and `test_with_no_profile_a_sheet_across_her_keeps_its_middles_depth`'s `case in WITHOUT_PROFILE` became `case in WITHOUT_PROFILE and case.removesuffix(BARE) not in NO_HEAD_SAIL`.
 
-**Held for the viewer's rules** (the lead's ruling, on `…/pkg-90-viewer-xebec`): her twelve cases left failing in six tests, her beak's boomkin and her stem-head post (the side's top, the bowsprit from the stem head, no side figure forward of the head rule, a level bowsprit rooted at the rail), her mizzen's foot sorted behind the near side, and the jib boom she has not got.
+**The viewer's four rules, merged** (`…/pkg-90-viewer-xebec` at 7440f16b, its report at 5191ea4b): her stem-head post as the head rule upright, her mizzen's foot on her climbing deck, the jib boom asserted only where a bowsprit rises from the stem head, and her boomkin under the existing `levelRoot` rule. Her two rows for the last, each measured on her files and by the viewer:
+- `LEVEL_ROOT_M`: (2.09, 3.70, 2.09) for each, her boomkin rooted on her beak's tip, her rail at the stem the old root, her sheet's height at the tip, with its reason in words (the lead's nudge 179) (old: no row, so that her spar was taken for one that rises, `KeyError` and the jib boom's test).
+- `BOWSPRIT_DRAWN`: (0.069, 0.0) for each, her boomkin level (old: no row, `KeyError`).
+
+Her two files then pass the whole of the file's cases, 112 of hers, and the file whole passes, 1,587.
