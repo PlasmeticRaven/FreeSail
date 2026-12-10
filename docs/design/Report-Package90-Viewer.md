@@ -2134,3 +2134,18 @@ sub-sessions, ports first.
 
 The owner says this closes the week's work. I stop here and wait for the coordinating session's
 message.
+
+## 2026-12-10: V-g39, package 135's step 1 planned on the pilot's branch at 324faf4
+
+The lead asked, in nudge 165, for a one-page plan for package 135's step 1.
+- **It is on the pilot's branch alone,** in a file of its own,
+  `docs/design/Plan-Package135-Step1.md`, at 324faf4. Its commit touches nothing else.
+- **Its note is at 657ec0e** in that branch's copy of this report. The note gives the facts
+  checked for the plan, and the real build's steps with nudges 166 and 167 folded in.
+- **It is for the coordinating session to carry** onto the package's branch alone.
+- **It touches no file of this branch.** Nothing was begun from any branch that holds b5d60d36;
+  neither this branch nor the pilot's knows that commit.
+
+### Next
+
+I stop here and wait for the coordinating session's message.
