@@ -181,6 +181,10 @@ COASTGUARD_TARTANE = "data/ships/coastguard-tartane.yaml"
 TARTANES = (TARTANE, COASTGUARD_TARTANE)
 DIANA = "data/ships/corvette-20.yaml"  # package 90: the corvette Diana
 CONCEPCION = "data/ships/three-decker.yaml"  # package 90: the three-decker Concepción
+# package 90, the polacre (her builder): the trader and the polacre of war, one hull in two files
+POLACRE = "data/ships/polacre.yaml"
+POLACRE_OF_WAR = "data/ships/polacre-of-war.yaml"
+POLACRES = (POLACRE, POLACRE_OF_WAR)
 # The files whose driver is Steel's boomsail on a lateen cut at the mast, her boom named by the cut
 # (Ext §17): the 64's since her stage B, and the 74's (package 75, B7)
 LATEEN_DRIVEN = {SIXTY_FOUR, SEVENTY_FOUR}
@@ -1350,6 +1354,14 @@ BOWSPRIT_DRAWN = {
     # measured on her files (2026-11-20)
     TARTANE: (0.902, 0.0),
     COASTGUARD_TARTANE: (0.902, 0.0),
+    # package 90, the polacre (measured on her files, 2026-12-10; the lead's nudge 182, item 2): a
+    # named stand-in, held where the drawn spar is rooted, on her stem head at x +12.75, 3.85 m over
+    # the trader's water (4.13 the polacre of war's), its 8.01 m up to her end's 4.42 (4.70), 4.08
+    # degrees. Her file heels the spar on deck at the fore mast, steeved 15 degrees, crossing the
+    # stem's fore face 1.55 m under the stem head, its end at x +20.37 where the drawn end stands at
+    # +20.74. Her bow drawn as her file has it waits on fault 86 (package 135). Old: no row
+    POLACRE: (1.170, 4.08),
+    POLACRE_OF_WAR: (1.170, 4.08),
 }
 # The three whose files' ends give no rise from the stem head (the viewer step for the rig's lines,
 # the lead's ruling of 2026-10-31: "rooted at the sheet's height"), metres above her water-line: the
@@ -1710,11 +1722,20 @@ BAND_UNDRAWN = {DIANA}
 # lugger's; the trader, no war tartane, files no ports, so no band (the guarda-costa's four a side
 # make hers)
 SHARP_STERNED = set(TARTANES)
+# The polacre (package 90): the owner's reading of Monleón's print gives her a stepped sheer at a
+# raised quarterdeck and leaves her stern undescribed (Design-Ship-Polacre.md §17.1), and no source
+# reads a quarter gallery or a stern light on her; her files file a square stern (JUDGEMENT, its
+# §3.1) with no `galleries_m` and no `lights_m` (measured on her files, 2026-12-10)
+UNGALLERIED_POLACRES = set(POLACRES)
 # a ship's boat (package 82: her drawing by rule) has no gallery, no stern light, no head
 # and no ports, a square transom and a rubbing strake for her wale
 RIGHTLY_WITHOUT = {
-    "gallery": NO_GALLERY_OR_LIGHT | LIT_WITH_NO_GALLERY | SHARP_STERNED | set(BOATS),
-    "light": NO_GALLERY_OR_LIGHT | SHARP_STERNED | set(BOATS),
+    "gallery": NO_GALLERY_OR_LIGHT
+    | LIT_WITH_NO_GALLERY
+    | SHARP_STERNED
+    | UNGALLERIED_POLACRES
+    | set(BOATS),
+    "light": NO_GALLERY_OR_LIGHT | SHARP_STERNED | UNGALLERIED_POLACRES | set(BOATS),
     "head": {CUTTER, LUGGER, SMACK} | set(BOATS),
     "transom": {LUGGER, BILANDER} | SHARP_STERNED,
     "wale": {SCHOONER, PRIVATEER} | WALE_UNREAD,
@@ -2654,6 +2675,11 @@ TIERS_IN_THE_SIDE = {
     # four a side are cut in her waist bulwark, each port's middle under her rail
     TARTANE: set(),
     COASTGUARD_TARTANE: {"upper"},
+    # package 90, the polacre (measured on her files, 2026-12-10): one hull pierced for every fit,
+    # her waist's ports and her quarterdeck's cut in her side, each port's middle 0.87 and 1.00 m
+    # under her rail, the trader's shut and empty
+    POLACRE: {"upper", "quarterdeck"},
+    POLACRE_OF_WAR: {"upper", "quarterdeck"},
 }
 
 
@@ -2708,6 +2734,10 @@ CHORD_OFF_THE_SIDE_M = {
     # files (2026-11-20)
     TARTANE: 0.032,
     COASTGUARD_TARTANE: 0.032,
+    # package 90, the polacre, her two port bands and no wale: measured on her files (2026-12-10),
+    # 0.0002 m
+    POLACRE: 0.000,
+    POLACRE_OF_WAR: 0.000,
 }
 BANDS = """
     const H = P.formHull(d.hull);
@@ -4615,8 +4645,10 @@ BOOM_SAIL = {
 # or the yard below; and the *Concepción*'s, her mizen course on its lateen yard set boomless, her
 # file filing no driver (package 90, Con-D §4; old: the lugger and the bilander); and the
 # tartane's two whole lateens, her square sails and her jib (package 90), none on a boom
-# (Design-Ship-Tartane.md §4)
-NO_BOOM = {LUGGER, BILANDER, CONCEPCION, *TARTANES}
+# (Design-Ship-Tartane.md §4); and the polacre's two whole lateens, her square sails and her head
+# sails (package 90), none on a boom, her mizen lateen's sheet through the end of a short boom over
+# her transom, an outrigger as the tartane's, filed as no spar (Design-Ship-Polacre.md §4.4)
+NO_BOOM = {LUGGER, BILANDER, CONCEPCION, *TARTANES, *POLACRES}
 # Across those states the frame itself is one on every file but the smack's: the top of it there
 # is her gaff's peak as that stands sheeted, 0.09 m higher at 85 degrees heeled 0.3 rad. A gaff's,
 # and no boom's, and as before her lines: recorded.
@@ -6139,6 +6171,25 @@ LINES_ON_THE_RAIL.update(
         for tartane in TARTANES
     }
 )
+# package 90, the polacre (measured on her files, 2026-12-10, on both tacks): her two whole
+# lateens' one sheet each, the mizen's through the end of her short boom over the transom; her
+# three head sails' sheets; her main course's; her mizen topsail's, no square yard under it; and the
+# braces of her mizen topsail's yard, no mast abaft it. Her main yards' braces lead to her mizen,
+# and her main topsail's sheets to her main yard's arms
+LINES_ON_THE_RAIL.update(
+    {
+        polacre: both_sides(
+            "mizzen.topsail.yard.brace",
+            "main.course.sheet",
+            "mizzen.topsail.sheet",
+            "fore.staysail.sheet",
+            "jib.sheet",
+            "outer_jib.sheet",
+        )
+        | {"fore.lateen.sheet", "mizzen.lateen.sheet"}
+        for polacre in POLACRES
+    }
+)
 # The sails each file hanks to a stay led to the stem, and cuts by the viewer's rule: the 64's and
 # the razee's are cut from their files' corners, their tacks on the bowsprit's collar.
 STEM_TACKED = {
@@ -6161,6 +6212,10 @@ STEM_TACKED = {
     # the berthelot's end (Design-Ship-Tartane.md §4.3), as the 64's
     TARTANE: set(),
     COASTGUARD_TARTANE: set(),
+    # package 90, the polacre: her three head sails and her storm staysail cut from her file's
+    # corners, their tacks on her bowsprit as her corners put them, as the 64's
+    POLACRE: set(),
+    POLACRE_OF_WAR: set(),
 }
 # A recorded departure (package 75, B2, for the lead): how far a head sail's tack on a stay to the
 # stem stands off the top of her side, where it is more than 5 cm. The *Neufchatel*'s stem head,
@@ -8210,9 +8265,13 @@ def test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_belo
         assert sorted(got["poles"]) == sorted(ship_poles(ship)), name
     if case == "file":
         # old: the smack's alone; with the tartane's two files, their topsails' yards on their
-        # mains' heads (package 90, the tartane)
+        # mains' heads (package 90, the tartane); with the polacre's two, her main topsail's and
+        # main topgallant's yards on her pole main and her mizen topsail's on her mizen's head
+        # (package 90, the polacre, measured on her files, 2026-12-10)
         assert [name for name, ship in ships if ship_poles(ship)] == [
             COASTGUARD_TARTANE,
+            POLACRE_OF_WAR,
+            POLACRE,
             SMACK,
             TARTANE,
         ]
