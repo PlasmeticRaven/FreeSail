@@ -571,7 +571,9 @@ def keep_the_drill(
     served and nothing else:
     - `first` at the gun and `each_glass` at every glass after, as `sail_the_course`;
     - `on`: for each (pattern, orders), the orders given once each time a line of the log
-      served to him matches the pattern (a regular expression, its case ignored);
+      served to him matches the pattern (a regular expression, its case ignored); or for
+      each (None, orders, "HH:MM") the orders given once, at his first sample at or after
+      that hour of the ship's clock (the sample's stamp);
     - `beat`: told that a course shaped is kept full and by (in his log, or in his own
       order's result), he stands on that board for `board_glasses` glasses of the ship's
       clock, tacks at his next sample, stands on the other as long, and shapes the course
@@ -588,7 +590,12 @@ def keep_the_drill(
         "given": [],
     }
     shape = next((p for p in (_shape_parts(o) for o in first) if p is not None), None)
-    rules = [(re.compile(p, re.I), list(o)) for p, o in on]
+    rules = []
+    for r in on:
+        pattern, orders = r[0], r[1]
+        after = r[2] if len(r) > 2 else None
+        rules.append((re.compile(pattern, re.I) if pattern else None, list(orders), after))
+    done_after: set[int] = set()
 
     def submit(texts: Sequence[str], turns: Sequence[Turn]) -> list[ToolCall]:
         point = point_of_sail(readings_so_far(turns))
@@ -634,13 +641,17 @@ def keep_the_drill(
         # the results of his own orders (the shaping's words among them), which a stand-by in
         # the same reply sends back on his kept turn (`Reply.ran`), read once each
         results = []
-        seen = state.setdefault("seen", [])  # the replies read, held so each is read once
+        # the replies read, each once: by identity, every one held so that no id is reused
+        # (the reader of package 144: a window of the last few re-read the oldest on a long
+        # run and began the beat again for words said hours before)
+        seen_ids = state.setdefault("seen_ids", set())
+        held = state.setdefault("held", [])
         for t in turns:
             c = t.content
-            if t.role == MODEL and isinstance(c, Reply) and c.ran and not any(c is x for x in seen):
+            if t.role == MODEL and isinstance(c, Reply) and c.ran and id(c) not in seen_ids:
                 results += [str(r.get("result") or "") for r in c.ran]
-                seen.append(c)
-        del seen[:-64]
+                seen_ids.add(id(c))
+                held.append(c)
         calls: list[ToolCall] = []
         tick = int(last.get("tick", 0))
         for text, said_at in [(t, tick) for t in lines + notices] + [
@@ -652,8 +663,14 @@ def keep_the_drill(
             if beat and KEPT_FULL_AND_BY.search(text) and not state["beating"]:
                 # the board begins when the game said it: an order's result is of his last reply
                 state["beating"], state["since"], state["tacked"] = True, said_at, False
-        for pattern, orders in rules:
-            if any(pattern.search(t) for t in lines):
+        clock = re.search(r"\((\d\d:\d\d)\)", str(last.get("stamp") or ""))
+        for k, (pattern, orders, after) in enumerate(rules):
+            if after is not None:
+                # once, at his first sample at or after the hour of the ship's clock named
+                if k not in done_after and clock is not None and clock.group(1) >= after:
+                    done_after.add(k)
+                    calls += submit(orders, turns)
+            elif any(pattern.search(t) for t in lines):
                 calls += submit(orders, turns)
         if any(HANDOVER_ASKED in n for n in notices):
             calls.append(ToolCall("handover_note", {"note": note()}))

@@ -323,7 +323,7 @@ def test_truth_7_916_the_judges_measures_read_the_truth(planted):
     least = min(s["nm"] for r in fj.track for s in r["sail"] if s["id"] == "ship-1")
     assert abs(m["the brig at her nearest"]["least_nm"] - least) < 0.05
     depths = [r["depth_m"] for r in fj.track if r["depth_m"] is not None]
-    assert abs(m["least water"]["least_m"] - min(depths)) < 2.0  # each tick against each minute
+    assert m["least water"]["least_m"] == min(depths)  # the same minute rows the track holds
 
 
 def test_a_trial_ends_on_its_own_event_or_place(tmp_path):
@@ -397,9 +397,27 @@ fake:
 
 @pytest.fixture(scope="module")
 def beat(tmp_path_factory):
+    """The beat sailed by the drill's captain, the harness's own asks for a handover note
+    counted as it makes them (each notice of the ask it appends), apart from the record."""
+    from freesail.agents.harness import HANDOVER_ASK, Harness
+
     folder = tmp_path_factory.mktemp("beat") / "d"
     course = RG.load_course(_write(folder.parent, BEAT))
-    return _run(course, folder, "fake", "fake") + (folder / course.id,)
+    asked: list[int] = []
+    head = HANDOVER_ASK.split("{")[0]
+    original = Harness._ask_for_handover
+
+    def counting(self: Any) -> None:
+        before = len(self.agent.notices)
+        original(self)
+        asked.extend(
+            self.world.clock.tick for n in self.agent.notices[before:] if str(n).startswith(head)
+        )
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(Harness, "_ask_for_handover", counting)
+        out = _run(course, folder, "fake", "fake")
+    return out + (folder / course.id, asked)
 
 
 def test_truth_7_917_told_she_is_kept_full_and_by_the_scripted_captain_beats(beat):
@@ -407,7 +425,7 @@ def test_truth_7_917_told_she_is_kept_full_and_by_the_scripted_captain_beats(bea
     stands on that board four glasses, tacks, stands on the other four, and shapes the course
     again (the points the log has said reached left out): his orders and their ticks, read
     from the log."""
-    world, _judge, _row, _folder = beat
+    world, _judge, _row, _folder, _asked = beat
     told = [e for e in world.log if "kept full and by on the" in e.text]
     assert told, "the course was laid: the trial's wind has moved"
     orders = [
@@ -434,15 +452,16 @@ def test_truth_7_918_asked_for_a_handover_note_the_scripted_captain_keeps_the_or
     from freesail.agents.harness import HANDOVER_ASK
 
     assert HANDOVER_ASK.startswith(RG.HANDOVER_ASKED)  # the record finds the ask by its words
-    world, _judge, row, folder = beat
+    world, _judge, row, folder, asked = beat
     notes = [j for j in world.agent_journals["captain"].save() if j["kind"] == "agent.handover"]
     assert notes, "no handover note was asked in four hours and a half at 40,000 tokens"
     course = RG.load_course(folder.parent.parent / "course.yaml")
     assert all(course.orders in n["text"] for n in notes)
     rep = ST.report(ST.load_run(folder / "fake"))
     h = rep["handovers"]
-    asks = [d for d in RG.read_jsonl(folder / "fake.jsonl.gz") if d["type"] == "ask"]
-    assert h["asks"] == len(asks) >= 1 and h["asks_unanswered"] == []
+    asks = [d["tick"] for d in RG.read_jsonl(folder / "fake.jsonl.gz") if d["type"] == "ask"]
+    assert asks == asked and len(asked) >= 1  # every ask the harness made, at its tick
+    assert h["asks"] == len(asked) and h["asks_unanswered"] == []
     assert len(h["notes"]) == len(notes) and h["first_dropped"] == {}
 
 
@@ -515,3 +534,57 @@ def test_the_table_across_runs_puts_what_two_seats_share_first(planted, tmp_path
     assert counts == sorted(counts, reverse=True)
     assert any(line.startswith("| tried again in other words | 1 | 1 |") for line in rows)
     assert any(line.startswith("| said untrue: at anchor | 1 | 1 |") for line in rows)
+
+
+def _synthetic(orders: list[tuple[int, str, str | None]]) -> Any:
+    """A run of the station's orders alone: each (tick, words, the refusal or None), its
+    refusals written as the log writes them (the words quoted as Python quotes them)."""
+    lines, replies = [], []
+    for tick, text, reason in orders:
+        replies.append(
+            {
+                "type": "reply",
+                "tick": tick,
+                "station": "captain",
+                "text": "",
+                "calls": [{"name": "submit_order", "args": {"text": text}}],
+            }
+        )
+        if reason is not None:
+            lines.append(
+                {
+                    "type": "line",
+                    "tick": tick,
+                    "kind": "order.rejected",
+                    "severity": "routine",
+                    "actor": "the captain",
+                    "subject": None,
+                    "text": f"Order not carried out ({text!r}): {reason}",
+                    "data": {"order": text, "reason": reason},
+                }
+            )
+    return ST.Run(Path("x"), {"label": "x", "ran_s": 7200}, lines, replies, [], [])
+
+
+def test_the_chains_of_rewordings_read_the_orders_by_their_data_once_each():
+    """An order with an apostrophe is matched to its refusal; the same words carried out at
+    last end a chain as carried out; no order is in two chains; a run read twice reads the
+    same."""
+    run = _synthetic(
+        [
+            (0, "set the fore t'gallant", "no such sail"),
+            (60, "set the fore topgallant sail", "no such sail"),
+            (120, "tack ship", "she has not the way"),
+            (180, "go about ship", "she has not the way"),
+            (240, "tack ship", None),
+        ]
+    )
+    first = ST.refused(run)
+    assert [r["text"] for r in first["refused"]][:1] == ["set the fore t'gallant"]
+    assert first["refused_not_the_station"] == []
+    chains = {c["first"]: c for c in first["reworded"]}
+    assert [w["text"] for w in chains["tack ship"]["rewordings"]] == ["go about ship"]
+    assert chains["tack ship"]["carried_out_at_last"]
+    words = [w["text"] for c in first["reworded"] for w in c["rewordings"]]
+    assert len(words) == len(set(words))
+    assert ST.refused(run) == first

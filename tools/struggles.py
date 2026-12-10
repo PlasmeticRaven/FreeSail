@@ -22,9 +22,10 @@ the top, and the judge's score of each seat beside.
 - **Orders refused** (the log's `order.rejected` lines, matched to the station's
   `submit_order` calls by their words and tick), **the same order again** word for word, and
   **the same thing tried again in other words**: a later order of the station within the hour
-  of a refusal, in other words, that shares a third of the refused order's words (less the
-  order language's small words) or is refused for the same reason; a chain of them, ended by
-  one carried out or by the hour.
+  of a refusal, in other words, whose words and the words of an order of the chain have a
+  third in common (shared over all the words of either, less the order language's small
+  words) or that is refused for the same reason; a chain of them, ended by one carried out
+  (the same words again among them) or by the hour.
 - **The ship not in hand** (the truth track, and the log): the minutes aback (her sails
   pressing astern, `aback_s`, not hove to and not at anchor), in irons (going astern faster
   than a third of a knot, neither aback, at anchor nor aground), aground; and a manoeuvre
@@ -222,10 +223,11 @@ def _calls(reply: dict[str, Any]) -> list[dict[str, Any]]:
 def attempts(run: Run) -> list[dict[str, Any]]:
     """Every order the station gave (`submit_order`), with its tick, and the refusal the
     log gave it at that tick, if any."""
-    refusals: dict[int, list[dict[str, Any]]] = {}
-    for e in run.lines:
-        if e["kind"] == "order.rejected":
-            refusals.setdefault(int(e["tick"]), []).append(e)
+    refusals: dict[int, list[int]] = {}
+    for i, e in enumerate(run.lines):
+        if e["kind"] == "order.rejected" and e.get("actor") == f"the {STATION}":
+            refusals.setdefault(int(e["tick"]), []).append(i)
+    used: set[int] = set()
     out = []
     for r in run.replies:
         for c in _calls(r):
@@ -234,13 +236,18 @@ def attempts(run: Run) -> list[dict[str, Any]]:
             text = str((c.get("args") or {}).get("text") or "")
             tick = int(r["tick"])
             refused = None
-            for e in refusals.get(tick, []):
-                m = re.search(r"\('(.+?)'\)", e["text"])
-                if m and _norm(m.group(1)) == _norm(text) and not e.get("_used"):
-                    e["_used"] = True
-                    refused = e["text"].split("): ", 1)[-1] if "): " in e["text"] else e["text"]
+            for i in refusals.get(tick, []):
+                e = run.lines[i]
+                data = e.get("data") or {}
+                # the order's words as the refusal's data has them (its text quotes them as
+                # Python does, double quotes round an apostrophe)
+                if i not in used and _norm(str(data.get("order") or "")) == _norm(text):
+                    used.add(i)
+                    refused = str(data.get("reason") or e["text"])
                     break
-            out.append({"tick": tick, "text": text, "refused": refused})
+            out.append({"tick": tick, "text": text, "refused": refused, "line": None})
+            if refused is not None:
+                out[-1]["line"] = i
     return out
 
 
@@ -252,10 +259,11 @@ def attempts(run: Run) -> list[dict[str, Any]]:
 def refused(run: Run) -> dict[str, Any]:
     tries = attempts(run)
     refusals = [t for t in tries if t["refused"]]
+    matched = {t["line"] for t in refusals}
     others = [
         {"tick": int(e["tick"]), "text": e["text"], "actor": e.get("actor")}
-        for e in run.lines
-        if e["kind"] in ("order.rejected", "agent.refused") and not e.get("_used")
+        for i, e in enumerate(run.lines)
+        if e["kind"] in ("order.rejected", "agent.refused") and i not in matched
     ]
     repeats: list[dict[str, Any]] = []
     seen: dict[str, int] = {}
@@ -269,13 +277,23 @@ def refused(run: Run) -> dict[str, Any]:
     for i, t in enumerate(tries):
         if not t["refused"] or i in used:
             continue
+        used.add(i)
         chain = [t]
         resolved = False
         for j in range(i + 1, len(tries)):
+            if j in used:
+                continue
             u = tries[j]
             if u["tick"] - t["tick"] > REWORD_WITHIN_S:
                 break
             if any(_norm(u["text"]) == _norm(c["text"]) for c in chain):
+                # the same words again: carried out at last, it ends the chain; refused, it
+                # is the same order again (counted apart) and no rewording
+                if not u["refused"]:
+                    used.add(j)
+                    resolved = True
+                    break
+                used.add(j)
                 continue
             alike = any(_share(u["text"], c["text"]) >= REWORD_SHARE for c in chain)
             same_reason = u["refused"] is not None and u["refused"] == t["refused"]

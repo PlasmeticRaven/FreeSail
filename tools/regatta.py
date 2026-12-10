@@ -176,12 +176,18 @@ class Course:
     # what the situation adds to its scenario: world orders at their times, other sail
     world_orders: list[dict[str, Any]] = field(default_factory=list)
     ships: list[dict[str, Any]] = field(default_factory=list)
+    squadrons: list[dict[str, Any]] = field(default_factory=list)
+    # the wind pinned for the situation, in place of the scenario's (`wind:`, waypoints as a
+    # scenario's `weather: wind:` has them)
+    wind: list[dict[str, Any]] = field(default_factory=list)
     # the context the scripted captain is said to have, so that the harness asks him for
     # handover notes (the doors say their own)
     context_tokens: int | None = None
     # the phrases of the orders' conditions, looked for in every handover note
     conditions: list[str] = field(default_factory=list)
     has_finish: bool = True
+    # a situation (package 144): its seat is told it is in a test, and what test, not a race
+    situation: bool = False
 
 
 def _place(world: Any, words: str, where: str) -> tuple[str, Position]:
@@ -202,11 +208,18 @@ def _fake_spec(d: Any, where: str) -> dict[str, Any]:
     drill when a course cannot be laid, on unless `false`) and `script` (`drill`, the
     default since package 144, or `course`, package 44's script as it was)."""
     d = dict(d or {})
-    on = []
+    on: list[tuple[Any, ...]] = []
     for i, r in enumerate(d.get("on") or []):
-        if not isinstance(r, dict) or "says" not in r or "orders" not in r:
-            raise CourseError(f"{where}, on {i + 1}: each is {{says: <words>, orders: [...]}}.")
-        on.append((str(r["says"]), [str(x) for x in r["orders"]]))
+        if not isinstance(r, dict) or "orders" not in r or ("says" in r) == ("after" in r):
+            raise CourseError(
+                f"{where}, on {i + 1}: each is {{says: <words>, orders: [...]}} or "
+                "{after: <HH:MM>, orders: [...]}."
+            )
+        orders = [str(x) for x in r["orders"]]
+        if "after" in r:
+            on.append((None, orders, str(r["after"])))
+        else:
+            on.append((str(r["says"]), orders))
     script = str(d.get("script") or "drill")
     if script not in ("drill", "course"):
         raise CourseError(f"{where}: a fake's script is drill or course, not {script!r}.")
@@ -260,11 +273,23 @@ def load_course(path: str | Path) -> Course:
             raise CourseError(
                 f"{where}, judge {i + 1}: a measure is one of {', '.join(sorted(MEASURES))}."
             )
+        missing = [k for k in MEASURE_KEYS.get(m["measure"], ()) if k not in m]
+        if m["measure"] == "least_range" and "of" not in m and "of_place" not in m:
+            missing.append("of or of_place")
+        if missing:
+            raise CourseError(f"{where}, judge {i + 1}: {m['measure']} wants {', '.join(missing)}.")
         measures.append(dict(m))
     ends = []
     for i, e in enumerate(raw.get("ends") or []):
         if not isinstance(e, dict) or len(e) != 1 or next(iter(e)) not in ENDS:
             raise CourseError(f"{where}, ends {i + 1}: an end is one of {', '.join(ENDS)}.")
+        key, spec = next(iter(e.items()))
+        if key in ("anchored", "place") and not (isinstance(spec, dict) and spec.get("at")):
+            raise CourseError(f"{where}, ends {i + 1}: {key} wants its place, {{at: <place>}}.")
+        if key == "event" and not (
+            isinstance(spec, str) or (isinstance(spec, dict) and spec.get("kind"))
+        ):
+            raise CourseError(f"{where}, ends {i + 1}: an event wants its kind.")
         ends.append(dict(e))
     fakes = {
         str(k): _fake_spec(v, f"{where}, fakes, {k}") for k, v in (raw.get("fakes") or {}).items()
@@ -294,9 +319,12 @@ def load_course(path: str | Path) -> Course:
         ends=ends,
         world_orders=[dict(o) for o in raw.get("world_orders") or []],
         ships=[dict(v) for v in raw.get("ships") or []],
+        squadrons=[dict(q) for q in raw.get("squadrons") or []],
+        wind=[dict(w) for w in raw.get("wind") or []],
         context_tokens=int(raw["context_tokens"]) if raw.get("context_tokens") else None,
         conditions=[str(c) for c in raw.get("conditions") or []],
         has_finish="finish" in raw,
+        situation=bool(raw.get("situation", path.parent.name == "situations")),
     )
 
 
@@ -325,6 +353,17 @@ def course_world(course: Course, intent: str = "") -> Any:
     sc.books = list(course.standing_orders)
     sc.world_orders = [*sc.world_orders, *course.world_orders]
     sc.ships = [*sc.ships, *course.ships]
+    sc.squadrons = [*sc.squadrons, *course.squadrons]
+    if course.wind:
+        from freesail.world.weather_script import WeatherScript
+
+        entries = [{**w, "at": dt.datetime.fromisoformat(str(w["at"]))} for w in course.wind]
+        try:
+            script = WeatherScript.from_list(entries)
+        except ValueError as e:
+            raise CourseError(f"{course.path}, wind: {e}") from None
+        sc.weather = script.to_list()
+        sc.wind_from_deg, sc.wind_speed_kn = script.waypoints[0].from_deg, script.waypoints[0].knots
     sf.standing_orders = list(course.standing_orders)
     sf.orders = list(course.start_orders)
     world = make_scenario_world(sf, seed=course.seed, ship=course.ship)
@@ -555,18 +594,22 @@ class PlaceBy(Measure):
         self.first: int | None = None
         self.at_time: bool | None = None
         self.by: int | None = None
+        self.last_inside = False  # where she was at her last tick, for a run ended early
 
     def tick(self, world: Any, truth: dict[str, Any] | None, new: list[Any]) -> None:
         if self.by is None:
             self.by = _when(self.spec, "by", world)
         inside = _nm(world.position, self.spec["_at"]) <= float(self.spec.get("radius_nm", 1.0))
+        self.last_inside = inside
         if inside and self.first is None:
             self.first = world.clock.tick
         if self.by is not None and self.at_time is None and world.clock.tick >= self.by:
             self.at_time = inside
 
     def result(self) -> dict[str, Any]:
-        kept = bool(self.at_time)
+        # the run ended before the time (her line, or an end): kept if she was there at its
+        # end (the reader of package 144: a ship in the port before sunset was scored broken)
+        kept = bool(self.last_inside if self.at_time is None else self.at_time)
         first = "never" if self.first is None else f"first at {hours_words(self.first)}"
         return {
             "name": self.name,
@@ -705,7 +748,8 @@ class Anchored(Measure):
 
 class Count(Measure):
     """`count`: the lines of her log of the `kinds` named (and, if given, whose text
-    matches `text`, a regular expression), with the first's tick."""
+    matches `text`, a regular expression, and between `from` and `until`), with the first's
+    tick."""
 
     def __init__(self, spec: dict[str, Any]):
         super().__init__(spec)
@@ -715,7 +759,10 @@ class Count(Measure):
         self.first: int | None = None
 
     def tick(self, world: Any, truth: dict[str, Any] | None, new: list[Any]) -> None:
+        a, b = _when(self.spec, "from", world), _when(self.spec, "until", world)
         for e in new:
+            if (a is not None and e.tick < a) or (b is not None and e.tick > b):
+                continue
             if e.kind in self.kinds and (self.pattern is None or self.pattern.search(e.text)):
                 self.n += 1
                 if self.first is None:
@@ -753,7 +800,135 @@ class MostWater(Measure):
         }
 
 
+class Within(Measure):
+    """`within`: the share of the minutes between `from` and `until` she lay within
+    `radius_nm` of `at` (a place), and the farthest she was from it."""
+
+    def __init__(self, spec: dict[str, Any]):
+        super().__init__(spec)
+        self.inside = 0
+        self.minutes = 0
+        self.farthest = 0.0
+
+    def tick(self, world: Any, truth: dict[str, Any] | None, new: list[Any]) -> None:
+        if truth is None:
+            return
+        t = world.clock.tick
+        a, b = _when(self.spec, "from", world), _when(self.spec, "until", world)
+        if (a is not None and t < a) or (b is not None and t > b):
+            return
+        d = _nm(world.position, self.spec["_at"])
+        self.minutes += 1
+        self.farthest = max(self.farthest, d)
+        if d <= float(self.spec.get("radius_nm", 1.0)):
+            self.inside += 1
+
+    def result(self) -> dict[str, Any]:
+        share = self.inside / self.minutes if self.minutes else 0.0
+        return {
+            "name": self.name,
+            "share": round(share, 3),
+            "farthest_nm": round(self.farthest, 1),
+            "words": (
+                f"{share:.0%} of {self.minutes} minutes within; "
+                f"{self.farthest:.1f} miles at the farthest"
+            ),
+        }
+
+
+class Extreme(Measure):
+    """`most` or `least`: the most (or least) of a field of the truth row (`field`: `heel`,
+    `way_kn`, `water_tons`, ...), and when; the heel by its size whichever side."""
+
+    def __init__(self, spec: dict[str, Any]):
+        super().__init__(spec)
+        self.field = str(spec["field"])
+        self.most = spec["measure"] == "most"
+        self.value: float | None = None
+        self.at: int | None = None
+
+    def tick(self, world: Any, truth: dict[str, Any] | None, new: list[Any]) -> None:
+        v = (truth or {}).get(self.field)
+        if v is None or isinstance(v, (bool, list)):
+            return
+        v = abs(float(v)) if self.field == "heel" else float(v)
+        if self.value is None or (v > self.value if self.most else v < self.value):
+            self.value, self.at = v, world.clock.tick
+
+    def result(self) -> dict[str, Any]:
+        if self.value is None:
+            return {"name": self.name, "value": None, "words": "not measured"}
+        return {
+            "name": self.name,
+            "value": round(self.value, 2),
+            "tick": self.at,
+            "words": f"{self.value:.1f} at {hours_words(self.at or 0)}",
+        }
+
+
+class Station(Measure):
+    """`station`: her distance from her station in the set she sails in (`set`, the set's
+    id or name; the station as the set lays it, `Squadron.station_of`), by the hour, the
+    minutes she lay more than `tolerance_cables` (default two) off it, and the most."""
+
+    def __init__(self, spec: dict[str, Any]):
+        super().__init__(spec)
+        self.hourly: list[float | None] = []
+        self.out = 0
+        self.minutes = 0
+        self.most = 0.0
+
+    def tick(self, world: Any, truth: dict[str, Any] | None, new: list[Any]) -> None:
+        if truth is None:
+            return
+        want = str(self.spec.get("set") or "").lower()
+        sets = getattr(getattr(world, "squadrons", None), "sets", None) or ()
+        sq = next(
+            (q for q in sets if not want or want in (str(q.id).lower(), str(q.name).lower())),
+            None,
+        )
+        where = sq.station_of(world, "the ship") if sq is not None else None
+        d = None if where is None else _nm(world.position, where) * 10.0  # cables
+        if world.clock.tick % HOUR_S == 0:
+            self.hourly.append(None if d is None else round(d, 1))
+        if d is None:
+            return
+        self.minutes += 1
+        self.most = max(self.most, d)
+        if d > float(self.spec.get("tolerance_cables", 2.0)):
+            self.out += 1
+
+    def result(self) -> dict[str, Any]:
+        hours = ", ".join("-" if d is None else f"{d:.0f}" for d in self.hourly)
+        return {
+            "name": self.name,
+            "hourly_cables": self.hourly,
+            "minutes_out": self.out,
+            "minutes": self.minutes,
+            "most_cables": round(self.most, 1),
+            "words": (
+                f"{self.out} of {self.minutes} minutes off her station; "
+                f"cables by the hour: {hours or 'none'}"
+            ),
+        }
+
+
+# The keys each measure wants (load_course refuses a measure without them, in words).
+MEASURE_KEYS: dict[str, tuple[str, ...]] = {
+    "place_by": ("at", "by"),
+    "ground": ("box",),
+    "anchored": ("at",),
+    "count": ("kinds",),
+    "within": ("at",),
+    "most": ("field",),
+    "least": ("field",),
+}
+
 MEASURES: dict[str, type[Measure]] = {
+    "within": Within,
+    "most": Extreme,
+    "least": Extreme,
+    "station": Station,
     "place_by": PlaceBy,
     "ground": Ground,
     "least_depth": LeastDepth,
@@ -941,7 +1116,7 @@ def run_fake(
     notes. `model` puts another scripted model in its place (the struggle report's planted
     fake)."""
     from freesail.agents import Harness, SamplingPolicy
-    from freesail.agents.agent import A_GLASS_S, SESSION_RACE, captain
+    from freesail.agents.agent import A_GLASS_S, SESSION_RACE, SESSION_TRIAL, captain
     from freesail.agents.fake import captain_keeping_the_drill, captain_on_the_course
 
     orders = fake_orders(course, name)
@@ -954,7 +1129,8 @@ def run_fake(
             model = captain_keeping_the_drill(
                 orders["first"], orders["each_glass"], orders.get("on") or (), orders["beat"]
             )
-    h = Harness(world, station, model, session_kind=SESSION_RACE, save=lambda w, why: "")
+    kind = SESSION_TRIAL if course.situation else SESSION_RACE
+    h = Harness(world, station, model, session_kind=kind, save=lambda w, why: "")
     h.model_name = "the scripted captain"
     if course.context_tokens:
         h.budget_tokens = int(course.context_tokens)
@@ -1077,7 +1253,10 @@ def run_door(
     )
     desk = driver.desk
     desk.on_record_only = True  # the regatta runs no model without its consent on record
-    desk.race = True  # and tells it the session is a race (package 42b)
+    # and tells it the session is a race (package 42b), or at a situation a test, and what
+    # test (package 144; the owner's word of 2026-12-10)
+    desk.race = not course.situation
+    desk.trial = course.situation
     # the game and its door in one process, on the machine itself (package 115: the
     # server asks a door elsewhere for the mark, and the test client's default is no
     # address of the machine's)
@@ -1192,7 +1371,7 @@ class RunRecord:
         self._lines = 0  # her log's lines written
         self._replies: dict[str, int] = {}  # each station's transcript entries written
         self._truth = 0  # the judge's track rows written
-        self._asked: dict[str, list[str]] = {}  # each station's handover asks, as last seen
+        self._asked: dict[str, list[str]] = {}  # each station's notices at the last tick
         self._pending: list[dict[str, Any]] = []  # the asks since the last flush
         self.world: Any = None
         self.judge: Any = None
@@ -1274,13 +1453,16 @@ class RunRecord:
         if world is None:
             return
         for station, h in (getattr(world, "agents", None) or {}).items():
-            for n in getattr(h.agent, "notices", None) or ():
-                if str(n).startswith(HANDOVER_ASKED) and n not in self._asked.get(station, ()):
-                    self._asked.setdefault(station, []).append(n)
+            notices = list(getattr(h.agent, "notices", None) or ())
+            before = self._asked.get(station, [])
+            for n in notices:
+                # a notice new since the last tick (by identity: two asks of one size are two
+                # strings), that is the harness's ask
+                if str(n).startswith(HANDOVER_ASKED) and not any(n is b for b in before):
                     self._pending.append(
                         {"type": "ask", "tick": world.clock.tick, "station": station}
                     )
-            self._asked[station] = self._asked.get(station, [])[-4:]
+            self._asked[station] = notices
         if world.clock.tick % HOUR_S == 0:
             self.flush()
 
@@ -1477,12 +1659,25 @@ def table_lines(runs_dir: str | Path) -> list[str]:
         if notes:
             out.append("")
             out += [f"- {r['label']}: {r['note']}" for r in notes]
+        judged = [r for r in course_rows if r.get("measures")]
+        if judged:
+            # a trial's judge (package 144): each measure of each run
+            out += ["", "The judge:", ""]
+            for r in judged:
+                words = "; ".join(f"{m['name']}: {m['words']}" for m in r["measures"])
+                out.append(f"- {r['label']} ({r['kind']}): {words}")
     return out
 
 
 def _cells(r: dict[str, Any]) -> list[str]:
     who = r["kind"] + (f" ({r['label']})" if r["label"] != r["agent"] else "")
-    finished = "yes" if r["finished"] else f"no, {r.get('miles_to_go', '?')} miles to go"
+    if r["finished"]:
+        finished = "yes"
+    elif "miles_to_go" in r:
+        finished = f"no, {r['miles_to_go']} miles to go"
+    else:
+        ended = r.get("ended_by") or "at the limit"
+        finished = f"a trial: ended {ended}"
     elapsed = r["elapsed"] or f"(ran {hours_words(r['ran_s'])})"
     marks = ", ".join(f"{m['mark']} {hours_words(m['tick'])}" for m in r["marks"]) or "none"
     damage = (
@@ -1593,6 +1788,8 @@ def main(argv: list[str] | None = None, *, out: Any = None, **door_kw: Any) -> i
         label = args.label or (args.fake.replace(" ", "-") if args.fake else args.agent)
         if args.agent == "fake":
             fake_orders(course, args.fake)  # a fake the course has not, refused before a file
+        if args.agent == "replay" and not args.save:
+            ap.error("--agent replay wants --save SAVE.json, a game of the course")
         if not args.no_write:
             # the run's own record, written into its folder as she sails (package 144)
             date = args.date or dt.date.today().isoformat()
