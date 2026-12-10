@@ -1493,18 +1493,23 @@ class Lookout:
         deck knows over all; else the kind by the words made out of her, the quarter, the
         bearing and the distance, each narrowing the sails in sight; the closer where more
         than one remains. None when the words name no sail in sight (or are no sail's)."""
+        pool = self.sails_named(words, world)
+        return min(pool, key=lambda s: s.distance_m) if pool else None
+
+    def sails_named(self, words: str, world: Any = None) -> list[Sighting]:
+        """Every sail in sight the words name, by `sail_named`'s rule before the closer is
+        taken (package 136: `engage` takes the closest of them that may still be fought)."""
         sails = [s for s in self.sightings if s.seen_as == "sail"]
         if not sails or not SAIL_BY_NAME:
-            return None
+            return []
         said = read_sail_words(words)
         if said is None:
-            return None
+            return []
         if said.name:
             named = [s for s in sails if said.name in self._names_of(s, world)]
             if named:
-                return min(named, key=lambda s: s.distance_m)
-        pool = self.narrowed(sails, said, world)
-        return min(pool, key=lambda s: s.distance_m) if pool else None
+                return named
+        return self.narrowed(sails, said, world)
 
     def narrowed(self, sails: list[Sighting], said: SailWords, world: Any = None) -> list[Sighting]:
         """The sails among `sails` that answer to every clause said (the kind, the quarter,
@@ -1739,6 +1744,18 @@ def read_sail_words(words: str) -> SailWords | None:
         bearing_deg=bearing_deg,
         distance_m=distance_m,
     )
+
+
+def without_quarter(words: str) -> str:
+    """The words with the quarter said cut out ('the sixty-four on the larboard bow' to 'the
+    sixty-four'), so that a side word in a quarter is not read as a side of the guns (package
+    136, the owner's note 22)."""
+    text = " ".join(str(words or "").lower().split())
+    for form in _QUARTER_FORMS:
+        m = form.search(text)
+        if m is not None:
+            return _cut(text, m)
+    return text
 
 
 def _distance_said(text: str) -> tuple[float | None, str]:
