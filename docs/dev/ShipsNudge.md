@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 23:19 UTC (THE XEBEC'S GATE: the sweeps' verbs known and refused in words, so she does not wait on A7; she joins before A8 if reduce sail and shorten sail serve a ship of whole lateens by taking in her main, then her fore; both the engine's, one hash or two, the polacre not to wait on them; the small lateens' road stays on A8). Nudge number: 180.
+Latest note: 2026-12-10, 23:51 UTC (THE POLACRE'S WALE: she stays in WALE_UNREAD beside the Neufchatel until a depth is read; a wale at a carried depth is the owner's and is asked with package 135's pictures of her, not now; no port of hers moves). Nudge number: 184.

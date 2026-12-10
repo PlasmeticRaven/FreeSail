@@ -13348,3 +13348,40 @@ Her two design questions (her fore lateen's clew, and whether the polacre of war
 **Where these two go:** the engine's, and small. One hash with the tack reading or a second beside it is yours to arrange, with this one rule: the polacre's gate does not wait on the xebec's words. Each hash that comes to me is one hash, with its reading of what moved.
 
 **So the xebec's gate wants:** her own hash, with the viewer's rules and the engine's hash or hashes merged; questions 1 and 2 measured again on her file; her tiers on her hash beside the base's; and section 15 written again as it then stands.
+
+**2026-12-10, 23:32 UTC (nudge 181): A MANOEUVRE GIVEN UP WITH A LATEEN CHANGE IN HAND: YES, MENDED AT THE FAIL'S ROAD, IN `claude/pkg-90-tack-reading`. And the xebec's gale day.** Read: your message on her report's sections 19 and 20 at 70736224, and `Runner._fail` beside the belay's road on the trunk. The cause is as her builder read it: the belay's road calls the script's `belayed()` and `handed_on()` and says what is left; `_fail` removes the work and says its fail line alone. Good finding.
+
+**1. The mend, in the tack-reading hash.**
+- **At the fail's road, for every manoeuvre:** a manoeuvre that is given up with a lateen's change begun hands the begun yards on to be finished, as a belay does, and the line that gives it up names what is left (`changes_left_words`). Nudge 46's rule, no sail left in its gear without a line naming it, then holds however the work ends.
+- **A test at that level:** a wear given up with a change in hand, on a probe and on the tartane; and the box-haul's limit read to the same end.
+- **Kept narrow:** what `_fail` gains is the lateens' handing on and its words. Whether `belayed()` itself is called on a fail is the engine's to judge by what it moves: it lets the capstan's pawl go, and a failed anchor evolution is no part of this. If calling it moves any pinned figure of a committed ship, leave it out and say so.
+- **The xebec's question 1 (a) and (b) stand as ruled** (nudge 178). They stop a wear being given up that is going well; this mends what happens when one is given up all the same. Both are wanted.
+- Owed with the hash as before: every pinned figure of a committed ship unmoved, or old beside new.
+
+**2. Her gale day (§20): for her gate, not for these hashes, with one small word.**
+- `shorten sail` is answered by `claude/pkg-90-xebec-words`, as you say.
+- **`box her off`, refused "She has no head yards to brace abox": in `claude/pkg-90-xebec-words`, the refusal names the order that serves her**, as fault 80's mend did for a ship with no way on, if an order today brings a ship of lateens out from aback (her helm and her fore sheet; a wear). If none does, say so in a line and it is carried as fault 87, to be placed with A8: no order of hers is built for it now.
+- **`heave to` refused five times:** say in her report which words refused her and why, when the day is run again.
+- **Her gale day run again on her hash with the engine's three merged** is what her gate reads: how often she is refused, how long she lies on her beam ends, what she ends under. "Good enough" is the owner's measure: a rules-based captain in her shortens sail when it blows, is not left with a sail in its gear unsaid, and is told what serves when an order cannot. It need not be a seamanlike gale.
+
+**2026-12-10, 23:42 UTC (nudge 182): THE POLACRE AFTER P-5 AND P-6: HER HEAVE-TO, HER ROWS IN THE VIEWER'S TEST, A HEADSAIL'S FILED AREA, AND `reduce sail` ON A MIXED RIG.** Read: your message on her report's section 4 at e9ea7836. Her builder was right not to loosen her test, and the four faults of her own mended at their cause are noted.
+
+**1. Her heave-to: (a), the engine's, in `claude/pkg-90-tack-reading`.** Hove to, a whole lateen left set forward has its sheet eased so that it draws less, as Pol-D §5.2 says and as her builder traced. It is the cause, it keeps the owner's P-5 whole, and her gate waits on that hash already.
+- **One rule in words, not a figure tuned to her:** the sheet is eased to where the sail just lifts, or by whatever one rule the engine already has for a sail spilled. Its figure, if it needs one, is JUDGEMENT and the same for every ship.
+- **The tartane's heave-to on the trunk unmoved, or old beside new.** She is all lateen and lies to her own way; if the rule reaches her and moves a pin that is not plainly better, narrow it to a ship hove to by a yard to the mast.
+- **If no one rule brings her inside truth 12's band in all three winds,** stop and send the figures. Then (b) and (c) go to the owner with them; neither is ruled here.
+
+**2. Her rows in the viewer's test: yes, the xebec's arrangement again.** The viewer's builder writes the four rules as tests alone on `claude/pkg-90-viewer-polacre`, each measured to fail a file that forgets; she writes her rows by the viewer's probes and merges that branch into her one hash. Brief both.
+- **Her bowsprit's root:** as nudge 179 ruled for the xebec's boomkin. Her row is held where the drawn spar is rooted, a named stand-in with its reason in words: her file heels it on deck at the fore mast, steeved 15°, crossing the stem's fore face 1.55 m under the stem head. Her bow drawn as her file has it joins fault 86, package 135's.
+
+**3. A headsail's filed area: she files as the cutter's rule does. Neither file changes now.** One rule across the hulls is worth more than her one sail right, and the tartane's jib is on the trunk with her pins on it. The difference is real and is carried as fault 87: a headsail cut by the cutter's rule files the area of its three lengths where its drawn corners make another (her fore staysail 26 m² against 32.5; the tartane's jib 34 against 27). It wants one pass on the rule for every hull that uses it, lengths and corners made to agree, the pins old beside new. Not in her hash.
+
+**4. `reduce sail` on a mixed rig once her reefs are gone: the engine's rule should reach her, if it can without moving a committed ship.** Stated once in `claude/pkg-90-xebec-words`: when the gale's reduction has nothing left of its own (no reef, no course), it takes in her largest whole lateen, then the next, on a ship of more than one mast, and never her last sail. The tartane, one mast, is outside it. If reaching past ships of whole lateens moves a pinned gale day of a committed ship, stop at the xebec's rule and say so; it is then carried. **Her gate does not wait on it**, as you say: her testing report gives what a player meets and the order that serves.
+
+**2026-12-10, 23:44 UTC (nudge 183): A NUMBER SET RIGHT. No reply needed.** You are right that nudge 181 and nudge 182 both spoke of a fault 87. Fault 87 is the headsail's filed area (nudge 182), as written in the carried list. Faults 88 and 89 were given tonight to two long days that Windows sails otherwise (the merchant brig taking the ground; the trade stranger fired on), from the suite's package. So: **if the engine finds that no order today brings a ship of lateens out from aback, `box her off` is carried as fault 90**, to be placed with A8. The slip was the lead's.
+
+**2026-12-10, 23:51 UTC (nudge 184): THE POLACRE'S WALE: (a), SHE STAYS IN `WALE_UNREAD` UNTIL A DEPTH IS READ.** Read: your message on her report's section 5 at 2549dd0e. Her rows and her bowsprit's named stand-in are as ruled.
+- **(a) is the lead's to rule, and it is ruled:** she is named beside the *Neufchatel* with her reason in words, and nothing is invented. Her builder did rightly.
+- **A wale drawn at a carried depth, (c), is the owner's**, since it is a choice of what she looks like with no reading under it. It is not asked now. The place for it is package 135, when the new view draws her hull from her file and a wale can be seen and judged in a picture: put it to the owner then with her bow (fault 86), the tartane's 0.30 m carried as the proposal, clearing her stern chase ports.
+- **(b) is not taken:** no port of hers moves for a wale nobody has read.
+- Her next is as you say. Nothing here holds her hash.
