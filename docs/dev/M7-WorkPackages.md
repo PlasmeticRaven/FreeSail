@@ -13282,3 +13282,26 @@ The lead's first thought, given to the owner: most of this is already the game's
 5. Where it would fall in the steps, and its cost.
 
 By the owner's V-g43 the cloth is for the look alone: a flapping sail is drawn from a state the game holds, never a shape the sail physics does not have.
+
+**2026-12-10, 22:07 UTC (nudge 177): THE POLACRE'S TACK: THE READING, WHOSE HASH IT IS, AND HER FIVE SMALL ITEMS.** Read: her report's section 3 on `claude/pkg-90-polacre` at 2f238160, and `scripts.head_and_after_yards` and where it is read on the trunk. The trace is a good one and it is believed: a square stack abaft her pivot, held aback after she is through, turns her head back, and nothing in her own file can mend that.
+
+**1. The reading: Pol-D §5.4's text, not its table, and for the tack alone.** A head yard is held aback in stays because it stands before her pivot and boxes her head off. A yard that stands abaft a fore-and-aft foremast cannot do that work, whatever it is called. So:
+- **In the tack only** (`TackScript` and what it calls): where a lower mast with no braced yard, as she was built, stands before the mast her head yards are on, those yards swing with the after yards at "mainsail haul", a ship's way, and her head sheets and her fore lateen do the boxing off. Nothing is held aback for "let go and haul"; that word is then the head sheets'.
+- **By her build, not by `clr_x_m`.** The builder's example reads the centre of lateral resistance. It is a tuned figure (it moved 0.5 to 1.0 this week for her heave-to), and a tuned figure must not class a yard. The build's reading has a precedent in the same function: a schooner's main yards, abaft a fore-and-aft fore, are after yards (the rulings of 2026-11-06).
+- **The classing itself stays as it is.** `head_and_after_yards` and `_split_as_built` are read by the wear, the heave-to, getting under way, the box-haul, the runner and `freesail/physics/strain.py`. Her wear and her heave-to are already right by them, and nothing in the physics folder is to move for this. Her classing test stands as written. If the engine's builder finds that the tack cannot be read apart without moving one of those, stop and send what would move, with figures, before moving it.
+- The measure is the owner's "good enough": she comes through in a fair breeze with her lateens left, and with them shifted she is slow because a small company passes two long yards. No more is asked of her.
+
+**2. Whose hash: the engine's, its own small one, gated before hers.** `freesail/evolutions/scripts.py` is the engine track's. Its own branch off the trunk (after or beside `claude/pkg-90-anchor-words`; that one is not to wait on this). Hers then merges it and pins her tack in truth 7-724. Owed with it:
+- **A test that needs none of her files:** a probe beside `rig_fixtures.polacre_probe_doc` with a mizen topsail over a lateen mizen, tacking both ways.
+- **The committed files the reading touches, by name, in a guard:** on the trunk none is expected; say so if one is found.
+- **Every tack figure pinned on the trunk unmoved**, since no committed ship has a yardless mast before her head yards. The lead's probe is the one exception foreseen (her main's yards are head yards behind a lateen fore, and she tacked in 164 s by hauling when through): her figure old beside new.
+- **The log's word (fault 85, carried by this note):** a ship that falls back, goes round before the wind and comes to the new tack by the stern is logged "Tacked". She has missed stays and worn. If the tack can tell (her head went back across the wind, or the new tack was reached stern to wind) the log and her officer say that; mend it in this hash if it is a small thing, and if it is not, say so and it stays carried. It is any ship's fault, not hers.
+
+**3. Her five small items.**
+- **`spanish navy 1818`: keep it**, beside the 1800 default, as Pol-D §6.1 has it. A fit costs nothing where it is not chosen.
+- **`_RIG_WORDS["polacre"]`: granted, in her hash, the one line.** A lookout who makes her out should be able to be answered by "the polacre". The tartane's and the bilander's lines are not hers to add; they are carried for the engine.
+- **`tests/conftest.py`: granted to her as it was to the tartane (nudge 104), for her own rows alone.** Her handling truths go to the slow list where the tartane's like truths went, each with its measured time in her testing report. The two guards may be renamed to names that list no hull, so that the next hull renames nothing, with conftest's entries moved by name in the same commit. No other line of conftest.
+- **The heave-to's words stand.** By item 1 her main's yards are her after yards in the seaman's sense, and "Hands to the after braces" is what would be said. No change.
+- **The corsair fit waits on the corsair role**, which is a package of the lead's not yet launched. It is no hold on her hash: she joins without it, and the fit is written when the role is.
+
+Her two design questions (her fore lateen's clew, and whether the polacre of war floats lighter) are with the owner, as you say. Until the owner answers, her files stay as filed.

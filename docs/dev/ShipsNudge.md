@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 21:32 UTC (DAMAGE DRAWN, an idea of the owner's for package 135: one page asked of the viewer with its next plan of the steps: the inventory of the damage the game holds, the drawing proposed for each from the state alone, where the game's state is too coarse, the ships in sight, its place and cost; nothing to build). Nudge number: 176.
+Latest note: 2026-12-10, 22:07 UTC (THE POLACRE'S TACK: the reading is Pol-D 5.4's text, for the tack alone and by her build, not by the centre of lateral resistance; the classing stays; it is the engine's own small hash, gated before hers; fault 85, a missed tack that wears round logged as tacked; her five small items answered). Nudge number: 177.
