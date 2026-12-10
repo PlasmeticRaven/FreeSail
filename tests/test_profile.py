@@ -507,7 +507,7 @@ MODULE_FILES = {
     "ships.bilander": ["bilander.yaml"],
     "ships.bellerophon": ["seventy-four.yaml"],
     "ships.tartane": ["coastguard-tartane.yaml", "tartane.yaml"],
-    "ships.polacre": [],
+    "ships.polacre": ["polacre-of-war.yaml", "polacre.yaml"],  # package 90, her builder (old: [])
     "ships.xebec": [],
     "ships.diana": ["corvette-20.yaml"],  # package 90, her builder (old: [], a stub)
     "ships.concepcion": ["three-decker.yaml"],  # package 90, her builder (old: [], a stub)
