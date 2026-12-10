@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 19:32 UTC (WHOSE THE WORLD'S TERRAIN IS: package 135 builds how land, dangers and marks are drawn and served, proved off Cartagena; the heights of the world's coasts are the chart session's, by the method, when the owner sets it going; no reply needed). Nudge number: 167.
+Latest note: 2026-12-10, 19:37 UTC (PACKAGE 135, STEP 1: the plan stands; projection.js's three lines allowed; the plane exempt, declared and guarded by a test that it carries no reckoning; the sun from her reckoning, nothing served; no committed test pins a WebGL picture's bytes; frame times in the report). Nudge number: 168.
