@@ -1399,6 +1399,11 @@ LEVEL_ROOT_M = {
     TARTANE: (2.85, 3.67, 2.85),
     COASTGUARD_TARTANE: (2.85, 3.67, 2.85),
 }
+# The files whose bowsprit rises from the stem head and is one piece, with no jib-boom: each head
+# sail cut from her file's corners and tacked on the bowsprit, no farther out than its drawn end
+# (package 90, the polacre, the lead's nudge 182: a rule, held to that geometry by the level-root
+# test; the rows the ship's builder's)
+ONE_PIECE_BOWSPRIT: set[str] = set()
 
 
 @needs_node
@@ -3342,7 +3347,15 @@ def test_the_courses_sheet_leads_to_the_taffrail_of_a_hull_drawn_from_its_profil
     (sheet,) = [ln["pts"] for ln in got["lines"] if ln["cls"] == "sheet"]
     assert sheet[0] == pytest.approx(got["corners"][2])  # the clew
     assert sheet[1] == pytest.approx(taffrail, abs=1e-3)
-    assert abs(taffrail[0] + 0.52 * length) > 0.1  # not the stern drawn without a profile
+    # not the stern drawn without a profile: the same sheet on her hull with none, drawn, ends more
+    # than 0.1 m from it (old: its x alone, 0.52 of her length abaft the middle, which the polacres'
+    # taffrails meet within 0.018 and 0.044 m; package 90, the lead's nudge 182)
+    bare = without_profile(copy.deepcopy(data))
+    (bare_sheet,) = [
+        ln["pts"] for ln in run_js(tmp_path, bare, MIZEN_FIGURES)["lines"] if ln["cls"] == "sheet"
+    ]
+    assert bare_sheet[1] == pytest.approx([-0.52 * length, 0.0, bare_sheet[1][2]], abs=1e-3)
+    assert math.dist(sheet[1], bare_sheet[1]) > 0.1
 
 
 @needs_node
@@ -3968,7 +3981,9 @@ def test_the_frame_holds_the_yards_under_the_bowsprit_across_states(tmp_path, fa
 
 
 @needs_node
-@pytest.mark.parametrize("path", [p for p in PROFILED if p not in LEVEL_ROOT_M])
+@pytest.mark.parametrize(
+    "path", [p for p in PROFILED if p not in LEVEL_ROOT_M and p not in ONE_PIECE_BOWSPRIT]
+)
 def test_on_a_hull_drawn_from_her_profile_the_yards_hang_from_the_bowsprit_as_it_stands(
     tmp_path, path
 ):
@@ -3985,7 +4000,10 @@ def test_on_a_hull_drawn_from_her_profile_the_yards_hang_from_the_bowsprit_as_it
     under the sprit yards stands from the stem head; a level spar, whose file's end gives no rise
     from there (`LEVEL_ROOT_M`, which the level-root test holds to that geometry), carries no
     jib-boom (that test asserts it), and is not cut here: the four above, and the xebec's boomkin
-    on her beak. A file whose spar rises and that forgets its jib-boom fails here."""
+    on her beak. A file whose spar rises and that forgets its jib-boom fails here. Nor is a spar
+    that rises in one piece (`ONE_PIECE_BOWSPRIT`, the polacres', the lead's nudge 182), with no
+    jib-boom for the sprit topsail's yard: the level-root test holds it to its head sails, each cut
+    from her file's corners and tacked on it."""
     assert "jib_boom" in {s["class"] for s in graph_of(path)["spars"]}, path
     graph = with_sprit_yards(path)
     got = run_js(tmp_path, {"graph": graph}, SPRIT_FIGURES)
@@ -6517,7 +6535,13 @@ def test_a_level_bowsprit_is_rooted_at_the_rail_at_the_stem_beside_its_sheets_he
     the stem head, its rise its own. A level spar on a hull with a head under the rail at the stem,
     a beak, is laid on the head's top (`levelRoot`; the cases after this): its file's end may stand
     at the root, as the tartane's éperon's at her beak's top, where a spar on no head's is under
-    it."""
+    it.
+
+    A spar that rises carries a jib-boom, or is one piece (`ONE_PIECE_BOWSPRIT`, the polacres'),
+    each of her head sails cut from her file's corners and tacked on it, no farther out than its
+    drawn end and 0.15 m: a file that forgets its jib-boom, its head sails cut by the viewer's rule
+    with no corners, fails, as does a one-piece spar with a tack beyond it (package 90, the lead's
+    nudge 182)."""
     graph = graph_of(path)
     got = run_js(tmp_path, {"graph": graph}, SPARS_DRAWN)
     profile, deck = graph["hull"]["profile"], graph["hull"]["deck_height_m"]
@@ -6526,13 +6550,23 @@ def test_a_level_bowsprit_is_rooted_at_the_rail_at_the_stem_beside_its_sheets_he
     hx, hz = profile["stem_m"][-1]
     stem_head = min(hz, interp(profile["rail_m"], hx))
     assert (deck + bowsprit["height_m"] <= stem_head) == (path in LEVEL_ROOT_M)
+    booms = [s for s in graph["spars"] if s["class"] in ("jib_boom", "flying_jib_boom")]
     if path not in LEVEL_ROOT_M:
         assert heel[2] == pytest.approx(stem_head, abs=0.001)
         assert tip[2] > heel[2]
+        # a spar that rises carries a jib-boom, or is one piece with her head sails on it, each cut
+        # from her file's corners and tacked no farther out than its drawn end (package 90, the
+        # polacre, the lead's nudge 182)
+        assert (not booms) == (path in ONE_PIECE_BOWSPRIT)
+        if not booms:
+            heads = [s for s in graph["sails"] if s["class"] == "jibheaded"]
+            assert all(s.get("corners_m") for s in heads)
+            tacks = [s["corners_m"][0][0] for s in heads if s["corners_m"][0][0] > hx]
+            assert tacks and max(tacks) <= tip[0] + 0.15
         return
     # a level spar carries no boom forward of it (the yards under the bowsprit hang from one that
     # rises; package 90, the xebec, the lead's nudge 178, item 3)
-    assert not [s for s in graph["spars"] if s["class"] in ("jib_boom", "flying_jib_boom")]
+    assert not booms
     root, old_root, sheet = LEVEL_ROOT_M[path]
     assert stem_head == pytest.approx(old_root, abs=0.001)
     assert heel == pytest.approx([hx, 0.0, root], abs=0.001)
