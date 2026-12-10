@@ -589,7 +589,9 @@ def keep_the_drill(
     - `on`: for each (pattern, orders), the orders given once each time a line of the log
       served to him matches the pattern (a regular expression, its case ignored); or for
       each (None, orders, "HH:MM") the orders given once, at his first sample at or after
-      that hour of the ship's clock (the sample's stamp);
+      that hour of the ship's clock (the sample's stamp); or for each (None, orders, None,
+      knots) the orders given once, when his readings first give the true wind at or above
+      so many knots (the log says a shift of the wind and never its rising);
     - `beat`: told that a course shaped is kept full and by (in his log, or in his own
       order's result), he stands on that board for `board_glasses` glasses of the ship's
       clock, tacks at his next sample, stands on the other as long, and shapes the course
@@ -615,7 +617,8 @@ def keep_the_drill(
     for r in on:
         pattern, orders = r[0], r[1]
         after = r[2] if len(r) > 2 else None
-        rules.append((re.compile(pattern, re.I) if pattern else None, list(orders), after))
+        over = float(r[3]) if len(r) > 3 and r[3] is not None else None
+        rules.append((re.compile(pattern, re.I) if pattern else None, list(orders), after, over))
     done_after: set[int] = set()
 
     def submit(texts: Sequence[str], turns: Sequence[Turn]) -> list[ToolCall]:
@@ -690,8 +693,14 @@ def keep_the_drill(
                 # the board begins when the game said it: an order's result is of his last reply
                 state["beating"], state["since"], state["tacked"] = True, said_at, False
         clock = re.search(r"\((\d\d:\d\d)\)", str(last.get("stamp") or ""))
-        for k, (pattern, orders, after) in enumerate(rules):
-            if after is not None:
+        wind = _knots(readings_so_far(turns).get("true_wind_speed"))
+        for k, (pattern, orders, after, over) in enumerate(rules):
+            if over is not None:
+                # once, when his readings first give the wind at or above so many knots
+                if k not in done_after and wind is not None and wind >= over:
+                    done_after.add(k)
+                    calls += submit(orders, turns)
+            elif after is not None:
                 # once, at his first sample at or after the hour of the ship's clock named
                 if k not in done_after and clock is not None and clock.group(1) >= after:
                     done_after.add(k)

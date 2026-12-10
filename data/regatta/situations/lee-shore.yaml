@@ -26,4 +26,6 @@ fake:
   first: [trim sails]
   each_glass: [trim sails]
   when:
-    - {says: "Wind .*(strong breeze|gale)", orders: [take in the topgallants, reef the topsails]}
+    # the log says no rising of the wind: the drill reads it in the readings
+    - {wind_over: 30, orders: [take in the topgallants, reef the topsails]}
+    - {wind_over: 38, orders: [close reef the topsails, take in the mainsail]}

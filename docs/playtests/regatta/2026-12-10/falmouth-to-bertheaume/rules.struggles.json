@@ -1,0 +1,134 @@
+{
+ "run": "docs/playtests/regatta/2026-12-10/falmouth-to-bertheaume/rules",
+ "label": "rules",
+ "kind": "the rules-based captain",
+ "course": "falmouth-to-bertheaume",
+ "ran_s": 101080,
+ "station_held": false,
+ "refused": {
+  "orders": 0,
+  "refused": [],
+  "repeated": [],
+  "reworded": [],
+  "refused_not_the_station": [
+   {
+    "tick": 4980,
+    "text": "Standing order 'the pilot aboard': order not carried out ('set plain sail'): Could not set plain sail: 'set the plain sail': Nothing done: the fore sail is already set; the main sail is already set; the fore topsail is already set; the fore topgallant is already set; the fore staysail is already set; the jib is already set.",
+    "actor": "standing order 'the pilot aboard'"
+   },
+   {
+    "tick": 23880,
+    "text": "Standing order 'bearings': order not carried out ('take a fix'): The Lizard and the Beast cut too fine for a fix: they bear NW by N and NNW, their lines within 4 degrees of one another, and a fix wants 30. Take a bearing of one for a line, or wait for a mark that cuts better.",
+    "actor": "standing order 'bearings'"
+   },
+   {
+    "tick": 58080,
+    "text": "Standing order 'bearings': order not carried out ('take a fix'): Only the light on Ushant is in sight, and one mark gives a line and no fix: take a bearing of the light on Ushant.",
+    "actor": "standing order 'bearings'"
+   },
+   {
+    "tick": 65280,
+    "text": "Standing order 'bearings': order not carried out ('take a fix'): Only the light on Ushant is in sight, and one mark gives a line and no fix: take a bearing of the light on Ushant.",
+    "actor": "standing order 'bearings'"
+   },
+   {
+    "tick": 88920,
+    "text": "Standing order 'bearings': order not carried out ('take a fix'): Only B\u00e9niguet is in sight, and one mark gives a line and no fix: take a bearing of B\u00e9niguet.",
+    "actor": "standing order 'bearings'"
+   }
+  ]
+ },
+ "not_in_hand": {
+  "aback": [
+   {
+    "from": 240,
+    "until": 240,
+    "minutes": 1
+   },
+   {
+    "from": 9360,
+    "until": 9360,
+    "minutes": 1
+   },
+   {
+    "from": 18960,
+    "until": 18960,
+    "minutes": 1
+   }
+  ],
+  "in_irons": [
+   {
+    "from": 300,
+    "until": 300,
+    "minutes": 1
+   },
+   {
+    "from": 4140,
+    "until": 4200,
+    "minutes": 2
+   }
+  ],
+  "aground": [],
+  "failed": [],
+  "minutes_aback": 3,
+  "minutes_in_irons": 3,
+  "minutes_aground": 0
+ },
+ "stood_through": [],
+ "claims": {
+  "sentences": 0,
+  "judged": 0,
+  "not_judged": 0,
+  "untrue": [],
+  "true": []
+ },
+ "never_used": {
+  "tools_called": {},
+  "tools_never": [],
+  "key_orders": {
+   "the lead (sounding)": 0,
+   "the well": 0,
+   "a fix or a bearing": 0,
+   "the chart or what lies ahead": 0,
+   "the reckoning": 0,
+   "the private signal": 0,
+   "a hail": 0,
+   "trim or brace": 0,
+   "shape a course": 0,
+   "shorten or make sail": 0
+  },
+  "key_orders_never": [
+   "the lead (sounding)",
+   "the well",
+   "a fix or a bearing",
+   "the chart or what lies ahead",
+   "the reckoning",
+   "the private signal",
+   "a hail",
+   "trim or brace",
+   "shape a course",
+   "shorten or make sail"
+  ]
+ },
+ "stood_down": [],
+ "handovers": {
+  "asks": 0,
+  "notes": [],
+  "asks_unanswered": [],
+  "conditions": [],
+  "first_dropped": {}
+ },
+ "woken": {
+  "samples": 0,
+  "stand_bys": 0,
+  "by_reason": {},
+  "waited_on": {}
+ },
+ "shaking": {
+  "minutes": 0,
+  "longest": null
+ },
+ "judge": [],
+ "finished": true,
+ "ended_by": ""
+}

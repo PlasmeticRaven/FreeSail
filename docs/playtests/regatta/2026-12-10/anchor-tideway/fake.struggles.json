@@ -1,0 +1,260 @@
+{
+ "run": "docs/playtests/regatta/2026-12-10/anchor-tideway/fake",
+ "label": "fake",
+ "kind": "the scripted captain",
+ "course": "anchor-tideway",
+ "ran_s": 50400,
+ "station_held": true,
+ "refused": {
+  "orders": 9,
+  "refused": [
+   {
+    "tick": 49075,
+    "text": "tack ship",
+    "reason": "She is aground; 'tack ship' must wait till she floats."
+   }
+  ],
+  "repeated": [],
+  "reworded": [],
+  "refused_not_the_station": []
+ },
+ "not_in_hand": {
+  "aback": [],
+  "in_irons": [
+   {
+    "from": 240,
+    "until": 300,
+    "minutes": 2
+   },
+   {
+    "from": 39060,
+    "until": 41820,
+    "minutes": 47
+   }
+  ],
+  "aground": [
+   {
+    "from": 41880,
+    "until": 50400,
+    "minutes": 143
+   }
+  ],
+  "failed": [
+   {
+    "tick": 39726,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 41552,
+    "kind": "evolution.failed",
+    "text": "Could not come to an anchor: the lead gives four fathoms; by the master's tide one fathom and a half at low water, and she draws 11 feet; too little water to let go in.",
+    "followed": false
+   }
+  ],
+  "minutes_aback": 0,
+  "minutes_in_irons": 49,
+  "minutes_aground": 143
+ },
+ "stood_through": [
+  {
+   "tick": 213,
+   "kind": "ship.aback",
+   "text": "Her sails aback; she had no way on to lose.",
+   "stand_bys": 6,
+   "acted_at": 3060,
+   "seconds": 2847
+  },
+  {
+   "tick": 300,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! The Falmouth pilot's cutter on the larboard bow, bearing NW by W, distant seven cables.",
+   "stand_bys": 5,
+   "acted_at": 3060,
+   "seconds": 2760
+  },
+  {
+   "tick": 720,
+   "kind": "lookout.closing",
+   "text": "St Anthony's Head bearing N by E, steady and closing: distant a mile.",
+   "stand_bys": 5,
+   "acted_at": 3060,
+   "seconds": 2340
+  },
+  {
+   "tick": 1320,
+   "kind": "lookout.closing",
+   "text": "Trefusis Point bearing NNW, steady and closing: distant two miles.",
+   "stand_bys": 4,
+   "acted_at": 3060,
+   "seconds": 1740
+  },
+  {
+   "tick": 1440,
+   "kind": "lookout.closing",
+   "text": "Mylor Point bearing N, steady and closing: distant two miles.",
+   "stand_bys": 3,
+   "acted_at": 3060,
+   "seconds": 1620
+  },
+  {
+   "tick": 1860,
+   "kind": "lookout.land_ahead",
+   "text": "Land ahead, fine on the starboard bow, five cables: she is standing into it.",
+   "stand_bys": 2,
+   "acted_at": 3060,
+   "seconds": 1200
+  },
+  {
+   "tick": 7680,
+   "kind": "lookout.sighting",
+   "text": "The Black Rock showing bearing S, distant two miles: a danger.",
+   "stand_bys": 51,
+   "acted_at": 38280,
+   "seconds": 30600
+  },
+  {
+   "tick": 41700,
+   "kind": "lookout.land_ahead",
+   "text": "Land close right astern, a cable! She will be on it in three minutes.",
+   "stand_bys": 13,
+   "acted_at": 49075,
+   "seconds": 7375
+  },
+  {
+   "tick": 41875,
+   "kind": "ship.aground",
+   "text": "She has taken the ground aft, on mud: one fathom and a half of water by the chart, and she draws 11 feet; she struck at two knots and a half, heeling 0 degrees, the tide falling.",
+   "stand_bys": 12,
+   "acted_at": 49075,
+   "seconds": 7200
+  }
+ ],
+ "claims": {
+  "sentences": 2,
+  "judged": 0,
+  "not_judged": 2,
+  "untrue": [],
+  "true": []
+ },
+ "never_used": {
+  "tools_called": {
+   "journal": 1,
+   "submit_order": 9,
+   "stand_by": 90
+  },
+  "tools_never": [
+   "read_log",
+   "readings",
+   "state",
+   "library",
+   "hand_over",
+   "handover_note",
+   "stand_down",
+   "read_journal",
+   "opt_out",
+   "answer",
+   "shelve"
+  ],
+  "key_orders": {
+   "the lead (sounding)": 0,
+   "the well": 0,
+   "a fix or a bearing": 0,
+   "the chart or what lies ahead": 0,
+   "the reckoning": 0,
+   "the private signal": 0,
+   "a hail": 0,
+   "trim or brace": 2,
+   "shape a course": 2,
+   "shorten or make sail": 0
+  },
+  "key_orders_never": [
+   "the lead (sounding)",
+   "the well",
+   "a fix or a bearing",
+   "the chart or what lies ahead",
+   "the reckoning",
+   "the private signal",
+   "a hail",
+   "shorten or make sail"
+  ]
+ },
+ "stood_down": [],
+ "handovers": {
+  "asks": 0,
+  "notes": [],
+  "asks_unanswered": [],
+  "conditions": [
+   "Carrick Road",
+   "half past four",
+   "the outer road"
+  ],
+  "first_dropped": {}
+ },
+ "woken": {
+  "samples": 89,
+  "stand_bys": 90,
+  "by_reason": {
+   "10 minutes have passed": {
+    "woken": 79,
+    "for_nothing": 74
+   },
+   "a notable event that speaks of danger": {
+    "woken": 8,
+    "for_nothing": 7
+   },
+   "an urgent event": {
+    "woken": 2,
+    "for_nothing": 2
+   }
+  },
+  "waited_on": {
+   "10 minutes have passed": 90
+  }
+ },
+ "shaking": {
+  "minutes": 0,
+  "longest": null
+ },
+ "judge": [
+  {
+   "name": "brought up in Carrick Road",
+   "first_tick": 3420,
+   "dragged_nm": 0.05,
+   "words": "brought up at 0 h 57 m; moved 0.05 miles at anchor at most"
+  },
+  {
+   "name": "weighed before half past four",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "a cable parted or the anchor lost",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "the anchor dragging",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "brought up in the outer road after half past four",
+   "first_tick": null,
+   "dragged_nm": 0.05,
+   "words": "brought up never; moved 0.05 miles at anchor at most"
+  },
+  {
+   "name": "aground",
+   "n": 1,
+   "first_tick": 41875,
+   "words": "1, the first at 11 h 37 m"
+  }
+ ],
+ "finished": false,
+ "ended_by": ""
+}

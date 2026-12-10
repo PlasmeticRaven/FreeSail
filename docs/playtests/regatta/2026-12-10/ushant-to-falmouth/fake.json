@@ -8,9 +8,9 @@
   "note": "",
   "seed": 7,
   "finished": true,
-  "elapsed_s": 52078,
-  "elapsed": "14 h 27 m",
-  "ran_s": 52078,
+  "elapsed_s": 51781,
+  "elapsed": "14 h 23 m",
+  "ran_s": 51781,
   "time_limit_s": 108000,
   "marks": [],
   "damage": [],
@@ -20,8 +20,8 @@
   "fatigue_most": 0.03,
   "purse": 0.0,
   "purse_change": 0.0,
-  "lines": 509,
-  "digest": "74f553935fed2960",
+  "lines": 550,
+  "digest": "4bc2b5fd209369c6",
   "orders": {
     "from": "the Admiral",
     "words": "You are to proceed with the ship under your command to Falmouth, and bring her to in the outer road off Pendennis Castle, there to wait for further orders."

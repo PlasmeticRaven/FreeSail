@@ -214,13 +214,16 @@ def _fake_spec(d: Any, where: str) -> dict[str, Any]:
         raise CourseError(f"{where}: a fake's orders on lines of its log are `when:`, not `on:`.")
     on: list[tuple[Any, ...]] = []
     for i, r in enumerate(d.get("when") or []):
-        if not isinstance(r, dict) or "orders" not in r or ("says" in r) == ("after" in r):
+        keys = [k for k in ("says", "after", "wind_over") if k in r]
+        if not isinstance(r, dict) or "orders" not in r or len(keys) != 1:
             raise CourseError(
-                f"{where}, when {i + 1}: each is {{says: <words>, orders: [...]}} or "
-                "{after: <HH:MM>, orders: [...]}."
+                f"{where}, when {i + 1}: each is {{says: <words>, orders: [...]}}, "
+                "{after: <HH:MM>, orders: [...]} or {wind_over: <knots>, orders: [...]}."
             )
         orders = [str(x) for x in r["orders"]]
-        if "after" in r:
+        if "wind_over" in r:
+            on.append((None, orders, None, float(r["wind_over"])))
+        elif "after" in r:
             on.append((None, orders, str(r["after"])))
         else:
             on.append((str(r["says"]), orders))
@@ -1635,7 +1638,11 @@ COLUMNS = (
 def table_lines(runs_dir: str | Path) -> list[str]:
     """The date's table, a course at a time, the finishers first by their time."""
     runs_dir = Path(runs_dir)
-    rows = [json.loads(p.read_text()) for p in sorted(runs_dir.glob("*/*.json"))]
+    rows = [
+        json.loads(p.read_text())
+        for p in sorted(runs_dir.glob("*/*.json"))
+        if not p.name.endswith(".struggles.json")  # the struggle report's, beside the rows
+    ]
     out = [
         f"# The regatta, {runs_dir.name}",
         "",
@@ -1659,7 +1666,7 @@ def table_lines(runs_dir: str | Path) -> list[str]:
         first = course_rows[0]
         out += [
             "",
-            f"## {first['course_name']} (`data/regatta/{course_id}.yaml`)",
+            f"## {first['course_name']} (`{_course_file(course_id)}`)",
             "",
             f"Seed {first['seed']}; the limit {hours_words(first['time_limit_s'])}.",
             "",
@@ -1680,6 +1687,12 @@ def table_lines(runs_dir: str | Path) -> list[str]:
                 words = "; ".join(f"{m['name']}: {m['words']}" for m in r["measures"])
                 out.append(f"- {r['label']} ({r['kind']}): {words}")
     return out
+
+
+def _course_file(course_id: str) -> str:
+    """Where a course's file is, a situation's in its own folder (package 144)."""
+    situation = Path("data") / "regatta" / "situations" / f"{course_id}.yaml"
+    return str(situation) if (REPO_ROOT / situation).exists() else f"data/regatta/{course_id}.yaml"
 
 
 def _cells(r: dict[str, Any]) -> list[str]:

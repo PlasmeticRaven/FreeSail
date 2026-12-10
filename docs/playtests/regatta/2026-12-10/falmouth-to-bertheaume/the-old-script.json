@@ -1,0 +1,31 @@
+{
+  "course": "falmouth-to-bertheaume",
+  "course_name": "Falmouth to the road of Bertheaume",
+  "agent": "fake",
+  "label": "the-old-script",
+  "kind": "the scripted captain",
+  "door": "in the game, at the captain's station",
+  "note": "the course's fake 'the old script'",
+  "seed": 7,
+  "finished": false,
+  "elapsed_s": null,
+  "elapsed": "",
+  "ran_s": 144000,
+  "time_limit_s": 144000,
+  "marks": [],
+  "damage": [],
+  "groundings": [],
+  "fatigue": 0.009,
+  "fatigue_words": "fresh",
+  "fatigue_most": 0.031,
+  "purse": 6000.0,
+  "purse_change": 0.0,
+  "lines": 1112,
+  "digest": "886099bfa5587ade",
+  "miles_to_go": 162.2,
+  "orders": {
+    "from": "the owners",
+    "words": "You are to proceed with the schooner to Brest, and bring her into the road of Bertheaume, where the pilots of Brest come off, and there take a pilot for the Goulet."
+  },
+  "save": "saves/regatta/2026-12-10-falmouth-to-bertheaume-the-old-script.json"
+}
