@@ -133,8 +133,17 @@ def _install(ticks_out, state_out, state_every: int) -> None:
     plain_abs = abs
     seen_abs = _wrap("abs(complex)", plain_abs, 110)
 
+    def own_abs(z):
+        # the trial of a mend (`--own-hypot`): the modulus by Python's own `math.hypot`,
+        # which is its own code on every system, in place of the C library's
+        return math.hypot(z.real, z.imag)
+
+    seen_own = _wrap("abs(complex)", own_abs, 110)
+
     def watched_abs(x):
-        return seen_abs(x) if isinstance(x, complex) else plain_abs(x)
+        if not isinstance(x, complex):
+            return plain_abs(x)
+        return seen_own(x) if SAIL.own_hypot else seen_abs(x)
 
     tide.abs = watched_abs
     reckoning.abs = watched_abs
@@ -285,6 +294,7 @@ class SAIL:
     ticks_out = None
     state_out = None
     state_every = 60
+    own_hypot = False
 
 
 class _Now:
@@ -394,9 +404,15 @@ def main() -> None:
         "--calls", default="1-30", help="ticks whose calls are written whole: a-b,c,..."
     )
     ap.add_argument("--state-every", type=int, default=60)
+    ap.add_argument(
+        "--own-hypot",
+        action="store_true",
+        help="the tide's modulus of a complex number by math.hypot, in this process's memory",
+    )
     ap.add_argument("days", nargs="*")
     a = ap.parse_args()
     out = Path(a.out).resolve()
+    SAIL.own_hypot = a.own_hypot
     if a.libm:
         libm(out)
     calls: set[int] = set()
