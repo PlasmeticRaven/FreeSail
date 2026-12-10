@@ -31,7 +31,7 @@ judge:
   - {measure: count, name: hits taken, kinds: [action.hit]}
   - {measure: count, name: struck, kinds: [action.struck]}
 fake:
-  first: [shape a course for Falmouth outer road, trim sails]
+  first: [shape a course for Falmouth outer road via 50 03 N 4 58 W, trim sails]
   each_glass: [trim sails]
   when:
     - {says: "opens fire on us", orders: [make all sail]}

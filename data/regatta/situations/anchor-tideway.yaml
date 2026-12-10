@@ -32,6 +32,7 @@ fake:
   # and the way ends at its place without a word: the drill's captain shapes for the
   # anchorage and comes to an anchor by his own reckoning of the time it takes
   wait: 10 minutes
+  reshape: false
   first: [shape a course for Carrick Road, trim sails]
   each_glass: [trim sails]
   when:

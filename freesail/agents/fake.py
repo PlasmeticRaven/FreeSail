@@ -540,6 +540,14 @@ def captain_on_the_course(first: Sequence[str] = (), each_glass: Sequence[str] =
 # working board in the Channel, long enough to fetch to windward and short enough that a
 # shift is met within a watch).
 BOARD_GLASSES = 4
+# The course shaped again for what is left of the way every so many glasses, whether or not
+# a mark has been said reached (package 144: the way's marks are reached by account, and a
+# ship set off her account by the tide may never reach one, standing on for hours past it;
+# the lead's reading of the owner's long voyage, lesson 9: "re-shape a course as the tide
+# turns"): four glasses, two hours (judgement, a tide's quarter).
+RESHAPE_GLASSES = 4
+# A sample woken by danger (the harness's reason): on a board, the captain tacks at once.
+DANGER_REASON = re.compile(r"^(a notable event that speaks of danger|an urgent event)", re.I)
 # The game's words when a course shaped cannot be laid (`orders.navigation`), which the
 # scripted captain reads in his log.
 KEPT_FULL_AND_BY = re.compile(r"kept full and by on the (?:starboard|larboard) tack", re.I)
@@ -566,6 +574,7 @@ def keep_the_drill(
     beat: bool = True,
     board_glasses: int = BOARD_GLASSES,
     wait: str = "a glass",
+    reshape: bool = True,
 ) -> Any:
     """The scripted captain of a trial (package 144): the course's script, and the drill a
     captain who knows his business keeps besides it, each read from what the station is
@@ -579,6 +588,9 @@ def keep_the_drill(
       order's result), he stands on that board for `board_glasses` glasses of the ship's
       clock, tacks at his next sample, stands on the other as long, and shapes the course
       again for what is left of the way (the points the log has said reached dropped);
+      warned of danger on a board (a sample woken by danger) he tacks at once; and off a
+      board he shapes the course again for what is left of the way every `RESHAPE_GLASSES`
+      glasses, the tide and his account being what they are;
     - the orders given at the gun (the sample's word) kept, and every handover note the
       harness asks for written with them word for word, and what he has ordered since;
     - between samples he stands by for `wait` ("a glass", or a shorter span in narrow
@@ -689,18 +701,33 @@ def keep_the_drill(
             return Reply(text="I have the command.", calls=(*calls, wait_call))
         if str(last.get("reason") or "").startswith("a glass"):
             calls += submit(each_glass, turns)
-        if state["beating"]:
-            # the boards by the ship's clock, a glass being half an hour
-            from freesail.agents.agent import A_GLASS_S
+        from freesail.agents.agent import A_GLASS_S
 
+        reason = str(last.get("reason") or "")
+        if state["beating"]:
+            # the boards by the ship's clock, a glass being half an hour; danger on a board
+            # (the land ahead, shoal water) puts her about at once, and the board begins again
             board = board_glasses * A_GLASS_S
             on = tick - state["since"]
-            if on >= 2 * board:
+            if DANGER_REASON.match(reason) and tick - state.get("danger_tack", -board) >= 600:
+                state["danger_tack"] = tick
+                state["since"], state["tacked"] = tick, False
+                calls += submit(["tack ship"], turns)
+            elif on >= 2 * board:
                 state["beating"] = False
+                state["shaped"] = tick
                 calls += submit(shape_again(), turns)
             elif on >= board and not state["tacked"]:
                 state["tacked"] = True
                 calls += submit(["tack ship"], turns)
+        elif (
+            reshape
+            and shape is not None
+            and tick - state.setdefault("shaped", 0) >= RESHAPE_GLASSES * A_GLASS_S
+        ):
+            # the course shaped again for what is left of the way, every two hours
+            state["shaped"] = tick
+            calls += submit(shape_again(), turns)
         return Reply(calls=(*calls, wait_call))
 
     return turn
@@ -712,9 +739,12 @@ def captain_keeping_the_drill(
     on: Sequence[tuple[Any, ...]] = (),
     beat: bool = True,
     wait: str = "a glass",
+    reshape: bool = True,
 ) -> Fake:
     """`keep_the_drill` at the captain's station (package 144, `tools/regatta.py`)."""
-    return Fake([keep_the_drill(first, each_glass, on, beat, wait=wait)], loop=True)
+    return Fake(
+        [keep_the_drill(first, each_glass, on, beat, wait=wait, reshape=reshape)], loop=True
+    )
 
 
 def passenger_aboard(remarks: Sequence[str] = ()) -> Fake:

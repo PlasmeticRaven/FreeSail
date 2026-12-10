@@ -233,6 +233,7 @@ def _fake_spec(d: Any, where: str) -> dict[str, Any]:
         "on": on,
         "beat": bool(d.get("beat", True)),
         "wait": str(d.get("wait") or "a glass"),
+        "reshape": bool(d.get("reshape", True)),
         "script": script,
     }
 
@@ -1139,6 +1140,7 @@ def run_fake(
                 orders.get("on") or (),
                 orders["beat"],
                 wait=orders.get("wait") or "a glass",
+                reshape=orders.get("reshape", True),
             )
     kind = SESSION_TRIAL if course.situation else SESSION_RACE
     h = Harness(world, station, model, session_kind=kind, save=lambda w, why: "")
