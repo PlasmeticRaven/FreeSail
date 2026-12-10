@@ -706,7 +706,7 @@ pumps:
   hands: 2
 # The boats (package 35, spec M5 §23): their lengths by Luce 1866's rule ('Boats', 'Rules for Size of Boats for Ships-of-War': the launch 2.6 times the square root of the ship's length, the cutters 0.9 of it), the allowance after Steel 1794 vol. II and Falconer 1780 (BOAT, PINNACE, YAWL), the oars a thwart to three feet, the tons by Luce's weight rule for the boat herself; see tools/gen_ships.py.
 boats:
-# Her one boat, about 4.5 m (Tar-D §11, decision 19; JUDGEMENT on its size), a yawl by the house's kinds, manned as a hull on the 16-ft yawl's file (package 82), a foot longer than hers as the cutter's boat is on it (JUDGEMENT). Towed astern on her painter on passage by her design (the engine's step A4): hauled up alongside and manned, and veered astern again. No order veers her long or hoists her in on passage, as her design has her in a blow (Tar-D §11: listed for the ship and her people's milestone); in tow she drags as the yawl does at her speed, the more the farther past the yawl's own hull speed she is driven.
+# Her one boat, about 4.5 m (Tar-D §11, decision 19; JUDGEMENT on its size), a yawl by the house's kinds, manned as a hull on the 16-ft yawl's file (package 82), a foot longer than hers as the cutter's boat is on it (JUDGEMENT). Towed astern on her painter on passage by her design (the engine's step A4); griped on the booms at the start, as every ship's boat is, veered astern by order ('veer the boat astern') or in clearing for action where her way and the sea allow, hauled up alongside and manned, and hoisted in again ('hoist in the boat'). In tow she drags as the yawl does at her speed, the more the farther past the yawl's own hull speed she is driven.
 - id: boat
   kind: yawl
   name: the boat
@@ -715,4 +715,3 @@ boats:
   crew: 5
   tons: 0.1
   file: data/ships/boat-yawl-16.yaml
-  towed: true

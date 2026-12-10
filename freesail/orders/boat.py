@@ -13,7 +13,11 @@ and the words of the refusals), `come alongside` (she pulls for her ship and, wi
 length, is hoisted in). The lug itself is the engine's: `set the lug`, `take in the lug`.
 On the ship: `cut the boat adrift`, `tow her with the boat [to <the point or bearing>]` (item
 5: the boat manned for the tow and pulling ahead on the line, `world.boats.tow_with_boat`),
-and `the boat alongside` to end a tow or recall a manned boat. Each is refused in words on a
+and `the boat alongside` to end a tow or recall a manned boat; `veer the boat astern` ("hoist
+out the boat") and `hoist in the boat`, her boat moved between the booms and the tow by the
+ship's hands (the owner's T-h of 2026-12-05), and by her own name as well ("hoist out the
+launch", the owner's B-9; another of her boats is refused), as `cut the boat adrift` is
+(B-10). Each is refused in words on a
 hull that is no boat, or about a boat she has not got. The thrust the oars give is
 `physics/oars.py`'s.
 """
@@ -47,9 +51,25 @@ BOAT_VERBS = frozenset(
         "come alongside",
     }
 )
-SHIP_VERBS = frozenset({"cut the boat adrift", "tow her with the boat"})
+SHIP_VERBS = frozenset(
+    {"cut the boat adrift", "tow her with the boat", "hoist in the boat", "veer the boat astern"}
+)
+# The two that move her boat between the booms and the tow, each an evolution of the ship's
+# hands (the owner's T-h and B-1 to B-7 of 2026-12-05): the verb's evolution and its refusal
+BOAT_PLACE = {
+    "hoist in the boat": ("hoist_in_boat", "hoist_in_refused"),
+    "veer the boat astern": ("veer_boat_astern", "veer_astern_refused"),
+}
 
 _POSITION = re.compile(r"\d+\s*\d*\s*[NS]\b.*\d+\s*\d*\s*[EW]\b", re.I)
+# The name the two said her by (the owner's B-9 of 2026-12-05), and `cut the boat adrift` (B-10):
+# the words of the form between its own ("veer the launch astern", "hoist in the long boat",
+# "cut the cutter adrift"); "boat" where none is read.
+_NAMED = re.compile(
+    r"^(?:(?:veer|tow|stream) the (.+) astern|hoist (?:out|in) the (.+)"
+    r"|hoist the (.+) (?:out|in|aboard)|(?:haul|take) the (.+) aboard|get the (.+) in"
+    r"|(?:cut|cast) the (.+) (?:adrift|loose)|let the (.+) go adrift)$"
+)
 
 
 def execute(ship: Any, order: Order) -> Result:
@@ -60,7 +80,7 @@ def execute(ship: Any, order: Order) -> Result:
     if world is None:
         raise OrderError("There is no world about her; the boat's orders want one.")
     if verb in SHIP_VERBS:
-        return _ship_order(world, verb, rest)
+        return _ship_order(world, verb, rest, order.verb_phrase)
     oars = oars_of(ship)
     if oars is None and verb == "come alongside":
         # from the ship: the tow ended and the boat hoisted in, or a manned boat recalled
@@ -270,13 +290,18 @@ def _lug_drawing(ship: Any) -> bool:
     )
 
 
-def _ship_order(world: Any, verb: str, rest: str) -> Result:
+def _ship_order(world: Any, verb: str, rest: str, phrase: str = "") -> Result:
     from freesail.world import boats
 
     hull = world.own
     if verb == "cut the boat adrift":
         if boats.is_boat(hull):
             raise OrderError("You are in the boat; she is cut adrift from the ship, not from her.")
+        # by her name too (the owner's B-10 of 2026-12-05): the boat she names is the one cut
+        # adrift, the one her state stands for; another of hers, or one she has not, is refused
+        not_hers = _not_her_boat(hull, _boat_said(phrase), boats.state_boat(hull))
+        if not_hers:
+            raise OrderError(not_hers)
         text = boats.cut_adrift(world, hull)
         return "boat.lost", text, {"how": "cut adrift"}
     if verb == "tow her with the boat":
@@ -284,6 +309,12 @@ def _ship_order(world: Any, verb: str, rest: str) -> Result:
             raise OrderError("You are in the boat; the tow is ordered from the ship.")
         text = boats.tow_with_boat(world, hull, rest)
         return "boat.towing", text, {"bearing": rest or "ahead"}
+    if verb in BOAT_PLACE:
+        if boats.is_boat(hull):
+            raise OrderError(
+                "You are in the boat; she is veered astern or hoisted in from the ship."
+            )
+        return _boat_place(world, hull, verb, _boat_said(phrase))
     if verb == "come alongside":
         if boats.towing_hull(world, hull) is not None:
             text = boats.end_tow(world, hull)
@@ -294,6 +325,76 @@ def _ship_order(world: Any, verb: str, rest: str) -> Result:
         text = boats.come_alongside(world, manned)
         return "boat.alongside", f"The boat recalled: {text[:1].lower()}{text[1:]}", {}
     raise OrderError(f"'{verb}' is no order about the boat.")
+
+
+def _boat_said(phrase: str) -> str:
+    """The boat's name in the words of `veer the boat astern`, `hoist in the boat` or `cut the
+    boat adrift` and their forms (`_NAMED`): "launch" of "hoist out the launch"; "boat" for "the
+    boat", or none read."""
+    found = _NAMED.match(" ".join(str(phrase or "").lower().split()))
+    return next((g for g in found.groups() if g), "boat") if found else "boat"
+
+
+def _not_her_boat(hull: Any, said: str, mine: Any = None) -> str:
+    """The refusal where the name said is not the boat the order works on (the owner's B-9 and
+    B-10 of 2026-12-05; one boat stands for all: `mine`, by default the errands' boat the two
+    orders move, `world.boats.errands_boat`), or "": "the boat" and her own name, kind or id
+    (`world.boats.boat_named`, as `go to the launch` reads one) are hers; another of her boats
+    stays on the booms, and a boat she does not carry is none of hers. A ship with no boat is
+    left to the order's own refusal."""
+    from freesail.world import boats
+
+    mine = mine if mine is not None else boats.errands_boat(hull.ship)
+    if said == "boat" or mine is None:
+        return ""
+    named = boats.boat_named(hull, said)
+    if named is mine:
+        return ""
+    if named is None:
+        return f"She carries no {said}; {mine.name} stands for all her boats here."
+    other = f"{named.name[:1].upper()}{named.name[1:]}"
+    return f"{other} stays griped on the booms; {mine.name} stands for all her boats here."
+
+
+def _boat_place(world: Any, hull: Any, verb: str, said: str = "boat") -> Result:
+    """`veer the boat astern` or `hoist in the boat` (or by her name, `_boat_said`): refused at
+    once in `world.boats`'s words, or where the name is not her boat's (`_not_her_boat`), else
+    begun (or waiting its turn) as the ship's evolution, as a whole-ship order is."""
+    from freesail.orders.verbs import runner_of
+    from freesail.world import boats
+
+    not_hers = _not_her_boat(hull, said)
+    if not_hers:
+        raise OrderError(not_hers)
+    evo, refusal = BOAT_PLACE[verb]
+    runner = runner_of(hull.ship)
+    in_hand = [
+        i.evo.id
+        for i in getattr(runner, "instances", None) or []
+        if i.evo.id in ("hoist_in_boat", "veer_boat_astern")
+    ]
+    if in_hand:
+        # one at a time: her place is not hers to read till the work in hand is done
+        boat = boats.errands_boat(hull.ship)
+        name = boat.name if boat is not None else "the boat"
+        doing = (
+            f"veering {name} astern" if in_hand[0] == "veer_boat_astern" else f"hoisting {name} in"
+        )
+        if in_hand[0] == evo:
+            raise OrderError(f"The hands are {doing} already.")
+        raise OrderError(f"The hands are {doing}; belay that first.")
+    refused = getattr(boats, refusal)(world, hull.ship, getattr(hull, "dealings", None))
+    if refused:
+        raise OrderError(f"{refused[0].upper()}{refused[1:]}.")
+    text = runner.start(hull.ship, evo, "her", {})
+    data = {
+        "verb": verb,
+        "level": 1,
+        "subjects": ["her"],
+        "evolutions": [{"evolution": evo, "subject": "her", "params": {}}],
+        "failed": [],
+    }
+    return "evolution.started", text, data
 
 
 def _data(oars: Any) -> dict[str, Any]:

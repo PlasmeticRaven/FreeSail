@@ -456,6 +456,13 @@ def answer_by_table(world: Any, vessel: Any, said: str, other_world: Any = None)
             from freesail.world.service import service_role
 
             role = service_role(other_world)
+    if not role and other_world is None:
+        # a far ship with no captain yet (put on the sea and given no intent) answers as what
+        # she is by her description, as her flags are read (`flags.shown_by`): a ship of the
+        # line or a frigate is a King's ship and carries no cargo to answer "in ballast" for
+        from freesail.world.brains import role_of_vessel
+
+        role = role_of_vessel(vessel, getattr(brain, "intent", None))
     if not role:
         role = "merchant"
     from freesail.world.signals import colours_of

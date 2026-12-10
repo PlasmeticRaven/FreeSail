@@ -68,6 +68,7 @@ from freesail.ship.parts import (
     lower_yards,
     sync_catharpins,
 )
+from freesail.ship.stub import NoReadingOfTheWind
 
 BRACE_STEP = units.deg_to_rad(5.0)  # one haul or ease on a brace
 HOIST_STEP = 0.1  # one haul or ease on a halyard or any other line
@@ -253,6 +254,30 @@ def unsaid(runner: Any, text: str) -> str:
     return "" if getattr(runner, "__dict__", {}).get(WAIT_SAID) else text
 
 
+def braces_only_wait(ship: Ship, started: list[dict[str, Any]]) -> str:
+    """Why none of the braces an order started is yet manned, in words for the order's own line,
+    or "" where the hands are at any of them (package 133, carried fault 27: `trim sails` given
+    to a small watch setting plain sail was answered "Braced eight yards to the wind, ..." and
+    the yards stood square fifty minutes; the lead's ruling of 2026-12-04: the line at the order
+    says what was done, or that it waits and behind what, and "Braced" is said when they are
+    braced, which the braces' own line does when the last is done). The reason is the runner's
+    own, as it says a wait for hands ("the watch is setting the foresail")."""
+    runner = ship.extra.get("evolutions")
+    yards = {x["subject"] for x in started if x.get("evolution") == "brace"}
+    braces = [
+        i
+        for i in getattr(runner, "instances", None) or ()
+        if i.evo.id == "brace" and i.subject_id in yards
+    ]
+    if not braces or any(not i.waiting for i in braces):
+        return ""
+    for inst in braces:
+        line = str(getattr(inst, "wait_line", "") or "")
+        if line.startswith("Not hands enough on deck") and "; " in line:
+            return "the braces wait for hands: " + line.split("; ", 1)[1].rstrip(".")
+    return "the braces wait their turn, behind work the hands are still at"
+
+
 def runner_of(ship: Ship) -> Any:
     """The evolution runner (package 7), or a sentence if none is fitted."""
     runner = ship.extra.get("evolutions")
@@ -387,6 +412,16 @@ def _sail_evolution(
             _sail_hint(ship, part),
         )
 
+    if verb == "set" and len(sails) > 1:
+        # a fore-and-after from rest who must pay off for the course steered: her head sails
+        # first, her after sail last and held till she has paid off (`scripts.
+        # sail_order_to_pay_off`, the runner holding it; package 133, carried fault 29). Empty
+        # sets, and the sails as they were listed, wherever that rule does not hold.
+        heads, after = scripts.sail_order_to_pay_off(ship, [sl.id for sl in sails])
+        if heads or after:
+            sails = sorted(
+                sails, key=lambda sl: 0 if sl.id in heads else 2 if sl.id in after else 1
+            )
     if group is not None and verb in ("reef", "shake out"):
         # a group's reef passes over a sail set flying (package 57): it is never reefed,
         # and `shorten sail` takes it in whole by its own line
@@ -1083,8 +1118,11 @@ def _brace(
     note: str | None = None
     hand_ids = {s["subject"] for s in started}
     _mark_by_hand(ship, hand_ids, bool(by_hand))
+    # none of them manned yet: the line says they are to be braced, and why they wait
+    waits = braces_only_wait(ship, started)
+    done, tail = ("To be braced", f"; {waits}") if waits else ("Braced", "")
     if by_hand:
-        note = f"Braced {hand_words}."
+        note = f"{done} {hand_words}{tail}."
         ship.note("routine", "yard.braced_by_hand", note, data={"subjects": sorted(hand_ids)})
     elif aback:
         backed = errors.join_names(
@@ -1099,19 +1137,20 @@ def _brace(
             if set_names
             else f"nothing set on {'it' if len(started) == 1 else 'them'} to press against the mast"
         )
-        note = f"Laid the {backed} aback, braced up for the {tack} tack; {pressed}."
+        laid = "To be laid" if waits else "Laid"
+        note = f"{laid} the {backed} aback, braced up for the {tack} tack; {pressed}{tail}."
         ship.note(
             "routine", "yard.laid_aback", note, data={"subjects": [s["subject"] for s in started]}
         )
     elif order.modifiers.get("round") and order.modifiers.get("brace_mode") is None:
-        note = f"Braced round for the {tack} tack{', ' + how if how else ''}."
+        note = f"{done} round for the {tack} tack{', ' + how if how else ''}{tail}."
         ship.note("routine", "yard.braced_round", note, data={"tack": tack})
     elif how:
         # sharp up across the masts: the log names the trim (spec 3b §2.2)
-        note = f"Braced up for the {tack} tack, {how}."
+        note = f"{done} up for the {tack} tack, {how}{tail}."
         ship.note("routine", "yard.braced_up", note, data={"tack": tack, "difference": trimmed})
     elif verb == "square":
-        note = f"Squared the {object_name}."
+        note = f"The {object_name} to be squared{tail}." if waits else f"Squared the {object_name}."
         ship.note("routine", "yard.squared", note, data={"object": object_name})
     if note:
         text = f"{note} {text}"
@@ -1260,7 +1299,7 @@ def point_wind(ship: Ship, point: str, sign: float) -> float:
     from a run to the wind abeam, the side is the new course's and not the old run's),
     else the tack she is on (`sign`)."""
     d = ship.dyn
-    true = math.radians(POINT_TRUE_WIND_DEG[point])
+    true = 0.0 if point == THE_COURSE else math.radians(POINT_TRUE_WIND_DEG[point])
     # the true wind from the apparent wind and her way: the apparent wind is the true
     # wind and the wind of her own motion, which blows from ahead at her speed
     ax = d.apparent_wind_speed * math.cos(d.apparent_wind_angle)
@@ -1273,7 +1312,56 @@ def point_wind(ship: Ship, point: str, sign: float) -> float:
         off = units.wrap_pi(math.atan2(ay, ax - way) + d.heading - course)
         if POINT_SIDE_CLEAR < abs(off) < math.pi - POINT_SIDE_CLEAR:
             sign = 1.0 if off > 0.0 else -1.0
+        if point == THE_COURSE:
+            true = abs(off)  # the wind as it will lie on the course the helm steers for
+    elif point == THE_COURSE:
+        return d.apparent_wind_angle  # no course steered, or no wind read: the wind she has
     return sign * math.atan2(tw * math.sin(true), tw * math.cos(true) + way)
+
+
+# The point of sail of `trim_yards_for_the_course`: no named point, but the wind as it will lie
+# on the course the helm is steering for. It is the watch's own, and no word of an order.
+THE_COURSE = "the course steered"
+
+
+def trim_yards_for_the_course(ship: Ship) -> Result:
+    """The yards braced for the wind she will have on the course the helm steers for, at the
+    way she has now: the watch's own work as sail is made getting under way
+    (`scripts.brace_for_the_course`; package 133, carried fault 27). It is `trim the yards` for
+    a point of sail (`trim for the wind abeam`) with the course's own wind for the point's: the
+    same yards,
+    the same braces, the same hands and time, and the line "Braced eight yards for the course
+    steered, the wind to come, 90° on the larboard beam." The sheets are left: a fore-and-aft
+    sail's sheet is drawn to leeward as it is set."""
+    from freesail.orders import grammar
+
+    vocab = load_vocabulary()
+    order = grammar.parse(ship, "trim the yards", vocab)
+    order.modifiers[POINT] = THE_COURSE
+    return _trim(ship, order, vocab)
+
+
+def yards_wanted_for_the_course(ship: Ship) -> dict[str, float]:
+    """Where each mast's lowest working square yard would stand braced for the course the helm
+    steers for (signed radians, + braced up for the starboard tack), by `_trim`'s own
+    arithmetic for a yard: for the watch to judge whether the yards stand for the course
+    already (`scripts.brace_for_the_course`)."""
+    from freesail.physics.sails import SAIL_CLASSES
+
+    d = ship.dyn
+    sign = 1.0 if d.tack == "starboard" else -1.0
+    awa_signed = point_wind(ship, THE_COURSE, sign)
+    side = 1.0 if awa_signed >= 0.0 else -1.0
+    peak = SAIL_CLASSES["square"].peak_alpha
+    chord = min(max(abs(awa_signed) - peak, 0.0), math.pi / 2)
+    out: dict[str, float] = {}
+    for yard in ship.spars.values():
+        if not yard.is_yard or yard.wrecked or yard.sent_down or ship.under_bowsprit(yard):
+            continue
+        if _level_rank(ship, yard) != 0:
+            continue
+        out[yard.id] = side * min(math.pi / 2 - chord, yard.brace_limit)
+    return out
 
 
 def course_steered_for(ship: Ship) -> float | None:
@@ -1348,6 +1436,10 @@ def _trim(
             raise OrderError(HOVE_TO_TRIM_SHEETS_WORDS)
         raise OrderError(HOVE_TO_TRIM_WORDS)
     if d.apparent_wind_speed < 0.5:
+        if d.apparent_wind_angle == 0.0 and d.apparent_wind_speed == 0.0:
+            # the deck has no reading of the wind yet (a game's first tick): the World reads
+            # it and gives the order again; a true calm is refused in the same words
+            raise NoReadingOfTheWind("There is no wind to trim to.")
         raise OrderError("There is no wind to trim to.")
     sign = 1.0 if d.tack == "starboard" else -1.0
     # the wind the sails are trimmed for: the apparent wind she has, or (package 44) the
@@ -1361,6 +1453,8 @@ def _trim(
     failed: list[str] = []
     failed_ids: list[str] = []
     staggered: float | None = None
+    from_sharp_up = False
+    lateen_by_the_wind = False
     too_far: dict[str, str] = {}  # yards refused by the adjacent-yards rule, with the reason
     folded: list[str] = []  # yards whose trim in hand, not yet begun, takes the new angle
     busy: list[str] = []  # yards being braced to the wind now: that trim stands
@@ -1415,6 +1509,14 @@ def _trim(
             if key not in lowest or _level_rank(ship, yard) < _level_rank(ship, lowest[key]):
                 lowest[key] = yard
         on_a_wind = all(wants[y.id] >= y.brace_limit - 1e-9 for y in lowest.values())
+        # her yards stand sharp up as `brace sharp up` or a tack leaves them, every yard at its
+        # limit for this tack (within half a degree), and this trim will brace the upper ones
+        # in: said in its line (package 133, carried fault 37)
+        from_sharp_up = (
+            on_a_wind
+            and len(rig) > len(lowest)
+            and all(abs(sign * y.brace_limit - y.brace_angle) <= units.deg_to_rad(0.5) for y in rig)
+        )
         if on_a_wind:
             # the period's trim (package 37p): each level braced in from the one below,
             # the courses sharpest (Luce 1884, p. 418), then the after yards staggered;
@@ -1570,10 +1672,23 @@ def _trim(
         )
         how = yard_trim.difference_words(staggered)
         to = "to the wind" if point is None else f"for {point}, the wind to come"
+        # none of them manned yet: said so, with why (`braces_only_wait`)
+        waits = braces_only_wait(ship, started)
         parts.append(
-            f"Braced {which} {to}, {units.rad_to_deg(awa):.0f}° "
-            f"{units.wind_bearing_words(awa if sign > 0.0 else -awa)}" + (f", {how}" if how else "")
+            f"{f'{which} to be braced' if waits else f'Braced {which}'} {to}, "
+            f"{units.rad_to_deg(awa):.0f}° "
+            f"{units.wind_bearing_words(awa if sign > 0.0 else -awa)}"
+            + (f", {how}" if how else "")
+            + (f"; {waits}" if waits else "")
         )
+        if from_sharp_up and not lateen_by_the_wind:
+            # the two trims by the wind are two (`trim.UPPER_YARDS_IN_DEG`; Luce 1884, ch. XXIV,
+            # "To Trim Yards", p. 418: the upper yards braced in for a breeze, over the lower in
+            # light airs): a ship left sharp up by `brace sharp up` or by a tack and then given
+            # `trim sails` has her upper yards braced in from it, and in the model is the slower
+            # for it by the wind (a third to half a knot, the brig and the frigate). Nothing of
+            # what she does is changed; the line says what was done.
+            parts.append("the upper yards braced in from sharp up, level by level, as for a breeze")
     if trimmed:
         sheets = "sheet" if len(trimmed) == 1 and named_sheets is not None else "sheets"
         parts.append(f"trimming the {sheets} of {errors.join_names(trimmed, 'and')}")
@@ -2104,9 +2219,9 @@ def _pick_sheets(
     (`scripts.cast_holds`), the one belayed where one only is, the sheet that holds it: the
     weather sheet of a head sail held aback in the cast (the reader's finding on 06b65dd: `ease
     the jib sheet`, the jib held aback in a cast, was refused "The larboard jib sheet is already
-    eased right off", the lee sheet's state and not why). On every other sail, as before: the
-    lee sheet (the lead's nudge 132; the general case is fault 42's). Other lines pass as they
-    are."""
+    eased right off", the lee sheet's state and not why). On every other hull, eased or checked,
+    the sheet that holds the sail by the general rule (`_holding_sheet`; package 133, carried
+    fault 42), and for every other order the lee sheet. Other lines pass as they are."""
     out: list[Line] = []
     pairs: dict[str, list[Line]] = {}
     for ln in lines:
@@ -2131,9 +2246,35 @@ def _pick_sheets(
             if verb in ("ease", "check") and len(belayed) == 1 and scripts.cast_holds(ship, sid):
                 out.append(belayed[0])
                 continue
+            holding = _holding_sheet(ship, sail, pair) if verb in ("ease", "check") else None
+            if holding is not None:
+                out.append(holding)
+                continue
             chosen = yard_trim.working_sheet(ship, sail, None)
             out.append(chosen if chosen is not None else pair[0])
     return out
+
+
+def _holding_sheet(ship: Ship, sail: Sail, pair: list[Line]) -> Line | None:
+    """The sheet that holds a fore-and-aft sail, for `ease` and `check` said without a side
+    (package 133, carried fault 42): the one belayed where one only is, and reading as the sheet
+    at work (`trim.read_sheet`): the weather sheet of a staysail held aback hove to, of a head
+    sail in stays. None where both are belayed or neither (the lee sheet is then the order's, as
+    it was), and on a hull with a whole lateen, whose sheets are picked by her cast's rule
+    alone (`scripts.cast_holds`, above). The slack sheet cannot be eased: "ease the foresail
+    sheet", the cutter hove to with her fore staysail aback on the larboard sheet, was refused
+    "The starboard fore staysail sheet is already eased right off." Hove to, the sheets worked
+    are those in use (Luce 1884, ch. XXXIV, "To heave to": the staysail sheet hauled to
+    windward; Luce 1866, ch. XXVI: she is regulated "by easing off, or hauling aft, the spanker
+    and jib sheets"); that the order said without a side means that sheet is judgement on them.
+    `haul aft` is not of this rule: it hauls the lee sheet and draws the sail."""
+    if scripts.has_whole_lateen(ship):
+        return None
+    belayed = [ln for ln in pair if ln.state is LineState.BELAYED]
+    if len(belayed) != 1:
+        return None
+    working = yard_trim.read_sheet(ship, sail).working
+    return belayed[0] if working is None or working is belayed[0] else None
 
 
 def _one_line(
@@ -2217,6 +2358,13 @@ def _work_sheet(
             line.held_side = weather
         elif sheet_to == "lee":
             line.held_side = lee if yard_trim.keeps_its_side(sail) else None
+        elif hauling and yard_trim.keeps_its_side(sail) and line.held_side == weather:
+            # hauled with no side said, a whole lateen's sheet held to what is now the weather
+            # side is hauled on the lee, as `trim sails` trims it: on the bad hand its cloth is
+            # pressed against its mast, never hauled aback across her deck (the owner's answer
+            # T-sh of 2026-12-05; the owner's run, `haul in the mainsail sheet` in the trim's
+            # place, was "…; aback." and spun). Said "to windward", it is hauled there.
+            line.held_side = lee
         elif not hauling and not yard_trim.keeps_its_side(sail):
             # eased, a whole lateen's sheet keeps the side it is drawn to, as its trim does
             # (package 90, A1d; the lead's nudge 108): cleared, its cloth was read on its yard's

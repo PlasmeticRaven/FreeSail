@@ -838,14 +838,17 @@ def test_truth_7_683_she_tacks_and_wears_her_lateens_shifted_and_over_22_knots_s
 def test_truth_7_684_on_the_bad_hand_her_great_lateen_draws_less_and_shifting_it_mends_it():
     """T-4 (Tar-D §13; Stratico, BISDOSSO; the lug's rule, ruled): by the wind in 15 kn on the
     starboard tack, `tack ship and leave the lateens` tacks her with her lateens left on their
-    masts, on the windward side, the bad hand. Untrimmed, she makes 3.96 kn there at 67.5
+    masts, on the windward side, the bad hand. Untrimmed, she makes 4.09 kn there at 67.5
     degrees off. `shift the mainsail` passes the great lateen round its mast to leeward in 564 s
-    and, fifteen minutes from the order, she makes 4.19 kn: on the bad hand 5.5% less, the
+    and, fifteen minutes from the order, she makes 4.28 kn: on the bad hand 4.4% less, near the
     figure her design's probe gave at the lug's two-thirds. Measured, not asserted: trimmed every
     two minutes on the bad hand (`trim sails`), she is never taken aback, and holds her course at
-    3.57 kn: the trim braces her topsail yard in from 64 degrees to 56, the engine's yard trim,
-    said there and not mended (the lead's nudge 108, item 2; old, before its mend: taken aback
-    four times in fifteen minutes on 2dda766, and across the wind)."""
+    4.14 kn, her topsail yard left at 64 degrees. Measured on the merge of the engine's part (its
+    bad hand's trim, T-sh, and the owner's B-1, her boat starting aboard; with a copy starting
+    her in tow, 4.03 and 4.22 kn). Old: 3.96 and 4.19 kn (5.5% less), and trimmed 3.57 kn,
+    the trim bracing her topsail yard in from 64 degrees to 56 (the lead's nudge 108, item 2;
+    before its mend: taken aback four times in fifteen minutes on 2dda766, and across the
+    wind)."""
     from tests.test_known_truths import knots, make, off_wind, run, settle
 
     w = make(HER, 292.5, 15.0, 5.0, seed=7)
@@ -1189,15 +1192,19 @@ def test_truth_7_687_her_watch_calls_all_hands_for_her_great_sail_where_too_few(
 
 
 def test_one_in_her_towed_boat_hauled_alongside_is_in_the_boat_at_the_side():
-    """The lead's nudge 44, point 1, with her file, the first that tows (A4): a person in a towed
-    boat while she is hauled up alongside is in the boat at the side, as one in a boat hoisting
-    out is (`world/movement.py`, `_in_the_boat_at_the_side`, `dealings.OUT_PHASES`): her
-    captain, going ashore off Groix, may belay her and is on deck again. Old (hoisting out
-    alone): "You are in the boat; you must be aboard and on deck to give an order of the
-    deck." """
+    """The lead's nudge 44, point 1, with her file (A4): a person in a towed boat while she is
+    hauled up alongside is in the boat at the side, as one in a boat hoisting out is
+    (`world/movement.py`, `_in_the_boat_at_the_side`, `dealings.OUT_PHASES`): her captain, going
+    ashore off Groix, may belay her and is on deck again. Old (hoisting out alone): "You are in
+    the boat; you must be aboard and on deck to give an order of the deck." Her boat starts
+    aboard (the owner's B-1), so she is veered astern first, by her watch of six in 549 s; old,
+    her file towed her from the start."""
     from tests.test_ports import GROIX_ROAD, at_anchor_in
 
     w = at_anchor_in(GROIX_ROAD, ship=HER, chart="atlantic-east")
+    assert w.submit("veer the boat astern").kind == "order.accepted"
+    w.run(600)
+    assert w.readings.words("boat") == "the boat towing astern on her painter"
     assert w.submit("go ashore").kind == "order.accepted"
     w.tick()
     captain = w.people.captain
@@ -1210,19 +1217,27 @@ def test_one_in_her_towed_boat_hauled_alongside_is_in_the_boat_at_the_side():
 
 def test_clearing_for_action_gives_no_time_to_her_boat_towing_astern(tmp_path):
     """The lead's nudge 44, point 3 (`evolutions/action_scripts.py`, `_boats_all_astern`): her
-    one boat tows astern, so clearing for action has no boat to secure and the boats' share of
-    her clearing time is none: clear 282 s after the order and at quarters at 387 s, where a
-    copy of her file with the boat on deck is clear at 351 s and at quarters at 456 s, as she
-    was before (old: 351 and 456 s either way). Its line says where the boat is and never that
-    she was got out."""
+    one boat towing astern, clearing for action has no boat to secure and the boats' share of
+    her clearing time is none: a copy of her file that starts her in tow (`towed: true`, which a
+    file may still say, the owner's B-1) is clear 282 s after the order and at quarters at 387 s.
+    Her file as committed starts her aboard (B-1). Started at 4 kn with no sail set, she has
+    lost her way and makes 0.64 kn sternway when her boats' share comes, so clearing leaves her
+    boat on the booms, "the ship making sternway" (the owner's B-8: no hoist out with sternway):
+    clear at 351 s and at quarters at 456 s. Its line says where the boat is and never that she
+    was got out. Moved, old beside new: old, her file towed her (282 and 387 s) and the copy had
+    her on deck ("The boat griped fast on the booms; the ship is clear", 351 and 456 s). Old
+    words of this docstring, mended at the reader's word on 9135d066: "at 4 kn clearing leaves
+    her on the booms, too much way to hoist her out", which is B-4's line, not the one
+    asserted."""
     from tests.test_known_truths import make
 
     doc = (ROOT / HER).read_text(encoding="utf-8")
-    assert doc.count("  towed: true\n") == 1
-    on_deck = tmp_path / "tartane-boat-on-deck.yaml"
-    on_deck.write_text(doc.replace("  towed: true\n", ""), encoding="utf-8")
+    anchor = "  file: data/ships/boat-yawl-16.yaml\n"
+    assert doc.count(anchor) == 1 and "towed:" not in doc
+    towed = tmp_path / "tartane-boat-towed.yaml"
+    towed.write_text(doc.replace(anchor, anchor + "  towed: true\n"), encoding="utf-8")
     said = {}
-    for path in (HER, str(on_deck)):
+    for path in (HER, str(towed)):
         w = make(path, 292.0, 12.0, 4.0, seed=7)
         w.submit("call all hands")
         w.run(120)
@@ -1236,12 +1251,12 @@ def test_clearing_for_action_gives_no_time_to_her_boat_towing_astern(tmp_path):
             and e.kind in ("evolution.step", "ship.cleared")
             and "clear" in e.text.lower()
         ]
-    assert said[HER] == [
+    assert said[str(towed)] == [
         (282, "The boat towing astern on her painter; the ship is c"),
         (387, "Cleared for action and beat to quarters. Quarters: n"),
     ]
-    assert said[str(on_deck)] == [
-        (351, "The boat griped fast on the booms; the ship is clear"),
+    assert said[HER] == [
+        (351, "The boat left griped on the booms, the ship making s"),
         (456, "Cleared for action and beat to quarters. Quarters: n"),
     ]
 

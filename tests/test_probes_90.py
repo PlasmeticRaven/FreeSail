@@ -246,12 +246,14 @@ TILLER_FILES = (
     "topsail-schooner",
 )
 # The tartane's two files (package 90, her builder, on the package's branch at 8a27d9b1): her
-# boat towed (A4), her tiller (A3) and her whole lateens dipping (A1a). Old: no row carried a
-# file of hers; `towed` and `dipping` empty, `helm` the six tiller-steered files of A3.
+# tiller (A3) and her whole lateens dipping (A1a). Old: no row carried a file of hers; `towed` and
+# `dipping` empty, `helm` the six tiller-steered files of A3. Then her boat towed (A4) carried
+# `towed` on both, until the owner's B-1 (2026-12-05) started every ship's boat aboard: her two
+# files dropped it, and the row is empty again.
 TARTANES = frozenset({"tartane", "coastguard-tartane"})
 KEY_CARRIERS: dict[str, frozenset[str]] = {
     "sweeps": frozenset(),  # a ship's own sweeps, or a fit's: step A7, the xebec's
-    "towed": TARTANES,  # a boat towed astern: step A4, the tartane's
+    "towed": frozenset(),  # a boat starting in tow (A4; read once at the start since B-1): none
     "helm": frozenset(TILLER_FILES),  # the hull's helm: step A3, the six, and the tartane's two
     "dipping": TARTANES,  # a whole lateen dipped: the lateen hulls' files, after stage 0L
 }

@@ -16,7 +16,12 @@ dependencies = [
 # The pictures' test (tests/test_pictures.py, package 45) drives the pre-installed Chromium through
 # Playwright and decodes the PNGs with Pillow; it skips cleanly where either is missing. Never
 # `playwright install` on the build machine: the browser is at PLAYWRIGHT_BROWSERS_PATH.
-dev = ["pytest>=8.0", "pytest-xdist>=3.5", "ruff==0.15.8", "freesail[agents]", "playwright>=1.49", "pillow>=10"]
+# pytest-timeout: the cloud's test jobs end a test that runs past an hour (`--timeout`; package
+# 128, step 2), where a test that waits for ever held its worker to the job's six hours.
+# pytest-xdist 3.8 is the first with `--no-loadscope-reorder`, which tests/conftest.py turns on
+# so that each worker runs its dearest tests first (package 128, step 2); an older one runs
+# every test still, by its own order.
+dev = ["pytest>=8.0", "pytest-xdist>=3.8", "pytest-timeout>=2.3", "ruff==0.15.8", "freesail[agents]", "playwright>=1.49", "pillow>=10"]
 # opentelemetry-api is fastapi's own dependency, capped here on 2026-12-04: its 1.46.0, released
 # that day, makes the arguments of `get_logger` after the name keyword-only, and fastapi 0.165.1,
 # then the latest, passes them by position in its telemetry middleware, so every request to the
@@ -49,6 +54,8 @@ addopts = "-q --dist loadgroup"
 markers = [
     "slow: sails a day or replays one, or runs long; left out unless --slow (tests/conftest.py)",
     "pace: measures ticks a second against the build machine's floor; meant to run alone, after the rest, not beside a worker's day (tests/conftest.py; the release workflow runs them so)",
+    "every_hull: runs over every hull in data/ships; a ship's builder runs them all with --slow -m every_hull (tests/conftest.py)",
+    "every_scenario: runs over every scenario in the game's folder (tests/conftest.py)",
 ]
 
 [tool.ruff]

@@ -1,0 +1,78 @@
+The suite 'orders' by kind of run, the trunk's beside the build's (the stays missed, the lines of a ship taken aback or lifting, a heave-to failed, the seconds to her first 'Steady', to 'hove to' and to her last sail set, her way at the end).
+420 runs on both; 92 the same to the line
+== courses: 45 runs, 5 differ in these measures
+   runs with aback: trunk 23, build 21 (lines 41 / 39)
+   runs with lifting: trunk 41, build 39 (lines 87 / 85)
+   median steady: trunk 1174 (45 runs), build 1174 (45 runs)
+   median hove: trunk None (0 runs), build None (0 runs)
+   median lastset: trunk 743 (45 runs), build 743 (45 runs)
+   median way at the end: trunk +4.58, build +5.00; astern at the end: trunk 3, build 1
+== hove-to-sheets: 45 runs, 14 differ in these measures
+   runs with aback: trunk 21, build 21 (lines 31 / 31)
+   runs with lifting: trunk 26, build 26 (lines 46 / 46)
+   runs with hfail: trunk 1, build 1 (lines 1 / 1)
+   median steady: trunk 2016 (35 runs), build 2026 (36 runs)
+   median hove: trunk 1178 (38 runs), build 1184 (38 runs)
+   median lastset: trunk 743 (45 runs), build 743 (45 runs)
+   median way at the end: trunk +4.20, build +4.32; astern at the end: trunk 6, build 3
+== rest-000-steer-060: 45 runs, 45 differ in these measures
+   runs with aback: trunk 25, build 7 (lines 54 / 10)
+   runs with lifting: trunk 39, build 0 (lines 86 / 0)
+   median steady: trunk 422 (13 runs), build 574 (42 runs)
+   median hove: trunk None (0 runs), build None (0 runs)
+   median lastset: trunk 721 (45 runs), build 758 (45 runs)
+   median way at the end: trunk +1.55, build +4.68; astern at the end: trunk 12, build 5
+   WORSE? merchant-brig-8kn-rest-000-steer-060: aback 0->1 missed 0->0 heave-to failed 0->0 way -1.31->0.6
+== rest-045-steer-090: 45 runs, 35 differ in these measures
+   runs with aback: trunk 13, build 4 (lines 23 / 4)
+   runs with lifting: trunk 43, build 24 (lines 61 / 26)
+   median steady: trunk 483 (39 runs), build 445 (45 runs)
+   median hove: trunk None (0 runs), build None (0 runs)
+   median lastset: trunk 732 (45 runs), build 767 (45 runs)
+   median way at the end: trunk +2.42, build +4.59; astern at the end: trunk 7, build 0
+== rest-293-steer-180: 45 runs, 4 differ in these measures
+   runs with aback: trunk 1, build 1 (lines 1 / 1)
+   runs with lifting: trunk 9, build 7 (lines 9 / 7)
+   median steady: trunk 343 (43 runs), build 403 (45 runs)
+   median hove: trunk None (0 runs), build None (0 runs)
+   median lastset: trunk 705 (45 runs), build 705 (45 runs)
+   median way at the end: trunk +5.61, build +5.61; astern at the end: trunk 2, build 0
+== rest-heave-to-early: 45 runs, 16 differ in these measures
+   runs with aback: trunk 19, build 19 (lines 21 / 21)
+   runs with lifting: trunk 22, build 22 (lines 32 / 32)
+   runs with hfail: trunk 1, build 0 (lines 1 / 0)
+   median steady: trunk None (0 runs), build None (0 runs)
+   median hove: trunk 789 (38 runs), build 800 (39 runs)
+   median lastset: trunk 743 (45 runs), build 712 (45 runs)
+   median way at the end: trunk +0.70, build +0.70; astern at the end: trunk 6, build 3
+== sheets-under-way: 45 runs, 4 differ in these measures
+   runs with aback: trunk 28, build 28 (lines 46 / 46)
+   runs with lifting: trunk 28, build 28 (lines 70 / 70)
+   median steady: trunk None (0 runs), build None (0 runs)
+   median hove: trunk None (0 runs), build None (0 runs)
+   median lastset: trunk 743 (45 runs), build 743 (45 runs)
+   median way at the end: trunk +4.91, build +4.91; astern at the end: trunk 4, build 4
+== tack-then-trim: 45 runs, 10 differ in these measures
+   runs with aback: trunk 33, build 31 (lines 48 / 49)
+   runs with lifting: trunk 29, build 29 (lines 53 / 57)
+   runs with missed: trunk 7, build 7 (lines 7 / 7)
+   median steady: trunk 1316 (34 runs), build 1322 (35 runs)
+   median hove: trunk None (0 runs), build None (0 runs)
+   median lastset: trunk 743 (45 runs), build 743 (45 runs)
+   median way at the end: trunk +4.88, build +4.95; astern at the end: trunk 2, build 2
+   WORSE? merchant-brig-15kn-tack-then-trim: aback 2->4 missed 0->0 heave-to failed 0->0 way 0.05->0.91
+   WORSE? merchant-brig-8kn-tack-then-trim: aback 1->2 missed 0->0 heave-to failed 0->0 way 0.18->-0.87
+== wear: 45 runs, 10 differ in these measures
+   runs with aback: trunk 21, build 21 (lines 31 / 31)
+   runs with lifting: trunk 26, build 26 (lines 48 / 48)
+   median steady: trunk 1449 (39 runs), build 1449 (39 runs)
+   median hove: trunk None (0 runs), build None (0 runs)
+   median lastset: trunk 743 (45 runs), build 743 (45 runs)
+   median way at the end: trunk +5.38, build +5.39; astern at the end: trunk 5, build 0
+== lie-a-try: 15 runs, 1 differ in these measures
+   runs with aback: trunk 9, build 9 (lines 16 / 16)
+   runs with lifting: trunk 12, build 12 (lines 24 / 24)
+   median steady: trunk 2064 (4 runs), build 2064 (4 runs)
+   median hove: trunk 1444 (11 runs), build 1444 (11 runs)
+   median lastset: trunk 992 (15 runs), build 992 (15 runs)
+   median way at the end: trunk -0.32, build -0.32; astern at the end: trunk 8, build 8

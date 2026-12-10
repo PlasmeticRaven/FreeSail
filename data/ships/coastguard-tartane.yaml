@@ -633,7 +633,7 @@ ground_tackle:
     cable_in: 5.5
     cable_kn: 46.9
 crew:
-  # Thirty-four (Tar-D §6.3): three a gun for Chapman's eight 4-pounders (Falconer's crew for a small gun, the bilander's rule, D31 (c)) and the trader's ten for the sail, her master (her commander) and a mate as posts. JUDGEMENT: the tartanas' entries give no men; inside the Spanish navy's místicos' 23 to 72 for one to twelve guns (Winfield et al. 2023 pp. 1195-1201; VR-Sp §11), Terrible's 31 to 48 the nearest.
+  # Thirty-four (Tar-D §6.3): three a gun for Chapman's eight 4-pounders (Falconer 1780, QUARTERS, gives four to a 4-pounder in a ship manned to fight both sides at once, a number that 'may be occasionally reduced') and the trader's ten for the sail, her master (her commander) and a mate as posts. JUDGEMENT: the tartanas' entries give no men; inside the Spanish navy's místicos' 23 to 72 for one to twelve guns (Winfield et al. 2023 pp. 1195-1201; VR-Sp §11), Terrible's 31 to 48 the nearest.
   complement: 34
   # Her people's names from the spanish list in data/crew/names.yaml (N1), which reads her as Spain's where a scenario gives no nation (world/nations.py); a scenario names her nation and her people as it will.
   names: spanish
@@ -729,7 +729,7 @@ armament:
       source: Chapman 1768 Pl. LVII No. 16, the reprint's table (eight 4-pounders, four swivels), read
         there; the ports measured on the plate (Pages §5.7)
       guns:
-      # Chapman's eight 4-pounders and four swivels (Chapman 1768 Pl. LVII No. 16, the reprint's table, read there: VesselReferences-2026-10.md §3.1), a French war tartane's, until Winfield's Spanish rows replace them: the tartanas give no guns (Winfield et al. 2023 pp. 1252-1253; VR-Sp §9), the místicos' 4- to 12-pounders the Spanish check (VR-Sp §11). Each in the war tartane's own port (Pages §5.7, measured), numbered from forward, its height the sill's; the 4-pounder of 6 ft, 12½ cwt, the house's (from memory), four men to the pair (Falconer's crew for a 4-pounder).
+      # Chapman's eight 4-pounders and four swivels (Chapman 1768 Pl. LVII No. 16, the reprint's table, read there: VesselReferences-2026-10.md §3.1), a French war tartane's, until Winfield's Spanish rows replace them: the tartanas give no guns (Winfield et al. 2023 pp. 1252-1253; VR-Sp §9), the místicos' 4- to 12-pounders the Spanish check (VR-Sp §11). Each in the war tartane's own port (Pages §5.7, measured), numbered from forward, its height the sill's; for hers an English iron 4-pounder of 6 ft, 12 cwt 1 qr (Adye 1804 p. 155; JUDGEMENT, her own nation's not found), four men to the pair (Falconer 1780, QUARTERS).
       - id: gun.1.starboard
         kind: long
         pounder: 4
@@ -739,7 +739,7 @@ armament:
         x_m: 5.93
         height_m: 1.57
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.1.larboard
         kind: long
@@ -750,7 +750,7 @@ armament:
         x_m: 5.93
         height_m: 1.57
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.2.starboard
         kind: long
@@ -761,7 +761,7 @@ armament:
         x_m: 3.21
         height_m: 1.18
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.2.larboard
         kind: long
@@ -772,7 +772,7 @@ armament:
         x_m: 3.21
         height_m: 1.18
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.3.starboard
         kind: long
@@ -783,7 +783,7 @@ armament:
         x_m: -1.94
         height_m: 1.11
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.3.larboard
         kind: long
@@ -794,7 +794,7 @@ armament:
         x_m: -1.94
         height_m: 1.11
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.4.starboard
         kind: long
@@ -805,7 +805,7 @@ armament:
         x_m: -4.66
         height_m: 1.37
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       - id: gun.4.larboard
         kind: long
@@ -816,7 +816,7 @@ armament:
         x_m: -4.66
         height_m: 1.37
         crew: 4
-        weight_cwt: 12.5
+        weight_cwt: 12.25
         deck: upper
       # Four half-pounder swivels on the rail aft, two a side (Chapman's four; JUDGEMENT on their places, none drawn: Pages §5.7), a man each when a man is spare.
       - id: swivel.1.starboard
@@ -898,7 +898,7 @@ pumps:
   hands: 2
 # The boats (package 35, spec M5 §23): their lengths by Luce 1866's rule ('Boats', 'Rules for Size of Boats for Ships-of-War': the launch 2.6 times the square root of the ship's length, the cutters 0.9 of it), the allowance after Steel 1794 vol. II and Falconer 1780 (BOAT, PINNACE, YAWL), the oars a thwart to three feet, the tons by Luce's weight rule for the boat herself; see tools/gen_ships.py.
 boats:
-# Her one boat, about 4.5 m (Tar-D §11, decision 19; JUDGEMENT on its size), a yawl by the house's kinds, manned as a hull on the 16-ft yawl's file (package 82), a foot longer than hers as the cutter's boat is on it (JUDGEMENT). Towed astern on her painter on passage by her design (the engine's step A4): hauled up alongside and manned, and veered astern again. No order veers her long or hoists her in on passage, as her design has her in a blow (Tar-D §11: listed for the ship and her people's milestone); in tow she drags as the yawl does at her speed, the more the farther past the yawl's own hull speed she is driven.
+# Her one boat, about 4.5 m (Tar-D §11, decision 19; JUDGEMENT on its size), a yawl by the house's kinds, manned as a hull on the 16-ft yawl's file (package 82), a foot longer than hers as the cutter's boat is on it (JUDGEMENT). Towed astern on her painter on passage by her design (the engine's step A4); griped on the booms at the start, as every ship's boat is, veered astern by order ('veer the boat astern') or in clearing for action where her way and the sea allow, hauled up alongside and manned, and hoisted in again ('hoist in the boat'). In tow she drags as the yawl does at her speed, the more the farther past the yawl's own hull speed she is driven.
 - id: boat
   kind: yawl
   name: the boat
@@ -907,4 +907,3 @@ boats:
   crew: 5
   tons: 0.1
   file: data/ships/boat-yawl-16.yaml
-  towed: true

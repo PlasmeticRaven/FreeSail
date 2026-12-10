@@ -1,0 +1,8 @@
+# tests per cloud shard (FREESAIL_SHARD i/6, today's key) and tier | commit da07c6fe505396e6b88ad00ed4afd7ef1635d491 | written 2026-12-04 18:16 UTC | tool run on Linux x86_64, 4 cores, Python 3.11.18
+shard,fast,slow,pace,browser,total
+0,1569,121,3,0,1693
+1,1432,112,2,0,1546
+2,1668,120,3,12,1803
+3,2316,139,4,0,2459
+4,1725,110,3,0,1838
+5,1450,121,1,1,1573

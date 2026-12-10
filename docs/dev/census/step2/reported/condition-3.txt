@@ -1,0 +1,4 @@
+three files fast: exit=0 wall=271s xdist groups: 6 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 399
+three files slow: exit=0 wall=1315s xdist groups: 6 whole on one worker, 0 split; ids given their group's suffix by tests/conftest.py: 399
+test_api_door.py: exit=0 wall=26s ...................                                                      [100%]
+commit eae3fd1
