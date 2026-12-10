@@ -252,10 +252,14 @@ TILLER_FILES = (
 # files dropped it, and the row is empty again.
 TARTANES = frozenset({"tartane", "coastguard-tartane"})
 KEY_CARRIERS: dict[str, frozenset[str]] = {
-    "sweeps": frozenset(),  # a ship's own sweeps, or a fit's: step A7, the xebec's
+    # a ship's own sweeps, or a fit's: step A7's, carried by the King's xebec's file and her five
+    # fits (package 90, her builder; old: none)
+    "sweeps": frozenset({"xebec"}),
     "towed": frozenset(),  # a boat starting in tow (A4; read once at the start since B-1): none
     "helm": frozenset(TILLER_FILES),  # the hull's helm: step A3, the six, and the tartane's two
-    "dipping": TARTANES,  # a whole lateen dipped: the lateen hulls' files, after stage 0L
+    # a whole lateen dipped: the lateen hulls' files, after stage 0L (the xebec's two with the
+    # tartane's, package 90, her builder; old: the tartane's)
+    "dipping": TARTANES | {"xebec", "merchant-xebec"},
 }
 
 
@@ -505,8 +509,9 @@ def _module(path: Path):
 # (tests/test_profile.py's `MODULE_FILES` holds what it writes): the tartane's, writing
 # `tartane.yaml` and `coastguard-tartane.yaml`, the Diana's and the Concepción's (package 90,
 # each by her builder). Old: none, the five stubs; then the Diana's alone; the Concepción's with
-# hers (`FILLED`) and the tartane's apart (`BUILT_MODULES`, the package's branch at a9e75eef)
-FILLED = ("tartane", "diana", "concepcion")
+# hers (`FILLED`) and the tartane's apart (`BUILT_MODULES`, the package's branch at a9e75eef);
+# the xebec's, writing `xebec.yaml` and `merchant-xebec.yaml`, by her builder
+FILLED = ("tartane", "diana", "concepcion", "xebec")
 
 
 def test_the_five_modules_follow_the_four_and_each_stub_writes_nothing(tmp_path):

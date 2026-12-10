@@ -132,6 +132,9 @@ COMMITTED_YARD_LEVELS: dict[str, dict[str, int]] = {
         "main.topgallant.yard": 2,
     },
     "lugger": {},
+    # the xebec's two (package 90, her builder): three lateen yards and no braced yard, as the
+    # lugger's. Old: no rows, before her files
+    "merchant-xebec": {},
     "merchant-brig": {
         "fore.yard": 0,
         "fore.topsail.yard": 1,
@@ -192,6 +195,7 @@ COMMITTED_YARD_LEVELS: dict[str, dict[str, int]] = {
     },
     "smack": {"square_sail.yard": 0, "topsail.yard": 1},
     "tartane": {"main.topsail.yard": 1, "main.treou.yard": 0},  # the tartane's (package 90)
+    "xebec": {},  # the King's xebec's (package 90, her builder), as the merchant's
     "topsail-schooner": {"fore.topsail.yard": 1, "fore.topgallant.yard": 2},
     # package 90, the Concepción's: the 74's fourteen yards at the 74's levels, her rig the 74's
     # x 1.15 (read off her file with `ship.yard_level` at her landing; old: no row)
@@ -698,8 +702,9 @@ def test_her_treou_and_her_great_lateen_stand_apart_on_her_files_and_no_other_sa
     ships = [(p.stem, load_ship(p)) for p in SHIP_FILES]
     ships += [(d.__name__, load_ship(write_ship(d(), tmp_path, d.__name__))) for d in probes]
     # old: 23; 24 since the Concepción's file (package 90), none of whose sails stands apart; 26
-    # with the tartane's two files
-    assert len(ships) == 26
+    # with the tartane's two files; 28 with the xebec's two (package 90, her builder), none of
+    # whose sails stands apart
+    assert len(ships) == 28
     got: dict[str, dict[str, list[str]]] = {}
     for name, s in ships:
         for sl in s.sails.values():

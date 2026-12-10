@@ -1,0 +1,485 @@
+"""Package 90, the xebec: her two files, `data/ships/xebec.yaml` (the King's, *Liebre*'s hull at
+her class's size) and `data/ships/merchant-xebec.yaml` (the trader on the same hull), written by
+`tools/ships/xebec.py` (docs/design/Design-Ship-Xebec.md, Xeb-D; her measuring notes,
+docs/design/ships-design/pages-liebre.md and pages-zaz4270.md; docs/design/Plan-Package90.md
+§7.1, §8.0, §8.3).
+
+Her truths (Xeb-D §15's X1 to X9) are written here under their letters where they hold on the tree
+as it stands, each a state: X1, her particulars against their sources; X2, a point nearer the wind
+than the brig, read on the polar; X4, her tack and wear with her three lateens changed, her times
+in bands; X8, her rank once made out; X9's part that is hers, her two files the only new ones. The
+others wait, in her design's §15 and her report (docs/design/Report-Package90-Xebec.md): X3
+(before the wind) and X6 (the gale's small lateens) on A8, X5 (her sweeps) on A7, X7 (her labour)
+in part, and X8's distances on the lookout's words.
+"""
+
+from __future__ import annotations
+
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from freesail.ship.loader import load_ship, load_spec
+from freesail.world import captains
+from freesail.world import ships as S
+from freesail.world.ships import polar_of
+
+ROOT = Path(__file__).resolve().parents[1]
+HER = "data/ships/xebec.yaml"
+TRADER = "data/ships/merchant-xebec.yaml"
+BRIG = "data/ships/brig.yaml"
+CODO = 0.574685  # the codo de ribera, metres (Winfield pp. 41-46)
+LENGTH, BREADTH = 33.32, 8.34  # her eslora and manga (Winfield pp. 1141-1158)
+CAMELEON_L, CAMELEON_B = 118.0, 30.0  # Forfait 1788 Table IV, column 1, pieds
+KINGS_FITS = (
+    "cazador 1759",
+    "regulation 1752",
+    "regulation 1752, of 18",
+    "africa 1799",
+    "privateer",
+)
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    """Her module run as the generator runs it (`gen_ships` the running script), into a scratch
+    folder: her files and her report."""
+    out = tmp_path_factory.mktemp("xebec")
+    probe = (
+        "import sys\n"
+        "sys.path.insert(0, 'tools')\n"
+        "import gen_ships\n"
+        "from ships import xebec\n"
+        "xebec.build(sys.argv[1])\n"
+    )
+    run = subprocess.run(
+        [sys.executable, "-c", probe, str(out)],
+        check=True,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    return out, run.stderr
+
+
+def _report(stderr, words):
+    """The report's lines that hold `words`; words that begin with one of her files' stems and a
+    colon begin the line, for "xebec:" is inside "merchant-xebec:"."""
+    if words.split(":", 1)[0] in ("xebec", "merchant-xebec"):
+        return [line for line in stderr.splitlines() if line.startswith(words)]
+    return [line for line in stderr.splitlines() if words in line]
+
+
+def _by_length(pieds):
+    return pieds / CAMELEON_L * LENGTH
+
+
+def _by_breadth(pieds):
+    return pieds / CAMELEON_B * BREADTH
+
+
+# ---------------------------------------------------------------------------
+# Her two files: the generator's report, the hull, the rig, her company, her guns, her rows
+# ---------------------------------------------------------------------------
+
+
+def test_her_module_writes_her_two_files_byte_for_byte_as_committed(built):
+    out, _ = built
+    assert sorted(p.name for p in out.iterdir()) == ["merchant-xebec.yaml", "xebec.yaml"]
+    for name in ("xebec.yaml", "merchant-xebec.yaml"):
+        assert (out / name).read_bytes() == (ROOT / "data" / "ships" / name).read_bytes(), name
+
+
+@pytest.mark.parametrize(("path", "fits"), [(HER, KINGS_FITS), (TRADER, ("armed merchant",))])
+def test_her_files_load_with_no_warning_every_part_rated_at_every_fit(path, fits):
+    spec = load_spec(path)
+    assert spec.warnings == []
+    assert all(sp.rating_kn > 0.0 for sp in spec.spars)
+    for fit in (None, *fits):
+        ship = load_ship(path, fit)
+        assert all(ln.rating_kn > 0.0 for ln in ship.lines.values()), fit
+    p = polar_of(path)
+    assert all(v >= 0.0 for row in p.speeds_kn for v in row)
+
+
+@pytest.mark.parametrize("path", [HER, TRADER])
+def test_her_hull_is_liebres_at_her_size_her_ends_minorcas(path, built):
+    """Xeb-D §2, §3 (the owner's X-4 and X-5): *Liebre*'s plan at her class's size, 33.32 by
+    8.34 m, measured at 8.127 cm a pixel; her waterline 33.2 m, her draught 3.10 m, her deck at
+    side 0.64 m above the water amidships; her displacement 360 t filed (JUDGEMENT) inside the
+    block's band of 351 to 376 t; her ends *Minorca*'s sections scaled to her depth and breadth,
+    and her main breadth's line drawn, so that her drawn body is +14% of the filed and her ports'
+    sides lie on the half-breadth within a centimetre (old, before the ends: 510 t, +42%, and the
+    ports 0.27 to 0.61 m inside); her lateral plane's centre half a metre abaft the middle (the
+    helm's measure, docs/dev/TuningNotes.md, her section)."""
+    hull = load_spec(path).hull
+    assert (hull.length_waterline_m, hull.draught_m, hull.lateral_area_m2) == (33.2, 3.1, 96.8)
+    assert (hull.deck_height_m, hull.gm_m, hull.beam_m) == (0.64, 1.0, BREADTH)
+    assert hull.displacement_kg == 360000.0
+    assert hull.clr_x_m == -0.5
+    _, stderr = built
+    stem = Path(path).stem
+    drawn = _report(stderr, f"{stem}: the hull as drawn (freesail/ship/form.py): drawn displ")
+    assert drawn == [
+        f"{stem}: the hull as drawn (freesail/ship/form.py): drawn displacement 411 t against "
+        "the filed 360 t (+14%)."
+    ]
+    ports = _report(stderr, f"{stem}: the hull as drawn (freesail/ship/form.py): the upper deck")
+    gaps = [float(v) for v in ports[0].split("half-breadth by ")[1].rstrip(" m.").split(", ")]
+    assert len(gaps) == 9 and all(abs(v) <= 0.01 for v in gaps)
+    assert _report(stderr, f"{stem}: her displacement 360 t filed (JUDGEMENT), against 351 to 376")
+
+
+def test_her_profile_is_liebres_with_nine_ports_a_side_and_minorcas_ends():
+    """Xeb-D §3.4, §7 (the owner's X-7, 'nine gunports + sweeps'): her lines *Liebre*'s, rung S†
+    (stand-in) where measured and J (judged) where read; nine ports a side spread evenly over
+    *Liebre*'s drawn run, 2.35 m apart, their sills about a metre and a half above the water; her
+    ends' sections *Minorca*'s (stand-in), her main breadth's line judged; a raked stern and a knee
+    head."""
+    prof = load_spec(HER).hull.profile
+    assert prof.keel_m == ((-15.19, -3.1), (13.18, -3.1))
+    assert prof.stem_m[-1] == (16.27, 3.85) and prof.stern_m[-1] == (-19.28, 5.03)
+    ports = dict(prof.ports_m)["upper"]
+    xs = [x for x, _, _ in ports]
+    assert len(ports) == 9 and (xs[0], xs[-1]) == (-8.88, 9.89)
+    assert all(abs((b - a) - 2.35) <= 0.011 for a, b in zip(xs, xs[1:], strict=False))
+    assert all(1.5 <= sill <= 2.0 for _, sill, _ in ports)
+    assert dict(prof.port_size_m)["upper"] == (0.61, 0.59)
+    marks = dict(prof.marks)
+    assert marks["rail_m"] == marks["sections_m"] == marks["ports_m"] == "stand-in"
+    assert marks["breadth_line_m"] == marks["breadth_m"] == "judged"
+    assert {x for x, _, _ in prof.sections_m} == {-13.22, -9.56, -5.87, 7.41, 10.35, 13.29}
+    assert prof.form.stern.type == "raked" and prof.form.head == "knee"
+    assert load_spec(TRADER).hull.profile == prof  # the same hull
+
+
+def test_truth_x1_her_particulars_hold_their_sources(built):
+    """X1 (Xeb-D §15): her particulars hold their sources, each in its unit, converted once. Her
+    eslora 58 codos de ribera and her manga 14½ (Winfield pp. 1141-1158, the codo 0.574685 m,
+    pp. 41-46), within 2 cm (the book's metres rounded: 58 codos are 33.332 m against its 33.32);
+    her straight keel 49 codos. Her masts and yards Forfait 1788's Caméléon (Table IV, column 1)
+    taken to her length and breadth: the masts by the breadth, the yards and the places by the
+    length; the rakes Table IV's lignes a pied."""
+    assert abs(58 * CODO - LENGTH) <= 0.02 and abs(14.5 * CODO - BREADTH) <= 0.02
+    assert abs(49 * CODO - 28.17) <= 0.02
+    spars = {s.id: s for s in load_spec(HER).spars}
+    for sid, pieds in (
+        ("fore.lateen_yard", 108),
+        ("main.lateen_yard", 120),
+        ("mizzen.lateen_yard", 55),
+    ):
+        assert spars[sid].length_m == round(_by_length(pieds), 2), sid
+    assert spars["fore.mast"].rake_deg == round(math.degrees(math.atan(-18 / 144)), 2) == -7.13
+    assert spars["main.mast"].rake_deg == round(math.degrees(math.atan(16 / 144)), 2) == 6.34
+    assert spars["mizzen.mast"].rake_deg == 6.34
+    _, stderr = built
+    for name, pieds in (("fore", 69), ("main", 76), ("mizzen", 40)):
+        line = _report(stderr, f"xebec: the {name} mast at x ")[0]
+        assert f", {_by_breadth(pieds):.2f} m: heel" in line, line
+
+
+def test_her_masts_stand_at_forfaits_places_from_the_middle_of_her_eslora(built):
+    """The owner's X-2b: her masts at Forfait's places, the main at the middle and the fore and
+    the mizen 48 pieds of the Caméléon's 118 before and abaft, on her length. The middle is her
+    eslora's, E's, 0.45 m abaft *Liebre*'s drawn main at x -0.43 (JUDGEMENT on the reading:
+    Forfait's ratios are on the length his places are from). So each stands within 0.02 of her
+    length of *Liebre*'s drawn mast (13.76, 0.02, -14.33); the design's places from C's middle
+    failed that check at the mizen by 0.023 (her report)."""
+    _, stderr = built
+    place = _by_length(48)
+    drawn = {"fore": 13.76, "main": 0.02, "mizzen": -14.33}
+    for name, x in (("fore", -0.43 + place), ("main", -0.43), ("mizzen", -0.43 - place)):
+        line = _report(stderr, f"xebec: the {name} mast at x {x:.2f} on the deck")
+        assert line, name
+        assert abs(x - drawn[name]) <= 0.02 * LENGTH, name
+
+
+def test_her_lateens_are_cut_whole_and_her_plain_sail_is_forfaits(built):
+    """Xeb-D §4.2 (Forfait p. 121; Lescallier p. 378): three whole lateens, each yard slung a third
+    from its car on its mast's raked line and peaked 45.5 degrees so that the fore's car stands
+    over the beak's tip; dipping (changed round the mast); the clews put 0.725 of the way to the
+    next mast aft to meet Forfait's sail, 2.093 of her length times her breadth, 581.5 m². The
+    split comes out 265, 255 and 62 m² by the squares of the yards, the fore's the larger, against
+    the design's 233, 288 and 60 (reported, not tuned to). Three small lateens, 0.62 of the large
+    each, cut about the same throat, wait unbent in the sail room for a blow."""
+    sails = {s.id: s for s in load_spec(HER).sails}
+    for name in ("fore", "main", "mizzen"):
+        large, small = sails[f"{name}.lateen"], sails[f"{name}.small_lateen"]
+        assert large.cls == small.cls == "lateen" and large.dipping and small.dipping
+        assert not large.cut_at_mast and large.bent and not small.bent
+        assert small.in_place_of == f"{name}.lateen"
+    assert [sails[f"{n}.lateen"].area_m2 for n in ("fore", "main", "mizzen")] == [265, 255, 62]
+    assert [sails[f"{n}.small_lateen"].area_m2 for n in ("fore", "main", "mizzen")] == [
+        163,
+        157,
+        38,
+    ]
+    _, stderr = built
+    assert _report(stderr, "xebec: the yards peaked 45.5 degrees, the fore's car over the beak's")
+    assert _report(stderr, "tip at x 21.92; the clews 0.725 of the way aft.")
+    assert _report(stderr, "xebec: her plain sail 581.5 m² against Forfait's 581.5 m² (2.093")
+    assert len(_report(stderr, "xebec: the small ")) == 3
+    assert all("0.62 of its large one" in s for s in _report(stderr, "xebec: the small "))
+    assert round(2.093 * LENGTH * BREADTH, 1) == 581.6  # the table's ratio rounded: 7408/(118x30)
+    assert round(7408 / (CAMELEON_L * CAMELEON_B) * LENGTH * BREADTH, 1) == 581.5
+
+
+def test_her_groups_name_no_courses_and_her_small_lateens_are_her_storm_canvas():
+    """Xeb-D §4.2: plain sail, all sail and the fore-and-aft sails her three lateens, fore, main,
+    mizen; her storm canvas the three small lateens; no "courses" (a lateen is no course) and no
+    "lateens" group (the standing book has no such family: the tartane's precedent). The aliases
+    a captain says: the foresail, the mainsail, the mizen, the small ones, the yards and the
+    boomkin."""
+    for path in (HER, TRADER):
+        ship = load_ship(path)
+        g = ship.groups
+        three = ["fore.lateen", "main.lateen", "mizzen.lateen"]
+        assert g["plain sail"] == g["all sail"] == g["fore-and-aft sails"] == three
+        assert g["storm canvas"] == [f"{n}.small_lateen" for n in ("fore", "main", "mizzen")]
+        assert "courses" not in g and "lateens" not in g
+        a = ship.aliases
+        assert (a["foresail"], a["mainsail"], a["mizen"]) == tuple(three)
+        assert a["small mainsail"] == "main.small_lateen" and a["boomkin"] == "bowsprit"
+
+
+def test_her_companies_113_and_18_both_spanish():
+    """Xeb-D §8.1 (Xeb §6): the King's 113, *África*'s 75 seamen and 38 soldiers (James 1837 vol.
+    II p. 365); the trader's 18 (JUDGEMENT), her master and mate heading the watches (ruling 11).
+    Both names from the spanish list."""
+    kings, trader = load_spec(HER).crew, load_spec(TRADER).crew
+    assert (kings.complement, trader.complement) == (113, 18)
+    assert (kings.names, trader.names) == ("spanish", "spanish")
+    assert kings.stations["marines"] == 38 and trader.stations["marines"] == 0
+    assert [p.post for p in trader.posts] == ["master", "mate"]
+    assert sum(kings.stations.values()) + len(kings.posts) == 113
+    assert sum(trader.stations.values()) + len(trader.posts) == 18
+
+
+@pytest.mark.parametrize(
+    ("fit", "pounder", "ports", "swivels"),
+    [
+        ("cazador 1759", 8.0, range(1, 10), 14),
+        ("regulation 1752", 4.0, range(2, 9), 20),
+        ("regulation 1752, of 18", 6.0, range(1, 10), 30),
+        ("africa 1799", 4.0, range(2, 9), 4),
+        ("privateer", 4.0, (4, 6), 6),
+    ],
+)
+def test_her_guns_stand_in_her_ports_at_their_sills(fit, pounder, ports, swivels):
+    """Xeb-D §7 (the owner's X-6, 'Cazador, 18 eight-pounders'): each fit's long guns one a side in
+    each port it names, counted from aft, at the port's sill; the pedreros filed as the house's
+    half-pounder swivels on the rail (JUDGEMENT); the King's default fit the Cazador's of 1759."""
+    arm = load_spec(HER).armament
+    assert arm.default == "cazador 1759"
+    sills = dict(load_spec(HER).hull.profile.ports_m)["upper"]
+    at = {round(x, 2): z for x, z, _ in sills}
+    guns = arm.fits[fit].guns
+    longs = [g for g in guns if g.kind == "long"]
+    assert {g.pounder for g in longs} == {pounder}
+    assert sorted({g.x_m for g in longs}) == sorted(sills[i - 1][0] for i in ports)
+    assert len(longs) == 2 * len(ports)
+    assert all(at[g.x_m] == g.height_m for g in longs)
+    small = [g for g in guns if g.kind == "swivel"]
+    assert len(small) == swivels and {g.pounder for g in small} == {0.5}
+
+
+def test_the_trader_is_unarmed_her_armed_fit_two_fours_and_the_viewer_draws_every_gun():
+    """Xeb-D §7.1, §9.1: the trader unarmed by default, her 'armed merchant' fit a 4-pounder a side
+    in her middle port and four swivels; every fit of both files drawn by the viewer's one rule
+    (`tools/check_viewer_guns.py` clean)."""
+    arm = load_spec(TRADER).armament
+    assert arm.default == "unarmed"
+    guns = arm.fits["armed merchant"].guns
+    assert sorted((g.kind, g.pounder, g.x_m) for g in guns if g.kind == "long") == [
+        ("long", 4.0, 0.51),
+        ("long", 4.0, 0.51),
+    ]
+    assert len([g for g in guns if g.kind == "swivel"]) == 4
+    run = subprocess.run(
+        [sys.executable, "tools/check_viewer_guns.py", HER, TRADER],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert run.returncode == 0 and run.stdout.strip().endswith("clean"), run.stdout
+
+
+def test_her_sweeps_are_filed_sixteen_with_the_kings_fits_none_with_the_traders():
+    """Xeb-D §6 (the owner's X-7; Forfait p. 126): sixteen sweeps, three men to each, filed in the
+    King's file's `sweeps` and carried with every one of its fits; the trader's fit carries none.
+    Read by nothing until A7 (`out sweeps`, held: her report)."""
+    sw = load_spec(HER).sweeps
+    figures = (sw.number, sw.men_each, sw.thrust_n, sw.power_w, sw.tiring_h)
+    assert figures == (16, 3, 50.0, 60.0, 3.0)
+    assert {f.sweeps for f in load_spec(HER).armament.fits.values()} == {16}
+    assert load_spec(TRADER).sweeps is None
+    assert load_spec(TRADER).armament.fits["armed merchant"].sweeps is None
+
+
+def test_truth_x8_her_descriptions_rows_and_words_rank_her_two():
+    """X8's rank (Xeb-D §9, §10): 'a xebec' of war, nine ports a side, the King's and a cruiser;
+    the privateer 'pierced for guns, full of men'; the merchant 'deep laden', unarmed; each ranked
+    2 by every reading; her words, the English 'chebec' and 'zebec' and the Spanish 'jabeque'.
+    Her distances (made out at 4 miles) wait on the lookout's words (her report: held)."""
+    for key, path, fit, roles in (
+        ("xebec", HER, "cazador 1759", ["kings-ship", "cruiser", "commodore"]),
+        ("privateer xebec", HER, "privateer", ["privateer"]),
+        ("merchant xebec", TRADER, "unarmed", ["merchant"]),
+    ):
+        d = S.description(key)
+        assert (d["file"], d["rig"], d["fit"], d["roles"]) == (path, "a xebec", fit, roles)
+        readings = [
+            captains.SIZE_RANK.get(key),
+            captains.size_rank_of(key),
+            captains.size_of_words(d["rig"]),
+            captains.size_of_words(d["what"]),
+            captains.size_rank_of(d["what"]),
+            captains.size_of_file(d["file"]),
+        ]
+        assert readings == [2] * 6, key
+    for words, key in (
+        ("a chebec", "xebec"),
+        ("zebec", "xebec"),
+        ("a jabeque", "xebec"),
+        ("a privateer xebec", "privateer xebec"),
+        ("a merchant xebec", "merchant xebec"),
+    ):
+        assert S.description_key(words) == key
+
+
+# ---------------------------------------------------------------------------
+# Her truths that hold on the tree as it stands: X2, X4; her heave-to refused
+# ---------------------------------------------------------------------------
+
+
+def test_truth_x2_her_polar_lies_nearer_the_wind_than_the_brigs():
+    """X2 (Lescallier p. 380; Steel 1794 I p. 237), read on the polar (spec M5 §25) in 15 knots,
+    her closest angle with a knot of way 40 degrees against the brig's 50, the polar's whole step.
+    Measured, not asserted (her report: the tests' pointing sweep, two degrees a step holding
+    three knots, seed 7): 42.0 degrees against the brig's 55.9, 13.9 nearer. Her best speed is
+    under the brig's, 6.76 knots against 7.92 at 100 degrees."""
+    hers, brig = polar_of(HER), polar_of(BRIG)
+    assert (hers.closest_deg, brig.closest_deg) == (40.0, 50.0)
+    i = hers.winds_kn.index(15.0)
+    assert max(hers.speeds_kn[i]) < max(brig.speeds_kn[i])
+
+
+TACK_AND_WEAR_S = {
+    (HER, "tack ship"): 442,
+    (HER, "wear ship"): 457,
+    (HER, "put her about"): 538,
+    (TRADER, "tack ship"): 959,
+    (TRADER, "wear ship and leave the lateens"): 270,
+    (TRADER, "tack ship and leave the lateens"): 346,
+}
+
+
+@pytest.mark.parametrize(
+    "path, order, wind_kn, done",
+    [(HER, "tack ship", 15.0, "ship.tacked"), (HER, "wear ship", 15.0, "ship.wore"),
+     (HER, "put her about", 25.0, "ship.wore"), (TRADER, "tack ship", 15.0, "ship.tacked"),
+     (TRADER, "wear ship and leave the lateens", 15.0, "ship.wore"),
+     (TRADER, "tack ship and leave the lateens", 15.0, "ship.tacked")],
+    ids=["tack", "wear", "put-her-about-in-25", "trader-tack", "trader-wear-leaving-them",
+         "trader-tack-leaving-them"],
+)  # fmt: skip
+def test_truth_x4_she_tacks_and_wears_her_lateens_changed_and_over_22_knots_she_wears(
+    path, order, wind_kn, done
+):
+    """X4 (the owner's answer to question 3; Lescallier p. 378; Steel I p. 237): by the wind on
+    the starboard tack under plain sail, seed 7, `tack ship` tacks her and `wear ship` wears her,
+    each of her three lateens changed round its mast to the new lee side; `put her about` over
+    22 knots wears her. Her times pinned in bands, a sixth either way about the measure
+    (`TACK_AND_WEAR_S`; the tartane's form): the King's, her three yards changed together by
+    three parties, tacks in 442 s, wears in 457 and puts about by wearing in 538 in 25 knots; the
+    trader, her eighteen changing them one at a time, main, fore, mizen, tacks in 959 s, and with
+    her lateens left on the bad hand wears in 270 and tacks in 346. Her trader's `wear ship` with
+    them changed is given up at the wear's 900 s (the next test, and the question in her
+    report)."""
+    from tests.test_known_truths import make, settle
+
+    w = make(path, 292.5, wind_kn, 5.0, seed=7)
+    settle(w, ["call all hands", "set plain sail", "trim sails"], sail_wait=1800, ticks=600)
+    start = w.clock.tick
+    w.submit(order)
+    w.run(1000)
+    ends = [e for e in w.log if e.tick >= start and e.kind in ("ship.tacked", "ship.wore")]
+    assert [e.kind for e in ends] == [done]
+    measured = TACK_AND_WEAR_S[(path, order)]
+    assert abs((ends[0].tick - start) - measured) <= measured / 6, ends[0].tick - start
+    assert not [e for e in w.log if e.tick >= start and e.kind == "evolution.failed"]
+    assert w.ship.dyn.tack == "larboard"
+    if "leave" not in order:
+        sides = {w.ship.sails[f"{n}.lateen"].lug_side for n in ("fore", "main", "mizzen")}
+        assert sides == {"starboard"}  # to leeward of their masts, the new lee
+
+
+def test_the_traders_wear_with_her_lateens_changed_is_given_up_at_the_wears_900_s():
+    """A state, the question in her report (2026-12-10): the trader's eighteen change her three
+    yards one at a time in the wear as in the tack (`LateenChange`: one able hand to 2½ m of yard,
+    at least four), main, fore, then the mizen, which is begun at about 786 s; the wear's
+    `wear_timeout_s` of 900 (data/evolutions/wear.yaml) gives it up first, in the words of an
+    all-lateen hull with no way. Her design reckoned the three in turn at 695 s; her tack, which
+    has no such limit, takes 959. With her lateens left she wears in 270 s (the test before)."""
+    from tests.test_known_truths import make, settle
+
+    w = make(TRADER, 292.5, 15.0, 5.0, seed=7)
+    settle(w, ["call all hands", "set plain sail", "trim sails"], sail_wait=1800, ticks=600)
+    start = w.clock.tick
+    w.submit("wear ship")
+    w.run(1000)
+    failed = [(e.tick - start, e.text) for e in w.log if e.kind == "evolution.failed"]
+    failed = [(t, text) for t, text in failed if t >= 0]
+    assert len(failed) == 1 and abs(failed[0][0] - 901) <= 2, failed
+    assert failed[0][1].startswith("Could not wear: she would not come round")
+    assert not [e for e in w.log if e.tick >= start and e.kind == "ship.wore"]
+
+
+def test_her_mizen_is_hauled_aft_in_stays_and_eased_as_her_head_crosses_the_wind():
+    """A1b (Xeb-D §5; JUDGEMENT on the act, the spanker's 'ease off' carried to her mizen), a
+    state and a question in her report (2026-12-10): by the wind under plain sail her mizen is
+    trimmed at about 22 degrees; at "helm's a-lee" it is hauled aft, to 8; as her head crosses the
+    wind, with no head sail set, it is eased right off on the new lee, to 85, and one second later
+    drawn again full and by, to 24.3, by the tack's own trim when its yard swing ends: she has no
+    head yards to swing, so it ends at once (`TackScript`, "let_go_and_haul"). So it is eased for
+    a second, not as she pays off. She comes out full and by all the same, 67.5 degrees off at
+    600 s."""
+    from tests.test_known_truths import make, off_wind, settle
+
+    w = make(HER, 292.5, 15.0, 5.0, seed=7)
+    settle(w, ["call all hands", "set plain sail", "trim sails"], sail_wait=1800, ticks=600)
+    mizen = w.ship.sails["mizzen.lateen"]
+    before = math.degrees(mizen.sheet_angle)
+    w.submit("tack ship")
+    angles = []
+    for _ in range(600):
+        w.tick()
+        angles.append(round(math.degrees(mizen.sheet_angle), 1))
+    assert before == pytest.approx(21.7, abs=1.0)
+    assert angles[0] == 8.0  # hauled aft at "helm's a-lee"
+    eased = [i for i, a in enumerate(angles) if a > 60.0]
+    assert len(eased) == 1 and abs(eased[0] - 74) <= 12 and angles[eased[0]] == 85.0
+    assert angles[eased[0] + 1] == 24.3 == angles[-1]
+    assert w.ship.dyn.tack == "larboard" and 62.0 <= off_wind(w) <= 73.0
+
+
+def test_her_heave_to_is_refused_in_words():
+    """Xeb-D §5 (the engine's `LATEENS_WILL_NOT_LIE_TO`): under her lateens alone she has no
+    head sail to haul to windward and no topsail to lay aback, and `heave to` is refused in
+    words."""
+    from tests.test_known_truths import make, settle
+
+    w = make(HER, 292.5, 15.0, 5.0, seed=7)
+    settle(w, ["call all hands", "set plain sail", "trim sails"], sail_wait=1800, ticks=600)
+    t0 = w.clock.tick
+    w.submit("heave to")
+    w.run(60)
+    said = [e.text for e in w.log if e.tick >= t0 and e.kind == "order.rejected"]
+    assert said == [
+        "Order not carried out ('heave to'): She will not lie to under her lateens: there is no "
+        "sail to bring her to."
+    ]
+    assert not [e for e in w.log if e.tick >= t0 and e.kind == "ship.hove_to"]

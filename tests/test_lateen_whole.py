@@ -50,12 +50,17 @@ from freesail.world import captains as C
 
 XEBEC_LATEENS = ("fore.lateen", "main.lateen", "mizzen.lateen")
 # The committed files with a whole lateen, and its sails (package 90: the tartane's two files,
-# her builder's, her great lateen, her mizen and her bouffette dipping; old: none, every guard
-# below over every committed file). The guards of "a ship with no whole lateen" range over the
-# rest, `NO_WHOLE_LATEEN`; her own cases are hers (`tests/test_tartane.py`).
+# her builder's, her great lateen, her mizen and her bouffette dipping; the xebec's two, her
+# builder's, her three lateens and her three small lateens; old: the tartane's two alone, and
+# before them none, every guard below over every committed file). The guards of "a ship with no
+# whole lateen" range over the rest, `NO_WHOLE_LATEEN`; their own cases are theirs
+# (`tests/test_tartane.py`, `tests/test_xebec.py`).
 WHOLE_LATEENS_OF = {
     stem: {"main.lateen", "mizzen.lateen", "main.bouffette"}
     for stem in ("coastguard-tartane", "tartane")
+} | {
+    stem: {*XEBEC_LATEENS, *(f"{m}.small_lateen" for m in ("fore", "main", "mizzen"))}
+    for stem in ("merchant-xebec", "xebec")
 }
 NO_WHOLE_LATEEN = [
     str(p) for p in sorted(Path("data/ships").glob("*.yaml")) if p.stem not in WHOLE_LATEENS_OF

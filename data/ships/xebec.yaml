@@ -18,8 +18,8 @@ ship:
     at her own size; Forfait 1788''s all-lateen Caméléon (Table IV) for her masts, yards and sail by her
     length and breadth; her draught 3.10 m on her load line, her waterline 33.2 m. Her class''s eighteen
     8-pounders of 1759 at nine ports a side, fourteen pedreros on the rail, sixteen sweeps, and a company
-    of 113, of whom 38 soldiers (the África''s, James 1837 vol. II p. 365). Undated. See tools/ships/xebec.py
-    for every figure''s source.'
+    of 113, of whom 38 soldiers, as the África''s. Undated. See tools/ships/xebec.py for every figure''s
+    source.'
   descriptions:
     xebec:
       rig: a xebec
@@ -107,11 +107,12 @@ hull:
     # Her form (Build-Ships.md §5.1): no fullness beyond the default; her end sections draw the ends.
     form:
       fullness: [1.0, 1.0]
-      # Raked, about 29 degrees from the upright on the slide (measured), its transom square on the deck plan, 0.72 of the greatest breadth across at the taffrail (Lie §6), the half-breadth at the counter's top a tenth less (JUDGEMENT); the knuckle the counter's top. The railed platform beyond it in words (X-3).
+      # Raked, about 29 degrees from the upright on the slide (measured), its transom square on the deck plan, 0.72 of the greatest breadth across at the taffrail (Lie §6), the half-breadth at the counter's top the same, its sides upright (JUDGEMENT: not read); the knuckle the counter's top; its round-up the brig's share of her transom (0.13 m on 2.93), none being drawn on her plan (JUDGEMENT). The railed platform beyond it in words (X-3).
       stern:
         type: raked
         knuckle_z_m: 4.11
-        transom_hb_m: [3.0, 2.7]
+        transom_hb_m: [3.0, 3.0]
+        round_up_m: 0.13
       # No figurehead: a stem-head post with a knob and the long beak beyond it (Lie §5.1, read; X-3), a plain knee in the schema's words.
       head: knee
     # Each line's rung (Build-Ships.md §5.0 principles 3 and 4): stand-in, S†, Liebre's plan at her size; judged, a judgement at its weakest point.
@@ -131,6 +132,9 @@ hull:
       sections_m: stand-in
       form.fullness: judged
       form.stern: stand-in
+      form.stern.knuckle_z_m: stand-in
+      form.stern.transom_hb_m: judged
+      form.stern.round_up_m: judged
       form.head: stand-in
 spars:
 # the fore mast (trinquete), 69 pieds heel to head on the Caméléon's 30 of breadth, its head 6, stepped 48 pieds before the middle on her 118 of length, raked forward 18 lignes a pied (Forfait 1788 Table IV, column 1, read on the page image: Pg §7), each on her own breadth and length: the owner's X-2b. A block masthead with sheaves for the jeers, no top, cap or crosstrees (Steel, Fincham). Liebre draws her fore at x 13.76 m and raked about 20 degrees forward (Lie §5.4): the eye's check, not a figure (X-2b). Its heel on a keelson 0.25 m over the keel's upper line (JUDGEMENT: none drawn, the tartane's), 2.47 m under her water. Her masts' lengths are the table's on the book's 8.34 m of breadth; the design's 21.11, 19.17 and 11.11 m stand on 14½ codos at 0.574685 m (8.333 m), a centimetre or two shorter (recorded). Provisional (truth 9), see gen_ships.py. Rating: fore.lateen in 55 kn.

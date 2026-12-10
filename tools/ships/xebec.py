@@ -262,8 +262,15 @@ PORTS = [
 # drawn ports, about 0.4 m square, are too small for her class's 8-pounders and not identified.
 PORT_SIZE = [0.61, 0.59]
 # The square stern's half-breadth on the deck plan, 0.72 of the greatest across (Lie §6), at the
-# taffrail; at the counter's top, the band's foot, the same less a tenth (JUDGEMENT).
-TRANSOM_HB = (3.00, 2.70)
+# taffrail; at the counter's top, the knuckle, the same, its sides upright (JUDGEMENT: the knuckle's
+# breadth is not read, and no house transom flares wider above its knuckle; the first draft's tenth
+# less there flared it, which the viewer's rule refuses: her report, 2026-12-10).
+TRANSOM_HB = (3.00, 3.00)
+# The transom's round-up at its foot, the middle the higher: none is drawn on Liebre's profile, so
+# the brig's (her comparator's 0.13 m on its widest 2.93 m, `tools/ships/hull_brig.py`) is taken
+# as the same share of her widest 3.00 m (JUDGEMENT, the Concepción's road where her stern was not
+# read), so that the viewer draws its arch and the tuck under it.
+ROUND_UP_M = round(0.13 / 2.93 * max(TRANSOM_HB), 2)
 
 # Her hull block (Xeb-D §2.1): every figure on C.
 LWL = 33.2  # line C, the mean of the stern's two lines to the cutwater (Lie §4.2, ±0.35 m)
@@ -502,8 +509,10 @@ PROFILE_NOTES = {
     "sections draw the ends.",
     "profile.form.stern": "Raked, about 29 degrees from the upright on the slide (measured), its "
     "transom square on the deck plan, 0.72 of the greatest breadth across at the taffrail (Lie "
-    "§6), the half-breadth at the counter's top a tenth less (JUDGEMENT); the knuckle the "
-    "counter's top. The railed platform beyond it in words (X-3).",
+    "§6), the half-breadth at the counter's top the same, its sides upright (JUDGEMENT: not "
+    "read); the knuckle the counter's top; its round-up the brig's share of her transom (0.13 m "
+    "on 2.93), none being drawn on her plan (JUDGEMENT). The railed platform beyond it in words "
+    "(X-3).",
     "profile.form.head": "No figurehead: a stem-head post with a knob and the long beak beyond it "
     "(Lie §5.1, read; X-3), a plain knee in the schema's words.",
     "profile.marks": "Each line's rung (Build-Ships.md §5.0 principles 3 and 4): stand-in, S†, "
@@ -526,6 +535,9 @@ MARKS = {
     "sections_m": "stand-in",
     "form.fullness": "judged",
     "form.stern": "stand-in",
+    "form.stern.knuckle_z_m": "stand-in",
+    "form.stern.transom_hb_m": "judged",
+    "form.stern.round_up_m": "judged",
     "form.head": "stand-in",
 }
 
@@ -599,6 +611,7 @@ def profile_into(p: Particulars, report: list) -> dict:
             "type": "raked",
             "knuckle_z_m": STERN_M[2][1],
             "transom_hb_m": list(TRANSOM_HB),
+            "round_up_m": ROUND_UP_M,
         },
         "head": "knee",
     }
@@ -970,7 +983,7 @@ def era_notes(role: str) -> str:
     (`api.readings.ship_class_words`)."""
     if role == TRADER:
         return (
-            "A merchant xebec, the King's xebec's hull: "
+            "A Spanish merchant xebec, the same hull as the King's: "
             + RIG_WORDS.replace("; sweeps between her ports", "")
             + "."
             + HULL_WORDS
@@ -983,8 +996,8 @@ def era_notes(role: str) -> str:
         + "."
         + HULL_WORDS
         + " Her class's eighteen 8-pounders of 1759 at nine ports a side, fourteen pedreros on "
-        "the rail, sixteen sweeps, and a company of 113, of whom 38 soldiers (the África's, James "
-        "1837 vol. II p. 365). Undated. See tools/ships/xebec.py for every figure's source."
+        "the rail, sixteen sweeps, and a company of 113, of whom 38 soldiers, as the África's. "
+        "Undated. See tools/ships/xebec.py for every figure's source."
     )
 
 

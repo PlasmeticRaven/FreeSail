@@ -846,6 +846,13 @@ SAME_HULL_BY_INTENT = {
         "thirty-four, one class in two roles as the brig and the merchant brig are (her design's "
         "question 5, the owner's answer as picked, 2026-11-18)."
     ),
+    # package 90 (Design-Ship-Xebec.md decision 2, §18.1 item 5, answered as picked by the owner on
+    # 2026-11-18, Decisions-Package90-2026-11.md Part E): the trader her own file on the same hull
+    frozenset(("xebec", "merchant-xebec")): (
+        "The trader as her own file, the merchant xebec of eighteen men on the same hull: one "
+        "class in two roles as the brig and the merchant brig are (her design's §18.1, the "
+        "owner's answer as picked, 2026-11-18)."
+    ),
 }
 PAIR_BOX_PX = 100.0
 # Judgement, re-set after the owner's first sheet, old beside new (§5.6).

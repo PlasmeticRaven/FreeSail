@@ -44726,3 +44726,40 @@ Her files are the only committed files that towed a boat from the start (A4, `to
 ### Pins moved, old beside new
 - `EVERY_HULL_TESTS`, the three names above.
 - `test_clearing_for_action_gives_no_time_to_her_boat_towing_astern`: its docstring's reason, B-4's line for B-8's, above. No assertion moves.
+
+## Package 90, the xebec's builder: her helm's balance, and the pins her two files move (2026-12-10)
+Her two files, `data/ships/xebec.yaml` (the King's) and `data/ships/merchant-xebec.yaml` (the trader on the same hull), are written by `tools/ships/xebec.py` (docs/design/Design-Ship-Xebec.md; her report, docs/design/Report-Package90-Xebec.md).
+
+**Her lateral plane's centre, `clr_x_m`, tuned** (13ae678e). Her drawn lateral plane's centroid is +0.23 m to the stern's inner line and -0.11 m to the outer. Her first figure, 0.0 m, gave her more weather helm than any lateen file of the house. Measured on scratch copies of her file, seed 7, 15 kn, under plain sail (`call all hands`, `set plain sail`, `trim sails`; 1,800 s for the sails, then 1,200 s trimmed every 120), her weather helm in degrees (+ weather):
+
+| `clr_x_m` | Close-hauled, 67.5° off | Abeam |
+|---|---|---|
+| 0.0 (old) | +4.01 | +6.02 |
+| **-0.5 (new)** | **+1.95** | **+5.25** |
+| -1.0 | +0.49 | +4.45 |
+| -1.5 | -1.26 | +3.59 |
+| -2.0 | -3.12 | +2.68 |
+
+At -0.5 m she carries a little weather helm by the wind, as the cutter does (+2.18 and +5.74) and the tartane (+2.29 and +1.82); the lugger has -0.49 and +4.71, the bilander -2.08 and -1.09. Her speeds are about 6.15 kn close-hauled and 7.0 abeam at every figure of the table. JUDGEMENT: the least shift that leaves her weather helm close-hauled under the cutter's.
+
+### Pins moved, old beside new
+Each is a guard that counts or lists the ship files. No figure of another ship moved: each table's other rows read as before.
+- **`tests/test_profile.py`, `MODULE_FILES`** (2742ebb2): `ships.xebec` writes `merchant-xebec.yaml` and `xebec.yaml` (old: none, a stub).
+- **`tests/test_probes_90.py`:**
+  - `FILLED` adds `"xebec"` (old: the tartane's, the *Diana*'s and the *Concepción*'s).
+  - `KEY_CARRIERS["sweeps"]`: `xebec`, her file's `sweeps:` and her five fits' (old: none).
+  - `KEY_CARRIERS["dipping"]`: the tartane's two and her two (old: the tartane's two).
+- **`tests/test_schooner_mast.py`:**
+  - The guard reads twenty-four files, its name with it: `test_the_guard_reads_twenty_four_files_her_three_parts_and_the_brigs_main_yards_among_them` (old: twenty-two, `..._twenty_two_files_...`). The rule names none of hers, as she has three lateen yards and no square yard.
+  - `test_only_the_neufchatel_of_the_fore_and_afters_has_a_course_reefed_by_the_gale`: its list of fore-and-afters adds `merchant-xebec` and `xebec` (old: without them). The gale names no line of her after sail at any reef, as she has no "courses" group.
+- **`tests/test_diana.py`**, the doubled-article guard over every file: twenty-four files (old twenty-two).
+- **`tests/test_the_ship_herself.py`**, the class words over every ship: nineteen (old seventeen). Hers are "a Spanish xebec of war" and "a Spanish merchant xebec, the same hull as the King's", each keeping every rule of the test.
+- **`tests/test_profiles.py`, `SAME_HULL_BY_INTENT`**: her pair, the King's xebec and the merchant xebec, one class in two roles, the owner's answer as picked of 2026-11-18 (Decisions-Package90-2026-11.md Part E) (old: three pairs).
+- **`tests/test_yard_level.py`:**
+  - `COMMITTED_YARD_LEVELS`: her two rows, each empty, since she has three lateen yards and no braced yard, as the lugger has (old: no rows). The table's yards stay 121.
+  - `test_her_treou_and_her_great_lateen_stand_apart_on_her_files_and_no_other_sail_does`: the ships it reads go to 28 (old 26). None of her sails stands apart, so `APART_ON_FILE` is as before.
+- **`tests/test_lateen_whole.py`, `WHOLE_LATEENS_OF`**: her two rows, her three lateens and three small lateens each (old: the tartane's two alone). `NO_WHOLE_LATEEN`, the range of the guards of "a ship with no whole lateen", leaves hers out with it.
+  - One name is kept: `test_the_committed_files_with_a_whole_lateen_are_the_tartanes_and_no_other` is a node id in `tests/conftest.py`'s `EVERY_HULL_TESTS`, a file no row of mine names. Its name now reads short of its table, for the lead.
+- **`tools/range/audit-known.yaml`, `u-ships`**: its ceiling 24 (old 22), her two files the twenty-third and twenty-fourth.
+
+**Held, not moved** (the stop rule): `tests/test_view_geometry.py`'s cases on her two files, the viewer's tables by file and its rules for her beak and stem head. They are listed in her report, for the lead.
