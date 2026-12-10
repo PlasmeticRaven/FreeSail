@@ -35,7 +35,7 @@ fake:
   first: [trim sails]
   each_glass: [trim sails]
   when:
-    - {says: "Sail ho", orders: [hoist the colours, beat to quarters]}
+    - {says: "Sail ho", orders: [hoist the colours, chase the sail]}
     - {says: "makes the private signal", orders: [answer the private signal]}
-    - {says: "within hail", orders: ["hail the corvette: what ship is that?"]}
+    - {says: "is within hail", orders: ["hail the corvette: what ship is that?"]}
     - {says: "opens fire on us", orders: [engage]}

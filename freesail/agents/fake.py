@@ -658,6 +658,11 @@ def keep_the_drill(
         if word and not state["orders"]:
             state["orders"] = " ".join(word.split())
         lines = [str(e.get("text") or "") for e in last.get("log") or [] if isinstance(e, dict)]
+        if not state["took"]:
+            # at the gun the log's last lines are in the brief, not the sample's log
+            for t in turns:
+                if isinstance(t.content, str):
+                    lines += [ln.strip() for ln in t.content.splitlines() if ln.strip()]
         notices = [str(n) for n in last.get("notices") or []]
         # the results of his own orders (the shaping's words among them), which a stand-by in
         # the same reply sends back on his kept turn (`Reply.ran`), read once each

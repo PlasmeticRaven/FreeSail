@@ -26,4 +26,4 @@ fake:
   first: [trim sails]
   each_glass: [trim sails]
   when:
-    - {says: "strong gale|a gale|whole gale", orders: [take in the topgallants, reef the topsails]}
+    - {says: "Wind .*(strong breeze|gale)", orders: [take in the topgallants, reef the topsails]}
