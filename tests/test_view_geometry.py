@@ -1699,7 +1699,14 @@ NO_GALLERY_OR_LIGHT = {
 # A recorded departure, not a reading: her main wale is not yet read on her lines (Neuf-D §3.2,
 # `wales_m` "not written until read"; §3.7 task 6, not taken at B2), so her file files none and
 # none is drawn. She leaves the set when the wale is read, or the lead rules her plate without one.
-WALE_UNREAD = {NEUFCHATEL}
+# The polacre (package 90), a recorded departure of the same kind: no lines of hers are drawn on a
+# plate, her hull by rule, and Steel's rule for a merchantman gives her wale's lower edge with her
+# lower height of breadth (pages-polacre.md §2.2, her `breadth_line_m`) but no depth, so her files
+# file none and none is drawn (measured on her files, 2026-12-10). The merchant brig's sourced 0.64
+# m carried by her breadth, 0.56, would run through her stern chase ports at x -12.0 (the wale
+# 1.70 to 2.26 m over the trader's water there, the sill 1.98): for the lead (her report §5). She
+# leaves the set when her wale's depth is read or ruled.
+WALE_UNREAD = {NEUFCHATEL, *POLACRES}
 # The bilander (package 75, B4) has her lights and no gallery: Gwyn's stern view draws her stern
 # round with three oval lights in one band, and the oval badge on each quarter is carving in
 # scrollwork, not a gallery (Bil-D §3.2, "Carving and paint in words"), so that she files
