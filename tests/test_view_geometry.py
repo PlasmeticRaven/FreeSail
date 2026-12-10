@@ -1414,8 +1414,11 @@ LEVEL_ROOT_M = {
 # The files whose bowsprit rises from the stem head and is one piece, with no jib-boom: each head
 # sail cut from her file's corners and tacked on the bowsprit, no farther out than its drawn end
 # (package 90, the polacre, the lead's nudge 182: a rule, held to that geometry by the level-root
-# test; the rows the ship's builder's)
-ONE_PIECE_BOWSPRIT: set[str] = set()
+# test; the rows the ship's builder's). The polacre's two files (measured on them, 2026-12-10): her
+# "reasonably short" bowsprit of one piece (Design-Ship-Polacre.md §1, row 2), her three head sails
+# and her storm staysail cut from her file's corners, tacked at x +16.95, +18.66 and +20.37, the
+# outer jib's 0.37 m inside the drawn end at +20.74 (`BOWSPRIT_DRAWN`'s stand-in)
+ONE_PIECE_BOWSPRIT: set[str] = set(POLACRES)
 
 
 @needs_node
