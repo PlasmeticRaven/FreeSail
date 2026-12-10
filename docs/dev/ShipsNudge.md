@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 21:12 UTC (THE OWNER'S NOTE 9 SAID EXACTLY: it is the smoke of ANOTHER ship's guns that rises and falls with the followed ship's roll; her own smoke is right; for the smoke's step, with a test; no reply needed). Nudge number: 173.
+Latest note: 2026-12-10, 21:19 UTC (A GOLD STANDARD FOR THE SMOKE, from the owner: a light-air action in which the smoke thickens to a blanket and hides the ships; the smoke's life is the wind's; the game holds no smoke today, so the step needs an engine part that is combat's and goes to the owner first; no reply needed now). Nudge number: 174.
