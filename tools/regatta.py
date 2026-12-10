@@ -25,8 +25,11 @@ of the place with every mark rounded in order. The truth is the judge's alone: n
 it reaches an agent but what the readings already give.
 
 **The agents.** `rules`: the rules-based captain on the course's `intent` and nobody seated.
-`fake`: the scripted captain (`freesail/agents/fake.py`, `captain_on_the_course`) at the
-captain's station with the course's `fake:` orders (`--fake NAME` one of its `fakes:`).
+`fake`: the scripted captain (`freesail/agents/fake.py`) at the captain's station with the
+course's `fake:` orders (`--fake NAME` one of its `fakes:`): since package 144 the drill's
+(`captain_keeping_the_drill`: orders on lines of its log, the beat when a course cannot be
+laid, every handover note asked written with the orders), or package 44's
+(`captain_on_the_course`) with `script: course`.
 `local` and `api`: a model at the captain's station through its door (the local runner,
 the API door), the door's own flags after `--`; the game is hosted here and the door runs
 beside it as its client, as in the doors' tests, so one command runs a course. `replay`: a
@@ -36,14 +39,33 @@ door the clock holds while it has the floor (spec M6 §12). A model whose consen
 record is refused in words before the gun, and no consent conversation is begun here
 (`Desk.on_record_only`): the question is put in a game.
 
+**The orders at the gun** (package 144): `orders:` and `from:` give every agent its orders
+in the world's words, as a captain is given them: a word to the station that holds the
+captain's, in its first sample; an entry in its journal; and a line of the log, the
+driver's, which a replay writes again. The rules-based captain sails by the `intent` and
+has the same line in his log.
+
+**A trial** (package 144) is a course whose `finish:` may be left out when its `ends:` say
+when the run is over (`event`, `anchored`, `place`; the limit always holds), with its
+judge's measures as data (`judge:`, each a `measure:` of `MEASURES` with its keys and a
+`name:` for the table), the conditions of its orders as phrases (`conditions:`, which the
+struggle report looks for in every handover note), the world orders and the other sail it
+adds to its scenario (`world_orders:`, `ships:`), and a context for the scripted captain
+(`context_tokens:`) so that the harness asks him for handover notes.
+
 **The score**: the elapsed time from the gun to the line, with the damage (spars carried
 away, sails blown out, lines and cables parted), the groundings, the crew's fatigue (the
-company's mean at the end, and the most an hour's mean reached) and the purse as columns.
-Each run writes its log (the play log, every line as the log has it, a model's name put
-as its kind of agent so that no model is named in the repository) and its row
-(`<agent>.json`) under `docs/playtests/regatta/<date>/<course>/`, and the date's table
-(`table.md`) is written again from every row of the date. The save of the run goes to
+company's mean at the end, and the most an hour's mean reached) and the purse as columns;
+a trial's measures and what ended it. Each run writes, under
+`docs/playtests/regatta/<date>/<course>/`: its own record as she sails (`RunRecord`:
+`<label>.jsonl`, her log as data with every station's reply, and `<label>.truth.jsonl`, the
+judge's truth a row a minute, which no seat is served; flushed by the hour, compressed at
+the end); its play log (`<label>.log.gz`, every line as the log has it); its stations'
+journals and acts (`<label>.stations.json.gz`); and its row (`<label>.json`); a model's name
+put everywhere as its kind of agent, so that no model is named in the repository. The date's
+table (`table.md`) is written again from every row of the date. The save of the run goes to
 `saves/regatta/` (git ignores it), from which the run replays to its digest.
+`tools/struggles.py` reads a run's files and says what its seat struggled with.
 """
 
 from __future__ import annotations

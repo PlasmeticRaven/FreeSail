@@ -44726,3 +44726,17 @@ Her files are the only committed files that towed a boat from the start (A4, `to
 ### Pins moved, old beside new
 - `EVERY_HULL_TESTS`, the three names above.
 - `test_clearing_for_action_gives_no_time_to_her_boat_towing_astern`: its docstring's reason, B-4's line for B-8's, above. No assertion moves.
+
+## Package 144: a model alone (the regatta grown into trials; the first word, 2026-12-10)
+
+The report is `docs/design/Report-Package144.md`. Python 3.11.18. No physics, no ship file, no captain's book changed.
+
+### Judgements (each beside its constant)
+- `freesail/agents/fake.py` `BOARD_GLASSES` = 4: the drill's scripted captain, told a course is kept full and by, stands two hours on each board before tacking and shaping again (a working board in the Channel; the lead's ruling that the fake keep the drill).
+- `tools/regatta.py` `TRUTH_EVERY_S` = 60 (a truth row a minute; the trials' slowest measure is by the hour, the aback's by the minute); `TRUTH_SAIL_NM` = 10 (the other sail named in a row: beyond a frigate's tops' sight of a hull, judgement).
+- `tools/struggles.py`: `REWORD_WITHIN_S` = 3600 and `REWORD_SHARE` = 1/3 (an order in other words within the hour sharing a third of a refused order's words is the same thing tried again: "belay keeping station" and "cancel keeping station" share half, "trim sails" and "tack ship" none); `FOLLOW_S` = 600 (a failed manoeuvre with no order in ten minutes is left unfollowed); `IRONS_KN` = 0.33 (going astern faster than a third of a knot, not aback, is in irons); `WATCHED_GROUP_S` = 600 (one event per kind and its first three words in ten minutes).
+
+### Pins moved, old beside new
+- `tests/test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table`: `(runs / "short-course" / "rules.log").read_text()` → the same through `rules.log.gz` (the tool writes the play log compressed, the form the repository keeps; the lead's ruling that `--table` and the tool agree on one form). The assertion (the file begins with the course's head) is unchanged.
+- `tests/test_regatta.py::test_a_model_is_named_by_its_kind_and_door_never_by_its_name`: every written file read as text → every written file read as text, a `.gz` decompressed first. Same assertion, over the new files too.
+- The courses' fake is the drill's (`keep_the_drill`), `each_glass` given at each glass and not at every sample; package 44's script stays as `script: course` (the Bertheaume and Funchal courses keep it as `fakes: the old script`). Truth 90 holds the 5b course's fake only to have run and finished or have miles to go, and holds.
