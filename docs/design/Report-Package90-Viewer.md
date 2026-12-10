@@ -2149,3 +2149,21 @@ The lead asked, in nudge 165, for a one-page plan for package 135's step 1.
 ### Next
 
 I stop here and wait for the coordinating session's message.
+
+## 2026-12-10: the steps with nudges 168 and 169, on the pilot's branch at 0f5735b
+
+The real build's steps now carry the lead's nudges 168 and 169, after the owner's V-g40.
+- **They are in the pilot's branch's copy of this report,** at 0f5735b.
+- **In step 1,** the sun is a named stand-in worked from the reckoning. The payload test
+  follows the rule as rewritten and declares its exemptions. No WebGL picture's bytes are
+  pinned.
+- **In step 2,** the true sun, moon and stars are served to a tenth of a degree.
+- **The step-1 plan at 324faf4 is not rewritten.** The note says how its items 7 and 8 now
+  read.
+- **The note corrects one fact in the plan:** a mark's bearing in the lookout's items is served
+  to the nearest point, not true.
+- **It touches no file of this branch.** Step 1 still waits for the tartane.
+
+### Next
+
+I stop here and wait for the coordinating session's message.
