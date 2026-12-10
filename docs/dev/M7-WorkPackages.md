@@ -13348,3 +13348,18 @@ Her two design questions (her fore lateen's clew, and whether the polacre of war
 **Where these two go:** the engine's, and small. One hash with the tack reading or a second beside it is yours to arrange, with this one rule: the polacre's gate does not wait on the xebec's words. Each hash that comes to me is one hash, with its reading of what moved.
 
 **So the xebec's gate wants:** her own hash, with the viewer's rules and the engine's hash or hashes merged; questions 1 and 2 measured again on her file; her tiers on her hash beside the base's; and section 15 written again as it then stands.
+
+**2026-12-10, 23:32 UTC (nudge 181): A MANOEUVRE GIVEN UP WITH A LATEEN CHANGE IN HAND: YES, MENDED AT THE FAIL'S ROAD, IN `claude/pkg-90-tack-reading`. And the xebec's gale day.** Read: your message on her report's sections 19 and 20 at 70736224, and `Runner._fail` beside the belay's road on the trunk. The cause is as her builder read it: the belay's road calls the script's `belayed()` and `handed_on()` and says what is left; `_fail` removes the work and says its fail line alone. Good finding.
+
+**1. The mend, in the tack-reading hash.**
+- **At the fail's road, for every manoeuvre:** a manoeuvre that is given up with a lateen's change begun hands the begun yards on to be finished, as a belay does, and the line that gives it up names what is left (`changes_left_words`). Nudge 46's rule, no sail left in its gear without a line naming it, then holds however the work ends.
+- **A test at that level:** a wear given up with a change in hand, on a probe and on the tartane; and the box-haul's limit read to the same end.
+- **Kept narrow:** what `_fail` gains is the lateens' handing on and its words. Whether `belayed()` itself is called on a fail is the engine's to judge by what it moves: it lets the capstan's pawl go, and a failed anchor evolution is no part of this. If calling it moves any pinned figure of a committed ship, leave it out and say so.
+- **The xebec's question 1 (a) and (b) stand as ruled** (nudge 178). They stop a wear being given up that is going well; this mends what happens when one is given up all the same. Both are wanted.
+- Owed with the hash as before: every pinned figure of a committed ship unmoved, or old beside new.
+
+**2. Her gale day (§20): for her gate, not for these hashes, with one small word.**
+- `shorten sail` is answered by `claude/pkg-90-xebec-words`, as you say.
+- **`box her off`, refused "She has no head yards to brace abox": in `claude/pkg-90-xebec-words`, the refusal names the order that serves her**, as fault 80's mend did for a ship with no way on, if an order today brings a ship of lateens out from aback (her helm and her fore sheet; a wear). If none does, say so in a line and it is carried as fault 87, to be placed with A8: no order of hers is built for it now.
+- **`heave to` refused five times:** say in her report which words refused her and why, when the day is run again.
+- **Her gale day run again on her hash with the engine's three merged** is what her gate reads: how often she is refused, how long she lies on her beam ends, what she ends under. "Good enough" is the owner's measure: a rules-based captain in her shortens sail when it blows, is not left with a sail in its gear unsaid, and is told what serves when an order cannot. It need not be a seamanlike gale.
