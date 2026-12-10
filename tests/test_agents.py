@@ -3057,9 +3057,15 @@ def test_a_paused_watcher_is_stood_down_by_ten_real_minutes_only_on_the_servers_
     assert clock["t"] - 5000.0 < harness_mod.WELFARE_UNATTENDED_REAL_S
     assert h.agent.paused and not h.agent.released and saves == []
     driver.running = False  # the clock stopped: the minutes run on
-    while not h.agent.released:
+    for _ in range(12_000):
+        if h.agent.released:
+            break
         owed = driver._tick_owed(owed, 0.1)
         clock["t"] += 0.1
+    else:
+        raise AssertionError(
+            "the paused watcher was not stood down in twenty minutes of the server's clock"
+        )
     assert 600.0 <= clock["t"] - 5000.0 <= 600.2
     assert saves and "nobody answered within ten minutes" in saves[-1]
     stopped = h.transcript[-1]

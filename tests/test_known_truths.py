@@ -2046,8 +2046,12 @@ def script_implies(sf, knots_: float, after: datetime) -> datetime:
     """The first minute after `after` at which the script's base wind exceeds `knots_`."""
     ws = sf.script
     t = after
-    while units.ms_to_knots(ws.at(t)[1]) <= knots_:
+    for _ in range(20_160):
+        if units.ms_to_knots(ws.at(t)[1]) > knots_:
+            break
         t += timedelta(minutes=1)
+    else:
+        raise AssertionError(f"the script's wind never exceeded {knots_} kn in a fortnight")
     return t
 
 
@@ -6602,13 +6606,25 @@ def _gerrans_world(ship="data/ships/smack.yaml", lat=50.195, lon=-4.945, hour=9)
 def _one_shot_of_the_seine(world):
     """The seine shot, an hour fished, hauled: the player's evolutions through the orders."""
     world.submit("shoot the seine")
-    while world.fishery.out is None:
+    for _ in range(120):
+        if world.fishery.out is not None:
+            break
         world.run(60)
-    while world.fishery.out.fished_s < 3600:
+    else:
+        raise AssertionError("the seine was not shot in two hours")
+    for _ in range(600):
+        if world.fishery.out.fished_s >= 3600:
+            break
         world.run(60)
+    else:
+        raise AssertionError("the seine had not fished an hour in ten")
     world.submit("haul the seine")
-    while world.fishery.out is not None:
+    for _ in range(600):
+        if world.fishery.out is None:
+            break
         world.run(60)
+    else:
+        raise AssertionError("the seine was not hauled in ten hours")
     caught: dict[str, float] = {}
     for lot in world.fishery.catch.lots:
         caught[lot.fish] = caught.get(lot.fish, 0.0) + lot.tons
@@ -6693,8 +6709,12 @@ def test_truth_7b_106_the_business_fisherman_on_the_same_ground_brings_home_the_
         far.vessels.serial,
     )
     far.vessels.add(v)
-    while v.brain.intent.kind == "fish":
+    for _ in range(1440):
+        if v.brain.intent.kind != "fish":
+            break
         far.run(60)
+    else:
+        raise AssertionError("the far smack was still fishing after a day")
     assert v.crew is None and v.fishing is not None
     took: dict[str, float] = {}
     for lot in v.fishing.catch.lots:
@@ -10161,8 +10181,12 @@ def test_truth_7_167_in_the_sound_the_kings_cutter_completes_her_magazine_from_t
         "aboard; you eat"
     ), said.text
     w.submit("go on deck")
-    while not [e for e in w.log if e.kind == "ordnance.stowed"]:
+    for _ in range(1440):
+        if [e for e in w.log if e.kind == "ordnance.stowed"]:
+            break
         w.run(60)
+    else:
+        raise AssertionError("the powder was not stowed in a day")
     (stowed,) = [e for e in w.log if e.kind == "ordnance.stowed"]
     assert stowed.tick == alongside.tick + 3600  # five barrels and three shot: the least hour
     assert stowed.text.startswith("Five barrels of powder and 3 round shot of 12 pounds struck")
@@ -10178,10 +10202,14 @@ def test_truth_7_167_in_the_sound_the_kings_cutter_completes_her_magazine_from_t
     assert mag.powder_lb == 500.0 and mag.wanting().empty
     samples = []
     filled = []
-    while not filled:
+    for _ in range(1008):
+        if filled:
+            break
         w.run(600)
         samples.append((w.clock.ship_time, mag.filled_of(*key)))
         filled = [e for e in w.log if e.kind == "guns.filled"]
+    else:
+        raise AssertionError("the cartridges were not filled in a week")
     night = {n for t, n in samples if t.hour >= 20 or t.hour < 6}
     assert len(night) == 1 and 0 < night.pop() < 330  # none filled by night
     (done,) = filled
@@ -13684,37 +13712,96 @@ def test_truth_7_283_the_recorded_passages_water_reads_the_tide_it_read():
     assert tide.constants_at(diamond) != eleven.constants_at(diamond)
 
 
-def test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge():
+def test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge(monkeypatch):
     """The brief's item 5: the pace of the tide's blend is unchanged within the measure.
     Outside every block the gauges blended are the eleven, the same list (no gauge more to
-    weigh), and the work of a fresh cell is the eleven's and the bounds' test, within a
-    quarter of the eleven's alone (the best of five runs over three hundred fresh cells of
-    the Channel west each); a cell once worked is a lookup, as before."""
-    import time
+    weigh), and the work of a fresh cell is the eleven's and the bounds' test; a cell once
+    worked is a lookup, as before.
 
+    Package 128, step 3 (line 4): the work is counted, not timed. The truth timed three
+    hundred fresh cells of the Channel west on each tide, the best of five runs one tide
+    after the other, and held the world's within a quarter of the eleven's alone; a machine
+    busy through one of the two windows failed it (0.0170 s against 0.0122 s under four
+    workers), and its second half held a lookup under twenty microseconds. What a fresh
+    cell costs is its blends and the distances worked in them (one to each gauge weighed,
+    and one more to each within reach), and those are counted here on both tides over the
+    same cells: one blend a cell, of the eleven, the same list; no taper; distance for
+    distance the eleven's alone; and beside them one test of the blocks' bounds a cell,
+    which works no distance. A gauge more to weigh, a second blend, a taper outside the
+    blocks or a membership that measures to its gauges moves a count. A cell once worked
+    is a lookup: ten thousand askings more work no blend, no distance and no membership."""
     import freesail.world.tide as T
     from freesail.world.geo import Position
 
     tide = T.load_tide()
     eleven = _the_eleven_alone()
     assert tide.gauges_at(Position(49.9, -5.2)) is tide.gauges
+    assert len(tide.gauges) == len(eleven.gauges) == 11 and tide.block_bounds
+    work = {"distances": 0}
+    plain = T.bearing_and_distance
 
-    def fresh(t) -> float:
-        best = math.inf
-        for _ in range(5):
-            t._about_cache = {}
-            t0 = time.perf_counter()
-            for i in range(300):
-                t.constants_about(Position(49.0 + 0.011 * (i % 30), -6.5 + 0.011 * (i // 30)))
-            best = min(best, time.perf_counter() - t0)
-        return best
+    def counted(a, b):
+        work["distances"] += 1
+        return plain(a, b)
 
-    now, then = fresh(tide), fresh(eleven)
-    assert now < 1.25 * then, (now, then)
-    t0 = time.perf_counter()
+    monkeypatch.setattr(T, "bearing_and_distance", counted)
+
+    def watched(t) -> dict[str, list]:
+        """`t` with its blend, its taper and its membership counted: what each was asked."""
+        seen: dict[str, list] = {"blend": [], "taper": [], "blocks": []}
+        for name, method in (("blend", "_blend"), ("taper", "taper_at"), ("blocks", "blocks_at")):
+            inner = getattr(t, method)
+
+            def call(*a, _inner=inner, _seen=seen[name]):
+                before = work["distances"]
+                out = _inner(*a)
+                _seen.append((a, work["distances"] - before))
+                return out
+
+            monkeypatch.setattr(t, method, call)
+        return seen
+
+    def fresh(t, seen) -> dict[str, int]:
+        """Three hundred fresh cells worked: the blends, the tapers, the memberships and
+        the distances worked in all."""
+        t._about_cache = {}
+        for calls in seen.values():
+            calls.clear()
+        before = work["distances"]
+        for i in range(300):
+            t.constants_about(Position(49.0 + 0.011 * (i % 30), -6.5 + 0.011 * (i // 30)))
+        return {
+            "blends": len(seen["blend"]),
+            "tapers": len(seen["taper"]),
+            "memberships": len(seen["blocks"]),
+            "distances": work["distances"] - before,
+        }
+
+    seen_now, seen_then = watched(tide), watched(eleven)
+    now, then = fresh(tide, seen_now), fresh(eleven, seen_then)
+    # the eleven alone: a blend a cell, a distance to each of the eleven and one more to
+    # each within reach, and no block to test for
+    assert then["blends"] == 300 and then["tapers"] == 0
+    assert 300 * 11 <= then["distances"] <= 300 * 22
+    # the world's tide over the same cells: the same blends of the same eleven, the same
+    # list and not a copy, distance for distance, and no taper outside the blocks
+    assert now["blends"] == 300 and now["tapers"] == 0
+    assert all(gauges is tide.gauges for (_, gauges), _ in seen_now["blend"])
+    assert now["distances"] == then["distances"], (now, then)
+    assert [n for _, n in seen_now["blend"]] == [n for _, n in seen_then["blend"]]
+    # and what it adds: one membership a cell, the bounds' test, which works no distance
+    assert now["memberships"] == 300
+    assert all(n == 0 for _, n in seen_now["blocks"])
+    # a cell once worked is a lookup
+    here = Position(49.9, -5.2)
+    first = tide.constants_about(here)
+    for calls in seen_now.values():
+        calls.clear()
+    before = work["distances"]
     for _ in range(10_000):
-        tide.constants_about(Position(49.9, -5.2))
-    assert (time.perf_counter() - t0) / 10_000 < 20e-6  # a lookup
+        assert tide.constants_about(here) is first
+    assert work["distances"] == before
+    assert not seen_now["blend"] and not seen_now["taper"] and not seen_now["blocks"]
 
 
 # ---------------------------------------------------------------------------

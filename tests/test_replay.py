@@ -613,8 +613,12 @@ def _stood_down_by_the_door(driver_line: bool = False) -> World:
     h.start()
     h.deliver(Reply("", (ToolCall("stand_by", {"until": "one bell"}),)))
     assert h.agent.standing_by
-    while h.open_sample is None:
+    for _ in range(20_000):
+        if h.open_sample is not None:
+            break
         world.tick()
+    else:
+        raise AssertionError("no sample opened in 20000 ticks")
     if driver_line:
         world.record_driver("routine", "driver.compression", "The compression eased.")
     h.door_act("stand_down", "the model server could not be used", "the local runner")

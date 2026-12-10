@@ -58,6 +58,47 @@ def yes_on_record(records, identity: str = WEIGHTS) -> consent.Record:
     return rec
 
 
+class BridgeClock:
+    """The clock the bridge reads for its own waits, held by the test (package 128, step 3,
+    line 3): it stands still but while the bridge polls the game, and each poll that brings
+    no turn takes exactly the seconds the bridge asked it to wait. So the seconds the
+    bridge counts and says ("this call waited 0 seconds", "0 seconds so far") are the
+    polls it made and their lengths, to the last bit, on any machine however loaded; a
+    test that read them from the machine's clock failed whenever a wait of three or four
+    tenths of a second overran five. `before[n]` is called before the bridge's n-th poll
+    of the game (the first is 1), on the bridge's own thread: where a test turns the
+    game's clock in the middle of a held call. Put in the bridge's place by
+    `Game.bridge(clock=...)`: the name `time` of the bridge's own module alone is patched,
+    so the game's server, the client and the test keep the machine's clock."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+        self.polls: list[float] = []  # the wait the bridge asked of each poll, in order
+        self.before: dict[int, Any] = {}
+
+    def monotonic(self) -> float:
+        return self.now
+
+
+class TimedGameClient(GameClient):
+    """A door's client whose long poll takes the test's clock and none of the machine's:
+    the game is asked at once (`wait=0`), and when it brings no turn the bridge's clock
+    is moved on by the wait the bridge asked for, as if the poll had waited it out."""
+
+    clock: BridgeClock
+
+    def turns(self, wait: float = 0.0) -> dict[str, Any]:
+        self.clock.polls.append(wait)
+        hook = self.clock.before.get(len(self.clock.polls))
+        if hook is not None:
+            hook()
+        cursor = self.cursor
+        answer = super().turns(wait=0.0)
+        if self.cursor == cursor and not answer.get("released"):
+            self.clock.now += wait
+        return answer
+
+
 class Game:
     """The browser game on a TestClient, whose clock the test turns."""
 
@@ -75,10 +116,23 @@ class Game:
         )
         self.http = DoorClient(app)
 
-    def bridge(self, identity: str = WEIGHTS, wait: float = 5.0, **kw: Any) -> M.Bridge:
+    def bridge(
+        self,
+        identity: str = WEIGHTS,
+        wait: float = 5.0,
+        clock: BridgeClock | None = None,
+        monkeypatch: Any = None,
+        **kw: Any,
+    ) -> M.Bridge:
         told: list[str] = []
+        if clock is None:
+            client = GameClient("http://localhost:8000", http=self.http)
+        else:
+            client = TimedGameClient("http://localhost:8000", http=self.http)
+            client.clock = clock
+            monkeypatch.setattr(M, "time", clock)
         b = M.Bridge(
-            GameClient("http://localhost:8000", http=self.http),
+            client,
             identity,
             wait=wait,
             tell_owner=told.append,
@@ -432,20 +486,29 @@ def test_a_scripted_passage_of_three_glasses_with_the_clock_turned_by_the_game(t
         assert "reason: the glass" in out[2 + k]
 
 
-def test_a_say_that_waits_in_vain_returns_the_sentence_and_never_hangs(tmp_path):
+def test_a_say_that_waits_in_vain_returns_the_sentence_and_never_hangs(tmp_path, monkeypatch):
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
-    b = g.bridge(wait=0.3)
+    # the bridge's clock is the test's (package 128, step 3): its one poll of three tenths
+    # is what "waited 0 seconds" counts, not the machine's time for it (which overran five
+    # tenths one run in two on an idle machine, and the words then read "a second")
+    clock = BridgeClock()
+    b = g.bridge(wait=0.3, clock=clock, monkeypatch=monkeypatch)
 
     async def script(c):
         await c.call_tool("state", {})
         t0 = time.monotonic()
+        before = len(clock.polls), clock.now
         said = text(await c.call_tool("say", {"text": "Quiet."}))
         waited = time.monotonic() - t0
+        polled = clock.polls[before[0] :], clock.now - before[1]
         again = text(await c.call_tool("stand_by", {"until": "a glass"}))
-        return said, waited, again
+        return said, waited, polled, again
 
-    said, waited, again = session(b, script)
+    said, waited, polled, again = session(b, script)
+    # the say waited its ceiling out and no longer: a look with no wait, then one poll of
+    # the whole three tenths (the slice is two seconds), the bridge's clock three tenths on
+    assert polled == ([0, 0.3], 0.3)
     lines = said.split("\n")
     assert lines[0] == "The game has the floor; the next sample follows when your turn opens."
     assert lines[1] == "Noted in your journal, under your mark."
@@ -800,7 +863,7 @@ def test_what_is_folded_into_the_open_turn_goes_with_the_next_result(tmp_path):
 
 
 def test_a_continued_stand_by_shows_since_when_and_the_notable_lines_and_a_say_ends_it(
-    tmp_path,
+    tmp_path, monkeypatch
 ):
     """The owner's ruling on item 3: a stand-by is a decision not to be sampled, not a
     decision to be blind. A `stand_by` called again while standing by says since when,
@@ -809,11 +872,17 @@ def test_a_continued_stand_by_shows_since_when_and_the_notable_lines_and_a_say_e
     its turn, the wake-up sample carrying the digest. The game replays to the same log."""
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
-    b = g.bridge(wait=0.4, slice_s=0.2)
+    # the bridge's clock is the test's (package 128, step 3): two polls of two tenths are
+    # the four tenths "waited 0 seconds" counts (on the cloud and on Windows the machine's
+    # own four tenths overran five, and the words read "a second")
+    clock = BridgeClock()
+    b = g.bridge(wait=0.4, slice_s=0.2, clock=clock, monkeypatch=monkeypatch)
 
     async def script(c):
         await c.call_tool("state", {})
+        before = len(clock.polls)
         out = [text(await c.call_tool("stand_by", {"until": "a glass"}))]
+        assert clock.polls[before:] == [0, 0.2, 0.2] and clock.now == 0.4
         with g.driver.lock:
             g.world.submit("call all hands")  # a notable line, while it stands by
         g.driver.tick(120)
@@ -920,36 +989,44 @@ def test_a_read_beside_a_held_call_is_answered_at_once(tmp_path):
     assert out["held"].count("== Sample at") == 1
 
 
-def test_a_held_call_sends_progress_until_the_turn_opens(tmp_path):
+def test_a_held_call_sends_progress_until_the_turn_opens(tmp_path, monkeypatch):
     """Package 28c: `stand_by` holds the call open until the stand-by ends, sending
     progress notifications while it waits (the SDK's progress on a tool call; standard
     clients reset their request timeout on each), then returns the turn. What a live
     client does with the notifications (Claude Desktop's timeout) is the owner's to see."""
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
-    b = g.bridge(wait=30, slice_s=0.2, progress_every=0.3)
+    # the bridge's clock is the test's (package 128, step 3): polls of two tenths, a report
+    # owed every three, so the reports fall after the second and the fourth poll, at four
+    # and eight tenths by the bridge's count; the glass is turned before the sixth such
+    # poll (the call's seventh: it looks once with no wait first), which brings the turn.
+    # (Read from the machine's clock, the first report's four tenths overran five on a busy
+    # machine seven runs in ten, and read "a second so far".)
+    clock = BridgeClock()
+    b = g.bridge(wait=30, slice_s=0.2, progress_every=0.3, clock=clock, monkeypatch=monkeypatch)
     seen: list[tuple[float, str | None]] = []
+    held: list[int] = []
 
     async def on_progress(progress: float, total: float | None, message: str | None) -> None:
         seen.append((progress, message))
 
-    def glass_later() -> None:
-        time.sleep(1.5)
-        g.driver.tick(A_GLASS_S)
-
     async def script(c):
         await c.call_tool("state", {})
-        threading.Thread(target=glass_later, daemon=True).start()
+        held.append(len(clock.polls))
+        clock.before[held[0] + 7] = lambda: g.driver.tick(A_GLASS_S)
         return text(
             await c.call_tool("stand_by", {"until": "a glass"}, progress_callback=on_progress)
         )
 
     out = session(b, script)
     assert out.startswith("Your turn is open: sample at Morning watch, 1 bell (04:30) (a glass).")
-    assert len(seen) >= 2
-    assert [p for p, _ in seen] == sorted(p for p, _ in seen)
+    # a look, then six polls of a slice each, the last bringing the turn; a held call of
+    # thirty seconds that took one second of the bridge's clock
+    assert clock.polls[held[0] :] == [0] + [0.2] * 6 and clock.now == pytest.approx(1.0)
+    assert [p for p, _ in seen] == [pytest.approx(0.4), pytest.approx(0.8)]
     assert seen[0][1].startswith("Waiting for the next turn: 0 seconds so far")
-    assert "standing by until a glass" in seen[0][1]
+    assert seen[1][1].startswith("Waiting for the next turn: a second so far")
+    assert all("standing by until a glass" in words for _, words in seen)
 
 
 def test_a_conditional_answer_with_none_stated_is_followed_up_over_mcp(tmp_path):

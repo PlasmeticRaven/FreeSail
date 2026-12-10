@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
-from own_page import PageClient
+from own_page import PageClient, receive_json
 
 from freesail.api import queries
 from freesail.api.session import make_world
@@ -284,7 +284,7 @@ def test_post_order_and_driver(client):
 
 def test_websocket_streams_events_and_snapshots(client):
     with client.websocket_connect("/ws") as ws:
-        hello = ws.receive_json()
+        hello = receive_json(ws)
         assert hello["type"] == "hello"
         assert hello["ship"]["spars"]
         assert hello["snapshot"]["tick"] == 0
@@ -293,7 +293,7 @@ def test_websocket_streams_events_and_snapshots(client):
         client.post("/api/order", json={"text": "set the jib"})
         kinds = []
         for _ in range(4):
-            m = ws.receive_json()
+            m = receive_json(ws)
             if m["type"] == "event":
                 kinds.append(m["event"]["kind"])
             if m["type"] == "snapshot":
@@ -302,12 +302,14 @@ def test_websocket_streams_events_and_snapshots(client):
 
         client.post("/api/driver", json={"action": "tick", "value": 3})
         ticks = []
-        while True:
-            m = ws.receive_json()
+        for _ in range(200):
+            m = receive_json(ws)
             if m["type"] == "snapshot":
                 ticks.append(m["snapshot"]["tick"])
                 if m["snapshot"]["tick"] == 3 and not m["snapshot"]["driver"]["running"]:
                     break
+        else:
+            raise AssertionError(f"no snapshot of tick 3 at rest in 200 messages: {ticks}")
         assert ticks[:3] == [1, 2, 3]  # every tick at 1x
 
         # the socket carries the game to the page and takes nothing from it (package 115,
@@ -317,7 +319,7 @@ def test_websocket_streams_events_and_snapshots(client):
         client.post("/api/order", json={"text": "set the fore topsail"})
         seen = False
         for _ in range(6):
-            m = ws.receive_json()
+            m = receive_json(ws)
             if m["type"] == "event" and "fore topsail" in m["event"]["text"]:
                 seen = True
                 break
@@ -735,12 +737,15 @@ def test_the_marks_are_laid_listed_and_rubbed_out():
     digest = world.log.digest()
     with PageClient(create_app(Driver(world))) as client:
         with client.websocket_connect("/ws") as ws:
-            assert ws.receive_json()["marks"] == []
+            assert receive_json(ws)["marks"] == []
             first = client.post("/api/marks", json=LINE).json()
             assert first["id"] == "m1" and first["points"] == LINE["points"]
-            pushed = ws.receive_json()
-            while pushed["type"] != "marks":
-                pushed = ws.receive_json()
+            for _ in range(200):
+                pushed = receive_json(ws)
+                if pushed["type"] == "marks":
+                    break
+            else:
+                raise AssertionError("the marks were not pushed in 200 messages")
             assert [m["id"] for m in pushed["marks"]] == ["m1"]
         assert client.post("/api/marks", json=RING).json()["radius_m"] == 1852.0
         assert client.post("/api/marks", json=NOTE).json()["text"] == "the Manacles?"
@@ -748,7 +753,7 @@ def test_the_marks_are_laid_listed_and_rubbed_out():
         assert [m["kind"] for m in marks] == ["line", "ring", "note"]
         assert [m["id"] for m in marks] == ["m1", "m2", "m3"]
         with client.websocket_connect("/ws") as ws:
-            assert [m["id"] for m in ws.receive_json()["marks"]] == ["m1", "m2", "m3"]
+            assert [m["id"] for m in receive_json(ws)["marks"]] == ["m1", "m2", "m3"]
         snap = client.get("/api/state").json()
         assert "chart_marks" not in snap and "Manacles" not in json.dumps(snap)
         assert client.delete("/api/marks/m2").json()["marks"][1]["id"] == "m3"

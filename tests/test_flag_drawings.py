@@ -489,8 +489,12 @@ def test_dress_ship_hangs_her_flags_until_undress_ship_sunset_or_the_colours_com
     w.submit("hoist the colours")
     w.submit("dress ship")
     assert queries.snapshot(w)["dressed"]
-    while S.light_now(w) != "night":
+    for _ in range(288):
+        if S.light_now(w) == "night":
+            break
         w.run(600)
+    else:
+        raise AssertionError("no night came in two days")
     w.run(61)
     assert queries.snapshot(w)["dressed"] == []
     assert "Sunset" in [e for e in w.log if e.kind == "colours.undressed"][-1].text
@@ -587,8 +591,12 @@ def test_a_fleet_in_harbour_dresses_on_its_nations_day_and_not_on_another():
     assert S.vessel_locker(ours).dressed and not S.vessel_locker(theirs).dressed
     assert not getattr(S.vessel_locker(under_way), "dressed", False)
     assert F.vessel_flies_words(w, ours).endswith("she is dressed in her flags")
-    while S.light_now(w) != "night":
+    for _ in range(192):
+        if S.light_now(w) == "night":
+            break
         w.run(900)
+    else:
+        raise AssertionError("no night came in two days")
     w.run(61)
     assert not S.vessel_locker(ours).dressed
     for day in ((1805, 6, 5), (1825, 6, 4)):

@@ -14,6 +14,7 @@ running server (`LiveGame` below; truths 7-600 on, `tests/test_known_truths.py`)
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -51,6 +52,33 @@ class PageClient(TestClient):
         if self.mark and f"{MARK_QUERY}=" not in url:
             url += ("&" if "?" in url else "?") + urlencode({MARK_QUERY: self.mark})
         return super().websocket_connect(urljoin(f"ws://{OWN}", url), subprotocols, **kwargs)
+
+
+SOCKET_READ_S = 60.0
+
+
+def receive_json(ws: Any, timeout_s: float = SOCKET_READ_S) -> Any:
+    """The next message of the page's socket, as `ws.receive_json()` gives it, or a failure
+    after `timeout_s` real seconds (package 128, step 3, line 6): the test client's own read
+    waits for ever, and a game that never sends the awaited message held the test, and its
+    worker, until the run was ended from outside. The wait is the same queue's read under
+    anyio's deadline, on the client's own event loop; a message that comes is not lost. A
+    minute is hundreds of times what a message takes (milliseconds), so that the timeout
+    is never what decides a test on a slow machine."""
+    import anyio
+
+    async def one() -> Any:
+        with anyio.fail_after(timeout_s):
+            return await ws._send_rx.receive()
+
+    try:
+        message = ws.portal.call(one)
+    except TimeoutError:
+        raise AssertionError(
+            f"the socket sent nothing in {timeout_s:g} seconds: the awaited message never came"
+        ) from None
+    ws._raise_on_close(message)
+    return json.loads(message["text"])
 
 
 class DoorClient(TestClient):
