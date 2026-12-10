@@ -1179,7 +1179,15 @@ def test_the_sides_top_runs_through_every_rail_point_and_the_head_rule(tmp_path,
     """The top of the drawn side passes through every point of `rail_m` within a millimetre;
     forward of the rail's end, where it ends abaft the stem head, it runs straight to the stem head
     (the head rule), and the stem head is the side's foremost top. Each station's top is a corner
-    of the side's strips."""
+    of the side's strips.
+
+    Package 90, the xebec (the lead's nudge 178, item 3): a stem head standing over the rail's
+    end at its own x, a post, is the head rule upright. The two cannot both be tops at one x: the
+    stem head is the top there, and the rail's end lies on the side's fore edge under it, the
+    stem's face, within a millimetre. Her stem head stands 0.15 m over her rail at x +16.27, the
+    post with a knob her plan shows. A stem head forgotten, the stem's top under the rail's end, is
+    no post, and the rail's end, no top there, fails as before (measured on her file, its stem
+    head's point taken away)."""
     hull = hull_of(path, builder)
     profile = hull["profile"]
     got = run_js(
@@ -1189,24 +1197,42 @@ def test_the_sides_top_runs_through_every_rail_point_and_the_head_rule(tmp_path,
         const tops = d.hull.stations
           ? P.formHull(d.hull).stations.map(s => [s.top[0], s.top[1]])
           : P.profileHull(d.hull.profile).stations.map(s => [s.x, s.pts[s.pts.length - 1][0]]);
+        const fore = d.hull.stations
+          ? P.formHull(d.hull).fore.pts.map(p => [p[0], p[1]])
+          : (s => s.pts.map(p => [s.x, p[0]]))(P.profileHull(d.hull.profile).stations.slice(-1)[0]);
         const corners = new Set();
         P.hullFigures(d.hull).filter(f => f.part === 'side').forEach(f => f.pts.forEach(p => {
           corners.add(p[0].toFixed(6) + ',' + p[2].toFixed(6));
         }));
-        return tops.map(t => [t[0], t[1], corners.has(t[0].toFixed(6) + ',' + t[1].toFixed(6))]);
+        return {
+          tops: tops.map(t => [t[0], t[1], corners.has(t[0].toFixed(6) + ',' + t[1].toFixed(6))]),
+          fore: fore,
+        };
         """,
     )
-    assert all(on for _x, _z, on in got)
-    for x, z in profile["rail_m"]:
-        assert [t for t in got if abs(t[0] - x) < 1e-6 and abs(t[1] - z) <= 0.001], x
+    tops = got["tops"]
+    assert all(on for _x, _z, on in tops)
     (rx, rz), (hx, hz) = profile["rail_m"][-1], profile["stem_m"][-1]
+    post = abs(hx - rx) < 1e-6 and hz > rz + 0.001
+    for x, z in profile["rail_m"][:-1] if post else profile["rail_m"]:
+        assert [t for t in tops if abs(t[0] - x) < 1e-6 and abs(t[1] - z) <= 0.001], x
+    if post:  # the rail's end on the stem's face, the fore edge's segment that spans its height
+        fore = got["fore"]
+        at = [
+            a[0] + (b[0] - a[0]) * (rz - a[1]) / (b[1] - a[1])
+            for a, b in zip(fore, fore[1:], strict=False)
+            if a[1] <= rz <= b[1] and b[1] > a[1]
+        ]
+        assert at and at[0] == pytest.approx(rx, abs=0.001)
     assert hx >= rx  # her rail ends at the stem head (the schooners') or abaft it, at a bulkhead
-    for x, z, _on in got:
+    for x, z, _on in tops:
         if x > rx:
             assert z == pytest.approx(rz + (hz - rz) * (x - rx) / (hx - rx), abs=0.001), x
+        elif post and abs(x - rx) < 1e-6:
+            assert z == pytest.approx(hz, abs=0.001), x  # the post's top, the stem head
         elif x >= profile["rail_m"][0][0]:
             assert z == pytest.approx(interp(profile["rail_m"], x), abs=0.001), x
-    assert max(x for x, _z, _on in got) == pytest.approx(hx, abs=1e-6)
+    assert max(x for x, _z, _on in tops) == pytest.approx(hx, abs=1e-6)
 
 
 @needs_node
@@ -1597,7 +1623,9 @@ def test_ahead_and_astern_no_station_is_hollow_and_the_widest_is_her_greatest_ha
 def test_no_side_figure_stands_forward_of_the_head_rule_above_the_water(tmp_path, path, builder):
     """Above the water every point of the side lies within her profile: the rail, the head rule
     to the stem head, the stem down to the water, and the stern's line up to the taffrail; so
-    the bow never rakes aft of the stem, nor runs forward of the head rule."""
+    the bow never rakes aft of the stem, nor runs forward of the head rule. A stem head standing
+    over the rail's end at its x, a post (the xebec's), is the head rule upright: the region runs
+    up it to the stem head and down the stem."""
     hull = hull_of(path, builder)
     profile = hull["profile"]
     rail, stem, stern = profile["rail_m"], profile["stem_m"], profile["stern_m"]
@@ -1609,7 +1637,8 @@ def test_no_side_figure_stands_forward_of_the_head_rule_above_the_water(tmp_path
         raise AssertionError("the line does not cross the water")
 
     region = [tuple(p) for p in rail]
-    if stem[-1][0] > rail[-1][0]:
+    post = abs(stem[-1][0] - rail[-1][0]) < 1e-6 and stem[-1][1] > rail[-1][1] + 0.001
+    if stem[-1][0] > rail[-1][0] or post:
         region.append(tuple(stem[-1]))
     region += [tuple(p) for p in reversed(stem[:-1]) if p[1] > 0.0]
     region += [(x_at_water(stem), 0.0), (x_at_water(stern), 0.0)]
@@ -1622,8 +1651,12 @@ def test_no_side_figure_stands_forward_of_the_head_rule_above_the_water(tmp_path
     above = [(p[0], p[2]) for pts in got for p in pts if p[2] > 1e-6]
     assert above
     assert [p for p in above if not inside_or_on(p, region)] == []
-    # the stem head, or the stem's fore edge where it stands forward of its head (the lugger's)
-    assert max(x for x, _z in above) == pytest.approx(max(q[0] for q in stem), abs=1e-6)
+    # the stem head, or the stem's fore edge where it stands forward of its head (the lugger's):
+    # its foremost point at the water or above it, as the side's (the xebec's is her cutwater at
+    # her load line, x +16.62, where a side point above the water stands at most at her stem's
+    # face, +16.27; package 90, the lead's nudge 178, item 3)
+    water_up = [p[0] for pts in got for p in pts if p[2] >= -1e-9]
+    assert max(water_up) == pytest.approx(max(q[0] for q in stem if q[1] >= 0.0), abs=1e-6)
 
 
 CLOSED = """
@@ -2422,8 +2455,17 @@ FOOT_SORTED = """
         const far = near === 'starboard' ? 'larboard' : 'starboard';
         const strips = side => hull.filter(f => f.part === 'side' && f.side === side && reach(f))
           .map(depth);
+        // a deck strip's height at the foot's x, between its two ends (level across the ship)
+        const heightAt = f => {
+          const xs = f.pts.map(p => p[0]), lo = Math.min(...xs), hi = Math.max(...xs);
+          const end = e => {
+            const at = f.pts.filter(p => Math.abs(p[0] - e) < 1e-9);
+            return at.reduce((s, p) => s + p[2], 0) / at.length;
+          };
+          return hi - lo < 1e-9 ? end(lo) : end(lo) + ((end(hi) - end(lo)) * (x - lo)) / (hi - lo);
+        };
         const decks = hull.filter(f => f.part === 'deck' && reach(f) &&
-          f.pts.some(p => Math.abs(p[2] - foot.pts[0][2]) < 0.05)).map(depth);
+          Math.abs(heightAt(f) - foot.pts[0][2]) < 0.05).map(depth);
         out.push({id: foot.id, view: name, foot: depth(foot), near: strips(near),
                   far: strips(far), decks: decks, top: foot.pts[1][2],
                   rest: [rest.pts[0], rest.sortAt, foot.pts[0], rest.pts[1]]});
@@ -2443,7 +2485,14 @@ def test_a_lower_masts_foot_is_sorted_behind_the_near_side(tmp_path, path):
     the mast was. The lugger's mizen is stepped abaft her deck's after end (x -8.70 against -8.27),
     on the deck's height held there, and so stands on no drawn strip of it; her round stern is so
     narrow there that heeled 20 and 30 degrees toward the viewer its foot comes nearer than her near
-    side, 0.22 m at 20 degrees, and is drawn over it: recorded, for the owner's eye."""
+    side, 0.22 m at 20 degrees, and is drawn over it: recorded, for the owner's eye.
+
+    The deck it stands on is the deck strip over its x whose height there, along the strip, is the
+    foot's within 0.05 m. Package 90, the xebec (the lead's nudge 178, item 3): her deck at her
+    side climbs aft, 0.68 m over the 4.06 m about her mizzen, so the ends of the strip under her
+    mizzen's foot stand 0.10 and 0.13 m from its height, and the rule that asked for an end within
+    0.05 m of it (a deck near level over a strip) found no deck under it. A mast stepped on no deck
+    finds none, as before."""
     graph = graph_of(path)
     profile = graph["hull"]["profile"]
     got = run_js(tmp_path, {"graph": graph}, FOOT_SORTED)
@@ -3940,9 +3989,7 @@ def test_the_frame_holds_the_yards_under_the_bowsprit_across_states(tmp_path, fa
 
 
 @needs_node
-@pytest.mark.parametrize(
-    "path", [p for p in PROFILED if p not in (CUTTER, LUGGER, SMACK, *TARTANES)]
-)
+@pytest.mark.parametrize("path", [p for p in PROFILED if p not in LEVEL_ROOT_M])
 def test_on_a_hull_drawn_from_her_profile_the_yards_hang_from_the_bowsprit_as_it_stands(
     tmp_path, path
 ):
@@ -3953,7 +4000,14 @@ def test_on_a_hull_drawn_from_her_profile_the_yards_hang_from_the_bowsprit_as_it
     they were cut, at their own stations; the spritsail's foot a metre above the water, the
     sprit topsail's clews at the spritsail yard's arms, the braces up to her fore top: every file
     with a jib-boom (the cutter, the lugger and the smack carry none, nor the tartane, whose éperon
-    carries the berthelot alone: Design-Ship-Tartane.md §4.3)."""
+    carries the berthelot alone: Design-Ship-Tartane.md §4.3).
+
+    Package 90, the xebec (the lead's nudge 178, item 3): the rule, not a list of names. A spar
+    under the sprit yards stands from the stem head; a level spar, whose file's end gives no rise
+    from there (`LEVEL_ROOT_M`, which the level-root test holds to that geometry), carries no
+    jib-boom (that test asserts it), and is not cut here: the four above, and the xebec's boomkin
+    on her beak. A file whose spar rises and that forgets its jib-boom fails here."""
+    assert "jib_boom" in {s["class"] for s in graph_of(path)["spars"]}, path
     graph = with_sprit_yards(path)
     got = run_js(tmp_path, {"graph": graph}, SPRIT_FIGURES)
     deck = graph["hull"]["deck_height_m"]
@@ -6515,6 +6569,9 @@ def test_a_level_bowsprit_is_rooted_at_the_rail_at_the_stem_beside_its_sheets_he
         assert heel[2] == pytest.approx(stem_head, abs=0.001)
         assert tip[2] > heel[2]
         return
+    # a level spar carries no boom forward of it (the yards under the bowsprit hang from one that
+    # rises; package 90, the xebec, the lead's nudge 178, item 3)
+    assert not [s for s in graph["spars"] if s["class"] in ("jib_boom", "flying_jib_boom")]
     root, old_root, sheet = LEVEL_ROOT_M[path]
     assert stem_head == pytest.approx(old_root, abs=0.001)
     assert heel == pytest.approx([hx, 0.0, root], abs=0.001)
