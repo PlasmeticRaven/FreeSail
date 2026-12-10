@@ -6876,9 +6876,14 @@ def test_truth_7b_108_py_m_freesail_opens_the_harbour_and_shows_a_started_game_a
             assert written["written"]
             d = c.post("/api/harbour/doors", json={"door": "local", "station": "captain"}).json()
             assert d["state"] == "running"
+            # until the harbour has the door's exit code, not only until its process is gone
+            # (package 128, step 3: "ended" is said from the process's exit, the code a
+            # moment later, when the door's output is read out)
             deadline = time.monotonic() + 60
-            while c.get(f"/api/harbour/doors/{d['id']}").json()["state"] == "running":
-                assert time.monotonic() < deadline
+            while (r := c.get(f"/api/harbour/doors/{d['id']}").json())["state"] == "running" or r[
+                "code"
+            ] is None:
+                assert time.monotonic() < deadline, r
                 time.sleep(0.2)
             state = c.get("/api/harbour/state").json()
             assert state["desktop"]["entries"] == ["freesail-captain", "freesail-director"]
@@ -7956,10 +7961,18 @@ def test_truth_7b_130_a_seat_starts_the_api_door_admits_it_under_its_budget_and_
                 except AssertionError:
                     out = c.get(f"/api/harbour/doors/{started['id']}").json()["output"]
                     raise AssertionError("\n".join(out)) from None
+                # Package 128, step 3: the door is waited for until the harbour has its exit
+                # code, not only until its process is gone. The harbour says "ended" from
+                # the moment the process exits (`_Door.running` asks the process) and has
+                # the code and the door's last line only when its reader thread has read
+                # the output out (`_Door._read`); a look between the two saw "ended" with no
+                # code, and the truth failed `None == 3` once in a busy slow tier (the
+                # census's note, and this step's first whole pass). The code is still 3.
                 ended = _until(
                     lambda: (
                         (r := c.get(f"/api/harbour/doors/{started['id']}").json())["state"]
                         == "ended"
+                        and r["code"] is not None
                         and r
                     ),
                     120,

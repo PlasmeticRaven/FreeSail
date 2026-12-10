@@ -1133,9 +1133,14 @@ def test_a_door_that_dies_is_said_so_in_its_pane(tmp_path):
             assert d["state"] == "running" and d["words"].startswith(
                 "The local runner at the watcher"
             )
+            # until the harbour has the door's exit code, not only until its process is gone
+            # (package 128, step 3: it says "ended" from the process's exit and has the code
+            # and the last line only when its reader has read the output out)
             out = _until(
                 lambda: (
-                    (r := c.get(f"/api/harbour/doors/{d['id']}").json())["state"] == "ended" and r
+                    (r := c.get(f"/api/harbour/doors/{d['id']}").json())["state"] == "ended"
+                    and r["code"] is not None
+                    and r
                 )
             )
             assert out["code"] == 2  # the local runner's EXIT_UNREACHABLE
