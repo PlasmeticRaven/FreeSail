@@ -50,7 +50,7 @@ was written into the sea's hourly record before the start by a scratch launcher,
 own was. The sea served: "a confused sea, the swell from the south-westward", the wind sea
 1.06 m at 4.1 s, the swell 2.06 m from 225° at 8.6 s. The page was at
 `?view=webgl&light=1&ships=1&coast=1&orbit=1&sea=1&flash=1&smoke=1&cloth=1&shadow=1&aback=1`.
-The owner played it himself.
+The owner played it directly.
 
 `pictures/4-seaway-from-astern-heel-4-to-starboard.jpg`: her from right astern in the orbit, the
 waves to the horizon, her heel 4° to starboard as she rolls.
