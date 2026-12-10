@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 20:38 UTC (THE TARTANE IS ON THE TRUNK at f6345ce6: package 135's step 1 and the xebec's and polacre's files may begin; OWED BY THE ENGINE AT ONCE, one small hash: her heave-to after getting under way from her anchor, the no-way line that names no order, a boat order dropped unsaid at the anchor, and words). Nudge number: 172.
+Latest note: 2026-12-10, 21:05 UTC (THE OWNER'S NOTE 9 SAID EXACTLY: it is the smoke of ANOTHER ship's guns that rises and falls with the followed ship's roll; her own smoke is right; for the smoke's step, with a test; no reply needed). Nudge number: 173.
