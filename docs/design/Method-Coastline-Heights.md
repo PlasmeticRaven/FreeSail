@@ -45,6 +45,29 @@ logically."
 3. **Everything else stands as written:** the tiers, the steps, the checks, and rules 5.1 to 5.4,
    which are still owed.
 
+## The owner's word, 2026-12-10, and the lead's rulings (nudges 165 and 166, on the trunk)
+
+Added by the coordinating session. The method is now package 135's, for the coast step. The
+lead's rule of the true position, and its rulings on rules 5.2 to 5.4, are in the trunk's
+docs/dev/M7-WorkPackages.md at 6040f374 and 9d5deca0.
+
+1. **Built for what can be seen from the water** (the owner, nudge 166): "the inland terrain,
+   that which is not likely to be visible anywhere from the water, may be greatly simplified
+   for performance and work concerns. Only terrain which is necessary for coastal navigation
+   or pilotage need be detailed."
+   - The coast step's plan says how "seen from the water" is decided. The lead's plain test is
+     a line of sight from the sea within the served visibility. It also says what that saves.
+   - Tier 3's inland cells beyond the coast's skyline may be coarser, or not drawn.
+2. **Dangers above water are drawn,** first, with a fair first set of models. **Marks are
+   drawn,** with stand-ins acceptable for most, at their true places and heights.
+3. **Rule 5.2, Teide:** no real mountain is clipped. Propose how a land cell holds it (metres
+   on land, or a second scale), with what it does to the tiles' bytes and tests; the lead rules
+   on the measure.
+4. **Rule 5.3:** the coast is drawn true against her reckoning, served from her own position,
+   never as places on the globe (nudge 165's rule, points 1 to 3).
+5. **Rule 5.1:** the licence accepted, with its notice in the chart's manifest and the about
+   text.
+
 ## 1. What was done for Cartagena
 
 ### 1.1 The piece
