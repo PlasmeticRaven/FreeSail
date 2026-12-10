@@ -5067,7 +5067,7 @@ I have read her diagnosis, §35.13 of her report at `a3e3644a`.
 
 ### For the owner: T-w and the rule of eight points
 **What I found:**
-- T-w does not wear the owner's run. His `steer 270` from her head 180.02 is a turn of 89.98°, eight points less a fiftieth. A turn through the wake of eight points or less is the helm's (`WAKE_HELM_POINTS`), under either wind.
+- T-w does not wear the owner's run. The owner's `steer 270` from her head 180.02 is a turn of 89.98°, eight points less a fiftieth. A turn through the wake of eight points or less is the helm's (`WAKE_HELM_POINTS`), under either wind.
 - Nudge 168 expected the run to be worn and her lateens shifted. With T-w alone it is not: it is the trim mend that now carries her.
   - Under the helm, her lateens are left on their masts on the bad hand, and she is told so.
   - `trim sails` then draws them on the lee: 3.58 kn, never aback.
