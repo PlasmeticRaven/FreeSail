@@ -1704,8 +1704,9 @@ NO_GALLERY_OR_LIGHT = {
 # lower height of breadth (pages-polacre.md §2.2, her `breadth_line_m`) but no depth, so her files
 # file none and none is drawn (measured on her files, 2026-12-10). The merchant brig's sourced 0.64
 # m carried by her breadth, 0.56, would run through her stern chase ports at x -12.0 (the wale
-# 1.70 to 2.26 m over the trader's water there, the sill 1.98): for the lead (her report §5). She
-# leaves the set when her wale's depth is read or ruled.
+# 1.70 to 2.26 m over the trader's water there, the sill 1.98). The lead's nudge 184: she stays
+# here until her wale's depth is read; no port moves for it, and a wale at a carried depth is the
+# owner's, asked with her bow in package 135's pictures.
 WALE_UNREAD = {NEUFCHATEL, *POLACRES}
 # The bilander (package 75, B4) has her lights and no gallery: Gwyn's stern view draws her stern
 # round with three oval lights in one band, and the oval badge on each quarter is carving in

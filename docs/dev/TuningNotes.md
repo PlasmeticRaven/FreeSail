@@ -44955,7 +44955,7 @@ Her rows in `tests/test_view_geometry.py` were written by the viewer's own probe
 | `STEM_TACKED` | none: her head sails are cut from her file's corners | `LINE_ENDS` |
 | `RIGHTLY_WITHOUT` gallery and light (`UNGALLERIED_POLACRES`) | no gallery and no stern light read on her | `CLOSED` |
 | `NO_BOOM` | her lateens, square sails and head sails on no boom; the mizen's outrigger is filed as no spar | `test_every_boom_on_a_drawn_hull_is_topped_up_to_clear_her_taffrail` |
-| `WALE_UNREAD` | her wale's depth not read (Steel gives its lower edge, her breadth line); for the lead | `CLOSED` |
+| `WALE_UNREAD` | her wale's depth not read (Steel gives its lower edge, her breadth line); kept by the lead's nudge 184 until it is read | `CLOSED` |
 
 The pole list (`test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_below`, its `file` case) moved:
 
