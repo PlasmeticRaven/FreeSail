@@ -6033,3 +6033,110 @@ Beside what V-g39's note adds to it:
 ### Next
 
 I stop here and wait for the coordinating session's message.
+
+## 2026-12-10: the seats' step planned at 5edfa2c, and the owner's notes placed in the steps
+
+The lead's nudge 170 (trunk 07220321) brings one step of package 135 forward, to follow step
+1: each seat's picture and chart of its own ship (the owner's note 18). It also places my share
+of the owner's thirty-five notes. The owner's answers on notes 12, 2 and 31 (Part F, V-g41 to
+V-g43, at 8534fd86 on the package's branch) are folded in below.
+
+### The file
+
+`docs/design/Plan-Package135-Seats.md`, at 5edfa2c: 75 lines and 830 words, one page, plain and
+numbered, with no code. Its commit touches nothing else. It proposes a painter kept by the
+server: a headless browser of its own that paints each station from its own hull's snapshot and
+drawing. No page ever paints for a station.
+
+### Found in reading for it, at the trunk's 07220321
+
+1. **The page paints from its own state.** Every station's picture comes from the page's
+   snapshot, its drawing and its zoom: those of the hull it follows. Nothing in the request
+   says whose picture it is.
+2. **The chart picture draws the player's pencil.** `client/map.js:1278` draws the marks in
+   `_render`, for the page and the picture alike. The note on the marks in
+   `freesail/ui/server.py` says a model's door does not see them. So today even a station
+   aboard the player's own ship is shown the player's pencil.
+3. **The asking hull is known where the picture is asked.** A station's tools read `world.own`
+   as its own hull (`World.as_hull`, a stack for each thread). Built that way for two hulls
+   promoted in the squadron, each hull's own snapshot took 1.6 to 2.0 ms and her drawing 7.5
+   to 20 ms, each with her own reckoning.
+4. **A held picture is fetched by its id with the seating's key alone**
+   (`agents/remote.py`, `Desk.picture`). Nothing checks that the station asked for it.
+5. **A page cannot paint for another hull.** It would have to be sent that hull's snapshot and
+   drawing, which rule 5 forbids. So the painter is the server's own.
+6. **The tests that stand for a page painting:**
+   - `tests/messages_api.py`'s `page`, which two tests of `tests/test_api_door.py` use;
+   - `tests/test_mcp_server.py`'s pictures test;
+   - `tests/test_pictures.py`, with the real browser.
+
+   The plan moves each one, declared.
+
+### Measured for it
+
+On a scratch tree at 07220321, with the convoy at seed 7, in headless Chromium on four cores in
+software, by the page's own `FreeSailApp.picture`, eight times each, the PNG included:
+
+| Picture | Drawn, median (most) | With the PNG out, median (most) |
+|---|---|---|
+| Chart, harbour span | 3.2 ms (4.5) | 15.8 ms (19.0) |
+| Chart, coast span | 2.9 ms (3.4) | 12.7 ms (15.3) |
+| Chart, passage span | 5.8 ms (9.3) | 18.8 ms (30.1) |
+| Chart, whole | 8.2 ms (15.1) | 21.5 ms (29.4) |
+| Ship's view from 90° | 29.8 ms (47.8) | 41.6 ms (58.4) |
+| Ship's view from 0° | 31.4 ms (73.5) | 43.6 ms (86.1) |
+| Ship's view from 225° | 31.1 ms (59.0) | 44.4 ms (72.3) |
+
+- **The browser's start:** 0.13 s, warm.
+- **The page ready:** 0.18 s.
+- **The browser's memory:** 369 MB proportional set size with the whole page loaded.
+- **The chart's region:** 3.9 MB in 0.23 to 0.28 s over the server's route.
+- **A snapshot and the ship's drawing:** 3.5 to 6.1 ms and 4.9 to 7.4 ms over the routes.
+
+### The owner's notes, placed in the steps
+
+1. **Step 1:**
+   - note 3 (the words under the pointer), as planned;
+   - note 29: `client/instruments.js` greys the work in hand while below and asleep, then
+     writes the whole list over it in the same frame. It is mended with its test, the first
+     hash of mine that touches `client/`.
+2. **The seats' step** follows step 1 (the plan at 5edfa2c).
+3. **A hash of today's view,** proposed. Step 1 promises every pinned picture unmoved (nudge
+   168, 2), so the mends that move pins go in a hash of their own. My pick is the viewer's
+   branch, as package 90's next viewer hash; the other place is the head of package 135,
+   before step 1. It would hold:
+   - **note 12 (V-g41):** `projection.js`'s `portOpen` counts a gun off its carriage as open.
+     A dismounted gun's port is to be shut once the guns are secured. The game holds no port
+     lid's damage (`combat/ports.py` and `combat/guns.py` shut a lid for the sea and for a gun
+     housed, and nothing shoots one away), so no lid is drawn shot away until the engine serves
+     one. The pins move only for a ship with a gun dismounted,
+     declared old beside new. The WebGL reads the same skeleton's ports.
+   - **note 2 (V-g42), traced first:** the mizen topgallant staysail with the wind right aft,
+     on every ship that sets one, then the band toward the quarter. If the cause is the served
+     side of the sheet, and not the viewer's, I say so then.
+   - **`harbour.js:119`** (it starts before the list loads), and today's `clockAt` clamp. Nudge
+     165 kept that clamp in today's view. If it is now eased as the WebGL's clock is, that is
+     the lead's word to confirm.
+4. **Step 2, the light and the night:** note 4's sleep overlay, a dark starry fade while the
+   player sleeps. Its drawing is one fade over the view, to be measured there; its work is the
+   gate on what is shown asleep. The chart's half waits on package 99.
+5. **Step 4, the guns' rounds:** note 9, the enemy's smoke left in the world's frame, not
+   rising and falling with her own roll.
+6. **Step 5, the cloth:** note 31 (V-g43). The cloth is drawn only, never a shape the sail
+   physics does not have. It is costed there; nothing now.
+7. **Step 10, the model's picture,** after the seats' step: notes 5, 6 and 8.
+   - **Note 6** (focused on a mark, from the deck at head height, a glass's zoom) joins the
+     arguments proposed there.
+   - **Note 5** (a picture primed for a moment to come) wants a line of design: the stand-by's
+     event list takes the picture at the event's tick and gives it at the next sample.
+   - **Note 8** (an action camera) wants its cost in a station's context. A chart is 1,080,000
+     pixels and a ship's view 691,200, so a picture every few seconds for a minute is tens of
+     pictures in one conversation, with the clock held at 1x while it runs.
+8. **Step 12, the orbit:** note 7's camera on the quarterdeck, with a fixed pan and the glass
+   at two powers on the wheel.
+9. **After package 134 has joined:** note 34's anchors, cables, mooring and kedging. The boats
+   go with the boat list.
+
+### Next
+
+I stop here and wait for the coordinating session's message.
