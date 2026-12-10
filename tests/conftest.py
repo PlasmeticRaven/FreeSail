@@ -22,9 +22,10 @@ module-scoped fixture of its own module is put in an `xdist_group` named for the
 `pyproject.toml`'s `addopts`) sends each group whole to one worker: each fixture is built
 once a run and every other test still spreads, one at a time.
 
-A test renamed or a new long test is not caught by the node ids: re-measure with
+A new long test is not caught by the node ids: re-measure with
 `python -m pytest -n 4 --slow --durations=0` and bring `SLOW_TESTS` up to date when the
-fast tier grows slow.
+fast tier grows slow. A test renamed is caught: an entry of the lists that names no test
+collected fails the collection, the entry named (package 128, step 3).
 
 **The shards and the order** (package 128, step 2). The groups are made first, and a
 shard (`FREESAIL_SHARD=i/n`, the cloud's runs) takes whole groups: the units (a group, or
@@ -420,7 +421,6 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_mcp_server.py::test_a_scripted_passage_of_three_glasses_with_the_clock_turned_by_the_game",
         "test_mcp_server.py::test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port",
         "test_orders_m4a.py::test_steady_out_the_bowlines_re_hauls_them_after_falling_off_and_coming_up",
-        "test_orders_m4a.py::test_the_starter_file_loads_in_the_console_with_the_well_refused_and_the_rest_entered",
         "test_orders_m4a.py::test_the_starter_file_loads_on_the_server_driver",
         "test_python_api.py::test_a_python_rule_saves_as_its_name_and_source_and_loads_listed_but_belayed",
         "test_python_api.py::test_a_when_rule_with_a_duration_fires_as_its_twin_does",
@@ -453,7 +453,6 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_rollup.py::test_below_sixty_the_samples_are_as_they_were",
         "test_rollup.py::test_the_console_prints_the_rollup_at_sixty_and_every_line_below",
         "test_rollup.py::test_the_server_sends_rollups_at_sixty_and_events_below",
-        "test_rollup.py::test_the_server_takes_speed_to_three_hundred_and_serves_the_store_by_ticks",
         "test_routine.py::test_a_crewed_world_through_a_day",
         "test_routine.py::test_same_crew_same_clock_same_calls_same_notes_and_fatigues",
         "test_sea.py::test_a_reef_takes_half_as_long_again_in_a_heavy_sea_as_in_a_smooth_one",
@@ -517,10 +516,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_longitude.py::test_the_chronometer_is_the_scenarios_and_keeps_greenwich_time_with_its_error",
         "test_longitude.py::test_the_lunar_occupies_the_master_and_two_mates_and_answers_an_hour_later",
         "test_longitude.py::test_the_master_winds_it_at_eight_and_a_forgotten_one_runs_down",
-        "test_orders_m4a.py::test_the_starter_file_loads_in_the_console_with_the_well_held_and_the_rest_entered",
         "test_server.py::test_ease_on_station_eases_the_clock_on_a_sample_and_says_so",
         "test_standing.py::test_she_is_hove_to_from_the_heave_to_until_she_fills_away",
-        "test_standing.py::test_the_well_is_held_in_the_book_and_never_fires",
         # package 37f: six hours hove to for each ship, the watch's hands at the tending,
         # the starter book asleep through a heave-to, the Goulet's eight hours at anchor,
         # and a standing order held through two watches (measured at `-n 4`)
@@ -824,6 +821,44 @@ SLOW_TESTS: frozenset[str] = frozenset(
 # them all and the rule need not be remembered. A new test over every hull is added here.
 EVERY_HULL_TESTS: frozenset[str] = frozenset(
     {
+        # package 128, step 3: twenty that walk the ship files and were not here (found by
+        # reading every walk of data/ships in tests/, the game and the tools, and every
+        # test that reaches one; docs/design/Report-Package128-Step3.md says how): over
+        # every file, over the hulls drawn from a profile less those a set names, or over
+        # every file with a property (a port gun, a bill that keeps marines) that a new
+        # hull may have; and truth 7-190 itself, whose rows are every armed file's by its
+        # own guard
+        "test_bill_by_fit.py::test_every_fit_of_a_ship_whose_bill_keeps_marines_mans_every_crew"
+        "_at_the_beat",
+        "test_bill_marines_and_flag.py::test_no_file_carries_either_key_and_each_pickles_as_before",
+        "test_known_truths.py::test_truth_7_190_every_armed_files_lowest_lee_port_shuts_at_its"
+        "_heel_and_a_roll_sooner",
+        "test_known_truths.py::test_truth_7_450_a_port_guns_inboard_figures_are_behind_its_side"
+        "_and_lid",
+        "test_lateen_whole.py::test_a_wear_given_up_by_a_ship_of_today_says_what_it_said",
+        "test_probes_90.py::test_the_table_of_carriers_names_committed_files_and_the_four_keys",
+        "test_schooner_mast.py::test_the_guard_reads_twenty_files_her_three_parts_and_the_brigs"
+        "_main_yards_among_them",
+        "test_view_action.py::test_a_port_guns_inboard_figures_paint_behind_its_side_and_lid"
+        "_from_outboard",
+        "test_view_geometry.py::test_each_gallery_and_band_of_lights_lies_at_its_place",
+        "test_view_geometry.py::test_every_other_gaff_sail_keeps_the_foot_and_the_bundle_it_was"
+        "_drawn_with",
+        "test_view_geometry.py::test_no_sky_shows_between_the_head_and_the_stem_from_abaft_the"
+        "_beam",
+        "test_view_geometry.py::test_on_a_hull_drawn_from_her_profile_the_yards_hang_from_the"
+        "_bowsprit_as_it_stands",
+        "test_view_geometry.py::test_the_head_and_the_galleries_stay_inside_the_fixed_frame"
+        "_across_states",
+        "test_view_geometry.py::test_the_head_lies_on_head_m",
+        "test_view_geometry.py::test_the_sets_of_files_with_no_part_name_files_that_exist",
+        "test_view_geometry.py::test_the_stern_lights_are_seen_only_from_abaft_the_transom",
+        "test_view_geometry.py::test_the_stern_seen_from_abaft_is_painted_after_the_rest_of_the"
+        "_hull",
+        "test_view_geometry.py::test_the_stern_stays_under_a_rig_figure_abaft_and_nearer",
+        "test_view_geometry.py::test_the_transom_runs_from_the_knuckle_to_the_taffrail",
+        "test_view_geometry.py::test_the_transom_stands_at_the_taffrail_and_transom_hb_m_its"
+        "_foot_rounded_up",
         "test_bellerophon.py::test_her_and_the_64s_lee_helm_lying_a_try_is_their_files_alone",
         "test_bellerophon.py::test_only_the_two_deckers_carry_the_numbering_key_and_every_other"
         "_gun_is_as_it_was",
@@ -1184,10 +1219,124 @@ def _chosen_on_the_command_line(config: pytest.Config) -> bool:
     return bool(config.getoption("keyword")) or any("::" in str(a) for a in config.args)
 
 
+# ---------------------------------------------------------------------------
+# The lists above name tests that exist (package 128, step 3)
+# ---------------------------------------------------------------------------
+
+# An entry of `SLOW_TESTS`, `EVERY_HULL_TESTS` or `EVERY_SCENARIO_TESTS` that names no
+# test, or a fixture of `DAY_FIXTURES` that no test of its file reads, fails the
+# collection with the entry named. Before it a test renamed left its entry behind without
+# a word and ran in the other tier: four entries of `SLOW_TESTS` named nothing (two of
+# tests/test_orders_m4a.py and one each of tests/test_rollup.py and tests/test_standing.py,
+# their tests renamed when the well's order left the starter book and the server's speed
+# went to a thousand; the tests have run in the fast tier since, and the entries are gone).
+#
+# An entry is judged only against a file that gave tests to this collection, and only
+# when no test was named by its id: a file collected is collected whole, whatever `-k`,
+# `-m`, `--slow` or a shard then leave out (this runs before any of them), and a file not
+# collected (a run of one file, a module skipped whole for want of a package) says
+# nothing of its entries either way.
+
+
+def _entries_that_name_nothing(config: pytest.Config, items: list[pytest.Item]) -> list[str]:
+    if any("::" in str(a) for a in config.args):
+        return []
+    by_file: dict[str, list[pytest.Item]] = {}
+    for item in items:
+        by_file.setdefault(item.path.name, []).append(item)
+    names = {item.nodeid.removeprefix("tests/") for item in items}
+    functions = {name.split("[", 1)[0] for name in names}
+    nothing = [
+        f"SLOW_TESTS: {entry}"
+        for entry in SLOW_TESTS
+        if entry.split("::", 1)[0] in by_file and entry not in names and entry not in functions
+    ]
+    for which, entries in (
+        ("EVERY_HULL_TESTS", EVERY_HULL_TESTS),
+        ("EVERY_SCENARIO_TESTS", EVERY_SCENARIO_TESTS),
+    ):
+        nothing += [
+            f"{which}: {entry}"
+            for entry in entries
+            if entry.split("::", 1)[0] in by_file and entry not in functions
+        ]
+    for file, fixtures in DAY_FIXTURES.items():
+        if file in by_file:
+            read = {name for item in by_file[file] for name in item.fixturenames}
+            nothing += [f"DAY_FIXTURES: {file}: {name}" for name in fixtures - read]
+    return sorted(nothing)
+
+
+def _names_nothing_words(nothing: list[str]) -> str:
+    return (
+        "tests/conftest.py: these entries of its lists name no test collected (a test "
+        "renamed or gone: mend the entry):\n  " + "\n  ".join(nothing)
+    )
+
+
+_NAMES_NOTHING = pytest.StashKey[list]()
+
+# The share of the collected tests with no row in the timing table above which the run
+# says so (a word, never a failure: an untimed test is dealt as a second and is never left
+# out, so a table that lags only unbalances the shards). At the step's start 167 of 11,000
+# had none, a share of one and a half in a hundred.
+UNTIMED_SHARE_SAID = 0.02
+
+_TIMINGS_WORD = pytest.StashKey[str]()
+
+
+def _the_timing_tables_word(config: pytest.Config, items: list[pytest.Item]) -> str:
+    """What is wrong with the timing table for this collection, in a line, or nothing: the
+    file missing, rows for tests no longer collected (judged only when the whole of
+    tests/ was collected, by no argument on the command line), or more than
+    `UNTIMED_SHARE_SAID` of the collected tests without a row."""
+    if not TIMINGS_PATH.exists():
+        return (
+            f"timing table: {TIMINGS_PATH.name} is missing: every test is dealt as a second, "
+            "the shards and the order by no measure (python tools/test_census.py timings)"
+        )
+    timings = _read_timings()
+    keys = {timing_key(item) for item in items}
+    words = []
+    whole = config.args_source == pytest.Config.ArgsSource.TESTPATHS
+    stale = sorted(set(timings) - keys) if whole else []
+    if stale:
+        rows = "row" if len(stale) == 1 else "rows"
+        words.append(f"{len(stale)} {rows} for tests no longer collected (the first: {stale[0]})")
+    untimed = [k for k in keys if k not in timings]
+    if keys and len(untimed) > UNTIMED_SHARE_SAID * len(keys):
+        words.append(
+            f"no row for {len(untimed)} of {len(keys)} tests collected, more than "
+            f"{UNTIMED_SHARE_SAID:.0%}"
+        )
+    if not words:
+        return ""
+    return (
+        f"timing table: {TIMINGS_PATH.name} has "
+        + " and ".join(words)
+        + "; refresh it: python tools/test_census.py timings"
+    )
+
+
 # First, so that the marks are in place before `-m` selects and before xdist's worker
 # writes the groups into the node ids.
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    nothing = _entries_that_name_nothing(config, items)
+    if nothing and hasattr(config, "workerinput"):
+        # an xdist worker cannot end the run in words (an error raised here reaches the
+        # controller as a difference between the workers' collections): it runs nothing
+        # and sends the entries back, and the controller says them and fails the run
+        config.workeroutput["freesail_names_nothing"] = nothing
+        config.hook.pytest_deselected(items=list(items))
+        items[:] = []
+        return
+    if nothing:
+        raise pytest.UsageError(_names_nothing_words(nothing))
+    word = _the_timing_tables_word(config, items)
+    config.stash[_TIMINGS_WORD] = word
+    if hasattr(config, "workerinput"):  # an xdist worker: the controller says it
+        config.workeroutput["freesail_timings_word"] = word
     for item in items:
         if _is_slow(item):
             item.add_marker(pytest.mark.slow)
@@ -1384,6 +1533,9 @@ class _GroupsOnTheirWorker:
 
 _GROUP_WORKERS = pytest.StashKey[dict]()
 _SUFFIX_MENDED = pytest.StashKey[int]()
+# the workers that went down without their report (crashed, or ended by a timeout): what
+# groups they ran, and whether whole, is not known
+_WORKERS_UNHEARD = pytest.StashKey[list]()
 
 
 @pytest.hookimpl(trylast=True)
@@ -1393,21 +1545,63 @@ def pytest_sessionstart(session: pytest.Session) -> None:
         config.pluginmanager.register(_GroupsOnTheirWorker(config), "freesail-groups-whole")
 
 
+def _groups_split(config: pytest.Config) -> list[str]:
+    workers: dict[str, set[str]] = config.stash.get(_GROUP_WORKERS, {})
+    return sorted(g for g, w in workers.items() if len(w) > 1)
+
+
 def pytest_terminal_summary(terminalreporter, exitstatus, config: pytest.Config) -> None:
-    """Under xdist with loadgroup, on the controller: the groups whole and split."""
-    if hasattr(config, "workerinput") or getattr(config.option, "dist", "no") != "loadgroup":
+    """Under xdist with loadgroup, on the controller: the groups whole and split, and the
+    workers not heard from, whose groups are counted as neither."""
+    if hasattr(config, "workerinput"):
+        return
+    _say_what_names_nothing(terminalreporter, config)
+    if getattr(config.option, "dist", "no") != "loadgroup":
         return
     workers: dict[str, set[str]] = config.stash.get(_GROUP_WORKERS, {})
-    if not workers and not config.stash.get(_SUFFIX_MENDED, 0):
+    unheard = sorted(config.stash.get(_WORKERS_UNHEARD, []))
+    if not workers and not config.stash.get(_SUFFIX_MENDED, 0) and not unheard:
         return
-    split = sorted(g for g, w in workers.items() if len(w) > 1)
+    split = _groups_split(config)
     named = ", ".join(split[:5]) + (f" and {len(split) - 5} more" if len(split) > 5 else "")
     terminalreporter.write_line(
         f"xdist groups: {len(workers) - len(split)} whole on one worker, {len(split)} split"
         + (f" ({named})" if split else "")
+        + (
+            f", unknown for {len(unheard)} worker{'' if len(unheard) == 1 else 's'} that "
+            f"went down without a report ({', '.join(unheard)})"
+            if unheard
+            else ""
+        )
         + f"; ids given their group's suffix by tests/conftest.py: "
         f"{config.stash.get(_SUFFIX_MENDED, 0)}"
     )
+    if split:
+        terminalreporter.write_line(
+            "xdist groups: a group split over workers builds its worlds again on each: the "
+            "run fails for it (tests/conftest.py, package 128, step 3)"
+        )
+
+
+def _say_what_names_nothing(terminalreporter, config: pytest.Config) -> None:
+    nothing = config.stash.get(_NAMES_NOTHING, [])
+    if nothing:
+        terminalreporter.write_line("ERROR: " + _names_nothing_words(nothing), red=True)
+
+
+# A split group fails the run (package 128, step 3; step 2 printed it and went on): a group
+# on two workers has had its module's worlds built twice, which is the fault that went
+# unseen from pytest 9.2.0's release to step 2. After xdist's own end of the session, by
+# which every worker's report is in.
+@pytest.hookimpl(trylast=True)
+def pytest_sessionfinish(session: pytest.Session, exitstatus) -> None:
+    config = session.config
+    if hasattr(config, "workerinput"):
+        return
+    if config.stash.get(_NAMES_NOTHING, []):
+        session.exitstatus = pytest.ExitCode.USAGE_ERROR
+    elif _groups_split(config) and session.exitstatus == pytest.ExitCode.OK:
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
 
 
 # Under xdist the controller collects nothing: the workers' count comes back with them.
@@ -1416,6 +1610,13 @@ def pytest_testnodedown(node, error) -> None:
     output = getattr(node, "workeroutput", None) or {}
     left_out = output.get("freesail_slow_left_out", 0)
     stash = node.config.stash
+    if output.get("freesail_names_nothing"):
+        stash[_NAMES_NOTHING] = output["freesail_names_nothing"]
+    if "freesail_timings_word" in output or "freesail_names_nothing" in output:
+        stash[_TIMINGS_WORD] = output.get("freesail_timings_word", "")
+    elif getattr(node.config.option, "dist", "no") == "loadgroup":
+        # no report at all: every worker writes the word at its collection
+        stash.setdefault(_WORKERS_UNHEARD, []).append(str(node.gateway.id))
     stash[_LEFT_OUT] = max(stash.get(_LEFT_OUT, 0), left_out)
     workers = stash.setdefault(_GROUP_WORKERS, {})
     for group in output.get("freesail_groups_ran", {}):
@@ -1426,12 +1627,18 @@ def pytest_testnodedown(node, error) -> None:
 
 
 def pytest_unconfigure(config: pytest.Config) -> None:
-    """The fast tier's last line, after pytest's own summary (on the controller only)."""
-    left_out = config.stash.get(_LEFT_OUT, 0)
-    if not left_out or hasattr(config, "workerinput"):
+    """The fast tier's last line, after pytest's own summary (on the controller only), and
+    the timing table's word where it has one."""
+    if hasattr(config, "workerinput"):
         return
     reporter = config.pluginmanager.get_plugin("terminalreporter")
     if reporter is None:
+        return
+    word = config.stash.get(_TIMINGS_WORD, "")
+    if word:
+        reporter.write_line(word)
+    left_out = config.stash.get(_LEFT_OUT, 0)
+    if not left_out:
         return
     tests = "test" if left_out == 1 else "tests"
     reporter.write_line(f"fast tier: {left_out} slow {tests} left out; {SLOW_HINT}")

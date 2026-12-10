@@ -16555,7 +16555,7 @@ def test_truth_7_440_a_broadside_flashes_at_each_gun_that_fired_and_its_smoke_go
     assert all(x > 0 for x in out["lee"]), out["lee"]
 
 
-def test_truth_7_441_the_frame_holds_every_state_and_the_view_writes_nothing(tmp_path):
+def test_truth_7_441_the_frame_holds_every_state_and_the_view_writes_nothing(tmp_path, monkeypatch):
     """§6 and the viewer's law: on every hull drawn from her profile the bounds are the same with
     every gun secured and every gun run out with its lid hauled up, a hole in her side, the
     flags flying at every place, and the smoke alive (which is not in the frame); the snapshot's
@@ -16608,15 +16608,42 @@ def test_truth_7_441_the_frame_holds_every_state_and_the_view_writes_nothing(tmp
         assert out["smoke"] >= len(fires) or not fires
     w = make_world(SEED, FRIGATE)
     w.run(5)
-    t0 = time.perf_counter()
-    for _ in range(50):
-        queries.snapshot(w)
-    whole = time.perf_counter() - t0
-    t0 = time.perf_counter()
-    for _ in range(50):
-        queries._action_entries(w, w.ship)
-    part = time.perf_counter() - t0
+    # Package 128, step 3 (line 5): the share, by turns. The truth timed fifty snapshots and
+    # then fifty of the new fields' own making, once each, one after the other, so that a
+    # machine busy through the second window alone could fail it. The two are timed in
+    # alternation, five of each a turn for twenty turns, and the best turn of each is kept:
+    # what slows the machine for a moment slows both or is dropped, and the share judged is
+    # the work's (4-5% measured; the line is a quarter, as it was).
+    whole = part = math.inf
+    for _ in range(20):
+        t0 = time.perf_counter()
+        for _ in range(5):
+            queries.snapshot(w)
+        t1 = time.perf_counter()
+        for _ in range(5):
+            queries._action_entries(w, w.ship)
+        t2 = time.perf_counter()
+        whole, part = min(whole, t1 - t0), min(part, t2 - t1)
     assert part < 0.25 * whole, (part, whole)
+    # and counted: a snapshot makes the new fields once, each of its three makers once
+    made = {"entries": 0, "guns": 0, "flags": 0, "hoists": 0, "dressed": 0}
+    for name, owner, attr in (
+        ("entries", queries, "_action_entries"),
+        ("guns", queries.viewer_guns, "snapshot_guns"),
+        ("flags", queries.viewer_flags, "flags"),
+        ("hoists", queries.viewer_flags, "hoists"),
+        ("dressed", queries.viewer_flags, "dressed"),
+    ):
+        plain = getattr(owner, attr)
+
+        def counted(*a, _plain=plain, _name=name, **kw):
+            made[_name] += 1
+            return _plain(*a, **kw)
+
+        monkeypatch.setattr(owner, attr, counted)
+    queries.snapshot(w)
+    assert made == {"entries": 1, "guns": 1, "flags": 1, "hoists": 1, "dressed": 1}
+    monkeypatch.undo()
     digests = []
     for watched in (False, True):
         a, _v, _enemy, _b = _two_cutters_at_pistol_shot()
