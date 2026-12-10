@@ -1475,3 +1475,159 @@ their junit files.
 - **The hash for T-v4b and T-v5 stays a1f9330.**
 
 I stop here and wait for the coordinating session's word.
+
+## 2026-12-10: the xebec's four rules, 7440f16 on `pkg-90-viewer-xebec` (nudge 178, item 3)
+
+**In short.** These are rules, not rows (nudge 97, ruling 1).
+- **The commit.** One commit, 7440f16, on the branch `pkg-90-viewer-xebec`, cut from her branch
+  at b02809b. It touches `tests/test_view_geometry.py` alone: 74 lines in, 17 out.
+- **Nothing else changes.** Nothing of hers is changed. The drawing (`client/projection.js`) does
+  not change, so no figure of any ship moves and no pin moves.
+- **Three of the four take a new rule.** The fourth, her beak's boomkin, takes none: nudge 104's
+  rule already lays it on her beak, and her rows decide. Its sheet's height is the one question,
+  and it is set out below with whose it is.
+
+| Her item | Tests | The rule |
+|---|---|---|
+| Her stem-head post | the side's top through every rail point; no side figure forward of the head rule | a stem head standing over the rail's end, at its own x, is the head rule upright |
+| Her mizzen's foot | a lower mast's foot sorted behind the near side | the deck under the foot found by its height at the foot's x |
+| The jib boom she has not got | the yards hang from the bowsprit as it stands; a level bowsprit rooted at the rail | a file whose bowsprit rises carries a jib boom; a level spar carries none |
+| Her beak's boomkin | the bowsprit from the stem head; a level bowsprit rooted at the rail | none new: `levelRoot` (nudge 104), and her rows |
+
+**Measured.** The tests I touched pass on every other committed file; only her two files fail
+them, at her rows. Each new rule still fails a file that merely forgets. I planted each fault in
+her file in my tree, ran the test, and put the file back (`cmp` equal):
+- her stem head's point taken away: the side's top test fails at x +16.27, her rail's end being
+  no top there;
+- her upper deck ended at x -11.85, forward of her mizzen: the foot test fails, no deck under it.
+
+### Her stem-head post
+
+**Her bow.** Her rail ends at x +16.27, 3.70 m above her water. Her stem head stands at the same
+x at 3.85 m, 0.15 m over it: the post with a knob her plan shows.
+
+**How the side is drawn there.** The engine's stations close the side up her stem's face to the
+stem head. The side's top runs from the last station's top to the stem head: from x +14.97,
+3.359 m, on her rail, up to 3.85. So at the stem the drawn top is the stem head. The rail's end,
+3.70, lies on the stem's face under it, and is no station's top.
+
+**Old.**
+- Every rail point was a station's top.
+- The stem head joined the side's region only when it stood forward of the rail's end.
+- The side's foremost point above the water (z > 0) had to be the stem's foremost point.
+
+**New.**
+- A post is a stem head over the rail's end at its own x (within 1e-6 m), more than a millimetre
+  above it. At a post, the rail's end lies on the stem's face within a millimetre: on the segment
+  of the side's fore edge that spans its height. The top at that x is the stem head.
+- The side's region runs up the post to the stem head.
+- The side's foremost point at or above the water is the stem's foremost point at or above it.
+  Hers is her cutwater at her load line, x +16.62 at z 0.0. Above the water no side point of hers
+  stands forward of her stem's face, +16.27.
+
+**Left as drawn.** Between x +14.97 and +16.27 the drawn top climbs to 0.15 m over her rail at the
+stem, and the excess fades to nothing at +14.97. The tartane's head rule takes her side's top
+1.07 m up to her stem head the same way, so I changed nothing in the drawing.
+
+### Her mizzen's foot
+
+**Her foot.** Her mizzen's foot stands at x -13.98, 1.647 m above her water. Her upper deck at
+the side rises aft from 1.29 m at -11.85 to 1.97 at -15.91. The deck strip under the foot runs
+from -14.565 to -13.22, its ends at 1.745 and 1.519 m: 0.098 and 0.128 m from the foot's height.
+
+**Old.** A deck strip stood under the foot when any of its corners came within 0.05 m of the
+foot's height. That holds only for a deck near level over a strip, so no deck was found under her
+foot.
+
+**New.** A strip stands under the foot when its height at the foot's x, along the strip, is
+within 0.05 m. Her near and far sides were already sorted right; only the deck under it failed.
+
+### The jib boom she has not got
+
+**Old.** The sprit yards' test took every profiled file but four named ones: the cutter, the
+lugger, the smack and the tartanes.
+
+**New.** It takes every profiled file not in `LEVEL_ROOT_M`. That is the same set today, since
+those four are the table's rows. The level-root test holds the table to its geometry: a spar
+whose file's end gives no rise from the stem head.
+- The sprit yards' test now asserts that each file it takes carries a jib boom.
+- The level-root test asserts that a level spar carries no jib boom and no flying jib boom.
+
+Her two files fail the first assertion today, 3989, with no row in `LEVEL_ROOT_M`. Once her
+builder writes those rows, they leave the sprit yards' test, and the level-root test holds her to
+carrying no jib boom.
+
+### Her beak's boomkin: the measures and the sheet's question
+
+**The measures**, on her file as committed (b02809b), heights in metres above her water:
+
+| Point | Height |
+|---|---|
+| Her stem head, x +16.27 | 3.85 |
+| Her rail at the stem: the root before nudge 104, the table's second figure | 3.70 |
+| Her beak's upper edge at the stem (`head_m`'s first point, x +16.29) | 1.50 |
+| Her beak's tip (`head_m`'s last point, x +21.92) | 2.09 |
+| Her boomkin's end as filed, deck 0.64 + `height_m` 1.15 ("her heel at the beak's mean height") | 1.79 |
+| Her boomkin's root as drawn (`levelRoot`: the head's top) | 2.09 |
+
+- **As drawn.** Her boomkin is level, its heel at (16.27, 0, 2.09). It is 9.55 m long, so its end
+  is at x +25.82: 3.90 m beyond her beak's tip, as her file has it.
+- **`BOWSPRIT_DRAWN`.** Forward 0.069 m (25.820 against B5.1's 25.751), steeve 0.0.
+- **Her rows that pass the two tests.** On both files: `LEVEL_ROOT_M` (2.09, 3.70, the sheet's
+  height) and `BOWSPRIT_DRAWN` (0.069, 0.0). I measured them in my tree and did not commit them,
+  since they are hers.
+  - With a sheet's height of 2.09, all her tests of these four items pass.
+  - With 1.79 the level-root test fails: 0.30 m against its 0.15.
+  - With 1.50 it fails: 0.59 m.
+
+**The sheet's question.** The level-root test holds the drawn root within 0.15 m of the sheet's
+height.
+- The tartane's sheet gives her a level beak, and her éperon lies on it at 2.85.
+- Her sheet gives a boomkin steeved about 5 degrees along a beak whose upper edge rises 6. Its
+  height runs from about 1.50 at the stem to 2.09 at the beak's tip.
+- So her row's third figure turns on which of her sheet's heights it is:
+  - 2.09 at the beak's tip, where the drawn spar meets her beak: it passes;
+  - 1.79, her file's mean: it fails;
+  - 1.50 at the stem: it fails.
+
+**Whose it is.**
+- **The figure is hers.** Her builder reads it from her sheet.
+- **The reading is the lead's.** Whether a spar drawn level may be held to its sheet at the beak's
+  tip is what the rule means.
+- **The owner's only if the lead asks** for her bow drawn otherwise, which would want a picture.
+  The pose to look at: her bow abeam to leeward, unheeled, under plain sail.
+
+**The cause, if her bow is to be drawn as her sheet.**
+- **Her beak is drawn above where it is.** `headFigures` closes a knee whose top stands under the
+  rail at the stem level, back from its top to the stem. That is right for the tartane's level
+  beak.
+  - Her `head_m` is her beak's upper edge (her file's words). The schema's `head_m` is "the knee
+    of the head's fore edge, from where it leaves the stem to its top".
+  - So her beak is drawn as a wedge between her upper edge and a level top at 2.09: 0.59 m deep at
+    the stem, nothing at the tip.
+- **The fix lies outside my row.** To draw her beak and boomkin as her sheet has them, the viewer
+  must know her line is an upper edge. That needs one of two things:
+  - a word the schema does not have (the engine's, `freesail/ship/schema.py`);
+  - her `head_m` filed as the schema reads it (hers).
+
+  By the stop rule I edited neither.
+- **What would move, if the lead rules it.**
+  - Her drawn beak's top at the stem: 2.09 to 1.50.
+  - Her boomkin's heel: 2.09 to 1.50.
+  - Her boomkin's end: from (25.82, 2.09) to about (25.79, 2.50), along her beak's 6 degrees.
+  - The tartane and every other file: unmoved.
+
+### What stays hers
+
+After these rules her two files fail 44 tests, 22 each. Every one fails at a row her report §8
+item 3 names, its line moved by this commit's lines above it:
+- **`LEVEL_ROOT_M` and `BOWSPRIT_DRAWN`:** 1429 and 6528. The sprit yards' test at 3989 also
+  passes once her `LEVEL_ROOT_M` rows take her out of it.
+- **`RIGHTLY_WITHOUT`** (she files no gallery and no light): 1818, 2157 and 2621.
+- **`NO_BOOM`:** 5076 and 5198.
+- **The tables by file**, each a `KeyError` for her: 2722, 2852, 6379, 6466, 6691 and 6861 (her
+  report's 2673, 2803, 6325, 6412, 6634 and 6804).
+- **The lists of the files with a sheet across her:** 5348, 6639 and 6726 (her report's 5294,
+  6582 and 6669).
+
+I go back to package 135's step 1, whose tiers are running.
