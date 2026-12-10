@@ -28,7 +28,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, ubuntu-latest, windows-latest]
-        hypot: ["--own-hypot"]
+        hypot: ["", "--own-hypot"]
+        exclude:
+          - os: windows-latest
+            hypot: "--own-hypot"
         group:
           - name: station trials
             days: trial-station-gale trial-station-lee-shore trial-station-stranger
