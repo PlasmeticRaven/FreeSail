@@ -1117,6 +1117,16 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
     return out
 
 
+def after_replay_words(
+    data: dict[str, Any], report: LoadReport, world: Any, until_tick: int | None = None
+) -> list[str]:
+    """What every door that replays a save adds after the replay (package 138): for a save
+    without its replies' places, the words of `placed_words` where the rule's words have
+    not said them (another build's save replayed as asked); and where it parted."""
+    out = [w for w in placed_words(data, report.road) if w not in report.words]
+    return out + parting_words(data, world, until_tick)
+
+
 def check_replay(
     data: dict[str, Any], path: str | Path = "", replay_anyway: bool = False, why: str = NOT_ASKED
 ) -> LoadReport:
@@ -1270,11 +1280,7 @@ def load_report(
     report = check_replay(data, path, replay_anyway, why)
     report.words += followed_body_words(data, "replay")
     world = replay(data, ship_factory, until_tick=until_tick, road=report.road)
-    if report.anyway and report.how == "replay":
-        # another build's save replayed as asked: from which tick it may part (package 138)
-        report.words += placed_words(data, report.road)
-    # where the replay parted from the play, said (package 138)
-    report.words += parting_words(data, world, until_tick)
+    report.words += after_replay_words(data, report, world, until_tick)
     if until_tick is not None and until_tick < int(data["end_tick"]):
         report.words.append(
             f"Replayed to tick {until_tick} of the save's {data['end_tick']} and handed over "
