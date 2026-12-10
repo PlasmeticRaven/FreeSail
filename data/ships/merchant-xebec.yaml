@@ -41,7 +41,7 @@ hull:
   # 1.0 m, JUDGEMENT (Falconer 1780's 'great breadth' of the type; Xeb-D §2.1). Her KM, about 4.8 to 4.95 m above the keel's lower edge (Minorca's measured BM scaled to her figures; computed in the design), puts her centre of gravity about 0.7 to 0.85 m above her water.
   gm_m: 1.0
   # Set for her helm as the house sets it (the tartane's, the bilander's), by quarter metres: a little weather helm close-hauled and abeam under plain sail in 15 kn (docs/dev/TuningNotes.md, the xebec's section). Her drawn lateral plane's centroid is in her report; the figure is the engine's balance, not a drawn point.
-  clr_x_m: -0.5
+  clr_x_m: -1.5
   # Her profile under C, the keel and the forefoot, with the stern's inner line, the rudder's band left out (Xeb-D §2.1: about 98 m², JUDGEMENT on the forefoot's curve and on which stern line is the post): computed from her file's own lines, the figure in her report. The generator's 0.85 rule would give 87.5.
   lateral_area_m2: 96.8
   # The files' rule, 1.34 x the root of her waterline in feet, 108.9 ft (computed; Xeb-D §2.1, R).
@@ -129,28 +129,28 @@ spars:
   x_m: 13.02
   rake_deg: -7.13
   height_m: 15.92
-  rating_kn: 144.8
+  rating_kn: 127.5
 # the fore lateen yard (entena del trinquete), 108 pieds on the Caméléon's 118, its ends 4 pieds each, 10½ pouces in the slings (Forfait 1788 Table IV, column 1, read: Pg §7), 0.915 of her length; of two pieces of fir fished together (Lescallier 1791 p. 378), slung by its parrel a third of its length from the car at the mast's hounds, where its jeers' block hangs at the foot of the head (Forfait p. 121, as the tartane's); height_m the sling. Peaked 45.5 degrees, the fore yard's angle with its car over the beak's tip (her report; JUDGEMENT for the main and the mizen, at the fore's). Not braced: its trim is its sheet's, its ourses' and its vangs'. Rating: fore.lateen in 45 kn.
 - id: fore.lateen_yard
   class: lateen_yard
   'on': fore.mast
   length_m: 30.5
   height_m: 14.27
-  rating_kn: 96.9
+  rating_kn: 85.4
 # the main mast (maestro), 76 pieds heel to head, its head 7, at the middle, raked aft 16 lignes a pied (Forfait 1788 Table IV, column 1, read: Pg §7; X-2, X-2b). Plainly: Steel's 'nearly upright', Minorca's upright main and Liebre's stump 3 degrees forward disagree with the table; the owner ruled Forfait's rakes. A block masthead, no top. Its heel on a keelson 0.25 m over the keel's upper line (JUDGEMENT: none drawn, the tartane's), 2.47 m under her water. Her masts' lengths are the table's on the book's 8.34 m of breadth; the design's 21.11, 19.17 and 11.11 m stand on 14½ codos at 0.574685 m (8.333 m), a centimetre or two shorter (recorded). Provisional (truth 9), see gen_ships.py. Rating: main.lateen in 55 kn.
 - id: main.mast
   class: mast
   x_m: -0.43
   rake_deg: 6.34
   height_m: 17.89
-  rating_kn: 143.5
+  rating_kn: 161.8
 # the main lateen yard (entena maestra), 120 pieds on the Caméléon's 118, longer than her hull, its ends 4 and 1¼ pieds (the larger taken at the penne as the tartane's: JUDGEMENT on the order), 11½ pouces in the slings (Forfait 1788 Table IV, column 1, read: Pg §7); of two pieces fished, slung by its parrel a third of its length from the car at the mast's hounds, where its jeers' block hangs at the foot of the head (Forfait p. 121, as the tartane's); height_m the sling. Peaked 45.5 degrees, the fore yard's angle with its car over the beak's tip (her report; JUDGEMENT for the main and the mizen, at the fore's). Not braced: its trim is its sheet's, its ourses' and its vangs'. Rating: main.lateen in 45 kn.
 - id: main.lateen_yard
   class: lateen_yard
   'on': main.mast
   length_m: 33.88
   height_m: 15.95
-  rating_kn: 96.1
+  rating_kn: 108.3
 # the mizen (mesana), 40 pieds heel to head, its head 4, stepped 48 pieds abaft the middle, raked aft 16 lignes a pied (Forfait 1788 Table IV, column 1, read: Pg §7; Forfait p. 129, the after mast raked aft). Liebre draws hers at x -14.33 m (Lie §5.4). Its heel on a keelson 0.25 m over the keel's upper line (JUDGEMENT: none drawn, the tartane's), 2.47 m under her water. Her masts' lengths are the table's on the book's 8.34 m of breadth; the design's 21.11, 19.17 and 11.11 m stand on 14½ codos at 0.574685 m (8.333 m), a centimetre or two shorter (recorded). Provisional (truth 9), see gen_ships.py. Rating: mizzen.lateen in 55 kn.
 - id: mizzen.mast
   class: mast
@@ -177,33 +177,33 @@ spars:
   x_m: 16.27
   length_m: 9.55
   height_m: 1.15
-  rating_kn: 96.9
+  rating_kn: 85.4
 sails:
-# the fore lateen (vela del trinquete), whole, three-cornered (Lescallier p. 378), its car over the beak's tip and tacked there (Forfait p. 128); cut by tools/ships/lateen.py: its head the yard less its ends (Forfait p. 121), the yard peaked 45.5 degrees, the tack a luff of 0.1 of the leech under the throat (JUDGEMENT, Xeb-D §4.2), the clew on her rail 0.72 of the way aft to the next mast. The clews' share is set so that her plain sail is Forfait's 2.093 of her length times her breadth (Table IV, column 1: the total, no corner; JUDGEMENT on the corner). No reef bands: her small lateen is shifted for it (Falconer; Fincham p. 60; Steel). Whole, with no cut_at_mast, and dipping: set to leeward of its mast and changed round it by itself (the engine's step A1a). Canvas No. 2 (JUDGEMENT: no period number for a lateen found; the tartane's great lateen's, the lugger's lug's); cloth 0.320 kN/m2, 1.00 of No. 2 by Luce App. E.
+# the fore lateen (vela del trinquete), whole, three-cornered (Lescallier p. 378), its car over the beak's tip and tacked there (Forfait p. 128); cut by tools/ships/lateen.py: its head the yard less its ends (Forfait p. 121), the yard peaked 45.5 degrees, the tack a luff of 0.1 of the leech under the throat (JUDGEMENT, Xeb-D §4.2), the clew on her rail 0.53 of the way aft to the next mast. The fore's and the main's clews are each put so that her plain sail is Forfait's 2.093 of her length times her breadth (Table IV, column 1: the total, no corner), shared by the squares of the yards, her main her largest sail (Xeb-D §4.2; JUDGEMENT on the corner and the rule). No reef bands: her small lateen is shifted for it (Falconer; Fincham p. 60; Steel). Whole, with no cut_at_mast, and dipping: set to leeward of its mast and changed round it by itself (the engine's step A1a). Canvas No. 2 (JUDGEMENT: no period number for a lateen found; the tartane's great lateen's, the lugger's lug's); cloth 0.320 kN/m2, 1.00 of No. 2 by Luce App. E.
 - id: fore.lateen
   class: lateen
   yard: fore.lateen_yard
-  area_m2: 265
+  area_m2: 233
   reef_bands: 0
-  x_m: 9.18
-  centre_height_m: 12.4
+  x_m: 10.05
+  centre_height_m: 12.5
   canvas_no: 2
-  cloth_rating_kn: 84.8
-  corners_m: [[21.13, 5.18], [21.13, 7.82], [1.35, 27.97], [3.3, 1.61]]
+  cloth_rating_kn: 74.6
+  corners_m: [[21.13, 5.16], [21.13, 7.82], [1.35, 27.97], [5.95, 1.79]]
   dipping: true
-# the main lateen (vela maestra), whole, three-cornered (Lescallier p. 378), on the longest of her yards; cut by tools/ships/lateen.py: its head the yard less its ends (Forfait p. 121), the yard peaked 45.5 degrees, the tack a luff of 0.1 of the leech under the throat (JUDGEMENT, Xeb-D §4.2), the clew on her rail 0.72 of the way aft to the next mast. The clews' share is set so that her plain sail is Forfait's 2.093 of her length times her breadth (Table IV, column 1: the total, no corner; JUDGEMENT on the corner). No reef bands: her small lateen is shifted for it (Falconer; Fincham p. 60; Steel). Whole, with no cut_at_mast, and dipping: set to leeward of its mast and changed round it by itself (the engine's step A1a). Canvas No. 2 (JUDGEMENT: no period number for a lateen found; the tartane's great lateen's, the lugger's lug's); cloth 0.320 kN/m2, 1.00 of No. 2 by Luce App. E.
+# the main lateen (vela maestra), whole, three-cornered (Lescallier p. 378), her largest sail, on the longest of her yards; cut by tools/ships/lateen.py: its head the yard less its ends (Forfait p. 121), the yard peaked 45.5 degrees, the tack a luff of 0.1 of the leech under the throat (JUDGEMENT, Xeb-D §4.2), the clew on her rail 0.93 of the way aft to the next mast. The fore's and the main's clews are each put so that her plain sail is Forfait's 2.093 of her length times her breadth (Table IV, column 1: the total, no corner), shared by the squares of the yards, her main her largest sail (Xeb-D §4.2; JUDGEMENT on the corner and the rule). No reef bands: her small lateen is shifted for it (Falconer; Fincham p. 60; Steel). Whole, with no cut_at_mast, and dipping: set to leeward of its mast and changed round it by itself (the engine's step A1a). Canvas No. 2 (JUDGEMENT: no period number for a lateen found; the tartane's great lateen's, the lugger's lug's); cloth 0.320 kN/m2, 1.00 of No. 2 by Luce App. E.
 - id: main.lateen
   class: lateen
   yard: main.lateen_yard
-  area_m2: 255
+  area_m2: 287
   reef_bands: 0
-  x_m: -6.68
-  centre_height_m: 14.2
+  x_m: -7.6
+  centre_height_m: 14.3
   canvas_no: 2
-  cloth_rating_kn: 81.6
-  corners_m: [[5.46, 5.3], [5.46, 8.15], [-17.23, 31.27], [-10.26, 3.64]]
+  cloth_rating_kn: 91.8
+  corners_m: [[5.46, 5.38], [5.46, 8.15], [-17.23, 31.27], [-13.07, 3.97]]
   dipping: true
-# the mizen lateen (mesana), whole, its sheet led to the railed platform's end over the stern (Lie §5.1; Xeb-D §4.2), worked as a ship's mizen going about and eased as she pays off; cut by tools/ships/lateen.py: its head the yard less its ends (Forfait p. 121), the yard peaked 45.5 degrees, the tack a luff of 0.1 of the leech under the throat (JUDGEMENT, Xeb-D §4.2), the clew at the platform's end, its sheet's lead. The clews' share is set so that her plain sail is Forfait's 2.093 of her length times her breadth (Table IV, column 1: the total, no corner; JUDGEMENT on the corner). No reef bands: her small lateen is shifted for it (Falconer; Fincham p. 60; Steel). Whole, with no cut_at_mast, and dipping: set to leeward of its mast and changed round it by itself (the engine's step A1a). Canvas No. 3 (JUDGEMENT: a lighter lateen than the great sails, the tartane's mizen's); cloth 0.282 kN/m2, 0.88 of No. 2 by Luce App. E.
+# the mizen lateen (mesana), whole, its sheet led to the railed platform's end over the stern (Lie §5.1; Xeb-D §4.2), worked as a ship's mizen going about and eased as she pays off; cut by tools/ships/lateen.py: its head the yard less its ends (Forfait p. 121), the yard peaked 45.5 degrees, the tack a luff of 0.1 of the leech under the throat (JUDGEMENT, Xeb-D §4.2), the clew at the platform's end, its sheet's lead. The fore's and the main's clews are each put so that her plain sail is Forfait's 2.093 of her length times her breadth (Table IV, column 1: the total, no corner), shared by the squares of the yards, her main her largest sail (Xeb-D §4.2; JUDGEMENT on the corner and the rule). No reef bands: her small lateen is shifted for it (Falconer; Fincham p. 60; Steel). Whole, with no cut_at_mast, and dipping: set to leeward of its mast and changed round it by itself (the engine's step A1a). Canvas No. 3 (JUDGEMENT: a lighter lateen than the great sails, the tartane's mizen's); cloth 0.282 kN/m2, 0.88 of No. 2 by Luce App. E.
 - id: mizzen.lateen
   class: lateen
   yard: mizzen.lateen_yard
@@ -219,12 +219,12 @@ sails:
 - id: fore.small_lateen
   class: lateen
   yard: fore.lateen_yard
-  area_m2: 163
-  x_m: 11.99
+  area_m2: 143
+  x_m: 12.66
   centre_height_m: 11.4
   canvas_no: 1
-  cloth_rating_kn: 58.4
-  corners_m: [[21.13, 5.18], [21.13, 7.82], [5.81, 23.43], [7.32, 3.01]]
+  cloth_rating_kn: 51.2
+  corners_m: [[21.13, 5.16], [21.13, 7.82], [5.81, 23.43], [9.37, 3.15]]
   bent: false
   in_place_of: fore.lateen
   dipping: true
@@ -232,12 +232,12 @@ sails:
 - id: main.small_lateen
   class: lateen
   yard: main.lateen_yard
-  area_m2: 157
-  x_m: -3.81
-  centre_height_m: 12.8
+  area_m2: 177
+  x_m: -4.52
+  centre_height_m: 12.9
   canvas_no: 1
-  cloth_rating_kn: 56.2
-  corners_m: [[5.46, 5.3], [5.46, 8.15], [-12.12, 26.06], [-6.71, 4.65]]
+  cloth_rating_kn: 63.4
+  corners_m: [[5.46, 5.38], [5.46, 8.15], [-12.12, 26.06], [-8.89, 4.91]]
   bent: false
   in_place_of: main.lateen
   dipping: true

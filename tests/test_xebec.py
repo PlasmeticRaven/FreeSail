@@ -113,13 +113,14 @@ def test_her_hull_is_liebres_at_her_size_her_ends_minorcas(path, built):
     block's band of 351 to 376 t; her ends *Minorca*'s sections scaled to her depth and breadth,
     and her main breadth's line drawn, so that her drawn body is +14% of the filed and her ports'
     sides lie on the half-breadth within a centimetre (old, before the ends: 510 t, +42%, and the
-    ports 0.27 to 0.61 m inside); her lateral plane's centre half a metre abaft the middle (the
-    helm's measure, docs/dev/TuningNotes.md, her section)."""
+    ports 0.27 to 0.61 m inside); her lateral plane's centre a metre and a half abaft the middle
+    (the helm's measure, docs/dev/TuningNotes.md, her section: half a metre on her first cut,
+    before her main was made her largest sail)."""
     hull = load_spec(path).hull
     assert (hull.length_waterline_m, hull.draught_m, hull.lateral_area_m2) == (33.2, 3.1, 96.8)
     assert (hull.deck_height_m, hull.gm_m, hull.beam_m) == (0.64, 1.0, BREADTH)
     assert hull.displacement_kg == 360000.0
-    assert hull.clr_x_m == -0.5
+    assert hull.clr_x_m == -1.5
     _, stderr = built
     stem = Path(path).stem
     drawn = _report(stderr, f"{stem}: the hull as drawn (freesail/ship/form.py): drawn displ")
@@ -200,26 +201,36 @@ def test_her_masts_stand_at_forfaits_places_from_the_middle_of_her_eslora(built)
 def test_her_lateens_are_cut_whole_and_her_plain_sail_is_forfaits(built):
     """Xeb-D §4.2 (Forfait p. 121; Lescallier p. 378): three whole lateens, each yard slung a third
     from its car on its mast's raked line and peaked 45.5 degrees so that the fore's car stands
-    over the beak's tip; dipping (changed round the mast); the clews put 0.725 of the way to the
-    next mast aft to meet Forfait's sail, 2.093 of her length times her breadth, 581.5 m². The
-    split comes out 265, 255 and 62 m² by the squares of the yards, the fore's the larger, against
-    the design's 233, 288 and 60 (reported, not tuned to). Three small lateens, 0.62 of the large
-    each, cut about the same throat, wait unbent in the sail room for a blow."""
+    over the beak's tip; dipping (changed round the mast). Forfait's sail, 2.093 of her length
+    times her breadth, 581.5 m², is shared as the squares of the yards, the design's 233, 288 and
+    60 m²: the fore's clew put 0.529 of the way to the main and the main's 0.932 of the way to
+    the mizen, the mizen's at the platform's end, so that her split is 233, 287 and 62 m², each
+    within a twentieth of the design's and her main her largest sail (the lead's nudge 178; old,
+    the clews at one share, 0.725: 265, 255 and 62, the fore the larger). Three small lateens,
+    0.62 of the large each, cut about the same throat, wait unbent in the sail room for a
+    blow."""
     sails = {s.id: s for s in load_spec(HER).sails}
     for name in ("fore", "main", "mizzen"):
         large, small = sails[f"{name}.lateen"], sails[f"{name}.small_lateen"]
         assert large.cls == small.cls == "lateen" and large.dipping and small.dipping
         assert not large.cut_at_mast and large.bent and not small.bent
         assert small.in_place_of == f"{name}.lateen"
-    assert [sails[f"{n}.lateen"].area_m2 for n in ("fore", "main", "mizzen")] == [265, 255, 62]
+    assert [sails[f"{n}.lateen"].area_m2 for n in ("fore", "main", "mizzen")] == [233, 287, 62]
     assert [sails[f"{n}.small_lateen"].area_m2 for n in ("fore", "main", "mizzen")] == [
-        163,
-        157,
+        143,
+        177,
         38,
     ]
+    largest = max(sails[f"{n}.lateen"].area_m2 for n in ("fore", "main", "mizzen"))
+    assert sails["main.lateen"].area_m2 == largest
     _, stderr = built
     assert _report(stderr, "xebec: the yards peaked 45.5 degrees, the fore's car over the beak's")
-    assert _report(stderr, "tip at x 21.92; the clews 0.725 of the way aft.")
+    assert _report(stderr, "21.92; the fore's clew 0.529 of the way aft, the main's 0.932.")
+    assert _report(stderr, "xebec: her split by the squares of the yards") == [
+        "xebec: her split by the squares of the yards, her main her largest sail: the fore 232.7 "
+        "against 233.2 (-0.2%); the main 287.3 against 287.9 (-0.2%); the mizzen 61.5 against "
+        "60.5 (+1.7%) m²."
+    ]
     assert _report(stderr, "xebec: her plain sail 581.5 m² against Forfait's 581.5 m² (2.093")
     assert len(_report(stderr, "xebec: the small ")) == 3
     assert all("0.62 of its large one" in s for s in _report(stderr, "xebec: the small "))
@@ -360,7 +371,7 @@ def test_truth_x2_her_polar_lies_nearer_the_wind_than_the_brigs():
     her closest angle with a knot of way 40 degrees against the brig's 50, the polar's whole step.
     Measured, not asserted (her report: the tests' pointing sweep, two degrees a step holding
     three knots, seed 7): 42.0 degrees against the brig's 55.9, 13.9 nearer. Her best speed is
-    under the brig's, 6.76 knots against 7.92 at 100 degrees."""
+    under the brig's, 6.78 knots against 7.92 at 100 degrees (6.76 on her first cut)."""
     hers, brig = polar_of(HER), polar_of(BRIG)
     assert (hers.closest_deg, brig.closest_deg) == (40.0, 50.0)
     i = hers.winds_kn.index(15.0)
@@ -368,12 +379,12 @@ def test_truth_x2_her_polar_lies_nearer_the_wind_than_the_brigs():
 
 
 TACK_AND_WEAR_S = {
-    (HER, "tack ship"): 442,
-    (HER, "wear ship"): 457,
-    (HER, "put her about"): 538,
-    (TRADER, "tack ship"): 959,
-    (TRADER, "wear ship and leave the lateens"): 270,
-    (TRADER, "tack ship and leave the lateens"): 346,
+    (HER, "tack ship"): 450,
+    (HER, "wear ship"): 576,
+    (HER, "put her about"): 569,
+    (TRADER, "tack ship"): 966,
+    (TRADER, "wear ship and leave the lateens"): 290,
+    (TRADER, "tack ship and leave the lateens"): 334,
 }
 
 
@@ -394,11 +405,13 @@ def test_truth_x4_she_tacks_and_wears_her_lateens_changed_and_over_22_knots_she_
     each of her three lateens changed round its mast to the new lee side; `put her about` over
     22 knots wears her. Her times pinned in bands, a sixth either way about the measure
     (`TACK_AND_WEAR_S`; the tartane's form): the King's, her three yards changed together by
-    three parties, tacks in 442 s, wears in 457 and puts about by wearing in 538 in 25 knots; the
-    trader, her eighteen changing them one at a time, main, fore, mizen, tacks in 959 s, and with
-    her lateens left on the bad hand wears in 270 and tacks in 346. Her trader's `wear ship` with
+    three parties, tacks in 450 s, wears in 576 and puts about by wearing in 569 in 25 knots; the
+    trader, her eighteen changing them one at a time, main, fore, mizen, tacks in 966 s, and with
+    her lateens left on the bad hand wears in 290 and tacks in 334. Her trader's `wear ship` with
     them changed is given up at the wear's 900 s (the next test, and the question in her
-    report)."""
+    report). Old, on her first cut, the fore the larger: 442, 457, 538, 959, 270 and 346 s; with
+    her main her largest sail (the lead's nudge 178) she comes up nearer the wind as her yards
+    are shifted in the wear and pays off to full and by the slower."""
     from tests.test_known_truths import make, settle
 
     w = make(path, 292.5, wind_kn, 5.0, seed=7)
@@ -420,10 +433,10 @@ def test_truth_x4_she_tacks_and_wears_her_lateens_changed_and_over_22_knots_she_
 def test_the_traders_wear_with_her_lateens_changed_is_given_up_at_the_wears_900_s():
     """A state, the question in her report (2026-12-10): the trader's eighteen change her three
     yards one at a time in the wear as in the tack (`LateenChange`: one able hand to 2½ m of yard,
-    at least four), main, fore, then the mizen, which is begun at about 786 s; the wear's
+    at least four), main, fore, then the mizen, which is begun at about 790 s; the wear's
     `wear_timeout_s` of 900 (data/evolutions/wear.yaml) gives it up first, in the words of an
     all-lateen hull with no way. Her design reckoned the three in turn at 695 s; her tack, which
-    has no such limit, takes 959. With her lateens left she wears in 270 s (the test before)."""
+    has no such limit, takes 966. With her lateens left she wears in 290 s (the test before)."""
     from tests.test_known_truths import make, settle
 
     w = make(TRADER, 292.5, 15.0, 5.0, seed=7)

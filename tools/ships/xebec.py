@@ -141,6 +141,10 @@ FORFAIT_SAIL_M2 = (
 # Her plain sail within ±5% of Forfait's (JUDGEMENT: the clews' share is set to meet it, so the
 # band holds the cut's rounding; the tartane's ±15% held a sail cut by other rules).
 SAIL_BAND = 0.05
+# Each lateen within a twentieth of the design's split of Forfait's total by the squares of the
+# three yards, about 233, 288 and 60 m² (Xeb-D §4.2), her main her largest sail: the lead's ruling
+# of nudge 178 (the clews of the fore and the main put to it; the mizen's at the platform's end).
+SPLIT_BAND = 0.05
 
 
 # ---------------------------------------------------------------------------
@@ -280,9 +284,10 @@ CB_BAND = (0.42, 0.45)  # Minorca's measured light lines (Pg §4.2), moulded
 KEEL_AND_PLANK = 1.08  # Minorca's share of keel and plank (Xeb-D §2.1)
 SEA_T_PER_M3 = 1.026
 # Her helm (the house's way, the tartane's and the bilander's): clr_x_m set for a little weather
-# helm close-hauled and abeam under plain sail in 15 kn, measured by quarter metres
-# (docs/dev/TuningNotes.md, the xebec's section).
-CLR_X_M = -0.5
+# helm close-hauled and abeam under plain sail in 15 kn, measured by half metres
+# (docs/dev/TuningNotes.md, the xebec's section). -0.5 on her first cut; -1.5 since her main was
+# made her largest sail (the lead's nudge 178), her sail's centre 0.98 m further aft.
+CLR_X_M = -1.5
 # Her rudder (JUDGEMENT: none drawn whole on the slide; the brig-sloop's blade by her size):
 # about 3 per cent of her lateral plane, its span her draught less the heel's room, a wheel's
 # rate (the brig's), 35 degrees the period's stop.
@@ -841,28 +846,37 @@ def cut_one(m: dict[str, Mast], name: str, deg: float, share: float) -> dict:
     return c
 
 
-def plain_area(m: dict[str, Mast], deg: float, share: float) -> float:
-    return sum(cut_one(m, name, deg, share)["area"] for name in NAMES_OF_MASTS)
+def by_the_yards(m: dict[str, Mast], deg: float) -> dict[str, float]:
+    """The fore's and the main's areas wanted: what the mizen's cut leaves of Forfait's 2.093 of
+    her length times her breadth (Table IV, column 1: the total, no corner, Pg §7), shared between
+    them as the squares of their yards (Xeb-D §4.2: the design's split; the lead's ruling of
+    nudge 178, her main her largest sail; JUDGEMENT on the rule)."""
+    left = FORFAIT_SAIL_M2 - cut_one(m, "mizzen", deg, 0.0)["area"]
+    squares = {name: yard_figures(name)[0] ** 2 for name in ("fore", "main")}
+    whole = sum(squares.values())
+    return {name: left * sq / whole for name, sq in squares.items()}
 
 
-def clew_share(m: dict[str, Mast], deg: float) -> float:
-    """The share of the way aft at which the fore's and the main's clews are put so that her
-    plain sail is Forfait's 2.093 of her length times her breadth (Table IV, column 1): Forfait
-    gives the total and no corner (Pg §7), so the one figure fixes the one free choice
-    (JUDGEMENT), by halving."""
-    lo, hi = 0.2, 1.0
-    if not plain_area(m, deg, lo) < FORFAIT_SAIL_M2 < plain_area(m, deg, hi):
-        raise ValueError(
-            f"no clew between a fifth of the way aft and the next mast gives Forfait's "
-            f"{FORFAIT_SAIL_M2:.0f} m² of lateens."
-        )
-    for _ in range(50):
-        mid = (lo + hi) / 2.0
-        if plain_area(m, deg, mid) < FORFAIT_SAIL_M2:
-            lo = mid
-        else:
-            hi = mid
-    return (lo + hi) / 2.0
+def clew_shares(m: dict[str, Mast], deg: float) -> dict[str, float]:
+    """The share of the way aft at which the fore's and the main's clews are each put so that its
+    lateen has its area by the yards (`by_the_yards`): her plain sail then Forfait's, and its split
+    the design's (JUDGEMENT: the clew the one free corner, Forfait giving none), by halving."""
+    out = {}
+    for name, want in by_the_yards(m, deg).items():
+        lo, hi = 0.2, 1.0
+        if not cut_one(m, name, deg, lo)["area"] < want < cut_one(m, name, deg, hi)["area"]:
+            raise ValueError(
+                f"no clew between a fifth of the way aft and the next mast gives the {name} "
+                f"lateen its {want:.0f} m² by the squares of the yards."
+            )
+        for _ in range(50):
+            mid = (lo + hi) / 2.0
+            if cut_one(m, name, deg, mid)["area"] < want:
+                lo = mid
+            else:
+                hi = mid
+        out[name] = (lo + hi) / 2.0
+    return out
 
 
 def about_throat(c: dict, share: float) -> dict:
@@ -883,14 +897,15 @@ def lateen_cuts(m: dict[str, Mast]) -> dict:
     hounds a third of its length from the car; the fore yard peaked so that its car stands over
     the beak's tip (Forfait p. 128: the fore lateen tacked on the beak), the main's and the
     mizen's at its angle (JUDGEMENT, as the tartane's mizen at her great yard's); each luff 0.1
-    of its leech; the clews on her rail, the fore's and the main's at one share of the way aft to
-    the next mast, put so that her plain sail is Forfait's, the mizen's at the platform's end.
-    Then the small lateens, each 0.6 of its own, cut alike about its throat."""
+    of its leech; the clews on her rail, the fore's and the main's each at its own share of the
+    way aft to the next mast, put so that her plain sail is Forfait's and split as the squares of
+    the yards, her main her largest sail; the mizen's at the platform's end. Then the small
+    lateens, each 0.6 of its own, cut alike about its throat."""
     deg = car_over_the_beak(m)
-    share = clew_share(m, deg)
-    out = {"yard_deg": deg, "share": share}
+    shares = clew_shares(m, deg)
+    out = {"yard_deg": deg, "shares": shares}
     for name in NAMES_OF_MASTS:
-        out[name] = cut_one(m, name, deg, share)
+        out[name] = cut_one(m, name, deg, shares.get(name, 0.0))
         out[f"{name}.small"] = about_throat(out[name], SMALL_SHARE)
     return out
 
@@ -946,6 +961,28 @@ def check_rig(m: dict[str, Mast], cuts: dict) -> list[str]:
     out.append(
         f"her plain sail {plain:.1f} m² against Forfait's {FORFAIT_SAIL_M2:.1f} m² (2.093 of her "
         f"length times her breadth): {off:+.1%}, the clews put to meet it."
+    )
+    squares = {name: yard_figures(name)[0] ** 2 for name in NAMES_OF_MASTS}
+    split = []
+    for name in NAMES_OF_MASTS:
+        design = FORFAIT_SAIL_M2 * squares[name] / sum(squares.values())
+        off = cuts[name]["area"] / design - 1.0
+        if abs(off) > SPLIT_BAND:
+            raise ValueError(
+                f"her {name} lateen is {cuts[name]['area']:.1f} m², {off:+.1%} of the design's "
+                f"{design:.1f} m² by the squares of the yards; within ±{SPLIT_BAND:.0%} is wanted "
+                "(Xeb-D §4.2; the lead's ruling of nudge 178)."
+            )
+        split.append(f"the {name} {cuts[name]['area']:.1f} against {design:.1f} ({off:+.1%})")
+    if max(NAMES_OF_MASTS, key=lambda name: cuts[name]["area"]) != "main":
+        raise ValueError(
+            "her main lateen is not her largest sail; her yards make it so (Forfait's fore yard "
+            "0.9 of the main's: the lead's ruling of nudge 178)."
+        )
+    out.append(
+        "her split by the squares of the yards, her main her largest sail: "
+        + "; ".join(split)
+        + " m²."
     )
     return out
 
@@ -1217,8 +1254,8 @@ def lateen_lines(b, name: str) -> None:
 SAIL_WORDS = {
     "fore": "the fore lateen (vela del trinquete), whole, three-cornered (Lescallier p. 378), its "
     "car over the beak's tip and tacked there (Forfait p. 128)",
-    "main": "the main lateen (vela maestra), whole, three-cornered (Lescallier p. 378), on the "
-    "longest of her yards",
+    "main": "the main lateen (vela maestra), whole, three-cornered (Lescallier p. 378), her "
+    "largest sail, on the longest of her yards",
     "mizzen": "the mizen lateen (mesana), whole, its sheet led to the railed platform's end over "
     "the stern (Lie §5.1; Xeb-D §4.2), worked as a ship's mizen going about and eased as she "
     "pays off",
@@ -1227,7 +1264,7 @@ SAIL_WORDS = {
 
 def sails(b, cuts: dict) -> None:
     """Her sails (Xeb-D §4.2): the three whole lateens; in the sail room the three small."""
-    deg, share = cuts["yard_deg"], cuts["share"]
+    deg, shares = cuts["yard_deg"], cuts["shares"]
     for name in NAMES_OF_MASTS:
         c = cuts[name]
         corners = written(c["corners"])
@@ -1236,7 +1273,7 @@ def sails(b, cuts: dict) -> None:
         clew = (
             "at the platform's end, its sheet's lead"
             if name == "mizzen"
-            else f"on her rail {share:.2f} of the way aft to the next mast"
+            else f"on her rail {shares[name]:.2f} of the way aft to the next mast"
         )
         b.sail(
             f"{name}.lateen",
@@ -1251,9 +1288,11 @@ def sails(b, cuts: dict) -> None:
             corners_m=corners,
             note=f"{SAIL_WORDS[name]}; cut by tools/ships/lateen.py: its head the yard less its "
             f"ends (Forfait p. 121), the yard peaked {deg:.1f} degrees, the tack a luff of 0.1 of "
-            f"the leech under the throat (JUDGEMENT, Xeb-D §4.2), the clew {clew}. The clews' "
-            "share is set so that her plain sail is Forfait's 2.093 of her length times her "
-            "breadth (Table IV, column 1: the total, no corner; JUDGEMENT on the corner). No reef "
+            f"the leech under the throat (JUDGEMENT, Xeb-D §4.2), the clew {clew}. The fore's and "
+            "the main's clews are each put so that her plain sail is Forfait's 2.093 of her "
+            "length times her breadth (Table IV, column 1: the total, no corner), shared by the "
+            "squares of the yards, her main her largest sail (Xeb-D §4.2; JUDGEMENT on the "
+            "corner and the rule). No reef "
             "bands: her small lateen is shifted for it (Falconer; Fincham p. 60; Steel). Whole, "
             "with no cut_at_mast, and dipping: set to leeward of its mast and changed round it by "
             "itself (the engine's step A1a)." + g.canvas_note(canvas),
@@ -1929,7 +1968,8 @@ def her_report(p: Particulars, rep: dict, role: str) -> str:
     cuts = rep["cuts"]
     out.append(
         f"{w}: the yards peaked {cuts['yard_deg']:.1f} degrees, the fore's car over the beak's "
-        f"tip at x {BEAK_TIP_X:.2f}; the clews {cuts['share']:.3f} of the way aft."
+        f"tip at x {BEAK_TIP_X:.2f}; the fore's clew {cuts['shares']['fore']:.3f} of the way "
+        f"aft, the main's {cuts['shares']['main']:.3f}."
     )
     for name in (*NAMES_OF_MASTS, *(f"{n}.small" for n in NAMES_OF_MASTS)):
         c = cuts[name]
