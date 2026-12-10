@@ -5897,3 +5897,79 @@ or loosened.
 
 The owner says this closes the week's work. I stop here and wait for the coordinating session's
 message.
+
+## 2026-12-10: V-g39, step 1's plan at 324faf4, and the steps with nudges 166 and 167
+
+### The file
+
+`docs/design/Plan-Package135-Step1.md`, at 324faf4: 69 lines and 813 words. It is one page,
+plain and numbered, with no code, and its commit touches nothing else. It holds:
+- the scope by file;
+- the tests: the depth checker committed, the pictures as tests, the SVG's tests untouched;
+- what step 1 must not move;
+- the rules' fingerprint shown equal.
+
+It settles the two points:
+- **The sun** is worked in the page from the reckoning, and nothing is served. If the owner
+  wants the true sun, the engine serves it in step 2, in her frame and rounded, under the
+  payload test.
+- **The payload test in step 1** covers what the view receives: the socket's hello and
+  snapshots, and `/api/ship`. What it would find today is listed there. On the plane,
+  `ship.x` and `ship.y` are her true run; that is the lead's to rule.
+
+### Facts checked for it, at the trunk's 6040f374
+
+1. **The fingerprint.** `core.world.fingerprint_of` reads only `freesail/**/*.py` and `data/`,
+   less the chart's tiles. So a hash in `client/`, `tests/` and `docs/` leaves it equal.
+2. **The page's files.** `/client` is mounted as static files, so a new file there needs no
+   server change.
+3. **The hull's stations.** The graph serves them already (stage 0H), so the hull laid from her
+   stations is the page's work alone.
+4. **What the view reads:**
+   - the socket's hello (the drawing, the snapshot, the log, the marks) and its snapshots;
+   - `/api/ship`.
+
+   `/api/chart` is the chart pane's.
+5. **The reckoning block** is None on the plane. At the observer's view it is the truth, by
+   design.
+6. **The lookout's sightings** carry a true bearing and a distance by the eye's estimate. The
+   error is drawn once for each sighting episode, about a fifth out either way, as
+   `world/lookout.py`'s head note says.
+7. **The pilot's own change to `client/projection.js`** is three lines, at bd4996f: a field
+   that the SVG's `project` never reads.
+8. **The trunk's browser tests** are `tests/test_pictures.py`, `tests/test_browser_probe.py`,
+   `tests/test_harbour.py` and `tests/test_known_truths.py`. numpy is already a dependency.
+
+### The steps, with nudges 166 and 167
+
+This amends the list "For the real build, in steps" above. It was read at 9d5deca0 and
+8b19cfbd.
+
+1. **Step 1** is as the plan has it. None of nudge 166's work is in it.
+2. **Step 2, the light and the night,** also takes the sky from the simulation:
+   - the clouds from the weather the game already holds, their cover and kind as the log says
+     them;
+   - rain, haze, fog and a squall coming, drawn as they are said;
+   - the stars and the moon from the almanac if it can be done, with the night eye;
+   - a mark's light by night, with her lights.
+3. **Step 9, the coast,** becomes how the view draws the land, the dangers and the marks, and
+   how they are served from her own position. It is proved on the pilot's piece off Cartagena,
+   with a second small piece if a step needs another kind of coast. Its parts:
+   - **The dangers first,** with a fair first set of models: a rock awash, a rock above water,
+     a reef or ledge breaking, a bank that dries, and a wreck if the chart has one. Water breaks
+     on them where the game has it so.
+   - **The marks as stand-ins,** each of its kind at its true place and height, to be refined
+     later: a lighthouse, a tower, a beacon, a church or castle the directions name, a buoy.
+   - **The land's heights built for what can be seen from the water.** Inland ground is
+     simplified. The step's plan says how "seen from the water" is decided (a line of sight
+     from the sea within the served visibility is the plain test) and what that saves.
+   - **The format owed to the chart session:** what a tile or piece must hold for the view to
+     draw it. It goes in the report as soon as the step fixes it.
+4. **Not package 135's:** the heights of the world's coasts, port by port and region by region,
+   with the dangers' and the marks' data. They are the chart session's, by the method of the
+   coast's heights (V-g37), when the owner sets it going. Step 9's old line, "consistent heights
+   along the whole chart", is read that way now.
+
+### Next
+
+I stop here and wait for the coordinating session's message.
