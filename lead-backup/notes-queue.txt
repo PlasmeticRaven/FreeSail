@@ -637,3 +637,9 @@ THE OWNER (direct, ~19:28): "Understood and agreed." + for package 135: inland t
 
 == 2026-12-10 19:33 UTC ==
 THE OWNER (direct): package 135 does NOT do all of the terrain; the world's heights go to the chart session for sub-allocation eventually, "if you agree". I AGREE: recorded (nudge 167; CarriedForward section 5): 135 builds how the view draws and is served land, dangers and marks, proved off Cartagena, and owes the chart session the format; the world's heights are the chart session's by the method, when the owner sets it going. Next nudge 168.
+
+== 2026-12-10 (see the clock line of this command) ==
+THE OWNER (direct): "Agreed, you may restart the chart session after package 135's coast step is in." (= MY WORD TO RESTART IT THEN; tell the owner when I do; write it into CarriedForward section 5 with the next record.) And asked my view: make the chart and ships sessions Fable? MY ANSWER: not wholesale: the gate (me) must not be starved of the week's Fable again; keep the coordinating ships session and the chart session on Opus; put Fable on the few builders whose ground is wide and whose mistakes are dear (135's engine steps that every ship feels, above all the roll's phase and the gun captain's wait; the stations' knowledge and waking; the rules captains; step 3), and on plans read before building; revisit after a week of usage.
+
+== 2026-12-10 19:38 UTC ==
+PACKAGE 135 STEP 1's PLAN (docs/design/Plan-Package135-Step1.md on claude/pkg-90 at cf1acce6) READ; MY WORD in NUDGE 168: stands; projection.js's three lines allowed; the plane exempt (declared, guarded by a test that a plane world carries no reckoning); the sun from her reckoning worked in the page, nothing served (the owner's to change; told); no committed test pins a WebGL picture's bytes; frame times in the report. Step 1 begins from the trunk after the tartane joins. Next nudge 169.
