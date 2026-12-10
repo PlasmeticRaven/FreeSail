@@ -36,7 +36,7 @@ from freesail.core.world import Scenario, build_stamp
 
 FRIGATE = "data/ships/frigate-36.yaml"
 FIRST_ACTION = "data/scenarios/first-action.yaml"
-SAVES = Path(__file__).parent / "fixtures" / "saves"
+SAVES = Path(__file__).parent / "fixtures" / "pkg138"
 EVERY = SamplingPolicy.in_lockstep(600, "notable", "urgent")
 
 
@@ -385,8 +385,10 @@ def stood_by_reply_moved(tmp_path: Path) -> dict[str, Any]:
     assert first["tick"] < 100 and all(e["tick"] < 100 or e["tick"] > 120 for e in entries)
     copy = dict(first, tick=100, seq=first["seq"] + 1)
     for e in entries:
-        if e["seq"] > first["seq"]:
+        if e.get("seq", -1) > first["seq"]:
             e["seq"] += 1
+    record = data["agents"][0]
+    record["door_seqs"] = [n + (n > first["seq"]) for n in record.get("door_seqs") or []]
     entries.insert(entries.index(first) + 1, copy)
     later = [e for e in entries if e["tick"] > 100]
     assert all(e is not copy for e in later)
@@ -541,9 +543,16 @@ def test_truth_7_908_a_save_keeps_each_reply_with_its_place_and_the_log_at_its_e
     assert data["log_end"] == {"lines": len(world.log), "digest": world.log.digest()}
     entries = [e for r in replay.agent_records(data) for e in r["transcript"]]
     replies = [e for e in entries if "reply" in e]
-    assert replies and all({"after_inputs", "seq"} <= set(e) for e in entries)
-    seqs = sorted(e["seq"] for e in entries)
-    assert seqs == list(range(len(entries)))  # one count across every station
+    assert replies and all({"after_inputs", "seq"} <= set(e) for e in replies)
+    # a door's act keeps its words; its number is beside the transcript, in its order
+    doors = [n for r in replay.agent_records(data) for n in r.get("door_seqs") or []]
+    assert all(
+        set(e) == {"tick", "after_orders", "after_inputs", "door", "reason", "by"}
+        for e in entries
+        if "door" in e
+    )
+    seqs = sorted([e["seq"] for e in replies] + doors)
+    assert seqs == list(range(len(seqs)))  # one count across every station
     # a reply delivered between two ticks says so, after the player's refused order of its
     # tick (an input and no order); the first turn's, taken as the station was seated, not
     assert all(e.get("between") for e in replies if e["tick"] > 0)

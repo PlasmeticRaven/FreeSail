@@ -293,13 +293,13 @@ def replay(
         if placing is None:
             return
         while True:
-            best: tuple[Any, dict[str, Any]] | None = None
+            best: tuple[Any, dict[str, Any], int] | None = None
             for h in every_agent():
                 m = getattr(h, "model", None)
                 if getattr(m, "placed", None) is not placing:
                     continue
                 e = m.peek()
-                if e is None or "seq" not in e or id(e) in placing.loose:
+                if e is None or m.seq_of(e) is None or id(e) in placing.loose:
                     continue
                 if "door" not in e and not e.get("between"):
                     continue
@@ -307,11 +307,11 @@ def replay(
                     continue
                 if int(e.get("after_inputs") or 0) > i:
                     continue
-                if best is None or int(e["seq"]) < int(best[1]["seq"]):
-                    best = (h, e)
+                if best is None or m.seq_of(e) < best[2]:
+                    best = (h, e, m.seq_of(e))
             if best is None:
                 return
-            h, e = best
+            h, e, _ = best
             m = h.model
             at = m.at
             placing.handing = e
@@ -391,7 +391,7 @@ def replay(
     world.replies_placed = replies_placed(data)
     seqs = [
         int(e["seq"]) for r in agent_records(data) for e in r.get("transcript") or [] if "seq" in e
-    ]
+    ] + [int(n) for r in agent_records(data) for n in r.get("door_seqs") or []]
     if seqs:
         world.replies_seq = max(int(world.__dict__.get("replies_seq") or 0), max(seqs) + 1)
     if road == BY_ACTS:

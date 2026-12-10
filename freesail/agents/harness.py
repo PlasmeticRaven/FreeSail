@@ -725,6 +725,8 @@ class Harness:
     # reply, between two ticks), which a replay gives again at the same place
     # (`core.replay`); a class default, as every attribute of a checkpointed class.
     _delivering = False
+    # ...and each act from outside the loop's number among them (`door_act`), in order
+    _door_seqs: list[int] | None = None
     # Package 82b (`docs/design/Design-DoorAndVisitor.md` §2): the harness's identity, made
     # once when it is made and never changed by a move, a reseat or a take-over: the hull it
     # was first seated on and its station there, '#2' on where another harness of the game
@@ -3527,8 +3529,12 @@ class Harness:
             "reason": reason,
             "by": by,
         }
-        # its place among every station's replies and acts from outside the loop (138)
-        entry["seq"] = placed(world)["seq"]
+        # its place among every station's replies and acts from outside the loop (package
+        # 138), kept beside the transcript (`door_seqs`) and not in the entry, whose words
+        # stand as they were
+        if self._door_seqs is None:
+            self._door_seqs = []
+        self._door_seqs.append(placed(world)["seq"])
         if final and act in ("leave", "left_after"):
             entry["final"] = True
         if note and act == "shelve":
@@ -5184,7 +5190,11 @@ class Harness:
             "seated_on": self.seated_on,
             # package 82b: its identity, by which the desk's seat follows it
             "ident": self.ident,
-        }
+        } | (
+            # package 138: each act from outside the loop's number among every station's
+            # replies and acts, in the transcript's order, by which a replay makes it there
+            {"door_seqs": list(self._door_seqs)} if self._door_seqs else {}
+        )
 
     def snapshot(self) -> dict[str, Any]:
         """For `queries.snapshot`: the station, its state, when it was last sampled, and
@@ -5221,6 +5231,7 @@ class Playback(Transcript):
     # before, whose entries are given as they always were.
     placed: Any = None
     station = ""  # whose transcript it is, for the loader's words (package 138)
+    door_seq: dict[int, int] | None = None  # each door's act's number, by the entry (138)
     ship = ""  # and the hull it was seated on, "" for the game's first (package 138)
 
     def __init__(self, world: World, entries: list[dict[str, Any]]):
@@ -5230,6 +5241,14 @@ class Playback(Transcript):
         self.at = 0  # the next entry
         self.placed = game_of(world).__dict__.get("_placing")
 
+    def seq_of(self, e: dict[str, Any]) -> int | None:
+        """An entry's number among every station's replies and acts from outside the loop
+        (package 138): a reply's own, a door's act's from the record's `door_seqs`."""
+        if "seq" in e:
+            return int(e["seq"])
+        n = (self.door_seq or {}).get(id(e))
+        return None if n is None else int(n)
+
     def peek(self) -> dict[str, Any] | None:
         """The next entry, given or not (package 138)."""
         return self.entries[self.at] if self.at < len(self.entries) else None
@@ -5237,7 +5256,7 @@ class Playback(Transcript):
     def _held(self, e: dict[str, Any]) -> bool:
         """Whether an entry waits for the replay to hand it over at its place (138)."""
         p = self.placed
-        if p is None or "seq" not in e or id(e) in p.loose:
+        if p is None or self.seq_of(e) is None or id(e) in p.loose:
             return False
         if "reply" in e and not e.get("between"):
             return False  # taken inside the loop in play: polled, as it was taken
@@ -5346,6 +5365,10 @@ def restore(world: World, data: dict[str, Any], model: Model | None = None) -> l
             from freesail.core.acts import hull_id_of as ship_of
 
             h.model.station, h.model.ship = station.name, ship_of(world)
+            doors = [e for e in h.model.entries if "door" in e]
+            seqs = list(record.get("door_seqs") or [])
+            if len(seqs) == len(doors):
+                h.model.door_seq = {id(e): int(n) for e, n in zip(doors, seqs, strict=True)}
         if h.due_to_start():
             h.start()
         out.append(h)
