@@ -23,7 +23,9 @@ starts over with `loop=True`. `Transcript` plays back a recorded transcript and 
 (`harness.restore`) and the REPL's turn mode both rest on it. `narrator()` is the small
 built-in script the drivers run for `--watcher fake`: a line at each sample from the
 readings, and an answer to a question. `captain_on_the_course` is the regatta's scripted
-captain (package 44, `tools/regatta.py`): a course's orders at the gun and at each glass.
+captain (package 44, `tools/regatta.py`): a course's orders at the gun and at each glass;
+`captain_keeping_the_drill` the trials' (package 144): the same, with orders on lines of the
+log, the beat when a course cannot be laid, and the handover note kept.
 """
 
 from __future__ import annotations
@@ -33,16 +35,18 @@ import re
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from freesail.agents.model import DATA, Reply, ToolCall, Turn
+from freesail.agents.model import DATA, MODEL, Reply, ToolCall, Turn
 
 __all__ = [
     "Fake",
     "Item",
     "Transcript",
     "call",
+    "captain_keeping_the_drill",
     "captain_of_the_ship",
     "captain_on_the_course",
     "keep_the_command",
+    "keep_the_drill",
     "lookout_at_the_masthead",
     "master_of_the_reckoning",
     "narrator",
@@ -527,6 +531,169 @@ def captain_on_the_course(first: Sequence[str] = (), each_glass: Sequence[str] =
     """The fake at the captain's station on a regatta's course (package 44): `first` given
     at the gun, `each_glass` at every sample after, standing by until a glass between."""
     return Fake([sail_the_course(first, each_glass)], loop=True)
+
+
+# The board the scripted captain stands on before tacking, when the game tells him a course
+# shaped lies too near the wind and keeps her full and by (package 144; the lead's ruling on
+# the ground report: "write the fake as a captain who knows the drill would act: it tacks
+# when told she is kept full and by"): four glasses, two hours on each board (judgement: a
+# working board in the Channel, long enough to fetch to windward and short enough that a
+# shift is met within a watch).
+BOARD_GLASSES = 4
+# The game's words when a course shaped cannot be laid (`orders.navigation`), which the
+# scripted captain reads in his log.
+KEPT_FULL_AND_BY = re.compile(r"kept full and by on the (?:starboard|larboard) tack", re.I)
+# The way shaped reaching a point of it (`orders.navigation`): "By the way shaped: 50 00 n
+# 4 57 w reached; the course shaped for ..."
+WAY_REACHED = re.compile(r"By the way shaped: (?P<point>.+?) reached", re.I)
+# What the harness asks when the conversation nears the door's context (`HANDOVER_ASK`).
+HANDOVER_ASKED = "handover_note(note)"
+
+
+def _shape_parts(order: str) -> tuple[str, list[str]] | None:
+    """'shape a course for X via A and B' as (X, [A, B]); None for any other order."""
+    m = re.match(r"\s*shape a course for (?P<dest>.+?)(?: via (?P<via>.+))?\s*$", order, re.I)
+    if m is None:
+        return None
+    via = [p.strip() for p in re.split(r"\s+and\s+", m.group("via") or "") if p.strip()]
+    return m.group("dest").strip(), via
+
+
+def keep_the_drill(
+    first: Sequence[str] = (),
+    each_glass: Sequence[str] = (),
+    on: Sequence[tuple[str, Sequence[str]]] = (),
+    beat: bool = True,
+    board_glasses: int = BOARD_GLASSES,
+) -> Any:
+    """The scripted captain of a trial (package 144): the course's script, and the drill a
+    captain who knows his business keeps besides it, each read from what the station is
+    served and nothing else:
+    - `first` at the gun and `each_glass` at every glass after, as `sail_the_course`;
+    - `on`: for each (pattern, orders), the orders given once each time a line of the log
+      served to him matches the pattern (a regular expression, its case ignored);
+    - `beat`: told that a course shaped is kept full and by (in his log, or in his own
+      order's result), he stands on that board for `board_glasses` glasses of the ship's
+      clock, tacks at his next sample, stands on the other as long, and shapes the course
+      again for what is left of the way (the points the log has said reached dropped);
+    - the orders given at the gun (the sample's word) kept, and every handover note the
+      harness asks for written with them word for word, and what he has ordered since."""
+    state: dict[str, Any] = {
+        "took": False,
+        "beating": False,
+        "since": 0,
+        "tacked": False,
+        "orders": "",
+        "reached": [],
+        "given": [],
+    }
+    shape = next((p for p in (_shape_parts(o) for o in first) if p is not None), None)
+    rules = [(re.compile(p, re.I), list(o)) for p, o in on]
+
+    def submit(texts: Sequence[str], turns: Sequence[Turn]) -> list[ToolCall]:
+        point = point_of_sail(readings_so_far(turns))
+        out = []
+        for text in texts:
+            if "{point}" in text:
+                if point is None:
+                    continue
+                text = text.replace("{point}", point_trim(point))
+            out.append(ToolCall("submit_order", {"text": text}))
+            state["given"] = (state["given"] + [text])[-6:]
+        return out
+
+    def shape_again() -> list[str]:
+        if shape is None:
+            return []
+        dest, via = shape
+        left = [p for p in via if p.lower() not in state["reached"]]
+        return [f"shape a course for {dest}" + (f" via {' and '.join(left)}" if left else "")]
+
+    def note() -> str:
+        orders = state["orders"] or "none given at the gun"
+        given = "; ".join(state["given"]) or "nothing since the gun"
+        board = "beating, a board of two hours each way" if state["beating"] else "on her course"
+        return (
+            f"The orders, as given at the gun: {orders} Ordered lately: {given}. She is "
+            f"{board}. Watching for the land, a sail, and a course that cannot be laid."
+        )
+
+    def turn(last: dict[str, Any], turns: Sequence[Turn]) -> Reply:
+        if "tool_results" in last:
+            return Reply()
+        question = last.get("question")
+        if question:
+            text = narrate(last, turns)
+            answer = text.calls[0].args["text"] if text.calls else text.text or "Nothing to report."
+            return Reply(calls=(ToolCall("answer", {"text": answer}),))
+        word = str(last.get("word") or "").strip()
+        if word and not state["orders"]:
+            state["orders"] = " ".join(word.split())
+        lines = [str(e.get("text") or "") for e in last.get("log") or [] if isinstance(e, dict)]
+        notices = [str(n) for n in last.get("notices") or []]
+        # the results of his own orders (the shaping's words among them), which a stand-by in
+        # the same reply sends back on his kept turn (`Reply.ran`), read once each
+        results = []
+        seen = state.setdefault("seen", [])  # the replies read, held so each is read once
+        for t in turns:
+            c = t.content
+            if t.role == MODEL and isinstance(c, Reply) and c.ran and not any(c is x for x in seen):
+                results += [str(r.get("result") or "") for r in c.ran]
+                seen.append(c)
+        del seen[:-64]
+        calls: list[ToolCall] = []
+        tick = int(last.get("tick", 0))
+        for text, said_at in [(t, tick) for t in lines + notices] + [
+            (t, state.get("replied", tick)) for t in results
+        ]:
+            m = WAY_REACHED.search(text)
+            if m:
+                state["reached"].append(m.group("point").strip().lower())
+            if beat and KEPT_FULL_AND_BY.search(text) and not state["beating"]:
+                # the board begins when the game said it: an order's result is of his last reply
+                state["beating"], state["since"], state["tacked"] = True, said_at, False
+        for pattern, orders in rules:
+            if any(pattern.search(t) for t in lines):
+                calls += submit(orders, turns)
+        if any(HANDOVER_ASKED in n for n in notices):
+            calls.append(ToolCall("handover_note", {"note": note()}))
+        wait = ToolCall("stand_by", {"until": "a glass"})
+        state["replied"] = tick
+        if not state["took"]:
+            state["took"] = True
+            calls = [
+                ToolCall("journal", {"note": "Took the command at the gun."}),
+                *calls,
+                *submit(first, turns),
+            ]
+            return Reply(text="I have the command.", calls=(*calls, wait))
+        if str(last.get("reason") or "").startswith("a glass"):
+            calls += submit(each_glass, turns)
+        if state["beating"]:
+            # the boards by the ship's clock, a glass being half an hour
+            from freesail.agents.agent import A_GLASS_S
+
+            board = board_glasses * A_GLASS_S
+            on = tick - state["since"]
+            if on >= 2 * board:
+                state["beating"] = False
+                calls += submit(shape_again(), turns)
+            elif on >= board and not state["tacked"]:
+                state["tacked"] = True
+                calls += submit(["tack ship"], turns)
+        return Reply(calls=(*calls, wait))
+
+    return turn
+
+
+def captain_keeping_the_drill(
+    first: Sequence[str] = (),
+    each_glass: Sequence[str] = (),
+    on: Sequence[tuple[str, Sequence[str]]] = (),
+    beat: bool = True,
+) -> Fake:
+    """`keep_the_drill` at the captain's station (package 144, `tools/regatta.py`)."""
+    return Fake([keep_the_drill(first, each_glass, on, beat)], loop=True)
 
 
 def passenger_aboard(remarks: Sequence[str] = ()) -> Fake:
