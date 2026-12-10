@@ -546,8 +546,14 @@ BOARD_GLASSES = 4
 # the lead's reading of the owner's long voyage, lesson 9: "re-shape a course as the tide
 # turns"): four glasses, two hours (judgement, a tide's quarter).
 RESHAPE_GLASSES = 4
-# A sample woken by danger (the harness's reason): on a board, the captain tacks at once.
-DANGER_REASON = re.compile(r"^(a notable event that speaks of danger|an urgent event)", re.I)
+# A sample woken by danger of the land (the harness's reason, its words of the land, shoal
+# water, a rock or a danger the lookout named): on a board, the captain tacks at once. Not
+# her sails lifting, which the harness also calls danger.
+DANGER_REASON = re.compile(
+    r"^(a notable event that speaks of danger|an urgent event)\b.*\b(land|shoal|breakers|"
+    r"rocks?|a danger|fathoms?|soundings|the ground)\b",
+    re.I,
+)
 # The game's words when a course shaped cannot be laid (`orders.navigation`), which the
 # scripted captain reads in his log.
 KEPT_FULL_AND_BY = re.compile(r"kept full and by on the (?:starboard|larboard) tack", re.I)
