@@ -1399,7 +1399,7 @@ def test_the_two_stopgap_settings_on_the_fake_server():
     ts = [Turn(OPERATOR, "B" * 18000)]
     asked: dict[str, int] = {}
     settings = {"37g": 14000, "stopgap": 30000, "37i": None}
-    for _ in range(2000):
+    for _ in range(400):  # 85 turns today
         if len(asked) == len(settings):
             break
         ts.append(Turn(DATA, {"reason": "a glass", "log": log}))
@@ -1418,7 +1418,7 @@ def test_the_two_stopgap_settings_on_the_fake_server():
             if h._conversation_size() >= h.handover_threshold()[0]:
                 asked[name] = count(ts)
     else:
-        raise AssertionError(f"not every setting asked for the handover in 2000 turns: {asked}")
+        raise AssertionError(f"not every setting asked for the handover in 400 turns: {asked}")
     assert asked["37g"] > ctx - L.REPLY_MAX_TOKENS  # too late: no room left for the reply
     assert ctx - asked["stopgap"] > 14000  # in time, with room to write the note
     assert 0.68 * ctx < asked["37i"] < 0.74 * ctx  # about seven tenths, by the server's count

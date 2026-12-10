@@ -302,14 +302,14 @@ def test_websocket_streams_events_and_snapshots(client):
 
         client.post("/api/driver", json={"action": "tick", "value": 3})
         ticks = []
-        for _ in range(200):
+        for _ in range(30):  # four messages today, a snapshot a second
             m = receive_json(ws)
             if m["type"] == "snapshot":
                 ticks.append(m["snapshot"]["tick"])
                 if m["snapshot"]["tick"] == 3 and not m["snapshot"]["driver"]["running"]:
                     break
         else:
-            raise AssertionError(f"no snapshot of tick 3 at rest in 200 messages: {ticks}")
+            raise AssertionError(f"no snapshot of tick 3 at rest in 30 messages: {ticks}")
         assert ticks[:3] == [1, 2, 3]  # every tick at 1x
 
         # the socket carries the game to the page and takes nothing from it (package 115,

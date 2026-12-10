@@ -10202,14 +10202,14 @@ def test_truth_7_167_in_the_sound_the_kings_cutter_completes_her_magazine_from_t
     assert mag.powder_lb == 500.0 and mag.wanting().empty
     samples = []
     filled = []
-    for _ in range(1008):
+    for _ in range(432):  # three days; 135 passes today
         if filled:
             break
         w.run(600)
         samples.append((w.clock.ship_time, mag.filled_of(*key)))
         filled = [e for e in w.log if e.kind == "guns.filled"]
     else:
-        raise AssertionError("the cartridges were not filled in a week")
+        raise AssertionError("the cartridges were not filled in three days")
     night = {n for t, n in samples if t.hour >= 20 or t.hour < 6}
     assert len(night) == 1 and 0 < night.pop() < 330  # none filled by night
     (done,) = filled
