@@ -1,0 +1,448 @@
+# Report: package 90, the xebec (her builder, 10 December 2026)
+
+Her branch is `…/pkg-90-xebec`, cut from the trunk at 136f2923. Her design is
+`docs/design/Design-Ship-Xebec.md` (Xeb-D). Her road is the plan's §8.0 and §8.3
+(`docs/design/Plan-Package90.md`). Her comparator is the brig.
+
+Figures are marked as in her design: **book** (a source's figure), **measured** (on *Liebre*'s
+slide or Forfait's page image, in her measuring notes), **rule** (computed by a rule from
+sourced figures), **JUDGEMENT**.
+
+## 2026-12-10: where she stands
+
+**In short.** Her module, `tools/ships/xebec.py`, writes two files: `data/ships/xebec.yaml`, the
+King's xebec *Liebre* (113 men, her class's eighteen 8-pounders of 1759, sixteen sweeps), and
+`data/ships/merchant-xebec.yaml`, the trader *Nuestra Señora del Carmen* (eighteen men, unarmed).
+They are one hull in two roles, by the owner's answer of 2026-11-18. Her hull is *Liebre*'s plan at
+her class's size, 33.32 by 8.34 m (X-4, X-5). Her ends are *Minorca*'s sections. Her masts stand
+at Forfait's places (X-2b). Her three whole lateens are cut by `tools/ships/lateen.py` to
+Forfait's sail. Nine gunports a side, a sweep port between each pair in words (X-6, X-7). Her
+heave-to is refused in words. She steers by a wheel (JUDGEMENT).
+
+**Her truths.** Of her nine, X1, X2, X4 and X8's rank hold and are written in
+`tests/test_xebec.py`, 29 tests. X9's part that is hers also holds: her two files are the only
+new ones. X3 (before the wind) fails narrowly and is held on A8. X5 (her sweeps) is held on A7.
+X6 (the gale's small lateens) is held on A8. X7 (her labour) holds in part.
+
+**Four questions for the lead (§8):**
+1. The trader's wear is given up at the wear's 900 s, though she has come round.
+2. Her mizen is eased for one second in the tack, not as she pays off.
+3. `tests/test_view_geometry.py`, widened to me for her rows, or the viewer's.
+4. One test's name in `tests/test_lateen_whole.py`, which `tests/conftest.py` lists.
+
+**Five choices of mine for the lead to rule (§7).** The first two matter most:
+- her masts placed from the middle of her eslora;
+- her fore lateen coming out larger than her main.
+
+**The tests** (§10). Her own 29 pass. The pins her files move pass (§9). The fast tier whole on
+her hash and on the base are running; their test-by-test comparison follows under its own
+heading.
+
+## 1. The commits
+
+| Commit | What |
+|---|---|
+| 2742ebb2 | Her module, her two files and her two people files (`data/people/xebec.yaml`, `data/people/merchant-xebec.yaml`); her row of `tests/test_profile.py`'s `MODULE_FILES` |
+| 13ae678e | Her lateral plane's centre half a metre abaft the middle (§3.2); her `DESCRIPTIONS` rows and words (`freesail/world/ships.py`) and her `SIZE_RANK` rows (`freesail/world/captains.py`) |
+| d04d60b7 | Her tests; her stern mended where the tree's rules read it (§7.3); her trader's class words; no later year in her served era note; the pins her files move, recorded in `docs/dev/TuningNotes.md` under her heading; `u-ships`' ceiling |
+
+Every commit's §7.3 checks passed at its end:
+- `python tools/gen_ships.py` into a scratch folder wrote 24 files, each the same as the committed
+  file (`cmp`);
+- both her files load with no warning at every fit;
+- `tools/check_viewer_guns.py` on both is clean.
+
+Every other committed file stays byte for byte. Her ship files were written only through the
+generator.
+
+## 2. The basics (the plan's §8.0 form)
+
+### 2.1 Her particulars against their sources
+
+| Clause | Her figure | Band | Source | Mark |
+|---|---|---|---|---|
+| Eslora | 33.32 m | 58 codos = 33.33 m, within 0.02 | Winfield et al. 2023, pp. 1141-1158 (*Cazador* class); the codo de ribera 0.574685 m, pp. 41-46 | book |
+| Manga | 8.34 m | 14½ codos = 8.33 m, within 0.02 | the same | book |
+| Straight keel | 28.17 m | 49 codos = 28.16 m | the same | book |
+| Depth in hold | 3.53 m | — | the same | book |
+| Waterline | 33.2 m | ±0.35 m | *Liebre*'s plan, line C (pages-liebre.md §4.2) | measured |
+| Draught | 3.10 m | — | *Liebre*'s load line | measured |
+| Deck at side amidships | 0.64 m above the water | — | *Liebre*'s line A | measured |
+| Displacement | 360 t | 351 to 376 t | a block of 0.42 to 0.45, *Minorca*'s share of keel and plank | JUDGEMENT |
+| GM | 1.0 m | — | Falconer's "great breadth" | JUDGEMENT |
+| Masts, heel to head | fore 19.18, main 21.13, mizzen 11.12 m | each the table's ratio | Forfait 1788 Table IV, column 1 (the *Caméléon*, 118 by 30 pieds): 69, 76 and 40 pieds on her breadth | rule |
+| Lateen yards | fore 30.50, main 33.88, mizzen 15.53 m | the same | the table: 108, 120 and 55 pieds on her length | rule |
+| Places | fore +13.12, main -0.43, mizzen -13.98 m | each within 0.02 of her length (0.67 m) of *Liebre*'s drawn masts, 13.76, 0.02 and -14.33: off by 0.64, 0.45 and 0.35 | the table: ±48 pieds of 118 from the middle (the owner's X-2b), from her eslora's middle (§7.1) | rule |
+| Rakes | fore 7.13° forward, main and mizzen 6.34° aft | — | the table: 18 and 16 lignes a pied | rule |
+| Plain sail | 581.5 m² | ±5% | the table: 7,408 square pieds on 118 by 30, 2.093 of length times breadth | rule |
+| Sail's centre | (-0.70, 12.71) m | reported, not tuned to | the table: (+0.36, 13.82) on her size | rule |
+| Gunports | nine a side, x -8.88 to +9.89, 2.35 m apart; sills 1.52 to 1.98 m above the water | — | the owner's X-7; *Liebre*'s drawn run and sills | measured |
+| Guns (default fit) | eighteen 8-pounders, fourteen pedreros | — | the owner's X-6 (*Cazador* class of 1759) | book |
+| Company | 113 (75 seamen and boys, 38 soldiers); the trader 18 | — | James 1837 vol. II p. 365 (*África*); the owner's answer of 2026-11-18 | book; JUDGEMENT |
+| Sweeps | sixteen, three men each | — | Xeb-D §6 | JUDGEMENT |
+| Burthen | 370 tons | — | Xeb-D §14 | rule |
+
+### 2.2 Her drawn depth and displacement beside the filed
+
+- Her drawn body, `freesail/ship/form.py`, displaces **411 t** against the filed 360 t, **+14%**.
+- She is drawn **2.93 m** deep at her greatest section (x 0.34) against the file's draught of
+  3.10 m.
+- Her ports' sides lie on the drawn half-breadth within a centimetre, at -0.01 to 0.00 m.
+
+Old beside new, before her ends were drawn (during the build, never committed):
+- 510 t, +42%;
+- the ports 0.27 to 0.61 m inside the side.
+
+The cause was twofold:
+- her ends had no sections, so the form carried her midship section to her ends;
+- the default main breadth sat a quarter of the rail's height up, so her tumblehome began too
+  low.
+
+*Minorca*'s six end sections, scaled to her depth and breadth (`sections_m`, stand-in), and her
+main breadth's line (`breadth_line_m`, judged) mended both.
+
+Her ends are *Minorca*'s, a British design, as the owner's X-4 has it. The +14% is the blend's
+(JUDGEMENT: X-L2).
+
+### 2.3 What was taken as judgement
+
+1. Her displacement, 360 t, inside the block's band.
+2. Her GM, 1.0 m.
+3. Her ends' fineness, *Minorca*'s sections scaled to her own depth and breadth.
+4. Her main breadth's line, 1.62 m above her datum amidships, rising with her deck.
+5. Her masts' places from the middle of her eslora, not of her waterline (§7.1).
+6. Her clews put 0.725 of the way to the next mast aft, so that her sail meets Forfait's.
+7. Her small lateens, 0.6 of the large about the same throat (0.62 by area).
+8. Her lateral plane's centre, -0.5 m (§3.2).
+9. Her rudder: 3.0 m², 35°, 3.5° a second, a span of 3.0 m.
+10. Her 8-pounder's weight, 24.5 cwt: Adye's 9-pounder of 7 ft 6 in, the nearest English gun.
+11. Her pedreros, filed as the house's half-pounder swivels on the rail, x +11.5 to -11.0.
+12. The privateer's four 4-pounders in ports 4 and 6.
+13. One boat each: the King's a 25-ft launch, the trader a 16-ft yawl.
+14. The trader's company of eighteen (the owner's answer, as picked).
+15. Her wheel.
+16. Her transom's round-up, 0.13 m, the brig's share of her transom; its sides upright (§7.3).
+17. The codo band, 2 cm: the book's metres are rounded, and 58 codos are 33.332 m against its
+    33.32.
+
+## 3. Her polar beside the brig's, her helm, and her tack, wear and heave-to
+
+### 3.1 Her polar beside the brig's
+
+**The file's polar** (`polar_of`, plain sail, 15 kn, knots):
+
+| True wind angle | 40 | 50 | 60 | 70 | 80 | 90 | 100 | 110 | 120 | 130 | 140 | 150 | 160 | 170 | 180 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Xebec | 3.27 | 4.63 | 5.49 | 6.14 | 6.53 | 6.73 | 6.76 | 6.65 | 6.43 | 6.11 | 6.17 | 5.72 | 5.30 | 5.25 | 5.22 |
+| Brig | 0.10 | 2.62 | 4.26 | 5.88 | 7.16 | 7.83 | 7.92 | 7.79 | 7.55 | 7.14 | 6.77 | 6.32 | 6.07 | 5.84 | 5.73 |
+
+- Her closest angle with a knot of way is 40° against the brig's 50°.
+- Her best is 6.76 kn at 100° against the brig's 7.92.
+- Before the wind she makes 0.772 of her best against the brig's 0.723.
+- The merchant xebec's polar is the King's to the knot, being the same hull and sail.
+
+**Sailed** (the tests' helpers, seed 7, 15 kn, `call all hands`, `set plain sail`, `trim sails`;
+1,800 s and then 1,200 s trimmed every 120; knots, the ship's head off the wind in brackets
+where she did not hold the heading):
+
+| True wind angle | 50 | 60 | 70 | 80 | 90 | 100 | 110 | 120 | 130 | 140 | 150 | 160 | 170 | 180 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Xebec | 4.62 | 5.58 | 6.35 | 6.77 | 7.00 | 7.06 | 6.98 | 6.78 | 6.46 | 6.19 | 5.74 | 5.31 | 5.26 | 5.24 (173.8) |
+| Brig | 0.86 (39.8) | 0.83 (40.4) | 5.30 | 6.69 | 7.59 | 7.81 | 7.54 | 7.41 | 7.09 | 6.74 | 6.34 | 6.07 | 5.85 | 5.73 (177.8) |
+
+- She heels 8.7° at 50° and 6.1° abeam; the brig heels 7.0° abeam.
+- Her weather helm grows as she bears away, to 8° to 10° from 140° to 180°.
+- Before the wind she yaws to 173.8° off.
+
+**The pointing sweep** (the tests' `pointing_sweep`, two degrees a step from 80°, holding three
+knots):
+
+| | Her closest | Her best to windward |
+|---|---|---|
+| Xebec | 42.0° | 52.1° |
+| Brig | 55.9° | 64.0° |
+
+### 3.2 Her helm
+
+Her lateral plane's centre, `clr_x_m`, is **-0.5 m**. The figure is tuned: the table of five is in
+`docs/dev/TuningNotes.md` under her heading. At -0.5 m she carries:
+- +1.95° of weather helm close-hauled;
+- +5.25° abeam.
+
+The cutter carries +2.18 and +5.74, and the tartane +2.29 and +1.82. Her first figure, 0.0 m,
+gave +4.01 and +6.02.
+
+### 3.3 Her tack, wear and heave-to at seed 7
+
+Every run starts by the wind on the starboard tack, 292.5°, 15 kn (25 for `put her about`), all
+hands called, plain sail set and trimmed. Ticks are seconds from the order.
+
+**The King's `tack ship`, tacked at 442 s:**
+
+| s | What |
+|---|---|
+| 1 | "Ready about. Helm's a-lee; haul aft the mizen sheet; the foresail and the mainsail and the mizen to be shifted in stays." All hands about ship. Her mizen's sheet hauled aft from 21.7° to 8.0° |
+| 60 | 6.6° off the wind, 2.4 kn |
+| 74 | Her head through the wind: the mizen eased to 85°, and drawn again full and by, 24.3°, at 75 (§8, question 2) |
+| 76 | "Shift the mainsail and the foresail and the mizen: ease the parrels, cast off the runners, peak up the yards and pass the cars round." Three parties together |
+| 120 | 18.9° off, all her way gone (0.01 kn) |
+| 242 | The mizen shifted |
+| 404 | The foresail shifted |
+| 442 | The mainsail shifted: "Tacked; full and by on the larboard tack" |
+| 591 | Steady on ENE, 68° |
+| 660 | 5.9 kn, 68.3° off: her way back |
+
+**The King's `wear ship`, worn at 457 s:**
+
+| s | What |
+|---|---|
+| 1 | "Stand by to wear ship. Up helm; ease off the mizen sheet; the foresail and the mainsail and the mizen to be shifted with the wind aft." |
+| 83 | Wind aft: the sheets shifted over; the three yards' shift begun together |
+| 249 | The mizen shifted |
+| 286 | "By the wind; she is worn when the mainsail and the foresail are shifted." |
+| 360 | 39.5° off at 0.5 kn, her two great yards not drawing |
+| 410 | The foresail shifted |
+| 447 | The mainsail shifted |
+| 457 | "Wore ship; full and by on the larboard tack" |
+| 617 | Steady on ENE |
+
+**The King's `put her about`, 25 kn, worn at 538 s.** "Put about: wearing, the wind 25 knots: a
+lateen is not put in stays in a strong wind." The steps were:
+- wind aft at 58 s;
+- the mizen shifted at 257;
+- by the wind at 293;
+- the foresail shifted at 450;
+- the mainsail at 497;
+- worn at 538;
+- steady at 624, at 8.9 kn.
+
+**The trader's `tack ship`, tacked at 959 s.** Her eighteen shift her three yards one at a time,
+the main first, as `LateenChange` orders them when its parties cannot serve every yard together:
+- the mainsail from 75 to 445 s;
+- the foresail from 445 to 779;
+- the mizen from 779 to 959.
+
+She was steady on ENE at 888 s and tacked at 959.
+
+**The trader's `wear ship`: given up at 901 s.**
+- Wind aft at 83 s.
+- The mainsail shifted from 83 to 454 s.
+- "By the wind" at 457.
+- The foresail shifted from 454 to 786.
+- The mizen begun at 786.
+- Steady on ENE at 894.
+- At 901 the wear's `wear_timeout_s` of 900 gave it up: "Could not wear: she would not come
+  round." She had come round (§8, question 1).
+- With her lateens left, `wear ship and leave the lateens` wears her in 270 s, and `tack ship
+  and leave the lateens` tacks her in 346.
+
+**The trader's `put her about`, 25 kn: given up at 901 s.**
+- Wind aft at 58 s.
+- By the wind at 364.
+- Steady at 392.
+- The mainsail shifted at 515.
+- The foresail begun at 515.
+- At 901: "Could not wear: she would not come round, nor pay off. 'Box her off' pays her head off
+  and fills her."
+
+**Her `heave to` is refused in words**, for each file: "Order not carried out ('heave to'): She
+will not lie to under her lateens: there is no sail to bring her to."
+
+## 4. Her particular work (the plan's §8.0 row)
+
+- **Her tack and wear with the three changes** (§3.3):
+  - In the King's file the three yards are changed together by three parties, done when the
+    longest is: 442 s in the tack, 457 in the wear.
+  - In the trader's they go in turn, main, fore, mizen. Her design reckoned the three in turn at
+    695 s (Xeb-D §5). In her file the tack takes 959.
+- **Her mizen eased as she pays off.**
+  - What happens: the tack hauls her mizen aft at "helm's a-lee" (21.7° to 8.0°). It eases it
+    right off as her head crosses the wind (85°, at 74 s). The tack's own final trim then draws
+    it again one second later (24.3°, at 75 s).
+  - Why: with no head yards to swing, the "let go and haul" phase ends at once and draws every
+    sheet (`TackScript`, `freesail/evolutions/scripts.py` l. 2706, `_draw_on_new_tack`).
+  - The result: her mizen is not eased as she pays off. She pays off all the same, 77° off at
+    240 s, and comes out full and by. No line is said for the ease.
+  - This is pinned as a state in her tests and asked in §8, question 2.
+  - The wear says "ease off the mizen sheet" at "up helm", as the design has it.
+- **`out sweeps` in a calm, and the men taken from the guns: held on A7.**
+  - Her `sweeps:` section (sixteen, three men each; at each, a pull of 50 N and 60 W of power a man, halved after three
+    hours)
+    and each King's fit's `sweeps: 16` are filed.
+  - Nothing reads them until A7 (stage 0's `SweepsSpec`).
+- **The small lateens shifted in a gale: held on A8.** Measured today in 30 kn:
+  - `set the storm canvas` is refused: "the fore small lateen is unbent; there is no sail on the
+    yard. Bend one first", and the same for the main and the mizen.
+  - `shift the mainsail for the small mainsail` is the square sail's road:
+    - "Stand by to shift the mainsail! Aloft topmen; lay out, furl and unbend";
+    - clewed up at 459 s;
+    - unbent and lowered at 792;
+    - the small mainsail swayed aloft at 1,065;
+    - not yet set at 1,500.
+  - A lateen's yard is lowered to deck to shift its sail, not laid out on. That is A8's.
+- **Before the wind against the brig: X3, held on A8.** She loses less of her best before the wind
+  than the brig, where the truth wants more:
+  - sailed, 0.742 against 0.734;
+  - on the file's polar, 0.772 against 0.723.
+
+  The plan has her wait on A8 before her merge for this truth.
+
+## 5. Her truths: written, and waiting
+
+| | Truth | Today | Where |
+|---|---|---|---|
+| X1 | Her particulars hold their sources | holds | `test_truth_x1_her_particulars_hold_their_sources`, with her hull, profile, masts and lateens' tests |
+| X2 | A point nearer the wind than the brig | holds: 40° against 50° on the polar, 42.0° against 55.9° sailed (13.9° nearer) | `test_truth_x2_her_polar_lies_nearer_the_wind_than_the_brigs` |
+| X3 | Before the wind she loses more than the brig | fails narrowly (§4) | held on A8 |
+| X4 | She tacks and wears, her yards changed; `put her about` wears her over 22 kn | holds for the King's file; for the trader's, the tack and both orders with the lateens left | `test_truth_x4_...` (six cases, bands of a sixth); the trader's wear a state (§8, 1) |
+| X5 | Under her sweeps in a calm | no sweeps yet | held on A7 |
+| X6 | In a gale she shifts to her small lateens | the shift's square words; `set the storm canvas` refused | held on A8 |
+| X7 | Her labour: all hands called | in part: "All hands about ship." | not written |
+| X8 | Made out as "a xebec", rank 2 | rank 2 by all six readings for each row | `test_truth_x8_...`; her distances held (§6) |
+| X9 | Nothing else moves | her two files the only new ones; every other file byte for byte | the §7.3 checks; the fast tier (§10) |
+
+## 6. Held, by the stop rule or a step not merged
+
+- **A7:** `out sweeps`, X5.
+- **A8:** the gale's small lateens, X6; before the wind, X3.
+- **Package 123:** her regency's fit and row (N2 struck).
+- **The lookout's words:** `freesail/world/lookout.py`'s `_RIG_WORDS` has no "xebec" (Xeb-D §10).
+  No row of mine names that file. X8's distances, made out at 4 miles, wait on it.
+- **A "lateens" group:** the standing book has no such family (`SAIL_FAMILIES`), the tartane's
+  precedent.
+- **`tests/test_view_geometry.py`:** about fifty cases on her two files, in twenty tests. That file
+  is the viewer's, and no row of mine names it (§8, question 3).
+- **`tests/conftest.py`:** one name in `EVERY_HULL_TESTS` (§8, question 4).
+
+## 7. Choices of mine, for the lead to rule
+
+### 7.1 Her masts from the middle of her eslora
+
+Forfait's places are from the middle of the length that the table's ratios are on. Her ratios are on her
+eslora, 33.32 m. *Liebre*'s slide puts the eslora's middle 0.45 m abaft her main's drawn stump, at
+x -0.43. So her main stands at -0.43, and the fore and mizen 13.55 m before and abaft it.
+
+The design put them at the middle of her waterline, C (-13.56, 0.00, +13.56). There its own check
+against *Liebre*'s drawn masts, within 0.02 of her length, fails at the mizen: 0.023. From the
+eslora's middle all three pass (§2.1).
+
+### 7.2 Her fore lateen larger than her main
+
+Cut by one rule (each yard slung a third from its car on its mast's raked line, peaked 45.5° so
+that the fore's car stands over the beak's tip, the clews at one share), her split is 265, 255 and
+62 m². The design gives 233, 288 and 60 by the squares of the yards.
+
+The fore's forward rake and the beak lift and lengthen its sail. Forfait's yards make the fore's
+0.9 of the main's. Her plain sail is Forfait's to the square metre either way.
+
+The sail-words' "main" now reads "on the longest of her yards", not the largest sail. Reported,
+not tuned.
+
+### 7.3 Her stern, mended where the tree's rules read it
+
+**Old** (2742ebb2): a transom wider at the taffrail, 3.00 m, than at its knuckle, 2.70 m. It was
+my judgement, with no reading under it, and no round-up.
+
+**New:**
+- the sides upright, 3.00 m at both;
+- a round-up of 0.13 m, the brig's share of her transom (JUDGEMENT, the *Concepción*'s road where
+  her stern was not read);
+- the stern's two keys marked (`knuckle_z_m` stand-in, `transom_hb_m` judged).
+
+The viewer's rule wants a round-up filed, or the stern named with its reason, and no transom that
+flares. The profiles' rule wants each stern key marked. The drawn hull's figures did not move.
+
+### 7.4 Her yards' ids
+
+`fore.lateen_yard`, `main.lateen_yard` and `mizzen.lateen_yard`, as the tartane's. The design
+wrote `.yard`.
+
+### 7.5 Her words
+
+- **Her trader's class words:** "a Spanish merchant xebec, the same hull as the King's", on the
+  coastguard tartane's pattern. Old: "a merchant xebec, the King's xebec's hull".
+- **The King's era note:** "38 soldiers, as the *África*'s", without "James 1837 vol. II p. 365".
+  An era note is served, and the ranges audit counts a work of 1837 named on a day before it
+  (`x-words:ship-words`). The citation stays in her company's notes, which are not served.
+
+## 8. Her open questions, for the lead
+
+1. **The trader's wear, given up at 900 s.** Her eighteen shift her three yards one at a time, as
+   `LateenChange` rules for a party too small to serve all three. The wear's `wear_timeout_s`
+   (`data/evolutions/wear.yaml`, 900) gives up the wear while her mizen is still being shifted.
+   It says "she would not come round" when she is steady on her new course. Neither file is in my
+   row. Options:
+   - (a) the wear's limit not counted while a lateen change it ordered is under way, as the tack
+     has no such limit;
+   - (b) its words told from her heading, not from the limit alone;
+   - (c) her trader's company raised (in my row, but eighteen is the owner's answer);
+   - (d) nothing: `wear ship and leave the lateens` serves her (270 s).
+
+   **My pick: (a) with (b), the engine's.**
+2. **Her mizen eased for a second.** A1b eases her aftermost lateen as her head crosses the wind.
+   The tack's final trim at "let go and haul" draws it again a second later, since she has no head
+   yards to swing. Options:
+   - (a) `_draw_on_new_tack` leaves the eased aftermost lateen alone while `mizen_eased` holds, so
+     that the paid-off branch draws it;
+   - (b) nothing: she pays off and comes out full and by as it stands.
+
+   **My pick: (a)**, the engine's, measured again on her file after it.
+3. **`tests/test_view_geometry.py`.** Two precedents exist:
+   - the tartane's (her report §9, then the lead's nudge 32, item 1);
+   - the *Concepción*'s (the lead's nudge 97, ruling 1).
+
+   Either the file is widened to me for her rows, or the viewer's track takes them. Her rows are
+   needed in:
+   - `RIGHTLY_WITHOUT` (she files no gallery and no light);
+   - `NO_BOOM`;
+   - the tables by file that each raise a `KeyError` for her (lines 2673, 2803, 6325, 6412, 6634,
+     6804);
+   - the lists of the files with a sheet across her (5294, 6582, 6669).
+
+   Four want the viewer's own rule for her beak's boomkin and her stem-head post, which stands
+   0.15 m over her rail at the stem's face:
+   - the side's top (1197);
+   - the bowsprit from the stem head (1403);
+   - no side figure forward of the head rule (1620);
+   - a level bowsprit rooted at the rail (6474).
+
+   One wants her mizzen's foot sorted behind the near side: her deck at side rises about a metre
+   from her middle to her mizzen (2449). One wants a jib boom she has not got (3562).
+4. **A test's name.** `test_the_committed_files_with_a_whole_lateen_are_the_tartanes_and_no_other`
+   (`tests/test_lateen_whole.py`) now holds her two files in its table. Its name is a node id in
+   `tests/conftest.py`'s `EVERY_HULL_TESTS`, which no row of mine names, so I kept it. A rename
+   moves both.
+
+## 9. Each moved pin
+
+Each is recorded old beside new in `docs/dev/TuningNotes.md`, "Package 90, the xebec's builder".
+No figure of another ship moved.
+
+**Test files** (`tests/`):
+- `test_profile.py`: `MODULE_FILES`.
+- `test_probes_90.py`: `FILLED`; `KEY_CARRIERS["sweeps"]` and `["dipping"]`.
+- `test_schooner_mast.py`: the guard's count and name, twenty-four; the fore-and-afters' list.
+- `test_diana.py`: the doubled-article guard's count, 24.
+- `test_the_ship_herself.py`: the class words' count, 19.
+- `test_profiles.py`: `SAME_HULL_BY_INTENT`, her pair.
+- `test_yard_level.py`: `COMMITTED_YARD_LEVELS`, her two empty rows; the stand-apart count, 28.
+- `test_lateen_whole.py`: `WHOLE_LATEENS_OF`, her two rows.
+
+**Elsewhere:** `tools/range/audit-known.yaml`, `u-ships` 24.
+
+## 10. The tests
+
+- `tests/test_xebec.py`, 29 tests: all pass, in 24 s on two workers.
+- The pins' files, run whole after the move, all pass:
+  - `test_yard_level`, `test_the_ship_herself`, `test_schooner_mast`, `test_profiles`,
+    `test_probes_90`, `test_lateen_whole`, `test_diana`, `test_profile` and `test_conftest_lists`;
+  - `test_range_audit`.
+- The ranges audit with `--known`: no finding the list lacks, no count over its ceiling.
+- **The fast tier whole on her hash (d04d60b7)** and **on the base (136f2923)**: running, each
+  with `--junitxml`. Their comparison, test by test, goes under its own dated heading when both
+  are done. Then the slow tier.
+
+## 11. The pictures
+
+Left for the owner's live preview at her stopping point, as the brief has it. None is in the
+repository.
