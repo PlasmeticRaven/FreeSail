@@ -23,7 +23,8 @@ judge:
   - {measure: least_depth, name: least water on the way in}
   - {measure: count, name: aground, kinds: [ship.aground]}
 fake:
-  first: [shape a course for Falmouth outer road, trim sails]
+  # a last mark short of the road, since the way shaped ends at its place without a word
+  first: [shape a course for Falmouth outer road via 49 55 N 5 00 W and 50 03 N 4 58 W and 50 07.5 N 5 01.5 W, trim sails]
   each_glass: [heave the lead, trim sails]
   when:
-    - {says: "falmouth outer road reached", orders: [heave to, let go the anchor]}
+    - {says: "50 07.5 n 5 01.5 w reached", orders: [heave to, let go the anchor]}

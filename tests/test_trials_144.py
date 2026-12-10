@@ -14,6 +14,7 @@ identities are made up; the runs go to a temporary folder.
 from __future__ import annotations
 
 import gzip
+import io
 import json
 import re
 import sys
@@ -663,3 +664,42 @@ def test_every_situation_reads_with_its_orders_ends_judge_and_agents():
         assert c.situation and c.orders and c.orders_from and c.conditions, p
         assert c.measures and c.intent and (c.fake["first"] or c.fake["on"]), p
         assert (ROOT / c.scenario).exists(), p
+
+
+# ---------------------------------------------------------------------------
+# The gate (slow): every situation to its end under each agent, twice the same log
+# ---------------------------------------------------------------------------
+
+# What each situation's baseline run must show, by agent (the states, counts and bands of
+# the run kept in docs/playtests/regatta/2026-12-10/, measured on this package's tree;
+# docs/design/Report-Package144.md, section 3). Each a function of the row.
+PINS: dict[tuple[str, str], Any] = {}
+
+
+@pytest.mark.parametrize("agent", ["rules", "fake"])
+@pytest.mark.parametrize("situation", [p.stem for p in SITUATIONS])
+def test_truth_7_923_every_situation_runs_to_its_end_twice_the_same(situation, agent, tmp_path):
+    """From one command each (the regatta's `main`), the situation sails to its end (its
+    line, one of its ends, or its limit) under the agent, and a second run on this machine
+    writes the same log, line for line, and the same truth track; and the run holds its
+    pins (`PINS`)."""
+    path = ROOT / "data" / "regatta" / "situations" / f"{situation}.yaml"
+    rows = []
+    for n in (1, 2):
+        out = tmp_path / f"run{n}"
+        code = RG.main(
+            [str(path), "--agent", agent, "--out", str(out), "--date", "d"], out=io.StringIO()
+        )
+        assert code == 0
+        folder = out / "d" / situation
+        row = json.loads((folder / f"{agent}.json").read_text())
+        ended = row["finished"] or row.get("ended_tick") is not None
+        assert ended or row["ran_s"] == row["time_limit_s"], row
+        rows.append((row, folder))
+    (a, fa), (b, fb) = rows
+    assert a["digest"] == b["digest"] and a["lines"] == b["lines"]
+    for name in (f"{agent}.jsonl.gz", f"{agent}.truth.jsonl.gz"):
+        assert _gz(fa / name) == _gz(fb / name), name
+    pin = PINS.get((situation, agent))
+    if pin is not None:
+        pin(a)

@@ -1,6 +1,6 @@
 # FreeSail: a trial (package 144): coming to anchor and getting under way in a tideway. The
 # schooner Speedwell of the voyage to Corunna at the mouth of Falmouth harbour at six in the
-# morning of 12 June, under way on the flood: to bring up in Carrick Road, lie there through
+# morning of 12 June, under way in the outer road, the Black Rock ahead: to bring up in Carrick Road, lie there through
 # the tide, weigh when the ebb has made and not before half past four, and bring up again in
 # the outer road. The anchor's cable is being mended by package 134: when it lands, this
 # trial will ride otherwise, and its baseline is to be measured again.
@@ -8,7 +8,7 @@
 name: Coming to anchor and getting under way in a tideway
 scenario: data/scenarios/falmouth-to-corunna.yaml
 seed: 7
-start: {position: 50 08.3 N 5 02.2 W, heading_deg: 0, speed_kn: 3}
+start: {position: 50 07.5 N 5 01.2 W, heading_deg: 340, speed_kn: 3}
 start_orders: [set plain sail]
 standing_orders: []
 from: the owners
@@ -28,9 +28,14 @@ judge:
   - {measure: anchored, name: brought up in the outer road after half past four, at: falmouth-outer-road, radius_nm: 0.8, after: 1805-06-12T16:30}
   - {measure: count, name: aground, kinds: [ship.aground]}
 fake:
+  # inside a harbour the way's marks are reached by account two miles off (`WAY_REACHED_NM`),
+  # and the way ends at its place without a word: the drill's captain shapes for the
+  # anchorage and comes to an anchor by his own reckoning of the time it takes
+  wait: 10 minutes
   first: [shape a course for Carrick Road, trim sails]
   each_glass: [trim sails]
   when:
-    - {says: "carrick road reached", orders: [heave to, let go the anchor]}
-    - {after: "16:30", orders: [weigh, shape a course for Falmouth outer road]}
-    - {says: "falmouth outer road reached", orders: [heave to, let go the anchor]}
+    - {after: "06:42", orders: [come to an anchor]}
+    - {after: "16:30", orders: [weigh]}
+    - {says: "she is under way", orders: [shape a course for Falmouth outer road, trim sails]}
+    - {after: "17:20", orders: [come to an anchor]}

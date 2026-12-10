@@ -565,6 +565,7 @@ def keep_the_drill(
     on: Sequence[tuple[str, Sequence[str]]] = (),
     beat: bool = True,
     board_glasses: int = BOARD_GLASSES,
+    wait: str = "a glass",
 ) -> Any:
     """The scripted captain of a trial (package 144): the course's script, and the drill a
     captain who knows his business keeps besides it, each read from what the station is
@@ -579,7 +580,9 @@ def keep_the_drill(
       clock, tacks at his next sample, stands on the other as long, and shapes the course
       again for what is left of the way (the points the log has said reached dropped);
     - the orders given at the gun (the sample's word) kept, and every handover note the
-      harness asks for written with them word for word, and what he has ordered since."""
+      harness asks for written with them word for word, and what he has ordered since;
+    - between samples he stands by for `wait` ("a glass", or a shorter span in narrow
+      waters, "10 minutes"), the course's `each_glass` given at a glass's sample alone."""
     state: dict[str, Any] = {
         "took": False,
         "beating": False,
@@ -674,7 +677,7 @@ def keep_the_drill(
                 calls += submit(orders, turns)
         if any(HANDOVER_ASKED in n for n in notices):
             calls.append(ToolCall("handover_note", {"note": note()}))
-        wait = ToolCall("stand_by", {"until": "a glass"})
+        wait_call = ToolCall("stand_by", {"until": wait})
         state["replied"] = tick
         if not state["took"]:
             state["took"] = True
@@ -683,7 +686,7 @@ def keep_the_drill(
                 *calls,
                 *submit(first, turns),
             ]
-            return Reply(text="I have the command.", calls=(*calls, wait))
+            return Reply(text="I have the command.", calls=(*calls, wait_call))
         if str(last.get("reason") or "").startswith("a glass"):
             calls += submit(each_glass, turns)
         if state["beating"]:
@@ -698,7 +701,7 @@ def keep_the_drill(
             elif on >= board and not state["tacked"]:
                 state["tacked"] = True
                 calls += submit(["tack ship"], turns)
-        return Reply(calls=(*calls, wait))
+        return Reply(calls=(*calls, wait_call))
 
     return turn
 
@@ -706,11 +709,12 @@ def keep_the_drill(
 def captain_keeping_the_drill(
     first: Sequence[str] = (),
     each_glass: Sequence[str] = (),
-    on: Sequence[tuple[str, Sequence[str]]] = (),
+    on: Sequence[tuple[Any, ...]] = (),
     beat: bool = True,
+    wait: str = "a glass",
 ) -> Fake:
     """`keep_the_drill` at the captain's station (package 144, `tools/regatta.py`)."""
-    return Fake([keep_the_drill(first, each_glass, on, beat)], loop=True)
+    return Fake([keep_the_drill(first, each_glass, on, beat, wait=wait)], loop=True)
 
 
 def passenger_aboard(remarks: Sequence[str] = ()) -> Fake:

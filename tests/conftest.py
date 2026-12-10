@@ -560,6 +560,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_trials_144.py::test_truth_7_913_a_run_that_dies_keeps_what_it_had_written",
         "test_trials_144.py::test_a_situations_world_order_the_world_refuses_is_said_in_the_row",
         "test_trials_144.py::test_a_trial_ends_on_its_own_event_or_place",
+        # the gate: every situation under each agent, twice (six hours to eight days each)
+        "test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same",
         "test_regatta.py::test_a_humans_game_of_the_course_is_replayed_and_judged",
         "test_regatta.py::test_a_hosted_model_with_consent_on_record_sails_the_course_through_the_api_door",
         "test_parity.py::test_truth_91_a_fake_captain_and_the_console_give_the_same_orders_to_the_same_log",

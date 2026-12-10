@@ -28,5 +28,5 @@ judge:
   - {measure: least_depth, name: least water}
   - {measure: count, name: aground, kinds: [ship.aground]}
 fake:
-  first: [shape a course for Lisbon road via 49 30 N 5 40 W and 43 20 N 10 00 W and 39 30 N 9 55 W, trim sails]
+  first: [shape a course for Lisbon road via 50 00 N 4 57 W and 49 30 N 5 40 W and 43 20 N 10 00 W and 39 30 N 9 55 W, trim sails]
   each_glass: [trim sails]

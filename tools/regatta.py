@@ -232,6 +232,7 @@ def _fake_spec(d: Any, where: str) -> dict[str, Any]:
         "each_glass": [str(x) for x in d.get("each_glass") or []],
         "on": on,
         "beat": bool(d.get("beat", True)),
+        "wait": str(d.get("wait") or "a glass"),
         "script": script,
     }
 
@@ -1133,7 +1134,11 @@ def run_fake(
             model = captain_on_the_course(orders["first"], orders["each_glass"])
         else:
             model = captain_keeping_the_drill(
-                orders["first"], orders["each_glass"], orders.get("on") or (), orders["beat"]
+                orders["first"],
+                orders["each_glass"],
+                orders.get("on") or (),
+                orders["beat"],
+                wait=orders.get("wait") or "a glass",
             )
     kind = SESSION_TRIAL if course.situation else SESSION_RACE
     h = Harness(world, station, model, session_kind=kind, save=lambda w, why: "")
