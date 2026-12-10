@@ -18,7 +18,6 @@ import json
 import math
 import subprocess
 import sys
-import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -299,16 +298,47 @@ def test_depth_here_off_the_lizard_in_carrick_roads_and_in_mid_channel(chart):
     assert chart._finest_level(MID_CHANNEL).level == 2
 
 
-def test_the_tiles_minimum_depth_short_circuits_the_grounding_check_at_sea(chart):
+# Package 128, step 3 (line 5), measured on the trunk at 88b5477: what the two readings of
+# the coast cost three and a half miles off the Lizard, where the harbour patch does not
+# reach and the region's level answers alone. The field: one read. The search of the
+# ground for the name: one window of the region's cells, 149 rows by 231 columns (the 69
+# cells the field gives, a twentieth and two more either way; wider east and west by the
+# latitude), 34,419 cells in one pass.
+FIELD_READS_OFF_THE_LIZARD = 1
+WINDOWS_OFF_THE_LIZARD = [34419]
+
+
+def _counted(monkeypatch, owner: Any, name: str) -> list[tuple]:
+    """`owner.name` (a class's method, patched for the test) with every call written down:
+    the list of the arguments each was given. Package 128, step 3 (line 5): what a reading
+    of the chart costs is counted in the readings it makes, where it was timed in
+    microseconds against the machine of the day."""
+    plain = getattr(owner, name)
+    calls: list[tuple] = []
+
+    def call(*a: Any, **kw: Any) -> Any:
+        calls.append(a)
+        return plain(*a, **kw)
+
+    monkeypatch.setattr(owner, name, call)
+    return calls
+
+
+def test_the_tiles_minimum_depth_short_circuits_the_grounding_check_at_sea(chart, monkeypatch):
     assert chart.tile_min_depth(MID_CHANNEL) > 4.6 + C.AGROUND_HIGHEST_TIDE_M + C.AGROUND_MARGIN_M
     assert chart.aground(MID_CHANNEL, 0.0, 41.8, 4.6, 0.0, 0.0, 10.0) is None
-    t0 = time.perf_counter()
+    # the short circuit, counted (it was timed: under 100 microseconds a check, the mean of
+    # two thousand): at sea the tile's shoalest sounding is read once and answers alone, no
+    # depth under the keel is read and no height of the land
+    floors = _counted(monkeypatch, C.Chart, "tile_min_depth")
+    depths = _counted(monkeypatch, C.Chart, "depth_at")
+    heights = _counted(monkeypatch, C.Chart, "elevation_at")
     for _ in range(2000):
         chart.aground(MID_CHANNEL, 0.0, 41.8, 4.6, 0.0, 0.0, 10.0)
-    each = (time.perf_counter() - t0) / 2000
-    assert each < 100e-6, f"{each * 1e6:.0f} microseconds a check at sea"
+    assert len(floors) == 2000 and not depths and not heights
     # inshore the keel's cells are read: the frigate afloat in the Roads, aground on the shore
     assert chart.aground(CARRICK_ROADS, 0.0, 41.8, 4.6, 0.0, 0.0, 10.0) is None
+    assert len(depths) == 3  # forward, aft and amidships: the count is of readings made
     ashore = chart.aground(Position(50.153, -5.070), 0.0, 41.8, 4.6, 0.0, 0.0, 10.0)
     assert ashore is not None and ashore.where in ("forward", "aft", "amidships")
     assert "taken the ground" in ashore.words and "feet" in ashore.words
@@ -321,7 +351,7 @@ def test_the_tiles_minimum_depth_short_circuits_the_grounding_check_at_sea(chart
     assert chart.aground(shoal, 0.0, 25.9, 3.3, 0.0, tide_m=5.0) is None
 
 
-def test_nearest_coast_from_the_distance_field_with_a_name_from_the_index(chart):
+def test_nearest_coast_from_the_distance_field_with_a_name_from_the_index(chart, monkeypatch):
     coast = chart.coast_at(OFF_THE_LIZARD)
     assert coast is not None
     assert 5000.0 < coast.distance_m < 8000.0
@@ -339,14 +369,28 @@ def test_nearest_coast_from_the_distance_field_with_a_name_from_the_index(chart)
     assert chart.nearest_shore(OFF_THE_LIZARD) == C.CoastReading(
         coast.distance_m, coast.bearing_deg
     )
-    t0 = time.perf_counter()
+    # what each costs, counted (they were timed: the field under 150 microseconds a read,
+    # the mean of a thousand; the name under two milliseconds, the mean of two hundred).
+    # The field alone: a read of the field in each level that holds the point, the finest
+    # first, and no search of the ground, no window of cells and nothing of the index
+    fields = _counted(monkeypatch, C.Level, "dist_at")
+    searches = _counted(monkeypatch, C.Chart, "nearest_shore")
+    windows = _counted(monkeypatch, C.Level, "land_window")
+    index = _counted(monkeypatch, C.Chart, "nearby")
     for _ in range(1000):
         chart.coast_distance(OFF_THE_LIZARD)
-    assert (time.perf_counter() - t0) / 1000 < 150e-6
-    t0 = time.perf_counter()
+    assert len(fields) == 1000 * FIELD_READS_OFF_THE_LIZARD
+    assert not searches and not windows and not index
+    # the name: one search of the ground, by windows of cells no wider than the field says
+    # the shore lies, and one look in the index; the field is not read a second time for it
+    fields.clear()
     for _ in range(200):
         chart.coast_at(OFF_THE_LIZARD)
-    assert (time.perf_counter() - t0) / 200 < 2e-3
+    assert len(searches) == 200 and len(index) == 200
+    assert len(windows) == 200 * len(WINDOWS_OFF_THE_LIZARD)
+    cells = [(r1 - r0) * (c1 - c0) for _lv, r0, r1, c0, c1 in windows]
+    assert cells[: len(WINDOWS_OFF_THE_LIZARD)] == WINDOWS_OFF_THE_LIZARD
+    assert cells == WINDOWS_OFF_THE_LIZARD * 200
 
 
 def test_in_sight_of_what_by_the_horizon_the_daylight_and_the_features_own_rules(chart):

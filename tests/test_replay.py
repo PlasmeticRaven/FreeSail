@@ -268,11 +268,13 @@ def test_a_save_and_its_checkpoint_carry_the_builds_stamp(tmp_path):
     assert world_mod.build_words(stamp) == f"{world_mod.BUILD_NAME}, rules {stamp['rules']}"
 
 
-def test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings(tmp_path):
+def test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings(
+    tmp_path, monkeypatch
+):
     """Item 1's set: every `freesail/**/*.py` and every data file but the chart's tiles, in
     path order, CR LF made LF; nothing of the caches. Worked once a process and well
     under a tenth of a second (measured: three hundredths on the owner's machine)."""
-    import time
+    from pathlib import Path
 
     from freesail.core import world as world_mod
 
@@ -305,12 +307,32 @@ def test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings
     assert third not in (first, second)
     (root / "freesail" / "b.py").rename(root / "freesail" / "c.py")
     assert world_mod.fingerprint_of(root) not in (first, second, third)
-    # this tree's own, timed afresh
+    # this tree's own, worked afresh, and what it costs counted in the files it reads
+    # (package 128, step 3, line 5: it was timed, under half a second, and failed on the
+    # cloud's busy runners on both systems on 3 December): every rule and every data file
+    # once, no tile of the chart and nothing of the caches; and worked once a process
     kept = world_mod.rules_fingerprint()
-    world_mod._BUILD_RULES = None
-    t0 = time.perf_counter()
+    here = Path(world_mod.__file__).resolve().parents[2]
+    tiles = here / "data" / "charts" / "tiles"
+    rules = {p for p in (here / "freesail").rglob("*.py") if "__pycache__" not in p.parts}
+    data = {p for p in (here / "data").rglob("*") if p.is_file() and tiles not in p.parents}
+    assert len(rules) > 100 and len(data) > 100 and any(tiles.rglob("*.npz"))
+    read: list[tuple[Path, int]] = []
+    plain = Path.read_bytes
+
+    def counted(self: Path) -> bytes:
+        got = plain(self)
+        read.append((self.resolve(), len(got)))
+        return got
+
+    monkeypatch.setattr(Path, "read_bytes", counted)
+    monkeypatch.setattr(world_mod, "_BUILD_RULES", None)
     assert world_mod.rules_fingerprint() == kept
-    assert time.perf_counter() - t0 < 0.5
+    assert sorted(p for p, _ in read) == sorted(rules | data)  # each once, and no other
+    # the tiles are some four hundred megabytes; the rules and the data, twenty
+    assert sum(n for _, n in read) < 64_000_000
+    read.clear()
+    assert world_mod.rules_fingerprint() == kept and not read  # kept, not worked again
 
 
 def test_a_save_is_loaded_to_an_earlier_tick_and_goes_on_from_there(tmp_path):
