@@ -130,3 +130,134 @@ to the rail), never from the drawing, within 0.02 m of the drawn side.
 Package 116's evolutions on her files; the pins her two files move (each recorded in
 `docs/dev/TuningNotes.md`, "Package 90, the polacre"); then her tests. The base's fast tier is
 still running (about 8% done), because the tier is slow on this container's four workers.
+
+## 3. 2026-12-10: her handling, her truths and the guards that count files (78f030c)
+
+### 3.1 What the commit holds
+
+- **Her balance tuned:** `clr_x_m` 1.0 m before the middle (old 0.5), so that she heaves to inside
+  truth 12's band. The sweep, the heave-to rows and her polar beside the merchant brig's are in
+  `docs/dev/TuningNotes.md`, "Package 90, the polacre".
+- **A fault of 7beee92 mended at its cause:** her stern's `knuckle_z_m` and `transom_hb_m` had no
+  mark (`test_profiles.py::test_a_mark_on_every_shape_line_of_every_file`). Both are now
+  `judged` in her `MARKS`, and her two files are regenerated. The guard reads every file, so no
+  other module lacks one.
+- **Her file has no `helm` key.** A wheel ship files none (`tests/test_helm_kind.py`); her rudder
+  note says wheel.
+- **`tests/test_polacre.py`, her truths:**
+  - 7-720 (P1) and 7-725 (P6), as before;
+  - 7-722 (P3), hove to, the trader in 8, 15 and 25 kn and the polacre of war in 15 and 25;
+  - 7-723 (P4), "amener en paquet";
+  - 7-724 (P5) for her wear, her lateens shifted and left, on both files.
+
+  7-721 (P2) waits on A8, as the tartane's 7-682 does, and her polar is recorded, not pinned.
+  **7-724's tack is not written:** see 3.3.
+- **The guards that count ship files, moved by name** (the plan's §10.4, "each hull"). Each is
+  old beside new in the notes:
+  - `test_lateen_whole.py`'s `WHOLE_LATEENS_OF` (nine guards follow from it);
+  - `test_probes_90.py`'s `dipping` row and `FILLED`;
+  - `test_boat_towed.py`'s `TOWED_BY`;
+  - `test_pole_mast.py`'s poles;
+  - `test_schooner_mast.py`'s count, renamed 22 to 24, as each hull before her renamed it;
+  - `test_neufchatel.py`'s `ROLE_BY_INTENT` and own-file map;
+  - `test_profiles.py`'s `SAME_HULL_BY_INTENT`;
+  - truth 7-190's table (`test_lee_ports.py`'s `LOWEST_LEE_PORT`, the polacre of war's row) and
+    its count, 12 to 13 (`test_known_truths.py`);
+  - truth 7-700's `_MUSTERED_AFTER_119`.
+
+### 3.2 Her handling, measured (seed 7, by the wind on the starboard tack, plain sail, all hands)
+
+| | The trader | The polacre of war | The merchant brig |
+|---|---|---|---|
+| hove to, 15 kn: speed at +300 s; off the wind | 0.87 kn; 58.7–60.4° | 0.88 kn; 58.9–60.4° | |
+| hove to, 8 to 30 kn | 0.43 to 1.20 kn; 54.5–62.0° | 0.43 to 1.26 kn; 54.5–62.0° | |
+| en paquet, 12 kn (both ordered at once) | 145 s | 72 s | 230 s of work, 394 s from the order |
+| wear, 15 kn, lateens shifted | 489 s (fore 71–316 s, then mizen 316–444 s) | 490 s (both together) | 722 s (240 s waiting on her hands) |
+| wear, 15 kn, lateens left | 489 s | 489 s | |
+| tack, 15 kn, lateens shifted | **missed stays**, 533 s | "Tacked" 440 s, round by the stern | 565 s |
+| tack, 15 kn, lateens left | "Tacked" 457 s, round by the stern | 457 s, round by the stern | |
+
+Her heave-to has her main topsail to the mast, her course in the gear, and her lateens, mizen
+topsail and jib set. She is never aback.
+
+### 3.3 Held on the engine: her tack (for the lead)
+
+**What she does.** Her head comes to the wind in 60 s at 1.4 kn and crosses it by under a
+degree. She hangs there and gathers sternway (−1.2 kn), then falls back on the old tack by 120 s.
+With her lateens shifted she misses stays at 533 s. Left, she falls round before the wind and
+comes to the new tack by the stern: the log says "Tacked" though she has worn.
+
+**Why (traced, every sail's turning moment each 10 s).**
+- **Her head yards are her main's.** `scripts.head_and_after_yards` takes the foremost mast with
+  braced yards, and her lateen yards are no braced yards, so her main's three yards are her head
+  yards. Pol-D §5.4's table has the same. Her main stands at x −1.1, **abaft** her centre of
+  lateral resistance (1.0).
+- **Her mizen topsail yard is her after yard.** Its swing at "Main-topsail haul" (46 to 101 s)
+  holds back "let go and haul". By then she has crossed the wind, at 60 s.
+- **For those 40 s her main's square sails lie aback.** Being abaft her pivot, they turn her head
+  back across the wind (−4 to −10 kN·m). Her head sails are let fly and push nothing.
+- **Then her head sheets are drawn on the new side** at 101 s, by which time she has fallen back,
+  and they box her off on the old tack (−35 kN·m).
+
+The lead's probe (`rig_fixtures.polacre_probe_doc`) has no after yard. It hauls the moment it is
+through, and it tacks in 164 s.
+
+**Measured in scratch; none of these moves it:**
+- her `clr_x_m` at 0.5, 0.75 and 1.0;
+- her fore lateen at 139 or 183 m² (its clew led aft);
+- `slack_in_stays` (she keeps half her way at the point);
+- her mizen topsail taken in first. Its yard still swings.
+
+**In process only (a monkeypatch in scratch; nothing in the tree changed).** Pol-D §5.4's text,
+"the mizen topsail is handled with the main's yards at 'mainsail haul', a ship's way", reads all
+her yards as after yards, swung together a point off the wind, with no head yard held aback. On
+that reading she comes through and pays off:
+- **"Tacked" in 252 s with her lateens left**;
+- 479 s with them shifted, lying 50–55° off at 0.6 kn while her small company passes the yards.
+
+Reading every yard as a head yard does not save her.
+
+**What it needs.** A reading in `freesail/evolutions/scripts.py` (the engine track's, not my
+row), so I have not edited it. One example: where the foremost mast with braced yards stands
+abaft the centre of lateral resistance, its yards swing with the after yards at "mainsail haul",
+and the head sails do the boxing off. Which reading is the lead's. Pol-D §5.4's table and its
+text disagree on it. My test pins the table's classing
+(`test_her_classing_a_square_pole_main_and_a_mizen_topsail_over_her_lateen`). A change to the
+tack's yards need not move it: classing and the tack's swing could be read apart. Until then her
+tack is unpinned and her truth 7-724 holds her wear alone.
+
+### 3.4 Open questions
+
+1. **Her tack** (3.3), for the lead.
+2. **Her fore lateen's clew.** At the foot of its mast (the tartane's reading of Forfait p. 121,
+   made for the tartane's plate), it gives 64 m². Her plain sail is 289 m², and her polar is
+   under the merchant brig's at every angle. Led 7 m aft (x +3) it would be about 139 m²; at the
+   main's foot about 183 m². Pol-D §4.3 says only "the clew aft". Forfait's Table IV column 3
+   gives the *Caméléon*'s sail as 10,252 square pieds; scaled to her it is well over her 287 m²
+   (by length squared about 463 m²), though which sails it counts is not read. Is her clew to
+   stay as filed until A8, or to be led aft now?
+3. **`freesail/world/lookout.py`'s `_RIG_WORDS["polacre"]`:** still held, as in 2.4.
+4. **`tests/conftest.py`, not my row:**
+   - her handling truths run in the fast tier, since `SLOW_TESTS` is not mine. Their times are
+     in the testing report, for the lead to place;
+   - two guard names say the tartanes alone and are kept, because conftest's lists hold them:
+     `test_lateen_whole.py::test_the_committed_files_with_a_whole_lateen_are_the_tartanes_and_no_other`
+     and `test_pole_mast.py::test_the_smacks_main_and_the_tartanes_are_the_committed_poles`.
+     Renaming them is a conftest edit.
+5. **The polacre of war's lee guns shut early.** Her lowest lee port with a gun in it shuts at
+   8.36° of heel (truth 7-190's row). Her deck is 0.42 m over her water and her sills 0.40 m
+   above it, a deep-laden trader's hull pierced. The table's least before her was the 74's lower
+   deck, at 10.35°. Say if her war file should float lighter.
+6. **The heave-to's words** say "Hands to the after braces; heave to." while bracing her main
+   topsail, a head yard by the engine's rule, to the mast. They are the engine's words, and the
+   figures are right.
+7. **`spanish navy 1818`**: keep it or drop it (2.3 item 12).
+8. **The corsair's fit** waits on N2's `corsair` role (1.3).
+
+### 3.5 Next
+
+- The guards' run of 78f030c, and `--slow -m every_hull`, to find the rest of the tables by
+  file (among them the berths of `tests/test_laid_afloat.py`). What is mine moves by name; what
+  is the viewer's (`tests/test_view_geometry.py`) or conftest's comes here with its figures.
+- Then her fast tier whole with its junit beside the base's (the base still running, about a
+  fifth done), the slow tier and the testing report, pushed last.
