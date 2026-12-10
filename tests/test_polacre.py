@@ -29,6 +29,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from rig_fixtures import area_centroid
 
 from freesail.core.rng import Rng
 from freesail.crew import hands
@@ -96,12 +97,71 @@ def test_her_files_load_with_no_warning_every_part_rated(path):
     assert all(v >= 0.0 for row in p.speeds_kn for v in row)
 
 
-def test_her_two_files_are_one_hull_and_one_rig():
-    """Pol-D decision 1: one class in two roles. The hull block, every spar and every sail are
-    the same in both files; the company, the guns and the words differ."""
+# Which item of each line of her profile is its height above her water (`tools/gen_ships.py`'s
+# frame): her decks' and her ports' lines are kept by deck, their heights the second item.
+HEIGHT_OF = {
+    "rail_m": 1,
+    "keel_m": 1,
+    "stem_m": 1,
+    "stern_m": 1,
+    "section_m": 0,
+    "head_m": 1,
+    "breadth_line_m": 1,
+    "rabbet_m": 1,
+}
+
+
+def test_her_two_files_are_one_hull_and_one_rig_the_war_file_floating_higher():
+    """Pol-D decision 1: one class in two roles. The owner's P-6 (2026-12-10, "Float her
+    lighter"): the polacre of war carries no cargo and floats higher on the same hull, so her
+    file is the trader's raised by her rise, 0.28 m: every height of her profile, her decks, her
+    sills and her stern's knuckle with it; her half-breadths at her own water the trader's
+    hull's at that line, never wider, and at her rail the same; her draught the less by it; her
+    waterline, her displacement and her lateral plane read at her own water, each the less; her
+    rudder's blade cut to her after draught. Every spar and sail is the trader's, each sail's
+    centre above her water raised by the rise (to the 0.1 m its figure is rounded to), and each
+    spar's rating, read from those centres, never the less. Her groups and aliases are the
+    same; the company, the guns and the words differ. Old (her first commit): the two hull
+    blocks equal, the war file laden as the trader."""
     trader, war = (yaml.safe_load((ROOT / p).read_text("utf-8")) for p in FILES)
-    assert trader["hull"] == war["hull"]
-    assert trader["spars"] == war["spars"] and trader["sails"] == war["sails"]
+    th, wh = trader["hull"], war["hull"]
+    rise = round(wh["deck_height_m"] - th["deck_height_m"], 2)
+    assert rise == 0.28
+    assert round(th["draught_m"] - wh["draught_m"], 2) == rise
+    tp, wp = th.pop("profile"), wh.pop("profile")
+    for key, at in HEIGHT_OF.items():
+        for a, b in zip(tp[key], wp[key], strict=True):
+            assert b[at] == pytest.approx(a[at] + rise, abs=0.005), (key, a, b)
+            assert b[:at] + b[at + 1 :] == a[:at] + a[at + 1 :], (key, a, b)
+    for key in ("decks_m", "ports_m"):
+        assert tp[key].keys() == wp[key].keys()
+        for deck in tp[key]:
+            for a, b in zip(tp[key][deck], wp[key][deck], strict=True):
+                assert b[1] == pytest.approx(a[1] + rise, abs=0.005), (key, deck, a, b)
+                assert (b[0], b[2:]) == (a[0], a[2:]), (key, deck, a, b)
+    for (x, water, rail), (x2, water2, rail2) in zip(tp["breadth_m"], wp["breadth_m"], strict=True):
+        assert (x2, rail2) == (x, rail) and water2 <= water, (x, water, water2)
+    tk, wk = tp["form"]["stern"].pop("knuckle_z_m"), wp["form"]["stern"].pop("knuckle_z_m")
+    assert wk == pytest.approx(tk + rise, abs=0.005)
+    rest = set(tp) - {*HEIGHT_OF, "decks_m", "ports_m", "breadth_m"}
+    assert {k: tp[k] for k in rest} == {k: wp[k] for k in rest}
+    for key in ("length_waterline_m", "displacement_kg", "lateral_area_m2"):
+        assert wh.pop(key) < th.pop(key), key
+    after = -tp["keel_m"][0][1]  # her draught at the post, the rudder's
+    blade = (after - rise) / after
+    tr, wr = th.pop("rudder"), wh.pop("rudder")
+    for key in ("area_m2", "span_m"):
+        assert wr.pop(key) == round(tr.pop(key) * blade, 1), key
+    assert wr == tr
+    for key in ("draught_m", "deck_height_m"):
+        th.pop(key), wh.pop(key)
+    assert wh == th  # her beam, GM, balance and hull speed the trader's
+    for a, b in zip(trader["spars"], war["spars"], strict=True):
+        ra, rb = a.pop("rating_kn"), b.pop("rating_kn")
+        assert a == b and rb >= ra, (a["id"], ra, rb)
+    for a, b in zip(trader["sails"], war["sails"], strict=True):
+        ca, cb = a.pop("centre_height_m"), b.pop("centre_height_m")
+        assert a == b and abs(cb - ca - rise) <= 0.1 + 1e-9, (a["id"], ca, cb)
     assert trader["groups"] == war["groups"] and trader["aliases"] == war["aliases"]
     assert (trader["ship"]["name"], war["ship"]["name"]) == ("San Antonio", "Angel de la Guarda")
     assert trader["ship"]["rig"] == war["ship"]["rig"] == "polacre"
@@ -117,7 +177,7 @@ def test_truth_7_720_her_particulars_hold_their_sources():
     1083-1086: 25.08 by 7.52 m, 71 men, 2 x 12 and 8 x 8 bronze), her draught and displacement
     Chapman's pinks' (PP §3.2, §3.3: 3.42 m, the block 0.52 on her length, beam and depth to the
     rabbet of 3.09 m in sea of 1.03, and 3% for the keel), her waterline 24.9 m (JUDGEMENT); her
-    yards Forfait's in her length (Table IV column 3 and Table 1: PP §5.2) and her masts his,
+    yards Forfait's in her length (Table IV column 3 and Table 1: PP §5.2) and her masts Forfait's,
     their rakes 18 lignes a pied forward (the fore), 4 degrees aft (the main, JUDGEMENT) and 16
     lignes aft (the mizen); the main 4 1/5 breadths heel to truck (p. 133), its heel 2.0 m under
     the water on the keel's drag; the bowsprit 1.366 breadths whole."""
@@ -160,9 +220,11 @@ def test_truth_7_720_her_particulars_hold_their_sources():
 
 def test_her_hull_as_drawn_meets_chapmans_figures(built):
     """Her lines by rule (PP §4.1): her drawn hull meets the filed displacement within 1%, her
-    waterline Chapman's pinks' Cw 0.80 and her midship section to the rabbet his Cm 0.77, each
-    within 0.01; every port triple within 0.05 m of the drawn side (her own lines, never the
-    drawing: Build-Ships.md §5.0 principle 8), on both files."""
+    waterline at the laden trader's line Chapman's pinks' Cw 0.80 and her midship section to the
+    rabbet Chapman's Cm 0.77, each within 0.01; every port triple within 0.05 m of the drawn side
+    (her own lines, never the drawing: Build-Ships.md §5.0 principle 8), on both files. The polacre
+    of war's own waterline, 0.28 m under the trader's (the owner's P-6), is the finer: Cw 0.777
+    there, measured (old: her file the trader's, 0.804 at the trader's line, her own)."""
     _, stderr = built
     for w in ("polacre", "polacre-of-war"):
         (drawn,) = [ln for ln in _report(stderr, f"{w}: the hull as drawn") if "displacement" in ln]
@@ -171,15 +233,74 @@ def test_her_hull_as_drawn_meets_chapmans_figures(built):
         ).groups()
         assert abs(int(a) - int(b)) <= 0.01 * int(b) and abs(int(pct)) <= 1, drawn
         (coeffs,) = _report(stderr, f"{w}: her waterline's Cw")
-        cw, cm_ = (
+        own, cm_ = (
             float(x)
             for x in re.search(r"Cw ([0-9.]+) .* Cm to the rabbet ([0-9.]+)", coeffs).groups()
         )
+        there = re.search(r"at the laden trader's line, hers there ([0-9.]+)", coeffs)
+        cw = own if there is None else float(there.group(1))
         assert abs(cw - 0.80) <= 0.01 and abs(cm_ - 0.77) <= 0.01, coeffs
+        if w == "polacre":
+            assert there is None, coeffs
+        else:
+            assert own == pytest.approx(0.777, abs=0.0005) and own < cw, coeffs
         for line in _report(stderr, f"{w}: the hull as drawn"):
             if "ports" in line:
                 gaps = [float(x) for x in re.findall(r"[-+]\d\.\d\d", line.split("by", 1)[1])]
                 assert gaps and all(abs(x) <= 0.05 for x in gaps), line
+
+
+# The house's figures her war load is read by (tools/ships/polacre.py, "The polacre of war's
+# load line"): a ton of water the tun of 252 wine gallons; a man's provisions 2.0 kg a day
+# (JUDGEMENT); the men and their effects Steel's 102 tons for 700 men
+# (docs/design/Research-74-2026-10.md §3.5); a gun's carriage a quarter of its piece (JUDGEMENT);
+# a barrel of powder 100 lb (`freesail.ship.parts.BARREL_LB`).
+WATER_TON_T = 252.0 * 3.785411784 / 1000.0
+RATION_T = 2.0 / 1000.0
+MAN_T = 102.0 * 2240.0 * 0.45359237 / 1000.0 / 700.0
+CARRIAGE = 0.25
+LB_T = 0.45359237 / 1000.0
+
+
+def test_the_polacre_of_war_floats_lighter_her_load_term_by_term(built):
+    """The owner's P-6 (2026-12-10, "Float her lighter"): the polacre of war carries no cargo,
+    and her load is the laden trader's with the trader's cargo out (her hold, half her burthen)
+    and her own stores, men and guns in, each term from the files: her water and her provisions
+    over the trader's (each file's stores), her men over the trader's, her default fit's pieces
+    with their carriages, and its shot, filled cartridges and barrels of powder. The terms sum to
+    her filed displacement, 279.4 t, and her report gives each and her rise: 0.28 m higher on the
+    trader's hull, her draught 3.14 m, her deck 0.70 m over her water, her waterline 24.78 m. Old
+    (her first commit): the trader's 321.5 t and 3.42 m. Her lee guns' heel, truth 7-190's row,
+    moves with it (`tests/test_lee_ports.py`)."""
+    _, stderr = built
+    trader, war = (yaml.safe_load((ROOT / p).read_text("utf-8")) for p in FILES)
+    ts, ws = trader["crew"]["stores"], war["crew"]["stores"]
+    tc, wc = trader["crew"]["complement"], war["crew"]["complement"]
+    fit = war["armament"]["fits"][war["armament"]["default"]]
+    shot_lb = sum(p * n for p, kinds in fit["shot"].items() for n in kinds.values())
+    filled_lb = sum(
+        n * fit["charges"][kind][p] for kind, ps in fit["cartridges"].items() for p, n in ps.items()
+    )
+    terms = {
+        "the laden trader": trader["hull"]["displacement_kg"] / 1000.0,
+        "her cargo out": -trader["hold"]["capacity_tons"],
+        "the water": (ws["water_tons"] - ts["water_tons"]) * WATER_TON_T,
+        "the provisions": (wc * ws["provisions_days"] - tc * ts["provisions_days"]) * RATION_T,
+        "the men": (wc - tc) * MAN_T,
+        "the guns": sum(g["weight_cwt"] for g in fit["guns"]) * 50.8023 / 1000.0 * (1 + CARRIAGE),
+        "the shot and powder": (shot_lb + filled_lb + fit["powder_barrels"] * 100.0) * LB_T,
+    }
+    assert sum(terms.values()) == pytest.approx(war["hull"]["displacement_kg"] / 1000.0, abs=0.05)
+    assert war["hull"]["displacement_kg"] == 279400.0
+    (said,) = _report(stderr, "polacre-of-war: her load, no cargo")
+    for name, t in terms.items():
+        assert f"{name} {t:+.1f} t;" in said, (name, said)
+    assert (
+        "279.4 t; she floats 0.28 m higher than the laden trader, her own lines read there: her "
+        "draught 3.14 m, her deck 0.70 m over her water, her waterline 24.78 m." in said
+    ), said
+    assert (war["hull"]["draught_m"], war["hull"]["deck_height_m"]) == (3.14, 0.7)
+    assert war["hull"]["length_waterline_m"] == 24.78
 
 
 # ---------------------------------------------------------------------------
@@ -227,6 +348,61 @@ def test_her_lateens_and_her_mizen_topsail_are_cut_as_her_report_says(built):
     assert under > 0.0 and over > 0.0, clear
     spars = {s.id: s for s in load_spec(HER).spars}
     assert spars["bowsprit"].length_m == pytest.approx(8.01, abs=0.01)
+
+
+def test_her_fore_lateens_clew_led_aft_seven_metres_along_her_deck(built):
+    """The owner's P-5 (2026-12-10, "Lead it aft now"): Pol-D §4.3's "the clew aft", her fore
+    lateen's clew on her deck 7 m abaft the foot of the fore mast (JUDGEMENT on the 7 m), the
+    sail 141 m² and her plain sail 366 m² (old: the clew at the foot of the mast, the tartane's
+    reading of Forfait, the sail 64 m² and plain sail 289 m²). Forfait's figure for the
+    Caméléon's sail is context only, never hers. Its clew stands on her deck in both files, the
+    deck's height there by her profile's deck line."""
+    _, stderr = built
+    for w, path in zip(("polacre", "polacre-of-war"), FILES, strict=True):
+        (mast,) = _report(stderr, f"{w}: the fore mast at x")
+        foot_x = float(re.search(r"at x ([0-9.]+) on the deck", mast).group(1))
+        (fore,) = _report(stderr, f"{w}: the fore lateen ")
+        clew = re.findall(r"\(([-0-9.]+), ([-0-9.]+)\)", fore.split("above her water", 1)[1])[-1]
+        clew_x, clew_z = (float(v) for v in clew)
+        assert foot_x - clew_x == pytest.approx(7.0, abs=0.01), fore
+        spec = load_spec(path)
+        deck = dict(spec.hull.profile.decks_m)["upper"]
+        (x0, z0), (x1, z1) = next(
+            (a, b) for a, b in zip(deck, deck[1:], strict=False) if a[0] <= clew_x <= b[0]
+        )
+        on_deck = z0 + (z1 - z0) * (clew_x - x0) / (x1 - x0)
+        assert clew_z == pytest.approx(on_deck, abs=0.01), fore
+        sails = {s.id: s for s in spec.sails}
+        assert sails["fore.lateen"].area_m2 == 141.0
+        (plain,) = _report(stderr, f"{w}: plain sail as filed")
+        assert "366 m²" in plain, plain
+
+
+@pytest.mark.parametrize("path", FILES)
+def test_her_sails_stand_where_their_corners_put_them_above_her_own_water(path):
+    """Every sail of hers cut by its corners has its centre, fore and aft and above her own
+    water, at the centroid of its corners, each within 0.05 m: the corners are above her deck's
+    datum, the centre above her water, so the war file's centres stand her rise higher (the
+    owner's P-6). Her main staysail's centre was once written from the trader's datum on the war
+    file, 6.1 m against its corners' 6.4 (a fault of P-6's first cut, mended at its cause: the
+    staysail's cut given the file's deck height). The square sails' centres are their yards'
+    (no corners); the lateens' and the main staysail's areas are their corners' within 0.5 m²,
+    the headsails' by the cutter's rule's three sides (the tartane's jib's way)."""
+    spec = load_spec(path)
+    deck = spec.hull.deck_height_m
+    cut = [s for s in spec.sails if s.corners_m]
+    assert {s.id for s in spec.sails} - {s.id for s in cut} == {
+        "main.course",
+        "main.topsail",
+        "main.topgallant",
+        "mizzen.topsail",
+    }
+    for sail in cut:
+        area, cx, cz = area_centroid(sail.corners_m)
+        assert sail.x_m == pytest.approx(cx, abs=0.05), sail.id
+        assert sail.centre_height_m == pytest.approx(deck + cz, abs=0.05), sail.id
+        if sail.id in ("fore.lateen", "mizzen.lateen", "main.staysail"):
+            assert sail.area_m2 == pytest.approx(area, abs=0.5), sail.id
 
 
 def test_her_groups_are_her_designs_and_her_lateens_no_course():
@@ -437,24 +613,49 @@ def test_her_descriptions_rows_and_words_rank_her_a_brigs_class():
     assert captains.size_of_words("a polacre-ship") == 2  # never a frigate's "a ship"
 
 
+def test_the_lookout_names_the_nearest_sail_made_out_a_polacre_by_her_rig():
+    """The lead's nudge 177 (her line in the lookout's rig words): "the polacre" names the
+    nearest sail made out as a polacre, by her rig's words ("a polacre", her DESCRIPTIONS rows'),
+    as "the brig" names the nearest brig (package 36); a nearer brig is not she, and with no sail
+    made out a polacre the words name none. Before her line they named none at all."""
+    from freesail.world.chart import Feature, Sighting
+    from freesail.world.lookout import Lookout
+
+    look = Lookout(chart=None)
+    brig = Feature("sail:brig", "sail", "a sail", 50.0, -4.0)
+    her = Feature("sail:polacre", "sail", "a sail", 50.1, -4.1)
+    look.sightings = [Sighting(brig, 90.0, 2000.0, "sail"), Sighting(her, 180.0, 6000.0, "sail")]
+    assert look.find("the polacre") is None
+    look._sail_known = {"sail:brig": "a brig", "sail:polacre": S.DESCRIPTIONS["polacre"]["rig"]}
+    assert look.find("the polacre").feature is her
+    assert look.find("the brig").feature is brig
+
+
 # ---------------------------------------------------------------------------
 # Her polar beside the merchant brig's (Pol-D §10): recorded, P2 waiting on A8
 # ---------------------------------------------------------------------------
 
 
 def test_her_polar_as_measured_beside_the_merchant_brigs():
-    """Pol-D §10: her polar on her file (`polar_of`, plain sail), recorded beside the merchant
-    brig's, the brig of her size her design compares her with. Measured (2026-12-10): in 15 kn
-    1.4 kn at 50 degrees, 3.0 at 60, 5.4 abeam, 5.5 at 120 and 4.9 at 150, against the brig's 2.6,
-    4.3, 7.8, 7.5 and 6.3; no way at 40 degrees (0.0 against 0.1). She is the slower, by her
-    plain sail of 289 m2 on 322 t against the brig's 766 on 413 (her report: her fore lateen 64 m2
-    with its clew at the foot of its mast). P2, her point nearer the wind, waits on A8's tuning
-    of the lateen row, as the tartane's 7-682 does: not pinned here."""
-    p, brig = polar_of(HER), polar_of(BRIG)
-    assert polar_of(WAR).speeds_kn == p.speeds_kn  # one hull, one rig
-    at15 = {a: round(p.speed_kn(float(a), 15.0), 1) for a in (40, 50, 60, 90, 120, 150)}
-    assert at15 == {40: 0.0, 50: 1.4, 60: 3.0, 90: 5.4, 120: 5.5, 150: 4.9}
+    """Pol-D §10: her polar on her files (`polar_of`, plain sail), recorded beside the merchant
+    brig's, the brig of her size her design compares her with. Measured (2026-12-10, her fore
+    lateen's clew led aft, the owner's P-5), in 15 kn: the trader 0.6 kn at 40 degrees, 2.5 at
+    50, 3.7 at 60, 6.1 abeam, 6.0 at 120 and 5.2 at 150, against the brig's 0.1, 2.6, 4.3, 7.8,
+    7.5 and 6.3; the polacre of war, the lighter (P-6), 0.7, 2.5, 3.8, 6.2, 6.1 and 5.3, never
+    the slower. Old (the clew at the foot of the mast, her plain sail 289 m2, one polar for the
+    two files): 0.0, 1.4, 3.0, 5.4, 5.5 and 4.9. She is the slower from 50 degrees off, by her
+    plain sail of 366 m2 on 322 t against the brig's 766 on 413; at 40 she makes the more way.
+    P2, her point nearer the wind, waits on A8's tuning of the lateen row, as the tartane's 7-682
+    does: not pinned here."""
+    p, war, brig = polar_of(HER), polar_of(WAR), polar_of(BRIG)
+    angles = (40, 50, 60, 90, 120, 150)
+    at15 = {a: round(p.speed_kn(float(a), 15.0), 1) for a in angles}
+    assert at15 == {40: 0.6, 50: 2.5, 60: 3.7, 90: 6.1, 120: 6.0, 150: 5.2}
+    war15 = {a: round(war.speed_kn(float(a), 15.0), 1) for a in angles}
+    assert war15 == {40: 0.7, 50: 2.5, 60: 3.8, 90: 6.2, 120: 6.1, 150: 5.3}
+    assert all(p.speed_kn(float(a), 15.0) <= war.speed_kn(float(a), 15.0) for a in angles)
     assert all(p.speed_kn(float(a), 15.0) < brig.speed_kn(float(a), 15.0) for a in (50, 90, 150))
+    assert p.speed_kn(40.0, 15.0) > brig.speed_kn(40.0, 15.0)
 
 
 # ---------------------------------------------------------------------------
@@ -528,7 +729,11 @@ def _paquet(path: str) -> tuple[int, int, list[str]]:
         assert w.submit(order).kind == "order.accepted"
     w.run(600)
     lines = [e for e in w.log if e.tick >= start]
-    began = min(e.tick for e in lines if e.kind == "evolution.started") - start
+    on = ("main topgallant", "main topsail")
+    began = min(
+        e.tick for e in lines if e.kind == "evolution.started" and any(n in e.text for n in on)
+    )
+    began -= start
     taken = [e.tick - start for e in lines if e.kind == "sail.taken_in"]
     assert len(taken) == 2, [e.text for e in lines]
     return began, max(taken), [e.text for e in lines]
@@ -538,10 +743,15 @@ def test_truth_7_723_amener_en_paquet_her_upper_sails_lowered_onto_the_lower_yar
     """P4 (Pol-D §14; Lescallier p. 371; A6, `take_in_pole`): her main topgallant and main topsail,
     her pole main's upper sails, are lowered onto the yard below and clewed up there, both in
     less time than the merchant brig, from her first hand on them, clews up hers and settles them
-    on their caps. Measured (seed 7, 12 kn, ordered together): the trader, six hands to the
-    topgallant and eight to the topsail while the rest brace her mizen topsail, has both in the
-    gear 145 s from the order; the polacre of war, both at once, in 72 s; the merchant brig 230 s
-    from her first hand to the last (her hands bracing for the first 164 s)."""
+    on their caps. Measured by this test's own settle (seed 7, 12 kn, ordered together): the
+    trader, her hands on the topgallant and then the topsail, has both in the gear 116 s from
+    the order, before the owner's P-5 as after; the polacre of war, both at once, in 73 s (old
+    72); the merchant brig 264 s from her first hand on either, at 104 s, to the last at 368 s,
+    her hands at her spanker's sheet and her braces before. Old: her first commit's words gave
+    the trader 145 s and the brig 230 s from 164 s, from a settle of 900 s this test never read;
+    and its clock started the brig at her first evolution of any kind, her spanker's sheet at
+    23 s, not at her first hand on these sails (mended: the clock starts at an evolution on
+    either)."""
     brig_began, brig_done, _ = _paquet(BRIG)
     brig = brig_done - brig_began
     for path in FILES:
@@ -558,8 +768,8 @@ def test_truth_7_723_amener_en_paquet_her_upper_sails_lowered_onto_the_lower_yar
 WEAR_S = {
     (HER, "wear ship"): 489,
     (HER, "wear ship and leave the lateens"): 489,
-    (WAR, "wear ship"): 490,
-    (WAR, "wear ship and leave the lateens"): 489,
+    (WAR, "wear ship"): 492,  # old 490, before the owner's P-5 and P-6
+    (WAR, "wear ship and leave the lateens"): 492,  # old 489
 }
 
 
@@ -581,12 +791,16 @@ def test_truth_7_724_she_wears_her_lateens_shifted_with_the_wind_aft_or_left_on_
     wind on the starboard tack under plain sail in 15 kn, `wear ship` wears her, and with the wind
     aft her fore lateen and then her mizen are shifted round their masts, said in the log, so
     that each stands to leeward of its mast on the new tack; with "and leave the lateens" neither
-    is shifted and each lies against its mast on the bad hand. Measured (seed 7): the trader wore
-    in 489 s, her foresail shifted from 71 to 316 s and her mizen from 316 to 444 s, one after the
-    other, her company of sixteen; left, in 489 s; the polacre of war in 490 s, both yards shifted
-    together, and left in 489 s. The
-    merchant brig wore in 722 s, 240 s of it before her hands were free (her report). Her tack is
-    not pinned: she misses stays on the engine as it stands (her report, for the lead)."""
+    is shifted and each lies against its mast on the bad hand. Measured (seed 7; her fore lateen's
+    clew led aft, the owner's P-5, and the polacre of war floating lighter, P-6): the trader wore
+    in 489 s, her foresail shifted from 63 to 309 s and her mizen from 309 to 438 s, one after the
+    other, her company of sixteen; left, in 489 s; the polacre of war in 492 s, both yards shifted
+    together from 63 s, her mizen shifted at 188 s and her foresail at 310 s, and left in 492 s.
+    Old (her first commit): the trader 489 s, her foresail 71 to 316 s and her mizen 316 to 444 s,
+    and left 489 s; the polacre of war 490 s, from 71 s, her mizen at 196 s and her foresail at
+    317 s, and left 489 s. The merchant brig wore in 722 s, 240 s of it before her hands were
+    free (her report). Her tack is not pinned: she misses stays on the engine as it stands (her
+    report, for the lead)."""
     w = _settled(path, 15.0)
     start = w.clock.tick
     w.submit(order)

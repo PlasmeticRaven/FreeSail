@@ -1666,11 +1666,12 @@ LOWEST_LEE_PORT = (
     (CONCEPCION, "concepcion 1797", "lower", 11.33, 6),
     # package 90, the polacre's builder: the polacre of war's San Josef fit of 1800, her lowest
     # lee port with a gun in it her No. 4 of the waist's six (x -0.76, a long 4-pounder, its
-    # height 0.84 m over her water: her deck 0.42 m and the sill 0.40 above it, a deep-laden
-    # trader's hull pierced), shut at 8.36 degrees of heel alone, ports 3 and 5 within the next
-    # degree, measured by the truth's helpers on her file (2026-12-10). Old: no row; the trader's
-    # default fit is unarmed, so no row of hers
-    (POLACRE_OF_WAR, "spanish navy 1800", "upper", 8.36, 3),
+    # height 1.12 m over her water: her deck 0.70 m and the sill 0.40 above it, the trader's hull
+    # floating 0.28 m lighter with no cargo, the owner's P-6), shut at 12.80 degrees of heel
+    # alone, ports 3 and 5 within the next degree, measured by the truth's helpers on her file
+    # (2026-12-10). Old: 8.36 degrees, the height 0.84 m on her deck of 0.42, her file laden as
+    # the trader; before her builder no row. The trader's default fit is unarmed, so no row of hers
+    (POLACRE_OF_WAR, "spanish navy 1800", "upper", 12.80, 3),
 )
 # The razee's three decks with guns in them, as lines of the truth (§15, "Not truths, said";
 # Indf §3.4): her main battery the 64's lower deck raised by her rise, and the two above it.

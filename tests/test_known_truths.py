@@ -11400,8 +11400,9 @@ def test_truth_7_190_every_armed_files_lowest_lee_port_shuts_at_its_heel_and_a_r
     14.7, the frigate's 19.7, the merchant brig's 18.2, the long tom's 13.5, the razee's 14.5,
     the 64's lower deck's 10.55, the *Neufchatel*'s 18.18, the 74's lower deck's 10.35, the
     guarda-costa tartane's 14.53, the Diana's 18.50, the Concepción's lower deck's 11.33 and the
-    polacre of war's 8.36 degrees (±0.05; the guarda-costa's and the Diana's since package 90's
-    files, the Concepción's since hers, the polacre of war's since hers). With no roll, no port
+    polacre of war's 12.80 degrees (±0.05; the guarda-costa's and the Diana's since package 90's
+    files, the Concepción's since hers, the polacre of war's since hers: 8.36 while her file was
+    laden as the trader, 12.80 floating lighter, the owner's P-6). With no roll, no port
     of that deck shut half a degree below that heel, and that port shut a degree above it, with
     4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4, 6 and 3 of the deck's lee ports; with a
     roll of 4 degrees on the World's motion, the same four degrees of heel sooner, a roll's

@@ -72,11 +72,13 @@ NOT_HERS = (
 )
 
 
-def test_the_committed_files_with_a_whole_lateen_are_the_tartanes_and_no_other():
+def test_each_committed_files_whole_lateens_are_its_row_and_no_other():
     """The table both ways: each committed file's whole lateens (`scripts.is_whole_lateen`) are its
     row of `WHOLE_LATEENS_OF`, and a file with no row has none (package 90, the tartane's builder;
-    old: no committed file carried one). The polacre's two files have rows since her builder's
-    (the name kept, as the slow tier's lists hold it: the polacre's report)."""
+    old: no committed file carried one). The polacre's two files have rows since her builder's.
+    Its name lists no hull (the lead's nudge 177), its entry in `tests/conftest.py` moved by name
+    with it; old:
+    `test_the_committed_files_with_a_whole_lateen_are_the_tartanes_and_no_other`."""
     for path in sorted(Path("data/ships").glob("*.yaml")):
         whole = {sl.id for sl in load_ship(path).sails.values() if scripts.is_whole_lateen(sl)}
         assert whole == WHOLE_LATEENS_OF.get(path.stem, set()), path

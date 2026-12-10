@@ -30,7 +30,7 @@ SHIP_FILES = sorted(Path("data/ships").glob("*.yaml"))
 
 
 @pytest.mark.parametrize("path", SHIP_FILES, ids=[p.stem for p in SHIP_FILES])
-def test_the_smacks_main_and_the_tartanes_are_the_committed_poles(path):
+def test_each_committed_files_poles_and_the_sails_on_them_are_its_row(path):
     """Of the committed files the smack's main carries a braced yard above its lowest on the
     lower mast with no topmast (`data/ships/smack.yaml`: "No topmast to strike: the topsail yard
     crosses the mast's own head"), and her topsail is on one; and so the tartane's two files'
@@ -38,7 +38,9 @@ def test_the_smacks_main_and_the_tartanes_are_the_committed_poles(path):
     smack's alone, the name `..._the_one_committed_pole`, before her files). The polacre's two
     (package 90, her builder; Pol-D decision 5): her main a pole with its topsail and topgallant
     over the course yard, and her mizen a pole with its topsail over the lateen (old: the smack's
-    and the tartane's alone; the name kept, as the slow tier's lists hold it)."""
+    and the tartane's alone). Its name lists no hull (the lead's nudge 177), its entry in
+    `tests/conftest.py` moved by name with it; old:
+    `test_the_smacks_main_and_the_tartanes_are_the_committed_poles`."""
     ship = load_ship(path)
     poles = [sp.id for sp in ship.spars.values() if sp.cls == "mast" and ship.is_pole_mast(sp)]
     on = [sl.id for sl in ship.sails.values() if ship.on_pole(sl)]

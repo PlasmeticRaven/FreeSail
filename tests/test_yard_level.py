@@ -47,7 +47,11 @@ def test_every_files_yard_levels_are_as_they_were_but_the_smacks_topsail(path):
     class of its spar gave it, the smack's topsail alone moving, 0 (a course) to 1 (a topsail):
     the one committed yard crossing a mast's own head over another (`data/ships/smack.yaml`).
     And the tartane's two files' (package 90, her builder), her topsail on her pole main over her
-    tréou's yard, 0 to 1 as the smack's (old: the smack's alone, before her files)."""
+    tréou's yard, 0 to 1 as the smack's (old: the smack's alone, before her files). And the
+    polacre's two (package 90, her builder; the name kept, as the slow tier's lists hold it): her
+    main a pole, its three yards on the lower mast itself, 0, 1 and 2 where the class gave 0, 0
+    and 0; her mizen a pole whose topsail yard is crossed over her mizen lateen's, 0 to 1 by the
+    lead's rule (A5, a square yard over a whole lateen). Old: the smack's and the tartane's."""
     ship = load_ship(path)
     moved = {
         sp.id: (_by_its_spar(ship, sp), ship.yard_level(sp))
@@ -56,6 +60,12 @@ def test_every_files_yard_levels_are_as_they_were_but_the_smacks_topsail(path):
     }
     want = {"smack": {"topsail.yard": (0, 1)}}
     want.update({stem: {"main.topsail.yard": (0, 1)} for stem in ("tartane", "coastguard-tartane")})
+    her_poles = {
+        "main.topsail.yard": (0, 1),
+        "main.topgallant.yard": (0, 2),
+        "mizzen.topsail.yard": (0, 1),
+    }
+    want.update({stem: her_poles for stem in ("polacre", "polacre-of-war")})
     assert moved == want.get(path.stem, {})
 
 
@@ -142,6 +152,20 @@ COMMITTED_YARD_LEVELS: dict[str, dict[str, int]] = {
         "main.topgallant.yard": 2,
         "main.royal.yard": 3,
     },
+    # the polacre's two (package 90, her builder): her pole main's course, topsail and topgallant,
+    # her pole mizen's topsail over its lateen, read off her files as committed. Old: no rows
+    "polacre": {
+        "main.yard": 0,
+        "main.topsail.yard": 1,
+        "main.topgallant.yard": 2,
+        "mizzen.topsail.yard": 1,
+    },
+    "polacre-of-war": {
+        "main.yard": 0,
+        "main.topsail.yard": 1,
+        "main.topgallant.yard": 2,
+        "mizzen.topsail.yard": 1,
+    },
     "privateer-schooner": {"fore.topsail.yard": 1, "fore.topgallant.yard": 2},
     "razee-44": {
         "fore.yard": 0,
@@ -218,8 +242,9 @@ def test_the_table_of_yard_levels_has_a_row_for_every_committed_file_and_no_othe
     assert set(COMMITTED_YARD_LEVELS) == {p.stem for p in SHIP_FILES}
     # 91 before the Diana's file (package 90), her twelve the frigate-36's yards; 103 before the
     # Concepción's (package 90), her fourteen the 74's; 117 before the tartane's two (package 90),
-    # two yards each, her topsail's and her tréou's
-    assert sum(len(row) for row in COMMITTED_YARD_LEVELS.values()) == 121
+    # two yards each, her topsail's and her tréou's; 121 before the polacre's two (package 90),
+    # four yards each, her main's three and her mizen topsail's
+    assert sum(len(row) for row in COMMITTED_YARD_LEVELS.values()) == 129
 
 
 @pytest.mark.parametrize("path", SHIP_FILES, ids=[p.stem for p in SHIP_FILES])
@@ -683,7 +708,8 @@ def test_her_treou_and_her_great_lateen_stand_apart_on_her_files_and_no_other_sa
     topsail, its foot clear above that yard, and her mizen stand with both. On the committed
     files, her two alone, as `APART_ON_FILE` has them; no other sail of a committed file, nor of
     the four probes as built, stands apart from any, so no order of the other ships is touched
-    by the rule. Old: no committed file's sail
+    by the rule (the polacre's two files among them, package 90: no sail of hers stands apart,
+    her main course hung below her topsail on the one pole). Old: no committed file's sail
     (`test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of_todays_files_does`), before
     her files."""
     ship = load_ship(_tartane_with_her_treou(tmp_path, 8.31, flying=flying, **HER_FILE))
@@ -698,8 +724,8 @@ def test_her_treou_and_her_great_lateen_stand_apart_on_her_files_and_no_other_sa
     ships = [(p.stem, load_ship(p)) for p in SHIP_FILES]
     ships += [(d.__name__, load_ship(write_ship(d(), tmp_path, d.__name__))) for d in probes]
     # old: 23; 24 since the Concepción's file (package 90), none of whose sails stands apart; 26
-    # with the tartane's two files
-    assert len(ships) == 26
+    # with the tartane's two files; 28 with the polacre's two, none of whose sails stands apart
+    assert len(ships) == 28
     got: dict[str, dict[str, list[str]]] = {}
     for name, s in ships:
         for sl in s.sails.values():

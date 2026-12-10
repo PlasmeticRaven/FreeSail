@@ -568,8 +568,10 @@ def test_no_committed_ships_reading_holds_a_doubled_article():
     doubled = re.compile(r"\b(a|an|the)\s+(a|an|the)\b", re.IGNORECASE)
     files = sorted((ROOT / "data" / "ships").glob("*.yaml"))
     # old: 19; 20 since the Concepción's file (package 90), 21 with the tartane's two before it;
-    # 22 with both
-    assert len(files) == 22
+    # 22 with both; 24 with the polacre's two (package 90, her builder: "a polacre, a Spanish
+    # trader of the Mediterranean" and "a polacre of war, the Spanish navy's, the same hull as
+    # the trader")
+    assert len(files) == 24
     for path in files:
         spec = load_spec(path)
         words = ship_class_words(spec, spec.name)

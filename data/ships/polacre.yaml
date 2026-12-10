@@ -51,7 +51,7 @@ hull:
   displacement_kg: 321500.0
   # 1.06 m: Chapman's loaded GM at the pinks' breadth (the pinks' Table No. 3, PP §3.1), JUDGEMENT not to add the rise of her BM on her broader beam (2.00 m against the pinks' 1.85); her KM about 4.33 m above the keel's underside (PP §3.3), so her centre of gravity about 0.17 m under her water.
   gm_m: 1.06
-  # Tuned for her helm as the house tunes it (the bilander's, the tartane's), under plain sail in 15 kn by quarter metres: +1.0 m, the most weather helm her heave-to allows in 8 to 25 kn (docs/dev/TuningNotes.md, "Package 90, the polacre"): 1.76 degrees of lee helm close-hauled (67.5 degrees off) and 2.17 of weather helm abeam; hove to she lies 54 to 62 degrees off. At +1.25 hove to in 8 kn she came up to 22 degrees off the wind with sternway; at +0.5, the brig's, 3.45 of lee helm and 1.27 of weather, and hove to 63 to 67 degrees off, over truth 12's 65. Her drawn lateral plane's centroid is in her report; the figure is the engine's balance, not a drawn point.
+  # Tuned for her helm as the house tunes it (the bilander's, the tartane's), under plain sail in 15 kn by quarter metres: +1.0 m, the most weather helm her heave-to allowed in 8 to 25 kn before her fore lateen's clew was led aft (docs/dev/TuningNotes.md, "Package 90, the polacre"), kept while her heave-to is held for the lead (her report). Led aft (the owner's P-5): 5.36 degrees of lee helm close-hauled (67.5 degrees off) and 0.76 of weather helm abeam, the polacre of war 6.05 and 0.77; hove to in 8 kn she lies 57 to 63 degrees off (at +1.25 54 to 64, at +1.5 44 to 69), and in 15 and 25 kn she forereaches past truth 12's 1.6 kn at every lever from +0.5 to +3.0. Old, its clew at the foot of the mast: 1.76 of lee helm and 2.17 of weather, hove to 54 to 62 degrees off in 8 to 25 kn. Her drawn lateral plane's centroid is in her report; the figure is the engine's balance, not a drawn point.
   clr_x_m: 1.0
   # The profile under her water: the post's after face, the keel's lower edge and the stem's fore face, no rudder drawn (computed).
   lateral_area_m2: 80.9
@@ -70,7 +70,7 @@ hull:
     # The bulwark's top, taffrail to stem head: 2.05 m amidships, Steel's top-timber line (rule); the rest JUDGEMENT on the owner's 'reasonably aggressive sheer, a clear step in the rail for the raised quarterdeck area': forward 1.80 m of rise over 12.75 m, between the Diana's measured sheer and the tartane's; aft 0.15 m to the step, its 0.75 m at x -4.0, 0.50 m to the taffrail (PP §4.1).
     rail_m: [[-12.93, 3.45], [-8.0, 3.15], [-4.05, 2.95], [-3.95, 2.2], [-1.0, 2.05], [0.0, 2.05], [4.0, 2.2], [8.0, 2.7], [11.0, 3.3], [12.75, 3.85]]
     # By station: the half-breadth at the water and at the rail, by her rule (tools/ships/polacre.py: the water's from the greatest section to the stem and the post, the rail's to the stem head and the transom's top), set so that her waterline meets Chapman's pinks' Cw 0.80 (PP §3.1; the targets rule, the lines JUDGEMENT).
-    breadth_m: [[-12.0, 0.39, 2.27], [-10.5, 1.47, 2.65], [-9.0, 2.28, 2.94], [-7.5, 2.86, 3.16], [-6.0, 3.26, 3.32], [-4.5, 3.52, 3.43], [-3.0, 3.66, 3.5], [-1.5, 3.73, 3.54], [0.0, 3.76, 3.56], [1.93, 3.76, 3.56], [3.5, 3.76, 3.56], [5.0, 3.76, 3.56], [6.5, 3.73, 3.55], [8.0, 3.62, 3.5], [9.5, 3.24, 3.27], [11.0, 2.22, 2.52], [12.0, 0.87, 1.41]]
+    breadth_m: [[-12.0, 0.39, 1.95], [-10.5, 1.47, 2.41], [-9.0, 2.28, 2.78], [-7.5, 2.86, 3.06], [-6.0, 3.26, 3.26], [-4.5, 3.52, 3.4], [-3.0, 3.66, 3.49], [-1.5, 3.73, 3.54], [0.0, 3.76, 3.56], [1.93, 3.76, 3.56], [3.5, 3.76, 3.56], [5.0, 3.76, 3.56], [6.5, 3.73, 3.55], [8.0, 3.62, 3.5], [9.5, 3.24, 3.27], [11.0, 2.22, 2.52], [12.0, 0.87, 1.41]]
     # The keel's lower edge, inclined by Chapman's drag (PP §3.2, rule); the forefoot's start at x +9.5 JUDGEMENT.
     keel_m: [[-11.95, -3.58], [0.0, -3.42], [9.5, -3.29]]
     # The forefoot, the stem's fore face near upright behind the beak, through the water at x +12.45, and the stem head 3.85 m above the water (JUDGEMENT).
@@ -85,8 +85,8 @@ hull:
       quarterdeck: [[-12.6, 1.6], [-4.0, 1.25]]
     # One hull pierced for every fit of both files (the lead's ruling, nudge 18): seven a side, six in the waist and one on the quarterdeck, the corsair's fourteen; a bow chase port and a stern chase port a side (Pol-D §6.2). Their places and the sill, 0.40 m above the deck at side (the brigs' 1 ft 4 in), JUDGEMENT; the half-breadth at the sill by her own lines, straight from the main breadth to the rail (JUDGEMENT), never the drawing; each triple's gap to the drawn side in her report. Shut and empty in trade.
     ports_m:
-      upper: [[-3.0, 0.88, 3.63], [-0.76, 0.84, 3.68], [1.48, 0.89, 3.68], [3.72, 0.99, 3.68], [5.96, 1.1, 3.68], [8.2, 1.48, 3.59], [11.0, 1.96, 2.46]]
-      quarterdeck: [[-12.0, 1.98, 2.1], [-7.5, 1.79, 3.2]]
+      upper: [[-3.0, 0.88, 3.62], [-0.76, 0.84, 3.68], [1.48, 0.89, 3.68], [3.72, 0.99, 3.68], [5.96, 1.1, 3.68], [8.2, 1.48, 3.59], [11.0, 1.96, 2.46]]
+      quarterdeck: [[-12.0, 1.98, 2.04], [-7.5, 1.79, 3.16]]
     # The Diana's measured 0.83 by 0.66 m, the Spanish plan whose deck calibrates hers (JUDGEMENT: a 12-pounder's port, the navy's largest broadside gun), on both decks.
     port_size_m:
       upper: [0.83, 0.66]
@@ -100,11 +100,12 @@ hull:
     # Her form (Build-Ships.md §5.1): the fullness under the water set so that her drawn displacement meets the filed (her report), finer than the default; the run the finer.
     form:
       fullness: [0.3, 0.45]
-      # Square: a flat transom above the knuckle at the quarterdeck's level, its half-breadths 2.00 m at the taffrail and 1.80 m at the knuckle (0.27 and 0.24 B, a merchantman's, JUDGEMENT).
+      # Square: a flat transom above the knuckle at the quarterdeck's level, its half-breadths 1.60 m at the taffrail and 1.80 m at the knuckle (0.24 B at the knuckle, a merchantman's, and tumbling home above it as her side does amidships, 0.20 m, JUDGEMENT; her first commit's 2.00 m at the taffrail flared, a fault); its foot rounded up 0.08 m at the middle, the brigs' sourced 5 in on their wing transom (2.93 m half-breadth at the knuckle) carried by hers (JUDGEMENT: none read on her print).
       stern:
         type: square
         knuckle_z_m: 1.6
-        transom_hb_m: [2.0, 1.8]
+        transom_hb_m: [1.6, 1.8]
+        round_up_m: 0.08
       # A beak; the schema's words have none, so 'knee', as the tartane's knee and beak (a departure in the word, recorded).
       head: knee
     # Each line's rung (Build-Ships.md §5.0 principles 3 and 4): rule, Chapman's and Steel's on her row; judged, a judgement at its weakest point.
@@ -125,6 +126,7 @@ hull:
       form.stern: judged
       form.stern.knuckle_z_m: judged
       form.stern.transom_hb_m: judged
+      form.stern.round_up_m: judged
       form.head: judged
 spars:
 # the fore, a lateen mast of one stick (Lescallier 1791 p. 376: 'gros & courts'), 17.30 m heel to head, 2.300 of her breadth, its head 1.50 m (6/30 B), 0.48 m at the deck (23 pouces on 69 pieds), stepped 0.407 of her length before the middle and raked forward 18 lignes a pied, 7.1 degrees (Forfait 1788 Table IV column 3, p. 136, read on the page image: PP §5.1, R). Its heel on the keelson about 2.0 m under the water, following the drag (JUDGEMENT, PP §4.2). Its rating by every sail on it, the lateen and the three headsails on their stays from its head. Provisional (truth 9), see gen_ships.py. Rating: fore.lateen, fore.staysail, jib, outer_jib in 55 kn.
@@ -133,14 +135,14 @@ spars:
   x_m: 10.08
   rake_deg: -7.1
   height_m: 14.88
-  rating_kn: 86.1
+  rating_kn: 127.3
 # the fore lateen yard, 0.915 of her length (Forfait 1788 Table IV columns 1 and 3, p. 136: PP §5.2, R; the owner's P-4, provisional), of two pieces (Lescallier 1791 p. 378), slung a third of its length from the car (p. 379) at the fore's hounds, where its jeers' block hangs under the head (the tartane's reading of Forfait p. 121); height_m the sling. Peaked 70 degrees (PP §5.2's check, JUDGEMENT on the angle), its car over the beak, held down by the ourses to the weather bow (Lescallier p. 379). Not braced: its trim is its sheet's, its ourses' and its vangs'. Rating: fore.lateen in 45 kn.
 - id: fore.lateen_yard
   class: lateen_yard
   'on': fore.mast
   length_m: 22.95
   height_m: 13.39
-  rating_kn: 23.2
+  rating_kn: 50.8
 # the main, a pole of one stick carrying the course, topsail and topgallant yards, no topmast, topgallant or royal mast (Pol-D decision 5, filed as the smack's one stick; Lescallier 1791 pp. 370-372): 31.58 m heel to truck, the Levant's rule of 4 1/5 breadths (Forfait 1788 p. 133, the fraction read on the page image; the owner's P-1, 'Tall, 31.6 m', provisional), checked at 31.27 m by the eye rule (p. 132) on Table 1's 91-ft ship, -1.0%; its eyes 15.39, 24.85 and 29.67 m from the heel (PP §5.1, computed); stepped 0.044 of her length abaft the middle (Table IV column 3, R); raked aft 4 degrees (JUDGEMENT: column 3's figure illegible, 0.4 to 7.5; the merchant brig's, Fincham p. 88; the owner's reading of the print). Its heel on the keelson about 2.0 m under the water (JUDGEMENT). Its rating by every sail on it, no higher than a three-piece main's lower mast (JUDGEMENT, Pol-D §4.1: 'less able to stand a strong wind'). Provisional (truth 9), see gen_ships.py. Rating: main.course, main.topsail, main.topgallant, main.staysail in 55 kn.
 - id: main.mast
   class: mast
@@ -202,19 +204,19 @@ spars:
   height_m: 4.0
   rating_kn: 51.4
 sails:
-# the fore lateen (the Spanish trinquete), whole, three-cornered, cut by tools/ships/lateen.py: its head the yard less its ends (the Humble's shares, the tartane's: JUDGEMENT); the yard peaked 70 degrees (PP §5.2's check), and the clew on the deck at the foot of the mast (Forfait p. 121, the tartane's road, R); the tack a short luff under the throat (JUDGEMENT). Plainly: small for her yard, the fore raked forward and the yard steep, its own rule giving it (her report). One reef band (Lescallier: oblique in the period; the engine's parallel to the foot). Never a course (Pol-D §4.3). Whole, with no cut_at_mast, and dipping: set to leeward of its mast and shifted round it or left by itself (the engine's steps A1a to A1d). Canvas No. 2 (JUDGEMENT: no period number for a lateen found; the tartane's great lateen's, the lugger's lug's); cloth 0.320 kN/m2, 1.00 of No. 2 by Luce App. E.
+# the fore lateen (the Spanish trinquete), whole, three-cornered, cut by tools/ships/lateen.py: its head the yard less its ends (the Humble's shares, the tartane's: JUDGEMENT); the yard peaked 70 degrees (PP §5.2's check), and the clew led aft along the deck, 7 m abaft the foot of the mast (Pol-D §4.3, 'the clew aft'; the owner's P-5 of 2026-12-10; JUDGEMENT on the 7 m); the tack a short luff under the throat (JUDGEMENT). Old: the clew at the foot of the mast (the tartane's reading of Forfait p. 121), a sail small for her yard. One reef band (Lescallier: oblique in the period; the engine's parallel to the foot). Never a course (Pol-D §4.3). Whole, with no cut_at_mast, and dipping: set to leeward of its mast and shifted round it or left by itself (the engine's steps A1a to A1d). Canvas No. 2 (JUDGEMENT: no period number for a lateen found; the tartane's great lateen's, the lugger's lug's); cloth 0.320 kN/m2, 1.00 of No. 2 by Luce App. E.
 - id: fore.lateen
   class: lateen
   yard: fore.lateen_yard
-  area_m2: 64
+  area_m2: 141
   reef_bands: 1
-  x_m: 10.41
-  centre_height_m: 11.9
+  x_m: 8.09
+  centre_height_m: 11.6
   canvas_no: 2
-  cloth_rating_kn: 20.5
-  corners_m: [[14.29, 6.11], [14.29, 6.41], [6.67, 27.33], [10.21, 1.0]]
+  cloth_rating_kn: 45.1
+  corners_m: [[14.29, 6.11], [14.29, 6.41], [6.67, 27.33], [3.21, 0.15]]
   dipping: true
-# the mizen lateen, whole, smaller (Pol-D §4.4), cut by the same tool: its head the yard less its ends, the yard peaked as the fore's (JUDGEMENT); its clew on the taffrail, its sheet through the end of a short boom over the transom, -16.72 m in her frame (the owner's reading, 'lateen sheeted to a short boom atop the transom'; the boom's length the tartane's outrigger's share of her mizen yard, JUDGEMENT). Plainly: its clew not at its mast's foot as the fore's, the owner's reading of its sheet binding it. Kept set hove to, never a driver (Pol-D §5.2). One reef band. Whole, with no cut_at_mast, and dipping: set to leeward of its mast and shifted round it or left by itself (the engine's steps A1a to A1d). Canvas No. 3 (JUDGEMENT: a lighter lateen than the fore's, the tartane's mizen's); cloth 0.282 kN/m2, 0.88 of No. 2 by Luce App. E.
+# the mizen lateen, whole, smaller (Pol-D §4.4), cut by the same tool: its head the yard less its ends, the yard peaked as the fore's (JUDGEMENT); its clew on the taffrail, its sheet through the end of a short boom over the transom, -16.72 m in her frame (the owner's reading, 'lateen sheeted to a short boom atop the transom'; the boom's length the tartane's outrigger's share of her mizen yard, JUDGEMENT). Plainly: its clew on the taffrail, the owner's reading of its sheet binding it. Kept set hove to, never a driver (Pol-D §5.2). One reef band. Whole, with no cut_at_mast, and dipping: set to leeward of its mast and shifted round it or left by itself (the engine's steps A1a to A1d). Canvas No. 3 (JUDGEMENT: a lighter lateen than the fore's, the tartane's mizen's); cloth 0.282 kN/m2, 0.88 of No. 2 by Luce App. E.
 - id: mizzen.lateen
   class: lateen
   yard: mizzen.lateen_yard

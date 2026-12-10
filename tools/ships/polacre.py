@@ -55,6 +55,7 @@ every other file stays byte for byte as it is.
 
 from __future__ import annotations
 
+import functools
 import math
 import os
 import re
@@ -119,7 +120,8 @@ BREADTH_Z = 0.10  # Steel's "a few inches" above the load line, taken as 4 in (P
 TUMBLEHOME = 0.20  # JUDGEMENT: the rail's half-breadth inside the main breadth amidships
 GM = 1.06  # Chapman's loaded GM at the pinks' breadth (PP §3.1), JUDGEMENT not to add her BM's rise
 # Her helm (the house's way): clr_x_m set for a little weather helm close-hauled and abeam under
-# plain sail in 15 kn, by quarter metres (docs/dev/TuningNotes.md, "Package 90, the polacre").
+# plain sail in 15 kn, by quarter metres (docs/dev/TuningNotes.md, "Package 90, the polacre");
+# kept at +1.0 with her fore lateen led aft while her heave-to is held for the lead (her report).
 CLR_X_M = 1.0
 # The merchant brig's blade (3.0 m², span 3.7 m) by her lateral plane and after draught: 2.7 m²
 # and 3.3 m (JUDGEMENT); 35 degrees the period's stop, a wheel's rate, the brig's.
@@ -165,10 +167,19 @@ FOREFOOT_X = 9.5
 STEM_M = [[FOREFOOT_X, None], [12.0, -1.5], [12.45, 0.0], list(STEM_HEAD)]
 # The square stern (JUDGEMENT): the post's after face raked 8 degrees from the square of the keel
 # (the tartane's measured 8.4, rounded), the knuckle at the quarterdeck's level, the transom to
-# the taffrail; the transom's half-breadths 0.27 and 0.24 B, a merchantman's square stern.
+# the taffrail; the transom's half-breadth at the knuckle 0.24 B, a merchantman's square stern,
+# and above it tumbling home as her side does amidships, by her TUMBLEHOME (the house's rule:
+# every transom widest at its knuckle, the lead's ruling of 2026-11-07, package 75's B2b; her first
+# commit's 2.00 m at the taffrail flared, a fault).
 HEEL_X = -11.95
 KNUCKLE = (-12.675, 1.60)
-TRANSOM_HB = [2.00, 1.80]  # at the taffrail, at the knuckle
+KNUCKLE_HB = 1.80
+TRANSOM_HB = [round(KNUCKLE_HB - TUMBLEHOME, 2), KNUCKLE_HB]  # at the taffrail, at the knuckle
+# The transom's round-up at its middle over its ends at the knuckle (JUDGEMENT: none read on her
+# print): the brigs' sourced 5 in on their wing transom of 2.93 m half-breadth at the knuckle
+# (`tools/ships/hull_brig.py`), carried by her own half-breadth there, as a beam's round-up goes
+# with its length; the xebec's way (the lead's nudge 178, her stern's round-up a JUDGEMENT).
+ROUND_UP_M = round(5.0 * 0.0254 * TRANSOM_HB[1] / 2.93, 2)
 # The main breadth lifted at the ends (PP §4.1, JUDGEMENT): to about 1.2 m at x +11 (the hawse
 # holes, under the deck forward) and 1.7 m at x -12 (a little above the wing transom).
 BREADTH_LIFT = {"fore": (11.0, 1.2), "aft": (-12.0, 1.7)}
@@ -276,9 +287,10 @@ def side_hb(x: float, z: float) -> float:
     return hb_b + (rail_hb(x) - hb_b) * (z - zb) / (zr - zb)
 
 
-def ports() -> dict[str, list[list[float]]]:
+def ports(rise: float = 0.0) -> dict[str, list[list[float]]]:
     """Her port triples by deck, [x, sill, half-breadth at the sill], aft to forward as the
-    schema reads a line."""
+    schema reads a line; each sill above the water of a load line `rise` under the laden
+    trader's (`hull_lines`)."""
     upper = sorted([BOW_CHASE_X, *WAIST_PORTS_X])
     quarterdeck = sorted([QUARTERDECK_PORT_X, STERN_CHASE_X])
     out = {}
@@ -286,7 +298,7 @@ def ports() -> dict[str, list[list[float]]]:
         rows = []
         for x in xs:
             sill = cm(deck_at(x) + SILL_ABOVE_DECK)
-            rows.append([x, sill, cm(side_hb(x, sill))])
+            rows.append([x, cm(sill + rise), cm(side_hb(x, sill))])
         out[word] = rows
     return out
 
@@ -315,13 +327,15 @@ HULL_NOTES = {
     "pinks' 1.85); her KM about 4.33 m above the keel's underside (PP §3.3), so her centre of "
     "gravity about 0.17 m under her water.",
     "clr_x_m": "Tuned for her helm as the house tunes it (the bilander's, the tartane's), under "
-    "plain sail in 15 kn by quarter metres: +1.0 m, the most weather helm her heave-to allows in "
-    '8 to 25 kn (docs/dev/TuningNotes.md, "Package 90, the polacre"): 1.76 degrees of lee helm '
-    "close-hauled (67.5 degrees off) and 2.17 of weather helm abeam; hove to she lies 54 to 62 "
-    "degrees off. At +1.25 hove to in 8 kn she came up to 22 degrees off the wind with sternway; "
-    "at +0.5, the brig's, 3.45 of lee helm and 1.27 of weather, and hove to 63 to 67 degrees off, "
-    "over truth 12's 65. Her drawn lateral plane's centroid is in her report; the figure is the "
-    "engine's balance, not a drawn point.",
+    "plain sail in 15 kn by quarter metres: +1.0 m, the most weather helm her heave-to allowed in "
+    "8 to 25 kn before her fore lateen's clew was led aft (docs/dev/TuningNotes.md, \"Package 90, "
+    'the polacre"), kept while her heave-to is held for the lead (her report). Led aft (the '
+    "owner's P-5): 5.36 degrees of lee helm close-hauled (67.5 degrees off) and 0.76 of weather "
+    "helm abeam, the polacre of war 6.05 and 0.77; hove to in 8 kn she lies 57 to 63 degrees off "
+    "(at +1.25 54 to 64, at +1.5 44 to 69), and in 15 and 25 kn she forereaches past truth 12's "
+    "1.6 kn at every lever from +0.5 to +3.0. Old, its clew at the foot of the mast: 1.76 of lee "
+    "helm and 2.17 of weather, hove to 54 to 62 degrees off in 8 to 25 kn. Her drawn lateral "
+    "plane's centroid is in her report; the figure is the engine's balance, not a drawn point.",
     "lateral_area_m2": "The profile under her water: the post's after face, the keel's lower "
     "edge and the stem's fore face, no rudder drawn (computed).",
     "hull_speed_kn": "The files' rule, 1.34 x the root of her waterline in feet (computed), as "
@@ -336,6 +350,42 @@ HULL_NOTES = {
     "key not written as no wheel ship's is (JUDGEMENT, Pol-D §7.1: a trader of her size steering "
     "by a wheel and not a tiller; no source of the type read); package 116's relieving tackles and "
     "'repair the wheel' reach her as every wheel ship.",
+}
+
+# The polacre of war's hull notes where her own load line makes them differ from the trader's (the
+# owner's P-6 of 2026-12-10, "Float her lighter"; `war_load`, `war_rise`): every other note is the
+# trader's, the same hull.
+WAR_HULL_NOTES = {
+    "length_waterline_m": "Her own water's length, where her raked post and her stem cut her "
+    "lighter load line (computed, her report). Her x frame is the laden trader's, the middle of "
+    "the trader's water of 24.9 m (JUDGEMENT on her eslora): one hull, one frame, her own "
+    "water's middle within a few centimetres of it (JUDGEMENT, ±0.1 m).",
+    "draught_m": "At the middle of the laden trader's water to the keel's lower edge on her own "
+    "lighter load line (the owner's P-6 of 2026-12-10, 'Float her lighter'): the laden trader's "
+    "3.42 m (Chapman's pinks and Steel's merchantman, PP §3.2) less her rise, the layer of her "
+    "hull between the two lines holding the weight she does not carry, found on her own lines and "
+    "never on the drawing (her module's `war_rise`, her report). The keel inclined by Chapman's "
+    "drag as the trader's (JUDGEMENT, Pol-D §17.2 item 9).",
+    "displacement_kg": "Her load, with no cargo (the owner's P-6): the laden trader's (Chapman's "
+    "pinks' block, PP §3.3), her cargo out (the trader's hold full, its room by the house's "
+    "rule, JUDGEMENT) and her own water, provisions, men and guns for the trader's: her module's "
+    "`war_load`, each term marked there and printed in her report (Steel 1805 pp. 197-198 for the "
+    "men and their effects; the navy's ration, data/crew/ration.yaml; her default fit's pieces and "
+    "magazine as filed). No ballast counted beyond what her stores and guns lay low in her "
+    "(JUDGEMENT). Her drawn hull is set to meet it (her report).",
+    "gm_m": "1.06 m, the laden trader's: Chapman's loaded GM at the pinks' breadth (the pinks' "
+    "Table No. 3, PP §3.1). JUDGEMENT, open: no light ship's GM of a pink is read, and she "
+    "carries her stores and guns low and no cargo; kept until one is.",
+    "lateral_area_m2": "The profile under her own water: the post's after face, the keel's lower "
+    "edge and the stem's fore face, no rudder drawn (computed).",
+    "deck_height_m": "The deck at side amidships over her own water: the laden trader's 0.42 m "
+    "(PP §3.4; the owner's P-2) and her rise (the owner's P-6): the same deck on the same hull.",
+    "rudder": "The trader's blade (the merchant brig's brought to her lateral plane and after "
+    "draught, JUDGEMENT), its part under her water scaled to her after draught on her lighter "
+    "line (JUDGEMENT); 35 degrees the period's stop, a wheel's rate, the brig's (JUDGEMENT). She "
+    "steers by a wheel, the hull's helm by default, its key not written as no wheel ship's is "
+    "(JUDGEMENT, Pol-D §7.1); package 116's relieving tackles and 'repair the wheel' reach her as "
+    "every wheel ship.",
 }
 
 PROFILE_NOTES = {
@@ -392,8 +442,11 @@ PROFILE_NOTES = {
     "profile.form": "Her form (Build-Ships.md §5.1): the fullness under the water set so that her "
     "drawn displacement meets the filed (her report), finer than the default; the run the finer.",
     "profile.form.stern": "Square: a flat transom above the knuckle at the quarterdeck's level, "
-    "its half-breadths 2.00 m at the taffrail and 1.80 m at the knuckle (0.27 and 0.24 B, a "
-    "merchantman's, JUDGEMENT).",
+    "its half-breadths 1.60 m at the taffrail and 1.80 m at the knuckle (0.24 B at the knuckle, "
+    "a merchantman's, and tumbling home above it as her side does amidships, 0.20 m, JUDGEMENT; "
+    "her first commit's 2.00 m at the taffrail flared, a fault); its foot rounded up 0.08 m at "
+    "the middle, the brigs' sourced 5 in on their wing transom (2.93 m half-breadth at the "
+    "knuckle) carried by hers (JUDGEMENT: none read on her print).",
     "profile.form.head": "A beak; the schema's words have none, so 'knee', as the tartane's knee "
     "and beak (a departure in the word, recorded).",
     "profile.marks": "Each line's rung (Build-Ships.md §5.0 principles 3 and 4): rule, Chapman's "
@@ -416,18 +469,22 @@ MARKS = {
     "form.fullness": "rule",
     "form.stern": "judged",
     "form.stern.knuckle_z_m": "judged",  # at the quarterdeck's level (KNUCKLE)
-    "form.stern.transom_hb_m": "judged",  # a merchantman's, 0.27 and 0.24 B (TRANSOM_HB)
+    "form.stern.transom_hb_m": "judged",  # 0.24 B at the knuckle, tumbling home (TRANSOM_HB)
+    "form.stern.round_up_m": "judged",  # the brigs' 5 in carried by her breadth (ROUND_UP_M)
     "form.head": "judged",
 }
 
 
 @dataclass
 class Particulars:
-    """Her figures in the file's frame: the hull block and its notes, the profile's lines."""
+    """Her figures in the file's frame: the hull block and its notes, the profile's lines, and
+    how far that frame stands above the laden trader's (`rise`, the polacre of war's lighter
+    load line; nought for the trader)."""
 
     hull: dict
     hull_notes: dict
     lines: dict
+    rise: float = 0.0
 
 
 def midship() -> list[list[float]]:
@@ -443,43 +500,198 @@ def midship() -> list[list[float]]:
     )
 
 
-def hull_lines() -> dict:
-    """The profile's lines as `g.hull_profile` takes them, the same for both files (one hull
-    pierced for every fit)."""
-    keel = [[HEEL_X, keel_z(HEEL_X)], [0.0, -DRAUGHT], [FOREFOOT_X, keel_z(FOREFOOT_X)]]
-    stem = [[FOREFOOT_X, keel_z(FOREFOOT_X)], *STEM_M[1:]]
-    stern = [[HEEL_X, keel_z(HEEL_X)], [POST_X, 0.0], list(KNUCKLE), list(RAIL_M[0])]
+def hull_lines(rise: float = 0.0) -> dict:
+    """The profile's lines as `g.hull_profile` takes them: one hull, pierced for every fit, in
+    the frame of the file's own load line, `rise` above the laden trader's (her water lower on
+    the same hull): every height raised by it, and her half-breadths at the water read at that
+    line by her own rule (`waterline_hb`), never from the drawing."""
+
+    def up(pts):
+        return [[x, z + rise] for x, z in pts]
+
+    keel = up([[HEEL_X, keel_z(HEEL_X)], [0.0, -DRAUGHT], [FOREFOOT_X, keel_z(FOREFOOT_X)]])
+    stem = up([[FOREFOOT_X, keel_z(FOREFOOT_X)], *STEM_M[1:]])
+    stern = up([[HEEL_X, keel_z(HEEL_X)], [POST_X, 0.0], list(KNUCKLE), list(RAIL_M[0])])
     half_siding = g.KEEL_SIDING_OF_BREADTH * BREADTH / 2.0
-    p = ports()
+    p = ports(rise)
     return {
-        "rail": RAIL_M,
-        "breadth": [[x, water_hb(x), rail_hb(x)] for x in STATIONS_X],
+        "rail": up(RAIL_M),
+        "breadth": [[x, waterline_hb(x, -rise), rail_hb(x)] for x in STATIONS_X],
         "keel": keel,
         "stem": stem,
         "stern": stern,
-        "section": midship(),
-        "decks": {"upper": UPPER_DECK_M, "quarterdeck": QUARTERDECK_M},
+        "section": [[z + rise, hb] for z, hb in midship()],
+        "decks": {"upper": up(UPPER_DECK_M), "quarterdeck": up(QUARTERDECK_M)},
         "ports": p,
         "port_size": {word: list(PORT_SIZE) for word in p},
-        "head": HEAD_M,
-        "breadth_line": [[x, *main_breadth(x)] for x in STATIONS_X],
+        "head": up(HEAD_M),
+        "breadth_line": [
+            [x, z + rise, hb] for x, (z, hb) in ((x, main_breadth(x)) for x in STATIONS_X)
+        ],
         "rabbet": [[x, z + KEEL_DEPTH, half_siding] for x, z in keel],
     }
 
 
-def lateral_plane() -> tuple[float, float]:
-    """Her lateral plane under the water, the post, the keel and the stem: area and x."""
-    ln = hull_lines()
-    pts = [(POST_X, 0.0), *((x, z) for x, z in reversed(ln["stern"]) if z < 0.0)]
+def _at_water(line) -> float:
+    """x where a line of [x, z] points first meets the water, z nought, straight between them."""
+    for (x0, z0), (x1, z1) in zip(line, line[1:], strict=False):
+        if (z0 <= 0.0 <= z1) or (z1 <= 0.0 <= z0):
+            return x0 if z1 == z0 else x0 + (x1 - x0) * (0.0 - z0) / (z1 - z0)
+    raise ValueError("her line never meets the water.")
+
+
+def lateral_plane(lines: dict | None = None) -> tuple[float, float]:
+    """Her lateral plane under the water, the post, the keel and the stem, each end where it
+    meets the water of the file's load line: area and x."""
+    ln = lines or hull_lines()
+    pts = [(_at_water(ln["stern"]), 0.0), *((x, z) for x, z in reversed(ln["stern"]) if z < 0.0)]
     pts += [(x, z) for x, z in ln["keel"][1:]]
-    pts += [(x, z) for x, z in ln["stem"][1:] if z <= 0.0]
+    pts += [(x, z) for x, z in ln["stem"][1:] if z < 0.0]
+    pts.append((_at_water(ln["stem"]), 0.0))
     area, cx, _cz = lateen.area_centroid(pts)
     return abs(area), cx
 
 
-def particulars() -> Particulars:
+# ---------------------------------------------------------------------------
+# The polacre of war's load line (the owner's P-6 of 2026-12-10, "Float her lighter", Part F of
+# docs/design/Decisions-Package90-2026-11.md)
+# ---------------------------------------------------------------------------
+
+# Her load line is the laden trader's (Chapman's pinks' draught, PP §3.2). A ship of war carries no
+# cargo: the polacre of war's load is the laden trader's, her cargo out and the war's own water,
+# provisions, men and guns in place of the trader's. Each term (`war_load()`; her report prints
+# them):
+# - the cargo: the room her hold gives the trader (`g.hold_for`, the merchant brig's share of her
+#   burthen; Falconer 1780, HOLD), the laden trader's hold full ("deep laden", her look; JUDGEMENT),
+#   its tons taken as tonnes (JUDGEMENT);
+# - water: each file's `water_tons` (`COMPANY`), a ton the tun of 252 wine gallons
+#   (data/crew/ration.yaml);
+# - provisions: each file's men and days (`COMPANY`) at 2.0 kg a man a day: the navy's ration
+#   (data/crew/ration.yaml: a week's seven pounds of biscuit, four of beef and two of pork, two
+#   pints of pease, three of oatmeal, six ounces of butter and twelve of cheese), a pint of wine a
+#   day for the gallon of beer (its Art. II), about 1.6 kg, and its casks and bags a quarter more
+#   (JUDGEMENT on the measures' weights and the casks);
+# - men: Steel's "men and effects", 102 tons for 700 men in Steel's ship of eighty guns fitted for
+#   sea (pp. 197-198, read (OCR): docs/design/Research-74-2026-10.md §3.5), about 148 kg a man;
+# - guns: her default fit's pieces as filed (`weight_cwt`), their carriages a quarter of the pieces
+#   (JUDGEMENT), its magazine as filed (`g.fit_magazine`): the shot at the round's weight a shot,
+#   grape and chain taken at the round's (JUDGEMENT), and the powder, filled and in barrels;
+# - no ballast counted beyond what her stores and guns lay low in her (JUDGEMENT), and her GM the
+#   laden trader's (JUDGEMENT, open: no light ship's GM of a pink is read).
+# The line is found on her hull below the laden trader's water (`waterline_hb`): her lines there
+# are the house's rule on her keys (PP §4.1), the hull both files share, its layer between the two
+# lines holding the weight the war file does not carry, at PP §3.3's sea; her half-breadths at her
+# own water read off the same, so that her file draws the same hull at a lower line (no port triple
+# and no figure the physics reads taken from it: Build-Ships.md §5.0 principle 8). The x frame
+# stays the trader's (one hull, one frame): her own waterline's middle is within a few centimetres
+# of it, inside the JUDGEMENT of ±0.1 m.
+PROVISIONS_KG_A_MAN_A_DAY = 2.0
+MAN_AND_EFFECTS_T = 102.0 * g.LB_PER_TON * 0.45359237 / 1000.0 / 700.0
+CARRIAGE_OF_PIECE = 0.25
+WATER_TON_T = 252.0 * 3.785411784 / 1000.0  # a tun of 252 wine gallons of 231 cubic inches
+LB_T = 0.45359237 / 1000.0
+
+
+def stem_x_at(z: float) -> float:
+    """Her stem's fore face at a height z above the laden trader's water (z under the stem head)."""
+    line = [[FOREFOOT_X, keel_z(FOREFOOT_X)], *STEM_M[1:]]
+    return interp([[zz, x] for x, zz in line], z)
+
+
+def post_x_at(z: float) -> float:
+    """Her post's after face at a height z at or under the laden trader's water, on its rake."""
+    (x0, z0), (x1, z1) = (HEEL_X, keel_z(HEEL_X)), (POST_X, 0.0)
+    return x0 + (x1 - x0) * (z - z0) / (z1 - z0)
+
+
+@functools.cache
+def trader_hull():
+    """The laden trader's hull as the house's rule draws her lines from her keys
+    (`freesail/ship/form.py`; PP §4.1: no lines of hers sourced, her hull below the water the
+    default rule's, its fullness set to meet her figures): the hull both files share."""
+    from freesail.ship.schema import _parse_hull
+
+    p = particulars(TRADER)
+    profile_into(p, [])
+    return _parse_hull(p.hull, "the laden trader")
+
+
+def waterline_hb(x: float, z: float) -> float:
+    """Her half-breadth at x on a waterline z at or under the laden trader's: on hers, her water's
+    rule (`water_hb`); under it, her hull's by the rule her lines below the water are drawn by
+    (`trader_hull`), the same hull read at a lower line and nothing of it moved."""
+    from freesail.ship import form
+
+    return water_hb(x) if z == 0.0 else form.half_breadth_at(trader_hull(), x, z)
+
+
+def waterplane_m2(z: float, steps: int = 400) -> float:
+    """Her waterplane's area on the line z, both sides, by her rule (Simpson's)."""
+    a, b = post_x_at(z), stem_x_at(z)
+    h = (b - a) / steps
+    total = waterline_hb(a, z) + waterline_hb(b, z)
+    for i in range(1, steps):
+        total += (4.0 if i % 2 else 2.0) * waterline_hb(a + i * h, z)
+    return 2.0 * total * h / 3.0
+
+
+def war_load() -> dict[str, float]:
+    """The polacre of war's load, tonnes, term by term (above): the laden trader's, then each
+    change to it."""
+    from freesail.ship.parts import BARREL_LB
+
+    trader, war = COMPANY[TRADER], COMPANY[WAR]
+    _name, _src, guns, _note = her_fits({"ports_m": ports()}, WAR)[0]  # the default, FIT_1800
+    magazine = g.fit_magazine(guns, {"long": g.KINGS_ROUNDS}, g.exercise_allowance(len(guns)))
+    pieces = sum(gun["weight_cwt"] for gun, _ in guns) * g.CWT_KG / 1000.0
+    shot_lb = sum(p * n for p, kinds in magazine["shot"].items() for n in kinds.values())
+    filled_lb = sum(
+        n * magazine["charges"][k][p]
+        for k, ps in magazine["cartridges"].items()
+        for p, n in ps.items()
+    )
+    powder_lb = filled_lb + magazine["powder_barrels"] * BARREL_LB
+    a_day_t = PROVISIONS_KG_A_MAN_A_DAY / 1000.0
+    return {
+        "the laden trader": displacement_t(),
+        "her cargo out": -round(BURTHEN_TONS * g.HOLD_OF_BURTHEN_TRADER),
+        "the water": (war["water_tons"] - trader["water_tons"]) * WATER_TON_T,
+        "the provisions": (
+            war["complement"] * war["provisions_days"]
+            - trader["complement"] * trader["provisions_days"]
+        )
+        * a_day_t,
+        "the men": (war["complement"] - trader["complement"]) * MAN_AND_EFFECTS_T,
+        "the guns": pieces * (1.0 + CARRIAGE_OF_PIECE),
+        "the shot and powder": (shot_lb + powder_lb) * LB_T,
+    }
+
+
+@functools.cache
+def war_rise() -> float:
+    """How far the polacre of war's load line lies under the laden trader's, m to the
+    centimetre: the layer of her hull between them, by her own waterplanes, holds the weight
+    she does not carry (above)."""
+    out_m3 = (displacement_t() - sum(war_load().values())) / SEA_T_PER_M3
+
+    def layer(r: float) -> float:
+        zs = [-r * k / 8.0 for k in range(9)]
+        w = [1, 4, 2, 4, 2, 4, 2, 4, 1]
+        return r / 24.0 * sum(wi * waterplane_m2(z) for wi, z in zip(w, zs, strict=True))
+
+    lo, hi = 0.0, 1.5
+    for _ in range(24):
+        mid = (lo + hi) / 2.0
+        lo, hi = (mid, hi) if layer(mid) < out_m3 else (lo, mid)
+    return cm((lo + hi) / 2.0)
+
+
+def particulars(role: str = "trader") -> Particulars:
     """Her figures in the file's frame, and the checks of Pol-D §2 that need no rig raised in
-    words (never an `assert`, which `python -O` strips) before the file is written."""
+    words (never an `assert`, which `python -O` strips) before the file is written. The polacre
+    of war's frame is her own lighter load line (the owner's P-6), `war_rise()` under the laden
+    trader's: her draught, deck, displacement, waterline, lateral plane and rudder's blade read
+    on it; her GM and her balance the trader's (JUDGEMENT; her clr measured on both)."""
     drawn_t = displacement_t()
     if abs(drawn_t - 321.0) > 2.0:
         raise ValueError(
@@ -488,20 +700,31 @@ def particulars() -> Particulars:
         )
     if abs(keel_z(POST_X) + 3.585) > 0.01 or abs(keel_z(STEM_X) + 3.255) > 0.01:
         raise ValueError("her keel's drag misses Chapman's 0.33 m (PP §3.2).")
-    area, _cx = lateral_plane()
+    rise = war_rise() if role == WAR else 0.0
+    lines = hull_lines(rise)
+    area, _cx = lateral_plane(lines)
+    lwl = cm(stem_x_at(-rise) - post_x_at(-rise)) if rise else LWL
+    load_t = sum(war_load().values()) if rise else drawn_t
+    after = -keel_z(POST_X)  # her after draught, the laden trader's
+    blade = (after - rise) / after  # the rudder's blade under her water, as her after draught
     hull = {
-        "length_waterline_m": LWL,
+        "length_waterline_m": lwl,
         "beam_m": BREADTH,
-        "draught_m": DRAUGHT,
-        "displacement_kg": float(round(drawn_t * 1000.0, -2)),
+        "draught_m": cm(DRAUGHT - rise),
+        "displacement_kg": float(round(load_t * 1000.0, -2)),
         "gm_m": GM,
         "clr_x_m": CLR_X_M,
         "lateral_area_m2": round(area, 1),
-        "hull_speed_kn": round(1.34 * math.sqrt(LWL / FT), 1),
-        "deck_height_m": DATUM,
-        "rudder": dict(RUDDER),
+        "hull_speed_kn": round(1.34 * math.sqrt(lwl / FT), 1),
+        "deck_height_m": cm(DATUM + rise),
+        "rudder": {
+            **RUDDER,
+            "area_m2": round(RUDDER["area_m2"] * blade, 1),
+            "span_m": round(RUDDER["span_m"] * blade, 1),
+        },
     }
-    return Particulars(hull=hull, hull_notes=dict(HULL_NOTES), lines=hull_lines())
+    notes = {**HULL_NOTES, **(WAR_HULL_NOTES if role == WAR else {})}
+    return Particulars(hull=hull, hull_notes=notes, lines=lines, rise=rise)
 
 
 def profile_into(p: Particulars, report: list) -> dict:
@@ -515,8 +738,9 @@ def profile_into(p: Particulars, report: list) -> dict:
         "fullness": list(FULLNESS),
         "stern": {
             "type": "square",
-            "knuckle_z_m": KNUCKLE[1],
+            "knuckle_z_m": cm(KNUCKLE[1] + p.rise),
             "transom_hb_m": list(TRANSOM_HB),
+            "round_up_m": ROUND_UP_M,
         },
         "head": "knee",
     }
@@ -586,6 +810,14 @@ YARD_DEG = 70.0
 FORE_ENDS = (0.75 / 75.0, 1.5 / 75.0)  # (car, penne) as shares of the yard
 MIZEN_ENDS = (1.0 / 47.0, 1.0 / 47.0)
 LUFF_M = 0.3  # the tack's short drop under the throat, the tartane's (JUDGEMENT)
+# The fore lateen's clew, led aft (the owner's P-5 of 2026-12-10, "Lead it aft now", Part F of
+# docs/design/Decisions-Package90-2026-11.md): Pol-D §4.3's "the clew aft", on her deck 7 m abaft
+# the foot of the fore mast (JUDGEMENT, the figure her report put, x +3.21). At the foot of the mast
+# (the tartane's reading of Forfait p. 121, made for the tartane's plate) the sail was 64 m², under
+# the merchant brig's polar at every angle; led aft it is 141 m² (her report; "about 139" in the
+# question, a rough figure). Forfait's Table IV column 3 gives the Caméléon's sail as 10,252
+# square pieds, which sails it counts not read: context only, never her figure.
+FORE_CLEW_AFT_M = 7.0
 # The mizen lateen's sheet to a short boom over the transom (the owner's reading, "lateen sheeted
 # to a short boom atop the transom"): the boom's end abaft the taffrail by the tartane's
 # outrigger's share of her mizen yard (JUDGEMENT, Pol-D §4.4: "by the lugger's in proportion to
@@ -744,14 +976,15 @@ def boom_end() -> float:
 def lateen_cuts(m: dict[str, Mast]) -> dict:
     """Her two whole lateens (Pol-D §4.3, §4.4), by `lateen.cut`:
     - the fore lateen on its yard slung a third from the car at the fore's hounds on its raked
-      line, peaked 70 degrees; its head the yard less its ends; its clew on the deck at the foot
-      of the mast (Forfait p. 121, the tartane's road);
+      line, peaked 70 degrees; its head the yard less its ends; its clew led aft on the deck,
+      `FORE_CLEW_AFT_M` abaft the foot of the mast (Pol-D §4.3, the owner's P-5);
     - the mizen lateen on its yard slung at the mizen's lower eye, peaked as the fore's; its clew
       on the taffrail, its sheet through the boom's end over the transom (the owner's reading)."""
     fore, miz = m["fore"], m["mizzen"]
     out = {"yard_deg": YARD_DEG}
+    clew_x = fore.x_deck - FORE_CLEW_AFT_M
     for name, mast, ends, clew in (
-        ("fore", fore, FORE_ENDS, (fore.x_deck, fore.deck_z)),
+        ("fore", fore, FORE_ENDS, (clew_x, deck_at(clew_x))),
         ("mizzen", miz, MIZEN_ENDS, tuple(RAIL_M[0])),
     ):
         length = yard_m(f"{name}.lateen_yard")
@@ -1065,10 +1298,10 @@ def write(out_dir: str, p: Particulars, role: str) -> dict:
     heads = head_cuts(m, bs)
     rep["rig"] = check_rig(m, cuts, squares, heads)
     rep.update(masts=m, cuts=cuts, squares=squares, bowsprit=bs, heads=heads)
-    spars(b, m, cuts, squares, bs, heads)
-    sails(b, m, cuts, squares, heads)
+    spars(b, m, cuts, squares, bs, heads, p.rise)
+    sails(b, m, cuts, squares, heads, p.rise)
     groups_and_aliases(b)
-    ground_tackle(b)
+    ground_tackle(b, p.hull["draught_m"])
     company(b, role)
     fits = her_fits(p.hull["profile"], role)
     armament(b, role, fits)
@@ -1085,8 +1318,11 @@ def write(out_dir: str, p: Particulars, role: str) -> dict:
     return rep
 
 
-def loads(cuts: dict, squares: dict, heads: dict) -> dict[str, tuple[float, float, str]]:
-    """Each working sail's (area, centre above her water, curve class) for the spars' ratings."""
+def loads(
+    cuts: dict, squares: dict, heads: dict, rise: float = 0.0
+) -> dict[str, tuple[float, float, str]]:
+    """Each working sail's (area, centre above the file's water, `rise` over the laden trader's,
+    curve class) for the spars' ratings."""
     out = {
         "fore.lateen": (cuts["fore"]["area"], cuts["fore"]["centre"][1], "lateen"),
         "mizzen.lateen": (cuts["mizzen"]["area"], cuts["mizzen"]["centre"][1], "lateen"),
@@ -1095,16 +1331,19 @@ def loads(cuts: dict, squares: dict, heads: dict) -> dict[str, tuple[float, floa
         out[sid] = (heads[sid]["area"], heads[sid]["centre"][1], "jibheaded")
     for sid, sq in squares.items():
         out[sid] = (sq["area"], sq["centre"][1], "square")
-    return {k: (round(a), round(z, 1), c) for k, (a, z, c) in out.items()}
+    return {k: (round(a), round(z + rise, 1), c) for k, (a, z, c) in out.items()}
 
 
-def spars(b, m: dict[str, Mast], cuts: dict, squares: dict, bs: dict, heads: dict) -> None:
+def spars(
+    b, m: dict[str, Mast], cuts: dict, squares: dict, bs: dict, heads: dict, rise: float = 0.0
+) -> None:
     """Her spars (Pol-D §4.1-§4.5; PP §5): the fore, a lateen pole raked forward, and its lateen
     yard; the main, a square pole with its three yards and no topmast; the mizen, a pole, its
     lateen yard and its topsail yard over it; the bowsprit of one piece; the shrouds and the
     stays. A mast's `x_m` is its line at the datum, its `height_m` its head above the datum; a
-    yard's `height_m` its sling's; filed as the smack files her one stick (Pol-D decision 5)."""
-    ld = loads(cuts, squares, heads)
+    yard's `height_m` its sling's; filed as the smack files her one stick (Pol-D decision 5).
+    Her sails' loads stand `rise` higher over the polacre of war's water."""
+    ld = loads(cuts, squares, heads, rise)
     dw = DESIGN_WIND
     fore, main, miz = m["fore"], m["main"], m["mizzen"]
     b.spar(
@@ -1340,10 +1579,10 @@ def lateen_lines(b, name: str) -> None:
         b.line(lid, cls, of, side=side, rating=g.rope_kn(circ, parts), note=note, parts=parts)
 
 
-def sails(b, m: dict[str, Mast], cuts: dict, squares: dict, heads: dict) -> None:
+def sails(b, m: dict[str, Mast], cuts: dict, squares: dict, heads: dict, rise: float = 0.0) -> None:
     """Her sails (Pol-D §4): the fore lateen, the main's course, topsail and topgallant, the
     mizen lateen and its topsail, the three headsails, the main staysail; in the sail room the
-    storm fore staysail."""
+    storm fore staysail. Each centre above the file's water, `rise` over the laden trader's."""
     for name in ("fore", "mizzen"):
         cut = cuts[name]
         corners = written(cut["corners"])
@@ -1354,11 +1593,12 @@ def sails(b, m: dict[str, Mast], cuts: dict, squares: dict, heads: dict) -> None
                 "the fore lateen (the Spanish trinquete), whole, three-cornered, cut by "
                 "tools/ships/lateen.py: its head the yard less its ends (the Humble's shares, the "
                 "tartane's: JUDGEMENT); the yard peaked 70 degrees (PP §5.2's check), and the clew "
-                "on the deck at the foot of the mast (Forfait p. 121, the tartane's road, R); the "
-                "tack a short luff under the throat (JUDGEMENT). Plainly: small for her yard, the "
-                "fore raked forward and the yard steep, its own rule giving it (her report). One "
-                "reef band (Lescallier: oblique in the period; the engine's parallel to the foot). "
-                "Never a course (Pol-D §4.3)."
+                "led aft along the deck, 7 m abaft the foot of the mast (Pol-D §4.3, 'the clew "
+                "aft'; the owner's P-5 of 2026-12-10; JUDGEMENT on the 7 m); the tack a short luff "
+                "under the throat (JUDGEMENT). Old: the clew at the foot of the mast (the "
+                "tartane's reading of Forfait p. 121), a sail small for her yard. One reef band "
+                "(Lescallier: oblique in the period; the engine's parallel to the foot). Never a "
+                "course (Pol-D §4.3)."
             )
         else:
             words = (
@@ -1367,8 +1607,8 @@ def sails(b, m: dict[str, Mast], cuts: dict, squares: dict, heads: dict) -> None
                 "the taffrail, its sheet through the end of a short boom over the transom, "
                 f"{boom_end():.2f} m in her frame (the owner's reading, 'lateen sheeted to a short "
                 "boom atop the transom'; the boom's length the tartane's outrigger's share of her "
-                "mizen yard, JUDGEMENT). Plainly: its clew not at its mast's foot as the fore's, "
-                "the owner's reading of its sheet binding it. Kept set hove to, never a driver "
+                "mizen yard, JUDGEMENT). Plainly: its clew on the taffrail, the owner's reading "
+                "of its sheet binding it. Kept set hove to, never a driver "
                 "(Pol-D §5.2). One reef band."
             )
         b.sail(
@@ -1378,7 +1618,7 @@ def sails(b, m: dict[str, Mast], cuts: dict, squares: dict, heads: dict) -> None
             area_m2=round(area),
             reef_bands=1,
             x_m=cm(cx),
-            centre_height_m=round(cz, 1),
+            centre_height_m=round(cz + rise, 1),
             canvas_no=canvas[0],
             cloth_rating_kn=g.cloth(round(area), canvas[0]),
             corners_m=corners,
@@ -1417,7 +1657,7 @@ def sails(b, m: dict[str, Mast], cuts: dict, squares: dict, heads: dict) -> None
             area_m2=area,
             reef_bands=REEF_BANDS[sid],
             x_m=cm(sq["centre"][0]),
-            centre_height_m=round(sq["centre"][1], 1),
+            centre_height_m=round(sq["centre"][1] + rise, 1),
             canvas_no=canvas[0],
             cloth_rating_kn=g.cloth(area, canvas[0]),
             note=f"the {sid.replace('mizzen', 'mizen').replace('.', ' ')}, {cut}"
@@ -1442,7 +1682,7 @@ def sails(b, m: dict[str, Mast], cuts: dict, squares: dict, heads: dict) -> None
             stay=f"{sid if sid != 'fore.staysail' else 'fore'}.stay",
             area_m2=round(h["area"]),
             x_m=cm(h["centre"][0]),
-            centre_height_m=round(h["centre"][1], 1),
+            centre_height_m=round(h["centre"][1] + rise, 1),
             canvas_no=canvas[0],
             cloth_rating_kn=g.cloth(round(h["area"]), canvas[0]),
             corners_m=written(h["corners"]),
@@ -1456,7 +1696,7 @@ def sails(b, m: dict[str, Mast], cuts: dict, squares: dict, heads: dict) -> None
         "main.staysail",
         "main.stay",
         main_staysail_corners(m),
-        DATUM,
+        DATUM + rise,
         CANVAS["main.staysail"],
         3.0,
         "her lying-to staysail (JUDGEMENT, Pol-D §4.5: the heave-to's and lie a-try's staysail; "
@@ -1472,7 +1712,7 @@ def sails(b, m: dict[str, Mast], cuts: dict, squares: dict, heads: dict) -> None
         stay="fore.stay",
         area_m2=storm,
         x_m=cm(st["centre"][0]),
-        centre_height_m=round(st["centre"][1], 1),
+        centre_height_m=round(st["centre"][1] + rise, 1),
         canvas_no=CANVAS["storm"][0],
         cloth_rating_kn=g.storm_cloth(storm),
         corners_m=written(st["corners"]),
@@ -1805,10 +2045,10 @@ def company(b, role: str) -> None:
     )
 
 
-def ground_tackle(b) -> None:
-    """Her ground tackle by the house's rule on her burthen, beam and draught (Pol-D §8; the
-    merchant brig's)."""
-    g.ground_tackle_for(b, BURTHEN_TONS, BREADTH_FT, DRAUGHT / FT)
+def ground_tackle(b, draught: float) -> None:
+    """Her ground tackle by the house's rule on her burthen, beam and the file's draught (Pol-D
+    §8; the merchant brig's)."""
+    g.ground_tackle_for(b, BURTHEN_TONS, BREADTH_FT, draught / FT)
     b.tackle_notes[("anchors", "best_bower")] += (
         f" Her burthen {BURTHEN_TONS:g} tons by the old English measure on her row (Pol-D §2.1, "
         "computed); her anchor let go by a watch too small for it calls all hands (package 116, "
@@ -2240,52 +2480,69 @@ def section_area_to_rabbet(section) -> float:
     )
 
 
-def waterline_cw() -> float:
-    """Her waterline's coefficient from her own half-breadths, her ends at nothing."""
-    pts = [(POST_X, 0.0), *((x, water_hb(x)) for x in STATIONS_X), (STEM_X, 0.0)]
+def waterline_cw(rise: float = 0.0) -> float:
+    """The coefficient of the file's waterline, `rise` under the laden trader's, from her own
+    half-breadths on it, her ends at nothing."""
+    z = -rise
+    ends = (post_x_at(z), stem_x_at(z))
+    pts = [(ends[0], 0.0), *((x, waterline_hb(x, z)) for x in STATIONS_X), (ends[1], 0.0)]
     area = 2.0 * sum(
         (b[0] - a[0]) * (a[1] + b[1]) / 2.0 for a, b in zip(pts, pts[1:], strict=False)
     )
-    return area / (LWL * BREADTH)
+    return area / ((ends[1] - ends[0]) * BREADTH)
 
 
 def her_report(p: Particulars, rep: dict, role: str) -> str:
     """The generator's report: what her rules compute from her file's own keys, printed as her
     file is written and held by her tests (the lead's notes of 2026-10-29, item 2)."""
     w = FILES[role].removesuffix(".yaml")
+    up = p.rise  # the file's water under the laden trader's: her heights above her own
     out = [f"{w}: {line}" for line in rep["hull"]]
-    area, cx = lateral_plane()
+    if up:
+        terms = "; ".join(f"{k} {v:+.1f} t" for k, v in war_load().items())
+        out.append(
+            f"{w}: her load, no cargo (the owner's P-6): {terms}; "
+            f"{p.hull['displacement_kg'] / 1000:.1f} t; she floats {up:.2f} m higher than the "
+            "laden trader, her own lines read there: her draught "
+            f"{p.hull['draught_m']:.2f} m, her deck {p.hull['deck_height_m']:.2f} m over her "
+            f"water, her waterline {p.hull['length_waterline_m']:.2f} m."
+        )
+    area, cx = lateral_plane(p.lines)
     cm_h = section_area_to_rabbet(midship()) / (BREADTH * (-keel_z(X_GREATEST) - KEEL_DEPTH))
     out.append(
-        f"{w}: her waterline's Cw {waterline_cw():.3f} (Chapman's pinks {CW}); her midship "
+        f"{w}: her waterline's Cw {waterline_cw(up):.3f} (Chapman's pinks {CW}"
+        + (f" at the laden trader's line, hers there {waterline_cw():.3f}" if up else "")
+        + "); her midship "
         f"section's Cm to the rabbet {cm_h:.3f} ({CM}); her lateral plane {area:.1f} m², its "
         f"centroid x {cx:+.2f}; her burthen {BURTHEN_TONS:g} tons."
     )
     for name, mast in rep["masts"].items():
-        eyes = ", ".join(f"{z:.2f}" for z in mast.eyes_z)
+        eyes = ", ".join(f"{z + up:.2f}" for z in mast.eyes_z)
         out.append(
             f"{w}: the {name} mast at x {mast.x_deck:.2f} on the deck, raked {mast.rake_deg:+g} "
-            f"degrees: heel {mast.heel_z:.2f}, eyes {eyes}, head {mast.head_z:.2f} m above her "
+            f"degrees: heel {mast.heel_z + up:.2f}, eyes {eyes}, head {mast.head_z + up:.2f} m "
+            "above her "
             "water."
         )
     for name in ("fore", "mizzen"):
         c = rep["cuts"][name]
-        corners = ", ".join(f"({x:.2f}, {z:.2f})" for x, z in c["corners"])
+        corners = ", ".join(f"({x:.2f}, {z + up:.2f})" for x, z in c["corners"])
         out.append(
             f"{w}: the {name} lateen {c['area']:.1f} m², its centre ({c['centre'][0]:.2f}, "
-            f"{c['centre'][1]:.2f}), its car ({c['car'][0]:.2f}, {c['car'][1]:.2f}); tack, "
+            f"{c['centre'][1] + up:.2f}), its car ({c['car'][0]:.2f}, {c['car'][1] + up:.2f}); "
+            "tack, "
             f"throat, peak, clew above her water {corners}."
         )
     for sid, sq in rep["squares"].items():
         out.append(
             f"{w}: {sid} {sq['area']:.1f} m², {sq['depth']:.2f} m deep, its yard "
-            f"{sq['yard_z']:.2f} m above her water."
+            f"{sq['yard_z'] + up:.2f} m above her water."
         )
     bs = rep["bowsprit"]
     out.append(
         f"{w}: the bowsprit {bs['whole']:.2f} m whole, {bs['inboard']:.2f} inboard of the stem's "
         f"fore face and {bs['outboard']:.2f} outboard, its end at ({bs['end'][0]:.2f}, "
-        f"{bs['end'][1]:.2f}); the mizen sheet's boom's end at x {boom_end():.2f}."
+        f"{bs['end'][1] + up:.2f}); the mizen sheet's boom's end at x {boom_end():.2f}."
     )
     for sid in (*HEADSAILS, "fore.storm_staysail"):
         h = rep["heads"][sid]
@@ -2304,6 +2561,6 @@ def build(out_dir: str) -> None:
     """Write her two files to `out_dir`, `polacre.yaml` and `polacre-of-war.yaml`, through
     `write()`; the checks of Pol-D §2 raised before each is written."""
     for role in (TRADER, WAR):
-        p = particulars()
+        p = particulars(role)
         rep = write(out_dir, p, role)
         print(her_report(p, rep, role), file=sys.stderr)
