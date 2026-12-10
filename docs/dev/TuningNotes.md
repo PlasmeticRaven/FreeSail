@@ -44763,3 +44763,33 @@ Each is a guard that counts or lists the ship files. No figure of another ship m
 - **`tools/range/audit-known.yaml`, `u-ships`**: its ceiling 24 (old 22), her two files the twenty-third and twenty-fourth.
 
 **Held, not moved** (the stop rule): `tests/test_view_geometry.py`'s cases on her two files, the viewer's tables by file and its rules for her beak and stem head. They are listed in her report, for the lead.
+
+### The lead's nudge 178: her main her largest sail, her helm again, and her rows in the viewer's tests (2026-12-10)
+**Her lateens' split** (the lead's ruling on her report's choice 7.2; the owner's note of Part F, X-8, agreeing). Old: the fore's and the main's clews at one share of the way aft, 0.725, put so that her plain sail is Forfait's 581.5 m², so that her split came out 265, 255 and 62 m², her fore the larger. New: each clew at its own share, the fore's 0.529 of the way to the main and the main's 0.932 of the way to the mizen, put so that Forfait's total is shared as the squares of the yards, the design's 233, 288 and 60 m²: 232.7, 287.3 and 61.5 m² (the mizen's clew at the platform's end, as before). Her yards' slinging and peak are as they were. Her plain sail's centre moved from (-0.70, 12.71) to (-1.68, 12.89).
+
+**Her lateral plane's centre again, `clr_x_m`**, the same measure on the new cut (seed 7, 15 kn, plain sail), weather helm in degrees:
+
+| `clr_x_m` | Close-hauled, 67.5° off | Abeam |
+|---|---|---|
+| 0.0 | +7.04 | +7.58 |
+| -0.5 (old) | +5.59 | +6.87 |
+| -1.0 | +4.18 | +6.11 |
+| **-1.5 (new)** | **+1.90** | **+5.30** |
+| -2.0 | +0.10 | +4.54 |
+
+At -1.5 m her helm is her first cut's at -0.5 to within 0.05 degree, the figure following her sail's centre a metre aft. Her speeds are about 6.15 kn close-hauled and 7.0 abeam at every figure. Her own tests' figures moved with it (her report's dated heading of this nudge): her tack 442 to 450 s, her wear 457 to 576, her put-about in 25 kn 538 to 569, the trader's tack 959 to 966, with her lateens left her wear 270 to 290 and her tack 346 to 334.
+
+**`tests/test_view_geometry.py`, her rows** (the lead's ruling on her report's question 3: her rows hers, the rules the viewer's). Each figure is read by the test's own probe on her files; no row of another file moved:
+- `XEBEC`, `MERCHANT_XEBEC` and `XEBECS`, her two paths (old: none).
+- `RIGHTLY_WITHOUT`, "gallery" and "light": `UNGALLERIED_XEBECS`, her two, with its reason (*Liebre*'s raked stern drawn with no gallery; no stern light read on a profile) (old: without them, so that her cases of the closed hull, the galleries and the stern lights raised `AssertionError: gallery` and `KeyError`).
+- `TIERS_IN_THE_SIDE`: `{"upper"}` for each, her nine ports a side cut in her side (old: no row, `KeyError`).
+- `CHORD_OFF_THE_SIDE_M`: 0.109 for each, her port band's fore end at x 10.20 (old: no row, `KeyError`).
+- `NO_BOOM`: her two added (old: the lugger, the bilander, the *Concepción* and the tartanes).
+- `LINES_ON_THE_RAIL`: her three lateens' one sheet each for each file, on both tacks (old: no row, `KeyError`).
+- `STEM_TACKED`: an empty row for each (old: no row, `KeyError`).
+- `NO_HEAD_SAIL`, new: her two files, with no head sail and no stay to the stem, so that no weather sheet comes across her. Three tests read it, each still failing for a file that merely forgets a head sail, a stay or a sheet across her and is not in it, and for one of hers that gains one:
+  - `test_her_headsails_sheets_lead_to_her_drawn_side_abaft_the_fore_mast`: `assert heads` became `assert bool(heads) == (path not in NO_HEAD_SAIL)`, the rest read where she has a head sail;
+  - `test_a_stay_to_the_stem_lands_on_the_stem_head_and_its_sails_foot_stands_over_the_rail`: `assert stays` became `assert bool(stays) == (path not in NO_HEAD_SAIL)`;
+  - `test_a_sheet_that_comes_across_her_is_drawn_at_the_depth_of_its_far_end`: `assert got["across"]` became `assert bool(got["across"]) == (path not in NO_HEAD_SAIL)`, and `test_with_no_profile_a_sheet_across_her_keeps_its_middles_depth`'s `case in WITHOUT_PROFILE` became `case in WITHOUT_PROFILE and case.removesuffix(BARE) not in NO_HEAD_SAIL`.
+
+**Held for the viewer's rules** (the lead's ruling, on `…/pkg-90-viewer-xebec`): her twelve cases left failing in six tests, her beak's boomkin and her stem-head post (the side's top, the bowsprit from the stem head, no side figure forward of the head rule, a level bowsprit rooted at the rail), her mizzen's foot sorted behind the near side, and the jib boom she has not got.

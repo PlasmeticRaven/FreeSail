@@ -181,6 +181,10 @@ COASTGUARD_TARTANE = "data/ships/coastguard-tartane.yaml"
 TARTANES = (TARTANE, COASTGUARD_TARTANE)
 DIANA = "data/ships/corvette-20.yaml"  # package 90: the corvette Diana
 CONCEPCION = "data/ships/three-decker.yaml"  # package 90: the three-decker Concepción
+# package 90, the xebec (her builder): the King's and the trader, one hull in two files
+XEBEC = "data/ships/xebec.yaml"
+MERCHANT_XEBEC = "data/ships/merchant-xebec.yaml"
+XEBECS = (XEBEC, MERCHANT_XEBEC)
 # The files whose driver is Steel's boomsail on a lateen cut at the mast, her boom named by the cut
 # (Ext §17): the 64's since her stage B, and the 74's (package 75, B7)
 LATEEN_DRIVEN = {SIXTY_FOUR, SEVENTY_FOUR}
@@ -1710,11 +1714,20 @@ BAND_UNDRAWN = {DIANA}
 # lugger's; the trader, no war tartane, files no ports, so no band (the guarda-costa's four a side
 # make hers)
 SHARP_STERNED = set(TARTANES)
+# The xebec (package 90): *Liebre*'s profile draws her stern raked about 29 degrees with no gallery,
+# her railed platform over it (pages-liebre.md §5, the stern's row, measured); a profile shows no
+# transom's face, so no stern light is read and none is filed (JUDGEMENT, Xeb-D §3.2). Her files
+# file a raked square stern with no `galleries_m` and no `lights_m`, as the brig's has none
+UNGALLERIED_XEBECS = set(XEBECS)
 # a ship's boat (package 82: her drawing by rule) has no gallery, no stern light, no head
 # and no ports, a square transom and a rubbing strake for her wale
 RIGHTLY_WITHOUT = {
-    "gallery": NO_GALLERY_OR_LIGHT | LIT_WITH_NO_GALLERY | SHARP_STERNED | set(BOATS),
-    "light": NO_GALLERY_OR_LIGHT | SHARP_STERNED | set(BOATS),
+    "gallery": NO_GALLERY_OR_LIGHT
+    | LIT_WITH_NO_GALLERY
+    | SHARP_STERNED
+    | UNGALLERIED_XEBECS
+    | set(BOATS),
+    "light": NO_GALLERY_OR_LIGHT | SHARP_STERNED | UNGALLERIED_XEBECS | set(BOATS),
     "head": {CUTTER, LUGGER, SMACK} | set(BOATS),
     "transom": {LUGGER, BILANDER} | SHARP_STERNED,
     "wale": {SCHOONER, PRIVATEER} | WALE_UNREAD,
@@ -2654,6 +2667,10 @@ TIERS_IN_THE_SIDE = {
     # four a side are cut in her waist bulwark, each port's middle under her rail
     TARTANE: set(),
     COASTGUARD_TARTANE: {"upper"},
+    # package 90, the xebec (measured on her files, 2026-12-10): her nine ports a side cut in her
+    # side, each port's middle under her rail; the trader's profile is the King's, her ports cut
+    XEBEC: {"upper"},
+    MERCHANT_XEBEC: {"upper"},
 }
 
 
@@ -2708,6 +2725,10 @@ CHORD_OFF_THE_SIDE_M = {
     # files (2026-11-20)
     TARTANE: 0.032,
     COASTGUARD_TARTANE: 0.032,
+    # package 90, the xebec, her port band's fore end at x 10.20, where her bow begins to turn in:
+    # measured on her files (2026-12-10), the trader's the King's, one hull
+    XEBEC: 0.109,
+    MERCHANT_XEBEC: 0.109,
 }
 BANDS = """
     const H = P.formHull(d.hull);
@@ -4615,8 +4636,9 @@ BOOM_SAIL = {
 # or the yard below; and the *Concepción*'s, her mizen course on its lateen yard set boomless, her
 # file filing no driver (package 90, Con-D §4; old: the lugger and the bilander); and the
 # tartane's two whole lateens, her square sails and her jib (package 90), none on a boom
-# (Design-Ship-Tartane.md §4)
-NO_BOOM = {LUGGER, BILANDER, CONCEPCION, *TARTANES}
+# (Design-Ship-Tartane.md §4); and the xebec's three whole lateens (package 90), none on a boom
+# (Design-Ship-Xebec.md §4.2)
+NO_BOOM = {LUGGER, BILANDER, CONCEPCION, *TARTANES, *XEBECS}
 # Across those states the frame itself is one on every file but the smack's: the top of it there
 # is her gaff's peak as that stands sheeted, 0.09 m higher at 85 degrees heeled 0.3 rad. A gaff's,
 # and no boom's, and as before her lines: recorded.
@@ -5291,7 +5313,9 @@ def test_her_headsails_sheets_lead_to_her_drawn_side_abaft_the_fore_mast(tmp_pat
         for s in ship.sails.values()
         if s.cls == "jibheaded" and s.x_m > fore_x and s.state is not SailState.UNBENT
     }
-    assert heads
+    assert bool(heads) == (path not in NO_HEAD_SAIL), path
+    if not heads:
+        return
     for sid in heads:
         ship.sails[sid].state = SailState.SET
     awa = math.radians(60.0) * (1.0 if tack == "starboard" else -1.0)
@@ -6139,6 +6163,18 @@ LINES_ON_THE_RAIL.update(
         for tartane in TARTANES
     }
 )
+# package 90, the xebec (measured on her files, 2026-12-10, on both tacks): her three whole
+# lateens' one sheet each, hauled aft and to leeward (Lescallier p. 379), the mizen's to her
+# platform's end; she has no head sail and no braced yard
+LINES_ON_THE_RAIL.update(
+    {xebec: {"fore.lateen.sheet", "main.lateen.sheet", "mizzen.lateen.sheet"} for xebec in XEBECS}
+)
+# The files with no head sail and no stay to the stem, so that no head sail's sheet leads aft and
+# no weather sheet comes across her: the xebec's (package 90), her fore lateen tacked on her beak's
+# boomkin in place of a bowsprit and head sails (Design-Ship-Xebec.md §1, row 6), her masts held
+# by their column shrouds alone, cast off as each yard is changed round its mast (Lescallier pp.
+# 377-378), each lateen's one sheet to leeward (measured on her files, 2026-12-10)
+NO_HEAD_SAIL = set(XEBECS)
 # The sails each file hanks to a stay led to the stem, and cuts by the viewer's rule: the 64's and
 # the razee's are cut from their files' corners, their tacks on the bowsprit's collar.
 STEM_TACKED = {
@@ -6161,6 +6197,9 @@ STEM_TACKED = {
     # the berthelot's end (Design-Ship-Tartane.md §4.3), as the 64's
     TARTANE: set(),
     COASTGUARD_TARTANE: set(),
+    # package 90, the xebec: no stay to her stem (`NO_HEAD_SAIL`)
+    XEBEC: set(),
+    MERCHANT_XEBEC: set(),
 }
 # A recorded departure (package 75, B2, for the lead): how far a head sail's tack on a stay to the
 # stem stands off the top of her side, where it is more than 5 cm. The *Neufchatel*'s stem head,
@@ -6420,7 +6459,7 @@ def test_a_stay_to_the_stem_lands_on_the_stem_head_and_its_sails_foot_stands_ove
     head = [hx, 0.0, min(hz, interp(profile["rail_m"], hx))]
     fore = max((s for s in graph["spars"] if s["class"] == "mast"), key=lambda s: s["x_m"])
     stays = [ln["id"] for ln in graph["lines"] if ln["class"] == "stay" and ln["of"] == fore["id"]]
-    assert stays
+    assert bool(stays) == (path not in NO_HEAD_SAIL), path
     for stay in stays:
         assert got["stays"][stay]["foot"] == pytest.approx(head, abs=1e-9), stay
     tops = rail_tops(graph["hull"])
@@ -6579,7 +6618,7 @@ def test_a_sheet_that_comes_across_her_is_drawn_at_the_depth_of_its_far_end(tmp_
                 flagged: sk.figures.filter(f => f.sortFar).map(f => f.id)};
         """,
     )
-    assert got["across"]
+    assert bool(got["across"]) == (path not in NO_HEAD_SAIL), path
     assert sorted(got["flagged"]) == sorted(got["across"])
     for line in got["out"]:
         want = max(line["ends"]) if line["id"] in got["across"] else sum(line["ends"]) / 2.0
@@ -6666,7 +6705,9 @@ def test_with_no_profile_a_sheet_across_her_keeps_its_middles_depth(tmp_path, ca
                 flagged: sk.figures.filter(f => f.sortFar).map(f => f.id)};
         """,
     )
-    assert bool(got["across"]) == (case in WITHOUT_PROFILE)
+    assert bool(got["across"]) == (
+        case in WITHOUT_PROFILE and case.removesuffix(BARE) not in NO_HEAD_SAIL
+    )
     assert not got["flagged"]
 
 
