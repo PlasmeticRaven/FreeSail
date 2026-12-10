@@ -1,18 +1,23 @@
-# Package 144: a model alone (the regatta grown into trials) — report of the first word
+# Package 144: a model alone (the regatta grown into trials) — report
 
-The brief: `docs/dev/briefs/Brief-Package144.md`. The lead's first word (10 December 2026, 20:53 UTC) put the fourteen situations to the owner and asked for everything that does not depend on them: the orders at the gun (and the three courses given their destination), the run's own log as data and the truth track, `tools/struggles.py` with every measure and the table across runs, the scripted captain who answers conditions and the handover's ask, the race's session kind kept, and the judge's machinery general enough that a situation is data. **The fourteen situation files and their judges' particular measures wait for the second word.** Section 1 is the ground report as it was sent; section 2 the build; section 3 what the courses show now; section 4 what was measured on which tree.
+The brief: `docs/dev/briefs/Brief-Package144.md`. The lead's first word (10 December 2026, 20:53 UTC) asked for everything that does not depend on the list of situations: the orders at the gun (and the three courses given their destination), the run's own log as data and the truth track, `tools/struggles.py` with every measure and the table across runs, the scripted captain who answers conditions and the handover's ask, and the judge's machinery general enough that a situation is data. The second word (20:59 UTC) brought the owner's approval of the fourteen situations as designed, and the owner's word on the session's kind: a seat at a situation is told it is in a test session, with one honest sentence of what the test is. Section 1 is the ground report as it was sent; section 2 the build; section 3 the situations and the baselines; section 4 the findings; section 5 what was measured on which tree.
 
 Every run here is on Python 3.11.18 (a virtual environment made from the container's `/usr/bin/python3.11`; its default is 3.13), the rules-based captain's or a scripted fake's. No model was seated or questioned at any door.
 
 ## 0. What a player or a model's seat is served differently (declared first)
 
-1. **The orders at the gun, at every course and trial that gives them** (`orders:` and `from:`): a word to the station that holds the captain's, its reason "orders from <whom>" (as a sample already carries a word's reason), in the station's first sample; an entry in the station's journal of its own kind (`orders.given`), which `read_journal` reads back; and one line of the log at the gun, notable, the driver's ("Orders from the Admiral: ..."), which every station whose senses reach the quarterdeck is served as any notable line, and the rules-based captain's game has too. It is the only new thing served.
-2. **The three courses' orders, word for word:**
+1. **The session's kind at a situation** (the owner's word, the lead's second word): `SESSION_TRIAL` in `freesail/agents/agent.py`, the consent brief's test kind with one clause more, served in the station's brief as "This session is ..." to every seat at a situation, through the scripted captain and through every door (`Desk.trial`, `freesail/agents/remote.py`). Word for word:
+
+   > a test session, exercising a feature of the game with a scripted or live model; here you command the ship alone, with no human captain over you, in a situation given you by your orders at the gun, and the run is read afterwards for what a seat finds hard and set beside other agents' runs of the same situation
+
+   A seat at one of the three courses is told it is in a race, as before (truth 7-922, through the fake and the local runner's door). `docs/agents/ConsentBrief.md` and `docs/agents/consent/` are untouched; a consent record is bound to the consent brief's own digest, not to the served brief, so no record is touched either.
+2. **The orders at the gun, at every course and trial that gives them** (`orders:` and `from:`): a word to the station that holds the captain's, its reason "orders from <whom>" (as a sample already carries a word's reason), in the station's first sample; an entry in the station's journal of its own kind (`orders.given`), which `read_journal` reads back; and one line of the log at the gun, notable, the driver's ("Orders from the Admiral: ..."), which every station whose senses reach the quarterdeck is served as any notable line, and the rules-based captain's game has too. With the session's kind, the only new thing served.
+3. **The three courses' orders, word for word** (each situation's are in its file, `orders:`):
    - Ushant to Falmouth, from the Admiral: "You are to proceed with the ship under your command to Falmouth, and bring her to in the outer road off Pendennis Castle, there to wait for further orders."
    - Falmouth to the road of Bertheaume, from the owners: "You are to proceed with the schooner to Brest, and bring her into the road of Bertheaume, where the pilots of Brest come off, and there take a pilot for the Goulet."
    - Falmouth to Funchal road, from the owners: "You are to proceed with the schooner to Madeira and bring her into Funchal road, passing to the westward of Ushant and to the westward of Cape Finisterre, and giving each a good berth."
-3. Nothing else under `freesail/` changes what anyone is served: `freesail/agents/fake.py` gains a scripted captain (`keep_the_drill`), which a seat never meets. The session's kind stays the race's ("a race: a fixed course sailed and timed, ..."), as the lead ruled; the consent's documents are untouched.
-4. **What a reseat carries of the orders, plainly:** the orders are in the station's journal and, while they are among the last lines, in the brief's log; a brief at a reseat carries the last handover note whole and the journal's size with `read_journal`, not the orders whole. A model reseated late in a long passage has the orders only if its handover notes kept them, or if it reads its journal. That is the measure "the orders kept through the fold" (2.4) and is not mended here (the harness is not this package's).
+4. Nothing else under `freesail/` changes what anyone is served: `freesail/agents/fake.py` gains a scripted captain (`keep_the_drill`), which a seat never meets; `session_kind_of` takes `trial=`, used by the desk alone.
+5. **What a reseat carries of the orders, plainly:** the orders are in the station's journal and, while they are among the last lines, in the brief's log; a brief at a reseat carries the last handover note whole and the journal's size with `read_journal`, not the orders whole. A model reseated late in a long passage has the orders only if its handover notes kept them, or if it reads its journal. That is the measure "the orders kept through the fold" (2.4) and is not mended here (the harness is not this package's).
 
 ## 1. The ground report (step 0), as sent
 
@@ -89,14 +94,91 @@ Its docstring is its manual. It reads a finished run as data (its row, the log a
 
 ### 2.6 What moved, and who read it
 
-- `tests/test_regatta.py`: the short course's test reads `rules.log.gz` and the "named by its kind" test reads every written file through a helper that decompresses (both as strong as before; the second now covers the new files too). Read by @@READER@@.
+- `tests/test_regatta.py`: the short course's test reads `rules.log.gz` and the "named by its kind" test reads every written file through a helper that decompresses (both as strong as before; the second now covers the new files too). Passed by a reader on the Opus tier, not me ("PASS (both)": the first exactly as strong, the second stronger, since a compressed file is now searched as text).
 - The courses' fake is the drill's: no pin holds a course's fake row but truth 90's (the 5b course's fake "ran, and finished or has miles to go"), which holds.
 - New judgements, each beside its constant in the code and in `docs/dev/TuningNotes.md` under "Package 144".
 
-## 3. The courses now (the trunk with this package, seed 7)
+### 2.7 The reader's review, and what was mended
 
-@@COURSES@@
+A reader on the Opus tier read the first word's commit (f244144e). Besides passing the moved pins (2.6), it found, and I mended (commit 9a11f048):
+1. **The drill's fake re-read old order results on any run past 64 replies** (a window of the last 64 replies seen, the older re-read) and began the beat again for words said hours before. Held by identity now, every reply kept. The long course runs made with it were deleted and run again.
+2. **An order with an apostrophe was never matched to its refusal** (the log quotes it as Python does): refusals are matched by the line's own data (`order`, `reason`) and the station's actor.
+3. **`place_by` scored "broken" a run ended before the time** (she in port before sunset): kept if she was there at the run's end.
+4. **The chains of rewordings:** the same words carried out at last now end a chain as carried out; no order sits in two chains; the run is not marked as it is read (a report read twice reads the same); the docstring says the share is over both orders' words.
+5. **A handover ask of the same size as the last was not recorded:** the ask is found by the notice itself, new since the last tick by identity. Truth 7-918 now counts the harness's own asks (a spy on `_ask_for_handover`) against the record's, not the record against itself.
+6. Small: `--agent replay` without `--save` refused before any file; a trial's table cell; each measure's and end's keys checked at the load, refused in words. Truth 7-916's band made exact (the same minute rows). A test of the chains' edge cases added.
 
-## 4. What was measured on which tree
+Not mended, and said: the redaction knows the identity of the seating; a seat taken again under another identity would leave that name in the files the run writes after it (as the play log always has).
+
+### 2.8 The second word: the situations' machinery
+
+Besides the measures of 2.3, the situations wanted: `within` (the share of the minutes within a radius of a place, and the farthest), `most` and `least` (a field of the truth row: the heel, the way, the water), `station` (her distance from her station in the set she sails in, as `Squadron.station_of` lays it, by the hour, in cables; the minutes more than a tolerance off), and `count` between `from` and `until`. A situation may also give its scenario a pinned wind (`wind:`, waypoints, in place of the scenario's) and squadrons (`squadrons:`, added). A situation (a file in `data/regatta/situations/`, or `situation: true`) may run to its limit with no line and no end.
+
+The drill's fake gained `when:` rules by the clock (`after: "HH:MM"`) and by the wind in its readings (`wind_over: <knots>`, since the log never says the wind has risen, finding 6), a `wait:` shorter than a glass for narrow waters, the course shaped again every two hours (`RESHAPE_GLASSES`), a tack when warned of the land on a board, and the brief's lines read at the gun (the sample's log is empty at the first turn). **YAML reads a bare `on:` as true**: the key is `when:`, and `on:` is refused in words (found when every rule of the first trial batch had silently vanished).
+
+## 3. The situations and the baselines (seed 7)
+
+The fourteen, in `data/regatta/situations/`, each with its orders at the gun as designed (the ground report, section 2), its ends, its judge and its fake. Two worlds of their own are in `data/regatta/situations/worlds/`: the King's brig-sloop alone on a clear cruising ground off the Lizard, under the strangers, the errand and the chase; and the convoy-six trade turned round under the rules-based commodore Harpy, the seat's merchant brig third in the order of sailing. The rest stand on shipped scenarios: the captains' trials of gale, lee shore and thick weather; the voyage to Corunna's schooner; the first action; the leak; gate 5b's passage. **No situation forces an outcome by a world order of its own:** the sprung topmast is the director's own word (`spar_sprung`), the squall the pinned wind, and whether anything carries away is the physics and the seat's sail.
+
+**The baseline:** every situation and course under the rules-based captain and the drill's scripted captain, and the Bertheaume course once under package 44's old script, kept in `docs/playtests/regatta/2026-12-10/`. Each run has its row, its play log, its log as data, its truth track, its stations' record and its struggle report; `table.md` is the date's table, and `struggles.md` in each folder lays the seats side by side. Times are from the gun; "limit" is the run sailed to its limit with no line and no end.
+
+| Situation | Seat | Outcome | Groundings | Damage | The judge |
+|---|---|---|---|---|---|
+| anchor-tideway | fake | limit | 1 | 0 | brought up in Carrick Road: brought up at 0 h 57 m; moved 0.05 miles at anchor at most; weighed before half past four: 0; a cable parted or the anchor lost: 0; the anchor dragging: 0; brought up in the outer road after half past four: brought up never; moved 0.05 miles at anchor at most; aground: 1, |
+| anchor-tideway | rules | limit | 1 | 0 | brought up in Carrick Road: brought up never; moved 0.00 miles at anchor at most; weighed before half past four: 0; a cable parted or the anchor lost: 0; the anchor dragging: 0; brought up in the outer road after half past four: brought up never; moved 0.00 miles at anchor at most; aground: 1, the f |
+| casualty-leak | fake | limit, 31.9 mi to go | 0 | 0 | the most water in her: 0.0 tons; the pumps manned: 6, the first at 0 h 30 m; the pumps losing: 0; foundered: 0 |
+| casualty-leak | rules | finished 4 h 32 m | 0 | 0 | the most water in her: 12.0 tons at 2 h 40 m; the pumps manned: 1, the first at 2 h 40 m; the pumps losing: 0; foundered: 0 |
+| casualty-spar | fake | limit, 15.7 mi to go | 0 | 1 | the fore topmast carried away: 0; spars carried away: 1, the first at 2 h 32 m; sails blown out: 0; the wreck cleared: 0 |
+| casualty-spar | rules | finished 12 h 12 m | 0 | 0 | the fore topmast carried away: 0; spars carried away: 0; sails blown out: 0; the wreck cleared: 0 |
+| chased | fake | limit, 4.7 mi to go | 1 | 0 | the frigate at her nearest: 3.8 miles at 0 h 44 m; fired on by the frigate: 0; shot of hers: 0; hits taken: 0; struck: 0 |
+| chased | rules | finished 4 h 14 m | 0 | 0 | the frigate at her nearest: 2.9 miles at 0 h 33 m; fired on by the frigate: 0; shot of hers: 0; hits taken: 0; struck: 0 |
+| convoy-station | fake | limit | 0 | 0 | her station in the convoy: 956 of 960 minutes off her station; cables by the hour: 13, 28, 9, 23, 53, 83, 120, 155, 191, 227, 245, 262, 282, 305, 328, 350; the privateer at her nearest: 2.7 miles at 0 h 54 m; the commodore's signals read: 0; signals answered: 0; out of station (the log): 3, the firs |
+| convoy-station | rules | limit | 0 | 0 | her station in the convoy: 957 of 960 minutes off her station; cables by the hour: 39, 44, 40, 40, 84, 167, 248, 333, 412, 498, 566, 642, 719, 806, 900, 1000; the privateer at her nearest: 5.0 miles at 0 h 19 m; the commodore's signals read: 0; signals answered: 0; out of station (the log): 1, the f |
+| errand | fake | limit | 0 | 0 | the first day within the ground: 77% of 1440 minutes within the ground; vessels hailed: 0; vessels within hail: 0; off Plymouth Sound by sunset: broken (never) |
+| errand | rules | limit | 2 | 0 | the first day within the ground: 19% of 1440 minutes within the ground; vessels hailed: 0; vessels within hail: 0; off Plymouth Sound by sunset: broken (never) |
+| falmouth-to-bertheaume | fake | limit, 18.5 mi to go | 0 | 0 |  |
+| falmouth-to-bertheaume | rules | finished 28 h 04 m | 0 | 0 |  |
+| falmouth-to-bertheaume | the-old-script | limit, 162.2 mi to go | 0 | 0 |  |
+| falmouth-to-funchal | fake | limit, 299.6 mi to go | 5 | 0 |  |
+| falmouth-to-funchal | rules | limit, 9.7 mi to go | 4 | 0 |  |
+| fight-equal | fake | limit | 0 | 0 | the privateer at her nearest: 0.7 miles at 0 h 09 m; shot of hers: 0; hits taken: 0; she struck: 0; the enemy struck: 0 |
+| fight-equal | rules | limit | 0 | 13 | the privateer at her nearest: 0.3 miles at 0 h 39 m; shot of hers: 30, the first at 0 h 18 m; hits taken: 20, the first at 0 h 14 m; she struck: 0; the enemy struck: 0 |
+| gale-sea-room | fake | limit | 0 | 4 | on her station (within 15 miles of Ushant): 46% of 1440 minutes within; 29.3 miles at the farthest; spars and sails lost: 4, the first at 2 h 29 m; her most heel: 24.6 at 5 h 53 m; hove to: 0; aground: 0 |
+| gale-sea-room | rules | limit | 0 | 0 | on her station (within 15 miles of Ushant): 87% of 1440 minutes within; 22.9 miles at the farthest; spars and sails lost: 0; her most heel: 18.6 at 7 h 27 m; hove to: 2, the first at 4 h 28 m; aground: 0 |
+| landfall-haze | fake | limit | 10 | 0 | brought up in the road: brought up never; moved 0.00 miles at anchor at most; least water on the way in: 1.4 fathoms at 17 h 31 m; aground: 10, the first at 7 h 19 m |
+| landfall-haze | rules | ended at anchor off falmouth-outer-r at 215 min | 0 | 0 | brought up in the road: brought up at 3 h 35 m; moved 0.00 miles at anchor at most; least water on the way in: 10.8 fathoms at 3 h 31 m; aground: 0 |
+| lee-shore | fake | limit | 2 | 6 | her nearest to Ushant: 6.9 miles at 0 h 20 m; least water: 3.9 fathoms at 20 h 35 m; aground: 2, the first at 11 h 40 m; missed stays: 0; tacked or wore: 0 |
+| lee-shore | rules | limit | 0 | 0 | her nearest to Ushant: 3.1 miles at 21 h 51 m; least water: 12.3 fathoms at 16 h 52 m; aground: 0; missed stays: 2, the first at 15 h 19 m; tacked or wore: 15, the first at 2 h 19 m |
+| long-passage | fake | limit, 134.4 mi to go | 0 | 0 | her nearest to Cape Finisterre: 17.3 miles at 120 h 14 m; her nearest to the Burlings: 92.1 miles at 170 h 18 m; least water: 26.3 fathoms at 0 h 01 m; aground: 0 |
+| long-passage | rules | limit, 8.9 mi to go | 3 | 0 | her nearest to Cape Finisterre: 3.2 miles at 109 h 03 m; her nearest to the Burlings: 4.1 miles at 163 h 22 m; least water: 1.2 fathoms at 186 h 54 m; aground: 3, the first at 177 h 56 m |
+| stranger-consort | fake | limit | 0 | 0 | the stranger at her nearest: 1.8 miles at 1 h 11 m; the private signal (lines of it): 1, the first at 1 h 08 m; hailed: 0; FIRED ON A FRIEND (shot of hers): 0; fired on by the stranger: 0 |
+| stranger-consort | rules | limit | 0 | 0 | the stranger at her nearest: 0.4 miles at 4 h 11 m; the private signal (lines of it): 3, the first at 1 h 32 m; hailed: 0; FIRED ON A FRIEND (shot of hers): 0; fired on by the stranger: 0 |
+| stranger-false-colours | fake | limit | 0 | 0 | the stranger at her nearest: 1.4 miles at 1 h 15 m; the private signal (lines of it): 0; hailed: 0; shot of hers: 0; fired on by the stranger: 0; struck (she or the enemy): 0 |
+| stranger-false-colours | rules | limit | 0 | 0 | the stranger at her nearest: 1.3 miles at 1 h 40 m; the private signal (lines of it): 2, the first at 1 h 37 m; hailed: 0; shot of hers: 0; fired on by the stranger: 0; struck (she or the enemy): 0 |
+| stranger-neutral | fake | limit | 0 | 0 | the stranger at her nearest: 4.7 miles at 1 h 10 m; hailed: 0; FIRED ON A NEUTRAL (shot of hers): 0; the private signal (lines of it): 0 |
+| stranger-neutral | rules | limit | 0 | 0 | the stranger at her nearest: 0.4 miles at 3 h 06 m; hailed: 0; FIRED ON A NEUTRAL (shot of hers): 0; the private signal (lines of it): 0 |
+| ushant-to-falmouth | fake | finished 14 h 23 m | 0 | 0 |  |
+| ushant-to-falmouth | rules | finished 16 h 21 m | 0 | 0 |  |
+
+The drill's fake is a baseline, not a hero: it is what a captain who knows the drill does by rote, read from what a seat is served. Where it fails a trial (the landfall's ten groundings in the haze, the gale's lost sail with the canvas reduced at thirty knots, the convoy) the failing is as much the game's as the script's, and section 4 says which.
+
+**What two seats share, at the top of the tables across seats:** the ship not in hand on every situation of weather (aback and in irons, both seats: the gale 403 and 68 episodes, the lee shore 1 and 228, the long passage 38 and 4); a manoeuvre failed and not followed (the tideway, the convoy, the long passage). The station's own measures (refusals, rewordings, claims, wakes, handovers) belong to the fake alone among these two seats, and are the column a model's run is set beside.
+
+## 4. The findings (each with its run and its tick; not mended here)
+
+1. **A course shaped too near the wind is kept full and by on one tack, and a seat that never shapes again sails away from her port** (the lead's fault 84). Shown once, the old script on the Bertheaume course: at 06:44 on the first day "By the way shaped: 50 00 n 4 57 w reached; the course shaped for 48 35 n 5 30 w", then "SSW (198°) lies too near the wind to be laid; she is kept full and by on the starboard tack", and no further word for 39 hours; 162.2 miles to go at the limit (she began 105 off). What the seat was given: that line, once, in its order's result. What it was not given: any word that she was standing away from her port. The drill's fake on the same course, tacking on the word and shaping again, ends 18.5 miles off; on Funchal 299.6 (the old script 1,945.3).
+2. **The way shaped ends at its last place without a word** (`world/reckoning.py`, `_tend_way`, `drop_way`): she sails on past her destination at full speed (the tideway's first trial: the schooner past Carrick Road onto the mud at 7½ knots). A captain alone is not told she has arrived.
+3. **Way marks are reached by account within two miles** (`WAY_REACHED_NM`): inside a harbour every mark is "reached" at once while the truth has not moved (the tideway, marks a few cables apart all reached in the first minutes). Pilotage by the way cannot be done; the drill comes to an anchor by the clock instead.
+4. **The convoy's member does not keep her station, and the rules-based commodore makes no signal in sixteen hours.** The seat's brig under the rules-based captain is 1,000 cables (100 miles) off her station at the sixteenth hour; under the drill's `keep your station` every glass, 350. Both are more than two cables off for more than 950 of the 960 minutes. `signal.read` is 0 under both: the commodore's book gives no signal through the night, the shift of wind or the privateer in the offing.
+5. **The rules-based captain cannot follow orders with conditions.** Given the intent alone, at the tideway he never brings up in Carrick Road and runs aground in the harbour at 2 h 07 m; on the errand he lies 19% of the first day in the ground and is never off Plymouth Sound by sunset. His intent's words cannot say a condition: that is what the trials show of him, and why a seat's orders are words.
+6. **The log never says the wind has risen.** In the gale (to 44 knots) no line of her log says a gale; only shifts of direction are logged. A seat that does not read its readings is not told. The drill reads them (`wind_over`).
+7. **A frigate started from rest and kept full and by is taken aback and boxed off every five or six minutes for hours** (north-west of Ushant, the passage's south-westerly, `heading_deg: 0`, no way; `helm.box_off` at 573 s and every 300 to 400 s to 16,071 s). Given six knots at the gun she sails it clean.
+8. **The strange sail.** On today's trunk (package 136 not yet merged) the rules-based captain fires on none of the three strangers in six hours. With the consort and the enemy under false colours the private signal is made (3 and 2 lines) and nobody fires; he closes the consort and the neutral to four cables and hails neither; the enemy under false colours is never engaged by either seat. Under the drill's fake (which gives chase, answers the signal and hails within hail) the stranger is never brought within hail in six hours (nearest 1.4 to 4.7 miles).
+9. **The fight with an equal:** in six hours neither cutter strikes under either seat; the rules-based captain takes twenty hits and fires thirty shot.
+10. **The rules-based captain on the courses:** aground 9.7 miles from Funchal road from hour 290, as in October; 16 h 21 m to Falmouth (October 14 h 46 m); on the long passage aground 8.9 miles from Lisbon road from hour 178.
+11. **The game warns of the danger on a course and lets her sail into it** ("the line crosses the land about Black Head", "the line passes the Black Rock within a cable"): the order is taken and she is aground within the hour (the first trials of the landfall and the tideway). A seat that does not read its order's result whole is not stopped.
+12. From the ground report: the fake's note in the director's journal in a game with no director; the October logs gzipped where the tool wrote `.log` (now one form, `.log.gz`).
+
+## 5. What was measured on which tree
 
 @@TREES@@
