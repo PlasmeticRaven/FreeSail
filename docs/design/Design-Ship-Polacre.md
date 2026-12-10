@@ -1,5 +1,51 @@
 # Design: the polacre, a Mediterranean trader under lateens and a square pole main (package 90, third draft)
 
+**Revised 2026-12-05 on her step 1 and the owner's rulings of that day** (`Decisions-Package90-2026-11.md`
+Part F, "Decided by the owner while the gate was closed": P-1 to P-4, and P-0, which makes all four
+provisional; this revision by G-2, documents only: no ship file, generator, engine or test
+changed). Her step 1 is in two notes in `docs/design/ships-design/`: the measuring,
+`pages-polacre.md` (**PP**), and its list of changes, `design-changes-polacre-step1.md` (**DCP**).
+**No plan of her type was found** (PP §1.1): the Biblioteca Virtual de Defensa served only its
+maintenance page on 2026-12-05. So her shape is by rule, her masts and spars by Forfait's tables
+read on the page images, and her beak, sheer and stern by JUDGEMENT set to hold the owner's reading
+of Monleón's print.
+
+**Provisional (P-0).** The owner took each of P-1 to P-4 as recommended and added that they "can be
+provisional", the Spanish online library to be queried again for a full plan. Every figure below
+marked P-1 to P-4, and every figure by rule here, is provisional: a polacra plan found would
+replace the rule's and the judgement's figures where it gives them (principle 12; §17.2 item 8).
+Old beside new:
+- **Her draught by rule** (R): **3.42 m** at the middle to the keel's lower edge, was about 3.3
+  (JUDGEMENT). Chapman's pinks (1781, Table No. 1, pp. 202-203) and Steel's merchantman (1805,
+  pp. 235-236) agree within 1%. Her keel lies inclined to the load line by Chapman's drag,
+  **0.33 m deeper aft** (§2.1).
+- **Her deck at side about 0.42 m** above the water amidships, was 1.4 (**P-2**: "Low, about
+  0.4 m"), from her own puntal and the *Diana*'s keel-to-deck depth. Her waist's lee ports shut
+  near 8° of heel by estimate (§2.1, §6.2).
+- **Her displacement about 321 t**, was 329 t: Chapman's block set on the depth to the rabbet, not
+  on the draught to the keel's lower edge (§2.1, the cause).
+- **Her masts by Forfait** (§4.1):
+  - the fore **17.30 m** heel to head, raked **7.1°** forward (was 8°, JUDGEMENT), at +10.21 m;
+  - the main a pole of **31.58 m** heel to truck by the Levant's 4⅕ breadths (**P-1**: "Tall,
+    31.6 m"), at −1.10 m, raked 4° aft (JUDGEMENT);
+  - the mizen a pole of **17.69 m**, raked 6.3° aft, at −9.20 m. Its truck stands 15.5 m above the
+    water against the fore's head at 15.3 m: the owner's "about the same height" holds;
+  - the bowsprit **10.27 m** whole, about 6 m outboard (JUDGEMENT).
+- **Her yards by Forfait** (§4.2 to §4.4a):
+  - the fore lateen's **22.95 m** (**P-4**: "Forfait's 23.0 m"), was 19;
+  - the mizen lateen's **11.69 m**, was 9.5;
+  - the main's **12.09, 9.03 and 5.77 m**, were the generator's merchant rules;
+  - the mizen topsail's **6.02 m**.
+- **The lateens' change at the lead's rate** (§5.3): the fore **200 s and nine hands**, was 165 s
+  and eight; the mizen **102 s and five**, was 83 s and four. Her tack and wear, measured at the old
+  seconds, are measured again on her file.
+- **Her jibs on standing stays** from the fore masthead above the lateen's slings (**P-3**:
+  "Standing stays"). The yard's lower arm lies to leeward beside them and is changed abaft the
+  mast, so it never crosses them (§4.5).
+- **Her brass guns' weights read** (§6.1): Salas 1833, p. 98, with Ibáñez and Barela 1770, p. 132,
+  within 4%. An 18 and a 6 are not in the series and are JUDGEMENT.
+- **Her profile in metres for the builder**: a new §3.4. No section is renumbered.
+
 **Revised 2026-11-19 on Winfield's passages sent by the owner, and the owner's answers of that
 day.** The polacras' entries came (Winfield et al. 2023, pp. 1083-1086; set down in
 `VesselReferences-2026-11-Spanish.md` §12), with the owner's own reading of Monleón's print, and the
@@ -108,9 +154,11 @@ for the hull's lines §5.0's **S**, **S†**, **R**, **T**.
 **One sentence.** One module writes two files of one class: a Mediterranean trader on the Spanish
 navy's polacra *Angel de la Guarda* (25.08 m of eslora by 7.52 m; Winfield et al. 2023, pp.
 1083-1086; was about 200 tons by JUDGEMENT until Winfield's rows came), three pole masts with no
-tops, a great lateen on the fore raked forward, a course, topsail and topgallant on the pole main
+tops (by Forfait's tables since 2026-12-05, the main 31.6 m: provisional, P-0 and P-1), a great
+lateen on the fore raked forward, a course, topsail and topgallant on the pole main
 handed by lowering their yards, a lateen on the mizen with a small loose-footed topsail over it
-(the owner's "Carry it", 2026-11-19), three jibs on a bowsprit of one piece; the trader unarmed by default,
+(the owner's "Carry it", 2026-11-19), three jibs on standing stays (P-3) on a bowsprit of one
+piece; the trader unarmed by default,
 with an armed trader's fit, and on the same hull the polacre of war, the Spanish navy's, with the
 regency's cruiser as a role; built only after the plan's A5 (a yard's level read from its place on
 the mast and not from its spar's class), A6 (the pole mast's quick handing), A1a to A1c (the whole
@@ -127,9 +175,9 @@ head).
 | # | Proposal | Why, in short |
 |---|---|---|
 | 1 | One module `tools/ships/polacre.py`, `build(out_dir)` writing `data/ships/polacre.yaml` (the trader) and `data/ships/polacre-of-war.yaml` (the navy's and the regency's: one class in two roles, the file's name the lead's); the whole lateen's cut in a shared pure module `tools/ships/lateen.py` (the tartane's and the xebec's too) | the per-ship modules' rule (`Plan-ShipsWorkflow.md` §3); a company belongs to a file, not to a fit (the lead's ruling (5) of 2026-11-07; `Build-Ships.md` §5.0 principle 10), and her fits' companies are 16, 71 and 80; one cut for package 90's three lateen hulls |
-| 2 | **The rig is Monleón's** (the owner's plan): lateen fore on a pole foremast raked forward; square pole main with course, topsail and topgallant; lateen mizen on a pole; jibs on a long bowsprit of one piece. **Revised 2026-11-19** on the owner's own reading of the print: the main and the mizen raked aft, the mizen about the fore's height; **a small loose-footed square topsail over the lateen mizen, carried** ("Carry it"); the mizen lateen sheeted to a short boom over the transom; **three headsails** (was two, JUDGEMENT) on a **reasonably short** bowsprit (was "long") | the owner, 2026-11-06 and 2026-11-19 (VR-Sp §12); Falconer's "generally"; Steel's first and second polacre-settees (Pol §1); question 1 |
+| 2 | **The rig is Monleón's** (the owner's plan): lateen fore on a pole foremast raked forward; square pole main with course, topsail and topgallant; lateen mizen on a pole; jibs on a long bowsprit of one piece. **Revised 2026-11-19** on the owner's own reading of the print: the main and the mizen raked aft, the mizen about the fore's height; **a small loose-footed square topsail over the lateen mizen, carried** ("Carry it"); the mizen lateen sheeted to a short boom over the transom; **three headsails** (was two, JUDGEMENT) on a **reasonably short** bowsprit (was "long"). **2026-12-05:** the headsails on standing stays from the fore masthead (P-3); her masts and yards by Forfait (P-1, P-4); all provisional (P-0) | the owner, 2026-11-06 and 2026-11-19 (VR-Sp §12); Falconer's "generally"; Steel's first and second polacre-settees (Pol §1); question 1 |
 | 3 | **The hull a Mediterranean merchantman's of burthen, with a beak**, not the xebec's | Falconer 1780 XEBEC, PROW; Lescallier p. 370 "un Navire Marchand ordinaire"; Pol §5.1; question 2 |
-| 4 | **Her size from Winfield's Spanish rows when the owner sends them**; until then about 200 tons by the old measure, LWL about 25 m, beam about 7.3 m, draught about 3.3 m, all JUDGEMENT. **Settled 2026-11-19: *Angel de la Guarda*'s row**, 25.08 m eslora, 22.15 m keel, **7.52 m beam** (was 7.3), 3.34 m depth in hold; the waterline about 24.9 m (was 24.5) and the draught about 3.3 m by JUDGEMENT on them | Winfield et al. 2023, pp. 1083-1086 (VR-Sp §12); §2 |
+| 4 | **Her size from Winfield's Spanish rows when the owner sends them**; until then about 200 tons by the old measure, LWL about 25 m, beam about 7.3 m, draught about 3.3 m, all JUDGEMENT. **Settled 2026-11-19: *Angel de la Guarda*'s row**, 25.08 m eslora, 22.15 m keel, **7.52 m beam** (was 7.3), 3.34 m depth in hold; the waterline about 24.9 m (was 24.5) and the draught about 3.3 m by JUDGEMENT on them. **2026-12-05:** the draught **3.42 m by rule** (Chapman, Steel), the keel 0.33 m deeper aft; the deck about **0.42 m** (P-2); about **321 t**; provisional (P-0) | Winfield et al. 2023, pp. 1083-1086 (VR-Sp §12); §2; PP §3 |
 | 5 | **Pole masts filed as the smack files her one stick**: a `mast` with every yard on it and no topmast, topgallant or royal mast; no new key | the generator's precedent (`data/ships/smack.yaml` l. 129-166, read); Pol §2 |
 | 6 | **Engine step A5: a yard's level read from its order on its lower mast, not from its spar's class**, one predicate read at the twelve places that read it now | observed: a pole main's topsail is a course to the heave-to, the lie a-try, the take-in words and the trim (§5.1) |
 | 7 | **Engine step A6: the pole mast's quick handing**, "amener en paquet": the upper square sails of a pole mast lowered together onto the lower yard, quicker than clewing up each on its cap; furled from the yard below | Lescallier p. 371; Röding; Falconer; Steel p. 236; O'Scanlan p. 482 (Pol §2.3) |
@@ -177,7 +225,10 @@ head).
   are JUDGEMENT and her files are not written. **The rows came on 2026-11-19**: she is sized on
   *Angel de la Guarda* (§2.1), and **her files no longer wait on Winfield**. What the passages do
   not give (the brass guns' weights, the handling of her masts) is filled from other research or
-  judgement, by the owner's word.
+  judgement, by the owner's word. **2026-12-05: her step 1 done** (PP): no plan of her type found;
+  her hull by rule, her spars by Forfait, her guns' weights read; the owner's P-1 to P-4 taken as
+  recommended and **provisional** (P-0) until the Biblioteca Virtual de Defensa is searched again
+  (§17.2 item 8). Her files wait on the engine steps above, not on her figures.
 - **Order within package 90** (the plan's §9.1, which keeps the lead's view): the tartane first,
   the smallest and the reference vessel, after A1a to A6; the polacre second, after the tartane's
   file; the xebec third, going ahead of her if her Winfield rows have not come when A6 lands.
@@ -213,7 +264,11 @@ head).
 
 In the sources' units, converted once: Winfield's metres for a Spanish row (never the pies as
 English feet; the Spanish note's head); Forfait's pieds du roi (0.3248 m) for the rules' examples;
-James's English pounds of shot as given. Each figure carries its rung in its note.
+James's English pounds of shot as given. Each figure carries its rung in its note. **Since
+2026-12-05** (PP's head): Chapman's rules in Swedish feet (0.2969 m), applied in Swedish feet only,
+since they are not homogeneous (the breadth goes as the length to the four-fifths); Forfait's
+rakes in lignes a pied (a slope over 144 lignes); the guns' weights in quintales of 100 libras,
+the libra 0.4608 kg (VR-Sp §7).
 
 ---
 
@@ -236,14 +291,18 @@ third being unknown as beam or depth (the owner: "Quite honestly, I do not know.
 | Tons burthen | about 200 (170 to 220), JUDGEMENT → **about 218** by the old English measure on her figures (computed: 82.3 ft less three-fifths of 24.7 ft, by 24.7, by 12.3, over 94), within the old band; Winfield gives her no tons | C, computed | the old measure as the first draft's row applied it (the keel for tonnage the length less three-fifths of the breadth, as *Minorca*'s figures show: Pol §5.1); the generator's helpers want an English burthen, as the *Diana*'s design has it (Dia-D §2) |
 | `length_waterline_m` | about 24.5, JUDGEMENT → **about 24.9, JUDGEMENT** | C | her eslora is on her lowest deck over its overhangs, so her waterline is a little shorter: on the *Diana*'s plan the drawn waterline falls 0.4 per cent short of her eslora (34.40 against 34.55 m: Dia-D §2), taken here; set on her drawn profile at the build |
 | `beam_m` | about 7.3, JUDGEMENT → **7.52** | B | her manga (whether over the plank is not said: VR-Sp §7) |
-| `draught_m` | about 3.3 | C | a laden trader of her size (the bilander's 3.51 m at 130 tons, read there, is a deep-laden British coaster's, from Lloyd's: JUDGEMENT on carrying less to her). **Unchanged, now checked** against her puntal of 3.34 m: a laden coaster's draught near her depth in hold (JUDGEMENT); Winfield gives no draught |
-| Displacement | LWL × B × T × Cb 0.52 × 1025 | C | the brig file's method; Cb a merchant's, JUDGEMENT. About 315 t on the old figures → **about 329 t** on the new (computed) |
-| `deck_height_m` | about 1.4 | C | the brig's method; unchanged |
+| `draught_m` | about 3.3 → **3.42 m** at the middle of her waterline to the keel's lower edge; **the keel inclined**, 0.33 m deeper aft over her length (0.76°): −3.59 m at the post, −3.25 m at the waterline's fore end | R (was C); provisional (P-0) | Chapman 1781, Table No. 1 (pp. 202-203), the pinks: 3.44 m at the main frame (3.09 m to the rabbet and a keel of 0.35 m), drag 0.33 m; Steel 1805, p. 236: the load line at five-eighths of the top-timber line, 3.41 m; their mean, ±0.05 m (PP §3.1, §3.2). Both are draughts at the main frame, not aft, so the tartane's fault (an after draught taken as level) does not arise. Was: a laden trader of her size, near her depth in hold (JUDGEMENT). **Plainly:** the drag is Chapman's rule for a pink of her length, not drawn. It is filed with the keel inclined (JUDGEMENT, as the *Diana*'s drawn line is hers), or level at 3.42 m if the lead wants an even keel (§17.2 item 9) |
+| Displacement | LWL × B × T × Cb 0.52 × 1025, about 329 t → **about 321 t**: Chapman's pinks' block 0.52 on her length, beam and depth to the rabbet (h, 3.09 m), 312 t, and about 3% for the keel, stem and post (JUDGEMENT) | R, with one JUDGEMENT; provisional (P-0) | PP §3.3. **The cause, mended:** the old formula set the block on the draught to the keel's lower edge, counting the keel's depth as hull; run on the new 3.42 m it would give 341 t. Chapman's block is on h. Looked for in the other designs: the xebec's is reckoned to her keel's upper line (Xeb-D §2.1), already right. DCP kept 329 t (−2.5%, inside §5.0 principle 8's 15%); it is moved here so that the figure and its method agree |
+| `deck_height_m` | about 1.4 → **about 0.42 m** at side amidships (band 0.27 to 0.54 m) | computed; JUDGEMENT on the calibration; **P-2**, provisional | her puntal 3.34 m, plus the *Diana*'s keel-to-deck offset of 0.50 m (PB-021, measured: `pages-diana.md` §4.2, §5.2), less the draught (PP §3.4). The owner: "Low, about 0.4 m (Recommended)". A laden trader's low waist under a high bulwark, as Chapman draws the tartane's (0.54 m). **The cause, mended:** 1.4 m was the brig's method, another hull's, and wanted a hold 0.98 m deeper than her puntal. Looked for elsewhere: the xebec's "about 1.2, measured at step 1" was the same cause, now *Liebre*'s measured 0.64 m (Xeb-D §2.1); the tartane's, the *Diana*'s and the *Concepción*'s are measured |
+| Form (the builder's targets, `rule`) | — → the greatest section **1.93 m forward of the middle**; **Cw 0.80, Cm 0.77, Cb 0.52** | R; provisional (P-0) | Chapman's pinks' Table No. 3 (pp. 206-207), interpolated at her length (PP §3.1, §3.3) |
+| KM (a check, never filed) | — → about **4.33 m** above the keel's underside (KB 1.11 m under the water, BM about 2.00 m on her beam), M 0.89 m above the water | computed | PP §3.1, §3.3; Chapman's loaded GM 1.06 m at his breadth |
 
 **Plainly:** until 2026-11-19 no figure above was sourced. Her size now is *Angel de la Guarda*'s, a
 Spanish navy polacra of 1818 inside the game's years, and her company of 71 (§7.2) is that ship's
 own as well as the *San Josef*'s. Her waterline and draught stay JUDGEMENT on her row, measured on
-her drawn hull at the build (`Build-Ships.md` §5.0 principle 8).
+her drawn hull at the build (`Build-Ships.md` §5.0 principle 8). **2026-12-05:** her draught is now
+by rule and her deck computed (above); her waterline stays 24.9 m, JUDGEMENT (±0.3 m): on a deck
+about 0.4 m above the water the eslora's overhangs are a few centimetres each (PP §3.2).
 
 ### 2.2 Her datum
 
@@ -258,10 +317,16 @@ The upper deck, as the merchant brig's (D18 (a) of package 75).
 - **S** (her own lines): none found (Pol §5.1, §11).
 - **S†** (a period plan of her type, scaled): none found. The Spanish navy's plans in the
   Biblioteca Virtual de Defensa (a CC BY 4.0 source, as the *Diana*'s) were searched on their first
-  page only (Pol §0); a polacra plan there would be S† or S at once.
+  page only (Pol §0); a polacra plan there would be S† or S at once. **2026-12-05: none found** at
+  her step 1 (PP §1.1). The library served only its maintenance page. Europeana, the Sjöhistoriska
+  museet's Chapman plates, Royal Museums Greenwich, PARES, Commons and the Internet Archive gave no
+  plan of her type. To search again (P-0; §17.2 item 8).
 - **R** (a period rule on her particulars): Chapman's merchant-ship rules for the greatest breadth
   and the heights of breadth (Chapman 1781, the tree's OCR; `Build-Ships.md` §5.0 principle 3's
-  example), and Steel 1805's heights of breadth, applied to her particulars.
+  example), and Steel 1805's heights of breadth, applied to her particulars. **2026-12-05: read and
+  applied** (PP §2.1, §2.2, §3): Chapman 1781, Table No. 1 (pp. 202-203), the pinks (JUDGEMENT on
+  the kind: between the frigate-built merchantman and the pure carrier), and the pinks' Table No. 3
+  (pp. 206-207); Steel 1805, pp. 235-236.
 - **T**: the design's default rule (§5.3 there), with her type's stated differences: **a beak**
   (Falconer PROW: the "pointed cut-water of a polacre, xebeck, or galley", with a grating
   platform), JUDGEMENT on its length; **a merchantman's fuller floor** than the xebec's (Falconer
@@ -273,13 +338,20 @@ The upper deck, as the merchant brig's (D18 (a) of package 75).
   **a lively sheer** (was low), with a clear step in the rail at a raised quarterdeck; no ports on
   the trader's side as the print shows her (the lead's ruling of one hull pierced for every fit
   stands, the trader's ports shut and empty: §6.2). The description is a check for the eye, never a
-  source of points: the sheer's figures stay JUDGEMENT, set so that it holds.
+  source of points: the sheer's figures stay JUDGEMENT, set so that it holds. **2026-12-05: set**
+  (§3.4; PP §4.1), each JUDGEMENT: the rail rising 1.80 m forward over 12.75 m, between the
+  *Diana*'s measured sheer and the tartane's; a step of 0.75 m at x −4.0; a square stern; the beak
+  4.2 m beyond the stem head, by Forfait's merchant tartane's éperon (0.167 L).
 
 ### 3.2 What the drawing must show her to be
 
 Distinct from the merchant brig (her nearest hull in size) by the beak, the three masts and the
-forward rake of the fore; distinct from the xebec (package 90's next hull) by her fuller floor, a
-higher side and no overhanging stern platform (Falconer XEBEC). Her marks: `stand-in` nowhere,
+forward rake of the fore; distinct from the xebec (package 90's next hull) by her fuller floor (Cb
+0.52 against the xebec's 0.42 to 0.45), her shorter hull for her breadth (3.3 beams against 4.0),
+her stepped sheer and square stern, and no overhanging stern platform (Falconer XEBEC).
+**Corrected 2026-12-05:** "a higher side" is dropped. On their step 1 figures her rail stands
+2.05 m above the water amidships and the xebec's about 2.2 m; her deck 0.42 m and the xebec's
+0.64 m (Xeb-D §2.1, §3.4). Her side is no higher than the xebec's; only her raised quarterdeck is. Her marks: `stand-in` nowhere,
 `rule` for the breadths, `judged` for the beak, the stern and the sheer, each note naming the
 source to read.
 
@@ -287,6 +359,44 @@ source to read.
 
 None sourced; recorded in words only where the owner's description or a vetted picture gives it
 (principle 9).
+
+### 3.4 Her profile in metres, for the builder (added 2026-12-05; provisional, P-0)
+
+**The frame** (`Build-Ships.md` §5.1): x in metres forward of the middle of her load waterline
+(24.9 m, JUDGEMENT), z above the load line, square to it. The rules' middle is taken as the
+waterline's within ±0.1 m (JUDGEMENT). The keel's lower edge falls aft by the drag. Every point is
+PP §4.1's, marked as there: `rule` (computed on Chapman and Steel), `judged` (set to hold the owner's
+reading of Monleón's print, the *Diana*'s and the tartane's measured sheers as its bounds). Each
+x ±0.1 m, each judged z ±0.2 m. They are a builder's starting line, faired by
+`freesail/ship/form.py` and the owner's eye.
+
+```
+keel_m (the keel's lower edge, inclined by Chapman's drag; rule; the forefoot's start judged):
+  [-11.95, -3.58], [0, -3.42], [9.5, -3.29]
+the main breadth (the lower height of breadth; rule amidships, judged at the ends):
+  [1.93, 0.10] hb 3.76 (Steel's "a few inches" taken as 4 in); lifted to about 1.2 at x +11
+  (the hawse holes, under the deck forward) and 1.7 at x -12 (a little above the wing transom)
+decks_m.upper (the deck at side; 0.42 computed, the rest judged):
+  [-4.0, 0.50], [0, 0.42], [6, 0.70], [12.4, 1.80];
+  the raised quarterdeck from x -4.0 aft, 0.75 m above the main deck: [-4.0, 1.25], [-12.6, 1.60]
+rail_m (the bulwark's top; 2.05 rule (Steel), the rest judged):
+  [-12.93, 3.45] (the taffrail), [-8, 3.15], [-4.05, 2.95] (the step's top), [-3.95, 2.20]
+  (its foot), [-1.0, 2.05] (lowest), [0, 2.05], [4, 2.20], [8, 2.70], [11, 3.30],
+  [12.75, 3.85] (the stem head)
+head_m (the beak; judged): from the stem at the water [12.45, 0.0], [13.4, 1.0], [14.9, 1.9],
+  its point [16.95, 2.50]: 4.2 m beyond the stem head (Forfait's merchant tartane's éperon,
+  0.167 L; Forfait's xebec éperon 0.187 L, *Liebre*'s beak 0.170 L)
+stem_m (judged, near upright behind the beak):
+  [9.5, -3.29] (the forefoot), [12.0, -1.5], [12.45, 0.0], [12.75, 3.85]
+the stern (square; judged): the post's after face raked 8°, [-11.95, -3.58] to [-12.45, 0.0];
+  knuckle_z_m 1.60; the transom to the taffrail [-12.93, 3.45]; transom_hb_m [2.00, 1.80]
+the greatest section: x +1.93 (rule)
+the waterline's half-breadths: none sourced; the default rule (Build-Ships §5.3) with
+  form.fullness set so that her drawn hull meets Cw 0.80, Cm 0.77, Cb 0.52 (rule, the targets)
+the masts' heels: on the keelson about 2.0 m under the water at the middle, following the drag
+  (judged: the merchant brig's step, Fincham p. 88, scaled; PP §4.2)
+form.head: beak; form.stern: square
+```
 
 ---
 
@@ -296,13 +406,19 @@ None sourced; recorded in words only where the owner's description or a vetted p
 
 | Spar | Filed as | Figures (JUDGEMENT unless said) | Source |
 |---|---|---|---|
-| `fore.mast` | `mast`, one stick, **raked forward** (`rake_deg` about −8) | shorter than the main (about 0.75 of its height above the deck), short and thick as a lateen mast is | Monleón (the lead's words); Lescallier p. 376 ("gros & courts"); Fincham p. 59; the rake JUDGEMENT, to check on the print |
-| `main.mast` | `mast`, one stick carrying the course, topsail and topgallant yards; **no topmast, topgallant or royal mast**; **raked aft** (2026-11-19, the owner's reading of the print; the angle JUDGEMENT, a few degrees) | the heel-to-head length by Forfait's rule: the eyes of the rigging at the heights a three-piece main of her size would give them (p. 132), shortened at the pole's head by Lescallier's advice (p. 372); checked against the Levant's rule of four and a fraction breadths (p. 133, the fraction to read) | Forfait pp. 131-133; Lescallier pp. 370-372 (Pol §2.5, §10); the owner's reading (VR-Sp §12) |
-| `mizzen.mast` | `mast`, one stick, a lateen mast, carrying the lateen yard and, above it, the small mizen topsail's yard (§4.4a); **raked aft** (2026-11-19; the angle JUDGEMENT, as the tartane's mizen's) | about 0.6 of the main's height (Fincham's xebec, read there) → **about the fore's height, 0.75 of the main's** (2026-11-19, JUDGEMENT set so that the owner's reading, "about the same height as the foremast", holds for the eye) | Pol §3.3; the owner's reading (VR-Sp §12) |
-| `bowsprit` | `bowsprit`, **one piece, no jib-boom**, long → **reasonably short** (the owner's reading, 2026-11-19) | about 0.6 of the main's length outboard (JUDGEMENT) → **about 0.45** (JUDGEMENT, set so that the owner's reading holds for the eye; it must still take three headsails' tacks: §4.5) | Lescallier p. 370 ("bout de beaupré aussi d'une seule pièce"); Steel p. 236; Monleón "a long bowsprit" (the lead's words), corrected by the owner's own reading: "reasonably short bowsprit" |
+| `fore.mast` | `mast`, one stick, **raked forward**: `rake_deg` about −8 (JUDGEMENT) → **−7.1** (18 lignes a pied; R) | shorter than the main (about 0.75 of its height above the deck), short and thick as a lateen mast is → **17.30 m heel to head** (2.300 B; R), its head 1.50 m (6/30 B), **0.48 m** thick at the deck (1/36); stepped at **x +10.21 m** (0.407 L before the middle; R); its head about 15.3 m above the water (computed) | Forfait 1788, Table IV, its third column (a xebec hull with only the fore in lateen sail), p. 136, read on the page image: her own rig as Forfait tabulates it (PP §2.3, §5.1); Monleón (the lead's words); Lescallier p. 376 ("gros & courts"); Fincham p. 59. Steel 1794's bark plate about 10° (measured roughly, for the eye) |
+| `main.mast` | `mast`, one stick carrying the course, topsail and topgallant yards; **no topmast, topgallant or royal mast**; **raked aft** (2026-11-19, the owner's reading of the print): a few degrees (JUDGEMENT) → **4°** (JUDGEMENT: Table IV column 3's figure is illegible on this copy, 0.4° to 7.5°; columns 1 and 2 give 6.3° for a lateen main; 4° is the merchant brig's, Fincham p. 88) | the heel-to-head length by Forfait's rule: the eyes of the rigging at the heights a three-piece main of her size would give them (p. 132), shortened at the pole's head by Lescallier's advice (p. 372); checked against the Levant's rule of four and a fraction breadths (p. 133, the fraction to read) → **31.58 m heel to truck** (R; **P-1**, "Tall, 31.6 m", provisional): the Levant's rule of **4⅕ breadths** (p. 133, the fraction read on the page image), checked at 31.27 m by the eye rule (p. 132) on Forfait's ships' Table 1 (p. 106), −1.0%; the eyes 15.39, 24.85 and 29.67 m from the heel; 0.51 to 0.53 m at the deck (1/60 to 1/62); at **x −1.10 m** (0.044 L abaft the middle; R, Table IV column 3); its truck about 29.5 m above the water (computed) | Forfait pp. 131-133, 136, Table 1 p. 106; Lescallier pp. 370-372 (Pol §2.5, §10; PP §2.3, §5.1); the owner's reading (VR-Sp §12). **Not taken** (P-1 (b)): Table IV column 3's own main as a pole, 26.07 m, its truck about 24.0 m, the topgallant cramped |
+| `mizzen.mast` | `mast`, one stick, a lateen mast, carrying the lateen yard and, above it, the small mizen topsail's yard (§4.4a); **raked aft** (2026-11-19; the angle JUDGEMENT, as the tartane's mizen's) → **6.3°** (16 lignes a pied; R, Table IV column 3) | about 0.6 of the main's height (Fincham's xebec, read there) → about the fore's height, 0.75 of the main's (2026-11-19, JUDGEMENT set so that the owner's reading, "about the same height as the foremast", holds for the eye) → **17.69 m heel to truck** (R, 2026-12-05): Table 1's mizen (1.575 B, 11.84 m, head 1/9) and its topmast (0.953 B, 7.17 m, pole ¼) as one stick by the eye rule; at **x −9.20 m** (0.367 L abaft; R); its truck about 15.5 m above the water against the fore's head at 15.3 m: **the owner's reading holds** | Forfait Table 1 p. 106 (length), Table IV column 3 (place, rake) (PP §5.1); Pol §3.3; the owner's reading (VR-Sp §12). Column 3's own mizen, 21.43 m as a pole, would stand 3.7 m above her fore: not taken |
+| `bowsprit` | `bowsprit`, **one piece, no jib-boom**, long → **reasonably short** (the owner's reading, 2026-11-19) | about 0.6 of the main's length outboard (JUDGEMENT) → about 0.45 (JUDGEMENT, set so that the owner's reading holds for the eye; it must still take three headsails' tacks: §4.5) → **10.27 m whole** (1.366 B; R, Forfait's Table 1, 2026-12-05), **about 6 m outboard** beyond the stem head (JUDGEMENT), over the 4.2-m beak. 0.45 of the new main would be 14 m outboard, not "reasonably short" | Lescallier p. 370 ("bout de beaupré aussi d'une seule pièce"); Steel p. 236; Forfait Table 1 p. 106 (PP §5.1); Monleón "a long bowsprit" (the lead's words), corrected by the owner's own reading: "reasonably short bowsprit" |
+
+**Their places, as fractions of her length from the middle** (R, Table IV column 3; PP §5.1): the
+fore +0.407, the main −0.044, the mizen −0.367. Their heels stand on the keelson about 2.0 m under
+the water at the middle, following the keel's drag (JUDGEMENT, §3.4).
 
 - **The diameters** (for the ratings' notes): the main at the deck 1/60 to 1/62 of its length, the
-  fore 1/68 (Forfait p. 133); the yards a twentieth (lower) and a fifteenth (upper) thinner than
+  fore 1/68 (Forfait p. 133). **2026-12-05: the fore 1/36** (Table IV's lateen trinquette, 23
+  pouces on 69 pieds; PP §5.1): her fore is a lateen mast, not the square pole fore that p. 133's
+  1/68 serves; the yards a twentieth (lower) and a fifteenth (upper) thinner than
   the three-piece rig's.
 - **The ratings.** A pole mast carries every load of its sails on one spar; its rating by the
   generator's rule from every sail on it (as the smack's mast note does). Lescallier's "excess of
@@ -317,7 +433,11 @@ None sourced; recorded in words only where the owner's description or a vetted p
   the type shows them; Steel's square POLACRES "the same sails as a ship" is the square-rigged
   polacre's).
 - Yards by the generator's merchant rules (Steel 1794's merchant tables, as the merchant brig's),
-  their diameters reduced by Forfait's twentieth and fifteenth.
+  their diameters reduced by Forfait's twentieth and fifteenth. **2026-12-05: 12.09, 9.03 and
+  5.77 m** (course, topsail and topgallant; R, with P-1, provisional): Forfait's Table 1, the 91-ft
+  ship, 0.482, 0.360 and 0.230 L (p. 106). They go with the Levant main, since p. 133 sets a pole
+  mast's yards by the proportions of the system its height comes from (PP §5.2). Under P-1 (b),
+  not taken: 13.59, 10.21 and 8.08 m (Table IV column 3).
 - **Footropes on the lower yard only** (Steel p. 236; Falconer says none: Pol §10); the topsail
   and topgallant are loosed and furled from the yard below, their yards lowered for it (Falconer;
   Steel). The engine has no footrope; this is words and times (A6).
@@ -330,7 +450,12 @@ None sourced; recorded in words only where the owner's description or a vetted p
   `tools/ships/lateen.py`.
 - Its yard slung at a third (Lescallier p. 379; Fincham p. 60), of two spliced pieces (p. 378; the
   file notes it), its length about 0.75 of the waterline (JUDGEMENT under Fincham's xebec, whose
-  fore lateen yard is 0.86 of the length: read there).
+  fore lateen yard is 0.86 of the length: read there) → **22.95 m** (0.915 L; R; **P-4**, "Forfait's
+  23.0 m", provisional), was 19 m: Table IV columns 1 and 3 (p. 136, read on the page image; PP
+  §5.2); slung at a third, 7.65 m before the slings. **A check for her builder** (computed,
+  JUDGEMENT on the angle; PP §5.2): slung near the fore's head, about 14.5 m above the water, and
+  peaked at 70°, its car stands about 7 m above the water over the beak (x about +15), held down by
+  the ourses to the weather bow (Lescallier p. 379).
 - Its lines: jeers (`halyard`); **two ourses**, the *ourse à proue* and *à poupe*, at its lower end
   to the weather side (filed as two `guy` lines, as the mizen course's bowlines are, Ext §3.4); a
   **brace** (*oste*) and a **vang** (*van*) at its upper lee end (sided pairs, `brace` and `vang`;
@@ -347,7 +472,9 @@ None sourced; recorded in words only where the owner's description or a vetted p
 
 ### 4.4 The mizen lateen (`mizzen.lateen` on `mizzen.lateen_yard`)
 
-- A whole lateen, smaller: its yard about half the fore lateen yard (JUDGEMENT). **Plainly:**
+- A whole lateen, smaller: its yard about half the fore lateen yard (JUDGEMENT) → **11.69 m**
+  (0.466 L; R; P-4, provisional), was 9.5 m: Table IV column 3 (PP §5.2), Table 1's mizen yard
+  11.19 m beside it. "About half" holds (0.51). **Plainly:**
   Fincham's 0.45 is the xebec's mizen yard against her main yard (read there); the polacre has no
   main lateen, so the fore's is taken as the measure.
 - Its lines as the fore's. In "plain sail", "all sail", "fore-and-aft sails", "lateens"; alias
@@ -366,7 +493,7 @@ card's "Does not build" until now.
 
 | Part | Id; class | Figures (JUDGEMENT unless said) | Source |
 |---|---|---|---|
-| The mizen topsail yard | `mizzen.topsail.yard`; `yard`, **`on: mizzen.mast`** (no topmast: a pole mizen) | hoisted on the mizen's head, above the lateen yard's sling; its length about the main topgallant yard's ("small") | the owner's reading; the length JUDGEMENT |
+| The mizen topsail yard | `mizzen.topsail.yard`; `yard`, **`on: mizzen.mast`** (no topmast: a pole mizen) | hoisted on the mizen's head, above the lateen yard's sling; its length about the main topgallant yard's ("small") → **6.02 m** (0.240 L, Forfait's *perroquet d'artimon*; R, 2026-12-05), the main topgallant's 5.77 m beside it: the reading holds | the owner's reading; Forfait Table 1 p. 106 (PP §5.2) |
 | **The mizen topsail** | `mizzen.topsail`; `square` | **loose-footed**: cut between its yard and the mizen's hounds, its sheets to the deck, **no yard below it** (as the tartane's topsail: Tar-D §4.1) | the owner's reading (VR-Sp §12); Steel's first polacre-settee (Pol §1) |
 
 - **Read as a topsail, by the tartane's road**: with no braced yard below it on its mast, A5's
@@ -392,7 +519,15 @@ card's "Does not build" until now.
   changed is not in any source read (§17, for the lead). **Revised 2026-11-19: three headsails**,
   by the owner's eye ("Three headsails"): a fore staysail, a jib and an outer jib (JUDGEMENT on
   their names and cut) on the bowsprit, now reasonably short (§4.1). The question of their stays
-  against the fore lateen's yard is the more pressing for it (§17.2 item 7).
+  against the fore lateen's yard is the more pressing for it (§17.2 item 7). **Settled 2026-12-05
+  (P-3, provisional): standing stays.** No source read shows how a polacre's headsails' stays clear
+  the fore lateen's yard (PP §6.1). Fincham's *balanza* (p. 287) and Steel 1794's bark plate draw a
+  headsail to the fore masthead; Lescallier p. 376 gives lateen masts no stays. The owner chose (a),
+  "Standing stays (Recommended)": stays from the fore masthead, above the lateen yard's slings, to
+  the bowsprit. The yard's lower arm lies to leeward of them on either tack, and its change passes
+  the car abaft the mast (the lead's ruling of 2026-11-18), so it never crosses them. A stay is a
+  part that can carry away. (b), the headsails set flying, is recorded. A player sees the stays
+  drawn; she sails the same either way.
 - **A main staysail** on the main stay, her lying-to staysail (JUDGEMENT: the heave-to's and lie
   a-try's staysail; none sourced).
 - **Storm canvas**: a storm fore staysail; small lateens for bad weather are the xebec's (Fincham
@@ -585,7 +720,9 @@ answer to question 3, for the lead):
    stays` and its kin, the verb first). The fore by the forecastlemen and the mizen by the
    afterguard, together (ruled, JUDGEMENT; Eng §2.4.4: the lugger's rate, 8.7 seconds a metre of
    yard, one able hand for 2½ m, at least four: **her fore's 19-m yard about 165 s and eight
-   hands, her mizen's 9½-m about 83 s and four**, the third draft's 140 and 70 s at 7½). On the
+   hands, her mizen's 9½-m about 83 s and four**, the third draft's 140 and 70 s at 7½; **since
+   2026-12-05, on Forfait's yards (P-4), the fore's 22.95 m 200 s and nine hands and the mizen's
+   11.69 m 102 s and five**, computed at the same rate, PP §5.2). On the
    settee's model with the yard **peaked, not lowered** (Bil §1.5's way (b)), by a new
    `LateenChange` beside `SetteeChange` (`scripts.py:394`), which carries each yard's party and
    seconds (ruled; Eng §2.3); the hands by the settee's road, `too_few: all hands` where her
@@ -607,7 +744,10 @@ answer to question 3, for the lead):
      at her own seconds by the ruled rate** (run again at 5b987acd; the third draft's 140 s gave
      306 m); 165 s and 275 m with both left, and 4 per cent off her speed on the bad hand after;
    - her wear: 464 s and 602 m today; 599 and 617 m changed at 90 and 120 s, **679 m at her own
-     seconds**.
+     seconds**;
+   - **2026-12-05:** these were run on the probe at the old seconds (165 and 83 s). At Forfait's
+     yards the change takes 200 and 102 s, so her tack and wear are measured again on her file, old
+     beside new (DCP).
 
    Her square main carries her through her tack, so her lateens' change costs her little. Leaving
    them pays on a board shorter than **about 34 minutes** (Eng §2.2a; the third draft's 25, at
@@ -741,7 +881,17 @@ sprit scaled to match (untested rigs)"). Lescallier's five points against six (p
 - **Brass**: the *San Josef*'s guns are all brass. The weight table is Adye's (package 81's item 4);
   brass guns' weights for these calibres are to be read before her file (§17, for the lead).
   **2026-11-19:** not in Winfield's passages; from other research (the period's Spanish artillery
-  treatises, for example) or JUDGEMENT, by the owner's word.
+  treatises, for example) or JUDGEMENT, by the owner's word. **2026-12-05: read** (PP §7). The
+  Spanish bronze series, 24, 16, 12, 8 and 4, at **6,435, 4,350, 3,600, 2,600 and 1,410 libras**
+  (2,965, 2,004, 1,659, 1,198 and 650 kg): the mean of the Seville castings to 1827 (Salas 1833,
+  p. 98), within 4% of the 1770 treatise's 66, 44, 35, 26 and 15 quintales (Ibáñez and Barela,
+  p. 132). The short 12, 8 and 4 at 2,100, 1,382 and 680 libras. The series is the land service's;
+  a navy vessel's bronze guns are taken as it (JUDGEMENT; no naval bronze table was found). **No
+  bronze 18 or 6 is in the series**: the *San Josef*'s 18s about 4,860 libras (2,240 kg) and a 6
+  about 2,030 (937 kg), each JUDGEMENT by the weight per pound of shot between its neighbours. James's
+  "18-pounders" may be Spanish 16s named in English (PP §7.2). *Angel de la Guarda*'s 12s and 8s
+  are the long pattern (JUDGEMENT). Each gun is filed at the nearest weight in Adye's tables, these
+  weights listed (package 81's item 4).
 
 ### 6.2 Package 81's checklist, item by item
 
@@ -753,7 +903,11 @@ sprit scaled to match (untested rigs)"). Lescallier's five points against six (p
    navy's chasers): JUDGEMENT, ruled by the lead as the lean (nudge 18; §17), since a trader pierced
    seven a side is a heavily pierced trader (James's *Bella Aurora* of ten guns and the privateer
    pierced twenty make it credible). The armed trader's six stand in the waist's ports; the navy's
-   ten broadside guns in five a side.
+   ten broadside guns in five a side. **2026-12-05, on her low deck (P-2):** a sill 0.40 m above the
+   deck (the brigs' 1 ft 4 in, JUDGEMENT) stands about 0.82 m above the water in the waist. With
+   about 3.7 m of half-breadth there, **her waist's lee ports shut near 8° of heel** (an estimate,
+   PP §3.4; the brig 17.1°, the schooners 10.2°). The owner took it with the low deck. Her raised
+   quarterdeck's ports stand 0.75 m higher. Measured when her ports are set.
 3. **`port_size_m.upper`**: [width, depth] one size for the deck: a 12-pounder's port (the navy's
    largest broadside gun), JUDGEMENT on its figures until a plan.
 4. **Every gun's** `kind`, `pounder`, `place`, `side` (but a pivot), `x_m`, `weight_cwt` (the
@@ -793,7 +947,9 @@ navy's fit; the corsair's as the privateer's book gives a privateer (JUDGEMENT).
   Their `watch:` in her people file (the master the larboard, the mate the starboard, as the three
   merchantmen's and the bilander's).
 - **Her watches** of seven and six (with their posts eight and seven) begin a watch's work on deck;
-  the lateen's change and the main topsail's reef want more and call all hands by the settee's road
+  the lateen's change (the fore's nine and the mizen's five since 2026-12-05, fourteen of her
+  sixteen together: §5.3 item 2) and the main topsail's reef want more and call all hands by the
+  settee's road
   (`too_few: all hands`), as a small coaster called for her great sail's work (package 75's ruling
   of 2026-11-10, the lead's judgement there).
 - **The wheel** (package 116): every ship has one in the engine; the relieving tackles want six
@@ -938,6 +1094,12 @@ lateen, and A6's key reaches it, as both do the tartane's topsail on her main.
   the main and the mizen raked aft; **the small mizen topsail loose-footed over the mizen lateen**,
   no yard below it, as the tartane's topsail is drawn (Tar-D §10); the mizen lateen's sheet to its short boom over the
   transom (§4.1, §4.4, §4.4a).
+- **2026-12-05, her figures for the drawing** (§3.4, §4.1; provisional, P-0): the fore raked 7.1°
+  forward; the main a tall pole of 31.6 m, its truck about 29.5 m above the water, raked 4° aft;
+  the mizen raked 6.3° aft, its truck level with the fore's head; the low waist, its deck 0.42 m
+  above the water under a bulwark 2.05 m high amidships, stepped up at the quarterdeck; the 4.2-m
+  beak; the jibs' stays drawn from the fore masthead to the bowsprit (P-3), the fore lateen's
+  lower arm to leeward of them.
 - Pictures for the owner's testing report: abeam under plain sail; from ahead (the fore's rake and
   lateen); hove to; with the main's upper sails lowered.
 
@@ -990,6 +1152,9 @@ lateen, and A6's key reaches it, as both do the tartane's topsail on her main.
    *Mitigation:* no file until then; the figures of §2 are a probe's, not a ship's. **Met
    2026-11-19**: her size is *Angel de la Guarda*'s (§2.1); her lines stay T, a type judgement, no
    polacre's plan having been found, and her waterline and draught JUDGEMENT on her row.
+   **2026-12-05:** her draught, form and spars are now by rule (R), her deck computed, her ends and
+   sheer JUDGEMENT, all provisional (P-0) until a polacra plan is found; the library is to be
+   searched again (§17.2 item 8).
 2. **The lateen curve is untuned**, so her windward work is the class curve's (§5.5). *Mitigation:*
    tuned once at A8 on the lateen hulls on the branch at the time, against Lescallier's five points
    (the plan's §4 row 7); P2 here, re-measured old beside new when she lands.
@@ -1008,7 +1173,8 @@ lateen, and A6's key reaches it, as both do the tartane's topsail on her main.
 5. **A5 touches twelve readers.** *Mitigation:* one predicate, equal on every committed file but
    the smack, proved by a guard of every yard's level.
 6. **The jibs' stays and the fore lateen's yard**: unsourced rigging (§4.5). *Mitigation:* the
-   owner's eye on Monleón; a lead's ruling.
+   owner's eye on Monleón; a lead's ruling. **2026-12-05:** settled by the owner, standing stays
+   (P-3), provisional; still unsourced.
 7. **Package 110's rules for the corsair role** must be met in her role's doctrine and words.
    *Mitigation:* the role's doctrine says only what she does with a ship; package 110 holds the
    people's fate.
@@ -1041,6 +1207,11 @@ lateen, and A6's key reaches it, as both do the tartane's topsail on her main.
    her 80 filed at 71 with the departure recorded** (my pick), the privateer a role of the armed
    trader. (b) The trader's file alone, and the navy's later.
 
+**Answered 2026-12-05** (Dec Part F; each as recommended, each provisional by P-0): **P-1**, her
+main tall, 31.6 m (§4.1); **P-2**, her deck low, about 0.4 m (§2.1); **P-3**, her jibs on standing
+stays (§4.5); **P-4**, Forfait's 23.0-m fore lateen yard (§4.3). No new question for the owner
+comes from her step 1.
+
 **The passages to ask for** (Winfield, *Spanish Warships*; by title and class): the eight
 **polacras** of about 1780 to 1818, each with her dimensions and Winfield's metres, tons, guns, men
 and fate; whether a **San José** (Fuengirola, 28 October 1800) is among them; the **caption of
@@ -1066,16 +1237,28 @@ the bergantín-polacra and polacra-goleta, *Calpe* and *Fortune* **not found**.
    lies against its mast (§5.3 item 3) at the lug's area factor (measured: 4 per cent of her
    probe's speed, Eng §2.2a); the side the car passes; her two parties' seconds and hands.
    **Ruled 2026-11-18 (nudge 18)**: the lug's two-thirds; abaft the mast; 165 s and eight hands,
-   83 s and four.
+   83 s and four. **2026-12-05:** at the same rate on Forfait's yards (P-4), 200 s and nine hands,
+   102 s and five (§5.3 item 2).
 4. Her ports: pierced for the corsair's seven a side on one hull for every fit (§6.2 item 2), or
    the trader's hull plain and the armed fits' ports her fits' own. **Ruled the lean** (nudge 18):
    one hull pierced for every fit.
 5. Brass guns' weights for the navy's fit (§6.1): a source to read before her file. Not in
    Winfield's passages (2026-11-19): from other research, for example the period's Spanish
    artillery treatises, or JUDGEMENT. And a fit of *Angel de la Guarda*'s own ten guns (§6.1).
+   **2026-12-05: the weights read** (§6.1; PP §7); the 18's and the 6's JUDGEMENT. The fit of her
+   own ten guns stays the lead's.
 6. A `spanish` names list (§7.3): its source, shared by package 90's hulls.
 7. The jibs' stays against the fore lateen's yard (§4.5): a ruling on the rigging. No lean was
-   given and none was ruled on nudge 18: open, for her step 1's reading of a source.
+   given and none was ruled on nudge 18: open, for her step 1's reading of a source. **2026-12-05:
+   no source found; settled by the owner** (P-3): standing stays, provisional (§4.5).
+8. **Added 2026-12-05: a polacra plan** (P-0). The Biblioteca Virtual de Defensa is to be searched
+   again when it is out of maintenance, with the xebec's *Gitano* (Xeb-D §18.3 item 6a). A plan
+   found replaces the rule's and the judgement's figures where it gives them, old beside new
+   (principle 12). Gallica and the Biblioteca Digital Hispánica refused the step's session (PP
+   §0), so they are not yet searched either.
+9. **Added 2026-12-05: her keel's drag.** Filed inclined by Chapman's 0.33 m (the pick, as the
+   *Diana*'s drawn line is hers) or level at 3.42 m; and `draught_m` read at the middle, the
+   *Concepción*'s question (Plan §8.5). The lead's.
 
 ---
 

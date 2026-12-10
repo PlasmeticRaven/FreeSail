@@ -203,7 +203,7 @@ today.
 | 16 | The trader **unarmed**; the coastguard **Chapman's eight 4-pounders and four swivels**, until Winfield's Spanish rows replace them. **2026-11-19:** the tartanas' entries give no guns (pp. 1252-1253), so Chapman's stand, by the owner's word on what is not found | Chapman Pl. LVII No. 16 (read there; **2026-11-20:** its four ports a side read on the plate, Pages §5.7); Winfield et al. 2023, pp. 1252-1253 (VR-Sp §9) |
 | 17 | Roles: the trader `merchant`, a `fishing tartane` description `fisherman` (the trawl, its grounds to source: booked, the plan's card); the coastguard, description key `guarda-costa tartane`, role `revenue`, the revenue cutter's book read from `thresholds:` | Build §8; package 116's road; Tar §5 |
 | 18 | Rig word **"a tartane"**, size rank 1; no nation in the file (the scenario's, as the *Neufchatel*'s) | The made-out rule; D16's bilander precedent; the type named on sight |
-| 19 | **Her boat towed astern** on passage by default | Decision 11 ("the boat in tow"); the watercolour. Question 6 |
+| 19 | **Her boat towed astern** on passage by default *(Revisited by the owner's B-1, 2026-12-05: she starts with her boat griped on the booms, as every ship does; `veer the boat astern`, or clearing for action where her way and the sea allow, tows her, and `hoist in the boat` hoists her in.)* | Decision 11 ("the boat in tow"); the watercolour. Question 6 |
 | 20 | Her name: a saint's, as Provençal tartanes were named; **Saint-Pierre** proposed | JUDGEMENT; the owner's taste (§16) |
 
 ---
@@ -351,7 +351,7 @@ ruling 7). It checks the main's rake and its yard, not her rig.
 | The topsail yard | `main.topsail.yard`; `yard`, **`on: main.mast`** (no topmast: a pole main) | 32 pieds (10.39 m), 6¼ pouces; hoisted on the main's head, about 15.5 m above the deck; braced as the cutter's topsail yard | Forfait, A; the brace limit the cutter's, JUDGEMENT. The engine reads it as a course today (§5.1a): A5 |
 | **The topsail** | `main.topsail`; `square` | cut between its yard and the hounds by the cutter's topsail rule, its sheets to the deck (no lower yard set); **loose-footed**, borne out by the owner's reading of the prints (2026-11-19) | Forfait's *Humble* crosses no lower yard; Röding; Winfield's Monleón "for stability"; the owner's reading (VR-Sp §9) |
 | The tréou's yard | `main.treou.yard`; `yard` | 41 pieds (13.32 m), 8½ pouces; crossed as the cutter's `square_sail.yard` is ("the type set this sail flying, the yard sent up with it"; the file crosses it). **Revised 2026-11-19: not crossed in plain sail**; sent up with the tréou and struck with it (decision 9), since the prints show no yard under the topsail | Forfait's *Espiègle* and square-sail column, A; the cutter's precedent, departed from on the owner's reading |
-| **The tréou** | `main.treou`; `square` | from its yard to near the deck; in "square sails" and "all sail", **never plain sail**; set before the wind and in too much wind | Lescallier pp. 395, 401; Steel; Falconer TREOU and SQUARE-SAIL, A |
+| **The tréou** | `main.treou`; `square` | from its yard to near the deck; in "square sails", **never plain sail nor "all sail"**, set by its own order in the great lateen's place (the lead's nudge 90; old: in "all sail", corrected here by the lead's nudge 159, item 6); set before the wind and in too much wind | Lescallier pp. 395, 401; Steel; Falconer TREOU and SQUARE-SAIL, A |
 | The bouffette | `main.bouffette`; `lateen`, whole, in the sail room | a smaller lateen bent to the great yard in the great lateen's place; its area JUDGEMENT (two-thirds) | Lescallier pp. 394-395 (the galley's); the lugger's taille-vent precedent |
 
 - **No topgallant.** Forfait's *Humble* carries one (24½ pieds, 7.96 m); the owner's picture,
@@ -391,7 +391,10 @@ ruling 7). It checks the main's rake and its yard, not her rig.
 ### 4.4 Groups and aliases
 
 - **"plain sail"**: the great lateen, the topsail, the mizen lateen, the jib. **"all sail"**: those
-  and the tréou. **"square sails"**: the topsail, the tréou. **"fore-and-aft sails"**: the two
+  four, the tréou left out. It does not stand with the great lateen on her mast, and is set by its
+  own order (`set the treou`) in the great lateen's place, as a studding sail is no part of a ship's
+  sail by the wind (the lead's nudge 90; old: "those and the tréou", left unmended in the design
+  until the lead's nudge 159, item 6). **"square sails"**: the topsail, the tréou. **"fore-and-aft sails"**: the two
   lateens and the jib. **"headsails"**, **"jibs"**: the jib. **"storm canvas"**: the storm jib.
   **"topsails"**: the topsail. No "courses" (her lateen is no course: the gale's reduction must not
   reef it as one; §5.4 item 6).
@@ -402,7 +405,9 @@ ruling 7). It checks the main's rake and its yard, not her rig.
   lateens in this ship": run).
 - **Aliases**: "mainsail", "main sail", "the lateen", "the great lateen", "mestre" → `main.lateen`;
   "mizen", "mizzen", "the mizen lateen" → `mizzen.lateen`; "main yard", "the antenna", "lateen yard"
-  → `main.lateen_yard`; "square sail", "the treou", "the tréou" → `main.treou`; "topsail".
+  → `main.lateen_yard`; "treou", "the treou", "tréou", "the tréou", "square sail" → `main.treou`,
+  the first its name in the lines as the order is typed, "Set the treou, flying." (the lead's
+  nudge 108; old: "square sail" first, "Set the square sail, flying."); "topsail".
 
 ### 4.5 Sail areas, and the check
 
@@ -702,8 +707,11 @@ ten, the net worked by all hands.
 
 ### 6.3 The coastguard (the second file)
 
-**Provisional thirty-four**: three a gun for the eight 4-pounders (Falconer's crew for a small gun,
-the bilander's 3-pounders' rule, D31 (c)), the trader's ten for the sail, posts a master (her
+**Provisional thirty-four**: three a gun for the eight 4-pounders (Falconer 1780, QUARTERS, gives
+four to a 4-pounder in a ship manned to fight both sides at once, a number that "may be occasionally
+reduced"; old: "Falconer's crew for a small gun, the bilander's 3-pounders' rule, D31 (c)", whose
+three is Falconer's for a 3-pounder, corrected by the lead's nudge 159, item 7), the trader's ten for
+the sail, posts a master (her
 commander) and a mate; JUDGEMENT until Winfield's men are read. The people file the cutter's form
 for a King's small craft. **2026-11-19:** the tartanas' entries give no men, so thirty-four stays
 JUDGEMENT, by the owner's word; it now has a Spanish check: the navy's místicos, lateen coastguard
@@ -740,7 +748,9 @@ scenario's.
    the sections' alone, the builder's choice: Pages §5.7);
 4. each gun's `kind` (long gun), `pounder` (4, in the nation's pound as Winfield gives it, or the
    French livre's as Chapman's; the game's English pounds beside it), `place`, `side`, `x_m`,
-   `weight_cwt` (the nearest pattern in Adye's tables, listed if more than a tenth off), `deck`;
+   `weight_cwt` (the nearest pattern in Adye's tables, listed if more than a tenth off), `deck`.
+   **2026-12-05:** Adye's 4-pounder of 6 ft, 12 cwt 1 qr (p. 155), an English gun standing for
+   hers (JUDGEMENT); old: 12½ cwt, the house's from memory (the lead's nudge 159, item 7);
    the four swivels on the rail, half-pounders, two a side aft (JUDGEMENT; none is drawn on the plate,
    Pages §5.7);
 5. then `python tools/check_viewer_guns.py data/ships/coastguard-tartane.yaml` clean, and its test.
@@ -766,7 +776,11 @@ cutter's form for eight guns; "sail before guns" for the trader.
   VR-Sp §10) gives its work as contraband, the defence of merchant ships and the coast, survey and
   rescue: the revenue book holds the first three, and the game reads no book for survey or rescue,
   so **no doctrine of her own** (the condition is not met). The service was the Treasury's, the
-  navy's from 1802 to April 1805; her "King's" stands (§9).
+  navy's from 1802 to April 1805; her "King's" stands (§9). **2026-11-29:** her file is undated,
+  so her era note, served on every day of the range, says "a vessel of the coastguard" and
+  names neither years nor whose. On a day before 1802 those years are a fact yet to come (the
+  range's audit, `x-words:ship-words`); old: "the Treasury's coastguard (the navy's from 1802 to
+  April 1805: Winfield et al. 2023, pp. 168-169)".
 - **The fisherman's gear and grounds.** The Provençal tartane towed a trawl (memory, unverified;
   Duhamel du Monceau to read); the smack's `trawl` gear the nearest; a grounds file for the Gulf of
   Lion on 79c's water (none exists, read here), its fish and seasons sourced or judged as
@@ -870,13 +884,13 @@ Numbered at the build. Each with its source and a band to be settled by measure 
 |---|---|---|---|
 | T-1 | Her particulars hold their sources | Forfait Table II; Chapman | her masts, yards and places within rounding of Table II; her drawn hull's scale recorded |
 | T-2 | **She lies about a point nearer the wind than a square-rigger** | Lescallier p. 380 (five points against six); Steel I p. 237 | close-hauled in 15 knots, her best way made good to windward against the merchant brig's, from the same settle; band JUDGEMENT |
-| T-3 | **She tacks and wears, her yards shifted or left**: `tack ship` tacks her and `wear ship` wears her; by her practice each lateen is shifted to the new lee side, and after it neither lies against its mast; with "and leave the lateens" each lies on the bad hand; `put her about`, and a course ordered across the wind's eye, wear her over 22 knots | the owner's answer to question 3; Lescallier p. 378; Forfait p. 119 | the tack's and the wear's times and the ground lost to windward against the cutter's (106 s and 184 m, 458 s and 439 m in 15 knots: Eng §2.2a), within a band; the sides read after |
+| T-3 | **She tacks and wears, her yards shifted or left**: `tack ship` tacks her and `wear ship` wears her; by her practice each lateen is shifted to the new lee side, and after it neither lies against its mast; with "and leave the lateens" each lies on the bad hand; `put her about`, and a course ordered across the wind's eye, wear her over 22 knots | the owner's answer to question 3; Lescallier p. 378; Forfait p. 119 | the tack's and the wear's times, pinned a sixth either way about her measure (seed 7): the trader 601 s and 547 s, the guarda-costa 363 s and 442 s in 15 knots, and put about by wearing in 25 knots 636 s and 523 s (JUDGEMENT, the lead's nudge 108: passing both yards round with a small company is slow work, and she may stand on upon the bad hand instead, T-4; old: the times and the ground lost to windward within a band against the cutter's, 106 s and 184 m, 458 s and 439 m in 15 knots, Eng §2.2a); the sides read after |
 | T-4 | On the bad hand her lateen draws less, and `shift the mainsail` puts it right | Stratico, BISDOSSO; O'Scanlan, VELA; PCI 2018 (B); the lug's rule (ruled) | the speed on the bad hand against the good (her probe 5½ per cent less at the lug's two-thirds: Eng §2.2a); the shift's time; `shift the mainsail for a new one` going to the sail room |
-| T-5 | Hove to she lies within truth 12's angle and under its speed, or her own band, argued | the cutter's heave-to; §5.3 | +300 s and +600 s windows, as truth 12's, her speed by its `knots()` (`dyn.speed`); after A5 (her topsail a topsail); the lever her great lateen's trim |
+| T-5 | Hove to by the wind under plain sail, by day, she lies within truth 12's angle and under its speed in 10 to 20 knots (measured, seed 7: 0.78 to 1.52 kn, 59.6 to 60.2 degrees off, both files); in 25 and 30 knots in her own band, declared (the lead's nudge 123): steady 45 to 65 degrees off, hove to and never aback as truth 12's, her speed within a tenth either way of the measure, the trader 1.87 and 2.18 kn, the guarda-costa 1.83 and 2.21, at 60.0 to 60.5 degrees off (old: "within truth 12's angle and under its speed, or her own band, argued", 15 knots alone measured) | the cutter's heave-to; §5.3 | +300 s and +600 s windows, as truth 12's, her speed by its `knots()` (`dyn.speed`); after A5 (her topsail a topsail); the lever her great lateen's trim |
 | T-6 | In a gale the great lateen comes in before 30 knots and she lies to under the mizen and the storm jib | Forfait p. 120; Lescallier pp. 394-395 | the gale of B3.4's reviews |
-| T-7 | A watch of hers calls all hands for her great sail, and her master and mate haul only where ruling 11 says | ruling 11; package 116 | her requests by night and by day |
+| T-7 | A watch of hers calls all hands for her great sail, and her master and mate haul only where ruling 11 says. **Measured and pinned** (truth 7-687, 2026-11-30; the lead's nudges 108 and 113, built in the engine's b830cb46): a whole lateen's set is all hands' work where the watch on deck cannot man its whole party. The trader's watch of three to five, by night and by day, calls all hands, sets the mainsail in 56 to 60 s and is piped down; the guarda-costa's of fourteen to eighteen sets it by itself in 47 to 48 s | ruling 11; package 116 | her requests by night and by day |
 | T-8 | Before the wind the tréou set adds way, and the great lateen is taken in for it | Lescallier p. 401; Falconer | the run at 180° off, with and without |
-| T-9 | **Taken aback in a strong wind, and on the bad hand** (A1d, built by the owner's decision of 2026-11-18): taken aback (the wind come round onto her great lateen's side) her great yard strains in a strong wind and may carry away in a stronger, before her mast, and the sail will not come in till she pays off; in a moderate wind she only loses her way; luffed, short of the wind's eye, nothing is pressed; her own tack in 22 knots strains nothing, and over 22 knots every road that chooses wears her, the danger said; on the bad hand in 12 knots for half an hour nothing strains | Forfait pp. 119-120; Fincham p. 59; Stratico, BISDOSSO; the owner's decision | the wind shifted onto her other bow in 15, 28 and 35 knots: her great yard's and mainmast's loads over their ratings (JUDGEMENT: under 0.5, about 1, about 1.4 for the yard; Eng §2.2b), what the strain model warns and what carries away, the take-in's words; `tack ship` in 22 knots, no part over its rating; `put her about` in 25 knots, worn and the reason said; a board of 1,800 s on the bad hand in 12 knots, no part over a fifth of its rating; band JUDGEMENT, on her file (Eng §2.4.3) |
+| T-9 | **Taken aback in a strong wind, and on the bad hand** (A1d, built by the owner's decision of 2026-11-18): taken aback eight points through her bow under plain sail (the wind come round onto her great lateen's side), her great yard is at 0.40, 0.96, 1.34 and 2.00 of its rating in 15, 22, 28 and 35 knots, warned "working" at 28 and "bending like a whip" at 35, and nothing carries away in 120 s (measured, seed 7; the lead's nudge 108; in 22 knots settled kept full, the lead's nudge 121, old 0.71 on the scenario's compass course, her sheets flat; old: her great yard strains in a strong wind and may carry away in a stronger, before her mast), and the sail will not come in till she pays off; in a moderate wind she only loses her way; luffed, short of the wind's eye, nothing is pressed; kept full and by in 22 knots, her own tack strains no part to its rating: her great yard 0.73 of it for a second as her head passes through the wind's eye, her topsail's cloth 0.55 and her mizen yard 0.52, nothing warned (measured, seed 7, the lead's nudge 121; old: "her own tack in 22 knots strains nothing", JUDGEMENT), and over 22 knots every road that chooses wears her, the danger said; on the bad hand in 12 knots for half an hour nothing strains | Forfait pp. 119-120; Fincham p. 59; Stratico, BISDOSSO; the owner's decision | the wind shifted onto her other bow in 15, 22, 28 and 35 knots: her great yard's and mainmast's loads over their ratings (measured: the yard 0.40, 0.96, 1.34 and 2.00, the mast 0.14, 0.33, 0.45 and 0.67, each pinned a tenth either way, the lead's nudge 108, and in 22 knots settled kept full, the lead's nudge 121 (old: 0.71 and 0.25 on the compass course); old JUDGEMENT: under 0.5, about 1, about 1.4 for the yard in 15, 28 and 35; Eng §2.2b), what the strain model warns and what carries away, the take-in's words; `tack ship` in 22 knots kept full and by, no part over its rating (measured: the great yard 0.73, the topsail's cloth 0.55, the mizen yard 0.52, the three greatest, each pinned a tenth either way, the lead's nudge 121); `put her about` in 25 knots, worn and the reason said; a board of 1,800 s on the bad hand in 12 knots, no part over a fifth of its rating; band JUDGEMENT, on her file (Eng §2.4.3) |
 
 ---
 
@@ -985,6 +999,11 @@ and 4 as picked, 5 and 6 standing as recommended, question 2 in the owner's own 
   moment is 0.6% less, and her KM is H's, 3.15 m (3.16 m on H′, recorded). Her `breadth_m`
   half-breadths at the water are H's likewise: narrower by 0.03 m a side at aft 6 and aft 7 and wider
   by up to 0.02 m at fore 8 and fore 9 than the plan's line (computed by the sections' flare).
+- **Her boat in a blow** (the lead's nudges 44 and 45): no order veers her towed boat long or
+  hoists her in on passage, as §11 has her; her ship file's note on her boat says so, with her
+  drag past the yawl's hull speed. Listed for the ship and her people's milestone. *(Since the
+  owner's B-1, 2026-12-05: she starts aboard, and `hoist in the boat` hoists her in, for every
+  ship; veering her long is still not built.)*
 
 ---
 
