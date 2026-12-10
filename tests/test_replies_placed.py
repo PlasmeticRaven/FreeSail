@@ -277,7 +277,8 @@ def two_doors(case: str) -> Any:
 
 def late_seat() -> Any:
     """The frigate, ten minutes: the officer of the watch seated at the start, the lookout
-    seated by his door at tick 100, between two ticks; their doors answer every seventh tick
+    seated by his door at tick 100, between two ticks, after the officer's reply of that
+    tick; their doors answer every tenth tick
     (package 138's reader: a station seated partway through was seated by the replay inside
     the World's tick, and held the station in the readings from tick 0)."""
     world = make_world(
@@ -289,14 +290,15 @@ def late_seat() -> Any:
     world.submit("set the topsails")
     for _ in range(600):
         world.tick()
+        if world.clock.tick % 10 == 0:
+            answer(seats)
         if world.clock.tick == 100:
+            # seated after the officer's reply of the same tick
             look = seat(world, lookout(every, world=world), "the fake lookout")
             hail = Fake(
                 [call("submit_order", text="hail Deck there! Nothing in sight.")], loop=True
             )
             seats.append((look, hail))
-        if world.clock.tick % 7 == 0:
-            answer(seats)
     return world
 
 
@@ -304,6 +306,8 @@ def test_truth_7_902_c_a_station_seated_partway_through_replays_in_its_place(tmp
     world = late_seat()
     seated = [e.tick for e in world.log if e.kind == "agent.stationed"]
     assert seated == [0, 100]
+    at_100 = [e.kind for e in world.log if e.tick == 100]
+    assert at_100.index("agent.refused") < at_100.index("agent.stationed")
     loaded, report, data = save_and_load(world, tmp_path, "late.json")
     assert report.road == replay.BY_TRANSCRIPT
     assert [e.tick for e in loaded.log if e.kind == "agent.stationed"] == seated
