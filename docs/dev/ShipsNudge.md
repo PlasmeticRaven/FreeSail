@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 21:19 UTC (A GOLD STANDARD FOR THE SMOKE, from the owner: a light-air action in which the smoke thickens to a blanket and hides the ships; the smoke's life is the wind's; the game holds no smoke today, so the step needs an engine part that is combat's and goes to the owner first; no reply needed now). Nudge number: 174.
+Latest note: 2026-12-10, 21:21 UTC (THE SMOKE, SETTLED BY THE OWNER: the smoke's step is the drawing alone, to the standard of nudge 174; the game holding smoke as a rough factor in sight and gunnery is a later step, booked and not planned; no reply needed). Nudge number: 175.

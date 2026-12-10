@@ -167,6 +167,7 @@ Of these, package 133 (**merged 5 December at 53d57375**) mended 27, 29, 31, 32,
   - **The rules captains' pass** (note 17, the convoy and the line of note 13, the rescue of note 16), on the stronger tier by the owner's wording, after package 128's third step, its scenes agreed with the owner first; it carries the captains' carried faults.
   - **Note 28, a "gold standard":** agreed with the owner to be made together: the lead presents scenes, and the standard and a principle for each feature are settled with the owner. The first set (friend and foe) is in package 136's brief.
 - **Package 128's third step: LAUNCHED 10 December** (the stronger tier, told to the owner before), with what has been found since its brief: the first whole suite on Windows (fault 77) as Part A's heaviest item, the two Linuxes (fault 74) to be traced, package 133's two switched-off tests and the proof tool's counts.
+- **The smoke of an action held by the game as a rough factor** (the owner, 10 December, asked whether the game should hold the smoke so that it blinds lookouts and gunners as well as the picture: "Yes, as a later step. For now, we can keep it visual, though eventually we'll want to consider it as a factor at least roughly"): where it lies, how thick, drifting and thinning by the wind, and sight through it and a gun's laying the worse for it, roughly. Combat's; after package 135's smoke step has drawn it. Booked, not planned, not launched.
 
 ## 6. Package 90, the ships, in hand across the gate
 
