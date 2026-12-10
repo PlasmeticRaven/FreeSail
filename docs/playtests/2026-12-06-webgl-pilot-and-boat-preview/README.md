@@ -7,7 +7,7 @@ pushed.
 
 The three-decker *Purísima Concepción* (`data/ships/three-decker.yaml`) was started at seed 7,
 the wind N at 7 kn, heading 225. Then `make all sail`. The owner set her studding sails and the
-spritsail and sprit topsail himself. The page was loaded with `?view=webgl`, the key g switching
+spritsail and sprit topsail by hand. The page was loaded with `?view=webgl`, the key g switching
 to today's SVG view and back.
 
 `pictures/1-webgl-pilot-three-decker-all-sail.jpg`: her starboard tack, from larboard 79° from
@@ -53,4 +53,4 @@ the flags as cloth. The owner hove her to and called the second picture to be lo
 
 **The owner's words,** verbatim: "Otherwise, she looks great! Go ahead and take a look at her hove
 to there." Then: "Take another look there, there's the coast!" And: "Absolutely, positively
-wonderful". His notes on the shadows and the backed sails' tint are Part F's V-g22.
+wonderful". The owner's notes on the shadows and the backed sails' tint are Part F's V-g22.
