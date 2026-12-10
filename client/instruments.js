@@ -65,12 +65,19 @@
 
     renderCrew(snap.crew);
     renderStations(snap.agents);
+    renderEvolutions(snap.evolutions_in_progress);
+    // the place's knowledge last, over every readout this render has written, so that none
+    // is written again after its row is greyed (the owner's note 29 of 2026-12-10: the work
+    // in hand was greyed and then listed in full over the grey, below and asleep)
     renderKnowledge(snap.knowledge);
+  }
 
+  /** The work in hand, each evolution with its step, its time to go and its hands. */
+  function renderEvolutions(evolutions) {
     var evoList = document.getElementById("i-evolutions");
     if (evoList) {
       evoList.innerHTML = "";
-      var evos = snap.evolutions_in_progress || [];
+      var evos = evolutions || [];
       if (!evos.length) {
         var li = document.createElement("li");
         li.className = "none";
