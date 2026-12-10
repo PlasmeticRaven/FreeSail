@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 19:41 UTC (THE SUN IS DRAWN TRULY, by the owner's word V-g40: nudge 168's point 4 withdrawn; nudge 165's rule rewritten: what is withheld is a STATED place, what is seen is served in her frame; step 1 your (A), the reckoning's sun a named stand-in; step 2 serves the true sun, moon and stars to a tenth of a degree). Nudge number: 169.
+Latest note: 2026-12-10, 21:32 UTC (DAMAGE DRAWN, an idea of the owner's for package 135: one page asked of the viewer with its next plan of the steps: the inventory of the damage the game holds, the drawing proposed for each from the state alone, where the game's state is too coarse, the ships in sight, its place and cost; nothing to build). Nudge number: 176.

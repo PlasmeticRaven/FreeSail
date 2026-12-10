@@ -4,6 +4,7 @@ The owner played in the week of 6 to 10 December and handed the lead thirty-five
 
 - The notes below are the owner's, word for word.
 - `TRIAGE.md`, beside this file, is the lead's reader's work on them: each note against the saves and the code (what it is, the evidence with its tick and lines, where it lives, whether it is known already, its size), fifteen further things the saves show, a proposed grouping into packages, the replays that were run, and questions for the owner. Paths in it that begin `/tmp/` are the reader's scratch and are not in the repository.
+- `VOYAGE.md` is the same reader's kind of work on one more save the owner handed over that day: a merchant run of some fifty-nine hours in a topsail schooner with one station aboard, an officer of the watch held by a small local model, played to see how a station holds up across many handover notes: the folds and what they lost, the seatings, what it slept through, what it did with the deck, every lesson the captain gave it and where that knowledge should have come from with no captain aboard, and scenes for a standard.
 - What became of each note (its package, or where it is carried) is in `docs/dev/M7-WorkPackages.md` and `docs/dev/CarriedForward-M7.md`.
 
 ## The owner's thirty-five notes

@@ -1,0 +1,50 @@
+# Veer the boat astern: the ship's boat hoisted out by the yard and stay tackles and veered
+# astern on her painter, unmanned, to tow there. One boat stands for all, the largest she
+# carries (the one `send the boat` sends). In tow she is a drag on the ship's way, a shot
+# amidships may stave her and cut her adrift, and her errands start from the tow, hauled up
+# alongside in a minute. "Hoist out the boat" is this order: a boat hoisted out and left in the
+# water is towed astern. Her own name serves as well as "the boat" ("hoist out the launch",
+# "veer the yawl astern"); another of her boats is refused, the one that goes named. Luce 1866,
+# 'Boats' (hoisting out); Falconer 1780, BOAT and PAINTER.
+#
+# The boat hoisted out, then veered astern on her painter (her errands' own figures: five
+# minutes and one, judgement). Belayed while she is hoisted out, she is left on the booms;
+# while she is veered, in tow.
+#
+# It is refused for a boat she has not got, lost or away, in the words of `send the boat`, or
+# stove on the booms by a shot, for she would fill; with her in tow already; with the ship
+# making sternway, for a boat on her painter with the ship going astern rides up under the
+# counter (from half a knot astern, where the readings say she is making sternway); with more
+# way on the ship than the boat can be towed at without sheering about and shipping water (her
+# own hull speed: 6.7 knots for the brig's launch, 7.5 for the frigate's, 5.4 for a yawl of
+# sixteen feet); and in a sea she would swamp in astern, the sea that `tow her with the boat` is
+# refused in.
+#
+# The hands are her errands' (`send the boat`), the work all on deck; where the hands on deck
+# are too few, all hands are called for it.
+
+# Build notes (not served by the library's catalogue): the owner's T-h and B-1 to B-7 of
+# 2026-12-05 (docs/design/Design-Package90-Boat.md §2.2). The script is
+# freesail/evolutions/scripts.py, VeerBoatAsternScript, holding the boat and not the ship, as
+# her errands' does; phases `hoist_out` (ports.BOAT_HOIST_OUT_S) and `veer_astern`
+# (ports.BOAT_VEER_ASTERN_S), in tow from the second's end (`world.boats.put_in_tow`; a boat's
+# `towed` is her place). Refused at the order by `world.boats.veer_astern_refused`; the way's
+# bound is `world.boats.tow_limit_ms` (the owner's B-4: up to her towing speed, the speed at
+# which `_towed_too_fast` says she sheers, a stand-in's hull for a boat with no file, B-2), and
+# none astern (`world.boats.sternway_kn`, the owner's B-8). Her name read by
+# `orders.boat._boat_said` (B-9).
+id: veer_boat_astern
+verb: veer_boat_astern
+work: veer the boat astern
+applies_to: {class: ship}
+script: veer_boat_astern
+params: {}
+preconditions: []
+timing:
+  hoist_out_s: 300     # ports.BOAT_HOIST_OUT_S: judgement
+  veer_astern_s: 60    # ports.BOAT_VEER_ASTERN_S: judgement
+on_start: {log: "Hoist out {boat} and veer her astern on her painter."}
+on_complete: {log: "{boat_cap} veered astern on her painter.", kind: boat.in_tow, severity: routine}
+on_fail: {log: "Could not veer {boat} astern: {reason}.", kind: evolution.failed, severity: notable}
+crew: {hands: 11, rating: ordinary, stations: [forecastle, afterguard, waisters], too_few: all hands}
+source: "Luce 1866, 'Boats' (hoisting out, and towing a boat astern by her painter); Falconer 1780, BOAT, PAINTER; the port's own figures for hoisting out and veering astern, judgement"
