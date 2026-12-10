@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 21:21 UTC (THE SMOKE, SETTLED BY THE OWNER: the smoke's step is the drawing alone, to the standard of nudge 174; the game holding smoke as a rough factor in sight and gunnery is a later step, booked and not planned; no reply needed). Nudge number: 175.
+Latest note: 2026-12-10, 21:24 UTC (DAMAGE DRAWN, an idea of the owner's for package 135: one page asked of the viewer with its next plan of the steps: the inventory of the damage the game holds, the drawing proposed for each from the state alone, where the game's state is too coarse, the ships in sight, its place and cost; nothing to build). Nudge number: 176.
