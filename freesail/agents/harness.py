@@ -721,6 +721,10 @@ class Harness:
     # so that a checkpoint from before loads with them.
     seated_on: str | None = None
     _home: tuple[str, Any] | None = None
+    # Package 138: a reply taken now came from outside the loop (`deliver`: a door's
+    # reply, between two ticks), which a replay gives again at the same place
+    # (`core.replay`); a class default, as every attribute of a checkpointed class.
+    _delivering = False
     # Package 82b (`docs/design/Design-DoorAndVisitor.md` §2): the harness's identity, made
     # once when it is made and never changed by a move, a reseat or a take-over: the hull it
     # was first seated on and its station there, '#2' on where another harness of the game
@@ -2580,13 +2584,19 @@ class Harness:
         """Take a reply for the open sample from outside the model call."""
         if self._open is None:
             raise OrderError(f"The {self.station.name} has no sample open to answer.")
-        self._sampling = True
+        # every reply taken here, and by the poll after it, came between two ticks after
+        # the inputs given so far (package 138): its transcript entry says so
+        was, self._delivering = self._delivering, True
         try:
-            self._take_reply(reply)
+            self._sampling = True
+            try:
+                self._take_reply(reply)
+            finally:
+                self._sampling = False
+            if self._open is not None:
+                self._poll()
         finally:
-            self._sampling = False
-        if self._open is not None:
-            self._poll()
+            self._delivering = was
 
     def _take_reply(self, reply: Reply) -> None:
         world = self.world
@@ -2595,6 +2605,10 @@ class Harness:
             "after_orders": len(world.journal),
             "reply": reply.to_dict(),
         }
+        # its place (package 138): the inputs given before it, its place among every
+        # station's replies and acts from outside the loop, and whether it came from outside
+        # the loop, so that a replay gives it where it was taken (`core.replay`)
+        entry.update(placed(world, between=self._delivering))
         played = getattr(self.model, "given", None)
         if isinstance(self.model, Playback) and played and played.get("shown"):
             entry["shown"] = [dict(n) for n in played["shown"]]  # the record's own note (42)
@@ -3513,6 +3527,8 @@ class Harness:
             "reason": reason,
             "by": by,
         }
+        # its place among every station's replies and acts from outside the loop (138)
+        entry["seq"] = placed(world)["seq"]
         if final and act in ("leave", "left_after"):
             entry["final"] = True
         if note and act == "shelve":
@@ -5198,12 +5214,33 @@ class Playback(Transcript):
     its tick is reached, which is where it was taken. `None` while nothing is due."""
 
     given: dict[str, Any] | None = None  # the last entry given (package 42)
+    # Package 138: the replay's placing (`core.replay.Placing`) when the save keeps each
+    # entry's place: an entry made from outside the loop in play (a reply `between` two
+    # ticks, a door's act) is then given only when the replay hands it over at its place,
+    # and never where this replay's own sampling polls. None in a load and in a save from
+    # before, whose entries are given as they always were.
+    placed: Any = None
+    station = ""  # whose transcript it is, for the loader's words (package 138)
 
     def __init__(self, world: World, entries: list[dict[str, Any]]):
         super().__init__([Reply.from_dict(e["reply"]) for e in entries if "reply" in e])
         self.world = world
         self.entries = list(entries)
         self.at = 0  # the next entry
+        self.placed = game_of(world).__dict__.get("_placing")
+
+    def peek(self) -> dict[str, Any] | None:
+        """The next entry, given or not (package 138)."""
+        return self.entries[self.at] if self.at < len(self.entries) else None
+
+    def _held(self, e: dict[str, Any]) -> bool:
+        """Whether an entry waits for the replay to hand it over at its place (138)."""
+        p = self.placed
+        if p is None or "seq" not in e or id(e) in p.loose:
+            return False
+        if "reply" in e and not e.get("between"):
+            return False  # taken inside the loop in play: polled, as it was taken
+        return p.handing is not e
 
     def _due(self, e: dict[str, Any]) -> bool:
         w = self.world
@@ -5217,10 +5254,19 @@ class Playback(Transcript):
         if self.at >= len(self.entries):
             return None
         e = self.entries[self.at]
-        if "reply" not in e or not self._due(e):
+        if "reply" not in e or self._held(e) or not self._due(e):
             return None
         self.at += 1
         self.calls += 1
+        if self.world.clock.tick > int(e.get("tick") or 0):
+            # given at a later tick than it was taken in play: the replay has parted from
+            # the play before here (package 138; the loader says where)
+            note_parting(
+                self.world,
+                int(e.get("tick") or 0),
+                f"a reply taken at it in play was given at tick {self.world.clock.tick}",
+                self.station,
+            )
         self.given = e  # the entry given, whose note of a picture shown is kept (42)
         return Reply.from_dict(e["reply"])
 
@@ -5231,7 +5277,7 @@ class Playback(Transcript):
         if self.at >= len(self.entries):
             return None
         e = self.entries[self.at]
-        if "door" not in e or not self._due(e):
+        if "door" not in e or self._held(e) or not self._due(e):
             return None
         if inside_tick is not None and int(e.get("tick") or 0) >= inside_tick:
             return None
@@ -5294,6 +5340,9 @@ def restore(world: World, data: dict[str, Any], model: Model | None = None) -> l
         h.seated_on = str(record.get("seated_on") or hull_id_of(world))
         if record.get("ident"):
             h.ident = str(record["ident"])  # a save from before derives it as it was made
+        if isinstance(h.model, Playback):
+            hid = hull_id_of(world)
+            h.model.station = f"{hid}/{station.name}" if hid else station.name
         if h.due_to_start():
             h.start()
         out.append(h)
@@ -5627,6 +5676,34 @@ def deliver_answer(
         # the player's seat keeps the answer with what he was told
         held.agent.told.append(said)
         held.note(said, kind="agent.told")
+
+
+def game_of(world: Any) -> Any:
+    """The one World a hull is of (her `world`), or the World itself."""
+    return (getattr(world, "__dict__", None) or {}).get("world") or world
+
+
+def note_parting(world: Any, tick: int, why: str, station: str = "") -> None:
+    """A replay found it has parted from the play (package 138): the tick and the words,
+    kept on the replaying World for the loader to say; the earliest is said."""
+    game = game_of(world)
+    found = game.__dict__.setdefault("replay_partings", [])
+    found.append({"tick": int(tick), "why": why, "station": station})
+
+
+def placed(world: Any, between: bool = False) -> dict[str, Any]:
+    """A transcript entry's place in the game (package 138): the count of the game's inputs
+    before it, its number among every station's replies and acts from outside the loop on
+    every hull (`seq`, counted on the one World), and `between` for a reply taken from
+    outside the loop (`Harness.deliver`), which a replay gives again there and not where its
+    own sampling polls (`core.replay.replay`)."""
+    game = game_of(world)
+    seq = int(game.__dict__.get("replies_seq") or 0)
+    game.__dict__["replies_seq"] = seq + 1
+    out: dict[str, Any] = {"after_inputs": len(world.inputs), "seq": seq}
+    if between:
+        out["between"] = True
+    return out
 
 
 def hull_id_of(world: Any) -> str:
