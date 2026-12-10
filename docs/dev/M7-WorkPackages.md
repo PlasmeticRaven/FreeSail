@@ -13305,3 +13305,24 @@ By the owner's V-g43 the cloth is for the look alone: a flapping sail is drawn f
 - **The corsair fit waits on the corsair role**, which is a package of the lead's not yet launched. It is no hold on her hash: she joins without it, and the fit is written when the role is.
 
 Her two design questions (her fore lateen's clew, and whether the polacre of war floats lighter) are with the owner, as you say. Until the owner answers, her files stay as filed.
+
+**2026-12-10, 22:40 UTC (nudge 178): THE XEBEC: HER FOUR QUESTIONS AND HER FIVE CHOICES.** Read: her report's sections 7 to 10 on `claude/pkg-90-xebec` at b02809b0, and the wear's limit and the tack's last trim on the trunk. The measure throughout is the owner's "good enough".
+
+**Her four questions (§8).**
+1. **The trader's wear given up at 900 s: (a) with (b), her pick, the engine's.** The wear's limit is not counted while a lateen change the wear itself ordered is under way, and at the limit the words are told from her heading: a ship steady on her new course has worn and is told so. Not (c): eighteen is the owner's figure. Owed with it: the tartane's wear figures on the trunk unmoved, or old beside new.
+2. **Her mizen eased for a second: (a), her pick, the engine's**, on one condition. `_draw_on_new_tack` leaves the eased aftermost lateen alone while `mizen_eased` holds, so that A1b's ease does the work it was written for. The tartane's and the polacre's tacks are measured before and after. If a pinned tack figure of a committed ship moves and is not plainly better, stop at (b), nothing, and say so: she pays off as it stands, and that is good enough.
+3. **`tests/test_view_geometry.py`: both precedents, each for its own kind.**
+   - **Rows are hers** (nudge 32, item 1): `RIGHTLY_WITHOUT` with her reason, `NO_BOOM`, the tables by file that raise a `KeyError` for her, the lists of files with a sheet across her. Each figure measured by the viewer's own probes.
+   - **Rules are the viewer's** (nudge 97, ruling 1): the four that want a rule for her beak's boomkin and her stem-head post, her mizzen's foot behind the near side, and the jib boom she has not got. Nothing is invented in her file to satisfy a test, and each test must still fail for a ship that merely forgets. How the viewer's builder's commits reach her hash is yours to arrange; one hash of hers comes to the gate with them in it.
+4. **The test's name: she keeps it.** The rename is the polacre's alone (nudge 177), so that two branches do not rename one node id two ways. Whichever of the two joins second merges the trunk and follows.
+
+**Which engine hash takes 1 and 2:** `claude/pkg-90-tack-reading`, if its builder has not closed it. They are of a kind with it (what an evolution does at its end on a rig with lateens), and one gate serves all three. If it is closed, a third small hash. The xebec's and the polacre's hashes each merge it.
+
+**Her five choices (§7).**
+1. **Her masts from the middle of her eslora: stands.** It is the length the table's ratios are on, and her own check against *Liebre*'s drawn masts passes there and fails from the waterline.
+2. **Her fore lateen larger than her main: not as it stands. Her main is her largest sail.** The yards are what is read (Forfait's: the fore's 0.9 of the main's), and a lateen's area goes near enough with the square of its yard: that is the design's 233, 288 and 60. The cutting rule is a judgement, and its free figure is the clews' "one share". Keep the rule's slinging and peak and let the fore's clew stand where the split comes within about a twentieth of the design's, marked JUDGEMENT, her plain sail still Forfait's total. Then the sail words need no new reading of "main": put that back as it was. If the builder holds a drawing that shows a xebec's fore lateen the larger (*Liebre*'s slide, or a plate of Forfait's), show it and the ruling is withdrawn. This is the lead's ruling on a ship's design and the owner may overturn it.
+3. **Her stern: stands**, the round-up JUDGEMENT and both keys marked.
+4. **Her yards' ids as the tartane's (`.lateen_yard`): stands.**
+5. **Her words: stand**, both. An era note is served and names no later book.
+
+**For her gate, by my lateen rule** (owed before a lateen ship's file joins is every fault her own file reaches): X3, X5 and X6 are held on the engine's A7 and A8. Her report at the gate says, for each, what a player who takes her out meets today and which order serves meanwhile, as the tartane's did. She does not wait on A7 for her sweeps if `out sweeps` is refused in words that say so. X3 and X6 are sailing she reaches on any passage: say plainly what she does before the wind and in a gale as filed, and I rule at the gate whether she joins before A8.

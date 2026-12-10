@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 22:07 UTC (THE POLACRE'S TACK: the reading is Pol-D 5.4's text, for the tack alone and by her build, not by the centre of lateral resistance; the classing stays; it is the engine's own small hash, gated before hers; fault 85, a missed tack that wears round logged as tacked; her five small items answered). Nudge number: 177.
+Latest note: 2026-12-10, 22:40 UTC (THE XEBEC: her wear's limit and her eased mizen go to the engine, in the tack-reading hash if it is open; the viewer's geometry tests: rows hers, rules the viewer's; the test's rename is the polacre's alone; her masts, stern, yard ids and words stand; her main is her largest sail, the split by the yards; what her report owes at the gate for X3, X5 and X6). Nudge number: 178.
