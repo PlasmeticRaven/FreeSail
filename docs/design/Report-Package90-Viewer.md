@@ -2187,3 +2187,18 @@ The lead asked in nudge 170 for a one-page plan: each seat's picture and chart o
 ### Next
 
 I stop here and wait for the coordinating session's message.
+
+## 2026-12-10: the seats' step with nudge 171, on the pilot's branch at 409042f
+
+The lead's nudge 171 is folded into the steps in the pilot's branch's copy of this report. The
+seats' plan at 5edfa2c stands unrewritten. Two points are for the lead:
+- **The idle time:** I propose letting the browser go after five minutes with no picture asked.
+- **The director's chart:** its tool's words call it the player's chart and promise the
+  player's pencil. I propose painting it from the player's ship; whether the director keeps
+  the pencil is the lead's word.
+
+It touches no file of this branch. Nothing is built.
+
+### Next
+
+I stop here and wait for the coordinating session's message.
