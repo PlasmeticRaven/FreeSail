@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 22:40 UTC (THE XEBEC: her wear's limit and her eased mizen go to the engine, in the tack-reading hash if it is open; the viewer's geometry tests: rows hers, rules the viewer's; the test's rename is the polacre's alone; her masts, stern, yard ids and words stand; her main is her largest sail, the split by the yards; what her report owes at the gate for X3, X5 and X6). Nudge number: 178.
+Latest note: 2026-12-10, 23:04 UTC (THE XEBEC'S BOOMKIN: her level-root row is 2.09 m at the beak's tip, a named stand-in with its reason; her bow is not redrawn in the old view; fault 86 carried for package 135's ships; her report says what head_m means in her file). Nudge number: 179.
