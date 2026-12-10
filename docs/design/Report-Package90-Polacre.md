@@ -261,3 +261,212 @@ tack is unpinned and her truth 7-724 holds her wear alone.
   is the viewer's (`tests/test_view_geometry.py`) or conftest's comes here with its figures.
 - Then her fast tier whole with its junit beside the base's (the base still running, about a
   fifth done), the slow tier and the testing report, pushed last.
+
+## 4. 2026-12-10: the owner's P-5 and P-6 built; her heave-to held; the lead's grants (bc352c0)
+
+### 4.1 What the commit holds
+
+- **P-5, her fore lateen's clew led aft.** It stands on her deck 7 m abaft the foot of the fore
+  mast, at x +3.21 (JUDGEMENT on the 7 m). The sail is 141 m² (old 64) and her plain sail 366 m²
+  (old 289). The question's "about 139" was a rough figure: cut on her module, x +3.0 gives 143.6
+  m² and the 7 m 141.4. Forfait's *Caméléon* figure is context only, in her module's words.
+- **P-6, the polacre of war floating lighter.** Her load is filed term by term in her module, each
+  term read from the files or a named figure, and her test re-reads each from the files:
+
+  | the laden trader | her cargo out | water | provisions | men | guns | shot and powder | her load |
+  |---|---|---|---|---|---|---|---|
+  | +321.5 t | −109.0 | +15.3 | +10.9 | +8.1 | +24.7 | +7.9 | **279.4 t** |
+
+  She floats **0.28 m higher** on the trader's hull. The rise is found from the trader's own drawn
+  waterplanes. Her figures, old beside new:
+  - draught 3.14 m (3.42);
+  - deck 0.70 m over her water (0.42);
+  - waterline 24.78 m (24.9);
+  - lateral plane 74.0 m² (80.9);
+  - rudder 2.5 m² on a span of 3.0 m (2.7 and 3.3);
+  - her drawn hull 279 t against the filed 279.
+
+  JUDGEMENTs: carriages a quarter of their pieces, 2.0 kg of provisions a man a day, no ballast,
+  her GM and balance the trader's.
+- **Truth 7-190's row moved:** her lowest lee port with a gun shuts at **12.80°** of heel (old
+  8.36), Nos. 3 and 5 within the next degree as before.
+- **Her rows moved by both**, each old beside new in `docs/dev/TuningNotes.md` ("The owner's P-5
+  and P-6"):
+  - her polar;
+  - her balance figures;
+  - the wear's pins for the polacre of war (490 to 492, 489 to 492);
+  - her place by draught in `tests/test_laid_afloat.py`. She is moved at the same four ports,
+    643, 50, 115 and 613 m from the mark (old 654, 60, 115, 621); `TRUTH_CASES` holds the same 31.
+- **The lead's nudge 177, written:**
+  - `_RIG_WORDS["polacre"]`, one line, with its test;
+  - her handling truths in `SLOW_TESTS` after the tartane's;
+  - the two guards renamed to names that list no hull, conftest's entries moved by name in the
+    same commit:
+    - `test_each_committed_files_whole_lateens_are_its_row_and_no_other`;
+    - `test_each_committed_files_poles_and_the_sails_on_them_are_its_row`.
+  - Kept as ruled: `spanish navy 1800` and `1818`, the heave-to's words, the classing test.
+- **The guards' moves for her files** (diana, the ship herself, laid afloat and yard level),
+  found by `--slow -m every_hull` on 2f23816 and measured on her files. On bc352c0's files,
+  `--slow -m every_hull` over those four and the two renamed guards: 235 passed, none failed.
+- **Her focused run on bc352c0's files** (`--slow`: her tests, the ports, the marks, truth 7-190
+  and the viewer's guards that name her): 2168 passed, 8 xfailed. 41 failed: her four 7-722
+  rows (4.3) and 37 in the viewer's test (4.4).
+
+### 4.2 Faults found and mended at their cause
+
+1. **Her main staysail's centre on the war file** was written from the trader's datum: 6.1 m
+   against its corners' 6.4. The cause: `g.staysail_from_cut` was handed the module's `DATUM`
+   where it wants the file's deck height. Mended there; no other height of hers is written from
+   the datum (read: the rest are above the datum, or pass the rise). New test: every sail's centre
+   against its corners on both files.
+2. **Truth 7-723's clock** started the brig at her first evolution of any kind, her spanker's
+   sheet at 23 s, not at her first hand on the two sails. Mended in the helper. Her first commit's
+   figures (the trader 145 s, the brig 230 s from 164 s) came from a scratch settle the test never
+   reads. Now: the trader 116 s from the order, before P-5 as after; the polacre of war 73 (old
+   72); the brig 264 s from her first hand on them, at 104 s.
+3. **Her square stern filed no round-up** (`round_up_m`). The viewer's transom guard caught it on
+   both files: "a square stern files its round-up, or is named with its reason". Her print reads
+   none. Filed now as a JUDGEMENT, marked `judged`: the brigs' sourced 5 in on their wing transom
+   (2.93 m half-breadth at the knuckle), carried by her 1.80 m to **0.08 m**. This follows the
+   xebec's way in nudge 178. It stands above her water, so her drawn displacement is unmoved.
+4. **Her transom flared:** 2.00 m at the taffrail over 1.80 m at the knuckle. With the round-up
+   filed, the same guard caught it next. The house's rule is that every transom is widest at its
+   knuckle (your ruling of 2026-11-07, package 75's B2b; `FLARED_TRANSOM` is empty). The cause was
+   my judgement, two shares of the breadth taken without reading that rule. Mended in her module:
+   the knuckle keeps 1.80 m, and the transom tumbles home above it as her side does amidships, by
+   her 0.20 m, to **1.60 m** at the taffrail (top over knuckle 0.89; the fleet's square sterns run
+   0.67 to 0.99). Only her rail aft moves, and the port triples there follow the drawn side
+   (quarterdeck 2.10 and 3.20 to 2.04 and 3.16). Her guns, water, displacements and lateral plane
+   are unmoved. No other file flares.
+5. **Found, not mine to mend:** a headsail cut by the cutter's rule files the area of its three
+   lengths, not of its drawn corners: her fore staysail 26 m² against 32.5. The tartane's jib is
+   the same, 34 against 27 (`tools/ships/tartane.py`, `jib_cut`). Her module follows the
+   tartane's rule as written. Say if either should file the corners' area.
+
+### 4.3 Held for the lead: her heave-to after P-5 (truth 7-722)
+
+**Stop.** With the clew led aft her heave-to leaves truth 12's band in 15 and 25 kn on both
+files. Her test is unchanged (never loosened): its rows at 15 and 25 kn fail, 4 of its 5, until
+you rule. Figures (seed 7, her speed at +300 s and its most over the ten minutes after, her head
+off the wind over them; the band is under 1.6 kn and 45 to 65°):
+
+| `clr_x_m` | 8 kn | 15 kn | 25 kn |
+|---|---|---|---|
+| 0.5 | 1.03/1.24, 56.7–62.9° | 2.19/2.27, 56.8–62.0° | 3.38/3.51 |
+| **1.0, filed** | **0.85/1.12, 57.0–62.7°** | **1.74/1.96, 55.0–60.8°** | **2.96, 55.3–56.6°** |
+| 1.25 | 0.67/1.05, 53.7–63.7° | 1.52/1.81 | 2.73 |
+| 1.5 | 44–69° | 1.24/1.70 | 2.53 |
+| 2.0 | 27–65° | 1.21/1.46, 29–70° | 1.87/2.07 |
+| 3.0 | 3–58°, sternway | 33–66° | 35–69° |
+| the polacre of war, 1.0 | 0.97/1.20, 57.4–61.8° | 1.98/2.08 | 3.03 |
+| old (64 m²), 1.0 | 0.43 | 0.87 | 1.18 |
+
+- **No figure of hers brings her within the band** in all three winds. Her fore lateen, left set
+  as the heave-to leaves it (Pol-D §5.2), drives her ahead.
+- **Taken in first** ("take in the fore lateen", then "heave to") she falls off: 80–85° in 15 kn
+  and 87° in 25.
+- **Led less far aft** (scratch, at 1.0):
+  - at 3.5 m (103 m²) she holds 15 kn (1.25/1.37), lies to 65.4° in 8 kn (just over the band)
+    and fails 25 kn (2.16);
+  - at 5.0 m (120 m²) she holds 8 kn only.
+
+  Only the old clew held all three.
+- **Her balance** moved with it. At 1.0 she has 5.36° of lee helm close-hauled and 0.76° of
+  weather helm abeam (old 1.76 lee and 2.17 weather). A little weather helm close-hauled wants
+  about +2.75, where she will not heave to at all. I keep 1.0 (no pin moved) until the heave-to
+  is ruled.
+
+**The lever, as her design names it:** "the fore lateen's sheet or trim hove to (eased, it draws
+less)" (Pol-D §5.2). That is the heave-to's (`freesail/evolutions/scripts.py`, the engine's), not
+her file's: her file has no trim to give. Three readings, each yours or the owner's:
+- **(a)** the engine eases a whole lateen's sheet hove to (perhaps beside the tack-reading hash's
+  mizen ease);
+- **(b)** the owner takes a shorter lead, trading sail for the heave-to (the figures above);
+- **(c)** truth 12's band is read otherwise for a lateen ship (the owner's "good enough").
+
+### 4.4 The viewer's test: her rows or the viewer's (a question)
+
+On her files `tests/test_view_geometry.py` fails 37 of its tests: 18 on each file (three of them
+on each tack) and one over every file. The two files fail alike, before P-6 and after. Nudge 178 (item 3, for the xebec)
+rules a ship's rows in that file hers and its rules the viewer's. My §7.1 row names the file as
+the viewer's.
+
+**May I write her rows?** Each would be measured by the viewer's own probes. Until you say, I
+leave the file as it stands. By kind:
+
+- **Rows: a table by file with no row of hers (`KeyError`), or a list she belongs on:**
+  - the bowsprit stands from the stem head (`BOWSPRIT_DRAWN`);
+  - each tier of ports drawn as a band (`TIERS_IN_THE_SIDE`: her upper and quarterdeck);
+  - a band follows the drawn side (`CHORD_OFF_THE_SIDE_M`);
+  - each line ends on her drawn rail, both tacks (`LINES_ON_THE_RAIL`);
+  - the lines as the game serves her;
+  - with no profile, the lines as before, both tacks;
+  - a stay to the stem, both tacks: the table first, then the rule below;
+  - `RIGHTLY_WITHOUT`, three tests. Her design gives her no gallery, lights or wale:
+    - a closed hull with no NaN ("gallery");
+    - each gallery and band of lights ("galleries_m");
+    - the stern lights seen only from abaft ("lights_m");
+  - the lists of files with a boom or a sheet across her, two tests (`NO_BOOM` and the boomed
+    files). Her mizen's sheet goes to a short boom over her transom, the tartane's outrigger:
+    - every boom topped up to clear her taffrail;
+    - every other gaff sail keeps its foot.
+  - the files whose yards the engine takes on a pole (`[files]`, a guard that counts files: "old:
+    the smack's alone; with the tartane's two files"). On both of hers, measured with
+    `Ship.on_pole`: `main.topsail.yard`, `main.topgallant.yard` and `mizzen.topsail.yard`. The
+    viewer already draws her poles as the engine hands them; only the list wants her two files.
+
+  Before P-6 I measured on both files: `BOWSPRIT_DRAWN` (1.170, 4.08°); `CHORD_OFF_THE_SIDE_M`
+  0.0003; the lines on her rail as listed in 3.4's run. The polacre of war's will be measured
+  again on her raised profile.
+- **Rules: the viewer's.** Nothing is invented in her file:
+  - **STEM_TACKED:** her three head stays are each `of: fore.mast`, level 0 on her pole fore, so
+    the viewer lands all three on her stem head. Her head sails' tacks are on her bowsprit, as
+    her file's corners put them: the fore staysail at x 16.95 and the jib at 18.66. The viewer's
+    stay-landing rule reads a stay's level from its spar's class, as A5 read yards.
+  - **The courses' sheet guard:** her taffrail x −12.93 lies 0.018 m from 0.52 × 24.9 on the
+    trader. On the polacre of war it is 0.044 m, from 0.52 × 24.78. Either way the guard cannot
+    tell it from a stern drawn without a profile. The sheet does reach her taffrail.
+  - **The lower mast's foot guard:** her fore mast's foot stands on a deck strip whose sheer
+    rises 0.257 m across it, beyond the guard's 5 cm filter.
+  - **The yards hang from the bowsprit:** `KeyError: 'jib_boom'`. It wants a jib boom she has
+    not got, as the xebec's ruling names for hers.
+- **Her bowsprit, a question:** her module heels it on the deck at the fore mast, steeved 15°.
+  It crosses the stem's fore face about 2.3 m over the trader's water, 1.55 m under her stem
+  head, where the viewer roots the drawn spar.
+- **Her file's, mended:** the transom's round-up and its flare (4.2 items 3 and 4).
+
+### 4.5 Read on the trunk, and one thing for her gate's words
+
+- **Nudges 179 and 180** are on her branch, merged as a merge commit (aae80da); both touch docs
+  only. Nothing in them is asked of her, and her gate does not wait on the xebec's words.
+- **Nudge 180's `reduce sail`, on her today** (seed 7, the trader settled by the wind under
+  plain sail in 35 kn, each order given when the last was done, 700 s apart):
+  - The first three orders reef her main topsail to one, two and three reefs. The first also
+    hauls down her jib (it was loaded), and each says "Not done" for her mizen topsail (no reef
+    bands) and her topgallant (already furled).
+  - The fourth is refused: "Could not shorten sail: 'take in the topgallants': The main
+    topgallant is already furled; 'reef the topsails, one reef': ...".
+  - She is left at 8.7 kn under her fore lateen (141 m², now her largest sail), her course, her
+    close-reefed main topsail, her mizen lateen and her mizen topsail. No `shorten sail` touches
+    a lateen or her course.
+  - **`take in the fore lateen` serves:** it is accepted, waits for the hands at the topsail,
+    and brails her fore lateen up 137 s after they go to it. With it in she comes up: her sails
+    lift with the wind 45° on her bow, her leeway reaches 41°, and she carries 2.1 kn.
+  - The polacre of war, probed once in 25 kn, reefs her main topsail and keeps both lateens set
+    alike.
+  - In my first probe I gave the orders 300 s apart, while the first reef was still being
+    taken: the later orders reefed nothing. That probe is not the measure above.
+
+  The list is the vocabulary's and the engine's, not her file's. My testing report will give
+  it as what a player meets today, with the order that serves meanwhile, as nudge 178 asks.
+
+### 4.6 Next
+
+- **Your rulings on 4.3 and 4.4**; the tack when the engine's hash is on the trunk (merged as a
+  merge commit, never a rebase), pinned in truth 7-724.
+- **Then her hash:**
+  - her fast tier whole with its junit beside the base's (base 10573 passed, 8 skipped,
+    1 xfailed);
+  - the slow tier;
+  - `--slow -m every_hull`;
+  - the testing report, pushed last.
