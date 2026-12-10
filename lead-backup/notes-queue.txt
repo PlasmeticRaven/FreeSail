@@ -634,3 +634,6 @@ OWED BY ME: (a) the gold-standard scenes: two sets first (when a station is woke
 
 == 2026-12-10 19:31 UTC ==
 THE OWNER (direct, ~19:28): "Understood and agreed." + for package 135: inland terrain not visible from the water greatly simplified; only terrain needed for coastal navigation or pilotage detailed; dangers above water and marks drawn (stand-ins for most marks; a fair first set of models for dangers); clouds and weather from the simulation; starfield and moon if possible. NUDGE 166 written and pushed (recorded verbatim in CarriedForward section 7 too). Next nudge 167. The owner did not object to step 3's launch on Fable at the next check-in (20:01): LAUNCH IT THEN, telling the owner in the same message.
+
+== 2026-12-10 19:33 UTC ==
+THE OWNER (direct): package 135 does NOT do all of the terrain; the world's heights go to the chart session for sub-allocation eventually, "if you agree". I AGREE: recorded (nudge 167; CarriedForward section 5): 135 builds how the view draws and is served land, dangers and marks, proved off Cartagena, and owes the chart session the format; the world's heights are the chart session's by the method, when the owner sets it going. Next nudge 168.
