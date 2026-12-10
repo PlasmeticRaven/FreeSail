@@ -1384,8 +1384,12 @@ BOWSPRIT_DRAWN = {
     # named stand-in, held where the drawn spar is rooted, on her stem head at x +12.75, 3.85 m over
     # the trader's water (4.13 the polacre of war's), its 8.01 m up to her end's 4.42 (4.70), 4.08
     # degrees. Her file heels the spar on deck at the fore mast, steeved 15 degrees, crossing the
-    # stem's fore face 1.55 m under the stem head, its end at x +20.37 where the drawn end stands at
-    # +20.74. Her bow drawn as her file has it waits on fault 86 (package 135). Old: no row
+    # stem's fore face at its `x_m`, +12.63, 2.35 m over the trader's water (2.63), 1.50 m under the
+    # drawn root (the viewer's measure; her report's first 1.55 rounded the crossing to 2.3 m), its
+    # end at x +20.37 where the drawn end stands at +20.74. Her three head stays drawn from her fore
+    # masthead to the stem head, where her file leads them to her bowsprit, each tack 4.17, 5.90 and
+    # 7.64 m off its drawn stay (the viewer's report, Report-Package90-Viewer.md). Her bow and stays
+    # drawn as her file has them wait on fault 86 (package 135). Old: no row
     POLACRE: (1.170, 4.08),
     POLACRE_OF_WAR: (1.170, 4.08),
 }
