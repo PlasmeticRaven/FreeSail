@@ -26,6 +26,7 @@ import threading
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -882,6 +883,27 @@ def test_a_game_started_with_a_seat_and_a_brief_is_the_servers_game_taken_up_in_
 # ---------------------------------------------------------------------------
 
 
+def test_a_refusal_names_a_file_in_the_players_words_however_the_path_is_spelt():
+    """Package 128, step 3 (carried fault 77's harbour line): the maker's proof finds each
+    file a scenario names by its whole path and says a refusal in the player's own words
+    for it. On Windows the path found is spelt with backward slashes and the ship loader
+    says it with forward ones, so the whole path was said ("D:/a/FreeSail/FreeSail/data/
+    ships/nope.yaml: no such ship file.", the first weekly whole suite on Windows). Either
+    spelling of the path found is put back to what the player wrote, on any system."""
+    said = {r"D:\a\FreeSail\FreeSail\data\ships\nope.yaml": "data/ships/nope.yaml"}
+    for spelt in (
+        r"D:\a\FreeSail\FreeSail\data\ships\nope.yaml",  # as Windows finds it
+        "D:/a/FreeSail/FreeSail/data/ships/nope.yaml",  # as the ship loader says it
+    ):
+        words = Harbour._in_their_words(f"{spelt}: no such ship file.", said)
+        assert words == "data/ships/nope.yaml: no such ship file.", spelt
+    # a path found as the player wrote it is left alone, and the longer path first
+    both = {"/srv/game/data/ships/a.yaml": "a.yaml", "/srv/game/data": "the data"}
+    assert Harbour._in_their_words("/srv/game/data/ships/a.yaml in /srv/game/data", both) == (
+        "a.yaml in the data"
+    )
+
+
 def test_the_maker_reads_proves_and_saves_in_the_players_place(port, client):
     r = client.get("/api/harbour/scenario", params={"path": "data/scenarios/smack-falmouth.yaml"})
     assert r.status_code == 200
@@ -1462,6 +1484,32 @@ def browser_page(tmp_path):
         live.close()
 
 
+# Package 128, step 3 (line 16): what a save in the maker's page is waited by. The tests
+# clicked, waited ten seconds for the page to say it was busy and sixty for it to say it
+# was not; the round trip's saves take 55 to 61 seconds on an idle build machine and 71 to
+# 76 on a busy one (the save proves the scenario by making its whole game, beside a game
+# already running), so the sixty was the machine's and failed three runs in four under
+# load. The wait is drawn from what the page itself reports, in its own order: the answer
+# to the save it posted (the one request the click makes on that route), then its busy
+# word put down, which it does when the lists and the form are read back. Each is given
+# ten minutes: a bound against a page that never answers, never the measure of a save.
+SAVE_ANSWERED_MS = 600_000
+
+
+def _save_in_the_maker(pg) -> None:
+    """Click the maker's save and wait for the page to have done with it: saved, by the
+    server's own answer, and the page at rest again."""
+
+    def the_saves_answer(r) -> bool:
+        return r.request.method == "POST" and urlsplit(r.url).path == "/api/harbour/scenario"
+
+    with pg.expect_response(the_saves_answer, timeout=SAVE_ANSWERED_MS) as answer:
+        pg.click("#btn-m-save")
+    said = answer.value
+    assert said.status == 200, f"the save was answered {said.status}: {said.text()[:400]}"
+    pg.wait_for_function("window.freesailHarbour.busy === false", timeout=SAVE_ANSWERED_MS)
+
+
 def test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip(browser_page):
     pg, live, port, errors = browser_page
     pg.goto(live.url + "/")
@@ -1493,9 +1541,7 @@ def test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip(brow
         pg.wait_for_function(
             f"document.getElementById('m-source').textContent.indexOf('{stem}') >= 0"
         )
-        pg.click("#btn-m-save")
-        pg.wait_for_function("window.freesailHarbour.busy === true", timeout=10_000)
-        pg.wait_for_function("window.freesailHarbour.busy === false", timeout=60_000)
+        _save_in_the_maker(pg)
         assert not pg.is_visible("#m-refusal"), pg.inner_text("#m-refusal")
         saved = port.place / f"{stem}.yaml"
         assert saved.read_bytes() == (SCENARIOS / f"{stem}.yaml").read_bytes(), stem
@@ -1505,9 +1551,7 @@ def test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip(brow
     pg.click("#maker fieldset[data-part=day] > legend")
     pg.fill('#maker [data-field="seed"]', "11")
     pg.fill("#m-name", "dispatches-11")
-    pg.click("#btn-m-save")
-    pg.wait_for_function("window.freesailHarbour.busy === true", timeout=10_000)
-    pg.wait_for_function("window.freesailHarbour.busy === false", timeout=60_000)
+    _save_in_the_maker(pg)
     old = (SCENARIOS / "dispatches-falmouth.yaml").read_text(encoding="utf-8")
     new = (port.place / "dispatches-11.yaml").read_text(encoding="utf-8")
     assert new == old.replace("\nseed: 7\n", "\nseed: 11\n")
@@ -1736,9 +1780,7 @@ def test_in_the_browser_the_sheet_is_folded_and_each_part_says_what_is_set(brows
     pg.wait_for_function(
         "document.querySelector('#maker [data-line=day]').textContent.indexOf('seed 7') >= 0"
     )
-    pg.click("#btn-m-save")
-    pg.wait_for_function("window.freesailHarbour.busy === true", timeout=10_000)
-    pg.wait_for_function("window.freesailHarbour.busy === false", timeout=60_000)
+    _save_in_the_maker(pg)
     assert not pg.is_visible("#m-refusal"), pg.inner_text("#m-refusal")
     assert (port.place / "blockade.yaml").read_bytes() == (SCENARIOS / "blockade.yaml").read_bytes()
     # a brief written out, with examples the form has no field for: the tone changed in the
@@ -1823,9 +1865,7 @@ def test_in_the_browser_every_ship_is_set_up_on_her_card_and_the_scenario_made_i
     )
     assert "Swift; her fit long guns; a King's ship" in pg.inner_text('#maker [data-line="ship"]')
     pg.fill("#m-name", "two-cutters")
-    pg.click("#btn-m-save")
-    pg.wait_for_function("window.freesailHarbour.busy === true", timeout=10_000)
-    pg.wait_for_function("window.freesailHarbour.busy === false", timeout=60_000)
+    _save_in_the_maker(pg)
     assert not pg.is_visible("#m-refusal"), pg.inner_text("#m-refusal")
     import yaml
 
@@ -1923,9 +1963,7 @@ def test_in_the_browser_a_convoy_is_built_from_an_empty_sheet_and_one_read_is_ke
         "the Falmouth trade, a convoy in order of sailing (nancy, hope, mary-ann)."
     )
     pg.fill("#m-name", "a-convoy")
-    pg.click("#btn-m-save")
-    pg.wait_for_function("window.freesailHarbour.busy === true", timeout=10_000)
-    pg.wait_for_function("window.freesailHarbour.busy === false", timeout=60_000)
+    _save_in_the_maker(pg)
     assert not pg.is_visible("#m-refusal"), pg.inner_text("#m-refusal")
     import yaml
 
@@ -2023,9 +2061,7 @@ def test_in_the_browser_a_chronometer_and_a_supercargo_are_added_and_are_in_the_
     assert "Mr Tregenza, the master (skill 0.5), Mr Pentreath, the supercargo" in line
     assert "in the hold 12 tons of tin" in line and "one thing aboard or ashore" in line
     pg.fill("#m-name", "with-a-chronometer")
-    pg.click("#btn-m-save")
-    pg.wait_for_function("window.freesailHarbour.busy === true", timeout=10_000)
-    pg.wait_for_function("window.freesailHarbour.busy === false", timeout=60_000)
+    _save_in_the_maker(pg)
     assert not pg.is_visible("#m-refusal"), pg.inner_text("#m-refusal")
     import yaml
 
@@ -2101,9 +2137,7 @@ def test_in_the_browser_the_day_the_weather_and_the_ports_are_set_whole(browser_
     pg.click("#btn-m-read")
     pg.wait_for_function("document.getElementById('m-source').textContent.indexOf('blockade') >= 0")
     assert "name: the low" in pg.input_value("#m-systems")
-    pg.click("#btn-m-save")
-    pg.wait_for_function("window.freesailHarbour.busy === true", timeout=10_000)
-    pg.wait_for_function("window.freesailHarbour.busy === false", timeout=60_000)
+    _save_in_the_maker(pg)
     assert (port.place / "blockade.yaml").read_bytes() == (SCENARIOS / "blockade.yaml").read_bytes()
     # a scenario made with the day, the weather and the ports whole
     pg.click("#btn-m-new")
@@ -2129,9 +2163,7 @@ def test_in_the_browser_the_day_the_weather_and_the_ports_are_set_whole(browser_
     pg.fill("#m-ports-state", "falmouth: {}\nbrest:\n  closed_to: [britain]\n")
     assert "systems' words changed here" in pg.inner_text('#maker [data-line="weather"]')
     pg.fill("#m-name", "the-day-whole")
-    pg.click("#btn-m-save")
-    pg.wait_for_function("window.freesailHarbour.busy === true", timeout=10_000)
-    pg.wait_for_function("window.freesailHarbour.busy === false", timeout=60_000)
+    _save_in_the_maker(pg)
     assert not pg.is_visible("#m-refusal"), pg.inner_text("#m-refusal")
     import yaml
 

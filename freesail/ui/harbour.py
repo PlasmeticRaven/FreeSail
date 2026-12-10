@@ -1865,10 +1865,13 @@ class Harbour:
     @staticmethod
     def _in_their_words(text: str, said: dict[str, str]) -> str:
         """The proof's words with each file named as the player named it, not as it was
-        found (its whole path)."""
+        found (its whole path), however the words spell that path: the ship loader says a
+        path with forward slashes on every platform, where Windows finds it with backward
+        ones (package 128, step 3: "D:/a/.../data/ships/nope.yaml: no such ship file." was
+        said there, the whole path, for "data/ships/nope.yaml: ...")."""
         for path, given in sorted(said.items(), key=lambda kv: -len(kv[0])):
             if path != given:
-                text = text.replace(path, given)
+                text = text.replace(path, given).replace(path.replace("\\", "/"), given)
         return text
 
     def save_scenario(

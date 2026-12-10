@@ -262,6 +262,14 @@ def test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_
         {"content": [_call("stand_by", until="a glass")]},
     ]
     got: dict[str, Any] = {"out": io.StringIO()}
+    # Package 128, step 3 (line 7): the two tests of this file share one live game, and a
+    # station taken again keeps its record of what it was shown. This test read "the chart
+    # this model was shown" as the first chart in that whole record; run after the bridge's
+    # test it found the bridge's chart, drawn a minute of the game's clock earlier, and
+    # failed three tries in four ("put back at ... (08:12)" where it looked for 08:11). What
+    # this door's model was shown is what the record gained after this door sat down.
+    with game.driver.lock:
+        shown_before = len(game.harness.transcript) if game.harness is not None else 0
     with MessagesServer(KEY, replies) as srv:
 
         def run() -> None:
@@ -306,7 +314,8 @@ def test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_
         assert len(images) == 1, f"{what}: {text_of(res['content'])[:300]}"
         assert images[0]["source"]["media_type"] == "image/png"
         words = text_of(res["content"])
-        note = [n for e in game.harness.transcript for n in e.get("shown", [])]
+        note = [n for e in game.harness.transcript[shown_before:] for n in e.get("shown", [])]
+        assert sorted(n["view"] == "chart" for n in note) == [False, True], note  # this door's two
         pic = next(n for n in note if (n["view"] == "chart") == (what == "the chart"))
         data = base64.standard_b64decode(images[0]["source"]["data"])
         measured[what] = must_be_a_picture(data, pic["width"], pic["height"], what)
