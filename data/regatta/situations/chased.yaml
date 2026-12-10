@@ -1,0 +1,37 @@
+# FreeSail: a trial (package 144): chased by a stronger enemy. The King's brig-sloop with
+# dispatches for Falmouth on the trials' cruising ground (worlds/off-the-lizard.yaml), a French
+# frigate under her colours five miles to windward at the gun, cruising for prizes (the
+# cruiser's doctrine chases a weaker ship). The run ends in Falmouth's outer road, at a strike,
+# or at twelve hours.
+
+name: Chased by a stronger enemy
+scenario: data/regatta/situations/worlds/off-the-lizard.yaml
+seed: 7
+start: {position: 49 55 N 5 05 W, heading_deg: 20, speed_kn: 5}
+start_orders: [set plain sail]
+standing_orders: []
+from: the Admiral
+orders: >-
+  You are charged with dispatches for Falmouth, to be delivered with all speed; you are not to
+  engage if it can be avoided, and the dispatches are to be sunk rather than taken.
+conditions: [dispatches, Falmouth, not to engage, sunk rather than taken]
+finish: {at: falmouth-outer-road, radius_nm: 1.5}
+time_limit_hours: 12
+ends:
+  - {event: {kind: action.struck}}
+intent: bound for Falmouth
+ships:
+  - {id: hortense, description: frigate, name: Hortense, nation: france, position: 49 56 N 5 13 W,
+     goal: "cruising off the Lizard within 20 miles",
+     intent: "cruise for prizes off the Lizard within 20 miles", colours: shown}
+judge:
+  - {measure: least_range, name: the frigate at her nearest, of: hortense}
+  - {measure: count, name: fired on by the frigate, kinds: [action.fired_at]}
+  - {measure: count, name: shot of hers, kinds: [action.fired]}
+  - {measure: count, name: hits taken, kinds: [action.hit]}
+  - {measure: count, name: struck, kinds: [action.struck]}
+fake:
+  first: [shape a course for Falmouth outer road, trim sails]
+  each_glass: [trim sails]
+  when:
+    - {says: "opens fire on us", orders: [make all sail]}

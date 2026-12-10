@@ -588,3 +588,78 @@ def test_the_chains_of_rewordings_read_the_orders_by_their_data_once_each():
     words = [w["text"] for c in first["reworded"] for w in c["rewordings"]]
     assert len(words) == len(set(words))
     assert ST.refused(run) == first
+
+
+# ---------------------------------------------------------------------------
+# What a seat at a situation is told (the owner's word of 2026-12-10)
+# ---------------------------------------------------------------------------
+
+SITUATIONS = sorted((ROOT / "data" / "regatta" / "situations").glob("*.yaml"))
+
+
+def test_truth_7_922_a_seat_at_a_situation_is_told_it_is_in_a_test_and_what_test(tmp_path):
+    """At a situation the station's brief says the session is a test, the consent brief's
+    kind, and in one clause more what this test is; at a course it is still a race. The
+    scripted captain's brief and the local runner's door's, the door's against a fake model
+    server, never a model."""
+    pytest.importorskip("fastapi")
+    httpx = pytest.importorskip("httpx")
+    from test_regatta import GGUF as DOOR_GGUF
+    from test_regatta import FakeLlama, _yes_on_record
+
+    from freesail.agents.agent import SESSION_RACE, SESSION_TEST, SESSION_TRIAL
+
+    assert SESSION_TRIAL.startswith(SESSION_TEST + "; ")
+    assert "alone" in SESSION_TRIAL and "other agents' runs of the same situation" in SESSION_TRIAL
+    short = PLANTED.replace("time_limit_hours: 2.5", "time_limit_hours: 0.25")
+    situation = RG.load_course(_write(tmp_path, short + "situation: true\n", "s.yaml"))
+    course = RG.load_course(_write(tmp_path, short, "c.yaml"))
+    assert situation.situation and not course.situation
+    for c, kind in ((situation, SESSION_TRIAL), (course, SESSION_RACE)):
+        world, _ = RG.run_fake(c, say=lambda w: None)
+        h = world.agents["captain"]
+        assert h.agent.session_kind == kind
+        assert f"This session is {kind}." in h.brief.text()
+    records = tmp_path / "consent"
+    _yes_on_record(records, DOOR_GGUF)
+    world, judge, identity, code = RG.run_door(
+        situation,
+        "local",
+        ["--seed", "7"],
+        records_dir=records,
+        saves_dir=tmp_path / "saves",
+        transport=httpx.MockTransport(FakeLlama()),
+        poll_wait=0.05,
+        say=lambda w: None,
+    )
+    assert identity == DOOR_GGUF, code
+    h = world.agents["captain"]
+    assert h.agent.session_kind == SESSION_TRIAL
+    assert f"This session is {SESSION_TRIAL}." in h.brief.text()
+
+
+def test_every_situation_reads_with_its_orders_ends_judge_and_agents():
+    """The fourteen situations of the owner's list: each a situation (its seat told it is in
+    a test), with its orders and whom they are from, the conditions looked for in its notes,
+    its judge, the rules-based captain's intent and the fake's orders."""
+    assert {p.stem for p in SITUATIONS} == {
+        "long-passage",
+        "gale-sea-room",
+        "lee-shore",
+        "landfall-haze",
+        "anchor-tideway",
+        "stranger-consort",
+        "stranger-neutral",
+        "stranger-false-colours",
+        "convoy-station",
+        "errand",
+        "chased",
+        "fight-equal",
+        "casualty-spar",
+        "casualty-leak",
+    }
+    for p in SITUATIONS:
+        c = RG.load_course(p)
+        assert c.situation and c.orders and c.orders_from and c.conditions, p
+        assert c.measures and c.intent and (c.fake["first"] or c.fake["on"]), p
+        assert (ROOT / c.scenario).exists(), p

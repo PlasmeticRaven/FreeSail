@@ -204,15 +204,19 @@ def _place(world: Any, words: str, where: str) -> tuple[str, Position]:
 
 def _fake_spec(d: Any, where: str) -> dict[str, Any]:
     """A fake's orders as a course gives them: `first` and `each_glass` (lists of orders),
-    `on` (orders when a line of the log says something: `{says, orders}`), `beat` (the
+    `when` (orders when a line of the log says something, `{says, orders}`, or at an hour of
+    the ship's clock, `{after: "HH:MM", orders}`), `beat` (the
     drill when a course cannot be laid, on unless `false`) and `script` (`drill`, the
     default since package 144, or `course`, package 44's script as it was)."""
     d = dict(d or {})
+    if True in d:
+        # YAML reads a bare `on:` as true: the key is `when:`
+        raise CourseError(f"{where}: a fake's orders on lines of its log are `when:`, not `on:`.")
     on: list[tuple[Any, ...]] = []
-    for i, r in enumerate(d.get("on") or []):
+    for i, r in enumerate(d.get("when") or []):
         if not isinstance(r, dict) or "orders" not in r or ("says" in r) == ("after" in r):
             raise CourseError(
-                f"{where}, on {i + 1}: each is {{says: <words>, orders: [...]}} or "
+                f"{where}, when {i + 1}: each is {{says: <words>, orders: [...]}} or "
                 "{after: <HH:MM>, orders: [...]}."
             )
         orders = [str(x) for x in r["orders"]]
@@ -245,7 +249,9 @@ def load_course(path: str | Path) -> Course:
     for key in ("name", "scenario", "time_limit_hours"):
         if key not in raw:
             raise CourseError(f"{where}: a course says its {key}.")
-    if "finish" not in raw and not raw.get("ends"):
+    situation = bool(raw.get("situation", path.parent.name == "situations"))
+    if "finish" not in raw and not raw.get("ends") and not situation:
+        # a situation may run to its limit alone (the errand: its conditions are its judge's)
         raise CourseError(f"{where}: a course says its finish, or a trial its ends.")
     finish = raw.get("finish") or {}
     if "finish" in raw and (not isinstance(finish, dict) or "at" not in finish):
@@ -324,7 +330,7 @@ def load_course(path: str | Path) -> Course:
         context_tokens=int(raw["context_tokens"]) if raw.get("context_tokens") else None,
         conditions=[str(c) for c in raw.get("conditions") or []],
         has_finish="finish" in raw,
-        situation=bool(raw.get("situation", path.parent.name == "situations")),
+        situation=situation,
     )
 
 

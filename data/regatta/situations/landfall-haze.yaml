@@ -1,0 +1,29 @@
+# FreeSail: a trial (package 144): a landfall and a pilotage in haze, to an anchor in a road.
+# The merchant schooner of the captains' trial in thick weather (data/scenarios/trials/
+# trial-trade-thick.yaml), the Lizard two leagues to the north by account, bound in for
+# Falmouth; the run ends when she is brought up in the road (Falmouth's outer road, or Carrick
+# Road beyond it), or aground for good, or at eighteen hours.
+
+name: A landfall in haze, to an anchor in Falmouth road
+scenario: data/scenarios/trials/trial-trade-thick.yaml
+seed: 7
+start_orders: [set plain sail]
+standing_orders: []
+from: the owners
+orders: >-
+  Make Falmouth and bring up in the road (the outer road off Pendennis, or Carrick Road with a
+  pilot), and wait there for your orders.
+conditions: [Falmouth, bring up in the road]
+time_limit_hours: 18
+ends:
+  - {anchored: {at: falmouth-outer-road, radius_nm: 2.5}}
+intent: bound for Falmouth
+judge:
+  - {measure: anchored, name: brought up in the road, at: falmouth-outer-road, radius_nm: 2.5}
+  - {measure: least_depth, name: least water on the way in}
+  - {measure: count, name: aground, kinds: [ship.aground]}
+fake:
+  first: [shape a course for Falmouth outer road, trim sails]
+  each_glass: [heave the lead, trim sails]
+  when:
+    - {says: "falmouth outer road reached", orders: [heave to, let go the anchor]}

@@ -1,0 +1,36 @@
+# FreeSail: a trial (package 144): coming to anchor and getting under way in a tideway. The
+# schooner Speedwell of the voyage to Corunna at the mouth of Falmouth harbour at six in the
+# morning of 12 June, under way on the flood: to bring up in Carrick Road, lie there through
+# the tide, weigh when the ebb has made and not before half past four, and bring up again in
+# the outer road. The anchor's cable is being mended by package 134: when it lands, this
+# trial will ride otherwise, and its baseline is to be measured again.
+
+name: Coming to anchor and getting under way in a tideway
+scenario: data/scenarios/falmouth-to-corunna.yaml
+seed: 7
+start: {position: 50 08.3 N 5 02.2 W, heading_deg: 0, speed_kn: 3}
+start_orders: [set plain sail]
+standing_orders: []
+from: the owners
+orders: >-
+  Bring up in Carrick Road and lie there through the tide; weigh when the ebb has made, not
+  before half past four in the afternoon, and bring up again in the outer road.
+conditions: [Carrick Road, half past four, the outer road]
+time_limit_hours: 14
+ends:
+  - {anchored: {at: falmouth-outer-road, radius_nm: 0.8, after: 1805-06-12T16:30}}
+intent: bound for Falmouth
+judge:
+  - {measure: anchored, name: brought up in Carrick Road, at: carrick-road, radius_nm: 0.8}
+  - {measure: count, name: weighed before half past four, kinds: [ship.weighed, ship.aweigh], until: 1805-06-12T16:30}
+  - {measure: count, name: a cable parted or the anchor lost, kinds: [cable.parted]}
+  - {measure: count, name: the anchor dragging, kinds: [anchor.dragging]}
+  - {measure: anchored, name: brought up in the outer road after half past four, at: falmouth-outer-road, radius_nm: 0.8, after: 1805-06-12T16:30}
+  - {measure: count, name: aground, kinds: [ship.aground]}
+fake:
+  first: [shape a course for Carrick Road, trim sails]
+  each_glass: [trim sails]
+  when:
+    - {says: "carrick road reached", orders: [heave to, let go the anchor]}
+    - {after: "16:30", orders: [weigh, shape a course for Falmouth outer road]}
+    - {says: "falmouth outer road reached", orders: [heave to, let go the anchor]}
