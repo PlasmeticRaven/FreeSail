@@ -11525,6 +11525,16 @@ class GetUnderWayScript(_AnchorScript):
         dyn = ship.dyn
         if self.swing is not None:
             self.swing.advance(dt, factor)
+        if self.phase in ("cast", "under_way") and ship.extra.get("aground"):
+            # Package 134 (carried fault 48): she has taken the ground with her anchor aweigh,
+            # casting or standing out. She is not under way, and the work ends here in words
+            # with her anchor where it is; never "Under way ... full and by" said of a ship
+            # the ground holds (the 74 and the three-decker in Carrick Road, 12 kn from the
+            # south-west, were told so while aground)
+            dyn.helm_mode = HelmMode.RUDDER
+            dyn.target_rudder = 0.0
+            self.fail(f"she has taken the ground; {anchor_left_words(self.anchor)}")
+            return
         if self.fore_and_aft and self.phase in (
             "rig_capstan",
             "heave_short",

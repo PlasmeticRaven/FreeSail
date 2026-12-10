@@ -380,6 +380,7 @@ def laid_at_her_anchor(hull: Any) -> str | None:
         # any other marked down on ground out of her reach weighed (the last round, item 3)
         _weighed_out_of_reach([a for a in down if a not in riding])
         _nothing_set_no_way(ship)
+        _helm_amidships(ship)
         hull._far_anchored = True
         return None
     depth = None
@@ -423,6 +424,7 @@ def laid_at_her_anchor(hull: Any) -> str | None:
     # the let-go order's own warnings (the deep road, the cable, the swinging room, the water
     # at low water against her draught)
     _anchoring_warnings(ship, chosen, depth, chosen.scope_m)
+    _helm_amidships(ship)
     hull._far_anchored = True
     return None
 
@@ -614,6 +616,18 @@ def _nothing_set_no_way(ship: Any) -> None:
         dyn.speed = 0.0
     if hasattr(dyn, "r"):
         dyn.r = 0.0
+
+
+def _helm_amidships(ship: Any) -> None:
+    """The helm left amidships, as the coming-to-anchor leaves it when she is brought up
+    (`scripts.ComeToAnchorScript`'s "Brought up"): package 134, carried fault 40. Before, a
+    ship laid at her anchor kept the course her waking gave the helm, and the rudder hunted
+    hard over each way as she swung to wind and tide."""
+    from freesail.ship.parts import HelmMode
+
+    dyn = ship.dyn
+    dyn.helm_mode = HelmMode.RUDDER
+    dyn.target_rudder = 0.0
 
 
 def _seat_follows(root: Any, person: Any, hull: Any) -> None:

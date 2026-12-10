@@ -822,6 +822,12 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # 2026-11-28
         "test_tartane.py::test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands"
         "_called_if_too_few",
+        # package 134 (truths 7-830 and 7-831): the three-decker getting under way into the
+        # ground (13.7 s alone), and the helm at every hull's take-up (5.3 s a case alone)
+        "test_anchor_cable_134.py::test_a_ship_that_takes_the_ground_getting_under_way_is_not"
+        "_told_she_is_under_way",
+        "test_anchor_cable_134.py::test_the_helm_is_left_amidships_at_a_take_up_at_anchor_on"
+        "_every_hull",
     }
 )
 
@@ -923,6 +929,8 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_subtypes.py::test_every_index_rows_fit_is_a_fit_of_her_file_and_her_roles_captains"
         "_roles",
         "test_take_up_at_anchor.py::test_a_ship_taken_up_asleep_at_her_anchor_is_laid_at_it_on"
+        "_every_hull",
+        "test_anchor_cable_134.py::test_the_helm_is_left_amidships_at_a_take_up_at_anchor_on"
         "_every_hull",
         "test_the_ship_herself.py::test_every_committed_ships_class_words_read_as_her_class",
         "test_three_decks.py::test_no_committed_file_but_hers_carries_a_middle_deck",
