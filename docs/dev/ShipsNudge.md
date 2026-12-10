@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 23:42 UTC (THE POLACRE AFTER P-5 AND P-6: her heave-to is the engine's, a whole lateen's sheet eased hove to, by one rule, in claude/pkg-90-tack-reading; her rows in the viewer's test by the xebec's arrangement, her bowsprit's root a named stand-in; a headsail files as the cutter's rule does, fault 87 carried; reduce sail to reach a mixed rig if no committed ship moves, her gate not waiting on it). Nudge number: 182.
+Latest note: 2026-12-10, 23:44 UTC (A NUMBER SET RIGHT: fault 87 is the headsail's filed area; 88 and 89 are two long days Windows sails otherwise; box her off, if no order serves a ship of lateens aback, is fault 90; no reply needed). Nudge number: 183.
