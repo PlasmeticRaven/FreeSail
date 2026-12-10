@@ -5453,3 +5453,11 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
   - The owner named by a pronoun in older documents, outside the hash's added lines (among them `docs/DesignProposal.md`, `docs/agents/Harness.md`, `docs/agents/ConsentAndPreferences.md`, `docs/design/NotesForM7.md` and `docs/design/Design-ShipBought.md`).
   - `tests/test_captain_trials.py:379` says "wears to heave to for her cast at 57841". The wear is at 58,131, and the heave-to's order at 57,841.
 - **The tiers:** both, whole, began on the hash at 22:05 UTC, with Node on the path: the fast tier in two shards, every hull, the slow rest in three shards, and pace. I will report them under a later heading on this branch.
+
+## The tiers on `edfa2b41`: the fast tier is whole but for one pin the hash moved, mended in `e23515e4` (2026-12-10, 23:59 UTC)
+- **The fast tier, whole, on the hash**, with Node on the path, in two shards: 10,582 passed, 3 failed, and 1 expected failure (the trunk's own, decision 60 in `tests/test_agents.py`).
+  - **One failure is a pin the hash moves, and I had missed it in the list of what moves.** `tests/test_lateen_whole.py::test_a_wear_given_up_by_a_ship_of_today_says_what_it_said[polacre]` read "" from `lateen_wear_given_up` for every committed file. Fault 79 reads a lateen hull by her rig, so the tartane and the guarda-costa are all-lateen hulls as they load. With no way and nothing to the mast, their wear's give-up now adds ", nor pay off. 'Box her off' pays her head off and fills her".
+    - The mend is `e23515e4`, one commit after the hash's report: the test and a note alone. The test pins each file: the twenty to "", and each all-lateen hull, the two tartanes among them, to the box-off words. Nothing is skipped or loosened.
+    - It is declared old beside new in `docs/dev/TuningNotes.md`, "The tiers on the hash: a third pin, moved by fault 79 and declared after the hash". The code is the hash's. The test passes on `e23515e4`.
+  - **Two picture tests failed under load:** `test_pictures.py`'s api door and MCP bridge tests. Each passes alone, on the hash and on the trunk at `b37b133a`. They draw the chart in a browser, and the shard ran four workers beside another job's.
+- **The rest:** every hull began at 23:56 UTC, then the slow rest in three shards, then pace. I will report them under a later heading on this branch.
