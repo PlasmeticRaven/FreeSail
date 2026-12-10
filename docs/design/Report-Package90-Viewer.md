@@ -2167,3 +2167,23 @@ The real build's steps now carry the lead's nudges 168 and 169, after the owner'
 ### Next
 
 I stop here and wait for the coordinating session's message.
+
+## 2026-12-10: package 135's seats' step planned on the pilot's branch at 5edfa2c
+
+The lead asked in nudge 170 for a one-page plan: each seat's picture and chart of its own ship
+(the owner's note 18).
+- **It is on the pilot's branch alone,** in `docs/design/Plan-Package135-Seats.md` at 5edfa2c.
+  Its commit touches nothing else.
+- **What it proposes:** a painter kept by the server, a headless browser of its own, paints each
+  station from its own hull's snapshot and drawing. No page paints for a station.
+- **Its note is at c4d9938** in that branch's copy of this report. It holds what the reading
+  found, the picture's cost as measured, and the owner's notes placed in the steps.
+- **One fault beyond note 18:** the chart picture draws the player's pencil marks for every
+  station, the player's own ship's included.
+- **Notes 12 and 2, and today's clamp,** are proposed for a hash of today's view of their own,
+  on this branch by my pick, since step 1 promises every pinned picture unmoved.
+- **It touches no file of this branch.**
+
+### Next
+
+I stop here and wait for the coordinating session's message.
