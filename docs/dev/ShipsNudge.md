@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-05, 12:16 UTC (THE LEAD'S GATE IS CLOSED UNTIL THE WEEK'S USAGE TURNS OVER: the ships session builds on with the owner adjudicating; nothing joins the trunk; each ship her one hash, standing alone; the owner's decisions written into each report; the order to build in). Nudge number: 163.
+Latest note: 2026-12-10, 19:05 UTC (THE LEAD'S GATE IS OPEN AGAIN: one gathered message asked: what is reported for the gate and in what order; the owner's decisions made meanwhile; the WebGL pilot presented, with what it would change in the game's rules; the tree of the owner's saves; what you wait on). Nudge number: 164.
