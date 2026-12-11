@@ -3404,8 +3404,9 @@ _event(EventSpec("the pilot off", "port.pilot_left"))
 # his boat at the anchor
 _event(EventSpec("the pilot's warning", "port.pilot_warns"))
 # Package 134 (carried fault 96): the same warning by the hand he names for the deeper
-# water ("...; the deeper water is to starboard"), so that a book can haul off to it: the
-# merchant passage stood on past his warnings and took the ground at eight seeds in twelve
+# water ("...; the deeper water is to starboard"), so that a book can act on the side he
+# names (the merchant passage, which stood on past his warnings and took the ground at eight
+# seeds in twelve, lets go at the plain warning in her road: data/scenarios)
 _event(
     EventSpec(
         "the pilot's warning to starboard",

@@ -45128,3 +45128,42 @@ The lines gained, every one fault 81's belay; none lost or changed:
 
 ### Pins moved, old beside new
 - `tests/test_known_truths.py`, the schooner's passage (`GATE_5B_SCHOONER_LINES`, `GATE_5B_SCHOONER_DIGEST`): above. No other pin moves in this commit.
+
+## Package 134, the road: the pilot's warning by his hand, and his "let go" in the merchant's book (the lead's rulings of 11 December, 12:42, 14:22, 15:05 and 15:07; carried fault 96)
+Every figure here was run on Python 3.11.18. "The trunk" is `39be160`, with the engine's anchor words. "This branch" is the trunk merged into the road's two commits, `185aae1` and `170f829`, once, at `9d9c6cd`.
+
+**What moved, and why:**
+- **Two events**, `the pilot's warning to starboard` and `the pilot's warning to larboard` (`freesail/api/readings.py`). Each is the pilot's warning that names that hand for the deeper water. They are taught in the catalogue, in the primer's event tables (chapters 11 and 14) and in chapter 14's paragraph. The harness's stand-by list is drawn from the catalogue. Truths 7-838 and 7-839 pin them.
+- **The merchant's book** (`data/scenarios/merchant-passage.orders`): `standing order "let go at his warning": at the pilot's warning, if the distance to the road of Bertheaume is under 3 miles and the heading is west of NE and the speed is over 2 knots then come to an anchor`.
+  - **The speed condition is measured, and is the stand-in for the belay that the lead ruled.** A standing order cannot belay another, so the belay cannot be written. Without the speed condition, the line fired again as she weighed on the flood, at 0.74 to 0.92 knots: at seeds 5, 7 and 11 on the trunk and seed 11 on the cable build. Every fire she needed came at 2.86 knots or over.
+- **Bona** (`data/scenarios/bona.orders`, "at the anchorage"): `... and the depth is under 17 fathoms`. Seventeen fathoms is the game's own anchor words for the road ("the roads lie in seventeen fathoms and less"); Berard has fourteen.
+  - On the trunk the order goes at 212518 (it was 212431) and the let-go is unchanged at 212896 in ten fathoms and a half, one line fewer. 7-519 does not move on this tree. Its 61-hour bound is not touched here; it is measured over six seeds on both trees in the cable's hash.
+
+**The measure** (the lead's (i)-(iii), the merchant passage seeds 1 to 12, 36 hours):
+
+| | The trunk `39be160` | This branch |
+|---|---|---|
+| Seeds aground | 2, 3, 4, 5, 8, 9, 10, 12 (8) | 2, 3, 6, 9, 10, 12 (6) |
+| Seed 7 | let go 100616 in 8½ fm; the Bay at 115907; the tin sold at 124710; never aground | the same ticks, by the let-go line (2.86 knots); never aground |
+| With the cable (package 134's build) | 6 (4293bf8: 4, 6, 7, 8, 9, 10) | 4 (3, 8, 9, 10) |
+
+- The line's own act strands nobody: at every stranding it did not fire, or it had been held.
+- The strandings, each where the line did not act:
+  - the Bay's south shoal, on "the course for the Iroise" inside the Bay: seeds 2, 3, 6 and 12 (with the cable, 3 and 8);
+  - off Camaret, outside three miles, warned at four cables and standing on: seed 9;
+  - north of the road, warned a cable ahead with the anchoring already in hand, 88 seconds to the strike: seed 10.
+- These are carried under fault 96.
+- The merge of the trunk changes no seed's lot: the sets are those of the unmerged branch, and of the old trunk `136f292`.
+- The condition on "the course for the Iroise" was measured beside this one and cured nothing, so it is not in.
+
+**Lines** (seed 7): the merchant passage 3,139 → 3,146, and the fake captain's 3,151 → 3,158 (by the same lines).
+- Seven lines gained:
+  - the line's entry in the book (2, tick 0);
+  - its three holds: 16,260 s at 109 miles; 109,980 s at "the speed is 1 knots, not over 2 knots."; 112,800 s at 3 miles;
+  - its use at 100,560 s: "By standing order 'let go at his warning': coming to an anchor." and the wait behind the lead.
+- One line's words changed: fault 81's belay at 101,524 s reads "Belayed coming to anchor and heaving the lead: ...".
+- None lost. Every moment is the same.
+
+### Pins moved, old beside new
+- `tests/test_known_truths.py`, `GATE_5C_MERCHANT_LINES` 3139 → 3146 and `GATE_5C_MERCHANT_DIGEST` `fdae7756e8885464` → `2b2a2783387bd7de`: for the reasons above. `GATE_6A_FAKE_CAPTAIN_LINES` follows from it (+12).
+- No other pin moves.
