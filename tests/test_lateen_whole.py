@@ -5130,10 +5130,21 @@ def test_past_the_far_point_with_sternway_the_wear_that_will_not_answer_says_so_
 
 def test_a_wear_given_up_by_a_ship_of_today_says_what_it_said(xebec):
     """The wear's give-up for every ship but an all-lateen hull is as before: `lateen_wear_given_up`
-    adds nothing to it."""
+    adds nothing to it. Fault 79 (the lead's nudge 172): a lateen hull is one by her rig, so the
+    two tartane files are all-lateen hulls as they load, their lateens furled; with no way and
+    nothing to the mast the give-up adds the box-off. Old: nothing from either, read as they lay
+    with no lateen set (docs/dev/TuningNotes.md, "the tiers on the hash")."""
+    box_off = ", nor pay off. 'Box her off' pays her head off and fills her"
+    lateen = set()
     for path in SHIP_FILES:
         ship = load_ship(str(path))
-        assert scripts.lateen_wear_given_up(ship) == "", path.stem
+        said = scripts.lateen_wear_given_up(ship)
+        if scripts.all_lateen(ship):
+            lateen.add(path.stem)
+            assert said == box_off, path.stem
+        else:
+            assert said == "", path.stem
+    assert {"coastguard-tartane", "tartane"} <= lateen, lateen
 
 
 # The lead's nudge 141, item 3: the watch's line that an all-lateen hull hove to is so no longer
