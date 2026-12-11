@@ -2,7 +2,7 @@
 
 The owner's notes of play of 10 December 2026, notes 13, 14, 22 and 25 (`docs/playtests/2026-12-10-owner-notes-and-saves/`, `TRIAGE.md` beside it), built to the standard of the brief (`docs/dev/briefs/Brief-Package136.md`) and the lead's rulings of 10 and 11 December on the ground report and the discovery pass (the second agreed by the owner the same day, `docs/dev/CarriedForward-M7.md`). Truths 7-880 to 7-896, in `tests/test_friend_and_foe_136.py`. What moved in the old tests, old beside new, is in `docs/dev/TuningNotes.md` under "Package 136".
 
-Every run here is on Python 3.11.18 (a virtual environment made from `/usr/bin/python3.11`; the container's default is 3.13). The branch is `claude/pkg-136`, made from the trunk at 88b5477 and merged with it at cdf1ca89, at 77ad9770 (which moved documents only) at da390cea (which brought package 135's first step, the ship drawn through WebGL2: `client/`, four test files and two lists in `tests/conftest.py`, and documents; nothing under `freesail/` or `data/`) and at 10e79626 (which moved documents only).
+Every run here is on Python 3.11.18 (a virtual environment made from `/usr/bin/python3.11`; the container's default is 3.13). The branch is `claude/pkg-136`, made from the trunk at 88b5477 and merged with it at cdf1ca89, at 77ad9770 (which moved documents only), at da390cea (which brought package 135's first step, the ship drawn through WebGL2: `client/`, four test files and two lists in `tests/conftest.py`, and documents; nothing under `freesail/` or `data/`) and at 10e79626 (which moved documents only).
 
 ## 0. The standard, and the rule built to it
 
