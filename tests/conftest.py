@@ -824,6 +824,36 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_yards_after_yards",
         "test_take_up_at_anchor.py::test_a_ship_taken_up_asleep_at_her_anchor_is_laid_at_it_on"
         "_every_hull",
+        # package 90, the engine's hash for faults 79 to 81 (the lead's nudge 172): each sails her
+        # for minutes to an hour of the game's time, from her anchor, on her road or in Carrick
+        # Road (1.9 to 7.6 s each, one at a time beside a fast tier on four workers), 2026-12-10
+        "test_anchor_words.py::test_a_veer_that_finds_the_boat_towing_already_is_said_done_and_not"
+        "_failed",
+        "test_anchor_words.py::test_fault_79_elsewhere_a_failed_heave_to_names_the_wear_that_fills"
+        "_her",
+        "test_anchor_words.py::test_fault_79_from_her_anchor_she_is_told_to_set_her_lateens_and"
+        "_then_lies_to",
+        "test_anchor_words.py::test_fault_79_heave_to_given_with_her_lateens_going_up_waits_for"
+        "_them",
+        # and its successor (the lead's nudges 185 and 186): fault 80 tried in 8 to 35 kn, on her
+        # road and in today's harness, and a heave-to given as she weighs (7.9 to 22.3 s each on
+        # three loaded cores), 2026-12-11
+        "test_anchor_words.py::test_fault_79_a_heave_to_given_as_she_weighs_waits_for_her_lateens"
+        "_or_is_refused",
+        "test_anchor_words.py::test_fault_80_on_her_road_the_line_says_her_watch_casts_her_and_left"
+        "_alone_she_fills",
+        "test_anchor_words.py::test_fault_80_on_todays_ships_the_order_named_serves_and_in_a_strong"
+        "_breeze_none_is",
+        "test_anchor_words.py::test_fault_80_on_her_road_braced_full_with_no_way_she_is_told_to"
+        "_trim_sails",
+        "test_anchor_words.py::test_fault_80_on_todays_64_after_lying_a_try_she_is_told_to_set"
+        "_plain_sail",
+        "test_anchor_words.py::test_fault_81_the_boat_hoisted_in_as_she_comes_to_goes_when_she_has"
+        "_brought_up",
+        "test_anchor_words.py::test_fault_81_the_boat_veered_as_she_comes_to_goes_when_she_has"
+        "_brought_up",
+        "test_anchor_words.py::test_fault_81_the_boat_veered_before_she_comes_to_waits_till_she"
+        "_has_brought_up",
         # package 90, the tartane (the lead's nudge 104, item 2): truth 7-695, her watch by night,
         # its road now the game's own orders, which sail her 1,200 s before the night's heave-to
         # (17.7 and 17.9 s alone, 12.5 s on four loaded cores; 7.7 to 8.0 s on the old road),
@@ -839,6 +869,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
 # them all and the rule need not be remembered. A new test over every hull is added here.
 EVERY_HULL_TESTS: frozenset[str] = frozenset(
     {
+        "test_anchor_words.py::test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file",
+        "test_anchor_words.py::test_fault_80_the_no_way_order_is_read_from_her_rig_her_plain_sail"
+        "_and_the_wind",
+        "test_anchor_words.py::test_the_committed_sails_that_keep_their_side_are_the_two_tartanes"
+        "_lateens",
         # package 128, step 3: twenty that walk the ship files and were not here (found by
         # reading every walk of data/ships in tests/, the game and the tools, and every
         # test that reaches one; docs/design/Report-Package128-Step3.md says how): over
