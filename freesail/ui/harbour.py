@@ -299,12 +299,14 @@ class Door:
         for line in self.proc.stdout:
             self._add(line.rstrip("\n"))
         code = self.proc.wait()
-        self.code = code
         why = _exit_words().get(code, "it died")
         self._add(
             f"== The {self.words()} has ended (exit code {code}): "
             f"{'stopped from the harbour' if self.stopped else why}. =="
         )
+        # the code after the closing line, never before it: she is `running` until both
+        # are there, so "ended" is never said with the code and without the last line
+        self.code = code
 
     @property
     def running(self) -> bool:

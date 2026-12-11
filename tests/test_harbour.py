@@ -1123,18 +1123,26 @@ def test_a_door_is_running_until_the_harbour_has_its_exit_code_and_its_last_line
     """Package 128, step 3 (found by truth 7b-130 failing `None == 3` on a busy machine): a
     door's process gone and its output not yet read out is a door still running, to the
     page and to every reader of its state; it has ended when the harbour has its exit code
-    and the line that says so, both at once. The reader is held here until the process has
-    gone, which on a busy machine it sometimes was by itself."""
+    and the line that says so, the line first and the code after it. The reader is held
+    here twice: until the process has gone, which on a busy machine it sometimes was by
+    itself, and again at its closing line, before the line is written."""
     import threading
 
     from freesail.ui.harbour import Door
 
     held = threading.Event()
+    at_the_last_line, last_line_held = threading.Event(), threading.Event()
 
     class HeldDoor(Door):
         def _read(self) -> None:
             held.wait(30)
             super()._read()
+
+        def _add(self, line: str) -> None:
+            if line.startswith("== The "):  # the closing line, about to be written
+                at_the_last_line.set()
+                last_line_held.wait(30)
+            super()._add(line)
 
     door = HeldDoor(
         "d1",
@@ -1148,8 +1156,17 @@ def test_a_door_is_running_until_the_harbour_has_its_exit_code_and_its_last_line
         between = door.state()
         assert door.running and between["state"] == "running" and between["code"] is None
         assert between["words"] == "The local runner at the watcher: running."
+        # the reader let go as far as its closing line and held there: her output read
+        # out, the last line not yet written. She is still running and has no code: the
+        # code is kept after the line, never before it (the second reader's finding)
+        held.set()
+        assert at_the_last_line.wait(30)
+        nearly = door.state()
+        assert door.running and nearly["state"] == "running" and nearly["code"] is None
+        assert door.output() == (["a line"], 1)
     finally:
         held.set()
+        last_line_held.set()
         door._reader.join(timeout=30)
     after = door.state()
     assert not door.running and after["state"] == "ended" and after["code"] == 3
