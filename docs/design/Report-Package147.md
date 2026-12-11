@@ -417,3 +417,189 @@ change to the features' shape, which the lead rules on before any is added.
   no depth tile changes.
 - **No other test of the fast tier failed:** those of the passages, digests, saves, the captains, the
   fishing and the business all passed on the raised land. The slow tier was not run on it.
+
+## The lead's rulings on step 0 (11 December 2026, 09:17 UTC)
+
+Recorded here as the lead gave them to this session.
+
+- **A, the layer:** yes, in place of the method's Part 3, step 3. `data/charts/heights/<level>/`,
+  uint16 decimetres, land above the highest tide only, listed in the manifest.
+  `Chart.land_height_at` and the heights beside `land_window` are added, and no existing reader
+  changes.
+  - At Cartagena, measure the level-3 layer at the model's own 1″ beside 0.5″, and take 1″ if it
+    loses nothing a pilot's eye would see.
+- **B, the 40 MiB rule:** the layer has its own line and does not count against the depth tiles'
+  40 MiB. Its own bound is 15 MiB a region, provisional until two regions are measured.
+- **C, seen from the water:** accepted as proposed. For the first region that has high land
+  beyond the rays, measure rays out to the greatest visibility the game serves.
+- **D, modern works:** by place, as proposed. By V-g38 they are taken out of the heights, not
+  drawn. Chart land the model has at sea level takes a height by judgement.
+- **E, the pins:** both grids.
+- **F, the fetch:** each session fetches its own share and checks it against the manifest.
+- **G, the order:** step 1 is Cartagena alone, in one hash.
+- **H:** the dangers and marks counts go to package 135's builder. No key is added to the
+  features file.
+- **The brief's ruling 5 is withdrawn.** The method on `claude/pkg-90` (blob 937ef344, carried in
+  step 1 in place of the pilot's copy) records rule 5.5 as settled by V-g38: a feature's height,
+  from a source or judged, that the model contradicts is kept.
+  - Whether a judged height is "our historical chart basis" is put to the owner.
+  - Until then no height in the features file changes. Each one the model contradicts is listed
+    below.
+- **Carried fault 97 (the lead's):** `chart_depths_within_doubt` keeps negative heights, and a
+  land corner's height enters the depth within a cell of the shore. Not this package's to mend.
+
+## Step 1: Cartagena's heights, in one hash
+
+### What was built
+
+- **`tools/dem_reader.py`,** the bounded reader of one GLO-30 tile (step 0's, made the tool's).
+  - It takes only a classic little-endian TIFF of one band of float32 samples, DEFLATE with the
+    floating-point predictor, tiled.
+  - The layout must be pixel-is-point, with 3,600 rows and the bucket's widths. Every offset,
+    count and inflated length is checked.
+  - It refuses anything else in words.
+  - `DemMosaic` reads the model's surface across tiles of either width.
+- **`tools/build_heights.py`,** the build of a piece. Cartagena is its first, on the pilot's box.
+  It does the following:
+  - **fetches** the piece's tiles, or reads them from a cache outside the repository, and checks
+    each against the manifest's bytes and SHA-256;
+  - **takes out works** by place (`data/charts/works/<region>.yaml`);
+  - **writes the layer:**
+    - held only where the chart's own land stands above the highest tide;
+    - the highest tide is the mean level and the sum of the tide's amplitudes, a tenth more for
+      the nodal factors (judgement);
+    - each value raised by the tide's mean level, at least that tide and a decimetre;
+  - **writes the manifest's entries:** the region's `heights` with each tile's bytes and
+    SHA-256, the source's fetches and the attribution;
+  - **reports its figures,** below.
+- **The layer's two grids:**
+  - **"1s":** the model's own samples on whole arc-seconds, over the piece. This is the lead's
+    ruling A, measured below.
+  - **"2":** level 2's own cells, each the mean of the model's surface at nine points within the
+    cell.
+- **`freesail/world/chart.py`,** added:
+  - `HeightLayer`;
+  - `Chart.land_height_at`: the finest layer holding a value about the point, bilinear, a corner
+    it does not hold read from the depth tiles and never below the datum; None on water; the depth
+    tiles' own reading where no layer holds one;
+  - `Chart.land_heights_window`.
+  - **No existing reader changes.** Truth 7-955 asserts it: the depth readers answer alike with
+    the layer and without it.
+- **`tools/build_charts.py`:**
+  - the source `copernicus_dem_glo30` and its licence;
+  - `attribution_text()`, the manifest's about text, with the licence's notice and its liability
+    sentence;
+  - a rebuilt region's heights entry is dropped, and the build says so.
+- **The licence,** read whole in the provider's document of 21 February 2025:
+  `docs/references/licences/copernicus-dem-glo-30.md`. Articles 6(b) and 6(c) give the notice
+  and the sentence word for word.
+- **`docs/references/Charts.md`** names the source.
+
+### The level-3 layer at 1″ beside 0.5″ (ruling A)
+
+Cartagena's patch was measured both ways, each read back bilinear against the model's own surface
+at 200,000 points on land:
+
+| The layer | Bytes | Largest difference | 99.9% under | Mean |
+|---|---|---|---|---|
+| 0.5″ cells (the level-3 grid) | 276,876 | 5.20 m | 2.13 m | 0.156 m |
+| 1″ cells centred half a second off the samples | 90,531 | 10.74 m | 4.86 m | 0.542 m |
+| **1″ on the model's own samples (taken)** | **94,982** | 11.31 m (at the shore, where a sample below the sea was read as 0) | **0.43 m** | **0.019 m** |
+
+- **1″ on the samples loses nothing:** the reader's surface is the model's own, to rounding.
+- It costs a third of the 0.5″ layer's bytes.
+- **So the harbour's grid is "1s"** and not level 3's 0.5″.
+
+### The build's figures (in the manifest, `regions.mediterranean-west.heights`)
+
+**The tiles:**
+
+| Layer | Tiles | Bytes | Held |
+|---|---|---|---|
+| "1s" | 4 | 115,648 | 82,476 of the box's 145,945 points |
+| "2" | 2 | 18,875 | 9,104 of the box's 16,128 cells |
+| **The piece** | **6** | **134,523** | |
+
+**The highest held:**
+- **483.3 m** in "1s": the model's 483.0 m and the raise.
+- **478.8 m** in "2".
+
+**The datum:** the raise is 0.33 to 0.34 m. The highest tide is 0.55 m.
+
+**The floor, judgement (ruling D):** where the chart has land above the highest tide that the
+model has at the water's level, the height is that tide and a decimetre, marked so.
+- 1,782 points of "1s" and 99 cells of "2" stand at the floor.
+- These are the chart's coarser shore (step 0's 291 cells), filled "to read logically" (V-g38).
+
+**The pins (ruling E),** reproduced by the build's own code and pinned (truths 7-958 and 7-959):
+
+| Grid | Highest | Disagree | Chart sea, model land | Chart land, model sea |
+|---|---|---|---|---|
+| The pilot's (centres on whole 3″) | 474 m | 496 | 205 | 291 |
+| The chart's level 2 (centres on odd 1.5″) | 478.4 m | 483 | 247 | 236 |
+
+Also from the committed layer, less the raise: the pilot's 474 m again, and Galeras's hilltop
+208 m, 468 m from its point.
+
+**Every depth tile byte for byte.**
+- All 2,547 tiles under `data/charts/tiles/` were hashed before the build and after it, and every
+  one is the same.
+- The build, run twice, gives the same layer and the same manifest to the byte.
+
+### The features' heights against the model (held for the owner's ruling; nothing changed)
+
+The model's highest sample within 100 m, 300 m and 1 km of each feature's point, as height and
+distance. Contradicted by the lead's rule: more than a tenth or 5 m from the 300 m reading
+(judgement: a point names a hill and may stand off its top).
+
+| Feature | Its height, and from | Within 100 m | Within 300 m | Within 1 km | Contradicted |
+|---|---|---|---|---|---|
+| The Cabeço de Roldán (37.5783 N, 1.042 W) | 500 m, memory and judgement | 0 m at 99 m | 138 m at 285 m | 465 m at 981 m | yes |
+| Cartagena, the town (37.600 N, 0.986 W) | 70 m, judgement | 19 m | 51 m | 96 m | yes |
+| The arsenal (37.596 N, 0.992 W) | 5 m, judgement | 7 m | 77 m | 208 m | yes |
+| The isle of Escombrera (37.5605 N, 0.958 W) | 60 m, judgement | 81 m | 155 m | 204 m | yes |
+| **The fort of Galeras** (37.5925 N, 0.999 W) | 200 m, **Smyth 1854, p. 431** | 95 m | 173 m | 208 m at 468 m | yes by the rule; within 1 km it agrees |
+| The fort of Navidad (37.5873 N, 0.9845 W) | 15 m, judgement | 0 m | 53 m | 208 m | yes |
+| The fort of the Podadera (37.583 N, 0.990 W) | 50 m, judgement | 91 m | 91 m | 208 m | yes |
+
+- **Galeras's height is from a source and is kept.** Its point stands 468 m from the hilltop the
+  model gives at 208 m. That is its place to look at first (2.2, item 1), not its height.
+- **The other six are judged heights.** Their ground is left as the model has it, waiting on the
+  owner's ruling.
+
+### The modern works (ruling D)
+
+`data/charts/works/mediterranean-west.yaml` holds the rule and no box. What stays unmended at
+Cartagena:
+- the industry of the valley of Escombreras;
+- the modern town's blocks;
+- the container and bulk quays.
+
+They stay because no source in hand places them, and the model shows none standing out of its
+ground:
+- No sample stands 30 m over its 5 by 5 median.
+- Of those over 15 m, and of 7,595 samples standing 8 m over their 150 m 20th percentile on low
+  ground, every cluster lies on a hillside (Galeras, the Podadera, the Roldán massif,
+  Escombrera).
+- The quays the chart has as sea hold nothing.
+
+The rule is proven on made data (truth 7-962): a work of 50 m on ground of 20 m is taken down to
+20 m within its box, and listed.
+
+### The whole chart, estimated again from Cartagena's layer (ruling G)
+
+| | Rate | The whole chart |
+|---|---|---|
+| Level 2, the seen land, at Cartagena's rate | 2.07 bytes a held cell | about 74 MB |
+| Level 2, the seen land, at channel-west's measured rate | 1.40 bytes a cell | about 50 MB |
+| The ports' pieces at Cartagena's "1s" (115,648 bytes for a box of 0.08° by 0.14°) | 127 ports | about 15 MB |
+| **In all** | | **about 65 to 90 MB**, against 393 MB today |
+
+**By region:**
+- Mediterranean-west is the largest: about 10.4 to 15.5 MiB, **at the provisional 15 MiB line.**
+- The Balearics come next at 5 to 7.5 MiB.
+- Each region's line is measured at its own hash.
+
+### The gate
+
+(Below, when the suites end.)
