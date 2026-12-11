@@ -26,7 +26,7 @@ are mended here in one pass:
 - each step's pictures named, state by state and eye by eye (section 3).
 
 The owner approved it at 78b3f520, with one note (Part F V-g46), and the lead's nudges 205 to 208
-and 212 to 222 followed. They are mended here too:
+and 212 to 224 followed. They are mended here too:
 - **the hull's two lights,** both kept through the steps, each by a switch, the pilot's the
   default; the owner chooses at the end (V-g46, nudge 205; step 3 and section 11);
 - **the keys:** what is drawn is a visual setting in the harbour, what a player changes while
@@ -42,7 +42,10 @@ and 212 to 222 followed. They are mended here too:
   it wants of the chart;
 - **nudge 222:** what the view wants of the reader where no layer is built (section 2, "Where
   no layer is built"), and where the page draws the chart's attribution (fault 98, section
-  10). Nudge 215's list from 1b's readers is placed in step 2.
+  10). Nudge 215's list from 1b's readers is placed in step 2;
+- **nudge 224:** the seen-from-the-water test dropped by the owner, so every land point above
+  the highest tide is held; the reader's form for land with no height; and the view's line on
+  a coarser grid inland (section 2, "What step 7 reads").
 
 It is a document only, and nothing here is built. Section 9 is the list to check it against the
 pilot's client, file by file.
@@ -255,15 +258,33 @@ chart's reader is bilinear across the shore. So every depth tile stays byte for 
 - **The reader:** step 7 serves from `Chart.land_height_at` and `Chart.land_heights_window`,
   both new in package 147's step 1 (Cartagena alone), on the trunk at cb4737fa (nudge 222).
   Step 7 reads them from the trunk after the chart session's next hash, which masks the
-  window by the chart's water, builds the seen-from-the-water test and takes out today's
-  works.
+  window by the chart's water, gives the form for land with no height (below) and takes out
+  today's works. It builds no seen-from-the-water test (nudge 224).
 - **The pilot's piece,** `client/coast-cartagena.json`, is then a test's comparison and not the
   game's source.
 - **The ground between the tides** is drawn from the depth tiles and the tide, as the game
   reads it.
-- **Only land seen from the water takes the model's heights,** found by a sight line from the
-  sea: about a quarter of the western Channel's land. Inland ground is greatly simplified (the
-  owner's word of 10 December).
+- **Every land point above the highest tide is held,** in the ports and on the wide coast (the
+  owner's word of 11 December, nudge 224). The seen-from-the-water test is dropped: it lost
+  land that is seen, Galeras's harbour face among it. Whether the detail falls with the
+  distance from the water is not yet ruled; the owner decides on the chart's sizes. The lead's
+  proposal: a near band at full detail, and all the land beyond it held on the chart's coarser
+  grid, nothing dropped.
+- **A coarser grid inland, the view's line (nudge 224).** It helps the view's load, and it
+  hurts the picture by how wide its cell looks from the water. Beyond the near band the view
+  draws the high ground behind the coast, mostly as a skyline.
+  - **In a port,** the 3″ grid (about 90 m) beyond a 1″ band is the wide coast's own detail,
+    about half a degree a cell from 5 miles. It costs the view nothing it does not already
+    accept on the wide coast.
+  - **On the wide coast,** level 1's 30″ grid (0.9 km north and south, 0.6 to 0.7 km east and
+    west) is about 4 to 6 degrees a cell from 5 miles, and about a degree from 20. The hills
+    behind the coast would show as blocks from any nearer water.
+  - **A cell held as its surface's mean,** as the 3″ layer's are, lowers each summit the offing
+    sees. A coarse cell that keeps its highest point keeps the skyline's height.
+  - So a coarser grid inland helps if its cells keep their highest points, if the near band is
+    deep enough that a cell looks small from the nearest water, and if it meets the band over a
+    short blend, as the stand-in meets a built piece. At about a degree a cell (judged), 30″
+    cells want a band some 20 to 30 miles deep, and 3″ cells some 2 to 3 miles.
 - **The method** is `docs/design/Method-Coastline-Heights.md`, whose newer copy, with V-g38's
   section, is on `pkg-90`.
 
@@ -271,8 +292,17 @@ chart's reader is bilinear across the shore. So every depth tile stays byte for 
 back to the depth tiles' smooth fill, so the land steps by up to 77 m in 30 m at a piece's
 edge (Roldán's flank, at the west edge of Cartagena's box), and such edges stand until the
 whole coast has its layer. What the view wants of the reader there is "land here, no height
-built": an answer apart from both a height and water. The form is the chart session's to
-propose, for example NaN in `land_heights_window` with `land_window`'s mask beside it.
+built": an answer apart from both a height and water. The form (nudge 224; on the trunk after
+the chart session's pass): NaN at the point and in the window, with a mask of the chart's land
+beside the window. At a sample point the point reader gives what the window gives that cell.
+Land between the chart's datum and the highest tide has no height in the layer.
+- **One thing step 7 will ask of that form.** The chart's land mask is the land above the datum
+  (`land_window`), so the ground between the tides is land in the mask and NaN in the window,
+  the same answer as land with no height built. The view draws the first from the depth tiles
+  and the tide, and the second as the stand-in. It needs to know which: where a layer is built
+  beside the mask, or a mark of its own for the ground between the tides. Telling them apart by
+  the depth tiles' height alone fails inside a built piece, where the depth tiles and the layer
+  can put the highest tide's line in different cells.
 - **Not the fill.** It is the depth tiles' surface, not the land's height. Drawn as relief, it
   shows the player hills and headlands that are not the land's, which navigation by the land
   reads (V-g26). Each would change its shape when its layer comes, and a piece's edge would
@@ -342,6 +372,8 @@ extends is built there.
 Hash C's step 7 reads the chart's heights through package 147's new reader (nudge 212), whose
 step 1 is on the trunk (nudge 222). Step 7 reads from the trunk after the chart session's
 next hash, so C is named to the lead only after that hash; its step 6 can be built before.
+Every land point above the highest tide is held (nudge 224), so step 7 counts on no test of
+sight in the chart.
 
 ## 3. Each step
 
@@ -735,6 +767,8 @@ is cheapest.
 - **Reads the chart's heights (nudge 212):** what is served is read through package 147's
   `Chart.land_height_at` and `Chart.land_heights_window` (section 2, "The coast"). The step
   is built from the trunk after the chart session's next hash (nudge 222).
+  - **Every land point above the highest tide is held** (nudge 224); any coarser grid
+    inland is the owner's to rule on the chart's sizes (section 2, the view's line).
   - **Where no layer is built,** the stand-in (section 2, "Where no layer is built"), as
     the lead rules.
   - **The pilot's piece off Cartagena** (`client/coast-cartagena.json`) is not carried as the
