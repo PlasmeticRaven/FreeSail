@@ -1007,3 +1007,12 @@ The other three are not hers:
 
 The four mended files' fast tests run whole as this is pushed. Their result comes with the next
 entry; the slow and every-hull tiers come on her final hash.
+
+## 2026-12-11, night: the four mended files pass
+
+### 30. A finished step
+
+The four files §29 mended run whole on 89744917 (fast tier, four workers): 299 pass, none fail.
+That is `test_laid_afloat.py`, `test_boat_towed.py`, `test_bill_marines_and_flag.py` and
+`test_neufchatel.py`. Her gate still waits on `…/pkg-90-xebec-words`, and both her tiers, with
+the base's beside them, wait on her final hash.
