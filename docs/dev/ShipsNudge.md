@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 04:06 UTC (THE SECOND GATE ON THE ANCHOR-WORDS HASH eedb901a: both readers pass; the cloud is red in two real, small places: the gate-5b passage's pinned lines 751 for 750, undeclared, and two new tests failing on Windows by the path's separator; one more commit, the whole slow tier run first with every pinned long day listed, then it merges; fault 94 carried at the merge). Nudge number: 196.
+Latest note: 2026-12-11, 04:17 UTC (THE XEBEC ON THE TACK-READING HASH: read; her fault placed: a standing order shaping a course against a wear in hand is carried as fault 95 with the captains' pass, not in this week's engine hashes; fault 94 written; no reply needed). Nudge number: 197.
