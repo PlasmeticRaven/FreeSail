@@ -6,6 +6,9 @@ Read from `docs/playtests/regatta/2026-12-10/stranger-false-colours/fake` (its r
 
 - none
 
+**Work taken and then belayed:** 0
+
+
 **The same order again, word for word:** 0
 
 
@@ -47,7 +50,7 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 | Woken by | Times | For nothing |
 |---|---|---|
-| a glass | 12 | 0 |
+| a glass | 12 | 12 |
 
 | Waited on | Times |
 |---|---|
@@ -58,7 +61,9 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 ## The judge
 
 - the stranger at her nearest: 1.4 miles at 1 h 15 m
-- the private signal (lines of it): 0
+- the stranger's private signal or reply (lines): 0
+- hers made or answered (the private signal up): 0
+- the stranger judged by the signal: 0
 - hailed: 0
 - shot of hers: 0
 - fired on by the stranger: 0

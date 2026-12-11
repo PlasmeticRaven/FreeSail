@@ -2,9 +2,14 @@
 
 Read from `docs/playtests/regatta/2026-12-10/fight-equal/rules` (its row, its log as data, its truth track and its stations' journals and acts; nothing replayed) by `tools/struggles.py`. Times are from the gun.
 
+**No station was held: the rules-based captain sailed her.** Its orders refused, its words, its tools, its stand-bys and its handovers are not measured (a blank below is not a clean seat).
+
 ## Orders refused: 0 of 0 given
 
 - none
+
+**Work taken and then belayed:** 0
+
 
 **The same order again, word for word:** 0
 
@@ -17,6 +22,7 @@ Read from `docs/playtests/regatta/2026-12-10/fight-equal/rules` (its row, its lo
 - Aback: 0 minutes
 - In irons: 0 minutes
 - Aground: 0 minutes
+- Aback by the log alone (a spell between two minute rows): 0 h 03 m Taken aback: the sails pressed against the masts and she lost her way.
 
 ## Events stood by through: 0
 

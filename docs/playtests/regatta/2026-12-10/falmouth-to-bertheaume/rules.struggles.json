@@ -7,6 +7,7 @@
  "station_held": false,
  "refused": {
   "orders": 0,
+  "belayed": [],
   "refused": [],
   "repeated": [],
   "reworded": [],
@@ -39,6 +40,13 @@
   ]
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [
+   {
+    "tick": 20717,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   }
+  ],
+  "orders_from": "the captain's orders in the log",
   "aback": [
    {
     "from": 240,
@@ -61,17 +69,12 @@
     "from": 300,
     "until": 300,
     "minutes": 1
-   },
-   {
-    "from": 4140,
-    "until": 4200,
-    "minutes": 2
    }
   ],
   "aground": [],
   "failed": [],
   "minutes_aback": 3,
-  "minutes_in_irons": 3,
+  "minutes_in_irons": 1,
   "minutes_aground": 0
  },
  "stood_through": [],

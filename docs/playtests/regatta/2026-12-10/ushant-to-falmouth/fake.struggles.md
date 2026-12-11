@@ -47,6 +47,9 @@ Read from `docs/playtests/regatta/2026-12-10/ushant-to-falmouth/fake` (its row, 
 - 11 h 30 m: 'take a bearing of the land': Nothing is in sight to take a bearing of.
 - 11 h 30 m: 'take a fix': Nothing is in sight to take a fix by; a fix wants two charted marks in sight.
 
+**Work taken and then belayed:** 0
+
+
 **The same order again, word for word:** 40
 
 - 1 h 30 m: 'take a fix' (time 2)
@@ -99,10 +102,14 @@ Read from `docs/playtests/regatta/2026-12-10/ushant-to-falmouth/fake` (its row, 
 - In irons: 0 minutes
 - Aground: 0 minutes
 
-## Events stood by through: 2
+## Events stood by through: 6
 
-- 13 h 38 m lookout.sighting: The Manacles bearing NW, distant three miles: a danger. (1 stand-by, 30 min, acted at 14 h 08 m)
-- 14 h 13 m lookout.closing: St Anthony's Head bearing N, steady and closing: distant three miles. (1 stand-by, 10 min, never acted)
+- 11 h 39 m lookout.sighting: The Beast bearing NNW, distant four leagues. (1 stand-by, one already running when it came, 21 min, acted at 12 h 00 m)
+- 13 h 38 m lookout.sighting: The Manacles bearing NW, distant three miles: a danger. (2 stand-by, one already running when it came, 30 min, acted at 14 h 08 m)
+- 13 h 49 m lookout.sighting: Sail ho! A sail right ahead, bearing NNW, distant two leagues. (1 stand-by, one already running when it came, 19 min, acted at 14 h 08 m)
+- 14 h 11 m port.pilot_hail: The cutter hailed: a pilot for Falmouth; shorten sail and he will come aboard. (2 stand-by, one already running when it came, 12 min, never acted)
+- 14 h 13 m lookout.closing: St Anthony's Head bearing N, steady and closing: distant three miles. (2 stand-by, one already running when it came, 10 min, never acted)
+- 14 h 21 m port.pilot_hail: The cutter hailed again: a pilot for Falmouth; heave to and he will come aboard. Unanswered, she will bear away for the outer road. (1 stand-by, one already running when it came, 2 min, never acted)
 
 ## What it said that the log shows untrue: 0
 
@@ -124,7 +131,7 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 | Woken by | Times | For nothing |
 |---|---|---|
-| a glass | 28 | 0 |
+| a glass | 28 | 21 |
 | a notable event that speaks of danger | 2 | 2 |
 
 | Waited on | Times |

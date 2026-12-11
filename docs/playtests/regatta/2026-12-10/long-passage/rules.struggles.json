@@ -7,6 +7,7 @@
  "station_held": false,
  "refused": {
   "orders": 0,
+  "belayed": [],
   "refused": [],
   "repeated": [],
   "reworded": [],
@@ -149,6 +150,37 @@
   ]
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [
+   {
+    "tick": 15076,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 19939,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 22390,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 55164,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 56118,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 66149,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 81442,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   }
+  ],
+  "orders_from": "the captain's orders in the log",
   "aback": [
    {
     "from": 240,
@@ -176,11 +208,6 @@
     "from": 300,
     "until": 300,
     "minutes": 1
-   },
-   {
-    "from": 7740,
-    "until": 7800,
-    "minutes": 2
    },
    {
     "from": 643980,
@@ -215,11 +242,11 @@
     "tick": 69795,
     "kind": "evolution.failed",
     "text": "Could not go about: she is not close-hauled; bring her by the wind before going about.",
-    "followed": false
+    "followed": true
    }
   ],
   "minutes_aback": 5,
-  "minutes_in_irons": 5,
+  "minutes_in_irons": 3,
   "minutes_aground": 842
  },
  "stood_through": [],

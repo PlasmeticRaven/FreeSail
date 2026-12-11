@@ -7,6 +7,13 @@
  "station_held": true,
  "refused": {
   "orders": 9,
+  "belayed": [
+   {
+    "tick": 41490,
+    "text": "Belayed tacking ship: she is coming to her anchor.",
+    "actor": "sim"
+   }
+  ],
   "refused": [
    {
     "tick": 49075,
@@ -19,6 +26,13 @@
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [
+   {
+    "tick": 213,
+    "text": "Her sails aback; she had no way on to lose."
+   }
+  ],
+  "orders_from": "the station's own orders",
   "aback": [],
   "in_irons": [
    {
@@ -62,7 +76,8 @@
    "tick": 213,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 6,
+   "stand_bys": 7,
+   "running": true,
    "acted_at": 3060,
    "seconds": 2847
   },
@@ -70,23 +85,44 @@
    "tick": 300,
    "kind": "lookout.sighting",
    "text": "Sail ho! The Falmouth pilot's cutter on the larboard bow, bearing NW by W, distant seven cables.",
-   "stand_bys": 5,
+   "stand_bys": 6,
+   "running": true,
    "acted_at": 3060,
    "seconds": 2760
+  },
+  {
+   "tick": 480,
+   "kind": "port.pilot_hail",
+   "text": "The cutter hailed: a pilot for Falmouth, if you will take him.",
+   "stand_bys": 6,
+   "running": true,
+   "acted_at": 3060,
+   "seconds": 2580
   },
   {
    "tick": 720,
    "kind": "lookout.closing",
    "text": "St Anthony's Head bearing N by E, steady and closing: distant a mile.",
-   "stand_bys": 5,
+   "stand_bys": 6,
+   "running": true,
    "acted_at": 3060,
    "seconds": 2340
+  },
+  {
+   "tick": 1080,
+   "kind": "port.pilot_hail",
+   "text": "The cutter hailed again: a pilot for Falmouth, if you will take him. Unanswered, she will bear away for the outer road.",
+   "stand_bys": 5,
+   "running": true,
+   "acted_at": 3060,
+   "seconds": 1980
   },
   {
    "tick": 1320,
    "kind": "lookout.closing",
    "text": "Trefusis Point bearing NNW, steady and closing: distant two miles.",
-   "stand_bys": 4,
+   "stand_bys": 5,
+   "running": true,
    "acted_at": 3060,
    "seconds": 1740
   },
@@ -94,15 +130,26 @@
    "tick": 1440,
    "kind": "lookout.closing",
    "text": "Mylor Point bearing N, steady and closing: distant two miles.",
-   "stand_bys": 3,
+   "stand_bys": 4,
+   "running": true,
    "acted_at": 3060,
    "seconds": 1620
+  },
+  {
+   "tick": 1680,
+   "kind": "port.pilot_gone",
+   "text": "The cutter bore away for the outer road, her hail unanswered; no pilot will come off from Falmouth for six hours.",
+   "stand_bys": 3,
+   "running": true,
+   "acted_at": 3060,
+   "seconds": 1380
   },
   {
    "tick": 1860,
    "kind": "lookout.land_ahead",
    "text": "Land ahead, fine on the starboard bow, five cables: she is standing into it.",
-   "stand_bys": 2,
+   "stand_bys": 3,
+   "running": true,
    "acted_at": 3060,
    "seconds": 1200
   },
@@ -110,7 +157,8 @@
    "tick": 7680,
    "kind": "lookout.sighting",
    "text": "The Black Rock showing bearing S, distant two miles: a danger.",
-   "stand_bys": 51,
+   "stand_bys": 52,
+   "running": true,
    "acted_at": 38280,
    "seconds": 30600
   },
@@ -118,7 +166,8 @@
    "tick": 41700,
    "kind": "lookout.land_ahead",
    "text": "Land close right astern, a cable! She will be on it in three minutes.",
-   "stand_bys": 13,
+   "stand_bys": 14,
+   "running": true,
    "acted_at": 49075,
    "seconds": 7375
   },
@@ -126,7 +175,8 @@
    "tick": 41875,
    "kind": "ship.aground",
    "text": "She has taken the ground aft, on mud: one fathom and a half of water by the chart, and she draws 11 feet; she struck at two knots and a half, heeling 0 degrees, the tide falling.",
-   "stand_bys": 12,
+   "stand_bys": 13,
+   "running": true,
    "acted_at": 49075,
    "seconds": 7200
   }

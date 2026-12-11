@@ -4,8 +4,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/casualty-spar` read
 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
-| in irons | 2 | 3 | 2 |
-| a manoeuvre failed and not followed | 1 |  | 1 |
+| in irons | 2 | 3 | 1 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
 | never: the chart or what lies ahead | 1 | 1 |  |
@@ -14,7 +13,11 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/casualty-spar` read
 | never: the reckoning | 1 | 1 |  |
 | never: the well | 1 | 1 |  |
 | stood by through: lookout.closing | 1 | 1 |  |
+| stood by through: lookout.sighting | 1 | 1 |  |
+| woken for nothing: a glass | 1 | 20 |  |
 | woken for nothing: a notable event that speaks of danger | 1 | 9 |  |
+
+**No station was held in rules**: the rules-based captain sailed her. Its orders refused, its words, its tools and its stand-bys are not measured (a blank there is not a clean seat); a manoeuvre failed is followed or not by the captain's own orders in the log.
 
 ## The judge, seat by seat
 

@@ -7,6 +7,7 @@
  "station_held": false,
  "refused": {
   "orders": 0,
+  "belayed": [],
   "refused": [],
   "repeated": [],
   "reworded": [],
@@ -69,13 +70,10 @@
   ]
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the captain's orders in the log",
   "aback": [],
   "in_irons": [
-   {
-    "from": 10740,
-    "until": 10800,
-    "minutes": 2
-   },
    {
     "from": 10920,
     "until": 10980,
@@ -88,11 +86,11 @@
     "tick": 10848,
     "kind": "evolution.failed",
     "text": "Could not fill away: She is not hove to.",
-    "followed": false
+    "followed": true
    }
   ],
   "minutes_aback": 0,
-  "minutes_in_irons": 4,
+  "minutes_in_irons": 2,
   "minutes_aground": 0
  },
  "stood_through": [],

@@ -5,8 +5,8 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/gale-sea-room` read
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
 | aback | 2 | 403 | 68 |
-| in irons | 2 | 327 | 147 |
-| a manoeuvre failed and not followed | 1 |  | 10 |
+| in irons | 2 | 327 | 64 |
+| a manoeuvre failed and not followed | 1 |  | 2 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
 | never: shape a course | 1 | 1 |  |
@@ -16,10 +16,14 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/gale-sea-room` read
 | never: the reckoning | 1 | 1 |  |
 | never: the well | 1 | 1 |  |
 | stood by through: lookout.sighting | 1 | 1 |  |
+| stood by through: orders.given | 1 | 1 |  |
 | stood by through: sail.blown_out | 1 | 4 |  |
 | stood by through: ship.aback | 1 | 64 |  |
+| woken for nothing: a glass | 1 | 19 |  |
 | woken for nothing: a notable event that speaks of danger | 1 | 233 |  |
 | woken for nothing: an urgent event | 1 | 58 |  |
+
+**No station was held in rules**: the rules-based captain sailed her. Its orders refused, its words, its tools and its stand-bys are not measured (a blank there is not a clean seat); a manoeuvre failed is followed or not by the captain's own orders in the log.
 
 ## The judge, seat by seat
 

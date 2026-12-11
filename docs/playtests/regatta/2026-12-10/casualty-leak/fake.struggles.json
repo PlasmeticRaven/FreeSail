@@ -7,6 +7,7 @@
  "station_held": true,
  "refused": {
   "orders": 51,
+  "belayed": [],
   "refused": [
    {
     "tick": 0,
@@ -35,6 +36,13 @@
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [
+   {
+    "tick": 28036,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   }
+  ],
+  "orders_from": "the station's own orders",
   "aback": [
    {
     "from": 20760,
@@ -79,15 +87,17 @@
    "tick": 20744,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
-   "acted_at": 22544,
-   "seconds": 1800
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 26144,
+   "seconds": 5400
   },
   {
    "tick": 28036,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": null,
    "seconds": 764
   }
@@ -156,7 +166,7 @@
   "by_reason": {
    "a glass": {
     "woken": 15,
-    "for_nothing": 0
+    "for_nothing": 8
    },
    "a notable event that speaks of danger": {
     "woken": 2,

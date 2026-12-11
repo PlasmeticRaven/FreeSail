@@ -7,6 +7,7 @@
  "station_held": false,
  "refused": {
   "orders": 0,
+  "belayed": [],
   "refused": [],
   "repeated": [],
   "reworded": [],
@@ -24,6 +25,8 @@
   ]
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the captain's orders in the log",
   "aback": [
    {
     "from": 13380,
@@ -44,8 +47,8 @@
    },
    {
     "from": 4320,
-    "until": 6240,
-    "minutes": 33
+    "until": 4440,
+    "minutes": 3
    },
    {
     "from": 13440,
@@ -64,11 +67,11 @@
     "tick": 13501,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": true
    }
   ],
   "minutes_aback": 2,
-  "minutes_in_irons": 39,
+  "minutes_in_irons": 9,
   "minutes_aground": 0
  },
  "stood_through": [],

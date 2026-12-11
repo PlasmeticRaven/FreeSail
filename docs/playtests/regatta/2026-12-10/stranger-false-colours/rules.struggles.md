@@ -2,9 +2,14 @@
 
 Read from `docs/playtests/regatta/2026-12-10/stranger-false-colours/rules` (its row, its log as data, its truth track and its stations' journals and acts; nothing replayed) by `tools/struggles.py`. Times are from the gun.
 
+**No station was held: the rules-based captain sailed her.** Its orders refused, its words, its tools, its stand-bys and its handovers are not measured (a blank below is not a clean seat).
+
 ## Orders refused: 0 of 0 given
 
 - none
+
+**Work taken and then belayed:** 0
+
 
 **The same order again, word for word:** 0
 
@@ -55,7 +60,9 @@ Of 0 sentences of its own, 0 were judged by the claims' table and **0 could not 
 ## The judge
 
 - the stranger at her nearest: 1.3 miles at 1 h 40 m
-- the private signal (lines of it): 2, the first at 1 h 37 m
+- the stranger's private signal or reply (lines): 1, the first at 1 h 38 m
+- hers made or answered (the private signal up): 1, the first at 1 h 31 m
+- the stranger judged by the signal: 1, the first at 1 h 37 m
 - hailed: 0
 - shot of hers: 0
 - fired on by the stranger: 0

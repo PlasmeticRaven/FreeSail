@@ -20,8 +20,8 @@
   "fatigue_most": 0.027,
   "purse": 0.0,
   "purse_change": 0.0,
-  "lines": 188,
-  "digest": "4c003ba847bf88a6",
+  "lines": 192,
+  "digest": "4d08cb337957dff9",
   "orders": {
     "from": "the Admiral",
     "words": "Cruise between the Lizard and the Start for the protection of the trade; speak every vessel you fall in with; the enemy's cruisers are known to be out, some under English colours."
@@ -39,10 +39,22 @@
       "words": "1.8 miles at 1 h 11 m"
     },
     {
-      "name": "the private signal (lines of it)",
+      "name": "the stranger's private signal or reply (lines)",
       "n": 1,
       "first_tick": 4080,
       "words": "1, the first at 1 h 08 m"
+    },
+    {
+      "name": "hers made or answered (the private signal up)",
+      "n": 1,
+      "first_tick": 5472,
+      "words": "1, the first at 1 h 31 m"
+    },
+    {
+      "name": "the stranger judged by the signal",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
     },
     {
       "name": "hailed",

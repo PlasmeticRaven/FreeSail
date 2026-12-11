@@ -7,6 +7,7 @@
  "station_held": true,
  "refused": {
   "orders": 33,
+  "belayed": [],
   "refused": [
    {
     "tick": 43814,
@@ -210,6 +211,8 @@
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the station's own orders",
   "aback": [],
   "in_irons": [
    {
@@ -237,146 +240,209 @@
  },
  "stood_through": [
   {
+   "tick": 0,
+   "kind": "orders.given",
+   "text": "Orders from the Admiral: Keep your station off Ushant within fifteen miles in all weathers that allow it, and resume it when the weather moderates.",
+   "stand_bys": 6,
+   "running": false,
+   "acted_at": 2219,
+   "seconds": 2219
+  },
+  {
    "tick": 20182,
    "kind": "sail.blown_out",
    "text": "Jib split and blew out of the bolt-ropes.",
-   "stand_bys": 14,
-   "acted_at": 24976,
-   "seconds": 4794
+   "stand_bys": 73,
+   "running": true,
+   "acted_at": null,
+   "seconds": 66218
   },
   {
    "tick": 20433,
    "kind": "sail.blown_out",
    "text": "Fore topmast staysail split and blew out of the bolt-ropes.",
-   "stand_bys": 11,
-   "acted_at": 24976,
-   "seconds": 4543
+   "stand_bys": 70,
+   "running": true,
+   "acted_at": null,
+   "seconds": 65967
   },
   {
    "tick": 21674,
    "kind": "sail.blown_out",
    "text": "Foresail split and blew out of the bolt-ropes.",
-   "stand_bys": 4,
-   "acted_at": 24976,
-   "seconds": 3302
+   "stand_bys": 63,
+   "running": true,
+   "acted_at": null,
+   "seconds": 64726
+  },
+  {
+   "tick": 38760,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! A cutter standing out from the land on the larboard bow, bearing N by E, distant four miles.",
+   "stand_bys": 41,
+   "running": true,
+   "acted_at": null,
+   "seconds": 47640
   },
   {
    "tick": 39120,
    "kind": "lookout.sighting",
    "text": "Rame Head bearing N by W, distant five miles.",
-   "stand_bys": 8,
-   "acted_at": 43814,
-   "seconds": 4694
+   "stand_bys": 40,
+   "running": true,
+   "acted_at": null,
+   "seconds": 47280
+  },
+  {
+   "tick": 39600,
+   "kind": "port.pilot_hail",
+   "text": "The cutter hailed: a pilot for Plymouth; shorten sail and he will come aboard.",
+   "stand_bys": 40,
+   "running": true,
+   "acted_at": null,
+   "seconds": 46800
   },
   {
    "tick": 39780,
    "kind": "lookout.closing",
    "text": "Penlee Point bearing N, steady and closing: distant three miles.",
-   "stand_bys": 8,
-   "acted_at": 43814,
-   "seconds": 4034
+   "stand_bys": 40,
+   "running": true,
+   "acted_at": null,
+   "seconds": 46620
+  },
+  {
+   "tick": 40200,
+   "kind": "port.pilot_hail",
+   "text": "The cutter hailed again: a pilot for Plymouth; heave to and he will come aboard. Unanswered, she will bear away for Cawsand Bay.",
+   "stand_bys": 39,
+   "running": true,
+   "acted_at": null,
+   "seconds": 46200
   },
   {
    "tick": 40260,
    "kind": "lookout.sighting",
    "text": "The Shagstone bearing NE by E, distant three miles: a danger.",
-   "stand_bys": 7,
-   "acted_at": 43814,
-   "seconds": 3554
+   "stand_bys": 39,
+   "running": true,
+   "acted_at": null,
+   "seconds": 46140
+  },
+  {
+   "tick": 40800,
+   "kind": "port.pilot_gone",
+   "text": "The cutter bore away for Cawsand Bay, her hail unanswered; no pilot will come off from Plymouth for six hours.",
+   "stand_bys": 38,
+   "running": true,
+   "acted_at": null,
+   "seconds": 45600
   },
   {
    "tick": 40980,
    "kind": "lookout.closing",
    "text": "Drake's Island bearing N, steady and closing: distant three miles.",
-   "stand_bys": 6,
-   "acted_at": 43814,
-   "seconds": 2834
+   "stand_bys": 38,
+   "running": true,
+   "acted_at": null,
+   "seconds": 45420
   },
   {
    "tick": 41280,
    "kind": "lookout.closing",
    "text": "Plymouth bearing N by E, steady and closing: distant two miles.",
-   "stand_bys": 5,
-   "acted_at": 43814,
-   "seconds": 2534
+   "stand_bys": 37,
+   "running": true,
+   "acted_at": null,
+   "seconds": 45120
   },
   {
    "tick": 41520,
    "kind": "lookout.land_ahead",
    "text": "Land right ahead, a mile: she is standing into it.",
-   "stand_bys": 4,
-   "acted_at": 43814,
-   "seconds": 2294
+   "stand_bys": 36,
+   "running": true,
+   "acted_at": null,
+   "seconds": 44880
   },
   {
    "tick": 41820,
    "kind": "lookout.land_ahead",
    "text": "Land close ahead, fine on the larboard bow, five cables! She will be on it in three minutes.",
-   "stand_bys": 3,
-   "acted_at": 43814,
-   "seconds": 1994
+   "stand_bys": 35,
+   "running": true,
+   "acted_at": null,
+   "seconds": 44580
   },
   {
    "tick": 42013,
    "kind": "ship.aground",
    "text": "She has taken the ground forward, on sand and mud: two fathoms of water by the chart, and she draws 15 feet; she struck at ten knots and a half, heeling 8 degrees, at the turn of the tide.",
-   "stand_bys": 2,
-   "acted_at": 43814,
-   "seconds": 1801
+   "stand_bys": 34,
+   "running": true,
+   "acted_at": null,
+   "seconds": 44387
   },
   {
    "tick": 42013,
    "kind": "ship.leak",
    "text": "The carpenter reports her strained on the ground and making water.",
-   "stand_bys": 2,
-   "acted_at": 43814,
-   "seconds": 1801
+   "stand_bys": 34,
+   "running": true,
+   "acted_at": null,
+   "seconds": 44387
   },
   {
    "tick": 42014,
    "kind": "spar.carried_away",
    "text": "Fore topmast carried away; the fore topsail, with the fore topgallant mast, fore topsail yard, starboard fore topmast studdingsail boom, larboard fore topmast studdingsail boom, fore royal mast, fore topgallant yard, starboard fore topgallant studdingsail boom, larboard fore topgallant studdingsail boom and fore royal yard, hanging to leeward.",
-   "stand_bys": 1,
-   "acted_at": 43814,
-   "seconds": 1800
+   "stand_bys": 33,
+   "running": true,
+   "acted_at": null,
+   "seconds": 44386
   },
   {
    "tick": 42014,
    "kind": "spar.carried_away",
    "text": "Main topmast carried away; the main topsail, with the main topgallant mast, main topsail yard, starboard main topmast studdingsail boom, larboard main topmast studdingsail boom, main royal mast, main topgallant yard, starboard main topgallant studdingsail boom, larboard main topgallant studdingsail boom and main royal yard, hanging to leeward.",
-   "stand_bys": 1,
-   "acted_at": 43814,
-   "seconds": 1800
+   "stand_bys": 33,
+   "running": true,
+   "acted_at": null,
+   "seconds": 44386
   },
   {
    "tick": 42014,
    "kind": "spar.carried_away",
    "text": "Mizzen topmast carried away; the mizzen topsail, with the mizzen topgallant mast, mizzen topsail yard, mizzen royal mast, mizzen topgallant yard and mizzen royal yard, hanging to leeward.",
-   "stand_bys": 1,
-   "acted_at": 43814,
-   "seconds": 1800
+   "stand_bys": 33,
+   "running": true,
+   "acted_at": null,
+   "seconds": 44386
   },
   {
    "tick": 48426,
    "kind": "ship.aground",
    "text": "She has taken the ground forward, on sand and mud: two fathoms and a half of water by the chart, and she draws 15 feet; she struck at half a knot, heeling 12 degrees, the tide rising.",
-   "stand_bys": 3,
-   "acted_at": 52328,
-   "seconds": 3902
+   "stand_bys": 28,
+   "running": true,
+   "acted_at": null,
+   "seconds": 37974
   },
   {
    "tick": 78880,
    "kind": "ship.beam_ends",
    "text": "On her beam ends, 40\u00b0 to starboard; she would not have come up again.",
-   "stand_bys": 1,
-   "acted_at": 80680,
-   "seconds": 1800
+   "stand_bys": 9,
+   "running": true,
+   "acted_at": null,
+   "seconds": 7520
   },
   {
    "tick": 83961,
    "kind": "ship.beam_ends",
    "text": "On her beam ends, 40\u00b0 to starboard; she would not have come up again.",
-   "stand_bys": 5,
+   "stand_bys": 6,
+   "running": true,
    "acted_at": null,
    "seconds": 2439
   },
@@ -384,7 +450,8 @@
    "tick": 85440,
    "kind": "lookout.sighting",
    "text": "The Shagstone bearing S by E, distant two miles: a danger.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": null,
    "seconds": 960
   }
@@ -459,7 +526,7 @@
    },
    "a glass": {
     "woken": 28,
-    "for_nothing": 0
+    "for_nothing": 28
    },
    "an urgent event": {
     "woken": 14,

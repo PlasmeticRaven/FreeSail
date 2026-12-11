@@ -7,12 +7,176 @@
  "station_held": true,
  "refused": {
   "orders": 24,
+  "belayed": [],
   "refused": [],
   "repeated": [],
   "reworded": [],
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [
+   {
+    "tick": 9552,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 10094,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 10641,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 10878,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 14302,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 21698,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 22220,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 22767,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 22876,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 23305,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 23410,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 23962,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 24074,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 24193,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 24312,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 24431,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 24552,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 24672,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 25705,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 25820,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 25936,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 26051,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 26841,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 26958,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 27074,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 27744,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 27858,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 28525,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 28642,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 28761,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 28879,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 32663,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 32779,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 32893,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 33256,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 33382,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 36911,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 37039,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 42612,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 43274,
+    "text": "Her sails aback; she had no way on to lose."
+   }
+  ],
+  "orders_from": "the station's own orders",
   "aback": [
    {
     "from": 9120,
@@ -3675,554 +3839,632 @@
  },
  "stood_through": [
   {
+   "tick": 0,
+   "kind": "orders.given",
+   "text": "Orders from the Admiral: Keep your station off Ushant within fifteen miles in all weathers that allow it, and resume it when the weather moderates.",
+   "stand_bys": 3,
+   "running": false,
+   "acted_at": 2041,
+   "seconds": 2041
+  },
+  {
    "tick": 8983,
    "kind": "sail.blown_out",
    "text": "Jib split and blew out of the bolt-ropes.",
-   "stand_bys": 166,
-   "acted_at": 38839,
-   "seconds": 29856
+   "stand_bys": 292,
+   "running": true,
+   "acted_at": null,
+   "seconds": 77417
   },
   {
    "tick": 8984,
    "kind": "sail.blown_out",
    "text": "Fore topmast staysail split and blew out of the bolt-ropes.",
-   "stand_bys": 165,
-   "acted_at": 38839,
-   "seconds": 29855
+   "stand_bys": 291,
+   "running": true,
+   "acted_at": null,
+   "seconds": 77416
   },
   {
    "tick": 9095,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 163,
-   "acted_at": 38839,
-   "seconds": 29744
+   "stand_bys": 289,
+   "running": true,
+   "acted_at": null,
+   "seconds": 77305
   },
   {
    "tick": 9325,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 162,
-   "acted_at": 38839,
-   "seconds": 29514
+   "stand_bys": 288,
+   "running": true,
+   "acted_at": null,
+   "seconds": 77075
   },
   {
    "tick": 9985,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 157,
-   "acted_at": 38839,
-   "seconds": 28854
+   "stand_bys": 283,
+   "running": true,
+   "acted_at": null,
+   "seconds": 76415
   },
   {
    "tick": 10641,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 151,
-   "acted_at": 38839,
-   "seconds": 28198
+   "stand_bys": 277,
+   "running": true,
+   "acted_at": null,
+   "seconds": 75759
   },
   {
    "tick": 12662,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 148,
-   "acted_at": 38839,
-   "seconds": 26177
+   "stand_bys": 274,
+   "running": true,
+   "acted_at": null,
+   "seconds": 73738
   },
   {
    "tick": 13441,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 143,
-   "acted_at": 38839,
-   "seconds": 25398
+   "stand_bys": 269,
+   "running": true,
+   "acted_at": null,
+   "seconds": 72959
   },
   {
    "tick": 14302,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 138,
-   "acted_at": 38839,
-   "seconds": 24537
+   "stand_bys": 264,
+   "running": true,
+   "acted_at": null,
+   "seconds": 72098
   },
   {
    "tick": 15331,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 133,
-   "acted_at": 38839,
-   "seconds": 23508
+   "stand_bys": 259,
+   "running": true,
+   "acted_at": null,
+   "seconds": 71069
   },
   {
    "tick": 16386,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 131,
-   "acted_at": 38839,
-   "seconds": 22453
+   "stand_bys": 257,
+   "running": true,
+   "acted_at": null,
+   "seconds": 70014
   },
   {
    "tick": 17132,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 129,
-   "acted_at": 38839,
-   "seconds": 21707
+   "stand_bys": 255,
+   "running": true,
+   "acted_at": null,
+   "seconds": 69268
   },
   {
    "tick": 17990,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 127,
-   "acted_at": 38839,
-   "seconds": 20849
+   "stand_bys": 253,
+   "running": true,
+   "acted_at": null,
+   "seconds": 68410
   },
   {
    "tick": 21674,
    "kind": "sail.blown_out",
    "text": "Foresail split and blew out of the bolt-ropes.",
-   "stand_bys": 107,
-   "acted_at": 38839,
-   "seconds": 17165
+   "stand_bys": 233,
+   "running": true,
+   "acted_at": null,
+   "seconds": 64726
   },
   {
    "tick": 21685,
    "kind": "sail.blown_out",
    "text": "Spanker split and blew out of the bolt-ropes.",
-   "stand_bys": 105,
-   "acted_at": 38839,
-   "seconds": 17154
+   "stand_bys": 231,
+   "running": true,
+   "acted_at": null,
+   "seconds": 64715
   },
   {
    "tick": 21698,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 104,
-   "acted_at": 38839,
-   "seconds": 17141
+   "stand_bys": 230,
+   "running": true,
+   "acted_at": null,
+   "seconds": 64702
   },
   {
    "tick": 21894,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 102,
-   "acted_at": 38839,
-   "seconds": 16945
+   "stand_bys": 228,
+   "running": true,
+   "acted_at": null,
+   "seconds": 64506
   },
   {
    "tick": 22329,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 98,
-   "acted_at": 38839,
-   "seconds": 16510
+   "stand_bys": 224,
+   "running": true,
+   "acted_at": null,
+   "seconds": 64071
   },
   {
    "tick": 22981,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 92,
-   "acted_at": 38839,
-   "seconds": 15858
+   "stand_bys": 218,
+   "running": true,
+   "acted_at": null,
+   "seconds": 63419
   },
   {
    "tick": 23088,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 91,
-   "acted_at": 38839,
-   "seconds": 15751
+   "stand_bys": 217,
+   "running": true,
+   "acted_at": null,
+   "seconds": 63312
   },
   {
    "tick": 23739,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 85,
-   "acted_at": 38839,
-   "seconds": 15100
+   "stand_bys": 211,
+   "running": true,
+   "acted_at": null,
+   "seconds": 62661
   },
   {
    "tick": 24431,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 79,
-   "acted_at": 38839,
-   "seconds": 14408
+   "stand_bys": 205,
+   "running": true,
+   "acted_at": null,
+   "seconds": 61969
   },
   {
    "tick": 25123,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 73,
-   "acted_at": 38839,
-   "seconds": 13716
+   "stand_bys": 199,
+   "running": true,
+   "acted_at": null,
+   "seconds": 61277
   },
   {
    "tick": 25820,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 68,
-   "acted_at": 38839,
-   "seconds": 13019
+   "stand_bys": 194,
+   "running": true,
+   "acted_at": null,
+   "seconds": 60580
   },
   {
    "tick": 26511,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 62,
-   "acted_at": 38839,
-   "seconds": 12328
+   "stand_bys": 188,
+   "running": true,
+   "acted_at": null,
+   "seconds": 59889
   },
   {
    "tick": 27183,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 56,
-   "acted_at": 38839,
-   "seconds": 11656
+   "stand_bys": 182,
+   "running": true,
+   "acted_at": null,
+   "seconds": 59217
   },
   {
    "tick": 27858,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 50,
-   "acted_at": 38839,
-   "seconds": 10981
+   "stand_bys": 176,
+   "running": true,
+   "acted_at": null,
+   "seconds": 58542
   },
   {
    "tick": 28525,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 44,
-   "acted_at": 38839,
-   "seconds": 10314
+   "stand_bys": 170,
+   "running": true,
+   "acted_at": null,
+   "seconds": 57875
   },
   {
    "tick": 29225,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 38,
-   "acted_at": 38839,
-   "seconds": 9614
+   "stand_bys": 164,
+   "running": true,
+   "acted_at": null,
+   "seconds": 57175
   },
   {
    "tick": 30872,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 36,
-   "acted_at": 38839,
-   "seconds": 7967
+   "stand_bys": 162,
+   "running": true,
+   "acted_at": null,
+   "seconds": 55528
   },
   {
    "tick": 31499,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 31,
-   "acted_at": 38839,
-   "seconds": 7340
+   "stand_bys": 157,
+   "running": true,
+   "acted_at": null,
+   "seconds": 54901
   },
   {
    "tick": 32208,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 25,
-   "acted_at": 38839,
-   "seconds": 6631
+   "stand_bys": 151,
+   "running": true,
+   "acted_at": null,
+   "seconds": 54192
   },
   {
    "tick": 32893,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 20,
-   "acted_at": 38839,
-   "seconds": 5946
+   "stand_bys": 146,
+   "running": true,
+   "acted_at": null,
+   "seconds": 53507
   },
   {
    "tick": 33509,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 15,
-   "acted_at": 38839,
-   "seconds": 5330
+   "stand_bys": 141,
+   "running": true,
+   "acted_at": null,
+   "seconds": 52891
   },
   {
    "tick": 34122,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 12,
-   "acted_at": 38839,
-   "seconds": 4717
+   "stand_bys": 138,
+   "running": true,
+   "acted_at": null,
+   "seconds": 52278
   },
   {
    "tick": 35406,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 10,
-   "acted_at": 38839,
-   "seconds": 3433
+   "stand_bys": 136,
+   "running": true,
+   "acted_at": null,
+   "seconds": 50994
   },
   {
    "tick": 36158,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 7,
-   "acted_at": 38839,
-   "seconds": 2681
+   "stand_bys": 133,
+   "running": true,
+   "acted_at": null,
+   "seconds": 50242
   },
   {
    "tick": 36911,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 2,
-   "acted_at": 38839,
-   "seconds": 1928
+   "stand_bys": 128,
+   "running": true,
+   "acted_at": null,
+   "seconds": 49489
   },
   {
    "tick": 38987,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 90,
-   "acted_at": 53210,
-   "seconds": 14223
+   "stand_bys": 125,
+   "running": true,
+   "acted_at": null,
+   "seconds": 47413
   },
   {
    "tick": 39146,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 89,
-   "acted_at": 53210,
-   "seconds": 14064
+   "stand_bys": 124,
+   "running": true,
+   "acted_at": null,
+   "seconds": 47254
   },
   {
    "tick": 39731,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 85,
-   "acted_at": 53210,
-   "seconds": 13479
+   "stand_bys": 120,
+   "running": true,
+   "acted_at": null,
+   "seconds": 46669
   },
   {
    "tick": 40610,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 82,
-   "acted_at": 53210,
-   "seconds": 12600
+   "stand_bys": 117,
+   "running": true,
+   "acted_at": null,
+   "seconds": 45790
   },
   {
    "tick": 41321,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 77,
-   "acted_at": 53210,
-   "seconds": 11889
+   "stand_bys": 112,
+   "running": true,
+   "acted_at": null,
+   "seconds": 45079
   },
   {
    "tick": 41594,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 75,
-   "acted_at": 53210,
-   "seconds": 11616
+   "stand_bys": 110,
+   "running": true,
+   "acted_at": null,
+   "seconds": 44806
   },
   {
    "tick": 42233,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 70,
-   "acted_at": 53210,
-   "seconds": 10977
+   "stand_bys": 105,
+   "running": true,
+   "acted_at": null,
+   "seconds": 44167
   },
   {
    "tick": 42863,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 64,
-   "acted_at": 53210,
-   "seconds": 10347
+   "stand_bys": 99,
+   "running": true,
+   "acted_at": null,
+   "seconds": 43537
   },
   {
    "tick": 43274,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 60,
-   "acted_at": 53210,
-   "seconds": 9936
+   "stand_bys": 95,
+   "running": true,
+   "acted_at": null,
+   "seconds": 43126
   },
   {
    "tick": 43487,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 57,
-   "acted_at": 53210,
-   "seconds": 9723
+   "stand_bys": 92,
+   "running": true,
+   "acted_at": null,
+   "seconds": 42913
   },
   {
    "tick": 44050,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 53,
-   "acted_at": 53210,
-   "seconds": 9160
+   "stand_bys": 88,
+   "running": true,
+   "acted_at": null,
+   "seconds": 42350
   },
   {
    "tick": 44339,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 51,
-   "acted_at": 53210,
-   "seconds": 8871
+   "stand_bys": 86,
+   "running": true,
+   "acted_at": null,
+   "seconds": 42061
   },
   {
    "tick": 44777,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 48,
-   "acted_at": 53210,
-   "seconds": 8433
+   "stand_bys": 83,
+   "running": true,
+   "acted_at": null,
+   "seconds": 41623
   },
   {
    "tick": 45515,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 43,
-   "acted_at": 53210,
-   "seconds": 7695
+   "stand_bys": 78,
+   "running": true,
+   "acted_at": null,
+   "seconds": 40885
   },
   {
    "tick": 45659,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 42,
-   "acted_at": 53210,
-   "seconds": 7551
+   "stand_bys": 77,
+   "running": true,
+   "acted_at": null,
+   "seconds": 40741
   },
   {
    "tick": 46332,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 37,
-   "acted_at": 53210,
-   "seconds": 6878
+   "stand_bys": 72,
+   "running": true,
+   "acted_at": null,
+   "seconds": 40068
   },
   {
    "tick": 46886,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 33,
-   "acted_at": 53210,
-   "seconds": 6324
+   "stand_bys": 68,
+   "running": true,
+   "acted_at": null,
+   "seconds": 39514
   },
   {
    "tick": 47169,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 31,
-   "acted_at": 53210,
-   "seconds": 6041
+   "stand_bys": 66,
+   "running": true,
+   "acted_at": null,
+   "seconds": 39231
   },
   {
    "tick": 47602,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 28,
-   "acted_at": 53210,
-   "seconds": 5608
+   "stand_bys": 63,
+   "running": true,
+   "acted_at": null,
+   "seconds": 38798
   },
   {
    "tick": 48286,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 23,
-   "acted_at": 53210,
-   "seconds": 4924
+   "stand_bys": 58,
+   "running": true,
+   "acted_at": null,
+   "seconds": 38114
   },
   {
    "tick": 49000,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 18,
-   "acted_at": 53210,
-   "seconds": 4210
+   "stand_bys": 53,
+   "running": true,
+   "acted_at": null,
+   "seconds": 37400
   },
   {
    "tick": 49688,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 13,
-   "acted_at": 53210,
-   "seconds": 3522
+   "stand_bys": 48,
+   "running": true,
+   "acted_at": null,
+   "seconds": 36712
   },
   {
    "tick": 50374,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 8,
-   "acted_at": 53210,
-   "seconds": 2836
+   "stand_bys": 43,
+   "running": true,
+   "acted_at": null,
+   "seconds": 36026
   },
   {
    "tick": 50516,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 7,
-   "acted_at": 53210,
-   "seconds": 2694
+   "stand_bys": 42,
+   "running": true,
+   "acted_at": null,
+   "seconds": 35884
   },
   {
    "tick": 51252,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 2,
-   "acted_at": 53210,
-   "seconds": 1958
+   "stand_bys": 37,
+   "running": true,
+   "acted_at": null,
+   "seconds": 35148
   },
   {
    "tick": 55204,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 2,
-   "acted_at": 57168,
-   "seconds": 1964
+   "stand_bys": 33,
+   "running": true,
+   "acted_at": null,
+   "seconds": 31196
   },
   {
    "tick": 59199,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 13,
-   "acted_at": 63181,
-   "seconds": 3982
+   "stand_bys": 28,
+   "running": true,
+   "acted_at": null,
+   "seconds": 27201
   },
   {
    "tick": 59845,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 8,
-   "acted_at": 63181,
-   "seconds": 3336
+   "stand_bys": 23,
+   "running": true,
+   "acted_at": null,
+   "seconds": 26555
   },
   {
    "tick": 60288,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 6,
-   "acted_at": 63181,
-   "seconds": 2893
+   "stand_bys": 21,
+   "running": true,
+   "acted_at": null,
+   "seconds": 26112
   },
   {
    "tick": 60948,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
-   "stand_bys": 3,
-   "acted_at": 63181,
-   "seconds": 2233
+   "stand_bys": 18,
+   "running": true,
+   "acted_at": null,
+   "seconds": 25452
   },
   {
    "tick": 86220,
    "kind": "lookout.sighting",
    "text": "The Black Rocks bearing E, distant three miles: a danger.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": null,
    "seconds": 180
   }
@@ -4301,7 +4543,7 @@
    },
    "a glass": {
     "woken": 19,
-    "for_nothing": 0
+    "for_nothing": 19
    }
   },
   "waited_on": {

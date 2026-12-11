@@ -6,6 +6,9 @@ Read from `docs/playtests/regatta/2026-12-10/convoy-station/fake` (its row, its 
 
 - 0 h 00 m: 'answer the signal': No signal has been seen to answer.
 
+**Work taken and then belayed:** 0
+
+
 **The same order again, word for word:** 0
 
 
@@ -17,14 +20,21 @@ Read from `docs/playtests/regatta/2026-12-10/convoy-station/fake` (its row, its 
 - Aback: 2 minutes; 0 h 25 m for 2 min
 - In irons: 6 minutes; 2 h 28 m for 6 min
 - Aground: 0 minutes
+
+A manoeuvre failed, and followed or not by the station's own orders:
+
 - 0 h 26 m helm.box_off: Two minutes aback and she will not pay off: box her off! (**no order in the ten minutes after**)
 
-## Events stood by through: 4
+## Events stood by through: 8
 
-- 0 h 01 m sail.within_hail: A merchant brig, deep laden is within hail, standing to the south-westward (SW by S), under plain sail; British colours, the red ensign. (1 stand-by, 54 min, acted at 0 h 55 m)
-- 0 h 07 m sail.within_hail: A brig-sloop of war, ten ports a side is within hail, standing to the south-eastward (SSE), under reefed topsails; British colours, the red ensign. She hails: 'What ship is that?'. (1 stand-by, 48 min, acted at 0 h 55 m)
-- 0 h 12 m sail.within_hail: A merchant brig, deep laden is within hail, standing to the eastward (ESE), under plain sail; British colours, the red ensign. (1 stand-by, 43 min, acted at 0 h 55 m)
-- 0 h 25 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 0 h 55 m)
+- 0 h 01 m sail.within_hail: A merchant brig, deep laden is within hail, standing to the south-westward (SW by S), under plain sail; British colours, the red ensign. (5 stand-by, one already running when it came, 144 min, acted at 2 h 25 m)
+- 0 h 07 m sail.within_hail: A brig-sloop of war, ten ports a side is within hail, standing to the south-eastward (SSE), under reefed topsails; British colours, the red ensign. She hails: 'What ship is that?'. (5 stand-by, one already running when it came, 138 min, acted at 2 h 25 m)
+- 0 h 12 m sail.within_hail: A merchant brig, deep laden is within hail, standing to the eastward (ESE), under plain sail; British colours, the red ensign. (5 stand-by, one already running when it came, 133 min, acted at 2 h 25 m)
+- 0 h 25 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (5 stand-by, one already running when it came, 120 min, acted at 2 h 25 m)
+- 0 h 32 m sail.within_hail: A merchant brig, deep laden is within hail, standing to the eastward (E by S), under plain sail; British colours, the red ensign. (4 stand-by, one already running when it came, 113 min, acted at 2 h 25 m)
+- 1 h 16 m sail.within_hail: A merchant brig, deep laden is within hail, standing to the south-eastward (SE by E), under plain sail; British colours, the red ensign. (3 stand-by, one already running when it came, 68 min, acted at 2 h 25 m)
+- 3 h 04 m sail.within_hail: A brig-sloop of war, ten ports a side is within hail, standing to the south-eastward (SE by E), under reefed topsails; British colours, the red ensign. She hails: 'What ship is that?'. (3 stand-by, one already running when it came, 62 min, acted at 4 h 07 m)
+- 3 h 12 m sail.within_hail: A merchant brig, deep laden is within hail, standing to the south-eastward (SE by E), under plain sail; British colours, the red ensign. (2 stand-by, one already running when it came, 55 min, acted at 4 h 07 m)
 
 ## What it said that the log shows untrue: 0
 
@@ -53,7 +63,7 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 | Woken by | Times | For nothing |
 |---|---|---|
-| a glass | 30 | 0 |
+| a glass | 30 | 28 |
 | an urgent event | 1 | 1 |
 | a notable event that speaks of danger | 1 | 1 |
 

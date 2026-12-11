@@ -7,6 +7,7 @@
  "station_held": true,
  "refused": {
   "orders": 93,
+  "belayed": [],
   "refused": [
    {
     "tick": 3600,
@@ -425,6 +426,8 @@
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the station's own orders",
   "aback": [],
   "in_irons": [],
   "aground": [],
@@ -435,20 +438,58 @@
  },
  "stood_through": [
   {
+   "tick": 41940,
+   "kind": "lookout.sighting",
+   "text": "The Beast bearing NNW, distant four leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": 43200,
+   "seconds": 1260
+  },
+  {
    "tick": 49080,
    "kind": "lookout.sighting",
    "text": "The Manacles bearing NW, distant three miles: a danger.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": 50880,
    "seconds": 1800
+  },
+  {
+   "tick": 49740,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! A sail right ahead, bearing NNW, distant two leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": 50880,
+   "seconds": 1140
+  },
+  {
+   "tick": 51060,
+   "kind": "port.pilot_hail",
+   "text": "The cutter hailed: a pilot for Falmouth; shorten sail and he will come aboard.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": null,
+   "seconds": 721
   },
   {
    "tick": 51180,
    "kind": "lookout.closing",
    "text": "St Anthony's Head bearing N, steady and closing: distant three miles.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": null,
    "seconds": 601
+  },
+  {
+   "tick": 51660,
+   "kind": "port.pilot_hail",
+   "text": "The cutter hailed again: a pilot for Falmouth; heave to and he will come aboard. Unanswered, she will bear away for the outer road.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 121
   }
  ],
  "claims": {
@@ -513,7 +554,7 @@
   "by_reason": {
    "a glass": {
     "woken": 28,
-    "for_nothing": 0
+    "for_nothing": 21
    },
    "a notable event that speaks of danger": {
     "woken": 2,

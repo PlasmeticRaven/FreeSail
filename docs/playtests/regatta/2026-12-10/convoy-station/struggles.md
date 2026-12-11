@@ -18,8 +18,12 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/convoy-station` rea
 | never: the well | 1 | 1 |  |
 | never: trim or brace | 1 | 1 |  |
 | refused: No signal has been seen to answer | 1 | 1 |  |
-| stood by through: sail.within_hail | 1 | 3 |  |
+| stood by through: sail.within_hail | 1 | 7 |  |
 | stood by through: ship.aback | 1 | 1 |  |
+| woken for nothing: a glass | 1 | 28 |  |
+| work taken and then belayed | 1 |  | 1 |
+
+**No station was held in rules**: the rules-based captain sailed her. Its orders refused, its words, its tools and its stand-bys are not measured (a blank there is not a clean seat); a manoeuvre failed is followed or not by the captain's own orders in the log.
 
 ## The judge, seat by seat
 

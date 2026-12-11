@@ -7,6 +7,7 @@
  "station_held": true,
  "refused": {
   "orders": 249,
+  "belayed": [],
   "refused": [
    {
     "tick": 11760,
@@ -1215,6 +1216,17 @@
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [
+   {
+    "tick": 99681,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 106932,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   }
+  ],
+  "orders_from": "the station's own orders",
   "aback": [
    {
     "from": 13620,
@@ -1265,31 +1277,62 @@
    "tick": 300,
    "kind": "lookout.sighting",
    "text": "Sail ho! A cutter standing out from the land on the starboard quarter, bearing NW by N, distant three miles.",
-   "stand_bys": 1,
-   "acted_at": 2760,
-   "seconds": 2460
+   "stand_bys": 7,
+   "running": true,
+   "acted_at": 11760,
+   "seconds": 11460
   },
   {
    "tick": 960,
    "kind": "lookout.sighting",
    "text": "The Manacles bearing SW, distant three miles: a danger.",
+   "stand_bys": 7,
+   "running": true,
+   "acted_at": 11760,
+   "seconds": 10800
+  },
+  {
+   "tick": 6060,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! A sail on the starboard bow, bearing SW by S, distant three leagues.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 11760,
+   "seconds": 5700
+  },
+  {
+   "tick": 9931,
+   "kind": "sail.within_hail",
+   "text": "A cutter is within hail, standing to the north-eastward (NE), under plain sail; British colours, the red ensign.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": 11760,
+   "seconds": 1829
+  },
+  {
+   "tick": 11100,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! A sail on the larboard bow, bearing SSE, distant three leagues.",
    "stand_bys": 1,
-   "acted_at": 2760,
-   "seconds": 1800
+   "running": true,
+   "acted_at": 11760,
+   "seconds": 660
   },
   {
    "tick": 13615,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
-   "acted_at": 15415,
-   "seconds": 1800
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 16020,
+   "seconds": 2405
   },
   {
    "tick": 15471,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": 16020,
    "seconds": 549
   },
@@ -1297,49 +1340,100 @@
    "tick": 17874,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
-   "acted_at": 19674,
-   "seconds": 1800
+   "stand_bys": 5,
+   "running": true,
+   "acted_at": 23331,
+   "seconds": 5457
   },
   {
    "tick": 19731,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 3,
+   "running": true,
+   "acted_at": 23331,
+   "seconds": 3600
+  },
+  {
+   "tick": 21840,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! A sail on the starboard bow, bearing SW, distant four leagues.",
    "stand_bys": 1,
-   "acted_at": 21531,
-   "seconds": 1800
+   "running": true,
+   "acted_at": 23331,
+   "seconds": 1491
   },
   {
    "tick": 25190,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 30590,
+   "seconds": 5400
+  },
+  {
+   "tick": 29580,
+   "kind": "lookout.sighting",
+   "text": "Tol-Pedn-Penwith bearing NW by N, distant four leagues.",
    "stand_bys": 1,
-   "acted_at": 26990,
-   "seconds": 1800
+   "running": true,
+   "acted_at": 30590,
+   "seconds": 1010
+  },
+  {
+   "tick": 46200,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! A sail abeam to larboard, bearing E, distant four leagues.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 52511,
+   "seconds": 6311
+  },
+  {
+   "tick": 71400,
+   "kind": "lookout.sighting",
+   "text": "A light on the larboard bow, bearing SE by S.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": 74111,
+   "seconds": 2711
   },
   {
    "tick": 84286,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
-   "acted_at": 86086,
-   "seconds": 1800
+   "stand_bys": 5,
+   "running": true,
+   "acted_at": 89696,
+   "seconds": 5410
   },
   {
    "tick": 99681,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
-   "acted_at": 101481,
-   "seconds": 1800
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 105081,
+   "seconds": 5400
   },
   {
    "tick": 106932,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
-   "acted_at": 108732,
-   "seconds": 1800
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 112332,
+   "seconds": 5400
+  },
+  {
+   "tick": 128460,
+   "kind": "lookout.sighting",
+   "text": "Ushant bearing E, distant four leagues.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 133932,
+   "seconds": 5472
   }
  ],
  "claims": {
@@ -1404,7 +1498,7 @@
   "by_reason": {
    "a glass": {
     "woken": 76,
-    "for_nothing": 0
+    "for_nothing": 58
    },
    "a notable event that speaks of danger": {
     "woken": 10,

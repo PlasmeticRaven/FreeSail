@@ -7,12 +7,21 @@
  "station_held": false,
  "refused": {
   "orders": 0,
+  "belayed": [
+   {
+    "tick": 301,
+    "text": "Belayed setting the fore topgallant (not begun, it was waiting for hands) and setting the main topgallant (not begun, it was waiting for hands).",
+    "actor": "sim"
+   }
+  ],
   "refused": [],
   "repeated": [],
   "reworded": [],
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the captain's orders in the log",
   "aback": [],
   "in_irons": [
    {

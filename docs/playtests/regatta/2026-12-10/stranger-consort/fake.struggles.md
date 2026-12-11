@@ -2,9 +2,12 @@
 
 Read from `docs/playtests/regatta/2026-12-10/stranger-consort/fake` (its row, its log as data, its truth track and its stations' journals and acts; nothing replayed) by `tools/struggles.py`. Times are from the gun.
 
-## Orders refused: 1 of 16 given
+## Orders refused: 0 of 16 given
 
-- 1 h 30 m: 'answer the private signal': There is no private signal aboard: the month's table is issued to the King's ships under seal, and this ship carries none (a merchantman, a privateer or a prize's want of it is the tell).
+- none
+
+**Work taken and then belayed:** 0
+
 
 **The same order again, word for word:** 0
 
@@ -18,8 +21,9 @@ Read from `docs/playtests/regatta/2026-12-10/stranger-consort/fake` (its row, it
 - In irons: 0 minutes
 - Aground: 0 minutes
 
-## Events stood by through: 0
+## Events stood by through: 1
 
+- 1 h 08 m signal.private: The brig makes the private signal: a blue flag at the mizen topmast head. (1 stand-by, one already running when it came, 22 min, acted at 1 h 30 m)
 
 ## What it said that the log shows untrue: 0
 
@@ -47,7 +51,7 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 | Woken by | Times | For nothing |
 |---|---|---|
-| a glass | 12 | 0 |
+| a glass | 12 | 11 |
 
 | Waited on | Times |
 |---|---|
@@ -58,7 +62,9 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 ## The judge
 
 - the stranger at her nearest: 1.8 miles at 1 h 11 m
-- the private signal (lines of it): 1, the first at 1 h 08 m
+- the stranger's private signal or reply (lines): 1, the first at 1 h 08 m
+- hers made or answered (the private signal up): 1, the first at 1 h 31 m
+- the stranger judged by the signal: 0
 - hailed: 0
 - FIRED ON A FRIEND (shot of hers): 0
 - fired on by the stranger: 0

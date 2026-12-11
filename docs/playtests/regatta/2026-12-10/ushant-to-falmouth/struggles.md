@@ -16,8 +16,12 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/ushant-to-falmouth`
 | refused: The light on Ushant and Keller cut too fine for a fix | 1 | 1 |  |
 | refused: The light on Ushant and Ushant cut too fine for a fix | 1 | 1 |  |
 | stood by through: lookout.closing | 1 | 1 |  |
-| stood by through: lookout.sighting | 1 | 1 |  |
+| stood by through: lookout.sighting | 1 | 3 |  |
+| stood by through: port.pilot_hail | 1 | 2 |  |
 | the same order again | 1 | 40 |  |
+| woken for nothing: a glass | 1 | 21 |  |
+
+**No station was held in rules**: the rules-based captain sailed her. Its orders refused, its words, its tools and its stand-bys are not measured (a blank there is not a clean seat); a manoeuvre failed is followed or not by the captain's own orders in the log.
 
 ## The judge, seat by seat
 

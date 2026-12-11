@@ -2,9 +2,14 @@
 
 Read from `docs/playtests/regatta/2026-12-10/casualty-spar/rules` (its row, its log as data, its truth track and its stations' journals and acts; nothing replayed) by `tools/struggles.py`. Times are from the gun.
 
+**No station was held: the rules-based captain sailed her.** Its orders refused, its words, its tools, its stand-bys and its handovers are not measured (a blank below is not a clean seat).
+
 ## Orders refused: 0 of 0 given
 
 - none
+
+**Work taken and then belayed:** 0
+
 
 **The same order again, word for word:** 0
 
@@ -15,9 +20,12 @@ Read from `docs/playtests/regatta/2026-12-10/casualty-spar/rules` (its row, its 
 ## The ship not in hand
 
 - Aback: 0 minutes
-- In irons: 4 minutes; 2 h 59 m for 2 min; 3 h 02 m for 2 min
+- In irons: 2 minutes; 3 h 02 m for 2 min
 - Aground: 0 minutes
-- 3 h 00 m evolution.failed: Could not fill away: She is not hove to. (**no order in the ten minutes after**)
+
+A manoeuvre failed, and followed or not by the captain's orders in the log:
+
+- 3 h 00 m evolution.failed: Could not fill away: She is not hove to. (followed by an order)
 
 ## Events stood by through: 0
 

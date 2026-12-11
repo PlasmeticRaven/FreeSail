@@ -7,12 +7,15 @@
  "station_held": true,
  "refused": {
   "orders": 15,
+  "belayed": [],
   "refused": [],
   "repeated": [],
   "reworded": [],
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the station's own orders",
   "aback": [],
   "in_irons": [],
   "aground": [],
@@ -90,7 +93,7 @@
   "by_reason": {
    "a glass": {
     "woken": 12,
-    "for_nothing": 0
+    "for_nothing": 12
    }
   },
   "waited_on": {
@@ -121,7 +124,19 @@
    "words": "0"
   },
   {
-   "name": "the private signal (lines of it)",
+   "name": "the stranger's private signal or reply (lines)",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "hers made or answered (the private signal up)",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "the stranger judged by the signal",
    "n": 0,
    "first_tick": null,
    "words": "0"

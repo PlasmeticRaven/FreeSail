@@ -6,6 +6,9 @@ Read from `docs/playtests/regatta/2026-12-10/casualty-spar/fake` (its row, its l
 
 - none
 
+**Work taken and then belayed:** 0
+
+
 **The same order again, word for word:** 0
 
 
@@ -18,9 +21,10 @@ Read from `docs/playtests/regatta/2026-12-10/casualty-spar/fake` (its row, its l
 - In irons: 5 minutes; 12 h 10 m for 1 min; 12 h 12 m for 2 min; 15 h 43 m for 2 min
 - Aground: 0 minutes
 
-## Events stood by through: 1
+## Events stood by through: 2
 
-- 11 h 27 m lookout.closing: Black Head bearing NNW, steady and closing: distant three miles. (1 stand-by, 30 min, acted at 11 h 57 m)
+- 9 h 18 m lookout.sighting: The Beast bearing NW, distant four leagues. (2 stand-by, one already running when it came, 44 min, acted at 10 h 02 m)
+- 11 h 27 m lookout.closing: Black Head bearing NNW, steady and closing: distant three miles. (3 stand-by, one already running when it came, 41 min, acted at 12 h 08 m)
 
 ## What it said that the log shows untrue: 0
 
@@ -46,7 +50,7 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 | Woken by | Times | For nothing |
 |---|---|---|
-| a glass | 27 | 0 |
+| a glass | 27 | 20 |
 | a notable event that speaks of danger | 11 | 9 |
 | an urgent event | 1 | 0 |
 

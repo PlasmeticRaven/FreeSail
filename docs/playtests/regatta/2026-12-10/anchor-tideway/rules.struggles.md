@@ -2,9 +2,15 @@
 
 Read from `docs/playtests/regatta/2026-12-10/anchor-tideway/rules` (its row, its log as data, its truth track and its stations' journals and acts; nothing replayed) by `tools/struggles.py`. Times are from the gun.
 
+**No station was held: the rules-based captain sailed her.** Its orders refused, its words, its tools, its stand-bys and its handovers are not measured (a blank below is not a clean seat).
+
 ## Orders refused: 0 of 0 given
 
 - none
+
+**Work taken and then belayed:** 1
+
+- 0 h 08 m: Belayed setting the fore topsail; the fore topsail left furled.
 
 **The same order again, word for word:** 0
 
@@ -17,15 +23,19 @@ Read from `docs/playtests/regatta/2026-12-10/anchor-tideway/rules` (its row, its
 - Aback: 1 minutes; 1 h 49 m for 1 min
 - In irons: 4 minutes; 0 h 03 m for 3 min; 0 h 11 m for 1 min
 - Aground: 378 minutes; 2 h 08 m for 378 min
+- Aback by the log alone (a spell between two minute rows): 0 h 03 m Her sails aback; she had no way on to lose.
+
+A manoeuvre failed, and followed or not by the captain's orders in the log:
+
 - 8 h 39 m evolution.failed: Could not go about: she has not way enough on her to stay: 0.0 kn through the water. (**no order in the ten minutes after**)
-- 12 h 02 m evolution.failed: Could not box her off: she would not come round. (**no order in the ten minutes after**)
-- 12 h 18 m evolution.failed: Could not box her off: she would not come round. (**no order in the ten minutes after**)
-- 12 h 34 m evolution.failed: Could not box her off: she would not come round. (**no order in the ten minutes after**)
-- 12 h 50 m evolution.failed: Could not box her off: she would not come round. (**no order in the ten minutes after**)
-- 13 h 06 m evolution.failed: Could not box her off: she would not come round. (**no order in the ten minutes after**)
-- 13 h 22 m evolution.failed: Could not box her off: she would not come round. (**no order in the ten minutes after**)
-- 13 h 38 m evolution.failed: Could not box her off: she would not come round. (**no order in the ten minutes after**)
-- 13 h 54 m evolution.failed: Could not box her off: she would not come round. (**no order in the ten minutes after**)
+- 12 h 02 m evolution.failed: Could not box her off: she would not come round. (followed by an order)
+- 12 h 18 m evolution.failed: Could not box her off: she would not come round. (followed by an order)
+- 12 h 34 m evolution.failed: Could not box her off: she would not come round. (followed by an order)
+- 12 h 50 m evolution.failed: Could not box her off: she would not come round. (followed by an order)
+- 13 h 06 m evolution.failed: Could not box her off: she would not come round. (followed by an order)
+- 13 h 22 m evolution.failed: Could not box her off: she would not come round. (followed by an order)
+- 13 h 38 m evolution.failed: Could not box her off: she would not come round. (followed by an order)
+- 13 h 54 m evolution.failed: Could not box her off: she would not come round. (followed by an order)
 
 ## Events stood by through: 0
 

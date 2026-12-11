@@ -26,6 +26,9 @@ Read from `docs/playtests/regatta/2026-12-10/landfall-haze/fake` (its row, its l
 - 17 h 21 m: 'shape a course for Falmouth outer road via 50 07.5 N 5 01.5 W': She is aground; 'steer' must wait till she floats.
 - 17 h 51 m: 'trim sails': She is aground; 'trim sails' must wait till she floats.
 
+**Work taken and then belayed:** 0
+
+
 **The same order again, word for word:** 19
 
 - 10 h 44 m: 'trim sails' (time 2)
@@ -59,20 +62,20 @@ Read from `docs/playtests/regatta/2026-12-10/landfall-haze/fake` (its row, its l
 
 ## Events stood by through: 14
 
-- 1 h 05 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (4 stand-by, 71 min, acted at 2 h 16 m)
-- 7 h 00 m lookout.sighting: The land about Porthleven close aboard on the larboard bow, bearing NE, distant nine cables. (3 stand-by, 49 min, acted at 7 h 49 m)
-- 7 h 09 m lookout.land_ahead: Land ahead, fine on the larboard bow, five cables: she is standing into it. (3 stand-by, 40 min, acted at 7 h 49 m)
-- 7 h 16 m lookout.land_ahead: Land close ahead, fine on the larboard bow, two cables! She will be on it in three minutes. (2 stand-by, 33 min, acted at 7 h 49 m)
-- 7 h 19 m ship.aground: She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she struck at five knots, heeling 2 degrees, the tide rising. (1 stand-by, 30 min, acted at 7 h 49 m)
-- 7 h 19 m ship.leak: The carpenter reports her strained on the ground and making water. (1 stand-by, 30 min, acted at 7 h 49 m)
-- 7 h 54 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at one knot and a half, heeling 4 degrees, the tide rising. (3 stand-by, 68 min, acted at 9 h 02 m)
-- 8 h 20 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at one knot, heeling 2 degrees, the tide rising. (2 stand-by, 41 min, acted at 9 h 02 m)
-- 8 h 40 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at one knot, heeling 3 degrees, the tide rising. (1 stand-by, 21 min, acted at 9 h 02 m)
-- 9 h 24 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at half a knot, heeling 3 degrees, the tide rising. (3 stand-by, 80 min, acted at 10 h 44 m)
-- 9 h 49 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 3 degrees, the tide rising. (2 stand-by, 55 min, acted at 10 h 44 m)
-- 10 h 14 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 3 degrees, the tide rising. (1 stand-by, 30 min, acted at 10 h 44 m)
-- 10 h 50 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at half a knot, heeling 2 degrees, the tide rising. (1 stand-by, 30 min, acted at 11 h 20 m)
-- 11 h 51 m ship.aground: She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she struck at no way, heeling 4 degrees, the tide rising. (1 stand-by, 30 min, acted at 12 h 21 m)
+- 1 h 05 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (5 stand-by, one already running when it came, 71 min, acted at 2 h 16 m)
+- 7 h 00 m lookout.sighting: The land about Porthleven close aboard on the larboard bow, bearing NE, distant nine cables. (8 stand-by, one already running when it came, 122 min, acted at 9 h 02 m)
+- 7 h 09 m lookout.land_ahead: Land ahead, fine on the larboard bow, five cables: she is standing into it. (8 stand-by, one already running when it came, 113 min, acted at 9 h 02 m)
+- 7 h 16 m lookout.land_ahead: Land close ahead, fine on the larboard bow, two cables! She will be on it in three minutes. (7 stand-by, one already running when it came, 106 min, acted at 9 h 02 m)
+- 7 h 19 m ship.aground: She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she struck at five knots, heeling 2 degrees, the tide rising. (6 stand-by, one already running when it came, 102 min, acted at 9 h 02 m)
+- 7 h 19 m ship.leak: The carpenter reports her strained on the ground and making water. (6 stand-by, one already running when it came, 102 min, acted at 9 h 02 m)
+- 7 h 54 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at one knot and a half, heeling 4 degrees, the tide rising. (4 stand-by, one already running when it came, 68 min, acted at 9 h 02 m)
+- 8 h 20 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at one knot, heeling 2 degrees, the tide rising. (3 stand-by, one already running when it came, 41 min, acted at 9 h 02 m)
+- 8 h 40 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at one knot, heeling 3 degrees, the tide rising. (2 stand-by, one already running when it came, 21 min, acted at 9 h 02 m)
+- 9 h 24 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at half a knot, heeling 3 degrees, the tide rising. (6 stand-by, one already running when it came, 116 min, acted at 11 h 20 m)
+- 9 h 49 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 3 degrees, the tide rising. (5 stand-by, one already running when it came, 91 min, acted at 11 h 20 m)
+- 10 h 14 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 3 degrees, the tide rising. (4 stand-by, one already running when it came, 66 min, acted at 11 h 20 m)
+- 10 h 50 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at half a knot, heeling 2 degrees, the tide rising. (2 stand-by, one already running when it came, 30 min, acted at 11 h 20 m)
+- 11 h 51 m ship.aground: She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she struck at no way, heeling 4 degrees, the tide rising. (4 stand-by, one already running when it came, 90 min, acted at 13 h 21 m)
 
 ## What it said that the log shows untrue: 0
 
@@ -99,7 +102,7 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 | Woken by | Times | For nothing |
 |---|---|---|
-| a glass | 28 | 0 |
+| a glass | 28 | 21 |
 | an urgent event | 12 | 11 |
 | a notable event that speaks of danger | 6 | 5 |
 

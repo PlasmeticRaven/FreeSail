@@ -4,9 +4,9 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/long-passage` read 
 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
-| a manoeuvre failed and not followed | 2 | 26 | 1 |
 | aback | 2 | 38 | 4 |
-| in irons | 2 | 31 | 4 |
+| in irons | 2 | 31 | 3 |
+| a manoeuvre failed and not followed | 1 | 26 |  |
 | aground | 1 |  | 3 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
@@ -17,11 +17,14 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/long-passage` read 
 | never: the reckoning | 1 | 1 |  |
 | never: the well | 1 | 1 |  |
 | refused: She has not way enough on her to stay | 1 | 1 |  |
-| stood by through: lookout.sighting | 1 | 3 |  |
+| stood by through: lookout.sighting | 1 | 6 |  |
 | stood by through: ship.aback | 1 | 23 |  |
 | stood down or silenced: agent.stopped | 1 | 1 |  |
+| woken for nothing: a glass | 1 | 76 |  |
 | woken for nothing: a notable event that speaks of danger | 1 | 4 |  |
 | woken for nothing: an urgent event | 1 | 34 |  |
+
+**No station was held in rules**: the rules-based captain sailed her. Its orders refused, its words, its tools and its stand-bys are not measured (a blank there is not a clean seat); a manoeuvre failed is followed or not by the captain's own orders in the log.
 
 ## The judge, seat by seat
 

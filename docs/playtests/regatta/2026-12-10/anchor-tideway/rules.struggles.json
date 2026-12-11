@@ -7,6 +7,13 @@
  "station_held": false,
  "refused": {
   "orders": 0,
+  "belayed": [
+   {
+    "tick": 480,
+    "text": "Belayed setting the fore topsail; the fore topsail left furled.",
+    "actor": "standing order 'the pilot boards'"
+   }
+  ],
   "refused": [],
   "repeated": [],
   "reworded": [],
@@ -344,6 +351,13 @@
   ]
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [
+   {
+    "tick": 212,
+    "text": "Her sails aback; she had no way on to lose."
+   }
+  ],
+  "orders_from": "the captain's orders in the log",
   "aback": [
    {
     "from": 6540,
@@ -381,49 +395,49 @@
     "tick": 43334,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": false
+    "followed": true
    },
    {
     "tick": 44330,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": false
+    "followed": true
    },
    {
     "tick": 45241,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": false
+    "followed": true
    },
    {
     "tick": 46201,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": false
+    "followed": true
    },
    {
     "tick": 47161,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": false
+    "followed": true
    },
    {
     "tick": 48121,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": false
+    "followed": true
    },
    {
     "tick": 49081,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": false
+    "followed": true
    },
    {
     "tick": 50041,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": false
+    "followed": true
    }
   ],
   "minutes_aback": 1,

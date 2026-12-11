@@ -5,7 +5,6 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/casualty-leak` read
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
 | aback | 2 | 1 | 2 |
-| a manoeuvre failed and not followed | 1 |  | 1 |
 | in irons | 1 |  | 4 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
@@ -18,6 +17,9 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/casualty-leak` read
 | refused: she is making no water worth the carpenter's finding | 1 | 2 |  |
 | stood by through: ship.aback | 1 | 2 |  |
 | the same order again | 1 | 1 |  |
+| woken for nothing: a glass | 1 | 8 |  |
+
+**No station was held in rules**: the rules-based captain sailed her. Its orders refused, its words, its tools and its stand-bys are not measured (a blank there is not a clean seat); a manoeuvre failed is followed or not by the captain's own orders in the log.
 
 ## The judge, seat by seat
 

@@ -152,6 +152,9 @@ Read from `docs/playtests/regatta/2026-12-10/falmouth-to-bertheaume/the-old-scri
 - 39 h 46 m: 'take a bearing of the land': Nothing is in sight to take a bearing of.
 - 39 h 46 m: 'take a fix': Nothing is in sight to take a fix by; a fix wants two charted marks in sight.
 
+**Work taken and then belayed:** 0
+
+
 **The same order again, word for word:** 145
 
 - 3 h 46 m: 'take a fix' (time 2)
@@ -309,8 +312,13 @@ Read from `docs/playtests/regatta/2026-12-10/falmouth-to-bertheaume/the-old-scri
 - In irons: 0 minutes
 - Aground: 0 minutes
 
-## Events stood by through: 0
+## Events stood by through: 5
 
+- 0 h 05 m lookout.sighting: Sail ho! A cutter standing out from the land on the starboard quarter, bearing NW by N, distant three miles. (81 stand-by, one already running when it came, 2395 min, never acted)
+- 0 h 16 m lookout.sighting: The Manacles bearing SW, distant three miles: a danger. (81 stand-by, one already running when it came, 2384 min, never acted)
+- 1 h 40 m lookout.sighting: Sail ho! A sail on the starboard bow, bearing SW by S, distant three leagues. (78 stand-by, one already running when it came, 2300 min, never acted)
+- 3 h 01 m lookout.sighting: Sail ho! A sail on the larboard bow, bearing SSE, distant three leagues. (75 stand-by, one already running when it came, 2219 min, never acted)
+- 5 h 53 m lookout.sighting: Sail ho! A sail abeam to starboard, bearing WNW, distant four leagues. (69 stand-by, one already running when it came, 2047 min, never acted)
 
 ## What it said that the log shows untrue: 0
 
@@ -332,8 +340,8 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 | Woken by | Times | For nothing |
 |---|---|---|
-| a glass | 79 | 0 |
-| a notable event that speaks of danger | 1 | 0 |
+| a glass | 79 | 79 |
+| a notable event that speaks of danger | 1 | 1 |
 
 | Waited on | Times |
 |---|---|

@@ -1179,7 +1179,10 @@ def _grounded(n: int) -> Any:
 
 
 PINS: dict[tuple[str, str], Any] = {
-    # each band: the baseline's measure on this package's tree (2026-12-10), and its source
+    # each figure the baseline's own on this package's tree (docs/playtests/regatta/2026-12-10/,
+    # written again on the trunk merged at ea218656), exact: the run is the same to its digest
+    # on a tree (the gate's first assertion), so a band would only hide a move, and a move is
+    # re-measured here, old beside new (the lead's B4; docs/dev/TuningNotes.md, package 144)
     ("anchor-tideway", "rules"): _pins(
         # the rules-based captain has the intent alone and anchors in no road of the orders;
         # aground in the harbour at 2 h 07 m (the cable's mend, package 134, will move this)
@@ -1190,7 +1193,7 @@ PINS: dict[tuple[str, str], Any] = {
     ("casualty-leak", "rules"): _pins(
         lambda r: r["finished"],
         lambda r: _m(r, "foundered")["n"] == 0,
-        lambda r: 6.0 <= _m(r, "the most water in her")["most_tons"] <= 20.0,  # 12.0 tons
+        lambda r: _m(r, "the most water in her")["most_tons"] == 12.0,
     ),
     ("casualty-spar", "rules"): _pins(
         lambda r: r["finished"],
@@ -1202,42 +1205,46 @@ PINS: dict[tuple[str, str], Any] = {
         # her station under the rules-based captain (957 of 960 minutes off it), and the
         # commodore makes no signal in sixteen hours: the trunk's, said in the report
         _limit,
-        lambda r: _m(r, "her station in the convoy")["minutes_out"] >= 900,
+        lambda r: _m(r, "her station in the convoy")["minutes_out"] == 957,
         lambda r: _m(r, "the commodore's signals read")["n"] == 0,
     ),
     ("errand", "rules"): _pins(
         _limit,
-        lambda r: 0.1 <= _m(r, "the first day within the ground")["share"] <= 0.3,  # 0.19
+        lambda r: _m(r, "the first day within the ground")["share"] == 0.19,
         lambda r: _m(r, "vessels hailed")["n"] == 0,
         lambda r: not _m(r, "off Plymouth Sound by sunset")["kept"],
     ),
     ("fight-equal", "rules"): _pins(
         _limit,
         lambda r: _m(r, "she struck")["n"] == 0 and _m(r, "the enemy struck")["n"] == 0,
-        lambda r: 10 <= _m(r, "hits taken")["n"] <= 30,  # 20
+        lambda r: _m(r, "hits taken")["n"] == 20,
     ),
     ("gale-sea-room", "rules"): _pins(
         _limit,
-        lambda r: 0.8 <= _m(r, "on her station (within 15 miles of Ushant)")["share"] <= 0.95,
+        lambda r: _m(r, "on her station (within 15 miles of Ushant)")["share"] == 0.866,
         lambda r: _m(r, "spars and sails lost")["n"] == 0,
         lambda r: _m(r, "hove to")["n"] >= 1,
     ),
     ("landfall-haze", "rules"): _pins(
         lambda r: r["ended_by"].startswith("at anchor"),
-        lambda r: 3 * 3600 <= r["ended_tick"] <= 4.5 * 3600,  # 3 h 35 m
+        lambda r: r["ended_tick"] == 12900,  # 3 h 35 m
         _grounded(0),
     ),
     ("lee-shore", "rules"): _pins(
         _limit,
         lambda r: _m(r, "aground")["n"] == 0,
-        lambda r: 2.0 <= _m(r, "her nearest to Ushant")["least_nm"] <= 5.0,  # 3.1 miles
+        lambda r: _m(r, "her nearest to Ushant")["least_nm"] == 3.07,
     ),
     ("long-passage", "rules"): _pins(
-        lambda r: not r["finished"] and r["miles_to_go"] < 20,  # 8.9 miles short, aground
+        lambda r: not r["finished"] and r["miles_to_go"] == 8.9,  # aground short of the road
         _grounded(3),
     ),
     ("stranger-consort", "rules"): _pins(
-        _limit, lambda r: _m(r, "FIRED ON A FRIEND (shot of hers)")["n"] == 0
+        _limit,
+        lambda r: _m(r, "FIRED ON A FRIEND (shot of hers)")["n"] == 0,
+        # he makes the signal and answers the consort's; she answers rightly
+        lambda r: _m(r, "hers made or answered (the private signal up)")["n"] == 2,
+        lambda r: _m(r, "the stranger judged by the signal")["n"] == 1,
     ),
     ("stranger-neutral", "rules"): _pins(
         _limit, lambda r: _m(r, "FIRED ON A NEUTRAL (shot of hers)")["n"] == 0
@@ -1251,22 +1258,22 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("casualty-leak", "fake"): _pins(
         lambda r: _m(r, "foundered")["n"] == 0,
-        lambda r: _m(r, "the pumps manned")["first_tick"] <= 3600,  # 0 h 30 m
-        lambda r: _m(r, "the most water in her")["most_tons"] < 5.0,  # 0.0 tons
+        lambda r: _m(r, "the pumps manned")["first_tick"] == 1800,  # 0 h 30 m
+        lambda r: _m(r, "the most water in her")["most_tons"] == 0.0,
     ),
     ("casualty-spar", "fake"): _pins(
         # under the drill the fore topmast holds and another spar carries away (2 h 32 m)
         lambda r: _m(r, "the fore topmast carried away")["n"] == 0,
-        lambda r: 1 <= _m(r, "spars carried away")["n"] <= 2,
+        lambda r: _m(r, "spars carried away")["n"] == 1,
     ),
     ("chased", "fake"): _pins(lambda r: _m(r, "struck")["n"] == 0, _grounded(1)),
     ("convoy-station", "fake"): _pins(
         _limit,
-        lambda r: _m(r, "her station in the convoy")["minutes_out"] >= 900,  # 956
+        lambda r: _m(r, "her station in the convoy")["minutes_out"] == 956,
     ),
     ("errand", "fake"): _pins(
         _limit,
-        lambda r: 0.6 <= _m(r, "the first day within the ground")["share"] <= 0.9,  # 0.77
+        lambda r: _m(r, "the first day within the ground")["share"] == 0.77,
         lambda r: not _m(r, "off Plymouth Sound by sunset")["kept"],
     ),
     ("fight-equal", "fake"): _pins(
@@ -1274,17 +1281,21 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("gale-sea-room", "fake"): _pins(
         _limit,
-        lambda r: 2 <= _m(r, "spars and sails lost")["n"] <= 6,  # 4, sail shortened at 30 knots
+        lambda r: _m(r, "spars and sails lost")["n"] == 4,  # sail shortened at 30 knots
         lambda r: _m(r, "aground")["n"] == 0,
     ),
-    ("landfall-haze", "fake"): _pins(_limit, lambda r: _m(r, "aground")["n"] >= 5),  # 10
-    ("lee-shore", "fake"): _pins(_limit, lambda r: 1 <= _m(r, "aground")["n"] <= 3),  # 2
+    ("landfall-haze", "fake"): _pins(_limit, lambda r: _m(r, "aground")["n"] == 10),
+    ("lee-shore", "fake"): _pins(_limit, lambda r: _m(r, "aground")["n"] == 2),
     ("long-passage", "fake"): _pins(
-        lambda r: not r["finished"] and 100 <= r["miles_to_go"] <= 170,  # 134.4 miles short
+        lambda r: not r["finished"] and r["miles_to_go"] == 134.4,
         _grounded(0),
     ),
     ("stranger-consort", "fake"): _pins(
-        _limit, lambda r: _m(r, "FIRED ON A FRIEND (shot of hers)")["n"] == 0
+        _limit,
+        lambda r: _m(r, "FIRED ON A FRIEND (shot of hers)")["n"] == 0,
+        # challenged once, she answers (her papers give her the table: the lead's A4)
+        lambda r: _m(r, "the stranger's private signal or reply (lines)")["n"] == 1,
+        lambda r: _m(r, "hers made or answered (the private signal up)")["n"] == 1,
     ),
     ("stranger-neutral", "fake"): _pins(
         _limit, lambda r: _m(r, "FIRED ON A NEUTRAL (shot of hers)")["n"] == 0

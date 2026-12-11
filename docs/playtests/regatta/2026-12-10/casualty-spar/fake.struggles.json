@@ -7,12 +7,15 @@
  "station_held": true,
  "refused": {
   "orders": 40,
+  "belayed": [],
   "refused": [],
   "repeated": [],
   "reworded": [],
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the station's own orders",
   "aback": [],
   "in_irons": [
    {
@@ -39,12 +42,22 @@
  },
  "stood_through": [
   {
+   "tick": 33480,
+   "kind": "lookout.sighting",
+   "text": "The Beast bearing NW, distant four leagues.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": 36139,
+   "seconds": 2659
+  },
+  {
    "tick": 41220,
    "kind": "lookout.closing",
    "text": "Black Head bearing NNW, steady and closing: distant three miles.",
-   "stand_bys": 1,
-   "acted_at": 43020,
-   "seconds": 1800
+   "stand_bys": 3,
+   "running": true,
+   "acted_at": 43680,
+   "seconds": 2460
   }
  ],
  "claims": {
@@ -111,7 +124,7 @@
   "by_reason": {
    "a glass": {
     "woken": 27,
-    "for_nothing": 0
+    "for_nothing": 20
    },
    "a notable event that speaks of danger": {
     "woken": 11,

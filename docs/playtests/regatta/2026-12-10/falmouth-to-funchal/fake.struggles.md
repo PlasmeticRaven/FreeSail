@@ -203,6 +203,9 @@ Read from `docs/playtests/regatta/2026-12-10/falmouth-to-funchal/fake` (its row,
 - 71 h 32 m: 'take a bearing of the land': Nothing is in sight to take a bearing of.
 - 71 h 32 m: 'take a fix': Nothing is in sight to take a fix by; a fix wants two charted marks in sight.
 
+**Work taken and then belayed:** 0
+
+
 **The same order again, word for word:** 196
 
 - 5 h 28 m: 'take a fix' (time 2)
@@ -410,21 +413,45 @@ Read from `docs/playtests/regatta/2026-12-10/falmouth-to-funchal/fake` (its row,
 - Aback: 9 minutes; 0 h 07 m for 1 min; 3 h 27 m for 1 min; 3 h 58 m for 1 min; 4 h 29 m for 1 min; 5 h 30 m for 1 min; 7 h 01 m for 1 min; 7 h 32 m for 1 min; 8 h 33 m for 1 min; 12 h 44 m for 1 min
 - In irons: 37 minutes; 0 h 08 m for 3 min; 12 h 45 m for 30 min; 375 h 33 m for 1 min; 376 h 19 m for 1 min; 377 h 11 m for 1 min; 378 h 30 m for 1 min
 - Aground: 629 minutes; 373 h 28 m for 125 min; 375 h 34 m for 45 min; 376 h 20 m for 51 min; 377 h 12 m for 78 min; 378 h 31 m for 330 min
+- Aback by the log alone (a spell between two minute rows): 0 h 05 m Taken aback: the sails pressed against the masts and she lost her way.
 
-## Events stood by through: 12
+## Events stood by through: 35
 
-- 0 h 05 m lookout.sighting: Sail ho! A cutter standing out from the land on the starboard quarter, bearing NW by N, distant three miles. (3 stand-by, 51 min, acted at 0 h 56 m)
-- 0 h 05 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (2 stand-by, 50 min, acted at 0 h 56 m)
-- 0 h 26 m lookout.sighting: The Manacles bearing SW, distant three miles: a danger. (1 stand-by, 30 min, acted at 0 h 56 m)
-- 3 h 26 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 3 h 56 m)
-- 3 h 57 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 0 min, acted at 3 h 58 m)
-- 4 h 28 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 4 h 58 m)
-- 5 h 29 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 5 h 59 m)
-- 7 h 00 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 7 h 30 m)
-- 7 h 31 m lookout.sighting: Rill Point bearing NE by N, distant four leagues. (1 stand-by, 30 min, acted at 8 h 01 m)
-- 7 h 31 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 8 h 01 m)
-- 8 h 32 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 9 h 02 m)
-- 12 h 43 m ship.aback: Her sails aback; she had no way on to lose. (1 stand-by, 30 min, acted at 13 h 13 m)
+- 0 h 05 m lookout.sighting: Sail ho! A cutter standing out from the land on the starboard quarter, bearing NW by N, distant three miles. (8 stand-by, one already running when it came, 171 min, acted at 2 h 56 m)
+- 0 h 05 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (7 stand-by, one already running when it came, 170 min, acted at 2 h 56 m)
+- 0 h 26 m lookout.sighting: The Manacles bearing SW, distant three miles: a danger. (6 stand-by, one already running when it came, 150 min, acted at 2 h 56 m)
+- 3 h 26 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (4 stand-by, one already running when it came, 31 min, acted at 3 h 58 m)
+- 3 h 57 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, one already running when it came, 0 min, acted at 3 h 58 m)
+- 4 h 28 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (5 stand-by, one already running when it came, 90 min, acted at 5 h 59 m)
+- 5 h 29 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (2 stand-by, one already running when it came, 30 min, acted at 5 h 59 m)
+- 7 h 00 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (4 stand-by, one already running when it came, 61 min, acted at 8 h 01 m)
+- 7 h 31 m lookout.sighting: Rill Point bearing NE by N, distant four leagues. (2 stand-by, one already running when it came, 30 min, acted at 8 h 01 m)
+- 7 h 31 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (2 stand-by, one already running when it came, 30 min, acted at 8 h 01 m)
+- 8 h 32 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (4 stand-by, one already running when it came, 90 min, acted at 10 h 02 m)
+- 11 h 44 m lookout.sighting: Tol-Pedn-Penwith bearing NNW, distant three leagues. (1 stand-by, one already running when it came, 18 min, acted at 12 h 02 m)
+- 12 h 43 m ship.aback: Her sails aback; she had no way on to lose. (4 stand-by, one already running when it came, 90 min, acted at 14 h 13 m)
+- 14 h 10 m lookout.sighting: A light on the larboard quarter, bearing NE. (1 stand-by, one already running when it came, 3 min, acted at 14 h 13 m)
+- 104 h 50 m lookout.sighting: The mountain of the Curota bearing S, distant 17 leagues. (1 stand-by, one already running when it came, 16750 min, never acted)
+- 118 h 03 m lookout.sighting: The mountain of the Curota bearing ESE, distant eight leagues. (1 stand-by, one already running when it came, 15957 min, never acted)
+- 277 h 03 m lookout.sighting: The high land of Madeira bearing SW by W, distant 32 leagues. (1 stand-by, one already running when it came, 6417 min, never acted)
+- 287 h 30 m lookout.sighting: The hummocks of Porto Santo bearing W, distant twelve leagues. (1 stand-by, one already running when it came, 5790 min, never acted)
+- 287 h 30 m lookout.sighting: The high land of Madeira bearing W by S, distant 18 leagues. (1 stand-by, one already running when it came, 5790 min, never acted)
+- 311 h 36 m lookout.sighting: The Bugio bearing N by W, distant 15 leagues. (1 stand-by, one already running when it came, 4344 min, never acted)
+- 311 h 36 m lookout.sighting: The Flat Deserter bearing N by W, distant 15 leagues. (1 stand-by, one already running when it came, 4344 min, never acted)
+- 311 h 36 m lookout.sighting: The high land of Madeira bearing NNW, distant 22 leagues. (1 stand-by, one already running when it came, 4344 min, never acted)
+- 335 h 42 m lookout.sighting: La Caldera bearing SW by S, distant 26 leagues. (1 stand-by, one already running when it came, 2898 min, never acted)
+- 335 h 42 m lookout.sighting: The Peak of Tenerife bearing S by E, distant 53 leagues. (1 stand-by, one already running when it came, 2898 min, never acted)
+- 359 h 21 m lookout.sighting: La Caldera bearing WNW, distant four leagues. (1 stand-by, one already running when it came, 1479 min, never acted)
+- 359 h 21 m lookout.sighting: The high land of Gomera bearing SE by S, distant 13 leagues. (1 stand-by, one already running when it came, 1479 min, never acted)
+- 359 h 21 m lookout.sighting: The Peak of Tenerife bearing ESE, distant 16 leagues. (1 stand-by, one already running when it came, 1479 min, never acted)
+- 373 h 14 m lookout.land_ahead: Land ahead, fine on the larboard bow, seven cables: she is standing into it. (1 stand-by, one already running when it came, 646 min, never acted)
+- 373 h 24 m lookout.land_ahead: Land close ahead, fine on the larboard bow, two cables! She will be on it in three minutes. (1 stand-by, one already running when it came, 636 min, never acted)
+- 373 h 27 m ship.aground: She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she struck at three knots and a half, heeling 0 degrees, the tide rising. (1 stand-by, one already running when it came, 632 min, never acted)
+- 373 h 27 m ship.leak: The carpenter reports her strained on the ground and making water. (1 stand-by, one already running when it came, 632 min, never acted)
+- 375 h 33 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 0 degrees, the tide rising. (1 stand-by, one already running when it came, 506 min, never acted)
+- 376 h 19 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 0 degrees, the tide rising. (1 stand-by, one already running when it came, 460 min, never acted)
+- 377 h 11 m ship.aground: She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she struck at no way, heeling 1 degrees, the tide rising. (1 stand-by, one already running when it came, 408 min, never acted)
+- 378 h 30 m ship.aground: She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 0 degrees, the tide rising. (1 stand-by, one already running when it came, 329 min, never acted)
 
 ## What it said that the log shows untrue: 0
 
@@ -447,7 +474,7 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 | Woken by | Times | For nothing |
 |---|---|---|
-| a glass | 111 | 0 |
+| a glass | 111 | 85 |
 | an urgent event | 8 | 8 |
 | a notable event that speaks of danger | 7 | 6 |
 | an urgent need | 3 | 3 |

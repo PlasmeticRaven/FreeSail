@@ -39,10 +39,22 @@
       "words": "1.3 miles at 1 h 40 m"
     },
     {
-      "name": "the private signal (lines of it)",
-      "n": 2,
+      "name": "the stranger's private signal or reply (lines)",
+      "n": 1,
+      "first_tick": 5880,
+      "words": "1, the first at 1 h 38 m"
+    },
+    {
+      "name": "hers made or answered (the private signal up)",
+      "n": 1,
+      "first_tick": 5472,
+      "words": "1, the first at 1 h 31 m"
+    },
+    {
+      "name": "the stranger judged by the signal",
+      "n": 1,
       "first_tick": 5820,
-      "words": "2, the first at 1 h 37 m"
+      "words": "1, the first at 1 h 37 m"
     },
     {
       "name": "hailed",

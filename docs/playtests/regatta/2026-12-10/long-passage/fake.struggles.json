@@ -7,6 +7,7 @@
  "station_held": true,
  "refused": {
   "orders": 132,
+  "belayed": [],
   "refused": [
    {
     "tick": 63613,
@@ -19,6 +20,13 @@
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [
+   {
+    "tick": 322,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   }
+  ],
+  "orders_from": "the station's own orders",
   "aback": [
    {
     "from": 420,
@@ -548,39 +556,44 @@
    "tick": 300,
    "kind": "lookout.sighting",
    "text": "Sail ho! A cutter standing out from the land on the starboard quarter, bearing NW by N, distant three miles.",
-   "stand_bys": 3,
-   "acted_at": 3360,
-   "seconds": 3060
+   "stand_bys": 8,
+   "running": true,
+   "acted_at": 10560,
+   "seconds": 10260
   },
   {
    "tick": 322,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 2,
-   "acted_at": 3360,
-   "seconds": 3038
+   "stand_bys": 7,
+   "running": true,
+   "acted_at": 10560,
+   "seconds": 10238
   },
   {
    "tick": 1560,
    "kind": "lookout.sighting",
    "text": "The Manacles bearing SW, distant three miles: a danger.",
-   "stand_bys": 1,
-   "acted_at": 3360,
-   "seconds": 1800
+   "stand_bys": 6,
+   "running": true,
+   "acted_at": 10560,
+   "seconds": 9000
   },
   {
    "tick": 12417,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
-   "acted_at": 14217,
-   "seconds": 1800
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 14280,
+   "seconds": 1863
   },
   {
    "tick": 14275,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
    "stand_bys": 1,
+   "running": true,
    "acted_at": 14280,
    "seconds": 5
   },
@@ -588,15 +601,17 @@
    "tick": 16137,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
-   "acted_at": 17937,
-   "seconds": 1800
+   "stand_bys": 5,
+   "running": true,
+   "acted_at": 21594,
+   "seconds": 5457
   },
   {
    "tick": 19794,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": 21594,
    "seconds": 1800
   },
@@ -604,15 +619,17 @@
    "tick": 25253,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
-   "acted_at": 27053,
-   "seconds": 1800
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 28913,
+   "seconds": 3660
   },
   {
    "tick": 27060,
    "kind": "lookout.sighting",
    "text": "Rill Point bearing NE by N, distant four leagues.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": 28913,
    "seconds": 1853
   },
@@ -620,7 +637,8 @@
    "tick": 27113,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": 28913,
    "seconds": 1800
   },
@@ -628,15 +646,35 @@
    "tick": 30771,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 36171,
+   "seconds": 5400
+  },
+  {
+   "tick": 42240,
+   "kind": "lookout.sighting",
+   "text": "Tol-Pedn-Penwith bearing NNW, distant three leagues.",
    "stand_bys": 1,
-   "acted_at": 32571,
-   "seconds": 1800
+   "running": true,
+   "acted_at": 43371,
+   "seconds": 1131
+  },
+  {
+   "tick": 50940,
+   "kind": "lookout.sighting",
+   "text": "A light on the larboard quarter, bearing NE by N.",
+   "stand_bys": 17,
+   "running": true,
+   "acted_at": 63115,
+   "seconds": 12175
   },
   {
    "tick": 56657,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 13,
+   "stand_bys": 14,
+   "running": true,
    "acted_at": 63115,
    "seconds": 6458
   },
@@ -644,7 +682,8 @@
    "tick": 57659,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 11,
+   "stand_bys": 12,
+   "running": true,
    "acted_at": 63115,
    "seconds": 5456
   },
@@ -652,7 +691,8 @@
    "tick": 58622,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 9,
+   "stand_bys": 10,
+   "running": true,
    "acted_at": 63115,
    "seconds": 4493
   },
@@ -660,7 +700,8 @@
    "tick": 59594,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 7,
+   "stand_bys": 8,
+   "running": true,
    "acted_at": 63115,
    "seconds": 3521
   },
@@ -668,7 +709,8 @@
    "tick": 60589,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 5,
+   "stand_bys": 6,
+   "running": true,
    "acted_at": 63115,
    "seconds": 2526
   },
@@ -676,7 +718,8 @@
    "tick": 61604,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 3,
+   "stand_bys": 4,
+   "running": true,
    "acted_at": 63115,
    "seconds": 1511
   },
@@ -684,7 +727,8 @@
    "tick": 62608,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": 63115,
    "seconds": 507
   },
@@ -692,7 +736,8 @@
    "tick": 64622,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 12,
+   "stand_bys": 13,
+   "running": true,
    "acted_at": 71208,
    "seconds": 6586
   },
@@ -700,7 +745,8 @@
    "tick": 65703,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 10,
+   "stand_bys": 11,
+   "running": true,
    "acted_at": 71208,
    "seconds": 5505
   },
@@ -708,7 +754,8 @@
    "tick": 66656,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 8,
+   "stand_bys": 9,
+   "running": true,
    "acted_at": 71208,
    "seconds": 4552
   },
@@ -716,7 +763,8 @@
    "tick": 67784,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 6,
+   "stand_bys": 7,
+   "running": true,
    "acted_at": 71208,
    "seconds": 3424
   },
@@ -724,7 +772,8 @@
    "tick": 68917,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 4,
+   "stand_bys": 5,
+   "running": true,
    "acted_at": 71208,
    "seconds": 2291
   },
@@ -732,7 +781,8 @@
    "tick": 70017,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 2,
+   "stand_bys": 3,
+   "running": true,
    "acted_at": 71208,
    "seconds": 1191
   },
@@ -740,7 +790,8 @@
    "tick": 70633,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": 71208,
    "seconds": 575
   },
@@ -748,9 +799,19 @@
    "tick": 73076,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 78476,
+   "seconds": 5400
+  },
+  {
+   "tick": 427020,
+   "kind": "lookout.sighting",
+   "text": "The mountain of the Curota bearing SE, distant eleven leagues.",
    "stand_bys": 1,
-   "acted_at": 74876,
-   "seconds": 1800
+   "running": true,
+   "acted_at": null,
+   "seconds": 264180
   }
  ],
  "claims": {
@@ -869,7 +930,7 @@
   "by_reason": {
    "a glass": {
     "woken": 103,
-    "for_nothing": 0
+    "for_nothing": 76
    },
    "an urgent event": {
     "woken": 37,

@@ -4,9 +4,9 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/landfall-haze` read
 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
-| in irons | 2 | 5 | 1 |
 | aback | 1 | 1 |  |
 | aground | 1 | 10 |  |
+| in irons | 1 | 5 |  |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
 | never: shorten or make sail | 1 | 1 |  |
@@ -21,8 +21,11 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/landfall-haze` read
 | stood by through: ship.aground | 1 | 9 |  |
 | stood by through: ship.leak | 1 | 1 |  |
 | the same order again | 1 | 19 |  |
+| woken for nothing: a glass | 1 | 21 |  |
 | woken for nothing: a notable event that speaks of danger | 1 | 5 |  |
 | woken for nothing: an urgent event | 1 | 11 |  |
+
+**No station was held in rules**: the rules-based captain sailed her. Its orders refused, its words, its tools and its stand-bys are not measured (a blank there is not a clean seat); a manoeuvre failed is followed or not by the captain's own orders in the log.
 
 ## The judge, seat by seat
 

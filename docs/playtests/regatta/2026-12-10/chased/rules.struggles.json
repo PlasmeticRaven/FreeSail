@@ -7,6 +7,7 @@
  "station_held": false,
  "refused": {
   "orders": 0,
+  "belayed": [],
   "refused": [],
   "repeated": [],
   "reworded": [],
@@ -19,6 +20,8 @@
   ]
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the captain's orders in the log",
   "aback": [
    {
     "from": 6600,

@@ -7,6 +7,7 @@
  "station_held": false,
  "refused": {
   "orders": 0,
+  "belayed": [],
   "refused": [],
   "repeated": [],
   "reworded": [],
@@ -184,6 +185,65 @@
   ]
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [
+   {
+    "tick": 2110,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 9315,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 15395,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 18310,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 22641,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 29902,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 45310,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 51456,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 54310,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 65831,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 74110,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 80190,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 87389,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 101717,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   }
+  ],
+  "orders_from": "the captain's orders in the log",
   "aback": [
    {
     "from": 420,

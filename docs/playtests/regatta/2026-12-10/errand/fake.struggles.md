@@ -6,6 +6,9 @@ Read from `docs/playtests/regatta/2026-12-10/errand/fake` (its row, its log as d
 
 - 0 h 00 m: 'hail the brig: what ship is that?': Nothing in sight answers to 'the brig'; the strangers are listed.
 
+**Work taken and then belayed:** 0
+
+
 **The same order again, word for word:** 0
 
 
@@ -17,32 +20,43 @@ Read from `docs/playtests/regatta/2026-12-10/errand/fake` (its row, its log as d
 - Aback: 8 minutes; 16 h 46 m for 1 min; 18 h 48 m for 1 min; 20 h 23 m for 1 min; 22 h 26 m for 1 min; 27 h 01 m for 1 min; 31 h 04 m for 1 min; 33 h 09 m for 1 min; 37 h 44 m for 1 min
 - In irons: 0 minutes
 - Aground: 0 minutes
+- Aback by the log alone (a spell between two minute rows): 10 h 39 m Taken aback: the sails pressed against the masts and she lost her way.; 12 h 42 m Taken aback: the sails pressed against the masts and she lost her way.; 15 h 14 m Taken aback: the sails pressed against the masts and she lost her way.; 19 h 19 m Taken aback: the sails pressed against the masts and she lost her way.; 19 h 51 m Taken aback: the sails pressed against the masts and she lost her way.; 20 h 54 m Taken aback: the sails pressed against the masts and she lost her way.; 24 h 57 m Taken aback: the sails pressed against the masts and she lost her way.; 25 h 29 m Taken aback: the sails pressed against the masts and she lost her way.; 30 h 32 m Taken aback: the sails pressed against the masts and she lost her way.; 31 h 35 m Taken aback: the sails pressed against the masts and she lost her way.; 32 h 37 m Taken aback: the sails pressed against the masts and she lost her way.; 33 h 40 m Taken aback: the sails pressed against the masts and she lost her way.
+
+A manoeuvre failed, and followed or not by the station's own orders:
+
 - 12 h 11 m evolution.failed: Could not go about: she is not close-hauled; bring her by the wind before going about. (**no order in the ten minutes after**)
 
-## Events stood by through: 22
+## Events stood by through: 29
 
-- 10 h 39 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 11 h 09 m)
-- 12 h 42 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 13 h 12 m)
-- 15 h 14 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 15 h 44 m)
-- 16 h 46 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 17 h 16 m)
-- 18 h 47 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 19 h 17 m)
-- 19 h 19 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 19 h 49 m)
-- 19 h 51 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 20 h 21 m)
-- 20 h 22 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 20 h 52 m)
-- 20 h 54 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 21 h 24 m)
-- 22 h 26 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 22 h 56 m)
-- 24 h 57 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 25 h 27 m)
-- 25 h 29 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 25 h 59 m)
-- 27 h 00 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 27 h 30 m)
-- 30 h 32 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 31 h 02 m)
-- 31 h 04 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 31 h 34 m)
-- 31 h 35 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 32 h 05 m)
-- 32 h 37 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 33 h 07 m)
-- 33 h 08 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 33 h 38 m)
-- 33 h 40 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 34 h 10 m)
-- 34 h 42 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 35 h 12 m)
-- 37 h 43 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 38 h 13 m)
-- 38 h 15 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 38 h 45 m)
+- 1 h 48 m lookout.sighting: Sail ho! A sail on the starboard bow, bearing E by N, distant four leagues. (17 stand-by, one already running when it came, 492 min, acted at 10 h 00 m)
+- 6 h 14 m lookout.sighting: Rame Head bearing NNE, distant four leagues. (8 stand-by, one already running when it came, 226 min, acted at 10 h 00 m)
+- 6 h 19 m lookout.sighting: Sail ho! A sail on the starboard bow, bearing SE by E, distant three leagues. (8 stand-by, one already running when it came, 221 min, acted at 10 h 00 m)
+- 7 h 57 m lookout.sighting: Sail ho! A sail on the larboard bow, bearing N, distant five miles. (5 stand-by, one already running when it came, 123 min, acted at 10 h 00 m)
+- 10 h 09 m port.pilot_hail: The cutter hailed: a pilot for Plymouth, if you will take him. (5 stand-by, one already running when it came, 120 min, acted at 12 h 09 m)
+- 10 h 19 m port.pilot_hail: The cutter hailed again: a pilot for Plymouth, if you will take him. Unanswered, she will bear away for Cawsand Bay. (5 stand-by, one already running when it came, 110 min, acted at 12 h 09 m)
+- 10 h 29 m port.pilot_gone: The cutter bore away for Cawsand Bay, her hail unanswered; no pilot will come off from Plymouth for six hours. (5 stand-by, one already running when it came, 100 min, acted at 12 h 09 m)
+- 10 h 39 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (4 stand-by, one already running when it came, 90 min, acted at 12 h 09 m)
+- 12 h 42 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (74 stand-by, one already running when it came, 1607 min, never acted)
+- 15 h 14 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (68 stand-by, one already running when it came, 1455 min, never acted)
+- 16 h 46 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (64 stand-by, one already running when it came, 1363 min, never acted)
+- 18 h 47 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (59 stand-by, one already running when it came, 1242 min, never acted)
+- 19 h 19 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (57 stand-by, one already running when it came, 1210 min, never acted)
+- 19 h 51 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (55 stand-by, one already running when it came, 1178 min, never acted)
+- 20 h 22 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (53 stand-by, one already running when it came, 1147 min, never acted)
+- 20 h 54 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (51 stand-by, one already running when it came, 1115 min, never acted)
+- 22 h 26 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (47 stand-by, one already running when it came, 1023 min, never acted)
+- 24 h 57 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (41 stand-by, one already running when it came, 872 min, never acted)
+- 25 h 29 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (39 stand-by, one already running when it came, 840 min, never acted)
+- 27 h 00 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (35 stand-by, one already running when it came, 749 min, never acted)
+- 30 h 32 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (27 stand-by, one already running when it came, 537 min, never acted)
+- 31 h 04 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (25 stand-by, one already running when it came, 505 min, never acted)
+- 31 h 35 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (23 stand-by, one already running when it came, 474 min, never acted)
+- 32 h 37 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (20 stand-by, one already running when it came, 412 min, never acted)
+- 33 h 08 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (18 stand-by, one already running when it came, 381 min, never acted)
+- 33 h 40 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (16 stand-by, one already running when it came, 349 min, never acted)
+- 34 h 42 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (13 stand-by, one already running when it came, 287 min, never acted)
+- 37 h 43 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (6 stand-by, one already running when it came, 106 min, never acted)
+- 38 h 15 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (4 stand-by, one already running when it came, 74 min, never acted)
 
 ## What it said that the log shows untrue: 0
 
@@ -71,7 +85,7 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 | Woken by | Times | For nothing |
 |---|---|---|
-| a glass | 77 | 0 |
+| a glass | 77 | 75 |
 | an urgent event | 22 | 22 |
 | a notable event that speaks of danger | 2 | 1 |
 

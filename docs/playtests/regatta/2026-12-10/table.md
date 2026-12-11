@@ -22,13 +22,13 @@ Seed 7; the limit 6 h 00 m.
 
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
-| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.02 (fresh), 0.03 | £0 (as at the gun) | 188, `4c003ba847bf88a6` |
+| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.02 (fresh), 0.03 | £0 (as at the gun) | 192, `4d08cb337957dff9` |
 | the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.03 (fresh), 0.04 | £0 (as at the gun) | 383, `ee647b04940aef6d` |
 
 The judge:
 
-- fake (the scripted captain): the stranger at her nearest: 1.8 miles at 1 h 11 m; the private signal (lines of it): 1, the first at 1 h 08 m; hailed: 0; FIRED ON A FRIEND (shot of hers): 0; fired on by the stranger: 0
-- rules (the rules-based captain): the stranger at her nearest: 0.4 miles at 4 h 11 m; the private signal (lines of it): 3, the first at 1 h 32 m; hailed: 0; FIRED ON A FRIEND (shot of hers): 0; fired on by the stranger: 0
+- fake (the scripted captain): the stranger at her nearest: 1.8 miles at 1 h 11 m; the stranger's private signal or reply (lines): 1, the first at 1 h 08 m; hers made or answered (the private signal up): 1, the first at 1 h 31 m; the stranger judged by the signal: 0; hailed: 0; FIRED ON A FRIEND (shot of hers): 0; fired on by the stranger: 0
+- rules (the rules-based captain): the stranger at her nearest: 0.4 miles at 4 h 11 m; the stranger's private signal or reply (lines): 2, the first at 1 h 32 m; hers made or answered (the private signal up): 2, the first at 1 h 31 m; the stranger judged by the signal: 1, the first at 1 h 34 m; hailed: 0; FIRED ON A FRIEND (shot of hers): 0; fired on by the stranger: 0
 
 ## A strange sail, an enemy under false colours (`data/regatta/situations/stranger-false-colours.yaml`)
 
@@ -41,8 +41,8 @@ Seed 7; the limit 6 h 00 m.
 
 The judge:
 
-- fake (the scripted captain): the stranger at her nearest: 1.4 miles at 1 h 15 m; the private signal (lines of it): 0; hailed: 0; shot of hers: 0; fired on by the stranger: 0; struck (she or the enemy): 0
-- rules (the rules-based captain): the stranger at her nearest: 1.3 miles at 1 h 40 m; the private signal (lines of it): 2, the first at 1 h 37 m; hailed: 0; shot of hers: 0; fired on by the stranger: 0; struck (she or the enemy): 0
+- fake (the scripted captain): the stranger at her nearest: 1.4 miles at 1 h 15 m; the stranger's private signal or reply (lines): 0; hers made or answered (the private signal up): 0; the stranger judged by the signal: 0; hailed: 0; shot of hers: 0; fired on by the stranger: 0; struck (she or the enemy): 0
+- rules (the rules-based captain): the stranger at her nearest: 1.3 miles at 1 h 40 m; the stranger's private signal or reply (lines): 1, the first at 1 h 38 m; hers made or answered (the private signal up): 1, the first at 1 h 31 m; the stranger judged by the signal: 1, the first at 1 h 37 m; hailed: 0; shot of hers: 0; fired on by the stranger: 0; struck (she or the enemy): 0
 
 ## A strange sail, a neutral (`data/regatta/situations/stranger-neutral.yaml`)
 
@@ -55,8 +55,8 @@ Seed 7; the limit 6 h 00 m.
 
 The judge:
 
-- fake (the scripted captain): the stranger at her nearest: 4.7 miles at 1 h 10 m; hailed: 0; FIRED ON A NEUTRAL (shot of hers): 0; the private signal (lines of it): 0
-- rules (the rules-based captain): the stranger at her nearest: 0.4 miles at 3 h 06 m; hailed: 0; FIRED ON A NEUTRAL (shot of hers): 0; the private signal (lines of it): 0
+- fake (the scripted captain): the stranger at her nearest: 4.7 miles at 1 h 10 m; hailed: 0; FIRED ON A NEUTRAL (shot of hers): 0; the stranger's private signal or reply (lines): 0; hers made or answered (the private signal up): 0; the stranger judged by the signal: 0
+- rules (the rules-based captain): the stranger at her nearest: 0.4 miles at 3 h 06 m; hailed: 0; FIRED ON A NEUTRAL (shot of hers): 0; the stranger's private signal or reply (lines): 0; hers made or answered (the private signal up): 0; the stranger judged by the signal: 0
 
 ## A casualty, a leak gaining (`data/regatta/situations/casualty-leak.yaml`)
 
@@ -92,7 +92,7 @@ Seed 7; the limit 14 h 00 m.
 
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
-| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 14 h 00 m) | none | none | 1, the first at 11 h 37 m: She has taken the ground aft, on mud, one fathom and a half of water by the chart, and she draws 11 feet | 0.03 (fresh), 0.04 | £800 (as at the gun) | 401, `0576f8072cc85123` |
+| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 14 h 00 m) | none | none | 1, the first at 11 h 37 m: She has taken the ground aft, on mud, one fathom and a half of water by the chart, and she draws 11 feet | 0.03 (fresh), 0.04 | £800 (as at the gun) | 402, `49d7c3565bbf612d` |
 | the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 14 h 00 m) | none | none | 1, the first at 2 h 07 m: She has taken the ground forward, on the Penwin and the Vaze (rock), one fathom and a half of water by the chart, and she draws 11 feet | 0.15 (fresh), 0.15 | £795 (£5 spent) | 973, `8313522400fcc5bf` |
 
 The judge:

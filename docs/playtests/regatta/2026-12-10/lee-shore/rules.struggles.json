@@ -7,6 +7,7 @@
  "station_held": false,
  "refused": {
   "orders": 0,
+  "belayed": [],
   "refused": [],
   "repeated": [],
   "reworded": [],
@@ -134,6 +135,29 @@
   ]
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [
+   {
+    "tick": 8377,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 8530,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 13176,
+    "text": "Her sails aback; she had no way on to lose."
+   },
+   {
+    "tick": 13877,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   },
+   {
+    "tick": 78793,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   }
+  ],
+  "orders_from": "the captain's orders in the log",
   "aback": [
    {
     "from": 2640,
@@ -208,19 +232,9 @@
     "minutes": 4
    },
    {
-    "from": 10260,
-    "until": 10680,
-    "minutes": 8
-   },
-   {
-    "from": 10800,
-    "until": 10800,
-    "minutes": 1
-   },
-   {
-    "from": 10920,
+    "from": 12000,
     "until": 12000,
-    "minutes": 19
+    "minutes": 1
    },
    {
     "from": 12120,
@@ -309,422 +323,7 @@
    },
    {
     "from": 15660,
-    "until": 16920,
-    "minutes": 22
-   },
-   {
-    "from": 17040,
-    "until": 17040,
-    "minutes": 1
-   },
-   {
-    "from": 17160,
-    "until": 17160,
-    "minutes": 1
-   },
-   {
-    "from": 17340,
-    "until": 17340,
-    "minutes": 1
-   },
-   {
-    "from": 17460,
-    "until": 17460,
-    "minutes": 1
-   },
-   {
-    "from": 17580,
-    "until": 17580,
-    "minutes": 1
-   },
-   {
-    "from": 17760,
-    "until": 17760,
-    "minutes": 1
-   },
-   {
-    "from": 17880,
-    "until": 17880,
-    "minutes": 1
-   },
-   {
-    "from": 18060,
-    "until": 18060,
-    "minutes": 1
-   },
-   {
-    "from": 18180,
-    "until": 18180,
-    "minutes": 1
-   },
-   {
-    "from": 18360,
-    "until": 18360,
-    "minutes": 1
-   },
-   {
-    "from": 18480,
-    "until": 18480,
-    "minutes": 1
-   },
-   {
-    "from": 18660,
-    "until": 18660,
-    "minutes": 1
-   },
-   {
-    "from": 18780,
-    "until": 18780,
-    "minutes": 1
-   },
-   {
-    "from": 18900,
-    "until": 18900,
-    "minutes": 1
-   },
-   {
-    "from": 19080,
-    "until": 19080,
-    "minutes": 1
-   },
-   {
-    "from": 19200,
-    "until": 19200,
-    "minutes": 1
-   },
-   {
-    "from": 19320,
-    "until": 19320,
-    "minutes": 1
-   },
-   {
-    "from": 19620,
-    "until": 19620,
-    "minutes": 1
-   },
-   {
-    "from": 19740,
-    "until": 19740,
-    "minutes": 1
-   },
-   {
-    "from": 19920,
-    "until": 19920,
-    "minutes": 1
-   },
-   {
-    "from": 20040,
-    "until": 20040,
-    "minutes": 1
-   },
-   {
-    "from": 20220,
-    "until": 20220,
-    "minutes": 1
-   },
-   {
-    "from": 20340,
-    "until": 20340,
-    "minutes": 1
-   },
-   {
-    "from": 20460,
-    "until": 20460,
-    "minutes": 1
-   },
-   {
-    "from": 20760,
-    "until": 20760,
-    "minutes": 1
-   },
-   {
-    "from": 20880,
-    "until": 20880,
-    "minutes": 1
-   },
-   {
-    "from": 21180,
-    "until": 21180,
-    "minutes": 1
-   },
-   {
-    "from": 21300,
-    "until": 21300,
-    "minutes": 1
-   },
-   {
-    "from": 21720,
-    "until": 21720,
-    "minutes": 1
-   },
-   {
-    "from": 21840,
-    "until": 21840,
-    "minutes": 1
-   },
-   {
-    "from": 21960,
-    "until": 21960,
-    "minutes": 1
-   },
-   {
-    "from": 22140,
-    "until": 22140,
-    "minutes": 1
-   },
-   {
-    "from": 22260,
-    "until": 22260,
-    "minutes": 1
-   },
-   {
-    "from": 22440,
-    "until": 22440,
-    "minutes": 1
-   },
-   {
-    "from": 22560,
-    "until": 22560,
-    "minutes": 1
-   },
-   {
-    "from": 22680,
-    "until": 22680,
-    "minutes": 1
-   },
-   {
-    "from": 22980,
-    "until": 22980,
-    "minutes": 1
-   },
-   {
-    "from": 23100,
-    "until": 23100,
-    "minutes": 1
-   },
-   {
-    "from": 23280,
-    "until": 23280,
-    "minutes": 1
-   },
-   {
-    "from": 23400,
-    "until": 23400,
-    "minutes": 1
-   },
-   {
-    "from": 23580,
-    "until": 23580,
-    "minutes": 1
-   },
-   {
-    "from": 23700,
-    "until": 23700,
-    "minutes": 1
-   },
-   {
-    "from": 23880,
-    "until": 23880,
-    "minutes": 1
-   },
-   {
-    "from": 24000,
-    "until": 24000,
-    "minutes": 1
-   },
-   {
-    "from": 24180,
-    "until": 24180,
-    "minutes": 1
-   },
-   {
-    "from": 24360,
-    "until": 24360,
-    "minutes": 1
-   },
-   {
-    "from": 24480,
-    "until": 24480,
-    "minutes": 1
-   },
-   {
-    "from": 24660,
-    "until": 24660,
-    "minutes": 1
-   },
-   {
-    "from": 24840,
-    "until": 24840,
-    "minutes": 1
-   },
-   {
-    "from": 24960,
-    "until": 24960,
-    "minutes": 1
-   },
-   {
-    "from": 25260,
-    "until": 25260,
-    "minutes": 1
-   },
-   {
-    "from": 25440,
-    "until": 25440,
-    "minutes": 1
-   },
-   {
-    "from": 25560,
-    "until": 25560,
-    "minutes": 1
-   },
-   {
-    "from": 25740,
-    "until": 25740,
-    "minutes": 1
-   },
-   {
-    "from": 25920,
-    "until": 25920,
-    "minutes": 1
-   },
-   {
-    "from": 26220,
-    "until": 26220,
-    "minutes": 1
-   },
-   {
-    "from": 26400,
-    "until": 26400,
-    "minutes": 1
-   },
-   {
-    "from": 26520,
-    "until": 26520,
-    "minutes": 1
-   },
-   {
-    "from": 26700,
-    "until": 26700,
-    "minutes": 1
-   },
-   {
-    "from": 26820,
-    "until": 26820,
-    "minutes": 1
-   },
-   {
-    "from": 27000,
-    "until": 27000,
-    "minutes": 1
-   },
-   {
-    "from": 27180,
-    "until": 27180,
-    "minutes": 1
-   },
-   {
-    "from": 27480,
-    "until": 27480,
-    "minutes": 1
-   },
-   {
-    "from": 27660,
-    "until": 27660,
-    "minutes": 1
-   },
-   {
-    "from": 27780,
-    "until": 27780,
-    "minutes": 1
-   },
-   {
-    "from": 27960,
-    "until": 27960,
-    "minutes": 1
-   },
-   {
-    "from": 28080,
-    "until": 28080,
-    "minutes": 1
-   },
-   {
-    "from": 28260,
-    "until": 28260,
-    "minutes": 1
-   },
-   {
-    "from": 28380,
-    "until": 28380,
-    "minutes": 1
-   },
-   {
-    "from": 28560,
-    "until": 28560,
-    "minutes": 1
-   },
-   {
-    "from": 28740,
-    "until": 28740,
-    "minutes": 1
-   },
-   {
-    "from": 28860,
-    "until": 28860,
-    "minutes": 1
-   },
-   {
-    "from": 29040,
-    "until": 29040,
-    "minutes": 1
-   },
-   {
-    "from": 29160,
-    "until": 29160,
-    "minutes": 1
-   },
-   {
-    "from": 29340,
-    "until": 29340,
-    "minutes": 1
-   },
-   {
-    "from": 29520,
-    "until": 29520,
-    "minutes": 1
-   },
-   {
-    "from": 29700,
-    "until": 29700,
-    "minutes": 1
-   },
-   {
-    "from": 29880,
-    "until": 29880,
-    "minutes": 1
-   },
-   {
-    "from": 30060,
-    "until": 30120,
-    "minutes": 2
-   },
-   {
-    "from": 30240,
-    "until": 30300,
-    "minutes": 2
-   },
-   {
-    "from": 30420,
-    "until": 30480,
-    "minutes": 2
-   },
-   {
-    "from": 30600,
-    "until": 30600,
-    "minutes": 1
-   },
-   {
-    "from": 30780,
-    "until": 30780,
+    "until": 15660,
     "minutes": 1
    },
    {
@@ -809,13 +408,13 @@
    },
    {
     "from": 33120,
-    "until": 36180,
-    "minutes": 52
+    "until": 33180,
+    "minutes": 2
    },
    {
-    "from": 36300,
+    "from": 38400,
     "until": 39120,
-    "minutes": 48
+    "minutes": 13
    },
    {
     "from": 39300,
@@ -879,262 +478,7 @@
    },
    {
     "from": 42300,
-    "until": 42540,
-    "minutes": 5
-   },
-   {
-    "from": 42660,
-    "until": 42660,
-    "minutes": 1
-   },
-   {
-    "from": 42840,
-    "until": 42840,
-    "minutes": 1
-   },
-   {
-    "from": 42960,
-    "until": 42960,
-    "minutes": 1
-   },
-   {
-    "from": 43140,
-    "until": 43140,
-    "minutes": 1
-   },
-   {
-    "from": 43260,
-    "until": 43260,
-    "minutes": 1
-   },
-   {
-    "from": 43440,
-    "until": 43440,
-    "minutes": 1
-   },
-   {
-    "from": 43620,
-    "until": 43620,
-    "minutes": 1
-   },
-   {
-    "from": 43800,
-    "until": 43800,
-    "minutes": 1
-   },
-   {
-    "from": 43920,
-    "until": 43980,
-    "minutes": 2
-   },
-   {
-    "from": 44100,
-    "until": 44160,
-    "minutes": 2
-   },
-   {
-    "from": 44280,
-    "until": 44340,
-    "minutes": 2
-   },
-   {
-    "from": 44460,
-    "until": 44460,
-    "minutes": 1
-   },
-   {
-    "from": 44640,
-    "until": 44640,
-    "minutes": 1
-   },
-   {
-    "from": 44820,
-    "until": 44820,
-    "minutes": 1
-   },
-   {
-    "from": 45000,
-    "until": 45060,
-    "minutes": 2
-   },
-   {
-    "from": 45180,
-    "until": 45180,
-    "minutes": 1
-   },
-   {
-    "from": 45360,
-    "until": 45360,
-    "minutes": 1
-   },
-   {
-    "from": 45540,
-    "until": 45540,
-    "minutes": 1
-   },
-   {
-    "from": 45720,
-    "until": 45720,
-    "minutes": 1
-   },
-   {
-    "from": 45900,
-    "until": 45900,
-    "minutes": 1
-   },
-   {
-    "from": 46080,
-    "until": 46080,
-    "minutes": 1
-   },
-   {
-    "from": 46200,
-    "until": 46260,
-    "minutes": 2
-   },
-   {
-    "from": 46380,
-    "until": 46380,
-    "minutes": 1
-   },
-   {
-    "from": 46560,
-    "until": 46620,
-    "minutes": 2
-   },
-   {
-    "from": 46740,
-    "until": 46740,
-    "minutes": 1
-   },
-   {
-    "from": 46920,
-    "until": 46980,
-    "minutes": 2
-   },
-   {
-    "from": 47100,
-    "until": 47100,
-    "minutes": 1
-   },
-   {
-    "from": 47280,
-    "until": 47280,
-    "minutes": 1
-   },
-   {
-    "from": 47460,
-    "until": 47460,
-    "minutes": 1
-   },
-   {
-    "from": 47640,
-    "until": 47640,
-    "minutes": 1
-   },
-   {
-    "from": 47820,
-    "until": 47820,
-    "minutes": 1
-   },
-   {
-    "from": 48000,
-    "until": 48000,
-    "minutes": 1
-   },
-   {
-    "from": 48180,
-    "until": 48180,
-    "minutes": 1
-   },
-   {
-    "from": 48360,
-    "until": 48360,
-    "minutes": 1
-   },
-   {
-    "from": 48480,
-    "until": 48540,
-    "minutes": 2
-   },
-   {
-    "from": 48660,
-    "until": 48720,
-    "minutes": 2
-   },
-   {
-    "from": 48840,
-    "until": 48840,
-    "minutes": 1
-   },
-   {
-    "from": 49020,
-    "until": 49020,
-    "minutes": 1
-   },
-   {
-    "from": 49200,
-    "until": 49200,
-    "minutes": 1
-   },
-   {
-    "from": 49380,
-    "until": 49380,
-    "minutes": 1
-   },
-   {
-    "from": 49560,
-    "until": 49560,
-    "minutes": 1
-   },
-   {
-    "from": 49740,
-    "until": 49740,
-    "minutes": 1
-   },
-   {
-    "from": 49920,
-    "until": 49920,
-    "minutes": 1
-   },
-   {
-    "from": 50040,
-    "until": 50100,
-    "minutes": 2
-   },
-   {
-    "from": 50220,
-    "until": 50280,
-    "minutes": 2
-   },
-   {
-    "from": 50400,
-    "until": 50460,
-    "minutes": 2
-   },
-   {
-    "from": 50580,
-    "until": 50640,
-    "minutes": 2
-   },
-   {
-    "from": 50760,
-    "until": 50820,
-    "minutes": 2
-   },
-   {
-    "from": 50940,
-    "until": 51000,
-    "minutes": 2
-   },
-   {
-    "from": 51120,
-    "until": 51180,
-    "minutes": 2
-   },
-   {
-    "from": 51360,
-    "until": 51420,
+    "until": 42360,
     "minutes": 2
    },
    {
@@ -1335,13 +679,13 @@
     "tick": 11942,
     "kind": "evolution.failed",
     "text": "Could not fill away: She is not hove to.",
-    "followed": false
+    "followed": true
    },
    {
     "tick": 30787,
     "kind": "evolution.failed",
     "text": "Could not fill away: She is not hove to.",
-    "followed": false
+    "followed": true
    },
    {
     "tick": 33274,
@@ -1353,19 +697,19 @@
     "tick": 38379,
     "kind": "evolution.failed",
     "text": "Could not fill away: She is not hove to.",
-    "followed": false
+    "followed": true
    },
    {
     "tick": 51482,
     "kind": "evolution.failed",
     "text": "Could not fill away: She is not hove to.",
-    "followed": false
+    "followed": true
    },
    {
     "tick": 55143,
     "kind": "ship.missed_stays",
     "text": "Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets.",
-    "followed": false
+    "followed": true
    },
    {
     "tick": 78405,
@@ -1375,7 +719,7 @@
    }
   ],
   "minutes_aback": 10,
-  "minutes_in_irons": 442,
+  "minutes_in_irons": 152,
   "minutes_aground": 0
  },
  "stood_through": [],

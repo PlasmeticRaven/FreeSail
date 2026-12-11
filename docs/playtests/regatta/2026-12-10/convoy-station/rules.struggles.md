@@ -2,9 +2,15 @@
 
 Read from `docs/playtests/regatta/2026-12-10/convoy-station/rules` (its row, its log as data, its truth track and its stations' journals and acts; nothing replayed) by `tools/struggles.py`. Times are from the gun.
 
+**No station was held: the rules-based captain sailed her.** Its orders refused, its words, its tools, its stand-bys and its handovers are not measured (a blank below is not a clean seat).
+
 ## Orders refused: 0 of 0 given
 
 - none
+
+**Work taken and then belayed:** 1
+
+- 0 h 05 m: Belayed setting the fore topgallant (not begun, it was waiting for hands) and setting the main topgallant (not begun, it was waiting for hands).
 
 **The same order again, word for word:** 0
 
@@ -17,6 +23,9 @@ Read from `docs/playtests/regatta/2026-12-10/convoy-station/rules` (its row, its
 - Aback: 0 minutes
 - In irons: 7 minutes; 3 h 41 m for 7 min
 - Aground: 0 minutes
+
+A manoeuvre failed, and followed or not by the captain's orders in the log:
+
 - 3 h 46 m evolution.failed: Could not wear: she would not come round. (**no order in the ten minutes after**)
 
 ## Events stood by through: 0

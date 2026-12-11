@@ -7,6 +7,7 @@
  "station_held": true,
  "refused": {
   "orders": 242,
+  "belayed": [],
   "refused": [
    {
     "tick": 11760,
@@ -1475,6 +1476,8 @@
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the station's own orders",
   "aback": [],
   "in_irons": [],
   "aground": [],
@@ -1483,7 +1486,53 @@
   "minutes_in_irons": 0,
   "minutes_aground": 0
  },
- "stood_through": [],
+ "stood_through": [
+  {
+   "tick": 300,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! A cutter standing out from the land on the starboard quarter, bearing NW by N, distant three miles.",
+   "stand_bys": 81,
+   "running": true,
+   "acted_at": null,
+   "seconds": 143700
+  },
+  {
+   "tick": 960,
+   "kind": "lookout.sighting",
+   "text": "The Manacles bearing SW, distant three miles: a danger.",
+   "stand_bys": 81,
+   "running": true,
+   "acted_at": null,
+   "seconds": 143040
+  },
+  {
+   "tick": 6000,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! A sail on the starboard bow, bearing SW by S, distant three leagues.",
+   "stand_bys": 78,
+   "running": true,
+   "acted_at": null,
+   "seconds": 138000
+  },
+  {
+   "tick": 10860,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! A sail on the larboard bow, bearing SSE, distant three leagues.",
+   "stand_bys": 75,
+   "running": true,
+   "acted_at": null,
+   "seconds": 133140
+  },
+  {
+   "tick": 21180,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! A sail abeam to starboard, bearing WNW, distant four leagues.",
+   "stand_bys": 69,
+   "running": true,
+   "acted_at": null,
+   "seconds": 122820
+  }
+ ],
  "claims": {
   "sentences": 2,
   "judged": 0,
@@ -1546,11 +1595,11 @@
   "by_reason": {
    "a glass": {
     "woken": 79,
-    "for_nothing": 0
+    "for_nothing": 79
    },
    "a notable event that speaks of danger": {
     "woken": 1,
-    "for_nothing": 0
+    "for_nothing": 1
    }
   },
   "waited_on": {

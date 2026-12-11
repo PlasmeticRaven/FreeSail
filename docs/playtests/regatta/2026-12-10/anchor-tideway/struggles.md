@@ -4,9 +4,10 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/anchor-tideway` rea
 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
-| a manoeuvre failed and not followed | 2 | 2 | 9 |
+| a manoeuvre failed and not followed | 2 | 2 | 1 |
 | aground | 2 | 1 | 1 |
 | in irons | 2 | 2 | 2 |
+| work taken and then belayed | 2 | 1 | 1 |
 | aback | 1 |  | 1 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
@@ -20,10 +21,14 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/anchor-tideway` rea
 | stood by through: lookout.closing | 1 | 3 |  |
 | stood by through: lookout.land_ahead | 1 | 2 |  |
 | stood by through: lookout.sighting | 1 | 2 |  |
+| stood by through: port.pilot_gone | 1 | 1 |  |
+| stood by through: port.pilot_hail | 1 | 2 |  |
 | stood by through: ship.aback | 1 | 1 |  |
 | stood by through: ship.aground | 1 | 1 |  |
 | woken for nothing: 10 minutes have passed | 1 | 74 |  |
 | woken for nothing: a notable event that speaks of danger | 1 | 7 |  |
+
+**No station was held in rules**: the rules-based captain sailed her. Its orders refused, its words, its tools and its stand-bys are not measured (a blank there is not a clean seat); a manoeuvre failed is followed or not by the captain's own orders in the log.
 
 ## The judge, seat by seat
 

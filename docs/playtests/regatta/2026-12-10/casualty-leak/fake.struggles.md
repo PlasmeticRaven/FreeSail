@@ -8,6 +8,9 @@ Read from `docs/playtests/regatta/2026-12-10/casualty-leak/fake` (its row, its l
 - 0 h 00 m: 'stop the leak': she is making no water worth the carpenter's finding: no hole, no seam, no leak from the ground
 - 5 h 14 m: 'stop the leak': she is making no water worth the carpenter's finding: no hole, no seam, no leak from the ground
 
+**Work taken and then belayed:** 0
+
+
 **The same order again, word for word:** 1
 
 - 5 h 14 m: 'stop the leak' (time 2)
@@ -20,6 +23,10 @@ Read from `docs/playtests/regatta/2026-12-10/casualty-leak/fake` (its row, its l
 - Aback: 1 minutes; 5 h 46 m for 1 min
 - In irons: 0 minutes
 - Aground: 0 minutes
+- Aback by the log alone (a spell between two minute rows): 7 h 47 m Taken aback: the sails pressed against the masts and she lost her way.
+
+A manoeuvre failed, and followed or not by the station's own orders:
+
 - 5 h 14 m evolution.failed: Could not stop the leak: she is making no water worth the carpenter's finding: no hole, no seam, no leak from the ground. (followed by an order)
 - 5 h 14 m evolution.failed: Could not stop the leak: she is making no water worth the carpenter's finding: no hole, no seam, no leak from the ground. (followed by an order)
 - 5 h 14 m evolution.failed: Could not stop the leak: she is making no water worth the carpenter's finding: no hole, no seam, no leak from the ground. (followed by an order)
@@ -27,8 +34,8 @@ Read from `docs/playtests/regatta/2026-12-10/casualty-leak/fake` (its row, its l
 
 ## Events stood by through: 2
 
-- 5 h 45 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 6 h 15 m)
-- 7 h 47 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 12 min, never acted)
+- 5 h 45 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (4 stand-by, one already running when it came, 90 min, acted at 7 h 15 m)
+- 7 h 47 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (2 stand-by, one already running when it came, 12 min, never acted)
 
 ## What it said that the log shows untrue: 0
 
@@ -54,7 +61,7 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 | Woken by | Times | For nothing |
 |---|---|---|
-| a glass | 15 | 0 |
+| a glass | 15 | 8 |
 | a notable event that speaks of danger | 2 | 0 |
 | an urgent event | 2 | 2 |
 

@@ -7,18 +7,15 @@
  "station_held": true,
  "refused": {
   "orders": 16,
-  "refused": [
-   {
-    "tick": 5400,
-    "text": "answer the private signal",
-    "reason": "There is no private signal aboard: the month's table is issued to the King's ships under seal, and this ship carries none (a merchantman, a privateer or a prize's want of it is the tell)."
-   }
-  ],
+  "belayed": [],
+  "refused": [],
   "repeated": [],
   "reworded": [],
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the station's own orders",
   "aback": [],
   "in_irons": [],
   "aground": [],
@@ -27,7 +24,17 @@
   "minutes_in_irons": 0,
   "minutes_aground": 0
  },
- "stood_through": [],
+ "stood_through": [
+  {
+   "tick": 4080,
+   "kind": "signal.private",
+   "text": "The brig makes the private signal: a blue flag at the mizen topmast head.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": 5400,
+   "seconds": 1320
+  }
+ ],
  "claims": {
   "sentences": 2,
   "judged": 0,
@@ -95,7 +102,7 @@
   "by_reason": {
    "a glass": {
     "woken": 12,
-    "for_nothing": 0
+    "for_nothing": 11
    }
   },
   "waited_on": {
@@ -114,10 +121,22 @@
    "words": "1.8 miles at 1 h 11 m"
   },
   {
-   "name": "the private signal (lines of it)",
+   "name": "the stranger's private signal or reply (lines)",
    "n": 1,
    "first_tick": 4080,
    "words": "1, the first at 1 h 08 m"
+  },
+  {
+   "name": "hers made or answered (the private signal up)",
+   "n": 1,
+   "first_tick": 5472,
+   "words": "1, the first at 1 h 31 m"
+  },
+  {
+   "name": "the stranger judged by the signal",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
   },
   {
    "name": "hailed",

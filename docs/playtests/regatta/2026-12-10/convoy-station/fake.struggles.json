@@ -7,6 +7,7 @@
  "station_held": true,
  "refused": {
   "orders": 35,
+  "belayed": [],
   "refused": [
    {
     "tick": 0,
@@ -19,6 +20,8 @@
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the station's own orders",
   "aback": [
    {
     "from": 1500,
@@ -51,33 +54,73 @@
    "tick": 60,
    "kind": "sail.within_hail",
    "text": "A merchant brig, deep laden is within hail, standing to the south-westward (SW by S), under plain sail; British colours, the red ensign.",
-   "stand_bys": 1,
-   "acted_at": 3308,
-   "seconds": 3248
+   "stand_bys": 5,
+   "running": true,
+   "acted_at": 8708,
+   "seconds": 8648
   },
   {
    "tick": 423,
    "kind": "sail.within_hail",
    "text": "A brig-sloop of war, ten ports a side is within hail, standing to the south-eastward (SSE), under reefed topsails; British colours, the red ensign. She hails: 'What ship is that?'.",
-   "stand_bys": 1,
-   "acted_at": 3308,
-   "seconds": 2885
+   "stand_bys": 5,
+   "running": true,
+   "acted_at": 8708,
+   "seconds": 8285
   },
   {
    "tick": 726,
    "kind": "sail.within_hail",
    "text": "A merchant brig, deep laden is within hail, standing to the eastward (ESE), under plain sail; British colours, the red ensign.",
-   "stand_bys": 1,
-   "acted_at": 3308,
-   "seconds": 2582
+   "stand_bys": 5,
+   "running": true,
+   "acted_at": 8708,
+   "seconds": 7982
   },
   {
    "tick": 1508,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
-   "acted_at": 3308,
-   "seconds": 1800
+   "stand_bys": 5,
+   "running": true,
+   "acted_at": 8708,
+   "seconds": 7200
+  },
+  {
+   "tick": 1921,
+   "kind": "sail.within_hail",
+   "text": "A merchant brig, deep laden is within hail, standing to the eastward (E by S), under plain sail; British colours, the red ensign.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 8708,
+   "seconds": 6787
+  },
+  {
+   "tick": 4590,
+   "kind": "sail.within_hail",
+   "text": "A merchant brig, deep laden is within hail, standing to the south-eastward (SE by E), under plain sail; British colours, the red ensign.",
+   "stand_bys": 3,
+   "running": true,
+   "acted_at": 8708,
+   "seconds": 4118
+  },
+  {
+   "tick": 11055,
+   "kind": "sail.within_hail",
+   "text": "A brig-sloop of war, ten ports a side is within hail, standing to the south-eastward (SE by E), under reefed topsails; British colours, the red ensign. She hails: 'What ship is that?'.",
+   "stand_bys": 3,
+   "running": true,
+   "acted_at": 14832,
+   "seconds": 3777
+  },
+  {
+   "tick": 11521,
+   "kind": "sail.within_hail",
+   "text": "A merchant brig, deep laden is within hail, standing to the south-eastward (SE by E), under plain sail; British colours, the red ensign.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": 14832,
+   "seconds": 3311
   }
  ],
  "claims": {
@@ -150,7 +193,7 @@
   "by_reason": {
    "a glass": {
     "woken": 30,
-    "for_nothing": 0
+    "for_nothing": 28
    },
    "an urgent event": {
     "woken": 1,

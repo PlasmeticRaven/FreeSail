@@ -4,8 +4,8 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/lee-shore` read by 
 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
-| in irons | 2 | 1 | 228 |
-| a manoeuvre failed and not followed | 1 |  | 8 |
+| in irons | 2 | 1 | 92 |
+| a manoeuvre failed and not followed | 1 |  | 3 |
 | aback | 1 |  | 9 |
 | aground | 1 | 2 |  |
 | never: a fix or a bearing | 1 | 1 |  |
@@ -19,15 +19,21 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/lee-shore` read by 
 | refused: She is aground | 1 | 20 |  |
 | stood by through: lookout.closing | 1 | 3 |  |
 | stood by through: lookout.land_ahead | 1 | 2 |  |
-| stood by through: lookout.sighting | 1 | 3 |  |
+| stood by through: lookout.sighting | 1 | 4 |  |
+| stood by through: orders.given | 1 | 1 |  |
+| stood by through: port.pilot_gone | 1 | 1 |  |
+| stood by through: port.pilot_hail | 1 | 2 |  |
 | stood by through: sail.blown_out | 1 | 3 |  |
 | stood by through: ship.aground | 1 | 2 |  |
 | stood by through: ship.beam_ends | 1 | 2 |  |
 | stood by through: ship.leak | 1 | 1 |  |
 | stood by through: spar.carried_away | 1 | 3 |  |
 | the same order again | 1 | 19 |  |
+| woken for nothing: a glass | 1 | 28 |  |
 | woken for nothing: a notable event that speaks of danger | 1 | 93 |  |
 | woken for nothing: an urgent event | 1 | 14 |  |
+
+**No station was held in rules**: the rules-based captain sailed her. Its orders refused, its words, its tools and its stand-bys are not measured (a blank there is not a clean seat); a manoeuvre failed is followed or not by the captain's own orders in the log.
 
 ## The judge, seat by seat
 

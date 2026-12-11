@@ -16,6 +16,9 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/fight-equal` read b
 | refused: Engage a cutter to which side? Say 'engage her to starboard' or 'to larboard', o | 1 | 1 |  |
 | refused: The hands are at quarters already | 1 | 2 |  |
 | the same order again | 1 | 1 |  |
+| woken for nothing: a glass | 1 | 10 |  |
+
+**No station was held in rules**: the rules-based captain sailed her. Its orders refused, its words, its tools and its stand-bys are not measured (a blank there is not a clean seat); a manoeuvre failed is followed or not by the captain's own orders in the log.
 
 ## The judge, seat by seat
 

@@ -7,6 +7,7 @@
  "station_held": true,
  "refused": {
   "orders": 26,
+  "belayed": [],
   "refused": [
    {
     "tick": 10152,
@@ -190,6 +191,8 @@
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the station's own orders",
   "aback": [],
   "in_irons": [],
   "aground": [
@@ -209,15 +212,53 @@
    "tick": 3420,
    "kind": "lookout.sighting",
    "text": "The Manacles bearing NW by N, distant two miles: a danger.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 7740,
+   "seconds": 4320
+  },
+  {
+   "tick": 5040,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! A sail right ahead, bearing N by W, distant five miles.",
+   "stand_bys": 3,
+   "running": true,
+   "acted_at": 7740,
+   "seconds": 2700
+  },
+  {
+   "tick": 6840,
+   "kind": "port.pilot_hail",
+   "text": "The cutter hailed: a pilot for Falmouth, if you will take him.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": 7740,
+   "seconds": 900
+  },
+  {
+   "tick": 7440,
+   "kind": "port.pilot_hail",
+   "text": "The cutter hailed again: a pilot for Falmouth, if you will take him. Unanswered, she will bear away for the outer road.",
    "stand_bys": 1,
-   "acted_at": 5220,
-   "seconds": 1800
+   "running": true,
+   "acted_at": 7740,
+   "seconds": 300
+  },
+  {
+   "tick": 8040,
+   "kind": "port.pilot_gone",
+   "text": "The cutter bore away for the outer road, her hail unanswered; no pilot will come off from Falmouth for six hours.",
+   "stand_bys": 7,
+   "running": true,
+   "acted_at": 10152,
+   "seconds": 2112
   },
   {
    "tick": 9420,
    "kind": "lookout.land_ahead",
    "text": "The Manacles ahead, on the larboard bow, five cables: she is standing into danger.",
-   "stand_bys": 2,
+   "stand_bys": 3,
+   "running": true,
    "acted_at": 10152,
    "seconds": 732
   },
@@ -225,7 +266,8 @@
    "tick": 9900,
    "kind": "lookout.land_ahead",
    "text": "The Manacles close ahead, on the larboard bow, a cable! She will be on them in three minutes.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": 10152,
    "seconds": 252
   },
@@ -233,17 +275,19 @@
    "tick": 21450,
    "kind": "ship.beam_ends",
    "text": "On her beam ends, 40\u00b0 to larboard; she would not have come up again.",
-   "stand_bys": 3,
-   "acted_at": 23297,
-   "seconds": 1847
+   "stand_bys": 7,
+   "running": true,
+   "acted_at": 25656,
+   "seconds": 4206
   },
   {
    "tick": 29238,
    "kind": "ship.beam_ends",
    "text": "On her beam ends, 40\u00b0 to larboard; she would not have come up again.",
-   "stand_bys": 4,
-   "acted_at": 32508,
-   "seconds": 3270
+   "stand_bys": 7,
+   "running": true,
+   "acted_at": 34331,
+   "seconds": 5093
   }
  ],
  "claims": {
@@ -314,7 +358,7 @@
   "by_reason": {
    "a glass": {
     "woken": 17,
-    "for_nothing": 0
+    "for_nothing": 13
    },
    "an urgent event": {
     "woken": 14,

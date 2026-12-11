@@ -8,6 +8,9 @@ Read from `docs/playtests/regatta/2026-12-10/fight-equal/fake` (its row, its log
 - 0 h 33 m: 'beat to quarters': The hands are at quarters already.
 - 0 h 33 m: 'engage': Engage a cutter to which side? Say 'engage her to starboard' or 'to larboard', or 'on both sides'.
 
+**Work taken and then belayed:** 0
+
+
 **The same order again, word for word:** 1
 
 - 0 h 33 m: 'beat to quarters' (time 2)
@@ -50,7 +53,7 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 | Woken by | Times | For nothing |
 |---|---|---|
-| a glass | 11 | 0 |
+| a glass | 11 | 10 |
 | a notable event that speaks of danger | 1 | 0 |
 
 | Waited on | Times |

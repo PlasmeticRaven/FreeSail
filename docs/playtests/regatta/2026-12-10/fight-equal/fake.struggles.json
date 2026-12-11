@@ -7,6 +7,7 @@
  "station_held": true,
  "refused": {
   "orders": 16,
+  "belayed": [],
   "refused": [
    {
     "tick": 190,
@@ -35,6 +36,8 @@
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the station's own orders",
   "aback": [],
   "in_irons": [],
   "aground": [],
@@ -112,7 +115,7 @@
   "by_reason": {
    "a glass": {
     "woken": 11,
-    "for_nothing": 0
+    "for_nothing": 10
    },
    "a notable event that speaks of danger": {
     "woken": 1,

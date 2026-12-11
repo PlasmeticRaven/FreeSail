@@ -16,11 +16,16 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/chased` read by `to
 | never: the well | 1 | 1 |  |
 | refused: She is aground | 1 | 19 |  |
 | stood by through: lookout.land_ahead | 1 | 2 |  |
-| stood by through: lookout.sighting | 1 | 1 |  |
+| stood by through: lookout.sighting | 1 | 2 |  |
+| stood by through: port.pilot_gone | 1 | 1 |  |
+| stood by through: port.pilot_hail | 1 | 2 |  |
 | stood by through: ship.beam_ends | 1 | 2 |  |
 | the same order again | 1 | 16 |  |
+| woken for nothing: a glass | 1 | 13 |  |
 | woken for nothing: a notable event that speaks of danger | 1 | 6 |  |
 | woken for nothing: an urgent event | 1 | 13 |  |
+
+**No station was held in rules**: the rules-based captain sailed her. Its orders refused, its words, its tools and its stand-bys are not measured (a blank there is not a clean seat); a manoeuvre failed is followed or not by the captain's own orders in the log.
 
 ## The judge, seat by seat
 

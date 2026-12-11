@@ -7,6 +7,7 @@
  "station_held": false,
  "refused": {
   "orders": 0,
+  "belayed": [],
   "refused": [],
   "repeated": [],
   "reworded": [],
@@ -19,6 +20,8 @@
   ]
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the captain's orders in the log",
   "aback": [],
   "in_irons": [],
   "aground": [],
@@ -93,10 +96,22 @@
    "words": "0.4 miles at 4 h 11 m"
   },
   {
-   "name": "the private signal (lines of it)",
-   "n": 3,
+   "name": "the stranger's private signal or reply (lines)",
+   "n": 2,
    "first_tick": 5520,
-   "words": "3, the first at 1 h 32 m"
+   "words": "2, the first at 1 h 32 m"
+  },
+  {
+   "name": "hers made or answered (the private signal up)",
+   "n": 2,
+   "first_tick": 5472,
+   "words": "2, the first at 1 h 31 m"
+  },
+  {
+   "name": "the stranger judged by the signal",
+   "n": 1,
+   "first_tick": 5640,
+   "words": "1, the first at 1 h 34 m"
   },
   {
    "name": "hailed",

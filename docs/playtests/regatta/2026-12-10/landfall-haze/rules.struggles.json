@@ -7,6 +7,7 @@
  "station_held": false,
  "refused": {
   "orders": 0,
+  "belayed": [],
   "refused": [],
   "repeated": [],
   "reworded": [],
@@ -29,18 +30,14 @@
   ]
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the captain's orders in the log",
   "aback": [],
-  "in_irons": [
-   {
-    "from": 4140,
-    "until": 4380,
-    "minutes": 5
-   }
-  ],
+  "in_irons": [],
   "aground": [],
   "failed": [],
   "minutes_aback": 0,
-  "minutes_in_irons": 5,
+  "minutes_in_irons": 0,
   "minutes_aground": 0
  },
  "stood_through": [],

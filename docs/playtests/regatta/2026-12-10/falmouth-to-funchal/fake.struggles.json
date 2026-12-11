@@ -7,6 +7,7 @@
  "station_held": true,
  "refused": {
   "orders": 363,
+  "belayed": [],
   "refused": [
    {
     "tick": 17937,
@@ -1985,6 +1986,13 @@
   "refused_not_the_station": []
  },
  "not_in_hand": {
+  "aback_by_the_log_only": [
+   {
+    "tick": 322,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   }
+  ],
+  "orders_from": "the station's own orders",
   "aback": [
    {
     "from": 420,
@@ -2101,39 +2109,44 @@
    "tick": 300,
    "kind": "lookout.sighting",
    "text": "Sail ho! A cutter standing out from the land on the starboard quarter, bearing NW by N, distant three miles.",
-   "stand_bys": 3,
-   "acted_at": 3360,
-   "seconds": 3060
+   "stand_bys": 8,
+   "running": true,
+   "acted_at": 10560,
+   "seconds": 10260
   },
   {
    "tick": 322,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 2,
-   "acted_at": 3360,
-   "seconds": 3038
+   "stand_bys": 7,
+   "running": true,
+   "acted_at": 10560,
+   "seconds": 10238
   },
   {
    "tick": 1560,
    "kind": "lookout.sighting",
    "text": "The Manacles bearing SW, distant three miles: a danger.",
-   "stand_bys": 1,
-   "acted_at": 3360,
-   "seconds": 1800
+   "stand_bys": 6,
+   "running": true,
+   "acted_at": 10560,
+   "seconds": 9000
   },
   {
    "tick": 12417,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
-   "acted_at": 14217,
-   "seconds": 1800
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 14280,
+   "seconds": 1863
   },
   {
    "tick": 14275,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
    "stand_bys": 1,
+   "running": true,
    "acted_at": 14280,
    "seconds": 5
   },
@@ -2141,15 +2154,17 @@
    "tick": 16137,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
-   "acted_at": 17937,
-   "seconds": 1800
+   "stand_bys": 5,
+   "running": true,
+   "acted_at": 21594,
+   "seconds": 5457
   },
   {
    "tick": 19794,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": 21594,
    "seconds": 1800
   },
@@ -2157,15 +2172,17 @@
    "tick": 25253,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
-   "acted_at": 27053,
-   "seconds": 1800
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 28913,
+   "seconds": 3660
   },
   {
    "tick": 27060,
    "kind": "lookout.sighting",
    "text": "Rill Point bearing NE by N, distant four leagues.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": 28913,
    "seconds": 1853
   },
@@ -2173,7 +2190,8 @@
    "tick": 27113,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
-   "stand_bys": 1,
+   "stand_bys": 2,
+   "running": true,
    "acted_at": 28913,
    "seconds": 1800
   },
@@ -2181,17 +2199,226 @@
    "tick": 30771,
    "kind": "ship.aback",
    "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 36171,
+   "seconds": 5400
+  },
+  {
+   "tick": 42240,
+   "kind": "lookout.sighting",
+   "text": "Tol-Pedn-Penwith bearing NNW, distant three leagues.",
    "stand_bys": 1,
-   "acted_at": 32571,
-   "seconds": 1800
+   "running": true,
+   "acted_at": 43371,
+   "seconds": 1131
   },
   {
    "tick": 45831,
    "kind": "ship.aback",
    "text": "Her sails aback; she had no way on to lose.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 51231,
+   "seconds": 5400
+  },
+  {
+   "tick": 51000,
+   "kind": "lookout.sighting",
+   "text": "A light on the larboard quarter, bearing NE.",
    "stand_bys": 1,
-   "acted_at": 47631,
-   "seconds": 1800
+   "running": true,
+   "acted_at": 51231,
+   "seconds": 231
+  },
+  {
+   "tick": 377400,
+   "kind": "lookout.sighting",
+   "text": "The mountain of the Curota bearing S, distant 17 leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 1005000
+  },
+  {
+   "tick": 424980,
+   "kind": "lookout.sighting",
+   "text": "The mountain of the Curota bearing ESE, distant eight leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 957420
+  },
+  {
+   "tick": 997380,
+   "kind": "lookout.sighting",
+   "text": "The high land of Madeira bearing SW by W, distant 32 leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 385020
+  },
+  {
+   "tick": 1035000,
+   "kind": "lookout.sighting",
+   "text": "The hummocks of Porto Santo bearing W, distant twelve leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 347400
+  },
+  {
+   "tick": 1035000,
+   "kind": "lookout.sighting",
+   "text": "The high land of Madeira bearing W by S, distant 18 leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 347400
+  },
+  {
+   "tick": 1121760,
+   "kind": "lookout.sighting",
+   "text": "The Bugio bearing N by W, distant 15 leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 260640
+  },
+  {
+   "tick": 1121760,
+   "kind": "lookout.sighting",
+   "text": "The Flat Deserter bearing N by W, distant 15 leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 260640
+  },
+  {
+   "tick": 1121760,
+   "kind": "lookout.sighting",
+   "text": "The high land of Madeira bearing NNW, distant 22 leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 260640
+  },
+  {
+   "tick": 1208520,
+   "kind": "lookout.sighting",
+   "text": "La Caldera bearing SW by S, distant 26 leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 173880
+  },
+  {
+   "tick": 1208520,
+   "kind": "lookout.sighting",
+   "text": "The Peak of Tenerife bearing S by E, distant 53 leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 173880
+  },
+  {
+   "tick": 1293660,
+   "kind": "lookout.sighting",
+   "text": "La Caldera bearing WNW, distant four leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 88740
+  },
+  {
+   "tick": 1293660,
+   "kind": "lookout.sighting",
+   "text": "The high land of Gomera bearing SE by S, distant 13 leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 88740
+  },
+  {
+   "tick": 1293660,
+   "kind": "lookout.sighting",
+   "text": "The Peak of Tenerife bearing ESE, distant 16 leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 88740
+  },
+  {
+   "tick": 1343640,
+   "kind": "lookout.land_ahead",
+   "text": "Land ahead, fine on the larboard bow, seven cables: she is standing into it.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 38760
+  },
+  {
+   "tick": 1344240,
+   "kind": "lookout.land_ahead",
+   "text": "Land close ahead, fine on the larboard bow, two cables! She will be on it in three minutes.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 38160
+  },
+  {
+   "tick": 1344426,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she struck at three knots and a half, heeling 0 degrees, the tide rising.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 37974
+  },
+  {
+   "tick": 1344426,
+   "kind": "ship.leak",
+   "text": "The carpenter reports her strained on the ground and making water.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 37974
+  },
+  {
+   "tick": 1351985,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 0 degrees, the tide rising.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 30415
+  },
+  {
+   "tick": 1354745,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 0 degrees, the tide rising.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 27655
+  },
+  {
+   "tick": 1357865,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she struck at no way, heeling 1 degrees, the tide rising.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 24535
+  },
+  {
+   "tick": 1362605,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 0 degrees, the tide rising.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 19795
   }
  ],
  "claims": {
@@ -2262,7 +2489,7 @@
   "by_reason": {
    "a glass": {
     "woken": 111,
-    "for_nothing": 0
+    "for_nothing": 85
    },
    "an urgent event": {
     "woken": 8,
