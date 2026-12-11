@@ -34,7 +34,8 @@ that are built. The steps of a region's build, as the study lists them:
 4. **Derive** the distance-to-shore field (a chamfer transform of the land mask at levels
    2 and 3), a per-tile minimum depth, and the 0.25° feature index.
 5. **Write** the tiles, the coast, the manifest with the attribution block (sent to the page
-   in `/api/chart`'s answer; no page draws it yet, the lead's fault 98), and a report.
+   in `/api/chart`'s answer, for the game's credits section, not yet built: the lead's
+   fault 98), and a report.
 
 The tiles are `tiles/<level>/<south_sec>_<west_sec>.npz`, named by their south-west
 corner in integer arc-seconds (an integer at every level, since a tile's span is 512
@@ -147,8 +148,10 @@ SOURCES: dict[str, dict[str, Any]] = {
         "licence_text": "docs/references/licences/cc-by-4.0.txt",
         "attribution": (
             "EMODnet Bathymetry Consortium (2024): EMODnet Digital Bathymetry (DTM 2024), "
-            "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1. "
-            "Do not use for navigation."
+            "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1, licensed under "
+            "the Creative Commons Attribution 4.0 International licence (CC BY 4.0, "
+            "https://creativecommons.org/licenses/by/4.0/); changed here: resampled to the "
+            "chart's grids and merged with other sources. Do not use for navigation."
         ),
         "datum": "lowest astronomical tide",
         "home": "https://emodnet.ec.europa.eu/en/emodnet-bathymetry-dtm-2024-release",
@@ -199,22 +202,19 @@ SOURCES: dict[str, dict[str, Any]] = {
 
 # The manifest's head, the words above its YAML: what it is, and what its `build_hash` is
 MANIFEST_HEAD = (
-    "# The chart data's manifest (spec M5 §10; C §5.2), written by "
-    "tools/build_charts.py.\n"
-    "# Every source with its licence, attribution, URL, retrieval date and "
-    "checksum; the\n"
-    "# regions and their tiles; the attribution block, sent in /api/chart's answer "
-    "(no page\n"
-    "# draws it yet: fault 98). build_hash: the hash of the last FULL build by "
-    "this tool (its\n"
-    "# code, the features, the overrides and the sources' fetches); a heights build "
-    "leaves it.\n"
+    "# The chart data's manifest (spec M5 §10; C §5.2), written by tools/build_charts.py.\n"
+    "# Every source with its licence, attribution, URL, retrieval date and checksum; the\n"
+    "# regions and their tiles; the attribution block, sent in /api/chart's answer for the\n"
+    "# game's credits section (not yet built: fault 98). build_hash: the hash of the last\n"
+    "# FULL build by this tool (its code, the features, the overrides and the sources'\n"
+    "# fetches); a heights build leaves it.\n"
 )
 
 
 def attribution_text() -> str:
     """The attribution block (the manifest's `attribution`, sent to the client in
-    `/api/chart`'s answer; no page draws it yet, the lead's fault 98): the sources the
+    `/api/chart`'s answer, for the game's credits section, not yet built: the lead's fault
+    98, the owner's word of 2026-12-11): the sources the
     chart's data are made from, the period sources, and (package 147) the land's height
     model's notice and the liability sentence its licence requires in the notice the data
     go out under."""

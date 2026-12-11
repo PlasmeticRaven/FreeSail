@@ -1530,3 +1530,39 @@ least 800 m from the others:
   (higher than its eight neighbours' highest), and the mean elsewhere. Summits are then kept
   and slopes are not fattened, at about the same cost.
 - Not built.
+
+### The lead's list of 21:25: the licence, for the credits section
+
+**No source asks for more than a credits section a player can open, with the notices beside
+the data in the repository and in every download.** None asks that its notice be drawn with
+the data, that a link be live, or that a logo be shown. The table is
+`docs/references/licences/shown-and-carried.md`. It is a reading of the texts, not legal
+advice.
+
+1. **EMODnet's words.** The attribution (`build_charts.SOURCES`, the manifest's source entry
+   and its `attribution`) now reads, after the DOI: "licensed under the Creative Commons
+   Attribution 4.0 International licence (CC BY 4.0,
+   https://creativecommons.org/licenses/by/4.0/); changed here: resampled to the chart's grids
+   and merged with other sources. Do not use for navigation." That meets CC BY 4.0's sections
+   3(a)(1)(B) and (C). Truth 7-961 pins the words.
+2. **The table:** for each source the build names, what is shown to the public and how, what
+   goes with the data, and whether the credits section meets it.
+   - **GEBCO:** an acknowledgement in its own form.
+   - **EMODnet:** the creator, the licence named with its URI, and the change, "in any
+     reasonable manner". The URI need not be a live link.
+   - **Copernicus:** Article 6(a) and (b), the notice, "inform the General Public of the
+     source", in no stated manner; 6(c), the liability sentence in the notice the data go out
+     under; 6(e), the same bound on whoever passes the data on.
+   - **SHOM's HOMONIM and Histolitt:** named in the build and not fetched, so nothing is
+     shown.
+3. **Where a player reads the notices:** "in the game's credits section, not yet built,
+   carried fault 98". It is said so in `data/charts/heights/LICENCE.md`, the manifest's head,
+   the licence note, `docs/references/Charts.md` and `build_charts`' docstrings. The manifest's
+   head is rewrapped (`build_charts.MANIFEST_HEAD`).
+4. **The stamps.**
+   - **The game's build stamp** (`freesail.core.world.rules_fingerprint`, over `freesail/`
+     and `data/`) moves with this pass, the manifest and the code alike. It is given with
+     the hash.
+   - **The chart build's own `build_hash`,** computed as the build computes it, is now
+     09f9710640176e68 (3380d1058ed21a4a on the trunk). The manifest still records
+     aeb1e9676898bb7b, the last full build's, as its head now says.

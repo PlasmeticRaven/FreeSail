@@ -876,11 +876,27 @@ def test_truth_7_961_the_source_its_notice_and_its_liability_sentence_stand_in_t
         assert words in chart.attribution()
     tool = _tool("build_charts")
     assert manifest["attribution"] == tool.attribution_text()
+    # EMODnet's CC BY 4.0, 3(a)(1)(B) and (C): the licence named with its URI, and the
+    # material said to be changed (the lead's list of 21:25)
+    emodnet = manifest["sources"]["emodnet_dtm_2024"]["attribution"]
+    for words in (
+        "Creative Commons Attribution 4.0 International licence (CC BY 4.0",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "resampled to the chart's grids and merged with other sources",
+    ):
+        assert words in emodnet and words in manifest["attribution"], words
+    # what each source asks shown and carried, set down beside the licences
+    table = (ROOT / "docs" / "references" / "licences" / "shown-and-carried.md").read_text(
+        encoding="utf-8"
+    )
+    for name in ("GEBCO_2025", "EMODnet", "Copernicus", "HOMONIM", "Histolitt"):
+        assert name in table, name
     # 6(e): the layer goes out under the licence's terms, said beside it, the indemnity of
     # Article 7 and the trade marks of Article 9 with them
     beside = (CHARTS / "heights" / "LICENCE.md").read_text(encoding="utf-8")
     flat = " ".join(beside.split())
     assert "not** under the repository's MIT licence" in flat
+    assert "in the game's credits section, not yet built" in flat
     for words in (
         "© DLR e.V. 2010-2014",
         "do not incur any liability",
