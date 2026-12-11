@@ -1345,9 +1345,8 @@ def test_truth_7_898_under_false_colours_the_silent_player_is_told_and_sees_her_
     hail heard, urgent, with "an answer is wanted by <the five minutes> ('say to her: ...'): a
     man of war that gives none is taken for an enemy"; no answer on her log; the Amethyst's
     verdict at the five minutes, which is no line of hers; and before the first shot at her the
-    lookout's lines of the Amethyst standing towards her and running out her guns, the guns said
-    once for the action (run in to load and out again is not said). On the hash first reported
-    the hail said no time, and the first line after it was the broadside."""
+    lookout's lines of the Amethyst standing towards her and running out her guns. On the hash
+    first reported the hail said no time, and the first line after it was the broadside."""
     from datetime import timedelta
 
     from freesail.core.events import Severity
@@ -1388,9 +1387,26 @@ def test_truth_7_898_under_false_colours_the_silent_player_is_told_and_sees_her_
         and guns[0].startswith("The frigate ")
         and guns[0].endswith(" runs out her guns.")
     ), seen
-    # in action her guns are run in to load and out to fire: no new running out to be said
-    w.run(480)
-    assert [e.text for e in log if e.kind == "lookout.guns_out"] == guns
+
+
+def test_truth_7_898_b_her_guns_run_out_are_said_once_for_the_action():
+    """The lead's item 3: what the deck sees of a sail making ready is said as it comes, and her
+    guns run in to load and out to fire in action are no new running out (said again only once
+    they have been in ten minutes together, `lookout.READY_GUNS_IN_MIN`). The shipped first
+    action, twenty minutes: the cutter runs out her guns at 527 and the action is begun at 781;
+    one line of it on the frigate's log. On the first form of the line, said at every running
+    out, there were six by 1,200 s (fourteen by 1,800, 64 in two hours)."""
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario("data/scenarios/first-action.yaml")
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    log = w.log
+    w.run(1200)
+    assert [e.tick for e in log if e.kind.startswith("action.")][:1] == [781]
+    assert [(e.tick, e.text) for e in log if e.kind == "lookout.guns_out"] == [
+        (527, "The cutter on the starboard quarter runs out her guns.")
+    ]
 
 
 # -- 7-899: false colours kept out of hail: in doubt, wary, and nobody fires ----------------------

@@ -881,6 +881,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_when_it_is_right",
         "test_friend_and_foe_136.py::test_truth_7_885_ships_of_one_company_never_challenge_one"
         "_another",
+        "test_friend_and_foe_136.py::test_truth_7_885_b_a_consort_standing_towards_us_is_no_news",
         "test_friend_and_foe_136.py::test_truth_7_886_the_reply_goes_up_at_once_whatever_the_hands"
         "_are_at",
         "test_friend_and_foe_136.py::test_truth_7_887_the_players_log_says_the_reply_is_due_and_her"
@@ -913,6 +914,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_cleared_by_her_officer",
         "test_friend_and_foe_136.py::test_truth_7_898_under_false_colours_the_silent_player_is_told"
         "_and_sees_her_make_ready",
+        "test_friend_and_foe_136.py::test_truth_7_898_b_her_guns_run_out_are_said_once_for_the"
+        "_action",
         "test_friend_and_foe_136.py::test_truth_7_899_false_colours_kept_out_of_hail_stay_in_doubt"
         "_and_nobody_fires",
     }
