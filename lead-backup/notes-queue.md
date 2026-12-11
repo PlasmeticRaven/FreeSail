@@ -960,3 +960,9 @@ Viewer's answers to nudge 222 read (plan 5c77be72) and ruled: nudge 223 pushed (
 - Stand-in is the view's, gated with step 7.
 - Fault 98: attribution line at the foot of the chart's panel, a hash ALONE before step 2, cut from trunk AFTER the keys hash merges (SAY in a nudge when a9747414 is on the trunk). One reader + cloud.
 - MORNING LIST ADD: exception to "served text in-world" for the attribution line (sources by their own names), owner's to overturn.
+
+== 2026-12-11 16:31 UTC ==
+128 step 3 (session_01XooV4A2fbqRmUK2eTkyQhz) woke me 16:28: part A whole and green on 3226e37b (timed run 48760378357 success; push check 48759852821); trunk moved, it merged 37e1d473 -> branch at 2942eb27 (conflicts kept both: conftest EVERY_HULL_TESTS, TuningNotes, timings.csv). NOT a reported hash yet. Both tiers running locally (~6 h).
+Asked: a fourth whole-suite dispatch for Windows slow tier with the anchor words in. ANSWERED YES (trigger 16:30): one, on 2942eb27; no cancels; moved pins old beside new, passed at my gate; fault 88's strict xfails untouched (stop and tell if one turns red); do not merge the trunk again; report when both tiers whole + push check green + fourth run read.
+At ITS gate: check the three conflict resolutions against the trunk's files; read the fake clock of the stand-by test; stage on trunk as it then stands.
+Runs at 16:28: 235 / 1969 / 1970 all still queued; 8 queued in the repository.
