@@ -42997,3 +42997,35 @@ Days aground of 27: the trunk 9, untied 10, tied 9.
 **What the table does not show.** That the trunk's captain handles a gale well: he puts this frigate ashore on 15 days of 27 in the station gale and on 9 on the lee shore. That is the captains' ground, and wider seeds are for the test suite's third step and the captains' own package.
 
 **The tied column and the hash.** The tied column was measured on a copy carrying the tie; the code at the hash was then proved to be that rule (2.5): the five trials line for line, the twelve seed-days that ended otherwise than the trunk's untied (each the trunk's day at the hash), the five hours under a rules captain, and the thirty passages.
+
+## Package 136: friend and foe, and the fight's small words (the owner's notes 13, 14, 22 and 25 of 10 December; 2026-12-10 and 11)
+
+The rule, the truths and every measure are in `docs/design/Report-Package136.md`. This section records what moved: the figures the package adds, and every old pin that differs from the trunk (88b5477), old beside new, with its reason and its reader.
+
+### The figures the package adds
+
+| Figure | Where | Value | Ground |
+|---|---|---|---|
+| `HAIL_WAIT_S` | `freesail/world/signalling.py` | 300 s | the lead's rule of 10 December, line 8: the wait for the answer to the hail of doubt, as for the private signal's reply (the book's `answer_wait_s`) |
+| `DOUBT_HAIL_WORDS` | the same | "What ship is that?" | the standard question (`data/captains/hail.yaml`'s, the King's ship's) |
+| `answer_private_signal` | `data/evolutions/answer_private_signal.yaml` | a hoist of 60 s; no hands of the bill | `make_signal`'s minute (Popham 1803, from memory); the signal hands are none of the watch bill (Luce 1884 ch. XX), JUDGEMENT; with a hand of the bill asked for, the reply waited a wear's quarter hour for one (measured, truth 7-886's scene) |
+| `stranger in doubt` | `freesail/world/captains.py` `STIMULI`; `data/captains/kings-ship.yaml` (from passage and beating), `cruiser.yaml` and `revenue.yaml` (from beating; their passage has `stranger near` already) | a transition to `investigating a stranger` | the lead's rule, line 7; the revenue cutter's row kept so that her book stays the cruiser's but as named (`tests/test_subtypes.py`): she carries no table and doubts nobody by it |
+
+No figure of the trunk's is changed. Nothing under `freesail/physics/` is changed and no ship file.
+
+### What moved in the old tests
+
+Old beside new. Each row was measured by the builder on the build and on the trunk at 88b5477, and is read by a reader other than the builder (the readers named in the last column, at the gate).
+
+| Test | Old | New | Cause | Read by |
+|---|---|---|---|---|
+| `tests/test_flags.py::test_the_private_signals_in_succession_unanswered_make_her_an_enemy`, and truth 7-435 which runs it (reworded by the lead's word of 10 December, item 2) | the Hortense under false British colours, bound for Brest, answers none of the three challenges; judged "a man of war under false colours, an enemy" (`enemy: True`) | the same challenges and timings (`[300, 300]`); she keeps company with the ship within three cables so that she can be hailed; judged "a man of war under our colours, held in doubt until she answers it or our hail" (`enemy: None`, `doubt`); the captain beats to quarters at the verdict; hails her ("What ship is that?") at the next minute; she answers "The French national ship Hortense"; "The frigate answers our hail as a French ship: an enemy" (`enemy: True`, by the hail) | line 1 (silence is doubt) and line 8 (the hail settles it): the bluff of the false colours still fails, by the road the truth now says | |
+| `tests/test_captain_trials.py`, the station stranger | 818 lines; digest 44c4e7636c10355d | 819 lines; 345cfa38bf66bd00; the states, the books and the hail ticks as before (`TRIAL_STATION_STRANGER_STATES` and `..._WITHIN_HAIL_TICKS` unmoved) | line 5: the Palinure's reply (a French table's, wrong to British eyes) goes up at once, where it waited behind her wear: judged "answers the private signal wrong: an enemy" at 9,960 for "makes no answer: an enemy" at 10,140; the frigate's own reply up at once with line 6's line of the reply due (nine lines differ, 9,960 to 10,260; one more) | |
+| `tests/test_hands.py`, every evolution file asks for hands | the routine's two ask for none | the routine's two and `answer_private_signal` (`NO_HANDS_OF_THE_BILL`) | line 5: the reply wants no hand of the bill (above) | |
+| `tests/test_held_work.py`, every work named by one road | `SHIP_WORK_WORDS` without it; `SHIP_WORK_FILES = 24` | the row `answer_private_signal`: ("answer the private signal", "answering the private signal"), a file's; 25 | the new evolution, named by its file as every ship's work is | |
+| `tests/test_agents.py`, the contents' sizes | "113 evolutions" | "114 evolutions" | the new evolution file | |
+| `freesail/core/checkpoint_names.py` (truth 7-606's list; written by `tools/checkpoint_names.py --write`, never by hand) | 331 names | 332: `("freesail.evolutions.action_scripts", "AnswerPrivateScript")` | the reply's script, held by a checkpoint while a reply is in hand | |
+
+**Data and the primer, no pin:** `docs/primer/11-the-starting-book.md`'s table of events names the two new events (`at the private signal made to us`, `at challenged`; `tests/test_primer.py` and `tests/test_grammar_book.py` keep the table whole).
+
+**Touched and not moved: the tests where the trunk met the fault in passing** (the ground report's count, (a): a verdict of silence made an enemy of a ship showing the judge's own colours, or of his company). Each passes on the build as the trunk wrote it; none was rewritten, and none stood on the fault (the lead's item 8), as a reader is asked to confirm: truths 7-360, 7-362, 7-426, 7-505 and 7-623; `tests/test_prize_court.py` (1), `tests/test_far_action.py` (2), `tests/test_far_last_list.py` (4), `tests/test_mends_75.py` (1), `tests/test_flag_drawings.py` (3).
