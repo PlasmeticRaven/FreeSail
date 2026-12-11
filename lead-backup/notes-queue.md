@@ -1126,3 +1126,10 @@ Next nudge 234. Next free fault 106.
 
 == 2026-12-11 22:13 UTC (check-in) ==
 Trunk push check 1993 (keys merge 44f35a89): IN PROGRESS, two of six green, four running. Nothing at the gate. Branch heads: pkg-136 e716f202 (moved), pkg-144 6374c2c3, charts eb163ca7, pkg-135-credits 84b6ded6 (report only so far), 138 cad4a1b2, 134 80f7b41d, 128-3 2942eb27. None named.
+
+== 2026-12-11 22:24 UTC ==
+GATE K OPENED: PACKAGE 138 SECOND PASS, REPORTED 22:19: 3755067423e484992430c906279958b78b01f8f7 (tiers on cad4a1b2 = this minus the report). Staged on trunk 70dd81c0 in $S/wt138: merge clean, lint/format clean, names clean, gen same; 18 files (replay.py +690, harness.py +229, world.py +80, acts.py +65, seats/readings/repl/console small, tests/test_replies_placed.py new 1,013, test_replay.py one pin of words, conftest, fixtures pkg138, report). Tree 9fc96679; claude/trial commit 3bcb7180. WHOLE RUN 241 = 48888080131, CHECK 2001 = 48888081970.
+Readers: R1 RESUMED (a2654263412de5669) on the owner's ten saves, folder $S/rev138-probes/R1/pass2; R3 new on the code (accefcee5bfe8f0a4), folder $S/rev138-probes/R3; trees $S/rev138 (staged), $S/trunk147b (trunk's code).
+Builder told 22:23 (trigger): gated as it stands; do NOT merge the trunk; hold.
+A SAVE CHANGE in it: log marks ([lines, tick, sha256 prefix] every 10 lines) -> watch: Windows vs Linux last digits could make a false "parted" (asked of R3).
+Carried at merge: refused "say"; prize master displacing the captain's station; load to a tick before a later seating.
