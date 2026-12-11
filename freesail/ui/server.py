@@ -75,12 +75,14 @@ hosts too on `--agents-port`): a language model's door is a client of this game.
     GET  /api/agents                    the stations and their states (the snapshot's
                                         `agents` is the same list)
     GET  /api/agents/{station}/picture/{id}  ?key=K: a picture a tool of the station's
-                                        made, its bytes (package 42; `agents.pictures`)
+                                        made, its bytes (package 42; `agents.pictures`),
+                                        to that station's seating alone (package 135)
 
-The pictures (package 42, item 4; `Easel`): a tool's request for the chart or the ship's
-view goes to the open page as `{"type": "picture", "id", "view", "facing", "span", "max_px",
-"max_bytes"}` on the socket; the page draws it as the player sees it and posts it back,
-`POST /api/picture/{id}?width=W&height=H` with the image as the body (or `?failed=WORDS`).
+The pictures (package 42, item 4; package 135, step 2): the server's own painter
+(`freesail.ui.painter`) draws a tool's chart or ship's view from the asking station's own
+ship, in a headless browser it keeps, and holds the picture for the doors. No page the player
+has open is asked, and the socket carries no picture's request (`create_app(canvas=...)`
+gives a test's own canvas in the browser's place).
 
 `--lockstep` holds the clock while a door has the floor (a sample open for it), for
 testing at 1x and for competitive play; without it the game runs at its compression and
@@ -171,6 +173,7 @@ from freesail.ui.guard import Guard, guard_app
 from freesail.ui.places import PlaceRefused, Places
 from freesail.ui.places import shown as shown_place
 from freesail.world import knowledge
+from freesail.world.lookout import as_sent
 
 CLIENT_DIR = Path(__file__).resolve().parents[2] / "client"
 
@@ -1008,8 +1011,12 @@ def dated_stamp(t: Any) -> str:
 
 
 def event_dict(e: Event) -> dict[str, Any]:
-    """An event for the wire: its dictionary plus the watch-and-bells stamp people read."""
+    """An event for the wire: its dictionary plus the watch-and-bells stamp people read. Every
+    door that sends the log to a client sends it through here (the hello's log, each event's
+    message, `/api/log`, an order's answer), so a line's data is held here to what its words
+    say (fault 93: `lookout.as_sent`); the game's own log keeps the record."""
     d = e.to_dict()
+    d["data"] = as_sent(e.kind, d.get("data") or {})
     d["stamp"] = units.time_stamp(e.ship_time)
     d["kept"] = kept(e)  # shown as it is at any speed: the client's roll-up leaves it out
     return d
@@ -1018,126 +1025,6 @@ def event_dict(e: Event) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # The app
 # ---------------------------------------------------------------------------
-
-
-class Easel:
-    """The browser's painting of the chart and the ship's view, on a tool's request
-    (package 42, item 4; `agents.pictures`): the request goes to every open page through
-    the driver's listeners, the first page to post its picture back answers it, and the
-    pictures are kept here, the newest `pictures.KEPT`, for the doors to fetch by id. The
-    tool waits for the post holding the World's lock; the post itself takes no lock."""
-
-    def __init__(self, driver: Driver, wait_s: float | None = None):
-        from collections import OrderedDict
-
-        from freesail.agents import pictures
-
-        self.driver = driver
-        self.wait_s = pictures.PAINT_WAIT_S if wait_s is None else float(wait_s)
-        self._lock = threading.Lock()
-        self._pending: dict[str, dict[str, Any]] = {}
-        self._kept: OrderedDict[str, Any] = OrderedDict()
-
-    def paint(self, view: str, facing: str, stamp: str, span: str = "") -> Any:
-        import secrets
-
-        from freesail.agents import pictures as P
-
-        if not self.driver._listeners:
-            return "No browser page is open on this game (the picture is drawn by the open page)"
-        deg, said = P.facing_of(facing) if view == P.SHIP else (None, "")
-        pid = secrets.token_hex(8)
-        slot: dict[str, Any] = {"event": threading.Event(), "post": None, "why": ""}
-        with self._lock:
-            self._pending[pid] = slot
-        self.driver._emit(
-            {
-                "type": "picture",
-                "id": pid,
-                "view": view,
-                "facing": deg,
-                "facing_words": said,
-                "span": span if view == P.CHART else "",  # package 45: the chart's span
-                "max_px": P.MAX_PX,
-                "max_bytes": P.MAX_BYTES,
-            }
-        )
-        answered = slot["event"].wait(self.wait_s)
-        with self._lock:
-            self._pending.pop(pid, None)
-        if not answered:
-            return (
-                f"The open page did not send its picture within {self.wait_s:g} seconds (a page "
-                "in a background tab may not draw)"
-            )
-        if slot["why"]:
-            return f"The open page could not draw it ({slot['why']})"
-        media, data, width, height = slot["post"]
-        pic = P.Picture(pid, media, data, width, height, view, said, stamp, span)
-        with self._lock:
-            self._kept[pid] = pic
-            while len(self._kept) > P.KEPT:
-                self._kept.popitem(last=False)
-        return pic
-
-    def post(self, pid: str, media: str, data: bytes, width: int, height: int, failed: str) -> str:
-        """The page's picture for a request: "" when taken, else why not (an unknown or an
-        answered request, a picture too large or of no kind a door shows)."""
-        from freesail.agents import pictures as P
-
-        with self._lock:
-            slot = self._pending.get(pid)
-            if slot is None or slot["event"].is_set():
-                return "no request waits for that picture"
-            if failed:
-                slot["why"] = " ".join(failed.split())[:200]
-            elif media not in P.MEDIA_TYPES:
-                slot["why"] = f"a picture of the kind {media or 'unnamed'}, which no door shows"
-            elif len(data) > P.MAX_BYTES:
-                slot["why"] = f"a picture of {len(data):,} bytes, past the bound of {P.MAX_BYTES:,}"
-            elif not data:
-                slot["why"] = "an empty picture"
-            else:
-                w, h = _png_size(data) if media == "image/png" else (None, None)
-                slot["post"] = (media, bytes(data), w or int(width), h or int(height))
-            slot["event"].set()
-        return "" if slot["post"] is not None else slot["why"]
-
-    def get(self, pid: str) -> Any:
-        with self._lock:
-            return self._kept.get(pid)
-
-
-def _png_size(data: bytes) -> tuple[int | None, int | None]:
-    """A PNG's width and height from its header, or (None, None) when it is no PNG."""
-    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
-        return None, None
-    return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
-
-
-def picture_routes(easel: Easel) -> APIRouter:
-    """The page's post of a picture it drew (package 42, item 4). No lock is taken: the
-    tool that asked holds the World's while it waits."""
-    from freesail.agents import pictures as P
-
-    router = APIRouter()
-
-    @router.post("/api/picture/{pid}")
-    async def api_picture(
-        pid: str, request: Request, width: int = 0, height: int = 0, failed: str = ""
-    ) -> JSONResponse:
-        size = int(request.headers.get("content-length") or 0)
-        if size > P.MAX_BYTES:
-            easel.post(pid, "", b"", 0, 0, f"a picture of {size:,} bytes, past the bound")
-            raise HTTPException(status_code=413, detail="The picture is larger than the bound.")
-        data = b"" if failed else await request.body()
-        media = str(request.headers.get("content-type") or "").split(";")[0].strip()
-        why = easel.post(pid, media, data, width, height, failed)
-        if why:
-            raise HTTPException(status_code=409, detail=f"Not taken: {why}.")
-        return JSONResponse({"taken": pid})
-
-    return router
 
 
 def agent_routes(lock: Any, world: Callable[[], World], **desk_options: Any) -> APIRouter:
@@ -1528,13 +1415,16 @@ def create_app(
     say: Callable[[str], None] | None = None,
     harbour: Any = None,
     hosts: tuple[str, ...] = (),
+    canvas: Any = None,
 ) -> FastAPI:
     """The game's app around a driver. `harbour` is the launcher's (`ui.harbour.Harbour`,
     package 59), made here with the game already started when none is given, so that the
     harbour is at `/harbour` whichever way the server was started. The guard (package 115,
     part A; `freesail.ui.guard`) is around the whole of it: the game answers its own page,
     whose mark is `app.state.guard.token`, at its own address (`hosts`, the `--host` given,
-    beside localhost and the machine's own names), and the agents' doors by their key."""
+    beside localhost and the machine's own names), and the agents' doors by their key.
+    `canvas` is the painter's (`freesail.ui.painter`): its own headless browser when none
+    is given, a test's stand-in otherwise."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -1543,6 +1433,7 @@ def create_app(
             yield
         finally:
             driver.stop()
+            app.state.painter.close()  # its browser stopped with the server
             if app.state.harbour is not None:
                 app.state.harbour.close()  # its doors stopped with the server
 
@@ -1564,17 +1455,18 @@ def create_app(
     app.include_router(router)
     app.include_router(shelf_routes(driver.lock, lambda: driver.world))  # package 33d
     app.include_router(mark_routes(driver))  # package 37n: the chart's pencil
-    # package 42: the chart and the ship's view drawn by the open page for a tool
+    # package 42: the chart and the ship's view for a tool, drawn by the server's own painter
+    # from the asking station's own ship (package 135, step 2)
     from freesail.agents import pictures
+    from freesail.ui.painter import Painter
 
-    easel = Easel(driver)
-    pictures.set_painter(driver.world, easel)
-    app.state.easel = easel
-    app.include_router(picture_routes(easel))
+    painter = Painter(canvas)
+    pictures.set_painter(driver.world, painter)
+    app.state.painter = painter
 
     def taken_up(old: World, new: World) -> None:
         # the harbour's new game (package 59): the painter and the records go with it
-        pictures.set_painter(new, easel)
+        pictures.set_painter(new, painter)
         if consent_records is not None:
             new.consent_records_dir = str(consent_records)
 

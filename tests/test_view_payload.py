@@ -20,8 +20,13 @@ hello's ship and snapshot, the snapshot a tick sends, `/api/state` and `/api/shi
 - `/api/ship` is her parts and their sizes in her own frame: no place, and the same wherever
   she is.
 
-The log's lines are not the view's payload and are not walked here: the report of this step
-(`docs/design/Report-Package135.md`) names what the lookout's lines carry, for the lead.
+The log is walked too (fault 93, the lead's nudge 189; package 135's step 2): in every form
+it is sent to the page (the hello's log, each event's message on the socket, `/api/log`), and
+every other message the socket carries, against the truth the test works itself, never by a
+key's name. Off Falmouth the lookout has marks in sight from the first look; at each tick the
+true bearing and distance of each mark in sight are worked from her true place and the mark's
+own, and no number served is either, to the metre or to the tenth of a degree. A mark's line
+is held to the readings' rule (package 37j), as its words say it: the truth stays the game's.
 """
 
 from __future__ import annotations
@@ -37,7 +42,7 @@ from own_page import PageClient
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
 from freesail.ui.server import Driver, create_app
-from freesail.world.geo import format_position
+from freesail.world.geo import Position, bearing_and_distance, format_position
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -237,6 +242,161 @@ def observer() -> tuple[Any, dict[str, Any]]:
     return world, served(world)
 
 
+LOG_TICKS = 300  # five minutes off Falmouth before the page opens, the first look among them
+LIVE_TICKS = 60  # and a minute more, a tick at a time by the driver's door, the page open
+ASKED = ("sightings", "lookout")  # the lookout asked at the order line: the answers sent back
+
+
+def marks_in_sight(world: Any) -> list[tuple[float, float]]:
+    """The true bearing (degrees) and distance (metres) of each mark the lookout has in sight,
+    worked here from her true place and the mark's own: which marks are in sight is the game's,
+    their bearing and distance this test's."""
+    here = world.position
+    out = []
+    for s in world.lookout.sightings:
+        f = s.feature
+        if s.seen_as == "sail" or f.lat_deg is None or f.lon_deg is None:
+            continue
+        out.append(bearing_and_distance(here, Position(f.lat_deg, f.lon_deg)))
+    return out
+
+
+def told_truths(value: Any, truths: list[tuple[float, float]], where: str) -> list[str]:
+    """Every number in `value` that is a mark's true distance to the metre or its true bearing
+    to the tenth of a degree, with its path. A bearing to the point (eleven and a quarter
+    degrees) is the lookout's own and allowed. A bearing is looked for as the record keeps it, a
+    number written to a tenth: a count (the snapshot's tick, 336, met a bearing of 336.01) and
+    a measure to many places (a sail's side, 0.76 rad, met one of 0.80) are not taken for one,
+    since they meet the marks' bearings by chance."""
+    found = []
+    for path, v in leaves(value, where):
+        found += told_by(path, v, truths)
+    return found
+
+
+def told_by(path: str, v: Any, truths: list[tuple[float, float]]) -> list[str]:
+    """`told_truths` for one leaf."""
+    found: list[str] = []
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return found
+    tenth = isinstance(v, float) and abs(v * 10.0 - round(v * 10.0)) < 1e-6
+    point = abs(v / 11.25 - round(v / 11.25)) < 1e-9
+    for bearing, distance in truths:
+        if distance >= 100.0 and abs(v - distance) <= 1.0:
+            found.append(f"{path} = {v}: a mark's true distance, {distance:.1f} m")
+        elif tenth and not point and abs(v - bearing) <= 0.051:
+            found.append(f"{path} = {v}: a mark's true bearing, {bearing:.2f} degrees")
+    return found
+
+
+def told_by_tick(value: Any, truths: dict[int, list[Any]], path: str, tick: int) -> list[str]:
+    """`told_truths` over a station's turns, each number judged against the truths of the tick
+    of the nearest line or turn that holds it (a log line's, a sample's), else `tick`."""
+    if isinstance(value, dict):
+        if isinstance(value.get("tick"), int) and not isinstance(value.get("tick"), bool):
+            tick = int(value["tick"])
+        return [f for k, v in value.items() for f in told_by_tick(v, truths, f"{path}.{k}", tick)]
+    if isinstance(value, list):
+        return [f for v in value for f in told_by_tick(v, truths, path + "[]", tick)]
+    return told_by(path, value, truths_near(truths, tick))
+
+
+@pytest.fixture(scope="module")
+def logged() -> dict[str, Any]:
+    """Off Falmouth: five minutes sailed a tick at a time, the truth worked at each; the page
+    opened, and a minute more ticked by the driver's door, a tick at a time, every message the
+    socket carries kept; the lookout asked at the order line, each answer kept as the page is
+    sent it; then `/api/log`, whole."""
+    world = scenario_world("lesson-falmouth")
+    truths: dict[int, list[tuple[float, float]]] = {world.clock.tick: marks_in_sight(world)}
+    for _ in range(LOG_TICKS):
+        world.run(1)
+        truths[world.clock.tick] = marks_in_sight(world)
+    driver = Driver(world)
+    driver.hold()
+    messages: list[tuple[int, Any]] = []
+    with PageClient(create_app(driver)) as client:
+        with client.websocket_connect("/ws") as ws:
+            hello = ws.receive_json()
+            assert hello["type"] == "hello"
+            for _ in range(LIVE_TICKS):
+                r = client.post("/api/driver", json={"action": "tick", "value": 1})
+                assert r.status_code == 200, r.text
+                truths[world.clock.tick] = marks_in_sight(world)
+            answers = []
+            for asked in ASKED:
+                r = client.post("/api/order", json={"text": asked})
+                assert r.status_code == 200, r.text
+                answers.append(r.json())
+            r = client.post("/api/driver", json={"action": "hold"})
+            assert r.status_code == 200, r.text
+            while True:
+                m = ws.receive_json()
+                messages.append((world.clock.tick, m))
+                if m["type"] == "snapshot" and not m["snapshot"]["driver"]["running"]:
+                    if m["snapshot"]["tick"] == world.clock.tick:
+                        break
+        api_log = client.get("/api/log", params={"limit": 5000}).json()
+    return {
+        "hello": hello,
+        "messages": messages,
+        "answers": answers,
+        "api_log": api_log,
+        "truths": truths,
+    }
+
+
+def truths_near(truths: dict[int, list[Any]], tick: int) -> list[tuple[float, float]]:
+    """The truths of the tick a line was logged at and its neighbours (a line's tick is the
+    clock's when it was said, inside the tick or at its end)."""
+    return [t for k in (tick - 1, tick, tick + 1) for t in truths.get(k, [])]
+
+
+def test_the_log_sent_to_the_page_holds_no_marks_true_distance_or_bearing(logged):
+    """Fault 93: the log in every form it is sent to the page (the hello's, each event's message,
+    `/api/log`, an order's answer), every message the socket carries, and the hello's snapshot
+    and marks, hold no mark's true distance or bearing, which with the chart's place of the mark
+    would be her place to metres. The hello's drawing of her hull is left out of the walk: it is
+    her own frame's metres, which can meet a bearing by chance (her profile's 1.13 m did), and
+    holds nothing of the world."""
+    truths = logged["truths"]
+    seen = [k for k, v in truths.items() if v]
+    assert seen and min(seen) == 0, "the lookout has marks in sight from the first look"
+    hello = logged["hello"]
+    lines = [("hello.log", e) for e in hello["log"]] + [("api_log", e) for e in logged["api_log"]]
+    lines += [("order", e) for e in logged["answers"]]
+    sighted = [e for _, e in lines if str(e.get("kind", "")).startswith("lookout.")]
+    assert len(sighted) >= 6, "the lookout's lines are sent"
+    found = []
+    for where, e in lines:
+        found += told_truths(e, truths_near(truths, int(e["tick"])), f"{where}[{e['tick']}]")
+    for tick, m in logged["messages"]:
+        at = int(m["event"]["tick"]) if m.get("type") == "event" else tick
+        found += told_truths(m, truths_near(truths, at), f"message[{m.get('type')}]")
+    assert {"snapshot", "marks", "log", "ship"} <= set(hello)
+    rest = {k: v for k, v in hello.items() if k not in ("log", "ship")}
+    found += told_truths(rest, truths_near(truths, int(hello["snapshot"]["tick"])), "hello")
+    assert found == []
+
+
+def test_a_marks_line_as_sent_says_what_its_words_say(logged):
+    """A mark's line as the page is sent it carries what the lookout judged and said: its
+    words, its bearing relative to her head, the eye's estimate; never the truth's distance
+    or its bearing to a tenth of a degree (the readings' rule, package 37j)."""
+    sent = logged["hello"]["log"] + logged["api_log"]
+    sent += [m["event"] for _, m in logged["messages"] if m.get("type") == "event"]
+    marks = [
+        e
+        for e in sent
+        if e["kind"] in ("lookout.sighting", "lookout.closing")
+        and e["data"].get("seen_as") not in (None, "sail")
+    ]
+    assert len(marks) >= 6
+    for e in marks:
+        assert "distance_m" not in e["data"] and "bearing_deg" not in e["data"], e
+        assert e["data"]["relative"] and e["data"]["estimate"], e
+
+
 def test_the_sphere_serves_her_account_and_sights_and_never_her_place(sphere):
     got = sphere["got"]
     lat, lon = sphere["lat"], sphere["lon"]
@@ -353,3 +513,57 @@ def test_the_webgl_view_reads_neither_ship_x_nor_ship_y():
         assert found == [], name
     gl = _code(CLIENT / "shipgl.js")
     assert re.findall(r"\b(snapshot|reckoning|lat_deg|lon_deg)\b", gl) == []
+
+
+WEIGHTS = "made-up-model-Q4, for the payload's station"
+
+
+def test_a_seated_stations_lines_hold_no_marks_true_distance_or_bearing(tmp_path):
+    """Fault 93 for a seated model: a captain's station through the agent API's desk
+    (`remote.Desk`, the routes' half) off Falmouth, the clock ticked a tick at a time by the
+    driver's door for five minutes; its turns from the first (its brief, each sample's lines)
+    and the log read by its own tool (`read_log`) hold no mark's true distance or bearing.
+    A station's line is its words alone (`tools.log_line`: the tick, the stamp, the severity,
+    the kind and the text; the data never), so this held before the step as after it: the
+    answer to the lead's question, whether a station's lines carried the truth (nudge 226)."""
+    from freesail.agents import consent
+    from freesail.agents.tools import READ_LOG_MAX
+
+    world = scenario_world("lesson-falmouth")
+    driver = Driver(world)
+    driver.hold()
+    records = tmp_path / "consent"
+    consent.Record(
+        WEIGHTS,
+        "a test runtime",
+        "2026-12-11",
+        consent.YES,
+        answer="Yes.",
+        drill=consent.DRILL_PASSED,
+    ).write(records)
+    create_app(driver, consent_records=records, saves_dir=tmp_path / "s")
+    desk = driver.desk
+    seat = desk.station("captain", {"model_name": WEIGHTS, "door": "api"})
+    assert seat["phase"] == "station", seat
+    truths: dict[int, list[tuple[float, float]]] = {world.clock.tick: marks_in_sight(world)}
+    for _ in range(LOG_TICKS):
+        driver.tick(1)
+        truths[world.clock.tick] = marks_in_sight(world)
+    assert [k for k, v in truths.items() if v], "the lookout has marks in sight"
+    call = {"name": "read_log", "args": {"since_tick": 0, "count": READ_LOG_MAX}}
+    answer = desk.reply("captain", {"text": "The log.", "calls": [call], "key": seat["key"]})
+    turns = desk.turns("captain", 0, 0.0, key=seat["key"])
+    read = [
+        r["result"]
+        for t in answer["turns"]
+        if t["role"] == "data"
+        for r in t["content"].get("tool_results", [])
+        if r["name"] == "read_log"
+    ]
+    assert read and "lines" in read[0], answer
+    sighted = [ln for ln in read[0]["lines"] if str(ln["kind"]).startswith("lookout.")]
+    assert len(sighted) >= 6, "the lookout's lines are read"
+    assert all(set(ln) <= {"tick", "stamp", "severity", "kind", "text", "by"} for ln in sighted)
+    found = told_by_tick(answer, truths, "answer", world.clock.tick)
+    found += told_by_tick(turns, truths, "turns", world.clock.tick)
+    assert found == []

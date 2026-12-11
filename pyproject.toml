@@ -13,15 +13,15 @@ dependencies = [
 
 [project.optional-dependencies]
 # The tests exercise both doors of the harness, so `dev` brings `agents` with it.
-# The pictures' test (tests/test_pictures.py, package 45) drives the pre-installed Chromium through
-# Playwright and decodes the PNGs with Pillow; it skips cleanly where either is missing. Never
-# `playwright install` on the build machine: the browser is at PLAYWRIGHT_BROWSERS_PATH.
+# The pictures' test (tests/test_pictures.py, package 45) decodes the PNGs with Pillow and skips
+# cleanly where it is missing; Playwright comes with `agents`. Never `playwright install` on the
+# build machine: the browser is at PLAYWRIGHT_BROWSERS_PATH.
 # pytest-timeout: the cloud's test jobs end a test that runs past an hour (`--timeout`; package
 # 128, step 2), where a test that waits for ever held its worker to the job's six hours.
 # pytest-xdist 3.8 is the first with `--no-loadscope-reorder`, which tests/conftest.py turns on
 # so that each worker runs its dearest tests first (package 128, step 2); an older one runs
 # every test still, by its own order.
-dev = ["pytest>=8.0", "pytest-xdist>=3.8", "pytest-timeout>=2.3", "ruff==0.15.8", "freesail[agents]", "playwright>=1.49", "pillow>=10"]
+dev = ["pytest>=8.0", "pytest-xdist>=3.8", "pytest-timeout>=2.3", "ruff==0.15.8", "freesail[agents]", "pillow>=10"]
 # opentelemetry-api is fastapi's own dependency, capped here on 2026-12-04: its 1.46.0, released
 # that day, makes the arguments of `get_logger` after the name keyword-only, and fastapi 0.165.1,
 # then the latest, passes them by position in its telemetry middleware, so every request to the
@@ -35,8 +35,10 @@ server = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "opentelemetry-api<1.46"]
 # tools/context_budget.py (package 28d); the Anthropic SDK for the API door (package 42;
 # its 1.x, streaming with the final message taken whole, and the thinking-binding
 # controls) and keyring, through which the door reads its key from the platform's
-# credential store.
-agents = ["mcp>=2.2,<3", "httpx>=0.27", "gguf>=0.16", "anthropic>=1.13,<2", "keyring>=25"]
+# credential store. Playwright drives the browser in which the server's painter draws a
+# station's chart and ship's view (package 135, step 2; freesail/ui/painter.py): Playwright's
+# own Chromium where it is installed, else the machine's Chrome or Edge.
+agents = ["mcp>=2.2,<3", "httpx>=0.27", "gguf>=0.16", "anthropic>=1.13,<2", "keyring>=25", "playwright>=1.49"]
 
 [build-system]
 requires = ["setuptools>=68"]

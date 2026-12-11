@@ -24,20 +24,14 @@
  * nothing but the keys never typed in an order: Escape, [, ] and \. The chart's letters
  * (r, l, o, n, m) were keys on the whole page outside the boxes, and went.
  *
- * Package 42, the pictures: a model's `chart` or `ship_view` tool asks the open page, on
- * the socket ({type: "picture", id, view, facing, span, max_px}), for the chart or the
- * ship from the facing asked; the page draws it with its own drawing, scales it to max_px
- * on its longer side and posts it as a PNG to /api/picture/{id}, or says why it could not.
- *
- * Package 45: each picture is drawn on an offscreen canvas of a fixed size that owes
- * nothing to the page's layout or the pane shown (the chart CHART_PX, 1200 by 900, centred
- * on the account at the span asked or the page's view; the ship's view SHIP_PX, 960 by
- * 720, on its own sky), since the page's own canvas was the picture before and the ship's
- * view came out blank: the offscreen <svg> carried the style that hid it (position:
- * absolute; left: -10000px) into the serialised picture, which the SVG image honoured,
- * and the stylesheet's colours were keyed on the page's #ship-view, which the copy had
- * not, so every fill computed to black. The copy now has the class the stylesheet keys on
- * (.ship-view) and is hidden by a holder round it, never by its own style.
+ * Package 42, the pictures, and package 135, step 2: a model's `chart` or `ship_view` tool
+ * asked this page, on the socket, for the chart or the ship, and the page painted the hull it
+ * followed, with its zoom and its pencil, whichever ship the station was aboard. The server's
+ * own painter draws each station's pictures now, from her own ship (`painter.html`,
+ * `painter.js`; `freesail/ui/painter.py`), and the socket carries no request for one. The
+ * drawings moved to `painter.js`; `picture()` below is this page's own measure, drawn by
+ * them (package 45: on offscreen canvases of a fixed size, the chart 1200 by 900 and the
+ * ship's view 960 by 720).
  */
 (function (root) {
   "use strict";
@@ -436,8 +430,6 @@
         onSnapshot(data.snapshot);
       } else if (data.type === "marks") {
         seaMap.setMarks(data.marks);
-      } else if (data.type === "picture") {
-        paintFor(data);
       } else if (data.type === "restart") {
         // a new game taken up from the harbour (package 59): the page reads it from its start
         location.reload();
@@ -445,138 +437,24 @@
     };
   }
 
-  // -- the pictures (package 42; package 45 the fixed canvases and the spans) -----------
+  // -- the page's own pictures, for a measure (package 45; package 135, step 2) ----------
 
-  var CHART_PX = [1200, 900];
-  var SHIP_PX = [960, 720];
-  // the styles written into the ship's picture, which an image does not read from the page
-  var STYLED = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "vector-effect", "opacity", "font-size", "font-family", "display", "visibility"];
-  var lastPaint = { view: "", ms: 0, span: "" }; // the last picture's drawing time, for a measure
-
-  /** A canvas no larger than `maxPx` on its longer side, drawn from `source`. */
-  function fitted(source, maxPx) {
-    var w = source.width, h = source.height;
-    var k = Math.min(1, (maxPx || 1568) / Math.max(w, h, 1));
-    if (k >= 1) return source;
-    var c = document.createElement("canvas");
-    c.width = Math.max(1, Math.round(w * k));
-    c.height = Math.max(1, Math.round(h * k));
-    c.getContext("2d").drawImage(source, 0, 0, c.width, c.height);
-    return c;
-  }
-
-  /** The chart as a picture: an offscreen canvas of CHART_PX, the chart drawn on it by
-   *  the map's own renderer, centred on the account at the span asked (harbour, coast,
-   *  passage, whole) or at the page's view when none is said (package 45). */
-  function chartPicture(req) {
-    if (!state.snapshot) return Promise.reject(new Error("the chart has no snapshot yet"));
-    var c = document.createElement("canvas");
-    c.width = CHART_PX[0];
-    c.height = CHART_PX[1];
-    var t0 = root.performance ? root.performance.now() : 0;
-    var span = seaMap.paint(state.snapshot, c, req.span || "");
-    lastPaint = { view: "chart", ms: (root.performance ? root.performance.now() : 0) - t0, span: span };
-    return Promise.resolve(c);
-  }
-
-  /** The ship's view as a picture: the viewer's drawing again at the facing asked, in an
-   *  offscreen <svg> of SHIP_PX with the stylesheet's class, its computed styles written
-   *  into it, serialised and drawn through an Image onto a canvas filled first with the
-   *  view's own sky (package 45: see the head of this file for what was blank before). */
-  function shipPicture(req) {
-    if (!state.ship || !state.snapshot) return Promise.reject(new Error("the viewer has no ship drawn yet"));
-    var snap = state.snapshot;
-    var facing = req.facing === null || req.facing === undefined ? P.leewardFacing(snap.ship.tack) : U.rad(req.facing);
-    var w = SHIP_PX[0], h = SHIP_PX[1];
-    var t0 = root.performance ? root.performance.now() : 0;
-    // the holder hides the copy; the copy's own style carries nothing but the viewer's
-    var holder = document.createElement("div");
-    holder.style.position = "absolute";
-    holder.style.left = "-10000px";
-    holder.style.top = "0";
-    holder.style.width = w + "px";
-    holder.style.height = h + "px";
-    var off = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    off.setAttribute("class", "ship-view");
-    off.setAttribute("width", w);
-    off.setAttribute("height", h);
-    holder.appendChild(off);
-    document.body.appendChild(holder);
-    var sky;
-    try {
-      var scene = P.project(P.buildSkeleton(state.ship, snap), facing, snap.ship.heel);
-      root.ShipView.render(off, scene, {
-        name: state.ship.name,
-        facingWords: req.facing_words || facingWords(facing),
-        heelWords: U.formatSigned(snap.ship.heel, "to starboard", "to larboard"),
-      });
-      sky = getComputedStyle(off).backgroundColor;
-      // the page's styles written into the picture, which an image does not read
-      Array.prototype.forEach.call(off.querySelectorAll("*"), function (node) {
-        var cs = getComputedStyle(node);
-        var said = STYLED.map(function (k) { return k + ":" + cs.getPropertyValue(k); }).join(";");
-        node.setAttribute("style", said);
-      });
-      var text = new XMLSerializer().serializeToString(off);
-    } finally {
-      document.body.removeChild(holder);
-    }
-    return new Promise(function (ok, no) {
-      var img = new Image();
-      img.onload = function () {
-        var c = document.createElement("canvas");
-        c.width = w;
-        c.height = h;
-        var ctx = c.getContext("2d");
-        ctx.fillStyle = sky && sky !== "rgba(0, 0, 0, 0)" ? sky : "#dfe7ea";
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(img, 0, 0, w, h);
-        lastPaint = { view: "ship", ms: (root.performance ? root.performance.now() : 0) - t0, span: "" };
-        ok(c);
-      };
-      img.onerror = function () { no(new Error("the ship's view did not draw")); };
-      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(text);
-    });
-  }
-
-  /** A picture drawn on request, for a measure or a test: `picture('chart', 'whole')` or
-   *  `picture('ship', 90)`; resolves to {width, height, ms, span, png} (a data URL). */
+  /** A picture drawn on request by the painter's functions (`painter.js`), for a measure
+   *  or a test: `picture('chart', 'whole')` (no span: the page's own view) or
+   *  `picture('ship', 90)` (degrees from the bow; none: abeam to leeward); resolves to
+   *  {width, height, ms, span, png} (a data URL). No station is served this page's. */
   function picture(view, arg) {
-    var made = view === "chart" ? chartPicture({ span: arg || "" }) : shipPicture({ facing: arg });
-    return made.then(function (c) {
-      return { width: c.width, height: c.height, ms: lastPaint.ms, span: lastPaint.span, png: c.toDataURL("image/png") };
-    });
-  }
-
-  function paintFor(req) {
+    var Pt = root.FreeSailPainter;
     var made;
     try {
-      made = req.view === "chart" ? chartPicture(req) : shipPicture(req);
+      made = view === "chart" ? Promise.resolve(Pt.chartPicture(seaMap, state.snapshot, arg || "")) : Pt.shipPicture(state.ship, state.snapshot, arg);
     } catch (e) {
       made = Promise.reject(e);
     }
-    made
-      .then(function (canvas) {
-        var c = fitted(canvas, req.max_px);
-        return new Promise(function (ok, no) {
-          c.toBlob(function (blob) {
-            if (blob) ok({ blob: blob, w: c.width, h: c.height });
-            else no(new Error("the canvas gave no picture"));
-          }, "image/png");
-        });
-      })
-      .then(function (p) {
-        if (req.max_bytes && p.blob.size > req.max_bytes) throw new Error("the picture is larger than the bound");
-        return fetch("/api/picture/" + req.id + "?width=" + p.w + "&height=" + p.h, {
-          method: "POST",
-          headers: { "Content-Type": "image/png" },
-          body: p.blob,
-        });
-      })
-      .catch(function (e) {
-        var why = encodeURIComponent(String((e && e.message) || e));
-        fetch("/api/picture/" + req.id + "?failed=" + why, { method: "POST" });
-      });
+    return made.then(function (got) {
+      var c = got.canvas;
+      return { width: c.width, height: c.height, ms: got.ms, span: got.span, png: c.toDataURL("image/png") };
+    });
   }
 
   function post(path, body) {

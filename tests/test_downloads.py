@@ -224,11 +224,15 @@ def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records
 # pyproject.toml's base, server and agents extras, and nothing more, held by the count of
 # its names and the sha256 of them sorted, one a line. A change of a lock's set is a
 # declared change of this truth (the failure lists the names the lock now holds), never
-# one that passes unseen.
+# one that passes unseen. Package 135, step 2, declared: playwright joined the agents extra
+# (the server's painter drives a browser with it) and the locks were resolved again with
+# the same --exclude-newer 2026-11-13; greenlet==3.5.6 and playwright==1.65.1 joined each
+# lock and nothing else moved. Before: Windows (62, 1bc53ea5...b620), each Mac (60,
+# c367ec6d...c851).
 LOCKED_NAMES = {
-    "windows": (62, "1bc53ea529ef83b2d6451031de16e6ea08ae2243fdc6232823db5d224674b620"),
-    "arm64": (60, "c367ec6d961bc85be8f2a128aeac5fe13f73c15441ba8a8fb66e00bbe228c851"),
-    "x86_64": (60, "c367ec6d961bc85be8f2a128aeac5fe13f73c15441ba8a8fb66e00bbe228c851"),
+    "windows": (64, "2052bc1de4c61e3bcba7a1bb53a5715f1098639e5624b351f93ceb602fb39270"),
+    "arm64": (62, "081833f8d6a480f8e4e6c59dbcec932a77fbed44dd90e8d3048770a4bb978b92"),
+    "x86_64": (62, "081833f8d6a480f8e4e6c59dbcec932a77fbed44dd90e8d3048770a4bb978b92"),
 }
 
 
@@ -274,7 +278,7 @@ def test_truth_7_802_the_libraries_are_the_games_own_pinned_with_their_hashes():
     """Truth 7-802: each platform's lock file is nothing but requirements each pinned
     `name==version` with its sha256 hashes (no URL, no range, no option line, which pip
     would take under --require-hashes all the same); its names are exactly those resolved
-    for it (62 for Windows, 60 for each Mac: no library more, none less); and they hold every
+    for it (64 for Windows, 62 for each Mac: no library more, none less); and they hold every
     one pyproject.toml names in its base and its server and agents extras, and none that
     only its `dev` extra names. The refusal is proven on the lines it must refuse."""
     import tomllib
@@ -288,9 +292,9 @@ def test_truth_7_802_the_libraries_are_the_games_own_pinned_with_their_hashes():
     dev_only = names(project["optional-dependencies"]["dev"]) - wanted - {"freesail"}
     assert wanted >= names(project["dependencies"])
     assert {k: v[0] for k, v in LOCKED_NAMES.items()} == {
-        "windows": 62,
-        "arm64": 60,
-        "x86_64": 60,
+        "windows": 64,
+        "arm64": 62,
+        "x86_64": 62,
     }
     for which, name in bundle.LOCK_FILES.items():
         text = (bundle.LOCKS / name).read_text(encoding="utf-8")

@@ -282,6 +282,24 @@ def lead_words(words: str) -> str:
     return words
 
 
+def as_sent(kind: str, data: dict[str, Any]) -> dict[str, Any]:
+    """A log line's data as any client is sent it (fault 93; the lead's nudge 189): a lookout's
+    line holds what its words say, as the lookout judged it, and no more. A sighting's line, a
+    mark's or a sail's, keeps in the game's log the truth's distance to the metre, and a mark's
+    its true bearing to a tenth of a degree (`Lookout._line_data`, `Lookout._closing`), which
+    with the chart's place of the mark is her place to metres. Sent, the line has neither: the
+    lookout's bearing is the point in its words, its relative bearing (`relative`) and the eye's
+    distance (`estimate`, `estimate_m`). A sail's true bearing stays, as the readings keep it
+    (package 37j): she is no mark. The record keeps the truth for the director and a
+    developer's tools, so no log's digest moves. Any other line is sent as it is."""
+    if not kind.startswith("lookout.") or "seen_as" not in data:
+        return data
+    sent = {k: v for k, v in data.items() if k != "distance_m"}
+    if data["seen_as"] != "sail":
+        sent.pop("bearing_deg", None)
+    return sent
+
+
 # The cask for a mark (practice and resupply) beside a sail in `what is in sight`: off a
 # coast the land and the chart's marks filled its eight places and the cask a cable off was
 # cut off from the words (the review's finding, off the Lizard in the owner's practice
@@ -634,7 +652,8 @@ class Lookout:
     def _line_data(s: Sighting, heading_rad: float) -> dict[str, Any]:
         """A sighting's data for the log's line: as the reading's, with a mark's true
         distance and bearing kept for the record (the log is the author's and the
-        tests'; a sail's distance is not in it, as before)."""
+        tests'; a sail's distance is not in it, as before). No client is sent them:
+        `as_sent` takes them out at the door (fault 93)."""
         d = s.to_dict()
         if s.seen_as == "sail":
             d.pop("distance_m", None)

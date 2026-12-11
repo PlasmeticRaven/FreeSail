@@ -1282,42 +1282,48 @@ def test_a_call_whose_key_is_refused_stops_the_bridge_and_it_does_not_take_the_s
 # ---------------------------------------------------------------------------
 
 
-def test_the_chart_and_the_ships_view_come_as_images_drawn_by_the_open_page(tmp_path):
+def test_the_chart_and_the_ships_view_come_as_images_drawn_by_the_servers_painter(tmp_path):
     """A tool's result may hold an image, and Claude Desktop and Claude Code read it: the
-    chart and the ship's view are drawn by the game's open page on the tool's request and
-    come back as an image after their words; the transcript keeps a note that each was
-    shown, with its size and the angle asked, and never the picture. With no page open the
-    tool says so and gives the readings the picture would have shown."""
+    chart and the ship's view are drawn on the tool's request and come back as an image after
+    their words; the transcript keeps a note that each was shown, with its size and the angle
+    asked, and never the picture. Where none can be drawn the tool says so and gives the
+    readings the picture would have shown.
+
+    Package 135, step 2: drawn by the server's own painter, from the station's own ship (the
+    request it hands its browser, a stand-in here, holds her id and her snapshot), where the
+    game's open page drew them before; "no browser" is the painter's, where it was "no page
+    open". The picture is given to the station that asked it, with its seating's key."""
     import base64
 
-    from messages_api import png
+    from messages_api import Canvas, png
+
+    from freesail.agents import pictures
+
+    class NoBrowser:
+        """The painter's browser where none can be started."""
+
+        def wants_chart(self, key: str) -> bool:
+            return False
+
+        def draw(self, request: dict[str, Any], wait_s: float) -> str:
+            return "No browser could be started to draw it (tried none, in this test)"
+
+        def close(self) -> None:
+            pass
 
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
-    asked: list[dict[str, Any]] = []
-
-    def page(message: dict[str, Any]) -> None:
-        if message.get("type") != "picture":
-            return
-        asked.append(dict(message))
-        pid = message["id"]
-
-        def post() -> None:
-            g.http.post(
-                f"/api/picture/{pid}?width=6&height=5",
-                content=png(6, 5),
-                headers={"content-type": "image/png"},
-            )
-
-        threading.Thread(target=post, daemon=True).start()
-
+    painter = pictures.painter_of(g.world)
+    painter.canvas = NoBrowser()
+    canvas = Canvas(6, 5)
+    asked = canvas.asked
     b = g.bridge()
 
     async def script(c):
         names = [t.name for t in (await c.list_tools()).tools]
         await c.call_tool("readings", {})  # the brief comes first
         none = await c.call_tool("chart", {})
-        g.driver.add_listener(page)
+        painter.canvas = canvas
         chart = await c.call_tool("chart", {})
         ship = await c.call_tool("ship_view", {"facing": "90"})
         wrong = await c.call_tool("ship_view", {"facing": "the moon"})
@@ -1325,7 +1331,7 @@ def test_the_chart_and_the_ships_view_come_as_images_drawn_by_the_open_page(tmp_
 
     names, none, chart, ship, wrong = session(b, script)
     assert {"chart", "ship_view"} <= set(names)
-    assert "No browser page is open on this game" in text(none)
+    assert "No browser could be started to draw it" in text(none)
     assert '"reckoning"' in text(none) and not [c for c in none.content if c.type == "image"]
     for result in (chart, ship):
         images = [c for c in result.content if c.type == "image"]
@@ -1334,12 +1340,17 @@ def test_the_chart_and_the_ships_view_come_as_images_drawn_by_the_open_page(tmp_
     assert "The chart by the ship's account" in text(chart) and "6 by 5 pixels" in text(chart)
     assert "seen from the starboard beam" in text(ship)
     assert [a["view"] for a in asked] == ["chart", "ship"] and asked[1]["facing"] == 90.0
+    # each drawn from the station's own ship: her id, her name, her drawing
+    assert {a["hull"] for a in asked} == {g.world.own.id}
+    assert {a["snapshot"]["ship"]["name"] for a in asked} == {g.world.ship.name}
+    assert asked[1]["ship"] and asked[1]["ship"].get("name") == g.world.ship.name
     assert "not a place to stand" in text(wrong)
     notes = [n for e in g.harness.transcript for n in e.get("shown", [])]
     notes += [e for e in g.harness.transcript if e.get("door") == "read"]
     assert notes, g.harness.transcript
     assert "iVBOR" not in json.dumps(g.harness.transcript)  # no picture in the record
     # the picture is held for the doors that fetch it, and asked for with the seating's key
-    pid = [c for c in chart.content if c.type == "image"] and asked[0]["id"]
+    pid = next(n["id"] for n in notes if n.get("view") == "chart")
+    assert painter.get(pid).station == "watcher"
     got = g.http.get(f"/api/agents/watcher/picture/{pid}")
     assert got.status_code == 409  # no key: refused in words

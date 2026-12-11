@@ -1327,13 +1327,21 @@ class Desk:
         """`GET /api/agents/<station>/picture/<id>?key=K`: a picture a tool of the
         station's made (package 42, item 4), as the painter holds it, for the door that
         shows it; wants the seating's key, as every read for a held station does. 404 when
-        it is not held (never made, or dropped for newer ones)."""
+        it is not held (never made, or dropped for newer ones), and when another seat asked
+        it (package 135, step 2: a picture is given only through the station, on the hull,
+        that asked it; one from a painter that keeps no seat is given as before)."""
         from freesail.agents import pictures
 
         with self.lock:
-            self._seat(name, key, ship)
+            seat = self._seat(name, key, ship)
             painter = pictures.painter_of(self.world())
+            hull = getattr(getattr(seat.hull, "own", None), "id", "")
+            h = seat.harness
+            station = h.station.name if h is not None else seat.station
         pic = painter.get(str(picture_id)) if painter is not None else None
+        if pic is not None and (pic.hull or pic.station):
+            if (pic.hull, pic.station) != (str(hull or ""), str(station)):
+                pic = None
         if pic is None:
             raise DeskError(404, f"The game holds no picture '{picture_id}'.")
         return pic

@@ -765,6 +765,33 @@ ABACK_POSES = {
 }
 
 
+def _roots(graph: dict) -> dict[str, str]:
+    """Each spar's stick: the spar at the foot of its run of parents (a topmast's lower mast,
+    a yard's mast's, the jib boom's bowsprit)."""
+    parent = {x["id"]: x.get("parent") for x in graph["spars"]}
+    out = {}
+    for sid in parent:
+        at, seen = sid, set()
+        while parent.get(at) and at not in seen:
+            seen.add(at)
+            at = parent[at]
+        out[sid] = at
+    return out
+
+
+def _stick_of(sail: dict, graph: dict, root: dict[str, str]) -> str | None:
+    """A sail's stick, named from her rig (nudge 215, item 3), never from its id: the stick of
+    the spar it is laced to, bent to or hoisted on (its mast, its yard, its gaff, its halyard's
+    spar, its boom), else of the spar its stay is set up to; None where the rig names none."""
+    roles = sail.get("roles") or {}
+    for role in ("mast", "yard", "gaff", "halyard_spar", "boom"):
+        if roles.get(role) in root:
+            return root[roles[role]]
+    stay = roles.get("stay")
+    of = next((x.get("of") for x in graph["lines"] if x["id"] == stay), None) if stay else None
+    return root.get(of) if of else None
+
+
 def _through(a, d, length, tri):
     """Where the segment from `a` along the unit `d` for `length` meets the triangle, or None."""
     p, q, r = tri
@@ -835,9 +862,12 @@ def test_a_sail_aback_is_held_by_her_masts(gl_harness, pose):
         runs[stick, m["cls"]] += float(np.linalg.norm(b - a))
         masts.append((stick, m["cls"], m["id"], a, b))
     faults, rests = [], {}
+    root = _roots(d["graph"])
+    specs = {x["id"]: x for x in d["graph"]["sails"]}
     for s in got["sails"]:
         tris, edges, inner = _cloth(s["verts"])
-        own = s["id"].split(".")[0]
+        own = _stick_of(specs[s["id"]], d["graph"], root)
+        assert own is not None, f"{pose}: {s['id']} has no stick in her rig"
         nearest = math.inf
         for stick, cls, mid, a, b in masts:
             length = float(np.linalg.norm(b - a))
@@ -848,7 +878,7 @@ def test_a_sail_aback_is_held_by_her_masts(gl_harness, pose):
                 hit = _through(a, way, length, t)
                 if hit is not None and _to_edge(hit, edges) > r + THROUGH_GIVE_M:
                     faults.append((s["id"], mid, "through", round(_to_edge(hit, edges), 3)))
-            if stick != own or cls not in STANDING:
+            if root.get(mid, mid) != own or cls not in STANDING:
                 continue
             for p in inner:
                 along = float((p - a) @ way)
@@ -862,4 +892,195 @@ def test_a_sail_aback_is_held_by_her_masts(gl_harness, pose):
             faults.append((s["id"], own, "clear of it", round(nearest, 3)))
     print(f"\n{pose}: the cloth's nearest to its mast's round (m): {rests}")
     assert not faults, f"{pose}: {faults}"
+    assert not gl_harness.errors
+
+
+# ---------------------------------------------------------------------------
+# Every ship file's sails held by her masts (nudge 215, items 2 to 4)
+# ---------------------------------------------------------------------------
+
+SHIP_FILES = sorted(p.name for p in (CLIENT.parent / "data" / "ships").glob("*.yaml"))
+# her sails in six states: every sail bent and set but a storm sail and a sail set in another's
+# place, its sheet trimmed for the wind as the game wants it, a lateen or a lug held to
+# starboard (as the game keeps it until it is shifted: its good hand on one tack, its bad on
+# the other), her yards as rigged; full and by and large on each tack, and full and by with
+# every sail forced aback. (the apparent wind's angle in degrees, her tack, every sail aback)
+HELD_STATES = {
+    "full and by, starboard": (60.0, "starboard", False),
+    "full and by, larboard": (-60.0, "larboard", False),
+    "large, starboard": (150.0, "starboard", False),
+    "large, larboard": (-150.0, "larboard", False),
+    "forced aback, starboard": (60.0, "starboard", True),
+    "forced aback, larboard": (-60.0, "larboard", True),
+}
+
+LAID = """(d) => {
+  const P = window.Projection, G = window.ShipGL;
+  const sk = P.buildSkeleton(d.graph, d.snap);
+  const mesh = G.meshOf(sk, {noLines: true}), F = 18, tris = {};
+  [mesh.hull, mesh.rest].forEach(part => {
+    const a = part.fill.a;
+    for (let k = 0; k + F <= part.fill.n; k += F) {
+      (tris[a[k + 13]] = tris[a[k + 13]] || []).push([a[k], a[k + 1], a[k + 2]]);
+    }
+  });
+  const sails = [], masts = [], seen = {};
+  sk.figures.forEach((f, i) => {
+    if (f.kind === 'sail' && f.path && tris[i + 1] && !seen[f.id]) {
+      seen[f.id] = true;
+      sails.push({id: f.id, cls: f.cls, backed: !!f.backed, verts: tris[i + 1]});
+    }
+    if (f.kind === 'spar' && d.classes.includes(f.cls)) {
+      masts.push({id: f.id, cls: f.cls, pts: f.pts});
+    }
+  });
+  return {sails, masts};
+}"""
+
+
+def _all_sails_set(fname: str, awa: float, tack: str, aback: bool) -> dict:
+    """The ship of `fname` in one of HELD_STATES."""
+    from test_ship_gl_depth import _rig_out, _state
+
+    from freesail.evolutions.trim import TRIM_RANGE, set_sheet_angle, wanted_sheet_angle
+
+    ship = load_ship(CLIENT.parent / "data" / "ships" / fname)
+    for s in ship.sails.values():
+        if s.in_place_of or "storm" in s.id:
+            continue
+        s.bent = True
+        s.state = SailState.SET
+    ship.dyn.apparent_wind_angle = math.radians(awa)
+    for s in ship.sails.values():
+        if s.state != SailState.SET or s.cls not in TRIM_RANGE or s.cls == "square":
+            continue  # a square sail is trimmed by her yards, a studding sail by its boom
+        if s.cls in ("lateen", "lug"):
+            s.lug_side = "starboard"
+        set_sheet_angle(ship, s, wanted_sheet_angle(s.cls, math.radians(awa)))
+    _rig_out(ship)
+    d = _state(ship, awa, tack)
+    if aback:
+        for s in d["snap"]["sails"]:
+            if s["state"] == "set":
+                s["backed"] = True
+    return d
+
+
+def _hits(a, d, length, tris):
+    """Where the segment from `a` along the unit `d` for `length` meets each of `tris` (n by 3
+    by 3), as `_through` does one."""
+    p, q, r = tris[:, 0], tris[:, 1], tris[:, 2]
+    e1, e2 = q - p, r - p
+    pv = np.cross(d, e2)
+    det = np.einsum("ij,ij->i", e1, pv)
+    ok = np.abs(det) > 1e-12
+    det = np.where(ok, det, 1.0)
+    tv = a - p
+    u = np.einsum("ij,ij->i", tv, pv) / det
+    qv = np.cross(tv, e1)
+    w = (qv @ d) / det
+    t = np.einsum("ij,ij->i", e2, qv) / det
+    on = ok & (u >= 0) & (w >= 0) & (u + w <= 1) & (t >= 0) & (t <= length)
+    return [a + d * tt for tt in t[on]]
+
+
+def _held_faults(d: dict, got: dict) -> tuple[list, dict]:
+    """The faults of every sail laid (as `test_a_sail_aback_is_held_by_her_masts` judges a sail
+    aback): a mast through the cloth farther than its radius from the cloth's edge; the cloth
+    within its own stick's masts' round by more than INSIDE_GIVE_M; a square sail aback on a
+    standing mast not resting on it. Two places are judged as they lie (nudge 215, item 2):
+    beside a luff laced on its mast's axis (the skeleton's: `roles.mast`), cloth within that
+    mast's radius of the cloth's edge is within the round by the luff's place, as a mast's hit
+    there is in the through rule; and at a joint, cloth within a mast's radius of its head where
+    the mast above it is thinner is judged on the mast above, and lies inside the lower one by
+    no more than the step between the two radii and the give. And the cloth's nearest to its own
+    masts, by sail."""
+    graph = d["graph"]
+    root = _roots(graph)
+    parent = {x["id"]: x.get("parent") for x in graph["spars"]}
+    specs = {x["id"]: x for x in graph["sails"]}
+    runs: Counter = Counter()
+    masts = {}
+    for m in got["masts"]:
+        a, b = (np.asarray(p, float) for p in m["pts"])
+        runs[m["id"].split(".")[0], m["cls"]] += float(np.linalg.norm(b - a))
+        masts.setdefault(m["id"], []).append((m["cls"], a, b))
+    radius = {
+        mid: runs[mid.split(".")[0], parts[0][0]] * RADIUS_OF_RUN for mid, parts in masts.items()
+    }
+    above = {}
+    for mid in masts:
+        up = [
+            k for k, v in parent.items() if v == mid and k in masts and masts[k][0][0] in STANDING
+        ]
+        if up:
+            above[mid] = up[0]
+    faults, nearest_of = [], {}
+    for s in got["sails"]:
+        spec = specs[s["id"]]
+        own = _stick_of(spec, graph, root)
+        if own is None:
+            faults.append((s["id"], "", "no stick", 0.0))
+            continue
+        laced = (spec.get("roles") or {}).get("mast")
+        tris, edges, inner = _cloth(s["verts"])
+        inner = np.asarray(inner, float).reshape(-1, 3)
+        nearest = math.inf
+        for mid, parts in masts.items():
+            r = radius[mid]
+            for cls, a, b in parts:
+                length = float(np.linalg.norm(b - a))
+                if length < 1e-6:
+                    continue
+                way = (b - a) / length
+                for hit in _hits(a, way, length, tris):
+                    if _to_edge(hit, edges) > r + THROUGH_GIVE_M:
+                        faults.append((s["id"], mid, "through", round(_to_edge(hit, edges), 3)))
+                if root.get(mid) != own or cls not in MAST_CLASSES or not len(inner):
+                    continue
+                along = (inner - a) @ way
+                for p, t in zip(inner, along, strict=True):
+                    if not 0.0 <= t <= length:
+                        continue
+                    off = float(np.linalg.norm(p - a - way * t)) - r
+                    if off >= -INSIDE_GIVE_M:
+                        nearest = min(nearest, off)
+                        continue
+                    if mid == laced and _to_edge(p, edges) <= r:
+                        continue  # beside its luff, laced on the axis
+                    up = above.get(mid)
+                    if up and length - t <= r and off >= -(r - radius[up]) - INSIDE_GIVE_M:
+                        cls_u, ua, ub = masts[up][0]
+                        uw = (ub - ua) / float(np.linalg.norm(ub - ua))
+                        ut = float((p - ua) @ uw)
+                        u_off = float(np.linalg.norm(p - ua - uw * ut)) - radius[up]
+                        if u_off >= -INSIDE_GIVE_M:
+                            continue  # on the mast above, at the joint's step
+                    nearest = min(nearest, off)
+                    faults.append((s["id"], mid, "inside", round(off, 4)))
+        nearest_of[s["id"]] = round(nearest, 4)
+        standing = root.get(own) and own in masts and masts[own][0][0] in STANDING
+        if s["backed"] and s["cls"] == "square" and standing and not nearest <= RESTS_M:
+            faults.append((s["id"], own, "clear of it", round(nearest, 3)))
+    return faults, nearest_of
+
+
+@pytest.mark.parametrize("fname", SHIP_FILES)
+def test_every_sail_of_every_ship_is_held_by_her_masts(gl_harness, fname):
+    """Every sail of every ship file as the view lays it (`ShipGL.meshOf`), in the six states of
+    HELD_STATES (nudge 215, items 2 to 4): the press is laid on any sail whose belly carries its
+    cloth across a mast, aback or not, so every sail is judged, each by its stick named from her
+    rig (`_stick_of`; a sail whose rig names none fails). The depth checker
+    (tests/test_ship_gl_depth.py) judges a held sail on the view's own patch, so it cannot catch
+    a fault of the press; this test does, over every file."""
+    seen = {}
+    for state, (awa, tack, aback) in HELD_STATES.items():
+        d = _all_sails_set(fname, awa, tack, aback)
+        d["classes"] = list(MAST_CLASSES)
+        got = gl_harness.evaluate(LAID, d)
+        assert got["sails"], (fname, state)
+        faults, nearest = _held_faults(d, got)
+        assert not faults, f"{fname}, {state}: {faults}"
+        seen[state] = len(got["sails"])
+    print(f"\n{fname}: the sails judged by state {seen}")
     assert not gl_harness.errors

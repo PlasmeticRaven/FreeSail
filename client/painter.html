@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FreeSail · the painter</title>
+<!-- The server's painter (package 135, step 2; freesail/ui/painter.py): opened from the game's
+     files by the server's own headless browser, never by a player, and fed each request's
+     data. It draws the chart and the ship's view with the game's own code, and asks the
+     game's server for nothing. -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script src="units.js"></script>
+<script src="projection.js"></script>
+<script src="shipview.js"></script>
+<script src="map.js"></script>
+<script src="painter.js"></script>
+<script>window.FreeSailPainter.start();</script>
+</body>
+</html>

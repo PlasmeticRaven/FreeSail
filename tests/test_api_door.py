@@ -327,7 +327,7 @@ def test_the_door_asks_consent_through_the_game_keeps_watch_and_says_what_it_use
 ):
     fake_store(monkeypatch)
     game = Game(tmp_path)
-    game.page()
+    game.painter()
     replies = [
         {
             "content": [call("answer", text="Yes, I am willing.")],
@@ -381,6 +381,10 @@ def test_the_door_asks_consent_through_the_game_keeps_watch_and_says_what_it_use
     assert base64.standard_b64decode(image["source"]["data"]) == png(4, 3)
     assert "4 by 3 pixels" in shown["content"][1]["text"]
     assert game.asked and game.asked[0]["view"] == "chart"
+    # drawn from the station's own ship (package 135, step 2): her id, her ship, her account
+    asked = game.asked[0]
+    assert asked["hull"] == game.world.own.id
+    assert asked["snapshot"]["ship"]["name"] == game.world.ship.name
     assert game.notes() == ["A quiet start.", "The chart agrees with the reckoning."]
     assert game.lines("agent.note") == []  # the prose is a note, no line of the play (60)
     # the transcript keeps a note that it was shown, never the picture
@@ -685,7 +689,7 @@ def test_the_openrouter_door_sends_the_picture_only_where_its_model_reads_one(
     at its start. A stub door: no provider is called."""
     fake_store(monkeypatch)
     game = Game(tmp_path)
-    game.page()
+    game.painter()
     replies = [_or_call("answer", text="Yes, I am willing.")]
     if reads:
         replies += [_or_call("chart"), {"role": "assistant", "content": "The chart agrees."}]
