@@ -19,7 +19,7 @@ The brief is `docs/dev/briefs/Brief-Package128-Step3.md`. Its one rule: a test m
 2. **Fault 88 stands: on Windows the merchant passage's brig takes the ground.** With the tide's change in she still grounds (2,935 log lines for 3,134, one anchoring for two, the tin never sold). Windows answers `sin` and `cos` differently from the first ticks, and a long day's later hours are that machine's own. Four tests carry a strict expected failure on Windows alone, limited to an assertion's failure: the merchant passage's constants and truths 77, 78 and 79. On Linux they are asserted exactly as before. Where she first decides otherwise is written in `faults-88-89-where-windows-first-decides-otherwise.md`.
 3. **Fault 89 is not reproduced.** Before the tide's change the trade stranger was fired on, on Windows. After it she is not, and her day has the Linux day's 1,347 lines. No mark is on that test.
 4. **Fault 91, carried and not mended:** `freesail/world/regimes.py` calls `numpy.hypot` in two places, the same C function. Truth 7-840 names those two lines as the only ones allowed and fails on a third.
-5. **A door was "ended" with no exit code for a moment.** The harbour said a door had ended as soon as its process exited, and had its exit code only once its reader thread had read the output out. Truth 7b-130 failed on it here (`None == 3`). On the lead's word the game is mended in one line (`Door.running`), with a test of its own.
+5. **A door was "ended" with no exit code for a moment, and then with its code and no last line.** The harbour said a door had ended as soon as its process exited, and had its exit code only once its reader thread had read the output out. Truth 7b-130 failed on it here (`None == 3`). On the lead's word the game is mended in two places: `Door.running` holds until the code is there, and `Door._read` keeps the code after the closing line and never before it (the second reader showed the second half by running). One test holds the reader at each of the two moments; each old form fails it.
 6. **The harbour's refusal named the whole path on Windows** (the brief's exception): one line in `_in_their_words`, with a test of both spellings.
 7. **One pin moved for the tide's change:** the thick-weather trial, 429 log lines to 427, and its digest. Old beside new in the test and in `docs/dev/TuningNotes.md`. No other pin in the whole suite moved.
 
@@ -76,7 +76,7 @@ For each: what the test asserted before and asserts now; the changed copies of t
 ### A split group fails the run; the timing table's word
 
 - A group split over workers sets the run's exit status to failure, the group named. Shown with step 2's mend switched off: "1 split", exit 1.
-- A worker that ends without reporting its groups is counted unknown and said so. Shown in a scratch copy with a test that ends its worker (`os._exit`), run with `-n 2 --max-worker-restart 0`: "0 whole on one worker, 0 split, unknown for 1 worker that went down without a report (gw0)", exit 1. **Seen beside it and not mine to mend:** without `--max-worker-restart 0` the same small run did not end in 300 s here on Linux, xdist waiting on the worker's replacement; step 2 reported that wait on Windows only.
+- A worker that ends without reporting its groups is counted unknown and said so. Shown in a scratch copy with a test that ends its worker (`os._exit`), run with `-n 2 --max-worker-restart 0`: "0 whole on one worker, 0 split, unknown for 1 worker that went down without a report (gw0)", exit 1. **Seen beside it, and mended in the workflows:** under `--dist loadgroup` (the workflows' way and the project's default) a run whose worker dies does not end on Linux either: `python -m pytest -n 2 tests/test_zz_crash.py tests/test_systems.py`, the first file one test that calls `os._exit(3)`, printed "replacing crashed worker gw0" and was still waiting at 300 s; with `--dist load` it ended, and with `--max-worker-restart 0` it ended with the test named as failed. Step 2 gave the Windows jobs that flag; on the lead's word both workflows now give it on both systems.
 - The table's word is printed when `tests/timings.csv` is missing, holds rows for tests no longer collected, or lacks rows for more than 2% of the tests (`UNTIMED_SHARE_SAID`). It is a word, not a failure, and is said only when the whole of `tests/` is collected.
 
 ### Two guards on the conftest's lists
@@ -115,7 +115,7 @@ Refreshed from the six Linux junit files of run 48715255341 by `python tools/tes
 
 ## What was not done, and what is open
 
-- A small run whose worker dies did not end here while xdist replaced the worker (above); the hour's timeout of step 2 was not tried again against it.
+- A run here, outside the workflows, whose worker dies still waits for ever unless given `--max-worker-restart 0` (above). It is not in `pyproject.toml`'s options: that would change every builder's runs, which no line of the brief allows.
 - The fingerprint's gap above.
 - `WINDOWS_OFF_THE_LIZARD = [34419]` is an exact pin of the search's windows: a change to the search's order that is not a fault would move it.
 - Truth 7-284's lookup ratio (15) is a judgement with a threefold margin over the measured 5.2.
@@ -124,4 +124,4 @@ Refreshed from the six Linux junit files of run 48715255341 by `python tools/tes
 
 ## Game code changed
 
-Three places, each by leave: `freesail/world/tide.py` (the modulus, three lines; the owner), `freesail/ui/harbour.py` `Door.running` (the lead) and `_in_their_words` (the brief). No other line under `freesail/`, and nothing under `data/` or `client/`.
+Four places, each by leave: `freesail/world/tide.py` (the modulus, three lines; the owner), `freesail/ui/harbour.py` `Door.running` and the order of two statements in `Door._read` (the lead) and `_in_their_words` (the brief). No other line under `freesail/`, and nothing under `data/` or `client/`.

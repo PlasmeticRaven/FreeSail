@@ -30,6 +30,10 @@ name: whole suite
 # worker under `--dist loadgroup` is given work already done and waits for ever. An hour
 # is about twice the dearest test the cloud has timed (truth 72, 1,862 s of setup and
 # call; package 128's census, line 9 of step 2).
+# `--max-worker-restart 0` on both systems since package 128, step 3: a worker that dies
+# on Linux (a test that ends its process) is replaced the same way and the run waited
+# for ever the same way; with it the worker is not replaced, its test is named as failed,
+# and the other workers end the shard.
 # The Linux runner is pinned to ubuntu-24.04 (the lead, 2026-11-05): the floating image
 # moved to 26.04 between runs 29 and 30 and nine recorded passages moved with it (a
 # last-place difference in the system's libm: docs/dev/TuningNotes.md, "The hail as typed
@@ -103,7 +107,7 @@ jobs:
         run: >-
           python -m pytest -n auto --dist loadgroup --slow -m "not pace" -rfEs
           -p no:cacheprovider --durations=40 --durations-min=20
-          --timeout 3600 ${{ runner.os == 'Windows' && '--timeout-method thread --max-worker-restart 0' || '' }}
+          --timeout 3600 --max-worker-restart 0 ${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}
           --junitxml junit-shard-${{ matrix.shard }}.xml
       - name: No test of the shard skipped for want of a browser
         # the install above is what gives these tests a machine to run on: if it breaks,
@@ -176,4 +180,4 @@ jobs:
       - name: The pace tests, serial
         run: >-
           python -m pytest --slow -m pace -rfEs -p no:cacheprovider
-          --timeout 3600 ${{ runner.os == 'Windows' && '--timeout-method thread --max-worker-restart 0' || '' }}
+          --timeout 3600 --max-worker-restart 0 ${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}
