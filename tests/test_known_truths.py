@@ -2999,7 +2999,10 @@ GATE_5B_HOVE_TO_TICK = 29012  # "Hove to on the larboard tack", her way off firs
 GATE_5B_LANDFALL_TICK = 43800  # package 133 (45180 since 37j; 44820 before it)
 GATE_5B_ROADS_TICK = 57097  # the outer road, the first cast under twenty fathoms (58299 before 133)
 GATE_5B_ANCHORED_TICK = 57436  # the best bower let go (package 133; 58651 at 57)
-GATE_5B_BROUGHT_UP_TICK = 58390  # brought up, the sails furled (package 133; 59603 at 57)
+# package 134, the cable's catenary: she is brought up five seconds sooner, the anchor
+# biting on a cable that lies on the ground (58390 at 133); the furl's word 57664 (57668),
+# two casts at anchor a quarter fathom apart as she lies; the 750 lines and every other tick
+GATE_5B_BROUGHT_UP_TICK = 58385  # brought up, the sails furled (58390 at 133; 59603 at 57)
 # Package 33c (spec M5 open item 15): every tick held, every line but the standing
 # runtime's own the same; the lines moved by the held lines said the first time and then
 # once a watch (the frigate 157 to 18, the schooner 155 to 15, the thick passage 31 to
@@ -3051,7 +3054,9 @@ GATE_5B_LINES = 750
 GATE_5B_DIGEST = (
     # package 133 (27a, above; a passage of other minutes): was ab9ef3aa02c65cbc (the trim's
     # words; 9a1f2802ba7c6533 before, the well, 2026-10-21)
-    "642140ecfe415383"
+    # package 134 (the brought-up tick above, its furl and two casts at anchor): was
+    # 642140ecfe415383
+    "79babec490d36899"
 )
 # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
 # Lizard and its lights at one look, the account a cable and a half out after the
@@ -3101,7 +3106,12 @@ GATE_5B_SCHOONER_PILOT_HAIL_TICK = 55860  # the cutter's hail; taken at it (5580
 GATE_5B_SCHOONER_PILOT_HAIL_AGAIN_TICK = 56460  # her second, to heave to (37h; 56400 before)
 GATE_5B_SCHOONER_PILOT_ABOARD_TICK = 56940  # aboard off the outer road (37h; 56580 before)
 GATE_5B_SCHOONER_ANCHORED_TICK = 57257  # off the town, the best bower let go (57255 before 37p)
-GATE_5B_SCHOONER_BROUGHT_UP_TICK = 58224  # brought up (58213 before package 37p)
+# package 134, the cable's catenary: brought up 58220 (58224), the furl's word 57374 (57378);
+# afloat at anchor in the ebb with the wind across the tide she ranges and is told so at
+# 60840 (one line more: 789), the pilot's cutter lost from sight 58260 (58200), the standing
+# order's refusal at anchor 60655 (60508), the fix a minute of latitude north and two casts
+# a second or nine apart as she lies
+GATE_5B_SCHOONER_BROUGHT_UP_TICK = 58220  # brought up (58224 at 133; 58213 before 37p)
 # The well's order gone from the starter book (2026-10-21), its two held lines, as the three
 # passages above it; missed at the fold-in, re-pinned at package 68 (found on the way: the
 # tree before 68 gives these figures, and the tree before the fold-in, 953caab, the old
@@ -3110,7 +3120,8 @@ GATE_5B_SCHOONER_BROUGHT_UP_TICK = 58224  # brought up (58213 before package 37p
 # the lead's reading at 60af48e, item 6: the night routine fitted down to the studdingsails
 # left out, its two entering lines and its sunset refusal gone (769 at 60af48e)
 GATE_5B_SCHOONER_LINES = (
-    788  # 127: 21 turn-waits, 1 fill-away (766 before); the well (768 at 56, 763 at package 45)
+    # package 134: her ranging told (788 before; above)
+    789  # 127: 21 turn-waits, 1 fill-away (766 before); the well (768 at 56, 763 at package 45)
 )
 # decision 45, the pilot's news: 70018ada5004a81e before; package 37p (d6031efa9808a2b1 before)
 # package 58a, the recurring lines: a trim waiting for hands or the lead's cast said again in
@@ -3132,7 +3143,8 @@ GATE_5B_SCHOONER_LINES = (
 # (be166d89d06a1992 before; TuningNotes, "Package 90, A2")
 GATE_5B_SCHOONER_DIGEST = (
     # package 127, words alone, the states unmoved: was 0fef1c52128ce9b2
-    "636d72442bc90ccf"
+    # package 134 (the brought-up tick and the lines after it, above): was 636d72442bc90ccf
+    "98c2cec76b81c20e"
 )
 # Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
 # the departure on a compass course with her yards square as rigged, the watch braces
