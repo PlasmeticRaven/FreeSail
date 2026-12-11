@@ -1110,3 +1110,8 @@ NUDGE 230 SENT: the credits tab in the harbour (sixth tab `credits` after `setti
 
 == 2026-12-11 21:40 UTC ==
 NUDGE 231 SENT: the polacre of war left on the old tack 2 of 40 at 17 kn (1 of 40 at 25) = road (a), ACCEPTED (within nudge 200's one in ten; 204's "one of forty" was a pin's wording, changed by 226). What she is told in those tacks must be true. OWNER TO BE TOLD (a ruling to overturn). Next nudge 232 = the heave-to's list after K1.
+
+== 2026-12-11 21:49 UTC ==
+NUDGE 232 SENT: HEAVE-TO RULED (55622aea does not pass): rule 1 never "Hove to" outside the band (true line + order that serves; told once if she leaves it); rule 2 plain sail on any point of sailing 8-25 kn both files by working her mizzen lateen's sheet; rule 3 as she weighs = engine's list 2 (replaces nudge 224), war file's leftovers recorded not chased; rule 4 little/no sail not made to work, only told truly; finds (a),(d),(e) in-hash if in its own road else carried; ONE hash renamed. K1's findings = an ADDENDUM (nudge 233) when it reports. Bound: the owner's "good enough" of 4 Dec.
+Ships proposal "Channel merchantmen and packets" (claude/pkg-90 0904d760) noted in CarriedForward section 5 as ON THE SHELF, relayed word, no number, nothing launched; put before the owner when package 90 closes.
+Polacre's two tacks at 17 kn: lines true; closed.
