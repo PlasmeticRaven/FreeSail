@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 23:19 UTC (THE XEBEC'S GATE: the sweeps' verbs known and refused in words, so she does not wait on A7; she joins before A8 if reduce sail and shorten sail serve a ship of whole lateens by taking in her main, then her fore; both the engine's, one hash or two, the polacre not to wait on them; the small lateens' road stays on A8). Nudge number: 180.
+Latest note: 2026-12-11, 15:05 UTC (THE ENGINE's ANCHOR WORDS ARE MERGED, the trunk at 08e530ec; faults 79, 80, 81 mended; step 1b waits on one re-run of a known clock test; no reply needed). Nudge number: 221.
