@@ -44727,23 +44727,6 @@ Her files are the only committed files that towed a boat from the start (A4, `to
 - `EVERY_HULL_TESTS`, the three names above.
 - `test_clearing_for_action_gives_no_time_to_her_boat_towing_astern`: its docstring's reason, B-4's line for B-8's, above. No assertion moves.
 
-## Package 144: a model alone (the regatta grown into trials; the first word, 2026-12-10)
-
-The report is `docs/design/Report-Package144.md`. Python 3.11.18. No physics, no ship file, no captain's book changed.
-
-### Judgements (each beside its constant)
-- `freesail/agents/fake.py` `BOARD_GLASSES` = 4: the drill's scripted captain, told a course is kept full and by, stands two hours on each board before tacking and shaping again (a working board in the Channel; the lead's ruling that the fake keep the drill).
-- `tools/regatta.py` `TRUTH_EVERY_S` = 60 (a truth row a minute; the trials' slowest measure is by the hour, the aback's by the minute); `TRUTH_SAIL_NM` = 10 (the other sail named in a row: beyond a frigate's tops' sight of a hull, judgement).
-- `tools/struggles.py`: `REWORD_WITHIN_S` = 3600 and `REWORD_SHARE` = 1/3 (an order in other words within the hour sharing a third of a refused order's words is the same thing tried again: "belay keeping station" and "cancel keeping station" share half, "trim sails" and "tack ship" none); `FOLLOW_S` = 600 (a failed manoeuvre with no order in ten minutes is left unfollowed); `IRONS_KN` = 0.33 (going astern faster than a third of a knot, not aback, is in irons); `WATCHED_GROUP_S` = 600 (one event per kind and its first three words in ten minutes).
-
-- The second word's (each beside its constant or in its situation's file): `freesail/agents/fake.py` `RESHAPE_GLASSES` = 4 (the course shaped again every two hours: a tide's quarter); the danger-tack on a board only on words of the land, shoal water or a named danger (not her sails lifting); the situations' fakes: `wind_over` 30 and 38 knots for the gale and the lee shore (topgallants in and topsails reefed at a strong breeze's top, close reefed and the mainsail in at a gale's: Falconer 1780, REEF, as the period's practice, from memory); `wait: 10 minutes` in the tideway's harbour; the tideway's anchor by the clock at 06:42 and 17:20 (her run, two miles at four to five knots, measured in the trial runs).
-- The situations' pins in `tests/test_trials_144.py` (`PINS`), each band beside it with the baseline's measure of 2026-12-10 (docs/playtests/regatta/2026-12-10/): new pins, none moved.
-
-### Pins moved, old beside new
-- `tests/test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table`: `(runs / "short-course" / "rules.log").read_text()` → the same through `rules.log.gz` (the tool writes the play log compressed, the form the repository keeps; the lead's ruling that `--table` and the tool agree on one form). The assertion (the file begins with the course's head) is unchanged.
-- `tests/test_regatta.py::test_a_model_is_named_by_its_kind_and_door_never_by_its_name`: every written file read as text → every written file read as text, a `.gz` decompressed first. Same assertion, over the new files too.
-- The courses' fake is the drill's (`keep_the_drill`), `each_glass` given at each glass and not at every sample; package 44's script stays as `script: course` (the Bertheaume and Funchal courses keep it as `fakes: the old script`). Truth 90 holds the 5b course's fake only to have run and finished or have miles to go, and holds.
-
 ## Package 135, step 1: the ship drawn through WebGL2 behind a switch (2026-12-10)
 
 The plan is `docs/design/Plan-Package135-Step1.md` (on the pilot's branch), as the lead's nudges
@@ -45273,3 +45256,17 @@ test. It was shown failing, then the file was put back byte for byte.
   the canvas's new frame back to show it, in this browser with no graphics card. The renderer
   on a blank page, drawing six frames a second apart, gave none, so its cause in the page is
   left open.
+
+## Package 128, step 3, part A: the tide's amplitude by Python's own `hypot`, and the one pin it moved (the owner's leave of 2026-12-10)
+
+No constant is moved. The tide's modulus of a complex number (`abs(z)`, which is the C library's `hypot`) is taken by `math.hypot(z.real, z.imag)` in three places of `freesail/world/tide.py` (`constants_about`, `at` and `_taper`), because glibc 2.39 and 2.43 answer the C function differently in the last place for about one argument in eight, and a long day then parts between two Linux systems (carried fault 74; `docs/dev/census/step3/first-call-that-differs-between-the-linuxes.csv`). Truth 7-840 (`tests/test_one_arithmetic.py`) keeps the game from reaching the C function again; the two `numpy.hypot` lines of `freesail/world/regimes.py` are carried as fault 91 and named there.
+
+### Pins moved, old beside new
+- **The thick-weather trial** (`tests/test_captain_trials.py`), the one pinned day of the whole suite that moves on the reference system (glibc 2.39):
+  - `TRIAL_TRADE_THICK_LINES`: 429 → 427.
+  - its digest: `254ad5d9aa78d1ce` → `4e1d7d2275373371`.
+  - Her states and her anchored tick (12,850) are unmoved. At anchor in the road two changes of her motion are not said (10 for 12: "Pitching into it." at 25,200 s and "Rolling." at 25,620 s). The lines kept do not all stand where they stood, as the step's second reader measured line by line: fourteen lines from 5,585 to 5,746 s fall one or two seconds sooner; a yard reads 36 degrees from square for 35; a sounding reads "fourteen fathoms and a half" on the chart for "fifteen fathoms"; three changes of motion move (21,240 to 21,300, 66,600 to 66,420, 68,160 to 68,100).
+- **Pins now held for each system** (`tests/systems.py`), the Linux figure as it was and the Windows figure measured in the cloud beside it, each exact:
+  - the schooner on an intent alone: in port at 110,340 (Windows 110,400); anchored at 110,305 (110,371); the wait at 109,980 (110,040); brought up at 111,238 (111,302); the prices at 111,300 (111,420); 2,108 lines (2,127).
+  - digests of the station gale, the trade stranger, the thick-weather trial, the intent passage and the octant passage: asserted on Linux as before, and on no other system.
+- No other pin moved: the whole suite but pace, six shards, with the change in.

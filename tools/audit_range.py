@@ -439,7 +439,7 @@ CLASSING: tuple[Row, ...] = (
     ),
     Row(
         "scenario-papers",
-        "scenarios/*.yaml|scenarios/trials/*.yaml|regatta/situations/worlds/*.yaml",
+        "scenarios/*.yaml|scenarios/trials/*.yaml",
         ("papers.almanac", "papers.chart.year"),
         UNREAD,
         "kept in `Scenario.papers`; no code reads either (the almanac's figures are "
@@ -454,11 +454,9 @@ CLASSING: tuple[Row, ...] = (
     ),
     Row(
         "scenario-script",
-        "scenarios/*.yaml|scenarios/trials/*.yaml|director/briefs/*.yaml|"
-        "regatta/situations/*.yaml|regatta/situations/worlds/*.yaml",
+        "scenarios/*.yaml|scenarios/trials/*.yaml|director/briefs/*.yaml",
         (
             "weather.wind.#.at",
-            "wind.#.at",
             "weather.systems.#.track.#.at",
             "weather.#.at",
             "world_orders.#.at",
@@ -467,14 +465,6 @@ CLASSING: tuple[Row, ...] = (
         ),
         SCRIPT,
         "the author's own timed script (the weather's, the world's orders)",
-    ),
-    Row(
-        "situation-judge",
-        "regatta/situations/*.yaml",
-        ("judge.#.by", "judge.#.from", "judge.#.until", "judge.#.after", "ends.#.*.after"),
-        SCRIPT,
-        "the regatta's judge alone (`tools/regatta.py`, package 144): the times a trial's "
-        "measures and ends are judged at; the game never reads them",
     ),
     Row(
         "scenario-nations",

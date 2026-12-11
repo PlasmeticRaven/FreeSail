@@ -458,8 +458,6 @@ class Desk:
         # the regatta's too (package 42b): every station seated here is told it is in a
         # race, whatever session its door asked for (`agent.session_kind_of`)
         self.race = False
-        # ...and a trial's (package 144): told it is a test, what test said plainly
-        self.trial = False
 
     def world(self) -> World:
         """The driver's World now, marked with the game's default saver (package 117): a
@@ -553,9 +551,7 @@ class Desk:
             # captain at its prompt
             station_kind = next((k for k, f in STATION_FACTORIES.items() if f is make), name)
             # and a station below the captain's is told who commands (package 52)
-            session = session_kind_of(
-                asked_kind, station_kind, race=self.race, world=world, trial=self.trial
-            )
+            session = session_kind_of(asked_kind, station_kind, race=self.race, world=world)
             key_name = seat_key(name, ship)
             seat = self.seat_at(name, ship)
             if seat is not None and seat.parent is not None and seat.parent is not parent:

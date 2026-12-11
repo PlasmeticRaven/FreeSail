@@ -299,16 +299,21 @@ class Door:
         for line in self.proc.stdout:
             self._add(line.rstrip("\n"))
         code = self.proc.wait()
-        self.code = code
         why = _exit_words().get(code, "it died")
         self._add(
             f"== The {self.words()} has ended (exit code {code}): "
             f"{'stopped from the harbour' if self.stopped else why}. =="
         )
+        # the code after the closing line, never before it: she is `running` until both
+        # are there, so "ended" is never said with the code and without the last line
+        self.code = code
 
     @property
     def running(self) -> bool:
-        return self.proc.poll() is None
+        # until the reader has read her output out and has her exit code, not only until
+        # the process is gone: "ended" was said a moment before the code and the last line
+        # were there (package 128, step 3; truth 7b-130 saw it on a busy machine)
+        return self.proc.poll() is None or self.code is None
 
     def words(self) -> str:
         door = "API door" if self.kind == "api" else "local runner"
@@ -1865,10 +1870,13 @@ class Harbour:
     @staticmethod
     def _in_their_words(text: str, said: dict[str, str]) -> str:
         """The proof's words with each file named as the player named it, not as it was
-        found (its whole path)."""
+        found (its whole path), however the words spell that path: the ship loader says a
+        path with forward slashes on every platform, where Windows finds it with backward
+        ones (package 128, step 3: "D:/a/.../data/ships/nope.yaml: no such ship file." was
+        said there, the whole path, for "data/ships/nope.yaml: ...")."""
         for path, given in sorted(said.items(), key=lambda kv: -len(kv[0])):
             if path != given:
-                text = text.replace(path, given)
+                text = text.replace(path, given).replace(path.replace("\\", "/"), given)
         return text
 
     def save_scenario(

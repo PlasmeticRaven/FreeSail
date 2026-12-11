@@ -87,6 +87,7 @@ from freesail import units
 from freesail.api.session import make_world
 from freesail.core.events import Severity
 from freesail.core.world import Scenario, World
+from tests.systems import as_pinned, digest_as_pinned
 from tests.test_lee_ports import LOWEST_LEE_PORT, RAZEE_DECKS  # truth 7-190's rows
 
 FRIGATE = "data/ships/frigate-36.yaml"
@@ -2046,8 +2047,12 @@ def script_implies(sf, knots_: float, after: datetime) -> datetime:
     """The first minute after `after` at which the script's base wind exceeds `knots_`."""
     ws = sf.script
     t = after
-    while units.ms_to_knots(ws.at(t)[1]) <= knots_:
+    for _ in range(20_160):
+        if units.ms_to_knots(ws.at(t)[1]) > knots_:
+            break
         t += timedelta(minutes=1)
+    else:
+        raise AssertionError(f"the script's wind never exceeded {knots_} kn in a fortnight")
     return t
 
 
@@ -3691,7 +3696,8 @@ def test_the_schooner_sails_the_passage_with_her_octant_and_the_log_every_two_ho
     # her full" while she was brought to, she ran on into the channel off St Anthony's)
     assert 5.0 < units.m_to_fathoms(riding.depth_m) < 20.0 and riding.scope_fathoms >= 30.0
     assert _miles(world.position, world.navigation.account_now()) < 1.0
-    assert len(log) == GATE_5B_SCHOONER_LINES and log.digest()[:16] == GATE_5B_SCHOONER_DIGEST
+    assert len(log) == GATE_5B_SCHOONER_LINES  # on every system since the tide's patch
+    assert digest_as_pinned(log.digest()[:16], GATE_5B_SCHOONER_DIGEST)  # the reference system's
 
 
 def test_the_schooners_pilot_boards_before_she_runs_in(gate_5b_schooner):
@@ -4487,6 +4493,24 @@ def _by_order(log, name: str):
 # passes the Mingan 1.8 cables to the north and the shore under Petit Minou 1.6 cables
 # off; the pilot of Brest boards later and nearer in, and she anchors in the road of
 # Bertheaume and in the Bay in less water than before.
+# Carried fault 88 (package 128, step 3; the owner's leave of 11 December for this mark on
+# Windows alone): on Windows the merchant passage's brig takes the ground from 101,158 s
+# (101,155 before the tide's change) and never reaches Brest (2,935 lines for 3,134;
+# anchored once, at 100,918; the tin never sold). Her day first parts from the
+# reference's in what is decided at 93,300 s, where the fix by cross bearings takes
+# another third mark. The tests that rest on her passage are
+# exact on the reference system and strict expected failures on Windows: the day the game
+# brings her in there, the mark fails and comes off.
+ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND = pytest.mark.xfail(
+    sys.platform.startswith("win"),
+    strict=True,
+    raises=AssertionError,
+    reason="carried fault 88: on Windows the merchant passage's brig takes the ground from "
+    "101,158 s and never reaches Brest",
+)
+
+
+@ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND
 def test_the_merchant_passage_at_seed_7_has_its_own_constants(gate_5c_merchant):
     """Gate 5c's merchant passage (spec M5 §29): the schooner at Carrick Road, forty tons
     of tin bought at the quay and struck down from the lighter; out on the ebb, the
@@ -4857,6 +4881,16 @@ GATE_6A_INTENT_STATES = [  # (tick, state): the books loaded and unloaded by nam
 ]
 # Tregenza out; Le Floch in (101580 at 56, 101100 at 45c)
 GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
+# Package 128, step 3: the passage on Windows, measured in the cloud with the tide's patch
+# (the step's probe, on Windows Server with Python 3.11; docs/dev/census/step3/): the same
+# day to the pilot's second boarding at 108,480 s, then her coming to the road a minute
+# behind Linux's. The pilot's wait said at 110,040 for 109,980; the bower let go at 110,371
+# for 110,305 (in ten fathoms on both); in port at 110,400 for 110,340; brought up at
+# 111,302 for 111,238; the boat for the prices at 111,420 for 111,300; 2,127 lines for
+# 2,108. Each pinned exactly for its own system (`tests/systems.py`).
+GATE_6A_INTENT_STATES_WINDOWS = [*GATE_6A_INTENT_STATES[:-1], (110400, "in port")]
+GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110371]
+GATE_6A_INTENT_LINES_WINDOWS = 2127
 # package 45c: the pilot of Brest given the conn at 104220 cons her by his track from his
 # station, Bertheaume, leg by leg through the Goulet (two hours, the book's bearings every
 # five minutes the while: two hundred and forty lines more), the berth said at 111120 on the
@@ -4915,6 +4949,7 @@ def _by_rule(log):
     return [e for e in log if str(e.actor).startswith("captain's rule ")]
 
 
+@ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND
 def test_truth_77_the_two_scenarios_sail_under_their_books_with_the_captain_named_and_aside(
     gate_5c_merchant, gate_5c_cruise
 ):
@@ -4969,7 +5004,7 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     assert cap.intent is not None and cap.intent.words == "trade tin from Falmouth to Brest"
     assert cap.active and cap.commands and cap.state == "in port"
     states = [(e.tick, e.data["state"]) for e in log if e.kind == "captain.state"]
-    assert states == GATE_6A_INTENT_STATES
+    assert as_pinned(states, linux=GATE_6A_INTENT_STATES, windows=GATE_6A_INTENT_STATES_WINDOWS)
     bargains = [e for e in log if e.kind == "market.bargain"]
     # package 58b: the tin unsold in the 36 hours, the pilot waiting in the road
     assert [e.tick for e in bargains] == [GATE_6A_INTENT_BOUGHT_TICK]
@@ -4984,7 +5019,11 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     assert aboard == GATE_6A_INTENT_PILOT_ABOARD_TICKS
     assert [e.tick for e in log if e.kind == "port.pilot_left"] == GATE_6A_INTENT_PILOT_LEFT_TICKS
     assert [e.tick for e in log if e.kind == "reckoning.noon"] == GATE_6A_INTENT_NOON_TICKS
-    assert [e.tick for e in log if e.kind == "ship.anchored"] == GATE_6A_INTENT_ANCHORED_TICKS
+    assert as_pinned(
+        [e.tick for e in log if e.kind == "ship.anchored"],
+        linux=GATE_6A_INTENT_ANCHORED_TICKS,
+        windows=GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
+    )
     # package 37p: in 13 fathoms (twelve and a half before)
     # package 45: twelve fathoms where the pilot conned her to (13 at 37p)
     # package 45c: the Bay's road on its twelve fathoms, let go in thirteen and a half
@@ -4994,12 +5033,14 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     # package 58b: in the road of Bertheaume, brought up by the pilot to wait, in ten
     assert "in ten fathoms" in [e for e in log if e.kind == "ship.anchored"][1].text
     waits = [e for e in log if e.kind == "port.pilot_waits"]
-    assert [e.tick for e in waits] == [109980]
+    assert as_pinned([e.tick for e in waits], linux=[109980], windows=[110040])
     assert "wait for the flood to slacken" in waits[0].text
     brought = [e.tick for e in log if e.kind == "ship.brought_up"]
-    assert brought[-1] == GATE_6A_INTENT_BROUGHT_UP_TICK
+    assert as_pinned(brought[-1], linux=GATE_6A_INTENT_BROUGHT_UP_TICK, windows=111302)
     prices = [e for e in _by_rule(log) if "for the prices" in e.text]
-    assert prices and prices[0].tick == GATE_6A_INTENT_BOAT_FOR_PRICES_TICK
+    assert prices and as_pinned(
+        prices[0].tick, linux=GATE_6A_INTENT_BOAT_FOR_PRICES_TICK, windows=111420
+    )
     assert not [e for e in log if e.kind == "ship.aground"]
     # package 68: the best bower let go in the Bay drags from 110962 and holds again,
     # having come home twenty fathoms, before she is brought up (no dragging before 68)
@@ -5009,7 +5050,8 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     # and never journaled
     assert any(e.kind == "order.accepted" for e in _by_rule(log))
     assert {actor for _, actor, _ in world.journal} <= {"captain"}
-    assert len(log) == GATE_6A_INTENT_LINES and log.digest()[:16] == GATE_6A_INTENT_DIGEST
+    assert as_pinned(len(log), linux=GATE_6A_INTENT_LINES, windows=GATE_6A_INTENT_LINES_WINDOWS)
+    assert digest_as_pinned(log.digest()[:16], GATE_6A_INTENT_DIGEST)  # the reference system's
 
 
 def test_the_schooner_on_an_intent_alone_replays_to_the_same_digest(gate_6a_intent):
@@ -5156,6 +5198,7 @@ def _not_the_stations(log):
     ]
 
 
+@ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND
 def test_truth_78_the_fake_captain_commands_the_merchant_passage_by_its_book_and_six_orders(
     gate_6a_fake_captain, gate_5c_merchant
 ):
@@ -5185,6 +5228,7 @@ def test_truth_78_the_fake_captain_commands_the_merchant_passage_by_its_book_and
     assert log.digest()[:16] == GATE_6A_FAKE_CAPTAIN_DIGEST
 
 
+@ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND
 def test_truth_79_a_silent_captains_door_passes_the_deck_to_the_book_and_the_book_brings_her_in(
     gate_6a_fake_captain,
 ):
@@ -6621,13 +6665,25 @@ def _gerrans_world(ship="data/ships/smack.yaml", lat=50.195, lon=-4.945, hour=9)
 def _one_shot_of_the_seine(world):
     """The seine shot, an hour fished, hauled: the player's evolutions through the orders."""
     world.submit("shoot the seine")
-    while world.fishery.out is None:
+    for _ in range(120):
+        if world.fishery.out is not None:
+            break
         world.run(60)
-    while world.fishery.out.fished_s < 3600:
+    else:
+        raise AssertionError("the seine was not shot in two hours")
+    for _ in range(600):
+        if world.fishery.out.fished_s >= 3600:
+            break
         world.run(60)
+    else:
+        raise AssertionError("the seine had not fished an hour in ten")
     world.submit("haul the seine")
-    while world.fishery.out is not None:
+    for _ in range(600):
+        if world.fishery.out is None:
+            break
         world.run(60)
+    else:
+        raise AssertionError("the seine was not hauled in ten hours")
     caught: dict[str, float] = {}
     for lot in world.fishery.catch.lots:
         caught[lot.fish] = caught.get(lot.fish, 0.0) + lot.tons
@@ -6712,8 +6768,12 @@ def test_truth_7b_106_the_business_fisherman_on_the_same_ground_brings_home_the_
         far.vessels.serial,
     )
     far.vessels.add(v)
-    while v.brain.intent.kind == "fish":
+    for _ in range(1440):
+        if v.brain.intent.kind != "fish":
+            break
         far.run(60)
+    else:
+        raise AssertionError("the far smack was still fishing after a day")
     assert v.crew is None and v.fishing is not None
     took: dict[str, float] = {}
     for lot in v.fishing.catch.lots:
@@ -6875,9 +6935,14 @@ def test_truth_7b_108_py_m_freesail_opens_the_harbour_and_shows_a_started_game_a
             assert written["written"]
             d = c.post("/api/harbour/doors", json={"door": "local", "station": "captain"}).json()
             assert d["state"] == "running"
+            # until the harbour has the door's exit code, not only until its process is gone
+            # (package 128, step 3: "ended" is said from the process's exit, the code a
+            # moment later, when the door's output is read out)
             deadline = time.monotonic() + 60
-            while c.get(f"/api/harbour/doors/{d['id']}").json()["state"] == "running":
-                assert time.monotonic() < deadline
+            while (r := c.get(f"/api/harbour/doors/{d['id']}").json())["state"] == "running" or r[
+                "code"
+            ] is None:
+                assert time.monotonic() < deadline, r
                 time.sleep(0.2)
             state = c.get("/api/harbour/state").json()
             assert state["desktop"]["entries"] == ["freesail-captain", "freesail-director"]
@@ -7955,10 +8020,18 @@ def test_truth_7b_130_a_seat_starts_the_api_door_admits_it_under_its_budget_and_
                 except AssertionError:
                     out = c.get(f"/api/harbour/doors/{started['id']}").json()["output"]
                     raise AssertionError("\n".join(out)) from None
+                # Package 128, step 3: the door is waited for until the harbour has its exit
+                # code, not only until its process is gone. The harbour says "ended" from
+                # the moment the process exits (`Door.running` asks the process) and has
+                # the code and the door's last line only when its reader thread has read
+                # the output out (`Door._read`); a look between the two saw "ended" with no
+                # code, and the truth failed `None == 3` once in a busy slow tier (the
+                # census's note, and this step's first whole pass). The code is still 3.
                 ended = _until(
                     lambda: (
                         (r := c.get(f"/api/harbour/doors/{started['id']}").json())["state"]
                         == "ended"
+                        and r["code"] is not None
                         and r
                     ),
                     120,
@@ -10180,8 +10253,12 @@ def test_truth_7_167_in_the_sound_the_kings_cutter_completes_her_magazine_from_t
         "aboard; you eat"
     ), said.text
     w.submit("go on deck")
-    while not [e for e in w.log if e.kind == "ordnance.stowed"]:
+    for _ in range(1440):
+        if [e for e in w.log if e.kind == "ordnance.stowed"]:
+            break
         w.run(60)
+    else:
+        raise AssertionError("the powder was not stowed in a day")
     (stowed,) = [e for e in w.log if e.kind == "ordnance.stowed"]
     assert stowed.tick == alongside.tick + 3600  # five barrels and three shot: the least hour
     assert stowed.text.startswith("Five barrels of powder and 3 round shot of 12 pounds struck")
@@ -10197,10 +10274,14 @@ def test_truth_7_167_in_the_sound_the_kings_cutter_completes_her_magazine_from_t
     assert mag.powder_lb == 500.0 and mag.wanting().empty
     samples = []
     filled = []
-    while not filled:
+    for _ in range(432):  # three days; 135 passes today
+        if filled:
+            break
         w.run(600)
         samples.append((w.clock.ship_time, mag.filled_of(*key)))
         filled = [e for e in w.log if e.kind == "guns.filled"]
+    else:
+        raise AssertionError("the cartridges were not filled in three days")
     night = {n for t, n in samples if t.hour >= 20 or t.hour < 6}
     assert len(night) == 1 and 0 < night.pop() < 330  # none filled by night
     (done,) = filled
@@ -13709,37 +13790,147 @@ def test_truth_7_283_the_recorded_passages_water_reads_the_tide_it_read():
     assert tide.constants_at(diamond) != eleven.constants_at(diamond)
 
 
-def test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge():
+# A cell of the tide once worked, asked for again, against a dictionary's own lookup: the
+# most it may cost (package 128, step 3). Measured on the build machine at 5.1 to 5.2 times
+# the lookup (0.29 microseconds against 0.056: the cell's key worked from the position, and
+# the lookup); held under three times that.
+KEPT_CELL_OVER_A_LOOKUP = 15.0
+
+
+def test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge(monkeypatch):
     """The brief's item 5: the pace of the tide's blend is unchanged within the measure.
     Outside every block the gauges blended are the eleven, the same list (no gauge more to
-    weigh), and the work of a fresh cell is the eleven's and the bounds' test, within a
-    quarter of the eleven's alone (the best of five runs over three hundred fresh cells of
-    the Channel west each); a cell once worked is a lookup, as before."""
-    import time
+    weigh), and the work of a fresh cell is the eleven's and the bounds' test; a cell once
+    worked is a lookup, as before.
 
+    Package 128, step 3 (line 4): the work is counted, not timed. The truth timed three
+    hundred fresh cells of the Channel west on each tide, the best of five runs one tide
+    after the other, and held the world's within a quarter of the eleven's alone; a machine
+    busy through one of the two windows failed it (0.0170 s against 0.0122 s under four
+    workers), and its second half held a lookup under twenty microseconds. What a fresh
+    cell costs is its blends and the distances worked in them (one to each gauge weighed,
+    and one more to each within reach), and those are counted here on both tides over the
+    same cells: one blend a cell, of the eleven, the same list; no taper; distance for
+    distance the eleven's alone; and beside them one test of the blocks' bounds a cell,
+    which works no distance. A gauge more to weigh, a second blend, a taper outside the
+    blocks or a membership that measures to its gauges moves a count. A cell once worked
+    is a lookup: ten thousand askings more work no blend, no distance and no membership."""
     import freesail.world.tide as T
     from freesail.world.geo import Position
 
     tide = T.load_tide()
     eleven = _the_eleven_alone()
     assert tide.gauges_at(Position(49.9, -5.2)) is tide.gauges
+    assert len(tide.gauges) == len(eleven.gauges) == 11 and tide.block_bounds
+    work = {"distances": 0}
+    plain = T.bearing_and_distance
 
-    def fresh(t) -> float:
-        best = math.inf
-        for _ in range(5):
-            t._about_cache = {}
-            t0 = time.perf_counter()
-            for i in range(300):
-                t.constants_about(Position(49.0 + 0.011 * (i % 30), -6.5 + 0.011 * (i // 30)))
-            best = min(best, time.perf_counter() - t0)
-        return best
+    def counted(a, b):
+        work["distances"] += 1
+        return plain(a, b)
 
-    now, then = fresh(tide), fresh(eleven)
-    assert now < 1.25 * then, (now, then)
-    t0 = time.perf_counter()
+    monkeypatch.setattr(T, "bearing_and_distance", counted)
+
+    def watched(t) -> dict[str, list]:
+        """`t` with its blend, its taper and its membership counted: what each was asked."""
+        seen: dict[str, list] = {"blend": [], "taper": [], "blocks": [], "edge": []}
+        for name, method in (
+            ("blend", "_blend"),
+            ("taper", "taper_at"),
+            ("blocks", "blocks_at"),
+            ("edge", "open_edge_nm"),
+        ):
+            inner = getattr(t, method)
+
+            def call(*a, _inner=inner, _seen=seen[name]):
+                before = work["distances"]
+                out = _inner(*a)
+                _seen.append((a, work["distances"] - before))
+                return out
+
+            monkeypatch.setattr(t, method, call)
+        return seen
+
+    def fresh(t, seen) -> dict[str, int]:
+        """Three hundred fresh cells worked: the blends, the tapers, the memberships and
+        the distances worked in all."""
+        t._about_cache = {}
+        for calls in seen.values():
+            calls.clear()
+        before = work["distances"]
+        for i in range(300):
+            t.constants_about(Position(49.0 + 0.011 * (i % 30), -6.5 + 0.011 * (i // 30)))
+        return {
+            "blends": len(seen["blend"]),
+            "tapers": len(seen["taper"]),
+            "memberships": len(seen["blocks"]),
+            "distances": work["distances"] - before,
+        }
+
+    seen_now, seen_then = watched(tide), watched(eleven)
+    now, then = fresh(tide, seen_now), fresh(eleven, seen_then)
+    # the eleven alone: a blend a cell, a distance to each of the eleven and one more to
+    # each within reach, and no block to test for
+    assert then["blends"] == 300 and then["tapers"] == 0
+    assert 300 * 11 <= then["distances"] <= 300 * 22
+    # the world's tide over the same cells: the same blends of the same eleven, the same
+    # list and not a copy, distance for distance, and no taper outside the blocks
+    assert now["blends"] == 300 and now["tapers"] == 0 and not seen_now["edge"]
+    assert all(gauges is tide.gauges for (_, gauges), _ in seen_now["blend"])
+    assert now["distances"] == then["distances"], (now, then)
+    assert [n for _, n in seen_now["blend"]] == [n for _, n in seen_then["blend"]]
+    # and what it adds: one membership a cell, the bounds' test, which works no distance
+    assert now["memberships"] == 300
+    assert all(n == 0 for _, n in seen_now["blocks"])
+    # a cell once worked is a lookup
+    here = Position(49.9, -5.2)
+    first = tide.constants_about(here)
+    for calls in seen_now.values():
+        calls.clear()
+    before = work["distances"]
     for _ in range(10_000):
-        tide.constants_about(Position(49.9, -5.2))
-    assert (time.perf_counter() - t0) / 10_000 < 20e-6  # a lookup
+        assert tide.constants_about(here) is first
+    assert work["distances"] == before
+    assert not seen_now["blend"] and not seen_now["taper"] and not seen_now["blocks"]
+    # And timed, by turns, beside the counts (the brief's first choice for this truth; a
+    # reader's finding: work added by a road the counts do not watch, a sort, a copy, a
+    # search of the cells kept, moved no count). On tides with nothing watched, three
+    # hundred fresh cells of each in alternation for twenty turns, the best turn of each
+    # kept: what slows the machine for a moment slows both or is dropped. The line is the
+    # quarter it was; the blocks' test costs a twentieth to a tenth.
+    import time
+
+    monkeypatch.undo()
+    plain_tide, plain_eleven = T.load_tide(), _the_eleven_alone()
+
+    def a_turn(t) -> float:
+        t._about_cache = {}
+        t0 = time.perf_counter()
+        for i in range(300):
+            t.constants_about(Position(49.0 + 0.011 * (i % 30), -6.5 + 0.011 * (i // 30)))
+        return time.perf_counter() - t0
+
+    best_now = best_then = math.inf
+    for _ in range(20):
+        best_now = min(best_now, a_turn(plain_tide))
+        best_then = min(best_then, a_turn(plain_eleven))
+    assert best_now < 1.25 * best_then, (best_now, best_then)
+    # a cell once worked, asked for again ten thousand times by turns with a dictionary's
+    # own lookup of as many keys: within `KEPT_CELL_OVER_A_LOOKUP` times it (the twenty
+    # microseconds it was held under were the machine's; this is the work's)
+    cells = dict.fromkeys(range(257))
+    plain_tide.constants_about(here)
+    best_kept = best_dict = math.inf
+    for _ in range(20):
+        t0 = time.perf_counter()
+        for _ in range(500):
+            plain_tide.constants_about(here)
+        t1 = time.perf_counter()
+        for k in range(500):
+            cells.get(k % 257)
+        t2 = time.perf_counter()
+        best_kept, best_dict = min(best_kept, t1 - t0), min(best_dict, t2 - t1)
+    assert best_kept < KEPT_CELL_OVER_A_LOOKUP * best_dict, (best_kept, best_dict)
 
 
 # ---------------------------------------------------------------------------
@@ -16493,7 +16684,7 @@ def test_truth_7_440_a_broadside_flashes_at_each_gun_that_fired_and_its_smoke_go
     assert all(x > 0 for x in out["lee"]), out["lee"]
 
 
-def test_truth_7_441_the_frame_holds_every_state_and_the_view_writes_nothing(tmp_path):
+def test_truth_7_441_the_frame_holds_every_state_and_the_view_writes_nothing(tmp_path, monkeypatch):
     """§6 and the viewer's law: on every hull drawn from her profile the bounds are the same with
     every gun secured and every gun run out with its lid hauled up, a hole in her side, the
     flags flying at every place, and the smoke alive (which is not in the frame); the snapshot's
@@ -16546,15 +16737,42 @@ def test_truth_7_441_the_frame_holds_every_state_and_the_view_writes_nothing(tmp
         assert out["smoke"] >= len(fires) or not fires
     w = make_world(SEED, FRIGATE)
     w.run(5)
-    t0 = time.perf_counter()
-    for _ in range(50):
-        queries.snapshot(w)
-    whole = time.perf_counter() - t0
-    t0 = time.perf_counter()
-    for _ in range(50):
-        queries._action_entries(w, w.ship)
-    part = time.perf_counter() - t0
+    # Package 128, step 3 (line 5): the share, by turns. The truth timed fifty snapshots and
+    # then fifty of the new fields' own making, once each, one after the other, so that a
+    # machine busy through the second window alone could fail it. The two are timed in
+    # alternation, five of each a turn for twenty turns, and the best turn of each is kept:
+    # what slows the machine for a moment slows both or is dropped, and the share judged is
+    # the work's (4-5% measured; the line is a quarter, as it was).
+    whole = part = math.inf
+    for _ in range(20):
+        t0 = time.perf_counter()
+        for _ in range(5):
+            queries.snapshot(w)
+        t1 = time.perf_counter()
+        for _ in range(5):
+            queries._action_entries(w, w.ship)
+        t2 = time.perf_counter()
+        whole, part = min(whole, t1 - t0), min(part, t2 - t1)
     assert part < 0.25 * whole, (part, whole)
+    # and counted: a snapshot makes the new fields once, and each of their four makers once
+    made = {"entries": 0, "guns": 0, "flags": 0, "hoists": 0, "dressed": 0}
+    for name, owner, attr in (
+        ("entries", queries, "_action_entries"),
+        ("guns", queries.viewer_guns, "snapshot_guns"),
+        ("flags", queries.viewer_flags, "flags"),
+        ("hoists", queries.viewer_flags, "hoists"),
+        ("dressed", queries.viewer_flags, "dressed"),
+    ):
+        plain = getattr(owner, attr)
+
+        def counted(*a, _plain=plain, _name=name, **kw):
+            made[_name] += 1
+            return _plain(*a, **kw)
+
+        monkeypatch.setattr(owner, attr, counted)
+    queries.snapshot(w)
+    assert made == {"entries": 1, "guns": 1, "flags": 1, "hoists": 1, "dressed": 1}
+    monkeypatch.undo()
     digests = []
     for watched in (False, True):
         a, _v, _enemy, _b = _two_cutters_at_pistol_shot()

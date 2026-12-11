@@ -12,7 +12,7 @@ import io
 from datetime import datetime, timedelta
 
 import pytest
-from own_page import PageClient
+from own_page import PageClient, receive_json
 
 from freesail.agents import Fake, Harness, SamplingPolicy, Station, call, reply
 from freesail.agents.agent import WATCHER_BRIEF, Authority
@@ -245,7 +245,7 @@ def test_the_server_takes_speed_to_a_thousand_and_serves_the_store_by_ticks():
         client.post("/api/order", json={"text": "set plain sail"})
         client.post("/api/driver", json={"action": "tick", "value": 3700})
         with client.websocket_connect("/ws") as ws:
-            hello = ws.receive_json()
+            hello = receive_json(ws)
             log = hello["log"]
             rolled = [x for x in log if x["kind"] == ROLLUP_KIND]
             assert rolled and rolled[0]["stamp"] == "Morning watch (04:00-05:00)"
