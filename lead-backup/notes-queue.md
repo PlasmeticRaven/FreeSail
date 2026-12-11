@@ -980,3 +980,7 @@ Branch heads: pkg-136 dea88c7b (moved), pkg-144 3bc4b6ee (moved), charts c81e8e0
 TRUNK CHECK 1969 (cb4737fa: anchor words + 135 step 1b + 147 step 1) = GREEN, all six. Owner to be told.
 Keys hash: check 1970 GREEN. Run 235: slow shard 2 FAILED on tests/test_mcp_server.py::test_a_held_call_sends_progress_until_the_turn_opens ALONE (1 failed, 1936 passed) = known clock test -> re-run failed jobs ONCE when the run completes (shard 0 still running at 18:44; background wait started). Shards 1, 3, 4, 5, lint, browser plans green.
 Branch heads: pkg-136 3dc87b01 (moved again), others unchanged. No hash named.
+
+== 2026-12-11 18:52 UTC ==
+FOUND: the cloud's slow shards SKIP tests/test_page_keys.py (7 tests; no browser on the runners; the browser job runs only test_browser_probe.py). So the keys hash's own page tests are not run by run 235. My gate's measure in its place: on the staged tree 1fe04722 ($S/wtkeys) with the browser here, tests/test_page_keys.py = 7 passed, none skipped (24.7 s). Every other playwright-using test file running in background (task bbcxjbpig). Say this in the record. (128 step 3 mends the gap: its shards install the browser.)
+Background wait on run 235: task bugvxx58a.
