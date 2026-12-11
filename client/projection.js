@@ -1784,6 +1784,9 @@
           piece.piece = k === 0 ? "forward" : "abaft";
           piece.mast = m.id;
           piece.cut = mx; // the mast's x at the sail's centre height, where it is cut
+          // package 135 (step 1): the whole sail's path, which the WebGL view (shipgl.js) draws
+          // once, its depth buffer sorting it against the mast pixel by pixel; the SVG reads none
+          piece.whole = fig.path;
           out.push(piece);
         });
         return out.length ? out : [fig];

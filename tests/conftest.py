@@ -58,6 +58,10 @@ SLOW_THRESHOLD_S = 5.0  # judgement: the fast tier in a few minutes on four load
 DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 98, step 1: the browser probe's plans, each a game served and played in Chromium
     "test_browser_probe.py": frozenset({"probe_browser"}),
+    # package 135, step 1: the WebGL view's page on a game served (Chromium and the game, 7 s),
+    # and the view's payload over the encounter and the Channel observed (11 to 14 s each)
+    "test_ship_gl.py": frozenset({"gl_game"}),
+    "test_view_payload.py": frozenset({"sphere", "observer"}),
     "test_known_truths.py": frozenset(
         {
             "frigate_polar",
@@ -121,6 +125,11 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
+        # the pictures in the slow tier), and its depth checked against the ear-clipped
+        # figures pose by pose (14 to 62 s a pose)
+        "test_ship_gl.py::test_each_pose_by_day_is_over_the_floors_and_by_night_on_its_record",
+        "test_ship_gl_depth.py::test_the_webgl_view_shows_the_nearest_figure",
         # package 133: the kept jib's two hours (a razee's and a brig's, a module's fixtures)
         "test_handling_133.py::test_truth_7_815_a_kept_jibs_take_in_does_not_wait_behind_lie_a_try",
         "test_handling_133.py::test_truth_7_816_a_kept_jibs_strain_line_does_not_advise_an_order_given",

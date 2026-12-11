@@ -44727,6 +44727,136 @@ Her files are the only committed files that towed a boat from the start (A4, `to
 - `EVERY_HULL_TESTS`, the three names above.
 - `test_clearing_for_action_gives_no_time_to_her_boat_towing_astern`: its docstring's reason, B-4's line for B-8's, above. No assertion moves.
 
+## Package 135, step 1: the ship drawn through WebGL2 behind a switch (2026-12-10)
+
+The plan is `docs/design/Plan-Package135-Step1.md` (on the pilot's branch), as the lead's nudges
+165 to 170 amend it. `client/shipgl.js` draws her through WebGL2 on a canvas over the SVG view,
+behind a switch (`?view=webgl`, the key g); the SVG view stays the default and is the fallback
+where the browser gives no WebGL2 or loses its context. Nothing under `freesail/` or `data/` is
+changed: `core.world.fingerprint_of` is cb40e7e5f208a654 on the base (the trunk at b37b133a)
+and on the hash. Every run here is on the suite's Chromium, whose WebGL2 is SwiftShader's
+software drawing ("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader
+driver)"), at 960 by 600 and one pixel to the page's pixel.
+
+**No pin moves.** No assertion of an existing test changes; the SVG's tests and its pinned
+pictures pass as they stand. New are three test files, one more (`tests/test_instrument_panel.py`,
+note 29), and five names in `tests/conftest.py`'s lists (below). The bounds below are the new
+tests' own, each measured on the hash.
+
+### The depth checker: V-d's, with two mends, old beside new
+
+`tests/test_ship_gl_depth.py`. V-d's checker, ported to the tree, rasterises every figure but the
+faint lines in numpy and finds the nearest at each pixel; WebGL's two passes (each pixel's figure
+and its depth) are read back and compared. A fault is a pixel showing a farther figure beyond
+`TOLERANCE_M` = 0.3 m (the plan's), its four neighbours faults too. Two mends to V-d's checker,
+each a fault of the checker and not of the view:
+
+- **A sail cut at its mast for the painter.** `project` copies a figure's fields and not
+  `whole`, the three lines' path of the whole sail (`client/projection.js`), so V-d's checker
+  judged each piece on a surface of its own outline. The tartane's bouffette, folded as seen,
+  was judged on a surface the sail has not. Mended: the test projects the whole path itself.
+- **A strip of her side between two stations.** From astern a strip is seen edge on and its
+  outline crosses itself; ear-clipped in the screen, its triangles join points metres apart in
+  depth. Mended: a strip is cut as the form cuts it (`freesail/ship/form.py`: at each height,
+  straight from station to station). Ears in each face's own plane were tried instead and
+  were worse (the three-decker 0.94 m² a view).
+
+The worst view of each pose, m² of her side (118 views: 16 a pose, level and heeled 0.15 rad from
+every eighth of the compass; the tartane's 22), and the least share of the checker's covered
+pixels that WebGL covers too:
+
+| Pose | Views | V-d's checker, worst | Whole sail only | Strips cut only | Both mends (the test) | Least cover, both | The painter, the same views |
+|---|---|---|---|---|---|---|---|
+| 74 light | 16 | 3.108 (180°) | 3.108 (180°) | 0.000 | 0.000 | 0.9989 | 10.63 to 95.19 |
+| 74 working | 16 | 3.108 (180°) | 3.108 (180°) | 0.014 (135°, heeled) | 0.014 (135°, heeled) | 0.9944 | 0.01 to 31.51 |
+| hermaphrodite brig light | 16 | 0.645 (180°, heeled) | 0.645 (180°, heeled) | 0.045 (315°, heeled) | 0.045 (315°, heeled) | 0.9975 | 6.11 to 69.50 |
+| hermaphrodite brig working | 16 | 0.645 (180°, heeled) | 0.645 (180°, heeled) | 0.000 | 0.000 | 0.9973 | 0.06 to 27.06 |
+| tartane with her bouffette | 22 | 3.449 (-120°) | 0.000 | 3.449 (-120°) | 0.000 | 0.9989 | 0.00 to 5.53 |
+| three-decker light | 16 | 0.018 (180°) | 0.018 (180°) | 0.000 | 0.000 | 0.9977 | 12.11 to 137.81 |
+| three-decker working | 16 | 0.018 (180°) | 0.018 (180°) | 0.000 | 0.000 | 0.9970 | 0.04 to 46.52 |
+
+The worst view under both mends is the hermaphrodite brig's in light airs, 315° heeled: 0.045 m²,
+her fore lower studding sail shown over her head. V-d's checker's worst, 3.449 m², is the
+tartane's from -120°: her jib, which WebGL shows, judged behind the bouffette's forward piece on
+a surface of that piece's own outline. Its 3.108 m² for the 74 is from dead astern, her side's
+strips seen edge on. V-d's checker's least cover on the same views was 0.9899.
+
+The bounds: **`FAULT_BOUND_M2` = 0.1**, twice the worst view and rounded up; **`COVER_LEAST` =
+0.99**, under the least cover. Both are judgement: the suite's software drawing differs in its
+last bits across systems (carried faults 74 and 77), and no picture's bytes are pinned (the
+lead's nudge 168, point 5). With the depth test switched off in the renderer, the hermaphrodite
+brig in working sail at 0° shows 22.02 m² of faults, and the test fails as it should
+(shipgl.js put back byte for byte after).
+
+### The pictures (`tests/test_ship_gl.py`)
+
+Each pose of the depth checker's, from 45°, 135°, 225° and 315°, by day (the sun abaft her
+starboard beam, 35° up) and by night (on her beam, 20° below). The floors are
+`tests/test_pictures.py`'s, unchanged. Measured, the worst of the 28 views each way:
+
+| Pinned | Bound | Measured |
+|---|---|---|
+| By day, the picture's spread of light (`BLANK_STD`) | over 4.0 | 43.7 at the least |
+| By day, the share of dark pixels (`DARK_FRACTION`, under `DARK_LEVEL` 110) | over 0.001 | 0.0224 at the least |
+| By night, the sky's brightest channel | under 0.2 | 0.15 |
+| By day, the sky's dimmest channel | over 0.2 | 0.875 |
+| By night, the picture's mean over the day's | under 0.5 | 0.169 at the most |
+| A set sail's outline on its own number (`SET_OUTLINE_LEAST`) | over 0.9 | 0.952 |
+| A blown-out sail's outline on its own number, off the dash's 0.6 (`DASH_GIVE`) | within 0.12 | 0.534 |
+
+The dash is the stylesheet's (3 on, 2 off; `client/style.css`, `.sail.blown_out`), read by the
+renderer from the page's own computed style. The fore topsail of the frigate is drawn alone,
+seen 30° off her bow. Drawn among her other sails from her beam, the set outline measured 0.72
+on its own number: the sail nearly end on, and the sails before it over it.
+
+**The caption's band.** The caption's words are fitted to the band's width, made smaller to
+`CAPTION_LEAST_PX` = 9 px (judgement), and wrapped past it. At a window of 560 px the frigate's
+caption measured 341 px wide in a band of 318 at the page's size; fitted, it fits.
+
+### The tiers: five names in `tests/conftest.py`
+
+By the conftest's rule (`SLOW_THRESHOLD_S`, 5 s):
+
+- `DAY_FIXTURES["test_ship_gl.py"]`: `gl_game`, the browser game served (6.8 s with Chromium,
+  under `-n 4`).
+- `DAY_FIXTURES["test_view_payload.py"]`: `sphere` (the encounter, 14.1 s) and `observer` (the
+  Channel observed, 11.3 s), the file run alone. Each is mostly the scenario's world made (5.3 s
+  and 7.6 s).
+- `SLOW_TESTS`: the poses' pictures,
+  `test_ship_gl.py::test_each_pose_by_day_is_over_the_floors_and_by_night_on_its_record`
+  (1.0 to 3.4 s a pose; the plan puts the pictures in the slow tier), and
+  `test_ship_gl_depth.py::test_the_webgl_view_shows_the_nearest_figure` (14 to 62 s a pose).
+
+The fast tier keeps the dashes, every figure's words (three facings), her hull kept from one
+snapshot to the next, the plane's payload and the static check that the view reads no
+`ship.x`: under 2 s each, with Chromium started once for them.
+
+### Frame times on the suite's software card
+
+Milliseconds, each a median of the draws named, the canvas read back one pixel after each draw
+so that the drawing is done. "Turn": the same snapshot drawn from 24 facings, her mesh reused (the
+view turned). "Snapshot": 8 new snapshots of the same rig, the skeleton rebuilt and her hull
+kept from the last mesh. "First": a mesh made fresh, the skeleton already built. Fixed: no light.
+Lit: the sun's light, with the shadows of her hull, masts, spars and sails on herself. The
+skeleton is the SVG's own (`Projection.buildSkeleton`) at its first build, when the
+hull's form is worked and cached; the SVG view pays it too.
+
+| Pose | Figures | Skeleton, first build | Fixed: turn | Fixed: snapshot | Fixed: first | Lit: turn | Lit: snapshot | Lit: first |
+|---|---|---|---|---|---|---|---|---|
+| three-decker working | 2,169 | 207 | 17.7 | 30.8 | 96 | 28.8 | 60.6 | 86 |
+| three-decker light | 2,230 | 198 | 23.2 | 36.6 | 90 | 46.6 | 70.7 | 98 |
+| 74 working | 1,886 | 452 | 18.9 | 27.7 | 132 | 32.8 | 58.0 | 107 |
+| 74 light | 1,947 | 393 | 23.5 | 36.4 | 134 | 45.9 | 77.6 | 136 |
+| hermaphrodite brig working | 528 | 7 | 8.1 | 10.8 | 19 | 15.4 | 24.5 | 30 |
+| hermaphrodite brig light | 554 | 7 | 10.6 | 11.9 | 28 | 24.5 | 34.2 | 33 |
+| tartane with her bouffette | 554 | 34 | 7.5 | 9.2 | 52 | 13.6 | 23.9 | 47 |
+
+A first draw is one draw, and varies with the browser's warming; the turns and snapshots are
+medians. The WebGL view is drawn for each snapshot, not for each frame of the screen: the page
+draws her when a snapshot comes, when the window is resized and when the view is turned. The
+slowest single turn measured was 26.5 ms fixed (the three-decker in light airs) and 53.8 ms lit
+(the 74 in light airs).
+
 
 ## Package 90, faults 79 to 81 and their words: one hash on the trunk (the lead's nudge 172, 2026-12-10)
 Owed by the engine at once, by the lead's note at `b37b133a`. Each fault is mended at its cause, and the same cause is sought elsewhere. Truths: `tests/test_anchor_words.py`, 23 cases.
@@ -44919,3 +45049,82 @@ Every committed file, nudge 182's three proofs, every line, snapshot, boat and r
   - added: her watch's cast to come, and in hand, said and no order, on every file.
 - The other fault-79 and fault-80 truths of `edfa2b41` stand as they were. One more line in none of them: the waited lines of `test_fault_79_heave_to_given_with_her_lateens_going_up_waits_for_them` are as before.
 - `tests/test_known_truths.py`, the merchant passage (`GATE_5C_MERCHANT_LINES`, `GATE_5C_MERCHANT_DIGEST`) and the fake captain's (`GATE_6A_FAKE_CAPTAIN_DIGEST`; its lines read from the merchant's): above.
+
+
+## Package 90, gate 5b's passage and two tests on Windows (the lead's nudge 196, 2026-12-11)
+The second gate on `eedb901a` found two small, real things in the cloud. This commit mends both. It changes the figure and digest of gate 5b's pin and how one list in `tests/test_anchor_words.py` names a file, and nothing else. No game code moves.
+
+### Gate 5b's passage: a pin `edfa2b41` moved, declared now
+This is the second pinned passage found after the hash was named; the merchant passage, above, was the first. In slow shard 0, `test_the_passage_for_gate_5b_at_seed_7_has_its_own_constants` read 751 lines against the pinned 750.
+- **The extra line** is fault 81's belay (`scripts._belay_held_work`, "Package 90, faults 79 to 81", above), at 58,390 s: "Belayed heaving the lead: she has come to her anchor." It comes just before "Brought up by the best bower in 14 fathoms, sixty-nine fathoms of cable; …".
+  - At eight bells (57,600 s), the standing orders 'lead going' and 'lead going in' each order the lead heaved.
+  - Both orders wait behind her coming to anchor ("'Heave the lead' will follow 'come to anchor', which the hands are still at.", twice).
+  - On the trunk, both orders were dropped without a word when she brought up, and neither lead was heaved. On the hash, the belay says so, in one line for the two.
+- **A true line, well said:** the leads were ordered as she stood in for Carrick Road, and she has brought up riding to her best bower, so that work is done with. The words are those of the merchant passage's two belays at the same moment ("she has come to her anchor").
+  - Her standing order 'lead going in' fires again at 58,800 s, and the lead is heaved at anchor ("And a quarter thirteen; good ground."), on the trunk and on the hash alike.
+- **The trunk's 750 lines are unchanged:** every tick, every kind and every word, compared line by line. One line is added; none is changed or removed. That is the trunk (`b37b133a`) beside this commit, with the test's own passage run whole on each.
+- **Which commit moved it:** `edfa2b41`. Run there, the passage is 751 lines and `d3792881deae512b`, line for line as on `eedb901a` and on this commit. Nothing since has moved it further.
+- **The pins:** `GATE_5B_LINES` 750 → 751 and `GATE_5B_DIGEST` `642140ecfe415383` → `d3792881deae512b` (`tests/test_known_truths.py`), each with its old value in a comment.
+
+### Two tests on Windows: a file named by `as_posix()`
+`COMMITTED`, the list of committed ship files in `tests/test_anchor_words.py`, was built with `str(path)`. On Windows that gives `data\ships\coastguard-tartane.yaml`, which matches neither entry in `TARTANES`. So two tests failed in fast shard 1 on Windows:
+- `test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file`;
+- `test_the_committed_sails_that_keep_their_side_are_the_two_tartanes_lateens`.
+
+The list is now built with `as_posix()`, as the suite's other every-hull tests name a file (`tests/test_bellerophon.py`, `tests/test_downloads.py`). On Linux it holds the same 22 names as before.
+
+Three tests read the list; the third is `test_fault_80_the_no_way_order_is_read_from_her_rig_her_plain_sail_and_the_wind`. All three pass here. I have no Windows machine to run them on, so the push check's Windows jobs are the check there.
+
+### The whole slow tier on this commit
+Because this is the second pinned passage found after its hash was named, the whole slow tier runs on this commit before it is named. Every pinned long day is listed in the engine's report (`docs/design/Report-Package90-Engine.md`) with "moved" or "the same" beside it.
+
+### Pins moved, old beside new
+- `tests/test_known_truths.py`, gate 5b's passage (`GATE_5B_LINES`, `GATE_5B_DIGEST`): above. No other pin moves.
+
+
+## Package 90, the schooner's passage and every pinned long day (the lead's nudge 201, 2026-12-11)
+The third pinned passage moved by `edfa2b41` and found after its hash was named: the schooner's passage of gate 5b, with her octant and the log every two hours, read 790 lines in the cloud against the pinned 788. This commit declares it. It changes that pin's figure and digest, and nothing else. No game code moves.
+
+### The schooner's passage: two belays of the lead
+`test_the_schooner_sails_the_passage_with_her_octant_and_the_log_every_two_hours` (`GATE_5B_PASSAGE_SCHOONER`), the trunk (`b37b133a`) beside this commit, the test's own passage run whole on each:
+- **The two extra lines** are fault 81's belay (`scripts._belay_held_work`, "Package 90, faults 79 to 81", above), as gate 5b's and the merchant passage's:
+  - 57,256 s, "Belayed filling away and heaving the lead: she is coming to her anchor." Her standing orders 'the pilot aboard' (56,940 s, filling away) and 'lead going in' (57,000 s, the lead) each wait behind her heave-to for the pilot ("'Fill away' will follow 'heave to', ..." and "'Heave the lead' will follow 'heave to', ..."). She is hove to at 57,041 s, and the anchoring ordered at 56,719 s ('off the town', the later standing order) begins at once. The two waiting orders were dropped without a word on the trunk as she came to her anchor; the belay says so, in one line for the two.
+  - 58,224 s, "Belayed heaving the lead: she has come to her anchor.", just before "Brought up by the best bower in eleven fathoms and a half, ...". At eight bells (57,600 s) 'lead going' and 'lead going in' each order the lead, and both wait behind the anchoring ("'Heave the lead' will follow 'come to anchor', ...", twice). The trunk dropped them unsaid when she brought up.
+- **True lines:** the fill-away was to stand on with the pilot aboard, and the anchoring, the standing order that stands, takes her and her hands instead; so with the lead. The words are the merchant passage's and gate 5b's at the same moments.
+- **The trunk's 788 lines are unchanged:** every tick, every kind and every word, compared line by line. Two lines are added; none is changed or removed.
+- **The pins:** `GATE_5B_SCHOONER_LINES` 788 → 790 and `GATE_5B_SCHOONER_DIGEST` `636d72442bc90ccf` → `bdb723da75ff6a69` (`tests/test_known_truths.py`), each with its old value. The trunk's run gives the old pin exactly (788, `636d72442bc90ccf`), so the harness reads the pin as the test does.
+- The section above this one says "No other pin moves". That was true of that commit, but the schooner's passage had moved too, by the same commit `edfa2b41`, and was not found until the cloud ran the slow tier.
+
+### Every pinned long day, the trunk beside this commit
+Each pinned long day of `tests/test_known_truths.py` and `tests/test_captain_trials.py` run whole by its own scenario and seed, on the trunk (`b37b133a`) and on `1c769662`, whose game code is this commit's. Every line compared, tick, kind and words. Four moved, each by fault 81's belay alone, and each is declared; eleven are the same.
+
+| Long day | Trunk | This branch | |
+|---|---|---|---|
+| Gate 5b's passage | 750 | 751 | moved; declared in `1c769662` |
+| The schooner's passage (gate 5b) | 788 | 790 | moved; declared here |
+| The merchant passage (gate 5c) | 3,134 | 3,139 | moved; declared in `eedb901a` |
+| The fake captain's passage (gate 6a) | 3,146 | 3,151 | moved; declared in `eedb901a` |
+| The naval cruise (gate 5c) | 2,268 | 2,268 | the same |
+| Gate 5b in thick weather | 474 | 474 | the same |
+| The merchant's intent (gate 6a) | 2,108 | 2,108 | the same |
+| The gate day under systems (gate 5a) | 683 | 683 | the same |
+| The captains' trials: the station, a stranger | 818 | 818 | the same |
+| The captains' trials: the trade, a stranger | 1,347 | 1,347 | the same |
+| The captains' trials: the station gale | 1,749 | 1,749 | the same |
+| The captains' trials: the station's lee shore | 1,591 | 1,591 | the same |
+| The captains' trials: the trade in thick weather | 429 | 429 | the same |
+| The gate day | 656 | 656 | the same |
+| The gate day as a system | 292 | 292 | the same |
+
+The lines gained, every one fault 81's belay; none lost or changed:
+- Gate 5b: 58,390 s, "Belayed heaving the lead: she has come to her anchor."
+- The schooner's passage: 57,256 s, "Belayed filling away and heaving the lead: she is coming to her anchor."; 58,224 s, "Belayed heaving the lead: she has come to her anchor."
+- The merchant passage, and the fake captain's at the same ticks:
+  - 100,528 s, "Belayed heaving the lead: she is coming to her anchor.";
+  - 101,524 s, "Belayed heaving the lead: she has come to her anchor.";
+  - 109,828 s, "Belayed heaving the lead: she is getting under way.";
+  - 115,810 s, "Belayed heaving the lead: she is coming to her anchor.";
+  - 116,837 s, "Belayed heaving the lead: she has come to her anchor."
+
+### Pins moved, old beside new
+- `tests/test_known_truths.py`, the schooner's passage (`GATE_5B_SCHOONER_LINES`, `GATE_5B_SCHOONER_DIGEST`): above. No other pin moves in this commit.
