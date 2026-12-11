@@ -1793,8 +1793,9 @@ class Runner:
             brace_for_the_course(ship, self)
 
     def _fail(self, ship: Ship, inst: Instance, reason: str) -> None:
+        left = self._lateens_handed_on(ship, inst)
         self._remove(ship, inst)
-        self._note(ship, inst, inst.evo.on_fail, reason=reason)
+        self._note(ship, inst, inst.evo.on_fail, reason=reason, left=left)
         key = inst.params.get("log_group")
         if key:
             self._group_done(ship, inst, key)
@@ -1805,6 +1806,31 @@ class Runner:
             from freesail.orders.navigation import course_tack_missed
 
             course_tack_missed(ship, inst.params)
+
+    def _lateens_handed_on(self, ship: Ship, inst: Instance) -> str:
+        """A manoeuvre given up with a whole lateen's change in hand (package 90, the lead's nudge
+        181; the xebec's report §19): each yard whose change is begun is handed on to be finished
+        in its time and each not yet begun left on its mast, as a belay leaves them
+        (`LateenChange.belay`, `Script.handed_on`, `_hand_on`), and the words of how they are
+        left (`LateenChange.belay_words`) returned for the line that gives it up, so that nudge
+        46's rule, no sail left in its gear without a line that names it, holds however the work
+        ends. Before, a wear given up by its limit with its change begun removed the work and
+        left the yard in its gear, unsaid, for the rest of the day. The script's own `belayed`
+        is not called: on the work it serves beside the lateens it lets go a capstan's pawl,
+        rigs in a boom or frees a boat, none of which a give-up asks. "" with no change in hand,
+        and for all other work, as before."""
+        script = inst.script
+        lateens = getattr(script, "lateen_change", None) if script is not None else None
+        if inst.waiting or lateens is None or lateens.done:
+            return ""
+        left = lateens.belay_words()
+        lateens.belay()
+        aloft = getattr(script, "aloft", False)
+        for evolution_id, subject_id, params in script.handed_on(
+            self._last_factor * self._crew_factor(inst, aloft)
+        ):
+            self._hand_on(ship, inst, evolution_id, subject_id, params)
+        return left
 
     def _refused(self, ship: Ship, inst: Instance, reason: str) -> None:
         """Work that waited its turn and could not begin when it came (a precondition
@@ -2800,7 +2826,12 @@ class Runner:
     # -- log text ----------------------------------------------------------------------
 
     def _note(
-        self, ship: Ship, inst: Instance, outcome: registry.Outcome, reason: str = ""
+        self,
+        ship: Ship,
+        inst: Instance,
+        outcome: registry.Outcome,
+        reason: str = "",
+        left: str = "",
     ) -> None:
         reason = reason.rstrip(".")  # the templates end "{reason}." themselves
         template = outcome.log
@@ -2811,6 +2842,10 @@ class Runner:
         data: dict[str, Any] = {"evolution": inst.evo.id, "subject": inst.subject_id}
         if reason:
             data["reason"] = reason
+        if left:
+            # the lateens a manoeuvre given up left in hand, named (`_lateens_handed_on`)
+            text = f"{text.rstrip('.')}; {left}."
+            data["lateens_left"] = left
         if inst.script is not None:
             data.update(inst.script.data())
         severity = outcome.severity
