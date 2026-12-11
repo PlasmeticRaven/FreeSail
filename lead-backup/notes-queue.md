@@ -1133,3 +1133,10 @@ Readers: R1 RESUMED (a2654263412de5669) on the owner's ten saves, folder $S/rev1
 Builder told 22:23 (trigger): gated as it stands; do NOT merge the trunk; hold.
 A SAVE CHANGE in it: log marks ([lines, tick, sha256 prefix] every 10 lines) -> watch: Windows vs Linux last digits could make a false "parted" (asked of R3).
 Carried at merge: refused "say"; prize master displacing the captain's station; load to a tick before a later seating.
+
+== 2026-12-11 22:44 UTC ==
+GATE L OPENED: PACKAGE 134, THE ROAD, REPORTED 22:39: d84bb1d53ffe67c43c9af19111d049f4cc6ab2eb on claude/pkg-134-road (tiers on cfb0d61 whose code is the hash's; 7-284 flaked alone 5/5; truth 78 digest re-pinned). Staged on trunk 70dd81c0 in $S/wt134: one conflict TuningNotes (kept both, verified), lint clean, names clean, gen same; 8 files (merchant-passage.orders +14, bona.orders, readings.py +18 (two new events), primer 11 and 14, test_known_truths.py pins 3139->3146 + two digests, test_ports.py +72, tuning notes). Tree 42b65f71; claude/trial-4 commit 26c2c864. WHOLE RUN 242 = 48891253376, CHECK 2006 = 48891255296.
+Readers: M1 code (ab0ab8e14a993bc3b), M2 played over 12 seeds on both trees (a3469cf1001aa69d2); $S/rev134 + trunk147b; probes $S/rev134-probes/{M1,M2}.
+Builder told 22:43 (trigger): gated; go on with the cable on top; one list if any; do not name the cable before the road is merged.
+WATCH: 138 and 134 both touch freesail/api/readings.py: the second to merge is re-staged and the merged tree checked.
+Claims: strandings trunk 8 -> 6 (seed 6 newly aground; seeds 4,5,8 cured); with the cable 4.
