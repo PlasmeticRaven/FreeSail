@@ -1071,3 +1071,6 @@ Ack to the ships session in nudge 225.
 KEYS HASH MERGED: a9747414 merged at 44f35a89 (run 235 shard 2 green at attempt 2, completed 20:41; check 1970 green; merged tree = gated tree 1fe04722 + my docs). Record "Package 135, the keys of today's view: the chart's five letters dropped, as merged"; row 135 updated; NUDGE 225 SENT (attribution line can be cut; viewer's answer passed on; four cases ruled in). Next nudge 226. TRUNK PUSH CHECK 1993 = 48874952332 (queued) -> READ IT and tell the owner.
 Heave-to (gate I) was staged on 21af1055 (before the keys): at its merge verify merged tree = gated tree 1acc4922 + the keys' four files + my docs.
 Player-visible: on today's page the chart's letters r,l,o,n,m no longer pick tools; [, ], \ and Escape stay.
+
+== 2026-12-11 21:14 UTC ==
+NUDGE 226 SENT (trunk pushed): truth 7-724 = seed-7 rows in 7 winds on both files + ten seeds at 15 and 17 kn on both files as a pinned count; the 40-seed table is a measure in notes, re-measured when the tack's script moves (changes nudge 204's last clause; OWNER TO BE TOLD as a ruling to overturn). Her heave-to rows after 55622aea are not in the gated hash: ships session to say whether they follow or the head is renamed. Next nudge 227.
