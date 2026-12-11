@@ -999,3 +999,6 @@ Keys hash: run 235 waiting to complete (bg bugvxx58a) for the one re-run of shar
 
 == 2026-12-11 19:06 UTC ==
 Keys hash, my browser measure on the staged tree 1fe04722 with the browser here: tests/test_page_keys.py 7 passed; then tests/test_ship_gl.py, test_ship_gl_depth.py, test_pictures.py, truth 7-448 (the page's typed lines) and test_harbour.py's browser tests (-k browser|gl|picture): 45 passed, none skipped, 498 s. Put both in the record. Run 235 still in progress (shard 0) at 19:05.
+
+== 2026-12-11 19:12 UTC ==
+Run 235 completed attempt 1: shards 0,1,3,4,5, lint, browser plans, pace GREEN; shard 2 failed on the held-call clock test alone. RE-RUN ONCE dispatched 19:11 (attempt 2 queued). Background wait started. On green at attempt 2: merge a9747414 (see check-in steps). A second failure is real: back to the ships session.
