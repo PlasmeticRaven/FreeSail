@@ -622,6 +622,8 @@ SHIP_WORK_WORDS = {
     "lie_a_try": ("lie a-try", "lying a-try"),  # file
     "loose_sails_to_dry": ("loose sails to dry", "loosing sails to dry"),
     "make_signal": ("make the signal", "making the signal"),  # file
+    # package 136: the reply to the private signal, its own work (the signal hands, at once)
+    "answer_private_signal": ("answer the private signal", "answering the private signal"),
     "moor": ("moor", "mooring"),
     "plug_shot_hole": ("plug the shot holes", "plugging the shot holes"),  # file
     # package 115 D's, joined at the merge: named by its verb's own words

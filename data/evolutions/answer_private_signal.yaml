@@ -1,11 +1,10 @@
-# Answer the private signal (package 136; the owner's notes of 10 December, note 13): the
-# month's reply to a challenge made to us, run up AT ONCE by the yeoman of the signals and the
-# signal midshipman, who are no hands of the watch bill, whatever work the watch is at. A
-# challenger waits five minutes for the reply; a reply queued behind a tack, a heave-to or
-# another hoist ("'Make the signal' will follow 'heave to', which the hands are still at") let
-# a consort's clock run out and made her an enemy of her own squadron. The other signals keep
-# `make_signal`'s hands and its turn. The same script: a minute a hoist, the flags breaking out
-# on the ship's body at the hoist's end.
+# Answer the private signal: the month's reply to a challenge made to us, run up at once by the
+# yeoman of the signals and the signal midshipman, whatever work the watch is at. A man of war that
+# challenges waits five minutes for the reply, and a reply kept waiting behind a tack, a heave-to
+# or another hoist ("'Make the signal' will follow 'heave to', which the hands are still at") let
+# a consort's time run out and set her down as a ship under false colours. The other signals keep
+# `make_signal`'s hands and its turn. The same script: a minute a hoist, the flags breaking out on
+# the ship's body at the hoist's end.
 id: answer_private_signal
 verb: make_signal
 work: answer the private signal
@@ -19,6 +18,7 @@ on_start: {log: "Bend on the signal: {words}, by the signal hands at once."}
 on_complete: {log: "The signal is up: {words}.", kind: signal.made, severity: notable}
 on_fail: {log: "Could not make the signal: {reason}.", kind: evolution.failed, severity: notable}
 # crew: none of the watch bill (the signal midshipman is an officer; the yeoman of the signals
-# keeps the flag locker and runs up the reply himself); judgement
+# keeps the flag locker and runs up the reply himself); judgement: with a hand of the bill asked
+# for, the reply waited for one through a wear (measured: never up in the wear's quarter hour)
 crew: {hands: 0}
-source: "Popham, Telegraphic Signals, 1803 (a minute or more a hoist, from memory); Luce 1884 ch. XX (the signal quartermaster); the owner's note 13 and the lead's rule of 10 December 2026 (the reply goes up at once)"
+source: "Popham, Telegraphic Signals, 1803 (a minute or more a hoist, from memory); Luce 1884 ch. XX (the signal quartermaster); James, Naval History, 1902 ed., vol. 6, pp. 142-144 (a private signal not made out: the Primrose and the packet Duke of Marlborough, 1814)"
