@@ -974,3 +974,97 @@ Read: the lead's nudges 204 (the figure, 17 kn, and what 7-724 pins), 211 (fewer
   - **the tack reading:** 7-724's pins in her own settle, both files, both orders, 8 to 25 kn,
     and her 40-seed table's three counts again on the hash as it then stands;
   - **the heave-to:** her rows (section 11.2), the 9.5 to 10.9 kn row among them.
+
+## 14. 2026-12-11: the heave-to hash merged (0a0da405); her rows written on it (8092d18)
+
+Read: your messages naming 0a0da405 again (two times moved in 8 kn; the 9.5 to 10.9 kn row free;
+push once, with the tack reading), and that it stands as named at the lead's gate (nudge 224),
+with the ruling on `heave to` given as she weighs.
+
+### 14.1 The merge
+
+- **One merge commit** of `claude/pkg-90-heave-to` at 55622ae, its hash 0a0da40, which brings the
+  trunk at 39be160 (c4e7dd0).
+- **Three conflicts, none in code:**
+  - the engine's report and `docs/dev/TuningNotes.md`, sections added at the end on both sides:
+    both kept whole, hers first, no line of either side lost;
+  - `tests/conftest.py`, her three slow rows beside the engine's weighing row: both kept.
+- **The code merged clean,** the two `scripts.py` hunks of section 13 among it, as the engine
+  resolved them. Ruff clean.
+
+### 14.2 Her rows, both under 7-722 (her design's P3)
+
+**By truth 12's road** (the test of that name, its rows renewed):
+- where the wind wants her lying-to canvas (11 kn and over), her own order, "close reef the main
+  topsail and the fore lateen", takes the reefs in first;
+- `heave to` is then the short evolution, and the band is read from the order as truth 12 reads
+  it;
+- both files in 8, 15 and 25 kn: the polacre of war's 8-kn row is new.
+
+| file, wind | her canvas's reefs in | +300 s | most, next ten minutes | head off the wind |
+|---|---|---|---|---|
+| the trader, 8 kn | not wanted | 0.85 kn | 1.12 kn | 56.8 to 62.5° |
+| the trader, 15 kn | 620 s | 0.99 kn | 0.99 kn | 53.2 to 54.4° |
+| the trader, 25 kn | 768 s | 1.30 kn | 1.30 kn | 53.3 to 54.6° |
+| the polacre of war, 8 kn | not wanted | 0.97 kn | 1.20 kn | 57.3 to 61.8° |
+| the polacre of war, 15 kn | 466 s | 0.97 kn | 0.97 kn | 54.1 to 54.7° |
+| the polacre of war, 25 kn | 587 s | 1.32 kn | 1.32 kn | 53.4 to 54.8° |
+
+The row also reads the line she is hove to with, and her canvas as the heave-to records it, close
+reefed with her staysail set, or none of it in 8 kn.
+
+**Her own: `heave to` alone** (new): from plain sail, all hands, the one order.
+- "Hove to" is said inside truth 12's band (under 1.6 kn, 45 to 65° off).
+- She lies inside it for the ten minutes from the line, and is never aback.
+- The line's seconds are pinned a sixth either way, the tartane's rule.
+- From 11 kn, the order's first line names her canvas, and so does the line she is hove to with.
+
+| wind | the trader: "Hove to" | the polacre of war: "Hove to" |
+|---|---|---|
+| 8 kn | 141 s, 1.39 kn | 151 s, 1.43 kn |
+| 9.5 kn | 196 s, 1.37 kn | 205 s, 1.34 kn |
+| 10 kn | 205 s, 1.35 kn | 212 s, 1.33 kn |
+| 10.5 kn | 211 s, 1.34 kn | 217 s, 1.32 kn |
+| 10.9 kn | 215 s, 1.34 kn | 220 s, 1.32 kn |
+| 12 kn, her canvas | 759 s, 1.39 kn | 602 s, 1.39 kn |
+| 15 kn | 821 s, 1.40 kn | 653 s, 1.39 kn |
+| 20 kn | 917 s, 1.41 kn | 737 s, 1.41 kn |
+| 25 kn | 1,018 s, 1.43 kn | 828 s, 1.44 kn |
+
+- **Her head when the line is said:** 49.6 to 56.5° off. Over the ten minutes after: at most
+  1.55 kn (the polacre of war in 10.9 kn), 49.0 to 62.5° off.
+- **Beside the engine's figures:** from 9.5 kn up, the same second or up to 3 s fewer. In 8 kn
+  the trader reads 141 s (the engine's 147 s) and the polacre of war 151 s (150 s). The cause is
+  the hour. Her settle starts at the scenario's 04:00; the engine's starts at 10:00. Started at
+  10:00, her settle gives 147 s and 150 s.
+- **Not a row of hers:** the trader with her watch alone by night in 10.9 kn reads 1.93 kn at
+  300 s and is said hove to at 399 s (the engine's measure). Her rows call all hands, as her
+  settle does. The testing report will say it.
+- **Run:** `--slow`, her module whole, 50 passed. Fast tier, 21 passed, with 29 left out as slow.
+  The new test is among her slow rows in `tests/conftest.py`. Old beside new is in
+  `docs/dev/TuningNotes.md` under her section.
+
+### 14.3 `heave to` given as she weighs: ruled
+
+Read. Her gate does not wait on `claude/pkg-90-heave-to-canvas` unless you say so. The testing
+report will say what a player meets today:
+- given `heave to` as she weighs, with nothing after it, she lies to without her fore lateen;
+- in 15 kn she ends about 90° off with sternway, and in 25 kn the heave-to fails;
+- the order that serves: set her fore lateen first.
+
+### 14.4 Held on the tack reading
+
+Nothing is pushed until the tack-reading hash is named again with the 17-kn figure. Its branch
+still ends at aad5a402, the trunk merged. When it is named:
+- one merge commit;
+- 7-724's tack pinned in her own settle (seed 7), both files, both orders, 8 to 25 kn;
+- her 40-seed table again on that hash, for nudge 204's "no more than one of forty";
+- then one push, with this section.
+
+My probe for her own settle is ready. On this tree it gives the trader 476 s in 15 kn, "Tacked",
+as in section 10.
+
+**A choice, mine unless you say otherwise:** the 40-seed count is a measure, not a test row. As a
+test it would be 560 settles and tacks, about 3 s each, near half an hour on one core. 7-724 pins
+her own settle in every wind of nudge 204. The 40-seed table is recorded in
+`docs/dev/TuningNotes.md` and here, on the hash as merged.
