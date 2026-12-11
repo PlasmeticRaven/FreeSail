@@ -748,6 +748,8 @@ TOWED_BY = {
     "hermaphrodite-brig": ("long_boat", "boat-launch-25", 6.7),
     "lugger": ("boat", "boat-yawl-16", 5.4),
     "merchant-brig": ("long_boat", "boat-launch-25", 6.7),
+    # package 90, the xebec's builder: her trader's yawl on its own file, as the tartane's
+    "merchant-xebec": ("boat", "boat-yawl-16", 5.4),
     "privateer-schooner": ("long_boat", "boat-launch-25", 6.7),
     "razee-44": ("launch", "boat-launch-31", 7.5),
     "seventy-four": ("launch", "boat-launch-31", 7.5),
@@ -756,6 +758,8 @@ TOWED_BY = {
     "tartane": ("boat", "boat-yawl-16", 5.4),  # her own yawl's file (package 90)
     "three-decker": ("launch", "boat-launch-31", 7.5),
     "topsail-schooner": ("long_boat", "boat-launch-25", 6.7),
+    # package 90, the xebec's builder: the King's and the privateer's launch on its own file
+    "xebec": ("launch", "boat-launch-25", 6.7),
 }
 
 
@@ -767,7 +771,8 @@ def test_every_ship_starts_with_her_boat_aboard_and_is_towed_by_her_own_hull_or_
     25-ft launch's file). B-4: she is hoisted out and towed with up to that hull's hull speed,
     the speed past which `_towed_too_fast` says she sheers: 6.7 knots for the brig's launch, 7.5
     for the frigate's, 5.4 for the cutter's and the lugger's yawl (and her two files' boat, on
-    the same yawl's file)."""
+    the same yawl's file); the xebec's launch on the 25-ft launch's own file, 6.7 knots, and her
+    trader's yawl on the yawl's, 5.4 (package 90; old: no rows)."""
     ship = load_ship(path)
     boat = B.errands_boat(ship)
     if path.stem not in TOWED_BY:

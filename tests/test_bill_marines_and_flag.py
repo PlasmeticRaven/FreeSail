@@ -158,6 +158,15 @@ FIT_MARINES = {
     "razee-44.yaml": {"as razeed 1795": 38},
     "three-decker.yaml": {"concepcion 1809": 197},
 }
+# the files whose fits ship sweeps, and the number each fit ships, pickled after the keys above
+# (package 90, stage 0's `sweeps`, left out of a fit's pickle while None): the xebec's five fits,
+# sixteen each (Design-Ship-Xebec.md §6; old: no file's fit)
+FIT_SWEEPS = {
+    "xebec.yaml": dict.fromkeys(
+        ("cazador 1759", "regulation 1752", "regulation 1752, of 18", "africa 1799", "privateer"),
+        16,
+    ),
+}
 # a fit's pickled state's keys before B1's key, in their order
 FIT_STATE = [
     "name",
@@ -178,15 +187,21 @@ def test_a_fit_gives_its_own_marines_only_where_ruled_and_pickles_as_before_with
     64's 'ardent class 1794' (68) and the razee's 'as razeed 1795' (38) alone; every other fit of
     every file gives none, and its pickled state holds the keys it held before B1, in their
     order (a fit's own trimmers after them, the lead's ruling 13 of 2026-11-14, held in
-    tests/test_bill_by_fit.py); a fit with them pickles them and reads them back."""
+    tests/test_bill_by_fit.py); a fit with them pickles them and reads them back. A fit that ships
+    sweeps (package 90, `FIT_SWEEPS`: the xebec's) pickles them after the rest, and no other does
+    (old: no fit shipped them)."""
     arm = load_ship(path).spec.armament
     if arm is None:
         return
     given = FIT_MARINES.get(path.name, {})
+    sweeps = FIT_SWEEPS.get(path.name, {})
+    assert set(sweeps) <= set(arm.fits)
     for name, fit in arm.fits.items():
         assert fit.marines == given.get(name), name
+        assert fit.sweeps == sweeps.get(name), name
         state = [k for k in fit.__getstate__() if k != "trimmers"]
-        assert state == FIT_STATE + (["marines"] if name in given else []), name
+        want = FIT_STATE + (["marines"] if name in given else [])
+        assert state == want + (["sweeps"] if name in sweeps else []), name
         again = pickle.loads(pickle.dumps(fit))
         assert again == fit and again.marines == fit.marines
         if name not in given:

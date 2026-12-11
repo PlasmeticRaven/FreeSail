@@ -955,3 +955,55 @@ fails on 0d34916e alone, and passes on 136f2923 and on her branch before the mer
 - ruff clean; no line over 100; no CR.
 
 Her gate still waits on `…/pkg-90-xebec-words`.
+
+## 2026-12-11, evening: her fast tier's bins 1 to 6 on 5db95c71; four tables' rows she owed
+
+### 29. The bins, and what each failure was
+
+Her fast tier on 5db95c71, in six bins of files, each with its own junit:
+
+| Bin | Passed | Failed |
+|---|---|---|
+| 1 | 625 | 0 (§25's two, mended) |
+| 2 | 1,230 | 0 |
+| 3 | 2,514 | 0 |
+| 4 | 1,878 | 1 |
+| 5 | 2,653 | 1 (and 1 xfailed, `test_agents`' decision 60, not hers) |
+| 6 | 1,882 | 11 |
+
+Of the 13 failures, 10 were hers: rows her two files owed to tables that every ship file or
+description must be in. I had not run these files whole before. Each row is now measured by its
+test's own reading, and no other row moved. Each is old beside new in `docs/dev/TuningNotes.md`,
+under her heading "Four more tables' rows".
+- **`tests/test_laid_afloat.py`** (fault 38's berths; six failures), written in the tartane's
+  form:
+  - `REGION_PORTS`: her two files are moved from the mark at Dartmouth (667 m), Morlaix (61 m),
+    Lisbon (125 m) and Oporto (623 m), and refused nowhere. The two files are one hull and one
+    draught.
+  - `XEBEC_COUNTS`: 38 at the mark, 8 moved.
+  - `BY_DRAUGHT`: her 3.10 m, between the cutter's and the hermaphrodite brig's.
+  - `JOINED`: her two after the tartane's. The truth's 31 cases are the same before and after,
+    in either order: she takes no case and none is lost.
+- **`tests/test_boat_towed.py`, `TOWED_BY`** (two failures): the King's launch on the 25-ft
+  launch's file, 6.7 kn; the trader's yawl on the yawl's file, 5.4 kn.
+- **`tests/test_neufchatel.py`** (one failure): `ROLE_BY_INTENT`'s three rows, "xebec" a King's
+  ship, "privateer xebec" a privateer, "merchant xebec" a merchant; and her two files' own rows.
+- **`tests/test_bill_marines_and_flag.py`** (one failure): her five fits ship 16 sweeps each, and
+  stage 0 pickles a fit's `sweeps` only where the fit gives them.
+  - **For the lead**, since this one reaches into a test's body and not only its table:
+    `FIT_SWEEPS` is new, a table beside `FIT_MARINES`. The test now asserts each fit's `sweeps` by
+    it, and the pickled keys as before, then `sweeps` where given.
+  - It is no looser: a fit of any other file that ships sweeps now fails it. If the lead would
+    rather the engine's stage-0 hash own this row, it is one table and three lines to lift out.
+
+The other three are not hers:
+- **`tests/test_pictures.py`, two tests** (`…the_api_door_shows_the_model…` and
+  `…the_mcp_bridge_returns_the_chart…`): the first timed out ("the door did not get there in
+  time") with four workers busy, and the second failed because the first still held the
+  watcher's station. Run alone on 5db95c71, both pass (2 passed in 19 s). The base's bins will
+  show whether they fail the same way under load there.
+- **`test_schooner_mast.py::…[polacre]`**: §27's, the engine's.
+
+
+The four mended files' fast tests run whole as this is pushed. Their result comes with the next
+entry; the slow and every-hull tiers come on her final hash.

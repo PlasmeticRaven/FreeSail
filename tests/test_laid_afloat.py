@@ -79,7 +79,11 @@ WALKS_NO_FURTHER_M = 25.0
 # her rows (the *Concepción*, on her branch), read where her file is. The tartane's two files
 # are her rows (package 90, the tartane's builder), read where her files are: moved at Lisbon
 # and Oporto alone, the trader 105 m and 561 m from the mark, for her 18.47 m swings a wider
-# circle than the cutter's 15.2 at a draught between the lugger's and the cutter's.
+# circle than the cutter's 15.2 at a draught between the lugger's and the cutter's. The xebec's
+# two files are her rows (package 90, the xebec's builder), read where her files are: one hull
+# and one draught, 3.10 m, between the cutter's and the hermaphrodite brig's, both moved at
+# Dartmouth 667 m, Morlaix 61 m, Lisbon 125 m and Oporto 623 m from the mark (measured by the
+# rule), and refused nowhere.
 REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "brest": ((), ()),
     "dartmouth": (
@@ -90,11 +94,13 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "frigate-36",
             "hermaphrodite-brig",
             "merchant-brig",
+            "merchant-xebec",
             "privateer-schooner",
             "razee-44",
             "seventy-four",
             "sixty-four",
             "topsail-schooner",
+            "xebec",
         ),
         ("three-decker",),
     ),
@@ -110,11 +116,13 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "frigate-36",
             "hermaphrodite-brig",
             "merchant-brig",
+            "merchant-xebec",
             "privateer-schooner",
             "razee-44",
             "seventy-four",
             "sixty-four",
             "topsail-schooner",
+            "xebec",
         ),
         ("three-decker",),
     ),
@@ -151,6 +159,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "hermaphrodite-brig",
             "lugger",
             "merchant-brig",
+            "merchant-xebec",
             "privateer-schooner",
             "razee-44",
             "seventy-four",
@@ -159,6 +168,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "tartane",
             "three-decker",
             "topsail-schooner",
+            "xebec",
         ),
         (),
     ),
@@ -172,6 +182,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "frigate-36",
             "hermaphrodite-brig",
             "merchant-brig",
+            "merchant-xebec",
             "privateer-schooner",
             "razee-44",
             "seventy-four",
@@ -179,6 +190,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "tartane",
             "three-decker",
             "topsail-schooner",
+            "xebec",
         ),
         (),
     ),
@@ -191,6 +203,9 @@ THREE_DECKER_COUNTS = {"at the mark": 11, "moved": 8, "refused": 4}
 # and the tartane's two, where her files are: moved at Lisbon and Oporto, at the mark at the
 # other 21 ports (package 90, the tartane's builder; measured by the rule)
 TARTANE_COUNTS = {"at the mark": 42, "moved": 4, "refused": 0}
+# and the xebec's two, where her files are: moved at Dartmouth, Morlaix, Lisbon and Oporto, at
+# the mark at the other 19 ports (package 90, the xebec's builder; measured by the rule)
+XEBEC_COUNTS = {"at the mark": 38, "moved": 8, "refused": 0}
 # The hull files by their draught, the least first (`test_the_truth_s_cases_are_the_rule_s` holds
 # it to their files): the least and the greatest at a mark are the truth's
 BY_DRAUGHT = (
@@ -199,6 +214,8 @@ BY_DRAUGHT = (
     "coastguard-tartane",
     "tartane",
     "cutter",
+    "merchant-xebec",
+    "xebec",
     "hermaphrodite-brig",
     "privateer-schooner",
     "topsail-schooner",
@@ -218,8 +235,12 @@ STEMS: dict[str, str] = {Path(f).stem: words for f, words in RIGS.items()}
 # greatest draught at the mark are taken among the hulls before each joining, and among them all.
 # The tartane's two files join together, after the three-decker: the trader, then the guarda-costa
 # (package 90, the tartane's builder; old: the three-decker alone). One hull and one draught, they
-# take no case, in either order, and none is lost (measured: docs/dev/TuningNotes.md)
-JOINED = ("three-decker", "tartane", "coastguard-tartane")
+# take no case, in either order, and none is lost (measured: docs/dev/TuningNotes.md). The
+# xebec's two join together after them, the King's, then the trader (package 90, the xebec's
+# builder; old: the three-decker and the tartane's two): one hull and one draught, at the mark at
+# the five ports at a draught between their least and their greatest, they take no case and none
+# is lost (measured: docs/dev/TuningNotes.md)
+JOINED = ("three-decker", "tartane", "coastguard-tartane", "xebec", "merchant-xebec")
 # The cases a joining would have taken, kept by name (nudge 150): the *Concepción*'s, where she
 # lies at the mark the deepest, would have taken the seventy-four's at three ports
 KEPT_BY_NAME = (
@@ -707,6 +728,8 @@ def test_the_berth_counts_over_the_four_regions():
         want = {k: v + THREE_DECKER_COUNTS[k] for k, v in want.items()}
     if "tartane" in STEMS:
         want = {k: v + TARTANE_COUNTS[k] for k, v in want.items()}
+    if "xebec" in STEMS:
+        want = {k: v + XEBEC_COUNTS[k] for k, v in want.items()}
     assert counts == want, counts
     assert sum(counts.values()) == len(REGION_PORTS) * len(STEMS)
 
