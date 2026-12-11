@@ -15,6 +15,9 @@ It is read against:
 - **step 1** at 0a384ff6 (at the gate) and **step 1b** at 54731515;
 - **the trunk** at 00b1792, with the lead's rulings on the pilot's nine.
 
+The lead's first word on it (nudge 199) asked for two additions, made in section 2: the engine's
+part in steps 3 to 9 by its size and its risk, and the steps as hashes.
+
 It is a document only, and nothing here is built. The lead checks it against the pilot's client
 file by file (section 9 is the list to check). It then goes to the owner, before any step after
 1b is built.
@@ -77,6 +80,8 @@ file by file (section 9 is the list to check). It then goes to the owner, before
 **After step 9,** every switch the owner played is drawn at least as the pilot drew it. The
 owner's word on the default view is asked then, with each step's pictures beside the pilot's.
 
+Steps 3 to 9 come as four hashes: 3; 4 and 5; 6 and 7; 8 and 9 (below, "The steps as hashes").
+
 ### Beyond the pilot
 
 | Step | What | The presentation's, and the words | The engine's part |
@@ -103,6 +108,125 @@ owner's word on the default view is asked then, with each step's pictures beside
 - **Steps 18 and 19 are last** by the lead's rulings 6 and 4.
 
 The order beyond the pilot is a proposal; the lead sizes it.
+
+### The engine's part in steps 3 to 9: its size, and its risk under the true-position rule
+
+Nudge 199 asks for this. "The rule" is nudge 165's as nudge 169 rewrote it: what is seen is
+served in her frame (a bearing, a distance, an altitude from her). Never a stated place on the
+globe: not her latitude or longitude, not her true run from where the game began, not a thing's
+latitude and longitude, nor an offset from a point whose place the page holds.
+
+Sizes are the plan's judgement against the pilot's own server code (`freesail/ui/pilot_ships.py`
+at 409042f):
+- **small:** under a hundred lines of the engine;
+- **medium:** a few hundred;
+- **large:** more, or a change to how the snapshot is built.
+
+| Step | What the server newly serves | In whose frame | Size | Risk | What the payload test by value must then walk |
+|---|---|---|---|---|---|
+| 3 | Her lights and night signals as her locker holds them (the pilot's `own_lights`, `night_signals`, `_locker`). Her colours hauled down at sunset and hoisted at sunrise, served as the flags already are. The true sun's bearing and altitude. | Her own: words of her locker. The sun in her sky, from her true place. | small: the pilot's 80 lines moved into the snapshot; the sun's bearing worked beside `core/sun.py`'s elevation, at her true place | low for her lights and colours; **the sun: high** (below) | the lights' and signals' fields are words and her own flags; the sun's fields are a bearing and an altitude to a tenth, and nothing else of the sun (below) |
+| 4 | Each gun's last fired tick and each round's moment in a broadside. A signal's guns as the game fired them (an engine change: the game fires them). | Her own: a tick, a gun's id, words. | medium: the round's moment kept by the battery; a signal's guns fired by the game, with the rules' tests | low | every new field is a tick, a gun's id or words; no place and no offset |
+| 5 | Nothing | | none | none | step 2's test, as it stands |
+| 6 | Each ship in sight: her place in her axes (ahead and to starboard, metres) and her range; her heading against hers; her heel, rig, guns, shot holes, colours, signals as flown, lights; her length and roll period for riding the sea | Hers: a ship's place only as from her | large: the pilot's 200 lines (`ships_in_sight`, `awake_snap`, `FarCopies`, `relative_place`) moved into the snapshot's helpers; the levels of detail by distance; the parity rule's declared list | **high** (below) | every field of every ship, for a latitude or longitude, a true run, an offset from a point the page holds, or words that name a place (below) |
+| 7 | The coast's heights, as a grid in metres north and east of her, only what can be seen from her | Hers: north and east from her, in metres | medium: the server reads the source and serves the piece; the pilot served 16 lines (`coast_place`) and the page held the rest | **high** (below) | no latitude or longitude, no box, no step in degrees, no offset from a point the page holds (below) |
+| 8 | Each train's height, period and bearing; her roll, heave and roll period; each train's phase at her middle, modulo a turn | Hers, and the water's: the phase by her way through the water | medium: the pilot's 170 lines (`SeaCarry`, `train_carried`, `own_sea`) moved into the engine's serving | **medium** (below) | no way over the ground, no run, no unwrapped phase; the same sea with a stream and without (below) |
+| 9 | Nothing to the page. The painter (step 2) reads each hull's snapshot, which is a station's view | A station's: her own | none beyond step 2's painter | low | the painter's inputs, walked as a station's by step 2's test |
+
+**The sun (step 3).** The owner's ruling stands: the sun is drawn truly (nudge 169, V-g40). The
+lead's rule of precision is a bearing and altitude to a tenth of a degree, "so the picture is no
+finer an instrument than her sextant". Two ways a place could still be given away:
+- **A field worked from her true place that is not seen:** a clock time of the day's sunrise or
+  sunset, local noon, an hour angle, or a sun worked in the page from a served latitude. Only the
+  bearing and the altitude are served. The test fails on any other field of the sun.
+- **The moment the served tenth changes.** The page holds the ship's time to the second
+  (`ship_time`, the start meridian's mean time; the clock is `start + tick`, with no error). If
+  the sun were served anew each tick, the tick on which the altitude turns from one tenth to the
+  next marks the true altitude at the half-tenth, to the second. The sun climbs at most a quarter
+  of a degree a minute, which is a quarter of a minute of arc a second. So the moment gives the
+  altitude to under a minute of arc, finer than her sextant reads. Rounding alone does not keep
+  the lead's purpose.
+
+  The plan proposes that the sun is served anew once a game minute, on the minute. In a minute it
+  moves no more than half its disc. The page eases between from the served values alone. A change
+  then says only the minute. The lead's and the owner's to rule; nothing else of step 3 waits on
+  it.
+
+  The test steps the clock a second at a time through a minute and finds the served sun
+  unchanged within it.
+
+**Found while sizing the sun, not package 135's.** The summary's line "Sunrise 06:12, sunset
+17:48" (`World.summary_lines` and `sun_times`, `freesail/core/world.py`) is worked at her true
+latitude and easting. It is served to the player (`freesail/ui/server.py`) and to the model
+captains (`freesail/agents/tools.py`). The middle of the two times is her local noon to half a
+minute, which is her longitude to an eighth of a degree, before any sight is taken. It is a
+forecast, not a thing seen, so under the rule as rewritten it states her place. It is the lead's
+to weigh (section 10).
+
+**The ships in sight (step 6).** Each is served at her true place from her, which the rule allows:
+a ship seen is seen. The pilot's route served nothing else of a ship's place, but the snapshot's
+helpers will reach further into the game, so the test walks every field:
+- **No latitude or longitude.**
+- **No offset from a point the page holds:** a ship's berth, port or anchorage, her destination,
+  her route.
+- **No words that name a place.** A ship's signals are served as she flies them, and their
+  meaning is not (the lead's ruling 8). The pilot served each signal's book and meaning, and a
+  signal's words can name a rendezvous. The test reads every string served of her for a place's
+  name.
+- **No id that keys a place.**
+- **Only what is in sight,** within the distances at which each part can be made out (the lead's
+  rules 1, 3 and 4).
+- **The parity rule's declared list** (the lead's rule 6).
+
+**The coast (step 7).** The pilot's page held the piece's box in latitude and longitude, and its
+heights on a grid of a step in degrees (`step_deg`, 3 seconds of arc). The server served the
+offset from her to its middle. Each of those gives her place:
+- the box with the offset, by a sum;
+- the grid in degrees alone: its east-west step in metres against its north-south step is the
+  cosine of her latitude.
+
+So the heights are resampled by the server onto a grid in metres, north and east of her, with no
+box, no degrees and no point of the globe. Only what can be seen from the water within the served
+visibility is served (nudge 166's rule, in full at step 14). The test walks for each of these.
+
+Matching the land to the chart is navigation by the land. It is the player's to do (the rule's
+point 2; V-g26).
+
+**The sea (step 8).** The pilot served two things that give a place by a sum:
+- **Her way over the ground** (`run_ms`, `_ground_way`): her headway and leeway with the
+  stream's set. Summed, it is her true run, and it gives the set and drift that her reckoning
+  lacks.
+- **The trains' sums** `p` and `q` along that way: unwrapped, they are her run along each train's
+  bearing.
+
+The step serves neither. Each train's phase at her middle is served modulo a turn. It is carried
+by her way through the water, not over the ground. A phase served modulo a turn is still
+unwrapped by a page that asks often, so what it is carried by matters.
+
+The waves ride the water, as a stream carries them. So the drawn sea passes her at her way
+through the water, which the snapshot already serves (`speed_through_water`, `leeway`, with her
+heading). The served phases then hold nothing the page could not sum for itself. This departs from
+the pilot's `_ground_way`, and is truer: the pilot's waves slid by the stream's set.
+
+The test runs the same ship twice, in a stream of a knot and in none. At the same tick it finds
+the served sea the same in each, and no field that tracks her run over the ground.
+
+### The steps as hashes
+
+Seven gates would be seven cloud runs and fourteen readings. The plan proposes four, each gated
+as one by the lead. Each step in a pair keeps its own part of the report: its unit count against
+the pilot (section 8), its pictures beside the pilot's, and its departures named.
+
+| Hash | Steps | Why together |
+|---|---|---|
+| A | 3 alone | The frame every later step is seen in: the orbit, the placing in every shader, the light, the lamps. Its engine part, the sun, needs a ruling of its own (above). |
+| B | 4 and 5 | The cloth needs nothing of the engine. Both carry what moves in the frame loop by the game's clock: the smoke, the flashes, the signals' lights, and the flags as cloth. So both extend step 3's test of the clock's audit (V-g18), and the signals by night and the hoist of flags by day go to the owner together. |
+| C | 6 and 7 | One design of "only what is in sight, served from her" and one payload test for it, read once. The pilot built them together, (e) with V-g17, on one route. The risk of the whole plan is here, so the lead reads it as one. |
+| D | 8 and 9 | The model's picture needs nothing of the engine beyond step 2's painter. Its standard is the pilot's picture, which draws every part with its switch on, the seaway, the ships in sight and the coast among them (`pilotPictureGL`). So the picture comes with the last of what it draws. The owner's word on the default view follows this hash. |
+
+Four gates are four cloud runs and eight readings. A fewer still, 8 and 9 with C, would make the
+largest hash larger at the place of the most risk, so the plan does not propose it. Step 2, the
+seats' step, stays a gate of its own before A: the payload test by value that every later hash
+extends is built there.
 
 ## 3. Each step
 
@@ -188,7 +312,10 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
     lead's ruling 3). The view draws what is served, as the pilot did;
   - **the true sun served:** its bearing and altitude from her true place, in her frame, to a
     tenth of a degree (nudge 169, V-g40). The stand-in goes. The pilot's `sunAt` stays, as it
-    stood, for the tests' days.
+    stood, for the tests' days;
+  - **served anew once a game minute,** if the lead and the owner rule it: the moment a tenth
+    changes would otherwise give the sun's altitude finer than her sextant (section 2, "The
+    sun").
 - **Mended with it** (1b's findings):
   - the shadow's acne where her strips meet: a lift that grows as her face turns from the sun,
     its picture beside the pilot's;
@@ -281,9 +408,10 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
   in `draw`. From `client/app.js`: `coastOf` and the key c. The pilot's piece off Cartagena.
 - **Departs: served in her frame.** The pilot's page held the piece's box in latitude and
   longitude and placed it from her reckoning (`coastPlace(here)`). That is a place had by a sum
-  (the lead's rule 3). The piece's heights are served with their offsets from her, with no
-  latitude or longitude, and only as far as they are in sight. The nearest is the same mesh and
-  the same drawing.
+  (the lead's rule 3). The piece's heights are served on a grid in metres north and east of
+  her, with no latitude or longitude, and only as far as they are in sight. The pilot's grid in
+  degrees is not served: its east-west step against its north-south gives her latitude (section
+  2, "The coast"). The nearest is the same mesh and the same drawing.
 - **The source's licence** goes with its notice into the chart's manifest and the about text (the
   lead's ruling 7).
 - **Its tests:** the coast at its true place from her; the payload test, with no offset from a
@@ -302,6 +430,10 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
   at her middle, modulo a turn. The pilot's sums along her way (`p`, `q`) gave her run by a sum (the
   presentation's P8; the lead's rule 3). The nearest is the same waves, fixed in the water as she
   sails through them.
+- **Departs: carried by her way through the water,** not over the ground. Her way over the ground
+  (`run_ms`, `_ground_way`) is not served: summed, it is her true run, and it gives the stream's
+  set. The waves ride the water, so the drawn sea passes her at her way through it, which the
+  snapshot serves already (section 2, "The sea"). The pilot's waves slid by the stream's set.
 - **Departs: her rounds on the named roll** (`rolledTick`, `placeAgain`, `rolled`, `rollShare`).
   The pilot drew a round later than the game fired it, to show V-g29. The picture and the game
   must not part, so a round is drawn at its served moment until step 19 makes the gun captain
@@ -309,6 +441,7 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
 - **Its tests:**
   - the pilot's sea check (`tools/pilot_sea_check.py` and `.js`: no jump between askings, V-g36),
     made a committed test;
+  - the same sea served in a stream and in none;
   - the payload test.
 - **Its pictures:** the presentation's pose 1, whole.
 
@@ -717,6 +850,8 @@ All 160 units are placed in section 8.
   `harbour.js:119`, the clock's clamp) is not a step of this package's; the lead places it.
 - **Note 34's anchors, cables, mooring and kedging** follow package 134; the boats go with the boat
   list.
+- **The summary's sunrise and sunset,** worked at her true place (section 2, "The sun"): found
+  while sizing step 3, not package 135's. The lead's to weigh.
 - **1b's open items, placed:**
   - the mizen sheet led to its held clew (step 5);
   - the figures' pass read at the picture's samples (step 3);
@@ -731,6 +866,8 @@ All 160 units are placed in section 8.
 - **Each step's pictures,** from the game, beside the pilot's of the same state, each said to be
   that step's and what it still lacks (nudge 192).
 - **Fault 86's bows and the polacre's wale,** with step 3's pictures, for the owner's choice.
+- **The sun served once a game minute** (section 2, "The sun"), with step 3, the owner's to rule
+  beside the lead.
 - **The default view,** asked after step 9.
 - **The spars' sources** (step 18) and **step 19's physics,** each before its step is built.
 - **"The damage drawn"** (nudge 176), before step 13 is planned.
