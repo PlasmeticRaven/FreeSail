@@ -37,7 +37,24 @@ Every run here is on Python 3.11.18 (a virtual environment made from `/usr/bin/p
 
 ## 1. The four, reproduced on the trunk (the ground report)
 
-[TO FILL: a short form of the ground report's section 1, the scene files.]
+Scenes of my own, rules captains only, no station held (the owner's saves are not given to builders). Each scene is now a truth's own world in `tests/test_friend_and_foe_136.py`.
+
+- **Note 13: a consort judges her own commander an enemy.**
+  - *Scene.* The player's razee, the frigate Robin and the brig-sloop Lynx, all British and in company, the two under her orders; a French corvette five miles off.
+  - *What happened.* The razee's two replies were queued, one behind the other ("'Make the signal' will follow the same work"). At 420 the Lynx read the reply made to the Robin ("The razee makes a reply: a chequered flag ...") and, in the same tick, judged "The razee makes no answer to the private signal: a man of war under false colours, an enemy." Her own five minutes had run out 25 s before the reply made to her broke out.
+  - *After.* She hauled off from her own commander for the two hours, and the right reply she read at 480 changed nothing.
+- **Note 14: the musketry goes on after the strike.**
+  - *Her own strike.* At 540 the marines stayed at `volley`, and at 780 "The marines fire by volley ... at a corvette".
+  - *The enemy's strike.* The battery was held and the marines stayed at `volley`.
+- **Note 22: `engage` by name.**
+  - "engage a ship of the line on both sides" took the struck corvette.
+  - "engage a sixty-four" in every spelling was refused "No sail in sight answers to 'a sixty four'; in sight: a corvette, a sixty-four."
+  - "engage the sixty four on the larboard bow" was answered "Engage her to which side?".
+  - "engage the corvette" took her though she had struck.
+- **Note 25: the roll.**
+  - "fire level" was refused ("'level' names no gun of hers").
+  - "fire as they bear on any roll" kept the roll.
+  - "fire on the uproll" and "fire on the downroll" were refused.
 
 ## 2. Declared: every difference in what a player or a model's seat is served
 
@@ -119,4 +136,10 @@ Each is a line of a log (the player's, a crewed hull's), a reading, an order's r
 
 ## 9. Found and not mended
 
-[TO FILL]
+1. **Fault 78**, a merchant given a cruiser's errand, is accepted without remark as a King's ship (seen on the trunk: a `merchant brig` given "cruise off the Lizard" loads as `kings-ship`). It is carried already (the lead).
+2. **`hail.model_holds_her` reads a station released from a ship's captain as holding her still**, because the station's holder stays in the World's agents. So the table never answers an ordinary hail of a ship whose captain's station was released. The private signal's road reads the harness's own marks (`seated`, `station_paused`) instead and is not touched by it. The hail's general road is not mended here.
+3. **A privateer's bluff reply still waits its turn as any signal.** Line 5 is the captain's reply from the table; a guess at another's reply is no such thing, so it is left as it was.
+4. **"Stands off out of her gunshot" (the lead's item 6) is built as "neither closes nor runs".** In doubt of a force his rule would haul off from, he keeps to his own business and hails her if she comes within hail. He does not haul his wind to keep out of her gunshot. That is a few lines more than the rest of item 6, so it was left at the lead's word ("If that is more than a few lines over what you have, build line 7 as written and say so").
+5. **The commodore's book** is not given the road from passage to close a ship in doubt. He leads a convoy or a squadron, and only his station's book investigates. He still hails a ship in doubt that comes within hail.
+6. **A wear given by a chase at quarters can fail.** The frigate of truth 7-884 is worn by her chase order with her guns' hands taken from her braces, and after a quarter of an hour the line is "Could not wear: she would not come round". This is the handling at quarters, not the private signal's.
+7. **The hail of doubt wakes a station standing by, but not one asleep below.** The line is urgent, but a hail's reach is the deck's. The challenge's own line (`signal.private_due`) does wake a sleeper. Whether every hail should is wider than this package, and is put to the lead.
