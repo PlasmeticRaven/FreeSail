@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 04:02 UTC (THE TACK-READING HASH 0d34916e: the probe's stays in 25 kn: one bounded trial first: the real polacres' table in five winds, and one variant (those yards hauled when her head is through the wind, waiting on no other yard); the variant is the reading if it keeps the probe's tack and costs the polacres nothing, else the hash stands). Nudge number: 195.
+Latest note: 2026-12-11, 04:06 UTC (THE SECOND GATE ON THE ANCHOR-WORDS HASH eedb901a: both readers pass; the cloud is red in two real, small places: the gate-5b passage's pinned lines 751 for 750, undeclared, and two new tests failing on Windows by the path's separator; one more commit, the whole slow tier run first with every pinned long day listed, then it merges; fault 94 carried at the merge). Nudge number: 196.
