@@ -44950,3 +44950,51 @@ Because this is the second pinned passage found after its hash was named, the wh
 
 ### Pins moved, old beside new
 - `tests/test_known_truths.py`, gate 5b's passage (`GATE_5B_LINES`, `GATE_5B_DIGEST`): above. No other pin moves.
+
+
+## Package 90, the schooner's passage and every pinned long day (the lead's nudge 201, 2026-12-11)
+The third pinned passage moved by `edfa2b41` and found after its hash was named: the schooner's passage of gate 5b, with her octant and the log every two hours, read 790 lines in the cloud against the pinned 788. This commit declares it. It changes that pin's figure and digest, and nothing else. No game code moves.
+
+### The schooner's passage: two belays of the lead
+`test_the_schooner_sails_the_passage_with_her_octant_and_the_log_every_two_hours` (`GATE_5B_PASSAGE_SCHOONER`), the trunk (`b37b133a`) beside this commit, the test's own passage run whole on each:
+- **The two extra lines** are fault 81's belay (`scripts._belay_held_work`, "Package 90, faults 79 to 81", above), as gate 5b's and the merchant passage's:
+  - 57,256 s, "Belayed filling away and heaving the lead: she is coming to her anchor." Her standing orders 'the pilot aboard' (56,940 s, filling away) and 'lead going in' (57,000 s, the lead) each wait behind her heave-to for the pilot ("'Fill away' will follow 'heave to', ..." and "'Heave the lead' will follow 'heave to', ..."). She is hove to at 57,041 s, and the anchoring ordered at 56,719 s ('off the town', the later standing order) begins at once. The two waiting orders were dropped without a word on the trunk as she came to her anchor; the belay says so, in one line for the two.
+  - 58,224 s, "Belayed heaving the lead: she has come to her anchor.", just before "Brought up by the best bower in eleven fathoms and a half, ...". At eight bells (57,600 s) 'lead going' and 'lead going in' each order the lead, and both wait behind the anchoring ("'Heave the lead' will follow 'come to anchor', ...", twice). The trunk dropped them unsaid when she brought up.
+- **True lines:** the fill-away was to stand on with the pilot aboard, and the anchoring, the standing order that stands, takes her and her hands instead; so with the lead. The words are the merchant passage's and gate 5b's at the same moments.
+- **The trunk's 788 lines are unchanged:** every tick, every kind and every word, compared line by line. Two lines are added; none is changed or removed.
+- **The pins:** `GATE_5B_SCHOONER_LINES` 788 → 790 and `GATE_5B_SCHOONER_DIGEST` `636d72442bc90ccf` → `bdb723da75ff6a69` (`tests/test_known_truths.py`), each with its old value. The trunk's run gives the old pin exactly (788, `636d72442bc90ccf`), so the harness reads the pin as the test does.
+- The section above this one says "No other pin moves". That was true of that commit, but the schooner's passage had moved too, by the same commit `edfa2b41`, and was not found until the cloud ran the slow tier.
+
+### Every pinned long day, the trunk beside this commit
+Each pinned long day of `tests/test_known_truths.py` and `tests/test_captain_trials.py` run whole by its own scenario and seed, on the trunk (`b37b133a`) and on `1c769662`, whose game code is this commit's. Every line compared, tick, kind and words. Four moved, each by fault 81's belay alone, and each is declared; eleven are the same.
+
+| Long day | Trunk | This branch | |
+|---|---|---|---|
+| Gate 5b's passage | 750 | 751 | moved; declared in `1c769662` |
+| The schooner's passage (gate 5b) | 788 | 790 | moved; declared here |
+| The merchant passage (gate 5c) | 3,134 | 3,139 | moved; declared in `eedb901a` |
+| The fake captain's passage (gate 6a) | 3,146 | 3,151 | moved; declared in `eedb901a` |
+| The naval cruise (gate 5c) | 2,268 | 2,268 | the same |
+| Gate 5b in thick weather | 474 | 474 | the same |
+| The merchant's intent (gate 6a) | 2,108 | 2,108 | the same |
+| The gate day under systems (gate 5a) | 683 | 683 | the same |
+| The captains' trials: the station, a stranger | 818 | 818 | the same |
+| The captains' trials: the trade, a stranger | 1,347 | 1,347 | the same |
+| The captains' trials: the station gale | 1,749 | 1,749 | the same |
+| The captains' trials: the station's lee shore | 1,591 | 1,591 | the same |
+| The captains' trials: the trade in thick weather | 429 | 429 | the same |
+| The gate day | 656 | 656 | the same |
+| The gate day as a system | 292 | 292 | the same |
+
+The lines gained, every one fault 81's belay; none lost or changed:
+- Gate 5b: 58,390 s, "Belayed heaving the lead: she has come to her anchor."
+- The schooner's passage: 57,256 s, "Belayed filling away and heaving the lead: she is coming to her anchor."; 58,224 s, "Belayed heaving the lead: she has come to her anchor."
+- The merchant passage, and the fake captain's at the same ticks:
+  - 100,528 s, "Belayed heaving the lead: she is coming to her anchor.";
+  - 101,524 s, "Belayed heaving the lead: she has come to her anchor.";
+  - 109,828 s, "Belayed heaving the lead: she is getting under way.";
+  - 115,810 s, "Belayed heaving the lead: she is coming to her anchor.";
+  - 116,837 s, "Belayed heaving the lead: she has come to her anchor."
+
+### Pins moved, old beside new
+- `tests/test_known_truths.py`, the schooner's passage (`GATE_5B_SCHOONER_LINES`, `GATE_5B_SCHOONER_DIGEST`): above. No other pin moves in this commit.
