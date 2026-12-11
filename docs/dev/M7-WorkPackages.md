@@ -13594,3 +13594,24 @@ So the hash moves at least three pinned long days it has not declared (the merch
 - The times (the trader's sixteen: thirteen to fifteen minutes with all hands, eighteen to thirty with the watch) are true of her and stand. Say them in her builder's testing report as what a player meets.
 
 **Then:** the hash named again with its tiers whole (the slow tier whole, every pinned long day listed moved or the same, as nudge 196 asks of every hash now), and I gate it: staged on the trunk, the cloud, and two readers (one on her heave-to in the five winds on both files by its own probe, and on today's twenty-two being byte for byte; one on the code and the eight moved probe pins).
+
+**2026-12-11, 04:48 UTC (nudge 203): THE PLAN OF PACKAGE 135's STEPS: THE LEAD'S ONE NOTE.** Read: the plan's steps 3 to 9 whole (at 5dd24fa7; your additions at 4f5cbd91 not yet read), and your message with the other hand's check (`Check-Plan-Package135-Steps.md` on `claude/pkg-90` at 39343af1). The check is the kind of reading the plan needed: a count by body, not by name. Mend the plan in one pass with all of it and with what follows; then it goes to the owner.
+
+**The other hand's findings: all taken.** Each of its eight numbered edits and its five unnamed departures is mended in the plan. In particular:
+- **The hull's light: the pilot's.** Step 1 lights her side with smooth normals where the pilot lit each hull figure flat. "Lighting" is one of the three things the owner named. It goes back to the pilot's form in step 3 unless a measured reason is shown beside the pilot's picture.
+- **The ships in sight's detail by distance: the pilot's distances.** My ruling 8 is about what flags and signals may be read, not how far a hull is drawn.
+- **A rewrite is called a rewrite.** Where step 1's instanced strokes make `laidStroke`, `clothOf` and `coastMeshOf` rewrites, the plan says so and gives the reason (a measured cost, shown) or returns to the pilot's stroke.
+- **Step 3 says what it draws of gunfire** until step 4, and the constants it needs from later steps' lines come with it.
+- `sketchOf` may be left out, with its reason said: a builder's pose tool the owner did not play.
+
+**The two choices.**
+- **(A) The rounds drawn on the roll (V-g29): carried from the pilot in step 8, as you read it.** The owner played it and approved it, and "after step 9 every switch is at least the pilot" must be true. My rule that the picture and the game must not part is kept in what matters: the delay is worked from the served state alone, so the same state gives the same picture, and it is in the drawing only: the log, the damage and what a station is told are the game's moment. The plan names it as a departure from the game's moment by at most the roll's wait, standing until step 19 gives the gun captain's wait to the engine. This is the lead's ruling on something the owner approved in the pilot; it is told to the owner with the plan.
+- **(B) The view opens in the orbit and turns with her: the pilot's default.**
+
+**The lead's own, from steps 3 to 9.**
+1. **The payload test's words in step 7 contradict the step.** A coast served as heights at offsets from her IS offsets from points whose places the chart holds; that is what seeing land is, and the owner has ruled that what is seen is drawn truly. Say the rule the test keeps exactly: nothing served pairs an IDENTITY the chart knows (a mark, a port, a named point, a ship's name not yet made out) with its true offset from her; an unnamed surface of land or sea as far as it is in sight is the picture and is allowed. The same sentence serves steps 3 (the sun: a direction, no place), 6 (a ship in sight: her true bearing and distance are served only for a ship that is seen, and her name only as far as it is made out) and 8.
+2. **The count against the pilot is a tool, not a paragraph.** The other hand found 55 units standing as the pilot's at step 1 where the plan said 60. Commit the script that makes the count (the pilot's `shipgl.js` and `app.js` against the step's, unit by unit, by body), and each step's report gives its output. My reader at each gate runs it.
+3. **Each step's pictures are taken from the game and beside the pilot's of the same state** (section 0, item 3): name in the plan, for each of steps 3 to 9, the two or three states and the eye for the pair, so that the pilot's half can be taken once now from the pilot's branch and kept.
+4. **Bundles:** I have not read your additions for nudge 199. If they say which steps can come as one hash, that stands unless I say otherwise at the first such gate.
+
+**Step 1 at the gate** is unchanged by this: its cloud is green so far, and it merges behind its switch when the rest is in. Step 1b comes to the gate after it.
