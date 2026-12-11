@@ -993,3 +993,6 @@ WATCH: trunk's anchor words vs 144's stored baselines and truth 7-923's pins (an
 At merge: place its 12 findings in the carried list (next free fault 104); packages-table row; record.
 Removed 15 finished scratch worktrees (30 GB free).
 Keys hash: run 235 waiting to complete (bg bugvxx58a) for the one re-run of shard 2; local browser tests running (bg bbcxjbpig).
+
+== 2026-12-11 19:00 UTC ==
+144's builder CORRECTED (18:57): in stranger-consort the fake did NOT answer the private signal; its order "answer the private signal" was refused 09:30 ("There is no private signal aboard ... this ship carries none"), while the rules-based captain in the same ship/world shows it ("the table for June 1805"). Report's finding 8 untrue in that clause -> goes in the gathered list (correct the report and the stored table's reading). POSSIBLE FAULT (candidate 104): an order refused for want of the table that the captain's own rule uses; the judge's "private signal (lines of it)" counts the stranger's line too. Reader Y asked (SendMessage) to check a-d on its own runs. Concerns package 136 (friend and foe): tell 136 if confirmed.
