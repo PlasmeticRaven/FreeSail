@@ -303,7 +303,8 @@ def test_depth_here_off_the_lizard_in_carrick_roads_and_in_mid_channel(chart):
 # reach and the region's level answers alone. The field: one read. The search of the
 # ground for the name: one window of the region's cells, 149 rows by 231 columns (the 69
 # cells the field gives, a twentieth and two more either way; wider east and west by the
-# latitude), 34,419 cells in one pass.
+# latitude), 34,419 cells in one pass. A chart built again, or a rule of the search
+# changed on purpose, measures this again; a search that grows by accident fails here.
 FIELD_READS_OFF_THE_LIZARD = 1
 WINDOWS_OFF_THE_LIZARD = [34419]
 
@@ -333,9 +334,15 @@ def test_the_tiles_minimum_depth_short_circuits_the_grounding_check_at_sea(chart
     floors = _counted(monkeypatch, C.Chart, "tile_min_depth")
     depths = _counted(monkeypatch, C.Chart, "depth_at")
     heights = _counted(monkeypatch, C.Chart, "elevation_at")
+    loads: list[tuple] = []
+    plain_load = C.Tile.load
+    monkeypatch.setattr(
+        C.Tile, "load", staticmethod(lambda *a, **kw: (loads.append(a), plain_load(*a, **kw))[1])
+    )
     for _ in range(2000):
         chart.aground(MID_CHANNEL, 0.0, 41.8, 4.6, 0.0, 0.0, 10.0)
     assert len(floors) == 2000 and not depths and not heights
+    assert not loads  # and the tile is the one kept: none is read from the disk again
     # inshore the keel's cells are read: the frigate afloat in the Roads, aground on the shore
     assert chart.aground(CARRICK_ROADS, 0.0, 41.8, 4.6, 0.0, 0.0, 10.0) is None
     assert len(depths) == 3  # forward, aft and amidships: the count is of readings made
@@ -377,6 +384,11 @@ def test_nearest_coast_from_the_distance_field_with_a_name_from_the_index(chart,
     searches = _counted(monkeypatch, C.Chart, "nearest_shore")
     windows = _counted(monkeypatch, C.Level, "land_window")
     index = _counted(monkeypatch, C.Chart, "nearby")
+    loads: list[tuple] = []
+    plain_load = C.Tile.load
+    monkeypatch.setattr(
+        C.Tile, "load", staticmethod(lambda *a, **kw: (loads.append(a), plain_load(*a, **kw))[1])
+    )
     for _ in range(1000):
         chart.coast_distance(OFF_THE_LIZARD)
     assert len(fields) == 1000 * FIELD_READS_OFF_THE_LIZARD
@@ -391,6 +403,7 @@ def test_nearest_coast_from_the_distance_field_with_a_name_from_the_index(chart,
     cells = [(r1 - r0) * (c1 - c0) for _lv, r0, r1, c0, c1 in windows]
     assert cells[: len(WINDOWS_OFF_THE_LIZARD)] == WINDOWS_OFF_THE_LIZARD
     assert cells == WINDOWS_OFF_THE_LIZARD * 200
+    assert not loads  # the tiles kept from the readings above: none read from the disk again
 
 
 def test_in_sight_of_what_by_the_horizon_the_daylight_and_the_features_own_rules(chart):

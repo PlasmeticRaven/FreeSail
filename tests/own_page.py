@@ -67,6 +67,11 @@ def receive_json(ws: Any, timeout_s: float = SOCKET_READ_S) -> Any:
     is never what decides a test on a slow machine."""
     import anyio
 
+    if not all(hasattr(ws, name) for name in ("_send_rx", "portal", "_raise_on_close")):
+        # another version of the test client, whose queue has another name: its own read,
+        # with no timeout, as before (the cloud's per-test hour still ends it)
+        return ws.receive_json()
+
     async def one() -> Any:
         with anyio.fail_after(timeout_s):
             return await ws._send_rx.receive()

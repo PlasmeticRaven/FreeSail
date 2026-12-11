@@ -1244,14 +1244,15 @@ def _chosen_on_the_command_line(config: pytest.Config) -> bool:
 # went to a thousand; the tests have run in the fast tier since, and the entries are gone).
 #
 # An entry is judged only against a file that gave tests to this collection, and only
-# when no test was named by its id: a file collected is collected whole, whatever `-k`,
-# `-m`, `--slow` or a shard then leave out (this runs before any of them), and a file not
-# collected (a run of one file, a module skipped whole for want of a package) says
-# nothing of its entries either way.
+# when no test was named by its id and the run is not of the tests that failed last
+# (`--lf` cuts a file's tests down to those at its collection): a file collected is then
+# collected whole, whatever `-k`, `-m`, `--slow` or a shard leave out afterwards (this runs
+# before any of them), and a file not collected (a run of one file, a module skipped whole
+# for want of a package) says nothing of its entries either way.
 
 
 def _entries_that_name_nothing(config: pytest.Config, items: list[pytest.Item]) -> list[str]:
-    if any("::" in str(a) for a in config.args):
+    if any("::" in str(a) for a in config.args) or config.getoption("lf", False):
         return []
     by_file: dict[str, list[pytest.Item]] = {}
     for item in items:
@@ -1610,8 +1611,9 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus) -> None:
     config = session.config
     if hasattr(config, "workerinput"):
         return
-    if config.stash.get(_NAMES_NOTHING, []):
-        session.exitstatus = pytest.ExitCode.USAGE_ERROR
+    quiet = (pytest.ExitCode.OK, pytest.ExitCode.NO_TESTS_COLLECTED)
+    if config.stash.get(_NAMES_NOTHING, []) and session.exitstatus in quiet:
+        session.exitstatus = pytest.ExitCode.USAGE_ERROR  # never over an interrupt or an error
     elif _groups_split(config) and session.exitstatus == pytest.ExitCode.OK:
         session.exitstatus = pytest.ExitCode.TESTS_FAILED
 

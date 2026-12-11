@@ -272,8 +272,9 @@ def test_the_fingerprint_is_of_the_code_and_the_data_and_not_of_the_line_endings
     tmp_path, monkeypatch
 ):
     """Item 1's set: every `freesail/**/*.py` and every data file but the chart's tiles, in
-    path order, CR LF made LF; nothing of the caches. Worked once a process and well
-    under a tenth of a second (measured: three hundredths on the owner's machine)."""
+    path order, CR LF made LF; nothing of the caches. Worked once a process, by one read of
+    each of those files and of no other (it was timed, "well under a tenth of a second",
+    three hundredths on the owner's machine: the files read are counted now)."""
     from pathlib import Path
 
     from freesail.core import world as world_mod

@@ -869,6 +869,30 @@ def test_what_is_folded_into_the_open_turn_goes_with_the_next_result(tmp_path):
     assert "Hands are up." in g.notes()
 
 
+def test_a_wait_is_polled_in_slices_and_its_last_poll_ends_at_the_ceiling(tmp_path, monkeypatch):
+    """Package 128, step 3 (a reader's finding on the three clock tests: in none of them
+    was the ceiling a part of a slice, so a last poll that ran past the ceiling passed
+    them all, as it passed the tests they replace). A wait of half a second in slices of
+    two tenths is a look, two whole slices and the tenth that is left; the bridge's clock
+    ends at the ceiling and not past it, and the words say what was waited."""
+    g = Game(tmp_path)
+    yes_on_record(tmp_path / "consent")
+    clock = BridgeClock()
+    b = g.bridge(wait=0.5, slice_s=0.2, clock=clock, monkeypatch=monkeypatch)
+
+    async def script(c):
+        await c.call_tool("state", {})
+        before = len(clock.polls)
+        said = text(await c.call_tool("say", {"text": "Quiet."}))
+        return said, clock.polls[before:]
+
+    said, polls = session(b, script)
+    assert polls == [0, 0.2, 0.2, pytest.approx(0.1)]
+    assert clock.now == pytest.approx(0.5) and clock.now <= 0.5 + 1e-9
+    # half a second by the bridge's count: `round` takes the half to the even second
+    assert "Still waiting: this call waited 0 seconds and no turn opened." in said
+
+
 def test_a_continued_stand_by_shows_since_when_and_the_notable_lines_and_a_say_ends_it(
     tmp_path, monkeypatch
 ):

@@ -7963,9 +7963,9 @@ def test_truth_7b_130_a_seat_starts_the_api_door_admits_it_under_its_budget_and_
                     raise AssertionError("\n".join(out)) from None
                 # Package 128, step 3: the door is waited for until the harbour has its exit
                 # code, not only until its process is gone. The harbour says "ended" from
-                # the moment the process exits (`_Door.running` asks the process) and has
+                # the moment the process exits (`Door.running` asks the process) and has
                 # the code and the door's last line only when its reader thread has read
-                # the output out (`_Door._read`); a look between the two saw "ended" with no
+                # the output out (`Door._read`); a look between the two saw "ended" with no
                 # code, and the truth failed `None == 3` once in a busy slow tier (the
                 # census's note, and this step's first whole pass). The code is still 3.
                 ended = _until(
@@ -13731,6 +13731,13 @@ def test_truth_7_283_the_recorded_passages_water_reads_the_tide_it_read():
     assert tide.constants_at(diamond) != eleven.constants_at(diamond)
 
 
+# A cell of the tide once worked, asked for again, against a dictionary's own lookup: the
+# most it may cost (package 128, step 3). Measured on the build machine at 5.1 to 5.2 times
+# the lookup (0.29 microseconds against 0.056: the cell's key worked from the position, and
+# the lookup); held under three times that.
+KEPT_CELL_OVER_A_LOOKUP = 15.0
+
+
 def test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge(monkeypatch):
     """The brief's item 5: the pace of the tide's blend is unchanged within the measure.
     Outside every block the gauges blended are the eleven, the same list (no gauge more to
@@ -13767,8 +13774,13 @@ def test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge(monkeypatch):
 
     def watched(t) -> dict[str, list]:
         """`t` with its blend, its taper and its membership counted: what each was asked."""
-        seen: dict[str, list] = {"blend": [], "taper": [], "blocks": []}
-        for name, method in (("blend", "_blend"), ("taper", "taper_at"), ("blocks", "blocks_at")):
+        seen: dict[str, list] = {"blend": [], "taper": [], "blocks": [], "edge": []}
+        for name, method in (
+            ("blend", "_blend"),
+            ("taper", "taper_at"),
+            ("blocks", "blocks_at"),
+            ("edge", "open_edge_nm"),
+        ):
             inner = getattr(t, method)
 
             def call(*a, _inner=inner, _seen=seen[name]):
@@ -13804,7 +13816,7 @@ def test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge(monkeypatch):
     assert 300 * 11 <= then["distances"] <= 300 * 22
     # the world's tide over the same cells: the same blends of the same eleven, the same
     # list and not a copy, distance for distance, and no taper outside the blocks
-    assert now["blends"] == 300 and now["tapers"] == 0
+    assert now["blends"] == 300 and now["tapers"] == 0 and not seen_now["edge"]
     assert all(gauges is tide.gauges for (_, gauges), _ in seen_now["blend"])
     assert now["distances"] == then["distances"], (now, then)
     assert [n for _, n in seen_now["blend"]] == [n for _, n in seen_then["blend"]]
@@ -13821,6 +13833,45 @@ def test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge(monkeypatch):
         assert tide.constants_about(here) is first
     assert work["distances"] == before
     assert not seen_now["blend"] and not seen_now["taper"] and not seen_now["blocks"]
+    # And timed, by turns, beside the counts (the brief's first choice for this truth; a
+    # reader's finding: work added by a road the counts do not watch, a sort, a copy, a
+    # search of the cells kept, moved no count). On tides with nothing watched, three
+    # hundred fresh cells of each in alternation for twenty turns, the best turn of each
+    # kept: what slows the machine for a moment slows both or is dropped. The line is the
+    # quarter it was; the blocks' test costs a twentieth to a tenth.
+    import time
+
+    monkeypatch.undo()
+    plain_tide, plain_eleven = T.load_tide(), _the_eleven_alone()
+
+    def a_turn(t) -> float:
+        t._about_cache = {}
+        t0 = time.perf_counter()
+        for i in range(300):
+            t.constants_about(Position(49.0 + 0.011 * (i % 30), -6.5 + 0.011 * (i // 30)))
+        return time.perf_counter() - t0
+
+    best_now = best_then = math.inf
+    for _ in range(20):
+        best_now = min(best_now, a_turn(plain_tide))
+        best_then = min(best_then, a_turn(plain_eleven))
+    assert best_now < 1.25 * best_then, (best_now, best_then)
+    # a cell once worked, asked for again ten thousand times by turns with a dictionary's
+    # own lookup of as many keys: within `KEPT_CELL_OVER_A_LOOKUP` times it (the twenty
+    # microseconds it was held under were the machine's; this is the work's)
+    cells = dict.fromkeys(range(257))
+    plain_tide.constants_about(here)
+    best_kept = best_dict = math.inf
+    for _ in range(20):
+        t0 = time.perf_counter()
+        for _ in range(500):
+            plain_tide.constants_about(here)
+        t1 = time.perf_counter()
+        for k in range(500):
+            cells.get(k % 257)
+        t2 = time.perf_counter()
+        best_kept, best_dict = min(best_kept, t1 - t0), min(best_dict, t2 - t1)
+    assert best_kept < KEPT_CELL_OVER_A_LOOKUP * best_dict, (best_kept, best_dict)
 
 
 # ---------------------------------------------------------------------------
@@ -16644,7 +16695,7 @@ def test_truth_7_441_the_frame_holds_every_state_and_the_view_writes_nothing(tmp
         t2 = time.perf_counter()
         whole, part = min(whole, t1 - t0), min(part, t2 - t1)
     assert part < 0.25 * whole, (part, whole)
-    # and counted: a snapshot makes the new fields once, each of its three makers once
+    # and counted: a snapshot makes the new fields once, and each of their four makers once
     made = {"entries": 0, "guns": 0, "flags": 0, "hoists": 0, "dressed": 0}
     for name, owner, attr in (
         ("entries", queries, "_action_entries"),

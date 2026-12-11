@@ -897,7 +897,7 @@ def test_a_refusal_names_a_file_in_the_players_words_however_the_path_is_spelt()
     ):
         words = Harbour._in_their_words(f"{spelt}: no such ship file.", said)
         assert words == "data/ships/nope.yaml: no such ship file.", spelt
-    # a path found as the player wrote it is left alone, and the longer path first
+    # two paths, one within the other: the longer is put back first
     both = {"/srv/game/data/ships/a.yaml": "a.yaml", "/srv/game/data": "the data"}
     assert Harbour._in_their_words("/srv/game/data/ships/a.yaml in /srv/game/data", both) == (
         "a.yaml in the data"
@@ -1121,9 +1121,10 @@ def _until(test: Any, seconds: float = 60.0) -> Any:
 
 @pytest.mark.xfail(
     strict=True,
+    raises=AssertionError,
     reason="package 128, step 3: the harbour says a door has ended from its process's exit, "
     "before it has the door's exit code and last line; the one-line mend is ruled by the lead "
-    "and waits for leave to change the game's code",
+    "and waits for the owner's leave to change the door's code",
 )
 def test_a_door_is_running_until_the_harbour_has_its_exit_code_and_its_last_line(tmp_path):
     """Package 128, step 3 (found by truth 7b-130 failing `None == 3` on a busy machine): a
@@ -1543,8 +1544,26 @@ def browser_page(tmp_path):
 # load. The wait is drawn from what the page itself reports, in its own order: the answer
 # to the save it posted (the one request the click makes on that route), then its busy
 # word put down, which it does when the lists and the form are read back. Each is given
-# ten minutes: a bound against a page that never answers, never the measure of a save.
-SAVE_ANSWERED_MS = 600_000
+# five minutes, some four times the slowest save seen: a bound against a page that never
+# answers, not the measure of a save. What a save costs is measured in its work: it proves
+# the scenario once, by one making of its game (`_proofs`, counted in the round trip), so
+# that a save made to prove twice fails by its count on any machine, where the sixty
+# seconds failed it only on a quiet one.
+SAVE_ANSWERED_MS = 300_000
+
+
+def _proofs(monkeypatch) -> list[str]:
+    """Every proof the harbour makes from here on, written down by its source: the harbour
+    runs in this process, on the server's thread."""
+    made: list[str] = []
+    plain = Harbour.prove
+
+    def prove(self, fields, source=""):
+        made.append(source)
+        return plain(self, fields, source)
+
+    monkeypatch.setattr(Harbour, "prove", prove)
+    return made
 
 
 def _save_in_the_maker(pg) -> None:
@@ -1556,13 +1575,18 @@ def _save_in_the_maker(pg) -> None:
 
     with pg.expect_response(the_saves_answer, timeout=SAVE_ANSWERED_MS) as answer:
         pg.click("#btn-m-save")
+        # the page says it is busy from the click itself, and until the lists are read back
+        assert pg.evaluate("window.freesailHarbour.busy") is True
     said = answer.value
     assert said.status == 200, f"the save was answered {said.status}: {said.text()[:400]}"
     pg.wait_for_function("window.freesailHarbour.busy === false", timeout=SAVE_ANSWERED_MS)
 
 
-def test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip(browser_page):
+def test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip(
+    browser_page, monkeypatch
+):
     pg, live, port, errors = browser_page
+    proofs = _proofs(monkeypatch)
     pg.goto(live.url + "/")
     assert pg.url.endswith("/harbour")
     pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
@@ -1592,7 +1616,9 @@ def test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip(brow
         pg.wait_for_function(
             f"document.getElementById('m-source').textContent.indexOf('{stem}') >= 0"
         )
+        before = len(proofs)
         _save_in_the_maker(pg)
+        assert len(proofs) == before + 1, proofs[before:]  # a save proves once
         assert not pg.is_visible("#m-refusal"), pg.inner_text("#m-refusal")
         saved = port.place / f"{stem}.yaml"
         assert saved.read_bytes() == (SCENARIOS / f"{stem}.yaml").read_bytes(), stem
@@ -1602,7 +1628,9 @@ def test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip(brow
     pg.click("#maker fieldset[data-part=day] > legend")
     pg.fill('#maker [data-field="seed"]', "11")
     pg.fill("#m-name", "dispatches-11")
+    before = len(proofs)
     _save_in_the_maker(pg)
+    assert len(proofs) == before + 1, proofs[before:]
     old = (SCENARIOS / "dispatches-falmouth.yaml").read_text(encoding="utf-8")
     new = (port.place / "dispatches-11.yaml").read_text(encoding="utf-8")
     assert new == old.replace("\nseed: 7\n", "\nseed: 11\n")

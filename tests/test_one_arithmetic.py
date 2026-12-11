@@ -46,7 +46,9 @@ ABS_OF_A_REAL = {
 # the C library's. Two in the search for a berth (package 90's laying of a hull afloat),
 # which order the places of a grid by their distance; they did not part the two Linux
 # systems on any day the step's probe sailed, and are not the tide's: found by this truth's
-# reading and carried for the lead's word. Whoever mends one strikes it from here.
+# reading and carried as fault 91, not mended (the lead, 10 December: mending them would
+# move the berth search in the last place for no day that needs it). Whoever mends one
+# strikes it from here.
 CARRIED_HYPOT = {
     "world/regimes.py": [
         "off = np.hypot(east_m, north_m)",
@@ -103,17 +105,9 @@ def _read(path: Path) -> tuple[bool, list[str], list[str]]:
     return in_complex, absolutes, other
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="package 128, step 3: the tide takes the modulus of a complex number in three "
-    "places (carried fault 74's cause); the patch is ruled by the lead and waits for leave "
-    "to change the game's code",
-)
-def test_truth_7_840_the_game_takes_no_modulus_of_a_complex_number_and_no_hypot_but_pythons():
-    """Truth 7-840, read: in every file of the game, no `abs(` in a module that works in
-    complex numbers but those listed as of a real number; no `cmath.polar`, no name brought
-    in from `cmath`, no norm of numpy's; and no `hypot` but `math.hypot`, save the two of
-    the berth search that are carried by name."""
+def _the_game_read() -> tuple[list[str], dict[str, list[str]], dict[str, list[str]]]:
+    """Every file of the game read: the files that work in complex numbers, their `abs(`
+    not listed as of a real number, and every other road to a modulus or a `hypot`."""
     files = sorted(p for p in GAME.rglob("*.py") if "__pycache__" not in p.parts)
     assert len(files) > 100
     complex_files = []
@@ -132,16 +126,39 @@ def test_truth_7_840_the_game_takes_no_modulus_of_a_complex_number_and_no_hypot_
             assert real <= set(absolutes), (name, sorted(real - set(absolutes)))
         if other:
             hypots[name] = other
+    return complex_files, unread, hypots
+
+
+def test_truth_7_840_the_game_reaches_no_hypot_but_pythons_save_the_berth_searchs_two():
+    """Truth 7-840, read, the part that holds today: one file of the game works in complex
+    numbers, the tide; no file reaches `cmath.polar`, a name brought in from `cmath`, a norm
+    of numpy's, or a `hypot` that is not `math.hypot`, save the two of the berth search
+    carried by name (carried fault 91)."""
+    complex_files, _unread, hypots = _the_game_read()
     assert complex_files == ["world/tide.py"]  # there is something read, and it is known
-    assert unread == {}, unread
     assert hypots == CARRIED_HYPOT, hypots
 
 
 @pytest.mark.xfail(
     strict=True,
+    raises=AssertionError,
     reason="package 128, step 3: the tide takes the modulus of a complex number in three "
-    "places (carried fault 74's cause); the patch is ruled by the lead and waits for leave "
-    "to change the game's code",
+    "places (carried fault 74's cause); its patch is ruled by the lead and waits for the "
+    "owner's leave to change the tide's code",
+)
+def test_truth_7_840_a_no_modulus_of_a_complex_number_is_written_in_the_game():
+    """Truth 7-840, read: in a module of the game that works in complex numbers, no `abs(`
+    but those listed as of a real number, each by its line's own text."""
+    _complex_files, unread, _hypots = _the_game_read()
+    assert unread == {}, unread
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="package 128, step 3: the tide takes the modulus of a complex number in three "
+    "places (carried fault 74's cause); its patch is ruled by the lead and waits for the "
+    "owner's leave to change the tide's code",
 )
 def test_truth_7_840_b_the_tide_worked_takes_no_modulus_of_a_complex_number(monkeypatch):
     """Truth 7-840, watched: the tide worked at fresh places outside every block, within a
