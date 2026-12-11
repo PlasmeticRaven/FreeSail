@@ -680,7 +680,8 @@ def test_truth_7_891_a_station_hailed_has_its_turn_before_her_silence_is_judged(
     Amethyst holds her one of ours; where it says nothing of the hail, she is an enemy then, and
     only then ("makes no answer to the hail either", at the first minute after the reply, not at
     the five minutes); where the door never answers, she stays in doubt, the Amethyst wary, and
-    nobody fires: no cap is built on the wait."""
+    nobody fires: no cap is built on the wait. A replay of the save gives the same verdicts at the
+    same ticks."""
     from freesail.agents.fake import call, reply
 
     w = _challenge_world(tmp_path)
@@ -711,6 +712,22 @@ def test_truth_7_891_a_station_hailed_has_its_turn_before_her_silence_is_judged(
         else:
             assert judged[1].text == "The frigate makes no answer to the hail either: an enemy."
             assert _known(w, "amethyst", "the ship")["enemy"] is True
+        # the lead's word: the mark of the turn is had again by a replay of the save (the
+        # stations' recorded acts: the reply delivered again at its tick), so that the verdict
+        # comes at the same tick
+        import json
+
+        from freesail.api.session import ship_factory
+        from freesail.core import replay
+
+        copy = replay.replay(json.loads(json.dumps(w.save())), ship_factory)
+        again = [
+            (e.tick, e.text)
+            for e in _her_log(copy, "amethyst")
+            if e.kind == "signal.private_judged"
+        ]
+        assert again == [(e.tick, e.text) for e in judged]
+        assert copy.captain.station_turn_from == hailed
         return
     w.run(5400)
     assert len(_her_lines(w, "amethyst", "signal.private_judged")) == 1
