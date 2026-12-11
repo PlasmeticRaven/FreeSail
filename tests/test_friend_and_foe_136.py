@@ -969,7 +969,7 @@ def test_truth_7_892_a_station_seated_under_her_own_colours_her_officer_answers_
 
 @pytest.mark.parametrize("road", ["the signal", "the hail"])
 @pytest.mark.parametrize("shot", [False, True])
-def test_truth_7_893_an_enemy_by_her_silence_is_cleared_by_a_right_reply_until_a_shot(
+def test_truth_7_893_an_enemy_by_her_silence_is_cleared_by_a_right_answer_until_a_shot(
     tmp_path, shot, road
 ):
     """The lead's item 4: a ship held an enemy by her silence is cleared by a right answer seen
@@ -977,7 +977,8 @@ def test_truth_7_893_an_enemy_by_her_silence_is_cleared_by_a_right_reply_until_a
     shot made her stands). The two roads to an enemy by silence that rule 1 leaves (under her
     own colours her officer answers the hail: truth 7-897). By the signal: the player's British
     frigate at the console under French colours (a ruse), told when the challenge is made that
-    under the colours she shows silence is taken for an enemy's, and silent to it: an enemy at
+    under the colours she shows, an enemy's to the challenger, a ship that makes none is taken
+    for an enemy, and silent to it: an enemy at
     its five minutes ("makes no answer to the private signal: an enemy"); then she hoists her
     own and her reply is made ("answers the private signal rightly, late"). By the hail: a
     French frigate under British colours (her table French), silent to the challenge and to the
@@ -1021,7 +1022,8 @@ def test_truth_7_893_an_enemy_by_her_silence_is_cleared_by_a_right_reply_until_a
         assert w.submit("answer the private signal").kind == "signal.ordered"
         cleared = "The frigate answers the private signal rightly, late: one of ours."
     else:
-        w.submit("say to the frigate: His Majesty's ship Diana")
+        said = w.submit("say to the frigate: His Majesty's ship Diana")
+        assert said.kind in ("hail.answered", "hail.made"), (said.kind, said.text)
         cleared = "The frigate has answered our hail rightly: one of ours."
     w.run(300)
     known = _known(w, "amethyst", "the ship")

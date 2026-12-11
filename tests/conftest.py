@@ -900,7 +900,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_friend_and_foe_136.py::test_truth_7_892_a_station_seated_under_her_own_colours_her"
         "_officer_answers_at_once",
         "test_friend_and_foe_136.py::test_truth_7_893_an_enemy_by_her_silence_is_cleared_by_a_right"
-        "_reply_until_a_shot",
+        "_answer_until_a_shot",
         "test_friend_and_foe_136.py::test_truth_7_894_the_hail_of_doubt_sends_for_the_captain"
         "_asleep_below",
         "test_friend_and_foe_136.py::test_truth_7_895_under_false_colours_she_makes_no_answer_to"
