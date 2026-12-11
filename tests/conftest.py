@@ -890,6 +890,7 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_with_no_lateen",
         "test_lateen_whole.py::test_truth_filled_away_with_no_way_on_her_no_ship_without_a_whole"
         "_lateen_casts",
+        "test_lying_to_canvas.py::test_the_rule_reaches_the_polacre_alone",
         "test_magazine.py::test_the_eight_files_keep_their_charges_as_filed_and_the_new_ships"
         "_take_the_table",
         "test_mends_75.py::test_every_ship_files_own_hands_name_numbered_work_and_are_refused_in"

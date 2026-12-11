@@ -101,6 +101,7 @@ from freesail.evolutions import expr, registry
 from freesail.evolutions import trim as yard_trim
 from freesail.evolutions.scripts import (
     BRACED_WITH_THE_SAIL,
+    CANVAS_REEF,
     HANDED_ON,
     HELD_TO_PAY_OFF,
     HELM_MANOEUVRES,
@@ -502,6 +503,37 @@ class Runner:
         ship.extra["evolutions"] = self
 
     # -- the contract --------------------------------------------------------
+
+    def refusal(
+        self, ship: Ship, evolution_id: str, subject_id: str, params: dict[str, Any] | None = None
+    ) -> str | None:
+        """The words `start` would refuse this order in before queueing or beginning it (no such
+        work, it does not apply here, or the hands it names are too few for it, `_check_party`),
+        or None; nothing is started, counted or said. Read by an order that starts other work for
+        it first (a heave-to's lying-to canvas, `orders.verbs`; the lead's nudge 188), so that
+        nothing is left started for an order refused."""
+        evo = registry.get(evolution_id)
+        if evo is None:
+            return f"There is no such evolution as '{evolution_id}'."
+        try:
+            subject, sid = self._resolve_subject(ship, subject_id)
+            self._check_applies(evo, subject, sid, ship)
+            merged = dict(evo.params)
+            merged.update(params or {})
+            inst = Instance(evo=evo, subject=subject, subject_id=sid, params=merged)
+            if evo.script is not None:
+                script_cls = SCRIPTS.get(evo.script)
+                if script_cls is None:
+                    return f"'{evolution_id}' names an unknown script '{evo.script}'."
+                inst.script = script_cls(ship, merged, self._timing(ship, evo))
+            if self._crew(ship) is not None:
+                inst.want = hands.CrewRequest.from_mapping(self._crew_line_of(ship, inst))
+                self._check_party(ship, inst)
+        except OrderError as e:
+            return str(e)
+        except hands.CrewRequestError as e:
+            return f"{evolution_id}: {e}"
+        return None
 
     def start(
         self,
@@ -1323,7 +1355,9 @@ class Runner:
             inst.script.begin(self._format_context(inst))
             self._note(ship, inst, inst.evo.on_start)
             return True
-        if not inst.params.get("log_group"):  # the order's own line said it for the group
+        # the order's own line said it: for the group, or a heave-to's for the reefs of her
+        # lying-to canvas (`scripts.CANVAS_REEF`; the lead's nudge 188)
+        if not inst.params.get("log_group") and not inst.params.get(CANVAS_REEF):
             self._note(ship, inst, inst.evo.on_start)
         self._enter_next_step(ship, inst)
         return True
@@ -2281,7 +2315,10 @@ class Runner:
                 else:
                     inst.wait_line = self._waiting_line(ship, inst, got)
                 data = self._hands_data(inst, got)
-                ship.note(severity, "evolution.waiting", inst.wait_line, inst.subject_id, data)
+                if not inst.params.get(CANVAS_REEF):
+                    # a reef of a heave-to's lying-to canvas waits its turn for hands inside it,
+                    # as its line at the order says (the lead's nudge 188)
+                    ship.note(severity, "evolution.waiting", inst.wait_line, inst.subject_id, data)
             return False
         if inst.evo.id in HELM_MANOEUVRES and self._to_the_conn(ship, crew, inst):
             # the hands of the work held by the post's going to the conn are the manoeuvre's
