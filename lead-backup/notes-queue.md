@@ -1066,3 +1066,8 @@ NUDGE 224 SENT; next 225. Next free fault 105.
 == 2026-12-11 21:01 UTC ==
 VIEWER answered nudge 224 (plan 379e94fa): (1) coarser grid inland OK on three conditions: coarse cells keep their HIGHEST point; near band deep enough (30" cells want 20-30 miles; 3" cells 2-3 miles); a short blend. 30" cell = 4-6 deg from 5 miles, ~1 deg from 20. => MY 10-20 km band was too narrow by the viewer's reckoning; TELL THE OWNER (done 21:0x). (2) the reader must tell ground between the tides (in a built piece) from land with no layer: RULED IN to the chart's pass (trigger 21:00): four cases told apart, form the builder's (a `built` mask suggested). Band table widened: +40/55 km bands, a middle grid column (9" or 15"), max vs mean with Roldan worked, and whether the 3" layer's means lower Cartagena's summits. Measurement only.
 Ack to the ships session in nudge 225.
+
+== 2026-12-11 21:03 UTC ==
+KEYS HASH MERGED: a9747414 merged at 44f35a89 (run 235 shard 2 green at attempt 2, completed 20:41; check 1970 green; merged tree = gated tree 1fe04722 + my docs). Record "Package 135, the keys of today's view: the chart's five letters dropped, as merged"; row 135 updated; NUDGE 225 SENT (attribution line can be cut; viewer's answer passed on; four cases ruled in). Next nudge 226. TRUNK PUSH CHECK 1993 = 48874952332 (queued) -> READ IT and tell the owner.
+Heave-to (gate I) was staged on 21af1055 (before the keys): at its merge verify merged tree = gated tree 1acc4922 + the keys' four files + my docs.
+Player-visible: on today's page the chart's letters r,l,o,n,m no longer pick tools; [, ], \ and Escape stay.
