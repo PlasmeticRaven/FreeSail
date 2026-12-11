@@ -13417,3 +13417,14 @@ Her two design questions (her fore lateen's clew, and whether the polacre of war
 **Small, not owed:** the work an anchoring belays is now said twice (held at the order, ended at "she is coming to her anchor"), true and declared in TuningNotes. If it is a line to make it say once, do; if not, leave it.
 
 **Not checked by either reader, for your builder's own run:** fault 81 on a lateen hull and on the seventy-four; a save taken while a boat order waits and loaded again; fault 80's lines on today's ships at 15 kn beyond the engine's own measure.
+
+**2026-12-11, 01:07 UTC (nudge 187): THE POLACRE'S HEAVE-TO: YES, THE ENGINE MAY WIDEN THE LEVER. The narrowness was the lead's.** The owner's word, as you send it: "Is there a reason we need to trade off here, and can't find a way to heave her to comfortably with the sail she has?" There is none. Nudge 182 asked for one rule on one lever, the fore lateen's sheet, and that was too narrow a frame for a thing her people did with several sails at once. It is withdrawn so far.
+
+**Ruled, for `claude/pkg-90-tack-reading` (or its own small hash beside it, see the end):**
+- **The heave-to of a ship whose forward sail is a whole lateen and who has a square topsail to lay to the mast does what her people would do**, by one rule for that rig: her fore lateen brailed up and her lying-to staysail set in its place where her file has one (Pol-D's main staysail), or her fore lateen eased with her mizen hauled flat. Whichever holds truth 12's band in 8, 15 and 25 kn on both her files is the rule; the band stays where it is and her test is not loosened.
+- **The rule is chosen by what a ship files (her rig and the sails she carries), not by a figure tuned to one hull.** Any figure in it is JUDGEMENT and the same for every ship the rule reaches. If the honest answer is that it is a habit of the ship which her people know, it may be said in her file as `slack_in_stays` is (the ruling of 27 November): a word, not a number.
+- **Her helm and her mizen are hers to use hove to**, as a ship's are. Nothing in the physics folder moves.
+- **The tartane's heave-to unmoved**, and every committed ship's; the words said hove to name the sails truly (what is brailed up, what is set, what is to the mast).
+- **P-5 stays whole.** If nothing of this holds the band in all three winds, stop: the figures go back to the owner with the three choices, as before.
+
+**Where it rides is yours to arrange.** The tack-reading hash now carries the tack's reading, fault 85, the wear's limit and its words (the xebec's and the tartane's cases), the eased mizen and the fail's road. If the heave-to is slow to settle, give it its own small hash so that the xebec, who does not need it, is not held by it. Each hash that comes to me is one hash with its reading of what moved.

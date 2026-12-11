@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 00:51 UTC (THE SECOND READER ON e23515e4: fault 81 mended where it starts, nothing else moved; one more case for the commit owed by nudge 185: 'Set plain sail gives her way' is said in a gale on three gale days, the named order must read the wind). Nudge number: 186.
+Latest note: 2026-12-11, 01:07 UTC (THE POLACRE'S HEAVE-TO: yes, the engine may widen the lever beyond the fore lateen's sheet: her fore lateen brailed up and her lying-to staysail set, or eased with her mizen hauled flat, by one rule for the rig, truth 12's band held, the tartane unmoved, P-5 whole; its own small hash if it is slow, so the xebec is not held). Nudge number: 187.
