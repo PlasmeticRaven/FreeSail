@@ -272,19 +272,29 @@ On the first form of item 3 three more differed by the line of a ship of the dec
 
 ## 6. The trials and the slow tier's recorded days
 
-The five captains' trials, each run its twenty hours on the trunk (cdf1ca89) and on 7aac600f side by side, every line compared:
+The five captains' trials, each run its twenty hours on the trunk merged for pass 2 (37e1d473) and on pass 2's build (bfc8beeb; the code is the hash's), every line compared with its data at the digest's nine significant figures:
 
 | Trial | Trunk | Build | |
 |---|---|---|---|
-| the station stranger | 818 lines, 44c4e7636c10355d | 819 lines, 345cfa38bf66bd00 | moved, as pinned (section 4) |
-| the trade stranger | 1,347, b671f1c835ad9076 | the same | identical, line for line |
-| the station gale | 1,749, e33d489c0666e887 | the same | identical |
-| the station lee shore | 1,591, f1aeef300c25038e | the same | identical |
-| the trade in thick weather | 429, 254ad5d9aa78d1ce | the same | identical |
+| the station stranger | 818 lines, 44c4e7636c10355d | 819 lines, 77e6037f2107c3f8 | moved (345cfa38bf66bd00 on the hash first reported) |
+| the trade stranger | 1,347, b671f1c835ad9076 | 1,354, 0b1dc5860e8812ab | moved: seven lines more |
+| the station gale | 1,749 | the same | identical, line for line |
+| the station lee shore | 1,591 | the same | identical |
+| the trade in thick weather | 429, 254ad5d9aa78d1ce | 431, 2a7827a0c5c7f9f1 | moved: two lines more |
 
-In the station stranger the lines that differ by their words are the nine of section 4, at 9,960 to 10,260: the Palinure's verdict ("answers the private signal wrong: a stranger under false colours, an enemy." at 9,960 for "makes no answer to the private signal: an enemy." at 10,140), her reply read at 9,960 for 10,260, the frigate's own reply ordered "by the signal hands at once", and the line of the reply due at 10,200.
+- **The station stranger**, beside the hash first reported (its code at 94112f46), every line with its data: one line out and one in, nothing else. Out, the frigate's reply-due line at 10,200, "The private signal is made to us: our reply is due by 06:54; a man of war that makes none is held in doubt by her, ..." (the Palinure's challenge is in the French form: item 5, the line the lead named); in, "The brig right ahead stands towards us." at 9,720 (item 3). Beside the trunk, the lines that differ by their words are four old and five new, at 9,720 to 10,260 (the Palinure's verdict, "answers the private signal wrong: a stranger under false colours, an enemy." at 9,960 for "makes no answer to the private signal: an enemy." at 10,140; her reply read at 9,960 for 10,260; the frigate's own reply ordered "by the signal hands at once"; the lookout's line), and sixteen in their data alone, as on the hash first reported (the reply's evolution named at 10,273; fifteen figures of the helm, the trim and the lookout downstream, from 13,328 to 62,340).
+- **The trade stranger**: seven lines more, every other line, tick and figure the same: the lookout's of the French brig-sloop chasing the schooner, "The brig right astern bears down on us." (14,640, 21,600, 34,500) and "The brig-sloop of war right astern bears down on us." (19,680, 29,400), each after she had kept off ten minutes; "The brig-sloop of war right astern runs out her guns." (18,963); and the officer's report of one sent down to the captain in the gunroom, "Mr Ray sent down to the captain, in the gunroom: the brig-sloop of war right astern bears down on us." (29,460).
+- **The trade in thick weather**: two lines more, every other line the same: "The Falmouth pilot's cutter right ahead bears down on us." (11,100) and "The Falmouth pilot's cutter right astern stands towards us." (12,000).
 
-**The slow tier's recorded days** (the convoy's truths 7-152 and 7-153, the first action, every recorded passage and pinned day): every one passes on the hash as pinned (section 7). None moved but the station stranger above, so none was re-pinned but it.
+**The slow tier's recorded days.** Every pinned day of the slow tier ran on the build (section 7). Those that moved are the three trials above and four of the gates' days, each by the lookout's line of a sail standing towards her or bearing down (item 3), every other line, tick and figure the same (measured on the trunk at 37e1d473 and the build, every line with its data):
+- gate 5c's merchant passage: 3,139 lines to 3,144 (fdae7756e8885464 to 1523532f018480c4): two cutters, the Falmouth pilot's and the Brest pilot's twice;
+- gate 5c's naval cruise: 2,268 to 2,274 (2d6f7f84bed551da to 3072cf0b83a8bee2): four cutters, the Plymouth pilot's and a brig;
+- truth 7-78, the merchant passage under the fake captain: 3,151 to 3,156 (f6b4bac4104526ad to 5ad83f27ccd6e5f9): the merchant passage's five at the same ticks;
+- gate 6a's schooner on an intent alone: 2,108 to 2,111 (de33d6ed41f12624 to bf2abd9170d3c4b6): a cutter twice and the Falmouth pilot's.
+
+SLOW_DAYS_MORE
+
+Each is re-pinned in its test with its account, and in `docs/dev/TuningNotes.md` old beside new; read by reader E (section 4).
 
 ## 7. The tiers on the hash
 
