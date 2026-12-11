@@ -2339,11 +2339,14 @@ class Judgement:
         if name == "overmatched":
             return self._overmatched(p, float(th("stranger_hostile_nm", 6))) is not None
         if name == "stranger":
-            return any(not self._spoken(s) for s in p.strangers)
+            return any(
+                not self._spoken(s) and not self._doubt_overmatching(s, p) for s in p.strangers
+            )
         if name == "stranger near":
             within = float(th("investigate_nm", 10))
             return any(
                 not self._spoken(s)
+                and not self._doubt_overmatching(s, p)
                 and s.get("estimate_m") is not None
                 and float(s["estimate_m"]) / units.NAUTICAL_MILE <= within
                 for s in p.strangers
@@ -2554,29 +2557,37 @@ class Judgement:
         6: he does not close such a ship, nor run from her, for she is no enemy; he hails her if
         she comes within hail). None with none."""
         known = getattr(self, "recognised", None) or {}
-        own = int(p.own_size or 0)
-        line = self._line_of_battle_nm(p)
-        d = self.doctrine
-        hostile = float(d.threshold("stranger_hostile_nm", 6)) if d is not None else 6.0
         doubtful = []
         for s in p.strangers:
-            rec = known.get(str(s.get("id") or "")) or {}
+            sid = str(s.get("id") or "")
+            rec = known.get(sid) or {}
             est = s.get("estimate_m")
-            if not rec.get("doubt") or est is None or self._prize_of_ours(str(s.get("id"))):
+            if not rec.get("doubt") or est is None or self._prize_of_ours(sid):
                 continue
-            nm = float(est) / units.NAUTICAL_MILE
-            if nm > within_nm:
+            if float(est) / units.NAUTICAL_MILE > within_nm or self._doubt_overmatching(s, p):
                 continue
-            size = int(s.get("size") or 0)
-            # his own overmatched rule, as `_overmatched` reads it for an enemy of her force
-            if (nm <= hostile and size > own) or (
-                line > 0.0 and nm <= line and size >= LINE_OF_BATTLE_RANK
-            ):
-                continue  # her force would overmatch him: not closed
             doubtful.append(s)
         if not doubtful:
             return None
         return min(doubtful, key=lambda s: float(s["estimate_m"]))
+
+    def _doubt_overmatching(self, s: dict[str, Any], p: Perception) -> bool:
+        """Whether a sail he holds in doubt is of a force his own overmatched rule would have
+        him haul off from, were she an enemy (`_overmatched`: a bigger class where his doctrine
+        hauls off from one, a ship of the line for a lone ship of a lower class), at any
+        distance: he does not close her to investigate her (the lead's item 6)."""
+        rec = (getattr(self, "recognised", None) or {}).get(str(s.get("id") or "")) or {}
+        est = s.get("estimate_m")
+        if not rec.get("doubt") or est is None:
+            return False
+        d = self.doctrine
+        hostile = float(d.threshold("stranger_hostile_nm", 6)) if d is not None else 6.0
+        line = self._line_of_battle_nm(p)
+        size = int(s.get("size") or 0)
+        # her force alone, at any distance: he does not close her from afar either
+        return (hostile > 0.0 and size > int(p.own_size or 0)) or (
+            line > 0.0 and size >= LINE_OF_BATTLE_RANK
+        )
 
     def _may_fight(self, s: dict[str, Any]) -> bool:
         """Whether a sail is one the action may be fought with, for both bodies: the one answer,
@@ -5532,7 +5543,9 @@ class Captain(Judgement):
         return sea.get(vid) if sea is not None else None
 
     def _nearest_stranger(self, p: Perception) -> dict[str, Any] | None:
-        items = self._unspoken(p)
+        # package 136 (the lead's item 6): a man of war in doubt of a force that would
+        # overmatch him is not the stranger he closes
+        items = [s for s in self._unspoken(p) if not self._doubt_overmatching(s, p)]
         if not items:
             return None
         return min(items, key=lambda s: s.get("estimate_m") or math.inf)

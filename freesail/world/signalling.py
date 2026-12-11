@@ -137,6 +137,7 @@ def near_minute(cap: Any, p: Any) -> None:
     tick = int(world.clock.tick)
     _handle_log(cap, locker, tick, near=True)
     _judge_challenges(cap, locker, p, tick)
+    _pipe_down_owed(cap)
     _challenge_strangers(cap, locker, p, tick, near=True)
     _colours_by_doctrine(cap, locker, p, tick, near=True)
     _succession(cap, locker, tick, near=True)
@@ -908,21 +909,44 @@ def _wary(cap: Any, c: dict[str, Any], sid: str) -> None:
         pass
 
 
+# The captain's business key of a pipe-down owed to a doubt cleared (`_stand_easy`).
+PIPE_DOWN_OWED = "doubt_pipe_down"
+
+
 def _stand_easy(cap: Any, c: dict[str, Any]) -> None:
     """The doubt cleared: the hands he beat to quarters for it piped down, unless he is in
-    action (`engaging`) by then."""
+    action (`engaging`) by then; owed, and given at his next minute that will take it, where the
+    hands are at work the pipe cannot take them from (a wear in hand)."""
     if not c.pop("quarters", False):
         return
-    if getattr(cap, "state", None) == "engaging":
+    business = getattr(cap, "_business", None)
+    if isinstance(business, dict):
+        business[PIPE_DOWN_OWED] = True
+    _pipe_down_owed(cap)
+
+
+def _pipe_down_owed(cap: Any) -> None:
+    business = getattr(cap, "_business", None)
+    if not isinstance(business, dict) or not business.get(PIPE_DOWN_OWED):
         return
-    world = cap.world
-    quarters = (getattr(getattr(world, "ship", None), "extra", None) or {}).get("quarters")
-    if quarters is None or not getattr(quarters, "at_quarters", False):
+    quarters = (getattr(getattr(cap.world, "ship", None), "extra", None) or {}).get("quarters")
+    if getattr(cap, "state", None) == "engaging" or quarters is None:
+        business.pop(PIPE_DOWN_OWED, None)
         return
+    if not getattr(quarters, "at_quarters", False):
+        business.pop(PIPE_DOWN_OWED, None)
+        return
+    from freesail.orders.crew import all_hands_work
+
+    if all_hands_work(cap.world.ship):
+        return  # the hands about ship: the pipe waits for her to come round
+    result = None
     try:
-        cap.give("pipe down", why="she is one of ours")
-    except Exception:  # noqa: BLE001
-        pass
+        result = cap.give("pipe down", why="she is one of ours")
+    except Exception:  # noqa: BLE001 - refused: owed still
+        return
+    if getattr(result, "kind", "") != "order.rejected":
+        business.pop(PIPE_DOWN_OWED, None)
 
 
 def _answers_by_table(body: Any) -> bool:

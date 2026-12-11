@@ -463,8 +463,19 @@ def _read_hailer(world: Any, vessel: Any, hailer_id: str, said: str) -> None:
         return
     for judge in R._own_judges(root, vessel):
         rec = getattr(judge, "recognised", None)
-        known = rec.get(str(hailer_id)) if isinstance(rec, dict) else None
-        if not known or not (known.get("doubt") or known.get("how") == "the hail unanswered"):
+        if not isinstance(rec, dict):
+            rec = judge.recognised = {}
+        known = rec.get(str(hailer_id)) or {}
+        waiting = known.get("doubt") or known.get("how") == "the hail unanswered"
+        if not waiting:
+            # a challenge of his to the hailer still awaiting its reply (the lead's item 3: a
+            # hail answered rightly before the signal's clock runs out clears her)
+            try:
+                c = signalling._locker(judge).challenges.get(str(hailer_id))
+            except Exception:  # noqa: BLE001 - a judge with no locker of its own
+                c = None
+            waiting = isinstance(c, dict) and not c.get("verdict")
+        if not waiting:
             continue
         own = signalling._own_nation(judge)
         enemy = nations.at_war(nation, own)
