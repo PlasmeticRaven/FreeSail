@@ -80,6 +80,11 @@ class BridgeClock:
         return self.now
 
 
+# No test here asks the bridge for more than a few polls; past this many it is polling
+# without waiting, and the test fails where it would have hung.
+POLLS_AT_MOST = 1000
+
+
 class TimedGameClient(GameClient):
     """A door's client whose long poll takes the test's clock and none of the machine's:
     the game is asked at once (`wait=0`), and when it brings no turn the bridge's clock
@@ -89,6 +94,13 @@ class TimedGameClient(GameClient):
 
     def turns(self, wait: float = 0.0) -> dict[str, Any]:
         self.clock.polls.append(wait)
+        # the clock moves only by the wait asked: a bridge that asked for none at every
+        # poll would never reach its ceiling, and the test would run for ever
+        if len(self.clock.polls) > POLLS_AT_MOST:
+            raise AssertionError(
+                f"the bridge polled more than {POLLS_AT_MOST} times in one test: its "
+                f"last waits asked were {self.clock.polls[-5:]}"
+            )
         hook = self.clock.before.get(len(self.clock.polls))
         if hook is not None:
             hook()

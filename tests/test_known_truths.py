@@ -4477,10 +4477,11 @@ def _by_order(log, name: str):
 # off; the pilot of Brest boards later and nearer in, and she anchors in the road of
 # Bertheaume and in the Bay in less water than before.
 # Carried fault 88 (package 128, step 3; the owner's leave of 11 December for this mark on
-# Windows alone): on Windows the merchant passage's brig takes the ground from 101,155 s
-# and never reaches Brest (2,935 lines for 3,134; anchored once, at 100,918; the tin never
-# sold). Her day first parts from the reference's in what is decided at 93,300 s, where the
-# fix by cross bearings takes another third mark. The tests that rest on her passage are
+# Windows alone): on Windows the merchant passage's brig takes the ground from 101,158 s
+# (101,155 before the tide's change) and never reaches Brest (2,935 lines for 3,134;
+# anchored once, at 100,918; the tin never sold). Her day first parts from the
+# reference's in what is decided at 93,300 s, where the fix by cross bearings takes
+# another third mark. The tests that rest on her passage are
 # exact on the reference system and strict expected failures on Windows: the day the game
 # brings her in there, the mark fails and comes off.
 ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND = pytest.mark.xfail(
@@ -4488,7 +4489,7 @@ ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND = pytest.mark.xfail(
     strict=True,
     raises=AssertionError,
     reason="carried fault 88: on Windows the merchant passage's brig takes the ground from "
-    "101,155 s and never reaches Brest",
+    "101,158 s and never reaches Brest",
 )
 
 

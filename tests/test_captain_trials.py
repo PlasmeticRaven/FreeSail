@@ -511,12 +511,14 @@ TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at pa
 # package 127: 2 turn-waits, 1 fill-away (426 before), the states unmoved
 # package 128, step 3 (the tide's amplitude by `math.hypot`, carried fault 74's patch; the
 # one pinned day of the whole suite it moves on the reference system): 427 lines for 429,
-# the states and the anchored tick unmoved. At anchor in the road two changes of her motion
-# are not said (motion.change 10 for 12: "Pitching into it." at 25,200 s and "Rolling." at
-# 25,620 s), the tide's height there differing in its last place; on the way in one line
-# falls a second sooner (steady on her course at 5,584 for 5,585), a leeway reads 4 degrees
-# for 5 and a cast "a quarter sixteen" for "a half sixteen" (12,170). The same 427 on
-# Windows with the patch.
+# the states and the anchored tick unmoved. Two changes of her motion at anchor in the
+# road are not said (motion.change 10 for 12: "Pitching into it." at 25,200 s and
+# "Rolling." at 25,620 s), the tide's height there differing in its last place. The lines
+# kept do not all stand where they stood, as the step's second reader measured line by
+# line: fourteen lines from 5,585 to 5,746 s fall one or two seconds sooner; a yard reads
+# 36 degrees from square for 35; a sounding reads "fourteen fathoms and a half" on the
+# chart for "fifteen fathoms"; and three changes of motion move (21,240 to 21,300, 66,600
+# to 66,420, 68,160 to 68,100). The same 427 on Windows with the patch.
 TRIAL_TRADE_THICK_LINES = 427  # 429 before package 128 step 3 (58b; 489 at 56; 482 at 45)
 # decision 45, the pilot's news: 50901cf162ea95aa before; package 37p (10fee882c789666e before)
 # package 45c: every tick and the lines as they were; a line's words moved (the pilot's

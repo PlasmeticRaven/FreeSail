@@ -10,8 +10,10 @@ everywhere. With the tide's amplitude made by it the two systems sail every day 
 both to the last bit (docs/design/Report-Package128-Step3.md; the tables in
 docs/dev/census/step3/).
 
-Truth 7-840 keeps the C library's `hypot` from coming back by either road: read in the
-game's code, and watched while the tide is worked. It says nothing of `sin`, `cos` and
+Truth 7-840 guards against the C library's `hypot` coming back by two roads: the game's
+code read, each name by what its file's imports and assignments say it stands for, and
+`abs` watched while the tide is worked. What the reading cannot see is said at `_read`.
+It says nothing of `sin`, `cos` and
 the rest, which Windows' library answers differently from Linux's and no patch of a line
 or two can make one (carried fault 77).
 """
@@ -56,6 +58,9 @@ CARRIED_HYPOT = {
 
 
 def _works_in_complex(tree: ast.Module) -> bool:
+    """Whether a file works in complex numbers, by any sign of them: `cmath` brought in, a
+    complex constant, the name `complex` (called, or given as a `dtype`), numpy's complex
+    types, or an imaginary part read."""
     for node in ast.walk(tree):
         if isinstance(node, ast.Import) and any(a.name == "cmath" for a in node.names):
             return True
@@ -63,43 +68,101 @@ def _works_in_complex(tree: ast.Module) -> bool:
             return True
         if isinstance(node, ast.Constant) and isinstance(node.value, complex):
             return True
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-            if node.func.id == "complex":
-                return True
+        if isinstance(node, ast.Name) and node.id == "complex":
+            return True
+        if isinstance(node, ast.Attribute) and node.attr in ("complex64", "complex128", "imag"):
+            return True
     return False
+
+
+def _names(tree: ast.Module) -> dict[str, str]:
+    """What each name of a file stands for, as far as its imports and its plain
+    assignments of one name to another say: `import numpy as N` gives N for numpy,
+    `from numpy import hypot as nh` gives nh for numpy.hypot, `_abs = abs` gives _abs
+    for abs."""
+    names: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                names[a.asname or a.name.split(".")[0]] = (
+                    a.name if a.asname else a.name.split(".")[0]
+                )
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            for a in node.names:
+                names[a.asname or a.name] = f"{node.module}.{a.name}"
+    for _ in range(2):  # a name given another name's, once removed
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Name | ast.Attribute):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        names[target.id] = _whole(node.value, names)
+    return names
+
+
+def _whole(node: ast.expr, names: dict[str, str]) -> str:
+    """A name or a dotted name by what it stands for."""
+    if isinstance(node, ast.Name):
+        return names.get(node.id, node.id)
+    if isinstance(node, ast.Attribute):
+        return f"{_whole(node.value, names)}.{node.attr}"
+    return ast.unparse(node)
 
 
 def _read(path: Path) -> tuple[bool, list[str], list[str]]:
     """A file of the game read: whether it works in complex numbers, the lines that take
-    `abs(` there, and the lines that reach a `hypot` not `math.hypot`'s or a modulus by
-    another name (`cmath.polar`, a name brought in from `cmath`, numpy's norm)."""
+    `abs(` there, and the lines that reach a modulus or a C `hypot` by another road. A
+    name is read by what it stands for (`_names`), so an import under another name or
+    `_abs = abs` does not hide a call. The other roads: any `hypot` that is not
+    `math.hypot`; `cmath.polar`; a norm of numpy's `linalg`; anything brought in from
+    `cmath` by name; and, in a file that works in complex numbers, numpy's `abs` and
+    `absolute`, `operator.abs`, a call of `__abs__`, and `abs` given to another name or
+    passed on uncalled.
+
+    Not read, and said so: a modulus worked out by hand (`(re**2 + im**2) ** 0.5` is not
+    the C library's `hypot`, and answers alike everywhere), a function reached through
+    `getattr` or a name made at run time, and a complex number handed to a file that shows
+    no sign of them. The watched test beside this one is the second road's guard for the
+    tide itself."""
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
     tree = ast.parse(text)
     in_complex = _works_in_complex(tree)
+    names = _names(tree)
     absolutes: list[str] = []
     other: list[str] = []
+    called = {id(node.func) for node in ast.walk(tree) if isinstance(node, ast.Call)}
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and node.module == "cmath":
             other.append(lines[node.lineno - 1].strip())
+        if (
+            in_complex
+            and isinstance(node, ast.Name)
+            and node.id == "abs"
+            and isinstance(node.ctx, ast.Load)
+            and id(node) not in called
+        ):
+            other.append(lines[node.lineno - 1].strip())  # `abs` under another name
         if not isinstance(node, ast.Call):
             continue
         line = lines[node.lineno - 1].strip()
         f = node.func
-        if isinstance(f, ast.Name) and f.id == "abs" and in_complex:
-            absolutes.append(line)
-        if isinstance(f, ast.Name) and f.id == "hypot":
-            other.append(line)  # a bare name: whose it is cannot be read from the call
-        if isinstance(f, ast.Attribute):
-            owner = ast.unparse(f.value)
-            if f.attr == "hypot" and owner != "math":
-                other.append(line)
-            if f.attr == "polar" and owner == "cmath":
-                other.append(line)
-            if f.attr == "norm" and owner.endswith("linalg"):
-                other.append(line)
-            if f.attr in ("abs", "absolute") and owner in ("np", "numpy") and in_complex:
-                other.append(line)
+        whole = _whole(f, names)
+        last = whole.rsplit(".", 1)[-1]
+        if whole == "abs" and isinstance(f, ast.Name) and f.id == "abs":
+            if in_complex:
+                absolutes.append(line)
+        elif whole in ("abs", "operator.abs", "builtins.abs") and in_complex:
+            other.append(line)
+        if last == "hypot" and whole != "math.hypot":
+            other.append(line)  # numpy's, or a bare name whose owner cannot be read
+        if whole == "cmath.polar":
+            other.append(line)
+        if last == "norm" and "linalg" in whole:
+            other.append(line)
+        if whole in ("numpy.abs", "numpy.absolute") and in_complex:
+            other.append(line)
+        if last == "__abs__" and in_complex:
+            other.append(line)
     return in_complex, absolutes, other
 
 

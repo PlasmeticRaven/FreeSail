@@ -1,0 +1,14 @@
+copy	line added at the top of freesail/world/tide.py	the amplitude in Tide.at written as	the three tests of truth 7-840
+none		amplitude = math.hypot(z.real, z.imag)  # not `abs(z)`: see `constants_about`	pass (the unchanged tree)
+abs		amplitude = abs(z)	KILLED
+dunder		amplitude = z.__abs__()	KILLED
+alias-of-abs	_abs = abs	amplitude = _abs(z)	KILLED
+operator-abs	import operator	amplitude = operator.abs(z)	KILLED
+operator-abs-from	from operator import abs as oa	amplitude = oa(z)	KILLED
+numpy-hypot	import numpy as np	amplitude = float(np.hypot(z.real, z.imag))	KILLED
+numpy-hypot-from	from numpy import hypot as nh	amplitude = float(nh(z.real, z.imag))	KILLED
+numpy-abs	import numpy as np	amplitude = float(np.abs(z))	KILLED
+numpy-absolute-alias	import numpy as N	amplitude = float(N.absolute(z))	KILLED
+linalg-norm-from	from numpy.linalg import norm	amplitude = float(norm([z.real, z.imag]))	KILLED
+cmath-polar-alias	import cmath as cm	amplitude = cm.polar(z)[0]	KILLED
+abs-passed-on		amplitude = list(map(abs, [z]))[0]	KILLED
