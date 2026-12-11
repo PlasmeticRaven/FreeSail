@@ -599,3 +599,84 @@ testing report last.
 **Next:** unchanged. The tack-reading hash (or the heave-to's own hash beside it) when you say
 it is there, merged as a merge commit. Then her tack pinned in 7-724, her heave-to's rows (7-722)
 run, both tiers whole on her hash, `every_hull`, and the testing report last.
+
+## 8. 2026-12-11: the slow tier on her hash; the ranges audit asks three files outside my row
+
+The slow tier alone (`--slow -m slow`) on ce38e88, chunked: 767 passed, 9 xfailed, **7 failed**.
+
+- **Four are her heave-to's rows (7-722)**, the trader and the polacre of war at 15 and 25 kn, as
+  held since section 4.3. They wait on `claude/pkg-90-heave-to` (nudge 188).
+- **Three are the ranges audit's**, all one cause, and new to you:
+  - `tests/test_range_audit.py`, the sampled sweep and the full sweep;
+  - `tests/test_known_truths.py`, truth 7-590.
+
+  **They need `tools/range/audit-known.yaml`, and two counts in those two tests. None of the
+  three files is in my row, so I stop here and ask** (the tartane's builder asked the same, and
+  nudge 132 opened the known list for the u-ships line alone).
+
+### 8.1 What her two files make, measured
+
+I ran the audit's three roads (the full sweep, the sampled sweep and 7-590's) on her tree,
+against the trunk's known list and against a scratch copy holding her entry and `u-ships` at 24
+(section 8.3). Nothing in the tree moved. The three roads agree.
+
+| | the trunk's list | the scratch copy |
+|---|---|---|
+| a finding the list lacks | `v-fit-ahead:polacre-of-war:spanish navy 1800`, 1792-1799, 1 | none |
+| over its ceiling | `u-ships` 24 > 22; `x-words:ship-words` 21 > 19 | `x-words:ship-words` 21 > 19 (section 8.2) |
+| a listed finding no longer made | none | none |
+| 7-590's mechanical findings | 63 (the test says 62) | 63 |
+| the full sweep: a finding's years not its entry's | none | none (hers 1792-1799) |
+
+- **`v-fit-ahead`**: her war file's default fit is the San Josef's of 1800 (James vol. 3 p. 33),
+  so on a day before 1800 she sails a fit of a later year. The finding is true and of the
+  Diana's and the Concepción's kind: an earlier fit would clear it, and none is sourced; a fit
+  chosen by the day wants a reader first (u-ships). The trader's file names no year in a fit.
+- **`u-ships`** counts every ship file: her two make it 24.
+- **`x-words:ship-words`** counts the files whose era notes (served to a player by the reading of
+  her particulars) name a year later than the day. Both of hers do:
+  - the trader's cites "Winfield et al. 2023, pp. 1083-1086" for her row;
+  - the war file's cites the same and names her two fits, the San Josef's guns "of 1800" and her
+    own "of 1818".
+
+  The 19 files counted today are every committed file but the two tartanes and the merchant
+  brig, most for a later work cited the same way (the corvette's and the three-decker's 2023;
+  the bilander's, the 64's, the 74's and the privateer schooner's 2026; the boats' 1866). That
+  is the list's "data fault for milestone 7c", not mine to mend.
+
+### 8.2 The question: her era notes (my pick first)
+
+- **(a) Her notes without the modern citation; the ceiling 19 to 20.** The source is in her
+  module, where each note already points ("See tools/ships/polacre.py for every figure's
+  source"). The trader's note then names no year after Forfait's 1788 and leaves the count. The
+  war file's still names her fits of 1800 and 1818, as the Concepción's notes date her two fits.
+  It is in my row (`era_notes` in her module, the files regenerated); no test reads the words.
+- **(b) Her notes as they are; the ceiling 19 to 21**, the Diana's and the Concepción's road.
+- **(c) Her fits' years also taken out of the war file's note; the ceiling unmoved.** A player
+  of 1818 would then not be told which of her two fits she carries.
+
+### 8.3 What I ask you to open, each old beside new in `docs/dev/TuningNotes.md`
+
+1. **`tools/range/audit-known.yaml`:**
+   - her entry after the Concepción's, in its form:
+     ```yaml
+     - key: v-fit-ahead:polacre-of-war:spanish navy 1800
+       what: a polacre of war sails the fit 'spanish navy 1800' on days before 1800 (a scenario may name her)
+       years: 1792-1799
+       basis: mechanical
+       owner: a data fault for milestone 7c
+       reason: the description's default fit is of a later year than the day (package 90, the polacre; her file's other fit, of 1818, is later still). An earlier fit, or an earlier class, for that description clears it by today's readers; a fit chosen by the day would want a reader first (u-ships)
+       most: 1
+     ```
+   - `u-ships`: `most` 22 to 24, its reason carried on ("22 before the polacre's two (package
+     90), the twenty-third and twenty-fourth");
+   - `x-words:ship-words`: `most` 19 to 20 under (a), 21 under (b), its reason carried on.
+2. **`tests/test_range_audit.py`**, `test_the_known_list_holds_each_finding_owned`: the data's
+   entries 30 to 31, its comment carried on as the Concepción's builder did.
+3. **`tests/test_known_truths.py`**, truth 7-590: mechanical 62 to 63, its docstring and comment
+   carried on.
+
+The rest of the slow tier passed, her own slow tests and the viewer's among them.
+
+**Next:** your word on 8.2 and 8.3. Then the heave-to and tack-reading hashes when you say they
+are there, and her gate as before.
