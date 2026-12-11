@@ -1874,7 +1874,8 @@ def test_the_contents_says_what_each_topic_costs_measured_from_the_text_served()
     with package 57's on the royals set flying; 11,280 since package 85 cut the build's
     notes from the chapter; 11,330 since package 90's item 37 re-recorded the studding
     booms' scene in 15 knots; 11,480 since package 126 said who keeps the hands when the
-    last claimant lets them go) is the rule's."""
+    last claimant lets them go; 11,640 since package 90's xebec words said what `shorten
+    sail` takes in once nothing of its own is left, the lead's nudge 182) is the rule's."""
     world = frigate_world()
     contents = lib(world)
     assert tools.CHARS_PER_TOKEN == 4 and tools.tokens("abcde") == 2
@@ -1886,7 +1887,7 @@ def test_the_contents_says_what_each_topic_costs_measured_from_the_text_served()
         assert f"    primer {n}: {name}, {size} in " in contents
         assert whole.startswith(f"primer {n}: ") and f"the whole chapter: {size}." in whole
     three = (ROOT / "docs/primer/03-making-and-shortening-sail.md").read_text(encoding="utf-8")
-    assert tools.size_words(tools.tokens(three)) == "about 11,480 tokens"
+    assert tools.size_words(tools.tokens(three)) == "about 11,640 tokens"
     grammar = lib(world, topic="grammar", section="all").split("\n\n", 1)[1]
     # package 58a: a fourth part, the world orders (3 parts before)
     # six parts: the order language, the readings, the standing dialect, the voice, the
@@ -1958,7 +1959,7 @@ def test_a_chapter_lists_its_sections_with_sizes_and_serves_one_by_a_word_or_its
     )
     # the primer itself: its introduction in sections, and the chapters with their sizes
     primer = lib(world, topic="primer")
-    assert "  primer 3: making and shortening sail, about 11,480 tokens" in primer
+    assert "  primer 3: making and shortening sail, about 11,640 tokens" in primer
     assert lib(world, topic="primer", section="where to start").startswith("## Where to start")
 
 
