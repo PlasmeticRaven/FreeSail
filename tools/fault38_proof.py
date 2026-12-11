@@ -15,7 +15,9 @@ judgement (`Anchor.dragging`, `anchor.judge_cables`); and from the half hour on,
 than `WALKS_NO_FURTHER_M` in all, a guard against a walk (the lead's nudge 135). How far its
 ground came home as it bit, and where it came home at all after the bite (a snub too short to
 be a dragging) the minutes, the metres and the furthest from where it bit, are recorded beside
-the verdict: the anchor's physics is today's (`physics/anchor.py`, shut by nudge 128).
+the verdict: the anchor's physics is today's (`physics/anchor.py`, shut by nudge 128). Package
+134 adds, each minute, her way over the ground above a tenth of a metre a second, the circles
+her head turned, and the minutes any anchor is judged dragging (`tools/riding_proof.py`'s).
 
 Run from the repository's root, a group of ports at a time, the groups in parallel:
 
@@ -157,8 +159,20 @@ def one_run(port_id: str, words: str, place: str, minutes: int) -> dict:
     # the ground after the bite: each minute it moved, how far in all, the furthest from the bite
     last, moves, came_m, far_m, most_pull = None, [], 0.0, 0.0, 0.0
     dragging_as_it_bites = 0
+    # package 134's readings (`tools/riding_proof.py`'s): the minutes her way over the ground is
+    # above a tenth of a metre a second, the circles her head turned (the most less the least of
+    # her heading's turning, unwound), and every minute an anchor is judged dragging
+    from freesail.evolutions.scripts import _ground_speed
+
+    way_min, dragging_min = 0, 0
+    prev_head, turned, most_turned, least_turned = ship.dyn.heading, 0.0, 0.0, 0.0
     for m in range(1, minutes + 1):
         w.run(60)
+        way_min += _ground_speed(ship) > 0.1
+        turned += math.remainder(ship.dyn.heading - prev_head, 2 * math.pi)
+        prev_head = ship.dyn.heading
+        most_turned, least_turned = max(most_turned, turned), min(least_turned, turned)
+        dragging_min += any(a.dragging for a in ground_tackle(ship).anchors if a.down)
         if ship.extra.get("aground"):
             tally["aground"] += 1
             first_aground = first_aground or m
@@ -213,6 +227,9 @@ def one_run(port_id: str, words: str, place: str, minutes: int) -> dict:
             "first": moves[:6],
         },
         "most_load_over_holding": round(most_pull, 3),
+        "way_over_0_1_min": way_min,
+        "circles": round(math.degrees(most_turned - least_turned) / 360.0, 2),
+        "judged_dragging_min": dragging_min,
         "holds": holds,
     }
 
@@ -288,6 +305,15 @@ def summary(args: argparse.Namespace) -> None:
     came = [(r.get("came_home_after_bite") or {}).get("metres", 0.0) for r in rows]
     print(f"came home after the bite: at most {max(came, default=0.0)} m in a run (the walk's")
     print(f"ceiling {WALKS_NO_FURTHER_M} m)")
+    if any("circles" in r for r in rows):
+        way = [r.get("way_over_0_1_min", 0) for r in rows]
+        circles = [r.get("circles", 0.0) for r in rows]
+        judged = [r.get("judged_dragging_min", 0) for r in rows]
+        print(
+            f"way over the ground above 0.1 m/s: {sum(way)} minutes in all, at most {max(way)} in "
+            f"a run; circles turned at most {max(circles)}; judged dragging {sum(judged)} minutes "
+            f"in all, in {sum(bool(j) for j in judged)} runs"
+        )
     crept = [r for r in rows if (r.get("came_home_after_bite") or {}).get("minutes")]
     print(f"{len(crept)} runs whose anchor came home after the bite:")
     for r in crept:
