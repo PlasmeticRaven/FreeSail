@@ -301,6 +301,14 @@ main {
 /* package 37n: the player's pencil, listed over the chart's top right */
 .marks-pane { position: absolute; top: 6px; right: 6px; width: min(22em, 70%); max-height: 70%; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--rule); border-radius: 3px; font-size: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
 .marks-pane[hidden] { display: none; }
+/* fault 98: the chart's sources in its margin, under the neat line, so that nothing the chart
+   draws at its foot is covered: one small line, and their whole words over the chart's foot
+   while the pointer is on it or it has the focus; the margin keeps its height, the chart
+   its size */
+.map-margin { position: relative; flex: none; height: 17px; }
+.map-margin[hidden] { display: none; }
+.map-sources { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; box-sizing: border-box; margin: 0; padding: 1px 6px 2px; background: var(--panel); border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 10px; line-height: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-sources:hover, .map-sources:focus { height: auto; white-space: normal; outline: none; }
 .marks-inputs { display: flex; flex-direction: column; gap: 3px; padding: 5px 8px; border-bottom: 1px solid var(--rule); color: var(--ink-soft); }
 .marks-inputs label { display: flex; gap: 6px; align-items: center; }
 .marks-inputs input { flex: 1; min-width: 0; font: inherit; font-size: 12px; padding: 1px 5px; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); color: var(--ink); }
