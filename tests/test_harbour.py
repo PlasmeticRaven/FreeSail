@@ -1119,6 +1119,52 @@ def _until(test: Any, seconds: float = 60.0) -> Any:
     raise AssertionError("not there in time")
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="package 128, step 3: the harbour says a door has ended from its process's exit, "
+    "before it has the door's exit code and last line; the one-line mend is ruled by the lead "
+    "and waits for leave to change the game's code",
+)
+def test_a_door_is_running_until_the_harbour_has_its_exit_code_and_its_last_line(tmp_path):
+    """Package 128, step 3 (found by truth 7b-130 failing `None == 3` on a busy machine): a
+    door's process gone and its output not yet read out is a door still running, to the
+    page and to every reader of its state; it has ended when the harbour has its exit code
+    and the line that says so, both at once. The reader is held here until the process has
+    gone, which on a busy machine it sometimes was by itself."""
+    import threading
+
+    from freesail.ui.harbour import Door
+
+    held = threading.Event()
+
+    class HeldDoor(Door):
+        def _read(self) -> None:
+            held.wait(30)
+            super()._read()
+
+    door = HeldDoor(
+        "d1",
+        "local",
+        "watcher",
+        [sys.executable, "-c", "import sys; print('a line'); sys.exit(3)"],
+        cwd=tmp_path,
+    )
+    try:
+        assert door.proc.wait(timeout=30) == 3  # the process is gone
+        between = door.state()
+        assert door.running and between["state"] == "running" and between["code"] is None
+        assert between["words"] == "The local runner at the watcher: running."
+    finally:
+        held.set()
+        door._reader.join(timeout=30)
+    after = door.state()
+    assert not door.running and after["state"] == "ended" and after["code"] == 3
+    assert after["words"] == "The local runner at the watcher: ended (exit code 3)."
+    lines, count = door.output()
+    assert lines[0] == "a line" and count == 2
+    assert lines[-1].startswith("== The local runner at the watcher has ended (exit code 3): ")
+
+
 def test_a_door_that_dies_is_said_so_in_its_pane(tmp_path):
     port = Port(tmp_path, {"doors": {"local": {"endpoint": "http://127.0.0.1:9"}}})
     live = Live(port)

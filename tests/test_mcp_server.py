@@ -695,19 +695,7 @@ def test_a_game_with_an_mcp_watcher_replays_from_its_save_to_the_same_log(tmp_pa
 # ---------------------------------------------------------------------------
 
 
-def ask_later(g: Game, question: str, after: float) -> threading.Thread:
-    """The captain asks from the game's window `after` real seconds from now."""
-
-    def run() -> None:
-        time.sleep(after)
-        g.http.post("/api/order", json={"text": f"ask the watcher {question}"})
-
-    t = threading.Thread(target=run, daemon=True)
-    t.start()
-    return t
-
-
-def test_a_call_the_client_cuts_off_loses_no_turn_and_the_model_sees_it_once(tmp_path):
+def test_a_call_the_client_cuts_off_loses_no_turn_and_the_model_sees_it_once(tmp_path, monkeypatch):
     """Playtest 3's lost sample, through the SDK with a real cancellation: the client
     gives up on a `say` (its timeout sends `notifications/cancelled`) while the bridge
     waits; the captain's question opens the model's turn after that, and the bridge's
@@ -717,11 +705,29 @@ def test_a_call_the_client_cuts_off_loses_no_turn_and_the_model_sees_it_once(tmp
     answers the question it has read."""
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
-    b = g.bridge(wait=10, slice_s=5.0)
+    # Package 128, step 3 (the lead's word of 10 December: the same rule as the three clock
+    # tests): the bridge's clock is the test's, and the two things that had to fall in
+    # order by the machine's clock fall in order by turns. The captain asked "0.8 seconds
+    # from now" against a client that cut the call at 0.3, and the words wanted the cut
+    # within half a second of the call's start ("cut off after 0 seconds"). Now the say's
+    # first poll that waits is held until the bridge has booked the client's cut, and only
+    # then does the captain ask: the cut comes first on any machine, and the bridge's clock
+    # has not moved, so it says 0 seconds.
+    clock = BridgeClock()
+    b = g.bridge(wait=10, slice_s=5.0, clock=clock, monkeypatch=monkeypatch)
+    asked: list[bool] = []
+
+    def the_captain_asks_once_the_call_is_cut() -> None:
+        deadline = time.monotonic() + 30
+        while not b._cut and time.monotonic() < deadline:
+            time.sleep(0.01)
+        asked.append(bool(b._cut))
+        g.http.post("/api/order", json={"text": "ask the watcher whether the jib draws"})
 
     async def script(c):
         await c.call_tool("state", {})  # the brief, with the first turn open
-        ask_later(g, "whether the jib draws", after=0.8)
+        # the say looks once with no wait, then polls: before that poll, the cut and the ask
+        clock.before[len(clock.polls) + 2] = the_captain_asks_once_the_call_is_cut
         with pytest.raises(Exception):  # noqa: B017 (the SDK's timeout error)
             await c.call_tool("say", {"text": "All quiet."}, read_timeout_seconds=0.3)
         deadline = time.monotonic() + 10
@@ -732,6 +738,7 @@ def test_a_call_the_client_cuts_off_loses_no_turn_and_the_model_sees_it_once(tmp
         return first, second
 
     first, second = session(b, script)
+    assert asked == [True] and clock.now == 0.0  # asked after the cut; no wait was waited out
     assert first.startswith(
         "Your call to stand_by was not run: your last call was cut off by the client before "
         "its result reached you, and that result comes first."
@@ -1270,7 +1277,7 @@ def test_the_bridge_asks_for_its_station_again_when_the_game_has_none(tmp_path):
     assert g3.world.agents == {} and b.phase == M.STOPPED
 
 
-def test_the_bridges_wait_adapts_when_the_client_cuts_a_waiting_call_short(tmp_path):
+def test_the_bridges_wait_adapts_when_the_client_cuts_a_waiting_call_short(tmp_path, monkeypatch):
     """Item 8: a `say` or a `stand_by` held open for the next turn and cut by the client
     sooner than the bridge waits shortens the wait to a little under the cut (never below
     the floor), so that the bridge's own "Still waiting" comes back before the client's
@@ -1278,7 +1285,14 @@ def test_the_bridges_wait_adapts_when_the_client_cuts_a_waiting_call_short(tmp_p
     now. A read cut off shortens nothing."""
     g = Game(tmp_path)
     yes_on_record(tmp_path / "consent")
-    b = g.bridge(wait=120.0, slice_s=0.2)
+    # Package 128, step 3 (the lead's word of 10 December): the bridge's clock is the
+    # test's. The cut was read from the machine's clock "a few microseconds after the
+    # minute was set" and the wait held within a hundredth of a second of fifty; and the
+    # say's wait was looked for from another thread every fiftieth of a second. Now the
+    # say's first poll that waits is held until the test has cut the call, a minute of the
+    # bridge's own clock after its start, and the wait is fifty seconds exactly.
+    clock = BridgeClock()
+    b = g.bridge(wait=120.0, slice_s=0.2, clock=clock, monkeypatch=monkeypatch)
     b.call("state", {})
     cid = b.begin_call()
     b.call("readings", {}, call_id=cid)
@@ -1286,21 +1300,24 @@ def test_the_bridges_wait_adapts_when_the_client_cuts_a_waiting_call_short(tmp_p
     assert b.wait == 120.0 and b.adapted_from is None
     b._take_lost()
     cid = b.begin_call()
+    waiting, cut = threading.Event(), threading.Event()
+
+    def held_until_the_cut() -> None:
+        waiting.set()
+        assert cut.wait(30)
+
+    clock.before[len(clock.polls) + 2] = held_until_the_cut  # after its look with no wait
     got: dict[str, str] = {}
     t = threading.Thread(target=lambda: got.update(r=b.call("say", {}, call_id=cid)))
     t.start()
-    deadline = time.monotonic() + 5
-    while cid not in b._waiting and time.monotonic() < deadline:
-        time.sleep(0.02)
+    assert waiting.wait(30) and cid in b._waiting
     with b._book:
-        b._started[cid] = time.monotonic() - 60.0  # as if the client had cut it at a minute
+        b._started[cid] = clock.now - 60.0  # as if the client had cut it at a minute
     b.cut_off(cid)
-    t.join(timeout=5)
+    cut.set()
+    t.join(timeout=30)
     assert not t.is_alive()
-    # the cut is read from the monotonic clock a few microseconds after the minute was
-    # set, so the wait is a hair over fifty on Linux (exactly fifty on Windows, whose
-    # clock is coarser): the fold-in of m5c-c
-    assert abs(b.wait - (60.0 - M.WAIT_MARGIN_S)) < 0.01 and b.adapted_from == 120.0
+    assert b.wait == 60.0 - M.WAIT_MARGIN_S == 50.0 and b.adapted_from == 120.0
     assert b.told_owner[-1] == (
         "FreeSail: the client cut a waiting call after 60 seconds; the bridge now waits 50 "
         "seconds at a time (it was 120 seconds)."
