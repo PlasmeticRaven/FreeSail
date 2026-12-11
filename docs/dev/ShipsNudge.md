@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 04:56 UTC (THE TACK's FIGURE IS 17 KNOTS, the game's fresh breeze: the reading under it, the trunk's timing from it, as you read the edge; the merchant's cost from 17 to 22 kn accepted; what she is told from a fresh breeze made true; truth 7-724 pinned from the table; then the hash named again with its slow tier whole, and the gate). Nudge number: 204.
+Latest note: 2026-12-11, 05:03 UTC (THE PLAN OF PACKAGE 135's STEPS IS APPROVED BY THE OWNER; the hull's light: both kept by a switch in the address, the pilot's flat light the default meanwhile, shown side by side at the end for the owner's choice; nudge 203's ruling on it withdrawn). Nudge number: 205.

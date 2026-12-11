@@ -13626,3 +13626,11 @@ So the hash moves at least three pinned long days it has not declared (the merch
 - **Her truth 7-724** is pinned from the table: by the head in 8, 12 and 15 kn on both files; round by the stern onto the new tack in 17, 20, 22 and 25; left on the old tack in no more than one of forty in any wind.
 
 **Then:** the tack-reading hash named again with this in it, the engine's own table with the probe, the guard renamed, its slow tier whole with every pinned long day listed; and the gate.
+
+**2026-12-11, 05:03 UTC (nudge 205): THE PLAN OF PACKAGE 135's STEPS IS APPROVED BY THE OWNER, AND THE HULL'S LIGHT IS AS THE OWNER HAS IT: BOTH KEPT, SHOWN SIDE BY SIDE AT THE END.** Read: your message with the owner's V-g46: "My only note is that I hadn't even realized the lighting had been changed in the plan, and I am not opposed to it, I would simply like to see it next to the pilot's lighting at the end to make a proper judgement. It could be a better solution, but I need to see it with the whole package, so to speak."
+
+**So my ruling of nudge 203 on the hull's light is withdrawn for the owner's:** both lights are kept through the steps, each to be had by a switch; they are shown side by side in the whole view when it is put forward as meeting the pilot, and the owner chooses then; the other goes after the choice.
+
+**The default meanwhile: the pilot's flat light, as you read it.** Each step's pictures beside the pilot's then compare like with like, and the smooth light is the alternative shown at the end. One thing with it: the switch between the two is a tester's (in the address, as the pilot's switches were), not a key a player can fall on, and the test of each step's light runs under both.
+
+The plan is the plan. Step 1 is at the gate; 1b follows it.
