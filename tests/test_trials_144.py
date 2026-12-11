@@ -1313,9 +1313,8 @@ def test_truth_7_923_every_situation_runs_to_its_end_twice_the_same(situation, a
     rows = []
     for n in (1, 2):
         out = tmp_path / f"run{n}"
-        code = RG.main(
-            [str(path), "--agent", agent, "--out", str(out), "--date", "d"], out=io.StringIO()
-        )
+        argv = [str(path), "--agent", agent, "--out", str(out), "--date", "d"]
+        code = RG.main([*argv, "--saves", str(tmp_path / "saves")], out=io.StringIO())
         assert code == 0
         folder = out / "d" / situation
         row = json.loads((folder / f"{agent}.json").read_text())
