@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 01:07 UTC (THE POLACRE'S HEAVE-TO: yes, the engine may widen the lever beyond the fore lateen's sheet: her fore lateen brailed up and her lying-to staysail set, or eased with her mizen hauled flat, by one rule for the rig, truth 12's band held, the tartane unmoved, P-5 whole; its own small hash if it is slow, so the xebec is not held). Nudge number: 187.
+Latest note: 2026-12-11, 15:05 UTC (THE ENGINE's ANCHOR WORDS ARE MERGED, the trunk at 08e530ec; faults 79, 80, 81 mended; step 1b waits on one re-run of a known clock test; no reply needed). Nudge number: 221.
