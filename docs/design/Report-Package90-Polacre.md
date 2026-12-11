@@ -792,7 +792,7 @@ stays and wore round", by the stern):
   - the polacre of war 13 of 40 in 20 kn, under the lateen's tack line, 26 in 22 kn and 37 in
     25 kn;
   - the merchant polacre 3, 8 and 17.
-  
+
   With the reading taken away, nearly all of them come round by the stern instead and make
   ground to windward (+259 to +568 m).
 - So on her files the cost the engine found on the lead's probe in 25 kn begins at 20 kn, for
