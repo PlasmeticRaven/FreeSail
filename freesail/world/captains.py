@@ -2682,6 +2682,11 @@ class Captain(Judgement):
         self.leg_shaped_tick: int | None = None
         self.stand_in = False  # a model's door silent: the judgements stand in
         self.seated = False  # a model holds the captain's station
+        # package 136: the tick of the sample the captain's station last replied to, and
+        # whether it is paused (the harness writes both, as it writes `seated`; the hail of
+        # doubt's five minutes for a ship a station commands, `signalling._held_turn_had`)
+        self.station_turn_from = -1
+        self.station_paused = False
         # the player's hand (decision 41; package 40c): a direct order of the ship's given
         # at the prompt on an intent scenario makes him stand aside, his book struck,
         # until `captain: carry on` gives her back to him

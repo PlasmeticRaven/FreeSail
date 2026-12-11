@@ -951,13 +951,41 @@ def _pipe_down_owed(cap: Any) -> None:
 
 def _answers_by_table(body: Any) -> bool:
     """Whether the table answers her hail (a rules captain's ship, near or far), rather than a
-    station seated at her captain's or the player at her helm (`hail.model_holds_her`)."""
-    from freesail.world import hail as H
-
+    station seated at her captain's or the player at her helm, by the marks the harness writes on
+    her captain (`seated`, `station_paused`; the lead's word of 10 December: the world reads the
+    marks, and imports nothing of the agents' for this): her captain's seat held and not paused,
+    or the followed hull (the player's) with no rules captain commanding her, is not the table."""
     crew = getattr(body, "crew", None)
     if crew is None:
         return True
-    return not H.model_holds_her(crew)
+    cap = getattr(crew, "captain", None)
+    if cap is not None and getattr(cap, "seated", False):
+        return bool(getattr(cap, "station_paused", False))
+    players = getattr(crew, "parent", None) is None
+    return not (players and (cap is None or not getattr(cap, "commands", True)))
+
+
+def _her_captain(body: Any) -> Any:
+    """The rules-based captain of her hull, where she has one: the seat that commands her is
+    his station (the harness writes `seated`, `station_paused` and `station_turn_from` on him)."""
+    crew = getattr(body, "crew", None)
+    return getattr(crew, "captain", None) if crew is not None else None
+
+
+def _held_turn_had(body: Any, hailed: int) -> bool:
+    """Whether the ship's answer to a hail made at `hailed` can be judged missing (the lead's
+    word on the hail's five minutes, 10 December 2026): a station at her captain's seat has had
+    its turn, a reply to a sample opened at or after the hail (`station_turn_from`, written by
+    the harness at each reply of the captain's station, and so had again by a replay of the
+    stations' recorded acts); a seat paused counts as having had it; with no seat (the player at
+    the console) the game's clock is the player's own, and it has. A door that never answers
+    never has its turn: she stays in doubt and nobody fires (no cap is built)."""
+    cap = _her_captain(body)
+    if cap is None or not getattr(cap, "seated", False):
+        return True
+    if getattr(cap, "station_paused", False):
+        return True
+    return int(getattr(cap, "station_turn_from", -1)) >= int(hailed)
 
 
 def _hail_in_doubt(cap: Any, p: Any, c: dict[str, Any], sid: str, body: Any, tick: int) -> None:
@@ -965,8 +993,9 @@ def _hail_in_doubt(cap: Any, p: Any, c: dict[str, Any], sid: str, body: Any, tic
     hails her ('What ship is that?'): an answer in his own side's words clears her
     (`_watch_open` reads it next minute); none within `HAIL_WAIT_S` makes her an enemy, "makes no
     answer to the hail either". A ship the table answers answers at once; a ship whose answer is
-    the player's or a station's hears the hail (urgent, so a held station wakes) and is waited
-    for."""
+    the player's or a station's hears the hail (urgent, so a held station wakes), and the five
+    minutes do not run out before her captain's station has had its turn (`_held_turn_had`); a
+    station released or paused before it, the table answers for her then."""
     from freesail.world.ships import HAIL_NM
 
     item = next((s for s in p.strangers if s.get("id") == sid), None)
@@ -977,16 +1006,27 @@ def _hail_in_doubt(cap: Any, p: Any, c: dict[str, Any], sid: str, body: Any, tic
             return
         c["hailed"] = tick
         if getattr(cap, "vessel", None) is not None and getattr(cap.vessel, "crew", None) is None:
-            _hail_far(cap, sid, body, tick)
+            answered = _hail_far(cap, sid, body, tick)
         else:
-            _hail_near(cap, body, tick)
+            answered = _hail_near(cap, body, tick)
+        c["hail_held"] = not answered  # her answer left for her captain's station or the player
         return
+    her = _her_captain(body)
+    if c.get("hail_held") and her is not None:
+        seated = bool(getattr(her, "seated", False))
+        # released: no seat now, and her rules-based captain commands her again (where she has
+        # none, the console's: the player's own, on the game's clock)
+        released = not seated and bool(getattr(her, "commands", False))
+        paused = seated and bool(getattr(her, "station_paused", False))
+        if released or paused:
+            # her captain's station released or paused before its turn: her book answers
+            c["hail_held"] = False
+            _table_answers(cap, sid, body, tick)
+            return
     if tick - int(hailed) < HAIL_WAIT_S:
         return
-    if not _answers_by_table(body):
-        # a ship whose answer is a station's or the player's: the five minutes for a held
-        # station wait on the lead's word (package 136, the lead's item 7); she stays in doubt
-        return
+    if c.get("hail_held") and not _held_turn_had(body, int(hailed)):
+        return  # her captain's station has not yet had its turn since the hail
     shown = body.nation_shown if hasattr(body, "nation_shown") else None
     recognise(cap, sid, shown, "the hail unanswered", True)
     c["hail_unanswered"] = tick
@@ -999,7 +1039,41 @@ def _hail_in_doubt(cap: Any, p: Any, c: dict[str, Any], sid: str, body: Any, tic
     )
 
 
-def _hail_near(cap: Any, body: Any, tick: int) -> None:
+def _table_answers(cap: Any, sid: str, body: Any, tick: int) -> None:
+    """Her book's answer to a hail of doubt left for a station that was released or paused
+    before its turn (the lead's word on the hail's five minutes): by table, read for her nation
+    as any answer is."""
+    from freesail.world import hail as H
+
+    said = DOUBT_HAIL_WORDS
+    other = getattr(body, "crew", None)
+    near = not (getattr(cap, "vessel", None) is not None and cap.vessel.crew is None)
+    hailer_world = cap.world if near else _root_world(cap)
+    answer = H.answer_by_table(hailer_world, body, said, other_world=other)
+    if other is not None:
+        other.record(
+            Severity.NOTABLE,
+            "hail.answered",
+            f"Answered the hail by her book: '{answer}'.",
+            data={"id": _own_id(cap), "words": said, "answer": answer, "own": True},
+        )
+    if near:
+        who = H._words_for(cap.world, body)
+        cap.world.record(
+            Severity.NOTABLE,
+            "hail.answered",
+            f"{_cap(who)} answers the hail: '{answer}'.",
+            data={"id": sid, "words": said, "answer": answer, "own": False},
+        )
+    else:
+        _story(cap.vessel, tick, f"{str(getattr(body, 'name', '') or 'she')} answers: '{answer}'")
+    nations = _nations(cap)
+    nation = H.nation_in_words(nations, answer)
+    if nation and nations is not None:
+        recognise(cap, sid, nation, "the hail", bool(nations.at_war(nation, _own_nation(cap))))
+
+
+def _hail_near(cap: Any, body: Any, tick: int) -> bool:
     """The near body's hail of doubt, by the trumpet from his own deck (`hail.deliver`: heard on
     her deck, answered by table or left for her captain's station or the player)."""
     from freesail.world import hail as H
@@ -1013,10 +1087,10 @@ def _hail_near(cap: Any, body: Any, tick: int) -> None:
         f"Hailed {who} by the trumpet: '{said}'.",
         data={"id": body.id, "words": said, "questions": H.questions_in(said), "doubt": True},
     )
-    H.deliver(world, body, said, tick, doubt=True)
+    return H.deliver(world, body, said, tick, doubt=True) is not None
 
 
-def _hail_far(cap: Any, sid: str, body: Any, tick: int) -> None:
+def _hail_far(cap: Any, sid: str, body: Any, tick: int) -> bool:
     """The far body's hail of doubt: a rules captain's ship is spoken by the standard exchange
     (`FarCaptain.speak`, each reading the other's nation); a ship whose answer is the player's
     or a station's hears it on her deck, and her `say to her` is read by this captain
@@ -1026,7 +1100,7 @@ def _hail_far(cap: Any, sid: str, body: Any, tick: int) -> None:
     said = DOUBT_HAIL_WORDS
     if _answers_by_table(body) and getattr(body, "brain", None) is not None:
         cap.speak(sid)
-        return
+        return True
     other = getattr(body, "crew", None)
     _story(cap.vessel, tick, f"hailed {str(getattr(body, 'name', '') or 'her')}: '{said}'")
     if other is None:
@@ -1036,8 +1110,9 @@ def _hail_far(cap: Any, sid: str, body: Any, tick: int) -> None:
             nations = _nations(cap)
             enemy = nations is not None and nations.at_war(nation, _own_nation(cap))
             recognise(cap, sid, nation, "the hail", bool(enemy))
-        return
+        return True
     H.hear_hail(other, cap.vessel, said, tick)
+    return False
 
 
 # The wait for the answer to each hoist of the private signals made in succession (package 76,
