@@ -141,6 +141,28 @@ def parse(ship: Ship, text: str, vocab: Vocabulary | None = None) -> Order:
     return order
 
 
+_GUN_WORDS = frozenset({"gun", "guns", "carronade", "carronades", "battery", "tier"})
+
+
+def _guns_of_a_deck_run_out(ship: Any, verb_phrase: str, rest: list[str]) -> None:
+    """`run out the lower deck guns`, `run in the quarterdeck guns` (package 133, carried fault
+    39): the bare 'run out' and 'run in' are a running bowsprit's and a boom's, and the words
+    were refused as a part of the rig she has not ("There is no such part as the lower deck
+    guns in this ship; did you mean the lower yards?"). Her guns are run out and in together at
+    one word, and the refusal says so, naming it."""
+    from freesail.orders.gunnery import _deck_said
+
+    words = [w for w in rest if w not in ("the", "her", "your")]
+    if not (_GUN_WORDS & set(words)) and _deck_said(" ".join(words)) is None:
+        return
+    if not getattr(ship, "guns", None):
+        raise OrderError("She carries no guns.")
+    way = "out" if verb_phrase.endswith("out") else "in"
+    raise OrderError(
+        f"Her guns are run {way} together at the one word, every deck's: say 'run {way} the guns'."
+    )
+
+
 def _parse(ship: Ship, text: str, vocab: Vocabulary | None = None) -> Order:
     vocab = vocab or load_vocabulary()
     norm = normalise(text).replace("°", " degrees ")
@@ -292,6 +314,8 @@ def _parse(ship: Ship, text: str, vocab: Vocabulary | None = None) -> Order:
             _no_sail_before_the_occasion(
                 ship, verb, [*rest, *(w for seg in segments[1:] for w in seg)], vocab
             )
+        if verb in ("rig out", "rig in") and verb_phrase.startswith("run"):
+            _guns_of_a_deck_run_out(ship, verb_phrase, rest)
         obj, side_word, rest = _match_object(ship, rest, vocab, verb, spec)
         if verb == "trim" and obj is not None:
             # "trim the spanker sheet", "tend the jib sheets" (package 33c; playtest 12):

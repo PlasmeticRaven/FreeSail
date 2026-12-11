@@ -452,19 +452,21 @@ def test_at_quarters_every_crew_of_every_fit_is_manned(fit):
 
 
 def test_every_evolutions_want_against_her_watches_is_listed():
-    """Dia-D §6.2: every evolution of data/evolutions/ (the registry's 113), its crew line asked
+    """Dia-D §6.2: every evolution of data/evolutions/ (the registry's 115), its crew line asked
     of her watch on deck alone by night, through the muster's own request (`crew.hands`): her
     watches are 71 and 70 (46 and 45 seamen with 25 soldiers each, package 119's rule for the odd
     hands), and the request takes any idle hand on deck, its stations ranked first; so every one
-    of the 85 numbered evolutions is manned whole by either watch, none calls all hands for too
-    few and none waits; the other 28 are all hands' work by their files. Old: 110, 83 and 27,
-    before the package's A5 and A6 (`take_in_pole` and `furl_pole`, numbered) and A1a (the
-    whole lateen's `change_lateen`, all hands); no other evolution's answer moved. Her design's
+    of the 87 numbered evolutions is manned whole by either watch, none calls all hands for too
+    few and none waits; the other 28 are all hands' work by their files. Old: 113, 85 and 28,
+    before the boat's two (`veer_boat_astern` and `hoist_in_boat`, numbered, eleven hands each:
+    the owner's B-1 to B-7, the engine's `20afc0a5`); 110, 83 and 27 before the package's A5 and
+    A6 (`take_in_pole` and `furl_pole`, numbered) and A1a (the whole lateen's `change_lateen`,
+    all hands); no other evolution's answer moved. Her design's
     "the anchor's twelve forecastle hands against her watch's seven" reads by station: the
     request makes up the twelve from the watch's other hands."""
     spec = load_spec(HER)
     evos = load_directory()
-    assert len(evos) == 113  # 110 before the package's A1a and A5-A6
+    assert len(evos) == 115  # 113 before the boat's two, 110 before the package's A1a and A5-A6
     by = {}
     for watch in (Watch.STARBOARD, Watch.LARBOARD):
         crew = muster(spec.crew, Rng(7).stream("muster"))
@@ -484,7 +486,8 @@ def test_every_evolutions_want_against_her_watches_is_listed():
             by.setdefault(said, set()).add(name)
     assert by["starboard"] == 71 and by["larboard"] == 70
     assert set(by) == {"starboard", "larboard", "all hands", hands.ENOUGH}
-    assert len(by["all hands"]) == 28 and len(by[hands.ENOUGH]) == 85  # 27 and 83 before
+    assert len(by["all hands"]) == 28 and len(by[hands.ENOUGH]) == 87  # 85 before the boat's two
+    assert {"veer_boat_astern", "hoist_in_boat"} <= by[hands.ENOUGH]
     assert {"tack", "wear", "weigh_anchor", "clear_for_action"} <= by["all hands"]
     assert {"let_go_anchor", "heave_to", "fill_away", "back_anchor"} <= by[hands.ENOUGH]
 
@@ -564,7 +567,9 @@ def test_no_committed_ships_reading_holds_a_doubled_article():
 
     doubled = re.compile(r"\b(a|an|the)\s+(a|an|the)\b", re.IGNORECASE)
     files = sorted((ROOT / "data" / "ships").glob("*.yaml"))
-    assert len(files) == 20
+    # old: 19; 20 since the Concepción's file (package 90), 21 with the tartane's two before it;
+    # 22 with both
+    assert len(files) == 22
     for path in files:
         spec = load_spec(path)
         words = ship_class_words(spec, spec.name)
@@ -751,8 +756,9 @@ def test_truth_7_664_she_goes_about_as_a_light_ship_does(wind_kn, heading):
     Her tack's band is her own, 180 to 330 s (the lead's ruling of nudge 32): the floor JUDGEMENT,
     a small ship quick in stays; the ceiling about half again her slowest tack as measured then
     (216 s), JUDGEMENT. Her slow tacks', 300 to 420 s, JUDGEMENT: her tack in light airs, and since
-    her key those she waits for the wind ahead in. Truth 10's 285 to 600 s is Luce's five to ten
-    minutes for a frigate of 42 m. The ground each tack loses is recorded, not asserted. Old: three
+    her key those she waits for the wind ahead in. Truth 10's 285 to 600 s is its own five to ten
+    minutes for a frigate of 42 m (JUDGEMENT; no time is Luce's: see truth 10). The ground each
+    tack loses is recorded, not asserted. Old: three
     tacks in 15 knots alone, 232, 235 and 238 s (206, 215 and 216 with the frigate's spanker
     scaled), and her wear, now its own case below."""
     from tests.test_known_truths import close_hauled_on_starboard, until

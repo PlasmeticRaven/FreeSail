@@ -402,7 +402,15 @@ def until(world, kinds, limit: int) -> tuple[list, int]:
 
 
 def test_truth_10_the_frigate_tacks_in_five_to_ten_minutes_and_gains_to_windward():
-    """Luce's "five to ten" minutes. Whether a tack gains or loses ground is a knife's edge
+    """Five to ten minutes: truth 10's own band for a frigate, JUDGEMENT (the spec's,
+    docs/TechnicalSpec-M0-M2.md, which gives no source). It was long given here to Luce: his
+    page on tacking (1884, ch. XXIV, p. 417) gives the moment to haul the after yards and no
+    time. The one time in the repository's Luce is a single occasion: a merchant ship "of about
+    six hundred tons" that slipped her cables under sail and "in less than ten minutes ... was
+    tacked" (Luce 1866, the printing of 1877, "Getting under way", about p. 407). Corrected by
+    package 133 (carried fault 30); the band is as it was.
+
+    Whether a tack gains or loses ground is a knife's edge
     in the model, decided by the way she carries out of stays: as she gathers way on the
     new tack she gripes up with too little way for her helm (spec M5 §33 item 26), and at
     five knots in she may come to, go astern and lose what she gained. Before package
@@ -746,7 +754,8 @@ def test_truth_19_a_tack_belays_the_royals_being_set_and_they_resume_after():
     world.submit("tack ship")
     done, seconds = until(world, ("ship.tacked", "ship.missed_stays"), 900)
     assert [e.kind for e in done] == ["ship.tacked"]
-    # Luce's five to ten minutes (465 s since package 37p's trim, 300 to 420 before)
+    # truth 10's five to ten minutes, a frigate's, JUDGEMENT (no time is Luce's: see truth
+    # 10; 465 s since package 37p's trim, 300 to 420 before)
     assert 300 <= seconds <= 600, f"tacked in {seconds} s"
     belayed = events(world, "evolution.belayed", after=start - 1)
     assert belayed and all("royal" in e.text for e in belayed)
@@ -1966,7 +1975,12 @@ LOST = ("sail.blown_out", "spar.carried_away", "line.parted")
 # (two reefs were in; the first measurement had three and the close reef refused); the
 # captain's "make sail after the gale" at 05:55 and the topgallants set again at 06:34;
 # plain sail from about 07:00.
-GATE_DAY_SUNSET_TICK = 57052
+# Package 133 (carried fault 27a; re-measured): the watch braces her yards for the course as
+# her sail is made (340), she runs further to the south-eastward by sunset and the sun sets
+# on her 83 s sooner; every other tick of the pinned day's routines (the heavy weather, the
+# three shortenings, the fourteen trims on a shift, the topgallants again) is as it was,
+# nothing lost; 656 lines for 613, six strain warnings for two.
+GATE_DAY_SUNSET_TICK = 56969  # package 133 (57052 before)
 GATE_DAY_HEAVY_WEATHER_TICK = 74336
 GATE_DAY_TOPGALLANTS_AGAIN_TICK = 95650
 # Package 29b (all hands a pool action; trim on a shift; the grouped lines): the three
@@ -2514,24 +2528,37 @@ GATE_5A_DAY_SAVES = (16 * 3600, 21 * 3600)
 # staysail set at 01:26; nothing lost, no spar carried away; "make sail after the gale"
 # at 08:13 and the captain's "topgallants again" at 08:52 (before this package it had not
 # fired by nine).
-GATE_5A_SUNSET_TICK = 57039
-GATE_5A_SHORTEN_SAIL_TICK = 63200
-GATE_5A_GALE_CANVAS_TICK = 69115
-GATE_5A_HEAVY_WEATHER_TICK = 74245
-GATE_5A_FIRST_SQUALL_TICK = 76673
-GATE_5A_CLOSE_REEFS_IN_TICK = 75099  # package 57 (75103 before)
-GATE_5A_MAKE_SAIL_TICK = 101624
-GATE_5A_TOPGALLANTS_AGAIN_TICK = 103978  # 103976 before package 37p
+# Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at the
+# start on a compass course with her yards square as rigged, the watch braces them for the
+# course as the sail goes up (354, "Sail is made and she is steered SE (135°): the watch
+# braces her yards for the course", braced 14 degrees from square at 420), where before they
+# stood square till the book's first trim. She stands on from another place and the systems'
+# wind and sea reach her at other minutes: every tick of the day's routines moves by one to
+# eight minutes, old beside new below; the starter's "shorten sail for weather" fires a
+# second time (65389: the topgallants already in, a second reef in the topsails), where it
+# fired once; the close reefs are in before the first squall as before (75226 and 76838; 65
+# knots); nothing is lost and no spar is carried away, as before; 33 strain warnings for 40.
+GATE_5A_SUNSET_TICK = 56986  # package 133 (57039 before)
+GATE_5A_SHORTEN_SAIL_TICK = 63254  # package 133 (63200 before)
+GATE_5A_SHORTEN_SAIL_AGAIN_TICK = 65389  # package 133 (once only before)
+GATE_5A_GALE_CANVAS_TICK = 69613  # package 133 (69115 before)
+GATE_5A_HEAVY_WEATHER_TICK = 74344  # package 133 (74245 before)
+GATE_5A_FIRST_SQUALL_TICK = 76838  # package 133 (76673 before)
+GATE_5A_CLOSE_REEFS_IN_TICK = 75226  # package 133 (75099 at package 57; 75103 before)
+GATE_5A_MAKE_SAIL_TICK = 101744  # package 133 (101624 before)
+GATE_5A_TOPGALLANTS_AGAIN_TICK = 104135  # package 133 (103978 before; 103976 before 37p)
 GATE_5A_LOST: list[str] = []
 # The sea's words through the day: a short chopping sea from 05:04, a heavy sea from
 # 20:45 as the gale comes on, a very heavy sea from 01:51, and going down to a heavy sea
 # at 08:26, hours after the wind eased (the ten-minute mean under a moderate gale from
 # about five).
+# Package 133 (27a, above; she is in another place): a heavy sea from 61440 (60300 before), a
+# very heavy sea from 79200 (78660), going down to a heavy sea at 101280 (102360).
 GATE_5A_SEA_TICKS = {
     "A short chopping sea getting up.": 3840,
-    "A heavy sea getting up.": 60300,
-    "A very heavy sea getting up.": 78660,
-    "A heavy sea, the sea going down.": 102360,
+    "A heavy sea getting up.": 61440,
+    "A very heavy sea getting up.": 79200,
+    "A heavy sea, the sea going down.": 101280,
 }
 # Package 32e (the sheet holds the trim): every tick of the day's routines held; the
 # lines are the starter book's "tend the sheets" firing every glass (fifty-seven times, the
@@ -2547,13 +2574,15 @@ GATE_5A_SEA_TICKS = {
 # storm line); the topgallants again two seconds later; nothing lost.
 # the well's order gone from the starter book, and its two held lines with it (2026-10-21)
 # package 127: one dire warning added (623 before), the states unmoved
-GATE_5A_DAY_LINES = 624  # 625 at package 57 (620 at 45c, 621 at 45, 616 before 37p)
+# package 133 (27a, above): 683 lines (624 before)
+GATE_5A_DAY_LINES = 683  # 624 before package 133 (625 at 57; 620 at 45c, 621 at 45)
 # package 75, the trim's words by the alias: the trim's reply names each sail by its file's
 # first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
 # the same, proved by bisection (the base head 93a15ee5 gives 1680cb1391720dd8; TuningNotes)
 # package 127, words alone, the states unmoved: was 0325e18ce782b58b
 # (the trim's words (1680cb1391720dd8 before))
-GATE_5A_DAY_DIGEST = "b08d96950c77baac"
+# package 133 (27a, above; a day of other minutes): was b08d96950c77baac
+GATE_5A_DAY_DIGEST = "1ff738c8bf48ed2d"
 
 
 def the_gate_day_under_systems(until: int = GATE_5A_DAY_TICKS, saves=GATE_5A_DAY_SAVES):
@@ -2630,7 +2659,8 @@ def test_the_day_under_systems_alone_at_seed_7_has_its_own_constants(gate_5a_day
         (GATE_5A_SUNSET_TICK, "By standing order 'night routine': taking in the royals.")
     ]
     assert sorted({t for t, _ in by_order(world, "shorten sail for weather")}) == [
-        GATE_5A_SHORTEN_SAIL_TICK
+        GATE_5A_SHORTEN_SAIL_TICK,
+        GATE_5A_SHORTEN_SAIL_AGAIN_TICK,
     ]
     assert sorted({t for t, _ in by_order(world, "gale canvas")}) == [GATE_5A_GALE_CANVAS_TICK]
     heavy = by_order(world, "heavy weather")
@@ -2953,13 +2983,23 @@ GATE_5B_THICK_HOURS = 16
 # her hail 57480 → 57120, the pilot aboard 57540 → 57180; 768 → 746 lines (the noon's,
 # the cast's and the bearings' words; fewer courses for the point worked, fourteen).
 # The thick passage: below its test (she takes the ground).
+# Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at the
+# departure on a compass course with her yards square as rigged, the watch braces them for
+# the course as the sail goes up (329, "Sail is made and she is steered N (1°): the watch
+# braces her yards for the course", braced 15 degrees from square at 385), where before they
+# stood square till the book's first trim. She runs her distance sooner: the noon, the heave
+# to and the cast in the Soundings fall on their old ticks (the noon's latitude 49° 28' N for
+# 49° 26'); the landfall 43800 (45180); the course for Falmouth shaped 52799 (54331); the
+# cutter sighted 54240 (55620), her hail 55920 (57240), the pilot aboard 55980 (57300); the
+# outer road 57097 (58299); the anchor 57436 in fourteen fathoms (58651 in ten and a half),
+# brought up 58390 (59603); 750 lines (746). Never aback, nothing lost, no wear, as before.
 GATE_5B_NOON_TICK = 28740
 GATE_5B_CAST_TICK = 30117  # package 57 (30118 before)
 GATE_5B_HOVE_TO_TICK = 29012  # "Hove to on the larboard tack", her way off first (29013)
-GATE_5B_LANDFALL_TICK = 45180  # 44820 before package 37j
-GATE_5B_ROADS_TICK = 58299  # the outer road, the first cast under twenty fathoms (58298 before)
-GATE_5B_ANCHORED_TICK = 58651  # the best bower let go (package 57; 58652 before)
-GATE_5B_BROUGHT_UP_TICK = 59603  # brought up, the sails furled (package 57; 59628 before)
+GATE_5B_LANDFALL_TICK = 43800  # package 133 (45180 since 37j; 44820 before it)
+GATE_5B_ROADS_TICK = 57097  # the outer road, the first cast under twenty fathoms (58299 before 133)
+GATE_5B_ANCHORED_TICK = 57436  # the best bower let go (package 133; 58651 at 57)
+GATE_5B_BROUGHT_UP_TICK = 58390  # brought up, the sails furled (package 133; 59603 at 57)
 # Package 33c (spec M5 open item 15): every tick held, every line but the standing
 # runtime's own the same; the lines moved by the held lines said the first time and then
 # once a watch (the frigate 157 to 18, the schooner 155 to 15, the thick passage 31 to
@@ -2997,18 +3037,21 @@ GATE_5B_BROUGHT_UP_TICK = 59603  # brought up, the sails furled (package 57; 596
 
 # (37j merged after 37h and 37k, 2026-10-09: the figures below are 37j's as measured on
 # its branch; the six passages are re-measured on the merged tree by the lead, below.)
-GATE_5B_SAIL_SIGHTED_TICK = 55620  # "Sail ho! A sail right ahead" (package 57; 55500)
-GATE_5B_PILOT_HAIL_TICK = 57240  # the cutter hails within four cables (package 57; 57120)
-GATE_5B_PILOT_ABOARD_TICK = 57300  # the pilot aboard, a minute after (package 57; 57180)
+GATE_5B_SAIL_SIGHTED_TICK = 54240  # "Sail ho! A sail right ahead" (package 133; 55620 at 57)
+GATE_5B_PILOT_HAIL_TICK = 55920  # the cutter hails within four cables (package 133; 57240 at 57)
+GATE_5B_PILOT_ABOARD_TICK = 55980  # the pilot aboard, a minute after (package 133; 57300 at 57)
 # package 127: 15 turn-waits (731 before), the states unmoved
-GATE_5B_LINES = 746  # the well's order gone, its two held lines (2026-10-21; 733 at 56, 729 at 57)
+# package 133 (27a, above): 750 lines (746 since the well's order went, 2026-10-21; 733 at 56)
+GATE_5B_LINES = 750
 # decision 45, the pilot's news: 750b3c658d6973c3 before; package 37p (9a0c4168d6987405 before)
 # package 75, the trim's words by the alias: the trim's reply names each sail by its file's
 # first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
 # the same, proved by bisection (the base head 93a15ee5 gives 9a1f2802ba7c6533; TuningNotes)
 # package 127, words alone, the states unmoved: was 2c38f76132521e4e
 GATE_5B_DIGEST = (
-    "ab9ef3aa02c65cbc"  # the trim's words (9a1f2802ba7c6533 before, the well, 2026-10-21)
+    # package 133 (27a, above; a passage of other minutes): was ab9ef3aa02c65cbc (the trim's
+    # words; 9a1f2802ba7c6533 before, the well, 2026-10-21)
+    "642140ecfe415383"
 )
 # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
 # Lizard and its lights at one look, the account a cable and a half out after the
@@ -3091,13 +3134,22 @@ GATE_5B_SCHOONER_DIGEST = (
     # package 127, words alone, the states unmoved: was 0fef1c52128ce9b2
     "636d72442bc90ccf"
 )
-GATE_5B_THICK_LANDFALL_TICK = 53880  # package 57 (53820 before; 54420 before package 37j)
+# Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
+# the departure on a compass course with her yards square as rigged, the watch braces
+# them for the course as the sail goes up (329, "Sail is made and she is steered N (0°): the
+# watch braces her yards for the course", braced 16 degrees from square at 385), where on the
+# trunk they stood square until the trim at 8309; she logs seven knots and three quarters at
+# 3638 (six and a half), the run by account at noon 58 miles (55), and the land about Black
+# Head is raised close aboard 18 minutes sooner: 52800 (53880), the account 7.93 miles out
+# there (8.07), put about and tacked at 53029 (54115) heading S (176°) (S by E, 170°), never
+# aground; 474 lines (475), the ellipse 5.83 E and 4.61 N (5.74 and 4.89)
+GATE_5B_THICK_LANDFALL_TICK = 52800  # package 133 (53880 at package 57; 53820 before it)
 # Package 37m (2026-10-09): every tick to the landfall stands; at it the book's `steer S`
 # puts her about for the starboard tack and keeps her full and by (37j's grounding on
 # Black Head at 56081 gone), 475 → 478 lines (docs/dev/TuningNotes.md, package 37m).
-GATE_5B_THICK_TACKED_TICK = 54115  # put about off Black Head, full and by (54063 before 57)
+GATE_5B_THICK_TACKED_TICK = 53029  # put about off Black Head, full and by (133; 54115 at 57)
 # package 127: 6 turn-waits (469 before), the states unmoved
-GATE_5B_THICK_LINES = 475  # the well's order gone (2026-10-21; 471 at 57, 472 at 45, 495 at 37p)
+GATE_5B_THICK_LINES = 474  # package 133 (475 since the well's order went, 2026-10-21; 471 at 57)
 # package 75, B3.4, the lead's ruling 2 (the word by Luce 1884 p. 417): put about off Black Head
 # with both courses hauled up in the gear, the frigate hauls her after yards by "Main-topsail
 # haul." where she said "Rise tacks and sheets. Mainsail haul."; every tick and line the same,
@@ -3108,7 +3160,8 @@ GATE_5B_THICK_LINES = 475  # the well's order gone (2026-10-21; 471 at 57, 472 a
 # the same, proved by bisection (the base head 93a15ee5 gives 9ce8174ebc6948c6; TuningNotes)
 # package 127, words alone, the states unmoved: was f119ec763d2b442e
 # (the trim's words (9ce8174ebc6948c6 at ruling 2))
-GATE_5B_THICK_DIGEST = "9bb89611336bcc3c"
+# package 133, the course-bracing from the departure (27a, above): was 9bb89611336bcc3c
+GATE_5B_THICK_DIGEST = "631bf1138e0f502e"
 
 
 def the_landfall(log):
@@ -3423,7 +3476,8 @@ def test_the_passage_for_gate_5b_at_seed_7_has_its_own_constants(gate_5b_passage
     # rounded by a point east of them
     # (package 37f: and the course for the point worked again every glass on the way)
     made_good = [e for e in courses if (e.data.get("allowing") or {}).get("made_good")]
-    assert len(made_good) == 17 and all(e.data["allowing"]["by"] == "book" for e in made_good)
+    # package 133: sixteen (seventeen before: she is in a glass sooner, the constants above)
+    assert len(made_good) == 16 and all(e.data["allowing"]["by"] == "book" for e in made_good)
     assert len([e for e in courses if e.actor == "standing order 'the course for the point'"]) > 12
     assert " to make it good; the allowance holds till the tide turns, " in made_good[0].text
     assert [e.actor for e in courses if e.text.startswith("Shaped a course for Falmouth")] == [
@@ -3557,8 +3611,9 @@ def test_the_passage_in_thick_weather_makes_its_landfall_wrong_on_the_reckoning(
     )
     tacked = [x for x in log if x.kind == "ship.tacked"]
     assert [x.tick for x in tacked] == [GATE_5B_THICK_TACKED_TICK]
-    # package 57: 170 degrees (171 before), her new rig aloft
-    assert tacked[0].text.endswith("on the starboard tack, heading S by E (170°), full and by.")
+    # package 57: 170 degrees (171 before), her new rig aloft; package 133 (27a, the landfall
+    # sooner): S (176°), was S by E (170°)
+    assert tacked[0].text.endswith("on the starboard tack, heading S (176°), full and by.")
     assert not [x for x in log if x.kind == "ship.aground"]
     # package 37p: put about, she came up with too little way, was taken aback and boxed
     # off by the helm (54424, two minutes aback), and the book's "keep her full" bore her
@@ -4193,7 +4248,11 @@ GATE_5C_CRUISE_LINES = (
 # (81b0b08a63bf068e with 75 alone; 46300a9a567b80d7 on 115 D's own tree)
 GATE_5C_CRUISE_DIGEST = (
     # package 127, words alone, the states unmoved: was bdd6ce8a97a33140
-    "96ed44410bfc8e9c"
+    # package 133, words alone (carried faults 27 and 37: a trim whose braces wait says so,
+    # 27c; a trim from sharp up says the upper yards are braced in, 37a): thirteen lines'
+    # words, all of the trim's, the 2,268 lines, every tick and every kind the same: was
+    # 96ed44410bfc8e9c
+    "2d6f7f84bed551da"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4344,7 +4403,12 @@ GATE_5C_MERCHANT_LINES = 3134  # 98 step 5 (3107 at 65 step 3, 3100 at 58b, 3099
 # and every kind the same (16272dee77120779 before; TuningNotes, "Package 90, A2")
 GATE_5C_MERCHANT_DIGEST = (
     # package 127, words alone, the states unmoved: was 8259996fb122428e
-    "e8f0311b30fa8cb2"
+    # package 133, words alone (carried fault 27, 27c: a trim whose braces wait says so, "Two
+    # yards to be braced to the wind, ...; the braces wait for hands: ..." in sixteen lines
+    # and "...; the braces wait their turn, behind work the hands are still at" in one, where
+    # it said "Braced two yards to the wind, ..."): seventeen lines' words, all of the trim's,
+    # the 3,134 lines, every tick and every kind the same: was e8f0311b30fa8cb2
+    "a0147facde00afaa"
 )
 
 
@@ -4817,7 +4881,11 @@ GATE_6A_INTENT_LINES = 2108  # package 65, step 3 (2078 at 58b, 2160 at 68, 1698
 # before; TuningNotes, "Package 90, A2")
 GATE_6A_INTENT_DIGEST = (
     # package 127, words alone, the states unmoved: was 7239b1a1ed45736f
-    "75517a6246a755f4"
+    # package 133, words alone (carried faults 27 and 37: a trim whose braces wait says so,
+    # 27c; a trim from sharp up says the upper yards are braced in, 37a): seventeen lines'
+    # words, all of the trim's, the 2,108 lines, every tick and every kind the same: was
+    # 75517a6246a755f4
+    "de33d6ed41f12624"
 )
 
 
@@ -5028,7 +5096,9 @@ GATE_6A_FAKE_CAPTAIN_LINES = GATE_5C_MERCHANT_LINES + 12  # his 7, the harness's
 # TuningNotes, "Package 90, A2")
 GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # package 127, words alone, the states unmoved: was 50529f09d4de955e
-    "bdb0c738930bd644"
+    # package 133, words alone: the merchant passage's seventeen lines of the trim's, as
+    # GATE_5C_MERCHANT_DIGEST's: was bdb0c738930bd644
+    "14f972e3302ae0a7"
 )
 
 
@@ -8882,7 +8952,14 @@ def test_truth_7_145_a_convoy_of_four_under_a_commodore_tacks_in_succession_on_o
     their making. At seed 7 the hoist is up at 798 (the hands slow at it: ordered at 600
     behind a wear), seen at 840, read at 900, and the four are about at 900, 1080, 1260
     and 1440 (840, 1020, 1200, 1380 while the hoist flew from the book's minute and not
-    from the hands' finishing, mended in the package)."""
+    from the hands' finishing, mended in the package).
+
+    Package 133 (carried fault 27; re-measured): the commodore, braced for her course by her
+    watch (172), is kept full and by where the helm wore her (worn 301 to 678), so the hoist,
+    ordered at 600, waits 36 s for hands at her sail and her braces and not for a wear: bent
+    on at 636 (678), up at 761 (798), seen at 780 (840), read at 840 (900), and the four are
+    about at 840, 1020, 1200 and 1380 (900, 1080, 1260 and 1440). The band of the hoist keeps
+    its sixty seconds about the new measure."""
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(CONVOY)
@@ -8913,7 +8990,8 @@ def test_truth_7_145_a_convoy_of_four_under_a_commodore_tacks_in_succession_on_o
     assert up + 60 <= ticks[0] <= up + 120
     answered = [e for e in w.log if e.kind == "signal.answered"]
     assert len(answered) == 4
-    assert 780 <= up <= 840 and ticks == [900, 1080, 1260, 1440], (up, ticks)
+    # package 133: 761 in 743..803, and a minute sooner each (798 in 780..840; 900 to 1440)
+    assert 743 <= up <= 803 and ticks == [840, 1020, 1200, 1380], (up, ticks)
 
 
 def test_truth_7_146_a_telegraphic_sentence_takes_the_hoists_and_the_minutes_the_book_says():
@@ -9221,7 +9299,15 @@ def test_truth_7_152_a_convoy_of_six_keeps_its_order_and_the_book_signals_the_st
     (data/scenarios/convoy-six.yaml), and she comes down: the private signal, her false reply,
     the convoy closed round the commodore (No. 8) and, as the convoy closes, the Friendship a
     straggler. Old (2040, 2182, 2340, 6060), from the commodore's stall; new (3360, 3442, 3540,
-    5880). Every ship within the 165 m from 7800, as before (152 m at the most, measured)"""
+    5880). Every ship within the 165 m from 7800, as before (152 m at the most, measured)
+
+    Package 133 (carried fault 27; re-measured): the commodore, braced for her course by her
+    watch and kept full and by, is not worn at 301 nor tacked at 1567 and makes four knots
+    from the start; the Friendship, a mile astern, has been out of her station ten minutes
+    at 1260 and is signalled then, before the privateer's exchange and not as the convoy
+    closes: (1260, 1333, 1500, 7080) for (3360, 3442, 3540, 5880). The convoy standing on
+    the faster, the dull sailer regains her station twenty minutes later than she did. Every
+    ship within the 165 m from 7800, as before (92 m at the most; 152 before)."""
     w = _scenario_world(CONVOY_SIX)
     sq = w.squadrons.find("the Falmouth trade")
     assert sq is not None and sq.kind == "convoy" and sq.commander == "the ship"
@@ -9247,7 +9333,8 @@ def test_truth_7_152_a_convoy_of_six_keeps_its_order_and_the_book_signals_the_st
     # package 88 (the recovery when aback, `captains.ABACK_RECOVER`): (2760, 2866, 3000, 6420)
     # before and with the switch off; 5280 for the last before 84's step 6 (the one clock)
     # package 127: (2040, 2182, 2340, 6060) from the commodore's stall, before (4)
-    assert when == (3360, 3442, 3540, 5880), when
+    # package 133: (3360, 3442, 3540, 5880) before the watch braced her yards for the course
+    assert when == (1260, 1333, 1500, 7080), when
     worst = 0.0
     for _ in range(6):
         w.run(600)
@@ -9260,11 +9347,20 @@ def test_truth_7_153_the_scenario_as_shipped_shows_the_privateers_exchange_with_
     """The owner's convoy as a player opens it (data/scenarios/convoy-six.yaml, seed 7): the
     schooner comes down within signal distance under British colours, the commodore shows the
     private signal (shown 2940, up 3011), she answers it wrong and is judged an enemy under false
-    colours (urgent, 3240), and the convoy is closed round the commodore (No. 8 ordered 3300, up
-    3371). Old, the trunk before package 127: shown 3600, up 3707, judged 3960, No. 8 ordered
-    4020, up 4966, from the commodore's eight minutes aback; package 127's first build, the
+    colours (urgent, 3180), and the convoy is closed round the commodore (No. 8 ordered 3240, up
+    3311; before package 133: 3240, 3300 and 3371, below). Old, the trunk before package 127:
+    shown 3600, up 3707, judged 3960, No. 8 ordered 4020, up 4966, from the commodore's eight
+    minutes aback; package 127's first build, the
     privateer where she lay: none of it (she looked on from 2.13 miles and more). The scenario
-    places her a cable nearer, its own cause for the day (the lead's ruling E1)."""
+    places her a cable nearer, its own cause for the day (the lead's ruling E1).
+
+    Package 133 (carried fault 27a; re-measured): the watch braces the commodore's yards for
+    her course as her sail is made (172), so at 300 the course shaped allows less leeway (NE,
+    47 degrees, for NE by N, 39) and lies on her own larboard tack: she is kept full and by
+    and is not worn round (worn 301 to 678 on the trunk), nor tacked at 1567 and aback at 1810.
+    The schooner, promoted at 960 (1020), is not wearing when she bends on her reply, which is
+    up at 3142 (3223). Shown 2940 and up 3011 as before; judged 3180 (3240), No. 8 ordered
+    3240 (3300), up 3311 (3371)."""
     w = _scenario_world(CONVOY_SIX)
     w.run(3600)
     shown = [e.tick for e in w.log if e.kind == "order.accepted" and "private signal" in e.text]
@@ -9272,9 +9368,10 @@ def test_truth_7_153_the_scenario_as_shipped_shows_the_privateers_exchange_with_
     judged = [e for e in w.log if e.kind == "signal.private_judged"]
     close = [e.tick for e in w.log if e.kind == "signal.made" and "No. 8" in e.text]
     assert shown[:1] == [2940] and up[:1] == [3011], (shown, up)
-    assert [e.tick for e in judged] == [3240] and judged[0].severity.value == "urgent"
+    # package 133 (27a): judged 3180, No. 8 up 3311 (3240 and 3371 on the trunk)
+    assert [e.tick for e in judged] == [3180] and judged[0].severity.value == "urgent"
     assert "false colours, an enemy" in judged[0].text
-    assert close[:1] == [3371], close
+    assert close[:1] == [3311], close
 
 
 def test_truth_7_153_the_privateer_investigates_the_convoy_and_evades_the_escort_at_two_miles():
@@ -9296,7 +9393,10 @@ def test_truth_7_153_the_privateer_investigates_the_convoy_and_evades_the_escort
     promoted privateer's near lookout makes out colours at two miles without the glass her far
     brain read them by at three, and her near investigating does not close the stranger, so
     0.05 to 0.15 mile nearer passes, 0.2 and 0.25 end outside the band at 3600, and 0.35 and 0.5
-    never evade."""
+    never evade.
+
+    Package 133, re-aimed at the lead's word: evading from 2940 at 1.98 miles, 1.80 at 3600, and
+    7.05 miles off at 10800, never closing once she evades (the comment at the pins)."""
     w = _scenario_world(CONVOY_SIX)
     from freesail.world.geo import bearing_and_distance
 
@@ -9312,9 +9412,33 @@ def test_truth_7_153_the_privateer_investigates_the_convoy_and_evades_the_escort
     assert took_up is not None and took_up <= 2.0, took_up  # she makes out the escort at two miles
     d_at_1h = bearing_and_distance(w.position, pv.position)[1] / units.NAUTICAL_MILE
     assert pv.brain.state == "evading" and 1.5 <= d_at_1h <= 3.0, (pv.brain.state, d_at_1h)
-    w.run(7200)
-    d_at_3h = bearing_and_distance(w.position, pv.position)[1] / units.NAUTICAL_MILE
-    assert d_at_3h >= 15.0, d_at_3h
+    # Package 133 (the lead's word of 2026-12-04, given twice): 7.05 miles off at three hours.
+    # Old beside new, three deep. Before the package 17.85, the bound 15.0, sixteen in the
+    # hundred under its measure. On the package's first rules 9.47, the bound 8.0: the watch
+    # braces the commodore's yards for her course (carried fault 27), she is kept full and by
+    # where the helm wore her, and the tracks of two captains fall otherwise. On its final
+    # rules 7.05, the bound 5.9, sixteen in the hundred under its measure still: the 9.47 was
+    # measured before the helm's answer to a missed tack was tied to a course held for her
+    # sail; the commodore, put about outright by the helm at 4620 with 2.3 kn on her, misses
+    # stays (4710) and is left as before the package, and stands SE by E until her captain's
+    # next course (6420), nearer the privateer's track.
+    # It is the geometry of two captains and not her handling: evading, she is never taken
+    # aback now and makes 5.4 to 6.3 kn the whole of it (before the package she wore, was taken
+    # aback and tacked twice, and made 1.3 to 6.7 kn); but she hauls off from the escort's
+    # bearing alone, which now leads her NE, then E and E by S, all but along the commodore's
+    # own course as he beats to the south-eastward, where her first course was NE by N and her
+    # tacks took her NNW. What the truth is for is pinned beside it: once she is evading she
+    # never closes the escort again, her distance at each ten minutes after the hour not less
+    # than the last (it was so before the package: 1.99, 2.69, 3.77, 3.82, 4.86 ... 17.85; and
+    # is now: 1.80, 2.08, 2.64, 3.45, 4.02, 4.47, 4.97, 5.49, 5.89, 6.17, 6.46, 6.75, 7.05).
+    opening = [d_at_1h]
+    for _ in range(12):
+        w.run(600)
+        opening.append(bearing_and_distance(w.position, pv.position)[1] / units.NAUTICAL_MILE)
+    assert pv.brain.state == "evading", pv.brain.state
+    assert all(b >= a for a, b in zip(opening, opening[1:], strict=False)), opening
+    d_at_3h = opening[-1]
+    assert d_at_3h >= 5.9, d_at_3h  # 7.05
     sq = w.squadrons.find("the Falmouth trade")
     assert not sq.prizes and all(not w.vessels.get(m).struck for m in sq.others())
 
@@ -11275,17 +11399,19 @@ def test_truth_7_190_every_armed_files_lowest_lee_port_shuts_at_its_heel_and_a_r
     digest. Her lowest port with a gun in it, on her drawn hull: the brig's 17.5, the cutter's
     14.7, the frigate's 19.7, the merchant brig's 18.2, the long tom's 13.5, the razee's 14.5,
     the 64's lower deck's 10.55, the *Neufchatel*'s 18.18, the 74's lower deck's 10.35, the
-    Diana's 18.50 and the Concepción's lower deck's 11.33 degrees (±0.05; the Diana's since
-    package 90's file, the Concepción's since hers). With no roll, no port of that deck shut half
-    a degree below that heel, and that port shut a degree above it, with 4, 2, 5, 2, 1, 6, 6, 3,
-    6, 4 and 6 of the deck's lee ports; with a
+    guarda-costa tartane's 14.53, the Diana's 18.50 and the Concepción's lower deck's 11.33
+    degrees (±0.05; the guarda-costa's and the Diana's since package 90's files, the
+    Concepción's since hers). With no roll, no port of that deck shut half a degree below that
+    heel, and that port shut a degree above it, with 4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4 and 6 of the
+    deck's lee ports; with a
     roll of 4 degrees on the World's motion, the same four degrees of heel sooner, a roll's
     amplitude, by the same counts. Her weather side open throughout; upright with no roll, every
     port open again once the minute's hold has run (the lead's ruling of 2026-11-06; at once
     before it). Measured on the owner's machine, 2026-11-05, at L3; the *Neufchatel*'s line
     2026-11-07, at her landing (B2); the 74's 2026-11-10, at her step 4 (B7) and again at its
     review's re-trace (10.38 to 10.35), her truth 7-195
-    being her step 6's. She is built with no fit named, so that the row's fit is her file's
+    being her step 6's; the guarda-costa tartane's 2026-11-20, at her file (package 90).
+    She is built with no fit named, so that the row's fit is her file's
     default (since L3's review: the fit was named, and the line could not fail)."""
     from tests.test_lee_ports import HOLD, ROLL_SET_DEG, _in_a_sea, _open_then_shut
 
@@ -11354,11 +11480,13 @@ def test_truth_7_190_covers_every_armed_file():
     """7-190 is of every armed file: each file of `data/ships` whose default fit carries a gun
     in a port (`ports.PORT_PLACES`) is a row of `LOWEST_LEE_PORT`, and no row is of a file that
     carries none, so that a ship file added or rearmed is not passed by in silence. Today the
-    ten: the brig, the cutter, the frigate-36, the merchant brig, the privateer schooner, the
+    twelve: the brig, the cutter, the frigate-36, the merchant brig, the privateer schooner, the
     razee and the 64 (since L3's review), the *Neufchatel* (package 75, B2), the 74 (package 75,
-    B7; old: eight files), the Diana (package 90, her builder; old: nine files) and the
-    Concepción (package 90, her builder; old: ten files); the bilander's guns are her armed fit's,
-    not her default (unarmed). Drafted in
+    B7; old: eight files), the guarda-costa tartane (package 90, the tartane's builder), the
+    Diana (package 90, her builder; old: nine files) and the Concepción (package 90, her
+    builder; old: ten files, then eleven with the Concepción's or the guarda-costa tartane's);
+    the bilander's guns are her armed fit's, not her default (unarmed), and the tartane trader
+    has none. Drafted in
     `tests/test_lee_ports.py` and moved here at Phase 5, as above."""
     from freesail.combat import ports
     from freesail.ship.loader import load_ship
@@ -11370,7 +11498,9 @@ def test_truth_7_190_covers_every_armed_file():
         if any(g.place in ports.PORT_PLACES for g in load_ship(path.as_posix()).guns.values())
     }
     assert armed == {row[0] for row in LOWEST_LEE_PORT}
-    assert len(armed) == 11  # old: 10, before the Concepción's file; 9 before the Diana's
+    # old: 9 before the Diana's file, 10 with it, 11 with the Concepción's or the guarda-costa
+    # tartane's
+    assert len(armed) == 12
 
 
 def test_truth_7_191_an_indiaman_holds_her_colours_through_a_merchantmans_striking_broadside():
@@ -15140,7 +15270,18 @@ def test_truth_7b_114_the_players_boat_pulls_ashore_at_falmouth_and_sails_back_u
 def test_truth_7_340_aback_with_no_way_the_captain_eases_the_after_sail_and_she_pays_off(
     monkeypatch,
 ):
-    """Package 88, item 1 (package 86's finding, the convoy's stall): the commodore's brig in
+    """THIS TEST SAILS WITH A BEHAVIOUR OF PACKAGE 133 SWITCHED OFF: the watch's bracing of her
+    yards for the course (`runner.brace_for_the_course`, carried fault 27) is taken out for it
+    (the lead's ruling of 2026-12-05). On the convoy's day as it now sails the commodore is
+    braced for her course, kept full and by from the start, not worn at 301 nor tacked at 1567,
+    and never left with no way: the stall this law recovers her from does not arise there. The
+    stall is still a state of the game (a ship her watch has not braced has the helm as it
+    was), so the law is tested on the day as it was sailed before the package, which with the
+    bracing out is the old day to the second (worn 678, tacked 1567, aback with no way 1810,
+    and every tick below). It is not a re-aim. The law on the day as it now sails:
+    `test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_is_recovered`.
+
+    Package 88, item 1 (package 86's finding, the convoy's stall): the commodore's brig in
     the owner's convoy comes out of a short-handed tack with no way on while her book
     shortens sail, her head forty degrees off the wind, every square sail shaking and the
     spanker drawing. With no headway, square sail set and none drawing, no manoeuvre in
@@ -15159,9 +15300,12 @@ def test_truth_7_340_aback_with_no_way_the_captain_eases_the_after_sail_and_she_
     2019; then, before, boxing her off at 1980, boxed off at 2110, the spanker set and the leg
     shaped at 2160, four knots at 2400; now she pays off on the spanker alone, way again and the
     spanker set at 2040, three knots at 2400. Where the spanker alone does not pay her off, the
-    box-off is truth 7-788's case (this truth's name said "and boxes her off" before)."""
+    box-off is truth 7-788's case (this truth's name said "and boxes her off" before).
+    """
+    from freesail.evolutions import runner as the_runner
     from freesail.world import captains as C
 
+    monkeypatch.setattr(the_runner, "brace_for_the_course", lambda ship, runner: None)
     w = _scenario_world(CONVOY_SIX)
     w.run(2400)
     said = [e for e in w.log if e.kind == "order.accepted" and "aback with no way on" in e.text]
@@ -15180,8 +15324,65 @@ def test_truth_7_340_aback_with_no_way_the_captain_eases_the_after_sail_and_she_
     assert units.ms_to_knots(old.ship.dyn.u) < 0.5, old.ship.dyn.u
 
 
+def test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_is_recovered(
+    monkeypatch,
+):
+    """Truth 7-340 on the game as it sails since package 133 (a reader's finding on the test
+    above, which makes the old day by taking the watch's bracing out: the law should also be
+    shown on a day the game makes by itself). The owner's convoy at seed 7, the commodore
+    braced for her course and kept full and by; a header of six points at 1800, made as the
+    tests shift a wind. She is taken aback at 1810 and lies aback with no way at 2149; the
+    helm's own rule boxes her off (ordered 2260, boxed off 2397); the captain, by the
+    doctrine's three minutes, takes in the spanker to pay her off (ordered 2400, in at 2506),
+    and when she has way again sets it and shapes the leg (2880): three knots and a half at
+    3600. With the law's switch off no order of his is given for it, nothing is said of her
+    having way again, and the spanker comes in by the book's second shortening alone (2669)."""
+    from freesail.world import captains as C
+
+    def day():
+        w = _scenario_world(CONVOY_SIX)
+        w.run(1800)
+        wind = w.wind
+        wind.follow(units.wrap_2pi(wind.base_direction + 6 * units.POINT), wind.base_speed)
+        w.run(1800)
+        return w
+
+    w = day()
+    assert not [e for e in w.log if e.kind in ("ship.wore", "ship.tacked") and e.tick <= 1800]
+    aback = [e.tick for e in w.log if e.kind == "ship.aback"]
+    assert aback[:2] == [1810, 2149], aback
+    said = [e for e in w.log if e.kind == "order.accepted" and "aback with no way on" in e.text]
+    assert [(e.tick, e.text) for e in said] == [
+        (
+            2400,
+            "By the captain, beating: taking in the spanker (aback with no way on: to pay her "
+            "off).",
+        )
+    ], [(e.tick, e.text) for e in said]
+    assert [e.tick for e in w.log if e.kind == "sail.taken_in" and "spanker" in e.text] == [2506]
+    assert any(
+        e.tick == 2880 and "setting the spanker (she has way again)" in e.text for e in w.log
+    )
+    assert units.ms_to_knots(w.ship.dyn.u) >= 3.0, w.ship.dyn.u  # 3.5
+    monkeypatch.setattr(C, "ABACK_RECOVER", False)
+    old = day()
+    assert not [e for e in old.log if "aback with no way" in e.text or "way again" in e.text]
+    assert [e.tick for e in old.log if e.kind == "sail.taken_in" and "spanker" in e.text] == [2669]
+
+
 def test_truth_7_788_aback_with_no_way_and_headed_the_spanker_in_she_is_boxed_off(monkeypatch):
-    """Package 88's recovery, its second half (the doctrine boxes her off where the driver in has
+    """THIS TEST SAILS WITH A BEHAVIOUR OF PACKAGE 133 SWITCHED OFF: the watch's bracing of her
+    yards for the course (`runner.brace_for_the_course`, carried fault 27) is taken out for it
+    (the lead's ruling of 2026-12-05). On the convoy's day as it now sails the commodore is
+    braced for her course, kept full and by from the start, not worn at 301 nor tacked at 1567,
+    and never left with no way: the stall this law recovers her from does not arise there. The
+    stall is still a state of the game (a ship her watch has not braced has the helm as it
+    was), so the law is tested on the day as it was sailed before the package, which with the
+    bracing out is the old day to the second (worn 678, tacked 1567, aback with no way 1810,
+    and every tick below). It is not a re-aim. The law on the day as it now sails:
+    `test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_is_recovered`.
+
+    Package 88's recovery, its second half (the doctrine boxes her off where the driver in has
     not paid her off; `captains._aback_with_no_way`): the owner's convoy at seed 7, the
     commodore's brig aback with no way at 1810, the work avasted and the spanker taken in at 1860
     (in at 2019); a header of one point at 2000, the wind drawing from 45 to 56 degrees with her
@@ -15195,8 +15396,12 @@ def test_truth_7_788_aback_with_no_way_and_headed_the_spanker_in_she_is_boxed_of
     ship meets, made as the tests shift a wind, gives the box-off its cause back; a free of one to
     three points does not (she pays off on the spanker), a header of one to three points does
     (boxed off 2147 to 2208). With the law's switch off she lies with sternway till the book's
-    second shortening takes in her spanker at 2671."""
+    second shortening takes in her spanker at 2671.
+    """
+    from freesail.evolutions import runner as the_runner
     from freesail.world import captains as C
+
+    monkeypatch.setattr(the_runner, "brace_for_the_course", lambda ship, runner: None)
 
     def day():
         w = _scenario_world(CONVOY_SIX)
@@ -15270,7 +15475,14 @@ def test_truth_7_342_a_privateers_true_colours_once_shown_before_an_enemy_are_he
     the action over at 5640 and the same schooner still in sight, she investigates and
     chases her again under her French colours, held (`signalling.TRUE_COLOURS_HELD`): the
     law allowed the ruse until the first shot and made a shot under false colours a pirate's
-    act. With the switch off she hoisted the British colours again at 5700 (the flicker)."""
+    act. With the switch off she hoisted the British colours again at 5700 (the flicker).
+
+    Package 133 (carried fault 29, 29c; re-measured): the merchant schooner, making sail from
+    rest for the north, has her head sails set first (fore staysail 304 s and jib 332 for 604
+    and 663) and is not taken aback at 306 s; she has five knots and a half at seven minutes
+    where she was going astern, and the action is over at 4020 for 5640: the privateer
+    investigates at 4080 and chases at 4140 under her French colours, held (5700 and 5760
+    before), and with the switch off hoists the British again at 4080 (5700)."""
     from freesail.world import signalling as G
     from freesail.world import signals as S
     from tests.test_brains import put
@@ -15308,9 +15520,10 @@ def test_truth_7_342_a_privateers_true_colours_once_shown_before_an_enemy_are_he
     ], seq
     after = [st for t, st in seq if t >= 420]
     assert after and all(st[:2] == ("shown", "france") for st in after), seq
-    assert {"investigating a stranger", "chasing"} <= {st[2] for t, st in seq if t > 5640}, seq
+    # package 133: the action over at 4020 (5640 before), and the flicker at 4080 (5700)
+    assert {"investigating a stranger", "chasing"} <= {st[2] for t, st in seq if t > 4020}, seq
     old = colours_run(False)
-    assert (5700, ("false", "britain", "investigating a stranger")) in old, old
+    assert (4080, ("false", "britain", "investigating a stranger")) in old, old
 
 
 # ---------------------------------------------------------------------------
@@ -22797,8 +23010,15 @@ _MUSTERED_BEFORE_119 = {
 # The ship files made after package 119, which have no muster before the rule to be held to:
 # their watches at seed 7, starboard and larboard, held by truth 7-700 beside the eighteen. The
 # Diana's (package 90, her builder): 71 and 70, her odd main top, mizzen top and afterguard
-# watched by turns. Old: none.
-_MUSTERED_AFTER_119 = {"corvette-20.yaml": (71, 70), "three-decker.yaml": (398, 398)}
+# watched by turns. The Concepción's (package 90, her builder): 398 and 398. The tartane's
+# (package 90, the tartane's builder): the trader 4 and 3, the boy to the starboard (her bill
+# mended at the lead's nudge 41), the guarda-costa 15 and 14. Old: none.
+_MUSTERED_AFTER_119 = {
+    "coastguard-tartane.yaml": (15, 14),
+    "corvette-20.yaml": (71, 70),
+    "tartane.yaml": (4, 3),
+    "three-decker.yaml": (398, 398),
+}
 
 
 def _mustered(path, seed=7):
@@ -22833,8 +23053,9 @@ def test_truth_7_700_every_ship_files_two_watches_are_equal_or_one_apart():
     142), the seventy-four's 530 are 265 and 265 (old 268 and 262). The other files are as they
     were: no other one had more than one odd station. And every file made after the rule
     (`_MUSTERED_AFTER_119`), the Diana's 141 seamen and soldiers 71 and 70 (package 90; old: the
-    eighteen files alone, every file of the tree), and the Concepción's 796, 398 and 398 (package
-    90; old: the Diana's alone)."""
+    eighteen files alone, every file of the tree), the Concepción's 796, 398 and 398 (package 90;
+    old: the Diana's alone), and the tartane trader's seven 4 and 3 and the guarda-costa's 29 15
+    and 14 (package 90; old: the Diana's alone, then with the Concepción's)."""
     import glob
 
     from freesail.crew.model import Watch
@@ -22870,7 +23091,8 @@ def test_truth_7_701_the_eighteen_musters_are_otherwise_as_they_were():
     the razee's (fore top, waisters), three of the seventy-four's (fore top, afterguard, the
     marines); none of any other file's. The eighteen are the files of before the rule
     (`_MUSTERED_BEFORE_119`): a file made after it has no before, and truth 7-700 holds its
-    watches (the Diana's, package 90; old: every file of the tree, then the eighteen)."""
+    watches (the Diana's and the tartane's two, package 90; old: every file of the tree, then the
+    eighteen)."""
     from freesail.crew.model import WATCHES
 
     moved_by_file = {}
@@ -24151,6 +24373,18 @@ def test_truth_7_760_no_ship_tacks_worse_than_she_did():
             assert (band is None) == (not made), key
 
 
+# Package 133: the cells of the plain table whose settle is run on till nothing of hers is in
+# hand before she is put about (the truth's docstring has the measure)
+FLEET_PLAIN_SAIL_MADE_FIRST = frozenset(
+    {
+        ("privateer-schooner", 12),
+        ("privateer-schooner", 15),
+        ("topsail-schooner", 12),
+        ("topsail-schooner", 15),
+    }
+)
+
+
 @pytest.mark.parametrize(
     ("ship", "wind_kn", "heading"),
     [(s, w, h) for (s, w) in sorted(FLEET_PLAIN) for h in FLEET_HEADINGS],
@@ -24158,11 +24392,30 @@ def test_truth_7_760_no_ship_tacks_worse_than_she_did():
 def test_truth_7_761_the_fleet_goes_about_under_plain_sail(ship, wind_kn, heading):
     """Package 125 (truth 7-761): the fleet's tacks under all plain sail, 8 to 25 knots, each
     case its outcome by the table and, made, its band (the corvette's in 15 knots its heading's,
-    the lead's nudge 111). **No ship goes about worse than she did.**"""
+    the lead's nudge 111). **No ship goes about worse than she did.**
+
+    Package 133 (the fixture re-aimed for the two schooners in 12 and 15 knots, twelve cases; the
+    table is the trunk's text whole). The truths' settle gives `set plain sail` and `brace sharp
+    up` together and waits a thousand seconds. A schooner so settled loses her way and rounds up
+    as her foresail and mainsail go up, and since the package (carried fault 29, 29c) her head
+    sails are set before her fore topsail to pay her off: her fore topsail is set at 1,039 s
+    for 585 in 15 knots and at 966 s for 552 in 12, and at a thousand seconds the settle's own
+    braces and trims are still in hand. Put about then she took 259 to 293 s in 12 knots (the
+    band 130 to 210; 168 to 171 before) and 225 to 236 s in 15 (110 to 180; 142 before): the
+    tack waiting for the work in hand, not her going about. Those twelve cases are run on,
+    trimmed every two minutes, until nothing of hers is in hand (`_idle_125`, bounded, and
+    asserted reached; as the shortened table's truth runs her), and then put about: 167 to 171 s
+    and 142 s, as before the package, inside the trunk's bands. Every other case has the
+    trunk's settle and stands inside the trunk's pins (a reader's measure: with the trunk's
+    settle these twelve alone fell outside them)."""
     made, band, _ = FLEET_PLAIN[(ship, wind_kn)]
     if isinstance(band, dict):  # a band by heading (the corvette's 15 knots)
         band = band[heading]
     world = close_hauled_on_starboard(f"data/ships/{ship}.yaml", knots_=wind_kn, heading=heading)
+    if (ship, wind_kn) in FLEET_PLAIN_SAIL_MADE_FIRST:
+        _idle_125(world, 1800)
+        # she reached it (a reader's finding: at the bound she would have been put about anyhow)
+        assert not world.ship.extra["evolutions"].instances
     _fleet_tack(world, heading in made, band)
 
 

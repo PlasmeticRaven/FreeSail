@@ -1122,10 +1122,7 @@ class BoatState:
             return f"{self.boat_name} lost: {self.lost_words or self.lost}; a new one is the yard's"
         if not self.away:
             if towed and too_fast:
-                return (
-                    f"{self.boat_name} towing astern on her painter, sheering about and shipping "
-                    "water"
-                )
+                return f"{self.boat_name} towing astern on her painter, sheering about"
             if towed:
                 return f"{self.boat_name} towing astern on her painter"
             return f"{self.boat_name} at the booms"

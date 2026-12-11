@@ -1,0 +1,94 @@
+The shipped scenarios that differ in their first hour: the lines gone and new, the first difference, and the rules of package 133 seen in the new lines.
+biscay-north: -1 +1; first at 1910 s: sail.trimmed	Three yards to be braced to the wind, 147° on the starboard quarter, abaft the beam; the braces w | 27c
+    gone: sail.trimmed 1
+    new: sail.trimmed 1
+biscay-south: -1 +1; first at 1774 s: sail.trimmed	Three yards to be braced to the wind, 100° on the larboard quarter, abaft the beam; the braces wa | 27c
+    gone: sail.trimmed 1
+    new: sail.trimmed 1
+blockade: -16 +19; first at 334 s: helm.brace_for_course	Sail is made and she is steered NW (320°): the watch braces her yards for the course. Br | 27a
+    gone: sail.trimmed 3, sail.set 3, helm.set 1, ship.lifting 1, ship.leeway 1
+    new: sail.trimmed 3, evolution.started 3, sail.set 3, yard.braced 2, helm.brace_for_course 1
+bona: -1 +1; first at 2106 s: sail.trimmed	Twelve yards to be braced to the wind, 130° on the starboard quarter, abaft the beam; the braces  | 27c
+    gone: sail.trimmed 1
+    new: sail.trimmed 1
+canaries: -1 +1; first at 20 s: sail.trimmed	Twelve yards to be braced to the wind, 100° on the larboard quarter, abaft the beam; the braces w | 27c
+    gone: sail.trimmed 1
+    new: sail.trimmed 1
+captive: -2 +1; first at 3117 s: sail.trimmed	Braced twelve yards to the wind, 56° on the starboard bow, the after yards two degrees sharper; t | 37a
+    gone: sail.trimmed 1, lookout.glass 1
+    new: sail.trimmed 1
+channel-east: -1 +1; first at 1318 s: sail.trimmed	Twelve yards to be braced to the wind, 53° on the larboard bow, the after yards two degrees sharp | 27c 37a
+    gone: sail.trimmed 1
+    new: sail.trimmed 1
+convoy-six: -214 +158; first at 172 s: evolution.short_handed	Only seven hands to the fore royal yard; the rest are setting the foresail, the fore to | 27a
+    gone: lookout.glass 30, evolution.started 27, ship.leeway 26, evolution.waiting 19, evolution.step 15
+    new: evolution.started 20, evolution.waiting 17, evolution.short_handed 14, evolution.step 13, ship.leeway 12
+convoy: -136 +109; first at 172 s: evolution.short_handed	Only seven hands to the fore royal yard; the rest are setting the foresail, the fore to | 27a
+    gone: ship.leeway 28, evolution.waiting 18, evolution.started 14, lookout.glass 13, evolution.short_handed 8
+    new: evolution.waiting 23, evolution.started 14, evolution.short_handed 11, order.accepted 9, sail.trimmed 9
+dispatches-falmouth: -6 +6; first at 693 s: sail.trimmed	Three yards to be braced to the wind, 44° on the starboard bow; the braces wait for hands: the wa | 27c 37a
+    gone: sail.trimmed 6
+    new: sail.trimmed 6
+encounter: -2 +2; first at 618 s: sail.trimmed	Twelve yards to be braced to the wind, 54° on the larboard bow, the after yards two degrees sharp | 27c 37a
+    gone: sail.trimmed 2
+    new: sail.trimmed 2
+exercising-the-great-guns: -43 +60; first at 205 s: evolution.short_handed	Only four hands to the main topgallant yard; the rest are setting the mainsail, the for | 27a hold 37a
+    gone: ship.leeway 7, evolution.belayed 5, evolution.started 5, sail.set 5, sail.trimmed 4
+    new: ship.leeway 11, evolution.started 7, sail.trimmed 6, evolution.waiting 5, sail.set 5
+falmouth-to-corunna: -34 +36; first at 44 s: sail.trimmed	Two yards to be braced to the wind, 74° on the starboard bow; the braces wait for hands: the watc | 27c
+    gone: evolution.short_handed 5, sail.set 5, evolution.started 4, sail.trimmed 3, ship.leeway 3
+    new: evolution.short_handed 5, sail.set 5, evolution.started 4, sail.trimmed 3, ship.leeway 3
+first-action: -1 +1; first at 514 s: sail.trimmed	Three yards to be braced to the wind, 72° on the larboard bow; the braces wait for hands: the wat | 27c
+    gone: sail.trimmed 1
+    new: sail.trimmed 1
+gate-4c-day: -5 +14; first at 340 s: evolution.short_handed	Only four hands to the main royal yard; the rest are setting the fore topgallant, the m | 27a
+    gone: sail.set 2, sail.trimmed 2, ship.leeway 1
+    new: evolution.waiting 4, sail.trimmed 3, sail.set 2, evolution.short_handed 1, helm.brace_for_course 1
+gate-5a-day: -3 +13; first at 354 s: evolution.short_handed	Only four hands to the main royal yard; the rest are setting the fore topgallant, the m | 27a
+    gone: sail.set 2, sail.trimmed 1
+    new: evolution.waiting 4, sail.set 2, sail.trimmed 2, evolution.short_handed 1, helm.brace_for_course 1
+gate-5b-passage-thick: -3 +10; first at 329 s: evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn. | 27a
+    gone: ship.leeway 1, sail.trimmed 1, standing.held 1
+    new: evolution.waiting 3, sail.trimmed 2, helm.brace_for_course 1, yard.braced 1, ship.leeway 1
+gate-5b-passage: -7 +14; first at 329 s: evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn. | 27a
+    gone: bearing.taken 2, standing.held 2, ship.leeway 1, sail.trimmed 1, order.rejected 1
+    new: evolution.waiting 3, sail.trimmed 2, bearing.taken 2, standing.held 2, helm.brace_for_course 1
+lesson-falmouth: -24 +30; first at 209 s: evolution.short_handed	Only four hands to the main topgallant yard; the rest are setting the mainsail, the for | 27a
+    gone: lookout.sighting 9, ship.leeway 5, ship.lifting 5, sail.set 3, reckoning.tide 2
+    new: lookout.sighting 12, evolution.waiting 5, reckoning.tide 4, sail.set 3, evolution.short_handed 2
+lesson-landfall: -6 +17; first at 214 s: evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn. | 27a
+    gone: sail.set 4, ship.leeway 1, ship.lifting 1
+    new: evolution.waiting 9, sail.set 4, helm.brace_for_course 1, evolution.short_handed 1, yard.braced 1
+madeira: -1 +1; first at 259 s: sail.trimmed	Two yards to be braced to the wind, 150° on the starboard quarter, abaft the beam; the braces wai | 27c
+    gone: sail.trimmed 1
+    new: sail.trimmed 1
+mahon: -1 +1; first at 1423 s: sail.trimmed	Twelve yards to be braced to the wind, 54° on the starboard bow, the after yards two degrees shar | 27c 37a
+    gone: sail.trimmed 1
+    new: sail.trimmed 1
+morocco: -1 +1; first at 39 s: sail.trimmed	Eight yards to be braced to the wind, 148° on the starboard quarter, abaft the beam; the braces w | 27c
+    gone: sail.trimmed 1
+    new: sail.trimmed 1
+portugal: -1 +1; first at 1788 s: sail.trimmed	Two yards to be braced to the wind, 149° on the starboard quarter, abaft the beam; the braces wai | 27c
+    gone: sail.trimmed 1
+    new: sail.trimmed 1
+squadron: -54 +84; first at 221 s: evolution.short_handed	Only four hands to the main topgallant yard; the rest are setting the mainsail, the for | 27a 27c
+    gone: signal.private_reply 6, evolution.belayed 5, evolution.started 5, ship.leeway 5, sail.set 5
+    new: evolution.started 11, evolution.waiting 10, ship.leeway 8, sail.trimmed 6, signal.private_reply 6
+strait: -1 +1; first at 54 s: sail.trimmed	Twelve yards to be braced to the wind, 126° on the starboard quarter, abaft the beam; the braces  | 27c
+    gone: sail.trimmed 1
+    new: sail.trimmed 1
+tarragona: -1 +1; first at 2016 s: sail.trimmed	Twelve yards to be braced to the wind, 74° on the larboard bow; the braces wait for hands: the ha | 27c
+    gone: sail.trimmed 1
+    new: sail.trimmed 1
+the-faro: -1 +1; first at 2130 s: sail.trimmed	Twelve yards to be braced to the wind, 107° on the starboard quarter, abaft the beam; the braces  | 27c
+    gone: sail.trimmed 1
+    new: sail.trimmed 1
+trials--trial-station-stranger: -56 +73; first at 218 s: evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn. | 27a hold 37a
+    gone: ship.leeway 15, sail.trimmed 6, evolution.belayed 5, evolution.started 5, sail.set 5
+    new: ship.leeway 15, evolution.waiting 14, evolution.started 8, sail.trimmed 7, sail.set 5
+trials--trial-trade-stranger: -37 +38; first at 477 s: evolution.started	Clear away the fore staysail; man the halyards. | 37a
+    gone: evolution.started 7, ship.leeway 5, evolution.waiting 5, evolution.short_handed 4, sail.trimmed 4
+    new: evolution.started 7, ship.leeway 6, evolution.waiting 5, sail.trimmed 4, sail.set 3
+trials--trial-trade-thick: -1 +1; first at 451 s: sail.trimmed	Two yards to be braced to the wind, 104° on the larboard quarter, abaft the beam; the braces wait | 27c
+    gone: sail.trimmed 1
+    new: sail.trimmed 1

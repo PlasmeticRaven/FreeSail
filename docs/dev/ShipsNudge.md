@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-04, 23:27 UTC (THE CAP HAS JOINED THE TRUNK AT ed1ddf13: opentelemetry-api below 1.46 in the server's extra; a branch that holds it has its checks green again; the tartane's and the engine's builders do nothing, their hashes being staged on a tree that holds it; nudge 156 stands). Nudge number: 157.
+Latest note: 2026-12-10, 23:51 UTC (THE POLACRE'S WALE: she stays in WALE_UNREAD beside the Neufchatel until a depth is read; a wale at a carried depth is the owner's and is asked with package 135's pictures of her, not now; no port of hers moves). Nudge number: 184.
