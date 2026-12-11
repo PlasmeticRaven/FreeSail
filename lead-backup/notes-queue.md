@@ -1185,3 +1185,10 @@ FAULTS WRITTEN: 106 (an order waiting for hands not read by the heave-to), 107 (
 
 == 2026-12-11 23:45 UTC ==
 NUDGE 235 SENT: the xebec probe's tests gave wind.follow m/s where they said knots (2.0 -> 3.89 kn; 6.0 -> 11.66 kn): RULED part 1 = say the wind that was used (no run moves) + a guard; part 2 = "gains nothing" bound 0.5 m in the half hour (measures 0.15 m behind in 3.89 kn, 0.18 m ahead in 2.00 kn), run in both airs; I pass the moved pin; cause to be measured, holds nothing up. OWNER TO BE TOLD (a ruling to overturn). Next nudge 236.
+
+== 2026-12-11 23:57 UTC (check-in) ==
+138's CLOUD: check 2001 GREEN (six jobs); whole run 241: lint, browser plans, all six slow shards GREEN (pace informative queued). But R3 = FAIL (load to a tick) -> back after R1 reports.
+134's run 242 / check 2006 queued; 144's run 244 / check 2009 queued. Load 18.
+My seed runs (batch_a): hash s3 done (2841 lines, 861 s), hash s2 done (2836 lines, 887 s); hash s12 and trunk s2 running. ~15 min a run. Then batch_b, batch_c, batch_d (bg bzjg7x6we ends after batch_a: START batch_b when notified).
+Branches: heave-to 2df623fa (not named; tolerance ruled, nudge 234), pkg-136 fb3f04e2, charts eb163ca7, credits fa7cf2c6: none named.
+Nudges 234 and 235 sent since the last check-in; next nudge 236; next free fault 110.
