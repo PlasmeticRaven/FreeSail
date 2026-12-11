@@ -1016,3 +1016,22 @@ The four files §29 mended run whole on 89744917 (fast tier, four workers): 299 
 That is `test_laid_afloat.py`, `test_boat_towed.py`, `test_bill_marines_and_flag.py` and
 `test_neufchatel.py`. Her gate still waits on `…/pkg-90-xebec-words`, and both her tiers, with
 the base's beside them, wait on her final hash.
+
+## 2026-12-11, night: the lead's nudge 209, `FIT_SWEEPS` stays
+
+### 31. A finished step: the test tried against sweeps the table doesn't name
+
+Nudge 209 keeps `FIT_SWEEPS` and the lines that read it on her branch, and says the lead's reader
+tries it at her gate. I tried it first on scratch copies of her file, calling the test itself on
+each (nothing written into the tree):
+
+| The copy | The test |
+|---|---|
+| Her file with a sixth fit, "probe", given 16 sweeps, that the table doesn't name | fails at "probe" |
+| Her file with the privateer's fit giving no sweeps | fails at "privateer" |
+| Her file under another file's name, `brig.yaml`, its fits shipping sweeps | fails at "cazador 1759" |
+| Her file as committed | passes |
+
+Each failure is the test's `sweeps` line, naming the fit. The other nine rows of §29, the two
+picture tests and the polacre case stand as nudge 209 placed them. Her gate still waits on
+`…/pkg-90-xebec-words`.
