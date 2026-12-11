@@ -335,7 +335,7 @@ In the harbour (the start's `lines`, as the page shows them):
 | first-passage | 12 | 0dcae38874030e60 | 0dcae38874030e60 |
 | merchant-brig | 28 | f4237491e2eeb228 | f4237491e2eeb228 |
 
-  Byte for byte the same on both trees, the loader's words the trunk's. The first passage and the merchant brig write little in two hours with no order given; the first action, fought by the rules captains, is the one of weight. Truth 7-907 holds this for an hour of each.
+  Byte for byte the same on both trees, the loader's words the trunk's; measured again in the second pass at 83c9873a, the same three digests and the trunk's words. The first passage and the merchant brig write little in two hours with no order given; the first action, fought by the rules captains, is the one of weight. Truth 7-907 holds this for an hour of each.
 
 ## 8. The tiers
 
