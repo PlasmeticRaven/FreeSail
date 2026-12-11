@@ -76,7 +76,10 @@ WALKS_NO_FURTHER_M = 25.0
 # biscay-south, portugal: the regions of the ports in `in_ordinary`), each with the hulls the
 # rule moves from the mark and those it refuses, by their files (the engine's list of nudge 128,
 # accepted in nudge 129); every other hull lies at the mark as before. The three-decker's are
-# her rows (the *Concepción*, on her branch), read where her file is.
+# her rows (the *Concepción*, on her branch), read where her file is. The tartane's two files
+# are her rows (package 90, the tartane's builder), read where her files are: moved at Lisbon
+# and Oporto alone, the trader 105 m and 561 m from the mark, for her 18.47 m swings a wider
+# circle than the cutter's 15.2 at a draught between the lugger's and the cutter's.
 REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "brest": ((), ()),
     "dartmouth": (
@@ -141,6 +144,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         (
             "bilander",
             "brig",
+            "coastguard-tartane",
             "corvette-20",
             "cutter",
             "frigate-36",
@@ -152,6 +156,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "seventy-four",
             "sixty-four",
             "smack",
+            "tartane",
             "three-decker",
             "topsail-schooner",
         ),
@@ -161,6 +166,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         (
             "bilander",
             "brig",
+            "coastguard-tartane",
             "corvette-20",
             "cutter",
             "frigate-36",
@@ -170,6 +176,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "razee-44",
             "seventy-four",
             "sixty-four",
+            "tartane",
             "three-decker",
             "topsail-schooner",
         ),
@@ -181,11 +188,16 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 # three-decker's, where her file is (the engine's list of nudge 128)
 BERTH_COUNTS = {"at the mark": 247, "moved": 69, "refused": 6}
 THREE_DECKER_COUNTS = {"at the mark": 11, "moved": 8, "refused": 4}
+# and the tartane's two, where her files are: moved at Lisbon and Oporto, at the mark at the
+# other 21 ports (package 90, the tartane's builder; measured by the rule)
+TARTANE_COUNTS = {"at the mark": 42, "moved": 4, "refused": 0}
 # The hull files by their draught, the least first (`test_the_truth_s_cases_are_the_rule_s` holds
 # it to their files): the least and the greatest at a mark are the truth's
 BY_DRAUGHT = (
     "smack",
     "lugger",
+    "coastguard-tartane",
+    "tartane",
     "cutter",
     "hermaphrodite-brig",
     "privateer-schooner",
@@ -204,7 +216,10 @@ STEMS: dict[str, str] = {Path(f).stem: words for f, words in RIGS.items()}
 # The hull files joined since the rule (nudge 133), in the order they joined. A ship's joining
 # takes no case from the hulls before her (the lead's nudge 150): at each port the least and the
 # greatest draught at the mark are taken among the hulls before each joining, and among them all.
-JOINED = ("three-decker",)
+# The tartane's two files join together, after the three-decker: the trader, then the guarda-costa
+# (package 90, the tartane's builder; old: the three-decker alone). One hull and one draught, they
+# take no case, in either order, and none is lost (measured: docs/dev/TuningNotes.md)
+JOINED = ("three-decker", "tartane", "coastguard-tartane")
 # The cases a joining would have taken, kept by name (nudge 150): the *Concepción*'s, where she
 # lies at the mark the deepest, would have taken the seventy-four's at three ports
 KEPT_BY_NAME = (
@@ -690,6 +705,8 @@ def test_the_berth_counts_over_the_four_regions():
     want = dict(BERTH_COUNTS)
     if "three-decker" in STEMS:
         want = {k: v + THREE_DECKER_COUNTS[k] for k, v in want.items()}
+    if "tartane" in STEMS:
+        want = {k: v + TARTANE_COUNTS[k] for k, v in want.items()}
     assert counts == want, counts
     assert sum(counts.values()) == len(REGION_PORTS) * len(STEMS)
 

@@ -91,6 +91,21 @@ def build_stamp() -> dict[str, str]:
     return {"name": BUILD_NAME, "rules": rules_fingerprint()}
 
 
+def log_end_of(log: Any) -> dict[str, Any]:
+    """A log's count of lines and its digest, as a save keeps them at its tick (package
+    138), for the load to check its replay by."""
+    return {"lines": len(log), "digest": log.digest()}
+
+
+def system_stamp() -> dict[str, str]:
+    """The system a game was played on, as a save keeps it (package 138): the kind of
+    system and Python's minor version, and nothing that names a person or a machine."""
+    import platform
+    import sys
+
+    return {"kind": platform.system(), "python": f"{sys.version_info[0]}.{sys.version_info[1]}"}
+
+
 def build_words(stamp: Any) -> str:
     """A stamp in words, for the doors that load a save: 'm5c-c/37d, rules
     0123456789abcdef', or 'unstamped, before 37d' for a save that carries none."""
@@ -508,6 +523,13 @@ class World:
     # it journals no station's acts (a station of before has acts in no list).
     station_acts: list[dict[str, Any]] | None = None
     _acts_frames: list[Any] | None = None
+    # Package 138: the count of the stations' replies and acts from outside the loop on
+    # every hull (`harness.placed`), each transcript entry's place among them; and whether
+    # every reply of the game was kept with its place from its start (a new game; one
+    # replayed from a save that was), which its save says by `replies_placed`. Class
+    # defaults: a checkpoint from before has neither, and a save of it says it.
+    replies_seq: int = 0
+    replies_placed: bool = False
     # Package 43 (spec M6 §23): the director's seats held on the other ships, by the
     # ship's id (`world.orders.director_seats`), how many were made in the voyage, and
     # the consent records' directory the seat hook reads (the drivers set it from
@@ -916,6 +938,7 @@ class World:
         self.inputs: list[InputEntry] = []
         self.station_acts = []  # the stations' acts (package 42; `core.acts`)
         self._acts_frames = []
+        self.replies_placed = True  # every reply kept with its place (package 138)
         # The compression the driver runs the clock at (game seconds a real second). The
         # World never reads it: the log's views do (the roll-up in an agent's samples, spec
         # M4 §20 and open item 8), and the driver sets it. Not saved, not in the digest.
@@ -2864,6 +2887,15 @@ class World:
             # than the first parts from its game as played when it is loaded here (the
             # loader says so, `replay.followed_body_words`)
             "followed_body": FOLLOWED_BODY,
+            # each station's reply kept with its place, which a replay gives it at (package
+            # 138: `harness.placed`); a save without it is from before, or of a game whose
+            # first part was, and a replay of it is by its stations' acts where it may be
+            **({"replies_placed": 1} if self.__dict__.get("replies_placed") else {}),
+            # the log at the save's tick, which a load checks its replay against, and the
+            # system the game was played on (package 138: a long day's last hours can sail
+            # otherwise on another system, and the loader says so where a replay parts)
+            "log_end": log_end_of(self.log),
+            "system": system_stamp(),
         }
 
     def _agents_seated_on(self, hull_id: str) -> list[Any]:
@@ -2899,6 +2931,7 @@ class World:
                     "agent_journals": {name: j.save() for name, j in journals.items()},
                     "standing_orders": standing.book.save() if standing is not None else {},
                     "stations": stations.to_dict() if stations is not None else {},
+                    "log_end": log_end_of(hull.log),  # package 138, as the World's
                 }
             )
         return out

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-05, 07:00 UTC (TO THE ENGINE: item 2 as proposed, the refusal, with one measure of its words: the same sixteen runs with her sail shortened first, and a clause in the refusal if she then lies to; item 3 is the engine's as found; the wear's fifteen silent minutes are carried as the trunk's fault 70 and not built). Nudge number: 161.
+Latest note: 2026-12-11, 03:21 UTC (PACKAGE 135 AFTER THE OWNER'S WORD: the pilot as played is the floor; the plan written against the pilot switch by switch, checked by another; the sail held aback by its mast comes forward as step 1b with a test by state; the default switches only when the whole is at least the pilot, on the owner's word; the key g bound only under ?view=webgl or taken out until then; no partial step shown to the owner). Nudge number: 191.
