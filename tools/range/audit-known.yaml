@@ -248,6 +248,13 @@ known:
   owner: a data fault for milestone 7c
   reason: the description's default fit is of a later year than the day (package 90, the Concepción; her file's other fit, of 1809, is later still). An earlier fit, or an earlier class, for that description clears it by today's readers; a fit chosen by the day would want a reader first (u-ships)
   most: 1
+- key: v-fit-ahead:polacre-of-war:spanish navy 1800
+  what: a polacre of war sails the fit 'spanish navy 1800' on days before 1800 (a scenario may name her)
+  years: 1792-1799
+  basis: mechanical
+  owner: a data fault for milestone 7c
+  reason: the description's default fit is of a later year than the day (package 90, the polacre; her file's other fit, of 1818, is later still). An earlier fit, or an earlier class, for that description clears it by today's readers; a fit chosen by the day would want a reader first (u-ships)
+  most: 1
 - key: f-colours:britain
   what: she wears colours whose own dates do not hold the day's year (the colours' dates are read by nothing)
   years: 1792-1800
@@ -358,8 +365,8 @@ known:
   years: 1792-1825
   basis: mechanical
   owner: a data fault for milestone 7c
-  reason: 'words the classing has as served carry a year later than the day: a source cited inside a line a player or a model is given, or a fact of a later year. The words rewritten without it clear the finding (JUDGEMENT: which keys are served is the classing''s reading). 17 before the Diana''s file (package 90), whose era notes date her building, her taking and her service; 18 before the Concepción''s (package 90), whose era notes date her building, her rebuilding and her two fits'
-  most: 19
+  reason: 'words the classing has as served carry a year later than the day: a source cited inside a line a player or a model is given, or a fact of a later year. The words rewritten without it clear the finding (JUDGEMENT: which keys are served is the classing''s reading). 17 before the Diana''s file (package 90), whose era notes date her building, her taking and her service; 18 before the Concepción''s (package 90), whose era notes date her building, her rebuilding and her two fits; 19 before the polacre''s two (package 90), the war file''s era notes dating her two fits (the trader''s names no later year, its source in her module)'
+  most: 20
 - key: e-year:freesail/api/viewer_flags.py
   what: a year or a date fixed in the code
   years: 1792-1825
@@ -456,8 +463,8 @@ known:
   years: 1792-1825
   basis: mechanical
   owner: an engine fault
-  reason: 'the ship schema has no key for a year and no reader chooses a class or a fit by the day: no change of data clears a count of every ship file. When the schema has such a key the check must count the ship files that lack it, and the days on which a description has no ship afloat; the lead''s ruling C on the ground report. 18 before the Diana''s file (package 90), the nineteenth; 19 before the Concepción''s (package 90), the twentieth; 20 before the tartane''s two (package 90), the twenty-first and twenty-second'
-  most: 22
+  reason: 'the ship schema has no key for a year and no reader chooses a class or a fit by the day: no change of data clears a count of every ship file. When the schema has such a key the check must count the ship files that lack it, and the days on which a description has no ship afloat; the lead''s ruling C on the ground report. 18 before the Diana''s file (package 90), the nineteenth; 19 before the Concepción''s (package 90), the twentieth; 20 before the tartane''s two (package 90), the twenty-first and twenty-second; 22 before the polacre''s two (package 90), the twenty-third and twenty-fourth'
+  most: 24
 - key: u-trade
   what: who trades, in what, as a neutral or not, and at what price is one value for the range
   years: 1792-1825

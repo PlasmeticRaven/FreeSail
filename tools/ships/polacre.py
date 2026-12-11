@@ -1235,12 +1235,14 @@ RIG_WORDS = (
 
 def era_notes(role: str) -> str:
     """Her era note; its first clause, before its colon, is the class her readings serve
-    (`api.readings.ship_class_words`)."""
+    (`api.readings.ship_class_words`). The note is served, so it names no later book: her row's
+    source (Winfield et al. 2023, pp. 1083-1086) and the San Josef's (James vol. 3 p. 33) stand
+    in this module, where the note points (the lead's nudge 190, (a); nudge 178, the xebec's
+    choice 5). Her fits' years stay: they are her fits' own."""
     hull = (
-        " Angel de la Guarda's row, 25.08 by 7.52 m, 3.34 m in the hold (Winfield et al. 2023, "
-        "pp. 1083-1086), her hull by Chapman's and Steel's rules (no plan of her type found), her "
-        "masts and yards by Forfait 1788; her draught 3.42 m, her waterline 24.9 m. Provisional "
-        "until a polacra's plan is found."
+        " Angel de la Guarda's row, 25.08 by 7.52 m, 3.34 m in the hold, her hull by Chapman's "
+        "and Steel's rules (no plan of her type found), her masts and yards by Forfait 1788; her "
+        "draught 3.42 m, her waterline 24.9 m. Provisional until a polacra's plan is found."
     )
     if role == TRADER:
         return (
@@ -1256,9 +1258,9 @@ def era_notes(role: str) -> str:
         + RIG_WORDS[len("a polacre: ") :]
         + "."
         + hull
-        + " The San Josef's fourteen brass guns of 1800 by default (James vol. 3 p. 33), her own "
-        "ten of 1818 beside them; a company of seventy-one, forty-nine seamen and twenty-two "
-        "soldiers. Undated. See tools/ships/polacre.py for every figure's source."
+        + " The San Josef's fourteen brass guns of 1800 by default, her own ten of 1818 beside "
+        "them; a company of seventy-one, forty-nine seamen and twenty-two soldiers. Undated. See "
+        "tools/ships/polacre.py for every figure's source."
     )
 
 

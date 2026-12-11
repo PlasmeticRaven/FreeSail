@@ -14,10 +14,10 @@ ship:
     fore raked forward, a square main of one stick with course, topsail and topgallant, a lateen mizen
     with a small loose-footed square topsail over it and its sheet to a short boom over the transom, three
     headsails on a bowsprit of one piece over a beak. Angel de la Guarda''s row, 25.08 by 7.52 m, 3.34
-    m in the hold (Winfield et al. 2023, pp. 1083-1086), her hull by Chapman''s and Steel''s rules (no
-    plan of her type found), her masts and yards by Forfait 1788; her draught 3.42 m, her waterline 24.9
-    m. Provisional until a polacra''s plan is found. Unarmed by default, pierced seven a side, her ports
-    shut in trade; a company of sixteen. Undated. See tools/ships/polacre.py for every figure''s source.'
+    m in the hold, her hull by Chapman''s and Steel''s rules (no plan of her type found), her masts and
+    yards by Forfait 1788; her draught 3.42 m, her waterline 24.9 m. Provisional until a polacra''s plan
+    is found. Unarmed by default, pierced seven a side, her ports shut in trade; a company of sixteen.
+    Undated. See tools/ships/polacre.py for every figure''s source.'
   descriptions:
     polacre:
       rig: a polacre

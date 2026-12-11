@@ -20069,11 +20069,12 @@ def test_truth_7_590_the_ranges_audit_by_the_readers_road_is_its_known_list():
     """Package 103a, the ratchet: the tree seeded through the game's own readers on a day
     in every year from 1792 to 1825 and on the days either side of every date the data
     names makes the findings of the known list (`tools/range/audit-known.yaml`) and no
-    other: 62 mechanical (60 before the Diana's file, package 90, whose default fit of 1810 is
+    other: 63 mechanical (60 before the Diana's file, package 90, whose default fit of 1810 is
     `v-fit-ahead:corvette-20` as the other hulls' are; 61 until package 116 moved the cruiser's
     prize keys under `thresholds:` and `v-nation-unknown:cruiser.stations` left the list; 61
     before the Concepción's file, package 90, whose default fit of 1797 is
-    `v-fit-ahead:three-decker`; the
+    `v-fit-ahead:three-decker`; 62 before the polacre's two files, package 90, the war file's
+    default fit of 1800 `v-fit-ahead:polacre-of-war`; the
     code's own years and the one finding only a whole world
     makes left to the audit's own test), among them the three wars of June 1805 in force
     before their own beginnings and before the prize court at peace, and 38 that rest on
@@ -20089,8 +20090,8 @@ def test_truth_7_590_the_ranges_audit_by_the_readers_road_is_its_known_list():
     cheap = {k for k, e in known.items() if e.get("sweep") != "full" and k[0] in letters}
     assert audit.keys() == cheap - {"w-block-unread"}
     # 60 before the Diana's file (package 90); 61 before package 116 (the cruiser's keys); 61
-    # before the Concepción's file (package 90)
-    assert len(audit.keys(A.MECHANICAL)) == 62
+    # before the Concepción's file (package 90); 62 before the polacre's two (package 90)
+    assert len(audit.keys(A.MECHANICAL)) == 63
     assert len(audit.keys(A.REFERENCE)) == 38
     for foe in ("france", "spain", "batavian-republic"):
         pair = "+".join(sorted(("britain", foe)))

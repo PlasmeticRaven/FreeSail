@@ -44965,3 +44965,21 @@ The pole list (`test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_t
 | new | the coastguard tartane, the polacre of war, the polacre, the smack, the tartane |
 
 On both of her files, `Ship.on_pole` takes `main.topsail.yard`, `main.topgallant.yard` and `mizzen.topsail.yard`. The viewer already drew her poles as the engine hands them.
+
+### The lead's nudge 190: the ranges audit's known list, and her era notes
+
+Her two files made three findings the audit's known list did not own (the slow tier on her hash: `tests/test_range_audit.py`'s two sweeps and truth 7-590 failed). The lead opened three files for her rows alone (nudge 190, after the tartane's nudge 132). Each count is measured by the audit's three roads (the full sweep, the sampled sweep and 7-590's) on her files:
+
+| what | old | new | why |
+|---|---|---|---|
+| `tools/range/audit-known.yaml`, `v-fit-ahead:polacre-of-war:spanish navy 1800` | no entry | 1792-1799, most 1, a data fault for milestone 7c, after the Concepción's in its form | the war file's default fit is the San Josef's of 1800 (James vol. 3 p. 33), so on a day before 1800 she sails a fit of a later year |
+| the same, `u-ships` `most` | 22 | 24 | it counts every ship file: hers are the twenty-third and twenty-fourth |
+| the same, `x-words:ship-words` `most` | 19 | 20 | it counts the files whose served era notes name a year later than the day: the war file's, dating her two fits (1800 and 1818) |
+| `tests/test_range_audit.py`, the known list's entries owned as the data's | 30 | 31 | her `v-fit-ahead` entry |
+| `tests/test_known_truths.py`, truth 7-590's mechanical findings | 62 | 63 | the same entry, on 7-590's road |
+
+**Her era notes (the lead's ruling (a)):** a served note names no later book (the xebec's choice 5, nudge 178). Each note had a page citation, now in her module, where the note points (`era_notes` in `tools/ships/polacre.py`; both files regenerated, the other 22 byte for byte):
+- **Both files:** "(Winfield et al. 2023, pp. 1083-1086)", her row's source.
+- **The war file:** "(James vol. 3 p. 33)", the San Josef's. James wrote in the 1820s; the audit reads no year in it.
+
+The trader's note now names no year after Forfait's 1788, so it leaves `x-words:ship-words` (old: counted for 2023). The war file's still names her two fits' years, as the Concepción's notes date hers, so it is counted. With her two notes as they were, the count was 21.
