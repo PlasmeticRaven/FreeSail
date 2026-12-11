@@ -1035,3 +1035,13 @@ each (nothing written into the tree):
 Each failure is the test's `sweeps` line, naming the fit. The other nine rows of §29, the two
 picture tests and the polacre case stand as nudge 209 placed them. Her gate still waits on
 `…/pkg-90-xebec-words`.
+
+## 2026-12-11, night: the lead's nudge 211, the push check's queue
+
+### 32. Noted: her branch's runs
+
+Her branch has one live run, 48722404821 for 89744917, queued: §29's rows, the newest push that
+changes a file outside `docs/`. Every older run is completed (cancelled, or ac5f9c5b's of
+2026-12-10, failed). §§30 and 31 were report-only and started none. Nothing is moot, so I
+cancelled nothing. From here, her code and tests go up in fewer pushes, gathered at the words
+hash's merge and its measures; the report's entries go up as they are written.
