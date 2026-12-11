@@ -1082,3 +1082,64 @@ yet: nudge 211 asks for fewer pushes, so it goes up in one push with the words h
 
 When the words hash is named, her branch takes the trunk and it as merge commits, then her
 rows, and goes up in one push.
+
+## 2026-12-11, night: the lead's message on `LIES_TO_KN`; read early, held for the merge
+
+### 34. A question: the units slip is real, and mending it moves two of the engine's tests
+
+The lead asked me to read this at my next merge. I read the test early, on the scratch merge of
+§33, so that the lead has the question before then. Nothing is on her branch: the mend waits in
+the scratch merge for the next push.
+
+**It is a slip.** `tests/test_lateen_whole.py` (the engine's file, the xebec *probe*'s tests,
+nudge 132):
+- `_hove_to_in_her_air` calls `wind.follow(wind.base_direction, LIES_TO_KN[probe])`. `follow`
+  takes metres a second (`physics/wind.py`, whose `base_speed` is m/s; every other caller passes
+  `units.knots_to_ms`). So the wind given was 2 m/s, 3.89 kn, where the name, the comment and the
+  `scenario.wind_speed_kn = 2.0` beside it all say 2 knots.
+- The same slip is in `test_hove_to_in_her_air_and_the_wind_risen_…`, whose
+  `wind.follow(…, 6.0)` gives 6 m/s, 11.66 kn, where its comment and scenario say 6 kn.
+- **Elsewhere:** no other `follow` in the suite passes a bare figure. The three tests that build
+  a wind take knots (`test_bilander.py`, `test_rig_words.py`, `test_ports.py`). Her own
+  `test_xebec.py` sets no wind after the scenario.
+
+**The mend at its cause:** each figure through `units.knots_to_ms`, so that the wind said and the
+wind used agree. Of the three tests that heave her to in her air, one passes as it was (the
+forced round, line 828). Two move.
+
+**What the probe does in true knots** (the merged tree, seed 7, her settle in 15 kn, the wind
+eased a minute before `heave to`; off and way from 200 to 400 s after the order):
+
+| Air | Said hove to | Off the wind | Way |
+|---|---|---|---|
+| 2 kn | yes | 39.5–49.0° | 1.02–1.57 kn |
+| 3 kn | yes | 40.8–50.2° | 1.08–1.62 kn |
+| 3.89 kn (the test's 2 m/s) | yes | 42.8–52.4° | 1.20–1.69 kn |
+| 4 kn | yes | 43.1–52.6° | 1.21–1.69 kn |
+| 6 kn | no; nothing said in 400 s | 54.1–57.4° | 1.74–1.90 kn |
+| 8 kn | no; nothing said | 57.0–58.3° | 2.21–2.26 kn |
+| 15 kn | no; nothing said | 59.4° | 3.92 kn |
+
+So the comment above `LIES_TO_KN` is untrue under either reading. It says she forereaches in 3 to
+15 knots "and is told so": she lies to in 3 and 4. From 6 knots up she forereaches, but no line
+tells her so in 400 s. Those words are the engine's heave-to work, which may move them, so I write
+the comment true on the tree where the mend lands.
+
+**The two tests the mend moves:**
+1. **`test_hove_to_in_her_air_and_the_wind_risen_…`.** From a true 2 kn, a true 6 kn leaves her
+   hove to: 58.6° off at 1.33 kn, nothing said. She is told "She forereaches at two knots … hove
+   to no longer" from 10 kn up (and "at a knot and a half" at 8). **My mend:** the wind risen to
+   12 kn, said and used. That is the test's own line, and near the 11.66 kn it really gave her.
+   Its pins move old beside new: off 53.97° to 60.60, way 2.74 kn to 2.65.
+2. **`test_a_fill_away_belayed_and_given_again_…[xebec]`**, nudge 51's rule that a fill-away
+   belayed and given again "gains nothing":
+   - In the test's 2 m/s: 217 s against 218, the second 0.15 m behind (the docstring says 0.2).
+   - In a true 2 kn: both fill away at 228 s, and the second makes **0.18 m more** to windward
+     (142.78 m against 142.60). The test's `again_y <= plain_y` fails.
+   - **The question, for the lead:** this is the engine's rule, on the engine's probe. I won't
+     loosen it, and I won't choose an air where it happens to hold. Is it the engine's to read,
+     and why a belay given again gains 0.18 m in 2 knots, or is the lead content with another
+     reading of "gains nothing"? Until then, the mend of `LIES_TO_KN` waits with this test, so
+     that I don't push a test I know fails.
+
+Everything else waits as §33 says, on the words hash and the tack reading.
