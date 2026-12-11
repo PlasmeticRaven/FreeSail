@@ -25,9 +25,19 @@ are mended here in one pass:
 - the count against the pilot made a tool, `tools/pilot_count.py` (section 8);
 - each step's pictures named, state by state and eye by eye (section 3).
 
-It is a document only, and nothing here is built. The lead checks it against the pilot's client
-file by file (section 9 is the list to check). It then goes to the owner, before any step after
-1b is built.
+The owner approved it at 78b3f520, with one note (Part F V-g46), and the lead's nudges 205 to 207
+followed. They are mended here too:
+- **the hull's two lights,** both kept through the steps, each by a switch, the pilot's the
+  default; the owner chooses at the end (V-g46, nudge 205; step 3 and section 11);
+- **the keys:** what is drawn is a visual setting in the harbour, what a player changes while
+  looking is a control on the page, and the brackets stay (the owner's V-g47, nudges 206 and
+  207). Every key the page binds is placed on a page of its own,
+  `docs/design/Plan-Package135-Keys.md`;
+- **the pilot's half of each step's pictures,** taken on the pilot at 409042f and kept in
+  `docs/design/pictures/package135-pilot/` (section 3, "Each step's pictures").
+
+It is a document only, and nothing here is built. Section 9 is the list to check it against the
+pilot's client, file by file.
 
 ## 0. The rule the plan keeps
 
@@ -294,7 +304,8 @@ extends is built there.
   - **Her hull's light,** unnamed in step 1's report and found by the other hand. Step 1 lights
     her side with normals smooth across her stations (`ruledNormals`). The pilot lit each hull
     figure flat by its own normal (`meshOf`: `n = how === SOLID ? out : newell(pts)`). By the
-    lead's nudge 203, step 3 returns to the pilot's.
+    owner's V-g46 and the lead's nudge 205, both are kept from step 3, the pilot's the default,
+    and the owner chooses at the end.
 
 ### Step 1b: the sail held, and the key g (built)
 
@@ -307,12 +318,13 @@ extends is built there.
   and on a lateen's mast that crosses its sail on the diagonal (1b's report and TuningNotes).
   Everywhere else the cloth is the pilot's to the micrometre.
 - **Departs, by nudge 191 (d):** the pilot bound g on every page. Until the default switches it is
-  live only on a page opened with `?view=webgl`, so no player falls into a partial view. Then it
-  is as the pilot.
+  live only on a page opened with `?view=webgl`, so no player falls into a partial view. Then
+  the view is a visual setting in the harbour's settings, not a key (nudge 206; the keys page).
 - **Today's view keeps its own aback and tint** (the lead's ruling 5). P6's "moved into the
   projection's belly for both views" is read that way.
-- **Left for later steps:** the mizen sheet led to its held clew (step 5); the key a and
-  `&aback=`, to turn the press off for a comparison (step 3); the tops, crosstrees and caps
+- **Left for later steps:** the mizen sheet led to its held clew (step 5); `&aback=`, to turn
+  the press off for a comparison, a tester's switch and not a key (step 3; nudge 206); the tops,
+  crosstrees and caps
   holding the cloth once drawn, and P6's two placements at a topsail's foot (step 18).
 
 ### Step 2: the seats' step (the lead's)
@@ -339,40 +351,52 @@ The states are the presentation's poses (its "The poses", 6 December), scratch s
 committed:
 - **pose 1, the seaway off Cartagena by day:** the wind raised to sixteen knots from the north, a
   long swell from the south-west; the frigate heading east under plain sail, the French
-  brig-sloop a cable and a half on her starboard beam, the merchant brig a mile to the north, the
-  hills behind;
+  brig-sloop a cable and a half on her starboard beam at the start (by tick 420, about 1,700 m
+  off), the merchant brig a mile to the north, the hills behind;
 - **pose 2, her broadside:** pose 1 at quarters, her guns run out, a mark four cables on her
   larboard beam; "fire as they bear", then "fire on the down roll";
 - **pose 3, by night:** off Cartagena at 21:50, her top lights hoisted, the British brig-sloop and
   the merchant brig in sight; her signals to reef the topsails, "enemy in sight" and "negative",
   and the brig-sloop's strange sail in sight;
-- **pose 6, the ship between:** (f)'s day off Cartagena from 16:30, a ship between the eye and
-  her.
+- **pose 6, the ship between:** (f)'s day off Cartagena from 16:30, the wind north at eight
+  knots, the British brig-sloop a cable and a half on her starboard beam: between the eye and her
+  at tick 30, and clear of her by tick 330.
 
 The eye is named by the pilot's switches, with the orbit's tilt and zoom where it is not at home.
 
-| Step | State | The eye | The pilot's switches |
-|---|---|---|---|
-| 3 | pose 1 without the ships, the coast or the sea: she alone, by day | the orbit at home, turning with her | `?view=webgl&light=1&shadow=1&orbit=1` |
-| 3 | the same | the fixed view from her starboard beam (`&facing=90`) | `?view=webgl&light=1&shadow=1&facing=90` |
-| 3 | pose 3 without the signals: her top lights by night | the orbit from her larboard quarter, tilt 7°, zoom 0.6 | `?view=webgl&light=1&shadow=1&orbit=1` (her lights as served) |
-| 4 | pose 2 without the roll (the sea off), half a second and three seconds after her first round | the orbit on her larboard beam (`&facing=270`) | `?view=webgl&light=1&shadow=1&orbit=1&flash=1&smoke=1&facing=270` |
-| 4 | pose 3: the reef signal's lanterns and its rocket's burst; "negative"'s false fires | the orbit at home | `?view=webgl&light=1&orbit=1&flash=1&smoke=1` |
-| 5 | pose 1 without the ships, the coast or the sea: her ensign and pendant | the orbit from her starboard quarter, tilt 7°, zoom 0.5 | `?view=webgl&light=1&shadow=1&orbit=1&cloth=1` |
-| 5 | the same with a hoist of signal flags at her mizen peak | the orbit at home | the same |
-| 6 | pose 1 without the coast or the sea | the orbit low on her starboard beam, tilt 3°, zoom 0.5 | `?view=webgl&light=1&shadow=1&orbit=1&ships=1` |
-| 6 | the same | the fixed view: the scene's eye 400 m off her starboard beam | `?view=webgl&light=1&shadow=1&ships=1&facing=90` |
-| 6 | pose 6 | the orbit, the other ship between | `?view=webgl&light=1&shadow=1&orbit=1&ships=1` |
-| 7 | pose 1 without the ships or the sea | the orbit low on her starboard beam, tilt 3°, zoom 0.5 | `?view=webgl&light=1&shadow=1&orbit=1&coast=1` |
-| 7 | the same | the fixed view: the scene's eye 400 m off her starboard beam | `?view=webgl&light=1&shadow=1&coast=1&facing=90` |
-| 8 | pose 1 whole, at ticks 420 and 423 | the orbit low on her starboard beam, tilt 3°, zoom 0.5 | `?view=webgl&light=1&shadow=1&ships=1&coast=1&orbit=1&sea=1&cloth=1` |
-| 8 | the same | the orbit 30° off her starboard bow, tilt 7°, zoom 0.6 | the same |
-| 8 | pose 2 with the roll, "fire on the down roll" | the orbit on her larboard beam | the same with `&flash=1&smoke=1&facing=270` |
-| 9 | pose 1 | the model's picture from her lee beam | `?view=webgl&picture=pilot` and every part's switch |
-| 9 | pose 1 | the model's picture from 135° | the same |
-| 9 | pose 3 with (f)'s broadside by night | the model's picture from her lee beam | the same |
+| Step | State | The eye | The pilot's switches | The pilot's pictures |
+|---|---|---|---|---|
+| 3 | pose 1 without the ships, the coast or the sea: she alone, by day, at tick 420 | the orbit at home, turning with her | `?view=webgl&light=1&shadow=1&orbit=1` | `s3-1-day-orbit-home` |
+| 3 | the same | the fixed view from her starboard beam | `?view=webgl&light=1&shadow=1&facing=90` | `s3-2-day-fixed-starboard-beam` |
+| 3 | pose 3 without the signals: her top lights by night, at tick 300 | the orbit from her larboard quarter, tilt 7°, zoom 0.6 | `?view=webgl&light=1&shadow=1&orbit=1&facing=225` (her lights as served) | `s3-3-top-lights-orbit-larboard-quarter` |
+| 4 | pose 2 without the roll (the sea off): "fire as they bear"; her first round at tick 463, and three ticks on | the orbit on her larboard beam | `?view=webgl&light=1&shadow=1&orbit=1&flash=1&smoke=1&facing=270` | `s4-1-broadside-larboard-beam-t0`, `-t3` |
+| 4 | pose 3: the reef signal four and five seconds after it breaks out (its lanterns and its rocket's stars); "negative"'s false fires three and ten seconds after | the orbit at home | `?view=webgl&light=1&orbit=1&flash=1&smoke=1` | `s4-2-reef-signal-orbit-home-s4`, `-s5`; `s4-3-negative-orbit-home-s3`, `-s10` |
+| 5 | pose 1 without the ships, the coast or the sea: her ensign and pendant, at tick 420 | the orbit from her starboard quarter, tilt 7°, zoom 0.5 | `?view=webgl&light=1&shadow=1&orbit=1&cloth=1&facing=135` | `s5-1-ensign-orbit-starboard-quarter` |
+| 5 | the same with a hoist: "enemy in sight" by day, served as one flag at her main topgallant masthead, at tick 516 | the orbit at home; and 45° off her starboard bow, tilt 7°, zoom 0.45, where her colours do not hide it | `?view=webgl&light=1&shadow=1&orbit=1&cloth=1`, with `&facing=45` for the second | `s5-2-hoist-orbit-home`, `s5-2-hoist-orbit-starboard-bow` |
+| 6 | pose 1 without the coast or the sea, at tick 420 | the orbit low on her starboard beam, tilt 3°, zoom 0.5 | `?view=webgl&light=1&shadow=1&orbit=1&ships=1&facing=90` | `s6-1-ships-orbit-starboard-beam` |
+| 6 | the same | the fixed view: the scene's eye 400 m off her starboard beam | `?view=webgl&light=1&shadow=1&ships=1&facing=90` | `s6-2-ships-scene-eye` |
+| 6 | pose 6, at ticks 30 and 330 | the fixed view: the scene's eye 400 m off her starboard beam, the brig-sloop between it and her at tick 30 | `?view=webgl&light=1&shadow=1&ships=1&facing=90` | `s6-3-ship-between-scene-eye-t30`, `-t330` |
+| 7 | pose 1 without the ships or the sea, at tick 420 | the orbit low on her starboard beam, tilt 3°, zoom 0.5 | `?view=webgl&light=1&shadow=1&orbit=1&coast=1&facing=90` | `s7-1-coast-orbit-starboard-beam` |
+| 7 | the same | the fixed view: the scene's eye 400 m off her starboard beam | `?view=webgl&light=1&shadow=1&coast=1&facing=90` | `s7-2-coast-scene-eye` |
+| 8 | pose 1 whole, at ticks 420 and 423 | the orbit low on her starboard beam, tilt 3°, zoom 0.5 | `?view=webgl&light=1&shadow=1&ships=1&coast=1&orbit=1&sea=1&cloth=1&facing=90` | `s8-1-seaway-starboard-beam-a` (420), `-b` (423) |
+| 8 | the same, at tick 420 | the orbit 30° off her starboard bow, tilt 7°, zoom 0.6 | the same with `&facing=30` | `s8-2-seaway-starboard-bow` |
+| 8 | pose 2 with the roll: "fire on the down roll" and "fire as they bear"; the engine's first round at tick 474, drawn on the roll at 477.3; at ticks 478 and 481 | the orbit on her larboard beam | the same with `&flash=1&smoke=1&facing=270` | `s8-3-down-roll-larboard-beam-t4`, `-t7` |
+| 9 | pose 1, at tick 420 | the model's picture from her lee beam | `?view=webgl&picture=pilot` and every part's switch | `s9-1-picture-lee-beam` |
+| 9 | the same | the model's picture from 135° | the same | `s9-2-picture-135` |
+| 9 | (f)'s broadside by night: pose 3's night, her larboard guns engaged on a mark; "fire"; her first round at tick 373, then 375 and 379 | the model's picture from her lee beam | the same | `s9-3-night-broadside-lee-beam-t0`, `-t2`, `-t6` |
+| 9 | pose 6, at ticks 30 and 330 | the model's picture from her starboard beam (90) | the same | `s9-4-picture-ship-between-starboard-beam-t30`, `-t330` |
 
-Each is taken at 1,400 by 900 pixels with the clock held, as the pilot's measures were.
+**The pilot's half is taken** (the lead's nudge 203, item 3), in
+`docs/design/pictures/package135-pilot/`, each file named as in the last column, in lossless WebP.
+- **The page was 1,400 by 900 pixels,** with the clock held, as the pilot's measures were. The
+  view's pictures are its panel (`#ship-view`, 914 by 435); the model's are its own, 960 by 720.
+- **A held clock stops at a whole tick** (the pilot's `gameNow`), so a round's pictures are named
+  by their ticks, not by a fraction of a second after it.
+- **Pose 6 is taken from the scene's eye,** not the orbit's. At home the orbit's eye stands nearer
+  her than the brig-sloop's cable and a half, so nothing comes between. The presentation's pose 6
+  was the model's picture, which is step 9's fourth row.
+- **The hoist is where the game serves it.** "Enemy in sight" by day is one flag at her main
+  topgallant masthead, not at her mizen peak as this table first said.
 
 ### Step 3: the frame and the light
 
@@ -389,10 +413,16 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
     `STROKE_VS` and `ROD_VS`. Step 1's instanced segments, dashes and `uNumShift` are kept;
   - **the eye's side of a face in the orbit:** `uOrbit` and `uEyeW` in `FS`, so that a two-sided
     face, and the cloth seen from behind, is lit from the side the eye sees;
-  - **her hull's light, the pilot's** (the lead's nudge 203): each of her hull's figures lit flat
-    by its own normal (`meshOf`: `out`, or `newell` of its outline), given to the triangles that
-    step 1 lays from her stations within it. Step 1's light smooth across her stations
-    (`ruledNormals`) goes, unless a measured reason is shown beside the pilot's picture;
+  - **her hull's two lights, both kept** (the owner's V-g46 and the lead's nudge 205, in place
+    of nudge 203's return to the pilot's alone):
+    - the pilot's: each of her hull's figures lit flat by its own normal (`meshOf`: `out`, or
+      `newell` of its outline), given to the triangles that step 1 lays from her stations within
+      it. **It is the default meanwhile,** so that each step's pictures compare like with like;
+    - step 1's: smooth across her stations (`ruledNormals`), drawn with a tester's switch in the
+      address, `&hull=smooth`, not a key;
+    - **each step's light tests run under both;**
+    - **at the end,** when the whole is put forward as meeting the pilot, the two are shown side by
+      side in the whole view, in the same states. The owner chooses, and the other goes;
   - **her lanterns:** `lanternsOf`, `rigOf`, `LAMP_VS`, `LAMP_FS`, and the lines of
     `LANTERN_ABOVE_RAIL_M`, `LAMP_K` and `LAMP_COLOUR`; `lightOf`'s lamps; the lamps and the haze
     in `FS`, `SEA_VS` and `SEA_FS`; and the lamps' glow in `draw`, 8 + 40 × night pixels across,
@@ -404,25 +434,37 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
   - **`draw`'s and `render`'s branches** for the orbit, its sea, the lamps and the haze, as the
     pilot's text.
 - **Carries from the pilot's `client/app.js`:**
-  - `orbitHome`, `holdBearing`, `orbitControls` (the drag, the wheel, the double-click), the line
-    of `ORBIT_TILT`, and the keys O and w;
+  - `orbitHome`, `holdBearing`, `orbitControls` (the drag, the wheel, the double-click), and the
+    line of `ORBIT_TILT`. The pilot's keys O and w become controls on the page (below);
   - `drawShipGL`'s orbit: the SVG's sky, sea, sea line and effects hidden, and the SVG's
     background let through, as the pilot's;
-  - `sunOf` (`&sun=`), `herLanterns` and `&lanterns=` with the key y, and `hazeOf`;
+  - `sunOf` (`&sun=`), `herLanterns` and `&lanterns=`, and `hazeOf`. The key y is not carried;
   - `gameNow`, `pageClock` and the line of `CLOCK_LAG_S`, and the frame loop for what moves
     (`clothFrame`, `startCloth`);
-  - the keys u and h; and the key a with `&aback=`, which 1b left out. With the press off, her
-    sails are drawn as step 1 drew them, the backed tint with them, as the pilot's a did.
+  - the switches `&light=` and `&shadow=`, and `&aback=`, which 1b left out, for testers. The
+    pilot's keys u, h and a are not carried (below). With the press off, her sails are drawn as
+    step 1 drew them, the backed tint with them, as the pilot's a did.
 - **The eye when the view opens, by the lead's ruling (B):** the view opens in the orbit at home
   and turns with her, the pilot's orbit as `&orbit=1` gave it. The pilot opened in the fixed view
-  unless `&orbit=1` was given. The key O gives the fixed view and back, and w holds the orbit's
-  bearing to the world, as the pilot's did.
+  unless `&orbit=1` was given. A control on the page gives the fixed view and back, where the
+  pilot's key O did, if the fixed view stays a choice. Another holds the orbit's bearing to the
+  world or turns it with her again (the orbit's lock), where the pilot's w did.
+- **Departs, by the owner's V-g47 and the lead's nudges 206 and 207: no key for what is drawn.**
+  - The pilot's letters are not carried. The game is typed, and a key pressed outside the order
+    box must not change what the player sees or does.
+  - The orbit's lock, and the fixed view and back, are controls on the view's panel head, seen
+    and clicked. The drag, the wheel and the double-click stay, as the pilot's.
+  - Each part's address switch stays for testers, as the pilot had it.
+  - The brackets keep turning the view a point at a time, in both views (nudge 207).
+  - What is drawn becomes a visual setting in the harbour's settings, proposed as a step of its
+    own after this one.
+  - The keys page (`docs/design/Plan-Package135-Keys.md`) places every key the page binds.
 - **Departs, by nudge 194: the fixed view's sea** runs the panel's whole width, as the pilot's
   scene drew it with an eye. The pilot's fixed view drew its band to the box's width alone.
 - **Gunfire until step 4.** In the orbit, the pilot hid the SVG's effects (`.effects`), its
   flashes and smoke among them, and drew its own. Step 3 hides them as the pilot did, and has none
   of its own yet. So in the orbit no flash or smoke is drawn until step 4 (hash B). The fixed
-  view (key O) keeps the SVG's flashes and smoke under the canvas, as step 1 does. Only a page
+  view keeps the SVG's flashes and smoke under the canvas, as step 1 does. Only a page
   opened with `?view=webgl` sees this, and step 3's report says so.
 - **Departs: the orbit's words** (how to drag, turn the wheel and double-click) are a notice on
   the panel, not a line in the ship's log. The pilot wrote them to the log (`note`, in
@@ -450,12 +492,15 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
 - **Its tests:**
   - sea and sky to the canvas's edges at three panel shapes;
   - her lanterns as served: each served light drawn, and none other;
-  - her hull lit flat by figure, as the pilot's;
-  - the orbit's controls, and the keys O, w and a;
+  - her hull lit flat by figure, as the pilot's, by default, and smooth with `&hull=smooth`;
+    each light test run under both (nudge 205);
+  - the orbit's controls on the page (its lock, and the fixed view and back), the drag, the wheel
+    and the double-click; and no letter typed outside the order box changes the view (nudge 206);
   - what moves steps by the game's clock and stands still while the clock is held (V-g18's
     audit, as a test);
   - the payload test.
-- **Its pictures:** the three pairs named for step 3 above.
+- **Its pictures:** the three pairs named for step 3 above, under the pilot's flat light, the
+  default.
 
 ### Step 4: the guns' rounds and the night signals
 
@@ -470,7 +515,8 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
     `FALSE_FIRE_K`'s, which came in step 3.
 - **Carries from the pilot's `client/app.js`:** `ripple`, the line of `RIPPLE_S`, `flashesOf`,
   `airDrift`, `smokeIn`, and her own `flashesFor`, `roundsFor`, `nightOfShip`, `nightIn` and
-  `nightKept`; the pilot's changes to `noteAction` and `actionFrame`; the keys f and s. In the
+  `nightKept`; the pilot's changes to `noteAction` and `actionFrame`; `&flash=` and `&smoke=`
+  (the keys f and s not carried, nudge 206). In the
   orbit, the WebGL's flashes and smoke take the place of the SVG's, which step 3 hid.
 - **Departs: each round from the state.** The pilot knew her rounds by the page's watching, so a
   fresh page drew none of a broadside. Each gun's last fired tick and each round's moment are
@@ -495,7 +541,8 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
     cloth's fills cast, with its `clothUp` return; in `render`, her cloth, with `clothMoves` in
     the shadow's key. Without them the flags as cloth would not be drawn, nor cast or take a
     shadow.
-- **Carries from the pilot's `client/app.js`:** `clothIn`, the frame loop's cloth, and the key b.
+- **Carries from the pilot's `client/app.js`:** `clothIn`, the frame loop's cloth, and
+  `&cloth=` (the key b not carried, nudge 206).
 - **As the pilot,** on the game's clock (V-g18).
 - **A rewrite, and its reason: the cloth's strokes.** `laidStroke`, `clothOf`'s stroke writes and
   `draw`'s cloth counts write the pilot's stroke of six vertices (`STROKE_FLOATS`, `LAYOUT.stroke`).
@@ -521,7 +568,8 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
   lanterns, added in `render` through `intoHers` (`lightOf` gives none of theirs). In the pilot
   they cast no shadow: `shadowPass` draws her alone (`ships[0]`). Their shadows are step 12's.
 - **Carries from the pilot's `client/app.js`:** `shipsIn`, `othersFlashes`, `othersRounds` and
-  `othersAlive`; `flashesFor`, `roundsFor` and `nightOfShip` for a ship in sight; the key e; and
+  `othersAlive`; `flashesFor`, `roundsFor` and `nightOfShip` for a ship in sight; `&ships=` (the
+  key e not carried, nudge 206); and
   the line of `SHIPS_MAX` as it stands: at most four ships drawn, their lines within 1,500 m,
   their flags within 4,000 m and their cloth within 1,000 m (the lead's nudge 203: the pilot's
   distances; ruling 8 is what a flag may be read as, not how far it is drawn).
@@ -554,7 +602,8 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
 
 - **Carries from the pilot's `client/shipgl.js`:** `coastMeshOf`, `coastPlace`, the lines of
   `LAND_COLOUR` and `EARTH_R_M` (the earth's curve and the navigator's refraction), and the coast
-  in `draw`. From `client/app.js`: `coastOf` and the key c. The pilot's piece off Cartagena. The
+  in `draw`. From `client/app.js`: `coastOf` and `&coast=` (the key c not carried, nudge 206).
+  The pilot's piece off Cartagena. The
   scene's eye (step 6) serves the coast in the fixed view.
 - **Departs: served in her frame.** The pilot's page held the piece's box in latitude and
   longitude, and its heights on a grid in degrees. With the pilot's server running, as the owner
@@ -581,7 +630,8 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
   `ROLL_NAMED_SHARE` (`MAX_WAVES`'s and `SEA_MARCH`'s came in step 3); and the waves fed to
   `ORBIT_SEA_FS`, whose terms for them stood idle since step 3.
 - **Carries from the pilot's `client/app.js`:** `seawayOf`, `seawayNow`, `ridden`, `rollOrderOf`,
-  `sideOf`, `seaView` and `SEA_LOG_MAX`, the pilot's changes to `onSnapshot`, and the key v.
+  `sideOf`, `seaView` and `SEA_LOG_MAX`, the pilot's changes to `onSnapshot`, and `&sea=` (the
+  key v not carried, nudge 206).
 - **Carries from the pilot's server:** each train eased toward the served over 20 s of the game's
   time (`SEA_EASE_S`), and the crossing rule (`CROSS_SEA_RAD`). V-g36's "no jump" comes from them,
   and the served phases keep them.
@@ -690,7 +740,7 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
 - The record of what it drew, returned with the tool's words. The night test is on that record
   (the lead's ruling 3).
 - The arguments: a facing, a height, a zoom, the coast and the ships shown, and the light a choice
-  as the key u is (V-g33).
+  as the light's setting is (V-g33).
 - Note 6 (a mark from the deck at head height, at a glass's zoom), note 5 (a picture primed for a
   moment to come) and note 8 (an action camera, costed in a station's context).
 - The words for a station that reads no pictures (the lead's rule 6, V-g26), with the owner.
@@ -734,19 +784,22 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
 ## 4. Switch by switch
 
 Every part is on in the view, as the owner played the pilot with every switch on. The pilot's
-switch and key for a part stay, to turn it off and on for a comparison; a and `&aback=`, which 1b
-left out, come back in step 3. Like g, they are live only
-on a page opened with `?view=webgl` until the default switches. Whether testers keep them after
-that is the lead's to rule.
+switch for a part stays, for testers, to turn it off and on for a comparison; `&aback=`, which 1b
+left out, comes back in step 3. **The pilot's key for a part is not carried** (the owner's V-g47,
+the lead's nudge 206): what is drawn is a visual setting in the harbour's settings, read by the
+page when it opens, and a switch in the address wins over it for that page. The orbit's lock, and
+the fixed view and back, are controls on the page. The brackets stay (nudge 207), and 1b's g stays
+a tester's key behind `?view=webgl` until the default switches. The column's keys are the pilot's;
+the keys page (`docs/design/Plan-Package135-Keys.md`) says where each goes.
 
-| Switch (key) | The pilot's (file: units) | As the pilot, or departs | Step | The owner's later words |
+| Switch (the pilot's key) | The pilot's (file: units) | As the pilot, or departs | Step | The owner's later words |
 |---|---|---|---|---|
-| `?view=webgl` (g) | `app.js`: `drawShipGL`, `init`, `drawShip`; `shipgl.js`: `render`, `draw`, `meshOf` | as the pilot, made whole; g departs until the default switches (nudge 191 (d)) | 1, 1b | the default on the owner's word (191 (c)) |
-| `&light=1` (u) | `shipgl.js`: `sunAt`, `lightOf`, `FS`, `SEA_FS`; `app.js`: `sunVector` | as the pilot; the sun departs, a stand-in (step 1) then served (step 3); u returns in step 3 | 1, 3 | the true sun (V-g40, step 3); the moon, the stars, the night eye, the sky (step 10) |
+| `?view=webgl` (g) | `app.js`: `drawShipGL`, `init`, `drawShip`; `shipgl.js`: `render`, `draw`, `meshOf` | as the pilot, made whole; g departs until the default switches (nudge 191 (d)), and is then a harbour setting, not a key (nudge 206) | 1, 1b | the default on the owner's word (191 (c)) |
+| `&light=1` (u) | `shipgl.js`: `sunAt`, `lightOf`, `FS`, `SEA_FS`; `app.js`: `sunVector` | as the pilot; the sun departs, a stand-in (step 1) then served (step 3); a harbour setting, not u (nudge 206) | 1, 3 | the true sun (V-g40, step 3); the moon, the stars, the night eye, the sky (step 10) |
 | `&sun=AZ,ALT` | `app.js`: `sunOf` | as the pilot, for poses | 3 | |
-| `&lanterns=` (y) | `shipgl.js`: `lanternsOf`, `rigOf`, the lamps; `app.js`: `herLanterns` | as the pilot; her lights served in the snapshot, not on the pilot's route | 3 | a mark's light (steps 10 and 14) |
-| `&shadow=1` (h) | `shipgl.js`: `shadowPass`, `shadowOf`, `shadowUniforms`, `rodQuads`, `SHADOWED`, `SHADOW_VS`, `SHADOW_FS` | as the pilot: on herself (step 1), on the orbit's sea (step 3), on the smoke (step 4); h returns in step 3; the acne mended in step 3 | 1, 3, 4 | grander (step 12) |
-| `&orbit=1`, `&orbit=world` (O; w) | `shipgl.js`: `orbitOf`, the `ORBIT_*` lines, `ORBIT_SEA_VS`, `ORBIT_SEA_FS`, `COMMON`, `uOrbit` and `uEyeW` in `FS` and `SMOKE_FS`; `app.js`: `orbitHome`, `holdBearing`, `orbitControls`, `drawShipGL`'s orbit | as the pilot; on when the view opens, turning with her, by the lead's ruling (B); its words a notice, not a line in the log | 3 | the whole panel (nudge 194); perspective (nudge 192); touch and the quarterdeck's eye (step 16) |
+| `&lanterns=` (y) | `shipgl.js`: `lanternsOf`, `rigOf`, the lamps; `app.js`: `herLanterns` | as the pilot; her lights served in the snapshot, not on the pilot's route; drawn as served a harbour setting, the words a tester's switch, not y (nudge 206) | 3 | a mark's light (steps 10 and 14) |
+| `&shadow=1` (h) | `shipgl.js`: `shadowPass`, `shadowOf`, `shadowUniforms`, `rodQuads`, `SHADOWED`, `SHADOW_VS`, `SHADOW_FS` | as the pilot: on herself (step 1), on the orbit's sea (step 3), on the smoke (step 4); a harbour setting, not h (nudge 206); the acne mended in step 3 | 1, 3, 4 | grander (step 12) |
+| `&orbit=1`, `&orbit=world` (O; w) | `shipgl.js`: `orbitOf`, the `ORBIT_*` lines, `ORBIT_SEA_VS`, `ORBIT_SEA_FS`, `COMMON`, `uOrbit` and `uEyeW` in `FS` and `SMOKE_FS`; `app.js`: `orbitHome`, `holdBearing`, `orbitControls`, `drawShipGL`'s orbit | as the pilot; on when the view opens, turning with her, by the lead's ruling (B); its words a notice, not a line in the log; O and w controls on the page (nudge 206) | 3 | the whole panel (nudge 194); perspective (nudge 192); touch and the quarterdeck's eye (step 16) |
 | `&ships=1` (e) | `shipgl.js`: `intoHers`, `spanOf`, the others in `draw` and `render`, `otherCloth`; `app.js`: `askShips`, `takeShips`, `shipsIn`, `othersFlashes`, `othersRounds`, `othersAlive`, `SHIPS_MAX`'s line, the scene's eye (`SCENE_EYE_M`); `freesail/ui/pilot_ships.py` | as the pilot: the pilot's distances, and the scene's eye 400 m off with the orbit off; departs: served in the snapshot, in sight only, by the parity rule; her name as far as made out; a signal's meaning not served | 6 | note 9; their damage (step 13) |
 | `&scene=1` (k) | `app.js`: `strangersOf` | departs: not carried; a far sail drawn as herself at her true place, the scene's hull the farthest level | 6 | |
 | `&sketch=` | `app.js`: `sketchOf` | not carried: a builder's pose tool the owner did not play (nudge 203); the step's test poses take its place | 6 | |
@@ -754,10 +807,11 @@ that is the lead's to rule.
 | `&flash=1` (f) | `shipgl.js`: the `FLASH_*` lines, the flashes in `FS`; `app.js`: `flashesOf`, `ripple`, `noteAction`, `actionFrame` | as the pilot; each round at its served moment; `FLASH_K`'s line in step 3 | 4 | |
 | `&smoke=1` (s) | `shipgl.js`: the `SMOKE_*` lines, `smokeOf`, `packed`, `SMOKE_VS`, `SMOKE_FS`; `app.js`: `smokeIn`, `airDrift` | as the pilot | 4 | the smoke's standard (step 11); note 9 (step 6) |
 | `&cloth=1` (b) | `shipgl.js`: `clothTemplate`, `clothNew`, `clothStep`, `clothOf`, `laidFill`, `laidStroke`, `onCloth`, `clipToCell`, `splitAtCells`, the cloth's branches in `draw`, `contextOf`, `shadowPass` and `render`; `app.js`: `clothIn`, `clothFrame`, `startCloth`, `gameNow` | as the pilot; its strokes rewritten to step 1's segments, for the pilot's measured cost, and measured again in step 5 | 5 (the loop and the clock in step 3) | V-g43; grander (step 13) |
-| `&aback=1` (a) | `shipgl.js`: `sparStops`, `sparRadii`, `pressed`, the `ABACK_*` constants | as the pilot, always on; widened only where the pilot's press fails (nudge 191 (b)); a and `&aback=0` back for a comparison in step 3 | 1b, 3 | |
+| `&aback=1` (a) | `shipgl.js`: `sparStops`, `sparRadii`, `pressed`, the `ABACK_*` constants | as the pilot, always on; widened only where the pilot's press fails (nudge 191 (b)); `&aback=0` back for a comparison in step 3, not a (nudge 206) | 1b, 3 | |
 | `&sea=1` (v) | `shipgl.js`: `seawayOf`, `wavesOf` and the seaway's units; `app.js`: `seawayOf`, `seawayNow`, `ridden`, `rollOrderOf`, `sideOf`, `rolledTick`, `placeAgain`, `rolled`, `rollShare` | as the pilot, the trains served as phases carried in the water; the rounds on the roll carried by the lead's ruling (A), a departure from the game's moment by at most the roll's wait until step 19 | 8 | grander (step 17) |
 | `&picture=pilot` (`&pss=`, `&pshadow=`) | `app.js`: `pilotPictureGL`, `rippledOf`, `pilotPictureDrawn`, `composedPicture`, `shipPicture`, `picture` | as the pilot's camera, the scene's eye; departs: the server's painter; the frame by the lead's ruling 9 | 9 | the record and the arguments (step 15); notes 5, 6 and 8 |
-| `&facing=` ([, ], \\) | today's view's own | as the pilot | 1 | |
+| `&facing=` ([, ], \\) | today's view's own | as the pilot; the brackets kept, in both views (the owner's word, nudge 207); `\` put to the lead (the keys page) | 1 | |
+| `&hull=smooth` (none) | `shipgl.js`: `meshOf`'s normal, the pilot's flat light; step 1's `ruledNormals` | both kept to the end, the pilot's the default and step 1's by the switch; each light test under both; the owner chooses at the end (nudge 205) | 3 | V-g46 |
 
 ## 5. What the pilot drew with no switch
 
@@ -766,7 +820,7 @@ that is the lead's to rule.
 | The depth buffer in place of the painter's order | `shipgl.js`: `render`, `draw`, `compile`, `depthTexture` | as the pilot | 1 |
 | A sail as the Coons patch of its curved edges | `coons`, `sampled`, `edgesOf`, `onEdge`, `trianglesOf`, `gridNormal`, `newell` | as the pilot | 1 |
 | Her hull from her strips' outlines | `meshOf`, `earClip`, `clipFlat`, `simple`, `unfolded` | departs, by P1: her side laid from her stations as `freesail/ship/form.py` lays it; the pilot's for her flat figures | 1 |
-| Her hull lit flat, figure by figure | `meshOf`: `n = how === SOLID ? out : newell(pts)` | departed in step 1, unnamed (`ruledNormals`, smooth across her stations); the pilot's again in step 3 (nudge 203) | 1, 3 |
+| Her hull lit flat, figure by figure | `meshOf`: `n = how === SOLID ? out : newell(pts)` | departed in step 1, unnamed (`ruledNormals`, smooth across her stations); both kept from step 3, the pilot's the default and step 1's by `&hull=smooth`, until the owner chooses at the end (V-g46, nudge 205) | 1, 3 |
 | A face lit from the side the eye sees, in the orbit | `uOrbit`, `uEyeW` in `FS` and `SMOKE_FS` | as the pilot | 3, 4 |
 | Her masts and spars as rods at their widths | `ROD_VS`, `rodQuads`, `sparRadii` | as the pilot; instanced (P1) | 1 |
 | Her lines as strokes | `STROKE_VS` | departs, by P1: one instance a segment, with the stylesheet's dashes | 1 |
@@ -816,7 +870,8 @@ that is the lead's to rule.
   - her lanterns by night, each glowing 8 + 40 × night pixels across.
 
   Step 1 carries the sun's light and her shadows on herself as the pilot's. **The rest is brought
-  by step 3** (her hull's flat light, the eye's side, her lanterns and their glow, the haze, her
+  by step 3** (her hull's flat light, the default beside step 1's, the eye's side, her lanterns
+  and their glow, the haze, her
   shadow on the sea), step 4 (the flashes lighting her, the smoke, the night signals) and step 5
   (the cloth casting and taking shadow).
 - **The cloth.** In the pilot, her flags as cloth in the apparent wind on the game's clock,
@@ -842,8 +897,8 @@ that is the lead's to rule.
 - **In the scene** (an eye 400 m off), the sea's band ran the canvas's whole width.
 
 **So the whole panel is the orbit's, and it comes in step 3:**
-- the view opens in the pilot's orbit at home, turning with her (the lead's ruling (B)), and the
-  key O gives the fixed view and back;
+- the view opens in the pilot's orbit at home, turning with her (the lead's ruling (B)), and a
+  control on the page gives the fixed view and back (nudge 206);
 - departing by nudge 194, the fixed view's sea runs the panel's whole width, as the pilot's scene
   drew it;
 - the view is drawn anew on the window's resize, as step 1 already does (the build's own);
@@ -985,13 +1040,13 @@ All 160 units are placed in section 8.
 
 ### `client/app.js` (2,205 lines against its base's 863)
 
-**The switches in `init`, and the keys:** section 4.
+**The switches in `init`, and the keys:** section 4, and the keys page.
 
 **The base's functions the pilot changed:**
 
 | Function | The pilot's change | Step |
 |---|---|---|
-| `init` | the switches, the keys, `orbitControls`, `startCloth` | 1 and 1b (the view and g); each part's switch and key in its step |
+| `init` | the switches, the keys, `orbitControls`, `startCloth` | 1 and 1b (the view and g); each part's switch in its step; of the keys, the brackets alone (nudge 206; the keys page) |
 | `drawShip` | the WebGL view first, the SVG as the fallback | 1 |
 | `onSnapshot` | `holdBearing`; asking the pilot's route | 3 (`holdBearing`); 6 (the ships in sight served) |
 | `noteAction` | each fresh round through `ripple` and `rolled` | 4 (`ripple`); 19 (`rolled`) |
@@ -1036,7 +1091,7 @@ All 160 units are placed in section 8.
 | `glView` | the view's state: each part's switch and what it keeps between draws | 1; each part's fields in its step |
 | `ORBIT_TILT`'s line | the orbit at home: 4° up, at 0.7 of the distance at which she fills the view (`ORBIT_HOME_ZOOM`); its turn, 0.4° a pixel, and its zoom's step | 3 |
 | `CLOCK_LAG_S`'s line, `pageClock` | the game's clock as drawn, eased | 3 |
-| `LANTERN_WORDS`, `LANTERN_TURN` | `&lanterns=` and the key y's turn | 3 |
+| `LANTERN_WORDS`, `LANTERN_TURN` | `&lanterns=` (the key y's turn not carried) | 3 |
 | `SCENE_EYE_M`'s line | the eye 400 m off with the ships or the coast and the orbit off, the visibility when none is served, the stand-ins' count | 3 (the visibility, for the haze); 6 and 7 (the scene's eye); 9 (the picture's eye); the stand-ins' count not carried |
 | `RIPPLE_S` | a broadside's ripple | 4 |
 | `nightKept` | the night signals' kept state | 4 |
@@ -1107,7 +1162,12 @@ and 8, read them:
 - **Fault 86's bows and the polacre's wale,** with step 3's pictures, for the owner's choice.
 - **The lead's ruling (A),** the rounds drawn on the roll carried in step 8 as a departure from
   the game's moment by at most the roll's wait, told to the owner with this plan.
-- **Her hull's light,** the pilot's again in step 3, with its pictures beside the pilot's.
+- **Her hull's two lights** (the owner's V-g46, the lead's nudge 205): both kept through the
+  steps, the pilot's flat light the default and step 1's smooth light by a tester's switch. At the
+  end, when the whole is put forward as meeting the pilot, both side by side in the whole view, in
+  the same states. The owner chooses, and the other goes.
+- **The page's keys** (the owner's V-g47; the keys page): today's view's small hash goes to the
+  lead first; the harbour's visual settings go to the owner with their step.
 - **The sun served once a game minute** (section 2, "The sun"), with step 3, the owner's to rule
   beside the lead.
 - **The default view,** asked after step 9.
