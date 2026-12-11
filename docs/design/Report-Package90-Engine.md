@@ -5446,3 +5446,27 @@ Your nudge 166, the owner's T-h. The design and plan are in **`docs/design/Desig
   - clearing for action: 132 of 132 byte for byte;
   - the heave-to sequence: 109 of 132 byte for byte. In the other 23 every snapshot and graph is byte for byte, and one line moves: the end of its last order, `wear ship`, at its limit, which said "Could not wear: she would not come round." in all 23. She had come round in each. Item 3's words now read her heading: twenty for five boats in 15 and 25 kn and two for the three-decker in 8 kn, "Could not wear: she came round but would not come to, the wind 100° on the larboard quarter." (99° to 108°); and the seventy-four in 25 kn at 02:00, "Wore ship; braced sharp up on the larboard tack, heading ENE (68°)." No test pins those lines.
 - **The tiers** begin on the hash when the anchor-words tiers end. I will report them under a later heading on this branch.
+
+## Nudge 195's variant is on `claude/pkg-90-tack-variant` at `c908859e`, for her builder's tacks; the merchant polacre's table so far (2026-12-11, 04:36 UTC)
+- **The branch:** `claude/pkg-90-tack-variant`, one commit (`c908859e`) on the hash `0d34916e`. It is a trial, built only to be measured, as the nudge asks.
+  - The head yards the reading reaches are kept her head yards, and no yard swings at "mainsail haul".
+  - When her head is through the wind, her head yards and her after yards (the mizen topsail's among them) swing together to the new tack's marks, and her head sheets are drawn.
+  - The suite is not run on it, and the probe's pins are not moved there.
+- **On the lead's probe it is the code before the reading,** tack for tack: the same ground to the decimetre, and the same second of the end, in 102 of 102 runs so far.
+  - **That puts a premise of mine right.** The old code said "Tacked" for every one of those runs. In fault 85's words (on the hash), many of them missed stays and wore round by the stern.
+  - In 25 kn, of 40 before the reading: 1 came through by the head and 39 wore round. In 20 kn: 15 through, 25 wore round. In 22 kn: 6 through, 34 wore round.
+  - My report on `0d34916e` read the old 40 "Tacked" in 25 kn as 40 tacks. The reading did not cost the probe her stays in 25 kn: she had them in 1 of 40 before. It is the hash that brings her through in 17.
+  - The whole table comes in the report after this one.
+- **The merchant polacre so far** (her file at `claude/pkg-90-polacre`, 40 seeds a wind; settled 2,400 s, her trims stopped at 1,200 s so that her watch has done when the tack is ordered). Hash, then variant:
+
+  | Wind | Through by the head | Hung | Fell off, old tack | Wore round | Mean ground |
+  |---|---|---|---|---|---|
+  | 8 kn | 39 / 39 | 11 / 3 | 0 / 0 | 0 / 0 | 210 / 195 m |
+  | 15 kn | 40 / 31 | 12 / 0 | 0 / 1 | 0 / 8 | 302 / 231 m |
+  | 20 kn | 37 / 11 | 10 / 0 | 2 / 0 | 1 / 29 | 336 / 326 m |
+  | 22 kn | 36 / 3 | 18 / 0 | 4 / 0 | 0 / 37 | 338 / 393 m |
+
+  - In 8 kn, one tack each side is refused: she had 1.6 kn, too little way to stay.
+- **By the lead's rule, the hash stands.** The variant loses the merchant polacre her tack in the moderate breeze: 31 through in 15 kn against 40, and 11 in 20 kn against 37. The tacks it loses go round by the stern.
+  - In 22 kn and over, its mean ground is the more, because a wear round by the stern loses less ground than a hang that falls off on the old tack.
+  - The polacre of war and 25 kn are still running. The whole table, the probe's, and her builder's figures read beside mine come in the next report.
