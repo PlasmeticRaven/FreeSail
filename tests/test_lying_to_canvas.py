@@ -22,6 +22,7 @@ from pathlib import Path
 import pytest
 from rig_fixtures import polacre_probe_doc, write_ship
 
+from freesail import units
 from freesail.api.session import make_world
 from freesail.core import replay
 from freesail.core.world import Scenario
@@ -303,3 +304,85 @@ def test_the_runners_refusal_reads_what_start_refuses_and_starts_nothing(in_15):
         assert said == str(refused.value)
     assert runner._counter == count and runner.instances == []
     assert len(world.log.all()) == n0
+
+
+@pytest.mark.parametrize(
+    ("knots", "then"), [(8.0, None), (15.0, "set the foresail"), (25.0, "set plain sail")]
+)
+def test_a_heave_to_given_as_she_weighs_waits_for_her_reefs_where_wanted_and_lies_to(
+    probe_file, knots, then
+):
+    """The trunk's merge (the lead's nudge 221): fault 79's wait for an all-lateen hull's lateens
+    and her lying-to canvas's wait for its reefs stand side by side, each where it applies
+    (`HeaveToScript._awaited`). Fault 79's harness on the tartanes (`test_anchor_words.py`): from
+    her anchor in Groix road by night, `get under way`, `heave to` 30 s after she is aweigh and her
+    lateens set 5 s on. She is no all-lateen hull, so fault 79's wait and its words are not hers.
+    In 8 kn the heave-to waits behind the weighing alone and lays her to under her main topsail. In
+    15 and 25 kn its one line at the order says her canvas's reef is taken in turn, behind the
+    weighing; the heave-to waits for it, and lays her to under her canvas, her fore lateen set in
+    the meantime and its sheet eased. Each is said hove to under a knot and a half of way, nothing
+    failed, and she lies to ten minutes on. Before the merge (`f645affc`) the same, line for line,
+    in each. On the trunk (`39be160c`), with no canvas of hers, the same in 8 kn; in 15 and 25 kn
+    the heave-to began as she came under way, her lateens going up beside it, and failed 600 s
+    on, "she would not lie to on the starboard tack, the wind on the starboard beam"."""
+    from tests.test_ports import GROIX_ROAD, at_anchor_in
+
+    world = at_anchor_in(
+        GROIX_ROAD,
+        ship=str(probe_file),
+        chart="atlantic-east",
+        wind_kn=knots,
+        start=datetime(1805, 6, 10, 2, 0),
+    )
+    ship = world.ship
+    n0 = len(world.log.all())
+    assert world.submit("get under way").kind == "order.accepted"
+    for _ in range(4000):
+        world.tick()
+        if any(e.kind == "ship.aweigh" for e in world.log.all()[n0:]):
+            break
+    world.run(30)
+    assert world.submit("heave to").kind == "order.accepted"
+    world.run(5)
+    if then is not None:
+        assert world.submit(then).kind == "order.accepted"
+    _until(world, "ship.hove_to", n0, most=3600)
+    way_kn = abs(units.ms_to_knots(ship.dyn.u))
+    said = _lines(world, n0)
+    texts = [t for _, t in said]
+    assert not [t for k, t in said if k in ("evolution.failed", "order.rejected")]
+    assert not [t for t in texts if "she lies to under her lateens" in t]
+    assert way_kn < 1.5
+    record = ship.extra["hove_to"]
+    weighed = texts.index(next(t for k, t in said if k == "ship.under_way"))
+    begun = texts.index("Hands to the braces; heave to.")
+    assert weighed <= begun
+    if knots < scripts.LYING_TO_CANVAS_KN:
+        waited = [t for k, t in said if k == "evolution.waiting" and "eave to" in t]
+        assert waited == ["'Heave to' will follow 'get under way', which the hands are still at."]
+        assert not [k for k, _ in said if k == "sail.reefed"]
+        assert said[-1] == (
+            "ship.hove_to",
+            "Hove to on the starboard tack, main topsail to the mast, helm a-lee.",
+        )
+        assert "canvas" not in record
+    else:
+        assert (
+            "evolution.started",
+            "Hands to close-reef the main topsail in turn, to heave to under her lying-to canvas; "
+            "she is laid to when they are done, her main staysail set.",
+        ) in said
+        assert not [t for t in texts if "'Heave to' will follow" in t]
+        reefed = texts.index("Reefed the main topsail; now set, 3 reefs.")
+        lateen = texts.index("Set the foresail.")
+        assert weighed < reefed < begun and lateen < begun
+        assert any(t.endswith("eased the foresail sheet to lie to.") for t in texts[begun - 2 :])
+        assert said[-1] == (
+            "ship.hove_to",
+            "Hove to on the starboard tack, main topsail close reefed to the mast, main staysail "
+            "set, helm a-lee.",
+        )
+        assert record["canvas"] == ["main.topsail", "fore.lateen", "main.staysail"]
+    world.run(600)
+    assert "hove_to" in ship.extra
+    assert not [e for e in world.log.all()[n0:] if e.kind == "evolution.failed"]

@@ -1244,12 +1244,23 @@ class Runner:
                 inst.done_already = cond.done
                 return self._format(inst, cond.reason)
         if inst.script is not None and not begun:
-            return inst.script.check(self._format_context(inst))
+            return self._script_refusal(inst, inst.script.check(self._format_context(inst)))
         if inst.script is not None:
             standing = getattr(inst.script, "standing", None)
             if callable(standing):
-                return standing(self._format_context(inst))
+                return self._script_refusal(inst, standing(self._format_context(inst)))
         return None
+
+    @staticmethod
+    def _script_refusal(inst: Instance, reason: str | None) -> str | None:
+        """A script's refusal, marked done already where the script says what was ordered is done
+        (`Script.done_already`, the boat's place: veered astern while her veer lay held), so that
+        her turn or her taking up says it as done and not as a failure (`_done_already`; fault 81's
+        words, the trunk's note at b37b133a)."""
+        if reason is not None:
+            done = getattr(inst.script, "done_already", None)
+            inst.done_already = bool(callable(done) and done())
+        return reason
 
     # -- holds: which parts an evolution occupies ------------------------------
 
@@ -1327,6 +1338,15 @@ class Runner:
         return (manoeuvre.holds & work.holds) <= script.order_settees
 
     # -- beginning ---------------------------------------------------------------
+
+    @staticmethod
+    def _yields(other: Instance, inst: Instance) -> bool:
+        """Work waiting that stands out of the way of `inst`, which it waits for (its script's
+        `yields_to`: a heave-to waiting for an all-lateen hull's lateens to be set, the lead's
+        nudge 185, item 2). Before, a setting given after it waited behind it, and it would not
+        begin till they were set."""
+        fn = getattr(other.script, "yields_to", None)
+        return other.waiting and callable(fn) and bool(fn(inst))
 
     def _begin(self, ship: Ship, inst: Instance) -> bool:
         """Begin an instance whose parts are free. With a crew, it must get its hands
@@ -1636,6 +1656,9 @@ class Runner:
                 continue
             if inst.evo.id in SPAR_WORK_BELAYED and ship.extra.get(SPAR_WORK_WEATHER_HELD):
                 continue  # the game's own captain holds a spar's work for the weather
+            waits = getattr(inst.script, "waits_yet", None)
+            if callable(waits) and waits():
+                continue  # its script keeps it till she is ready for it (`_BoatPlaceScript`)
             if inst.evo.verb == SET_VERB and inst.subject_id in sail_order_to_pay_off(ship)[1]:
                 # a fore-and-after from rest who must pay off for her course: her after sail is
                 # set when she has paid off (carried fault 29); said once
@@ -1658,6 +1681,7 @@ class Runner:
             busy = any(
                 other is not inst
                 and not (other.paused and other.evo.id in SPAR_WORK_BELAYED)
+                and not self._yields(other, inst)
                 and self._in_the_way(ship, inst, other)
                 and (
                     (other.order < inst.order and not self._settees_only(ship, inst, other))
@@ -1954,6 +1978,7 @@ class Runner:
         text = reason.strip()
         if text and text[-1] not in ".!?":
             text += "."
+        text = text[:1].upper() + text[1:]  # a script's clause ("the launch is ...") as a sentence
         data = {
             "evolution": inst.evo.id,
             "subject": inst.subject_id,
@@ -2785,7 +2810,10 @@ class Runner:
             hands.release(crew, inst.inst_id)
             if inst.script is not None:
                 inst.script.belayed()
-            self._fail(ship, inst, _after_a_colon(reason))
+            if inst.done_already:
+                self._done_already(ship, inst, reason)  # the boat's place made meanwhile
+            else:
+                self._fail(ship, inst, _after_a_colon(reason))
             return
         inst.paused = False
         inst.held_by = None
