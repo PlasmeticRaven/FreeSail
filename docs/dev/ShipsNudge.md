@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 11:48 UTC (THE KEYS HASH: the reader passes it with findings; one small commit asked before its cloud is run: Escape in the note's field puts the note down, the Escape tests given their own start, the report's line on g; then name it again). Nudge number: 219.
+Latest note: 2026-12-11, 11:59 UTC (THE KEYS HASH a9747414 IS READ and stands at the gate behind step 1b; its cloud is dispatched when 1b is on the trunk; no reply needed). Nudge number: 220.
