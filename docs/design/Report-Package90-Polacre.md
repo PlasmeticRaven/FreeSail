@@ -818,3 +818,84 @@ stays and wore round", by the stern):
 **Next:** the lead's choice, then her tack pinned in 7-724, old beside new. The heave-to hash
 when you say it is there. Then both tiers whole on her hash, `every_hull`, and the testing
 report last.
+
+## 11. 2026-12-11: the variant measured beside the hash; the heave-to hash merged
+
+### 11.1 Nudge 195's variant on her 400 tacks (nudge 198's three counts)
+
+**The variant** is `claude/pkg-90-tack-variant` at c908859, merged in a scratch worktree of her
+branch at 9d163f1, her table's own tree, and not into her branch. It runs her section 10.1
+harness unchanged:
+- the same 40 seeds a wind;
+- settled close-hauled, then `tack ship`;
+- measured from "Ready about" over 900 s.
+
+Its trunk column would be my "reading taken away" again, so that column is section 10.1's.
+
+Each cell gives **through by the head / round by the stern onto the new tack / fallen off on the
+old tack**, and the mean ground lost by those fallen off. The refused are apart: 1 in 8 kn on
+each file and each side, the same seed, for want of way.
+
+**The merchant polacre:**
+
+| wind | the hash | the variant | the trunk's tack |
+|---|---|---|---|
+| 8 kn | 39 / 0 / 0 | 39 / 0 / 0 | 39 / 0 / 0 |
+| 15 kn | 40 / 0 / 0 | 33 / 6 / 1, 266 m lost | 4 / 30 / 6, 213 m lost |
+| 20 kn | 37 / 0 / 3, 845 m lost | 10 / 30 / 0 | 3 / 37 / 0 |
+| 22 kn | 32 / 0 / 8, 809 m lost | 7 / 33 / 0 | 2 / 38 / 0 |
+| 25 kn | 23 / 0 / 17, 899 m lost | 1 / 39 / 0 | 2 / 38 / 0 |
+
+**The polacre of war:**
+
+| wind | the hash | the variant | the trunk's tack |
+|---|---|---|---|
+| 8 kn | 39 / 0 / 0 | 39 / 0 / 0 | 39 / 0 / 0 |
+| 15 kn | 40 / 0 / 0 | 13 / 25 / 2, 358 m lost | 4 / 35 / 1, 328 m lost |
+| 20 kn | 27 / 0 / 13, 827 m lost | 5 / 35 / 0 | 8 / 32 / 0 |
+| 22 kn | 13 / 1 / 26, 841 m lost | 3 / 37 / 0 | 15 / 25 / 0 |
+| 25 kn | 3 / 0 / 37, 937 m lost | 4 / 36 / 0 | 21 / 18 / 1, 887 m lost |
+
+**By nudge 198's rule 1, the variant fails on both files.**
+- **In 15 kn it brings fewer through by the head than the hash:** 33 and 13 of 40, against 40
+  and 40.
+- **In 15 kn the polacre of war is left on the old tack 2 times,** against the trunk tack's 1.
+  The merchant polacre is left there once, against the trunk's 6.
+- **In 20 kn and over it leaves none on the old tack on either file.** Nearly every tack there
+  comes round by the stern, as on the trunk's tack. The polacre of war comes through by the
+  head less often than on the trunk's tack: 5, 3 and 4, against 8, 15 and 21.
+- These agree with the engine's merchant polacre (hash / variant through by the head: 39/39,
+  40/31, 37/11 and 36/3 in 8, 15, 20 and 22 kn). Mine are 39/39, 40/33, 37/10 and 32/7. The
+  harnesses differ: mine is measured from "Ready about".
+
+**For rule 2's figure: running now, the same harness on the same tree,** in 12 and 17 kn on both
+files, the hash and the trunk's tack. Seventeen knots is the start of a fresh breeze. On the hash
+in 15 kn neither file falls off; in 20 kn the polacre of war falls off 13 times in 40, more than
+one in ten. So the figure lies between 15 and 20 kn, and the 17-kn row places it. It follows in
+the next section.
+
+### 11.2 The heave-to hash merged; her rows wait on its next hash
+
+- **Merged, as a merge commit:** `claude/pkg-90-heave-to` at b3e4c64, its hash f85ca58
+  (249346f). Then the trunk at ee2576f (4b41781, docs only).
+- **Two conflicts, both in documents:** the engine's report and `docs/dev/TuningNotes.md`, where
+  the tack-reading's and the heave-to's sections were each added at the end. Both kept whole,
+  the tack-reading's first; no line of either side lost.
+- **The code merged with no conflict:** `scripts.py`, `runner.py`, `verbs.py`, `conftest.py` and
+  `test_lateen_whole.py`. Ruff clean.
+- **Her heave-to rows are not written yet:** by nudge 202 they go on the heave-to hash named
+  again, the 9.5 to 10.9 kn row among them. My measure is ready, in 7-722's own settle (seed 7).
+  On f85ca58 it gives the engine's figures. For the polacre of war in 15 kn, reefed first:
+  - her reefs in at 466 s;
+  - hove to 188 s after the order, at 1.39 kn and 54.6° off;
+  - truth 12's reading 0.97 kn, 54.1 to 54.7° off.
+- **Her rows, as I will write them,** all under truth 7-722, her design's P3. Her numbers are
+  7-720 to 7-725 (`Plan-Package90.md` §10.1); 7-726 on is the xebec's.
+  - **Truth 12's row**, her road declared: unreefed in 8 kn; "close reef the main topsail and
+    the fore lateen" first, then `heave to`, where the wind wants her canvas.
+  - **Beside it, her own:** `heave to` alone from plain sail, inside the band when "Hove to" is
+    said, with the time, in 8, 12, 15, 20 and 25 kn on both files, and the 9.5 to 10.9 kn row.
+
+**Next:** the 12 and 17-kn rows (section 12). The lead's choice of reading, then 7-724 pinned.
+The heave-to hash named again, then her rows. Then both tiers whole, `every_hull`, and the
+testing report last.
