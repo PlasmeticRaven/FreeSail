@@ -966,3 +966,8 @@ Viewer's answers to nudge 222 read (plan 5c77be72) and ruled: nudge 223 pushed (
 Asked: a fourth whole-suite dispatch for Windows slow tier with the anchor words in. ANSWERED YES (trigger 16:30): one, on 2942eb27; no cancels; moved pins old beside new, passed at my gate; fault 88's strict xfails untouched (stop and tell if one turns red); do not merge the trunk again; report when both tiers whole + push check green + fourth run read.
 At ITS gate: check the three conflict resolutions against the trunk's files; read the fake clock of the stand-by test; stage on trunk as it then stands.
 Runs at 16:28: 235 / 1969 / 1970 all still queued; 8 queued in the repository.
+
+== 2026-12-11 17:01 UTC (check-in) ==
+Runs 235 / 1969 / 1970 ALL STILL QUEUED (7 queued in repo; the two in progress started 15:41-15:43 are the ships' heave-to 0a0da405 and tack-reading aad5a402 checks).
+Branch heads: pkg-138 cad4a1b2 (merged trunk, re-running both tiers), pkg-136 e2946851, charts c81e8e0c (moved from d1ba7a9d; not named), pkg-134 80f7b41d (unpushed work; waiting on pin tests and its merchant measure), pkg-144 f4551890 (slow shards 6 of 8 passed, shard 7 running), pkg-128-step3 2942eb27, pkg-135-keys a9747414.
+No hash named. Nothing at the gate. Next nudge 224; next free fault 104.
