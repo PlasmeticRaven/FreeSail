@@ -50,6 +50,7 @@ import gzip
 import io
 import json
 import pickle
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -94,7 +95,20 @@ def save_to_file(world: World, path: str | Path, checkpoint: bool = True) -> Pat
 
 
 def load_file(path: str | Path) -> dict[str, Any]:
-    data = json.loads(Path(path).read_text())
+    try:
+        data = json.loads(Path(path).read_text())
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        # a file cut short or spoilt (package 138, its second pass: the decoder's own words
+        # reached the player), said in plain words; a `ValueError` still, as every door reads
+        where = f" (it breaks at line {e.lineno})" if isinstance(e, json.JSONDecodeError) else ""
+        raise ValueError(
+            f"{path} cannot be read as a saved game: the file is cut short or spoilt{where}. "
+            "Nothing was loaded; an earlier save of the game loads as it was written."
+        ) from None
+    if not isinstance(data, dict):
+        raise ValueError(
+            f"{path} cannot be read as a saved game: it holds no game. Nothing was loaded."
+        )
     if data.get("format") != SAVE_FORMAT:
         raise ValueError(f"{path}: save format {data.get('format')} is not {SAVE_FORMAT}")
     return data
@@ -160,6 +174,25 @@ class Placing:
         self.loose: set[int] = set()
 
 
+FELL_ASLEEP = "Fell asleep where he stood."  # `Harness.fall_asleep`'s entry
+
+
+def slept_in_play(data: dict[str, Any]) -> set[tuple[str, str, int]]:
+    """Each (hull, station, tick) at which a station's journal in the save says he fell
+    asleep where he stood: the hull "" for the game's first, as `acts.hull_id_of` names it."""
+    from freesail.world.ships import PLAYER_ID
+
+    out: set[tuple[str, str, int]] = set()
+    blocks = [("", data)] + [(str(b.get("id") or ""), b) for b in data.get("hulls") or []]
+    for hid, block in blocks:
+        hid = "" if hid == PLAYER_ID else hid
+        for name, entries in (block.get("agent_journals") or {}).items():
+            for e in entries or []:
+                if e.get("text") == FELL_ASLEEP:
+                    out.add((hid, str(name), int(e.get("tick") or 0)))
+    return out
+
+
 def build_world(
     data: dict[str, Any],
     ship_factory: ShipFactory | None = None,
@@ -178,6 +211,10 @@ def build_world(
     # a replay is running: a recorded entry given late is noted as a parting (package 138),
     # and not once the game is played on from it
     world.__dict__["_replaying"] = True
+    # where each station fell asleep where he stood in play, by the save's journals (package
+    # 138, its second pass): a station driven by its acts has no turn open to keep him awake,
+    # and falls asleep only where the play's did (`Harness.fall_asleep`)
+    world.__dict__["_slept"] = slept_in_play(data)
     # Systems that need the World itself (the crew, mustered from its seed and kept by its
     # clock) are attached now, before the first order, as `make_world` attaches them.
     on_world = (getattr(ship, "extra", None) or {}).pop("on_world", None)
@@ -408,6 +445,7 @@ def replay(
             m.placed = None
     world.__dict__.pop("_placing", None)
     world.__dict__.pop("_replaying", None)
+    world.__dict__.pop("_slept", None)
     # the game's replies kept with their places from its start, or not, as the save's were;
     # and their count goes on from the save's (package 138)
     world.replies_placed = replies_placed(data)
@@ -592,7 +630,7 @@ class _Pickler(pickle.Pickler):
             state["chart"] = None
             state.pop("load_report", None)  # how this run was loaded is not the game's state
             # nor where its replay parted, nor a replay's hand (package 138)
-            for key in ("replay_partings", "_placing", "_replaying"):
+            for key in ("replay_partings", "_placing", "_replaying", "_slept"):
                 state.pop(key, None)
             state["_acts_frames"] = []  # the stations acting now (package 42), none at rest
             return _new, (cls,), state
@@ -957,20 +995,44 @@ def transcripts_in(data: dict[str, Any]) -> dict[str, int]:
     return out
 
 
-def _transcript_words(transcripts: dict[str, int]) -> str:
-    names = [
-        f"the {name}'s transcript ({n} {'reply' if n == 1 else 'replies'})"
+def _ship_names(data: dict[str, Any]) -> dict[str, str]:
+    """The other ships of a save's scenario by id, with their names (package 138, its
+    second pass: a station is named by its ship, not by a hull's id)."""
+    out: dict[str, str] = {}
+    for ship in (data.get("scenario") or {}).get("ships") or []:
+        if isinstance(ship, dict) and ship.get("id") and ship.get("name"):
+            out[str(ship["id"])] = str(ship["name"])
+    return out
+
+
+def _transcript_words(transcripts: dict[str, int], data: dict[str, Any] | None = None) -> str:
+    names = _ship_names(data or {})
+
+    def whose(name: str) -> str:
+        hid, _, station = name.rpartition("/")
+        if hid and hid in names:
+            return f"the {names[hid]}'s {station}'s"
+        return f"the {name}'s"
+
+    said = [
+        f"{whose(name)} transcript ({n} {'reply' if n == 1 else 'replies'})"
         for name, n in transcripts.items()
     ]
-    return ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
+    return ", ".join(said[:-1]) + (" and " if len(said) > 1 else "") + said[-1]
+
+
+def _why_words(why: str) -> str:
+    """Why a save's checkpoint was not used, as a clause after "since" (package 138, its
+    second pass: a load to a tick read "since not read: the game is ...")."""
+    m = re.match(r"not read: the game is replayed to tick (\d+), short of its end$", why)
+    if m:
+        return f"the game is loaded to tick {m.group(1)}, short of its end, where no checkpoint is"
+    return why
 
 
 TAKEN_UP_WORDS = (
-    "A station a door takes up from here is given its brief as a station seated again is: "
-    "the situation now, the last lines of the log it would have heard, and its journal "
-    "(the last handover or stand-down note in it whole, and the journal's size), and not "
-    "its conversation as it was played; the deck, the stand-by and what the captain's word "
-    "allowed it stand as they stood at the save."
+    "A station taken up from here begins again from its brief and its journal, not from its "
+    "conversation as it was played; its deck and the captain's leave stand as at the save."
 )
 
 
@@ -995,117 +1057,236 @@ def stamp_at(data: dict[str, Any], tick: int) -> str:
     return units.time_stamp(start + timedelta(seconds=int(tick)))
 
 
-def placed_words(data: dict[str, Any], road: str) -> list[str]:
+def placed_words(data: dict[str, Any], road: str, same: bool = True) -> list[str]:
     """The loader's words for a save with a station in it whose replies were not kept with
     their places (package 138): replayed by its stations' acts where they are whole in it,
-    the log as it was played; else as before, with the tick from which it may part."""
+    the log as it was played on this build (`same`), and on another the rule's own words
+    have said where it may differ; else as before, with the tick from which it may part."""
     if not agent_records(data) or replies_placed(data):
         return []
     if road == BY_ACTS:
+        if not same:
+            return [TAKEN_UP_WORDS]
         return [
-            "This save was made before each station's reply was kept with its place between "
-            "the ticks, and so it is replayed by its stations' acts, which give the log as it "
-            f"was played. {TAKEN_UP_WORDS}"
+            "This save is from before each station's reply was kept in its place, so it was "
+            "replayed by its stations' acts, which give the log as it was played.",
+            TAKEN_UP_WORDS,
         ]
     first = first_reply_tick(data)
     if first is None:
         return []
     return [
-        "This save was made before each station's reply was kept with its place between the "
-        "ticks, and before its stations' acts were kept whole: its recorded replies are handed "
-        "back where this replay opens a turn, so from "
-        f"{stamp_at(data, first)}, tick {first}, its stations' first reply, its replay may "
-        "part from what was played."
+        "This save is from before each station's reply was kept in its place, and before its "
+        "stations' acts were kept whole: its stations' replies are given again where this "
+        f"replay asks for them, so from {stamp_at(data, first)}, tick {first}, its stations' "
+        "first reply, its replay may part from the game as it was played."
     ]
 
 
-def journal_parting(data: dict[str, Any], world: Any, until: int) -> int | None:
-    """The first tick at which a station's replayed journal is not the one the save holds,
-    which is the play's (package 138), up to `until`; None when they agree."""
-    blocks = [(None, data)] + [(str(b.get("id") or ""), b) for b in data.get("hulls") or []]
-    found: list[int] = []
-    for hid, block in blocks:
-        hull = world if hid is None else (getattr(world, "hulls", None) or {}).get(hid)
-        if hull is None:
-            continue
-        journals = hull.agent_journals if hid is None else hull.__dict__.get("agent_journals")
+def _hull_pairs(data: dict[str, Any], world: Any) -> list[tuple[str, dict[str, Any], Any]]:
+    """Each block of a save with the replayed hull it is of, by id (package 138, its second
+    pass): the save's top block is the game's first hull's whichever ship the drivers follow
+    at the end (`World.save` writes it so), and each of `hulls` the hull of its id; a hull
+    the replay has not made (a load to a tick before her) is left out."""
+    first = world.__dict__.get("_own") or world
+    out: list[tuple[str, dict[str, Any], Any]] = [("", data, first)]
+    hulls = world.__dict__.get("hulls") or {}
+    for block in data.get("hulls") or []:
+        hull = hulls.get(str(block.get("id") or ""))
+        if hull is not None and hull is not first:
+            out.append((str(block.get("id")), block, hull))
+    return out
+
+
+def _ship_name(world: Any, hid: str, hull: Any) -> str:
+    """A hull's ship by her name, for the loader's words; her id where she has none."""
+    name = getattr(getattr(hull, "ship", None), "name", None)
+    if not name and hid and getattr(world, "vessels", None) is not None:
+        name = getattr(world.vessels.find(hid), "name", None)
+    return str(name or hid or "the ship")
+
+
+def _digests_at(log: Any, counts: list[int]) -> dict[int, str]:
+    """The first sixteen figures of the digest of a log's first n lines, for each n of
+    `counts` the log reaches (as `log_marks_of` keeps them)."""
+    import hashlib
+
+    from freesail.core.events import _canonical, _json_default
+
+    wanted, out = set(counts), {}
+    h = hashlib.sha256()
+    for n, e in enumerate(log, start=1):
+        if n > max(wanted, default=0):
+            break
+        h.update(
+            json.dumps(_canonical(e.to_dict()), sort_keys=True, default=_json_default).encode()
+        )
+        h.update(b"\n")
+        if n in wanted:
+            out[n] = h.hexdigest()[:16]
+    return out
+
+
+def log_parting(
+    block: dict[str, Any], log: Any, until: int, end: int
+) -> tuple[bool, tuple[int, int] | None]:
+    """Whether a block's log could be checked against the play's, and where the replay's
+    log parts from it (package 138, its second pass): between the tick of the last of the
+    save's marks it agrees with and the tick of the first it does not, or the save's end
+    where the marks agree and the log at the end does not; `(checked, None)` where it
+    agrees. A load to a tick checks the marks before it alone."""
+    whole = until >= end
+    marks = [
+        m
+        for m in block.get("log_marks") or []
+        if isinstance(m, list) and len(m) == 3 and (whole or int(m[1]) < until)
+    ]
+    saved_end = block.get("log_end") if whole else None
+    checked = bool(marks) or isinstance(saved_end, dict)
+    again = _digests_at(log, [int(m[0]) for m in marks])
+    after = 0
+    for m in marks:
+        if again.get(int(m[0])) != m[2]:
+            return checked, (after, int(m[1]))
+        after = int(m[1])
+    if isinstance(saved_end, dict):
+        if len(log) != saved_end.get("lines") or log.digest() != saved_end.get("digest"):
+            return checked, (after if marks else -1, end)
+    return checked, None
+
+
+def _entry_key(entry: dict[str, Any], keys: Any) -> tuple[Any, ...]:
+    return tuple((k, entry.get(k)) for k in keys)
+
+
+def journal_notes(data: dict[str, Any], world: Any, until: int) -> list[dict[str, Any]]:
+    """Each station's journal whose replay is not the one the save holds (package 138, its
+    second pass): its ship, its name, the first tick it differs at, how many entries
+    differ and how many the play's holds. A journal is one person's, shared by the hulls he
+    serves and pointed at by a hull's station only from his coming there (`journal_of`):
+    the play's is matched with the replay's under the same name, or with any journal of the
+    replay's, so that a load to a tick before he came is not told a difference. A load to a
+    tick compares the entries before it."""
+    end = int(data["end_tick"])
+    whole = until >= end
+    pool: list[Any] = []
+    for j in list((getattr(world, "person_journals", None) or {}).values()):
+        pool.append(j)
+    pairs = _hull_pairs(data, world)
+    for _hid, _block, hull in pairs:
+        pool.extend((getattr(hull, "__dict__", {}).get("agent_journals") or {}).values())
+
+    def cut(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return entries if whole else [e for e in entries if int(e.get("tick") or 0) < until]
+
+    found: list[dict[str, Any]] = []
+    for hid, block, hull in pairs:
+        journals = getattr(hull, "__dict__", {}).get("agent_journals") or {}
         for name, saved in (block.get("agent_journals") or {}).items():
-            played = [e for e in saved if int(e.get("tick") or 0) <= until]
-            j = (journals or {}).get(name)
-            again = [e for e in (j.save() if j is not None else []) if int(e["tick"]) <= until]
+            played = cut(list(saved))
+            j = journals.get(name)
+            again = cut(j.save()) if j is not None else []
+            keys = sorted({k for e in played for k in e})
+            if [_entry_key(e, keys) for e in played] == [_entry_key(e, keys) for e in again]:
+                continue
+            if not whole and any(
+                [_entry_key(e, keys) for e in cut(o.save())]
+                == [_entry_key(e, keys) for e in played]
+                for o in pool
+            ):
+                continue  # the person's journal, under another name at this tick
+            first = None
             for a, b in zip(played, again, strict=False):
-                # what the saved entry holds, and no key a later build writes besides (a
-                # journal from before package 37g has no `by`)
-                if a != {k: b.get(k) for k in a}:
-                    found.append(min(int(a.get("tick") or 0), int(b.get("tick") or 0)))
+                if _entry_key(a, keys) != _entry_key(b, keys):
+                    first = min(int(a.get("tick") or 0), int(b.get("tick") or 0))
                     break
-            else:
-                if len(played) != len(again):
-                    longer = played if len(played) > len(again) else again
-                    found.append(int(longer[min(len(played), len(again))].get("tick") or 0))
-    return min(found) if found else None
+            if first is None:
+                longer = played if len(played) > len(again) else again
+                first = int(longer[min(len(played), len(again))].get("tick") or 0)
+            # the entries out of place: those not where the play's journal has them, and
+            # those one of the two journals has past the other's end
+            differ = sum(
+                1
+                for a, b in zip(played, again, strict=False)
+                if _entry_key(a, keys) != _entry_key(b, keys)
+            ) + abs(len(played) - len(again))
+            found.append(
+                {
+                    "ship": _ship_name(world, hid, hull),
+                    "station": str(name),
+                    "tick": first,
+                    "differ": differ,
+                    "of": len(played),
+                }
+            )
+    return found
 
 
 def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> list[str]:
-    """The loader's words where its replay has parted from the play (package 138): the
-    earliest tick the replay found it at (a recorded reply that could not be given at its
-    place, or was given late or never), or a station's journal that differs from the
-    save's, or the log at the end that is not the one the save was written with; and, where
-    it parted, the system the save was made on when it is another. Nothing when it agrees.
-    A parted replay is said, never refused."""
+    """The loader's words where its replay has parted from the play (package 138; its
+    second pass, the lead's rule: the log is said to part only where the log is shown to
+    part). Each hull's log is checked against the save's marks and its log at the end: where
+    one parts, between which ticks, with what the replay noted there (a recorded reply that
+    could not be given at its place, a station's journal that differs), and the system the
+    save was made on where it is another. Where no log parts and a station's journal
+    differs, the journal is said in plain words and the log as checked or as replayed.
+    Nothing when it agrees. A parted replay is said, never refused."""
     end = int(data["end_tick"])
     until = end if until_tick is None else min(int(until_tick), end)
-    found = list(world.__dict__.pop("replay_partings", None) or [])
-    found = [f for f in found if int(f["tick"]) <= until]
-    j = journal_parting(data, world, until)
-    if j is not None:
-        found.append({"tick": j, "why": "a station's journal is not the one played", "station": ""})
+    noted = [
+        f for f in world.__dict__.pop("replay_partings", None) or [] if int(f["tick"]) <= until
+    ]
+    notes = journal_notes(data, world, until)
+    checked, parts = False, []
+    for hid, block, hull in _hull_pairs(data, world):
+        log = getattr(hull, "log", None)
+        if log is None:
+            continue
+        was_checked, where = log_parting(block, log, until, end)
+        checked = checked or was_checked
+        if where is not None:
+            parts.append((where, hid, hull))
     out: list[str] = []
-    if found:
-        first = min(found, key=lambda f: int(f["tick"]))
-        why = str(first["why"])
-        if first.get("station") and why.startswith("its "):
-            whose = f"the {first['station']}'s"
-            ship = str(first.get("ship") or "")
-            if ship:
-                vessel = world.vessels.find(ship) if getattr(world, "vessels", None) else None
-                whose = f"{whose} (of the {getattr(vessel, 'name', None) or ship})"
-            why = f"{whose} {why[4:]}"
-        out.append(
-            f"Its replay parted from the game as it was played at "
-            f"{stamp_at(data, int(first['tick']))}, tick {first['tick']}: {why}. From there "
-            "the log is another game's from the same beginning."
-        )
-    if until == end and isinstance(data.get("log_end"), dict):
-        ends = [(None, data.get("log_end"))] + [
-            (str(b.get("id") or ""), b.get("log_end")) for b in data.get("hulls") or []
-        ]
-        for hid, saved in ends:
-            if not isinstance(saved, dict):
-                continue
-            hull = world if hid is None else (getattr(world, "hulls", None) or {}).get(hid)
-            log = hull.log if hull is not None else None
-            if log is None:
-                continue
-            if len(log) == saved.get("lines") and log.digest() == saved.get("digest"):
-                continue
-            vessel = world.vessels.find(hid) if hid and getattr(world, "vessels", None) else None
-            whose = (
-                "the log" if hid is None else f"the {getattr(vessel, 'name', None) or hid}'s log"
+    if parts:
+        (after, by), hid, hull = min(parts, key=lambda p: (p[0][1], p[0][0]))
+        whose = "the log" if not hid else f"the {_ship_name(world, hid, hull)}'s log"
+        if after < 0:
+            # a save with the log at its end and no marks (package 138's first build)
+            n, saved = len(hull.log), (block_end(data, hid) or {})
+            counted = (
+                f"{n} lines where the play had {saved.get('lines')}"
+                if n != saved.get("lines")
+                else f"its {n} lines as many as the play's, but not the same"
             )
-            if not out:
-                counted = (
-                    f"{len(log)} lines where the play had {saved.get('lines')}"
-                    if len(log) != saved.get("lines")
-                    else f"its {len(log)} lines as many as the play's, but not the same"
-                )
-                out.append(
-                    f"Its replay is not the game as it was played: {whose} at the save's end "
-                    f"is not the one the save was written with ({counted}). From some tick "
-                    "before it the log is another game's from the same beginning."
-                )
-            break
-    if out:
+            out.append(
+                f"Its replay is not the game as it was played: {whose} at the save's end is "
+                f"not the one the save was written with ({counted}). From some tick before it "
+                "the log is another game's from the same beginning."
+            )
+        else:
+            signs = [
+                (int(f["tick"]), _noted_why(world, f))
+                for f in noted
+                if after <= int(f["tick"]) <= by
+            ] + [
+                (int(n["tick"]), f"the {n['station']}'s journal aboard the {n['ship']} differs")
+                for n in notes
+                if after <= int(n["tick"]) <= by
+            ]
+            where = (
+                f"at {stamp_at(data, by)}, tick {by}"
+                if after == by
+                else f"between {stamp_at(data, after)}, tick {after}, and {stamp_at(data, by)}, "
+                f"tick {by}"
+            )
+            sign = ""
+            if signs:
+                t, why = min(signs)
+                sign = f"; the first sign of it, at tick {t}: {why}"
+            out.append(
+                f"Its replay parted from the game as it was played {where}{sign}. From there "
+                f"{whose} is another game's from the same beginning."
+            )
         made, here = data.get("system"), system_stamp()
         if isinstance(made, dict) and made != here:
             out.append(
@@ -1114,7 +1295,49 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
                 "long day's last hours can sail otherwise on another system, which may be the "
                 "reason."
             )
+        return out
+    if notes:
+        said = [
+            f"the {n['station']}'s aboard the {n['ship']} from {stamp_at(data, n['tick'])}, "
+            f"tick {n['tick']} ({n['differ']} of its {n['of']} "
+            f"{'entry' if n['of'] == 1 else 'entries'})"
+            for n in notes[:3]
+        ]
+        more = f", and {len(notes) - 3} more" if len(notes) > 3 else ""
+        log = (
+            "the log is the play's"
+            if checked
+            else "the log is as replayed, the save holding none of the play's to check it by"
+        )
+        out.append(
+            "A station's notes are not all as written in play: "
+            + "; ".join(said)
+            + f"{more}. They are a station's notes alone: {log}."
+        )
     return out
+
+
+def block_end(data: dict[str, Any], hid: str) -> dict[str, Any] | None:
+    """The log at the end a save keeps for a block: its top's (`hid` "") or a hull's."""
+    if not hid:
+        return data.get("log_end")
+    for b in data.get("hulls") or []:
+        if str(b.get("id") or "") == hid:
+            return b.get("log_end")
+    return None
+
+
+def _noted_why(world: Any, noted: dict[str, Any]) -> str:
+    """What the replay noted, the station named with her ship."""
+    why = str(noted["why"])
+    if noted.get("station") and why.startswith("its "):
+        whose = f"the {noted['station']}'s"
+        ship = str(noted.get("ship") or "")
+        if ship:
+            hull = (world.__dict__.get("hulls") or {}).get(ship)
+            whose = f"{whose} (of the {_ship_name(world, ship, hull)})"
+        why = f"{whose} {why[4:]}"
+    return why
 
 
 def after_replay_words(
@@ -1123,7 +1346,7 @@ def after_replay_words(
     """What every door that replays a save adds after the replay (package 138): for a save
     without its replies' places, the words of `placed_words` where the rule's words have
     not said them (another build's save replayed as asked); and where it parted."""
-    out = [w for w in placed_words(data, report.road) if w not in report.words]
+    out = [w for w in placed_words(data, report.road, report.same_build) if w not in report.words]
     return out + parting_words(data, world, until_tick)
 
 
@@ -1150,7 +1373,9 @@ def check_replay(
     here = build_words(build_stamp())
     if report.same_build:
         report.road = road_of(data)
-        report.words = [f"Replayed from its journal: {why}. The save is this build's ({here})."]
+        report.words = [
+            f"Replayed from its journal: {_why_words(why)}. The save is this build's ({here})."
+        ]
         report.words += placed_words(data, report.road)
         return report
     if same_build(stamp):
@@ -1163,23 +1388,23 @@ def check_replay(
     if not report.transcripts:
         report.words = [
             wrote,
-            f"It was replayed from its journal under this build's rules, since {why}: the "
-            "log may differ from the one that was watched.",
+            "It was replayed from its journal under this build's rules, since "
+            f"{_why_words(why)}: the log may differ from the one that was watched.",
         ]
         return report
-    held = _transcript_words(report.transcripts)
+    held = _transcript_words(report.transcripts, data)
     if acts_whole(data):
         # its stations' acts are inputs (package 42, spec M6 §14): replayed by them, each
-        # at its tick whatever this build's sampling would ask
+        # at its tick whatever this build's sampling would ask; said in a line a player
+        # reads (package 138, its second pass)
         report.road = BY_ACTS
         report.words = [
             wrote,
-            f"It was replayed by its stations' acts, since {why}: {held} is the record, and "
-            "every act of the station is given again at its tick, after the inputs that came "
-            "before it, whatever this build's sampling would ask. The log may differ from the "
-            "one that was watched only where this build's rules differ.",
+            "Its stations were replayed as they played, each order and word at its minute, "
+            f"since {_why_words(why)}: the log may differ from the one that was watched only "
+            "where this build's rules differ.",
         ]
-        report.words += placed_words(data, report.road)
+        report.words += placed_words(data, report.road, report.same_build)
         return report
     differs = (
         f"It holds {held}, and a replay under this build's rules would not be the game that "
@@ -1191,7 +1416,7 @@ def check_replay(
     if replay_anyway:
         report.words = [
             wrote,
-            f"Replayed all the same, as asked (--replay-anyway), since {why}.",
+            f"Replayed all the same, as asked (--replay-anyway), since {_why_words(why)}.",
             f"{differs} Read its log as another game from the same beginning.",
         ]
         return report
@@ -1199,7 +1424,7 @@ def check_replay(
     report.words = [
         f"Not replayed: {path}." if str(path) else "Not replayed.",
         wrote,
-        f"Its checkpoint was not used: {why}.",
+        f"Its checkpoint was not used: {_why_words(why)}.",
         differs,
         "Load it under the build that wrote it, or with its checkpoint beside it (a save is "
         "exact from its checkpoint); to replay it all the same, say --replay-anyway.",
@@ -1286,6 +1511,7 @@ def load_report(
             f"Replayed to tick {until_tick} of the save's {data['end_tick']} and handed over "
             "there: what the save holds after it is left out, and the game goes on from it."
         )
+    report.words += followed_log_words(world, until_tick, int(data["end_tick"]))
     # the player's pencil on the chart (package 37n): a replay makes none of it, and a
     # load gives the save's back as the save has it, so that a game loaded at the console
     # and saved again keeps it; the browser's server reads and cleans it for the chart
@@ -1306,6 +1532,19 @@ def load_report(
 
         world.director_state = DayBudget.from_dict(budget)
     return world, report
+
+
+def followed_log_words(world: Any, until_tick: int | None, end: int) -> list[str]:
+    """Whose log a replayed game shows, where the drivers follow another ship than the
+    game's first (package 138, its second pass): a load to a tick shows the log of the ship
+    followed at that tick, and the whole load the one followed at the save's end."""
+    d = world.__dict__
+    hull = (d.get("hulls") or {}).get(d.get("followed"))
+    if hull is None or hull is d.get("_own"):
+        return []
+    name = _ship_name(world, str(d.get("followed")), hull)
+    at = "the save's end" if until_tick is None or until_tick >= end else f"tick {until_tick}"
+    return [f"The log shown is the {name}'s, the ship followed at {at}."]
 
 
 def load(

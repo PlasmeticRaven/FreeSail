@@ -412,7 +412,24 @@ def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]
         from freesail.agents.journal import journal_of
 
         d = entry["note"]
-        journal_of(world, station).append(world, d["text"], kind=d["kind"], by=d.get("by") or "")
+        agents = getattr(world, "agents", None) or {}
+        journal = None
+        if station not in agents:
+            # a visitor's note (package 82: his harness at another station of the hull he
+            # visits, his journal his own, by the name of his first station; package 138,
+            # its second pass): written in his journal, as in play, and not in the journal
+            # of whoever holds a station of that name aboard her
+            journal = next(
+                (
+                    h.journal
+                    for h in agents.values()
+                    if getattr(getattr(h, "journal", None), "station", None) == station
+                ),
+                None,
+            )
+        if journal is None:
+            journal = journal_of(world, station)
+        journal.append(world, d["text"], kind=d["kind"], by=d.get("by") or "")
         return
     if "state" in entry:
         h = world.agents.get(station)

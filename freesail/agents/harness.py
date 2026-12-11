@@ -4634,6 +4634,22 @@ class Harness:
         if not self.started or a.released or a.paused or self._open is not None:
             return False
         world = self.world
+        if self.driven:
+            # a replay by the acts (package 138, its second pass): no turn is open in it,
+            # so he falls asleep only where the play's journal says he did
+            from freesail.core import acts as acts_mod
+
+            slept = game_of(world).__dict__.get("_slept")
+            if (
+                slept is not None
+                and (
+                    acts_mod.hull_id_of(world),
+                    self.station.name,
+                    world.clock.tick,
+                )
+                not in slept
+            ):
+                return False
         a.state = STANDING_BY
         a.stand_by = StandBy(ASLEEP_WHERE)
         a.last_heard_tick = world.clock.tick

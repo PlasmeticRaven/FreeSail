@@ -131,6 +131,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 138: the strike between two ticks, an hour and forty minutes of the first
         # action played and loaded (34 s)
         "test_replies_placed.py::test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick",
+        # package 138, its second pass: the strike played on to the prize master aboard her,
+        # two hours of the first action, replayed by its acts (70 s)
+        "test_replies_placed.py::test_truth_7_905_g_a_visitors_notes_are_his_own_in_a_replay_by_his_acts",
         # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
         # the pictures in the slow tier), and its depth checked against the ear-clipped
         # figures pose by pose (14 to 62 s a pose)

@@ -44856,3 +44856,20 @@ medians. The WebGL view is drawn for each snapshot, not for each frame of the sc
 draws her when a snapshot comes, when the window is resized and when the view is turned. The
 slowest single turn measured was 26.5 ms fixed (the three-decker in light airs) and 53.8 ms lit
 (the 74 in light airs).
+
+## Package 138: a saved game with stations aboard replays to its own end (its second pass; 2026-12-11)
+
+One pin moved, a pin of words, not of a measure; the lead's item 6 at the gate asked for it.
+`tests/test_replay.py`, `test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs`,
+the loader's line for another build's save replayed by its stations' acts:
+
+| | Old | New |
+|---|---|---|
+| The line begins | `It was replayed by its stations' acts, since there is no ` | `Its stations were replayed as they played, each order and word at its minute, since there is no ` |
+| It holds | `whatever this build's sampling would ask` | `only where this build's rules differ` |
+
+The reason: the old line listed every station's transcript by a hull's id and spoke in the
+program's words (acts, inputs, sampling). The new line says what was done in a line a player
+reads, and keeps the one thing the old line promised that is true of the load: the log may
+differ only where this build's rules differ. The test's other checks (the road, the digest
+equal to the play's) are unchanged. No measure moved.

@@ -768,8 +768,14 @@ def test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs
     loaded, report = replay.load_report(path, ship_factory)
     assert report.how == "replay" and report.road == replay.BY_ACTS
     assert loaded.log.digest() == world.log.digest()
-    assert report.words[1].startswith("It was replayed by its stations' acts, since there is no ")
-    assert "whatever this build's sampling would ask" in report.words[1]
+    # the road said in a player's words (package 138, its second pass, the lead's item 6;
+    # before: "It was replayed by its stations' acts, since there is no ..." and "whatever
+    # this build's sampling would ask")
+    assert report.words[1].startswith(
+        "Its stations were replayed as they played, each order and word at its minute, since "
+        "there is no "
+    )
+    assert "only where this build's rules differ" in report.words[1]
     # a save from before package 42 is refused as before, and says why
     _restamp(path, OTHER_BUILD, before_42=True)
     import pytest
