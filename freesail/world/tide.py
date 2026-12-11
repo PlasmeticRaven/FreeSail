@@ -507,8 +507,14 @@ class Tide:
             if not far_11:
                 mean_level = weight * mean_level + (1.0 - weight) * level_11
                 sums = {name: _taper(sums_11[name], z, weight) for name, z in sums.items()}
+        # the amplitude by `math.hypot`, Python's own code and the same answer on every
+        # system, never `abs(z)`: the modulus of a complex number is the C library's hypot,
+        # which two versions of one library answer differently in the last place (package
+        # 128, step 3: carried fault 74, a long day sailed otherwise on a newer Linux; truth
+        # 7-840 keeps it so here, in `at` and in `_taper`)
         consts = {
-            name: (abs(z), (-math.degrees(cmath.phase(z))) % 360.0) for name, z in sums.items()
+            name: (math.hypot(z.real, z.imag), (-math.degrees(cmath.phase(z))) % 360.0)
+            for name, z in sums.items()
         }
         out = (mean_level, consts, nearest / units.NAUTICAL_MILE, far)
         if len(cache) > 256:
@@ -644,7 +650,7 @@ class Tide:
         level, z, neap, spring = self._z(pos, when_ut)
         _, _, gauge_nm, far = self.constants_about(pos)
         phase = math.degrees(cmath.phase(z)) % 360.0
-        amplitude = abs(z)
+        amplitude = math.hypot(z.real, z.imag)  # not `abs(z)`: see `constants_about`
         area = self.area_at(pos)
         span = spring - neap
         fraction = (amplitude - neap) / span if span > 1e-9 else 0.5
@@ -751,7 +757,10 @@ def _taper(eleven: complex, block: complex, weight: float) -> complex:
     the two are far apart in phase (mixed as complex numbers, 89's step of 102 degrees
     at 1 W gave the spring range a dip to three fifths mid-band)."""
     turn = (math.degrees(cmath.phase(block) - cmath.phase(eleven)) + 180.0) % 360.0 - 180.0
-    amplitude = weight * abs(block) + (1.0 - weight) * abs(eleven)
+    # each modulus by `math.hypot`, not `abs`: see `constants_about`
+    amplitude = weight * math.hypot(block.real, block.imag) + (1.0 - weight) * math.hypot(
+        eleven.real, eleven.imag
+    )
     return cmath.rect(amplitude, cmath.phase(eleven) + math.radians(weight * turn))
 
 

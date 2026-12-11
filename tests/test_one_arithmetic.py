@@ -24,8 +24,6 @@ import cmath
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import pytest
-
 import freesail
 import freesail.world.tide as T
 from freesail.world.geo import Position
@@ -139,13 +137,6 @@ def test_truth_7_840_the_game_reaches_no_hypot_but_pythons_save_the_berth_search
     assert hypots == CARRIED_HYPOT, hypots
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="package 128, step 3: the tide takes the modulus of a complex number in three "
-    "places (carried fault 74's cause); its patch is ruled by the lead and waits for the "
-    "owner's leave to change the tide's code",
-)
 def test_truth_7_840_a_no_modulus_of_a_complex_number_is_written_in_the_game():
     """Truth 7-840, read: in a module of the game that works in complex numbers, no `abs(`
     but those listed as of a real number, each by its line's own text."""
@@ -153,13 +144,6 @@ def test_truth_7_840_a_no_modulus_of_a_complex_number_is_written_in_the_game():
     assert unread == {}, unread
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="package 128, step 3: the tide takes the modulus of a complex number in three "
-    "places (carried fault 74's cause); its patch is ruled by the lead and waits for the "
-    "owner's leave to change the tide's code",
-)
 def test_truth_7_840_b_the_tide_worked_takes_no_modulus_of_a_complex_number(monkeypatch):
     """Truth 7-840, watched: the tide worked at fresh places outside every block, within a
     block and in the seam's band where the taper mixes two waters, its heights, streams and
