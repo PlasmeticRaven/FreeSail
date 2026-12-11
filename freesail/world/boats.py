@@ -947,14 +947,17 @@ _TOWED_HULLS: dict[str, Any] = {}
 # (`TOW_WAKE_FACTOR`'s note): the figure has no ground there, and the words say what a boat so
 # towed does, she having no other way in the game to show it. JUDGEMENT on the words and the
 # re-arming (memory, unverified: a boat towed fast sheers about on her painter and ships water
-# over her bow or quarter, and ships hoisted theirs in before making sail at sea).
+# over her bow or quarter, and ships hoisted theirs in before making sail at sea). The words say
+# she sheers about and not that she ships water: no towed boat here takes water or swamps for it,
+# and a line that said so told of a danger that never came (fault 81's words, the trunk's note at
+# b37b133a; before, "... sheering about astern on her painter and shipping water; ...").
 # (a key of `ship.extra` as `boat_in_tow` is, not a kind: a dotted name reads as a log's kind to
 # the reach's guard, `tests/test_knowledge.py`)
 TOWED_TOO_FAST = "boat_towed_too_fast"
 TOWED_TOO_FAST_REARM = 0.9
 TOWED_TOO_FAST_WORDS = (
-    "{boat} towing too fast for her, sheering about astern on her painter and shipping water; "
-    "shorten sail to ease her."
+    "{boat} towing too fast for her, sheering about astern on her painter; shorten sail to ease "
+    "her."
 )
 
 
@@ -1176,7 +1179,7 @@ def stand_in_file(boat: Any) -> str:
 def tow_limit_ms(boat: Any) -> float:
     """The most way (m/s) a boat may be hoisted out and towed astern with, unmanned (`veer the
     boat astern`, and clearing for action): her hull's own hull speed, past which
-    `_towed_too_fast` says she sheers about and ships water (the owner's B-4 of 2026-12-05, "up
+    `_towed_too_fast` says she sheers about (the owner's B-4 of 2026-12-05, "up
     to her towing speed"), the stand-in's for a boat with no file. 0 for no hull."""
     hull = _towed_hull(boat)
     return float(getattr(hull, "hull_speed", 0.0) or 0.0) if hull is not None else 0.0
@@ -1226,6 +1229,18 @@ def sternway_kn(ship: Any) -> float:
     return astern if astern >= STERNWAY_HOIST_OUT_KN else 0.0
 
 
+def _way_hers_to_come_to(ship: Any) -> bool:
+    """Whether she is coming to her anchor (`scripts.coming_to_anchor`): her way and her sternway
+    as she comes to are the come-to's, and the boat's work given meanwhile waits till she has
+    brought up (`_BoatPlaceScript.waits_yet`) and reads them then, so they refuse none of it at
+    the order (fault 81, the trunk's note at b37b133a: `hoist in the boat` given as she came to
+    was refused for her 4.1 knots, "heave to or shorten sail before the launch is hauled
+    alongside", which her coming to does, and a heave-to would cross)."""
+    from freesail.evolutions.scripts import coming_to_anchor  # local: scripts reads this module
+
+    return coming_to_anchor(ship)
+
+
 def veer_astern_refused(world: Any, ship: Any, dealings: Any) -> str:
     """The words refusing `veer the boat astern` (the owner's B-4 to B-6 of 2026-12-05), or "",
     as a clause: the order's reply makes it a sentence, and the work's `on_fail` reads it after
@@ -1238,7 +1253,7 @@ def veer_astern_refused(world: Any, ship: Any, dealings: Any) -> str:
     name = boat.name
     if getattr(boat, "towed", False):
         return f"{name} is towing astern on her painter already"
-    astern = sternway_kn(ship)
+    astern = 0.0 if _way_hers_to_come_to(ship) else sternway_kn(ship)
     if astern:
         return (
             f"she is making {astern:.1f} knots of sternway; {name} veered astern would ride up "
@@ -1246,11 +1261,11 @@ def veer_astern_refused(world: Any, ship: Any, dealings: Any) -> str:
         )
     way = abs(float(getattr(getattr(ship, "dyn", None), "u", 0.0) or 0.0))
     limit = tow_limit_ms(boat)
-    if way > limit:
+    if way > limit and not _way_hers_to_come_to(ship):
         return (
             f"she has {units.ms_to_knots(way):.1f} knots of way on her; {name} towed at more "
-            f"than {units.ms_to_knots(limit):.1f} sheers about and ships water; shorten sail "
-            "before she is hoisted out"
+            f"than {units.ms_to_knots(limit):.1f} sheers about astern; shorten sail before she "
+            "is hoisted out"
         )
     sea = _sea_swamps(world, boat)
     if sea:
@@ -1270,7 +1285,7 @@ def hoist_in_refused(world: Any, ship: Any, dealings: Any) -> str:
     if not getattr(boat, "towed", False):
         return f"{name} is aboard, griped on the booms"
     way = abs(float(getattr(getattr(ship, "dyn", None), "u", 0.0) or 0.0))
-    if way > HAUL_ALONGSIDE_WAY_MS:
+    if way > HAUL_ALONGSIDE_WAY_MS and not _way_hers_to_come_to(ship):
         return (
             f"she has {units.ms_to_knots(way):.1f} knots of way on her; heave to or shorten sail "
             f"before {name} is hauled alongside and hoisted in"
@@ -1279,6 +1294,18 @@ def hoist_in_refused(world: Any, ship: Any, dealings: Any) -> str:
     if sea:
         return f"too much sea to hoist {name} in ({sea}); she would be stove against the side"
     return ""
+
+
+def placed_already(ship: Any, dealings: Any, towed: bool) -> bool:
+    """Whether the errands' boat is the ship's to work (`_boat_gone`, stove counted for the tow
+    as `veer_astern_refused` counts it) and in the place an order names already: in tow
+    (`towed`), or griped on the booms. What was ordered is then done (`_BoatPlaceScript`'s
+    `done_already`: said as done in the runner's routine words, never as a failure; fault 81's
+    words, the trunk's note at b37b133a: a veer held while clearing for action towed her, and taken
+    up after, was said "Could not veer the boat astern: ... towing astern on her painter
+    already")."""
+    boat, gone = _boat_gone(ship, dealings, stove=towed)
+    return boat is not None and not gone and bool(getattr(boat, "towed", False)) == towed
 
 
 def put_in_tow(ship: Any) -> None:

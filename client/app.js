@@ -6,8 +6,9 @@
  *                 starboard beam, 270 on the larboard beam) instead of the
  *                 milestone 2 default, abeam to leeward
  *   [ and ]       rotate the facing by a point (11.25 degrees); \ returns to leeward
- *   ?view=webgl   the ship drawn through WebGL2 (shipgl.js, package 135); the key g turns
- *                 it on and off. Today's SVG view is the default
+ *   ?view=webgl   the ship drawn through WebGL2 (shipgl.js, package 135); on a page opened
+ *                 so, and only there, the key g turns it off and on. Today's SVG view is
+ *                 the default
  *
  * Package 33d, the browser's shelf: the console's completer under the order line as it
  * is typed (/api/complete; Tab takes the first or the one chosen, the arrows move through
@@ -17,9 +18,11 @@
  * map's centre and fit buttons.
  *
  * Package 37n, the chart's tools: the rose, the line, the ring, the note and the list of
- * marks, by the map's buttons or by a key while the focus is off the order line (a click
- * on the chart gives it the focus): r the rose, l a line, o a ring, n a note, m the list,
- * Escape puts a tool down. The marks are sent to /api/marks and come back on the socket.
+ * marks, by the map's buttons; Escape puts a tool down. The marks are sent to /api/marks
+ * and come back on the socket. Package 135's keys hash (the owner's V-g47, the lead's
+ * nudges 206 to 208): the game is typed, so a key pressed outside the order box changes
+ * nothing but the keys never typed in an order: Escape, [, ] and \. The chart's letters
+ * (r, l, o, n, m) were keys on the whole page outside the boxes, and went.
  *
  * Package 42, the pictures: a model's `chart` or `ship_view` tool asks the open page, on
  * the socket ({type: "picture", id, view, facing, span, max_px}), for the chart or the
@@ -89,7 +92,8 @@
       facingWords: facingWords(facing),
       heelWords: U.formatSigned(snap.ship.heel, "to starboard", "to larboard"),
     };
-    if (glView.on && !glView.lost && drawShipGL(snap, facing, outs, info)) return;
+    noticeGL();
+    if (glView.on && !glView.lost && !glView.none && drawShipGL(snap, facing, outs, info)) return;
     hideGL();
     var skeleton = P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
     var scene = P.project(skeleton, facing, snap.ship.heel);
@@ -98,14 +102,20 @@
 
   // -- the WebGL view (package 135, step 1) ---------------------------------------------------
   // The ship drawn through WebGL2 (client/shipgl.js) on a canvas over the SVG view, behind a
-  // switch: `?view=webgl` on the page's address, or the key g. Off by default: today's view is
-  // the SVG's until the owner's word. On, the SVG under the canvas draws the sky, the sea and the
-  // action's flashes and smoke at the view box the canvas is drawn to, with no figures; the
-  // caption goes to its own band above the view, fitted to its width; the pointer over a figure
-  // gives the words the SVG gives in its title (`ShipGL.figureAt`). Where the browser gives no
-  // WebGL2, or its context is lost, the SVG draws her as before; a context the browser gives
-  // back is taken up again.
-  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, lost: false, hover: null };
+  // switch: `?view=webgl` on the page's address, and on a page opened so the key g turns it off
+  // and on. Off by default: today's view is the SVG's until the owner's word. The key is not live
+  // on a page opened without the switch (step 1b, the lead's nudge 191): until the default is
+  // switched nobody falls into the view by a keypress. On, the SVG under the canvas draws the
+  // sky, the sea and the action's flashes and smoke at the view box the canvas is drawn to, with
+  // no figures; the caption goes to its own band above the view, fitted to its width; the pointer
+  // over a figure gives the words the SVG gives in its title (`ShipGL.figureAt`). Where the
+  // browser gives no WebGL2, or its context is lost, the SVG draws her as before, and the panel
+  // says so in a notice of its own, in plain words (step 1b: the log is the ship's, not the
+  // page's); a context the browser gives back is taken up again. A browser that gives none is
+  // found once: the view is not tried again on that page (`none`).
+  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null };
+  var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn as before.";
+  var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn as before until it starts again.";
   // The plane serves no reckoning and no latitude: the engine's default (freesail.core.sun's
   // DEFAULT_LATITUDE_DEG, the Channel), declared, stands in for her latitude there
   var PLANE_LATITUDE_DEG = 50;
@@ -181,9 +191,10 @@
     var mesh = same ? glView.mesh : root.ShipGL.meshOf(skeleton, {}, glView.mesh);
     var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, light: sunStandIn(snap) });
     if (!made) {
-      if (!glView.said) note("This browser gives the ship's view no WebGL2; she is drawn as before.");
-      glView.said = true;
+      // no WebGL2 here: the SVG from now on, the panel saying so
+      glView.none = true;
       band.hidden = true;
+      noticeGL();
       return false;
     }
     glView.snap = outs ? null : snap;
@@ -198,6 +209,16 @@
     made.ms.skeleton = t1 - t0;
     glView.last = made.ms;
     return true;
+  }
+
+  /** The panel's notice of the view asked for and not drawn: the browser gives no WebGL2, or
+   *  has taken its context back for now; hidden otherwise. */
+  function noticeGL() {
+    var box = $("ship-notice");
+    if (!box) return;
+    var words = glView.on ? (glView.none ? GL_NONE_WORDS : glView.lost ? GL_LOST_WORDS : "") : "";
+    if (box.textContent !== words) box.textContent = words;
+    box.hidden = !words;
   }
 
   /** The words under the pointer over the canvas, as its title, at most once a frame. */
@@ -224,7 +245,6 @@
     canvas.addEventListener("webglcontextlost", function (ev) {
       ev.preventDefault();
       glView.lost = true;
-      note("The ship's WebGL context was lost; she is drawn as before until it is given back.");
       drawShip();
     });
     canvas.addEventListener("webglcontextrestored", function () {
@@ -751,12 +771,10 @@
 
   // -- the chart's tools (package 37n) ------------------------------------------------
   //
-  // The rose and the pencil are the chart's (map.js); here the buttons, the keys, the list
-  // of marks and the server's route (/api/marks). A mark goes to the server, which keeps
+  // The rose and the pencil are the chart's (map.js); here the buttons, the list of marks
+  // and the server's route (/api/marks). A mark goes to the server, which keeps
   // it with the game and sends the list back to every page on the socket; nothing else
   // reads it.
-
-  var MAP_KEYS = { r: "rose", l: "line", o: "ring", n: "note", m: "marks" };
 
   function markSink() {
     return {
@@ -850,7 +868,8 @@
       if (!isNaN(f)) state.facingOverride = U.rad(f);
     }
     if ($("ship-gl")) watchGL($("ship-gl"));
-    glView.on = params.get("view") === "webgl"; // package 135: the WebGL view, behind its switch
+    // package 135: the WebGL view, behind its switch; the key g live only where it was given
+    glView.on = glView.key = params.get("view") === "webgl";
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"), function (b) {
       b.addEventListener("click", function () {
@@ -974,6 +993,15 @@
       seaMap.ringNm = isFinite(nm) && nm > 0 ? nm : null;
       seaMap.redraw();
     });
+    // Escape in the chart's own fields puts its tool down, as it does outside the boxes. The
+    // page's keydown leaves a key typed in a field to the field, and the note's button puts
+    // the focus in the note's words (package 135's keys hash, the lead's nudge 219).
+    ["mark-note-text", "mark-ring-nm"].forEach(function (id) {
+      $(id).addEventListener("keydown", function (ev) {
+        if (ev.key !== "Escape" || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (seaMap.cancel()) ev.preventDefault();
+      });
+    });
     $("btn-marks-clear").addEventListener("click", function () {
       if (seaMap.marks.length && root.confirm("Rub out every line, ring and note?")) {
         fetch("/api/marks", { method: "DELETE" });
@@ -981,16 +1009,19 @@
     });
     drawMarksPane();
 
+    // The page's keys outside the boxes (package 135's keys hash: the owner's V-g47, the
+    // lead's nudges 206 to 208). The game is typed, and a key pressed outside the order box
+    // must not change what the player sees or does: the keys kept are never typed in an
+    // order, and the page says them. Escape puts the chart's tool down; [ and ] turn the view
+    // a point at a time, and \ brings it back to her lee side (the ship's panel head says
+    // so). The chart's tools are its buttons. On a page opened with `?view=webgl` alone, g
+    // turns the new view off and on, a tester's key until the default switches (step 1b).
     document.addEventListener("keydown", function (ev) {
       if (ev.target === input || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName || "")) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key === "Escape" && seaMap.cancel()) return;
-      if (MAP_KEYS[ev.key]) {
-        mapTool(MAP_KEYS[ev.key]);
-        return;
-      }
-      if (ev.key === "g") {
-        // package 135: the WebGL view on or off (`?view=webgl` at the start)
+      if (ev.key === "g" && glView.key) {
+        // package 135: the WebGL view off or on, on a page opened with `?view=webgl` (step 1b)
         glView.on = !glView.on;
         drawShip();
         return;

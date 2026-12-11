@@ -1526,6 +1526,78 @@ def test_in_thick_weather_he_cannot_see_his_marks_and_warns_by_the_lead():
     assert rock[0].data["thick"] is True
 
 
+def _the_rock_by_her_book(line=None, minutes=25):
+    w = _standing_for("black-rock-falmouth")
+    if line is not None:
+        assert w.submit(line).kind == "standing.given"
+    for _ in range(minutes):
+        w.run(60)
+    return w
+
+
+def _by_book(w):
+    return [(e.tick, e.text) for e in events(w, "order.accepted") if e.tick > 0]
+
+
+def test_truth_7_838_the_pilots_warning_by_the_hand_he_names_hauls_her_off_to_it():
+    """Package 134 (carried fault 96): `at the pilot's warning to starboard` comes at a warning
+    that names starboard for the deeper water, and a book that hauls off at it is obeyed at
+    the warning; `at the pilot's warning to larboard` does not come at it, and a book that
+    names that hand stands on as a book without it, to the Rock at the same tick. Measured:
+    warned at 420 s, seven cables off; without the order she strikes at 841 s; hauled off
+    four points to starboard she is clear of the Rock, and strikes the shore beyond at
+    1,079 s, the book saying nothing of how she comes back to her course."""
+    from freesail.api.readings import EVENTS
+
+    assert EVENTS["the pilot's warning to starboard"].kind == "port.pilot_warns"
+    assert EVENTS["the pilot's warning to larboard"].kind == "port.pilot_warns"
+    bare = _the_rock_by_her_book()
+    warned = events(bare, "port.pilot_warns")[0]
+    assert warned.tick == 420 and warned.data["deeper"] == "starboard"
+    assert [e.tick for e in events(bare, "ship.aground")][:1] == [841]
+    assert not _by_book(bare)
+
+    off = _the_rock_by_her_book(
+        'standing order "haul off": at the pilot\'s warning to starboard '
+        "then steer four points to starboard"
+    )
+    assert _by_book(off)[0] == (
+        420,
+        "By standing order 'haul off': steering four points to starboard.",
+    )
+    assert [e.tick for e in events(off, "ship.aground")][:1] == [1079]  # past the Rock's 841
+
+    other = _the_rock_by_her_book(
+        'standing order "haul off": at the pilot\'s warning to larboard '
+        "then steer four points to larboard"
+    )
+    assert not _by_book(other)
+    assert [e.tick for e in events(other, "ship.aground")][:1] == [841]
+    # her day is the day without the order but for the book's two lines entering it
+    assert [(e.tick, e.kind, e.text) for e in other.log if e.tick > 0] == [
+        (e.tick, e.kind, e.text) for e in bare.log if e.tick > 0
+    ]
+    assert len(other.log) == len(bare.log) + 2
+
+
+def test_truth_7_839_at_the_pilots_warning_she_comes_to_an_anchor_before_she_strikes():
+    """Package 134 (carried fault 96): standing in, the pilot's warning is his "let go": a
+    book that comes to an anchor at it lets go before the Rock (in nine fathoms at 743 s,
+    warned at 420 s seven cables off) and never takes the ground, where without it she
+    strikes at 841 s; the merchant passage's book has this line for the road of Bertheaume."""
+    w = _the_rock_by_her_book(
+        'standing order "let go at his warning": at the pilot\'s warning then come to an anchor'
+    )
+    assert _by_book(w)[0] == (
+        420,
+        "By standing order 'let go at his warning': coming to an anchor.",
+    )
+    anchored = events(w, "ship.anchored")
+    assert [e.tick for e in anchored] == [743]
+    assert anchored[0].text.startswith("The best bower let go in nine fathoms;")
+    assert not events(w, "ship.aground")
+
+
 def test_the_pilot_is_put_off_at_the_anchor_and_the_pilotage_paid_once():
     """The Brest pilot of the review's game 1 never left and was never paid: brought up in
     Carrick Road, the Falmouth pilot asks for his boat once, waits for her at the gangway,

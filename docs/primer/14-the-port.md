@@ -129,6 +129,14 @@ larboard.
 
 He names each danger once while he is aboard, and the shoal water at most once in ten minutes. His warnings are never put into a reading: `the dangers` is still the captain's chart against the captain's account (chapter 10). In thick weather, under a mile, he cannot see his marks and says so once, and warns by the lead and the time run instead: nearer, five minutes' run, and without the danger's bearing.
 
+His warning is a word the book can obey. `at the pilot's warning` comes at every one; `at the pilot's warning to starboard` and `at the pilot's warning to larboard` come only at those that name that hand for the deeper water. Without such an order nothing aboard answers him: she stands on as her course and her other orders have her, and a ship coming to her anchor stands on some five minutes, while the sail is shortened and the anchor made ready, which at five knots is as far as he warns. Standing in for her road, his warning is his "let go":
+
+```orders frigate plain-sail
+standing order "let go at his warning": at the pilot's warning, if the distance to Falmouth is under 3 miles then come to an anchor
+```
+
+A book that hauls off at his warning (`then steer four points to starboard`) must also say how she comes back to her course: a book that shapes its courses as she passes its marks has nothing to shape the next one for a ship hauled off them.
+
 ```
 The pilot cannot see his marks in this weather; he will warn by the lead and the time
 run, and asks for the lead kept going and the anchor ready.
@@ -534,7 +542,7 @@ away or lost.
 | `moor` | `moor ship`, `moor with the small bower` | a second anchor laid, a cable each way, the hawse open |
 | `unmoor` | `get to single anchor` | the lee anchor hove up |
 | `lay out a kedge` | `lay out a kedge to the NE`, `carry out the kedge` | the kedge carried out by the boat and let go on the bearing |
-| `at the pilot aboard` | `at the pilot's hail`, `at the pilot's warning`, `at the pilot's boat gone`, `at the pilot asks for his boat`, `at the pilot off`, `at the pilot refused`, `at the boat alongside`, `at a message`, `at a sail sighted`, `at moored`, `at got under way`, `at the hands entered` | the events, for the book |
+| `at the pilot aboard` | `at the pilot's hail`, `at the pilot's warning`, `at the pilot's warning to starboard`, `at the pilot's warning to larboard`, `at the pilot's boat gone`, `at the pilot asks for his boat`, `at the pilot off`, `at the pilot refused`, `at the boat alongside`, `at a message`, `at a sail sighted`, `at moored`, `at got under way`, `at the hands entered` | the events, for the book |
 
 ## Where it comes from
 

@@ -63,7 +63,6 @@ __all__ = [
     "command_state",
     "in_command",
     "officer_words",
-    "send_for_the_captain",
     "tick",
     "told_covers",
 ]
@@ -813,35 +812,6 @@ def _tell_the_station(world: Any, station: str, person: str, why: str) -> None:
 # ---------------------------------------------------------------------------
 # `call the captain [: <why>]`
 # ---------------------------------------------------------------------------
-
-
-def send_for_the_captain(world: Any, why: str, of: str) -> bool:
-    """The captain sent for at once, whoever holds the officer's station (package 136: the hail of
-    doubt, a man of war under our colours hailing her for an answer she must give in five minutes
-    or be taken for an enemy; the lead's word of 11 December, "the officer of the watch sends
-    below for the captain when a man-of-war hails her so", and the owner's note 15, "a
-    false-alarm wake is better than a slept-through event"). The call's line (`report.called`)
-    reaches him wherever he is aboard and wakes him asleep. In the rules' officer's words where
-    nobody holds the officer's station; else in the deck's (a held officer's words are his own to
-    say). Nothing when the captain is on deck awake (he hears the hail himself) or out of the ship.
-    `of` is the kind of the line he is sent for, so that the rules' officer does not call him for
-    it again (`_called_lately`). Whether the call was made."""
-    people = _people(world)
-    cap = _captain_asleep_or_below(world) if people is not None else None
-    if cap is None:
-        return False
-    held = _officer_held(world)
-    place = str(people.effective_place(cap) or "")
-    why = " ".join(_lower_first(str(why or "")).strip(" .").split())
-    who = "the deck" if held else officer_words(world)
-    text = ("The captain is sent for" if held else f"{who} sends for the captain") + f": {why}."
-    world.record(
-        Severity.NOTABLE,
-        REPORT_CALLED,
-        text,
-        data={"to": cap.name, "place": place, "why": why, "of": of, "by": who},
-    )
-    return True
 
 
 def call_the_captain(world: Any, actor: str, why: str) -> tuple[str, str, dict[str, Any]]:

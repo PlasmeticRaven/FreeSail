@@ -452,24 +452,21 @@ def test_at_quarters_every_crew_of_every_fit_is_manned(fit):
 
 
 def test_every_evolutions_want_against_her_watches_is_listed():
-    """Dia-D §6.2: every evolution of data/evolutions/ (the registry's 116), its crew line asked
+    """Dia-D §6.2: every evolution of data/evolutions/ (the registry's 115), its crew line asked
     of her watch on deck alone by night, through the muster's own request (`crew.hands`): her
     watches are 71 and 70 (46 and 45 seamen with 25 soldiers each, package 119's rule for the odd
     hands), and the request takes any idle hand on deck, its stations ranked first; so every one
-    of the 88 numbered evolutions is manned whole by either watch, none calls all hands for too
-    few and none waits; the other 28 are all hands' work by their files. Old: 115 and 87 before
-    package 136's reply to the private signal (`answer_private_signal`, numbered, no hand of
-    the bill, so manned whole by either watch); 113, 85 and 28, before the boat's two
-    (`veer_boat_astern` and `hoist_in_boat`, numbered, eleven hands each: the owner's B-1 to
-    B-7, the engine's `20afc0a5`); 110, 83 and 27 before the package's A5 and
+    of the 87 numbered evolutions is manned whole by either watch, none calls all hands for too
+    few and none waits; the other 28 are all hands' work by their files. Old: 113, 85 and 28,
+    before the boat's two (`veer_boat_astern` and `hoist_in_boat`, numbered, eleven hands each:
+    the owner's B-1 to B-7, the engine's `20afc0a5`); 110, 83 and 27 before the package's A5 and
     A6 (`take_in_pole` and `furl_pole`, numbered) and A1a (the whole lateen's `change_lateen`,
     all hands); no other evolution's answer moved. Her design's
     "the anchor's twelve forecastle hands against her watch's seven" reads by station: the
     request makes up the twelve from the watch's other hands."""
     spec = load_spec(HER)
     evos = load_directory()
-    # 115 before package 136's reply; 113 before the boat's two; 110 before A1a and A5-A6
-    assert len(evos) == 116
+    assert len(evos) == 115  # 113 before the boat's two, 110 before the package's A1a and A5-A6
     by = {}
     for watch in (Watch.STARBOARD, Watch.LARBOARD):
         crew = muster(spec.crew, Rng(7).stream("muster"))
@@ -489,9 +486,7 @@ def test_every_evolutions_want_against_her_watches_is_listed():
             by.setdefault(said, set()).add(name)
     assert by["starboard"] == 71 and by["larboard"] == 70
     assert set(by) == {"starboard", "larboard", "all hands", hands.ENOUGH}
-    # 87 before package 136's reply; 85 before the boat's two
-    assert len(by["all hands"]) == 28 and len(by[hands.ENOUGH]) == 88
-    assert "answer_private_signal" in by[hands.ENOUGH]
+    assert len(by["all hands"]) == 28 and len(by[hands.ENOUGH]) == 87  # 85 before the boat's two
     assert {"veer_boat_astern", "hoist_in_boat"} <= by[hands.ENOUGH]
     assert {"tack", "wear", "weigh_anchor", "clear_for_action"} <= by["all hands"]
     assert {"let_go_anchor", "heave_to", "fill_away", "back_anchor"} <= by[hands.ENOUGH]

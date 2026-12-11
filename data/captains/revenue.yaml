@@ -247,9 +247,6 @@ transitions:
   - {from: on passage, on: course not laid, to: beating}
   - {from: beating, on: course laid, to: on passage}
   - {from: beating, on: overmatched, to: evading}
-  # package 136 (line 7): as the cruiser's book (a revenue cutter carries no private table and
-  # holds no ship in doubt by it; the row kept so that her book is the cruiser's but as named)
-  - {from: beating, on: stranger in doubt, to: investigating a stranger}
   - {from: beating, on: gale, to: hove to for weather, unless: no sea room}
   - {from: hove to for weather, on: gale over, to: on passage}
   - {from: hove to for weather, on: lee shore, to: on passage}

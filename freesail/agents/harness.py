@@ -1078,21 +1078,6 @@ class Harness:
         a = self.agent
         cap.seated = not a.released
         cap.stand_in = bool(cap.seated and not a.deck)
-        # package 136 (the lead's word of 10 December on the hail's five minutes): a paused
-        # station counts as having had its turn, and the table answers for her
-        cap.station_paused = bool(a.paused)
-
-    def _mark_captains_turn(self) -> None:
-        """The captain's station has had a turn on a sample opened at its tick (package 136, the
-        hail of doubt's five minutes for a ship a station commands): written on the rules-based
-        captain beside `seated`, read by the world (`signalling._held_turn_had`). A reply is a
-        recorded act, delivered again at the same tick by a replay, so the mark is had again
-        there; the world never reads the harness for it."""
-        if not self._is_captains or self._open is None:
-            return
-        cap = getattr(self.world, "captain", None)
-        if cap is not None:
-            cap.station_turn_from = int(getattr(self._open, "tick", 0) or 0)
 
     def deck_back(self, why: str) -> str:
         """The captain's deck back from his book (package 40): on an order he gives, or
@@ -2616,7 +2601,6 @@ class Harness:
         self.transcript.append(entry)
         self.turns.append(Turn(MODEL, reply))
         self._replied_tick = int(world.clock.tick)  # the cost of thinking (package 58a)
-        self._mark_captains_turn()  # package 136: the turn had, for the hail's five minutes
         # 1. the token, before anything else reads the reply (the one scan, package 117)
         piece = opt_out_in(reply)
         if piece is not None:
@@ -3362,7 +3346,6 @@ class Harness:
         a.state = PAUSED
         a.paused_tick = world.clock.tick
         a.pause_reason = reason
-        self._sync_captain()  # package 136: the captain told his station is paused
         # whose the deck is while the station is paused: the captain's for an officer; the
         # book's, with the rules-based captain standing in, for the captain's own (40)
         whose = "your book's" if self._is_captains else "the captain's"

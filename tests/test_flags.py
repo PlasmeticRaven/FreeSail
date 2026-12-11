@@ -208,17 +208,8 @@ def test_a_table_not_held_is_refused_in_words_and_the_tables_held_are_named():
 def test_the_private_signals_in_succession_unanswered_make_her_an_enemy():
     """The Java's move: the British, Spanish and Portuguese challenges in succession to a
     frigate under British colours, each a hoist in its nation's form, three minutes a hoist;
-    none answered.
-
-    OLD (71's rule, to package 136): the captain held her an enemy by the tell (our colours, a
-    man of war's rig, no answer). NEW (package 136, the owner's standard of 10 December: a rules
-    captain never fires first on a ship that shows his own colours; doubt makes him wary, only a
-    hostile act makes him fight): she is held in doubt, he beats to quarters, and within hail he
-    hails her; under colours not her own she makes no answer to the hail either (she cannot pass
-    it, and will not give herself up to it: the lead's word of 11 December), and is an enemy when
-    its five minutes are out, so the bluff of the false colours still fails. She is put keeping
-    company with the ship within three cables (she went for Brest before, out of hail, and was an
-    enemy by the signal alone)."""
+    none answered, and the captain holds her an enemy by the tell (71's: our colours, a man of
+    war's rig, no answer)."""
     from tests.test_brains import put
 
     w = _succession_world()
@@ -227,7 +218,7 @@ def test_the_private_signals_in_succession_unanswered_make_her_an_enemy():
         "frigate",
         "france",
         "49 29 N 5 31 W",
-        "in company with the ship within 3 cables",
+        "bound for Brest",
         name="Hortense",
         colours="British",
     )
@@ -241,32 +232,9 @@ def test_the_private_signals_in_succession_unanswered_make_her_an_enemy():
     judged = [e for e in w.log if e.kind == "signal.private_judged"]
     assert [e.text for e in judged] == [
         "The frigate makes no answer to the private signals, British, Spanish and Portuguese in "
-        "succession: a man of war under our colours, held in doubt until she answers it or our "
-        "hail."
+        "succession: a man of war under false colours, an enemy."
     ]
-    assert w.captain.recognised["ship-1"]["enemy"] is None
-    assert w.captain.recognised["ship-1"]["doubt"] is True
-    doubted = judged[0].tick
-    assert any(e.kind == "crew.quarters" and e.tick == doubted for e in w.log)
-    w.run(300)
-    hailed = [e for e in w.log if e.kind == "hail.made" and e.tick > doubted]
-    assert hailed and hailed[0].text == "Hailed a frigate by the trumpet: 'What ship is that?'."
-    assert not [e for e in w.log if e.kind == "hail.answered" and e.tick >= hailed[0].tick]
-    hortense = w.vessels.get("ship-1")
-    assert (hailed[0].tick, "hailed by the ship: 'What ship is that?'; made no answer") in list(
-        hortense.story
-    ), hortense.story
-    w.run(300)
-    judged = [e for e in w.log if e.kind == "signal.private_judged"]
-    assert [e.text for e in judged[1:]] == [
-        "The frigate makes no answer to the hail either: an enemy."
-    ]
-    assert judged[1].tick == hailed[0].tick + 300
-    assert w.captain.recognised["ship-1"] == {
-        "nation": "britain",
-        "how": "the hail unanswered",
-        "enemy": True,
-    }
+    assert w.captain.recognised["ship-1"]["enemy"] is True
 
 
 def test_a_stranger_answers_the_challenge_made_in_her_own_form_and_no_other():

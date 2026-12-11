@@ -369,9 +369,6 @@ REACH: dict[str, str] = {
     # the report, the call and the boat's report (step 3 writes them; placed first)
     "report.made": "person",
     "report.called": "wakes",
-    # package 136 (the lead's item 5; the owner's note 15, "a false-alarm wake is better than a
-    # slept-through event"): a challenge made to us, our reply due, wakes a sleeper as a call does
-    "signal.private_due": "wakes",
     "report.boat": "port",
     # the command devolved and resumed (decision 63; package 65, step 3): every man aboard
     "ship.command_devolved": "aboard",

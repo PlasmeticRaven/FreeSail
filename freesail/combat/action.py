@@ -513,7 +513,6 @@ def strike(world: Any, by_rule: bool, words: str = "") -> str:
         battery.single = []
         if battery.exercise:
             battery.end_exercise()  # practice and resupply: the dumb show ends with the colours
-    arms = _hold_small_arms(ship)  # package 136 (the owner's note 14): the muskets too
     vessel = getattr(world, "vessel", None)
     if vessel is not None:
         vessel.struck = True
@@ -525,15 +524,13 @@ def strike(world: Any, by_rule: bool, words: str = "") -> str:
         why = m.reasons if m is not None else "the hands will not stand to the guns"
         text = (
             f"The colours are struck: {why}; the hands will not stand to the guns. The guns "
-            + ("and the small arms " if arms else "")
-            + "fall silent and she lies to for her captor."
+            "fall silent and she lies to for her captor."
         )
     else:
         text = (
             "The colours are struck"
             + (f" ({words})" if words else "")
-            + (": the guns and the small arms fall silent" if arms else ": the guns fall silent")
-            + " and she lies to for her captor."
+            + ": the guns fall silent and she lies to for her captor."
         )
     world.record(
         Severity.URGENT,
@@ -580,22 +577,6 @@ def _watch_struck(world: Any, battery: Battery, tick: int) -> None:
         if battery.target == v.id:
             battery.mode = FireMode.HOLD
             battery.word = None
-            _hold_small_arms(world.ship)  # package 136: the marines and the small arms too
-
-
-def _hold_small_arms(ship: Any) -> bool:
-    """The marines and the small-arms men told to hold their fire (package 136, the owner's
-    note 14: after the colours came down the musketry went on); True when they were firing or
-    ready to, as `_watch_changed_hands` holds them for a mark that has changed hands."""
-    from freesail.combat.small_arms import Musketry
-
-    m = (getattr(ship, "extra", None) or {}).get("musketry")
-    if not isinstance(m, Musketry):
-        return False
-    firing = m.mode != "hold" or (m.served and m.small_arms_mode != "hold")
-    m.mode = "hold"
-    m.small_arms_mode = "hold"
-    return bool(firing)
 
 
 def _watch_changed_hands(world: Any, battery: Battery) -> None:

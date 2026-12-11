@@ -18,8 +18,6 @@
                                     at the word
     fire on the up roll             the gun captain's moment: the up-roll for the rigging, the
     fire on the down roll           down-roll for the hull (spec M7 §9)
-    fire on any roll                the roll left to each gun captain, as before one was said
-                                    (also 'fire level'; package 136)
     fire                            the broadside at the word: the engaged side's guns that
     fire the starboard broadside    are loaded and bear, together, once; a side named fires
     fire No. 3 gun                  that side; a gun by its number or its place fires once;
@@ -458,12 +456,7 @@ def _execute(ship: Any, order: Order) -> Result:
     if verb == "hold your fire":
         return _mode(ship, battery, FireMode.HOLD)
     if verb == "fire on the roll":
-        kind, text, data = _roll(ship, battery, order.verb_phrase)
-        if "bear" in order.verb_phrase.split() or "bears" in order.verb_phrase.split():
-            # 'fire as they bear on any roll' (package 136): the firing as said, too
-            _, more, _ = _mode(ship, battery, FireMode.AS_THEY_BEAR)
-            text = f"{text} {more}"
-        return kind, text, data
+        return _roll(ship, battery, order.verb_phrase)
     if verb == "fire":
         return _fire(ship, battery, said)
     if verb in ("guns before sail", "sail before guns"):
@@ -508,11 +501,7 @@ def _side_of(said: str) -> tuple[str | None, str]:
             for lead in ("to the ", "to ", "on the ", "on ", "from the ", "from ", ""):
                 if tail.startswith(lead) and tail[len(lead) :] in _SIDES:
                     return _SIDES[tail[len(lead) :]], " ".join(words[:-n]).strip()
-    from freesail.world.lookout import without_quarter
-
-    for w in without_quarter(said).split():
-        # a side word in the quarter she bears on ('the sixty-four on the larboard bow') is
-        # her place, not a side of the guns (package 136, the owner's note 22)
+    for w in words:
         if w in ("starboard", "larboard", "port"):
             raise OrderError(
                 f"Engage her to which side? Say 'engage her to {w}' (the side's guns are "
@@ -624,15 +613,7 @@ def _held_words(ship: Any, battery: Battery) -> str:
 def _mark(ship: Any, words: str) -> tuple[str, str]:
     """The sail the words name among those in sight: 'her' or nothing is the nearest sail
     her captain holds an enemy and may fight (`_enemy_to_engage`), refused in words with
-    none; otherwise the sail the lookout's one reader of a sail named by words finds
-    (`Lookout.sails_named`, package 95's rule: a name the deck knows, else the kind made out
-    of her with her quarter, her bearing and her distance; the closer of two), of those not
-    struck (package 136, the owner's note 22: 'a ship of the line' took a struck corvette, the
-    word 'ship' of a frigate being inside it, and 'a sixty-four' in every spelling was refused
-    in words that listed a sixty-four in sight). A struck ship is never the mark: named alone,
-    the order is refused, saying so."""
-    from freesail.world import relations as R
-
+    none; a rig's word, a name or an id otherwise (the player's own choice of mark)."""
     world = world_of(ship)
     lookout = getattr(world, "lookout", None) if world is not None else None
     if world is None or lookout is None:
@@ -653,28 +634,16 @@ def _mark(ship: Any, words: str) -> tuple[str, str]:
                 f"('engage the brig to starboard'); in sight: {seen}."
             )
         return str(pick["id"]), _name_of(world, pick)
-    by_id = {str(i["id"]): i for i in items}
-    named = [by_id[str(s.feature.modern)] for s in lookout.sails_named(words, world)]
-    named = [i for i in named if str(i["id"]) in by_id]
-    if not named:
-        named = [i for i in items if str(i["id"]).lower() == want]
-
-    def struck(i: dict[str, Any]) -> bool:
-        v = R.ship_of(world, str(i["id"]))
-        return bool(v is not None and R._struck(v))
-
-    afloat = [i for i in named if not struck(i)]
-    if afloat:
-        pick = min(afloat, key=lambda i: float(i.get("estimate_m") or 0.0))
-        return str(pick["id"]), _name_of(world, pick)
-    if named:
-        name = _name_of(world, named[0])
-        raise OrderError(
-            f"{name[:1].upper()}{name[1:]} has struck her colours: she is no mark for the guns."
-        )
-    # the lookout's own refusal (the glass's and the hail's), each stranger with her quarter,
-    # her bearing and her distance, so that none is listed in the words that would name her
-    raise OrderError(lookout.sail_refusal(words, float(ship.heading), world))
+    for i in items:
+        v = world.vessels.get(str(i["id"])) if hasattr(world, "vessels") else None
+        names = {str(i["id"]).lower(), str(i.get("known") or "").lower()}
+        if v is not None:
+            names |= {str(v.name).lower(), str(getattr(v, "kind", "")).lower().removeprefix("a ")}
+            names.add(str(getattr(v, "what", "") or "").lower().removeprefix("a "))
+        if want in names or any(n and (want in n or n in want) for n in names if len(n) > 2):
+            return str(i["id"]), _name_of(world, i)
+    seen = ", ".join(_name_of(world, i) for i in items)
+    raise OrderError(f"No sail in sight answers to '{words}'; in sight: {seen}.")
 
 
 def _enemy_to_engage(world: Any, items: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -861,37 +830,12 @@ def _mode(ship: Any, battery: Battery, mode: FireMode) -> Result:
     return "guns.mode", words, {"verb": "fire mode", "level": 1, "mode": str(mode)}
 
 
-_UP_ROLL = frozenset({"up", "uproll", "upward"})
-_DOWN_ROLL = frozenset({"down", "downroll", "downward"})
-_ANY_ROLL = frozenset({"any", "either", "level"})
-
-
 def _roll(ship: Any, battery: Battery, phrase: str) -> Result:
-    """The roll the gun captains wait for: up, down, or none (package 136, the owner's note 25:
-    'fire on any roll', 'fire level' and 'fire at the level' leave it to each gun captain, as
-    before any roll was said; the vocabulary's 'uproll' and 'downroll' are the up and down
-    roll, where only the separate words were read)."""
-    words = set(phrase.lower().replace("-", " ").split())
-    up = bool(words & _UP_ROLL)
-    down = bool(words & _DOWN_ROLL)
-    if words & _ANY_ROLL and not up and not down:
-        data = {"verb": "fire on the roll", "level": 1, "roll": None}
-        if battery.roll_doctrine is None:
-            return (
-                "guns.roll",
-                "The gun captains fire on any roll already, each as his gun bears.",
-                data,
-            )
-        battery.roll_doctrine = None
-        return (
-            "guns.roll",
-            "Fire on any roll: the gun captains wait for no roll, each fires as his gun bears.",
-            data,
-        )
+    up = "up" in phrase.split()
+    down = "down" in phrase.split()
     if not up and not down:
         raise OrderError(
-            "Fire on which roll? Say 'fire on the up roll', 'fire on the down roll', or "
-            "'fire on any roll'."
+            "Fire on which roll? Say 'fire on the up roll' or 'fire on the down roll'."
         )
     want = "up" if up else "down"
     if battery.roll_doctrine == want:
@@ -1425,12 +1369,7 @@ def _strike(ship: Any, battery: Battery, said: str) -> Result:
         )
     world = world_of(ship)
     from freesail.combat.action import strike
-    from freesail.combat.small_arms import Musketry
 
-    m = ship.extra.get("musketry")
-    arms = isinstance(m, Musketry) and (
-        m.mode != "hold" or (m.served and m.small_arms_mode != "hold")
-    )
     if world is not None:
         strike(world, by_rule=False, words="by the captain's order")
     else:
@@ -1439,13 +1378,9 @@ def _strike(ship: Any, battery: Battery, said: str) -> Result:
 
         set_colours(locker_of(ship).colours, None, "struck", "", 0)
         battery.mode = FireMode.HOLD
-        if isinstance(m, Musketry):
-            m.mode = "hold"
-            m.small_arms_mode = "hold"
     enemy = battery.target_words or "the enemy"
     text = (
-        f"The colours are struck: the ensign comes down and the guns "
-        f"{'and the small arms ' if arms else ''}fall silent; she lies to "
+        f"The colours are struck: the ensign comes down and the guns fall silent; she lies to "
         f"for {enemy}. What follows (the prize crew, the prisoners, the captive's channel) is "
         f"not in this game yet."
     )

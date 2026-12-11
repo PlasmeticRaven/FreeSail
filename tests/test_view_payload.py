@@ -342,8 +342,11 @@ def _code(path: Path) -> str:
 
 
 def test_the_webgl_view_reads_neither_ship_x_nor_ship_y():
-    """The view is drawn about her (nudge 168): neither the WebGL renderer nor the page reads
-    her run from the start; the sun's stand-in works from her reckoning alone."""
+    """The view is drawn about her (nudge 168): neither the WebGL renderer nor the page names
+    her run from the start. A search of the words only, a tripwire: the true guard is the
+    server's, which sends no true place (the tests above), and the sun's stand-in is held to her
+    reckoning by value, a true place planted in the snapshot (tests/test_ship_gl.py,
+    `test_a_true_place_planted_in_the_snapshot_does_not_move_the_sun`, step 1b)."""
     for name in ("shipgl.js", "app.js"):
         code = _code(CLIENT / name)
         found = re.findall(r"\bship\s*(?:\.\s*[xy]\b|\[\s*[\"'][xy][\"']\s*\])", code)
