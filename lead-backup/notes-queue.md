@@ -1003,7 +1003,7 @@ Keys hash, my browser measure on the staged tree 1fe04722 with the browser here:
 == 2026-12-11 19:12 UTC ==
 Run 235 completed attempt 1: shards 0,1,3,4,5, lint, browser plans, pace GREEN; shard 2 failed on the held-call clock test alone. RE-RUN ONCE dispatched 19:11 (attempt 2 queued). Background wait started. On green at attempt 2: merge a9747414 (see check-in steps). A second failure is real: back to the ships session.
 
-== 2026-12-11 19:36 UTC ==
+== 2026-12-11 19:23 UTC ==
 GATE H OPENED: 147 STEP 1b REPORTED 19:20: code c81e8e0c, report's gate 48205cdd (docs only after). Staged 48205cdd on trunk 37e1d473 in $S/wt147b: merge clean, 19 files, lint clean, names clean, gen same, NO file under data/charts/tiles changed (features + works + heights + manifest + LICENCE.md did). Also freesail/world/knowledge.py NOT_KINDS += "heights_dm","layer" (outside its files; named to me; reader J1 judges). Tree abf66484; claude/trial-5 commit e6dba571. WHOLE RUN 237 = 48857260383 (check on trial-5: find its id). Readers J1 (engine; agent a816697acecd1d93b) and J2 (data; agent af51ffc24035b24f1); trees $S/rev147b (staged), $S/trunk147b (trunk); probes $S/rev147b-probes/{J1,J2}.
 Builder's proposals awaiting MY WORD after the readers: pit rule (B10); retire FILL_OVER_MODEL_M (-17%); SHA on load; build_hash test. Estimate now 88-121 MB whole chart (70-95 with "no height here"); med-west 15.5-23 MiB; channel-west 2.35 MB. Fault 99 answered: a mend is a step of its own (moves cells, coast, features, depths, tests).
 
@@ -1018,3 +1018,4 @@ Builder's proposals awaiting MY WORD after the readers: pit rule (B10); retire F
  7 FOLLOW: manuals say `py tools/...`; struggles on a missing run = raw traceback; absolute paths in rows written outside the repo; report's table cut mid-word is the report's own. (136's area: false colours rules 5820 "makes no answer ... a merchantman, who has none" then replies at 5880.)
  8 Builder's findings sampled: F2 not as written (a routine "By the master's reckoning she is in Carrick Road" line exists; no NOTABLE line marks the way's end); F3 not at the tideway now, true on the landfall (2.44, 3.35 nm); F5, F8, F11 true.
  PASSED: twice the same (3 situations x 2 seats byte-identical); judge vs own arithmetic, 11 measures agree; nothing of the truth or a nation's name reaches a seat; no model name.
+(147 step 1b's six-job check on trial-5 = 1982 = 48857327668. At 19:23: run 235 attempt 2 in progress; 144's run 236 and check 1980 in progress; 237 queued.)
