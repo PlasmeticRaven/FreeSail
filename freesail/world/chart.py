@@ -1012,9 +1012,12 @@ class HeightLayer:
         self.cache_size = cache_size
 
     def covers(self, lat: float, lon: float) -> bool:
-        """Whether a piece built on this layer has the point in its box."""
+        """Whether a piece built on this layer has the point in its box (a sample on the
+        box's own edge in it, whatever the float's last digit)."""
+        e = 1e-9
         return any(
-            b["south"] <= lat <= b["north"] and b["west"] <= lon <= b["east"] for b in self.boxes
+            b["south"] - e <= lat <= b["north"] + e and b["west"] - e <= lon <= b["east"] + e
+            for b in self.boxes
         )
 
     def global_index(self, lat: float, lon: float) -> tuple[float, float]:
@@ -1090,12 +1093,19 @@ class HeightLayer:
 
 class LandHeights(NamedTuple):
     """A window of the land's heights (`Chart.land_heights_window`): `heights` in metres,
-    NaN where no height is built or the cell is water; `land` True where the chart has land
-    at the cell's centre. Water is `~land`; a built height is `land & isfinite(heights)`;
-    land with no height built is `land & isnan(heights)`."""
+    NaN where no height is held or the cell is water; `land` True where the chart has land
+    at the cell's centre; `built` True where a piece's layer is built there. Four cases, told
+    apart without guessing (the lead's ruling of 2026-12-11, 21:00):
+
+    - water: `~land`;
+    - land with a built height: `land & isfinite(heights)`;
+    - the ground between the tides where a layer is built: `land & built & isnan(heights)`
+      (its drying height is the depth chart's own);
+    - land where no layer is built: `land & ~built`."""
 
     heights: np.ndarray
     land: np.ndarray
+    built: np.ndarray
 
 
 # ---------------------------------------------------------------------------
@@ -1556,10 +1566,11 @@ class Chart:
 
         - None: water. The chart reads the point below the datum, or knows nothing there.
         - A number: land with a built height.
-        - NaN: land, no height built. Test it with `math.isnan`. Outside every piece whose
-          heights are built; and land between the chart's datum and the highest tide, which
-          the layer does not hold (its drying height is the depth chart's own,
-          `elevation_at`).
+        - NaN: land with no height held. Test it with `math.isnan`; `heights_built_at`
+          tells its two cases apart: True, the ground between the chart's datum and the
+          highest tide where a layer is built, which the layer does not hold (its drying
+          height is the depth chart's own, `elevation_at`); False, land where no layer is
+          built.
 
         The depth tiles' smooth fill is not a height of the land and is never returned.
 
@@ -1610,23 +1621,33 @@ class Chart:
             return math.nan
         return sum(w * v for w, _, v in corners) / total
 
+    def heights_built_at(self, pos: Position) -> bool:
+        """Whether a piece's heights layer is built at the point: the point reader's match
+        for the window's `built` (the lead's ruling of 2026-12-11, 21:00). Where the chart has
+        land and `land_height_at` answers NaN, this tells the two cases apart: True, the
+        ground between the tides where a layer is built (its drying height the depth
+        chart's own, `elevation_at`); False, land where no layer is built."""
+        return any(x.covers(pos.lat_deg, pos.lon_deg) for x in self.heights)
+
     def land_heights_window(self, key: str, r0: int, r1: int, c0: int, c1: int) -> LandHeights:
         """The heights layer `key` over its global rows `r0` to `r1` and columns `c0` to
         `c1` (the upper bounds left out), for the view's grid (package 147). Each cell is
         answered alone, by the case of its own centre, with nothing smoothed across a
-        piece's edge (the lead's ruling of 2026-12-11, 16:16):
+        piece's edge (the lead's rulings of 2026-12-11, 16:16 and 21:00), four cases:
 
         - water: `land` False, `heights` NaN;
         - land with a built height: `land` True, `heights` the metres the layer holds;
-        - land, no height built: `land` True, `heights` NaN.
+        - the ground between the tides where the layer is built: `land` and `built` True,
+          `heights` NaN; its drying height is the depth chart's own (`elevation_at`);
+        - land where no layer is built: `land` True, `built` False, `heights` NaN.
 
         `land` is the chart's own test at each cell's centre, on this layer's grid: land
-        where the chart reads the datum or above. The depth tiles' smooth fill is not a
-        height of the land and is never returned. Land between the chart's datum and the
-        highest tide is not held, so it is land with no height built; its drying height is
-        the depth chart's own (`elevation_at`). A value the layer holds where the chart reads
-        water is not returned (the lead's reader put 25 m into a harbour cell and the window
-        returned it). A key that is no layer is a `ChartError`.
+        where the chart reads the datum or above. `built` is whether a piece built on this
+        layer has the cell's centre in its box (`heights_built_at` asks it of a point). The
+        depth tiles' smooth fill is not a height of the land and is never returned. A value
+        the layer holds where the chart reads water is not returned (the lead's reader put
+        25 m into a harbour cell and the window returned it). A key that is no layer is a
+        `ChartError`.
 
         Its cost: the chart's test is asked cell by cell, about 6 microseconds a cell, so
         Cartagena's 1" window (207,000 cells) takes about a second and a region's level-2
@@ -1634,20 +1655,22 @@ class Chart:
         draws."""
         heights = np.full((r1 - r0, c1 - c0), np.nan, dtype=np.float32)
         land = np.zeros((r1 - r0, c1 - c0), dtype=bool)
+        built = np.zeros((r1 - r0, c1 - c0), dtype=bool)
         if key not in HEIGHT_LAYERS:
             raise ChartError(f"no heights layer '{key}' (the layers: {', '.join(HEIGHT_LAYERS)})")
         step, offset = HEIGHT_LAYERS[key]
-        for layer in self.heights:
-            if layer.key == key:
-                heights = layer.window(r0, r1, c0, c1)
+        layer = next((x for x in self.heights if x.key == key), None)
+        if layer is not None:
+            heights = layer.window(r0, r1, c0, c1)
         for i in range(r1 - r0):
             lat = (r0 + i + offset) * step / 3600.0 - 90.0
             for j in range(c1 - c0):
                 lon = (c0 + j + offset) * step / 3600.0 - 180.0
                 e = self.elevation_at(Position(lat, lon))
                 land[i, j] = e is not None and e >= 0.0
-        heights[~land] = np.nan
-        return LandHeights(heights, land)
+                built[i, j] = layer is not None and layer.covers(lat, lon)
+        heights[~(land & built)] = np.nan
+        return LandHeights(heights, land, built)
 
     def depth_at(self, pos: Position) -> float | None:
         """The depth of water at the datum in metres, positive down (negative for a

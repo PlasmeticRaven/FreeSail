@@ -369,7 +369,7 @@ def test_truth_7_954_every_heights_tile_is_listed_with_its_bytes_and_hash_and_no
 # Every public reader of `Chart`, and how it is asked on a point or a track. A reader added to
 # `Chart` and not named here fails the truth below until it is named: the layer's promise is
 # that no reader but the two of the heights changes its answer.
-HEIGHT_READERS = {"land_height_at", "land_heights_window"}
+HEIGHT_READERS = {"land_height_at", "land_heights_window", "heights_built_at"}
 WHEN = datetime(1805, 6, 1, 12, 0)
 
 
@@ -597,9 +597,14 @@ def test_truth_7_968_the_point_and_the_window_agree_and_no_height_comes_from_afa
     whole = chart.land_heights_window("1s", rb0, rb1, cb0, cb1)
     unheld = np.argwhere(whole.land & np.isnan(whole.heights))
     assert len(unheld) == f["1s"]["intertidal"] == 1036
+    # the fourth case (the lead's ruling of 21:00): the ground between the tides where a
+    # layer is built, told from land where none is by `built` and `heights_built_at`
+    assert whole.built.all()
     for i, j in unheld:
         p = Position((rb0 + i) / 3600 - 90, (cb0 + j) / 3600 - 180)
-        assert math.isnan(chart.land_height_at(p)), p
+        assert math.isnan(chart.land_height_at(p)) and chart.heights_built_at(p), p
+    outside = Position(37.6, -1.2)
+    assert math.isnan(chart.land_height_at(outside)) and not chart.heights_built_at(outside)
     # between the samples: a number only from a held sample within one cell of the point
     rng = np.random.default_rng(968)
     near = 0
@@ -667,6 +672,8 @@ def _straddle_faults(chart, w, key, r0, c0, raw):
             )
             if bool(w.land[i, j]) != land:
                 faults.append(("land", lat, lon))
+            elif bool(w.built[i, j]) != inside:
+                faults.append(("built", lat, lon))
             elif not land and not math.isnan(h):
                 faults.append(("water with a height", lat, lon))
             elif land and math.isnan(raw[i, j]) and not math.isnan(h):
@@ -712,7 +719,9 @@ def test_truth_7_967_three_answers_water_a_built_height_and_land_with_none_built
                 lat = (r0 + i + offset) * step / 3600.0 - 90.0
                 for j in range(0, c1 - c0, 3):
                     lon = (c0 + j + offset) * step / 3600.0 - 180.0
-                    v = chart.land_height_at(Position(lat, lon))
+                    p = Position(lat, lon)
+                    v = chart.land_height_at(p)
+                    assert chart.heights_built_at(p) == bool(w.built[i, j]), (lat, lon)
                     if not w.land[i, j]:
                         assert v is None, (lat, lon)
                     elif lon < BOX["west"]:
@@ -722,7 +731,11 @@ def test_truth_7_967_three_answers_water_a_built_height_and_land_with_none_built
             "water": int((~w.land).sum()),
             "built": int((w.land & np.isfinite(w.heights)).sum()),
             "none, outside": int((w.land[:, :edge] & np.isnan(w.heights[:, :edge])).sum()),
+            "between the tides": int((w.land & w.built & np.isnan(w.heights)).sum()),
         }
+        # the four cases by the masks alone (the lead's ruling of 21:00): no layer is built
+        # outside the box, and every cell inside it is
+        assert not w.built[:, :edge].any() and w.built[:, edge:].all(), key
         assert cases["built"] > 10 and cases["none, outside"] > 10, (key, cases)
         assert key == "1s" or cases["water"] > 10, (key, cases)  # the 1" rows are all land
         assert np.isfinite(w.heights[:, edge:][w.land[:, edge:]]).mean() > 0.95
@@ -735,7 +748,7 @@ def test_truth_7_967_three_answers_water_a_built_height_and_land_with_none_built
                     around = w.heights[i - 1 : i + 2, j - 1 : j + 2]
                     if np.isfinite(around).any():
                         smoothed[i, j] = np.nanmean(around)
-        planted = type(w)(smoothed, w.land)
+        planted = w._replace(heights=smoothed)
         assert _straddle_faults(chart, planted, key, r0, c0, raw), key
 
 
