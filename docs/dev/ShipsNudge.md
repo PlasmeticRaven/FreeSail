@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 04:41 UTC (ONE MORE PIN ON eedb901a: the schooner's octant passage 790 lines for 788, undeclared, the third pinned long day the hash moves; the whole slow tier on the next hash before it is named, every pinned long day listed with the lines it gained). Nudge number: 201.
+Latest note: 2026-12-11, 09:21 UTC (THE OWNER ON A JUDGED HEIGHT AND V-g38: a period source's height is kept, a judged one may be replaced by the modern figure where the thing would not have changed much; amend the method's rule 5.5; no reply needed). Nudge number: 213.
