@@ -44854,3 +44854,74 @@ Seed 7, this tree beside the trunk's (`n182/proof`'s old side, `b37b133a`). The 
 - **Clearing for action** (`clear170.py`): 132 of 132 byte for byte.
 - **The heave-to sequence** (`bfb170.py`: settled, `heave to`, `fill away`, `lie a-try`, `fill away`, `wear ship`; in 8, 15 and 25 kn, at noon and 02:00): 132 of 132 byte for byte.
 - The rule reaches none of the twenty-two (its truth reads every committed file), and none of them moves.
+
+
+## Package 90, her heave-to said by her way in every wind (the lead's nudge 202, 2026-12-11)
+The lead ruled on `f85ca580`'s hole just under the line: "Hove to" is said by her way, for her rig, in every wind. Unreefed as under her canvas, she is said hove to when her way through the water is under the figure her canvas already uses (`way_off_kn`, 1.5 kn), not when her way stops falling. `LYING_TO_CANVAS_KN` (11 kn) is kept, and every other ship's "Hove to" is said when it is said today. Every figure is JUDGEMENT. P-5 is whole, and nothing under `freesail/physics/` is touched.
+
+### The rule as built (`freesail/evolutions/scripts.py`, `HeaveToScript`)
+- **Her rig** is the canvas rule's reach, read as the heave-to begins: a whole lateen set forward of the yards she lays to the mast (`lateens_forward_of`), whatever the wind (`by_way`). Today that is her two files and the lead's probe; no committed file.
+- **Said by her way:** for her rig, under her canvas or not, she is said hove to when her way through the water, ahead and to leeward together (`dyn.speed`, as her canvas already read it), is under `way_off_kn` (with her head between her bounds and her swing quiet, as before), never because her way has stopped falling. Unreefed it was read ahead alone (`dyn.u`).
+- **Luffed for her way, as the watch keeps her:** once her way is no longer falling under the heave-to's tending, she is luffed for the way she carries, a point for each knot over `lie_kn`, as the watch keeps her lying to (`tend_lying_to`, `nearer`; `luffing`). Before, the heave-to's own tending never luffed her for her way (it is bringing her to), and the watch's keeping did that work only after she was said hove to.
+
+### Why the luff: the speed rule alone made the hole wider
+Built first as the speed rule alone, she was said hove to later, and further out:
+- Unreefed with no luff, just under the line she settles at 1.52 to 1.74 kn under the heave-to's tending and never comes under 1.5 kn. So she was said hove to at the heave-to's limit, `way_off_timeout_s` (600 s), on her tack, at 1.52 to 1.74 kn: the trader from 10 kn by day and from 9.5 kn by night, the polacre of war from 9 kn by day (all hands; the runs stopped there, the cause found).
+- Truth 12's own reading from the order, five minutes on, fell out of the band there, over 1.6 kn: 1.66 and 1.73 kn on the trader in 10.5 kn and 10.9 kn by day, and 1.60 to 1.74 kn from 10 kn by night. On `f85ca580` it held at 1.03 to 1.48 kn, because the watch took her at the line and luffed her.
+- **The cause:** the heave-to's tending holds her head off for the way she carries as she is brought to (`nearer=False`), so that her way does not carry her head through the wind. The watch's keeping luffs her a point for each knot. Said by her way, she never came to the watch's hands.
+- **Luffed from her yards' swing on** (tried in scratch and not taken): said at 0.99 to 1.24 kn, but she lay 74° to 75° off the wind, out of the band, her way gone before her head was settled.
+- **Luffed once her way is no longer falling** (taken): the moment the old rule said her hove to and handed her to the watch. She comes under 1.5 kn within a minute, as she did in the watch's hands before, and is said hove to then.
+
+### Measured as built (seed 7, truth 7-722's road: her head 292.5° at 5 kn, plain sail braced sharp up on the starboard tack; `heave to` alone)
+Both files, 8 kn to 35 kn, all hands called or her watch alone, by day (10:00) and by night (23:00): 104 runs. Each cell is when "Hove to" is said from the order, her way through the water then, and her head off the wind:
+
+| Wind | Trader, all hands, day | Trader, watch, night | War, all hands, day | War, watch, night |
+|---|---|---|---|---|
+| 8 kn | 147 s, 1.40 kn, 54.7° | 164 s, 1.44 kn, 56.2° | 150 s, 1.43 kn, 56.3° | 147 s, 1.42 kn, 56.0° |
+| 9 kn | 174 s, 1.44 kn, 54.7° | 312 s, 1.37 kn, 50.9° | 197 s, 1.35 kn, 51.0° | 185 s, 1.39 kn, 53.1° |
+| 9.5 kn | 193 s, 1.38 kn, 52.0° | 334 s, 1.34 kn, 49.8° | 205 s, 1.34 kn, 50.4° | 205 s, 1.33 kn, 50.4° |
+| 10 kn | 202 s, 1.36 kn, 50.9° | 303 s, 1.34 kn, 49.2° | 212 s, 1.33 kn, 50.1° | 211 s, 1.33 kn, 50.1° |
+| 10.5 kn | 210 s, 1.34 kn, 50.0° | 328 s, 1.32 kn, 49.0° | 217 s, 1.32 kn, 50.1° | 216 s, 1.32 kn, 50.1° |
+| 10.9 kn | 214 s, 1.34 kn, 49.8° | 399 s, 1.32 kn, 49.0° | 220 s, 1.32 kn, 50.2° | 220 s, 1.32 kn, 50.2° |
+| 11 kn, her canvas | 737 s, 1.40 kn, 53.4° | 1082 s, 1.39 kn, 53.5° | 584 s, 1.39 kn, 54.0° | 584 s, 1.39 kn, 53.9° |
+| 12 kn | 758 s, 1.40 kn, 53.6° | 1119 s, 1.40 kn, 53.7° | 602 s, 1.39 kn, 54.2° | 602 s, 1.39 kn, 54.2° |
+| 15 kn | 821 s, 1.40 kn, 54.1° | 1221 s, 1.40 kn, 54.3° | 653 s, 1.39 kn, 54.6° | 653 s, 1.40 kn, 54.7° |
+| 20 kn | 917 s, 1.41 kn, 54.5° | 1545 s, 1.41 kn, 54.8° | 737 s, 1.41 kn, 54.9° | 738 s, 1.41 kn, 55.2° |
+| 25 kn | 1018 s, 1.43 kn, 54.8° | 1820 s, 1.43 kn, 55.0° | 828 s, 1.44 kn, 55.0° | 830 s, 1.44 kn, 55.3° |
+| 30 kn | 1161 s, 1.48 kn, 54.9° | 2130 s, 1.48 kn, 55.1° | 966 s, 1.42 kn, 55.0° | 981 s, 1.41 kn, 55.0° |
+| 35 kn | 1218 s, 1.40 kn, 54.6° | 2233 s, 1.47 kn, 55.6° | 1293 s, 1.83 kn, 56.5°, out | 1295 s, 1.57 kn, 55.8° |
+
+- **Unreefed, across the line, the hole is closed.** From 8 kn to 10.9 kn, on both files, every call and both times, she is said hove to at 1.32 to 1.44 kn, 48.9° to 56.5° off, 140 s to 399 s from the order. Over the 900 s after the line she stays inside the band: at most 1.50 kn, 48.5° to 62.9° off.
+- **Old beside new, under the line** (all hands, by day; when the line is said and her way then):
+
+| Wind | Trader, `f85ca580` | Trader, now | War, `f85ca580` | War, now |
+|---|---|---|---|---|
+| 8 kn | 144 s, 1.41 kn | 147 s, 1.40 kn | 146 s, 1.44 kn | 150 s, 1.43 kn |
+| 9 kn | 167 s, 1.47 kn | 174 s, 1.44 kn | 164 s, 1.59 kn | 197 s, 1.35 kn |
+| 9.5 kn | 170 s, 1.52 kn | 193 s, 1.38 kn | 164 s, 1.66 kn | 205 s, 1.34 kn |
+| 10 kn | 170 s, 1.58 kn | 202 s, 1.36 kn | 164 s, 1.73 kn | 212 s, 1.33 kn |
+| 10.5 kn | 167 s, 1.66 kn | 210 s, 1.34 kn | 163 s, 1.80 kn | 217 s, 1.32 kn |
+| 10.9 kn | 166 s, 1.71 kn | 214 s, 1.34 kn | 162 s, 1.86 kn | 220 s, 1.32 kn |
+
+  The line comes 3 s to 58 s later than before, at the place she came under the band in the watch's hands then. In 8 kn, where her way ahead was under 1.5 kn before it stopped falling, it moves by 3 and 4 s: her way is read now as under her canvas, through the water, ahead and to leeward together (`dyn.speed`), where unreefed it was read ahead alone (`dyn.u`). Her own truth's times in 8 kn (`f85ca580`'s report: 144 s on the trader, 146 s on the polacre of war) are 147 s and 150 s now.
+- **With her watch alone by night,** on `f85ca580` the trader was said hove to at 1.55 to 1.82 kn in 9 kn to 10.9 kn, and the polacre of war at 1.52 to 1.85 kn; now 1.32 to 1.37 kn and 1.32 to 1.39 kn.
+- **Truth 12's own reading, five minutes from the order,** is inside the band at every wind under the line but one, the same before and after: the trader with her watch alone by night in 10.9 kn reads 1.93 kn at 300 s on both. She is still being brought to then; she is said hove to at 399 s (343 s before), at 1.32 kn (1.82 kn before). At 9.5 kn and 10.5 kn in the same case it read 1.61 and 1.68 kn before, out, and reads 1.58 and 1.56 kn now.
+- **Under her canvas, 11 kn to 30 kn,** 39 of the 40 lines are said where they were on `f85ca580`, to the second, at 1.39 to 1.48 kn. Under her canvas her way is mostly under 1.5 kn before it stops falling, so the luff does not come into it. The one that moves is the polacre of war with her watch alone by night in 30 kn: 981 s at 1.41 kn, where it was 1,003 s at 1.47 kn. Her way stopped falling just over 1.5 kn, and the luff brought it under 22 s sooner. In all 40 she lies inside the band over the 900 s after (at most 1.31 kn).
+- **35 kn:** under her canvas her way stops falling before it is under 1.5 kn, so the luff comes into it, and all eight lines move.
+  - **The trader is inside, and said hove to sooner.** All hands: by day at 1,218 s and 1.40 kn (1,220 s and 1.44 kn before), by night at 1,262 s and 1.39 kn (1,276 s and 1.45 kn). With her watch alone: by day at 2,095 s and 1.45 kn (2,311 s and 1.50 kn), by night at 2,233 s and 1.47 kn (2,511 s and 1.53 kn).
+  - **The polacre of war** is said hove to at the heave-to's limit, at the same second as before. All hands: 1,293 s by day and 1,317 s by night, at 1.83 and 1.84 kn, out, where it was 1.93 kn on `f85ca580`; recorded, and accepted by the lead as the gale's business. With her watch alone: 1,294 s and 1,295 s, at 1.57 kn by day and by night, where it was 1.66 kn. She is inside now, at most 1.57 kn over the 900 s after, where she was out.
+
+### Every other ship
+Today's twenty-two, seed 7, on this tree beside the trunk's (`n182/proof`'s old side, `b37b133a`, whose `freesail/`, `data/` and `tests/` are the trunk's of today). Every reply and log line compared whole, with every snapshot's and graph's digest, file against file:
+- **Anchoring** (`anchor182.py`): 88 of 88 records byte for byte.
+- **The heave-to sequence** (`bfb170.py`: settled, `heave to`, `fill away`, `lie a-try`, `fill away`, `wear ship`; 8, 15 and 25 kn, noon and 02:00): 132 of 132 byte for byte.
+- **Clearing for action** (`clear170.py`): 132 of 132 byte for byte.
+
+The rule reaches none of them: no committed file has a whole lateen set forward of the yards she lays to the mast (the canvas rule's guard, `every_hull`).
+
+### Pins
+No pin moves. On this tree, `--slow`:
+- the fifteen files that build the lead's probe or heave her to (`test_lateen_whole`, `test_lying_to_canvas`, `test_lying_to`, `test_evolutions`, `test_probes_90`, `test_tartane` and nine more): 2,880 passed, as on `f85ca580`;
+- the truths of the heave-to, the lie, filling away and the polacre in `tests/test_known_truths.py`: 19 passed and 1 xfailed, the suite's own, as on `f85ca580`.
+
+Her builder's truth 7-722 is on her branch and reads her lines: the times in 8 kn above move by 3 and 4 s. The fast tier, the slow tier and `every_hull` whole, and every pinned long day, are run on this commit and given in the engine's report (the lead's nudge 209).

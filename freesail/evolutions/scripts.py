@@ -5043,7 +5043,9 @@ class HeaveToScript(Script):
     (`LYING_TO_CANVAS_KN`): the reefs it wants are given at the order (`orders.verbs`) and the
     heave-to waits behind them (`_awaited`); as she is laid to her lying-to staysails are set flat
     and her forward lateen's sheet held at a kept driver's trim (`_lying_to_canvas`), and the line
-    names the canvas she lies under. Reefed beforehand, she is laid to under it at once."""
+    names the canvas she lies under. Reefed beforehand, she is laid to under it at once. In every
+    wind, under her canvas or unreefed, she is said hove to by her way through the water
+    (`by_way`; the lead's nudge 202)."""
 
     # class defaults for the fields package 37f added, so that a heave-to caught mid-way
     # in a checkpoint from an earlier build loads and goes on
@@ -5056,6 +5058,8 @@ class HeaveToScript(Script):
     slowing = 1.0
     coming: dict | None = None  # her coming to the beam first (`_come_to`), while it lasts
     canvas = False  # laid to under her lying-to canvas (the lead's nudge 188), read as she begins
+    by_way = False  # said hove to by her way, her rig in every wind (the lead's nudge 202)
+    luffing = False  # her rig's way no longer falling: luffed for it as the watch does (202)
 
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
         super().__init__(ship, params, timing)
@@ -5200,6 +5204,8 @@ class HeaveToScript(Script):
         decided = self.params.get(LYING_CANVAS)
         if lying_to_canvas_wanted(self.ship, self.yards) if decided is None else bool(decided):
             self.canvas = True  # else the class default: a heave-to without it pickles as before
+        if lateens_forward_of(self.ship, self.yards):
+            self.by_way = True  # her rig, whatever the wind (the lead's nudge 202)
         if self.params.get(LAID_TO_AGAIN):
             # lying to under more than her lying-to canvas, she is laid to again under it: the
             # record she lay by is laid aside, and written anew when she lies to
@@ -5470,8 +5476,9 @@ class HeaveToScript(Script):
         swung = self.swing.advance(dt, factor)
         # the helm and the sheets tended from the first: eased as she comes up, so that
         # her way does not carry her head through the wind (the hands at the braces and
-        # the sheets are the evolution's own)
-        self.off = tend_lying_to(self.ship, self.info, dt, wind, self.timing, nearer=False)
+        # the sheets are the evolution's own); and her rig, once her way is no longer falling,
+        # luffed a point for each knot she carries, as the watch keeps her (`luffing`)
+        self.off = tend_lying_to(self.ship, self.info, dt, wind, self.timing, nearer=self.luffing)
         if not swung:
             return
         self.phase = "take_way_off"
@@ -5492,13 +5499,25 @@ class HeaveToScript(Script):
         settled = (
             abs(self.slowing) <= self.timing_value("way_steady_kn_s", 0.004) and ahead_kn < most_kn
         )
+        if self.by_way and settled:
+            # her rig said hove to by her way (below): her way no longer falling under the
+            # heave-to's tending, which does not luff her for the way she carries as she is
+            # brought to, she is luffed for it from here as the watch keeps her lying to
+            # (`keep_lying_to`). The lead's nudge 202: said by her way with no luff, she lay at
+            # 1.6 to 1.7 kn in 10 to 10.9 kn, unreefed, and was said hove to at the heave-to's
+            # limit out of truth 12's band; luffed, she comes under `way_off_kn` within a minute,
+            # 49 to 57 degrees off, as she did in the watch's hands once said hove to before.
+            self.luffing = True
         lateen = all_lateen(self.ship)
         # an all-lateen hull lies to with her way under `way_off_kn` alone
         # (`LATEEN_ABAFT_POINTS`'s note); a ship under her lying-to canvas with her way through
         # the water under it, her drift with it (the lead's nudge 188, item 4: said when her way
         # was no longer falling, she was said hove to at 1.61 to 1.88 knots in 25 to 35 kn, above
-        # truth 12's band, and lay inside it at a knot and less within five minutes)
-        if self.canvas:
+        # truth 12's band, and lay inside it at a knot and less within five minutes); and her rig
+        # so in every wind, unreefed under the canvas's line as well (the lead's nudge 202: said
+        # when her way was no longer falling, she was said hove to at 1.62 to 1.87 knots in 9.5 to
+        # 10.9 kn, just under `LYING_TO_CANVAS_KN`)
+        if self.canvas or self.by_way:
             way_off = units.ms_to_knots(dyn.speed) < off_kn
         else:
             way_off = way < off_kn if lateen else way < off_kn or settled
