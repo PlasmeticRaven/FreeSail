@@ -26,7 +26,7 @@ are mended here in one pass:
 - each step's pictures named, state by state and eye by eye (section 3).
 
 The owner approved it at 78b3f520, with one note (Part F V-g46), and the lead's nudges 205 to 208
-and 212 followed. They are mended here too:
+and 212 to 222 followed. They are mended here too:
 - **the hull's two lights,** both kept through the steps, each by a switch, the pilot's the
   default; the owner chooses at the end (V-g46, nudge 205; step 3 and section 11);
 - **the keys:** what is drawn is a visual setting in the harbour, what a player changes while
@@ -39,7 +39,10 @@ and 212 followed. They are mended here too:
   `docs/design/pictures/package135-pilot/` (section 3, "Each step's pictures");
 - **the land's heights** (nudge 212): the chart session builds them as a layer of their own
   (package 147), and step 7 serves them through its new reader; step 14 is to say what keys
-  it wants of the chart.
+  it wants of the chart;
+- **nudge 222:** what the view wants of the reader where no layer is built (section 2, "Where
+  no layer is built"), and where the page draws the chart's attribution (fault 98, section
+  10). Nudge 215's list from 1b's readers is placed in step 2.
 
 It is a document only, and nothing here is built. Section 9 is the list to check it against the
 pilot's client, file by file.
@@ -90,7 +93,7 @@ pilot's client, file by file.
 | Step | What | The presentation's | The engine's part | State |
 |---|---|---|---|---|
 | 1 | The renderer made whole | P1 | none | merged: the trunk at 53260950 (nudge 210) |
-| 1b | The sail held by her masts; the key g | P6's core | none | at the gate: 5d5794fa, the trunk merged into 54731515 (nudge 210) |
+| 1b | The sail held by her masts; the key g | P6's core | none | merged: the trunk's code at ba673477, by 930d6148 (nudge 222) |
 | 2 | The seats' step: each seat's picture and chart from its own ship; fault 93 and the payload test by value | nudge 170 | the server's painter; the log held to the readings' rule | planned: `Plan-Package135-Seats.md` at 5edfa2c, fault 93 at its head (47afba91) |
 | 3 | The frame and the light: the pilot's eye and its sea filling the panel, the sun's light, her lanterns | P12's and P2's pilot parts | her lights served; the true sun served; her colours by the hour | |
 | 3b | The harbour's visual settings: each part drawn, on or off, kept with the player's settings | the owner's V-g47; nudge 208 | none: the settings are the player's file; a route of the view table alone, under the payload test | |
@@ -249,9 +252,11 @@ package 147 as a layer of their own, `data/charts/heights/<level>/`. They are he
 decimetres above the chart's datum, for land above the highest tide only, with nothing clipped.
 They are not in the depth tiles: land raised there moved the depths near a shore, because the
 chart's reader is bilinear across the shore. So every depth tile stays byte for byte.
-- **The reader:** step 7 serves from `Chart.land_height_at` and the heights beside
-  `Chart.land_window`, both new in package 147's step 1 (Cartagena alone, one hash, at the
-  lead's gate).
+- **The reader:** step 7 serves from `Chart.land_height_at` and `Chart.land_heights_window`,
+  both new in package 147's step 1 (Cartagena alone), on the trunk at cb4737fa (nudge 222).
+  Step 7 reads them from the trunk after the chart session's next hash, which masks the
+  window by the chart's water, builds the seen-from-the-water test and takes out today's
+  works.
 - **The pilot's piece,** `client/coast-cartagena.json`, is then a test's comparison and not the
   game's source.
 - **The ground between the tides** is drawn from the depth tiles and the tide, as the game
@@ -261,6 +266,34 @@ chart's reader is bilinear across the shore. So every depth tile stays byte for 
   owner's word of 10 December).
 - **The method** is `docs/design/Method-Coastline-Heights.md`, whose newer copy, with V-g38's
   section, is on `pkg-90`.
+
+**Where no layer is built (nudge 222).** Outside a piece with a layer, `land_height_at` falls
+back to the depth tiles' smooth fill, so the land steps by up to 77 m in 30 m at a piece's
+edge (Roldán's flank, at the west edge of Cartagena's box), and such edges stand until the
+whole coast has its layer. What the view wants of the reader there is "land here, no height
+built": an answer apart from both a height and water. The form is the chart session's to
+propose, for example NaN in `land_heights_window` with `land_window`'s mask beside it.
+- **Not the fill.** It is the depth tiles' surface, not the land's height. Drawn as relief, it
+  shows the player hills and headlands that are not the land's, which navigation by the land
+  reads (V-g26). Each would change its shape when its layer comes, and a piece's edge would
+  stand as a wall.
+- **Not nothing.** Land the game holds would be open sea in the picture, and a ship standing
+  in would see no shore until she touched it. The view draws what is there (the owner's word
+  of 10 December, in the carried list's section 7).
+- **A stand-in, which the view draws.** The chart's land, which `land_window` knows
+  everywhere, is raised a little above the highest tide as a low, even shore. Each feature's
+  height that the lookout sights by (a cape, a hill, an island, in the features file) is
+  raised as a plain rounded rise at its place. The game's sightings read those heights, not
+  the fill, so the land the lookout reports in sight is land the view shows ("the visual
+  conditions matching what is already simulated verbally"). The stand-in is flat-shaded, a
+  shade hazier than built land, so that it reads as land without its relief.
+- **At a built piece's edge** the stand-in rises to meet the built heights and falls back
+  over a short band outside the piece, a judged few hundred metres, so that no wall stands.
+  The built heights are never changed. Each stand-in cell gives way to its layer when that
+  is built, and nothing else moves.
+- **Served as the rest of the coast:** an unnamed surface in metres from her, each stand-in
+  cell marked as one so that the page shades it, and no feature's name, only its height in
+  the surface. The lead rules, with the chart session's proposal beside this.
 
 Matching the land to the chart is navigation by the land. It is the player's to do (the rule's
 point 2; V-g26).
@@ -306,9 +339,9 @@ largest hash larger at the place of the most risk, so the plan does not propose 
 seats' step, stays a gate of its own before A: the payload test by value that every later hash
 extends is built there.
 
-Hash C's step 7 reads the chart's heights through package 147's new reader (nudge 212). So C is
-named to the lead only once package 147's step 1 is on the trunk; its step 6 can be built
-before that.
+Hash C's step 7 reads the chart's heights through package 147's new reader (nudge 212), whose
+step 1 is on the trunk (nudge 222). Step 7 reads from the trunk after the chart session's
+next hash, so C is named to the lead only after that hash; its step 6 can be built before.
 
 ## 3. Each step
 
@@ -338,7 +371,7 @@ before that.
     owner's V-g46 and the lead's nudge 205, both are kept from step 3, the pilot's the default,
     and the owner chooses at the end.
 
-### Step 1b: the sail held, and the key g (at the gate, 5d5794fa)
+### Step 1b: the sail held, and the key g (merged, the trunk's code at ba673477)
 
 - **Carries** the pilot's `opts.aback`, always on: `sparStops`, `segmentHit`, `edgeDistance`,
   `rim` and the pilot's `ABACK_*` constants, with step 1's `sparRadii`; and `pressed`, whose body
@@ -371,6 +404,23 @@ before that.
   not by a key's name. Each later step's served fields join that test.
 - **And nudge 193's item 9:** two assertions on the plain page (the canvas hidden, g dead) in
   `tests/test_pictures.py`'s served game, in the fast tier. This step moves that file anyway.
+- **And nudge 215's list, from 1b's two readers,** each mended or answered in this hash:
+  - the report's table of the press corrected from a measure over every file: the press
+    holds any sail whose cloth would pass through a spar, not only sails aback, and nine
+    sails differ from the pilot's press by more than a micrometre;
+  - the 5 mm bound broken where the test does not look (the razee's and the 64's
+    `mizzen.royal`, 11 mm; the schooners' `main.gaff_topsail` forced aback, 17 mm): mended, or
+    said why it stands, and those sails brought under the test;
+  - each sail's stick named from the skeleton, not its id's prefix, and a sail with no stick
+    found failing the test;
+  - the held test widened to every ship file, so that it and the depth checker still bite
+    together;
+  - `pressedBy` returning one shape;
+  - `tools/pilot_count.py` brought into the hash;
+  - the three small findings of the page (a pressed lateen's stepped shading, a broken
+    hairline of mast along a square sail's crease, one point of the frigate's main topsail
+    leech with no word) go with step 3's small findings;
+  - a lateen is never marked aback by the game's own orders: the test's pose is the pose.
 
 ### Each step's pictures
 
@@ -683,8 +733,10 @@ is cheapest.
   in `draw`. From `client/app.js`: `coastOf` and `&coast=` (the key c not carried, nudge 206).
   The scene's eye (step 6) serves the coast in the fixed view.
 - **Reads the chart's heights (nudge 212):** what is served is read through package 147's
-  `Chart.land_height_at` and the heights beside `Chart.land_window` (section 2, "The coast").
-  So the step is built once package 147's step 1 is on the trunk.
+  `Chart.land_height_at` and `Chart.land_heights_window` (section 2, "The coast"). The step
+  is built from the trunk after the chart session's next hash (nudge 222).
+  - **Where no layer is built,** the stand-in (section 2, "Where no layer is built"), as
+    the lead rules.
   - **The pilot's piece off Cartagena** (`client/coast-cartagena.json`) is not carried as the
     game's source. It goes beside the step's test as its comparison.
   - **The ground between the tides** is drawn from the depth tiles and the tide, as the game
@@ -702,9 +754,12 @@ is cheapest.
   says so. If step 5 brings the pilot's stroke back, the coast's comes back with it.
 - **The source's licence:** its notice in the chart's manifest and the about text are package
   147's, in its step 1 (its brief's ruling 1, after the lead's ruling 7). The pilot's licence
-  file goes beside the comparison it covers.
+  file goes beside the comparison it covers. The page draws the chart's attribution before
+  this step (fault 98, section 10), and the view's caption band carries the heights' notice
+  whenever the coast is drawn.
 - **Its tests:** the coast at its true place from her; the served heights against the pilot's
-  piece; the payload test: no latitude or longitude, no step in degrees, and no named point of
+  piece; a stand-in where the chart has land and no layer, and none where it has water; the
+  payload test: no latitude or longitude, no step in degrees, and no named point of
   the land with its offset from her.
 - **Its pictures:** the two pairs named for step 7 above.
 
@@ -1241,6 +1296,13 @@ and 8, read them:
   list.
 - **The summary's sunrise and sunset,** worked at her true place (section 2, "The sun"): found
   while sizing step 3, not package 135's. The lead's to weigh.
+- **Fault 98, the chart's attribution (nudge 222), proposed:** in the chart's own panel, a small
+  line at its foot, as a printed chart carries its sources in its margin. It is drawn from the
+  words `/api/chart` already sends and `client/map.js` already stores, and is always shown
+  with the chart. Step 7 adds the heights' notice under the view's caption band whenever the
+  coast is drawn, and the harbour's about text may repeat it with step 3b. It is a small hash
+  of today's page with one reader on it, best alone and before step 2, which is the engine's
+  and the payload test's; it can ride with step 2 if the lead would sooner spend one run.
 - **1b's open items, placed:**
   - the mizen sheet led to its held clew (step 5);
   - the figures' pass read at the picture's samples (step 3);
