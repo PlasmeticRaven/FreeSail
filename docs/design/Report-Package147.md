@@ -858,8 +858,18 @@ After the mends, the four tests pass, and so do the 35 heights tests. `ruff` is 
 rebuilt in the tree; a rebuild to `--out` is byte for byte the same. Every depth tile is
 unchanged (2,547 of 2,547).
 
-The tiers whole on this hash (fast, slow, then the pace tests alone and last) follow in a
-documents-only commit, as in step 1.
+The trunk was merged once on the lead's word of 16:08 (1099ea8c, as ed201d4d), and the
+ruling of 16:16 was built after it (cf2c7662; the report's correction c81e8e0c). Each tier
+was run whole, in its own run, on c81e8e0c:
+
+| Run | Result | Time |
+|---|---|---|
+| `ruff check .`, `ruff format --check .` | clean (457 files) | |
+| the name sweep over the changed files | clean | |
+| the fast tier whole (the audit's sampled grid in it) | 10,632 passed, 1 xfailed | 1:03:33 |
+| the slow tier whole (`--slow -m "slow and not pace"`, the audit's full sweep in it) | 809 passed, 9 xfailed | 1:39:09 |
+| the pace tests alone and last (`--slow -m pace`) | 16 passed | 0:06:01 |
+| every depth tile's SHA-256, before and after | 2,547 of 2,547 byte for byte | |
 
 ### The lead's ruling of 16:16: where no layer is built
 
