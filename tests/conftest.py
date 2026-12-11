@@ -855,6 +855,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_brought_up",
         "test_anchor_words.py::test_fault_81_the_boat_veered_before_she_comes_to_waits_till_she"
         "_has_brought_up",
+        # fault 94 (the lead's nudges 196 and 221): the line by her rig, the cutter and the
+        # privateer schooner in today's harness in 24 to 35 kn (4.3 to 6.4 s each on four loaded
+        # cores), 2026-12-11
+        "test_anchor_words.py::test_fault_94_a_fore_and_after_is_told_set_plain_sail_to_a_gale_and"
+        "_it_serves",
         # package 90, the tartane (the lead's nudge 104, item 2): truth 7-695, her watch by night,
         # its road now the game's own orders, which sail her 1,200 s before the night's heave-to
         # (17.7 and 17.9 s alone, 12.5 s on four loaded cores; 7.7 to 8.0 s on the old road),

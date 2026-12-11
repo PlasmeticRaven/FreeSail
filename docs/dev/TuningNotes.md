@@ -45162,3 +45162,48 @@ Measured with seed 7, close-hauled on the starboard tack, 67.5 degrees off, unde
 ### Pins moved, old beside new
 - `tests/test_agents.py`, chapter 3's size, in `test_the_contents_says_what_each_topic_costs_measured_from_the_text_served` and `test_a_chapter_lists_its_sections_with_sizes_and_serves_one_by_a_word_or_its_number`: "about 11,480 tokens" → "about 11,640 tokens" (11,475 → 11,645 at four characters a token). The cause is the one paragraph this branch adds to `docs/primer/03-making-and-shortening-sail.md`, the rule above in the primer's words; measured on the trunk (`b37b133a`) and on this branch. The first test's docstring keeps the size's history, and the new figure is added to it with its reason.
 - How it was missed: the commit before this one (`75b60472`) said no pin was known to move, and the push check's fast tier found this one (three of its six jobs, one failure each). The test of the lugger's `box her off` refusal (`test_lateen_whole.py`) reads it as before. The fast tier whole, the slow tier whole and `every_hull`, and every pinned long day are given in the engine's report before the branch is named (the lead's nudge 209).
+
+## Package 90, fault 94: the line of no way by her rig (the lead's nudges 196 and 221, 2026-12-11)
+The fault, as the lead's first reader of the anchor words found it (nudge 196): above the 22 knots at which `set plain sail` is no longer named, the cutter in 24 and 25 kn was told nothing and lay with a knot and a half of sternway for twenty-five minutes, where that order served her (8.4 kn). "The 22-knot line is right for a square-rigged ship and takes an order from a fore-and-after it serves: the rule by rig." It is built on the xebec's words with the trunk merged (`39be160c`), since fault 80's no-way order came to the trunk with the anchor words.
+
+### The rule (`scripts.no_way_out`)
+- A fore-and-after short of plain sail is told `set plain sail` in a mean true wind not over a gale, `NO_WAY_FORE_AND_AFT_KN`, 34 kn; over it, no order. A fore-and-after is a hull with fewer than two masts with yards (`_masts_with_yards`, the schooner's-mast rule of package 75) and no whole lateen. Of the committed files: the cutter, the hermaphrodite brig, the lugger, the privateer schooner, the smack and the topsail schooner.
+- The figure is the game's own gale, the hand's doubt's `world.orders.HAND_GALE_KN` (force 8: "no master makes plain sail in it"), so that the line never names an order the game itself doubts. A truth holds the two figures equal.
+- Every other hull keeps the strong breeze's line (`NO_WAY_PLAIN_SAIL_KN`, 22 kn) as fault 80 left it: a square-rigged ship, as the lead ruled; and a hull with a whole lateen, the tartanes and the polacre (her square main is her one mast with yards), which were not measured past 22 kn here.
+- An all-lateen hull with her plain sail all set is told `trim sails` as before; the cast's words as before.
+
+### Measured: today's harness (`tests/test_anchor_words.py` `_settled`), old beside new
+Seed 7, the wind from the north, steady; her head 292.5 under plain sail settled 900 s; `heave to` 900 s, `fill away` 600, `lie a-try` 900, `fill away`. At the first line of no way, a checkpoint, and each order tried from it, read 600 and 1,500 s on (way, degrees off, seconds aback in the last 300). By day (hour 12) and by night (hour 2), alike wherever both were run: 24 kn was run by day alone, and 34 kn by night on the cutter and the privateer schooner alone.
+
+| Hull | Wind (kn) | The line said | Old: order named | New: order named | `set plain sail`: way, off, aback | `trim sails` / `wear ship` | `box her off` |
+|---|---|---|---|---|---|---|---|
+| cutter | 23, 24, 25 | braced full, a knot of sternway, the wind 36° on the starboard bow | none | `set plain sail` | 8.2 to 8.5 kn, 67.5°, none | sternway kept | 5.6 to 6.0 kn, full |
+| cutter | 30, 34 | the same, two knots of sternway | none | `set plain sail` | 8.5 to 8.6 kn, 67.5°, none | sternway kept | 6.9 kn at 30; at 34 aback, 1.75 kn astern at 1,500 s |
+| cutter | 35 | the same | none | none (over the gale) | 8.4 kn, 67.5°, none | sternway kept | aback, 1.76 kn astern at 1,500 s |
+| privateer and topsail schooners (alike) | 23, 25, 30 | a knot of sternway, 35° to 36° on the bow | none | `set plain sail` | 8.6 to 8.95 kn, 67.5°, none | sternway kept | 23 and 25: off 38° to 167° or aback in some; 30: 6.9 kn |
+| the schooners | 34 | the same | none | `set plain sail` | 8.5 to 8.6 kn, 67.5°, none | (not tried) | 7.7 kn |
+| the schooners | 35 | the same | none | none (over the gale) | 8.5 to 8.6 kn, 67.5°, none | sternway kept | 7.8 kn |
+| hermaphrodite brig | 23, 25, 30 | two knots of sternway, 38° on the bow | none | `set plain sail` | 9.5 to 10.9 kn, 67.5°, none | sternway kept | by day in 23, 25 and 30, a knot at most, 35° to 37° off; by night 3.8 to 6.9 kn |
+| hermaphrodite brig | 34 | the same, 39° | none | `set plain sail` | 10.8 kn, 67.5°, none | (not tried) | 7.5 kn |
+| hermaphrodite brig | 35 | the same | none | none (over the gale) | 10.8 kn, 67.5°, none | sternway kept | 7.7 kn |
+
+The smack and the lugger in 23 to 35 kn say no line: each keeps way enough. The brig and the seventy-four are square-rigged and their line is as it was: the brig says no line in 23 to 35 kn; the seventy-four says none in 23 and 25 kn, and in 30 and 35 kn the line names no order (there `set plain sail` gave her 9.5 to 9.8 kn and `box her off` 2.8 to 3.0, and `trim sails` served her in some states and not others). The lead's ruling keeps a square-rigged ship's line at 22 kn, and it is kept.
+
+### Why a gale, and not the storm line: her heel under plain sail
+By day under plain sail full and by (the harness at hour 12, 600 and 1,500 s on), with the physics' beam ends at 40 degrees of heel (`physics.hull.BEAM_ENDS_HEEL`, where the log cries "on her beam ends"):
+
+| Wind (kn) | Cutter | Schooners | Hermaphrodite brig |
+|---|---|---|---|
+| 25 | 18.2° at 8.5 kn | 23.5° at 8.85 kn | 15.3° at 10.0 kn |
+| 34 | 30.6° at 8.5 kn | 37.2° at 8.6 kn | 26.0° at 10.8 kn |
+| 35 | 32.0° at 8.4 kn | 38.7° at 8.6 kn | 26.3° at 10.8 kn |
+| 38 | 36.2° at 8.3 kn | 43.2° at 8.4 kn | 29.9° at 10.8 kn |
+| 40 | 39.0° at 8.3 kn | 45.3° at 8.3 kn | 31.7° at 10.6 kn |
+| 45 | 45.9° at 8.3 kn | 52.1° at 8.0 kn | 37.9° at 10.5 kn |
+
+Plain sail gives each of them way in every one of these winds, and none is aback. Past a gale it would put the schooners past their beam ends (43 degrees in 38 kn), and the storm line (`orders.storm.STORM_CANVAS_KN`, 40 kn) would name it where the cutter heels 39 and the schooners 45. At the gale the schooners heel 37.2.
+
+### Pins moved, old beside new
+- `tests/test_anchor_words.py`, `test_fault_80_the_no_way_order_is_read_from_her_rig_her_plain_sail_and_the_wind`: before, every committed file with plain sail furled was told `set plain sail` in 15 kn and none in 25. Now the six fore-and-afters are told `set plain sail` in 15, 25 and 34 kn and none in 35; every other file `set plain sail` in 15 kn and none in 25, 34 and 35, as before. The winds 34 and 35 are added. With her plain sail set by hand, all are as before (`trim sails` on an all-lateen hull, none on another) in all four winds. The six are named in the test (`FORE_AND_AFTERS`), and the test checks that the six are found among the committed files.
+- The new truth is `test_fault_94_a_fore_and_after_is_told_set_plain_sail_to_a_gale_and_it_serves`. It tries the cutter in 24, 34 and 35 kn and the privateer schooner in 34, in the harness by day. The line names `set plain sail` to the gale and serves: full and by 600 s on at 8 kn and more, nothing aback. Over the gale, no order is named. It is slow (4.3 to 6.4 s each on four loaded cores) and in `SLOW_TESTS`.
+- Every pinned long day, the slow tier whole and `every_hull` are read on this commit before it is named, each long day listed moved or the same (the engine's report).

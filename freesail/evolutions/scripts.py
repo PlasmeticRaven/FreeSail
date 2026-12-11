@@ -8585,6 +8585,22 @@ def tend_lateen_cast(ship: Ship, runner: Any, dt: float = 1.0) -> None:
 #   lay 26 to 30 degrees off with sternway (the lead's reader), and the frigate on the station
 #   gale day (seed 4, 42 kn) made two and a half knots of sternway; `trim sails`, `wear ship` and
 #   `box her off` each left one or more of them without way;
+# - a fore-and-after (fewer than two masts with yards, `_masts_with_yards`, and no whole lateen),
+#   short of plain sail: `set plain sail` to a gale (`NO_WAY_FORE_AND_AFT_KN`), and none over it
+#   (fault 94, the lead's nudges 196 and 221: the 22-knot line is right for a square-rigged ship
+#   and took the order from a fore-and-after it serves: the cutter in 24 and 25 kn was told
+#   nothing and lay with a knot and a half of sternway, where `set plain sail` had her full and by
+#   at 8.4 kn). Measured in the harness by day and by night, the wind 23, 25, 30 and 35 kn, and
+#   by day 38, 40 and 45: it had the cutter, both schooners and the hermaphrodite brig full and
+#   by in every one, 67.5 degrees off at 8.0 to 10.9 knots and nothing aback 600 and 1,500 s on,
+#   where `trim sails` and `wear ship` never served the cutter and `box her off` failed her in 35
+#   kn and failed the schooners and the hermaphrodite in some of 23 and 25; the smack and the
+#   lugger lay so in none. The gale is the figure because over it the line would name an order
+#   the game itself doubts (no master makes plain sail in a gale), and because her heel under it
+#   there nears her beam ends: in 35 kn the cutter heeled 32 degrees, the schooners 38.7 and the
+#   hermaphrodite 26; in 38 kn the schooners 43 and in 40 kn the cutter 39, the beam ends being
+#   40 (`physics.hull.BEAM_ENDS_HEEL`). A hull with a whole lateen keeps the strong breeze's line
+#   (not measured past it; the polacre's square main is her one mast with yards);
 # - any other ship, none (no committed hull lay so in the harness with her plain sail all set).
 NO_WAY_SET_PLAIN_SAIL = "'Set plain sail' gives her way"
 NO_WAY_TRIM = "'Trim sails' fills her and gives her way"
@@ -8593,6 +8609,9 @@ NO_WAY_CASTING = "her watch is casting her head"
 # Beaufort's strong breeze, as `navigation.LATEEN_TACK_KN`: a ship by the wind has her topgallants
 # in, and plain sail is more than she carries (JUDGEMENT on the figure; the mean true wind).
 NO_WAY_PLAIN_SAIL_KN = 22.0
+# A fore-and-after's line (fault 94): the gale of the hand's doubt (`world.orders.HAND_GALE_KN`,
+# force 8: "no master makes plain sail in it"), the order named in a wind not over it.
+NO_WAY_FORE_AND_AFT_KN = 34.0
 
 
 def no_way_out(ship: Ship, cast_coming: bool = False) -> str | None:
@@ -8600,7 +8619,8 @@ def no_way_out(ship: Ship, cast_coming: bool = False) -> str | None:
     `NO_WAY_SET_PLAIN_SAIL`), or None where no order is known to: her watch's cast, in hand or
     to come where her watch still watches her for a luff (`cast_coming`), said and no order named;
     an all-lateen hull's `trim sails` (`all_lateen`); `set plain sail` where her plain sail is not
-    all set and the mean true wind is under `NO_WAY_PLAIN_SAIL_KN`."""
+    all set and the mean true wind is under `NO_WAY_PLAIN_SAIL_KN`, or on a fore-and-after with no
+    whole lateen is not over `NO_WAY_FORE_AND_AFT_KN` (fault 94: the line by her rig)."""
     from freesail.orders.navigation import mean_true_wind_kn  # no cycle at load
 
     if LATEEN_CAST in ship.extra:
@@ -8618,7 +8638,11 @@ def no_way_out(ship: Ship, cast_coming: bool = False) -> str | None:
     ]
     if unset:
         kn = mean_true_wind_kn(ship)
-        return NO_WAY_SET_PLAIN_SAIL if kn is not None and kn < NO_WAY_PLAIN_SAIL_KN else None
+        if kn is None:
+            return None
+        if len(_masts_with_yards(ship)) < 2 and not has_whole_lateen(ship):
+            return NO_WAY_SET_PLAIN_SAIL if kn <= NO_WAY_FORE_AND_AFT_KN else None
+        return NO_WAY_SET_PLAIN_SAIL if kn < NO_WAY_PLAIN_SAIL_KN else None
     if all_lateen(ship):
         return NO_WAY_TRIM
     return None

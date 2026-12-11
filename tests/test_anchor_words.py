@@ -34,6 +34,7 @@ from freesail.evolutions.trim import keeps_its_side
 from freesail.ship.loader import load_ship
 from freesail.ship.parts import SailState
 from freesail.world.boats import TOWED_TOO_FAST_WORDS, errands_boat
+from freesail.world.orders import HAND_GALE_KN
 
 TARTANES = ("data/ships/tartane.yaml", "data/ships/coastguard-tartane.yaml")
 # by `as_posix()`, as the suite's other every-hull tests name a file: compared with
@@ -250,39 +251,68 @@ def test_fault_79_elsewhere_a_failed_heave_to_names_the_wear_that_fills_her(path
 # ---------------------------------------------------------------------------
 
 
+# Today's fore-and-afters with plain sail (fewer than two masts with yards, and no whole lateen),
+# whose line of no way names `set plain sail` to a gale (fault 94); every other committed file
+# with plain sail keeps the strong breeze's line
+FORE_AND_AFTERS = tuple(
+    f"data/ships/{name}.yaml"
+    for name in (
+        "cutter",
+        "hermaphrodite-brig",
+        "lugger",
+        "privateer-schooner",
+        "smack",
+        "topsail-schooner",
+    )
+)
+
+
 def test_fault_80_the_no_way_order_is_read_from_her_rig_her_plain_sail_and_the_wind(monkeypatch):
     """The order named is the one known to serve, and none where none is (the lead's nudges 185
     and 186). Her plain sail not all set, in less than a strong breeze: `set plain sail`; in a
-    strong breeze and more, none. All set: `trim sails` on an all-lateen hull, none on another.
-    Her watch's cast to come, or in hand: said, and no order. Read on every committed file as it
-    loads (plain sail furled) and with its plain sail set by hand, in 15 and 25 kn of mean true
-    wind. Before (edfa2b41) the wind was not read: `set plain sail` in any, and all set `box her
-    off` where she had head yards to brace abox, `wear ship` on another; and an all-lateen hull
-    was told `trim sails` while her watch was still to cast her head."""
+    strong breeze and more, none; on a fore-and-after, `set plain sail` to a gale and none over
+    it (fault 94, the line by her rig: the lead's nudges 196 and 221). All set: `trim sails` on an
+    all-lateen hull, none on another. Her watch's cast to come, or in hand: said, and no order.
+    Read on every committed file as it loads (plain sail furled) and with its plain sail set by
+    hand, in 15, 25, 34 and 35 kn of mean true wind. Before (edfa2b41) the wind was not read: `set
+    plain sail` in any, and all set `box her off` where she had head yards to brace abox, `wear
+    ship` on another; and an all-lateen hull was told `trim sails` while her watch was still to
+    cast her head. Before fault 94's mend (586d9033) the six fore-and-afters were told none in 25
+    and 34 kn, as a square-rigged ship is."""
     from freesail.orders import navigation
 
     def in_wind(knots: float) -> None:
         monkeypatch.setattr(navigation, "mean_true_wind_kn", lambda ship: knots)
 
+    found = []
     for path in COMMITTED:
         ship = load_ship(path)
         if not ship.groups.get("plain sail"):
             continue
-        for knots, want in ((15.0, scripts.NO_WAY_SET_PLAIN_SAIL), (25.0, None)):
+        if path in FORE_AND_AFTERS:
+            found.append(path)
+        for knots in (15.0, 25.0, 34.0, 35.0):
             in_wind(knots)
+            if path in FORE_AND_AFTERS:
+                named = knots <= scripts.NO_WAY_FORE_AND_AFT_KN  # 15, 25 and 34
+            else:
+                named = knots < scripts.NO_WAY_PLAIN_SAIL_KN  # 15 alone
+            want = scripts.NO_WAY_SET_PLAIN_SAIL if named else None
             assert scripts.no_way_out(ship) == want, (path, knots)
         for sid in ship.groups["plain sail"]:
             sail = ship.sails[sid]
             if sail.state is not SailState.UNBENT and not sail.wrecked:
                 sail.state = SailState.SET
-        for knots in (15.0, 25.0):
+        for knots in (15.0, 25.0, 34.0, 35.0):
             in_wind(knots)
             want = scripts.NO_WAY_TRIM if scripts.all_lateen(ship) else None
             assert scripts.no_way_out(ship) == want, (path, knots)
             assert scripts.no_way_out(ship, cast_coming=True) == scripts.NO_WAY_CAST_COMING
         ship.extra[scripts.LATEEN_CAST] = {}
         assert scripts.no_way_out(ship) == scripts.NO_WAY_CASTING, path
+    assert tuple(found) == FORE_AND_AFTERS
     assert scripts.NO_WAY_PLAIN_SAIL_KN == 22.0  # Beaufort's strong breeze (JUDGEMENT)
+    assert scripts.NO_WAY_FORE_AND_AFT_KN == HAND_GALE_KN == 34.0  # the hand's gale, force 8
 
 
 def test_fault_80_on_her_road_braced_full_with_no_way_she_is_told_to_trim_sails():
@@ -401,6 +431,41 @@ def test_fault_80_on_todays_ships_the_order_named_serves_and_in_a_strong_breeze_
         assert units.ms_to_knots(world.ship.dyn.u) >= (2.0 if knots < 10.0 else 5.0)
     else:
         assert said.endswith(" on the starboard bow.")
+
+
+@pytest.mark.parametrize(
+    "path,knots",
+    [
+        ("data/ships/cutter.yaml", 24.0),
+        ("data/ships/cutter.yaml", 34.0),
+        ("data/ships/privateer-schooner.yaml", 34.0),
+        ("data/ships/cutter.yaml", 35.0),
+    ],
+)
+def test_fault_94_a_fore_and_after_is_told_set_plain_sail_to_a_gale_and_it_serves(path, knots):
+    """Fault 94 (the lead's nudges 196 and 221): the line by her rig. The cutter and the privateer
+    schooner by day in the harness (`_settled`; `heave to` 900 s, `fill away` 600, `lie a-try`
+    900, `fill away`), braced full ten minutes with sternway: in 24 kn and to the gale (34 kn) the
+    line names `set plain sail`, which has her full and by 600 s on at eight knots and more; over
+    the gale (35 kn) it names none, as the hand doubts plain sail there. Before (586d9033) the
+    cutter in 24 kn was told nothing and lay with a knot and a half of sternway, as a square-rigged
+    ship is over `scripts.NO_WAY_PLAIN_SAIL_KN`."""
+    world = _settled(path, knots, 12)
+    said = _first_no_way(
+        world, (("heave to", 900), ("fill away", 600), ("lie a-try", 900), ("fill away", 900))
+    )
+    assert said is not None and said.startswith("Braced full ten minutes, she has gathered no")
+    if knots > scripts.NO_WAY_FORE_AND_AFT_KN:
+        assert said.endswith(" on the starboard bow.")
+        return
+    assert said.endswith(f" bow. {scripts.NO_WAY_SET_PLAIN_SAIL}.")
+    assert world.ship.dyn.u < 0.0
+    assert world.submit("set plain sail").kind == "order.accepted"
+    world.run(600)
+    assert world.ship.dyn.tack == "starboard"
+    assert 60.0 <= _off_deg(world, 0.0) <= 75.0
+    assert units.ms_to_knots(world.ship.dyn.u) >= 8.0
+    assert not any(sl.is_set and sl.backed for sl in world.ship.sails.values())
 
 
 def test_fault_80_on_todays_64_after_lying_a_try_she_is_told_to_set_plain_sail():
