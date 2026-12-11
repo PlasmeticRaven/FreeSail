@@ -282,6 +282,54 @@ The keys page and the plan carry nudge 208's rulings on `pkg-135-plan` (section 
 follows step 1's at the end of this file, so that it meets no other step's report at the file's
 head (section 3).
 
+## The hash after the page's reader (nudge 219)
+
+The lead's nudge 219: the page's reader passes the hash with findings, and asks three things in
+one commit on `pkg-135-keys`, named again.
+
+- **The hash:** the commit that adds this section, on `pkg-135-keys`, one commit on 695a5bcb (the
+  report on 65f3d4ab, below). It holds the code, its test and this report together.
+- **1. The note's Escape, made true.** The note's button puts the focus in the note's words
+  (`#mark-note-text`), and the page's `keydown` leaves a key typed in a field to the field, so
+  Escape there did nothing, though the button's title says "(Escape puts it down)". Mended at that
+  cause in `client/app.js`: Escape typed in the chart's own fields, the note's words and the
+  ring's miles (`#mark-ring-nm`), puts the chart's tool down, as it does outside the boxes. The
+  ring's field is in the same case when the player types miles in it, so it is mended with the
+  note's. The words typed in the field stay; the list of marks stays open.
+  - **Its test:** `test_escape_in_the_charts_own_field_puts_its_tool_down`, for the note (its
+    button, then the letters r, l, o, n and m typed as the note's words) and for the ring (the
+    list opened, the ring picked, 2 miles typed in its field). Escape puts the tool down, and the
+    field keeps its words.
+  - **With the mend undone,** both cases fail, and the other five tests pass.
+- **2. Each test from its own start.** The browser and the game's server are still started once
+  for the module, but each test now opens the page anew (a fixture of its own), and the fixture
+  holds the start: no tool in hand, nothing laid, the list shut, the view at her lee side and the
+  order box empty. The Escape tests pick their tool by its button from there.
+  - **With `MAP_KEYS` put back** (its line and its branch in the `keydown`, as the trunk had
+    them), the two cases of the letters' test fail, and the other five pass: the brackets', the
+    two of Escape outside the boxes, and the two of Escape in the fields.
+- **3. The sentence on g** in section 3 is set right: on this hash g is 1b's, bound only on a
+  page opened with `?view=webgl`.
+- **`git diff --stat 695a5bcb`** of the code:
+
+  ```
+  client/app.js           |  9 +++++++
+  tests/test_page_keys.py | 71 ++++++++++++++++++++++++++++++++++++++-----------
+  2 files changed, 64 insertions(+), 16 deletions(-)
+  ```
+
+  `node --check client/app.js` passes; `ruff` passes on the test file.
+- **Run on it** (`python -m pytest -n 4 --slow`): the page's tests run on 65f3d4ab, with
+  `tests/test_view_payload.py`. 172 passed, none failed or skipped, in 5 minutes 12 seconds:
+  `tests/test_page_keys.py` (7), `test_browser_probe.py` (13), `test_harbour.py` (52),
+  `test_server.py` (61), `test_ship_gl.py` (22), `test_ship_gl_depth.py` (7), `test_pictures.py`
+  (2), `test_view_payload.py` (6), truth 7-448 and the director's browser test. 1b's test of g
+  on the plain page and under the switch is among them, and passes.
+- **Their time:** the seven keys tests took 6.7 s together on one worker, the first 1.77 s and
+  each other 0.64 to 0.93 s, a page opened for each. Alone in a fresh process, the first test's
+  setup took 9.76 s, the process's first world among it.
+- **No harbour or browser test of the base failed** on the tree with my files.
+
 ## The one hash, with step 1b merged in (nudge 217)
 
 The lead's nudge 217 found that fc78ef12 does not merge on step 1b, and asked for 1b merged into
@@ -411,6 +459,8 @@ nudge 208 calls it "the accident the owner names".
     head, and the backslash's half of the brackets' test.
 
   The panel head's words, "[ and ] turn the view; \ returns to leeward", are unchanged.
+- **Escape in the chart's own fields** (nudge 219): typed in the note's words or the ring's
+  miles, it puts the chart's tool down, as the buttons' titles say.
 - **The boxes' own keys are untouched:** the order box's Tab, Escape, Enter and arrows, and the
   harbour door's Enter.
 
@@ -430,6 +480,10 @@ pictures' test finds it. The tests skip cleanly where Playwright or the browser 
   - `\` brings back the first view, caption and all.
 - **`test_escape_outside_the_order_box_puts_the_charts_tool_down`,** for the line and the ring:
   the tool is taken by its button, and Escape, with the focus on the button, puts it down.
+- **`test_escape_in_the_charts_own_field_puts_its_tool_down`** (nudge 219), for the note and the
+  ring: Escape typed in the field puts the tool down, and the field keeps its words.
+
+Each test opens the page anew, from the start its fixture holds (nudge 219).
 
 **Against the trunk's page:** the trunk's `client/` with this test file, each test in a process of
 its own, at 77ad9770 and again at 35387758 (step 1 joined). The same at both:
@@ -439,7 +493,8 @@ its own, at 77ad9770 and again at 35387758 (step 1 joined). The same at both:
   `{'marksHidden': False} != {'marksHidden': True}`.
 - **The brackets' and Escape's tests pass** on the trunk and on the hash. They pin what is kept.
 
-**Their time.** The page is built once for the module (a module fixture).
+**Their time.** On fc78ef12 the page was built once for the module; since nudge 219 the server
+and the browser are, and each test opens the page anew (the time on the hash is above).
 - **Alone in a fresh process,** its setup took 6.08 s. In a run timed part by part, the
   process's first world took 3.77 s (a later world in the same process takes about 0.4 s), the
   server 0.35 s, the browser 0.67 s and the page 1.44 s.
@@ -467,10 +522,10 @@ its own, at 77ad9770 and again at 35387758 (step 1 joined). The same at both:
   on 1b's 54731515 with this hash's diff applied and the hunk so mended, in a scratch tree with
   nothing committed: `node --check` passes, and the five tests here and 1b's two tests that press g
   pass.
-- **On the trunk today, g is bound on every page** (step 1's). 1b keeps it to a page opened with
-  `?view=webgl` (nudge 191 (d)). So this hash's rule holds whole once 1b has joined, whatever the
-  order. Until then the page keeps one letter outside the order box, g, which this hash's tests do
-  not press. 1b's tests hold it dead on the plain page.
+- **g on this hash is 1b's** (nudge 217's merge): bound only on a page opened with
+  `?view=webgl` (nudge 191 (d)), and dead on the plain page, as 1b's test holds. The trunk binds
+  it on every page (step 1's) until 1b joins it. So on this hash no letter typed outside the
+  order box does anything on the plain page.
 - **This file, `docs/design/Report-Package135.md`:** 1b's report goes at the file's head, before
   step 1's. This one goes at its end, after step 1's, so the two meet nothing in this file,
   whichever joins first.

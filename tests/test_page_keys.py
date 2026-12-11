@@ -11,7 +11,9 @@ are its buttons.
 
 The game's own server is started on a local port and its page opened in the Chromium that
 Playwright finds (the pre-installed browser; no download is ever made here), the clock held.
-Skipped cleanly where Playwright or its browser is missing, as the pictures' test is.
+Each test opens the page anew, so that each starts from the page as it opens and fails for its
+own fault (the lead's nudge 219). Skipped cleanly where Playwright or its browser is missing, as
+the pictures' test is.
 """
 
 from __future__ import annotations
@@ -37,6 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 POINT = math.pi / 16  # a point of the compass, the brackets' step (client/units.js)
 LETTERS = ("r", "l", "o", "n", "m")
 TOOLS = ("#btn-map-rose", "#btn-map-line", "#btn-map-ring", "#btn-map-note", "#btn-map-marks")
+FIELDS = {"note": "#mark-note-text", "ring": "#mark-ring-nm"}  # the chart's own fields
 
 
 def _free_port() -> int:
@@ -58,9 +61,9 @@ def _chromium_path() -> str | None:
 
 
 @pytest.fixture(scope="module")
-def page(tmp_path_factory):
-    """The frigate off Falmouth served on a free port with the clock held, and its page open in
-    Chromium, connected, with the chart fetched and the ship drawn."""
+def site(tmp_path_factory):
+    """The frigate off Falmouth served on a free port with the clock held, and Chromium open:
+    the browser and the page's address."""
     import uvicorn
 
     sf = load_scenario(str(ROOT / "data/scenarios/lesson-falmouth.yaml"))
@@ -93,21 +96,35 @@ def page(tmp_path_factory):
             pw.stop()
             pytest.skip(f"no browser for Playwright here: {e}")
         try:
-            pg = browser.new_page(viewport={"width": 1280, "height": 900})
-            with pg.expect_response(lambda r: r.url.endswith("/api/chart"), timeout=30_000):
-                pg.goto(f"http://127.0.0.1:{port}/")
-            pg.wait_for_function(
-                "document.getElementById('status').textContent === 'connected'"
-                " && FreeSailApp.state.snapshot"
-                " && document.querySelector('#ship-view .caption')"
-            )
-            yield pg
+            yield browser, f"http://127.0.0.1:{port}/"
         finally:
             browser.close()
             pw.stop()
     finally:
         server.should_exit = True
         thread.join(timeout=10)
+
+
+@pytest.fixture
+def page(site):
+    """A page of the test's own, as it opens: connected, with the chart fetched and the ship
+    drawn, no tool of the chart's in hand and the list of marks shut."""
+    browser, url = site
+    pg = browser.new_page(viewport={"width": 1280, "height": 900})
+    try:
+        with pg.expect_response(lambda r: r.url.endswith("/api/chart"), timeout=30_000):
+            pg.goto(url)
+        pg.wait_for_function(
+            "document.getElementById('status').textContent === 'connected'"
+            " && FreeSailApp.state.snapshot"
+            " && document.querySelector('#ship-view .caption')"
+        )
+        start = _seen(pg)
+        assert start["active"] == [] and not start["laying"] and start["marksHidden"]
+        assert start["facing"] is None and start["order"] == ""
+        yield pg
+    finally:
+        pg.close()
 
 
 def _seen(page: Any) -> dict[str, Any]:
@@ -139,7 +156,6 @@ def _away_from_the_boxes(page: Any, where: str) -> None:
 @pytest.mark.parametrize("where", ["the chart", "nothing"])
 def test_the_charts_letters_typed_outside_the_order_box_change_nothing(page, where):
     before = _seen(page)
-    assert before["active"] == [] and not before["laying"] and before["marksHidden"]
     _away_from_the_boxes(page, where)
     for key in LETTERS:
         page.keyboard.press(key)
@@ -153,7 +169,6 @@ def test_the_charts_letters_typed_outside_the_order_box_change_nothing(page, whe
     assert {k: v for k, v in seen.items() if k != "order"} == {
         k: v for k, v in before.items() if k != "order"
     }
-    page.fill("#command", "")
 
 
 def _turned(a: float, b: float) -> float:
@@ -187,8 +202,32 @@ def test_the_brackets_turn_the_ships_view_a_point_at_a_time_and_the_backslash_br
 @pytest.mark.parametrize("tool", ["line", "ring"])
 def test_escape_outside_the_order_box_puts_the_charts_tool_down(page, tool):
     before = _seen(page)
-    page.click(f"#btn-map-{tool}")
+    page.click(f"#btn-map-{tool}")  # the tool picked by its button, on a page of its own
     taken = _seen(page)
     assert taken["active"] == [f"#btn-map-{tool}"] and taken["laying"]
     page.keyboard.press("Escape")  # the focus on the tool's button, off the order box
     assert _seen(page) == before
+
+
+@pytest.mark.parametrize("tool", ["note", "ring"])
+def test_escape_in_the_charts_own_field_puts_its_tool_down(page, tool):
+    """The note's button puts the focus in the note's words, so its Escape is typed in a field,
+    which the page's keydown leaves to the field; the ring's miles are typed in the list's field
+    in the same way. Escape there puts the tool down, as the buttons' titles say, and leaves
+    the words typed in the field as they are."""
+    field = FIELDS[tool]
+    if tool == "note":
+        page.click("#btn-map-note")  # the words first, then the place
+        assert page.evaluate("document.activeElement.id") == field[1:]
+        page.keyboard.type("rlonm")  # the chart's old letters, here the note's words
+    else:
+        page.click("#btn-map-marks")  # the list, which holds the ring's field
+        page.click("#btn-map-ring")
+        page.focus(field)
+        page.keyboard.type("2")
+    taken = _seen(page)
+    assert taken["active"] == [f"#btn-map-{tool}", "#btn-map-marks"] and taken["laying"]
+    page.keyboard.press("Escape")
+    put = _seen(page)
+    assert put["active"] == ["#btn-map-marks"] and not put["laying"]
+    assert page.input_value(field) == ("rlonm" if tool == "note" else "2")

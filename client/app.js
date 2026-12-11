@@ -993,6 +993,15 @@
       seaMap.ringNm = isFinite(nm) && nm > 0 ? nm : null;
       seaMap.redraw();
     });
+    // Escape in the chart's own fields puts its tool down, as it does outside the boxes. The
+    // page's keydown leaves a key typed in a field to the field, and the note's button puts
+    // the focus in the note's words (package 135's keys hash, the lead's nudge 219).
+    ["mark-note-text", "mark-ring-nm"].forEach(function (id) {
+      $(id).addEventListener("keydown", function (ev) {
+        if (ev.key !== "Escape" || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (seaMap.cancel()) ev.preventDefault();
+      });
+    });
     $("btn-marks-clear").addEventListener("click", function () {
       if (seaMap.marks.length && root.confirm("Rub out every line, ring and note?")) {
         fetch("/api/marks", { method: "DELETE" });
