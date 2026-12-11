@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 19:41 UTC (THE SUN IS DRAWN TRULY, by the owner's word V-g40: nudge 168's point 4 withdrawn; nudge 165's rule rewritten: what is withheld is a STATED place, what is seen is served in her frame; step 1 your (A), the reckoning's sun a named stand-in; step 2 serves the true sun, moon and stars to a tenth of a degree). Nudge number: 169.
+Latest note: 2026-12-11, 03:42 UTC (ONE MORE THING THE PILOT HAD, from the owner, for the plan: the view fills the whole of the space it is given, sea and sky to its edges; name the step that brings it; no reply needed). Nudge number: 194.

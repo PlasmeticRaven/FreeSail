@@ -53,6 +53,7 @@ from freesail.evolutions import registry
 from freesail.evolutions.runner import Instance
 from freesail.evolutions.scripts import SCRIPTS, _tackle
 from freesail.ship.parts import Line, Sail, SailState, Spar
+from freesail.world import boats as B
 
 HER = "data/ships/bilander.yaml"
 SAVES = Path(__file__).resolve().parent / "fixtures" / "saves"
@@ -602,6 +603,7 @@ SHIP_WORK_WORDS = {
     "fid_topmasts": ("fid topmasts", "fidding topmasts"),
     "fill_away": ("fill away", "filling away"),
     "fother_sail": ("fother a sail over the leak", "fothering a sail over the leak"),  # file
+    "hoist_in_boat": ("hoist in the boat", "hoisting in the boat"),  # file
     "furl_all": ("furl all sail", "furling all sail"),  # file
     "get_under_way": ("get under way", "getting under way"),
     "grapple": ("grapple", "grappling"),
@@ -647,12 +649,14 @@ SHIP_WORK_WORDS = {
     "tack": ("tack ship", "tacking ship"),  # file
     "take_lunar": ("take a lunar", "taking a lunar"),  # file
     "unmoor": ("unmoor", "unmooring"),
+    "veer_boat_astern": ("veer the boat astern", "veering the boat astern"),  # file
     "veer_cable": ("veer the cable", "veering the cable"),  # file
     "wear": ("wear ship", "wearing ship"),  # file
     "wear_short_round": ("wear short round", "wearing short round"),
     "weigh_anchor": ("weigh anchor", "weighing anchor"),
 }
-SHIP_WORK_FILES = 25  # those marked "file" (24 before package 136's answer_private_signal)
+SHIP_WORK_FILES = 27  # those marked "file" (24 before package 90's boat added her two works and
+# package 136 its reply to the private signal)
 # A part's work whose verb is no name of it (the whole-change review of 80e703c7, sailing-5, and
 # the last list's 9): the words before the part's name in both forms, on the part named; the
 # clearing of a wreck by its own words (the review of 0dcdb8cf, F4: with none of its own it was
@@ -1090,6 +1094,26 @@ STANDS = {
         "not wanted.",
         "reeves tackles that are not wanted",
     ),
+    # package 90, the boat's two works (the owner's B-1 to B-7): the boat stove on the booms by a
+    # shot while her veering astern lies held, and stove as she tows and cut adrift while her
+    # hoisting in lies held; each stands as it began (`_BoatPlaceScript.standing`)
+    ("veer_boat_astern", "the boat stove"): (
+        "brig",
+        None,
+        _nothing,
+        lambda w: w.ship.extra.setdefault("boats_stove", []).append(B.errands_boat(w.ship).id),
+        "Could not veer the long-boat astern: the long-boat is stove by a shot; she would fill.",
+        "hoists out and tows a boat stove",
+    ),
+    ("hoist_in_boat", "the boat lost"): (
+        "brig",
+        None,
+        lambda w, s: B.put_in_tow(w.ship),
+        lambda w: B.lose_boat(w, w.own, "stove", "stove by a shot as she towed astern"),
+        "Could not hoist the long-boat in: the long-boat is lost: stove on the 12th; a new one is "
+        "the yard's.",
+        "hoists in a boat lost",
+    ),
 }
 # The scripts a post can hold whose beginning nothing in the world makes false while they lie held:
 # their `Script.standing` is the base's None, and why.
@@ -1158,7 +1182,9 @@ def test_every_script_a_post_can_hold_states_what_must_still_be_true_or_why_noth
     holds it), and the sweep's own five (the signal, its hoist hauled down by the locker, and the
     four trims, their sail and sheet said as preconditions, read as they begin alone). Package 116
     adds the relieving tackles to those that state it (the wheel repaired while they lie held;
-    before, named with a reason) and the wheel's repair to those named with a reason."""
+    before, named with a reason) and the wheel's repair to those named with a reason. Package 90's
+    boat adds her two works to those that state it (`veer the boat astern`, `hoist in the boat`:
+    the boat stove or lost while they lie held)."""
     from freesail.evolutions.scripts import Script
 
     can = _scripts_a_post_can_hold()
@@ -1244,6 +1270,8 @@ def _effect(world, eid: str, sid: str | None):
         return [(h.key, h.breaks_out) for h in _locker(world).made]
     if eid == "relieving_tackles":
         return sorted(k for k in ship.extra if k.startswith("helm_"))
+    if eid in ("veer_boat_astern", "hoist_in_boat"):
+        return B.errands_boat(ship).towed  # her place: in tow or on the booms
     sail = ship.sails[sid]
     return [(ln.id, ln.state, round(ln.hauled, 4)) for ln in ship.sheets_of(sail)]
 

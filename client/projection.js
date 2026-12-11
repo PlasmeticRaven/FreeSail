@@ -531,6 +531,17 @@
     var beamM = hull.beam_m || 8;
     var yardBefore = YARD_BEFORE_MAST_OF_BEAM * beamM;
     var lugLee = LUG_LEE_OF_MAST_OF_BEAM * beamM;
+    /** Package 90 (the owner's notes T-v4 and T-v4b of 2026-12-05: on the good hand the great
+     *  lateen "pinch[es] towards the mast at the center", where the mizen "appears correctly on
+     *  both tacks", and the bouffette stays "filled on the incorrect tack, rather than pressing
+     *  against the mast"). Whether a whole lateen is on the good hand (`lateenCut`): its yard to
+     *  leeward of its mast (`ss`, +1 starboard), its cloth there too (`sw`), and not held aback. A
+     *  lug's and a settee's cut is swung as before on either hand (`lugCut`): their clews lie
+     *  abaft their slings and go out with their sheets. */
+    function clearOfMast(ss, sw, backed) {
+      var lee = tack === "starboard" ? -1 : 1;
+      return !backed && ss === lee && sw === lee;
+    }
     /** A sail set flying and stowed (package 57): sent down on deck with its yard. */
     function sentDownFlying(spec) {
       // the game says `sent_down` for a flying sail stowed (the owner's finding of 2026-10-18:
@@ -547,6 +558,17 @@
         return sailDyn(s).state !== "unbent";
       });
       return bent[0] || on[0] || null;
+    }
+    /** Whether a yard is crossed only for flying sails (package 57: sent up with its sail and
+     *  struck with it): the tartane's tréou's, the royals'. A sail over such a yard was cut for
+     *  her plain sail, with no yard below it (`squareCut`, T-v5). */
+    function crossedForFlying(yardId) {
+      var list = (sailsBySpar[yardId] || []).filter(function (s) {
+        return (s.roles || {}).yard === yardId;
+      });
+      return list.length > 0 && list.every(function (s) {
+        return !!s.flying;
+      });
     }
     /** Whether a yard is on deck with its flying sail sent down (package 57). */
     function yardOnDeck(yardId) {
@@ -667,8 +689,33 @@
      *  halyard and stands up the mast's raked line abaft the mast, its car passed round there (the
      *  lead's ruling: Willaumez, MUDER), slung where it was and raised only as far as keeps its car
      *  above the deck. `inPlane`: in the fore-and-aft plane, unswung, slung on the middle line (the
-     *  fixed frame's rig). Returns {pts, sling, car, penne, peaked, along, normal, cloth,
-     *  pivotMast, reach, heights}, or null for any other sail. */
+     *  fixed frame's rig). Package 90 (T-v4b): its cloth hangs from its yard, its luff, and its
+     *  clew is where its sheet holds it. Swung whole about its slings, a clew under them stayed
+     *  on the swing's axis: the tartane's great lateen's, on deck at the foot of her upright main
+     *  (her file, Forfait p. 121), never went out with its sheet, and the cloth converged on the
+     *  mast's foot on either hand; the mizen's and the bouffette's, 0.85 and 1.20 m forward of
+     *  their slings, went to windward as the peak went to leeward (0.45 and 0.64 m at 0.56 rad).
+     *  On the good hand (`clearOfMast`) the cut swings whole about its mast's raked line through
+     *  its slings, as a course cut at the mast does (`mastCut`), where it swung about the slings'
+     *  upright, so that a raked mast passed through the cloth wherever that lay forward of the
+     *  upright below the slings (the mizen's outline, athwart the mast at its own place, 0.25 m to
+     *  windward of its line at 0.56 rad; the engine's probe's 5.2 degrees, the mast 0.83 m to the
+     *  lee of the cloth's plane at the deck at 1.3); about an upright mast the two swings are one.
+     *  While its cloth stands on its sheet (not brailed up in its gear, loosed or furled, when it
+     *  hangs from its yard as cut, on its swing) its clew stands out to leeward with its sheet on
+     *  the good hand, the cloth hinged on its yard: off its slings' fore-and-aft plane by its
+     *  distance below the head's line times the sine of the sheet's angle (`belowHead`), where the
+     *  swing leaves it short of that, its height and its place fore and aft as cut; its tack stays
+     *  at the car. On the bad hand, not aback, it is pressed on its mast, where its yard lies to
+     *  windward: a clew forward of its mast at its own height is held on the mast there, on the
+     *  face its yard is on (the bouffette's). One at or abaft it stands where the swing about the
+     *  slings' upright puts it, as before: the great lateen's, under its slings at its upright
+     *  main, lies on the mast; the mizen's, filed 1 mm abaft its raked mast's line at its height,
+     *  0.85 m forward of its slings, lies 0.45 m to windward of the mast's face at 0.56 rad, the
+     *  cloth standing off the raked mast below the slings, as the owner saw it ("The mizzen
+     *  appears correctly on both tacks"). Aback, as before.
+     *  Returns {pts, sling, car, penne, peaked, along, normal, cloth, pivotMast, reach, heights},
+     *  or null for any other sail. */
     function lateenCut(spec, mastAt, inPlane) {
       if (!wholeLateen(spec)) return null;
       var yard = sparSpecs[(spec.roles || {}).yard];
@@ -691,15 +738,28 @@
       var ss = inPlane ? 0 : lugSideSign(spec);
       var leeSign = tack === "starboard" ? -1 : 1;
       var sw = dyn.backed ? -leeSign : leeSign; // the side the cloth lies on
+      var clear = !inPlane && clearOfMast(ss, sw, dyn.backed); // the good hand (T-v4b)
+      var pressed = !inPlane && !dyn.backed && ss === -leeSign; // the bad hand
       var ca = Math.cos(a), sa = Math.sin(a);
+      var aft = ux <= 0 ? 1 : -1; // the head's line toward its after end
+      /** How far a point of the cut lies below its head's line, square to it (0 above it). */
+      function belowHead(q) {
+        return Math.max(0, aft * ((q[1] - throat[1]) * ux - (q[0] - throat[0]) * uz));
+      }
+      // up the mast's raked line from its slings
+      var axis = M && M.xAt ? norm(v(M.xAt(deck + sz + 1) - mx, 0, 1)) : [0, 0, 1];
+      var turn = -sw * a, ct = Math.cos(turn), st = Math.sin(turn);
       function place(q) {
         var dx = q[0] - sx;
-        return v(mx + dx * ca, ss * lugLee - sw * dx * sa, deck + q[1]);
+        if (!clear) return v(mx + dx * ca, ss * lugLee - sw * dx * sa, deck + q[1]);
+        // the good hand: about its mast's raked line through its slings (Rodrigues, as `mastCut`)
+        var r = v(dx, 0, q[1] - sz);
+        var p = add(add(mul(r, ct), mul(cross(axis, r), st)), mul(axis, dot(axis, r) * (1 - ct)));
+        return v(mx + p[0], ss * lugLee + p[1], deck + sz + p[2]);
       }
       var carQ = [sx - (ux * L) / 3, sz - (uz * L) / 3];
       var penneQ = [sx + (ux * 2 * L) / 3, sz + (uz * 2 * L) / 3];
       // peaked: up the mast's raked line, a mast's half-diameter abaft it on the middle line
-      var axis = M && M.xAt ? norm(v(M.xAt(deck + sz + 1) - mx, 0, 1)) : [0, 0, 1];
       var base = v(mx - lugLee, 0, deck + sz);
       var under = deck + ON_DECK_M - (base[2] - (axis[2] * L) / 3);
       if (under > 0) base = add(base, mul(axis, under / axis[2]));
@@ -707,10 +767,37 @@
         return add(base, mul(axis, d));
       }
       var pts = c.map(place);
-      var reach = 0;
+      // its sheet holds its clew while its cloth stands on it: brailed up in its gear, loosed or
+      // furled, the cloth hangs from its yard as cut, on its swing
+      var sheeted = !inPlane && !GATHERED[dyn.state] && !FURLED_ISH[dyn.state];
+      if (clear && sheeted) {
+        // its clew out to leeward with its sheet, as far as the cloth hinged on its yard holds it
+        // off its slings' plane, where the swing leaves it short of that
+        var held = belowHead(c[3]) * sa, off = sw * (pts[3][1] - ss * lugLee);
+        if (held > off) pts[3][1] += sw * (held - off);
+      }
+      var clewX = M && M.xAt ? M.xAt(deck + c[3][1]) : null;
+      if (pressed && sheeted && clewX !== null && c[3][0] > clewX) pts[3] = v(clewX, ss * lugLee, deck + c[3][1]);
+      // its reach about its slings and the heights it reaches, swung any way on either hand: on
+      // the good hand each point about its mast's raked line, which carries it up or down as far
+      // as it lies off that line times the rake's sine; on the bad hand a clew may lie on its mast
+      var reach = clewX === null ? 0 : Math.abs(clewX - mx);
+      var heights = [deck + carQ[1], deck + penneQ[1], deck + c[0][1], deck + c[3][1]];
+      var rake = Math.sqrt(Math.max(0, 1 - axis[2] * axis[2]));
       [carQ, penneQ].concat(c).forEach(function (q) {
-        reach = Math.max(reach, Math.abs(q[0] - sx));
+        var r = v(q[0] - sx, 0, q[1] - sz);
+        var par = dot(axis, r), off = len(sub(r, mul(axis, par)));
+        reach = Math.max(reach, Math.abs(q[0] - sx), Math.abs(par) * rake + off);
+        if (rake > 1e-9) heights.push(deck + sz + par * axis[2] - off * rake, deck + sz + par * axis[2] + off * rake);
       });
+      // and its clew held out by its sheet on the good hand, as far as it goes at any sheet: swung
+      // about the raked line, its hold square to the cloth's fore-and-aft plane (by the degree)
+      var rc = v(c[3][0] - sx, 0, c[3][1] - sz), bh = belowHead(c[3]);
+      for (var deg = 0; deg <= 90; deg++) {
+        var cg = Math.cos((deg * Math.PI) / 180), sg = Math.sin((deg * Math.PI) / 180);
+        var pc = add(add(mul(rc, cg), mul(cross(axis, rc), sg)), mul(axis, dot(axis, rc) * (1 - cg)));
+        reach = Math.max(reach, Math.hypot(pc[0], Math.max(Math.abs(pc[1]), bh * sg)));
+      }
       var along = [-ca, sw * sa, 0];
       return {
         pts: pts,
@@ -723,7 +810,7 @@
         cloth: sw,
         pivotMast: M,
         reach: reach + lugLee,
-        heights: [deck + carQ[1], deck + penneQ[1], deck + c[0][1], deck + c[3][1]],
+        heights: heights,
       };
     }
     /** Package 75 (B5.2; docs/design/Design-ShipsEngineExtensions.md §6.1): a lateen cut at
@@ -1718,7 +1805,17 @@
      *  yard as deep as its area over its breadth, less the reefs (a course's reef bands are
      *  at its head: its foot rises). A sprit topsail, between two yards under the bowsprit
      *  (package 75, the 64's stage B; Ext §6.2, risk 9): its depth is the slant between the
-     *  yards, along which the sail lies, not the heights between them. */
+     *  yards, along which the sail lies, not the heights between them.
+     *  A sail over a yard crossed only for a flying sail (`crossedForFlying`: the tartane's
+     *  topsail over her tréou's yard) was cut for her plain sail, when that yard is on deck:
+     *  its head as cut with no yard below, HEAD_SPREAD of its yard, and its own depth the area
+     *  over that. With the yard crossed and standing its clews are sheeted down to it, by its
+     *  sheets to the yard's arms, but are not cut to reach them: they come down onto the yard
+     *  spread from the sail's own breadth toward CLEW_SPREAD of the yard by the share of the
+     *  gap its own depth falls short of (T-v5, the owner's note of 2026-12-05). The head is
+     *  not narrowed to the file's area: the sail is drawn larger than it counts by what the
+     *  sheeting stretches it. Before, the head was solved from the area against the clews at
+     *  the arms, as for a sail cut to the yard below, and clamped at half its yard. */
     function squareCut(spec, dyn, Y) {
       var L = Y.half * 2;
       var belowId = yardBelowId[Y.id];
@@ -1729,6 +1826,12 @@
         var along = underBowsprit(Y.spec) ? len(sub(Y.centre, B.centre)) : gap;
         var foot = CLEW_SPREAD * B.half * 2;
         var head = Math.min(Math.max((2 * spec.area_m2) / along - foot, 0.5 * L), L);
+        if (crossedForFlying(belowId)) {
+          var own = HEAD_SPREAD * L;
+          var shortOf = 1 - spec.area_m2 / Math.max(own, 1) / along; // the share it falls short
+          head = own;
+          foot = Math.min(own + (foot - own) * Math.min(Math.max(shortOf, 0), 1), foot);
+        }
         // the clews at the yard below's arms; where that yard is lowered further than the
         // sail reaches (a topgallant set over a topsail on the cap), at the sail's own depth
         var reach = Y.centre[2] - gap * reefFraction(spec, dyn);

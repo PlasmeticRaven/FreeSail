@@ -580,9 +580,18 @@ each of these:
   538 s with it, after a long hang.
 - **Under all sail in 30 kn from 292.5** she now stays in 441 s, and her mizzen royal yard carries
   away at 318 s. Without the key she missed at 251 s and kept it.
-- **Not reproduced:** the lead's reader found a 12 kn beat with `brace sharp up` alone after each
-  tack going badly with the key, five tacks made of fourteen against ten of thirteen. Here, at nine
-  seeds, it makes as many tacks with the key as without. That difference is for the lead.
+- **Reproduced on the reader's road, by the timing of the tacks** (the lead's nudge 130). The lead's
+  reader found a 12 kn beat with `brace sharp up` alone after each tack going badly with the key,
+  five tacks made of fourteen against ten of thirteen. It does so on the reader's road, where each
+  leg is sailed 1,200 s and then tacked: her slow tack ends her about 62 degrees off at about
+  2 kn, held on that compass heading, and the wandering wind leaves her pinched, still 54 to 57
+  degrees off at 1.5 to 2.5 kn twenty minutes on. Time on a held course does not let her gather
+  way. **`keep her full and by` is the way out:** after each brace it makes 11 tacks and misses 1
+  with the key, against 12 and 1 without it, at about 7.5% less ground. On this section's road
+  (`tack ship` at once and every 1,200 s) she makes 15 and misses 3 with the key and without.
+  Words alone, no pin (docs/dev/TuningNotes.md, "The Diana: where she is the worse for her key").
+  Old: "Not reproduced ... Here, at nine seeds, it makes as many tacks with the key as without.
+  That difference is for the lead."
 
 ### 4.4 Item 37, the generator's studding law
 

@@ -247,7 +247,10 @@ def test_only_the_settees_files_call_all_hands_where_the_watch_is_too_few():
     owner's word of 2026-11-19) adds heaving to, for every ship: the merchant brig's watch of five
     by night cannot heave to alone, either watch, and calls all hands for it (truth 7-704); and
     filling away, its pair (the lead's ruling inside the same word): hove to by all hands, she
-    could not fill away by either watch of five and lay hove to (truth 7-704)."""
+    could not fill away by either watch of five and lay hove to (truth 7-704). The boat's build
+    (package 90, the engine's `20afc0a5`) adds veering the boat astern and hoisting her in, eleven
+    hands each, a watch short of eleven calling all hands for them, never "until manned": nobody
+    mans her, the hands hoist her out or in."""
     from pathlib import Path
 
     calling = {eid for eid, evo in EVOLUTIONS.items() if "too_few" in evo.crew}
@@ -256,13 +259,19 @@ def test_only_the_settees_files_call_all_hands_where_the_watch_is_too_few():
     # `calling == set(SETTEE_FILES) | {"send_boat"}`. Package 119 (the brig's watch of five)
     # adds heaving to. Old: `calling == set(SETTEE_FILES) | {"send_boat", "let_go_anchor"}`.
     # And filling away, its pair. Old: `... | {"send_boat", "let_go_anchor", "heave_to"}`.
-    assert calling == set(SETTEE_FILES) | {"send_boat", "let_go_anchor", "heave_to", "fill_away"}
+    # The boat's build adds veering her astern and hoisting her in. Old:
+    # `... | {"send_boat", "let_go_anchor", "heave_to", "fill_away"}`.
+    boat = {"veer_boat_astern", "hoist_in_boat"}
+    others = {"send_boat", "let_go_anchor", "heave_to", "fill_away"}
+    assert calling == set(SETTEE_FILES) | others | boat
     for eid in SETTEE_FILES:
         assert not hands.CrewRequest.from_mapping(EVOLUTIONS[eid].crew).until_manned, eid
     assert hands.CrewRequest.from_mapping(EVOLUTIONS["send_boat"].crew).until_manned
     assert not hands.CrewRequest.from_mapping(EVOLUTIONS["let_go_anchor"].crew).until_manned
     assert not hands.CrewRequest.from_mapping(EVOLUTIONS["heave_to"].crew).until_manned
     assert not hands.CrewRequest.from_mapping(EVOLUTIONS["fill_away"].crew).until_manned
+    for eid in boat:
+        assert not hands.CrewRequest.from_mapping(EVOLUTIONS[eid].crew).until_manned, eid
     for eid in calling:
         assert hands.CrewRequest.from_mapping(EVOLUTIONS[eid].crew).calls_all_hands, eid
     with_settee = set()

@@ -381,7 +381,11 @@ TRIAL_TRADE_STRANGER_STATES = [
     (300, "on passage"),
     (14640, "evading"),  # 14580 before package 133 (3660 before package 88)
     (57840, "on passage"),  # 34200 before 133 (18300 before 88; 17880 at 58b; 8100 at 45c)
-    (59940, "beating"),  # 36720 before 133 (19020 before 88; 20400 at 58b; 31680 at 57)
+    (60240, "beating"),  # 59940 before T-w3; 36720 before 133 (19020 before 88; 20400 at 58b)
+    # package 90, T-w3 (the owner's ruling): the brig-sloop, giving up her chase at 52440 and
+    # running with her sails' wind on her larboard quarter, is worn for her course WSW where she
+    # was given to the helm braced for the old tack; the schooner, hauling off from her on
+    # another course, wears to heave to for her cast at 57841: beating 300 s later (31680 at 57)
     # before 133: on passage again at 66000; before 88: on passage 37380, beating 45600, at
     # anchor 51240 and in port 51900 (53040 at anchor and 53700 in port at 58b; 57360 at 57)
 ]
@@ -397,7 +401,8 @@ TRIAL_TRADE_STRANGER_ANCHORED_TICKS: list[int] = []  # 88 ([51849] at 70; [53669
 # the schooner falls differently (the same lines, other texts); docs/dev/TuningNotes.md, 73
 # package 127: 23 turn-waits (1594 before), the states unmoved
 # package 133: 1336 lines for 1617 (the longer evasion: no beat back, no tack; as above)
-TRIAL_TRADE_STRANGER_LINES = 1336  # 1617 at package 88 (1247 at 73; 1246 at 71; 1407 at 58b)
+# package 90, T-w3: 1347 lines for 1336, the brig-sloop's wear at 52440 (as above)
+TRIAL_TRADE_STRANGER_LINES = 1347  # 1336 at 133; 1617 at 88 (1247 at 73; 1246 at 71; 1407 at 58b)
 # decision 45, the pilot's news: 0efa38e1d5d2f172 before; package 37p (a04a80a960eabc53 before)
 # package 43b on the merged tree with 44: every tick and line as on 43b's branch, a line's
 # words 44's (acd7581476d8ee74 on 43b's branch)
@@ -422,7 +427,7 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # package 127, words alone, the states unmoved: was 323b8966ceab6857
     # package 133: was 7aafdf0eda574cd7; another day from the first hour, the states and the
     # lines as above
-    "b7f431f01cc7c4dc"
+    "b671f1c835ad9076"
     # 02313d83240a11d5 at 84 step 6; 11b8a45bdc8c935a at 73)
     # package 90, A2 (the words of a rig with no yards, at their cause): the schooner, whose
     # yards are head yards alone, mans her head braces to heave to and fill away (11094, 12493,
@@ -431,6 +436,9 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # (34201: "... Up helm; brace in the after yards." before); seven lines' words, the 1,594
     # lines, every tick and every kind and the states the same (48c8948f87088a76 before;
     # TuningNotes, "Package 90, A2")
+    # package 90, T-w3: the brig-sloop worn for her course at 52440, as above; the mean wind's
+    # answer at that tick alone gives b7f431f01cc7c4dc, the states and the 1,336 lines again
+    # (TuningNotes, "Package 90, the merchant's trial and T-w3")
 )
 
 

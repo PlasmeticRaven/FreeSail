@@ -22,9 +22,10 @@ module-scoped fixture of its own module is put in an `xdist_group` named for the
 `pyproject.toml`'s `addopts`) sends each group whole to one worker: each fixture is built
 once a run and every other test still spreads, one at a time.
 
-A test renamed or a new long test is not caught by the node ids: re-measure with
-`python -m pytest -n 4 --slow --durations=0` and bring `SLOW_TESTS` up to date when the
-fast tier grows slow.
+A name in these lists that no test bears any more, a test renamed or gone, is caught by
+`tests/test_conftest_lists.py`, which reads each against its file. A new long test is not
+caught by the node ids: re-measure with `python -m pytest -n 4 --slow --durations=0` and
+bring `SLOW_TESTS` up to date when the fast tier grows slow.
 
 **The shards and the order** (package 128, step 2). The groups are made first, and a
 shard (`FREESAIL_SHARD=i/n`, the cloud's runs) takes whole groups: the units (a group, or
@@ -815,6 +816,12 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_yards_after_yards",
         "test_take_up_at_anchor.py::test_a_ship_taken_up_asleep_at_her_anchor_is_laid_at_it_on"
         "_every_hull",
+        # package 90, the tartane (the lead's nudge 104, item 2): truth 7-695, her watch by night,
+        # its road now the game's own orders, which sail her 1,200 s before the night's heave-to
+        # (17.7 and 17.9 s alone, 12.5 s on four loaded cores; 7.7 to 8.0 s on the old road),
+        # 2026-11-28
+        "test_tartane.py::test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands"
+        "_called_if_too_few",
     }
 )
 
@@ -841,7 +848,8 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_driver.py::test_on_every_file_the_one_place_rule_is_the_rule_it_was",
         "test_gale.py::test_make_all_sail_lists_the_square_sail_only_where_she_has_one",
         "test_gale.py::test_the_gale_list_names_the_square_sail_only_where_she_has_one",
-        "test_helm_kind.py::test_six_files_steer_by_a_tiller_with_a_note_and_the_rest_by_the_wheel",
+        "test_helm_kind.py::test_the_tiller_files_steer_by_a_tiller_with_a_note_and_the_rest_by"
+        "_the_wheel",
         "test_hull_form.py::test_every_ships_spec_round_trips_its_pickle_with_the_shape_keys_its"
         "_file_gives",
         "test_known_truths.py::test_truth_7_185_the_generator_writes_every_file_and_every_port"
@@ -874,6 +882,8 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_warnings_keep_their_rule",
         "test_lateen_whole.py::test_no_ship_of_today_carries_a_whole_lateen_so_none_is_all_lateen",
         "test_lateen_whole.py::test_no_whole_lateen_is_ever_a_driver_hove_to",
+        "test_lateen_whole.py::test_the_committed_files_with_a_whole_lateen_are_the_tartanes_and"
+        "_no_other",
         "test_lateen_whole.py::test_the_practices_row_is_in_no_sample_of_a_ship_with_no_whole"
         "_lateen",
         "test_lateen_whole.py::test_the_rows_not_to_be_had_are_counted_as_at_the_trunk_on_a_ship"
@@ -886,7 +896,7 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_words",
         "test_neufchatel.py::test_her_row_sails_by_her_first_role_and_no_other_row_moves",
         "test_neufchatel.py::test_only_she_has_a_boomless_gaff_sail_beside_a_course",
-        "test_pole_mast.py::test_the_smacks_main_is_the_one_committed_pole",
+        "test_pole_mast.py::test_the_smacks_main_and_the_tartanes_are_the_committed_poles",
         "test_probes_90.py::test_each_stage_0_key_is_carried_by_exactly_the_files_of_its_row",
         "test_profile.py::test_a_descriptions_fit_and_roles_are_its_files_and_absent_where_it"
         "_gives_none",
@@ -987,8 +997,8 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_yard_level.py::test_each_committed_files_yards_are_the_yards_of_its_row_at_their"
         "_levels",
         "test_yard_level.py::test_every_files_yard_levels_are_as_they_were_but_the_smacks_topsail",
-        "test_yard_level.py::test_her_treou_and_her_great_lateen_stand_apart_and_no_sail_of"
-        "_todays_files_does",
+        "test_yard_level.py::test_her_treou_and_her_great_lateen_stand_apart_on_her_files_and_no"
+        "_other_sail_does",
         "test_yard_level.py::test_the_table_of_yard_levels_has_a_row_for_every_committed_file_and"
         "_no_other",
     }
