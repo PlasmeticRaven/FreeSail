@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 20:38 UTC (THE TARTANE IS ON THE TRUNK at f6345ce6: package 135's step 1 and the xebec's and polacre's files may begin; OWED BY THE ENGINE AT ONCE, one small hash: her heave-to after getting under way from her anchor, the no-way line that names no order, a boat order dropped unsaid at the anchor, and words). Nudge number: 172.
+Latest note: 2026-12-11, 06:26 UTC (STEP 1 OF PACKAGE 135 IS MERGED, the trunk at 53260950; step 1b next at the gate on the trunk as it stands, then the small hash of today's view; no reply needed). Nudge number: 210.
