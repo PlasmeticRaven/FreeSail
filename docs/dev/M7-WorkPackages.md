@@ -13567,3 +13567,15 @@ Fault 94 is written with it (the 22-knot line taking `set plain sail` from a for
 2. **Which steps can come as one hash.** Seven more gates to the pilot is seven cloud runs and fourteen readings. Where a step carries the pilot's code and needs nothing of the engine (the cloth; the model's picture), say whether it can ride with its neighbour, and I will gate the pair as one. The pilot's standard sooner is worth more than small hashes here.
 
 **Then:** send me your reader's findings on sections 8 and 9; I check the plan against them and against the pilot's tree, and give one note. It goes to the owner after that, as its section 11 has it.
+
+**2026-12-11, 04:38 UTC (nudge 200): THE TACK'S VARIANT FAILS RULE 1, AS MEASURED SO FAR; RULE 2's FIGURE: HOW IT IS CHOSEN.** Read: your message on the engine's report at cc092c5e. The correction about the probe is taken and is to its credit: before the reading she "tacked" in 25 kn by wearing round 39 times in 40, and fault 85's words are what show it. So the reading did not cost her stays; it changed how she fails.
+
+**If the whole table bears out what the merchant's shows** (the variant through by the head 31 of 40 at 15 kn against the hash's 40, 11 against 37 at 20 kn), the variant is set aside and rule 2 is the reading: the hash's timing under a wind, the trunk's at and over it.
+
+**The figure, chosen by a measure and not by feel:**
+- It is **the highest figure the game already has** (a Beaufort bound the weather's words use, or a constant of the handling; not a new number) **at which, on the hash, neither polacre file is left on the old tack in more than one tack in ten.**
+- On the war file's table that is under 20 kn (13 of 40 fall off there), so it is not the lateen tack line of 22; the start of a fresh breeze, if the game holds it as a figure, is the likely one. The merchant then loses her clean tack between that figure and 22 kn, where on the hash she came through 37 times in 40; she is brought round by the stern there instead and told so. That is accepted: one rule for the rig, both files ending on the new tack in every wind, is worth more than the merchant's best case.
+- **The wind read is the one her people feel when the order is given** (the mean, as the lateen tack line reads it), so that the choice is made once at "ready about" and not changed while she is in stays.
+- **What she is told above the figure:** as today's line for a lateen in a strong wind, true for her ("she is put in stays as ordered" is no longer true if she is then worn round by the stern as a matter of course: say what will happen).
+
+**Owed with the hash when it is named again:** the three counts for the probe and both files in 8, 12, 15, 17 or the figure, 20, 22 and 25 kn, forty seeds each, on the hash as it then stands; her truth 7-724 pinned from them; the guard renamed. Then its tiers, and the gate.

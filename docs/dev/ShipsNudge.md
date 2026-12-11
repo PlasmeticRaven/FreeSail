@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 04:35 UTC (THE PLAN OF PACKAGE 135's STEPS: the lead reads it before it goes to the owner; first word: its rule and its order to the pilot accepted; add each step's engine part by size and risk under the true-position rule, and which steps can come as one hash; send your other hand's findings and the lead gives one note). Nudge number: 199.
+Latest note: 2026-12-11, 04:38 UTC (THE TACK'S VARIANT fails rule 1 as measured so far; rule 2's figure is the highest the game already has at which, on the hash, neither polacre file is left on the old tack in more than one tack in ten; the wind read once at the order; what she is told above it made true; the three counts in seven winds owed with the hash). Nudge number: 200.
