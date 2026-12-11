@@ -45135,7 +45135,7 @@ Every figure here was run on Python 3.11.18. "The trunk" is `39be160`, with the 
 **What moved, and why:**
 - **Two events**, `the pilot's warning to starboard` and `the pilot's warning to larboard` (`freesail/api/readings.py`). Each is the pilot's warning that names that hand for the deeper water. They are taught in the catalogue, in the primer's event tables (chapters 11 and 14) and in chapter 14's paragraph. The harness's stand-by list is drawn from the catalogue. Truths 7-838 and 7-839 pin them.
 - **The merchant's book** (`data/scenarios/merchant-passage.orders`): `standing order "let go at his warning": at the pilot's warning, if the distance to the road of Bertheaume is under 3 miles and the heading is west of NE and the speed is over 2 knots then come to an anchor`.
-  - **The speed condition is measured, and is the stand-in for the belay that the lead ruled.** A standing order cannot belay another, so the belay cannot be written. Without the speed condition, the line fired again as she weighed on the flood, at 0.74 to 0.92 knots: at seeds 5, 7 and 11 on the trunk and seed 11 on the cable build. Every fire she needed came at 2.86 knots or over.
+  - **The speed condition is measured, and is the stand-in for the belay that the lead ruled.** A standing order cannot belay another, so the belay cannot be written. Without the speed condition, the line fired again as she weighed on the flood, at 0.74 to 0.92 knots: at seeds 5, 7 and 11 on the trunk and seed 11 on the cable build. Every fire that stood in came at 2.86 knots or over (seed 7's, redundant, among them).
 - **Bona** (`data/scenarios/bona.orders`, "at the anchorage"): `... and the depth is under 17 fathoms`. Seventeen fathoms is the game's own anchor words for the road ("the roads lie in seventeen fathoms and less"); Berard has fourteen.
   - On the trunk the order goes at 212518 (it was 212431) and the let-go is unchanged at 212896 in ten fathoms and a half, one line fewer. 7-519 does not move on this tree. Its 61-hour bound is not touched here; it is measured over six seeds on both trees in the cable's hash.
 
@@ -45144,7 +45144,7 @@ Every figure here was run on Python 3.11.18. "The trunk" is `39be160`, with the 
 | | The trunk `39be160` | This branch |
 |---|---|---|
 | Seeds aground | 2, 3, 4, 5, 8, 9, 10, 12 (8) | 2, 3, 6, 9, 10, 12 (6) |
-| Seed 7 | let go 100616 in 8½ fm; the Bay at 115907; the tin sold at 124710; never aground | the same ticks, by the let-go line (2.86 knots); never aground |
+| Seed 7 | let go 100616 in 8½ fm (ordered by "in the road" at 100311); the Bay at 115907; the tin sold at 124710; never aground | the same ticks, by the same "in the road"; the let-go line fires at 100560 and only waits behind it; never aground |
 | With the cable (package 134's build) | 6 (4293bf8: 4, 6, 7, 8, 9, 10) | 4 (3, 8, 9, 10) |
 
 - The line's own act strands nobody: at every stranding it did not fire, or it had been held.
@@ -45160,8 +45160,9 @@ Every figure here was run on Python 3.11.18. "The trunk" is `39be160`, with the 
 - Seven lines gained:
   - the line's entry in the book (2, tick 0);
   - its three holds: 16,260 s at 109 miles; 109,980 s at "the speed is 1 knots, not over 2 knots."; 112,800 s at 3 miles;
-  - its use at 100,560 s: "By standing order 'let go at his warning': coming to an anchor." and the wait behind the lead.
-- One line's words changed: fault 81's belay at 101,524 s reads "Belayed coming to anchor and heaving the lead: ...".
+  - its use at 100,560 s: "By standing order 'let go at his warning': coming to an anchor." and its wait behind the coming to anchor that "in the road" ordered at 100,311 s ("'Come to anchor' will follow the same work, which the hands are still at.").
+- One line's words changed: fault 81's belay at 101,524 s also belays that waiting order, "Belayed coming to anchor and heaving the lead: ...".
+- At seed 7 the line is therefore not what anchors her. Its fires that anchored her came at the seeds where "in the road" had not yet acted.
 - None lost. Every moment is the same.
 
 ### Pins moved, old beside new

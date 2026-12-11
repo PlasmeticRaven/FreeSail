@@ -4401,9 +4401,10 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 12
 # package 134 (carried fault 96), the pilot's let-go: seven lines more, its entry in the book
 # (2 at tick 0), its three holds (16260 "...109 miles by account...", 109980 "...the speed is 1
 # knots, not over 2 knots." and 112800 "...3 miles by account...") and its use at 100560 (2:
-# "By standing order 'let go at his warning': coming to an anchor." and the wait behind the
-# lead); fault 81's belay at 101524 names the coming to anchor too. Every moment the same: the
-# let-go at 100616 in eight fathoms and a half, the Goulet at 112142, the tin sold at 124710
+# "By standing order 'let go at his warning': coming to an anchor." and its wait behind the
+# coming to anchor that "in the road" ordered at 100311, which lets her go as on the trunk);
+# fault 81's belay at 101524 belays that waiting order too. Every moment the same: the let-go
+# at 100616 in eight fathoms and a half, the Goulet at 112142, the tin sold at 124710
 GATE_5C_MERCHANT_LINES = 3146  # 134 (3139 at 90 faults 79-81, 3134 at 98 step 5)
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
