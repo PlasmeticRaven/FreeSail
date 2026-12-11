@@ -45,7 +45,12 @@ and 212 to 224 followed. They are mended here too:
   10). Nudge 215's list from 1b's readers is placed in step 2;
 - **nudge 224:** the seen-from-the-water test dropped by the owner, so every land point above
   the highest tide is held; the reader's form for land with no height; and the view's line on
-  a coarser grid inland (section 2, "What step 7 reads").
+  a coarser grid inland (section 2, "What step 7 reads");
+- **nudges 227 and 228:** the chart's sources go off the chart to one credits section out of
+  the way of play, by the owner's word; where it stands is proposed at the foot (section 12),
+  and the line on the chart is withdrawn (section 10). The owner has booked the eye at a
+  person's own height, on deck and below, with the spaces below and their light, for after
+  step 9: what it wants of the steps not yet built is beside step 9.
 
 It is a document only, and nothing here is built. Section 9 is the list to check it against the
 pilot's client, file by file.
@@ -788,9 +793,8 @@ is cheapest.
   says so. If step 5 brings the pilot's stroke back, the coast's comes back with it.
 - **The source's licence:** its notice in the chart's manifest and the about text are package
   147's, in its step 1 (its brief's ruling 1, after the lead's ruling 7). The pilot's licence
-  file goes beside the comparison it covers. The page draws the chart's attribution before
-  this step (fault 98, section 10), and the view's caption band carries the heights' notice
-  whenever the coast is drawn.
+  file goes beside the comparison it covers. The heights' notice stands with the chart's
+  sources in the credits section (fault 98; nudge 228; section 12), never on the page in play.
 - **Its tests:** the coast at its true place from her; the served heights against the pilot's
   piece; a stand-in where the chart has land and no layer, and none where it has water; the
   payload test: no latitude or longitude, no step in degrees, and no named point of
@@ -859,6 +863,69 @@ is cheapest.
   - within V-g28's budget, 1.5 s.
 - **Its pictures:** the three pairs named for step 9 above.
 - **Then the owner's word on the default view** (section 2).
+
+### Beside step 9: the eye at a person's height, on deck and below (nudges 227 and 228)
+
+The owner has booked one package after the judgement at step 9: an eye at a person's own height
+where that person stands, on deck or below, turned about and no more, moved by pointing and
+choosing; below, stand-in rooms of their true dimensions and openings, a feature or two each, lit
+through the openings and by a lantern. Nothing of it is built now. What it wants of the steps not
+yet built, so that none forecloses it:
+- **Where the eye stands, and what clips it.**
+  - At a place the game names (below), a person's height above that deck (1.6 m, judgement), at
+    a spot the page chooses in the room's own box. It turns there, and is never carried through
+    a side, a deck or a bulkhead.
+  - Step 3 is not to fit the eye's planes to the orbit's eye alone. Inside, the near plane comes
+    in to a few centimetres, which one depth buffer to the horizon cannot share without loss:
+    keep room for a second pass of the near things, or a reversed depth.
+  - What clips the eye is her own faces: her side and decks drawn to be seen from within, each
+    deck a surface from side to side at its line at the side, a room closed by its bulkheads.
+    Step 3's light of a face from the side the eye sees (`uEyeW`) is the start; step 13's
+    damage keeps the inside face.
+  - The frigate's file puts her upper deck 1.88 m above the lower at the side amidships. The
+    beams under each deck, which take the headroom, are in no file.
+- **What the page is told of a person's place, and the payload.**
+  - The snapshot's `knowledge` carries today the place in words, whether the deck's things are
+    seen (`deck`), and the rows not to be had there. The place is one of the game's named
+    places (`freesail/world/places.py`: the quarterdeck, the deck, the tops, the cabin, the
+    gunroom, the sail room, the hold, the cockpit, the sick berth, the galley), and a place has
+    no layout: no spot within it is kept. The eye needs no more than the place's name and the
+    room's box in her frame, from her own file.
+  - The payload can carry it without telling what the person could not see, if what is served
+    keys on the place's sight and not on the view being open. Below, the page is sent the room,
+    the hour's light (the opening tells day from night) and her motion, which is felt; not the
+    ships in sight, the coast or the sails, which steps 6 and 7 serve by the deck's sight. So
+    steps 6 and 7 key what they serve on `knowledge`, and the payload test gains a state below.
+  - The cabin's stern windows show the sea astern, and a ship there: a sight line of the place's
+    own, to be ruled when the package is written.
+- **What the ships' files hold of her decks and rooms, and what they lack.**
+  - They hold each deck at the side by station (`hull.profile.decks_m`: the frigate's lower,
+    upper, quarterdeck and forecastle; the three-decker's six; a brig's, a schooner's and the
+    boats' the upper alone), her half-breadths and sections, and the hold's tons
+    (`hold.capacity_tons`).
+  - They lack every room's extent: where the cabin, the gunroom, the sail room, the cockpit and
+    the hold begin and end, their bulkheads, an orlop or platforms (no file has one), the beams,
+    the ladders, and the hold's depth to its ceiling. Each comes through the ships' generator
+    with its source, as every figure of a hull does.
+- **Her openings.**
+  - The files hold her gun ports: each port's place and sill (`ports_m`, for every deck that
+    has ports) and their size (`port_size_m`).
+  - They lack the hatches and their gratings (place and size), the scuttles, the companion, the
+    cabin's skylight, the stern windows and the quarter galleries (the frigate's stern line
+    leaves the gallery out), and whether a port's lid is open. A stand-in room needs each
+    opening into it, with its place and size.
+- **The light by the hour, through an opening and from a lantern.**
+  - Step 3 serves the true sun and her colours by the hour, and casts the sun's shadow. Below,
+    the day's light is the openings': the sun's shaft through a grating falls where the sun puts
+    it, and the sky's light comes in by the openings' area against the room's. So step 3's
+    shadow is to be fitted to her whole hull, inside too, her decks and side among its casters,
+    and a deck's surface is broken at each opening.
+  - With no opening, and by night, a room is lit by its lantern: a point of light with its fall
+    off, one or two to a room. Step 3 carries her lanterns from the pilot (`lanternsOf`,
+    `LAMP_K`), few and outside; their number is to be a limit the rooms can share, not fixed at
+    her rail's. A lantern below is the game's (whose, and where), served as her lights are. Its
+    own shadow, a cube's six passes, is a cost to measure then.
+  - At night the opening works the other way: a lit grating shows from the deck.
 
 ### Step 10: the sky
 
@@ -1330,13 +1397,12 @@ and 8, read them:
   list.
 - **The summary's sunrise and sunset,** worked at her true place (section 2, "The sun"): found
   while sizing step 3, not package 135's. The lead's to weigh.
-- **Fault 98, the chart's attribution (nudge 222), proposed:** in the chart's own panel, a small
-  line at its foot, as a printed chart carries its sources in its margin. It is drawn from the
-  words `/api/chart` already sends and `client/map.js` already stores, and is always shown
-  with the chart. Step 7 adds the heights' notice under the view's caption band whenever the
-  coast is drawn, and the harbour's about text may repeat it with step 3b. It is a small hash
-  of today's page with one reader on it, best alone and before step 2, which is the engine's
-  and the payload test's; it can ride with step 2 if the lead would sooner spend one run.
+- **Fault 98, the chart's sources (nudges 222, 227 and 228):** the line at the chart's foot was
+  built (`pkg-135-attribution`, 97d17b2d) and is withdrawn by the owner's word, unmerged: no
+  word of today stands on the page in play. The sources go to one credits section out of the
+  way of play, a small hash of its own (`pkg-135-credits`), whose place is proposed in section
+  12. The chart's words crowding at its foot in a small panel (carried fault 105) are the
+  trunk's again: a small mend of its own, or with the next step that touches the chart's panel.
 - **1b's open items, placed:**
   - the mizen sheet led to its held clew (step 5);
   - the figures' pass read at the picture's samples (step 3);
@@ -1366,3 +1432,9 @@ and 8, read them:
 - **The default view,** asked after step 9.
 - **The spars' sources** (step 18) and **step 19's physics,** each before its step is built.
 - **"The damage drawn"** (nudge 176), before step 13 is planned.
+\n
+## 12. Where the credits stand (nudge 228), proposed
+
+- **In the harbour, a sixth tab, `credits`, after `settings`:** the chart's sources whole as
+  `/api/chart` serves them, set as text, with each licence named and the game's other notices;
+  nothing on the game's page, whose header's `harbour` link already opens it.
