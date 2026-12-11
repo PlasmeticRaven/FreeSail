@@ -2,7 +2,7 @@
 
 The owner's notes of play of 10 December 2026, notes 13, 14, 22 and 25 (`docs/playtests/2026-12-10-owner-notes-and-saves/`, `TRIAGE.md` beside it), built to the standard of the brief (`docs/dev/briefs/Brief-Package136.md`) and the lead's rulings of 10 and 11 December on the ground report and the discovery pass (the second agreed by the owner the same day, `docs/dev/CarriedForward-M7.md`). Truths 7-880 to 7-896, in `tests/test_friend_and_foe_136.py`. What moved in the old tests, old beside new, is in `docs/dev/TuningNotes.md` under "Package 136".
 
-Every run here is on Python 3.11.18 (a virtual environment made from `/usr/bin/python3.11`; the container's default is 3.13). The branch is `claude/pkg-136`, made from the trunk at 88b5477 and merged with it at cdf1ca89, at 77ad9770 (which moved documents only) and at da390cea (which brought package 135's first step, the ship drawn through WebGL2: `client/`, four test files and two lists in `tests/conftest.py`, and documents; nothing under `freesail/` or `data/`).
+Every run here is on Python 3.11.18 (a virtual environment made from `/usr/bin/python3.11`; the container's default is 3.13). The branch is `claude/pkg-136`, made from the trunk at 88b5477 and merged with it at cdf1ca89, at 77ad9770 (which moved documents only) at da390cea (which brought package 135's first step, the ship drawn through WebGL2: `client/`, four test files and two lists in `tests/conftest.py`, and documents; nothing under `freesail/` or `data/`) and at 10e79626 (which moved documents only).
 
 ## 0. The standard, and the rule built to it
 
@@ -39,7 +39,7 @@ Every run here is on Python 3.11.18 (a virtual environment made from `/usr/bin/p
 
 **Where the mark of a station's turn is held, and how a replay comes by it** (the lead's word 1 on item 7). The harness writes it on the hull's rules-based captain, beside `seated`, as it already writes `seated` and `stand_in` (`Captain.station_turn_from`, the opening tick of the sample the captain's station last replied to; `Captain.station_paused`). It is written in `Harness._take_reply` for the captain's station, and in `_sync_captain` at a pause, a resume and a release. A reply is a recorded act of the station (the transcript, with its tick), and a replay delivers it again at the same tick, so the mark is written again at the same tick; a pause and a release are door acts, recorded and made again likewise. Nothing in the save's form is touched. The world reads the two attributes alone (`signalling._held_turn_had`, `_answers_by_table`); nothing under `freesail/world` or `freesail/combat` imports the agents' package for it (the one import there, in `captains.py`, is older). Truth 7-891 replays its save and gets the same verdicts at the same ticks, and the mark again.
 
-**The two roads of a replay** (the lead's word of 11 December, on package 138, the replay, at gate that night). Truth 7-891 is to get the same verdicts by both roads: by the acts road (the stations' recorded acts delivered again at their ticks, which writes the mark again), and by a save with its replies placed (each reply holding the tick of the sample it answers, which 138 adds), once 138 is on the trunk. Package 138 had not joined the trunk when this hash was made (the trunk at da390cea, where 138's row stands at the gate), so **the acts road alone was measured**: the same verdicts at the same ticks, and `station_turn_from` 1,500 again. The second road is to be measured when 138 joins.
+**The two roads of a replay** (the lead's word of 11 December, on package 138, the replay, at gate that night). Truth 7-891 is to get the same verdicts by both roads: by the acts road (the stations' recorded acts delivered again at their ticks, which writes the mark again), and by a save with its replies placed (each reply holding the tick of the sample it answers, which 138 adds), once 138 is on the trunk. Package 138 had not joined the trunk when this hash was made (the trunk at 10e79626), so **the acts road alone was measured**: the same verdicts at the same ticks, and `station_turn_from` 1,500 again. The second road is to be measured when 138 joins.
 
 ## 1. The four, reproduced on the trunk (the ground report)
 
@@ -234,9 +234,17 @@ In the station stranger the lines that differ by their words are the nine of sec
 
 ## 7. The tiers on the hash
 
-Both tiers whole, on [H2] (the hash reported less this section's figures and section 8's last two rows), in four shards (`FREESAIL_SHARD=i/4`), each a tracked task of its own run alone, `python3 -m pytest -n 4 -q -p no:cacheprovider --slow -m "not pace"`, Python 3.11.18. The fast tier is the slow tier's subset, so it passed whole within it. The counts are taken from each shard's progress marks.
+Both tiers whole, on 94112f46 (the hash reported less this section's figures, section 8's last two rows and the trunk's documents of a2bb060d and 10e79626), in four shards (`FREESAIL_SHARD=i/4`), each a tracked task of its own run alone, `python3 -m pytest -n 4 -q -p no:cacheprovider --slow -m "not pace"`, Python 3.11.18. The fast tier is the slow tier's subset, so it passed whole within it. The counts are taken from each shard's progress marks.
 
-[TO FILL]
+| Shard | Passed | Expected to fail | Failed | Skipped | Time |
+|---|---|---|---|---|---|
+| 0 of 4 | 2,485 | 5 | 0 | 0 | 3,898 s |
+| 1 of 4 | 3,545 | 1 | 0 | 0 | 4,186 s |
+| 2 of 4 | 2,756 | 2 | 0 | 0 | 4,299 s |
+| 3 of 4 | 2,607 | 2 | 0 | 0 | 4,314 s |
+| **whole** | **11,393** | **10** | **0** | **0** | **16,697 s (4 h 38 min)** |
+
+Nothing failed, so no test was run again; none of the known unsteady tests failed. The ten expected to fail are the trunk's own marks: this package adds none. Within the whole run are the tests that read the files whose comments changed after 7aac600f (`tests/test_captain_trials.py`, `tests/test_held_work.py`, `tests/test_hands.py`, `tests/test_in_world.py`, `tests/test_agents.py`, `tests/test_diana.py`), every truth of this package, and package 135's four test files (run alone first on the same hash: 32 passed). Lint on the hash reported: `ruff check` all checks passed; `ruff format --check` 447 files already formatted.
 
 ## 8. What was measured on which tree
 
@@ -247,8 +255,8 @@ Both tiers whole, on [H2] (the hash reported less this section's figures and sec
 | e217e7eb | the discovery pass's answers, on the trunk merged at cdf1ca89 | reader A (the moved pins) and reader B (the tests met in passing), each against cdf1ca89; the hail of doubt and a sleeper, before line 8c (section 9, item 7). A final run of both tiers was begun on it and stopped when the lead's rulings of 11 December came; it counts for nothing here |
 | cdf1ca89 | the trunk merged then; its code is the trunk's at 77ad9770 (which moved documents only) | the trunk's side of sections 5 and 6 |
 | 7aac600f | the build with the lead's rulings of 11 December, on the trunk at 77ad9770 | every scenario two hours and their ends (section 5); the five trials (section 6); every changed copy (section 3); reader C (7-435's road, and the corrected accounts); truth 7-891's replay by the acts road; two of the slow tier's four shards (shard 0: 2,486 passed, 6 xfailed, none failed, 5,009 s; shard 1: 3,480 passed, 1 xfailed, none failed, 3,721 s), the other two stopped unrun when the trunk took package 135's code, which the tiers must pass whole beside this build |
-| **[H2]** | **7aac600f merged with the trunk at da390cea** | **both tiers whole (section 7); lint**. It differs from 7aac600f by the trunk's package 135, step 1 (`client/`, `tests/test_ship_gl.py`, `tests/test_ship_gl_depth.py`, `tests/test_view_payload.py`, `tests/test_instrument_panel.py`, and the day and slow lists in `tests/conftest.py`), by documents, and by comments only in three files, on the readers' words: `tests/test_captain_trials.py` (the station stranger's account), `tests/test_held_work.py` (the count's words) and `data/evolutions/answer_private_signal.yaml` (its header and crew words; its data loaded the same as on 7aac600f). No file under `freesail/`, no data value and no test's body of this package changed after 7aac600f, so what sections 3, 5 and 6 measured there stands on it |
-| [HASH] | the hash reported | [H2] with section 7's figures and these two rows written: this report alone |
+| **94112f46** | **7aac600f merged with the trunk at da390cea** | **both tiers whole (section 7); lint**. It differs from 7aac600f by the trunk's package 135, step 1 (`client/`, `tests/test_ship_gl.py`, `tests/test_ship_gl_depth.py`, `tests/test_view_payload.py`, `tests/test_instrument_panel.py`, and the day and slow lists in `tests/conftest.py`), by documents, and by comments only in three files, on the readers' words: `tests/test_captain_trials.py` (the station stranger's account), `tests/test_held_work.py` (the count's words) and `data/evolutions/answer_private_signal.yaml` (its header and crew words; its data loaded the same as on 7aac600f). No file under `freesail/`, no data value and no test's body of this package changed after 7aac600f, so what sections 3, 5 and 6 measured there stands on it |
+| the hash reported | the commit that carries this report as it stands | 94112f46 with section 7's figures and these two rows written, and the trunk merged at 10e79626 (documents only: `docs/dev/CarriedForward-M7.md`, `docs/dev/M7-WorkPackages.md`, `docs/dev/ShipsNudge.md`, `docs/dev/briefs/Brief-Package147.md`). No code, data or test differs from 94112f46 |
 
 Package 138 (the replay) had not joined the trunk, so truth 7-891's replay was measured by the acts road alone (section 0).
 
