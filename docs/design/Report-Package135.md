@@ -282,7 +282,54 @@ The keys page and the plan carry nudge 208's rulings on `pkg-135-plan` (section 
 follows step 1's at the end of this file, so that it meets no other step's report at the file's
 head (section 3).
 
-## 0. The hash and the gate
+## The one hash, with step 1b merged in (nudge 217)
+
+The lead's nudge 217 found that fc78ef12 does not merge on step 1b, and asked for 1b merged into
+this branch, the hunk resolved, and one hash named.
+
+- **The hash:** 65f3d4ab on `pkg-135-keys`, 1b's 5d5794fa merged into this report's commit
+  (31573621) as a merge commit. The report's addition here is the commit after it, and nothing
+  else.
+- **The hunk:** in `client/app.js` at the page's `keydown`, as section 3 below foresaw. Kept: 1b's
+  branch for g, guarded by `glView.key`, with its comment. Dropped: the four lines of `MAP_KEYS`.
+  The comment above the `keydown` now names g as 1b's tester's key, behind `?view=webgl` alone.
+  `client/index.html` merged cleanly. `node --check client/app.js` passes.
+- **`git diff --stat 5d5794fa 65f3d4ab -- client tests`** names this hash's three files, and the
+  rest of the difference is this report:
+
+  ```
+  client/app.js           |  25 ++++---
+  client/index.html       |  13 ++--
+  tests/test_page_keys.py | 194 ++++++++++++++++++++++++++++++++++++++++++++++++
+  3 files changed, 215 insertions(+), 17 deletions(-)
+  ```
+
+- **`core.world.fingerprint_of`:** cb40e7e5f208a654, the trunk's at 35387758, the same as 1b's
+  and fc78ef12's.
+- **Run on it, as nudge 217 asks** (`python -m pytest -n 4 --slow`, the same files as on
+  fc78ef12):
+  - **`tests/test_page_keys.py`:** its five tests pass. The letters typed outside the order box
+    change nothing, the brackets and `\` turn the view and bring it back, and Escape puts the
+    chart's tool down.
+  - **1b's test of g,**
+    `test_the_svg_is_the_default_and_the_webgl_view_is_behind_its_switch`: passes. On the plain
+    page g and `]` leave the SVG drawing her and no canvas; under the switch g turns the view off
+    and on. 1b's other test that presses g, `test_the_words_under_the_pointer_are_the_svgs`,
+    passes too.
+  - **The page's tests run on fc78ef12, now 164 with 1b's four:** 164 passed, none failed or
+    skipped, in 5 minutes 22 seconds. The 164 are `tests/test_browser_probe.py` (13),
+    `test_harbour.py` (52), `test_server.py` (61), `test_page_keys.py` (5), `test_ship_gl.py`
+    (22), `test_ship_gl_depth.py` (7) and `test_pictures.py` (2), with truth 7-448 in
+    `tests/test_known_truths.py` and the browser's test in `tests/test_director.py`.
+  - **And `tests/test_view_payload.py`,** which reads `client/app.js` and which 1b changed: 6
+    passed.
+- **Not run:** the slow tier whole, not asked of this hash (nudge 217), and the fast tier whole,
+  which ran on fc78ef12 (section 0 below) and is the cloud's on the staged tree.
+- **No harbour or browser test of the base failed** on the tree with my files.
+- **The stand-by test** that failed in fc78ef12's fast tier (section 0 below) is package 128's,
+  its third step's line 3 (nudge 217).
+
+## 0. The hash before nudge 217 (fc78ef12), and its tiers
 
 - **The hash:** fc78ef12 on `pkg-135-keys`, the trunk at 35387758 merged into the keys commit
   9e9f0f1d as a merge commit (nudge 210). 9e9f0f1d is one commit on the trunk at 77ad9770. This
