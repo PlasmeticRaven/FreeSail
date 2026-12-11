@@ -1325,3 +1325,34 @@ hang in stays about one tack in twenty. Under it she stays; above it she is brou
 stern. On the hash as named: the table again (2 of 40 at 17 kn and 1 at 25 kn on the war file,
 none on the trader, as measured then), and 7-724's sample pinning the war file's own count of
 ten at 17 kn with its seeds, no wider.
+
+## 19. 2026-12-11: the heave-to sent back is already in her branch; held, a question
+
+Read: the lead's nudge 232 (§18 closed; 55622aea sent back; a new heave-to hash to come, her
+mizen lateen in her lying-to canvas and her furled canvas set as she weighs).
+
+**55622aea is already in her branch, and pushed.**
+- **Merged as c4e7dd0** by your earlier message's word ("Take it as one merge commit, which
+  brings you the trunk too, and write your heave-to rows on it"). It went out in the push of
+  55c60b2 (section 14).
+- **The heave-to before it has been in her branch since 249346f:** f85ca58, by the word of that
+  day (section 11.2).
+- **Her rows written on it** (8092d18, 5c09608) stay as they are, as you say, until the new hash
+  is named.
+- **I have not undone it.** A pushed merge can't be taken out by rewriting her branch: no rebase,
+  no force-push. It can only be reverted by a new commit, and that revert would itself have to
+  be reverted to take a new hash that builds on 55622aea.
+
+**The question: how does the new hash stand to 55622aea?**
+- **(a), my pick: it builds on `claude/pkg-90-heave-to` at 55622aea.** Then I take it as one
+  merge commit when it is named, and it brings its change on top. Nothing is undone meanwhile,
+  and her 7-722 rows are measured again on it.
+- **(b): it starts afresh from the trunk.** Then I need the lead's word on taking the old heave-to
+  out: reverting c4e7dd0 and the heave-to part of 249346f by new commits, or another way. I do
+  nothing until then.
+
+**The tack reading comes first, as you say, merged on its own.** Her branch already holds the
+heave-to at 0a0da405 beneath it. So did my scratch tree, where 7-724 was measured (section 16).
+The tack's settle gives no heave-to order, so I expect no change from it. When the tack reading
+is named, the table and the seed-7 rows are measured again on her branch as it then stands, and
+I will say if any row moves.
