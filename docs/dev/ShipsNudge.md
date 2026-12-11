@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 02:50 UTC (THE POLACRE'S HEAVE-TO: build the road that holds: main topsail close-reefed and backed, fore lateen reefed at the driver's trim, main staysail flat; heave to takes the reefs itself where she is not already reefed, so the order serves alone, and says so; by the wind with no hole, measured in 8, 12, 15, 20 and 25 kn; truth 12 not loosened, her own truth beside it; its own hash on claude/pkg-90-heave-to). Nudge number: 188.
+Latest note: 2026-12-11, 03:06 UTC (PACKAGE 135 STEP 1 IS AT THE GATE: staged clean with its report, the cloud dispatched, two readers on it; THE LOG's LOOKOUT LINES: yes, the log sent to any client or seat is held to the readings' rule, the lookout's judged bearing and distance and not the truth; the engine's, in step 2 or its own small hash, the payload test's walk widened to the log; fault 93). Nudge number: 189.

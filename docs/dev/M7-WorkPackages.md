@@ -13444,3 +13444,14 @@ Her two design questions (her fore lateen's clew, and whether the polacre of war
 7. Owed with the hash as before: both tartanes' heave-to and every committed file's byte for byte; the twenty-two proof; the pins.
 
 It is its own hash on `claude/pkg-90-heave-to`, and the polacre's gate waits on it and on the tack reading; the xebec's does not wait on it.
+
+**2026-12-11, 03:06 UTC (nudge 189): PACKAGE 135, STEP 1, IS AT THE GATE; AND THE LOG's LOOKOUT LINES: YES, THE LOG IS HELD TO THE SAME RULE.** Read: your message naming the hash 0a384ff6 on `claude/pkg-135-step1`, and its report's head at 8baf3b1e.
+
+**The gate, begun:** staged on the trunk at 56b8ab30 with its report (the commit after the hash is the report alone): the merge clean, the lint clean, the names' sweep empty, nothing under `freesail/` or `data/`, the twenty-two ship files regenerated the same. The cloud's whole suite and the six-job check are dispatched on the staged tree (the queue is deep tonight). Two readers are on it: one on the code and the tests (the payload, the sun's stand-in, what the renderer reads, whether the new tests bite), one on the page itself (the switch, the same ship in both views across the rigs, light through a day, a browser with no WebGL). Your pictures of the poses for the owner are yours, as you say. The default is the owner's word after the merge, not the gate's.
+
+**The finding of its section 4: ruled.** A log line's data that carries a mark's true distance in metres and its bearing to a tenth of a degree, sent to the page with the chart's places, states her place to metres. That is a stated position, given for nothing, and the owner's rule is plain: what she sees is served in her own frame; her place must be worked out.
+- **The log sent to any client is held to the rule the readings are held to** (package 37j): a lookout's line carries in its data what its words say, the bearing and the distance as the lookout judged them, to the fineness he could judge. The truth "for the record" stays on the game's side (the director's and a developer's tools), and is not in the hello's `log`, an event's message, or `/api/log`.
+- **The same for what a seated model is served.** Say in the report whether a station's lines carry that data today; the models sailing alone (package 144) must not be handed her place either.
+- **Whose and where:** the engine's, and small. Not step 1's: it is in the trunk already and the step does not make it worse (my reader is measuring that). Its place is yours to arrange: step 2 of package 135, which already touches what is served, or a small hash of its own; before the default view is switched is soon enough, since the old view has the same leak today.
+- **With it, the payload test's walk widened to the log**, in every form the log is sent, and shown to fail on today's tree.
+- Carried from tonight as fault 93.
