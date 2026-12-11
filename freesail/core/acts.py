@@ -366,30 +366,43 @@ def _copy(v: Any) -> Any:
 
 
 def apply_state(h: Any, encoded: dict[str, Any]) -> None:
-    """A journaled state set on a harness, and the rules-based captain told of it. A
-    station driven by its acts whose state takes him out of his sleep (package 138, its
-    second pass) is woken by his needs as the play's `_resume_from_stand_by` woke him, so
-    that he grows tired again and falls asleep where he did."""
+    """A journaled state set on a harness, and the rules-based captain told of it.
+
+    A station driven by its acts (package 138, its second pass): an act journals what
+    changed since the station's last journaled state, and what the replay's own world did to
+    the station between two acts outside any act (his needs' words to him, his falling
+    asleep where he stood) was in play done, and undone or read by a sample, between the
+    same two acts. So his state is set back to the last journaled before an act's change is
+    laid over it: his state after each act is the play's `state_of` at it. And where it
+    takes him out of his sleep, his needs wake him as the play's `_resume_from_stand_by`
+    did, so that he grows tired again and falls asleep where he did; what the waking tells
+    him was told in play to a sample before the act."""
+    driven = bool(getattr(h, "driven", False))
     asleep = _asleep(h)
-    undo = (getattr(h, "__dict__", None) or {}).pop("_asleep_undo", None)
-    if undo:
-        # a station driven by its acts that fell asleep where he stood in the replay, as in
-        # play outside any act: his state as the play's last act left it, before this one's
-        for k, v in undo.items():
-            setattr(h.agent, k, v)
-    for k, v in decode(encoded).items():
+    journaled = (getattr(h, "__dict__", None) or {}).get("_journaled") if driven else None
+    if journaled is not None:
+        _set(h, decode(journaled))
+    _set(h, decode(encoded))
+    if driven:
+        h.__dict__["_journaled"] = {**(journaled or {}), **encoded}
+    sync = getattr(h, "_sync_captain", None)
+    if callable(sync):
+        sync()
+    if asleep and driven and not _asleep(h):
+        person_and_needs = getattr(h, "_person_and_needs", None)
+        person, keeper = person_and_needs() if callable(person_and_needs) else (None, None)
+        if person is not None and keeper is not None:
+            notices = list(h.agent.notices)
+            keeper.wake(person, h, "")
+            h.agent.notices[:] = notices
+
+
+def _set(h: Any, state: dict[str, Any]) -> None:
+    for k, v in state.items():
         if k.startswith("agent."):
             setattr(h.agent, k.removeprefix("agent."), v)
         else:
             setattr(h, k, v)
-    sync = getattr(h, "_sync_captain", None)
-    if callable(sync):
-        sync()
-    if asleep and getattr(h, "driven", False) and not _asleep(h):
-        person_and_needs = getattr(h, "_person_and_needs", None)
-        person, keeper = person_and_needs() if callable(person_and_needs) else (None, None)
-        if person is not None and keeper is not None:
-            keeper.wake(person, h, "")
 
 
 def _asleep(h: Any) -> bool:

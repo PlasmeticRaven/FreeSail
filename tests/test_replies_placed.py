@@ -596,8 +596,8 @@ def test_truth_7_905_the_loader_says_where_a_replay_parted_and_on_which_system(t
     assert report.words[1] == (
         "A station's notes are not all as written in play: the officer of the watch's aboard "
         "the Amazon from Morning watch (04:00), tick 15 (1 of its 2 entries). They are a "
-        "station's notes alone: the log is the play's as far as the save's marks of it reach, "
-        "to Morning watch (04:00), tick 20, and as replayed after it."
+        "station's notes alone: the log is the play's to its line 20, of Morning watch (04:00), "
+        "tick 20, as far as the save's marks of it reach, and as replayed after it."
     )
     # (viii) where the log parts, a station's notes that differ before it are said too
     _, report = replay.load_report(p, ship_factory, until_tick=40)
@@ -607,7 +607,7 @@ def test_truth_7_905_the_loader_says_where_a_replay_parted_and_on_which_system(t
         "same beginning.",
         "A station's notes are not all as written in play: the officer of the watch's aboard "
         "the Amazon from Morning watch (04:00), tick 15 (1 of its 3 entries). They are a "
-        "station's notes alone: the log was the play's until then.",
+        "station's notes alone: the log was the play's until tick 20.",
     ]
     # (ix) a journal the replay keeps under a name the save has none for is said
     d = json.loads(json.dumps(data))
@@ -808,6 +808,13 @@ def test_truth_7_905_f_a_station_replayed_by_its_acts_falls_asleep_where_it_did(
     assert report.road == replay.BY_ACTS
     assert asleep(loaded.agent_journals["officer of the watch"].save()) == slept
     assert lines(loaded) == lines(world)
+    # his state at the end the play's (the reader's finding: the words his needs told him
+    # in the replay piled up in his notices, which a door taking him up is served)
+    from freesail.core.acts import state_of
+
+    played, again = world.agents["officer of the watch"], loaded.agents["officer of the watch"]
+    assert state_of(again) == state_of(played)
+    assert again.agent.notices == played.agent.notices
     assert not any("parted" in w or "notes" in w for w in report.words), report.words
 
 

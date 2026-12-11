@@ -1133,14 +1133,18 @@ def _digests_at(log: Any, counts: list[int]) -> dict[int, str]:
     return out
 
 
+WHOLE = (-1, -1)  # `log_parting`: a block's log checked to its end
+
+
 def log_parting(
     block: dict[str, Any], log: Any, until: int, end: int
-) -> tuple[int | None, tuple[int, int] | None]:
+) -> tuple[tuple[int, int] | None, tuple[int, int] | None]:
     """How far a block's log could be checked against the play's, and where the replay's log
-    parts from it (package 138, its second pass): `(checked_to, where)`. `checked_to` is the
-    save's end where the whole log was checked (its marks and its log at the end), the tick
-    of the last mark checked at a load to a tick (the lines after it, to the tick loaded to,
-    are not checked: the save marks every tenth line), None where nothing could be.
+    parts from it (package 138, its second pass): `(checked_to, where)`. `checked_to` is
+    `WHOLE` where the whole log was checked (its marks and its log at the end); at a load to
+    a tick, (lines, tick) of the last mark checked, the log's first `lines` lines, the last
+    of them at `tick` (the lines after it, to the tick loaded to, are not checked: the save
+    marks every tenth line); None where nothing could be.
     `where` is (after, by): between the tick of the last mark it agrees with and the tick of
     the first it does not, or the save's end where the marks agree and the log at the end
     does not (after -1: a save with no marks); None where it agrees."""
@@ -1152,16 +1156,16 @@ def log_parting(
     ]
     saved_end = block.get("log_end") if whole else None
     again = _digests_at(log, [int(m[0]) for m in marks])
-    after = 0
+    after, reached = 0, None
     for m in marks:
         if again.get(int(m[0])) != m[2]:
-            return after, (after, int(m[1]))
-        after = int(m[1])
+            return reached, (after, int(m[1]))
+        after, reached = int(m[1]), (int(m[0]), int(m[1]))
     if isinstance(saved_end, dict):
         if len(log) != saved_end.get("lines") or log.digest() != saved_end.get("digest"):
-            return after, (after if marks else -1, end)
-        return end, None
-    return (after if marks else None), None
+            return reached, (after if marks else -1, end)
+        return WHOLE, None
+    return reached, None
 
 
 def _entry_key(entry: dict[str, Any], keys: Any) -> tuple[Any, ...]:
@@ -1297,7 +1301,7 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
         f for f in world.__dict__.pop("replay_partings", None) or [] if int(f["tick"]) <= until
     ]
     notes = journal_notes(data, world, until)
-    reach: list[int | None] = []
+    reach: list[tuple[tuple[int, int] | None, str, Any]] = []
     marked = False  # whether the save marks its logs at all
     parts = []
     for hid, block, hull in _hull_pairs(data, world):
@@ -1306,7 +1310,7 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
             continue
         marked = marked or bool(block.get("log_marks")) or bool(block.get("log_end"))
         checked_to, where = log_parting(block, log, until, end)
-        reach.append(checked_to)
+        reach.append((checked_to, hid, hull))
         if where is not None:
             parts.append((where, hid, hull))
     missing = _missing_hulls(data, world) if until >= end else []
@@ -1373,16 +1377,19 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
             )
         before = [n for n in notes if int(n["tick"]) < span[0]]
         if before:
-            out.append(_notes_words(data, before, "the log was the play's until then"))
+            out.append(_notes_words(data, before, f"the log was the play's until tick {span[0]}"))
         return out
     if notes:
-        if reach and all(r == end for r in reach):
+        if reach and all(r == WHOLE for r, _, _ in reach):
             log = "the log is the play's"
-        elif reach and all(r is not None for r in reach):
-            last = min(r for r in reach if r is not None)
+        elif reach and all(r is not None for r, _, _ in reach):
+            (lines, last), hid, hull = min(
+                ((r, h, x) for r, h, x in reach if r != WHOLE), key=lambda t: t[0][1]
+            )
+            whose = "the log" if not hid else f"the {_ship_name(world, hid, hull)}'s log"
             log = (
-                f"the log is the play's as far as the save's marks of it reach, to "
-                f"{stamp_at(data, last)}, tick {last}, and as replayed after it"
+                f"{whose} is the play's to its line {lines}, of {stamp_at(data, last)}, tick "
+                f"{last}, as far as the save's marks of it reach, and as replayed after it"
             )
         elif marked:
             log = "the log is as replayed, the save's marks of it reaching no tick before this"
