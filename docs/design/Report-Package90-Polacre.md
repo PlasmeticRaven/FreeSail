@@ -899,3 +899,53 @@ the next section.
 **Next:** the 12 and 17-kn rows (section 12). The lead's choice of reading, then 7-724 pinned.
 The heave-to hash named again, then her rows. Then both tiers whole, `every_hull`, and the
 testing report last.
+
+## 12. 2026-12-11: her table in 12 and 17 kn, for rule 2's figure
+
+The same harness on the same tree as sections 10.1 and 11.1: 9d163f1 in a scratch worktree, 40
+seeds a wind, measured from "Ready about". Each cell gives through by the head / round by the
+stern / fallen off on the old tack.
+
+| wind | the merchant polacre: the hash | the trunk's tack | the polacre of war: the hash | the trunk's tack |
+|---|---|---|---|---|
+| 12 kn | 40 / 0 / 0 | 35 / 3 / 2, 302 m lost | 40 / 0 / 0 | 16 / 16 / 8, 315 m lost |
+| 17 kn | 40 / 0 / 0 | 0 / 39 / 1, 317 m lost | 37 / 0 / 3, 617 m lost | 8 / 32 / 0 |
+
+**Her whole table on the hash: those left on the old tack, of 40:**
+
+| | 8 kn | 12 kn | 15 kn | 17 kn | 20 kn | 22 kn | 25 kn |
+|---|---|---|---|---|---|---|---|
+| the merchant polacre | 0 | 0 | 0 | 0 | 3 | 8 | 17 |
+| the polacre of war | 0 | 0 | 0 | 3 | 13 | 26 | 37 |
+
+**The figure, by nudge 200's measure.** The game's wind words (`units.describe_wind_strength`)
+bound a moderate breeze at 11 kn, a fresh breeze at 17, a strong breeze at 22 (also
+`LATEEN_TACK_KN`) and a moderate gale at 28. On the hash:
+- **At 17 kn neither file is left on the old tack in more than one tack in ten:** the polacre of
+  war 3 of 40, the merchant polacre none.
+- **At 22 kn the polacre of war is left there 26 times in 40,** and 13 already at 20 kn.
+- **So the highest of the game's figures that holds is 17 kn,** the start of a fresh breeze. It
+  is the figure nudge 200 named as likely.
+
+**What she would do under it** (the hash's timing under 17 kn, the trunk's at and over it; the
+rows as measured, the mean wind at the order):
+
+| | 8 kn | 12 kn | 15 kn | 17 kn | 20 kn | 22 kn | 25 kn |
+|---|---|---|---|---|---|---|---|
+| the merchant polacre | 39 / 0 / 0 | 40 / 0 / 0 | 40 / 0 / 0 | 0 / 39 / 1 | 3 / 37 / 0 | 2 / 38 / 0 | 2 / 38 / 0 |
+| the polacre of war | 39 / 0 / 0 | 40 / 0 / 0 | 40 / 0 / 0 | 8 / 32 / 0 | 8 / 32 / 0 | 15 / 25 / 0 | 21 / 18 / 1 |
+
+- **Both files end on the new tack in every wind:** at most 1 tack in 40 is left on the old
+  tack, in 17 kn (the merchant polacre) and 25 kn (the polacre of war). The refusals for want
+  of way in 8 kn are apart.
+- **The cost, as nudge 200 accepted it,** falls on the merchant polacre from 17 to 22 kn. On the
+  hash she came through by the head 40, 37 and 32 times in 40 there. Under the figure she comes
+  round by the stern and is told so.
+- **Seventeen knots itself goes to the trunk's tack** by "at and over it". On the hash both
+  files held there (40 and 37 through by the head). If the lead reads the figure as the last
+  wind the hash holds in, that is the same 17 kn and the line is drawn on its other side. Both
+  readings are measured above.
+
+**Next:** unchanged. The lead's choice, then 7-724 pinned on the reading that stands. The
+heave-to hash named again, then her rows. Then both tiers whole, `every_hull`, and the testing
+report last.
