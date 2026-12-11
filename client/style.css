@@ -179,6 +179,8 @@ main {
 #ship-gl { position: absolute; display: block; }
 #ship-gl[hidden] { display: none; }
 .caption-band { flex: none; padding: 2px 8px; color: var(--ink-soft); font-size: 13px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* step 1b: the panel's own notice where the WebGL view was asked for and cannot be drawn */
+.ship-notice { flex: none; padding: 2px 8px; color: var(--ink-soft); font-size: 12px; font-style: italic; line-height: 1.5; }
 
 .ship-view .hull { stroke: var(--hull-far); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .ship-view .hull.side { fill: var(--hull); }
