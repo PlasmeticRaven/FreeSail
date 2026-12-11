@@ -33,9 +33,18 @@ logically."
    used, and the chart is never mended to fit the model.
    - **2.1, tier 1's bound 1 is reversed.** A cell the chart calls sea stays sea, whatever cliff
      the model stands there. The chart is not mended for it.
-   - **2.2, item 1:** a height from a source, or a judged one, that the model contradicts is
-     kept. The model's height there is not used. Still check the point's place, as written. Rule
-     5.5 is settled: kept.
+   - **2.2, item 1:** a height from a period source that the model contradicts is kept. The
+     model's height there is not used. Still check the point's place, as written. Rule 5.5 is
+     settled: kept, for a sourced height.
+     - **A judged height is otherwise (the owner, 2026-12-11, through the lead's nudge 213).**
+       This supersedes the line's first reading, which kept a judged height too. The owner's
+       words: "No, a judged figure isn't necessarily part of the historical basis, and a modern,
+       sourced figure can stand for it, as long as it reasonably would not have changed much,
+       like the height of a fort."
+     - So a height a builder judged or wrote from memory may be replaced by the model's, old
+       beside new, where the thing reasonably would not have changed much.
+     - Where it may well have changed, the judged height stays, and the ground is shaped to read
+       logically.
    - **2.2, item 7, and rule 5.6:** today's breakwaters, cranes, chimneys and buildings that the
      historical chart does not have are not used. They are taken out of the heights, not drawn.
 2. **A feature the chart has and the model lacks is filled by judgement, to read logically.**
