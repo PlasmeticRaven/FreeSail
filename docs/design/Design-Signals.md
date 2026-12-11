@@ -311,6 +311,28 @@ neutral's colours who fails it is a stranger still, to be closed and hailed; one
 enemy's colours was an enemy already. A privateer's doctrine may bluff (`bluff_private_signal:
 true`: a wrong reply drawn under the seed, which some did); a merchant shows nothing.
 
+**Package 136 (the owner's notes of 10 December, note 13; the owner's standard as the lead
+ruled it that day): a rules captain never fires first on a ship that shows his own nation's
+colours; doubt makes him wary, only a hostile act makes him fight.** What is above stands
+with these changes (`docs/design/Report-Package136.md`): silence from a man of war under his own
+colours holds her *in doubt* (`recognised` with `enemy: None` and `doubt`), never an enemy by
+the signal alone; a wrong reply is still an enemy, being an act. The challenge stays open:
+a right reply seen at any time, or a right answer to his hail, clears her, so long as
+neither ship has fired on the other. Ships of one company (under his orders, he under
+hers, under one commander, one squadron set) and a prize of his own nation are not
+challenged. The reply goes up at once (`data/evolutions/answer_private_signal.yaml`, the
+signal hands, behind no work). A deck challenged that holds the table is told its reply is
+due and by when (`signal.private_due`, urgent, waking a sleeper). In doubt of a man of war he
+beats to quarters and closes her to hail (the stimulus `stranger in doubt`; one of a force
+his overmatched rule would haul off from is neither closed nor run from), and within hail
+hails her, "What ship is that?": an answer in his side's words clears her, an enemy's
+nation makes her an enemy, and none within five minutes makes her one ("makes no answer to
+the hail either"); a ship a station commands has her station's turn first (the mark
+`station_turn_from` the harness writes on her captain), and one released or paused before
+it is answered for by her book. James 1902, vol. 6, pp. 142–144 (the *Primrose* and the
+*Duke of Marlborough*, 1814) and vol. 5, pp. 275–276 (the *Little Belt*, 1811) are the
+period's own: the challenger clears for action, closes and hails, and fires on cause.
+
 ### The hail: the three bodies
 
 Within hail (`ships.HAIL_NM`, four cables) the orders `hail her`, `hail the brig`, `hail

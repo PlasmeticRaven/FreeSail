@@ -806,16 +806,20 @@ meaning, the night and fog signals, the convoy's instructions).
 (`signal.seen` routine, `signal.read` notable: "The brig-sloop of war's signal is No. 54,
 tack in succession"; "a signal we cannot read: not of our book"); the private signal made,
 answered and judged (`signal.private`, `signal.private_reply`, `signal.private_judged`,
-urgent when it makes an enemy: "The cutter answers the private signal wrong: a stranger
-under false colours, an enemy"); a hail heard (`hail.heard`, urgent: "The frigate, within
-hail, hails us: 'What ship is that?'", carried under `heard` in the station's next sample as
-the deck's conversation is) and answered (`hail.answered`); a light seen at night and a bell
+urgent when it makes an enemy or holds a man of war in doubt: "The cutter answers the private
+signal wrong: a stranger under false colours, an enemy"; package 136: "... held in doubt until
+she answers it or our hail", and the clearing lines that may follow it); a challenge made to
+us, our reply due (`signal.private_due`, urgent, waking a sleeper: "The private signal is made
+to us: our reply is due by 10:07; ..."); a hail heard (`hail.heard`, urgent: "The frigate,
+within hail, hails us: 'What ship is that?'", carried under `heard` in the station's next
+sample as the deck's conversation is; a hail of doubt adds that an answer is wanted) and
+answered (`hail.answered`); a light seen at night and a bell
 or a gun heard in fog (`lookout.sighting`); a shot under false colours (`action.false_colours`,
 urgent). The events for `at` and a stand-by: `her colours change`, `she hoists her colours`,
 `she hauls down her colours`, `a signal made`, `a signal seen`, `a signal read`, `a signal
-answered`, `the private signal made`, `the private signal answered`, `the private signal
-right`, `the private signal wrong`, `hailed`, `a hail answered`, `a light seen`, `a gun
-heard`.
+answered`, `the private signal made`, `the private signal made to us` (or `challenged`;
+package 136), `the private signal answered`, `the private signal right`, `the private signal
+wrong`, `hailed`, `a hail answered`, `a light seen`, `a gun heard`.
 
 **The orders** (object `signals`, by their words): `hoist the colours`, `hoist French
 colours` / `hoist false colours`, `haul down the colours`, `hoist the ensign union down`,
