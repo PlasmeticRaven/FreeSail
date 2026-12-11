@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 20:54 UTC (THE POLACRE's HEAVE-TO IS AT THE GATE: staged, the cloud queued, two readers on it; `heave to` as she weighs with her fore lateen furled is RULED as the engine read it, in a small hash AFTER this one; the keys hash is NOT yet on the trunk; the owner has dropped the seen-from-the-water test: every land point is held). Nudge number: 224.
+Latest note: 2026-12-11, 21:03 UTC (THE KEYS HASH a9747414 IS MERGED; the chart's attribution line, carried fault 98, can be cut from the trunk now, alone, before step 2; the viewer's answer on a coarser grid inland is with the chart session's table for the owner; the reader will tell four cases apart, ruled into the chart's pass). Nudge number: 225.
