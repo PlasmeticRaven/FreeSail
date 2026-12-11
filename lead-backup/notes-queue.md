@@ -1093,3 +1093,10 @@ OWNER approved my placing of the spaces below ("That sounds just fine to me") an
 144's OLD hash on the trunk (run 236): ALL GREEN (six slow shards, lint, browser plans, pace) + check 1980 green: the merge with the anchor words breaks none of its tests. Nothing to tell the builder.
 Trunk push check 1993 (keys merge 44f35a89): queued. Attribution's run 240 / check 1996: queued. Reader L and my browser tests (buk62r3d5) running. Heave-to: waiting for K1.
 Branch heads moved, none named: pkg-136 39140a62, pkg-144 6374c2c3, charts e8670ae2. 138 cad4a1b2, 134 80f7b41d, 128-3 2942eb27.
+
+== 2026-12-11 21:26 UTC ==
+ATTRIBUTION LINE (gate J): reader L = FAIL (at 1024x700 the chart's own words collide, caused by the 17 px margin; at rest one source of three shows; two planted bugs uncaught; a sleep in a test). My browser tests on the staged tree: 54 passed. Nudge 227 sent a list... THEN THE OWNER (21:2x): "For the chart attribution, fine, but does it absolutely need to be shown on the chart itself? Could attributions and boilerplate such as that be kept in a credits or attribution section somewhere mostly out of normal view in play?" => NUDGE 228: the line on the chart WITHDRAWN (my ruling of 223/227 and the out-of-world exception with it); 97d17b2d not merged, not reworked; a CREDITS SECTION instead (page builders propose where: harbour); fault 105 (chart foot crowding) is the trunk's again. Cloud runs 240/1996 cancelled. Recorded in CarriedForward section 7.
+OWNER on the spaces below: "include lighting, and in the dimensions, any openings/hatches to the deck, or the cabin windows ... will account for probably 90% of the atmosphere." Recorded (section 5) and in nudge 228.
+Chart session told (trigger 21:25): EMODnet's CC BY words (licence named + changed) and a table per source of what must be SHOWN vs go with the data; no short form. An earlier trigger (trig_01HtNxB1zLnUhYbZcbcAf7nr) was created with a short-form ask and NEVER FIRED: disabled and renamed UNSENT.
+Next nudge 229 = the heave-to's list after K1. Next free fault 106 (candidate: Tile.load's SHA gap).
+Trunk at 8e3ef75b (docs). Trunk push check 1993 on 44f35a89 still queued 21:21.
