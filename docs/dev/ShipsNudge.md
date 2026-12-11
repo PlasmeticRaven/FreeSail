@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 21:39 UTC (THE POLACRE OF WAR LEFT ON THE OLD TACK IN 2 OF 40 AT 17 KN: road (a), accepted and recorded; the line stays at 17 kn; what she is told in those two tacks must be true and is read into her report; 7-724's sample pins the count as measured on the named hash). Nudge number: 231.
+Latest note: 2026-12-11, 21:48 UTC (THE POLACRE's HEAVE-TO RULED, 55622aea does not pass: "Hove to" is never said outside the band; the one order serves plain sail on any point of sailing by working her mizzen lateen's sheet; as she weighs, your list 2; little or no sail is not made to work, only told truly; ONE hash named again; the reader of the code's findings follow as an addendum). Nudge number: 232.
