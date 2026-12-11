@@ -3,6 +3,12 @@
 The pilot's builder, 10 December 2026, for the lead (nudge 170, item 1; the owner's note 18).
 Nothing here is begun. Facts are the trunk's at 07220321; the measures were taken there.
 
+**Added 11 December 2026 (the lead's nudge 189, fault 93): the log held to the readings' rule, in this step.** Step 1's report (section 4, on `claude/pkg-135-step1` at 8baf3b1e) found that a lookout's log line carries in its data a mark's true `distance_m` and its bearing to a tenth of a degree (`freesail/world/lookout.py`, `_line_data`). The page is sent the log (the hello's `log`, each event's message, `/api/log`) and the chart's places, so the log states her place to metres. Ruled:
+- **The log sent to any client is held to the readings' rule** (package 37j). A lookout's line carries in its data what its words say: the bearing and the distance as the lookout judged them, to the fineness he could judge. The truth "for the record" stays on the game's side (the director's and a developer's tools), and is in none of the hello's `log`, an event's message or `/api/log`.
+- **The same for what a seated model is served.** The step's report says whether a station's lines carry that data today. The models sailing alone (package 144) are not handed her place either.
+- **The payload test's walk is widened to the log,** in every form the log is sent, and shown to fail on today's tree.
+- This step carries it because it already changes what is served. It lands before the default view is switched; the old view has the same leak today.
+
 1. **Base.** A branch from the trunk once step 1 has joined; ONE hash at the gate, gated as one
    that changes what a seat is served. It moves the rules' fingerprint (`freesail/` changes).
 
