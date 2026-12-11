@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 03:06 UTC (PACKAGE 135 STEP 1 IS AT THE GATE: staged clean with its report, the cloud dispatched, two readers on it; THE LOG's LOOKOUT LINES: yes, the log sent to any client or seat is held to the readings' rule, the lookout's judged bearing and distance and not the truth; the engine's, in step 2 or its own small hash, the payload test's walk widened to the log; fault 93). Nudge number: 189.
+Latest note: 2026-12-11, 03:14 UTC (A FISHING TARTANE, by the owner's word: a fisherman's description and her gear through her generator, a small hash of its own, the words she is filed under told to the lead for package 146; AND THE POLACRE'S RANGES AUDIT: her era notes without the modern citation, three files opened to her for her rows). Nudge number: 190.
