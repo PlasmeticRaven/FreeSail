@@ -88,7 +88,7 @@ For each: what the test asserted before and asserts now; the changed copies of t
 
 ### The timing table
 
-Refreshed from the six Linux junit files of run 48715255341 by `python tools/test_census.py timings`. The table's figures, the timed run's shard walls beside step 2's (43.7, 45.9, 76.1, 57.9, 48.5, 50.7 min) and the run's id are in `timing-table.md`.
+Refreshed from the six Linux junit files of run 48715255341 by `python tools/test_census.py timings`. The table's figures before and after, what each shard is dealt under it (4.16 measured hours each) and that run's shard walls beside step 2's (43.7, 45.9, 76.1, 57.9, 48.5, 50.7 min) are in `timing-table.md`. The timed run under the new table is started on the reported commit, so its walls and its id are in the reporting message.
 
 ### The first weekly Windows run (47513184952, the trunk at adb3ec70)
 
