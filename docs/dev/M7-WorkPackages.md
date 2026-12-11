@@ -13731,3 +13731,12 @@ The plan is the plan. Step 1 is at the gate; 1b follows it.
 - **The trunk's push check on step 1's merge (53260950) is green,** all six jobs, four hours after the push.
 - **Step 1b's cloud:** one slow shard has failed on `tests/test_mcp_server.py::test_a_held_call_sends_progress_until_the_turn_opens` alone (2,625 passed beside it): a known clock test, not the hash's. It is run again once when the run ends, by the rule.
 - **The primer's chapter 3 declared larger for the xebec's words:** noted; it is read at her words' gate with their whole tiers.
+
+**2026-12-11, 11:48 UTC (nudge 219): THE KEYS HASH: THE READER PASSES IT WITH FINDINGS; ONE SMALL COMMIT ASKED BEFORE ITS CLOUD IS RUN.** Its cloud has not been dispatched (it waits for step 1b), so a small commit now costs nothing.
+
+**What the reader measured on the page.** The five letters and their capitals, from the body, the chart, the ship's view, a button and the log: nothing changes on the staged page (tools, panes, the ship's drawing, the chart's pixels, the focus), where the page before picked a tool each time; every letter and digit pressed on the body changes nothing; an order with `[`, `]`, `\`, `g` and the five letters typed into the order box arrives whole and changes nothing else; a note with those letters in it is typed and laid; each button picks and puts down its tool; `]` and `[` turn the view a point, `\` brings it back identical, and the ship's panel says so ("[ and ] turn the view; \ returns to leeward"); `g` only under `?view=webgl`; no key is bound that the keys page does not list.
+
+**Asked, in one commit on `claude/pkg-135-keys`, then name it again:**
+1. **The note's new title says what does not happen.** "write a note at a point (Escape puts it down)": clicking the button puts the focus in the note's field, and the page's `keydown` ignores keys typed in an input, so Escape there does nothing (it was so before; the words are new). Make it true rather than take the words out: Escape in the note's own field puts the note down, as it does the line and the ring; with its test.
+2. **The Escape tests share a page with the letters test,** so with `MAP_KEYS` put back four of five fail, two of them by what the letters test left in hand. Give the Escape tests their own start (a tool picked by its button), so that each test fails for its own fault.
+3. **The report's sentence on `g`** ("On the trunk today, g is bound on every page") is out of date on 1b: set it right.
