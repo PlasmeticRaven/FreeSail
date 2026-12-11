@@ -975,3 +975,8 @@ No hash named. Nothing at the gate. Next nudge 224; next free fault 104.
 == 2026-12-11 17:53 UTC (check-in) ==
 Runs 235 / 1969 / 1970 IN PROGRESS. 235: lint + browser plans green, six slow shards running. 1969 (trunk cb4737fa): five of six green, Ubuntu shard 1 running. 1970: three green, three running.
 Branch heads: pkg-136 dea88c7b (moved), pkg-144 3bc4b6ee (moved), charts c81e8e0c, pkg-138 cad4a1b2 (its push check running), pkg-134 80f7b41d, pkg-128-step3 2942eb27. No hash named.
+
+== 2026-12-11 18:46 UTC (check-in) ==
+TRUNK CHECK 1969 (cb4737fa: anchor words + 135 step 1b + 147 step 1) = GREEN, all six. Owner to be told.
+Keys hash: check 1970 GREEN. Run 235: slow shard 2 FAILED on tests/test_mcp_server.py::test_a_held_call_sends_progress_until_the_turn_opens ALONE (1 failed, 1936 passed) = known clock test -> re-run failed jobs ONCE when the run completes (shard 0 still running at 18:44; background wait started). Shards 1, 3, 4, 5, lint, browser plans green.
+Branch heads: pkg-136 3dc87b01 (moved again), others unchanged. No hash named.
