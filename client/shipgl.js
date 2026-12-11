@@ -1,6 +1,7 @@
-/* shipgl.js: the ship drawn through WebGL2 (package 135, step 1), from the client's own model,
- * beside the SVG view behind a switch (`?view=webgl` or the key g in app.js), never the default;
- * the SVG view (shipview.js) is still drawn where WebGL2 is missing or its context is lost.
+/* shipgl.js: the ship drawn through WebGL2 (package 135, steps 1 and 1b), from the client's own
+ * model, beside the SVG view behind a switch (`?view=webgl`, and there the key g, in app.js),
+ * never the default; the SVG view (shipview.js) is still drawn where WebGL2 is missing or its
+ * context is lost.
  *
  * What it reuses: `Projection.buildSkeleton`'s figures, in the ship's own metres, and its
  * orthographic view (her heel, then the facing), done here in the vertex shader. What it
@@ -9,6 +10,10 @@
  * - A sail of three or four edges is the Coons patch of its curved edges (GRID by GRID cells);
  *   any other outline is ear-clipped flat in its own plane. A sail cut at its mast for the
  *   painter is drawn whole, once (`piece.whole`).
+ * - A sail held by her masts (`pressed`, step 1b): where a sail's belly would carry its cloth
+ *   through a mast (a square sail aback; the bowsprit and jib boom alike), the cloth is stopped at
+ *   the mast's face and lies against it, falling away behind it beside the mast, the rest of the
+ *   belly as it was. A sail aback takes the plain canvas, its shape and light showing it aback.
  * - Her side, its wales and its bands are laid as freesail/ship/form.py lays the side: at each
  *   height straight from one station to the next (`ruledTriangles`), their normals averaged
  *   where the strips meet. Every other hull figure is ear-clipped in its own plane. A figure
@@ -39,6 +44,19 @@
   // layer nearer (ROD_NUDGE), lit round across its width
   var SPAR_RADIUS = 1 / 72, ROD_RADIUS = 1 / 96, ROD_NUDGE = 0.1;
   var MAST_RUNS = { mast: 1, topmast: 1, topgallant_mast: 1, royal_mast: 1, bowsprit: 1, jib_boom: 1 };
+  // a sail held by her masts (`pressed`, step 1b; the pilot's `opts.aback`), a mast's radius
+  // SPAR_RADIUS of its whole run (the bowsprit and jib boom alike): how near a mast's way must lie
+  // to a sail's surface for the sail's belly to carry its cloth through it (the sine of the angle
+  // between them, 30 degrees); how far before a sail's corners a mast must lie, in its belly's
+  // pocket, to hold it (m: the mast a sail's luff is laced to, or its tack or head made fast at,
+  // lies within a hundredth of a metre of them; a mast before a square sail 0.13 m or more); how
+  // far the cloth may lie behind a mast's face for each metre it lies beside the mast, past its
+  // radius; how many times the cloth pressed is looked at again for the masts it meets; how far a
+  // column of the cloth may be moved to run down a mast's place (a share of a cell). The pilot's,
+  // as the owner played it
+  var ABACK_ALONG = 0.5, ABACK_CLEAR = 0.05, ABACK_DRAPE = 0.5, ABACK_PASSES = 3, ABACK_SHIFT = 0.45;
+  // how far the pilot's press may leave its cloth within a mast's round and be kept (m, step 1b)
+  var ABACK_WITHIN = 0.005;
   var LAYER_M = 0.03; // metres nearer for each layer of a figure flush on another
   var HULL_LAYER = { wale: 1, band: 1, light: 2, port: 2, lid: 2, hole: 3 };
   var OUTLINE_LAYER = 0.5; // an outline over its own fill
@@ -529,6 +547,34 @@
     return n[0] * n[0] + n[1] * n[1] + n[2] * n[2] > 1e-18 ? n : plane;
   }
 
+  /** Her masts, bowsprit and jib boom as the sails meet them (`pressed`): each piece's foot, its
+   *  way (a unit), its length, its radius (SPAR_RADIUS, by its whole run on the stick) and its
+   *  box. */
+  function sparStops(skeleton) {
+    var runs = {}, out = [];
+    function len(f) {
+      var d = sub(f.pts[1], f.pts[0]);
+      return Math.sqrt(dot(d, d));
+    }
+    skeleton.figures.forEach(function (f) {
+      if (f.kind !== "spar" || !f.pts || f.pts.length < 2 || !MAST_RUNS[f.cls]) return;
+      var k = String(f.id).split(".")[0] + "|" + f.cls;
+      runs[k] = (runs[k] || 0) + len(f);
+    });
+    skeleton.figures.forEach(function (f) {
+      if (f.kind !== "spar" || !f.pts || f.pts.length < 2 || !MAST_RUNS[f.cls]) return;
+      var l = len(f);
+      if (!(l > 1e-6)) return;
+      var d = sub(f.pts[1], f.pts[0]);
+      var run = runs[String(f.id).split(".")[0] + "|" + f.cls];
+      var a = f.pts[0], z = f.pts[1];
+      var lo = [Math.min(a[0], z[0]), Math.min(a[1], z[1]), Math.min(a[2], z[2])];
+      var hi = [Math.max(a[0], z[0]), Math.max(a[1], z[1]), Math.max(a[2], z[2])];
+      out.push({ a: a, d: [d[0] / l, d[1] / l, d[2] / l], len: l, r: run * SPAR_RADIUS, lo: lo, hi: hi });
+    });
+    return out;
+  }
+
   /** Each spar figure's radius in metres by its number in `skeleton.figures` (V-g22): a mast's,
    *  the bowsprit's and the jib boom's by their stick's whole run of their class (`sparStops`'s
    *  rule), every other spar's by the run of its own pieces (ROD_RADIUS). */
@@ -550,6 +596,367 @@
       out[i] = runs[key(f)] * (MAST_RUNS[f.cls] ? SPAR_RADIUS : ROD_RADIUS);
     });
     return out;
+  }
+
+  /** A sail's patch (its grid `g`, GRID by GRID cells, of its path) held by her masts, in place:
+   *  true if any point moved. Its belly at a point is the way from the surface of its corners (the
+   *  bilinear patch through them: its straight edges, no belly) to the point.
+   *  - A mast (`sparStops`: the bowsprit and jib boom alike) holds the cloth where the belly has
+   *    carried the cloth across it. Either its axis passes through the drawn cloth more than its
+   *    radius within the sail's outline, or it stands in the belly's pocket: a point's belly, two
+   *    cells or more from the sail's corners, passes within its radius of the axis where the axis
+   *    lies before the corners' surface by ABACK_CLEAR or more (the lower mast rising into a
+   *    topsail's belly through its foot). It lies along the sail (its way within ABACK_ALONG of
+   *    the corners' surface), not through it: one that runs through a sail's corners themselves
+   *    (the jib boom through a sprit topsail) is where the rig is laid, not where the belly
+   *    carries the cloth, and is left. The mast a sail is laced or made fast to lies at its edges
+   *    and in its corners' surface, and holds nothing.
+   *  - The cloth is held on the side of the mast its head lies, on its yard (the patch's first
+   *    edge's middle, square to the mast; aback, the side its belly comes from, which is taken
+   *    where the head lies on the mast's axis). In the sail's own frame (the corners' surface's
+   *    normal turned to that side, and across it), at each point's own place on that surface:
+   *    no nearer the mast's axis, level with the point, than its radius, and beside the mast no
+   *    farther behind that than ABACK_DRAPE of its distance across the sail from the mast past
+   *    its radius. Cloth behind that is brought forward to it along the normal; the rest is as it
+   *    was; the straight edges (its head on the yard) stay where they are. So a yard braced round
+   *    holds its cloth as one square does, and the cloth lies against the mast's face even where
+   *    her mast rakes before the corners of a sail hung plumb (a course's foot, aback or
+   *    drawing).
+   *  - Before anything is pressed, a column of the cloth is run down each holding mast's place
+   *    (`runDown`), so that a point lies on it to be held where a yard braced round has carried
+   *    the mast's place off the middle column.
+   *  - Cloth so pressed may meet another mast (the lower masthead below a topsail's topmast); up
+   *    to ABACK_PASSES times, the masts the pressed cloth now crosses hold it too.
+   *  So far the pilot's press, as it stood (`opts.aback`): it is tried first, and kept where it
+   *  holds the cloth (`pressedShort`). Where it leaves a holding mast through the cloth or the
+   *  cloth within a mast, the press is laid again widened (`wide`, step 1b): a lateen's yard,
+   *  whose mast crosses the sail from its yard to its clew at the mast's foot, and a mast raked
+   *  across the corners of a sail hung plumb (the hermaphrodite brig's fore mast, before her
+   *  course's foot by 1.45 m). Widened, a mast's place crossing more than a cell's breadth of the
+   *  columns is run down row by row (`runDown`); each point is held square to the mast (`hold`);
+   *  and where a holding mast's axis still passes through a cell, the cell's points are held at
+   *  its face (`clear`). */
+  function pressed(g, path, stops, S) {
+    var kept = g.map(function (row) {
+      return row.map(function (p) {
+        return p.slice();
+      });
+    });
+    var got = pressedBy(g, path, stops, S, false);
+    if (!got.moved || !pressedShort(g, path, got.holds)) return got.moved;
+    for (var i = 0; i <= GRID; i++) {
+      for (var j = 0; j <= GRID; j++) g[i][j] = kept[i][j];
+    }
+    return pressedBy(g, path, stops, S, true).moved;
+  }
+
+  /** Whether a press (`pressedBy`'s holds: each mast that held the cloth, and its side) left a
+   *  holding mast's axis through the cloth more than its radius within its outline, or a point
+   *  within the outline nearer the axis, along the mast's stretch, than its radius less
+   *  ABACK_WITHIN. */
+  function pressedShort(g, path, holds) {
+    var edge = rim(g, edgesOf(path).length);
+    for (var h = 0; h < holds.length; h++) {
+      var st = holds[h][0], a, b, w;
+      for (a = 0; a < GRID; a++) {
+        for (b = 0; b < GRID; b++) {
+          var cells = [[g[a][b], g[a + 1][b], g[a + 1][b + 1]], [g[a][b], g[a + 1][b + 1], g[a][b + 1]]];
+          for (w = 0; w < 2; w++) {
+            var at = segmentHit(st.a, st.d, st.len, cells[w][0], cells[w][1], cells[w][2]);
+            if (at && edgeDistance(at, edge) > st.r) return true;
+          }
+        }
+      }
+      for (a = 1; a < GRID; a++) {
+        for (b = 1; b < GRID; b++) {
+          var q = sub(g[a][b], st.a), t = dot(q, st.d);
+          if (t < 0 || t > st.len) continue;
+          var off = [q[0] - t * st.d[0], q[1] - t * st.d[1], q[2] - t * st.d[2]];
+          if (Math.sqrt(dot(off, off)) < st.r - ABACK_WITHIN) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /** The press (`pressed`): the pilot's (`wide` false) or widened (step 1b). {moved, holds}:
+   *  whether any point moved, and each mast that held the cloth with the side it kept. */
+  function pressedBy(g, path, stops, S, wide) {
+    var es = edgesOf(path), edges = es.length;
+    var P0 = es[0][0], P1 = es[1][0], P2 = es[2][0], P3 = edges === 4 ? es[3][0] : P0;
+    var c = [], lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    var i, j, k, n, pass;
+    for (i = 0; i <= GRID; i++) {
+      c.push([]);
+      for (j = 0; j <= GRID; j++) {
+        var u = i / GRID, v = j / GRID, q = [0, 0, 0];
+        for (k = 0; k < 3; k++) {
+          q[k] = (1 - u) * (1 - v) * P0[k] + u * (1 - v) * P1[k] + u * v * P2[k] + (1 - u) * v * P3[k];
+          lo[k] = Math.min(lo[k], q[k], g[i][j][k]);
+          hi[k] = Math.max(hi[k], q[k], g[i][j][k]);
+        }
+        c[i].push(q);
+      }
+    }
+    var plane = newell([P0, P1, P2, P3]), pn = Math.sqrt(dot(plane, plane));
+    var near = [];
+    for (n = 0; n < stops.length; n++) {
+      var sp = stops[n], b = sp.lo, e = sp.hi;
+      if (b[0] > hi[0] + sp.r || b[1] > hi[1] + sp.r || b[2] > hi[2] + sp.r || e[0] < lo[0] - sp.r || e[1] < lo[1] - sp.r || e[2] < lo[2] - sp.r) continue;
+      if (Math.abs(dot(sp.d, plane)) / pn > ABACK_ALONG) continue; // through the sail, not along it
+      near.push(sp);
+    }
+    if (!near.length) return false;
+    // the belly's way at a point, square to the mast, added into `way`
+    function bellyInto(way, sp, i0, j0) {
+      var D = sub(g[i0][j0], c[i0][j0]), Dd = dot(D, sp.d);
+      for (var x = 0; x < 3; x++) way[x] += D[x] - Dd * sp.d[x];
+    }
+    // where the belly has carried the cloth across a mast: the side of it the cloth must keep, or
+    // null
+    function across(sp) {
+      var ring = rim(g, edges), way = [0, 0, 0], found = false, a, bb, x;
+      for (a = 0; a < GRID; a++) {
+        for (bb = 0; bb < GRID; bb++) {
+          var tris = [[[a, bb], [a + 1, bb], [a + 1, bb + 1]], [[a, bb], [a + 1, bb + 1], [a, bb + 1]]];
+          for (var w = 0; w < 2; w++) {
+            var T = tris[w];
+            var at = segmentHit(sp.a, sp.d, sp.len, g[T[0][0]][T[0][1]], g[T[1][0]][T[1][1]], g[T[2][0]][T[2][1]]);
+            if (!at || edgeDistance(at, ring) <= sp.r) continue;
+            for (x = 0; x < 3; x++) bellyInto(way, sp, T[x][0], T[x][1]);
+            found = true;
+          }
+        }
+      }
+      for (a = 0; a <= GRID; a++) {
+        for (bb = 0; bb <= GRID; bb++) {
+          if ((a < 2 || a > GRID - 2) && (bb < 2 || bb > GRID - 2)) continue; // near a corner
+          var p = g[a][bb], t = dot(sub(p, sp.a), sp.d);
+          if (t < 0 || t > sp.len) continue; // the mast's own stretch
+          var D = sub(p, c[a][bb]), ca = sub(c[a][bb], sp.a), Dd = dot(D, sp.d), cd = dot(ca, sp.d);
+          var Dp = [D[0] - Dd * sp.d[0], D[1] - Dd * sp.d[1], D[2] - Dd * sp.d[2]];
+          var cp = [ca[0] - cd * sp.d[0], ca[1] - cd * sp.d[1], ca[2] - cd * sp.d[2]];
+          var m = Math.sqrt(dot(Dp, Dp));
+          if (!(m > 1e-6)) continue;
+          var ahead = -dot(cp, Dp) / m; // how far before the corners' surface the axis lies
+          if (ahead < ABACK_CLEAR || ahead >= m) continue;
+          var y0 = cp[0] + Dp[0] * ahead / m, y1 = cp[1] + Dp[1] * ahead / m, y2 = cp[2] + Dp[2] * ahead / m;
+          if (y0 * y0 + y1 * y1 + y2 * y2 >= sp.r * sp.r) continue;
+          bellyInto(way, sp, a, bb);
+          found = true;
+        }
+      }
+      if (!found) return null;
+      // the side of the mast its head lies, on its yard; the belly's, reversed, where the head
+      // lies on the mast's axis
+      var hd = sub(g[GRID / 2][0], sp.a), hdd = dot(hd, sp.d);
+      var hp = [hd[0] - hdd * sp.d[0], hd[1] - hdd * sp.d[1], hd[2] - hdd * sp.d[2]];
+      var hm = Math.sqrt(dot(hp, hp)), mm = Math.sqrt(dot(way, way));
+      if (hm > 1e-3) return [hp[0] / hm, hp[1] / hm, hp[2] / hm];
+      return mm > 1e-9 ? [-way[0] / mm, -way[1] / mm, -way[2] / mm] : null;
+    }
+    // a column of the cloth run down a mast's place across the sail, before anything is pressed:
+    // a yard braced round, its slings before the mast, has the mast's place off its middle column,
+    // between two columns of points, where no point lies on it to be held. The column nearest the
+    // mast's place along its stretch is drawn anew at it, row by row (at the corners' surface's
+    // point nearest the axis, square to it), within ABACK_SHIFT of a cell of its own place; a
+    // column on it already (a yard square) is left, and a column is moved for one mast only.
+    // Widened (step 1b), a mast whose place crosses more than a cell's breadth of the columns
+    // along its stretch (a lateen's, from its slings on the yard to its clew at the mast's foot)
+    // has it run down row by row instead: in each row of its stretch the point nearest its place is drawn
+    // anew at it, within ABACK_SHIFT of a cell, a point moved for one mast only
+    var claimed = [], claimedAt = {};
+    function runDown(sp) {
+      var us = [], sum = 0, cnt = 0, lo = Infinity, hi = -Infinity, rows = [], j2, x;
+      for (j2 = 0; j2 <= GRID; j2++) {
+        var v2 = j2 / GRID, A = [0, 0, 0], AB = [0, 0, 0];
+        for (x = 0; x < 3; x++) {
+          A[x] = (1 - v2) * P0[x] + v2 * P3[x];
+          AB[x] = (1 - v2) * P1[x] + v2 * P2[x] - A[x];
+        }
+        var Aa = sub(A, sp.a), Ad = dot(Aa, sp.d), Bd = dot(AB, sp.d);
+        var Ap = [Aa[0] - Ad * sp.d[0], Aa[1] - Ad * sp.d[1], Aa[2] - Ad * sp.d[2]];
+        var Bp = [AB[0] - Bd * sp.d[0], AB[1] - Bd * sp.d[1], AB[2] - Bd * sp.d[2]];
+        var l = dot(Bp, Bp), u2 = l > 1e-9 ? -dot(Ap, Bp) / l : 0.5;
+        us.push(u2);
+        var t3 = Ad + u2 * Bd;
+        if (t3 >= 0 && t3 <= sp.len) {
+          sum += u2;
+          cnt++;
+          lo = Math.min(lo, u2);
+          hi = Math.max(hi, u2);
+          rows.push(j2);
+        }
+      }
+      if (!cnt) return;
+      if (wide && (hi - lo) * GRID > 1) {
+        rows.forEach(function (jr) {
+          var ir = Math.round(us[jr] * GRID), at = ir + "," + jr;
+          if (ir < 1 || ir > GRID - 1 || claimedAt[at] || claimed.indexOf(ir) >= 0) return;
+          claimedAt[at] = true;
+          claimed.push(-1); // a point moved (`moved`), not a column
+          if (Math.abs(us[jr] - ir / GRID) < 1e-3) return;
+          var ur = Math.max((ir - ABACK_SHIFT) / GRID, Math.min((ir + ABACK_SHIFT) / GRID, us[jr])), vr = jr / GRID;
+          g[ir][jr] = S(ur, vr);
+          for (var y = 0; y < 3; y++) {
+            c[ir][jr][y] = (1 - ur) * (1 - vr) * P0[y] + ur * (1 - vr) * P1[y] + ur * vr * P2[y] + (1 - ur) * vr * P3[y];
+          }
+        });
+        return;
+      }
+      var col = Math.round(sum / cnt * GRID);
+      if (col < 1 || col > GRID - 1 || claimed.indexOf(col) >= 0) return;
+      claimed.push(col);
+      if (Math.abs(sum / cnt - col / GRID) < 1e-3) return;
+      for (j2 = 0; j2 <= GRID; j2++) {
+        var u3 = Math.max((col - ABACK_SHIFT) / GRID, Math.min((col + ABACK_SHIFT) / GRID, us[j2])), v3 = j2 / GRID;
+        g[col][j2] = S(u3, v3);
+        for (x = 0; x < 3; x++) {
+          c[col][j2][x] = (1 - u3) * (1 - v3) * P0[x] + u3 * (1 - v3) * P1[x] + u3 * v3 * P2[x] + (1 - u3) * v3 * P3[x];
+        }
+      }
+    }
+    // a point of the cloth held off the mast `st` on the side `nn`: true if it moved. Square to
+    // the mast: how far the point stands before its axis, the sail's normal made square to it,
+    // and how far beside it, across the sail. On a mast upright to the sail's corners this is the
+    // pilot's measure; on one raked to them (the brig's fore mast, before her course's foot by
+    // 1.45 m) the pilot's way to the axis, square to the mast from the point far behind it, rose
+    // or fell along the rake and was taken as the cloth's distance beside the mast, and the
+    // course's lower cloth was left at the axis (step 1b). A point beyond the mast's stretch is
+    // left, or with `ends` held off the axis at its nearer end, its straight edges and corners
+    // too (a cell the stretch crosses, its points above or below it)
+    function hold(i0, j0, st, nn, drape, ends) {
+      var p2 = g[i0][j0], q = sub(p2, st.a), t2 = dot(q, st.d);
+      if (t2 < 0 || t2 > st.len) {
+        if (!ends) return false; // the mast's own stretch
+        t2 = Math.max(0, Math.min(st.len, t2));
+      }
+      var D2 = sub(p2, c[i0][j0]);
+      if (!ends && dot(D2, D2) < 1e-6) return false; // on a straight edge: its head on the yard
+      var nd = dot(nn, st.d), sq = [nn[0] - nd * st.d[0], nn[1] - nd * st.d[1], nn[2] - nd * st.d[2]];
+      var sl = Math.sqrt(dot(sq, sq));
+      if (!(sl > 1e-6)) return false;
+      sq = [sq[0] / sl, sq[1] / sl, sq[2] / sl];
+      var e = cross(st.d, sq), perp = [q[0] - t2 * st.d[0], q[1] - t2 * st.d[1], q[2] - t2 * st.d[2]];
+      var front = dot(perp, sq), beside = Math.abs(dot(perp, e));
+      var least = st.r - drape * Math.max(0, beside - st.r);
+      if (front >= least) return false;
+      var k = (least - front) / sl; // along the sail's normal, as the pilot moved it
+      g[i0][j0] = [p2[0] + k * nn[0], p2[1] + k * nn[1], p2[2] + k * nn[2]];
+      return true;
+    }
+    // a triangle a holding mast's axis still passes through, more than its radius within the
+    // outline (step 1b): where the mast's place crosses a cell that no point of the cloth lies on,
+    // so that the cell joins cloth beside the mast on either hand of it (a lateen's near its clew,
+    // its mast's place crossing two columns between the patch's last two rows). Its points are
+    // held at the mast's face with no drape; true if any moved. A square sail's run-down column
+    // leaves none
+    function clear() {
+      var still = false, edge = rim(g, edges);
+      for (var h = 0; h < holds.length; h++) {
+        var sh = holds[h][0], sn = holds[h][1];
+        for (var a = 0; a < GRID; a++) {
+          for (var b = 0; b < GRID; b++) {
+            var cells = [[[a, b], [a + 1, b], [a + 1, b + 1]], [[a, b], [a + 1, b + 1], [a, b + 1]]];
+            for (var w = 0; w < 2; w++) {
+              var T = cells[w];
+              var at = segmentHit(sh.a, sh.d, sh.len, g[T[0][0]][T[0][1]], g[T[1][0]][T[1][1]], g[T[2][0]][T[2][1]]);
+              if (!at || edgeDistance(at, edge) <= sh.r) continue;
+              for (var q = 0; q < 3; q++) {
+                if (hold(T[q][0], T[q][1], sh, sn, 0, true)) still = true;
+              }
+            }
+          }
+        }
+      }
+      return still;
+    }
+    var moved = false, held = [], holds = [];
+    for (pass = 0; pass < ABACK_PASSES; pass++) {
+      var fronts = [];
+      for (n = 0; n < near.length; n++) {
+        if (held.indexOf(near[n]) >= 0) continue;
+        var front = across(near[n]);
+        if (front) fronts.push([near[n], front]);
+      }
+      if (!wide && !fronts.length) break;
+      if (pass === 0) {
+        for (n = 0; n < fronts.length; n++) runDown(fronts[n][0]);
+        if (claimed.length) moved = true;
+      }
+      for (n = 0; n < fronts.length; n++) {
+        var st = fronts[n][0], f = fronts[n][1];
+        // the sail's own frame: the corners' surface's normal, turned to the side the cloth keeps
+        var nn = dot(plane, f) < 0 ? [-plane[0] / pn, -plane[1] / pn, -plane[2] / pn] : [plane[0] / pn, plane[1] / pn, plane[2] / pn];
+        held.push(st);
+        holds.push([st, nn]);
+        for (i = 0; i <= GRID; i++) {
+          for (j = 0; j <= GRID; j++) {
+            if (wide) {
+              if (hold(i, j, st, nn, ABACK_DRAPE)) moved = true;
+              continue;
+            }
+            var p2 = g[i][j], t2 = dot(sub(p2, st.a), st.d);
+            if (t2 < 0 || t2 > st.len) continue; // the mast's own stretch
+            var c2 = c[i][j], D2 = sub(p2, c2);
+            if (dot(D2, D2) < 1e-6) continue; // on a straight edge: its head on the yard
+            // the mast's axis level with the point: how far before the corners' surface it lies
+            // (at the point's place on it), and how far across the sail from the point itself
+            var al = [st.a[0] + st.d[0] * t2, st.a[1] + st.d[1] * t2, st.a[2] + st.d[2] * t2];
+            var before = dot(sub(al, c2), nn), ap = sub(al, p2), off = dot(ap, nn);
+            var across2 = [ap[0] - off * nn[0], ap[1] - off * nn[1], ap[2] - off * nn[2]];
+            var beside = Math.sqrt(dot(across2, across2));
+            var least = before + st.r - ABACK_DRAPE * Math.max(0, beside - st.r), w2 = dot(D2, nn);
+            if (w2 >= least) continue;
+            g[i][j] = [p2[0] + (least - w2) * nn[0], p2[1] + (least - w2) * nn[1], p2[2] + (least - w2) * nn[2]];
+            moved = true;
+          }
+        }
+      }
+      if (!wide) continue;
+      // cloth so pressed may meet another mast (the mizen's lower piece below the cloth cleared
+      // off its upper one), held on the next pass
+      var cleared = holds.length > 0 && clear();
+      if (cleared) moved = true;
+      if (!fronts.length && !cleared) break;
+    }
+    return { moved: moved, holds: holds };
+  }
+
+  // where a spar (its foot `a`, unit way `d`, length `len`) passes through a triangle: the point,
+  // or null
+  function segmentHit(a, d, len, A, B, C) {
+    var e1 = sub(B, A), e2 = sub(C, A), pv = cross(d, e2), det = dot(e1, pv);
+    if (Math.abs(det) < 1e-12) return null;
+    var tv = sub(a, A), u = dot(tv, pv) / det;
+    if (u < 0 || u > 1) return null;
+    var qv = cross(tv, e1), w = dot(d, qv) / det;
+    if (w < 0 || u + w > 1) return null;
+    var t = dot(e2, qv) / det;
+    return t >= 0 && t <= len ? [a[0] + d[0] * t, a[1] + d[1] * t, a[2] + d[2] * t] : null;
+  }
+
+  // a point's distance from an outline (its points in order)
+  function edgeDistance(p, ring) {
+    var best = Infinity;
+    for (var i = 0; i + 1 < ring.length; i++) {
+      var a = ring[i], ab = sub(ring[i + 1], a), l = dot(ab, ab);
+      var t = l > 0 ? Math.max(0, Math.min(1, dot(sub(p, a), ab) / l)) : 0;
+      var q = sub(p, [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t]);
+      best = Math.min(best, Math.sqrt(dot(q, q)));
+    }
+    return best;
+  }
+
+  /** A patch's outline, from its grid, in its path's order (`sampled`'s): a three-edged sail's
+   *  fourth edge, folded to its first corner, left out. */
+  function rim(g, edges) {
+    var pts = [], i, j;
+    for (i = 0; i <= GRID; i++) pts.push(g[i][0]);
+    for (j = 1; j <= GRID; j++) pts.push(g[GRID][j]);
+    for (i = GRID - 1; i >= 0; i--) pts.push(g[i][GRID]);
+    if (edges === 4) for (j = GRID - 1; j >= 0; j--) pts.push(g[0][j]);
+    return pts;
   }
 
   function Grow(floats) {
@@ -604,6 +1011,46 @@
     };
   }
 
+  /** A sail's cloth as it is laid, from its path (a sail cut at its mast for the painter: its
+   *  whole): of three or four edges, the Coons patch of its curved edges (`grid`, GRID by GRID
+   *  cells) held by her masts (`stops`, `pressed`: `held` true where the press moved it), and its
+   *  outline (`ring`: the patch's rim where held, else its path's curves sampled); of any other,
+   *  its outline alone (`grid` null). `plane`: its path's own plane, the light's way where the
+   *  patch folds to a point. */
+  function sailPatchOf(path, stops) {
+    var S = coons(path), ring = sampled(path, GRID), plane = newell(ring), g = null, held = false;
+    if (S) {
+      g = [];
+      for (var i = 0; i <= GRID; i++) {
+        g.push([]);
+        for (var j = 0; j <= GRID; j++) g[i].push(S(i / GRID, j / GRID));
+      }
+      held = pressed(g, path, stops, S);
+      if (held) ring = rim(g, edgesOf(path).length);
+    }
+    return { grid: g, ring: ring, plane: plane, held: held };
+  }
+
+  /** The sails her masts hold (`sailPatchOf`'s `held`), for the depth checker
+   *  (tests/test_ship_gl_depth.py), which judges them on the surface laid: each sail figure's
+   *  number in `skeleton.figures` (every piece of a sail cut at its mast) to its patch's grid and
+   *  outline, in her own axes. */
+  function pressedOf(skeleton) {
+    var stops = sparStops(skeleton), out = {}, wholes = [], held = [];
+    skeleton.figures.forEach(function (f, i) {
+      if (f.kind !== "sail" || !f.path) return;
+      var path = f.whole || f.path, k = wholes.indexOf(path);
+      if (k < 0) {
+        var cl = sailPatchOf(path, stops);
+        wholes.push(path);
+        held.push(cl.held ? { grid: cl.grid, ring: cl.ring } : null);
+        k = wholes.length - 1;
+      }
+      if (held[k]) out[i] = held[k];
+    });
+    return out;
+  }
+
   /** The figures numbered `idx` of `skeleton` as triangles and segments: {fill, stroke, clear,
    *  rods, rodList}, where `clear` holds the strokes drawn through (their opacity under one) and
    *  `rods` each spar as a round thing for the sun. `opts.noLines` leaves the lines out. */
@@ -611,12 +1058,15 @@
     var figs = skeleton.figures;
     var fill = new Grow(FILL_FLOATS), stroke = new Grow(SEG_FLOATS), clear = new Grow(SEG_FLOATS);
     var rods = new Grow(ROD_FLOATS), rodList = [], radii = sparRadii(skeleton), wholes = [];
+    var stops = null; // her masts as the sails meet them (`sparStops`), when a sail is laid
     var normalAt = ruledNormals(figs, idx);
     idx.forEach(function (fi) {
       var f = figs[fi];
       var c = classOf(f);
       if (!c || (opts.noLines && f.kind === "line")) return;
-      var st = styleOf(c[0], c[1]);
+      // a sail aback: its shape on her mast and its light show it aback, and it takes the plain
+      // canvas (the pilot's, with its sails held)
+      var st = styleOf(c[0], f.kind === "sail" && f.backed ? c[1].replace(" backed", "") : c[1]);
       var num = fi + 1;
       var out = f.outward || [0, 0, 0];
       var solid = out[0] !== 0 || out[1] !== 0 || out[2] !== 0;
@@ -663,15 +1113,10 @@
           if (wholes.indexOf(f.whole) >= 0) return;
           wholes.push(f.whole);
         }
-        var S = coons(path);
-        var ring = sampled(path, GRID);
-        var plane = newell(ring);
-        if (st.fill && S) {
-          var g = [], nm = [];
-          for (var i = 0; i <= GRID; i++) {
-            g.push([]);
-            for (var j = 0; j <= GRID; j++) g[i].push(S(i / GRID, j / GRID));
-          }
+        stops = stops || sparStops(skeleton);
+        var cl = sailPatchOf(path, stops), g = cl.grid, ring = cl.ring, plane = cl.plane;
+        if (st.fill && g) {
+          var nm = [];
           for (var i2 = 0; i2 <= GRID; i2++) {
             nm.push([]);
             for (var j2 = 0; j2 <= GRID; j2++) nm[i2].push(gridNormal(g, i2, j2, plane));
@@ -687,7 +1132,7 @@
             }
           }
         }
-        if (st.fill && !S) {
+        if (st.fill && !g) {
           earClip(ring).forEach(function (t) {
             fv(ring[t[0]], 0, plane, CLOTH);
             fv(ring[t[1]], 0, plane, CLOTH);
@@ -1578,6 +2023,7 @@
   root.ShipGL = {
     render: render,
     meshOf: meshOf,
+    pressedOf: pressedOf,
     figureAt: figureAt,
     passes: passes,
     wordsOf: wordsOf,
