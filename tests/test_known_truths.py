@@ -3126,8 +3126,8 @@ GATE_5B_SCHOONER_BROUGHT_UP_TICK = 58224  # brought up (58213 before package 37p
 # her anchor.", 58224); every other line the same
 # package 136, pass 2 (item 3): 791, the lookout's "The cutter right ahead stands towards us."
 # (55,440), the Falmouth pilot's cutter coming to her; every other line, tick and figure the same
-# 790 before; 788 before that (127: 21 turn-waits, 1 fill-away, 766 before; the well, 768 at 56,
-# 763 at 45)
+# (790 before; 788 before that (127: 21 turn-waits, 1 fill-away, 766 before; the well, 768 at 56,
+# 763 at 45))
 GATE_5B_SCHOONER_LINES = 791
 # decision 45, the pilot's news: 70018ada5004a81e before; package 37p (d6031efa9808a2b1 before)
 # package 58a, the recurring lines: a trim waiting for hands or the lead's cast said again in
