@@ -1140,3 +1140,10 @@ Readers: M1 code (ab0ab8e14a993bc3b), M2 played over 12 seeds on both trees (a34
 Builder told 22:43 (trigger): gated; go on with the cable on top; one list if any; do not name the cable before the road is merged.
 WATCH: 138 and 134 both touch freesail/api/readings.py: the second to merge is re-staged and the merged tree checked.
 Claims: strandings trunk 8 -> 6 (seed 6 newly aground; seeds 4,5,8 cured); with the cable 4.
+
+== 2026-12-11 22:47 UTC ==
+GATE M OPENED: PACKAGE 128 STEP 3, PART A, REPORTED 22:41: 49b26b6a9f0fc3f71016fceeb231a6f63e3f0392 (= 2942eb27 + three lines of report). NOT wholly green: truth 7b-130 failed ONCE on Windows shard 1 of its fourth run 48862071921 ("not there in time" after 120 s; undiagnosed; its wait and Door.running are this step's changes). MY DECISION: it gates as it stands; my gate's cloud run is ITS workflow (Windows slow tier too) = one more reading; fail again = real = back. Diagnosis commit = first of part B.
+Staged on trunk 70dd81c0 in $S/wt128: merge CLEAN, lint clean, names clean, gen same; 45 files (+12,436/-9,247): workflows ci.yml + whole-suite.yml, freesail/ui/harbour.py (Door.running; path spelled either slash), freesail/world/tide.py (math.hypot x3, the owner's leave of 11 Dec), conftest, timings.csv, ~20 test files, 15 docs. Tree 1f7a54af; claude/trial-3 commit 12165931. WHOLE RUN 243 = 48891737645, CHECK 2007 = 48891740236.
+Readers: N1 code/workflows/shards (ab6a03daa5957e37d), N2 runs under load (a2f15fe6e903c1924); $S/rev128 + trunk147b; probes $S/rev128-probes/{N1,N2}.
+Builder told 22:46 (trigger).
+THREE GATES OPEN NOW: K (138; run 241/check 2001; R1 resumed + R3), L (134 road; run 242/check 2006; M1, M2), M (128-3; run 243/check 2007; N1, N2). MERGE ORDER when they pass: each re-staged on the trunk as it then stands if it shares a file with one merged before (138 & 134: freesail/api/readings.py; 128-3: tests/conftest.py, test_known_truths.py, test_replay.py, test_harbour.py, timings.csv vs 138/134's tests) -> a conflict in a test list or the timing table goes BACK to the builder, never mine.
