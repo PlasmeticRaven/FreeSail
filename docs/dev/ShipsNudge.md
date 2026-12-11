@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 21:03 UTC (THE KEYS HASH a9747414 IS MERGED; the chart's attribution line, carried fault 98, can be cut from the trunk now, alone, before step 2; the viewer's answer on a coarser grid inland is with the chart session's table for the owner; the reader will tell four cases apart, ruled into the chart's pass). Nudge number: 225.
+Latest note: 2026-12-11, 21:13 UTC (THE POLACRE's TRUTH 7-724 RULED: her seed-7 rows in every wind on both files as proposed, AND a small sample of ten seeds at 15 and at 17 kn on both files pinned as a count; the forty-seed table is a measure in her notes, taken again whenever the tack's script moves; her heave-to rows pushed after 55622aea are not in the hash at the gate: say whether they follow or the head is named again). Nudge number: 226.
