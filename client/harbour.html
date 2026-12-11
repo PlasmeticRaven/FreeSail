@@ -22,6 +22,7 @@
     <button type="button" data-tab="doors" role="tab">stations</button>
     <button type="button" data-tab="maker" role="tab">scenario maker</button>
     <button type="button" data-tab="settings" role="tab">settings</button>
+    <button type="button" data-tab="credits" role="tab">credits</button>
   </nav>
   <a id="to-game" class="harbour-link" href="/" title="the game's page">the game</a>
   <span id="status" class="bad">connecting</span>
@@ -423,6 +424,27 @@
     </form>
     <p id="st-refusal" class="refusal" hidden></p>
     <pre id="st-words" class="words" hidden></pre>
+  </div>
+</section>
+
+<!-- ======================= the credits ======================= -->
+<!-- The words of today the game owes its sources, kept here, out of the way of play (carried
+     fault 98; the owner's word in nudge 228, the lead's nudge 230). The chart's sources are the
+     server's words, set as text when the tab is opened (harbour.js, "the credits"), never held
+     in this page. -->
+<section class="tab-page" data-page="credits" hidden>
+  <div class="panel">
+    <div class="panel-head"><span>The credits</span></div>
+    <p class="note">What the game is built from that is owed a word, kept here and never on the ship's page while she sails.</p>
+    <div class="credits">
+      <h3>The chart's sources</h3>
+      <p id="cr-chart" class="credits-words" aria-live="polite"></p>
+      <h3>Their licences</h3>
+      <p>Each source's licence is named in the chart's manifest (<code>data/charts/manifest.yaml</code>, its sources), and each licence's own text is kept with the game's files, in <code>docs/references/licences</code>.</p>
+      <h3>The game's own</h3>
+      <p>FreeSail is offered under the MIT licence, as its <code>pyproject.toml</code> says. Its pages carry no code and no font of anyone else's: the type is the reader's own.</p>
+      <p>The download for Windows and the Mac carries Python and the libraries the game runs on, each with its licence, in the download's <code>licences</code> folder.</p>
+    </div>
   </div>
 </section>
 
