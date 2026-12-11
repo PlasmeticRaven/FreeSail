@@ -1042,3 +1042,11 @@ OWNER BACK (19:37 "Good morning, what's at the gate, and what's still at work?")
  7 FOLLOW: pit rule touches 21-22 not 29; points dry (0.1-0.35 m), median 4 water neighbours; would raise to 4-48 m. Cap at LOWEST held neighbour or mend coastline.
  8 FOLLOW: licence: Article 9's first sentence missing; heights/LICENCE.md silent on where a player reads it; manifest.yaml:2-3 still "the attribution block the game shows in its about text".
  PASSED: 2,547/2,547 depth tiles identical; layer rebuilt byte for byte; edge ruling built (NaN west of 1.06W); features within the owner's rule (Roldan moved 1,063 m, old place read 0 m; rise 57.90 -> 57.11 nm; bearing +1.18 deg; Podadera 50 -> 90, model 91.3 within 100 m, rise +5.02 nm); Escombrera Bay's 881 m NOT in this diff; isle joined in chart. 16 figures exact.
+
+== 2026-12-11 19:48 UTC ==
+147 STEP 1b READER J1 = FAIL too (probes $S/rev147b-probes/J1): dem_reader._tags 1 MB hostile file = 1.27 GB; 7-967 does not catch smoothing in the window (P5b); two wall-clock tests (7-952, 7-965); point reader masks only the queried point; point vs window disagree on unheld samples (254); SHA only in a test; intertidal NaN unsaid; window 6 us/cell; NOT_KINDS "layer" too wide. 6.6 M older answers same but the two features.
+ONE GATHERED LIST SENT TO THE CHART SESSION 19:46 (trigger): A1 seen test OUT of port pieces (my own 13:59 item withdrawn for harbours); wide-coast test = a page of design only, I rule before channel-west, OWNER ASKED whether it is wanted at all (no answer yet); A2 works by footprint; A3 dem_reader; A4 pin; A5 point = window; A6 wall clock; A7 estimate from what is built. B1 SHA on load yes; B2 retire FILL_OVER_MODEL_M yes; B3 pits NO rule; B4 build_hash no test now; C1 NOT_KINDS undone, guard skip in tests/test_knowledge.py:97 RULED IN; C2-C7 small.
+Cloud run 237 and check 1982 on 48205cdd CANCELLED by me (my dispatches; hash failed).
+CARRY at merge: Tile.load's SHA gap on depth tiles (fault 105 candidate).
+OWNER TOLD 19:43 of J2's fail + the picture sent; owner offered the choice: drop the seen test everywhere and accept the size? AWAITING.
+At step 1b's NEXT gate: stage, cloud, resume J1 (a816697acecd1d93b) and J2 (af51ffc24035b24f1) on the delta.
