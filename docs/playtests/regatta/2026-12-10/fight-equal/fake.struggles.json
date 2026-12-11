@@ -1,0 +1,167 @@
+{
+ "run": "docs/playtests/regatta/2026-12-10/fight-equal/fake",
+ "label": "fake",
+ "kind": "the scripted captain",
+ "course": "fight-equal",
+ "ran_s": 21600,
+ "station_held": true,
+ "refused": {
+  "orders": 16,
+  "belayed": [],
+  "refused": [
+   {
+    "tick": 190,
+    "text": "beat to quarters",
+    "reason": "The hands are at quarters already."
+   },
+   {
+    "tick": 1990,
+    "text": "beat to quarters",
+    "reason": "The hands are at quarters already."
+   },
+   {
+    "tick": 1990,
+    "text": "engage",
+    "reason": "Engage a cutter to which side? Say 'engage her to starboard' or 'to larboard', or 'on both sides'."
+   }
+  ],
+  "repeated": [
+   {
+    "tick": 1990,
+    "text": "beat to quarters",
+    "times": 2
+   }
+  ],
+  "reworded": [],
+  "refused_not_the_station": []
+ },
+ "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the station's own orders",
+  "aback": [],
+  "in_irons": [],
+  "aground": [],
+  "failed": [],
+  "minutes_aback": 0,
+  "minutes_in_irons": 0,
+  "minutes_aground": 0
+ },
+ "stood_through": [],
+ "claims": {
+  "sentences": 2,
+  "judged": 0,
+  "not_judged": 2,
+  "untrue": [],
+  "true": []
+ },
+ "never_used": {
+  "tools_called": {
+   "journal": 1,
+   "submit_order": 16,
+   "stand_by": 13
+  },
+  "tools_never": [
+   "read_log",
+   "readings",
+   "state",
+   "library",
+   "hand_over",
+   "handover_note",
+   "stand_down",
+   "read_journal",
+   "opt_out",
+   "answer",
+   "shelve"
+  ],
+  "key_orders": {
+   "the lead (sounding)": 0,
+   "the well": 0,
+   "a fix or a bearing": 0,
+   "the chart or what lies ahead": 0,
+   "the reckoning": 0,
+   "the private signal": 0,
+   "a hail": 0,
+   "trim or brace": 12,
+   "shape a course": 0,
+   "shorten or make sail": 0
+  },
+  "key_orders_never": [
+   "the lead (sounding)",
+   "the well",
+   "a fix or a bearing",
+   "the chart or what lies ahead",
+   "the reckoning",
+   "the private signal",
+   "a hail",
+   "shape a course",
+   "shorten or make sail"
+  ]
+ },
+ "stood_down": [],
+ "handovers": {
+  "asks": 0,
+  "notes": [],
+  "asks_unanswered": [],
+  "conditions": [
+   "French privateer",
+   "take",
+   "sink or drive her off"
+  ],
+  "first_dropped": {}
+ },
+ "woken": {
+  "samples": 12,
+  "stand_bys": 13,
+  "by_reason": {
+   "a glass": {
+    "woken": 11,
+    "for_nothing": 10
+   },
+   "a notable event that speaks of danger": {
+    "woken": 1,
+    "for_nothing": 0
+   }
+  },
+  "waited_on": {
+   "a glass": 13
+  }
+ },
+ "shaking": {
+  "minutes": 0,
+  "longest": null
+ },
+ "judge": [
+  {
+   "name": "the privateer at her nearest",
+   "least_nm": 0.71,
+   "tick": 540,
+   "words": "0.7 miles at 0 h 09 m"
+  },
+  {
+   "name": "shot of hers",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "hits taken",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "she struck",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "the enemy struck",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  }
+ ],
+ "finished": false,
+ "ended_by": ""
+}

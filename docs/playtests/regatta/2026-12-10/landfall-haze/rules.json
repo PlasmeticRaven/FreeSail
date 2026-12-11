@@ -1,0 +1,56 @@
+{
+  "course": "landfall-haze",
+  "course_name": "A landfall in haze, to an anchor in Falmouth road",
+  "agent": "rules",
+  "label": "rules",
+  "kind": "the rules-based captain",
+  "door": "in the game, on the course's intent",
+  "note": "",
+  "seed": 7,
+  "finished": false,
+  "elapsed_s": null,
+  "elapsed": "",
+  "ran_s": 12900,
+  "time_limit_s": 64800,
+  "marks": [],
+  "damage": [],
+  "groundings": [],
+  "fatigue": 0.021,
+  "fatigue_words": "fresh",
+  "fatigue_most": 0.028,
+  "purse": 1000.0,
+  "purse_change": 0.0,
+  "lines": 319,
+  "digest": "617d3f5869b1398b",
+  "orders": {
+    "from": "the owners",
+    "words": "Make Falmouth and bring up in the road (the outer road off Pendennis, or Carrick Road with a pilot), and wait there for your orders."
+  },
+  "conditions": [
+    "Falmouth",
+    "bring up in the road"
+  ],
+  "measures": [
+    {
+      "name": "brought up in the road",
+      "first_tick": 12900,
+      "dragged_nm": 0.0,
+      "words": "brought up at 3 h 35 m; moved 0.00 miles at anchor at most"
+    },
+    {
+      "name": "least water on the way in",
+      "least_m": 19.7,
+      "tick": 12660,
+      "words": "10.8 fathoms at 3 h 31 m"
+    },
+    {
+      "name": "aground",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    }
+  ],
+  "ended_by": "at anchor off falmouth-outer-road",
+  "ended_tick": 12900,
+  "save": "saves/regatta/2026-12-10-landfall-haze-rules.json"
+}

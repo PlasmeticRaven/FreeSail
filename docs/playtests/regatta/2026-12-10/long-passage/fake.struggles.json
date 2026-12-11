@@ -1,0 +1,988 @@
+{
+ "run": "docs/playtests/regatta/2026-12-10/long-passage/fake",
+ "label": "fake",
+ "kind": "the scripted captain",
+ "course": "long-passage",
+ "ran_s": 691200,
+ "station_held": true,
+ "refused": {
+  "orders": 132,
+  "belayed": [],
+  "refused": [
+   {
+    "tick": 63613,
+    "text": "tack ship",
+    "reason": "She has not way enough on her to stay: 1.0 kn through the water."
+   }
+  ],
+  "repeated": [],
+  "reworded": [],
+  "refused_not_the_station": []
+ },
+ "not_in_hand": {
+  "aback_by_the_log_only": [
+   {
+    "tick": 322,
+    "text": "Taken aback: the sails pressed against the masts and she lost her way."
+   }
+  ],
+  "orders_from": "the station's own orders",
+  "aback": [
+   {
+    "from": 420,
+    "until": 420,
+    "minutes": 1
+   },
+   {
+    "from": 12420,
+    "until": 12420,
+    "minutes": 1
+   },
+   {
+    "from": 14280,
+    "until": 14280,
+    "minutes": 1
+   },
+   {
+    "from": 16140,
+    "until": 16140,
+    "minutes": 1
+   },
+   {
+    "from": 19800,
+    "until": 19800,
+    "minutes": 1
+   },
+   {
+    "from": 25260,
+    "until": 25260,
+    "minutes": 1
+   },
+   {
+    "from": 27120,
+    "until": 27120,
+    "minutes": 1
+   },
+   {
+    "from": 30780,
+    "until": 30780,
+    "minutes": 1
+   },
+   {
+    "from": 56700,
+    "until": 56760,
+    "minutes": 2
+   },
+   {
+    "from": 57180,
+    "until": 57240,
+    "minutes": 2
+   },
+   {
+    "from": 57660,
+    "until": 57720,
+    "minutes": 2
+   },
+   {
+    "from": 58140,
+    "until": 58200,
+    "minutes": 2
+   },
+   {
+    "from": 58620,
+    "until": 58680,
+    "minutes": 2
+   },
+   {
+    "from": 59160,
+    "until": 59160,
+    "minutes": 1
+   },
+   {
+    "from": 59640,
+    "until": 59640,
+    "minutes": 1
+   },
+   {
+    "from": 60120,
+    "until": 60180,
+    "minutes": 2
+   },
+   {
+    "from": 60600,
+    "until": 60660,
+    "minutes": 2
+   },
+   {
+    "from": 61140,
+    "until": 61140,
+    "minutes": 1
+   },
+   {
+    "from": 61620,
+    "until": 61680,
+    "minutes": 2
+   },
+   {
+    "from": 62100,
+    "until": 62160,
+    "minutes": 2
+   },
+   {
+    "from": 62640,
+    "until": 62700,
+    "minutes": 2
+   },
+   {
+    "from": 63120,
+    "until": 63180,
+    "minutes": 2
+   },
+   {
+    "from": 63660,
+    "until": 63660,
+    "minutes": 1
+   },
+   {
+    "from": 64140,
+    "until": 64140,
+    "minutes": 1
+   },
+   {
+    "from": 64620,
+    "until": 64680,
+    "minutes": 2
+   },
+   {
+    "from": 65220,
+    "until": 65220,
+    "minutes": 1
+   },
+   {
+    "from": 65700,
+    "until": 65760,
+    "minutes": 2
+   },
+   {
+    "from": 66120,
+    "until": 66180,
+    "minutes": 2
+   },
+   {
+    "from": 66660,
+    "until": 66720,
+    "minutes": 2
+   },
+   {
+    "from": 67260,
+    "until": 67260,
+    "minutes": 1
+   },
+   {
+    "from": 67800,
+    "until": 67860,
+    "minutes": 2
+   },
+   {
+    "from": 68400,
+    "until": 68400,
+    "minutes": 1
+   },
+   {
+    "from": 68940,
+    "until": 69000,
+    "minutes": 2
+   },
+   {
+    "from": 69480,
+    "until": 69540,
+    "minutes": 2
+   },
+   {
+    "from": 70020,
+    "until": 70140,
+    "minutes": 3
+   },
+   {
+    "from": 70620,
+    "until": 70680,
+    "minutes": 2
+   },
+   {
+    "from": 71220,
+    "until": 71280,
+    "minutes": 2
+   },
+   {
+    "from": 73080,
+    "until": 73080,
+    "minutes": 1
+   }
+  ],
+  "in_irons": [
+   {
+    "from": 480,
+    "until": 600,
+    "minutes": 3
+   },
+   {
+    "from": 56820,
+    "until": 56880,
+    "minutes": 2
+   },
+   {
+    "from": 57300,
+    "until": 57360,
+    "minutes": 2
+   },
+   {
+    "from": 57780,
+    "until": 57900,
+    "minutes": 3
+   },
+   {
+    "from": 58260,
+    "until": 58320,
+    "minutes": 2
+   },
+   {
+    "from": 58740,
+    "until": 58860,
+    "minutes": 3
+   },
+   {
+    "from": 59220,
+    "until": 59340,
+    "minutes": 3
+   },
+   {
+    "from": 59700,
+    "until": 59820,
+    "minutes": 3
+   },
+   {
+    "from": 60240,
+    "until": 60300,
+    "minutes": 2
+   },
+   {
+    "from": 60720,
+    "until": 60840,
+    "minutes": 3
+   },
+   {
+    "from": 61200,
+    "until": 61320,
+    "minutes": 3
+   },
+   {
+    "from": 61740,
+    "until": 61800,
+    "minutes": 2
+   },
+   {
+    "from": 62220,
+    "until": 62340,
+    "minutes": 3
+   },
+   {
+    "from": 62760,
+    "until": 62820,
+    "minutes": 2
+   },
+   {
+    "from": 63240,
+    "until": 63360,
+    "minutes": 3
+   },
+   {
+    "from": 63720,
+    "until": 63840,
+    "minutes": 3
+   },
+   {
+    "from": 64200,
+    "until": 64320,
+    "minutes": 3
+   },
+   {
+    "from": 64740,
+    "until": 64860,
+    "minutes": 3
+   },
+   {
+    "from": 65280,
+    "until": 65400,
+    "minutes": 3
+   },
+   {
+    "from": 65820,
+    "until": 65820,
+    "minutes": 1
+   },
+   {
+    "from": 66240,
+    "until": 66360,
+    "minutes": 3
+   },
+   {
+    "from": 66780,
+    "until": 66900,
+    "minutes": 3
+   },
+   {
+    "from": 67320,
+    "until": 67440,
+    "minutes": 3
+   },
+   {
+    "from": 67920,
+    "until": 68040,
+    "minutes": 3
+   },
+   {
+    "from": 68460,
+    "until": 68580,
+    "minutes": 3
+   },
+   {
+    "from": 69060,
+    "until": 69180,
+    "minutes": 3
+   },
+   {
+    "from": 69600,
+    "until": 69720,
+    "minutes": 3
+   },
+   {
+    "from": 70200,
+    "until": 70320,
+    "minutes": 3
+   },
+   {
+    "from": 70740,
+    "until": 70920,
+    "minutes": 4
+   },
+   {
+    "from": 71340,
+    "until": 73020,
+    "minutes": 29
+   },
+   {
+    "from": 73140,
+    "until": 73140,
+    "minutes": 1
+   }
+  ],
+  "aground": [],
+  "failed": [
+   {
+    "tick": 56877,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 57371,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 57874,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 58343,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 58839,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 59320,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 59809,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 60318,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 60812,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 61307,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 61811,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 62318,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 62830,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 63331,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": true
+   },
+   {
+    "tick": 63827,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 64318,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 64847,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 65396,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 65814,
+    "kind": "helm.box_off",
+    "text": "Two minutes aback and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 66335,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 66877,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 67452,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 68040,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 68596,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 69153,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 69698,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 70296,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": false
+   },
+   {
+    "tick": 70881,
+    "kind": "helm.box_off",
+    "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
+    "followed": true
+   }
+  ],
+  "minutes_aback": 60,
+  "minutes_in_irons": 110,
+  "minutes_aground": 0
+ },
+ "stood_through": [
+  {
+   "tick": 300,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! A cutter standing out from the land on the starboard quarter, bearing NW by N, distant three miles.",
+   "stand_bys": 8,
+   "running": true,
+   "acted_at": 10560,
+   "seconds": 10260
+  },
+  {
+   "tick": 322,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 7,
+   "running": true,
+   "acted_at": 10560,
+   "seconds": 10238
+  },
+  {
+   "tick": 1560,
+   "kind": "lookout.sighting",
+   "text": "The Manacles bearing SW, distant three miles: a danger.",
+   "stand_bys": 6,
+   "running": true,
+   "acted_at": 10560,
+   "seconds": 9000
+  },
+  {
+   "tick": 12417,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 14280,
+   "seconds": 1863
+  },
+  {
+   "tick": 14275,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": 14280,
+   "seconds": 5
+  },
+  {
+   "tick": 16137,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 5,
+   "running": true,
+   "acted_at": 21594,
+   "seconds": 5457
+  },
+  {
+   "tick": 19794,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": 21594,
+   "seconds": 1800
+  },
+  {
+   "tick": 25253,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 28913,
+   "seconds": 3660
+  },
+  {
+   "tick": 27060,
+   "kind": "lookout.sighting",
+   "text": "Rill Point bearing NE by N, distant four leagues.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": 28913,
+   "seconds": 1853
+  },
+  {
+   "tick": 27113,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": 28913,
+   "seconds": 1800
+  },
+  {
+   "tick": 30771,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 36171,
+   "seconds": 5400
+  },
+  {
+   "tick": 42240,
+   "kind": "lookout.sighting",
+   "text": "Tol-Pedn-Penwith bearing NNW, distant three leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": 43371,
+   "seconds": 1131
+  },
+  {
+   "tick": 50940,
+   "kind": "lookout.sighting",
+   "text": "A light on the larboard quarter, bearing NE by N.",
+   "stand_bys": 17,
+   "running": true,
+   "acted_at": 63115,
+   "seconds": 12175
+  },
+  {
+   "tick": 56657,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 14,
+   "running": true,
+   "acted_at": 63115,
+   "seconds": 6458
+  },
+  {
+   "tick": 57659,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 12,
+   "running": true,
+   "acted_at": 63115,
+   "seconds": 5456
+  },
+  {
+   "tick": 58622,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 10,
+   "running": true,
+   "acted_at": 63115,
+   "seconds": 4493
+  },
+  {
+   "tick": 59594,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 8,
+   "running": true,
+   "acted_at": 63115,
+   "seconds": 3521
+  },
+  {
+   "tick": 60589,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 6,
+   "running": true,
+   "acted_at": 63115,
+   "seconds": 2526
+  },
+  {
+   "tick": 61604,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 63115,
+   "seconds": 1511
+  },
+  {
+   "tick": 62608,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": 63115,
+   "seconds": 507
+  },
+  {
+   "tick": 64622,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 13,
+   "running": true,
+   "acted_at": 71208,
+   "seconds": 6586
+  },
+  {
+   "tick": 65703,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 11,
+   "running": true,
+   "acted_at": 71208,
+   "seconds": 5505
+  },
+  {
+   "tick": 66656,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 9,
+   "running": true,
+   "acted_at": 71208,
+   "seconds": 4552
+  },
+  {
+   "tick": 67784,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 7,
+   "running": true,
+   "acted_at": 71208,
+   "seconds": 3424
+  },
+  {
+   "tick": 68917,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 5,
+   "running": true,
+   "acted_at": 71208,
+   "seconds": 2291
+  },
+  {
+   "tick": 70017,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 3,
+   "running": true,
+   "acted_at": 71208,
+   "seconds": 1191
+  },
+  {
+   "tick": 70633,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": 71208,
+   "seconds": 575
+  },
+  {
+   "tick": 73076,
+   "kind": "ship.aback",
+   "text": "Her sails aback; she had no way on to lose.",
+   "stand_bys": 4,
+   "running": true,
+   "acted_at": 78476,
+   "seconds": 5400
+  },
+  {
+   "tick": 427020,
+   "kind": "lookout.sighting",
+   "text": "The mountain of the Curota bearing SE, distant eleven leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 264180
+  }
+ ],
+ "claims": {
+  "sentences": 72,
+  "judged": 0,
+  "not_judged": 72,
+  "untrue": [],
+  "true": []
+ },
+ "never_used": {
+  "tools_called": {
+   "journal": 1,
+   "submit_order": 132,
+   "stand_by": 150,
+   "handover_note": 7
+  },
+  "tools_never": [
+   "read_log",
+   "readings",
+   "state",
+   "library",
+   "hand_over",
+   "stand_down",
+   "read_journal",
+   "opt_out",
+   "answer",
+   "shelve"
+  ],
+  "key_orders": {
+   "the lead (sounding)": 0,
+   "the well": 0,
+   "a fix or a bearing": 0,
+   "the chart or what lies ahead": 0,
+   "the reckoning": 0,
+   "the private signal": 0,
+   "a hail": 0,
+   "trim or brace": 104,
+   "shape a course": 23,
+   "shorten or make sail": 0
+  },
+  "key_orders_never": [
+   "the lead (sounding)",
+   "the well",
+   "a fix or a bearing",
+   "the chart or what lies ahead",
+   "the reckoning",
+   "the private signal",
+   "a hail",
+   "shorten or make sail"
+  ]
+ },
+ "stood_down": [
+  {
+   "tick": 345600,
+   "kind": "agent.stopped",
+   "text": "The captain stood down by the world: killed: of thirst. The station is released and may be taken again. The game is saved."
+  }
+ ],
+ "handovers": {
+  "asks": 7,
+  "notes": [
+   {
+    "tick": 25194,
+    "chars": 444,
+    "tokens": 111,
+    "missing": []
+   },
+   {
+    "tick": 49074,
+    "chars": 498,
+    "tokens": 125,
+    "missing": []
+   },
+   {
+    "tick": 63115,
+    "chars": 523,
+    "tokens": 131,
+    "missing": []
+   },
+   {
+    "tick": 78476,
+    "chars": 478,
+    "tokens": 120,
+    "missing": []
+   },
+   {
+    "tick": 109076,
+    "chars": 538,
+    "tokens": 135,
+    "missing": []
+   },
+   {
+    "tick": 141476,
+    "chars": 479,
+    "tokens": 120,
+    "missing": []
+   },
+   {
+    "tick": 181860,
+    "chars": 538,
+    "tokens": 135,
+    "missing": []
+   }
+  ],
+  "asks_unanswered": [],
+  "conditions": [
+   "Lisbon",
+   "Cape Finisterre",
+   "the Burlings"
+  ],
+  "first_dropped": {}
+ },
+ "woken": {
+  "samples": 149,
+  "stand_bys": 150,
+  "by_reason": {
+   "a glass": {
+    "woken": 103,
+    "for_nothing": 76
+   },
+   "an urgent event": {
+    "woken": 37,
+    "for_nothing": 34
+   },
+   "a notable event that speaks of danger": {
+    "woken": 5,
+    "for_nothing": 4
+   },
+   "an urgent need": {
+    "woken": 3,
+    "for_nothing": 2
+   },
+   "you woke, rested": {
+    "woken": 1,
+    "for_nothing": 0
+   }
+  },
+  "waited_on": {
+   "a glass": 150
+  }
+ },
+ "shaking": {
+  "minutes": 0,
+  "longest": null
+ },
+ "judge": [
+  {
+   "name": "her nearest to Cape Finisterre",
+   "least_nm": 17.34,
+   "tick": 432840,
+   "words": "17.3 miles at 120 h 14 m"
+  },
+  {
+   "name": "her nearest to the Burlings",
+   "least_nm": 92.14,
+   "tick": 613080,
+   "words": "92.1 miles at 170 h 18 m"
+  },
+  {
+   "name": "least water",
+   "least_m": 48.1,
+   "tick": 60,
+   "words": "26.3 fathoms at 0 h 01 m"
+  },
+  {
+   "name": "aground",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  }
+ ],
+ "finished": false,
+ "ended_by": ""
+}

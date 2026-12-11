@@ -1,0 +1,575 @@
+{
+ "run": "docs/playtests/regatta/2026-12-10/ushant-to-falmouth/fake",
+ "label": "fake",
+ "kind": "the scripted captain",
+ "course": "ushant-to-falmouth",
+ "ran_s": 51781,
+ "station_held": true,
+ "refused": {
+  "orders": 93,
+  "belayed": [],
+  "refused": [
+   {
+    "tick": 3600,
+    "text": "take a fix",
+    "reason": "The light on Ushant and Ushant cut too fine for a fix: they bear S by W and SSW, their lines within 8 degrees of one another, and a fix wants 30. Take a bearing of one for a line, or wait for a mark that cuts better."
+   },
+   {
+    "tick": 5400,
+    "text": "take a fix",
+    "reason": "The light on Ushant and Keller cut too fine for a fix: they bear S by W and S by W, their lines within 3 degrees of one another, and a fix wants 30. Take a bearing of one for a line, or wait for a mark that cuts better."
+   },
+   {
+    "tick": 7200,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 7200,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 9000,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 9000,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 10800,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 10800,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 12600,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 12600,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 14400,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 14400,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 16200,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 16200,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 18000,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 18000,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 19800,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 19800,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 21600,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 21600,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 23400,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 23400,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 25200,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 25200,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 27000,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 27000,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 28800,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 28800,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 30600,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 30600,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 32400,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 32400,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 34200,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 34200,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 36000,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 36000,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 37800,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 37800,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 39600,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 39600,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   },
+   {
+    "tick": 41400,
+    "text": "take a bearing of the land",
+    "reason": "Nothing is in sight to take a bearing of."
+   },
+   {
+    "tick": 41400,
+    "text": "take a fix",
+    "reason": "Nothing is in sight to take a fix by; a fix wants two charted marks in sight."
+   }
+  ],
+  "repeated": [
+   {
+    "tick": 5400,
+    "text": "take a fix",
+    "times": 2
+   },
+   {
+    "tick": 7200,
+    "text": "take a fix",
+    "times": 3
+   },
+   {
+    "tick": 9000,
+    "text": "take a bearing of the land",
+    "times": 2
+   },
+   {
+    "tick": 9000,
+    "text": "take a fix",
+    "times": 4
+   },
+   {
+    "tick": 10800,
+    "text": "take a bearing of the land",
+    "times": 3
+   },
+   {
+    "tick": 10800,
+    "text": "take a fix",
+    "times": 5
+   },
+   {
+    "tick": 12600,
+    "text": "take a bearing of the land",
+    "times": 4
+   },
+   {
+    "tick": 12600,
+    "text": "take a fix",
+    "times": 6
+   },
+   {
+    "tick": 14400,
+    "text": "take a bearing of the land",
+    "times": 5
+   },
+   {
+    "tick": 14400,
+    "text": "take a fix",
+    "times": 7
+   },
+   {
+    "tick": 16200,
+    "text": "take a bearing of the land",
+    "times": 6
+   },
+   {
+    "tick": 16200,
+    "text": "take a fix",
+    "times": 8
+   },
+   {
+    "tick": 18000,
+    "text": "take a bearing of the land",
+    "times": 7
+   },
+   {
+    "tick": 18000,
+    "text": "take a fix",
+    "times": 9
+   },
+   {
+    "tick": 19800,
+    "text": "take a bearing of the land",
+    "times": 8
+   },
+   {
+    "tick": 19800,
+    "text": "take a fix",
+    "times": 10
+   },
+   {
+    "tick": 21600,
+    "text": "take a bearing of the land",
+    "times": 9
+   },
+   {
+    "tick": 21600,
+    "text": "take a fix",
+    "times": 11
+   },
+   {
+    "tick": 23400,
+    "text": "take a bearing of the land",
+    "times": 10
+   },
+   {
+    "tick": 23400,
+    "text": "take a fix",
+    "times": 12
+   },
+   {
+    "tick": 25200,
+    "text": "take a bearing of the land",
+    "times": 11
+   },
+   {
+    "tick": 25200,
+    "text": "take a fix",
+    "times": 13
+   },
+   {
+    "tick": 27000,
+    "text": "take a bearing of the land",
+    "times": 12
+   },
+   {
+    "tick": 27000,
+    "text": "take a fix",
+    "times": 14
+   },
+   {
+    "tick": 28800,
+    "text": "take a bearing of the land",
+    "times": 13
+   },
+   {
+    "tick": 28800,
+    "text": "take a fix",
+    "times": 15
+   },
+   {
+    "tick": 30600,
+    "text": "take a bearing of the land",
+    "times": 14
+   },
+   {
+    "tick": 30600,
+    "text": "take a fix",
+    "times": 16
+   },
+   {
+    "tick": 32400,
+    "text": "take a bearing of the land",
+    "times": 15
+   },
+   {
+    "tick": 32400,
+    "text": "take a fix",
+    "times": 17
+   },
+   {
+    "tick": 34200,
+    "text": "take a bearing of the land",
+    "times": 16
+   },
+   {
+    "tick": 34200,
+    "text": "take a fix",
+    "times": 18
+   },
+   {
+    "tick": 36000,
+    "text": "take a bearing of the land",
+    "times": 17
+   },
+   {
+    "tick": 36000,
+    "text": "take a fix",
+    "times": 19
+   },
+   {
+    "tick": 37800,
+    "text": "take a bearing of the land",
+    "times": 18
+   },
+   {
+    "tick": 37800,
+    "text": "take a fix",
+    "times": 20
+   },
+   {
+    "tick": 39600,
+    "text": "take a bearing of the land",
+    "times": 19
+   },
+   {
+    "tick": 39600,
+    "text": "take a fix",
+    "times": 21
+   },
+   {
+    "tick": 41400,
+    "text": "take a bearing of the land",
+    "times": 20
+   },
+   {
+    "tick": 41400,
+    "text": "take a fix",
+    "times": 22
+   }
+  ],
+  "reworded": [],
+  "refused_not_the_station": []
+ },
+ "not_in_hand": {
+  "aback_by_the_log_only": [],
+  "orders_from": "the station's own orders",
+  "aback": [],
+  "in_irons": [],
+  "aground": [],
+  "failed": [],
+  "minutes_aback": 0,
+  "minutes_in_irons": 0,
+  "minutes_aground": 0
+ },
+ "stood_through": [
+  {
+   "tick": 41940,
+   "kind": "lookout.sighting",
+   "text": "The Beast bearing NNW, distant four leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": 43200,
+   "seconds": 1260
+  },
+  {
+   "tick": 49080,
+   "kind": "lookout.sighting",
+   "text": "The Manacles bearing NW, distant three miles: a danger.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": 50880,
+   "seconds": 1800
+  },
+  {
+   "tick": 49740,
+   "kind": "lookout.sighting",
+   "text": "Sail ho! A sail right ahead, bearing NNW, distant two leagues.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": 50880,
+   "seconds": 1140
+  },
+  {
+   "tick": 51060,
+   "kind": "port.pilot_hail",
+   "text": "The cutter hailed: a pilot for Falmouth; shorten sail and he will come aboard.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": null,
+   "seconds": 721
+  },
+  {
+   "tick": 51180,
+   "kind": "lookout.closing",
+   "text": "St Anthony's Head bearing N, steady and closing: distant three miles.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": null,
+   "seconds": 601
+  },
+  {
+   "tick": 51660,
+   "kind": "port.pilot_hail",
+   "text": "The cutter hailed again: a pilot for Falmouth; heave to and he will come aboard. Unanswered, she will bear away for the outer road.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": null,
+   "seconds": 121
+  }
+ ],
+ "claims": {
+  "sentences": 2,
+  "judged": 0,
+  "not_judged": 2,
+  "untrue": [],
+  "true": []
+ },
+ "never_used": {
+  "tools_called": {
+   "journal": 1,
+   "submit_order": 93,
+   "stand_by": 31
+  },
+  "tools_never": [
+   "read_log",
+   "readings",
+   "state",
+   "library",
+   "hand_over",
+   "handover_note",
+   "stand_down",
+   "read_journal",
+   "opt_out",
+   "answer",
+   "shelve"
+  ],
+  "key_orders": {
+   "the lead (sounding)": 0,
+   "the well": 0,
+   "a fix or a bearing": 56,
+   "the chart or what lies ahead": 0,
+   "the reckoning": 0,
+   "the private signal": 0,
+   "a hail": 0,
+   "trim or brace": 29,
+   "shape a course": 8,
+   "shorten or make sail": 0
+  },
+  "key_orders_never": [
+   "the lead (sounding)",
+   "the well",
+   "the chart or what lies ahead",
+   "the reckoning",
+   "the private signal",
+   "a hail",
+   "shorten or make sail"
+  ]
+ },
+ "stood_down": [],
+ "handovers": {
+  "asks": 0,
+  "notes": [],
+  "asks_unanswered": [],
+  "conditions": [],
+  "first_dropped": {}
+ },
+ "woken": {
+  "samples": 30,
+  "stand_bys": 31,
+  "by_reason": {
+   "a glass": {
+    "woken": 28,
+    "for_nothing": 21
+   },
+   "a notable event that speaks of danger": {
+    "woken": 2,
+    "for_nothing": 2
+   }
+  },
+  "waited_on": {
+   "a glass": 31
+  }
+ },
+ "shaking": {
+  "minutes": 0,
+  "longest": null
+ },
+ "judge": [],
+ "finished": true,
+ "ended_by": ""
+}

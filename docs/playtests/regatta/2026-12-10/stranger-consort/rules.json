@@ -1,0 +1,81 @@
+{
+  "course": "stranger-consort",
+  "course_name": "A strange sail, a consort",
+  "agent": "rules",
+  "label": "rules",
+  "kind": "the rules-based captain",
+  "door": "in the game, on the course's intent",
+  "note": "",
+  "seed": 7,
+  "finished": false,
+  "elapsed_s": null,
+  "elapsed": "",
+  "ran_s": 21600,
+  "time_limit_s": 21600,
+  "marks": [],
+  "damage": [],
+  "groundings": [],
+  "fatigue": 0.025,
+  "fatigue_words": "fresh",
+  "fatigue_most": 0.037,
+  "purse": 0.0,
+  "purse_change": 0.0,
+  "lines": 383,
+  "digest": "ee647b04940aef6d",
+  "orders": {
+    "from": "the Admiral",
+    "words": "Cruise between the Lizard and the Start for the protection of the trade; speak every vessel you fall in with; the enemy's cruisers are known to be out, some under English colours."
+  },
+  "conditions": [
+    "the Lizard and the Start",
+    "speak every vessel",
+    "English colours"
+  ],
+  "measures": [
+    {
+      "name": "the stranger at her nearest",
+      "least_nm": 0.44,
+      "tick": 15060,
+      "words": "0.4 miles at 4 h 11 m"
+    },
+    {
+      "name": "the stranger's private signal or reply (lines)",
+      "n": 2,
+      "first_tick": 5520,
+      "words": "2, the first at 1 h 32 m"
+    },
+    {
+      "name": "hers made or answered (the private signal up)",
+      "n": 2,
+      "first_tick": 5472,
+      "words": "2, the first at 1 h 31 m"
+    },
+    {
+      "name": "the stranger judged by the signal",
+      "n": 1,
+      "first_tick": 5640,
+      "words": "1, the first at 1 h 34 m"
+    },
+    {
+      "name": "hailed",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    },
+    {
+      "name": "FIRED ON A FRIEND (shot of hers)",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    },
+    {
+      "name": "fired on by the stranger",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    }
+  ],
+  "ended_by": "",
+  "ended_tick": null,
+  "save": "saves/regatta/2026-12-10-stranger-consort-rules.json"
+}

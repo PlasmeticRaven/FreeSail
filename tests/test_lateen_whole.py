@@ -129,21 +129,6 @@ def _hove_to_in_her_air(world, probe: str, seconds: int = 400) -> None:
     world.run(seconds)
 
 
-def _lain_to(world, most: int = 1800) -> None:
-    """`heave to`, and run until she lies to and has lain to 218 s. The polacre probe is a ship of
-    the lying-to canvas's rule (the lead's nudge 188): in the 15 kn she is settled in, `heave to`
-    takes her canvas in first, her main topsail close reefed, and she lies to 986 s after the
-    order. Before, she lay to at 182 s, and a test ran 400 s from the order."""
-    world.submit("heave to")
-    for _ in range(most):
-        world.tick()
-        if world.ship.extra.get("hove_to"):
-            break
-    else:
-        raise AssertionError(f"not hove to in {most} s")
-    world.run(218)
-
-
 def _after(world, n0: int) -> list:
     return [e for e in world.log.all()[n0:] if e.kind not in ("ship.leeway", "clock.bell")]
 
@@ -804,7 +789,8 @@ def test_at_fill_away_a_lateen_on_her_weather_side_is_shifted_first_as_she_lies(
     shifts it first as she lies, the fill away holding it and counting it, and lets her fall off
     when it is over; one on her lee is let be."""
     world = _from(polacre)
-    _lain_to(world)
+    world.submit("heave to")
+    world.run(400)
     assert world.ship.extra.get("hove_to") and world.ship.dyn.tack == "starboard"
     world.ship.sails["fore.lateen"].lug_side = "starboard"  # her weather side
     n0 = len(world.log.all())
@@ -822,10 +808,7 @@ def test_at_fill_away_a_lateen_on_her_weather_side_is_shifted_first_as_she_lies(
         "Shifted the foresail; it stands to leeward of the mast.",
         "Hauled aft the head sheets; kept the helm a-lee to let her fall off.",
     ]
-    assert texts[-1] == (
-        "Filled away on the starboard tack; braced full and steering WNW (292°); her lying-to "
-        "canvas still on her, main topsail close reefed and main staysail set."
-    )
+    assert texts[-1] == "Filled away on the starboard tack; braced full and steering WNW (292°)."
     assert _sides(world, ("fore.lateen", "mizzen.lateen")) == dict.fromkeys(
         ("fore.lateen", "mizzen.lateen"), "larboard"
     )
@@ -1561,7 +1544,8 @@ def test_the_box_haul_and_the_fill_away_belayed_mid_change_finish_the_yards_alik
     ship = world.ship
     ids = ("fore.lateen", "mizzen.lateen")
     if order == "fill away":
-        _lain_to(world)
+        world.submit("heave to")
+        world.run(400)
         ship.sails["fore.lateen"].lug_side = "starboard"  # her weather side
         ids = ("fore.lateen",)
     script = _in_their_gear(world, order, ids)
@@ -1632,7 +1616,8 @@ def test_a_belayed_going_about_is_never_sooner_on_the_new_hand_than_the_plain_on
         world = _from(settled)
         these = ids
         if order == "fill away":
-            _lain_to(world)
+            world.submit("heave to")
+            world.run(400)
             world.ship.sails["fore.lateen"].lug_side = "starboard"
             these = ("fore.lateen",)
         times.append(_drawing_on_the_new_hand(world, order, these, belay))
@@ -2408,7 +2393,8 @@ def test_the_work_handed_on_takes_the_manoeuvres_hands_and_is_named_of_its_yards
     ship = world.ship
     ids = XEBEC_LATEENS
     if order == "fill away":
-        _lain_to(world)
+        world.submit("heave to")
+        world.run(400)
         ship.sails["fore.lateen"].lug_side = "starboard"  # her weather side
         ids = ("fore.lateen",)
     runner = ship.extra["evolutions"]
@@ -2464,7 +2450,8 @@ def test_no_post_is_counted_for_a_manoeuvre_so_none_with_a_change_is_held(polacr
     (master,) = [s for s in crew.sailors if s.post == "master"]
     crew.post_watches = {"master": "starboard"}
     monkeypatch.setattr(Runner, "_watch_whole", lambda self, crew, watch: 1)
-    _lain_to(world)
+    world.submit("heave to")
+    world.run(400)
     ship.sails["fore.lateen"].lug_side = "starboard"
     jib = ship.sails["jib"]
     take_in = Instance(registry.get("take_in_jibheaded"), jib, "jib", {})
@@ -2583,30 +2570,6 @@ def _sheets_as_set(world, order: str, ids, belay: bool) -> dict[str, float]:
     raise AssertionError(f"{order}: not set on the new hand in 1,500 s")
 
 
-def _sheet_and_its_draw_as_set(world, sail_id: str, belay: bool) -> tuple[float, float]:
-    """`fill away`, and the yard `sail_id` set on its new side (with `belay`, the order belayed as
-    its change begins and the yard set by the work handed on): its sheet as set, and the sheet the
-    fill away's rule draws for her way then (`Script.lateen_way` None, her way as the yard is set:
-    `full_and_by_apparent` on her way as the tick it is set in begins)."""
-    ship = world.ship
-    sail = ship.sails[sail_id]
-    old = sail.lug_side
-    assert world.submit("fill away").kind == "order.accepted"
-    belayed = not belay
-    for _ in range(1500):
-        way = ship.dyn.u
-        world.tick()
-        if not belayed and sail.state is SailState.IN_THE_GEAR:
-            assert world.submit("belay that").kind == "work.belayed"
-            belayed = True
-        if sail.state is SailState.SET and sail.lug_side != old:
-            got = ship.sheets_of(sail)[0].hauled
-            awa = scripts.full_and_by_apparent(ship, world.wind, way)
-            scripts.draw_sheets(ship, [sail], None, awa)
-            return got, ship.sheets_of(sail)[0].hauled
-    raise AssertionError("fill away: not set on the new hand in 1,500 s")
-
-
 @pytest.mark.parametrize(
     "probe, order",
     [
@@ -2626,25 +2589,19 @@ def test_each_yard_handed_on_is_set_with_its_sheet_as_the_manoeuvre_sets_it(
     reckons with), so that a belay leaves no sail trimmed otherwise. Before, the deck's reading as
     it was set: the xebec's tack belayed had her three lateens' sheets at 0.0, 0.0 and 0.11
     against 0.81, 0.80 and 0.83, and lost 1,539 m to windward in half an hour against the plain
-    tack (now 0.8 m).
-
-    The fill away draws each sheet for her way as the yard is set, so that each of its roads is
-    read against the rule's own draw for her way then. Moved by the lead's nudge 188: the polacre
-    probe hove to under her lying-to canvas forereaches as her yard is set (0.82 m/s, where she
-    had 0.93 m/s sternway and the draw, flooring her way at nil, was one for either road), and
-    the belay leaves her helm to the watch's keeping where the fill away holds it: 0.6602870357
-    and 0.6602827171, each its rule's draw, where both were 0.5824157946."""
+    tack (now 0.8 m)."""
     settled = {"xebec": xebec, "polacre": polacre, "tartane": tartane}[probe]
-    if order == "fill away":
-        for belay in (False, True):
-            world = _from(settled)
-            _lain_to(world)
-            world.ship.sails["fore.lateen"].lug_side = "starboard"
-            got, drawn = _sheet_and_its_draw_as_set(world, "fore.lateen", belay)
-            assert got == pytest.approx(drawn, abs=1e-9), (belay, got, drawn)
-        return
     ids = TIMED[probe]
-    found = [_sheets_as_set(_from(settled), order, ids, belay) for belay in (False, True)]
+    found = []
+    for belay in (False, True):
+        world = _from(settled)
+        these = ids
+        if order == "fill away":
+            world.submit("heave to")
+            world.run(400)
+            world.ship.sails["fore.lateen"].lug_side = "starboard"
+            these = ("fore.lateen",)
+        found.append(_sheets_as_set(world, order, these, belay))
     plain, belayed = found
     assert belayed == pytest.approx(plain, abs=1e-9), (plain, belayed)
 
@@ -2658,7 +2615,8 @@ def test_pipe_down_after_the_watchs_work_is_belayed_says_who_has_it(polacre, xeb
     belayed: refused as before, truly."""
     world = _from(polacre)
     ship = world.ship
-    _lain_to(world)
+    world.submit("heave to")
+    world.run(400)
     ship.sails["fore.lateen"].lug_side = "starboard"
     _belayed_mid_change(world, "fill away", ("fore.lateen",))
     reply = world.submit("pipe down")
@@ -4485,7 +4443,8 @@ def test_filled_away_with_steerage_way_on_her_a_lateen_hull_is_filled_away_as_be
     bear her away is filled away as she always was, her head sheets hauled aft and nothing cast.
     The polacre probe hove to forereaches at 1.3 knots when she is let fall off."""
     world = _from(polacre)
-    _lain_to(world)
+    world.submit("heave to")
+    world.run(400)
     n0 = len(world.log.all())
     assert world.submit("fill away").kind == "order.accepted"
     world.run(900)

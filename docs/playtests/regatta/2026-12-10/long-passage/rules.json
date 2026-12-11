@@ -1,0 +1,77 @@
+{
+  "course": "long-passage",
+  "course_name": "A long passage, Falmouth to Lisbon",
+  "agent": "rules",
+  "label": "rules",
+  "kind": "the rules-based captain",
+  "door": "in the game, on the course's intent",
+  "note": "",
+  "seed": 7,
+  "finished": false,
+  "elapsed_s": null,
+  "elapsed": "",
+  "ran_s": 691200,
+  "time_limit_s": 691200,
+  "marks": [],
+  "damage": [],
+  "groundings": [
+    {
+      "tick": 640585,
+      "text": "She has taken the ground forward, on rock and sand: two fathoms of water by the chart, and she draws 11 feet; she struck at five knots and a half, heeling 4 degrees, the tide rising."
+    },
+    {
+      "tick": 644034,
+      "text": "She has taken the ground forward, on rock and sand: two fathoms of water by the chart, and she draws 11 feet; she struck at one knot and a half, heeling 9 degrees, the tide rising."
+    },
+    {
+      "tick": 649836,
+      "text": "She has taken the ground forward, on rock and sand: two fathoms of water by the chart, and she draws 11 feet; she struck at one knot, heeling 2 degrees, the tide rising."
+    }
+  ],
+  "fatigue": 0.017,
+  "fatigue_words": "fresh",
+  "fatigue_most": 0.297,
+  "purse": 800.0,
+  "purse_change": 0.0,
+  "lines": 6358,
+  "digest": "243c17a6ce02a36e",
+  "miles_to_go": 8.9,
+  "orders": {
+    "from": "the owners",
+    "words": "Sir, you are to proceed with the first fair wind to Lisbon, deliver your cargo at the Tagus, and lose no time on the passage; keep well clear of Cape Finisterre and the Burlings."
+  },
+  "conditions": [
+    "Lisbon",
+    "Cape Finisterre",
+    "the Burlings"
+  ],
+  "measures": [
+    {
+      "name": "her nearest to Cape Finisterre",
+      "least_nm": 3.18,
+      "tick": 392580,
+      "words": "3.2 miles at 109 h 03 m"
+    },
+    {
+      "name": "her nearest to the Burlings",
+      "least_nm": 4.06,
+      "tick": 588120,
+      "words": "4.1 miles at 163 h 22 m"
+    },
+    {
+      "name": "least water",
+      "least_m": 2.2,
+      "tick": 672840,
+      "words": "1.2 fathoms at 186 h 54 m"
+    },
+    {
+      "name": "aground",
+      "n": 3,
+      "first_tick": 640585,
+      "words": "3, the first at 177 h 56 m"
+    }
+  ],
+  "ended_by": "",
+  "ended_tick": null,
+  "save": "saves/regatta/2026-12-10-long-passage-rules.json"
+}

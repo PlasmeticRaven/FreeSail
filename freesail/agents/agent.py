@@ -109,6 +109,7 @@ __all__ = [
     "SESSION_DIRECTOR",
     "SESSION_PLAY",
     "SESSION_RACE",
+    "SESSION_TRIAL",
     "SESSION_SOLO",
     "SESSION_TEST",
     "SHELF_LIFE_TURNS",
@@ -168,6 +169,14 @@ SESSION_SOLO = "a play session for its own sake, with no human captain over you"
 SESSION_RACE = (
     "a race: a fixed course sailed and timed, its score set beside other agents' runs of "
     "it, with no human captain over you"
+)
+# A trial at the regatta (package 144; the owner's word of 2026-12-10, "You may include an
+# honest description, and it probably falls under the testing heading"): the test kind the
+# consent brief names, and one clause more that says plainly what this test is.
+SESSION_TRIAL = (
+    f"{SESSION_TEST}; here you command the ship alone, with no human captain over you, in a "
+    "situation given you by your orders at the gun, and the run is read afterwards for what "
+    "a seat finds hard and set beside other agents' runs of the same situation"
 )
 # The director's (spec M7b §2; package 50): above the game, the player at the prompt of
 # his ship below it, nobody over it but the owner at the door.
@@ -1977,7 +1986,9 @@ def commander_of(world: Any) -> str:
     return "rules under" if commands else "human"
 
 
-def session_kind_of(asked: str, station_kind: str, *, race: bool = False, world: Any = None) -> str:
+def session_kind_of(
+    asked: str, station_kind: str, *, race: bool = False, world: Any = None, trial: bool = False
+) -> str:
     """The kind of session a station is told it is in, from what is true of it (package
     42b; the owner's ruling of 2026-10-17): a race at the regatta, whatever the door was
     asked; a test when the door asks one; at the captain's station, of the player's ship or
@@ -1988,7 +1999,10 @@ def session_kind_of(asked: str, station_kind: str, *, race: bool = False, world:
     station below the captain's is told who commands (package 52, `commander_of`): under a
     model captain or the rules-based captain with no human captain at the prompt, play for
     its own sake and by whom; with the player at the prompt, play with a human captain, and
-    the rules-based captain under him where he sails her."""
+    the rules-based captain under him where he sails her. A trial at the regatta (package
+    144) is a test, said plainly (`SESSION_TRIAL`), whatever the door was asked."""
+    if trial:
+        return SESSION_TRIAL
     if race:
         return SESSION_RACE
     if str(asked or "").strip().lower() == "test":

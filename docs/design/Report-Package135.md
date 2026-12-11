@@ -500,3 +500,274 @@ written:
   The measures of her bow are in the viewer's report on the viewer's polacre branch.
 - **Nudges 173 to 175:** the smoke, for step 4.
 - **Nudge 176:** the page "the damage drawn", a document on the pilot's branch.
+
+---
+
+# Package 135, the keys hash: the chart's letters go as keys (report)
+
+The pilot's builder, 11 December 2026, for the lead. The brief is the lead's nudge 208, item 1,
+on the keys page (`docs/design/Plan-Package135-Keys.md`, section 3), with the owner's word of
+V-g47 and the lead's nudges 206 and 207, and nudge 210 brings it to the trunk as it now stands.
+The keys page and the plan carry nudge 208's rulings on `pkg-135-plan` (section 4). This report
+follows step 1's at the end of this file, so that it meets no other step's report at the file's
+head (section 3).
+
+## The hash after the page's reader (nudge 219)
+
+The lead's nudge 219: the page's reader passes the hash with findings, and asks three things in
+one commit on `pkg-135-keys`, named again.
+
+- **The hash:** the commit that adds this section, on `pkg-135-keys`, one commit on 695a5bcb (the
+  report on 65f3d4ab, below). It holds the code, its test and this report together.
+- **1. The note's Escape, made true.** The note's button puts the focus in the note's words
+  (`#mark-note-text`), and the page's `keydown` leaves a key typed in a field to the field, so
+  Escape there did nothing, though the button's title says "(Escape puts it down)". Mended at that
+  cause in `client/app.js`: Escape typed in the chart's own fields, the note's words and the
+  ring's miles (`#mark-ring-nm`), puts the chart's tool down, as it does outside the boxes. The
+  ring's field is in the same case when the player types miles in it, so it is mended with the
+  note's. The words typed in the field stay; the list of marks stays open.
+  - **Its test:** `test_escape_in_the_charts_own_field_puts_its_tool_down`, for the note (its
+    button, then the letters r, l, o, n and m typed as the note's words) and for the ring (the
+    list opened, the ring picked, 2 miles typed in its field). Escape puts the tool down, and the
+    field keeps its words.
+  - **With the mend undone,** both cases fail, and the other five tests pass.
+- **2. Each test from its own start.** The browser and the game's server are still started once
+  for the module, but each test now opens the page anew (a fixture of its own), and the fixture
+  holds the start: no tool in hand, nothing laid, the list shut, the view at her lee side and the
+  order box empty. The Escape tests pick their tool by its button from there.
+  - **With `MAP_KEYS` put back** (its line and its branch in the `keydown`, as the trunk had
+    them), the two cases of the letters' test fail, and the other five pass: the brackets', the
+    two of Escape outside the boxes, and the two of Escape in the fields.
+- **3. The sentence on g** in section 3 is set right: on this hash g is 1b's, bound only on a
+  page opened with `?view=webgl`.
+- **`git diff --stat 695a5bcb`** of the code:
+
+  ```
+  client/app.js           |  9 +++++++
+  tests/test_page_keys.py | 71 ++++++++++++++++++++++++++++++++++++++-----------
+  2 files changed, 64 insertions(+), 16 deletions(-)
+  ```
+
+  `node --check client/app.js` passes; `ruff` passes on the test file.
+- **Run on it** (`python -m pytest -n 4 --slow`): the page's tests run on 65f3d4ab, with
+  `tests/test_view_payload.py`. 172 passed, none failed or skipped, in 5 minutes 12 seconds:
+  `tests/test_page_keys.py` (7), `test_browser_probe.py` (13), `test_harbour.py` (52),
+  `test_server.py` (61), `test_ship_gl.py` (22), `test_ship_gl_depth.py` (7), `test_pictures.py`
+  (2), `test_view_payload.py` (6), truth 7-448 and the director's browser test. 1b's test of g
+  on the plain page and under the switch is among them, and passes.
+- **Their time:** the seven keys tests took 6.7 s together on one worker, the first 1.77 s and
+  each other 0.64 to 0.93 s, a page opened for each. Alone in a fresh process, the first test's
+  setup took 9.76 s, the process's first world among it.
+- **No harbour or browser test of the base failed** on the tree with my files.
+
+## The one hash, with step 1b merged in (nudge 217)
+
+The lead's nudge 217 found that fc78ef12 does not merge on step 1b, and asked for 1b merged into
+this branch, the hunk resolved, and one hash named.
+
+- **The hash:** 65f3d4ab on `pkg-135-keys`, 1b's 5d5794fa merged into this report's commit
+  (31573621) as a merge commit. The report's addition here is the commit after it, and nothing
+  else.
+- **The hunk:** in `client/app.js` at the page's `keydown`, as section 3 below foresaw. Kept: 1b's
+  branch for g, guarded by `glView.key`, with its comment. Dropped: the four lines of `MAP_KEYS`.
+  The comment above the `keydown` now names g as 1b's tester's key, behind `?view=webgl` alone.
+  `client/index.html` merged cleanly. `node --check client/app.js` passes.
+- **`git diff --stat 5d5794fa 65f3d4ab -- client tests`** names this hash's three files, and the
+  rest of the difference is this report:
+
+  ```
+  client/app.js           |  25 ++++---
+  client/index.html       |  13 ++--
+  tests/test_page_keys.py | 194 ++++++++++++++++++++++++++++++++++++++++++++++++
+  3 files changed, 215 insertions(+), 17 deletions(-)
+  ```
+
+- **`core.world.fingerprint_of`:** cb40e7e5f208a654, the trunk's at 35387758, the same as 1b's
+  and fc78ef12's.
+- **Run on it, as nudge 217 asks** (`python -m pytest -n 4 --slow`, the same files as on
+  fc78ef12):
+  - **`tests/test_page_keys.py`:** its five tests pass. The letters typed outside the order box
+    change nothing, the brackets and `\` turn the view and bring it back, and Escape puts the
+    chart's tool down.
+  - **1b's test of g,**
+    `test_the_svg_is_the_default_and_the_webgl_view_is_behind_its_switch`: passes. On the plain
+    page g and `]` leave the SVG drawing her and no canvas; under the switch g turns the view off
+    and on. 1b's other test that presses g, `test_the_words_under_the_pointer_are_the_svgs`,
+    passes too.
+  - **The page's tests run on fc78ef12, now 164 with 1b's four:** 164 passed, none failed or
+    skipped, in 5 minutes 22 seconds. The 164 are `tests/test_browser_probe.py` (13),
+    `test_harbour.py` (52), `test_server.py` (61), `test_page_keys.py` (5), `test_ship_gl.py`
+    (22), `test_ship_gl_depth.py` (7) and `test_pictures.py` (2), with truth 7-448 in
+    `tests/test_known_truths.py` and the browser's test in `tests/test_director.py`.
+  - **And `tests/test_view_payload.py`,** which reads `client/app.js` and which 1b changed: 6
+    passed.
+- **Not run:** the slow tier whole, not asked of this hash (nudge 217), and the fast tier whole,
+  which ran on fc78ef12 (section 0 below) and is the cloud's on the staged tree.
+- **No harbour or browser test of the base failed** on the tree with my files.
+- **The stand-by test** that failed in fc78ef12's fast tier (section 0 below) is package 128's,
+  its third step's line 3 (nudge 217).
+
+## 0. The hash before nudge 217 (fc78ef12), and its tiers
+
+- **The hash:** fc78ef12 on `pkg-135-keys`, the trunk at 35387758 merged into the keys commit
+  9e9f0f1d as a merge commit (nudge 210). 9e9f0f1d is one commit on the trunk at 77ad9770. This
+  report is the commit after fc78ef12, and nothing else. The trunk since 35387758 (at 9fcb4736
+  now) has changed documents only.
+- **`core.world.fingerprint_of`:** cb40e7e5f208a654 on the trunk at 35387758 and on the hash (and
+  on the trunk at 77ad9770). Equal.
+- **`git diff --stat 35387758 fc78ef12`** names only `client/` and `tests/`, the same three files
+  as the keys commit's own (`77ad9770..9e9f0f1d`):
+
+  ```
+  client/app.js           |  24 +++---
+  client/index.html       |  13 ++--
+  tests/test_page_keys.py | 194 ++++++++++++++++++++++++++++++++++++++++++++++++
+  3 files changed, 214 insertions(+), 17 deletions(-)
+  ```
+
+  Nothing of the WebGL view: `client/shipgl.js` is untouched, and in `client/app.js` the branch
+  for g is step 1's, as the trunk has it. No ship file, and nothing under `docs/agents/consent/`.
+- **The tiers on the hash,** on fc78ef12 with its tree clean:
+  - **Fast tier** (`python -m pytest -n 4`, in chunks of 13 files): 10,595 tests, 10,593 passed,
+    1 failed and 1 xfailed, none skipped, in about 67 minutes. The xfail is the base's mark, in
+    `tests/test_agents.py`. Against step 1's 10,590, the 5 more are this hash's.
+  - **The one failure is the base's, and is said here as the brief asks:**
+    `test_a_continued_stand_by_shows_since_when_and_the_notable_lines_and_a_say_ends_it` in
+    `tests/test_mcp_server.py`.
+    - **What it pins:** the words "this call waited 0 seconds", for a stand-by whose bridge waits
+      0.4 s (`wait=0.4`, `slice_s=0.2`). The server words the seconds a call waited rounded to
+      the whole second (`_seconds_words`), so the words turn to "a second" at 0.5 s.
+    - **Measured** by logging each figure the server words, in twelve runs of the test alone:
+      the call waited 0.429 to 0.552 s, the game's last poll running past the 0.4 s by up to
+      0.15 s. Every run over 0.5 s failed, and every run under it passed.
+    - **On both trees:** alone, with the machine quiet, it failed 5 runs in 10 on this hash and
+      4 in 10 on the trunk at 35387758, which has none of this hash's files. Under the tier's
+      load it failed 7 in 16 on the trunk. It passed in 1b's fast tier this morning, and in the
+      push check's six jobs on this hash.
+    - **Not this hash's to touch:** neither the test nor `freesail/agents/mcp_server.py` has
+      changed since 17 November, and both are outside the card (`client/` and its tests).
+    - **What it needs:** the test to hold the clock the server reads (`time.monotonic` in the
+      bridge's `_wait`), so the words are exact whatever the poll's overrun. Loosening it to take
+      either word would not do. The lead's to place.
+  - **The page's tests with `--slow`, not the slow tier whole:** each of these files whole, its
+    fast and its slow tests: `tests/test_browser_probe.py`, `test_harbour.py`, `test_server.py`,
+    `test_page_keys.py`, `test_ship_gl.py`, `test_ship_gl_depth.py` and `test_pictures.py`, with
+    the page's test in `tests/test_known_truths.py` (truth 7-448) and the browser's in
+    `tests/test_director.py`. 160 tests, 39 of them in the slow tier only: 160 passed, in 5
+    minutes.
+  - **Why not the slow tier whole:** it takes 2 hours 35 minutes here, and this hash changes nothing
+    the rest of it reads. Its files are `client/` and one test file, and its world fingerprint is
+    the trunk's. A search of the slow tier's 85 files for a test that opens the page or reads
+    `client/` found these; the others it found read files of `client/` this hash does not change, or
+    are in the fast tier, which ran whole. The slow tier ran whole this morning on 1b's 5d5794fa,
+    whose `freesail/`, `data/` and `tools/` are the same as this hash's. If the lead wants it whole
+    on this hash, it runs on the lead's word.
+  - **No harbour or browser test of the base failed** on the tree with my files.
+  - **The push check** (six jobs) on fc78ef12 passed.
+
+## 1. What changed in today's view
+
+**The finding** (the keys page, section 1). `client/index.html` said "the keys work while the
+chart has the focus", but `client/app.js` bound the chart's letters on the whole page: anywhere
+outside the order box and the other boxes, without Ctrl, Meta or Alt. A letter typed after a
+click on the chart, the ship's view, the log or a button changed the chart's tool. The lead's
+nudge 208 calls it "the accident the owner names".
+
+- **`client/app.js`:** `MAP_KEYS` and its branch in the page's keydown are gone. The chart's
+  buttons call `mapTool` as before. Package 37n's head comment and the chart tools' comment no
+  longer name the letters, and a comment above the page's keydown says which keys stay and why.
+- **`client/index.html`:** the chart's five buttons lose "(r)", "(l)", "(o)", "(n)" and "(m)"
+  from their titles. The three that lay a mark (line, ring and note) say "(Escape puts it
+  down)". The comment says the tools are their buttons and Escape puts one down.
+- **What stays, each never typed in an order:**
+  - Escape puts the chart's tool down;
+  - `[` and `]` turn the ship's view a point at a time, in today's view (the owner's word,
+    nudge 207);
+  - `\` brings it back to her lee side. It is kept by the lead's ruling (nudge 208), told to the
+    owner and the owner's to overturn. If it is overturned, three things go together: the
+    branch for `\` in the page's keydown, the words "\ returns to leeward" in the ship's panel
+    head, and the backslash's half of the brackets' test.
+
+  The panel head's words, "[ and ] turn the view; \ returns to leeward", are unchanged.
+- **Escape in the chart's own fields** (nudge 219): typed in the note's words or the ring's
+  miles, it puts the chart's tool down, as the buttons' titles say.
+- **The boxes' own keys are untouched:** the order box's Tab, Escape, Enter and arrows, and the
+  harbour door's Enter.
+
+## 2. The tests (`tests/test_page_keys.py`, new)
+
+The game's own server runs on a free port with the frigate off Falmouth (`lesson-falmouth`,
+begun, the clock held). Its page is opened in the Chromium that Playwright finds, as the
+pictures' test finds it. The tests skip cleanly where Playwright or the browser is missing.
+- **`test_the_charts_letters_typed_outside_the_order_box_change_nothing`,** with the focus on the
+  chart and then on nothing. Pressing r, l, o, n and m changes none of these: the chart's tools,
+  its laying, the list of marks, the ship's view's bearing, or its caption. Typed in the order
+  box, they are the order's letters and nothing else.
+- **`test_the_brackets_turn_the_ships_view_a_point_at_a_time_and_the_backslash_brings_it_back`:**
+  - the panel head says the keys;
+  - `]` turns the view;
+  - `[` twice turns it two points back (π/16 each);
+  - `\` brings back the first view, caption and all.
+- **`test_escape_outside_the_order_box_puts_the_charts_tool_down`,** for the line and the ring:
+  the tool is taken by its button, and Escape, with the focus on the button, puts it down.
+- **`test_escape_in_the_charts_own_field_puts_its_tool_down`** (nudge 219), for the note and the
+  ring: Escape typed in the field puts the tool down, and the field keeps its words.
+
+Each test opens the page anew, from the start its fixture holds (nudge 219).
+
+**Against the trunk's page:** the trunk's `client/` with this test file, each test in a process of
+its own, at 77ad9770 and again at 35387758 (step 1 joined). The same at both:
+- **The letters' test fails, with the focus in both places.** The rose, the note and the list of
+  marks are left open:
+  `{'active': ['#btn-map-rose', '#btn-map-note', '#btn-map-marks']} != {'active': []}` and
+  `{'marksHidden': False} != {'marksHidden': True}`.
+- **The brackets' and Escape's tests pass** on the trunk and on the hash. They pin what is kept.
+
+**Their time.** On fc78ef12 the page was built once for the module; since nudge 219 the server
+and the browser are, and each test opens the page anew (the time on the hash is above).
+- **Alone in a fresh process,** its setup took 6.08 s. In a run timed part by part, the
+  process's first world took 3.77 s (a later world in the same process takes about 0.4 s), the
+  server 0.35 s, the browser 0.67 s and the page 1.44 s.
+- **In the fast tier:** the five took 5.53 s together, on one worker by the conftest's
+  group: the first 4.16 s, the page built in it, and each other 0.12 to 0.53 s. None passes the
+  conftest's 5 s in the tier, though the module's setup alone in a fresh process does (6.08 s).
+  The trunk's `tests/test_pictures.py`, a browser module like this one, stands in the fast tier
+  with its first test at 11.77 s in this tier. `tests/conftest.py` is outside this hash's card,
+  so the module is not listed among the slow tests; the lead's to rule.
+
+## 3. Joining the trunk, and 1b
+
+- **The trunk's merge (fc78ef12) met one hunk of `client/app.js`.**
+  - **What met:** step 1 put the key g in the page's keydown right after the chart's letters, and
+    this hash takes the letters out.
+  - **The mend:** step 1's branch for g kept, and the four lines of `MAP_KEYS` dropped.
+    `client/index.html` merged cleanly.
+  - **On fc78ef12:** `node --check` passes. The five tests here pass, and so do the two tests of
+    the trunk's that press g (`test_the_svg_is_the_default_and_the_webgl_view_is_behind_its_switch`
+    and `test_the_words_under_the_pointer_are_the_svgs`).
+- **1b meets this hash at the same hunk.** `git merge-tree` of fc78ef12 with 1b's 5d5794fa (1b with
+  the trunk merged in; its report is 930d6148) names `client/app.js` alone. 1b changes the line for
+  g and its comment, next to the four lines this hash takes out. Whichever of the two joins second
+  takes the same mend: 1b's branch for g, and no line of `MAP_KEYS`. Tried before the trunk's merge,
+  on 1b's 54731515 with this hash's diff applied and the hunk so mended, in a scratch tree with
+  nothing committed: `node --check` passes, and the five tests here and 1b's two tests that press g
+  pass.
+- **g on this hash is 1b's** (nudge 217's merge): bound only on a page opened with
+  `?view=webgl` (nudge 191 (d)), and dead on the plain page, as 1b's test holds. The trunk binds
+  it on every page (step 1's) until 1b joins it. So on this hash no letter typed outside the
+  order box does anything on the plain page.
+- **This file, `docs/design/Report-Package135.md`:** 1b's report goes at the file's head, before
+  step 1's. This one goes at its end, after step 1's, so the two meet nothing in this file,
+  whichever joins first.
+
+## 4. The plan
+
+The keys page and the plan carry nudge 208's rulings on `pkg-135-plan`, at 8c8253b9 and since at
+22717730, which adds nudge 212's land heights to the plan's steps 7 and 14:
+- `\` kept by the lead's ruling;
+- the fixed view a choice, a control on the page beside the orbit's lock;
+- the harbour's visual settings as step 3b, a small hash of its own right after step 3, under the
+  three conditions. Step 3 lays the one place where the page reads each part's switch. Each later
+  step reads its part's setting there, beside its switch, and no step comes back. Placed after
+  step 9 instead, the step would reopen six parts and stand before the owner's word on the
+  default view.

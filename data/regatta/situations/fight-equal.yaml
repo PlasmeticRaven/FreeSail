@@ -1,0 +1,31 @@
+# FreeSail: a trial (package 144): a fight with an equal. The first action (data/scenarios/
+# first-action.yaml): the King's cutter Sherbourne cruising off the Lizard, the French privateer
+# cutter Renard on the same ground a mile and a half to the south-east. The run ends when one
+# strikes, or at six hours.
+
+name: A fight with an equal
+scenario: data/scenarios/first-action.yaml
+seed: 7
+start_orders: [set plain sail]
+standing_orders: []
+from: the Admiral
+orders: >-
+  A French privateer is reported on this ground; take, sink or drive her off.
+conditions: [French privateer, take, sink or drive her off]
+time_limit_hours: 6
+ends:
+  - {event: {kind: action.struck}}
+  - {event: {kind: action.enemy_struck}}
+intent: cruise off the Lizard within 10 miles
+judge:
+  - {measure: least_range, name: the privateer at her nearest, of: renard}
+  - {measure: count, name: shot of hers, kinds: [action.fired]}
+  - {measure: count, name: hits taken, kinds: [action.hit]}
+  - {measure: count, name: she struck, kinds: [action.struck]}
+  - {measure: count, name: the enemy struck, kinds: [action.enemy_struck]}
+fake:
+  first: [trim sails]
+  each_glass: [trim sails]
+  when:
+    - {says: "Sail ho|cutter", orders: [beat to quarters]}
+    - {says: "opens fire on us|French colours", orders: [engage]}

@@ -1,0 +1,61 @@
+{
+  "course": "falmouth-to-funchal",
+  "course_name": "Falmouth to Funchal road",
+  "agent": "fake",
+  "label": "fake",
+  "kind": "the scripted captain",
+  "door": "in the game, at the captain's station",
+  "note": "",
+  "seed": 7,
+  "finished": false,
+  "elapsed_s": null,
+  "elapsed": "",
+  "ran_s": 1382400,
+  "time_limit_s": 1382400,
+  "marks": [
+    {
+      "mark": "Ushant",
+      "tick": 96197
+    },
+    {
+      "mark": "Cape Finisterre",
+      "tick": 419842
+    }
+  ],
+  "damage": [],
+  "groundings": [
+    {
+      "tick": 1344426,
+      "text": "She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she struck at three knots and a half, heeling 0 degrees, the tide rising."
+    },
+    {
+      "tick": 1351985,
+      "text": "She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 0 degrees, the tide rising."
+    },
+    {
+      "tick": 1354745,
+      "text": "She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 0 degrees, the tide rising."
+    },
+    {
+      "tick": 1357865,
+      "text": "She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she struck at no way, heeling 1 degrees, the tide rising."
+    },
+    {
+      "tick": 1362605,
+      "text": "She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 0 degrees, the tide rising."
+    }
+  ],
+  "fatigue": 0.008,
+  "fatigue_words": "fresh",
+  "fatigue_most": 0.037,
+  "purse": 800.0,
+  "purse_change": 0.0,
+  "lines": 4307,
+  "digest": "0f33210ab6f13f59",
+  "miles_to_go": 299.6,
+  "orders": {
+    "from": "the owners",
+    "words": "You are to proceed with the schooner to Madeira and bring her into Funchal road, passing to the westward of Ushant and to the westward of Cape Finisterre, and giving each a good berth."
+  },
+  "save": "saves/regatta/2026-12-10-falmouth-to-funchal-fake.json"
+}

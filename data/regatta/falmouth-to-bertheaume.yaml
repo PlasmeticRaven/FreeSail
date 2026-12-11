@@ -27,6 +27,11 @@ start:
   speed_kn: 4
 start_orders: [set plain sail]
 standing_orders: []
+# what every agent is given at the gun (package 144: until then a seat was told no finish)
+from: the owners
+orders: >-
+  You are to proceed with the schooner to Brest, and bring her into the road of Bertheaume,
+  where the pilots of Brest come off, and there take a pilot for the Goulet.
 finish: {at: bertheaume-road, radius_nm: 3.0}   # the road and the Goulet's mouth south of it
 time_limit_hours: 40
 marks: []
@@ -34,3 +39,11 @@ intent: bound for Brest
 fake:
   first: [shape a course for 48 18.3 N 4 43.5 W via 50 00 N 4 57 W and 48 35 N 5 30 W and 48 15 N 5 05 W and 48 16.5 N 4 48 W, trim sails]
   each_glass: [take a bearing of the land, take a fix, trim sails]
+# package 44's script as it was (package 144: the fake above keeps the drill and tacks when
+# told she is kept full and by; this one never shapes again, the fault the ground report
+# showed, kept to be shown)
+fakes:
+  the old script:
+    script: course
+    first: [shape a course for 48 18.3 N 4 43.5 W via 50 00 N 4 57 W and 48 35 N 5 30 W and 48 15 N 5 05 W and 48 16.5 N 4 48 W, trim sails]
+    each_glass: [take a bearing of the land, take a fix, trim sails]

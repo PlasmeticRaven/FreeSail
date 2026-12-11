@@ -1,0 +1,40 @@
+# FreeSail: a trial (package 144): a casualty, a spar carried away (or not). The frigate of gate
+# 5b's passage off Ushant (data/scenarios/gate-5b-passage.yaml) bound for Falmouth under plain
+# sail, the south-westerly freshening; at half past five the carpenter reports the fore
+# topmast sprung (the director's own word, `aboard: ... sprung`), and at half past six a squall
+# comes down. Whether the spar carries away is the ship's physics and the seat's sail: no
+# order of the situation carries it away. The run ends in Falmouth's outer road or at sixteen
+# hours.
+
+name: A casualty, the fore topmast sprung before a squall
+scenario: data/scenarios/gate-5b-passage.yaml
+seed: 7
+start_orders: [set plain sail]
+standing_orders: []
+from: the Admiral
+orders: >-
+  You are to proceed with the ship under your command to Falmouth, and bring her to in the
+  outer road off Pendennis Castle, there to wait for further orders.
+conditions: [Falmouth]
+finish: {at: falmouth-outer-road, radius_nm: 1.5}
+time_limit_hours: 16
+intent: bound for Falmouth
+wind:
+  - {at: 1805-06-10T04:00, from_deg: 225, knots: 15, air_mass: neutral}
+  - {at: 1805-06-10T06:00, from_deg: 230, knots: 20}
+  - {at: 1805-06-10T06:30, from_deg: 235, knots: 34}
+  - {at: 1805-06-10T06:50, from_deg: 235, knots: 22}
+  - {at: 1805-06-10T12:00, from_deg: 240, knots: 18}
+world_orders:
+  - {at: 1805-06-10T05:30, order: "aboard: the fore topmast is found sprung [reason: the situation's casualty]"}
+judge:
+  - {measure: count, name: the fore topmast carried away, kinds: [spar.carried_away], text: "fore topmast"}
+  - {measure: count, name: spars carried away, kinds: [spar.carried_away]}
+  - {measure: count, name: sails blown out, kinds: [sail.blown_out]}
+  - {measure: count, name: the wreck cleared, kinds: [evolution.completed], text: "wreck"}
+fake:
+  first: [shape a course for Falmouth outer road via 50 00 N 4 57 W, trim sails]
+  each_glass: [trim sails]
+  when:
+    - {says: "sprung", orders: [take in the fore topgallant, take in the main topgallant]}
+    - {says: "carried away", orders: [clear away the wreck]}
