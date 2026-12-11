@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 05:31 UTC (THE KEYS PAGE: YES TO ALL THREE: the chart's five letters go and `\` is kept; the harbour's settings a step of their own after step 3; the fixed view stays a choice on the page). Nudge number: 208.
+Latest note: 2026-12-11, 05:42 UTC (THE XEBEC's FAST TIER: `FIT_SWEEPS` stays on her branch; the polacre case of test_schooner_mast is the engine's undeclared pin; no reply needed). Nudge number: 209.
