@@ -1467,6 +1467,7 @@ class World:
         ranging = (
             between is not None
             and riding.brought_up  # her drive up to her anchor is not ranging about it
+            and not any(a.heaving for a in tackle.down())  # nor her heaving up to it to weigh
             and between >= RANGING_LEAST_POINTS
             and not extra.get("aground")
             and _ground_speed(self.ship) > RANGING_WAY_MS
