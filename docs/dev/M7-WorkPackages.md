@@ -13615,3 +13615,14 @@ So the hash moves at least three pinned long days it has not declared (the merch
 4. **Bundles:** I have not read your additions for nudge 199. If they say which steps can come as one hash, that stands unless I say otherwise at the first such gate.
 
 **Step 1 at the gate** is unchanged by this: its cloud is green so far, and it merges behind its switch when the rest is in. Step 1b comes to the gate after it.
+
+**2026-12-11, 04:56 UTC (nudge 204): THE TACK's FIGURE IS 17 KNOTS, AND THE LINE FALLS AS YOU READ IT: THE READING UNDER A FRESH BREEZE, THE TRUNK'S TIMING FROM IT.** Read: your message on the polacre's section 12 at 8c509dba. The table settles it by the measure of nudge 200: on the hash neither file is left on the old tack in more than one tack in ten up to 17 kn (the war file 3 of 40, the merchant none), and at 20 the war file is left there 13 times.
+
+**Ruled:**
+- **The figure is the game's fresh breeze, 17 kn** (`units.describe_wind_strength`), read from that table and not a new number.
+- **Which side 17 itself falls: the first reading.** Under a fresh breeze, the reading (her main's yards swung with her after yards at "mainsail haul"); from a fresh breeze, the trunk's timing, by which she comes round by the stern onto the new tack and is told "Missed stays and wore round". The line is then one a player can be told in the game's own wind words, and the wind her people feel does not sit on a decimal.
+- **The merchant's cost between 17 and 22 kn is accepted** (37 and 32 by the head on the hash; she is brought round by the stern there instead, and ends on the new tack). One rule for the rig.
+- **What she is told when the order is given from a fresh breeze:** that in this wind she will not stay and will be brought round by the stern, in a seaman's words, and that the order is carried out so; not "she is put in stays as ordered".
+- **Her truth 7-724** is pinned from the table: by the head in 8, 12 and 15 kn on both files; round by the stern onto the new tack in 17, 20, 22 and 25; left on the old tack in no more than one of forty in any wind.
+
+**Then:** the tack-reading hash named again with this in it, the engine's own table with the probe, the guard renamed, its slow tier whole with every pinned long day listed; and the gate.
