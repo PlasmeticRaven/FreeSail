@@ -19,14 +19,25 @@ orders, and they're fine for turning the view in increments."
   settings and read by the page when it opens. For testers, the address's switches stay, as the
   pilot had them.
 - **What a player changes while looking is a control on the page,** seen and clicked: the orbit's
-  lock above all, and the fixed view and back if that stays a choice. The drag, the wheel and the
-  double-click are the pilot's and stay.
+  lock above all, and the fixed view and back, which stays a choice (nudge 208). The drag, the
+  wheel and the double-click are the pilot's and stay.
 - **A change to the old view's keys** is a small hash of today's view, and comes to the lead
   first.
 
 **Read from:** today's page at the trunk's 989e6df (`client/app.js`, `client/index.html`,
 `client/harbour.js`, `client/map.js`); step 1b at 54731515; the pilot at 409042f, whose
-`client/app.js` is unchanged at its branch's head.
+`client/app.js` is unchanged at its branch's head. The trunk's `client/` is the same at 77ad9770.
+
+**Ruled by the lead's nudge 208** (the trunk at 77ad9770): yes to the three things section 3
+asked.
+- **The old view's hash** is built on `pkg-135-keys`, from the trunk at 77ad9770, and reported in
+  that branch's `docs/design/Report-Package135.md`.
+- **`\` is kept** by the owner's measure, never typed in an order. It is the lead's ruling, told
+  to the owner and the owner's to overturn; if overturned, the key and its words go together.
+- **The harbour's visual settings** are a step of their own: step 3b in the plan, right after
+  step 3, where the plan says why.
+- **The fixed view stays a choice,** a control on the page beside the orbit's lock. The view
+  still opens in the orbit, turning with her.
 
 ## 1. Where the page binds keys
 
@@ -61,7 +72,7 @@ names.
 | n | the page | the chart's note | dropped as a key; its button stays | a letter typed in orders |
 | m | the page | the chart's list of marks | dropped as a key; its button stays | a letter typed in orders |
 | `[` and `]` | the page | turn the view a point at a time, in both views | kept, in both views | the owner's exception (nudge 207): never used in orders, fine for turning the view in increments |
-| `\` | the page | the view to her lee side again | kept, if the lead agrees | never typed in an order, so it meets nudge 207's measure. The owner named the brackets only, so it is put to the lead. The orbit's double-click does the same with the pointer |
+| `\` | the page | the view to her lee side again | kept, by the lead's ruling (nudge 208) | never typed in an order, so it meets nudge 207's measure. The owner named the brackets only, so it was put to the lead, who keeps it by that measure, told to the owner and the owner's to overturn; if overturned, the key and its words go together. The orbit's double-click does the same with the pointer |
 | g | 1b (behind `?view=webgl`); the pilot | the WebGL view off and on | a tester's key behind `?view=webgl` until the default switches; then the view is a harbour setting, not a key | nudge 206 |
 | u | the pilot | the light | a harbour setting | what is drawn |
 | h | the pilot | the sun's shadows | a harbour setting | what is drawn |
@@ -74,7 +85,7 @@ names.
 | k | the pilot | the scene's stand-ins | dropped, with the stand-ins | the plan does not carry them (step 6) |
 | c | the pilot | the coast | a harbour setting | what is drawn |
 | v | the pilot | the seaway | a harbour setting | what is drawn |
-| O (shift and o) | the pilot | the orbit, or the fixed view | a control on the page: the fixed view and back, if that stays a choice | what a player changes while looking |
+| O (shift and o) | the pilot | the orbit, or the fixed view | a control on the page beside the orbit's lock: the fixed view and back, which stays a choice (nudge 208) | what a player changes while looking |
 | w | the pilot | the orbit held to the world, or turning with her | a control on the page: the orbit's lock | the owner's own example |
 | none | the plan | the hull's two lights (nudge 205) | a tester's switch in the address; listed by nudge 206 among the harbour's settings, so the owner can play either | the owner chooses at the end, and the other light goes with its setting |
 
@@ -87,28 +98,30 @@ carried (step 6). An address switch wins over the harbour's setting for that pag
 
 ## 3. What the departures bring
 
-**To today's view: one small hash, to the lead first.**
+**To today's view: one small hash, to the lead first.** Ruled yes (nudge 208), and built on
+`pkg-135-keys` at 9e9f0f1d from the trunk at 77ad9770.
 - **The chart's five letters go;** their buttons stay. Their titles lose "(r)", "(l)", "(o)",
   "(n)" and "(m)", and the comment that names the keys goes.
 - **The view's head keeps its words,** "[ and ] turn the view; \ returns to leeward" (`#ship-view`'s
-  panel head in `client/index.html`). That is the page saying the keys that stay. If the lead
-  drops `\`, the words lose it with the key.
+  panel head in `client/index.html`). That is the page saying the keys that stay. The lead
+  keeps `\` (nudge 208); if the owner overturns that, the words lose it with the key.
 - **Escape stays,** and the chart's own words may say it.
 - **Its tests:** the letters r, l, o, n and m typed on the page outside the order box change
   nothing; the brackets turn the view; Escape puts the tool down.
 
 **To the plan's steps:**
 - **The pilot's keys for what is drawn are not carried as keys.** Each part's step carries its
-  address switch, as section 4 of the plan says. The harbour's setting for it comes with the
-  harbour's step, below.
+  address switch, as section 4 of the plan says. The harbour's setting for it comes with step
+  3b, below.
 - **The orbit's two controls come in step 3,** with the orbit: a lock ("turning with her" or
-  "held to the world") and, if the fixed view stays a choice, "fixed" and "orbit". They sit on the
-  view's panel head beside the words for the brackets, where the eye already is.
+  "held to the world") and "fixed" and "orbit", since the fixed view stays a choice (nudge 208).
+  They sit on the view's panel head beside the words for the brackets, where the eye already is.
 - **1b's g** stays a tester's key behind `?view=webgl` until the default switches.
 
-**The harbour's visual settings: a step of their own, proposed after step 3.** The settings are
-the player's file (`freesail/settings.py`: `DEFAULTS`, read and written by the harbour's form in
-`client/harbour.html` and `client/harbour.js`). A `view` table would join it:
+**The harbour's visual settings: a step of their own, step 3b, right after step 3** (the lead's
+nudge 208; the plan's step 3b says why there). The settings are the player's file
+(`freesail/settings.py`: `DEFAULTS`, read and written by the harbour's form in
+`client/harbour.html` and `client/harbour.js`). A `view` table joins it:
 - the view (today's or the WebGL's, once the owner switches the default), the light, the
   shadows, her lanterns, the flashes, the smoke, the flags as cloth, the sails held, the ships in
   sight, the coast and the seaway;
@@ -116,13 +129,23 @@ the player's file (`freesail/settings.py`: `DEFAULTS`, read and written by the h
 - each part's setting on by default, as the owner played the pilot with every switch on; a part
   not yet built is read and ignored.
 
-**The page reads them when it opens,** from the game's server, which the harbour starts. Which
-route carries them is the step's to find, under the payload test: the settings name no place. The
-files it would touch: `freesail/settings.py`, `client/harbour.html`, `client/harbour.js`, the game
-server's route, `client/app.js`, and `tests/test_settings.py` with a browser test of the harbour's
-form. It is not a hash of today's view, and the lead sizes it.
+**The page reads them when it opens,** from the game's server, which the harbour starts. The
+harbour's settings route serves the settings file's place and the game's folders with them, so
+the page reads a route of the view table alone, under the payload test: a setting names no place.
+The files it touches: `freesail/settings.py`, `client/harbour.html`, `client/harbour.js`, the
+harbour's router (`freesail/ui/harbour.py`), `client/app.js`, and `tests/test_settings.py` with a
+browser test. It is not a hash of today's view. The lead sized it small: the view table, the
+harbour's form, the route, the page's read, and its tests.
 
-**Asked of the lead:**
-1. the old view's hash (the chart's letters dropped; `\` kept or dropped);
-2. the harbour's settings as a step of their own, and where it falls;
-3. whether the fixed view stays a choice once the view opens in the orbit (the lead's ruling (B)).
+**Ruled by the lead (nudge 208): yes to all three asked here.**
+1. **The old view's hash:** the chart's letters go as keys, and their buttons stay. `\` is kept by
+   the owner's measure, the lead's ruling, told to the owner and the owner's to overturn; if
+   overturned, the key and its words go together. Escape stays. It is a small hash of today's view
+   alone, gated by the cloud and one reader on the page.
+2. **The harbour's settings:** a step of their own, after step 3 and before the owner's word after
+   step 9, where it is cheapest: step 3b, right after step 3. Three conditions: every part on by
+   default, as the owner played the pilot; a setting names no place, and the payload test covers
+   the route; an address switch wins over the setting for that page. A setting for a part not yet
+   built is read and ignored.
+3. **The fixed view stays a choice,** a control on the page beside the orbit's lock. The view
+   still opens in the orbit, turning with her.

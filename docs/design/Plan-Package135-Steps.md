@@ -25,14 +25,16 @@ are mended here in one pass:
 - the count against the pilot made a tool, `tools/pilot_count.py` (section 8);
 - each step's pictures named, state by state and eye by eye (section 3).
 
-The owner approved it at 78b3f520, with one note (Part F V-g46), and the lead's nudges 205 to 207
+The owner approved it at 78b3f520, with one note (Part F V-g46), and the lead's nudges 205 to 208
 followed. They are mended here too:
 - **the hull's two lights,** both kept through the steps, each by a switch, the pilot's the
   default; the owner chooses at the end (V-g46, nudge 205; step 3 and section 11);
 - **the keys:** what is drawn is a visual setting in the harbour, what a player changes while
   looking is a control on the page, and the brackets stay (the owner's V-g47, nudges 206 and
   207). Every key the page binds is placed on a page of its own,
-  `docs/design/Plan-Package135-Keys.md`;
+  `docs/design/Plan-Package135-Keys.md`. The lead's nudge 208 ruled the three things it asked:
+  `\` kept, the fixed view a choice, and the harbour's visual settings a step of their own, step
+  3b, right after step 3;
 - **the pilot's half of each step's pictures,** taken on the pilot at 409042f and kept in
   `docs/design/pictures/package135-pilot/` (section 3, "Each step's pictures").
 
@@ -88,6 +90,7 @@ pilot's client, file by file.
 | 1b | The sail held by her masts; the key g | P6's core | none | built, 54731515 |
 | 2 | The seats' step: each seat's picture and chart from its own ship; fault 93 and the payload test by value | nudge 170 | the server's painter; the log held to the readings' rule | planned: `Plan-Package135-Seats.md` at 5edfa2c, fault 93 at its head (47afba91) |
 | 3 | The frame and the light: the pilot's eye and its sea filling the panel, the sun's light, her lanterns | P12's and P2's pilot parts | her lights served; the true sun served; her colours by the hour | |
+| 3b | The harbour's visual settings: each part drawn, on or off, kept with the player's settings | the owner's V-g47; nudge 208 | none: the settings are the player's file; a route of the view table alone, under the payload test | |
 | 4 | The guns' rounds and the night signals | P4's and P2's pilot parts | each gun's last fired tick and each round's moment; her signals served; a signal's guns fired by the game | |
 | 5 | The cloth | P5's pilot part | none | |
 | 6 | The ships in sight | P8 | the ships in sight in the snapshot, by the parity rule | |
@@ -99,7 +102,8 @@ pilot's client, file by file.
 owner's word on the default view is asked then, with each step's pictures beside the pilot's.
 
 Steps 3 to 9 come as four hashes: 3; 4 and 5; 6 and 7; 8 and 9 (below, "The steps as hashes").
-They stand unless the lead says otherwise at the first such gate (nudge 203).
+They stand unless the lead says otherwise at the first such gate (nudge 203). Step 3b, the
+harbour's visual settings, is a small hash of its own between the first two (nudge 208).
 
 **The two choices, ruled by the lead (nudge 203):**
 - **(A) The rounds drawn on the roll (V-g29) are carried from the pilot in step 8.**
@@ -270,11 +274,13 @@ the pilot (section 8), its pictures beside the pilot's, and its departures named
 | Hash | Steps | Why together |
 |---|---|---|
 | A | 3 alone | The frame every later step is seen in: the orbit, the placing in every shader, the light, the lamps. Its engine part, the sun, needs a ruling of its own (above). |
+| A2 | 3b alone | The lead's nudge 208: a step of its own, sized small, after step 3 and before the owner's word after step 9, where it is cheapest. That is here: A lays the one place where the page reads each part's switch, and 3b puts each part's setting under it. Each later step reads its part there and tests its setting beside its switch, and no step comes back (step 3b). |
 | B | 4 and 5 | The cloth needs nothing of the engine. Both carry what moves in the frame loop by the game's clock: the smoke, the flashes, the signals' lights, and the flags as cloth. So both extend step 3's test of the clock's audit (V-g18), and the signals by night and the hoist of flags by day go to the owner together. |
 | C | 6 and 7 | One design of "only what is in sight, served from her" and one payload test for it, read once. The pilot built them together, (e) with V-g17, on one route. The risk of the whole plan is here, so the lead reads it as one. |
 | D | 8 and 9 | The model's picture needs nothing of the engine beyond step 2's painter. Its standard is the pilot's picture, which draws every part with its switch on, the seaway, the ships in sight and the coast among them (`pilotPictureGL`). So the picture comes with the last of what it draws. The owner's word on the default view follows this hash. |
 
-Four gates are four cloud runs and eight readings. A fewer still, 8 and 9 with C, would make the
+Four gates are four cloud runs and eight readings, and step 3b's small gate one more, as the
+lead sizes it. A fewer still, 8 and 9 with C, would make the
 largest hash larger at the place of the most risk, so the plan does not propose it. Step 2, the
 seats' step, stays a gate of its own before A: the payload test by value that every later hash
 extends is built there.
@@ -319,7 +325,8 @@ extends is built there.
   Everywhere else the cloth is the pilot's to the micrometre.
 - **Departs, by nudge 191 (d):** the pilot bound g on every page. Until the default switches it is
   live only on a page opened with `?view=webgl`, so no player falls into a partial view. Then
-  the view is a visual setting in the harbour's settings, not a key (nudge 206; the keys page).
+  the view is a visual setting in the harbour's settings, joining step 3b's table, not a key
+  (nudge 206; the keys page).
 - **Today's view keeps its own aback and tint** (the lead's ruling 5). P6's "moved into the
   projection's belly for both views" is read that way.
 - **Left for later steps:** the mizen sheet led to its held clew (step 5); `&aback=`, to turn
@@ -446,18 +453,19 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
     step 1 drew them, the backed tint with them, as the pilot's a did.
 - **The eye when the view opens, by the lead's ruling (B):** the view opens in the orbit at home
   and turns with her, the pilot's orbit as `&orbit=1` gave it. The pilot opened in the fixed view
-  unless `&orbit=1` was given. A control on the page gives the fixed view and back, where the
-  pilot's key O did, if the fixed view stays a choice. Another holds the orbit's bearing to the
-  world or turns it with her again (the orbit's lock), where the pilot's w did.
+  unless `&orbit=1` was given. The fixed view stays a choice (the lead's nudge 208): a control on
+  the page beside the orbit's lock gives it and back, where the pilot's key O did. The lock holds
+  the orbit's bearing to the world or turns it with her again, where the pilot's w did.
 - **Departs, by the owner's V-g47 and the lead's nudges 206 and 207: no key for what is drawn.**
   - The pilot's letters are not carried. The game is typed, and a key pressed outside the order
     box must not change what the player sees or does.
   - The orbit's lock, and the fixed view and back, are controls on the view's panel head, seen
     and clicked. The drag, the wheel and the double-click stay, as the pilot's.
-  - Each part's address switch stays for testers, as the pilot had it.
+  - Each part's address switch stays for testers, as the pilot had it, read in one place, under
+    which step 3b puts each part's setting.
   - The brackets keep turning the view a point at a time, in both views (nudge 207).
-  - What is drawn becomes a visual setting in the harbour's settings, proposed as a step of its
-    own after this one.
+  - What is drawn becomes a visual setting in the harbour's settings, in step 3b, the next hash
+    (nudge 208).
   - The keys page (`docs/design/Plan-Package135-Keys.md`) places every key the page binds.
 - **Departs, by nudge 194: the fixed view's sea** runs the panel's whole width, as the pilot's
   scene drew it with an eye. The pilot's fixed view drew its band to the box's width alone.
@@ -501,6 +509,51 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
   - the payload test.
 - **Its pictures:** the three pairs named for step 3 above, under the pilot's flat light, the
   default.
+
+### Step 3b: the harbour's visual settings
+
+A step of its own by the lead's nudge 208, sized small, and placed right after step 3, where it
+is cheapest.
+- **Why here:** step 3 lays the one place where the page reads each part's address switch, and
+  the page's controls. Step 3b puts each part's setting under its switch there. Each later step
+  reads its part from that place as it reads its switch anyway, so its setting holds from the hash
+  it is built in, its test turns the part off by the setting beside the switch, and no step comes
+  back. Placed after step 9, the same step would reopen six parts built since, with their tests,
+  and stand between hash D and the owner's word on the default view.
+- **The view table,** in `freesail/settings.py`'s `DEFAULTS`, an entry for each part drawn: the
+  light, the shadows, her lanterns, the flashes, the smoke, the flags as cloth, the sails held by
+  her masts, the ships in sight, the coast and the seaway; and the hull's two lights, the pilot's
+  flat light by default, until the owner chooses (nudge 205). **Every part on by default,** as the
+  owner played the pilot (the first condition).
+- **A setting for a part not yet built is read and ignored** (nudge 208). The table is whole from
+  this step, and the page heeds a part's setting once the part is drawn.
+- **The view itself** (today's or the WebGL's) joins the table only when the owner switches the
+  default. Until then 1b's g stays a tester's key behind `?view=webgl` (nudge 206).
+- **The harbour's form:** a group for the view in `client/harbour.html`, a box for each part and
+  the hull's two lights, in the form's `data-set` fields, read and written by `client/harbour.js`
+  as the form's other settings are (`fillSettings`, and its save).
+- **The route:** the harbour's settings route (`GET /api/harbour/settings`) serves the settings
+  file's place and the game's folders with the settings, so the page does not read it. A route of
+  the view table alone, beside it in `freesail/ui/harbour.py`, serves the page. **A setting names
+  no place, and the payload test covers the route** (the second condition): its fields are each
+  part's name, on or off, and the hull light's word.
+- **The page's read,** in `client/app.js`, when it opens: a part is drawn as its address switch
+  says; with no switch in the address, as its setting says; with neither, on. **An address switch
+  wins over the setting for that page** (the third condition).
+- **Not settings:** the brackets and `\` (keys never typed in an order), the orbit's lock and the
+  fixed view and back (controls on the page), and the drag, the wheel and the double-click.
+- **Its files:** `freesail/settings.py`, `client/harbour.html`, `client/harbour.js`,
+  `freesail/ui/harbour.py`, `client/app.js`, `tests/test_settings.py`, and a browser test.
+- **Its tests:**
+  - the view table's defaults, every part on; a settings file without the table read as every
+    part on; a box saved by the harbour's form and read back;
+  - the payload test over the route;
+  - on the page: a part step 3 built (the light, the shadows, her lanterns) turned off by its
+    setting; its address switch winning over the setting, on over off and off over on;
+  - a setting for a part not yet built read, and changing nothing;
+  - each later step adds its part to this test's list of the parts built.
+- **Its pictures:** none. With every part on, nothing drawn changes.
+- **Its gate:** a small hash of its own between hashes A and B, as the lead sizes it.
 
 ### Step 4: the guns' rounds and the night signals
 
@@ -786,10 +839,11 @@ This is the step that brings nudge 194's whole panel and the owner's "perspectiv
 Every part is on in the view, as the owner played the pilot with every switch on. The pilot's
 switch for a part stays, for testers, to turn it off and on for a comparison; `&aback=`, which 1b
 left out, comes back in step 3. **The pilot's key for a part is not carried** (the owner's V-g47,
-the lead's nudge 206): what is drawn is a visual setting in the harbour's settings, read by the
-page when it opens, and a switch in the address wins over it for that page. The orbit's lock, and
-the fixed view and back, are controls on the page. The brackets stay (nudge 207), and 1b's g stays
-a tester's key behind `?view=webgl` until the default switches. The column's keys are the pilot's;
+the lead's nudge 206): what is drawn is a visual setting in the harbour's settings (step 3b), read
+by the page when it opens, and a switch in the address wins over it for that page. The orbit's
+lock, and the fixed view and back, which stays a choice (nudge 208), are controls on the page. The
+brackets stay (nudge 207), `\` with them by the lead's ruling (nudge 208), and 1b's g stays a
+tester's key behind `?view=webgl` until the default switches. The column's keys are the pilot's;
 the keys page (`docs/design/Plan-Package135-Keys.md`) says where each goes.
 
 | Switch (the pilot's key) | The pilot's (file: units) | As the pilot, or departs | Step | The owner's later words |
@@ -799,7 +853,7 @@ the keys page (`docs/design/Plan-Package135-Keys.md`) says where each goes.
 | `&sun=AZ,ALT` | `app.js`: `sunOf` | as the pilot, for poses | 3 | |
 | `&lanterns=` (y) | `shipgl.js`: `lanternsOf`, `rigOf`, the lamps; `app.js`: `herLanterns` | as the pilot; her lights served in the snapshot, not on the pilot's route; drawn as served a harbour setting, the words a tester's switch, not y (nudge 206) | 3 | a mark's light (steps 10 and 14) |
 | `&shadow=1` (h) | `shipgl.js`: `shadowPass`, `shadowOf`, `shadowUniforms`, `rodQuads`, `SHADOWED`, `SHADOW_VS`, `SHADOW_FS` | as the pilot: on herself (step 1), on the orbit's sea (step 3), on the smoke (step 4); a harbour setting, not h (nudge 206); the acne mended in step 3 | 1, 3, 4 | grander (step 12) |
-| `&orbit=1`, `&orbit=world` (O; w) | `shipgl.js`: `orbitOf`, the `ORBIT_*` lines, `ORBIT_SEA_VS`, `ORBIT_SEA_FS`, `COMMON`, `uOrbit` and `uEyeW` in `FS` and `SMOKE_FS`; `app.js`: `orbitHome`, `holdBearing`, `orbitControls`, `drawShipGL`'s orbit | as the pilot; on when the view opens, turning with her, by the lead's ruling (B); its words a notice, not a line in the log; O and w controls on the page (nudge 206) | 3 | the whole panel (nudge 194); perspective (nudge 192); touch and the quarterdeck's eye (step 16) |
+| `&orbit=1`, `&orbit=world` (O; w) | `shipgl.js`: `orbitOf`, the `ORBIT_*` lines, `ORBIT_SEA_VS`, `ORBIT_SEA_FS`, `COMMON`, `uOrbit` and `uEyeW` in `FS` and `SMOKE_FS`; `app.js`: `orbitHome`, `holdBearing`, `orbitControls`, `drawShipGL`'s orbit | as the pilot; on when the view opens, turning with her, by the lead's ruling (B); its words a notice, not a line in the log; O and w controls on the page (nudge 206), the fixed view staying a choice (nudge 208) | 3 | the whole panel (nudge 194); perspective (nudge 192); touch and the quarterdeck's eye (step 16) |
 | `&ships=1` (e) | `shipgl.js`: `intoHers`, `spanOf`, the others in `draw` and `render`, `otherCloth`; `app.js`: `askShips`, `takeShips`, `shipsIn`, `othersFlashes`, `othersRounds`, `othersAlive`, `SHIPS_MAX`'s line, the scene's eye (`SCENE_EYE_M`); `freesail/ui/pilot_ships.py` | as the pilot: the pilot's distances, and the scene's eye 400 m off with the orbit off; departs: served in the snapshot, in sight only, by the parity rule; her name as far as made out; a signal's meaning not served | 6 | note 9; their damage (step 13) |
 | `&scene=1` (k) | `app.js`: `strangersOf` | departs: not carried; a far sail drawn as herself at her true place, the scene's hull the farthest level | 6 | |
 | `&sketch=` | `app.js`: `sketchOf` | not carried: a builder's pose tool the owner did not play (nudge 203); the step's test poses take its place | 6 | |
@@ -810,7 +864,7 @@ the keys page (`docs/design/Plan-Package135-Keys.md`) says where each goes.
 | `&aback=1` (a) | `shipgl.js`: `sparStops`, `sparRadii`, `pressed`, the `ABACK_*` constants | as the pilot, always on; widened only where the pilot's press fails (nudge 191 (b)); `&aback=0` back for a comparison in step 3, not a (nudge 206) | 1b, 3 | |
 | `&sea=1` (v) | `shipgl.js`: `seawayOf`, `wavesOf` and the seaway's units; `app.js`: `seawayOf`, `seawayNow`, `ridden`, `rollOrderOf`, `sideOf`, `rolledTick`, `placeAgain`, `rolled`, `rollShare` | as the pilot, the trains served as phases carried in the water; the rounds on the roll carried by the lead's ruling (A), a departure from the game's moment by at most the roll's wait until step 19 | 8 | grander (step 17) |
 | `&picture=pilot` (`&pss=`, `&pshadow=`) | `app.js`: `pilotPictureGL`, `rippledOf`, `pilotPictureDrawn`, `composedPicture`, `shipPicture`, `picture` | as the pilot's camera, the scene's eye; departs: the server's painter; the frame by the lead's ruling 9 | 9 | the record and the arguments (step 15); notes 5, 6 and 8 |
-| `&facing=` ([, ], \\) | today's view's own | as the pilot; the brackets kept, in both views (the owner's word, nudge 207); `\` put to the lead (the keys page) | 1 | |
+| `&facing=` ([, ], \\) | today's view's own | as the pilot; the brackets kept, in both views (the owner's word, nudge 207); `\` kept by the lead's ruling (nudge 208), the owner's to overturn | 1 | |
 | `&hull=smooth` (none) | `shipgl.js`: `meshOf`'s normal, the pilot's flat light; step 1's `ruledNormals` | both kept to the end, the pilot's the default and step 1's by the switch; each light test under both; the owner chooses at the end (nudge 205) | 3 | V-g46 |
 
 ## 5. What the pilot drew with no switch
@@ -898,7 +952,8 @@ the keys page (`docs/design/Plan-Package135-Keys.md`) says where each goes.
 
 **So the whole panel is the orbit's, and it comes in step 3:**
 - the view opens in the pilot's orbit at home, turning with her (the lead's ruling (B)), and a
-  control on the page gives the fixed view and back (nudge 206);
+  control on the page beside the orbit's lock gives the fixed view and back (nudges 206 and
+  208);
 - departing by nudge 194, the fixed view's sea runs the panel's whole width, as the pilot's scene
   drew it;
 - the view is drawn anew on the window's resize, as step 1 already does (the build's own);
@@ -1046,7 +1101,7 @@ All 160 units are placed in section 8.
 
 | Function | The pilot's change | Step |
 |---|---|---|
-| `init` | the switches, the keys, `orbitControls`, `startCloth` | 1 and 1b (the view and g); each part's switch in its step; of the keys, the brackets alone (nudge 206; the keys page) |
+| `init` | the switches, the keys, `orbitControls`, `startCloth` | 1 and 1b (the view and g); each part's switch in its step; of the keys, the brackets and `\` alone (nudges 206 to 208; the keys page); each part's setting under its switch (step 3b) |
 | `drawShip` | the WebGL view first, the SVG as the fallback | 1 |
 | `onSnapshot` | `holdBearing`; asking the pilot's route | 3 (`holdBearing`); 6 (the ships in sight served) |
 | `noteAction` | each fresh round through `ripple` and `rolled` | 4 (`ripple`); 19 (`rolled`) |
@@ -1166,8 +1221,10 @@ and 8, read them:
   steps, the pilot's flat light the default and step 1's smooth light by a tester's switch. At the
   end, when the whole is put forward as meeting the pilot, both side by side in the whole view, in
   the same states. The owner chooses, and the other goes.
-- **The page's keys** (the owner's V-g47; the keys page): today's view's small hash goes to the
-  lead first; the harbour's visual settings go to the owner with their step.
+- **The page's keys** (the owner's V-g47; the keys page; the lead's nudge 208): today's view's
+  small hash goes to the lead first, built on `pkg-135-keys`; `\` is kept by the lead's ruling,
+  told to the owner and the owner's to overturn, the key and its words going together if it is;
+  the harbour's visual settings go to the owner with step 3b.
 - **The sun served once a game minute** (section 2, "The sun"), with step 3, the owner's to rule
   beside the lead.
 - **The default view,** asked after step 9.
