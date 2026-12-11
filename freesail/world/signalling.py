@@ -1216,7 +1216,13 @@ def _one_company(cap: Any, own: str, sid: str, body: Any) -> bool:
     """Whether she is of his own company (package 136, line 4): under his orders, he under
     hers, both under one commander's, or members of one squadron set. Neither challenges the
     other: they know each other as consorts do."""
-    root = _root_world(cap)
+    return one_company(_root_world(cap), getattr(cap, "world", None), own, sid, body)
+
+
+def one_company(root: Any, deck: Any, own: str, sid: str, body: Any) -> bool:
+    """`_one_company` read from a deck (`deck`, the world of the ship `own`; `root`, the sea's
+    world): the lookout's too, who says nothing of a consort standing towards us (package 136,
+    `lookout.Lookout._making_ready`)."""
     sea = getattr(root, "vessels", None)
     mine = sea.get(own) if sea is not None and hasattr(sea, "get") else None
 
@@ -1225,7 +1231,7 @@ def _one_company(cap: Any, own: str, sid: str, body: Any) -> bool:
 
     hers, my = boss(body), boss(mine)
     if not my:
-        my = boss(getattr(cap, "world", None))
+        my = boss(deck)
     if hers == own or (my and my == sid) or (hers and hers == my):
         return True
     sets = getattr(root, "squadrons", None)

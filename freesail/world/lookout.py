@@ -864,8 +864,11 @@ class Lookout:
         (`READY_DRUM_NM`); her guns run out on the side she shows us, seen at a look by day
         (`glass_tier`, two miles and the visibility); and her standing towards us, her head
         within two points of us and the distance closing within two miles (`READY_BEARING_NM`):
-        "bears down on us" from to windward. Each said once as it comes, again only after it has
-        ceased; nothing of what she means by it."""
+        "bears down on us" from to windward; not of a ship of our own company
+        (`signalling.one_company`: a consort or a convoy's ship closing us is her station, no
+        news). Each said once as it comes, again only after it has ceased a while (her guns in
+        for `READY_GUNS_IN_MIN` looks together: run in to load and out again in action is not a
+        new running out); nothing of what she means by it."""
         said = getattr(self, "_ready_said", None)
         if said is None:
             said = self._ready_said = {}
@@ -890,20 +893,31 @@ class Lookout:
         guns = state.get("guns")
         tier, _light = glass_tier(world, float(s.distance_m))
         if guns is not None and tier >= 1:
-            if guns and was["guns"] is not True:
-                # the act seen ("runs out"), or her guns found out when she is first made out
-                # within the look's reach ("has her guns run out")
-                verb = "runs out her guns" if was["guns"] is False else "has her guns run out"
-                lines.append(
-                    (
-                        Severity.URGENT,
-                        "lookout.guns_out",
-                        f"{who} {relative} {verb}.",
-                        {"id": v.id, "relative": relative},
+            if guns:
+                was["guns_in"] = 0
+                if was["guns"] is not True:
+                    # the act seen ("runs out"), or her guns found out when she is first made
+                    # out within the look's reach ("has her guns run out")
+                    verb = "runs out her guns" if was["guns"] is False else "has her guns run out"
+                    lines.append(
+                        (
+                            Severity.URGENT,
+                            "lookout.guns_out",
+                            f"{who} {relative} {verb}.",
+                            {"id": v.id, "relative": relative},
+                        )
                     )
-                )
-            was["guns"] = bool(guns)
-        towards = bool(state.get("towards")) and nm <= READY_BEARING_NM
+                    was["guns"] = True
+            elif was["guns"] is True:
+                # in to load, or housed: news again only once they have been in a while
+                was["guns_in"] = int(was.get("guns_in", 0)) + 1
+                if was["guns_in"] >= READY_GUNS_IN_MIN:
+                    was["guns"] = False
+            else:
+                was["guns"] = False
+        towards = (
+            bool(state.get("towards")) and nm <= READY_BEARING_NM and not _of_our_company(world, v)
+        )
         closing = float(s.distance_m) < float(was.get("distance_m", math.inf))
         was["distance_m"] = float(s.distance_m)
         if towards and closing and tier != 0:
@@ -961,7 +975,7 @@ class Lookout:
                 continue
             if glass_tier(world, dist)[0] < 1:
                 continue
-            was["guns"] = True
+            was["guns"], was["guns_in"] = True, 0
             relative = relative_words(math.radians(brg) - float(world.ship.heading))
             level = int(self._sail_said.get(fid, 1) or 1)
             who = _head(self._sail_word(v, max(level, 1)))
@@ -1881,10 +1895,11 @@ def _reply_due(
 ) -> tuple[Severity, str, str, dict[str, Any]] | None:
     """A challenge made to us in our own service's form, where we hold the table (package 136,
     line 6; the owner's note 13: the player's log said only that the signal was made): the reply
-    due by the challenger's wait from her flags' breaking out, and what a man of war of her
-    service makes of silence. Urgent, so that a held station wakes (the owner's note 15: a
-    false-alarm wake is better than a slept-through event). A challenge in another service's
-    form has no line (the lead's item 5 of 11 December, 14:28)."""
+    due by the challenger's wait from her flags' breaking out, and what her service makes of
+    silence under the colours this ship shows her (`_colours_to_her`). Urgent, so that a held
+    station wakes (the owner's note 15: a false-alarm wake is better than a slept-through event).
+    A challenge in another service's form has no line (the lead's item 5 of 11 December,
+    14:28)."""
     from datetime import timedelta
 
     from freesail.world import signals as S
@@ -1903,17 +1918,54 @@ def _reply_due(
         return None
     due = int(h.breaks_out) + int(books.answer_wait_s)
     when = world.clock.ship_time + timedelta(seconds=due - tick)
+    under = _colours_to_her(world, own)
+    if under == "enemy":
+        # her service's rule for silence under an enemy's colours (`signalling._judge_challenges`)
+        rule = (
+            "under the colours we show, an enemy's to her, a ship that makes none is taken for "
+            "an enemy"
+        )
+    elif under == "neutral":
+        rule = (
+            "under the colours we show, a neutral's to her, a ship that makes none is a stranger "
+            "to be spoken"
+        )
+    else:
+        rule = (
+            "a man of war that makes none is held in doubt by her, and she will clear for action "
+            "and close to hail us"
+        )
     text = (
-        f"The private signal is made to us: our reply is due by {when.strftime('%H:%M')}; a man "
-        "of war that makes none is held in doubt by her, and she will clear for action and close "
-        "to hail us."
+        f"The private signal is made to us: our reply is due by {when.strftime('%H:%M')}; {rule}."
     )
     return (
         Severity.URGENT,
         "signal.private_due",
         text,
-        {"id": item.data.get("id"), "due_tick": due},
+        {"id": item.data.get("id"), "due_tick": due, "under": under},
     )
+
+
+def _colours_to_her(world: Any, own: str) -> str:
+    """What the colours this ship shows are to the challenger (the lead's item 5 of 11 December,
+    14:28: the reply-due line worded by the challenger's side, whose rule for silence reads the
+    colours it sees, `signalling._judge_challenges`). The challenge is in our own service's form
+    (`_reply_due`), so the side the deck can tell her of is our own nation's, whatever she truly
+    is: "own" (our colours, or none read: a man of war's silence held in doubt), "enemy" (the
+    colours of a nation at war with ours) or "neutral"."""
+    from freesail.world import signals as S
+
+    shown = S.colours_of(world.ship).shown_nation
+    root = getattr(world, "parent", None) or world
+    sea = getattr(root, "vessels", None)
+    me = sea.get(own) if sea is not None and hasattr(sea, "get") and own else None
+    ours = str(getattr(me, "nation", "") or "") or S.own_nation(world)
+    if not shown or shown == ours:
+        return "own"
+    nations = getattr(root, "nations", None)
+    if nations is not None and nations.at_war(shown, ours):
+        return "enemy"
+    return "neutral"
 
 
 def without_quarter(words: str) -> str:
@@ -2207,6 +2259,10 @@ READY_DRUM_NM = 1.0
 READY_BEARING_NM = 2.0
 READY_BEARING_POINTS = 2.0
 READY_BEARING_AWAY_MIN = 10
+# Her guns said run out again only after they have been in this many looks (minutes) together
+# (judgement, as `READY_BEARING_AWAY_MIN`: in action the guns are run in to load and out to fire
+# a minute or two at a time, and the first running out is the news).
+READY_GUNS_IN_MIN = 10
 # The lookout says what the glass shows of a sail unasked no oftener than this, in minutes
 # (judgement: a pilot's cutter rounding to and filling by turns is not a line a minute).
 GLASS_REPEAT_MIN = 5
@@ -2281,6 +2337,16 @@ def _under_way(tack: str, off_deg: float) -> str:
     if sailing == "running before it":
         return f"under way, {sailing}"
     return f"under way on the {tack} tack, {sailing}"
+
+
+def _of_our_company(world: Any, vessel: Any) -> bool:
+    """Whether a sail is of this ship's own company (`signalling.one_company`: under our
+    orders, we under hers, one commander's, or one squadron set)."""
+    from freesail.world import signalling as SG
+    from freesail.world import signals as S
+
+    root = getattr(world, "parent", None) or world
+    return SG.one_company(root, world, S.own_id(world), str(vessel.id), vessel)
 
 
 def _readiness_state(vessel: Any, bearing_to_us_deg: float) -> dict[str, Any]:

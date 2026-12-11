@@ -549,6 +549,23 @@ def test_truth_7_885_ships_of_one_company_never_challenge_one_another(tmp_path):
     assert not (known.get("lynx") or {}).get("enemy")
 
 
+def test_truth_7_885_b_a_consort_standing_towards_us_is_no_news():
+    """The lead's item 3 of 11 December, 14:28: the lookout says a sail standing towards us,
+    or bearing down, as she comes, and of a ship of our own company says nothing (her station,
+    no news): the shipped convoy, four merchant brigs under the frigate's orders gathering
+    round her as the scenario opens, two minutes. On the first form of the line the frigate's
+    log said "The merchant brig on the starboard bow stands towards us." four times at 60 s."""
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario("data/scenarios/convoy.yaml")
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    company = [v for v in w.vessels.vessels if str(getattr(v, "under_orders_of", "")) == "the ship"]
+    assert len(company) == 4, [v.id for v in w.vessels.vessels]
+    w.run(120)
+    assert [e.text for e in w.log if e.kind == "lookout.towards"] == []
+
+
 # -- 7-886: the reply goes up at once, whatever work the hands are at ----------------------------
 
 
@@ -912,30 +929,37 @@ def test_truth_7_891_a_station_hailed_has_its_turn_before_her_silence_is_judged(
 def test_truth_7_892_a_station_seated_under_her_own_colours_her_officer_answers_at_once(tmp_path):
     """The lead's word of 11 December, 14:28 (rule 1): under her own colours her officer of the
     watch answers the hail of doubt at once and truly, whoever commands her, a station seated at
-    her captain's place among them: nothing waits for the station's turn, and her release changes
-    nothing. The player's frigate under her own rules captain (an intent), her captain's station
-    held by a late door that has not answered; hailed, "Mr Pearce answers the hail" on her deck
-    at the hail's tick, the station's turn not had; the Amethyst holds her one of ours at the
-    next minute, and pipes down; the station released afterwards, nothing more is answered, and
-    nobody fires in the hour. On the hash first reported the answer waited for the station's
-    turn, or for its release (her book's, "Answered the hail by her book", a minute after)."""
+    her captain's place among them: nothing waits for the station's turn, and her release at the
+    hail changes nothing. The player's frigate under her own rules captain (an intent), her
+    captain's station held by a late door that has not answered; hailed, "Mr Pearce answers the
+    hail" on her deck at the hail's tick, the station's turn not had, and the Amethyst hears it;
+    the station released then, at the hail (where the old road had her book answer a minute
+    on): nothing more is answered, the Amethyst holds her one of ours at the next minute and
+    pipes down, and nobody fires in the hour. On the hash first reported the answer waited for
+    the station's turn, or for its release (her book's, "Answered the hail by her book", a
+    minute after)."""
     w = _challenge_world(tmp_path, intent=STATION)
     h = _seated_late(w)
     hailed = _until_hailed(w, h)
-    answered = [e.text for e in w.log if e.kind == "hail.answered"]
+    answered = [(e.tick, e.text) for e in w.log if e.kind == "hail.answered"]
     assert answered == [
-        "Mr Pearce answers the hail: 'His Majesty's ship Amazon. And what ship is that?'."
+        (hailed, "Mr Pearce answers the hail: 'His Majesty's ship Amazon. And what ship is that?'.")
     ], answered
+    heard = [e.text for e in _her_lines(w, "amethyst", "hail.answered")]
+    assert heard == [
+        "A frigate answers the hail: 'His Majesty's ship Amazon. And what ship is that?'."
+    ], heard
     assert int(getattr(w.captain, "station_turn_from", -1)) < hailed  # her turn not yet had
+    h.stand_down("the owner's word", by="the owner")  # at the hail, before any verdict on it
     w.run(120)
     judged = _her_lines(w, "amethyst", "signal.private_judged")
     assert [(e.tick, e.text) for e in judged[1:]] == [
         (hailed + 60, "The frigate has answered our hail rightly: one of ours.")
     ], [(e.tick, e.text) for e in judged]
     assert _known(w, "amethyst", "the ship")["enemy"] is False
-    h.stand_down("the owner's word", by="the owner")
     w.run(3600)
-    assert [e.text for e in w.log if e.kind == "hail.answered"] == answered
+    assert [(e.tick, e.text) for e in w.log if e.kind == "hail.answered"] == answered
+    assert not [e.text for e in w.log if "by her book" in e.text]
     assert [e for e in _her_lines(w, "amethyst", "crew.piped_down") if e.tick > hailed]
     assert _no_shot_between(w, "amethyst", "the ship")
 
@@ -943,37 +967,62 @@ def test_truth_7_892_a_station_seated_under_her_own_colours_her_officer_answers_
 # -- 7-893: the clearing holds until a shot is fired by either --------------------------------
 
 
+@pytest.mark.parametrize("road", ["the signal", "the hail"])
 @pytest.mark.parametrize("shot", [False, True])
 def test_truth_7_893_an_enemy_by_her_silence_is_cleared_by_a_right_reply_until_a_shot(
-    tmp_path, shot
+    tmp_path, shot, road
 ):
-    """The lead's item 4: a ship held an enemy by her silence is cleared by a right reply seen
-    later, so long as neither has fired on the other; after a shot the reply changes nothing
-    (what the shot made her stands). The player's British frigate at the console under French
-    colours (a ruse), silent to the Amethyst's challenge: an enemy by the signal at the five
-    minutes ("makes no answer to the private signal: an enemy", an enemy's colours); then she
-    hoists her own and her reply to the private signal is made. With a shot between them first
-    (the player's, written in the one record of who has fired on whom, as her battery writes
-    it), she stays an enemy. (On the hash first reported the scene was her silence to the hail
-    under her own colours, which her officer now answers: rule 1, truth 7-897; a ship under
-    colours not her own has no reply of our table to make.)"""
+    """The lead's item 4: a ship held an enemy by her silence is cleared by a right answer seen
+    later, so long as neither has fired on the other; after a shot it changes nothing (what the
+    shot made her stands). The two roads to an enemy by silence that rule 1 leaves (under her
+    own colours her officer answers the hail: truth 7-897). By the signal: the player's British
+    frigate at the console under French colours (a ruse), told when the challenge is made that
+    under the colours she shows silence is taken for an enemy's, and silent to it: an enemy at
+    its five minutes ("makes no answer to the private signal: an enemy"); then she hoists her
+    own and her reply is made ("answers the private signal rightly, late"). By the hail: a
+    French frigate under British colours (her table French), silent to the challenge and to the
+    hail of doubt: an enemy at the hail's five minutes ("makes no answer to the hail either");
+    then she says to the Amethyst "His Majesty's ship Diana", the ruse carried through ("has
+    answered our hail rightly"). With a shot between them first (the player's, written in the
+    one record of who has fired on whom, as her battery writes it), she stays an enemy. (On the
+    hash first reported the one road was her silence to the hail under her own colours, which
+    her officer now answers. A ship of another nation under our colours has no reply of our
+    table to make: a French frigate's own reply is wrong to British eyes, an enemy at once.)"""
     from freesail.world import relations as R
 
-    w = _challenge_world(tmp_path)
-    assert w.submit("hoist French colours").kind == "colours.changed"
-    for _ in range(30):
+    if road == "the signal":
+        w = _challenge_world(tmp_path)
+        assert w.submit("hoist French colours").kind == "colours.changed"
+    else:
+        w = _false_colours_world(tmp_path)
+    for _ in range(40):
         w.run(60)
-        if _her_lines(w, "amethyst", "signal.private_judged"):
+        if _known(w, "amethyst", "the ship").get("enemy") is True:
             break
-    judged = _her_lines(w, "amethyst", "signal.private_judged")
-    assert [e.text for e in judged] == [
-        "The frigate makes no answer to the private signal: an enemy."
-    ], [e.text for e in judged]
+    judged = [e.text for e in _her_lines(w, "amethyst", "signal.private_judged")]
+    if road == "the signal":
+        assert judged == ["The frigate makes no answer to the private signal: an enemy."], judged
+        due = [e.text for e in w.log if e.kind == "signal.private_due"]
+        assert len(due) == 1 and due[0].endswith(
+            "; under the colours we show, an enemy's to her, a ship that makes none is taken "
+            "for an enemy."
+        ), due
+    else:
+        assert judged == [
+            "The frigate makes no answer to the private signal: a man of war under our colours, "
+            "held in doubt until she answers it or our hail.",
+            "The frigate makes no answer to the hail either: an enemy.",
+        ], judged
     assert _known(w, "amethyst", "the ship")["enemy"] is True
     if shot:
         R.fired(w, "the ship", "amethyst")
-    assert w.submit("hoist the colours").kind == "colours.changed"
-    assert w.submit("answer the private signal").kind == "signal.ordered"
+    if road == "the signal":
+        assert w.submit("hoist the colours").kind == "colours.changed"
+        assert w.submit("answer the private signal").kind == "signal.ordered"
+        cleared = "The frigate answers the private signal rightly, late: one of ours."
+    else:
+        w.submit("say to the frigate: His Majesty's ship Diana")
+        cleared = "The frigate has answered our hail rightly: one of ours."
     w.run(300)
     known = _known(w, "amethyst", "the ship")
     late = [e for e in _her_lines(w, "amethyst", "signal.private_judged") if e.data.get("late")]
@@ -981,9 +1030,7 @@ def test_truth_7_893_an_enemy_by_her_silence_is_cleared_by_a_right_reply_until_a
         assert known["enemy"] is True and late == []
     else:
         assert known["enemy"] is False
-        assert [e.text for e in late] == [
-            "The frigate answers the private signal rightly, late: one of ours."
-        ]
+        assert [e.text for e in late] == [cleared]
 
 
 # -- 7-894: the hail of doubt sends for the captain wherever he is ------------------------------
@@ -1296,8 +1343,9 @@ def test_truth_7_898_under_false_colours_the_silent_player_is_told_and_sees_her_
     hail heard, urgent, with "an answer is wanted by <the five minutes> ('say to her: ...'): a
     man of war that gives none is taken for an enemy"; no answer on her log; the Amethyst's
     verdict at the five minutes, which is no line of hers; and before the first shot at her the
-    lookout's lines of the Amethyst standing towards her and running out her guns. On the hash
-    first reported the hail said no time, and the first line after it was the broadside."""
+    lookout's lines of the Amethyst standing towards her and running out her guns, the guns said
+    once for the action (run in to load and out again is not said). On the hash first reported
+    the hail said no time, and the first line after it was the broadside."""
     from datetime import timedelta
 
     from freesail.core.events import Severity
@@ -1334,8 +1382,13 @@ def test_truth_7_898_under_false_colours_the_silent_player_is_told_and_sees_her_
         and towards[0].endswith((" bears down on us.", " stands towards us."))
     ), seen
     assert (
-        guns and guns[-1].startswith("The frigate ") and guns[-1].endswith(" runs out her guns.")
+        len(guns) == 1
+        and guns[0].startswith("The frigate ")
+        and guns[0].endswith(" runs out her guns.")
     ), seen
+    # in action her guns are run in to load and out to fire: no new running out to be said
+    w.run(480)
+    assert [e.text for e in log if e.kind == "lookout.guns_out"] == guns
 
 
 # -- 7-899: false colours kept out of hail: in doubt, wary, and nobody fires ----------------------
