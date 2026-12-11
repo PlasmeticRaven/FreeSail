@@ -21,6 +21,12 @@ bare ship, with her sails set as the pose names them and her heel at 0.1 rad.
 These pictures are a showing, not a pin. No committed test pins the bytes of a WebGL picture
 (the lead's nudge 168, point 5).
 
+## Read this first: these are depth poses, not a ship sailing
+
+The poses were built to try the depth buffer, not to show a ship as she sails. Each bare ship is loaded with her sails set and **every yard left square (0°)**. In the working poses the wind is 60° on her starboard bow, so the wind is on the fore side of every square sail: **every square sail is aback**, though no sail is flagged `backed`. Step 1 has no piece to lay a sail aback against its mast (the pilot's `aback`, step 1b's by the lead's nudge 191), so each belly is drawn aft through its mast. That is what the owner saw as masts through the sails (Part F, V-g44 and V-g44a; the lead's nudge 193).
+
+Pictures for the owner are taken from the game from now on: a ship sailing, her yards trimmed by her own orders, and beside each the pilot's picture of the same state.
+
 ## The pictures
 
 `facing` is the bearing the view is taken from, from her head toward her starboard side.
