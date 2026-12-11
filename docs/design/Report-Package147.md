@@ -1287,3 +1287,132 @@ The lookout and the coast's naming move with the two features. The lead's reader
 - **A limit it named, not mended:** 7-968's "no height from afar" bounds the answer above by
   the held samples within a cell, and not below. A water sample's datum may lawfully pull it
   lower.
+
+### A7, added at 20:28: detail by distance from the water (a count and a document; nothing built)
+
+**The line:** the distance of each level-2 land cell above the highest tide from the nearest
+navigable water, which is the chart's own level-2 cells deeper than 2 m (the reader's line).
+It is measured by the build's chamfer field (`build_charts.distance_field`, about 2% at its
+worst angle) over each region's own level-2 tiles. Water beyond a region's tiles is not seen,
+so a cell near another region's sea reads a little far. Overlapping regions count a cell in
+each. The count is `band_count.py`, in scratch.
+
+**Level-2 land above the highest tide, by distance from navigable water:**
+
+| Region | Above the tide | 0-5 km | 5-10 km | 10-20 km | 20-40 km | 40-80 km | 80+ km |
+|---|---|---|---|---|---|---|---|
+| channel-west | 4,233,272 | 965,318 | 777,887 | 1,062,168 | 1,052,504 | 375,395 | 0 |
+| channel-mid | 3,891,228 | 493,712 | 453,477 | 830,961 | 1,372,935 | 740,143 | 0 |
+| biscay-north | 4,569,691 | 396,214 | 292,902 | 632,535 | 1,063,188 | 1,604,963 | 579,889 |
+| biscay-south | 4,984,463 | 1,101,697 | 872,710 | 1,424,321 | 1,391,163 | 194,572 | 0 |
+| portugal | 3,839,456 | 829,595 | 769,969 | 1,223,538 | 975,442 | 40,912 | 0 |
+| madeira | 111,229 | 79,865 | 31,147 | 217 | 0 | 0 | 0 |
+| canaries | 1,012,202 | 591,002 | 296,250 | 124,950 | 0 | 0 | 0 |
+| salvages | 510 | 510 | 0 | 0 | 0 | 0 | 0 |
+| azores | 346,150 | 307,780 | 38,370 | 0 | 0 | 0 | 0 |
+| strait | 987,310 | 229,036 | 208,034 | 317,771 | 229,153 | 3,316 | 0 |
+| channel-east | 9,097,873 | 536,873 | 610,498 | 1,227,726 | 2,042,739 | 2,872,230 | 1,807,807 |
+| mediterranean-west | 30,206,344 | 973,647 | 954,443 | 1,826,551 | 3,561,451 | 6,052,790 | 16,837,462 |
+| balearics | 14,711,327 | 795,789 | 582,733 | 884,785 | 1,376,634 | 2,587,430 | 8,483,956 |
+| gulf-of-lion | 11,755,642 | 582,578 | 528,461 | 1,050,031 | 1,940,814 | 3,034,151 | 4,619,607 |
+| ligurian-sea | 6,325,369 | 933,255 | 673,090 | 1,112,147 | 1,577,015 | 1,660,145 | 369,717 |
+| tyrrhenian | 12,224,228 | 1,132,168 | 1,057,401 | 1,983,487 | 3,462,498 | 4,119,841 | 468,833 |
+| catalan-coast | 4,506,146 | 197,135 | 192,086 | 380,354 | 817,332 | 1,581,231 | 1,338,008 |
+| sardinian-sea | 2,903,423 | 285,910 | 267,644 | 508,885 | 963,016 | 877,968 | 0 |
+| tunis-coast | 2,970,101 | 409,086 | 352,404 | 560,325 | 735,779 | 872,187 | 40,320 |
+| sicily | 4,883,715 | 995,172 | 821,710 | 1,367,501 | 1,411,626 | 287,706 | 0 |
+| morocco-larache | 549,344 | 107,309 | 111,809 | 189,452 | 139,967 | 807 | 0 |
+| morocco-sallee | 8,194,440 | 276,531 | 295,038 | 581,948 | 1,146,940 | 1,957,362 | 3,936,621 |
+| morocco-mogador | 895,916 | 172,811 | 143,507 | 249,157 | 311,121 | 19,320 | 0 |
+| morocco-noun | 2,132,331 | 349,432 | 341,089 | 519,978 | 768,413 | 153,419 | 0 |
+| **whole chart** | **135,331,710** | **12,742,425** | **10,672,659** | **18,058,788** | **26,339,730** | **29,035,888** | **38,482,220** |
+
+**The heights in MB, near band at level 2 and the rest at level 1, beside all at level 2.**
+Assumptions:
+- level 2 at 1.20 to 1.50 B a cell: channel-west and Murcia measured with every land cell
+  held, and a quarter more for the mountains;
+- level 1 at 1.79 to 2.71 B a cell: Murcia's model and channel-west's layer, each blocked to
+  30″, measured;
+- a level-1 cell is a hundred level-2 cells' land;
+- the ports' 1″ pieces, about 14.5 MB for the whole chart, are not in the table.
+
+| Region | All at level 2 | Near 40 km | Near 20 km | Near 10 km | Near 5 km |
+|---|---|---|---|---|---|
+| channel-west | 5.1 to 6.3 | 4.6 to 5.8 | 3.4 to 4.2 | 2.1 to 2.7 | 1.2 to 1.5 |
+| channel-mid | 4.7 to 5.8 | 3.8 to 4.7 | 2.2 to 2.7 | 1.2 to 1.5 | 0.7 to 0.8 |
+| biscay-north | 5.5 to 6.9 | 2.9 to 3.6 | 1.6 to 2.1 | 0.9 to 1.1 | 0.6 to 0.7 |
+| biscay-south | 6.0 to 7.5 | 5.8 to 7.2 | 4.1 to 5.1 | 2.4 to 3.0 | 1.4 to 1.8 |
+| portugal | 4.6 to 5.8 | 4.6 to 5.7 | 3.4 to 4.3 | 2.0 to 2.5 | 1.0 to 1.3 |
+| madeira | 0.1 to 0.2 | 0.1 to 0.2 | 0.1 to 0.2 | 0.1 to 0.2 | 0.1 to 0.1 |
+| canaries | 1.2 to 1.5 | 1.2 to 1.5 | 1.2 to 1.5 | 1.1 to 1.3 | 0.7 to 0.9 |
+| salvages | 0.0 to 0.0 | 0.0 to 0.0 | 0.0 to 0.0 | 0.0 to 0.0 | 0.0 to 0.0 |
+| azores | 0.4 to 0.5 | 0.4 to 0.5 | 0.4 to 0.5 | 0.4 to 0.5 | 0.4 to 0.5 |
+| strait | 1.2 to 1.5 | 1.2 to 1.5 | 0.9 to 1.1 | 0.5 to 0.7 | 0.3 to 0.4 |
+| channel-east | 10.9 to 13.6 | 5.4 to 6.8 | 3.0 to 3.7 | 1.5 to 1.9 | 0.8 to 1.0 |
+| mediterranean-west | 36.2 to 45.3 | 9.2 to 11.6 | 5.0 to 6.3 | 2.8 to 3.7 | 1.7 to 2.3 |
+| balearics | 17.7 to 22.1 | 4.6 to 5.8 | 2.9 to 3.7 | 1.9 to 2.4 | 1.2 to 1.6 |
+| gulf-of-lion | 14.1 to 17.6 | 5.1 to 6.4 | 2.8 to 3.5 | 1.5 to 2.0 | 0.9 to 1.2 |
+| ligurian-sea | 7.6 to 9.5 | 5.2 to 6.5 | 3.3 to 4.2 | 2.0 to 2.5 | 1.2 to 1.5 |
+| tyrrhenian | 14.7 to 18.3 | 9.2 to 11.6 | 5.2 to 6.5 | 2.8 to 3.6 | 1.6 to 2.0 |
+| catalan-coast | 5.4 to 6.8 | 2.0 to 2.5 | 1.0 to 1.3 | 0.5 to 0.7 | 0.3 to 0.4 |
+| sardinian-sea | 3.5 to 4.4 | 2.4 to 3.1 | 1.3 to 1.6 | 0.7 to 0.9 | 0.4 to 0.5 |
+| tunis-coast | 3.6 to 4.5 | 2.5 to 3.1 | 1.6 to 2.0 | 1.0 to 1.2 | 0.5 to 0.7 |
+| sicily | 5.9 to 7.3 | 5.5 to 6.9 | 3.9 to 4.8 | 2.2 to 2.8 | 1.3 to 1.6 |
+| morocco-larache | 0.7 to 0.8 | 0.7 to 0.8 | 0.5 to 0.6 | 0.3 to 0.3 | 0.1 to 0.2 |
+| morocco-sallee | 9.8 to 12.3 | 2.9 to 3.6 | 1.5 to 1.9 | 0.8 to 1.1 | 0.5 to 0.6 |
+| morocco-mogador | 1.1 to 1.3 | 1.1 to 1.3 | 0.7 to 0.9 | 0.4 to 0.5 | 0.2 to 0.3 |
+| morocco-noun | 2.6 to 3.2 | 2.4 to 3.0 | 1.5 to 1.8 | 0.9 to 1.1 | 0.5 to 0.6 |
+| whole chart | 162.4 to 203.0 | 82.6 to 103.6 | 51.4 to 64.8 | 30.1 to 38.2 | 17.5 to 22.4 |
+
+- **all at level 2:** over 15 MiB: mediterranean-west, balearics, gulf-of-lion (high), tyrrhenian (high).
+- **near 40 km:** over 15 MiB: none.
+- **near 20 km:** over 15 MiB: none.
+- **near 10 km:** over 15 MiB: none.
+- **near 5 km:** over 15 MiB: none.
+
+**What the 15 MiB line protects** is said above: each region's addition to the repository's
+history and to every download.
+
+**My judgement:**
+- **Level 1 flattens the first range.** It is a grid of about 900 m. It takes off a third to
+  half of the first range's height as it stands against the sky from five to ten miles off.
+  - Seen from 37.45 N 0.985 W at a 30 m eye (eight miles south of Cartagena's mouth), the
+    skyline at level 2 and at level 1:
+
+    | Bearing | Ridge distance | Level 2 | Level 1 |
+    |---|---|---|---|
+    | 010° | 15 km | 39.9′ (a 220 m ridge) | 17.4′ (122 m) |
+    | 020° | 13 km | 49.0′ (230 m) | 32.8′ (169 m) |
+    | 045° | 20 km | 40.7′ (298 m) | 23.3′ (202 m) |
+    | 345° (Roldán's shoulder) | 16 km | 52.6′ | 33.2′ |
+
+  - The ridge's notches fill, and its peaks become rounded humps.
+  - The whole profile, bearings 300° to 055° every 5°, is in scratch (`level1.py`).
+- **A middle grid is worth its cost.** Over the same bearings:
+
+  | Grid | Ridge lost | Bytes a cell | Share of level 2's bytes for the same land |
+  |---|---|---|---|
+  | 9″ | 2 to 9′ | 1.47 | about 16% |
+  | 15″ | 5 to 16′ | 1.60 | about 5% |
+  | Level 1 | 8 to 22′ | 1.79 | about 1.4% |
+
+- **My proposal, if the owner wants the saving:** a near band at level 2, then a 15″ band to
+  40 km or so, then level 1 beyond. The first range keeps most of its line for a twentieth
+  of level 2's bytes, and the far mountains, which show only as the far skyline, cost
+  nearly nothing.
+
+**What it would touch, if ordered later:**
+- **The format:** two new layer keys in `HEIGHT_LAYERS` (15″ and level 1's 30″), with each
+  piece's band written in the manifest as the region it covers.
+- **The reader's contract:** the point reader already takes the finest layer whose piece
+  covers the point. It would take it by the band instead, and never blend across the band's
+  edge.
+  - The window would answer each cell of the layer asked, and NaN where that layer is not
+    built. So a view that draws across the edge asks two windows, and must join them
+    itself (a seam of up to the coarse grid's loss: tens of metres on a ridge).
+  - The truths of the straddling window (7-967) would be written again, for each band's edge.
+- **The build:** it would take the distance field above, choose each cell's band, and write
+  the coarser layers by the mean of the model over each cell, as level 2 is written now. The
+  intertidal and the works stay as they are.
+- **The figures:** each band's cells and bytes, by region, in the manifest, so that the size
+  is measured as each region is built.
