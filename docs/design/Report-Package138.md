@@ -261,12 +261,38 @@ In the harbour (the start's `lines`, as the page shows them):
 
 ## 8. The tiers
 
-TIERS
+- **Where:** every run was on Python 3.11.18, a virtual environment made in the container, whose own Python is 3.13. Each tier ran in shards (`FREESAIL_SHARD=i/n`, `-n 4 -p no:cacheprovider`) as tracked background tasks.
+- **The tree:** all of it at 1845efbd, this branch with the trunk at 4fd1ccd0 merged in. The hash reported adds only two commits to it:
+  - this section;
+  - the trunk merged again at bdad2b2c.
+  That merge brings four documents under `docs/dev/` and no code, test or data. So these runs stand for the hash.
+- **Lint:** `ruff check .` and `ruff format --check .` are clean.
+
+| Tier | Shard | Passed | xfailed | Failed | Time |
+|---|---|---|---|---|---|
+| fast | 0/2 | 4984 | 0 | 0 | 2593 s |
+| fast | 1/2 | 5610 | 1 | 0 | 2433 s |
+| **fast, whole** | | **10594** | **1** | **0** | |
+| slow | 0/8 | 1292 | 1 | 0 | 1169 s |
+| slow | 1/8 | 2355 | 5 | 0 | 1461 s |
+| slow | 2/8 | 1292 | 0 | 0 | 1450 s |
+| slow | 3/8 | 1272 | 0 | 0 | 1533 s |
+| slow | 4/8 | 1219 | 1 | 0 | 1515 s |
+| slow | 5/8 | 1194 | 0 | 0 | 1470 s |
+| slow | 6/8 | 1501 | 2 | 0 | 1527 s |
+| slow | 7/8 | 1215 | 1 | 0 | 1480 s |
+| **slow, whole** (`--slow -m "not pace"`) | | **11340** | **10** | **0** | |
+
+- **No test failed in either tier.** None of the known flaky tests failed, so none was run alone.
+- **Two slips, both mine:**
+  - I first asked for a fast shard "2/2". The shards count from 0, so that shard was refused before any test ran, and shard 0/2 was run in its place.
+  - A restart of the container lost a first run of slow shards 1 to 4, and they were run again from the start.
+  The table counts only whole runs.
 
 ## 9. Readers
 
 - **No pin was moved.** No existing test was changed. The reader read every truth here, and the whole mend, twice.
-- **The reader** ran on the Opus tier, read-only, its scripts in the scratch directory.
+- **The reader** was a reading agent apart from the builder, read-only, its scripts in the scratch directory.
 - **First reading (at ecca4771): nine findings.**
   - Mended:
     - the station seated partway through a game (finding 1; mended with the readings fault it led to; truth 7-902 c);
