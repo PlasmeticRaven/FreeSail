@@ -26,7 +26,7 @@ are mended here in one pass:
 - each step's pictures named, state by state and eye by eye (section 3).
 
 The owner approved it at 78b3f520, with one note (Part F V-g46), and the lead's nudges 205 to 208
-followed. They are mended here too:
+and 212 followed. They are mended here too:
 - **the hull's two lights,** both kept through the steps, each by a switch, the pilot's the
   default; the owner chooses at the end (V-g46, nudge 205; step 3 and section 11);
 - **the keys:** what is drawn is a visual setting in the harbour, what a player changes while
@@ -36,7 +36,10 @@ followed. They are mended here too:
   `\` kept, the fixed view a choice, and the harbour's visual settings a step of their own, step
   3b, right after step 3;
 - **the pilot's half of each step's pictures,** taken on the pilot at 409042f and kept in
-  `docs/design/pictures/package135-pilot/` (section 3, "Each step's pictures").
+  `docs/design/pictures/package135-pilot/` (section 3, "Each step's pictures");
+- **the land's heights** (nudge 212): the chart session builds them as a layer of their own
+  (package 147), and step 7 serves them through its new reader; step 14 is to say what keys
+  it wants of the chart.
 
 It is a document only, and nothing here is built. Section 9 is the list to check it against the
 pilot's client, file by file.
@@ -86,15 +89,15 @@ pilot's client, file by file.
 
 | Step | What | The presentation's | The engine's part | State |
 |---|---|---|---|---|
-| 1 | The renderer made whole | P1 | none | at the gate, 0a384ff6 |
-| 1b | The sail held by her masts; the key g | P6's core | none | built, 54731515 |
+| 1 | The renderer made whole | P1 | none | merged: the trunk at 53260950 (nudge 210) |
+| 1b | The sail held by her masts; the key g | P6's core | none | at the gate: 5d5794fa, the trunk merged into 54731515 (nudge 210) |
 | 2 | The seats' step: each seat's picture and chart from its own ship; fault 93 and the payload test by value | nudge 170 | the server's painter; the log held to the readings' rule | planned: `Plan-Package135-Seats.md` at 5edfa2c, fault 93 at its head (47afba91) |
 | 3 | The frame and the light: the pilot's eye and its sea filling the panel, the sun's light, her lanterns | P12's and P2's pilot parts | her lights served; the true sun served; her colours by the hour | |
 | 3b | The harbour's visual settings: each part drawn, on or off, kept with the player's settings | the owner's V-g47; nudge 208 | none: the settings are the player's file; a route of the view table alone, under the payload test | |
 | 4 | The guns' rounds and the night signals | P4's and P2's pilot parts | each gun's last fired tick and each round's moment; her signals served; a signal's guns fired by the game | |
 | 5 | The cloth | P5's pilot part | none | |
 | 6 | The ships in sight | P8 | the ships in sight in the snapshot, by the parity rule | |
-| 7 | The coast | P9's pilot part | the pilot's piece served in her frame | |
+| 7 | The coast | P9's pilot part | the chart's heights served in her frame, read by package 147's reader; the pilot's piece a test's comparison (nudge 212) | |
 | 8 | The seaway as the pilot drew it | P11's pilot part | the sea's trains carried and served | |
 | 9 | The model's picture at the pilot's standard | P10's pilot part | none | |
 
@@ -174,7 +177,7 @@ at 409042f):
 | 4 | Each gun's last fired tick and each round's moment in a broadside. A signal's guns as the game fired them (an engine change: the game fires them). | Her own: a tick, a gun's id, words. | medium: the round's moment kept by the battery; a signal's guns fired by the game, with the rules' tests | low | every new field is a tick, a gun's id or words; no place and no offset |
 | 5 | Nothing | | none | none | step 2's test, as it stands |
 | 6 | Each ship in sight: her place in her axes (ahead and to starboard, metres) and her range; her heading against hers; her heel, rig, guns, shot holes, colours, signals as flown, lights; her length and roll period for riding the sea | Hers: a ship's place only as from her | large: the pilot's 200 lines (`ships_in_sight`, `awake_snap`, `FarCopies`, `relative_place`) moved into the snapshot's helpers; the levels of detail by distance; the parity rule's declared list | **high** (below) | every field of every ship: her bearing and distance only while she is seen; her name only as far as she is made out; no port, berth or destination paired with an offset from her; no words that name a place; no latitude or longitude (below) |
-| 7 | The coast's heights, as a grid in metres north and east of her, only what can be seen from her | Hers: north and east from her, in metres | medium: the server reads the source and serves the piece; the pilot served 16 lines (`coast_place`) and the page held the rest | **high** (below) | the heights an unnamed surface, as far as in sight; no latitude or longitude (no box); no step in degrees; no named point of the land paired with its offset from her (below) |
+| 7 | The coast's heights, as a grid in metres north and east of her, only what can be seen from her | Hers: north and east from her, in metres | medium: the server reads the chart's heights by package 147's reader (nudge 212) and serves the piece; the pilot served 16 lines (`coast_place`) and the page held the rest | **high** (below) | the heights an unnamed surface, as far as in sight; no latitude or longitude (no box); no step in degrees; no named point of the land paired with its offset from her (below) |
 | 8 | Each train's height, period and bearing; her roll, heave and roll period; each train's phase at her middle, modulo a turn | Hers, and the water's: the phase by her way through the water | medium: the pilot's 170 lines (`SeaCarry`, `train_carried`, `own_sea`) moved into the engine's serving | **medium** (below) | no way over the ground, no run, no unwrapped phase; the same sea with a stream and without (below) |
 | 9 | Nothing to the page. The painter (step 2) reads each hull's snapshot, which is a station's view | A station's: her own | none beyond step 2's painter | low | the painter's inputs, walked as a station's by step 2's test |
 
@@ -241,6 +244,24 @@ served visibility is served (nudge 166's rule, in full at step 14). No named poi
 cape, a hill the directions name, a port) is served with its offset from her; a mark or a danger
 is step 14's, under the same sentence. The test walks for each of these.
 
+**What step 7 reads (nudge 212).** The heights are the chart's, built by the chart session in
+package 147 as a layer of their own, `data/charts/heights/<level>/`. They are held in unsigned
+decimetres above the chart's datum, for land above the highest tide only, with nothing clipped.
+They are not in the depth tiles: land raised there moved the depths near a shore, because the
+chart's reader is bilinear across the shore. So every depth tile stays byte for byte.
+- **The reader:** step 7 serves from `Chart.land_height_at` and the heights beside
+  `Chart.land_window`, both new in package 147's step 1 (Cartagena alone, one hash, at the
+  lead's gate).
+- **The pilot's piece,** `client/coast-cartagena.json`, is then a test's comparison and not the
+  game's source.
+- **The ground between the tides** is drawn from the depth tiles and the tide, as the game
+  reads it.
+- **Only land seen from the water takes the model's heights,** found by a sight line from the
+  sea: about a quarter of the western Channel's land. Inland ground is greatly simplified (the
+  owner's word of 10 December).
+- **The method** is `docs/design/Method-Coastline-Heights.md`, whose newer copy, with V-g38's
+  section, is on `pkg-90`.
+
 Matching the land to the chart is navigation by the land. It is the player's to do (the rule's
 point 2; V-g26).
 
@@ -285,9 +306,13 @@ largest hash larger at the place of the most risk, so the plan does not propose 
 seats' step, stays a gate of its own before A: the payload test by value that every later hash
 extends is built there.
 
+Hash C's step 7 reads the chart's heights through package 147's new reader (nudge 212). So C is
+named to the lead only once package 147's step 1 is on the trunk; its step 6 can be built
+before that.
+
 ## 3. Each step
 
-### Step 1: the renderer made whole (at the gate)
+### Step 1: the renderer made whole (merged, the trunk at 53260950)
 
 - **Carries** the pilot's renderer for her alone in the fixed view, with the sun's light and her
   shadows on herself: 54 of the pilot's 160 units as they stood, by the count (section 8). 1b
@@ -313,7 +338,7 @@ extends is built there.
     owner's V-g46 and the lead's nudge 205, both are kept from step 3, the pilot's the default,
     and the owner chooses at the end.
 
-### Step 1b: the sail held, and the key g (built)
+### Step 1b: the sail held, and the key g (at the gate, 5d5794fa)
 
 - **Carries** the pilot's `opts.aback`, always on: `sparStops`, `segmentHit`, `edgeDistance`,
   `rim` and the pilot's `ABACK_*` constants, with step 1's `sparRadii`; and `pressed`, whose body
@@ -656,8 +681,14 @@ is cheapest.
 - **Carries from the pilot's `client/shipgl.js`:** `coastMeshOf`, `coastPlace`, the lines of
   `LAND_COLOUR` and `EARTH_R_M` (the earth's curve and the navigator's refraction), and the coast
   in `draw`. From `client/app.js`: `coastOf` and `&coast=` (the key c not carried, nudge 206).
-  The pilot's piece off Cartagena. The
-  scene's eye (step 6) serves the coast in the fixed view.
+  The scene's eye (step 6) serves the coast in the fixed view.
+- **Reads the chart's heights (nudge 212):** what is served is read through package 147's
+  `Chart.land_height_at` and the heights beside `Chart.land_window` (section 2, "The coast").
+  So the step is built once package 147's step 1 is on the trunk.
+  - **The pilot's piece off Cartagena** (`client/coast-cartagena.json`) is not carried as the
+    game's source. It goes beside the step's test as its comparison.
+  - **The ground between the tides** is drawn from the depth tiles and the tide, as the game
+    reads it.
 - **Departs: served in her frame.** The pilot's page held the piece's box in latitude and
   longitude, and its heights on a grid in degrees. With the pilot's server running, as the owner
   played it, the page placed it by the served offset from her true place to the box's middle
@@ -669,10 +700,12 @@ is cheapest.
 - **A rewrite, and its reason: the coast's strokes.** `coastMeshOf` writes the pilot's stroke of
   six vertices. It is rewritten to step 1's segment, for the reason step 5 gives, and its report
   says so. If step 5 brings the pilot's stroke back, the coast's comes back with it.
-- **The source's licence** goes with its notice into the chart's manifest and the about text (the
-  lead's ruling 7).
-- **Its tests:** the coast at its true place from her; the payload test: no latitude or longitude,
-  no step in degrees, and no named point of the land with its offset from her.
+- **The source's licence:** its notice in the chart's manifest and the about text are package
+  147's, in its step 1 (its brief's ruling 1, after the lead's ruling 7). The pilot's licence
+  file goes beside the comparison it covers.
+- **Its tests:** the coast at its true place from her; the served heights against the pilot's
+  piece; the payload test: no latitude or longitude, no step in degrees, and no named point of
+  the land with its offset from her.
 - **Its pictures:** the two pairs named for step 7 above.
 
 ### Step 8: the seaway as the pilot drew it
@@ -783,9 +816,16 @@ is cheapest.
     dries, a wreck), with water breaking where the game has it so;
   - the marks as stand-ins, each of its kind, at its true place and height, a mark's light by
     night with them;
-  - the land's heights built for what can be seen from the water.
-- **The format owed to the chart session,** in the report as soon as the step fixes it; with it,
-  the proposal for a land cell that holds Teide (the lead's ruling 7).
+  - the land's heights built for what can be seen from the water: package 147's, by the chart
+    session, a layer of their own with Teide whole (nudge 212), drawn in step 7.
+- **What the chart holds (nudge 212),** in the chart session's count (its report's section 6):
+  - **the dangers:** 151 rocks, 75 ledges, 18 drying grounds, 24 banks and 57 shoals; no wrecks
+    and no buoys;
+  - **the marks:** 131 lights, each with its character, 53 towers, 3 beacons, 36 churches,
+    129 castles, 1 mill and 10 marks.
+- **The keys it wants of the chart:** the chart lacks a form, whether the sea breaks, and a
+  mark's height above its own ground. When the step is written, it names the keys it would
+  want of the chart for each; the lead rules, and the chart session adds them.
 - **Served in her frame,** only what is in sight.
 
 ### Step 15: the picture's record and its arguments
@@ -857,7 +897,7 @@ the keys page (`docs/design/Plan-Package135-Keys.md`) says where each goes.
 | `&ships=1` (e) | `shipgl.js`: `intoHers`, `spanOf`, the others in `draw` and `render`, `otherCloth`; `app.js`: `askShips`, `takeShips`, `shipsIn`, `othersFlashes`, `othersRounds`, `othersAlive`, `SHIPS_MAX`'s line, the scene's eye (`SCENE_EYE_M`); `freesail/ui/pilot_ships.py` | as the pilot: the pilot's distances, and the scene's eye 400 m off with the orbit off; departs: served in the snapshot, in sight only, by the parity rule; her name as far as made out; a signal's meaning not served | 6 | note 9; their damage (step 13) |
 | `&scene=1` (k) | `app.js`: `strangersOf` | departs: not carried; a far sail drawn as herself at her true place, the scene's hull the farthest level | 6 | |
 | `&sketch=` | `app.js`: `sketchOf` | not carried: a builder's pose tool the owner did not play (nudge 203); the step's test poses take its place | 6 | |
-| `&coast=1` (c) | `shipgl.js`: `coastMeshOf`, `coastPlace`, `LAND_COLOUR`, `EARTH_R_M`; `app.js`: `coastOf`, the scene's eye; `client/coast-cartagena.json` | departs: served in her frame, an unnamed surface; its strokes as step 1's segments (step 5's reason) | 7 | the dangers and the marks (step 14) |
+| `&coast=1` (c) | `shipgl.js`: `coastMeshOf`, `coastPlace`, `LAND_COLOUR`, `EARTH_R_M`; `app.js`: `coastOf`, the scene's eye; `client/coast-cartagena.json` | departs: served in her frame, an unnamed surface, from the chart's heights by package 147's reader, the pilot's piece a test's comparison (nudge 212); its strokes as step 1's segments (step 5's reason) | 7 | the dangers and the marks (step 14) |
 | `&flash=1` (f) | `shipgl.js`: the `FLASH_*` lines, the flashes in `FS`; `app.js`: `flashesOf`, `ripple`, `noteAction`, `actionFrame` | as the pilot; each round at its served moment; `FLASH_K`'s line in step 3 | 4 | |
 | `&smoke=1` (s) | `shipgl.js`: the `SMOKE_*` lines, `smokeOf`, `packed`, `SMOKE_VS`, `SMOKE_FS`; `app.js`: `smokeIn`, `airDrift` | as the pilot | 4 | the smoke's standard (step 11); note 9 (step 6) |
 | `&cloth=1` (b) | `shipgl.js`: `clothTemplate`, `clothNew`, `clothStep`, `clothOf`, `laidFill`, `laidStroke`, `onCloth`, `clipToCell`, `splitAtCells`, the cloth's branches in `draw`, `contextOf`, `shadowPass` and `render`; `app.js`: `clothIn`, `clothFrame`, `startCloth`, `gameNow` | as the pilot; its strokes rewritten to step 1's segments, for the pilot's measured cost, and measured again in step 5 | 5 (the loop and the clock in step 3) | V-g43; grander (step 13) |
@@ -1174,8 +1214,8 @@ and 8, read them:
 | `client/index.html` | the canvas and the script's tag | 1 |
 | `client/style.css` | the canvas over the SVG view (three lines) | 1 |
 | `client/projection.js` | the whole sail's path kept on a cut piece (`piece.whole`, three lines) | 1 |
-| `client/coast-cartagena.json` | the pilot's piece of coast, with its latitudes and longitudes | 7, departs: served in her frame |
-| `client/coast-cartagena.licence.txt` | its source's licence | 7: its notice in the chart's manifest and the about text |
+| `client/coast-cartagena.json` | the pilot's piece of coast, with its latitudes and longitudes | 7, departs: served in her frame from the chart's heights (package 147); the file a test's comparison, not the game's source (nudge 212) |
+| `client/coast-cartagena.licence.txt` | its source's licence | 7: beside the comparison it covers; the source's notice in the chart's manifest and the about text are package 147's step 1 |
 
 ### Beside the client: the pilot's server and tools
 
