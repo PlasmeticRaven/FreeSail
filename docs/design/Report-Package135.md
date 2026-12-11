@@ -1,3 +1,233 @@
+# Package 135, step 1b: a sail held by her masts, the key, and the page's notices (report)
+
+The pilot's builder, 11 December 2026, for the lead. The brief is the lead's nudge 191 (b) and
+(d), with nudge 193's gathered list for step 1b and the owner's word of V-g45 (as the pilot was,
+wherever possible). Nudge 210 brings it to the trunk as it now stands, step 1 having joined it at
+53260950. Step 1's report follows this one in the same file, unchanged.
+
+## 0. The hash and the gate
+
+- **The hash:** 5d5794fa on `pkg-135-step1b`, the trunk at 35387758 merged into 1b's 54731515 as a
+  merge commit (nudge 210). The trunk since step 1's report changed documents only, and the merge
+  met nothing.
+  - **1b itself:** the branch was made from step 1's hash 0a384ff6 and fast-forwarded to step 1's
+    report (8baf3b1e), so that this report extends that file. 54731515 is one commit on that.
+  - **This report** is the commit after 5d5794fa, and nothing else.
+- **`core.world.fingerprint_of`:** cb40e7e5f208a654 on the trunk at 35387758 and on the hash
+  (and on 1b's first base, the trunk at b37b133a). Equal.
+- **`git diff --stat 35387758 5d5794fa`** names only `client/`, `tests/` and `docs/`, the same
+  eight files as 1b's own commit (`8baf3b1e..54731515`):
+
+  ```
+  client/app.js               |  53 +++--
+  client/index.html           |   1 +
+  client/shipgl.js            | 474 ++++++++++++++++++++++++++++++++++++++++++--
+  client/style.css            |   2 +
+  docs/dev/TuningNotes.md     | 128 ++++++++++++
+  tests/test_ship_gl.py       | 327 ++++++++++++++++++++++++++++--
+  tests/test_ship_gl_depth.py |  40 +++-
+  tests/test_view_payload.py  |   7 +-
+  8 files changed, 978 insertions(+), 54 deletions(-)
+  ```
+
+  Every file is one step 1 changed. None outside them was needed.
+- **Both tiers whole on the hash:** yes, on 5d5794fa with its tree clean, after the merge.
+  - **Fast tier** (`python -m pytest -n 4`, in chunks of 13 files): 10,593 tests, 10,592 passed
+    and 1 xfailed, none skipped, none failed, every chunk's exit 0, in about 65 minutes. The
+    xfail is the base's mark, in `tests/test_agents.py`. The 8 hull tests that step 1's hash
+    skipped now run and pass: this clone holds f5be9110.
+  - **Slow tier** (`-m slow --slow`, file by file, each of the 85 files with `-n 4`): 794 tests,
+    785 passed and 9 xfailed, none skipped, none failed, every file's exit 0, in 2 hours 35
+    minutes. The 9 are the base's marks, 8 in `tests/test_known_truths.py` and 1 in
+    `tests/test_catalogue.py`, files 1b does not touch. `tests/test_known_truths.py` ran whole in
+    34 minutes, its exit code kept this time.
+  - **Against step 1's counts** (10,590 and 793), 3 tests more in the fast tier and 1 more in the
+    slow. They are 1b's: outside `docs/`, the hash differs from step 1's report only in 1b's
+    seven files of `client/` and `tests/`.
+  - **No harbour or browser test of the base failed** on the tree with my files.
+  - **The push check** (six jobs) ran on 54731515 and passed. The merge's push changed documents
+    only against it, so it started none.
+- **The owner's word to this session.** The owner wrote here directly while 1b was being built:
+  "the pilot viewer you built was basically perfect, and one of if not the best features added
+  to the game yet", and encouraged me "to lean on it for your basic implementations". I have
+  taken it with V-g45: the pilot's code is the base, and a departure needs a measure.
+
+## 1. The sail held by her masts (nudge 191 (b))
+
+The pilot's press (`opts.aback`) is carried into the view, always on. Its functions are carried
+from the pilot's `client/shipgl.js` (409042f) as they stood: `sparStops`, `segmentHit`,
+`edgeDistance`, `rim`, and `pressed` with its `across` and `runDown`. Its constants keep their
+values (`ABACK_ALONG`, `ABACK_CLEAR`, `ABACK_DRAPE`, `ABACK_PASSES`, `ABACK_SHIFT`, and the spar's
+radius, 1/72 of the stick's run). Its sails lay as the pilot's `meshOf` laid them. A sail aback
+takes the plain canvas, as the pilot's did with the sails held (V-g22.2).
+
+**The pilot's press is tried first, and kept wherever it holds the cloth.** Where it leaves a
+holding mast through the cloth, or the cloth within a mast by more than 5 mm (`ABACK_WITHIN`),
+the press is laid again widened. This is the step's one departure from the pilot's code, with
+its reason measured (TuningNotes, "Package 135, step 1b"):
+- **The hermaphrodite brig's fore mast** rakes before the corners of her fore course, which
+  hangs plumb (1.45 m at her course's foot). The pilot measured the cloth's distance from the
+  mast along the sail's normal, not square to the mast, and left the course's lower cloth
+  0.228 m inside her fore mast. Widened, each point is held square to the mast.
+- **A lateen** has its mast crossing the sail from its yard to its clew at the mast's foot. The
+  pilot ran one column of the cloth down a mast's place, and that cannot follow a diagonal one:
+  the tartane's main mast stood through her main lateen 0.73 and 0.84 m within its edge, her
+  mizen mast through her mizen lateen. Widened, the place is run down row by row, and a cell the
+  axis still passes through is held at the mast's face.
+
+Beside the pilot's own press, over the depth checker's seven poses and the test's three, the
+drawn cloth is the pilot's to the micrometre everywhere but the brig's fore course (0.232 m) and
+the tartane's two lateens (1.022 and 0.617 m). A first form widened every sail's press and moved
+sails the pilot holds rightly (the frigate hove to: her main topsail by 0.566 m). It was not
+kept.
+
+**The test by state:** `test_a_sail_aback_is_held_by_her_masts` in `tests/test_ship_gl.py`, in
+the fast tier (6 s for its three poses). For each sail the game has aback, as the view draws it:
+- no mast, topmast, bowsprit or jib boom through its cloth farther than its radius from the edge;
+- none of the cloth within its own stick's masts' round;
+- a square sail resting on its mast.
+
+The poses:
+- **The frigate hove to by the game:** plain sail ten minutes, then "heave to" and a minute.
+  Her main topsail and main topgallant are aback.
+- **A square rig: the hermaphrodite brig in working sail, her yards square**, the wind 60
+  degrees on her starboard bow. Her fore course, topsail and topgallant and her main topgallant
+  are aback.
+- **A lateen rig: the tartane under plain sail, her lateens held to starboard.** Her main lateen,
+  main topsail and mizen lateen are aback. The main lateen's yard is on the far side of her
+  mast from the wind, the mizen's on the near.
+
+Shown failing on step 1's renderer in all three, and on the pilot's press in the brig's and the
+tartane's (the measures are in TuningNotes).
+
+**The depth checker** judged each sail on the Coons patch of its outline. A held sail is no
+longer laid there, and step 1's checker on 1b's renderer finds 15.9, 9.7 and 8.2 m² in three
+working poses. Mended, as step 1's two mends were (a fault of the checker's, not of the view): a
+held sail is judged on the patch and outline the view lays (`ShipGL.pressedOf`, a hook for the
+checker). The worst views are step 1's again (0.045 m² at most), and the bounds stand.
+
+## 2. The key g (nudge 191 (d)): bound only where the page was opened with `?view=webgl`
+
+My choice is to keep it, there only. On the plain page g does nothing, so nobody falls into the
+view by a keypress until the default is switched. On a page opened with `?view=webgl` it turns
+the view off and on. That is the one quick way to set the new view beside the old on the same
+moment, which the owner's comparisons with the pilot want. The test: on the plain page g and then
+`]` (which draws her anew) leave the SVG drawing her and no canvas; on the switched page g turns
+the view off (the SVG drawing her, the caption in it) and on again.
+
+**After it, by the owner's V-g47 and the lead's nudge 206:** g stays a tester's key behind
+`?view=webgl` until the default switches. Then the view becomes a visual setting in the
+harbour's settings, not a key. The plan's keys page places every key the page binds.
+
+## 3. Nudge 193's list for step 1b, item by item
+
+1. **The payload test by value, with fault 93's mend: named for step 2** (nudge 210). Not in 1b:
+   the mend is the server's (`freesail/`), outside 1b's files. It lands with fault 93 in step 2
+   (the seats' step), where the payload test's walk is widened to the log and catches a mark's
+   true distance and bearing anywhere the page is sent.
+2. **The sun's guard bites on value: 1b's, mended.**
+   `test_a_true_place_planted_in_the_snapshot_does_not_move_the_sun` (tests/test_ship_gl.py)
+   reads the light the page hands the view in three cases:
+   - the snapshot as served;
+   - the snapshot with a true place planted, on the plane and on the sphere: the light is
+     unchanged to the bit;
+   - her reckoning moved 20 degrees: the light moves.
+
+   A fault planted in `sunStandIn` fails it. The two-word search stays as a tripwire, and its
+   docstring now says the true guard is the server's and names the test by value.
+3. **The sail aback: 1b's, mended.** The frigate hove to shows her sails held: a pose of the test
+   (section 1), and a pose for the pictures (section 5).
+4. **The key g: 1b's, mended:** section 2.
+5. **The log notes: 1b's, mended.** A browser's failing is said on the ship panel, in plain words,
+   not in the log. A notice under the caption's band (`#ship-notice`, `role="status"`), shown while
+   the view is asked for and not drawn:
+   - "This browser cannot draw the new view of the ship, so she is drawn as before."
+   - "The browser has stopped drawing the new view of the ship for now; she is drawn as before
+     until it starts again."
+
+   The log no longer carries "WebGL" (the tests assert it). The notice goes when the context
+   comes back or the view is turned off.
+6. **Falling back once: 1b's, mended.** With no WebGL2 the view falls back once. The first failure
+   marks the page (`none`), and no later draw builds her skeleton for the view, lays her mesh or
+   tries the canvas. The test wraps `meshOf` and `render` over three more draws: neither is called.
+7. **Note 29 is a change every player sees, with the switch off.** It joined the trunk with
+   step 1 (53260950), and is said here again for the record: below and asleep, the instrument panel
+   no longer lists the work in hand, and greys those rows with the rest ("not to be had in the
+   cabin"). Step 1's report, section 5, has the whole.
+8. **The small findings of the page** (measured in TuningNotes):
+   - **The word under the pointer at the jib and the fore topmast staysail: named for step 3.** The
+     picture is antialiased, four samples a pixel, while the pointer reads the figures' pass at the
+     pixel's centre. From 120° the frigate's jib and fore topmast staysail cross each other in depth
+     (126 of the 426 pixel pairs where they meet lie within 2 cm), and on that line the picture
+     blends the two. The one disagreement in 400 points is of this kind. Not mended: the pass cannot
+     be read multisampled. The plan weighs drawing the figures' pass at the picture's samples in its
+     step 3.
+   - **The tartane's seams and notch: named for step 3.** They are the shadow map's own error where
+     her strips meet at an angle: both go with the light off, and a bigger lift of the shadow's
+     sample shrinks them. The pilot's renderer draws both the same, given its shadows. I left the
+     light as the pilot's. The mend (a lift that grows as her face turns from the sun) belongs to
+     the light's step, the plan's step 3, with its picture beside the pilot's.
+   - **The driver's warning of a stall (the pixel read): named, its cause left open, looked at
+     again in step 3.** It is made by no call of the page's. Instrumented, the page
+     reads no pixels when nothing is hovered (`figureAt` reads one pixel on a hover). The warning
+     comes once a snapshot, only with the view on, and stops when the canvas is hidden from
+     view. Most likely it is the browser reading each new frame of the canvas back to show it,
+     in a browser with no graphics card, but that is not proven: the renderer alone on a blank
+     page gave none in six frames, so what in the page sets the browser on it is left open. It
+     is said here as found, and looked at again with the plan's step 3, whose frame loop draws a
+     frame for each thing that moves.
+9. **One cheap test of the switch in the fast tier: named for step 2.** Yes, I think it belongs.
+   Every player meets the plain page, and the two things to hold there are that the canvas is hidden
+   and g is dead. The key test needs the game served, which by the conftest's rule puts it in the
+   slow tier. The cheapest place is `tests/test_pictures.py`'s served game, which is already in the
+   fast tier: two assertions on the plain page it opens. That file is outside 1b's files, so I have
+   not touched it. It is for the lead to rule; the plan puts it in step 2, the seats' step, which
+   moves that file.
+
+## 4. Open, and for the plan
+
+- **The tartane's mizen clew** is held at her mast's face by the widened press, 0.276 m from its
+  filed place. Her sheet is still drawn to the filed place. Following the held clew with the
+  sheet is the WebGL view's own, since today's view keeps its sail and sheet as they are (the
+  lead's ruling 5). The plan puts it in its step 5, with the cloth.
+- **The plan of the steps** (nudges 191 (a), 192 and 194, and the owner's V-g45) is written:
+  `docs/design/Plan-Package135-Steps.md` on `pkg-135-plan`. The owner approved it at 78b3f520
+  (Part F V-g46), and it stands at 22717730 with the lead's nudges 205 to 208 and 212: the hull's
+  two lights kept to the end, the keys on a page of their own with nudge 208's rulings (the
+  harbour's visual settings as step 3b, right after step 3), the pilot's half of each step's
+  pictures, and step 7 reading the land's heights that package 147 builds.
+  Its section 8 counts the pilot's `client/shipgl.js` against 1b's with
+  `tools/pilot_count.py 409042f 54731515` (1b's `client/shipgl.js`, the same at 5d5794fa). Of the
+  pilot's 163 units (the 160 functions, shaders
+  and lines of constants counted before, the `use strict` directive, `Grow.prototype.push` and
+  the export table):
+  - 62 as the pilot (60 of the 160);
+  - 21 changed: `pressed`, with its one measured departure (section 1), the export table, and the
+    19 step 1 rewrote, each to come back as the pilot's text in its step;
+  - 80 still to come, each placed in its step;
+  - and 26 of the real build's own.
+
+  Its step 3 brings nudge 194's whole panel: the pilot's orbit, whose lens and sea filled the
+  panel as the owner played it.
+- **The keys hash** (nudge 208), today's view's small hash on `pkg-135-keys`, meets 1b at one
+  hunk of `client/app.js`. 1b's branch for g sits right after the chart's letters, which that
+  hash takes out. The mend keeps 1b's g and drops the four lines of the letters. Tried on 1b in a
+  scratch tree, the keys' five tests and 1b's two tests that press g pass (that hash's report).
+
+## 5. Poses for the pictures
+
+Taken from the game at `?view=webgl`, each beside the pilot's picture of the same state (the
+pilot's `&aback=1`):
+- **The frigate hove to:** plain sail ten minutes, then "heave to". Her main topsail and
+  topgallant aback against her main topmast and topgallant mast, from her lee beam and from
+  ahead.
+- **The hermaphrodite brig in working sail with her yards square to a wind on her bow:** her fore
+  course on her raked fore mast, the case the pilot's press left within the mast.
+- **The tartane with both lateens aback:** her main lateen pressed on her mast from its yard to
+  its clew, and her mizen.
+
+---
+
 # Package 135, step 1: the ship drawn through WebGL2 behind a switch (report)
 
 The pilot's builder, 10 and 11 December 2026, for the lead. The brief is
