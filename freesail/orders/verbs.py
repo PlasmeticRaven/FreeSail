@@ -2853,6 +2853,10 @@ def _not_riding(ship: Ship, order: Order) -> None:
         raise OrderError(f"She is aground; '{order.verb_phrase}' must wait till she floats.")
     tackle = extra.get("ground_tackle")
     if tackle is not None and tackle.at_anchor():
+        if order.verb == "right the helm":
+            # a helm left over at anchor is put amidships by the word (package 134, the lead's
+            # ruling on carried fault 40): she rides with it so, and nothing is steered
+            return
         raise OrderError(f"She is at anchor; '{order.verb_phrase}' must wait till she weighs.")
 
 

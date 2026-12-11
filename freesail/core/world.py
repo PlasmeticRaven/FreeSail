@@ -422,6 +422,18 @@ NOTABLE_ORDER_KINDS = frozenset({"agent.told", "work.belayed", "agent.deck"})
 # every ten minutes in the same water, the carpenter's report of the well pumped out each
 # glass). The first of them, and any whose words changed, keeps its severity; an urgent
 # line is never made routine; the events by kind (`a sounding`) still come.
+# A ship ranging about her anchor (package 134, `World._say_ranging`): her way over the ground
+# above RANGING_WAY_MS in a minute counts up, a quiet minute down, held within 0..RANGING_FULL;
+# RANGING_BEGINS begins it. JUDGEMENT throughout: a tenth of a metre a second is the riding
+# proof's measure of ranging; ten minutes so is no yaw of a moment; an hour between the lines is
+# "said seldom" (the brief). The wind four points or more from the stream's own line, across it
+# or against it: a leeward tide (both ahead) keeps her steady (Lever 1808, "Single Anchor").
+RANGING_WAY_MS = 0.1
+RANGING_LEAST_POINTS = 4.0
+RANGING_BEGINS = 10
+RANGING_FULL = 20
+RANGING_AGAIN_S = 3600
+
 RECURRING_KINDS = frozenset({"evolution.waiting", "sounding", "aboard.found", "well.sounded"})
 
 
@@ -1423,6 +1435,70 @@ class World:
             )
         if flood is not None:
             self._tide_was_flood = flood
+        self._say_ranging(tackle, state)
+
+    def _say_ranging(self, tackle: Any, state: Any) -> None:
+        """Once a minute at anchor (package 134, carried fault 52): a ship that sheers about her
+        anchor with the wind against the tide, or across it, is told so. Before, the log said the
+        turn of the tide and then nothing while she ranged for four hours (Carrick Road, 10 kn
+        from the south-west, the ebb). The hull takes no turning from the stream (carried fault
+        92), so no order of the deck steadies her; the tide's turn does, and the line says so.
+
+        Judgement: a minute with her way over the ground above a tenth of a metre a second
+        (`tools/riding_proof.py`'s measure of ranging) counts up, one without counts down, held
+        between nought and twenty; ten begins it, said once; nought ends it, said once; while it
+        lasts it is said again each `RANGING_AGAIN_S`. Kept in `ship.extra["ranging"]`."""
+        extra = self.ship.extra
+        rec = extra.get("ranging")
+        if not isinstance(rec, dict):
+            rec = extra["ranging"] = {"score": 0, "on": False, "said": 0, "since": 0}
+        riding = tackle.riding_by()
+        between = None
+        if riding is not None and not state.slack and state.flood is not None:
+            stream_from = math.radians(state.stream_toward_deg) + math.pi
+            off = units.wrap_pi(self.wind.direction_from - stream_from)
+            between = units.rad_to_points(abs(off))
+        from freesail.evolutions.scripts import _ground_speed
+
+        ranging = (
+            between is not None
+            and between >= RANGING_LEAST_POINTS
+            and not extra.get("aground")
+            and _ground_speed(self.ship) > RANGING_WAY_MS
+        )
+        rec["score"] = min(RANGING_FULL, rec["score"] + 1) if ranging else max(0, rec["score"] - 1)
+        tick = self.clock.tick
+        how = "against the tide" if between is not None and between > 12.0 else "across the tide"
+        if not rec["on"] and rec["score"] >= RANGING_BEGINS and riding is not None:
+            rec.update(on=True, said=tick, since=tick)
+            holds = "" if riding.dragging else f" {riding.name} holds, and"
+            self.record(
+                Severity.NOTABLE,
+                "ship.ranging",
+                f"She sheers about her anchor, the wind {how}, and ranges the length of her "
+                f"cable;{holds} she will lie quieter when the tide turns.",
+                data={"anchor": riding.id, "points": round(between or 0.0, 1)},
+            )
+        elif rec["on"] and rec["score"] == 0:
+            rec.update(on=False)
+            self.record(
+                Severity.ROUTINE,
+                "ship.ranging",
+                "She lies quieter at her anchor.",
+                data={"ended": True, "lasted_s": tick - rec["since"]},
+            )
+        elif rec["on"] and tick - rec["said"] >= RANGING_AGAIN_S:
+            rec["said"] = tick
+            from freesail.world.reckoning import number_words
+
+            hours = max(1, round((tick - rec["since"]) / 3600.0))
+            self.record(
+                Severity.ROUTINE,
+                "ship.ranging",
+                f"She sheers about her anchor still, the wind {how}, "
+                + ("an hour now." if hours == 1 else f"{number_words(hours)} hours now."),
+                data={"again": True, "lasted_s": tick - rec["since"]},
+            )
 
     def _tick_anchors(self) -> None:
         """Every tick at anchor: an anchor beginning to drag is an urgent line with Luce's
@@ -1545,6 +1621,12 @@ class World:
             return
         self._brought_up_s = 0
         riding.brought_up = True
+        # the helm left amidships, as the coming-to-anchor leaves it when she is brought up
+        # (package 134, carried fault 40): a let-go kept the course she had, and the rudder
+        # held hard over in the stream sheered her across her circle and snubbed her anchor
+        from freesail.world.command import _helm_amidships
+
+        _helm_amidships(self.ship)
         from freesail.evolutions.scripts import _depth_words, _fathoms_words, _riding
 
         self.record(

@@ -10616,6 +10616,13 @@ class LetGoAnchorScript(_AnchorScript):
                 self.phase = "veer"
             return
         if self._veer(dt, factor, self.target, "veer_fathoms_per_s"):
+            # her cable veered, she rides by it: the helm left amidships, as the coming-to-anchor
+            # leaves it (package 134, carried fault 40: a let-go kept the course she had, and the
+            # rudder held hard over in the stream sheered her across her circle and broke her
+            # anchor out before ever she was said to be brought up)
+            dyn = self.ship.dyn
+            dyn.helm_mode = HelmMode.RUDDER
+            dyn.target_rudder = 0.0
             self.finish()
 
     def words(self) -> dict[str, Any]:

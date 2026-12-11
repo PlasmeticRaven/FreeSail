@@ -275,7 +275,7 @@ class Ground:
 
     # -- floating off ---------------------------------------------------------------------
 
-    def _afloat(self, kedged: bool = False) -> None:
+    def _afloat(self, kedged: bool = False, by: Any = None) -> None:
         world = self.world
         state = world.tide_state
         self.grounded = None
@@ -285,8 +285,20 @@ class Ground:
         if extra is not None:
             extra.pop("aground", None)
         how = " on the flood" if state is not None and state.rising else ""
-        if kedged:
-            text = f"She is hove off by the kedge, and afloat again{how}."
+        if kedged and by is not None and by.kind != "kedge" and not by.heaving:
+            # her own riding cable drew her off, no kedge laid and no heave in hand (package
+            # 134: the three-decker riding in Carrick Road was "hove off by the kedge" every
+            # few minutes with none laid out): said as it is
+            text = f"She rides off the ground by {by.name}, and is afloat again{how}."
+            world.record(
+                Severity.NOTABLE,
+                "ship.afloat",
+                text,
+                data={"kedged": False, "riding": by.id},
+            )
+        elif kedged:
+            what = "the kedge" if by is None or by.kind == "kedge" else by.name
+            text = f"She is hove off by {what}, and afloat again{how}."
             world.record(Severity.NOTABLE, "ship.afloat", text, data={"kedged": True})
         else:
             world.record(Severity.NOTABLE, "ship.afloat", f"She is off, and afloat again{how}.")
@@ -327,6 +339,7 @@ class Ground:
         pull_kn = 0.0
         px = py = 0.0
         came_home = False
+        strongest: Any = None  # the anchor bearing the most of the pull, for the line's words
         for a in tackle.down():
             if not a.taut or a.ground_x is None or a.ground_y is None:
                 continue
@@ -335,6 +348,8 @@ class Ground:
             if dist < 1e-6:
                 continue
             p = min(float(a.cable_load_kn), float(a.holding_kn))
+            if strongest is None or p > strongest[0]:
+                strongest = (p, a)
             pull_kn += p
             px += p * dx / dist
             py += p * dy / dist
@@ -377,7 +392,7 @@ class Ground:
             return
         dyn.x += sx
         dyn.y += sy
-        self._afloat(kedged=True)
+        self._afloat(kedged=True, by=strongest[1] if strongest is not None else None)
 
 
 def sound_well(world: Any) -> tuple[str, dict[str, Any]]:

@@ -828,6 +828,12 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_told_she_is_under_way",
         "test_anchor_cable_134.py::test_the_helm_is_left_amidships_at_a_take_up_at_anchor_on"
         "_every_hull",
+        # package 134 (truths 7-832 and 7-835): the cutter's let-go at Belém, half an hour (4.9 s
+        # alone), and five hours of the cutter ranging in Carrick Road (12.7 s alone)
+        "test_anchor_cable_134.py::test_a_let_go_in_a_tideway_leaves_the_helm_amidships_and_her"
+        "_anchor_holds",
+        "test_anchor_cable_134.py::test_a_ship_ranging_about_her_anchor_in_a_weather_tide_is_told"
+        "_so_and_seldom",
     }
 )
 
