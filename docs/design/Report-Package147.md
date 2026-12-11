@@ -1416,3 +1416,117 @@ history and to every download.
   intertidal and the works stay as they are.
 - **The figures:** each band's cells and bytes, by region, in the manifest, so that the size
   is measured as each region is built.
+
+### The lead's ruling of 21:00
+
+#### 1. The fourth case, told apart (built, d2d52c70)
+
+`LandHeights` is now `(heights, land, built)`. `built` is True where a piece built on the
+layer has the cell's centre in its box. A caller tells four cases apart from the masks alone:
+
+| Case | Test |
+|---|---|
+| Water | `~land` |
+| Land with a built height | `land & isfinite(heights)` |
+| The ground between the tides where a layer is built | `land & built & isnan(heights)` |
+| Land where no layer is built | `land & ~built` |
+
+The ground between the tides has its drying height in the depth chart's own reading
+(`elevation_at`).
+
+- **The point's match is `Chart.heights_built_at(pos)`,** a public reader named in 7-955's
+  list. Where `land_height_at` answers NaN, True means the ground between the tides and False
+  means land where no layer is built.
+- **Truth 7-967** checks `built` cell by cell in both straddling windows:
+  - no cell outside the box is built, and every cell inside is;
+  - on level 2's window, the point reader's `heights_built_at` agrees cell by cell;
+  - the four cases are counted.
+- **Truth 7-968** checks that all 1,036 samples between the tides in the box read NaN with
+  `heights_built_at` True, and that land outside the piece reads NaN with it False.
+
+#### 2. The band's table, with the viewer's conditions
+
+The table adds near bands of 40 and 55 km, and beside each a middle grid of 15″ beyond the
+band in place of level 1.
+
+**The bytes a cell:**
+- level 2: 1.20 to 1.50, measured;
+- 30″: 1.79 to 2.71, measured;
+- 15″: 1.60 measured on Murcia, and 2.42 an estimate. That high figure is Murcia's 1.60
+  scaled by level 1's ratio between channel-west and Murcia (1.51).
+
+A 15″ cell is 25 level-2 cells' land, and a 30″ cell a hundred. The ports' 1″ pieces, about
+14.5 MB, are not in the table. The figures are MB, each "rest 30″ / rest 15″".
+
+| Region | All at level 2 | Near 5 km: rest 30″ / rest 15″ | Near 10 km: rest 30″ / rest 15″ | Near 20 km: rest 30″ / rest 15″ | Near 40 km: rest 30″ / rest 15″ | Near 55 km: rest 30″ / rest 15″ |
+|---|---|---|---|---|---|---|
+| channel-west | 5.1–6.3 | 1.2–1.5 / 1.4–1.8 | 2.1–2.7 / 2.3–2.9 | 3.4–4.2 / 3.5–4.3 | 4.6–5.8 / 4.7–5.8 | 5.0–6.2 / 5.0–6.2 |
+| channel-mid | 4.7–5.8 | 0.7–0.8 / 0.8–1.1 | 1.2–1.5 / 1.3–1.7 | 2.2–2.7 / 2.3–2.9 | 3.8–4.7 / 3.8–4.8 | 4.4–5.5 / 4.4–5.6 |
+| biscay-north | 5.5–6.9 | 0.6–0.7 / 0.7–1.0 | 0.9–1.1 / 1.1–1.4 | 1.6–2.1 / 1.8–2.3 | 2.9–3.6 / 3.0–3.8 | 3.8–4.7 / 3.8–4.8 |
+| biscay-south | 6.0–7.5 | 1.4–1.8 / 1.6–2.0 | 2.4–3.0 / 2.6–3.3 | 4.1–5.1 / 4.2–5.3 | 5.8–7.2 / 5.8–7.2 | 6.0–7.5 / 6.0–7.5 |
+| portugal | 4.6–5.8 | 1.0–1.3 / 1.2–1.5 | 2.0–2.5 / 2.1–2.6 | 3.4–4.3 / 3.5–4.3 | 4.6–5.7 / 4.6–5.7 | 4.6–5.8 / 4.6–5.8 |
+| madeira | 0.1–0.2 | 0.1–0.1 / 0.1–0.1 | 0.1–0.2 / 0.1–0.2 | 0.1–0.2 / 0.1–0.2 | 0.1–0.2 / 0.1–0.2 | 0.1–0.2 / 0.1–0.2 |
+| canaries | 1.2–1.5 | 0.7–0.9 / 0.7–0.9 | 1.1–1.3 / 1.1–1.3 | 1.2–1.5 / 1.2–1.5 | 1.2–1.5 / 1.2–1.5 | 1.2–1.5 / 1.2–1.5 |
+| salvages | 0.0–0.0 | 0.0–0.0 / 0.0–0.0 | 0.0–0.0 / 0.0–0.0 | 0.0–0.0 / 0.0–0.0 | 0.0–0.0 / 0.0–0.0 | 0.0–0.0 / 0.0–0.0 |
+| azores | 0.4–0.5 | 0.4–0.5 / 0.4–0.5 | 0.4–0.5 / 0.4–0.5 | 0.4–0.5 / 0.4–0.5 | 0.4–0.5 / 0.4–0.5 | 0.4–0.5 / 0.4–0.5 |
+| strait | 1.2–1.5 | 0.3–0.4 / 0.3–0.4 | 0.5–0.7 / 0.6–0.7 | 0.9–1.1 / 0.9–1.2 | 1.2–1.5 / 1.2–1.5 | 1.2–1.5 / 1.2–1.5 |
+| channel-east | 10.9–13.6 | 0.8–1.0 / 1.2–1.6 | 1.5–1.9 / 1.9–2.5 | 3.0–3.7 / 3.3–4.2 | 5.4–6.8 / 5.6–7.1 | 6.8–8.5 / 6.9–8.7 |
+| mediterranean-west | 36.2–45.3 | 1.7–2.3 / 3.0–4.3 | 2.8–3.7 / 4.1–5.6 | 5.0–6.3 / 6.2–8.2 | 9.2–11.6 / 10.2–13.2 | 12.3–15.5 / 13.2–16.9 |
+| balearics | 17.7–22.1 | 1.2–1.6 / 1.8–2.5 | 1.9–2.4 / 2.5–3.4 | 2.9–3.7 / 3.5–4.6 | 4.6–5.8 / 5.1–6.5 | 5.7–7.2 / 6.2–7.9 |
+| gulf-of-lion | 14.1–17.6 | 0.9–1.2 / 1.4–2.0 | 1.5–2.0 / 2.0–2.7 | 2.8–3.5 / 3.2–4.2 | 5.1–6.4 / 5.4–6.9 | 6.4–8.1 / 6.7–8.5 |
+| ligurian-sea | 7.6–9.5 | 1.2–1.5 / 1.5–1.9 | 2.0–2.5 / 2.2–2.9 | 3.3–4.2 / 3.5–4.4 | 5.2–6.5 / 5.3–6.6 | 6.2–7.8 / 6.3–7.9 |
+| tyrrhenian | 14.7–18.3 | 1.6–2.0 / 2.1–2.8 | 2.8–3.6 / 3.3–4.3 | 5.2–6.5 / 5.5–7.0 | 9.2–11.6 / 9.5–11.9 | 11.6–14.5 / 11.7–14.7 |
+| catalan-coast | 5.4–6.8 | 0.3–0.4 / 0.5–0.7 | 0.5–0.7 / 0.7–1.0 | 1.0–1.3 / 1.2–1.5 | 2.0–2.5 / 2.1–2.7 | 2.7–3.4 / 2.8–3.5 |
+| sardinian-sea | 3.5–4.4 | 0.4–0.5 / 0.5–0.7 | 0.7–0.9 / 0.8–1.1 | 1.3–1.6 / 1.4–1.8 | 2.4–3.1 / 2.5–3.1 | 3.1–3.9 / 3.1–3.9 |
+| tunis-coast | 3.6–4.5 | 0.5–0.7 / 0.7–0.9 | 1.0–1.2 / 1.1–1.4 | 1.6–2.0 / 1.7–2.1 | 2.5–3.1 / 2.5–3.2 | 3.0–3.8 / 3.0–3.8 |
+| sicily | 5.9–7.3 | 1.3–1.6 / 1.4–1.9 | 2.2–2.8 / 2.4–3.0 | 3.9–4.8 / 3.9–4.9 | 5.5–6.9 / 5.5–6.9 | 5.9–7.3 / 5.9–7.3 |
+| morocco-larache | 0.7–0.8 | 0.1–0.2 / 0.2–0.2 | 0.3–0.3 / 0.3–0.4 | 0.5–0.6 / 0.5–0.6 | 0.7–0.8 / 0.7–0.8 | 0.7–0.8 / 0.7–0.8 |
+| morocco-sallee | 9.8–12.3 | 0.5–0.6 / 0.8–1.2 | 0.8–1.1 / 1.2–1.6 | 1.5–1.9 / 1.8–2.4 | 2.9–3.6 / 3.1–4.0 | 3.8–4.8 / 4.0–5.1 |
+| morocco-mogador | 1.1–1.3 | 0.2–0.3 / 0.3–0.3 | 0.4–0.5 / 0.4–0.5 | 0.7–0.9 / 0.7–0.9 | 1.1–1.3 / 1.1–1.3 | 1.1–1.3 / 1.1–1.3 |
+| morocco-noun | 2.6–3.2 | 0.5–0.6 / 0.5–0.7 | 0.9–1.1 / 0.9–1.2 | 1.5–1.8 / 1.5–1.9 | 2.4–3.0 / 2.4–3.0 | 2.6–3.2 / 2.6–3.2 |
+| whole chart | 162.4–203.0 | 17.5–22.4 / 23.1–31.0 | 30.1–38.2 / 35.3–46.0 | 51.4–64.8 / 55.8–71.3 | 82.6–103.6 / 85.7–108.3 | 98.5–123.4 / 101.0–127.2 |
+
+**Over the 15 MiB line:**
+- With everything at level 2: mediterranean-west and balearics; tyrrhenian and gulf-of-lion
+  at the higher rates.
+- With a near band of 5 to 40 km: none, at 30″ or 15″.
+- With a near band of 55 km: none at 30″. At 15″, mediterranean-west at the high rate only.
+
+**The highest point or the mean.** I would hold a coarse cell's highest point. A mean lowers
+each summit the offing sees.
+- **Roldán's 483.3 m** (with the raise), as one cell:
+
+  | Cell | By the mean | By the highest |
+  |---|---|---|
+  | 30″ | 344.5 m | 483.3 m |
+  | 15″ | 393.1 m | 483.3 m |
+  | 3″ (level 2) | 478.8 m | 483.3 m |
+
+- **The cost of the highest point,** on Murcia's model: about 2% more bytes at level 2
+  (1.286 to 1.308 B a cell), and 3 to 4% at 15″ and 30″.
+- **What it does besides:** it stands every flank cell at its upper edge. Each hill is
+  fattened by up to half a cell, and so is the land's line along a steep shore. At 15″ or 30″,
+  beyond a band of sea-level shore, that is the skyline's own shape. At level 2 it is not
+  wanted on the shore.
+
+**What is already built: level 2's cells are means,** as the viewer says: of the model at nine
+points within each 3″ cell. Against the 1″ layer, Cartagena's five highest summits, each at
+least 800 m from the others:
+
+| Summit | 1″ | Level-2 cell | Lower by |
+|---|---|---|---|
+| Roldán, 37.58778 N 1.04056 W | 483.3 m | 478.8 m | 4.5 m |
+| 37.58917 N 1.05583 W | 397.5 m | 376.3 m | 21.2 m |
+| 37.59472 N 0.93028 W | 297.3 m | 292.1 m | 5.2 m |
+| 37.58139 N 0.96528 W | 290.4 m | 283.8 m | 6.6 m |
+| 37.58722 N 0.92833 W | 278.4 m | 248.3 m | 30.1 m |
+
+- **It matters on the wide coast:** there level 2 is the finest grid, and a sharp peak loses
+  up to 30 m.
+- **What holding the highest point at level 2 would cost and change:** about 2% of the layer's
+  bytes. It would fatten every slope by half a cell, which shifts the land's line on steep
+  shores.
+- **I would propose instead:** a cell keeps the highest of its nine where it is a summit
+  (higher than its eight neighbours' highest), and the mean elsewhere. Summits are then kept
+  and slopes are not fattened, at about the same cost.
+- Not built.
