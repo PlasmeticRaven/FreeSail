@@ -996,3 +996,6 @@ Keys hash: run 235 waiting to complete (bg bugvxx58a) for the one re-run of shar
 
 == 2026-12-11 19:00 UTC ==
 144's builder CORRECTED (18:57): in stranger-consort the fake did NOT answer the private signal; its order "answer the private signal" was refused 09:30 ("There is no private signal aboard ... this ship carries none"), while the rules-based captain in the same ship/world shows it ("the table for June 1805"). Report's finding 8 untrue in that clause -> goes in the gathered list (correct the report and the stored table's reading). POSSIBLE FAULT (candidate 104): an order refused for want of the table that the captain's own rule uses; the judge's "private signal (lines of it)" counts the stranger's line too. Reader Y asked (SendMessage) to check a-d on its own runs. Concerns package 136 (friend and foe): tell 136 if confirmed.
+
+== 2026-12-11 19:06 UTC ==
+Keys hash, my browser measure on the staged tree 1fe04722 with the browser here: tests/test_page_keys.py 7 passed; then tests/test_ship_gl.py, test_ship_gl_depth.py, test_pictures.py, truth 7-448 (the page's typed lines) and test_harbour.py's browser tests (-k browser|gl|picture): 45 passed, none skipped, 498 s. Put both in the record. Run 235 still in progress (shard 0) at 19:05.
