@@ -1002,9 +1002,10 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_yard_level.py::test_the_table_of_yard_levels_has_a_row_for_every_committed_file_and"
         "_no_other",
         # package 90, the tack read by her build (the lead's nudge 177, item 2): no committed file
-        # is read so
-        "test_tack_reading.py::test_the_reading_holds_for_the_polacre_probes_and_for_no_committed"
-        "_ship_file",
+        # is read so on the trunk; her hash names hers (renamed, the lead's nudge 204: "..._and_for
+        # _no_committed_ship_file" before)
+        "test_tack_reading.py::test_the_reading_holds_for_the_polacre_probes_and_for_the_committed"
+        "_files_named",
     }
 )
 

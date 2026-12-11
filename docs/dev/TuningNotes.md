@@ -44912,3 +44912,62 @@ Seed 7, on this tree beside the trunk's (`n182/proof`'s old side, `b37b133a`; th
   - the three-decker in 8 kn, noon and 02:00: "Could not wear: she came round but would not come to, the wind 108° on the larboard quarter.";
   - the seventy-four in 25 kn at 02:00, the wind before her new beam: "Wore ship; braced sharp up on the larboard tack, heading ENE (68°)." (`ship.wore`, where it was `evolution.failed`).
 - No test pins these lines: the pins run above passed on them.
+
+## The tack-reading hash, rule 2: her build read under a fresh breeze, and from one the trunk's tack, told so (the lead's nudges 198, 200 and 204), 2026-12-11
+
+Branch `claude/pkg-90-tack-reading`, on `cc092c5e` (the hash `0d34916e` and its reports). The hash read her build in every wind; nudge 204 rules where it stops.
+
+### The rule as built
+- **The figure** (`READING_TACK_KN`, `freesail/evolutions/scripts.py`): 17 kn, where the game's fresh breeze starts (`units.describe_wind_strength`: "a moderate breeze" under it, "a fresh breeze" from it). Not a new number (nudge 204).
+- **The wind read** (`tack_wind_kn`): the mean true wind her people feel (`navigation.mean_true_wind_kn`), or the World's last true wind for her where she has none (`orders.storm.true_wind_kn`). It is read once, at "ready about" (`TackScript._read_her_build`, called from `_ready_about`), and kept to her tack's end: a gust or a lull in stays changes nothing.
+- **Under 17 kn:** the reading, as on the hash. Her main's yards swing with her after yards at "mainsail haul"; the yards under her bowsprit, if any, stay head yards.
+- **From 17 kn, 17 itself included:** the trunk's tack. Her main's yards are held aback in stays as a ship's head yards are. She is told so at "ready about", after the order's own line (`TackScript._say_held_aback`, `ship.tack_warned`, notable; its data `wind_kn` and `reading_tack_kn`):
+  "The wind 19 knots, a fresh breeze: she will hardly stay in it, and missing stays she is brought round by the stern onto the new tack; the order is carried out so."
+  The wind is said in whole knots and its words are read from them.
+- **The lateen's line at the order** ("The wind 25 knots: a lateen is not put in stays in a strong wind; she is put in stays as ordered.", `orders.verbs._warn_lateen_in_stays`, from `LATEEN_TACK_KN`) is no longer said of a ship whose build is read so; her own line says what she will do. Every other lateen hears it as before.
+- **With no wind known** (the probes built bare in the tests), her build alone decides, as on the hash.
+- `held_aback_kn` is a class default, set only where her build is read and the wind is a fresh breeze or more, so every other tack pickles as before. `TackScript.__init__` no longer splits her yards: as ordered, the tack holds the classing's lists, and the split is made at "ready about".
+- No committed ship of the trunk is read so (the guard, below), so no ship of today's moves.
+
+### The words (nudge 204)
+The lead's words: "in a seaman's words, that in this wind she won't stay and will be brought round by the stern, and that the order is carried out so. Not 'she is put in stays as ordered'." Built as "she will hardly stay in it". "Won't" is untrue of her as measured: with the trunk's tack she still comes through by the head in some tacks (the table below; on the trunk's tack before this hash, the polacre of war 6 of 40 in 17 kn, 10 of 40 in 20 kn and 14 of 40 in 22 kn; the merchant polacre 1 of 40 in 17 kn and 4 of 40 in 20 kn). The words are one constant (`HELD_ABACK_WORDS`) and are the lead's to change.
+
+### The figure, measured (nudges 198 and 200)
+My own harness (`table.py`, scratch): her files as on `claude/pkg-90-polacre` at `8c509dba`; the wind from the north with the scenario's gusts and shifts; settled close-hauled under plain sail, trimmed every two minutes; then `tack ship` and 900 s; 40 seeds. In 17 kn, through by the head / round by the stern / fallen off on the old tack:
+
+| | the hash (the reading in every wind) | the trunk's tack (the reading taken away) |
+|---|---|---|
+| the merchant polacre | 40 / 0 / 0 | 1 / 36 / 3 |
+| the polacre of war | 36 / 0 / 4 | 6 / 34 / 0 |
+
+- On the hash, neither file is left on the old tack in more than one tack in ten in 17 kn; her builder's own table (her report, section 12) finds the same, and 13 of 40 for the polacre of war in 20 kn.
+- With the trunk's tack in 17 kn, the merchant polacre is left on the old tack in 3 of 40 (seeds 6, 8 and 25). Of her 36 wears by the stern, 31 end "Missed stays and wore round; ... but she has fallen off: she lies 81° to 179° off the wind". This is the merchant's cost the lead accepted (nudge 204).
+
+The table owed by nudge 204 (the probe and both files, 8, 12, 15, 17, 20, 22 and 25 kn, 40 tacks a wind, the three counts) is measured on this commit's game code and given in the engine's report, with its whole tiers (the lead's nudge 209).
+
+### Pins moved, old beside new
+- `tests/test_tack_reading.py::test_the_reading_swings_her_main_yards_with_the_after_yards_and_leaves_the_classing` (nudge 177's split):
+  - old: the split was made as the tack was built (`TackScript(ship, {}, {})`: her main's yards in `after` at once);
+  - new: as built, the tack holds the classing's lists; `tack_wind_kn` is None for the bare probes; `_read_her_build()` makes the same split, with `held_aback_kn` None. Its purpose, the split for her tack alone and the classing left as it was, stands.
+- `tests/test_lateen_whole.py::test_the_polacre_hung_in_stays_comes_round_with_her_mizen_hauled_to_windward`: its case seed 39 in 20 kn is moved out.
+  - old: read, she hung and came round, "Tacked; braced up on the larboard tack", 872 m to windward in 900 s;
+  - new: the mean wind at the order is 19.4 kn, so her build is not read. Her main's yards held aback, she wears round by the stern, "Missed stays and wore round; braced up on the larboard tack, heading NE by E (55°)", 538 m to windward.
+  - The new is pinned in the new test (below). The other three cases (12 and 15 kn read, 25 kn with the reading taken away) are as they were. `_polacre_tack` now also keeps `ship.tack_warned` lines; no case of the hung pin says one.
+- **The guard renamed** (nudge 204): `test_the_reading_holds_for_the_polacre_probes_and_for_no_committed_ship_file` is now `..._and_for_the_committed_files_named`. Its old name was untrue on her branch, which names her two files there. Its body is the same; its entry in `EVERY_HULL_TESTS` (`tests/conftest.py`) is renamed with it.
+- `tests/test_schooner_mast.py::test_a_schooners_main_yards_are_hauled_by_main_topsail_haul[polacre]`, moved by the hash `0d34916e` and not declared there (found by the xebec's builder, on `claude/pkg-90-xebec` at `89744917`, §27; the lead's nudge 209). It builds the lead's probe under plain sail and reads what her tack says at "mainsail haul":
+  - the trunk: nothing (she has no after yards);
+  - `0d34916e`: "Rise main tack and sheet. Mainsail haul" in every wind (her main's yards, abaft her bare foremast, swung with her after yards as the tack was built). The test still said nothing and failed there. My pins on that hash ran the eighteen files that tack, wear, stay, box off, heave to or shift a lateen; this file, which reads the tack's haul words of the rigs of ruling 2, was not among them;
+  - new: the case reads her build at "ready about" (`_read_her_build`) with the wind her people feel made so. `[polacre]`, 16.9 kn, under a fresh breeze: "Rise main tack and sheet. Mainsail haul", the reading's words. `[polacre in a fresh breeze]`, a new case, 17 kn: nothing at the haul, the trunk's. The schooners' cases and trial A's are as they were; for them the reading changes nothing.
+- **Unmoved, checked:** `test_a_tack_fallen_back_that_comes_round_before_its_end_is_a_tack` (20 kn). The wind is made 20 kn two minutes before the order, from her settling's 15. The mean wind her people feel at the order is 16.0 kn, a moderate breeze, so her build is read as before, and the test passes as it was.
+
+### The new truths
+- `test_her_build_is_read_under_a_fresh_breeze_and_not_from_one`, 16.9, 17.0 and 25.0 kn (the wind made so): under 17 the split; from 17 the classing's lists and `held_aback_kn` kept. The figure is pinned at 17, where `describe_wind_strength` says "a fresh breeze".
+- `test_her_build_is_read_once_at_ready_about_and_kept_in_stays`: the probe with a mizen topsail in 15 kn, read at "ready about", the wind her people feel made 25 kn from the next second on. Her main's yards stay with her after yards, she is told nothing, and she tacks by the head ("Tacked; ").
+- `tests/test_lateen_whole.py::test_from_a_fresh_breeze_the_polacre_is_put_in_stays_as_a_ship_and_told_so`, the lead's probe:
+  - seed 39 in 20 kn: "The wind 19 knots, a fresh breeze: she will hardly stay in it, ..." after "Ready about"; she wears round by the stern, 538 m;
+  - seed 13 in 25 kn: "The wind 25 knots, a strong breeze: ..."; she hangs, comes round by the head and is "Tacked", 590 m, as with the reading taken away;
+  - neither says "put in stays as ordered".
+
+### Checked
+- `tests/test_tack_reading.py`, `tests/test_lateen_whole.py` and `tests/test_schooner_mast.py` on this tree, `--slow`: 751 passed, the moved and the new among them.
+- The fast tier, the slow tier and `every_hull` whole, and every pinned long day, are run on this commit and given in the engine's report (the lead's nudge 209).
