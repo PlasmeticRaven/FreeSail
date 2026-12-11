@@ -5759,3 +5759,111 @@ This replaces the guess in my 90fa607a section on `claude/pkg-90-anchor-words` (
 - **Every pinned long day,** the trunk (run on `1c769662`, whose `freesail/` and `data/` are `39be160c`'s) beside `0a0da405`, each run whole and compared line by line: all fifteen are the same, every line's tick, kind and words: gate 5b 751 lines, the schooner's 790, the merchant's passage 3,139, the fake captain's 3,151 (the four at the trunk's new pins), the naval cruise 2,268, gate 5b in thick weather 474, the intent scenario 2,108, gate 5a 683, the gate day 656 and as a system 292, and the five trials (the station stranger 818, the trade stranger 1,347, the station gale 1,749, the lee shore 1,591, the trade in thick weather 429). None moves, and no line is gained.
 - **Before the merge,** `f645affc` had its tiers whole too: the push check's six jobs passed (10,568 passed, 22 skipped, 1 xfailed on Ubuntu; 10,565, 25 and 1 on Windows; the 55 that failed on `16ed78cc` pass); `every_hull` 1,518 passed; the slow tier 710 passed and 9 xfailed, the suite's own; pace alone 12 passed and 4 failed, the build machine's floors as on the trunk (truth 51's starter, the day under systems, the gates' day with the region loaded, truth 7-159's convoy); every pinned long day the same as the trunk's at `b37b133a`. Merged, those are the merge's to show, above.
 - **Two readers,** as you asked, are yours to send. The gate is yours to run on it; her builder takes the trunk with this hash on it, as one merge commit.
+
+## Held, as you asked (nudge 227): the polacre's heave-to as it stands, measured from every point of sailing, as she weighs and under little sail; figures only, no code (2026-12-11, 21:43 UTC)
+- **What this is.** The figures nudge 227 asked for, on the heave-to at the gate (`55622aea`, its code `0a0da405`'s), and no code: this branch, `claude/pkg-90-heave-to-canvas`, is cut from `55622aea` and carries this report alone. The small hash of nudge 224 is held. Before the hold came I had begun a trial of it; it is measured below as a trial and kept out of the tree.
+- **How measured.** Both her files as her builder filed them at `e9ea7836` (`polacre.yaml`, the trader; `polacre-of-war.yaml`, the polacre of war), and the lead's probe; seed 7, a steady wind. "In" is truth 12's band read from the line "Hove to": under 1.6 kn at 300 s on and over the 600 s after, her head 45 to 65 degrees off over the 900 s from the line. Each cell: in or out, her most way after the first 300 s, and her head off the wind, least to most. By night, her watch on deck; the free roads by day too. The harness is in scratch; nothing of it is in the tree.
+- **From a free wind** (plain sail on the starboard tack, steered and trimmed for 40 minutes, then `heave to`). By day the same within 0.1 kn and 1 degree, but for the trader dead aft in 20 kn: in by night at 1.58 kn, out by day at 1.81.
+
+| From | Her file | 8 kn | 10 kn | 12 kn | 15 kn | 20 kn | 25 kn |
+|---|---|---|---|---|---|---|---|
+| wind abeam | trader | out 0.68 kn, 44-68° | out 0.85 kn, 47-68° | **in** 1.00 kn, 54-62° | **in** 1.22 kn, 56-63° | **in** 1.58 kn, 59-62° | out 2.02 kn, 61-62° |
+| wind abeam | war | out 0.68 kn, 46-68° | out 0.91 kn, 48-69° | **in** 1.02 kn, 55-62° | **in** 1.24 kn, 57-62° | out 1.66 kn, 61-62° | out 2.14 kn, 62-62° |
+| on the quarter | trader | out 1.16 kn, 45-80° | out 1.28 kn, 47-84° | out 1.14 kn, 55-66° | **in** 1.35 kn, 60-64° | out 1.79 kn, 62-62° | out 2.24 kn, 62-62° |
+| on the quarter | war | out 1.17 kn, 46-81° | out 1.28 kn, 48-84° | out 1.20 kn, 56-66° | **in** 1.44 kn, 61-63° | out 1.92 kn, 63-63° | out 2.40 kn, 63-63° |
+| dead aft | trader | out 1.16 kn, 48-80° | out 1.29 kn, 47-84° | out 1.05 kn, 54-66° | **in** 1.37 kn, 60-64° | **in** 1.58 kn, 62-63° | out 2.00 kn, 63-63° |
+| dead aft | war | out 1.17 kn, 50-81° | out 1.28 kn, 49-84° | out 1.20 kn, 57-66° | **in** 1.45 kn, 61-64° | out 1.94 kn, 63-63° | out 2.14 kn, 63-63° |
+
+- **As she weighs** (from her anchor in Groix road by night, `get under way`, `heave to` 30 s after she is aweigh). Her fore lateen furled, she is out in every wind on both files; the probe fails from 20 kn. With `set the fore lateen` given 5 s after the heave-to, the lateen goes up unreefed (her canvas's reef is given only for a sail set at the order), and she is in at 15 kn alone; from 15 kn the watch then says so, for instance "She forereaches at two knots, lying to under more sail than her lying-to canvas, her foresail not reefed. 'Heave to' takes the reefs in and lays her to again under it."
+
+| Road | Her file | 8 kn | 10 kn | 12 kn | 15 kn | 20 kn | 25 kn | 30 kn |
+|---|---|---|---|---|---|---|---|---|
+| as she weighs, nothing more | trader | out 1.15 kn, 72-80° | out 1.27 kn, 70-83° | out 0.65 kn, 66-74° | out 0.83 kn, 65-72° | out 1.17 kn, 65-71° | out 1.55 kn, 65-72° | out 1.86 kn, 65-65° |
+| as she weighs, nothing more | war | out 1.16 kn, 73-80° | out 1.28 kn, 70-84° | out 0.70 kn, 64-74° | out 0.90 kn, 64-72° | out 1.28 kn, 65-71° | out 1.65 kn, 65-65° | out 1.98 kn, 65-65° |
+| as she weighs, nothing more | probe | out 1.88 kn, 72-89° | out 1.83 kn, 90-90° | out 1.45 kn, 90-90° | out 1.43 kn, 90-90° | fails | fails | fails |
+| as she weighs, `set the fore lateen` 5 s on | trader | out 0.73 kn, 70-77° | out 0.90 kn, 69-77° | out 1.24 kn, 56-66° | **in** 1.54 kn, 59-65° | out 1.98 kn, 61-63° | out 2.49 kn, 62-62° | out 2.99 kn, 62-62° |
+| as she weighs, `set the fore lateen` 5 s on | war | out 0.86 kn, 70-76° | out 0.93 kn, 67-78° | out 1.31 kn, 58-66° | **in** 1.58 kn, 62-64° | out 2.12 kn, 63-63° | out 2.66 kn, 63-63° | out 3.19 kn, 63-63° |
+| as she weighs, `set the fore lateen` 5 s on | probe | out 0.58 kn, 78-83° | out 0.85 kn, 80-80° | out 1.11 kn, 70-74° | out 1.27 kn, 71-73° | out 1.56 kn, 72-72° | out 1.95 kn, 72-72° | out 2.34 kn, 72-72° |
+
+- **From close-hauled with a sail of hers not standing** (truth 7-722's road: plain sail braced sharp up for 40 minutes, then the change, 10 minutes, then `heave to`). "Fails" is the first piece of work that failed after the order, which the harness stops at: in the trader's 25 kn rows, her lateen or topsail furled and bare poles, it is the canvas's reef, given at the order for a sail still being furled and failing when the furl is done ("Could not reef the foresail: The foresail is furled; it must be set to be reefed."); elsewhere the heave-to's own failure ("No sail is set on the mainsail to lay aback.", or "she would not lie to … 'Wear ship' fills her on the other tack"). In 25 kn the trader's `furl all` was not done ten minutes on (her sails in the gear), so her two little-sail rows there are a heave-to given while furling, the sail's own order having been refused.
+
+| Before `heave to` | Her file | 8 kn | 12 kn | 15 kn | 25 kn |
+|---|---|---|---|---|---|
+| nothing (truth 7-722's road) | trader | **in** 1.14 kn, 49-62° | **in** 0.69 kn, 50-54° | **in** 0.79 kn, 51-54° | **in** 1.22 kn, 54-55° |
+| nothing (truth 7-722's road) | war | **in** 1.19 kn, 51-62° | **in** 0.70 kn, 50-55° | **in** 0.83 kn, 52-55° | **in** 1.14 kn, 54-55° |
+| nothing (truth 7-722's road) | probe | out 1.45 kn, 0-97° | **in** 1.42 kn, 48-59° | out 1.72 kn, 56-57° | out 2.83 kn, 57-57° |
+| fore lateen furled | trader | out 1.12 kn, 33-70° | **in** 0.75 kn, 50-54° | **in** 0.84 kn, 51-54° | fails |
+| fore lateen furled | war | out 1.17 kn, 32-72° | **in** 0.76 kn, 50-54° | **in** 0.86 kn, 52-54° | **in** 1.31 kn, 54-55° |
+| fore lateen furled | probe | out 1.26 kn, 0-129° | **in** 1.43 kn, 47-59° | out 1.68 kn, 55-56° | out 2.75 kn, 56-56° |
+| main topsail furled | trader | **in** 1.39 kn, 45-64° | **in** 0.68 kn, 48-54° | out 1.02 kn, 49-70° | fails |
+| main topsail furled | war | **in** 1.43 kn, 46-64° | out 1.18 kn, 48-68° | out 1.44 kn, 50-67° | out 2.11 kn, 52-65° |
+| main topsail furled | probe | **in** 1.54 kn, 51-63° | out 2.29 kn, 53-63° | out 2.86 kn, 54-64° | fails |
+| main staysail blown out | trader | **in** 1.13 kn, 49-62° | **in** 0.72 kn, 48-61° | **in** 0.91 kn, 48-62° | out 1.42 kn, 50-66° |
+| main staysail blown out | war | **in** 1.19 kn, 51-62° | **in** 0.75 kn, 49-61° | **in** 0.93 kn, 49-61° | out 1.52 kn, 51-66° |
+| main staysail blown out | probe | out 1.47 kn, 0-97° | out 1.32 kn, 57-68° | out 1.62 kn, 60-68° | out 2.71 kn, 65-66° |
+| furl all, set the main topsail | trader | out 1.43 kn, 61-82° | out 1.12 kn, 85-85° | refused | fails |
+| furl all, set the main topsail | war | out 1.45 kn, 61-84° | out 1.12 kn, 74-86° | fails | out 3.05 kn, 62-137° |
+| furl all, set the main topsail | probe | out 1.56 kn, 54-77° | out 1.34 kn, 63-79° | out 1.46 kn, 65-87° | fails |
+| furl all, set the jib | trader | refused | refused | refused | fails |
+| furl all, set the jib | war | refused | refused | refused | refused |
+| furl all, set the jib | probe | out 0.66 kn, 80-90° | out 1.00 kn, 77-88° | out 1.27 kn, 76-89° | out 1.50 kn, 77-133° |
+| furl all (bare poles) | trader | refused | refused | fails | fails |
+| furl all (bare poles) | war | refused | refused | refused | refused |
+| furl all (bare poles) | probe | refused | refused | refused | refused |
+
+- **What the figures say, as I read them; yours to rule:**
+  - **She holds from close-hauled, as built.** Under plain sail, braced sharp up, she is in at 8, 12, 15 and 25 kn on both files.
+  - **From a free wind she is out in 25 kn from every road, and in 20 kn on all but the trader from abeam and dead aft,** forereaching at 1.66 to 2.40 kn, 61 to 63 degrees off. The measured cause is her mizzen lateen, a whole lateen abaft the yards she lays to the mast. Its sheet stayed where the course she came from had it: none of the heave-to's rules works it, nor the watch's tending, and `after_gaff_sails_all` (the drivers' rule's reach) is empty for her. In 25 kn, 600 s after the line, on both files: from close-hauled its sheet is at 26 degrees, and she lies at 1.0 to 1.2 kn, 54 degrees off; from abeam, 41 to 42 degrees, 2.0 to 2.1 kn, 61.5 off; from the quarter or dead aft, 85 degrees, 2.0 to 2.4 kn, 62.5 to 63 off. Her fore lateen's sheet is at 42.5 degrees, and her jib's and staysail's at 15 to 19, in every case.
+  - **In 8 and 10 kn, from every road but close-hauled, she is out:** her way is small (0.68 to 1.29 kn), but her head goes out to 68 to 84 degrees off. In 12 kn from the quarter or dead aft she is out too, her head to 66 degrees.
+  - **The found case** (as she weighs, her fore lateen furled) is out in every wind on both files.
+  - **Found besides:**
+    - (a) A canvas reef given at the order for a sail still being furled fails when the furl is done (the trader's 25 kn rows above).
+    - (b) With her main topsail furled she is laid to with her mizzen topsail aback, and the polacre of war is out from 12 kn.
+    - (c) With her jib alone, or bare poles, she is refused "No sail is set on the mainsail to lay aback.", and the words name no order that serves. The lead's probe, bare, is refused "No head sail is set to haul to windward, nor a topsail to lay aback."
+    - (d) In 15 kn the trader's main topsail was still going up ten minutes after `set the main topsail` (given behind `furl all`), and `heave to` was refused with (c)'s words, where nudge 224 has the heave-to wait for it.
+    - (e) In 25 kn, `set the main topsail` and `set the jib`, given while `furl all` had the sail in the gear, were refused "The main topsail is already set." and "The jib is already set."
+  - **The lead's probe** is out from close-hauled at 8, 15 and 25 kn (in at 12). As she weighs, it fails from 20 kn: "Could not heave to: she would not lie to on the starboard tack, the wind on the starboard beam; … 'Wear ship' fills her on the other tack, and she stands on." It is no file of hers; I give it for the rule's reach.
+  - **The trader's case in 10.9 kn by night:** not measured again here; it is yours at the gate.
+- **The trial, begun before the hold, measured and set aside.** At the order, the heave-to set each sail of a list that was furled, in the gear or being taken in, and gave its canvas reef behind the setting; it waited for a sail of the list already going up, and gave its reef behind it too. Under 11 kn (her canvas's line) it set them unreefed. It also said a lost main staysail in one line as she was laid to, naming `shift` or `bend`, and passed over a sail being furled in its reefs. The list, three ways: (1) her main topsail and her fore lateen; (2) those and her mizzen lateen; (3) those and the rest of what `sails_to_lie_to_under` gives for her (her mizzen topsail and jib). From close-hauled under plain sail none of the three moves anything: nothing is started. Kept in my scratch, not in the tree.
+
+| Road | Her file | Set | 8 kn | 15 kn | 25 kn |
+|---|---|---|---|---|---|
+| as she weighs | trader | as it stands | out 1.15 kn, 72-80° | out 0.83 kn, 65-72° | out 1.55 kn, 65-72° |
+| as she weighs | trader | 1 | out 0.80 kn, 58-78° | **in** 1.35 kn, 58-64° | out 2.27 kn, 62-62° |
+| as she weighs | trader | 2 | **in** 0.84 kn, 53-65° | **in** 1.26 kn, 57-63° | **in** 1.45 kn, 56-57° |
+| as she weighs | trader | 3 | **in** 0.84 kn, 53-65° | **in** 1.26 kn, 57-63° | **in** 1.45 kn, 56-57° |
+| as she weighs | war | as it stands | out 1.16 kn, 73-80° | out 0.90 kn, 64-72° | out 1.65 kn, 65-65° |
+| as she weighs | war | 1 | out 0.86 kn, 63-76° | **in** 1.44 kn, 60-64° | out 2.42 kn, 63-63° |
+| as she weighs | war | 2 | out 0.88 kn, 59-70° | **in** 1.43 kn, 60-64° | out 1.92 kn, 58-61° |
+| as she weighs | war | 3 | out 0.88 kn, 59-70° | **in** 1.43 kn, 60-64° | out 1.92 kn, 58-61° |
+| main topsail alone | trader | as it stands | out 1.43 kn, 61-82° | refused | fails |
+| main topsail alone | trader | 1 | out 0.98 kn, 0-115° | fails | out 3.94 kn, 23-133° |
+| main topsail alone | trader | 2 | out 1.20 kn, 4-110° | fails | out 2.02 kn, 24-81° |
+| main topsail alone | trader | 3 | out 1.05 kn, 50-72° | fails | **in** 1.47 kn, 56-57° |
+| main topsail alone | war | as it stands | out 1.45 kn, 61-84° | fails | out 3.05 kn, 62-137° |
+| main topsail alone | war | 1 | out 1.14 kn, 0-102° | out 2.43 kn, 22-123° | out 4.10 kn, 25-130° |
+| main topsail alone | war | 2 | out 1.25 kn, 4-75° | out 1.18 kn, 29-70° | out 2.93 kn, 33-90° |
+| main topsail alone | war | 3 | out 0.96 kn, 48-69° | **in** 1.36 kn, 58-63° | out 1.98 kn, 60-60° |
+| jib alone | trader | as it stands | refused | refused | fails |
+| jib alone | trader | 1 | out 0.42 kn, 72-78° | out 1.75 kn, 58-68° | out 3.94 kn, 23-133° |
+| jib alone | trader | 2 | out 0.77 kn, 59-76° | out 1.62 kn, 64-64° | out 2.02 kn, 24-81° |
+| jib alone | trader | 3 | out 0.91 kn, 63-67° | **in** 1.31 kn, 57-63° | **in** 1.47 kn, 56-57° |
+| jib alone | war | as it stands | refused | refused | refused |
+| jib alone | war | 1 | out 0.44 kn, 73-77° | out 1.86 kn, 62-68° | out 3.10 kn, 66-66° |
+| jib alone | war | 2 | out 0.48 kn, 70-76° | out 1.74 kn, 63-66° | out 2.69 kn, 64-64° |
+| jib alone | war | 3 | out 0.86 kn, 65-66° | **in** 1.39 kn, 58-63° | out 2.09 kn, 61-61° |
+| bare poles | trader | as it stands | refused | fails | fails |
+| bare poles | trader | 1 | out 1.27 kn, 60-78° | out 2.22 kn, 21-125° | fails |
+| bare poles | trader | 2 | out 1.25 kn, 57-73° | out 1.27 kn, 23-70° | fails |
+| bare poles | trader | 3 | out 1.04 kn, 51-68° | **in** 0.91 kn, 53-57° | fails |
+| bare poles | war | as it stands | refused | refused | refused |
+| bare poles | war | 1 | out 1.30 kn, 40-78° | fails | out 4.10 kn, 25-130° |
+| bare poles | war | 2 | out 1.27 kn, 41-76° | out 1.44 kn, 36-79° | out 1.52 kn, 42-73° |
+| bare poles | war | 3 | out 1.10 kn, 64-76° | **in** 1.48 kn, 57-65° | out 2.23 kn, 62-62° |
+
+  - As she weighs, list 2 brings the trader in at 8, 15 and 25 kn, and the polacre of war in at 15 (out at 8, 59 to 70 degrees, and at 25, 1.92 kn); list 3 is list 2 there, as her mizzen topsail and jib are set as she weighs.
+  - From little or no sail, list 3 is in at 15 kn in five of the six rows (the trader from her main topsail alone fails: "she would not lie to"), and in 25 kn on the trader from her main topsail or her jib alone. 8 kn is out on every list and road. The trader bare in 25 kn fails on every list with (a): her sails were still being furled at the order, and no list reaches a sail being furled.
+  - None of the three works her mizzen lateen's sheet, so none reaches the free winds' 20 and 25 kn.
+- **What I did not do.** No code committed or pushed; no tier run, since there is no code to name. The push check this commit starts tests `55622aea`'s code again, so I cancel it, as nudge 211 asks of a moot run.
+- **The two words of the message after nudge 227** (the tartanes' keep-their-side guard's name and `trim.keeps_its_side`'s docstring) go into the heave-to's next commit, as asked; nothing touches the tack reading or the xebec's words.
+- **Order of work.** The tack reading's slow tier (since 20:47) and the xebec's words' long days (since 21:19) run before anything of this; this was measured beside them at the lowest priority, paused while any pace test ran.
