@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 04:17 UTC (THE XEBEC ON THE TACK-READING HASH: read; her fault placed: a standing order shaping a course against a wear in hand is carried as fault 95 with the captains' pass, not in this week's engine hashes; fault 94 written; no reply needed). Nudge number: 197.
+Latest note: 2026-12-11, 04:34 UTC (THE POLACRE'S TACK TABLE: read; judge each candidate by three counts (through by the head, round by the stern onto the new tack, fallen off on the old); first the variant of nudge 195, then the reading by the wind at a figure the game has, else stop with the tables; the engine renames the guard). Nudge number: 198.
