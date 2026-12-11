@@ -112,11 +112,17 @@ def _hove_to(world) -> int:
 
 def test_the_rule_reaches_the_polacre_alone():
     """No committed ship has a whole lateen forward of the yards she lays to the mast
-    (`scripts.lateens_forward_of`), so that every committed ship heaves to as before; the polacre
-    probe's fore lateen is reached."""
+    (`scripts.lateens_forward_of`) but the polacre's two files, her fore lateen before her square
+    pole main, so that every other committed ship heaves to as before; the polacre probe's fore
+    lateen is reached."""
+    reached = {}
     for path in sorted((ROOT / "data" / "ships").glob("*.yaml")):
         ship = load_ship(str(path))
-        assert scripts.lateens_forward_of(ship, scripts.yards_to_back(ship)) == [], path.name
+        lateens = scripts.lateens_forward_of(ship, scripts.yards_to_back(ship))
+        if lateens:
+            reached[path.name] = [sl.id for sl in lateens]
+    # old: none, before her two files
+    assert reached == {"polacre-of-war.yaml": ["fore.lateen"], "polacre.yaml": ["fore.lateen"]}
     probe = load_ship(str(ROOT / "data" / "ships" / "brig.yaml"))
     assert scripts.lateens_forward_of(probe, scripts.yards_to_back(probe)) == []
 

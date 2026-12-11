@@ -45032,6 +45032,20 @@ The old column is her first commit's, before her lying-to canvas and before "Hov
 
 **No other pin moves.** `tests/conftest.py`: her new test is among her slow rows (2.5 to 6.6 s a row on four workers).
 
+### Three guards the merged hashes brought, that name committed files
+
+The heave-to hash and the anchor words (in the trunk it brings) added guards that read every committed ship file, written on trees without hers. Each reads her two files as its rule means it to; only its list of files predates them (the plan's §10.4, "each hull"). Found by the slow tier on her branch (c4e7dd0).
+
+| guard | old | new | why |
+|---|---|---|---|
+| `tests/test_anchor_words.py::test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file`, the committed files | 22 | 24 | hers are the twenty-third and twenty-fourth; neither is an all-lateen hull (`scripts.all_lateen`), her lateens standing beside her square pole main |
+| `tests/test_anchor_words.py::test_the_committed_sails_that_keep_their_side_are_the_two_tartanes_lateens`, the sails that keep their side (`trim.keeps_its_side`) | the two tartanes' mainsail, mizen and bouffette | the same, and her fore lateen and mizen in both her files | her two are whole lateens |
+| `tests/test_lying_to_canvas.py::test_the_rule_reaches_the_polacre_alone`, the committed files with a whole lateen forward of the yards she lays to the mast (`scripts.lateens_forward_of`) | none | her two files, the fore lateen of each | her fore lateen stands before her square pole main, the rule's own case |
+
+The second guard's name, and `trim.keeps_its_side`'s docstring it quotes ("no other committed sail is"), still say the tartanes alone. The test file and the docstring are the engine's; a rename is asked in her report.
+
+`tests/test_schooner_mast.py::test_a_schooners_main_yards_are_hauled_by_main_topsail_haul[polacre]` fails on her branch too. It reads the lead's polacre probe, not her files, and fails on the tack-reading hash 0d34916e on its own tree. The tack reading's next commit (03250445, not yet named) moves its row by the wind: "Rise main tack and sheet. Mainsail haul" in 16.9 kn, nothing in 17. It is the engine's, and comes with that hash.
+
 ## The tack-reading hash: the polacre's tack read by her build, fault 85, the wear's limit, the eased mizen, and a manoeuvre given up with her lateens in hand (the lead's nudges 177, 178, 181, 182 and 186), 2026-12-11
 
 Branch `claude/pkg-90-tack-reading`, from the trunk at `f7de1d8d` (nudge 178; docs only after `1e0f0ecf`, nudge 177's base). Measured on that trunk ("old") and on the hash ("new"), seed 7, the wind from the north, steady, each ship settled by the wind under plain sail from 5 knots for 900 s, her sails trimmed every two minutes after five.

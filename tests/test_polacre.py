@@ -740,14 +740,15 @@ def test_truth_7_722_hove_to_her_main_topsail_to_the_mast_she_lies_within_truth_
     topsail and her fore lateen close reefed, and `heave to` then lays her to under it, her main
     staysail set, so that the band is read from the order as truth 12 reads it (nudge 202).
 
-    Measured (seed 7), her canvas's reefs in after the order, then her speed at +300 s from
-    `heave to` and the most and her head off the wind over the ten minutes after: the trader
-    0.85 kn, at most 1.12, 56.8 to 62.5 degrees in 8 kn; reefed in 620 s, 0.99, 0.99, 53.2 to
-    54.4 in 15; reefed in 768 s, 1.30, 1.30, 53.3 to 54.6 in 25; the polacre of war 0.97, 1.20,
-    57.3 to 61.8 in 8; reefed in 466 s, 0.97, 0.97, 54.1 to 54.7 in 15; reefed in 587 s, 1.32,
-    1.32, 53.4 to 54.8 in 25. Old (before her lying-to canvas, unreefed in every wind): the
-    trader 0.43 kn at 54.5 to 62.0 degrees in 8, 0.87 at 58.7 to 60.4 in 15 and 1.18 at 58.1 to
-    59.3 in 25; the polacre of war 0.88 at 58.9 to 60.4 in 15 and 1.26 at 58.8 to 59.7 in 25."""
+    Measured (seed 7, her settle from the scenario's 04:00, as her own row below), her canvas's
+    reefs in after the order, then her speed at +300 s from `heave to` and the most and her head off
+    the wind over the ten minutes after: the trader 0.85 kn, at most 1.12, 56.8 to 62.5 degrees in
+    8 kn; reefed in 620 s, 0.99, 0.99, 53.2 to 54.4 in 15; reefed in 768 s, 1.30, 1.30, 53.3 to 54.6
+    in 25; the polacre of war 0.97, 1.20, 57.3 to 61.8 in 8; reefed in 466 s, 0.97, 0.97, 54.1 to
+    54.7 in 15; reefed in 587 s, 1.32, 1.32, 53.4 to 54.8 in 25. Old (before her lying-to canvas,
+    unreefed in every wind): the trader 0.43 kn at 54.5 to 62.0 degrees in 8, 0.87 at 58.7 to 60.4
+    in 15 and 1.18 at 58.1 to 59.3 in 25; the polacre of war 0.88 at 58.9 to 60.4 in 15 and 1.26 at
+    58.8 to 59.7 in 25."""
     from tests.test_known_truths import events, knots, off_wind, run
 
     w = _settled(path, wind_kn)
@@ -775,7 +776,14 @@ def test_truth_7_722_hove_to_her_main_topsail_to_the_mast_she_lies_within_truth_
 # Truth 7-722 (P3), her own: `heave to` alone from plain sail, all hands called, in every wind; the
 # seconds from the order to "Hove to", pinned a sixth either way about the measure (the tartane's
 # rule, JUDGEMENT). Under `LYING_TO_CANVAS_KN` she is laid to unreefed; from it the order takes her
-# canvas in first and lays her to under it (the lead's nudges 188 and 202)
+# canvas in first and lays her to under it (the lead's nudges 188 and 202).
+# The hour: every row starts at 04:00, the scenario's own hour (`Scenario.start_time`), because her
+# settle is `make`'s, as every truth's in tests/test_known_truths.py and her other handling truths'
+# here; `heave to` is given at 04:40, after the settle's 2,400 s. The engine's measure starts at
+# 10:00 (docs/dev/TuningNotes.md, "Package 90, her heave-to said by her way in every wind"). The
+# hour alone moves the 8-kn rows: from 10:00 her settle gives the engine's 147 s and 150 s, where
+# from 04:00 it gives 141 s and 151 s. The pins are her own measure from 04:00, so the sixth
+# carries none of that difference.
 HEAVE_TO_ALONE_S = {
     (HER, 8.0): 141,
     (HER, 9.5): 196,
