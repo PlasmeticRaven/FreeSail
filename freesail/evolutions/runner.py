@@ -1307,6 +1307,15 @@ class Runner:
 
     # -- beginning ---------------------------------------------------------------
 
+    @staticmethod
+    def _yields(other: Instance, inst: Instance) -> bool:
+        """Work waiting that stands out of the way of `inst`, which it waits for (its script's
+        `yields_to`: a heave-to waiting for an all-lateen hull's lateens to be set, the lead's
+        nudge 185, item 2). Before, a setting given after it waited behind it, and it would not
+        begin till they were set."""
+        fn = getattr(other.script, "yields_to", None)
+        return other.waiting and callable(fn) and bool(fn(inst))
+
     def _begin(self, ship: Ship, inst: Instance) -> bool:
         """Begin an instance whose parts are free. With a crew, it must get its hands
         first; without enough it waits for them and this returns False."""
@@ -1638,6 +1647,7 @@ class Runner:
             busy = any(
                 other is not inst
                 and not (other.paused and other.evo.id in SPAR_WORK_BELAYED)
+                and not self._yields(other, inst)
                 and self._in_the_way(ship, inst, other)
                 and (
                     (other.order < inst.order and not self._settees_only(ship, inst, other))

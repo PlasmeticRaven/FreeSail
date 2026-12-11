@@ -4899,6 +4899,7 @@ class HeaveToScript(Script):
     way_was = 0.0
     slowing = 1.0
     coming: dict | None = None  # her coming to the beam first (`_come_to`), while it lasts
+    lateens_awaited_said = False  # its wait for her lateens said (`waits_yet`), set once said
 
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
         super().__init__(ship, params, timing)
@@ -4909,12 +4910,55 @@ class HeaveToScript(Script):
         self.full: list[Spar] = []  # the yards that stay full, braced up for the tack
         self.info: dict[str, Any] = {}
         self.quiet_s = 0.0
+        # given behind her lateens' setting, the runner's line at the order says it waits for
+        # it ("will follow 'set the mainsail'"), and `waits_yet` says no second
+        self.lateens_awaited_said = bool(self._awaited())
         self.off = 0.0
         self.way_was = units.ms_to_knots(abs(ship.dyn.u))
         self.slowing = 1.0  # knots a second her way is falling by, smoothed
 
     def holds(self) -> set[str]:
         return {self.ship.name} | {y.id for y in working_yards(self.ship)} | self._awaited()
+
+    def _lateens_awaited(self) -> set[str]:
+        """An all-lateen hull's whole lateens whose setting is in hand or waiting, set or not
+        set the others; empty for any other hull. She lies to under them both: with her main
+        lateen alone she failed in 25 kn (fault 79's measure)."""
+        ship = self.ship
+        if not all_lateen(ship):
+            return set()
+        lateens = {sl.id for sl in ship.sails.values() if is_whole_lateen(sl)}
+        return lateens & set(_sets_in_hand(ship))
+
+    def waits_yet(self) -> bool:
+        """Kept waiting, on an all-lateen hull, while the setting of her lateens is in hand or
+        waits, whether it was given before the heave-to or after it (the
+        runner reads `_awaited` as the order is given, and work waits behind work given before
+        it); said once. She lies to under them (fault 79). The lead's nudge 185, item 2: given
+        while she weighed, with `set the mainsail and the mizen` after it, the heave-to began as
+        she came under way, its check read with her lateens' setting waiting and taken for it,
+        and they waited behind it for hands; she fell off past the beam and it failed 180 s on.
+        With none going up when it would begin, its check refuses it in fault 79's words."""
+        awaited = self._lateens_awaited()
+        if not awaited:
+            return False
+        if not self.lateens_awaited_said:
+            self.lateens_awaited_said = True
+            names = sails_listed(self.ship, [self.ship.sails[i] for i in sorted(awaited)])
+            self.ship.note(
+                "routine",
+                "evolution.waiting",
+                f"'Heave to' waits for {names} to be set: she lies to under her lateens.",
+                self.ship.name,
+            )
+        return True
+
+    def yields_to(self, other: Any) -> bool:
+        """Whether, waiting for her lateens (`waits_yet`), it stands out of the way of their
+        setting given after it, which waited behind it for its hold on them (`_awaited`)."""
+        return getattr(other.evo, "verb", "") == "set" and (
+            other.subject_id in self._lateens_awaited()
+        )
 
     def _awaited(self) -> set[str]:
         """The sails she lies to under that are still going up (`sails_to_lie_to_under`, their
@@ -8163,7 +8207,8 @@ def watch_filled_away(ship: Ship, runner: Any, dt: float = 1.0) -> None:
             ship.note("notable", "ship.way", said)
         return
     if u_kn <= -WAY_ON_KN and not watch.get("lost"):
-        if whole_lateens(ship) and not watch.get("cast"):
+        watched = whole_lateens(ship) and not watch.get("cast")
+        if watched:
             watch["lost"] = True  # said once, and a whole lateen hull watched still for a luff
         else:
             ship.extra.pop(FILLED_WATCH, None)
@@ -8175,7 +8220,7 @@ def watch_filled_away(ship: Ship, runner: Any, dt: float = 1.0) -> None:
             # wind 88° on the starboard bow." on the starboard, filled for the larboard)
             said = f"Her way lost, {lateen_astray_words(ship, astray)}."
         else:
-            said = _no_way_words(ship, u_kn, "Filled away, she has lost her way")
+            said = _no_way_words(ship, u_kn, "Filled away, she has lost her way", watched)
         ship.note("notable", "ship.way", said)
     elif watch["t"] >= FILLED_WATCH_S:
         ship.extra.pop(FILLED_WATCH, None)
@@ -8503,29 +8548,47 @@ def tend_lateen_cast(ship: Ship, runner: Any, dt: float = 1.0) -> None:
 
 # The order that gives way to a ship filled away with none (`_no_way_words`; fault 80, the trunk's
 # note at b37b133a: "Braced full ten minutes, she has gathered no headway and lies without way"
-# named no order, and `fill away` again was refused, "She is not hove to."). Measured from each
-# such line (`docs/dev/TuningNotes.md`, fault 80), 600 s on: with her plain sail not all set (the
-# 64 and the 74 in 15 kn after `lie a-try` and `fill away`, 35 to 39 degrees off with sternway
-# under their topsails; the corvette in 8 kn, 51 degrees off without way), `set plain sail` had
-# each full and by on her tack, 67 to 68 degrees off at 2.8 to 5.2 kn, where `box her off`, `trim
-# sails` and `wear ship` left each without way or were refused. An all-lateen hull with her plain
-# sail all set (the tartane on her road in 35 kn, 46 degrees off with sternway after `heave to`
-# and `fill away`; the guarda-costa in 15 kn by day and by night after the same, 38 degrees off
-# with sternway): `trim sails` had each full and by at 4.5 to 8.1 kn, as `wear ship` did on the
-# other tack, where `box her off` left the guarda-costa 38 degrees off with sternway (and the
-# two tartanes in four more states just filled away without headway: `trim sails` served all
-# four, at 3.8 to 7.0 kn, and `box her off` one in four not).
+# named no order, and `fill away` again was refused, "She is not hove to."). The lead's nudges 185
+# and 186: the order named must serve when it is given, tried in the state the line is said in,
+# and where none is known to serve the line names none (`docs/dev/TuningNotes.md`, fault 80, and
+# `tests/test_anchor_words.py`, which tries it in 8, 15, 25 and 35 kn):
+# - a hull with a whole lateen whose watch is still watching her for a luff, or is casting her
+#   head (`_cast_if_she_luffs`), is told so and no order: the trader tartane on her road in 25 kn
+#   by night, told `trim sails` (as an all-lateen hull was), had her cast left off by it and lay 28
+#   to 44 degrees off with sternway 600 and 1,500 s on, where left alone her cast filled her, full
+#   and by at 4.5 to 8.1 knots in each of the six states her line was said in;
+# - an all-lateen hull whose watch is done (ten minutes braced full and no headway): `trim sails`,
+#   which had the tartane and the guarda-costa full and by in each of the five states so measured;
+# - a ship short of plain sail in less than a strong breeze (`NO_WAY_PLAIN_SAIL_KN`): `set plain
+#   sail`, which had the 64, the 74 and the corvette full and by in 8 and 15 kn at 2.3 to 5.6
+#   knots, where `trim sails`, `wear ship` and `box her off` left each without way. In a strong
+#   breeze and more no order is named: plain sail is more than a ship carries by the wind there,
+#   whatever way it gave in the harness, and no order served each ship: after it the 74 in 25 kn
+#   lay 26 to 30 degrees off with sternway (the lead's reader), and the frigate on the station
+#   gale day (seed 4, 42 kn) made two and a half knots of sternway; `trim sails`, `wear ship` and
+#   `box her off` each left one or more of them without way;
+# - any other ship, none (no committed hull lay so in the harness with her plain sail all set).
 NO_WAY_SET_PLAIN_SAIL = "'Set plain sail' gives her way"
 NO_WAY_TRIM = "'Trim sails' fills her and gives her way"
+NO_WAY_CAST_COMING = "if she comes up to the wind, her watch casts her head"
+NO_WAY_CASTING = "her watch is casting her head"
+# Beaufort's strong breeze, as `navigation.LATEEN_TACK_KN`: a ship by the wind has her topgallants
+# in, and plain sail is more than she carries (JUDGEMENT on the figure; the mean true wind).
+NO_WAY_PLAIN_SAIL_KN = 22.0
 
 
-def no_way_out(ship: Ship) -> str:
-    """The order that gives way to a ship filled away and lying without it (by the measure under
-    `NO_WAY_SET_PLAIN_SAIL`): her plain sail not all set, `set plain sail`; all set, `trim sails`
-    on an all-lateen hull (`all_lateen`), `box her off` on another with head yards to brace abox
-    (`LATEEN_BOX_OFF`), and `wear ship` on one with none. No committed hull reaches the last two
-    so: today's ships were each short of plain sail where she lay without way, a boat is refused a
-    heave-to, and the lugger gathers headway in each of the harness's cases."""
+def no_way_out(ship: Ship, cast_coming: bool = False) -> str | None:
+    """What gives way to a ship filled away and lying without it (by the measure under
+    `NO_WAY_SET_PLAIN_SAIL`), or None where no order is known to: her watch's cast, in hand or
+    to come where her watch still watches her for a luff (`cast_coming`), said and no order named;
+    an all-lateen hull's `trim sails` (`all_lateen`); `set plain sail` where her plain sail is not
+    all set and the mean true wind is under `NO_WAY_PLAIN_SAIL_KN`."""
+    from freesail.orders.navigation import mean_true_wind_kn  # no cycle at load
+
+    if LATEEN_CAST in ship.extra:
+        return NO_WAY_CASTING
+    if cast_coming:
+        return NO_WAY_CAST_COMING
     unset = [
         sl
         for sid in ship.groups.get("plain sail", ())
@@ -8536,18 +8599,18 @@ def no_way_out(ship: Ship) -> str:
         and sl.state not in STANDING_STATES
     ]
     if unset:
-        return NO_WAY_SET_PLAIN_SAIL
+        kn = mean_true_wind_kn(ship)
+        return NO_WAY_SET_PLAIN_SAIL if kn is not None and kn < NO_WAY_PLAIN_SAIL_KN else None
     if all_lateen(ship):
         return NO_WAY_TRIM
-    if head_and_after_yards(ship)[0]:
-        return LATEEN_BOX_OFF
-    return HEAVE_TO_WAY_OUT
+    return None
 
 
-def _no_way_words(ship: Ship, u_kn: float, what: str) -> str:
+def _no_way_words(ship: Ship, u_kn: float, what: str, cast_coming: bool = False) -> str:
     """'Filled away, she has lost her way and makes a knot of sternway, the wind 39° on the
-    larboard bow. 'Set plain sail' gives her way.' The order named is the one that gives her way
-    (`no_way_out`; fault 80: before, none was named)."""
+    larboard bow. 'Set plain sail' gives her way.' The order named is the one known to give her
+    way, and none where none is (`no_way_out`; fault 80: before, none was named); her watch's cast
+    is said in its place."""
     from freesail.crew.model import number_words  # local import: the words' one home
 
     rel = units.wrap_pi(estimated_wind_from(ship) - ship.dyn.heading)
@@ -8564,7 +8627,11 @@ def _no_way_words(ship: Ship, u_kn: float, what: str) -> str:
         doing = f"makes {way}"
     else:
         doing = "lies without way"
-    return f"{what} and {doing}, the wind {deg}° on the {side} bow. {no_way_out(ship)}."
+    said = f"{what} and {doing}, the wind {deg}° on the {side} bow"
+    out = no_way_out(ship, cast_coming)
+    if out in (NO_WAY_CAST_COMING, NO_WAY_CASTING):
+        return f"{said}; {out}."
+    return f"{said}. {out}." if out else f"{said}."
 
 
 def keep_full_and_by(ship: Ship, runner: Any, dt: float = 1.0) -> None:

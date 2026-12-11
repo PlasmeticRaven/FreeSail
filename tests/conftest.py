@@ -827,6 +827,15 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_then_lies_to",
         "test_anchor_words.py::test_fault_79_heave_to_given_with_her_lateens_going_up_waits_for"
         "_them",
+        # and its successor (the lead's nudges 185 and 186): fault 80 tried in 8 to 35 kn, on her
+        # road and in today's harness, and a heave-to given as she weighs (7.9 to 22.3 s each on
+        # three loaded cores), 2026-12-11
+        "test_anchor_words.py::test_fault_79_a_heave_to_given_as_she_weighs_waits_for_her_lateens"
+        "_or_is_refused",
+        "test_anchor_words.py::test_fault_80_on_her_road_the_line_says_her_watch_casts_her_and_left"
+        "_alone_she_fills",
+        "test_anchor_words.py::test_fault_80_on_todays_ships_the_order_named_serves_and_in_a_strong"
+        "_breeze_none_is",
         "test_anchor_words.py::test_fault_80_on_her_road_braced_full_with_no_way_she_is_told_to"
         "_trim_sails",
         "test_anchor_words.py::test_fault_80_on_todays_64_after_lying_a_try_she_is_told_to_set"
@@ -853,8 +862,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
 EVERY_HULL_TESTS: frozenset[str] = frozenset(
     {
         "test_anchor_words.py::test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file",
-        "test_anchor_words.py::test_fault_80_the_no_way_order_is_read_from_her_plain_sail_and_her"
-        "_yards",
+        "test_anchor_words.py::test_fault_80_the_no_way_order_is_read_from_her_rig_her_plain_sail"
+        "_and_the_wind",
         "test_anchor_words.py::test_the_committed_sails_that_keep_their_side_are_the_two_tartanes"
         "_lateens",
         "test_bellerophon.py::test_her_and_the_64s_lee_helm_lying_a_try_is_their_files_alone",

@@ -4383,7 +4383,11 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 12
 # package 115 D4 (c): the master works the noon on deck, no reports or calls sent below to him (3103
 # before)
 # package 127: 36 turn-waits, 2 fill-away (3096 before), the states unmoved
-GATE_5C_MERCHANT_LINES = 3134  # 98 step 5 (3107 at 65 step 3, 3100 at 58b, 3099 at 68)
+# package 90, faults 79 to 81 (edfa2b41; declared at the commit after e23515e4): fault 81's
+# belay of the lead waiting behind her coming to anchor and her weighing, said in five lines
+# ("Belayed heaving the lead: she is coming to her anchor." and its kind at 100528, 101524,
+# 109828, 115810 and 116837): the 3,134 lines, every tick and every kind the same
+GATE_5C_MERCHANT_LINES = 3139  # 90 faults 79-81 (3134 at 98 step 5, 3107 at 65 step 3)
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4408,7 +4412,9 @@ GATE_5C_MERCHANT_DIGEST = (
     # and "...; the braces wait their turn, behind work the hands are still at" in one, where
     # it said "Braced two yards to the wind, ..."): seventeen lines' words, all of the trim's,
     # the 3,134 lines, every tick and every kind the same: was e8f0311b30fa8cb2
-    "a0147facde00afaa"
+    # package 90, faults 79 to 81: fault 81's five belay lines (GATE_5C_MERCHANT_LINES's),
+    # the 3,134 lines' words, every tick and every kind the same: was a0147facde00afaa
+    "fdae7756e8885464"
 )
 
 
@@ -5098,7 +5104,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # package 127, words alone, the states unmoved: was 50529f09d4de955e
     # package 133, words alone: the merchant passage's seventeen lines of the trim's, as
     # GATE_5C_MERCHANT_DIGEST's: was bdb0c738930bd644
-    "14f972e3302ae0a7"
+    # package 90, faults 79 to 81: the merchant passage's five belay lines, as
+    # GATE_5C_MERCHANT_DIGEST's: was 14f972e3302ae0a7
+    "f6b4bac4104526ad"
 )
 
 
