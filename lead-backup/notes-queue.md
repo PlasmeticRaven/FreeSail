@@ -971,3 +971,7 @@ Runs at 16:28: 235 / 1969 / 1970 all still queued; 8 queued in the repository.
 Runs 235 / 1969 / 1970 ALL STILL QUEUED (7 queued in repo; the two in progress started 15:41-15:43 are the ships' heave-to 0a0da405 and tack-reading aad5a402 checks).
 Branch heads: pkg-138 cad4a1b2 (merged trunk, re-running both tiers), pkg-136 e2946851, charts c81e8e0c (moved from d1ba7a9d; not named), pkg-134 80f7b41d (unpushed work; waiting on pin tests and its merchant measure), pkg-144 f4551890 (slow shards 6 of 8 passed, shard 7 running), pkg-128-step3 2942eb27, pkg-135-keys a9747414.
 No hash named. Nothing at the gate. Next nudge 224; next free fault 104.
+
+== 2026-12-11 17:53 UTC (check-in) ==
+Runs 235 / 1969 / 1970 IN PROGRESS. 235: lint + browser plans green, six slow shards running. 1969 (trunk cb4737fa): five of six green, Ubuntu shard 1 running. 1970: three green, three running.
+Branch heads: pkg-136 dea88c7b (moved), pkg-144 3bc4b6ee (moved), charts c81e8e0c, pkg-138 cad4a1b2 (its push check running), pkg-134 80f7b41d, pkg-128-step3 2942eb27. No hash named.
