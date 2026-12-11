@@ -204,7 +204,12 @@ standing order "the lead in pilot water": every 5 minutes, if the distance to 48
 # while the anchor was made ready some five minutes, and took the ground north of the
 # road. No haul-off: this book steers by marks passed, and a ship hauled off four points
 # passes none, so nothing shapes her course again (measured, twelve seeds).
-standing order "let go at his warning": at the pilot's warning, if the distance to the road of Bertheaume is under 3 miles and the heading is west of NE then come to an anchor
+# Used once, standing in: with way on her (over two knots), not as she casts off from
+# the road on the flood, when he names the Buzec on her quarter as she pays off (she came
+# to an anchor again there at 0.8 knots and lay to the end; every warning standing in
+# came at 2.9 knots and more, twelve seeds on both trees). A standing order cannot belay
+# another; her way is how the book says "standing in".
+standing order "let go at his warning": at the pilot's warning, if the distance to the road of Bertheaume is under 3 miles and the heading is west of NE and the speed is over 2 knots then come to an anchor
 
 # The Bay of Brest: anchor where you please in eight, ten or sixteen fathoms on mud
 # (Faden): at the first cast under twelve fathoms within the Bay (the flats inside Portzic
