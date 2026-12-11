@@ -97,6 +97,8 @@ TRIAL_STATION_STRANGER_WITHIN_HAIL_TICKS: list[int] = []  # [10423] at 45c; neve
 # private signal wrong" at 9,960 for "makes no answer" at 10,140, an enemy on both. One line more:
 # the line of the reply due on the frigate's deck at 10,200 (line 6); her own reply runs 10,200
 # to 10,273 on both (docs/dev/TuningNotes.md, package 136)
+# package 136, pass 2: 819 still, the one line more now the lookout's "The brig right ahead
+# stands towards us." at 9,720 (item 3), the reply-due line at 10,200 gone (item 5)
 TRIAL_STATION_STRANGER_LINES = 819  # 818 at package 133 (796 at 84 step 6; 787 at 71; 756 at 56)
 # package 75, SW-4: the brig-sloop made out "ten ports a side" (RMG ZAZ4491, read), where the
 # words had sixteen; every tick and line the same, proved by bisection (the word put back gives
