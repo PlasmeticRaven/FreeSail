@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 23:04 UTC (THE XEBEC'S BOOMKIN: her level-root row is 2.09 m at the beak's tip, a named stand-in with its reason; her bow is not redrawn in the old view; fault 86 carried for package 135's ships; her report says what head_m means in her file). Nudge number: 179.
+Latest note: 2026-12-11, 03:42 UTC (ONE MORE THING THE PILOT HAD, from the owner, for the plan: the view fills the whole of the space it is given, sea and sky to its edges; name the step that brings it; no reply needed). Nudge number: 194.
