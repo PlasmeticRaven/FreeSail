@@ -26,8 +26,12 @@ wind:
 
 intent: keep the station off the Lizard within 15 miles
 
+# her papers make her a King's ship (as the harbour writes one made so), and so she carries
+# the month's private table, issued under seal to the King's ships (world/signals.py
+# table_of); without them a seat's "answer the private signal" is refused
 papers:
   epitome: norie
+  service: kings
 
 ports: [falmouth, plymouth, brest]
 

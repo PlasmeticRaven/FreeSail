@@ -171,8 +171,9 @@ def test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_th
         assert row["finished"] and row["elapsed"].endswith(" m") and row["groundings"] == []
         RG.write_run(runs, row, world, saves_dir=saves)
         rows.append(row)
-        save = Path(row["save"]) if Path(row["save"]).is_absolute() else ROOT / row["save"]
-        data = replay.load_file(save)
+        # a save outside the repository is written as its file's name (package 144, B1)
+        assert row["save"] == Path(row["save"]).name
+        data = replay.load_file(saves / row["save"])
         assert replay.replay(data, ship_factory).log.digest()[:16] == row["digest"], agent
     table = (runs / "table.md").read_text()
     assert "## A short course off Ushant" in table

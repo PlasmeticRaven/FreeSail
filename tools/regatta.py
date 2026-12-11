@@ -64,8 +64,18 @@ the end); its play log (`<label>.log.gz`, every line as the log has it); its sta
 journals and acts (`<label>.stations.json.gz`); and its row (`<label>.json`); a model's name
 put everywhere as its kind of agent, so that no model is named in the repository. The date's
 table (`table.md`) is written again from every row of the date. The save of the run goes to
-`saves/regatta/` (git ignores it), from which the run replays to its digest.
+`saves/regatta/` (git ignores it; `--saves DIR` puts it elsewhere), from which the run
+replays to its digest. A path outside the repository is written as its file's name alone.
 `tools/struggles.py` reads a run's files and says what its seat struggled with.
+
+**What the redaction cannot do.** The name a door seated (its identity, and that identity's
+file name without its path or extension, blind to case) is put as the kind of agent in every
+file a run writes: the log, the log as data, the stations' record, the row (its label, its
+note, the measures' and the refused world orders' words) and the files' own names. A model
+naming its maker, its family or another model **in its own free words** is not caught: the
+tool knows only the name the door gave it. So the rule: **a run with a real model seated is
+swept for names and read by a person before it is ever committed**, and never committed as
+the tool wrote it unread.
 """
 
 from __future__ import annotations
@@ -289,6 +299,13 @@ def load_course(path: str | Path) -> Course:
             missing.append("of or of_place")
         if missing:
             raise CourseError(f"{where}, judge {i + 1}: {m['measure']} wants {', '.join(missing)}.")
+        allowed = ("measure", "name", *MEASURE_ALLOWED[m["measure"]])
+        unknown = [str(k) for k in m if k not in allowed]
+        if unknown:
+            raise CourseError(
+                f"{where}, judge {i + 1}: {m['measure']} knows no {', '.join(unknown)} "
+                f"(it reads {', '.join(allowed[2:]) or 'nothing but its name'})."
+            )
         measures.append(dict(m))
     ends = []
     for i, e in enumerate(raw.get("ends") or []):
@@ -301,6 +318,14 @@ def load_course(path: str | Path) -> Course:
             isinstance(spec, str) or (isinstance(spec, dict) and spec.get("kind"))
         ):
             raise CourseError(f"{where}, ends {i + 1}: an event wants its kind.")
+        unknown = (
+            [str(k) for k in spec if k not in END_ALLOWED[key]] if isinstance(spec, dict) else []
+        )
+        if unknown:
+            raise CourseError(
+                f"{where}, ends {i + 1}: {key} knows no {', '.join(unknown)} "
+                f"(it reads {', '.join(END_ALLOWED[key])})."
+            )
         ends.append(dict(e))
     fakes = {
         str(k): _fake_spec(v, f"{where}, fakes, {k}") for k, v in (raw.get("fakes") or {}).items()
@@ -935,6 +960,29 @@ MEASURE_KEYS: dict[str, tuple[str, ...]] = {
     "least": ("field",),
 }
 
+# Every key each measure reads, besides `measure` and `name`: a key not among them is refused at
+# the load, in words (a misspelt `radius_mn` would else be read as the mile the measure falls
+# back to, and an `untill` as the whole run).
+MEASURE_ALLOWED: dict[str, tuple[str, ...]] = {
+    "within": ("at", "radius_nm", "from", "until"),
+    "most": ("field",),
+    "least": ("field",),
+    "station": ("set", "tolerance_cables"),
+    "place_by": ("at", "by", "radius_nm"),
+    "ground": ("box", "from", "until"),
+    "least_depth": (),
+    "least_range": ("of", "of_place"),
+    "anchored": ("at", "after", "radius_nm"),
+    "count": ("kinds", "text", "from", "until"),
+    "most_water": (),
+}
+# Every key each end reads (an `event` may also be its kind alone, a word).
+END_ALLOWED: dict[str, tuple[str, ...]] = {
+    "event": ("kind", "text"),
+    "anchored": ("at", "after", "radius_nm"),
+    "place": ("at", "after", "radius_nm"),
+}
+
 MEASURES: dict[str, type[Measure]] = {
     "within": Within,
     "most": Extreme,
@@ -1074,12 +1122,47 @@ def score(
         ]
         row["ended_by"] = redact(judge.ended_by, identity, kind)
         row["ended_tick"] = judge.ended_tick
-    return row
+    # every field of the row, the label, the note and the refused world orders' words among
+    # them (a name planted anywhere is put as the kind)
+    return redact_all(row, identity, kind)
+
+
+def _names_of(identity: str) -> list[str]:
+    """The forms a seated identity's name may take in a written word: the identity as the
+    door gave it, its file's name without the path, and that name without its extension(s);
+    the longest first, and none shorter than three letters (a word of two would be put as a
+    kind wherever it fell)."""
+    if not identity:
+        return []
+    p = Path(identity)
+    forms = {identity, p.name, p.stem, p.name.split(".")[0]}
+    return sorted((f for f in forms if len(f) >= 3), key=len, reverse=True)
 
 
 def redact(text: str, identity: str, kind: str) -> str:
-    """A model's name put as its kind of agent (the repository names no model)."""
-    return text.replace(identity, kind) if identity else text
+    """A model's name put as its kind of agent (the repository names no model): the identity
+    and its stem, blind to case. What it cannot do is said in the manual: a model naming its
+    maker in its own free words is not caught."""
+    names = _names_of(identity)
+    if not names or not text:
+        return text
+    pattern = "|".join(re.escape(n) for n in names)
+    return re.sub(pattern, lambda _m: kind, text, flags=re.I)
+
+
+def redact_all(obj: Any, identity: str, kind: str) -> Any:
+    """Every string a writer writes, keys and values, redacted (`redact`)."""
+    if not identity:
+        return obj
+    if isinstance(obj, str):
+        return redact(obj, identity, kind)
+    if isinstance(obj, dict):
+        return {
+            redact_all(k, identity, kind): redact_all(v, identity, kind) for k, v in obj.items()
+        }
+    if isinstance(obj, (list, tuple)):
+        return [redact_all(v, identity, kind) for v in obj]
+    return obj
 
 
 # ---------------------------------------------------------------------------
@@ -1126,6 +1209,16 @@ def run_fake(
     (`context_tokens`) as a door gives its own, so that the harness asks it for handover
     notes. `model` puts another scripted model in its place (the struggle report's planted
     fake)."""
+    world = fake_world(course, name, model)
+    judge = Judge(course, world)
+    _sail(world, judge, say, record)
+    return world, judge
+
+
+def fake_world(course: Course, name: str | None = None, model: Any = None) -> Any:
+    """The course's world at the gun with the scripted captain seated and given its orders,
+    not yet sailed and with no judge: `run_fake`'s, and truth 7-915's run with neither judge
+    nor record, which must be served the same."""
     from freesail.agents import Harness, SamplingPolicy
     from freesail.agents.agent import A_GLASS_S, SESSION_RACE, SESSION_TRIAL, captain
     from freesail.agents.fake import captain_keeping_the_drill, captain_on_the_course
@@ -1152,9 +1245,7 @@ def run_fake(
         h.budget_tokens = int(course.context_tokens)
     give_orders(course, h)
     h.start()
-    judge = Judge(course, world)
-    _sail(world, judge, say, record)
-    return world, judge
+    return world
 
 
 def run_replay(
@@ -1560,10 +1651,11 @@ def write_run(
 
     from freesail.core import replay as replay_mod
 
+    row = redact_all(row, identity, row["kind"])
     folder = Path(runs_dir) / row["course"]
     folder.mkdir(parents=True, exist_ok=True)
     if record is not None:
-        label = record.label
+        label = redact(record.label, identity, row["kind"])
     elif row.get("replace"):
         label = row["label"]
     else:
@@ -1582,7 +1674,10 @@ def write_run(
     text = "\n".join([head, *lines]) + "\n"
     _write_gz(folder / f"{label}.log.gz", text)
     if record is not None:
-        record.close()
+        for p in record.close():
+            if record.label != label:
+                # a label that named the seat: its files take the redacted label
+                p.rename(p.with_name(label + p.name[len(record.label) :]))
     stations = stations_record(world)
     _write_gz(
         folder / f"{label}.stations.json.gz",
@@ -1615,10 +1710,12 @@ def stations_record(world: Any) -> dict[str, Any]:
 
 
 def _rel(p: Path) -> str:
+    """A path as a row shows it: from the repository's root, or its file's name alone when it
+    lies outside (no absolute path of the machine that ran it is written)."""
     try:
         return str(p.resolve().relative_to(REPO_ROOT))
     except ValueError:
-        return str(p)
+        return p.name
 
 
 COLUMNS = (
@@ -1784,6 +1881,9 @@ def main(argv: list[str] | None = None, *, out: Any = None, **door_kw: Any) -> i
     ap.add_argument("--note", default="", help="a note for the table, under the course")
     ap.add_argument("--date", default=None, help="the date's folder (default today)")
     ap.add_argument("--out", default=str(RUNS_DIR), help="where the dates' folders are")
+    ap.add_argument(
+        "--saves", default=str(SAVES_DIR), help="where the runs' saves go (saves/regatta)"
+    )
     ap.add_argument("--consent-records", default=None, help="where consent records are read")
     ap.add_argument("--start-save", default=None, help="write the course at the gun as a save")
     ap.add_argument("--table", default=None, help="write a date's table again from its rows")
@@ -1872,7 +1972,9 @@ def main(argv: list[str] | None = None, *, out: Any = None, **door_kw: Any) -> i
     if args.no_write:
         return 0
     date = args.date or dt.date.today().isoformat()
-    path = write_run(Path(args.out) / date, row, world, identity, record=record)
+    path = write_run(
+        Path(args.out) / date, row, world, identity, saves_dir=args.saves, record=record
+    )
     say(f"Wrote {path} and the date's table beside it.")
     return 0
 

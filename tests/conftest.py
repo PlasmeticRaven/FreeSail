@@ -562,8 +562,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table",
         # package 144: two and a half hours twice (52 s), once with a model's name (19 s), a
         # replay of them (19 s), an hour and a half (16 s), the brig refused (18 s), and two
-        # trials to their ends (7 s)
+        # trials to their ends (7 s); truth 7-915's leak course, judged and bare (16 s), with
+        # the reader's leak planted (10 s), and through the door twice (13 s)
         "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_the_seat",
+        "test_trials_144.py::test_truth_7_915_catches_the_leak_a_reader_planted",
+        "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door",
         "test_trials_144.py::test_truth_7_914_no_models_name_is_written_by_any_of_the_tools_writers",
         "test_trials_144.py::test_truth_7_911_a_course_with_orders_replays_to_its_digest",
         "test_trials_144.py::test_truth_7_913_a_run_that_dies_keeps_what_it_had_written",

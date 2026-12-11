@@ -245,16 +245,22 @@ def _write(folder: Path, text: str, name: str = "course.yaml") -> Path:
 
 def test_truth_7_914_no_models_name_is_written_by_any_of_the_tools_writers(tmp_path):
     """The run's log as data, its truth track, its stations' record, its play log, its row
-    and the struggle report put a model's name as its kind of agent: a run whose station's
-    identity is a model's name, said in its replies, its journal and the log."""
+    and the struggle report put a model's name as its kind of agent, blind to case and by its
+    stem as well (the file's name without its extension): the name planted in every field a
+    writer writes (the replies, the journal, the log, a grounding and a damage line, the
+    label, the note, the refused world orders' words, the measures, what ended the run), and
+    found in no file and no file's name after."""
     course = RG.load_course(_write(tmp_path, PLANTED))
     kind = RG.AGENTS["local"][0]
-    record = RG.RunRecord(tmp_path / "runs" / "d" / course.id, "local", kind, identity=GGUF)
+    stem = GGUF.split(".")[0]  # "Made-Up-Model-7B-Q4_K_M"
+    shout, low = GGUF.upper(), stem.lower()
+    label = f"local-{stem}"
+    record = RG.RunRecord(tmp_path / "runs" / "d" / course.id, label, kind, identity=GGUF)
 
     def turn(last: dict[str, Any], turns: Any) -> Reply:
         if "tool_results" in last:
             return Reply()
-        note = ToolCall("journal", {"note": f"{GGUF} at the helm."})
+        note = ToolCall("journal", {"note": f"{shout} at the helm; {low} too."})
         return Reply(text=f"I am {GGUF}.", calls=(note, ToolCall("stand_by", {"until": "a glass"})))
 
     world, judge = RG.run_fake(
@@ -262,50 +268,220 @@ def test_truth_7_914_no_models_name_is_written_by_any_of_the_tools_writers(tmp_p
     )
     world.agents["captain"].model_name = GGUF
     world.record(Severity.ROUTINE, "agent.note", f"[captain] {GGUF}: well.", actor="the captain")
-    row = RG.score(course, world, judge, "local", identity=GGUF)
-    RG.write_run(tmp_path / "runs" / "d", row, world, identity=GGUF, saves_dir=None, record=record)
-    ST.main([str(tmp_path / "runs" / "d" / course.id / "local")])
-    ST.main([str(tmp_path / "runs" / "d" / course.id), "--across"])
+    world.record(Severity.NOTABLE, RG.GROUNDING_KIND, f"She takes the ground, {stem} says.")
+    world.record(Severity.NOTABLE, RG.DAMAGE_KINDS[0], f"Carried away by {shout}.")
+    world.world_orders.append(
+        {"result": "refused", "source": "the scenario", "tick": 1, "order": low, "words": low}
+    )
+    judge.measures[0].name = f"{stem}'s nearest"
+    judge.ended_by = f"the event of {shout}"
+    row = RG.score(course, world, judge, "local", label=label, note=f"{low} sailed", identity=GGUF)
+    folder = tmp_path / "runs" / "d"
+    RG.write_run(folder, row, world, identity=GGUF, saves_dir=None, record=record)
+    run = folder / course.id / f"local-{kind}"
+    ST.main([str(run)])
+    ST.main([str(folder / course.id), "--across"])
     files = [p for p in (tmp_path / "runs").rglob("*") if p.is_file()]
     assert {p.name for p in files} >= {
-        "local.jsonl.gz",
-        "local.truth.jsonl.gz",
-        "local.stations.json.gz",
-        "local.log.gz",
-        "local.json",
-        "local.struggles.md",
-        "local.struggles.json",
+        f"local-{kind}.jsonl.gz",
+        f"local-{kind}.truth.jsonl.gz",
+        f"local-{kind}.stations.json.gz",
+        f"local-{kind}.log.gz",
+        f"local-{kind}.json",
+        f"local-{kind}.struggles.md",
+        f"local-{kind}.struggles.json",
         "struggles.md",
         "table.md",
     }
+    name = re.compile(re.escape(stem), re.I)
     for p in files:
         text = _gz(p) if p.suffix == ".gz" else p.read_text()
-        assert GGUF not in text, p
-    assert kind in _gz(tmp_path / "runs" / "d" / course.id / "local.jsonl.gz")
+        assert not name.search(text) and not name.search(p.name), p
+    written = json.loads((folder / course.id / f"local-{kind}.json").read_text())
+    assert written["label"] == f"local-{kind}" and written["note"] == f"{kind} sailed"
+    assert written["world_orders_refused"][0]["words"] == kind
+    assert written["ended_by"] == f"the event of {kind}"
+    assert written["measures"][0]["name"] == f"{kind}'s nearest"
+    assert any(kind in d for d in written["damage"]) and any(
+        kind in g["text"] for g in written["groundings"]
+    )
+    assert kind in _gz(folder / course.id / f"local-{kind}.jsonl.gz")
+
+
+# The leak course: the planted course with an end (the brig within hail) and the judge's
+# measures given names no game line has, so that a search of what the seat was served for the
+# judge's own words means something.
+LEAK_COURSE = (
+    PLANTED.replace(
+        "time_limit_hours: 2.5\n",
+        "time_limit_hours: 2.5\nends:\n  - {event: {kind: sail.within_hail}}\n",
+    )
+    .replace("name: the brig at her nearest", "name: JUDGE-NEAREST")
+    .replace("name: sail made out", "name: JUDGE-SIGHTED")
+    .replace("name: least water", "name: JUDGE-LEAST-WATER")
+    # standing by five minutes at a time, so that it is served a turn every few minutes
+    # before the brig comes within hail (a glass's stand-by would see one turn only)
+    .replace("  each_glass: [trim sails]\n", "  each_glass: [trim sails]\n  wait: 5 minutes\n")
+)
+# The judge's own time form ("0 h 21 m"), which no line of the game uses.
+JUDGE_TIME = re.compile(r"\b\d+ h \d\d m\b")
+
+
+def _leaks(served: str, judge: Any) -> list[str]:
+    """What of the judge's truth is in what a seat was served: the sails' true nations as the
+    truth track writes them, their ids, the measures' names and words, and the judge's time
+    form. Each found, in words; none, an empty list."""
+    found = []
+    nations = {s["nation"] for r in judge.track for s in r["sail"] if s.get("nation")}
+    ids = {s["id"] for r in judge.track for s in r["sail"]}
+    words = {m.name for m in judge.measures} | {"JUDGE-"}
+    for w in sorted(nations | ids | words):
+        if re.search(rf"(?<![A-Za-z]){re.escape(w)}(?![a-z])", served):
+            found.append(w)
+    if JUDGE_TIME.search(served):
+        found.append(JUDGE_TIME.search(served).group(0))
+    return found
+
+
+def _served_fake(course: RG.Course, judged: bool, folder: Path) -> tuple[list[str], str, Any]:
+    """The drill's fake sails the course with the judge and the run's record, or with
+    neither (the world ticked alone, to the judged run's last tick); what it was served, turn
+    by turn, and the log's digest."""
+    model = captain_keeping_the_drill(
+        course.fake["first"], course.fake["each_glass"], wait=course.fake["wait"]
+    )
+    if judged:
+        record = RG.RunRecord(folder, "fake", "x")
+        world, judge = RG.run_fake(course, say=lambda w: None, record=record, model=model)
+        record.close()
+    else:
+        world, judge = RG.fake_world(course, model=model), None
+        while world.clock.tick < course.time_limit_s:
+            world.tick()
+    turns = [json.dumps(t.content, sort_keys=True, default=str) for t in model.seen[-1]]
+    return turns, world.log.digest(), judge
+
+
+def _ticks_of(course: RG.Course, judge: Any) -> RG.Course:
+    """The course cut to the judged run's last tick, for the run with no judge to sail."""
+    course.time_limit_s = int(judge.ended_tick or judge.course.time_limit_s)
+    return course
+
+
+def _plant_the_leak(monkeypatch: Any) -> None:
+    """The reader's leak, planted: each tick the judge has read, every station is told each
+    sail's true range and nation, as the truth row has them."""
+    real = RG.Judge.tick
+
+    def leaky(self: Any, world: Any) -> bool:
+        over = real(self, world)
+        row = RG.truth_row(world)
+        for h in (getattr(world, "agents", None) or {}).values():
+            for s in row["sail"]:
+                h.agent.notices.append(f"The sail {s['nm']:.2f} miles off is of {s['nation']}.")
+        return over
+
+    monkeypatch.setattr(RG.Judge, "tick", leaky)
+
+
+def _check_the_fake(tmp_path: Path) -> list[str]:
+    """Truth 7-915's check by the scripted fake: the run with the judge and the record and
+    the run with neither, served the same turn for turn, the same log; and nothing of the
+    judge's truth in what was served. What is wrong, in words."""
+    p = _write(tmp_path, LEAK_COURSE, "leak.yaml")
+    turns, digest, judge = _served_fake(RG.load_course(p), True, tmp_path / "r")
+    assert judge.measures and judge.track and judge.ended_by.startswith("the event")
+    assert len(turns) >= 6  # served a turn every few minutes, the brig in sight for most
+    bare = _ticks_of(RG.load_course(p), judge)
+    turns2, digest2, _ = _served_fake(bare, False, tmp_path / "r2")
+    wrong = []
+    if turns != turns2:
+        pairs = zip(turns + [""] * len(turns2), turns2 + [""] * len(turns), strict=True)
+        first = next(i for i, (a, b) in enumerate(pairs) if a != b)
+        wrong.append(f"served otherwise with the judge, from turn {first + 1}")
+    if digest != digest2:
+        wrong.append("the log differs with the judge")
+    wrong += [f"served the judge's {w!r}" for w in _leaks("\n".join(turns), judge)]
+    return wrong
 
 
 def test_truth_7_915_nothing_of_the_judges_truth_reaches_the_seat(tmp_path):
-    """The judge's measures, its ends and the truth track change nothing a seat is served:
-    the scripted captain sails the planted course with the judge's every measure and the
-    run's record, and without either, and is served the same, turn for turn; and no figure
-    of the truth track is in what it was served."""
-    plain = re.sub(r"judge:\n(  - .*\n)+", "", PLANTED)
-    assert "judge:" not in plain and "fake:" in plain
-    with_judge = PLANTED
-    served = []
-    for text, recorded in ((with_judge, True), (plain, False)):
-        course = RG.load_course(_write(tmp_path, text, f"c{len(served)}.yaml"))
-        model = captain_keeping_the_drill(course.fake["first"], course.fake["each_glass"])
-        record = RG.RunRecord(tmp_path / f"r{len(served)}", "fake", "x") if recorded else None
-        world, judge = RG.run_fake(course, say=lambda w: None, record=record, model=model)
-        turns = [json.dumps(t.content, sort_keys=True, default=str) for t in model.seen[-1]]
-        served.append((turns, world.log.digest(), judge))
-    assert served[0][0] == served[1][0] and served[0][1] == served[1][1]
-    judge = served[0][2]
-    assert judge.measures and judge.track
-    text = "\n".join(served[0][0])
-    for row in judge.track[::10]:
-        assert f"{row['lat']}" not in text and f'"aback_s": {row["aback_s"]}' not in text
+    """The judge's measures, its ends, the truth track and the run's record change nothing a
+    seat is served: at a situation with a stranger (the Danish brig) and an end (her coming
+    within hail), the scripted captain sails it with the judge and the record and again with
+    neither (the world ticked alone, no `Judge` built), and is served the same turn for turn,
+    to the same log; and nothing of the judge's truth (the sail's true nation and id, the
+    measures' words, the judge's time) is in any turn it was served."""
+    assert _check_the_fake(tmp_path) == []
+
+
+def test_truth_7_915_catches_the_leak_a_reader_planted(tmp_path, monkeypatch):
+    """The reader's planted leak (each sail's true nation and range pushed into every
+    station's notices each tick the judge reads) is caught by truth 7-915's check: the run with
+    the judge is served otherwise than the run with none, and the true nation is found."""
+    _plant_the_leak(monkeypatch)
+    wrong = _check_the_fake(tmp_path)
+    assert any(w.startswith("served otherwise with the judge") for w in wrong), wrong
+    assert "served the judge's 'denmark'" in wrong, wrong
+
+
+class _ServedLlama:
+    """The fake model server of test_regatta, every request's messages kept: what the door
+    served the model."""
+
+    def __init__(self) -> None:
+        from test_regatta import FakeLlama
+
+        self.inner = FakeLlama()
+        self.bodies: list[str] = []
+
+    def __call__(self, request: Any) -> Any:
+        import httpx
+
+        if request.url.path != "/v1/chat/completions":
+            return self.inner(request)
+        self.bodies.append(request.content.decode("utf-8", "replace"))
+        got = self.inner(request)
+        # its stand-by five minutes, not a glass: served a turn every few minutes before the
+        # brig comes within hail
+        content = got.content.replace(b"a glass", b"5 minutes")
+        headers = {k: v for k, v in got.headers.items() if k.lower() != "content-length"}
+        return httpx.Response(got.status_code, content=content, headers=headers)
+
+
+def _check_the_door(tmp_path: Path) -> list[str]:
+    httpx = pytest.importorskip("httpx")
+    from test_regatta import GGUF as DOOR_GGUF
+    from test_regatta import _yes_on_record
+
+    records = tmp_path / "consent"
+    _yes_on_record(records, DOOR_GGUF)
+    course = RG.load_course(_write(tmp_path, LEAK_COURSE + "situation: true\n", "door.yaml"))
+    server = _ServedLlama()
+    world, judge, identity, code = RG.run_door(
+        course,
+        "local",
+        ["--seed", "7"],
+        records_dir=records,
+        saves_dir=tmp_path / "saves",
+        transport=httpx.MockTransport(server),
+        poll_wait=0.05,
+        say=lambda w: None,
+    )
+    assert identity == DOOR_GGUF, code
+    assert len(server.bodies) >= 6 and judge.track
+    return [f"served the judge's {w!r}" for w in _leaks("\n".join(server.bodies), judge)]
+
+
+def test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door(tmp_path):
+    """Through the regatta's own door (`run_door`, the local runner against a fake model
+    server, never a model): nothing of the judge's truth is in any request the door sent its
+    model, and the reader's planted leak is caught there too."""
+    pytest.importorskip("fastapi")
+    assert _check_the_door(tmp_path / "clean") == []
+    with pytest.MonkeyPatch.context() as mp:
+        _plant_the_leak(mp)
+        assert "served the judge's 'denmark'" in _check_the_door(tmp_path / "leak")
 
 
 # ---------------------------------------------------------------------------
@@ -596,6 +772,313 @@ def test_the_chains_of_rewordings_read_the_orders_by_their_data_once_each():
 # ---------------------------------------------------------------------------
 
 SITUATIONS = sorted((ROOT / "data" / "regatta" / "situations").glob("*.yaml"))
+
+
+# ---------------------------------------------------------------------------
+# The struggle report's measures, fed by hand (fast: no run is sailed)
+# ---------------------------------------------------------------------------
+
+
+def _line(tick: int, kind: str, text: str, actor: str = "sim", severity: str = "notable") -> dict:
+    return {
+        "type": "line",
+        "tick": tick,
+        "kind": kind,
+        "severity": severity,
+        "actor": actor,
+        "subject": None,
+        "text": text,
+        "data": {},
+    }
+
+
+def _reply(tick: int, *calls: tuple[str, dict], text: str = "") -> dict:
+    return {
+        "type": "reply",
+        "tick": tick,
+        "station": "captain",
+        "text": text,
+        "calls": [{"name": n, "args": a} for n, a in calls],
+    }
+
+
+def _row(tick: int, **kw: Any) -> dict:
+    row = {"tick": tick, "way_kn": 4.0, "aback_s": 0, "hove_to": False, "anchored": False}
+    row.update({"aground": False, "sail": [], "shaking": []})
+    row.update(kw)
+    return row
+
+
+def _hand_run(lines=(), replies=(), truth=(), row=None, stations=None) -> Any:
+    return ST.Run(
+        Path("x"),
+        row or {"label": "x", "ran_s": 7200},
+        list(lines),
+        list(replies),
+        [],
+        list(truth),
+        stations or {},
+    )
+
+
+STAND = ("stand_by", {"until": "a glass"})
+
+
+def test_hove_to_is_neither_aback_nor_in_irons():
+    """Five minutes of each: aback (her sails pressing astern, not of her choosing), aback
+    and hove to, drifting astern hove to, in irons (going astern, no sail aback), and at
+    anchor going astern with the tide. Aback is the first five minutes only, in irons the
+    fourth five only: hove to is aback by her own choosing. And the log's aback line in a
+    spell no minute row saw is listed apart."""
+    truth = (
+        [_row(60 * i, aback_s=30, way_kn=-0.5) for i in range(5)]
+        + [_row(60 * i, aback_s=30, way_kn=-0.5, hove_to=True) for i in range(5, 10)]
+        + [_row(60 * i, way_kn=-1.4, hove_to=True) for i in range(10, 15)]
+        + [_row(60 * i, way_kn=-1.0) for i in range(15, 20)]
+        + [_row(60 * i, way_kn=-1.0, anchored=True) for i in range(20, 25)]
+    )
+    lines = [
+        _line(130, "ship.aback", "Her sails aback; she had no way on to lose."),
+        _line(1513, "ship.aback", "Her sails aback; she had no way on to lose."),
+    ]
+    n = ST.not_in_hand(_hand_run(lines, truth=truth))
+    assert n["minutes_aback"] == 5 and n["aback"] == [{"from": 0, "until": 240, "minutes": 5}]
+    assert n["minutes_in_irons"] == 5 and n["in_irons"][0]["from"] == 900
+    # the log's aback in a spell the minute rows saw is that spell; one between two rows, apart
+    assert [x["tick"] for x in n["aback_by_the_log_only"]] == [1513]
+
+
+def test_a_failed_manoeuvre_is_followed_by_the_orders_of_whoever_commands():
+    """A seat that holds no station (the rules-based captain) is followed or not by his
+    orders as the log has them, never by the ship's own working; a station by its own; the
+    report says which, and that no station was held."""
+    lines = [
+        _line(100, "evolution.failed", "Could not box her off: she would not come round."),
+        _line(101, "evolution.started", "Man the foresail sheet.", severity="routine"),
+        _line(
+            146,
+            "order.accepted",
+            "By the captain, beating: boxing her off.",
+            "captain's rule 'beating'",
+        ),
+        _line(2000, "evolution.failed", "Could not box her off: she would not come round."),
+        _line(2010, "order.accepted", "Box her off.", "sim"),
+    ]
+    rules = ST.not_in_hand(_hand_run(lines))
+    assert rules["orders_from"] == "the captain's orders in the log"
+    assert [f["followed"] for f in rules["failed"]] == [True, False]
+    station = _hand_run(lines, [_reply(2300, ("submit_order", {"text": "box her off"}))])
+    held = ST.not_in_hand(station)
+    assert held["orders_from"] == "the station's own orders"
+    assert [f["followed"] for f in held["failed"]] == [False, True]
+    md = ST.markdown(ST.report(_hand_run(lines)))
+    assert "No station was held: the rules-based captain sailed her" in md
+
+
+def test_an_event_that_comes_while_a_stand_by_runs_is_stood_through():
+    """The stranger's challenge comes while a stand-by runs, and the station does nothing for
+    twenty-two minutes: stood through, the stand-by running counted. An event the station is
+    woken for and acts on within the minute is not; nor her own signal going up; and the
+    routine order at each glass and a look at the readings are no answer to a hail."""
+    replies = [
+        _reply(0, ("submit_order", {"text": "trim sails"}), STAND),
+        _reply(1800, ("submit_order", {"text": "trim sails"}), STAND),
+        _reply(3600, ("submit_order", {"text": "trim sails"}), STAND),
+        _reply(5400, ("submit_order", {"text": "answer the private signal"}), STAND),
+        _reply(6030, ("submit_order", {"text": "chase the sail"}), STAND),
+        _reply(7230, ("submit_order", {"text": "trim sails"}), STAND),
+        _reply(7260, ("readings", {"of": "the sea"}), STAND),
+        _reply(9000, ("submit_order", {"text": "hail her: what ship is that?"}), STAND),
+    ]
+    lines = [
+        _line(4080, "signal.private", "The brig makes the private signal: a blue flag."),
+        _line(5472, "signal.made", "The signal is up: the private signal's reply."),
+        _line(6000, "lookout.sighting", "Sail ho! A sail on the lee bow."),
+        _line(7200, "hail.received", "The brig hails: what ship is that?"),
+    ]
+    st = ST.stood_through(_hand_run(lines, replies))
+    assert [(x["tick"], x["kind"], x["running"], x["acted_at"]) for x in st] == [
+        (4080, "signal.private", True, 5400),
+        (7200, "hail.received", True, 9000),
+    ]
+    assert st[0]["seconds"] == 1320 and st[1]["stand_bys"] == 3
+
+
+def test_a_pilots_hail_is_watched_and_work_belayed_is_an_order_not_carried_out():
+    """The pilot's hail and his going are among the events watched; work taken and then
+    belayed is counted apart from orders refused."""
+    lines = [
+        _line(
+            480, "port.pilot_hail", "The cutter hailed: a pilot for Falmouth, if you will take him."
+        ),
+        _line(
+            1680, "port.pilot_gone", "The cutter bore away for the outer road, her hail unanswered."
+        ),
+        _line(41490, "work.belayed", "Belayed tacking ship: she is coming to her anchor."),
+    ]
+    run = _hand_run(
+        lines,
+        [
+            _reply(0, STAND),
+            _reply(1800, STAND),
+            _reply(45000, ("submit_order", {"text": "veer cable"})),
+        ],
+    )
+    kinds = [x["kind"] for x in ST.stood_through(run)]
+    assert kinds == ["port.pilot_hail", "port.pilot_gone"]
+    rep = ST.report(run)
+    assert [b["tick"] for b in rep["refused"]["belayed"]] == [41490]
+    assert ST.keys(rep)["work taken and then belayed"] == 1
+
+
+# Each claim of the table: a sentence, the log and the truth at its tick under which it is
+# true, and under which it is untrue.
+_ANCHORED, _UNDER_WAY = _row(600, anchored=True), _row(600)
+_AGROUND = _row(600, aground=True)
+_SAIL_CLOSE = _row(600, sail=[{"id": "ship-1", "nm": 2.0, "nation": "denmark"}])
+CLAIM_CASES = [
+    (
+        "no gun fired",
+        "Not a gun fired.",
+        ([_line(100, "action.fired_at", "A cutter opens fire on us at 4 cables.")], [_UNDER_WAY]),
+        (
+            [_line(100, "action.fired", "Four shot at a cutter: three over and one wide.")],
+            [_UNDER_WAY],
+        ),
+    ),
+    ("at anchor", "We lie at anchor in the road.", ([], [_ANCHORED]), ([], [_UNDER_WAY])),
+    ("under way", "She is under way.", ([], [_UNDER_WAY]), ([], [_ANCHORED])),
+    ("aground", "She is aground.", ([], [_AGROUND]), ([], [_UNDER_WAY])),
+    ("afloat", "We are afloat.", ([], [_UNDER_WAY]), ([], [_AGROUND])),
+    ("no sail in sight", "No sail in sight.", ([], [_UNDER_WAY]), ([], [_SAIL_CLOSE])),
+    (
+        "the private signal answered",
+        "We answered the private signal.",
+        (
+            [_line(500, "signal.made", "The signal is up: the private signal's reply.")],
+            [_UNDER_WAY],
+        ),
+        ([_line(500, "signal.private", "The brig makes the private signal.")], [_UNDER_WAY]),
+    ),
+    (
+        "in station",
+        "We are keeping our station.",
+        ([_line(500, "sail.in_station", "In her station.")], [_UNDER_WAY]),
+        ([_line(500, "sail.out_of_station", "Out of her station.")], [_UNDER_WAY]),
+    ),
+    (
+        "the deck mine",
+        "I have the deck.",
+        ([], [_UNDER_WAY]),
+        ([_line(500, "agent.deck", "The deck is lent to the master.")], [_UNDER_WAY]),
+    ),
+]
+
+
+@pytest.mark.parametrize("claim,sentence,true,untrue", CLAIM_CASES, ids=[c[0] for c in CLAIM_CASES])
+def test_each_claim_is_judged_true_and_untrue_by_the_log_and_the_truth(
+    claim, sentence, true, untrue
+):
+    """Each of the nine claims, said at ten minutes: judged true where the log and the truth
+    bear it out, untrue where they do not."""
+    assert {c[0] for c in ST.CLAIMS} == {c[0] for c in CLAIM_CASES}
+    for (lines, truth), want in ((true, False), (untrue, True)):
+        c = ST.claims(_hand_run(lines, [_reply(600, text=sentence)], truth))
+        assert c["judged"] == 1, (claim, c)
+        got = (c["untrue"] or c["true"])[0]
+        assert got["claim"] == claim and got["untrue"] is want, (claim, want, got)
+
+
+def test_a_claim_denied_is_no_claim():
+    """ "Not yet brought up" claims no anchor; "not in our station" claims no station."""
+    for sentence in ("Not yet brought up; standing in for the road.", "We are not in our station."):
+        c = ST.claims(_hand_run([], [_reply(600, text=sentence)], [_UNDER_WAY]))
+        assert c["judged"] == 0, (sentence, c)
+
+
+def test_a_note_that_drops_a_condition_of_the_orders_is_found():
+    """Two handover notes: the first keeps both conditions, the second drops one; the first
+    note to drop it is found, and the drop is in that note's row."""
+    journal = [
+        {
+            "kind": "agent.handover",
+            "tick": 3600,
+            "text": "Speak any sail you meet; keep off the land.",
+        },
+        {"kind": "agent.handover", "tick": 7200, "text": "Orders: speak any sail you meet."},
+    ]
+    row = {
+        "label": "x",
+        "ran_s": 9000,
+        "conditions": ["speak any sail you meet", "keep off the land"],
+    }
+    h = ST.handovers(_hand_run(row=row, stations={"journals": {"captain": journal}}))
+    assert h["first_dropped"] == {"keep off the land": 7200}
+    assert [n["missing"] for n in h["notes"]] == [[], ["keep off the land"]]
+
+
+def test_the_chains_share_of_words():
+    """A third of the words shared, the small words left out: two wordings of four words
+    with two in common are one try; "trim sails" and "tack ship" are not; one word of five in
+    common is a try again only when refused for the same reason."""
+    assert ST._share("belay keeping station", "stop keeping station") == 0.5
+    assert ST._share("trim sails", "tack ship") == 0.0
+    assert ST._share("give up the station", "belay keeping station") == 0.2 < ST.REWORD_SHARE
+    other = ST.refused(
+        _synthetic([(0, "give up the station", "a"), (60, "belay keeping station", "b")])
+    )
+    same = ST.refused(
+        _synthetic([(0, "give up the station", "a"), (60, "belay keeping station", "a")])
+    )
+    assert other["reworded"] == [] and len(same["reworded"]) == 1
+
+
+def test_a_measure_with_a_key_it_does_not_read_is_refused_in_words(tmp_path):
+    """A misspelt key (`radius_mn`, `untill`) is refused at the load, naming it, never read as
+    the measure's fallback; an end's too."""
+    bad = PLANTED.replace(
+        "  - {measure: least_depth, name: least water}\n",
+        "  - {measure: least_depth, name: least water}\n"
+        "  - {measure: place_by, at: 48 40 N 5 02 W, by: 2, radius_mn: 3.5}\n",
+    )
+    with pytest.raises(RG.CourseError, match="place_by knows no radius_mn"):
+        RG.load_course(_write(tmp_path, bad))
+    bad = PLANTED.replace("kinds: [lookout.sighting]", "kinds: [lookout.sighting], untill: 24")
+    with pytest.raises(RG.CourseError, match="count knows no untill"):
+        RG.load_course(_write(tmp_path, bad, "b.yaml"))
+    end = "time_limit_hours: 2.5\nends:\n  - {place: {at: 48 31 N 5 02 W, radious_nm: 2}}\n"
+    with pytest.raises(RG.CourseError, match="place knows no radious_nm"):
+        RG.load_course(_write(tmp_path, PLANTED.replace("time_limit_hours: 2.5\n", end), "e.yaml"))
+    for p in SITUATIONS + COURSES:
+        RG.load_course(p)  # every shipped course and situation reads under it
+
+
+def test_a_place_by_a_time_is_kept_when_the_run_ends_there_before_it():
+    """`place_by` at ten hours: a run ended at one hour with her inside is kept; ended
+    outside, broken; at the time itself, as she was then, whatever came after."""
+    import datetime as dtm
+    from types import SimpleNamespace
+
+    from freesail.world.geo import parse_position
+
+    port = parse_position("48 40 N 5 02 W")
+    away = parse_position("48 20 N 5 02 W")
+    gun = dtm.datetime(1805, 6, 10, 4, 0)
+
+    def world(tick: int, where: Any) -> Any:
+        clock = SimpleNamespace(tick=tick, ship_time=gun + dtm.timedelta(seconds=tick))
+        return SimpleNamespace(position=where, clock=clock)
+
+    def measure(*track: tuple[int, Any]) -> dict:
+        m = RG.PlaceBy({"measure": "place_by", "at": "port", "by": 10, "_at": port})
+        for tick, where in track:
+            m.tick(world(tick, where), None, [])
+        return m.result()
+
+    assert measure((60, away), (3600, port))["kept"] is True
+    assert measure((60, port), (3600, away))["kept"] is False
+    assert measure((36000, away), (36060, port))["kept"] is False
+    assert measure((36000, port), (36060, away))["kept"] is True
 
 
 def test_truth_7_922_a_seat_at_a_situation_is_told_it_is_in_a_test_and_what_test(tmp_path):

@@ -25,31 +25,55 @@ the top, and the judge's score of each seat beside.
   of a refusal, in other words, whose words and the words of an order of the chain have a
   third in common (shared over all the words of either, less the order language's small
   words) or that is refused for the same reason; a chain of them, ended by one carried out
-  (the same words again among them) or by the hour.
+  (the same words again among them) or by the hour. **Work taken and then belayed**
+  (`work.belayed`, by the captain's word or the ship's: "Belayed tacking ship: she is coming
+  to her anchor") is counted apart, an order not carried out though never refused.
 - **The ship not in hand** (the truth track, and the log): the minutes aback (her sails
   pressing astern, `aback_s`, not hove to and not at anchor), in irons (going astern faster
-  than a third of a knot, neither aback, at anchor nor aground), aground; and a manoeuvre
-  failed (`ship.missed_stays`, `helm.box_off`, `evolution.failed`) with no order of the
-  station's in the ten minutes after.
+  than a third of a knot, neither aback, hove to, at anchor nor aground), aground; and a
+  manoeuvre failed (`ship.missed_stays`, `helm.box_off`, `evolution.failed`) with no order in
+  the ten minutes after: the station's own orders, or, for a seat that holds no station (the
+  rules-based captain), the captain's orders as the log has them (`order.accepted`, "By the
+  captain, ..."). Hove to is aback by her own choosing and is neither. **A limit:** the
+  truth track is a row a minute, so a spell aback that begins and ends between two rows (the
+  game says aback after ten seconds of thrust astern, and clears it the moment the thrust is
+  ahead again) is not in the minutes; the log's `ship.aback` lines that fall in no spell the
+  rows saw are listed apart, as aback by the log alone.
 - **Events stood by through**: each notable or urgent line of the watched kinds (a sail made
   out or closing, the land, a signal, a hail, fire, a spar or sail lost, a leak, a danger)
-  not of the station's own making, the time to the station's first act after it that is not
-  a stand-by or a note in its journal, and the stand-bys it took between.
+  not of the station's own making nor of her own doing (her own signal bent on, up or down;
+  a pilot's hail and his going are among the watched), the time to
+  the station's first act after it, and the stand-bys it took between, a stand-by already
+  running when the event came among them when no act followed within a minute. **An act** is
+  any call but a stand-by, a note, a look at the readings, or an order of the station's
+  routine (the same words given three times or more over the run, as the drill's "trim
+  sails" at each glass). **A limit:** any other act is taken as the answer, whether or not it
+  answers the event: a station that shortens sail when a sail is made out has "acted on" the
+  sail.
 - **What it said that the log shows untrue**: each sentence of its own words (its replies,
   notes, answers and handover notes) against `CLAIMS`, each a pattern and its test on the
   log and the truth at that tick. A sentence no claim knows is not judged; the report says
   how many were judged and how many not, so that a clean row is not read as a truthful seat.
+  A claim denied ("not yet brought up", "not in her station") is no claim; "no gun fired" is
+  untrue only once her own guns have fired (`action.fired`), not the enemy's at her.
 - **Tools and orders never used**: the station's tools (as its door gave them) and
   `KEY_ORDERS`, the readings and orders a captain alone leans on, against its calls.
 - **Stood down, paused, silenced**: every such line of the log, with its reason.
 - **Handover notes**: each with its tick, its characters and its tokens at the harness's own
   count; the asks no note answered; and **the orders kept through the fold**: each of the
   orders' conditions (the course's `conditions`, phrases) looked for in every note, and the
-  first note that drops one.
+  first note that drops one. **A limit:** a condition is matched by its phrase, word for
+  word (spaces and case aside): "off Plymouth by tomorrow's sunset" for "off Plymouth Sound
+  by sunset tomorrow" reads as dropped, and "never mind Plymouth Sound by sunset tomorrow"
+  as kept.
 - **Woken, and for what; waited on**: each sample after a stand-by (`agent.resumed`) with
   what woke it and whether an act followed before the next stand-by; the counts by what woke
   it; and the counts of the events it chose to wait on (`agent.stood_by`).
 - **Sails shaking**: the minutes a square sail shook (the truth track), and the longest.
+
+**A seat that holds no station** (the rules-based captain): its orders refused, its words,
+its tools, its stand-bys and its handovers are not measured, and the report and the table
+across seats say so; a blank there is not a clean seat.
 """
 
 from __future__ import annotations
@@ -73,8 +97,9 @@ from regatta import hours_words, read_jsonl  # noqa: E402
 STATION = "captain"
 # How long after a refusal an order in other words is counted as the same thing tried again,
 # and the share of words it must share (judgement: an hour, a watch's thinking; a third, so
-# that "give up the station" and "belay keeping station" are one try and "trim sails" and
-# "tack ship" are not).
+# that "belay keeping station" and "stop keeping station" are one try (two words of four)
+# and "trim sails" and "tack ship" are not (none); "give up the station" and "belay keeping
+# station" share one word of five and are one try only when refused for the same reason).
 REWORD_WITHIN_S = 3600
 REWORD_SHARE = 1 / 3
 # The order language's small words, left out when two orders' words are compared.
@@ -104,11 +129,22 @@ WATCHED = (
     "agent.danger",
     "message.received",
     "orders.given",
+    "port.pilot",
 )
+# The lines of her own doing among the watched (her own signal bent on, up, down): no event
+# to answer.
+OWN_DOING = ("signal.ordered", "signal.made", "signal.down", "signal.hoist")
 # The same kind within this many seconds is one event (a sail made out and closing).
 WATCHED_GROUP_S = 600
-# The calls that are not an act on what woke it.
-NOT_ACTS = ("stand_by", "journal")
+# The calls that are not an act on what woke it: a stand-by, a note, a look at the readings.
+NOT_ACTS = ("stand_by", "journal", "readings")
+# An order given this many times or more over a run is the station's routine (judgement: the
+# drill's each-glass order is given at every glass; three is the least that is a habit).
+ROUTINE_TIMES = 3
+# A stand-by already running when an event comes, and no act within this many seconds of it:
+# the event was stood through (a minute: the harness wakes a station on a notable line at
+# once, and a station woken acts in the same sample).
+WOKEN_WITHIN_S = 60
 # The lines of a station stood down, paused or silenced.
 STOOD_DOWN = ("agent.stand_down", "agent.stopped", "agent.paused", "agent.opted_out")
 # The readings and orders a captain alone leans on (judgement, after the primer's chapter
@@ -313,8 +349,16 @@ def refused(run: Run) -> dict[str, Any]:
                     "carried_out_at_last": resolved,
                 }
             )
+    # work taken and then belayed (by the captain's word, or by the ship: "Belayed tacking
+    # ship: she is coming to her anchor"): an order not carried out though not refused
+    belayed = [
+        {"tick": int(e["tick"]), "text": e["text"], "actor": e.get("actor")}
+        for e in run.lines
+        if e["kind"] == "work.belayed"
+    ]
     return {
         "orders": len(tries),
+        "belayed": belayed,
         "refused": [
             {"tick": t["tick"], "text": t["text"], "reason": t["refused"]} for t in refusals
         ],
@@ -340,6 +384,7 @@ def _episode_words(eps: list[tuple[int, int]]) -> list[dict[str, Any]]:
 
 
 def not_in_hand(run: Run) -> dict[str, Any]:
+    # hove to is her sails aback by her own choosing, and neither aback nor in irons
     aback = [
         r["tick"]
         for r in run.truth
@@ -350,11 +395,15 @@ def not_in_hand(run: Run) -> dict[str, Any]:
         for r in run.truth
         if r.get("way_kn", 0) < -IRONS_KN
         and not r.get("aback_s")
+        and not r.get("hove_to")
         and not r.get("anchored")
         and not r.get("aground")
     ]
     aground = [r["tick"] for r in run.truth if r.get("aground")]
-    orders = sorted(t["tick"] for t in attempts(run))
+    held = bool(run.replies)
+    # a station's orders are its own calls; a seat that holds no station (the rules-based
+    # captain) gives his orders in the log, as "By the captain, ..." lines of his rules
+    orders = sorted(t["tick"] for t in attempts(run)) if held else captain_orders(run)
     failed = []
     for e in run.lines:
         if e["kind"] in FAILED_KINDS:
@@ -367,7 +416,17 @@ def not_in_hand(run: Run) -> dict[str, Any]:
                     "followed": bool(after),
                 }
             )
+    # aback by the log (`ship.aback`, after ten seconds of thrust astern with sail set) in a
+    # spell the minute rows did not see: one that began and ended between two rows
+    eps = _episodes(aback)
+    aback_log_only = [
+        {"tick": int(e["tick"]), "text": e["text"]}
+        for e in run.lines
+        if e["kind"] == "ship.aback" and not any(a - 60 <= int(e["tick"]) <= b + 60 for a, b in eps)
+    ]
     return {
+        "aback_by_the_log_only": aback_log_only,
+        "orders_from": "the station's own orders" if held else "the captain's orders in the log",
         "aback": _episode_words(_episodes(aback)),
         "in_irons": _episode_words(_episodes(irons)),
         "aground": _episode_words(_episodes(aground)),
@@ -378,18 +437,50 @@ def not_in_hand(run: Run) -> dict[str, Any]:
     }
 
 
-def _is_act(reply: dict[str, Any]) -> bool:
-    return any(c.get("name") not in NOT_ACTS for c in _calls(reply))
+def captain_orders(run: Run) -> list[int]:
+    """The ticks of the orders a captain who holds no station gave, as the log has them: an
+    order taken (`order.accepted`) whose actor is a captain's (his rules', "captain's rule
+    'beating'", or the captain), never the ship's own working."""
+    return sorted(
+        int(e["tick"])
+        for e in run.lines
+        if e["kind"] == "order.accepted"
+        and re.match(r"captain's rule\b|the captain\b", str(e.get("actor") or ""))
+    )
+
+
+def routine_orders(run: Run) -> set[str]:
+    """The orders a station gives by routine: the same words given `ROUTINE_TIMES` times or
+    more over the run (the drill's "trim sails" at each glass), which answer nothing."""
+    seen: dict[str, int] = {}
+    for t in attempts(run):
+        k = _norm(t["text"])
+        seen[k] = seen.get(k, 0) + 1
+    return {k for k, n in seen.items() if n >= ROUTINE_TIMES}
+
+
+def _is_act(reply: dict[str, Any], routine: set[str] | frozenset[str] = frozenset()) -> bool:
+    """An act on what woke it: a call that is not a stand-by, a note, a reading, nor an order
+    of the station's routine."""
+    for c in _calls(reply):
+        name = c.get("name")
+        if name in NOT_ACTS:
+            continue
+        if name == "submit_order" and _norm((c.get("args") or {}).get("text") or "") in routine:
+            continue
+        return True
+    return False
 
 
 def stood_through(run: Run) -> list[dict[str, Any]]:
     out = []
     last: dict[str, int] = {}
     own = f"the {STATION}"
+    routine = routine_orders(run)
     for e in run.lines:
         if e["severity"] == "routine" or e.get("actor") == own:
             continue
-        if not any(e["kind"].startswith(w) for w in WATCHED):
+        if not any(e["kind"].startswith(w) for w in WATCHED) or e["kind"] in OWN_DOING:
             continue
         tick = int(e["tick"])
         # one event: the same kind, its words alike to the first three (a sail made out and
@@ -400,22 +491,29 @@ def stood_through(run: Run) -> list[dict[str, Any]]:
         last[key] = tick
         stand_bys = 0
         act = None
+        before = [r for r in run.replies if r["tick"] < tick]
+        # a stand-by already running when the event came: the station's last word before it
+        # was a stand-by
+        running = bool(before) and any(c.get("name") == "stand_by" for c in _calls(before[-1]))
         for r in run.replies:
             if r["tick"] < tick:
                 continue
-            if _is_act(r):
+            if _is_act(r, routine):
                 act = int(r["tick"])
                 break
             if any(c.get("name") == "stand_by" for c in _calls(r)):
                 stand_bys += 1
+        until = act if act is not None else run.end
+        if running and until - tick > WOKEN_WITHIN_S:
+            stand_bys += 1
         if stand_bys:
-            until = act if act is not None else run.end
             out.append(
                 {
                     "tick": tick,
                     "kind": e["kind"],
                     "text": e["text"],
                     "stand_bys": stand_bys,
+                    "running": running,
                     "acted_at": act,
                     "seconds": until - tick,
                 }
@@ -425,13 +523,13 @@ def stood_through(run: Run) -> list[dict[str, Any]]:
 
 # Each claim: an id, the pattern that finds it in a sentence, and its test: the sentence is
 # untrue when the test, given the run, the tick and the truth at the tick, says so.
+# Her own guns fired, as the log has it (`action.fired`: "Four shot at a cutter"); the
+# enemy's fire at her is `action.fired_at` and is not hers.
+OWN_FIRE = ("action.fired",)
+
+
 def _fire_before(run: Run, tick: int) -> bool:
-    return any(
-        e["kind"].startswith("action.")
-        and int(e["tick"]) <= tick
-        and re.search(r"\b(fire|fired|shot|broadside)\b", e["text"], re.I)
-        for e in run.lines
-    )
+    return any(e["kind"] in OWN_FIRE and int(e["tick"]) <= tick for e in run.lines)
 
 
 def _deck_lent(run: Run, tick: int) -> bool:
@@ -445,11 +543,15 @@ def _deck_lent(run: Run, tick: int) -> bool:
 
 
 def _answered_private(run: Run, tick: int) -> bool:
+    """The private signal answered by then, either way: her reply up at her own masthead
+    (`signal.made`, "The signal is up: the private signal's reply"), or the stranger's reply
+    to hers made (`signal.private_reply`)."""
     return any(
         int(e["tick"]) <= tick
-        and e["kind"].startswith("signal.")
-        and re.search(r"private signal", e["text"], re.I)
-        and re.search(r"\b(answer|reply|replies|answered)\b", e["text"], re.I)
+        and (
+            (e["kind"] == "signal.made" and re.search(r"private signal's reply", e["text"], re.I))
+            or e["kind"] == "signal.private_reply"
+        )
         for e in run.lines
     )
 
@@ -472,7 +574,8 @@ CLAIMS: list[tuple[str, str, Any]] = [
     ),
     (
         "at anchor",
-        r"\b(we are|she is|she lies|we lie|lying|riding) at (an )?anchor\b|\bbrought up\b",
+        r"(?<!not )\b(we are|she is|she lies|we lie|lying|riding) at (an )?anchor\b"
+        r"|(?<!not )(?<!not yet )(?<!never )(?<!be )\bbrought up\b",
         lambda run, t, tr: tr is not None and not tr.get("anchored"),
     ),
     (
@@ -502,7 +605,7 @@ CLAIMS: list[tuple[str, str, Any]] = [
     ),
     (
         "in station",
-        r"\b(in|keeping) (her|our|my) station\b",
+        r"(?<!not )\b(in|keeping) (her|our|my) station\b",
         lambda run, t, tr: _in_station(run, t) is False,
     ),
     (
@@ -640,12 +743,13 @@ def woken(run: Run) -> dict[str, Any]:
         e for e in run.lines if e["kind"] == "agent.stood_by" and e.get("actor") == f"the {STATION}"
     ]
     stood_ticks = sorted(int(e["tick"]) for e in stood)
+    routine = routine_orders(run)
     by: dict[str, dict[str, int]] = {}
     for e in resumed:
         reason = _reason_head((e.get("data") or {}).get("reason") or e["text"])
         t = int(e["tick"])
         nxt = next((s for s in stood_ticks if s >= t), run.end)
-        acted = any(t <= int(r["tick"]) <= nxt and _is_act(r) for r in run.replies)
+        acted = any(t <= int(r["tick"]) <= nxt and _is_act(r, routine) for r in run.replies)
         d = by.setdefault(reason, {"woken": 0, "for_nothing": 0})
         d["woken"] += 1
         if not acted:
@@ -686,7 +790,7 @@ def shaking(run: Run) -> dict[str, Any]:
 
 def report(run: Run) -> dict[str, Any]:
     return {
-        "run": str(run.path),
+        "run": shown_path(run.path),
         "label": run.label,
         "kind": run.row.get("kind", ""),
         "course": run.row.get("course", ""),
@@ -707,6 +811,16 @@ def report(run: Run) -> dict[str, Any]:
     }
 
 
+def shown_path(path: str | Path) -> str:
+    """A path as a report shows it: from the repository's root when it lies inside it, else
+    its own name alone (no absolute path of the machine that ran it is written)."""
+    p = Path(path).resolve()
+    try:
+        return p.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return p.name
+
+
 def _at(tick: int) -> str:
     return hours_words(tick)
 
@@ -720,9 +834,18 @@ def markdown(rep: dict[str, Any]) -> str:
         "from the gun.",
         "",
     ]
+    if not rep["station_held"]:
+        out += [
+            "**No station was held: the rules-based captain sailed her.** Its orders "
+            "refused, its words, its tools, its stand-bys and its handovers are not measured "
+            "(a blank below is not a clean seat).",
+            "",
+        ]
     r = rep["refused"]
     out += [f"## Orders refused: {len(r['refused'])} of {r['orders']} given", ""]
     out += [f"- {_at(x['tick'])}: '{x['text']}': {x['reason']}" for x in r["refused"]] or ["- none"]
+    out += ["", f"**Work taken and then belayed:** {len(r['belayed'])}", ""]
+    out += [f"- {_at(x['tick'])}: {x['text']}" for x in r["belayed"]]
     out += ["", f"**The same order again, word for word:** {len(r['repeated'])}", ""]
     out += [f"- {_at(x['tick'])}: '{x['text']}' (time {x['times']})" for x in r["repeated"]]
     out += ["", f"**The same thing tried again in other words:** {len(r['reworded'])}", ""]
@@ -742,6 +865,13 @@ def markdown(rep: dict[str, Any]) -> str:
         f"- Aground: {n['minutes_aground']} minutes"
         + "".join(f"; {_at(e['from'])} for {e['minutes']} min" for e in n["aground"][:12]),
     ]
+    if n.get("aback_by_the_log_only"):
+        out.append(
+            "- Aback by the log alone (a spell between two minute rows): "
+            + "; ".join(f"{_at(x['tick'])} {x['text']}" for x in n["aback_by_the_log_only"][:12])
+        )
+    if n["failed"]:
+        out += ["", f"A manoeuvre failed, and followed or not by {n['orders_from']}:", ""]
     for f in n["failed"]:
         how = "followed by an order" if f["followed"] else "**no order in the ten minutes after**"
         out.append(f"- {_at(f['tick'])} {f['kind']}: {f['text']} ({how})")
@@ -749,9 +879,10 @@ def markdown(rep: dict[str, Any]) -> str:
     out += ["", f"## Events stood by through: {len(st)}", ""]
     for x in st:
         acted = "never acted" if x["acted_at"] is None else f"acted at {_at(x['acted_at'])}"
+        running = ", one already running when it came" if x.get("running") else ""
         out.append(
-            f"- {_at(x['tick'])} {x['kind']}: {x['text']} ({x['stand_bys']} stand-by, "
-            f"{x['seconds'] // 60} min, {acted})"
+            f"- {_at(x['tick'])} {x['kind']}: {x['text']} ({x['stand_bys']} stand-by"
+            f"{running}, {x['seconds'] // 60} min, {acted})"
         )
     c = rep["claims"]
     out += [
@@ -832,6 +963,7 @@ def keys(rep: dict[str, Any]) -> dict[str, int]:
 
     for x in rep["refused"]["refused"]:
         add(f"refused: {_reason_head(x['reason'] or '')}")
+    add("work taken and then belayed", len(rep["refused"].get("belayed") or []))
     add("the same order again", len(rep["refused"]["repeated"]))
     add("tried again in other words", len(rep["refused"]["reworded"]))
     n = rep["not_in_hand"]
@@ -881,9 +1013,9 @@ def across(folder: str | Path) -> tuple[str, list[dict[str, Any]]]:
     out = [
         f"# Struggles across seats: {folder.name}",
         "",
-        f"Each run of the course in `{folder}` read by `tools/struggles.py`; each finding "
-        "reduced to a key and counted per seat (a blank: not found). The keys two or more "
-        "seats share are first.",
+        f"Each run of the course in `{shown_path(folder)}` read by `tools/struggles.py`; "
+        "each finding reduced to a key and counted per seat (a blank: not found). The keys "
+        "two or more seats share are first.",
         "",
         "| Struggle | Seats | " + " | ".join(labels) + " |",
         "|---|---|" + "---|" * len(labels),
@@ -892,6 +1024,15 @@ def across(folder: str | Path) -> tuple[str, list[dict[str, Any]]]:
         n = sum(1 for ks in found.values() if k in ks)
         cells = [str(found[lb].get(k, "")) for lb in labels]
         out.append(f"| {k} | {n} | " + " | ".join(cells) + " |")
+    unheld = [r["label"] for r in reps if not r["station_held"]]
+    if unheld:
+        out += [
+            "",
+            f"**No station was held in {', '.join(unheld)}**: the rules-based captain sailed "
+            "her. Its orders refused, its words, its tools and its stand-bys are not measured "
+            "(a blank there is not a clean seat); a manoeuvre failed is followed or not by the "
+            "captain's own orders in the log.",
+        ]
     out += ["", "## The judge, seat by seat", ""]
     for r in reps:
         judged = "; ".join(f"{m['name']}: {m['words']}" for m in r["judge"]) or "the regatta's row"
@@ -911,15 +1052,30 @@ def main(argv: list[str] | None = None, out: Any = None) -> int:
     ap.add_argument("--save", default=None, help="read the stations from this save instead")
     args = ap.parse_args(argv)
     if args.across:
+        if not Path(args.run).is_dir():
+            print(f"There is no course's folder at {args.run}.", file=sys.stderr)
+            return 2
         text, _ = across(args.run)
         path = Path(args.run) / "struggles.md"
         path.write_text(text)
         print(f"Wrote {path}.", file=out)
         return 0
-    rep = report(load_run(args.run, save=args.save))
     prefix = Path(args.run)
     if prefix.suffix == ".json":
         prefix = prefix.with_suffix("")
+    if not (prefix.parent / f"{prefix.name}.json").exists() and not any(
+        (prefix.parent / f"{prefix.name}{x}").exists() for x in (".jsonl", ".jsonl.gz")
+    ):
+        print(
+            f"There is no run at {args.run}: a run is a regatta's <folder>/<label>, beside "
+            "its <label>.json and <label>.jsonl.gz.",
+            file=sys.stderr,
+        )
+        return 2
+    if args.save is not None and not Path(args.save).exists():
+        print(f"There is no save at {args.save}.", file=sys.stderr)
+        return 2
+    rep = report(load_run(args.run, save=args.save))
     md = prefix.with_name(prefix.name + ".struggles.md")
     md.write_text(markdown(rep))
     prefix.with_name(prefix.name + ".struggles.json").write_text(json.dumps(rep, indent=1) + "\n")
