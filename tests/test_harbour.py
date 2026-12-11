@@ -1119,13 +1119,6 @@ def _until(test: Any, seconds: float = 60.0) -> Any:
     raise AssertionError("not there in time")
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="package 128, step 3: the harbour says a door has ended from its process's exit, "
-    "before it has the door's exit code and last line; the one-line mend is ruled by the lead "
-    "and waits for the owner's leave to change the door's code",
-)
 def test_a_door_is_running_until_the_harbour_has_its_exit_code_and_its_last_line(tmp_path):
     """Package 128, step 3 (found by truth 7b-130 failing `None == 3` on a busy machine): a
     door's process gone and its output not yet read out is a door still running, to the

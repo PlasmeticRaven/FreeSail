@@ -308,7 +308,10 @@ class Door:
 
     @property
     def running(self) -> bool:
-        return self.proc.poll() is None
+        # until the reader has read her output out and has her exit code, not only until
+        # the process is gone: "ended" was said a moment before the code and the last line
+        # were there (package 128, step 3; truth 7b-130 saw it on a busy machine)
+        return self.proc.poll() is None or self.code is None
 
     def words(self) -> str:
         door = "API door" if self.kind == "api" else "local runner"
