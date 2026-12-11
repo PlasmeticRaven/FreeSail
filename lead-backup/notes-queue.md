@@ -953,3 +953,10 @@ Trunk push check 1969 = 48820995673 on cb4737fa (not yet read).
 Nudge 222 sent (trunk 1099ea8c); next 223. Next free fault 104.
 Chart session told by trigger 16:08 that step 1 is merged; its step 1b (d1ba7a9d) not yet named.
 Check-in chain re-armed after this note.
+
+== 2026-12-11 16:17 UTC ==
+Viewer's answers to nudge 222 read (plan 5c77be72) and ruled: nudge 223 pushed (trunk 37e1d473); next nudge 224.
+- Reader answers "land, no height built" outside a layer; form is the chart session's in step 1b (told by trigger 16:16); rule on the form at its gate.
+- Stand-in is the view's, gated with step 7.
+- Fault 98: attribution line at the foot of the chart's panel, a hash ALONE before step 2, cut from trunk AFTER the keys hash merges (SAY in a nudge when a9747414 is on the trunk). One reader + cloud.
+- MORNING LIST ADD: exception to "served text in-world" for the attribution line (sources by their own names), owner's to overturn.
