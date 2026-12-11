@@ -20,7 +20,6 @@ import json
 import os
 import socket
 import threading
-import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -47,12 +46,6 @@ PLANTED = (
 )
 
 
-def _free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return int(s.getsockname()[1])
-
-
 def _chromium_path() -> str | None:
     """The browser to launch, as the pictures' test finds it: `FREESAIL_CHROMIUM`, else the
     `chromium` link under `PLAYWRIGHT_BROWSERS_PATH`, else Playwright's own default."""
@@ -68,7 +61,11 @@ def _chromium_path() -> str | None:
 @contextmanager
 def _served(world: Any, where: Path, started: bool) -> Iterator[str]:
     """The world served with its harbour, the settings in `where`; yields the harbour's
-    address."""
+    address.
+
+    The socket is bound and listening here, before the server's thread starts, and handed to
+    the server: the browser's first request waits in the socket's own queue until the server
+    takes it. So nothing waits for the server to start, and no test sleeps."""
     import uvicorn
 
     driver = Driver(world)
@@ -82,20 +79,19 @@ def _served(world: Any, where: Path, started: bool) -> Iterator[str]:
     app = create_app(
         driver, harbour=harbour, consent_records=where / "consent", saves_dir=where / "saves"
     )
-    port = _free_port()
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    sock.listen(16)
+    port = int(sock.getsockname()[1])
+    server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
+    thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()
-    deadline = time.monotonic() + 20
-    while not server.started:
-        if time.monotonic() > deadline or not thread.is_alive():
-            raise AssertionError("the game's server did not start")
-        time.sleep(0.05)
     try:
         yield f"http://127.0.0.1:{port}/harbour"
     finally:
         server.should_exit = True
         thread.join(timeout=10)
+        sock.close()
 
 
 @pytest.fixture(scope="module")
