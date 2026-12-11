@@ -43,6 +43,7 @@ from messages_api import MODEL, MessagesServer, fake_store  # noqa: E402
 
 from freesail.agents import api, consent  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
+from freesail.agents import pictures as P  # noqa: E402
 from freesail.agents.remote import GameClient  # noqa: E402
 from freesail.ui.server import Driver, create_app  # noqa: E402
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world  # noqa: E402
@@ -75,6 +76,9 @@ def _free_port() -> int:
         return int(s.getsockname()[1])
 
 
+EASEL_WAIT_S = 60.0  # this file's game alone: see `LiveGame.__init__`
+
+
 class LiveGame:
     """The browser game served by uvicorn in a thread of this process, on a free port, the
     frigate in pilot water off Falmouth (the chart drawn, the coast in view)."""
@@ -95,6 +99,17 @@ class LiveGame:
             consent_records=self.records,
             saves_dir=self.saves,
         )
+        # Package 128, step 3: the game gives an open page five real seconds to draw and
+        # post a picture (`pictures.PAINT_WAIT_S`: "a page that is open but not drawing, a
+        # tab in the background"), and says so in words in the picture's place. A headless
+        # page beside four busy workers did not always draw in five, and both tests of this
+        # file then failed on "one image" (the tartane's gate and the ships' engine's run,
+        # under load; passing alone). These tests are of the pictures, not of the five
+        # seconds: this game's easel waits a minute, so that a page that draws is waited
+        # for, and a page that never does still fails each test, by the easel's own words.
+        easel = P.painter_of(self.world)
+        assert easel is not None and easel.wait_s == P.PAINT_WAIT_S
+        easel.wait_s = EASEL_WAIT_S
         self.port = _free_port()
         self.url = f"http://127.0.0.1:{self.port}"
         config = uvicorn.Config(self.app, host="127.0.0.1", port=self.port, log_level="warning")
