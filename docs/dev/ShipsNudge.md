@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 05:03 UTC (THE PLAN OF PACKAGE 135's STEPS IS APPROVED BY THE OWNER; the hull's light: both kept by a switch in the address, the pilot's flat light the default meanwhile, shown side by side at the end for the owner's choice; nudge 203's ruling on it withdrawn). Nudge number: 205.
+Latest note: 2026-12-11, 05:05 UTC (FEWER HOTKEYS, FROM THE OWNER: the view's settings go to the harbour's settings as visual settings, the orbit's lock to a toggle on the page; a key pressed outside the order box must not change what the player sees; a page of the plan asked: every key the page binds today and where each goes). Nudge number: 206.
