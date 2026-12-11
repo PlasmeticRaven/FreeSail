@@ -30,6 +30,7 @@ from freesail.agents.agent import (
     OFFICER,
     PASSENGER,
     PASSENGER_DOMAIN,
+    PERSON_WORDS,
     STATION_FACTORIES,
     cadence_policy,
     lookout,
@@ -180,8 +181,10 @@ def test_a_station_bound_to_a_new_person_at_run_time_is_taken_by_a_door_with_his
     assert world.stations.holder(MASTER) is second
     h = seated(world, MASTER, [Reply()])
     assert h.station.person == second.name
-    assert f"You are the master, in the place of {second.name}" in h.brief.text()
-    assert second.outline_words() in h.brief.text()
+    # his name and outline are the game's, in the situation after the brief (package 117)
+    assert f"You are the master, in the place of {PERSON_WORDS}" in h.brief.text()
+    assert f"whose place you take: {second.name}" in h.brief.situation
+    assert second.outline_words() in h.brief.situation and second.name not in h.brief.text()
     assert world.stations.words()[3] == f"the master ({second.name})"
     # a second passenger's station under its own name, a kind's station by another name
     world.stations.bind("supercargo", None, kind=PASSENGER)
@@ -660,19 +663,29 @@ def test_the_rules_based_captain_gives_a_seated_officer_the_deck_and_takes_it_ba
     assert "by his rule, on passage; his standing orders stand over it" in given[0].text
     # package 88: the trade trial's schooner is recovered from lying aback at the start and
     # meets the brig at 14580, not 3660 (`captains.ABACK_RECOVER`; the deck taken there, and
-    # given again when the brig gives the chase up at 34200): 3700 before
+    # given again when the brig gives the chase up at 34200): 3700 before. Package 133 (a
+    # fore-and-after's order of sail from rest, carried fault 29): the deck is taken at 14640
+    # and given again at 57840.
     world.run(14700 - world.clock.tick)
     assert cap.state == "evading"
     taken = [e for e in world.log if e.kind == "agent.deck" and e.data.get("by") == "rule"]
     assert taken[-1].data["deck"] == "taken" and not oh.agent.deck
     assert "takes the deck for a judgement that needs it: evading" in taken[-1].text
     # the privateer has a brain since package 43 and chases her (the trial's stranger):
-    # the quiet state comes when the chase is given up or she is lost, within the day
-    for _ in range(16):
-        world.run(3600)
+    # the quiet state comes when the chase is given up or she is lost, within the day.
+    # Package 133: looked for every five minutes of the same sixteen hours, where it was
+    # looked for at each hour. "On passage" lasts her 35 minutes here (57840 to 59940 s; then
+    # she is beating for Falmouth) and lasted 42 before the package (34200 to 36720 s). The
+    # hourly look caught it at 36300 s before; here it falls at 57900 s, one minute into it,
+    # and on the cloud's Linux (the branch's check at 27a29f3) no hour's look found it: she
+    # was beating at the last.
+    seen = []
+    for _ in range(16 * 12):
+        world.run(300)
+        seen.append((world.clock.tick, cap.state))
         if cap.state == "on passage":
             break
-    assert cap.state == "on passage" and oh.agent.deck
+    assert cap.state == "on passage" and oh.agent.deck, seen[-24:]
 
 
 # ---------------------------------------------------------------------------
@@ -717,7 +730,7 @@ def test_the_doors_ask_the_worlds_binding_and_a_held_station_is_refused_to_a_sec
     a station the ship has not got refused in words; the cadence a setting of the
     seating, said in the stationed line and in the brief."""
     pytest.importorskip("fastapi")
-    from fastapi.testclient import TestClient
+    from own_page import DoorClient
 
     from freesail.ui.server import Driver, create_app
 
@@ -730,7 +743,7 @@ def test_the_doors_ask_the_worlds_binding_and_a_held_station_is_refused_to_a_sec
         ).write(records)
     driver = Driver(world, compression=60.0)
     app = create_app(driver, game="a test", consent_records=records, saves_dir=tmp_path / "saves")
-    with TestClient(app) as http:
+    with DoorClient(app) as http:
         a = http.post(
             "/api/agents/master", json={"model_name": WEIGHTS, "door": "mcp", "cadence": "events"}
         ).json()
@@ -863,7 +876,8 @@ def test_a_game_with_three_seated_checkpoints_and_each_reseated_station_reads_it
         h.take_over(Fake([reply("", call("read_journal", kind="notes"))]))
         read = tools_mod.call(back, name, "read_journal", {"kind": "notes"})
         assert any(e["text"] == note for e in read["entries"]), name
-        assert note in h.brief.text() or "The station's journal" in h.brief.text()
+        told = h.brief.situation  # the journal's last note is the game's (package 117)
+        assert note in told or "The station's journal" in told
     read = tools_mod.read_journal(back, MASTER, kind="notes")
     assert any(e["text"] == "The master's own note, by the player." for e in read["entries"])
     assert (

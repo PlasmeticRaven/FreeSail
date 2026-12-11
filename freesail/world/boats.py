@@ -36,6 +36,7 @@ from typing import Any
 from freesail import units
 from freesail.core.events import Severity
 from freesail.orders.errors import OrderError
+from freesail.physics.hull import WAY_ON_KN
 from freesail.physics.oars import FULL as FULL_STROKE
 from freesail.world.geo import distance_words
 
@@ -74,6 +75,20 @@ HOIST_OUT_WAY_MS = 2.0 * 0.514444
 # Hoisted out, she lies this far off the ship's lee quarter (metres; judgement: a boat's
 # length clear of the side).
 HOIST_OUT_OFF_M = 15.0
+# A boat towed astern on her painter (package 90, A4; a boat's `towed`, which no committed file
+# carries): hauled up alongside by the painter and manned at the gangway, she may be boarded with
+# a little way on, the ship eased (JUDGEMENT: at more she sheers about and fills alongside; no
+# period figure found), so the bound is three knots against a hoisting out's two; and manned she
+# lies astern on the painter, its scope (JUDGEMENT: a short painter's length, two of her lengths
+# and a little, so that she rides clear of the ship's stern).
+HAUL_ALONGSIDE_WAY_MS = 3.0 * 0.514444
+TOWED_ASTERN_M = 12.0
+# A boat is hoisted out and veered astern unmanned with no sternway on the ship (the owner's B-8
+# of 2026-12-05): a boat on her painter with the ship going astern rides up under the counter.
+# The bound is the half knot at which the ship's own readings say she is making sternway
+# (`physics.hull.WAY_ON_KN`, `api.readings.STERNWAY_WORDS`), so that a ship hove to with a few
+# tenths of drift astern, which her readings call no way on, still veers her.
+STERNWAY_HOIST_OUT_KN = WAY_ON_KN
 # Within this of a port's shore (metres), the boat is at the quay (a cable: the shore's spot
 # is a point of the chart, and the boat takes the ground or lies off the steps; judgement).
 QUAY_M = 200.0
@@ -140,6 +155,37 @@ def boat_named(ship_hull: Any, words: str = "") -> Any:
 # ---------------------------------------------------------------------------
 
 
+def way_on_her(ship_hull: Any, boat: Any = None) -> str:
+    """The words refusing a boat hoisted out while she has way on her (more than
+    `HOIST_OUT_WAY_MS` through the water), or "" where she may hoist one out. Shared by
+    `man_boat` and package 60's transfer. A towed boat (package 90, A4) is hauled alongside
+    and manned, not hoisted out, up to `HAUL_ALONGSIDE_WAY_MS`."""
+    way = abs(float(getattr(getattr(ship_hull.ship, "dyn", None), "u", 0.0) or 0.0))
+    if getattr(boat, "towed", False):
+        if way > HAUL_ALONGSIDE_WAY_MS:
+            return (
+                f"She has {units.ms_to_knots(way):.1f} knots of way on her; heave to or shorten "
+                "sail before the boat is hauled alongside and manned."
+            )
+        return ""
+    if way > HOIST_OUT_WAY_MS:
+        return (
+            f"She has {units.ms_to_knots(way):.1f} knots of way on her; heave to or come to an "
+            "anchor before the boat is hoisted out."
+        )
+    return ""
+
+
+def _launched(boat: Any) -> str:
+    """'hoisted out', or 'hauled alongside' of a boat towed astern (package 90, A4)."""
+    return "hauled alongside" if getattr(boat, "towed", False) else "hoisted out"
+
+
+def _back_aboard(boat: Any) -> str:
+    """'hoisted in', or 'veered astern on her painter again' of a towed boat (package 90, A4)."""
+    return "veered astern on her painter again" if getattr(boat, "towed", False) else "hoisted in"
+
+
 def man_boat(world: Any, ship_hull: Any, words: str = "", by: str = "") -> tuple[Any, str]:
     """The ship's boat manned as a hull of the world: (her hull, the words). Refused in
     words for a ship with no boat, a boat with no file of her own, a boat away on an
@@ -173,15 +219,14 @@ def man_boat(world: Any, ship_hull: Any, words: str = "", by: str = "") -> tuple
             f"{_cap(spec.name)} has no file of her own to be a vessel by: her errands are the "
             "script's ('send the boat ashore', 'send the boat to the <ship>')."
         )
-    way = abs(float(getattr(ship_hull.ship.dyn, "u", 0.0) or 0.0))
-    if way > HOIST_OUT_WAY_MS:
-        raise OrderError(
-            f"She has {units.ms_to_knots(way):.1f} knots of way on her; heave to or come to an "
-            "anchor before the boat is hoisted out."
-        )
+    refused = way_on_her(ship_hull, spec)
+    if refused:
+        raise OrderError(refused)
     pos = getattr(ship_hull, "position", None)
     if pos is None:
-        raise OrderError("The boat is hoisted out on the sphere alone; this world has no chart.")
+        raise OrderError(
+            f"The boat is {_launched(spec)} on the sphere alone; this world has no chart."
+        )
     # hoisted out and lying off the lee quarter
     wind = getattr(ship_hull, "wind", None)
     lee = (float(getattr(wind, "direction_from", 0.0)) + math.pi) if wind is not None else 0.0
@@ -189,6 +234,10 @@ def man_boat(world: Any, ship_hull: Any, words: str = "", by: str = "") -> tuple
     aft = heading + math.pi
     dx = HOIST_OUT_OFF_M * (0.7 * math.sin(lee) + 0.7 * math.sin(aft))
     dy = HOIST_OUT_OFF_M * (0.7 * math.cos(lee) + 0.7 * math.cos(aft))
+    if getattr(spec, "towed", False):
+        # package 90, A4: manned from alongside, she lies astern on her painter, not off the
+        # lee quarter where a boat hoisted out is put
+        dx, dy = TOWED_ASTERN_M * math.sin(aft), TOWED_ASTERN_M * math.cos(aft)
     where = pos.advanced(dx, dy)
     ship_name = str(getattr(ship_hull.ship, "name", "") or "the ship")
     name = f"the {ship_name}'s {spec.name.removeprefix('the ')}"
@@ -226,9 +275,10 @@ def man_boat(world: Any, ship_hull: Any, words: str = "", by: str = "") -> tuple
     )
     oars = _oars(hull)
     n = int(oars.number) if oars is not None else int(spec.oars)
+    lying = "astern on her painter" if getattr(spec, "towed", False) else "off the lee quarter"
     text = (
-        f"{_cap(spec.name)} hoisted out and manned: her coxswain and {n} oarsmen in her, "
-        f"lying off the lee quarter{' by ' + by if by else ''}."
+        f"{_cap(spec.name)} {_launched(spec)} and manned: her coxswain and {n} oarsmen in her, "
+        f"lying {lying}{' by ' + by if by else ''}."
     )
     ship_hull.record(
         Severity.NOTABLE,
@@ -400,7 +450,7 @@ def tow_with_boat(world: Any, ship_hull: Any, rest: str = "") -> str:
     _tow_station(hull, ship_hull, bearing)
     n = int(oars.number)
     text = (
-        f"{_cap(spec.name)} hoisted out and manned for the tow, the hawser's bight to her "
+        f"{_cap(spec.name)} {_launched(spec)} and manned for the tow, the hawser's bight to her "
         f"stern-sheets; she pulls {said} with {n} oars, and the ship's head will follow her."
     )
     ship_hull.record(
@@ -713,7 +763,7 @@ def come_alongside(world: Any, hull: Any, words: str = "") -> str:
     then = (
         f"alongside, {_boarders_words(world, hull)} aboard her"
         if other is not None
-        else "alongside, she is hoisted in"
+        else f"alongside, she is {_back_aboard(_spec_of(ship_hull, hull))}"
     )
     if _lug_set(hull):
         # under the lug: the coxswain steers for her, the lug taken in as she is hoisted
@@ -865,8 +915,8 @@ def hoist_in(world: Any, hull: Any) -> str:
     ship_hull.record(
         Severity.NOTABLE,
         "boat.hoisted_in",
-        f"{_cap(name)} alongside and hoisted in{who}; her people aboard, {folded} lines of her "
-        "log entered.",
+        f"{_cap(name)} alongside and {_back_aboard(spec)}{who}; her people aboard, {folded} lines "
+        "of her log entered.",
         data={"boat": boat_id, "folded": folded, "homes": sorted(home_ids)},
     )
     if was_followed:
@@ -882,7 +932,411 @@ def hoist_in(world: Any, hull: Any) -> str:
         vessel.done = True
     release_done(world)
     dealings.boat = BoatState(boat_name=spec.name if spec is not None else dealings.boat.boat_name)
-    return f"{_cap(name)} hoisted in; her people aboard."
+    return f"{_cap(name)} {_back_aboard(spec)}; her people aboard."
+
+
+# The hulls of boats towed astern, by the boat's file, read once a file for the tow's drag
+# (package 90, A4); held here and never pickled
+_TOWED_HULLS: dict[str, Any] = {}
+
+# A boat towed faster than her own hull speed (`Hull.hull_speed`, her file's): the ids of those
+# so towed now, in `ship.extra` under this key, said once as each passes it and again only after
+# she has fallen under `TOWED_TOO_FAST_REARM` of it (the lead's nudge 60, item 8: an hour at up
+# to 11.75 kn, the yawl's hull speed 5.4, and no word). Her drag past it is
+# `physics.integrate`'s, the hull's wave term carried on beyond the speed it stands for
+# (`TOW_WAKE_FACTOR`'s note): the figure has no ground there, and the words say what a boat so
+# towed does, she having no other way in the game to show it. JUDGEMENT on the words and the
+# re-arming (memory, unverified: a boat towed fast sheers about on her painter and ships water
+# over her bow or quarter, and ships hoisted theirs in before making sail at sea).
+# (a key of `ship.extra` as `boat_in_tow` is, not a kind: a dotted name reads as a log's kind to
+# the reach's guard, `tests/test_knowledge.py`)
+TOWED_TOO_FAST = "boat_towed_too_fast"
+TOWED_TOO_FAST_REARM = 0.9
+TOWED_TOO_FAST_WORDS = (
+    "{boat} towing too fast for her, sheering about astern on her painter and shipping water; "
+    "shorten sail to ease her."
+)
+
+
+def towed_boats(ship: Any) -> list[Any]:
+    """The boats her file tows astern on their painters (a boat's `towed`), in her file's order;
+    [] for a ship whose file tows none."""
+    boats = getattr(getattr(ship, "spec", None), "boats", None) or []
+    return [b for b in boats if getattr(b, "towed", False)]
+
+
+def errands_boat(ship: Any) -> Any:
+    """The boat her errands send, and the one her `BoatState` stands for where it names none: the
+    largest she carries (the launch or the long-boat; judgement: the errands here are cargo and
+    water), or None for a ship with no boat (`Dealings.boat_spec`)."""
+    boats = getattr(getattr(ship, "spec", None), "boats", None) or []
+    return max(boats, key=lambda b: (b.tons, b.length_ft)) if boats else None
+
+
+def state_boat(ship_hull: Any) -> Any:
+    """The boat the ship's `BoatState` stands for, the one `cut the boat adrift` loses
+    (`lose_boat`): her file's boat by the state's `boat_id` (a boat manned, or sent by her
+    name), else the errands' boat (`errands_boat`); None for a ship with no boat."""
+    state = getattr(getattr(ship_hull, "dealings", None), "boat", None)
+    boats = getattr(getattr(getattr(ship_hull, "ship", None), "spec", None), "boats", None) or []
+    named = str(getattr(state, "boat_id", "") or "")
+    return next((b for b in boats if b.id == named), None) or errands_boat(ship_hull.ship)
+
+
+def _in_tow(ship: Any, state: Any) -> list[tuple[Any, Any]]:
+    """Each towed boat in tow now with her hull (`keep_in_tow`'s): not the boat away or lost
+    (`state`, the ship's `BoatState`: hers by id, or the errands' boat where it names none, as a
+    boat lost at home does), nor one stove by a shot, nor one with no file of her own to be a hull
+    by. (The lead's nudge 88, item 1, found by it: cut adrift or swamped before she was ever sent,
+    her state names no boat, and she was kept in tow, her drag on the ship.)"""
+    gone = None
+    if state.away or state.lost:
+        boat = errands_boat(ship) if not state.boat_id else None
+        gone = str(state.boat_id) if state.boat_id else (boat.id if boat is not None else None)
+    # a boat towed astern stove by a shot is cut adrift (`combat.hits`; the lead's nudge 76,
+    # item 3): in tow no longer
+    extra = getattr(ship, "extra", None)
+    stove = set(extra.get("boats_stove") or ()) if isinstance(extra, dict) else set()
+    return [
+        (b, h)
+        for b in towed_boats(ship)
+        if b.id != gone and b.id not in stove and (h := _towed_hull(b)) is not None
+    ]
+
+
+def boats_in_tow_now(world: Any) -> set[str]:
+    """The ids of the ship's towed boats in tow now, by `keep_in_tow`'s rule, for the served
+    snapshot (package 90, the lead's nudge 88, item 1): none where her dealings keep no boat (a
+    ship alone, whose boats nothing keeps in tow)."""
+    dealings = getattr(world, "dealings", None)
+    state = getattr(dealings, "boat", None)
+    if state is None:
+        return set()
+    return {b.id for b, _ in _in_tow(world.ship, state)}
+
+
+def served_boats(ship: Any) -> list[Any]:
+    """The boats served to the viewer (`api.queries`; Design-Package90-Boat.md §2.5, item 1): her
+    errands' boat, which stands for all, and any other her file tows, in her file's order; [] for
+    a ship with no boat."""
+    boats = getattr(getattr(ship, "spec", None), "boats", None) or []
+    errands = errands_boat(ship)
+    return [b for b in boats if b is errands or getattr(b, "towed", False)]
+
+
+def boat_place(world: Any, boat: Any, in_tow: set[str]) -> str:
+    """Where a served boat is now (§2.5, item 1): "aboard" (on the booms), "in_tow", "away" (on an
+    errand, or manned as a hull) or "lost" (swamped, cut adrift, or stove by a shot as she
+    towed). `in_tow`, `boats_in_tow_now`'s. A ship with no dealings keeps no boat's state: hers is
+    her `towed`."""
+    state = getattr(getattr(world, "dealings", None), "boat", None)
+    towed = bool(getattr(boat, "towed", False))
+    if state is None:
+        return "in_tow" if towed else "aboard"
+    errands = errands_boat(world.ship)
+    named = str(state.boat_id or (errands.id if errands is not None else ""))
+    if boat.id == named and state.lost:
+        return "lost"
+    if boat.id == named and state.away:
+        return "away"
+    if boat.id in in_tow:
+        return "in_tow"
+    return "lost" if towed else "aboard"
+
+
+def keep_in_tow(ship: Any, state: Any) -> None:
+    """The boats towed astern on their painters (package 90, A4; a boat's `towed`), their hulls
+    kept as `ship.extra["boat_in_tow"]` while each is in tow, for her drag on the ship's way
+    (`physics.integrate.step`, the trawl's road): not the boat away (on an errand, manned as a
+    hull, towing ahead) or lost (`state`, the ship's `BoatState`), nor one with no file of her
+    own to be a hull by. The key is gone when none is in tow; a ship whose file tows no boat is
+    never given it. Kept every tick by her dealings."""
+    extra = getattr(ship, "extra", None)
+    if not isinstance(extra, dict):
+        return
+    if not towed_boats(ship):
+        # none in tow (hoisted in since, or never towed): nothing of a tow is left on her
+        extra.pop("boat_in_tow", None)
+        extra.pop(TOWED_TOO_FAST, None)
+        return
+    in_tow = _in_tow(ship, state)
+    if in_tow:
+        extra["boat_in_tow"] = tuple(h for _, h in in_tow)
+    else:
+        extra.pop("boat_in_tow", None)
+    _towed_too_fast(ship, extra, in_tow, state)
+
+
+def stove_in_tow(world: Any, ship_hull: Any) -> None:
+    """The ship's boat towed astern stove by a shot (`combat.hits`, `ship.extra["boats_stove"]`)
+    is lost, cut adrift, by the road a boat swamped or cut adrift by order takes (`lose_boat`):
+    sent, manned and used by nobody till the yard replaces her (package 90, the lead's nudge 77,
+    item 1: stove and cut adrift, she was still sent ashore, laid out the kedge and was gone to).
+    Once; nothing of a boat away, lost already or on the booms. Kept every tick by her
+    dealings, after `keep_in_tow`."""
+    dealings = getattr(ship_hull, "dealings", None)
+    if dealings is None:
+        return
+    state = dealings.boat
+    if state.away or state.lost:
+        return
+    extra = getattr(ship_hull.ship, "extra", None)
+    stove = set(extra.get("boats_stove") or ()) if isinstance(extra, dict) else set()
+    boat = dealings.boat_spec()
+    if boat is None or not getattr(boat, "towed", False) or boat.id not in stove:
+        return
+    lose_boat(world, ship_hull, "stove", "stove by a shot as she towed astern, and cut adrift")
+
+
+def _towed_too_fast(ship: Any, extra: dict, in_tow: list, state: Any) -> None:
+    """Each boat in tow faster than her hull speed said once as she passes it (`TOWED_TOO_FAST`);
+    nothing of a boat away or lost, or of a ship making sternway (her painter slack)."""
+    dyn = getattr(ship, "dyn", None)
+    u = float(getattr(dyn, "u", 0.0) or 0.0)
+    fast = set(extra.get(TOWED_TOO_FAST) or ())
+    now = set()
+    for boat, hull in in_tow:
+        hull_speed = float(getattr(hull, "hull_speed", 0.0) or 0.0)
+        if hull_speed <= 0.0:
+            continue
+        if u > hull_speed or (boat.id in fast and u > TOWED_TOO_FAST_REARM * hull_speed):
+            now.add(boat.id)
+            if boat.id not in fast and hasattr(ship, "note"):
+                name = _cap(str(getattr(state, "boat_name", "") or "the boat"))
+                ship.note(
+                    "notable",
+                    "boat.towed_too_fast",
+                    TOWED_TOO_FAST_WORDS.format(boat=name),
+                    None,
+                    {
+                        "boat": boat.id,
+                        "knots": round(units.ms_to_knots(u), 2),
+                        "hull_speed_kn": round(units.ms_to_knots(hull_speed), 2),
+                    },
+                )
+    if now:
+        extra[TOWED_TOO_FAST] = tuple(sorted(now))
+    else:
+        extra.pop(TOWED_TOO_FAST, None)
+
+
+def _towed_hull(boat: Any) -> Any:
+    """A towed boat's hull (`ship.parts.Hull`): from her own file, or, with none, from the
+    stand-in's (`stand_in_file`; the owner's B-2 of 2026-12-05). None for no hull to be had."""
+    path = str(getattr(boat, "file", "") or "") or stand_in_file(boat)
+    if not path:
+        return None
+    if path not in _TOWED_HULLS:
+        from freesail.ship.loader import load_ship
+
+        _TOWED_HULLS[path] = load_ship(path).hull
+    return _TOWED_HULLS[path]
+
+
+# A boat with no file of her own (the launch or long-boat of eleven ships of today) is towed by a
+# stand-in: the committed boat file nearest her in kind and length, chosen here and never written
+# into her ship's file (the owner's B-2 of 2026-12-05; Design-Package90-Boat.md §2.1). Each file
+# by its kind's family and its length in feet; a boat's kind by its family (JUDGEMENT: a barge
+# and a pinnace are long pulling boats as a cutter is, a jolly boat and a punt small ones as a
+# yawl is, as the brig's and the merchant brig's jolly boats are manned on the yawl's file).
+STAND_IN_FILES = (
+    ("launch", 25.0, "data/ships/boat-launch-25.yaml"),
+    ("launch", 31.0, "data/ships/boat-launch-31.yaml"),
+    ("cutter", 23.0, "data/ships/boat-cutter-23.yaml"),
+    ("cutter", 28.0, "data/ships/boat-cutter-28.yaml"),
+    ("yawl", 16.0, "data/ships/boat-yawl-16.yaml"),
+)
+STAND_IN_FAMILY = {
+    "launch": "launch",
+    "long-boat": "launch",
+    "long boat": "launch",
+    "cutter": "cutter",
+    "barge": "cutter",
+    "pinnace": "cutter",
+    "yawl": "yawl",
+    "jolly boat": "yawl",
+    "punt": "yawl",
+    "gig": "yawl",
+}
+
+
+def stand_in_file(boat: Any) -> str:
+    """The committed boat file a boat with none of her own is towed by (`STAND_IN_FILES`): of her
+    kind's family, the nearest her length, the shorter of two as near (her hull speed the lower,
+    so her tow's bound the stricter); of a kind the table knows not, the nearest of all. "" for
+    no boat."""
+    if boat is None:
+        return ""
+    family = STAND_IN_FAMILY.get(str(getattr(boat, "kind", "") or "").lower())
+    files = [f for f in STAND_IN_FILES if f[0] == family] or list(STAND_IN_FILES)
+    length = float(getattr(boat, "length_ft", 0.0) or 0.0)
+    return min(files, key=lambda f: (abs(f[1] - length), f[1]))[2]
+
+
+def tow_limit_ms(boat: Any) -> float:
+    """The most way (m/s) a boat may be hoisted out and towed astern with, unmanned (`veer the
+    boat astern`, and clearing for action): her hull's own hull speed, past which
+    `_towed_too_fast` says she sheers about and ships water (the owner's B-4 of 2026-12-05, "up
+    to her towing speed"), the stand-in's for a boat with no file. 0 for no hull."""
+    hull = _towed_hull(boat)
+    return float(getattr(hull, "hull_speed", 0.0) or 0.0) if hull is not None else 0.0
+
+
+def _sea_swamps(world: Any, boat: Any) -> str:
+    """The sea's words where it is one a boat of her length is swamped in alongside or astern
+    (`SWAMP_STATES_SMALL`, `_LARGE`: the table `tow her with the boat` refuses by), else ""."""
+    sea = getattr(world, "sea", None)
+    if sea is None:
+        return ""
+    try:
+        state = str(sea.reading().state)
+        words = str(sea.reading().words)
+    except Exception:  # noqa: BLE001  (a sea that cannot be read stops no boat)
+        return ""
+    length_ft = float(getattr(boat, "length_ft", 16.0) or 16.0)
+    states = SWAMP_STATES_SMALL if length_ft < SMALL_BOAT_FT else SWAMP_STATES_LARGE
+    return (words or state) if state in states else ""
+
+
+def _boat_gone(ship: Any, dealings: Any, stove: bool = True) -> tuple[Any, str]:
+    """The errands' boat (`errands_boat`: one stands for all) and the words refusing work on her
+    where she is none to work, as a clause: no boat, lost or away, in `send the boat`'s own
+    words (`Dealings._send_boat`), or (`stove`) stove on the booms by a shot (`combat.hits`),
+    which would fill astern; "" where she is the ship's to work. `dealings`, the ship's."""
+    boat = errands_boat(ship)
+    if boat is None or dealings is None:
+        return boat, "she carries no boat: the ship's file lists none"
+    state = dealings.boat
+    if state.lost:
+        lost = state.lost_words or state.lost
+        return boat, f"{boat.name} is lost: {lost}; a new one is the yard's"
+    if state.away:
+        return boat, f"{boat.name} is away already"
+    extra = getattr(ship, "extra", None)
+    if stove and isinstance(extra, dict) and boat.id in (extra.get("boats_stove") or ()):
+        return boat, f"{boat.name} is stove by a shot; she would fill"
+    return boat, ""
+
+
+def sternway_kn(ship: Any) -> float:
+    """Her sternway in knots where her readings say she is making sternway
+    (`STERNWAY_HOIST_OUT_KN` or more astern), else 0: no boat is hoisted out with it (B-8)."""
+    u = float(getattr(getattr(ship, "dyn", None), "u", 0.0) or 0.0)
+    astern = units.ms_to_knots(-u)
+    return astern if astern >= STERNWAY_HOIST_OUT_KN else 0.0
+
+
+def veer_astern_refused(world: Any, ship: Any, dealings: Any) -> str:
+    """The words refusing `veer the boat astern` (the owner's B-4 to B-6 of 2026-12-05), or "",
+    as a clause: the order's reply makes it a sentence, and the work's `on_fail` reads it after
+    "Could not veer the boat astern:", as the house's refusals read. No boat, lost or away; in
+    tow already; sternway on her (`sternway_kn`, the owner's B-8); more way on her than the boat
+    may be towed at (`tow_limit_ms`); a sea she would swamp in astern."""
+    boat, gone = _boat_gone(ship, dealings)
+    if gone:
+        return gone
+    name = boat.name
+    if getattr(boat, "towed", False):
+        return f"{name} is towing astern on her painter already"
+    astern = sternway_kn(ship)
+    if astern:
+        return (
+            f"she is making {astern:.1f} knots of sternway; {name} veered astern would ride up "
+            "under her counter; wait until she has headway"
+        )
+    way = abs(float(getattr(getattr(ship, "dyn", None), "u", 0.0) or 0.0))
+    limit = tow_limit_ms(boat)
+    if way > limit:
+        return (
+            f"she has {units.ms_to_knots(way):.1f} knots of way on her; {name} towed at more "
+            f"than {units.ms_to_knots(limit):.1f} sheers about and ships water; shorten sail "
+            "before she is hoisted out"
+        )
+    sea = _sea_swamps(world, boat)
+    if sea:
+        return f"{name} would swamp astern in this sea ({sea}); wait for it to go down"
+    return ""
+
+
+def hoist_in_refused(world: Any, ship: Any, dealings: Any) -> str:
+    """The words refusing `hoist in the boat` (the owner's B-5 of 2026-12-05), or "", as a clause
+    (as `veer_astern_refused`'s): no boat, lost or away; aboard already; more way on her than a
+    boat is hauled alongside with (`HAUL_ALONGSIDE_WAY_MS`, as for manning her from the tow); a
+    sea she would be stove in against the side."""
+    boat, gone = _boat_gone(ship, dealings, stove=False)  # stove, she is on the booms
+    if gone:
+        return gone
+    name = boat.name
+    if not getattr(boat, "towed", False):
+        return f"{name} is aboard, griped on the booms"
+    way = abs(float(getattr(getattr(ship, "dyn", None), "u", 0.0) or 0.0))
+    if way > HAUL_ALONGSIDE_WAY_MS:
+        return (
+            f"she has {units.ms_to_knots(way):.1f} knots of way on her; heave to or shorten sail "
+            f"before {name} is hauled alongside and hoisted in"
+        )
+    sea = _sea_swamps(world, boat)
+    if sea:
+        return f"too much sea to hoist {name} in ({sea}); she would be stove against the side"
+    return ""
+
+
+def put_in_tow(ship: Any) -> None:
+    """The errands' boat veered astern on her painter: in tow from now (her `towed`, the place
+    every reader of it reads; the owner's B-1 of 2026-12-05), her drag on from the next tick."""
+    boat = errands_boat(ship)
+    if boat is not None:
+        boat.towed = True
+
+
+def take_aboard(ship: Any) -> None:
+    """The errands' boat hoisted in and griped on the booms: in tow no longer, her drag and her
+    words of towing too fast off the ship at once (her dealings keep a towed boat alone)."""
+    boat = errands_boat(ship)
+    if boat is not None:
+        boat.towed = False
+    extra = getattr(ship, "extra", None)
+    if isinstance(extra, dict):
+        extra.pop("boat_in_tow", None)
+        extra.pop(TOWED_TOO_FAST, None)
+
+
+def clearing_tows(ship: Any) -> str:
+    """Clearing for action's boats (the owner's T-h, B-3 and B-4 of 2026-12-05): the errands'
+    boat on the booms is hoisted out and towed astern where her way and the sea allow, unmanned,
+    in the boats share's own time (all hands at it). Returns what was done: "towed" (in tow from
+    now), "sternway" (the owner's B-8), "way" or "sea" (left griped on the booms, and why), or ""
+    where nothing is hers to do (no boat, lost, away, stove, in tow already, a boat's own hull,
+    or a ship alone with no World)."""
+    from freesail.evolutions.scripts import _world_of
+
+    if not isinstance(getattr(ship, "extra", None), dict):
+        return ""
+    if getattr(getattr(ship, "spec", None), "oars", None) is not None:
+        return ""
+    world = _world_of(ship)
+    dealings = getattr(world, "dealings", None)
+    boat = errands_boat(ship)
+    if dealings is None or boat is None or getattr(boat, "towed", False):
+        return ""
+    if _boat_gone(ship, dealings)[1]:
+        return ""  # lost, away or stove: griped on the booms, or gone, as before
+    if sternway_kn(ship):
+        return "sternway"
+    way = abs(float(getattr(getattr(ship, "dyn", None), "u", 0.0) or 0.0))
+    if way > tow_limit_ms(boat):
+        return "way"
+    if _sea_swamps(world, boat):
+        return "sea"
+    put_in_tow(ship)
+    return "towed"
+
+
+def _spec_of(ship_hull: Any, hull: Any) -> Any:
+    """The boat's entry in her ship's file, for the boat manned as this hull; None if none."""
+    boat_id = str(hull.__dict__.get("boat_id") or ship_hull.dealings.boat.boat_id)
+    boats = getattr(ship_hull.ship.spec, "boats", None) or []
+    return next((b for b in boats if b.id == boat_id), None)
 
 
 # ---------------------------------------------------------------------------
@@ -925,6 +1379,14 @@ def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "") -> str:
         if vessel is not None:
             vessel.done = True
         release_done(world)
+    saved = ""
+    if getattr(state, "load_of", 0) or (state.away and not state.hull and state.people):
+        # a load of a transfer in her or told off for her (package 60), or a person she
+        # carries on any errand (the lead's third reading of 52d99b9a, item 6): never lost from
+        # every muster and log, nor a person left nowhere (`transfer.boat_lost`)
+        from freesail.world.transfer import boat_lost
+
+        saved = boat_lost(_root(world), ship_hull, state)
     when = world.clock.ship_time
     dealings.boat = BoatState(
         boat_name=name,
@@ -934,7 +1396,7 @@ def lose_boat(world: Any, ship_hull: Any, how: str, words: str = "") -> str:
         lost_words=f"{how} on the {when.day}{_th(when.day)}",
     )
     people_words = f"; {', '.join(lost)} lost with her" if lost else ""
-    text = f"{_cap(name)} {words or how}{people_words}. A new one is the yard's."
+    text = f"{_cap(name)} {words or how}{people_words}{saved}. A new one is the yard's."
     ship_hull.record(
         Severity.URGENT, "boat.lost", text, data={"how": how, "lost": lost, "boat": state.boat_id}
     )

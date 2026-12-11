@@ -131,8 +131,10 @@ def hail_order(world: Any, who_words: str, words: str) -> tuple[str, str, dict[s
             f"She is beyond hail, {cables:.1f} cables off; within four cables she may be "
             "spoken by the trumpet."
         )
-    captain = getattr(world, "captain", None)
-    role = str(getattr(captain, "role", "") or "kings-ship")
+    from freesail.world.service import service_role
+
+    # her captain's role, else her service's (her papers first; package 121)
+    role = service_role(world)
     said = " ".join(str(words or "").split()).strip(" '\"") or standard_hail(role)
     tick = int(world.clock.tick)
     who = _words_for(world, vessel)
@@ -448,6 +450,19 @@ def answer_by_table(world: Any, vessel: Any, said: str, other_world: Any = None)
     role = str(getattr(brain, "role", "") or "")
     if other_world is not None:
         role = str(getattr(getattr(other_world, "captain", None), "role", "") or role)
+        if not role and getattr(other_world, "parent", None) is None:
+            # the player's own ship hailed, her captain with no role: she answers as her
+            # service (her papers first; package 121), not as a merchantman by default
+            from freesail.world.service import service_role
+
+            role = service_role(other_world)
+    if not role and other_world is None:
+        # a far ship with no captain yet (put on the sea and given no intent) answers as what
+        # she is by her description, as her flags are read (`flags.shown_by`): a ship of the
+        # line or a frigate is a King's ship and carries no cargo to answer "in ballast" for
+        from freesail.world.brains import role_of_vessel
+
+        role = role_of_vessel(vessel, getattr(brain, "intent", None))
     if not role:
         role = "merchant"
     from freesail.world.signals import colours_of
@@ -492,7 +507,11 @@ def _fills(
     if lying:
         names = [str(n) for n in ((table.get("lies") or {}).get(nation) or ["Nancy"])]
         name = names[rng.randrange(len(names))]
-    kind = str(vessel.kind or "a ship").removeprefix("a ")
+    from freesail.world.ships import rigged
+
+    # the navy's word for her is how she is rigged (`ships.rigged`): "His Majesty's ship", a ship
+    # of the line among them
+    kind = rigged(str(vessel.kind or "a ship")).removeprefix("a ")
     if "brig" in kind and "sloop" in str(vessel.description or ""):
         kind = "sloop"
     navy = str((table.get("navy") or {}).get(nation) or "the {kind} {name}").format(
@@ -580,12 +599,21 @@ def _heave_to(world: Any, vessel: Any, role: str, other_world: Any, hailer_world
     table = _table().get("heave_to") or {}
     nations = getattr(world, "nations", None)
     hailer_nation = _own_nation(hailer_world)
-    hailer_captain = getattr(hailer_world, "captain", None)
-    hailer_role = str(getattr(hailer_captain, "role", "") or "")
-    hailer_navy = (
-        hailer_role in ("kings-ship", "cruiser", "commodore")
-        or getattr(hailer_world, "parent", None) is None
-    )
+    from freesail.world.service import KINGS, PRIVATEER, papers_service
+
+    # a neutral heaves to for a King's ship or a privateer (her letter of marque carried the
+    # right to bring to and examine in war), not for a merchantman by her papers (package
+    # 121); where her papers say nothing, her captain's role, and the player's own ship the
+    # navy's as before
+    papered = papers_service(hailer_world)
+    if papered is not None:
+        hailer_navy = papered in (KINGS, PRIVATEER)
+    else:
+        hailer_role = str(getattr(getattr(hailer_world, "captain", None), "role", "") or "")
+        hailer_navy = (
+            hailer_role in ("kings-ship", "cruiser", "commodore", "privateer")
+            or getattr(hailer_world, "parent", None) is None
+        )
     at_war = bool(nations is not None and nations.at_war(hailer_nation, str(vessel.nation)))
     if role in ("kings-ship", "cruiser", "commodore"):
         return str(table.get("declines") or "")

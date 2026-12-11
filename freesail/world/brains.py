@@ -44,15 +44,18 @@ from freesail.world.captains import (
     station_off,
 )
 from freesail.world.geo import Position, bearing_and_distance, destination
+from freesail.world.hulls import players_id
 from freesail.world.ships import PLAYER_ID
 
 __all__ = [
     "AT_ANCHOR_LEAST_S",
+    "AT_ANCHOR_MOST_S",
     "FAR_DETAIL_STATES",
     "HAIL_REACH_M",
     "IN_PORT_WAIT_S",
     "PLAYER_ID",
     "FarCaptain",
+    "bound_ports",
     "perceive_vessel",
     "resolve_state",
     "role_of_vessel",
@@ -70,14 +73,42 @@ __all__ = [
 # only what she does. Her business in port is a wait (`IN_PORT_WAIT_S`: a tide and a day's
 # dealing, judgement; the small economy is 43b's), her anchorage in shelter is kept until
 # the weather clears by day and `AT_ANCHOR_LEAST_S` has passed (judgement: an hour, so that
-# a clearing of a minute does not weigh her). The player's ship is a sail to her under the
+# a clearing of a minute does not weigh her), and a weigh that leaves her at anchor is tried
+# again only when as long again has passed. The player's ship is a sail to her under the
 # id `PLAYER_ID`, her colours taken as shown (a King's ship wears them; a merchantman
 # shows them when asked, and nothing of the player's models his colours yet).
 IN_PORT_WAIT_S = 12 * 3600
 AT_ANCHOR_LEAST_S = 3600
+# The tick of her last weigh from an anchorage, in her captain's business (`FarCaptain._work`),
+# and how many weighs in a row have left her riding where she lay (`WEIGH_TRIES`). Each such
+# weigh doubles the wait before the next, from `AT_ANCHOR_LEAST_S` to `AT_ANCHOR_MOST_S`
+# (JUDGEMENT: a day; a master who cannot get away waits on a change of wind or tide, and is
+# not asked every hour for ever: an hour, two, four, eight, sixteen, then a day).
+WEIGHED = "weighed"
+WEIGH_TRIES = "weigh_tries"
+AT_ANCHOR_MOST_S = 24 * 3600
 # The states the far-detail body resolves without a brain (spec M6 §4; package 40): on
 # passage is her plan, hove to is no way. A vessel with a brain resolves every state.
 FAR_DETAIL_STATES: tuple[str, ...] = ("on passage", "hove to for weather", "in company")
+
+
+def bound_ports(brain: Any) -> tuple[str, ...]:
+    """The ports a far ship anchored within a port's reach is in port at by the world's rule
+    (`Ports.in_port_at`): the one her intent is bound for (a trade's market, a passage's or a
+    letter's end, the home of a run home), drawn or placed lying there or come to in it; and,
+    while she is in port, the one she lies in (`_departing`) until she sails. Not the port
+    her intent sails from, where she lies drawn for her voyage out (`Business._anchored_in`)
+    or placed (a fisherman in her home): lying ready there she waits on the wind and the
+    daylight, at anchor, as on the trunk, and the port's business is the one she arrives at
+    (the lead's ruling on the third build). Empty without a brain or an intent: the nearest
+    outer road within its reach alone then says it."""
+    intent = getattr(brain, "intent", None)
+    if intent is None:
+        return ()
+    out = [] if intent.kind in ("station", "fish") else [str(intent.destination)]
+    if getattr(brain, "state", None) == "in port":
+        out.append(str(getattr(brain, "_departing", "") or ""))  # where she lies, till she sails
+    return tuple(dict.fromkeys(x for x in out if x))
 
 
 def perceive_vessel(world: Any, vessel: Any, brain: Any = None) -> Perception:
@@ -138,6 +169,16 @@ def perceive_vessel(world: Any, vessel: Any, brain: Any = None) -> Perception:
             p.reach_nm = float(getattr(best[0], "reach_nm", IN_PORT_NM))
             if p.anchor_down and best[1] <= p.reach_nm:
                 p.in_port = best[0].id
+        if p.anchor_down and not p.in_port and hasattr(ports, "in_port_at"):
+            # the world's own rule (`Ports.in_port_at`): within the port's reach of its roads,
+            # its anchorage or its mooring, for a ship who has arrived. A trader come to at
+            # Dover's anchorage bound for Dover is in port and does her business there; a ship
+            # come to for shelter at a port on the way to another, or lying drawn for her
+            # voyage out at the Havre's Little Road (three miles inside the Great Road), is at
+            # anchor, and weighs by the weather and the hour (`bound_ports`)
+            lying = ports.in_port_at(here)
+            if lying is not None and lying.id in bound_ports(brain):
+                p.in_port = lying.id
     spoken = brain.spoken_ids if brain is not None else set()
     glass_for = brain._stranger if brain is not None else None
     p.strangers = world.vessels.strangers_of(world, vessel, spoken, glass_for)
@@ -211,13 +252,29 @@ def own_sub_type_role(world: Any) -> str:
     return description_role(rows[0]) if rows else ""
 
 
+# The descriptions that sail by the King's ship's doctrine with no role or intent to say
+# otherwise (`role_of_vessel`): the frigate; package 75's new men of war; and package 90's
+# corvette, three-decker and xebec, keyed before their files come (docs/design/Plan-Package90.md
+# §5.1 item 7)
+_KINGS_SHIP_DESCRIPTIONS = (
+    "frigate",
+    "sixty-four",
+    "razee",
+    "seventy-four",
+    "corvette",
+    "three-decker",
+    "xebec",
+)
+
+
 def role_of_vessel(vessel: Any, intent: Intent | None) -> str:
     """The doctrine a far-detail vessel's captain sails by, by her description and her
     intent (package 43: "a doctrine by nation and role"): a frigate is a King's ship; a
     brig-sloop is a cruiser, and so is a cutter on a station; a letter or the mail is the
     packet's; a merchant brig, a schooner or a cutter in trade is the merchant's. A role
     her scenario gave her (`Vessel.role`, package 75) comes first, whatever the rest say;
-    the sixty-four, the razee and the seventy-four are King's ships as the frigate is; and
+    the sixty-four, the razee and the seventy-four are King's ships as the frigate is, and so
+    are package 90's corvette, three-decker and xebec (keyed before their files come); and
     the sub-types package 75 adds (`SUB_TYPE_ROWS`) sail by their description's first role
     where the intent's kind names none (Build-Ships.md §8.1: "the first the one the intent
     rules give"): a revenue cutter the revenue's, a hired armed cutter a cruiser's, a
@@ -241,8 +298,8 @@ def role_of_vessel(vessel: Any, intent: Intent | None) -> str:
     first = sub_type_role(vessel)
     if first:
         return first  # package 75 (SW-4): her file's first role for the row
-    if key in ("frigate", "sixty-four", "razee", "seventy-four"):
-        return "kings-ship"  # package 75: the new men of war's descriptions with the frigate
+    if key in _KINGS_SHIP_DESCRIPTIONS:
+        return "kings-ship"
     if key == "brig-sloop":
         return "cruiser"
     if key == "cutter" and kind == "station":
@@ -267,6 +324,13 @@ _DETOUR_STATES = frozenset(
     }
 )
 _PLAN_STATES = frozenset({"on passage", "beating", "keeping station", "in company"})
+# The key of the brain's business that marks the plan-state road into an action (package 75,
+# the review's mends of the lead's notes of 12 and 13 November): a far ship gone `engaging`
+# from a plan state holds the plan she had (`saved_plan`), which no detour of the action
+# (taking possession, evading, in distress) overwrites and which she takes up at her next plan
+# state; while it is set her mark is kept in hand each minute (`FarCaptain._take_mark`).
+# Package 74's road into an action (engaging from a detour) never sets it, and is as it was.
+PASSAGE_HELD = "passage_held"
 
 
 def _plan_of_legs(legs: list[Leg]) -> list[tuple[Any, ...]]:
@@ -326,7 +390,8 @@ class FarCaptain(Judgement):
         self._stranger: str | None = None
         self.spoken_ids: set[str] = set()
         self.given_up: set[str] = set()
-        self.fired_on: set[str] = set()  # the ships that fired on her (package 70)
+        # the ships that fired on her (package 70): her row of the one record (`Judgement.
+        # fired_on`, `relations.fired_on`), shared with her hull's captain
         self.recognised: dict[str, dict[str, Any]] = {}  # package 71: by signal or hail
         self.pirates: set[str] = set()  # seen to fire under false colours (package 71)
         self._business: dict[str, Any] = {}
@@ -485,17 +550,56 @@ class FarCaptain(Judgement):
             self.vessel.tack = 0.0
             self.planned = True
             return
+        if self._departing and not self._lying_at(self._departing):
+            # a passage laid at sea is laid from where she is: the port she weighed from is
+            # forgotten once she is beyond its reach, where its track to sea would turn her back
+            self._departing = ""
         try:
             legs = Planner(self.world).legs_for(self.intent, self.vessel.position, self._departing)
         except ValueError as e:
             self.vessel.warning = f"cannot lay the plan for {self.intent.words}: {e}"
             legs = []
+        if self._departing:
+            legs = self._weighed_from(legs)
         plan = _plan_of_legs(legs)
         self.vessel.plan = plan
         self.vessel.cycle = False
         self.vessel.saved_plan = None
         self.vessel.tack = 0.0
         self.planned = True
+
+    def _lying_at(self, port_id: str) -> bool:
+        """Whether she lies within the port's reach (`Ports.in_port_at`)."""
+        ports = getattr(self.world, "ports", None)
+        if ports is None or not hasattr(ports, "in_port_at"):
+            return True
+        lying = ports.in_port_at(self.vessel.position)
+        return lying is not None and lying.id == port_id
+
+    def _weighed_from(self, legs: list[Leg]) -> list[Leg]:
+        """The legs out of the port she weighs from. Every port's track to sea begins at its
+        anchorage (the Havre's at the Little Road, beyond the port's reach of its Great
+        Road): where she lies at it, it is where she is, not a mark to anchor at, and it is
+        left out, it alone (a passage laid later, home to that port, anchors her there).
+        Where it was the only anchorage of the legs, the destination's is laid at their end,
+        as the planner lays it when the tracks give none (`Planner.legs_for`), so that she
+        comes to in the port she is bound for and does not end her voyage off it."""
+        first = legs[0] if legs else None
+        if first is None or first.kind != "anchorage" or first.port != self._departing:
+            return legs
+        _, off = bearing_and_distance(self.vessel.position, first.position)
+        if off / units.NAUTICAL_MILE > first.reached_nm:
+            return legs
+        out = legs[1:]
+        if any(leg.kind == "anchorage" for leg in out):
+            return out
+        intent = self.intent
+        if intent is None or intent.kind in ("station", "fish"):
+            return out
+        port = Planner(self.world)._port(intent.destination)
+        if port is not None:
+            out.append(Leg(port.anchorage.name, port.anchorage.position, "anchorage", 0.5, port.id))
+        return out
 
     def _station_mark(self) -> Position | None:
         if not self._stationed():
@@ -545,7 +649,11 @@ class FarCaptain(Judgement):
 
     def _enemy_struck(self, p: Perception) -> bool:
         # the far body has no battery: the nearest enemy within the breaking-off distance
-        # struck is the mark struck (the far fight is 74's; `combat/far.py` the measure)
+        # struck is the mark struck (the far fight is 74's; `combat/far.py` the measure), by the
+        # one answer (`relations.STRUCK`, the lead's readings of cda12ec9, (F2)): nobody's prize
+        # yet, and struck to her or to no other who is there to take her
+        from freesail.world import relations as R
+
         th = self.doctrine.threshold if self.doctrine is not None else (lambda k, v=None: v)
         for s in p.strangers:
             if s.get("estimate_m") is None:
@@ -557,7 +665,7 @@ class FarCaptain(Judgement):
                 continue
             if float(s["estimate_m"]) / units.NAUTICAL_MILE > float(th("break_off_nm", 2.0)):
                 continue
-            if self._stranger_struck(s):
+            if R.still(self.world, self.vessel, str(s.get("id") or ""), R.STRUCK):
                 self._stranger = str(s.get("id") or "")  # the mark he takes possession of
                 return True
         return False
@@ -628,13 +736,69 @@ class FarCaptain(Judgement):
             if enemy is not None:
                 self._stranger = enemy.get("id")
                 self.vessel.plan = [("away", self._stranger)]
+        elif state == "engaging" and self._business.get(PASSAGE_HELD):
+            # gone engaging from a plan state alone (package 75); package 74's road from a
+            # detour keeps the chase leg of the mark it entered with, as it did
+            self._take_mark(p)
         elif state == "at anchor":
-            since = self._state_entered or 0
+            # the hour at anchor counted from her coming to it, or from a weigh that left her
+            # riding there still (a plan that anchors her where she lies is not laid again
+            # every minute of the day)
+            entered = self._state_entered or 0
+            weighed = int(self._business.get(WEIGHED, 0))
+            # the weighs that left her riding here, counted afresh when she comes to anew
+            tries = int(self._business.get(WEIGH_TRIES, 0)) if weighed >= entered else 0
+            wait = min(AT_ANCHOR_LEAST_S * 2**tries, AT_ANCHOR_MOST_S)
             clear = p.visibility not in ("a mile", "a cable")
-            if clear and p.daylight == "day" and p.tick - since >= AT_ANCHOR_LEAST_S:
-                self._weigh()
+            if clear and p.daylight == "day" and p.tick - max(entered, weighed) >= wait:
+                if self._weigh():
+                    self._business[WEIGHED] = p.tick
+                    self._business[WEIGH_TRIES] = tries + 1
         elif state == "in port":
             self._in_port(p)
+
+    def _engaging_mark(self, p: Perception) -> dict[str, Any] | None:
+        """The enemy engaged, as the near captain's `Captain._mark` takes theirs (package 75, the
+        lead's ruling (2) of 2026-11-13): the mark in hand while she is in sight and still a mark
+        (`_may_fight`, the one answer: the lead's readings of cda12ec9, (F2)), else the nearest
+        enemy within the breaking-off distance, which is the one the `enemy in range` stimulus
+        read when she goes engaging from a plan state with no mark in hand."""
+        th = self.doctrine.threshold if self.doctrine is not None else (lambda k, v=None: v)
+        if self._stranger is not None:
+            for s in p.strangers:
+                if s.get("id") == self._stranger and s.get("estimate_m") is not None:
+                    if self._may_fight(s):
+                        return s
+                    break
+        return self._enemy_within(p, float(th("break_off_nm", 2.0)))
+
+    def _take_mark(self, p: Perception) -> None:
+        """Engaging, a mark kept in hand as chasing keeps its stranger (package 75, the lead's
+        ruling (2) of 2026-11-13): none in hand or the mark lost from sight, the nearest enemy
+        within the breaking-off distance is taken (`_engaging_mark`) and the chase leg laid to
+        her at the doctrine's range; with none in sight the mark in hand is kept while she is
+        on the sea and still a mark, the leg following her until `enemy out of range` ends the
+        action; with no mark at all (none on the sea, or the one in hand no longer a mark by the
+        one answer, `relations.MARK`: struck, taken, of her own side; the lead's readings of
+        cda12ec9, (F2)) she lies to where she is, so that no chase of nobody is laid
+        (`Vessel.tick` drops such a leg and, the plan empty, takes her from the sea), nor a chase
+        of another's prize. On the road from a plan state alone (`PASSAGE_HELD`, the review's
+        mends): her passage is held and taken up when the action ends."""
+        from freesail.combat.far_action import engage_range_m
+        from freesail.world import relations as R
+
+        mark = self._engaging_mark(p)
+        sid = mark.get("id") if mark is not None else self._stranger
+        if mark is None and not R.still(
+            self.world, self.vessel, str(sid or ""), R.MARK, judge=self
+        ):
+            self._stranger = None
+            if self.vessel.plan[:1] != [("lie_to", math.inf)]:
+                self.vessel.plan = [("lie_to", math.inf)]
+            return
+        if sid != self._stranger:
+            self._stranger = sid
+            self.vessel.plan = [("chase", sid, engage_range_m(self))]
 
     def _fishing(self, p: Perception) -> None:
         """The fishing trip (package 43b): the hours of the intent worked on the ground, the
@@ -720,21 +884,24 @@ class FarCaptain(Judgement):
                     nations.at_war(n_mine, str(other.nation)),
                 )
             self._exchange = words
-        if other_id != PLAYER_ID and hasattr(vessels, "spoke"):
+        if other_id != players_id(self.world) and hasattr(vessels, "spoke"):
             vessels.spoke(self.vessel, other_id)
 
-    def _weigh(self) -> None:
-        """Under way again from an anchorage: the plan taken up (`under way` fires next)."""
+    def _weigh(self) -> bool:
+        """Under way again from an anchorage: the plan taken up (`under way` fires next).
+        Returns whether her passage was laid afresh for it (no plan saved to take up)."""
         v = self.vessel
         if v.saved_plan is not None:
             v.plan = list(v.saved_plan)
             v.saved_plan = None
         else:
             v.plan = []
-        if not v.plan:
+        laid = not v.plan
+        if laid:
             self.planned = False
             self._plan()
         v.tack = 0.0
+        return laid
 
     def _in_port(self, p: Perception) -> None:
         """The business in port: the voyage's end (a passage, a letter or a run home
@@ -930,6 +1097,8 @@ class FarCaptain(Judgement):
             state = "on passage"
         self.planned = False
         self.vessel.saved_plan = None
+        # a passage held from before the promotion (package 75) is laid afresh by the plan
+        self._business.pop(PASSAGE_HELD, None)
         self.state = None
         self.last_judged = -1
         self._enter(state)
@@ -978,8 +1147,12 @@ def resolve_state(vessel: Any, state: str, brain: FarCaptain | None = None) -> b
     the station's square; a detour (hove to, investigating, chasing, evading, running
     for shelter, at anchor) saves the plan and lays its own (no way; a chase of the
     stranger in hand to hailing distance; a course away from her; the nearest open road
-    and the anchor; the anchor where she is); in port she lies at anchor; in distress and
-    engaging she lies to. Returns whether the state was resolved."""
+    and the anchor; the anchor where she is); in port she lies at anchor; in distress she
+    lies to; engaging, a chase of her mark to the doctrine's range (package 74), the mark the
+    stimulus read taken where none is in hand (package 75), and with none at all she lies to;
+    gone engaging from a plan state, her plan is held and taken up at the next plan state, the
+    detours of the action between saving nothing over it (package 75, `PASSAGE_HELD`).
+    Returns whether the state was resolved."""
     if state not in STATES:
         raise ValueError(f"'{state}' is no state of the machine.")
     if brain is None:
@@ -1004,10 +1177,14 @@ def resolve_state(vessel: Any, state: str, brain: FarCaptain | None = None) -> b
         vessel.state = state
         return True
     was = vessel.state
-    if state in _DETOUR_STATES and was not in _DETOUR_STATES:
+    business = brain._business
+    if state in _DETOUR_STATES and was not in _DETOUR_STATES and not business.get(PASSAGE_HELD):
         vessel.saved_plan = list(vessel.plan)
     if state in _PLAN_STATES:
-        if was in _DETOUR_STATES and vessel.saved_plan is not None:
+        # package 75 (the review's mends): the passage held when she went engaging from a plan
+        # state is taken up as a detour's plan is, whatever the state she leaves for it
+        held = bool(business.pop(PASSAGE_HELD, False))
+        if (was in _DETOUR_STATES or held) and vessel.saved_plan is not None:
             vessel.plan = list(vessel.saved_plan)
             vessel.saved_plan = None
             vessel.lying_to_s = 0.0
@@ -1053,7 +1230,21 @@ def resolve_state(vessel: Any, state: str, brain: FarCaptain | None = None) -> b
         # are `combat/far_action.py`'s once a minute
         from freesail.combat.far_action import engage_range_m
 
-        vessel.plan = [("chase", brain._stranger, engage_range_m(brain))]
+        if was in _PLAN_STATES:
+            # package 75 (the review's mends of the lead's notes of 12 and 13 November): gone
+            # engaging from a plan state, her plan is held for the action's end, as a detour's
+            # is, and her mark kept in hand each minute (`PASSAGE_HELD`)
+            vessel.saved_plan = list(vessel.plan)
+            business[PASSAGE_HELD] = True
+        if brain._stranger is None:
+            # package 75 (the lead's ruling (2) of 2026-11-13): gone engaging from a plan
+            # state (the books' `enemy in range` rows from on passage, beating, keeping station
+            # and in company), she has no mark in hand, and a chase of nobody was dropped by
+            # the body and took her from the sea (package 74's a4944b87): she takes the mark
+            # the stimulus read, as the near captain's `_mark` takes theirs (`_take_mark`)
+            brain._take_mark(perceive_vessel(brain.world, vessel, brain))
+        else:
+            vessel.plan = [("chase", brain._stranger, engage_range_m(brain))]
     elif state in ("in distress", "struck"):
         vessel.plan = [("lie_to", math.inf)]
     vessel.tack = 0.0

@@ -335,6 +335,17 @@ verbs:
     synonyms: [dip the yard of]
     object: sail
     level: 1
+  leave:
+    # Package 90, A1b: the ship's practice for her whole lateens in going about, the verb first
+    # and the occasion after it with no comma: `leave the lateens in stays`, `... in wearing`,
+    # `... in going about` (both); `shift the lateens in stays` and its kin set it back. The
+    # yards left on the mast lie on the bad hand until shifted (Design-Package90-Engine.md §2.3
+    # item 3). Its words, and the clause after `tack ship` and `wear ship` ("and leave the
+    # lateens"), are read on a hull with a whole lateen alone (`lateen_clause`,
+    # `lateen_occasions` below).
+    synonyms: []
+    object: sail
+    level: 1
   # Spars aloft (Luce 1884, ch. XX, 'Sending up and down topgallant-masts';
   # ch. XXIX, 'Preparations for a Gale'). The whole order is the verb: every
   # mast of that kind the ship has.
@@ -945,9 +956,32 @@ verbs:
                come alongside her, back to the ship]
     object: boat
     level: 1
+  # Each form takes the boat's own name as well (the owner's B-10 of 2026-12-05; B-9's names):
+  # the boat she names is the one cut adrift, and another of hers, or one she has not, is refused
+  # (`orders.boat`). "Cut the launch adrift" and "cut the cutter adrift" were its forms before,
+  # and cut her boat whatever the name.
   cut the boat adrift:
-    synonyms: [cut the boat loose, cast the boat adrift, cut the launch adrift, cut the cutter adrift,
-               let the boat go adrift]
+    synonyms: [cut the boat loose, cast the boat adrift, let the boat go adrift,
+               cut the launch adrift, cut the launch loose, cast the launch adrift,
+               let the launch go adrift, cut the long boat adrift, cut the long boat loose,
+               cast the long boat adrift, let the long boat go adrift, cut the yawl adrift,
+               cut the yawl loose, cast the yawl adrift, let the yawl go adrift,
+               cut the cutter adrift, cut the cutter loose, cast the cutter adrift,
+               let the cutter go adrift, cut the jolly boat adrift, cut the jolly boat loose,
+               cast the jolly boat adrift, let the jolly boat go adrift, cut the gig adrift,
+               cut the gig loose, cast the gig adrift, let the gig go adrift, cut the barge adrift,
+               cut the barge loose, cast the barge adrift, let the barge go adrift,
+               cut the pinnace adrift, cut the pinnace loose, cast the pinnace adrift,
+               let the pinnace go adrift, cut the punt adrift, cut the punt loose,
+               cast the punt adrift, let the punt go adrift, cut the first cutter adrift,
+               cut the first cutter loose, cast the first cutter adrift,
+               let the first cutter go adrift, cut the second cutter adrift,
+               cut the second cutter loose, cast the second cutter adrift,
+               let the second cutter go adrift, cut the small cutter adrift,
+               cut the small cutter loose, cast the small cutter adrift,
+               let the small cutter go adrift, cut the second launch adrift,
+               cut the second launch loose, cast the second launch adrift,
+               let the second launch go adrift]
     object: boat
     level: 1
   # The tow (package 82, item 5; `freesail/world/boats.py`): the boat ahead on a tow-line
@@ -956,6 +990,74 @@ verbs:
     synonyms: [tow with the boat, tow her with the launch, tow with the launch, tow her with the cutter,
                take her in tow with the boat, tow the ship with the boat, boat ahead to tow, out boat and tow,
                tow her]
+    object: boat
+    level: 1
+  # The boat between the booms and the tow (the owner's T-h and B-1 to B-7 of 2026-12-05;
+  # `freesail/orders/boat.py`, `freesail/world/boats.py`): the ship's hands hoist her out and
+  # veer her astern on her painter, unmanned, or haul her up alongside and hoist her in. One
+  # boat stands for all, the largest. "Hoist out the boat" is the first (carried fault 69: it
+  # was read as `set`); `veer the boat` alone stays the cable's. Each form takes the boat's own
+  # name as well (the owner's B-9 of 2026-12-05: "hoist out the launch", "hoist in the long
+  # boat", "veer the yawl astern"): every name and kind a committed ship's boat is called by
+  # (`world.boats.BOAT_WORDS` and the files' names). `orders.boat` reads the name said: her
+  # boat's works as "the boat" does, and another of hers is refused, naming the one that goes.
+  veer the boat astern:
+    synonyms: [tow the boat astern, stream the boat astern, hoist out the boat, hoist the boat out,
+               veer the launch astern, tow the launch astern, stream the launch astern,
+               hoist out the launch, hoist the launch out, veer the long boat astern,
+               tow the long boat astern, stream the long boat astern, hoist out the long boat,
+               hoist the long boat out, veer the yawl astern, tow the yawl astern,
+               stream the yawl astern, hoist out the yawl, hoist the yawl out,
+               veer the cutter astern, tow the cutter astern, stream the cutter astern,
+               hoist out the cutter, hoist the cutter out, veer the jolly boat astern,
+               tow the jolly boat astern, stream the jolly boat astern, hoist out the jolly boat,
+               hoist the jolly boat out, veer the gig astern, tow the gig astern,
+               stream the gig astern, hoist out the gig, hoist the gig out, veer the barge astern,
+               tow the barge astern, stream the barge astern, hoist out the barge,
+               hoist the barge out, veer the pinnace astern, tow the pinnace astern,
+               stream the pinnace astern, hoist out the pinnace, hoist the pinnace out,
+               veer the punt astern, tow the punt astern, stream the punt astern,
+               hoist out the punt, hoist the punt out, veer the first cutter astern,
+               tow the first cutter astern, stream the first cutter astern,
+               hoist out the first cutter, hoist the first cutter out,
+               veer the second cutter astern, tow the second cutter astern,
+               stream the second cutter astern, hoist out the second cutter,
+               hoist the second cutter out, veer the small cutter astern,
+               tow the small cutter astern, stream the small cutter astern,
+               hoist out the small cutter, hoist the small cutter out,
+               veer the second launch astern, tow the second launch astern,
+               stream the second launch astern, hoist out the second launch,
+               hoist the second launch out]
+    object: boat
+    level: 1
+  hoist in the boat:
+    synonyms: [hoist the boat in, hoist the boat aboard, haul the boat aboard, take the boat aboard,
+               get the boat in, hoist in the launch, hoist the launch in, hoist the launch aboard,
+               haul the launch aboard, take the launch aboard, get the launch in,
+               hoist in the long boat, hoist the long boat in, hoist the long boat aboard,
+               haul the long boat aboard, take the long boat aboard, get the long boat in,
+               hoist in the yawl, hoist the yawl in, hoist the yawl aboard, haul the yawl aboard,
+               take the yawl aboard, get the yawl in, hoist in the cutter, hoist the cutter in,
+               hoist the cutter aboard, haul the cutter aboard, take the cutter aboard,
+               get the cutter in, hoist in the jolly boat, hoist the jolly boat in,
+               hoist the jolly boat aboard, haul the jolly boat aboard, take the jolly boat aboard,
+               get the jolly boat in, hoist in the gig, hoist the gig in, hoist the gig aboard,
+               haul the gig aboard, take the gig aboard, get the gig in, hoist in the barge,
+               hoist the barge in, hoist the barge aboard, haul the barge aboard,
+               take the barge aboard, get the barge in, hoist in the pinnace, hoist the pinnace in,
+               hoist the pinnace aboard, haul the pinnace aboard, take the pinnace aboard,
+               get the pinnace in, hoist in the punt, hoist the punt in, hoist the punt aboard,
+               haul the punt aboard, take the punt aboard, get the punt in,
+               hoist in the first cutter, hoist the first cutter in, hoist the first cutter aboard,
+               haul the first cutter aboard, take the first cutter aboard, get the first cutter in,
+               hoist in the second cutter, hoist the second cutter in,
+               hoist the second cutter aboard, haul the second cutter aboard,
+               take the second cutter aboard, get the second cutter in, hoist in the small cutter,
+               hoist the small cutter in, hoist the small cutter aboard,
+               haul the small cutter aboard, take the small cutter aboard, get the small cutter in,
+               hoist in the second launch, hoist the second launch in,
+               hoist the second launch aboard, haul the second launch aboard,
+               take the second launch aboard, get the second launch in]
     object: boat
     level: 1
   # The port (spec M5 §23; `freesail/orders/port.py`): the object `port` takes the words
@@ -1539,7 +1641,7 @@ verbs:
     object: gunnery
     level: 1
   strike the colours:
-    synonyms: [strike our colours, strike the ensign, strike to her, surrender, we strike]
+    synonyms: [strike our colours, strike colours, strike her colours, strike the ensign, strike to her, surrender, we strike]
     object: gunnery
     level: 1
   # Package 73 (spec M7 §13, §14; docs/design/Design-WaterAndHealth.md): the water, the
@@ -1598,6 +1700,20 @@ verbs:
   rig preventer backstays:
     synonyms: [rig the preventer backstays, set up preventer backstays, set up the preventer backstays,
                preventer backstays, rig preventer stays]
+    object: damage
+    level: 1
+  rig the relieving tackles:
+    synonyms: [rig relieving tackles, reeve the relieving tackles, reeve relieving tackles,
+               hook on the relieving tackles, man the relieving tackles, steer with the relieving tackles,
+               steer by the relieving tackles, rig the tiller tackles, hook the tackles to the tiller]
+    object: damage
+    level: 1
+  # package 116 (card 5): the wheel made good and new wheel-ropes rove, after which she
+  # steers by the wheel again and the relieving tackles are cast off
+  repair the wheel:
+    synonyms: [repair wheel, mend the wheel, repair the helm, reeve new wheel ropes,
+               reeve the wheel ropes, reeve new tiller ropes, ship a new wheel,
+               ship the spare tiller, ship a spare tiller, ship a new tiller, repair the tiller]
     object: damage
     level: 1
   sling the yards:
@@ -1730,6 +1846,23 @@ verbs:
   scuttle the prize:
     synonyms: [scuttle her, sink the prize, sink her, scuttle]
     object: prize
+    level: 1
+  # Package 60 (docs/design/Design-ShipBought.md §2.6): the player's person takes command of
+  # a ship that is his to take (given him by the director's word in this step), aboard her;
+  # the old ship laid up or left to her officer by the tail (`orders/command.py`).
+  take command of:
+    # 'take command' and 'assume command' were refused phrases of package 109's step 1; they are
+    # this order, and its own refusal of a prize says 109's words (`orders/command.py`)
+    synonyms: [take command, assume command of, assume command, take up command of, shift into,
+               take her up as my ship]
+    object: command
+    level: 1
+  # Package 60, step 2 (the design's §6): her people by name and her hands by count and rating
+  # moved to another ship of his within a boat's pull or alongside, by the boat's loads in their
+  # time (`orders/command.py`, `world/transfer.py`).
+  transfer:
+    synonyms: [send across, turn over]
+    object: command
     level: 1
   # Package 74 (spec M7 §20): the accused before a court martial speaks in his own words
   # (`say to the court: I did my duty`), heard at the court's place; refused where no court
@@ -1914,10 +2047,12 @@ evolutions:
     sprit: take_in_sprit
     flying: take_in_flying  # package 57: lowered and sent down whole
     settee: take_in_settee  # package 75: clewed up aloft, the yard standing
+    pole: take_in_pole  # package 90, A6: lowered onto the yard below and clewed up there
   furl:
     square: furl_square
     lateen: furl_lateen  # package 75: furled on its yard aloft (Falconer 1780, YARD)
     settee: furl_settee  # package 75: furled on its yard aloft, as a lateen yard's sail
+    pole: furl_pole  # package 90, A6: furled from the yard below
   reef:
     square: reef_square
     gaff: reef_gaff
@@ -1933,6 +2068,7 @@ evolutions:
   dip:
     lug: dip_lug
     settee: dip_settee  # package 75: the settee's yard lowered and passed round
+    whole_lateen: change_lateen  # package 90, A1a: a whole lateen's yard peaked and passed round
   brace: brace
   square: brace
   back: brace
@@ -1967,6 +2103,9 @@ evolutions:
     studding: shift_sail
     lug: shift_sail  # package 43b: the lugger's lugs and the taille-vent
     lateen: shift_sail  # package 75
+    # package 90, A1a: a whole lateen (a lateen with `dipping`) shifted round its mast; said
+    # "for" a sail (`shift the mainsail for a new one`) it is the sail room's, by its class
+    whole_lateen: change_lateen
     spar: shift_spar  # package 30b: any spar carried away, for a spare of its class
   cut away: clear_wreck
   send down: clear_wreck
@@ -2046,6 +2185,9 @@ take_in_words:
   # voiles quarrées" (Lescallier 1791 p. 390), its yard standing; it is lowered only to dip
   settee: [clew up, haul up]
   sprit: [lower]
+  # package 90, A6: a topsail or light sail on a pole mast, its halyards let go and lowered onto
+  # the yard below ("amener en paquet", Lescallier 1791 p. 371), then clewed up there
+  pole: [lower, clew up]
 
 # ---------------------------------------------------------------------------
 # Brace modes: the target brace angle for each word (spec §8.2). `limit`
@@ -2147,6 +2289,22 @@ sheet_to:
   to weather: weather
   to leeward: lee
   over to leeward: lee
+# Package 90, A1b (Design-Package90-Engine.md §2.3 item 3): read on a hull with a whole lateen
+# alone, every other hull's answers as they were. After `tack ship`, `wear ship` or `put her
+# about`, the clause that says which whole lateens the going about shifts round their masts and
+# which it leaves on them: "and shift the lateens", "and leave the mizen" ("change" is "shift";
+# Steel 1794 II, CHANGE THE MIZEN). After `leave` or `shift` said of the lateens, the occasion
+# their practice is for, in stays, in wearing, or both. "On the mast" after the lateens left is
+# the words' own and says nothing more.
+lateen_clause:
+  and shift: shift
+  and change: shift
+  and leave: leave
+lateen_occasions:
+  in stays: stays
+  in wearing: wearing
+  in going about: both
+lateen_on_the_mast: [on the mast, on their masts, on its mast]
 reef_close: [close, close reefed, close reef, close reefs, all reefs]
 tack_phrase: ["on the", "on", "to the"]   # "on the starboard tack", "to the starboard tack"
 point_directions:
@@ -2402,6 +2560,13 @@ more_work_nouns:
   sounding: heave the lead
   cast: heave the lead
   log: heave the log
+  # package 115 D4 (e): `belay the relieving tackles`, the work by its own name
+  relieving tackles: rig the relieving tackles
+  wheel: repair the wheel
+  # package 90, A3 (nudge 45): the mend by the tiller's words, as by the wheel's, on either
+  # helm (`belay the tiller`, `belay the spare tiller`; the work named by her helm)
+  tiller: repair the wheel
+  spare tiller: repair the wheel
 
 # ---------------------------------------------------------------------------
 # What undoes what (package 37g, item 5; the review of gate 5c's playtests, 5.4 and 10.5):
@@ -2481,8 +2646,6 @@ refused_phrases:
   haul up the port lids: *ports
   raise the ports: *ports
   open ports: *ports
-  take command: &command "Command of a prize is not taken by words: her prize master and prize crew are put aboard her by 'take possession of her'; to go aboard another ship yourself, 'go to the boat' and 'pull for' her."
-  assume command: *command
   as you were: "'As you were' is not an order the ship keeps: say 'belay that' to stop the last order's work where it stands, 'belay all work' for everything in hand, or give the order that puts her back ('square the yards', 'steer SW by W')."
   lay out the stream anchor: &stream "The boat lays out the kedge and no other anchor in this game: say 'lay out a kedge astern' (or to a point, 'lay out a kedge to the NE'), 'let go the stream anchor' from the ship, or 'back the anchor' with the stream."
   lay out the stream: *stream

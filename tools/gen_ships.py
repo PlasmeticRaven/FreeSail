@@ -131,13 +131,24 @@ FT = 0.3048
 # working load one third of that. In kN per square inch of circumference:
 ROPE_KN_PER_SQ_IN = round(1044.9 * 4.44822 / 1000.0 / 3.0, 4)  # 1.5493
 
-# The engine's force coefficient at the peak of each class's curve (data/sail_classes.yaml,
-# |(C_L, C_D)| at the best angle). Package 10: if the curves change, change these and rerun.
-PEAK_COEFF = {"square": 1.23, "studding": 1.25, "gaff": 1.29, "jibheaded": 1.32, "lug": 1.29}
-# Package 75 (docs/design/Design-ShipsEngineExtensions.md §3.1): the lateen row's 1.15 and 0.48
-# at its best angle, 35 degrees, give 1.246 by the same rule. No file of the eight carries a
-# lateen sail; without the entry the rating pass would fail on the first that does.
-PEAK_COEFF["lateen"] = 1.25
+from freesail.physics.sails import SAIL_CLASSES  # noqa: E402  (the root put on the path above)
+
+
+def peak_coeff(cls) -> float:
+    """The engine's force coefficient at the peak of a class's curve: the greatest
+    |(C_L, C_D)| over its tabulated points (the curves are piecewise linear, and the norm,
+    convex along each piece, is greatest at a point), rounded to two places."""
+    return round(max(math.hypot(c_l, c_d) for c_l, c_d in zip(cls.lift, cls.drag, strict=True)), 2)
+
+
+# The engine's force coefficient at the peak of each class's curve, read from the engine's own
+# tables (freesail.physics.sails.SAIL_CLASSES, from data/sail_classes.yaml), so that the copy
+# cannot drift from the law (package 90, item 37: package 10 raised the studding peak to 1.35
+# for truth 14, 1.44 at its best angle, and left this table's 1.25; tests/test_peak_coeff.py
+# holds the two together). Rounded to two places, as the table always was: square 1.23,
+# studding 1.44, gaff 1.29, jibheaded 1.32, lug 1.29, lateen 1.25 (package 75's 1.246), sprit
+# 1.20 (its drag alone, at 90 degrees).
+PEAK_COEFF = {name: peak_coeff(cls) for name, cls in SAIL_CLASSES.items()}
 
 # Sustained load / static peak-coefficient load, measured with tools/measure_loads.py on the
 # frigate on a beam reach with the yards trimmed to the wind: 0.9 at 35 knots under all
@@ -1119,6 +1130,8 @@ class Builder:
         self.hold_note: str = ""
         self.boat_notes: dict[tuple[str, ...], str] = {}
         self.oars_note: str = ""
+        self.timing_note: str = ""
+        self.hands_note: str = ""
         # package 75 (SW-4; Build-Ships.md §9.2): each lower mast's channel as (fore end,
         # after end), metres from the mast's own x, where her hull's module gives them from
         # her sheet; read by `pivot_arc_from_rig` alone and written to no file
@@ -1275,6 +1288,25 @@ class Builder:
         }
         self.oars_note = note
 
+    def timing(self, note, figures):
+        """The `timing:` section (package 75, the lead's ruling (1) of 2026-11-10 at 19:30): the
+        ship's own figures for a scripted evolution's timing, {evolution id: {key: figure}}, in
+        its file's own keys, which the runner gives the script over the evolution file's
+        (`ShipSpec.timing`, `Runner._timing`); `note` above the section. A whole figure is
+        written as a whole number, as the evolution files write theirs."""
+        self.doc["timing"] = {
+            eid: {k: (int(v) if float(v).is_integer() else v) for k, v in keys.items()}
+            for eid, keys in figures.items()
+        }
+        self.timing_note = note
+
+    def hands(self, note, figures):
+        """The `hands:` section (package 75, the lead's (C2) of 2026-11-14): the ship's own number
+        of hands for an evolution whose file asks a number, {evolution id: hands}, over the
+        evolution file's (`ShipSpec.hands`, `Runner._crew_line`); `note` above the section."""
+        self.doc["hands"] = {eid: int(n) for eid, n in figures.items()}
+        self.hands_note = note
+
     def pumps(self, note, entries):
         """The `pumps:` list (package 73, spec M7 §13) from (id, kind, name, tons_per_hour,
         hands, note) entries, the note above each pump's line and `note` above the section."""
@@ -1346,6 +1378,10 @@ class Builder:
             for key in magazine:
                 if key in MAGAZINE_NOTES:
                     self.armament_notes[("magazine", name, key)] = MAGAZINE_NOTES[key]
+            if "powder_barrels" in magazine and not isinstance(magazine, MagazineAsFiled):
+                # a fit whose charges are the Regulations' table takes the barrel by Adye; an
+                # eight file's fits, kept as filed, keep the note they were filed with
+                self.armament_notes[("magazine", name, "powder_barrels")] = POWDER_BARRELS_NOTE
             if isinstance(magazine, MagazineAsFiled):
                 self.armament_notes[("magazine", name, "charges")] = charges_as_filed_note(
                     magazine["charges"]
@@ -1596,6 +1632,10 @@ class Builder:
                 ):
                     # the magazine's keys (practice and resupply, between packages 72 and 73)
                     note = armament_notes.get(("magazine", fit_name, m.group(1)))
+                elif m := re.match(r"^      (marines|trimmers):", line):
+                    # a fit's own bill figures (package 75: B1's marines by fit; Phase 5's
+                    # trimmers by fit, the lead's ruling 13), `schema.FIT_OWN_BILL`
+                    note = armament_notes.get(("fit", fit_name, m.group(1)))
                 if note:
                     out.append(" " * (len(line) - len(line.lstrip())) + "# " + note)
             if line.startswith("ground_tackle:"):
@@ -1614,6 +1654,11 @@ class Builder:
                 out.append("# " + self.hold_note)
             if line.startswith("oars:") and self.oars_note:
                 out.append("# " + self.oars_note)
+            # the ship's own timing figures (package 75, B7), noted as the hold is
+            if line.startswith("timing:") and getattr(self, "timing_note", ""):
+                out.append("# " + self.timing_note)
+            if line.startswith("hands:") and getattr(self, "hands_note", ""):
+                out.append("# " + self.hands_note)
             if line.startswith("boats:"):
                 in_boats = True
                 note = self.boat_notes.get(("section",))
@@ -3237,6 +3282,7 @@ def schooner(out_dir="data/ships", armed=False):
             "hull_speed_kn": 11.5,
             "deck_height_m": deck_height,
             "rudder": {"area_m2": 2.0, "max_angle_deg": 35, "rate_deg_s": 4.0, "span_m": 3.4},
+            "helm": "tiller",
         },
         {
             "length_waterline_m": f"{lwl_ft:.0f} ft: judgement between Lynx's {keel_ft:.0f} ft "
@@ -3263,6 +3309,10 @@ def schooner(out_dir="data/ships", armed=False):
             "on her own plate's 3 ft 1 in (hull.profile.ports_m's note): recorded, not moved.",
             "rudder": "A deep narrow blade, about 11 ft by 2 ft (span_m its depth, 11 ft; "
             "package 32e).",
+            # package 90, A3 (the ground report's §3): the one direct source of the six
+            "helm": "She steers by a tiller on deck: Chapelle 1930 p. 83 reads H.M. schooner "
+            "Musquidobit, late Lynx (fig. 17), as steered with a tiller, by where her rudder head "
+            "stands; the deck plan on that page shows the rudder head and a tiller.",
         },
     )
     # her hull as drawn, her own module's, the one hull of the two roles (package 75, SW-2 with
@@ -4442,6 +4492,15 @@ MAGAZINE_NOTES = {
         "months' figure, the game keeping no commissioning date (judgement)."
     ),
 }
+# The powder barrel by Adye for a fit whose charges are the Regulations' table (the whole-change
+# review of 80e703c7, sources-7): the eight files' fits, kept as filed, keep
+# `MAGAZINE_NOTES["powder_barrels"]`, so that their bytes do not move.
+POWDER_BARRELS_NOTE = (
+    "The powder below in barrels of a hundred pounds: the whole barrel was made to contain a "
+    "hundred pounds, of late filled with ninety to leave the powder room to be shifted (Adye "
+    "1804 p. 46, BARRELS); the barrel's whole kept (JUDGEMENT), half the filled powder rounded up "
+    "to the barrel (judgement: the period kept most of its powder in the barrels)."
+)
 FILLING_NOTE = (
     "The quarter gunners and the gunner's crew in the filling room, one to every four cannon "
     "(Falconer 1780, QUARTER-GUNNER, l.14283-14289); the swivels are not cannon (practice "
@@ -6056,6 +6115,7 @@ def cutter(out_dir="data/ships"):
             "hull_speed_kn": 9.5,
             "deck_height_m": deck_height,
             "rudder": {"area_m2": 1.2, "max_angle_deg": 35, "rate_deg_s": 5.0, "span_m": 2.7},
+            "helm": "tiller",
         },
         {
             "length_waterline_m": f"{lwl_ft:.0f} ft: judgement between the {keel_ft:.0f} ft "
@@ -6083,6 +6143,11 @@ def cutter(out_dir="data/ships"):
             "vessel, as the schooner).",
             "rudder": "A deep narrow blade, about 9 ft by 1 ft 6 in (judgement; span_m its "
             "depth, 9 ft; package 32e).",
+            # package 90, A3 (the ground report's §3): the rule only
+            "helm": "She steers by a tiller on deck: by the rule only (Falconer 1780, HELM: a "
+            "wheel save in small vessels, which need none; Lever 1827, the Rudder, fig. 373: the "
+            "tiller worked by a wheel in large ships); no draught of hers is read for it. "
+            "Judgement.",
         },
     )
 
@@ -8283,6 +8348,7 @@ def lugger(out_dir="data/ships"):
             "hull_speed_kn": round(1.34 * math.sqrt(lwl_ft), 1),
             "deck_height_m": deck_height,
             "rudder": {"area_m2": 1.4, "max_angle_deg": 35, "rate_deg_s": 5.0, "span_m": 2.5},
+            "helm": "tiller",
         },
         {
             "length_waterline_m": f"{lwl_ft:.0f} ft: judgement between the {keel_ft:.1f} ft keel "
@@ -8305,6 +8371,11 @@ def lugger(out_dir="data/ships"):
             "hull_speed_kn": f"1.34 sqrt({lwl_ft:.0f} ft).",
             "deck_height_m": "The deck about 3 ft 3 in above the water (judgement).",
             "rudder": "A blade about 8 ft deep (judgement).",
+            # package 90, A3 (the ground report's §3): the type
+            "helm": "She steers by a tiller on deck: the type's (Holdsworth 1874 p. 104, the "
+            "Yarmouth luggers' mizen stepped to one side for the tiller's play; pp. 196-197, the "
+            "Cornish luggers' mizen stepped forward, out of its way); the fitting on her rudder "
+            "head drawn on ZAZ6306 is read and not identified. Judgement.",
         },
     )
     # her drawn hull, from her sheets (package 75, SW-2; Build-Ships.md §5): drawn only
@@ -9092,6 +9163,7 @@ def smack(out_dir="data/ships"):
             "hull_speed_kn": round(1.34 * math.sqrt(lwl_ft), 1),
             "deck_height_m": deck_height,
             "rudder": {"area_m2": 0.7, "max_angle_deg": 35, "rate_deg_s": 6.0, "span_m": 2.0},
+            "helm": "tiller",
         },
         {
             "length_waterline_m": f"{lwl_ft:.0f} ft: judgement between the {keel_ft:.0f} ft keel "
@@ -9116,6 +9188,10 @@ def smack(out_dir="data/ships"):
             "deck_height_m": "The deck about 2 ft 6 in above the water (judgement).",
             "rudder": "A blade about 6 ft 6 in deep by 1 ft 2 in (judgement, the cutter's in "
             "small).",
+            # package 90, A3 (the ground report's §3): the rule only, as the cutter's
+            "helm": "She steers by a tiller on deck: by the rule only, as the cutter (Falconer "
+            "1780, HELM: a wheel save in small vessels, which need none; Lever 1827, the Rudder, "
+            "fig. 373); no draught of hers is read for it. Judgement.",
         },
     )
 
@@ -10352,8 +10428,20 @@ def boat_cutter_23(out_dir="data/ships"):
 # every helper as `g.<name>`; it is imported only below, after `gen_ships` is made this running
 # script, so that its Builders, DesignLoads and helpers are these, one copy (a Builder of one
 # copy with a DesignLoad of another fails at `dump`: measured, Design-Ship-Indefatigable.md
-# §1.2).
-SHIP_MODULES = ("indefatigable", "neufchatel", "bilander", "bellerophon")
+# §1.2). Package 90 (docs/design/Plan-Package90.md §5.1 item 1) names its five after the four,
+# the same way, smallest first: the tartane, the polacre, the xebec, the Diana and the Purísima
+# Concepción.
+SHIP_MODULES = (
+    "indefatigable",
+    "neufchatel",
+    "bilander",
+    "bellerophon",
+    "tartane",
+    "polacre",
+    "xebec",
+    "diana",
+    "concepcion",
+)
 
 
 if __name__ == "__main__":

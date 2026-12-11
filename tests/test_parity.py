@@ -135,6 +135,9 @@ SNAPSHOT_BLOCKS = {
     "hoists": "the reading `signals`; the `ship_view` picture",
     # package 102 (step 4): her flags hung while she is dressed
     "dressed": "the reading `flags`; the `ship_view` picture",
+    # package 90, the boat (the owner's B-1 to B-7 of 2026-12-05): her one boat and where she
+    # is, the block the boat's build added (`20afc0a5`; old: no `boats` block)
+    "boats": "the reading `boat` (her boat at the booms, towing astern, away or lost)",
 }
 
 # The station's tools (`agents.tools.TOOLS`), each with the player's counterpart, or the

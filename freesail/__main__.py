@@ -35,6 +35,54 @@ ROOT = Path(__file__).resolve().parents[1]
 PATH_FLAGS = ("ship", "scenario", "load", "standing_orders", "consent_records", "saves")
 
 
+def port_taken_words(host: str, port: int) -> str | None:
+    """The plain sentence said before the server stops when its port is taken (package
+    130: a second start, or another program on it), or None when the port is free. Only
+    words: the server is started as before, and stops as before when it cannot listen."""
+    import errno
+    import socket
+
+    family = socket.AF_INET6 if ":" in host else socket.AF_INET
+    probe = None
+    try:
+        # inside the try: a family the machine lacks (`--host ::1` without IPv6) is no word
+        probe = socket.socket(family, socket.SOCK_STREAM)
+        if sys.platform != "win32":
+            # as the server binds: a port left only in TIME_WAIT is free, one listened on
+            # is not (on Windows the option would let a second socket take a port in use)
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        probe.bind((host, port))
+    except Exception as e:  # noqa: BLE001 - only the port being taken has a word
+        taken = (errno.EADDRINUSE, getattr(errno, "WSAEADDRINUSE", -1), 10048)
+        if not isinstance(e, OSError) or e.errno not in taken:
+            return None
+        return (
+            f"FreeSail seems to be running already (or another program has port {port}): "
+            f"look for its other window, or open http://localhost:{port}/harbour in your "
+            "browser. To run a second one, start it with --port and another number."
+        )
+    finally:
+        if probe is not None:
+            probe.close()
+    return None
+
+
+def consent_records_place(places: dict, settings_file: Path, root: Path = ROOT) -> str | None:
+    """Where this run keeps a seated model's consent records (package 130): the place the
+    settings name; else, from a download (its mark in the game's folder), `consent/` beside
+    the settings file in use (`--settings`, `FREESAIL_SETTINGS` or the player's own), as the
+    saves are; else None, the game's own `docs/agents/consent/` (`consent.RECORDS_DIR`), as
+    ever from a checkout."""
+    given = places.get("consent_records")
+    if given:
+        return given
+    from freesail.agents import consent
+
+    if (Path(root) / consent.DOWNLOAD_MARK).is_file():
+        return str(consent.default_records_dir(root, settings_file))
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     # the harbour's terminal lines are read by a test through a pipe (truth 7b-108) and by
     # the owner through a console: line-buffered, so that each line reaches its reader when
@@ -70,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
         crewed_cap=crewed.get("cap"),
         crewed_range=crewed.get("range_nm"),
         saves=str(settings_mod.place(settings, "saves", path)),
-        consent_records=places.get("consent_records") or None,
+        consent_records=consent_records_place(places, path),
     )
     args = ap.parse_args(argv)
     for name in PATH_FLAGS:
@@ -116,17 +164,23 @@ def main(argv: list[str] | None = None) -> int:
         saves_dir=args.saves,
         say=server.say_to_terminal,
         harbour=harbour,
+        hosts=(args.host,),
     )
     host = "localhost" if args.host in ("127.0.0.1", "0.0.0.0") else args.host
     page = f"http://{host}:{args.port}/harbour"
     # flushed: under a pipe (truth 7b-108 on a runner, the owner's machine) the line sat in
     # the buffer until the process was killed, and the test read nothing
     print(f"FreeSail harbour. Open {page}", flush=True)
+    for line in server.elsewhere_words(app.state.guard, args.host, args.port, "/harbour"):
+        print(line, flush=True)
     print(f"The settings: {path}" + (f" (not read: {error})" if error else ""))
     print(
         "The clock is held until the driver says go (the game page's button, or 'go' at "
         "its order line)."
     )
+    taken = port_taken_words(args.host, args.port)
+    if taken:
+        print(taken, flush=True)
     if not args.no_browser and srv.get("open_browser", True):
         threading.Timer(1.5, webbrowser.open, args=(page,)).start()
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")

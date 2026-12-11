@@ -768,7 +768,9 @@ def test_the_boat_sent_while_all_hands_bring_her_to_waits_for_them_and_goes():
     to 212700 on the tree before: 'Send the boat ashore with the purser' at 209444 waited
     for hands while all hands brought her to an anchor, was belayed with no line when the
     anchoring ended, as the sail work held then is, and the launch stood "hoisting out" to
-    the end of the game). The boat's errand waits on through the anchoring and goes."""
+    the end of the game). The boat's errand waits on through the anchoring and goes. Its waiting
+    line names the work by the one road for its name (the lead's last list of 2026-11-14, 9): "Not
+    hands enough on deck to send the boat; ...", where 20a8e2e3 said "to send boat", the id."""
     w = world_at(CARRICK_ROAD, heading=200.0, speed=2.0)
     w.run(30)
     e = w.submit("bring her to an anchor")
@@ -777,8 +779,8 @@ def test_the_boat_sent_while_all_hands_bring_her_to_waits_for_them_and_goes():
     e = w.submit("send the boat ashore")
     assert e.kind == "order.accepted" and w.dealings.boat.away
     w.run(5)
-    waits = [x.text for x in events(w, "evolution.waiting") if "send boat" in x.text]
-    assert waits == ["Not hands enough on deck to send boat; the hands are coming to anchor."]
+    waits = [x.text for x in events(w, "evolution.waiting") if "send the boat" in x.text]
+    assert waits == ["Not hands enough on deck to send the boat; the hands are coming to anchor."]
     away = run_until(w, "boat.away", 90)
     assert away.text.startswith("The launch away for ")
     assert not events(w, "boat.stood_down")
@@ -1485,12 +1487,15 @@ def test_the_pilot_warns_of_a_danger_ahead_by_name_in_time_to_act():
     warns = events(w, "port.pilot_warns")
     rock = [e for e in warns if e.data["danger"] == "black-rock-falmouth"]
     assert len(rock) == 1 and rock[0].severity is Severity.URGENT
-    # package 45: the hand to leave it on, as a pilot would say it
+    # package 45: the hand to leave it on, as a pilot would say it. Package 133 (carried fault
+    # 27, 27a): her yards are braced for the course as her sails are set (212 s), so she stands
+    # on at five knots and a half, warned at 420 s, seven cables off, and strikes at 841 s; on the
+    # trunk, her yards square, warned at 720 s, five cables off, struck at 1,201 s at three knots.
     assert rock[0].text == (
-        "The pilot warns: the Black Rock five cables ahead, right ahead; leave it to larboard, "
+        "The pilot warns: the Black Rock seven cables ahead, right ahead; leave it to larboard, "
         "the deeper water is to starboard."
     )
-    assert struck.tick - rock[0].tick >= 300  # in time to act
+    assert struck.tick - rock[0].tick >= 300  # in time to act (421 s; 481 s on the trunk)
     assert speaks_of_danger(rock[0].kind, rock[0].data) == "the pilot's warning"
     assert EVENTS["the pilot's warning"].kind == "port.pilot_warns"
     for name in ("pilot", "port", "people"):
@@ -1511,8 +1516,11 @@ def test_in_thick_weather_he_cannot_see_his_marks_and_warns_by_the_lead():
         "time run, and asks for the lead kept going and the anchor ready."
     )
     rock = [e for e in events(w, "port.pilot_warns") if e.data["danger"]]
+    # Package 133 (carried fault 27, 27a): her yards braced for the course as her sails are set,
+    # she stands on faster and is warned at 600 s, four cables off (struck at 841 s); on the
+    # trunk at 960 s, three cables off (struck at 1,201 s).
     assert [e.text for e in rock] == [
-        "The pilot, by the lead and the time run: the Black Rock three cables ahead; the "
+        "The pilot, by the lead and the time run: the Black Rock four cables ahead; the "
         "deeper water is to starboard."
     ]
     assert rock[0].data["thick"] is True

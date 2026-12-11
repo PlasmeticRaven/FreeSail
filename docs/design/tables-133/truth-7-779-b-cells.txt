@@ -1,0 +1,206 @@
+Truth 7-779 b (tests/test_mends_126.py): the cell-seeds outside its rule, the trunk beside the build.
+Seven ships, four winds, five seeds (3, 7, 8, 9, 11): 140 cell-seeds. A spar is carried away at
+minute ten; this tree's captain is held against the captain before package 126 (the stand-in),
+and the cell-seeds where the former falls outside the rule are the declared set, held exactly.
+Outside on the trunk: 18 of 140. Outside on the build: 22 of 140.
+
+1. Every cell: the seeds outside the rule
+
+ship               wind        the trunk          the build          moved
+bilander           12          none               none               
+bilander           25          none               none               
+bilander           12-heading  none               none               
+bilander           20-38       none               none               
+merchant-brig      12          none               none               
+merchant-brig      25          none               3                  outside now: [3]
+merchant-brig      12-heading  none               none               
+merchant-brig      20-38       none               none               
+topsail-schooner   12          none               none               
+topsail-schooner   25          none               none               
+topsail-schooner   12-heading  11                 11                 
+topsail-schooner   20-38       3, 7, 8, 9, 11     3, 7, 8, 9, 11     
+frigate-36         12          none               none               
+frigate-36         25          7                  none               inside now: [7]
+frigate-36         12-heading  none               3, 9               outside now: [3, 9]
+frigate-36         20-38       3                  9                  inside now: [3] outside now: [9]
+cutter             12          none               none               
+cutter             25          none               none               
+cutter             12-heading  7, 9               7, 9               
+cutter             20-38       3, 7, 8, 9, 11     3, 7, 8, 9, 11     
+brig               12          none               none               
+brig               25          none               none               
+brig               12-heading  none               none               
+brig               20-38       none               3, 7, 9            outside now: [3, 7, 9]
+seventy-four       12          none               none               
+seventy-four       25          7                  none               inside now: [7]
+seventy-four       12-heading  8                  8                  
+seventy-four       20-38       3                  9                  inside now: [3] outside now: [9]
+                               18                 22                
+
+The cells whose set is the same on both trees pass on the build with the trunk's declared
+seeds and no other (the slow tier whole; the five of them that have declared seeds were
+measured seed by seed on the build as well, part 4).
+
+2. The four come inside, as the trunk declared them
+
+frigate-36 20-38 seed 3: the wreck's sails lowered to the deck, its windage gone (the carried list, fault 22) before the rise, her jib kept on her at `shorten sail` (package 125's rule D): given `lie a-try` at the trunk's tick, she lies a-try 654 s after it; 15.77 nm against 12.56, 12 minutes astern against 17
+frigate-36 25 seed 7: the wreck's sails lowered to the deck, its windage gone (the carried list, fault 22): aback eleven times against eight in her wears; 4.65 nm against 4.23, 15 minutes astern against 19
+seventy-four 20-38 seed 3: the wreck's sails lowered to the deck, its windage gone (the carried list, fault 22) before the rise: 7.30 nm against the trunk's 8.58 and the wreck cleared at once's 11.17, 97 minutes astern as the latter's
+seventy-four 25 seed 7: the wreck's sails lowered to the deck, its windage gone (the carried list, fault 22): 117 minutes astern against the wreck cleared at once's 111 and the trunk's 96
+
+3. The eight that fall outside, as the build declares them
+
+brig 20-38 seed 3: 12.59 nm against the trunk's captain's 17.05 and the wreck cleared at once's 14.84, 7 minutes astern against 14 and none
+brig 20-38 seed 7: brought to 341 s after the trunk's captain (6,076 s against 5,735), who lies a-try after thirty minutes astern: 11.06 nm against 4.19, never astern, never aback
+brig 20-38 seed 9: brought to 412 s after the trunk's captain (6,099 s against 5,687), who lies a-try after twenty-three minutes astern: 12.27 nm against 4.43, never astern, never aback
+frigate-36 12-heading seed 3: put about at 2,821 s, the wreck's clearing belayed for it, she misses stays and is twice aback, where the trunk's captain wears at 3,363 s: 4.67 nm against 6.31, 7 minutes astern against 1, twice aback against never
+frigate-36 12-heading seed 9: both miss stays at about 2,890 s; she is worn at 5,246 s and tacked at 8,676 s where the trunk's captain's is boxed off and stands on: 4.53 nm against 6.63
+frigate-36 20-38 seed 9: no wear, no tack, and never aback in her first fifty-eight minutes; `shorten sail` for the rise (3,180 s) finds her close-hauled: her jib down (3,264 s), three times aback (3,502, 3,705 and 3,816 s) with sixty degrees and more of leeway, lying a-try at 4,969 s; 10.07 nm against 12.16, three times aback against once
+merchant-brig 25 seed 3: both miss stays at 3,992 s; with the wreck's clearing thrice belayed (for the deep-sea lead at 5,409 s, for the bracing of her fore yard at 8,452 and 10,562 s) she is 45 minutes astern against 22, and makes the better way, -1.04 nm against -4.64
+seventy-four 20-38 seed 9: 11.21 nm against the trunk's captain's 14.27, 86 minutes astern against 24; the wreck cleared at once is far the worse of the three, 3.22 nm and 134 minutes astern
+
+4. The measured cells, seed by seed
+
+Each line: stand-in (the captain before package 126), instant (the wreck cleared at once),
+mine (this tree's captain), each as (miles made good, minutes astern, times aback, the second
+she was brought to or None); then the verdict: 'by trunk'/'by instant' with an empty list is
+inside the rule; a list names what puts her outside it ('way': miles made good; 'astern';
+'aback'). "declared [...]" on a cell's first line is the trunk's set for the cell, as the
+measuring tool printed it before the table was re-declared.
+
+-- the frigate with the wind heading her, the merchant brig in 25 kn, the frigate in 20 to 38 kn: THE TRUNK (6bb74e9)
+== frigate-36 12-heading declared []
+   seed 3: stand-in (4.99, 8, 5, None) instant (6.5, 4, 1, None) mine (6.01, 10, 5, None) -> by trunk why []
+   seed 7: stand-in (4.26, 9, 2, None) instant (7.73, 0, 0, None) mine (7.48, 0, 0, None) -> by trunk why []
+   seed 8: stand-in (5.96, 1, 0, None) instant (7.91, 3, 1, None) mine (7.11, 0, 0, None) -> by trunk why []
+   seed 9: stand-in (4.33, 9, 2, None) instant (9.15, 0, 0, None) mine (9.07, 0, 0, None) -> by trunk why []
+   seed 11: stand-in (8.52, 0, 0, None) instant (6.91, 5, 1, None) mine (10.0, 0, 0, None) -> by instant why []
+== merchant-brig 25 declared []
+   seed 3: stand-in (8.67, 27, 6, None) instant (17.99, 0, 1, None) mine (10.32, 21, 4, None) -> by trunk why []
+   seed 7: stand-in (10.44, 6, 1, None) instant (16.16, 0, 2, None) mine (10.59, 6, 1, None) -> by trunk why []
+   seed 8: stand-in (-3.76, 22, 11, None) instant (16.6, 0, 1, None) mine (4.42, 19, 12, None) -> by trunk why []
+   seed 9: stand-in (10.66, 6, 1, None) instant (15.6, 0, 2, None) mine (10.78, 6, 1, None) -> by trunk why []
+   seed 11: stand-in (13.49, 17, 3, None) instant (17.39, 0, 3, None) mine (14.6, 16, 2, None) -> by trunk why []
+== frigate-36 20-38 declared [3]
+   seed 3: stand-in (12.56, 17, 5, 5291) instant (22.6, 0, 0, 5442) mine (15.77, 12, 1, 5945) -> by trunk why ['brought to late']
+   seed 7: stand-in (13.43, 20, 2, 5480) instant (15.19, 6, 2, 5155) mine (16.08, 19, 2, 5421) -> by trunk why []
+   seed 8: stand-in (18.47, 18, 1, 6279) instant (24.57, 0, 0, 6196) mine (24.07, 0, 0, 6236) -> by trunk why []
+   seed 9: stand-in (13.06, 12, 1, 5194) instant (21.7, 0, 0, 5153) mine (14.55, 8, 1, 5194) -> by trunk why []
+   seed 11: stand-in (16.49, 13, 0, 5764) instant (24.16, 0, 0, 5877) mine (22.46, 0, 0, 5906) -> by trunk why []
+
+-- the frigate with the wind heading her, the merchant brig in 25 kn, the frigate in 20 to 38 kn: THE BUILD (the code of 2eeeb32, which is the hash's)
+== frigate-36 12-heading declared []
+   seed 3: stand-in (6.31, 1, 0, None) instant (9.12, 0, 0, None) mine (4.67, 7, 2, None) -> by trunk why ['way', 'astern', 'aback']
+   seed 7: stand-in (4.23, 9, 2, None) instant (7.7, 0, 0, None) mine (7.46, 0, 0, None) -> by trunk why []
+   seed 8: stand-in (6.85, 0, 1, None) instant (7.92, 3, 1, None) mine (7.13, 0, 0, None) -> by trunk why []
+   seed 9: stand-in (6.63, 9, 4, None) instant (9.11, 0, 0, None) mine (4.53, 8, 2, None) -> by trunk why ['way']
+   seed 11: stand-in (7.77, 4, 1, None) instant (9.13, 4, 1, None) mine (8.94, 4, 1, None) -> by trunk why []
+== merchant-brig 25 declared []
+   seed 3: stand-in (-4.64, 22, 1, None) instant (17.99, 0, 1, None) mine (-1.04, 45, 1, None) -> by trunk why ['astern']
+   seed 7: stand-in (10.44, 6, 1, None) instant (16.16, 0, 2, None) mine (10.59, 6, 1, None) -> by trunk why []
+   seed 8: stand-in (-1.99, 24, 11, None) instant (16.6, 0, 1, None) mine (6.0, 19, 11, None) -> by trunk why []
+   seed 9: stand-in (10.66, 6, 1, None) instant (15.6, 0, 2, None) mine (10.78, 6, 1, None) -> by trunk why []
+   seed 11: stand-in (15.03, 8, 2, None) instant (17.39, 0, 3, None) mine (15.02, 8, 2, None) -> by trunk why []
+== frigate-36 20-38 declared [3]
+   seed 3: stand-in (12.67, 19, 5, 5295) instant (22.82, 0, 0, 5445) mine (14.27, 17, 3, 5259) -> by trunk why []
+   seed 7: stand-in (12.0, 24, 5, 5049) instant (19.32, 0, 0, 5161) mine (10.86, 11, 0, 5031) -> by trunk why []
+   seed 8: stand-in (18.55, 18, 1, 6279) instant (24.63, 0, 0, 6196) mine (24.15, 0, 0, 6236) -> by trunk why []
+   seed 9: stand-in (12.16, 21, 1, 4996) instant (22.57, 0, 0, 5156) mine (10.07, 15, 3, 4969) -> by trunk why ['way', 'aback']
+   seed 11: stand-in (20.47, 0, 0, 5985) instant (24.3, 0, 0, 5875) mine (23.25, 0, 0, 5926) -> by trunk why []
+
+-- the frigate in 25 kn: THE TRUNK (6bb74e9)
+== frigate-36 25 declared [7]
+   seed 3: stand-in (29.08, 0, 0, None) instant (30.23, 0, 0, None) mine (29.99, 0, 0, None) -> by trunk why []
+   seed 7: stand-in (4.23, 19, 8, None) instant (11.38, 1, 1, 4054) mine (4.65, 15, 11, None) -> by trunk why ['aback']
+   seed 8: stand-in (27.86, 0, 0, None) instant (28.73, 0, 0, None) mine (28.42, 0, 0, None) -> by trunk why []
+   seed 9: stand-in (7.69, 3, 0, 4075) instant (14.48, 3, 1, 4118) mine (10.0, 3, 0, 4073) -> by trunk why []
+   seed 11: stand-in (27.22, 0, 0, None) instant (30.38, 0, 0, None) mine (28.22, 0, 0, None) -> by trunk why []
+
+-- the frigate in 25 kn: THE BUILD (the code of 2eeeb32, which is the hash's)
+== frigate-36 25 declared [7]
+   seed 3: stand-in (29.58, 0, 0, None) instant (30.87, 0, 0, None) mine (30.61, 0, 0, None) -> by trunk why []
+   seed 7: stand-in (5.86, 6, 3, 4056) instant (11.38, 1, 1, 4054) mine (6.9, 5, 2, 4094) -> by trunk why []
+   seed 8: stand-in (27.93, 0, 0, None) instant (28.81, 0, 0, None) mine (28.49, 0, 0, None) -> by trunk why []
+   seed 9: stand-in (7.69, 3, 0, 4075) instant (14.48, 3, 1, 4118) mine (10.0, 3, 0, 4073) -> by trunk why []
+   seed 11: stand-in (27.22, 0, 0, None) instant (30.38, 0, 0, None) mine (28.22, 0, 0, None) -> by trunk why []
+
+-- the brig in 20 to 38 kn: THE TRUNK (6bb74e9)
+== brig 20-38 declared []
+   seed 3: stand-in (2.7, 44, 6, 6274) instant (14.19, 2, 1, 6223) mine (7.61, 17, 5, 6096) -> by trunk why []
+   seed 7: stand-in (16.19, 0, 0, 6266) instant (12.8, 0, 0, 6087) mine (13.22, 0, 0, 6266) -> by instant why []
+   seed 8: stand-in (23.11, 0, 0, 6779) instant (21.78, 0, 0, 6649) mine (21.64, 0, 0, 6697) -> by trunk why []
+   seed 9: stand-in (16.84, 0, 0, 6200) instant (14.6, 0, 0, 6220) mine (13.91, 0, 0, 6200) -> by instant why []
+   seed 11: stand-in (18.32, 8, 4, 6424) instant (13.67, 7, 3, 6363) mine (13.57, 8, 4, 6424) -> by instant why []
+
+-- the brig in 20 to 38 kn: THE BUILD (the code of 2eeeb32, which is the hash's)
+== brig 20-38 declared []
+   seed 3: stand-in (17.05, 14, 2, 6209) instant (14.84, 0, 0, 6566) mine (12.59, 7, 1, 6317) -> by instant why ['way']
+   seed 7: stand-in (4.19, 30, 2, 5735) instant (11.41, 0, 0, 6025) mine (11.06, 0, 0, 6076) -> by trunk why ['brought to late']
+   seed 8: stand-in (21.61, 0, 0, 6745) instant (20.78, 0, 0, 6661) mine (20.66, 0, 0, 6685) -> by trunk why []
+   seed 9: stand-in (4.43, 23, 2, 5687) instant (12.78, 0, 0, 6070) mine (12.27, 0, 0, 6099) -> by trunk why ['brought to late']
+   seed 11: stand-in (21.92, 0, 0, 6438) instant (15.85, 0, 0, 6437) mine (15.64, 0, 0, 6477) -> by instant why []
+
+-- the seventy-four in 25 kn and in 20 to 38 kn: THE TRUNK (6bb74e9)
+== seventy-four 25 declared [7]
+   seed 3: stand-in (26.83, 0, 0, None) instant (27.73, 0, 0, None) mine (27.68, 0, 0, None) -> by trunk why []
+   seed 7: stand-in (6.51, 96, 9, None) instant (1.88, 111, 20, None) mine (2.98, 117, 14, None) -> by instant why ['way', 'astern', 'aback']
+   seed 8: stand-in (24.9, 0, 0, None) instant (25.71, 0, 0, None) mine (25.68, 0, 0, None) -> by trunk why []
+   seed 9: stand-in (25.5, 8, 1, None) instant (1.51, 120, 21, None) mine (26.28, 8, 1, None) -> by instant why []
+   seed 11: stand-in (26.0, 0, 0, None) instant (26.85, 0, 0, None) mine (26.78, 0, 0, None) -> by trunk why []
+== seventy-four 20-38 declared [3]
+   seed 3: stand-in (8.58, 52, 4, 5351) instant (11.17, 97, 0, 5496) mine (7.3, 97, 3, 5349) -> by instant why ['way', 'astern']
+   seed 7: stand-in (9.56, 43, 0, 5018) instant (0.82, 144, 8, 4932) mine (3.99, 116, 1, 4916) -> by instant why []
+   seed 8: stand-in (13.03, 59, 1, 5856) instant (11.93, 92, 0, 5806) mine (11.84, 89, 0, 5840) -> by instant why []
+   seed 9: stand-in (13.88, 25, 0, 5380) instant (11.16, 90, 0, 5318) mine (10.83, 86, 0, 5359) -> by instant why []
+   seed 11: stand-in (13.67, 34, 0, 5527) instant (11.57, 97, 0, 5462) mine (11.54, 87, 0, 5503) -> by instant why []
+
+-- the seventy-four in 25 kn and in 20 to 38 kn: THE BUILD (the code of 2eeeb32, which is the hash's)
+== seventy-four 25 declared [7]
+   seed 3: stand-in (26.88, 0, 0, None) instant (27.68, 0, 0, None) mine (27.63, 0, 0, None) -> by trunk why []
+   seed 7: stand-in (12.05, 67, 6, None) instant (1.59, 112, 21, None) mine (18.9, 26, 4, None) -> by instant why []
+   seed 8: stand-in (25.17, 0, 0, None) instant (25.91, 0, 0, None) mine (25.94, 0, 0, None) -> by trunk why []
+   seed 9: stand-in (23.59, 15, 2, None) instant (6.88, 82, 19, None) mine (24.49, 15, 2, None) -> by instant why []
+   seed 11: stand-in (16.99, 35, 5, None) instant (8.64, 62, 19, None) mine (18.23, 25, 4, None) -> by instant why []
+== seventy-four 20-38 declared [3]
+   seed 3: stand-in (13.93, 31, 0, 5556) instant (11.3, 97, 0, 5497) mine (11.2, 92, 0, 5531) -> by instant why []
+   seed 7: stand-in (9.56, 43, 0, 5018) instant (3.78, 128, 7, 5015) mine (3.99, 116, 1, 4915) -> by instant why []
+   seed 8: stand-in (13.05, 59, 1, 5855) instant (11.95, 92, 0, 5806) mine (11.86, 89, 0, 5840) -> by instant why []
+   seed 9: stand-in (14.27, 24, 0, 5381) instant (3.22, 134, 9, 4977) mine (11.21, 86, 0, 5360) -> by instant why ['way', 'astern']
+   seed 11: stand-in (13.85, 34, 0, 5527) instant (11.76, 97, 0, 5462) mine (11.82, 88, 0, 5506) -> by instant why []
+
+-- the five cells that keep their declared seeds: THE BUILD
+== topsail-schooner 20-38 declared [3, 7, 8, 9, 11]
+   seed 3: stand-in (26.06, 13, 0, None) instant (30.1, 0, 0, None) mine (13.21, 4, 0, 3762) -> by trunk why ['way']
+   seed 7: stand-in (28.37, 0, 0, None) instant (24.03, 31, 0, None) mine (11.13, 28, 0, 3960) -> by instant why ['way', 'astern']
+   seed 8: stand-in (30.65, 0, 0, None) instant (31.73, 0, 0, None) mine (13.32, 1, 0, 4550) -> by trunk why ['way']
+   seed 9: stand-in (27.78, 0, 0, None) instant (28.84, 0, 1, None) mine (17.74, 30, 0, None) -> by trunk why ['way', 'astern']
+   seed 11: stand-in (27.09, 0, 0, None) instant (28.82, 0, 0, None) mine (21.75, 0, 0, None) -> by trunk why ['way']
+== cutter 20-38 declared [3, 7, 8, 9, 11]
+   seed 3: stand-in (0.92, 178, 1, None) instant (0.85, 177, 2, None) mine (-0.36, 178, 1, 4140) -> by trunk why ['way']
+   seed 7: stand-in (0.69, 177, 1, None) instant (0.6, 177, 1, None) mine (-0.82, 177, 1, 3960) -> by trunk why ['way']
+   seed 8: stand-in (1.03, 177, 1, None) instant (0.9, 177, 1, None) mine (-0.11, 177, 1, 4128) -> by trunk why ['way']
+   seed 9: stand-in (0.98, 178, 1, None) instant (0.88, 177, 1, None) mine (-0.79, 178, 1, 4020) -> by trunk why ['way']
+   seed 11: stand-in (1.23, 178, 1, None) instant (1.1, 177, 1, None) mine (-0.23, 178, 1, 4140) -> by trunk why ['way']
+== topsail-schooner 12-heading declared [11]
+   seed 3: stand-in (8.93, 1, 0, None) instant (10.43, 7, 1, None) mine (9.56, 1, 1, None) -> by instant why []
+   seed 7: stand-in (3.66, 41, 3, None) instant (8.8, 1, 0, None) mine (8.79, 2, 1, None) -> by trunk why []
+   seed 8: stand-in (8.65, 1, 0, None) instant (10.09, 1, 0, None) mine (9.49, 1, 1, None) -> by trunk why []
+   seed 9: stand-in (8.26, 22, 1, None) instant (10.61, 1, 0, None) mine (10.62, 1, 1, None) -> by trunk why []
+   seed 11: stand-in (6.64, 15, 2, None) instant (9.74, 15, 2, None) mine (8.98, 21, 2, None) -> by trunk why ['astern']
+== cutter 12-heading declared [7, 9]
+   seed 3: stand-in (-1.51, 166, 3, None) instant (-1.07, 174, 2, None) mine (-1.02, 175, 2, None) -> by instant why []
+   seed 7: stand-in (-1.37, 165, 3, None) instant (-0.7, 167, 1, None) mine (-0.87, 175, 1, None) -> by trunk why ['astern']
+   seed 8: stand-in (-1.25, 174, 2, None) instant (-0.72, 174, 3, None) mine (-0.63, 175, 1, None) -> by trunk why []
+   seed 9: stand-in (-1.69, 172, 5, None) instant (-1.33, 177, 2, None) mine (-1.17, 178, 2, None) -> by trunk why ['astern']
+   seed 11: stand-in (-1.44, 168, 3, None) instant (-1.08, 174, 2, None) mine (-0.93, 175, 2, None) -> by instant why []
+== seventy-four 12-heading declared [8]
+   seed 3: stand-in (0.42, 137, 2, None) instant (0.26, 143, 2, None) mine (0.16, 143, 2, None) -> by instant why []
+   seed 7: stand-in (0.59, 131, 2, None) instant (0.51, 143, 2, None) mine (0.38, 144, 2, None) -> by instant why []
+   seed 8: stand-in (1.27, 138, 2, None) instant (1.48, 142, 2, None) mine (1.08, 144, 2, None) -> by trunk why ['astern']
+   seed 9: stand-in (0.42, 136, 2, None) instant (0.38, 144, 2, None) mine (0.24, 142, 2, None) -> by instant why []
+   seed 11: stand-in (1.07, 136, 2, None) instant (0.92, 143, 2, None) mine (0.82, 143, 2, None) -> by instant why []
+
+5. The stand-in's pin (test_truth_7_779_b_the_stand_in_carries_rule_d_where_it_acts)
+
+The frigate in 20 to 38 kn at seed 3 under the stand-in: (miles made good, minutes astern,
+times aback, brought to). The trunk: (12.56, 17, 5, 5291). The build: (12.67, 19, 5, 5295).

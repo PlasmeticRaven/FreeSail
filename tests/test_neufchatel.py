@@ -18,12 +18,13 @@ checklist for the viewer (Build-Ships.md §6's postscript); her broadside by 70'
 company, posts, marines and people file against Niles and Cobb; the beat to quarters on her fit,
 measured; her ground tackle against Steel's row, her boats, pumps, hold and stores; her
 description in her file and through the index; her round trip at seed 7 with no fit named; her
-line of the lee ports' truth (7-190), measured; and truth 7-192 with its index clause. Her road's
-step 5 (Neuf-D §9, §12.2 item 8, §14): her polar in tests/test_ships.py's form and truth 7-193, her
-best point; her helm as tuned (`clr_x_m`, truth 6's form); her light main yards' short swing at
-"Main-topsail haul."; her tack, wear and heave-to beside trial A's, her main topgallant set hove
-to; getting under way; "shorten sail" taking in her main topgallant; her gale's course reefs; and
-truth 9's two forms on her file.
+line of the lee ports' truth (7-190), measured; and truth 7-192 with its index clause (moved
+into tests/test_known_truths.py at Phase 5, 2026-11-14, with 7-193). Her road's step 5 (Neuf-D
+§9, §12.2 item 8, §14): her polar in tests/test_ships.py's form and truth 7-193, her best point; her
+helm as tuned (`clr_x_m`, truth 6's form); her light main yards' short swing at "Main-topsail
+haul."; her tack, wear and heave-to beside trial A's, her main topgallant set hove to; getting under
+way; "shorten sail" taking in her main topgallant; her gale's course reefs; and truth 9's two forms
+on her file.
 
 The figures quoted as measured were measured on the owner's machine (Windows 11, 2026-11-07);
 the bands are the sources' or judgement where they say so.
@@ -1031,6 +1032,12 @@ ROLE_BY_INTENT = {
     # package 75, B7: the 74's row, filed since 75 with her roles, sails by her first, a King's
     # ship's (Design-Ship-Bellerophon.md §8.1), as the frigate's and the 64's rows do by theirs
     "seventy-four": ["kings-ship"] * 4 + _TAIL,
+    "corvette": ["kings-ship"] * 4 + _TAIL,  # package 90, the Diana's row (old: no row)
+    "three-decker": ["kings-ship"] * 4 + _TAIL,  # package 90, the Concepción's row (old: no row)
+    # package 90, the tartane's builder: her two rows, each a whole file's filed with its roles,
+    # sail by their first, a merchant's and the revenue's (Design-Ship-Tartane.md §8)
+    "tartane": ["merchant"] * 4 + _TAIL,
+    "guarda-costa tartane": ["revenue"] * 4 + _TAIL,
 }
 
 
@@ -1044,7 +1051,10 @@ def test_her_row_sails_by_her_first_role_and_no_other_row_moves():
     captain takes his own file's first row's by the same rule (`brains.own_sub_type_role`), hers
     alone of the files until the bilander's landing (package 75, B4), whose row, filed since 75
     with its roles, sails by its first role as hers does: a merchant; and the 74's (B7), a King's
-    ship (old: the bilander's and hers alone)."""
+    ship (old: the bilander's and hers alone); and the Diana's (package 90), a King's ship, her row
+    as the 74's at every intent's kind (old: no row); and the Concepción's (package 90) the same
+    (old: no row); and package 90's tartane, a merchant, and the guarda-costa tartane, the
+    revenue's (old: no rows)."""
     for key, roles in ROLE_BY_INTENT.items():
         got = []
         for kind, prizes, convoy in INTENT_KINDS:
@@ -1059,8 +1069,12 @@ def test_her_row_sails_by_her_first_role_and_no_other_row_moves():
         own[path.name] = brains.own_sub_type_role(world)
     assert {k: v for k, v in own.items() if v} == {
         "bilander.yaml": "merchant",
+        "coastguard-tartane.yaml": "revenue",
         "hermaphrodite-brig.yaml": "privateer",
         "seventy-four.yaml": "kings-ship",
+        "tartane.yaml": "merchant",
+        "corvette-20.yaml": "kings-ship",
+        "three-decker.yaml": "kings-ship",
     }
 
 
@@ -1172,7 +1186,21 @@ def test_her_scenario_round_trips_and_she_sails_it_under_the_rules_captain_with_
     ground at 4,266 s in a fathom and a half (4,251 s at +0.1; with the 93 m2, on the Stags at
     3,911 s, the lookout's warning at 3,300 s not acted on), since the captain's danger-ahead
     states leave out "investigating a stranger" (world/captains.py; the rules captain's, for the
-    lead's list, not mended: the lead's ruling (3)(c) of 2026-11-07)."""
+    lead's list, not mended: the lead's ruling (3)(c) of 2026-11-07).
+
+    Since package 133 (carried fault 27 and the lead's rulings of 2026-12-04) the hour says
+    more than her speed: that she sails her passage well. Old: 6.22 kn at the hour and no more
+    asked; her yards square, a knot and a half of way at five minutes, the helm wore her for her
+    captain's course (worn at 752 s) and she lay by the wind as the wear braced her, the wind 51
+    degrees on her bow, her head 85 degrees from the true wind. New: her yards braced for the
+    course as her sail is made, she has three knots at five minutes; the helm holds the course
+    while her sail is still making and puts her about when it is set: tacked at 727 s, put about
+    once, never missing stays and never aback; braced sharp up by the tack she lies with the
+    wind 45 degrees on her bow, her head 71 degrees from the true wind, at 5.43 kn (the band's
+    half knot kept), and makes good a knot and a half to windward through the water where the
+    trunk's made a quarter of a knot (1.49 and 0.26 kn, by the measure below). The run on to the
+    ground at 4,266 s in the paragraph above is the trunk's; run on now she takes it at 6,466 s
+    at five knots and a half (a reader's measure), her captain's states as they were."""
     from freesail.api.session import ship_factory
     from freesail.core import replay as replay_mod
     from freesail.world.scenarios import (
@@ -1218,7 +1246,20 @@ def test_her_scenario_round_trips_and_she_sails_it_under_the_rules_captain_with_
     saved = replay_mod.save_to_file(world, tmp_path / "hers.json")
     world.run(1800)
     assert not [e for e in world.log if e.kind == "order.rejected"]
-    assert units.ms_to_knots(world.ship.dyn.speed) == pytest.approx(6.22, abs=0.5)
+    dyn = world.ship.dyn
+    assert units.ms_to_knots(dyn.speed) == pytest.approx(5.43, abs=0.5)  # 6.22 before package 133
+    # put about once in her hour, and she stays: tacked at 727 s (worn at 752 s before)
+    assert not [e.tick for e in world.log if e.kind in ("ship.missed_stays", "ship.aback")]
+    assert [e.kind for e in world.log if e.kind in ("ship.tacked", "ship.wore")] == ["ship.tacked"]
+    tacked = next(e.tick for e in world.log if e.kind == "ship.tacked")
+    assert 697 <= tacked <= 757, tacked
+    # her way through the water at the hour, made good toward the wind's eye: from her own
+    # head, headway and leeway and the wind's direction (1.49 kn; the trunk's hour 0.26 kn, and
+    # 0.49 kn by her head alone: the bound is over both)
+    ex, ey = units.heading_vector(dyn.heading)
+    wx, wy = units.heading_vector(world.wind.direction_from)
+    to_windward = (dyn.u * ex + dyn.v * ey) * wx + (dyn.u * ey - dyn.v * ex) * wy
+    assert units.ms_to_knots(to_windward) > 0.6, units.ms_to_knots(to_windward)
     loaded, how = replay_mod.load(saved, ship_factory)
     assert how == "checkpoint" and loaded.ship.fit == FIT
     loaded.run(1800)
@@ -1291,40 +1332,6 @@ def test_her_polar_is_drawn_from_her_file_and_agrees_with_her_sailed_beam_reach(
     assert p.beat_deg(15.0) == p.beat_deg(25.0) == 60.0
     sailed = knots(under_plain_sail(HER, 270.0))
     assert abs(p.speed_kn(90.0, 15.0) - sailed) <= 0.5, sailed
-
-
-def test_truth_7_193_her_polars_best_point_from_her_accounts():
-    """Neuf-D §14 truth 2 (Build-Ships.md §15), a draft for Phase 5 to move into
-    tests/test_known_truths.py. Her best speed in 25 kn of wind under plain sail (`polar_of`)
-    within her accounts' band, 11.5 to 13.0 kn: Cobb 1841's 12.5 knots twice, running (p. 54,
-    out of Boston with the yards squared, the unit loose; p. 138, the gale chase), the band
-    judgement (Neuf-D §9), held wherever the engine puts it (the owner, 2026-10-29: "don't worry
-    about tuning for best speed running"; the lead's answer 5 at Neuf-D §17). Her pointing: her
-    `closest_deg` no wider than the frigate-36's, and her speed at 60 and 70 degrees off in 15
-    and 25 kn above the frigate-36's ("we could haul closer upon the wind than the enemy", Cobb
-    p. 96, her strongest evidence), pinned because her file bears it out.
-
-    Measured on the owner's machine, 2026-11-08, her start figures standing (`hull_speed_kn`
-    12.9) and her fore staysail the triangle that fits forward of the fore mast, 46 m2 (the lead's
-    ruling of 2026-11-07, B2b: the design's working 93 m2 a derivation of its own): her best in 25
-    kn 12.07 kn, inside the band as before (old beside new: 12.22 with the 93 m2, 12.27 before the
-    jib's mend of the reviews of 2026-11-07). **Reported, not pinned:** the best point's angle, 90
-    degrees (12.06 kn at 100; 12.22 and 12.20 before), where her accounts were running; at 150
-    degrees 9.92 kn and dead before it 9.35 (10.00 and 9.42 before; the frigate-36 10.01 and
-    9.23); sailed with her studding sails set, 11.12 and 10.37 kn (11.17 and 10.36 before) against
-    the frigate-36's 11.70 and 10.76, so that the frigate gains on her running as the frigates did
-    (Cobb p. 97). Her closest 40 degrees against the frigate's 50; at 60 and 70 degrees 6.30 and
-    7.14 kn in 15 kn against the frigate's 4.29 and 6.14, and 9.54 and 10.60 in 25 kn against 7.03
-    and 9.62 (6.53, 7.34, 9.81 and 10.80 before), the slimmest margin 0.98 kn at 70 degrees in 25
-    kn (1.18 before; Neuf-D §9's 0.8 on its stand-in). Arithmetic on the files ("the same on every
-    machine", world/ships.py)."""
-    hers, frigate = polar_of(HER), polar_of(FRIGATE)
-    best = max(hers.speeds_kn[hers.winds_kn.index(25.0)])
-    assert 11.5 <= best <= 13.0, best
-    assert hers.closest_deg <= frigate.closest_deg
-    for wind in (15.0, 25.0):
-        for off in (60.0, 70.0):
-            assert hers.speed_kn(off, wind) > frigate.speed_kn(off, wind), (off, wind)
 
 
 # ---------------------------------------------------------------------------
@@ -1678,82 +1685,3 @@ def test_truth_9_she_carries_plain_sail_in_twenty_knots_and_her_light_sails_go_i
     gone = [e for e in world.log if e.kind in CARRIED_AWAY]
     assert gone and all(e.severity.value == "urgent" for e in gone)
     assert any("royal" in e.subject or "topgallant" in e.subject for e in gone)
-
-
-# ---------------------------------------------------------------------------
-# Truth 7-192 (Build-Ships.md §15; Neuf-D §14 truth 1), drafted here for Phase 5
-# ---------------------------------------------------------------------------
-
-
-def test_truth_7_192_the_prince_de_neufchatels_particulars_hold_their_sources():
-    """Neuf-D §14 truth 1, a draft for Phase 5 to move into tests/test_known_truths.py. Her file
-    loads, `ship.rig` 'hermaphrodite brig'; LWL 32.7 +-0.2 m (107.3 ft between the rabbets,
-    ZAZ6177), beam 7.82 +-0.05 m (25 ft 8 in, Winfield 1793-1817 pp. 335-336), draught 3.16 +-0.08
-    m (10.36 ft mean to the false keel), 288 +-10 t, lateral area 102 +-5 m2. Her masts 13.3 +-0.3 m
-    apart at the deck (43.7 ft, Neuf §2.7), raking 12.4 and 10.3 +-0.7 degrees; four square yards
-    on the fore and a boomless gaff sail; a gaff mainsail on a boom of 19.6 +-0.3 m (64.2 ft); the
-    fore yard 19.8 +-0.5 m (65 ft). Eleven port triples a side; every gun on one within 0.01 m; her
-    lowest sill 1.50 +-0.03 m (4 ft 11 in, task 1's checker confirming it). Her default fit 16 x
-    12-pounder carronades and 2 long 6-pounders, 18 pieces, 108 lb by 70's rule; her complement
-    130 with a captain and five lieutenants among her posts (Cobb 1841 p. 40); the names
-    `american`. Her rig read as Cobb's (p. 38): one mast with yards, not square-rigged, her main a
-    schooner's. Her description in her file: 'hermaphrodite brig', 'a brig' at a distance, the
-    role `privateer`, her default fit; size rank 2. The index clause (her road's step 6):
-    `description('hermaphrodite brig')` gives her file and those words, and 'a hermaphrodite brig'
-    names her. Arithmetic on her file alone (`load_spec`, `file_descriptions`, `description`,
-    `far_ship`), the same on every machine; none of it moved with her road's step 5, whose knobs
-    were her hull speed (12.9 kept), her clr (+0.3 to +0.1, for her helm) and her GM (2.1 kept,
-    within 2.0-2.2)."""
-    ship = load_ship(HER)
-    spec = ship.spec
-    hull = spec.hull
-    assert spec.rig == "hermaphrodite brig"
-    assert abs(hull.length_waterline_m - 32.7) <= 0.2
-    assert abs(hull.beam_m - 7.82) <= 0.05
-    assert abs(hull.draught_m - 3.16) <= 0.08
-    assert abs(hull.displacement_kg - 288000.0) <= 10000.0
-    assert abs(hull.lateral_area_m2 - 102.0) <= 5.0
-    spars = {s.id: s for s in spec.spars}
-    fore, main = spars["fore.mast"], spars["main.mast"]
-    assert abs((fore.x_m - main.x_m) - 13.3) <= 0.3
-    assert abs(main.rake_deg - 12.4) <= 0.7 and abs(fore.rake_deg - 10.3) <= 0.7
-    fore_yards = [y.id for y in scripts.working_yards(ship) if ship.mast_of(y).id == "fore.mast"]
-    assert len(fore_yards) == 4
-    fg = ship.sails["fore.sail"]
-    assert fg.cls == "gaff" and "boom" not in fg.roles
-    ms = ship.sails["main.sail"]
-    assert ms.cls == "gaff" and ms.roles["boom"] == "main.boom"
-    assert abs(ship.spars["main.boom"].length_m - 19.6) <= 0.3
-    assert abs(ship.spars["fore.yard"].length_m - 19.8) <= 0.5
-    triples = ports_of(hull.profile, "upper")
-    assert len(triples) == 11
-    fit = spec.armament.fits[spec.armament.default]
-    for g in fit.guns:
-        assert any(
-            abs(g.x_m - x) <= 0.01 and abs(g.height_m - z) <= 0.01 for x, z, _hb in triples
-        ), g.id
-    assert abs(min(z for _x, z, _hb in triples) - 1.50) <= 0.03
-    assert spec.armament.default == FIT
-    assert guns_by(fit) == {
-        ("carronade", 12, "broadside", "upper"): 16,
-        ("long", 6, "bow", "upper"): 2,
-    }
-    assert far_ship(HER, "united-states").broadside_lb == 108.0
-    crew = spec.crew
-    assert crew.complement == 130 and crew.names == "american"
-    posts = [p.post for p in crew.posts]
-    assert "captain" in posts and sum(1 for p in posts if p.endswith(" lieutenant")) == 5
-    assert [m.id for m in scripts._masts_with_yards(ship)] == ["fore.mast"]
-    assert _square_rigged(ship) is False
-    assert [pid for pid in ship.parts if ship.on_schooner_mast(pid)] == [
-        "main.topsail.yard",
-        "main.topgallant.yard",
-        "main.topgallant",
-    ]
-    own = S.file_descriptions(HER)["hermaphrodite brig"]
-    assert (own["rig"], own["roles"], own["fit"]) == ("a brig", ["privateer"], FIT)
-    assert C.SIZE_RANK["hermaphrodite brig"] == 2
-    # the index clause (her road's step 6)
-    d = S.description("hermaphrodite brig")
-    assert (d["file"], d["rig"], d["what"]) == (HER, "a brig", own["what"])
-    assert S.description_key("a hermaphrodite brig") == "hermaphrodite brig"

@@ -104,7 +104,9 @@
   var HOISTED_STATES = { set: 1, goose_winged: 1, blown_out: 1, wrecked: 1 };
   // the steps of the square sail's evolutions that move its yard (data/evolutions/*_square.yaml):
   // hoisting or settling the halyards, halfway; reefing or shaking out, down on the cap
-  var STEP_HOIST = { hoist: 0.5, settle_halyards: 0.5, clew_down: 0.5, reef: 0, shake_out: 0 };
+  // and a pole's upper yard let go and lowered onto the yard below as its sail is clewed up there
+  // (package 90, V2: take_in_pole.yaml's and furl_pole.yaml's step), halfway
+  var STEP_HOIST = { hoist: 0.5, settle_halyards: 0.5, clew_down: 0.5, reef: 0, shake_out: 0, lower_and_clew_up: 0.5 };
   // Package 57 (the owner's notes 4 and 5 of the Éclair's first cruise; the lead's finding
   // of 18:29). A square yard is slung before its mast, the sail hanging before the yard, so
   // that from ahead the sail hides the mast and from astern the mast hides the sail: the
@@ -118,6 +120,10 @@
   var YARD_BEFORE_MAST_OF_BEAM = 0.05;
   var LUG_LEE_OF_MAST_OF_BEAM = 0.03;
   var ON_DECK_M = 0.6;
+  // A lateen yard with no cut slopes up toward its after end this much (radians; judgement, the
+  // figure the viewer always gave one). Package 90 (V1) makes a whole lateen's cut from it where
+  // its file gives none (`lateenCorners`).
+  var LATEEN_TILT = 0.8;
   // Package 75 (B5.3; docs/design/Design-ShipsEngineExtensions.md §6.2). A yard under the
   // bowsprit or the jib-boom (the spritsail yard, the sprit-topsail yard) stands at its own
   // station, where its file has it. Its braces lead to the fore stay and up to the fore top,
@@ -153,11 +159,20 @@
   var DECK_SHARE = 0.95; // a deck at this share of the rail's half-breadth: inside the bulwark (judgement)
   // A deck lies inside the side, but a strip of the side near the ends is tall, and its middle
   // can sort behind a deck it hides (the 64's counter seen on the quarter, by 3 cm, measured):
-  // each deck strip is sorted this much farther than its middle (judgement).
+  // each deck strip is sorted this much farther than its middle (judgement); a lower mast's foot,
+  // standing on one, sorts nearer than it (package 90, nudge 97: `buildSkeleton`, `sortDepth`).
   var DECK_BEHIND_M = 0.5;
+  var FOOT_ON_DECK_M = 0.05; // a mast's foot within this of a deck strip's height stands on it
+  var FOOT_CLEAR_M = 0.01; // and sorts at least this much nearer than it (judgement)
   // Each deck's strake of ports drawn as a band, from the sill up the port's depth: optional,
   // kept only if the owner's screenshot check keeps it (§6). No port is drawn: they are 81's.
   var PORT_BANDS = true;
+  // package 90 (nudge 97): a band's end follows the drawn side to within this, split in two at most
+  // BAND_SPLITS times between two heights its stations give (`bandOn`; judgement, the test's 2 mm
+  // halved)
+  var BAND_ON_SIDE_M = 0.001;
+  var BAND_SPLITS = 10;
+  var STEP_M = 1e-10; // a step of the side: its two corners this close in height, or closer
   // Package 75 (B5.6; Build-Ships.md §6, the form's drawing): where the graph serves the hull as
   // drawn (`hull.stations`, freesail/ship/form.py's rule), the strips stand on those stations and
   // go down to the drawn depth D(x) = max(0.8 m, the water's half-breadth there x tan 20 deg), no
@@ -355,6 +370,105 @@
     ];
   }
 
+  /** Package 90 (nudge 93, the launch's lug): cut a closed path ([[P], [C, P] or [P], ...]) by the
+   *  plane x = x0 as `splitAtX` cuts a polygon, keeping its curves: [the part forward of it, the
+   *  part abaft it], each a path ending where it began, its cut a straight edge. Each quadratic
+   *  edge is split where it crosses the plane (de Casteljau) and its pieces kept, curved, on their
+   *  sides. The cut was made on the outline sampled at CURVE_SAMPLES points an edge, so a sail cut
+   *  at its mast drew each curved edge as six straight ones cornered between them: seen from the
+   *  quarter, a lug's luff lying along its mast showed its corners against it as a kink. */
+  function splitPathAtX(path, x0) {
+    var edges = []; // [from, control or null, to], each wholly on one side of the plane
+    function onPlane(p) {
+      return [x0, p[1], p[2]];
+    }
+    function line(p, q) {
+      if ((p[0] - x0) * (q[0] - x0) < 0) {
+        var m = onPlane(lerp(p, q, (x0 - p[0]) / (q[0] - p[0])));
+        edges.push([p, null, m], [m, null, q]);
+      } else edges.push([p, null, q]);
+    }
+    function curve(p, c, q) {
+      // x(t) = p + 2t(c - p) + t^2 (p - 2c + q) = x0, for 0 < t < 1
+      var A = p[0] - 2 * c[0] + q[0], B = 2 * (c[0] - p[0]), C = p[0] - x0;
+      var ts = [];
+      if (Math.abs(A) < 1e-12) {
+        if (Math.abs(B) > 1e-12) ts.push(-C / B);
+      } else if (B * B - 4 * A * C > 0) {
+        var r = Math.sqrt(B * B - 4 * A * C);
+        ts.push((-B - r) / (2 * A), (-B + r) / (2 * A));
+      }
+      ts = ts
+        .filter(function (t) {
+          return t > 1e-9 && t < 1 - 1e-9;
+        })
+        .sort(function (a, b) {
+          return a - b;
+        });
+      var from = p, ctrl = c, done = 0;
+      ts.forEach(function (t) {
+        var u = (t - done) / (1 - done); // along what is left of the edge
+        var a = lerp(from, ctrl, u), b = lerp(ctrl, q, u), m = onPlane(lerp(a, b, u));
+        edges.push([from, a, m]);
+        from = m;
+        ctrl = b;
+        done = t;
+      });
+      edges.push([from, ctrl, q]);
+    }
+    var prev = path[0][0];
+    for (var i = 1; i < path.length; i++) {
+      var seg = path[i], to = seg[seg.length - 1];
+      if (seg.length === 2) curve(prev, seg[0], to);
+      else line(prev, to);
+      prev = to;
+    }
+    if (len(sub(prev, path[0][0])) > 1e-9) line(prev, path[0][0]);
+    function part(keep) {
+      var out = [], pen = null;
+      edges.forEach(function (e) {
+        var mid = e[1] ? add(mul(add(e[0], e[2]), 0.25), mul(e[1], 0.5)) : lerp(e[0], e[2], 0.5);
+        if (!keep(mid[0])) return;
+        if (pen === null || len(sub(pen, e[0])) > 1e-9) out.push([e[0]]); // along the cut
+        out.push(e[1] ? [e[1], e[2]] : [e[2]]);
+        pen = e[2];
+      });
+      if (out.length && len(sub(pen, out[0][0])) > 1e-9) out.push([out[0][0]]); // back along the cut
+      return out;
+    }
+    return [
+      part(function (x) {
+        return x >= x0;
+      }),
+      part(function (x) {
+        return x < x0;
+      }),
+    ];
+  }
+
+  /** Package 90 (the owner's note T-v2 of 2026-11-28, "a pinched section" at a lateen's forward
+   *  end): the control point of one edge of a sail, from `p` to `q`, bellied by `belly`, the
+   *  sail's own belly (BELLY of `ref`, the length it is reckoned by, twice over: a quadratic peaks
+   *  halfway to its control), but never more than BELLY of the edge's own length. The belly was
+   *  reckoned once for the whole sail and laid on every edge whatever its length, so a short edge
+   *  bellied into a thin tongue: a whole lateen's luff at its car, 0.30 m long, 2.56 m out on the
+   *  tartane's great lateen; a settee's, a lug's. An edge at least `ref` long is as it was. */
+  function edgeControl(p, q, belly, ref) {
+    var L = len(sub(q, p));
+    var k = ref > L ? L / ref : 1;
+    return add(lerp(p, q, 0.5), mul(belly, k));
+  }
+
+  /** Package 90 (nudge 93): the sag of a drawing sail's foot from C to D, straight down, by the
+   *  rule the belly is laid by (`edgeControl`): FOOT_SAG of the sail's depth, twice over, but
+   *  never more than FOOT_SAG of the foot's own length. A ringtail's foot has no length, its clew
+   *  and tack at one point; by the depth alone it hung a spike straight down from its clew once the
+   *  foot's belly was laid by its own length, 0.80 m on the corvette's to 1.12 m on the
+   *  schooners'. */
+  function footSag(C, D, depth) {
+    return v(0, 0, -2 * FOOT_SAG * Math.min(depth, len(sub(D, C))));
+  }
+
   /**
    * Build the skeleton. `graph` is /api/ship; `snapshot` is /api/state (may be
    * null for a static drawing: then brace angles and states come from the graph).
@@ -407,11 +521,27 @@
         yard_lowered: !!s.yard_lowered,
         // package 98, step 3: a settee's sheet held over to windward, served only while it is
         sheet_side: s.sheet_side || null,
+        // package 90 (V3's hash; the lead's nudge 88, item 2): a whole lateen's yard peaked up and
+        // its car passed round its mast, served only while its change is in hand, by itself or in
+        // a tack, a wear, a fill away, a box-haul or a box off (V1 read the shift by itself from
+        // the evolutions in hand, `change_lateen` in its gear, and drew no other)
+        shifting: !!s.shifting,
       };
     }
     var beamM = hull.beam_m || 8;
     var yardBefore = YARD_BEFORE_MAST_OF_BEAM * beamM;
     var lugLee = LUG_LEE_OF_MAST_OF_BEAM * beamM;
+    /** Package 90 (the owner's notes T-v4 and T-v4b of 2026-12-05: on the good hand the great
+     *  lateen "pinch[es] towards the mast at the center", where the mizen "appears correctly on
+     *  both tacks", and the bouffette stays "filled on the incorrect tack, rather than pressing
+     *  against the mast"). Whether a whole lateen is on the good hand (`lateenCut`): its yard to
+     *  leeward of its mast (`ss`, +1 starboard), its cloth there too (`sw`), and not held aback. A
+     *  lug's and a settee's cut is swung as before on either hand (`lugCut`): their clews lie
+     *  abaft their slings and go out with their sheets. */
+    function clearOfMast(ss, sw, backed) {
+      var lee = tack === "starboard" ? -1 : 1;
+      return !backed && ss === lee && sw === lee;
+    }
     /** A sail set flying and stowed (package 57): sent down on deck with its yard. */
     function sentDownFlying(spec) {
       // the game says `sent_down` for a flying sail stowed (the owner's finding of 2026-10-18:
@@ -428,6 +558,17 @@
         return sailDyn(s).state !== "unbent";
       });
       return bent[0] || on[0] || null;
+    }
+    /** Whether a yard is crossed only for flying sails (package 57: sent up with its sail and
+     *  struck with it): the tartane's tréou's, the royals'. A sail over such a yard was cut for
+     *  her plain sail, with no yard below it (`squareCut`, T-v5). */
+    function crossedForFlying(yardId) {
+      var list = (sailsBySpar[yardId] || []).filter(function (s) {
+        return (s.roles || {}).yard === yardId;
+      });
+      return list.length > 0 && list.every(function (s) {
+        return !!s.flying;
+      });
     }
     /** Whether a yard is on deck with its flying sail sent down (package 57). */
     function yardOnDeck(yardId) {
@@ -509,6 +650,167 @@
         normal: cross(along, [0, 0, 1]),
         onDeck: down,
         block: block,
+      };
+    }
+    /** Package 90 (V1; docs/design/Plan-Package90.md §6; Design-Package90-Engine.md §2, §11): a
+     *  whole lateen, the engine's (`scripts.is_whole_lateen`): class `lateen` with `dipping`, not
+     *  cut at the mast. The 64's and the 74's mizen course and driver are never one. */
+    function wholeLateen(spec) {
+      return !!(spec && spec.class === "lateen" && spec.dipping && !spec.cut_at_mast);
+    }
+    /** A whole lateen's corners [tack, throat, peak, clew] (x, height above the deck): its file's
+     *  cut (tools/ships/lateen.py's contract), or, with none (the engine's probes), one made from
+     *  its yard and its area (judgement): the head the whole yard at LATEEN_TILT, slung a third of
+     *  it from the car on its mast's raked line at the yard's height, the tack at the car, and the
+     *  clew a loose foot's height above the deck, as far aft as gives the triangle its area, and
+     *  no farther aft than the penne nor forward of the car. */
+    function lateenCorners(spec, yard, M) {
+      if (spec.corners_m && spec.corners_m.length === 4) return spec.corners_m;
+      if (!yard || !M || !M.xAt) return null;
+      var L = yard.length_m || 0, H = yard.height_m || 0;
+      var sx = M.xAt(deck + H), run = Math.cos(LATEEN_TILT), rise = Math.sin(LATEEN_TILT);
+      var car = [sx + (L / 3) * run, H - (L / 3) * rise];
+      var penne = [sx - ((2 * L) / 3) * run, H + ((2 * L) / 3) * rise];
+      var cz = LOOSE_FOOT_HEIGHT_M;
+      var under = (penne[0] - car[0]) * (cz - car[1]); // twice the area with the clew under the car
+      var cx = car[0] - (2 * (spec.area_m2 || 0) - under) / Math.max(penne[1] - car[1], 1e-6);
+      return [car, car, penne, [Math.min(Math.max(cx, penne[0]), car[0]), cz]];
+    }
+    /** A whole lateen drawn (V1): three corners on its yard, the yard slung a third of its length
+     *  from its car (the lower, fore end) on its mast's raked line, where its head crosses the
+     *  yard's height in its file's cut (Lescallier 1791 p. 379; tools/ships/lateen.py), a mast's
+     *  half-diameter to the side it hangs on (`lug_side`, the engine's side: `lugSideSign`); the
+     *  whole cut swung about its slings by its sheet's angle, as a lug's. The cloth lies to the lee
+     *  of the tack wherever the yard hangs, so that on the bad hand, its yard to windward, it lies
+     *  against the mast, as a settee's does; held aback (`backed`, the engine's A1d: its cloth
+     *  held on the weather side, the wind on its outer face) it lies to windward, pressed on the
+     *  mast. Its yard is never lowered, as a lug's is: aloft to set, take in and furl it. While it
+     *  is shifted round its mast (`peaked`, read by the caller) the yard is peaked up by its
+     *  halyard and stands up the mast's raked line abaft the mast, its car passed round there (the
+     *  lead's ruling: Willaumez, MUDER), slung where it was and raised only as far as keeps its car
+     *  above the deck. `inPlane`: in the fore-and-aft plane, unswung, slung on the middle line (the
+     *  fixed frame's rig). Package 90 (T-v4b): its cloth hangs from its yard, its luff, and its
+     *  clew is where its sheet holds it. Swung whole about its slings, a clew under them stayed
+     *  on the swing's axis: the tartane's great lateen's, on deck at the foot of her upright main
+     *  (her file, Forfait p. 121), never went out with its sheet, and the cloth converged on the
+     *  mast's foot on either hand; the mizen's and the bouffette's, 0.85 and 1.20 m forward of
+     *  their slings, went to windward as the peak went to leeward (0.45 and 0.64 m at 0.56 rad).
+     *  On the good hand (`clearOfMast`) the cut swings whole about its mast's raked line through
+     *  its slings, as a course cut at the mast does (`mastCut`), where it swung about the slings'
+     *  upright, so that a raked mast passed through the cloth wherever that lay forward of the
+     *  upright below the slings (the mizen's outline, athwart the mast at its own place, 0.25 m to
+     *  windward of its line at 0.56 rad; the engine's probe's 5.2 degrees, the mast 0.83 m to the
+     *  lee of the cloth's plane at the deck at 1.3); about an upright mast the two swings are one.
+     *  While its cloth stands on its sheet (not brailed up in its gear, loosed or furled, when it
+     *  hangs from its yard as cut, on its swing) its clew stands out to leeward with its sheet on
+     *  the good hand, the cloth hinged on its yard: off its slings' fore-and-aft plane by its
+     *  distance below the head's line times the sine of the sheet's angle (`belowHead`), where the
+     *  swing leaves it short of that, its height and its place fore and aft as cut; its tack stays
+     *  at the car. On the bad hand, not aback, it is pressed on its mast, where its yard lies to
+     *  windward: a clew forward of its mast at its own height is held on the mast there, on the
+     *  face its yard is on (the bouffette's). One at or abaft it stands where the swing about the
+     *  slings' upright puts it, as before: the great lateen's, under its slings at its upright
+     *  main, lies on the mast; the mizen's, filed 1 mm abaft its raked mast's line at its height,
+     *  0.85 m forward of its slings, lies 0.45 m to windward of the mast's face at 0.56 rad, the
+     *  cloth standing off the raked mast below the slings, as the owner saw it ("The mizzen
+     *  appears correctly on both tacks"). Aback, as before.
+     *  Returns {pts, sling, car, penne, peaked, along, normal, cloth, pivotMast, reach, heights},
+     *  or null for any other sail. */
+    function lateenCut(spec, mastAt, inPlane) {
+      if (!wholeLateen(spec)) return null;
+      var yard = sparSpecs[(spec.roles || {}).yard];
+      var M = yard && yard.parent ? mastAt(yard.parent) : null;
+      var c = lateenCorners(spec, yard, M);
+      if (!c) return null;
+      var throat = c[1], peak = c[2];
+      var hx = peak[0] - throat[0], hz = peak[1] - throat[1];
+      var headL = Math.hypot(hx, hz);
+      if (headL < 1e-6) return null;
+      var ux = hx / headL, uz = hz / headL; // along the head, toward the peak
+      var H = yard && yard.height_m != null ? yard.height_m : throat[1] + hz / 3;
+      var t = Math.abs(hz) > 1e-6 ? (H - throat[1]) / hz : 1 / 3;
+      if (!(t >= 0 && t <= 1)) t = 1 / 3;
+      var sx = throat[0] + t * hx, sz = throat[1] + t * hz;
+      var L = Math.max((yard && yard.length_m) || 0, headL);
+      var mx = M && M.xAt ? M.xAt(deck + sz) : sx;
+      var dyn = sailDyn(spec);
+      var a = inPlane ? 0 : dyn.sheet_angle || 0;
+      var ss = inPlane ? 0 : lugSideSign(spec);
+      var leeSign = tack === "starboard" ? -1 : 1;
+      var sw = dyn.backed ? -leeSign : leeSign; // the side the cloth lies on
+      var clear = !inPlane && clearOfMast(ss, sw, dyn.backed); // the good hand (T-v4b)
+      var pressed = !inPlane && !dyn.backed && ss === -leeSign; // the bad hand
+      var ca = Math.cos(a), sa = Math.sin(a);
+      var aft = ux <= 0 ? 1 : -1; // the head's line toward its after end
+      /** How far a point of the cut lies below its head's line, square to it (0 above it). */
+      function belowHead(q) {
+        return Math.max(0, aft * ((q[1] - throat[1]) * ux - (q[0] - throat[0]) * uz));
+      }
+      // up the mast's raked line from its slings
+      var axis = M && M.xAt ? norm(v(M.xAt(deck + sz + 1) - mx, 0, 1)) : [0, 0, 1];
+      var turn = -sw * a, ct = Math.cos(turn), st = Math.sin(turn);
+      function place(q) {
+        var dx = q[0] - sx;
+        if (!clear) return v(mx + dx * ca, ss * lugLee - sw * dx * sa, deck + q[1]);
+        // the good hand: about its mast's raked line through its slings (Rodrigues, as `mastCut`)
+        var r = v(dx, 0, q[1] - sz);
+        var p = add(add(mul(r, ct), mul(cross(axis, r), st)), mul(axis, dot(axis, r) * (1 - ct)));
+        return v(mx + p[0], ss * lugLee + p[1], deck + sz + p[2]);
+      }
+      var carQ = [sx - (ux * L) / 3, sz - (uz * L) / 3];
+      var penneQ = [sx + (ux * 2 * L) / 3, sz + (uz * 2 * L) / 3];
+      // peaked: up the mast's raked line, a mast's half-diameter abaft it on the middle line
+      var base = v(mx - lugLee, 0, deck + sz);
+      var under = deck + ON_DECK_M - (base[2] - (axis[2] * L) / 3);
+      if (under > 0) base = add(base, mul(axis, under / axis[2]));
+      function up(d) {
+        return add(base, mul(axis, d));
+      }
+      var pts = c.map(place);
+      // its sheet holds its clew while its cloth stands on it: brailed up in its gear, loosed or
+      // furled, the cloth hangs from its yard as cut, on its swing
+      var sheeted = !inPlane && !GATHERED[dyn.state] && !FURLED_ISH[dyn.state];
+      if (clear && sheeted) {
+        // its clew out to leeward with its sheet, as far as the cloth hinged on its yard holds it
+        // off its slings' plane, where the swing leaves it short of that
+        var held = belowHead(c[3]) * sa, off = sw * (pts[3][1] - ss * lugLee);
+        if (held > off) pts[3][1] += sw * (held - off);
+      }
+      var clewX = M && M.xAt ? M.xAt(deck + c[3][1]) : null;
+      if (pressed && sheeted && clewX !== null && c[3][0] > clewX) pts[3] = v(clewX, ss * lugLee, deck + c[3][1]);
+      // its reach about its slings and the heights it reaches, swung any way on either hand: on
+      // the good hand each point about its mast's raked line, which carries it up or down as far
+      // as it lies off that line times the rake's sine; on the bad hand a clew may lie on its mast
+      var reach = clewX === null ? 0 : Math.abs(clewX - mx);
+      var heights = [deck + carQ[1], deck + penneQ[1], deck + c[0][1], deck + c[3][1]];
+      var rake = Math.sqrt(Math.max(0, 1 - axis[2] * axis[2]));
+      [carQ, penneQ].concat(c).forEach(function (q) {
+        var r = v(q[0] - sx, 0, q[1] - sz);
+        var par = dot(axis, r), off = len(sub(r, mul(axis, par)));
+        reach = Math.max(reach, Math.abs(q[0] - sx), Math.abs(par) * rake + off);
+        if (rake > 1e-9) heights.push(deck + sz + par * axis[2] - off * rake, deck + sz + par * axis[2] + off * rake);
+      });
+      // and its clew held out by its sheet on the good hand, as far as it goes at any sheet: swung
+      // about the raked line, its hold square to the cloth's fore-and-aft plane (by the degree)
+      var rc = v(c[3][0] - sx, 0, c[3][1] - sz), bh = belowHead(c[3]);
+      for (var deg = 0; deg <= 90; deg++) {
+        var cg = Math.cos((deg * Math.PI) / 180), sg = Math.sin((deg * Math.PI) / 180);
+        var pc = add(add(mul(rc, cg), mul(cross(axis, rc), sg)), mul(axis, dot(axis, rc) * (1 - cg)));
+        reach = Math.max(reach, Math.hypot(pc[0], Math.max(Math.abs(pc[1]), bh * sg)));
+      }
+      var along = [-ca, sw * sa, 0];
+      return {
+        pts: pts,
+        sling: v(mx, ss * lugLee, deck + sz),
+        car: place(carQ),
+        penne: place(penneQ),
+        peaked: { sling: base, car: up(-L / 3), penne: up((2 * L) / 3), throat: up(-t * headL), peak: up((1 - t) * headL) },
+        along: along,
+        normal: cross(along, [0, 0, 1]),
+        cloth: sw,
+        pivotMast: M,
+        reach: reach + lugLee,
+        heights: heights,
       };
     }
     /** Package 75 (B5.2; docs/design/Design-ShipsEngineExtensions.md §6.1): a lateen cut at
@@ -675,6 +977,75 @@
     function onCap(spec) {
       return spec.class === "yard" && sparState(spec.id) === "sent_down" && (sparSpecs[spec.parent] || {}).class === "topmast";
     }
+    /** Package 90 (V2; A6; docs/design/Design-Ship-Polacre.md §5.1, §13): the yards above the
+     *  lowest on a pole mast, the mast and topmast in one stick, read from the parts as filed as
+     *  the engine reads them (`Ship.on_pole`, `Ship.is_pole_mast`, `Ship.yard_level`): a yard on a
+     *  lower mast with no topmast stepped on it, above another yard on that mast by the file's
+     *  heights and order, or with no yard below it set over a lateen yard on the mast, its sail's
+     *  foot above that yard (the engine's own arithmetic, `_square_foot_m`: since its served step,
+     *  at one datum, the deck, the sail's centre filed above the water brought down to it; before,
+     *  the centre above the water was set against the yard above the deck, the foot too high by
+     *  twice her deck's height). The smack's topsail yard is the one committed. A pole is drawn as
+     *  the one spar it is filed, with no doubling. */
+    var poleYard = {};
+    (function () {
+      var yards = graph.spars.filter(function (s) {
+        return s.class === "yard";
+      });
+      var levels = ["mast", "topmast", "topgallant_mast", "royal_mast"];
+      yards.forEach(function (y, order) {
+        var root = sparSpecs[chainTop(y)];
+        var mast = sparSpecs[y.parent];
+        if (!root || !mast || mast.class !== "mast" || mast.parent) return;
+        var stepped = graph.spars.some(function (s) {
+          return s.parent === mast.id && s.class === "topmast";
+        });
+        if (stepped) return;
+        var level = Math.max(levels.indexOf(mast.class), 0);
+        yards.forEach(function (o, i) {
+          var oh = o.height_m || 0, yh = y.height_m || 0;
+          if (o.parent === y.parent && (oh < yh || (oh === yh && i < order))) level += 1;
+        });
+        if (level === 0) {
+          var sq = squareSailOn(y.id);
+          var foot = sq ? 2 * ((sq.centre_height_m || 0) - deck) - (y.height_m || 0) : null;
+          graph.spars.forEach(function (lat) {
+            if (level || foot === null || lat.class !== "lateen_yard" || chainTop(lat) !== root.id) return;
+            var ls = (sailsBySpar[lat.id] || []).filter(function (s) {
+              return (s.roles || {}).yard === lat.id;
+            })[0];
+            var lh = lat.height_m || 0;
+            if (ls && ls.class === "lateen" && !ls.cut_at_mast && lh < (y.height_m || 0) && foot > lh) level = 1;
+          });
+        }
+        if (level > 0) poleYard[y.id] = true;
+      });
+    })();
+    /** Whether the yard below stands to take a sail's clews or a yard lowered onto it: aloft, not
+     *  sent down nor on deck with its flying sail (package 90, V2: the tartane's tréou's yard in
+     *  her plain sail, served `sound` and drawn on deck, `yardOnDeck`). A yard below that does not
+     *  stand is no yard below: the sail over it hangs from its own yard, loose-footed along it,
+     *  as every square sail with no yard below does, and its sheets come down to the side. */
+    function standsBelow(B) {
+      return !!(B && B.arm && !sentDown(B) && !B.onDeck);
+    }
+    /** Where a pole's upper yard is lowered to (package 90, V2; A6's `take_in_pole`, "amener en
+     *  paquet", Lescallier 1791 p. 371): onto the yard below where that stands (`resolve`d), its
+     *  slings a little above that yard's (YARD_ON_CAP_M); where none stands, down to the hounds,
+     *  at the height the file gives the highest yard below it on its mast, of any class (the
+     *  tartane's tréou's, swayed up to the hounds, and her lateen's slings; the polacre's mizen
+     *  lateen's), as the engine's words say ("down to the hounds"). */
+    function poleLowered(spec, resolve) {
+      var belowId = yardBelowId[spec.id];
+      var B = belowId ? resolve(belowId) : null;
+      if (standsBelow(B)) return B.centre[2] + YARD_ON_CAP_M;
+      var hounds = null;
+      graph.spars.forEach(function (s) {
+        if (s === spec || s.parent !== spec.parent || !YARD_CLASSES[s.class]) return;
+        if ((s.height_m || 0) < (spec.height_m || 0) && (hounds === null || s.height_m > hounds)) hounds = s.height_m || 0;
+      });
+      return deck + (hounds === null ? spec.height_m || 0 : hounds) + YARD_ON_CAP_M;
+    }
     /** How far up a hoisting yard is: 1 at its hoist, 0 lowered, a half while the halyards
      *  are worked (STEP_HOIST). */
     function hoistFraction(spec) {
@@ -743,11 +1114,12 @@
           // a heel on the datum put it, short of the file's length. A file's end no higher than
           // the stem head gives no rise from it (the cutter's, the lugger's, the smack's): that
           // spar lies level, and is rooted at the rail at the stem (`railAtStem`), what the drawn
-          // hull has nearest the height their sheets give a bowsprit there; the files carry no key
-          // for it, and their end's height, a figure the physics reads, stays as it is
+          // hull has nearest the height their sheets give a bowsprit there, or on a beak's top
+          // under it (`levelRoot`); the files carry no key for it, and their end's height, a
+          // figure the physics reads, stays as it is
           var heel = profile ? stemHead(profile) : null;
           if (heel) {
-            if (deck + H <= heel[1]) heel = [heel[0], Math.min(heel[1], railAtStem(profile))];
+            if (deck + H <= heel[1]) heel = [heel[0], levelRoot(profile, heel[1])];
             r.a = v(heel[0], 0, heel[1]);
             dz = Math.min(Math.max(deck + H - heel[1], 0), L * 0.95);
           }
@@ -805,6 +1177,41 @@
             r.reach = Math.max(r.reach, len(sub(other.pts[2], truss)));
             r.heights.push(other.pts[2][2], other.pts[0][2], other.pts[3][2]); // peak, tack, clew
           });
+        } else if (spec.class === "lateen_yard" && lateenCut(sailOnYard(id), resolve, !where)) {
+          // package 90 (V1): a whole lateen's yard (`lateenCut`), from its car to its penne along
+          // its head, slung a third of it from the car on its mast's raked line, swung with its
+          // sail; aloft in every state, and peaked up abaft the mast while its sail is served
+          // `shifting`, its change round the mast in hand. The frame takes it in the file's plane and reaches
+          // its swing about its slings every way at the heights of its ends and its sail's tack
+          // and clew, and the yard peaked up (`framePts`), so that the view does not rescale as it
+          // is sheeted, shifted or furled; and each whole lateen filed on the yard, bent or not (the
+          // tartane's bouffette, bent in the great lateen's place)
+          var wsp = sailOnYard(id);
+          var wl = lateenCut(wsp, resolve, !where);
+          var peaked = !!(where && sailDyn(wsp).shifting);
+          r.x = wl.pivotMast ? wl.pivotMast.x : spec.x_m || 0;
+          r.a = peaked ? wl.peaked.car : wl.car;
+          r.b = peaked ? wl.peaked.penne : wl.penne;
+          r.centre = peaked ? wl.peaked.sling : wl.sling;
+          r.half = len(sub(r.b, r.a)) / 2;
+          r.arm = norm(sub(r.b, r.a));
+          r.normal = wl.normal;
+          r.brace = 0;
+          r.hoist = 1;
+          r.peaked = peaked;
+          r.pivot = wl.sling;
+          r.reach = wl.reach;
+          r.heights = wl.heights.slice();
+          r.everyWay = true;
+          r.framePts = [wl.peaked.car, wl.peaked.penne];
+          (sailsBySpar[id] || []).forEach(function (s) {
+            if (s === wsp || (s.roles || {}).yard !== id) return;
+            var other = lateenCut(s, resolve, true);
+            if (!other) return;
+            r.reach = Math.max(r.reach, other.reach);
+            r.heights.push.apply(r.heights, other.heights);
+            r.framePts.push(other.peaked.car, other.peaked.penne);
+          });
         } else if (
           where &&
           (spec.class === "lug_yard" || spec.class === "lateen_yard") &&
@@ -858,15 +1265,22 @@
           // what the reefs take out above the yard below
           var z = deck + H;
           r.hoist = 1;
-          if (where && parent && parent.parent && (onCap(spec) || hoists(spec))) {
-            var lowered = parent.parent.head[2] + YARD_ON_CAP_M;
+          // package 90 (V2; A6): a pole's upper yard is lowered as a topmast's is, onto the yard
+          // below or down to the hounds (`poleLowered`) while its sail is not set; a pole yard with
+          // no square sail bent stands where it is filed
+          var pole = !!(where && parent && poleYard[id] && squareSailOn(id));
+          if (poleYard[id]) r.onPole = true;
+          if (where && parent && ((parent.parent && (onCap(spec) || hoists(spec))) || pole)) {
+            var lowered = pole ? poleLowered(spec, resolve) : parent.parent.head[2] + YARD_ON_CAP_M;
             var hoisted = z;
             var sailOn = squareSailOn(id);
             var belowId = yardBelowId[id];
             var bare = bareFoot(spec);
             if (sailOn && !onCap(spec)) {
               var rf = reefFraction(sailOn, sailDyn(sailOn));
-              if (belowId) {
+              // the yard below where it stands (package 90, V2: not one on deck with its flying
+              // sail, which the sail's reefs are not taken out above)
+              if (belowId && standsBelow(resolve(belowId))) {
                 var below = resolve(belowId);
                 var gap = z - (deck + (sparSpecs[belowId].height_m || 0));
                 hoisted = below.centre[2] + gap * rf;
@@ -901,7 +1315,7 @@
           r.arm = [Math.sin(th), Math.cos(th), 0]; // direction of the starboard yardarm
           r.half = L / 2;
           r.brace = th;
-          var tilt = spec.class === "lateen_yard" ? 0.8 : spec.class === "lug_yard" ? 0.35 : 0;
+          var tilt = spec.class === "lateen_yard" ? LATEEN_TILT : spec.class === "lug_yard" ? 0.35 : 0;
           if (tilt) {
             // a lug or lateen yard slopes up toward its after end
             r.arm = norm([r.arm[0] * Math.cos(tilt), r.arm[1] * Math.cos(tilt), Math.sin(tilt)]);
@@ -1234,13 +1648,14 @@
       var A = corners[0], B = corners[1], C = corners[2], D = corners[3];
       var depth = depthHint || len(sub(D, A));
       var width = len(sub(B, A));
-      // control points sit at twice the offset: a quadratic curve peaks halfway to its control
+      // control points sit at twice the offset: a quadratic curve peaks halfway to its control;
+      // each edge bellied no more than BELLY of its own length (`edgeControl`, package 90)
+      var ref = Math.min(depth, width);
       var belly = [0, 0, 0];
-      if (DRAWING[dyn.state]) belly = mul(bellyDirection(normal, wind), 2 * BELLY * Math.min(depth, width));
-      var sag = mul(v(0, 0, -1), 2 * FOOT_SAG * depth);
-      var midBC = add(lerp(B, C, 0.5), belly);
-      var midCD = add(add(lerp(C, D, 0.5), belly), DRAWING[dyn.state] ? sag : [0, 0, 0]);
-      var midDA = add(lerp(D, A, 0.5), belly);
+      if (DRAWING[dyn.state]) belly = mul(bellyDirection(normal, wind), 2 * BELLY * ref);
+      var midBC = edgeControl(B, C, belly, ref);
+      var midCD = add(edgeControl(C, D, belly, ref), DRAWING[dyn.state] ? footSag(C, D, depth) : [0, 0, 0]);
+      var midDA = edgeControl(D, A, belly, ref);
       return [[A], [lerp(A, B, 0.5), B], [midBC, C], [midCD, D], [midDA, A]];
     }
 
@@ -1250,8 +1665,9 @@
     function gooseWingPath(corners, normal, tackSide, depth) {
       var t = gooseWingTriangle(corners, tackSide);
       var lee = t[0], weather = t[1], clew = t[2];
-      var belly = mul(bellyDirection(normal, wind), 2 * BELLY * Math.min(depth, len(sub(weather, lee))));
-      return [[lee], [lerp(lee, weather, 0.5), weather], [add(lerp(weather, clew, 0.5), mul(belly, 0.5)), clew], [add(lerp(clew, lee, 0.5), belly), lee]];
+      var ref = Math.min(depth, len(sub(weather, lee)));
+      var belly = mul(bellyDirection(normal, wind), 2 * BELLY * ref);
+      return [[lee], [lerp(lee, weather, 0.5), weather], [edgeControl(weather, clew, mul(belly, 0.5), ref), clew], [edgeControl(clew, lee, belly, ref), lee]];
     }
 
     /** A bundle along a spar from a to b: a thin lens. */
@@ -1350,20 +1766,27 @@
         var mx = m.xAt ? m.xAt(fig.centre[2]) : m.x;
         if (mx <= minX + 0.3 || mx >= maxX - 0.3) continue;
         var halves = splitAtX(pts, mx);
+        // package 90 (nudge 93): each piece drawn with its curves (`splitPathAtX`); its centre,
+        // which places it along the view axis, and its share of the view's bounds from its
+        // outline sampled, as before (a curve's control stands off it, past the frame on the
+        // yawl's lug seen from ahead heeled, which would rescale the view while the lug is set)
+        var parts = splitPathAtX(fig.path, mx);
         var out = [];
         halves.forEach(function (poly, k) {
-          if (poly.length < 3) return;
+          if (poly.length < 3 || parts[k].length < 2) return;
           var piece = {};
           Object.keys(fig).forEach(function (key) {
             piece[key] = fig[key];
           });
-          piece.path = poly.map(function (p) {
-            return [p];
-          });
+          piece.path = parts[k];
+          piece.sampled = poly; // its outline sampled, which holds its share of the view (`project`)
           piece.centre = centroid(poly);
           piece.piece = k === 0 ? "forward" : "abaft";
           piece.mast = m.id;
           piece.cut = mx; // the mast's x at the sail's centre height, where it is cut
+          // package 135 (step 1): the whole sail's path, which the WebGL view (shipgl.js) draws
+          // once, its depth buffer sorting it against the mast pixel by pixel; the SVG reads none
+          piece.whole = fig.path;
           out.push(piece);
         });
         return out.length ? out : [fig];
@@ -1385,16 +1808,33 @@
      *  yard as deep as its area over its breadth, less the reefs (a course's reef bands are
      *  at its head: its foot rises). A sprit topsail, between two yards under the bowsprit
      *  (package 75, the 64's stage B; Ext §6.2, risk 9): its depth is the slant between the
-     *  yards, along which the sail lies, not the heights between them. */
+     *  yards, along which the sail lies, not the heights between them.
+     *  A sail over a yard crossed only for a flying sail (`crossedForFlying`: the tartane's
+     *  topsail over her tréou's yard) was cut for her plain sail, when that yard is on deck:
+     *  its head as cut with no yard below, HEAD_SPREAD of its yard, and its own depth the area
+     *  over that. With the yard crossed and standing its clews are sheeted down to it, by its
+     *  sheets to the yard's arms, but are not cut to reach them: they come down onto the yard
+     *  spread from the sail's own breadth toward CLEW_SPREAD of the yard by the share of the
+     *  gap its own depth falls short of (T-v5, the owner's note of 2026-12-05). The head is
+     *  not narrowed to the file's area: the sail is drawn larger than it counts by what the
+     *  sheeting stretches it. Before, the head was solved from the area against the clews at
+     *  the arms, as for a sail cut to the yard below, and clamped at half its yard. */
     function squareCut(spec, dyn, Y) {
       var L = Y.half * 2;
       var belowId = yardBelowId[Y.id];
       var B = belowId ? spars[belowId] : null;
       var gap = belowId ? (Y.spec.height_m || 0) - (sparSpecs[belowId].height_m || 0) : 0;
-      if (B && B.arm && !sentDown(B) && gap > 0.5) {
+      // package 90 (V2): only a yard below that stands takes the clews (`standsBelow`)
+      if (standsBelow(B) && gap > 0.5) {
         var along = underBowsprit(Y.spec) ? len(sub(Y.centre, B.centre)) : gap;
         var foot = CLEW_SPREAD * B.half * 2;
         var head = Math.min(Math.max((2 * spec.area_m2) / along - foot, 0.5 * L), L);
+        if (crossedForFlying(belowId)) {
+          var own = HEAD_SPREAD * L;
+          var shortOf = 1 - spec.area_m2 / Math.max(own, 1) / along; // the share it falls short
+          head = own;
+          foot = Math.min(own + (foot - own) * Math.min(Math.max(shortOf, 0), 1), foot);
+        }
         // the clews at the yard below's arms; where that yard is lowered further than the
         // sail reaches (a topgallant set over a topsail on the cap), at the sail's own depth
         var reach = Y.centre[2] - gap * reefFraction(spec, dyn);
@@ -1503,6 +1943,39 @@
           var cut = squareCut(spec, dyn, Y);
           corners = cut.corners;
           depth = cut.depth;
+        } else if (wholeLateen(spec) && Y.pivot) {
+          // package 90 (V1): a whole lateen on its cut (`lateenCut`), three-cornered, its head along
+          // its yard, on its side of the mast and against it on the bad hand; set, drawing its
+          // cloth to the side it lies on. In its gear, brailed up under its yard aloft, its
+          // festoons straight down by the gear's share of its depth square to the yard, the clew in
+          // the after festoon (the settee's rule); furled, a bundle along its head aloft; shifted
+          // round its mast, a bundle along its yard peaked up (`Y.peaked`), its sheet not drawn
+          var wc = lateenCut(spec, function (mid) {
+            return spars[mid];
+          }, false);
+          var wp = wc.pts; // tack, throat, peak, clew
+          var wfig = sailFigure(spec, dyn, [wp[1], wp[2], wp[3], wp[0]], wc.normal, Y, len(sub(wp[2], wp[3])));
+          if (Y.peaked) {
+            wfig.path = bundle(wc.peaked.throat, wc.peaked.peak, 0.35);
+            wfig.peaked = true;
+            wfig.corners = [wc.peaked.throat, wc.peaked.peak, wc.peaked.peak, wc.peaked.throat];
+            wfig.centre = lerp(wc.peaked.throat, wc.peaked.peak, 0.5);
+          } else if (dyn.state === "furled") {
+            wfig.path = bundle(wp[1], wp[2], 0.3);
+          } else if (dyn.state === "in_the_gear") {
+            var headW = sub(wp[2], wp[1]);
+            var deepW = len(cross(headW, sub(wp[3], wp[1]))) / Math.max(len(headW), 1e-9);
+            wfig.path = gathered(wp[1], wp[2], deepW, [0, 0, -1]);
+            wfig.clewAt = add(lerp(wp[1], wp[2], 2 / 3), v(0, 0, -deepW * IN_GEAR_DEPTH));
+          }
+          wfig.cloth = wc.cloth;
+          // cut at its mast for the painter while it stands about it; peaked, it is abaft it
+          wfig.cutMast = Y.peaked ? null : wc.pivotMast;
+          wfig.mastId = wc.pivotMast ? wc.pivotMast.id : null;
+          piecesAtMast(wfig).forEach(function (f) {
+            figures.push(f);
+          });
+          return;
         } else if ((cls === "lug" || cls === "lateen") && spec.corners_m) {
           // package 57: a lug from its cut, on its side of the mast (`lugCut`); and a whole
           // lateen with its cut (package 75, B5.2; Ext §6.1), as a standing lug on its lee side
@@ -1594,7 +2067,7 @@
         // (the lead's ruling of 2026-10-30): no sag below it, and furled it lies on the boom. By
         // the rule for the rest the foot hung 0.62 m under the boom and the bundle 0.35 m, through
         // her taffrail (the razee, measured)
-        if (cutG && DRAWING[dyn.state]) fig.path[3][0] = add(fig.path[3][0], v(0, 0, 2 * FOOT_SAG * luff));
+        if (cutG && DRAWING[dyn.state]) fig.path[3][0] = sub(fig.path[3][0], footSag(clew, tackPt, luff));
         if (dyn.state === "furled") {
           var bundleT = 0.3 + 0.02 * (Bm ? Bm.spec.length_m || 0 : 0);
           fig.path = cutG
@@ -1698,12 +2171,16 @@
         } else if (dyn.state === "wrecked") {
           figJ.path = [[tackJ], [lerp(tackJ, head, 0.5), head], [add(lerp(head, clewJ, 0.5), v(0, 0, -2)), add(clewJ, v(0, 0, -1.5))], [lerp(clewJ, tackJ, 0.5), tackJ]];
         } else {
-          var bellyJ = dyn.state === "set" ? mul(bellyDirection(normalJ, wind), 2 * BELLY * Math.min(len(sub(clewJ, tackJ)), len(sub(head, tackJ)))) : [0, 0, 0];
-          figJ.path = [[tackJ], [lerp(tackJ, head, 0.5), head], [add(lerp(head, clewJ, 0.5), bellyJ), clewJ], [add(lerp(clewJ, tackJ, 0.5), mul(bellyJ, 0.6)), tackJ]];
+          // its leech and its foot each bellied no more than BELLY of its own length (`edgeControl`)
+          var refJ = Math.min(len(sub(clewJ, tackJ)), len(sub(head, tackJ)));
+          var bellyJ = dyn.state === "set" ? mul(bellyDirection(normalJ, wind), 2 * BELLY * refJ) : [0, 0, 0];
+          var leechJ = edgeControl(head, clewJ, bellyJ, refJ);
+          var footJ = edgeControl(clewJ, tackJ, mul(bellyJ, 0.6), refJ);
+          figJ.path = [[tackJ], [lerp(tackJ, head, 0.5), head], [leechJ, clewJ], [footJ, tackJ]];
           if (nockJ) {
             // four-sided: the head from the nock to the peak along the stay, the bunt from
             // the tack up to the nock
-            figJ.path = [[nockJ], [lerp(nockJ, head, 0.5), head], [add(lerp(head, clewJ, 0.5), bellyJ), clewJ], [add(lerp(clewJ, tackJ, 0.5), mul(bellyJ, 0.6)), tackJ], [lerp(tackJ, nockJ, 0.5), nockJ]];
+            figJ.path = [[nockJ], [lerp(nockJ, head, 0.5), head], [leechJ, clewJ], [footJ, tackJ], [lerp(tackJ, nockJ, 0.5), nockJ]];
             figJ.centre = centroid([tackJ, nockJ, head, clewJ]);
           }
         }
@@ -1762,10 +2239,19 @@
     });
     var beam = hull.beam_m || 8;
 
-    function mastAftOf(x) {
+    /** The nearest lower mast more than half a metre abaft x, the yard `Y`'s own lower mast not
+     *  among them. Package 90 (the Concepcion's report, §C.2): a yard is slung before its mast
+     *  (YARD_BEFORE_MAST_OF_BEAM), and where its mast stands upright, or nearly, and her beam is
+     *  broad, it hangs more than half a metre forward of that mast's foot, and its braces led to
+     *  its own mast: her nine yards' (her mizzen yards' up her own mizzen, 24.1 to 27.3 m, not to
+     *  her rail), and the fore yards' of the 74, the 64 and the razee, 0.50 to 0.71 m forward of
+     *  their fore mast's foot (to it, not to the main mast). */
+    function mastAftOf(x, Y) {
+      var own = Y;
+      while (own && own.parent) own = own.parent;
       var best = null;
       lowerMasts.forEach(function (m) {
-        if (m.x < x - 0.5 && (best === null || m.x > best.x)) best = m;
+        if (m !== own && m.x < x - 0.5 && (best === null || m.x > best.x)) best = m;
       });
       return best;
     }
@@ -1775,7 +2261,7 @@
     function yardBelow(Y) {
       var id = yardBelowId[Y.id];
       var B = id ? spars[id] : null;
-      return B && B.arm && !sentDown(B) ? B : null;
+      return standsBelow(B) ? B : null; // package 90 (V2): not one on deck with its flying sail
     }
 
     graph.lines.forEach(function (ln) {
@@ -1785,7 +2271,7 @@
         if (!Y || !Y.arm || sentDown(Y) || Y.onDeck) return;
         var ss = sideSign(ln.side);
         var from = ss > 0 ? Y.b : Y.a;
-        var m = mastAftOf(Y.x);
+        var m = mastAftOf(Y.x, Y);
         var to = m ? v(m.x, ss * 0.3, Math.min(Y.centre[2], m.head[2] - 1)) : sideEnd(ss, Y.x - Y.half * 0.8);
         if (underBowsprit(Y.spec) && lowerMasts.length) {
           // package 75 (B5.3; Ext §6.2): a yard under the bowsprit or the jib-boom is braced
@@ -1841,6 +2327,14 @@
           // clew (hauled up in its gear, or on deck with its yard lowered) to its block on the deck
           // a fathom abaft the clew at its floor, on the lee side (`lugCut`)
           pts = [sf.clewAt || sf.corners[2], sf.block];
+        } else if (wholeLateen(sheetSpec) && sf.cloth) {
+          // package 90 (V1): a whole lateen's one sheet, hauled aft and to leeward (Lescallier 1791
+          // p. 379), from its clew (brailed in with the sail in its gear) to the side its cloth lies
+          // on two metres abaft, as any single sheet; while its yard is peaked to be shifted round
+          // its mast it is not drawn
+          if (sf.peaked) return;
+          var wClew = sf.clewAt || sf.corners[2];
+          pts = [wClew, sideEnd(sf.cloth, wClew[0] - 2)];
         } else if ((sf.cls === "lug" || sf.cls === "lateen") && sheetSpec.corners_m) {
           // package 57: a lug's sheet from its clew aft to the lee side, and a whole lateen's
           // drawn as a lug (package 75); a lug topsail's is at its lower lug's peak, where its
@@ -1932,6 +2426,33 @@
 
     figures.push.apply(figures, hullFigures(hull));
 
+    // package 90 (nudge 97): a lower mast's foot stands on the deck strips at its foot (two where
+    // two meet), and is sorted FOOT_CLEAR_M nearer than each of them, or nearer (`onDecks`,
+    // `sortDepth`). Sorted at its own middle alone against a strip's, a foot far along a long strip
+    // came behind it: the Concepcion's main mast, 0.8 m forward of her upper deck's strip's middle
+    // (her stations 1.76 m apart at her ports), had the deck drawn over its foot seen on the
+    // quarter, by 0.066 m; and the frigate's mizzen seen from ahead heeled toward the viewer, by
+    // 0.10 m. A foot on no strip of its deck (the lugger's mizen, stepped abaft her deck's end) is
+    // sorted at its own middle alone, as before.
+    var deckStrips = figures.filter(function (f) {
+      return f.kind === "hull" && f.part === "deck";
+    });
+    figures.forEach(function (f) {
+      if (f.kind !== "spar" || f.piece !== "foot") return;
+      var x = f.pts[0][0], z = f.pts[0][2];
+      var under = deckStrips.filter(function (d) {
+        var p = d.pts, xa = p[0][0], xb = p[1][0];
+        if (x < Math.min(xa, xb) - 1e-9 || x > Math.max(xa, xb) + 1e-9) return false;
+        var t = xb !== xa ? (x - xa) / (xb - xa) : 0;
+        return Math.abs(p[0][2] + (p[1][2] - p[0][2]) * t - z) <= FOOT_ON_DECK_M;
+      });
+      if (under.length) {
+        f.onDecks = under.map(function (d) {
+          return { at: centroid(d.pts), bias: d.sortBias || 0 };
+        });
+      }
+    });
+
     // Package 82: a boat's oars, drawn from her thwarts while they are out (the snapshot's
     // `oars` block): one line an oar, the loom inboard of the gunwale, the blade in the water
     // under the stroke and lifted along the side lying on the oars; laid in, none is drawn.
@@ -1955,7 +2476,10 @@
     // package 81: the guns, the ports, the shot holes and the flags (Design-ViewerAction.md);
     // `options.outs` moves a gun's muzzle while it recoils or runs out between snapshots
     figures.push.apply(figures, actionFigures(graph, snapshot, hull, spars, options && options.outs, stayFoot));
-    var frame = fullRigFrame(graph, home, hull).concat(actionFrame(graph, hull, home));
+    // package 90 (V3): the boats she tows astern, her frame holding them in tow or not
+    var tow = towedBoatFigures(graph, snapshot, hull);
+    figures.push.apply(figures, tow.figures);
+    var frame = fullRigFrame(graph, home, hull).concat(actionFrame(graph, hull, home), tow.frame);
     return { figures: figures, hull: hull, spars: spars, stays: stayFoot, frame: frame };
   }
 
@@ -1984,6 +2508,7 @@
       if (!r) return;
       var ends = r.full || [r.a, r.b];
       pts.push(ends[0], ends[1]);
+      if (r.framePts) pts.push.apply(pts, r.framePts); // a whole lateen's yard peaked (package 90, V1)
       if (!SWINGING[s.class]) return;
       var pivot, reach;
       if (r.pivot) {
@@ -2175,6 +2700,20 @@
     var rail = profile.rail_m, n = rail.length;
     var end = rail[n - 1], before = n > 1 ? rail[n - 2] : end;
     return end[0] - before[0] <= RAIL_STEP_M && before[1] < end[1] ? before[1] : end[1];
+  }
+
+  /** Where a level spar, its file's end no higher than the stem head `stemZ`, is rooted at the
+   *  stem: at the rail there (`railAtStem`), no higher than the stem head; or, on a hull with a
+   *  head whose top stands under that, a beak, on the head's top, which the drawing runs level
+   *  back to the stem (`headFigures`), the spar laid on it. Package 90 (the lead's nudge 104):
+   *  the tartane's éperon, the berthelot laid on her beak (her design's §4.3, her Pages §5.4),
+   *  was rooted at her bow rail at the stem, 3.67 m above her water, 0.82 m over her beak's top
+   *  at 2.85; the three level spars of today's files are on hulls with no head. */
+  function levelRoot(profile, stemZ) {
+    var z = Math.min(stemZ, railAtStem(profile));
+    var knee = profile.head_m, stem = profile.stem_m;
+    if (knee && knee.length >= 2 && stem && stem.length >= 2) z = Math.min(z, knee[knee.length - 1][1]);
+    return z;
   }
 
   /**
@@ -3072,7 +3611,14 @@
         .sort(function (p, q) {
           return p - q;
         });
-      /** The heights an end at x runs through, the band's lower to its upper. */
+      /** The heights an end at x runs through, the band's lower to its upper: every height the
+       *  strip's two stations have a point at, between which the side runs straight between
+       *  stations; and, package 90 (nudge 97), more wherever the side at x stands off the straight
+       *  line between two of those (`onTheSide`). Where the side runs to the stern's or the stem's
+       *  line it can step: that line running level (a knuckle, the counter's foot), the side at
+       *  each height below runs to one end of the run and above to the other. The Concepcion's
+       *  lower tier's band, its after end at x -28.775 half a port aft of her aftmost port, crossed
+       *  her knuckle's height, 2.82 m, where her side steps 0.38 m, and stood 0.244 m off it. */
       function heights(x) {
         var z0 = between(H.lowAt(x), H.topAt(x), b.zl(x));
         var z1 = between(H.lowAt(x), H.topAt(x), b.zu(x));
@@ -3081,7 +3627,37 @@
           if (z > zs[zs.length - 1] + 1e-6 && z < z1 - 1e-6) zs.push(z);
         });
         zs.push(z1);
-        return zs;
+        var out = [zs[0]];
+        for (var i = 1; i < zs.length; i++) onTheSide(x, zs[i - 1], zs[i], 0, out);
+        return out;
+      }
+      /** The heights from above `lo` to `hi` at x: split in two while the side stands more than
+       *  BAND_ON_SIDE_M off the straight line between them at an eighth of it; where it still does
+       *  after BAND_SPLITS halvings, the side steps there, and the end steps with it, a corner on
+       *  either side of the height it steps at (found by halving to STEP_M). */
+      function onTheSide(x, lo, hi, depth, out) {
+        var hbLo = H.hbAt(x, lo), hbHi = H.hbAt(x, hi);
+        var off = false;
+        for (var k = 1; k < 8 && !off; k++) {
+          var t = k / 8;
+          off = Math.abs(H.hbAt(x, lo + (hi - lo) * t) - (hbLo + (hbHi - hbLo) * t)) > BAND_ON_SIDE_M;
+        }
+        if (!off) return out.push(hi);
+        if (depth < BAND_SPLITS) {
+          var m = (lo + hi) / 2;
+          onTheSide(x, lo, m, depth + 1, out);
+          onTheSide(x, m, hi, depth + 1, out);
+          return;
+        }
+        var a = lo, b = hi;
+        while (b - a > STEP_M) {
+          var c = (a + b) / 2, hbC = H.hbAt(x, c);
+          if (Math.abs(hbC - H.hbAt(x, a)) < Math.abs(H.hbAt(x, b) - hbC)) a = c;
+          else b = c;
+        }
+        if (a > lo) out.push(a);
+        out.push(b);
+        if (hi > b) out.push(hi);
       }
       function onSide(x, z) {
         return v(x, sign * H.hbAt(x, z), z);
@@ -3536,6 +4112,25 @@
     return points.length ? s / points.length : 0;
   }
 
+  /** The depth a figure is sorted at, seen by `proj` (`project`), from its projected points `all`
+   *  (its path's or its points', when not given): a sail at its centre and a figure with a
+   *  `sortAt` at that point, a figure marked `sortFar` at its farthest point, any other at the mean
+   *  of its points; package 75, a figure inside another (a deck within the side) this much farther
+   *  (`sortBias`); package 90 (nudge 97), a lower mast's foot no farther than FOOT_CLEAR_M short of
+   *  each deck strip it stands on (`onDecks`). One rule, read by `project` and by the tests. */
+  function sortDepth(f, proj, all) {
+    if (!all) all = f.path ? [].concat.apply([], projectPath(f.path, proj)) : f.pts.map(proj);
+    var at = f.sortAt || (f.kind === "sail" ? f.centre : null);
+    var depth = at ? proj(at).depth : f.sortFar ? farDepth(all) : meanDepth(all);
+    if (f.sortBias) depth += f.sortBias;
+    if (f.onDecks) {
+      f.onDecks.forEach(function (d) {
+        depth = Math.min(depth, proj(d.at).depth + d.bias - FOOT_CLEAR_M);
+      });
+    }
+    return depth;
+  }
+
   /** The depth of the farthest of `points` from the viewer. */
   function farDepth(points) {
     return Math.max.apply(
@@ -3642,6 +4237,15 @@
    */
   function project(skeleton, facing, heel, options) {
     var proj = makeProjector(facing, heel);
+    // package 90 (V3): a figure on the water clear of her, a boat in tow, floats upright: its
+    // points (`upright`: every one, or those named) projected unheeled, the rest with her heel
+    var level = makeProjector(facing, 0);
+    function projAt(f) {
+      if (!f.upright) return proj;
+      return function (p, i) {
+        return (f.upright === true || f.upright[i]) ? level(p) : proj(p);
+      };
+    }
     var way = (options && options.underwater) || UNDERWATER;
     if (!UNDERWATER_WAYS[way]) throw new Error("the hull below the water is drawn hidden, faint or solid, not '" + way + "'");
     var toViewer = [Math.cos(facing), Math.sin(facing), 0];
@@ -3664,21 +4268,21 @@
           });
         });
       } else {
-        g.pts = f.pts.map(proj);
+        g.pts = f.pts.map(projAt(f));
         all = g.pts;
       }
-      all.forEach(note);
+      // package 90 (nudge 93): a sail cut at its mast holds its share of the bounds by its outline
+      // sampled, as it did when it was drawn so (`piecesAtMast`)
+      (f.sampled ? f.sampled.map(proj) : all).forEach(note);
       // package 75 (B5.6): a figure on one face of the hull (a stern light, a wale or a band on
       // the outside of the side, a deck's top, a side of the head) is seen only from that face's
       // side, and not edge on (within rounding: dead astern, sin(pi) leaves a hair)
-      if (f.outward && dot(norm(heelPoint(f.outward, heel || 0)), toViewer) <= 1e-9) return;
+      if (f.outward && dot(norm(heelPoint(f.outward, f.upright === true ? 0 : heel || 0)), toViewer) <= 1e-9) return;
       // a sail stands where its centre is along the view axis (spec M0-M2 §12 item 9),
       // not where the mean of its outline's control points happens to fall
       // package 57: a sail or a yard by its point against its mast (`sortAt`)
       var at = f.sortAt || (f.kind === "sail" ? f.centre : null);
-      g.depth = at ? proj(at).depth : f.sortFar ? farDepth(all) : meanDepth(all);
-      // package 75: a figure inside another (a deck within the side) sorts this much farther
-      if (f.sortBias) g.depth += f.sortBias;
+      g.depth = sortDepth(f, proj, all);
       // the hull step's landing (the lead's point 10): the depth of a figure's middle cannot order
       // a closed body's faces, so a face seen from inside goes first and the stern, seen from
       // abaft, last (`sortFigures`, which reads where each figure stands in the ship)
@@ -3719,7 +4323,7 @@
   var DEPTH_TIE = 1e-3; // metres
   // package 98, step 3: a gun ranks with the hull's furniture, after the hull on a tie and
   // before the rig; a flag as a sail does (§12.3)
-  var KIND_RANK = { hull: 0, gun: 0.5, line: 1, sail: 2, flag: 2, spar: 3 };
+  var KIND_RANK = { hull: 0, boat: 0, gun: 0.5, line: 1, sail: 2, flag: 2, spar: 3 };
   var HULL_INSIDE = 1, HULL_STERN = 2;
   // Judgement, measured against a depth buffer on all ten files: a strip nearly edge on, the cosine
   // under this, stays at its depth, its upper and lower parts lying each way; and the stern takes
@@ -3824,6 +4428,90 @@
     return tack === "larboard" ? Math.PI / 2 : (3 * Math.PI) / 2;
   }
 
+  // -- the boat in tow (package 90, V3; A4; the tartane's design §10 item 6) -------------------
+  //
+  // Each boat her file tows astern (the graph's `boats`: her id, her name, `towed` and her length,
+  // served since the engine's step for it), drawn on her painter while the snapshot serves her
+  // `in_tow`; a static drawing, with no snapshot, as her file has her, in tow. Her painter runs
+  // TOWED_ASTERN_M from the taffrail on the middle line to her stem head (the engine's scope,
+  // `world/boats.py`: a short painter's length, so that she rides clear of the stern), and she lies
+  // on the water on the middle line abaft it, her file's length; a second boat, if a file tows two,
+  // on her own painter from the first's transom, as boats are towed in a string. She is drawn on
+  // the lines of the sixteen-foot yawl's file (BOAT_LINES), the boat the tartane tows, scaled to
+  // her length (judgement: she is served her length alone; the five committed boats' files are a
+  // quarter as broad as they are long, 0.245 to 0.257). She floats upright, so her figures are
+  // drawn unheeled (`upright`), and her painter's inboard end heels with the ship. The frame holds
+  // her box whenever her file tows her, in tow or not, so that the view does not rescale as she
+  // is sent away and comes back (the full rig's convention, every state's figures).
+  var TOWED_ASTERN_M = 12.0;
+  // Her lines, each a fraction of her length: [from her transom along her, half-breadth at the
+  // water, at the gunwale, the gunwale's height over the water], the yawl's (4.9 m between her
+  // transom and her stem head; her breadths at her five stations and her rail, her stem head)
+  var BOAT_LINES = [
+    [0.0, 0.027, 0.045, 0.051],
+    [0.249, 0.071, 0.1, 0.041],
+    [0.5, 0.106, 0.122, 0.037],
+    [0.751, 0.071, 0.1, 0.045],
+    [0.951, 0.031, 0.051, 0.064],
+    [1.0, 0.0, 0.0, 0.069],
+  ];
+
+  /** The boats in tow, {figures, frame} (see above). */
+  function towedBoatFigures(graph, snapshot, hull) {
+    var towed = (graph.boats || []).filter(function (b) {
+      return b.towed && b.length_m > 0;
+    });
+    var out = { figures: [], frame: [] };
+    if (!towed.length) return out;
+    var served = indexBy(snapshot && snapshot.boats, "id");
+    var from = taffrail(hull);
+    var fromShip = true;
+    var widest = Math.max.apply(null, BOAT_LINES.map(function (l) { return l[2]; }));
+    var highest = Math.max.apply(null, BOAT_LINES.map(function (l) { return l[3]; }));
+    towed.forEach(function (b) {
+      var L = b.length_m, x0 = from[0] - TOWED_ASTERN_M - L;
+      function at(t, hb, z) {
+        return v(x0 + t * L, hb * L, z * L);
+      }
+      [0, 1].forEach(function (t) {
+        [1, -1].forEach(function (sign) {
+          out.frame.push(at(t, sign * widest, 0), at(t, sign * widest, highest));
+        });
+      });
+      var inTow = snapshot ? !!(served[b.id] && served[b.id].in_tow) : true;
+      var stern = at(0, 0, BOAT_LINES[0][3]);
+      if (inTow) {
+        var words = (b.name || "the boat") + ", in tow";
+        [1, -1].forEach(function (sign) {
+          var side = sign > 0 ? "starboard" : "larboard";
+          for (var i = 0; i + 1 < BOAT_LINES.length; i++) {
+            var p = BOAT_LINES[i], q = BOAT_LINES[i + 1];
+            var pts = [at(p[0], sign * p[1], 0), at(q[0], sign * q[1], 0), at(q[0], sign * q[2], q[3]), at(p[0], sign * p[2], p[3])];
+            var n = norm(cross(sub(pts[1], pts[0]), sub(pts[3], pts[0])));
+            if (n[1] * sign < 0) n = mul(n, -1);
+            out.figures.push({ kind: "boat", part: "side", cls: "strip", side: side, id: b.id, words: words, pts: pts, outward: n, upright: true });
+          }
+          out.figures.push({
+            kind: "boat", part: "gunwale", side: side, id: b.id, words: words, upright: true,
+            pts: BOAT_LINES.map(function (l) {
+              return at(l[0], sign * l[2], l[3]);
+            }),
+          });
+        });
+        var t0 = BOAT_LINES[0];
+        out.figures.push({
+          kind: "boat", part: "transom", id: b.id, words: words, upright: true, outward: v(-1, 0, 0),
+          pts: [at(0, -t0[1], 0), at(0, t0[1], 0), at(0, t0[2], t0[3]), at(0, -t0[2], t0[3])],
+        });
+        var last = BOAT_LINES[BOAT_LINES.length - 1];
+        out.figures.push({ kind: "line", id: b.id + ".painter", cls: "painter", state: "belayed", of: b.id, pts: [from, at(1, 0, last[3])], busy: false, upright: [!fromShip, true] });
+      }
+      from = stern;
+      fromShip = false;
+    });
+    return out;
+  }
+
   // -- the action (package 81; docs/design/Design-ViewerAction.md) -------------------------
   //
   // The guns, the ports, the shot holes and the flags, from what the server serves: the graph's
@@ -3835,6 +4523,10 @@
 
   // §2.5, §3.3 (judgement; the questions to the owner's shelf, §11.2)
   var LID_OPEN_DEG = 70; // a lid hauled up from hanging shut, outboard
+  // package 90, V4: a port is named by its deck as the log names it ("the lee lower-deck ports",
+  // `freesail/combat/ports.py`'s `_DECKS_SAID_SO`): these decks with "-deck", every other deck
+  // its own word ("a quarterdeck port"); "a lower-deck port", "a middle-deck port"
+  var DECKS_SAID_SO = ["lower", "middle", "upper"];
   var OUT_SHARE = { long: 0.33, carronade: 0.25, swivel: 0.5 }; // run out: the muzzle outboard
   var RECOIL_SHARE = { long: 0.4, carronade: 0.15, swivel: 0 }; // run in: the muzzle inboard
   var HOUSED_INBOARD_M = 0.1; // secured: the muzzle just inside the side
@@ -3953,7 +4645,7 @@
         var mid = stripMid(hull, side, port.x_m, centroid(pts));
         var open = portOpen(port, side, snapshot);
         var gid = port.guns[side] || port.guns.both;
-        var deckWords = (port.deck === "upper" ? "upper-deck" : port.deck) + " port";
+        var deckWords = (DECKS_SAID_SO.indexOf(port.deck) >= 0 ? port.deck + "-deck" : port.deck) + " port";
         var aPort = (/^[aeiou]/.test(deckWords) ? "an " : "a ") + deckWords;
         var words = open ? aPort + ", open" : !gid ? "an empty " + deckWords + ", its lid shut" : gunState(snapshot, gid).shut ? aPort + ", shut, the sea at its sill" : aPort + ", its lid shut";
         figs.push({ kind: "hull", part: open ? "port" : "lid", side: side, cls: open ? "open" : "shut", pts: pts, sortAt: mid, outward: faceOut(pts, sign), sea: true, words: words, deck: port.deck, at_x: port.x_m });
@@ -4717,6 +5409,10 @@
     gooseWingTriangle: gooseWingTriangle,
     flattenPath: flattenPath,
     splitAtX: splitAtX,
+    splitPathAtX: splitPathAtX,
+    sortDepth: sortDepth,
+    footSag: footSag,
+    edgeControl: edgeControl,
     sortFigures: sortFigures,
     actionFigures: actionFigures,
     actionFrame: actionFrame,
@@ -4750,6 +5446,7 @@
       HEAD_SIDING_M: HEAD_SIDING_M,
       DECK_END_CLEAR_M: DECK_END_CLEAR_M,
       LID_OPEN_DEG: LID_OPEN_DEG,
+      DECKS_SAID_SO: DECKS_SAID_SO,
       OUT_SHARE: OUT_SHARE,
       RECOIL_SHARE: RECOIL_SHARE,
       HOUSED_INBOARD_M: HOUSED_INBOARD_M,

@@ -6,15 +6,29 @@ name: whole suite
 # or dispatched by the lead at a merge; never on a push, since the account's Actions
 # minutes are finite (the note at the head of ci.yml). What it runs:
 #   - the slow tier without the pace tests, in N shards (tests/conftest.py's
-#     FREESAIL_SHARD: a stable split by xdist group, so a module-scoped day or passage
-#     stays whole on one machine), each shard on all its runner's cores;
+#     FREESAIL_SHARD: the xdist groups dealt whole by measured time, tests/timings.csv,
+#     so a module-scoped day or passage is built once, on one machine, and the shards end
+#     together; package 128, step 2), each shard on all its runner's cores, its dearest
+#     tests first; each shard's junit file kept as an artifact, from which the timing
+#     table is refreshed (`python tools/test_census.py timings`);
 #   - the pace tests alone and last, on one runner, serial, as the release does, their
 #     result informative and not gating (the floors are the build machine's);
 #   - the browser plans, in a job of their own with a browser installed (from run 81; before
 #     it every test that wants a browser skipped here);
 #   - the lint once.
 # Linux by default (the recorded passages are pinned on Linux); Windows as well when
-# asked, for the owner's platform (package 69 has the five cross-platform pins).
+# asked, for the owner's platform (package 69 has the five cross-platform pins). Once a
+# week, on the schedule, the shards and the pace tests on Windows alone: informative, a
+# gate of nothing (package 128, step 2; the slow tier had not run on Windows since
+# 2026-10-23). A schedule runs on the repository's default branch, the trunk.
+# In every test job: the skipped tests named in the log (`-rs`), and a test that runs past
+# an hour ended as a failure (`--timeout 3600`, pytest-timeout; by a thread on Windows,
+# which has no alarm signal), where a test that waits for ever held its worker to the
+# job's six hours. The thread ends the worker's process, and on Windows the shard ends
+# with it (`--max-worker-restart 0`), the test named as failed: xdist's replacement
+# worker under `--dist loadgroup` is given work already done and waits for ever. An hour
+# is about twice the dearest test the cloud has timed (truth 72, 1,862 s of setup and
+# call; package 128's census, line 9 of step 2).
 # The Linux runner is pinned to ubuntu-24.04 (the lead, 2026-11-05): the floating image
 # moved to 26.04 between runs 29 and 30 and nine recorded passages moved with it (a
 # last-place difference in the system's libm: docs/dev/TuningNotes.md, "The hail as typed
@@ -28,9 +42,13 @@ on:
         description: "Also run the shards on Windows"
         type: boolean
         default: false
+  schedule:
+    - cron: "41 2 * * 6" # Saturdays, 02:41 UTC: Windows alone
 
+# The weekly run has a group of its own, so that it never cancels a run dispatched on the
+# trunk at a merge, nor is cancelled by one.
 concurrency:
-  group: whole-suite-${{ github.ref }}
+  group: whole-suite-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 env:
@@ -39,6 +57,7 @@ env:
 jobs:
   lint:
     name: lint
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -55,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ inputs.windows && fromJSON('["ubuntu-24.04", "windows-latest"]') || fromJSON('["ubuntu-24.04"]') }}
+        os: ${{ github.event_name == 'schedule' && fromJSON('["windows-latest"]') || inputs.windows && fromJSON('["ubuntu-24.04", "windows-latest"]') || fromJSON('["ubuntu-24.04"]') }}
         shard: [0, 1, 2, 3, 4, 5]
     runs-on: ${{ matrix.os }}
     env:
@@ -71,7 +90,22 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install -e ".[dev,server]"
       - name: The slow tier, this shard, without the pace tests
-        run: python -m pytest -n auto --dist loadgroup --slow -m "not pace" -rfE -p no:cacheprovider
+        # --durations: the forty slowest tests of the shard are printed at its end, so that a
+        # shard that has grown says which tests grew (the owner's leave, 2026-11-15, after runs
+        # 123 and 124 took an hour and a half where the three before took seventy minutes)
+        # --junitxml: every test's outcome and seconds, kept as the shard's artifact
+        run: >-
+          python -m pytest -n auto --dist loadgroup --slow -m "not pace" -rfEs
+          -p no:cacheprovider --durations=40 --durations-min=20
+          --timeout 3600 ${{ runner.os == 'Windows' && '--timeout-method thread --max-worker-restart 0' || '' }}
+          --junitxml junit-shard-${{ matrix.shard }}.xml
+      - name: The shard's junit file
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-${{ matrix.os }}-shard-${{ matrix.shard }}
+          path: junit-shard-${{ matrix.shard }}.xml
+          if-no-files-found: warn
 
   browser:
     # The browser plans (the lead, 2026-11-13). The runners have Playwright the package and
@@ -82,6 +116,7 @@ jobs:
     # The pictures' test and the truths that read pixels stay the build machines' (their
     # pins are the pre-installed browser's).
     name: the browser plans
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     env:
       PYTHONUTF8: "1"
@@ -97,7 +132,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - name: The browser plans, none skipped
         run: |
-          python -m pytest --slow -m "not pace" -rfEs -p no:cacheprovider tests/test_browser_probe.py | tee browser.txt
+          python -m pytest --slow -m "not pace" -rfEs -p no:cacheprovider --timeout 3600 tests/test_browser_probe.py | tee browser.txt
           if grep -q "SKIPPED" browser.txt; then echo "a browser plan was skipped"; exit 1; fi
 
   pace:
@@ -111,7 +146,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ inputs.windows && fromJSON('["ubuntu-24.04", "windows-latest"]') || fromJSON('["ubuntu-24.04"]') }}
+        os: ${{ github.event_name == 'schedule' && fromJSON('["windows-latest"]') || inputs.windows && fromJSON('["ubuntu-24.04", "windows-latest"]') || fromJSON('["ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
     env:
       PYTHONUTF8: "1"
@@ -125,4 +160,6 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install -e ".[dev,server]"
       - name: The pace tests, serial
-        run: python -m pytest --slow -m pace -rfE -p no:cacheprovider
+        run: >-
+          python -m pytest --slow -m pace -rfEs -p no:cacheprovider
+          --timeout 3600 ${{ runner.os == 'Windows' && '--timeout-method thread --max-worker-restart 0' || '' }}

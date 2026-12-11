@@ -1,0 +1,1631 @@
+Every differing line of every shipped scenario's first hour, the trunk's (-) beside the build's (+) (tools/handling_proof.py diff).
+DIFFERS: biscay-north.txt (113 lines against 113; the log differs)
+    - 1910	sail.trimmed	Braced three yards to the wind, 147° on the starboard quarter, abaft the beam; trimming the sheets of the mainsail and the jib.
+    + 1910	sail.trimmed	Three yards to be braced to the wind, 147° on the starboard quarter, abaft the beam; the braces wait for hands: the hands are getting under way; trimming the sheets of the mainsail and the jib.
+DIFFERS: biscay-south.txt (148 lines against 148; the log differs)
+    - 1774	sail.trimmed	Braced three yards to the wind, 100° on the larboard quarter, abaft the beam; trimming the sheets of the mainsail and the jib.
+    + 1774	sail.trimmed	Three yards to be braced to the wind, 100° on the larboard quarter, abaft the beam; the braces wait for hands: the hands are getting under way; trimming the sheets of the mainsail and the jib.
+DIFFERS: blockade.txt (155 lines against 158; the log differs)
+    + 334	helm.brace_for_course	Sail is made and she is steered NW (320°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 84° on the larboard bow.
+    - 360	helm.set	Shaped a course for 48° 33' N, 5° 27' W: NW by W by account, 10 miles. Allowing the ebb, a knot and a quarter to the SW, steer NW by N to make it good; the allowance holds till the tide turns, about a quarter past twelve in the afternoon. Helm ordered: steer NW by N (323°).
+    - 362	ship.lifting	Her sails lifting, the wind 88° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+    + 360	helm.set	Shaped a course for 48° 33' N, 5° 27' W: NW by W by account, 10 miles. Allowing the ebb, a knot and a quarter to the SW, steer NW to make it good; the allowance holds till the tide turns, about a quarter past twelve in the afternoon. Helm ordered: steer NW (320°).
+    - 429	ship.leeway	Leeway 1° to starboard.
+    - 446	helm.steady	Steady on NW by N (323°).
+    - 446	order.accepted	By standing order 'trim to the course': trimming sails.
+    - 446	sail.trimmed	Braced twelve yards to the wind, 88° on the larboard beam; trimming the sheets of the spanker; the sheets of the fore topmast staysail and the jib stand as trimmed.
+    - 447	evolution.started	Man the spanker sheet.
+    - 468	sail.set	Set the fore topgallant.
+    - 514	yard.braced	Braced twelve yards to the wind; 42° from square.
+    - 581	sail.set	Set the main topgallant.
+    - 621	sail.trimmed	Trimmed the spanker sheet; 51° off the centreline.
+    + 386	helm.steady	Steady on NW (320°).
+    + 386	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 386	sail.trimmed	Braced nine yards to the wind, 77° on the larboard bow; trimming the sheets of the spanker, the fore topmast staysail and the jib; the yards are being trimmed already.
+    + 387	evolution.started	Man the spanker sheet.
+    + 387	evolution.started	Man the fore topmast staysail sheet.
+    + 387	evolution.started	Man the jib sheet.
+    + 402	yard.braced	Braced twelve yards to the wind; 46° from square.
+    + 429	ship.leeway	Leeway 2° to starboard.
+    + 438	yard.braced	Braced nine yards to the wind; 53° from square.
+    + 472	sail.set	Set the fore topgallant.
+    + 490	sail.trimmed	Trimmed the sheets of the fore topmast staysail, the spanker and the jib; 46° to 49° off the centreline.
+    + 588	sail.set	Set the main topgallant.
+    - 1021	sail.set	Set the mizzen topgallant.
+    + 1042	sail.set	Set the mizzen topgallant.
+    - 1893	sail.trimmed	Trimmed the sheets of the fore topmast staysail, the jib and the spanker; 51° to 54° off the centreline.
+    + 1896	sail.trimmed	Trimmed the sheets of the fore topmast staysail, the jib and the spanker; 49° to 52° off the centreline.
+    - 2160	bearing.taken	Ushant bore ESE, three leagues by estimation: the account moved a cable to the N by W.
+    - 2160	order.rejected	Standing order 'bearings': order not carried out ('take a fix'): Ushant and the light on Ushant cut too fine for a fix: they bear ESE and E by S, their lines within 8 degrees of one another, and a fix wants 30. Take a bearing of one for a line, or wait for a mark that cuts better.
+    - 3000	lookout.lost	The land is out of sight.
+    + 2160	bearing.taken	Ushant bore ESE, three leagues by estimation: the account moved two cables to the N by E.
+    + 2160	order.rejected	Standing order 'bearings': order not carried out ('take a fix'): Ushant and the light on Ushant cut too fine for a fix: they bear ESE and E by S, their lines within 7 degrees of one another, and a fix wants 30. Take a bearing of one for a line, or wait for a mark that cuts better.
+    + 2940	lookout.lost	The land is out of sight.
+    - # head 323.0 way +10.89 kn leeway +0.29 kn tack larboard helm heading rudder +1.9 x -11389 y 12916
+    + # head 319.9 way +10.45 kn leeway +0.41 kn tack larboard helm heading rudder +2.6 x -11857 y 12449
+    - # yard fore.yard -41.8
+    - # yard fore.topsail.yard -41.8
+    - # yard fore.topgallant.yard -41.8
+    - # yard fore.royal.yard -41.8
+    - # yard main.yard -41.8
+    - # yard main.topsail.yard -41.8
+    - # yard main.topgallant.yard -41.8
+    - # yard main.royal.yard -41.8
+    - # yard mizzen.topsail.yard -41.8
+    - # yard mizzen.topgallant.yard -41.8
+    - # yard mizzen.royal.yard -41.8
+    - # yard mizzen.crossjack.yard -41.8
+    + # yard fore.yard -53.5
+    + # yard fore.topsail.yard -53.5
+    + # yard fore.topgallant.yard -53.5
+    + # yard fore.royal.yard -53.5
+    + # yard main.yard -53.5
+    + # yard main.topsail.yard -53.5
+    + # yard main.topgallant.yard -53.5
+    + # yard main.royal.yard -53.5
+    + # yard mizzen.topsail.yard -53.5
+    + # yard mizzen.topgallant.yard -46.0
+    + # yard mizzen.royal.yard -46.0
+    + # yard mizzen.crossjack.yard -46.0
+    - # sheet mizzen.spanker.sheet belayed hauled 0.47 held None
+    - # sheet fore.topmast_staysail.sheet.starboard belayed hauled 0.23 held None
+    + # sheet mizzen.spanker.sheet belayed hauled 0.50 held None
+    + # sheet fore.topmast_staysail.sheet.starboard belayed hauled 0.29 held None
+    - # sheet jib.sheet.starboard belayed hauled 0.22 held None
+    + # sheet jib.sheet.starboard belayed hauled 0.28 held None
+DIFFERS: bona.txt (193 lines against 193; the log differs)
+    - 2106	sail.trimmed	Braced twelve yards to the wind, 130° on the starboard quarter, abaft the beam; trimming the sheets of the spanker and the jib.
+    + 2106	sail.trimmed	Twelve yards to be braced to the wind, 130° on the starboard quarter, abaft the beam; the braces wait for hands: the hands are getting under way; trimming the sheets of the spanker and the jib.
+DIFFERS: canaries.txt (154 lines against 154; the log differs)
+    - 20	sail.trimmed	Braced twelve yards to the wind, 100° on the larboard quarter, abaft the beam.
+    + 20	sail.trimmed	Twelve yards to be braced to the wind, 100° on the larboard quarter, abaft the beam; the braces wait for hands: the watch is setting the foresail, the mainsail and the fore topsail and at other work.
+DIFFERS: captive.txt (215 lines against 214; the log differs)
+    - 3117	sail.trimmed	Braced twelve yards to the wind, 56° on the starboard bow, the after yards two degrees sharper; trimming the sheets of the fore topmast staysail and the jib.
+    + 3117	sail.trimmed	Braced twelve yards to the wind, 56° on the starboard bow, the after yards two degrees sharper; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the fore topmast staysail and the jib.
+    - 3420	lookout.glass	The glass on the frigate on the starboard quarter: under way, running before it, making sail.
+DIFFERS: channel-east.txt (220 lines against 220; the log differs)
+    - 1318	sail.trimmed	Braced twelve yards to the wind, 53° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker and the jib.
+    + 1318	sail.trimmed	Twelve yards to be braced to the wind, 53° on the larboard bow, the after yards two degrees sharper; the braces wait for hands: the hands are getting under way; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the spanker and the jib.
+DIFFERS: convoy-six.txt (345 lines against 289; the log differs)
+    - 172	evolution.started	Hands aloft to loose the main topsail.
+    + 172	evolution.short_handed	Only seven hands to the fore royal yard; the rest are setting the foresail, the fore topsail and the spanker and at other work.
+    + 172	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 172	evolution.waiting	Not hands enough on deck to brace the main topsail yard; the watch is setting the foresail, the fore topsail and the spanker and at other work.
+    + 172	evolution.waiting	Not hands enough on deck to brace the main topgallant yard; the watch is setting the foresail, the fore topsail and the spanker and at other work.
+    + 172	evolution.waiting	Not hands enough on deck to brace the main royal yard; the watch is setting the foresail, the fore topsail and the spanker and at other work.
+    + 172	helm.brace_for_course	Sail is made and she is steered SE by E (126°): the watch braces her yards for the course. Braced eight yards for the course steered, the wind to come, 73° on the larboard bow.
+    + 196	evolution.short_handed	Only eight hands to the main topsail; the rest are setting the foresail, the fore topsail and the spanker and at other work.
+    + 196	evolution.started	Hands aloft to loose the main topsail.
+    - 258	evolution.step	Laid aloft and loosed the main topsail.
+    - 259	ship.leeway	Leeway 8° to starboard.
+    + 212	evolution.short_handed	Only four hands to the main topsail yard; the rest are setting the fore topsail, the main topsail and the spanker and at other work.
+    + 262	ship.leeway	Leeway 8° to starboard.
+    + 274	yard.braced	Braced eight yards to the wind; 57° from square.
+    - 300	helm.set	Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 68 miles. Allowing the ebb, a knot and a half to the SW, steer NE by N to make it good, a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. NE by N (39°) lies too near the wind to be laid; she has not way enough to stay, and is worn round and kept full and by on the starboard tack. Stations for wearing ship.
+    - 301	crew.all_hands	All hands! (to wear ship)
+    - 301	evolution.belayed	Belayed setting the fore topsail: stations for wearing ship.
+    - 301	evolution.belayed	Belayed setting the main topsail: stations for wearing ship.
+    - 301	evolution.belayed	Belayed setting the spanker: stations for wearing ship.
+    - 301	helm.order	Stand by to wear ship. Up helm; brace in the after yards.
+    - 301	evolution.started	Stations for wearing ship.
+    - 319	ship.leeway	Leeway 5° to starboard.
+    - 379	ship.leeway	Leeway 7° to larboard.
+    - 382	sail.within_hail	A merchant brig, deep laden is within hail, standing to the north-westward (NW by W), under plain sail; British colours, the red ensign.
+    - 390	crew.all_hands_up	All hands on deck.
+    - 401	evolution.step	Wind aft. Squared the head yards; shifted over the sheets; hauled out and braced up.
+    - 420	lookout.glass	The glass on the merchant brig on the larboard bow: under way, running before it, under plain sail.
+    - 420	lookout.glass	The glass on the merchant brig right ahead: under way, running before it, under plain sail.
+    - 420	lookout.glass	The glass on the merchant brig on the larboard bow: under way, running before it, under plain sail.
+    - 420	lookout.glass	The glass on the merchant brig on the larboard bow: under way, running before it, under plain sail.
+    - 420	lookout.glass	The glass on the merchant brig on the larboard bow: under way, running before it, under plain sail.
+    - 439	ship.leeway	Leeway 10° to larboard.
+    - 499	ship.leeway	Leeway 12° to larboard.
+    - 559	ship.leeway	Leeway 9° to larboard.
+    - 600	lookout.glass	The glass on the merchant brig on the larboard quarter: under way on the starboard tack, close-hauled, under plain sail.
+    - 619	ship.leeway	Leeway 12° to larboard.
+    - 678	ship.wore	Wore ship; braced sharp up on the starboard tack, heading NNW (338°), full and by.
+    - 688	ship.leeway	Leeway 11° to larboard.
+    - 720	lookout.glass	The glass on the merchant brig abeam to larboard: under way on the starboard tack, with the wind abeam, under plain sail.
+    - 720	lookout.glass	The glass on the merchant brig abeam to larboard: under way on the starboard tack, close-hauled, under plain sail.
+    - 720	lookout.glass	The glass on the merchant brig on the larboard quarter: under way on the starboard tack, close-hauled, under plain sail.
+    - 720	lookout.glass	The glass on the merchant brig on the larboard quarter: under way on the starboard tack, close-hauled, under plain sail.
+    - 720	lookout.glass	The glass on the merchant brig on the larboard quarter: under way on the starboard tack, close-hauled, under plain sail.
+    - 734	sail.set	Set the spanker.
+    - 748	ship.leeway	Leeway 9° to larboard.
+    - 775	helm.steady	Steady, full and by, the wind 56° on the starboard bow.
+    - 775	order.accepted	By standing order 'trim to the course': trimming sails.
+    - 775	sail.trimmed	Braced eight yards to the wind, 57° on the starboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    - 776	evolution.started	Man the spanker sheet.
+    - 776	evolution.started	Man the fore topmast staysail sheet.
+    - 776	evolution.started	Man the jib sheet.
+    - 793	sail.set	Set the fore topsail.
+    - 793	evolution.short_handed	Only twelve hands to the fore topsail; the rest are setting the main topsail, bracing the fore yard and the fore topsail yard, and at other work.
+    - 793	evolution.started	All hands reef the fore topsail.
+    - 808	ship.leeway	Leeway 6° to larboard.
+    - 819	order.accepted	By standing order 'keep her full': bearing away one point.
+    - 819	helm.order	Helm ordered: bear away a point; steer NW (320°).
+    - 829	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    - 834	sail.trimmed	Trimmed the sheets of the fore topmast staysail, the jib and the spanker; 27° to 31° off the centreline.
+    - 842	sail.set	Set the main topsail.
+    - 842	evolution.short_handed	Only 36 hands to the main topsail; the rest are reefing the fore topsail.
+    - 842	evolution.started	All hands reef the main topsail.
+    - 868	ship.leeway	Leeway 3° to larboard.
+    - 877	evolution.step	Settled the fore topsail halyards and clewed down; hauled out the reef tackles.
+    - 910	helm.steady	Steady on NW (320°).
+    - 910	order.accepted	By standing order 'trim to the course': trimming sails.
+    - 910	sail.trimmed	Braced eight yards to the wind, 57° on the starboard bow, the after yards two degrees sharper; trimming the sheets of the spanker and the jib; the sheet of the fore topmast staysail stands as trimmed.
+    - 911	evolution.short_handed	Only five hands to the main yard; the rest are reefing the fore topsail and the main topsail, bracing the fore yard, and at other work.
+    - 911	evolution.waiting	Bracing the yards: not hands enough for all at once; the hands take them in turn.
+    - 911	evolution.waiting	Not hands enough on deck to brace the main topgallant yard; the hands are reefing the fore topsail and the main topsail, bracing the fore yard, and at other work.
+    - 911	evolution.waiting	Not hands enough on deck to brace the main royal yard; the hands are reefing the fore topsail and the main topsail, bracing the fore yard, and at other work.
+    - 911	evolution.waiting	Not hands enough on deck to trim the spanker; the hands are reefing the fore topsail and the main topsail, bracing the fore yard, and at other work.
+    - 911	evolution.waiting	Not hands enough on deck to trim the jib; the hands are reefing the fore topsail and the main topsail, bracing the fore yard, and at other work.
+    - 923	evolution.step	Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+    - 974	evolution.started	Man the spanker sheet.
+    - 974	evolution.short_handed	Only two hands to the jib; the rest are reefing the fore topsail and the main topsail, bracing the main yard, and at other work.
+    - 974	evolution.started	Man the jib sheet.
+    - 1018	ship.leeway	Leeway 2° to larboard.
+    - 1020	lookout.made_out	The sail abeam to starboard, bearing NE, is a schooner, standing to the south-westward (SW), under plain sail.
+    + 300	helm.set	Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 68 miles. Allowing the ebb, a knot and a half to the SW, steer NE to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. NE (47°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+    + 316	evolution.step	Laid aloft and loosed the main topsail.
+    + 322	ship.leeway	Leeway 6° to starboard.
+    + 401	helm.steady	Steady, full and by, the wind 62° on the larboard bow.
+    + 401	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 401	sail.trimmed	Braced eight yards to the wind, 63° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the fore topmast staysail and the jib.
+    + 402	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 402	evolution.waiting	Not hands enough on deck to brace the main topsail yard; the watch is setting the fore topsail, the main topsail and the spanker and at other work.
+    + 402	evolution.waiting	Not hands enough on deck to brace the main topgallant yard; the watch is setting the fore topsail, the main topsail and the spanker and at other work.
+    + 402	evolution.waiting	Not hands enough on deck to brace the main royal yard; the watch is setting the fore topsail, the main topsail and the spanker and at other work.
+    + 402	evolution.short_handed	Only three hands to the fore topmast staysail; the rest are setting the fore topsail, the main topsail and the spanker and at other work.
+    + 402	evolution.started	Man the fore topmast staysail sheet.
+    + 402	evolution.waiting	Not hands enough on deck to trim the jib; the watch is setting the fore topsail, the main topsail and the spanker and at other work.
+    + 424	sail.set	Set the spanker.
+    + 424	evolution.short_handed	Only two hands to the jib; the rest are setting the fore topsail and the main topsail, bracing the fore yard, and at other work.
+    + 424	evolution.started	Man the jib sheet.
+    + 430	ship.leeway	Leeway 7° to starboard.
+    + 444	order.accepted	By standing order 'keep her full': bearing away one point.
+    + 444	helm.order	Helm ordered: bear away a point; steer SE by E (123°).
+    + 469	sail.set	Set the fore topsail.
+    + 469	crew.all_hands	All hands! (to reef the fore topsail)
+    + 469	evolution.short_handed	Only 32 hands to the fore topsail; the rest are setting the main topsail, bracing the main yard and the main topsail yard, and at other work.
+    + 469	evolution.started	All hands reef the fore topsail.
+    + 473	sail.within_hail	A merchant brig, deep laden is within hail, standing to the south-eastward (SE by S), under plain sail; British colours, the red ensign.
+    + 480	lookout.glass	The glass on the merchant brig on the starboard bow: under way on the larboard tack, with the wind abeam, under plain sail.
+    + 490	ship.leeway	Leeway 5° to starboard.
+    + 492	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    + 506	sail.trimmed	Trimmed the sheets of the fore topmast staysail and the jib; 26° to 31° off the centreline.
+    + 539	helm.steady	Steady on SE by E (123°).
+    + 539	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 539	sail.trimmed	Braced eight yards to the wind, 59° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker and the fore topmast staysail; the sheet of the jib stands as trimmed.
+    + 540	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 540	evolution.waiting	Not hands enough on deck to trim the spanker; the watch is setting the main topsail, reefing the fore topsail, bracing the fore yard, and at other work.
+    + 540	evolution.waiting	Not hands enough on deck to trim the fore topmast staysail; the watch is setting the main topsail, reefing the fore topsail, bracing the fore yard, and at other work.
+    + 541	evolution.short_handed	Only two hands to the fore topmast staysail; the rest are setting the main topsail, reefing the fore topsail, bracing the fore yard, and at other work.
+    + 541	evolution.started	Man the fore topmast staysail sheet.
+    + 543	evolution.step	Settled the fore topsail halyards and clewed down; hauled out the reef tackles.
+    + 549	evolution.short_handed	Only three hands to the spanker; the rest are setting the main topsail, reefing the fore topsail, bracing the fore yard, and at other work.
+    + 549	evolution.started	Man the spanker sheet.
+    + 550	ship.leeway	Leeway 3° to starboard.
+    + 559	sail.set	Set the main topsail.
+    + 559	evolution.short_handed	Only eight hands to the main topsail; the rest are reefing the fore topsail, bracing the fore yard and the fore topsail yard, and at other work.
+    + 559	evolution.started	All hands reef the main topsail.
+    + 559	crew.all_hands_up	All hands on deck.
+    + 560	evolution.short_handed	Only four hands to the main royal yard; the rest are reefing the fore topsail and the main topsail, bracing the fore yard, and at other work.
+    + 600	lookout.glass	The glass on the merchant brig abeam to starboard: under way on the starboard tack, close-hauled, under plain sail.
+    + 656	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    + 660	evolution.step	Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+    + 725	evolution.step	Laid out and passed the earings of the fore topsail.
+    + 785	sail.trimmed	Trimmed the sheets of the fore topmast staysail and the spanker; 29° to 30° off the centreline.
+    + 834	sail.reefed	Reefed the fore topsail; now set, 1 reef.
+    + 859	evolution.step	Laid out and passed the earings of the main topsail.
+    + 865	ship.leeway	Leeway 2° to starboard.
+    + 900	lookout.glass	The glass on the merchant brig on the starboard quarter: under way on the larboard tack, close-hauled, under plain sail.
+    + 960	lookout.made_out	The sail abeam to larboard, bearing NE, is a schooner, standing to the southward (S by E), under plain sail.
+    + 968	sail.reefed	Reefed the main topsail; now set, 1 reef.
+    + 968	crew.piped_down	Piped down; the starboard watch has the deck.
+    + 1020	lookout.glass	The glass on the merchant brig abeam to starboard: under way on the starboard tack, close-hauled, under plain sail.
+    - 1020	helm.set	Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 69 miles. Allowing the ebb, a knot and a half to the SW, steer NE by E to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. NE by E (60°) lies too near the wind to be laid; she is put about and kept full and by on the larboard tack. 'Tack ship' will follow 'brace the main royal yard', which the hands are still at.
+    - 1020	captain.road	Captain Bowen, by the rule of the road: a merchant brig on the larboard quarter, she is by the wind and stands on; we keep clear of her.
+    - 1020	order.accepted	By the captain, beating: bearing away two points (the rule of the road).
+    - 1020	helm.order	Helm ordered: bear away two points; steer WNW (298°).
+    - 1021	evolution.waiting	'Tack ship' will follow 'brace the main royal yard', which the hands are still at.
+    - 1022	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    - 1022	evolution.short_handed	Only 29 hands to tack ship; the rest are reefing the fore topsail and the main topsail, trimming the spanker, and at other work.
+    - 1022	helm.order	Ready about. Helm's a-lee; ease off the head sheets; haul aft the spanker sheet.
+    - 1022	evolution.started	All hands about ship.
+    - 1023	sail.trimmed	Trimmed the sheets of the spanker and the jib; 18° to 60° off the centreline.
+    - 1059	evolution.step	Laid out and passed the earings of the fore topsail.
+    - 1069	evolution.step	Rise tacks and sheets. Mainsail haul.
+    - 1078	ship.leeway	Leeway 10° to larboard.
+    - 1080	lookout.glass	The glass on the merchant brig on the larboard quarter: under way on the larboard tack, close-hauled, under plain sail.
+    - 1080	lookout.glass	The glass on the merchant brig right astern: under way on the larboard tack, close-hauled, under plain sail.
+    - 1124	evolution.step	Laid out and passed the earings of the main topsail.
+    - 1140	lookout.glass	The glass on the merchant brig abeam to starboard: under way, running before it, under plain sail.
+    - 1140	lookout.glass	The glass on the merchant brig abeam to starboard: under way, running before it, under plain sail.
+    - 1140	lookout.glass	The glass on the merchant brig on the starboard quarter: under way, running before it, under plain sail.
+    - 1140	lookout.glass	The glass on the merchant brig abeam to starboard: under way, running before it, under plain sail.
+    - 1167	sail.reefed	Reefed the fore topsail; now set, 1 reef.
+    - 1200	evolution.step	Let go and haul. Draw jib; trim aft the head sheets.
+    - 1217	sail.within_hail	A merchant brig, deep laden is within hail, standing to the south-westward (SW by W), under plain sail; British colours, the red ensign.
+    - 1236	sail.reefed	Reefed the main topsail; now set, 1 reef.
+    + 1020	helm.set	Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 68 miles. Allowing the ebb, a knot and a half to the SW, steer NE by E to make it good, half a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. NE by E (54°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+    + 1040	helm.steady	Steady, full and by, the wind 52° on the larboard bow.
+    + 1040	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 1040	sail.trimmed	Braced eight yards to the wind, 54° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    + 1041	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+    + 1041	evolution.waiting	Not hands enough on deck to trim the fore topmast staysail; the watch is bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    + 1041	evolution.waiting	Not hands enough on deck to trim the jib; the watch is bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    + 1067	evolution.started	Man the spanker sheet.
+    + 1067	evolution.short_handed	Only three hands to the fore topmast staysail; the rest are bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    + 1067	evolution.started	Man the fore topmast staysail sheet.
+    + 1068	evolution.started	Man the jib sheet.
+    + 1080	lookout.glass	The glass on the brig abeam to starboard: under way on the starboard tack, close-hauled, under plain sail.
+    + 1104	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    + 1136	sail.trimmed	Trimmed the sheets of the jib, the fore topmast staysail and the spanker; 25° to 28° off the centreline.
+    + 1260	order.accepted	By the captain, beating: making the signal the ships astern to make more sail (the squadron's book).
+    + 1260	signal.ordered	Bend on the signal: No. 20, the ships astern to make more sail (No. 20, the ships astern to make more sail, the British convoy book; a minute to run it up).
+    - 1260	evolution.started	Shorten sail: Shortening sail: not hands enough for all at once; the hands take the sails in turn. Not hands enough on deck to reef the main topsail; the hands are tacking ship. Not hands enough on deck to reef the foresail; the hands are tacking ship. Not hands enough on deck to reef the mainsail; the hands are tacking ship. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; 'take in the flying jib': The flying jib is already furled; 'take in the topgallants': Nothing done: the fore topgallant is already furled; the main topgallant is already furled.
+    - 1261	evolution.waiting	Shortening sail: not hands enough for all at once; the hands take the sails in turn.
+    - 1261	evolution.waiting	Not hands enough on deck to reef the main topsail; the hands are tacking ship.
+    - 1261	evolution.waiting	Not hands enough on deck to reef the foresail; the hands are tacking ship.
+    - 1261	evolution.waiting	Not hands enough on deck to reef the mainsail; the hands are tacking ship.
+    - 1380	lookout.glass	The glass on the merchant brig right astern: under way, running before it, under plain sail.
+    - 1380	lookout.glass	The glass on the merchant brig on the starboard quarter: under way, running before it, under plain sail.
+    - 1567	ship.tacked	Tacked; braced up on the larboard tack, heading E (85°), full and by.
+    - 1567	evolution.started	All hands reef the fore topsail.
+    - 1567	evolution.short_handed	Only 36 hands to the main topsail; the rest are reefing the fore topsail.
+    - 1567	evolution.started	All hands reef the main topsail.
+    - 1638	evolution.step	Settled the fore topsail halyards and clewed down; hauled out the reef tackles.
+    - 1646	evolution.step	Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+    + 1260	evolution.started	Shorten sail: All hands reef the fore topsail. All hands reef the main topsail. Not hands enough on deck to reef the foresail; the watch is making the signal and reefing the fore topsail and the main topsail. Not hands enough on deck to reef the mainsail; the watch is making the signal and reefing the fore topsail and the main topsail. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; 'take in the flying jib': The flying jib is already furled; 'take in the topgallants': Nothing done: the fore topgallant is already furled; the main topgallant is already furled.
+    + 1260	squadron.straggler	Friendship is a straggler: a mile out of her station in the Falmouth trade.
+    + 1261	evolution.started	Bend on the signal: No. 20, the ships astern to make more sail.
+    + 1261	crew.all_hands	All hands! (to reef the fore topsail)
+    + 1261	evolution.started	All hands reef the fore topsail.
+    + 1261	evolution.short_handed	Only eleven hands to the main topsail; the rest are making the signal and reefing the fore topsail.
+    + 1261	evolution.started	All hands reef the main topsail.
+    + 1261	evolution.waiting	Not hands enough on deck to reef the foresail; the watch is making the signal and reefing the fore topsail and the main topsail.
+    + 1261	evolution.waiting	Not hands enough on deck to reef the mainsail; the watch is making the signal and reefing the fore topsail and the main topsail.
+    + 1320	lookout.glass	The glass on the merchant brig on the starboard quarter: under way on the larboard tack, close-hauled, under plain sail.
+    + 1333	signal.made	The signal is up: No. 20, the ships astern to make more sail.
+    + 1333	evolution.step	Settled the fore topsail halyards and clewed down; hauled out the reef tackles.
+    + 1350	crew.all_hands_up	All hands on deck.
+    + 1367	evolution.step	Settled the main topsail halyards and clewed down; hauled out the reef tackles.
+    + 1380	lookout.glass	The glass on the brig on the starboard quarter: under way on the larboard tack, close-hauled, under plain sail.
+    + 1440	lookout.glass	The glass on the merchant brig abeam to starboard: under way on the starboard tack, close-hauled, under plain sail.
+    + 1500	signal.answered	The merchant brig hoists the answering pendant.
+    + 1500	signal.answered	The merchant brig hoists the answering pendant.
+    + 1500	signal.answered	The merchant brig hoists the answering pendant.
+    + 1500	signal.answered	The merchant brig hoists the answering pendant.
+    + 1500	signal.answered	The merchant brig hoists the answering pendant.
+    + 1500	signal.answered	The brig hoists the answering pendant.
+    + 1514	evolution.step	Laid out and passed the earings of the fore topsail.
+    + 1568	evolution.step	Laid out and passed the earings of the main topsail.
+    + 1622	sail.reefed	Reefed the fore topsail; now set, 2 reefs.
+    + 1622	evolution.short_handed	Only 36 hands to the foresail; the rest are reefing the main topsail.
+    + 1622	evolution.started	All hands reef the foresail.
+    + 1682	sail.reefed	Reefed the main topsail; now set, 2 reefs.
+    + 1682	evolution.short_handed	Only 36 hands to the mainsail; the rest are reefing the foresail.
+    + 1682	evolution.started	All hands reef the mainsail.
+    + 1700	evolution.step	Settled the foresail halyards and clewed down; hauled out the reef tackles.
+    + 1740	lookout.glass	The glass on the merchant brig on the starboard quarter: under way on the larboard tack, close-hauled, under plain sail.
+    + 1762	evolution.step	Settled the mainsail halyards and clewed down; hauled out the reef tackles.
+    - 1800	sail.trimmed	Trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    - 1801	evolution.started	Man the spanker sheet.
+    - 1801	evolution.started	Man the fore topmast staysail sheet.
+    - 1801	evolution.started	Man the jib sheet.
+    - 1810	ship.aback	Her sails aback; she had no way on to lose.
+    - 1814	evolution.step	Laid out and passed the earings of the fore topsail.
+    - 1841	evolution.step	Laid out and passed the earings of the main topsail.
+    - 1860	order.accepted	By the captain, beating: belaying trimming the spanker (aback with no way on).
+    - 1860	work.belayed	Belayed trimming the spanker; the spanker left set.
+    - 1860	order.accepted	By the captain, beating: belaying reefing the foresail (aback with no way on).
+    - 1860	work.belayed	Belayed reefing the foresail; not begun, it was waiting for hands.
+    - 1860	order.accepted	By the captain, beating: belaying reefing the mainsail (aback with no way on).
+    - 1860	work.belayed	Belayed reefing the mainsail; not begun, it was waiting for hands.
+    - 1860	order.accepted	By the captain, beating: taking in the spanker (aback with no way on: to pay her off).
+    - 1861	sail.trimmed	Trimmed the sheets of the fore topmast staysail and the jib; 16° off the centreline.
+    - 1861	evolution.started	Hands to the spanker brails and halyards.
+    - 1920	sail.reefed	Reefed the fore topsail; now set, 2 reefs.
+    - 1955	sail.reefed	Reefed the main topsail; now set, 2 reefs.
+    - 1955	crew.piped_down	Piped down; the starboard watch has the deck.
+    - 1980	lookout.glass	The glass on the merchant brig right astern: under way on the larboard tack, with the wind abeam, under plain sail.
+    - 2017	ship.leeway	Leeway 46° to starboard.
+    - 2019	sail.taken_in	Took in the spanker.
+    - 2040	lookout.glass	The glass on the merchant brig on the starboard quarter: under way on the larboard tack, with the wind abeam, under plain sail.
+    - 2040	order.accepted	By the captain, beating: setting the spanker (she has way again).
+    - 2040	order.accepted	By the captain, beating: shaping a course for 50 12.0 n 3 34.6 w (she has way again).
+    - 2040	helm.set	Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 69 miles. Allowing the ebb, a knot and a half to the SW, no course makes it good at her present way of one knot; NE by E loses least, three points and a half of leeway allowed. NE by E (51°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+    - 2041	evolution.started	Hands to the spanker halyards and outhaul.
+    - 2058	evolution.step	Let go the brails of the spanker.
+    - 2077	ship.leeway	Leeway 15° to starboard.
+    - 2100	lookout.glass	The glass on the merchant brig on the starboard bow: under way on the larboard tack, with the wind on the quarter, under plain sail.
+    - 2100	lookout.glass	The glass on the merchant brig on the starboard bow: under way on the larboard tack, with the wind on the quarter, under plain sail.
+    - 2100	lookout.glass	The glass on the merchant brig abeam to starboard: under way on the larboard tack, with the wind on the quarter, under plain sail.
+    - 2100	lookout.glass	The glass on the merchant brig abeam to starboard: under way on the larboard tack, with the wind on the quarter, under plain sail.
+    - 2137	ship.leeway	Leeway 12° to starboard.
+    - 2197	ship.leeway	Leeway 7° to starboard.
+    - 2202	sail.set	Set the spanker.
+    - 2241	helm.steady	Steady, full and by, the wind 51° on the larboard bow.
+    - 2241	order.accepted	By standing order 'trim to the course': trimming sails.
+    - 2241	sail.trimmed	Braced eight yards to the wind, 52° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    - 2242	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+    - 2242	evolution.waiting	Not hands enough on deck to trim the fore topmast staysail; the watch is bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    - 2242	evolution.waiting	Not hands enough on deck to trim the jib; the watch is bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    - 2257	ship.leeway	Leeway 4° to starboard.
+    - 2268	evolution.started	Man the spanker sheet.
+    - 2268	evolution.short_handed	Only three hands to the fore topmast staysail; the rest are bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    - 2268	evolution.started	Man the fore topmast staysail sheet.
+    - 2269	evolution.started	Man the jib sheet.
+    - 2304	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    - 2336	sail.trimmed	Trimmed the sheets of the jib, the fore topmast staysail and the spanker; 24° to 25° off the centreline.
+    - 2379	ship.leeway	Leeway 3° to starboard.
+    + 1800	sail.trimmed	The sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+    + 1880	evolution.step	Laid out and passed the earings of the foresail.
+    + 1880	sail.reefed	Reefed the foresail; now set, 1 reef.
+    + 1954	evolution.step	Laid out and passed the earings of the mainsail.
+    + 1954	sail.reefed	Reefed the mainsail; now set, 1 reef.
+    + 1954	crew.piped_down	Piped down; the starboard watch has the deck.
+    - 2460	evolution.started	Shorten sail: All hands reef the fore topsail. All hands reef the main topsail. Hands to the mainsail clewlines and buntlines. Not hands enough on deck to reef the foresail; the watch is reefing the fore topsail and the main topsail and taking in the mainsail. Hands to the spanker brails and halyards. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; 'take in the flying jib': The flying jib is already furled; 'take in the topgallants': Nothing done: the fore topgallant is already furled; the main topgallant is already furled.
+    + 2460	evolution.started	Shorten sail: All hands reef the fore topsail. All hands reef the main topsail. Hands to the mainsail clewlines and buntlines. Hands to the spanker brails and halyards. Not done: 'take in the studdingsails': Nothing done: the starboard fore lower studdingsail is already furled; the larboard fore lower studdingsail is already furled; the starboard fore topmast studdingsail is already furled; the larboard fore topmast studdingsail is already furled; the starboard fore topgallant studdingsail is already furled; the larboard fore topgallant studdingsail is already furled; the starboard main topmast studdingsail is already furled; the larboard main topmast studdingsail is already furled; the starboard main topgallant studdingsail is already furled; the larboard main topgallant studdingsail is already furled; 'take in the royals': Nothing done: the fore royal is already sent down; the main royal is already sent down; 'take in the flying jib': The flying jib is already furled; 'take in the topgallants': Nothing done: the fore topgallant is already furled; the main topgallant is already furled.
+    - 2461	evolution.waiting	Not hands enough on deck to reef the foresail; the watch is reefing the fore topsail and the main topsail and taking in the mainsail.
+    - 2580	lookout.glass	The glass on the merchant brig abeam to starboard: under way on the starboard tack, close-hauled, under plain sail.
+    - 2681	ship.leeway	Leeway 2° to starboard.
+    - 2741	ship.leeway	Leeway 4° to starboard.
+    + 2725	ship.leeway	Leeway 3° to starboard.
+    + 2785	ship.leeway	Leeway 5° to starboard.
+    - 2818	evolution.short_handed	Only 36 hands to the foresail; the rest are reefing the main topsail.
+    - 2818	evolution.started	All hands reef the foresail.
+    - 2820	helm.set	Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 69 miles. Allowing the ebb, a knot and a quarter to the SW, steer NE to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. NE (49°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+    - 2838	ship.leeway	Leeway 5° to starboard.
+    - 2867	helm.steady	Steady, full and by, the wind 53° on the larboard bow.
+    - 2867	order.accepted	By standing order 'trim to the course': trimming sails.
+    - 2867	sail.trimmed	Braced eight yards to the wind, 54° on the larboard bow, the after yards three degrees sharper; trimming the sheets of the fore topmast staysail and the jib.
+    - 2868	evolution.short_handed	Only five hands to the main yard; the rest are reefing the main topsail and the foresail, bracing the fore yard, and at other work.
+    - 2868	evolution.waiting	Bracing the yards: not hands enough for all at once; the hands take them in turn.
+    - 2868	evolution.waiting	Not hands enough on deck to brace the main topgallant yard; the hands are reefing the main topsail and the foresail, bracing the fore yard, and at other work.
+    - 2868	evolution.waiting	Not hands enough on deck to brace the main royal yard; the hands are reefing the main topsail and the foresail, bracing the fore yard, and at other work.
+    - 2868	evolution.waiting	Not hands enough on deck to trim the fore topmast staysail; the hands are reefing the main topsail and the foresail, bracing the fore yard, and at other work.
+    - 2868	evolution.waiting	Not hands enough on deck to trim the jib; the hands are reefing the main topsail and the foresail, bracing the fore yard, and at other work.
+    + 2820	helm.set	Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 68 miles. Allowing the ebb, a knot and a quarter to the SW, steer NE to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. NE (48°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+    + 2854	helm.steady	Steady, full and by, the wind 53° on the larboard bow.
+    + 2854	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 2854	sail.trimmed	Braced eight yards to the wind, 54° on the larboard bow, the after yards three degrees sharper; trimming the sheets of the fore topmast staysail and the jib.
+    + 2855	evolution.started	Man the fore topmast staysail sheet.
+    + 2855	evolution.started	Man the jib sheet.
+    - 2872	evolution.started	Man the fore topmast staysail sheet.
+    - 2872	evolution.started	Man the jib sheet.
+    - 2893	sail.trimmed	Trimmed the sheets of the fore topmast staysail and the jib; 26° to 27° off the centreline.
+    - 2895	evolution.step	Settled the foresail halyards and clewed down; hauled out the reef tackles.
+    - 2902	helm.kept_away	Kept her away, the foresail lifting, the wind 55° on the larboard bow.
+    - 2906	ship.leeway	Leeway 4° to starboard.
+    - 2940	lookout.glass	The glass on the merchant brig on the starboard quarter: under way on the larboard tack, close-hauled, under plain sail.
+    - 2940	lookout.made_out	The schooner abeam to larboard, bearing N by E, standing to the south-westward (SW), under plain sail, shows British colours, the red ensign.
+    - 2940	lookout.glass	The glass on the schooner abeam to larboard: wearing.
+    + 2872	crew.piped_down	Piped down; the starboard watch has the deck.
+    + 2880	lookout.glass	The glass on the merchant brig on the starboard quarter: under way on the larboard tack, with the wind abeam, under plain sail.
+    + 2886	helm.kept_away	Kept her away, the foresail lifting, the wind 55° on the larboard bow.
+    + 2895	sail.trimmed	Trimmed the sheets of the fore topmast staysail and the jib; 29° to 30° off the centreline.
+    + 2895	ship.leeway	Leeway 4° to starboard.
+    + 2916	yard.braced	Braced eight yards to the wind; 43° to 52° from square.
+    + 2940	lookout.made_out	The schooner abeam to larboard, bearing NE, standing to the southward (S by E), under plain sail, shows British colours, the red ensign.
+    + 2940	lookout.glass	The glass on the schooner abeam to larboard: under way on the larboard tack, with the wind on the quarter.
+    - 2966	yard.braced	Braced eight yards to the wind; 43° to 52° from square.
+    + 2985	ship.leeway	Leeway 5° to starboard.
+    - 3019	ship.leeway	Leeway 5° to starboard.
+    - 3072	evolution.step	Laid out and passed the earings of the foresail.
+    - 3072	sail.reefed	Reefed the foresail; now set, 1 reef.
+    - 3072	crew.piped_down	Piped down; the starboard watch has the deck.
+    - 3235	ship.leeway	Leeway 6° to starboard.
+    - 3240	lookout.glass	The glass on the schooner abeam to larboard: under way on the larboard tack, close-hauled, making sail.
+    - 3240	signal.private_reply	The schooner makes a reply: a chequered blue and white flag at the fore topmast head, with the ensign at the mizen peak.
+    - 3240	signal.private_judged	The schooner answers the private signal wrong: a stranger under false colours, an enemy.
+    - 3300	order.accepted	By the captain, beating: making the signal close round the commodore (the squadron's book).
+    - 3300	signal.ordered	Bend on the signal: No. 8, the convoy to close round the commodore (No. 8, the convoy to close round the commodore, the British convoy book; a minute to run it up).
+    - 3301	evolution.started	Bend on the signal: No. 8, the convoy to close round the commodore.
+    - 3360	order.accepted	By the captain, beating: making the signal the ships astern to make more sail (the squadron's book).
+    - 3360	signal.ordered	'Make the signal' will follow the same work, which the hands are still at (No. 20, the ships astern to make more sail, the British convoy book; a minute to run it up).
+    - 3360	squadron.straggler	Friendship is a straggler: a mile out of her station in the Falmouth trade.
+    - 3371	signal.made	The signal is up: No. 8, the convoy to close round the commodore.
+    - 3371	evolution.started	Bend on the signal: No. 20, the ships astern to make more sail.
+    - 3392	ship.leeway	Leeway 7° to starboard.
+    - 3442	signal.made	The signal is up: No. 20, the ships astern to make more sail.
+    - 3540	signal.answered	The merchant brig hoists the answering pendant.
+    - 3540	signal.answered	The merchant brig hoists the answering pendant.
+    - 3540	signal.answered	The merchant brig hoists the answering pendant.
+    - 3540	signal.answered	The merchant brig hoists the answering pendant.
+    - 3540	signal.answered	The merchant brig hoists the answering pendant.
+    - 3540	signal.answered	The merchant brig hoists the answering pendant.
+    - 3540	lookout.glass	The glass on the schooner abeam to larboard: tacking.
+    - 3600	signal.answered	The merchant brig hoists the answering pendant.
+    - 3600	signal.answered	The merchant brig hoists the answering pendant.
+    - 3600	signal.answered	The merchant brig hoists the answering pendant.
+    - 3600	signal.answered	The merchant brig hoists the answering pendant.
+    - 3600	signal.answered	The merchant brig hoists the answering pendant.
+    - 3600	signal.answered	The merchant brig hoists the answering pendant.
+    + 3058	ship.leeway	Leeway 6° to starboard.
+    + 3180	signal.private_reply	The schooner makes a reply: a chequered blue and white flag at the fore topmast head, with the ensign at the mizen peak.
+    + 3180	signal.private_judged	The schooner answers the private signal wrong: a stranger under false colours, an enemy.
+    + 3240	order.accepted	By the captain, beating: making the signal close round the commodore (the squadron's book).
+    + 3240	signal.ordered	Bend on the signal: No. 8, the convoy to close round the commodore (No. 8, the convoy to close round the commodore, the British convoy book; a minute to run it up).
+    + 3240	captain.road	Captain Bowen, by the rule of the road: a merchant brig on the starboard quarter, both by the wind on the same tack; we stand on.
+    + 3241	evolution.started	Bend on the signal: No. 8, the convoy to close round the commodore.
+    + 3251	sail.within_hail	A merchant brig, deep laden is within hail, standing to the eastward (E by S), under plain sail; British colours, the red ensign.
+    + 3311	signal.made	The signal is up: No. 8, the convoy to close round the commodore.
+    + 3331	ship.leeway	Leeway 7° to starboard.
+    + 3480	signal.answered	The merchant brig hoists the answering pendant.
+    + 3480	signal.answered	The merchant brig hoists the answering pendant.
+    + 3480	signal.answered	The merchant brig hoists the answering pendant.
+    + 3480	signal.answered	The merchant brig hoists the answering pendant.
+    + 3480	signal.answered	The merchant brig hoists the answering pendant.
+    + 3480	signal.answered	The brig hoists the answering pendant.
+    - # head 116.7 way +1.87 kn leeway +0.26 kn tack larboard helm full_and_by rudder -20.0 x -801 y -2042
+    + # head 116.4 way +1.92 kn leeway +0.25 kn tack larboard helm full_and_by rudder -18.1 x 3347 y -4496
+    - # sail main.course in_the_gear reefs 0
+    + # sail main.course in_the_gear reefs 1
+    - # sheet fore.topmast_staysail.sheet.starboard belayed hauled 0.84 held None
+    + # sheet fore.topmast_staysail.sheet.starboard belayed hauled 0.79 held None
+    - # sheet jib.sheet.starboard belayed hauled 0.83 held None
+    + # sheet jib.sheet.starboard belayed hauled 0.76 held None
+    - #count missed_stays 0 taken_aback 0 seconds_aback 26 fired 0 lost 0
+    + #count missed_stays 0 taken_aback 0 seconds_aback 8 fired 0 lost 0
+DIFFERS: convoy.txt (251 lines against 224; the log differs)
+    - 172	evolution.started	Hands aloft to loose the main topsail.
+    + 172	evolution.short_handed	Only seven hands to the fore royal yard; the rest are setting the foresail, the fore topsail and the spanker and at other work.
+    + 172	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 172	evolution.waiting	Not hands enough on deck to brace the main topsail yard; the watch is setting the foresail, the fore topsail and the spanker and at other work.
+    + 172	evolution.waiting	Not hands enough on deck to brace the main topgallant yard; the watch is setting the foresail, the fore topsail and the spanker and at other work.
+    + 172	evolution.waiting	Not hands enough on deck to brace the main royal yard; the watch is setting the foresail, the fore topsail and the spanker and at other work.
+    + 172	helm.brace_for_course	Sail is made and she is steered SE by E (126°): the watch braces her yards for the course. Braced eight yards for the course steered, the wind to come, 73° on the larboard bow.
+    - 212	evolution.started	Hands aloft to loose the fore topgallant.
+    - 258	evolution.step	Laid aloft and loosed the main topsail.
+    - 259	ship.leeway	Leeway 8° to starboard.
+    + 212	evolution.short_handed	Only four hands to the main topgallant yard; the rest are setting the fore topsail and the spanker, bracing the fore yard, and at other work.
+    + 220	evolution.short_handed	Only nine hands to the main topsail; the rest are setting the fore topsail and the spanker, bracing the fore royal yard, and at other work.
+    + 220	evolution.started	Hands aloft to loose the main topsail.
+    + 244	evolution.short_handed	Only eight hands to the fore topgallant; the rest are setting the fore topsail, the main topsail and the spanker and at other work.
+    + 244	evolution.started	Hands aloft to loose the fore topgallant.
+    + 275	yard.braced	Braced eight yards to the wind; 57° from square.
+    + 275	evolution.short_handed	Only nine hands to the main topgallant; the rest are setting the fore topsail, the main topsail and the fore topgallant and at other work.
+    + 275	evolution.started	Hands aloft to loose the main topgallant.
+    - 300	helm.set	Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 68 miles. Allowing the ebb, a knot and a half to the SW, steer NE by N to make it good, a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. NE by N (39°) lies too near the wind to be laid; she has not way enough to stay, and is worn round and kept full and by on the starboard tack. Stations for wearing ship.
+    - 301	crew.all_hands	All hands! (to wear ship)
+    - 301	evolution.belayed	Belayed setting the fore topsail: stations for wearing ship.
+    - 301	evolution.belayed	Belayed setting the main topsail: stations for wearing ship.
+    - 301	evolution.belayed	Belayed setting the fore topgallant: stations for wearing ship.
+    - 301	evolution.belayed	Belayed setting the spanker: stations for wearing ship.
+    - 301	helm.order	Stand by to wear ship. Up helm; brace in the after yards.
+    - 301	evolution.started	Stations for wearing ship.
+    - 319	ship.leeway	Leeway 5° to starboard.
+    - 319	sail.within_hail	A merchant brig, deep laden is within hail, standing to the north-eastward (NE by N), under plain sail; British colours, the red ensign.
+    - 379	ship.leeway	Leeway 7° to larboard.
+    - 390	crew.all_hands_up	All hands on deck.
+    - 401	evolution.step	Wind aft. Squared the head yards; shifted over the sheets; hauled out and braced up.
+    - 420	lookout.glass	The glass on the merchant brig right ahead: under way, running before it, under plain sail.
+    - 439	ship.leeway	Leeway 10° to larboard.
+    - 499	ship.leeway	Leeway 12° to larboard.
+    - 540	captain.road	Captain Bowen, by the rule of the road: a merchant brig right astern, neither by the wind; we stand on.
+    - 559	ship.leeway	Leeway 9° to larboard.
+    - 560	sail.within_hail	A merchant brig, deep laden is within hail, standing to the north-westward (NW), under plain sail; British colours, the red ensign.
+    - 592	sail.within_hail	A merchant brig, deep laden is within hail, standing to the northward (N by W), under plain sail; British colours, the red ensign.
+    - 600	lookout.glass	The glass on the merchant brig right astern: under way on the starboard tack, with the wind on the quarter, under plain sail.
+    - 619	ship.leeway	Leeway 12° to larboard.
+    - 678	ship.wore	Wore ship; braced sharp up on the starboard tack, heading NNW (338°), full and by.
+    - 678	crew.piped_down	Piped down; the starboard watch has the deck.
+    - 688	ship.leeway	Leeway 11° to larboard.
+    - 705	evolution.step	Laid aloft and loosed the fore topgallant.
+    - 720	lookout.glass	The glass on the merchant brig abeam to larboard: under way on the starboard tack, with the wind on the quarter, under plain sail.
+    - 748	ship.leeway	Leeway 9° to larboard.
+    - 774	sail.set	Set the spanker.
+    - 780	lookout.glass	The glass on the merchant brig right astern: under way on the starboard tack, with the wind abeam, under plain sail.
+    - 793	sail.set	Set the fore topsail.
+    - 793	evolution.started	Hands aloft to loose the main topgallant.
+    - 808	ship.leeway	Leeway 7° to larboard.
+    - 809	helm.steady	Steady, full and by, the wind 55° on the starboard bow.
+    - 809	order.accepted	By standing order 'trim to the course': trimming sails.
+    - 809	sail.trimmed	Braced eight yards to the wind, 57° on the starboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    - 810	evolution.short_handed	Only five hands to the fore royal yard; the rest are setting the main topsail, the fore topgallant and the main topgallant and at other work.
+    - 810	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    - 810	evolution.waiting	Not hands enough on deck to brace the main topsail yard; the watch is setting the main topsail, the fore topgallant and the main topgallant and at other work.
+    - 810	evolution.waiting	Not hands enough on deck to brace the main topgallant yard; the watch is setting the main topsail, the fore topgallant and the main topgallant and at other work.
+    - 810	evolution.waiting	Not hands enough on deck to brace the main royal yard; the watch is setting the main topsail, the fore topgallant and the main topgallant and at other work.
+    - 810	evolution.waiting	Not hands enough on deck to trim the spanker; the watch is setting the main topsail, the fore topgallant and the main topgallant and at other work.
+    - 810	evolution.waiting	Not hands enough on deck to trim the fore topmast staysail; the watch is setting the main topsail, the fore topgallant and the main topgallant and at other work.
+    - 810	evolution.waiting	Not hands enough on deck to trim the jib; the watch is setting the main topsail, the fore topgallant and the main topgallant and at other work.
+    - 811	sail.set	Set the main topsail.
+    - 811	evolution.short_handed	Only four hands to the main topsail yard; the rest are setting the fore topgallant and the main topgallant, bracing the fore yard, and at other work.
+    - 859	evolution.short_handed	Only four hands to the spanker; the rest are setting the fore topgallant and the main topgallant, bracing the fore topsail yard, and at other work.
+    - 859	evolution.started	Man the spanker sheet.
+    - 865	evolution.started	Man the fore topmast staysail sheet.
+    - 865	evolution.started	Man the jib sheet.
+    - 868	ship.leeway	Leeway 5° to larboard.
+    - 869	order.accepted	By standing order 'keep her full': bearing away one point.
+    - 869	helm.order	Helm ordered: bear away a point; steer NW (317°).
+    - 902	evolution.step	Laid aloft and loosed the main topgallant.
+    - 911	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    - 928	ship.leeway	Leeway 3° to larboard.
+    - 933	helm.steady	Steady on NW (317°).
+    - 933	order.accepted	By standing order 'trim to the course': trimming sails.
+    - 933	sail.trimmed	Braced eight yards to the wind, 59° on the starboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    - 934	evolution.short_handed	Only five hands to the main yard; the rest are setting the fore topgallant and the main topgallant, trimming the spanker, and at other work.
+    - 934	evolution.waiting	Not hands enough on deck to brace the main topsail yard; the watch is setting the fore topgallant and the main topgallant, trimming the spanker, and at other work.
+    - 934	evolution.waiting	Not hands enough on deck to brace the main topgallant yard; the watch is setting the fore topgallant and the main topgallant, trimming the spanker, and at other work.
+    - 934	evolution.waiting	Not hands enough on deck to brace the main royal yard; the watch is setting the fore topgallant and the main topgallant, trimming the spanker, and at other work.
+    - 934	evolution.waiting	Bracing the yards: some of it waits its turn, behind the same work, which the hands are still at.
+    - 934	evolution.waiting	Not hands enough on deck to trim the fore topmast staysail; the watch is setting the fore topgallant and the main topgallant, trimming the spanker, and at other work.
+    - 934	evolution.waiting	Not hands enough on deck to trim the jib; the watch is setting the fore topgallant and the main topgallant, trimming the spanker, and at other work.
+    - 948	sail.trimmed	Trimmed the sheets of the jib, the fore topmast staysail and the spanker; 28° to 34° off the centreline.
+    - 948	evolution.short_handed	Only four hands to the main topsail yard; the rest are setting the fore topgallant and the main topgallant, bracing the fore yard, and at other work.
+    - 948	evolution.waiting	Not hands enough on deck to trim the spanker; the watch is setting the fore topgallant and the main topgallant, bracing the fore yard, and at other work.
+    - 979	evolution.started	Man the spanker sheet.
+    - 979	evolution.short_handed	Only two hands to the fore topmast staysail; the rest are setting the fore topgallant and the main topgallant, bracing the fore royal yard, and at other work.
+    - 979	evolution.started	Man the fore topmast staysail sheet.
+    - 997	evolution.started	Man the jib sheet.
+    + 300	helm.set	Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 68 miles. Allowing the ebb, a knot and a half to the SW, steer NE to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. NE (47°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+    + 309	sail.within_hail	A merchant brig, deep laden is within hail, standing to the north-eastward (NE), under plain sail; British colours, the red ensign.
+    + 316	ship.leeway	Leeway 6° to starboard.
+    + 327	evolution.step	Laid aloft and loosed the main topsail.
+    + 360	lookout.glass	The glass on the merchant brig abeam to starboard: under way on the larboard tack, close-hauled, under plain sail.
+    + 387	helm.steady	Steady, full and by, the wind 62° on the larboard bow.
+    + 387	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 387	sail.trimmed	Braced eight yards to the wind, 63° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the fore topmast staysail and the jib.
+    + 388	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 388	evolution.waiting	Not hands enough on deck to brace the fore royal yard; the watch is setting the fore topsail, the main topsail and the fore topgallant and at other work.
+    + 388	evolution.waiting	Not hands enough on deck to brace the main yard; the watch is setting the fore topsail, the main topsail and the fore topgallant and at other work.
+    + 388	evolution.waiting	Not hands enough on deck to brace the main topsail yard; the watch is setting the fore topsail, the main topsail and the fore topgallant and at other work.
+    + 388	evolution.waiting	Not hands enough on deck to brace the main topgallant yard; the watch is setting the fore topsail, the main topsail and the fore topgallant and at other work.
+    + 388	evolution.waiting	Not hands enough on deck to brace the main royal yard; the watch is setting the fore topsail, the main topsail and the fore topgallant and at other work.
+    + 388	evolution.waiting	Not hands enough on deck to trim the fore topmast staysail; the watch is setting the fore topsail, the main topsail and the fore topgallant and at other work.
+    + 388	evolution.waiting	Not hands enough on deck to trim the jib; the watch is setting the fore topsail, the main topsail and the fore topgallant and at other work.
+    + 405	evolution.step	Laid aloft and loosed the fore topgallant.
+    + 422	ship.leeway	Leeway 7° to starboard.
+    + 424	sail.set	Set the spanker.
+    + 424	evolution.short_handed	Only three hands to the fore topmast staysail; the rest are setting the fore topsail, the main topsail and the fore topgallant and at other work.
+    + 424	evolution.started	Man the fore topmast staysail sheet.
+    + 441	evolution.step	Laid aloft and loosed the main topgallant.
+    + 443	order.accepted	By standing order 'keep her full': bearing away one point.
+    + 443	helm.order	Helm ordered: bear away a point; steer SE by E (123°).
+    + 470	sail.set	Set the fore topsail.
+    + 470	evolution.short_handed	Only four hands to the main topgallant yard; the rest are setting the main topsail, the fore topgallant and the main topgallant and at other work.
+    + 472	evolution.short_handed	Only three hands to the jib; the rest are setting the main topsail, the fore topgallant and the main topgallant and at other work.
+    + 472	evolution.started	Man the jib sheet.
+    + 480	captain.road	Captain Bowen, by the rule of the road: a merchant brig on the starboard bow, she is by the wind on the starboard tack and stands on; we give way under her stern.
+    + 480	order.accepted	By the captain, on passage: bearing away two points (the rule of the road).
+    + 480	helm.order	Helm ordered: bear away two points; steer SE by S (145°).
+    + 481	sail.within_hail	A merchant brig, deep laden is within hail, standing to the north-westward (NW by N), under plain sail; British colours, the red ensign.
+    + 482	ship.leeway	Leeway 5° to starboard.
+    + 527	sail.trimmed	Trimmed the sheets of the fore topmast staysail and the jib; 29° to 44° off the centreline.
+    + 533	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    + 542	ship.leeway	Leeway 2° to starboard.
+    + 543	sail.set	Set the main topsail.
+    + 561	sail.within_hail	A merchant brig, deep laden is within hail, standing to the northward (NNE), under plain sail; British colours, the red ensign.
+    + 581	helm.steady	Steady on SE by S (145°).
+    + 581	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 581	sail.trimmed	Braced eight yards to the wind, 74° on the larboard bow; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    + 582	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 582	evolution.waiting	Not hands enough on deck to brace the main royal yard; the watch is setting the fore topgallant and the main topgallant, bracing the fore yard, and at other work.
+    + 582	evolution.waiting	Not hands enough on deck to trim the spanker; the watch is setting the fore topgallant and the main topgallant, bracing the fore yard, and at other work.
+    + 582	evolution.waiting	Not hands enough on deck to trim the fore topmast staysail; the watch is setting the fore topgallant and the main topgallant, bracing the fore yard, and at other work.
+    + 582	evolution.waiting	Not hands enough on deck to trim the jib; the watch is setting the fore topgallant and the main topgallant, bracing the fore yard, and at other work.
+    + 600	lookout.glass	The glass on the merchant brig right ahead: under way on the larboard tack, with the wind on the quarter, under plain sail.
+    + 630	evolution.started	Man the spanker sheet.
+    + 630	evolution.short_handed	Only two hands to the fore topmast staysail; the rest are setting the fore topgallant and the main topgallant, bracing the fore yard, and at other work.
+    + 630	evolution.started	Man the fore topmast staysail sheet.
+    + 636	evolution.started	Man the jib sheet.
+    + 647	yard.braced	Braced eight yards to the wind; 56° from square.
+    + 660	lookout.glass	The glass on the merchant brig abeam to starboard: under way on the larboard tack, with the wind on the quarter, under plain sail.
+    + 732	sail.set	Set the fore topgallant.
+    + 751	sail.trimmed	Trimmed the sheets of the jib, the fore topmast staysail and the spanker; 42° to 43° off the centreline.
+    + 779	sail.set	Set the main topgallant.
+    - 1020	helm.set	Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 69 miles. Allowing the ebb, a knot and a half to the SW, steer NE by E to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. NE by E (60°) lies too near the wind to be laid; she is put about and kept full and by on the larboard tack. 'Tack ship' will follow 'brace the main yard', which the hands are still at.
+    - 1021	evolution.waiting	'Tack ship' will follow 'brace the main yard', which the hands are still at.
+    - 1026	sail.set	Set the fore topgallant.
+    - 1036	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    - 1036	crew.all_hands	All hands! (to tack ship)
+    - 1036	evolution.belayed	Belayed setting the main topgallant: all hands about ship.
+    - 1036	evolution.short_handed	Only 75 hands to tack ship; the rest are trimming the spanker.
+    - 1036	helm.order	Ready about. Helm's a-lee; ease off the head sheets; haul aft the spanker sheet.
+    - 1036	evolution.started	All hands about ship.
+    - 1037	sail.trimmed	Trimmed the sheets of the jib, the fore topmast staysail and the spanker; 18° to 29° off the centreline.
+    - 1042	ship.leeway	Leeway 5° to larboard.
+    - 1080	lookout.glass	The glass on the merchant brig abeam to starboard: under way on the starboard tack, close-hauled, under plain sail.
+    - 1083	evolution.step	Rise tacks and sheets. Mainsail haul.
+    - 1102	ship.leeway	Leeway 8° to larboard.
+    - 1126	crew.all_hands_up	All hands on deck.
+    - 1137	evolution.step	Let go and haul. Draw jib; trim aft the head sheets.
+    - 1140	lookout.glass	The glass on the merchant brig on the starboard bow: under way, running before it, under plain sail.
+    - 1140	lookout.glass	The glass on the merchant brig on the starboard quarter: under way, running before it, under plain sail.
+    - 1140	lookout.glass	The glass on the merchant brig on the starboard bow: under way, running before it, under plain sail.
+    - 1162	ship.leeway	Leeway 44° to starboard.
+    - 1222	ship.leeway	Leeway 32° to starboard.
+    - 1282	ship.leeway	Leeway 33° to starboard.
+    - 1342	ship.leeway	Leeway 31° to starboard.
+    - 1380	lookout.glass	The glass on the merchant brig on the starboard bow: under way, running before it, under plain sail.
+    - 1402	ship.leeway	Leeway 30° to starboard.
+    - 1440	lookout.glass	The glass on the merchant brig on the starboard bow: under way on the larboard tack, with the wind on the quarter, under plain sail.
+    - 1440	lookout.glass	The glass on the merchant brig on the starboard quarter: under way on the larboard tack, with the wind on the quarter, under plain sail.
+    - 1440	lookout.glass	The glass on the merchant brig on the starboard bow: under way on the larboard tack, with the wind on the quarter, under plain sail.
+    - 1462	ship.leeway	Leeway 28° to starboard.
+    - 1492	ship.tacked	Tacked; braced up on the larboard tack, heading E (93°), full and by.
+    - 1492	crew.piped_down	Piped down; the starboard watch has the deck.
+    - 1496	helm.kept_away	Kept her away, the foresail lifting, the wind 45° on the larboard bow.
+    - 1522	ship.leeway	Leeway 25° to starboard.
+    - 1576	sail.set	Set the main topgallant.
+    - 1582	ship.leeway	Leeway 23° to starboard.
+    - 1642	ship.leeway	Leeway 19° to starboard.
+    - 1680	lookout.glass	The glass on the merchant brig on the starboard bow: under way on the larboard tack, with the wind on the quarter, under plain sail.
+    - 1702	ship.leeway	Leeway 15° to starboard.
+    - 1762	ship.leeway	Leeway 11° to starboard.
+    + 1020	helm.set	Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 68 miles. Allowing the ebb, a knot and a half to the SW, steer NE by E to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. NE by E (60°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+    + 1046	helm.steady	Steady, full and by, the wind 61° on the larboard bow.
+    + 1046	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 1046	sail.trimmed	Braced eight yards to the wind, 64° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    + 1047	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+    + 1047	evolution.waiting	Not hands enough on deck to trim the fore topmast staysail; the watch is bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    + 1047	evolution.waiting	Not hands enough on deck to trim the jib; the watch is bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    + 1074	evolution.started	Man the spanker sheet.
+    + 1074	evolution.short_handed	Only three hands to the fore topmast staysail; the rest are bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    + 1074	evolution.started	Man the fore topmast staysail sheet.
+    + 1075	evolution.started	Man the jib sheet.
+    + 1098	ship.leeway	Leeway 3° to starboard.
+    + 1111	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    + 1114	order.accepted	By standing order 'keep her full': bearing away one point.
+    + 1114	helm.order	Helm ordered: bear away a point; steer SE (140°).
+    + 1144	sail.trimmed	Trimmed the sheets of the jib, the fore topmast staysail and the spanker; 30° to 36° off the centreline.
+    + 1158	ship.leeway	Leeway 2° to starboard.
+    + 1177	helm.steady	Steady on SE (140°).
+    + 1177	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 1177	sail.trimmed	Braced eight yards to the wind, 62° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    + 1178	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+    + 1178	evolution.waiting	Not hands enough on deck to trim the fore topmast staysail; the watch is bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    + 1178	evolution.waiting	Not hands enough on deck to trim the jib; the watch is bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    + 1205	evolution.started	Man the spanker sheet.
+    + 1205	evolution.short_handed	Only three hands to the fore topmast staysail; the rest are bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    + 1205	evolution.started	Man the fore topmast staysail sheet.
+    + 1206	evolution.started	Man the jib sheet.
+    + 1242	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    + 1275	sail.trimmed	Trimmed the sheets of the jib, the fore topmast staysail and the spanker; 34° to 37° off the centreline.
+    - 1814	helm.steady	Steady, full and by, the wind 49° on the larboard bow.
+    - 1814	order.accepted	By standing order 'trim to the course': trimming sails.
+    - 1814	sail.trimmed	Braced eight yards to the wind, 49° on the larboard bow, the after yards two degrees sharper; the sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+    - 1822	ship.leeway	Leeway 8° to starboard.
+    - 1878	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    - 1882	ship.leeway	Leeway 5° to starboard.
+    - 1944	ship.leeway	Leeway 4° to starboard.
+    - 2820	helm.set	Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 69 miles. Allowing the ebb, a knot and a quarter to the SW, steer NE by E to make it good, half a point of leeway allowed; the allowance holds till the tide turns, about one o'clock in the afternoon. NE by E (53°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+    - 2840	helm.steady	Steady, full and by, the wind 50° on the larboard bow.
+    - 2840	order.accepted	By standing order 'trim to the course': trimming sails.
+    - 2840	sail.trimmed	Braced eight yards to the wind, 52° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    - 2841	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes the sails in turn.
+    - 2841	evolution.waiting	Not hands enough on deck to trim the fore topmast staysail; the watch is bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    - 2841	evolution.waiting	Not hands enough on deck to trim the jib; the watch is bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    - 2867	evolution.started	Man the spanker sheet.
+    - 2867	evolution.short_handed	Only three hands to the fore topmast staysail; the rest are bracing the fore yard, the fore topsail yard and the fore topgallant yard and at other work.
+    - 2867	evolution.started	Man the fore topmast staysail sheet.
+    - 2868	evolution.started	Man the jib sheet.
+    - 2904	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    - 2936	sail.trimmed	Trimmed the sheets of the jib, the fore topmast staysail and the spanker; 24° to 27° off the centreline.
+    + 2820	helm.set	Shaped a course for 50° 12' N, 3° 35' W: ENE by account, 68 miles. Allowing the ebb, a knot and a quarter to the SW, steer NE by E to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. NE by E (59°) lies too near the wind to be laid; she is kept full and by on the larboard tack. Helm ordered: keep her full and by.
+    + 2825	ship.leeway	Leeway 3° to starboard.
+    + 2844	standing.conflict	Standing orders 'the leg' and 'keep her full' (both the captain's) give contrary orders on the helm; the later stands.
+    + 2844	order.accepted	By standing order 'keep her full': bearing away one point.
+    + 2844	helm.order	Helm ordered: bear away a point; steer SE (140°).
+    + 2885	ship.leeway	Leeway 2° to starboard.
+    + 2906	helm.steady	Steady on SE (140°).
+    + 2906	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 2906	sail.trimmed	Braced eight yards to the wind, 62° on the larboard bow, the after yards two degrees sharper; the sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+    + 2971	yard.braced	Braced eight yards to the wind; 54° to 62° from square.
+    - # head 115.4 way +4.15 kn leeway +0.23 kn tack larboard helm full_and_by rudder +2.9 x 1073 y -2639
+    + # head 140.2 way +6.01 kn leeway +0.20 kn tack larboard helm heading rudder +1.0 x 4116 y -8839
+    - # sheet main.spanker.sheet belayed hauled 0.87 held None
+    - # sheet fore.topmast_staysail.sheet.starboard belayed hauled 0.89 held None
+    + # sheet main.spanker.sheet belayed hauled 0.70 held None
+    + # sheet fore.topmast_staysail.sheet.starboard belayed hauled 0.66 held None
+    - # sheet jib.sheet.starboard belayed hauled 0.88 held None
+    + # sheet jib.sheet.starboard belayed hauled 0.65 held None
+DIFFERS: dispatches-falmouth.txt (263 lines against 263; the log differs)
+    - 693	sail.trimmed	Braced three yards to the wind, 44° on the starboard bow; trimming the sheets of the mainsail.
+    + 693	sail.trimmed	Three yards to be braced to the wind, 44° on the starboard bow; the braces wait for hands: the watch is setting the foresail and the jib; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the mainsail.
+    - 1240	sail.trimmed	Braced three yards to the wind, 48° on the larboard bow; trimming the sheets of the foresail and the jib; the sheet of the mainsail stands as trimmed.
+    + 1240	sail.trimmed	Braced three yards to the wind, 48° on the larboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the foresail and the jib; the sheet of the mainsail stands as trimmed.
+    - 1442	sail.trimmed	Braced three yards to the wind, 44° on the starboard bow; trimming the sheets of the mainsail, the foresail and the jib.
+    + 1442	sail.trimmed	Braced three yards to the wind, 44° on the starboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the mainsail, the foresail and the jib.
+    - 2368	sail.trimmed	Braced three yards to the wind, 47° on the larboard bow; trimming the sheets of the mainsail, the foresail and the jib.
+    + 2368	sail.trimmed	Braced three yards to the wind, 47° on the larboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the mainsail, the foresail and the jib.
+    - 2562	sail.trimmed	Braced three yards to the wind, 44° on the starboard bow; trimming the sheets of the mainsail, the foresail and the jib.
+    + 2562	sail.trimmed	Braced three yards to the wind, 44° on the starboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the mainsail, the foresail and the jib.
+    - 3453	sail.trimmed	Braced three yards to the wind, 48° on the larboard bow; trimming the sheets of the mainsail, the foresail and the jib.
+    + 3453	sail.trimmed	Braced three yards to the wind, 48° on the larboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the mainsail, the foresail and the jib.
+DIFFERS: encounter.txt (232 lines against 232; the log differs)
+    - 618	sail.trimmed	Braced twelve yards to the wind, 54° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the fore topmast staysail and the jib.
+    + 618	sail.trimmed	Twelve yards to be braced to the wind, 54° on the larboard bow, the after yards two degrees sharper; the braces wait their turn, behind work the hands are still at; trimming the sheets of the fore topmast staysail and the jib.
+    - 1432	sail.trimmed	Braced twelve yards to the wind, 50° on the starboard bow, the after yards two degrees sharper; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    + 1432	sail.trimmed	Braced twelve yards to the wind, 50° on the starboard bow, the after yards two degrees sharper; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+DIFFERS: exercising-the-great-guns.txt (175 lines against 192; the log differs)
+    + 205	evolution.short_handed	Only four hands to the main topgallant yard; the rest are setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 205	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 205	evolution.waiting	Not hands enough on deck to brace the mizzen topsail yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 205	evolution.waiting	Not hands enough on deck to brace the mizzen topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 205	evolution.waiting	Not hands enough on deck to brace the mizzen royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 205	evolution.waiting	Not hands enough on deck to brace the crossjack yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 205	helm.brace_for_course	Sail is made and she is steered S (180°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 84° on the starboard bow.
+    + 205	evolution.short_handed	Only four hands to the mizzen topsail yard; the rest are setting the fore topsail, the main topsail and the mizzen topsail and at other work.
+    - 299	evolution.step	Laid aloft and loosed the mizzen topgallant.
+    + 300	evolution.step	Laid aloft and loosed the mizzen topgallant.
+    - 300	helm.set	Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 10 miles. Allowing the ebb, three quarters of a knot to the W, steer W by N to make it good; the allowance holds till the tide turns, about half past two in the afternoon. W by N (287°) lies too near the wind to be laid; she is put about and kept full and by on the larboard tack. All hands about ship.
+    - 301	crew.all_hands	All hands! (to tack ship)
+    - 301	evolution.belayed	Belayed setting the fore topsail: all hands about ship.
+    - 301	evolution.belayed	Belayed setting the fore topgallant: all hands about ship.
+    - 301	evolution.belayed	Belayed setting the main topgallant: all hands about ship.
+    - 301	evolution.belayed	Belayed setting the mizzen topgallant: all hands about ship.
+    - 301	evolution.belayed	Belayed setting the spanker: all hands about ship.
+    - 301	helm.order	Ready about. Helm's a-lee; ease off the head sheets.
+    - 301	evolution.started	All hands about ship.
+    - 309	ship.leeway	Leeway 5° to larboard.
+    - 369	ship.leeway	Leeway 16° to larboard.
+    - 379	order.accepted	By standing order 'keep her full': bearing away one point.
+    - 379	helm.order	Helm ordered: bear away a point; steer NW by W (300°).
+    - 385	ship.missed_stays	Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets.
+    - 390	crew.all_hands_up	All hands on deck.
+    - 436	ship.fell_off	Squared the yards; she fell off on the starboard tack, to try again or to wear.
+    - 436	crew.piped_down	Piped down; the starboard watch has the deck.
+    - 442	sail.set	Set the fore topsail.
+    - 445	ship.aback	Her sails aback; she had no way on to lose.
+    - 448	sail.set	Set the spanker.
+    - 489	ship.leeway	Leeway 43° to larboard.
+    - 526	sail.set	Set the fore topgallant.
+    - 549	ship.leeway	Leeway 8° to larboard.
+    - 567	sail.set	Set the main topgallant.
+    - 589	sail.set	Set the mizzen topgallant.
+    - 630	ship.leeway	Leeway 7° to larboard.
+    - 724	ship.lifting	Her sails lifting, the wind 90° on the starboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+    - 733	helm.steady	Steady on S (176°).
+    - 733	order.accepted	By standing order 'trim to the course': trimming sails.
+    - 733	sail.trimmed	Braced twelve yards to the wind, 90° on the starboard beam; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    - 734	evolution.started	Man the spanker sheet.
+    - 734	evolution.started	Man the fore topmast staysail sheet.
+    - 734	evolution.started	Man the jib sheet.
+    - 784	yard.braced	Braced twelve yards to the wind; 40° from square.
+    - 789	ship.leeway	Leeway 6° to larboard.
+    - 806	sail.trimmed	Trimmed the sheets of the fore topmast staysail, the jib and the spanker; 46° to 59° off the centreline.
+    - 849	ship.leeway	Leeway 1° to larboard.
+    + 300	helm.set	Shaped a course for 49° 54' N, 5° 27' W: W by N by account, 10 miles. Allowing the ebb, three quarters of a knot to the W, steer W by N to make it good; the allowance holds till the tide turns, about half past two in the afternoon. W by N (285°) lies too near the wind to be laid, and her sail is still making; she is kept full and by on the starboard tack until it is set and she has the way, then put about for the larboard tack, or worn if she has not the way to stay, and kept full and by. Helm ordered: keep her full and by.
+    + 307	sail.set	Set the fore topsail.
+    + 325	yard.braced	Braced twelve yards to the wind; 46° from square.
+    + 327	sail.set	Set the spanker.
+    + 340	helm.steady	Steady, full and by, the wind 69° on the starboard bow.
+    + 340	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 340	sail.trimmed	Braced twelve yards to the wind, 70° on the starboard bow; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    + 341	evolution.started	Man the spanker sheet.
+    + 341	evolution.started	Man the fore topmast staysail sheet.
+    + 341	evolution.started	Man the jib sheet.
+    + 370	ship.leeway	Leeway 4° to larboard.
+    + 401	yard.braced	Braced twelve yards to the wind; 60° from square.
+    + 428	sail.set	Set the fore topgallant.
+    + 452	ship.leeway	Leeway 3° to larboard.
+    + 495	sail.trimmed	Trimmed the sheets of the fore topmast staysail, the jib and the spanker; 29° to 32° off the centreline.
+    + 529	sail.set	Set the main topgallant.
+    + 914	sail.set	Set the mizzen topgallant.
+    + 914	crew.all_hands	All hands! (to tack ship)
+    + 914	helm.order	Ready about. Helm's a-lee; ease off the head sheets; haul aft the spanker sheet.
+    + 914	evolution.started	All hands about ship.
+    + 914	helm.course_given	She has way on her now: W by N (285°) lies too near the wind to be laid; she is put about and kept full and by on the larboard tack. All hands about ship.
+    + 921	order.accepted	By standing order 'keep her full': bearing away one point.
+    + 921	helm.order	Helm ordered: bear away a point; steer NW (319°).
+    + 923	ship.leeway	Leeway 5° to larboard.
+    + 983	ship.leeway	Leeway 12° to larboard.
+    + 984	evolution.step	Rise tacks and sheets. Mainsail haul.
+    + 1004	crew.all_hands_up	All hands on deck.
+    + 1035	evolution.step	Let go and haul. Draw jib; trim aft the head sheets.
+    + 1044	ship.leeway	Leeway 11° to larboard.
+    + 1104	ship.leeway	Leeway 28° to starboard.
+    + 1164	ship.leeway	Leeway 16° to starboard.
+    + 1198	ship.tacked	Tacked; braced up on the larboard tack, heading N by W (347°), full and by.
+    + 1198	crew.piped_down	Piped down; the starboard watch has the deck.
+    + 1224	ship.leeway	Leeway 10° to starboard.
+    + 1234	helm.steady	Steady, full and by, the wind 49° on the larboard bow.
+    + 1234	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 1234	sail.trimmed	Braced twelve yards to the wind, 49° on the larboard bow, the after yards two degrees sharper; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    + 1235	evolution.started	Man the spanker sheet.
+    + 1235	evolution.started	Man the fore topmast staysail sheet.
+    + 1235	evolution.started	Man the jib sheet.
+    + 1284	ship.leeway	Leeway 7° to starboard.
+    + 1286	yard.braced	Braced twelve yards to the wind; 56° to 64° from square.
+    + 1308	sail.trimmed	Trimmed the sheets of the fore topmast staysail, the jib and the spanker; 20° to 24° off the centreline.
+    + 1381	ship.leeway	Leeway 6° to starboard.
+    + 1576	ship.leeway	Leeway 5° to starboard.
+    - 1800	sail.trimmed	Trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    - 1801	evolution.started	Man the spanker sheet.
+    + 1800	sail.trimmed	Trimming the sheets of the fore topmast staysail and the jib; the sheet of the spanker stands as trimmed.
+    - 1877	sail.trimmed	Trimmed the sheets of the fore topmast staysail, the jib and the spanker; 45° to 47° off the centreline.
+    + 1845	sail.trimmed	Trimmed the sheets of the fore topmast staysail and the jib; 22° off the centreline.
+    - 2100	bearing.taken	The Lizard bore N, three leagues by estimation: the account moved nine cables to the SSE.
+    + 2100	bearing.taken	The Lizard bore N, three leagues by estimation: the account moved nine cables to the S by E.
+    - 2100	reckoning.fix	Fixed by cross bearings: Rill Point N, Manacle Point NNE, St Michael's Mount NNW; the lines met within a mile and a half. The account moved a cable to the W by N: 49° 49' N, 5° 14' W by the fix, good to eight cables along the shore and nine cables off it.
+    + 2100	reckoning.fix	Fixed by cross bearings: Rill Point N by W, Manacle Point NE by N, St Michael's Mount NW by N; the lines met within a mile. The account moved seven cables to the N: 49° 52' N, 5° 14' W by the fix, good to six cables along the shore and seven cables off it.
+    + 2400	lookout.sighting	Mylor Point bearing NNE, distant eight leagues.
+    + 3360	lookout.sighting	The Longships light bearing NW by W, distant eight leagues.
+    - # head 176.5 way +5.15 kn leeway -0.13 kn tack starboard helm heading rudder -1.5 x -423 y -8090
+    + # head 346.1 way +3.72 kn leeway +0.28 kn tack larboard helm full_and_by rudder +1.5 x -2284 y 2256
+    - # yard fore.yard +40.2
+    - # yard fore.topsail.yard +40.2
+    - # yard fore.topgallant.yard +40.2
+    - # yard fore.royal.yard +40.2
+    - # yard main.yard +40.2
+    - # yard main.topsail.yard +40.2
+    - # yard main.topgallant.yard +40.2
+    - # yard main.royal.yard +40.2
+    - # yard mizzen.topsail.yard +40.2
+    - # yard mizzen.topgallant.yard +40.2
+    - # yard mizzen.royal.yard +40.2
+    - # yard mizzen.crossjack.yard +40.2
+    + # yard fore.yard -62.0
+    + # yard fore.topsail.yard -60.0
+    + # yard fore.topgallant.yard -58.0
+    + # yard fore.royal.yard -56.0
+    + # yard main.yard -64.0
+    + # yard main.topsail.yard -63.0
+    + # yard main.topgallant.yard -61.0
+    + # yard main.royal.yard -59.0
+    + # yard mizzen.topsail.yard -62.0
+    + # yard mizzen.topgallant.yard -61.0
+    + # yard mizzen.royal.yard -59.0
+    + # yard mizzen.crossjack.yard -60.0
+    - # sheet mizzen.spanker.sheet belayed hauled 0.57 held None
+    - # sheet fore.topmast_staysail.sheet.starboard free hauled 0.00 held None
+    - # sheet fore.topmast_staysail.sheet.larboard belayed hauled 0.39 held None
+    - # sheet jib.sheet.starboard free hauled 0.00 held None
+    - # sheet jib.sheet.larboard belayed hauled 0.38 held None
+    - #count missed_stays 1 taken_aback 0 seconds_aback 12 fired 0 lost 0
+    + # sheet mizzen.spanker.sheet belayed hauled 0.93 held None
+    + # sheet fore.topmast_staysail.sheet.starboard belayed hauled 0.92 held None
+    + # sheet fore.topmast_staysail.sheet.larboard free hauled 0.00 held None
+    + # sheet jib.sheet.starboard belayed hauled 0.91 held None
+    + # sheet jib.sheet.larboard free hauled 0.00 held None
+    + #count missed_stays 0 taken_aback 0 seconds_aback 0 fired 0 lost 0
+DIFFERS: falmouth-to-corunna.txt (133 lines against 135; the log differs)
+    - 44	sail.trimmed	Braced two yards to the wind, 74° on the starboard bow.
+    + 44	sail.trimmed	Two yards to be braced to the wind, 74° on the starboard bow; the braces wait for hands: the watch is setting the foresail and the mainsail.
+    - 205	evolution.short_handed	Only ten hands to the fore topsail; the rest are setting the mainsail.
+    - 205	evolution.started	Hands aloft to loose the fore topsail.
+    + 205	evolution.started	Clear away the fore staysail; man the halyards.
+    + 205	evolution.short_handed	Only four hands to the jib; the rest are setting the mainsail and the fore staysail.
+    + 205	evolution.started	Clear away the jib; man the halyards.
+    - 340	evolution.step	Laid aloft and loosed the fore topsail.
+    - 348	sail.set	Set the mainsail.
+    - 348	evolution.short_handed	Only six hands to the fore topgallant; the rest are setting the fore topsail.
+    - 348	evolution.started	Hands aloft to loose the fore topgallant.
+    - 348	evolution.short_handed	Only four hands to the fore staysail; the rest are setting the fore topsail and the fore topgallant.
+    - 348	evolution.started	Clear away the fore staysail; man the halyards.
+    - 360	lookout.sighting	Sail ho! A cutter standing out from the land abeam to starboard, bearing NW by N, distant three miles.
+    - 590	sail.set	Set the fore topsail.
+    - 590	evolution.started	Clear away the jib; man the halyards.
+    - 590	evolution.short_handed	Only four hands to the fore topsail yard; the rest are setting the fore topgallant, the fore staysail and the jib.
+    - 641	evolution.short_handed	Only four hands to the fore topgallant yard; the rest are setting the fore topgallant, the fore staysail and the jib.
+    + 319	sail.set	Set the fore staysail.
+    + 319	evolution.short_handed	Only six hands to the fore topsail; the rest are setting the mainsail and the jib.
+    + 319	evolution.started	Hands aloft to loose the fore topsail.
+    + 334	sail.set	Set the jib.
+    + 334	evolution.short_handed	Only four hands to the fore topsail yard; the rest are setting the mainsail and the fore topsail.
+    + 349	sail.set	Set the mainsail.
+    + 349	evolution.short_handed	Only six hands to the fore topgallant; the rest are setting the fore topsail and bracing the fore topsail yard.
+    + 349	evolution.started	Hands aloft to loose the fore topgallant.
+    + 349	evolution.short_handed	Only four hands to the fore topgallant yard; the rest are setting the fore topsail and the fore topgallant and bracing the fore topsail yard.
+    + 355	ship.leeway	Leeway 53° to larboard.
+    + 360	lookout.sighting	Sail ho! A cutter standing out from the land on the starboard quarter, bearing NW by N, distant three miles.
+    + 415	ship.leeway	Leeway 4° to larboard.
+    + 475	ship.leeway	Leeway 3° to larboard.
+    + 491	yard.braced	Braced two yards to the wind; 56° from square.
+    + 601	evolution.step	Laid aloft and loosed the fore topsail.
+    - 660	lookout.made_out	The cutter abeam to starboard, bearing NW by N, standing to the south-eastward (SE), under plain sail, shows British colours, the red ensign.
+    - 660	lookout.glass	The glass on the cutter abeam to starboard: under way on the starboard tack, with the wind on the quarter, under plain sail.
+    - 663	evolution.step	Laid aloft and loosed the fore topgallant.
+    - 692	yard.braced	Braced two yards to the wind; 56° from square.
+    - 694	sail.set	Set the fore staysail.
+    - 706	sail.set	Set the jib.
+    - 715	ship.leeway	Leeway 56° to larboard.
+    - 775	ship.leeway	Leeway 4° to larboard.
+    - 835	ship.leeway	Leeway 2° to larboard.
+    - 1200	reckoning.tide	By the master's reckoning she is in the waters off the Manacles: allowing the ebb, a knot to the SSW.
+    - 1260	lookout.sighting	The Manacles bearing SW by S, distant three miles: a danger.
+    - 1286	sail.set	Set the fore topgallant.
+    + 704	evolution.step	Laid aloft and loosed the fore topgallant.
+    + 840	lookout.made_out	The cutter on the starboard quarter, bearing NW by N, standing to the southward (S by E), under plain sail, shows British colours, the red ensign.
+    + 840	lookout.glass	The glass on the cutter on the starboard quarter: under way on the starboard tack, with the wind abeam, under plain sail.
+    + 960	reckoning.tide	By the master's reckoning she is in the waters off the Manacles: allowing the flood, a knot to the NNE.
+    + 1020	lookout.sighting	The Manacles bearing SW by S, distant three miles: a danger.
+    + 1080	reckoning.tide	By the master's tide the ebb makes: allowing a knot to the SSW.
+    + 1102	sail.set	Set the fore topsail.
+    + 1321	sail.set	Set the fore topgallant.
+    + 1560	lookout.made_out	The cutter on the starboard quarter, bearing NW by N, is the Falmouth pilot's cutter, standing to the southward (S by E), under plain sail; British colours, the red ensign.
+    - 1800	bearing.taken	Manacle Point bore WSW, three miles by estimation: the account moved seven cables to the E.
+    + 1800	bearing.taken	Manacle Point bore W by S, three miles by estimation: the account moved seven cables to the ESE.
+    - 1800	reckoning.fix	Fixed by cross bearings: the Manacles SW by W, Nare Point WNW, Lowland Point SW by W; the lines met within three cables. The account moved five cables to the W by S: 50° 04' N, 5° 00' W by the fix, good to two cables.
+    + 1800	reckoning.fix	Fixed by cross bearings: the Manacles SW by W, Nare Point WNW, Manacle Point WSW; the lines met within a cable. The account moved four cables to the W: 50° 04' N, 5° 00' W by the fix, good to two cables.
+    - 1890	sail.trimmed	Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 26° to 29° off the centreline.
+    + 1888	sail.trimmed	Trimmed the sheets of the fore staysail, the jib, the foresail and the mainsail; 27° to 28° off the centreline.
+    - 3540	reckoning.tide	By the master's tide the ebb makes: allowing a knot and a half to the SW.
+    + 3480	reckoning.tide	By the master's tide the ebb makes: allowing a knot and a half to the SW.
+    - 3600	helm.set	Shaped a course for 5 miles north-west of Ushant: S by account, 90 miles. Allowing the ebb, a quarter of a knot to the SW, steer S to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon; then the harbour of Corunna (Corunna's road) (leaving Ushant to larboard, 5 miles to the northward of it). Helm ordered: steer S (184°).
+    + 3600	helm.set	Shaped a course for 5 miles north-west of Ushant: S by account, 90 miles. Allowing the ebb, a quarter of a knot to the SW, steer S to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon; then the harbour of Corunna (Corunna's road) (leaving Ushant to larboard, 5 miles to the northward of it). Helm ordered: steer S (183°).
+    - 3600	sail.trimmed	Trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+    + 3600	sail.trimmed	Trimming the sheets of the fore staysail and the jib; the sheets of the foresail and the mainsail stand as trimmed.
+    - 3600	bearing.taken	Lowland Point bore NW by W, two miles by estimation: the account moved two cables to the NW by W.
+    + 3600	bearing.taken	Lowland Point bore NW by W, two miles by estimation: the account moved four cables to the N.
+    - 3600	reckoning.fix	Fixed by cross bearings: Lowland Point NW by W, Black Head W, Nare Point NW by N; the lines met in a point. The account moved three cables to the SE by E: 50° 01' N, 5° 00' W by the fix, good to two cables.
+    - # head 184.0 way +7.21 kn leeway -0.28 kn tack starboard helm heading rudder -4.2 x 130 y -9934
+    + 3600	reckoning.fix	Fixed by cross bearings: Lowland Point NW by W, Black Head W, Nare Point NW by N; the lines met within a cable. The account moved six cables to the SE by E: 50° 00' N, 5° 00' W by the fix, good to two cables.
+    + # head 183.9 way +7.21 kn leeway -0.28 kn tack starboard helm heading rudder -4.5 x 32 y -9974
+    - # sheet fore.sail.sheet.larboard belayed hauled 0.88 held None
+    - # sheet main.sail.sheet belayed hauled 0.83 held None
+    + # sheet fore.sail.sheet.larboard belayed hauled 0.90 held None
+    + # sheet main.sail.sheet belayed hauled 0.85 held None
+    - # sheet fore.staysail.sheet.larboard belayed hauled 0.83 held None
+    + # sheet fore.staysail.sheet.larboard belayed hauled 0.79 held None
+    - # sheet jib.sheet.larboard belayed hauled 0.83 held None
+    - #count missed_stays 0 taken_aback 0 seconds_aback 70 fired 0 lost 0
+    + # sheet jib.sheet.larboard belayed hauled 0.82 held None
+    + #count missed_stays 0 taken_aback 0 seconds_aback 60 fired 0 lost 0
+DIFFERS: first-action.txt (297 lines against 297; the log differs)
+    - 514	sail.trimmed	Braced three yards to the wind, 72° on the larboard bow; trimming the sheets of the mainsail, the foresail and the jib.
+    + 514	sail.trimmed	Three yards to be braced to the wind, 72° on the larboard bow; the braces wait for hands: the watch is setting the topsail and making the signal; trimming the sheets of the mainsail, the foresail and the jib.
+DIFFERS: gate-4c-day.txt (134 lines against 155; the log differs)
+    + 340	evolution.short_handed	Only four hands to the main royal yard; the rest are setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 340	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 340	evolution.waiting	Not hands enough on deck to brace the mizzen topgallant yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 340	evolution.waiting	Not hands enough on deck to brace the mizzen royal yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 340	evolution.waiting	Not hands enough on deck to brace the crossjack yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 340	helm.brace_for_course	Sail is made and she is steered SE (135°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 115° on the starboard quarter, abaft the beam.
+    + 402	yard.braced	Braced twelve yards to the wind; 15° from square.
+    - 471	sail.set	Set the fore topgallant.
+    + 472	sail.set	Set the fore topgallant.
+    - 583	ship.leeway	Leeway nil.
+    - 985	sail.set	Set the mizzen topgallant.
+    + 581	ship.leeway	Leeway nil.
+    + 986	sail.set	Set the mizzen topgallant.
+    - 1800	sail.trimmed	The sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+    + 1800	sail.trimmed	Trimming the sheets of the spanker; the sheets of the fore topmast staysail and the jib stand as trimmed.
+    + 1801	evolution.started	Man the spanker sheet.
+    + 1885	sail.trimmed	Trimmed the spanker sheet; 80° off the centreline.
+    - 3600	sail.trimmed	The sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+    - # head 135.0 way +7.14 kn leeway -0.05 kn tack starboard helm heading rudder +0.6 x 8339 y -8172
+    + 3600	sail.trimmed	Trimming the sheets of the spanker; the sheets of the fore topmast staysail and the jib stand as trimmed.
+    + # head 135.0 way +8.58 kn leeway -0.04 kn tack starboard helm heading rudder -0.1 x 9864 y -9722
+    + # yard fore.yard +14.9
+    + # yard fore.topsail.yard +14.9
+    + # yard fore.topgallant.yard +14.9
+    + # yard fore.royal.yard +14.9
+    + # yard main.yard +14.9
+    + # yard main.topsail.yard +14.9
+    + # yard main.topgallant.yard +14.9
+    + # yard main.royal.yard +14.9
+    + # yard mizzen.topsail.yard +14.9
+    + # yard mizzen.topgallant.yard +14.9
+    + # yard mizzen.royal.yard +14.9
+    + # yard mizzen.crossjack.yard +14.9
+    - # sheet mizzen.spanker.sheet belayed hauled 0.00 held None
+    + # sheet mizzen.spanker.sheet belayed hauled 0.07 held None
+DIFFERS: gate-5a-day.txt (136 lines against 158; the log differs)
+    + 354	evolution.short_handed	Only four hands to the main royal yard; the rest are setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 354	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 354	evolution.waiting	Not hands enough on deck to brace the mizzen topgallant yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 354	evolution.waiting	Not hands enough on deck to brace the mizzen royal yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 354	evolution.waiting	Not hands enough on deck to brace the crossjack yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 354	helm.brace_for_course	Sail is made and she is steered SE (135°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 116° on the starboard quarter, abaft the beam.
+    + 420	yard.braced	Braced twelve yards to the wind; 14° from square.
+    - 611	sail.set	Set the main topgallant.
+    - 1047	sail.set	Set the mizzen topgallant.
+    + 612	sail.set	Set the main topgallant.
+    + 1050	sail.set	Set the mizzen topgallant.
+    - 1800	sail.trimmed	The sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+    + 1800	sail.trimmed	Trimming the sheets of the spanker; the sheets of the fore topmast staysail and the jib stand as trimmed.
+    + 1801	evolution.started	Man the spanker sheet.
+    + 1889	sail.trimmed	Trimmed the spanker sheet; 82° off the centreline.
+    + 3171	strain.warning	The mizzen royal mast and yard working under the press of sail.
+    - # head 135.0 way +7.69 kn leeway -0.04 kn tack starboard helm heading rudder +0.8 x 9009 y -8852
+    + # head 135.0 way +8.92 kn leeway -0.04 kn tack starboard helm heading rudder +0.1 x 10358 y -10215
+    + # yard fore.yard +14.3
+    + # yard fore.topsail.yard +14.3
+    + # yard fore.topgallant.yard +14.3
+    + # yard fore.royal.yard +14.3
+    + # yard main.yard +14.3
+    + # yard main.topsail.yard +14.3
+    + # yard main.topgallant.yard +14.3
+    + # yard main.royal.yard +14.3
+    + # yard mizzen.topsail.yard +14.3
+    + # yard mizzen.topgallant.yard +14.3
+    + # yard mizzen.royal.yard +14.3
+    + # yard mizzen.crossjack.yard +14.3
+    - # sheet mizzen.spanker.sheet belayed hauled 0.00 held None
+    + # sheet mizzen.spanker.sheet belayed hauled 0.04 held None
+DIFFERS: gate-5b-passage-thick.txt (123 lines against 142; the log differs)
+    + 329	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 329	evolution.waiting	Not hands enough on deck to brace the mizzen royal yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 329	evolution.waiting	Not hands enough on deck to brace the crossjack yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 329	helm.brace_for_course	Sail is made and she is steered N (0°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 114° on the larboard quarter, abaft the beam.
+    + 385	yard.braced	Braced twelve yards to the wind; 16° from square.
+    + 390	ship.leeway	Leeway 1° to starboard.
+    - 411	ship.leeway	Leeway 1° to starboard.
+    - 1800	sail.trimmed	The sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+    - 1800	standing.held	Standing order 'lead going' every glass: not carried out; the distance run since noon is no noon yet; the run since the departure is 2 miles by account, not exceeds 30 miles.
+    + 1800	sail.trimmed	Trimming the sheets of the spanker; the sheets of the fore topmast staysail and the jib stand as trimmed.
+    + 1800	standing.held	Standing order 'lead going' every glass: not carried out; the distance run since noon is no noon yet; the run since the departure is 3 miles by account, not exceeds 30 miles.
+    + 1801	evolution.started	Man the spanker sheet.
+    + 1882	sail.trimmed	Trimmed the spanker sheet; 79° off the centreline.
+    - # head 359.9 way +6.30 kn leeway +0.04 kn tack larboard helm heading rudder -0.6 x 1386 y 10553
+    + # head 359.9 way +7.36 kn leeway +0.03 kn tack larboard helm heading rudder +0.0 x 1399 y 12162
+    + # yard fore.yard -15.7
+    + # yard fore.topsail.yard -15.7
+    + # yard fore.topgallant.yard -15.7
+    + # yard fore.royal.yard -15.7
+    + # yard main.yard -15.7
+    + # yard main.topsail.yard -15.7
+    + # yard main.topgallant.yard -15.7
+    + # yard main.royal.yard -15.7
+    + # yard mizzen.topsail.yard -15.7
+    + # yard mizzen.topgallant.yard -15.7
+    + # yard mizzen.royal.yard -15.7
+    + # yard mizzen.crossjack.yard -15.7
+    - # sheet mizzen.spanker.sheet belayed hauled 0.00 held None
+    + # sheet mizzen.spanker.sheet belayed hauled 0.08 held None
+DIFFERS: gate-5b-passage.txt (154 lines against 173; the log differs)
+    + 329	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 329	evolution.waiting	Not hands enough on deck to brace the mizzen royal yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 329	evolution.waiting	Not hands enough on deck to brace the crossjack yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 329	helm.brace_for_course	Sail is made and she is steered N (1°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 115° on the larboard quarter, abaft the beam.
+    + 385	yard.braced	Braced twelve yards to the wind; 15° from square.
+    + 392	ship.leeway	Leeway 1° to starboard.
+    - 411	ship.leeway	Leeway 1° to starboard.
+    - 1800	sail.trimmed	The sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+    + 1800	sail.trimmed	Trimming the sheets of the spanker; the sheets of the fore topmast staysail and the jib stand as trimmed.
+    - 1800	bearing.taken	Keller bore SSW, five miles by estimation: the account moved two cables to the E by S.
+    + 1800	bearing.taken	Keller bore SSW, six miles by estimation: the account moved two cables to the E.
+    - 1800	standing.held	Standing order 'the course for the point' every glass: not carried out; the distance run since noon is no noon yet; the run since the departure is 2 miles by account, not exceeds 1 mile.
+    - 1800	standing.held	Standing order 'lead going' every glass: not carried out; the distance run since noon is no noon yet; the run since the departure is 2 miles by account, not exceeds 20 miles.
+    + 1800	standing.held	Standing order 'the course for the point' every glass: not carried out; the distance run since noon is no noon yet; the run since the departure is 3 miles by account, not exceeds 1 mile.
+    + 1800	standing.held	Standing order 'lead going' every glass: not carried out; the distance run since noon is no noon yet; the run since the departure is 3 miles by account, not exceeds 20 miles.
+    + 1801	evolution.started	Man the spanker sheet.
+    + 1882	sail.trimmed	Trimmed the spanker sheet; 80° off the centreline.
+    - 3600	bearing.taken	Keller bore SSW, three leagues by estimation: the account moved four cables to the ENE.
+    - 3600	order.rejected	Standing order 'bearings': order not carried out ('take a fix'): The light on Ushant and Ushant cut too fine for a fix: they bear S by W and SSW, their lines within 9 degrees of one another, and a fix wants 30. Take a bearing of one for a line, or wait for a mark that cuts better.
+    - # head 0.9 way +6.40 kn leeway +0.03 kn tack larboard helm heading rudder -0.7 x 1554 y 10697
+    + 3600	bearing.taken	Keller bore SSW, four leagues by estimation: the account moved five cables to the ENE.
+    + 3600	order.rejected	Standing order 'bearings': order not carried out ('take a fix'): The light on Ushant and Ushant cut too fine for a fix: they bear S by W and SSW, their lines within 8 degrees of one another, and a fix wants 30. Take a bearing of one for a line, or wait for a mark that cuts better.
+    + # head 1.0 way +7.33 kn leeway +0.03 kn tack larboard helm heading rudder -0.1 x 1593 y 12117
+    + # yard fore.yard -14.8
+    + # yard fore.topsail.yard -14.8
+    + # yard fore.topgallant.yard -14.8
+    + # yard fore.royal.yard -14.8
+    + # yard main.yard -14.8
+    + # yard main.topsail.yard -14.8
+    + # yard main.topgallant.yard -14.8
+    + # yard main.royal.yard -14.8
+    + # yard mizzen.topsail.yard -14.8
+    + # yard mizzen.topgallant.yard -14.8
+    + # yard mizzen.royal.yard -14.8
+    + # yard mizzen.crossjack.yard -14.8
+    - # sheet mizzen.spanker.sheet belayed hauled 0.00 held None
+    + # sheet mizzen.spanker.sheet belayed hauled 0.06 held None
+DIFFERS: lesson-falmouth.txt (112 lines against 130; the log differs)
+    + 209	evolution.short_handed	Only four hands to the main topgallant yard; the rest are setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 209	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 209	evolution.waiting	Not hands enough on deck to brace the mizzen topsail yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 209	evolution.waiting	Not hands enough on deck to brace the mizzen topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 209	evolution.waiting	Not hands enough on deck to brace the mizzen royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 209	evolution.waiting	Not hands enough on deck to brace the crossjack yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 209	helm.brace_for_course	Sail is made and she is steered NNE (22°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 89° on the larboard beam.
+    + 209	evolution.short_handed	Only four hands to the mizzen topsail yard; the rest are setting the fore topsail, the main topsail and the mizzen topsail and at other work.
+    - 249	ship.leeway	Leeway 2° to starboard.
+    - 326	ship.leeway	Leeway 3° to starboard.
+    + 331	yard.braced	Braced twelve yards to the wind; 41° from square.
+    - 363	ship.lifting	Her sails lifting, the wind 89° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+    - 408	ship.leeway	Leeway 2° to starboard.
+    - 437	sail.set	Set the fore topgallant.
+    - 468	ship.leeway	Leeway 1° to starboard.
+    - 525	ship.lifting	Her sails lifting, the wind 90° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+    - 535	sail.set	Set the main topgallant.
+    - 840	lookout.sighting	St Anthony's Head bearing N by E, distant four leagues.
+    - 914	sail.set	Set the mizzen topgallant.
+    - 960	lookout.sighting	Pendennis Point bearing N, distant four leagues.
+    - 1020	lookout.sighting	Pendennis castle bearing N, distant four leagues.
+    - 1020	reckoning.tide	By the master's tide the ebb makes: allowing two knots and a quarter to the W.
+    - 1433	ship.lifting	Her sails lifting, the wind 90° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+    - 1560	lookout.sighting	Falmouth bearing N, distant five leagues.
+    - 1560	lookout.sighting	Falmouth church bearing N, distant four leagues.
+    - 1597	ship.lifting	Her sails lifting, the wind 89° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+    - 1740	lookout.sighting	St Mawes castle bearing N, distant four leagues.
+    - 1740	reckoning.tide	By the master's reckoning she is in the open Channel: allowing the ebb, a knot and a half to the SW.
+    + 352	ship.leeway	Leeway 2° to starboard.
+    + 438	sail.set	Set the fore topgallant.
+    + 538	sail.set	Set the main topgallant.
+    + 600	lookout.sighting	St Anthony's Head bearing N by E, distant four leagues.
+    + 720	lookout.sighting	Pendennis Point bearing N, distant four leagues.
+    + 720	lookout.sighting	Pendennis castle bearing N, distant four leagues.
+    + 921	sail.set	Set the mizzen topgallant.
+    + 1020	lookout.sighting	Falmouth church bearing N, distant four leagues.
+    + 1080	lookout.sighting	Falmouth bearing N, distant five leagues.
+    + 1080	reckoning.tide	By the master's reckoning she is in the open Channel: allowing the ebb, a knot and a half to the SW.
+    + 1200	lookout.sighting	St Mawes castle bearing N, distant four leagues.
+    + 1380	lookout.sighting	St Budock church bearing N by W, distant four leagues.
+    + 1560	lookout.sighting	Trefusis Point bearing N, distant four leagues.
+    - 1912	ship.lifting	Her sails lifting, the wind 90° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+    - 2040	lookout.sighting	St Budock church bearing N by W, distant four leagues.
+    - 2400	lookout.sighting	Trefusis Point bearing N, distant four leagues.
+    + 2280	lookout.sighting	Mylor Point bearing N, distant five leagues.
+    + 2433	ship.leeway	Leeway 1° to starboard.
+    + 2760	lookout.sighting	The land about Lowland Point abeam to larboard, bearing NW, distant three miles.
+    + 2820	lookout.sighting	The Manacles bearing NNW, distant two miles: a danger.
+    - 3185	ship.leeway	Leeway 2° to starboard.
+    + 3360	lookout.sighting	The Nare Head bearing N by E, distant three leagues.
+    + 3360	reckoning.tide	By the master's tide the flood makes: allowing a knot and a half to the NE.
+    + 3480	reckoning.tide	By the master's tide the ebb makes: allowing a knot and a half to the SW.
+    - 3600	lookout.sighting	Mylor Point bearing N, distant five leagues.
+    + 3600	reckoning.tide	By the master's reckoning she is in the waters off the Manacles: allowing the ebb, a knot to the SSW.
+    - # head 22.4 way +3.85 kn leeway +0.08 kn tack larboard helm heading rudder +3.3 x 3221 y 5944
+    + # head 22.6 way +7.04 kn leeway +0.12 kn tack larboard helm heading rudder +1.6 x 5011 y 10169
+    + # yard fore.yard -41.4
+    + # yard fore.topsail.yard -41.4
+    + # yard fore.topgallant.yard -41.4
+    + # yard fore.royal.yard -41.4
+    + # yard main.yard -41.4
+    + # yard main.topsail.yard -41.4
+    + # yard main.topgallant.yard -41.4
+    + # yard main.royal.yard -41.4
+    + # yard mizzen.topsail.yard -41.4
+    + # yard mizzen.topgallant.yard -41.4
+    + # yard mizzen.royal.yard -41.4
+    + # yard mizzen.crossjack.yard -41.4
+    - # sheet mizzen.spanker.sheet belayed hauled 0.24 held None
+    + # sheet mizzen.spanker.sheet belayed hauled 0.40 held None
+DIFFERS: lesson-landfall.txt (89 lines against 112; the log differs)
+    + 214	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 214	evolution.waiting	Not hands enough on deck to brace the main yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 214	evolution.waiting	Not hands enough on deck to brace the main topsail yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 214	evolution.waiting	Not hands enough on deck to brace the main topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 214	evolution.waiting	Not hands enough on deck to brace the main royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 214	evolution.waiting	Not hands enough on deck to brace the mizzen topsail yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 214	evolution.waiting	Not hands enough on deck to brace the mizzen topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 214	evolution.waiting	Not hands enough on deck to brace the mizzen royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 214	evolution.waiting	Not hands enough on deck to brace the crossjack yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 214	helm.brace_for_course	Sail is made and she is steered NNE (24°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 96° on the larboard quarter, abaft the beam.
+    + 214	evolution.short_handed	Only four hands to the main yard; the rest are setting the fore topsail, the main topsail and the mizzen topsail and at other work.
+    + 308	yard.braced	Braced twelve yards to the wind; 34° from square.
+    - 399	sail.set	Set the spanker.
+    - 443	ship.leeway	Leeway 1° to starboard.
+    - 445	sail.set	Set the fore topgallant.
+    - 547	sail.set	Set the main topgallant.
+    - 929	ship.lifting	Her sails lifting, the wind 90° on the larboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+    - 932	sail.set	Set the mizzen topgallant.
+    + 356	ship.leeway	Leeway 2° to starboard.
+    + 400	sail.set	Set the spanker.
+    + 446	sail.set	Set the fore topgallant.
+    + 549	sail.set	Set the main topgallant.
+    + 939	sail.set	Set the mizzen topgallant.
+    - # head 23.9 way +4.27 kn leeway +0.09 kn tack larboard helm heading rudder +2.8 x 1870 y 6089
+    + # head 24.0 way +7.32 kn leeway +0.11 kn tack larboard helm heading rudder +1.6 x 3839 y 10453
+    + # yard fore.yard -33.9
+    + # yard fore.topsail.yard -33.9
+    + # yard fore.topgallant.yard -33.9
+    + # yard fore.royal.yard -33.9
+    + # yard main.yard -33.9
+    + # yard main.topsail.yard -33.9
+    + # yard main.topgallant.yard -33.9
+    + # yard main.royal.yard -33.9
+    + # yard mizzen.topsail.yard -33.9
+    + # yard mizzen.topgallant.yard -33.9
+    + # yard mizzen.royal.yard -33.9
+    + # yard mizzen.crossjack.yard -33.9
+    - # sheet mizzen.spanker.sheet belayed hauled 0.22 held None
+    + # sheet mizzen.spanker.sheet belayed hauled 0.39 held None
+DIFFERS: madeira.txt (132 lines against 132; the log differs)
+    - 259	sail.trimmed	Braced two yards to the wind, 150° on the starboard quarter, abaft the beam; the sheet of the foresail stands as trimmed.
+    + 259	sail.trimmed	Two yards to be braced to the wind, 150° on the starboard quarter, abaft the beam; the braces wait for hands: the watch is setting the mainsail and the fore topsail; the sheet of the foresail stands as trimmed.
+DIFFERS: mahon.txt (237 lines against 237; the log differs)
+    - 1423	sail.trimmed	Braced twelve yards to the wind, 54° on the starboard bow, the after yards two degrees sharper; trimming the sheets of the spanker and the jib.
+    + 1423	sail.trimmed	Twelve yards to be braced to the wind, 54° on the starboard bow, the after yards two degrees sharper; the braces wait for hands: the hands are getting under way; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the spanker and the jib.
+DIFFERS: morocco.txt (125 lines against 125; the log differs)
+    - 39	sail.trimmed	Braced eight yards to the wind, 148° on the starboard quarter, abaft the beam.
+    + 39	sail.trimmed	Eight yards to be braced to the wind, 148° on the starboard quarter, abaft the beam; the braces wait for hands: the watch is setting the foresail.
+DIFFERS: portugal.txt (136 lines against 136; the log differs)
+    - 1788	sail.trimmed	Braced two yards to the wind, 149° on the starboard quarter, abaft the beam; trimming the sheets of the mainsail and the jib.
+    + 1788	sail.trimmed	Two yards to be braced to the wind, 149° on the starboard quarter, abaft the beam; the braces wait for hands: the watch is setting the foresail, the fore topgallant and the fore staysail; trimming the sheets of the mainsail and the jib.
+DIFFERS: squadron.txt (192 lines against 222; the log differs)
+    + 221	evolution.short_handed	Only four hands to the main topgallant yard; the rest are setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 221	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 221	evolution.waiting	Not hands enough on deck to brace the mizzen topsail yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 221	evolution.waiting	Not hands enough on deck to brace the mizzen topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 221	evolution.waiting	Not hands enough on deck to brace the mizzen royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 221	evolution.waiting	Not hands enough on deck to brace the crossjack yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 221	helm.brace_for_course	Sail is made and she is steered S by W (189°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 71° on the starboard bow.
+    + 221	evolution.short_handed	Only four hands to the mizzen topsail yard; the rest are setting the fore topsail, the main topsail and the mizzen topsail and at other work.
+    - 300	helm.set	Shaped a course for 49° 54' N, 5° 27' W: N by account, 24 miles. Allowing the ebb, a knot and a half to the SW, steer NE by N to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. NE by N (34°) lies across the wind from her head, by the stern; she is worn round for it. Stations for wearing ship.
+    + 300	helm.set	Shaped a course for 49° 54' N, 5° 27' W: N by account, 24 miles. Allowing the ebb, a knot and a half to the SW, steer NNE to make it good; the allowance holds till the tide turns, about one o'clock in the afternoon. NNE (24°) lies across the wind from her head, by the stern; she is worn round for it. 'Wear ship' will follow 'brace the main topgallant yard', which the hands are still at.
+    - 301	crew.all_hands	All hands! (to wear ship)
+    - 301	evolution.belayed	Belayed setting the fore topsail: stations for wearing ship.
+    - 301	evolution.belayed	Belayed setting the fore topgallant: stations for wearing ship.
+    - 301	evolution.belayed	Belayed setting the main topgallant: stations for wearing ship.
+    - 301	evolution.belayed	Belayed setting the mizzen topgallant: stations for wearing ship.
+    - 301	evolution.belayed	Belayed setting the spanker: stations for wearing ship.
+    - 301	helm.order	Stand by to wear ship. Up helm; brace in the after yards.
+    - 301	evolution.started	Stations for wearing ship.
+    - 315	ship.leeway	Leeway 8° to larboard.
+    - 360	lookout.made_out	The brig on the starboard quarter, bearing SW by W, standing to the northward (N by E), under plain sail, shows British colours, the red ensign; she wears a pendant at the main: a man-of-war.
+    - 360	lookout.glass	The glass on the brig on the starboard quarter: under way on the larboard tack, with the wind abeam.
+    + 301	evolution.waiting	'Wear ship' will follow 'brace the main topgallant yard', which the hands are still at.
+    + 315	ship.leeway	Leeway 9° to larboard.
+    + 326	evolution.step	Laid aloft and loosed the mizzen topgallant.
+    + 333	sail.set	Set the fore topsail.
+    + 353	yard.braced	Braced twelve yards to the wind; 59° from square.
+    + 353	crew.all_hands	All hands! (to wear ship)
+    + 353	evolution.belayed	Belayed setting the fore topgallant: stations for wearing ship.
+    + 353	evolution.belayed	Belayed setting the main topgallant: stations for wearing ship.
+    + 353	evolution.belayed	Belayed setting the mizzen topgallant: stations for wearing ship.
+    + 353	evolution.belayed	Belayed setting the spanker: stations for wearing ship.
+    + 353	helm.order	Stand by to wear ship. Up helm; brace in the after yards.
+    + 353	evolution.started	Stations for wearing ship.
+    + 360	lookout.made_out	The brig on the starboard bow, bearing SW by W, standing to the northward (N by E), under plain sail, shows British colours, the red ensign; she wears a pendant at the main: a man-of-war.
+    + 360	lookout.glass	The glass on the brig on the starboard bow: under way on the larboard tack, with the wind abeam.
+    - 375	ship.leeway	Leeway 6° to starboard.
+    - 385	evolution.step	Wind aft. Squared the head yards; shifted over the sheets; hauled out and braced up.
+    - 390	crew.all_hands_up	All hands on deck.
+    - 435	ship.leeway	Leeway 8° to starboard.
+    + 375	ship.leeway	Leeway 3° to starboard.
+    + 426	evolution.step	Wind aft. Squared the head yards; shifted over the sheets; hauled out and braced up.
+    + 435	ship.leeway	Leeway 5° to starboard.
+    + 443	crew.all_hands_up	All hands on deck.
+    - 495	ship.leeway	Leeway 2° to starboard.
+    - 552	ship.wore	Wore ship; braced for the course ordered on the larboard tack, heading NE by N (34°).
+    - 552	crew.piped_down	Piped down; the starboard watch has the deck.
+    - 552	evolution.started	Bend on the signal: the private signal.
+    - 552	helm.steady	Steady on NE by N (34°).
+    - 552	order.accepted	By standing order 'trim to the course': trimming sails.
+    - 552	sail.trimmed	Braced twelve yards to the wind, 101° on the larboard quarter, abaft the beam; the sheets of the fore topmast staysail and the jib stand as trimmed.
+    - 553	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    - 553	evolution.waiting	Not hands enough on deck to brace the crossjack yard; the watch is setting the fore topsail, the fore topgallant and the main topgallant and at other work.
+    - 559	evolution.step	Laid aloft and loosed the mizzen topgallant.
+    - 578	sail.set	Set the spanker.
+    - 583	sail.set	Set the fore topsail.
+    - 586	ship.leeway	Leeway 1° to starboard.
+    + 495	ship.leeway	Leeway 7° to starboard.
+    + 555	ship.leeway	Leeway 5° to starboard.
+    - 608	signal.made	The signal is up: the private signal.
+    - 608	evolution.started	Bend on the signal: the private signal.
+    - 617	yard.braced	Braced twelve yards to the wind; 29° from square.
+    - 669	sail.set	Set the fore topgallant.
+    - 682	signal.made	The signal is up: the private signal.
+    - 682	evolution.started	Bend on the signal: the private signal's reply.
+    - 708	sail.set	Set the main topgallant.
+    - 720	signal.private_reply	The cutter makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+    - 725	sail.set	Set the mizzen topgallant.
+    - 756	signal.made	The signal is up: the private signal's reply.
+    - 780	signal.private_reply	The ship makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+    - 780	signal.private_reply	The brig makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+    - 780	signal.private_judged	The ship answers the private signal rightly: one of ours.
+    - 780	signal.private_judged	The brig answers the private signal rightly: one of ours.
+    - 840	signal.private_reply	The ship makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+    - 840	signal.private_reply	The brig makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+    - 840	signal.private_reply	The cutter makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+    - 1140	lookout.sighting	The Gray bearing N by E, distant 14 leagues.
+    - 1440	lookout.sighting	The Lizard bearing NNE, distant ten leagues.
+    - 1680	lookout.sighting	The Beast bearing NNE, distant seven leagues.
+    - 1740	lookout.sighting	Rill Point bearing NNE, distant nine leagues.
+    - 1800	lookout.sighting	St Keverne church bearing NNE, distant 13 leagues.
+    + 607	helm.steady	Steady on NNE (24°).
+    + 607	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 607	sail.trimmed	Twelve yards to be braced to the wind, 100° on the larboard quarter, abaft the beam; the braces wait their turn, behind work the hands are still at; trimming the sheets of the fore topmast staysail and the jib.
+    + 608	evolution.waiting	Bracing the yards: some of it waits its turn, behind 'wear ship', which the hands are still at.
+    + 608	evolution.waiting	Bracing the yards: not hands enough for all at once; the hands take the sails in turn.
+    + 608	evolution.waiting	Not hands enough on deck to trim the jib; the hands are wearing ship.
+    + 650	ship.leeway	Leeway 4° to starboard.
+    + 710	ship.leeway	Leeway 2° to starboard.
+    + 720	ship.wore	Wore ship; braced for the course ordered on the larboard tack, heading NNE (24°).
+    + 720	crew.piped_down	Piped down; the starboard watch has the deck.
+    + 720	evolution.started	Bend on the signal: the private signal.
+    + 720	evolution.short_handed	Only four hands to the crossjack yard; the rest are setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 722	sail.set	Set the spanker.
+    + 722	evolution.started	Man the fore topmast staysail sheet.
+    + 722	evolution.started	Man the jib sheet.
+    + 759	sail.trimmed	Trimmed the sheets of the fore topmast staysail and the jib; 56° off the centreline.
+    + 770	ship.leeway	Leeway 1° to starboard.
+    + 776	signal.made	The signal is up: the private signal.
+    + 776	evolution.started	Bend on the signal: the private signal.
+    + 786	helm.steady	Steady on NNE (24°).
+    + 786	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 786	sail.trimmed	Braced eleven yards to the wind, 85° on the larboard beam; trimming the sheets of the spanker, the fore topmast staysail and the jib; the yard is being trimmed already.
+    + 787	evolution.started	Man the spanker sheet.
+    + 787	evolution.started	Man the fore topmast staysail sheet.
+    + 787	evolution.waiting	Not hands enough on deck to trim the jib; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 801	sail.set	Set the fore topgallant.
+    + 801	evolution.started	Man the jib sheet.
+    + 832	signal.made	The signal is up: the private signal.
+    + 832	evolution.started	Bend on the signal: the private signal's reply.
+    + 848	sail.set	Set the main topgallant.
+    + 850	yard.braced	Braced twelve yards to the wind; 30° from square.
+    + 852	yard.braced	Braced eleven yards to the wind; 45° from square.
+    + 900	signal.private_reply	The ship makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+    + 900	signal.private_reply	The brig makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+    + 900	signal.private_reply	The cutter makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+    + 900	signal.private_judged	The ship answers the private signal rightly: one of ours.
+    + 900	signal.private_judged	The brig answers the private signal rightly: one of ours.
+    + 907	signal.made	The signal is up: the private signal's reply.
+    + 936	sail.set	Set the mizzen topgallant.
+    + 953	sail.trimmed	Trimmed the sheets of the fore topmast staysail, the jib and the spanker; 55° to 56° off the centreline.
+    + 960	signal.private_reply	The ship makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+    + 960	signal.private_reply	The brig makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+    + 960	signal.private_reply	The cutter makes a reply: a chequered flag at the mizen topmast head, with the ensign at the ensign staff.
+    + 1260	lookout.sighting	The Gray bearing N by E, distant 14 leagues.
+    + 1380	lookout.glass	The glass on the ship on the larboard quarter: under way on the larboard tack, with the wind abeam, shortening sail.
+    + 1380	lookout.glass	The glass on the brig on the larboard quarter: under way on the larboard tack, with the wind abeam, shortening sail.
+    + 1500	lookout.sighting	The Lizard bearing NNE, distant ten leagues.
+    + 1740	lookout.sighting	The Beast bearing NNE, distant seven leagues.
+    + 1800	lookout.sighting	Rill Point bearing NNE, distant nine leagues.
+    - 1800	sail.trimmed	Trimming the sheets of the spanker; the sheets of the fore topmast staysail and the jib stand as trimmed.
+    - 1801	evolution.started	Man the spanker sheet.
+    - 1882	sail.trimmed	Trimmed the spanker sheet; 67° off the centreline.
+    + 1800	sail.trimmed	Trimming the sheets of the fore topmast staysail and the jib; the sheet of the spanker stands as trimmed.
+    + 1801	evolution.started	Man the fore topmast staysail sheet.
+    + 1801	evolution.started	Man the jib sheet.
+    + 1849	sail.trimmed	Trimmed the sheets of the fore topmast staysail and the jib; 53° off the centreline.
+    + 1920	lookout.sighting	St Keverne church bearing NNE, distant 13 leagues.
+    + 3480	lookout.sighting	Tol-Pedn-Penwith bearing NNW, distant eleven leagues.
+    - # head 33.7 way +7.57 kn leeway +0.07 kn tack larboard helm heading rudder +1.2 x 4851 y 8432
+    + # head 23.8 way +7.97 kn leeway +0.17 kn tack larboard helm heading rudder +1.7 x 3242 y 9389
+    - # yard fore.yard -29.1
+    - # yard fore.topsail.yard -29.1
+    - # yard fore.topgallant.yard -29.1
+    - # yard fore.royal.yard -29.1
+    - # yard main.yard -29.1
+    - # yard main.topsail.yard -29.1
+    - # yard main.topgallant.yard -29.1
+    - # yard main.royal.yard -29.1
+    - # yard mizzen.topsail.yard -29.1
+    - # yard mizzen.topgallant.yard -29.1
+    - # yard mizzen.royal.yard -29.1
+    - # yard mizzen.crossjack.yard -29.1
+    + # yard fore.yard -45.0
+    + # yard fore.topsail.yard -45.0
+    + # yard fore.topgallant.yard -45.0
+    + # yard fore.royal.yard -45.0
+    + # yard main.yard -45.0
+    + # yard main.topsail.yard -45.0
+    + # yard main.topgallant.yard -45.0
+    + # yard main.royal.yard -45.0
+    + # yard mizzen.topsail.yard -45.0
+    + # yard mizzen.topgallant.yard -45.0
+    + # yard mizzen.royal.yard -45.0
+    + # yard mizzen.crossjack.yard -30.0
+    - # sheet mizzen.spanker.sheet belayed hauled 0.26 held None
+    - # sheet fore.topmast_staysail.sheet.starboard belayed hauled 0.00 held None
+    + # sheet mizzen.spanker.sheet belayed hauled 0.43 held None
+    + # sheet fore.topmast_staysail.sheet.starboard belayed hauled 0.19 held None
+    - # sheet jib.sheet.starboard belayed hauled 0.00 held None
+    + # sheet jib.sheet.starboard belayed hauled 0.18 held None
+DIFFERS: strait.txt (170 lines against 170; the log differs)
+    - 54	sail.trimmed	Braced twelve yards to the wind, 126° on the starboard quarter, abaft the beam.
+    + 54	sail.trimmed	Twelve yards to be braced to the wind, 126° on the starboard quarter, abaft the beam; the braces wait for hands: the watch is setting the foresail, the mainsail and the fore topsail and at other work.
+DIFFERS: tarragona.txt (211 lines against 211; the log differs)
+    - 2016	sail.trimmed	Braced twelve yards to the wind, 74° on the larboard bow; trimming the sheets of the spanker and the jib.
+    + 2016	sail.trimmed	Twelve yards to be braced to the wind, 74° on the larboard bow; the braces wait for hands: the hands are getting under way; trimming the sheets of the spanker and the jib.
+DIFFERS: the-faro.txt (261 lines against 261; the log differs)
+    - 2130	sail.trimmed	Braced twelve yards to the wind, 107° on the starboard quarter, abaft the beam; trimming the sheets of the spanker and the jib.
+    + 2130	sail.trimmed	Twelve yards to be braced to the wind, 107° on the starboard quarter, abaft the beam; the braces wait for hands: the hands are getting under way; trimming the sheets of the spanker and the jib.
+DIFFERS: trials--trial-station-stranger.txt (153 lines against 170; the log differs)
+    + 218	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 218	evolution.waiting	Not hands enough on deck to brace the main yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 218	evolution.waiting	Not hands enough on deck to brace the main topsail yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 218	evolution.waiting	Not hands enough on deck to brace the main topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 218	evolution.waiting	Not hands enough on deck to brace the main royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 218	evolution.waiting	Not hands enough on deck to brace the mizzen topsail yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 218	evolution.waiting	Not hands enough on deck to brace the mizzen topgallant yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 218	evolution.waiting	Not hands enough on deck to brace the mizzen royal yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 218	evolution.waiting	Not hands enough on deck to brace the crossjack yard; the watch is setting the mainsail, the fore topsail and the main topsail and at other work.
+    + 218	helm.brace_for_course	Sail is made and she is steered SSW (200°): the watch braces her yards for the course. Braced twelve yards for the course steered, the wind to come, 69° on the starboard bow.
+    + 218	evolution.short_handed	Only four hands to the main yard; the rest are setting the fore topsail, the main topsail and the mizzen topsail and at other work.
+    + 244	evolution.short_handed	Only four hands to the main topgallant yard; the rest are setting the fore topsail, the main topsail and the fore topgallant and at other work.
+    + 251	evolution.short_handed	Only four hands to the mizzen royal yard; the rest are setting the fore topsail, the fore topgallant and the main topgallant and at other work.
+    + 286	ship.leeway	Leeway 11° to larboard.
+    + 299	yard.braced	Braced twelve yards to the wind; 60° to 61° from square.
+    - 300	helm.set	Shaped a course for 48° 33' N, 5° 27' W: N by W by account, 4 miles. Allowing the flood, a knot and a half to the NE, steer NW to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about a quarter to eight in the morning. NW (313°) lies too near the wind to be laid; she has not way enough to stay, and is worn round and kept full and by on the larboard tack. Stations for wearing ship.
+    - 301	crew.all_hands	All hands! (to wear ship)
+    - 301	evolution.belayed	Belayed setting the fore topsail: stations for wearing ship.
+    - 301	evolution.belayed	Belayed setting the fore topgallant: stations for wearing ship.
+    - 301	evolution.belayed	Belayed setting the main topgallant: stations for wearing ship.
+    - 301	evolution.belayed	Belayed setting the mizzen topgallant: stations for wearing ship.
+    - 301	evolution.belayed	Belayed setting the spanker: stations for wearing ship.
+    - 301	helm.order	Stand by to wear ship. Up helm; brace in the after yards.
+    - 301	evolution.started	Stations for wearing ship.
+    - 319	ship.leeway	Leeway 9° to larboard.
+    - 379	ship.leeway	Leeway 4° to starboard.
+    - 390	crew.all_hands_up	All hands on deck.
+    - 433	evolution.step	Wind aft. Squared the head yards; shifted over the sheets; hauled out and braced up.
+    - 439	ship.leeway	Leeway 5° to starboard.
+    - 499	ship.leeway	Leeway 10° to starboard.
+    - 582	ship.leeway	Leeway 9° to starboard.
+    - 723	ship.wore	Wore ship; braced sharp up on the larboard tack, heading NNW (342°), full and by.
+    - 723	crew.piped_down	Piped down; the larboard watch has the deck.
+    - 723	order.accepted	By standing order 'by the wind': keeping her full and by.
+    - 723	helm.order	Helm ordered: keep her full and by.
+    - 728	evolution.step	Laid aloft and loosed the mizzen topgallant.
+    - 748	sail.set	Set the fore topsail.
+    - 766	sail.set	Set the spanker.
+    - 771	helm.steady	Steady, full and by, the wind 51° on the larboard bow.
+    - 771	order.accepted	By standing order 'trim to the course': trimming sails.
+    - 771	sail.trimmed	Braced twelve yards to the wind, 52° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the fore topmast staysail and the jib; the sheet of the spanker stands as trimmed.
+    - 772	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    - 772	evolution.waiting	Not hands enough on deck to brace the mizzen royal yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    - 772	evolution.waiting	Not hands enough on deck to brace the crossjack yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    - 772	evolution.short_handed	Only three hands to the fore topmast staysail; the rest are setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    - 772	evolution.started	Man the fore topmast staysail sheet.
+    - 772	evolution.waiting	Not hands enough on deck to trim the jib; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    - 793	ship.leeway	Leeway 8° to starboard.
+    - 799	evolution.short_handed	Only three hands to the jib; the rest are setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    - 799	evolution.started	Man the jib sheet.
+    - 833	sail.set	Set the fore topgallant.
+    - 835	yard.braced	Braced twelve yards to the wind; 56° to 64° from square.
+    - 847	sail.trimmed	Trimmed the sheets of the fore topmast staysail and the jib; 22° off the centreline.
+    - 853	ship.leeway	Leeway 6° to starboard.
+    - 873	sail.set	Set the main topgallant.
+    - 896	sail.set	Set the mizzen topgallant.
+    - 937	ship.leeway	Leeway 5° to starboard.
+    - 1751	ship.leeway	Leeway 4° to starboard.
+    + 300	helm.set	Shaped a course for 48° 33' N, 5° 27' W: N by W by account, 4 miles. Allowing the flood, a knot and a half to the NE, steer NW by N to make it good, three quarters of a point of leeway allowed; the allowance holds till the tide turns, about a quarter to eight in the morning. NW by N (328°) lies too near the wind to be laid, and her sail is still making; she is kept full and by on the starboard tack until it is set and she has the way, then put about for the larboard tack, or worn if she has not the way to stay, and kept full and by. Helm ordered: keep her full and by.
+    + 318	evolution.step	Laid aloft and loosed the mizzen topgallant.
+    + 326	sail.set	Set the fore topsail.
+    + 346	ship.leeway	Leeway 8° to larboard.
+    + 351	helm.steady	Steady, full and by, the wind 54° on the starboard bow.
+    + 351	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 351	sail.trimmed	Braced twelve yards to the wind, 55° on the starboard bow, the after yards two degrees sharper; trimming the sheets of the fore topmast staysail and the jib.
+    + 352	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 352	evolution.waiting	Not hands enough on deck to brace the mizzen royal yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 352	evolution.waiting	Not hands enough on deck to brace the crossjack yard; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 352	evolution.waiting	Not hands enough on deck to trim the fore topmast staysail; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 352	evolution.waiting	Not hands enough on deck to trim the jib; the watch is setting the fore topgallant, the main topgallant and the mizzen topgallant and at other work.
+    + 381	evolution.started	Man the fore topmast staysail sheet.
+    + 381	evolution.started	Man the jib sheet.
+    + 407	sail.set	Set the spanker.
+    + 409	yard.braced	Braced twelve yards to the wind; 56° to 64° from square.
+    + 420	sail.trimmed	Trimmed the sheets of the fore topmast staysail and the jib; 22° to 24° off the centreline.
+    + 426	ship.leeway	Leeway 7° to larboard.
+    + 454	sail.set	Set the fore topgallant.
+    + 486	ship.leeway	Leeway 5° to larboard.
+    + 559	sail.set	Set the main topgallant.
+    + 564	ship.leeway	Leeway 6° to larboard.
+    + 624	ship.leeway	Leeway 5° to larboard.
+    + 959	sail.set	Set the mizzen topgallant.
+    + 959	crew.all_hands	All hands! (to tack ship)
+    + 959	helm.order	Ready about. Helm's a-lee; ease off the head sheets; haul aft the spanker sheet.
+    + 959	evolution.started	All hands about ship.
+    + 959	helm.course_given	She has way on her now: NW by N (328°) lies too near the wind to be laid; she is put about and kept full and by on the larboard tack. All hands about ship.
+    + 967	ship.leeway	Leeway 6° to larboard.
+    + 1018	evolution.step	Rise tacks and sheets. Mainsail haul.
+    + 1027	ship.leeway	Leeway 11° to larboard.
+    + 1044	helm.order	Her way is gone; she hangs in stays. Helm kept a-lee; the head yards aback to box her off; the head sheets held to windward; the spanker boom hauled over to windward.
+    + 1049	evolution.step	Her head is through the wind; the head sails aback pay her off.
+    + 1049	crew.all_hands_up	All hands on deck.
+    + 1071	evolution.step	Let go and haul. Draw jib; trim aft the head sheets.
+    + 1126	ship.tacked	Tacked; braced up on the larboard tack, heading NNW (343°), full and by.
+    + 1126	crew.piped_down	Piped down; the larboard watch has the deck.
+    + 1135	ship.leeway	Leeway 54° to starboard.
+    + 1195	ship.leeway	Leeway 23° to starboard.
+    + 1255	ship.leeway	Leeway 11° to starboard.
+    + 1261	helm.steady	Steady, full and by, the wind 50° on the larboard bow.
+    + 1261	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 1261	sail.trimmed	Braced twelve yards to the wind, 51° on the larboard bow, the after yards two degrees sharper; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the spanker, the fore topmast staysail and the jib.
+    + 1262	evolution.started	Man the spanker sheet.
+    + 1262	evolution.started	Man the fore topmast staysail sheet.
+    + 1262	evolution.started	Man the jib sheet.
+    + 1315	ship.leeway	Leeway 7° to starboard.
+    + 1317	yard.braced	Braced twelve yards to the wind; 56° to 64° from square.
+    + 1343	sail.trimmed	Trimmed the sheets of the fore topmast staysail, the jib and the spanker; 24° to 25° off the centreline.
+    + 1375	ship.leeway	Leeway 5° to starboard.
+    - 1835	ship.leeway	Leeway 5° to starboard.
+    - 2100	sail.trimmed	Trimming the sheets of the spanker; the sheets of the fore topmast staysail and the jib stand as trimmed.
+    + 2100	sail.trimmed	Trimming the sheets of the fore topmast staysail and the jib; the sheet of the spanker stands as trimmed.
+    - 2101	evolution.started	Man the spanker sheet.
+    - 2186	sail.trimmed	Trimmed the spanker sheet; 23° off the centreline.
+    + 2101	evolution.started	Man the fore topmast staysail sheet.
+    + 2101	evolution.started	Man the jib sheet.
+    + 2150	sail.trimmed	Trimmed the sheets of the fore topmast staysail and the jib; 22° off the centreline.
+    - 2493	sail.trimmed	Braced twelve yards to the wind, 50° on the larboard bow, the after yards two degrees sharper; trimming the sheets of the spanker; the sheets of the fore topmast staysail and the jib stand as trimmed.
+    - 2494	evolution.started	Man the spanker sheet.
+    - 2545	ship.leeway	Leeway 4° to starboard.
+    + 2493	sail.trimmed	Braced twelve yards to the wind, 49° on the larboard bow, the after yards two degrees sharper; the sheets of the spanker, the fore topmast staysail and the jib stand as trimmed.
+    - 2577	sail.trimmed	Trimmed the spanker sheet; 24° off the centreline.
+    - 2847	ship.leeway	Leeway 5° to starboard.
+    - 3064	ship.leeway	Leeway 4° to starboard.
+    + 2883	ship.leeway	Leeway 4° to starboard.
+    - 3173	ship.leeway	Leeway 5° to starboard.
+    - 3251	ship.leeway	Leeway 4° to starboard.
+    - 3600	weather.hour	Clear, fine; the glass 30.13; a moderate sea, easy.
+    + 3172	ship.leeway	Leeway 5° to starboard.
+    + 3600	weather.hour	Clear, fine; the glass 30.14; a moderate sea, easy.
+    - # head 339.9 way +4.63 kn leeway +0.31 kn tack larboard helm full_and_by rudder +2.1 x 539 y 6826
+    + # head 339.9 way +4.61 kn leeway +0.32 kn tack larboard helm full_and_by rudder +1.9 x -114 y 4645
+    - # sheet mizzen.spanker.sheet belayed hauled 0.93 held None
+    - # sheet fore.topmast_staysail.sheet.starboard belayed hauled 0.91 held None
+    + # sheet mizzen.spanker.sheet belayed hauled 0.92 held None
+    + # sheet fore.topmast_staysail.sheet.starboard belayed hauled 0.92 held None
+DIFFERS: trials--trial-trade-stranger.txt (131 lines against 132; the log differs)
+    - 477	evolution.short_handed	Only six hands to the fore topgallant; the rest are setting the fore topsail.
+    - 477	evolution.started	Hands aloft to loose the fore topgallant.
+    + 477	evolution.started	Clear away the fore staysail; man the halyards.
+    - 606	evolution.started	Clear away the fore staysail; man the halyards.
+    - 606	evolution.short_handed	Only four hands to the jib; the rest are setting the fore topgallant and the fore staysail.
+    + 619	sail.set	Set the fore staysail.
+    + 619	evolution.short_handed	Only ten hands to the fore topgallant; the rest are setting the jib.
+    + 619	evolution.started	Hands aloft to loose the fore topgallant.
+    - 719	sail.set	Set the fore staysail.
+    - 734	sail.set	Set the jib.
+    - 790	evolution.step	Laid aloft and loosed the fore topgallant.
+    + 720	sail.set	Set the jib.
+    + 777	evolution.step	Laid aloft and loosed the fore topgallant.
+    - 898	evolution.step	Her head falls off.
+    - 899	evolution.step	Her after sails take. Let go and haul! Brace up for the larboard tack. Haul out the mainsail!
+    - 909	ship.leeway	Leeway 56° to starboard.
+    - 911	sail.filled	Fore topsail filled again.
+    + 899	helm.order	She gathers headway. Shift the helm!
+    + 899	evolution.step	Her head falls off.
+    + 900	evolution.step	Her after sails take. Let go and haul! Brace up for the larboard tack. Haul out the mainsail!
+    + 906	ship.leeway	Leeway 57° to starboard.
+    + 913	sail.filled	Fore topsail filled again.
+    - 959	ship.boxed_off	Boxed her off; braced sharp up on the larboard tack, full and by.
+    - 959	crew.piped_down	Piped down; the larboard watch has the deck.
+    + 960	ship.boxed_off	Boxed her off; braced sharp up on the larboard tack, full and by.
+    + 960	crew.piped_down	Piped down; the larboard watch has the deck.
+    - 969	ship.leeway	Leeway 9° to starboard.
+    - 985	helm.steady	Steady on N (4°).
+    - 985	order.accepted	By standing order 'trim to the course': trimming sails.
+    - 985	sail.trimmed	Braced two yards to the wind, 66° on the larboard bow; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+    - 986	evolution.short_handed	Only four hands to the fore topsail yard; the rest are setting the fore topgallant.
+    - 986	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    - 986	evolution.waiting	Not hands enough on deck to trim the foresail; the watch is setting the fore topgallant and bracing the fore topsail yard.
+    - 986	evolution.waiting	Not hands enough on deck to trim the mainsail; the watch is setting the fore topgallant and bracing the fore topsail yard.
+    - 986	evolution.waiting	Not hands enough on deck to trim the fore staysail; the watch is setting the fore topgallant and bracing the fore topsail yard.
+    - 986	evolution.waiting	Not hands enough on deck to trim the jib; the watch is setting the fore topgallant and bracing the fore topsail yard.
+    - 1029	ship.leeway	Leeway 4° to starboard.
+    - 1092	evolution.short_handed	Only four hands to the fore topgallant yard; the rest are setting the fore topgallant.
+    - 1157	sail.set	Set the fore topgallant.
+    - 1157	evolution.started	Man the foresail sheet.
+    - 1157	evolution.started	Man the mainsail sheet.
+    - 1198	yard.braced	Braced two yards to the wind; 56° to 58° from square.
+    - 1198	evolution.started	Man the fore staysail sheet.
+    - 1198	ship.leeway	Leeway 3° to starboard.
+    - 1239	evolution.started	Man the jib sheet.
+    - 1258	ship.leeway	Leeway 2° to starboard.
+    - 1270	sail.trimmed	Trimmed the sheets of the foresail, the mainsail, the fore staysail and the jib; 30° to 33° off the centreline.
+    + 966	ship.leeway	Leeway 11° to starboard.
+    + 986	helm.steady	Steady on N (4°).
+    + 986	order.accepted	By standing order 'trim to the course': trimming sails.
+    + 986	sail.trimmed	Braced two yards to the wind, 67° on the larboard bow; the upper yards braced in from sharp up, level by level, as for a breeze; trimming the sheets of the foresail, the mainsail, the fore staysail and the jib.
+    + 987	evolution.short_handed	Only four hands to the fore topsail yard; the rest are setting the fore topgallant.
+    + 987	evolution.waiting	Bracing the yards: not hands enough for all at once; the watch takes them in turn.
+    + 987	evolution.waiting	Not hands enough on deck to trim the foresail; the watch is setting the fore topgallant and bracing the fore topsail yard.
+    + 987	evolution.waiting	Not hands enough on deck to trim the mainsail; the watch is setting the fore topgallant and bracing the fore topsail yard.
+    + 987	evolution.waiting	Not hands enough on deck to trim the fore staysail; the watch is setting the fore topgallant and bracing the fore topsail yard.
+    + 987	evolution.waiting	Not hands enough on deck to trim the jib; the watch is setting the fore topgallant and bracing the fore topsail yard.
+    + 1026	ship.leeway	Leeway 5° to starboard.
+    + 1093	evolution.short_handed	Only four hands to the fore topgallant yard; the rest are setting the fore topgallant.
+    + 1130	sail.set	Set the fore topgallant.
+    + 1130	evolution.started	Man the foresail sheet.
+    + 1130	evolution.started	Man the mainsail sheet.
+    + 1144	ship.leeway	Leeway 4° to starboard.
+    + 1200	yard.braced	Braced two yards to the wind; 56° to 58° from square.
+    + 1200	evolution.started	Man the fore staysail sheet.
+    + 1204	ship.leeway	Leeway 3° to starboard.
+    + 1212	evolution.started	Man the jib sheet.
+    + 1249	sail.trimmed	Trimmed the sheets of the foresail, the mainsail, the jib and the fore staysail; 30° to 34° off the centreline.
+    - 2100	sail.trimmed	Trimming the sheets of the foresail and the jib; the sheets of the mainsail and the fore staysail stand as trimmed.
+    + 2100	sail.trimmed	Trimming the sheets of the foresail and the mainsail; the sheets of the fore staysail and the jib stand as trimmed.
+    - 2101	evolution.started	Man the jib sheet.
+    - 2189	sail.trimmed	Trimmed the sheets of the jib and the foresail; 29° to 32° off the centreline.
+    + 2101	evolution.started	Man the mainsail sheet.
+    + 2190	sail.trimmed	Trimmed the sheets of the foresail and the mainsail; 32° off the centreline.
+    + 2606	ship.leeway	Leeway 2° to starboard.
+    - # head 4.2 way +7.32 kn leeway +0.21 kn tack larboard helm heading rudder +3.8 x 3152 y 10348
+    + # head 4.2 way +7.31 kn leeway +0.21 kn tack larboard helm heading rudder +3.9 x 3140 y 10384
+    - #count missed_stays 0 taken_aback 1 seconds_aback 297 fired 0 lost 0
+    + #count missed_stays 0 taken_aback 1 seconds_aback 268 fired 0 lost 0
+DIFFERS: trials--trial-trade-thick.txt (131 lines against 131; the log differs)
+    - 451	sail.trimmed	Braced two yards to the wind, 104° on the larboard quarter, abaft the beam; trimming the sheets of the foresail and the mainsail.
+    + 451	sail.trimmed	Two yards to be braced to the wind, 104° on the larboard quarter, abaft the beam; the braces wait for hands: the watch is setting the fore topsail, the fore topgallant and the fore staysail; trimming the sheets of the foresail and the mainsail.
+54 runs on both sides; 31 differ or are on one side only

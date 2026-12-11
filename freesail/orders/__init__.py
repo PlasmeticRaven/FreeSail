@@ -311,6 +311,11 @@ def _carry_out(ship: Ship, order: Order, vocab: Vocabulary) -> tuple[str, str, d
         from freesail.orders import fight
 
         return fight.execute(ship, order)
+    if vocab.verbs[order.verb].object == "command":
+        # the change of the player's ship (package 60; `world.command.take_up`)
+        from freesail.orders import command as command_orders
+
+        return command_orders.execute(ship, order)
     if vocab.verbs[order.verb].object == "prize":
         # the prize taken possession of, her prisoners, the prize burnt (spec M7 §18; package 74)
         from freesail.orders import prize as prize_orders
@@ -402,6 +407,12 @@ def _group_evolution(
     first, _, rest = order.verb.partition(" ")
     group = f"{gerund(first)} {rest}".strip()
     lines = list(vocab.group_evolutions[order.verb])
+    if order.verb == "make all sail":
+        # package 75, the lead's ruling (6) of 2026-11-10: the square sail's line only where she
+        # has one, as `shorten sail`'s (`storm.listed_lines`)
+        from freesail.orders import storm
+
+        lines = storm.listed_lines(ship, lines)
     if order.verb == "shorten sail":
         # package 37p: the jibs by their ratings, and the storm staysails over the storm
         # line, as the wind has risen (`orders.storm`)
@@ -413,7 +424,12 @@ def _group_evolution(
         # square sail's line only where she has one (`storm.listed_lines`)
         lines = storm.listed_lines(ship, lines)
         lines = storm.bowsprit_sail_lines(ship) + storm.flying_topsail_lines(ship) + lines
-        lines += storm.shorten_sail_lines(ship, storm.true_wind_kn(ship))
+        # package 125, D: a jib left on her because her helm will not hold her without it,
+        # said in the reply (and so in the log's line of the order)
+        added, kept = storm.shortening_plan(ship, storm.true_wind_kn(ship))
+        lines += added
+    else:
+        kept = []
     for line in lines:
         try:
             sub = parse(ship, line, vocab)
@@ -442,8 +458,21 @@ def _group_evolution(
         ordered.update(data.get("failed_subjects", []))
     if not done:
         detail = errors.sentence_list(failed) or "there is nothing in this ship it applies to"
+        if order.verb == "make all sail":
+            detail += _set_by_its_own_order(ship)
         raise OrderError(f"Could not {order.verb}: {detail}.")
-    text = f"{order.verb[0].upper()}{order.verb[1:]}: " + " ".join(texts)
+    # a line's words the runner said itself are none here (`verbs.unsaid`)
+    text = f"{order.verb[0].upper()}{order.verb[1:]}: " + " ".join(t for t in texts if t)
+    text = text.rstrip()
+    if kept:
+        # package 125, D: a sail this order took in or shifts is never said left on her
+        # (the storm canvas's own are taken in by their line: `storm.shortening_plan`)
+        from freesail.orders import storm
+
+        kept = [sl for sl in kept if sl.id not in ordered]
+        storm.keep_jibs(ship, kept)
+        if kept:
+            text += " " + storm.kept_jibs_words(ship, kept)
     if failed:
         text += " Not done: " + errors.sentence_list(failed) + "."
     data = {
@@ -455,6 +484,26 @@ def _group_evolution(
         "failed": failed,
     }
     return "evolution.started", text, data
+
+
+def _set_by_its_own_order(ship: Ship) -> str:
+    """The clause `make all sail` refused ends with (the owner's answer T-35a of 2026-12-05): a
+    sail of hers that does not stand on her mast with one set there, the tartane's tréou with her
+    great lateen, is set by its own order in that one's place, and no group sets it
+    (`scripts.set_apart`; the lead's nudge 90): "; the tréou is set by its own order, in the
+    mainsail's place". "" on a ship with none, as is every committed file."""
+    from freesail.evolutions import scripts
+    from freesail.evolutions.runner import part_name
+
+    out: list[str] = []
+    for sail, others in scripts.set_apart(ship):
+        names = [f"the {part_name(ship, sl.id)}" for sl in others]
+        if len(names) == 1:
+            place = f"in {names[0]}'s place"
+        else:
+            place = f"in the place of {errors.join_names(names, 'and')}"
+        out.append(f"; the {part_name(ship, sail.id)} is set by its own order, {place}")
+    return "".join(out)
 
 
 def _refuse_a_captive(ship: Any) -> None:

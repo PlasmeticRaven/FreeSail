@@ -62,7 +62,11 @@ def seated(w, script, make=captain, every=600, loop=False, **kw) -> Harness:
 
 
 def samples(h: Harness) -> list[dict[str, Any]]:
-    return [t.content for t in h.turns if t.role == DATA and "tool_results" not in t.content]
+    return [
+        t.content
+        for t in h.turns
+        if t.role == DATA and "tool_results" not in t.content and "situation" not in t.content
+    ]  # the situation at the seating is the brief's own data turn, not a sample (package 117)
 
 
 def results(h: Harness, name: str) -> list[Any]:
@@ -576,7 +580,8 @@ def test_a_replys_prose_is_a_note_heard_by_nobody_and_a_say_is_heard():
     )
     assert "I think not." in [e.text for e in _prose_notes(cap)]
     notices = [n for s in samples(cap) if s.get("notices") for n in s["notices"]]
-    assert harness_mod.NOTE_NOT_HEARD.format(owed="a question") in notices
+    heard = harness_mod.HEARD_WORDS[True]  # the captain may say it in the world
+    assert harness_mod.NOTE_NOT_HEARD.format(owed="a question", heard=heard) in notices
     said = [e for e in w.log if e.kind == "agent.said"]
     assert said and said[0].text.endswith("Shorten sail, Mr Pearce.")
     assert cap.agent.empty_count == 0 and cap.agent.empty_noted == 0
@@ -1837,7 +1842,22 @@ def test_a_passage_with_a_captain_below_reported_to_called_and_writing_replays_b
     of the watch (the brig X in sight at night), comes on deck and drafts a book; the game
     saved at the half and at the end replays by its transcript and by its acts to the same
     digests of both hulls' logs (the design's §13: the new lines are functions of the log,
-    the places and the inputs; none is an input of its own)."""
+    the places and the inputs; none is an input of its own).
+
+    The captain's first stand-by is until "speed over 3 knots" where it was "a glass" (package
+    133, carried fault 32): the deck's own doing, later in the run (she is going astern at two
+    knots when he stands by, 181 s, has a knot and a half of headway by 300 s and three as her
+    sail draws, 347 s), sent down to him by the officer.
+    Before, the fixture's `heave to`, given two minutes after `set plain sail`, was refused
+    ("No sail is set on the mainsail to lay aback"); she stood on with her yards square, and
+    every call of the two hours was for that: her sails lifting (sent for at 426 s and 687 s)
+    and taken aback (475 s). Now the order waits for her topsails and she lies hove to
+    (653 s), as the fixture's own words have her, and with "a glass" the deck has nothing to
+    send down for in the two hours. The brig X is not in sight in them on either build (ten
+    miles off at the end; a sail is seen by night by her light alone). Called at 347 s, the
+    captain comes on deck at the next glass (2,147 s) and drafts his book; the replays by both
+    roads agree at the half and at the end. (A first re-aim used "speed under 20 knots", which
+    holds at once: a reader's finding, that the call could then not fail to come.)"""
     import json
 
     from freesail.api.session import ship_factory
@@ -1847,7 +1867,7 @@ def test_a_passage_with_a_captain_below_reported_to_called_and_writing_replays_b
     w, b, hull = _with_the_brig_x(start=datetime(1805, 6, 10, 22, 0))
     script = [
         reply("", call("submit_order", text="go below")),
-        reply("", call("stand_by", until="a glass")),
+        reply("", call("stand_by", until="speed over 3 knots")),
         reply("", call("stand_by", until="a glass")),
         reply("", call("submit_order", text="come on deck")),
         reply(
@@ -2102,3 +2122,32 @@ def test_the_owners_world_order_is_shown_him_as_given_and_no_one_elses_is():
     # the director's own: never the player's
     theirs = dataclasses.replace(e, data={**e.data, "source": "the director"})
     assert not K.owners_world_order(theirs) and not K.his_own(theirs, "captain")
+
+
+def test_the_captains_own_person_is_not_taken_below_by_the_days_work_in_a_vessel_he_commands():
+    """Package 115 D4 (c), the cold review's 5.3 item 6 (play/console-4): in the dispatches'
+    cutter the master is her captain, the player's own person, and the noon's day's work took
+    him to the gunroom for half an hour with no word of the player's. The lead's ruling: the
+    person a seated player is, human or model, is never moved by a routine; a master who
+    keeps the master's station under another captain goes below as before (truth 7-375, the
+    test above). The dispatches as the harbour starts them, riding in Carrick Road: the
+    player's hand on her after her captain's first judgement (an order of the ship's at the
+    prompt, so that the rules captain stands aside), and at noon her master, her captain,
+    works the day's work where he stands, said in the log, and is never in the gunroom."""
+    from freesail.ui.server import prepare_game, server_parser
+
+    args = server_parser().parse_args(["--scenario", "data/scenarios/dispatches-falmouth.yaml"])
+    w = prepare_game(args, say=lambda _line: None)
+    w.run(600)
+    assert w.submit("hoist the colours").kind != "order.rejected"
+    assert w.captain.aside, "the rules captain did not stand aside"
+    captain = w.people.captain
+    assert captain.role == "master" and captain.mirror is w.navigation.master
+    places = []
+    while w.clock.ship_time.hour < 13:
+        w.run(300)
+        places.append(str(w.people.effective_place(captain) or ""))
+    here = [e.text for e in w.log if e.kind == "master.works_here"]
+    assert here and here[0] == f"{captain.name} works the day's work where he stands.", here
+    assert not [e for e in w.log if e.kind == "master.place" and "came on deck" in e.text]
+    assert all(p != "gunroom" for p in places), places

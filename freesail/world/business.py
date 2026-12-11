@@ -206,6 +206,14 @@ def port_means_pounds(world: Any, port: Any) -> float | None:
     return max(prices) * tons if prices else None
 
 
+def _description_file(description: str) -> str:
+    """The ship file of a far description ("frigate"), "" for one the index has not."""
+    from freesail.world.ships import DESCRIPTIONS
+
+    spec = DESCRIPTIONS.get(description)
+    return str(spec["file"]) if spec else ""
+
+
 def _between(when: Any, entry: dict[str, Any]) -> bool:
     """Whether a day falls within an entry's `since` and `until` (ISO dates, either
     absent; package 79a: a blockade drawn only in the years the sources give it)."""
@@ -1068,7 +1076,7 @@ class Business:
     def _in_ordinary(self) -> None:
         """Each nation's ships in ordinary (the knobs' `in_ordinary`) at the region's ports:
         a hull at the anchorage with her sortie, commissioned when the offing is clear."""
-        from freesail.world.regimes import put_in_ordinary
+        from freesail.world.regimes import laid_up_berth, put_in_ordinary
 
         nations = self.world.nations
         ports = self.world.ports
@@ -1077,12 +1085,18 @@ class Business:
                 port = ports.ports.get(str(entry.get("port") or "")) if ports is not None else None
                 if port is None or not self.inside(port.outer_road.position):
                     continue
+                description = str(entry.get("description") or "frigate")
+                # where she floats at the anchorage (fault 38): its mark, else her berth by her
+                # draught; a port with no berth for her has none of her drawn
+                berth, _ = laid_up_berth(self.world, _description_file(description), port)
+                if berth is None:
+                    continue
                 vessel = self._put(
                     "ordinary",
-                    str(entry.get("description") or "frigate"),
+                    description,
                     nation,
                     self._cruiser_name(nation),
-                    port.anchorage.position,
+                    berth,
                     "",
                     "",
                     f"in ordinary at {port.name}",

@@ -102,6 +102,12 @@ class NounTable:
                 kind = existing.kind if existing.kind == noun.kind else "shorthand"
                 plural = existing.plural and noun.plural
                 self.entries[k] = Noun(merged, kind, existing.name, existing.rank, plural)
+        if suggest and phrase not in self._names and self.entries[k].ids == noun.ids:
+            # the plain words of a part whose raw id ("fore.topsail") was entered first under
+            # the same key, unsuggested: still this part's, and so the hint for it (the cold
+            # review of 2026-11-14, 5.3 item 11; package 115 D4: "set the fore topsial" was
+            # offered the fore topsail's lift, halyard and sheet, and never the sail)
+            self._names.append(phrase)
 
     @property
     def names(self) -> list[str]:
@@ -557,7 +563,8 @@ def resolve(ship: Ship, phrase: str, side_word: str | None, verb: str) -> Resolu
         if _fore_and_aft_sheets(ship, ids):
             # "haul the jib sheet" (package 32e): a fore-and-aft sail's pair of sheets named
             # without a side means the working one (the lee sheet; "to windward" the
-            # weather); the verb picks it (orders/verbs.py, `_pick_sheets`)
+            # weather; eased or checked, the sheet that holds the sail); the verb picks it
+            # (orders/verbs.py, `_pick_sheets`)
             return Resolution(ids, noun.kind, noun.name, None, None)
         raise errors.OrderError(
             f"Which {noun.name}: the starboard, the larboard (the weather or the lee), "

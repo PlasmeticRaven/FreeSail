@@ -22,11 +22,15 @@
 # stays_timeout_s from the moment her way went, has she missed stays. Missed stays: the
 # yards are squared as a brace with hands and time (brace_s), the head sheets flattened
 # in, the spanker sheet eased off and the helm put up as an order. A frigate in a working
-# breeze takes five to ten minutes from "ready about" to steady on the new tack; a topsail
+# breeze takes five to ten minutes from "ready about" to steady on the new tack (a frigate's time,
+# JUDGEMENT: no source gives it; Luce 1884 p. 417 gives the moment to haul and no time); a topsail
 # schooner about two and a half, a cutter a minute and a half, a brig as the frigate; the
 # turn itself is the physics' to make.
 id: tack
 verb: tack
+# The work in words (`work:`), read for both forms of its name: "to tack ship", "tacking ship"
+# (the runner's one road, the lead's last list of 2026-11-14, 9; it was a rule of its own there).
+work: tack ship
 applies_to: {class: ship}
 script: tack
 preconditions:
@@ -67,10 +71,19 @@ on_start: {log: "All hands about ship."}
 # full and by on the new tack. With a course the tack is taken off the wind too, luffed up
 # and braced up first. Ordered by its own word she has neither, and ends as she always has.
 # (no defaults declared: absent, they read as none, `freesail/evolutions/expr.py`)
-on_complete: {log: "Tacked; {braced} on the {new_tack} tack, heading {new_course}{course_words}.", kind: ship.tacked, severity: notable}
+# {lateens_said} (package 90, A1b): ", the mainsail on the mast" where a whole lateen ends on the
+# weather side of its mast, left by the order or the practice, and ", but she has not paid off:
+# ..." where a rig of lateens is ended before she has; nothing for any other ship
+on_complete: {log: "Tacked; {braced} on the {new_tack} tack, heading {new_course}{course_words}{lateens_said}.", kind: ship.tacked, severity: notable}
 # The urgent "Missed stays" line is the script's, at the moment she has (kind
 # ship.missed_stays); this line comes when the yards are square and she has fallen off.
-on_fail: {log: "Squared the yards; she fell off on the {old_tack} tack, to try again or to wear.", kind: ship.fell_off, severity: notable}
+# {lies_tack} is the tack she lies on when the line is said (package 133): the old one, or the
+# other where she came through the wind with sternway on her and fell off there. A hull with a
+# whole lateen is told the old one, as before.
+# {fell_off} is "Squared the yards; she fell off", or "She fell off" where she works no braces
+# (`scripts.braces_worked`: a lugger, a boat, or a rig of head yards alone with no square sail
+# set; package 90, A2 and its second pass: `TackScript.words`).
+on_fail: {log: "{fell_off} on the {lies_tack} tack, to try again or to wear.", kind: ship.fell_off, severity: notable}
 # A tack that waited its turn (behind a cast of the lead, a trim) and could not begin when
 # it came, being off the wind or without way, is said in its own words and not in a
 # missed stay's (package 37k; the review's G7: three "she fell off" lines of the Speedwell

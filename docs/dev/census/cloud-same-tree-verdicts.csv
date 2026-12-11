@@ -1,0 +1,2 @@
+# commits run more than once by 'whole suite' with a failure and a success on the same tree (of the last 50 runs) | commit 82053599f235bc02b8d94ecf09f7160a232e3287 | written 2026-11-29 00:21 UTC | Linux x86_64, 4 cores, Python 3.13.18
+sha,runs

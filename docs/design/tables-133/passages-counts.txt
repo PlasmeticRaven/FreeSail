@@ -1,0 +1,33 @@
+The passages the tests sail under the game's own captain (package 126's cruise, an hour, and its gale, three hours, for every ship): the counts, the trunk's beside the build's.
+run | missed stays | taken aback | minutes pressed aback | guns fired | sails and spars lost | (first, second)
+cruise-bilander.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+cruise-brig.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+cruise-corvette-20.txt | 0 0 | 0 1 | 0.0 0.4 | 0 0 | 0 0 | WORSE
+cruise-cutter.txt | 0 0 | 2 2 | 2.0 2.0 | 0 0 | 0 0 | 
+cruise-frigate-36.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+cruise-hermaphrodite-brig.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+cruise-lugger.txt | 1 1 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+cruise-merchant-brig.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+cruise-privateer-schooner.txt | 0 0 | 0 0 | 5.0 1.0 | 0 0 | 0 0 | better
+cruise-razee-44.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+cruise-seventy-four.txt | 1 0 | 0 0 | 0.6 0.0 | 0 0 | 0 0 | better
+cruise-sixty-four.txt | 1 0 | 0 0 | 0.4 0.0 | 0 0 | 0 0 | better
+cruise-smack.txt | 0 0 | 1 1 | 0.3 0.3 | 0 0 | 0 0 | 
+cruise-three-decker.txt | 1 0 | 0 0 | 0.6 0.0 | 0 0 | 0 0 | better
+cruise-topsail-schooner.txt | 0 0 | 0 0 | 5.0 1.0 | 0 0 | 0 0 | better
+gale-bilander.txt | 0 0 | 1 1 | 2.3 2.3 | 0 0 | 0 0 | 
+gale-brig.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+gale-corvette-20.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+gale-cutter.txt | 0 0 | 0 0 | 0.8 0.8 | 0 0 | 0 0 | 
+gale-frigate-36.txt | 0 0 | 1 0 | 2.3 0.0 | 0 0 | 0 0 | better
+gale-hermaphrodite-brig.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+gale-lugger.txt | 0 0 | 0 0 | 0.1 0.1 | 0 0 | 0 0 | 
+gale-merchant-brig.txt | 0 0 | 6 6 | 8.5 8.5 | 0 0 | 0 0 | 
+gale-privateer-schooner.txt | 0 0 | 0 0 | 2.4 0.0 | 0 0 | 0 0 | better
+gale-razee-44.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 1 1 | 
+gale-seventy-four.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+gale-sixty-four.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 1 1 | 
+gale-smack.txt | 0 0 | 2 2 | 0.7 0.7 | 0 0 | 0 0 | 
+gale-three-decker.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+gale-topsail-schooner.txt | 0 0 | 0 0 | 2.4 0.0 | 0 0 | 0 0 | better
+1 worse on the second; 8 better

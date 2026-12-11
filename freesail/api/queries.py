@@ -19,16 +19,19 @@ from __future__ import annotations
 
 from typing import Any
 
+from freesail import units
 from freesail.api import readings, viewer_flags, viewer_guns
 from freesail.core.world import World
 from freesail.crew import bill
 from freesail.crew.model import Crew, Station, Watch
+from freesail.evolutions.scripts import lateens_shifting
 from freesail.physics.oars import oars_of
 from freesail.physics.sails import SAIL_CLASSES
 from freesail.ship.form import stations as drawn_stations
 from freesail.ship.graph import Ship
 from freesail.ship.parts import Line, Sail, SailState, Spar, booms, sail_room
 from freesail.ship.schema import PROFILE_KEYS, STERN_KEYS, HullForm, HullProfile
+from freesail.world.boats import boat_place, boats_in_tow_now, served_boats
 
 
 def weather_block(world: World) -> dict[str, Any]:
@@ -207,7 +210,7 @@ def knowledge_block(world: World) -> dict[str, Any]:
     senses = knowledge.players_senses(world)
     if senses.everything:
         return {"place": "everything", "everything": True, "hidden": [], "words": ""}
-    rows = knowledge.rows_elsewhere(senses)
+    rows = knowledge.rows_elsewhere(senses, world)
     return {
         "place": senses.words(),
         "everything": False,
@@ -319,6 +322,18 @@ def snapshot(world: World) -> dict[str, Any]:
             "stroke": float(oars.stroke),
             "hours": round(float(oars.hours), 2),
         }
+    served = served_boats(ship)
+    if served:
+        # package 90, the lead's nudge 88, item 1: whether each boat is in tow now
+        # (`boats.keep_in_tow`'s rule); and her place, for every ship with a boat (the owner's
+        # T-h of 2026-12-05; Design-Package90-Boat.md §2.5, item 1): aboard, in tow, away or
+        # lost. Left out for a ship with no boat.
+        in_tow = boats_in_tow_now(world)
+        out["boats"] = [
+            {"id": b.id, "in_tow": b.id in in_tow, "place": boat_place(world, b, in_tow)}
+            for b in served
+        ]
+    shifting = lateens_shifting(ship)
     out["sails"] = [
         {
             "id": s.id,
@@ -335,6 +350,10 @@ def snapshot(world: World) -> dict[str, Any]:
             "lug_side": _lug_side(ship, s),  # package 57: a lug drawn on its side of the mast
             # package 75: a settee's yard lowered on deck to be dipped, only while it is
             **_only_when_true(s, "yard_lowered"),
+            # package 90, the lead's nudge 88, item 2: a whole lateen's yard peaked up and its
+            # car passed round its mast, only while its change is in hand (served before only
+            # `in_the_gear`, as a lateen brailed up is)
+            **({"shifting": True} if s.id in shifting else {}),
             # package 98, step 3: a settee's sheet held over to windward, the side it holds the
             # cloth to, only while it is (the viewer drew every settee to leeward)
             **_settee_sheet_side(ship, s),
@@ -594,7 +613,27 @@ def ship_graph(ship: Ship) -> dict[str, Any]:
         "aliases": dict(ship.aliases),
         "guns": action["guns"],
         "ports": action["ports"],
+        **_towed_entry(ship),
     }
+
+
+def _towed_entry(ship: Ship) -> dict[str, Any]:
+    """`{"boats": [...]}`, her boat by her id and name, whether she is towed astern as the graph
+    is served (her `towed`, her place: a file's start, or veered astern since), and her length
+    (package 90, the lead's nudge 88, item 1; her file's `length_ft`, in metres as the graph
+    is): her errands' boat, which stands for all, for every ship with a boat, and any other her
+    file tows (the owner's T-h of 2026-12-05; Design-Package90-Boat.md §2.5, item 1). Nothing
+    for a ship with no boat."""
+    boats = [
+        {
+            "id": b.id,
+            "name": b.name,
+            "towed": bool(getattr(b, "towed", False)),
+            "length_m": units.feet_to_m(float(b.length_ft)),
+        }
+        for b in served_boats(ship)
+    ]
+    return {"boats": boats} if boats else {}
 
 
 # ---------------------------------------------------------------------------
@@ -620,10 +659,11 @@ def _at_work(world: World) -> list[dict[str, Any]]:
     if runner is None:
         return []
     out = []
-    for e in runner.in_progress():
-        if e.get("hands"):
-            entry = {"evolution": e["id"], "subject": e["subject"], "hands": e["hands"]}
-            entry["words"] = _work_words(world, entry)
+    for inst in list(runner.instances):
+        got = inst.assignment.got if inst.assignment is not None else 0
+        if got:
+            entry = {"evolution": inst.evo.id, "subject": inst.subject_id, "hands": got}
+            entry["words"] = _work_words(world, runner, inst)
             out.append(entry)
     return out
 
@@ -653,17 +693,17 @@ def crew_state(world: World) -> dict[str, Any] | None:
     }
 
 
-def _work_words(world: World, entry: dict[str, Any]) -> str:
-    """'at the fore topsail', 'tacking ship', 'sending down topgallant masts'."""
-    from freesail.evolutions.runner import gerund, part_name
+def _work_words(world: World, runner: Any, inst: Any) -> str:
+    """'at the fore topsail', 'tacking ship', 'sending down topgallant masts', 'laying out the
+    kedge': a part's work at its part, the ship's by the name the log gives the work in hand
+    (`Runner.doing`), where this named it again from its id, 'laying out kedge' (the lead's (C8)
+    of 2026-11-14: one place names the work)."""
+    from freesail.evolutions.runner import part_name
 
     ship = world.ship
-    if entry["subject"] in ship.parts:
-        return f"at the {part_name(ship, entry['subject'])}"
-    verb = entry["evolution"].replace("_", " ")
-    first, _, rest = verb.partition(" ")
-    rest = rest or ("ship" if first in ("tack", "wear") else "")
-    return f"{gerund(first)} {rest}".rstrip()
+    if inst.subject_id in ship.parts:
+        return f"at the {part_name(ship, inst.subject_id)}"
+    return runner.doing(inst)
 
 
 def watch_lines(world: World) -> list[str]:
@@ -729,6 +769,12 @@ def muster_lines(world: World) -> list[str]:
         return ["There is no ship's company mustered in this ship."]
     sail_room(world.ship)  # gives the crew its sail room for the muster's line (spec 3b §6.3)
     lines = crew.describe(world.clock)
+    from freesail.world.transfer import passage_words
+
+    passage = passage_words(world)
+    if passage:
+        # her men in her boat for another ship of his (package 60), in neither muster
+        lines.append(passage)
     people = getattr(world, "people", None)
     if people is not None and getattr(people, "_built", False):
         # the named few in their places (spec M7b §14; package 53, truth 100): where each

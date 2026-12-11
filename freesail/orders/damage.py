@@ -59,6 +59,8 @@ DAMAGE_VERBS: tuple[str, ...] = (
     "reeve new lines",
     "fish",
     "rig a jury mast",
+    "rig the relieving tackles",
+    "repair the wheel",
     "cut away the mast",
     "bury the dead",
 )
@@ -93,7 +95,7 @@ def _start(ship: Any, evo_id: str, subject: str, params: dict[str, Any], verb: s
         raise OrderError(f"There is no such evolution as '{evo_id}'.")
     _afloat(ship)
     runner = _runner(ship, verb)
-    text = runner.start(ship, evo_id, subject, params)
+    text = runner.start(ship, evo_id, subject, params, say_wait=False)
     # the runner writes its own started line; work that waits its turn behind other work
     # on the same hold says so in a line of its own (the World leaves the started kind's
     # text to the runner)
@@ -197,6 +199,28 @@ def execute(ship: Any, order: Order) -> Result:
         return "evolution.started", " ".join(texts), data | {"spars": spars}
     if verb == "rig a jury mast":
         return _start(ship, "jury_mast", "ship", {"mast_words": words}, verb)
+    if verb == "rig the relieving tackles":
+        # the helm shot away, the wheel or its ropes (package 115 D4 (e)) or the tiller
+        # (package 90, A3): the tackles to the tiller
+        runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+        if any(
+            getattr(i.evo, "id", "") == "relieving_tackles"
+            for i in getattr(runner, "instances", None) or []
+        ):
+            # given twice: said once, not "will follow" itself (the lead's reading of part D
+            # at 60af48e, item 6)
+            raise OrderError("The hands are rigging the relieving tackles already.")
+        return _start(ship, "relieving_tackles", "ship", {}, verb)
+    if verb == "repair the wheel":
+        # the wheel made good and new wheel-ropes rove (package 116, card 5): with the
+        # relieving tackles rove or without them; on a hull steered by a tiller the spare tiller
+        # shipped, the work named by her helm (package 90, A3: `RepairWheelScript.work`)
+        runner = (getattr(ship, "extra", None) or {}).get("evolutions")
+        for i in getattr(runner, "instances", None) or []:
+            if getattr(i.evo, "id", "") == "repair_wheel":
+                # given twice: said once, the work by its name in hand (`Runner.doing`)
+                raise OrderError(f"The hands are {runner.doing(i)} already.")
+        return _start(ship, "repair_wheel", "ship", {}, verb)
     if verb == "cut away the mast":
         from freesail.orders.resolve import resolve as resolve_noun_
 

@@ -87,6 +87,7 @@ from freesail import units
 from freesail.api.session import make_world
 from freesail.core.events import Severity
 from freesail.core.world import Scenario, World
+from tests.test_lee_ports import LOWEST_LEE_PORT, RAZEE_DECKS  # truth 7-190's rows
 
 FRIGATE = "data/ships/frigate-36.yaml"
 SCHOONER = "data/ships/topsail-schooner.yaml"
@@ -401,7 +402,15 @@ def until(world, kinds, limit: int) -> tuple[list, int]:
 
 
 def test_truth_10_the_frigate_tacks_in_five_to_ten_minutes_and_gains_to_windward():
-    """Luce's "five to ten" minutes. Whether a tack gains or loses ground is a knife's edge
+    """Five to ten minutes: truth 10's own band for a frigate, JUDGEMENT (the spec's,
+    docs/TechnicalSpec-M0-M2.md, which gives no source). It was long given here to Luce: his
+    page on tacking (1884, ch. XXIV, p. 417) gives the moment to haul the after yards and no
+    time. The one time in the repository's Luce is a single occasion: a merchant ship "of about
+    six hundred tons" that slipped her cables under sail and "in less than ten minutes ... was
+    tacked" (Luce 1866, the printing of 1877, "Getting under way", about p. 407). Corrected by
+    package 133 (carried fault 30); the band is as it was.
+
+    Whether a tack gains or loses ground is a knife's edge
     in the model, decided by the way she carries out of stays: as she gathers way on the
     new tack she gripes up with too little way for her helm (spec M5 §33 item 26), and at
     five knots in she may come to, go astern and lose what she gained. Before package
@@ -745,7 +754,8 @@ def test_truth_19_a_tack_belays_the_royals_being_set_and_they_resume_after():
     world.submit("tack ship")
     done, seconds = until(world, ("ship.tacked", "ship.missed_stays"), 900)
     assert [e.kind for e in done] == ["ship.tacked"]
-    # Luce's five to ten minutes (465 s since package 37p's trim, 300 to 420 before)
+    # truth 10's five to ten minutes, a frigate's, JUDGEMENT (no time is Luce's: see truth
+    # 10; 465 s since package 37p's trim, 300 to 420 before)
     assert 300 <= seconds <= 600, f"tacked in {seconds} s"
     belayed = events(world, "evolution.belayed", after=start - 1)
     assert belayed and all("royal" in e.text for e in belayed)
@@ -1273,11 +1283,13 @@ def test_truth_29_studding_sails_flog_and_strain_at_six_points_and_draw_at_nine(
     "with the wind one point free, or forming an angle of seven points with the keel", the
     lower "only ... with the wind abaft the beam". The frigate sets her five weather
     studding sails at nine points in 12 knots of wind and they draw; brought up to six
-    they shake in their gear and every boom whips (a strain line each, the booms at 1.4 to
-    1.5 of their rating); borne away to nine again after ten minutes they draw, and nothing
-    has gone. Twelve knots because it is the least wind in which every boom's strain shows
-    (package 23: in 10 knots one boom warns; in 13 two booms carry away within seven
-    minutes, which is the gate's scene, not the truth's)."""
+    they shake in their gear and every boom whips (a strain line each, the booms at 1.3 to
+    1.4 of their rating since package 90's item 37 rated them for the curve the sailing
+    uses, 1.5 to 1.6 before); borne away to nine again after ten minutes they draw, and
+    nothing has gone. Twelve knots because it is the least wind in which every boom's strain
+    showed (package 23: in 10 knots one boom warned; in 13 two booms carried away within
+    seven minutes, which was the gate's scene, not the truth's; since item 37 none goes in
+    13 knots in the half hour, and the gate's scene is held in 14, `tests/test_studding.py`)."""
     from test_studding import NINE_POINTS, weather_studding_sails_at_nine_points
 
     world = weather_studding_sails_at_nine_points(FRIGATE, 12.0)
@@ -1589,7 +1601,10 @@ def test_truth_35_shorten_sail_fires_once_after_two_minutes_over_thirty_and_not_
     forenoon. A gust to 32 knots that lasts two minutes less a second and falls away does
     not fire it; 32 knots held two minutes does, once, and the wind staying over thirty
     does not fire it again; under thirty for a second less than the dwell (300 s) and up
-    again does not; under thirty for the dwell and up again for two minutes does."""
+    again does not; under thirty for the dwell and up again for two minutes does. In 32 knots
+    the routine is in time and nothing carries away; from the same start a blow of 36 knots
+    held carries a studding-sail boom away before the routine's two minutes, a boom the first
+    spar to go (package 90, item 37: the booms rated as the rule intended)."""
     world = running_under_all_sail(datetime(1805, 6, 1, 10, 0))
     world.submit(SHORTEN_SAIL)
     name = "shorten sail for weather"
@@ -1622,14 +1637,33 @@ def test_truth_35_shorten_sail_fires_once_after_two_minutes_over_thirty_and_not_
     blow(world, 32.0)
     run(world, 121)
     assert rule.fired == 2
-    # the routine's two minutes are long for studding sails before the wind in 32 knots:
-    # every boom whips on the first second of the blow and one carries away on the
-    # second, before the routine can fire (docs/dev/TuningNotes.md, milestone 4a); since
-    # package 57 (Steel's staysails in all sail) the main topmast boom goes first, where the
-    # fore topgallant boom went before
-    lost = events(world, "spar.carried_away")
-    assert lost and lost[0].subject == "main.topmast.studdingsail_boom.larboard"
-    assert all("studdingsail_boom" in (e.subject or "") for e in lost), "booms, nothing else"
+    # the routine's two minutes were long for studding sails before the wind in 32 knots:
+    # every boom whipped on the first second of the blow and one carried away on the second,
+    # before the routine could fire (docs/dev/TuningNotes.md, milestone 4a); from package 57
+    # (Steel's staysails in all sail) the main topmast boom went first, where the fore
+    # topgallant boom went before. Since package 90's item 37 (the owner's choice (a) of its
+    # question 2: the generator's studding peak read from the engine's curves, 1.44 for the
+    # 1.25 it kept since package 10) the booms are rated as the rule intended, a seventh
+    # stronger: in 32 knots they whip, at about 2.1 of their rating at most, and none carries away
+    # in the whole run, the routine in time (old: the main topmast boom, larboard, on the 2nd
+    # second of the first blow; TuningNotes, "Package 90, A0"). Like the old clause it holds
+    # by the strain stream's draw at the seed: over 1.5 of its rating a spar may carry away,
+    # and the booms reach about 2.1 and the main and mizzen royal yards 1.90 and 1.92 (measured)
+    assert events(world, "spar.carried_away") == [], "the routine in time: nothing carries away"
+    # the strain's road, kept: from the same start a blow of 36 knots held carries a boom away
+    # before the routine's two minutes, a boom the first spar to go; which boom and when is
+    # the strain stream's draw (measured: the fore lower boom, starboard, on the 2nd second
+    # and three more booms by 102 s, nothing else; the booms at 2.79 of their rating against
+    # the royal yards' 2.51 and 2.54, so that "nothing but booms" would be a finer edge than
+    # the story needs; in 37 knots the mizzen royal yard goes first)
+    world = running_under_all_sail(datetime(1805, 6, 1, 10, 0))
+    world.submit(SHORTEN_SAIL)
+    t0 = world.clock.tick
+    blow(world, 36.0)
+    run(world, 121)
+    lost = events(world, "spar.carried_away", t0)
+    assert lost and lost[0].tick - t0 < 120, "a boom goes before the routine's two minutes"
+    assert "studdingsail_boom" in (lost[0].subject or ""), "a boom the first spar to go"
 
 
 # 36: keep her full
@@ -1941,7 +1975,12 @@ LOST = ("sail.blown_out", "spar.carried_away", "line.parted")
 # (two reefs were in; the first measurement had three and the close reef refused); the
 # captain's "make sail after the gale" at 05:55 and the topgallants set again at 06:34;
 # plain sail from about 07:00.
-GATE_DAY_SUNSET_TICK = 57052
+# Package 133 (carried fault 27a; re-measured): the watch braces her yards for the course as
+# her sail is made (340), she runs further to the south-eastward by sunset and the sun sets
+# on her 83 s sooner; every other tick of the pinned day's routines (the heavy weather, the
+# three shortenings, the fourteen trims on a shift, the topgallants again) is as it was,
+# nothing lost; 656 lines for 613, six strain warnings for two.
+GATE_DAY_SUNSET_TICK = 56969  # package 133 (57052 before)
 GATE_DAY_HEAVY_WEATHER_TICK = 74336
 GATE_DAY_TOPGALLANTS_AGAIN_TICK = 95650
 # Package 29b (all hands a pool action; trim on a shift; the grouped lines): the three
@@ -2489,24 +2528,37 @@ GATE_5A_DAY_SAVES = (16 * 3600, 21 * 3600)
 # staysail set at 01:26; nothing lost, no spar carried away; "make sail after the gale"
 # at 08:13 and the captain's "topgallants again" at 08:52 (before this package it had not
 # fired by nine).
-GATE_5A_SUNSET_TICK = 57039
-GATE_5A_SHORTEN_SAIL_TICK = 63200
-GATE_5A_GALE_CANVAS_TICK = 69115
-GATE_5A_HEAVY_WEATHER_TICK = 74245
-GATE_5A_FIRST_SQUALL_TICK = 76673
-GATE_5A_CLOSE_REEFS_IN_TICK = 75099  # package 57 (75103 before)
-GATE_5A_MAKE_SAIL_TICK = 101624
-GATE_5A_TOPGALLANTS_AGAIN_TICK = 103978  # 103976 before package 37p
+# Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at the
+# start on a compass course with her yards square as rigged, the watch braces them for the
+# course as the sail goes up (354, "Sail is made and she is steered SE (135°): the watch
+# braces her yards for the course", braced 14 degrees from square at 420), where before they
+# stood square till the book's first trim. She stands on from another place and the systems'
+# wind and sea reach her at other minutes: every tick of the day's routines moves by one to
+# eight minutes, old beside new below; the starter's "shorten sail for weather" fires a
+# second time (65389: the topgallants already in, a second reef in the topsails), where it
+# fired once; the close reefs are in before the first squall as before (75226 and 76838; 65
+# knots); nothing is lost and no spar is carried away, as before; 33 strain warnings for 40.
+GATE_5A_SUNSET_TICK = 56986  # package 133 (57039 before)
+GATE_5A_SHORTEN_SAIL_TICK = 63254  # package 133 (63200 before)
+GATE_5A_SHORTEN_SAIL_AGAIN_TICK = 65389  # package 133 (once only before)
+GATE_5A_GALE_CANVAS_TICK = 69613  # package 133 (69115 before)
+GATE_5A_HEAVY_WEATHER_TICK = 74344  # package 133 (74245 before)
+GATE_5A_FIRST_SQUALL_TICK = 76838  # package 133 (76673 before)
+GATE_5A_CLOSE_REEFS_IN_TICK = 75226  # package 133 (75099 at package 57; 75103 before)
+GATE_5A_MAKE_SAIL_TICK = 101744  # package 133 (101624 before)
+GATE_5A_TOPGALLANTS_AGAIN_TICK = 104135  # package 133 (103978 before; 103976 before 37p)
 GATE_5A_LOST: list[str] = []
 # The sea's words through the day: a short chopping sea from 05:04, a heavy sea from
 # 20:45 as the gale comes on, a very heavy sea from 01:51, and going down to a heavy sea
 # at 08:26, hours after the wind eased (the ten-minute mean under a moderate gale from
 # about five).
+# Package 133 (27a, above; she is in another place): a heavy sea from 61440 (60300 before), a
+# very heavy sea from 79200 (78660), going down to a heavy sea at 101280 (102360).
 GATE_5A_SEA_TICKS = {
     "A short chopping sea getting up.": 3840,
-    "A heavy sea getting up.": 60300,
-    "A very heavy sea getting up.": 78660,
-    "A heavy sea, the sea going down.": 102360,
+    "A heavy sea getting up.": 61440,
+    "A very heavy sea getting up.": 79200,
+    "A heavy sea, the sea going down.": 101280,
 }
 # Package 32e (the sheet holds the trim): every tick of the day's routines held; the
 # lines are the starter book's "tend the sheets" firing every glass (fifty-seven times, the
@@ -2521,8 +2573,16 @@ GATE_5A_SEA_TICKS = {
 # the fore topmast staysail taken in at once as loaded near its rating, the gale over the
 # storm line); the topgallants again two seconds later; nothing lost.
 # the well's order gone from the starter book, and its two held lines with it (2026-10-21)
-GATE_5A_DAY_LINES = 623  # 625 at package 57 (620 at 45c, 621 at 45, 616 before 37p)
-GATE_5A_DAY_DIGEST = "1680cb1391720dd8"  # bff57a00218b7ec5 at 57 (a235022bc8bf8bc7 at 45c)
+# package 127: one dire warning added (623 before), the states unmoved
+# package 133 (27a, above): 683 lines (624 before)
+GATE_5A_DAY_LINES = 683  # 624 before package 133 (625 at 57; 620 at 45c, 621 at 45)
+# package 75, the trim's words by the alias: the trim's reply names each sail by its file's
+# first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
+# the same, proved by bisection (the base head 93a15ee5 gives 1680cb1391720dd8; TuningNotes)
+# package 127, words alone, the states unmoved: was 0325e18ce782b58b
+# (the trim's words (1680cb1391720dd8 before))
+# package 133 (27a, above; a day of other minutes): was b08d96950c77baac
+GATE_5A_DAY_DIGEST = "1ff738c8bf48ed2d"
 
 
 def the_gate_day_under_systems(until: int = GATE_5A_DAY_TICKS, saves=GATE_5A_DAY_SAVES):
@@ -2599,7 +2659,8 @@ def test_the_day_under_systems_alone_at_seed_7_has_its_own_constants(gate_5a_day
         (GATE_5A_SUNSET_TICK, "By standing order 'night routine': taking in the royals.")
     ]
     assert sorted({t for t, _ in by_order(world, "shorten sail for weather")}) == [
-        GATE_5A_SHORTEN_SAIL_TICK
+        GATE_5A_SHORTEN_SAIL_TICK,
+        GATE_5A_SHORTEN_SAIL_AGAIN_TICK,
     ]
     assert sorted({t for t, _ in by_order(world, "gale canvas")}) == [GATE_5A_GALE_CANVAS_TICK]
     heavy = by_order(world, "heavy weather")
@@ -2922,13 +2983,23 @@ GATE_5B_THICK_HOURS = 16
 # her hail 57480 → 57120, the pilot aboard 57540 → 57180; 768 → 746 lines (the noon's,
 # the cast's and the bearings' words; fewer courses for the point worked, fourteen).
 # The thick passage: below its test (she takes the ground).
+# Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at the
+# departure on a compass course with her yards square as rigged, the watch braces them for
+# the course as the sail goes up (329, "Sail is made and she is steered N (1°): the watch
+# braces her yards for the course", braced 15 degrees from square at 385), where before they
+# stood square till the book's first trim. She runs her distance sooner: the noon, the heave
+# to and the cast in the Soundings fall on their old ticks (the noon's latitude 49° 28' N for
+# 49° 26'); the landfall 43800 (45180); the course for Falmouth shaped 52799 (54331); the
+# cutter sighted 54240 (55620), her hail 55920 (57240), the pilot aboard 55980 (57300); the
+# outer road 57097 (58299); the anchor 57436 in fourteen fathoms (58651 in ten and a half),
+# brought up 58390 (59603); 750 lines (746). Never aback, nothing lost, no wear, as before.
 GATE_5B_NOON_TICK = 28740
 GATE_5B_CAST_TICK = 30117  # package 57 (30118 before)
 GATE_5B_HOVE_TO_TICK = 29012  # "Hove to on the larboard tack", her way off first (29013)
-GATE_5B_LANDFALL_TICK = 45180  # 44820 before package 37j
-GATE_5B_ROADS_TICK = 58299  # the outer road, the first cast under twenty fathoms (58298 before)
-GATE_5B_ANCHORED_TICK = 58651  # the best bower let go (package 57; 58652 before)
-GATE_5B_BROUGHT_UP_TICK = 59603  # brought up, the sails furled (package 57; 59628 before)
+GATE_5B_LANDFALL_TICK = 43800  # package 133 (45180 since 37j; 44820 before it)
+GATE_5B_ROADS_TICK = 57097  # the outer road, the first cast under twenty fathoms (58299 before 133)
+GATE_5B_ANCHORED_TICK = 57436  # the best bower let go (package 133; 58651 at 57)
+GATE_5B_BROUGHT_UP_TICK = 58390  # brought up, the sails furled (package 133; 59603 at 57)
 # Package 33c (spec M5 open item 15): every tick held, every line but the standing
 # runtime's own the same; the lines moved by the held lines said the first time and then
 # once a watch (the frigate 157 to 18, the schooner 155 to 15, the thick passage 31 to
@@ -2966,13 +3037,21 @@ GATE_5B_BROUGHT_UP_TICK = 59603  # brought up, the sails furled (package 57; 596
 
 # (37j merged after 37h and 37k, 2026-10-09: the figures below are 37j's as measured on
 # its branch; the six passages are re-measured on the merged tree by the lead, below.)
-GATE_5B_SAIL_SIGHTED_TICK = 55620  # "Sail ho! A sail right ahead" (package 57; 55500)
-GATE_5B_PILOT_HAIL_TICK = 57240  # the cutter hails within four cables (package 57; 57120)
-GATE_5B_PILOT_ABOARD_TICK = 57300  # the pilot aboard, a minute after (package 57; 57180)
-GATE_5B_LINES = 731  # the well's order gone, its two held lines (2026-10-21; 733 at 56, 729 at 57)
+GATE_5B_SAIL_SIGHTED_TICK = 54240  # "Sail ho! A sail right ahead" (package 133; 55620 at 57)
+GATE_5B_PILOT_HAIL_TICK = 55920  # the cutter hails within four cables (package 133; 57240 at 57)
+GATE_5B_PILOT_ABOARD_TICK = 55980  # the pilot aboard, a minute after (package 133; 57300 at 57)
+# package 127: 15 turn-waits (731 before), the states unmoved
+# package 133 (27a, above): 750 lines (746 since the well's order went, 2026-10-21; 733 at 56)
+GATE_5B_LINES = 750
 # decision 45, the pilot's news: 750b3c658d6973c3 before; package 37p (9a0c4168d6987405 before)
+# package 75, the trim's words by the alias: the trim's reply names each sail by its file's
+# first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
+# the same, proved by bisection (the base head 93a15ee5 gives 9a1f2802ba7c6533; TuningNotes)
+# package 127, words alone, the states unmoved: was 2c38f76132521e4e
 GATE_5B_DIGEST = (
-    "9a1f2802ba7c6533"  # the well (2026-10-21; c8c81b7617e4e0fd at 56, 5f682b9f676a2db4 at 57)
+    # package 133 (27a, above; a passage of other minutes): was ab9ef3aa02c65cbc (the trim's
+    # words; 9a1f2802ba7c6533 before, the well, 2026-10-21)
+    "642140ecfe415383"
 )
 # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
 # Lizard and its lights at one look, the account a cable and a half out after the
@@ -3027,7 +3106,12 @@ GATE_5B_SCHOONER_BROUGHT_UP_TICK = 58224  # brought up (58213 before package 37p
 # passages above it; missed at the fold-in, re-pinned at package 68 (found on the way: the
 # tree before 68 gives these figures, and the tree before the fold-in, 953caab, the old
 # with the two "sound the well" lines at tick 0 the whole difference)
-GATE_5B_SCHOONER_LINES = 766  # the well (768 at 56, 763 at package 45)
+# package 115 D3 and D4 (c): the book fitted, the master works the noon on deck (766 before);
+# the lead's reading at 60af48e, item 6: the night routine fitted down to the studdingsails
+# left out, its two entering lines and its sunset refusal gone (769 at 60af48e)
+GATE_5B_SCHOONER_LINES = (
+    788  # 127: 21 turn-waits, 1 fill-away (766 before); the well (768 at 56, 763 at package 45)
+)
 # decision 45, the pilot's news: 70018ada5004a81e before; package 37p (d6031efa9808a2b1 before)
 # package 58a, the recurring lines: a trim waiting for hands or the lead's cast said again in
 # the same words is routine, not notable; every tick and line the same (TuningNotes, 58a)
@@ -3038,19 +3122,46 @@ GATE_5B_SCHOONER_LINES = 766  # the well (768 at 56, 763 at package 45)
 # done" list; every tick and every other line the same; the toggle (`storm.listed_lines` made
 # the identity on the merged tree) gives the old digest (TuningNotes, the ruled builds, (3))
 # (old beside new: 2b68e8b1f60e8496 at 58a; b9acdeac6354f3bf, the well; b7c16adc at 56)
-GATE_5B_SCHOONER_DIGEST = "3a1698037811b753"  # 75's ruled build (3)
-GATE_5B_THICK_LANDFALL_TICK = 53880  # package 57 (53820 before; 54420 before package 37j)
+# 75's words, passed by the lead by its lines (3a1698037811b753 before); 75's ruled build (3)
+# with package 115 D's mends on top, passed by the lead by their lines on the joined tree
+# (b5f35676ef8183d0 with 75 alone; 3bcbaeccd01fc4e5 on 115 D's own tree)
+# package 90, A2 (the words of a rig with no yards, at their cause, its wider reach): the
+# schooner, whose yards are head yards alone, mans her head braces to heave to and fill away
+# (28741, 30178 and 56925: "Hands to the after braces; heave to." and "Fill away; man the after
+# braces." before); three lines' words, the 766 lines, every tick and every kind the same
+# (be166d89d06a1992 before; TuningNotes, "Package 90, A2")
+GATE_5B_SCHOONER_DIGEST = (
+    # package 127, words alone, the states unmoved: was 0fef1c52128ce9b2
+    "636d72442bc90ccf"
+)
+# Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
+# the departure on a compass course with her yards square as rigged, the watch braces
+# them for the course as the sail goes up (329, "Sail is made and she is steered N (0°): the
+# watch braces her yards for the course", braced 16 degrees from square at 385), where on the
+# trunk they stood square until the trim at 8309; she logs seven knots and three quarters at
+# 3638 (six and a half), the run by account at noon 58 miles (55), and the land about Black
+# Head is raised close aboard 18 minutes sooner: 52800 (53880), the account 7.93 miles out
+# there (8.07), put about and tacked at 53029 (54115) heading S (176°) (S by E, 170°), never
+# aground; 474 lines (475), the ellipse 5.83 E and 4.61 N (5.74 and 4.89)
+GATE_5B_THICK_LANDFALL_TICK = 52800  # package 133 (53880 at package 57; 53820 before it)
 # Package 37m (2026-10-09): every tick to the landfall stands; at it the book's `steer S`
 # puts her about for the starboard tack and keeps her full and by (37j's grounding on
 # Black Head at 56081 gone), 475 → 478 lines (docs/dev/TuningNotes.md, package 37m).
-GATE_5B_THICK_TACKED_TICK = 54115  # put about off Black Head, full and by (54063 before 57)
-GATE_5B_THICK_LINES = 469  # the well's order gone (2026-10-21; 471 at 57, 472 at 45, 495 at 37p)
+GATE_5B_THICK_TACKED_TICK = 53029  # put about off Black Head, full and by (133; 54115 at 57)
+# package 127: 6 turn-waits (469 before), the states unmoved
+GATE_5B_THICK_LINES = 474  # package 133 (475 since the well's order went, 2026-10-21; 471 at 57)
 # package 75, B3.4, the lead's ruling 2 (the word by Luce 1884 p. 417): put about off Black Head
 # with both courses hauled up in the gear, the frigate hauls her after yards by "Main-topsail
 # haul." where she said "Rise tacks and sheets. Mainsail haul."; every tick and line the same,
 # proved by bisection (the old word restored gives 6f062dc60419f52c again; TuningNotes, B3.4);
 # before it: 6f062dc60419f52c, the well, 2026-10-21; 155a46cede6c96a3 at 57, e358748a1eae5fc6 at 45
-GATE_5B_THICK_DIGEST = "9ce8174ebc6948c6"  # ruling 2 (6f062dc60419f52c before it, above)
+# package 75, the trim's words by the alias: the trim's reply names each sail by its file's
+# first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
+# the same, proved by bisection (the base head 93a15ee5 gives 9ce8174ebc6948c6; TuningNotes)
+# package 127, words alone, the states unmoved: was f119ec763d2b442e
+# (the trim's words (9ce8174ebc6948c6 at ruling 2))
+# package 133, the course-bracing from the departure (27a, above): was 9bb89611336bcc3c
+GATE_5B_THICK_DIGEST = "631bf1138e0f502e"
 
 
 def the_landfall(log):
@@ -3365,7 +3476,8 @@ def test_the_passage_for_gate_5b_at_seed_7_has_its_own_constants(gate_5b_passage
     # rounded by a point east of them
     # (package 37f: and the course for the point worked again every glass on the way)
     made_good = [e for e in courses if (e.data.get("allowing") or {}).get("made_good")]
-    assert len(made_good) == 17 and all(e.data["allowing"]["by"] == "book" for e in made_good)
+    # package 133: sixteen (seventeen before: she is in a glass sooner, the constants above)
+    assert len(made_good) == 16 and all(e.data["allowing"]["by"] == "book" for e in made_good)
     assert len([e for e in courses if e.actor == "standing order 'the course for the point'"]) > 12
     assert " to make it good; the allowance holds till the tide turns, " in made_good[0].text
     assert [e.actor for e in courses if e.text.startswith("Shaped a course for Falmouth")] == [
@@ -3499,8 +3611,9 @@ def test_the_passage_in_thick_weather_makes_its_landfall_wrong_on_the_reckoning(
     )
     tacked = [x for x in log if x.kind == "ship.tacked"]
     assert [x.tick for x in tacked] == [GATE_5B_THICK_TACKED_TICK]
-    # package 57: 170 degrees (171 before), her new rig aloft
-    assert tacked[0].text.endswith("on the starboard tack, heading S by E (170°), full and by.")
+    # package 57: 170 degrees (171 before), her new rig aloft; package 133 (27a, the landfall
+    # sooner): S (176°), was S by E (170°)
+    assert tacked[0].text.endswith("on the starboard tack, heading S (176°), full and by.")
     assert not [x for x in log if x.kind == "ship.aground"]
     # package 37p: put about, she came up with too little way, was taken aback and boxed
     # off by the helm (54424, two minutes aback), and the book's "keep her full" bore her
@@ -4115,7 +4228,9 @@ GATE_5C_CRUISE_WEARS_AT_LEAST = 8  # wore ship on the station, and once for the 
 # re-measured at 37j's merge, the tuning notes saying both.)
 # (37j merged after 37h and 37k, 2026-10-09: the figures below are 37j's as measured on
 # its branch; the six passages are re-measured on the merged tree by the lead, below.)
-GATE_5C_CRUISE_LINES = 2242  # package 56, the glass (2225 at package 57)
+GATE_5C_CRUISE_LINES = (
+    2268  # 127: 26 turn-waits (2242 before); package 56, the glass (2225 at package 57)
+)
 # the judgement a sentence of its own after a shaped course's line (the lead, after 37m;
 # 348b07dd901580a7 at package 37m, 15e7f10b2ca8eb9a on the merged tree before it)
 # decision 45, the pilot's news: f603c2724a58fef1 before; package 37p (24428443ec6992f9 before)
@@ -4124,7 +4239,21 @@ GATE_5C_CRUISE_LINES = 2242  # package 56, the glass (2225 at package 57)
 # package 75, SW-4: the Palinure made out "a brig-sloop of war, ten ports a side" (RMG ZAZ4491,
 # read), where the words had sixteen; every tick and line the same, proved by bisection (the
 # word put back gives 5a62f6fca122c6ad again; docs/dev/TuningNotes.md, SW-4)
-GATE_5C_CRUISE_DIGEST = "1e7f8ab24b84e6f7"  # SW-4 (5a62f6fca122c6ad at 58a; 728522e26dd25a49 at 56)
+# package 75, the trim's words by the alias: the trim's reply names each sail by its file's
+# first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
+# the same, proved by bisection (the base head 93a15ee5 gives 1e7f8ab24b84e6f7; TuningNotes)
+# 75's words, passed by the lead by its lines (1e7f8ab24b84e6f7 on the trunk before); the trim's
+# words (1e7f8ab24b84e6f7 at SW-4)
+# with package 115 D's mends on top, passed by the lead by their lines on the joined tree
+# (81b0b08a63bf068e with 75 alone; 46300a9a567b80d7 on 115 D's own tree)
+GATE_5C_CRUISE_DIGEST = (
+    # package 127, words alone, the states unmoved: was bdd6ce8a97a33140
+    # package 133, words alone (carried faults 27 and 37: a trim whose braces wait says so,
+    # 27c; a trim from sharp up says the upper yards are braced in, 37a): thirteen lines'
+    # words, all of the trim's, the 2,268 lines, every tick and every kind the same: was
+    # 96ed44410bfc8e9c
+    "2d6f7f84bed551da"
+)
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
 GATE_5C_MERCHANT_UNDER_WAY_TICK = 16007  # under way on the ebb, starboard tack, S by E
@@ -4251,7 +4380,10 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 12
 # the Goulet at 111661, when the Mingan is sighted a danger, her sails lift, the Mingan
 # closes, the land is ahead and the pilot warns (five calls, 111661 to 112801, one for a
 # thing): seven lines more, every tick the same (the lines are said and nothing moves)
-GATE_5C_MERCHANT_LINES = 3103  # 98 step 5 (3107 at 65 step 3, 3100 at 58b, 3099 at 68)
+# package 115 D4 (c): the master works the noon on deck, no reports or calls sent below to him (3103
+# before)
+# package 127: 36 turn-waits, 2 fill-away (3096 before), the states unmoved
+GATE_5C_MERCHANT_LINES = 3134  # 98 step 5 (3107 at 65 step 3, 3100 at 58b, 3099 at 68)
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4259,7 +4391,25 @@ GATE_5C_MERCHANT_LINES = 3103  # 98 step 5 (3107 at 65 step 3, 3100 at 58b, 3099
 # the merged tree of 58a and 58b (2026-10-23): 58b alone gave 26c859e23ceccd42; the digest reads
 # severity, and 58a's recurring lines are routine in this passage too
 # package 65, step 3: the mate's two reports and five calls (6abbbff4d7fa1a57 at 58b)
-GATE_5C_MERCHANT_DIGEST = "40bcef34afd0cec4"  # package 98, step 5 (6436eb06a665f379 at 65)
+# 75's words, passed by the lead by its lines (40bcef34afd0cec4 before); package 98, step 5
+# (6436eb06a665f379 at 65)
+# with package 115 D's mends on top, passed by the lead by their lines on the joined tree
+# (ad35e60bf5d3737d with 75 alone; 82a1447152be8b82 on 115 D's own tree)
+# package 90, A2 (the words of a rig with no yards, at their cause): the schooner, whose yards
+# are head yards alone, mans her head braces to heave to and fill away (17461, 18301, 89192 and
+# 90359: "Hands to the after braces; heave to.", "Fill away; man the after braces." before) and
+# is not told to brace in after yards she has not as she wears (90475: "Stand by to wear ship.
+# Up helm; brace in the after yards." before); five lines' words, the 3,096 lines, every tick
+# and every kind the same (16272dee77120779 before; TuningNotes, "Package 90, A2")
+GATE_5C_MERCHANT_DIGEST = (
+    # package 127, words alone, the states unmoved: was 8259996fb122428e
+    # package 133, words alone (carried fault 27, 27c: a trim whose braces wait says so, "Two
+    # yards to be braced to the wind, ...; the braces wait for hands: ..." in sixteen lines
+    # and "...; the braces wait their turn, behind work the hands are still at" in one, where
+    # it said "Braced two yards to the wind, ..."): seventeen lines' words, all of the trim's,
+    # the 3,134 lines, every tick and every kind the same: was e8f0311b30fa8cb2
+    "a0147facde00afaa"
+)
 
 
 def _people(world) -> list[dict]:
@@ -4710,7 +4860,8 @@ GATE_6A_INTENT_BOAT_FOR_PRICES_TICK = 111300
 GATE_6A_INTENT_SOLD_TICK = None
 # package 65, step 3: the boat away for the prices at 111619 is reported to the master below
 # a minute later (one line more, every tick the same)
-GATE_6A_INTENT_LINES = 2079  # package 65, step 3 (2078 at 58b, 2160 at 68, 1698 at 56, 1684 at 43b)
+# package 127: 27 turn-waits, 2 fill-away (2079 before), the states unmoved
+GATE_6A_INTENT_LINES = 2108  # package 65, step 3 (2078 at 58b, 2160 at 68, 1698 at 56, 1684 at 43b)
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -4719,7 +4870,23 @@ GATE_6A_INTENT_LINES = 2079  # package 65, step 3 (2078 at 58b, 2160 at 68, 1698
 # package 68, riding: 8eead2f4521f2a61 (90061f779b7db484 before)
 # the merged tree of 58a and 58b (2026-10-23): 58b alone gave b498761052da0862; the digest reads
 # severity, and 58a's recurring lines are routine in this passage too
-GATE_6A_INTENT_DIGEST = "9d9efe6b21c17060"  # package 98, step 5 (8744d3e56cfc9508 at 65)
+# 75's words, passed by the lead by its lines (9d9efe6b21c17060 before); package 98, step 5
+# (8744d3e56cfc9508 at 65)
+# package 90, A2 (the words of a rig with no yards, at their cause, its wider reach): the
+# schooner, whose yards are head yards alone, mans her head braces to heave to and fill away
+# (19081, 19921, 30721, 32090, 64861, 66054, 83341, 84524, 97741 and 99087: "Hands to the after
+# braces; heave to." and "Fill away; man the after braces." before) and is not told to brace in
+# after yards she has not as she wears (88141: "... Up helm; brace in the after yards." before);
+# eleven lines' words, the 2,079 lines, every tick and every kind the same (5d3cbbc5f4d33b84
+# before; TuningNotes, "Package 90, A2")
+GATE_6A_INTENT_DIGEST = (
+    # package 127, words alone, the states unmoved: was 7239b1a1ed45736f
+    # package 133, words alone (carried faults 27 and 37: a trim whose braces wait says so,
+    # 27c; a trim from sharp up says the upper yards are braced in, 37a): seventeen lines'
+    # words, all of the trim's, the 2,108 lines, every tick and every kind the same: was
+    # 75517a6246a755f4
+    "de33d6ed41f12624"
+)
 
 
 @pytest.fixture(scope="module")
@@ -4739,11 +4906,26 @@ def test_truth_77_the_two_scenarios_sail_under_their_books_with_the_captain_name
     floor is the game as it was)." Each has its captain named (the master of the
     schooner, the captain of the frigate, by the wardroom file's binding), with no intent,
     so that he stands aside and the book sails her: not one judgement under his actor,
-    and the digests package 37m pinned (the constants' tests above)."""
-    for (world, _moments, _saved), digest in (
-        (gate_5c_merchant, GATE_5C_MERCHANT_DIGEST),
-        (gate_5c_cruise, GATE_5C_CRUISE_DIGEST),
+    and the digests package 37m pinned (the constants' tests above).
+
+    Package 127, at the lead's ruling: beside each digest her line count and her end state
+    (the tick, her position to a millionth of a degree, her heading and her way), so that a
+    change of words alone is read as words: the digests moved with 36 and 26 lines of waits
+    said (3096 to 3134 and 2242 to 2268 lines), her end state the same to the bit."""
+    ends = {
+        "merchant": (GATE_5C_MERCHANT_LINES, 129600, (48.328859, -4.496049), (5.833137, -0.088528)),
+        "cruise": (GATE_5C_CRUISE_LINES, 172800, (48.687572, -5.580345), (6.238577, 1.281860)),
+    }
+    for (world, _moments, _saved), digest, which in (
+        (gate_5c_merchant, GATE_5C_MERCHANT_DIGEST, "merchant"),
+        (gate_5c_cruise, GATE_5C_CRUISE_DIGEST, "cruise"),
     ):
+        lines, tick, (lat, lon), (heading, way) = ends[which]
+        assert len(world.log) == lines and world.clock.tick == tick, which
+        assert world.ship.dyn.heading == pytest.approx(heading, abs=1e-6), which
+        assert world.ship.dyn.u == pytest.approx(way, abs=1e-6), which  # her way, m/s
+        assert world.position.lat_deg == pytest.approx(lat, abs=1e-6), which
+        assert world.position.lon_deg == pytest.approx(lon, abs=1e-6), which
         cap = world.captain
         assert cap is not None and cap.name and cap.intent is None
         assert not cap.active and not cap.commands and cap.books
@@ -4904,7 +5086,20 @@ GATE_6A_FAKE_CAPTAIN_LINES = GATE_5C_MERCHANT_LINES + 12  # his 7, the harness's
 # the merged tree of 58a and 58b (2026-10-23): 58b alone gave 0949c109116fc4a1; the digest reads
 # severity, and 58a's recurring lines are routine in this passage too
 # package 65, step 3: the merchant passage's seven lines more (dfaa7ab3bdd70295 at step 2)
-GATE_6A_FAKE_CAPTAIN_DIGEST = "c0bf4b51621ad91f"  # package 98, step 5 (7076e667c2bc41e3 at 65)
+# 75's words, passed by the lead by its lines (c0bf4b51621ad91f before); package 98, step 5
+# (7076e667c2bc41e3 at 65)
+# with package 115 D's mends on top, passed by the lead by their lines on the joined tree
+# (2cc02c95ad794bc8 with 75 alone; de0f8c03bd2663df on 115 D's own tree)
+# package 90, A2 (the words of a rig with no yards, at their cause, its wider reach): the
+# merchant passage's five lines as GATE_5C_MERCHANT_DIGEST's (17461, 18301, 89192, 90359 and
+# 90475), the 3,108 lines, every tick and every kind the same (f47f7bc0daabc950 before;
+# TuningNotes, "Package 90, A2")
+GATE_6A_FAKE_CAPTAIN_DIGEST = (
+    # package 127, words alone, the states unmoved: was 50529f09d4de955e
+    # package 133, words alone: the merchant passage's seventeen lines of the trim's, as
+    # GATE_5C_MERCHANT_DIGEST's: was bdb0c738930bd644
+    "14f972e3302ae0a7"
+)
 
 
 def the_passage_under_the_fake_captain(path: str, hours: int, orders: list[str]):
@@ -5296,7 +5491,9 @@ def test_truth_85_a_game_saved_with_three_seated_loads_from_its_checkpoint_with_
     for name, note in ((CAPTAIN, "The captain's own note."), (OFFICER, "The officer's own note.")):
         h = back.agents[name]
         h.take_over(Fake([reply("", call("read_journal", kind="notes"))]))
-        assert "The station's journal:" in h.brief.text()
+        # package 117: the journal is the game's words, in the situation sent as data
+        assert "The station's journal:" in h.brief.situation
+        assert "The station's journal:" not in h.brief.text()
         read = tools_mod.call(back, name, "read_journal", {"kind": "notes"})
         assert any(e["text"] == note for e in read["entries"]), name
     read = tools_mod.read_journal(back, MASTER, kind="notes")
@@ -5440,7 +5637,11 @@ DIRECTED_DAY_ORDERS = [
     "intent: bound for Falmouth",
     'ship: a cutter "Lark" of Britain at 49 28 N 5 40 W, bound for Falmouth',
     'weather: low "the gale" radius 450 km at 1805-06-12T22:00 -800 800 965',
-    'weather: low "a soft low" radius 500 km at 1805-06-12T16:00 -700 500 1006',
+    # package 115 C: 1010 hPa, which the brief's 27 knots admit with the summer field
+    # standing (24.8 knots at its hardest, judged by the weather's own functions). It was
+    # 1006: 11 knots by its own bell, which was all the limit then read, and 28.5 with the
+    # field, over the brief (`docs/dev/TuningNotes.md`, package 115, part C)
+    'weather: low "a soft low" radius 500 km at 1805-06-12T16:00 -700 500 1010',
     "aboard: a cask found stove",
     "aboard: the fore topmast is found sprung",
     "news: war declared between Britain and Denmark",
@@ -6631,7 +6832,11 @@ def test_truth_7b_108_py_m_freesail_opens_the_harbour_and_shows_a_started_game_a
                     assert proc.poll() is None and time.monotonic() < deadline
                     time.sleep(0.2)
             assert first.status_code == 307 and first.headers["location"] == "/harbour"
-            assert "the harbour" in c.get("/harbour").text
+            harbour_page = c.get("/harbour").text
+            assert "the harbour" in harbour_page
+            # the game's own page from here on, its origin and its mark (package 115)
+            mark = re.search(r'name="freesail-page" content="([^"]+)"', harbour_page).group(1)
+            c.headers.update({"x-freesail-page": mark, "origin": url})
             r = c.post(
                 "/api/harbour/start",
                 json={
@@ -6683,7 +6888,7 @@ def test_truth_7b_109_a_scenario_by_the_maker_loads_as_a_hand_made_one_and_reads
     form and written again, the same bytes; and the hand-made file itself read into the
     form and written with nothing changed is itself."""
     pytest.importorskip("fastapi")
-    from fastapi.testclient import TestClient
+    from own_page import PageClient
 
     from freesail.core.world import Scenario, World
     from freesail.ui.console import start_world
@@ -6695,7 +6900,7 @@ def test_truth_7b_109_a_scenario_by_the_maker_loads_as_a_hand_made_one_and_reads
     driver = Driver(World(seed=1805, scenario=Scenario()))
     app = create_app(driver, harbour=Harbour(driver, settings_path=settings))
     hand = HARBOUR_ROOT / "data" / "scenarios" / "smack-falmouth.yaml"
-    with TestClient(app) as c:
+    with PageClient(app) as c:
         got = c.get("/api/harbour/scenario", params={"path": "data/scenarios/smack-falmouth.yaml"})
         fields = got.json()["fields"]
         made = c.post("/api/harbour/scenario", json={"fields": fields, "name": "smack"}).json()
@@ -6747,8 +6952,8 @@ def test_truth_7b_110_the_settings_hold_no_key_and_a_models_name_in_them_reaches
     the desktop client's file (likewise); a game started from the harbour and saved, its
     log and its save hold no word of it; nor does anything the harbour says."""
     pytest.importorskip("fastapi")
-    from fastapi.testclient import TestClient
     from messages_api import fake_store
+    from own_page import PageClient
 
     from freesail import settings as S
     from freesail.agents.api import KEYRING_ACCOUNT, KEYRING_SERVICE
@@ -6777,9 +6982,11 @@ def test_truth_7b_110_the_settings_hold_no_key_and_a_models_name_in_them_reaches
             S.save_settings(s, path)
     assert path.read_text(encoding="utf-8") == kept
     driver = Driver(World(seed=1805, scenario=Scenario()))
-    app = create_app(driver, harbour=Harbour(driver, settings_path=path))
+    app = create_app(
+        driver, harbour=Harbour(driver, settings_path=path), saves_dir=tmp_path / "saves"
+    )
     said: list[str] = []
-    with TestClient(app) as c:
+    with PageClient(app) as c:
         said.append(c.get("/api/harbour/state").text)
         assert "is in the credential store" in said[-1]
         r = c.post(
@@ -6791,8 +6998,9 @@ def test_truth_7b_110_the_settings_hold_no_key_and_a_models_name_in_them_reaches
         assert PLACEHOLDER_MODEL in Path(d["path"]).read_text(encoding="utf-8")
         assert not S.inside_repository(d["path"])
         c.post("/api/driver", json={"action": "tick", "value": 600})
-        save = tmp_path / "game.json"
-        c.post("/api/driver", json={"action": "save", "value": str(save)})
+        # a save over the server is named and lies in the saves place (package 115)
+        save = app.state.driver.places.saves / "game.json"
+        c.post("/api/driver", json={"action": "save", "value": "game"})
         said.append(c.get("/api/log", params={"limit": 5000}).text)
         said.append(c.get("/api/harbour/state").text)
         said.append(c.get("/api/save").text)
@@ -7483,7 +7691,11 @@ def _captain_standing_by_a_glass(stranger_at: str, destination: str):
 def _samples(h) -> list[dict]:
     from freesail.agents.model import DATA
 
-    return [t.content for t in h.turns if t.role == DATA and "tool_results" not in t.content]
+    return [
+        t.content
+        for t in h.turns
+        if t.role == DATA and "tool_results" not in t.content and "situation" not in t.content
+    ]  # the situation at the seating is the brief's own data turn, not a sample (package 117)
 
 
 def test_truth_7b_124_a_second_sample_carries_what_changed_and_still_waiting_what_is_new():
@@ -7678,7 +7890,7 @@ def test_truth_7b_130_a_seat_starts_the_api_door_admits_it_under_its_budget_and_
         monkeypatch.setenv("PYTHON_KEYRING_BACKEND", "keyring.backends.null.Keyring")
         live = Live(port)
         try:
-            with httpx.Client(base_url=live.url, timeout=60) as c:
+            with httpx.Client(base_url=live.url, timeout=60, headers=live.page) as c:
                 c.post(
                     "/api/harbour/start", json={"scenario": "data/scenarios/lesson-falmouth.yaml"}
                 )
@@ -8128,8 +8340,19 @@ def test_truth_7_134_two_cutters_at_pistol_shot_one_broadside_strikes_and_the_da
     ship (rule 1)."""
     w, v, enemy, battery = _two_cutters_at_pistol_shot()
     assert battery.target == v.id and battery.engaged == "starboard"
+    # package 115 D1 (the lead's hold ruling): the fire held now stays held, so the word is
+    # given when the engaged side is run out and primed (30 s after the engage, measured:
+    # every starboard gun loaded, run out and primed, none fired). OLD: the word at once,
+    # the engage having turned the hold into "as they bear", and the first minute's fire
+    # (two or more) was the guns' own as they bore; NEW: the broadside at the word, three
+    # shot, one struck her
+    assert not any(g.fired for g in w.ship.guns.values())
+    w.run(30)
+    side = [g for g in w.ship.guns.values() if g.side == "starboard" and g.serves]
+    assert all(battery.ready(g) for g in side) and not any(g.fired for g in side)
     said = w.submit("fire")
     assert said.kind == "guns.fire", said.text
+    assert "3 guns ready to go together" in said.text, said.text
     w.run(70)
     fired = [e for e in w.log if e.kind == "action.fired"]
     assert fired and fired[0].data["fired"] >= 2, [e.text for e in fired]
@@ -8337,11 +8560,21 @@ def test_truth_7_136_a_tack_with_the_guns_served_is_slower_by_exactly_the_hands_
     """Spec M7 §8 and §8a: "a tack with the guns run out takes longer than the same tack
     cleared", by the fighting book's priority (the design of item 1). The frigate close
     hauled on the starboard tack (truth 10's world): cleared, she tacks in 447 s at seed
-    7; at quarters with the guns run out under `sail before guns` the bill lends the tack
-    half of every gun's crew (84 hands, said from where) and she tacks in 436 s with the
-    guns gone short; under `guns before sail` the trimmers alone have her, and she tacks
-    in 642 s. The player never queues a thing: the order is given and the bill finds the
-    hands."""
+    7. At quarters with the guns run out the tack is worked as package 75's B7.c has it
+    (`docs/design/Design-Ship-Bellerophon.md` §6.7, as mended at its review): its party is
+    one watch, 111 hands, worked first by her 44 trimmers, her helm, powder, carpenter's
+    crew and surgeon's mates keeping their stations. Under `sail before guns` the bill lends
+    the rest, 67 hands, whole crews from the end that bears least (the bow chasers and the
+    guns, Nos. 10 to 13 and 15 to 17, said from where), and she tacks in 468 s; under `guns
+    before sail` nothing is lent, the tack goes short (44 hands of 111, said), its crew
+    factor 111/44 through it, and she tacks in 453 s, slower than cleared (from 290 and 295
+    degrees, 528 and 458 s against 343 and 370 cleared). Before B7.c the bill lent half of
+    every gun's crew (84 hands) and she tacked in 436 s under `sail before guns` and 642 s
+    under `guns before sail`, the tack counting every man at the guns as wanted for it; at
+    B7.c, before its review, the tack drew on every hand idle at quarters (76, the helm and
+    the powder among them), lent 44 and tacked in 468 s, and under `guns before sail` went
+    short 76 of 111 in 433 s, quicker than cleared. The player never queues a thing: the
+    order is given and the bill finds the hands."""
 
     def tack(at_quarters: bool, priority: str = "sail before guns"):
         w = close_hauled_on_starboard(FRIGATE, heading=292.5)
@@ -8354,20 +8587,28 @@ def test_truth_7_136_a_tack_with_the_guns_served_is_slower_by_exactly_the_hands_
             w.run(120)
         t0 = w.clock.tick
         w.submit("tack ship")
+        runner = w.ship.extra["evolutions"]
+        inst = next(i for i in runner.instances if i.evo.id == "tack")
+        factor = runner._crew_factor(inst, False)
         done, seconds = until(w, ("ship.tacked", "ship.missed_stays"), 1200)
         assert done and done[0].kind == "ship.tacked", (priority, [e.text for e in done])
         robbed = [e for e in w.log if e.tick > t0 and e.kind == "quarters.robbed"]
-        return seconds, robbed
+        short = [e for e in w.log if e.tick > t0 and e.kind == "evolution.short_handed"]
+        return seconds, robbed, short, factor
 
-    cleared, none_robbed = tack(False)
+    cleared, none_robbed, _, _ = tack(False)
     assert not none_robbed and 285 <= cleared <= 600
-    sail_first, robbed = tack(True)
-    assert robbed and robbed[0].data["hands"] >= 40, [r.text for r in robbed]
-    assert "taken from the guns" in robbed[0].text
+    sail_first, robbed, short, factor = tack(True)
+    # what the watch wants beyond the trimmers (111 - 44), not half of every crew (84)
+    assert [r.data["hands"] for r in robbed] == [111 - 44], [r.text for r in robbed]
+    assert "taken from the bow chasers and the guns, Nos." in robbed[0].text, robbed[0].text
+    assert not short and factor == pytest.approx(1.0, abs=1e-3), ([e.text for e in short], factor)
     assert sail_first <= cleared * 1.15, f"{sail_first} s against {cleared} s cleared"
-    guns_first, robbed2 = tack(True, "guns before sail")
+    guns_first, robbed2, short2, factor2 = tack(True, "guns before sail")
     assert not robbed2
-    assert guns_first >= cleared * 1.25, f"{guns_first} s against {cleared} s cleared"
+    assert short2 and (short2[0].data["hands_got"], short2[0].data["hands_wanted"]) == (44, 111)
+    assert factor2 == pytest.approx(111 / 44, abs=1e-3), factor2
+    assert cleared < guns_first <= 600, f"{guns_first} s against {cleared} s cleared"
 
 
 def test_truth_7_137_a_merchant_brig_fired_into_strikes_by_morale_and_the_log_says_why():
@@ -8488,7 +8729,10 @@ def test_truth_7_141_firing_on_a_sail_not_made_out_as_an_enemy_is_told_not_refus
     """Rule 3, the least of it (the brief's item 7): a ship that fires on a sail not at war
     with her is not refused; the consequence is told once (`action.unrecognised`) and her
     state carries it (`ship.extra["outlaw"]`) for the ports' stance to read; 71's colours,
-    private signal and hail plug in where the lookout's nation is read."""
+    private signal and hail plug in where the lookout's nation is read. The sail is named
+    (the lead's last list of 2026-11-14, item 1): 'her' is the nearest enemy who may be
+    fought and, with none in sight, the order is refused in words, where it fell back to the
+    nearest sail, the road this truth took to the American cutter."""
     from freesail.combat.guns import battery_of
 
     w = make_world(SEED, CUTTER, _action_scenario())
@@ -8498,7 +8742,7 @@ def test_truth_7_141_firing_on_a_sail_not_made_out_as_an_enemy_is_told_not_refus
     enemy.ship.dyn.heading = heading
     w.submit("hold your fire")
     w.run(65)
-    said = w.submit("engage her to starboard")
+    said = w.submit("engage the cutter to starboard")
     assert said.kind == "guns.engage"
     w.submit("fire")
     w.run(70)
@@ -8708,7 +8952,14 @@ def test_truth_7_145_a_convoy_of_four_under_a_commodore_tacks_in_succession_on_o
     their making. At seed 7 the hoist is up at 798 (the hands slow at it: ordered at 600
     behind a wear), seen at 840, read at 900, and the four are about at 900, 1080, 1260
     and 1440 (840, 1020, 1200, 1380 while the hoist flew from the book's minute and not
-    from the hands' finishing, mended in the package)."""
+    from the hands' finishing, mended in the package).
+
+    Package 133 (carried fault 27; re-measured): the commodore, braced for her course by her
+    watch (172), is kept full and by where the helm wore her (worn 301 to 678), so the hoist,
+    ordered at 600, waits 36 s for hands at her sail and her braces and not for a wear: bent
+    on at 636 (678), up at 761 (798), seen at 780 (840), read at 840 (900), and the four are
+    about at 840, 1020, 1200 and 1380 (900, 1080, 1260 and 1440). The band of the hoist keeps
+    its sixty seconds about the new measure."""
     from freesail.world.scenarios import begin, load_scenario, make_scenario_world
 
     sf = load_scenario(CONVOY)
@@ -8739,7 +8990,8 @@ def test_truth_7_145_a_convoy_of_four_under_a_commodore_tacks_in_succession_on_o
     assert up + 60 <= ticks[0] <= up + 120
     answered = [e for e in w.log if e.kind == "signal.answered"]
     assert len(answered) == 4
-    assert 780 <= up <= 840 and ticks == [900, 1080, 1260, 1440], (up, ticks)
+    # package 133: 761 in 743..803, and a minute sooner each (798 in 780..840; 900 to 1440)
+    assert 743 <= up <= 803 and ticks == [840, 1020, 1200, 1380], (up, ticks)
 
 
 def test_truth_7_146_a_telegraphic_sentence_takes_the_hoists_and_the_minutes_the_book_says():
@@ -9038,7 +9290,24 @@ def test_truth_7_152_a_convoy_of_six_keeps_its_order_and_the_book_signals_the_st
     no answer; on the one clock she bluffs a reply, is judged an enemy, and the commodore
     closes the convoy round him first); at 7200 and after, every ship
     within 165 m of her station (the far station leg holds at the tolerance's edge, half a
-    cable, and the lookout's rounding adds the rest)."""
+    cable, and the lookout's rounding adds the rest).
+
+    Package 127, at the lead's rulings: a take-in now countermands the setting of its sail
+    (truth 7-787), so the commodore no longer lies aback eight minutes after her tack with her
+    topgallants half set, and from her old place the privateer stood off at two miles and more:
+    no exchange and no straggler. The scenario as shipped places her a cable nearer
+    (data/scenarios/convoy-six.yaml), and she comes down: the private signal, her false reply,
+    the convoy closed round the commodore (No. 8) and, as the convoy closes, the Friendship a
+    straggler. Old (2040, 2182, 2340, 6060), from the commodore's stall; new (3360, 3442, 3540,
+    5880). Every ship within the 165 m from 7800, as before (152 m at the most, measured)
+
+    Package 133 (carried fault 27; re-measured): the commodore, braced for her course by her
+    watch and kept full and by, is not worn at 301 nor tacked at 1567 and makes four knots
+    from the start; the Friendship, a mile astern, has been out of her station ten minutes
+    at 1260 and is signalled then, before the privateer's exchange and not as the convoy
+    closes: (1260, 1333, 1500, 7080) for (3360, 3442, 3540, 5880). The convoy standing on
+    the faster, the dull sailer regains her station twenty minutes later than she did. Every
+    ship within the 165 m from 7800, as before (92 m at the most; 152 before)."""
     w = _scenario_world(CONVOY_SIX)
     sq = w.squadrons.find("the Falmouth trade")
     assert sq is not None and sq.kind == "convoy" and sq.commander == "the ship"
@@ -9063,7 +9332,9 @@ def test_truth_7_152_a_convoy_of_six_keeps_its_order_and_the_book_signals_the_st
     when = (ordered[0].tick, made[0].tick, answered[0].tick, back[0].tick)
     # package 88 (the recovery when aback, `captains.ABACK_RECOVER`): (2760, 2866, 3000, 6420)
     # before and with the switch off; 5280 for the last before 84's step 6 (the one clock)
-    assert when == (2040, 2182, 2340, 6060), when
+    # package 127: (2040, 2182, 2340, 6060) from the commodore's stall, before (4)
+    # package 133: (3360, 3442, 3540, 5880) before the watch braced her yards for the course
+    assert when == (1260, 1333, 1500, 7080), when
     worst = 0.0
     for _ in range(6):
         w.run(600)
@@ -9072,13 +9343,60 @@ def test_truth_7_152_a_convoy_of_six_keeps_its_order_and_the_book_signals_the_st
     assert not sq.stragglers and not sq.prizes
 
 
+def test_truth_7_153_the_scenario_as_shipped_shows_the_privateers_exchange_with_the_escort():
+    """The owner's convoy as a player opens it (data/scenarios/convoy-six.yaml, seed 7): the
+    schooner comes down within signal distance under British colours, the commodore shows the
+    private signal (shown 2940, up 3011), she answers it wrong and is judged an enemy under false
+    colours (urgent, 3180), and the convoy is closed round the commodore (No. 8 ordered 3240, up
+    3311; before package 133: 3240, 3300 and 3371, below). Old, the trunk before package 127:
+    shown 3600, up 3707, judged 3960, No. 8 ordered 4020, up 4966, from the commodore's eight
+    minutes aback; package 127's first build, the
+    privateer where she lay: none of it (she looked on from 2.13 miles and more). The scenario
+    places her a cable nearer, its own cause for the day (the lead's ruling E1).
+
+    Package 133 (carried fault 27a; re-measured): the watch braces the commodore's yards for
+    her course as her sail is made (172), so at 300 the course shaped allows less leeway (NE,
+    47 degrees, for NE by N, 39) and lies on her own larboard tack: she is kept full and by
+    and is not worn round (worn 301 to 678 on the trunk), nor tacked at 1567 and aback at 1810.
+    The schooner, promoted at 960 (1020), is not wearing when she bends on her reply, which is
+    up at 3142 (3223). Shown 2940 and up 3011 as before; judged 3180 (3240), No. 8 ordered
+    3240 (3300), up 3311 (3371)."""
+    w = _scenario_world(CONVOY_SIX)
+    w.run(3600)
+    shown = [e.tick for e in w.log if e.kind == "order.accepted" and "private signal" in e.text]
+    up = [e.tick for e in w.log if e.kind == "signal.made" and "private signal" in e.text]
+    judged = [e for e in w.log if e.kind == "signal.private_judged"]
+    close = [e.tick for e in w.log if e.kind == "signal.made" and "No. 8" in e.text]
+    assert shown[:1] == [2940] and up[:1] == [3011], (shown, up)
+    # package 133 (27a): judged 3180, No. 8 up 3311 (3240 and 3371 on the trunk)
+    assert [e.tick for e in judged] == [3180] and judged[0].severity.value == "urgent"
+    assert "false colours, an enemy" in judged[0].text
+    assert close[:1] == [3311], close
+
+
 def test_truth_7_153_the_privateer_investigates_the_convoy_and_evades_the_escort_at_two_miles():
     """Spec M7 §22's privateer doctrine in the owner's scenario: the French schooner five
     miles to windward of the convoy makes it out, works down to investigate, and finding a
     man of war of the King's within her doctrine's distance (data/captains/privateer.yaml,
     `man_of_war_nm`) she evades and stands away; no merchantman is cut out, since none is
     uncovered. At seed 7 she is investigating at 600, evading by 3600 at two miles from the
-    commodore, and twenty miles off by 10800."""
+    commodore, and twenty miles off by 10800.
+
+    Package 127, at the lead's rulings: a take-in now countermands the setting of its sail
+    (truth 7-787), so the commodore stalls less after her tack, and from her old place the
+    schooner's path closed only to 2.13 miles, short of where she makes out the escort (from
+    investigating she evades on being overmatched, measured: with the overmatched transitions
+    taken out she evades later and outside the band). The scenario as shipped places her a
+    cable nearer (data/scenarios/convoy-six.yaml). Old: evading by 3600 at 1.98 miles, 21 miles
+    off at 10800. New: evading from 2940 at 1.98 miles, 1.98 at 3600, 17.9 miles off at 10800.
+    The window is narrow and is a fault carried (docs/dev/TuningNotes.md, package 127): a
+    promoted privateer's near lookout makes out colours at two miles without the glass her far
+    brain read them by at three, and her near investigating does not close the stranger, so
+    0.05 to 0.15 mile nearer passes, 0.2 and 0.25 end outside the band at 3600, and 0.35 and 0.5
+    never evade.
+
+    Package 133, re-aimed at the lead's word: evading from 2940 at 1.98 miles, 1.80 at 3600, and
+    7.05 miles off at 10800, never closing once she evades (the comment at the pins)."""
     w = _scenario_world(CONVOY_SIX)
     from freesail.world.geo import bearing_and_distance
 
@@ -9086,12 +9404,41 @@ def test_truth_7_153_the_privateer_investigates_the_convoy_and_evades_the_escort
     assert pv is not None and pv.nation == "france" and pv.brain is not None
     w.run(600)
     assert pv.brain.state == "investigating a stranger", pv.brain.state
-    w.run(3000)
+    took_up = None
+    for _ in range(50):
+        w.run(60)
+        if took_up is None and pv.brain.state == "evading":
+            took_up = bearing_and_distance(w.position, pv.position)[1] / units.NAUTICAL_MILE
+    assert took_up is not None and took_up <= 2.0, took_up  # she makes out the escort at two miles
     d_at_1h = bearing_and_distance(w.position, pv.position)[1] / units.NAUTICAL_MILE
     assert pv.brain.state == "evading" and 1.5 <= d_at_1h <= 3.0, (pv.brain.state, d_at_1h)
-    w.run(7200)
-    d_at_3h = bearing_and_distance(w.position, pv.position)[1] / units.NAUTICAL_MILE
-    assert d_at_3h >= 15.0, d_at_3h
+    # Package 133 (the lead's word of 2026-12-04, given twice): 7.05 miles off at three hours.
+    # Old beside new, three deep. Before the package 17.85, the bound 15.0, sixteen in the
+    # hundred under its measure. On the package's first rules 9.47, the bound 8.0: the watch
+    # braces the commodore's yards for her course (carried fault 27), she is kept full and by
+    # where the helm wore her, and the tracks of two captains fall otherwise. On its final
+    # rules 7.05, the bound 5.9, sixteen in the hundred under its measure still: the 9.47 was
+    # measured before the helm's answer to a missed tack was tied to a course held for her
+    # sail; the commodore, put about outright by the helm at 4620 with 2.3 kn on her, misses
+    # stays (4710) and is left as before the package, and stands SE by E until her captain's
+    # next course (6420), nearer the privateer's track.
+    # It is the geometry of two captains and not her handling: evading, she is never taken
+    # aback now and makes 5.4 to 6.3 kn the whole of it (before the package she wore, was taken
+    # aback and tacked twice, and made 1.3 to 6.7 kn); but she hauls off from the escort's
+    # bearing alone, which now leads her NE, then E and E by S, all but along the commodore's
+    # own course as he beats to the south-eastward, where her first course was NE by N and her
+    # tacks took her NNW. What the truth is for is pinned beside it: once she is evading she
+    # never closes the escort again, her distance at each ten minutes after the hour not less
+    # than the last (it was so before the package: 1.99, 2.69, 3.77, 3.82, 4.86 ... 17.85; and
+    # is now: 1.80, 2.08, 2.64, 3.45, 4.02, 4.47, 4.97, 5.49, 5.89, 6.17, 6.46, 6.75, 7.05).
+    opening = [d_at_1h]
+    for _ in range(12):
+        w.run(600)
+        opening.append(bearing_and_distance(w.position, pv.position)[1] / units.NAUTICAL_MILE)
+    assert pv.brain.state == "evading", pv.brain.state
+    assert all(b >= a for a, b in zip(opening, opening[1:], strict=False)), opening
+    d_at_3h = opening[-1]
+    assert d_at_3h >= 5.9, d_at_3h  # 7.05
     sq = w.squadrons.find("the Falmouth trade")
     assert not sq.prizes and all(not w.vessels.get(m).struck for m in sq.others())
 
@@ -9124,8 +9471,11 @@ def test_truth_7_154_the_blockade_is_blown_off_brest_and_the_hortense_slips_out_
     w.run(21600)
     assert any(t == 37920 and "restored" in words for t, words in sq.history), sq.history
     assert naiad.brain.intent_words == "blockade Brest"
-    sortie = [e for e in w.log if e.kind == "regime.sortie"]
-    assert [e.tick for e in sortie] == [43200], sortie
+    # the Hortense out at 43200, by her own story (package 118: out of the sight of the
+    # Ushant station the sortie is no line of the player's log, and his log is not read)
+    sortie = [t for t, words in hortense.story if "slipped out" in words]
+    assert sortie == [43200], hortense.story
+    assert not any(e.kind == "regime.sortie" for e in w.log)
     assert hortense.regime == "" and hortense.brain is not None
     assert hortense.intent_words == "cruise off the Lizard within 20 miles"
     assert w.captain.state == "keeping station"
@@ -10469,18 +10819,21 @@ def test_truth_7_180_the_boarders_are_repulsed_by_a_whole_company_awake_and_the_
     assert f.lost_attack > f.lost_defence > 0
 
 
-def test_truth_7_181_the_boarders_carry_a_deck_held_by_the_marines_and_the_colours_come_down():
-    """Spec M7 §11a: the deck won. Against the same frigate at quarters, her gun crews at
-    their guns and the deck held by her marines, the helm, the trimmers and the
-    quarterdeck, the boarders with their arms served out carry it in a few rounds: her
-    colours come down 'carried by boarding' (the strike's own line, the far body struck for
-    the moment of it), and (package 74, step 2: the officer on the deck won takes possession
-    at once) she is a prize of ours alongside, her record saying how; the losses by name on
-    both bills, hers the prisoners'. The pin moved by 74: on the trunk she lay struck and no
-    prize; the fight's bands are as they were."""
+def test_truth_7_181a_a_frigates_deck_held_by_her_marines_at_her_own_temper_holds():
+    """Spec M7 §11a, the deck held; restated by the lead's ruling of 2026-11-14 on package 115
+    D1 (the owner told). OLD SENTENCE: "the boarders carry a deck held by the marines and the
+    colours come down". It passed because the French frigate, never fired on, was given the
+    default temper (0.70) by the boarding's asking where her own captain's doctrine gives
+    0.88 (`combat.morale.morale_of`, mended). NEW SENTENCE: at her own temper a frigate's
+    deck held by her marines, the helm, the trimmers and the quarterdeck HOLDS against a
+    boarding party of about her defenders' number: the boarders are repulsed, her temper
+    above theirs in every round, and they lose more men than she does. Round table at seed 7
+    (attacker men, temper | defender men, temper): old r1 98, .647 | 118, .700 ... r10 95,
+    .374 | 92, .291 carried (lost 43 and 55); new r1 100, .632 | 118, .877 ... r9 94, .291 |
+    99, .597 repulsed (lost 59 and 44). Asserted by direction, not by its figures. The deck
+    carried when her defenders are reduced is truth 7-181b."""
     from freesail.combat import boarding as B
     from freesail.combat import small_arms as SA
-    from freesail.world import prizes as P
     from tests.test_fight import _alongside
 
     w, v, enemy = _alongside(10.0, her_quarters=True)
@@ -10495,12 +10848,54 @@ def test_truth_7_181_the_boarders_carry_a_deck_held_by_the_marines_and_the_colou
         if f is not None and f.over:
             break
     f = B.fight_of(w.ship)
-    assert f.over == "carried" and 2 <= f.round <= 12, (f.over, f.round)
-    assert any("carried by boarding" in e.text for e in events(enemy, "action.struck"))
-    assert events(w, "action.carried") and events(w, "prize.taken")
-    assert P.is_prize(v) and not v.struck and P.record_of(v)["how"] == "carried by boarding"
-    assert f.lost_defence > f.lost_attack > 0
-    assert "of them hurt" in enemy.readings.words("prisoners")
+    assert f.over == "repulsed", (f.over, f.round)
+    rounds = [e.data for e in events(w, "action.boarding")]
+    assert rounds and all(r["temper_defence"] > r["temper_attack"] for r in rounds), rounds
+    assert f.lost_attack > f.lost_defence > 0
+    assert not v.struck and not enemy.ship.extra.get("struck")
+
+
+def test_truth_7_181b_a_deck_is_carried_when_its_defenders_are_reduced_the_contests_sum():
+    """The deck carried, the second of 7-181's two sentences (the lead's ruling of 2026-11-14
+    on package 115 D1). A TEST OF THE CONTEST'S SUM, NOT OF A FIGHT: no road the game offers
+    today brings a frigate's boarders to a reduced French frigate (measured: her fit men put
+    on the sick list a tenth at a time by the world's own order, 264 to 161, and the boarders
+    still repulsed, their own temper falling under its line; our fire drives the two ships
+    out of the grapnel's throw and in forty minutes takes eleven of her men; the brigs the
+    far detail offers carry no marines and drift beyond the throw), so the rule is tried at
+    its own level: the men, their arms, the tempers and the cover in, the end out, by the
+    contest's own `_strength` and `_verdict`. A hundred boarders at temper 0.6 against her
+    marines and deck stations at her own 0.88: carried under 34 defenders, contested from 35
+    to 136, repulsed from 137; and carried at any number when her temper falls under her
+    line, repulsed when theirs does."""
+    from freesail.combat.boarding import CONTEST_ROUNDS, _strength, _verdict
+
+    def end(boarders, ta, defenders, td, line_a=0.3, line_d=0.3, round_no=3):
+        sa = _strength([(None, 1.0)] * boarders, ta, 1.0)
+        sd = _strength([(None, 1.0)] * defenders, td, 1.0)
+        return _verdict(boarders, sa, ta, line_a, defenders, sd, td, line_d, round_no)
+
+    table = [
+        # (boarders, their temper, defenders, her temper) -> the end
+        ((100, 0.6, 30, 0.88), "carried"),
+        ((100, 0.6, 32, 0.88), "carried"),
+        ((100, 0.6, 34, 0.88), "carried"),
+        ((100, 0.6, 35, 0.88), ""),
+        ((100, 0.6, 37, 0.88), ""),
+        ((100, 0.6, 40, 0.88), ""),
+        ((100, 0.6, 118, 0.88), ""),
+        ((100, 0.6, 135, 0.88), ""),
+        ((100, 0.6, 136, 0.88), ""),
+        ((100, 0.6, 137, 0.88), "repulsed"),
+        ((100, 0.6, 140, 0.88), "repulsed"),
+        ((100, 0.6, 118, 0.29), "carried"),  # her temper under her line
+        ((100, 0.29, 118, 0.88), "repulsed"),  # theirs under theirs
+        ((100, 0.6, 0, 0.88), "carried"),
+        ((0, 0.6, 118, 0.88), "repulsed"),
+    ]
+    for (b, ta, d, td), want in table:
+        assert end(b, ta, d, td) == want, ((b, ta, d, td), end(b, ta, d, td), want)
+    assert end(100, 0.6, 118, 0.88, round_no=CONTEST_ROUNDS) == "contested"
 
 
 def test_truth_7_182_a_station_holder_hit_has_the_two_roads_at_parity_and_killed_is_stood_down():
@@ -10625,7 +11020,1619 @@ def test_truth_7_184_the_leak_scenario_mans_the_pumps_at_a_foot_and_left_alone_l
     assert not w2.ship_lost
 
 
-@pytest.mark.slow
+# ---------------------------------------------------------------------------
+# Package 75: the ships (docs/design/Build-Ships.md §15): truths 7-185 to 7-199, and 7-230 of
+# the spare block 7-230 to 7-239 the lead gave the package (2026-10-28), each drafted in its
+# builder's file and moved here at Phase 5 (2026-11-14), its helpers where they live; truth
+# 7-231 of the same block stands beside the far fight's truths (after 7-369), as its row says
+# ---------------------------------------------------------------------------
+
+
+def test_truth_7_185_the_generator_writes_every_file_and_every_port_gun_stands_on_its_port(
+    tmp_path,
+):
+    """Package 75, B8 at SW-2 (Build-Ships.md §15, row 7-185; the brief's item 6), drafted in
+    `tests/test_profiles.py` and moved here at Phase 5 (2026-11-14), its helpers and its bands
+    where they live. On no world and no seed: the generator run into a scratch directory. The
+    generated set equals the committed set and each file is equal, compared as text. Every port
+    gun of every fit of every file names its deck and stands on a triple of that deck within
+    0.01 m, its (x_m, height_m) to the triple's x and sill. Each file's lowest sill in its
+    source's band (`LOWEST_SILL_BANDS`, the brig's old beside new): measured 2.19, 1.57, 1.57,
+    1.00, 0.95, 0.95, 1.53 and 1.98 m (the owner's machine, 2026-10-31). **Re-run at Phase 5
+    with every file** (§15), on the merged tree: eighteen files (thirteen hulls and the five
+    boats), 582 port guns over every fit, each on its triple. The new ships' lowest sills are
+    their own truths', not this table's: the *Neufchatel*'s 1.50 m (7-192), the 74's 1.57 m
+    (7-194); and the bilander's 1.34 m is her design's, the deck at her waist and sixteen inches
+    (Bil-D §3.2; `tests/test_bilander.py`), no source giving a bilander's sill."""
+    import subprocess
+
+    from freesail.combat.ports import PORT_PLACES
+    from freesail.ship.profile import ports_of
+    from tests.test_profiles import LOWEST_SILL_BANDS, ROOT, SHIP_FILES, SHIP_NAMES, _ship_spec
+
+    out = tmp_path / "ships"
+    subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "gen_ships.py"), str(out)],
+        check=True,
+        cwd=ROOT,
+        capture_output=True,
+    )
+    assert sorted(p.name for p in out.iterdir()) == sorted(p.name for p in SHIP_FILES)
+    for path in SHIP_FILES:
+        made = (out / path.name).read_text(encoding="utf-8")
+        assert made == path.read_text(encoding="utf-8"), path.name
+    guns_seen = 0
+    for name in SHIP_NAMES:
+        spec = _ship_spec(name)
+        p = spec.hull.profile
+        fits = spec.armament.fits if spec.armament is not None else {}
+        for fit_name, fit in fits.items():
+            for gun in fit.guns:
+                if gun.place not in PORT_PLACES:
+                    continue
+                guns_seen += 1
+                assert gun.deck, (name, gun.id)
+                on = [
+                    t
+                    for t in ports_of(p, gun.deck)
+                    if abs(t[0] - gun.x_m) <= 0.01 and abs(t[1] - gun.height_m) <= 0.01
+                ]
+                assert on, (name, fit_name, gun.id, gun.deck, gun.x_m, gun.height_m)
+    assert guns_seen > 100
+    for name, (low, high) in LOWEST_SILL_BANDS.items():
+        p = _ship_spec(name).hull.profile
+        lowest = min(sill for _word, triples in p.ports_m for _x, sill, _hb in triples)
+        assert low <= lowest <= high, (name, lowest)
+    for name in ("lugger", "smack"):
+        assert not _ship_spec(name).hull.profile.ports_m, name
+
+
+def test_truth_7_186_her_particulars_hold_their_sources_and_the_razee_is_the_64_cut_down():
+    """Package 75, B1, stage A (Build-Ships.md §15, row 7-186), drafted in
+    `tests/test_indefatigable.py` and moved here at Phase 5 (2026-11-14), its helpers where they
+    live; the figures by her files, measured on the owner's machine (2026-10-28) and holding on
+    the merged tree. Indf §14 truth 1, the brief's item 6. Both files load. Beam 13.5 ± 0.1 m (44 ft
+    5 in, Winfield 1793-1817 p. 100), load line 48.8 ± 0.3 m (160 ft on WL1, measured), draughts
+    6.33 and 5.88 ± 0.1 m (measured on ZAZ1407 and ZAZ2371). The razee's profile below the old
+    upper deck is the 64's raised by her rise, 0.44 ± 0.02 m, point by point: her keel, stem
+    and counter, her wales, her midship section, her gun deck (the 64's lower deck) and its
+    thirteen ports, her quarterdeck (the old upper deck); 0.44-0.45 by the files. The lowest
+    gun-deck sills 1.53 and 1.98 ± 0.03 m (5.02 ft above WL1 on ZAZ1407; ZAZ2371's 1.96). Each
+    lower mast's head lower by its cut (6 ft 3 in, 6 ft 7 in, 6 ft 9 in: Ind §3.3) less the
+    rise, ± 0.1 m for the heights kept to the decimetre (1.43, 1.53 and 1.63 m by the files).
+    26 long 24-pounders in every fit of both files. Complements 491 and 330, marines 84 and 50
+    (the Regulations' columns; James vol. 1 p. 454). Four bowers of 57 cwt in both (Steel's
+    64). Pinned at once: nothing here moves at stage B."""
+    from freesail.ship.loader import load_ship
+    from freesail.ship.profile import interp, ports_of
+    from tests.test_indefatigable import CUT_FT, CWT_KG, FT, RAZEE, RISE_M, SIXTY_FOUR, above_water
+
+    s64, s = load_ship(SIXTY_FOUR), load_ship(RAZEE)
+    h64, h = s64.hull.spec, s.hull.spec
+    for hull in (h64, h):
+        assert abs(hull.beam_m - 13.5) <= 0.1
+        assert abs(hull.length_waterline_m - 48.8) <= 0.3
+    assert abs(h64.draught_m - 6.33) <= 0.1 and abs(h.draught_m - 5.88) <= 0.1
+    p64, p = h64.profile, h.profile
+    old_upper = dict(p64.decks_m)["upper"]
+
+    def raised(old, new):
+        assert abs(new - old - RISE_M) <= 0.02, (old, new)
+
+    def below_old_upper(x, z):
+        return z < interp(old_upper, x)
+
+    for (x0, z0), (x1, z1) in zip(p64.keel_m, p.keel_m, strict=True):
+        assert x0 == x1
+        raised(z0, z1)
+    compared = 0
+    for line64, line in ((p64.stem_m, p.stem_m), (p64.stern_m, p.stern_m)):
+        for (x0, z0), (x1, z1) in zip(line64, line, strict=False):
+            if x0 == x1 and below_old_upper(x0, z0):
+                raised(z0, z1)
+                compared += 1
+    assert compared >= 15  # the stem to the old upper deck and the counter
+    for w64, w in zip(p64.wales_m, p.wales_m, strict=True):
+        assert w64[0] == w[0]
+        raised(w64[1], w[1])
+        raised(w64[2], w[2])
+    for (z0, hb0), (z1, hb1) in zip(p64.section_m, p.section_m, strict=True):
+        assert hb0 == hb1
+        if z0 < interp(old_upper, 0.0):
+            raised(z0, z1)
+    lower64, gun_deck = dict(p64.decks_m)["lower"], dict(p.decks_m)["upper"]
+    for (x0, z0), (x1, z1) in zip(lower64, gun_deck, strict=True):
+        assert x0 == x1
+        raised(z0, z1)
+    for x, z in dict(p.decks_m)["quarterdeck"]:
+        raised(interp(old_upper, x), z)
+    for (x0, z0, hb0), (x1, z1, hb1) in zip(
+        ports_of(p64, "lower"), ports_of(p, "upper"), strict=True
+    ):
+        assert (x0, hb0) == (x1, hb1)
+        raised(z0, z1)
+    assert abs(min(z for _x, z, _hb in ports_of(p64, "lower")) - 1.53) <= 0.03
+    assert abs(min(z for _x, z, _hb in ports_of(p, "upper")) - 1.98) <= 0.03
+    for mast, cut_ft in CUT_FT.items():
+        lower = above_water(s64, f"{mast}.mast") - above_water(s, f"{mast}.mast")
+        assert abs(lower - (cut_ft * FT - RISE_M)) <= 0.1, (mast, lower)
+    for ship in (s64, s):
+        for fit in ship.spec.armament.fits.values():
+            long_24s = [g for g in fit.guns if g.kind == "long" and g.pounder == 24]
+            assert len(long_24s) == 26, fit.name
+        anchors = ship.spec.ground_tackle.anchors
+        bowers = [a for a in anchors if abs(a.weight_kg - 57 * CWT_KG) <= 1.0]
+        assert len(bowers) == 4 and {a.kind for a in bowers} <= {"bower", "sheet"}
+    assert (s64.spec.crew.complement, s.spec.crew.complement) == (491, 330)
+    assert (s64.spec.crew.stations["marines"], s.spec.crew.stations["marines"]) == (84, 50)
+
+
+def test_truth_7_187_the_razee_is_lighter_stiffer_and_faster_than_the_64_she_was_cut_from():
+    """Package 75, B1 (Build-Ships.md §15, row 7-187), drafted in `tests/test_indefatigable.py`
+    and moved here at Phase 5 (2026-11-14), its helpers where they live; the figures measured on
+    the owner's machine at seed 7 (2026-10-28 to 30) and holding on the merged tree. The plan's
+    (Phase 5); Indf §14 truth 2. The razee displaces less than the 64 by the
+    slice measured between their lines, 238-244 tons of 35 cu ft (Ind §2.3.3; 241.1 by the
+    files); she draws 0.44 ± 0.03 m less (0.45); her righting moment at 10 degrees of heel is
+    greater by at least 4% (1,925 t at 1.65 m against 2,170 t at 1.35 m: 8.4% by the files);
+    and under plain sail on a beam reach in fifteen knots she heels less (the known truths'
+    polar form at seed 7: the razee 4.28 deg at 7.86 kn, stage A 4.04 at 7.79; the 64 4.90 deg at
+    7.55 kn, stage A 4.6 at 7.50; the frigate-36 5.46 deg at 7.97 kn). Pinned at once.
+
+    **The speed clause, pinned at stage B** (Build-Ships.md §15): her speed greater at every
+    angle from her closest to 180 degrees in 15 and 25 kn (`polar_of`: by 0.15-0.38 kn in 15 kn
+    and 0.33-0.69 kn in 25 kn; with the spanker at 191 m2 0.13-0.36 and 0.32-0.67; on the 64's
+    stand-in 0.16-0.34 and 0.33-0.66).
+
+    **Not pinned: the razee outsailing the frigate-36** (Indf §14 truth 4; D24; the Virginie
+    chase). Her best in 25 kn, 11.64 kn, meets the chase's mean of 11.2 and stands 0.01 over the
+    frigate-36's; but in 15 kn she is under the frigate-36 close-hauled and running large
+    (`polar_of`: 60 deg 4.15 against 4.29, 70 deg 6.00 against 6.14, 120 deg 7.64 against 7.86, 130
+    deg 7.26 against 7.40, 140 deg 6.86 against 6.99, 150 deg 6.43 against 6.53; with the spanker
+    at 191 m2 4.14, 5.99, 7.63, 7.25, 6.85, 6.43; stage A 4.17, 5.97, 7.60, 7.21, 6.81, 6.39), and
+    sailed (60 deg 3.53 against 3.63, 120 deg 7.51 against 7.53; stage A 3.60 and 7.47).
+    `hull_speed_kn` at the top of D24's band, 14.5, raises her
+    15-kn figures at those angles by 0.03 kn at most (7.67, 7.28, 6.88, 6.45; 60 deg not at all, 70
+    deg by 0.01); `clr_x_m` does not reach the polar (+4.1 to +5.1 m measured, no figure moved); the
+    brace limits move only with a source. Reported, not forced (Indf §9). The owner (2026-10-29;
+    Indf §17) leaves it to the tuning of both ships against the period's accounts, neither presumed
+    the one at fault: the razee may be right and the frigate-36 too fast, or the razee too slow
+    and the frigate-36 right."""
+    from freesail.ship.loader import load_spec
+    from tests.test_indefatigable import RAZEE, SIXTY_FOUR
+
+    s64, s = load_spec(SIXTY_FOUR), load_spec(RAZEE)
+    slice_tons = (s64.hull.displacement_kg - s.hull.displacement_kg) / units.LONG_TON
+    assert 238.0 <= slice_tons <= 244.0, f"{slice_tons:.1f} tons"
+    assert abs(s64.hull.draught_m - s.hull.draught_m - 0.44) <= 0.03
+
+    def righting(world):
+        hull = world.ship.hull
+        return hull.spec.displacement_kg * units.G * hull.gm_m * math.sin(math.radians(10.0))
+
+    w64 = under_plain_sail(SIXTY_FOUR, 90.0)
+    w = under_plain_sail(RAZEE, 90.0)
+    assert righting(w) >= 1.04 * righting(w64)
+    heel64, heel = abs(math.degrees(w64.ship.dyn.heel)), abs(math.degrees(w.ship.dyn.heel))
+    assert 2.0 <= heel < heel64 <= 8.0, (heel, heel64)
+    for world in (w64, w):  # both on the beam reach with way on
+        assert units.ms_to_knots(world.ship.dyn.speed) > 6.5
+    from freesail.world import ships as S
+
+    p64, p = S.polar_of(SIXTY_FOUR), S.polar_of(RAZEE)
+    for wind in (15.0, 25.0):
+        for angle in p.angles_deg:
+            if angle >= p.closest_deg:
+                assert p.speed_kn(angle, wind) > p64.speed_kn(angle, wind), (angle, wind)
+
+
+def test_truth_7_188_her_broadside_against_the_frigate_36s_by_70s_rule():
+    """Package 75, B1, stage A (Build-Ships.md §15, row 7-188), drafted in
+    `tests/test_indefatigable.py` and moved here at Phase 5 (2026-11-14), its helper `_interval`
+    where it lives; the figures measured on the owner's machine at seed 7 (2026-10-28) and
+    holding on the merged tree (the razee's 1795 fit's own trimmers, the lead's ruling 13, touch
+    neither the weight, which is guns alone, nor the rate, which is her default fit's, as
+    carried 1796). The brief's item 6; Indf §14 truth 3. By 70's rule (`far_ship`: one side's
+    broadside guns and every chaser, `combat/far.py`), the razee's broadside weighs 510 lb as razeed
+    in 1795 and 714 lb as carried from 1796, against the frigate-36's 421: ratios 1.21 and 1.70
+    ± 0.05 (counts; James's 702 for 1796 counts one 12-pounder, Indf §18 item 2). The 64's,
+    600 lb as built (1.43), is pinned beside them. The bands hold the frigate-36's quarterdeck
+    as the owner keeps it, and the 416 lb it would weigh corrected (Indf §16 item 14). Her rate,
+    in truth 7-135's form on her own files at seed 7: the mean interval of a starboard long
+    24-pounder over twenty minutes at a mark abeam, within the frigate's bands, 90-125 s with
+    the full company and 140-210 s with a quarter of each crew struck down. Measured: the razee
+    as carried 1796 108 s and 195 s, the 64 as built 103 s and 185 s; three of a 24-pounder's
+    eleven (Falconer) struck down."""
+    from freesail.combat.far import far_ship
+    from tests.test_indefatigable import FRIGATE, RAZEE, SIXTY_FOUR, _interval
+
+    frigate = far_ship(FRIGATE, "britain").broadside_lb
+    # her 421 lb as the owner keeps her quarterdeck, or the 416 it would weigh corrected
+    assert 416.0 <= frigate <= 421.0
+    razeed = far_ship(RAZEE, "britain", fit="as razeed 1795").broadside_lb
+    carried = far_ship(RAZEE, "britain").broadside_lb
+    assert (razeed, carried) == (510.0, 714.0)
+    assert abs(razeed / frigate - 1.21) <= 0.05 and abs(carried / frigate - 1.70) <= 0.05
+    assert far_ship(SIXTY_FOUR, "britain").broadside_lb == 600.0
+    for path in (RAZEE, SIXTY_FOUR):
+        full = _interval(path, 0.0)
+        assert 90.0 <= full <= 125.0, f"{path}: {full:.0f} s"
+        short = _interval(path, 0.25)
+        assert 140.0 <= short <= 210.0, f"{path}: {short:.0f} s"
+        assert short >= full * 1.3
+
+
+def test_truth_7_189_the_64_handles_as_a_ship_with_her_mizen_yard_and_her_spritsails(tmp_path):
+    """Truth 7-189 (package 75, B1 at stage B, after B3.1 and B3.2; Build-Ships.md §15; Ext §10.3
+    item 4; D8 (b), D9 (c)), drafted in `tests/test_indefatigable.py` and moved here at Phase 5
+    (2026-11-14), its helpers where they live; measured on the owner's machine and holding on the
+    merged tree. On `sixty-four.yaml` at
+    seed 7, fifteen knots, six points off under plain sail. "Mainsail haul" swings the main and
+    mizzen yards alone, the yards under the bowsprit going with the head yards at "let go and
+    haul"; the mizen yard is never braced; the course is hauled aft at helm's a-lee (7-230's
+    clause, below) and brailed up hove to. Hove to with the spritsail and the sprit topsail set by
+    name first, they are clewed up; she lies to within truth 12's band (below 1.6 kn, 45 to 65
+    degrees off, the heading steady within 15; measured 56-63 degrees off and 1.11 kn on the
+    course, no aback). Her classing as the frigate's row is `tests/test_indefatigable.py`'s
+    `test_her_classing_is_the_frigates_row_counting_the_head_on_the_masts`."""
+    from freesail.evolutions import scripts
+    from freesail.ship.parts import SailState
+    from tests.test_indefatigable import _after, _until, _world
+
+    world = _world(tmp_path)
+    ship = world.ship
+    assert ship.sails["mizzen.course"].is_set
+    assert world.submit("tack ship").kind == "order.accepted"
+    _until(world, "Mainsail haul", 500)
+    runner = ship.extra["evolutions"]
+    (tack,) = [i.script for i in runner.instances if isinstance(i.script, scripts.TackScript)]
+    assert {y.id for y in tack.swing.yards} == {y.id for y in tack.after}
+    assert {ship.mast_of(y).id for y in tack.swing.yards} == {"main.mast", "mizzen.mast"}
+    assert {"spritsail.yard", "sprit_topsail.yard"} <= {y.id for y in tack.head}
+    assert ship.spars["mizzen.yard"].brace_angle == 0.0
+    _until(world, "Let go and haul", 700)
+    assert {"spritsail.yard", "sprit_topsail.yard"} <= {y.id for y in tack.swing.yards}
+    _until(world, "Tacked", 1200)
+    assert ship.spars["mizzen.yard"].brace_angle == 0.0
+    for text in ("set the spritsail", "set the sprit topsail"):
+        world.submit(text)
+    for _ in range(600):
+        world.tick()
+    assert ship.sails["spritsail"].is_set and ship.sails["sprit_topsail"].is_set
+    start = world.clock.tick
+    world.submit("heave to")
+    for _ in range(300):
+        world.tick()
+    assert units.ms_to_knots(ship.dyn.speed) < 1.6, "not stopped within five minutes"
+    offs, speeds = [], []
+    for _ in range(600):
+        world.tick()
+        offs.append(abs(math.degrees(units.wrap_pi(ship.dyn.heading - world.wind.direction_from))))
+        speeds.append(units.ms_to_knots(ship.dyn.speed))
+    texts = [e.text for e in _after(world, start)]
+    assert any(e.kind == "ship.hove_to" for e in _after(world, start)), texts
+    assert not [e for e in _after(world, start) if e.kind == "ship.aback"]
+    assert "Clewed up the fore topgallant, the spritsail and the sprit topsail." in texts
+    for sid in ("spritsail", "sprit_topsail"):
+        assert ship.sails[sid].state is SailState.IN_THE_GEAR
+    assert ship.sails["mizzen.course"].state is SailState.IN_THE_GEAR
+    assert ship.spars["mizzen.yard"].brace_angle == 0.0
+    assert max(speeds) < 1.6
+    assert all(45.0 <= o <= 65.0 for o in offs), (min(offs), max(offs))
+    assert max(offs) - min(offs) <= 30.0
+
+
+def test_truth_7_189_she_stays_quickly_and_wears_with_her_mizen_brailed():
+    """Truth 7-189's clause of her mizen against the Bellona's report, that she stayed and wore
+    quickly (Lavery 1985 p. 9; Bel §9; Ext §12 lens 4), judgement for a 64 of her class, drafted in
+    `tests/test_indefatigable.py` and moved here at Phase 5 (2026-11-14); measured on the owner's
+    machine and holding on the merged tree. On `sixty-four.yaml` at seed 7 in fifteen knots.
+    Measured, in truth 10's form, from 290, 292.5 and 295 degrees: 244, 251 and 266 s, gaining 104,
+    94 and 67 m (the course's tack at 9.43 m 246, 252 and 262 s, 105, 95 and 66 m), under Luce's
+    five minutes and well under the frigate-36's 343, 447 and 370 s (51, -37 and 25 m), which are
+    tacked here, so that the clause says what it claims if she is retuned. The band: quicker than
+    the frigate-36's quickest (the report's "quickly", which gives no time) and no quicker than four
+    minutes, a round floor of judgement that stands 4 s under her quickest and has no source (stage
+    A, her stand-in mizen course, 259, 283 and 327 s). She is under truth 10's 285 s at all three
+    headings, where stage A was at two; that band is not asked of her here, for the lead to rule.
+    What sets it (TuningNotes, measured) is her small after sail against her lead, not the yards
+    under her bowsprit: she is no quicker through the wind than the frigate-36, 124-132 s to "let go
+    and haul" against 108-112, and falls off to her course sooner on the new tack. In truth 11's
+    form she wears in 497 s (the frigate-36 513 s, within truth 11's six to twelve minutes), the
+    mizen course brailed at "up helm" and hauled out by the wind, its yard never braced; so the
+    model gives her no more than a quarter of a minute's quickness wearing, and that is reported,
+    not forced.
+
+    **Measured and not pinned: lying to as the Bellona did, under the mainsail and mizen staysail**
+    (Lavery 1985, Table 2; Bel §9). With all else in and the helm a-lee she swings 44-70 deg off at
+    1.1 kn in 15 kn, 42-78 at 1.8 in 25 kn, as the frigate-36 does (42-76 at 1.5; 41-85 at 1.5): no
+    steady lie in the model, where "heave to" gives truth 12's (above)."""
+    from freesail.ship.parts import SailState
+    from tests.test_indefatigable import SIXTY_FOUR, _after, _until
+
+    frigate = []
+    for heading in (290.0, 292.5, 295.0):
+        world = close_hauled_on_starboard(FRIGATE, heading=heading)
+        world.submit("tack ship")
+        done, seconds = until(world, ("ship.tacked", "ship.missed_stays"), 900)
+        assert [e.kind for e in done] == ["ship.tacked"], heading
+        frigate.append(seconds)
+    for heading in (290.0, 292.5, 295.0):
+        world = close_hauled_on_starboard(SIXTY_FOUR, heading=heading)
+        y_before = world.ship.dyn.y
+        world.submit("tack ship")
+        done, seconds = until(world, ("ship.tacked", "ship.missed_stays"), 900)
+        assert [e.kind for e in done] == ["ship.tacked"], heading
+        assert 240 <= seconds < min(frigate), (heading, seconds, frigate)
+        assert world.ship.dyn.y > y_before, heading
+        assert world.ship.spars["mizzen.yard"].brace_angle == 0.0
+
+    world = close_hauled_on_starboard(SIXTY_FOUR)
+    course = world.ship.sails["mizzen.course"]
+    start = world.clock.tick
+    world.submit("wear ship")
+    _until(world, "Up helm", 60)
+    assert "brail up the mizzen course" in next(
+        e.text for e in _after(world, start) if "Up helm" in e.text
+    )
+    assert course.state is SailState.IN_THE_GEAR
+    _until(world, "Haul out the mizzen course!", 700)
+    done, _seconds = until(world, ("ship.wore", "evolution.failed"), 400)
+    assert [e.kind for e in done] == ["ship.wore"]
+    assert 360 <= world.clock.tick - start <= 720, world.clock.tick - start
+    assert course.is_set and world.ship.dyn.tack == "larboard"
+    assert world.ship.spars["mizzen.yard"].brace_angle == 0.0
+
+
+@pytest.mark.parametrize("path,fit,deck,figure,count", LOWEST_LEE_PORT)
+def test_truth_7_190_every_armed_files_lowest_lee_port_shuts_at_its_heel_and_a_roll_sooner(
+    path, fit, deck, figure, count
+):
+    """Package 75, B8 at L3 (Build-Ships.md §15, row 7-190; the lead's ruling; the owner's rule,
+    Bel §13.1 answer 7: the dip is the heel toward the gun's side plus the roll's amplitude),
+    drafted in `tests/test_lee_ports.py` and moved here at Phase 5 (2026-11-14), its rows
+    (`LOWEST_LEE_PORT`) and its helpers where they live; passing on the merged tree at every
+    figure below. Each armed
+    file's default fit in a World that keeps a sea (`sea: true`, six knots, seed 7), her heel
+    to starboard and her roll set by hand on the World's own names (`ship.dyn.heel`,
+    `world.motion`) and read through `action._firer`, the rule run on her battery: no tick, no
+    digest. Her lowest port with a gun in it, on her drawn hull: the brig's 17.5, the cutter's
+    14.7, the frigate's 19.7, the merchant brig's 18.2, the long tom's 13.5, the razee's 14.5,
+    the 64's lower deck's 10.55, the *Neufchatel*'s 18.18, the 74's lower deck's 10.35, the
+    guarda-costa tartane's 14.53, the Diana's 18.50 and the Concepción's lower deck's 11.33
+    degrees (±0.05; the guarda-costa's and the Diana's since package 90's files, the
+    Concepción's since hers). With no roll, no port of that deck shut half a degree below that
+    heel, and that port shut a degree above it, with 4, 2, 5, 2, 1, 6, 6, 3, 6, 1, 4 and 6 of the
+    deck's lee ports; with a
+    roll of 4 degrees on the World's motion, the same four degrees of heel sooner, a roll's
+    amplitude, by the same counts. Her weather side open throughout; upright with no roll, every
+    port open again once the minute's hold has run (the lead's ruling of 2026-11-06; at once
+    before it). Measured on the owner's machine, 2026-11-05, at L3; the *Neufchatel*'s line
+    2026-11-07, at her landing (B2); the 74's 2026-11-10, at her step 4 (B7) and again at its
+    review's re-trace (10.38 to 10.35), her truth 7-195
+    being her step 6's; the guarda-costa tartane's 2026-11-20, at her file (package 90).
+    She is built with no fit named, so that the row's fit is her file's
+    default (since L3's review: the fit was named, and the line could not fail)."""
+    from tests.test_lee_ports import HOLD, ROLL_SET_DEG, _in_a_sea, _open_then_shut
+
+    w = _in_a_sea(path)
+    assert w.ship.fit == fit
+    assert _open_then_shut(w, deck, figure, 0.0, 0) == (0, count)
+    assert _open_then_shut(w, deck, figure, ROLL_SET_DEG, 4 * HOLD) == (0, count)
+
+
+def test_truth_7_190_the_frigates_lee_ports_stand_open_at_the_seventy_fours_shut_heel():
+    """7-190's clause (Bel §6.1, P5, "the frigate unmoved"; `Design-Ship-Bellerophon.md` §14.3
+    leaves it to this truth), drafted in `tests/test_lee_ports.py` and moved here at Phase 5, as
+    above. At the 74's 10.35 degrees of heel
+    alone (`SEVENTY_FOURS_SHUT_DEG`: her file's since her step 6, B7; §15's and Bel's 10.6 before
+    it) every port of the frigate-36 stands open, heeled to either side, her lowest shutting at
+    19.7 on her drawn hull (Bel's 21.0 was her first written sill); and with a roll of 4 degrees
+    on her motion as well."""
+    from tests.test_lee_ports import (
+        FRIGATE,
+        ROLL_SET_DEG,
+        SEVENTY_FOURS_SHUT_DEG,
+        _in_a_sea,
+        _lowest_lee,
+        _ports_at,
+    )
+
+    w = _in_a_sea(FRIGATE, None)
+    assert _lowest_lee(w, "upper")[1] == pytest.approx(19.7, abs=0.05)
+    for tick, roll in enumerate((0.0, ROLL_SET_DEG)):
+        assert _ports_at(w, SEVENTY_FOURS_SHUT_DEG, roll, 2 * tick) == frozenset()
+        assert _ports_at(w, -SEVENTY_FOURS_SHUT_DEG, roll, 2 * tick + 1) == frozenset()
+
+
+@pytest.mark.parametrize("deck,figure,count", RAZEE_DECKS)
+def test_truth_7_190_the_razees_lee_ports_deck_by_deck(deck, figure, count):
+    """The razee's lee ports, lines of 7-190 (§15; Indf §3.4, 10.6 and 14.5 heel alone): her
+    main battery is the 64's lower deck raised by her rise, and shuts at 14.5 for the 64's
+    10.55 on the drawn hulls (3.95 degrees later, ±0.1); her quarterdeck at 42.02 and her
+    forecastle at 43.84. Each open half a degree below and shut a degree above, and a roll's
+    amplitude sooner, as the truth's row, with 6, 1 and 1 of the deck's lee ports. Drafted in
+    `tests/test_lee_ports.py` and moved here at Phase 5, as above (`RAZEE_DECKS` where it
+    lives). Each of her default fit and the 64's."""
+    from tests.test_lee_ports import (
+        HOLD,
+        RAZEE,
+        ROLL_SET_DEG,
+        SIXTY_FOUR,
+        _in_a_sea,
+        _lowest_lee,
+        _open_then_shut,
+    )
+
+    w = _in_a_sea(RAZEE)
+    assert w.ship.fit == "as carried 1796"
+    assert _open_then_shut(w, deck, figure, 0.0, 0) == (0, count)
+    assert _open_then_shut(w, deck, figure, ROLL_SET_DEG, 4 * HOLD) == (0, count)
+    if deck == "upper":
+        her = _lowest_lee(w, "upper")[1]
+        sixty_four = _in_a_sea(SIXTY_FOUR)
+        assert sixty_four.ship.fit == "ardent class 1784"
+        was = _lowest_lee(sixty_four, "lower")[1]
+        assert her - was == pytest.approx(3.95, abs=0.1)
+
+
+def test_truth_7_190_covers_every_armed_file():
+    """7-190 is of every armed file: each file of `data/ships` whose default fit carries a gun
+    in a port (`ports.PORT_PLACES`) is a row of `LOWEST_LEE_PORT`, and no row is of a file that
+    carries none, so that a ship file added or rearmed is not passed by in silence. Today the
+    twelve: the brig, the cutter, the frigate-36, the merchant brig, the privateer schooner, the
+    razee and the 64 (since L3's review), the *Neufchatel* (package 75, B2), the 74 (package 75,
+    B7; old: eight files), the guarda-costa tartane (package 90, the tartane's builder), the
+    Diana (package 90, her builder; old: nine files) and the Concepción (package 90, her
+    builder; old: ten files, then eleven with the Concepción's or the guarda-costa tartane's);
+    the bilander's guns are her armed fit's, not her default (unarmed), and the tartane trader
+    has none. Drafted in
+    `tests/test_lee_ports.py` and moved here at Phase 5, as above."""
+    from freesail.combat import ports
+    from freesail.ship.loader import load_ship
+    from tests.test_lee_ports import LOWEST_LEE_PORT
+
+    armed = {
+        path.as_posix()
+        for path in sorted(Path("data/ships").glob("*.yaml"))
+        if any(g.place in ports.PORT_PLACES for g in load_ship(path.as_posix()).guns.values())
+    }
+    assert armed == {row[0] for row in LOWEST_LEE_PORT}
+    # old: 9 before the Diana's file, 10 with it, 11 with the Concepción's or the guarda-costa
+    # tartane's
+    assert len(armed) == 12
+
+
+def test_truth_7_191_an_indiaman_holds_her_colours_through_a_merchantmans_striking_broadside():
+    """Package 75, B8 at SW-4 (Build-Ships.md §15, row 7-191; the brief's item 4: "an Indiaman is
+    not a merchantman who strikes at the first telling broadside"), drafted in
+    `tests/test_subtypes.py` and moved here at Phase 5 (2026-11-14), its world
+    (`_one_broadside_into_the_brig`) where it lives; passing on the merged tree at every figure
+    below, slow by its node id as it was (tests/conftest.py, `SLOW_TESTS`). The merchant brig, her
+    own file's sixteen men and four 6-pounders, given `role: indiaman` and `role: merchant` by her
+    scenario entry, crewed a cable off the French cutter's starboard beam; one broadside at the
+    word, three 12-pounder carronades (36 pounds to her 12), the fire held after it. At seed 7
+    (measured on the owner's machine, 2026-11-06) the one broadside is the same in both: three
+    fired, one struck her, one killed and one wounded. As a merchantman she strikes at it, her
+    figure 0.12 under the merchant's 0.4 (two of sixteen hurt and the odds); as an Indiaman she
+    holds her colours through the ten minutes, her figure at its least 0.27 over the Indiaman's
+    0.25. Each half can fail: the Indiaman's strikes if her role is not carried to her crewed
+    captain or her book's figures are the merchant's, and the merchantman's holds if no shot tells
+    or his line is the Indiaman's."""
+    from tests.test_subtypes import _one_broadside_into_the_brig
+
+    out = {role: _one_broadside_into_the_brig(role) for role in ("indiaman", "merchant")}
+    broadsides = {}
+    for role, (v, brig, w, _least) in out.items():
+        assert brig.captain.role == role and v.brain.role == role
+        assert brig.ship.spec.crew.complement == 16 and len(brig.ship.guns) == 4
+        fired = [(e.data["fired"], e.data["struck"]) for e in w.log if e.kind == "action.fired"]
+        hit = [
+            (e.data["hits"], e.data["killed"], e.data["wounded"])
+            for e in brig.log
+            if e.kind == "action.hit"
+        ]
+        broadsides[role] = (fired, hit)
+    # one broadside, the same broadside into both
+    assert broadsides["indiaman"] == broadsides["merchant"] == ([(3, 1)], [(1, 1, 1)])
+    v, brig, _w, _least = out["merchant"]
+    line = [e for e in brig.log if e.kind == "action.struck"]
+    assert v.struck and brig.captain.state == "struck" and line
+    assert line[0].data["by_rule"] and line[0].data["strike_below"] == 0.4
+    assert line[0].data["morale"] == 0.12 and brig.ship.extra["morale"].value == pytest.approx(
+        0.123, abs=0.001
+    )
+    assert "two of 16 hurt, against a broadside of 36 pounds to our 12" in line[0].text
+    v, brig, _w, least = out["indiaman"]
+    assert not v.struck and not brig.ship.extra.get("struck")
+    assert not [e for e in brig.log if e.kind == "action.struck"]
+    m = brig.ship.extra["morale"]
+    assert m.strike_below == 0.25 and least == pytest.approx(0.273, abs=0.001)
+    assert least >= m.strike_below
+
+
+def test_truth_7_192_the_prince_de_neufchatels_particulars_hold_their_sources():
+    """Package 75, B2 (Build-Ships.md §15, row 7-192); Neuf-D §14 truth 1, drafted in
+    `tests/test_neufchatel.py` and moved here at Phase 5 (2026-11-14), its helpers where they
+    live, holding on the merged tree. Her file
+    loads, `ship.rig` 'hermaphrodite brig'; LWL 32.7 +-0.2 m (107.3 ft between the rabbets,
+    ZAZ6177), beam 7.82 +-0.05 m (25 ft 8 in, Winfield 1793-1817 pp. 335-336), draught 3.16 +-0.08
+    m (10.36 ft mean to the false keel), 288 +-10 t, lateral area 102 +-5 m2. Her masts 13.3 +-0.3 m
+    apart at the deck (43.7 ft, Neuf §2.7), raking 12.4 and 10.3 +-0.7 degrees; four square yards
+    on the fore and a boomless gaff sail; a gaff mainsail on a boom of 19.6 +-0.3 m (64.2 ft); the
+    fore yard 19.8 +-0.5 m (65 ft). Eleven port triples a side; every gun on one within 0.01 m; her
+    lowest sill 1.50 +-0.03 m (4 ft 11 in, task 1's checker confirming it). Her default fit 16 x
+    12-pounder carronades and 2 long 6-pounders, 18 pieces, 108 lb by 70's rule; her complement
+    130 with a captain and five lieutenants among her posts (Cobb 1841 p. 40); the names
+    `american`. Her rig read as Cobb's (p. 38): one mast with yards, not square-rigged, her main a
+    schooner's. Her description in her file: 'hermaphrodite brig', 'a brig' at a distance, the
+    role `privateer`, her default fit; size rank 2. The index clause (her road's step 6):
+    `description('hermaphrodite brig')` gives her file and those words, and 'a hermaphrodite brig'
+    names her. Arithmetic on her file alone (`load_spec`, `file_descriptions`, `description`,
+    `far_ship`), the same on every machine; none of it moved with her road's step 5, whose knobs
+    were her hull speed (12.9 kept), her clr (+0.3 to +0.1, for her helm) and her GM (2.1 kept,
+    within 2.0-2.2)."""
+    from freesail.combat.far import far_ship
+    from freesail.evolutions import scripts
+    from freesail.physics.sails import _square_rigged
+    from freesail.ship.loader import load_ship
+    from freesail.ship.profile import ports_of
+    from freesail.world import captains as C
+    from freesail.world import ships as S
+    from tests.test_neufchatel import FIT, HER, guns_by
+
+    ship = load_ship(HER)
+    spec = ship.spec
+    hull = spec.hull
+    assert spec.rig == "hermaphrodite brig"
+    assert abs(hull.length_waterline_m - 32.7) <= 0.2
+    assert abs(hull.beam_m - 7.82) <= 0.05
+    assert abs(hull.draught_m - 3.16) <= 0.08
+    assert abs(hull.displacement_kg - 288000.0) <= 10000.0
+    assert abs(hull.lateral_area_m2 - 102.0) <= 5.0
+    spars = {s.id: s for s in spec.spars}
+    fore, main = spars["fore.mast"], spars["main.mast"]
+    assert abs((fore.x_m - main.x_m) - 13.3) <= 0.3
+    assert abs(main.rake_deg - 12.4) <= 0.7 and abs(fore.rake_deg - 10.3) <= 0.7
+    fore_yards = [y.id for y in scripts.working_yards(ship) if ship.mast_of(y).id == "fore.mast"]
+    assert len(fore_yards) == 4
+    fg = ship.sails["fore.sail"]
+    assert fg.cls == "gaff" and "boom" not in fg.roles
+    ms = ship.sails["main.sail"]
+    assert ms.cls == "gaff" and ms.roles["boom"] == "main.boom"
+    assert abs(ship.spars["main.boom"].length_m - 19.6) <= 0.3
+    assert abs(ship.spars["fore.yard"].length_m - 19.8) <= 0.5
+    triples = ports_of(hull.profile, "upper")
+    assert len(triples) == 11
+    fit = spec.armament.fits[spec.armament.default]
+    for g in fit.guns:
+        assert any(
+            abs(g.x_m - x) <= 0.01 and abs(g.height_m - z) <= 0.01 for x, z, _hb in triples
+        ), g.id
+    assert abs(min(z for _x, z, _hb in triples) - 1.50) <= 0.03
+    assert spec.armament.default == FIT
+    assert guns_by(fit) == {
+        ("carronade", 12, "broadside", "upper"): 16,
+        ("long", 6, "bow", "upper"): 2,
+    }
+    assert far_ship(HER, "united-states").broadside_lb == 108.0
+    crew = spec.crew
+    assert crew.complement == 130 and crew.names == "american"
+    posts = [p.post for p in crew.posts]
+    assert "captain" in posts and sum(1 for p in posts if p.endswith(" lieutenant")) == 5
+    assert [m.id for m in scripts._masts_with_yards(ship)] == ["fore.mast"]
+    assert _square_rigged(ship) is False
+    assert [pid for pid in ship.parts if ship.on_schooner_mast(pid)] == [
+        "main.topsail.yard",
+        "main.topgallant.yard",
+        "main.topgallant",
+    ]
+    own = S.file_descriptions(HER)["hermaphrodite brig"]
+    assert (own["rig"], own["roles"], own["fit"]) == ("a brig", ["privateer"], FIT)
+    assert C.SIZE_RANK["hermaphrodite brig"] == 2
+    # the index clause (her road's step 6)
+    d = S.description("hermaphrodite brig")
+    assert (d["file"], d["rig"], d["what"]) == (HER, "a brig", own["what"])
+    assert S.description_key("a hermaphrodite brig") == "hermaphrodite brig"
+
+
+def test_truth_7_193_her_polars_best_point_from_her_accounts():
+    """Package 75, B2 (Build-Ships.md §15, row 7-193); Neuf-D §14 truth 2, drafted in
+    `tests/test_neufchatel.py` and moved here at Phase 5 (2026-11-14), holding on the merged
+    tree. Her best speed in 25 kn of wind under plain sail (`polar_of`)
+    within her accounts' band, 11.5 to 13.0 kn: Cobb 1841's 12.5 knots twice, running (p. 54,
+    out of Boston with the yards squared, the unit loose; p. 138, the gale chase), the band
+    judgement (Neuf-D §9), held wherever the engine puts it (the owner, 2026-10-29: "don't worry
+    about tuning for best speed running"; the lead's answer 5 at Neuf-D §17). Her pointing: her
+    `closest_deg` no wider than the frigate-36's, and her speed at 60 and 70 degrees off in 15
+    and 25 kn above the frigate-36's ("we could haul closer upon the wind than the enemy", Cobb
+    p. 96, her strongest evidence), pinned because her file bears it out.
+
+    Measured on the owner's machine, 2026-11-08, her start figures standing (`hull_speed_kn`
+    12.9) and her fore staysail the triangle that fits forward of the fore mast, 46 m2 (the lead's
+    ruling of 2026-11-07, B2b: the design's working 93 m2 a derivation of its own): her best in 25
+    kn 12.07 kn, inside the band as before (old beside new: 12.22 with the 93 m2, 12.27 before the
+    jib's mend of the reviews of 2026-11-07). **Reported, not pinned:** the best point's angle, 90
+    degrees (12.06 kn at 100; 12.22 and 12.20 before), where her accounts were running; at 150
+    degrees 9.92 kn and dead before it 9.35 (10.00 and 9.42 before; the frigate-36 10.01 and
+    9.23); sailed with her studding sails set, 11.12 and 10.37 kn (11.17 and 10.36 before) against
+    the frigate-36's 11.70 and 10.76, so that the frigate gains on her running as the frigates did
+    (Cobb p. 97). Her closest 40 degrees against the frigate's 50; at 60 and 70 degrees 6.30 and
+    7.14 kn in 15 kn against the frigate's 4.29 and 6.14, and 9.54 and 10.60 in 25 kn against 7.03
+    and 9.62 (6.53, 7.34, 9.81 and 10.80 before), the slimmest margin 0.98 kn at 70 degrees in 25
+    kn (1.18 before; Neuf-D §9's 0.8 on its stand-in). Arithmetic on the files ("the same on every
+    machine", world/ships.py)."""
+    from freesail.world.ships import polar_of
+    from tests.test_neufchatel import FRIGATE, HER
+
+    hers, frigate = polar_of(HER), polar_of(FRIGATE)
+    best = max(hers.speeds_kn[hers.winds_kn.index(25.0)])
+    assert 11.5 <= best <= 13.0, best
+    assert hers.closest_deg <= frigate.closest_deg
+    for wind in (15.0, 25.0):
+        for off in (60.0, 70.0):
+            assert hers.speed_kn(off, wind) > frigate.speed_kn(off, wind), (off, wind)
+
+
+def test_truth_7_194_her_particulars_hold_their_sources():
+    """Package 75, B7 (Build-Ships.md §15, row 7-194; Bel-D §14.2), drafted in
+    `tests/test_bellerophon.py` and moved here at Phase 5 (2026-11-14), its helpers where they
+    live, holding on the merged tree; pinned at her step 5, on `seventy-four.yaml` as it loads. Her
+    beam 46 ft 9 in (ZAZ1357's table) 14.25 ± 0.05 m; her waterline 168 ft 51.2 ± 0.3 m; her draught
+    to K 6.46 ± 0.10 m at her water, the Channel line; her displacement within Bel's H1 band, 2,490
+    to 2,900 t, and within the measured lines' 2,560 to 2,660 t at her line (Bel-D §2.1, either
+    conversion); her GM within 1.2 to 1.5 m. Her lowest lower-deck sill 1.57 ± 0.01 m above her
+    water (the Bellona's 5 ft 2 in at Channel draught, Lavery 1985 p. 9, Table 2), the side at it
+    6.90 to 7.09 m (6.92 moulded, 7.04 with the plank; 7.04 measured). Her ports a side 14, 14 and
+    7, the forecastle's 2 (Bel H3; the forecastle's third place a carronade's over the rail), the
+    lower 3 ft 4 3/4 in by 2 ft 8 1/2 in, 1.04 by 0.83 m (Bel-D §3.2's 0.82 a rounding slip). Her
+    main mast within 107 ft 4 1/2 in to 108 ft from its heel to its head (Steel's rule; Lavery
+    Table 10: 108 ft, its heel 5.11 ft above the keel's top), the mizen yard 86 ft 6 in ± 1%.
+    Twenty-eight long 32-pounders of 55 cwt on her lower deck in every fit; 74, 82 and 78 pieces;
+    broadsides by 70's rule 781 and 867 lb (James vol. 1, Abstracts No. 1 and 3) and 938 lb. Her
+    crews to the pair 13, 9, 7 and 6 for the 32s, 18s, 12s and 9s (Falconer 1780) and 4 to a
+    carronade (Douglas 1829 art. 136). Her complement 590 (the 1807 column), five lieutenants, 111
+    marines of whom eleven officers and NCOs (the column's: her notes, and her people file's
+    captain, lieutenant and serjeant drawn from them); filling 18; exercise 9. Four bowers of 67
+    cwt, a stream of 16 and a kedge of 8 on seven 22-in cables (Steel 1794; Lavery p. 15, Table 4);
+    six boats (Lavery p. 16, Table 5). "A ship of the line" names her description, rank 4. Pins
+    states and bands, no digest."""
+    from freesail.combat.far import far_ship
+    from freesail.ship.loader import load_ship
+    from freesail.ship.profile import ports_of
+    from freesail.world import captains as C
+    from freesail.world import ships as S
+    from tests.test_bellerophon import (
+        CWT_KG,
+        FIT_1793,
+        FIT_1795,
+        FIT_1812,
+        FT,
+        MIDSHIPS_FT,
+        SEVENTY_FOUR,
+        above_wl1_ft,
+    )
+
+    ship = load_ship(SEVENTY_FOUR)
+    spec, h = ship.spec, ship.hull.spec
+    assert abs(h.beam_m - 14.25) <= 0.05
+    assert abs(h.length_waterline_m - 51.2) <= 0.3
+    assert abs(h.draught_m - 6.46) <= 0.10
+    assert 2_490_000 <= h.displacement_kg <= 2_900_000
+    assert 2_560_000 <= h.displacement_kg <= 2_660_000
+    assert 1.2 <= h.gm_m <= 1.5
+    p = h.profile
+    _x, sill, half = min(ports_of(p, "lower"), key=lambda t: t[1])
+    assert abs(sill - 1.57) <= 0.01
+    assert 6.90 <= half <= 7.09
+    counts = {deck: len(ports_of(p, deck)) for deck in ("lower", "upper", "quarterdeck")}
+    assert counts == {"lower": 14, "upper": 14, "quarterdeck": 7}
+    forecastle = [g for g in spec.armament.fits[FIT_1793].guns if g.deck == "forecastle"]
+    assert len({g.number for g in forecastle}) == 2  # the forecastle's two ports a side
+    width, depth = dict(p.port_size_m)["lower"]
+    assert (round(width, 2), round(depth, 2)) == (1.04, 0.83)
+    main = ship.spars["main.mast"]
+    x_ft = MIDSHIPS_FT + main.x_m / FT
+    heel_ft = -(18.89 + 1.72 * (MIDSHIPS_FT - x_ft) / 168.0) + 5.11  # above WL1 (Bel §5.2)
+    head_ft = above_wl1_ft(h.deck_height_m + main.height_m)
+    length_ft = (head_ft - heel_ft) / math.cos(main.rake)
+    assert 107.0 + 4.5 / 12.0 <= length_ft <= 108.0 + 0.4, length_ft  # heights to the decimetre
+    assert abs(ship.spars["mizzen.yard"].length_m / (86.5 * FT) - 1.0) <= 0.01
+    arm = spec.armament
+    for fit, pieces, lb in ((FIT_1793, 74, 781.0), (FIT_1795, 82, 867.0), (FIT_1812, 78, 938.0)):
+        guns = arm.fits[fit].guns
+        assert len(guns) == pieces, fit
+        lower = [g for g in guns if g.deck == "lower"]
+        assert len(lower) == 28 and all(
+            (g.kind, g.pounder, g.weight_cwt) == ("long", 32, 55.0) for g in lower
+        ), fit
+        assert far_ship(SEVENTY_FOUR, "britain", fit=fit).broadside_lb == lb, fit
+        crews = {(g.kind, int(g.pounder)): g.crew for g in guns}
+        for (kind, pounder), crew in crews.items():
+            want = 4 if kind == "carronade" else {32: 13, 18: 9, 12: 7, 9: 6}[pounder]
+            assert crew == want, (fit, kind, pounder)
+        assert arm.fits[fit].exercise_charges == 9
+    crew = spec.crew
+    assert crew.complement == 590
+    assert sum(1 for q in crew.posts if q.post.endswith(" lieutenant")) == 5
+    assert crew.stations["marines"] == 111
+    assert {"captain of marines", "lieutenant of marines", "sergeant of marines"} <= {
+        q.role for q in crew.people if q.station == "marines"
+    }
+    assert crew.quarter_bill.filling == 18
+    anchors = spec.ground_tackle.anchors
+    bowers = [a for a in anchors if abs(a.weight_kg - 67 * CWT_KG) <= 1.0]
+    assert len(bowers) == 4 and all(a.cable_in == 22.0 for a in bowers)
+    weights = sorted(round(a.weight_kg / CWT_KG) for a in anchors if a not in bowers)
+    assert weights == [8, 16]
+    assert sum(a.cable_fathoms for a in bowers) / 100.0 == 7.0  # seven cables of 100 fathoms
+    assert len(spec.boats) == 6
+    assert S.description_key("a ship of the line") == "seventy-four"
+    assert C.size_of_file(SEVENTY_FOUR) == 4
+
+
+def test_truth_7_195_her_lowest_lower_deck_port_shuts_at_the_bellonas_heel():
+    """Package 75, B7, her step 6 (Build-Ships.md §15, row 7-195; Bel-D §14.3, in truth 7-190's
+    form), drafted in `tests/test_bellerophon.py` and moved here at Phase 5 (2026-11-14), her sea
+    and its helpers where they live; passing on the merged tree at every figure below. "her lower
+    deck's 32-pounders and their ports' sills against the heel" (the brief, item 3). The
+    Bellona's lowest gun-deck port 5 ft 2 in above the water at her best Channel draught (Lavery
+    1985 p. 9, Table 2), her own lowest sill (L7, the lower deck's pair No. 8 at x -2.15 m, found
+    by its triple, the least sill, never by its number) 1.57 m on her drawn side of 7.04 m: by
+    `shot.lee_port_shut` it is open at 9.9 degrees of heel alone and shut at 10.9, its threshold
+    10.35 (within 10.2-10.7: Bel-D's 10.35 on 7.04, the dead flat re-traced on its own line at the
+    review of 2026-11-10, 10.38 on 7.02 before it; 10.58 the source's 5 ft 2 in on the moulded
+    22.7 ft, the brief's 10.6; the lead's answer (11)). On her battery, raised from upright: open
+    at 9.9, shut at 10.9 with the four ports whose thresholds lie under it; still shut at 9.9 on
+    the way down, within the minute's hold and once it has run (the six inches to reopen: below
+    9.11); open at 8.6, the minute run. **A roll's amplitude sooner** (the owner's rule, Bel §13.1
+    answer 7): with a roll of 4 degrees on her motion it is open at 5.8 degrees of heel and shut at
+    6.9. **The
+    log:** "The lee lower-deck ports are shut, the sea at their sills." once at the change, her
+    guns cast loose. Her weather side open throughout. Measured at seed 7 on the owner's machine,
+    2026-11-10.
+
+    **Recorded, not pinned (Bel-D §14.3's condition): in ordinary sailing**, close-hauled six
+    points off under plain sail, no book, a steady wind with no gusts: her heel settles at 7.73
+    degrees in 22 kn, 9.23 in 24 and 16.55 at its most in 32 (measured); but in 24 kn the setting
+    of sail heels her to 10.72 for a moment, the two lowest ports shut and stay shut at the steady
+    9.23 (they reopen below 9.11 and 9.18), so "open at 24 kn" does not hold with a degree's
+    margin; in 23 kn she peaks at 9.88 and none shuts; in 32 kn twelve of the fourteen are shut.
+    In the World's gusts at 24 kn (answer 8's "or in gusts at 24 kn") a lee lower port of hers is
+    shut for 31% of the hour, her heel 6.9 to 16.3 degrees (measured again on her re-traced side,
+    2026-11-10: one port and 30% before). The period's own cases are swell and rolling, not
+    steady heel (the Blenheim, the Monarch, the Droits de l'Homme: Bel §6.1), which the roll's
+    clause serves."""
+    from freesail.combat import shot
+    from freesail.ship.profile import ports_of
+    from tests.test_bellerophon import ROLL_DEG, _hold_ticks, _in_her_sea, _ports_at
+
+    w = _in_her_sea()
+    ship = w.ship
+    x, sill, half = min(ports_of(ship.hull.spec.profile, "lower"), key=lambda t: t[1])
+    assert x == pytest.approx(-2.15, abs=0.005)
+    assert not shot.lee_port_shut(sill, 9.9, half)
+    assert shot.lee_port_shut(sill, 10.9, half)
+    threshold = math.degrees(math.asin((sill - shot.PORT_SHUT_M) / half))
+    assert 10.2 <= threshold <= 10.7, threshold
+    (lowest,) = [
+        g.id
+        for g in ship.guns.values()
+        if g.deck == "lower" and g.side == "starboard" and (g.x_m, g.height_m) == (x, sill)
+    ]
+    for g in ship.guns.values():
+        g.cast_loose = True
+        g.run_out = True
+    ship.drain_notes()
+    hold = _hold_ticks()
+    assert not _ports_at(w, 0.0, 0.0, 0)
+    assert lowest not in _ports_at(w, 9.9, 0.0, 1)
+    shut = _ports_at(w, 10.9, 0.0, 2)
+    assert lowest in shut and len(shut) == 4
+    assert all(ship.guns[g].deck == "lower" and ship.guns[g].side == "starboard" for g in shut)
+    lines = [n for n in ship.drain_notes() if len(n) == 5 and n[1] == "guns.ports_shut"]
+    assert [n[2] for n in lines] == ["The lee lower-deck ports are shut, the sea at their sills."]
+    assert _ports_at(w, 9.9, 0.0, 3) == shut  # down again within the minute
+    assert _ports_at(w, 9.9, 0.0, 3 + hold) == shut  # the minute run, the six inches not cleared
+    assert not [n for n in ship.drain_notes() if len(n) == 5 and n[1] == "guns.ports_shut"]
+    assert not _ports_at(w, 8.6, 0.0, 4 + hold)  # six inches clear and the minute run: open
+    # a roll's amplitude sooner, raised from upright
+    at = 10 + 3 * hold
+    assert not _ports_at(w, 0.0, 0.0, at)
+    assert lowest not in _ports_at(w, 5.8, ROLL_DEG, at + 1)
+    assert lowest in _ports_at(w, 6.9, ROLL_DEG, at + 2)
+
+
+def test_truth_7_195_her_lee_lower_deck_guns_shut_by_the_rules_count():
+    """Truth 7-195's battery clause (Bel-D §14.3), drafted in `tests/test_bellerophon.py` and
+    moved here at Phase 5, as above (`LEE_LOWER_SHUT_AT` where it lives): her default fit,
+    her guns cast loose and run out, heeled to starboard by hand and raised from upright, so that
+    the six inches of reopening do not bite; at heels each 0.3 degree or more from every one of
+    her lower ports' thresholds (`LEE_LOWER_SHUT_AT`), `Battery._shut` holds her lee lower-deck
+    guns in the counts the rule gives: none at 10.0, eight at 12.4, ten at 13.7, twelve at 16.0,
+    all fourteen at 19.4. No upper-deck gun is shut below 25 degrees (her lowest upper port's
+    threshold 32.37), nor any of the quarterdeck's, the forecastle's or the poop's, and the
+    weather side stands open."""
+    from tests.test_bellerophon import LEE_LOWER_SHUT_AT, _in_her_sea, _ports_at
+
+    w = _in_her_sea()
+    for g in w.ship.guns.values():
+        g.cast_loose = True
+        g.run_out = True
+    assert not _ports_at(w, 0.0, 0.0, 0)
+    for tick, (heel, count) in enumerate(LEE_LOWER_SHUT_AT, start=1):
+        shut = _ports_at(w, heel, 0.0, tick)
+        lee_lower = [g for g in shut if w.ship.guns[g].deck == "lower"]
+        assert len(lee_lower) == count, (heel, len(lee_lower))
+        assert all(w.ship.guns[g].side == "starboard" for g in shut), heel
+        assert len(shut) == count, heel  # no gun of another deck
+    shut = _ports_at(w, 25.0, 0.0, len(LEE_LOWER_SHUT_AT) + 1)
+    assert {w.ship.guns[g].deck for g in shut} == {"lower"} and len(shut) == 14
+
+
+@pytest.mark.pace
+def test_truth_7_196_a_seventy_four_crewed_holds_the_crewed_floor():
+    """Truth 7-196 as its crewed clause alone (package 75, B7, her step 6; Build-Ships.md §15,
+    row 7-196; Bel-D §14.4): "the pace of a 74 crewed measured against the floors" (the brief,
+    item 3). Drafted in `tests/test_bellerophon.py` and moved here at Phase 5 (2026-11-14), her
+    constants where they live. **Its figures, in its words:** the best of three timed thousands
+    of ticks at least `CREWED_FLOOR_TICKS_S`, 60 a second; measured 150, 151 and 147 on the
+    owner's machine (seed 7, 2026-11-13), the three 74s at 0.29 to 2.79 miles of her and in
+    company at the end of every thousand, no shot fired. **Her clause alone is not here:** truth
+    51's form with her file in the frigate's place, at least the build machine's floor of 500
+    ticks a second, is recorded and not pinned, by the lead's answer (5) ("pinned only if the
+    build machine leaves a tenth's margin, 550 or more; else recorded, and no floor lowered") and
+    the lead's measurement at her merge (2026-11-10, the build machine quiet, the best of three
+    thousands in each of three runs): 505, 476 and 492 ticks a second, the frigate 524 and 516 in
+    the same runs; on the owner's machine 474, 477, 483 and 490 (the frigate-36 505 and 631, the
+    64 484 and 486). She runs about a twentieth slower than the frigate, and the frigate holds
+    the floor by less than that; the lead took that test out at her merge, and `tools/pace.py
+    seventy-four` measures it still. Truth 88's form (tests/test_crews.py), marked `pace` by hand
+    as truths 88 and 7-138 are, so that tests/conftest.py routes it to the pace run, alone after
+    the rest. **Its place differs from
+    truth 88's:** truth 88's frigate lies at 49 30 N 5 30 W, about thirty miles from the Lizard,
+    where 74s keeping a station off the Lizard would sail for it and pass the crewed range's
+    demotion within the measure; here the frigate lies about three miles south of it, her plain sail
+    set and then hove to (truth 88's "heave to" at the first tick is refused, no sail being set:
+    Bel-D §18 item 20), and three 74s of her file are put one to three miles from her, in her
+    squadron under her orders; a thousand ticks to settle, then the best of three timed thousands,
+    at the end of each the crewed ships at `CREWED_CAP`, every 74 within `CREWED_NM` of her and in
+    company, and no line of an action in her log nor in any 74's own (the lead's last list of
+    2026-11-14, item 6: the sentence below said "one another" and the clause read her log alone,
+    where a 74 firing on a 74 is said in theirs). At least `CREWED_FLOOR_TICKS_S` (60) a second on
+    the build machine. **What the last clause proves, and no more** (the lead's readings of
+    cda12ec9, (C7)): every ship of her world is British and of one squadron, and no enemy is put
+    in it, so that "no line of an action" can fail only if friends fire on friends: it proves that
+    three crewed King's ships under her orders, in her set, neither challenge her nor one another
+    into an action over the measure, and nothing of how a crewed 74 meets an enemy, which the far
+    fight's truths try (7-231, `tests/test_far_action.py`). Her world is left as it is (the
+    docstring chosen, not an enemy in sight who is not engaged): it is a pace truth whose world
+    was settled by measurement, and an enemy in sight would change what it times. **Her world,
+    plainly** (the lead's ruling (1) of 2026-11-13): truth 88's
+    frigate carries no private signal and, under no rules captain, answers none; three King's ships
+    each keeping the station off the Lizard alone challenged her and one another, took her (and one
+    another) for men of war under false colours and fired into her, and since package 74 her captor
+    goes home with her prize, so that load no longer lasted the measure. Given the day's private
+    signals and answering each challenge by order, she is still judged unanswered by one of three
+    challenging her in one minute (each reply goes to the last challenge read), and one 74 judges
+    another so. In her squadron, under her orders, the three know her by the book's own road
+    (package 71's least relation, package 72's set): a member in company challenges nobody. **They
+    do not keep their stations** (the review's mends): the frigate lies to, heading NW by N at a
+    knot and a half, and a crewed member ahead of her station steers the flag's course with her sail
+    shortened, which drops her back only on a flag with way on; so the three straggle by the set's
+    own lines (S0 at tick 1560, S1 at 3060, S2 at 3840), and S2 opens on the frigate's heading at
+    about six knots, 2.79 miles at the third end, past `CREWED_NM` between ticks 8,400 and 8,650
+    (3.87 and 4.18 miles): the clause holds within its 4,900 ticks, and that is its margin.
+    Measured on the owner's machine (seed 7, 2026-11-13): the best of three thousands 150, 151 and
+    147 ticks a second in three runs; the 74s at 0.29 to 2.79 miles at the ends of the thousands
+    and at most 2.79 at any tick of them, in company throughout, no shot fired. The old world and
+    its figures, old beside new, in docs/dev/TuningNotes.md, "The lead's notes of 2026-11-12 and
+    13, built"."""
+    import time
+
+    from freesail.world import crews as K
+    from freesail.world import squadrons as Q
+    from freesail.world.geo import bearing_and_distance
+    from tests.test_bellerophon import OFF_THE_LIZARD, SEVENTY_FOUR, SEVENTY_FOURS_AT
+    from tests.test_brains import put, world_at
+
+    w = world_at(*OFF_THE_LIZARD)
+    w.submit("set plain sail")
+    w.run(900)
+    assert w.submit("heave to").kind == "order.accepted"
+    goal = "patrolling off the Lizard within 2 miles"
+    intent = "keep the station off the Lizard within 2 miles"
+    fours = [
+        put(w, "seventy-four", "britain", where, goal, intent, name=f"S{i}")
+        for i, where in enumerate(SEVENTY_FOURS_AT)
+    ]
+    assert all(v.ship_file == SEVENTY_FOUR for v in fours)
+    ours = Q.Squadron(
+        id="ours",
+        name="our squadron",
+        kind="squadron",
+        nation="britain",
+        members=["the ship"] + [v.id for v in fours],
+        goal=goal,
+        formation="line ahead",
+    )
+    w.squadrons.add(ours, w)
+    assert ours.commander == "the ship"
+    w.run(1000)
+    best = 0.0
+    for _ in range(3):
+        t0 = time.perf_counter()
+        w.run(1000)
+        best = max(best, 1000 / (time.perf_counter() - t0))
+        assert len(w.vessels.crewed_ids) == K.CREWED_CAP
+        for v in fours:
+            nm = bearing_and_distance(w.position, v.position)[1] / units.NAUTICAL_MILE
+            assert nm <= K.CREWED_NM, (v.name, nm)
+            assert v.crew.captain.state == "in company", (v.name, v.crew.captain.state)
+    assert not [e.text for e in w.log if e.kind.startswith("action.")]
+    for v in fours:
+        assert not [e.text for e in v.crew.log.all() if e.kind.startswith("action.")], v.name
+    assert best >= K.CREWED_FLOOR_TICKS_S, f"{best:.0f} ticks a second"
+
+
+def test_truth_7_197_her_particulars_hold_their_sources_and_she_lies_as_close_as_a_brig():
+    """Truth 7-197 (package 75, B4; Bil-D §14; Build-Ships.md §15), whole, drafted in
+    `tests/test_bilander.py` and moved here at Phase 5 (2026-11-14), its helpers where they live
+    (her generator module's figures read through `her_module_figures`, as that file's `module`
+    fixture reads them): her particulars hold their sources, and by the wind she lies as close
+    as a brig. Measured on her file at her step 4 (the owner's machine, 2026-11-08), each band
+    its source's, and holding on the merged tree:
+    - her hull: LWL 21.52 m against Chapman's 70.6 ft, +-1.5-2 ft (21.5 +- 0.5); beam 5.91 m
+      against Chapman's 19.4 ft, +-1.5% (+- 0.1); draught 3.51 m against Lloyd's 11 and 12 ft
+      (+- 0.16); burthen by the old measure 118 and 128 tons, D6 (a)'s "about 130" (118-130);
+      her waist rail 1.65 m above the water against Chapman's 5.3-5.5 ft (+- 0.05);
+    - her settee to D5 (a): luff over leech 0.16, leech and foot over head 0.72 (+- 0.02, Gwyn's
+      ratios); the head at 44 degrees (+- 1) and 0.68 of the rail length (Gwyn's 534 px of 785),
+      its yard cut to it (B5.4's finding: the drawing draws a settee's yard as its head; her
+      design's §14 had the yard 0.72 of the rail length, Gwyn's 564 px, before her step 2 cut it,
+      old beside new: 16.59 to 15.68 m); slung a third along throat to peak on the main mast's
+      raked line (within 0.1 m); the peak 0.088 of the rail length inside the taffrail (0.07-0.11,
+      Gwyn's 0.09 +- 0.02); `settee` and `dipping` true; one unsided sheet;
+    - her rig to Gwyn's shares above the waist rail: the main top 0.35 (+- 0.02), the main truck
+      0.95 and the fore truck 0.85 (+- 0.03); Chapman's yards: the fore yard 12.44 m, the topsail
+      yards 9.14 and 9.36 m (+- 0.2); a dry yard on the main and no royal (D40 (a));
+    - her company of nine, two in the main top (the lead's ruling 8 of 2026-11-13, on ruling 11,
+      JUDGEMENT within the sourced eight to nine; old: eight, D43; Ext §5.1); `heave_to_aback` on
+      the main mast and no other (D4 (a));
+    - her fits: unarmed by default (the brief, item 3), the armed merchant four long 3-pounders and
+      four half-pounder swivels (Lloyd's Elizabeth, "4-3 P."; D41 (a));
+    - her description at rank 1, "merchant" in what she is made out to be (D16 (a));
+    - **rule 1** (D46 rule 1; Ext §5.9; Steel 1794 vol. I p. 237, Lescallier p. 380: lateen craft
+      lie a point nearer the wind than square-riggers, five points against six; with a square fore
+      she does not gain the whole point, Research-Bilander-2026-10.md §4, judgement): her
+      `closest_deg` and `beat_deg(15)` no wider than the brig's 50 and 60 degrees at this head.
+      Measured: 50 and 60, the beat by 0.06 kn of way to windward over 70 degrees. To be measured
+      again on D44 (c)'s settee row had rule 5 taken it (Bil-D §14): on her file it did not (her
+      step 5, `test_rule_5_on_her_file_holds_held_aback_near_its_trim_and_never_in_stays`), so the
+      clause stands as measured here."""
+    from collections import Counter
+
+    from freesail.ship.loader import load_ship, load_spec
+    from freesail.world.ships import polar_of
+    from tests.test_bilander import (
+        ARMED,
+        BRIG,
+        DATUM_M,
+        HER,
+        RAIL_LENGTH_M,
+        above_water,
+        gwyn_share,
+        her_module_figures,
+        settee_corners,
+    )
+
+    module = her_module_figures()
+
+    ship = load_ship(HER)
+    spec = load_spec(HER)
+    hull = spec.hull
+    assert abs(hull.length_waterline_m - 21.5) <= 0.5 and abs(hull.beam_m - 5.91) <= 0.1
+    assert abs(hull.draught_m - 3.51) <= 0.16
+    b = 19.4
+    for length in (70.6, 75.6):  # her waterline and her taffrail to stem head, ft
+        assert 118.0 - 0.5 <= (length - 0.6 * b) * b * b / 2.0 / 94.0 <= 130.0
+    waist = min(z for _x, z in hull.profile.rail_m)
+    assert abs(waist - 1.65) <= 0.05
+    spars, sails = {x.id: x for x in spec.spars}, {x.id: x for x in spec.sails}
+    settee = sails["main.settee"]
+    tack, throat, peak, clew = settee_corners(sails)
+    head, leech = math.dist(throat, peak), math.dist(peak, clew)
+    assert abs(math.dist(tack, throat) / leech - 0.16) <= 0.02
+    assert abs(leech / head - 0.72) <= 0.02 and abs(math.dist(tack, clew) / head - 0.72) <= 0.02
+    assert abs(math.degrees(math.atan2(peak[1] - throat[1], throat[0] - peak[0])) - 44.0) <= 1.0
+    yard = spars["main.lug_yard"]
+    assert abs(yard.length_m / RAIL_LENGTH_M - 534.0 / 785.0) <= 0.02
+    assert abs(yard.length_m - head) <= 0.02
+    sx, sz = throat[0] + (peak[0] - throat[0]) / 3.0, throat[1] + (peak[1] - throat[1]) / 3.0
+    main = spars["main.mast"]
+    assert abs(sx - (main.x_m - math.tan(math.radians(main.rake_deg)) * (sz - DATUM_M))) <= 0.1
+    taffrail = hull.profile.rail_m[0][0]
+    assert 0.07 <= (peak[0] - taffrail) / RAIL_LENGTH_M <= 0.11
+    assert settee.settee and settee.dipping
+    sheets = [ln for ln in spec.lines if ln.cls == "sheet" and ln.of == "main.settee"]
+    assert len(sheets) == 1 and sheets[0].side is None
+    assert abs(gwyn_share(module["rig"]["main"]["top"]) - 0.35) <= 0.02
+    truck = {
+        m: above_water(spars, f"{m}.mast")
+        + spars[f"{m}.topmast"].height_m
+        + spars[f"{m}.topgallant_mast"].height_m
+        for m in ("fore", "main")
+    }
+    assert abs(gwyn_share(truck["main"]) - 0.95) <= 0.03
+    assert abs(gwyn_share(truck["fore"]) - 0.85) <= 0.03
+    for yid, metres in (
+        ("fore.yard", 12.44),
+        ("fore.topsail.yard", 9.14),
+        ("main.topsail.yard", 9.36),
+    ):
+        assert abs(spars[yid].length_m - metres) <= 0.2, yid
+    assert "main.crossjack.yard" in spars and not [s for s in spars if "royal" in s]
+    assert spec.crew.complement == 9 and spec.crew.stations["main_top"] == 2  # old: 8
+    assert [s.id for s in ship.spars.values() if s.heave_to_aback] == ["main.mast"]
+    arm = spec.armament
+    assert arm.default == "unarmed" and arm.fit(None) is None
+    assert Counter((g.kind, g.pounder) for g in arm.fits[ARMED].guns) == {
+        ("long", 3.0): 4,
+        ("swivel", 0.5): 4,
+    }
+    from freesail.world import captains as C
+    from freesail.world import ships as S
+
+    d = S.description("bilander")
+    assert C.size_of_file(HER) == 1 and C.size_rank_of(d["what"]) == 1
+    assert "merchant" in d["what"]
+    brig, p = polar_of(BRIG), polar_of(HER)
+    assert (brig.closest_deg, brig.beat_deg(15.0)) == (50.0, 60.0)
+    assert p.closest_deg <= brig.closest_deg and p.beat_deg(15.0) <= brig.beat_deg(15.0)
+
+
+@pytest.mark.parametrize(
+    "knots, lowered_s, haul_s, factor",
+    [(15.0, 155, 97, 1.33), (20.0, 161, 96, 1.51)],
+)
+def test_truth_7_198_the_settee_in_stays_is_kept_drawing_its_ourse_to_leeward_and_dipped_last(
+    tmp_path, knots, lowered_s, haul_s, factor
+):
+    """Truth 7-198 on the fixture (package 75, B3.3; Ext §10.3 item 1; D46 rules 2 and 3, D3(b)),
+    drafted in `tests/test_settee.py` and moved here at Phase 5 (2026-11-14), its helpers where
+    they live; holding on the merged tree. Its clause on her own file is the next truth's. In
+    stays the settee is
+    kept drawing as a ship's mizen is, its ourse braced to leeward as the helm goes down, and its
+    yard is changed last, after the head yards are swung. Each rule is carried over by judgement
+    from a ship's mizen (Bourdé 1765 p. 87; Steel 1794 vol. II p. 316; Boteler p. 163) to the
+    bilander's settee, which Röding (1794 vol. II col. 581) has lowered and shifted round in going
+    about (D1(a)); rule 2 is pinned on her own dip, the yard lowered and passed round, not against
+    a brig (D46(d)).
+
+    The fixture `brig_with_settee()` at seed 7, from close-hauled on the starboard tack in 15 and
+    20 kn (B3.4's settle: 2,400 s at 292.5 degrees, 67.5 degrees off). Measured on the owner's
+    machine (2026-11-07), B3.3: at helm's a-lee + 1 tick the settee set at its floor, 8 degrees,
+    the words "haul aft the mainsail sheet and brace the ourse to leeward"; "Let go and haul" at
+    97 s and 96 s; the head yards' swing ended and the yard lowered at 155 s and 161 s ("Dip the
+    mainsail: lower the yard, pass it round abaft the mast ..."); down 159 and 181 ticks
+    (`SETTEE_DIP_S` 120 by her factor of 1.33 and 1.51), its side larboard to starboard; hoisted at
+    314 s and 342 s, "Tacked" at 318 s and 342 s; at +400 s on the larboard tack 67.7 and 66.8
+    degrees off. Judged by her heading and tack at a set time, never by the "Tacked" line
+    (D13(a)). Rule 5's clause is not pinned here: in her own tack at seed 7 the settee is never
+    aback (its single sheet lies it to leeward of the wind; Ext §5.10's measure, the tuning notes),
+    so that half goes to the lead. Measured again on the bilander's file at B4 (the next test).
+    The words since, every tick the same (B3.4b, the lead's ruling (2) of 2026-11-07; Luce 1884
+    pp. 421, 428, 446): her after yards hauled by "Main-topsail haul." with her fore tack kept
+    fast, and that line "Rise fore tack and sheet. Let go and haul. ..." (at 97 s in 15 kn), where
+    they were "Rise tacks and sheets. Main-topsail haul." and "Let go and haul. ..."."""
+    from freesail.evolutions import scripts
+    from tests.test_settee import LUG_FLOOR_DEG, SETTEE, _after, _deg, _first_tick, _rel_deg, _world
+
+    world = _world(tmp_path, knots=knots)
+    settee = world.ship.sails[SETTEE]
+    start = world.clock.tick
+    world.submit("tack ship")
+    world.tick()
+    assert settee.is_set and _deg(settee.sheet_angle) == pytest.approx(LUG_FLOOR_DEG, abs=1.0)
+    line = next(e.text for e in _after(world, start) if "Helm's a-lee" in e.text)
+    assert "haul aft the mainsail sheet and brace the ourse to leeward" in line, line
+    sides, lowered = [], []
+    for i in range(2, 601):
+        world.tick()
+        if settee.yard_lowered:
+            lowered.append(i)
+        sides.append(settee.lug_side)
+        if i == 400:
+            at_400 = (world.ship.dyn.tack, abs(_rel_deg(world)))
+    haul = _first_tick(world, start, "Let go and haul")
+    swung = _first_tick(world, start, "Dip the mainsail: lower the yard")
+    tacked = _first_tick(world, start, "Tacked")
+    hoisted = _first_tick(world, start, "Dipped the mainsail; hoisted on the starboard side")
+    assert abs(haul - haul_s) <= 5 and haul < swung
+    assert lowered[0] >= swung and abs(lowered[0] - lowered_s) <= 10
+    down = len(lowered)
+    assert lowered == list(range(lowered[0], lowered[0] + down))  # one spell, not two
+    assert abs(down - scripts.SETTEE_DIP_S * factor) <= 10
+    assert sides[0] == "larboard" and sides[-1] == "starboard"
+    assert hoisted is not None and tacked is not None and tacked >= hoisted
+    assert at_400[0] == "larboard" and abs(at_400[1] - 67.5) <= 5.0
+
+
+@pytest.mark.parametrize(
+    "knots, haul_s, lowered_s, factor",
+    [(15.0, 90, 149, 1.342), (20.0, 93, 159, 1.517)],
+)
+def test_truth_7_198_her_settee_in_stays_is_kept_drawing_its_ourse_to_leeward_and_dipped_last(
+    knots, haul_s, lowered_s, factor
+):
+    """Truth 7-198 on her file (package 75, B4, on B3.3; Bil-D §14; Ext §10.3 item 1; D46 rules 2
+    and 3, D3 (b)), drafted on the fixture by B3.3 (the test above), measured again on her file in
+    `tests/test_bilander.py` and moved here at Phase 5 (2026-11-14), its helpers where they live;
+    holding on the merged tree at her nine (the lead's ruling 8 of 2026-11-13): in stays her settee
+    is kept drawing as a ship's mizen is, its ourse braced to leeward as the helm goes down, and its
+    yard is changed last, after the head yards are swung. Each rule is carried over by judgement
+    from a ship's mizen (Bourdé 1765 p. 87; Steel 1794 vol. II p. 316; Boteler p. 163) to her
+    settee, which Röding (1794 vol. II col. 581) has lowered and shifted round in going about (D1
+    (a)); rule 2 is pinned on her own dip, the yard lowered and passed round and by how many hands
+    (D46 (d)), not against a brig.
+
+    Her file at seed 7 from her settle (close-hauled on the starboard tack, 67.5 degrees off),
+    15 and 20 kn, measured on the owner's machine at her `clr_x_m` +2.0 (her review, 2026-11-08;
+    at her step 5's +2.25 each tick within a second of these): at helm's a-lee + 1 tick the
+    settee set at its floor, 8 degrees, the words "haul aft the mainsail sheet and brace the ourse
+    to leeward"; her after yards hauled by "Main-topsail haul." at 32 s and 28 s (the lead's
+    ruling (2)(d) of 2026-11-07, as on the fixture), her fore tack risen apart, "Rise fore tack
+    and sheet. Let go and haul. ..." at 90 s and 93 s (89 and 93 at +2.25; the fixture's 97 and
+    96); the head yards' swing ended and the yard lowered at 149 s and 159 s ("Dip the mainsail:
+    lower the yard, pass it round abaft the mast ..."; 148 and 160 at +2.25; the fixture's 155
+    and 161); down in one spell of 161 and 182 ticks (`SETTEE_DIP_S` 120 by her factor of 1.342
+    and 1.517; the fixture's 1.33 and 1.51), its side larboard to starboard; hoisted and
+    "Tacked" at 310 s and 341 s (309 and 342 at +2.25; the fixture's 318 and 342), the report's
+    tick recorded and not pinned, only its order after the hoist (D13 (a); her review); at +400 s
+    on the larboard tack 67.4 and 66.5 degrees off. **Rule 2's hands:** six at
+    her dip, the tack's all hands (her two fore topmen, her two main topmen, the afterguard's hand
+    and the cook), the master and the mate on the quarterdeck. At her nine (the lead's rulings 8
+    and 11 of 2026-11-13) seven, the afterguard's two among them, the posts still on the
+    quarterdeck (a manoeuvre is never a post's work), every other figure within its band (haul 92
+    and 93 s, lowered 151 and 159 s, down 161 and 182 ticks, at +400 s 67.4 and 66.6 off).
+    **Rule 5 in stays:** her settee is never aback from helm's a-lee to "Tacked", where her main
+    topsail is (the static case, `test_rule_5_...`). Judged by her heading and tack at a set
+    time, never by the "Tacked" line (D13 (a))."""
+    from freesail.evolutions import scripts
+    from tests.test_bilander import (
+        LUG_FLOOR_DEG,
+        SETTEE,
+        _after,
+        _first_tick,
+        _her_settle,
+        _rel_deg,
+    )
+
+    world = _her_settle(knots)
+    settee = world.ship.sails[SETTEE]
+    start = world.clock.tick
+    world.submit("tack ship")
+    world.tick()
+    assert settee.is_set
+    assert math.degrees(abs(settee.sheet_angle)) == pytest.approx(LUG_FLOOR_DEG, abs=1.0)
+    line = next(e.text for e in _after(world, start) if "Helm's a-lee" in e.text)
+    assert "haul aft the mainsail sheet and brace the ourse to leeward" in line, line
+    runner = world.ship.extra["evolutions"]
+    sides, lowered, backed, at_dip = [], [], 0, set()
+    for i in range(2, 601):
+        world.tick()
+        if settee.yard_lowered:
+            lowered.append(i)
+            (tack,) = [x for x in runner.instances if isinstance(x.script, scripts.TackScript)]
+            at_dip.add(tuple(sorted(h.station.value for h in tack.assignment.hands)))
+        if settee.is_set and settee.backed:
+            backed += 1
+        sides.append(settee.lug_side)
+        if i == 400:
+            at_400 = (world.ship.dyn.tack, abs(_rel_deg(world)))
+    texts = [e.text for e in _after(world, start)]
+    assert "Main-topsail haul." in texts
+    assert any(t.startswith("Rise fore tack and sheet. Let go and haul.") for t in texts)
+    haul = _first_tick(world, start, "Let go and haul")
+    swung = _first_tick(world, start, "Dip the mainsail: lower the yard")
+    tacked = _first_tick(world, start, "Tacked")
+    hoisted = _first_tick(world, start, "Dipped the mainsail; hoisted on the starboard side")
+    assert _first_tick(world, start, "Main-topsail haul.") < haul
+    assert abs(haul - haul_s) <= 5 and haul < swung
+    assert lowered[0] >= swung and abs(lowered[0] - lowered_s) <= 10
+    down = len(lowered)
+    assert lowered == list(range(lowered[0], lowered[0] + down))  # one spell, not two
+    assert abs(down - scripts.SETTEE_DIP_S * factor) <= 10
+    assert sides[0] == "larboard" and sides[-1] == "starboard"
+    assert hoisted is not None and tacked is not None and tacked >= hoisted  # the order alone
+    assert at_dip == {
+        ("afterguard", "afterguard", "fore_top", "fore_top", "idlers", "main_top", "main_top")
+    }  # rule 2: seven of her nine, the posts on the quarterdeck (old: six of her eight)
+    assert backed == 0  # rule 5: never aback in her tack
+    assert at_400[0] == "larboard" and abs(at_400[1] - 67.5) <= 5.0
+
+
+@pytest.mark.parametrize("knots, crossed_s, hoisted_s", [(15.0, 66, 152), (20.0, 55, 168)])
+def test_truth_7_199_in_wearing_the_settee_is_lowered_as_she_bears_up_and_hoisted_past_the_wind(
+    tmp_path, knots, crossed_s, hoisted_s
+):
+    """Truth 7-199 on the fixture (package 75, B3.3; Ext §10.3 item 2; D46(d) rule 4 as reworded),
+    drafted in `tests/test_settee.py` and moved here at Phase 5 (2026-11-14), its helpers where
+    they live; holding on the merged tree. Its clause on her own file is the next truth's. In
+    wearing the settee is
+    lowered as she bears up and hoisted again on the new lee once the stern is past the wind.
+    Steel's order for a ship's mizen (1794 vol. II pp. 321-322: hauled up as she bears up, hauled
+    out "as soon as the stern has passed the wind"), carried over by judgement to the dip D1(a)
+    gives the settee; the truth pins the order of events, not a clewing up.
+
+    The fixture at seed 7, from close-hauled on the starboard tack in 15 and 20 kn (B3.4's settle).
+    Measured on the owner's machine (2026-11-07), B3.3: lowered at "up helm" + 1 tick ("Up helm;
+    lower the mainsail; brace in the after yards"); the wind across the stern to the larboard
+    quarter at 66 s and 55 s; hoisted at 152 s and 168 s, the wind then 99.6 and 133.6 degrees on
+    the larboard side ("Hoisted the mainsail on the starboard side, to leeward of the mast; the
+    wind is past the stern."); "Wore" at 478 s and 520 s; at +600 s on the larboard tack 67.3
+    degrees off, both. Judged by her heading and tack at a set time (D13(a)). Measured again on the
+    bilander's file at B4 (the next test)."""
+    from tests.test_settee import SETTEE, _after, _rel_deg, _world
+
+    world = _world(tmp_path, knots=knots)
+    settee = world.ship.sails[SETTEE]
+    start = world.clock.tick
+    world.submit("wear ship")
+    lowered, crossed, hoist = [], None, None
+    for i in range(1, 601):
+        world.tick()
+        rel = _rel_deg(world)
+        if settee.yard_lowered:
+            lowered.append(i)
+        if crossed is None and rel < 0 and abs(rel) > 90:
+            crossed = i
+        if hoist is None and lowered and not settee.yard_lowered:
+            hoist = (i, rel)
+        if i == 600:
+            at_600 = (world.ship.dyn.tack, abs(rel))
+    up = next(e.text for e in _after(world, start) if "Up helm" in e.text)
+    assert "Up helm; lower the mainsail; brace in the after yards" in up, up
+    assert lowered and lowered[0] <= 5
+    assert abs(crossed - crossed_s) <= 10 and abs(hoist[0] - hoisted_s) <= 10
+    assert hoist[0] > crossed and hoist[1] < 0.0  # the wind on the new side of the stern
+    assert settee.is_set and settee.lug_side == "starboard"
+    assert at_600[0] == "larboard" and abs(at_600[1] - 67.5) <= 5.0
+
+
+@pytest.mark.parametrize("knots, crossed_s, hoisted_s", [(15.0, 58, 153), (20.0, 48, 168)])
+def test_truth_7_199_in_wearing_her_settee_is_lowered_as_she_bears_up_and_hoisted_past_the_wind(
+    knots, crossed_s, hoisted_s
+):
+    """Truth 7-199 on her file (package 75, B4, on B3.3; Bil-D §14; Ext §10.3 item 2; D46 (d) rule
+    4 as reworded), drafted on the fixture by B3.3 (the test above), measured again on her file in
+    `tests/test_bilander.py` and moved here at Phase 5 (2026-11-14), its helpers where they live;
+    holding on the merged tree at her nine: in wearing her settee
+    is lowered as she bears up and hoisted again on the new lee once her stern is past the wind.
+    Steel's order for a ship's mizen (1794 vol. II pp. 321-322: hauled up as she bears up, hauled
+    out "as soon as the stern has passed the wind"), carried over by judgement to the dip D1 (a)
+    gives the settee; the truth pins the order of events, not a clewing up.
+
+    Her file at seed 7 from her settle, 15 and 20 kn, measured at her `clr_x_m` +2.0 (her review,
+    2026-11-08): lowered at "up helm" + 1 tick ("Up helm; lower the mainsail; brace in the after
+    yards"); the wind across her stern to the larboard quarter at 58 s and 48 s (57 and 48 at her
+    step 5's +2.25; the fixture's 66 and 55); hoisted at 153 s and 168 s (the fixture's 152 and
+    168), the wind then 120.5 and 121.7 degrees on her larboard side (121.4 and 120.4 at +2.25)
+    ("Hoisted the mainsail on the starboard side, to leeward of the mast; the wind is past the
+    stern."); "Wore" at 472 s and 517 s (472 and 516 at +2.25; the fixture's 478 and 520), the
+    report's tick recorded and not pinned, only its order after the hoist (her review); at +600 s
+    on the larboard tack 67.5 and 67.4 degrees off. Judged by her heading and tack at a set time
+    (D13 (a))."""
+    from tests.test_bilander import SETTEE, _after, _first_tick, _her_settle, _rel_deg
+
+    world = _her_settle(knots)
+    settee = world.ship.sails[SETTEE]
+    start = world.clock.tick
+    world.submit("wear ship")
+    lowered, crossed, hoist = [], None, None
+    for i in range(1, 601):
+        world.tick()
+        rel = _rel_deg(world)
+        if settee.yard_lowered:
+            lowered.append(i)
+        if crossed is None and rel < 0 and abs(rel) > 90:
+            crossed = i
+        if hoist is None and lowered and not settee.yard_lowered:
+            hoist = (i, rel)
+        if i == 600:
+            at_600 = (world.ship.dyn.tack, abs(rel))
+    up = next(e.text for e in _after(world, start) if "Up helm" in e.text)
+    assert "Up helm; lower the mainsail; brace in the after yards" in up, up
+    assert lowered and lowered[0] <= 5
+    assert abs(crossed - crossed_s) <= 10 and abs(hoist[0] - hoisted_s) <= 10
+    assert hoist[0] > crossed and hoist[1] < 0.0  # the wind on the new side of the stern
+    texts = [e.text for e in _after(world, start)]
+    assert (
+        "Hoisted the mainsail on the starboard side, to leeward of the mast; the wind is past the "
+        "stern." in texts
+    )
+    wore = _first_tick(world, start, "Wore")
+    assert wore is not None and wore > hoist[0]  # the order alone (D13 (a))
+    assert settee.is_set and settee.lug_side == "starboard"
+    assert at_600[0] == "larboard" and abs(at_600[1] - 67.5) <= 5.0
+
+
+def test_truth_7_230_the_driver_is_the_spanker_to_the_physics_and_shifts_in_about_15_minutes(
+    tmp_path,
+):
+    """Truth 7-230 (package 75, B3 at B3.5; the first of the spare block 7-230 to 7-239 the lead
+    gave the package on 2026-10-28, its 7-231 beside the far fight's truths), drafted in
+    `tests/test_driver.py` and moved here at Phase 5 (2026-11-14), its helpers where they live;
+    holding on the merged tree (Build-Ships.md §15; Ext §17.7, §17.11; the lead's allotment of
+    2026-10-29): *the driver, filed as the frigate's spanker, is the spanker to the physics, and the
+    shift of the mizen for the driver takes about fifteen minutes*: about thirteen until its boom
+    went with it (Ext §17.11, the lead's approval of 2026-10-30). Steel's driver boomsail is bent
+    "instead of the mizen, ... exactly the same, only the foot of the sail is extended on the boom"
+    (Steel 1794 vol. I, OCR l. 24536-24538), in light fair winds (l. 13819-13821); *Venus* split
+    her spanker, unbent it and bent the mizen (Jackson, *Logs* vol. 1, OCR l. 11064-11076).
+
+    1. **Row 3'** (Ext §17.5): the spanker re-filed in memory as a lateen cut at the mast, on a
+       lateen yard in the gaff's place and on her boom, has her balanced speed and her sails'
+       yaw moment at 50, 60, 90, 120 and 150 degrees in fifteen knots equal to the spanker's as
+       filed within 0.01 kn and 1 kN m (measured equal to the last figure: 2.21, 4.29, 8.19,
+       7.86, 6.53 kn; -45, -15, 102, 89, -31 kN m).
+    2. **The shift at her company**: the fixture (`frigate_with_driver()`, the frigate's company
+       with the 64's driver and course) under plain sail in ten knots 120 degrees off, at seed
+       7. "Shift the mizen for the driver": the course, drawing, is taken in, unbent, sent down
+       while the driver is swayed up, the boom rigged out, the driver bent and set, in that
+       order; each phase between its file's time and a quarter more (measured 102, 206, 171,
+       137, 274 and 137 s against 90, 180, 150, 120, 240 and 120: her hands and the weather's
+       factor, 1.13-1.14); the whole between fifteen and nineteen minutes (measured 1,027 s,
+       seventeen minutes and seven seconds; 900 s at the file's times). **Old beside new** (Ext
+       §17.11, the boom's phase of 120 s by the hands' factor, and nothing else): five phases to
+       six; the band of the whole, thirteen to sixteen minutes to fifteen to nineteen; measured
+       890 s to 1,027 s; 780 s to 900 s at the file's times. The course's canvas goes down to
+       the sail room and the count of spares stands. "Trim sails" trims the driver free to the
+       wind (measured 59.6 degrees, 83 degrees of apparent wind; 60.8 and 84 before the boom's
+       phase, her way a little changed by the 137 s) and it draws ahead as her after sail. (The
+       shift sets it where its own sheet lies, flat aft at the gaff's floor, as it sets the
+       frigate's storm mizzen at its own: `ShiftScript`, "its sheet and yard stand as the old
+       sail's did". Measured, not pinned.)
+
+    **The clauses on the 64 herself** (Ext §17.7; Build-Ships.md §2.6) are B1's, in
+    `tests/test_indefatigable.py`, on `sixty-four.yaml` since her stage B: her shift at her own
+    company; her polar with the driver bent and set above the course's from 90 to 150 degrees in
+    ten knots (on this fixture, the 64's driver and course on the frigate's hull, it holds: 5.75,
+    5.57 and 4.47 kn against 5.60, 5.38 and 4.39, the driver bringing 59, 38 and 10 kN m more
+    weather helm; measured, not pinned here); and the driver hauled aft at helm's a-lee and
+    brailed up hove to on her file. Her band moves with her regeneration, when her file carries
+    the key. Seed 7, the owner's machine."""
+    from freesail.evolutions import scripts
+    from freesail.evolutions import trim as yard_trim
+    from freesail.ship.parts import SailState
+    from freesail.world.ships import _rigged_for_plain_sail
+    from tests.test_driver import (
+        BOOM,
+        CEILING_DEG,
+        COURSE,
+        COURSE_CANVAS_NO,
+        DRIVER,
+        FRIGATE,
+        GAFF_FLOOR_DEG,
+        SHIFT_OUT_S,
+        _after,
+        _deg,
+        _fair_wind_world,
+        _in_the_room,
+        _row,
+        _shifted_under_way,
+        _spanker_refiled,
+    )
+
+    filed = _row(_rigged_for_plain_sail(str(FRIGATE)))
+    model = _row(_spanker_refiled())
+    for (kn1, yaw1), (kn3, yaw3) in zip(filed, model, strict=True):
+        assert abs(kn3 - kn1) <= 0.01 and abs(yaw3 - yaw1) <= 1.0
+
+    world = _fair_wind_world(tmp_path)
+    ship = world.ship
+    course, driver = ship.sails[COURSE], ship.sails[DRIVER]
+    assert course.is_set and driver.state is SailState.UNBENT
+    spares = scripts.spare_sails(ship)
+    start = world.clock.tick
+    took, began = _shifted_under_way(world, SHIFT_OUT_S)
+    for phase, seconds in SHIFT_OUT_S.items():
+        assert seconds <= took[phase] <= 1.25 * seconds, took
+    whole = sum(took.values())
+    assert 15 * 60 <= whole <= 19 * 60, whole
+    shifted = [e for e in _after(world, start) if e.kind == "sail.shifted"]
+    assert len(shifted) == 1 and shifted[0].tick == began + whole
+    assert course.state is SailState.UNBENT and ship.spars[BOOM].rigged_out is True
+    assert _in_the_room(ship) == [(COURSE, COURSE_CANVAS_NO)]
+    assert scripts.spare_sails(ship) == spares
+    assert world.submit("trim sails").kind == "sail.trimmed"
+    for _ in range(200):
+        world.tick()
+    assert scripts.after_gaff_sails(ship) == [driver]
+    assert driver.is_set and driver.thrust_kn > 0.0
+    want = yard_trim.wanted_sheet_angle(driver.curve_class, ship.dyn.apparent_wind_angle)
+    assert _deg(driver.sheet_angle) == pytest.approx(_deg(want), abs=5.0)
+    assert GAFF_FLOOR_DEG < _deg(driver.sheet_angle) < CEILING_DEG
+
+
+@pytest.mark.parametrize("bent", [True, False], ids=["driver", "course"])
+def test_truth_7_230_the_64s_clauses_her_after_sail_at_helms_a_lee_and_hove_to(tmp_path, bent):
+    """Truth 7-230's clause left for B1 (Ext §17.7), drafted in `tests/test_indefatigable.py` and
+    moved here at Phase 5 (2026-11-14), its helpers where they live; holding on the merged tree.
+    On `sixty-four.yaml`: the driver, bent and
+    set, is her after sail on the paths by `drives_aft`: hauled flat aft at helm's a-lee, its words
+    naming it and the bowline, and brailed up hove to; the course likewise, the driver then
+    untouched in the sail room. Seed 7, fifteen knots, six points off."""
+    from freesail.ship.parts import SailState
+    from tests.test_indefatigable import _after, _until, _world
+
+    world = _world(tmp_path, bent)
+    after = world.ship.sails["mizzen.driver" if bent else "mizzen.course"]
+    assert after.is_set
+    name = "driver" if bent else "mizzen course"
+    start = world.clock.tick
+    world.submit("tack ship")
+    _until(world, "Helm's a-lee", 500)
+    line = next(e.text for e in _after(world, start) if "Helm's a-lee" in e.text)
+    assert f"haul aft the {name} sheet and brace the bowline to leeward" in line, line
+    assert after.is_set and math.degrees(abs(after.sheet_angle)) == pytest.approx(18.0, abs=0.01)
+    assert world.ship.spars["mizzen.yard"].brace_angle == 0.0
+    if not bent:
+        assert world.ship.sails["mizzen.driver"].state is SailState.UNBENT
+    _until(world, "Tacked", 900)
+    start = world.clock.tick
+    world.submit("heave to")
+    for _ in range(600):
+        world.tick()
+    texts = [e.text for e in _after(world, start)]
+    assert any(e.kind == "ship.hove_to" for e in _after(world, start)), texts
+    assert any(f"brailed up the {name}" in t for t in texts), texts
+    assert after.state is SailState.IN_THE_GEAR
+    if not bent:
+        assert world.ship.sails["mizzen.driver"].state is SailState.UNBENT
+
+
+def test_truth_7_230_the_64s_clauses_her_shift_and_her_polar_with_the_driver():
+    """Truth 7-230's clauses left for B1 (Ext §17.7; Steel 1794 vol. I, OCR l. 13819-13821 and
+    24536-24538; *Venus*'s shift), drafted in `tests/test_indefatigable.py` and moved here at
+    Phase 5 (2026-11-14), its helpers where they live; holding on the merged tree. On
+    `sixty-four.yaml`.
+
+    1. **The shift at her company**, under plain sail in ten knots 120 degrees off, seed 7: the
+       course, drawing, taken in, unbent, sent down while the driver is swayed up, the boom rigged
+       out (Ext §17.11), the driver bent and set, in that order; each phase between its file's time
+       and a quarter more (measured 102, 205, 171, 137, 273 and 137 s against 90, 180, 150, 120, 240
+       and 120; the boom's rigged out by the state of the spar), the whole between fifteen and
+       nineteen minutes (1,025 s; old beside new, five phases of 888 s and the band thirteen to
+       sixteen). Trimmed, it draws ahead (5.07 kn against 4.93 under the course). Shifted back the
+       boom comes in after the unbend, 102, 205, 137, 171, 273 and 137 s, 1,025 s.
+    2. **Her polar with the driver**, bent and set in the course's place, above the course's from
+       90 to 150 degrees in ten knots, Steel's "light fair winds" (by `_balanced_speed_ms`, kn, the
+       course then the driver: 90 deg 5.32, 5.46; 120 deg 5.04, 5.18; 150 deg 4.26, 4.32; and in
+       six knots 3.23, 3.32; 3.05, 3.14; 2.56, 2.60). It holds, and is pinned.
+
+    **Measured and not pinned: her tack with the driver bent** (Ext §17.7 as built; Steel's "light
+    fair winds", Ext §17.1). "Tacked" from six points off in 15 kn 479 s against 251 s with the
+    course, in 10 kn 494 against 279; from 75 deg in 8 kn 506 against 344; she comes through the
+    wind in the same time, and the driver's 38-77 kN m of weather helm from 60 to 120 deg in 10 kn
+    keeps her from falling off on the new tack. It is the sail of a fair wind, as Steel has it, and
+    the sail to shift before working to windward: docs/dev/TuningNotes.md, the table."""
+    from freesail.ship.loader import ship_from_dict
+    from freesail.ship.parts import SailState
+    from freesail.world.ships import _balanced_speed_ms
+    from tests.test_indefatigable import (
+        RIG_BOOM_S,
+        SHIFT_S,
+        SIXTY_FOUR,
+        _after,
+        _in_the_room,
+        doc_of,
+        her_doc_with_the_driver_bent,
+    )
+
+    scenario = Scenario(
+        wind_from_deg=0.0,
+        wind_speed_kn=10.0,
+        gustiness=0.0,
+        variability=0.0,
+        ship_heading_deg=240.0,
+        ship_speed_kn=4.0,
+    )
+    world = make_world(7, SIXTY_FOUR, scenario)
+    world.submit("set plain sail")
+    for i in range(1200):
+        if i >= 400 and i % 120 == 40:
+            world.submit("trim sails")
+        world.tick()
+    ship = world.ship
+    course, driver = ship.sails["mizzen.course"], ship.sails["mizzen.driver"]
+    boom = ship.spars["mizzen.boom"]
+    assert course.is_set and driver.state is SailState.UNBENT and boom.rigged_out is False
+    start = world.clock.tick
+    assert world.submit("shift the mizen for the driver").kind == "order.accepted"
+    ends = {}
+    for _ in range(1500):
+        world.tick()
+        now = world.clock.tick
+        room = [kind for kind, _no in _in_the_room(ship)]
+        seen = (
+            ("take_in", course.state is SailState.IN_THE_GEAR),
+            ("unbend", course.state is SailState.UNBENT),
+            ("send_up", "mizzen.driver" not in room),
+            ("rig_out_boom", boom.rigged_out),
+            ("bend", driver.state is not SailState.UNBENT),
+            ("set", driver.is_set),
+        )
+        for phase, done in seen:
+            if done and phase not in ends:
+                ends[phase] = now
+        if driver.is_set:
+            break
+    began = next(
+        e.tick for e in _after(world, start) if e.kind == "evolution.started" and "shift" in e.text
+    )
+    times = dict(SHIFT_S, rig_out_boom=RIG_BOOM_S)
+    in_order = ["take_in", "unbend", "send_up", "rig_out_boom", "bend", "set"]
+    assert list(ends) == in_order, ends
+    marks = [began, *(ends[phase] for phase in in_order)]
+    took = {phase: marks[i + 1] - marks[i] for i, phase in enumerate(in_order)}
+    for phase in in_order:
+        assert times[phase] <= took[phase] <= 1.25 * times[phase], took
+    assert 15 * 60 <= ends["set"] - began <= 19 * 60
+    assert course.state is SailState.UNBENT
+    assert boom.rigged_out is True
+
+    # and back, the boom's other phase, her way on as she draws under the driver
+    start = world.clock.tick
+    assert world.submit("shift the driver for the mizen").kind == "order.accepted"
+    ends = {}
+    for _ in range(1500):
+        world.tick()
+        now = world.clock.tick
+        room = [kind for kind, _no in _in_the_room(ship)]
+        seen = (
+            ("take_in", driver.state is SailState.IN_THE_GEAR),
+            ("unbend", driver.state is SailState.UNBENT),
+            ("rig_in_boom", not boom.rigged_out),
+            ("send_up", "mizzen.driver" in room),
+            ("bend", course.state is not SailState.UNBENT),
+            ("set", course.is_set),
+        )
+        for phase, done in seen:
+            if done and phase not in ends:
+                ends[phase] = now
+        if course.is_set:
+            break
+    began = next(
+        e.tick for e in _after(world, start) if e.kind == "evolution.started" and "shift" in e.text
+    )
+    times = dict(SHIFT_S, rig_in_boom=RIG_BOOM_S)
+    in_order = ["take_in", "unbend", "rig_in_boom", "send_up", "bend", "set"]
+    assert list(ends) == in_order, ends
+    marks = [began, *(ends[phase] for phase in in_order)]
+    took = {phase: marks[i + 1] - marks[i] for i, phase in enumerate(in_order)}
+    for phase in in_order:
+        assert times[phase] <= took[phase] <= 1.25 * times[phase], took
+    assert 15 * 60 <= ends["set"] - began <= 19 * 60
+    assert driver.state is SailState.UNBENT and boom.rigged_out is False
+
+    def rigged(doc, driver_set):
+        ship = ship_from_dict(doc, "sixty-four.yaml")
+        for sid in ship.groups["plain sail"]:
+            if sid != "mizzen.course" or not driver_set:
+                ship.sails[sid].state = SailState.SET
+        if driver_set:
+            ship.sails["mizzen.driver"].state = SailState.SET
+        return ship
+
+    with_course = rigged(doc_of(SIXTY_FOUR), False)
+    with_driver = rigged(her_doc_with_the_driver_bent(), True)
+    for angle in (90, 100, 110, 120, 130, 140, 150):
+        kn_c = units.ms_to_knots(_balanced_speed_ms(with_course, angle, 10.0))
+        kn_d = units.ms_to_knots(_balanced_speed_ms(with_driver, angle, 10.0))
+        assert kn_d > kn_c, (angle, kn_c, kn_d)
+
+
 def test_truth_7_200_the_tender_sent_to_plymouth_by_signal_lands_for_a_packet_and_hails_home():
     """Package 84, step 4: the owner's acceptance test of the one-world design
     (docs/design/Design-OneWorld.md §2.12) walked with a fake at the tender's captain's
@@ -12973,7 +14980,9 @@ def test_truth_7_244_every_station_is_told_her_ship_and_the_ship_reading_says_th
             tools.tool_names(),
             ship=words,
         )
-        assert next(i.text for i in brief.head if i.name == "situation").startswith(words)
+        # package 117: the situation is no longer a head item; it is the first data turn,
+        # opening with its head of the code's words and then the ship herself
+        assert brief.situation.startswith(f"{agent.SITUATION_HEAD}\n\n{words}")
 
 
 def test_truth_7_245_four_refusals_found_by_the_reading_are_mended():
@@ -13061,7 +15070,6 @@ def test_truth_7_333_where_am_i_and_the_station_line_answer_the_hull_the_person_
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.slow
 def test_truth_7_320_a_world_with_no_followed_hull_runs_a_day_with_the_centre_where_it_looks():
     """A world with no followed hull (`ship: none`, `director: observe`) runs a day at
     seed 7 with its business on and a director observing, the centre on the observer's
@@ -13259,32 +15267,159 @@ def test_truth_7b_114_the_players_boat_pulls_ashore_at_falmouth_and_sails_back_u
 # ---------------------------------------------------------------------------
 
 
-def test_truth_7_340_aback_with_no_way_the_captain_eases_the_after_sail_and_boxes_her_off(
+def test_truth_7_340_aback_with_no_way_the_captain_eases_the_after_sail_and_she_pays_off(
     monkeypatch,
 ):
-    """Package 88, item 1 (package 86's finding, the convoy's stall): the commodore's brig in
-    the owner's convoy comes out of a short-handed tack at 1594 with no way on while her book
+    """THIS TEST SAILS WITH A BEHAVIOUR OF PACKAGE 133 SWITCHED OFF: the watch's bracing of her
+    yards for the course (`runner.brace_for_the_course`, carried fault 27) is taken out for it
+    (the lead's ruling of 2026-12-05). On the convoy's day as it now sails the commodore is
+    braced for her course, kept full and by from the start, not worn at 301 nor tacked at 1567,
+    and never left with no way: the stall this law recovers her from does not arise there. The
+    stall is still a state of the game (a ship her watch has not braced has the helm as it
+    was), so the law is tested on the day as it was sailed before the package, which with the
+    bracing out is the old day to the second (worn 678, tacked 1567, aback with no way 1810,
+    and every tick below). It is not a re-aim. The law on the day as it now sails:
+    `test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_is_recovered`.
+
+    Package 88, item 1 (package 86's finding, the convoy's stall): the commodore's brig in
+    the owner's convoy comes out of a short-handed tack with no way on while her book
     shortens sail, her head forty degrees off the wind, every square sail shaking and the
     spanker drawing. With no headway, square sail set and none drawing, no manoeuvre in
     hand, for the doctrine's three minutes (`aback_recover_minutes`, judgement), her rules
     captain recovers her as Luce 1866 ch. XXV has it: the work waiting for hands avasted and
-    the spanker taken in at 1800, boxed off at 1980 and boxed off by 2110, the spanker set
-    again and the leg shaped when she has way (2160); at 2400 she makes four knots. With
-    the law's switch off (`captains.ABACK_RECOVER`) she lies so until the book's second
-    shortening takes in her spanker at 2671 (86's record): at 2400 still no way, no box-off."""
+    the spanker taken in, and boxed off if she does not pay off by that; the spanker set
+    again and the leg shaped when she has way. With the law's switch off
+    (`captains.ABACK_RECOVER`) she lies so until the book's second shortening takes in her
+    spanker at 2671 (86's record): at 2400 still no way, no box-off.
+
+    Package 127, its truth 7-787, at the lead's ruling: the book's first `shorten sail`, a
+    minute after `set plain sail`, now belays the topgallants still being set, where before
+    its take-in of them was refused as already furled and they were set, worn for and taken in
+    again; she tacks at 1567 (was 1594) with less in hand. Old beside new: aback with no way
+    1810 (the same), the work avasted and the spanker taken in at 1800 -> 1860, in at 1959 ->
+    2019; then, before, boxing her off at 1980, boxed off at 2110, the spanker set and the leg
+    shaped at 2160, four knots at 2400; now she pays off on the spanker alone, way again and the
+    spanker set at 2040, three knots at 2400. Where the spanker alone does not pay her off, the
+    box-off is truth 7-788's case (this truth's name said "and boxes her off" before).
+    """
+    from freesail.evolutions import runner as the_runner
     from freesail.world import captains as C
 
+    monkeypatch.setattr(the_runner, "brace_for_the_course", lambda ship, runner: None)
     w = _scenario_world(CONVOY_SIX)
     w.run(2400)
     said = [e for e in w.log if e.kind == "order.accepted" and "aback with no way on" in e.text]
-    assert [e.tick for e in said if "taking in the spanker" in e.text] == [1800], said
-    assert [e.tick for e in said if "boxing her off" in e.text] == [1980], said
-    assert [e.tick for e in w.log if e.kind == "ship.boxed_off"] == [2110]
-    assert any(e.tick == 2160 and "setting the spanker" in e.text for e in w.log)
+    assert [e.tick for e in w.log if e.kind == "ship.aback" and "no way" in e.text][:1] == [1810]
+    assert [e.tick for e in said if "taking in the spanker" in e.text] == [1860], said
+    assert [e.tick for e in said if "belaying" in e.text] == [1860] * 3, said
+    assert [e.tick for e in w.log if e.kind == "sail.taken_in" and "spanker" in e.text] == [2019]
+    assert any(
+        e.tick == 2040 and "setting the spanker (she has way again)" in e.text for e in w.log
+    )
     assert units.ms_to_knots(w.ship.dyn.u) >= 3.0, w.ship.dyn.u
     monkeypatch.setattr(C, "ABACK_RECOVER", False)
     old = _scenario_world(CONVOY_SIX)
     old.run(2400)
+    assert not [e for e in old.log if e.kind == "ship.boxed_off" or "aback with no way" in e.text]
+    assert units.ms_to_knots(old.ship.dyn.u) < 0.5, old.ship.dyn.u
+
+
+def test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_is_recovered(
+    monkeypatch,
+):
+    """Truth 7-340 on the game as it sails since package 133 (a reader's finding on the test
+    above, which makes the old day by taking the watch's bracing out: the law should also be
+    shown on a day the game makes by itself). The owner's convoy at seed 7, the commodore
+    braced for her course and kept full and by; a header of six points at 1800, made as the
+    tests shift a wind. She is taken aback at 1810 and lies aback with no way at 2149; the
+    helm's own rule boxes her off (ordered 2260, boxed off 2397); the captain, by the
+    doctrine's three minutes, takes in the spanker to pay her off (ordered 2400, in at 2506),
+    and when she has way again sets it and shapes the leg (2880): three knots and a half at
+    3600. With the law's switch off no order of his is given for it, nothing is said of her
+    having way again, and the spanker comes in by the book's second shortening alone (2669)."""
+    from freesail.world import captains as C
+
+    def day():
+        w = _scenario_world(CONVOY_SIX)
+        w.run(1800)
+        wind = w.wind
+        wind.follow(units.wrap_2pi(wind.base_direction + 6 * units.POINT), wind.base_speed)
+        w.run(1800)
+        return w
+
+    w = day()
+    assert not [e for e in w.log if e.kind in ("ship.wore", "ship.tacked") and e.tick <= 1800]
+    aback = [e.tick for e in w.log if e.kind == "ship.aback"]
+    assert aback[:2] == [1810, 2149], aback
+    said = [e for e in w.log if e.kind == "order.accepted" and "aback with no way on" in e.text]
+    assert [(e.tick, e.text) for e in said] == [
+        (
+            2400,
+            "By the captain, beating: taking in the spanker (aback with no way on: to pay her "
+            "off).",
+        )
+    ], [(e.tick, e.text) for e in said]
+    assert [e.tick for e in w.log if e.kind == "sail.taken_in" and "spanker" in e.text] == [2506]
+    assert any(
+        e.tick == 2880 and "setting the spanker (she has way again)" in e.text for e in w.log
+    )
+    assert units.ms_to_knots(w.ship.dyn.u) >= 3.0, w.ship.dyn.u  # 3.5
+    monkeypatch.setattr(C, "ABACK_RECOVER", False)
+    old = day()
+    assert not [e for e in old.log if "aback with no way" in e.text or "way again" in e.text]
+    assert [e.tick for e in old.log if e.kind == "sail.taken_in" and "spanker" in e.text] == [2669]
+
+
+def test_truth_7_788_aback_with_no_way_and_headed_the_spanker_in_she_is_boxed_off(monkeypatch):
+    """THIS TEST SAILS WITH A BEHAVIOUR OF PACKAGE 133 SWITCHED OFF: the watch's bracing of her
+    yards for the course (`runner.brace_for_the_course`, carried fault 27) is taken out for it
+    (the lead's ruling of 2026-12-05). On the convoy's day as it now sails the commodore is
+    braced for her course, kept full and by from the start, not worn at 301 nor tacked at 1567,
+    and never left with no way: the stall this law recovers her from does not arise there. The
+    stall is still a state of the game (a ship her watch has not braced has the helm as it
+    was), so the law is tested on the day as it was sailed before the package, which with the
+    bracing out is the old day to the second (worn 678, tacked 1567, aback with no way 1810,
+    and every tick below). It is not a re-aim. The law on the day as it now sails:
+    `test_truth_7_340_on_the_convoys_day_as_it_now_sails_a_header_lays_her_aback_and_is_recovered`.
+
+    Package 88's recovery, its second half (the doctrine boxes her off where the driver in has
+    not paid her off; `captains._aback_with_no_way`): the owner's convoy at seed 7, the
+    commodore's brig aback with no way at 1810, the work avasted and the spanker taken in at 1860
+    (in at 2019); a header of one point at 2000, the wind drawing from 45 to 56 degrees with her
+    head at 90, holds her there, and the captain boxes her off at 2040, boxed off at 2208, the
+    spanker set again and the leg shaped with way again at 2220, three knots by 2400.
+
+    Package 127, at the lead's ruling: old, truth 7-340 held the box-off in the scenario's own day
+    (boxing her off at 1980, boxed off 2110), where she lay aback eight minutes with her
+    topgallants half set; a take-in now countermands the setting of its sail (truth 7-787), she
+    stalls less, and pays off on the spanker alone (7-340 as it now stands). The header, a cause a
+    ship meets, made as the tests shift a wind, gives the box-off its cause back; a free of one to
+    three points does not (she pays off on the spanker), a header of one to three points does
+    (boxed off 2147 to 2208). With the law's switch off she lies with sternway till the book's
+    second shortening takes in her spanker at 2671.
+    """
+    from freesail.evolutions import runner as the_runner
+    from freesail.world import captains as C
+
+    monkeypatch.setattr(the_runner, "brace_for_the_course", lambda ship, runner: None)
+
+    def day():
+        w = _scenario_world(CONVOY_SIX)
+        w.run(2000)
+        wind = w.wind
+        wind.follow(units.wrap_2pi(wind.base_direction + units.POINT), wind.base_speed)
+        w.run(400)
+        return w
+
+    w = day()
+    said = [e for e in w.log if e.kind == "order.accepted" and "aback with no way on" in e.text]
+    assert [e.tick for e in said if "taking in the spanker" in e.text] == [1860], said
+    assert [e.tick for e in said if "boxing her off" in e.text] == [2040], said
+    assert [e.tick for e in w.log if e.kind == "ship.boxed_off"] == [2208]
+    assert any(e.tick == 2220 and "setting the spanker" in e.text for e in w.log)
+    assert units.ms_to_knots(w.ship.dyn.u) >= 3.0, w.ship.dyn.u
+    monkeypatch.setattr(C, "ABACK_RECOVER", False)
+    old = day()
     assert not [e for e in old.log if e.kind == "ship.boxed_off" or "aback with no way" in e.text]
     assert units.ms_to_knots(old.ship.dyn.u) < 0.5, old.ship.dyn.u
 
@@ -13340,7 +15475,14 @@ def test_truth_7_342_a_privateers_true_colours_once_shown_before_an_enemy_are_he
     the action over at 5640 and the same schooner still in sight, she investigates and
     chases her again under her French colours, held (`signalling.TRUE_COLOURS_HELD`): the
     law allowed the ruse until the first shot and made a shot under false colours a pirate's
-    act. With the switch off she hoisted the British colours again at 5700 (the flicker)."""
+    act. With the switch off she hoisted the British colours again at 5700 (the flicker).
+
+    Package 133 (carried fault 29, 29c; re-measured): the merchant schooner, making sail from
+    rest for the north, has her head sails set first (fore staysail 304 s and jib 332 for 604
+    and 663) and is not taken aback at 306 s; she has five knots and a half at seven minutes
+    where she was going astern, and the action is over at 4020 for 5640: the privateer
+    investigates at 4080 and chases at 4140 under her French colours, held (5700 and 5760
+    before), and with the switch off hoists the British again at 4080 (5700)."""
     from freesail.world import signalling as G
     from freesail.world import signals as S
     from tests.test_brains import put
@@ -13378,9 +15520,10 @@ def test_truth_7_342_a_privateers_true_colours_once_shown_before_an_enemy_are_he
     ], seq
     after = [st for t, st in seq if t >= 420]
     assert after and all(st[:2] == ("shown", "france") for st in after), seq
-    assert {"investigating a stranger", "chasing"} <= {st[2] for t, st in seq if t > 5640}, seq
+    # package 133: the action over at 4020 (5640 before), and the flicker at 4080 (5700)
+    assert {"investigating a stranger", "chasing"} <= {st[2] for t, st in seq if t > 4020}, seq
     old = colours_run(False)
-    assert (5700, ("false", "britain", "investigating a stranger")) in old, old
+    assert (4080, ("false", "britain", "investigating a stranger")) in old, old
 
 
 # ---------------------------------------------------------------------------
@@ -14628,7 +16771,6 @@ def test_truth_7_351_a_ship_struck_near_is_possessed_by_take_possession_of_her()
     test_the_boarders_officer_killed_in_the_round_leaves_the_deck_carried_and_the_party_leads_on()
 
 
-@pytest.mark.slow
 def test_truth_7_352_the_cut_out_prize_parts_under_her_prize_crew_and_a_cruiser_retakes_her():
     """The brief's §20 first truth as the design amends it (§2.8, §2.9; the lead's ruling 7):
     the merchant brig cut out by the privateer schooner at far detail is possessed on the far
@@ -14645,7 +16787,6 @@ def test_truth_7_352_the_cut_out_prize_parts_under_her_prize_crew_and_a_cruiser_
     test_the_cut_out_prize_parts_for_brest_under_her_prize_crew_and_a_cruiser_retakes_her()
 
 
-@pytest.mark.slow
 def test_truth_7_353_the_prisoners_rise_on_a_thin_tired_prize_crew_and_the_odds_rule_holds():
     """The design's §2.8: a hundred and twenty-one prisoners over a prize crew of twenty-one
     (the King's ship's share, one man in twelve of the captor's fit), nineteen hours in her,
@@ -14749,7 +16890,6 @@ def test_truth_7_356_the_parole_is_asked_in_the_captors_words_and_answered_in_th
     test_a_bare_yes_gives_the_parole_and_a_bare_no_refuses_it_read_as_whole_words()
 
 
-@pytest.mark.slow
 def test_truth_7_357_the_prisoners_are_landed_to_the_ports_agent_and_a_cartel_brings_him_home():
     """The design's §3.3 and §3.4: the captor in port lands her prisoners to the port's agent
     for prisoners (le commissaire des prisonniers at Brest, el comisario de prisioneros at a
@@ -14767,7 +16907,6 @@ def test_truth_7_357_the_prisoners_are_landed_to_the_ports_agent_and_a_cartel_br
     test_the_prisoners_are_landed_to_the_agent_at_brest_and_a_cartel_brings_the_captive_home()
 
 
-@pytest.mark.slow
 def test_truth_7_358_two_far_ships_that_meet_in_anger_beyond_the_range_fight_by_the_rounds():
     """The design's §4.2, §4.3 and §4.5 (step 4): the far brain takes the engaging transition
     (the same rows as the near captain's) and closes to the doctrine's range; within gun's
@@ -14802,7 +16941,6 @@ def test_truth_7_359_the_near_fight_and_the_far_rounds_of_the_same_two_cutters_a
     test_the_near_fight_of_two_cutters_at_a_cable_and_the_far_rounds_agree_within_a_round()
 
 
-@pytest.mark.slow
 def test_truth_7_360_the_far_state_goes_into_the_near_body_at_her_waking_and_back_at_her_sleep():
     """The design's §4.4: a hull made or woken with a far record carries it in her parts (the
     men killed and wounded on her muster, the shot holes in her damage keeper, the guns, the
@@ -14876,7 +17014,6 @@ def test_truth_7_361_the_far_rounds_cost_the_frigates_tick_nothing_it_cannot_pay
     assert best >= BUILD_MACHINE_FLOOR, f"{best:.0f} ticks a second"
 
 
-@pytest.mark.slow
 def test_truth_7_369_the_cut_out_is_carried_from_hailing_distance_to_its_end_by_the_rounds():
     """The design's §4.3 (the brief's §20): 72's cut-out yields a merchantman without a shot
     where her doctrine yields when caught; a packet, whose doctrine fights for the mails,
@@ -14888,6 +17025,34 @@ def test_truth_7_369_the_cut_out_is_carried_from_hailing_distance_to_its_end_by_
     )
 
     test_a_packet_that_fights_is_brought_to_by_the_privateers_rounds_and_taken()
+
+
+def test_truth_7_231_a_far_ship_of_war_that_engages_from_her_passage_keeps_the_sea_and_closes():
+    """Package 75's (the lead's ruling (2) of 2026-11-13; its number the next of the spare block
+    7-230 to 7-239 the lead gave the package on 2026-10-28, set here beside the far fight's
+    truths it stands with): a far ship of war that goes engaging from her passage takes the mark
+    the stimulus read, as the near captain's `_mark` takes it, keeps the sea and closes her
+    enemy, the far rounds fought to the strike and the possession (at seed 7 two 74s a mile
+    apart, both engaging at tick 120, the Hero struck at 1200 after seven rounds, possessed at
+    1260); the action done, she takes up the passage she held when she went engaging (the
+    review's mends of the lead's notes of 12 and 13 November: the Foudroyant on passage at 1320
+    with her plan of tick 120, closing its first mark every minute of the half hour after, her
+    prize in company, the set's pace counting its prize since the lead's readings of cda12ec9,
+    (F3)); and engaging she keeps a mark in hand as chasing does: the nearest enemy within the
+    breaking-off distance when the mark is lost from sight, the mark kept while she is on the
+    sea, and with none she lies to, never a chase of nobody; the mark hidden or gone, the action
+    ends by `enemy out of range` at tick 840 and her passage is taken up. Checked at Phase 5
+    (2026-11-14): in its form beside the far fight's truths, which call their tests where they
+    live (`tests/test_far_action.py`), and passing on the merged tree; measured on the owner's
+    machine."""
+    from tests.test_far_action import (
+        test_a_far_ship_of_war_engaging_from_her_passage_keeps_the_sea_and_closes_her_enemy,
+        test_engaging_she_keeps_a_mark_in_hand_as_chasing_does_and_never_chases_nobody,
+    )
+
+    test_a_far_ship_of_war_engaging_from_her_passage_keeps_the_sea_and_closes_her_enemy()
+    for case in ("another-in-sight", "none-in-sight", "none-on-the-sea"):
+        test_engaging_she_keeps_a_mark_in_hand_as_chasing_does_and_never_chases_nobody(case)
 
 
 def test_truth_7_362_the_prize_money_is_paid_at_the_port_by_the_eighths_and_shared_in_sight():
@@ -14935,7 +17100,6 @@ def test_truth_7_363_a_neutral_wrongly_taken_is_restored_with_costs_and_the_dire
     test_the_directors_word_to_the_court_is_doubted_against_the_rule_and_performs_with_a_reason()
 
 
-@pytest.mark.slow
 def test_truth_7_364_the_court_martial_is_the_directors_proceeding_at_the_ports_place(tmp_path):
     """The design's §7.1 (the brief's §20 court): the captive landed at Brest and exchanged at
     Falmouth by the director's form (doubted within a day of his landing), the court sat at the
@@ -14992,7 +17156,7 @@ def test_truth_7_366_the_adversarial_seat_is_refused_in_words_behind_the_flag(
     test_the_adversarial_seat_is_refused_in_words_behind_the_flag_and_admitted_when_turned(
         tmp_path, monkeypatch
     )
-    test_the_captor_holding_the_players_person_is_refused_for_both_reasons()
+    test_the_captor_holding_the_players_person_is_refused_for_both_reasons(monkeypatch)
 
 
 def test_truth_7_367_the_readings_the_events_and_the_forms_perform_and_the_truth_shows_the_prizes():
@@ -15027,7 +17191,6 @@ def test_truth_7_367_the_readings_the_events_and_the_forms_perform_and_the_truth
     test_the_captive_scenario_begins_with_the_player_a_prisoner_aboard_the_captor()
 
 
-@pytest.mark.slow
 def test_truth_7_368_a_prize_passage_and_a_far_fight_replay_by_both_roads():
     """84's acceptance form: a passage with the player taken near, the captive aboard the captor
     and the parole exchanged replays by its transcript and by its acts to the same digests of
@@ -15084,7 +17247,6 @@ def test_truth_7_447_what_is_done_in_the_world_out_of_his_sight_is_not_his_own()
         assert not K.his_own(replace(e, actor="captain"), "master"), kind
 
 
-@pytest.mark.slow
 def test_truth_7_448_every_line_typed_ashore_and_below_is_answered_in_the_page(tmp_path):
     """Package 98, steps 1 and 2: the browser probe's plans ashore (the quay, the market and
     the tavern) and aboard (the deck, the cabin, the gunroom and aloft) played at the real
@@ -16039,7 +18201,6 @@ def test_truth_7_518_the_regencies_ports_and_tabarkas_and_carlofortes_dated_nati
     assert table.nations["tunis"].adjective == "Tunisian"
 
 
-@pytest.mark.slow
 def test_truth_7_519_the_frigate_sails_from_port_mahon_to_the_fort_genois_by_her_short_book():
     """The brief's item 7: the block's scenario (`bona.yaml`, June 1805) sailed at seed 7 by
     its short book: from off the mouth of Port Mahon round the Isla del Aire, across the seam
@@ -16070,6 +18231,73 @@ def test_truth_7_519_the_frigate_sails_from_port_mahon_to_the_fort_genois_by_her
     assert any("mud mixed with sand" in e.text for e in w.log if e.kind == "sounding")
     seen = {e.text for e in w.log if e.kind == "lookout.sighting"}
     assert any("Seven Capes" in t for t in seen) and any("Cape de Fer" in t for t in seen)
+
+
+# Package 60: a ship bought, and the player's ship changed in play (truths 7-480 onward;
+# `docs/design/Design-ShipBought.md`, its gate §13). Step 1: the change of ship and the
+# followed ship's far body; the tests beside them are tests/test_ship_changed.py.
+
+
+def test_truth_7_480_the_player_takes_command_of_a_ship_given_him_and_aboard_her():
+    """A ship given the player's person by the director's word in play (the `command:` form,
+    she lying at Falmouth) is taken up by his own order aboard her: his person, his command
+    and his journal go with him, the player's ship is she, and both logs say so."""
+    from freesail.world import command, knowledge
+    from tests.test_ship_changed import fly_taken_up
+
+    w, fly, me, e = fly_taken_up()
+    hull = w.hulls[str(fly.id)]
+    assert w.players is hull and w.first_hull is not hull
+    assert knowledge.players_person(w) is me and hull.people.captain is me
+    assert me.home == str(fly.id) and knowledge.players_visitor(w) is None
+    assert sum(1 for x in hull.log if x.kind == command.TAKEN_UP) == 1
+    assert sum(1 for x in w.first_hull.log if x.kind == command.TAKEN_UP) == 1
+
+
+def test_truth_7_481_the_followed_ships_far_body_stands_at_her_truth():
+    """The ship the player is aboard and the drivers follow (`--ship`, and his ship after a
+    change of ship) is where the other sail see her: her far body within fifty metres of her
+    truth every five minutes for twenty (it was 934 m off after five and 3,803 m after twenty
+    before package 60's step 1)."""
+    from tests.test_ship_changed import followed_body_off_m
+
+    off = followed_body_off_m(20)
+    assert len(off) == 4 and max(off) < 50.0, off
+
+
+def test_truth_7_482_a_save_with_a_change_of_ship_replays_across_the_two_ships(tmp_path):
+    """A save written after the change, with his orders after it, replays to the same log of
+    each ship, its first block the game's first hull's (the frigate's file), the player's ship
+    the Fly again and his person hers; a checkpoint taken after the change carries on to the
+    same logs; a save with no change carries no `player_ship`."""
+    from tests import test_ship_changed as T
+
+    T.test_the_save_replays_across_the_two_ships_its_first_block_the_first_hulls(tmp_path)
+    T.test_a_save_with_no_change_carries_no_player_ship_and_the_split_reads_as_before()
+
+
+def test_truth_7_483_the_old_ship_is_settled_and_never_lost_from_the_world():
+    """The old ship is left to her senior officer (a King's ship) and kept in the world half
+    an hour on, her hull among the hulls, her company whole and her far body planned; laid up
+    at Falmouth by the order's tail she is in ordinary at the anchorage."""
+    from tests import test_ship_changed as T
+
+    T.test_the_old_ship_is_kept_in_the_world_with_her_company()
+    T.test_the_old_ship_laid_up_at_falmouth()
+
+
+def test_truth_7_484_the_people_and_the_hands_move_by_one_order_in_the_boats_loads():
+    """Package 60, step 2 (the design's §6; the lead's reading of ab0ade58): the people and the
+    hands move by one order within a boat's pull, by the dealings' road to another hull, twelve
+    a load at the boat's own pace, every man told off out of the giving muster at the order and
+    each load into the receiver's watches as they stand, each person rehomed before he is put
+    aboard; refused in words saying how many she wants where either could not be worked, or
+    where the receiver would not berth them."""
+    from tests import test_company_moved as T
+
+    T.test_fifteen_hands_go_across_in_two_loads_by_the_boats_road()
+    T.test_a_person_by_name_is_rehomed_to_the_ship_he_goes_to()
+    T.test_the_refusals_in_words()
 
 
 @pytest.mark.parametrize("root", ["britain", "france", "spain", "naples", "united-states", "basic"])
@@ -16359,7 +18587,6 @@ def test_truth_7_564_where_the_weathers_boxes_and_the_regions_part():
     }
 
 
-@pytest.mark.slow
 def test_truth_7_565_the_full_sweep_finds_the_known_list_and_nothing_else():
     """Package 111, the ratchet: the audit's full sweep over every region finds exactly the
     findings `tools/audit_chart_known.yaml` owns, each within its count's ceiling."""
@@ -16396,10 +18623,14 @@ def test_truth_7_502_a_hoist_flying_is_served_at_its_place_and_gone_when_it_come
 def test_truth_7_542_the_watch_too_few_for_the_boat_calls_all_hands_and_she_is_belayed_alongside():
     """Package 109, step 2 (the owner's note 1): the bilander at anchor in Brixham road in
     the morning watch, her larboard watch of two on deck: 'go ashore' calls all hands for
-    the boat ("All hands! (to send boat)"), she is manned, the hands are piped down and she
+    the boat ("All hands! (to send the boat)"), she is manned, the hands are piped down and she
     is away within ten minutes, where on the trunk she waited until the watch changed at
     06:00; and a person in the boat that has not left the ship's side belays her, and is
-    on deck again."""
+    on deck again. The call's words, old beside new: "All hands! (to send boat)" to "All hands!
+    (to send the boat)" (package 75, the lead's last list of 2026-11-14, 9: the line that names
+    the work the hands are wanted for named it by its evolution's id; one road now names the
+    work in both forms, the work's file's words, `Runner._describe`); its kinds, ticks and counts
+    as before."""
     w = _channel_east("data/ships/bilander.yaml")
     w.submit("let go the anchor")
     w.run(7800)
@@ -16909,7 +19140,6 @@ def test_truth_7_538_each_of_step_threes_roads_is_as_its_pilot_has_it_and_its_wo
         assert chart.depth_at(Position(lat, 15.7)) is not None
 
 
-@pytest.mark.slow
 def test_truth_7_539_the_frigate_sails_from_valletta_through_the_faro_to_palermo():
     """Package 105, step 3: the block's scenario (`the-faro.yaml`, April 1808) sailed at seed
     7 by its short book: from off the mouth of the Grand Harbour across the channel of Malta
@@ -17281,7 +19511,6 @@ def test_truth_7_528_the_business_trades_corn_west_and_timber_and_wine_east_amon
     )
 
 
-@pytest.mark.slow
 def test_truth_7_529_the_frigate_from_funchal_looks_into_santa_cruz_road_by_her_short_book():
     """The brief's item 8: the block's scenario (`canaries.yaml`, June 1805) sailed at seed 7 by
     its short book: from three miles north-east of Point Naga round the point and down the
@@ -17596,7 +19825,6 @@ def test_truth_7_558_the_tower_of_hassan_is_seen_and_the_ledges_take_a_frigate()
         assert hit is not None, fid
 
 
-@pytest.mark.slow
 def test_truth_7_559_the_brig_from_gibraltar_heaves_to_off_mogador_by_her_short_book():
     """The brief's item 6: the block's scenario (`morocco.yaml`, June 1805) sailed at seed 7 by
     its short book: from off El Araiche down the coast by the offing of Sallee and the mark west
@@ -17669,7 +19897,6 @@ def test_truth_7_545_no_goal_square_has_a_mark_on_dry_ground_or_a_leg_across_the
     assert squares == 33, squares
 
 
-@pytest.mark.slow
 def test_truth_7_570_every_charts_every_tile_reads_as_the_manifest_lays_it():
     """Package 112, step 1: one ordered list of layers a level. For every chart and every
     region the manifest names, every tile its levels list is read through the runtime and
@@ -17816,3 +20043,4697 @@ def test_truth_7_572_a_manifest_without_the_open_edges_reads_the_boxes_as_before
     new_level = now.constants_at(concarneau)[0]
     assert old_level == pytest.approx(3.289, abs=0.001)
     assert new_level == pytest.approx(3.085, abs=0.001)
+
+
+# ---------------------------------------------------------------------------
+# Package 103a: the range's audit (truths 7-590 to 7-593; 7-590 and 7-591 read the whole
+# tree and are the slow tier's, `tests/conftest.py`)
+# ---------------------------------------------------------------------------
+
+
+def _range_tool():
+    import importlib.util
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("audit_range", root / "tools" / "audit_range.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules.setdefault("audit_range", mod)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_truth_7_590_the_ranges_audit_by_the_readers_road_is_its_known_list():
+    """Package 103a, the ratchet: the tree seeded through the game's own readers on a day
+    in every year from 1792 to 1825 and on the days either side of every date the data
+    names makes the findings of the known list (`tools/range/audit-known.yaml`) and no
+    other: 62 mechanical (60 before the Diana's file, package 90, whose default fit of 1810 is
+    `v-fit-ahead:corvette-20` as the other hulls' are; 61 until package 116 moved the cruiser's
+    prize keys under `thresholds:` and `v-nation-unknown:cruiser.stations` left the list; 61
+    before the Concepción's file, package 90, whose default fit of 1797 is
+    `v-fit-ahead:three-decker`; the
+    code's own years and the one finding only a whole world
+    makes left to the audit's own test), among them the three wars of June 1805 in force
+    before their own beginnings and before the prize court at peace, and 38 that rest on
+    the reference of the wars and the nations' lifetimes
+    (`tools/range/reference.yaml`, FROM MEMORY, read by nothing in the game). Every listed
+    finding is owned: a data fault for milestone 7c, an engine fault, or a judgement to be
+    read against a source, which every finding of the reference's kind is."""
+    A = _range_tool()
+    letters = "".join(c for c in A.LETTERS if c not in "ea")  # the code's years are slower
+    audit = A.run(letters=letters, worlds=False)
+    known = A.load_known()
+    assert not A.unlisted(audit, known)
+    cheap = {k for k, e in known.items() if e.get("sweep") != "full" and k[0] in letters}
+    assert audit.keys() == cheap - {"w-block-unread"}
+    # 60 before the Diana's file (package 90); 61 before package 116 (the cruiser's keys); 61
+    # before the Concepción's file (package 90)
+    assert len(audit.keys(A.MECHANICAL)) == 62
+    assert len(audit.keys(A.REFERENCE)) == 38
+    for foe in ("france", "spain", "batavian-republic"):
+        pair = "+".join(sorted(("britain", foe)))
+        assert {f"w-before-since:{pair}", f"w-court:{pair}"} <= audit.keys()
+    assert all(known[k]["owner"] in A.OWNERS for k in audit.keys())
+    assert {known[k]["owner"] for k in audit.keys(A.REFERENCE)} == {A.OWNERS[2]}
+    assert {d.year for d in audit.days} == set(range(1792, 1826))
+
+
+def test_truth_7_591_every_dated_key_of_the_data_is_in_the_classing():
+    """Package 103a, the classing's completeness: every key under data/ that carries a
+    year or a date (a date, words that name a year, a whole number of a year under a
+    date's key, a fit's name with its year) is in a row of the classing
+    (`tools/audit_range.py`, `CLASSING`; the table in docs/dev/RangeAudit.md), which says
+    how the code reads it: a seed, calendar-read, both by the scenario's choice, a script,
+    read by nothing, or words; and every row but the scenario's own `nations:` block,
+    which no shipped scenario carries, holds a key."""
+    A = _range_tool()
+    scan = A.scan_dated()
+    assert len(scan) > 5000
+    assert all(A.row_of(rel, path) is not None for rel, path, _v in scan)
+    held = {A.row_of(rel, path).id for rel, path, _v in scan}
+    assert {r.id for r in A.CLASSING} - held == {"scenario-nations"}
+    kinds = {r.id: r.kind for r in A.CLASSING}
+    assert kinds["port-holder"] == kinds["port-dated-keys"] == kinds["blockades-dates"] == A.BOTH
+    assert kinds["wars-since"] == kinds["prize-shares"] == kinds["lights-years"] == A.CALENDAR
+    assert kinds["colours-dates"] == kinds["scenario-papers"] == A.UNREAD
+    assert kinds["scenario-start"] == A.SEED
+    # the calendar-read keys that play could change, which decision 69 (c) designs out
+    assert sorted(r.id for r in A.CLASSING if r.kind in (A.CALENDAR, A.BOTH) and r.play) == [
+        "blockades-dates",
+        "days-years",
+        "port-dated-keys",
+        "port-holder",
+        "wars-since",
+    ]
+
+
+def test_truth_7_592_a_world_begun_in_1792_is_at_the_wars_of_1805_and_its_court_at_peace():
+    """Package 103a, as measured and not as wanted: the wars carry a beginning and no end
+    and the World takes the table whole, so on 1 July 1792 the stance has Britain at war
+    with France, Spain and the Batavian Republic (which was not yet), while the prize
+    court, which alone reads a war's `since`, has her at peace with all three; on 1 July
+    1805 the two agree. A blockade of Brest is the business's on both days, and
+    Rochefort's only between 1 June 1803 and 12 July 1805."""
+    from datetime import date
+
+    A = _range_tool()
+    ports = ("brest", "rochefort", "ferrol", "cadiz", "lorient")
+    tree = A.load_tree(ports=ports, ships=(), scenarios=False)
+    foes = ("france", "spain", "batavian-republic")
+    for day, court in ((date(1792, 7, 1), False), (date(1805, 7, 1), True)):
+        for foe in foes:
+            assert A.table_at_war(tree, "britain", foe)
+            assert A.court_at_war(tree, "britain", foe, day) is court, (day, foe)
+    assert {p for _n, p, _i in A.blockades_on(tree, date(1792, 7, 1))} == {"brest"}
+    assert {p for _n, p, _i in A.blockades_on(tree, date(1805, 7, 1))} == {
+        "brest",
+        "rochefort",
+        "ferrol",
+        "cadiz",
+    }
+
+
+def test_truth_7_593_the_audits_keys_are_one_on_any_machine_and_its_files_no_part_of_the_build(
+    tmp_path,
+):
+    """Package 103a, as mended on the lead's reading: a file is a key by its path under
+    its folder with forward slashes (`key_of`), so that the classing holds the same keys
+    and the known list the same findings on Windows as elsewhere; and the known list and
+    the reference lie under tools/range/, outside what the build's fingerprint hashes
+    (`core.world.fingerprint_of`: freesail/ and data/). On a made root an entry taken out
+    of a list under tools/ moves no fingerprint, and the same list under data/ moves it:
+    a finding owned or mended changes no build, and no save reads as another's."""
+    from pathlib import PureWindowsPath
+
+    from freesail.core.world import fingerprint_of
+
+    A = _range_tool()
+    data = PureWindowsPath(r"C:\work\FreeSail\data")
+    key = A.key_of(data / "signals" / "britain" / "days.yaml", data)
+    assert key == "signals/britain/days.yaml"
+    assert A.row_of(key, "days.#.years").id == "days-years"
+    assert A.row_of(A.key_of(data / "ports" / "genoa.yaml", data), "nation.#.since").id == (
+        "port-holder"
+    )
+    root = Path(__file__).resolve().parents[1]
+    for path in (A.KNOWN_PATH, A.REFERENCE_PATH):
+        assert path.is_file() and path.relative_to(root).parts[:2] == ("tools", "range")
+    assert not (root / "data" / "range").exists()
+    for folder in ("freesail", "data", "tools/range"):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / "freesail" / "a.py").write_text("X = 1\n", encoding="utf-8")
+    (tmp_path / "data" / "a.yaml").write_text("a: 1\n", encoding="utf-8")
+    listed = tmp_path / "tools" / "range" / "audit-known.yaml"
+    listed.write_text("known: [one, two]\n", encoding="utf-8")
+    before = fingerprint_of(tmp_path)
+    listed.write_text("known: [one]\n", encoding="utf-8")
+    assert fingerprint_of(tmp_path) == before
+    (tmp_path / "data" / "audit-known.yaml").write_text("known: [one]\n", encoding="utf-8")
+    assert fingerprint_of(tmp_path) != before
+
+
+# -- package 115, part D: the newcomer's trips (truths 7-615 to 7-629) -----------------------
+# The cold review of 2026-11-14 (docs/reviews/ColdReview-M7.md 1.5, 5.3): each trip met at the
+# prompt, and each test here comes in by the player's door: the scenario started as the
+# harbour starts it (`ui.server.prepare_game`, the road the harbour's new game takes), the
+# rules captain and the books as the player finds them, and the orders typed as a newcomer
+# types them, each through `World.submit` as the console and the socket give them.
+
+
+def _harbour_game(scenario: str, *flags: str):
+    """A game started as the harbour starts it: the server's own command line and
+    `prepare_game`, every step in its order."""
+    from freesail.ui.server import prepare_game, server_parser
+
+    args = server_parser().parse_args(["--scenario", scenario, *flags])
+    return prepare_game(args, say=lambda _line: None)
+
+
+def _said(world, order: str):
+    """An order typed at the prompt, and the line the game answered it with."""
+    return world.submit(order)
+
+
+def test_truth_7_615_a_bargain_with_the_boat_lost_takes_nothing_by_any_road_and_one_is_had():
+    """The cold review's 5.3 item 2 (code-03 R1, refute-03): with the boat cut adrift, `buy
+    three tons of coal` answered "Order not carried out" and the purse went £500 to £494,
+    and the two goods together to £248, the market moved and nothing came. The cause: the
+    three doors of the market (`trade`, `trade_together`, `trade_list`) each paid and moved
+    the market before the boat was sent, and the boat's refusal came after. Mended where it
+    lives: one bargaining function (`Dealings._bargain`) by which every door strikes, which
+    sends the boat first and pays only when she is away for the goods. The three roads by the
+    boat as one table, from the merchant cutter at anchor in Carrick Road with the list of
+    Falmouth aboard (her own file's opening): each refused with the boat lost, twice, the
+    purse, the market and the hold as they were; and each, with a boat, paid once and had."""
+    from freesail.world.places import pounds_words
+
+    roads = [
+        ("one", ["buy three tons of coal"], {"coal": 3.0}),
+        ("together", ["buy three tons of coal and two tons of tin"], {"coal": 3.0, "tin": 2.0}),
+        (
+            "the manifest",
+            [
+                'draft a book "cargo": buy 3 tons of coal; buy 2 tons of tin',
+                'give the book "cargo" to the boat',
+            ],
+            {"coal": 3.0, "tin": 2.0},
+        ),
+    ]
+    for road, orders, goods in roads:
+        w = _harbour_game("data/scenarios/merchant-cutter.yaml")
+        w.run(120)  # the best bower down (her opening order) and she lies in Falmouth
+        assert w.dealings.in_port() is not None, road
+        market = w.dealings.in_port().market
+        purse, net, hold = w.purse.pounds, dict(market.net_sold), dict(w.hold.goods)
+        e = _said(w, "cut the boat adrift")
+        assert w.dealings.boat.lost, (road, e.text)
+        for _ in range(2):  # a newcomer told nothing will try again
+            for order in orders:
+                e = _said(w, order)
+            assert e.kind == "order.rejected", (road, e.text)
+            assert "The boat is lost: cut adrift" in e.text, (road, e.text)
+            assert "the boat lost" not in e.text, (road, e.text)  # said once, not twice
+            assert w.purse.pounds == purse, road
+            assert dict(market.net_sold) == net, road
+            assert dict(w.hold.goods) == hold, road
+        w.run(3600)
+        assert w.purse.pounds == purse and dict(w.hold.goods) == hold, road
+        # the same road with her boat: paid once, and the goods had when she is back
+        w = _harbour_game("data/scenarios/merchant-cutter.yaml")
+        w.run(120)
+        purse = w.purse.pounds
+        for order in orders:
+            e = _said(w, order)
+        assert e.kind == "market.bargain", (road, e.text)
+        paid = purse - w.purse.pounds
+        assert paid > 0 and f"The purse: {pounds_words(w.purse.pounds)}" in e.text, road
+        for _ in range(180):
+            if not w.dealings.boat.away:
+                break
+            w.run(60)
+        assert not w.dealings.boat.away, road
+        for good, tons in goods.items():
+            assert w.hold.goods.get(good) == pytest.approx(tons), (road, good)
+        assert w.purse.pounds == pytest.approx(purse - paid), road
+
+
+def test_truth_7_616_a_sale_with_the_boat_lost_keeps_the_goods_in_the_hold_and_the_money_ashore():
+    """The sale's road of the same fault (refute-03: "on a sale the goods vanish and the
+    player is paid", by the code, not run): goods bought and had by the boat, the boat then
+    cut adrift, and `sell two tons of tin` is refused with the tin still in the hold and the
+    purse as it was."""
+    w = _harbour_game("data/scenarios/merchant-cutter.yaml")
+    w.run(120)
+    e = _said(w, "buy two tons of tin")
+    assert e.kind == "market.bargain", e.text
+    for _ in range(180):
+        if not w.dealings.boat.away:
+            break
+        w.run(60)
+    assert w.hold.goods.get("tin") == pytest.approx(2.0)
+    _said(w, "cut the boat adrift")
+    purse = w.purse.pounds
+    for order in ("sell two tons of tin", "sell one ton of tin and one ton of tin"):
+        e = _said(w, order)
+        assert e.kind == "order.rejected" and "The boat is lost" in e.text, e.text
+        assert w.hold.goods.get("tin") == pytest.approx(2.0)
+        assert w.purse.pounds == purse
+
+
+def test_truth_7_617_a_rule_held_back_by_no_stranger_says_so_once_and_it_is_so():
+    """The cold review's 5.3 item 4: in the first action, Mr Bowen's 'more of her' at a sail
+    made out answered "not carried out; a stranger in sight is no stranger in sight". The
+    cause: a clause's words for the log (`standing.rules.Clause.describe`) joined the
+    reading's name, "is" and the reading's own words, and this reading's words are a whole
+    sentence of absence. Mended there: words of absence ("no ...") are said alone. The
+    first action as the harbour starts it, run to that line: it reads "no stranger in sight",
+    and the lookout has indeed no stranger then (the cutter made out is known)."""
+    w = _harbour_game("data/scenarios/first-action.yaml")
+    line = None
+    for _ in range(20):
+        w.run(30)
+        held = [
+            e
+            for e in w.log
+            if "'more of her'" in e.text and "not carried out" in e.text and "stranger" in e.text
+        ]
+        if held:
+            line = held[0]
+            break
+    assert line is not None, "the rule was never held back in the first ten minutes"
+    assert line.text.endswith("not carried out; no stranger in sight."), line.text
+    assert "is no stranger" not in line.text
+    assert w.readings.words("stranger_in_sight") == "no stranger in sight"
+
+
+def test_truth_7_618_the_noon_hour_past_noon_is_the_afternoon_in_every_mouth():
+    """The cold review's 5.3 item 10: "High water at Ramhead about a quarter past twelve at
+    noon". The cause: `world.tide.time_words` gave the whole hour from noon to one "at
+    noon". Mended there (the one speller of a time of day in words; the reckoning's own
+    lines say the clock's figures): the time past noon is the afternoon's, noon itself
+    "noon". The schooner in Carrick Road as the harbour starts her, asking the tide as a
+    newcomer asks it; and every quarter of the day by the speller itself, so that no other
+    hour is said wrong."""
+    from freesail.world.tide import time_words
+
+    w = _harbour_game("data/scenarios/merchant-schooner-plymouth.yaml")
+    e = _said(w, "the tide by the almanac")
+    assert "a quarter past twelve in the afternoon" in e.text, e.text
+    assert "at noon" not in e.text
+    for q in range(96):
+        words = time_words(q / 4.0)
+        assert ("at noon" not in words) and (words == "noon") == (q == 48), (q, words)
+        if 48 < q < 68:
+            assert words.endswith("in the afternoon"), (q, words)
+
+
+def test_truth_7_619_a_mistyped_world_line_is_refused_in_words_and_the_game_goes_on(tmp_path):
+    """The cold review's 5.3 item 12: a mistyped `world:` line ended the console with a
+    traceback. The cause: `World._apply_world_order` read the line outside the refusal's
+    reach (only the carrying out was caught), after the line was journaled, so the console's
+    loop, the socket's and a replay of a save holding it all raised. Mended there: the
+    reading is inside it. The first action as the harbour starts it, at the console's own
+    door: each mistyped line is answered "not carried out" in the world's words, the console
+    plays on, and a save holding the lines replays to the same log."""
+    import io
+
+    from freesail.api.session import ship_factory
+    from freesail.core import replay as replay_mod
+    from freesail.ui.console import Console
+
+    w = _harbour_game("data/scenarios/first-action.yaml")
+    out = io.StringIO()
+    con = Console(w, out=out)
+    for line in (
+        "world: wether: a gale from the west",
+        "world: weather a gale",
+        "world: : :",
+        "world: ship",
+    ):
+        con.handle_line(line)
+    con.handle_line("tick 60")
+    con.handle_line("state")
+    text = out.getvalue()
+    refused = [e for e in w.log if e.kind == "world.order" and e.data.get("result") == "refused"]
+    assert len(refused) == 4, [e.text for e in refused]
+    assert all(e.text.startswith("World order (") and "not carried out" in e.text for e in refused)
+    assert "Traceback" not in text and "Sherbourne: heading" in text
+    path = replay_mod.save_to_file(w, tmp_path / "mistyped.json", checkpoint=False)
+    copy = replay_mod.replay(replay_mod.load_file(path), ship_factory)
+    assert copy.log.digest() == w.log.digest()
+
+
+def test_truth_7_620_a_misspelt_sail_is_offered_the_sail_on_every_readme_ship():
+    """The cold review's 5.3 item 11: on the README's frigate `set the fore topsial` was
+    answered "did you mean the fore topsail lift, the fore topsail halyard or the fore
+    topsail sheet?", and never the fore topsail. The cause: `orders.resolve.NounTable.add`
+    entered a part's raw id first ("fore.topsail", unsuggested) under the same key as its
+    plain words, so the plain words never went into the hints (22 of 38 sails on the frigate
+    were never offered as themselves). Mended there: the plain words are the hint for the
+    part they still name. On each ship of the README's first commands, started as the README
+    starts her, every sail misspelt in its own word at the prompt is offered as itself."""
+    import re
+
+    from freesail.orders.resolve import key
+    from freesail.ui.server import prepare_game, server_parser
+
+    readme = [
+        ("data/ships/frigate-36.yaml", "293"),
+        ("data/ships/topsail-schooner.yaml", "300"),
+        ("data/ships/cutter.yaml", "300"),
+        ("data/ships/brig.yaml", "295"),
+    ]
+    sides = {"starboard", "larboard"}
+    for ship_file, heading in readme:
+        args = server_parser().parse_args(
+            [ship_file, "--seed", "7", "--wind", "0,15", "--heading", heading]
+        )
+        w = prepare_game(args, say=lambda _line: None)
+        tried = 0
+        for sid in w.ship.sails:
+            words = key(sid).split()
+            own = [x for x in words if x not in sides]
+            plain = " ".join(own)
+            long = max(own, key=len)
+            if len(long) < 5:
+                continue
+            miss = " ".join(x if x != long else x[:-2] + x[-1] + x[-2] for x in words)
+            e = _said(w, f"set the {miss}")
+            hint = re.search(r"did you mean (.*?)\? \(", e.text)
+            if e.kind == "order.rejected" and hint:
+                tried += 1
+                offered = hint.group(1).replace(" or ", ", ").split(", ")
+                assert any(o.endswith(f"the {plain}") or o == f"the {key(sid)}" for o in offered), (
+                    ship_file,
+                    miss,
+                    e.text,
+                )
+        assert tried >= 5, (ship_file, tried)
+
+
+def test_truth_7_621_the_officer_does_not_send_the_same_thing_down_twice_within_the_hour():
+    """The cold review's 5.3 item 5 (play/console-4, 12:17 to 12:29): "the sail on the
+    larboard quarter lost sight of" sent down to the captain eight times in twelve minutes.
+    Measured: eight sails of the world's business, each lost from sight in the same words.
+    The cause: `world.reports.tick` sent every reportable line with no guard, where the calls
+    have one (`_called_lately`). Mended there (`_reported_lately`): words sent down within
+    the hour are not sent again until the captain has been on deck. The dispatches as the
+    harbour starts them, the reviewer's own orders: the reports still go down, and no words
+    go down twice in the hour with the captain below throughout."""
+    from freesail.world import reports
+
+    w = _harbour_game("data/scenarios/dispatches-falmouth.yaml")
+    w.run(9000)
+    _said(w, "shape a course for Plymouth")
+    # below by his own order: since package 115 D4 (c) the day's work no longer
+    # takes the player's own person below, which is how the reviewer's captain came to be
+    # sent the eight reports; a captain below by his own choice is sent them still
+    _said(w, "go below")
+    w.run(7200 + 14400)
+    made = [e for e in w.log if e.kind == reports.REPORT_MADE]
+    assert made, "no report sent down in the passage"
+    # the same thing is not sent down twice in the hour: the same kind of line of the same
+    # sail or mark (`reports._subject`), the captain below throughout
+    told: dict[tuple[str, str], int] = {}
+    for e in w.log:
+        if e.kind == "captain.on_deck":
+            told.clear()
+        what = reports._what(e)
+        if what is None or not [m for m in made if m.tick == e.tick + reports.MESSENGER_S]:
+            continue
+        subject = reports._subject(e, what)
+        if subject in told and e.tick - told[subject] <= 3600:
+            again = [
+                m
+                for m in made
+                if m.tick == e.tick + reports.MESSENGER_S
+                and m.data["of"] == e.kind
+                and (m.data["text"] == what or m.data.get("n"))
+            ]
+            assert not again or any(
+                reports._subject(x, reports._what(x) or "") != subject
+                for x in w.log
+                if x.tick == e.tick and x.kind == e.kind and x is not e
+            ), (e.ship_time, e.text)
+        told.setdefault(subject, e.tick)
+
+    # and a different sail is a different report (the lead's reading of part D at 60af48e,
+    # item 2: four sails sighted "on the larboard bow" in an hour, the base sending four
+    # reports and the gathering by words one): below from the start, every sail the lookout
+    # hails by day is sent down, a minute's sails alike as the lookout says them
+    w = _harbour_game("data/scenarios/dispatches-falmouth.yaml")
+    _said(w, "go below")
+    w.run(9000)
+    hailed: dict[int, int] = {}
+    for e in w.log:
+        if e.kind == "lookout.sighting" and str(e.data.get("id", "")).startswith("sail:"):
+            hailed[e.tick] = hailed.get(e.tick, 0) + 1
+    assert len([n for n in hailed.values()]) >= 8, hailed
+    sent = {
+        e.tick - reports.MESSENGER_S: e
+        for e in w.log
+        if e.kind == reports.REPORT_MADE
+        and e.data["of"] == "lookout.sighting"
+        and "sail" in e.data["text"]
+    }
+    for tick, n in hailed.items():
+        assert tick in sent, (tick, n)
+        assert sent[tick].data.get("n", 1) == n, (tick, n, sent[tick].text)
+        if n > 1:
+            words = {2: "two", 3: "three", 4: "four"}[n]
+            assert f": {words} sail sighted" in sent[tick].text, sent[tick].text
+            assert "the same" not in sent[tick].text, sent[tick].text
+
+
+def test_truth_7_622_the_gun_deck_answers_true_of_the_guns_and_the_deck_is_said_to_be_yours():
+    """The cold review's 1.5 and 5.3 item 1 (play/console-2): the first action, the orders its
+    header lists less one, and the game answered "The guns are firing as they bear already"
+    with every gun lashed; nothing fired in an hour and nothing said why. The cause, read and
+    measured: the answers of the standing intentions spoke of the battery's intention as of
+    the guns; the beat did not say the guns were still secured; and the player's order made
+    Mr Bowen stand aside (decision 41) before he reached the state in which he casts loose,
+    unsaid. Casting loose stays its own word at the beat, as the period had it (Falconer 1780,
+    EXERCISE: "1st. Silence. 2d. Cast loose your guns."; the lead's ruling of 2026-11-14), and
+    engage casts loose (truth 7-628). Mended: each answer is made true of the guns
+    (`orders.gunnery._true_of_the_guns`), the beat and the aside say what is so and what to
+    order next. The beat, then the intentions a newcomer gives before he engages: every
+    answer while no gun is loose says they are secured and names the order, and it is so;
+    the aside says the deck is the player's and her guns secured."""
+    w = _harbour_game("data/scenarios/first-action.yaml")
+    w.run(120)
+
+    def secured() -> bool:
+        return not any(g.cast_loose for g in w.ship.guns.values() if g.serves)
+
+    e = _said(w, "beat to quarters")
+    assert e.kind == "crew.quarters" and secured()
+    assert "The guns are secured: 'cast loose the guns' to serve them." in e.text, e.text
+    w.run(300)
+    answers = []
+    for order in (
+        "fire as they bear",
+        "load with round shot",
+        "aim at her rigging",
+        "cease firing",
+    ):
+        answers.append(_said(w, order))
+        w.run(30)
+    assert secured(), "the guns came loose with nobody's word"
+    for a in answers:
+        assert a.kind.startswith("guns."), a.text
+        assert "The guns are secured" in a.text and "'cast loose the guns'" in a.text, a.text
+        assert not a.text.startswith("The guns are firing"), a.text
+        assert "loaded and run out" not in a.text, a.text
+    aside = [x for x in w.log if x.kind == "captain.aside"]
+    assert aside and "the deck is yours, and her guns are secured" in aside[0].text, aside
+    # the lines the guns' own standing orders gave at the beat are true too
+    by_book = [x for x in w.log if x.kind in ("guns.aim", "guns.load") and x.tick <= 180]
+    assert by_book and all("The guns are secured" in x.text for x in by_book), by_book
+    assert w.readings.value("guns")["cast_loose"] is False
+
+    # every order that asks the guns to fire (the lead's reading of part D at 60af48e, item
+    # 3): after an action fought, the guns secured with three still loaded and the mark and
+    # side still engaged, the hands beat to quarters again; `fire` and its forms each say
+    # the word stands for the guns when they are cast loose, that three are loaded and none
+    # is run out, and name the order; and nothing fires on them
+    w = _harbour_game("data/scenarios/first-action.yaml")
+    _said(w, "beat to quarters")
+    w.run(520)
+    _said(w, "engage her to starboard")
+    w.run(3300)
+    assert [x for x in w.log if x.kind == "action.fired"], "no action fought"
+    _said(w, "secure the guns")
+    w.run(600)
+    _said(w, "beat to quarters")
+    w.run(30)
+    assert secured() and sum(1 for g in w.ship.guns.values() if g.loaded) == 3
+    battery = w.ship.extra["battery"]
+    assert battery.engaged == "starboard" and battery.target
+    orders = (
+        "fire",
+        "fire a gun to leeward",
+        "fire the starboard broadside",
+        "fire number one starboard gun",
+        "fire as they bear",
+        "fire by divisions",
+    )
+    for order in orders:
+        a = _said(w, order)
+        assert a.kind.startswith("guns."), (order, a.text)
+        assert "The guns are secured, three of them loaded: none is run out or fired" in a.text
+        assert a.text.endswith("say 'cast loose the guns'."), (order, a.text)
+        assert "no gun of it is loaded" not in a.text, (order, a.text)
+        assert "as soon as it is ready" not in a.text, (order, a.text)
+        assert "as soon as ready" not in a.text, (order, a.text)
+    last = w.clock.tick
+    w.run(600)
+    assert not [x for x in w.log if x.kind == "action.fired" and x.tick > last]
+
+
+def test_truth_7_628_engage_casts_the_guns_loose_and_the_reviewers_own_orders_fight_her():
+    """The owner's word of 2026-11-14 on package 115 D1: "it is an explicit order for engaging,
+    so it stands to reason that the gun would be cast loose on it." `engage` given with the
+    guns secured begins casting them loose by the order 'cast loose the guns' and its
+    evolution (the one road the rules captain and the player take), and says so. The first
+    action as the harbour starts it and the reviewer's own three orders, `beat to quarters`,
+    `engage her to starboard`, `fire as they bear`, and no other order: the engage's answer
+    says the guns are being cast loose; they are cast loose within the evolution's time with
+    the crews coming to them, loaded and run out, and her own guns fire at the privateer
+    once she bears within their reach (measured: cast loose four minutes after the word,
+    the first broadside forty-two minutes after it, as the range closes)."""
+    w = _harbour_game("data/scenarios/first-action.yaml")
+    w.run(120)
+    _said(w, "beat to quarters")
+    w.run(300)
+    e = _said(w, "engage her to starboard")
+    assert e.kind == "guns.engage", e.text
+    assert "The guns are being cast loose; she engages to starboard when they are." in e.text
+    w.run(300)
+    f = _said(w, "fire as they bear")
+    assert "secured" not in f.text, f.text
+    loose = [x for x in w.log if x.kind == "guns.cast_loose" and x.tick > e.tick]
+    assert loose and loose[0].tick - e.tick <= 600, loose
+    fired = []
+    for _ in range(90):
+        w.run(60)
+        fired = [x for x in w.log if x.kind == "action.fired" and x.tick > e.tick]
+        if fired:
+            break
+    assert fired, "the guns cast loose and nothing fired in an hour and a half"
+    assert any(g.fired for g in w.ship.guns.values())
+
+
+def test_truth_7_623_recruits_are_numbered_after_every_man_the_books_have_borne():
+    """The cold review's 5.3 item 13 (code-03 R2): recruits were given numbers another man
+    held (`s264` twice). The cause: `Dealings._muster_recruits` numbered from the length of
+    the list, which falls when a man is buried or sent away in a prize crew. Mended at the
+    books (`crew.model.Crew.issued`, `next_number`): numbers run on from the highest ever
+    given; a prize crew is numbered by her captor's books. The prize brought home as the
+    harbour starts her: her prize crew is out at 10:02 (256 men borne, numbers to s264), she
+    is in Falmouth by the evening by her captain's own plan, and four able seamen entered
+    come aboard with numbers no man borne, dead or away in a prize has."""
+    w = _harbour_game("data/scenarios/prize-home.yaml")
+    for _ in range(14 * 6):
+        w.run(600)
+        if w.dealings.in_port() is not None:
+            break
+    assert w.dealings.in_port() is not None, "she never came into port"
+    crew = w.ship.extra["crew"]
+    before = {s.id for s in crew.sailors}
+    assert len(before) < crew.next_number(), "nobody away: the case is not met"
+    # her purse is empty as she comes home: the owner's word at the console's own door puts
+    # the bounty in it (`world: aboard: ...`, the live world order)
+    from freesail.ui.console import LIVE_WORLD_ORDER_SOURCE
+
+    w.world_order(
+        "aboard: twenty pounds paid into the purse by the prize agent",
+        source=LIVE_WORLD_ORDER_SOURCE,
+    )
+    e = _said(w, "enter four able seamen")
+    assert e.kind != "order.rejected", e.text
+    for _ in range(30 * 6):
+        w.run(600)
+        if len(crew.sailors) > len(before):
+            break
+    new = [s for s in crew.sailors if s.id not in before]
+    assert len(new) == 4, [s.id for s in new]
+    ids = [s.id for s in crew.sailors]
+    assert len(ids) == len(set(ids)), "two men borne under one number"
+    away = {s.id for s in crew.dead}
+    for rec in (w.ship.extra.get("prize_crews") or {}).values():
+        away |= {s.id for s in rec}
+    for hull in getattr(w, "hulls", {}).values():
+        other = (getattr(getattr(hull, "ship", None), "extra", None) or {}).get("crew")
+        if other is not None and other is not crew:
+            away |= {s.id for s in other.sailors}
+    assert not ({s.id for s in new} & away), "a recruit given a number a man away holds"
+
+
+def test_truth_7_624_a_boat_lost_on_her_errand_says_the_goods_went_with_her_paid_once():
+    """The lead's word of 2026-11-14 on package 115 D2: a bargain is paid once the boat is away
+    for the goods; what becomes of them if she is lost after? Measured at the prompt before
+    the mend: the boat stove while away for three tons of coal, £6 gone, nothing said of the
+    coal, and two hours later "The boat hoisted in" of a boat that was lost. The cause: the
+    boat's errand (`SendBoatScript`) ran on when its boat was gone, and nothing kept or said
+    what was in her. Mended there: the errand keeps what it carries, ends when its boat is
+    lost and says the goods are lost with her and paid for once; she is not hoisted in. The
+    merchant cutter at anchor as the harbour starts her, coal bought, the boat stove by the
+    owner's word at the console's door while she is away: the line says so, the purse is
+    what it was after the bargain, the hold empty, and another bargain is refused unpaid."""
+    from freesail.ui.console import LIVE_WORLD_ORDER_SOURCE
+
+    w = _harbour_game("data/scenarios/merchant-cutter.yaml")
+    w.run(120)
+    e = _said(w, "buy three tons of coal")
+    assert e.kind == "market.bargain", e.text
+    paid = w.purse.pounds
+    w.run(600)
+    assert w.dealings.boat.away
+    w.world_order("aboard: the boat stove", source=LIVE_WORLD_ORDER_SOURCE)
+    w.run(60)
+    said = [x for x in w.log if "errand is not done" in x.text]
+    assert said and "the 3 tons of coal bought are lost with her, £6 paid" in said[0].text, said
+    w.run(7200)
+    assert not [x for x in w.log if x.kind == "boat.in" and x.tick > e.tick], (
+        "a lost boat hoisted in"
+    )
+    assert w.purse.pounds == paid and not w.hold.goods.get("coal")
+    again = _said(w, "buy three tons of coal")
+    assert again.kind == "order.rejected" and "The boat is lost" in again.text
+    assert w.purse.pounds == paid
+
+    # the sale, one row more (the lead's reading of part D at 60af48e, item 4: "the money
+    # taken stands" had the market pay for tin it never had): a sale is had when the goods
+    # are landed; the boat stove while she pulls for the shore with the tin, he has neither
+    # tin nor money, and the market is as it was before the sale
+    w = _harbour_game("data/scenarios/merchant-cutter.yaml")
+    w.run(120)
+    assert _said(w, "buy two tons of tin").kind == "market.bargain"
+    w.run(3 * 3600)
+    assert w.hold.goods.get("tin") == 2.0 and not w.dealings.boat.away
+    before = w.purse.pounds
+    sold = _said(w, "sell two tons of tin")
+    assert sold.kind == "market.bargain" and "the boat lands it" in sold.text, sold.text
+    port = w.dealings.ports[w.dealings.boat.port_id]
+    market_before_sale = port.market.net_sold.get("tin", 0.0) - 2.0
+    w.run(600)
+    assert w.dealings.boat.phase == "pulling for the shore"
+    w.world_order("aboard: the boat stove", source=LIVE_WORLD_ORDER_SOURCE)
+    w.run(60)
+    said = [x.text for x in w.log if "errand is not done" in x.text]
+    assert said and (
+        "the 2 tons of tin to be sold went down in her before they were landed: the sale is "
+        "void, and the £245 taken for them is paid back" in said[0]
+    ), said
+    assert w.purse.pounds == before and not w.hold.goods.get("tin")
+    assert port.market.net_sold.get("tin", 0.0) == market_before_sale
+
+
+def test_truth_7_625_the_starter_book_fits_every_rig_and_says_what_it_left_out():
+    """The cold review's 5.3 item 3 (play/console-2): the starter book refused three of its
+    seven rules on the first action's cutter ("There is no such part as the royals in this
+    ship"). Measured on every ship file: refused on the cutter, the smack, the lugger, the
+    bilander, both schooners and every boat; whole on the square rigs. The cause: the book
+    is written for a ship with royals and studdingsails, and a clause naming a family of
+    sails she has none of refused the whole rule. Mended where the book is read
+    (`standing.book.fit_to_rig`, by `ui.console.read_standing_orders`, the console's and the
+    server's and the scenarios' one reading; the lead's ruling of 2026-11-14: one book for any
+    rig): such a clause is left out, a rule with nothing left out whole, and her log says
+    what in her own words. On every ship file, the book read at the prompt as a newcomer
+    reads it, by `read the standing orders from` the starter book's path, the book held
+    empty before: nothing refused, every rule entered or said left out, and the line true
+    of her (each family it names, she has none of; each she has, it does not name)."""
+    import glob
+    import io
+
+    from freesail.standing.book import SAIL_FAMILIES
+    from freesail.ui.console import STARTER_BOOK, Console
+    from freesail.ui.server import prepare_game, server_parser
+
+    families_in_files = set()
+    for ship_file in sorted(glob.glob("data/ships/*.yaml")):
+        w = prepare_game(
+            server_parser().parse_args([ship_file, "--seed", "7"]), say=lambda _l: None
+        )
+        ship = w.ship
+        for name, members in ship.groups.items():
+            if (
+                " " not in name
+                and name.endswith("s")
+                and members
+                and all(m in ship.sails for m in members)
+            ):
+                families_in_files.add(name)
+        assert len(w.standing.book) == 0, ship_file
+        n0 = len(w.log)
+        Console(w, out=io.StringIO()).handle_line(f"read the standing orders from {STARTER_BOOK}")
+        new = w.log[n0:]
+        refused = [e.text for e in new if e.kind == "order.rejected"]
+        assert not refused, (ship_file, refused)
+        fitted = [e for e in new if e.kind == "book.fitted"]
+        lacks = {f for f in SAIL_FAMILIES if f not in ship.groups}
+        if fitted:
+            head = fitted[0].text.split(":", 1)[0]
+            for f in SAIL_FAMILIES:
+                assert (f in head) == (f in lacks and f in fitted[0].text), (ship_file, f, head)
+            for e in new:
+                if e.kind == "order.accepted":
+                    assert not any(f"the {f}" in e.text for f in lacks), (ship_file, e.text)
+        else:
+            assert not ({"royals", "studdingsails"} & lacks), ship_file
+        assert len(w.standing.book) >= 4, (ship_file, len(w.standing.book))
+        # no rule fitted down to taking in only what nothing in the book sets, which could
+        # only refuse at its every firing (the lead's reading of part D at 60af48e, item 6:
+        # the schooner's night routine, "Nothing done: ... already furled" at each sunset)
+        texts = [r.text for r in w.standing.book.rules]
+        for r in w.standing.book.rules:
+            acts = [a.strip() for a in r.text.split(" then ", 1)[-1].split(";")]
+            if not all(a.startswith("take in the ") for a in acts):
+                continue
+            fams = [a.removeprefix("take in the ").split(",")[0].strip() for a in acts]
+            sets = [t for t in texts if any(f"set the {f}" in t for f in fams)]
+            unfitted = [ln for ln in open(STARTER_BOOK, encoding="utf-8") if r.name in ln]
+            assert sets or any(r.text.split(" then ", 1)[-1] in ln for ln in unfitted), (
+                ship_file,
+                r.text,
+            )
+    # the families the fitting knows are the ship files' own: a new one is added on purpose
+    assert families_in_files <= SAIL_FAMILIES, families_in_files - SAIL_FAMILIES
+
+    # and the rules captain's own books are not refused for a rule the game fitted: the
+    # first action's cutter, the starter book loaded at her opening, its 'shorten sail for
+    # weather' fitted; the book 'keeping station' says only what it said before the fitting
+    w = _harbour_game("data/scenarios/first-action.yaml")
+    w.run(1800)
+    clash = [e.text for e in w.log if "held already" in e.text and "keeping station" in e.text]
+    assert clash and not [t for t in clash if "'shorten sail for weather'" in t], clash
+
+
+def test_truth_7_626_the_wheel_shot_away_is_mended_by_the_relieving_tackles_and_she_answers():
+    """The cold review's 5.3 item 8: the wheel shot away for good. The hit said "the helm is
+    lost until the relieving tackles are rove", and nothing could rove them: no order, no
+    evolution, nothing in the rules captain's repairs (`combat.hits`, `physics.hull` holding
+    the rudder where it was). Mended (the lead's ruling of 2026-11-14: the game's own line
+    promises it): `rig the relieving tackles`, an evolution of the repairs' pattern whose end
+    clears the loss, the hit's line naming the order, and the rules captain's `_repairs`
+    giving it first. The first action at seed 6 as the harbour starts it (the wheel lost at
+    seventeen minutes): the order given at the prompt on the minute the wheel goes, and the
+    loss is cleared within the quarter hour, the rudder following the helm's order.
+
+    What the helm does with the wheel shot away and before the tackles are rove, and by the
+    tackles, is package 116's (truths 7-632 and 7-633; old, to that package: nothing read
+    the tackles, `helm_by_tackles`, and she steered by them exactly as by the wheel; new: by
+    them the helmsman's rate is half the wheel's, and the rudder's difference below is met
+    at that rate, 0.28 radians at this seed against the bound of 0.2). Its words are true
+    (the same reading): given twice, said once; the hands' work
+    named as the log names it; `belay the relieving tackles` belays it and says how she is
+    left; and the wheel, once shot away, is not shot away again with the tackles rove."""
+    w = _harbour_game("data/scenarios/first-action.yaml", "--seed", "6")
+    for _ in range(90):
+        w.run(30)
+        if w.ship.extra.get("helm_lost"):
+            break
+    assert w.ship.extra.get("helm_lost"), "the wheel was not lost at seed 6 this time"
+    line = [e for e in w.log if e.kind == "helm.shot_away"][-1]
+    assert "'rig the relieving tackles'" in line.text
+    held = float(w.ship.dyn.rudder)
+    e = _said(w, "rig the relieving tackles")
+    assert e.kind != "order.rejected", e.text
+    w.run(5)
+    twice = _said(w, "rig the relieving tackles")
+    assert twice.text.endswith("The hands are rigging the relieving tackles already."), twice.text
+    b = _said(w, "belay the relieving tackles")
+    assert b.kind == "work.belayed", b.text
+    assert b.text == (
+        "Belayed rigging the relieving tackles; the tackles not rove, the helm lost as the "
+        "shot left it."
+    ), b.text
+    e = _said(w, "rig the relieving tackles")
+    assert e.kind != "order.rejected", e.text
+    short = [x.text for x in w.log if x.kind == "evolution.short_handed" and x.tick >= e.tick]
+    assert not [t for t in short if t.endswith("the rest are relieving tackles.")], short
+    for _ in range(30):
+        w.run(30)
+        if not w.ship.extra.get("helm_lost"):
+            break
+    assert not w.ship.extra.get("helm_lost"), "the tackles never rove"
+    assert [x for x in w.log if x.kind == "helm.relieved"], "nothing said the helm answers"
+    seen = []
+    for order in ("steer north-west", "steer east"):
+        said = _said(w, order)
+        assert said.kind != "order.rejected", said.text
+        w.run(30)
+        seen.append(float(w.ship.dyn.rudder))
+    assert abs(seen[0] - seen[1]) > 0.2, ("the rudder did not answer the helm", held, seen)
+    rove = [x.tick for x in w.log if x.kind == "helm.relieved"][0]
+    w.run(1800)
+    again = [x for x in w.log if x.kind == "helm.shot_away" and x.tick > rove]
+    assert not again, [x.text for x in again]
+
+
+# the merchant brig's case, left out of this truth until package 116 (old: `_OPENING_UNTIL_75
+# = {"merchant-brig.yaml"}`, her opening 'let go the best bower' waiting for twelve forecastle
+# hands her larboard watch of three never spared): the anchor's file now calls all hands where
+# the watch is too few (card 5), and she is held to the truth with every other
+_SAYS_AT_ANCHOR = re.compile(r"\bat anchor\b|\bthe usual anchorage\b|\blies at\b|\briding\b", re.I)
+_SAYS_NOT = re.compile(r"\bunmoored\b|\bno anchor down\b", re.I)
+
+
+def test_truth_7_627_every_scenario_that_says_she_lies_at_anchor_lies_at_anchor():
+    """The cold review's 5.3 item 7 (play/console-4): the dispatches began "in Carrick Road,
+    the usual anchorage" (its file's words) under way with no anchor down, so that 'send the
+    boat ashore' and 'buy' were refused at the first minute. The cause: a scenario's opening
+    state at anchor is made by an opening order, and this file had none (the deeper cause,
+    for the notes: a state made by an order that can wait or fail; the merchant brig's waited
+    for hands for ever, mended in package 116, truth 7-630). Mended: the dispatches let go as the
+    merchant scenarios in the same road do. Every scenario started as the harbour starts it:
+    one whose opening words (the header and the position line) say she lies at anchor, and
+    not that she is unmoored or under way, is riding at anchor in her port at two minutes;
+    in the place her position's words name, and named in her header by her own name (the
+    lead's reading of part D at 60af48e, item 7: the schooner of Plymouth's header and place
+    said Falmouth and Carrick Road, the merchant ship's and the merchant cutter's described
+    the schooner Speedwell; the three headers rewritten true)."""
+    import glob
+
+    import yaml
+
+    # the ships' own names, file by file: a header naming one must name her own (the lead's
+    # reading of part D at 60af48e, item 7: the merchant ship's header described the schooner
+    # Speedwell, and she is the Amazon)
+    ship_names = set()
+    for f in glob.glob("data/ships/*.yaml"):
+        spec = yaml.safe_load(open(f, encoding="utf-8")) or {}
+        n = str((spec.get("ship") or {}).get("name") or "")
+        if n and not n.startswith("the "):
+            ship_names.add(n)
+    tried = 0
+    under_way = 0
+    for path in sorted(glob.glob("data/scenarios/*.yaml")):
+        name = path.rsplit("/", 1)[-1]
+        raw = open(path, encoding="utf-8").read().splitlines()
+        place = " ".join(
+            ln.split("#", 1)[1] for ln in raw if ln.startswith("position:") and "#" in ln
+        )
+        words = " ".join([ln for ln in raw if ln.startswith("#")][:30] + [place])
+        if re.search(r"\bunder way\b", place):
+            # her place says she is under way (the dispatches, the lead's ruling (b) of
+            # 2026-11-14: an anchor at her opening sent her rules captain onto the Black Rock
+            # at 09:54, so she begins under way as before and her words say so)
+            w = _harbour_game(path)
+            w.run(120)
+            assert not w.dealings.anchored, (name, place)
+            under_way += 1
+            continue
+        if not _SAYS_AT_ANCHOR.search(words) or _SAYS_NOT.search(words):
+            continue
+        w = _harbour_game(path)
+        if getattr(w, "ship", None) is None or not hasattr(w.ship, "dyn"):
+            continue
+        w.run(120)
+        tried += 1
+        assert w.dealings.anchored and w.dealings.in_port() is not None, (name, words[:200])
+        # her place, where her position's words name it: the port she lies in, its road or
+        # its anchorage (the schooner of Plymouth's said Carrick Road, and she lies in the
+        # Sound)
+        port = w.dealings.in_port()
+        spots = [port.name] + [
+            str(getattr(getattr(port, r, None), "name", "") or "")
+            for r in ("anchorage", "outer_road", "mooring")
+        ]
+        assert any(x and x.lower() in place.lower() for x in spots), (name, place, spots)
+        # and her name, where the header names a ship of the files: her own, or a sail of
+        # the scenario's own list
+        header = " ".join(
+            ln for ln in raw[: next(i for i, ln in enumerate(raw) if not ln.startswith("#"))]
+        )
+        spec = yaml.safe_load("\n".join(raw)) or {}
+        others = {str(x.get("name") or "") for x in spec.get("ships") or []}
+        named = {n for n in ship_names if re.search(rf"\b{re.escape(n)}\b", header)}
+        assert named <= {w.ship.name} | others, (name, w.ship.name, named)
+    assert tried >= 8 and under_way >= 1, (tried, under_way)
+
+
+def test_truth_7_629_after_hold_your_fire_engage_takes_her_casts_loose_and_holds():
+    """The lead's ruling of 2026-11-14 on package 115 D1 (JUDGEMENT, put to the owner): the
+    later explicit order about firing stands. `_engage` turned a held battery to "as they
+    bear"; with the guns secured that did nothing, and with engage casting loose it fired on
+    a player who had just said hold. The first action as the harbour starts it: `beat to
+    quarters`, `hold your fire`, `engage her to starboard`: the engage takes her for the
+    mark, casts loose, and holds, saying so and naming the order that opens; nothing fires
+    in the next forty minutes; `fire as they bear` then opens. Without the hold, engage fights
+    as they bear (truth 7-628).
+
+    The hand that held is the hand that must loose (the lead's reading of part D at 60af48e,
+    item 1): the rules captain's own hold ("hold your fire (until she is within the book's
+    range)", at his every entry to engaging) does not bind the player's engage, which opens as
+    the base's did, the same shot at the same seconds; and no answer says "at your order" of
+    a hold he did not give, nor "engaging already" of a battery that is held. The engage on a
+    held battery with the guns secured says one thing of them: cast loose, and held."""
+    w = _harbour_game("data/scenarios/first-action.yaml")
+    w.run(120)
+    _said(w, "beat to quarters")
+    _said(w, "hold your fire")
+    w.run(300)
+    e = _said(w, "engage her to starboard")
+    assert e.kind == "guns.engage", e.text
+    assert e.text.endswith(
+        "The guns are being cast loose, and held at your order when they are: "
+        "'fire as they bear' to open."
+    ), e.text
+    assert "engages to starboard when they are" not in e.text, e.text
+    assert e.text.count("held at your order") == 1, e.text
+    again = _said(w, "engage her to starboard")
+    assert "already" not in again.text and "her guns are held at your order" in again.text, (
+        again.text
+    )
+    battery = w.ship.extra["battery"]
+    assert battery.mode.value == "hold" and battery.target, (battery.mode, battery.target)
+    for _ in range(40):
+        w.run(60)
+    assert any(g.cast_loose for g in w.ship.guns.values()), "never cast loose"
+    assert not [x for x in w.log if x.kind == "action.fired" and x.tick > e.tick], "fired, held"
+    opened = _said(w, "fire as they bear")
+    assert opened.kind == "guns.mode", opened.text
+    fired = []
+    for _ in range(60):
+        w.run(60)
+        fired = [x for x in w.log if x.kind == "action.fired" and x.tick > opened.tick]
+        if fired:
+            break
+    assert fired, "opened and nothing fired in an hour"
+
+    # the rules captain's own hold, and the player's engage after it
+    w = _harbour_game("data/scenarios/first-action.yaml")
+    _said(w, "beat to quarters")
+    w.run(520)
+    held = [x for x in w.log if x.text.startswith("By the captain, engaging: holding your fire")]
+    assert held, "the captain's book held no fire on engaging"
+    e = _said(w, "engage her to starboard")
+    assert e.text.startswith("Engage a cutter to starboard: the guns to fire as they bear."), e.text
+    assert "your order" not in e.text and "already" not in e.text, e.text
+    w.run(3600)
+    fired = [x.tick for x in w.log if x.kind == "action.fired" and x.tick > e.tick]
+    assert fired[:3] == [3720, 3780, 3840], fired[:3]  # the base's own, to the second
+    other = _said(w, "engage her to larboard")
+    assert "your order" not in other.text, other.text
+
+    # `cease firing` before the beat: its hint is the order that works from there, and its
+    # hold (meant: an explicit order about firing, standing until an order to fire) is said
+    # again at the beat, not found later in a silent battery
+    w = _harbour_game("data/scenarios/first-action.yaml")
+    c = _said(w, "cease firing")
+    assert c.text.endswith("say 'beat to quarters', then 'cast loose the guns'."), c.text
+    b = _said(w, "beat to quarters")
+    assert b.text.endswith("The guns are held at your order: 'fire as they bear' to open."), b.text
+    assert _said(w, "cast loose the guns").kind != "order.rejected"
+
+
+# ---------------------------------------------------------------------------
+# Package 115, parts A and B: what is unsafe (the cold review of milestone 7, 5.4, 5.7 and
+# 6.1). Truths 7-600 to 7-614. Every one comes in by the door the fault was met at: the
+# game's server run as the owner runs it (`py -m freesail`, its own process) and a real
+# socket or a real request to it, from a foreign page, with no mark, or as the game's own
+# page; a checkpoint or a save made by hand on the disk and loaded as a player loads it.
+# ---------------------------------------------------------------------------
+
+
+# -- package 116 (card 5 of docs/dev/ScopeCards-BeforeTheGate.md): the four small mends --------
+
+
+def test_truth_7_630_the_merchant_brig_lets_go_her_anchor_by_her_watch_and_weighs():
+    """Card 5, the first mend. The harbour's merchant brig began with her opening order
+    waiting for ever: `let go the anchor` wants a dozen (its file's judgement), no more than
+    the eleven her company can give; work begins at half its want; and her ten seamen were
+    watched seven and three (ruling 11's own words), the larboard three and her master making
+    four at five in the morning: "Not hands enough on deck to let go the anchor; there are
+    but four to spare", and nothing ever called the rest. Mended at the anchor's file, by the
+    form the settee's files and the boat's have (`too_few: all hands`): a watch too few to
+    begin it calls all hands for it, piped down when she is brought up.
+
+    Package 119 (the owner's word of 2026-11-19, the lead's of the same day): her ten are
+    mustered five and five (the muster's rule 3, the odd hands of odd stations to the
+    watches in turn), so that the larboard five and her master make six, half the want, and
+    she lets go by her watch: "Only six hands to let go the anchor", no hands called. (Old,
+    package 116: `[7, 3]`, all hands called once, "All hands! (to let go the anchor)", and
+    piped down. A watch too few still calls all hands for it: truth 7-703.)
+
+    As the harbour starts her: she rides at anchor in Falmouth within two minutes by the
+    larboard watch, nothing waiting and no hands called; she weighs, and `let go the anchor`
+    brings her up a second time. The cutter in the same road lets go with her watch as
+    before, no hands called."""
+    w = _harbour_game("data/scenarios/merchant-brig.yaml")
+    crew = w.ship.extra["crew"]
+    runner = w.ship.extra["evolutions"]
+    from freesail.crew.bill import Watch
+
+    assert [runner._watch_whole(crew, x) for x in (Watch.STARBOARD, Watch.LARBOARD)] == [5, 5]
+    w.run(120)
+    assert w.dealings.anchored and w.dealings.in_port().name == "Falmouth"
+    called = [e.text for e in w.log if e.kind == "crew.all_hands"]
+    assert called == [], called
+    short = [e.text for e in w.log if e.kind == "evolution.short_handed"]
+    assert short == ["Only six hands to let go the anchor; there are no more on deck."], short
+    assert not crew.all_hands_called
+    assert not [e for e in w.log if e.kind == "evolution.waiting"]
+    e = _said(w, "weigh anchor")
+    assert e.kind != "order.rejected", e.text
+    for _ in range(60):
+        w.run(60)
+        if not w.dealings.anchored:
+            break
+    assert not w.dealings.anchored, "she never weighed"
+    first = len([x for x in w.log if x.kind == "ship.anchored"])
+    e = _said(w, "let go the anchor")
+    assert e.kind != "order.rejected", e.text
+    for _ in range(30):  # the anchor she weighed is catted first, some seven minutes
+        w.run(30)
+        if len([x for x in w.log if x.kind == "ship.anchored"]) > first:
+            break
+    assert len([x for x in w.log if x.kind == "ship.anchored"]) == first + 1
+    assert w.dealings.anchored
+
+    c = _harbour_game("data/scenarios/merchant-cutter.yaml")
+    c.run(120)
+    assert c.dealings.anchored
+    assert not [x for x in c.log if x.kind == "crew.all_hands"]
+
+
+def test_truth_7_631_strike_the_colours_strikes_her_colours_with_the_fighting_book_loaded():
+    """Card 5, the second mend. The fighting book carries a standing order named "the
+    colours" (data/standing_orders/fighting.orders), and the book's reading of a bare
+    sentence (`standing.grammar.bare_book_sentence`: `strike`, `show`, `belay`, `avast`,
+    `resume` before the whole name of a standing order, without quotes) ran before the
+    order's own: a captain who said `strike the colours` to an enemy was answered "Standing
+    order 'the colours' struck from the book." and fought on. One rule now, and no special
+    case: words without quotes that are a whole order of the vocabulary are that order; in
+    quotes, or with the words 'standing order', the sentence is the book's.
+
+    The first action as the harbour starts it, the fighting book loaded: `strike the
+    colours` strikes her colours and the standing order stays in the book; `strike colours`
+    and `strike her colours` (two synonyms of the vocabulary's data) the same; `show the
+    colours` is the colours' own order (the vocabulary's `hoist the colours`) and `show "the
+    colours"` shows the standing order; `belay the colours` is no order of the vocabulary and
+    stays the book's; `strike "the colours"` and `strike standing order "the colours"` strike
+    the standing order still."""
+
+    def game():
+        g = _harbour_game("data/scenarios/first-action.yaml")
+        assert "the colours" in g.ship.extra["standing"].book.names
+        return g
+
+    for words in (
+        "strike the colours",
+        "Strike the colours.",
+        "strike colours",
+        "strike her colours",
+    ):
+        w = game()
+        e = _said(w, words)
+        assert e.kind == "action.struck", (words, e.kind, e.text)
+        assert "struck" in w.ship.extra, words
+        assert "the colours" in w.ship.extra["standing"].book.names, words
+    for words in ('strike "the colours"', 'strike standing order "the colours"'):
+        w = game()
+        e = _said(w, words)
+        assert e.kind == "standing.struck", (words, e.kind, e.text)
+        assert "the colours" not in w.ship.extra["standing"].book.names, words
+        assert "struck" not in w.ship.extra, words
+    w = game()
+    e = _said(w, "show the colours")
+    assert e.kind.startswith("colours."), (e.kind, e.text)
+    e = _said(w, 'show "the colours"')
+    assert e.kind == "query.standing_orders" and 'Standing order "the colours"' in e.text
+    e = _said(w, "belay the colours")
+    assert e.kind == "standing.belayed", (e.kind, e.text)
+
+
+# Package 90, A3: the refusal in the words of a helm steered by a tiller, the first action's
+# cutter's (truth 7-632; `evolutions.scripts.HELM_WORDS`), beside the wheel's `HELM_LOST_WORDS`
+TILLER_LOST = (
+    "The tiller is shot away and the helm does not answer: rig the relieving tackles ('rig the "
+    "relieving tackles') to steer her by them, or ship the spare tiller ('ship the spare tiller')."
+)
+
+
+def _wheel_lost_at_seed_6():
+    """The first action at seed 6 as the harbour starts it, run to the shot that takes her
+    wheel (truth 7-626's own passage)."""
+    w = _harbour_game("data/scenarios/first-action.yaml", "--seed", "6")
+    for _ in range(90):
+        w.run(30)
+        if w.ship.extra.get("helm_lost"):
+            break
+    assert w.ship.extra.get("helm_lost"), "the wheel was not lost at seed 6 this time"
+    return w
+
+
+def test_truth_7_632_the_wheel_shot_away_stops_the_helm_until_the_tackles_are_rove():
+    """Card 5, the third mend, its first half. With the wheel shot away the rudder was held
+    where the shot left it (`physics.hull.steer`) and nothing else knew: `steer north-west`
+    was logged "Helm ordered", a tack began and missed stays. Now a helm order (a course,
+    full and by, the conning words) and a manoeuvre that drives the helm are refused in the
+    world's words, which say why and name the two orders that mend it; a standing order's
+    helm action meets the same refusal by the same road. The sail orders stand, and `heave
+    to` stands (tried with the helm dead, she comes to by her sails), its line saying that
+    the helm does not answer. With the tackles rove every one is taken again.
+
+    The first action at seed 6, the player at the prompt on the minute the wheel goes.
+
+    Package 90, A3 (old beside new: docs/dev/TuningNotes.md, "Package 90, A3"), words only,
+    every tick the same: the first action's ship is the cutter, who steers by a tiller, so her
+    refusals and her aside are the tiller's (`TILLER_LOST`, "the tiller shot away"), where they
+    were the wheel's (`HELM_LOST_WORDS`, "the wheel shot away"), which every ship steered by a
+    wheel keeps."""
+    from freesail.evolutions.scripts import HELM_LOST_WORDS
+
+    assert "'rig the relieving tackles'" in HELM_LOST_WORDS
+    assert "'repair the wheel'" in HELM_LOST_WORDS
+    w = _wheel_lost_at_seed_6()
+    assert w.ship.hull.spec.helm == "tiller"
+    held = float(w.ship.dyn.rudder)
+    refused = (
+        "steer north-west",
+        "full and by",
+        "steady",
+        "meet her",
+        "right the helm",
+        "helm a-lee",
+        "helm a-weather",
+        "tack",
+        "wear ship",
+        "shape a course for Falmouth",
+    )
+    for order in refused:
+        e = _said(w, order)
+        assert e.kind == "order.rejected" and e.text.endswith(TILLER_LOST), (order, e.text)
+    e = _said(w, 'standing order "by the wind": every 1 minute then steer north-west')
+    assert e.kind != "order.rejected", e.text
+    at = w.clock.tick
+    w.run(130)
+    fired = [x for x in w.log if x.tick > at and x.kind == "order.rejected"]
+    assert fired and all(x.text.endswith(TILLER_LOST) for x in fired), [x.text for x in fired]
+    assert not [x for x in w.log if x.tick > at and x.kind == "helm.order"]
+    assert _said(w, 'strike standing order "by the wind"').kind == "standing.struck"
+    assert abs(float(w.ship.dyn.rudder) - held) < 1e-9, "the rudder moved with the wheel gone"
+    e = _said(w, "trim the sheets")
+    assert e.kind != "order.rejected", e.text
+    e = _said(w, "heave to")
+    assert e.kind != "order.rejected", e.text
+    w.run(5)
+    said = [x.text for x in w.log if x.kind == "evolution.step" and x.tick >= e.tick]
+    assert any("the helm not answering, the tiller shot away" in s for s in said), said
+    assert not any("helm a-lee" in s for s in said), said
+
+
+def test_truth_7_633_by_the_tackles_she_answers_at_half_the_wheels_rate_until_it_is_repaired():
+    """Card 5, the third mend, its second half. The relieving tackles rove, she answered
+    exactly as by the wheel: nothing read them. Now the helmsman's rate by the tackles is a
+    share of the wheel's (`helm_rate_share` of data/evolutions/relieving_tackles.yaml, a
+    half: that it is slower is Luce's, the figure a JUDGEMENT said as one in the file's
+    `source:`), and `repair the wheel` is a repair evolution of its own (repair_wheel.yaml,
+    half an hour, JUDGEMENT): at its end she steers by the wheel at the wheel's rate and the
+    tackles are cast off. No equation of the hull is touched: the rate is the helm's.
+
+    The first action at seed 6. The rudder's travel in five seconds towards an order hard
+    over, read twice: by the tackles, half the wheel's; the wheel repaired,
+    the wheel's own (her file's five degrees a second). `repair the wheel` given twice is
+    said once; with the wheel whole it is refused in words; the wheel made good, the
+    relieving tackles are no longer wanted.
+
+    Package 90, A3 (old beside new: docs/dev/TuningNotes.md, "Package 90, A3"), words only,
+    every tick and every rate the same: the first action's cutter steers by a tiller, so her
+    tackles are hooked to its stump, "more slowly than by the tiller", and `repair the wheel` is
+    answered as the spare tiller shipped, given twice, done and with the tiller whole in the
+    tiller's words; the wheel's ("by the wheel", "repairing the wheel", "The wheel is repaired
+    and new wheel-ropes rove", "the wheel is whole") are every wheel ship's still."""
+    import yaml
+
+    spec = yaml.safe_load(open("data/evolutions/relieving_tackles.yaml", encoding="utf-8"))
+    assert spec["timing"]["helm_rate_share"] == 0.5
+    assert "JUDGEMENT" in spec["source"] and "Luce 1884" in spec["source"]
+    mend = yaml.safe_load(open("data/evolutions/repair_wheel.yaml", encoding="utf-8"))
+    assert "JUDGEMENT" in mend["source"] and "Luce 1884" in mend["source"]
+    w = _wheel_lost_at_seed_6()
+    ship = w.ship
+    rate = math.radians(float(ship.hull.spec.rudder.rate_deg_s))
+
+    def travel() -> float:
+        """Radians the rudder goes in five seconds from where it lies towards hard over
+        the other way, by the helm's own order (five, that the stop is not reached)."""
+        was = float(ship.dyn.rudder)
+        order = (
+            "helm a-lee"
+            if was * (1.0 if ship.dyn.tack == "starboard" else -1.0) <= 0
+            else ("helm a-weather")
+        )
+        e = _said(w, order)
+        assert e.kind == "helm.order", e.text
+        w.run(5)
+        return abs(float(ship.dyn.rudder) - was)
+
+    e = _said(w, "rig the relieving tackles")
+    assert e.kind != "order.rejected", e.text
+    for _ in range(40):
+        w.run(30)
+        if not ship.extra.get("helm_lost"):
+            break
+    assert ship.extra.get("helm_by_tackles") and ship.extra.get("helm_rate_share") == 0.5
+    relieved = [x.text for x in w.log if x.kind == "helm.relieved"]
+    assert relieved and relieved[-1].endswith("more slowly than by the tiller."), relieved
+    assert _said(w, "right the helm").kind == "helm.order"
+    w.run(30)
+    by_tackles = travel()
+    assert by_tackles == pytest.approx(0.5 * rate * 5, rel=0.02), (by_tackles, rate)
+
+    e = _said(w, "repair the wheel")
+    assert e.kind != "order.rejected", e.text
+    w.run(5)
+    twice = _said(w, "repair the wheel")
+    assert twice.text.endswith("The hands are shipping the spare tiller already."), twice.text
+    for _ in range(200):
+        w.run(30)
+        if not ship.extra.get("helm_by_tackles"):
+            break
+    done = [x.text for x in w.log if x.kind == "helm.repaired"]
+    assert done == [
+        "The spare tiller is shipped in the rudder head: she steers by the tiller again; "
+        "the relieving tackles are cast off."
+    ], done
+    assert not ship.extra.get("helm_lost") and not ship.extra.get("helm_by_tackles")
+    assert "helm_rate_share" not in ship.extra
+    assert _said(w, "right the helm").kind == "helm.order"
+    w.run(30)
+    by_wheel = travel()
+    assert by_wheel == pytest.approx(rate * 5, rel=0.02), (by_wheel, rate)
+    assert by_tackles == pytest.approx(0.5 * by_wheel, rel=0.03)
+    whole = _said(w, "repair the wheel")
+    assert whole.kind == "order.rejected" and "the tiller is whole" in whole.text, whole.text
+    none = _said(w, "rig the relieving tackles")
+    assert none.kind == "order.rejected" and "no need of the relieving tackles" in none.text
+
+
+def test_truth_7_634_the_games_own_captain_answers_a_lost_wheel_as_a_seaman_would():
+    """Card 5, the third mend, the rules captain. Before: he asked for the tackles from
+    inside his repairs' own rules, so that he never rigged them lying to for weather, in
+    distress, with the wind at his shortening figure (thirty knots) and above, nor within
+    ten minutes of another repair's order (package 115 D's finding: his own rule, not the
+    evolution's, which has no wind limit); and he went on giving the helm its orders with
+    the rudder held. Now the tackles come before everything, whatever the weather; while
+    the wheel is lost and they are not rove he gives no helm order and begins no helm
+    manoeuvre; and the wheel's repair is his damage work in its turn, out of action.
+
+    The first action at seed 6 left to him: within a minute of the shot he orders the
+    tackles; no helm order of his is logged, taken or refused, until they are rove; he
+    steers again by them; and the action over he orders the wheel repaired. And the gale
+    trial of the station (`trial-station-gale`, an hour in, the wind over thirty knots),
+    her wheel lost as the hit leaves it (no shot is to be had in a gale: the hit's own
+    state, `helm_lost`, is written as `combat.hits` writes it): he rigs them there too.
+
+    Package 90, A3 (old beside new: docs/dev/TuningNotes.md, "Package 90, A3"; the lead's word
+    of nudge 31), words only, every tick the same: the first action's cutter steers by a tiller,
+    so his mend order is her helm's, "shipping the spare tiller", where it was "repairing the
+    wheel", which every ship steered by a wheel keeps."""
+    w = _wheel_lost_at_seed_6()
+    lost = w.clock.tick
+    for _ in range(40):
+        w.run(30)
+        if not w.ship.extra.get("helm_lost"):
+            break
+    rove = [x.tick for x in w.log if x.kind == "helm.relieved"]
+    assert rove, "the captain never had the tackles rove"
+    his = [x for x in w.log if lost <= x.tick <= rove[0] and str(x.actor).startswith("captain")]
+    asked = [x for x in his if "rigging the relieving tackles" in x.text]
+    assert len(asked) == 1 and asked[0].tick - lost <= 60, [(x.tick - lost, x.text) for x in his]
+    helm = [x for x in his if x.kind == "helm.order" or "steering" in x.text]
+    assert not helm, [x.text for x in helm]
+    assert not [x for x in his if x.kind == "order.rejected"], [x.text for x in his]
+    w.run(3600)
+    after = [x for x in w.log if x.tick > rove[0] and str(x.actor).startswith("captain")]
+    assert [x for x in after if x.kind == "helm.order"], "he never steered by the tackles"
+    assert [x for x in after if "shipping the spare tiller" in x.text], [x.text for x in after][-8:]
+
+    from freesail import units as U
+    from tests.test_captain_trials import trial
+
+    g = trial("trial-station-gale", hours=1)
+    assert U.ms_to_knots(g.wind.speed) >= 30.0, U.ms_to_knots(g.wind.speed)
+    g.ship.extra["helm_lost"] = "the wheel shot away"
+    at = g.clock.tick
+    for _ in range(80):
+        g.run(30)
+        if not g.ship.extra.get("helm_lost"):
+            break
+    his = [x for x in g.log if x.tick >= at and str(x.actor).startswith("captain")]
+    assert [x for x in his if "rigging the relieving tackles" in x.text], [x.text for x in his]
+    assert g.ship.extra.get("helm_by_tackles") and not g.ship.extra.get("helm_lost")
+
+
+def test_truth_7_635_the_cruisers_prize_doctrine_is_under_thresholds_and_is_read():
+    """Card 5, the fourth mend. Thirteen keys of the cruiser's doctrine, the prize's
+    (package 74), were written under `stations:` in data/captains/cruiser.yaml, where
+    nothing read them as doctrine: `Doctrine.threshold` gave the code's defaults, and the
+    world's business took thirteen keys for thirteen nations of no war (the range audit's
+    finding `v-nation-unknown:cruiser.stations`, in its known list). Moved under
+    `thresholds:`; the revenue cutter's book, which is the cruiser's (tests/test_subtypes),
+    carries the same thirteen with the cruiser's values (the lead's leave of 2026-11-16).
+    Each of the seven that code reads has the value the code's default had, so that no
+    cruiser sails differently: the mend is that her doctrine is now hers to change.
+
+    Six of the thirteen are read by no code in any role (`mans_prizes`, `divide_prisoners`,
+    `prisoners_most`, `burns_when`, `worth_least`, `fit_least`): doctrine written and not
+    yet read, listed for the owner in docs/dev/TuningNotes.md and not built here."""
+    import yaml
+
+    from freesail.world import captains as C
+
+    keys = {
+        "mans_prizes",
+        "prize_crew_share",
+        "prize_crew_least",
+        "prize_master_from",
+        "divide_prisoners",
+        "prisoners_most",
+        "burns_when",
+        "worth_least",
+        "fit_least",
+        "prize_goal",
+        "prize_company",
+        "parole_accepted",
+        "prisoners_landed",
+    }
+    raw = yaml.safe_load(open("data/captains/cruiser.yaml", encoding="utf-8"))
+    assert set(raw["stations"]) == {"britain", "france", "spain", "batavian-republic"}
+    assert keys <= set(raw["thresholds"])
+    cruiser, revenue = C.load_doctrine("cruiser"), C.load_doctrine("revenue")
+    for doctrine in (cruiser, revenue):
+        assert keys <= set(doctrine.thresholds)
+    assert {k: revenue.thresholds[k] for k in keys} == {k: cruiser.thresholds[k] for k in keys}
+    assert cruiser.threshold("prize_crew_share", None) == 0.1
+    assert cruiser.threshold("prize_crew_least", None) == 6
+    assert cruiser.threshold("prize_goal", None) == "the nearest friendly port"
+    assert str(cruiser.threshold("prize_company", "")).startswith("in company")
+    assert cruiser.threshold("parole_accepted", None) is True
+    assert cruiser.threshold("prisoners_landed", None) == "the first friendly port"
+    assert "lieutenant" in str(cruiser.threshold("prize_master_from", ""))
+
+
+def _foreign_socket(url: str, **kw):
+    """A socket opened on the game's server as a web page of another site opens one."""
+    import asyncio
+
+    import websockets
+
+    async def go():
+        async with websockets.connect(url, open_timeout=30, **kw) as ws:
+            return await asyncio.wait_for(ws.recv(), 30)
+
+    return asyncio.run(go())
+
+
+def test_truth_7_600_a_socket_from_another_page_or_without_the_mark_gets_nothing_and_moves_nothing(
+    tmp_path,
+):
+    """Package 115, part A, item 4 (the review's 5.7; `refute-05` finding 1): a web page of
+    another site opens the game's socket. Before, it was given the hello (the ship, the
+    snapshot, the log) and its orders were obeyed, a file read among them. Now a socket
+    from a foreign origin, one from the game's own origin without the game's mark, and one
+    carrying a wrong mark are each refused at the handshake (403), before the hello; the
+    game's log has not a line more for them. The game's own page, its origin and its mark,
+    is given the hello as before."""
+    pytest.importorskip("websockets")
+    from own_page import LiveGame
+    from websockets.exceptions import InvalidStatus
+
+    with LiveGame(tmp_path) as game:
+        before = game.log_texts()
+        ws = f"ws://{game.own}/ws"
+        tried = [
+            (ws + f"?page={game.mark}", {"origin": "http://evil.example"}),  # the mark stolen
+            (ws, {"origin": f"http://{game.own}"}),  # its own origin, no mark
+            (ws + "?page=not-the-mark", {"origin": f"http://{game.own}"}),
+            (ws, {}),  # no page at all
+        ]
+        for url, kw in tried:
+            with pytest.raises(InvalidStatus) as refused:
+                _foreign_socket(url, **kw)
+            assert refused.value.response.status_code == 403, url
+        # the Host asked of the socket too: a rebinding page's socket at its own name, its
+        # origin that name's and the stolen mark with it
+        evil = f"evil.example:{game.port}"
+        assert (
+            _raw_request(
+                game.port,
+                "GET",
+                f"/ws?page={game.mark}",
+                [f"Host: {evil}", f"Origin: http://{evil}", "Upgrade: websocket"]
+                + ["Connection: Upgrade", "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ=="]
+                + ["Sec-WebSocket-Version: 13"],
+            )
+            == 403
+        )
+        assert game.log_texts() == before
+        hello = json.loads(_foreign_socket(ws + f"?page={game.mark}", origin=f"http://{game.own}"))
+        assert hello["type"] == "hello" and "snapshot" in hello
+
+
+def test_truth_7_601_an_order_from_another_page_or_without_the_mark_is_refused_before_the_game(
+    tmp_path,
+):
+    """Package 115, part A, items 1 and 4: the routes that change anything are the game's
+    own page's. A POST of an order from a foreign origin, one with no mark (a program on the
+    machine, or a page whose request carries none), and one from a name that is not the
+    game's address (a page of another site made to resolve here: DNS rebinding) are each
+    refused in the game's words (403), and the game has not a line more: the order was not
+    given, the file it named not read. The same order from the game's own page is given.
+    The page itself is not served to the foreign name, so its mark cannot be read there."""
+    import httpx
+    from own_page import LiveGame
+
+    secret = tmp_path / "secret.txt"
+    secret.write_text("SECRET_TOKEN=abc123\n", encoding="utf-8")
+    order = {"text": f"read the standing orders from {secret}"}
+    with LiveGame(tmp_path) as game:
+        before = game.log_texts()
+        url = game.url + "/api/order"
+        refusals = [
+            httpx.post(url, json=order, headers={"origin": "http://evil.example"}, timeout=60),
+            httpx.post(
+                url,
+                json=order,
+                headers={"origin": "http://evil.example", "x-freesail-page": game.mark},
+                timeout=60,
+            ),
+            httpx.post(url, json=order, timeout=60),
+            httpx.post(
+                url,
+                json=order,
+                headers={"host": f"evil.example:{game.port}", "x-freesail-page": game.mark},
+                timeout=60,
+            ),
+            httpx.post(game.url + "/api/harbour/doors/1/stop", timeout=60),  # a body-less POST
+        ]
+        refusals.append(  # the page's cookie alone is no mark for an order
+            httpx.post(url, json=order, cookies={f"freesail-page-{game.port}": game.mark})
+        )
+        for r in refusals:
+            assert r.status_code == 403, r.text
+            assert "nothing was done" in r.json()["detail"] or "own address" in r.json()["detail"]
+            assert "SECRET" not in r.text
+        page = httpx.get(game.url + "/", headers={"host": f"evil.example:{game.port}"}, timeout=60)
+        assert page.status_code == 403 and game.mark not in page.text
+        after = game.log_texts()
+        assert after == before and not any("SECRET" in t for t in after)
+        with game.page() as c:
+            r = c.post("/api/order", json={"text": "hold"})
+        assert r.status_code == 200
+
+
+def test_truth_7_602_the_agents_doors_still_come_in_by_their_key_and_no_web_page_seats_one(
+    tmp_path,
+):
+    """Package 115, part A, the agents' doors: they have no page and carry no mark, and are
+    seated by the game's own rule with every later call carrying the seating's key (package
+    37g). A door on the machine (no origin, no mark, the game's address) is answered as
+    before; the same request from a web page of another site, or at a foreign name, is
+    refused before the game, so no page can seat a station."""
+    import httpx
+    from own_page import LiveGame
+
+    with LiveGame(tmp_path) as game:
+        door = httpx.get(game.url + "/api/agents", timeout=60)
+        assert door.status_code == 200 and "stations" in door.json()
+        foreign = httpx.post(
+            game.url + "/api/agents/captain",
+            json={"model_name": "a-page", "door": "api"},
+            headers={"origin": "http://evil.example"},
+            timeout=60,
+        )
+        assert foreign.status_code == 403
+        rebound = httpx.get(
+            game.url + "/api/agents", headers={"host": f"evil.example:{game.port}"}, timeout=60
+        )
+        assert rebound.status_code == 403
+        assert httpx.get(game.url + "/api/agents", timeout=60).json() == door.json()
+
+
+# The paths a player or a page might type, written as strings so that they mean the same on
+# Linux and on Windows: out by `..`, absolute, a Windows drive, a Windows share.
+_OUT_OF_THE_FOLDERS = (
+    "../outside",
+    "{tmp}/outside",
+    "C:\\Users\\someone\\outside",
+    "\\\\a-host\\a-share\\outside",
+)
+
+
+def test_truth_7_603_over_the_server_a_save_and_a_book_are_named_and_lie_in_the_games_folders(
+    tmp_path,
+):
+    """Package 115, part A, items 2 and 3 (`refute-05` finding 1): the order line over the
+    server, given by the game's own page. `save NAME` writes NAME.json and its checkpoint in
+    the saves place and the reply says where; a save by a path out of it (by `..`, absolute,
+    a Windows drive, a share) is refused in words that say where saves are kept, and nothing
+    is written. A book by such a path is refused before it is opened, so no line of it comes
+    back. The primer's own line, `read the standing orders from
+    data/standing_orders/starter.orders`, and the book by its name, are read as before."""
+    from own_page import LiveGame
+
+    secret = tmp_path / "outside.orders"
+    secret.write_text("SECRET_TOKEN=abc123\n", encoding="utf-8")
+    with LiveGame(
+        tmp_path, "--scenario", str(HARBOUR_ROOT / "data/scenarios/lesson-falmouth.yaml")
+    ) as game:
+        with game.page() as c:
+
+            def said(text: str) -> dict:
+                r = c.post("/api/order", json={"text": text})
+                assert r.status_code == 200, r.text
+                return r.json()
+
+            saved = said("save my-passage")
+            assert saved["kind"] == "driver.saved"
+            assert (game.saves / "my-passage.json").is_file()
+            assert (game.saves / "my-passage.checkpoint").is_file()
+            assert str(game.saves / "my-passage.json") in saved["text"]
+            before = sorted(p.name for p in tmp_path.rglob("*") if p.is_file())
+            for path in _OUT_OF_THE_FOLDERS:
+                given = path.format(tmp=tmp_path.as_posix())
+                refused = said(f"save {given}.json")
+                assert refused["kind"] == "driver.refused", given
+                assert "saved in the saves place" in refused["text"]
+                assert "save NAME" in refused["text"]
+                book = said(f"read the standing orders from {given}.orders")
+                assert book["kind"] == "driver.refused", given
+                assert "was not opened" in book["text"]
+            assert said(f"read the standing orders from {secret}")["kind"] == "driver.refused"
+            after = sorted(p.name for p in tmp_path.rglob("*") if p.is_file())
+            assert after == before
+            primer = said("read the standing orders from data/standing_orders/starter.orders")
+            assert primer["kind"] == "driver.standing_orders" and "Read 7" in primer["text"]
+            assert said("read the standing orders from fighting")["kind"] == (
+                "driver.standing_orders"
+            )
+        assert not any("SECRET" in t for t in game.log_texts())
+
+
+def test_truth_7_604_the_harbours_start_and_maker_open_files_in_the_games_folders_alone(tmp_path):
+    """Package 115, part A, item 2: the harbour's start and its scenario maker, from the
+    game's own page. A save in the saves place is taken up by its name; one outside the
+    saves place and the game's folder is refused in words that say the two ways it still
+    loads, and is not opened; so is a scenario, a ship's file or a book by a path out of the
+    folders, and a scenario the maker is to prove whose ship's file lies outside."""
+    from own_page import LiveGame
+
+    outside = tmp_path / "elsewhere"
+    outside.mkdir()
+    with LiveGame(
+        tmp_path, "--scenario", str(HARBOUR_ROOT / "data/scenarios/lesson-falmouth.yaml")
+    ) as game:
+        with game.page() as c:
+            assert c.post("/api/order", json={"text": "save kept"}).json()["kind"] == (
+                "driver.saved"
+            )
+            (outside / "stranger.json").write_bytes((game.saves / "kept.json").read_bytes())
+            started = c.post("/api/harbour/start", json={"load": "kept"})
+            assert started.status_code == 200, started.text
+            for choice in (
+                {"load": str(outside / "stranger.json")},
+                {"load": "..\\elsewhere\\stranger.json"},
+                {"scenario": str(outside / "s.yaml")},
+                {"scenario": "C:\\scenarios\\s.yaml"},
+                {"ship": "\\\\a-host\\share\\ship.yaml"},
+                {"scenario": "data/scenarios/lesson-falmouth.yaml", "standing_orders": "../x"},
+            ):
+                r = c.post("/api/harbour/start", json=choice)
+                assert r.status_code == 403, (choice, r.text)
+            words = c.post("/api/harbour/start", json={"load": str(outside / "stranger.json")})
+            assert "move it into the saves place" in words.json()["detail"]
+            assert "--load PATH" in words.json()["detail"]
+            fields = c.get(
+                "/api/harbour/scenario", params={"path": "data/scenarios/smack-falmouth.yaml"}
+            ).json()["fields"]
+            (outside / "brief.yaml").write_text("name: outside\n", encoding="utf-8")
+            (outside / "book.orders").write_text("trim sails\n", encoding="utf-8")
+            r = c.post(
+                "/api/harbour/start",
+                json={
+                    "scenario": "data/scenarios/lesson-falmouth.yaml",
+                    "director_brief": str(outside / "brief.yaml"),
+                },
+            )
+            assert r.status_code == 403 and "was not opened" in r.json()["detail"]
+            for key, value in (
+                ("ship", str(outside / "ship.yaml")),
+                ("standing_orders", [str(outside / "book.orders")]),
+                ("director", {"brief": str(outside / "brief.yaml")}),
+            ):
+                f = json.loads(json.dumps(fields))
+                if key == "ship":
+                    f["ship"]["file"] = value
+                else:
+                    f[key] = value
+                proved = c.post("/api/harbour/scenario/prove", json={"fields": f})
+                assert proved.status_code == 403, (key, proved.text)
+                assert "was not opened" in proved.json()["detail"]
+
+
+def test_truth_7_609_another_device_opens_the_printed_address_and_not_the_machines_programs(
+    tmp_path,
+):
+    """Package 115, part A, items 1 and the lead's ruling 6: bound beyond the machine
+    (`--host 0.0.0.0`), the terminal prints the address another device opens, which carries
+    the game's mark. A request from another device's address without it is refused, the
+    page among them; with it the page is served and keeps the mark for its later loads. The
+    harbour's routes that write the settings, the desktop client's file or a shortcut, or
+    start a door, are refused to the other device, mark or no mark, and answered on the
+    machine itself. The requests come through the whole app with another device's address
+    as the client (the container that runs the suite has no second device)."""
+    from own_page import ON_THE_MACHINE, PageClient
+
+    from freesail.ui.server import Driver, create_app, elsewhere_words
+
+    world = World(seed=1805, scenario=Scenario())
+    app = create_app(Driver(world), hosts=("0.0.0.0",), saves_dir=tmp_path / "saves")
+    mark = app.state.guard.token
+    (line,) = elsewhere_words(app.state.guard, "0.0.0.0", 8000, "/harbour")
+    assert f"/harbour?page={mark}" in line and "From another device" in line
+    from fastapi.testclient import TestClient
+
+    device = ("192.0.2.7", 50000)
+    with TestClient(app, base_url="http://192.0.2.1:8000", client=device) as other:
+        assert other.get("/harbour").status_code == 403
+        assert other.get("/api/state").status_code == 403
+        page = other.get(f"/harbour?page={mark}")
+        assert page.status_code == 200 and mark in page.text
+        assert other.get("/api/harbour/state").status_code == 200  # the cookie kept it
+        own = {"x-freesail-page": mark, "origin": "http://192.0.2.1:8000"}
+        for route, body in (
+            ("/api/harbour/settings", {"settings": {}}),
+            ("/api/harbour/desktop", {"stations": ["captain"], "write": True}),
+            ("/api/harbour/shortcut", {"write": True}),
+            ("/api/harbour/doors", {"door": "local", "station": "captain"}),
+        ):
+            r = other.post(route, json=body, headers=own)
+            assert r.status_code == 403 and "machine the game runs on" in r.text, route
+        assert other.post("/api/order", json={"text": "hold"}, headers=own).status_code == 200
+    with PageClient(app, client=ON_THE_MACHINE) as here:
+        r = here.post("/api/harbour/shortcut", json={})
+        assert r.status_code == 200
+
+
+def _hand_made_checkpoint(module: bytes, name: bytes, args: tuple[str, ...] = ()) -> bytes:
+    """The review's hand-made checkpoint (`probes/checkpoint-allow-list.py`): a pickle that
+    names `module`.`name` and calls it with `args`, written as a pickle is, by hand."""
+    import pickle
+
+    out = pickle.PROTO + b"\x04"
+    for part in (module, name):
+        out += pickle.SHORT_BINUNICODE + bytes([len(part)]) + part
+    out += pickle.STACK_GLOBAL + pickle.MARK
+    for a in args:
+        b = a.encode("utf-8")
+        out += pickle.BINUNICODE + len(b).to_bytes(4, "little") + b
+    return out + pickle.TUPLE + pickle.REDUCE + pickle.STOP
+
+
+def _getattr_checkpoint(module: bytes, name: bytes, attribute: bytes) -> bytes:
+    """A hand-made checkpoint that asks `getattr` of a name the list admits."""
+    import pickle
+
+    out = pickle.PROTO + b"\x04"
+    for part in (b"builtins", b"getattr"):
+        out += pickle.SHORT_BINUNICODE + bytes([len(part)]) + part
+    out += pickle.STACK_GLOBAL
+    for part in (module, name):
+        out += pickle.SHORT_BINUNICODE + bytes([len(part)]) + part
+    out += pickle.STACK_GLOBAL + pickle.SHORT_BINUNICODE + bytes([len(attribute)]) + attribute
+    return out + pickle.TUPLE2 + pickle.REDUCE + pickle.STOP
+
+
+def test_truth_7_605_a_hand_made_checkpoint_beside_a_save_runs_nothing_and_the_save_is_replayed(
+    tmp_path,
+):
+    """Package 115, part B, items 1 and 2 (the review's 5.4): a save of the game's own, its
+    checkpoint replaced on the disk by a hand-made one under the save's own header, so that
+    it is taken for the save's, and the save taken up by `--load` as a player takes it up.
+    Before, the loader admitted any name in any module of the game, and `getattr`: the
+    reviewer's checkpoint called `os.getcwd` through `freesail.settings`. Now each road is
+    refused (a function of the operating system through a module of the game; a module the
+    list once admitted whole, numpy; `getattr` of an admitted class), nothing is run (the
+    folder the payload would make is not made), the load says the checkpoint could not be
+    read and why, and the save is replayed from its journal to the same log."""
+    import gzip
+
+    from freesail.core import replay
+    from freesail.ui.server import prepare_game, server_parser
+
+    save = tmp_path / "mine.json"
+    world = prepare_game(
+        server_parser().parse_args(["--scenario", "data/scenarios/lesson-falmouth.yaml"]),
+        say=lambda _l: None,
+    )
+    world.run(60)
+    replay.save_to_file(world, save)
+    cp = replay.checkpoint_path(save)
+    with gzip.open(cp, "rb") as f:
+        header = f.readline()
+    made = tmp_path / "made-by-the-checkpoint"
+    payloads = [
+        _hand_made_checkpoint(b"freesail.settings", b"os.mkdir", (str(made),)),
+        _hand_made_checkpoint(b"freesail.core.replay", b"pickle.loads", ("x",)),
+        _hand_made_checkpoint(b"numpy", b"load", (str(save),)),
+        _hand_made_checkpoint(b"os", b"mkdir", (str(made),)),
+        _getattr_checkpoint(b"collections", b"deque", b"__reduce__"),
+        _getattr_checkpoint(b"freesail.core.world", b"World", b"mro"),
+    ]
+    for payload in payloads:
+        with gzip.open(cp, "wb") as f:
+            f.write(header + payload)
+        loaded = prepare_game(server_parser().parse_args(["--load", str(save)]), say=lambda _l: 0)
+        report = loaded.load_report
+        assert report.how == "replay", report
+        assert replay.COULD_NOT_BE_READ in report.checkpoint
+        assert "may not hold" in report.checkpoint
+        assert not made.exists()
+        assert loaded.log.digest() == world.log.digest()
+
+
+def _census_cases():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import checkpoint_names as C
+
+    cases = [
+        pytest.param("fixture", p, 0, (), id=p.name)
+        for p in sorted(C.FIXTURES.glob("*.checkpoint"))
+    ]
+    cases += [pytest.param("scenario", p, C.RUN_S, (), id=p.name) for p in C.scenario_files()]
+    cases += [
+        pytest.param("scenario", C.SCENARIOS / n, run_s, orders, id=what)
+        for what, n, run_s, orders in C.WORLDS
+    ]
+    cases += [pytest.param("wardroom", None, 0, (), id="the-wardroom")]
+    cases += [pytest.param("practice", None, 0, (), id="a-practice-at-the-great-guns")]
+    cases += [pytest.param("boat", None, 0, (), id="a-boat-away-under-oars-and-sail")]
+    cases += [pytest.param("kin", None, 0, (), id="the-list-holds-its-kin")]
+    return cases
+
+
+@pytest.mark.parametrize(("kind", "path", "run_s", "orders"), _census_cases())
+def test_truth_7_606_every_checkpoint_of_the_games_own_holds_only_names_the_list_admits(
+    kind, path, run_s, orders
+):
+    """Package 115, part B, item 1: the loader's list is exact and made from what the
+    game's own checkpoints hold. Each checkpoint of the census (`tools/checkpoint_names.py`:
+    every scenario begun as the harbour begins it and run ten minutes, the kept saves, a
+    fight with the guns cast loose and fired, a port, the far world, the wardroom with its
+    stations seated) is read with every name
+    it calls recorded, and every name is one the list admits; a class new to a checkpoint
+    fails here until it is added to the list on purpose, by the tool. `getattr` is admitted
+    only for the bound methods the older checkpoints hold, each by its class and name."""
+    import checkpoint_names as C
+
+    from freesail.core.checkpoint_names import ADMITTED
+
+    if kind == "boat":
+        names = C.census_of_boat()
+    elif kind == "practice":
+        names = C.census_of_practice()
+    elif kind == "kin":
+        names = C.kin(set(ADMITTED))  # every class of the game kin to one the list admits
+    elif kind == "wardroom":
+        names = C.census_of_wardroom()
+    elif kind == "fixture":
+        names = C.names_of_file(path)
+    else:
+        names = C.census_of_scenario(path, run_s, orders)
+    lacking = sorted(names - ADMITTED - {("builtins", "getattr")})
+    where = path.name if path is not None else kind
+    assert not lacking, f"{where} holds names the list lacks: {lacking}"
+
+
+def test_truth_7_607_every_kept_save_loads_from_its_checkpoint_as_before():
+    """Package 115, part B, item 2: every kept save under `tests/fixtures/saves/` is taken
+    up from its checkpoint, as before the list was made exact (not passed over for a replay
+    because a name was refused), and the bare checkpoint without a save is read whole."""
+    from freesail.core import replay
+
+    saves = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "saves"
+    for save in sorted(saves.glob("*.json")):
+        world, report = replay.load_report(save, replay_anyway=True)
+        assert report.how == "checkpoint", (save.name, report.why)
+    for cp in sorted(saves.glob("*.checkpoint")):
+        if not cp.with_suffix(".json").exists():
+            header, world = replay.read_checkpoint(cp)
+            assert header["end_tick"] == world.clock.tick
+
+
+def test_truth_7_608_an_act_in_a_save_names_a_record_of_the_game_or_nothing_is_made(tmp_path):
+    """Package 115, part B, item 3 (where else): a save's acts (`core/acts.py`) name the
+    game's records by module and name, and the loader walked the name through whatever the
+    module imports, as the checkpoint did, and made what it found. A save of the game's own
+    with the scripted watcher at his station, marked as another build's (so that it is
+    replayed by its stations' acts, as an older save is), an act added to it by hand on the
+    disk whose line carries a walk out of the module
+    (`freesail.settings:os.environ`), a class imported from elsewhere
+    (`freesail.core.acts:dataclasses.Field`), a function, or a method of a record, and taken
+    up by `--load` as a player takes it up, is refused in words and nothing of it is made;
+    the same save without the act is replayed by its acts as before."""
+    from freesail.core import replay
+    from freesail.ui.server import prepare_game, server_parser
+
+    world = prepare_game(
+        server_parser().parse_args(
+            ["--scenario", "data/scenarios/lesson-falmouth.yaml", "--watcher", "fake"]
+        ),
+        say=lambda _l: None,
+    )
+    world.run(60)
+    save = tmp_path / "mine.json"
+    replay.save_to_file(world, save, checkpoint=False)
+    kept = json.loads(save.read_text(encoding="utf-8"))
+
+    def with_act(named: str) -> Path:
+        data = json.loads(json.dumps(kept))
+        data["build"] = {"name": "an-older-build", "rules": "0000000000000000"}
+        data["builds"] = [data["build"]]
+        line = {
+            "severity": "routine",
+            "kind": "director.note",
+            "text": "A line of a hand-made act.",
+            "actor": "director",
+            "data": {"what": {"__class__": named, "fields": {"words": "a bell"}}},
+        }
+        data.setdefault("station_acts", []).append(
+            {"tick": 30, "after_inputs": 0, "station": "watcher", "line": line}
+        )
+        path = tmp_path / "made.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return path
+
+    for named in (
+        "freesail.settings:os.environ",
+        "freesail.core.acts:dataclasses.Field",
+        "freesail.core.acts:decode",
+        "freesail.agents.agent:StandBy.__init__",
+    ):
+        with pytest.raises(SystemExit, match="no record of the game"):
+            prepare_game(
+                server_parser().parse_args(["--load", str(with_act(named)), "--replay-anyway"]),
+                say=lambda _l: None,
+            )
+    # the same save without the hand-made act is replayed by its acts, the watcher seated
+    data = json.loads(json.dumps(kept))
+    data["build"] = {"name": "an-older-build", "rules": "0000000000000000"}
+    data["builds"] = [data["build"]]
+    plain = tmp_path / "plain.json"
+    plain.write_text(json.dumps(data), encoding="utf-8")
+    loaded = prepare_game(
+        server_parser().parse_args(["--load", str(plain), "--replay-anyway"]),
+        say=lambda _l: None,
+    )
+    assert "watcher" in loaded.agents and loaded.log.digest() == world.log.digest()
+
+
+def _outside_files(tmp_path):
+    """Files out of every folder of the game's, each holding a line that must never come
+    back: a brief, a book, a save, a scenario, a ship's file."""
+    out = tmp_path / "outside"
+    out.mkdir()
+    for leaf in ("secret.yaml", "secret.orders", "secret.json"):
+        (out / leaf).write_text("name: SENTINEL-OUTSIDE-115\n", encoding="utf-8")
+    return out
+
+
+def test_truth_7_610_every_name_a_browser_sends_is_a_name_and_finds_its_file_in_its_folder(
+    tmp_path,
+):
+    """Package 115, part A, the reader's finding 1: the director's starter briefs were found
+    by joining the player's words to their folder, so that `director: brief
+    /some/file.yaml` and `director: brief ../../some/file` read a file anywhere and said its
+    name. One rule now (`core.names`): a name is a name, and what it finds lies in its
+    folder. Every road by which a browser's words become a file is tried here, from the
+    game's own page (its mark and origin), with `..`, an absolute path and a separator of
+    either system, at files planted out of the folders: the order line's brief and book,
+    the harbour's start (brief, book, scenario, ship, save), the maker's ship, books and
+    brief, the harbour's scenario reader and chart, the library, the pictures, the marks,
+    the agents' stations. None gives back the planted line, none says it was taken; the
+    order line's and the harbour's refusals are in the game's words. A starter by its name,
+    a book by its name, and a save by its name are found as before."""
+    from own_page import LiveGame
+
+    out = _outside_files(tmp_path)
+    up = "../" * 12 + out.relative_to(out.anchor).as_posix()
+    tries = [
+        f"{out}/secret",
+        f"{out}/secret.yaml",
+        up + "/secret",
+        up + "/secret.yaml",
+        "..\\..\\..\\outside\\secret",
+        "C:\\outside\\secret.yaml",
+    ]
+    with LiveGame(
+        tmp_path, "--scenario", str(HARBOUR_ROOT / "data/scenarios/lesson-falmouth.yaml")
+    ) as game:
+        with game.page() as c:
+            answers = []
+            for t in tries:
+                brief = c.post("/api/order", json={"text": f"director: brief {t}"}).json()
+                assert "was not taken" in brief["text"], (t, brief["text"])
+                answers.append(brief["text"])
+                book = c.post("/api/order", json={"text": f"read the standing orders from {t}"})
+                assert book.json()["kind"] == "driver.refused", t
+                answers.append(book.text)
+                for choice in (
+                    {"scenario": "data/scenarios/lesson-falmouth.yaml", "director_brief": t},
+                    {"scenario": "data/scenarios/lesson-falmouth.yaml", "standing_orders": t},
+                    {"scenario": t},
+                    {"ship": t},
+                    {"load": t},
+                ):
+                    r = c.post("/api/harbour/start", json=choice)
+                    assert r.status_code in (403, 400), (choice, r.text)
+                    answers.append(r.text)
+                fields = c.get(
+                    "/api/harbour/scenario", params={"path": "data/scenarios/smack-falmouth.yaml"}
+                ).json()["fields"]
+                for key in ("ship", "standing_orders", "director"):
+                    f = json.loads(json.dumps(fields))
+                    if key == "ship":
+                        f["ship"]["file"] = t
+                    elif key == "standing_orders":
+                        f["standing_orders"] = [t]
+                    else:
+                        f["director"] = {"brief": t}
+                    r = c.post("/api/harbour/scenario/prove", json={"fields": f})
+                    assert r.status_code == 403, (key, t, r.text)
+                    answers.append(r.text)
+                for route, params in (
+                    ("/api/harbour/scenario", {"path": t}),
+                    ("/api/harbour/chart", {"region": t}),
+                    ("/api/library", {"topic": t}),
+                    ("/api/library", {"topic": "primer", "section": t}),
+                ):
+                    r = c.get(route, params=params)
+                    assert r.status_code in (200, 400, 403, 404), (route, t)
+                    answers.append(r.text)
+                for path in (f"/api/picture/{t}", f"/api/marks/{t}", f"/api/agents/{t}"):
+                    r = c.post(path) if "picture" in path else c.delete(path)
+                    answers.append(r.text)
+            assert not any("SENTINEL-OUTSIDE-115" in a for a in answers)
+            assert not any("brief is given" in a for a in answers)
+            # the names, as before
+            assert (
+                "brief is given"
+                in c.post("/api/order", json={"text": "director: brief quiet-passage"}).json()[
+                    "text"
+                ]
+            )
+            assert (
+                c.post("/api/order", json={"text": "read the standing orders from starter"}).json()[
+                    "kind"
+                ]
+                == "driver.standing_orders"
+            )
+            assert (
+                c.post("/api/order", json={"text": "save by-name"}).json()["kind"] == "driver.saved"
+            )
+            assert c.post("/api/harbour/start", json={"load": "by-name"}).status_code == 200
+
+
+def test_truth_7_611_the_maker_opens_the_file_it_checked_from_whatever_folder_it_was_started(
+    tmp_path,
+):
+    """Package 115, part A, the reader's finding 2: the scenario maker checked a book's path
+    from the game's folder and opened it from the server's working folder. The server run
+    from a scratch folder that holds its own `data/standing_orders/starter.orders`, its one
+    line an order no ship takes. First the maker is shown to read the books it is named: a
+    book of the player's own holding such a line is refused in the maker's words, the line
+    named. Then it proves a scenario whose book is the game's
+    `data/standing_orders/starter.orders`: the proof passes whole (her ship's file and the
+    book both found where they were checked; the game's book, fitted to her rig, holds no
+    order she refuses: part D's) and the planted line is nowhere in it, so the book read was
+    the game's. Before, the ship's file and the book were opened from the scratch folder:
+    the proof failed (no such ship file there), or read the planted book. The scenario's
+    text comes back in the player's own words."""
+    from own_page import LiveGame
+
+    planted = tmp_path / "data" / "standing_orders"
+    planted.mkdir(parents=True)
+    (planted / "starter.orders").write_text("SENTINEL-CWD-115 is no order\n", encoding="utf-8")
+    with LiveGame(tmp_path, module="freesail.ui.server") as game:
+        own = game.settings.parent / "scenarios"
+        own.mkdir(parents=True, exist_ok=True)
+        (own / "mine.orders").write_text("SENTINEL-READ-115 is no order\n", encoding="utf-8")
+        with game.page() as c:
+            fields = c.get(
+                "/api/harbour/scenario", params={"path": "data/scenarios/smack-falmouth.yaml"}
+            ).json()["fields"]
+            fields["standing_orders"] = [str(own / "mine.orders")]
+            read = c.post("/api/harbour/scenario/prove", json={"fields": fields})
+            fields["standing_orders"] = ["data/standing_orders/starter.orders"]
+            r = c.post("/api/harbour/scenario/prove", json={"fields": fields})
+    assert read.status_code == 400 and "SENTINEL-READ-115" in read.text, read.text
+    assert r.status_code == 200, r.text
+    assert "SENTINEL-CWD-115" not in r.text
+    text = r.json()["text"]
+    assert "file: data/ships/smack.yaml" in text
+    assert "standing_orders: [data/standing_orders/starter.orders]" in text
+
+
+def _raw_request(port: int, method: str, path: str, headers: list[str], body: bytes = b"") -> int:
+    """A request written by hand on a socket, as no well-behaved client writes one (a
+    header twice, a Host of another name on a socket's opening): its status."""
+    import socket
+
+    head = [f"{method} {path} HTTP/1.1", *headers]
+    if body:
+        head += ["Content-Type: application/json", f"Content-Length: {len(body)}"]
+    if not any(h.lower().startswith("connection:") for h in headers):
+        head.append("Connection: close")
+    head += ["", ""]
+    with socket.create_connection(("127.0.0.1", port), timeout=60) as s:
+        s.sendall("\r\n".join(head).encode("latin-1") + body)
+        first = s.recv(64).decode("latin-1")
+    return int(first.split()[1])
+
+
+def _raw_post(port: int, path: str, headers: list[str], body: bytes) -> int:
+    return _raw_request(port, "POST", path, headers, body)
+
+
+def test_truth_7_612_the_guards_small_doors_shut(tmp_path):
+    """Package 115, part A, the reader's finding 3 and 4: the director's log revealed by
+    another page of the same machine with the cookie alone (an image's request, no origin)
+    is refused, and with the mark in the request is given; a request that carries its Host
+    or its Origin twice is refused; a mark of characters outside ASCII is refused, not an
+    error; and the machine itself seen as `::ffff:127.0.0.1` is the machine."""
+    import httpx
+    from own_page import LiveGame
+
+    from freesail.ui.guard import Guard, _loopback
+
+    assert _loopback("::ffff:127.0.0.1") and _loopback("127.0.0.1") and not _loopback("192.0.2.7")
+    with LiveGame(tmp_path) as game:
+        cookie = {f"freesail-page-{game.port}": game.mark}
+        r = httpx.get(game.url + "/api/director/log", cookies=cookie, timeout=60)
+        assert r.status_code == 403 and "entries" not in r.text
+        bare = httpx.get(game.url + "/api/director/log", timeout=60)  # no mark, no cookie
+        assert bare.status_code == 403 and "entries" not in bare.text
+        with game.page() as c:
+            assert c.get("/api/director/log").status_code == 200
+        body = b'{"text": "hold"}'
+        for doubled in (
+            [f"Host: {game.own}", f"Host: evil.example:{game.port}"],
+            [f"Host: {game.own}", f"Origin: http://{game.own}", "Origin: http://evil.example"],
+        ):
+            status = _raw_post(
+                game.port, "/api/order", doubled + [f"X-FreeSail-Page: {game.mark}"], body
+            )
+            assert status == 403, doubled
+        odd = httpx.post(
+            game.url + "/api/order",
+            params={"page": "\u00e9\u00e9"},
+            json={"text": "hold"},
+            timeout=60,
+        )
+        assert odd.status_code == 403
+    assert not Guard(token="x").mark_ok("\u00e9")
+
+
+def _link(link: Path, target: Path) -> bool:
+    """A symbolic link made as a stranger's save folder could hold one; False where this
+    system will not let this user make one (Windows without the right), and then no link
+    can lead out of a folder here either."""
+    import os
+
+    try:
+        os.symlink(target, link)
+    except (OSError, NotImplementedError):
+        return False
+    return True
+
+
+def test_truth_7_613_a_save_and_a_load_open_the_file_they_checked_and_no_link_leads_out(tmp_path):
+    """Package 115, part A, the second reader's findings 1, 6 and 7: the save checked its
+    path before it added `.json`, and the checkpoint beside it was never checked, so links
+    in the saves place led a save out of it, and the harbour's load took any file of the
+    game's folder. Through the order line and the harbour, from the game's own page: a save
+    named for a link to a file outside, for a dangling link, and a save whose checkpoint's
+    name is a link out are each refused and write nothing outside; a load named for a link
+    out is refused; the load of a file of the game's folder that is no save (`pyproject.toml`,
+    the server's own code) is refused before it is opened; a NUL in a name and a name too
+    long for the system are refused in words, at the order line and the harbour, never an
+    error of the server. Where the system lets no link be made, the links are not tried
+    (none can lead out here) and the rest is."""
+    from own_page import LiveGame
+
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    victim = outside / "victim.json"
+    victim.write_text("SENTINEL-VICTIM-115", encoding="utf-8")
+    lesson = str(HARBOUR_ROOT / "data/scenarios/lesson-falmouth.yaml")
+    with LiveGame(tmp_path, "--scenario", lesson) as game:
+        links = (
+            _link(game.saves / "linkvictim.json", victim)
+            and _link(game.saves / "dangling.json", outside / "made.json")
+            and _link(game.saves / "plain.checkpoint", outside / "plain.checkpoint")
+        )
+        with game.page() as c:
+
+            def said(text: str) -> dict:
+                r = c.post("/api/order", json={"text": text})
+                assert r.status_code == 200, r.text
+                return r.json()
+
+            if links:
+                for name in ("linkvictim", "dangling", "plain"):
+                    assert said(f"save {name}")["kind"] == "driver.refused", name
+                assert victim.read_text(encoding="utf-8") == "SENTINEL-VICTIM-115"
+                assert not (outside / "made.json").exists()
+                assert not (outside / "plain.checkpoint").exists()
+                r = c.post("/api/harbour/start", json={"load": "linkvictim"})
+                assert r.status_code == 403 and "SENTINEL" not in r.text
+            for given in (
+                "pyproject.toml",
+                "./pyproject.toml",  # a path to a file lying in the game's folder: no save
+                "freesail/ui/guard.py",
+                "data/ships/cutter.yaml",
+            ):
+                r = c.post("/api/harbour/start", json={"load": given})
+                assert r.status_code == 403, (given, r.text)
+                assert "a .json file" in r.json()["detail"]
+            for word in ("a\x00b", "x" * 5000):
+                assert said(f"save {word}")["kind"] == "driver.refused"
+                assert said(f"read the standing orders from {word}")["kind"] == "driver.refused"
+                for choice in ({"load": word}, {"scenario": word}, {"ship": word}):
+                    r = c.post("/api/harbour/start", json=choice)
+                    assert r.status_code in (400, 403), (choice, r.status_code)
+            assert said("save kept")["kind"] == "driver.saved"  # a plain name, as before
+
+
+def test_truth_7_614_a_door_from_another_device_comes_with_the_mark_and_on_the_machine_as_before(
+    tmp_path,
+):
+    """Package 115, part A, the second reader's finding 2: off the machine, the doors were
+    open to anyone who could reach the port (`--host 0.0.0.0`, a program on another address
+    seating the captain with no mark). From another device's address a door's seating is
+    refused without the mark, nothing asked of the game, and taken with it; on the machine
+    itself a door comes in with no mark as before. Through the whole app with another
+    device's address as its client (the container has no second device)."""
+    from fastapi.testclient import TestClient
+    from own_page import ON_THE_MACHINE
+
+    from freesail.ui.server import Driver, create_app
+
+    world = World(seed=1805, scenario=Scenario())
+    app = create_app(
+        Driver(world),
+        hosts=("0.0.0.0",),
+        saves_dir=tmp_path / "saves",
+        consent_records=tmp_path / "consent",
+    )
+    mark = app.state.guard.token
+    seat = {"model_name": "lan-program", "door": "api"}
+    with TestClient(app, base_url="http://192.0.2.1:8000", client=("192.0.2.7", 50000)) as other:
+        r = other.post("/api/agents/captain", json=seat)
+        assert r.status_code == 403 and "no station was touched" in r.text
+        assert other.get("/api/agents").status_code == 403
+        assert not any("lan-program" in e.text for e in world.log)
+        marked = other.post("/api/agents/captain", json=seat, headers={"x-freesail-page": mark})
+        assert marked.status_code != 403
+    with TestClient(app, base_url="http://localhost:8000", client=ON_THE_MACHINE) as here:
+        assert here.get("/api/agents").status_code == 200
+
+
+# ---------------------------------------------------------------------------
+# Package 96b: the harbour, built (docs/design/Design-Harbour.md §4; truths 7-402 to 7-419)
+# ---------------------------------------------------------------------------
+
+
+def test_truth_7_402_the_harbours_list_is_by_shelf_and_the_tests_scenarios_are_off_it(tmp_path):
+    """Package 96b, step 1 (docs/design/Design-Harbour.md §3.2; the cold review of
+    milestone 7, 1.5 and 5.3 item 14: forty-seven scenarios in alphabetical order, "The
+    gate's day" beside "The first action", the ship's boats among the ships). The harbour's
+    catalogue gives every scenario of the game a shelf the shelves' file names, none left
+    unsorted; the game to begin with first and the lessons after it, in the primer's
+    order; the gates' days and the acceptance walks on the one shelf marked to be shown
+    only when asked for; every other shelf shown; and no ship's boat among the ships a
+    bare game starts in. The shelves are read from a file of the page's own
+    (`client/harbour-shelves.yaml`), outside `data/` altogether, so that no scenario file
+    was changed to sort them and a re-sorting moves neither the range's audit nor the
+    rules' stamp of a save."""
+    pytest.importorskip("fastapi")
+    from freesail.ui.harbour import GAME_SCENARIOS, SHELVES_FILE, Harbour
+    from freesail.ui.server import Driver
+
+    harbour = Harbour(
+        Driver(World(seed=1805, scenario=Scenario())),
+        settings_path=_harbour_settings(tmp_path),
+        saves_dir=tmp_path / "saves",
+    )
+    cat = harbour.catalogue()
+    assert GAME_SCENARIOS not in SHELVES_FILE.parents
+    assert HARBOUR_ROOT / "data" not in SHELVES_FILE.parents
+    shelves = {s["id"]: s for s in cat["shelves"]}
+    assert "unsorted" not in shelves and "yours" not in shelves
+    assert [s["id"] for s in cat["shelves"] if s["hidden"]] == ["tests"]
+    game = {Path(s["path"]).stem: s for s in cat["scenarios"]}
+    assert set(game) == {p.stem for p in GAME_SCENARIOS.glob("*.yaml")}
+    assert all(s["shelf"] in shelves and s["says"] for s in game.values())
+    assert [Path(s["path"]).stem for s in cat["scenarios"][:5]] == [
+        "first-passage",
+        "lesson-landfall",
+        "lesson-reckoning",
+        "lesson-falmouth",
+        "lesson-lee-shore",
+    ]
+    kept = {n for n, s in game.items() if s["shelf"] == "tests"}
+    assert {n for n in game if n.startswith("gate-")} <= kept
+    assert kept == {n for n in game if n.startswith("gate-")} | {"squadron", "tender"}
+    assert cat["ships"] and not [s for s in cat["ships"] if Path(s).stem.startswith("boat-")]
+
+
+def test_truth_7_403_the_harbour_opens_on_a_first_game_which_is_the_primers_chapter_7(tmp_path):
+    """Package 96b, step 2 (docs/design/Design-Harbour.md §3.1, §3.3; the cold review of
+    milestone 7, "a stranger cannot begin": the opening page a form with no first game, and
+    the primer's own first passage a bare ship with flags the page did not have). The
+    harbour's catalogue names one game to begin with, the scenario "A first passage", with
+    the lines said beside its button, and the four lessons after it; the page's own start
+    takes it up with nothing else chosen, the clock held at tick 0, the player the captain
+    at the prompt, the frigate lying as the chapter has her (head WNW, a north wind of
+    fifteen knots, nothing set), on a World of the chapter's seed."""
+    pytest.importorskip("fastapi")
+    from freesail.ui.harbour import Harbour
+    from freesail.ui.server import Driver
+
+    driver = Driver(World(seed=1805, scenario=Scenario()))
+    harbour = Harbour(driver, settings_path=_harbour_settings(tmp_path), saves_dir=tmp_path / "s")
+    cat = harbour.catalogue()
+    first = cat["first_game"]
+    assert first["name"] == "A first passage" and first["says"]
+    assert Path(first["path"]).stem == Path(cat["scenarios"][0]["path"]).stem == "first-passage"
+    lessons = [s for s in cat["scenarios"] if s["shelf"] == "lessons"]
+    assert len(lessons) == 4 and [s["seat"] for s in lessons] == ["", "officer", "", ""]
+    started = harbour.start({"scenario": first["path"]})
+    try:
+        world = driver.world
+        assert world.seed == 7 and world.clock.tick == 0 and not driver.running
+        assert world.player_seat is None
+        assert started["game"]["title"] == "A first passage"
+        opening = next(e.text for e in world.log if e.kind == "world.start")
+        assert opening == (
+            "A first passage. Wind N, 15 knots, a moderate breeze. Heading WNW (293°)."
+        )
+        assert not [n for n, s in world.ship.sails.items() if getattr(s, "set_fraction", 0) > 0]
+    finally:
+        harbour.close()
+
+
+def test_truth_7_404_the_harbours_start_takes_the_ship_aboard_a_bare_ships_wind_and_a_save_by_name(
+    tmp_path,
+):
+    """Package 96b, step 3 (docs/design/Design-Harbour.md §1.1 rows 3, 7, 15 and 16, §2.2):
+    what only the command line could say is said from the page. The page's start puts the
+    player aboard another ship of the scenario from the first minute (the server's `--ship`:
+    his own left as she lies, the drivers following the other) and refuses in words a ship
+    that is not there; a bare ship takes her wind and her heading (`--wind`, `--heading`:
+    the primer's chapter 7 as its own command has it); the page's state lists the saves of
+    the saves place by name, and one is taken up by its name; and a scenario says its own
+    lines and the ships to be aboard before it is started."""
+    pytest.importorskip("fastapi")
+    from freesail.ui.harbour import Harbour, HarbourError
+    from freesail.ui.server import Driver
+
+    driver = Driver(World(seed=1805, scenario=Scenario()))
+    saves = tmp_path / "saves"
+    harbour = Harbour(driver, settings_path=_harbour_settings(tmp_path), saves_dir=saves)
+    try:
+        said = harbour.read_scenario("data/scenarios/tender.yaml")
+        assert said["aboard"] == ["Raven"] and said["lines"][0].startswith("Scenario: The tender")
+        started = harbour.start({"scenario": "data/scenarios/tender.yaml", "aboard": "Raven"})
+        assert "Following the Raven." in started["lines"]
+        assert driver.world.followed_words == "Raven"
+        with pytest.raises(HarbourError, match="Nobody"):
+            harbour.start({"scenario": "data/scenarios/tender.yaml", "aboard": "Nobody"})
+        harbour.start(
+            {"ship": "data/ships/frigate-36.yaml", "seed": 7, "wind": "0,15", "heading": 293}
+        )
+        opening = next(e.text for e in driver.world.log if e.kind == "world.start")
+        assert opening == "Open water. Wind N, 15 knots, a moderate breeze. Heading WNW (293°)."
+        with pytest.raises(HarbourError, match="wind"):
+            harbour.start({"ship": "data/ships/frigate-36.yaml", "wind": "a gale"})
+        assert harbour.saves()["saves"] == []
+        driver.places = harbour.places  # as the app joins them: the saves place is the test's
+        assert driver.save("kept-404").kind == "driver.saved"
+        assert [s["name"] for s in harbour.saves()["saves"]] == ["kept-404"]
+        assert harbour.saves()["place"] == str(saves.resolve())
+        taken = harbour.start({"load": "kept-404"})
+        assert taken["game"]["chosen"]["load"] == "kept-404"
+    finally:
+        harbour.close()
+
+
+def test_truth_7_405_the_sheet_keeps_what_it_does_not_show_and_the_page_has_its_parts(tmp_path):
+    """Package 96b, step 4 (docs/design/Design-Harbour.md §2.3): the scenario maker's form
+    folded into parts, each a line when closed. The fold is the page's own and touches
+    nothing the maker writes: a scenario with keys the form has no field for (the blockade:
+    its squadron, its weather's system, another ship's intent and squadron) read by the
+    page's server and written again with nothing changed is the same file byte for byte;
+    and the page carries the nine parts in their order, each with its line, every field the
+    maker had still in it."""
+    pytest.importorskip("fastapi")
+    from freesail.ui.harbour import CLIENT_DIR, GAME_SCENARIOS, Harbour
+    from freesail.ui.server import Driver
+
+    harbour = Harbour(
+        Driver(World(seed=1805, scenario=Scenario())),
+        settings_path=_harbour_settings(tmp_path),
+        saves_dir=tmp_path / "saves",
+    )
+    read = harbour.read_scenario("data/scenarios/blockade.yaml")
+    assert read["fields"]["squadrons"] and read["fields"]["weather"]["systems"]
+    saved = harbour.save_scenario(read["fields"], "blockade", source=read["path"])
+    assert Path(saved["path"]).read_bytes() == (GAME_SCENARIOS / "blockade.yaml").read_bytes()
+    page = (CLIENT_DIR / "harbour.html").read_text(encoding="utf-8")
+    parts = re.findall(r'<fieldset data-part="([a-z]+)" class="folded">', page)
+    assert parts == [
+        "day",
+        "ship",
+        "start",
+        "papers",
+        "weather",
+        "ships",
+        "sea",
+        "orders",
+        "stations",
+    ]
+    assert [f'data-line="{p}"' in page for p in parts] == [True] * 9
+    for field in (
+        "name", "seed", "start", "nation", "ship.file", "ship.heading_deg", "ship.glass",
+        "ship.instrument", "cargo.purse_pounds", "intent", "region", "position", "weather",
+        "business", "crewed.cap", "crewed.range_nm", "ports", "ships", "world_orders",
+        "standing_orders", "orders", "director",
+    ):  # fmt: skip
+        assert f'data-field="{field}"' in page, field
+
+
+def test_truth_7_406_the_ships_card_is_filled_from_the_games_own_kinds_fits_and_roles(tmp_path):
+    """Package 96b, step 5 (docs/design/Design-Harbour.md §2.4): every ship is set up on
+    one card, whose blanks are the game's own words. The harbour's catalogue gives each
+    kind another ship may be her ship file, the fit she carries as that kind and the roles
+    her file gives her, and each ship file its fits and the one carried when none is said,
+    as `world.ships.description` and the file's `armament` have them; a scenario written
+    from them (the player's cutter named and under long guns, a revenue cutter, a French
+    privateer lugger under British colours, a role of her kind's) is proved by the maker as
+    the game loads it; and the proof says, without refusing, a fit a ship's kind has not
+    and a heading the game reads nowhere."""
+    pytest.importorskip("fastapi")
+    from freesail.ui.harbour import Harbour
+    from freesail.ui.server import Driver
+    from freesail.world.ships import DESCRIPTIONS, description
+
+    harbour = Harbour(
+        Driver(World(seed=1805, scenario=Scenario())),
+        settings_path=_harbour_settings(tmp_path),
+        saves_dir=tmp_path / "saves",
+    )
+    cat = harbour.catalogue()
+    assert [k["id"] for k in cat["kinds"]] == list(DESCRIPTIONS)
+    for k in cat["kinds"]:
+        d = description(k["id"])
+        assert (k["file"], k["fit"], k["roles"]) == (
+            d["file"],
+            str(d.get("fit") or ""),
+            list(d.get("roles") or []),
+        )
+        assert k["file"] in cat["fits"]
+        assert not k["fit"] or k["fit"] == "unarmed" or k["fit"] in cat["fits"][k["file"]]["fits"]
+    fields = {
+        "name": "Two cutters",
+        "seed": 7,
+        "start": "1805-06-12T05:00",
+        "position": {"lat_deg": 50.1631, "lon_deg": -5.0345},
+        "region": "channel-west",
+        "nation": "britain",
+        "ship": {"file": "data/ships/cutter.yaml", "name": "Swift", "fit": "long guns"},
+        "papers": {"service": "kings"},
+        "weather": {"climatology": True},
+        "ships": [
+            {
+                "id": "vigilant",
+                "description": "revenue cutter",
+                "name": "Vigilant",
+                "nation": "britain",
+                "position": "50 4.1 N 4 58.9 W",
+                "goal": "bound for Plymouth",
+                "role": "revenue",
+            },
+            {
+                "id": "furet",
+                "description": "privateer lugger",
+                "name": "Furet",
+                "nation": "france",
+                "position": "50 4.1 N 5 5.3 W",
+                "goal": "bound for Plymouth",
+                "colours": "britain",
+            },
+        ],
+    }
+    proved = harbour.prove(fields)
+    assert not [ln for ln in proved["lines"] if "To know" in ln]
+    assert any("revenue cutter Vigilant" in ln for ln in proved["lines"])
+    fields["ships"][0]["role"] = "privateer"  # no role of a revenue cutter's: the game's refusal
+    with pytest.raises(Exception, match="no role a revenue cutter takes"):
+        harbour.prove(fields)
+    fields["ships"][0]["role"] = "revenue"
+    fields["ships"][1]["fit"] = "long tom"  # the schooner's, not the lugger's
+    fields["ships"][1]["heading_deg"] = 270
+    said = [ln for ln in harbour.prove(fields)["lines"] if "To know" in ln]
+    assert len(said) == 2 and "long tom" in said[0] and "read by nothing" in said[1]
+
+
+def test_truth_7_407_a_squadron_is_made_from_the_sheet_by_the_games_own_kinds_and_formations(
+    tmp_path,
+):
+    """Package 96b, step 6 (docs/design/Design-Harbour.md §1.3 rows 108 and 109, §2.3: "a
+    scenario whose squadrons could not be set but by the file"). The harbour's catalogue
+    gives the squadron's card the game's own kinds and formations, the books a set sails
+    by and the words for the player's ship; a scenario with a convoy written as the card
+    writes it (its name, kind, formation, the player its commander, its members by id, in
+    the squadron's own entry and not on each ship) is proved by the maker and makes the
+    set in the game: a convoy in the order of sailing under the player's ship, the three
+    merchant brigs its members; and a formation that is none of the game's is refused in
+    the loader's words."""
+    pytest.importorskip("fastapi")
+    from freesail.ui.harbour import Harbour, HarbourError
+    from freesail.ui.server import Driver
+    from freesail.world.squadrons import FORMATIONS, KINDS, PLAYER_ID
+
+    driver = Driver(World(seed=1805, scenario=Scenario()))
+    harbour = Harbour(driver, settings_path=_harbour_settings(tmp_path), saves_dir=tmp_path / "s")
+    words = harbour.catalogue()["squadrons"]
+    assert words["kinds"] == list(KINDS) and words["formations"] == list(FORMATIONS)
+    assert words["player"] == PLAYER_ID and "convoy" in words["books"]
+    fields = {
+        "name": "A convoy of three",
+        "seed": 7,
+        "start": "1805-06-12T10:00",
+        "position": {"lat_deg": 49.85, "lon_deg": -5.2},
+        "region": "channel-west",
+        "nation": "britain",
+        "ship": {"file": "data/ships/brig.yaml", "heading_deg": 60},
+        "weather": {"climatology": True},
+        "ships": [
+            {
+                "id": name.lower(),
+                "description": "merchant brig",
+                "name": name,
+                "nation": "britain",
+                "position": f"49 5{n} N 5 1{n} W",
+                "goal": "in company with the ship within 3 cables",
+            }
+            for n, name in enumerate(("Nancy", "Hope", "Providence"))
+        ],
+        "squadrons": [
+            {
+                "name": "the Falmouth trade",
+                "kind": words["kinds"][1],
+                "formation": "order of sailing",
+                "commander": words["player"],
+                "members": ["nancy", "hope", "providence"],
+            }
+        ],
+    }
+    harbour.prove(fields)
+    saved = harbour.save_scenario(fields, "a-convoy")
+    try:
+        harbour.start({"scenario": saved["path"]})
+        sets = list(driver.world.squadrons.sets)
+        assert len(sets) == 1
+        assert (sets[0].kind, sets[0].formation) == ("convoy", "order of sailing")
+        assert sets[0].commander == PLAYER_ID
+        assert set(sets[0].members) == {PLAYER_ID, "nancy", "hope", "providence"}
+        fields["squadrons"][0]["formation"] = "a wedge"
+        with pytest.raises(HarbourError, match="no formation"):
+            harbour.prove(fields)
+    finally:
+        harbour.close()
+
+
+def test_truth_7_408_the_papers_the_purse_and_the_people_are_set_from_the_sheet(tmp_path):
+    """Package 96b, step 7 (docs/design/Design-Harbour.md §1.3 rows 54 to 61 and 72 to 76;
+    the owner's points of 2026-10-18: he could not add a chronometer, and hoped to name the
+    people aboard). A scenario with the fields as the sheet's part writes them (a
+    chronometer with its maker and rate, the epitome, the private signals withheld, a
+    price list, goods in the hold, the master named and his skill said, a supercargo
+    beside the muster, a thing in the captain's keeping) is proved by the maker and is so
+    in the game: the chronometer aboard, the master of that name and skill, Mr Pentreath
+    among her people. The catalogue gives the page each ship's wardroom posts, so that the
+    sheet can say which roles are officers of her muster and which make a person more."""
+    pytest.importorskip("fastapi")
+    from freesail.ui.harbour import Harbour
+    from freesail.ui.server import Driver
+
+    driver = Driver(World(seed=1805, scenario=Scenario()))
+    harbour = Harbour(driver, settings_path=_harbour_settings(tmp_path), saves_dir=tmp_path / "s")
+    cat = harbour.catalogue()
+    assert "master" in cat["posts"]["data/ships/topsail-schooner.yaml"]
+    assert "supercargo" not in cat["posts"]["data/ships/topsail-schooner.yaml"]
+    fields = harbour.read_scenario("data/scenarios/merchant-passage.yaml")["fields"]
+    fields["papers"] = {
+        **fields["papers"],
+        "chronometer": {"maker": "Earnshaw", "rate_s_per_day": 1.8, "drift": 0},
+        "private_signals": False,
+        "price_lists": ["falmouth", "brest"],
+    }
+    fields["people"] = [
+        {"role": "master", "skill": 0.5, "name": "Mr Tregenza"},
+        {"role": "supercargo", "name": "Mr Pentreath"},
+    ]
+    fields["cargo"] = {**(fields.get("cargo") or {}), "goods": {"tin": 12}}
+    fields["things"] = ["a sealed packet, in the captain's keeping"]
+    proved = harbour.prove(fields, "data/scenarios/merchant-passage.yaml")
+    assert any("She carries a chronometer by Earnshaw" in ln for ln in proved["lines"])
+    saved = harbour.save_scenario(fields, "with-a-chronometer")
+    try:
+        harbour.start({"scenario": saved["path"]})
+        world = driver.world
+        assert world.scenario.chronometer["rate_s_per_day"] == 1.8
+        assert world.scenario.papers["private_signals"] is False
+        master = world.people.by_role("master")[0]
+        assert (master.name, master.skill) == ("Mr Tregenza", 0.5)
+        assert "Mr Pentreath" in {p.name for p in world.people.everyone}
+        assert world.scenario.cargo["goods"] == {"tin": 12.0}
+    finally:
+        harbour.close()
+
+
+def test_truth_7_409_the_day_the_weather_and_the_ports_are_set_whole_and_the_unread_is_said(
+    tmp_path,
+):
+    """Package 96b, step 8 (docs/design/Design-Harbour.md §1.3 rows 40, 79 to 85 and 91,
+    §1.4 traps 1 to 3 and 6, §2.5). From the sheet: the world keeping to the course of
+    history, one fixed wind with its air, a current, a weather system and a port's state
+    (the two as the file's own words, read by the page's server into the fields), proved
+    as the game loads them and so in the game: the world follows history, the port is
+    closed to Britain, the system is the weather's. And the proof says, without refusing,
+    what the game reads nowhere: a key misspelt, the chart's year and the almanac, the
+    nations' block, a station given to "model"; and of a scenario of another year, that
+    its ports are that day's and its wars June 1805's."""
+    pytest.importorskip("fastapi")
+    from freesail.ui.harbour import Harbour, HarbourError
+    from freesail.ui.server import Driver
+
+    driver = Driver(World(seed=1805, scenario=Scenario()))
+    harbour = Harbour(driver, settings_path=_harbour_settings(tmp_path), saves_dir=tmp_path / "s")
+    fields = {
+        "name": "The day whole",
+        "seed": 7,
+        "start": "1808-04-20T05:00",
+        "position": {"lat_deg": 50.1631, "lon_deg": -5.0345},
+        "region": "channel-west",
+        "nation": "britain",
+        "follows_history": True,
+        "ship": {"file": "data/ships/cutter.yaml", "heading_deg": 190},
+        "wind": {"from_deg": 270, "knots": 18, "air_mass": "unstable"},
+        "current": {"knots": 1.5, "toward_deg": 90},
+        "papers": {"chart": {"year": 1804}, "almanac": 1808},
+        "weather_bund": "seasonal",
+        "stations": {"captain": "model"},
+    }
+    blocks = {
+        "systems": "- name: the high\n  kind: high\n  radius_km: 800\n  track:\n"
+        "    - {at: 1808-04-20T05:00, x_km: 200, y_km: -300, hpa: 1026}\n"
+        "    - {at: 1808-04-21T05:00, x_km: 300, y_km: -300, hpa: 1024}\n",
+        "ports": "falmouth: {}\nbrest:\n  closed_to: [britain]\n",
+    }
+    whole = harbour.with_blocks(fields, blocks)
+    assert whole["weather"]["systems"][0]["track"][0]["at"] == "1808-04-20T05:00"
+    assert whole["ports"]["brest"] == {"closed_to": ["britain"]} and "ports" not in fields
+    lines = harbour.prove(whole)["lines"]
+    said = [ln.strip() for ln in lines if "To know" in ln]
+    assert len(said) == 4, said
+    assert "'weather_bund' is no key the game reads" in said[0]
+    assert "the chart's year and the almanac" in said[1]
+    assert "'model' and 'rules' (captain) seat nobody" in said[2]
+    assert "she begins in 1808" in said[3] and "June 1805" in said[3]
+    saved = harbour.save_scenario(whole, "the-day-whole")
+    try:
+        harbour.start({"scenario": saved["path"]})
+        world = driver.world
+        assert world.scenario.follows_history is True
+        assert world.scenario.current == {"knots": 1.5, "toward_deg": 90.0}
+        assert [s["name"] for s in world.scenario.systems] == ["the high"]
+        assert set(world.scenario.ports) == {"falmouth", "brest"}
+        assert world.scenario.ports["brest"]["closed_to"] == ["britain"]
+        with pytest.raises(HarbourError, match="could not be read"):
+            harbour.with_blocks(fields, {"systems": "- name: ["})
+        assert harbour.blocks_of(whole)["ports"].startswith("falmouth: {}")
+    finally:
+        harbour.close()
+
+
+def test_truth_7_410_one_settings_file_seats_several_models_and_the_page_reads_the_plan(tmp_path):
+    """Package 96b, step 9 (docs/design/Design-Harbour.md §1.2 rows 28 and 34, §1.4 trap 1,
+    §2.6; the owner's points of 2026-10-18: the stations and the seats three notions with
+    one word, and several models wanting several settings files). The one settings file
+    names every model the API door can call (its own and those beside it), and the page's
+    state names none of them (truth 7b-110 stands); a door's command line for a station
+    takes any one of them by name,
+    with that model's dialect and no seat's fold, and refuses in words a name the settings
+    do not have, and any model named for the local runner; the door's own model is used
+    when none is chosen, as before, and a director's seat's door is as it was. The
+    scenario's `stations:`, which the game reads for the player's seat alone, is the page's
+    plan for the game started, and the other ships with a captain of their own are named
+    for the table. No model is named here: the names are made up."""
+    pytest.importorskip("fastapi")
+    from freesail.ui.harbour import Harbour, HarbourError
+    from freesail.ui.server import Driver
+
+    first, second, third = "placeholder-410-a", "placeholder-410-b", "placeholder-410-c"
+    settings = _harbour_settings(
+        tmp_path,
+        api={
+            "model": first,
+            "models": [second, {"name": third, "dialect": "openrouter"}],
+            "seat_budget_tokens": "80000",
+        },
+    )
+    driver = Driver(World(seed=1805, scenario=Scenario()))
+    harbour = Harbour(driver, settings_path=settings, saves_dir=tmp_path / "s")
+    try:
+        from freesail import settings as S
+
+        assert S.callable_models(harbour.settings()) == {
+            first: "anthropic",
+            second: "anthropic",
+            third: "openrouter",
+        }
+        # the page takes these from the settings' route; its state names none (7b-110)
+        said = json.dumps(harbour.state())
+        assert not [name for name in (first, second, third) if name in said]
+
+        def said(argv: list[str], flag: str) -> str:
+            return argv[argv.index(flag) + 1]
+
+        own = harbour.door_argv("api", "officer")
+        assert said(own, "--model") == first and "--budget-tokens" not in own
+        chosen = harbour.door_argv("api", "officer", model=third)
+        assert (said(chosen, "--model"), said(chosen, "--dialect")) == (third, "openrouter")
+        assert said(chosen, "--station") == "officer" and "--budget-tokens" not in chosen
+        aboard = harbour.door_argv("api", "captain", "Raven", model=second)
+        assert (said(aboard, "--model"), said(aboard, "--ship")) == (second, "Raven")
+        seat = harbour.door_argv("api", "captain", "Raven", seat_model=second)
+        assert said(seat, "--budget-tokens") == "80000"  # a director's seat's, as it was
+        with pytest.raises(HarbourError, match="call no model by that name"):
+            harbour.door_argv("api", "officer", model="a-model-nobody-named")
+        with pytest.raises(HarbourError, match="local runner serves the one model"):
+            harbour.door_argv("local", "officer", model=second)
+        with pytest.raises(HarbourError, match="Start a game first"):
+            harbour.start_door("api", "officer", model=second)
+        # the plan and the captains
+        own_place = settings.parent / "scenarios"
+        own_place.mkdir(parents=True, exist_ok=True)
+        planned = own_place / "planned.yaml"
+        planned.write_text(
+            (HARBOUR_ROOT / "data" / "scenarios" / "tender.yaml").read_text(encoding="utf-8")
+            + "\nstations:\n  officer: model\n  lookout: player\n",
+            encoding="utf-8",
+        )
+        harbour.start({"scenario": str(planned)})
+        game = harbour.state()["game"]
+        assert game["chosen"]["plan"] == {"officer": "model", "lookout": "player"}
+        assert game["captains"] == ["Raven"]
+        assert "lookout" in game["seat"]  # the game's own reading: the player's seat
+        assert driver.world.agents == {} or all(
+            a.agent.released or "lookout" in k for k, a in driver.world.agents.items()
+        )  # "model" seats nobody by itself: the page offers the door
+    finally:
+        harbour.close()
+
+
+def test_truth_7_411_every_setting_of_the_harbour_is_explained_where_it_is_set():
+    """Package 96b, step 10 (docs/design/Design-Harbour.md §2.7; the owner's word of
+    2026-10-18 on the page as merged: "the settings tab does not say what the flags are or
+    what each does"). Every control written in the harbour's page (the new game's, the
+    sheet's, the stations' and the settings') has one sentence in a player's words, kept
+    in one file of the page's own and put under the control; the only controls without one
+    are those whose own label is the sentence. The words for the things the owner named:
+    the crewed ships, the pace, the seed, the sea's traffic and a seated model's memory
+    are said plainly."""
+    import json
+
+    client = HARBOUR_ROOT / "client"
+    page = (client / "harbour.html").read_text(encoding="utf-8")
+    text = (client / "harbour-words.js").read_text(encoding="utf-8")
+    start = text.index("window.freesailHarbourWords = ") + len("window.freesailHarbourWords = ")
+    words = json.loads(text[start : text.rindex(";")])
+    controls = []
+    for attrs in re.findall(r"<(?:input|select|textarea)\b([^>]*)>", page):
+        ident = re.search(r'\bid="([^"]+)"', attrs)
+        data = re.search(r'data-(field|set|brief|chron)="([^"]+)"', attrs)
+        controls.append(
+            f"#{ident.group(1)}" if ident else f'[data-{data.group(1)}="{data.group(2)}"]'
+        )
+    unsaid = set(controls) - set(words)
+    assert unsaid == {"#m-chron-on", "#m-systems", "#m-ports-state", "#m-brief-from"}
+    assert set(words) <= set(controls)
+    assert "sailed man by man" in words["#s-crewed-cap"]
+    assert "real time while a model at a station is answering" in words["#s-pace"]
+    assert "same weather" in words["#s-seed"] and "traders" in words["#s-business"].lower()
+    assert "folded into a summary" in words['[data-set="doors.api.seat_budget_tokens"]']
+    assert "applyWords" in (client / "harbour.js").read_text(encoding="utf-8")
+
+
+def test_truth_7_412_a_box_of_the_files_words_cannot_hold_the_server_and_keeps_the_ports(tmp_path):
+    """Package 96b, the final list (the whole-page reader's findings on step 8's boxes).
+    The words of a box take no anchor and no alias and no more than their length: a text of
+    nested aliases, which loaded as gigabytes, is refused in words by its tokens before
+    anything is loaded, in a moment; plain words pass as before. And a scenario whose ports
+    are a list shows them in the ports' box as the mapping they mean, so that a port's
+    state said there keeps every other port in play."""
+    pytest.importorskip("fastapi")
+    import time
+
+    from freesail.ui.harbour import BLOCK_MAX_CHARS, Harbour, HarbourError
+    from freesail.ui.server import Driver
+
+    harbour = Harbour(
+        Driver(World(seed=1805, scenario=Scenario())),
+        settings_path=_harbour_settings(tmp_path),
+        saves_dir=tmp_path / "saves",
+    )
+    read = harbour.read_scenario("data/scenarios/merchant-passage.yaml")
+    fields = read["fields"]
+    assert isinstance(fields["ports"], list)
+    assert read["blocks"]["ports"] == "".join(f"{p}: {{}}\n" for p in fields["ports"])
+    bomb = "a: &a [x, x, x, x, x, x, x, x, x]\n"
+    for prev, name in zip("abcdefg", "bcdefgh", strict=True):
+        bomb += f"{name}: &{name} [" + ", ".join([f"*{prev}"] * 9) + "]\n"
+    bomb += "brest: {news: *h}\n"
+    assert len(bomb) < 600
+    started = time.monotonic()
+    for block in ("ports", "systems"):
+        with pytest.raises(HarbourError, match="an anchor or an alias"):
+            harbour.with_blocks(fields, {block: bomb})
+    with pytest.raises(HarbourError, match="at most"):
+        harbour.with_blocks(fields, {"ports": "x: 1\n" * (BLOCK_MAX_CHARS // 5 + 1)})
+    assert time.monotonic() - started < 2.0
+    closed = read["blocks"]["ports"].replace("brest: {}", "brest: {closed_to: [united-states]}")
+    whole = harbour.with_blocks(fields, {"ports": closed})
+    assert list(whole["ports"]) == fields["ports"]
+    assert whole["ports"]["brest"] == {"closed_to": ["united-states"]}
+    lines = harbour.prove(whole, read["path"])["lines"]
+    assert f"The ports: {', '.join(fields['ports'])}." in lines
+
+
+# ---------------------------------------------------------------------------
+# Package 115, part C: the director's limits (truths 7-462 to 7-469; the cold review of
+# 2026-11-14, decision 14; the owner's ruling of 2026-11-14). Each comes in by the
+# director's own door, the `world_order` tool of a director seated at the station.
+# ---------------------------------------------------------------------------
+
+
+def test_truth_7_462_the_director_is_free_by_default_the_players_own_ship_included():
+    """Under a brief that sets no limit the director's order reaches the player's own ship
+    and is done: her rules captain given an intent by the captain's channel and by her own
+    name, two acts spent, nothing refused."""
+    from freesail.agents import director as D
+    from tests.test_director import log_kinds
+    from tests.test_director_limits import FREE, at_the_door
+
+    w, door = at_the_door(FREE)
+    assert w.captain.intent is None
+    assert door("captain: intent bound for Plymouth").startswith("Done:")
+    assert w.captain.intent is not None and "Plymouth" in w.captain.intent.words
+    assert door('ship "Amazon": intent bound for Falmouth').startswith("Done:")
+    assert D.budget_of(w).acts == 2 and "director.refused" not in log_kinds(w)
+
+
+def test_truth_7_463_hands_off_the_players_ship_holds_by_every_spelling():
+    """A brief that sets hands-off refuses the same act by each of its spellings, in words
+    that name the limit: no act spent, her captain given no intent, four refusals logged."""
+    from freesail.agents import director as D
+    from tests.test_director import log_kinds
+    from tests.test_director_limits import HANDS_OFF, at_the_door
+
+    w, door = at_the_door(HANDS_OFF)
+    spellings = (
+        "captain: intent bound for Plymouth",
+        "captain: bound for Plymouth",
+        'ship "Amazon": intent bound for Plymouth',
+        'ship "Amazon": bound for Plymouth',
+    )
+    for text in spellings:
+        said = door(text)
+        assert said.startswith("Refused, outside the brief:"), (text, said)
+        assert "hands off the player's own ship" in said
+    assert w.captain.intent is None and D.budget_of(w).acts == 0
+    assert log_kinds(w).count("director.refused") == len(spellings)
+    assert not any(b for b in D.starter_briefs() if D.resolve_brief(b).limits.get(D.HANDS_OFF))
+
+
+def test_truth_7_464_nobody_dies_has_something_to_refuse_and_every_starter_sets_it():
+    """The aboard table marks four things deadly (the grave wound; the boat stove, swamped
+    or adrift while anyone is in her), and each of the six starter briefs refuses the grave
+    wound of the player's own captain by the spelling that walked round it: nobody is hurt."""
+    from freesail.agents import director as D
+    from freesail.world import orders as WO
+    from tests.test_director_limits import at_the_door, captain_of
+
+    deadly = {t["id"]: t.get("deadly_when") for t in WO.aboard_table() if t["harm"] == "deadly"}
+    assert deadly == {
+        "person_badly_hurt": None,
+        "boat_stove": "manned",
+        "boat_swamped": "manned",
+        "boat_adrift": "manned",
+    }
+    starters = D.starter_briefs()
+    assert len(starters) == 6
+    for name in starters:
+        assert D.resolve_brief(name).limits.get("nobody_dies") is True, name
+    w, door = at_the_door("quiet-passage")
+    said = door(f"aboard the Amazon: {captain_of(w).name} is badly hurt [reason: the story]")
+    assert said.startswith("Refused, outside the brief:") and "nobody dies" in said
+    assert not [s for s in w.ship.extra["crew"].sailors if s.hurt]
+
+
+def test_truth_7_465_a_weight_the_limit_cannot_rank_is_refused_not_passed():
+    """Under "no enemy heavier than a cutter" a seventy-four by the words the ranking did
+    not know is refused as heavier; under a limit whose own word names no class, no enemy
+    passes at all; no ship is put on the sea by either."""
+    from tests.test_director_limits import at_the_door
+
+    w, door = at_the_door("quiet-passage")
+    ships = len(w.vessels.active())
+    for desc in ("a line-of-battle ship", "a 74"):
+        said = door(f'ship: {desc} "Brave" of France at 48 30 N 6 30 W, bound for Brest')
+        assert said.startswith("Refused, outside the brief:") and "is heavier" in said, desc
+    assert len(w.vessels.active()) == ships
+    w, door = at_the_door({"name": "Odd", "tone": "x", "limits": {"enemy_heaviest": "galleon"}})
+    said = door('ship: a cutter "Furet" of France at 48 30 N 6 30 W, bound for Brest')
+    assert said.startswith("Refused, outside the brief:") and "refused, not passed" in said
+    assert w.vessels.find("Furet") is None
+
+
+def test_truth_7_466_the_directors_log_says_whom_each_act_reached():
+    """Three acts through the door, two of which reach the player's own ship: the director's
+    log as the player reads it holds all three, and two of them say whom they reached."""
+    from freesail.agents import director as D
+    from tests.test_director_limits import FREE, at_the_door, entered
+
+    w, door = at_the_door(FREE)
+    assert door("captain: intent bound for Plymouth").startswith("Done:")
+    assert entered(door, "aboard the Amazon: a cask found stove").startswith("Done:")
+    brig = 'ship: a merchant brig "Nancy" of Britain at 49 00 N 6 20 W, bound for Falmouth'
+    assert entered(door, brig).startswith("Done:")
+    lines = [x for x in D.reveal(w, "the player") if "(order)" in x or "(reentered)" in x]
+    assert len(lines) == 3
+    reached = [x for x in lines if "it reached the player's own ship (the Amazon)" in x]
+    assert len(reached) == 2 and not any('"Nancy"' in x for x in reached)
+
+
+def test_truth_7_467_the_owners_orders_are_outside_the_brief():
+    """The owner's world order is judged by the one table for what it is and by no brief:
+    under hands-off the same order the director is refused is done for the owner."""
+    from freesail.world import orders as WO
+    from tests.test_director_limits import HANDS_OFF, at_the_door
+
+    w, door = at_the_door(HANDS_OFF)
+    order = "captain: intent bound for Plymouth"
+    assert door(order).startswith("Refused, outside the brief:") and w.captain.intent is None
+    judged = WO.judged(w, WO.parse(order))
+    assert judged.form.key == "captain" and judged.reaches == {WO.PLAYERS_SHIP}
+    e = w.world_order(order, source="the owner")
+    assert e.data["result"] == "done" and w.captain.intent is not None
+
+
+def test_truth_7_468_a_ship_in_commission_is_not_laid_up_and_the_door_answers_in_words():
+    """The player's own ship laid up in ordinary through the director's door is answered in
+    the game's words (she is in commission), where it raised an error; her regime stands."""
+    from tests.test_director_limits import FREE, at_the_door
+
+    w, door = at_the_door(FREE)
+    said = door('ship "Amazon": in ordinary at Falmouth')
+    assert said.startswith("The game has no way to do this as said: Amazon is in commission")
+    assert w.vessels.own.regime != "in ordinary" and w.ship.name == "Amazon"
+
+
+def test_truth_7_469_the_one_table_of_the_forms_is_the_channels_and_every_form_is_marked():
+    """One table of the world-order forms, kept by the channel and read by the director:
+    43 forms, each with a reach of the five and a harm; twenty-seven of them can reach the
+    player's own ship, ten his person, three his prompt."""
+    from freesail.agents import director as D
+    from freesail.world import orders as WO
+
+    forms = WO.WORLD_ORDER_FORMS
+    assert D.WORLD_ORDER_FORMS is forms and len({f.key for f in forms}) == len(forms)
+    assert all(f.reach and set(f.reach) <= set(WO.REACHES) for f in forms)
+    assert [f.key for f in forms if f.harm == WO.HARM_BY_THE_THING] == ["aboard.found"]
+    count = {r: sum(1 for f in forms if r in f.reach) for r in WO.REACHES}
+    assert len(forms) == 43, len(forms)
+    assert (count[WO.PLAYERS_SHIP], count[WO.PLAYERS_PERSON], count[WO.PLAYERS_PROMPT]) == (
+        27,
+        10,
+        3,
+    ), count
+
+
+# -- package 119 (the owner's word of 2026-11-19): the merchant brig's watches five and five ----
+# The muster's rule 3 (`freesail/crew/muster.py`): each station's hands watched alternately,
+# starboard first, as before; the odd hands of successive odd stations, the marines among them
+# after the seamen's, go to the watches in turn (old: every odd hand to the starboard). Truths
+# 7-700 to 7-704.
+
+# Each ship file mustered at seed 7 on the trunk before package 119 (at de62ed74, the old rule):
+# the hands on her books, the name of the last of them and the muster stream's next draw after
+# the muster. The rule draws nothing, so each is the same under the new.
+_MUSTERED_BEFORE_119 = {
+    "bilander.yaml": (9, "Edmund Hawkins", 0.5816001636624663),
+    "boat-cutter-23.yaml": (7, "Dennis Thompson", 0.8584684590486795),
+    "boat-cutter-28.yaml": (9, "Edmund Hawkins", 0.5816001636624663),
+    "boat-launch-25.yaml": (9, "Edmund Hawkins", 0.5816001636624663),
+    "boat-launch-31.yaml": (11, "Robt. Nicholson", 0.4275923056694029),
+    "boat-yawl-16.yaml": (5, "Simon White", 0.22323896460701453),
+    "brig.yaml": (121, "Nichs. Webb", 0.9617865333626133),
+    "cutter.yaml": (30, "Llewellyn Gale", 0.15129838311640065),
+    "frigate-36.yaml": (264, "Dennis Gordon", 0.6678109415441436),
+    "hermaphrodite-brig.yaml": (130, "Abm. Henderson", 0.04378806669158586),
+    "lugger.yaml": (30, "Gilles Riou", 0.8639844696985152),
+    "merchant-brig.yaml": (16, "Richd. Evans", 0.34205580615985787),
+    "privateer-schooner.yaml": (40, "Aaron Chew", 0.6140689877884787),
+    "razee-44.yaml": (330, "Martin Hodgson", 0.17463947466444973),
+    "seventy-four.yaml": (590, "Giles Stewart", 0.9241919469285972),
+    "sixty-four.yaml": (491, "Gilbert Pritchard", 0.7511335761053086),
+    "smack.yaml": (8, "Isaac Matthews", 0.5709136896467344),
+    "topsail-schooner.yaml": (40, "Aaron Chew", 0.6140689877884787),
+}
+# The ship files made after package 119, which have no muster before the rule to be held to:
+# their watches at seed 7, starboard and larboard, held by truth 7-700 beside the eighteen. The
+# Diana's (package 90, her builder): 71 and 70, her odd main top, mizzen top and afterguard
+# watched by turns. The Concepción's (package 90, her builder): 398 and 398. The tartane's
+# (package 90, the tartane's builder): the trader 4 and 3, the boy to the starboard (her bill
+# mended at the lead's nudge 41), the guarda-costa 15 and 14. Old: none.
+_MUSTERED_AFTER_119 = {
+    "coastguard-tartane.yaml": (15, 14),
+    "corvette-20.yaml": (71, 70),
+    "tartane.yaml": (4, 3),
+    "three-decker.yaml": (398, 398),
+}
+
+
+def _mustered(path, seed=7):
+    """The ship file's company as the muster makes it from its own stream at `seed`, and the
+    stream's next draw after it."""
+    import random
+
+    from freesail.crew import muster
+    from freesail.ship.loader import load_spec
+
+    stream = random.Random(seed)
+    crew = muster(load_spec(path).crew, stream)
+    return crew, stream.random()
+
+
+def _stations_watched(crew):
+    """{station: [watch of each hand, in the order of the books]} for the watched stations."""
+    from freesail.crew.model import Watch
+
+    out: dict = {}
+    for s in crew.sailors:
+        if s.watch is not Watch.NONE:
+            out.setdefault(s.station, []).append(s.watch)
+    return out
+
+
+def test_truth_7_700_every_ship_files_two_watches_are_equal_or_one_apart():
+    """Package 119, the rule's purpose (Luce: "giving to each watch an equal share of the
+    strength"): in every ship file, mustered at two seeds, the starboard and the larboard
+    watches are equal or one apart, and so is each station's share of them; the merchant brig's
+    ten are five and five (old seven and three), the razee's 288 are 144 and 144 (old 146 and
+    142), the seventy-four's 530 are 265 and 265 (old 268 and 262). The other files are as they
+    were: no other one had more than one odd station. And every file made after the rule
+    (`_MUSTERED_AFTER_119`), the Diana's 141 seamen and soldiers 71 and 70 (package 90; old: the
+    eighteen files alone, every file of the tree), the Concepción's 796, 398 and 398 (package 90;
+    old: the Diana's alone), and the tartane trader's seven 4 and 3 and the guarda-costa's 29 15
+    and 14 (package 90; old: the Diana's alone, then with the Concepción's)."""
+    import glob
+
+    from freesail.crew.model import Watch
+
+    files = sorted(glob.glob("data/ships/*.yaml"))
+    assert [Path(p).name for p in files] == sorted({*_MUSTERED_BEFORE_119, *_MUSTERED_AFTER_119})
+    split = {}
+    for path in files:
+        for seed in (7, 1805):
+            crew, _ = _mustered(path, seed)
+            st = sum(1 for s in crew.sailors if s.watch is Watch.STARBOARD)
+            lar = sum(1 for s in crew.sailors if s.watch is Watch.LARBOARD)
+            assert 0 <= st - lar <= 1, (path, seed, st, lar)
+            for station, watches in _stations_watched(crew).items():
+                gap = watches.count(Watch.STARBOARD) - watches.count(Watch.LARBOARD)
+                assert abs(gap) <= 1, (path, station, gap)
+            split[Path(path).name] = (st, lar)
+    assert split["merchant-brig.yaml"] == (5, 5)
+    assert split["razee-44.yaml"] == (144, 144)
+    assert {k: split[k] for k in _MUSTERED_AFTER_119} == _MUSTERED_AFTER_119
+    assert split["seventy-four.yaml"] == (265, 265)
+    assert split["topsail-schooner.yaml"] == (17, 16) and split["smack.yaml"] == (3, 2)
+
+
+def test_truth_7_701_the_eighteen_musters_are_otherwise_as_they_were():
+    """Package 119, the lead's word: each hand's watch, name and skills and the stream's draw
+    as before, for all eighteen files. At seed 7 each file's books hold as many hands as before,
+    the last of them by the same name, and the stream's next draw after the muster is the same
+    (`_MUSTERED_BEFORE_119`, measured on the old rule): the rule draws nothing and enters no
+    hand otherwise. Each hand's watch is the old rule's (alternately in its station, starboard
+    first) but for the odd last hands of the second, fourth, ... odd stations, which go to the
+    larboard: two of the merchant brig's (her fore top's and her afterguard's, the boy), two of
+    the razee's (fore top, waisters), three of the seventy-four's (fore top, afterguard, the
+    marines); none of any other file's. The eighteen are the files of before the rule
+    (`_MUSTERED_BEFORE_119`): a file made after it has no before, and truth 7-700 holds its
+    watches (the Diana's and the tartane's two, package 90; old: every file of the tree, then the
+    eighteen)."""
+    from freesail.crew.model import WATCHES
+
+    moved_by_file = {}
+    for name in sorted(_MUSTERED_BEFORE_119):
+        path = f"data/ships/{name}"
+        crew, after = _mustered(path)
+        assert (len(crew.sailors), crew.sailors[-1].name, after) == _MUSTERED_BEFORE_119[name]
+        moved = []
+        odd = 0
+        for station, watches in _stations_watched(crew).items():
+            for i, watch in enumerate(watches):
+                old = WATCHES[i % 2]
+                if len(watches) % 2 and i == len(watches) - 1:
+                    assert watch is WATCHES[odd % 2], (name, station)
+                    odd += 1
+                    if watch is not old:
+                        moved.append(station.value)
+                else:
+                    assert watch is old, (name, station, i)
+        moved_by_file[name] = moved
+    assert {k: v for k, v in moved_by_file.items() if v} == {
+        "merchant-brig.yaml": ["fore_top", "afterguard"],
+        "razee-44.yaml": ["fore_top", "waisters"],
+        "seventy-four.yaml": ["fore_top", "afterguard", "marines"],
+    }
+    # the three files' moved hands by name and the company's skills, as on the old rule
+    crew, _ = _mustered("data/ships/merchant-brig.yaml")
+    by_id = {s.id: s for s in crew.sailors}
+    assert (by_id["s011"].name, by_id["s015"].name) == ("Benjn. Hammond", "Josiah Zimmerman")
+    for path, aloft, deck in (
+        ("data/ships/merchant-brig.yaml", 11.519, 11.819),
+        ("data/ships/razee-44.yaml", 150.054, 179.938),
+        ("data/ships/seventy-four.yaml", 259.365, 317.525),
+    ):
+        crew, _ = _mustered(path)
+        assert round(sum(s.skill_aloft for s in crew.sailors), 3) == aloft, path
+        assert round(sum(s.skill_deck for s in crew.sailors), 3) == deck, path
+
+
+def test_truth_7_702_the_merchant_brigs_fore_topsail_is_begun_short_by_either_watch():
+    """Package 119, the owner's complaint (package 116's "left for the owner"): on her watch of
+    three, `set the fore topsail` and every job wanting nine or more hands waited ("Not hands
+    enough on deck to set the fore topsail; there are but four to spare"). At five and five,
+    by night off the Lizard (tests/test_hands.py's trader at seed 7), the fore topsail, the
+    main topsail and the foresail from the gear (twelve wanted, her company's eleven) are each
+    begun short by either watch, its five hands and its post making six, half the eleven.
+    How a job counts its hands is unchanged: the post is counted as ruling 11 counts it."""
+    from freesail.crew.bill import Watch
+    from tests.test_hands import BRIG, asked, trader_at
+
+    for watch, post in ((Watch.STARBOARD, "mate"), (Watch.LARBOARD, "master")):
+        for sid in ("fore.topsail", "main.topsail", "fore.course"):
+            w, crew, runner = trader_at(BRIG, 2, watch)
+            inst = asked(w, "set_square", sid, "in_the_gear")
+            assert runner._take_hands(w.ship, inst, crew), (watch, sid, inst.wait_line)
+            got = inst.assignment
+            assert (got.got, got.wanted, got.outcome) == (6, 11, "short"), (watch, sid)
+            assert [s.post for s in got.hands if s.post] == [post], (watch, sid)
+
+
+def test_truth_7_703_a_merchant_brig_whose_watch_is_too_few_calls_all_hands_to_let_go():
+    """Package 119, the lead's word: package 116's `too_few: all hands` still told by a ship.
+    The harbour's merchant brig lets go by her watch at five and five (truth 7-630) and weighs;
+    two of her larboard watch go on the sick list (`Health.make_sick`, the state the director's
+    `aboard:` forms make), and her watch's whole is three. `let go the anchor` then calls all
+    hands, once, "All hands! (to let go the anchor)": the three and her master are under half
+    its want. She is brought up again in Falmouth's road within two minutes, all hands piped
+    down and the larboard watch on deck, nothing left waiting. (Hands away in the boat do not
+    make the watch too few: they are at other work, and the anchor waits for them, by the one
+    judge's rule, `Runner._calls_for_itself`.)"""
+    from freesail.crew.bill import Watch
+
+    w = _harbour_game("data/scenarios/merchant-brig.yaml")
+    crew = w.ship.extra["crew"]
+    runner = w.ship.extra["evolutions"]
+    w.run(120)
+    assert w.dealings.anchored
+    assert _said(w, "weigh anchor").kind != "order.rejected"
+    for _ in range(60):
+        w.run(60)
+        if not w.dealings.anchored:
+            break
+    assert not w.dealings.anchored, "she never weighed"
+    for _ in range(40):
+        if not runner.instances and not crew.all_hands_called:
+            break
+        w.run(30)
+    assert not runner.instances and not crew.all_hands_called
+    t0 = w.clock.tick
+    larboard = [s for s in crew.sailors if s.watch is Watch.LARBOARD and not s.post]
+    assert len(w.health.make_sick(larboard[:2], "a fever", int(t0))) == 2
+    assert [runner._watch_whole(crew, x) for x in (Watch.STARBOARD, Watch.LARBOARD)] == [5, 3]
+    e = _said(w, "let go the anchor")
+    assert e.kind != "order.rejected", e.text
+    first = len([x for x in w.log if x.kind == "ship.anchored"])
+    for _ in range(8):
+        w.run(15)
+        if len([x for x in w.log if x.kind == "ship.anchored"]) > first:
+            break
+    assert len([x for x in w.log if x.kind == "ship.anchored"]) == first + 1
+    assert w.dealings.anchored and w.dealings.in_port().name == "Falmouth"
+    assert w.clock.tick - t0 <= 120
+    called = [x.text for x in w.log if x.tick > t0 and x.kind == "crew.all_hands"]
+    assert called == ["All hands! (to let go the anchor)"], called
+    w.run(5)
+    piped = [x.text for x in w.log if x.tick > t0 and x.kind == "crew.piped_down"]
+    assert piped == ["Piped down; the larboard watch has the deck."], piped
+    assert not crew.all_hands_called
+    assert not [x for x in w.log if x.tick > t0 and x.kind == "evolution.waiting"]
+
+
+def test_truth_7_704_what_her_two_watches_of_five_give_by_night_alike():
+    """Package 119, what else the rule gives the merchant brig: her two watches are alike in
+    what they can do, by night off the Lizard (tests/test_hands.py's trader at seed 7), each of
+    five and its post. Each takes the same number for every work below, where at seven and
+    three the starboard took more and the larboard waited for the topsails, the foresail and
+    the furling of a topsail: a topsail or the foresail set from the gear six of eleven, short;
+    the braces six of eight, short; a topsail furled five of ten (aloft: no post), short; a tack
+    and a wear, all hands' work by their files, seven whichever watch has the deck (old nine
+    with the starboard's, six with the larboard's). Heaving to (twelve, her eleven; a
+    manoeuvre, so no post) is more than either watch of five can begin, and calls all hands
+    (the owner's word of 2026-11-19: `too_few: all hands` in its file): ordered by the player
+    or by a standing order, on either watch, all hands are called once for it, she is hove to,
+    and the hands are piped down with the same watch on deck. Old (b422d05, before the key):
+    it waited on either watch, "Not hands enough on deck to heave to; there are but five to
+    spare."; before package 119 the larboard's three waited and the starboard's seven hove to
+    short (seven of eleven). Filling away, its pair (twelve, her eleven: the lead's ruling inside
+    the owner's word, `too_few: all hands` in its file), the same: hove to, she fills away by all
+    hands, called once for it, and is piped down again with the same watch on deck, under way;
+    by the player's orders, and by two standing orders (to lie to when the wind exceeds ten
+    knots, to fill away when it is below eight, the wind then falling to six). Old (5e56509,
+    before the key): on either watch she was hove to and could not fill away, "Not hands enough
+    on deck to fill away; there are but five to spare.", and lay hove to. How a job counts its
+    hands is unchanged."""
+    from freesail.crew.bill import Watch
+    from freesail.ship.parts import SailState
+    from tests.test_hands import BRIG, asked, trader_at
+
+    cases = (
+        ("set_square", "fore.topsail", "in_the_gear", (6, 11, "short")),
+        ("set_square", "main.topsail", "in_the_gear", (6, 11, "short")),
+        ("set_square", "fore.course", "in_the_gear", (6, 11, "short")),
+        ("brace", None, None, (6, 8, "short")),
+        ("furl_square", "fore.topsail", "in_the_gear", (5, 10, "short")),
+        ("tack", None, None, (7, 7, "enough")),
+        ("wear", None, None, (7, 7, "enough")),
+    )
+    for watch in (Watch.STARBOARD, Watch.LARBOARD):
+        for eid, sid, state, want in cases:
+            w, crew, runner = trader_at(BRIG, 2, watch)
+            inst = asked(w, eid, sid, state)
+            assert runner._take_hands(w.ship, inst, crew), (watch, eid, inst.wait_line)
+            got = inst.assignment
+            assert (got.got, got.wanted, got.outcome) == want, (watch, eid, sid)
+        w, crew, runner = trader_at(BRIG, 2, watch)
+        inst = asked(w, "heave_to", None)
+        assert runner._take_hands(w.ship, inst, crew), (watch, inst.wait_line)
+        assert inst.all_hands and inst.wait_line == "", (watch, inst.wait_line)
+        w, crew, runner = trader_at(BRIG, 2, watch)
+        w.ship.extra["hove_to"] = {"tack": "starboard", "backed": ["main"]}
+        inst = asked(w, "fill_away", None)
+        assert runner._take_hands(w.ship, inst, crew), (watch, inst.wait_line)
+        assert inst.all_hands and inst.wait_line == "", (watch, inst.wait_line)
+        # the two roads, in the world: the player's orders and standing orders
+        for given in (
+            "heave to",
+            'standing order "lie to": when the true wind exceeds 10 knots then heave to',
+        ):
+            w, crew, _runner = trader_at(BRIG, 2, watch)
+            for sid in w.ship.groups["plain sail"]:
+                w.ship.sails[sid].state = SailState.SET
+            w.ship.dyn.heading = units.deg_to_rad(215.0)  # by the wind, the starboard tack
+            w.ship.dyn.speed = units.knots_to_ms(5.0)
+            w.submit("steer 215")
+            w.run(400)
+            t0 = w.clock.tick
+            w.submit(given)
+            w.run(600)
+            ev = [e for e in w.log if e.tick >= t0]
+            road = (watch, given)
+            if given != "heave to":
+                assert [e.text for e in ev if e.text.startswith("By standing order")] == [
+                    "By standing order 'lie to': heaving to."
+                ], road
+            assert [e.text for e in ev if e.kind == "crew.all_hands"] == [
+                "All hands! (to heave to)"
+            ], road
+            assert [e.kind for e in ev if e.kind == "crew.all_hands_up"] == ["crew.all_hands_up"]
+            assert not [e for e in ev if e.kind in ("evolution.waiting", "evolution.failed")]
+            hove = [e.tick for e in ev if e.kind == "ship.hove_to"]
+            piped = [e for e in ev if e.kind == "crew.piped_down"]
+            assert len(hove) == 1 and "hove_to" in w.ship.extra, road
+            assert [e.text for e in piped] == [
+                f"Piped down; the {watch.value} watch has the deck."
+            ], road
+            assert piped[0].tick >= hove[0], road
+            assert crew.watch_on_deck is watch and not crew.all_hands_called, road
+            # and filled away again, by all hands, and under way
+            t1 = w.clock.tick
+            if given == "heave to":
+                w.submit("fill away")
+            else:
+                w.submit(
+                    'standing order "fill": when the true wind is below 8 knots then fill away'
+                )
+                w.wind.speed = w.wind.base_speed = units.knots_to_ms(6.0)  # the wind falls
+            w.run(900)
+            ev = [e for e in w.log if e.tick >= t1]
+            if given != "heave to":
+                assert [e.text for e in ev if e.text.startswith("By standing order")] == [
+                    "By standing order 'fill': filling away."
+                ], road
+            assert [e.text for e in ev if e.kind == "crew.all_hands"] == [
+                "All hands! (to fill away)"
+            ], road
+            assert not [e for e in ev if e.kind in ("evolution.waiting", "evolution.failed")]
+            filled = [e.tick for e in ev if e.kind == "ship.filled_away"]
+            piped = [e for e in ev if e.kind == "crew.piped_down"]
+            assert len(filled) == 1 and "hove_to" not in w.ship.extra, road
+            assert [e.text for e in piped] == [
+                f"Piped down; the {watch.value} watch has the deck."
+            ], road
+            assert piped[0].tick >= filled[0], road
+            assert crew.watch_on_deck is watch and not crew.all_hands_called, road
+            assert units.ms_to_knots(w.ship.dyn.speed) > (3.0 if given == "heave to" else 1.5), road
+
+
+# -- package 118: the director's mends, and the far ships' lines (truths 7-650 to 7-659) -------
+# Card 6 of docs/dev/ScopeCards-BeforeTheGate.md (the owner's, 2026-11-18): the lead's play at
+# the director's seat found four faults that the tests, which ran without the server, did not
+# see; the owner added a fifth from the lead's play at the player's door. Each test here comes
+# in by the game's own doors: the server's loader and its `Driver`, the console's `Console`.
+
+DIRECTED = "data/scenarios/directed-passage.yaml"
+
+
+def _directed_under(door: str = "driver"):
+    """The directed passage as the browser game starts it (`prepare_game`), the player at
+    the director's seat, with the server's `Driver` or the console's `Console` about the
+    world (each subscribes to its log and holds a lock), or neither."""
+    import io
+
+    from freesail.ui.console import Console
+    from freesail.ui.server import Driver, prepare_game, server_parser
+
+    args = server_parser().parse_args(["--scenario", DIRECTED, "--seat", "director"])
+    w = prepare_game(args, say=lambda _line: None)
+    if door == "driver":
+        Driver(w)
+    elif door == "console":
+        Console(w, out=io.StringIO())
+    return w
+
+
+@pytest.mark.parametrize("door", ["driver", "console"])
+def test_truth_7_650_weather_is_ordered_under_a_wind_limit_in_the_game_as_played(door):
+    """Item 1 (the lead's sitting of 2026-11-18, fault 1): under the quiet passage's 27 knots,
+    with the server's driver about the world, every real `weather:` order failed inside
+    ("cannot pickle '_thread.RLock' object") while its dry run said it would be performed: the
+    wind's judgement deep-copied the weather, whose coast hooks are the World's own methods,
+    and the copy took the World and the driver's lock with it. Now the copy is the weather's
+    alone. Through the driver and through the console: a mild low is done, as its dry run
+    says, and a low deep enough for a gale is refused in words, by the figure it would blow."""
+    from freesail.agents import director as D
+
+    w = _directed_under(door)
+    assert D.brief_of(w).limits["wind_max_kn"] == 27
+    mild = 'weather: low "the low" radius 450 km at 1805-06-13T10:00 -500 300 1004'
+    assert "it would be performed" in D.dry_run(w, mild)
+    said = D.direct(w, mild)
+    assert said.startswith("Done: low 'the low' appended to the weather"), said
+    deep = 'weather: low "the deep" radius 450 km at 1805-06-13T10:00 -300 200 985'
+    said = D.direct(w, deep)
+    assert said.startswith("Refused, outside the brief: the brief allows no wind above 27"), said
+    assert "it would blow" in said
+    # the wind's judgement on the world itself, with the driver about it (the door judges
+    # on a copy, which has no driver; the judgement must hold where it is asked of the world)
+    from freesail.world import orders as WO
+
+    why = D.brief_of(w).limit_of(w, WO.parse(deep))
+    assert why is not None and "it would blow" in why, why
+    kinds = [e.kind for e in D.log_of(w).entries]
+    assert kinds.count("director.order") == 1 and kinds.count("director.refused") == 1
+
+
+def test_truth_7_651_every_forms_example_is_answered_alike_with_a_driver_or_a_console_about(
+    tmp_path,
+):
+    """Item 1, the test that would have caught it: every example of every form of world
+    order, on the forms' near sea under the quiet passage's limits, judged, dry run and
+    entered at the director's door with nothing about the world, with the server's driver
+    about it, and with the console's: nothing raises, and every answer is the same word for
+    word whichever door is about the world."""
+    import io
+
+    from freesail.agents import director as D
+    from freesail.ui.console import Console
+    from freesail.ui.server import Driver
+    from freesail.world import orders as WO
+    from tests.test_director import _forms_worlds
+
+    answers = {}
+    for door in ("bare", "driver", "console"):
+        w = _forms_worlds()[2]()  # the near sea, made afresh for each door
+        # a new command's scenario file (`court: ... new command`) written in a place of
+        # the test's own, one for each door, never in the working tree
+        w.__dict__["saves_dir"] = str(tmp_path / door)
+        D.set_brief(w, "quiet-passage", quiet=True)
+        if door == "driver":
+            Driver(w)
+        elif door == "console":
+            Console(w, out=io.StringIO())
+        said = []
+        for f in D.WORLD_ORDER_FORMS:
+            for x in f.examples:
+                said.append(str(WO.judged(w, WO.parse(x)) is not None))
+                said.append(D.dry_run(w, x))
+                D.budget_of(w).acts = 0
+                said.append(D.direct(w, x))
+        answers[door] = said
+    assert not any("could not run" in s or "pickle" in s for s in answers["driver"])
+    assert answers["driver"] == answers["bare"]
+    assert answers["console"] == answers["bare"]
+
+
+def test_truth_7_652_an_order_that_fails_inside_leaves_the_world_as_it_was_and_is_recorded(
+    monkeypatch,
+):
+    """Item 2 (fault 2): `person: "Mr Coffin" comes aboard as passenger` brought him aboard,
+    wrote "Mr Abel Coffin came aboard from Falmouth.", and then the station's binding raised:
+    the director was told it did not run, spent no act and had no entry, the play log carried
+    the half, and the save made after it did not replay. Now every world order is tried first
+    on a copy of the world. One that fails inside (the binding made to raise here as it raised
+    then, the name now being found, item 3) is answered "failed" in words with the world as
+    it was: he is still ashore, no line of his coming, the director's log says it failed, no
+    act is spent, `world_orders` holds it. And one the channel refuses after it had begun (a
+    squadron of a name already borne, whose members had left their sets before the refusal)
+    leaves the sets as they were."""
+    from freesail.agents import director as D
+    from tests.test_director import _forms_worlds
+
+    w = _directed_under("driver")
+    said = D.direct(w, 'person: make "Mr Abel Coffin", a passenger, ashore at Falmouth')
+    assert said.startswith("Done:"), said
+    lines = len(list(w.log))
+
+    bind = type(w.stations).bind
+
+    def raises(self, name, person=None, *a, **kw):
+        if "Coffin" in str(getattr(person, "name", person) or ""):
+            raise ValueError(
+                "Mr Abel Coffin is not one of the ship's company; nobody by that name."
+            )
+        return bind(self, name, person, *a, **kw)
+
+    monkeypatch.setattr(type(w.stations), "bind", raises)
+    said = D.direct(w, 'person: "Mr Abel Coffin" comes aboard as passenger')
+    monkeypatch.undo()
+    assert said.startswith("Failed: the order was tried and failed inside"), said
+    assert "nothing of it was done" in said
+    coffin = w.people.find("Mr Abel Coffin")
+    assert coffin is not None and not coffin.aboard
+    new = list(w.log)[lines:]
+    assert not any("came aboard" in e.text for e in new)
+    assert [e.data.get("result") for e in new if e.kind == "world.order"] == ["failed"]
+    assert w.world_orders[-1]["result"] == "failed"
+    last = D.log_of(w).entries[-1]
+    assert last.kind == "director.failed" and "Mr Abel Coffin" in last.text
+    assert D.budget_of(w).acts == 1  # the making alone
+
+    near = _forms_worlds()[2]()
+    sq = near.squadrons.find("the Channel squadron")
+    members, commander = list(sq.members), sq.commander
+    e = near.world_order(
+        'squadron: "the Channel squadron" of Britain under the Nimble with the Medusa, bound '
+        "for Falmouth",
+        "the test",
+    )
+    assert e.data["result"] == "refused"
+    sq = near.squadrons.find("the Channel squadron")
+    assert (list(sq.members), sq.commander) == (members, commander)
+
+
+def test_truth_7_653_the_passenger_comes_aboard_by_his_own_name_and_the_save_replays():
+    """Items 2 and 3 together, as the owner tries them: the passenger made ashore at
+    Falmouth comes aboard as passenger by the name he was made by; the director's log says
+    so, one act each; and the save made after it replays to the same log."""
+    from freesail.agents import director as D
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+
+    w = _directed_under("driver")
+    assert D.direct(w, 'person: make "Mr Abel Coffin", a passenger, ashore at Falmouth').startswith(
+        "Done:"
+    )
+    said = D.direct(w, 'person: "Mr Abel Coffin" comes aboard as passenger')
+    assert said.startswith("Done:"), said
+    assert w.people.find("Mr Abel Coffin").aboard
+    assert any(e.text == "Mr Abel Coffin came aboard from Falmouth." for e in w.log)
+    assert [e.kind for e in D.log_of(w).entries].count("director.order") == 2
+    assert D.budget_of(w).acts == 2
+    w.run(120)
+    data = w.save()
+    assert data["world_order_door"] == 2 and data["world_order_door_from"] == 0
+    again = replay.replay(data, ship_factory)
+    assert again.log.digest() == w.log.digest()
+
+
+def test_truth_7_654_a_save_from_before_the_door_replays_the_order_that_raised_as_played(
+    monkeypatch,
+):
+    """Item 2, the saves made before it: under the door as it was, an order that failed
+    inside raised out of it with its first half done and nothing recorded, and the save made
+    after it raised again on replay (the input road and the acts road) and did not load. A
+    save without the door's mark (`world_order_door`) is replayed by the door it was played
+    under, and the replay goes past the order that raised as the play went on: the half done
+    again, the same log. Made here by the old door itself, the mark then taken out."""
+    from freesail.api.session import ship_factory
+    from freesail.core import replay
+
+    w = _directed_under("none")
+    w.world_order('person: make "Mr Abel Coffin", a passenger, ashore at Falmouth', "the owner")
+    w.world_order_door_from = 10**9  # the door before package 118, for this game
+
+    bind = type(w.stations).bind
+
+    def raises(self, name, person=None, *a, **kw):
+        if "Coffin" in str(getattr(person, "name", person) or ""):
+            raise ValueError("nobody by that name")
+        return bind(self, name, person, *a, **kw)
+
+    monkeypatch.setattr(type(w.stations), "bind", raises)
+    with pytest.raises(ValueError):
+        w.world_order('person: "Mr Abel Coffin" comes aboard as passenger', "the owner")
+    w.run(60)
+    data = w.save()
+    data.pop("world_order_door")
+    data.pop("world_order_door_from")
+    assert not any('Coffin" comes aboard' in o["order"] for o in data["world_orders"])
+    again = replay.replay(data, ship_factory)
+    monkeypatch.undo()
+    assert again.log.digest() == w.log.digest()
+    assert again.people.find("Mr Abel Coffin").aboard  # the half, done again as in play
+    assert again.world_order_door_from == data["end_tick"] + 1
+
+
+def test_truth_7_655_a_person_is_found_by_the_name_he_was_made_by_and_not_made_twice():
+    """Item 3 (fault 3): `People.find` stripped 'Mr' from the words asked and compared them
+    with the name unstripped, so "Mr Abel Coffin" answered to "Mr Coffin" alone, and a
+    second `make` of his name was done. Now his whole name finds him with 'Mr', without it
+    and with 'Mister', as his surname did; a second making of the name is refused; and a
+    surname alone borne by a hand of another hull's company refuses no new person."""
+    from freesail.agents import director as D
+
+    w = _directed_under("driver")
+    D.direct(w, 'person: make "Mr Abel Coffin", a passenger, ashore at Falmouth')
+    coffin = w.people.find("Mr Coffin")
+    assert coffin is not None
+    for words in ("Mr Abel Coffin", "Abel Coffin", "mister abel coffin", "Coffin"):
+        assert w.people.find(words) is coffin, words
+        assert w.people.find_anywhere(words) is coffin, words
+    said = D.direct(w, 'person: make "Mr Abel Coffin", a passenger, ashore at Falmouth')
+    assert "is among the people already" in said, said
+    said = D.direct(w, 'person: make "Abel Coffin", a passenger, ashore at Falmouth')
+    assert "is among the people already" in said, said
+    # the companies of other hulls (the lead's line of 2026-11-19): a director cannot know
+    # them, and two men of one name in two ships is the world as it is; a person a world
+    # order made, of whatever hull, and anybody ashore, are known
+    from tests.test_world_orders import _frigate_with_the_brig_x
+
+    w2, b, hull = _frigate_with_the_brig_x()
+    hers = [p for p in hull.people.all if str(p.name).startswith("Mr ")]
+    assert hers, [p.name for p in hull.people.all]
+    for p in hers[:3]:
+        e = w2.world_order(f'person: make "{p.name}", a passenger, ashore at Falmouth', "t")
+        assert e.data["result"] == "done", e.text
+    e = w2.world_order('person: make "Mr Pope", a passenger of fifty, ashore at Falmouth', "t")
+    assert e.data["result"] == "done", e.text
+    e = w2.world_order(
+        'person: make "Mr Gill", a merchant of forty, aboard the X, in the cabin', "t"
+    )
+    assert e.data["result"] == "done", e.text
+    e = w2.world_order('person: make "Mr Gill", a passenger, ashore at Falmouth', "t")
+    assert e.data["result"] == "refused" and "among the people already" in e.text, e.text
+    e = w2.world_order('person: make "Mr Pope", a passenger, ashore at Falmouth', "t")
+    assert e.data["result"] == "refused" and "among the people already" in e.text, e.text
+
+
+def test_truth_7_656_a_far_ship_sent_to_a_position_lies_to_there_until_her_next_order():
+    """Item 4 (fault 4): `ship "<name>": order shape a course for <a position>` was answered
+    "the order stands until the next", and at the position she was marked done and was out of
+    the sea. Now at the end of a course the director gave (to a position, or a course steered
+    for its sixty miles) she lies to there until her next order: the Medusa put on the sea and
+    sent six miles, and still in the world, hove to, a watch after she came there."""
+    from freesail.agents import director as D
+    from freesail.world.geo import bearing_and_distance
+
+    w = _directed_under("driver")
+    D.direct(w, 'ship: a frigate "Medusa" of Britain at 49 55 N 4 35 W, bound for Plymouth')
+    medusa = w.vessels.find("Medusa")
+    said = D.direct(w, 'ship "Medusa": order shape a course for 49 50 N 4 40 W')
+    assert "the order stands until the next" in said, said
+    w.run(6 * 3600)
+    assert medusa in w.vessels.vessels and not medusa.done
+    assert medusa.plan and medusa.plan[0][0] == "lie_to"
+    from freesail.world.geo import Position
+
+    mark = Position(lat_deg=49 + 50 / 60, lon_deg=-(4 + 40 / 60))
+    assert bearing_and_distance(medusa.position, mark)[1] / units.NAUTICAL_MILE < 6.0
+    said = D.direct(w, 'ship "Medusa": order steer south')
+    assert "the order stands until the next" in said, said
+    w.run(12 * 3600)
+    assert medusa in w.vessels.vessels and medusa.plan[0][0] == "lie_to"
+    # `fill away` there, the next order her answer names (the lead's list of 2026-11-19: she
+    # had no saved plan, was given an empty one and was out of the world within three
+    # hours): her own goal's voyage again, and where she has no goal, refused in words and
+    # lying to as she was
+    indefatigable = w.vessels.find("Indefatigable")
+    goal = indefatigable.goal
+    D.direct(w, 'ship "Indefatigable": order shape a course for 50 15 N 4 15 W')
+    for _ in range(48):
+        w.run(1800)
+        if indefatigable.plan and indefatigable.plan[0][0] == "lie_to":
+            break
+    assert indefatigable.plan[0][0] == "lie_to" and indefatigable in w.vessels.vessels
+    said = D.direct(w, 'ship "Indefatigable": order fill away')
+    assert f"on her own voyage again ({goal})" in said, said
+    w.run(3 * 3600)
+    assert indefatigable in w.vessels.vessels and indefatigable.plan
+    assert indefatigable.plan[0][0] != "lie_to"
+    medusa.goal = ""  # a ship with no voyage of her own
+    D.budget_of(w).acts = 0
+    said = D.direct(w, 'ship "Medusa": order fill away')
+    assert "has no course to fill away on: she lies to as she was" in said, said
+    w.run(3 * 3600)
+    assert medusa in w.vessels.vessels and medusa.plan[0][0] == "lie_to"
+
+
+def _cut_out_at(miles: float):
+    """A British merchant brig cut out by a French privateer `miles` south of an English
+    schooner of the player's (no man of war of hers near, so the cut out is done)."""
+    from freesail.world import prizes as P
+    from freesail.world.geo import destination
+    from tests.test_brains import put, world_at
+
+    w = world_at(49.5, -5.5, ship="data/ships/topsail-schooner.yaml")
+    w.crewed_settings = {"cap": 0}
+    w.run(60)
+    far = destination(w.position, 180.0, miles * units.NAUTICAL_MILE)
+    prey = put(
+        w,
+        "merchant brig",
+        "britain",
+        {"lat_deg": far.lat_deg, "lon_deg": far.lon_deg},
+        "bound for the Start",
+        name="Nancy",
+    )
+    prey.sailing_factor = 0.85
+    p = destination(far, 270.0, 1.2 * units.NAUTICAL_MILE)
+    pv = put(
+        w,
+        "schooner",
+        "france",
+        {"lat_deg": p.lat_deg, "lon_deg": p.lon_deg},
+        "cruising off the Lizard within 20 miles",
+        intent="cruise for prizes off the Lizard within 20 miles",
+        colours="shown",
+        name="Vengeur",
+    )
+    pv.sailing_factor = 1.0
+    for _ in range(150):
+        w.run(60)
+        if P.is_prize(prey):
+            break
+    return w, prey, pv
+
+
+def test_truth_7_657_a_far_capture_is_a_line_of_his_log_only_when_his_deck_could_see_it():
+    """Item 5 (the owner's words of 2026-11-18): a far ship's capture, a hundred and twenty
+    miles off, was a notable line of the player's log. Now such a line is written into his
+    log only when the ships it names are in his lookout's sight and made out (their colours,
+    for a ship struck and taken): the same cut out a mile off is his line, and twelve miles
+    off, a sail on the horizon, it is not; the far record and her story hold it either way."""
+    from freesail.world import prizes as P
+
+    near, prey, _ = _cut_out_at(1.0)
+    assert P.is_prize(prey)
+    assert [e.text for e in near.log if e.kind == "squadron.cut_out"] == [
+        "Nancy is cut out: brought to by Vengeur with no help near, she strikes and is sent in "
+        "under a prize crew."
+    ]
+    far, prey, pv = _cut_out_at(12.0)
+    assert P.is_prize(prey) and P.record_of(prey)["how"] == "cut out"
+    assert far.lookout.made_out(prey.id) in (None, 0)
+    assert not any(e.kind == "squadron.cut_out" for e in far.log)
+    assert any("taken by the Vengeur" in words for _, words in prey.story)
+
+
+def test_truth_7_658_his_own_sets_ship_lost_or_parted_is_his_and_anothers_only_in_sight():
+    """Item 5, the lead's ruling: a ship lost to the set or parted from it is a line of his
+    log wherever she is when the set is his own (the convoy or squadron his ship commands or
+    sails in: her absence is what his lookout sees), and of another set's only when she is
+    in his sight and made out; a line that names his own ship is always his."""
+    from freesail.core.events import Severity
+    from freesail.world import squadrons as Q
+    from freesail.world.ships import PLAYER_ID, _seen_from_her_deck
+    from tests.test_brains import world_at
+
+    w = world_at(49.5, -5.5)
+    w.run(60)
+    own = Q.Squadron(
+        id="his-convoy", name="his convoy", nation="britain", members=[PLAYER_ID, "x1"]
+    )
+    other = Q.Squadron(
+        id="their-convoy",
+        name="their convoy",
+        nation="britain",
+        commander="x2",
+        members=["x2", "x3"],
+    )
+    w.squadrons.add(own)
+    w.squadrons.add(other)
+
+    def line(kind, data):
+        return (Severity.NOTABLE, kind, "words", data)
+
+    for kind in ("squadron.lost", "squadron.parted"):
+        assert _seen_from_her_deck(w, line(kind, {"id": "x1", "squadron": "his-convoy"}))
+        assert not _seen_from_her_deck(w, line(kind, {"id": "x3", "squadron": "their-convoy"}))
+    assert not _seen_from_her_deck(
+        w, line("squadron.straggler", {"id": "x1", "squadron": "his-convoy"})
+    )
+    assert _seen_from_her_deck(w, line("prize.taken", {"captor": "x2", "prize": PLAYER_ID}))
+    assert _seen_from_her_deck(w, line("sail.spoke", {}))  # a line of no far kind is as it was
+
+
+def test_truth_7_659_an_act_given_again_is_counted_only_where_it_was_done():
+    """Item 2, the record: the acts applier counted an act of the day's budget for every
+    world order of the director it gave again, a refused one too, where the door counts only
+    an order done, so a replay by the acts could be held by a budget the play was not. Now a
+    refused or failed order given again is counted as nothing, and a done one as one."""
+    from freesail.agents import director as D
+    from freesail.core import acts
+
+    w = _directed_under("none")
+    before = D.budget_of(w).acts
+    acts._world_order(w, "director", {"text": "weather: nothing at all", "source": D.SOURCE})
+    acts._world_order(
+        w, "director", {"text": 'person: "Mr Nobody" goes ashore', "source": D.SOURCE}
+    )
+    assert D.budget_of(w).acts == before
+    acts._world_order(
+        w,
+        "director",
+        {"text": 'person: make "Mr Fox", a pilot, ashore at Falmouth', "source": D.SOURCE},
+    )
+    assert D.budget_of(w).acts == before + 1
+
+
+# ---------------------------------------------------------------------------
+# Package 90, A1d: a whole lateen aback, and on the bad hand, in a breeze (truths 7-670 to 7-672)
+# ---------------------------------------------------------------------------
+# The owner's decision of 2026-11-18: "A lateen taken aback should increase the strain on the
+# mast, as a backed square sail does, so that on the worse tack and not dipped, the sail may
+# strain the mast and, in high enough wind, risk damage." The lead's figures, ruled (nudge 18 and
+# 22): aback a great yard strains from about 28 kn and may carry away from about 35; on the bad
+# hand from about 40 and 49; the rules captain's board under 12 kn under a fifth of the rating.
+# docs/design/Design-Package90-Engine.md §2.4.3 and §2.2b. On the probes of `tests/rig_fixtures.py`
+# with `dipping` on each whole lateen (no committed file carries one), their lateen yards and masts
+# rated by the generator's rule (`tools/gen_ships.py`, `design_kn` in `DESIGN_WIND_KN["lower"]`:
+# a lower yard for its own sail, a lower mast for every sail on it), as the design measured them.
+# Seed 7, a steady northerly, the starboard tack 67.5 degrees off under plain sail trimmed,
+# settled 600 s. "Strains" is a load over the rating (`physics/strain.py`: wear over 1.0), "may
+# carry away" over one and a half times it (a chance at every substep over `CARRY_AWAY_RATIO`).
+
+
+def _a1d_probe(doc_fn, knots: float, tmp_path: Path):
+    """A lateen probe settled in `knots`, its lateen yards and masts rated by the generator's
+    rule; the World and those spars."""
+    from rig_fixtures import write_ship
+
+    from tools.gen_ships import DESIGN_WIND_KN, design_kn
+
+    doc = doc_fn()
+    for s in doc["sails"]:
+        if s.get("class") == "lateen" and not s.get("cut_at_mast"):
+            s["dipping"] = True
+    path = write_ship(doc, tmp_path, f"{doc_fn.__name__}-{knots:g}")
+    world = make_world(
+        7,
+        path,
+        Scenario(
+            wind_from_deg=0.0,
+            wind_speed_kn=knots,
+            gustiness=0.0,
+            variability=0.0,
+            ship_heading_deg=292.5,
+            ship_speed_kn=5.0,
+        ),
+    )
+    ship = world.ship
+    spars = []
+    for sl in ship.sails.values():
+        if sl.cls != "lateen":
+            continue
+        yard, mast = ship.yard_of(sl), ship.mast_of(sl)
+        on_mast = [s for s in ship.sails.values() if ship.mast_of(s) is mast]
+        lower = DESIGN_WIND_KN["lower"]
+        yard.rating_kn = float(design_kn([(sl.area_m2, sl.centre_height_m, sl.curve_class)], lower))
+        mast.rating_kn = float(
+            design_kn([(s.area_m2, s.centre_height_m, s.curve_class) for s in on_mast], lower)
+        )
+        spars += [yard, mast]
+    world.submit("set plain sail")
+    for i in range(600):
+        if i % 120 == 0 and i > 240:
+            world.submit("trim sails")
+        world.tick()
+    return world, spars
+
+
+def _a1d_peaks(world, spars, seconds: int) -> tuple[dict[str, float], int]:
+    """Each spar's peak load over its rating, and the seconds a lateen stood aback."""
+    peak = {sp.id: 0.0 for sp in spars}
+    aback = 0
+    for _ in range(seconds):
+        world.tick()
+        for sp in spars:
+            peak[sp.id] = max(peak[sp.id], sp.load_kn / sp.rating_kn)
+        aback += any(sl.backed for sl in world.ship.sails.values() if sl.cls == "lateen")
+    return peak, aback
+
+
+def _a1d_on_the_bad_hand(world) -> None:
+    """Every lateen's yard on the weather side of its mast, its cloth drawn round to leeward."""
+    from freesail.evolutions import trim as yard_trim
+
+    ship = world.ship
+    for sl in ship.sails.values():
+        if sl.cls == "lateen":
+            sl.lug_side = "starboard"  # the starboard tack: the weather side
+            yard_trim.set_sheet_angle(ship, sl, sl.sheet_angle, "larboard")
+
+
+def test_truth_7_670_a_great_lateen_taken_aback_strains_from_about_28_kn_and_risks_it_from_35(
+    tmp_path,
+):
+    """The tartane probe's great lateen taken aback by a shift with her way on (the wind come 20
+    degrees on her other bow, 120 s, nobody shifting it): under its yard's rating in 26 kn,
+    strained in 31 and not at risk, over one and a half times it in 38 (measured: 0.94 in 28,
+    1.26 in 31, 1.46 in 34, 1.71 in 37); its mast, carrying her topsail and head sails too, rated
+    higher and under its rating in 31. Her mizen's mast carries only its lateen and strains with
+    its yard, by the owner's words."""
+    from rig_fixtures import tartane_probe_doc
+
+    peaks = {}
+    for knots in (26.0, 31.0, 38.0):
+        world, spars = _a1d_probe(tartane_probe_doc, knots, tmp_path)
+        wind = world.wind
+        wind.follow(units.wrap_2pi(wind.base_direction - math.radians(87.5)), wind.base_speed)
+        world.scenario.wind_from_deg = math.degrees(wind.base_direction)
+        peaks[knots], aback = _a1d_peaks(world, spars, 120)
+        assert aback >= 10  # held aback, its cloth on the mast ("taken aback" after 10 s)
+    yard = [peaks[k]["main.lateen_yard"] for k in (26.0, 31.0, 38.0)]
+    assert yard[0] < 1.0 < yard[1] < 1.5 < yard[2], peaks
+    assert peaks[31.0]["main.mast"] < 1.0, peaks
+    for k in peaks:
+        assert peaks[k]["mizzen.mast"] == pytest.approx(peaks[k]["mizzen.lateen_yard"])
+
+
+def test_truth_7_671_a_lateen_on_the_bad_hand_strains_from_about_40_kn_and_risks_it_from_49(
+    tmp_path,
+):
+    """The polacre probe close-hauled with both lateens on the bad hand, each yard on the weather
+    side of its mast and its cloth drawn round to leeward (300 s): her fore lateen yard under its
+    rating in 38 kn, strained in 45 and not at risk, over one and a half times it in 52 (measured:
+    0.95 in 42, 1.37 in 46, 1.59 in 50), and never aback."""
+    from rig_fixtures import polacre_probe_doc
+
+    peaks = {}
+    for knots in (38.0, 45.0, 52.0):
+        world, spars = _a1d_probe(polacre_probe_doc, knots, tmp_path)
+        _a1d_on_the_bad_hand(world)
+        peaks[knots], aback = _a1d_peaks(world, spars, 300)
+        assert aback == 0
+    yard = [peaks[k]["fore.lateen_yard"] for k in (38.0, 45.0, 52.0)]
+    assert yard[0] < 1.0 < yard[1] < 1.5 < yard[2], peaks
+
+
+def test_truth_7_672_the_rules_captains_board_on_the_bad_hand_under_12_kn_is_under_a_fifth(
+    tmp_path,
+):
+    """The rules captain lies on the bad hand only by choice under 12 kn, for no more than a board
+    of 1,800 s (truth of A1c's keys): so lying, each lateen yard and mast of the tartane and the
+    polacre probes stays well under a fifth of its rating, under 0.15 (measured: 0.12 and 0.10
+    the tartane's, 0.08 and 0.10 the polacre's), and under its rating a part loses nothing.
+    The upper band holds `LATEEN_BAD_HAND_LOAD` (the lead's nudge 60, item 7): at 4.0 the
+    tartane's great yard reaches 0.19 and fails it, where under a fifth alone passed it; at 3.0
+    it reaches 0.145."""
+    from rig_fixtures import polacre_probe_doc, tartane_probe_doc
+
+    for doc_fn in (tartane_probe_doc, polacre_probe_doc):
+        world, spars = _a1d_probe(doc_fn, 12.0, tmp_path)
+        _a1d_on_the_bad_hand(world)
+        peaks, aback = _a1d_peaks(world, spars, 1800)
+        assert max(peaks.values()) < 0.15 and aback == 0, (doc_fn.__name__, peaks)
+        assert all(sp.condition == 100.0 for sp in spars)  # no wear under the rating
+
+
+# -- package 121 (the owner's word of 2026-11-20): her service is her papers' -----------------
+# A frigate under a privateer's papers (`papers: {service: privateer}`, the harbour's "Her
+# service") read "a King's ship" to the officer of the watch and to the director: the reading
+# and the readers beside it asked her captain's role or her wardroom, never her papers. Each
+# reader now asks `service.service_of` (her papers first, then her captain's role, then her
+# wardroom); a prize-master is said by his role. Truths 7-710 to 7-714, each through the
+# scenario door.
+
+
+_ROOT_121 = Path(__file__).resolve().parents[1]
+
+
+def _papered(service=None, *, ship=None, position=None, intent=None, nation=None, **papers):
+    """The naval cruise's frigate (data/scenarios/naval-cruise.yaml) through the scenario door,
+    as the harbour's maker writes it: her papers' service given, or none; another ship file,
+    another position, an intent where named."""
+    import copy
+    import tempfile
+
+    from freesail.world.scenarios import (
+        load_scenario,
+        make_scenario_world,
+        read_scenario_text,
+        write_scenario,
+    )
+
+    text, raw = read_scenario_text(_ROOT_121 / "data" / "scenarios" / "naval-cruise.yaml")
+    raw = copy.deepcopy(raw)
+    raw["papers"] = dict(raw.get("papers") or {}, **papers)
+    if service is not None:
+        raw["papers"]["service"] = service
+    if ship is not None:
+        raw["ship"] = dict(raw["ship"], file=ship)
+    if position is not None:
+        raw["position"] = position
+        for key in ("ships", "world_orders", "orders", "standing_orders"):
+            raw.pop(key, None)
+    if intent is not None:
+        raw["intent"] = intent
+    if nation is not None:
+        raw["nation"] = nation
+    path = Path(tempfile.mkdtemp()) / "papered.yaml"
+    write_scenario(raw, path, text)
+    return make_scenario_world(load_scenario(path), seed=7)
+
+
+def _put_on_sea(w, description, name, nation, where, intent):
+    from freesail.world import ships as S
+
+    w.vessels.serial += 1
+    spec = {
+        "description": description,
+        "name": name,
+        "nation": nation,
+        "position": where.to_dict(),
+        "goal": intent,
+        "intent": intent,
+    }
+    return w.vessels.add(S.vessel_from_spec(w, spec, w.vessels.serial))
+
+
+def test_truth_7_710_her_papers_name_her_service_to_every_station_and_the_director():
+    """The owner's frigate under a privateer's papers is told as a privateer, under a merchant's
+    as a merchantman, and with none as the King's ship her wardroom makes her: at the player's
+    prompt ('the ship'), at the officer's door and at the director's alike, said once (the
+    answer had been headed twice, "The ship: The ship:"). The shipped merchant ship on the
+    frigate's file (data/scenarios/merchant-ship.yaml) is a merchantman of the United States.
+    OLD: all three "a King's ship of Britain"; the merchant ship "a ship of the American
+    navy"."""
+    from freesail.agents import tools
+    from freesail.world.scenarios import load_scenario, make_scenario_world
+
+    head = "The ship: Amazon, "
+    said = {
+        None: "a 36-gun 18-pounder frigate of the Amazon class, ship-rigged; a King's ship of "
+        "Britain.",
+        "privateer": "a 36-gun 18-pounder frigate of the Amazon class, ship-rigged; a privateer "
+        "of Britain.",
+        "merchant": "a 36-gun 18-pounder frigate of the Amazon class, ship-rigged; a merchantman "
+        "of Britain.",
+    }
+    for service, words in said.items():
+        w = _papered(service)
+        prompt = w.submit("the ship").text
+        assert prompt.startswith(head + words), (service, prompt[:160])
+        assert "The ship: The ship:" not in prompt
+        for station in ("officer", "director"):
+            door = tools.submit_order(w, station, "the ship")
+            assert (head + words) in door and "The ship: The ship:" not in door, (station, door)
+        if service is not None:
+            assert "King's ship" not in prompt and "navy" not in prompt
+    m = make_scenario_world(
+        load_scenario(_ROOT_121 / "data" / "scenarios" / "merchant-ship.yaml"), 7
+    )
+    assert "; a merchantman of the United States." in m.submit("the ship").text
+    # the scenario door refuses a service it does not know, in words (package 121's
+    # follow-up; old: passed by in silence, her wardroom answering in its place)
+    import pytest
+
+    from freesail.world.scenarios import ScenarioError
+
+    with pytest.raises(ScenarioError) as refused:
+        _papered("a pirate")
+    said = str(refused.value)
+    assert "papers: service 'a pirate' is no service; say kings" in said, said
+    assert "privateer (a letter of marque) or merchant (a merchantman)" in said, said
+
+
+def test_truth_7_711_a_blockade_and_the_cover_of_the_trade_are_a_king_s_ships_alone():
+    """A blockade is a public force's, and the King's ships protect the trade: the frigate under
+    French colours in Plymouth Sound, France at war with Britain, is an enemy man of war in the
+    port's offing (which keeps a squadron in ordinary there from slipping out) only as a King's
+    ship, by her wardroom (no papers) or her papers; under a privateer's or a merchant's papers
+    she is none, and a British merchant brig half a mile off her at sea is covered only by the
+    King's ship; nor does a prize under her prize-master (the follow-up: no captor's King's
+    ship, as her reading says). OLD: her wardroom answered, and all four blockaded and
+    covered; the prize-master's ship by her hull's word or her service."""
+    from freesail.world import regimes as REG
+    from freesail.world import squadrons as Q
+    from freesail.world.geo import destination
+
+    for service, kings in (
+        (None, True),
+        ("kings", True),
+        ("privateer", False),
+        ("merchant", False),
+    ):
+        w = _papered(service, nation="france")
+        plymouth = w.dealings.ports["plymouth"]
+        assert REG._enemy_men_of_war_near(w, plymouth, "britain", 10.0) is kings, service
+        w = _papered(service, position={"lat_deg": 49.6, "lon_deg": -5.6})
+        north = destination(w.position, 0.0, 0.5 * units.NAUTICAL_MILE)
+        nancy = _put_on_sea(w, "merchant brig", "Nancy", "britain", north, "bound for 49 0 N 8 0 W")
+        assert Q._covered(w, nancy) is kings, service
+    # a prize under her prize-master is not her captor's King's ship (package 121's
+    # follow-up: as `ship_words` says): she neither blockades nor covers
+    w = _papered(None, nation="france")
+    w.captain.role = "prize-master"
+    assert REG._enemy_men_of_war_near(w, w.dealings.ports["plymouth"], "britain", 10.0) is False
+    w = _papered(None, position={"lat_deg": 49.6, "lon_deg": -5.6})
+    w.captain.role = "prize-master"
+    north = destination(w.position, 0.0, 0.5 * units.NAUTICAL_MILE)
+    nancy = _put_on_sea(w, "merchant brig", "Nancy", "britain", north, "bound for 49 0 N 8 0 W")
+    assert Q._covered(w, nancy) is False
+
+
+def test_truth_7_712_a_free_intent_takes_her_papers_role_before_her_wardrooms():
+    """Her captain given a passage and no role sails by her papers' service: a privateer's book
+    under a privateer's papers, a merchant's under a merchant's, the King's ship's with none
+    (her wardroom, package 86). OLD: the King's ship's book under all three."""
+    roles = {None: "kings-ship", "kings": "kings-ship", "privateer": "privateer"}
+    roles["merchant"] = "merchant"
+    for service, role in roles.items():
+        w = _papered(service, intent="bound for Falmouth")
+        assert w.captain.role == role, (service, w.captain.role)
+
+
+def test_truth_7_713_she_hails_answers_and_is_obeyed_as_her_papers_say():
+    """The hail by her service: with no words, a merchantman by her papers hails 'What ship is
+    that, and whither bound?' and the rest 'What ship is that?'; hailed herself, her captain
+    with no role, she answers as her service (a privateer 'The privateer Amazon of ...'; old, as
+    a merchantman by default; a merchantman by her papers as she did, pinned whole); and a
+    neutral merchantman told to heave to obeys a King's ship or a privateer (her letter of
+    marque carried the right to bring to and examine in war), and makes sail from a
+    merchantman by her papers. OLD: the King's ship's hail under all; the
+    neutral obeyed her whatever her service."""
+    from freesail.world import hail as H
+    from freesail.world.geo import destination
+
+    for service, hail, obeys in (
+        (None, "What ship is that?", True),
+        ("privateer", "What ship is that?", True),
+        ("merchant", "What ship is that, and whither bound?", False),
+    ):
+        w = _papered(service, position={"lat_deg": 49.6, "lon_deg": -5.6})
+        near = destination(w.position, 90.0, 0.2 * units.NAUTICAL_MILE)
+        dane = _put_on_sea(w, "merchant brig", "Fortuna", "denmark", near, "bound for 49 0 N 8 0 W")
+        assert dane.nation == "denmark"
+        hailed = w.submit("hail the Fortuna").text
+        assert f"by the trumpet: '{hail}'" in hailed, (service, hailed)
+        demand = w.submit("say to the Fortuna: heave to").text
+        assert ("Aye aye: heaving to." in demand) is obeys, (service, demand)
+        assert ("She makes no answer but sail." in demand) is not obeys, (service, demand)
+        shadow = w.vessels.player_shadow(w)
+        own = H.answer_by_table(w, shadow, "What ship is that?", other_world=w)
+        if service == "privateer":
+            assert own.startswith("The privateer Amazon of "), own
+        elif service is None:
+            assert "His Majesty's" in own and "on the King's service" not in own, own
+        else:
+            assert own == "The Amazon of Guernsey, from Guernsey, in ballast.", own
+
+
+def test_truth_7_714_the_regulations_bind_only_whom_they_bind_and_the_brig_keeps_her_look():
+    """No station of a ship the Regulations do not bind is told they do: the officer of the
+    watch of the frigate under a privateer's or a merchant's papers is told to report to the
+    captain 'what the officer of the watch reports to him', and with none 'what the Regulations
+    gave the lieutenant to report', and so is the notice when the captain goes below; the
+    wardroom's outlines, her people's duties from the
+    frigate's file, cite the Regulations only where they bind her. And another ship's lookout
+    sees the brig under a merchant's papers as the merchant brig, and under a privateer's as
+    the brig-sloop she looks (armed, full of men). OLD: the Regulations' words under all
+    three papers, in the brief and in the outlines; the brig under either papers the
+    brig-sloop."""
+    from freesail.agents import agent
+
+    for service, bound in ((None, True), ("privateer", False), ("merchant", False)):
+        w = _papered(service)
+        brief = agent.officer(world=w).brief
+        assert (agent.REGULATIONS_REPORT in brief) is bound, service
+        assert (agent.PLAIN_REPORT in brief) is not bound, service
+        assert "Regulations" not in brief or bound, service
+        # her people stay the frigate's file's: their duties said, the Regulations cited
+        # only where they bind her
+        captain = agent.station_outline(w, agent.CAPTAIN)
+        assert "her people and her orders are his" in captain, (service, captain)
+        assert ("the Regulations" in captain) is bound, (service, captain)
+        lines = " ".join(w.people.wardroom_lines())
+        assert ("the Regulations" in lines) is bound, service
+        # the officer seated (the scripted fake), the deck his, the captain gone below: the
+        # duty to report is said by the Regulations only where they bind her
+        from tests.test_officer import data_turns, seated
+
+        h, fake, _ = seated(w, [""] * 30)
+        assert w.submit("go below").kind == "captain.below"
+        w.run(600)
+        told = [n for d in data_turns(fake) for n in d.get("notices") or [] if "is below" in n]
+        assert len(told) == 1, (service, told)
+        plain = "The captain is below; his strange sails and his shifts of wind are yours to report"
+        regs = "The captain is below; the Regulations give you his strange sails"
+        assert told[0].startswith(regs if bound else plain), (service, told)
+
+    looks = {None: "brig-sloop", "privateer": "brig-sloop", "merchant": "merchant brig"}
+    for service, look in looks.items():
+        w = _papered(
+            service, ship="data/ships/brig.yaml", position={"lat_deg": 49.6, "lon_deg": -5.6}
+        )
+        assert w.vessels.player_shadow(w).description == look, service
+
+
+def test_truth_7_715_a_kings_ship_by_papers_or_wardroom_wears_her_pendant_and_the_others_not():
+    """Package 121's follow-up: she wears her flags by her service, her papers first. The naval
+    cruise's frigate, her captain with no role: with no papers (a King's ship by her wardroom)
+    or a King's papers she flies the red pendant at the main truck, at `the flags` and to
+    another ship's lookout ("she wears a pendant at the main: a man-of-war"); under a
+    privateer's or a merchant's papers her ensign alone. A merchant brig's file (no wardroom)
+    under a King's papers wears the pendant; under none, a privateer's or a merchant's, her
+    ensign alone, as before. OLD: every one of them her ensign alone (`world_role` read her
+    captain's role and the private signals, and a role-less King's ship wore the
+    merchantman's)."""
+    from freesail.world import flags as F
+
+    at = {"lat_deg": 49.6, "lon_deg": -5.6}
+    man_of_war = "she wears a pendant at the main: a man-of-war"
+    for ship, pendant, kings in (
+        (None, "the red pendant at the main truck", (None, "kings")),
+        ("data/ships/merchant-brig.yaml", "the long pendant at the main truck", ("kings",)),
+    ):
+        for service in (None, "kings", "privateer", "merchant"):
+            w = _papered(service, ship=ship, position=at)
+            assert w.captain.role == "", (ship, service)
+            w.run(60)
+            said = w.submit("the flags").text
+            seen = F.vessel_flies_words(w, w.vessels.player_shadow(w))
+            if service in kings:
+                assert said.endswith(f" at the peak; {pendant}."), (ship, service, said)
+                assert seen == man_of_war, (ship, service, seen)
+            else:
+                assert said.startswith("The flags: ") and said.endswith(" at the peak."), (
+                    ship,
+                    service,
+                    said,
+                )
+                assert "pendant" not in said and seen == "", (ship, service, said, seen)
+
+
+def test_truth_7_716_a_ship_whose_captains_role_answers_flies_what_she_flew():
+    """Package 121's follow-up: a ship whose captain's role answered her flags before flies
+    what she flew: with no papers every role wears its own, and under papers of the role's own
+    service (a commodore under a King's papers, a packet or a revenue cutter under a
+    merchant's) so does she; a prize-master keeps his under any papers. Only papers of another
+    service than her role's change her flags (her papers first)."""
+    from freesail.world import flags as F
+    from freesail.world.service import ROLE_SERVICE, SERVICE_ROLE
+
+    at = {"lat_deg": 49.6, "lon_deg": -5.6}
+    for role, service in ROLE_SERVICE.items():
+        plain = _papered(None, position=at)
+        plain.captain.role = role
+        assert F.world_role(plain) == role, role
+        plain.run(60)
+        flown = plain.submit("the flags").text
+        own = _papered(service, position=at)
+        own.captain.role = role
+        assert F.world_role(own) == role, (role, service)
+        own.run(60)
+        assert own.submit("the flags").text == flown, (role, service)
+        for other in ("kings", "privateer", "merchant"):
+            w = _papered(other, position=at)
+            w.captain.role = role
+            kept = role == "prize-master" or ROLE_SERVICE[role] == other
+            assert F.world_role(w) == (role if kept else SERVICE_ROLE[other]), (role, other)
+
+
+# ---------------------------------------------------------------------------
+# Package 125: the moment of the haul, a failed tack's words, and the jib she cannot be held
+# without (truths 7-760 to 7-769; docs/design/Report-Package125.md; docs/dev/TuningNotes.md,
+# "Package 125")
+# ---------------------------------------------------------------------------
+
+# The fleet's tacks by ship and wind, measured at seed 7 by the truths' own helpers (the wind from
+# the north, no gusts): for each committed ship that tacks under the truths' settle, the headings
+# from which she stays (of 290, 292.5 and 295), the band her stays fall in (the measured times less
+# and more thirty seconds, to the ten; JUDGEMENT, a band and not the seconds), and the count she
+# made on the trunk before this package, by what she did (the brig's two 20-knot tacks that fell
+# back on her old tack and were logged "Tacked" are not counted). The corvette (the Diana, joined
+# after the rest) measured so on the trunk at 939de7d6 and on this package's tree: her plain rows
+# are alike on both (7 of 15, her own truth E), and shortened in 25 knots she made 1 on the trunk
+# (from 290, 216 s) and makes 3 with her jib kept (184 to 189 s; `tests/test_diana.py`). Her
+# builder has since set her `slack_in_stays` by her measure (the lead's nudge 102; her report's
+# §20), and her rows are measured again with it on the trunk at 185a16d9, old beside new in her
+# rows' comments: under plain sail she makes 13 of 15, in 20 and 25 knots from every heading. Her
+# bands moved up with her slower tacks, each by the table's rule on her new seconds, and their
+# ceilings rose (the lead's nudge 111, item 1): 390 to 400 in 8 knots (369 s, 351 before), 220 to
+# 370 in 12 (312 to 331 s, 184 to 187), 270 to 380 in 15 (by heading now, 240, 350 and 380; 208 to
+# 341 s, 232 to 238), and shortened 220 to 240 in 20 knots (206 s, 175 to 182) and 220 to 230 in
+# 25 (196 to 197 s, 184 to 189). With the key her people wait for the wind ahead to haul when her
+# way is spent, and she comes round more slowly. Her shortened rows pass with the key and without
+# it, and so pin nothing of it. The merchant brig, the bilander and the smack are not in it:
+# under the truths' settle their tacks never begin (the first two's small watch still setting
+# their sail, the smack not close-hauled for the runner at these headings; the report's §3).
+# Since the lead's ruling on rule A (2026-11-27) a ship is slack in stays by her file alone: of
+# these the corvette alone, by her builder's measure; every other is hauled at the point as on the
+# trunk, the hermaphrodite brig's rows measured so (the report's §12). Under plain sail:
+FLEET_PLAIN = {
+    ("brig", 8): ((290.0, 292.5, 295.0), (130, 460), 3),
+    ("brig", 12): ((290.0, 292.5, 295.0), (340, 440), 3),
+    ("brig", 15): ((290.0, 292.5, 295.0), (410, 490), 3),
+    ("brig", 20): ((290.0,), (280, 350), 1),
+    ("brig", 25): ((290.0, 292.5, 295.0), (290, 540), 3),
+    ("cutter", 8): ((290.0, 292.5, 295.0), (100, 170), 3),
+    ("cutter", 12): ((290.0, 292.5, 295.0), (70, 140), 3),
+    ("cutter", 15): ((290.0, 292.5, 295.0), (70, 140), 3),
+    ("cutter", 20): ((290.0, 292.5, 295.0), (140, 210), 3),
+    ("cutter", 25): ((290.0, 292.5, 295.0), (190, 290), 3),
+    # her 8 knots passes without the key too (351 s inside 330 to 400): not a pin of it
+    ("corvette-20", 8): ((290.0,), (330, 400), 1),  # 369 s (351; old band 320 to 390)
+    ("corvette-20", 12): ((290.0, 292.5, 295.0), (280, 370), 3),  # 312-331 (184-187; 150 to 220)
+    # her 15 knots a band by heading (the lead's nudge 111, item 2; old, one band of 170 to 380,
+    # which held her tacks without the key too): from 290 208 s (232, inside this band as well,
+    # so that heading alone pins nothing of the key), 292.5 313 s (235), 295 341 s (238)
+    ("corvette-20", 15): (
+        (290.0, 292.5, 295.0),
+        {290.0: (170, 240), 292.5: (280, 350), 295.0: (310, 380)},
+        3,
+    ),
+    ("corvette-20", 20): ((290.0, 292.5, 295.0), (190, 270), 0),  # 228-232 (missed from each)
+    ("corvette-20", 25): ((290.0, 292.5, 295.0), (190, 310), 0),  # 220-273 (missed from each)
+    ("frigate-36", 8): ((290.0, 292.5, 295.0), (200, 270), 3),
+    ("frigate-36", 12): ((290.0, 292.5, 295.0), (140, 360), 3),
+    ("frigate-36", 15): ((290.0, 292.5, 295.0), (310, 480), 3),
+    ("frigate-36", 20): ((290.0, 292.5, 295.0), (190, 310), 3),
+    ("frigate-36", 25): ((290.0, 292.5, 295.0), (200, 310), 3),
+    ("hermaphrodite-brig", 8): ((290.0, 292.5, 295.0), (360, 450), 3),
+    ("hermaphrodite-brig", 12): ((290.0, 292.5, 295.0), (230, 300), 3),
+    ("hermaphrodite-brig", 15): ((290.0, 292.5, 295.0), (150, 230), 3),
+    ("hermaphrodite-brig", 20): ((290.0, 292.5, 295.0), (140, 210), 3),
+    ("hermaphrodite-brig", 25): ((290.0, 292.5, 295.0), (130, 200), 3),
+    ("lugger", 8): ((290.0, 292.5, 295.0), (150, 220), 3),
+    ("lugger", 12): ((290.0, 292.5, 295.0), (140, 210), 3),
+    ("lugger", 15): ((290.0, 292.5, 295.0), (140, 210), 3),
+    ("lugger", 20): ((290.0, 292.5, 295.0), (160, 230), 3),
+    ("lugger", 25): ((290.0, 292.5, 295.0), (160, 240), 3),
+    ("privateer-schooner", 8): ((290.0, 292.5, 295.0), (210, 280), 3),
+    ("privateer-schooner", 12): ((290.0, 292.5, 295.0), (130, 210), 3),
+    ("privateer-schooner", 15): ((290.0, 292.5, 295.0), (110, 180), 3),
+    ("privateer-schooner", 20): ((290.0,), (200, 270), 1),
+    ("privateer-schooner", 25): ((290.0, 292.5, 295.0), (120, 190), 3),
+    ("razee-44", 8): ((290.0,), (480, 550), 1),
+    ("razee-44", 12): ((290.0, 292.5, 295.0), (300, 420), 3),
+    ("razee-44", 15): ((290.0, 292.5, 295.0), (390, 520), 3),
+    ("razee-44", 20): ((290.0, 292.5, 295.0), (320, 410), 3),
+    ("razee-44", 25): ((290.0, 292.5, 295.0), (210, 310), 3),
+    ("seventy-four", 8): ((), None, 0),
+    ("seventy-four", 12): ((290.0, 292.5, 295.0), (170, 270), 3),
+    ("seventy-four", 15): ((290.0, 292.5, 295.0), (200, 290), 3),
+    ("seventy-four", 20): ((290.0, 292.5, 295.0), (250, 350), 3),
+    ("seventy-four", 25): ((290.0, 292.5, 295.0), (210, 300), 3),
+    ("sixty-four", 8): ((290.0,), (330, 400), 1),
+    ("sixty-four", 12): ((290.0, 292.5, 295.0), (180, 280), 3),
+    ("sixty-four", 15): ((290.0, 292.5, 295.0), (210, 300), 3),
+    ("sixty-four", 20): ((290.0, 292.5, 295.0), (240, 350), 3),
+    ("sixty-four", 25): ((290.0, 292.5, 295.0), (160, 320), 3),
+    ("topsail-schooner", 8): ((290.0, 292.5, 295.0), (210, 280), 3),
+    ("topsail-schooner", 12): ((290.0, 292.5, 295.0), (130, 210), 3),
+    ("topsail-schooner", 15): ((290.0, 292.5, 295.0), (110, 180), 3),
+    ("topsail-schooner", 20): ((290.0,), (200, 270), 1),
+    ("topsail-schooner", 25): ((290.0, 292.5, 295.0), (120, 190), 3),
+}
+# Shortened by the game's own `shorten sail`, run to its end, sixty seconds, then the helm put
+# down (the report's §1), in 20 and 25 knots:
+FLEET_SHORTENED = {
+    ("brig", 20): ((295.0,), (170, 240), 1),
+    ("brig", 25): ((290.0, 292.5, 295.0), (400, 500), 3),
+    ("cutter", 20): ((290.0, 292.5, 295.0), (60, 140), 3),
+    ("cutter", 25): ((290.0, 292.5, 295.0), (70, 140), 3),
+    # her two rows pass with the key and without it (her old seconds inside the new bands): they
+    # are not a pin of her slack in stays (the lead's nudge 111, item 3)
+    ("corvette-20", 20): ((290.0, 292.5, 295.0), (170, 240), 3),  # 206 s (175-182; 140 to 220)
+    ("corvette-20", 25): ((290.0, 292.5, 295.0), (160, 230), 1),  # her jib kept (D); 196-197 s
+    # (184-189; old band 150 to 220)
+    ("frigate-36", 20): ((290.0, 292.5, 295.0), (220, 300), 3),
+    ("frigate-36", 25): ((290.0, 292.5, 295.0), (170, 340), 3),
+    ("hermaphrodite-brig", 20): ((290.0, 292.5, 295.0), (100, 180), 3),
+    ("hermaphrodite-brig", 25): ((290.0, 292.5, 295.0), (120, 200), 3),
+    ("lugger", 20): ((290.0, 292.5, 295.0), (160, 230), 3),
+    ("lugger", 25): ((290.0, 292.5, 295.0), (180, 260), 3),
+    ("privateer-schooner", 20): ((290.0, 292.5, 295.0), (80, 150), 3),
+    ("privateer-schooner", 25): ((290.0, 292.5, 295.0), (80, 150), 3),
+    ("razee-44", 20): ((290.0, 292.5, 295.0), (330, 430), 3),
+    ("razee-44", 25): ((290.0, 292.5, 295.0), (230, 520), 3),  # 261 from 295 with her jib kept
+    ("seventy-four", 20): ((290.0, 292.5, 295.0), (150, 290), 3),
+    ("seventy-four", 25): ((290.0, 292.5, 295.0), (170, 320), 3),
+    ("sixty-four", 20): ((290.0, 292.5, 295.0), (190, 290), 3),
+    ("sixty-four", 25): ((290.0, 292.5, 295.0), (170, 310), 3),
+    ("topsail-schooner", 20): ((290.0, 292.5, 295.0), (80, 150), 3),
+    ("topsail-schooner", 25): ((290.0, 292.5, 295.0), (80, 150), 3),
+}
+
+TACK_ENDS = ("ship.tacked", "ship.missed_stays", "evolution.failed")
+FLEET_HEADINGS = (290.0, 292.5, 295.0)
+
+
+def _idle_125(world, limit: int) -> None:
+    """Run her until no evolution of hers is under way, trimmed every two minutes, at most
+    `limit` seconds."""
+    for i in range(limit):
+        runner = world.ship.extra.get("evolutions")
+        if not getattr(runner, "instances", None):
+            return
+        world.tick()
+        if i % 120 == 60:
+            world.submit("trim sails")
+
+
+def _fleet_tack(world, made: bool, band) -> None:
+    world.submit("tack ship")
+    done, seconds = until(world, TACK_ENDS, 900)
+    kinds = [e.kind for e in done]
+    if made:
+        assert kinds == ["ship.tacked"], [e.text for e in done]
+        assert band[0] <= seconds <= band[1], seconds
+        assert world.ship.dyn.tack == "larboard"
+    else:
+        assert "ship.tacked" not in kinds, [e.text for e in done]
+
+
+def test_truth_7_760_no_ship_tacks_worse_than_she_did():
+    """Package 125 (truth 7-760, the table's own check): in every cell of the fleet's tables, plain
+    and shortened, she stays from at least as many headings as she did on the trunk before this
+    package, by what she did. Of today's ship files the corvette's alone makes her slack in stays
+    (the lead's ruling on rule A of 2026-11-27; set by her builder by her measure, the lead's
+    nudge 102), and she stays from more headings for it; every other is hauled at the point as on
+    the trunk, the hermaphrodite brig and the two schooners, whose way is under two fifths there
+    (0.17 to 0.33), with the rest. Old: no ship file of today's made her slack in stays."""
+    for table in (FLEET_PLAIN, FLEET_SHORTENED):
+        for key, (made, band, trunk) in table.items():
+            assert len(made) >= trunk, key
+            assert (band is None) == (not made), key
+
+
+# Package 133: the cells of the plain table whose settle is run on till nothing of hers is in
+# hand before she is put about (the truth's docstring has the measure)
+FLEET_PLAIN_SAIL_MADE_FIRST = frozenset(
+    {
+        ("privateer-schooner", 12),
+        ("privateer-schooner", 15),
+        ("topsail-schooner", 12),
+        ("topsail-schooner", 15),
+    }
+)
+
+
+@pytest.mark.parametrize(
+    ("ship", "wind_kn", "heading"),
+    [(s, w, h) for (s, w) in sorted(FLEET_PLAIN) for h in FLEET_HEADINGS],
+)
+def test_truth_7_761_the_fleet_goes_about_under_plain_sail(ship, wind_kn, heading):
+    """Package 125 (truth 7-761): the fleet's tacks under all plain sail, 8 to 25 knots, each
+    case its outcome by the table and, made, its band (the corvette's in 15 knots its heading's,
+    the lead's nudge 111). **No ship goes about worse than she did.**
+
+    Package 133 (the fixture re-aimed for the two schooners in 12 and 15 knots, twelve cases; the
+    table is the trunk's text whole). The truths' settle gives `set plain sail` and `brace sharp
+    up` together and waits a thousand seconds. A schooner so settled loses her way and rounds up
+    as her foresail and mainsail go up, and since the package (carried fault 29, 29c) her head
+    sails are set before her fore topsail to pay her off: her fore topsail is set at 1,039 s
+    for 585 in 15 knots and at 966 s for 552 in 12, and at a thousand seconds the settle's own
+    braces and trims are still in hand. Put about then she took 259 to 293 s in 12 knots (the
+    band 130 to 210; 168 to 171 before) and 225 to 236 s in 15 (110 to 180; 142 before): the
+    tack waiting for the work in hand, not her going about. Those twelve cases are run on,
+    trimmed every two minutes, until nothing of hers is in hand (`_idle_125`, bounded, and
+    asserted reached; as the shortened table's truth runs her), and then put about: 167 to 171 s
+    and 142 s, as before the package, inside the trunk's bands. Every other case has the
+    trunk's settle and stands inside the trunk's pins (a reader's measure: with the trunk's
+    settle these twelve alone fell outside them)."""
+    made, band, _ = FLEET_PLAIN[(ship, wind_kn)]
+    if isinstance(band, dict):  # a band by heading (the corvette's 15 knots)
+        band = band[heading]
+    world = close_hauled_on_starboard(f"data/ships/{ship}.yaml", knots_=wind_kn, heading=heading)
+    if (ship, wind_kn) in FLEET_PLAIN_SAIL_MADE_FIRST:
+        _idle_125(world, 1800)
+        # she reached it (a reader's finding: at the bound she would have been put about anyhow)
+        assert not world.ship.extra["evolutions"].instances
+    _fleet_tack(world, heading in made, band)
+
+
+@pytest.mark.parametrize(
+    ("ship", "wind_kn", "heading"),
+    [(s, w, h) for (s, w) in sorted(FLEET_SHORTENED) for h in FLEET_HEADINGS],
+)
+def test_truth_7_762_the_fleet_goes_about_shortened(ship, wind_kn, heading):
+    """Package 125 (truth 7-762): the same shortened by the game's own `shorten sail` in 20 and 25
+    knots, the shortening run to its end (six to eight seconds a case: the slow tier, by its
+    node ids in tests/conftest.py's `SLOW_TESTS`)."""
+    made, band, _ = FLEET_SHORTENED[(ship, wind_kn)]
+    world = close_hauled_on_starboard(f"data/ships/{ship}.yaml", knots_=wind_kn, heading=heading)
+    _idle_125(world, 900)
+    world.submit("shorten sail")
+    world.tick()
+    _idle_125(world, 1500)
+    run(world, 60)
+    _fleet_tack(world, heading in made, band)
+
+
+def _haul_moment(ship: str, wind_kn: float, heading: float, slack: bool = False) -> dict:
+    """Her head off the wind, and her way against her way at "helm's a-lee", at the tick the
+    tack's "mainsail haul" is called (the script's phase read each tick); `slack`, her file's
+    habit of being slack in stays set in memory on the ship as loaded (the frigate's and the
+    hermaphrodite brig's files have it not; of today's files the corvette's alone sets it)."""
+    from freesail.evolutions.scripts import TackScript
+
+    world = close_hauled_on_starboard(f"data/ships/{ship}.yaml", knots_=wind_kn, heading=heading)
+    if slack:
+        world.ship.spec.slack_in_stays = True
+    world.submit("tack ship")
+    for _ in range(300):
+        world.tick()
+        runner = world.ship.extra.get("evolutions")
+        tack = [i.script for i in runner.instances if isinstance(i.script, TackScript)]
+        if tack and tack[0].phase not in ("ready", "in_studding_sails", "helm_down"):
+            sc = tack[0]
+            return {
+                "off": off_wind(world),
+                "share": world.ship.dyn.speed / sc.speed_at_helm,
+                "through": sc.through,
+            }
+    raise AssertionError("no haul in 300 s")
+
+
+def test_truth_7_763_a_ship_known_slack_in_stays_hauls_with_the_wind_ahead_any_other_at_the_point():
+    """Package 125 (truth 7-763), Luce 1884 p. 417's two readings: the after yards hauled "with
+    the wind ahead or a point on the bow"; the second moment a habit of the ship, said in her
+    file (`ship.slack_in_stays`; the lead's ruling on rule A of 2026-11-27). **A ship whose
+    people know her slack in stays hauls with the wind ahead once her way is under two fifths;
+    any other at the point, whatever her way.** The frigate in 15 knots keeps half her way and
+    more at the point (0.53 measured) and hauls there, her head 8 to 11.25 degrees off. The
+    hermaphrodite brig keeps under two fifths (0.16 there): as her file has her (no habit),
+    hauled at the point as the frigate is; with the habit set on her in memory, with her head
+    within half a degree of the wind, or through it (read at the tick's end, within a degree
+    and a half). A rule that made every ship slack fails the first brig; one that made none,
+    the second."""
+    smart = _haul_moment("frigate-36", 15.0, 292.5)
+    assert smart["share"] >= 0.4 and 8.0 <= smart["off"] <= 11.25, smart
+    unknown = _haul_moment("hermaphrodite-brig", 15.0, 292.5)
+    assert unknown["share"] < 0.4 and 8.0 <= unknown["off"] <= 11.25, unknown
+    slack = _haul_moment("hermaphrodite-brig", 15.0, 292.5, slack=True)
+    assert slack["share"] < 0.4, slack
+    # read at the end of the tick the haul is called in, her head swung on by then (1.09 deg)
+    assert slack["off"] <= 1.5 or slack["through"], slack
+
+
+def test_truth_7_763c_a_ship_slack_in_stays_with_two_fifths_of_her_way_hauls_at_the_point():
+    """Package 125 (truth 7-763, the reader's mutant M02 on b5ddfa6a): the two-fifths figure
+    (`HAUL_WAY_FRACTION`) pinned for a ship that is slack in stays. **Slack in stays, she still
+    hauls at the point while she keeps two fifths of her way and more; only with her way gone
+    under that is the haul held for the wind ahead.** The frigate in 15 knots, the habit set on
+    her in memory, keeps 0.53 of her way at the point and hauls there, her head 8 to 11.25
+    degrees off, as without it; a figure of one (all her way) holds her haul for the wind
+    ahead and fails here, and one of none hauls the hermaphrodite brig at the point and fails
+    truth 7-763."""
+    slack = _haul_moment("frigate-36", 15.0, 292.5, slack=True)
+    assert 0.4 <= slack["share"] < 1.0, slack
+    assert 8.0 <= slack["off"] <= 11.25 and not slack["through"], slack
+
+
+def test_truth_7_763b_a_ship_known_slack_in_stays_is_said_so_in_the_ship():
+    """Package 125 (truth 7-763, the lead's ruling on rule A, item 4): her people know the habit,
+    and the reading `the ship` says it in one line after her class: "She is slack in stays: when
+    her way is gone in going about, the after yards are hauled with the wind ahead, not a point
+    on the bow." A ship without it is told none. Of today's ship files the corvette's alone has
+    it, set by her builder (the lead's nudge 102), and her reading's test pins her line
+    (`tests/test_diana.py`); old: no ship file of today's had it."""
+    from freesail.api.readings import ship_words
+
+    line = (
+        "She is slack in stays: when her way is gone in going about, the after yards are "
+        "hauled with the wind ahead, not a point on the bow."
+    )
+    world = close_hauled_on_starboard("data/ships/hermaphrodite-brig.yaml", knots_=15.0)
+    assert "slack in stays" not in ship_words(world)
+    world.ship.spec.slack_in_stays = True
+    said = ship_words(world)
+    assert said.startswith("The ship: ") and line in said, said
+    # after her class, before her guns
+    assert said.split(line)[1].lstrip().startswith(("Her guns: ", "She carries no guns.")), said
+
+
+def test_truth_7_764_a_tack_that_falls_back_is_said_to_have_missed_stays():
+    """Package 125 (truth 7-764), on a square rig: the brig in 20 knots from 292.5 comes through
+    the wind to some 90 degrees off, gathers sternway (her helm shifted hard over for it) and
+    falls back through the wind on to her old tack. **What she did is said: she missed stays,
+    and the line says how.** Urgent, and never "Tacked". Old: "Tacked; braced up on the starboard
+    tack, heading SW by S (211°)." at 459 s."""
+    world = close_hauled_on_starboard("data/ships/brig.yaml", knots_=20.0, heading=292.5)
+    world.submit("tack ship")
+    done, seconds = until(world, TACK_ENDS, 900)
+    assert [e.kind for e in done] == ["ship.missed_stays"], [e.text for e in done]
+    assert done[0].text.startswith(
+        "Missed stays: she came through the wind and fell back on her old tack. Up helm; "
+    )
+    assert done[0].severity.value == "urgent"
+    assert 400 <= seconds <= 520, seconds  # the timeout's end, as before (459 s)
+    assert world.ship.dyn.tack == "starboard"
+
+
+@pytest.mark.parametrize("held", ["old tack", "in irons"])
+def test_truth_7_765_a_fore_and_afters_failed_tack_is_said_as_she_lies(held):
+    """Package 125 (truth 7-765), on a fore-and-aft rig: the cutter put about in 15 knots and,
+    from the moment she is steadying on her new course, held on her old tack (her head at 292.5,
+    as she was), or with her head five degrees off the wind, until the timeout. **She is said to
+    have missed stays, fallen back on her old tack or in irons, and not to have tacked.** (Her
+    own tacks come round; this is the line's truth for a rig with no yards to square.)"""
+    from freesail.evolutions.scripts import TackScript
+
+    world = close_hauled_on_starboard("data/ships/cutter.yaml", knots_=15.0, heading=292.5)
+    world.submit("tack ship")
+    start = world.clock.tick
+    lie = math.radians(292.5 if held == "old tack" else 355.0)
+    for _ in range(900):
+        world.tick()
+        runner = world.ship.extra.get("evolutions")
+        tack = [i.script for i in runner.instances if isinstance(i.script, TackScript)]
+        if tack and tack[0].phase in ("steady", "missed"):
+            world.ship.dyn.heading = lie
+            world.ship.dyn.r = 0.0
+        if [e for e in world.log if e.kind in TACK_ENDS and e.tick > start]:
+            break
+    done = [e for e in world.log if e.kind in TACK_ENDS and e.tick > start]
+    assert [e.kind for e in done] == ["ship.missed_stays"], [e.text for e in done]
+    why = (
+        "she came through the wind and fell back on her old tack"
+        if held == "old tack"
+        else "she lies in irons, her head in the wind"
+    )
+    assert done[0].text.startswith(f"Missed stays: {why}. "), done[0].text
+
+
+def _settled_for_shortening(ship: str, wind_kn: float, heading: float):
+    world = close_hauled_on_starboard(f"data/ships/{ship}.yaml", knots_=wind_kn, heading=heading)
+    _idle_125(world, 900)
+    return world
+
+
+def test_truth_7_766_the_jib_she_cannot_be_held_without_is_left_on_her_and_said():
+    """Package 125 (truth 7-766): in 25 knots close-hauled the frigate's jib is loaded to three
+    quarters of its rating, and taken in she would want some ten degrees of helm of her 35 to hold
+    her (a quarter of the travel is the line). **The game's `shorten sail` leaves it on her and
+    says so**, the storm staysails not called for it; shortened, she keeps her course and her way
+    (65 to 72 degrees off, 6 to 9 knots measured 7.1 to 8.3). Old: the jib hauled down, and she
+    griped to 61 degrees off at the worst and came back. In 20 knots, its load under the line,
+    nothing is said of it."""
+    from freesail.ship.parts import SailState
+
+    world = _settled_for_shortening("frigate-36", 25.0, 292.5)
+    reply = world.submit("shorten sail")
+    assert (
+        "The jib is left on her: she gripes, and her helm will not hold her without it. It is "
+        "carried at its limit: the next 'shorten sail' takes it in, or 'take in the jib'. Not "
+        "done:" in reply.text
+    ), reply.text
+    assert "storm staysail" not in reply.text, reply.text  # not called for in its place
+    world.tick()
+    _idle_125(world, 1500)
+    assert world.ship.sails["jib"].state == SailState.SET
+    assert 65.0 <= off_wind(world) <= 72.0 and 6.0 <= knots(world) <= 9.0
+    calm = _settled_for_shortening("frigate-36", 20.0, 292.5)
+    assert "left on her" not in calm.submit("shorten sail").text
+
+
+def test_truth_7_767_a_jib_over_its_rating_is_taken_in_and_the_players_order_obeyed():
+    """Package 125 (truth 7-767): the jib is kept only while it is under its whole rating; over
+    it, `shorten sail` takes it in as before (it is straining, and blows out at 1.8 of it). And
+    the player's own `take in the jib` is obeyed whatever her helm wants."""
+    from freesail.orders import storm
+
+    world = _settled_for_shortening("frigate-36", 25.0, 292.5)
+    jib = world.ship.sails["jib"]
+    taken, kept = storm.loaded_jibs(world.ship)
+    assert kept == [jib] and taken == []
+    rating = jib.effective_cloth_rating_kn
+    jib.load_kn = 1.05 * rating
+    taken, kept = storm.loaded_jibs(world.ship)
+    assert taken == [jib] and kept == []
+    reply = world.submit("take in the jib")
+    assert reply.kind != "order.rejected", reply.text
+    for _ in range(300):
+        world.tick()
+    assert not jib.is_set
+
+
+def test_truth_7_767b_a_kept_jib_is_kept_once_at_its_limit_and_its_strain_names_its_order():
+    """Package 125 (truth 7-767, the lead's list of 2026-11-27, item 2): a jib `shorten sail` left
+    on her is carried at its limit, and the deck says what takes it in. **Its strain's line names
+    the order that eases it** ("Jib straining at the bolt-ropes: take in the jib.", said alone;
+    "stretched drum-tight; it will not stand much more: take in the jib." past the carrying away),
+    **and the next `shorten sail` takes it in**, as its reply said, though its load and her helm
+    are as they were. Once it is in, it is forgotten. Old: no jib kept; a jib's strain named no
+    order."""
+    from freesail.orders import storm
+    from freesail.physics import strain
+
+    world = _settled_for_shortening("frigate-36", 25.0, 292.5)
+    jib = world.ship.sails["jib"]
+    world.submit("shorten sail")
+    world.tick()
+    _idle_125(world, 1500)
+    assert jib.is_set and world.ship.extra.get(storm.KEPT) == {"jib": True}
+    # her helm wants it as much as it did, and it is the mark that takes it in
+    stop = world.ship.hull.spec.rudder.max_angle_deg
+    assert math.degrees(storm.helm_without(world.ship, [jib])) > storm.HELM_IN_HAND_SHARE * stop
+    assert storm.loaded_jibs(world.ship) == ([jib], [])
+    n = len(world.ship.notes)  # the deck's notes, logged at the next tick
+    strain._warn(world.ship, strain.StrainState(), jib, 1.1)
+    strain._warn(world.ship, strain.StrainState(), jib, 1.7)
+    said = [note[2] for note in world.ship.notes[n:] if note[1] == "strain.warning"]
+    assert said == [
+        "Jib straining at the bolt-ropes: take in the jib.",
+        "Jib stretched drum-tight; it will not stand much more: take in the jib.",
+    ], said
+    reply = world.submit("shorten sail")
+    assert "left on her" not in reply.text, reply.text
+    for _ in range(600):
+        world.tick()
+    assert not jib.is_set
+    assert storm.KEPT not in world.ship.extra  # forgotten once it is in
+    n = len(world.ship.notes)
+    strain._warn(world.ship, strain.StrainState(), jib, 1.1)
+    assert [note[2] for note in world.ship.notes[n:]] == ["Jib straining at the bolt-ropes."]
+
+
+def _settled_as_the_gate(ship: str, wind_kn: float, heading: float):
+    """The lead's reader's settle (seed 7, the default gusts): plain sail set and braced sharp up
+    on the starboard tack with her head at `heading` (or trimmed), run to the end of it, trimmed,
+    run to the end of that and a minute more."""
+    world = make_world(
+        7,
+        f"data/ships/{ship}.yaml",
+        Scenario(
+            wind_from_deg=0.0,
+            wind_speed_kn=wind_kn,
+            ship_heading_deg=heading,
+            ship_speed_kn=4.0,
+        ),
+    )
+    world.submit("set plain sail")
+    world.submit("brace sharp up on the starboard tack" if heading > 280.0 else "trim sails")
+    for limit in (4000, 600):
+        for _ in range(limit):
+            runner = world.ship.extra.get("evolutions")
+            if not getattr(runner, "instances", None):
+                break
+            world.tick()
+        if limit == 4000:
+            world.submit("trim sails")
+    for _ in range(60):
+        world.tick()
+    return world
+
+
+def test_truth_7_768_a_jib_the_storm_canvas_shifts_is_taken_in_as_before_and_never_said_kept():
+    """Package 125 (truth 7-768, the lead's list of 2026-11-27, item 3): in forty knots with the
+    wind abeam the schooner's jib is loaded to three quarters of its rating and her helm would
+    want it, but `shorten sail` sets her storm jib, bent in the jib's place: **the jib is shifted
+    for it, its take-in ordered as before, and it is never said to be left on her**. Before this
+    item her reply said "The storm jib to be set as soon as it is bent. The jib is left on her:
+    she gripes, and her helm will not hold her without it." and the jib was shifted for the storm
+    jib all the same; before package 125, the reply of this hash."""
+    from freesail.orders import storm
+
+    world = _settled_as_the_gate("topsail-schooner", 40.0, 270.0)
+    jib = world.ship.sails["jib"]
+    assert 0.75 <= jib.load_kn / jib.effective_cloth_rating_kn < 1.0
+    assert storm.loaded_jibs(world.ship)[1] == [jib]  # her helm alone would keep it
+    lines, kept = storm.shortening_plan(world.ship, storm.true_wind_kn(world.ship))
+    assert kept == [] and "take in the jib" in lines and storm.STORM_LINE in lines
+    reply = world.submit("shorten sail")
+    assert "The storm jib to be set as soon as it is bent." in reply.text, reply.text
+    assert "left on her" not in reply.text, reply.text
+    assert storm.KEPT not in world.ship.extra
+
+
+def test_truth_7_769_a_loaded_jib_her_helm_can_do_without_is_taken_in():
+    """Package 125 (truth 7-769, the lead's list of 2026-11-27, item 4): the bilander close-hauled
+    in thirty knots has her jib loaded to 0.89 of its rating, and taken in she would want four
+    degrees and a half of helm, an eighth of her rudder's travel, under `HELM_IN_HAND_SHARE` of
+    it: **`shorten sail` takes it in**, the order waiting for hands behind the topgallant and the
+    reef ("Not hands enough on deck to take in the jib"), and says nothing of keeping it."""
+    from freesail.orders import storm
+
+    world = _settled_as_the_gate("bilander", 30.0, 292.5)
+    jib = world.ship.sails["jib"]
+    assert 0.75 <= jib.load_kn / jib.effective_cloth_rating_kn < 1.0
+    wanted = math.degrees(storm.helm_without(world.ship, [jib]))
+    stop = world.ship.hull.spec.rudder.max_angle_deg
+    assert 0.0 < wanted < storm.HELM_IN_HAND_SHARE * stop, wanted
+    assert storm.loaded_jibs(world.ship) == ([jib], [])
+    n = len(world.log)
+    reply = world.submit("shorten sail")
+    assert "left on her" not in reply.text, reply.text
+    world.tick()
+    assert storm._work_on(world.ship, "jib")
+    assert any(
+        e.text.startswith("Not hands enough on deck to take in the jib") for e in world.log[n:]
+    ), [e.text for e in world.log[n:]]

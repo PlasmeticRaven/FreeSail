@@ -86,6 +86,7 @@ __all__ = [
     "Vessels",
     "polar_of",
     "rig_height_m",
+    "rigged",
     "vessel_from_spec",
 ]
 
@@ -247,10 +248,10 @@ DESCRIPTIONS: dict[str, dict[str, str]] = {
     },
     # package 75 (docs/design/Design-Ship-Indefatigable.md §8; D16 (a)): the Indefatigable as
     # built, an Ardent-class 64 of 1784, and as razeed in 1795, a 44 cut down from her; the
-    # tops make out a ship
+    # tops make out a ship of the line as the 74 (below), the razee a ship
     "sixty-four": {
         "file": "data/ships/sixty-four.yaml",
-        "rig": "a ship",
+        "rig": "a ship of the line",
         "what": "a sixty-four, a ship of the line of two tiers of ports",
     },
     "razee": {
@@ -276,13 +277,69 @@ DESCRIPTIONS: dict[str, dict[str, str]] = {
         "what": "a bilander, a merchantman under a settee main, deep laden",
     },
     # package 75 (docs/design/Design-Ship-Bellerophon.md §8): HMS Bellerophon, the
-    # Arrogant-class 74 of 1786, a third rate; the tops make out a ship, the glass her two tiers
+    # Arrogant-class 74 of 1786, a third rate. The tops make out a ship of the line at her
+    # rig's distance, the glass what she is. The lead's ruling of 2026-11-12, (1): her size and
+    # her two tiers are what a lookout tells first of a ship of the line, so her class (rank 4,
+    # `captains._SIZE_WORDS`) is known there (JUDGEMENT on the distance, `RIG_MADE_OUT_NM`).
+    # Before it she was "a ship" there, a frigate's class, until made out.
     "seventy-four": {
         "file": "data/ships/seventy-four.yaml",
-        "rig": "a ship",
+        "rig": "a ship of the line",
         "what": "a seventy-four, a ship of the line, fourteen ports a tier",
     },
+    # package 90 (docs/design/Design-Ship-Tartane.md §8, §9): the Provençal tartane under her great
+    # lateen and square topsail, the trader; and the Spanish guarda-costa of the same hull in a
+    # file of her own (one class in two roles), made out armed and a King's by the glass. The
+    # tops make out a tartane at the rig's distance (her great lateen yard longer than her hull)
+    "tartane": {
+        "file": "data/ships/tartane.yaml",
+        "rig": "a tartane",
+        "what": "a tartane, a coaster under her great lateen, deep laden",
+    },
+    "guarda-costa tartane": {
+        "file": "data/ships/coastguard-tartane.yaml",
+        "rig": "a tartane",
+        "what": "a King's tartane, armed, a guarda-costa",
+    },
+    # package 90 (docs/design/Design-Ship-Diana.md §8): the corvette Diana, the Danish light
+    # frigate of 1804 in the Spanish navy to 1832. The tops make out a ship at her rig's distance,
+    # a frigate's class until made out (JUDGEMENT, held as designed by the lead's nudge 32: her
+    # design's §17.2 item 1);
+    # the glass her one tier of eleven ports in a flush side, the brig-sloop's class
+    "corvette": {
+        "file": "data/ships/corvette-20.yaml",
+        "rig": "a ship",
+        "what": "a corvette, flush-decked, eleven ports a side",
+    },
+    # package 90 (docs/design/Design-Ship-PurisimaConcepcion.md §8): the three-decker Purísima
+    # Concepción, the Spanish first rate of 112 as rebuilt. The tops make out a three-decker at her
+    # rig's distance, her size and her three tiers being what a lookout tells first of her (the
+    # lead's ruling 17 of 2026-11-12 for a ship of the line; JUDGEMENT on the distance, as the
+    # 74's), her class a rank above the line (`captains._SIZE_WORDS`); the glass her three tiers of
+    # sixteen ports a side as rebuilt
+    "three-decker": {
+        "file": "data/ships/three-decker.yaml",
+        "rig": "a three-decker",
+        "what": "a three-decker, sixteen ports a tier",
+    },
 }
+# Her rig's word (`DESCRIPTIONS`' `rig`, a vessel's `kind`) is what the tops make out of her at the
+# rig's distance, and for a two-decker that is her class, "a ship of the line" (the lead's ruling 17
+# of 2026-11-12, 53c14457). How she is rigged is another thing: a ship of the line is ship-rigged,
+# her main topsail laid aback when she lies to, and "His Majesty's ship" by her hail. The readers of
+# how she is rigged read `rigged` (the whole-change review of 80e703c7, sources-1 and gundeck-3: the
+# made-out word served the hail's answer, "His Majesty's ship of the line Bellerophon", and the
+# glass's "her sails aback" for a two-decker lying to, where both read as a ship's before it).
+RIGGED_AS = {"a ship of the line": "a ship", "a three-decker": "a ship"}
+
+
+def rigged(kind: str) -> str:
+    """How a vessel of the rig's word `kind` is rigged, in the same words: a ship of the line is a
+    ship; every other rig's word is its own."""
+    word = str(kind or "")
+    return RIGGED_AS.get(word, word)
+
+
 _DESCRIPTION_WORDS = {
     "a frigate": "frigate",
     "frigate": "frigate",
@@ -360,6 +417,42 @@ _DESCRIPTION_WORDS = {
     "a line-of-battle ship": "seventy-four",
     "line-of-battle ship": "seventy-four",
     "a line of battle ship": "seventy-four",
+    # package 90 (Design-Ship-Tartane.md §9): her rig's word, Falconer's and Steel's spelling
+    # ("tartan") and the Spanish ("tartana"); the guarda-costa's, and James's "garda-costa"
+    "a tartane": "tartane",
+    "tartane": "tartane",
+    "a tartan": "tartane",
+    "tartan": "tartane",
+    "a tartana": "tartane",
+    "tartana": "tartane",
+    "a guarda-costa": "guarda-costa tartane",
+    "guarda-costa": "guarda-costa tartane",
+    "a garda-costa": "guarda-costa tartane",
+    "garda-costa": "guarda-costa tartane",
+    "a guarda-costa tartane": "guarda-costa tartane",
+    "guarda-costa tartane": "guarda-costa tartane",
+    # package 90 (Design-Ship-Diana.md §8.2): the corvette's words and the ship-sloop's; never "a
+    # sloop of war" (the brig-sloop's), "a light frigate" or "a frigate", which would rank her a
+    # frigate made out
+    "a corvette": "corvette",
+    "corvette": "corvette",
+    "a ship-sloop": "corvette",
+    "ship-sloop": "corvette",
+    "a ship sloop": "corvette",
+    "ship sloop": "corvette",
+    # package 90 (Design-Ship-PurisimaConcepcion.md §8.2): the three-decker's words, a first
+    # rate's and a hundred-and-twelve's; "a ship of the line" stays the 74's
+    "a three-decker": "three-decker",
+    "three-decker": "three-decker",
+    "a three decker": "three-decker",
+    "three decker": "three-decker",
+    "a first rate": "three-decker",
+    "first rate": "three-decker",
+    "a first-rate": "three-decker",
+    "first-rate": "three-decker",
+    "a hundred-and-twelve": "three-decker",
+    "a 112": "three-decker",
+    "a ship of the line of three decks": "three-decker",
 }
 
 
@@ -645,6 +738,11 @@ class Vessel:
     # crewed promotion. A vessel in a checkpoint from before loads on passage.
     state: str = "on passage"
     saved_plan: list[tuple[Any, ...]] | None = None
+    # the mark of a course the director gave her (package 118: `shape a course for <a
+    # position>`, `steer <a point>`): at its end, with nothing after it, she lies to there
+    # until her next order, as the answer to the order says, and is not put out of the
+    # world; None for every other leg (her own voyage ends as it did)
+    ordered_mark: Any = None
     # the plan's last mark reached under a held station (package 84, step 4): she lies to
     # there, and her World says so once (`CrewedWorld.far_tick`)
     mark_reached: str = ""
@@ -793,14 +891,19 @@ class Vessel:
         (metres a second east and north): the player's ship (`captains.PLAYER_ID`), or
         another vessel; None when she is gone."""
         from freesail.world.brains import PLAYER_ID
+        from freesail.world.hulls import players_id
 
-        if target_id == PLAYER_ID:
+        # the game's first hull is the player's ship until he takes command of another
+        # (package 60): after it, a chase of hers steers for her own body, not his new ship
+        if target_id == PLAYER_ID and players_id(world) == PLAYER_ID:
             pos = world.position
             if pos is None:
                 return None
             east, north = _ship_velocity(world)
             return pos, east, north
         other = world.vessels.get(str(target_id)) if target_id else None
+        if other is None and target_id == PLAYER_ID:
+            other = world.vessels.player_shadow(world)
         if other is None or other.done:
             return None
         ms = units.knots_to_ms(other.speed_kn)
@@ -884,6 +987,12 @@ class Vessel:
         if not self.plan:
             if self.station_held():
                 self.plan = [("lie_to", math.inf)]
+            elif self.kept_hull():
+                # a hull with no far brain to plan for her (package 60, the design's §4.2: the
+                # old ship of a change of ship) is never ended by an empty plan: she rides at
+                # her anchor where she lies at one, and lies to where she does not
+                at_anchor = bool(getattr(self.crew, "at_anchor", False))
+                self.plan = [("anchor", "")] if at_anchor else [("lie_to", math.inf)]
             else:
                 self.done = True
                 return
@@ -1065,6 +1174,13 @@ class Vessel:
             # until whoever sent her gives her a plan (the pilot's cutter, `ports.py`)
             self.plan = [("lie_to", math.inf)]
             return
+        if kind == "to" and not self.plan and self.ordered_mark is not None:
+            if len(leg) > 1 and leg[1] == self.ordered_mark and not self.station_held():
+                # the end of a course the director gave (package 118): she lies to there
+                # until her next order, as she was told, and is not put out of the world
+                self.plan = [("lie_to", math.inf)]
+                self.ordered_mark = None
+                return
         if kind == "home" or (kind == "to" and not self.plan):
             if self.station_held():
                 # a crewed hull whose captain's station is held (package 84, step 4; the
@@ -1077,6 +1193,16 @@ class Vessel:
                 )
                 return
             self.done = True
+
+    def kept_hull(self) -> bool:
+        """Whether this body is a crewed hull's with no far brain (package 60): not a boat,
+        whose plan's end is her errand's; such a hull lies where she is when her plan is
+        empty, and is never put out of the world by it."""
+        return (
+            getattr(self, "crew", None) is not None
+            and getattr(self, "brain", None) is None
+            and not getattr(self, "boat", False)
+        )
 
     def station_held(self) -> bool:
         """Whether a station is seated at this hull's captain's station and holds her
@@ -1234,13 +1360,29 @@ def players_current(world: Any) -> Iterator[Any]:
     for it and the World yielded, so that her per-ship names (`ship`, `position`,
     `dealings`, `readings`) and the properties of her per-ship objects are hers (package
     84, step 6); what was given is yielded as it is when she is current already, on the
-    endless plane and in an old shape."""
+    endless plane and in an old shape. Since package 60 the player's ship now
+    (`World.players`), which is the game's first hull until he takes command of another;
+    `first_hull_current` is the first hull's own block (her shadow on the sea)."""
     base = world.__dict__.get("world", world) if hasattr(world, "__dict__") else world
-    players = base.__dict__.get("_own") if hasattr(base, "__dict__") else None
+    d = base.__dict__ if hasattr(base, "__dict__") else {}
+    players = getattr(base, "players", None) if "_own" in d else None
     if players is None or getattr(base, "own", None) is players:
         yield base if players is not None else world
         return
     with base.as_hull(players):
+        yield base
+
+
+@contextmanager
+def first_hull_current(world: Any) -> Iterator[Any]:
+    """The block reads the game's first hull (package 60): her shadow on the sea is hers,
+    under `PLAYER_ID`, whichever ship is the player's (`players_current` before 60)."""
+    base = world.__dict__.get("world", world) if hasattr(world, "__dict__") else world
+    first = base.__dict__.get("_own") if hasattr(base, "__dict__") else None
+    if first is None or getattr(base, "own", None) is first:
+        yield base if first is not None else world
+        return
+    with base.as_hull(first):
         yield base
 
 
@@ -1620,7 +1762,13 @@ def vessel_from_spec(world: Any, spec: dict[str, Any], serial: int) -> Vessel:
                 port, best = p, d
         if port is None or best is None or best > 3.0 * units.NAUTICAL_MILE:
             raise ValueError(f"'{name}' in ordinary lies at no port's anchorage")
-        vessel.position = port.anchorage.position
+        from freesail.world.regimes import laid_up_berth
+
+        # where she floats at the anchorage (fault 38): its mark, else her berth by her draught
+        berth, why = laid_up_berth(world, vessel, port)
+        if berth is None:
+            raise ValueError(f"'{name}' in ordinary at {port.name}: {why}")
+        vessel.position = berth
         put_in_ordinary(world, vessel, port, str(spec.get("sortie") or ""))
         return vessel
     if spec.get("letter") is not None:
@@ -1718,6 +1866,69 @@ def land_crossing(world: Any, start: Position, plan: list[tuple[Any, ...]]) -> s
 # ---------------------------------------------------------------------------
 # The vessels of one World
 # ---------------------------------------------------------------------------
+
+
+# What far ships do is not a line of the player's log unless his deck could see it
+# (package 118; the owner's words of 2026-11-18: "constrained to show in the log only if
+# visible to the player and within range that it could be discerned ... it may be hidden
+# entirely unless speaking of the players vessel"). Each kind of the far minute's lines
+# here, with the level his lookout must have made out every ship it names (`Lookout.
+# made_out`): a possession taken, a cut out, a retaking and a sortie are colours struck
+# and hoisted, read from her colours (2); a ship out of her station or regaining it, from
+# her rig and course (1). A ship lost to her set or parted from it is his own set's
+# business wherever she is (her absence is what his lookout sees, and a commodore's
+# standing orders hang on it), and another set's only in sight. A line that names his own
+# ship is always his. What is not written into his log is kept whole in the far records,
+# the director's truth and each hull's own story; it reaches him only as news does (a
+# letter, a hail, the port's talk).
+_FAR_LINES_SEEN_AT: dict[str, int] = {
+    "prize.taken": 2,
+    "prize.retaken": 2,
+    "squadron.cut_out": 2,
+    "regime.sortie": 2,
+    "squadron.straggler": 1,
+    "squadron.in_station": 1,
+    "squadron.lost": 1,
+    "squadron.parted": 1,
+}
+_HIS_OWN_SETS_LINES = frozenset({"squadron.lost", "squadron.parted"})
+_SHIPS_NAMED = ("captor", "prize", "id")
+
+
+def _seen_from_her_deck(world: Any, line: tuple[Any, ...]) -> bool:
+    """Whether a line of the far minute is one of the player's log (package 118)."""
+    kind = str(line[1]) if len(line) > 1 else ""
+    level = _FAR_LINES_SEEN_AT.get(kind)
+    if level is None:
+        return True
+    data = (line[3] if len(line) > 3 else None) or {}
+    named = [str(data[k]) for k in _SHIPS_NAMED if data.get(k)]
+    own = {PLAYER_ID}
+    for attr in ("own", "players"):
+        hull = getattr(world, attr, None)
+        if getattr(hull, "id", None):
+            own.add(str(hull.id))
+    if any(n in own for n in named) or str(data.get("was") or "") in own:
+        # a line that names his own ship, or speaks of a prize of hers retaken (`was`, her
+        # captor that was): his, wherever it happens
+        return True
+    if kind in _HIS_OWN_SETS_LINES:
+        sets = getattr(world, "squadrons", None)
+        sq = next(
+            (s for s in getattr(sets, "sets", []) if s.id == str(data.get("squadron") or "")),
+            None,
+        )
+        if sq is not None and (str(sq.commander) in own or own & {str(m) for m in sq.members}):
+            return True
+    lookout = getattr(world, "lookout", None)
+    made_out = getattr(lookout, "made_out", None)
+    if made_out is None or not named:
+        return False
+    for n in named:
+        seen = made_out(n)
+        if seen is None or seen < level:
+            return False
+    return True
 
 
 class Vessels:
@@ -1856,7 +2067,7 @@ class Vessels:
             switch(world)
             enforce_budgets(world)
         self.vessels = [v for v in self.vessels if not v.done]
-        return lines
+        return [ln for ln in lines if _seen_from_her_deck(world, ln)]
 
     def tick_crews(self, world: Any) -> None:
         """Every second: each crewed vessel's own World ticked (her physics, her book,
@@ -1890,9 +2101,9 @@ class Vessels:
         brought up to her truth every tick of the followed hull's (`World._tick_vessels`)
         and at every asking; None on the endless plane. The name is the shadow's, which
         every reader of hers asked by it; she is the one vessel the sea never moves."""
-        from freesail.world.captains import _is_kings_ship
+        from freesail.world.service import MERCHANT, service_of
 
-        with players_current(world) as world:
+        with first_hull_current(world) as world:
             pos = getattr(world, "position", None)
             if pos is None or getattr(world, "is_observer", False):
                 # none on the plane; none in an observed world (package 82, item 1): the
@@ -1910,7 +2121,9 @@ class Vessels:
                 # officer and a merchant brig under a master, as before
                 rows = [k for k, d in DESCRIPTIONS.items() if d["file"].split("/")[-1] == name]
                 key = rows[0] if source and rows else ""
-                if key == "brig-sloop" and not _is_kings_ship(world):
+                # a merchant by her papers, her role or her wardroom reads as the merchant
+                # brig; a privateer keeps the brig-sloop's armed look (package 121)
+                if key == "brig-sloop" and service_of(world) == MERCHANT:
                     key = "merchant brig"
                 d = description(key) if key else {"file": source, "rig": "a ship", "what": "a ship"}
                 ports = getattr(world, "dealings", None)
@@ -1969,6 +2182,7 @@ class Vessels:
         the land is), each made out at the lookout's distances by eye (the glass aloft for
         the one her captain has in hand), her nation when her colours are shown and made
         out, `spoken` for a sail spoken; the distance is her truth, nearest first."""
+        from freesail.world.captains import size_of_words
         from freesail.world.chart import NIGHT_LAND_NM
         from freesail.world.lookout import relative_words
 
@@ -2004,7 +2218,11 @@ class Vessels:
                     "known": o.words_at(level),
                     "nation": shown if colours else None,
                     "spoken": o.id in spoken,
-                    "size": _size_of(o),
+                    # her class by what is made out of her, as a near captain's tops judge it
+                    # (`captains.size_of_words` on the lookout's words; the lead's ruling of
+                    # 2026-11-12, (1)): nought while she is "a sail". Before it, a far vessel
+                    # read her true class at any distance (`_size_of`, package 43).
+                    "size": size_of_words(o.words_at(level)),
                 }
             )
         items.sort(key=lambda s: s["estimate_m"])
@@ -2113,7 +2331,7 @@ class Vessels:
             if brain is not None and (
                 nm <= HAIL_NM
                 or (
-                    brain._stranger == _player_id()
+                    brain._stranger == _player_id(world)
                     and brain.state in ("investigating a stranger", "chasing", "evading")
                 )
             ):
@@ -2126,7 +2344,7 @@ class Vessels:
                 hail = ""
                 if brain is not None:
                     # her captain speaks the ship (package 43; the owner's note 19)
-                    brain.speak(_player_id())
+                    brain.speak(_player_id(world))
                     said = brain.doctrine.threshold("hail", "") if brain.doctrine else ""
                     hail = f" She hails: {said!r}." if said else ""
                     if said:
@@ -2236,8 +2454,14 @@ class Vessels:
         return [v.to_dict() for v in self.vessels]
 
 
-def _player_id() -> str:
-    return PLAYER_ID
+def _player_id(world: Any = None) -> str:
+    """The player's ship's id on the sea: `PLAYER_ID` until he takes command of another
+    ship (package 60; `hulls.players_id`)."""
+    if world is None:
+        return PLAYER_ID
+    from freesail.world.hulls import players_id
+
+    return players_id(world)
 
 
 # The evolutions whose work in hand is a heaving to (the reading `the manoeuvre in hand`
@@ -2293,17 +2517,6 @@ def _lights_of(v: Vessel) -> str:
     fishing = getattr(v, "fishing", None)
     out = getattr(fishing, "out", None) if fishing is not None else None
     return "a lantern at her nets" if out is not None and out.state == "fishing" else ""
-
-
-def _size_of(v: Vessel) -> int:
-    """A vessel's class for a cruiser's judgement of a superior force (package 43;
-    `captains.SIZE_RANK`): by her description, or her file's where she has none (the
-    pilot's cutter)."""
-    from freesail.world.captains import SIZE_RANK, size_of_file
-
-    if v.description:
-        return SIZE_RANK.get(v.description, 0)
-    return size_of_file(v.ship_file)
 
 
 def _ship_speed_ms(ship: Any) -> float:

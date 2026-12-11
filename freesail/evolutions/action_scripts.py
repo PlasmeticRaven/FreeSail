@@ -100,9 +100,11 @@ class _QuartersScript(PhasedScript):
 class ClearForActionScript(_QuartersScript):
     """Clear for action: the cabin bulkheads down and the furniture struck below, the
     galley fire out, the decks wetted and sanded and the match tubs and shot garlands
-    filled, the boats hoisted out to tow astern; then the drum beats to quarters. Phases
-    `bulkheads`, `galley`, `decks`, `boats`, `quarters`, their seconds shares of the
-    ship's clearing time (`clear_seconds`), the beat its own."""
+    filled, her boat hoisted out and towed astern where her way and the sea allow
+    (`world.boats.clearing_tows`) and the rest secured where they lie (`_boats_cleared_words`);
+    then the drum beats to quarters. Phases `bulkheads`, `galley`, `decks`, `boats`,
+    `quarters`, their seconds shares of the ship's clearing time (`clear_seconds`), the beat its
+    own."""
 
     DEFAULTS = {"quarters": 90.0}
     SHARES = {"bulkheads": 0.35, "galley": 0.1, "decks": 0.35, "boats": 0.2}
@@ -114,6 +116,11 @@ class ClearForActionScript(_QuartersScript):
         return None
 
     def phase_s(self, name: str) -> float:
+        if name == "boats" and _boats_all_astern(self.ship):
+            # her boats tow astern on their painters already: none is griped on the booms, so
+            # the boats' share takes no time (package 90, A4 with the tartane's file: the lead's
+            # nudge 44, point 3; old: the share given whatever the boats' place)
+            return 0.0
         if name in self.SHARES:
             return self.timing_value(f"{name}_s", self.SHARES[name] * clear_seconds(self.ship))
         return super().phase_s(name)
@@ -130,14 +137,109 @@ class ClearForActionScript(_QuartersScript):
         elif name == "decks":
             self.note("The decks wetted and sanded; the match tubs and the shot garlands filled.")
         elif name == "boats":
+            from freesail.world.boats import clearing_tows
+
             self.ship.extra["cleared"] = True
-            self.note("The boats are out and towing astern; the ship is clear.")
+            self.note(_boats_cleared_words(self.ship, clearing_tows(self.ship)))
         elif name == "quarters":
             self._beat()
 
     def words(self) -> dict[str, Any]:
         q = _quarters(self.ship)
         return {"quarters": " ".join(q.describe()[:2]) if q is not None else ""}
+
+
+# Clearing for action's boat, as `world.boats.clearing_tows` leaves her: hoisted out by it and
+# towing astern, or left on the booms with sternway on the ship (the owner's B-8), or too much
+# way or sea for it
+_CLEARING_TOW_WORDS = {
+    "towed": "{boat} hoisted out and towing astern on her painter",
+    "sternway": "{boat} left griped on the booms, the ship making sternway",
+    "way": "{boat} left griped on the booms, too much way on her to hoist her out",
+    "sea": "{boat} left griped on the booms, too much sea to hoist her out",
+}
+
+
+def _boats_cleared_words(ship: Ship, hoisted: str = "") -> str:
+    """The boats' line as the ship is cleared, by where her boats are: griped fast on the booms
+    (Falconer 1780, 'Gripes': the lashings that secure the boats on deck at sea), or towing
+    astern on their painters (a boat's `towed`, her place now), and the ship clear. `hoisted`,
+    what clearing did with her boat (`world.boats.clearing_tows`; the owner's T-h, B-3 and B-4
+    of 2026-12-05): "towed", hoisted out by it and towing astern; "sternway" (B-8), "way" or
+    "sea", left on the booms and why; "" for nothing done, as before it. The others are griped
+    fast on the booms, where a shot may stave them (`combat.hits`): one boat stands for all, the
+    largest. A ship with no boats is clear. Her boat lost (swamped, cut adrift, or stove by a
+    shot as she towed: package 90, the lead's nudges 77 and 80) is said lost by her file's name,
+    and not griped fast nor towing."""
+    spec = getattr(ship, "spec", None)
+    if getattr(spec, "oars", None) is not None:
+        return "The boat is clear."  # a boat's own clearing: she carries no boats of her own
+    boats = list(getattr(spec, "boats", None) or [])
+    lost = _lost_boat(ship)
+    if lost is not None:
+        boats = [b for b in boats if b.id != lost.id]
+    said: list[str] = []
+    if hoisted in _CLEARING_TOW_WORDS:
+        from freesail.world.boats import errands_boat
+
+        boat = errands_boat(ship)
+        boats = [b for b in boats if b is not boat]
+        said.append(_CLEARING_TOW_WORDS[hoisted].format(boat=boat.name))
+    towed = [b for b in boats if getattr(b, "towed", False)]
+    booms = [b for b in boats if not getattr(b, "towed", False)]
+    if booms and said:
+        said.append(
+            f"{_names(booms)} griped fast on the booms"
+            if len(booms) <= 2
+            else "the other boats griped fast on the booms"
+        )
+    elif booms:
+        said.append(
+            f"{booms[0].name} griped fast on the booms"
+            if len(booms) == 1
+            else "the boats griped fast on the booms"
+        )
+    if towed:
+        said.append(
+            f"{towed[0].name} towing astern on her painter"
+            if len(towed) == 1
+            else "the boats towing astern on their painters"
+        )
+    if lost is not None:
+        said.append(f"{lost.name} lost")
+    if not said:
+        return "The ship is clear."
+    head = "; ".join(said)
+    return f"{head[:1].upper()}{head[1:]}; the ship is clear."
+
+
+def _boats_all_astern(ship: Ship) -> bool:
+    """Whether every boat she has, none lost, tows astern now (a boat's `towed`, her place at run
+    time, the owner's B-1) and none is on the booms: then clearing for action has no boat to
+    secure. A ship with a boat on the booms, or with none, clears as she always did."""
+    boats = list(getattr(getattr(ship, "spec", None), "boats", None) or [])
+    lost = _lost_boat(ship) if boats else None
+    if lost is not None:
+        boats = [b for b in boats if b.id != lost.id]
+    return bool(boats) and all(getattr(b, "towed", False) for b in boats)
+
+
+def _names(boats: list[Any]) -> str:
+    """'the cutter', or 'the cutter and the jolly boat'."""
+    return " and ".join(b.name for b in boats)
+
+
+def _lost_boat(ship: Ship) -> Any:
+    """Her boat lost, her file's entry for it, or None (package 90, the lead's nudge 77, item 1:
+    the ship's `BoatState.lost`, through the World her standing runtime holds)."""
+    from freesail.evolutions.scripts import _world_of
+
+    if not isinstance(getattr(ship, "extra", None), dict):
+        return None  # a ship alone, with no World about her (truth 7-786's)
+    dealings = getattr(_world_of(ship), "dealings", None)
+    if dealings is None or not dealings.boat.lost:
+        return None
+    return dealings.boat_spec()
 
 
 def _crews_present_share(ship: Ship) -> float:
@@ -218,6 +320,7 @@ class SecureGunsScript(_QuartersScript):
 
             battery.mode = FireMode.HOLD
             battery.word = None
+            battery.held_by_order = ""  # secured, not held: a later engage opens fire
             battery.single = []
             # practice and resupply: the dumb show ends with the guns secured, and a mark
             # for practice is given up with them (a sail engaged is kept, as it was)
@@ -269,6 +372,15 @@ class MakeSignalScript(PhasedScript):
 
     def check(self, words: dict[str, Any]) -> str | None:
         return None if self._hoist() is not None else "no signal is bent on"
+
+    def standing(self, words: dict[str, Any]) -> str | None:
+        """Through the work: the hoist still bent on, in the locker and not hauled down (the
+        locker hauls down a hoist never run up after a glass, `Locker.tidy`, which a signal held
+        by a post's leaving may lie past), which its own going never does but by failing; refused
+        in the beginning's words, and never run up hauled down (the lead's last list of
+        2026-11-14, 8)."""
+        h = self._hoist()
+        return "no signal is bent on" if h is None or h.down is not None else None
 
     def phase_s(self, name: str) -> float:
         return self.timing_value("hoist_s", 60.0)

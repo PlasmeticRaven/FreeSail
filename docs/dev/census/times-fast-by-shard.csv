@@ -1,0 +1,8 @@
+# seconds by cloud shard (today's key), run 'fast' (fast tier whole, python3.11 -m pytest -n 4, 4-core container, 82053599); test time summed, not a wall | commit e08fb95f7d858f4e6a7ff48b5ae1ab12eedc84d8 | written 2026-11-29 01:56 UTC | Linux x86_64, 4 cores, Python 3.13.18
+shard,tests,seconds
+0,1624,3441.1
+1,1639,3693.3
+2,1647,3800.5
+3,1564,3427.1
+4,1596,3313.5
+5,1594,3403.7

@@ -199,20 +199,32 @@ def weather_studding_sails_at_nine_points(path, knots):
 # with no way, spec M5 §33 item 26). Before it the trims brought her back to nine points;
 # with the keel's grip astern she comes out at five points and a half and three knots, her
 # sheets trimmed for that wind, and does not bear away again, so the studding sail "at nine
-# points" shakes. The frigate's case is as it was.
-_SCHOONER_IN_IRONS = pytest.mark.xfail(
-    strict=True, reason="the schooner's setup in irons (package 37p; see the comment above)"
-)
+# points" shakes. The frigate's case is as it was. The schooner's two cases were marked an
+# expected failure for it (strict) until package 133.
+#
+# Package 133 (carried fault 29, 29c: a fore-and-after with no way who must pay off for her
+# course has her head sails set first): she no longer lies in irons in this setup, she is at
+# nine points with her studding sail drawing (1.2 kN in 13 knots), and the expected failure
+# is gone: both her cases are tests again.
 
 
+# Each ship with the wind she is brought up in. The frigate's is 14 knots since package 90's
+# item 37 (the owner's choice (a) of its question 2: her studding-sail booms rated as the rule
+# intended, a seventh stronger): in 13 knots none goes in the half hour (the first at 6,615 s,
+# its condition worn to nought), in 14 the first at 978 s (measured; old: 13 knots, the first at
+# 374 s; docs/dev/TuningNotes.md, "Package 90, A0"). The schooner's is 14 knots since package
+# 133 (her case was an expected failure before it, in 13): in 13 knots her studding sail
+# shakes at six points and its boom is four times warned of and does not go in the half hour;
+# in 14 it goes at 659 s (measured; 270 s in 15 knots, 62 s in 16).
 @pytest.fixture(
     scope="module",
-    params=[SHIPS[0], pytest.param(SHIPS[1], marks=_SCHOONER_IN_IRONS)],
+    params=[(SHIPS[0], 14.0), (SHIPS[1], 14.0)],
     ids=["frigate", "schooner"],
 )
 def brought_up(request):
-    """Set at nine points in 13 knots, then brought up to six and kept so half an hour."""
-    world = weather_studding_sails_at_nine_points(request.param, 13.0)
+    """Set at nine points (in 14 knots), then brought up to six and kept so half an hour."""
+    path, knots = request.param
+    world = weather_studding_sails_at_nine_points(path, knots)
     at_nine = {s.id: (s.is_set, s.shivering, s.thrust_kn) for s in stuns(world.ship)}
     start = world.clock.tick
     world.submit(f"steer {360.0 - SIX_POINTS}")

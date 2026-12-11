@@ -24,9 +24,10 @@ None of the committed files carries a settee (`tests/test_rig_classing.py`, the 
 tests run on the fixture `brig_with_settee()` (`tests/rig_fixtures.py`, stage 0E): `brig.yaml`
 with her main course, spanker, gaff and boom replaced by a settee cut to D5(a)'s proportions, the
 dry main yard and the main topsail above it, the main laid aback to heave to. The bilander's own
-file is B4's; her measures there are hers (her design §12.2). Two truths are drafted here for
-Phase 5, 7-198 and 7-199 (`docs/design/Build-Ships.md` §15), measured on the fixture and to be
-measured again on her file.
+file is B4's; her measures there are hers (her design §12.2). Two truths were drafted here for
+Phase 5, 7-198 and 7-199 (`docs/design/Build-Ships.md` §15), measured on the fixture and again on
+her file; both moved into `tests/test_known_truths.py` at Phase 5 (2026-11-14), their helpers
+here.
 """
 
 from __future__ import annotations
@@ -230,6 +231,54 @@ def test_the_settees_files_say_what_they_are():
     for eid in ("tack", "wear", "heave_to", "boxhaul"):
         assert "settee_dip_s" not in EVOLUTIONS[eid].timing, eid
     assert scripts.SETTEE_DIP_S == 120.0
+
+
+def test_only_the_settees_files_call_all_hands_where_the_watch_is_too_few():
+    """The lead's ruling (1) of 2026-11-10 (the bilander's short watch), on her file or her
+    evolutions' data alone so that no other ship's work changes: the four settee files say
+    `too_few: all hands` (`hands.CrewRequest.calls_all_hands`), and besides them only the boat's,
+    `too_few: all hands until manned` (the lead's ruling 10 of 2026-11-13: package 109's boat
+    road made one with this one; before it, `calling == set(SETTEE_FILES)`), and of the
+    committed ship files only the bilander carries a settee. The fixture's settee brig, a brig's
+    company, keeps watches of 48 hands (38 who go aloft), never too few for six. Package 116
+    (the lead's word of 2026-11-16) adds the letting go of the anchor, for every ship: the
+    merchant brig's larboard watch of three could not let it go (her watches five and five since
+    package 119, a watch made short calling all hands for it: truth 7-703). Package 119 (the
+    owner's word of 2026-11-19) adds heaving to, for every ship: the merchant brig's watch of five
+    by night cannot heave to alone, either watch, and calls all hands for it (truth 7-704); and
+    filling away, its pair (the lead's ruling inside the same word): hove to by all hands, she
+    could not fill away by either watch of five and lay hove to (truth 7-704). The boat's build
+    (package 90, the engine's `20afc0a5`) adds veering the boat astern and hoisting her in, eleven
+    hands each, a watch short of eleven calling all hands for them, never "until manned": nobody
+    mans her, the hands hoist her out or in."""
+    from pathlib import Path
+
+    calling = {eid for eid, evo in EVOLUTIONS.items() if "too_few" in evo.crew}
+    # package 116 (the lead's word of 2026-11-16, the merchant brig's anchor): letting go the
+    # anchor calls all hands too, for the brig's larboard watch of three. Old:
+    # `calling == set(SETTEE_FILES) | {"send_boat"}`. Package 119 (the brig's watch of five)
+    # adds heaving to. Old: `calling == set(SETTEE_FILES) | {"send_boat", "let_go_anchor"}`.
+    # And filling away, its pair. Old: `... | {"send_boat", "let_go_anchor", "heave_to"}`.
+    # The boat's build adds veering her astern and hoisting her in. Old:
+    # `... | {"send_boat", "let_go_anchor", "heave_to", "fill_away"}`.
+    boat = {"veer_boat_astern", "hoist_in_boat"}
+    others = {"send_boat", "let_go_anchor", "heave_to", "fill_away"}
+    assert calling == set(SETTEE_FILES) | others | boat
+    for eid in SETTEE_FILES:
+        assert not hands.CrewRequest.from_mapping(EVOLUTIONS[eid].crew).until_manned, eid
+    assert hands.CrewRequest.from_mapping(EVOLUTIONS["send_boat"].crew).until_manned
+    assert not hands.CrewRequest.from_mapping(EVOLUTIONS["let_go_anchor"].crew).until_manned
+    assert not hands.CrewRequest.from_mapping(EVOLUTIONS["heave_to"].crew).until_manned
+    assert not hands.CrewRequest.from_mapping(EVOLUTIONS["fill_away"].crew).until_manned
+    for eid in boat:
+        assert not hands.CrewRequest.from_mapping(EVOLUTIONS[eid].crew).until_manned, eid
+    for eid in calling:
+        assert hands.CrewRequest.from_mapping(EVOLUTIONS[eid].crew).calls_all_hands, eid
+    with_settee = set()
+    for path in sorted(Path("data/ships").glob("*.yaml")):
+        if any(sl.settee for sl in load_ship(path.as_posix()).sails.values()):
+            with_settee.add(path.name)
+    assert with_settee == {"bilander.yaml"}
 
 
 def test_each_settee_evolution_runs_to_its_end_and_only_a_dip_lowers_its_yard():
@@ -1383,7 +1432,12 @@ def test_an_order_of_the_settee_waits_for_the_fill_away_that_dips_it(tmp_path):
 # same: the wear's at 36 s, "Wind aft. Squared the head yards; shifted over the sheets; ..."
 # until B3.4b, where with no head yards (her lug yards are no braced yards) it says nothing of
 # squaring them (the lead's ruling (3) of 2026-11-07; Luce 1884 p. 424, the head yards laid
-# square with the wind aft).
+# square with the wind aft). Four more moved at package 90's A2, words only, every tick the same
+# (the words of a rig with no yards, at their cause: her lug yards are no braced yards, and she
+# has no after yards; docs/dev/TuningNotes.md, "Package 90, A2"): the tack's at 180 s, "Tacked;
+# braced up on the larboard tack, ..."; the wear's at 1 s, "Stand by to wear ship. Up helm; brace
+# in the after yards."; at 36 s, "Wind aft. Shifted over the sheets; hauled out and braced up.
+# Lowered ..."; and at 171 s, "Wore ship; braced sharp up on the larboard tack, ...".
 LUGGER_TACK = [
     (0, "Order: tack ship."),
     (1, "All hands! (to tack ship)"),
@@ -1401,18 +1455,17 @@ LUGGER_TACK = [
         "Dipped the foresail and the mainsail; hoisted on the starboard side, to leeward of the "
         "masts.",
     ),
-    (180, "Tacked; braced up on the larboard tack, heading ENE (68°)."),
+    (180, "Tacked; full and by on the larboard tack, heading ENE (68°)."),
     (180, "Piped down; the starboard watch has the deck."),
 ]
 LUGGER_WEAR = [
     (0, "Order: wear ship."),
     (1, "All hands! (to wear ship)"),
-    (1, "Stand by to wear ship. Up helm; brace in the after yards."),
+    (1, "Stand by to wear ship. Up helm."),
     (1, "Stations for wearing ship."),
     (
         36,
-        "Wind aft. Shifted over the sheets; hauled out and braced up. Lowered the foresail and "
-        "the mainsail to dip them.",
+        "Wind aft. Shifted over the sheets. Lowered the foresail and the mainsail to dip them.",
     ),
     (90, "All hands on deck."),
     (
@@ -1420,7 +1473,7 @@ LUGGER_WEAR = [
         "Dipped the foresail and the mainsail; hoisted on the starboard side, to leeward of the "
         "masts.",
     ),
-    (171, "Wore ship; braced sharp up on the larboard tack, heading ENE (68°)."),
+    (171, "Wore ship; full and by on the larboard tack, heading ENE (68°)."),
     (171, "Piped down; the starboard watch has the deck."),
 ]
 
@@ -1429,7 +1482,7 @@ LUGGER_WEAR = [
 def test_the_luggers_tack_and_wear_are_as_they_were(order, lines):
     """Ext §10.1, the trace: the lugger's dip and lowering take her lugs alone (`lugger_lugs`),
     her lines and ticks as before the settee step (the wear's wind-aft line's words since moved
-    by B3.4b, above)."""
+    by B3.4b, and four lines' words by package 90's A2, above)."""
     scenario = Scenario(
         wind_from_deg=0.0,
         wind_speed_kn=15.0,
@@ -1455,112 +1508,3 @@ def test_the_luggers_tack_and_wear_are_as_they_were(order, lines):
         if e.kind != "ship.leeway" and e.tick - start <= lines[-1][0]
     ]
     assert got == lines
-
-
-# ---------------------------------------------------------------------------
-# The truths, drafted for Phase 5 (docs/design/Build-Ships.md §15): 7-198 and 7-199
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize(
-    "knots, lowered_s, haul_s, factor",
-    [(15.0, 155, 97, 1.33), (20.0, 161, 96, 1.51)],
-)
-def test_truth_7_198_the_settee_in_stays_is_kept_drawing_its_ourse_to_leeward_and_dipped_last(
-    tmp_path, knots, lowered_s, haul_s, factor
-):
-    """Truth 7-198 (drafted; Ext §10.3 item 1; D46 rules 2 and 3, D3(b)): in stays the settee is
-    kept drawing as a ship's mizen is, its ourse braced to leeward as the helm goes down, and its
-    yard is changed last, after the head yards are swung. Each rule is carried over by judgement
-    from a ship's mizen (Bourdé 1765 p. 87; Steel 1794 vol. II p. 316; Boteler p. 163) to the
-    bilander's settee, which Röding (1794 vol. II col. 581) has lowered and shifted round in going
-    about (D1(a)); rule 2 is pinned on her own dip, the yard lowered and passed round, not against
-    a brig (D46(d)).
-
-    The fixture `brig_with_settee()` at seed 7, from close-hauled on the starboard tack in 15 and
-    20 kn (B3.4's settle: 2,400 s at 292.5 degrees, 67.5 degrees off). Measured on the owner's
-    machine (2026-11-07), B3.3: at helm's a-lee + 1 tick the settee set at its floor, 8 degrees,
-    the words "haul aft the mainsail sheet and brace the ourse to leeward"; "Let go and haul" at
-    97 s and 96 s; the head yards' swing ended and the yard lowered at 155 s and 161 s ("Dip the
-    mainsail: lower the yard, pass it round abaft the mast ..."); down 159 and 181 ticks
-    (`SETTEE_DIP_S` 120 by her factor of 1.33 and 1.51), its side larboard to starboard; hoisted at
-    314 s and 342 s, "Tacked" at 318 s and 342 s; at +400 s on the larboard tack 67.7 and 66.8
-    degrees off. Judged by her heading and tack at a set time, never by the "Tacked" line
-    (D13(a)). Rule 5's clause is not pinned here: in her own tack at seed 7 the settee is never
-    aback (its single sheet lies it to leeward of the wind; Ext §5.10's measure, the tuning notes),
-    so that half goes to the lead. To be measured again on the bilander's file (B4) in Phase 5.
-    The words since, every tick the same (B3.4b, the lead's ruling (2) of 2026-11-07; Luce 1884
-    pp. 421, 428, 446): her after yards hauled by "Main-topsail haul." with her fore tack kept
-    fast, and that line "Rise fore tack and sheet. Let go and haul. ..." (at 97 s in 15 kn), where
-    they were "Rise tacks and sheets. Main-topsail haul." and "Let go and haul. ..."."""
-    world = _world(tmp_path, knots=knots)
-    settee = world.ship.sails[SETTEE]
-    start = world.clock.tick
-    world.submit("tack ship")
-    world.tick()
-    assert settee.is_set and _deg(settee.sheet_angle) == pytest.approx(LUG_FLOOR_DEG, abs=1.0)
-    line = next(e.text for e in _after(world, start) if "Helm's a-lee" in e.text)
-    assert "haul aft the mainsail sheet and brace the ourse to leeward" in line, line
-    sides, lowered = [], []
-    for i in range(2, 601):
-        world.tick()
-        if settee.yard_lowered:
-            lowered.append(i)
-        sides.append(settee.lug_side)
-        if i == 400:
-            at_400 = (world.ship.dyn.tack, abs(_rel_deg(world)))
-    haul = _first_tick(world, start, "Let go and haul")
-    swung = _first_tick(world, start, "Dip the mainsail: lower the yard")
-    tacked = _first_tick(world, start, "Tacked")
-    hoisted = _first_tick(world, start, "Dipped the mainsail; hoisted on the starboard side")
-    assert abs(haul - haul_s) <= 5 and haul < swung
-    assert lowered[0] >= swung and abs(lowered[0] - lowered_s) <= 10
-    down = len(lowered)
-    assert lowered == list(range(lowered[0], lowered[0] + down))  # one spell, not two
-    assert abs(down - scripts.SETTEE_DIP_S * factor) <= 10
-    assert sides[0] == "larboard" and sides[-1] == "starboard"
-    assert hoisted is not None and tacked is not None and tacked >= hoisted
-    assert at_400[0] == "larboard" and abs(at_400[1] - 67.5) <= 5.0
-
-
-@pytest.mark.parametrize("knots, crossed_s, hoisted_s", [(15.0, 66, 152), (20.0, 55, 168)])
-def test_truth_7_199_in_wearing_the_settee_is_lowered_as_she_bears_up_and_hoisted_past_the_wind(
-    tmp_path, knots, crossed_s, hoisted_s
-):
-    """Truth 7-199 (drafted; Ext §10.3 item 2; D46(d) rule 4 as reworded): in wearing the settee is
-    lowered as she bears up and hoisted again on the new lee once the stern is past the wind.
-    Steel's order for a ship's mizen (1794 vol. II pp. 321-322: hauled up as she bears up, hauled
-    out "as soon as the stern has passed the wind"), carried over by judgement to the dip D1(a)
-    gives the settee; the truth pins the order of events, not a clewing up.
-
-    The fixture at seed 7, from close-hauled on the starboard tack in 15 and 20 kn (B3.4's settle).
-    Measured on the owner's machine (2026-11-07), B3.3: lowered at "up helm" + 1 tick ("Up helm;
-    lower the mainsail; brace in the after yards"); the wind across the stern to the larboard
-    quarter at 66 s and 55 s; hoisted at 152 s and 168 s, the wind then 99.6 and 133.6 degrees on
-    the larboard side ("Hoisted the mainsail on the starboard side, to leeward of the mast; the
-    wind is past the stern."); "Wore" at 478 s and 520 s; at +600 s on the larboard tack 67.3
-    degrees off, both. Judged by her heading and tack at a set time (D13(a)). To be measured again
-    on the bilander's file (B4) in Phase 5."""
-    world = _world(tmp_path, knots=knots)
-    settee = world.ship.sails[SETTEE]
-    start = world.clock.tick
-    world.submit("wear ship")
-    lowered, crossed, hoist = [], None, None
-    for i in range(1, 601):
-        world.tick()
-        rel = _rel_deg(world)
-        if settee.yard_lowered:
-            lowered.append(i)
-        if crossed is None and rel < 0 and abs(rel) > 90:
-            crossed = i
-        if hoist is None and lowered and not settee.yard_lowered:
-            hoist = (i, rel)
-        if i == 600:
-            at_600 = (world.ship.dyn.tack, abs(rel))
-    up = next(e.text for e in _after(world, start) if "Up helm" in e.text)
-    assert "Up helm; lower the mainsail; brace in the after yards" in up, up
-    assert lowered and lowered[0] <= 5
-    assert abs(crossed - crossed_s) <= 10 and abs(hoist[0] - hoisted_s) <= 10
-    assert hoist[0] > crossed and hoist[1] < 0.0  # the wind on the new side of the stern
-    assert settee.is_set and settee.lug_side == "starboard"
-    assert at_600[0] == "larboard" and abs(at_600[1] - 67.5) <= 5.0

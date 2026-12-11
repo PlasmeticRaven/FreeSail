@@ -84,6 +84,13 @@ __all__ = [
 
 CHARTS_DIR = Path(__file__).resolve().parents[2] / "data" / "charts"
 
+# The tiles a level keeps loaded, the least lately read let go first (`Level.tile`). JUDGEMENT,
+# measured: a far trader's passage from the Havre to Dover laid by the planner reads 33 tiles
+# of one level and 31 of another; with 16 kept, every laying loaded them all again (37
+# loads), with 64 none. A tile is about a megabyte, so a level holds some 64 MB at
+# most. What is kept changes no answer: a tile is the same read from the cache or the disk.
+TILE_CACHE = 64
+
 # The grounding check's short-circuit (spec M5 §11; C §5.5): a tile whose shoalest
 # sounding is deeper than the draught plus the highest tide plus a margin needs nothing
 # more. The highest tide of these waters is Brest's spring range of about seven metres
@@ -564,7 +571,7 @@ class Tile:
 
     @classmethod
     def _load(cls, path: Path) -> Tile:
-        with np.load(path) as z:
+        with np.load(path, allow_pickle=False) as z:  # a tile is arrays, never a pickle
             elevation = z["elevation"]
             if "predictor" in z.files and int(z["predictor"]) == 2:
                 # the build's horizontal differencing undone: int16 wraps exactly
@@ -659,7 +666,7 @@ class Level:
         unit_m: float,
         folder: Path,
         names: set[str],
-        cache_size: int = 16,
+        cache_size: int = TILE_CACHE,
         paths: dict[str, Path] | None = None,
         use: str = "",
         beside: dict[str, list[Path]] | None = None,
@@ -703,6 +710,11 @@ class Level:
         key = (south_sec, west_sec)
         t = self._cache.get(key)
         if t is not None:
+            if self._order[-1] != key:
+                # the least lately read is the one let go (a passage laid over the chart reads
+                # its tiles again and again, the first among them)
+                self._order.remove(key)
+                self._order.append(key)
             return t
         name = f"{south_sec}_{west_sec}"
         path = self.paths.get(name)
@@ -917,6 +929,29 @@ def chart_names(manifest: dict[str, Any]) -> list[str]:
     return list(manifest.get("charts") or {}) + list(manifest.get("regions") or {})
 
 
+# The manifest as `chart_holding` reads it (package 118): read once for each state of the
+# file, keyed on its path, its time of modification and its size, so that a manifest
+# regenerated or a test's own is never served stale. A World read from a checkpoint asks
+# `chart_holding` for each of its hulls, and the file read again each time was nearly the
+# whole cost of a copy of the world (three quarters of a second a hull). Only this reader
+# shares it, and it only reads; `load_manifest` gives every other caller its own.
+_MANIFESTS: dict[tuple[str, int, int], dict[str, Any]] = {}
+
+
+def _manifest_read(root: Path) -> dict[str, Any]:
+    path = root / "manifest.yaml"
+    try:
+        st = path.stat()
+    except OSError:
+        return load_manifest(root)  # its own words for a missing manifest
+    key = (str(path.resolve()), st.st_mtime_ns, st.st_size)
+    doc = _MANIFESTS.get(key)
+    if doc is None:
+        doc = load_manifest(root)
+        _MANIFESTS[key] = doc
+    return doc
+
+
 def chart_holding(region: str, root: Path = CHARTS_DIR) -> str:
     """The name of the chart in play for a scenario that names a region (package 45, the
     owner's question 3 of gate m6a: the chart shows one region where the game should show
@@ -925,7 +960,7 @@ def chart_holding(region: str, root: Path = CHARTS_DIR) -> str:
     region's own name where no chart holds it (a chart of that one region, as package 38
     had it), and a chart's own name as given. A scenario that wants one region alone says
     `chart: <region>` outright, which only a test should."""
-    manifest = load_manifest(root)
+    manifest = _manifest_read(root)
     if region in (manifest.get("charts") or {}):
         return region
     for name, spec in (manifest.get("charts") or {}).items():

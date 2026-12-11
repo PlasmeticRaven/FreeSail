@@ -94,6 +94,56 @@ and `flag:`, the flag party a flagship bears beyond her company when a scenario 
 not in the complement. No file carries either yet; nothing reads them until her bill by deck
 (the marines) and the flag's own package (the flag party); a bill and a crew pickle as before
 while they hold neither.
+
+Package 75's B7, the lead's ruling (1) of 2026-11-10 at 19:30 (lie a-try from way on), adds a
+top-level `timing:`: the ship's own figures for a scripted evolution's timing, by its id and in
+its file's own keys (`lie_a_try: {helm_deg: 20}`), which the runner gives the script over the
+evolution file's (`Runner._timing`); the script's logic is unchanged. Only the 74's and the 64's
+files carry it; a file without it has every evolution's own timing, and a spec pickled before it
+reads as one with none.
+
+Package 75's close, the lead's (C2) of 2026-11-14 (the bilander's heave-to by night at her nine),
+adds a top-level `hands:`: the ship's own number of hands for an evolution whose file asks a
+number, by its id (`heave_to: 6`), which the runner reads over the evolution file's crew line
+(`Runner._crew_line`). Only the bilander's file carries it; a file without it has every
+evolution's own number, and a spec pickled before it reads as one with none.
+
+Package 75's B1, the lead's ruling (4) of 2026-11-13 (the marines by fit), adds a fit's own
+`marines`: the marines the quarter bill keeps in their division at the beat when she carries that
+fit, where it differs from the bill's own (which is the default fit's), a whole number no more than
+the file's marines. Only the 64's 'ardent class 1794' and the razee's 'as razeed 1795' carry it; a
+fit without it keeps the bill's, and a fit pickled before it reads as one without it.
+
+Package 75's Phase 5, the lead's ruling 13 of 2026-11-14 (the razee's trimmers by fit), adds a
+fit's own `trimmers`, as the marines by fit were: the sail trimmers the quarter bill tells off by
+station at the beat when she carries that fit, where they differ from the bill's own (which are
+the default fit's), each a whole number no more than the men of its station, in the bill's
+`trimmers` form. Only the razee's 'as razeed 1795' carries them; a fit without them keeps the
+bill's, and a fit pickled before them reads as one without them.
+
+Package 90's stage 0 (docs/design/Plan-Package90.md §5.1 items 3 to 5) adds three keys, each
+parsed, refused in words where it is wrong, and carried by no file, so each is inert until a
+ship's builder writes it and an engine step reads it:
+- a top-level `sweeps:` (`SweepsSpec`, the xebec's design §6): a ship's own sweeps, their number,
+  the men at each and the law's three figures for a man (package 82's, as the boats' oars). It is
+  refused on a hull that has `oars:` and on a boat's rig: the boats pull oars, and a file with
+  `oars:` is a boat to the game. A fit's own `sweeps` (a number of sweeps, or none) is refused
+  where the file has no `sweeps:` section;
+- a boat's `towed` (`BoatSpec.towed`): true, the boat towed astern, not stowed on deck; false by
+  default (it was refused at the load before, as a key a boat does not take);
+- the hull's `helm` (`HullSpec.helm`): `wheel` or `tiller`, `wheel` by default. Since package
+  90's A3 the six files steered by a tiller carry it, and the helm's words read it
+  (`evolutions.scripts.helm_words`): what is shot away, rigged round and mended, and how each
+  is said.
+Each is left out of its spec's pickle while it holds its default, so that a spec without it,
+and one pickled before it, is pickled as before it.
+
+Package 90's stage 0L (docs/design/Plan-Package90.md §5.2; Design-Package90-Engine.md §2.3 item
+1) allows `dipping: true` on a whole lateen, a sail of class `lateen` that is not `cut_at_mast`
+(the tartane's, the polacre's and the xebec's), so that its yard keeps the side of the mast it
+hangs on as a dipping lug's does. A lateen cut at the mast (the 64's and the 74's mizen course
+and driver) is refused it, as is every class but the lug, in the words they were refused in
+before. No file carries it, and nothing acts on it for a lateen until the engine's step A1a.
 """
 
 from __future__ import annotations
@@ -271,8 +321,25 @@ FIT_KEYS = (
     "powder_barrels",
     "exercise_charges",
     "shot",
+    "sweeps",  # package 90, stage 0: the sweeps she ships on this fit, of the file's `sweeps:`
+    "marines",  # package 75, B1: the marines the bill keeps on this fit
+    "trimmers",  # package 75, Phase 5 (the lead's ruling 13): the bill's trimmers on this fit
 )
-ARMAMENT_KEYS = ("default", "fits")
+# The quarter bill's keys a fit may give its own figure for, read in place of the bill's when
+# she carries it (`crew.quarters`): the marines kept in their division (package 75, B1) and the
+# trimmers (Phase 5, the lead's ruling 13). Each is left out of a fit's pickle while None.
+FIT_OWN_BILL = ("marines", "trimmers")
+# A fit's keys left out of its pickle while None: the bill's own, and its sweeps (package 90).
+_FIT_LEFT_OUT_WHILE_NONE = (*FIT_OWN_BILL, "sweeps")
+ARMAMENT_KEYS = ("default", "fits", "numbering")
+# How a file numbers its broadside guns (package 75, B7.d's stage 0: the 74's design,
+# docs/design/Design-Ship-Bellerophon.md §5.2 and §12.1 item 2): the one word an armament's
+# `numbering` may give, each deck's pairs from No. 1 forward, as the period numbered each deck
+# (the Regulations 1808 printing, the Gunner, p. 215), every broadside gun naming its deck and
+# one gun to a deck, a number and a side. A file that says nothing numbers them on across her
+# decks, one gun to a number and a side, as every file before it.
+BY_DECK = "by deck"
+NUMBERINGS = (BY_DECK,)
 # The quarter bill beyond the gun crews (spec M7 §8a; `docs/design/Design-WorkInAction.md`):
 # the sail trimmers by station, the hands at the helm, the powder, and the fighting book's
 # priority between the sails and the guns when hands are short; package 73's small-arms
@@ -341,6 +408,10 @@ STERN_KEYS = (
 STERN_TYPES = ("square", "raked", "round")
 HEAD_WORDS = ("none", "knee", "scroll", "billet", "figure")
 MARK_WORDS = ("sourced", "stand-in", "rule", "judged")
+# What a hull steers by (package 90, stage 0; docs/design/Plan-Package90.md §5.1 item 5): the
+# hull's `helm`, the wheel unless the file says the tiller.
+HELM_WHEEL = "wheel"
+HELM_KINDS = (HELM_WHEEL, "tiller")
 # A gun placed so has a port, and stands on one of the profile's port decks where it gives
 # them; a pivot and a rail gun fire over the rail (`combat.ports.PORT_PLACES`).
 _PORT_GUN_PLACES = ("broadside", "bow", "stern")
@@ -547,13 +618,19 @@ class HullSpec:
     # Package 75: the hull's profile (`HullProfile`); None, a file that gives none (the eight
     # until the shared work writes theirs), drawn and gunned as before.
     profile: HullProfile | None = None
+    # Package 90, stage 0: what she steers by, one of `HELM_KINDS`; a file that says nothing
+    # steers by a wheel. Read by the helm's words since A3 (`evolutions.scripts.helm_words`).
+    helm: str = HELM_WHEEL
 
     def __getstate__(self) -> dict[str, Any]:
         """Its state for the checkpoint, the profile only where the file gives one (package
-        75), so that a hull without one is pickled as before it."""
+        75) and the helm only where it is not the wheel (package 90), so that a hull without
+        them is pickled as before them."""
         state = dict(self.__dict__)
         if state.get("profile") is None:
             state.pop("profile", None)
+        if state.get("helm", HELM_WHEEL) == HELM_WHEEL:
+            state.pop("helm", None)
         return state
 
 
@@ -621,7 +698,10 @@ class SailSpec:
     # its yard slung at a third of its length on one side of the mast and its tack shifted
     # in going about (Forfait 1788 pp. 5 to 6; Steel 1794 vol. I, LUGGER), which must be
     # dipped round the mast to the new lee side; a standing lug (a mizen, the taille-vent
-    # tacked at the foot of the mast) is not dipped.
+    # tacked at the foot of the mast) is not dipped. Package 90's stage 0L: a whole lateen
+    # (class lateen, not `cut_at_mast`) may carry it too, its yard changed round its mast in
+    # going about or left on the bad hand (Design-Package90-Engine.md §2.3), acted on by nothing
+    # for a lateen until the engine's step A1a.
     dipping: bool = False
     # Package 57 (the owner's note of 2026-10-17 on the lug topsail; Steel 1794 vol. I p. 214,
     # ROYALS "Are set flying"): a sail set flying, its yard swayed up from the deck with the
@@ -856,16 +936,53 @@ class FitSpec:
     charges: dict[tuple[str, float], float] | None = None
     powder_barrels: int = 0
     exercise_charges: int = 0
+    # package 75, B1 (the lead's ruling (4) of 2026-11-13): the marines the quarter bill keeps in
+    # their division at the beat when she carries this fit, where it differs from the bill's own
+    # `marines` (the default fit's); None, the bill's. A plain default, left out of the pickle
+    # while None, so that a fit without it, and one pickled before it, is pickled as before it.
+    marines: int | None = None
+    # package 75, Phase 5 (the lead's ruling 13 of 2026-11-14): the sail trimmers the quarter
+    # bill tells off by station at the beat when she carries this fit, where they differ from the
+    # bill's own `trimmers` (the default fit's); None, the bill's. Left out of the pickle while
+    # None, as the marines are.
+    trimmers: dict[str, int] | None = None
+    # package 90, stage 0 (the xebec's design §6): the sweeps she ships when she carries this fit,
+    # of the file's `sweeps:`; None, no sweeps on this fit. Read by nothing yet (step A7). Left
+    # out of the pickle while None, as the marines are.
+    sweeps: int | None = None
+
+    def __getstate__(self) -> dict[str, Any]:
+        """Its state for the checkpoint, its marines (package 75, B1), its trimmers (Phase 5,
+        the lead's ruling 13) and its sweeps (package 90) only where the fit gives them, so
+        that a fit without them is pickled as before them."""
+        state = dict(self.__dict__)
+        for key in _FIT_LEFT_OUT_WHILE_NONE:
+            if state.get(key) is None:
+                state.pop(key, None)
+        return state
 
 
 @dataclass
 class ArmamentSpec:
     """The ship's armament: the fits she may carry, and the default the scenario takes
     when it names none. The default may be `UNARMED` (package 75), a file whose ship
-    sails with no guns unless a scenario names a fit."""
+    sails with no guns unless a scenario names a fit. Its `numbering` (package 75, B7.d's
+    stage 0) is `BY_DECK` where the file numbers each deck's guns from No. 1, else None, the
+    guns numbered on across her decks."""
 
     default: str
     fits: dict[str, FitSpec]
+    # a plain default, left out of the pickle while None, so that an armament without it, and
+    # one pickled before it, is pickled as before it
+    numbering: str | None = None
+
+    def __getstate__(self) -> dict[str, Any]:
+        """Its state for the checkpoint, its numbering only where the file gives one (package
+        75, B7.d's stage 0), so that an armament without one is pickled as before it."""
+        state = dict(self.__dict__)
+        if state.get("numbering") is None:
+            state.pop("numbering", None)
+        return state
 
     def fit(self, name: str | None = None) -> FitSpec | None:
         """The fit named, else the default; None for `UNARMED`, named or by default (package
@@ -930,6 +1047,20 @@ class BoatSpec:
     # package 82 (item 4): her own ship file, by which she is manned as a hull; None, a boat
     # of the script's errands alone
     file: str | None = None
+    # package 90, stage 0 (the engine's note §3) and A4: towed astern on her painter, not on the
+    # booms. The file's value is where she starts (the owner's B-1 of 2026-12-05: aboard unless
+    # it says so); at run time it is her place, set by `veer the boat astern`, `hoist in the
+    # boat` and clearing for action (`world.boats`), and read by her drag, her errands, her
+    # words and a shot amidships. Left out of the pickle while false.
+    towed: bool = False
+
+    def __getstate__(self) -> dict[str, Any]:
+        """Its state for the checkpoint, `towed` only where the boat is towed (package 90), so
+        that a boat on deck is pickled as before it."""
+        state = dict(self.__dict__)
+        if not state.get("towed"):
+            state.pop("towed", None)
+        return state
 
 
 @dataclass
@@ -940,6 +1071,22 @@ class OarsSpec:
     (`tiring_h`). Read by `physics/oars.py` and by nothing else of the physics."""
 
     number: int
+    thrust_n: float
+    power_w: float
+    tiring_h: float
+
+
+@dataclass
+class SweepsSpec:
+    """A ship's own sweeps (package 90, stage 0; docs/design/Design-Ship-Xebec.md §6, the
+    engine's note §5): how many, the men at each, and for a man the law of the boats' oars
+    (package 82): the pull he sustains on the loom at no way (`thrust_n`), the power he
+    delivers over hours (`power_w`) and the hours at the sweeps that halve his strength
+    (`tiring_h`). A ship's and never a boat's: the boats pull `oars:`. Read by nothing yet
+    (step A7 builds the thrust and the orders)."""
+
+    number: int
+    men_each: int
     thrust_n: float
     power_w: float
     tiring_h: float
@@ -986,11 +1133,18 @@ GEAR_KEYS = ("id", "kind", "name", "beam_ft", "length_fathoms", "nets", "hooks")
 
 BOAT_KINDS = ("launch", "long-boat", "barge", "pinnace", "cutter", "yawl", "jolly boat", "punt")
 # `file` (package 82, item 4): the boat's own ship file, by which she is manned as a hull of
-# the world; a boat without one keeps her errands as the script runs them.
-BOAT_KEYS = ("id", "kind", "name", "length_ft", "oars", "crew", "tons", "file")
+# the world; a boat without one keeps her errands as the script runs them. `towed` (package 90,
+# stage 0): the boat towed astern, not stowed on deck.
+BOAT_KEYS = ("id", "kind", "name", "length_ft", "oars", "crew", "tons", "file", "towed")
 # The `oars:` section (package 82, item 4; docs/design/Design-BoatAndPersonAboard.md §5.2):
 # the one new key for the one new figure, the oar force a boat's hull is driven by.
 OARS_KEYS = ("number", "thrust_n", "power_w", "tiring_h")
+# The `sweeps:` section (package 90, stage 0; docs/design/Design-Ship-Xebec.md §6): a ship's
+# own sweeps, the oars' figures for a man with the sweeps' number and the men at each.
+SWEEPS_KEYS = ("number", "men_each", "thrust_n", "power_w", "tiring_h")
+# The rig of a boat's own file (package 82; `ui/harbour.py`'s `_is_boat` reads it so): a boat
+# pulls oars, and is given no sweeps.
+BOAT_RIG = "boat"
 PERSON_ROLE_KEYS = ("role", "station", "rating", "messenger")
 # A post of the crew's `flag:` party (package 75, the 74's stage 0c): the posts' own form.
 FLAG_POST_KEYS = ("post", "name")
@@ -1017,6 +1171,39 @@ class ShipSpec:
     armament: ArmamentSpec | None = None  # None: no guns, and the gunnery refused in words
     pumps: list[PumpSpec] = field(default_factory=list)  # none: no pumps (package 73)
     oars: OarsSpec | None = None  # None: no oars; a boat's file has them (package 82)
+    # the ship's own figures for a scripted evolution's timing, {evolution id: {key: figure}},
+    # taken over the evolution file's (package 75, the lead's ruling (1) of 2026-11-10 at 19:30:
+    # the two-deckers' lee helm lying a-try); none: every evolution's own timing
+    timing: dict[str, dict[str, float]] = field(default_factory=dict)
+    # the ship's own number of hands for an evolution whose file asks a number, {evolution id:
+    # hands}, taken over the evolution file's (package 75, the lead's (C2) of 2026-11-14: the
+    # bilander's heave-to and filling away, six of her); none: every evolution's own number
+    hands: dict[str, int] = field(default_factory=dict)
+    # package 90, stage 0: her own sweeps (`SweepsSpec`); None, she has none. Left out of the
+    # pickle while None.
+    sweeps: SweepsSpec | None = None
+    # package 125, the lead's ruling on rule A (2026-11-27): `ship.slack_in_stays` in her file.
+    # "Slack in stays": said of a ship slow in going about, her way gone before her head is
+    # through the wind (Falconer's Marine Dictionary, 1780, "Slack"). Luce 1884, ch. XXIV,
+    # 'Tacking', p. 417 gives the after yards hauled "with the wind ahead or a point on the bow",
+    # two moments because ships differ: true, her people haul them with the wind ahead once
+    # her way is under two fifths of what she had at "helm's a-lee"
+    # (`TackScript._time_to_haul`); false, the default, at the point whatever her way. A habit
+    # of the ship known to her people, not a reading of the deck. Of today's ship files
+    # the corvette's alone sets it (her builder's, by her measure; the lead's nudges 102 and
+    # 127). Left out of the pickle while false.
+    slack_in_stays: bool = False
+
+    def __getstate__(self) -> dict[str, Any]:
+        """Its state for the checkpoint, the sweeps only where the file gives them (package
+        90), and the habit of being slack in stays only where it is set (package 125), so that
+        a ship without them is pickled as before them."""
+        state = dict(self.__dict__)
+        if state.get("sweeps") is None:
+            state.pop("sweeps", None)
+        if not state.get("slack_in_stays"):
+            state.pop("slack_in_stays", None)
+        return state
 
 
 # ---------------------------------------------------------------------------
@@ -1056,6 +1243,11 @@ def parse_ship(data: dict[str, Any], source: str = "<memory>") -> ShipSpec:
         raise ShipFileError(f"{source}: 'ship.name' is missing.")
     rig = str(ship.get("rig") or "unspecified")
     era_notes = str(ship.get("era_notes") or "")
+    slack_in_stays = ship.get("slack_in_stays", False)
+    if not isinstance(slack_in_stays, bool):
+        raise ShipFileError(
+            f"{source}: 'ship.slack_in_stays' is {slack_in_stays!r}, which is not true or false."
+        )
     warnings: list[str] = []
 
     hull = _parse_hull(data.get("hull"), source)
@@ -1091,9 +1283,51 @@ def parse_ship(data: dict[str, Any], source: str = "<memory>") -> ShipSpec:
         ),
         pumps=_parse_pumps(data["pumps"], source) if data.get("pumps") is not None else [],
         oars=_parse_oars(data["oars"], source) if data.get("oars") is not None else None,
+        timing=_parse_timing(data["timing"], source) if data.get("timing") is not None else {},
+        hands=_parse_hands(data["hands"], source) if data.get("hands") is not None else {},
+        sweeps=_parse_sweeps(data["sweeps"], source) if data.get("sweeps") is not None else None,
+        slack_in_stays=slack_in_stays,
     )
     validate(spec)
     return spec
+
+
+def _parse_timing(raw: Any, source: str) -> dict[str, dict[str, float]]:
+    """The `timing:` section (package 75, the lead's ruling (1) of 2026-11-10 at 19:30): for each
+    scripted evolution named by its id, the ship's own figures for keys of its timing, each a
+    number, read by the runner over the evolution file's own (`Runner._timing`). Which ids and
+    keys an evolution has is its file's, and the files' tests hold every ship file's to them;
+    here the shape alone, refused in words."""
+    if not isinstance(raw, dict):
+        raise ShipFileError(f"{source}: 'timing' is not a mapping of evolutions to their figures.")
+    out: dict[str, dict[str, float]] = {}
+    for eid, figures in raw.items():
+        if not isinstance(figures, dict) or not figures:
+            raise ShipFileError(
+                f"{source}: the timing for '{eid}' is not a mapping of its keys to figures."
+            )
+        out[str(eid)] = {
+            str(k): _num(figures, k, f"the timing for '{eid}'", source) for k in figures
+        }
+    return out
+
+
+def _parse_hands(raw: Any, source: str) -> dict[str, int]:
+    """The `hands:` section (package 75, the lead's (C2) of 2026-11-14): for each evolution named
+    by its id, the ship's own number of hands for it, a whole number of one or more, read by the
+    runner over the evolution file's crew line (`Runner._crew_line`). Which evolutions ask a
+    number is their files', and the files' tests hold every ship file's to them; here the shape
+    alone, refused in words."""
+    if not isinstance(raw, dict):
+        raise ShipFileError(f"{source}: 'hands' is not a mapping of evolutions to their hands.")
+    out: dict[str, int] = {}
+    for eid, n in raw.items():
+        if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+            raise ShipFileError(
+                f"{source}: the hands for '{eid}' are {n!r}, which is not a whole number of hands."
+            )
+        out[str(eid)] = n
+    return out
 
 
 def _parse_pumps(raw: Any, source: str) -> list[PumpSpec]:
@@ -1157,7 +1391,15 @@ def _parse_armament(raw: Any, source: str) -> ArmamentSpec:
             f"{source}: the armament's default fit '{default}' is none of its fits "
             f"({', '.join(fits)}) and not '{UNARMED}'."
         )
-    return ArmamentSpec(default=default, fits=fits)
+    # how she numbers her guns (package 75, B7.d's stage 0): one word, else nothing said
+    numbering = raw.get("numbering")
+    if numbering is not None and numbering not in NUMBERINGS:
+        raise ShipFileError(
+            f"{source}: the armament numbers its guns '{numbering}'; a file numbers them "
+            f"'{BY_DECK}', each deck from No. 1, or says nothing, the guns numbered on across "
+            "her decks."
+        )
+    return ArmamentSpec(default=default, fits=fits, numbering=numbering)
 
 
 def _parse_fit(name: str, raw: Any, source: str) -> FitSpec:
@@ -1248,7 +1490,31 @@ def _parse_fit(name: str, raw: Any, source: str) -> FitSpec:
         exercise_charges=_count(
             raw.get("exercise_charges", 0), f"{where}'s charges for exercise", source
         ),
+        # package 75, B1: no more than her marines (`validate`, which has the crew)
+        marines=_count(raw["marines"], f"{where}'s marines kept in their division", source)
+        if raw.get("marines") is not None
+        else None,
+        # package 75, Phase 5 (the lead's ruling 13): the bill's form; no more than the men of
+        # each station (`validate`)
+        trimmers=_parse_trimmers(raw["trimmers"], where, source)
+        if raw.get("trimmers") is not None
+        else None,
+        # package 90, stage 0: of the file's `sweeps:` (`validate`, which has the section)
+        sweeps=_fit_sweeps(raw.get("sweeps"), where, source),
     )
+
+
+def _fit_sweeps(raw: Any, where: str, source: str) -> int | None:
+    """A fit's `sweeps` (package 90, stage 0; the xebec's design §6): the sweeps she ships on
+    it, a whole number of one or more; none where the fit does not give the key."""
+    if raw is None:
+        return None
+    if isinstance(raw, bool) or not isinstance(raw, int) or raw < 1:
+        raise ShipFileError(
+            f"{source}: {where} ships {raw!r} sweeps; say the number of sweeps she ships on it, "
+            "or leave the key out for none."
+        )
+    return raw
 
 
 def _by_kind(raw: Any, what: str, where: str, source: str) -> list[tuple[Any, Any, str]]:
@@ -1380,6 +1646,29 @@ def _pivot_arc(raw: Any, place: str, at: str, source: str) -> tuple[float, float
     return (lo, hi)
 
 
+def _parse_trimmers(raw: Any, fit: str | None, source: str) -> dict[str, int]:
+    """The sail trimmers by station, the quarter bill's (`fit` None) or a fit's own (package 75,
+    Phase 5, the lead's ruling 13: `fit` the fit's words), one form for both: each key a station
+    of the crew, each value a whole number of its men. The bill's words are as before."""
+    whose = fit if fit is not None else "the quarter bill"
+    if not isinstance(raw, dict):
+        raise ShipFileError(f"{source}: {whose}'s 'trimmers' is not a mapping.")
+    trimmers: dict[str, int] = {}
+    for k, v in raw.items():
+        if fit is None:
+            station = _known(k, CREW_STATIONS, "the station", source)
+            trimmers[station] = _count(v, f"the trimmers of the {station}", source)
+            continue
+        station = str(k)
+        if station not in CREW_STATIONS:
+            raise ShipFileError(
+                f"{source}: {fit}'s trimmers name the station '{station}', which is not one the "
+                f"engine knows. Known: {', '.join(CREW_STATIONS)}."
+            )
+        trimmers[station] = _count(v, f"{fit}'s trimmers of the {station}", source)
+    return trimmers
+
+
 def _parse_quarter_bill(raw: Any, source: str) -> QuarterBillSpec:
     """The crew's `quarter_bill:` block (spec M7 §8a; package 70)."""
     if not isinstance(raw, dict):
@@ -1390,13 +1679,7 @@ def _parse_quarter_bill(raw: Any, source: str) -> QuarterBillSpec:
                 f"{source}: the quarter bill has '{key}', which it does not take "
                 f"({', '.join(QUARTER_BILL_KEYS)})."
             )
-    trimmers: dict[str, int] = {}
-    raw_trimmers = raw.get("trimmers") or {}
-    if not isinstance(raw_trimmers, dict):
-        raise ShipFileError(f"{source}: the quarter bill's 'trimmers' is not a mapping.")
-    for k, v in raw_trimmers.items():
-        station = _known(k, CREW_STATIONS, "the station", source)
-        trimmers[station] = _count(v, f"the trimmers of the {station}", source)
+    trimmers = _parse_trimmers(raw.get("trimmers") or {}, None, source)
     priority = str(raw.get("priority") or PRIORITIES[0])
     if priority not in PRIORITIES:
         raise ShipFileError(
@@ -1463,6 +1746,14 @@ def _parse_boats(raw: Any, source: str) -> list[BoatSpec]:
             raise ShipFileError(
                 f"{source}: {where} is of kind '{kind}'; say one of {', '.join(BOAT_KINDS)}."
             )
+        # package 90, stage 0: a null `towed` reads as the key left out (on deck), as the
+        # hull's null `helm` reads as the wheel and a fit's null `sweeps` as none
+        towed = False if b.get("towed") is None else b["towed"]
+        if not isinstance(towed, bool):
+            raise ShipFileError(
+                f"{source}: {where} has towed = {towed!r}; say true (towed astern) or false "
+                "(stowed on deck)."
+            )
         boats.append(
             BoatSpec(
                 id=bid,
@@ -1473,6 +1764,7 @@ def _parse_boats(raw: Any, source: str) -> list[BoatSpec]:
                 crew=_count(b.get("crew"), f"{where}'s crew", source),
                 tons=_num(b, "tons", where, source),
                 file=_str(b, "file", where, source, required=False) or None,
+                towed=towed,
             )
         )
         if boats[-1].length_ft <= 0.0 or boats[-1].crew <= 0:
@@ -1497,6 +1789,31 @@ def _parse_oars(raw: Any, source: str) -> OarsSpec:
             f"{source}: the oars want a number, a thrust, a power and hours over nought."
         )
     return OarsSpec(number=number, thrust_n=thrust, power_w=power, tiring_h=tiring)
+
+
+def _parse_sweeps(raw: Any, source: str) -> SweepsSpec:
+    """The `sweeps:` section (package 90, stage 0; the xebec's design §6): the number of
+    sweeps, the men at each, and a man's pull, power and the hours that halve his strength.
+    Whether the file may have them at all (not a boat's) is `validate`'s."""
+    if not isinstance(raw, dict):
+        raise ShipFileError(f"{source}: 'sweeps' is not a mapping.")
+    for key in raw:
+        if key not in SWEEPS_KEYS:
+            raise ShipFileError(
+                f"{source}: the sweeps have '{key}', which they do not take; the keys are "
+                f"{', '.join(SWEEPS_KEYS)}."
+            )
+    number = _count(raw.get("number"), "the number of sweeps", source)
+    men = _count(raw.get("men_each"), "the men at each sweep", source)
+    thrust = _num(raw, "thrust_n", "the sweeps", source)
+    power = _num(raw, "power_w", "the sweeps", source)
+    tiring = _num(raw, "tiring_h", "the sweeps", source)
+    if number <= 0 or men <= 0 or thrust <= 0.0 or power <= 0.0 or tiring <= 0.0:
+        raise ShipFileError(
+            f"{source}: the sweeps want a number, the men at each, a thrust, a power and hours "
+            "over nought."
+        )
+    return SweepsSpec(number=number, men_each=men, thrust_n=thrust, power_w=power, tiring_h=tiring)
 
 
 def _parse_gear(raw: Any, source: str) -> list[GearSpec]:
@@ -1601,6 +1918,12 @@ def _parse_hull(h: Any, source: str) -> HullSpec:
         rate_deg_s=_num(r, "rate_deg_s", "hull.rudder", source, required=False) or 4.0,
         span_m=_num(r, "span_m", "hull.rudder", source, required=False),
     )
+    # what she steers by (package 90, stage 0): a word of HELM_KINDS, the wheel unless said
+    helm = HELM_WHEEL if h.get("helm") is None else h["helm"]
+    if helm not in HELM_KINDS:
+        raise ShipFileError(
+            f"{source}: the hull's helm is {helm!r}; she steers by a {' or a '.join(HELM_KINDS)}."
+        )
     return HullSpec(
         length_waterline_m=_num(h, "length_waterline_m", where, source),
         beam_m=_num(h, "beam_m", where, source),
@@ -1613,6 +1936,7 @@ def _parse_hull(h: Any, source: str) -> HullSpec:
         deck_height_m=_num(h, "deck_height_m", where, source, required=False) or 1.5,
         rudder=rudder,
         profile=_parse_profile(h["profile"], source) if h.get("profile") is not None else None,
+        helm=helm,
     )
 
 
@@ -2205,7 +2529,12 @@ def _parse_sail(s: Any, i: int, source: str) -> SailSpec:
     dipping = s.get("dipping", False)
     if not isinstance(dipping, bool):
         raise ShipFileError(f"{source}: {where} has dipping = {dipping!r}; say true or false.")
-    if dipping and cls != "lug":
+    # a lug is dipped, and since package 90's stage 0L a whole lateen: a lateen whose
+    # `cut_at_mast` is left out or said false (one said otherwise, true, null or not a bool,
+    # is refused here first, as before; one not a bool meets its own key's words once the
+    # dipping is mended)
+    whole_lateen = cls == "lateen" and s.get("cut_at_mast", False) is False
+    if dipping and cls != "lug" and not whole_lateen:
         raise ShipFileError(f"{source}: {where} is a {cls} sail; only a lug is dipped.")
     flying = s.get("flying", False)
     if not isinstance(flying, bool):
@@ -2570,12 +2899,15 @@ def validate(spec: ShipSpec) -> None:
     # the armament (package 70): a gun's id is a part's, unique against the rig's and within
     # its fit; a broadside number is one gun a side. A gun's deck (package 75) is a deck word,
     # and where the hull's profile gives ports, a gun with a port names a deck that has them.
+    # Where the armament numbers its guns by deck (package 75, B7.d's stage 0), every broadside
+    # gun names its deck and a number is one gun a side on each deck.
     profile = spec.hull.profile
     port_decks = [word for word, _triples in profile.ports_m] if profile is not None else []
     if spec.armament is not None:
+        by_deck = spec.armament.numbering == BY_DECK
         for fit in spec.armament.fits.values():
             ids: set[str] = set()
-            pairs: set[tuple[int, str]] = set()
+            pairs: set[tuple[str | None, int, str]] = set()
             for g in fit.guns:
                 if g.id in seen:
                     raise ShipFileError(
@@ -2603,20 +2935,69 @@ def validate(spec: ShipSpec) -> None:
                         f"(the decks with ports: {', '.join(port_decks)})."
                     )
                 if g.place == "broadside":
-                    key = (int(g.number or 0), str(g.side))
+                    if by_deck and g.deck is None:
+                        raise ShipFileError(
+                            f"{src}: the armament numbers its guns {BY_DECK}, and the gun "
+                            f"'{g.id}' of the fit '{fit.name}' names no deck."
+                        )
+                    key = (g.deck if by_deck else None, int(g.number or 0), str(g.side))
                     if key in pairs:
+                        if by_deck:
+                            raise ShipFileError(
+                                f"{src}: the fit '{fit.name}' has two No. {g.number} guns to "
+                                f"{g.side} on the {_deck_name(str(g.deck))}."
+                            )
                         raise ShipFileError(
                             f"{src}: the fit '{fit.name}' has two No. {g.number} guns to {g.side}."
                         )
                     pairs.add(key)
-    # the quarter bill's trimmers are men of their stations
-    bill = spec.crew.quarter_bill if spec.crew is not None else None
-    if bill is not None:
-        for station, n in bill.trimmers.items():
-            if n > spec.crew.stations.get(station, 0):
+    # a ship's own sweeps (package 90, stage 0): never a boat's, which pulls oars, and a hull
+    # with `oars:` is a boat to the game (`world.boats.is_boat`); a fit ships the file's sweeps
+    if spec.sweeps is not None and spec.oars is not None:
+        raise ShipFileError(
+            f"{src}: the file gives both 'sweeps' and 'oars'; a hull with oars is a boat, and "
+            "sweeps are a ship's: give the one or the other."
+        )
+    if spec.sweeps is not None and spec.rig == BOAT_RIG:
+        raise ShipFileError(
+            f"{src}: a boat's file gives 'sweeps'; a boat pulls oars (the 'oars' section), and "
+            "sweeps are a ship's."
+        )
+    if spec.armament is not None and spec.sweeps is None:
+        for fit in spec.armament.fits.values():
+            if fit.sweeps is not None:
                 raise ShipFileError(
-                    f"{src}: the quarter bill wants {n} trimmers of the {station}, and the "
-                    f"station has {spec.crew.stations.get(station, 0)}."
+                    f"{src}: the fit '{fit.name}' ships {fit.sweeps} sweeps, and the file gives "
+                    "no 'sweeps' section for them; give her sweeps, or leave the fit without."
+                )
+    # a fit's own marines kept (package 75, B1) are men she bears, as the bill's are
+    if spec.armament is not None:
+        bears = spec.crew.stations.get("marines", 0) if spec.crew is not None else 0
+        for fit in spec.armament.fits.values():
+            if fit.marines is not None and fit.marines > bears:
+                raise ShipFileError(
+                    f"{src}: the fit '{fit.name}' keeps {fit.marines} marines in their division, "
+                    f"but the crew has {bears}; it cannot keep more marines than she bears."
+                )
+    # the quarter bill's trimmers, and a fit's own (package 75, Phase 5, the lead's ruling 13),
+    # are men of their stations
+    bill = spec.crew.quarter_bill if spec.crew is not None else None
+    told_off: list[tuple[str, dict[str, int]]] = []
+    if bill is not None:
+        told_off.append(("the quarter bill", bill.trimmers))
+    if spec.armament is not None:
+        told_off += [
+            (f"the fit '{fit.name}'", fit.trimmers)
+            for fit in spec.armament.fits.values()
+            if fit.trimmers is not None
+        ]
+    stations = spec.crew.stations if spec.crew is not None else {}
+    for whose, trimmers in told_off:
+        for station, n in trimmers.items():
+            if n > stations.get(station, 0):
+                raise ShipFileError(
+                    f"{src}: {whose} wants {n} trimmers of the {station}, and the "
+                    f"station has {stations.get(station, 0)}."
                 )
 
 

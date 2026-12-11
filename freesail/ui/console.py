@@ -141,11 +141,18 @@ def read_standing_orders(world: World, path: str) -> int:
     """Give every standing order in a file to the world (spec M4 §3, §6). Each line is
     submitted as the captain's order, so each is journaled and replays; the log says what
     became of it. Returns how many were given. Shared by the console and the server."""
-    from freesail.standing.book import read_orders_file
+    from freesail.standing.book import fit_to_rig, read_orders_file
 
     if not path:
         raise OSError(2, "Say which file", path)
     lines = read_orders_file(path)
+    ship = getattr(world, "ship", None)
+    if ship is not None:
+        # one book for any rig, fitted to hers as it is read (package 115 D3): a clause for
+        # sails she carries none of is left out, and the log says so in her own words
+        lines, fitted = fit_to_rig(ship, lines)
+        if fitted:
+            world.record_driver(Severity.ROUTINE, "book.fitted", fitted, {"file": str(path)})
     for text in lines:
         world.submit(text)
     return len(lines)
@@ -454,7 +461,7 @@ class Console:
         self,
         world: World,
         compression: float = 1.0,
-        out=sys.stdout,
+        out=None,
         lockstep: bool = False,
         replay_anyway: bool = False,
         free_running: bool = False,
@@ -471,7 +478,9 @@ class Console:
         )
         self.desk: Any = None  # the agent API's stations, with --agents-port
         self.running = False
-        self.out = out
+        # resolved when a console is made, not when the module is imported: a stream
+        # taken at import may be one since closed (a test's capture, say)
+        self.out = out if out is not None else sys.stdout
         self._view = RollupView()  # the roll-up (spec M4 §20)
         self._alarm: Event | None = None  # an urgent line seen while running fast
         self.lock = threading.RLock()  # the clock thread and the prompt share the world
@@ -811,6 +820,8 @@ class Console:
         from freesail.api.session import ship_factory
 
         self.world = replay_mod.replay(data, ship_factory, road=report.road)
+        if self.desk is not None:
+            self.desk.mark(self.world)  # its default saver (package 117)
         self._attach()
         self.pace = Pace(self.world, self.pace.rule)
         restore_python_rules(self.world, data)  # attached, so its lines are printed
@@ -895,13 +906,18 @@ class Console:
         }
         if records_dir:
             options["records_dir"] = records_dir
-            self.world.consent_records_dir = records_dir  # the seat hook reads them (package 43)
+            # the seat hook reads them (package 43); as words, which a checkpoint may hold
+            self.world.consent_records_dir = str(records_dir)
         if saves_dir:
             options["saves_dir"] = saves_dir
         router = agent_routes(self.lock, lambda: self.world, **options)
         self.desk = router.desk  # type: ignore[attr-defined]
         app = FastAPI(title="FreeSail agents")
         app.include_router(router)
+        # the doors' own rule (package 115, part A): no web page seats a station here either
+        from freesail.ui.guard import Guard, guard_app
+
+        guard_app(app, Guard((host,)))
         server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, log_level="warning"))
         threading.Thread(target=server.run, daemon=True).start()
         return server

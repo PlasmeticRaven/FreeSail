@@ -273,6 +273,13 @@ REACH: dict[str, str] = {
     "ship.hove_to": "aboard",
     "ship.filled_away": "aboard",
     "ship.command_passes": "aboard",
+    "ship.taken_up": "aboard",  # package 60: a captain takes command of her, or leaves her
+    # package 60, step 2: her people and hands moved to another ship of his, and come aboard
+    "company.transfer": "aboard",
+    "company.came_aboard": "aboard",
+    "company.came_back": "aboard",
+    "company.went_across": "aboard",
+    "company.picked_up": "aboard",
     "ground.kedge_home": "deck",
     "ground.master": "deck",
     "spar.carried_away": "wakes",
@@ -469,6 +476,7 @@ DEFAULT_REACH = "deck"
 # file's name, a sail's or a part's id, a ship file's section, a settings key).
 NOT_KINDS: frozenset[str] = frozenset(
     {
+        "websocket",  # the server's guard's ASGI messages (package 115), no line of the log
         "fore",
         "main",
         "mizzen",
@@ -787,6 +795,8 @@ def player_hull(world: Any) -> Any:
     players = getattr(root, "players", None)
     if players is None or is_observer(players):
         return None
+    if (getattr(root, "__dict__", None) or {}).get("_players"):
+        return players  # he has taken command of her (package 60): `--ship` stood at the start
     hulls = getattr(root, "hulls", None) or {}
     log = getattr(players, "log", None)
     if log is None or not hulls:
@@ -841,6 +851,62 @@ def players_station(world: Any) -> str:
     """The station the player's words are said as: his seat's, else the captain's."""
     seat = _seat(world)
     return str(seat.station.name) if seat is not None else "captain"
+
+
+def knows_of(world: Any, vessel: Any) -> bool:
+    """Whether the player knows of this ship (package 60; the lead's ruling on the fourth
+    reading: one answer, no search of a log): she is one of his own wherever she is (the ship he
+    commands, one he has left, one given him, a prize of a ship of his, a consort under the
+    orders of a ship of his: the cut's ruling 4), or a sail in sight whose name his lookout has
+    made out (the
+    lookout's own record of what is made out of each sail, and a name she has given). Of every
+    other ship he knows nothing, which is true of one once met and now gone."""
+    from freesail.world.command import HULLS_LEFT, given_to
+
+    root = _root(world)
+    vid = str(getattr(vessel, "id", "") or "")
+    players = getattr(root, "players", None)
+    if players is not None and str(getattr(players, "id", "")) == vid:
+        return True
+    left = set(root.__dict__.get(HULLS_LEFT) or ())
+    if vid in left or given_to(root, vid):
+        return True
+    # his own wherever she is (the cut's ruling 4): a prize of a ship of his, a consort under
+    # the orders of a ship of his
+    his = left | {str(getattr(players, "id", "") or "")}
+    his |= {str(getattr(getattr(players, "vessel", None), "id", "") or "")}
+    his.discard("")
+    from freesail.world import prizes as P
+
+    rec = P.record_of(vessel) if P.is_prize(vessel) else None
+    if rec and str(rec.get("captor") or "") in his:
+        return True
+    if str(getattr(vessel, "under_orders_of", "") or "") in his:
+        return True
+    return named_in_sight(players, vessel)
+
+
+def named_in_sight(hull: Any, vessel: Any) -> bool:
+    """Whether this ship is a sail in sight of the hull whose name her lookout has made out:
+    her name among the words made out of her, or given by her hail (`Lookout._sail_known`,
+    `Lookout._sail_ident`)."""
+    import re
+
+    lookout = getattr(hull, "lookout", None)
+    name = str(getattr(vessel, "name", "") or "")
+    if lookout is None or not name:
+        return False
+    pattern = re.compile(rf"\b{re.escape(name.lower())}\b")
+    known = getattr(lookout, "_sail_known", {}) or {}
+    ident = getattr(lookout, "_sail_ident", {}) or {}
+    for s in getattr(lookout, "sightings", ()) or ():
+        if getattr(s, "seen_as", "") != "sail" or str(s.feature.modern) != str(vessel.id):
+            continue
+        fid = s.feature.id
+        given = str((ident.get(fid) or {}).get("name") or "").lower()
+        if given == name.lower() or pattern.search(str(known.get(fid, "")).lower()):
+            return True
+    return False
 
 
 def players_person(world: Any) -> Any:
@@ -1008,6 +1074,38 @@ def his_own(e: Any, station: str = "captain") -> bool:
     return bool(data.get("seat")) and actor == "driver" and str(data.get("station")) == station
 
 
+# The speaker's side of a spoken line, written as he speaks (package 120, the lead's list of
+# 2026-11-20 15:54): where he stood (`hearing.spot_of`: aboard, her hull's id and his place;
+# ashore, his port's id and his place there; in a boat, the boat's hull), in a boat his port,
+# and his own key. The play log's reading takes the speaker's side from these and never from
+# where he stands when the line is read back; a line written before them (a save's) is read
+# by what it says of him (`_speakers`), hidden on doubt.
+SAID_AT = "said_at"
+SAID_PORT = "said_port"
+SPEAKER_ID = "person_id"
+HAIL_DECK = ("quarterdeck", "deck")  # where a hail from the masthead is heard (`orders.stations`)
+
+
+def said_at(world: Any, person: Any = None, spot: Any = None) -> dict[str, Any]:
+    """The fields of a spoken line that say where its speaker stood as he spoke: `spot` as
+    given, else `person`'s (`hearing.spot_of`); in a boat his port's id; his own key where
+    he has one (a person of the registry, not a voice of the ship's)."""
+    if spot is None:
+        from freesail.world.hearing import spot_of
+
+        spot = spot_of(world, person)
+    out: dict[str, Any] = {SAID_AT: [str(x) for x in spot]}
+    if person is not None:
+        if spot and spot[0] in ("boat", "cutter"):
+            port = str(getattr(person, "port", "") or "")
+            if port:
+                out[SAID_PORT] = port
+        key = getattr(person, "id", None)
+        if isinstance(key, str) and key:
+            out[SPEAKER_ID] = key
+    return out
+
+
 def hears(world: Any, senses: Senses, e: Any, station: str = "captain") -> bool:
     """Whether a line reaches a person at the prompt with these senses (the console's and
     the browser's play log, decision 59): his own lines wherever he stands (`his_own`, the
@@ -1034,7 +1132,12 @@ def hears(world: Any, senses: Senses, e: Any, station: str = "captain") -> bool:
     if station in (data.get("heard_by") or ()):
         return True
     if "heard_by" in data:
-        return False  # its hearers are named, and he is not among them
+        if _station_listed(world, station):
+            return False  # its hearers are named, and he is not among them
+        # the hearers named are the stations held (a model's, the player's seat): the player
+        # at the prompt holds none, and is heard by the same rule as they are, where his
+        # person stands (package 120: the director's `say as` lines were never shown him)
+        return _heard_where_said(world, kind, data, senses.spot)
     from freesail.world.hearing import own_hull, within_hearing
 
     hull = str(data.get("said_from") or own_hull(world))
@@ -1048,14 +1151,165 @@ def hears(world: Any, senses: Senses, e: Any, station: str = "captain") -> bool:
     return within_hearing(said, senses.spot)
 
 
-def rows_elsewhere(senses: Senses) -> list[Any]:
+def _station_listed(world: Any, station: str) -> bool:
+    """Whether a word's named hearers (`heard_by`) can name this station: the stations held
+    are what every writer of the list walks (`hearing.stations_everywhere`, `_stations_held`:
+    a model's harness, the player's seat), and the player at the prompt, seated nowhere and
+    his station held by no model, is none of them (package 120)."""
+    if _seat(world) is not None:
+        return True
+    from freesail.agents.harness import _stations_held
+
+    try:
+        held = _stations_held(world)
+    except Exception:  # noqa: BLE001  (a world with no stations)
+        return False
+    return any(str(h.station.name) == station for h in held)
+
+
+def _people_named(world: Any, name: str) -> list[Any]:
+    """Every person of the one registry by this name (every hull's, ashore and aboard): a
+    name is no key, and a namesake in another hull is not the speaker (package 120)."""
+    people = getattr(world, "people", None)
+    if people is None or not name:
+        return []
+    try:
+        everyone = list(getattr(people, "everyone", None) or people.all)
+    except Exception:  # noqa: BLE001  (a world with no muster)
+        return []
+    return [p for p in everyone if str(getattr(p, "name", "")) == name]
+
+
+def _speakers(world: Any, data: dict[str, Any], named: list[Any]) -> list[Any]:
+    """The persons a word's line can be of, by what the line says of him: his name; where
+    more than one bears it, his trade (`role`, which a word put in a mouth writes), then his
+    place aboard (`place`) or the port he was ashore at (its name in `where`, "ashore at
+    Falmouth"), each taken only where it leaves somebody. The line holds neither his hull
+    nor his place ashore, so more than one can still answer to it."""
+    from freesail.world.hearing import spot_of
+
+    out = list(named)  # never empty: narrowed only where it leaves somebody
+    role = str(data.get("role") or "")
+    place = str(data.get("place") or "")
+    where = str(data.get("where") or "")
+    aboard = place in PLACES and PLACES[place].aboard
+    ports = getattr(_root(world), "ports", None)
+
+    def at_the_line(p: Any) -> bool:
+        at = spot_of(world, p)
+        if aboard:
+            return at[0] == "aboard" and at[2] == ("quarterdeck" if place == "deck" else place)
+        if place == "shore":
+            port_of = (getattr(ports, "ports", None) or {}) if ports is not None else {}
+            if at[0] in ("boat", "cutter"):
+                # a man in a boat off his port is said 'ashore at <port>' (`_say_as`): his
+                # by that port's name, and no other's
+                port = port_of.get(str(getattr(p, "port", "") or ""))
+                name = str(getattr(port, "name", "") or "")
+                return bool(name) and at_port(name)
+            if at[0] != "ashore":
+                return False
+            name = str(getattr(port_of.get(at[1]), "name", "") or "")
+            return not where.startswith("ashore at ") or not name or at_port(name)
+        # a free line said in a boat (`orders.free` writes his place, "boat"); a word put
+        # in a mouth is never written so (`_say_as` writes a place aboard, the masthead or
+        # the shore)
+        return at[0] == place
+
+    def at_port(name: str) -> bool:
+        # the port's name whole ("ashore at Falmouth", "ashore at Plymouth, at the counting
+        # house"), not inside a longer one
+        said = f"ashore at {name}"
+        return where == said or where.startswith(said + ",")
+
+    for keep in (
+        lambda p: str(getattr(p, "role", "") or "") == role,
+        at_the_line,
+    ):
+        if len(out) > 1 and (role or keep is at_the_line):
+            narrowed = [p for p in out if keep(p)]
+            if narrowed:
+                out = narrowed
+    return out
+
+
+def _heard_where_said(world: Any, kind: str, data: dict[str, Any], spot: Any) -> bool:
+    """Whether a word whose hearers were named among the stations held was said within
+    hearing of `spot` (the player's person at the prompt), by the rule each writer of the
+    list holds a station to (package 120): a station's `say` or hail by its place
+    (`orders.stations`), a person's words put in his mouth by his place aboard, the
+    masthead's reaching the deck (`world.orders._say_as`), and ashore by where he stands
+    (`hearing.within_hearing`)."""
+    from freesail.world.hearing import own_hull, spot_of, station_spot, within_hearing
+
+    if not spot:
+        return False
+    at = data.get(SAID_AT)
+    if at:
+        # the speaker's side as the line recorded it when he spoke, never where he stands now
+        said = tuple(str(x) for x in at)
+        if data.get("hail"):
+            # a hail carries over her own deck, and no further (`orders.stations`)
+            return spot[0] == "aboard" and spot[1:2] == said[1:2] and spot[2] in HAIL_DECK
+        if said[:1] == ("aboard",) and said[2:3] == ("masthead",):
+            # the masthead's hail: her open deck and the masthead, of her hull only
+            near = earshot("quarterdeck") | {"masthead"}
+            return spot[0] == "aboard" and spot[1:2] == said[1:2] and spot[2] in near
+        return within_hearing(said, spot)
+    # a line written before the speaker's side was (a save's): read by what it says of him
+    hull = str(data.get("said_from") or own_hull(world))
+    place = str(data.get("place") or "")
+    if kind == "agent.spoke":
+        if data.get("hail"):
+            # a hail carries over her own deck, and no further
+            return spot[0] == "aboard" and spot[1] == hull and spot[2] in HAIL_DECK
+        if place in PLACES and PLACES[place].aboard:
+            return within_hearing(("aboard", hull, place), spot)
+        from freesail.world.movement import hull_of
+
+        there = hull_of(_root(world), hull) if data.get("said_from") else None
+        try:
+            said = station_spot(there or world, str(data.get("station") or ""))
+        except Exception:  # noqa: BLE001  (a station of a hull not made)
+            return False
+        return within_hearing(said, spot)
+    if place == "masthead":
+        # the masthead's hail (a voice of the ship's own, `places.MASTHEAD`): heard on her
+        # open deck and at the masthead, as `_say_as` takes it to be
+        near = earshot("quarterdeck") | {"masthead"}
+        return spot[0] == "aboard" and spot[1] == hull and spot[2] in near
+    named = _people_named(world, str(data.get("person") or ""))
+    if not named:
+        if place in PLACES and PLACES[place].aboard:
+            return within_hearing(("aboard", hull, place), spot)  # a voice of her own
+        return False
+    # the speaker by what the line says of him (`_speakers`): his name, his trade, his
+    # place; where more than one person still answers to it (a namesake of the same trade
+    # at the same place of another hull, or at the same port ashore), the word is shown
+    # only where every one of them would be heard, so that a namesake never shows a word
+    # he could not hear
+    speakers = _speakers(world, data, named)
+    if place in PLACES and PLACES[place].aboard:
+        near = earshot("quarterdeck" if place == "deck" else place) | earshot(place)
+        return all(
+            spot[0] == "aboard" and spot[1] == spot_of(world, p)[1] and spot[2] in near
+            for p in speakers
+        )
+    return all(within_hearing(spot_of(world, p), spot) for p in speakers)
+
+
+def rows_elsewhere(senses: Senses, world: Any = None) -> list[Any]:
     """The rows of the readings registry not to be had by these senses (the sample's and
     the snapshot's "not to be had here"): the rows a person is asked, the driver's, the
-    parametric and the absent left out."""
+    parametric and the absent left out; and, given the `world`, the rows that are not her own
+    (package 90, the lead's nudge 48, item 3: the lateens' practice where she carries no whole
+    lateen, `readings.idle_lateen_rows`, so that "... and 18 more" is the trunk's to the byte on
+    every ship without one, where it had become "19 more")."""
     from freesail.api import readings as R
 
     if senses.everything:
         return []
+    not_hers = R.idle_lateen_rows(world) if world is not None else set()
     return [
         r
         for r in R.REGISTRY
@@ -1063,6 +1317,7 @@ def rows_elsewhere(senses: Senses) -> list[Any]:
         and r.parametric is None
         and r.kind not in R.DRIVER_KINDS
         and not r.per_asker
+        and r.id not in not_hers
         and not reading_here(r, senses)
     ]
 
