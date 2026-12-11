@@ -101,7 +101,8 @@ from freesail.evolutions import expr, registry
 from freesail.evolutions import trim as yard_trim
 from freesail.evolutions.scripts import (
     BRACED_WITH_THE_SAIL,
-    CANVAS_REEF,
+    CANVAS_WAIT_LIMIT_S,
+    CANVAS_WAITED_S,
     HANDED_ON,
     HELD_TO_PAY_OFF,
     HELM_MANOEUVRES,
@@ -111,6 +112,7 @@ from freesail.evolutions.scripts import (
     Script,
     _world_of,
     brace_for_the_course,
+    canvas_work,
     has_whole_lateen,
     helm_lost,
     helm_words,
@@ -765,6 +767,7 @@ class Runner:
             else:
                 self._tick_steps(ship, inst, dt)
         self._start_waiting(ship)
+        self._canvas_waits(ship, dt)
         if "hove_to" in ship.extra or "lying_to.hands" in ship.extra:
             # lying to, the watch tends the helm and the sheets (package 37f)
             keep_lying_to(ship, dt, wind, self)
@@ -1376,8 +1379,9 @@ class Runner:
             self._note(ship, inst, inst.evo.on_start)
             return True
         # the order's own line said it: for the group, or a heave-to's for the reefs of her
-        # lying-to canvas (`scripts.CANVAS_REEF`; the lead's nudge 188)
-        if not inst.params.get("log_group") and not inst.params.get(CANVAS_REEF):
+        # lying-to canvas and the sails it sets (`scripts.canvas_work`; the lead's nudges 188
+        # and 224)
+        if not inst.params.get("log_group") and not canvas_work(inst.params):
             self._note(ship, inst, inst.evo.on_start)
         self._enter_next_step(ship, inst)
         return True
@@ -2042,6 +2046,59 @@ class Runner:
         }
         ship.note(outcome.severity, outcome.kind, text, None, data)
 
+    def _canvas_waits(self, ship: Ship, dt: float) -> None:
+        """A heave-to's own work for her lying-to canvas (`canvas_work`) waiting for hands, the
+        heave-to behind it: its time waited counted, and past the heave-to's own limit
+        (`CANVAS_WAIT_LIMIT_S`) it is belayed and said, and the heave-to lays her to under what she
+        has, or is refused in its own words where a sail it lays aback is not set (the lead's nudge
+        233, A5: the wait was never said and had no limit, nor the heave-to's behind it). Its wait
+        is counted from its own turn: not while hands are at the work it waits its turn behind
+        (`_waits_its_turn`)."""
+        for inst in list(self.instances):
+            if not (canvas_work(inst.params) and inst.waiting and not inst.paused):
+                continue
+            if inst.waiting_for != WAITING_FOR_HANDS or self._waits_its_turn(ship, inst):
+                continue
+            waited = float(inst.params.get(CANVAS_WAITED_S, 0.0)) + dt
+            inst.params[CANVAS_WAITED_S] = waited
+            if waited < CANVAS_WAIT_LIMIT_S:
+                continue
+            doing = self._doing(inst)
+            self._remove(ship, inst)
+            ship.note(
+                "notable",
+                "evolution.belayed",
+                f"Belayed {doing}: no hands have come for it in ten minutes, and 'heave to' lays "
+                "her to under what she has.",
+                inst.subject_id,
+                {"evolution": inst.evo.id, "subject": inst.subject_id, "canvas": True},
+            )
+
+    def _waits_its_turn(self, ship: Ship, inst: Instance) -> bool:
+        """Whether hands are at work this work waits its turn behind: work given before the order
+        that gave it (her weighing, which a heave-to given as she weighs waits behind), or that
+        order's other work, which its line says is done "in turn". Work held (paused) is in no
+        one's way. Counted from the order, the trader's reef of her main topsail (her file at
+        `e9ea7836`, sixteen hands), given 30 s after she was aweigh in 20 and 25 kn, was belayed
+        at the limit while her hands were still catting and fishing the anchor, and her foresail's
+        in 15 kn while they set and close-reefed her main topsail in turn before it; she lay to
+        with each unreefed."""
+        crew = self._crew(ship)
+        if crew is None:
+            return False
+        first = min(
+            (o.order for o in self.instances if inst.given is not None and o.given == inst.given),
+            default=inst.order,
+        )
+        ahead = {
+            o.inst_id
+            for o in self.instances
+            if o is not inst
+            and not o.paused
+            and (o.order < first or (inst.given is not None and o.given == inst.given))
+        }
+        return bool(ahead) and any(s.at in ahead for s in crew.sailors)
+
     def _remove(self, ship: Ship, inst: Instance) -> None:
         if inst in self.instances:
             self.instances.remove(inst)
@@ -2340,9 +2397,11 @@ class Runner:
                 else:
                     inst.wait_line = self._waiting_line(ship, inst, got)
                 data = self._hands_data(inst, got)
-                if not inst.params.get(CANVAS_REEF):
-                    # a reef of a heave-to's lying-to canvas waits its turn for hands inside it,
-                    # as its line at the order says (the lead's nudge 188)
+                if not (canvas_work(inst.params) and self._at_its_order(inst)):
+                    # a reef of a heave-to's lying-to canvas, or a sail it sets, waiting at the
+                    # order waits its turn for hands inside it, as its line at the order says (the
+                    # lead's nudges 188 and 224); waiting after it, said as any work's wait is (the
+                    # lead's nudge 233, A5: never said before)
                     ship.note(severity, "evolution.waiting", inst.wait_line, inst.subject_id, data)
             return False
         if inst.evo.id in HELM_MANOEUVRES and self._to_the_conn(ship, crew, inst):
@@ -2378,6 +2437,11 @@ class Runner:
             self._after_all_hands(ship, inst)
             inst.held_up = False
         return True
+
+    def _at_its_order(self, inst: Instance) -> bool:
+        """Whether the order that started the work is being carried out now (`giving`): the
+        order's own line says what happens to it then."""
+        return inst.given is not None and inst.given == self._giving
 
     def _spar_work_in_hand(self) -> list[Instance]:
         """The work on a spar carried away going on with its hands (`SPAR_WORK_BELAYED`)."""

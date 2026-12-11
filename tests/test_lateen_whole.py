@@ -116,24 +116,50 @@ def _from(settled: bytes):
 # off. The polacre, her square main course set, is not all-lateen and heaves to as before.
 LIES_TO_KN = {"xebec": 2.0}
 
+# The air the polacre probe lies to in, hove to (the lead's nudge 232, rule 1: "Hove to" is said of
+# her rig only in her band, under 1.6 knots and 45 to 65 degrees off, held a minute;
+# `scripts.HOVE_TO_BAND_KN`). From her settle in 15 knots, the wind eased a minute before the
+# order: in 8 to 13 knots she is said hove to (in 12, at 673 s, 52 to 59 degrees off and never
+# over 1.41 knots); in 15 knots she forereaches at a knot and a half five points off, and at the
+# heave-to's limit its line says so and names `wear ship`. Before, she was said hove to in the
+# 15 knots she was settled in, under her lying-to canvas, 986 s after the order.
+POLACRE_LIES_TO_KN = 12.0
+
+
+def _eased_to_her_air(world, probe: str) -> None:
+    """The wind eased, a minute before `heave to`, to the air she lies to in, where it is given
+    (`LIES_TO_KN`, the xebec's, and `POLACRE_LIES_TO_KN`); else as she was settled."""
+    if probe == "polacre":
+        knots = POLACRE_LIES_TO_KN
+        speed = units.knots_to_ms(knots)
+    elif probe in LIES_TO_KN:
+        knots = speed = LIES_TO_KN[probe]
+    else:
+        return
+    wind = world.wind
+    wind.follow(wind.base_direction, speed)
+    world.scenario.wind_speed_kn = knots
+    world.run(60)
+
 
 def _hove_to_in_her_air(world, probe: str, seconds: int = 400) -> None:
-    """`heave to`, the wind eased a minute before to the air she lies to in, where it is given
-    (`LIES_TO_KN`); else in the wind she was settled in, as before."""
-    if probe in LIES_TO_KN:
-        wind = world.wind
-        wind.follow(wind.base_direction, LIES_TO_KN[probe])
-        world.scenario.wind_speed_kn = LIES_TO_KN[probe]
-        world.run(60)
+    """`heave to` in the air she lies to in (`_eased_to_her_air`): the polacre until she lies to
+    and has lain to 218 s (`_lain_to`), any other for `seconds` from the order, as before."""
+    if probe == "polacre":
+        _lain_to(world)
+        return
+    _eased_to_her_air(world, probe)
     world.submit("heave to")
     world.run(seconds)
 
 
 def _lain_to(world, most: int = 1800) -> None:
-    """`heave to`, and run until she lies to and has lain to 218 s. The polacre probe is a ship of
-    the lying-to canvas's rule (the lead's nudge 188): in the 15 kn she is settled in, `heave to`
-    takes her canvas in first, her main topsail close reefed, and she lies to 986 s after the
-    order. Before, she lay to at 182 s, and a test ran 400 s from the order."""
+    """The polacre probe: `heave to` in her air (`POLACRE_LIES_TO_KN`), and run until she lies to
+    and has lain to 218 s. She is a ship of the lying-to canvas's rule (the lead's nudge 188): in
+    12 kn `heave to` takes her canvas in first, her main topsail close reefed. Before nudge 232,
+    in the 15 kn she was settled in, she lay to 986 s after the order; before nudge 188, at
+    182 s, and a test ran 400 s from the order."""
+    _eased_to_her_air(world, "polacre")
     world.submit("heave to")
     for _ in range(most):
         world.tick()
@@ -2542,9 +2568,11 @@ def test_a_fill_away_belayed_and_given_again_waits_behind_the_work_handed_on_and
     """Nudge 51, item 1, pinned by time and by ground: no manoeuvre begins while a lateen of hers
     is in its gear in work a belay handed on, which holds the ship as the manoeuvre did; it waits
     behind that work and says so, and begins when the yard is set. Measured, seed 7: on the
-    polacre "Filled away" at 265 s against the plain order's 254, and 26 m less to windward in half
-    an hour; on the xebec, hove to in her air (`LIES_TO_KN`, the lead's nudge 132, item 3), 218 s
-    against 217 and 0.2 m less (in 15 knots, before: 198 s against 196, half a metre less).
+    polacre, hove to in her air (`POLACRE_LIES_TO_KN`, the lead's nudge 232), "Filled away" at
+    231 s against the plain order's 231, and 0.2 m less to windward in half an hour (hove to in
+    15 knots, before: 265 s against 254, and 26 m less); on the xebec, hove to in her air
+    (`LIES_TO_KN`, the lead's nudge 132, item 3), 218 s against 217 and 0.2 m less (in 15 knots,
+    before: 198 s against 196, half a metre less).
     Before, the second began at once: at 49 s and 544 m further on the polacre, at 14 s and 55 m
     on the xebec."""
     settled = {"polacre": polacre, "xebec": xebec}[probe]
@@ -2607,6 +2635,12 @@ def _sheet_and_its_draw_as_set(world, sail_id: str, belay: bool) -> tuple[float,
     raise AssertionError("fill away: not set on the new hand in 1,500 s")
 
 
+# The tolerance the two roads of a fill away from her lie are read to, the plain and the belayed
+# (`test_each_yard_handed_on_is_set_with_its_sheet_as_the_manoeuvre_sets_it`), of the sheet's haul:
+# brought to the lead with its measure, 7.1e-6 in her air, for a ruling (nudge 233, A1).
+FILL_AWAY_ROADS_ABS = 1e-5
+
+
 @pytest.mark.parametrize(
     "probe, order",
     [
@@ -2628,20 +2662,30 @@ def test_each_yard_handed_on_is_set_with_its_sheet_as_the_manoeuvre_sets_it(
     against 0.81, 0.80 and 0.83, and lost 1,539 m to windward in half an hour against the plain
     tack (now 0.8 m).
 
-    The fill away draws each sheet for her way as the yard is set, so that each of its roads is
-    read against the rule's own draw for her way then. Moved by the lead's nudge 188: the polacre
-    probe hove to under her lying-to canvas forereaches as her yard is set (0.82 m/s, where she
-    had 0.93 m/s sternway and the draw, flooring her way at nil, was one for either road), and
-    the belay leaves her helm to the watch's keeping where the fill away holds it: 0.6602870357
-    and 0.6602827171, each its rule's draw, where both were 0.5824157946."""
+    The fill away from her lie (`_lain_to`, in her air): each road's sheet is its own rule's draw
+    for her way as the yard is set, to 1e-9 (`_sheet_and_its_draw_as_set`), and the two roads'
+    sheets, read by the test itself, are the same to `FILL_AWAY_ROADS_ABS`, the tolerance brought
+    to the lead with its measure for a ruling (the lead's nudge 233, A1). The fill away steers her
+    as she falls off, and a belay leaves her helm to the watch's keeping as she lies, so that her
+    way differs a little as the yard is set; under her lying-to canvas she forereaches, and the
+    draw is read on that way. Measured: in her air (12 kn) 0.6622367020 and 0.6622437757, 7.1e-6
+    apart; on 55622aea, in 15 kn, 0.6607942868 and 0.6607930558 (the lead's reader); before nudge
+    188, at sternway, both 0.5824157946, the draw floored at nil way. Tried and taken out: the
+    watch kept off her helm while the work handed on was in hand, its helm left as the fill away
+    left it, gave 0.6624321419, 2.0e-4 apart, and failed the gains-nothing pins by 0.53 m on the
+    xebec and 1.17 m on the polacre (`test_a_fill_away_belayed_and_given_again_...`)."""
     settled = {"xebec": xebec, "polacre": polacre, "tartane": tartane}[probe]
     if order == "fill away":
+        found = []
         for belay in (False, True):
             world = _from(settled)
             _lain_to(world)
             world.ship.sails["fore.lateen"].lug_side = "starboard"
             got, drawn = _sheet_and_its_draw_as_set(world, "fore.lateen", belay)
             assert got == pytest.approx(drawn, abs=1e-9), (belay, got, drawn)
+            found.append(got)
+        plain, belayed = found
+        assert belayed == pytest.approx(plain, abs=FILL_AWAY_ROADS_ABS), (plain, belayed)
         return
     ids = TIMED[probe]
     found = [_sheets_as_set(_from(settled), order, ids, belay) for belay in (False, True)]
@@ -3550,7 +3594,13 @@ def test_coming_to_she_is_not_offered_boxing_off_and_a_box_given_waits_its_turn(
     words offer only the shift (`scripts.heave_to_in_hand`). A box given then is taken and waits
     behind the heave-to, as on the trunk, to begin if it fails (the lead's ruling at nudge 86;
     the third pass refused it at the order, "She is heaving to; she will not box off while she
-    comes to.", which was not true of a heave-to failing)."""
+    comes to.", which was not true of a heave-to failing).
+
+    Moved by the lead's nudge 232, rule 3: in 40 kn the heave-to close-reefs her main topsail as
+    it is set, and begins when the reef is in (531 s after the order); waiting for it she is not
+    coming to, and the box is offered as before the order (`heave_to_in_hand`: a heave-to waiting
+    to begin is not in hand). The words are read as it begins. Before, it began 2 s after the
+    order."""
     world = _from(polacre_in_40)
     ship = world.ship
     _shift_the_wind(world, -8.0)
@@ -3558,7 +3608,14 @@ def test_coming_to_she_is_not_offered_boxing_off_and_a_box_given_waits_its_turn(
     assert strain.pressed_reliefs(ship, "aback", "the mizen") == "shift the mizen or box her off"
     assert world.submit("heave to").kind == "order.accepted"
     world.run(2)
-    assert scripts.heave_to_in_hand(ship)
+    assert not scripts.heave_to_in_hand(ship)
+    assert strain.pressed_reliefs(ship, "aback", "the mizen") == "shift the mizen or box her off"
+    for _ in range(900):
+        world.tick()
+        if scripts.heave_to_in_hand(ship):
+            break
+    else:
+        raise AssertionError("the heave-to not begun in 900 s")
     assert strain.pressed_reliefs(ship, "aback", "the mizen") == "shift the mizen"
     n0 = len(world.log.all())
     assert world.submit("box her off").kind == "order.accepted"
