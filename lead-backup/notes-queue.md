@@ -1050,3 +1050,6 @@ Cloud run 237 and check 1982 on 48205cdd CANCELLED by me (my dispatches; hash fa
 CARRY at merge: Tile.load's SHA gap on depth tiles (fault 105 candidate).
 OWNER TOLD 19:43 of J2's fail + the picture sent; owner offered the choice: drop the seen test everywhere and accept the size? AWAITING.
 At step 1b's NEXT gate: stage, cloud, resume J1 (a816697acecd1d93b) and J2 (af51ffc24035b24f1) on the delta.
+
+== 2026-12-11 19:52 UTC ==
+OWNER (19:49), on the seen-from-the-water test: "I'm not attached to it, we could drop it and accept the chart-size for now to see." RECORDED in CarriedForward section 7 (trunk 1ef5a4ed) with the questions asked. Chart session told by trigger 19:51: every land point held everywhere; seen test out of the tool; no design page; one estimate with all land held; say what the 15 MiB line protects (I rule with the owner's word in hand). Size to be put to the owner as regions are built.
