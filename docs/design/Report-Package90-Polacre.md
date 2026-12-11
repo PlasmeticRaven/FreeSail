@@ -1160,9 +1160,10 @@ seconds:
 
 - Her lateens end to leeward of their masts when shifted, and on the bad hand when left.
 - **What a player reads:** the trader with her lateens shifted is said to have fallen off as her
-  tack ends in 8, 17 and 20 kn. "Tacked; braced up on the larboard tack, heading S by E (170°),
-  but she has fallen off: she lies 170° off the wind with three knots of way" in 17 kn, and 79°
-  and 82° off in 8 and 20 kn. She is on the new tack.
+  tack ends in 8, 17 and 20 kn. "Missed stays and wore round; braced up on the larboard tack,
+  heading S by E (170°), but she has fallen off: she lies 170° off the wind with three knots of
+  way" in 17 kn, and 79° and 82° off in 8 and 20 kn. She is on the new tack. (Corrected in
+  section 17: this quote first began "Tacked;", a slip of my pen.)
 
 ### 16.2 Her forty-seed table (item 3)
 
@@ -1215,3 +1216,24 @@ recorded.
   each on the trader (her table's settle is 2,400 s) and 13 s on the polacre of war.
 - They go into her branch with the hash once named, measured again there. Her slow rows in
   `tests/conftest.py` take the two new tests.
+
+## 17. 2026-12-11: §16.1's quote was a slip of my pen; fault 85's words hold
+
+You asked for the event's own words and its `by_the_stern` for the trader's three tacks that end
+fallen off. Read again on the scratch tree (aad5a402 merged), seed 7, her own settle, her lateens
+shifted:
+
+| wind | the event | `by_the_stern` | told at "ready about" |
+|---|---|---|---|
+| 8 kn | `ship.tacked` at 450 s: "Tacked; braced up on the larboard tack, heading E by N (79°), but she has fallen off: she lies 79° off the wind with two knots of way." | not set | nothing |
+| 17 kn | `ship.tacked` at 542 s: "Missed stays and wore round; braced up on the larboard tack, heading S by E (170°), but she has fallen off: she lies 170° off the wind with three knots of way." | True | "The wind 17 knots, a fresh breeze: she will hardly stay in it, …" |
+| 20 kn | `ship.tacked` at 568 s: "Missed stays and wore round; braced up on the larboard tack, heading E by N (82°), but she has fallen off: she lies 82° off the wind with five knots of way." | True | "The wind 20 knots, a fresh breeze: …" |
+
+- **My quote in §16.1 began "Tacked;" where the event says "Missed stays and wore round;".** It
+  was my slip, made in copying. The recorded line (`tack3/own-polacre-tack_ship.jsonl`, my
+  scratch) has the right words. §16.1 is corrected and says so.
+- **Fault 85's mend holds** for a tack that ends while she is still far off the wind: at 17 kn
+  she ends 170° off, by the stern, and is told so.
+- **My drafted rows read it too:** from 17 kn they assert the end's words begin "Missed stays
+  and wore round;" and that `by_the_stern` is True. Under 17 kn they assert "Tacked;" and the
+  flag unset. They passed on the scratch tree.
