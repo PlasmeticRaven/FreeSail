@@ -5,17 +5,34 @@ velocity over the ground, `world/tide.py`) and the wind on her hull and rig move
 they move a ship under way, and the cable pulls at the hawse. The anchor lies where it
 was let go, in the ship's own plane (`Anchor.ground_x`, `ground_y`, metres east and north
 of the start), with the water over it the chart's depth and the tide (`Anchor.depth_m`,
-which the World keeps up each minute); the cable runs straight from the hawse to it. While
-the hawse is within the cable's reach the cable is slack and she rides by the bight of it
-(Luce 1866 ch. XXXIV, p. 574: "the vessel will swing without passing over her anchor,
-riding by the bight of the cable"); past it the cable comes taut and pulls, a spring of
-hemp: the breaking strain stretches it by a seventh to a fifth (Luce 1866, ch. IV, 'Rope',
-the Book of Allowances' note: "It stretches from one seventh to one fifth ... before
-breaking"), so its stiffness is the breaking strain over `CABLE_STRETCH_FRACTION` of the
-scope out, and a little of hemp's own damping is added (judgement) so that she does not
-surge on it for ever. The pull is applied at the hawse, half the waterline forward of the
-centre, so its athwartships part swings her head to the pull: that is how she rides head
-to wind and tide, and why she sheers about at the turn.
+which the World keeps up each minute). The cable between them hangs as a catenary with its
+weight in the water and stretches as hemp (package 134, the owner's word of 11 December; carried
+fault 40): the elastic catenary of a single mooring line (Faltinsen 1990, *Sea Loads on Ships and
+Offshore Structures*, ch. 8; Irvine 1981, *Cable Structures*, ch. 1 and 2; the equations below are
+stated as derived, `_hang`, `_lift_pull` and `span_m`, and checked by their limits in
+`tests/test_anchor_cable_134.py`). Near the anchor it rides by the bight (Luce 1866 ch. XXXIV,
+p. 574: "the vessel will swing without passing over her anchor, riding by the bight of the
+cable"): the cable lies along the ground and hangs up and down to the hawse, and pulls nothing.
+Further, it lifts off the ground toward the hawse and its horizontal pull grows as the hanging
+part straightens, the anchor still pulled flat along the ground by the part lying there; further
+yet, the whole cable is off the ground and the anchor is pulled upward as well. Hemp's stretch at
+its breaking strain is a seventh to a fifth (Luce 1866, ch. IV, 'Rope', the Book of Allowances'
+note: "It stretches from one seventh to one fifth ... before breaking"), so its axial stiffness
+is the breaking strain over `CABLE_STRETCH_FRACTION`; and a little of hemp's own damping is
+added (judgement) on the catenary's own stiffness so that she does not surge on it for ever. The
+pull is applied at the hawse, half the waterline forward of the centre, so its athwartships part
+swings her head to the pull: that is how she rides head to wind and tide.
+
+The cable's weight: Falconer 1780, CABLE, p. 59 (Cadell's edition), the table of threads and
+weights, a cable of 10 inches and 120 fathoms (p. 58) weighing 1,940 lb, the table running as
+the square of the circumference; its share in the water `CABLE_WET_FRACTION`, a JUDGEMENT.
+
+What is not modelled, and is said here as the approximation it is: the hawse is taken at the
+water (its height over it, three to five metres in a ship of the line, is not added to the
+depth); the part of the cable on the ground has no friction there and passes the whole of the
+horizontal pull to the anchor; the stream does not act on the cable, nor does it bend; its
+upward pull at the anchor and its downward pull at the hawse are not applied to the hull, which
+has no heave or pitch to take them; and its drag through the water is the judged damping.
 
 The holding: the pull on the anchor along the ground, against what it holds. An
 Admiralty-pattern anchor holds some four times its weight in good ground (judgement,
@@ -29,8 +46,14 @@ short scope "the angle between the cable and the surface of the bottom is render
 obtuse ... its effort is to lift the anchor upwards"; Luce 1866 ch. XXXIV, p. 568: "the
 old rule for giving the proper scope to ride by, was three times the depth of water; but
 a far safer rule would be five or even six times the depth"). When the pull exceeds the
-holding the anchor drags: it is moved along the bottom toward the ship until the cable's
-pull is what it holds, and `Anchor.dragging` is set for the World to say so. The cable's
+holding the anchor comes home (Falconer 1780, HOME, p. 157: "said to come home when it loosens
+from the ground, by the effort of the cable, and approaches the place where the ship floated"):
+it is moved along the bottom toward the ship to the span at which the catenary's pull is what it
+holds. It bites when she is brought up by it (Falconer 1780, BITE, p. 37: "to hold fast in the
+ground"; `Anchor.brought_up`); one that has come home more than a fathom since it last held
+`DRAG_SETTLE_S` after that is dragging (Falconer 1780, DRAGGING, p. 102: "trailing it along the
+bottom, after it is loosened from the ground"), however long it took, and `Anchor.dragging` is
+set for the World to say so (`judge_cables`). The cable's
 tension is judged against its rating as every line is (spec §7.5, `physics/strain.py`'s
 rule and constants): it wears above the rating, warns, and parts above half the breaking
 strain by the strain stream's draw, when she is adrift.
@@ -50,12 +73,14 @@ from freesail.ship.parts import Anchor, AnchorState, GroundTackle
 
 __all__ = [
     "CABLE_DAMPING_FRACTION",
+    "CABLE_KG_PER_M_PER_SQ_IN",
     "CABLE_STRETCH_FRACTION",
+    "CABLE_WET_FRACTION",
     "DRAGGING_HOLD_FRACTION",
     "DRAG_HOLDS_AGAIN_S",
     "DRAG_REPORT_MIN_M",
     "DRAG_REPORT_S",
-    "DRAG_SAY_S",
+    "DRAG_HOME_M",
     "DRAG_SETTLE_S",
     "GROUND_HOLDING",
     "HAWSE_FRACTION",
@@ -63,11 +88,16 @@ __all__ = [
     "RIDING_SCOPE_PER_DEPTH",
     "SHORT_SCOPE_PER_DEPTH",
     "SHORT_STAY_SCOPE_PER_DEPTH",
+    "TAUT_PULL_PER_DEPTH_WEIGHT",
     "TRIP_ANGLE_DEG",
+    "cable_ea_n",
     "cable_forces",
+    "cable_weight_n_per_m",
+    "catenary",
     "ground_factor",
     "judge_cables",
     "scope_wanted_m",
+    "span_m",
 ]
 
 # What an anchor holds in good ground, as a multiple of its weight: judgement (a modern
@@ -97,12 +127,14 @@ TRIP_ANGLE_DEG = 35.0
 # part of its full holding (judgement: a quarter, about its own weight in good ground;
 # an anchor coming home is not a free weight on the bottom).
 DRAGGING_HOLD_FRACTION = 0.25
-# And only once it has been coming home for this long (judgement: a minute; the snub as
-# she is brought up moves the anchor a fathom in seconds and is not a drag), and it holds
-# again once it has held this long (judgement: five minutes; an anchor coming home and
-# holding by turns as she sheers about is one dragging). `judge_cables` keeps the count
-# once a tick from what `cable_forces` did in its substeps.
-DRAG_SAY_S = 60.0
+# An anchor that has bitten (`Anchor.brought_up`) is dragging once it has come home more than
+# this since it last held DRAG_SETTLE_S (package 134, the owner's word of 11 December: a fathom,
+# JUDGEMENT above the half metre a bite settles by), however long it took: a snub that moved it
+# 113 m in 23 one-minute pieces, each under the minute's run that was asked before, was never
+# "dragging". Before it has bitten the ground moves as it bites and nothing is said, unless it
+# comes home further than the scope veered (JUDGEMENT: it has not bitten at all, it drives).
+# `judge_cables` keeps the reckoning once a tick from what `cable_forces` did in its substeps.
+DRAG_HOME_M = 1.8288
 DRAG_SETTLE_S = 300.0
 # While a dragging goes on the log says how far the anchor has come no oftener than this
 # (package 37f; the brief's quarter of an hour), and only if it has come this much further
@@ -115,8 +147,20 @@ DRAG_REPORT_MIN_M = 3.6576
 # (`Anchor.dragging`, what the reading says now) still falls after DRAG_SETTLE_S.
 DRAG_HOLDS_AGAIN_S = 900.0
 # The hemp cable's stretch at its breaking strain (Luce 1866, ch. IV: one seventh to one
-# fifth); the stiffness follows.
+# fifth); the axial stiffness follows.
 CABLE_STRETCH_FRACTION = 0.15
+# A hemp cable's weight in air for each square inch of its circumference, per metre (Falconer
+# 1780, CABLE, p. 59, Cadell's edition: 10 inches and 120 fathoms (p. 58) weigh 1,940 lb, and
+# the table runs as the square of the circumference): 0.0401 kg.
+CABLE_KG_PER_M_PER_SQ_IN = 1940.0 * 0.45359237 / (120.0 * 1.8288) / 100.0
+# The share of that weight the cable keeps in sea water: JUDGEMENT on tarred and soaked hemp at
+# about 1.40 against the sea's 1.025 (hemp fibre alone near 1.48): 1 - 1.025 / 1.40.
+CABLE_WET_FRACTION = 0.27
+# The cable is said taut, she riding by it, while its horizontal pull is more than this part of
+# the weight in the water of a depth of it (JUDGEMENT: the bight lifted from up and down; at it
+# the hanging part leaves the hawse some 70 degrees from the horizontal). Below it she rides by
+# the bight, "slack" in the readings, though the catenary pulls a little.
+TAUT_PULL_PER_DEPTH_WEIGHT = 0.5
 # Hemp's own damping, as a fraction of critical on the ship's surge mass: judgement, so
 # that a ship brought up surges on her cable a few times and settles.
 CABLE_DAMPING_FRACTION = 0.2
@@ -169,9 +213,181 @@ def hawse_position(ship: Ship) -> tuple[float, float]:
     return d.x + math.sin(d.heading) * lever, d.y + math.cos(d.heading) * lever
 
 
+def cable_weight_n_per_m(anchor: Anchor) -> float:
+    """The cable's weight in the water, newtons a metre: Falconer's table by its circumference,
+    its wet share `CABLE_WET_FRACTION` (0.106 N a metre for each square inch: the frigate's
+    19-inch cable 38 N, the cutter's 9.5-inch 9.6 N)."""
+    c = max(float(anchor.cable_in), 0.5)
+    return CABLE_KG_PER_M_PER_SQ_IN * c * c * CABLE_WET_FRACTION * units.G
+
+
+def cable_ea_n(anchor: Anchor) -> float:
+    """The cable's axial stiffness, newtons: its breaking strain over `CABLE_STRETCH_FRACTION`
+    (the straight spring before package 134 had k = EA / scope)."""
+    breaking = strain.CARRY_AWAY_RATIO * anchor.cable_kn * 1000.0
+    return max(breaking, 1.0) / CABLE_STRETCH_FRACTION
+
+
+# The catenary's solutions are taken to these (metres, and newtons as a part of the pull), and
+# are pure functions of their arguments: no state is kept between substeps, so that a world run
+# on from a checkpoint pulls as the one that wrote it did.
+_SPAN_TOL_M = 1e-7
+_ITER_MAX = 200
+
+
+class CatenaryUnsolved(ArithmeticError):
+    """The catenary was not solved to its tolerance: raised, never a wrong pull returned."""
+
+
+def _asinh(x: float) -> float:
+    """asinh written by `log` and `sqrt` (package 134, the lead's ruling: `math.asinh` was never
+    among the functions the game called, and is not in package 128's census of the two Linux
+    systems; `log` there answered alike in 20,000 arguments and `sqrt` is exact by IEEE 754)."""
+    if x < 0.0:
+        return -_asinh(-x)
+    return math.log(x + math.sqrt(x * x + 1.0))
+
+
+def _hang(H: float, w: float, h: float, ea: float) -> float:
+    """The length of cable hanging from the hawse to where it touches the ground, with the
+    horizontal pull H, in depth h: the root of sqrt(a^2 + s^2) - a + w s^2 / (2 EA) = h, a = H/w
+    (the elastic catenary with no pull up at its foot, its own stretch under its weight
+    included). Increasing in s; Newton from the inelastic root sqrt(h^2 + 2 h a), which lies
+    above it (the stretch term is positive there), so that each step falls toward it."""
+    a = H / w
+    s = math.sqrt(h * h + 2.0 * h * a)
+    for _ in range(_ITER_MAX):
+        r = math.sqrt(a * a + s * s)
+        g = r - a + w * s * s / (2.0 * ea) - h
+        dg = s / r + w * s / ea
+        step = g / dg
+        s -= step
+        if s <= 0.0:
+            s = 0.5 * (s + step)
+        if abs(step) <= _SPAN_TOL_M * 1e-2:
+            return s
+    raise CatenaryUnsolved(f"hanging length at H={H!r}, w={w!r}, h={h!r}, EA={ea!r}")
+
+
+def _lift_height(H: float, va: float, w: float, length: float, ea: float) -> float:
+    """The height of the hawse over the anchor of a cable wholly off the ground, horizontal pull
+    H and upward pull va at the anchor: a[sqrt(1 + ((va + wL)/H)^2) - sqrt(1 + (va/H)^2)] +
+    (va L + w L^2 / 2) / EA (Irvine 1981's elastic catenary, the anchor at its foot)."""
+    a = H / w
+    t = va + w * length
+    return (
+        math.sqrt(a * a + (t / w) ** 2)
+        - math.sqrt(a * a + (va / w) ** 2)
+        + (va * length + 0.5 * w * length * length) / ea
+    )
+
+
+def _lift_pull(H: float, w: float, h: float, length: float, ea: float) -> float:
+    """The upward pull at the anchor of a cable wholly off the ground with horizontal pull H in
+    depth h: the root in va >= 0 of `_lift_height` = h, which increases with va. Bracketed and
+    stepped by Newton, by halves where Newton leaves the bracket."""
+    if _lift_height(H, 0.0, w, length, ea) >= h:
+        return 0.0
+    lo, hi = 0.0, max(w * length, H, 1.0)
+    while _lift_height(H, hi, w, length, ea) < h:
+        lo, hi = hi, hi * 2.0
+        if hi > 1e15:
+            raise CatenaryUnsolved(f"anchor's pull at H={H!r}, h={h!r}, L={length!r}")
+    va = 0.5 * (lo + hi)
+    for _ in range(_ITER_MAX):
+        f = _lift_height(H, va, w, length, ea) - h
+        if f < 0.0:
+            lo = va
+        else:
+            hi = va
+        t = va + w * length
+        df = (t / math.sqrt(H * H + t * t) - va / math.sqrt(H * H + va * va)) / w + length / ea
+        nxt = va - f / df if df > 0.0 else 0.5 * (lo + hi)
+        if not lo < nxt < hi:
+            nxt = 0.5 * (lo + hi)
+        if abs(nxt - va) <= 1e-9 * max(1.0, va) or hi - lo <= 1e-9 * max(1.0, va):
+            return nxt
+        va = nxt
+    raise CatenaryUnsolved(f"anchor's pull at H={H!r}, h={h!r}, L={length!r}")
+
+
+def span_m(H: float, w: float, h: float, length: float, ea: float) -> tuple[float, float, float]:
+    """The catenary at horizontal pull H (newtons) in depth h with a scope `length`: (X, va, s),
+    the horizontal span from the hawse to the anchor, the upward pull at the anchor, and the
+    length hanging off the ground (all of it when va > 0). Stated as derived:
+
+    - With part of the cable on the ground (s < L, va = 0): the grounded part lies straight and
+      stretches by H/EA a metre; the hanging part is the elastic catenary with no pull up at its
+      foot, so X = (L - s)(1 + H/EA) + a asinh(s/a) + H s/EA = L - s + a asinh(s/a) + H L/EA.
+    - Wholly off the ground (va > 0): X = a[asinh((va + wL)/H) - asinh(va/H)] + H L/EA.
+
+    The two meet where s = L and va = 0, and the first is the second with L put for s at va = 0:
+    the pull and its slope run on across the lift-off. As EA grows the first is the inelastic
+    touchdown span L - sqrt(h^2 + 2ah) + a acosh(1 + h/a), since asinh(s/a) = acosh(1 + h/a)
+    there. At H = 0 the cable hangs up and down, s the root of s + w s^2/(2 EA) = h, and lies
+    along the ground beyond it, X = L - s."""
+    if H <= 0.0:
+        k = w / ea
+        s = 2.0 * h / (1.0 + math.sqrt(1.0 + 2.0 * k * h))  # s + k s^2 / 2 = h
+        if s < length:
+            return length - s, 0.0, s
+        return 0.0, max(0.0, w * length), length  # short of the ground: lifted, as below
+    s = _hang(H, w, h, ea)
+    a = H / w
+    if s < length:
+        return length - s + a * _asinh(s / a) + H * length / ea, 0.0, s
+    va = _lift_pull(H, w, h, length, ea)
+    x = a * (_asinh((va + w * length) / H) - _asinh(va / H)) + H * length / ea
+    return x, va, length
+
+
+def catenary(x: float, w: float, h: float, length: float, ea: float) -> tuple[float, float, float]:
+    """The horizontal pull H at span x (metres): (H, va, s) as `span_m` gives them. Nought while
+    she rides by the bight (x at or within the span at no pull); beyond, the root of the span's
+    rise with H, which is continuous and increasing: bracketed, then stepped by the false
+    position with the Illinois weighting and by halves, to `_SPAN_TOL_M`. Raises
+    `CatenaryUnsolved` rather than return a pull it has not found."""
+    x0, _, s0 = span_m(0.0, w, h, length, ea)
+    if x <= x0:
+        return 0.0, 0.0, s0
+    lo, flo = 0.0, x0 - x
+    hi = max(w * h, 1.0)
+    fhi = span_m(hi, w, h, length, ea)[0] - x
+    while fhi < 0.0:
+        lo, flo = hi, fhi
+        hi *= 4.0
+        if hi > 1e13:
+            raise CatenaryUnsolved(f"no pull reaches the span {x!r} (h={h!r}, L={length!r})")
+        fhi = span_m(hi, w, h, length, ea)[0] - x
+    side = 0
+    for _ in range(_ITER_MAX):
+        H = (lo * fhi - hi * flo) / (fhi - flo) if fhi != flo else 0.5 * (lo + hi)
+        if not lo < H < hi:
+            H = 0.5 * (lo + hi)
+        xs, va, s = span_m(H, w, h, length, ea)
+        f = xs - x
+        if abs(f) <= _SPAN_TOL_M or hi - lo <= 1e-12 * max(1.0, H):
+            return H, va, s
+        if f < 0.0:
+            lo, flo = H, f
+            if side == -1:
+                fhi *= 0.5
+            side = -1
+        else:
+            hi, fhi = H, f
+            if side == 1:
+                flo *= 0.5
+            side = 1
+    raise CatenaryUnsolved(f"the pull at span {x!r} (h={h!r}, L={length!r}, w={w!r})")
+
+
 def cable_forces(ship: Ship, water: tuple[float, float], h: float) -> tuple[float, float, float]:
-    """The cable's pull on the ship this substep: (ahead N, to starboard N, yaw N m),
-    and the anchors' loads, holding and dragging set for the tick."""
+    """The cable's pull on the ship this substep: (ahead N, to starboard N, yaw N m), and the
+    anchors' loads, holding and coming home set for the tick. The horizontal pull is the
+    catenary's at the span from the hawse to the anchor (`catenary`), with hemp's damping on
+    the catenary's own stiffness there; the anchor holds at the cable's angle to the ground at
+    it, nought while any of it lies there; the tension at the hawse, judged against the cable's
+    rating, is the pull and the hanging weight together."""
     tackle = ship.extra.get("ground_tackle")
     if not isinstance(tackle, GroundTackle):
         return 0.0, 0.0, 0.0
@@ -193,25 +409,28 @@ def cable_forces(ship: Ship, water: tuple[float, float], h: float) -> tuple[floa
         if anchor.ground_x is None or anchor.ground_y is None:
             continue
         dx, dy = anchor.ground_x - hx, anchor.ground_y - hy
-        dist = math.hypot(dx, dy)
+        dist = math.sqrt(dx * dx + dy * dy)
         depth = max(anchor.depth_m, 0.0)
         scope = anchor.scope_m
-        length = math.hypot(dist, depth)
-        if length <= scope or dist < 1e-6:
+        w = cable_weight_n_per_m(anchor)
+        ea = cable_ea_n(anchor)
+        H, va, hanging = catenary(dist, w, depth, scope, ea) if dist > 1e-6 else (0.0, 0.0, 0.0)
+        if H <= 0.0:
             anchor.taut = False
-            anchor.cable_load_kn = 0.0
-            anchor.holding_kn = holding_n(anchor, math.atan2(depth, max(dist, 1e-6))) / 1000.0
+            anchor.cable_load_kn = (va + w * min(hanging or depth, scope)) / 1000.0
+            anchor.holding_kn = holding_n(anchor, 0.0) / 1000.0
             continue
         ux, uy = dx / dist, dy / dist  # toward the anchor
-        theta = math.atan2(depth, dist)
-        breaking = strain.CARRY_AWAY_RATIO * anchor.cable_kn * 1000.0
-        k = breaking / max(CABLE_STRETCH_FRACTION * scope, 1.0)
-        stretch = length - scope
+        angle = math.atan2(va, H)  # the cable's at the anchor: flat while some lies on the ground
+        # the catenary's own stiffness here, for hemp's damping on it (the slope of the pull with
+        # the span: the same pure function a little further out)
+        dH = max(1e-4 * H, 1.0)
+        dx_span = span_m(H + dH, w, depth, scope, ea)[0] - dist  # dist is the span at H
+        k = dH / dx_span if dx_span > 0.0 else 0.0
         rate = -(vgx * ux + vgy * uy)  # the hawse drawing away from the anchor
         c = 2.0 * CABLE_DAMPING_FRACTION * math.sqrt(k * mass)
-        tension = max(0.0, k * stretch + c * rate)
-        pull = tension * math.cos(theta)
-        holds = holding_n(anchor, theta)
+        pull = max(0.0, H + c * rate)
+        holds = holding_n(anchor, angle)
         anchor.holding_kn = holds / 1000.0
         if anchor.heaving and not ship.extra.get("aground"):
             # the capstan heaves the ship up to her anchor: the cable's pull brings her
@@ -221,18 +440,17 @@ def cable_forces(ship: Ship, water: tuple[float, float], h: float) -> tuple[floa
             # what it holds, as below (the kedging off, `world.ground`)
             pass
         elif pull > holds:
-            # it drags: the anchor comes toward the ship along the cable's line until the
-            # pull along the ground is what it holds
-            tension = holds / math.cos(theta)
-            stretch_held = max(0.0, (tension - c * max(rate, 0.0)) / k)
-            new_dist = math.sqrt(max((scope + stretch_held) ** 2 - depth * depth, 0.0))
-            anchor.ground_x = hx + ux * new_dist
-            anchor.ground_y = hy + uy * new_dist
+            # it comes home: toward the ship along the cable's line, to the span at which the
+            # catenary's pull is what it holds
+            home_x, va, hanging = span_m(holds, w, depth, scope, ea)
+            if home_x < dist:
+                anchor.ground_x = hx + ux * home_x
+                anchor.ground_y = hy + uy * home_x
+                anchor.came_home = True
+                anchor.moved_m += dist - home_x  # how far it came, for the log
             pull = holds
-            anchor.came_home = True
-            anchor.moved_m += max(0.0, dist - new_dist)  # how far it came, for the log
-        anchor.taut = True
-        anchor.cable_load_kn = tension / 1000.0
+        anchor.taut = H > TAUT_PULL_PER_DEPTH_WEIGHT * w * depth
+        anchor.cable_load_kn = math.sqrt(pull * pull + (va + w * hanging) ** 2) / 1000.0
         fx, fy = pull * ux, pull * uy
         a_fwd = fx * sin_h + fy * cos_h
         a_stb = fx * cos_h - fy * sin_h
@@ -243,11 +461,12 @@ def cable_forces(ship: Ship, water: tuple[float, float], h: float) -> tuple[floa
 
 
 def judge_cables(ship: Ship, dt: float) -> None:
-    """Once a tick: the drag judged over time (an anchor that has come home for
-    DRAG_SAY_S together is dragging, and holds again after DRAG_SETTLE_S holding), and
-    the cables of the anchors down against their ratings, by the strain model's rule
-    (spec §7.5): worn above the rating, warned once in ten minutes, parted above half the
-    breaking strain by the strain stream's draw or when worn out."""
+    """Once a tick: the coming home judged by distance (an anchor that has bitten and come home
+    more than `DRAG_HOME_M` since it last held `DRAG_SETTLE_S` is dragging, and holds again
+    after `DRAG_SETTLE_S` holding; one that has not bitten, more than its scope), and the cables
+    of the anchors down against their ratings, by the strain model's rule (spec §7.5): worn
+    above the rating, warned once in ten minutes, parted above half the breaking strain by the
+    strain stream's draw or when worn out."""
     tackle = ship.extra.get("ground_tackle")
     if not isinstance(tackle, GroundTackle):
         return
@@ -260,29 +479,25 @@ def judge_cables(ship: Ship, dt: float) -> None:
             anchor.drag_s = anchor.hold_s = 0.0
             anchor.moved_m = anchor.drag_m = 0.0
             continue
-        # Package 37f (the review's 10.4): the dragging is one thing from the minute it is
-        # judged to have begun until the anchor has held DRAG_SETTLE_S, and how far it has
-        # come in that time is kept for the log. It is judged to begin only on a tick in
-        # which the anchor moves, so never of an anchor whose cable is slack; and seconds
-        # of creeping long past are forgiven as it holds (DRAG_SAY_S of them in
-        # DRAG_SETTLE_S), where before they stood until five minutes' holding wiped them
-        # all, and an anchor that crept a second in every few minutes was "dragging" in
-        # the end with its cable slack.
+        # Package 134 (the owner's word of 11 December; carried fault 40): one coming home is
+        # reckoned from the first tick the anchor moves after it last held DRAG_SETTLE_S, in
+        # metres (`drag_m`) and in seconds (`drag_s`); it is a dragging by the metres alone.
+        # Before, by the seconds alone: a minute together, forgiven as it held, so that the
+        # Paimboeuf frigate's anchor came home 113 m in snubs and was never said to drag.
         if anchor.came_home:
             if anchor.drag_s <= 0.0:
                 anchor.drag_m = 0.0  # a new coming home: how far is counted from here
             anchor.drag_s += dt
             anchor.hold_s = 0.0
             anchor.drag_m += anchor.moved_m
-            if anchor.drag_s >= DRAG_SAY_S:
+            bound = DRAG_HOME_M if anchor.brought_up else max(anchor.scope_m, DRAG_HOME_M)
+            if anchor.drag_m > bound:
                 anchor.dragging = True
         else:
             anchor.hold_s += dt
             if anchor.hold_s >= DRAG_SETTLE_S:
                 anchor.drag_s = 0.0
                 anchor.dragging = False
-            elif not anchor.dragging:
-                anchor.drag_s = max(0.0, anchor.drag_s - dt * DRAG_SAY_S / DRAG_SETTLE_S)
         anchor.came_home = False
         anchor.moved_m = 0.0
     for anchor in tackle.down():

@@ -201,3 +201,130 @@ def test_a_ship_ranging_about_her_anchor_in_a_weather_tide_is_told_so_and_seldom
     ticks = [e.tick for e in ranging]
     assert all(b - a >= 3600 for a, b in zip(ticks, ticks[1:], strict=False)), ticks
     assert len(ranging) <= 2 + (ticks[-1] - ticks[0]) // 3600
+
+
+# -- 7-836: the cable is a catenary, its pull and slope running on across its three regimes ----
+
+# three cables from the ship files (`tools/gen_ships.py`'s): the cutter's kedge hawser, as a boat
+# lays it out (5 in), the frigate's best bower (19 in) and the three-decker's (24 in), each at the
+# deck's scope of five times a depth
+CABLES = (
+    ("cutter", "kedge", 8.0),
+    ("frigate-36", "best_bower", 31.0),
+    ("three-decker", "best_bower", 20.0),
+)
+
+
+def _cable(ship: str, anchor_id: str):
+    from freesail.ship.loader import load_ship
+
+    tackle = ground_tackle(load_ship(f"data/ships/{ship}.yaml"))
+    return next(a for a in tackle.anchors if a.id == anchor_id)
+
+
+@pytest.mark.parametrize(("ship", "anchor_id", "depth"), CABLES)
+def test_the_cables_pull_and_its_slope_run_on_across_slack_touchdown_and_lifted(
+    ship, anchor_id, depth
+):
+    """The owner's word of 11 December (the cable as a catenary), the lead's first want: a sweep
+    of the span from the bight to the cable wholly lifted. The pull is nought within the bight,
+    rises without a step and never falls, and its slope is the same on either side of the
+    lift-off (the touchdown form and the lifted form meet there). Read from the solution alone,
+    each point solved afresh."""
+    from freesail.physics import anchor as A
+
+    a = _cable(ship, anchor_id)
+    w, ea, scope = A.cable_weight_n_per_m(a), A.cable_ea_n(a), 5.0 * depth
+    x0 = A.span_m(0.0, w, depth, scope, ea)[0]
+    # the lift-off: the pull at which the hanging part is the whole scope
+    lo, hi = 1.0, 1e9
+    for _ in range(200):
+        mid = math.sqrt(lo * hi)
+        lo, hi = (mid, hi) if A.span_m(mid, w, depth, scope, ea)[1] <= 0.0 else (lo, mid)
+    h_lift = hi
+    x_lift = A.span_m(h_lift, w, depth, scope, ea)[0]
+    assert x0 < x_lift < scope  # the bight, then the lift, inside the scope
+    assert A.catenary(x0 - 1.0, w, depth, scope, ea)[0] == 0.0
+    # the sweep: from the bight to a metre past the lift-off and its stretch beyond
+    xs = [x0 + (x_lift + 1.0 - x0) * i / 4000.0 for i in range(1, 4001)]
+    pulls = [A.catenary(x, w, depth, scope, ea)[0] for x in xs]
+    step = xs[1] - xs[0]
+    assert all(b >= a for a, b in zip(pulls, pulls[1:], strict=False))
+    slopes = [(b - a) / step for a, b in zip(pulls, pulls[1:], strict=False)]
+    # no step in the pull: each rise within twice its neighbours' (the curve is smooth)
+    for i in range(1, len(slopes) - 1):
+        assert slopes[i] <= 2.0 * max(slopes[i - 1], slopes[i + 1]) + 1e-6, (xs[i], slopes[i])
+    # the slope either side of the lift-off, by the same small step
+    e = 1e-3
+    left = (
+        A.catenary(x_lift, w, depth, scope, ea)[0] - A.catenary(x_lift - e, w, depth, scope, ea)[0]
+    ) / e
+    right = (
+        A.catenary(x_lift + e, w, depth, scope, ea)[0] - A.catenary(x_lift, w, depth, scope, ea)[0]
+    ) / e
+    assert right == pytest.approx(left, rel=0.01), (left, right)
+    assert A.catenary(x_lift - 0.5, w, depth, scope, ea)[1] == 0.0  # flat at the anchor
+    assert A.catenary(x_lift + 0.5, w, depth, scope, ea)[1] > 0.0  # lifting it
+
+
+def test_the_catenary_is_its_own_limits_and_never_returns_a_pull_it_has_not_found():
+    """The lead's fourth want: the equations stated as derived, checked by their limits. The
+    lifted form at no pull up at the anchor is the touchdown form with the whole scope hanging;
+    as the stiffness grows the touchdown span is the inelastic L - sqrt(h^2 + 2ah) +
+    a acosh(1 + h/a); and over a wide field of spans, depths and scopes, a scope short of the
+    depth among them, every pull is found and spans back to its span."""
+    from freesail.physics import anchor as A
+
+    w, h, scope = 38.3, 31.0, 155.0
+    ea = 1e15
+    for H in (50.0, 500.0, 5000.0):
+        a = H / w
+        want = scope - math.sqrt(h * h + 2.0 * h * a) + a * math.acosh(1.0 + h / a)
+        assert A.span_m(H, w, h, scope, ea)[0] == pytest.approx(want, abs=1e-6)
+    # at the lift-off the two forms meet: the touchdown span with s -> L is the lifted with va 0
+    ea = 1.5 * 559.3e3 / A.CABLE_STRETCH_FRACTION
+    hp = h - w * scope * scope / (2.0 * ea)  # the depth less the hanging part's own stretch
+    h_lift = w * (scope * scope - hp * hp) / (2.0 * hp)
+    below = A.span_m(h_lift * (1 - 1e-9), w, h, scope, ea)
+    above = A.span_m(h_lift * (1 + 1e-9), w, h, scope, ea)
+    assert below[0] == pytest.approx(above[0], abs=1e-5)
+    assert below[2] == pytest.approx(scope, abs=1e-3) and above[1] == pytest.approx(0.0, abs=1.0)
+    for depth in (2.0, 10.0, 31.0, 60.0):
+        for scope in (0.8 * depth, 1.5 * depth, 3.0 * depth, 5.0 * depth, 10.0 * depth):
+            for frac in (0.01, 0.5, 0.9, 0.99, 1.0, 1.01, 1.05):
+                x = frac * scope
+                H, va, s = A.catenary(x, w, depth, scope, ea)
+                if H > 0.0:
+                    assert A.span_m(H, w, depth, scope, ea)[0] == pytest.approx(x, abs=1e-6)
+
+
+# -- 7-837: an anchor that has bitten is dragging once it has come home past a fathom ----------
+
+
+def test_an_anchor_bitten_is_dragging_once_it_comes_home_a_fathom_however_slowly():
+    """The owner's word of 11 December (Falconer 1780, BITE, HOME, DRAGGING): the coming home
+    judged by distance, not time. Paimboeuf's frigate at the take-up came home 113 m in 23
+    one-minute snubs and was never "dragging" (trunk 136f292): each snub moved it under the
+    minute's run asked before. Here an anchor brought up is moved half a metre a tick for one
+    tick in each minute, and held between: dragging on the fourth such (two metres, past the
+    fathom), not before; and holding again only after five minutes held."""
+    from freesail.physics import anchor as A
+
+    w = _let_go_at("frigate-36")
+    w.run(600)
+    tackle = ground_tackle(w.ship)
+    anchor = tackle.riding_by()
+    assert anchor is not None and anchor.brought_up and not anchor.dragging
+    anchor.came_home = False
+    anchor.drag_s = anchor.hold_s = anchor.drag_m = anchor.moved_m = 0.0
+    said = []
+    for _snub in range(1, 6):
+        anchor.came_home, anchor.moved_m = True, 0.5
+        A.judge_cables(w.ship, 1.0)
+        said.append(anchor.dragging)
+        for _ in range(59):
+            A.judge_cables(w.ship, 1.0)
+    assert said == [False, False, False, True, True]
+    for _ in range(int(A.DRAG_SETTLE_S) - 1):
+        A.judge_cables(w.ship, 1.0)
+    assert not anchor.dragging
