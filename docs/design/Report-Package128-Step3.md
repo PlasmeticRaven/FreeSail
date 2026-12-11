@@ -76,7 +76,7 @@ For each: what the test asserted before and asserts now; the changed copies of t
 ### A split group fails the run; the timing table's word
 
 - A group split over workers sets the run's exit status to failure, the group named. Shown with step 2's mend switched off: "1 split", exit 1.
-- A worker that ends without reporting its groups is counted unknown and said so. Built; **not shown** by a crashed worker.
+- A worker that ends without reporting its groups is counted unknown and said so. Shown in a scratch copy with a test that ends its worker (`os._exit`), run with `-n 2 --max-worker-restart 0`: "0 whole on one worker, 0 split, unknown for 1 worker that went down without a report (gw0)", exit 1. **Seen beside it and not mine to mend:** without `--max-worker-restart 0` the same small run did not end in 300 s here on Linux, xdist waiting on the worker's replacement; step 2 reported that wait on Windows only.
 - The table's word is printed when `tests/timings.csv` is missing, holds rows for tests no longer collected, or lacks rows for more than 2% of the tests (`UNTIMED_SHARE_SAID`). It is a word, not a failure, and is said only when the whole of `tests/` is collected.
 
 ### Two guards on the conftest's lists
@@ -115,7 +115,7 @@ Refreshed from the six Linux junit files of run 48715255341 by `python tools/tes
 
 ## What was not done, and what is open
 
-- The unknown-worker line is built and not shown.
+- A small run whose worker dies did not end here while xdist replaced the worker (above); the hour's timeout of step 2 was not tried again against it.
 - The fingerprint's gap above.
 - `WINDOWS_OFF_THE_LIZARD = [34419]` is an exact pin of the search's windows: a change to the search's order that is not a fault would move it.
 - Truth 7-284's lookup ratio (15) is a judgement with a threefold margin over the measured 5.2.
