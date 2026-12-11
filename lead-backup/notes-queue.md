@@ -1107,3 +1107,6 @@ LESSON: when the owner books a feature "needn't be added now", ask nothing of bu
 
 == 2026-12-11 21:31 UTC ==
 NUDGE 230 SENT: the credits tab in the harbour (sixth tab `credits` after `settings`; plan 7470f528 section 12) = YES; small hash on claude/pkg-135-credits; gate asks listed. Next nudge 231 = the heave-to's list after K1.
+
+== 2026-12-11 21:40 UTC ==
+NUDGE 231 SENT: the polacre of war left on the old tack 2 of 40 at 17 kn (1 of 40 at 25) = road (a), ACCEPTED (within nudge 200's one in ten; 204's "one of forty" was a pin's wording, changed by 226). What she is told in those tacks must be true. OWNER TO BE TOLD (a ruling to overturn). Next nudge 232 = the heave-to's list after K1.
