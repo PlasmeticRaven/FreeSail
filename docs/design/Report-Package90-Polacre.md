@@ -680,3 +680,35 @@ The rest of the slow tier passed, her own slow tests and the viewer's among them
 
 **Next:** your word on 8.2 and 8.3. Then the heave-to and tack-reading hashes when you say they
 are there, and her gate as before.
+
+## 9. 2026-12-11: nudge 190 built; the ranges audit owns her files (b17775a)
+
+Read: the lead's nudge 190, item 2, and your message on it. Merged, as a merge commit: the trunk
+at f4d7245 (4b0c41b; docs and package 146's brief only).
+
+- **Her era notes, (a):** each note is served, so it names no later book (the xebec's choice 5).
+  - Both files drop "(Winfield et al. 2023, pp. 1083-1086)", her row's source.
+  - The war file also drops "(James vol. 3 p. 33)", the San Josef's. James wrote in the 1820s,
+    so the same rule reaches it, though the audit reads no year there.
+  - Both sources stand in her module, where each note points (`era_notes`, its docstring
+    naming your ruling). The war file's note still dates her two fits, of 1800 and 1818.
+  - Both files regenerated; only their era notes moved. The other 22 files are byte for byte.
+    Both load with `-W error`; the gun checker is clean on both.
+- **The three opened files, her rows alone,** each old beside new in `docs/dev/TuningNotes.md`
+  ("The lead's nudge 190"):
+  - `tools/range/audit-known.yaml`: her `v-fit-ahead:polacre-of-war:spanish navy 1800`, 1792-1799,
+    after the Concepción's in its form; `u-ships` 22 to 24; `x-words:ship-words` 19 to 20 (the
+    trader's note now names no year after Forfait's 1788; the war file's is counted for her
+    fits). Each reason carried on.
+  - `tests/test_range_audit.py`: the data's entries 30 to 31.
+  - `tests/test_known_truths.py`: truth 7-590's mechanical findings 62 to 63.
+- **Run on b17775a (`--slow`): 267 passed, none failed.** That is the whole of
+  `tests/test_range_audit.py` (its full and sampled sweeps among them), truth 7-590, every test
+  of hers but the 7-722 rows, and the tests that read era notes or particulars (`test_ships`,
+  `test_the_ship_herself`, `test_hull_form`, `test_readings`). Ruff clean; LF only.
+- **For the xebec's builder, who joins second or first:** `u-ships` is 24 here. Whichever of us
+  merges the other's count moves it by name: 26 with her two files.
+
+**Next:** unchanged. The heave-to and tack-reading hashes when you say they are there, each
+merged as a merge commit. Then her tack pinned in 7-724, her heave-to's rows (7-722) run, both
+tiers whole on her hash, `every_hull`, and the testing report last.
