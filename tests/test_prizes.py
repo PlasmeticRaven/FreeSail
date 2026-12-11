@@ -299,7 +299,6 @@ def _risings(hull) -> list[str]:
     return [e.kind for e in hull.log if e.kind.startswith("prize.rising")]
 
 
-@pytest.mark.slow
 def test_the_prisoners_rise_on_a_thin_tired_prize_crew_with_no_captor_near_and_retake_her():
     """The design's §2.8: sixteen prisoners over a prize crew of eight (the merchant brig's
     own sixteen since package 75's SW-4; before it a hundred and twenty-one over twenty-one,
@@ -333,7 +332,6 @@ def test_the_prisoners_rise_on_a_thin_tired_prize_crew_with_no_captor_near_and_r
     assert _risings(hull2) == [] and P.is_prize(b2)
 
 
-@pytest.mark.slow
 def test_a_rising_put_down_puts_the_prisoners_in_irons_for_a_day_and_the_odds_rule_holds():
     """With seventy of her people taken into the frigate first (fifty-one over the prize
     crew of twenty-one, the odds over two to one), the rising at the seed found is put down
@@ -365,7 +363,6 @@ PUT_DOWN_SEED = 2  # the first seed from 1 whose rising is put down (seed 1's wi
 # -- the far cut-out and the retaking ----------------------------------------------------------
 
 
-@pytest.mark.slow
 def test_the_cut_out_prize_parts_for_brest_under_her_prize_crew_and_a_cruiser_retakes_her():
     """The design's §2.9 and §2.8 (the brief's §20 first truth, amended): the merchant brig
     cut out by the privateer schooner at far detail is possessed on the records (a prize crew

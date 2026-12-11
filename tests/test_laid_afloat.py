@@ -27,7 +27,9 @@ the lead's nudge 135): the old test's band and its fixed ground, read over a tid
 laid as the trunk lays them (`docs/dev/TuningNotes.md`, fault 38).
 Pared by the lead's rule (nudge 133), its cases are `TRUTH_CASES`: every hull the rule moves at
 those ports, at both places; and of those it leaves at the mark as before, the least and the
-greatest draught at each port, in ordinary. The rest are the proof's (the engine's report).
+greatest draught at each port, in ordinary. A ship's joining takes no case from the hulls before
+her (the lead's nudge 150): the least and the greatest are taken among them as well as among all
+(`JOINED`). The rest are the proof's (the engine's report).
 """
 
 from __future__ import annotations
@@ -74,7 +76,10 @@ WALKS_NO_FURTHER_M = 25.0
 # biscay-south, portugal: the regions of the ports in `in_ordinary`), each with the hulls the
 # rule moves from the mark and those it refuses, by their files (the engine's list of nudge 128,
 # accepted in nudge 129); every other hull lies at the mark as before. The three-decker's are
-# her rows (the *Concepción*, on her branch), read where her file is.
+# her rows (the *Concepción*, on her branch), read where her file is. The tartane's two files
+# are her rows (package 90, the tartane's builder), read where her files are: moved at Lisbon
+# and Oporto alone, the trader 105 m and 561 m from the mark, for her 18.47 m swings a wider
+# circle than the cutter's 15.2 at a draught between the lugger's and the cutter's.
 REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "brest": ((), ()),
     "dartmouth": (
@@ -139,6 +144,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         (
             "bilander",
             "brig",
+            "coastguard-tartane",
             "corvette-20",
             "cutter",
             "frigate-36",
@@ -150,6 +156,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "seventy-four",
             "sixty-four",
             "smack",
+            "tartane",
             "three-decker",
             "topsail-schooner",
         ),
@@ -159,6 +166,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         (
             "bilander",
             "brig",
+            "coastguard-tartane",
             "corvette-20",
             "cutter",
             "frigate-36",
@@ -168,6 +176,7 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
             "razee-44",
             "seventy-four",
             "sixty-four",
+            "tartane",
             "three-decker",
             "topsail-schooner",
         ),
@@ -179,11 +188,16 @@ REGION_PORTS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 # three-decker's, where her file is (the engine's list of nudge 128)
 BERTH_COUNTS = {"at the mark": 247, "moved": 69, "refused": 6}
 THREE_DECKER_COUNTS = {"at the mark": 11, "moved": 8, "refused": 4}
+# and the tartane's two, where her files are: moved at Lisbon and Oporto, at the mark at the
+# other 21 ports (package 90, the tartane's builder; measured by the rule)
+TARTANE_COUNTS = {"at the mark": 42, "moved": 4, "refused": 0}
 # The hull files by their draught, the least first (`test_the_truth_s_cases_are_the_rule_s` holds
 # it to their files): the least and the greatest at a mark are the truth's
 BY_DRAUGHT = (
     "smack",
     "lugger",
+    "coastguard-tartane",
+    "tartane",
     "cutter",
     "hermaphrodite-brig",
     "privateer-schooner",
@@ -199,10 +213,25 @@ BY_DRAUGHT = (
     "three-decker",
 )
 STEMS: dict[str, str] = {Path(f).stem: words for f, words in RIGS.items()}
+# The hull files joined since the rule (nudge 133), in the order they joined. A ship's joining
+# takes no case from the hulls before her (the lead's nudge 150): at each port the least and the
+# greatest draught at the mark are taken among the hulls before each joining, and among them all.
+# The tartane's two files join together, after the three-decker: the trader, then the guarda-costa
+# (package 90, the tartane's builder; old: the three-decker alone). One hull and one draught, they
+# take no case, in either order, and none is lost (measured: docs/dev/TuningNotes.md)
+JOINED = ("three-decker", "tartane", "coastguard-tartane")
+# The cases a joining would have taken, kept by name (nudge 150): the *Concepción*'s, where she
+# lies at the mark the deepest, would have taken the seventy-four's at three ports
+KEPT_BY_NAME = (
+    ("seventy-four", "brest", "ordinary"),
+    ("seventy-four", "cadiz", "ordinary"),
+    ("seventy-four", "ferrol", "ordinary"),
+)
 
 
 def _truth_cases() -> list[tuple[str, str, str]]:
-    """(her words, the port, the place): the lead's rule of nudge 133."""
+    """(her words, the port, the place): the lead's rule of nudge 133, and of nudge 150 for the
+    hulls joined since (`JOINED`)."""
     cases = []
     for port_id in LAYING_UP_PORTS:
         moved, refused = REGION_PORTS[port_id]
@@ -210,7 +239,11 @@ def _truth_cases() -> list[tuple[str, str, str]]:
             if stem in moved and stem in STEMS:
                 cases += [(STEMS[stem], port_id, place) for place in PLACES]
         at_mark = [s for s in BY_DRAUGHT if s in STEMS and s not in moved and s not in refused]
-        for stem in dict.fromkeys((at_mark[0], at_mark[-1])):
+        ends: list[str] = []
+        for k in range(len(JOINED) + 1):
+            before = [s for s in at_mark if s not in JOINED[k:]]
+            ends += [before[0], before[-1]] if before else []
+        for stem in dict.fromkeys(ends):
             cases.append((STEMS[stem], port_id, "ordinary"))
     return cases
 
@@ -672,6 +705,8 @@ def test_the_berth_counts_over_the_four_regions():
     want = dict(BERTH_COUNTS)
     if "three-decker" in STEMS:
         want = {k: v + THREE_DECKER_COUNTS[k] for k, v in want.items()}
+    if "tartane" in STEMS:
+        want = {k: v + TARTANE_COUNTS[k] for k, v in want.items()}
     assert counts == want, counts
     assert sum(counts.values()) == len(REGION_PORTS) * len(STEMS)
 
@@ -744,7 +779,6 @@ def _own_nearest_berth(chart, tide, mark, fig, within_m: float, samples):
     return None, read
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize("port_id", sorted(p for p, (m, r) in REGION_PORTS.items() if m or r))
 def test_no_berth_is_nearer_than_the_rule_s_by_the_tests_own_search(port_id):
     """Each hull the rule moves at the port, and each it refuses: the tests' own search, by bearing
@@ -844,7 +878,10 @@ def test_taken_up_with_no_berth_her_cable_reaches_she_is_laid_where_she_lies_and
 
 def test_the_truth_s_cases_are_the_rule_s():
     """The truth's cases are the lead's rule (nudge 133): `BY_DRAUGHT` holds the files in the
-    order of their draughts, and `REGION_PORTS` at the five ports is the chart's."""
+    order of their draughts, and `REGION_PORTS` at the five ports is the chart's. A joining takes
+    no case (nudge 150): `KEPT_BY_NAME` are among them, and every hull joined is in the files."""
+    assert set(KEPT_BY_NAME) <= set(TRUTH_CASES)
+    assert set(JOINED) <= set(STEMS) and set(JOINED) <= set(BY_DRAUGHT)
     draughts = [regimes.figures_of_file(f).draught_m for f in RIGS]
     order = sorted(STEMS, key=BY_DRAUGHT.index)
     by_file = {Path(f).stem: regimes.figures_of_file(f).draught_m for f in RIGS}
@@ -868,7 +905,6 @@ def test_the_truth_s_cases_are_the_rule_s():
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize(("words", "port_id", "place"), TRUTH_CASES)
 def test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide(
     words, port_id, place

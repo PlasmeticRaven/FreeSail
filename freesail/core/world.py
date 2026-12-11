@@ -24,7 +24,7 @@ from freesail.core.events import STATION_ACTORS, Event, Log, Severity
 from freesail.core.rng import Rng
 from freesail.core.sun import DAY, DEFAULT_LATITUDE_DEG, Sun
 from freesail.physics.wind import AIR_MASSES, Wind, WindParams, WindRecord
-from freesail.ship.stub import OrderError, PointShip
+from freesail.ship.stub import NoReadingOfTheWind, OrderError, PointShip
 from freesail.world.geo import Position
 from freesail.world.reckoning import NAVIGATION_KINDS
 
@@ -2198,7 +2198,15 @@ class World:
                 if self.is_observer:
                     # the observer's hull (package 82, item 1): no ship to give it to
                     raise OrderError(NO_SHIP_FOLLOWED)
-                kind, log_text, data = self.ship.handle_order(text)
+                try:
+                    kind, log_text, data = self.ship.handle_order(text)
+                except NoReadingOfTheWind:
+                    # `trim sails` at a game's first tick (package 133, carried fault 39): the
+                    # deck reads the wind and the order is given again; refused as it was
+                    # where there is none to read
+                    if not self._first_reading_of_the_wind():
+                        raise
+                    kind, log_text, data = self.ship.handle_order(text)
             finally:
                 if isinstance(extra, dict):
                     extra.pop(ORDER_ACTOR, None)
@@ -2285,6 +2293,23 @@ class World:
             self.record(line_severity, line_kind, line_text, actor=actor, data=line_data)
         self._after_order()
         return event
+
+    def _first_reading_of_the_wind(self) -> bool:
+        """The deck's first reading of the wind, taken for an order that wants it before the
+        first step of her motion has written one (`physics.hull.apparent_wind`, the wind on
+        deck less her way; the first tick's own reading replaces it). True if there is a
+        wind to read. Nothing is read for a ship that has a reading already."""
+        from freesail.physics.hull import apparent_wind
+
+        dyn = getattr(self.ship, "dyn", None)
+        if dyn is None or dyn.apparent_wind_angle != 0.0 or dyn.apparent_wind_speed != 0.0:
+            return False
+        water = self.ship.extra.get("water") or (0.0, 0.0)
+        awa, aws = apparent_wind(self.ship, self.wind, (float(water[0]), float(water[1])))
+        if aws <= 0.0:
+            return False
+        dyn.apparent_wind_angle, dyn.apparent_wind_speed = awa, aws
+        return True
 
     def _hand_on_her(self, actor: str) -> bool:
         from freesail.world.movement import hand_on_her
@@ -2550,6 +2575,13 @@ class World:
                 self.record(*note)
             else:
                 severity, kind, text, subject, data = note
+                if kind == "strain.warning" and "jibs_kept" in self.ship.extra:
+                    # a kept jib's line does not advise an order already given (package 133,
+                    # carried fault 31): said here, where it is logged; the strain's own
+                    # warning is the physics' and is as it was
+                    from freesail.orders.storm import kept_jib_strain_words
+
+                    text = kept_jib_strain_words(self.ship, subject, text)
                 if kind in NAVIGATION_KINDS and self.navigation is not None:
                     # the log or the lead is in (package 33a): the reckoning reads it after
                     # the tick's run is on the sphere and says the line itself

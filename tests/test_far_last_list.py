@@ -166,7 +166,6 @@ def test_the_rounds_key_who_was_fired_on_by_the_side_never_by_a_shared_name():
     assert fired_on == {"ship-1": False, "ship-2": True}
 
 
-@pytest.mark.slow
 def test_an_enemy_under_false_colours_in_a_far_fight_is_still_fought_by_the_ship_she_fires_into():
     """The case caught: truth 7-231's pair (`tests/test_far_action.py`, `_two_on_passage`), the
     Foudroyant hoisting British colours at 600 mid-engagement: the Hero, fired into every round,

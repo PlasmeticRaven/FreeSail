@@ -1893,7 +1893,7 @@ def _on_the_land(world: Any, pos: Any) -> str:
     near = format_position(Position(water.lat_deg, water.lon_deg))
     return (
         f"is on the land by the chart, and no ship is put there; the nearest water she floats "
-        f"in is {units.format_heading(units.deg_to_rad(bearing)).split(' ')[0]} of it, "
+        f"in is {units.point_name(units.deg_to_rad(bearing))} of it, "
         f"{metres / units.CABLE:.0f} cables off, at {near}"
     )
 

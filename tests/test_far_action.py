@@ -91,7 +91,6 @@ def _run_until_struck(w, a, b, minutes: int = 120) -> int:
 # -- the rounds beyond the range -------------------------------------------------------------------
 
 
-@pytest.mark.slow
 def test_two_far_ships_meet_in_anger_beyond_the_range_and_fight_by_the_rounds_to_a_strike():
     """The design's §4.2, §4.3 and §4.5: the French frigate makes the cutter out an enemy
     (the private signal answered wrong), chases and enters `engaging` with her as the mark
@@ -211,7 +210,6 @@ def _two_on_passage():
     return w, a, b
 
 
-@pytest.mark.slow
 def test_a_far_ship_of_war_engaging_from_her_passage_keeps_the_sea_and_closes_her_enemy():
     """Truth 7-231 (package 75; the lead's ruling (2) of 2026-11-13): a far ship of war that
     goes engaging from her passage takes the mark the stimulus read (`FarCaptain._engaging_mark`,
@@ -383,7 +381,6 @@ def test_package_74s_road_from_a_chase_keeps_the_mark_it_entered_with_as_it_did(
         assert B.PASSAGE_HELD not in a.brain._business
 
 
-@pytest.mark.slow
 def test_at_a_cap_of_nought_a_far_ship_engaging_the_players_ship_does_not_reply():
     """The lead's ruling of 2026-11-14, (F1): the reply at a cap of nought comes out of this hash
     (`far_action._fallback_reply` as it was before 2d2bbd8b). There it put her broadside into the
@@ -458,7 +455,6 @@ def _until(w, stop, minutes):
     return False
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize(
     "road", ["struck-to-the-other", "struck-to-nobody-known", "taken-and-gone"]
 )
@@ -559,7 +555,6 @@ def _a_brig_cut_out():
     return w, f, g
 
 
-@pytest.mark.slow
 def test_no_round_at_a_prize_and_the_captor_and_her_prize_keep_company():
     """The lead's readings of cda12ec9, (F3): "no round at a prize, a struck ship or her own side
     (`_pairs` and wherever a far round chooses its mark), and the captor and her prize keep
@@ -669,7 +664,6 @@ def test_the_rounds_choose_no_prize_no_struck_ship_and_none_of_her_own_side():
     assert FA._pairs(w) == []
 
 
-@pytest.mark.slow
 def test_a_captor_is_alone_after_her_prize_and_hauls_off_from_a_ship_of_the_line():
     """The lead's readings of cda12ec9, (F4), the captor's case: the brig cut out
     (`_a_brig_cut_out`), the frigate commands "her company" of her prize (`prizes.possess`'s
@@ -798,7 +792,6 @@ def test_a_signal_to_engage_with_an_enemy_within_reach_takes_her_into_the_action
     assert mate.brain._stranger == foe.id
 
 
-@pytest.mark.slow
 def test_a_save_in_mid_engagement_loads_and_the_action_finishes_as_it_would_have():
     """(C7, the far fight's part): truth 7-231's two 74s saved at tick 600, mid-engagement (both
     `engaging`, rounds fought, the passage held), by the checkpoint's own road
@@ -888,7 +881,6 @@ def test_the_near_fight_of_two_cutters_at_a_cable_and_the_far_rounds_agree_withi
 # -- the far state into the near body, and back ----------------------------------------------------
 
 
-@pytest.mark.slow
 def test_a_hull_made_or_woken_with_far_damage_carries_it_in_her_parts_and_sums_it_back():
     """The design's §4.4 (truth 7-360): the cutter struck by the rounds, promoted to a hull,
     carries her record in her parts (the men killed and wounded on her muster, the shot
@@ -945,7 +937,6 @@ def test_a_hull_fought_awake_and_slept_carries_the_parts_sum_in_her_record():
 # -- the far ship's reply to an awake hull, the cap full -------------------------------------------
 
 
-@pytest.mark.slow
 def test_a_far_ship_replies_to_an_awake_hull_only_where_the_cap_has_no_room():
     """The lead's ruling 4: a far ship engaging a hull awake under a full cap fires her
     broadside at the hull by the tables, each shot that strikes resolved into the hull's
@@ -978,7 +969,6 @@ def test_a_far_ship_replies_to_an_awake_hull_only_where_the_cap_has_no_room():
 # -- the cut-out carried from hailing distance to its end by the rounds ----------------------------
 
 
-@pytest.mark.slow
 def test_a_packet_that_fights_is_brought_to_by_the_privateers_rounds_and_taken():
     """The design's §4.3 (truth 7-369): 72's cut-out yields a merchantman without a shot where
     her doctrine yields when caught; a packet (`yields_when_caught: false`, the mails fought

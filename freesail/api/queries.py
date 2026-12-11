@@ -31,7 +31,7 @@ from freesail.ship.form import stations as drawn_stations
 from freesail.ship.graph import Ship
 from freesail.ship.parts import Line, Sail, SailState, Spar, booms, sail_room
 from freesail.ship.schema import PROFILE_KEYS, STERN_KEYS, HullForm, HullProfile
-from freesail.world.boats import boats_in_tow_now, towed_boats
+from freesail.world.boats import boat_place, boats_in_tow_now, served_boats
 
 
 def weather_block(world: World) -> dict[str, Any]:
@@ -322,11 +322,17 @@ def snapshot(world: World) -> dict[str, Any]:
             "stroke": float(oars.stroke),
             "hours": round(float(oars.hours), 2),
         }
-    if towed_boats(ship):
-        # package 90, the lead's nudge 88, item 1: each boat her file tows astern, and whether
-        # she is in tow now (`boats.keep_in_tow`'s rule); left out for a ship that tows none
+    served = served_boats(ship)
+    if served:
+        # package 90, the lead's nudge 88, item 1: whether each boat is in tow now
+        # (`boats.keep_in_tow`'s rule); and her place, for every ship with a boat (the owner's
+        # T-h of 2026-12-05; Design-Package90-Boat.md §2.5, item 1): aboard, in tow, away or
+        # lost. Left out for a ship with no boat.
         in_tow = boats_in_tow_now(world)
-        out["boats"] = [{"id": b.id, "in_tow": b.id in in_tow} for b in towed_boats(ship)]
+        out["boats"] = [
+            {"id": b.id, "in_tow": b.id in in_tow, "place": boat_place(world, b, in_tow)}
+            for b in served
+        ]
     shifting = lateens_shifting(ship)
     out["sails"] = [
         {
@@ -612,17 +618,20 @@ def ship_graph(ship: Ship) -> dict[str, Any]:
 
 
 def _towed_entry(ship: Ship) -> dict[str, Any]:
-    """`{"boats": [...]}`, each boat her file tows astern by her id and name, her `towed` key
-    and her length (package 90, the lead's nudge 88, item 1; her file's `length_ft`, in metres
-    as the graph is); nothing for a ship whose file tows none, so that her graph is as before."""
+    """`{"boats": [...]}`, her boat by her id and name, whether she is towed astern as the graph
+    is served (her `towed`, her place: a file's start, or veered astern since), and her length
+    (package 90, the lead's nudge 88, item 1; her file's `length_ft`, in metres as the graph
+    is): her errands' boat, which stands for all, for every ship with a boat, and any other her
+    file tows (the owner's T-h of 2026-12-05; Design-Package90-Boat.md §2.5, item 1). Nothing
+    for a ship with no boat."""
     boats = [
         {
             "id": b.id,
             "name": b.name,
-            "towed": True,
+            "towed": bool(getattr(b, "towed", False)),
             "length_m": units.feet_to_m(float(b.length_ft)),
         }
-        for b in towed_boats(ship)
+        for b in served_boats(ship)
     ]
     return {"boats": boats} if boats else {}
 

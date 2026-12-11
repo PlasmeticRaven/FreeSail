@@ -175,7 +175,12 @@ SMACK = "data/ships/smack.yaml"
 NEUFCHATEL = "data/ships/hermaphrodite-brig.yaml"  # package 75, B2: the Prince de Neufchatel
 BILANDER = "data/ships/bilander.yaml"  # package 75, B4: the bilander
 SEVENTY_FOUR = "data/ships/seventy-four.yaml"  # package 75, B7: the Bellerophon
+# package 90, the tartane (her builder): the trader and the guarda-costa, one hull in two files
+TARTANE = "data/ships/tartane.yaml"
+COASTGUARD_TARTANE = "data/ships/coastguard-tartane.yaml"
+TARTANES = (TARTANE, COASTGUARD_TARTANE)
 DIANA = "data/ships/corvette-20.yaml"  # package 90: the corvette Diana
+CONCEPCION = "data/ships/three-decker.yaml"  # package 90: the three-decker Concepción
 # The files whose driver is Steel's boomsail on a lateen cut at the mast, her boom named by the cut
 # (Ext §17): the 64's since her stage B, and the 74's (package 75, B7)
 LATEEN_DRIVEN = {SIXTY_FOUR, SEVENTY_FOUR}
@@ -1202,10 +1207,11 @@ def test_the_sides_top_runs_through_every_rail_point_and_the_head_rule(tmp_path,
 
 @needs_node
 @pytest.mark.parametrize(
-    ("path", "builder"), [d for d in DRAWN_BY if d[0] not in (LUGGER, BILANDER)]
+    ("path", "builder"), [d for d in DRAWN_BY if d[0] not in (LUGGER, BILANDER, *TARTANES)]
 )
 def test_the_transom_runs_from_the_knuckle_to_the_taffrail(tmp_path, path, builder):
-    """Every stern with a transom; the lugger's and the bilander's are round (`RIGHTLY_WITHOUT`)."""
+    """Every stern with a transom; the lugger's, the bilander's and the tartane's are round
+    (`RIGHTLY_WITHOUT`)."""
     hull = hull_of(path, builder)
     profile = hull["profile"]
     got = run_js(
@@ -1320,7 +1326,10 @@ def test_a_lower_masts_foot_stands_on_the_drawn_deck_and_its_head_where_it_was(t
 # on her rail at her stem, 3.59 m above her water at x +17.31, under her stem head's 5.09 (the
 # lower of the two), her end 8.43 m, 32.13 degrees where her file has her steeved 21.5 from her
 # stem head's top (Dia-D §4.2): the root 1.50 m under that top steeves the drawn spar 10.6 degrees
-# more (for the lead, with `TACK_UP_HER_STAY`).
+# more (for the lead, with `TACK_UP_HER_STAY`). The *Concepción*'s measured at her landing
+# (package 90): her heel on her stem head, 7.68 m above her water at x +31.05, under her rail's
+# 9.63 there, her end 10.6 m over her deck's height, 31.40 degrees, as the 74's spar x 1.15 (old:
+# no row).
 BOWSPRIT_DRAWN = {
     SIXTY_FOUR: (1.004, 27.05),
     RAZEE: (0.941, 27.77),
@@ -1336,6 +1345,11 @@ BOWSPRIT_DRAWN = {
     BILANDER: (1.270, 28.99),
     SEVENTY_FOUR: (1.235, 31.76),
     DIANA: (2.014, 32.13),
+    CONCEPCION: (1.177, 31.40),
+    # package 90, the tartane: her éperon, level, rooted at her rail at the stem (`LEVEL_ROOT_M`),
+    # measured on her files (2026-11-20)
+    TARTANE: (0.902, 0.0),
+    COASTGUARD_TARTANE: (0.902, 0.0),
 }
 # The three whose files' ends give no rise from the stem head (the viewer step for the rig's lines,
 # the lead's ruling of 2026-10-31: "rooted at the sheet's height"), metres above her water-line: the
@@ -1349,6 +1363,15 @@ LEVEL_ROOT_M = {
     CUTTER: (2.44, 2.81, 2.42),
     LUGGER: (2.83, 2.83, 2.79),
     SMACK: (2.22, 2.60, 2.37),
+    # package 90, the tartane (measured on her files, 2026-11-20): her éperon's end 2.85 m above her
+    # water, under the top of her bow rail at the stem, 3.67; the sheet's height her beak's middle
+    # line, level at 2.85 m on Chapman's plate (pages-tartane.md §5.4). Her beak stands under her
+    # bow rail, not over it, and the viewer's V3 and V4 (`levelRoot`) root a level spar on a hull
+    # with a head on the head's top where that stands under the rail at the stem: her éperon at
+    # 2.85, at its own end and its sheet's height (her report §20). Old: the root at the rail,
+    # 3.67, 0.82 m above her sheet's
+    TARTANE: (2.85, 3.67, 2.85),
+    COASTGUARD_TARTANE: (2.85, 3.67, 2.85),
 }
 
 
@@ -1681,15 +1704,21 @@ LIT_WITH_NO_GALLERY = {BILANDER}
 # gun placer's own test, `viewer_guns.is_port`), or the lead rules her place over the rail filed
 # otherwise.
 BAND_UNDRAWN = {DIANA}
+# The tartane (package 90): Chapman's Pl. LVII No. 16, her lines, draws a sharp stern, the planking
+# closing on a raked post with no transom, no counter, no gallery and no light (pages-tartane.md
+# §5.5, read), so that her files file a round stern with no `lights_m` and no `galleries_m`, as the
+# lugger's; the trader, no war tartane, files no ports, so no band (the guarda-costa's four a side
+# make hers)
+SHARP_STERNED = set(TARTANES)
 # a ship's boat (package 82: her drawing by rule) has no gallery, no stern light, no head
 # and no ports, a square transom and a rubbing strake for her wale
 RIGHTLY_WITHOUT = {
-    "gallery": NO_GALLERY_OR_LIGHT | LIT_WITH_NO_GALLERY | set(BOATS),
-    "light": NO_GALLERY_OR_LIGHT | set(BOATS),
+    "gallery": NO_GALLERY_OR_LIGHT | LIT_WITH_NO_GALLERY | SHARP_STERNED | set(BOATS),
+    "light": NO_GALLERY_OR_LIGHT | SHARP_STERNED | set(BOATS),
     "head": {CUTTER, LUGGER, SMACK} | set(BOATS),
-    "transom": {LUGGER, BILANDER},
+    "transom": {LUGGER, BILANDER} | SHARP_STERNED,
     "wale": {SCHOONER, PRIVATEER} | WALE_UNREAD,
-    "band": {LUGGER, SMACK} | set(BOATS) | BAND_UNDRAWN,
+    "band": {LUGGER, SMACK, TARTANE} | set(BOATS) | BAND_UNDRAWN,
 }
 # The *Neufchatel*'s stem meets her water at her rabbet's x, 16.35 m, where her `breadth_m` gives
 # the stem's siding at the water, 0.14 m (Neuf-D §3.2), so that her last station stands on her
@@ -2103,8 +2132,10 @@ def test_each_gallery_and_band_of_lights_lies_at_its_place(tmp_path, path):
         cut = cut or z_top != zh
         bands.append((max(zl, stern["knuckle_z_m"]), z_top, n, hb))
     # the razee's roundhouse in (B1, 2026-10-29): nothing cut on her two; the frigate's foot is,
-    # and the 74's lower tier's (B7)
-    assert cut == (path in (FRIGATE, SEVENTY_FOUR))
+    # and the 74's lower tier's (B7); and the *Concepción*'s lower two of her three, filed from x
+    # -32.1, at their feet to her stern's line, x -31.29 at 4.95 m and -32.00 at 7.54 (package 90,
+    # measured at her landing; old: the frigate's and the 74's)
+    assert cut == (path in (FRIGATE, SEVENTY_FOUR, CONCEPCION))
     got = run_js(
         tmp_path,
         {"hull": hull},
@@ -2600,7 +2631,9 @@ def test_wales_and_bands_are_drawn_only_on_the_outside_of_the_side(tmp_path, pat
 # quarterdeck's highest port's middle 0.30 m under her rail, her forecastle's and her poop's places
 # 0.31 m over it (measured at her step 4, B7); the *Diana*'s none drawn, her one tier holding her
 # eleven ports cut in the side and the 1817 fit's place over the rail, its middle 0.28 m over it
-# (measured at her landing, package 90: `BAND_UNDRAWN`, a recorded departure)
+# (measured at her landing, package 90: `BAND_UNDRAWN`, a recorded departure); the *Concepción*'s
+# five, her three gun decks' tiers and her quarterdeck's and forecastle's ports cut in her side,
+# none for her poop's places over the rail (measured at her landing, package 90; old: no row)
 TIERS_IN_THE_SIDE = {
     SIXTY_FOUR: {"lower", "upper", "quarterdeck"},
     RAZEE: {"upper", "quarterdeck", "forecastle"},
@@ -2616,6 +2649,11 @@ TIERS_IN_THE_SIDE = {
     BILANDER: {"upper"},
     SEVENTY_FOUR: {"lower", "upper", "quarterdeck"},
     DIANA: set(),  # BAND_UNDRAWN
+    CONCEPCION: {"lower", "middle", "upper", "quarterdeck", "forecastle"},
+    # package 90 (measured on her files, 2026-11-20): the trader files no ports; the guarda-costa's
+    # four a side are cut in her waist bulwark, each port's middle under her rail
+    TARTANE: set(),
+    COASTGUARD_TARTANE: {"upper"},
 }
 
 
@@ -2646,7 +2684,10 @@ def test_each_tier_of_ports_cut_in_the_side_is_drawn_as_a_band(tmp_path, path, b
 # alone (no wale filed), 0.001 m (measured at her landing, B2); the bilander's, her wale's after end
 # at x -10.0 where her round counter turns in, 0.103 m (measured at her review, 2026-11-08, her wale
 # hung 33 px under the drawn rail; 0.250 at her landing, B4, the band 0.17 m lower); the 74's, her
-# main wale's after end at x -13.35, 0.089 m (measured at her step 4, B7)
+# main wale's after end at x -13.35, 0.089 m (measured at her step 4, B7); the *Concepción*'s, her
+# lower tier's band at its after end, x -28.77, beside the closure to her stern, 0.273 m (measured
+# at her landing, package 90, before and after the viewer's mend of that closure, nudge 103, which
+# brought the band's corners onto her side there; old: no row)
 CHORD_OFF_THE_SIDE_M = {
     FRIGATE: 0.613,
     RAZEE: 0.109,
@@ -2661,7 +2702,12 @@ CHORD_OFF_THE_SIDE_M = {
     NEUFCHATEL: 0.001,
     BILANDER: 0.103,
     SEVENTY_FOUR: 0.089,
+    CONCEPCION: 0.273,
     DIANA: 0.004,
+    # package 90, the tartane, her wale and (the guarda-costa's) her port band: measured on her
+    # files (2026-11-20)
+    TARTANE: 0.032,
+    COASTGUARD_TARTANE: 0.032,
 }
 BANDS = """
     const H = P.formHull(d.hull);
@@ -2910,6 +2956,8 @@ def test_where_a_deck_ends_over_another_a_bulkhead_closes_the_space_between(
         "frigate-36": {("quarterdeck", "fore"), ("forecastle", "aft")},
         "bilander": {("quarterdeck", "fore")},
         "seventy-four": {("roundhouse", "fore"), ("quarterdeck", "fore"), ("forecastle", "aft")},
+        # package 90, the Concepción's, as the 74's (measured at her landing; old: no row)
+        "three-decker": {("roundhouse", "fore"), ("quarterdeck", "fore"), ("forecastle", "aft")},
     }.get(Path(path).stem, set())
     at = {(f["deck"], "aft" if f["pts"][0][0] == decks[f["deck"]][0][0] else "fore") for f in got}
     assert at == ends and len(got) == len(ends)
@@ -3871,7 +3919,9 @@ def test_the_frame_holds_the_yards_under_the_bowsprit_across_states(tmp_path, fa
 
 
 @needs_node
-@pytest.mark.parametrize("path", [p for p in PROFILED if p not in (CUTTER, LUGGER, SMACK)])
+@pytest.mark.parametrize(
+    "path", [p for p in PROFILED if p not in (CUTTER, LUGGER, SMACK, *TARTANES)]
+)
 def test_on_a_hull_drawn_from_her_profile_the_yards_hang_from_the_bowsprit_as_it_stands(
     tmp_path, path
 ):
@@ -3881,7 +3931,8 @@ def test_on_a_hull_drawn_from_her_profile_the_yards_hang_from_the_bowsprit_as_it
     jib-boom as they stand (`with_sprit_yards`) hang exactly as far under the drawn spars as
     they were cut, at their own stations; the spritsail's foot a metre above the water, the
     sprit topsail's clews at the spritsail yard's arms, the braces up to her fore top: every file
-    with a jib-boom (the cutter, the lugger and the smack carry none)."""
+    with a jib-boom (the cutter, the lugger and the smack carry none, nor the tartane, whose éperon
+    carries the berthelot alone: Design-Ship-Tartane.md §4.3)."""
     graph = with_sprit_yards(path)
     got = run_js(tmp_path, {"graph": graph}, SPRIT_FIGURES)
     deck = graph["hull"]["deck_height_m"]
@@ -4561,8 +4612,11 @@ BOOM_SAIL = {
 }
 # The files with no boom, so no gaff sail on one: the lugger's lugs, and the bilander's settee on
 # her main and her square sails and staysails (package 75, B4), each sheeted to the rail, a block
-# or the yard below
-NO_BOOM = {LUGGER, BILANDER}
+# or the yard below; and the *Concepción*'s, her mizen course on its lateen yard set boomless, her
+# file filing no driver (package 90, Con-D §4; old: the lugger and the bilander); and the
+# tartane's two whole lateens, her square sails and her jib (package 90), none on a boom
+# (Design-Ship-Tartane.md §4)
+NO_BOOM = {LUGGER, BILANDER, CONCEPCION, *TARTANES}
 # Across those states the frame itself is one on every file but the smack's: the top of it there
 # is her gaff's peak as that stands sheeted, 0.09 m higher at 85 degrees heeled 0.3 rad. A gaff's,
 # and no boom's, and as before her lines: recorded.
@@ -6065,8 +6119,26 @@ LINES_ON_THE_RAIL[BILANDER] = both_sides(
     "jib.sheet",
 )
 LINES_ON_THE_RAIL[DIANA] = LINES_ON_THE_RAIL[FRIGATE]
+# the *Concepción*'s as the 74's, her rig the 74's x 1.15 (package 90; old: no row). Measured at her
+# landing, her mizzen yards' six braces ended on her own mizzen mast, 24.1 to 27.3 m up: her masts
+# stand upright (Pages §5.7), so `mastAftOf` found her mizzen 0.5 m and more abaft her mizzen
+# yards. Since the viewer's mend (nudge 103), a brace never led to its own yard's mast, they come
+# to her rail as the 74's.
+LINES_ON_THE_RAIL[CONCEPCION] = LINES_ON_THE_RAIL[SEVENTY_FOUR]
 # a ship's boat, drawn from her own profile since package 82: her lug's one sheet, to her gunwale
 LINES_ON_THE_RAIL.update({boat: {"lug.sheet"} for boat in BOATS})
+# package 90, the tartane (measured on her files, 2026-11-20; again 2026-11-28 with V2's mend): her
+# jib's sheets, her two whole lateens' one sheet each, and her topsail's sheets, her tréou furled
+# on deck with its yard in plain sail, so that no yard stands under her topsail (decision 9). Old,
+# before V2: her topsail's sheets to the tréou's yard's arms, the yard on deck read as standing
+LINES_ON_THE_RAIL.update(
+    {
+        tartane: both_sides("jib.sheet")
+        | both_sides("main.topsail.sheet")
+        | {"main.lateen.sheet", "mizzen.lateen.sheet"}
+        for tartane in TARTANES
+    }
+)
 # The sails each file hanks to a stay led to the stem, and cuts by the viewer's rule: the 64's and
 # the razee's are cut from their files' corners, their tacks on the bowsprit's collar.
 STEM_TACKED = {
@@ -6084,6 +6156,11 @@ STEM_TACKED = {
     BILANDER: {"fore.storm_staysail"},  # her two head sails' stays to the bowsprit and jib-boom
     SEVENTY_FOUR: set(),  # cut from her file's corners, as the 64's (package 75, B7)
     DIANA: {"fore.storm_staysail"},
+    CONCEPCION: set(),  # cut from her file's corners, as the 74's (package 90; old: no row)
+    # package 90, the tartane: her jib and her storm jib cut from her file's corners, their tacks at
+    # the berthelot's end (Design-Ship-Tartane.md §4.3), as the 64's
+    TARTANE: set(),
+    COASTGUARD_TARTANE: set(),
 }
 # A recorded departure (package 75, B2, for the lead): how far a head sail's tack on a stay to the
 # stem stands off the top of her side, where it is more than 5 cm. The *Neufchatel*'s stem head,
@@ -7340,6 +7417,38 @@ def _cut_of(graph: dict, sid: str = LATEEN) -> tuple[list, float, float, float, 
     return sail["corners_m"], hull["deck_height_m"], across, yard["length_m"], yard["height_m"]
 
 
+def _about_the_mast(q: list, sx: float, deck: float, sling: list, rake: float, turn: float) -> list:
+    """A point `q` (fore and aft, height above the deck) of a whole lateen's cut, its slings at `sx`
+    in it, swung by `turn` about its mast's raked line through its drawn slings, `rake` its run aft
+    in a metre's rise (client/projection.js: `lateenCut` on the good hand, as `mastCut`)."""
+    n = math.hypot(rake, 1.0)
+    u = (rake / n, 0.0, 1.0 / n)
+    r = (q[0] - sx, 0.0, deck + q[1] - sling[2])
+    c, s = math.cos(turn), math.sin(turn)
+    ur = sum(a * b for a, b in zip(u, r, strict=True))
+    uxr = (u[1] * r[2] - u[2] * r[1], u[2] * r[0] - u[0] * r[2], u[0] * r[1] - u[1] * r[0])
+    return [
+        o + ri * c + xi * s + ui * ur * (1.0 - c)
+        for o, ri, xi, ui in zip(sling, r, uxr, u, strict=True)
+    ]
+
+
+def _held_out(clew: list, sling: list, lee: float, below: float, a: float) -> list:
+    """A whole lateen's clew swung on the good hand, held out to leeward with its sheet: off its
+    slings' fore-and-aft plane by `below`, its distance below its head's line, times the sine of
+    the sheet's angle `a`, where the swing leaves it short of that (`lateenCut`)."""
+    short = below * math.sin(a) - lee * (clew[1] - sling[1])
+    return [clew[0], clew[1] + lee * max(short, 0.0), clew[2]]
+
+
+def _below_head(cut: list) -> float:
+    """How far the clew of a cut [tack, throat, peak, clew] lies below its head's line, the throat
+    to the peak, square to it (client/projection.js: `belowHead` in `lateenCut`)."""
+    _tack, (tx, tz), (px, pz), (cx, cz) = cut
+    hx, hz = px - tx, pz - tz
+    return abs((cz - tz) * hx - (cx - tx) * hz) / math.hypot(hx, hz)
+
+
 @needs_node
 @pytest.mark.parametrize("tack", ["starboard", "larboard"])
 def test_a_whole_lateen_lies_on_its_cut_slung_a_third_of_its_yard_from_the_car_on_its_mast(
@@ -7381,7 +7490,15 @@ def test_a_whole_lateen_lies_to_leeward_on_either_hand_and_against_its_mast_on_t
     as high as the file has it and as far from the slings' upright as the file has it fore and
     aft; on the good hand its slings to leeward of the mast; on the bad hand, its yard on the
     weather side (`lug_side`), its slings a mast's half-diameter to windward and its cloth still to
-    leeward, so that it lies against the mast: the same cut, moved across by the mast's diameter."""
+    leeward, so that it lies against the mast. Package 90 (T-v4b, the owner's note of 2026-12-05):
+    on the good hand the cut swings about its mast's raked line through its slings (the probe's
+    5.2 degrees), as a course cut at the mast does, and its clew stands out further to leeward
+    with its sheet, the cloth hinged on its yard, by its distance below the head's line times the
+    sine of the sheet's angle (`_below_head`: the probe's 10.46 m, 4.42 m at 25 degrees), off its
+    slings' fore-and-aft plane, where the swing leaves it short of that. As at de2e0da the good hand
+    swung about the slings' upright, every corner as high as filed, and was the bad hand moved
+    across by the mast's diameter; its clew stood 2.43 m from the middle line, now 4.60 m, and
+    its peak 0.07 m lower than now. The bad hand is drawn as it was."""
     lee = _lee(tack)
     weather_name = tack
     data = lateen_by_the_wind(tack, side=weather_name if hand == "bad" else None)
@@ -7392,17 +7509,25 @@ def test_a_whole_lateen_lies_to_leeward_on_either_hand_and_against_its_mast_on_t
     assert sling[1] == pytest.approx((lee if hand == "good" else -lee) * across)
     drawn = [got["corners"][i] for i in (3, 0, 1, 2)]  # tack, throat, peak, clew
     sx = good["sling"][0]
-    for p, (x, z) in zip(drawn, cut, strict=True):
-        assert p[2] == pytest.approx(deck + z)
-        assert math.hypot(p[0] - sling[0], p[1] - sling[1]) == pytest.approx(abs(x - sx), abs=1e-6)
+    a = math.radians(25.0)
+    assert _below_head(cut) == pytest.approx(10.46, abs=0.005)
+    if hand == "good":
+        rake = got["axis"][0] / got["axis"][2]
+        for i, (p, q) in enumerate(zip(drawn, cut, strict=True)):
+            want = _about_the_mast(q, sx, deck, sling, rake, -lee * a)
+            if i == 3:  # the clew, out to leeward with its sheet
+                want = _held_out(want, sling, lee, _below_head(cut), a)
+            assert p == pytest.approx(want, abs=1e-6)
+    else:  # about the slings' upright, every corner as high as filed
+        for p, (x, z) in zip(drawn, cut, strict=True):
+            swung = [sling[0] + (x - sx) * math.cos(a), sling[1] - lee * (x - sx) * math.sin(a)]
+            assert p == pytest.approx([*swung, deck + z], abs=1e-6)
+        peak = drawn[2]
+        swung = math.degrees(math.atan2(abs(peak[1] - sling[1]), sling[0] - peak[0]))
+        assert swung == pytest.approx(25.0, abs=1e-6)
     peak, clew = drawn[2], drawn[3]
-    swung = math.degrees(math.atan2(abs(peak[1] - sling[1]), sling[0] - peak[0]))
-    assert swung == pytest.approx(25.0, abs=1e-6)
     assert peak[1] * lee > 0.5 and clew[1] * lee > 0.5  # the cloth to leeward of the tack
     assert drawn[0][1] * lee < 0.0  # the tack to windward, before the mast
-    if hand == "bad":
-        for p, q in zip(got["corners"], good["corners"], strict=True):
-            assert [p[0], p[1] - q[1], p[2]] == pytest.approx([q[0], -2.0 * lee * across, q[2]])
     assert sorted(got["pieces"]) == ["abaft", "forward"]  # cut at its mast for the painter
 
 
@@ -7423,6 +7548,162 @@ def test_a_whole_lateen_held_aback_lies_to_windward_pressed_on_its_mast(tmp_path
     assert sheet[1][1] * lee < 0.0
 
 
+CLOTH_PIECES = """
+    const sk = P.buildSkeleton(d.graph, d.snap);
+    const y = sk.spars['main.lateen_yard'], m = y.parent;
+    const pieces = sk.figures.filter(f => f.kind === 'sail' && f.id === 'main.lateen');
+    return {sling: y.centre, mx: m.xAt(y.centre[2]),
+            rake: m.xAt(y.centre[2] + 1) - m.xAt(y.centre[2]), corners: pieces[0].corners,
+            pieces: pieces.map(f => P.flattenPath(f.path))};
+"""
+
+
+def lateen_with_its_clew(tack: str, ahead: float, sheet_deg: float = 25.0, **kw) -> dict:
+    """`lateen_by_the_wind`, the probe's great lateen's clew put a metre over the deck `ahead` of
+    its slings' upright in its cut (0: under them, as the tartane's great lateen's is, on deck at
+    the foot of her upright main; 1.2 forward of them, as her bouffette's is)."""
+    data = lateen_by_the_wind(tack, sheet_deg, **kw)
+    sail = next(s for s in data["graph"]["sails"] if s["id"] == LATEEN)
+    yard = next(s for s in data["graph"]["spars"] if s["id"] == sail["roles"]["yard"])
+    _tack, (tx, tz), (px, pz), _clew = sail["corners_m"]
+    sx = tx + (yard["height_m"] - tz) / (pz - tz) * (px - tx)  # the slings, on the head
+    sail["corners_m"][3] = [sx + ahead, 1.0]
+    return data
+
+
+def _cross3(a: list, b: list) -> list:
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+@needs_node
+@pytest.mark.parametrize("sheet_rad", [0.5, 1.3])
+@pytest.mark.parametrize("tack", ["starboard", "larboard"])
+def test_a_whole_lateens_clew_under_its_slings_goes_out_with_its_sheet_on_the_good_hand(
+    tmp_path, tack, sheet_rad
+):
+    """Package 90 (T-v4b, the owner's note of 2026-12-05: on the good hand the great lateen
+    "pinch[es] towards the mast at the center", where the mizen "appears correctly on both
+    tacks"): the cause, its cut swung whole about its slings' upright, a clew under them on the
+    swing's axis, so that it never went out with its sheet and the cloth converged on the mast's
+    foot; and on a raked mast, the cloth forward of that upright below the slings swung to
+    windward through the mast. The probe's clew put under its slings' upright: on the good hand
+    the cut swings about the mast's raked line through its slings (5.2 degrees on the probe) and
+    the clew stands out to leeward with its sheet, the cloth hinged on its yard, by its distance
+    below the head's line times the sine of the sheet's angle; the mast's raked line runs beside the
+    plane its tack, throat and peak swing in, to windward of it, and the clew lies to leeward of it.
+    As at de2e0da the clew stood on the slings' upright a mast's half-diameter to leeward, in that
+    plane, and the mast's line crossed the plane: 0.28 m to its lee at the deck at 0.5 rad, 0.83 m
+    at 1.3, and to windward of it at the slings."""
+    lee = _lee(tack)
+    data = lateen_with_its_clew(tack, 0.0, math.degrees(sheet_rad))
+    got = run_js(tmp_path, data, CLOTH_PIECES)
+    sail = next(s for s in data["graph"]["sails"] if s["id"] == LATEEN)
+    cut, deck = sail["corners_m"], data["graph"]["hull"]["deck_height_m"]
+    sling = got["sling"]
+    sx = cut[3][0]  # under the slings
+    drawn = [got["corners"][i] for i in (3, 0, 1, 2)]  # tack, throat, peak, clew
+    for i, (p, q) in enumerate(zip(drawn, cut, strict=True)):
+        want = _about_the_mast(q, sx, deck, sling, got["rake"], -lee * sheet_rad)
+        if i == 3:
+            want = _held_out(want, sling, lee, _below_head(cut), sheet_rad)
+        assert p == pytest.approx(want, abs=1e-6)
+    held = _below_head(cut) * math.sin(sheet_rad)
+    assert lee * (drawn[3][1] - sling[1]) == pytest.approx(held)  # out with its sheet
+    # the plane of the swung tack, throat and peak, its normal to leeward
+    t, h, k = drawn[:3]
+    up_head = [b - a for a, b in zip(t, h, strict=True)]
+    n = _cross3(up_head, [b - a for a, b in zip(t, k, strict=True)])
+    if lee * n[1] < 0.0:
+        n = [-ni for ni in n]
+    size = math.hypot(*n)
+    mast_foot = [got["mx"] + got["rake"] * (deck - sling[2]), 0.0, deck]
+    mast_top = [got["mx"], 0.0, sling[2]]
+    side = [
+        sum(ni * (pi - ti) for ni, pi, ti in zip(n, p, t, strict=True)) / size
+        for p in (mast_foot, mast_top, drawn[3])
+    ]
+    assert side[0] == pytest.approx(side[1], abs=1e-9) and side[0] < 0.0  # beside it, to windward
+    assert side[2] > 0.0  # the clew to leeward of it
+
+
+@needs_node
+@pytest.mark.parametrize("held", ["bad hand", "aback"])
+@pytest.mark.parametrize("tack", ["starboard", "larboard"])
+def test_a_whole_lateens_clew_forward_of_its_mast_is_pressed_on_it_on_the_bad_hand(
+    tmp_path, tack, held
+):
+    """Package 90 (T-v4b, the owner's note of 2026-12-05: the bouffette "still filled on the
+    incorrect tack, rather than pressing against the mast"): a clew forward of its mast, swung
+    whole with the cut, stood off the mast to leeward on the bad hand. The probe's clew put 1.2 m
+    forward of its slings' upright (the bouffette's 1.20), forward of the raked mast at its height:
+    on the bad hand it is held on the mast at its height, on the face its yard is on; every other
+    corner where the swing puts it. Held aback it is not pressed: every corner where the swing puts
+    it, as at de2e0da. As at de2e0da the bad hand's clew stood where the swing put it, 0.27 m
+    forward of the mast's line at its height and 0.68 m to windward of the middle line, at 25
+    degrees."""
+    lee = _lee(tack)
+    data = lateen_with_its_clew(tack, 1.2, side=tack, backed=held == "aback")
+    got = run_js(tmp_path, data, CLOTH_PIECES)
+    sail = next(s for s in data["graph"]["sails"] if s["id"] == LATEEN)
+    cut, deck = sail["corners_m"], data["graph"]["hull"]["deck_height_m"]
+    across = LUG_LEE_OF_BEAM * data["graph"]["hull"]["beam_m"]
+    sling = got["sling"]
+    assert sling[1] == pytest.approx(-lee * across)  # its yard to windward
+    sx = cut[3][0] - 1.2
+    cloth = lee if held == "bad hand" else -lee  # the side its cloth lies on
+    a = math.radians(25.0)
+    drawn = [got["corners"][i] for i in (3, 0, 1, 2)]  # tack, throat, peak, clew
+    for i, (p, (x, z)) in enumerate(zip(drawn, cut, strict=True)):
+        swung = [sling[0] + (x - sx) * math.cos(a), sling[1] - cloth * (x - sx) * math.sin(a)]
+        if i == 3 and held == "bad hand":
+            mast = got["mx"] + got["rake"] * (deck + z - sling[2])
+            assert x > mast  # forward of the mast at its height
+            swung = [mast, sling[1]]
+        assert p == pytest.approx([*swung, deck + z], abs=1e-6)
+
+
+@needs_node
+@pytest.mark.parametrize("state", [SailState.IN_THE_GEAR, SailState.LOOSED])
+@pytest.mark.parametrize("hand", ["good hand", "bad hand"])
+def test_a_whole_lateens_clew_is_held_by_its_sheet_only_while_its_cloth_stands_on_it(
+    tmp_path, hand, state
+):
+    """Package 90 (T-v4b, its reader's finding): its sheet holds a whole lateen's clew out to
+    leeward on the good hand, and its mast holds one forward of it on the bad, while its cloth
+    stands on its sheet; brailed up in its gear or loosed, the cloth hangs from its yard as cut, on
+    its swing, its clew where the swing puts it, and in its gear its festoons as deep as cut. The
+    probe's clew under its slings at 85 degrees on the good hand, and 1.2 m forward of them at 25
+    on the bad (the two cases above, set). At a76311a the sheet held the clew in every state: in its
+    gear on the good hand the probe's after festoon's clew 0.16, 0.39 and 0.51 m lower at 25, 45
+    and 85 degrees, the tartane's great lateen's 0.56 m at 0.56 rad and 1.26 at 1.3."""
+    tack = "starboard"
+    lee = _lee(tack)
+    good = hand == "good hand"
+    sheet_deg = 85.0 if good else 25.0
+    data = lateen_with_its_clew(
+        tack, 0.0 if good else 1.2, sheet_deg, state=state, side=None if good else tack
+    )
+    got = run_js(tmp_path, data, CLOTH_PIECES)
+    sail = next(s for s in data["graph"]["sails"] if s["id"] == LATEEN)
+    cut, deck = sail["corners_m"], data["graph"]["hull"]["deck_height_m"]
+    sling, a = got["sling"], math.radians(sheet_deg)
+    sx = cut[3][0] - (0.0 if good else 1.2)
+    clew = got["corners"][2]
+    if good:
+        want = _about_the_mast(cut[3], sx, deck, sling, got["rake"], -lee * a)
+        assert lee * (clew[1] - sling[1]) < _below_head(cut) * math.sin(a) - 1.0  # not held out
+    else:
+        x, z = cut[3]
+        want = [
+            sling[0] + (x - sx) * math.cos(a),
+            sling[1] - lee * (x - sx) * math.sin(a),
+            deck + z,
+        ]
+        mast = got["mx"] + got["rake"] * (deck + z - sling[2])
+        assert x > mast and abs(clew[0] - mast) > 0.1  # forward of its mast, not held on it
+    assert clew == pytest.approx(want, abs=1e-6)
+
+
 @needs_node
 @pytest.mark.parametrize("tack", ["starboard", "larboard"])
 def test_a_whole_lateen_is_brailed_and_furled_aloft_under_its_yard(tmp_path, tack):
@@ -7430,23 +7711,21 @@ def test_a_whole_lateen_is_brailed_and_furled_aloft_under_its_yard(tmp_path, tac
     is: in its gear the sail is brailed up under its yard aloft, its festoons straight down by the
     gear's share of its depth square to the yard, its sheet from the clew in the after festoon;
     furled, a bundle along its head aloft, no sheet drawn; the yard where it stands set. Before V1
-    it lay on deck with its yard in either, as a lowered lug."""
-    set_ = run_js(tmp_path, lateen_by_the_wind(tack), LATEEN_FIGURES)
+    it lay on deck with its yard in either, as a lowered lug. Its depth is its clew's below its head
+    as cut, which its swing keeps (T-v4b: the set clew stands out on its sheet, the brailed one
+    does not; at f5f37eb this case took the set clew's, then the same)."""
+    data = lateen_by_the_wind(tack)
+    set_ = run_js(tmp_path, data, LATEEN_FIGURES)
     gear = run_js(tmp_path, lateen_by_the_wind(tack, state=SailState.IN_THE_GEAR), LATEEN_FIGURES)
     furled = run_js(tmp_path, lateen_by_the_wind(tack, state=SailState.FURLED), LATEEN_FIGURES)
     for got in (gear, furled):
         assert got["car"] == pytest.approx(set_["car"])
         assert got["penne"] == pytest.approx(set_["penne"])
         assert got["hoist"] == 1 and not got["onDeck"]
-    throat, peak, clew = set_["corners"][0], set_["corners"][1], set_["corners"][2]
-    head = [b - a for a, b in zip(throat, peak, strict=True)]
-    cl = [b - a for a, b in zip(throat, clew, strict=True)]
-    cross = [
-        head[1] * cl[2] - head[2] * cl[1],
-        head[2] * cl[0] - head[0] * cl[2],
-        head[0] * cl[1] - head[1] * cl[0],
-    ]
-    deep = math.hypot(*cross) / math.hypot(*head)
+    throat, peak = set_["corners"][0], set_["corners"][1]
+    cut = next(s for s in data["graph"]["sails"] if s["id"] == LATEEN)["corners_m"]
+    (hx, hz), (cx, cz) = ([q[k] - cut[1][k] for k in (0, 1)] for q in (cut[2], cut[3]))
+    deep = abs(hx * cz - hz * cx) / math.hypot(hx, hz)
     hang = GEAR_DEPTH * deep
     for p in gear["path"]:
         assert _off_the_segment(p, throat, peak) <= hang * 1.6 + 1e-6
@@ -7496,6 +7775,44 @@ def test_the_frame_holds_the_whole_lateen_across_states(tmp_path, facing_deg):
             lateen_by_the_wind(tack, state=SailState.IN_THE_GEAR, side=tack)
         )
     _the_frame_holds_the_great_lateen(_great_lateen_in_the_frame(tmp_path, states, facing_deg))
+
+
+@needs_node
+def test_the_frame_reaches_about_the_whole_lateen_no_farther_than_it_goes(tmp_path):
+    """Package 90 (T-v4b, its reader's finding): the frame takes the whole lateen's reach about its
+    slings as far as it goes, its clew held out by its sheet swung any way, and no farther, so that
+    the view is not drawn smaller than it need be: within a mast's half-diameter and the last five
+    degrees of the swing of the farthest the probe's sail and yard are drawn from their slings, at
+    8 to 85 degrees on either tack and hand (10.42 m; its reach 10.66). At a76311a the clew's hold
+    was added to its swing's reach, not taken with it: 17.53 m; at f5f37eb, 9.41 against 9.24."""
+    body = """
+        const out = [];
+        Object.keys(d).forEach(k => {
+          const sk = P.buildSkeleton(d[k].graph, d[k].snap);
+          const y = sk.spars['main.lateen_yard'], at = y.pivot || y.centre;
+          let far = 0;
+          const ours = f => f.id === 'main.lateen' || f.id === 'main.lateen_yard';
+          sk.figures.filter(ours).forEach(f => {
+            (f.path ? P.flattenPath(f.path) : f.pts).forEach(p => {
+              far = Math.max(far, Math.hypot(p[0] - at[0], p[1] - at[1]));
+            });
+          });
+          out.push([y.reach, far]);
+        });
+        return out;
+    """
+    states = {
+        f"{tack}-{sheet}-{side}": lateen_by_the_wind(tack, sheet, side=side)
+        for tack in ("starboard", "larboard")
+        for sheet in (8.0, 25.0, 45.0, 65.0, 85.0)
+        for side in (None, tack)
+    }
+    got = run_js(tmp_path, states, body)
+    reach = {r for r, _far in got}
+    assert len(reach) == 1  # the frame's, whatever the state
+    far = max(f for _r, f in got)
+    beam = states["starboard-8.0-None"]["graph"]["hull"]["beam_m"]
+    assert far < reach.pop() < far + LUG_LEE_OF_BEAM * beam + 0.1
 
 
 def _great_lateen_in_the_frame(tmp_path, states: dict, facing_deg: float) -> dict:
@@ -7872,11 +8189,12 @@ DEEP_MIZEN_TOPSAIL_CENTRE_M = 9.5
 def test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_below(tmp_path, case):
     """V2 keyed as A6 (`Ship.on_pole`, read from the parts as filed with no key): on every committed
     file and on the two rigs of this section, the yards the drawing takes on a pole are exactly
-    those the engine takes in and furls from the yard below. The smack's topsail yard is the one
-    committed; the polacre's mizen topsail's, over a lateen with no braced yard below, by A5's
-    reading of the lateen's yard as its level below. Cut deep, its foot under that yard by the
-    deck's datum, the engine's since its served step (`_square_foot_m`), it is on none, and the
-    drawing follows: old, its foot reckoned with the centre over the water, on a pole."""
+    those the engine takes in and furls from the yard below. The smack's and the two tartanes'
+    topsail yards are the committed ones; the polacre's mizen topsail's, over a lateen with no
+    braced yard below, by A5's reading of the lateen's yard as its level below. Cut deep, its foot
+    under that yard by the deck's datum, the engine's since its served step (`_square_foot_m`), it
+    is on none, and the drawing follows: old, its foot reckoned with the centre over the water, on
+    a pole."""
     if case == "file":
         ships = [(path, make_ship(path)) for path in EVERY_SHIP]
     elif case == "smack-flying":
@@ -7891,7 +8209,13 @@ def test_the_yards_drawn_on_a_pole_are_those_the_engine_hands_from_the_yard_belo
         got = run_js(tmp_path, ship_state(ship), POLE_FIGURES)
         assert sorted(got["poles"]) == sorted(ship_poles(ship)), name
     if case == "file":
-        assert [name for name, ship in ships if ship_poles(ship)] == [SMACK]
+        # old: the smack's alone; with the tartane's two files, their topsails' yards on their
+        # mains' heads (package 90, the tartane)
+        assert [name for name, ship in ships if ship_poles(ship)] == [
+            COASTGUARD_TARTANE,
+            SMACK,
+            TARTANE,
+        ]
     if case.startswith("polacre"):
         (ship,) = [s for _, s in ships]
         foot = ship.square_foot_m(MIZEN_TOPSAIL)
@@ -8047,22 +8371,155 @@ def test_a_square_sail_over_a_yard_on_deck_with_its_flying_sail_hangs_from_its_o
 
 
 @needs_node
-def test_with_its_flying_sail_set_the_yard_below_takes_the_clews_as_before(tmp_path):
-    """V2: the square sail set flying set, its yard aloft, the topsail's clews at its arms and its
-    sheets to them, as every topsail's to the yard below (the tartane's with her tréou set: her
-    builder's table, unchanged)."""
-    ship = ship_from_dict(smack_flying_doc(), "smack-flying.yaml")
+@pytest.mark.parametrize("area", [None, 20.0])
+def test_with_its_flying_sail_set_the_yard_below_takes_the_clews_within_its_arms(tmp_path, area):
+    """V2, and T-v5 (the owner's note of 2026-12-05 on the tartane's topsail over her tréou: "The
+    head stays as cut, as it is with the topsail alone; not narrowed. The clews come to the tréou
+    yard less widely than its arms: nearer her own foot's breadth"): the square sail set flying
+    set, its yard aloft, the topsail over it, cut for her plain sail, has its head as cut with no
+    yard below, SPREAD_OF_YARD of its own yard, never narrower; its clews come down onto the yard
+    below, within its arms, spread from its own breadth toward CLEW_SPREAD of that yard by the
+    share of the gap its own depth, its area over its head, falls short of; its sheets to the
+    yard's arms, as every topsail's to the yard below. The fixture's topsail, 26 m2, is cut 3.75 m
+    deep, deeper than the 3.5 m gap: its clews at its own breadth, 6.93 m apart; at 20 m2, cut
+    2.89 m deep, they come 0.18 of the way out, 7.23 m apart. As at de2e0da its head was solved
+    from the area against clews at nine-tenths of the yard below's arms, 8.64 m apart: 6.22 m."""
+    doc = smack_flying_doc()
+    if area is not None:
+        next(s for s in doc["sails"] if s["id"] == POLE_TOPSAIL)["area_m2"] = area
+    ship = ship_from_dict(doc, "smack-flying.yaml")
     data = _pole_state(ship, {POLE_TOPSAIL: SailState.SET, "square_sail": SailState.SET})
     got = run_js(tmp_path, data, POLE_FIGURES)
     below = got["spars"][YARD_BELOW]
     assert not below["onDeck"]
-    _hl, _hr, clew_r, clew_l = got["sails"][POLE_TOPSAIL]["corners"]
-    mid = below["centre"]
-    for clew, arm in ((clew_l, below["a"]), (clew_r, below["b"])):
-        assert clew == pytest.approx([m + 0.9 * (a - m) for m, a in zip(mid, arm, strict=True)])
+    head_l, head_r, clew_r, clew_l = got["sails"][POLE_TOPSAIL]["corners"]
+    own = SPREAD_OF_YARD * 2.0 * got["spars"][POLE_TOPSAIL_YARD]["half"]
+    assert math.dist(head_l, head_r) == pytest.approx(own)
+    sail = next(s for s in data["graph"]["sails"] if s["id"] == POLE_TOPSAIL)
+    filed = {s["id"]: s for s in data["graph"]["spars"]}
+    gap = filed[POLE_TOPSAIL_YARD]["height_m"] - filed[YARD_BELOW]["height_m"]
+    widest = CLEW_SPREAD * 2.0 * below["half"]
+    shortfall = min(max(1.0 - sail["area_m2"] / own / gap, 0.0), 1.0)
+    foot = own + (widest - own) * shortfall
+    assert foot == pytest.approx(6.93 if area is None else 7.23, abs=0.005)
+    assert own <= foot <= widest < 2.0 * below["half"]  # on the yard, within its arms
+    mid, arm = below["centre"], below["arm"]
+    for clew, sign in ((clew_l, -1.0), (clew_r, 1.0)):
+        on_yard = [m + sign * a * foot / 2.0 for m, a in zip(mid, arm, strict=True)]
+        assert clew == pytest.approx(on_yard)
     for ln in got["lines"][POLE_TOPSAIL]:
         if ln["cls"] == "sheet":
             assert ln["pts"][1] in (pytest.approx(below["a"]), pytest.approx(below["b"]))
+
+
+SQUARES_AND_YARDS = """
+    return d.states.map(s => {
+      const sk = P.buildSkeleton(s.graph, s.snap);
+      const sails = {};
+      sk.figures.filter(f => f.kind === 'sail' && f.cls === 'square')
+        .forEach(f => { sails[f.id] = f.corners; });
+      const yards = {};
+      Object.keys(sk.spars).forEach(id => {
+        const r = sk.spars[id];
+        if (r.arm && r.centre) yards[id] = {centre: r.centre, arm: r.arm, half: r.half,
+                                            onDeck: !!r.onDeck};
+      });
+      return {sails: sails, yards: yards};
+    });
+"""
+
+
+def _yards_below(graph: dict) -> dict[str, str]:
+    """Each square yard's yard below, the yard next below it on its mast by the file's heights
+    (client/projection.js: `yardBelowId`)."""
+    filed = {s["id"]: s for s in graph["spars"]}
+
+    def top(spec: dict) -> str:
+        while spec.get("parent") in filed:
+            spec = filed[spec["parent"]]
+        return spec["id"]
+
+    yards = [s for s in graph["spars"] if s["class"] == "yard"]
+    below = {}
+    for y in yards:
+        lower = [
+            o
+            for o in yards
+            if o is not y
+            and top(o) == top(y)
+            and (o.get("height_m") or 0) < (y.get("height_m") or 0)
+        ]
+        if lower:
+            below[y["id"]] = max(lower, key=lambda o: o.get("height_m") or 0)["id"]
+    return below
+
+
+# The committed files with a square sail over a yard crossed only for flying sails: the tartane's
+# two, her topsail over her tréou's yard (package 90, her builder; T-v5's case, drawn by
+# `test_with_its_flying_sail_set_the_yard_below_takes_the_clews_within_its_arms`)
+OVER_A_FLYING_YARD = {TARTANE: {"main.topsail"}, COASTGUARD_TARTANE: {"main.topsail"}}
+
+
+@needs_node
+@pytest.mark.parametrize("path", EVERY_SHIP)
+def test_no_square_sail_between_two_standing_yards_moved_with_the_topsail_over_the_treou(
+    tmp_path, path
+):
+    """T-v5 (the owner's note of 2026-12-05: "Check every committed ship for any other square
+    sail whose head clamps or narrows this way between two standing yards"): every committed file
+    with every sail she can bend bent and set, her yards braced to their limits and square on
+    either tack, the wind on the beam: every square sail over a standing yard below has its clews
+    at CLEW_SPREAD of that yard's arms, as before; none stands over a yard crossed only for flying
+    sails but the tartanes' topsails over their tréou, on their builder's files, the case
+    (`OVER_A_FLYING_YARD`; drawn by
+    `test_with_its_flying_sail_set_the_yard_below_takes_the_clews_within_its_arms`). Her rows
+    added when her files joined the tree; before, no committed file had one, and the assertion
+    read that none did."""
+    states = []
+    for tack in ("starboard", "larboard"):
+        sign = 1.0 if tack == "starboard" else -1.0
+        for braced in (True, False):
+            ship = make_ship(path)
+            for sail in ship.sails.values():
+                sail.state = SailState.SET
+            for spar in ship.spars.values():
+                if spar.is_yard:
+                    spar.brace_angle = sign * spar.brace_limit if braced else 0.0
+            states.append(ship_state(ship, awa=math.radians(90.0) * sign, tack=tack))
+    graph = states[0]["graph"]
+    filed = {s["id"]: s for s in graph["spars"]}
+    below = _yards_below(graph)
+    flying_yards = {
+        y
+        for y in filed
+        if (on := [s for s in graph["sails"] if (s.get("roles") or {}).get("yard") == y])
+        and all(s.get("flying") for s in on)
+    }
+    checked, over_flying = 0, set()
+    for k, got in enumerate(run_js(tmp_path, {"states": states}, SQUARES_AND_YARDS)):
+        for sail in graph["sails"]:
+            y = (sail.get("roles") or {}).get("yard")
+            if sail["class"] != "square" or y not in below or sail["id"] not in got["sails"]:
+                continue
+            b = below[y]
+            gap = (filed[y].get("height_m") or 0) - (filed[b].get("height_m") or 0)
+            if b not in got["yards"] or got["yards"][b]["onDeck"] or gap <= 0.5:
+                continue
+            if b in flying_yards:
+                over_flying.add(sail["id"])
+                continue
+            yard = got["yards"][b]
+            _hl, _hr, clew_r, clew_l = got["sails"][sail["id"]]
+            for clew, sign in ((clew_l, -1.0), (clew_r, 1.0)):
+                at = [
+                    m + sign * a * CLEW_SPREAD * yard["half"]
+                    for m, a in zip(yard["centre"], yard["arm"], strict=True)
+                ]
+                assert clew == pytest.approx(at, abs=1e-6), (k, sail["id"])
+            checked += 1
+    assert over_flying == OVER_A_FLYING_YARD.get(path, set()), path
+    squares = [s for s in graph["sails"] if s["class"] == "square" and s["id"] not in over_flying]
+    assert checked or not any((s.get("roles") or {}).get("yard") in below for s in squares)
 
 
 @needs_node
@@ -8757,10 +9214,15 @@ def test_a_boat_towed_astern_is_drawn_on_her_painter_at_her_length_on_the_water(
     and in tow by the snapshot, is drawn on the middle line astern on her painter: TOWED_ASTERN_M
     from the taffrail to her stem head, her length abaft it, on the water up to her gunwale, on the
     yawl's lines scaled to her length (her sides in five strips a side, each seen from its own
-    side, her gunwale on either side and her transom). Old: no boat drawn."""
+    side, her gunwale on either side and her transom). Old: no boat drawn.
+
+    Moved, old beside new (the boat's build, the engine's `20afc0a5`: her place served beside
+    `in_tow`, Design-Package90-Boat.md §2.5, item 1): old, the snapshot served her
+    `{"id", "in_tow": true}`; new, with `place` "in_tow". The drawing reads `in_tow` alone."""
     boats = towing.graph["boats"]
     assert boats == [{"id": "boat", "name": "the boat", "towed": True, "length_m": 4.572}]
-    assert towing.in_tow["boats"] == [{"id": "boat", "in_tow": True}]
+    in_tow = [{"id": "boat", "in_tow": True, "place": "in_tow"}]
+    assert towing.in_tow["boats"] == in_tow  # old: no "place"
     got = run_js(tmp_path, {"graph": towing.graph, "snap": towing.in_tow}, BOAT_FIGURES)
     length = boats[0]["length_m"]
     aft = _taffrail(towing.graph)
@@ -8807,8 +9269,13 @@ def test_a_boat_in_tow_floats_upright_as_she_heels_and_is_painted_where_she_lies
 def test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place(tmp_path, towing):
     """Served not in tow (sent away on an errand: `keep_in_tow`'s rule), she and her painter are not
     drawn; the frame holds her place astern all the same, so that the view does not rescale as she
-    is sent and comes back. With no snapshot, a static drawing, she is drawn as her file has her."""
-    assert towing.away["boats"] == [{"id": "boat", "in_tow": False}]
+    is sent and comes back. With no snapshot, a static drawing, she is drawn as her file has her.
+
+    Moved, old beside new (the boat's build, the engine's `20afc0a5`: her place served beside
+    `in_tow`): old, the snapshot served her `{"id", "in_tow": false}`; new, with `place`
+    "away". The drawing reads `in_tow` alone."""
+    away = [{"id": "boat", "in_tow": False, "place": "away"}]
+    assert towing.away["boats"] == away  # old: no "place"
     away = run_js(tmp_path, {"graph": towing.graph, "snap": towing.away}, BOAT_FIGURES)
     in_tow = run_js(tmp_path, {"graph": towing.graph, "snap": towing.in_tow}, BOAT_FIGURES)
     static = run_js(tmp_path, {"graph": towing.graph, "snap": None}, BOAT_FIGURES)
@@ -8822,9 +9289,50 @@ def test_a_boat_away_from_her_painter_is_not_drawn_and_the_frame_holds_her_place
 
 @pytest.mark.parametrize("path", EVERY_SHIP)
 def test_no_committed_file_tows_a_boat_so_none_is_drawn(path):
-    """The guard: no committed file tows a boat, so her graph serves none (`_towed_entry`) and the
-    drawing draws none; today's nineteen files, old beside new, the same point for point."""
-    assert "boats" not in graph_of(path)
+    """The guard: no committed file tows a boat, so the drawing draws none. Her graph serves her
+    one boat, the one that stands for all (`_towed_entry`; Design-Package90-Boat.md §2.5, item
+    1): her id, her name and her length, `towed` false; the drawing draws a boat served `towed`
+    alone (`towedBoatFigures`); a ship with no boat is served none. Old: no committed file's
+    graph served `boats`, when the graph named towed boats alone; moved by the boat's build
+    (the engine's `20afc0a5`, the lead naming this test alone to it). Today's files, old beside
+    new, the same point for point."""
+    from freesail import units
+    from freesail.world.boats import errands_boat
+
+    boat = errands_boat(make_ship(path))
+    graph = graph_of(path)
+    if boat is None:
+        assert "boats" not in graph  # served none: the key absent, as before
+        return
+    length_m = units.feet_to_m(float(boat.length_ft))
+    want = [{"id": boat.id, "name": boat.name, "towed": False, "length_m": length_m}]
+    assert graph["boats"] == want
+    assert not [b for b in graph["boats"] if b["towed"] and b["length_m"] > 0]
+
+
+@needs_node
+@pytest.mark.parametrize("path", [COASTGUARD_TARTANE, TARTANE])
+def test_her_boat_veered_astern_is_drawn_astern_on_her_painter(tmp_path, path):
+    """On the tartane's two files, her boat veered astern by order (`veer the boat astern`; she
+    starts with it aboard, the owner's B-1), in a world at rest: drawn as the probe's is, her stem
+    head TOWED_ASTERN_M abaft her taffrail, her 4.572 m abaft that, on the water, in her thirteen
+    figures; the trader's watch of six veers her in 549 s. Moved, old beside new: old, her files
+    as committed towed her from the start
+    (`test_her_committed_files_boat_is_drawn_astern_on_her_painter`, before B-1)."""
+    scenario = Scenario(wind_from_deg=0.0, wind_speed_kn=12.0, ship_heading_deg=90.0)
+    world = make_world(7, path, scenario)
+    said = world.submit("veer the boat astern")
+    assert said.kind != "order.rejected", said.text
+    world.run(600)
+    graph, snap = queries.ship_graph(world.ship), queries.snapshot(world)
+    assert snap["boats"] == [{"id": "boat", "in_tow": True, "place": "in_tow"}]
+    got = run_js(tmp_path, {"graph": graph, "snap": snap}, BOAT_FIGURES)
+    stem = _taffrail(graph)[0] - TOWED_ASTERN_M
+    assert len(got["boat"]) == 13 and len(got["painter"]) == 1
+    pts = [p for f in got["boat"] for p in f["pts"]]
+    assert min(p[0] for p in pts) == pytest.approx(stem - 4.572, abs=1e-9)
+    assert max(p[0] for p in pts) == pytest.approx(stem, abs=1e-9)
+    assert min(p[2] for p in pts) == 0.0
 
 
 # ---------------------------------------------------------------------------

@@ -7563,6 +7563,116 @@ regions:
       shoal: 3
       tower: 2
       town: 7
+    heights:
+      source: copernicus_dem_glo30
+      pieces:
+        cartagena:
+          box:
+            south: 37.54
+            north: 37.62
+            west: -1.06
+            east: -0.92
+          layers:
+          - 1s
+          - '2'
+          figures:
+            1s:
+              points: 145945
+              held: 65665
+              land_unseen: 16811
+              held_for_the_fill_over_the_model: 12955
+              at_floor: 1928
+              highest_m: 483.3
+              raise_m:
+              - 0.33
+              - 0.34
+              highest_tide_m:
+              - 0.55
+              - 0.55
+            '2':
+              cells: 16128
+              held: 7239
+              land_unseen: 1865
+              held_for_the_fill_over_the_model: 1389
+              at_floor: 122
+              highest_m: 478.8
+            pins:
+              pilot:
+                cells: 16393
+                land: 9372
+                highest_m: 474
+                disagree: 496
+                chart_sea_model_land: 205
+                chart_land_model_sea: 291
+              chart:
+                cells: 16128
+                land: 9220
+                highest_m: 478.4
+                disagree: 483
+                chart_sea_model_land: 247
+                chart_land_model_sea: 236
+            works:
+            - id: escombreras-tanks
+              samples: 754
+              lowered: 671
+              highest_before_m: 73.1
+              highest_after_m: 50.1
+              lowered_most_m: 32.6
+              lowered_mean_m: 6.5
+            - id: cartagena-town-roofs
+              samples: 5471
+              lowered: 4182
+              highest_before_m: 45.3
+              highest_after_m: 23.0
+              lowered_most_m: 26.4
+              lowered_mean_m: 3.1
+            seen:
+              eyes: 79
+              eye_m: 20.0
+              reach_nm: 20.0
+              land_above_1000_m: false
+              box_land_cells: 9201
+              box_seen_cells: 3758
+              box_held_cells: 5947
+      tiles:
+        1s:
+        - name: 134752_-3392
+          south_sec: 134752
+          west_sec: -3392
+          held: 4707
+          bytes: 9570
+          sha256: b863e8f2ed3579c43772dbbece6b372a8a67f9bb3665237cf54f3e7076899cb7
+        - name: 134752_-3904
+          south_sec: 134752
+          west_sec: -3904
+          held: 2798
+          bytes: 6520
+          sha256: a97531f2683983a56cc366b89c7a1443625ddc070e6984fd9bd0b3bdc81cc158
+        - name: 135264_-3392
+          south_sec: 135264
+          west_sec: -3392
+          held: 9119
+          bytes: 17251
+          sha256: 36c61b7701402a876584596bdc0705f5b661b54f7c4e92d57f2275ff3cf0c514
+        - name: 135264_-3904
+          south_sec: 135264
+          west_sec: -3904
+          held: 49041
+          bytes: 68351
+          sha256: 5a15d0dc619049583c6de00ca47bcac33feb9d86e5ff8ea32050e6d308bab473
+        '2':
+        - name: 133728_-4416
+          south_sec: 133728
+          west_sec: -4416
+          held: 838
+          bytes: 3603
+          sha256: 4c73c68744f334a0d623ecc792aa3cedfb49df42cff6ed4c0c736a9b4bfbc902
+        - name: 135264_-4416
+          south_sec: 135264
+          west_sec: -4416
+          held: 6401
+          bytes: 13653
+          sha256: e0d544cb291232b10ec32c73adc838edf2897a847b0e44b1a9c4f3bd4e228188
   balearics:
     title: The Balearics, and Barbary from Mostaganem to Algiers
     bounds:
@@ -16069,11 +16179,40 @@ sources:
     - 'the French shoreline where needed (not fetched in this build: see the manifest)'
     fetched: []
     status: not fetched in this build
+  copernicus_dem_glo30:
+    name: Copernicus DEM GLO-30 Public (the Copernicus WorldDEM-30), 2021 release
+    licence: Copernicus-DEM-GLO-30-F
+    licence_name: Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free & Open
+    licence_text: docs/references/licences/copernicus-dem-glo-30.md
+    attribution: Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space
+      GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The
+      organisations in charge of the Copernicus programme by law or by delegation do not incur any liability
+      for any use of the Copernicus WorldDEM-30.
+    datum: the EGM2008 geoid (raised to the chart's datum by the build)
+    home: https://registry.opendata.aws/copernicus-dem/
+    used_for:
+    - the land's heights layer (tools/build_heights.py), for the view
+    fetched:
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N37_00_W001_00_DEM/Copernicus_DSM_COG_10_N37_00_W001_00_DEM.tif
+      retrieved: '2026-12-11'
+      sha256: cbb955454fd7b1c6d9f7fb775734848a8bcab78f94baeb10410d39ee7561444d
+      bytes: 5020532
+      file: Copernicus_DSM_COG_10_N37_00_W001_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N37_00_W002_00_DEM/Copernicus_DSM_COG_10_N37_00_W002_00_DEM.tif
+      retrieved: '2026-12-11'
+      sha256: 8522d92de8e4187b837336c8c8e3bc67282023a73af921d9b2f71a39c93de8af
+      bytes: 27713326
+      file: Copernicus_DSM_COG_10_N37_00_W002_00_DEM.tif
+    status: fetched
 attribution: 'Chart data built from open sources, not for navigation. GEBCO Compilation Group (2025) GEBCO
   2025 Grid (doi:10.5285/37c52e96-24ea-67ce-e063-7086abc05f29) EMODnet Bathymetry Consortium (2024): EMODnet
   Digital Bathymetry (DTM 2024), https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1. Do not
-  use for navigation. The period features and patches are transcribed from the charts and pilots named
-  in data/charts/features and data/charts/overrides, whose scans are not distributed here.'
+  use for navigation. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
+  and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+  The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability
+  for any use of the Copernicus WorldDEM-30. The period features and patches are transcribed from the
+  charts and pilots named in data/charts/features and data/charts/overrides, whose scans are not distributed
+  here.'
 notes:
   checked_on: 2026-09-30
   checked_from: the build machine's network, through its proxy (a browser was not to be had)

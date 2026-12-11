@@ -577,11 +577,18 @@ def test_a_boat_at_her_grapnel_squares_and_lays_abox_no_yard():
     got = _lines(world, [("come to an anchor", 1200), ("get under way", 1100)])
     said = [line for _, line in got]
     assert "Brought up. Stations for furling sail." in said
-    assert (
-        "Let go the downhauls, hoist away the jib, its sheet to windward! Helm a-lee for the "
-        "stern-board."
-    ) in said
-    assert "She has paid off; right the helm, draw the jib, haul aft the main sheet." in said
+    # package 133 (carried fault 34; the lead's ruling of 2026-12-04): a boat under her one lug is
+    # got under way under it, and the lines say what is done. Old, of a jib and a mainsail she
+    # has not: "Let go the downhauls, hoist away the jib, its sheet to windward! Helm a-lee for
+    # the stern-board.", "She has paid off; right the helm, draw the jib, haul aft the main
+    # sheet." and "Under way on the starboard tack, under the jib; ...", and no sail set at
+    # the end. (Her coming to anchor still hauls down a jib in words: not this fault's.)
+    assert "Hoist away the lug, its sheet eased off! Helm a-lee for the stern-board." in said
+    assert "She has paid off; right the helm, haul aft the lug sheet." in said
+    weighing = said[said.index("Order: get under way.") :]
+    assert not [line for line in weighing if "jib" in line or "main sheet" in line]
+    assert any(line.startswith("Under way on the starboard tack, under the lug") for line in said)
+    assert world.ship.sails["lug"].is_set
     assert any(line.startswith("Under way on the starboard tack") for line in said)
     assert not [line for line in said if BRACES.search(line)]
 
@@ -926,7 +933,6 @@ def test_the_brig_with_her_fore_gone_wears_bracing_in_nothing_until_her_main_yar
     assert not [line for line in said if "head yards" in line or "brace in" in line]
 
 
-@pytest.mark.slow
 def test_the_frigate_with_her_fore_gone_gets_under_way_naming_her_main_yards_after_yards():
     """A2's second pass, its sixth commit, by the player's door: the frigate brought up in the
     outer road on the region's own chart (`ROAD_CHART`; 10 knots from the south-west), her fore

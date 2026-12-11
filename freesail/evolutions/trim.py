@@ -426,7 +426,8 @@ def keeps_its_side(sail: Sail) -> bool:
     """A whole lateen (class `lateen`, `dipping`, not cut at the mast; package 90, A1d;
     docs/design/Design-Package90-Engine.md §2.4.3): its one sheet, held to no side, holds its
     cloth on its yard's side (`Sail.lug_side`), the mast standing between the cloth and the other
-    side, and a side its sheet is drawn to is kept, the lee included. No committed sail is one."""
+    side, and a side its sheet is drawn to is kept, the lee included. The two tartanes' mainsail,
+    mizen and bouffette are; no other committed sail is."""
     return sail.cls == "lateen" and bool(sail.dipping) and not sail.cut_at_mast
 
 

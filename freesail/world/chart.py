@@ -53,10 +53,12 @@ from __future__ import annotations
 
 import json
 import math
+import zipfile
+import zlib
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 import yaml
@@ -894,6 +896,160 @@ class Level:
 
 
 # ---------------------------------------------------------------------------
+# The land's heights (package 147): a layer of its own beside the depth tiles
+# ---------------------------------------------------------------------------
+
+# The heights of the land for the view, from the land's height model (the manifest's
+# source `copernicus_dem_glo30`), in a layer of their own: `data/charts/heights/<layer>/`,
+# never written into the tiles the game sails by. Within a cell of the shore the depth
+# lookup is bilinear between cell centres, so a land cell's height enters the water's
+# depth beside it; heights written there moved a track's least at Setubal from 1.13 m to
+# -2.56 m (package 147's step 0, the fast tier on raised land). The layer holds land the
+# chart has above the highest tide only, each cell at least a decimetre over it, as uint16
+# decimetres above the chart's datum (0 to 6,553.5 m: no mountain clipped); 0 is "not
+# held": the sea, the intertidal, and land with no height built (never the depth tiles' fill).
+#
+# Each layer is a grid by its key: "2" the level-2 grid itself (3" cells, centred on the
+# cell as the depth tiles' are, each the mean of the model's surface over the cell); "1s"
+# the model's own samples on whole arc-seconds (a harbour's piece, the lead's ruling of
+# 2026-12-11: at Cartagena the 1" layer is a third of a 0.5" one's bytes and reads the
+# model's surface to 0.02 m in the mean, where 0.5" cells read it to 5 m on the cliffs).
+# Finest first. Tiles of 512 by 512, named by their first row's and column's arc-seconds.
+HEIGHT_LAYERS: dict[str, tuple[float, float]] = {
+    # key: (the step in arc-seconds, where a value stands within its step: 0.5 a cell's
+    # centre, 0.0 the step's own line)
+    "1s": (1.0, 0.0),
+    "2": (3.0, 0.5),
+}
+HEIGHT_TILE_CELLS = 512
+HEIGHT_UNIT_M = 0.1
+
+
+def _npy_header(f: Any) -> tuple[tuple[int, ...], bool, np.dtype]:
+    """An array's shape, order and type from its header alone, before any data is read."""
+    version = np.lib.format.read_magic(f)
+    if version == (1, 0):
+        return np.lib.format.read_array_header_1_0(f, max_header_size=1024)
+    if version == (2, 0):
+        return np.lib.format.read_array_header_2_0(f, max_header_size=1024)
+    raise ValueError(f"an array of format {version}")
+
+
+def _read_heights_tile(path: Path, key: str) -> np.ndarray:
+    """One heights tile's differenced decimetres, read within bounds: the archive's members
+    by their stated sizes, each array's shape and type from its header before its data, so a
+    damaged or hostile file is refused in words and never inflated whole."""
+    n = HEIGHT_TILE_CELLS
+    with zipfile.ZipFile(path) as zf:
+        info = zf.getinfo("heights_dm.npy")
+        if info.file_size > n * n * 2 + 4096:
+            raise ValueError(f"heights of {info.file_size} bytes inflated, not {n} by {n}")
+        with zf.open(info) as f:
+            shape, fortran, dtype = _npy_header(f)
+            if dtype != np.dtype(np.uint16) or shape != (n, n):
+                raise ValueError(f"heights of {shape} {dtype}, not {n} by {n} uint16 decimetres")
+            data = f.read(n * n * 2)
+        if len(data) != n * n * 2:
+            raise ValueError(f"heights cut short at {len(data)} bytes")
+        raw = np.frombuffer(data, dtype=np.uint16).reshape((n, n), order="F" if fortran else "C")
+        linfo = zf.getinfo("layer.npy")
+        if linfo.file_size > 4096:
+            raise ValueError(f"a layer key of {linfo.file_size} bytes")
+        with zf.open(linfo) as f:
+            layer = np.lib.format.read_array(f, allow_pickle=False)  # arrays, never a pickle
+        if layer.shape != () or str(layer) != key:
+            raise ValueError(f"the layer {layer!r}, not '{key}'")
+    return np.ascontiguousarray(raw)
+
+
+class HeightLayer:
+    """One layer of the land's heights: its tiles by name, read on demand and kept in a
+    small cache, each array the heights in decimetres (0 where none is held)."""
+
+    def __init__(self, key: str, paths: dict[str, Path], cache_size: int = TILE_CACHE):
+        if key not in HEIGHT_LAYERS:
+            raise ChartError(f"no heights layer '{key}' (the layers: {', '.join(HEIGHT_LAYERS)})")
+        self.key = key
+        self.step_sec, self.offset = HEIGHT_LAYERS[key]
+        self.span_sec = self.step_sec * HEIGHT_TILE_CELLS
+        self.paths = dict(paths)
+        self._cache: dict[str, np.ndarray] = {}
+        self._order: list[str] = []
+        self.cache_size = cache_size
+
+    def global_index(self, lat: float, lon: float) -> tuple[float, float]:
+        """The fractional global row and column of a point: whole numbers at the values."""
+        row = (lat + 90.0) * 3600.0 / self.step_sec - self.offset
+        col = (lon + 180.0) * 3600.0 / self.step_sec - self.offset
+        return row, col
+
+    def _array(self, ty: int, tx: int) -> np.ndarray | None:
+        name = (
+            f"{int(round(-90 * 3600 + ty * self.span_sec))}_"
+            f"{int(round(-180 * 3600 + tx * self.span_sec))}"
+        )
+        a = self._cache.get(name)
+        if a is not None:
+            return a
+        path = self.paths.get(name)
+        if path is None:
+            return None  # no tile listed here: nothing held
+        if not path.exists():
+            # a tile the manifest lists and the disk lacks is an error, never a fallback to
+            # a coarser layer in silence (the lead's reader: Roldan read 452.9 m for 459.3)
+            raise ChartError(
+                f"the heights tile {path} is listed in the manifest and is not on the disk"
+            )
+        try:
+            raw = _read_heights_tile(path, self.key)
+        except (OSError, ValueError, EOFError, KeyError, zipfile.BadZipFile, zlib.error) as e:
+            raise ChartError(f"the heights tile {path} cannot be read: {e}") from e
+        a = np.cumsum(raw, axis=1, dtype=np.uint16)  # the build's differencing undone
+        self._cache[name] = a
+        self._order.append(name)
+        if len(self._order) > self.cache_size:
+            self._cache.pop(self._order.pop(0), None)
+        return a
+
+    def value(self, row: int, col: int) -> float | None:
+        """The height in metres held at a global row and column, None where none is."""
+        n = HEIGHT_TILE_CELLS
+        a = self._array(row // n, col // n)
+        if a is None:
+            return None
+        v = int(a[row % n, col % n])
+        return v * HEIGHT_UNIT_M if v else None
+
+    def window(self, r0: int, r1: int, c0: int, c1: int) -> np.ndarray:
+        """The heights in metres over global rows `r0` to `r1` and columns `c0` to `c1`
+        (the upper bounds left out), NaN where none is held."""
+        n = HEIGHT_TILE_CELLS
+        out = np.full((r1 - r0, c1 - c0), np.nan, dtype=np.float32)
+        for ty in range(r0 // n, (r1 - 1) // n + 1):
+            for tx in range(c0 // n, (c1 - 1) // n + 1):
+                a = self._array(ty, tx)
+                if a is None:
+                    continue
+                ra, rb = max(r0, ty * n), min(r1, (ty + 1) * n)
+                ca, cb = max(c0, tx * n), min(c1, (tx + 1) * n)
+                block = a[ra - ty * n : rb - ty * n, ca - tx * n : cb - tx * n]
+                out[ra - r0 : rb - r0, ca - c0 : cb - c0] = np.where(
+                    block > 0, block.astype(np.float32) * HEIGHT_UNIT_M, np.nan
+                )
+        return out
+
+
+class LandHeights(NamedTuple):
+    """A window of the land's heights (`Chart.land_heights_window`): `heights` in metres,
+    NaN where no height is built or the cell is water; `land` True where the chart has land
+    at the cell's centre. Water is `~land`; a built height is `land & isfinite(heights)`;
+    land with no height built is `land & isnan(heights)`."""
+
+    heights: np.ndarray
+    land: np.ndarray
+
+
+# ---------------------------------------------------------------------------
 # The chart
 # ---------------------------------------------------------------------------
 
@@ -1206,6 +1362,20 @@ class Chart:
                     beside=beside.get(lv),
                 )
             )
+        # package 147: the land's heights, a layer of their own beside the levels, read by
+        # `land_height_at` alone (no reader of depth reads them)
+        hpaths: dict[str, dict[str, Path]] = {}
+        for r in self.regions:
+            for key, tiles in (
+                (self.region_specs[r].get("heights") or {}).get("tiles") or {}
+            ).items():
+                folder = root / "heights" / str(key)
+                hpaths.setdefault(str(key), {}).update(
+                    {str(t["name"]): folder / f"{t['name']}.npz" for t in tiles}
+                )
+        self.heights: list[HeightLayer] = [
+            HeightLayer(k, hpaths[k]) for k in HEIGHT_LAYERS if k in hpaths
+        ]
         # the features of every region and their index, together; an id given twice
         # across regions is an error at load, in words
         self.features: dict[str, Feature] = {}
@@ -1318,6 +1488,91 @@ class Chart:
             if v is not None:
                 return v
         return None
+
+    def land_height_at(self, pos: Position) -> float | None:
+        """The land's height above the chart's datum in metres (package 147, for the view),
+        with three answers a caller tells apart without guessing (the lead's ruling of
+        2026-12-11, 16:16):
+
+        - None: water. The chart reads the point below the datum, or knows nothing there.
+        - A number: land with a built height, from the finest heights layer that holds a
+          value at a corner about the point. It is bilinear among the four corners: a
+          corner on the chart's water stands at the datum, and a corner of land the layer
+          does not hold is left out, the others weighed again.
+        - NaN: land, no height built. The chart has land here, and no layer holds a corner
+          about it: outside every piece whose heights are built, or land a piece left out.
+          Test it with `math.isnan`.
+
+        The depth tiles' smooth fill is not a height of the land and is never returned.
+        NaN and not None, because None was water before this ruling, and NaN is what the
+        window gives the same cell. NaN and not a raising, because "no height here" is an
+        everyday answer over most of the chart, not a fault. No reader of depth calls
+        this."""
+        e = self.elevation_at(pos)
+        if e is None or e < 0.0:
+            return None
+        for layer in self.heights:
+            fr, fc = layer.global_index(pos.lat_deg, pos.lon_deg)
+            r0, c0 = int(math.floor(fr)), int(math.floor(fc))
+            wr, wc = fr - r0, fc - c0
+            corners = [
+                (r0, c0, (1 - wr) * (1 - wc)),
+                (r0, c0 + 1, (1 - wr) * wc),
+                (r0 + 1, c0, wr * (1 - wc)),
+                (r0 + 1, c0 + 1, wr * wc),
+            ]
+            held = [layer.value(r, c) for r, c, _ in corners]
+            if all(v is None for v in held):
+                continue
+            total = weight = 0.0
+            for (r, c, w), v in zip(corners, held, strict=True):
+                if v is None:
+                    if w <= 0.0:
+                        continue
+                    lat = (r + layer.offset) * layer.step_sec / 3600.0 - 90.0
+                    lon = (c + layer.offset) * layer.step_sec / 3600.0 - 180.0
+                    ce = self.elevation_at(Position(lat, lon))
+                    if ce is not None and ce >= 0.0:
+                        continue  # land not held: no height of it, left out
+                    v = 0.0  # the water's edge stands at the datum
+                total += v * w
+                weight += w
+            if weight > 0.0:
+                return total / weight
+        return math.nan
+
+    def land_heights_window(self, key: str, r0: int, r1: int, c0: int, c1: int) -> LandHeights:
+        """The heights layer `key` over its global rows `r0` to `r1` and columns `c0` to
+        `c1` (the upper bounds left out), for the view's grid (package 147). Each cell is
+        answered alone, by the case of its own centre, with nothing smoothed across a
+        piece's edge (the lead's ruling of 2026-12-11, 16:16):
+
+        - water: `land` False, `heights` NaN;
+        - land with a built height: `land` True, `heights` the metres the layer holds;
+        - land, no height built: `land` True, `heights` NaN.
+
+        `land` is the chart's own test at each cell's centre, on this layer's grid: land
+        where the chart reads the datum or above. The depth tiles' smooth fill is not a
+        height of the land and is never returned. A value the layer holds where the chart
+        reads water is not returned (the lead's reader put 25 m into a harbour cell and the
+        window returned it). A key with no layer answers every cell by its case, with no
+        height."""
+        heights = np.full((r1 - r0, c1 - c0), np.nan, dtype=np.float32)
+        land = np.zeros((r1 - r0, c1 - c0), dtype=bool)
+        if key not in HEIGHT_LAYERS:
+            raise ChartError(f"no heights layer '{key}' (the layers: {', '.join(HEIGHT_LAYERS)})")
+        step, offset = HEIGHT_LAYERS[key]
+        for layer in self.heights:
+            if layer.key == key:
+                heights = layer.window(r0, r1, c0, c1)
+        for i in range(r1 - r0):
+            lat = (r0 + i + offset) * step / 3600.0 - 90.0
+            for j in range(c1 - c0):
+                lon = (c0 + j + offset) * step / 3600.0 - 180.0
+                e = self.elevation_at(Position(lat, lon))
+                land[i, j] = e is not None and e >= 0.0
+        heights[~land] = np.nan
+        return LandHeights(heights, land)
 
     def depth_at(self, pos: Position) -> float | None:
         """The depth of water at the datum in metres, positive down (negative for a

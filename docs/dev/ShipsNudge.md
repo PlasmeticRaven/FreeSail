@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-11-30, 09:00 UTC (A FIFTH ITEM JOINS THE ENGINE'S LIST OF FOUR, in the same hash: an all-lateen hull said hove to no longer with her topsail still to the mast: `fill away` is taken and fills her, and the line names it; found on the tartane's own two files in 35 kn). Nudge number: 142.
+Latest note: 2026-12-11, 16:13 UTC (THE VIEWER's TWO ANSWERS RULED: the reader answers "land, no height built" where no layer is, the form the chart session's; the stand-in is the view's and gated with step 7; the chart's attribution is a small hash ALONE before step 2, cut from the trunk after the keys hash is merged). Nudge number: 223.

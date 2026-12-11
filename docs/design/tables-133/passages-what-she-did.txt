@@ -1,0 +1,31 @@
+The same passages: what she did (the first six of: tacked, wore, missed stays, lying a-try or hove to, a sail or spar lost), the trunk's beside the build's.
+cruise-bilander | trunk: no manoeuvre; aback x0, 0 s pressed; lost 0; at the end +3.29 kn head 24.0 | build: no manoeuvre; aback x0, 0 s pressed; lost 0; at the end +4.66 kn head 24.0
+cruise-brig | trunk: wore 556; aback x0, 0 s pressed; lost 0; at the end +7.16 kn head 15.4 | build: tacked 1317; aback x0, 0 s pressed; lost 0; at the end +5.98 kn head 347.4
+cruise-corvette-20 | trunk: wore 613; aback x0, 0 s pressed; lost 0; at the end +6.89 kn head 6.1 | build: tacked 1331; aback x1, 26 s pressed; lost 0; at the end +7.16 kn head 357.5
+cruise-cutter | trunk: tacked 511; aback x2, 122 s pressed; lost 0; at the end +6.67 kn head 355.1 | build: tacked 511; aback x2, 122 s pressed; lost 0; at the end +6.67 kn head 355.1
+cruise-frigate-36 | trunk: wore 577; aback x0, 0 s pressed; lost 0; at the end +6.92 kn head 4.5 | build: tacked 1328; aback x0, 0 s pressed; lost 0; at the end +5.99 kn head 345.3
+cruise-hermaphrodite-brig | trunk: wore 563; aback x0, 0 s pressed; lost 0; at the end +7.05 kn head 23.2 | build: tacked 651; aback x0, 0 s pressed; lost 0; at the end +3.90 kn head 345.1
+cruise-lugger | trunk: missed stays 345; aback x0, 0 s pressed; lost 0; at the end +7.73 kn head 180.2 | build: missed stays 345; aback x0, 0 s pressed; lost 0; at the end +7.73 kn head 180.2
+cruise-merchant-brig | trunk: no manoeuvre; aback x0, 0 s pressed; lost 0; at the end +5.52 kn head 24.0 | build: no manoeuvre; aback x0, 0 s pressed; lost 0; at the end +5.81 kn head 24.6
+cruise-privateer-schooner | trunk: no manoeuvre; aback x0, 301 s pressed; lost 0; at the end +5.08 kn head 90.0 | build: no manoeuvre; aback x0, 60 s pressed; lost 0; at the end +5.08 kn head 90.0
+cruise-razee-44 | trunk: wore 619; aback x0, 0 s pressed; lost 0; at the end +6.22 kn head 358.5 | build: tacked 1004; aback x0, 0 s pressed; lost 0; at the end +7.05 kn head 355.8
+cruise-seventy-four | trunk: missed stays 368; aback x0, 35 s pressed; lost 0; at the end +5.52 kn head 179.5 | build: tacked 678; aback x0, 0 s pressed; lost 0; at the end +5.96 kn head 346.1
+cruise-sixty-four | trunk: missed stays 368; aback x0, 25 s pressed; lost 0; at the end +5.32 kn head 179.1 | build: tacked 693; aback x0, 0 s pressed; lost 0; at the end +5.91 kn head 347.0
+cruise-smack | trunk: no manoeuvre; aback x1, 16 s pressed; lost 0; at the end +5.70 kn head 24.0 | build: no manoeuvre; aback x1, 16 s pressed; lost 0; at the end +5.70 kn head 24.0
+cruise-three-decker | trunk: missed stays 376; aback x0, 37 s pressed; lost 0; at the end +5.67 kn head 179.5 | build: tacked 780; aback x0, 0 s pressed; lost 0; at the end +6.04 kn head 346.1
+cruise-topsail-schooner | trunk: no manoeuvre; aback x0, 301 s pressed; lost 0; at the end +5.08 kn head 90.0 | build: no manoeuvre; aback x0, 60 s pressed; lost 0; at the end +5.08 kn head 90.0
+gale-bilander | trunk: lying a-try 8095; aback x1, 137 s pressed; lost 0; at the end +2.14 kn head 324.2 | build: lying a-try 8095; aback x1, 137 s pressed; lost 0; at the end +2.14 kn head 324.2
+gale-brig | trunk: lying a-try 8034; aback x0, 0 s pressed; lost 0; at the end +2.96 kn head 340.8 | build: lying a-try 7573; aback x0, 0 s pressed; lost 0; at the end +3.30 kn head 344.2
+gale-corvette-20 | trunk: lying a-try 8100; aback x0, 0 s pressed; lost 0; at the end +0.42 kn head 331.8 | build: lying a-try 8100; aback x0, 0 s pressed; lost 0; at the end +0.42 kn head 331.8
+gale-cutter | trunk: hove to on the larboard tack 4920; aback x0, 47 s pressed; lost 0; at the end -0.60 kn head 316.1 | build: hove to on the larboard tack 4920; aback x0, 47 s pressed; lost 0; at the end -0.60 kn head 316.1
+gale-frigate-36 | trunk: lying a-try 6631; aback x1, 140 s pressed; lost 0; at the end +8.60 kn head 356.9 | build: lying a-try 6620; aback x0, 0 s pressed; lost 0; at the end +2.49 kn head 335.8
+gale-hermaphrodite-brig | trunk: lying a-try 4263; aback x0, 1 s pressed; lost 0; at the end -1.77 kn head 315.8 | build: lying a-try 4263; aback x0, 1 s pressed; lost 0; at the end -1.77 kn head 315.8
+gale-lugger | trunk: hove to on the larboard tack 7330; aback x0, 9 s pressed; lost 0; at the end +2.27 kn head 314.0 | build: hove to on the larboard tack 7330; aback x0, 9 s pressed; lost 0; at the end +2.27 kn head 314.0
+gale-merchant-brig | trunk: lying a-try 7731; aback x6, 512 s pressed; lost 0; at the end -1.57 kn head 325.8 | build: lying a-try 8204; aback x6, 512 s pressed; lost 0; at the end -0.50 kn head 345.0
+gale-privateer-schooner | trunk: lying a-try 4756; aback x0, 143 s pressed; lost 0; at the end +5.78 kn head 328.9 | build: lying a-try 4755; aback x0, 0 s pressed; lost 0; at the end +5.37 kn head 328.2
+gale-razee-44 | trunk: LOST 5307 Fore topmast staysail split and blew out; lying a-try 6500; aback x0, 0 s pressed; lost 1; at the end +7.57 kn head 357.9 | build: LOST 5307 Fore topmast staysail split and blew out; lying a-try 6500; aback x0, 0 s pressed; lost 1; at the end +7.55 kn head 357.9
+gale-seventy-four | trunk: lying a-try 6389; aback x0, 0 s pressed; lost 0; at the end +7.71 kn head 358.9 | build: lying a-try 6389; aback x0, 0 s pressed; lost 0; at the end +7.71 kn head 358.9
+gale-sixty-four | trunk: LOST 5307 Fore topmast staysail split and blew out; lying a-try 6417; aback x0, 0 s pressed; lost 1; at the end +7.38 kn head 358.9 | build: LOST 5307 Fore topmast staysail split and blew out; lying a-try 6417; aback x0, 0 s pressed; lost 1; at the end +7.38 kn head 358.9
+gale-smack | trunk: hove to on the larboard tack 4140; aback x2, 39 s pressed; lost 0; at the end +0.86 kn head 319.6 | build: hove to on the larboard tack 4140; aback x2, 39 s pressed; lost 0; at the end +0.86 kn head 319.6
+gale-three-decker | trunk: lying a-try 6332; aback x0, 0 s pressed; lost 0; at the end +8.33 kn head 357.0 | build: lying a-try 6332; aback x0, 0 s pressed; lost 0; at the end +8.33 kn head 357.0
+gale-topsail-schooner | trunk: lying a-try 4756; aback x0, 143 s pressed; lost 0; at the end +5.78 kn head 328.9 | build: lying a-try 4755; aback x0, 0 s pressed; lost 0; at the end +5.37 kn head 328.2
