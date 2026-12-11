@@ -50,7 +50,7 @@ and 212 to 224 followed. They are mended here too:
   the way of play, by the owner's word; where it stands is proposed at the foot (section 12),
   and the line on the chart is withdrawn (section 10). The owner has booked the eye at a
   person's own height, on deck and below, with the spaces below and their light, for after
-  step 9: what it wants of the steps not yet built is beside step 9.
+  step 9; it is a design note only (nudge 229), kept beside step 9, and changes no step.
 
 It is a document only, and nothing here is built. Section 9 is the list to check it against the
 pilot's client, file by file.
@@ -865,6 +865,9 @@ is cheapest.
 - **Then the owner's word on the default view** (section 2).
 
 ### Beside step 9: the eye at a person's height, on deck and below (nudges 227 and 228)
+
+**A note only (nudge 229):** the owner keeps the spaces below as a design note, taken up on the
+owner's word. Nothing below is asked of any step, and the steps go on as planned.
 
 The owner has booked one package after the judgement at step 9: an eye at a person's own height
 where that person stands, on deck or below, turned about and no more, moved by pointing and
