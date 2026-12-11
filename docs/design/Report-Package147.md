@@ -616,4 +616,18 @@ The rule is proven on made data (truth 7-962): a work of 50 m on ground of 20 m 
 
 ### The gate
 
-(Below, when the suites end.)
+On a89bc81a (3e425556's code and data; the two commits after it are documents only),
+each tier whole and in its own run:
+
+| Run | Result | Time |
+|---|---|---|
+| `ruff check .`, `ruff format --check .` | clean | |
+| the name sweep over the changed files | clean | |
+| the fast tier whole | 10,616 passed, 1 xfailed | 1:05:37 |
+| the slow tier whole (`--slow -m "slow and not pace"`, the audit's full sweep in it) | 768 passed, 9 xfailed | 1:41:57 |
+| the pace tests alone and last (`--slow -m pace`) | 16 passed | 0:06:15 |
+| the audit, sampled | no finding the known list lacks | |
+| every depth tile's SHA-256, before and after | 2,547 of 2,547 byte for byte | |
+
+The code was pushed before the gate ended, at a89bc81a; this section is pushed alone after
+it.
