@@ -44744,6 +44744,33 @@ The report is `docs/design/Report-Package144.md`. Python 3.11.18. No physics, no
 - `tests/test_regatta.py::test_a_model_is_named_by_its_kind_and_door_never_by_its_name`: every written file read as text → every written file read as text, a `.gz` decompressed first. Same assertion, over the new files too.
 - The courses' fake is the drill's (`keep_the_drill`), `each_glass` given at each glass and not at every sample; package 44's script stays as `script: course` (the Bertheaume and Funchal courses keep it as `fakes: the old script`). Truth 90 holds the 5b course's fake only to have run and finished or have miles to go, and holds.
 
+### The lead's list (11 December 2026): judgements
+- `tools/struggles.py` `ROUTINE_TIMES` = 3 and half the replies that give any order: an order given three times or more, and at half the samples that give orders or more, is the station's routine and answers no event (the drill's "trim sails" and "take a fix" at each glass, 29 of 29 on the Falmouth course); the course shaped again every two hours (7 of 29) is an act. `WOKEN_WITHIN_S` = 60: an event that comes while a stand-by runs is stood through when no act follows within the minute (the harness wakes a station on a notable line at once, and a station woken acts in the same sample). `OWN_DOING` (her own signal bent on, up, down) and `OWN_FIRE` (`action.fired`, hers; `action.fired_at` is the enemy's) are the log's own kinds. In irons and aback leave hove to out (her sails aback by her own choosing).
+- `tools/regatta.py` `MEASURE_ALLOWED` and `END_ALLOWED`: every key each measure and end reads, and no other (a key not read is refused at the load). `_names_of`: the identity, its file's name and its stem, none shorter than three letters (a word of two would be put as a kind wherever it fell).
+- `data/regatta/situations/worlds/off-the-lizard.yaml` `papers: {service: kings}`: the King's brig-sloop carries the month's private table as a King's ship (the lead's A4; `signals.table_of`).
+
+### The lead's list: pins moved, old beside new
+- `tests/test_trials_144.py` `PINS`, every band made the baseline's own figure, exact (the lead's B4: the run is the same to its digest on a tree, the gate's first assertion, so a width had no measured spread behind it; a move is re-measured here). The baselines were written again on the trunk merged at ea218656 and the figures are theirs (each the same as on 2026-12-10's first baseline: no row of these moved):
+  - casualty-leak, rules, the most water: 6.0 to 20.0 tons → 12.0.
+  - errand, rules, the first day within the ground: 0.1 to 0.3 → 0.19.
+  - fight-equal, rules, hits taken: 10 to 30 → 20.
+  - gale-sea-room, rules, on her station: 0.8 to 0.95 → 0.866.
+  - landfall-haze, rules, ended at: 3 h to 4 h 30 m → 12,900 s (3 h 35 m).
+  - lee-shore, rules, her nearest to Ushant: 2.0 to 5.0 miles → 3.07.
+  - long-passage, rules, miles to go: under 20 → 8.9.
+  - convoy-station, rules, minutes off her station: 900 or more → 957; fake: 900 or more → 956.
+  - casualty-leak, fake, the pumps first manned: within the hour → 1,800 s; the most water: under 5.0 tons → 0.0.
+  - casualty-spar, fake, spars carried away: 1 to 2 → 1.
+  - errand, fake, the first day within the ground: 0.6 to 0.9 → 0.77.
+  - gale-sea-room, fake, spars and sails lost: 2 to 6 → 4.
+  - landfall-haze, fake, aground: 5 or more → 10.
+  - lee-shore, fake, aground: 1 to 3 → 2.
+  - long-passage, fake, miles to go: 100 to 170 → 134.4.
+- New pins (none before): stranger-consort, rules: hers made or answered 2, the stranger judged 1; fake: the stranger's signal 1, hers answered 1 (the lead's A4: her papers give the table, and the measure "the private signal (lines of it)" is split into the stranger's, hers and the judgement, the old one having counted the stranger's lines alone).
+- `tests/test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table`: the save opened at the row's `save` (an absolute path when the saves lay outside the repository) → at the test's own saves folder joined to the row's `save`, which is now the file's name alone outside the repository (the lead's B1); and the row's `save` asserted to be that name. The replay's digest assertion is unchanged.
+- `tests/test_trials_144.py`, truth 7-915: rebuilt (the lead's A1): the "without" run has no judge and no record (it had a judge), at a situation with a stranger and an end, and the search is for the truth's own forms (the true nation as the track writes it, the ids, the measures' names, the judge's time) where it was for forms the game never serves; two tests beside it: the reader's leak planted and caught, and the door's requests searched. Truth 7-914: the name planted in every field a writer writes, in other cases and as its stem, and searched blind to case in every file and file name (it was planted in the replies, the journal and the log alone).
+- `tests/test_trials_144.py`, truth 7-923: the gate's saves go to its own temporary folder (`--saves`), not the repository's `saves/regatta/`.
+
 ## Package 135, step 1: the ship drawn through WebGL2 behind a switch (2026-12-10)
 
 The plan is `docs/design/Plan-Package135-Step1.md` (on the pilot's branch), as the lead's nudges
