@@ -1104,3 +1104,6 @@ Trunk at 8e3ef75b (docs). Trunk push check 1993 on 44f35a89 still queued 21:21.
 == 2026-12-11 21:29 UTC ==
 OWNER: "For now, we can even move the stand-in rooms out of the current work, as I don't want to weigh it down before we get to even the pilot's functionality. Just keep it as a design note." => recorded (section 5 entry is the design note); NUDGE 229 SENT: the paragraph asked of the viewer WITHDRAWN. Next nudge 230 = the heave-to's list after K1.
 LESSON: when the owner books a feature "needn't be added now", ask nothing of builders for it.
+
+== 2026-12-11 21:31 UTC ==
+NUDGE 230 SENT: the credits tab in the harbour (sixth tab `credits` after `settings`; plan 7470f528 section 12) = YES; small hash on claude/pkg-135-credits; gate asks listed. Next nudge 231 = the heave-to's list after K1.
