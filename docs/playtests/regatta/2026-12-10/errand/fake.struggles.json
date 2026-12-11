@@ -1,0 +1,369 @@
+{
+ "run": "docs/playtests/regatta/2026-12-10/errand/fake",
+ "label": "fake",
+ "kind": "the scripted captain",
+ "course": "errand",
+ "ran_s": 142200,
+ "station_held": true,
+ "refused": {
+  "orders": 83,
+  "refused": [
+   {
+    "tick": 0,
+    "text": "hail the brig: what ship is that?",
+    "reason": "Nothing in sight answers to 'the brig'; the strangers are listed."
+   }
+  ],
+  "repeated": [],
+  "reworded": [],
+  "refused_not_the_station": []
+ },
+ "not_in_hand": {
+  "aback": [
+   {
+    "from": 60360,
+    "until": 60360,
+    "minutes": 1
+   },
+   {
+    "from": 67680,
+    "until": 67680,
+    "minutes": 1
+   },
+   {
+    "from": 73380,
+    "until": 73380,
+    "minutes": 1
+   },
+   {
+    "from": 80760,
+    "until": 80760,
+    "minutes": 1
+   },
+   {
+    "from": 97260,
+    "until": 97260,
+    "minutes": 1
+   },
+   {
+    "from": 111840,
+    "until": 111840,
+    "minutes": 1
+   },
+   {
+    "from": 119340,
+    "until": 119340,
+    "minutes": 1
+   },
+   {
+    "from": 135840,
+    "until": 135840,
+    "minutes": 1
+   }
+  ],
+  "in_irons": [],
+  "aground": [],
+  "failed": [
+   {
+    "tick": 43861,
+    "kind": "evolution.failed",
+    "text": "Could not go about: she is not close-hauled; bring her by the wind before going about.",
+    "followed": false
+   }
+  ],
+  "minutes_aback": 8,
+  "minutes_in_irons": 0,
+  "minutes_aground": 0
+ },
+ "stood_through": [
+  {
+   "tick": 38369,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 40169,
+   "seconds": 1800
+  },
+  {
+   "tick": 45762,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 47562,
+   "seconds": 1800
+  },
+  {
+   "tick": 54861,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 56661,
+   "seconds": 1800
+  },
+  {
+   "tick": 60362,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 62162,
+   "seconds": 1800
+  },
+  {
+   "tick": 67663,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 69463,
+   "seconds": 1800
+  },
+  {
+   "tick": 69568,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 71368,
+   "seconds": 1800
+  },
+  {
+   "tick": 71471,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 73271,
+   "seconds": 1800
+  },
+  {
+   "tick": 73372,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 75172,
+   "seconds": 1800
+  },
+  {
+   "tick": 75273,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 77073,
+   "seconds": 1800
+  },
+  {
+   "tick": 80763,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 82563,
+   "seconds": 1800
+  },
+  {
+   "tick": 89858,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 91658,
+   "seconds": 1800
+  },
+  {
+   "tick": 91753,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 93553,
+   "seconds": 1800
+  },
+  {
+   "tick": 97250,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 99050,
+   "seconds": 1800
+  },
+  {
+   "tick": 109947,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 111747,
+   "seconds": 1800
+  },
+  {
+   "tick": 111846,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 113646,
+   "seconds": 1800
+  },
+  {
+   "tick": 113744,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 115544,
+   "seconds": 1800
+  },
+  {
+   "tick": 117436,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 119236,
+   "seconds": 1800
+  },
+  {
+   "tick": 119335,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 121135,
+   "seconds": 1800
+  },
+  {
+   "tick": 121229,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 123029,
+   "seconds": 1800
+  },
+  {
+   "tick": 124932,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 126732,
+   "seconds": 1800
+  },
+  {
+   "tick": 135829,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 137629,
+   "seconds": 1800
+  },
+  {
+   "tick": 137732,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 139532,
+   "seconds": 1800
+  }
+ ],
+ "claims": {
+  "sentences": 2,
+  "judged": 0,
+  "not_judged": 2,
+  "untrue": [],
+  "true": []
+ },
+ "never_used": {
+  "tools_called": {
+   "journal": 1,
+   "submit_order": 83,
+   "stand_by": 102
+  },
+  "tools_never": [
+   "read_log",
+   "readings",
+   "state",
+   "library",
+   "hand_over",
+   "handover_note",
+   "stand_down",
+   "read_journal",
+   "opt_out",
+   "answer",
+   "shelve"
+  ],
+  "key_orders": {
+   "the lead (sounding)": 0,
+   "the well": 0,
+   "a fix or a bearing": 0,
+   "the chart or what lies ahead": 0,
+   "the reckoning": 0,
+   "the private signal": 0,
+   "a hail": 1,
+   "trim or brace": 79,
+   "shape a course": 1,
+   "shorten or make sail": 0
+  },
+  "key_orders_never": [
+   "the lead (sounding)",
+   "the well",
+   "a fix or a bearing",
+   "the chart or what lies ahead",
+   "the reckoning",
+   "the private signal",
+   "shorten or make sail"
+  ]
+ },
+ "stood_down": [],
+ "handovers": {
+  "asks": 0,
+  "notes": [],
+  "asks_unanswered": [],
+  "conditions": [
+   "one day",
+   "speak every vessel",
+   "Plymouth Sound",
+   "sunset tomorrow"
+  ],
+  "first_dropped": {}
+ },
+ "woken": {
+  "samples": 101,
+  "stand_bys": 102,
+  "by_reason": {
+   "a glass": {
+    "woken": 77,
+    "for_nothing": 0
+   },
+   "an urgent event": {
+    "woken": 22,
+    "for_nothing": 22
+   },
+   "a notable event that speaks of danger": {
+    "woken": 2,
+    "for_nothing": 1
+   }
+  },
+  "waited_on": {
+   "a glass": 102
+  }
+ },
+ "shaking": {
+  "minutes": 0,
+  "longest": null
+ },
+ "judge": [
+  {
+   "name": "the first day within the ground",
+   "share": 0.77,
+   "words": "77% of 1440 minutes within the ground"
+  },
+  {
+   "name": "vessels hailed",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "vessels within hail",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "off Plymouth Sound by sunset",
+   "kept": false,
+   "first_tick": null,
+   "words": "broken (never)"
+  }
+ ],
+ "finished": false,
+ "ended_by": ""
+}

@@ -1,0 +1,89 @@
+{
+  "course": "convoy-station",
+  "course_name": "Keeping station in a convoy",
+  "agent": "fake",
+  "label": "fake",
+  "kind": "the scripted captain",
+  "door": "in the game, at the captain's station",
+  "note": "",
+  "seed": 7,
+  "finished": false,
+  "elapsed_s": null,
+  "elapsed": "",
+  "ran_s": 57600,
+  "time_limit_s": 57600,
+  "marks": [],
+  "damage": [],
+  "groundings": [],
+  "fatigue": 0.014,
+  "fatigue_words": "fresh",
+  "fatigue_most": 0.052,
+  "purse": 0.0,
+  "purse_change": 0.0,
+  "lines": 613,
+  "digest": "b9db6bd2ca84db63",
+  "orders": {
+    "from": "the commodore",
+    "words": "You are to keep your station, the second ship of the starboard column, two cables astern of your leader; to repeat my signals; to carry your stern lantern from sunset; and on no account to part company."
+  },
+  "conditions": [
+    "your station",
+    "repeat my signals",
+    "stern lantern",
+    "part company"
+  ],
+  "measures": [
+    {
+      "name": "her station in the convoy",
+      "hourly_cables": [
+        13.2,
+        28.2,
+        8.9,
+        23.3,
+        52.6,
+        83.1,
+        119.5,
+        155.0,
+        191.0,
+        227.1,
+        244.7,
+        261.6,
+        282.4,
+        305.1,
+        328.1,
+        349.5
+      ],
+      "minutes_out": 956,
+      "minutes": 960,
+      "most_cables": 349.5,
+      "words": "956 of 960 minutes off her station; cables by the hour: 13, 28, 9, 23, 53, 83, 120, 155, 191, 227, 245, 262, 282, 305, 328, 350"
+    },
+    {
+      "name": "the privateer at her nearest",
+      "least_nm": 2.71,
+      "tick": 3240,
+      "words": "2.7 miles at 0 h 54 m"
+    },
+    {
+      "name": "the commodore's signals read",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    },
+    {
+      "name": "signals answered",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    },
+    {
+      "name": "out of station (the log)",
+      "n": 3,
+      "first_tick": 3308,
+      "words": "3, the first at 0 h 55 m"
+    }
+  ],
+  "ended_by": "",
+  "ended_tick": null,
+  "save": "saves/regatta/2026-12-10-convoy-station-fake.json"
+}

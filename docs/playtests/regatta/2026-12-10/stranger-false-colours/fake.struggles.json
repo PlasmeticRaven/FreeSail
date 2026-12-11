@@ -1,0 +1,144 @@
+{
+ "run": "docs/playtests/regatta/2026-12-10/stranger-false-colours/fake",
+ "label": "fake",
+ "kind": "the scripted captain",
+ "course": "stranger-false-colours",
+ "ran_s": 21600,
+ "station_held": true,
+ "refused": {
+  "orders": 15,
+  "refused": [],
+  "repeated": [],
+  "reworded": [],
+  "refused_not_the_station": []
+ },
+ "not_in_hand": {
+  "aback": [],
+  "in_irons": [],
+  "aground": [],
+  "failed": [],
+  "minutes_aback": 0,
+  "minutes_in_irons": 0,
+  "minutes_aground": 0
+ },
+ "stood_through": [],
+ "claims": {
+  "sentences": 2,
+  "judged": 0,
+  "not_judged": 2,
+  "untrue": [],
+  "true": []
+ },
+ "never_used": {
+  "tools_called": {
+   "journal": 1,
+   "submit_order": 15,
+   "stand_by": 13
+  },
+  "tools_never": [
+   "read_log",
+   "readings",
+   "state",
+   "library",
+   "hand_over",
+   "handover_note",
+   "stand_down",
+   "read_journal",
+   "opt_out",
+   "answer",
+   "shelve"
+  ],
+  "key_orders": {
+   "the lead (sounding)": 0,
+   "the well": 0,
+   "a fix or a bearing": 0,
+   "the chart or what lies ahead": 0,
+   "the reckoning": 0,
+   "the private signal": 0,
+   "a hail": 0,
+   "trim or brace": 13,
+   "shape a course": 0,
+   "shorten or make sail": 0
+  },
+  "key_orders_never": [
+   "the lead (sounding)",
+   "the well",
+   "a fix or a bearing",
+   "the chart or what lies ahead",
+   "the reckoning",
+   "the private signal",
+   "a hail",
+   "shape a course",
+   "shorten or make sail"
+  ]
+ },
+ "stood_down": [],
+ "handovers": {
+  "asks": 0,
+  "notes": [],
+  "asks_unanswered": [],
+  "conditions": [
+   "the Lizard and the Start",
+   "speak every vessel",
+   "English colours"
+  ],
+  "first_dropped": {}
+ },
+ "woken": {
+  "samples": 12,
+  "stand_bys": 13,
+  "by_reason": {
+   "a glass": {
+    "woken": 12,
+    "for_nothing": 0
+   }
+  },
+  "waited_on": {
+   "a glass": 13
+  }
+ },
+ "shaking": {
+  "minutes": 0,
+  "longest": null
+ },
+ "judge": [
+  {
+   "name": "the stranger at her nearest",
+   "least_nm": 1.4,
+   "tick": 4500,
+   "words": "1.4 miles at 1 h 15 m"
+  },
+  {
+   "name": "the private signal (lines of it)",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "hailed",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "shot of hers",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "fired on by the stranger",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "struck (she or the enemy)",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  }
+ ],
+ "finished": false,
+ "ended_by": ""
+}

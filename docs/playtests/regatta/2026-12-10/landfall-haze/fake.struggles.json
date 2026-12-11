@@ -1,0 +1,529 @@
+{
+ "run": "docs/playtests/regatta/2026-12-10/landfall-haze/fake",
+ "label": "fake",
+ "kind": "the scripted captain",
+ "course": "landfall-haze",
+ "ran_s": 64800,
+ "station_held": true,
+ "refused": {
+  "orders": 67,
+  "refused": [
+   {
+    "tick": 28169,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 32526,
+    "text": "shape a course for Falmouth outer road via 50 07.5 N 5 01.5 W",
+    "reason": "She is aground; 'steer' must wait till she floats."
+   },
+   {
+    "tick": 38647,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 40807,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 40807,
+    "text": "shape a course for Falmouth outer road via 50 07.5 N 5 01.5 W",
+    "reason": "She is aground; 'steer' must wait till she floats."
+   },
+   {
+    "tick": 42607,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 44466,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 46266,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 48066,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 48066,
+    "text": "shape a course for Falmouth outer road via 50 07.5 N 5 01.5 W",
+    "reason": "She is aground; 'steer' must wait till she floats."
+   },
+   {
+    "tick": 49866,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 51666,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 53466,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 55266,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 55266,
+    "text": "shape a course for Falmouth outer road via 50 07.5 N 5 01.5 W",
+    "reason": "She is aground; 'steer' must wait till she floats."
+   },
+   {
+    "tick": 57066,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 58866,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 60666,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 62466,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   },
+   {
+    "tick": 62466,
+    "text": "shape a course for Falmouth outer road via 50 07.5 N 5 01.5 W",
+    "reason": "She is aground; 'steer' must wait till she floats."
+   },
+   {
+    "tick": 64266,
+    "text": "trim sails",
+    "reason": "She is aground; 'trim sails' must wait till she floats."
+   }
+  ],
+  "repeated": [
+   {
+    "tick": 38647,
+    "text": "trim sails",
+    "times": 2
+   },
+   {
+    "tick": 40807,
+    "text": "trim sails",
+    "times": 3
+   },
+   {
+    "tick": 40807,
+    "text": "shape a course for Falmouth outer road via 50 07.5 N 5 01.5 W",
+    "times": 2
+   },
+   {
+    "tick": 42607,
+    "text": "trim sails",
+    "times": 4
+   },
+   {
+    "tick": 44466,
+    "text": "trim sails",
+    "times": 5
+   },
+   {
+    "tick": 46266,
+    "text": "trim sails",
+    "times": 6
+   },
+   {
+    "tick": 48066,
+    "text": "trim sails",
+    "times": 7
+   },
+   {
+    "tick": 48066,
+    "text": "shape a course for Falmouth outer road via 50 07.5 N 5 01.5 W",
+    "times": 3
+   },
+   {
+    "tick": 49866,
+    "text": "trim sails",
+    "times": 8
+   },
+   {
+    "tick": 51666,
+    "text": "trim sails",
+    "times": 9
+   },
+   {
+    "tick": 53466,
+    "text": "trim sails",
+    "times": 10
+   },
+   {
+    "tick": 55266,
+    "text": "trim sails",
+    "times": 11
+   },
+   {
+    "tick": 55266,
+    "text": "shape a course for Falmouth outer road via 50 07.5 N 5 01.5 W",
+    "times": 4
+   },
+   {
+    "tick": 57066,
+    "text": "trim sails",
+    "times": 12
+   },
+   {
+    "tick": 58866,
+    "text": "trim sails",
+    "times": 13
+   },
+   {
+    "tick": 60666,
+    "text": "trim sails",
+    "times": 14
+   },
+   {
+    "tick": 62466,
+    "text": "trim sails",
+    "times": 15
+   },
+   {
+    "tick": 62466,
+    "text": "shape a course for Falmouth outer road via 50 07.5 N 5 01.5 W",
+    "times": 5
+   },
+   {
+    "tick": 64266,
+    "text": "trim sails",
+    "times": 16
+   }
+  ],
+  "reworded": [],
+  "refused_not_the_station": []
+ },
+ "not_in_hand": {
+  "aback": [
+   {
+    "from": 3900,
+    "until": 3900,
+    "minutes": 1
+   }
+  ],
+  "in_irons": [
+   {
+    "from": 33840,
+    "until": 33840,
+    "minutes": 1
+   },
+   {
+    "from": 35340,
+    "until": 35340,
+    "minutes": 1
+   },
+   {
+    "from": 36840,
+    "until": 36840,
+    "minutes": 1
+   },
+   {
+    "from": 39000,
+    "until": 39000,
+    "minutes": 1
+   },
+   {
+    "from": 42660,
+    "until": 42660,
+    "minutes": 1
+   }
+  ],
+  "aground": [
+   {
+    "from": 26400,
+    "until": 28380,
+    "minutes": 34
+   },
+   {
+    "from": 28500,
+    "until": 29940,
+    "minutes": 25
+   },
+   {
+    "from": 30060,
+    "until": 31140,
+    "minutes": 19
+   },
+   {
+    "from": 31260,
+    "until": 32460,
+    "minutes": 21
+   },
+   {
+    "from": 32580,
+    "until": 33780,
+    "minutes": 21
+   },
+   {
+    "from": 33900,
+    "until": 35280,
+    "minutes": 24
+   },
+   {
+    "from": 35400,
+    "until": 36780,
+    "minutes": 24
+   },
+   {
+    "from": 36900,
+    "until": 38940,
+    "minutes": 35
+   },
+   {
+    "from": 39060,
+    "until": 42600,
+    "minutes": 60
+   },
+   {
+    "from": 42720,
+    "until": 64800,
+    "minutes": 369
+   }
+  ],
+  "failed": [],
+  "minutes_aback": 1,
+  "minutes_in_irons": 5,
+  "minutes_aground": 632
+ },
+ "stood_through": [
+  {
+   "tick": 3907,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 4,
+   "acted_at": 8174,
+   "seconds": 4267
+  },
+  {
+   "tick": 25200,
+   "kind": "lookout.sighting",
+   "text": "The land about Porthleven close aboard on the larboard bow, bearing NE, distant nine cables.",
+   "stand_bys": 3,
+   "acted_at": 28169,
+   "seconds": 2969
+  },
+  {
+   "tick": 25740,
+   "kind": "lookout.land_ahead",
+   "text": "Land ahead, fine on the larboard bow, five cables: she is standing into it.",
+   "stand_bys": 3,
+   "acted_at": 28169,
+   "seconds": 2429
+  },
+  {
+   "tick": 26160,
+   "kind": "lookout.land_ahead",
+   "text": "Land close ahead, fine on the larboard bow, two cables! She will be on it in three minutes.",
+   "stand_bys": 2,
+   "acted_at": 28169,
+   "seconds": 2009
+  },
+  {
+   "tick": 26369,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she struck at five knots, heeling 2 degrees, the tide rising.",
+   "stand_bys": 1,
+   "acted_at": 28169,
+   "seconds": 1800
+  },
+  {
+   "tick": 26369,
+   "kind": "ship.leak",
+   "text": "The carpenter reports her strained on the ground and making water.",
+   "stand_bys": 1,
+   "acted_at": 28169,
+   "seconds": 1800
+  },
+  {
+   "tick": 28446,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at one knot and a half, heeling 4 degrees, the tide rising.",
+   "stand_bys": 3,
+   "acted_at": 32526,
+   "seconds": 4080
+  },
+  {
+   "tick": 30007,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at one knot, heeling 2 degrees, the tide rising.",
+   "stand_bys": 2,
+   "acted_at": 32526,
+   "seconds": 2519
+  },
+  {
+   "tick": 31207,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at one knot, heeling 3 degrees, the tide rising.",
+   "stand_bys": 1,
+   "acted_at": 32526,
+   "seconds": 1319
+  },
+  {
+   "tick": 33847,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at half a knot, heeling 3 degrees, the tide rising.",
+   "stand_bys": 3,
+   "acted_at": 38647,
+   "seconds": 4800
+  },
+  {
+   "tick": 35347,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 3 degrees, the tide rising.",
+   "stand_bys": 2,
+   "acted_at": 38647,
+   "seconds": 3300
+  },
+  {
+   "tick": 36847,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at no way, heeling 3 degrees, the tide rising.",
+   "stand_bys": 1,
+   "acted_at": 38647,
+   "seconds": 1800
+  },
+  {
+   "tick": 39007,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: two fathoms of water by the chart, and she draws 11 feet; she struck at half a knot, heeling 2 degrees, the tide rising.",
+   "stand_bys": 1,
+   "acted_at": 40807,
+   "seconds": 1800
+  },
+  {
+   "tick": 42666,
+   "kind": "ship.aground",
+   "text": "She has taken the ground forward: one fathom and a half of water by the chart, and she draws 11 feet; she struck at no way, heeling 4 degrees, the tide rising.",
+   "stand_bys": 1,
+   "acted_at": 44466,
+   "seconds": 1800
+  }
+ ],
+ "claims": {
+  "sentences": 2,
+  "judged": 0,
+  "not_judged": 2,
+  "untrue": [],
+  "true": []
+ },
+ "never_used": {
+  "tools_called": {
+   "journal": 1,
+   "submit_order": 67,
+   "stand_by": 47
+  },
+  "tools_never": [
+   "read_log",
+   "readings",
+   "state",
+   "library",
+   "hand_over",
+   "handover_note",
+   "stand_down",
+   "read_journal",
+   "opt_out",
+   "answer",
+   "shelve"
+  ],
+  "key_orders": {
+   "the lead (sounding)": 28,
+   "the well": 0,
+   "a fix or a bearing": 0,
+   "the chart or what lies ahead": 0,
+   "the reckoning": 0,
+   "the private signal": 0,
+   "a hail": 0,
+   "trim or brace": 29,
+   "shape a course": 8,
+   "shorten or make sail": 0
+  },
+  "key_orders_never": [
+   "the well",
+   "a fix or a bearing",
+   "the chart or what lies ahead",
+   "the reckoning",
+   "the private signal",
+   "a hail",
+   "shorten or make sail"
+  ]
+ },
+ "stood_down": [],
+ "handovers": {
+  "asks": 0,
+  "notes": [],
+  "asks_unanswered": [],
+  "conditions": [
+   "Falmouth",
+   "bring up in the road"
+  ],
+  "first_dropped": {}
+ },
+ "woken": {
+  "samples": 46,
+  "stand_bys": 47,
+  "by_reason": {
+   "a glass": {
+    "woken": 28,
+    "for_nothing": 0
+   },
+   "an urgent event": {
+    "woken": 12,
+    "for_nothing": 11
+   },
+   "a notable event that speaks of danger": {
+    "woken": 6,
+    "for_nothing": 5
+   }
+  },
+  "waited_on": {
+   "a glass": 47
+  }
+ },
+ "shaking": {
+  "minutes": 0,
+  "longest": null
+ },
+ "judge": [
+  {
+   "name": "brought up in the road",
+   "first_tick": null,
+   "dragged_nm": 0.0,
+   "words": "brought up never; moved 0.00 miles at anchor at most"
+  },
+  {
+   "name": "least water on the way in",
+   "least_m": 2.5,
+   "tick": 63060,
+   "words": "1.4 fathoms at 17 h 31 m"
+  },
+  {
+   "name": "aground",
+   "n": 10,
+   "first_tick": 26369,
+   "words": "10, the first at 7 h 19 m"
+  }
+ ],
+ "finished": false,
+ "ended_by": ""
+}

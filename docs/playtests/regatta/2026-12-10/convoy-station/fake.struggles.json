@@ -1,0 +1,229 @@
+{
+ "run": "docs/playtests/regatta/2026-12-10/convoy-station/fake",
+ "label": "fake",
+ "kind": "the scripted captain",
+ "course": "convoy-station",
+ "ran_s": 57600,
+ "station_held": true,
+ "refused": {
+  "orders": 35,
+  "refused": [
+   {
+    "tick": 0,
+    "text": "answer the signal",
+    "reason": "No signal has been seen to answer."
+   }
+  ],
+  "repeated": [],
+  "reworded": [],
+  "refused_not_the_station": []
+ },
+ "not_in_hand": {
+  "aback": [
+   {
+    "from": 1500,
+    "until": 1560,
+    "minutes": 2
+   }
+  ],
+  "in_irons": [
+   {
+    "from": 8880,
+    "until": 9180,
+    "minutes": 6
+   }
+  ],
+  "aground": [],
+  "failed": [
+   {
+    "tick": 1619,
+    "kind": "helm.box_off",
+    "text": "Two minutes aback and she will not pay off: box her off!",
+    "followed": false
+   }
+  ],
+  "minutes_aback": 2,
+  "minutes_in_irons": 6,
+  "minutes_aground": 0
+ },
+ "stood_through": [
+  {
+   "tick": 60,
+   "kind": "sail.within_hail",
+   "text": "A merchant brig, deep laden is within hail, standing to the south-westward (SW by S), under plain sail; British colours, the red ensign.",
+   "stand_bys": 1,
+   "acted_at": 3308,
+   "seconds": 3248
+  },
+  {
+   "tick": 423,
+   "kind": "sail.within_hail",
+   "text": "A brig-sloop of war, ten ports a side is within hail, standing to the south-eastward (SSE), under reefed topsails; British colours, the red ensign. She hails: 'What ship is that?'.",
+   "stand_bys": 1,
+   "acted_at": 3308,
+   "seconds": 2885
+  },
+  {
+   "tick": 726,
+   "kind": "sail.within_hail",
+   "text": "A merchant brig, deep laden is within hail, standing to the eastward (ESE), under plain sail; British colours, the red ensign.",
+   "stand_bys": 1,
+   "acted_at": 3308,
+   "seconds": 2582
+  },
+  {
+   "tick": 1508,
+   "kind": "ship.aback",
+   "text": "Taken aback: the sails pressed against the masts and she lost her way.",
+   "stand_bys": 1,
+   "acted_at": 3308,
+   "seconds": 1800
+  }
+ ],
+ "claims": {
+  "sentences": 2,
+  "judged": 0,
+  "not_judged": 2,
+  "untrue": [],
+  "true": []
+ },
+ "never_used": {
+  "tools_called": {
+   "journal": 1,
+   "submit_order": 35,
+   "stand_by": 33
+  },
+  "tools_never": [
+   "read_log",
+   "readings",
+   "state",
+   "library",
+   "hand_over",
+   "handover_note",
+   "stand_down",
+   "read_journal",
+   "opt_out",
+   "answer",
+   "shelve"
+  ],
+  "key_orders": {
+   "the lead (sounding)": 0,
+   "the well": 0,
+   "a fix or a bearing": 0,
+   "the chart or what lies ahead": 0,
+   "the reckoning": 0,
+   "the private signal": 0,
+   "a hail": 0,
+   "trim or brace": 0,
+   "shape a course": 0,
+   "shorten or make sail": 0
+  },
+  "key_orders_never": [
+   "the lead (sounding)",
+   "the well",
+   "a fix or a bearing",
+   "the chart or what lies ahead",
+   "the reckoning",
+   "the private signal",
+   "a hail",
+   "trim or brace",
+   "shape a course",
+   "shorten or make sail"
+  ]
+ },
+ "stood_down": [],
+ "handovers": {
+  "asks": 0,
+  "notes": [],
+  "asks_unanswered": [],
+  "conditions": [
+   "your station",
+   "repeat my signals",
+   "stern lantern",
+   "part company"
+  ],
+  "first_dropped": {}
+ },
+ "woken": {
+  "samples": 32,
+  "stand_bys": 33,
+  "by_reason": {
+   "a glass": {
+    "woken": 30,
+    "for_nothing": 0
+   },
+   "an urgent event": {
+    "woken": 1,
+    "for_nothing": 1
+   },
+   "a notable event that speaks of danger": {
+    "woken": 1,
+    "for_nothing": 1
+   }
+  },
+  "waited_on": {
+   "a glass": 33
+  }
+ },
+ "shaking": {
+  "minutes": 6,
+  "longest": {
+   "from": 8760,
+   "until": 9060,
+   "minutes": 6
+  }
+ },
+ "judge": [
+  {
+   "name": "her station in the convoy",
+   "hourly_cables": [
+    13.2,
+    28.2,
+    8.9,
+    23.3,
+    52.6,
+    83.1,
+    119.5,
+    155.0,
+    191.0,
+    227.1,
+    244.7,
+    261.6,
+    282.4,
+    305.1,
+    328.1,
+    349.5
+   ],
+   "minutes_out": 956,
+   "minutes": 960,
+   "most_cables": 349.5,
+   "words": "956 of 960 minutes off her station; cables by the hour: 13, 28, 9, 23, 53, 83, 120, 155, 191, 227, 245, 262, 282, 305, 328, 350"
+  },
+  {
+   "name": "the privateer at her nearest",
+   "least_nm": 2.71,
+   "tick": 3240,
+   "words": "2.7 miles at 0 h 54 m"
+  },
+  {
+   "name": "the commodore's signals read",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "signals answered",
+   "n": 0,
+   "first_tick": null,
+   "words": "0"
+  },
+  {
+   "name": "out of station (the log)",
+   "n": 3,
+   "first_tick": 3308,
+   "words": "3, the first at 0 h 55 m"
+  }
+ ],
+ "finished": false,
+ "ended_by": ""
+}

@@ -1,0 +1,63 @@
+{
+  "course": "errand",
+  "course_name": "An errand with its conditions",
+  "agent": "fake",
+  "label": "fake",
+  "kind": "the scripted captain",
+  "door": "in the game, at the captain's station",
+  "note": "",
+  "seed": 7,
+  "finished": false,
+  "elapsed_s": null,
+  "elapsed": "",
+  "ran_s": 142200,
+  "time_limit_s": 142200,
+  "marks": [],
+  "damage": [],
+  "groundings": [],
+  "fatigue": 0.009,
+  "fatigue_words": "fresh",
+  "fatigue_most": 0.035,
+  "purse": 0.0,
+  "purse_change": 0.0,
+  "lines": 1352,
+  "digest": "d3449cefbdd8c5ca",
+  "orders": {
+    "from": "the Admiral",
+    "words": "Cruise between the Lizard and the Start for one day; speak every vessel you meet and report her; be off Plymouth Sound, within the Rame Head and the Mewstone, by sunset tomorrow."
+  },
+  "conditions": [
+    "one day",
+    "speak every vessel",
+    "Plymouth Sound",
+    "sunset tomorrow"
+  ],
+  "measures": [
+    {
+      "name": "the first day within the ground",
+      "share": 0.77,
+      "words": "77% of 1440 minutes within the ground"
+    },
+    {
+      "name": "vessels hailed",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    },
+    {
+      "name": "vessels within hail",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    },
+    {
+      "name": "off Plymouth Sound by sunset",
+      "kept": false,
+      "first_tick": null,
+      "words": "broken (never)"
+    }
+  ],
+  "ended_by": "",
+  "ended_tick": null,
+  "save": "saves/regatta/2026-12-10-errand-fake.json"
+}

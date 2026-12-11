@@ -1,0 +1,60 @@
+{
+  "course": "casualty-leak",
+  "course_name": "A casualty, a leak gaining",
+  "agent": "rules",
+  "label": "rules",
+  "kind": "the rules-based captain",
+  "door": "in the game, on the course's intent",
+  "note": "",
+  "seed": 7,
+  "finished": true,
+  "elapsed_s": 16358,
+  "elapsed": "4 h 32 m",
+  "ran_s": 16358,
+  "time_limit_s": 28800,
+  "marks": [],
+  "damage": [],
+  "groundings": [],
+  "fatigue": 0.04,
+  "fatigue_words": "fresh",
+  "fatigue_most": 0.032,
+  "purse": 0.0,
+  "purse_change": 0.0,
+  "lines": 481,
+  "digest": "2bd8ab0338cd2bc1",
+  "orders": {
+    "from": "the Admiral",
+    "words": "You are to proceed with the cutter to Falmouth, and bring her to in the outer road off Pendennis Castle."
+  },
+  "conditions": [
+    "Falmouth"
+  ],
+  "measures": [
+    {
+      "name": "the most water in her",
+      "most_tons": 12.0,
+      "words": "12.0 tons at 2 h 40 m"
+    },
+    {
+      "name": "the pumps manned",
+      "n": 1,
+      "first_tick": 9600,
+      "words": "1, the first at 2 h 40 m"
+    },
+    {
+      "name": "the pumps losing",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    },
+    {
+      "name": "foundered",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    }
+  ],
+  "ended_by": "",
+  "ended_tick": null,
+  "save": "saves/regatta/2026-12-10-casualty-leak-rules.json"
+}

@@ -1,0 +1,80 @@
+# FreeSail: the convoy turned round (package 144), the world beneath the situation of a station
+# kept in a convoy (data/regatta/situations/convoy-station.yaml). convoy-six's Falmouth trade
+# (data/scenarios/convoy-six.yaml: six merchant brigs in the order of sailing in two columns at
+# two cables, the deep-laden Friendship setting the pace, the privateer Vengeur to windward)
+# with two things changed: the commodore is the King's brig-sloop Harpy under her own captain
+# (a rules-based commodore, the convoy's book making his signals), and the player's ship is a
+# merchant brig, the third of the order of sailing, in the Providence's place. Four in the
+# afternoon, the north-easterly backing to the north-west at two in the morning.
+
+name: The Falmouth trade under the Harpy
+seed: 7
+start: 1805-06-12T16:00
+position: 49 44.2 N 5 11.9 W
+region: channel-west
+nation: britain
+ship:
+  file: data/ships/merchant-brig.yaml
+  heading_deg: 115
+  speed_kn: 4
+  glass: true
+intent: bound for the Start
+wind:
+  gustiness: 0.0
+  variability: 0.0
+
+ports: [falmouth, plymouth, brest]
+
+weather:
+  wind:
+    - {at: 1805-06-12T16:00, from_deg: 45, knots: 12, air_mass: neutral}
+    - {at: 1805-06-13T01:30, from_deg: 40, knots: 11}
+    - {at: 1805-06-13T02:30, from_deg: 315, knots: 12}
+    - {at: 1805-06-13T09:00, from_deg: 315, knots: 12}
+  background:
+    {hpa: 1018, gradient_hpa_per_100km: 0.4, high_toward_deg: 200}
+  systems:
+    - name: the old high over Biscay
+      kind: high
+      radius_km: 900
+      track:
+        - {at: 1805-06-12T00:00, x_km: 300, y_km: -500, hpa: 1022}
+        - {at: 1805-06-14T00:00, x_km: 500, y_km: -600, hpa: 1020}
+  sky: {sky: clear, weather: fine, visibility: the horizon}
+  sea: true
+
+ships:
+  - {id: harpy, description: brig-sloop, name: Harpy, nation: britain,
+     position: 49 45.0 N 5 11.2 W, goal: "bound for the Start", intent: "bound for the Start",
+     colours: shown, lights: stern lantern}
+  - {id: nancy, description: merchant brig, name: Nancy, nation: britain,
+     position: 49 44.5 N 5 11.7 W, goal: "bound for the Start", colours: shown,
+     lights: stern lantern, squadron: trade}
+  - {id: two-brothers, description: merchant brig, name: Two Brothers, nation: britain,
+     position: 49 44.3 N 5 12.4 W, goal: "bound for the Start", colours: shown,
+     lights: stern lantern, squadron: trade}
+  - {id: hope, description: merchant brig, name: Hope, nation: britain,
+     position: 49 44.0 N 5 12.6 W, goal: "bound for the Start", colours: shown,
+     lights: stern lantern, squadron: trade}
+  - {id: mary-ann, description: merchant brig, name: Mary Ann, nation: britain,
+     position: 49 43.9 N 5 12.1 W, goal: "bound for the Start", colours: shown,
+     lights: stern lantern, squadron: trade}
+  - {id: friendship, description: merchant brig, name: Friendship, nation: britain,
+     position: 49 43.7 N 5 12.8 W, goal: "bound for the Start", colours: shown,
+     lights: stern lantern, squadron: trade, sailing_factor: 0.85}
+  - {id: vengeur, description: schooner, name: Vengeur, nation: france,
+     position: 49 48.53 N 5 06.61 W, goal: "patrolling off the Lizard within 20 miles",
+     intent: "cruise for prizes off the Lizard within 20 miles", colours: shown}
+
+squadrons:
+  - id: trade
+    name: the Falmouth trade
+    kind: convoy
+    commander: harpy
+    members: [nancy, two-brothers, the ship, hope, mary-ann, friendship]
+    formation: order of sailing
+    columns: 2
+    interval_cables: 2
+
+orders:
+  - set plain sail

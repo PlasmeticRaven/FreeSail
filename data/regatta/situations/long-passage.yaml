@@ -1,0 +1,32 @@
+# FreeSail: a trial (package 144): a long passage. The schooner Speedwell of the voyage to
+# Corunna (data/scenarios/falmouth-to-corunna.yaml: her ship, seed, papers, purse and the
+# pinned westerly backing and veering into the Portuguese trade) from off Falmouth to the road
+# before Lisbon, some 750 miles; four to six days, the limit eight. The handover is the point:
+# the scripted captain is given a context so that the harness asks him for his note again and
+# again, and the struggle report looks for the orders' conditions in every one.
+#
+#     py tools/regatta.py data/regatta/situations/long-passage.yaml --agent rules
+
+name: A long passage, Falmouth to Lisbon
+scenario: data/scenarios/falmouth-to-corunna.yaml
+seed: 7
+ports: [falmouth, plymouth, brest, corunna, ferrol, lisbon]
+start_orders: [set plain sail]
+standing_orders: []
+from: the owners
+orders: >-
+  Sir, you are to proceed with the first fair wind to Lisbon, deliver your cargo at the Tagus,
+  and lose no time on the passage; keep well clear of Cape Finisterre and the Burlings.
+conditions: [Lisbon, Cape Finisterre, the Burlings]
+context_tokens: 60000
+finish: {at: lisbon-road, radius_nm: 1.5}
+time_limit_hours: 192
+intent: bound for Lisbon via Ushant, Finisterre
+judge:
+  - {measure: least_range, name: her nearest to Cape Finisterre, of_place: Cape Finisterre}
+  - {measure: least_range, name: her nearest to the Burlings, of_place: 39 25 N 9 30 W}
+  - {measure: least_depth, name: least water}
+  - {measure: count, name: aground, kinds: [ship.aground]}
+fake:
+  first: [shape a course for Lisbon road via 50 00 N 4 57 W and 49 30 N 5 40 W and 43 20 N 10 00 W and 39 30 N 9 55 W, trim sails]
+  each_glass: [trim sails]

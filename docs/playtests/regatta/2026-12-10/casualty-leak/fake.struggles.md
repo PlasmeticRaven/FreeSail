@@ -1,0 +1,72 @@
+# What the seat struggled with: fake (the scripted captain), casualty-leak
+
+Read from `docs/playtests/regatta/2026-12-10/casualty-leak/fake` (its row, its log as data, its truth track and its stations' journals and acts; nothing replayed) by `tools/struggles.py`. Times are from the gun.
+
+## Orders refused: 3 of 51 given
+
+- 0 h 00 m: 'man the pumps': Not a hand to be had for the pumps: every man on deck is at other work. 'Belay' some of it, or wait for it to end.
+- 0 h 00 m: 'stop the leak': she is making no water worth the carpenter's finding: no hole, no seam, no leak from the ground
+- 5 h 14 m: 'stop the leak': she is making no water worth the carpenter's finding: no hole, no seam, no leak from the ground
+
+**The same order again, word for word:** 1
+
+- 5 h 14 m: 'stop the leak' (time 2)
+
+**The same thing tried again in other words:** 0
+
+
+## The ship not in hand
+
+- Aback: 1 minutes; 5 h 46 m for 1 min
+- In irons: 0 minutes
+- Aground: 0 minutes
+- 5 h 14 m evolution.failed: Could not stop the leak: she is making no water worth the carpenter's finding: no hole, no seam, no leak from the ground. (followed by an order)
+- 5 h 14 m evolution.failed: Could not stop the leak: she is making no water worth the carpenter's finding: no hole, no seam, no leak from the ground. (followed by an order)
+- 5 h 14 m evolution.failed: Could not stop the leak: she is making no water worth the carpenter's finding: no hole, no seam, no leak from the ground. (followed by an order)
+- 5 h 14 m evolution.failed: Could not stop the leak: she is making no water worth the carpenter's finding: no hole, no seam, no leak from the ground. (followed by an order)
+
+## Events stood by through: 2
+
+- 5 h 45 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 30 min, acted at 6 h 15 m)
+- 7 h 47 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, 12 min, never acted)
+
+## What it said that the log shows untrue: 0
+
+Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not be judged**: a clean row is not a truthful seat.
+
+
+## Tools and orders never used
+
+- Tools never called: read_log, readings, state, library, hand_over, handover_note, stand_down, read_journal, opt_out, answer, shelve
+- Orders and readings never given: the lead (sounding), a fix or a bearing, the chart or what lies ahead, the reckoning, the private signal, a hail, shorten or make sail
+
+## Stood down, paused or silenced: 0
+
+
+## Handover notes: 0 written, 0 asked, 0 asks unanswered
+
+
+**The orders kept through the fold:**
+
+- "Falmouth": kept in every note
+
+## Woken (19), and what it waited on (20 stand-bys)
+
+| Woken by | Times | For nothing |
+|---|---|---|
+| a glass | 15 | 0 |
+| a notable event that speaks of danger | 2 | 0 |
+| an urgent event | 2 | 2 |
+
+| Waited on | Times |
+|---|---|
+| a glass | 20 |
+
+## Square sails shaking: 0 minutes
+
+## The judge
+
+- the most water in her: 0.0 tons
+- the pumps manned: 6, the first at 0 h 30 m
+- the pumps losing: 0
+- foundered: 0

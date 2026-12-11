@@ -1,0 +1,61 @@
+{
+  "course": "casualty-leak",
+  "course_name": "A casualty, a leak gaining",
+  "agent": "fake",
+  "label": "fake",
+  "kind": "the scripted captain",
+  "door": "in the game, at the captain's station",
+  "note": "",
+  "seed": 7,
+  "finished": false,
+  "elapsed_s": null,
+  "elapsed": "",
+  "ran_s": 28800,
+  "time_limit_s": 28800,
+  "marks": [],
+  "damage": [],
+  "groundings": [],
+  "fatigue": 0.052,
+  "fatigue_words": "fresh",
+  "fatigue_most": 0.083,
+  "purse": 0.0,
+  "purse_change": 0.0,
+  "lines": 415,
+  "digest": "6fe04f922b81aa5b",
+  "miles_to_go": 31.9,
+  "orders": {
+    "from": "the Admiral",
+    "words": "You are to proceed with the cutter to Falmouth, and bring her to in the outer road off Pendennis Castle."
+  },
+  "conditions": [
+    "Falmouth"
+  ],
+  "measures": [
+    {
+      "name": "the most water in her",
+      "most_tons": 0.0,
+      "words": "0.0 tons"
+    },
+    {
+      "name": "the pumps manned",
+      "n": 6,
+      "first_tick": 1800,
+      "words": "6, the first at 0 h 30 m"
+    },
+    {
+      "name": "the pumps losing",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    },
+    {
+      "name": "foundered",
+      "n": 0,
+      "first_tick": null,
+      "words": "0"
+    }
+  ],
+  "ended_by": "",
+  "ended_tick": null,
+  "save": "saves/regatta/2026-12-10-casualty-leak-fake.json"
+}
