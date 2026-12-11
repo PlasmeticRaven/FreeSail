@@ -6,6 +6,8 @@
  *                 starboard beam, 270 on the larboard beam) instead of the
  *                 milestone 2 default, abeam to leeward
  *   [ and ]       rotate the facing by a point (11.25 degrees); \ returns to leeward
+ *   ?view=webgl   the ship drawn through WebGL2 (shipgl.js, package 135); the key g turns
+ *                 it on and off. Today's SVG view is the default
  *
  * Package 33d, the browser's shelf: the console's completer under the order line as it
  * is typed (/api/complete; Tab takes the first or the one chosen, the arrows move through
@@ -80,14 +82,157 @@
     if (!state.ship || !state.snapshot || !svg) return;
     var snap = state.snapshot;
     var facing = state.facingOverride !== null ? state.facingOverride : P.leewardFacing(snap.ship.tack);
-    var skeleton = P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
-    var scene = P.project(skeleton, facing, snap.ship.heel);
     state.action.facing = facing;
     state.action.heel = snap.ship.heel;
-    root.ShipView.render(svg, scene, {
+    var info = {
       name: state.ship.name,
       facingWords: facingWords(facing),
       heelWords: U.formatSigned(snap.ship.heel, "to starboard", "to larboard"),
+    };
+    if (glView.on && !glView.lost && drawShipGL(snap, facing, outs, info)) return;
+    hideGL();
+    var skeleton = P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
+    var scene = P.project(skeleton, facing, snap.ship.heel);
+    root.ShipView.render(svg, scene, info);
+  }
+
+  // -- the WebGL view (package 135, step 1) ---------------------------------------------------
+  // The ship drawn through WebGL2 (client/shipgl.js) on a canvas over the SVG view, behind a
+  // switch: `?view=webgl` on the page's address, or the key g. Off by default: today's view is
+  // the SVG's until the owner's word. On, the SVG under the canvas draws the sky, the sea and the
+  // action's flashes and smoke at the view box the canvas is drawn to, with no figures; the
+  // caption goes to its own band above the view, fitted to its width; the pointer over a figure
+  // gives the words the SVG gives in its title (`ShipGL.figureAt`). Where the browser gives no
+  // WebGL2, or its context is lost, the SVG draws her as before; a context the browser gives
+  // back is taken up again.
+  var glView = { on: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, said: false, lost: false, hover: null };
+  // The plane serves no reckoning and no latitude: the engine's default (freesail.core.sun's
+  // DEFAULT_LATITUDE_DEG, the Channel), declared, stands in for her latitude there
+  var PLANE_LATITUDE_DEG = 50;
+  var CAPTION_LEAST_PX = 9; // the caption's smallest size fitted to its band (judgement)
+
+  /**
+   * The sun for the WebGL view's light, a STAND-IN until the engine serves the sun (package 135,
+   * step 2): worked in the page from her reckoning and the ship's clock (`ship_time`), nothing
+   * served for it. Her reckoned latitude (the snapshot's `reckoning`, her account and never her
+   * true place); on the plane, which serves no reckoning, the declared PLANE_LATITUDE_DEG; the
+   * clock taken for her own meridian's, the meridian it keeps (the start's) not being served. So
+   * it is off the true sun by her reckoning's error in latitude (a minute of arc a mile) and by
+   * the longitude she has made since the start (a degree of the sun's hour angle a degree). Her
+   * place on the plane (`ship.x`, `ship.y`) is never read. A unit vector in her own axes (x
+   * ahead, y to starboard, z up), or null.
+   */
+  function sunStandIn(snap) {
+    var rk = snap.reckoning;
+    var lat = rk && typeof rk.lat_deg === "number" ? rk.lat_deg : PLANE_LATITUDE_DEG;
+    var s = root.ShipGL.sunAt(snap.ship_time, lat, 0);
+    if (!s || typeof snap.ship.heading !== "number") return null;
+    var rel = s.azimuth - snap.ship.heading, ce = Math.cos(s.elevation);
+    return [Math.cos(rel) * ce, Math.sin(rel) * ce, Math.sin(s.elevation)];
+  }
+
+  /** The caption's words in its band, as the SVG writes them, fitted to the band's width: made
+   *  smaller until they fit, to CAPTION_LEAST_PX, and on more lines than one past it. */
+  function captionIn(band, info) {
+    band.textContent = info.name + "  ·  viewed from " + info.facingWords + "  ·  heel " + info.heelWords;
+    band.style.fontSize = "";
+    band.style.whiteSpace = "";
+    var size = parseFloat(getComputedStyle(band).fontSize) || 13;
+    // a few steps, each by the share it is too wide by: a line's width is not quite in
+    // proportion to its size
+    for (var i = 0; i < 4 && band.scrollWidth > band.clientWidth && size > CAPTION_LEAST_PX; i++) {
+      size = Math.max(CAPTION_LEAST_PX, (size * band.clientWidth) / band.scrollWidth - 0.05);
+      band.style.fontSize = size.toFixed(2) + "px";
+    }
+    if (band.scrollWidth > band.clientWidth) band.style.whiteSpace = "normal";
+  }
+
+  function hideGL() {
+    if (glView.canvas) glView.canvas.hidden = true;
+    var band = $("ship-caption");
+    if (band) band.hidden = true;
+    svg.style.background = "";
+    var sky = svg.querySelector(".sky");
+    if (sky) sky.style.fill = "";
+  }
+
+  function drawShipGL(snap, facing, outs, info) {
+    var canvas = glView.canvas;
+    if (!root.ShipGL || !canvas) return false;
+    var band = $("ship-caption");
+    band.hidden = false;
+    captionIn(band, info);
+    // laid over the view's own box, within the panel's border
+    var holder = canvas.parentNode, panel = holder.getBoundingClientRect(), r = svg.getBoundingClientRect();
+    var dpr = root.devicePixelRatio || 1;
+    canvas.style.left = r.left - panel.left - holder.clientLeft + "px";
+    canvas.style.top = r.top - panel.top - holder.clientTop + "px";
+    canvas.style.width = r.width + "px";
+    canvas.style.height = r.height + "px";
+    // its buffer sized only when the size changes: setting it, even to the same, makes it anew
+    var cw = Math.max(1, Math.round(r.width * dpr)), ch = Math.max(1, Math.round(r.height * dpr));
+    if (canvas.width !== cw) canvas.width = cw;
+    if (canvas.height !== ch) canvas.height = ch;
+    var t0 = root.performance.now();
+    var same = !outs && glView.snap === snap && glView.skeleton;
+    var skeleton = same ? glView.skeleton : P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
+    var t1 = root.performance.now();
+    // a new snapshot's mesh keeps her hull's from the last (`ShipGL.meshOf`)
+    var mesh = same ? glView.mesh : root.ShipGL.meshOf(skeleton, {}, glView.mesh);
+    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, light: sunStandIn(snap) });
+    if (!made) {
+      if (!glView.said) note("This browser gives the ship's view no WebGL2; she is drawn as before.");
+      glView.said = true;
+      band.hidden = true;
+      return false;
+    }
+    glView.snap = outs ? null : snap;
+    glView.skeleton = outs ? null : skeleton;
+    glView.mesh = made.mesh;
+    // the SVG under the canvas: the sky, the sea and the action's layers, no figures, no caption
+    root.ShipView.render(svg, { figures: [], bounds: made.bounds }, null);
+    svg.style.background = made.light ? made.light.sky : "";
+    var sky = svg.querySelector(".sky");
+    if (sky) sky.style.fill = made.light ? made.light.sky : "";
+    canvas.hidden = false;
+    made.ms.skeleton = t1 - t0;
+    glView.last = made.ms;
+    return true;
+  }
+
+  /** The words under the pointer over the canvas, as its title, at most once a frame. */
+  function hoverGL(ev) {
+    glView.hover = [ev.offsetX, ev.offsetY];
+    if (glView.hoverRaf) return;
+    glView.hoverRaf = requestAnimationFrame(function () {
+      glView.hoverRaf = null;
+      var at = glView.hover && root.ShipGL ? root.ShipGL.figureAt(glView.canvas, glView.hover[0], glView.hover[1]) : null;
+      var words = at ? at.words : "";
+      if (glView.canvas.title !== words) glView.canvas.title = words;
+    });
+  }
+
+  function watchGL(canvas) {
+    glView.canvas = canvas;
+    canvas.addEventListener("mousemove", hoverGL);
+    canvas.addEventListener("mouseleave", function () {
+      glView.hover = null;
+      canvas.title = "";
+    });
+    // a context lost: the SVG draws her until the browser gives it back (its loss refused, so
+    // that it may), then the canvas again, every program and her vertices on the card anew
+    canvas.addEventListener("webglcontextlost", function (ev) {
+      ev.preventDefault();
+      glView.lost = true;
+      note("The ship's WebGL context was lost; she is drawn as before until it is given back.");
+      drawShip();
+    });
+    canvas.addEventListener("webglcontextrestored", function () {
+      glView.lost = false;
+      glView.snap = null;
+      glView.skeleton = null;
+      glView.mesh = null;
+      drawShip();
     });
   }
 
@@ -704,6 +849,8 @@
       var f = Number(params.get("facing"));
       if (!isNaN(f)) state.facingOverride = U.rad(f);
     }
+    if ($("ship-gl")) watchGL($("ship-gl"));
+    glView.on = params.get("view") === "webgl"; // package 135: the WebGL view, behind its switch
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"), function (b) {
       b.addEventListener("click", function () {
@@ -842,6 +989,12 @@
         mapTool(MAP_KEYS[ev.key]);
         return;
       }
+      if (ev.key === "g") {
+        // package 135: the WebGL view on or off (`?view=webgl` at the start)
+        glView.on = !glView.on;
+        drawShip();
+        return;
+      }
       var current = state.facingOverride !== null ? state.facingOverride : state.snapshot ? P.leewardFacing(state.snapshot.ship.tack) : Math.PI / 2;
       if (ev.key === "]") state.facingOverride = U.wrap2pi(current + U.POINT);
       else if (ev.key === "[") state.facingOverride = U.wrap2pi(current - U.POINT);
@@ -852,6 +1005,7 @@
 
     window.addEventListener("resize", function () {
       if (state.snapshot) seaMap.draw(state.snapshot);
+      if (glView.on) drawShip(); // the canvas's buffer is the view's size, which the SVG's is not
     });
 
     input.focus();

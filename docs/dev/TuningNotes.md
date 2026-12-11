@@ -44743,3 +44743,133 @@ The report is `docs/design/Report-Package144.md`. Python 3.11.18. No physics, no
 - `tests/test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table`: `(runs / "short-course" / "rules.log").read_text()` → the same through `rules.log.gz` (the tool writes the play log compressed, the form the repository keeps; the lead's ruling that `--table` and the tool agree on one form). The assertion (the file begins with the course's head) is unchanged.
 - `tests/test_regatta.py::test_a_model_is_named_by_its_kind_and_door_never_by_its_name`: every written file read as text → every written file read as text, a `.gz` decompressed first. Same assertion, over the new files too.
 - The courses' fake is the drill's (`keep_the_drill`), `each_glass` given at each glass and not at every sample; package 44's script stays as `script: course` (the Bertheaume and Funchal courses keep it as `fakes: the old script`). Truth 90 holds the 5b course's fake only to have run and finished or have miles to go, and holds.
+
+## Package 135, step 1: the ship drawn through WebGL2 behind a switch (2026-12-10)
+
+The plan is `docs/design/Plan-Package135-Step1.md` (on the pilot's branch), as the lead's nudges
+165 to 170 amend it. `client/shipgl.js` draws her through WebGL2 on a canvas over the SVG view,
+behind a switch (`?view=webgl`, the key g); the SVG view stays the default and is the fallback
+where the browser gives no WebGL2 or loses its context. Nothing under `freesail/` or `data/` is
+changed: `core.world.fingerprint_of` is cb40e7e5f208a654 on the base (the trunk at b37b133a)
+and on the hash. Every run here is on the suite's Chromium, whose WebGL2 is SwiftShader's
+software drawing ("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader
+driver)"), at 960 by 600 and one pixel to the page's pixel.
+
+**No pin moves.** No assertion of an existing test changes; the SVG's tests and its pinned
+pictures pass as they stand. New are three test files, one more (`tests/test_instrument_panel.py`,
+note 29), and five names in `tests/conftest.py`'s lists (below). The bounds below are the new
+tests' own, each measured on the hash.
+
+### The depth checker: V-d's, with two mends, old beside new
+
+`tests/test_ship_gl_depth.py`. V-d's checker, ported to the tree, rasterises every figure but the
+faint lines in numpy and finds the nearest at each pixel; WebGL's two passes (each pixel's figure
+and its depth) are read back and compared. A fault is a pixel showing a farther figure beyond
+`TOLERANCE_M` = 0.3 m (the plan's), its four neighbours faults too. Two mends to V-d's checker,
+each a fault of the checker and not of the view:
+
+- **A sail cut at its mast for the painter.** `project` copies a figure's fields and not
+  `whole`, the three lines' path of the whole sail (`client/projection.js`), so V-d's checker
+  judged each piece on a surface of its own outline. The tartane's bouffette, folded as seen,
+  was judged on a surface the sail has not. Mended: the test projects the whole path itself.
+- **A strip of her side between two stations.** From astern a strip is seen edge on and its
+  outline crosses itself; ear-clipped in the screen, its triangles join points metres apart in
+  depth. Mended: a strip is cut as the form cuts it (`freesail/ship/form.py`: at each height,
+  straight from station to station). Ears in each face's own plane were tried instead and
+  were worse (the three-decker 0.94 m² a view).
+
+The worst view of each pose, m² of her side (118 views: 16 a pose, level and heeled 0.15 rad from
+every eighth of the compass; the tartane's 22), and the least share of the checker's covered
+pixels that WebGL covers too:
+
+| Pose | Views | V-d's checker, worst | Whole sail only | Strips cut only | Both mends (the test) | Least cover, both | The painter, the same views |
+|---|---|---|---|---|---|---|---|
+| 74 light | 16 | 3.108 (180°) | 3.108 (180°) | 0.000 | 0.000 | 0.9989 | 10.63 to 95.19 |
+| 74 working | 16 | 3.108 (180°) | 3.108 (180°) | 0.014 (135°, heeled) | 0.014 (135°, heeled) | 0.9944 | 0.01 to 31.51 |
+| hermaphrodite brig light | 16 | 0.645 (180°, heeled) | 0.645 (180°, heeled) | 0.045 (315°, heeled) | 0.045 (315°, heeled) | 0.9975 | 6.11 to 69.50 |
+| hermaphrodite brig working | 16 | 0.645 (180°, heeled) | 0.645 (180°, heeled) | 0.000 | 0.000 | 0.9973 | 0.06 to 27.06 |
+| tartane with her bouffette | 22 | 3.449 (-120°) | 0.000 | 3.449 (-120°) | 0.000 | 0.9989 | 0.00 to 5.53 |
+| three-decker light | 16 | 0.018 (180°) | 0.018 (180°) | 0.000 | 0.000 | 0.9977 | 12.11 to 137.81 |
+| three-decker working | 16 | 0.018 (180°) | 0.018 (180°) | 0.000 | 0.000 | 0.9970 | 0.04 to 46.52 |
+
+The worst view under both mends is the hermaphrodite brig's in light airs, 315° heeled: 0.045 m²,
+her fore lower studding sail shown over her head. V-d's checker's worst, 3.449 m², is the
+tartane's from -120°: her jib, which WebGL shows, judged behind the bouffette's forward piece on
+a surface of that piece's own outline. Its 3.108 m² for the 74 is from dead astern, her side's
+strips seen edge on. V-d's checker's least cover on the same views was 0.9899.
+
+The bounds: **`FAULT_BOUND_M2` = 0.1**, twice the worst view and rounded up; **`COVER_LEAST` =
+0.99**, under the least cover. Both are judgement: the suite's software drawing differs in its
+last bits across systems (carried faults 74 and 77), and no picture's bytes are pinned (the
+lead's nudge 168, point 5). With the depth test switched off in the renderer, the hermaphrodite
+brig in working sail at 0° shows 22.02 m² of faults, and the test fails as it should
+(shipgl.js put back byte for byte after).
+
+### The pictures (`tests/test_ship_gl.py`)
+
+Each pose of the depth checker's, from 45°, 135°, 225° and 315°, by day (the sun abaft her
+starboard beam, 35° up) and by night (on her beam, 20° below). The floors are
+`tests/test_pictures.py`'s, unchanged. Measured, the worst of the 28 views each way:
+
+| Pinned | Bound | Measured |
+|---|---|---|
+| By day, the picture's spread of light (`BLANK_STD`) | over 4.0 | 43.7 at the least |
+| By day, the share of dark pixels (`DARK_FRACTION`, under `DARK_LEVEL` 110) | over 0.001 | 0.0224 at the least |
+| By night, the sky's brightest channel | under 0.2 | 0.15 |
+| By day, the sky's dimmest channel | over 0.2 | 0.875 |
+| By night, the picture's mean over the day's | under 0.5 | 0.169 at the most |
+| A set sail's outline on its own number (`SET_OUTLINE_LEAST`) | over 0.9 | 0.952 |
+| A blown-out sail's outline on its own number, off the dash's 0.6 (`DASH_GIVE`) | within 0.12 | 0.534 |
+
+The dash is the stylesheet's (3 on, 2 off; `client/style.css`, `.sail.blown_out`), read by the
+renderer from the page's own computed style. The fore topsail of the frigate is drawn alone,
+seen 30° off her bow. Drawn among her other sails from her beam, the set outline measured 0.72
+on its own number: the sail nearly end on, and the sails before it over it.
+
+**The caption's band.** The caption's words are fitted to the band's width, made smaller to
+`CAPTION_LEAST_PX` = 9 px (judgement), and wrapped past it. At a window of 560 px the frigate's
+caption measured 341 px wide in a band of 318 at the page's size; fitted, it fits.
+
+### The tiers: five names in `tests/conftest.py`
+
+By the conftest's rule (`SLOW_THRESHOLD_S`, 5 s):
+
+- `DAY_FIXTURES["test_ship_gl.py"]`: `gl_game`, the browser game served (6.8 s with Chromium,
+  under `-n 4`).
+- `DAY_FIXTURES["test_view_payload.py"]`: `sphere` (the encounter, 14.1 s) and `observer` (the
+  Channel observed, 11.3 s), the file run alone. Each is mostly the scenario's world made (5.3 s
+  and 7.6 s).
+- `SLOW_TESTS`: the poses' pictures,
+  `test_ship_gl.py::test_each_pose_by_day_is_over_the_floors_and_by_night_on_its_record`
+  (1.0 to 3.4 s a pose; the plan puts the pictures in the slow tier), and
+  `test_ship_gl_depth.py::test_the_webgl_view_shows_the_nearest_figure` (14 to 62 s a pose).
+
+The fast tier keeps the dashes, every figure's words (three facings), her hull kept from one
+snapshot to the next, the plane's payload and the static check that the view reads no
+`ship.x`: under 2 s each, with Chromium started once for them.
+
+### Frame times on the suite's software card
+
+Milliseconds, each a median of the draws named, the canvas read back one pixel after each draw
+so that the drawing is done. "Turn": the same snapshot drawn from 24 facings, her mesh reused (the
+view turned). "Snapshot": 8 new snapshots of the same rig, the skeleton rebuilt and her hull
+kept from the last mesh. "First": a mesh made fresh, the skeleton already built. Fixed: no light.
+Lit: the sun's light, with the shadows of her hull, masts, spars and sails on herself. The
+skeleton is the SVG's own (`Projection.buildSkeleton`) at its first build, when the
+hull's form is worked and cached; the SVG view pays it too.
+
+| Pose | Figures | Skeleton, first build | Fixed: turn | Fixed: snapshot | Fixed: first | Lit: turn | Lit: snapshot | Lit: first |
+|---|---|---|---|---|---|---|---|---|
+| three-decker working | 2,169 | 207 | 17.7 | 30.8 | 96 | 28.8 | 60.6 | 86 |
+| three-decker light | 2,230 | 198 | 23.2 | 36.6 | 90 | 46.6 | 70.7 | 98 |
+| 74 working | 1,886 | 452 | 18.9 | 27.7 | 132 | 32.8 | 58.0 | 107 |
+| 74 light | 1,947 | 393 | 23.5 | 36.4 | 134 | 45.9 | 77.6 | 136 |
+| hermaphrodite brig working | 528 | 7 | 8.1 | 10.8 | 19 | 15.4 | 24.5 | 30 |
+| hermaphrodite brig light | 554 | 7 | 10.6 | 11.9 | 28 | 24.5 | 34.2 | 33 |
+| tartane with her bouffette | 554 | 34 | 7.5 | 9.2 | 52 | 13.6 | 23.9 | 47 |
+
+A first draw is one draw, and varies with the browser's warming; the turns and snapshots are
+medians. The WebGL view is drawn for each snapshot, not for each frame of the screen: the page
+draws her when a snapshot comes, when the window is resized and when the view is turned. The
+slowest single turn measured was 26.5 ms fixed (the three-decker in light airs) and 53.8 ms lit
+(the 74 in light airs).

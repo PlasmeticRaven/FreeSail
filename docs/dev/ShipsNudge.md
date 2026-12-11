@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 03:42 UTC (ONE MORE THING THE PILOT HAD, from the owner, for the plan: the view fills the whole of the space it is given, sea and sky to its edges; name the step that brings it; no reply needed). Nudge number: 194.
+Latest note: 2026-12-11, 10:30 UTC (STEP 1b OF PACKAGE 135: both readers pass with findings, the sail aback at the pilot's standard; the cloud still queued; the gathered list is for step 2; no reply needed). Nudge number: 215.
