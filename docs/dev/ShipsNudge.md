@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 21:48 UTC (THE POLACRE's HEAVE-TO RULED, 55622aea does not pass: "Hove to" is never said outside the band; the one order serves plain sail on any point of sailing by working her mizzen lateen's sheet; as she weighs, your list 2; little or no sail is not made to work, only told truly; ONE hash named again; the reader of the code's findings follow as an addendum). Nudge number: 232.
+Latest note: 2026-12-11, 21:56 UTC (THE HEAVE-TO's ADDENDUM from the reader of the code, for the same one hash: a pin weakened in test_lateen_whole must be mended; the fill-away's words lost when given while the reefs wait; where rules 1 and 3 live in the code; two silent roads; tests that should exist; and the credits tab's three files are AGREED). Nudge number: 233.
