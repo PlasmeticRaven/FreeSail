@@ -532,7 +532,7 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_lying_to.py::test_the_starter_books_trim_rules_sleep_through_a_heave_to_and_wake_after_it",
         "test_lying_to.py::test_the_tending_costs_the_watch_its_hands_and_the_relief_takes_them_over",
         "test_log_lines.py::test_a_standing_order_with_nothing_to_do_says_so_once_a_watch_for_each_reason",
-        "test_tackle_orders.py::test_the_goulets_eight_hours_give_at_most_five_lines_the_first_urgent",
+        "test_tackle_orders.py::test_the_goulets_eight_hours_give_at_most_five_lines_of_her_riding",
         # package 37h: the pilot's hail answered and unanswered, his boat in company with a
         # fast ship, and his leaving at the anchor, each an hour or more of sailing
         "test_ports.py::test_the_pilot_unanswered_keeps_company_hails_once_more_and_bears_away",
