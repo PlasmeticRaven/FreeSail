@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 03:21 UTC (PACKAGE 135 AFTER THE OWNER'S WORD: the pilot as played is the floor; the plan written against the pilot switch by switch, checked by another; the sail held aback by its mast comes forward as step 1b with a test by state; the default switches only when the whole is at least the pilot, on the owner's word; the key g bound only under ?view=webgl or taken out until then; no partial step shown to the owner). Nudge number: 191.
+Latest note: 2026-12-11, 06:26 UTC (STEP 1 OF PACKAGE 135 IS MERGED, the trunk at 53260950; step 1b next at the gate on the trunk as it stands, then the small hash of today's view; no reply needed). Nudge number: 210.
