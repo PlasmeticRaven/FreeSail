@@ -143,7 +143,7 @@ Each changed copy is a worktree of the hash with one change; the truths named ar
 | C8 | `_station_held` counts a restored station not yet seated | 7-902 | c fails (index 18, tick 110: the officer paused in the replay); a, b pass |
 | C9 | `restore` never seats a station at its place | 7-902 | c fails (index 16, tick 100: the lookout seated before the officer's reply); a, b pass |
 
-The second pass's changed copies, each a worktree of 83c9873a with one change, the truth named run alone (`--slow`):
+The second pass's changed copies, each a worktree of 982f864c with one change, the truth named run alone (`--slow`):
 
 | Copy | The change | Truth | Result |
 |---|---|---|---|
@@ -155,6 +155,12 @@ The second pass's changed copies, each a worktree of 83c9873a with one change, t
 | C15 | a visitor's note given to the station of its name aboard | 7-905 g | fails |
 | C16 | a save cut short read by the decoder's words | 7-904 b | fails |
 | C17 | the log's marks not read | 7-905 | fails |
+| C18 | a driven station's own sleep not set back at his state's next act | 7-905 f | fails |
+| C19 | a station taken out of his sleep by his state's act not woken by his needs | 7-905 f | fails |
+| C20 | a ship the whole replay did not make not said | 7-905 | fails |
+| C21 | the log said the play's wherever one mark was checked | 7-905 | fails |
+
+A sweep at 982f864c: each of four saves loaded to about ninety ticks spread over its game and whole (`two_doors` a and b, by the transcript; the `follow` scene; the trunk's fixture as this build's own, by its acts): no parting, no notes, no ship missing said on any of the 370 loads.
 
 Each truth of the second pass (7-904 b, 7-905 b to g) was also run against 1613ebde, the hash sent back, with this pass's test file beside its code: all seven fail there.
 
@@ -181,35 +187,35 @@ Each truth of the second pass (7-904 b, 7-905 b to g) was also run against 1613e
 
 ## 5. The loader's words as served
 
-Quoted afresh in the second pass, at 83c9873a. Each save was loaded at the console's prompt (`console.start_world` and `loaded_words`, as `--load` prints them) and through the harbour (`POST /api/harbour/start {"load": ...}` on the server's own app, the start's `lines`, as the page shows them). The saves are the truths' scenes: `two_doors` as saved; the trunk's fixture as this build's own; the same stripped of its acts; the save of `two_doors` with the officer's reply of tick 20 moved to tick 22 (a replay that truly parts), and the same marked as made on Windows; the save of `two_doors` with one entry of the officer's journal changed (notes that differ, the log the play's); and the trunk's fixture as it is, another build's. The paths are the scratch directory's; `rules` is the fingerprint of the tree the words were taken on.
+Quoted afresh in the second pass, at 982f864c, after the reader's findings. Each save was loaded at the console's prompt (`console.start_world` and `loaded_words`, as `--load` prints them) and through the harbour (`POST /api/harbour/start {"load": ...}` on the server's own app, the start's `lines`, as the page shows them). The saves are the truths' scenes: `two_doors` as saved; the trunk's fixture as this build's own; the same stripped of its acts; the save of `two_doors` with the officer's reply of tick 20 moved to tick 22 (a replay that truly parts), and the same marked as made on Windows; the save of `two_doors` with one entry of the officer's journal changed (notes that differ, the log the play's); and the trunk's fixture as it is, another build's. The paths are the scratch directory's; `rules` is the fingerprint of the tree the words were taken on.
 
 **A new save (two stations, this build).**
 
 At the prompt (`--load`):
 
 > Loaded a-new-save.json: replayed to tick 1200, Morning watch (04:20); the log's digest is a383e1b020558692.  
-> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules b8b5c0c375d7316f).  
+> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules 78ea604cbb7d1237).  
 
 In the harbour (the start's `lines`, as the page shows them):
 
 > The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).  
-> Loaded /tmp/tmp_xi8ooj4/h-a-new-save.json/saves/a-new-save.json: replayed to tick 1200, Morning watch (04:20); the log's digest is a383e1b020558692.  
-> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules b8b5c0c375d7316f).  
+> Loaded /tmp/tmpl8asdroa/h-a-new-save.json/saves/a-new-save.json: replayed to tick 1200, Morning watch (04:20); the log's digest is a383e1b020558692.  
+> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules 78ea604cbb7d1237).  
 
 **A save from before, replayed by its stations' acts (the trunk's, as this build's own).**
 
 At the prompt (`--load`):
 
 > Loaded a-save-from-before-replayed-by-its-stati.json: replayed to tick 1800, Morning watch, 1 bell (04:30); the log's digest is 54b0d06aad11680b.  
-> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules b8b5c0c375d7316f).  
+> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules 78ea604cbb7d1237).  
 > This save is from before each station's reply was kept in its place, so it was replayed by its stations' acts, which give the log as it was played.  
 > A station taken up from here begins again from its brief and its journal, not from its conversation as it was played; its deck and the captain's leave stand as at the save.  
 
 In the harbour (the start's `lines`, as the page shows them):
 
 > The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).  
-> Loaded /tmp/tmp_xi8ooj4/h-a-save-from-before-replayed-by-its-stati.json/saves/a-save-from-before-replayed-by-its-stati.json: replayed to tick 1800, Morning watch, 1 bell (04:30); the log's digest is 54b0d06aad11680b.  
-> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules b8b5c0c375d7316f).  
+> Loaded /tmp/tmpl8asdroa/h-a-save-from-before-replayed-by-its-stati.json/saves/a-save-from-before-replayed-by-its-stati.json: replayed to tick 1800, Morning watch, 1 bell (04:30); the log's digest is 54b0d06aad11680b.  
+> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules 78ea604cbb7d1237).  
 > This save is from before each station's reply was kept in its place, so it was replayed by its stations' acts, which give the log as it was played.  
 > A station taken up from here begins again from its brief and its journal, not from its conversation as it was played; its deck and the captain's leave stand as at the save.  
 
@@ -218,15 +224,15 @@ In the harbour (the start's `lines`, as the page shows them):
 At the prompt (`--load`):
 
 > Loaded a-save-with-neither.json: replayed to tick 1800, Morning watch, 1 bell (04:30); the log's digest is 100108749e83f163.  
-> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules b8b5c0c375d7316f).  
+> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules 78ea604cbb7d1237).  
 > This save is from before each station's reply was kept in its place, and before its stations' acts were kept whole: its stations' replies are given again where this replay asks for them, so from Morning watch (04:00), tick 20, its stations' first reply, its replay may part from the game as it was played.  
 > A station's notes are not all as written in play: the officer of the watch's aboard the Amazon from Morning watch (04:00), tick 40 (2 of its 9 entries). They are a station's notes alone: the log is as replayed, the save holding none of the play's to check it by.  
 
 In the harbour (the start's `lines`, as the page shows them):
 
 > The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).  
-> Loaded /tmp/tmp_xi8ooj4/h-a-save-with-neither.json/saves/a-save-with-neither.json: replayed to tick 1800, Morning watch, 1 bell (04:30); the log's digest is 100108749e83f163.  
-> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules b8b5c0c375d7316f).  
+> Loaded /tmp/tmpl8asdroa/h-a-save-with-neither.json/saves/a-save-with-neither.json: replayed to tick 1800, Morning watch, 1 bell (04:30); the log's digest is 100108749e83f163.  
+> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules 78ea604cbb7d1237).  
 > This save is from before each station's reply was kept in its place, and before its stations' acts were kept whole: its stations' replies are given again where this replay asks for them, so from Morning watch (04:00), tick 20, its stations' first reply, its replay may part from the game as it was played.  
 > A station's notes are not all as written in play: the officer of the watch's aboard the Amazon from Morning watch (04:00), tick 40 (2 of its 9 entries). They are a station's notes alone: the log is as replayed, the save holding none of the play's to check it by.  
 
@@ -235,14 +241,14 @@ In the harbour (the start's `lines`, as the page shows them):
 At the prompt (`--load`):
 
 > Loaded a-replay-that-parted-the-same-system.json: replayed to tick 1200, Morning watch (04:20); the log's digest is eabcd4a8d9468b5d.  
-> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules b8b5c0c375d7316f).  
+> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules 78ea604cbb7d1237).  
 > Its replay parted from the game as it was played between Morning watch (04:00), tick 20, and Morning watch (04:00), tick 35. From there the log is another game's from the same beginning.  
 
 In the harbour (the start's `lines`, as the page shows them):
 
 > The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).  
-> Loaded /tmp/tmp_xi8ooj4/h-a-replay-that-parted-the-same-system.json/saves/a-replay-that-parted-the-same-system.json: replayed to tick 1200, Morning watch (04:20); the log's digest is eabcd4a8d9468b5d.  
-> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules b8b5c0c375d7316f).  
+> Loaded /tmp/tmpl8asdroa/h-a-replay-that-parted-the-same-system.json/saves/a-replay-that-parted-the-same-system.json: replayed to tick 1200, Morning watch (04:20); the log's digest is eabcd4a8d9468b5d.  
+> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules 78ea604cbb7d1237).  
 > Its replay parted from the game as it was played between Morning watch (04:00), tick 20, and Morning watch (04:00), tick 35. From there the log is another game's from the same beginning.  
 
 **A replay that parted, made on another system (the same, the save made on Windows).**
@@ -250,15 +256,15 @@ In the harbour (the start's `lines`, as the page shows them):
 At the prompt (`--load`):
 
 > Loaded a-replay-that-parted-made-on-another-sys.json: replayed to tick 1200, Morning watch (04:20); the log's digest is eabcd4a8d9468b5d.  
-> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules b8b5c0c375d7316f).  
+> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules 78ea604cbb7d1237).  
 > Its replay parted from the game as it was played between Morning watch (04:00), tick 20, and Morning watch (04:00), tick 35. From there the log is another game's from the same beginning.  
 > It was made on another system (Windows, Python 3.12; this is Linux, Python 3.11): a long day's last hours can sail otherwise on another system, which may be the reason.  
 
 In the harbour (the start's `lines`, as the page shows them):
 
 > The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).  
-> Loaded /tmp/tmp_xi8ooj4/h-a-replay-that-parted-made-on-another-sys.json/saves/a-replay-that-parted-made-on-another-sys.json: replayed to tick 1200, Morning watch (04:20); the log's digest is eabcd4a8d9468b5d.  
-> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules b8b5c0c375d7316f).  
+> Loaded /tmp/tmpl8asdroa/h-a-replay-that-parted-made-on-another-sys.json/saves/a-replay-that-parted-made-on-another-sys.json: replayed to tick 1200, Morning watch (04:20); the log's digest is eabcd4a8d9468b5d.  
+> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules 78ea604cbb7d1237).  
 > Its replay parted from the game as it was played between Morning watch (04:00), tick 20, and Morning watch (04:00), tick 35. From there the log is another game's from the same beginning.  
 > It was made on another system (Windows, Python 3.12; this is Linux, Python 3.11): a long day's last hours can sail otherwise on another system, which may be the reason.  
 
@@ -267,14 +273,14 @@ In the harbour (the start's `lines`, as the page shows them):
 At the prompt (`--load`):
 
 > Loaded a-station's-notes-that-differ-the-log-th.json: replayed to tick 1200, Morning watch (04:20); the log's digest is a383e1b020558692.  
-> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules b8b5c0c375d7316f).  
+> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules 78ea604cbb7d1237).  
 > A station's notes are not all as written in play: the officer of the watch's aboard the Amazon from Morning watch (04:00), tick 55 (1 of its 181 entries). They are a station's notes alone: the log is the play's.  
 
 In the harbour (the start's `lines`, as the page shows them):
 
 > The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).  
-> Loaded /tmp/tmp_xi8ooj4/h-a-station's-notes-that-differ-the-log-th.json/saves/a-station's-notes-that-differ-the-log-th.json: replayed to tick 1200, Morning watch (04:20); the log's digest is a383e1b020558692.  
-> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules b8b5c0c375d7316f).  
+> Loaded /tmp/tmpl8asdroa/h-a-station's-notes-that-differ-the-log-th.json/saves/a-station's-notes-that-differ-the-log-th.json: replayed to tick 1200, Morning watch (04:20); the log's digest is a383e1b020558692.  
+> Replayed from its journal: there is no checkpoint beside the save. The save is this build's (m7, rules 78ea604cbb7d1237).  
 > A station's notes are not all as written in play: the officer of the watch's aboard the Amazon from Morning watch (04:00), tick 55 (1 of its 181 entries). They are a station's notes alone: the log is the play's.  
 
 **Another build's save, replayed by its stations' acts (the trunk's as it is).**
@@ -282,16 +288,16 @@ In the harbour (the start's `lines`, as the page shows them):
 At the prompt (`--load`):
 
 > Loaded another-build's-save-replayed-by-its-sta.json: replayed to tick 1800, Morning watch, 1 bell (04:30); the log's digest is 54b0d06aad11680b.  
-> The save was written by another build (m7, rules 856a6270cdacdd9a); this is m7, rules b8b5c0c375d7316f.  
-> Its stations were replayed as they played, each order and word at its minute, since there is no checkpoint beside the save: the log may differ from the one that was watched only where this build's rules differ.  
+> The save was written by another build (m7, rules 856a6270cdacdd9a); this is m7, rules 78ea604cbb7d1237.  
+> Its stations were replayed as they played, each order and word at its moment, since there is no checkpoint beside the save: the log may differ from the one that was watched only where this build's rules differ.  
 > A station taken up from here begins again from its brief and its journal, not from its conversation as it was played; its deck and the captain's leave stand as at the save.  
 
 In the harbour (the start's `lines`, as the page shows them):
 
 > The book of standing orders is empty. Begin with none, give your own, or load the starter book: read the standing orders from data/standing_orders/starter.orders (the primer's chapter 11, 'The starting book', gives each routine with its reason).  
-> Loaded /tmp/tmp_xi8ooj4/h-another-build's-save-replayed-by-its-sta.json/saves/another-build's-save-replayed-by-its-sta.json: replayed to tick 1800, Morning watch, 1 bell (04:30); the log's digest is 54b0d06aad11680b.  
-> The save was written by another build (m7, rules 856a6270cdacdd9a); this is m7, rules b8b5c0c375d7316f.  
-> Its stations were replayed as they played, each order and word at its minute, since there is no checkpoint beside the save: the log may differ from the one that was watched only where this build's rules differ.  
+> Loaded /tmp/tmpl8asdroa/h-another-build's-save-replayed-by-its-sta.json/saves/another-build's-save-replayed-by-its-sta.json: replayed to tick 1800, Morning watch, 1 bell (04:30); the log's digest is 54b0d06aad11680b.  
+> The save was written by another build (m7, rules 856a6270cdacdd9a); this is m7, rules 78ea604cbb7d1237.  
+> Its stations were replayed as they played, each order and word at its moment, since there is no checkpoint beside the save: the log may differ from the one that was watched only where this build's rules differ.  
 > A station taken up from here begins again from its brief and its journal, not from its conversation as it was played; its deck and the captain's leave stand as at the save.
 
 ## 6. A fault found on the way, not mended (another package's)
@@ -327,7 +333,8 @@ In the harbour (the start's `lines`, as the page shows them):
   - the tiers of the first build on 1845efbd (section 8).
 - **The second pass:**
   - 1613ebde, the hash sent back, in a worktree: the lead's shapes 1, 2, 3 b, 3 c, 3 d and 4 reproduced by scenes of my own, and the seven truths of the pass failing there;
-  - 83c9873a: the removal table C10 to C17, the loader's words of section 5, the cost of the marks, the prize-master save's words (section 6);
+  - 83c9873a: the cost of the marks, the prize-master save's words (section 6), the scenarios with no station;
+  - 982f864c (after the reader's findings): the removal table C10 to C21, the loader's words of section 5, the reader's scenes again, a sweep of loads to many ticks;
   - the tiers on the hash reported (section 8).
 - **A game with no station, two hours of each of three shipped scenarios** (`data/scenarios/first-action.yaml`, `first-passage.yaml`, `merchant-brig.yaml`), played, saved and loaded by `load_report`. The play's and the replay's digests:
 
