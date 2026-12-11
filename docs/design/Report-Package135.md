@@ -771,3 +771,54 @@ The keys page and the plan carry nudge 208's rulings on `pkg-135-plan`, at 8c825
   step reads its part's setting there, beside its switch, and no step comes back. Placed after
   step 9 instead, the step would reopen six parts and stand before the owner's word on the
   default view.
+
+# Package 135, the credits hash: the chart's sources in a tab of the harbour (report)
+
+The pilot's builder, 11 December 2026, for the lead. The brief is the lead's nudge 230: the tab
+ruled as the plan proposed it (`pkg-135-plan` at 7470f528, section 12), after the owner's word in
+nudge 228 that the chart's sources go off the chart. The line on the chart (`pkg-135-attribution`
+at 97d17b2d) is neither merged nor reworked. This report follows the keys hash's, at the end of
+this file.
+
+## 0. Stopped before the code, on three files the card does not name
+
+- **A sixth tab fails a test of the trunk's.** In `tests/test_harbour.py`,
+  `test_the_primer_and_the_readme_name_the_tabs_and_the_first_game_the_page_has`
+  (package 96b, step 11) reads the tab buttons of `client/harbour.html` and asserts they are the
+  five. It also asserts that `README.md` and `docs/primer/01-the-ship.md` each name every tab
+  in bold.
+- **So the tab needs three files the card does not name:**
+  - `tests/test_harbour.py`: that test's list of tabs gains `"credits"`. The pin moves with the
+    page, and nothing is loosened;
+  - `README.md`: the harbour's paragraph names **credits** after **settings**, in one clause (the
+    chart's sources and their notices, out of the way of play);
+  - `docs/primer/01-the-ship.md`: the harbour's other tabs name **credits**, in one sentence.
+- **By the stop rule none of them is edited.** The tab is built meanwhile and kept off this
+  branch, so that no run is spent on a hash that fails a test. When the three are ruled in, the
+  hash is the tab, its browser tests, `tests/conftest.py`'s slow list and those three, and both
+  tiers are run on it whole.
+
+## 1. What the tab is, as built
+
+- **A sixth tab, `credits`, after `settings`,** reached by the keyboard as the other five are
+  (each a button), with a focus that can be seen. Nothing new on the game's page.
+- **The chart's sources, whole, as `/api/chart` serves them,** set as text, never as markup, and
+  never copied into the page: the tab follows the served words, so the chart session's word on
+  EMODnet's licence comes with no change here.
+- **When it asks.** The tab asks when it is opened, and again when the game in play changes. It
+  asks `/api/chart` only when the game's state has a reckoning, as the game's page asks
+  (`client/map.js`, `askChart`). A world without a chart answers that route with a 404, which
+  Chromium writes to the console as an error. Every scenario of the game has both a reckoning
+  and a chart, or neither: measured over all 49 files of `data/scenarios` (46 with both, 3 with
+  neither). A world with a position given and no chart named would have the one without the
+  other, and the game's page would ask in vain as the tab would; that is the trunk's, and no
+  scenario is such.
+- **A game with no chart** opens the tab and says so: the sea is the open plane, so no chart's
+  data are shown and no chart's sources are named. Where the licences are kept is said either
+  way.
+- **Each licence named, as the served words name it.** The licences' names are in the
+  manifest (`sources.*.licence_name`, with each text's file under `docs/references/licences`),
+  and `/api/chart` does not serve them. The tab says where they are kept. To name each licence
+  beside its source apart from the words, `/api/chart` would serve the manifest's sources
+  beside `attribution`: `freesail/api/queries.py` and the chart session's word, not this
+  hash's.
