@@ -704,7 +704,19 @@ def test_truth_7_967_three_answers_water_a_built_height_and_land_with_none_built
         w = chart.land_heights_window(key, r0, r1, c0, c1)
         raw = layer.window(r0, r1, c0, c1)
         assert w.heights.shape == w.land.shape == (r1 - r0, c1 - c0)
+        assert w.land.dtype == bool
         assert _straddle_faults(chart, w, key, r0, c0, raw) == [], key
+        if key == "2":
+            # the point's reader on the same cells: water None, unbuilt land outside NaN
+            for i in range(0, r1 - r0, 3):
+                lat = (r0 + i + offset) * step / 3600.0 - 90.0
+                for j in range(0, c1 - c0, 3):
+                    lon = (c0 + j + offset) * step / 3600.0 - 180.0
+                    v = chart.land_height_at(Position(lat, lon))
+                    if not w.land[i, j]:
+                        assert v is None, (lat, lon)
+                    elif lon < BOX["west"]:
+                        assert math.isnan(v), (lat, lon)
         edge = math.ceil(((BOX["west"] + 180) * 3600 - offset * step) / step) - c0
         cases = {
             "water": int((~w.land).sum()),
@@ -907,14 +919,27 @@ def test_truth_7_962_a_work_is_taken_out_by_its_own_footprint_and_no_hill_with_i
     for c in range(22, 51):
         assert g(36, c) == g(36, c, "raw") == pytest.approx(20.0)  # beside the sea
     assert g(45, 20) == pytest.approx(70.0)  # outside the area
-    (w,) = changed
-    assert w["lowered"] == 9 and w["lowered_most_m"] == 50.0 and w["highest_after_m"] == 140.0
-    assert w["lowered_on_relief_over_m"] == 0
-    assert w["greatest_step_m"]["left_by_the_taking_out"] == 0.0
+    # the whole record, as the build writes it (the old: 49 samples of a box, 9 lowered by
+    # 50 m; now the area's 783 samples, the same 9 lowered by 50 m, the hill's 140 m its
+    # highest before and after)
+    assert changed == [
+        {
+            "id": "a-work",
+            "samples": 783,
+            "lowered": 9,
+            "highest_before_m": 140.0,
+            "highest_after_m": 140.0,
+            "lowered_most_m": 50.0,
+            "lowered_mean_m": 50.0,
+            "lowered_on_relief_over_m": 0,
+            "greatest_step_m": {"model": 50.0, "ground": 20.0, "left_by_the_taking_out": 0.0},
+        }
+    ]
     # natural ground the work names within its area keeps the model's surface
     works[0]["except"] = [{"name": "a hill", "box": deg(29, 33, 29, 33)}]
     ground, changed = tool.build_ground(m, box, works)
-    assert g(31, 31) == pytest.approx(70.0) and changed[0]["lowered"] == 0
+    assert g(31, 31) == pytest.approx(70.0)
+    assert (changed[0]["samples"], changed[0]["lowered"]) == (783 - 25, 0)
 
 
 def test_truth_7_963_the_works_file_and_the_steps_the_works_leave_in_the_layer(chart):
@@ -941,10 +966,28 @@ def test_truth_7_963_the_works_file_and_the_steps_the_works_leave_in_the_layer(c
     f = load_manifest()["regions"][REGION]["heights"]["pieces"]["cartagena"]["figures"]
     listed = {w["id"]: w for w in f["works"]}
     assert set(listed) == set(works)
+    # old beside new: by the boxes, the tanks 73.1 m to 50.1 (671 of 754 lowered) and the
+    # town 45.3 to 23.0 (4,182 of 5,471); by the footprint, within the wider areas (their
+    # highest a hill's, kept), these
+    figures = {
+        w["id"]: (
+            w["samples"],
+            w["lowered"],
+            w["highest_before_m"],
+            w["highest_after_m"],
+            w["lowered_most_m"],
+            w["lowered_mean_m"],
+        )
+        for w in listed.values()
+    }
+    assert figures == {
+        "escombreras-tanks": (6643, 1471, 278.1, 278.1, 19.9, 2.6),
+        "cartagena-town-roofs": (7207, 3024, 94.4, 94.4, 24.5, 2.8),
+        "cartagena-north-roofs": (6820, 3072, 45.3, 40.7, 24.5, 2.4),
+    }
     for w in listed.values():
-        assert w["lowered"] > 1000 and w["lowered_on_relief_over_m"] == 0, w["id"]
+        assert w["lowered_on_relief_over_m"] == 0, w["id"]
         assert w["greatest_step_m"]["left_by_the_taking_out"] <= 7.0, w["id"]
-    assert listed["escombreras-tanks"]["highest_after_m"] == 278.1  # the hill's, untouched
     # across the first boxes' edges (37.58111 N along 0.930 W: 30.1 m inside, 60.6 m out)
     for lat, west, east, most in (
         (37.58111, -0.93028, -0.92972, 10.0),
@@ -965,6 +1008,10 @@ def test_truth_7_964_a_ports_piece_holds_every_land_point_above_the_highest_tide
     top = tool.highest_tide_grid(BOX)
     f = manifest["regions"][REGION]["heights"]["pieces"]["cartagena"]["figures"]
     assert "seen" not in f
+    # the town behind the arsenal, west of the town's area: the model's 7 m, not the fill's 27
+    behind = Position(37.5966, -0.9963)
+    assert chart.elevation_at(behind) > 25.0
+    assert 6.0 < chart.land_height_at(behind) < 8.0
     assert (f["1s"]["held"], f["1s"]["intertidal"]) == (82476, 1036)
     assert (f["2"]["held"], f["2"]["intertidal"]) == (9104, 131)
     one = [x for x in chart.heights if x.key == "1s"][0]
