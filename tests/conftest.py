@@ -861,6 +861,11 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # 2026-11-28
         "test_tartane.py::test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands"
         "_called_if_too_few",
+        # package 90, the heave-to with the trunk merged (the lead's nudge 221): the polacre probe
+        # from her anchor in Groix road, weighed and hove to, in 8, 15 and 25 kn (5.9 to 8.9 s
+        # each on three workers), 2026-12-11
+        "test_lying_to_canvas.py::test_a_heave_to_given_as_she_weighs_waits_for_her_reefs_where"
+        "_wanted_and_lies_to",
     }
 )
 
@@ -934,6 +939,7 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_with_no_lateen",
         "test_lateen_whole.py::test_truth_filled_away_with_no_way_on_her_no_ship_without_a_whole"
         "_lateen_casts",
+        "test_lying_to_canvas.py::test_the_rule_reaches_the_polacre_alone",
         "test_magazine.py::test_the_eight_files_keep_their_charges_as_filed_and_the_new_ships"
         "_take_the_table",
         "test_mends_75.py::test_every_ship_files_own_hands_name_numbered_work_and_are_refused_in"

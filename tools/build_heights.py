@@ -106,32 +106,6 @@ CONTRADICTED_FRACTION = 0.1
 CONTRADICTED_M = 5.0
 FEATURE_RADIUS_M = 300.0
 M_PER_DEG = 111_120.0
-# Seen from the water (the lead's ruling C, as step 0 proposed it; each choice a judgement):
-# eyes on the chart's water on two rings, 0.4 to 1.4 km and 7.5 to 8.5 km off its shore, one
-# every 2 km along it, at a masthead's 20 m; rays every half degree out to 20 miles (the
-# ruling: to the greatest visibility the game serves where a region has land above 1,000 m,
-# which Cartagena's piece has not); the earth's curve less the navigator's refraction; the
-# ground of each level-2 cell its highest sample. A cell is seen if its top stands above every
-# nearer sample on some ray; the seen cells and one cell about them are held, and the rest of
-# the land is land with no height built (the chart's reader answers it so, never with the
-# depth tiles' fill: the lead's ruling of 2026-12-11, 16:16).
-SEEN_RINGS_M = ((400.0, 1400.0), (7500.0, 8500.0))
-SEEN_EYE_SPACING_M = 2000.0
-SEEN_EYE_M = 20.0
-SEEN_RAY_DEG = 0.5
-SEEN_REACH_NM = 20.0
-HIGH_LAND_M = 1000.0
-SEEN_REFRACTION = 0.13
-EARTH_RADIUS_M = 6_371_000.0
-SEEN_MARGIN_CELLS = 1
-# Land not seen was left to the depth tiles' fill when this was built; where that fill stands
-# more than this over the model's ground it would raise a hill the model has not (the town's
-# low ground behind the arsenal: the fill 27 m, the model 7 m), so that land is held too
-# (judgement). Since the lead's ruling of 2026-12-11, 16:16, the reader never serves the fill,
-# and this rule holds the model where the view would otherwise draw its own stand-in.
-FILL_OVER_MODEL_M = 5.0
-# how far about a piece's box the eyes and the ground between them are taken
-SEEN_EXTENT_DEG = 0.12
 
 
 # ---------------------------------------------------------------------------
@@ -228,24 +202,11 @@ def load_works(region: str, root: Path = CHARTS_DIR) -> list[dict[str, Any]]:
         return []
     doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     works = list(doc.get("works") or [])
-    sides = {"south", "north", "west", "east"}
     for w in works:
         b = w.get("box") or {}
-        if not (w.get("id") and w.get("reason") and sides <= set(b)):
+        if not (w.get("id") and w.get("reason") and {"south", "north", "west", "east"} <= set(b)):
             raise SystemExit(f"{path}: a work needs an id, a reason and a box: {w}")
-        for x in w.get("except") or []:
-            if not (x.get("name") and sides <= set(x.get("box") or {})):
-                raise SystemExit(f"{path}: an exception in {w['id']} needs a name and a box: {x}")
     return works
-
-
-def _in_box(la: np.ndarray, lo: np.ndarray, b: dict[str, float]) -> np.ndarray:
-    return (
-        (la >= b["south"] * 3600)
-        & (la <= b["north"] * 3600)
-        & (lo >= b["west"] * 3600)
-        & (lo <= b["east"] * 3600)
-    )
 
 
 def build_ground(
@@ -262,11 +223,8 @@ def build_ground(
     changed: list[dict[str, Any]] = []
     for w in works:
         b = w["box"]
-        sel = _in_box(la, lo, b)
-        # within a work's box the natural ground it names (a hill the town is built over)
-        # keeps the model's surface
-        for x in w.get("except") or []:
-            sel &= ~_in_box(la, lo, x["box"])
+        sel = (la >= b["south"] * 3600) & (la <= b["north"] * 3600)
+        sel &= (lo >= b["west"] * 3600) & (lo <= b["east"] * 3600)
         if not sel.any():
             continue
         coslat = math.cos(math.radians((b["south"] + b["north"]) / 2))
@@ -290,7 +248,6 @@ def build_ground(
             if q < ground[r, c]:
                 ground[r, c] = q
         lower = sel & (ground < raw)
-        drop = raw[lower] - ground[lower]
         changed.append(
             {
                 "id": w["id"],
@@ -298,130 +255,9 @@ def build_ground(
                 "lowered": int(lower.sum()),
                 "highest_before_m": round(float(raw[sel].max()), 1),
                 "highest_after_m": round(float(ground[sel].max()), 1),
-                "lowered_most_m": round(float(drop.max()), 1) if drop.size else 0.0,
-                "lowered_mean_m": round(float(drop.mean()), 1) if drop.size else 0.0,
             }
         )
     return Ground(lat0, lon0, raw, ground), changed
-
-
-# ---------------------------------------------------------------------------
-# Seen from the water (the lead's ruling C)
-# ---------------------------------------------------------------------------
-
-
-@dataclass
-class Seen:
-    """Which level-2 cells (global rows and columns, centres on odd multiples of 1.5") of a
-    piece's surroundings are seen from the water, the margin added; and the test's figures."""
-
-    row0: int
-    col0: int
-    mask: np.ndarray
-    figures: dict[str, Any]
-
-    def at_cells(self, rows: np.ndarray, cols: np.ndarray) -> np.ndarray:
-        r, c = np.broadcast_arrays(np.asarray(rows) - self.row0, np.asarray(cols) - self.col0)
-        ok = (r >= 0) & (r < self.mask.shape[0]) & (c >= 0) & (c < self.mask.shape[1])
-        out = np.zeros(np.broadcast(r, c).shape, dtype=bool)
-        out[ok] = self.mask[r[ok], c[ok]]
-        return out
-
-
-def seen_from_water(
-    chart: Chart, mosaic: dem_reader.DemMosaic, ground: Ground, box: dict[str, float]
-) -> Seen:
-    """The level-2 cells of a box seen from the chart's water by the step-0 test: the land
-    the chart has (above its datum), each cell's top the highest of the model's samples in it
-    (the works taken out within the box), the water at 0."""
-    ext = SEEN_EXTENT_DEG
-    row0 = math.floor((box["south"] - ext + 90) * 1200)
-    row1 = math.ceil((box["north"] + ext + 90) * 1200)
-    col0 = math.floor((box["west"] - ext + 180) * 1200)
-    col1 = math.ceil((box["east"] + ext + 180) * 1200)
-    R, C = row1 - row0, col1 - col0
-    clat = ((np.arange(row0, row1) + 0.5) * 3.0) - 90 * 3600  # arc-seconds
-    clon = ((np.arange(col0, col1) + 0.5) * 3.0) - 180 * 3600
-    land = np.zeros((R, C), dtype=bool)
-    water = np.zeros((R, C), dtype=bool)
-    for i in range(R):
-        for j in range(C):
-            e = chart.elevation_at(Position(clat[i] / 3600.0, clon[j] / 3600.0))
-            if e is not None:
-                land[i, j] = e > 0.0
-                water[i, j] = e < 0.0
-    LA, LO = np.meshgrid(clat, clon, indexing="ij")
-    top = np.full((R, C), -np.inf)
-    inside = _in_box(LA, LO, {k: v for k, v in box.items()})
-    for di in (-1.0, 0.0, 1.0):
-        for dj in (-1.0, 0.0, 1.0):
-            v = mosaic.at(LA + di, LO + dj)
-            # within the box the ground the layer holds (the works taken out)
-            v = np.where(inside, ground.sample(LA + di, LO + dj), v)
-            top = np.maximum(top, v)
-    top = np.where(land, np.maximum(top, 0.0), 0.0)
-    cy = 3.0 * M_PER_DEG / 3600.0
-    cx = cy * math.cos(math.radians((box["south"] + box["north"]) / 2))
-    dist = build_charts.distance_field(land, cy, cx)
-    eyes: list[tuple[int, int]] = []
-    step = max(1, int(round(SEEN_EYE_SPACING_M / cy)))
-    for lo_m, hi_m in SEEN_RINGS_M:
-        cand = water & (dist > lo_m) & (dist < hi_m)
-        for i in range(0, R, step):
-            for j in range(0, C, step):
-                w = cand[i : i + step, j : j + step]
-                if w.any():
-                    a, q = np.argwhere(w)[0]
-                    eyes.append((i + int(a), j + int(q)))
-    high = bool((top > HIGH_LAND_M).any())
-    reach_m = SEEN_REACH_NM * units_nm()
-    ds = np.arange(min(cx, cy), reach_m, min(cx, cy))
-    ang = np.radians(np.arange(0.0, 360.0, SEEN_RAY_DEG))
-    drop = ds**2 * (1 - SEEN_REFRACTION) / (2 * EARTH_RADIUS_M)
-    seen = np.zeros((R, C), dtype=bool)
-    for i, j in eyes:
-        yy = i + 0.5 + np.outer(np.cos(ang), ds) / cy
-        xx = j + 0.5 + np.outer(np.sin(ang), ds) / cx
-        ok = (yy >= 0) & (yy < R) & (xx >= 0) & (xx < C)
-        yi = np.clip(yy.astype(int), 0, R - 1)
-        xi = np.clip(xx.astype(int), 0, C - 1)
-        h = np.where(ok, top[yi, xi], 0.0) - drop
-        a = (h - SEEN_EYE_M) / ds
-        prior = np.maximum.accumulate(
-            np.concatenate([np.full((len(ang), 1), -np.inf), a[:, :-1]], axis=1), axis=1
-        )
-        vis = ok & (a >= prior) & land[yi, xi]
-        seen[yi[vis], xi[vis]] = True
-    grown = seen.copy()
-    for _ in range(SEEN_MARGIN_CELLS):
-        g = grown.copy()
-        g[1:, :] |= grown[:-1, :]
-        g[:-1, :] |= grown[1:, :]
-        g[:, 1:] |= grown[:, :-1]
-        g[:, :-1] |= grown[:, 1:]
-        g[1:, 1:] |= grown[:-1, :-1]
-        g[1:, :-1] |= grown[:-1, 1:]
-        g[:-1, 1:] |= grown[1:, :-1]
-        g[:-1, :-1] |= grown[1:, 1:]
-        grown = g
-    grown &= land
-    in_box = inside & land
-    figures = {
-        "eyes": len(eyes),
-        "eye_m": SEEN_EYE_M,
-        "reach_nm": SEEN_REACH_NM,
-        "land_above_1000_m": high,
-        "box_land_cells": int(in_box.sum()),
-        "box_seen_cells": int((seen & in_box).sum()),
-        "box_held_cells": int((grown & in_box).sum()),
-    }
-    return Seen(row0, col0, grown, figures)
-
-
-def units_nm() -> float:
-    from freesail import units
-
-    return float(units.NAUTICAL_MILE)
 
 
 # ---------------------------------------------------------------------------
@@ -501,22 +337,10 @@ def held_values(
     return dm.astype(np.uint16), held, at_floor
 
 
-def build_piece(
-    piece: str, cache: Path, fetch: bool, root: Path = CHARTS_DIR, out: Path | None = None
-) -> dict[str, Any]:
-    """Build a piece's layer from the chart under `root`, writing its tiles and the manifest
-    under `out` (the tree's own charts when not given; a reader's scratch folder else, the
-    manifest copied there first)."""
+def build_piece(piece: str, cache: Path, fetch: bool, root: Path = CHARTS_DIR) -> dict[str, Any]:
     spec = PIECES[piece]
     region, box = spec["region"], spec["box"]
     manifest = load_manifest(root)
-    out = root if out is None else out
-    if out != root:
-        out.mkdir(parents=True, exist_ok=True)
-        if not (out / "manifest.yaml").exists():
-            (out / "manifest.yaml").write_text(
-                (root / "manifest.yaml").read_text(encoding="utf-8"), encoding="utf-8"
-            )
     log: list[str] = []
     records = fetch_tiles(spec["tiles"], cache, manifest, fetch, log)
     mosaic = dem_reader.DemMosaic.read([cache / r["file"] for r in records])
@@ -527,8 +351,6 @@ def build_piece(
     top_grid = highest_tide_grid(box)
     report: dict[str, Any] = {"piece": piece, "region": region, "box": box, "log": log}
     report["works"] = works_changed
-    seen = seen_from_water(chart, mosaic, ground, box)
-    report["seen"] = seen.figures
     tiles_out: dict[str, list[dict[str, Any]]] = {"1s": [], "2": []}
 
     # "1s": the model's own samples on whole arc-seconds over the box; held where the
@@ -545,21 +367,10 @@ def build_piece(
     h = ground.sample(LA, LO)
     raise_m = at_points(raise_grid, LA / 3600.0, LO / 3600.0)
     top_m = at_points(top_grid, LA / 3600.0, LO / 3600.0)
-    # seen from the water: a point is held where its level-2 cell is seen (the margin in)
-    seen_1s = seen.at_cells(
-        np.floor((LA + 90 * 3600) / 3.0).astype(int), np.floor((LO + 180 * 3600) / 3.0).astype(int)
-    )
-    over = land - (h + raise_m) > FILL_OVER_MODEL_M
-    keep_1s = seen_1s | over
-    land_unseen = int(((land > top_m) & ~keep_1s).sum())
-    fill_over = int(((land > top_m) & over & ~seen_1s).sum())
-    land = np.where(keep_1s, land, -1e9)
     dm, held, at_floor = held_values(land, h, raise_m, top_m)
     report["1s"] = {
         "points": int(LA.size),
         "held": int(held.sum()),
-        "land_unseen": land_unseen,
-        "held_for_the_fill_over_the_model": fill_over,
         "at_floor": int(at_floor.sum()),
         "highest_m": round(float(dm.max()) * HEIGHT_UNIT_M, 1),
         "raise_m": [round(float(raise_m.min()), 2), round(float(raise_m.max()), 2)],
@@ -579,7 +390,7 @@ def build_piece(
             if not a.any():
                 continue
             name = tile_name("1s", ty, tx)
-            path = out / "heights" / "1s" / f"{name}.npz"
+            path = root / "heights" / "1s" / f"{name}.npz"
             save_layer_tile(path, "1s", a, ty, tx)
             tiles_out["1s"].append(_listed(path, name, ty, tx, "1s", int((a > 0).sum())))
 
@@ -587,14 +398,7 @@ def build_piece(
     # own cell has land above the highest tide; each the mean of the surface at nine points
     # within the cell
     region_tiles = {t["name"]: t for t in manifest["regions"][region]["tiles"]["2"]}
-    figures2 = {
-        "cells": 0,
-        "held": 0,
-        "land_unseen": 0,
-        "held_for_the_fill_over_the_model": 0,
-        "at_floor": 0,
-        "highest_m": 0.0,
-    }
+    figures2 = {"cells": 0, "held": 0, "at_floor": 0, "highest_m": 0.0}
     for name, t in sorted(region_tiles.items()):
         s0, w0 = int(t["south_sec"]), int(t["west_sec"])
         span = 3 * n
@@ -615,14 +419,6 @@ def build_piece(
         landm = np.where(el == tile.nodata, -1e9, el.astype(float) * tile.unit_m)
         rz = at_points(raise_grid, CL / 3600.0, CO / 3600.0)
         tp = at_points(top_grid, CL / 3600.0, CO / 3600.0)
-        grow = (s0 + 90 * 3600) // 3 + np.nonzero(rin)[0]
-        gcol = (w0 + 180 * 3600) // 3 + np.nonzero(cin)[0]
-        seen2 = seen.at_cells(grow[:, None], gcol[None, :])
-        over2 = landm - (hm + rz) > FILL_OVER_MODEL_M
-        keep2 = seen2 | over2
-        figures2["land_unseen"] += int(((landm > tp) & ~keep2).sum())
-        figures2["held_for_the_fill_over_the_model"] += int(((landm > tp) & over2 & ~seen2).sum())
-        landm = np.where(keep2, landm, -1e9)
         dm2, held2, floor2 = held_values(landm, hm, rz, tp)
         a = np.zeros((n, n), dtype=np.uint16)
         a[np.ix_(rin, cin)] = dm2
@@ -636,13 +432,13 @@ def build_piece(
             continue
         ty = (s0 + 90 * 3600) // span
         tx = (w0 + 180 * 3600) // span
-        path = out / "heights" / "2" / f"{name}.npz"
+        path = root / "heights" / "2" / f"{name}.npz"
         save_layer_tile(path, "2", a, ty, tx)
         tiles_out["2"].append(_listed(path, name, ty, tx, "2", int((a > 0).sum())))
     report["2"] = figures2
     report["figures"] = pins(chart, ground, box)
     report["features"] = features_against_model(chart, ground, box)
-    write_manifest(out, region, piece, box, tiles_out, records, report)
+    write_manifest(root, region, piece, box, tiles_out, records, report)
     report["tiles"] = tiles_out
     return report
 
@@ -801,7 +597,6 @@ def write_manifest(
             "2": report["2"],
             "pins": report["figures"],
             "works": report["works"],
-            "seen": report["seen"],
         },
     }
     for key in HEIGHT_LAYERS:
@@ -845,16 +640,8 @@ def main(argv: list[str] | None = None) -> int:
         "--cache", type=Path, required=True, help="the model's tiles, outside the repository"
     )
     ap.add_argument("--fetch", action="store_true", help="fetch the tiles the cache lacks")
-    ap.add_argument(
-        "--out",
-        type=Path,
-        default=None,
-        help="write the tiles and the manifest under this folder (a scratch rebuild; the "
-        "tree's manifest is copied there first) in place of data/charts",
-    )
     args = ap.parse_args(argv)
-    out = args.out.expanduser().resolve() if args.out else None
-    report = build_piece(args.piece, args.cache.expanduser(), args.fetch, out=out)
+    report = build_piece(args.piece, args.cache.expanduser(), args.fetch)
     print(yaml.safe_dump(report, sort_keys=False, allow_unicode=True, width=100))
     return 0
 

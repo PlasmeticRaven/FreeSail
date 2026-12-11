@@ -8,51 +8,19 @@
 # box's samples old beside new.
 #
 # Each work: an id, a name, a box (south, north, west, east in degrees), and its reason with
-# the source that places it. A box is judgement; its place is not. A work may name natural
-# ground within its box (`except`: a hill the town is built over) that keeps the model's
-# surface: the rule takes a box down to the ground within 150 m, and on a hill that ground is
-# the hill's own foot.
-works:
-  - id: escombreras-tanks
-    name: the tank farm of the valley of Escombreras
-    box: {south: 37.575, north: 37.583, west: -0.937, east: -0.930}
-    reason: >-
-      Round tanks standing 10 to 20 m over the valley's floor, seen from the water off the
-      mouth of the valley; the place is the lead's reader's shaded picture of the model
-      (package 147, the list for step 1b, item 8), the tanks being a refinery's of the
-      twentieth century on the period's open valley (the works file's note before: the
-      industry of the valley).
-  - id: cartagena-town-roofs
-    name: the roofs of the modern town of Cartagena
-    box: {south: 37.5955, north: 37.6125, west: -0.995, east: -0.965}
-    reason: >-
-      The town's roofs read 5 to 15 m over their ground and are seen from the harbour's mouth
-      (the lead's reader, package 147, the list for step 1b, item 8). The box is the plain the
-      old town and the modern Ensanche stand on, the arsenal's made ground east of its basin
-      within it; the five hills of the town keep the model's surface (each the samples of 25 m
-      and more about its top, and 90 m more, by the build's own measure of the model; the
-      names by place, judgement).
-    except:
-      - name: the hill of the Concepcion, the castle (66 m)
-        box: {south: 37.5981, north: 37.6041, west: -0.9855, east: -0.9768}
-      - name: the hill of Despenaperros (57 m)
-        box: {south: 37.5989, north: 37.6041, west: -0.9761, east: -0.9693}
-      - name: the Molinete (34 m)
-        box: {south: 37.6017, north: 37.6041, west: -0.9878, east: -0.9843}
-      - name: the hill of San Jose (37 m)
-        box: {south: 37.6031, north: 37.6058, west: -0.9811, east: -0.9773}
-      - name: Monte Sacro (42 m)
-        box: {south: 37.6036, north: 37.6058, west: -0.9836, east: -0.9804}
+# the source that places it. A box is judgement; its place is not.
+works: []
 
 # What stays unmended, and why. In the pieces built:
 unmended:
   - piece: cartagena
     what: >-
-      The power stations and the rest of the industry of the valley of Escombreras beyond the
-      tank farm's box, and the container and bulk quays of the harbour.
+      The industry of the valley of Escombreras (a refinery, its tanks and the power stations
+      east of the town), the modern town's blocks, and the container and bulk quays of the
+      harbour.
     why: >-
-      The quays the chart has as sea hold nothing, so they are never drawn. The rest of the
-      valley's works stand under 10 m over their ground in the model (step 1's measure: no
-      sample in the box stands 30 m over the median of its 5 by 5 neighbours, and those over
-      15 m lie on the hillsides of the Roldan massif and Escombrera), and the lead's reader
-      named the tanks and the town's roofs alone as seen from the water.
+      No source in hand places them (package 147's step 1), and the model shows none standing
+      out of its ground. At 1" a single work is smoothed into its ground. No sample in the box
+      stands 30 m over the median of its 5 by 5 neighbours, and those over 15 m lie on the
+      hillsides of the Roldan massif and Escombrera, not on works. The quays the chart has as
+      sea hold nothing. The rest stand as the model has them until a source places a box.
