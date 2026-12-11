@@ -1237,3 +1237,91 @@ shifted:
 - **My drafted rows read it too:** from 17 kn they assert the end's words begin "Missed stays
   and wore round;" and that `by_the_stern` is True. Under 17 kn they assert "Tacked;" and the
   flag unset. They passed on the scratch tree.
+
+## 18. 2026-12-11: the two tacks left on the old tack in 17 kn, their lines whole
+
+Read: the lead's nudge 231 (the 2 of 40 accepted; the line stays at the fresh breeze) and your
+ask for these lines. The polacre of war, 17 kn, seeds 1 and 21 of her table, its harness
+(section 10), on the scratch tree with aad5a402 merged. Every line from the order to 900 s
+after "Ready about", the bells and leeway included, as the log has them.
+
+**polacre-of-war, 17 kn, seed 1: the order's reply order.accepted: Order: tack ship.**
+
+```
+    0 s  order.accepted         Order: tack ship.
+    1 s  evolution.waiting      'Tack ship' will follow 'trim the foresail', which the hands are still at.
+   34 s  sail.trimmed           Trimmed the sheets of the jib, the mizen and the foresail; 21° to 24° off the centreline.
+   34 s  crew.all_hands         All hands! (to tack ship)
+   34 s  helm.order             Ready about. Helm's a-lee; ease off the head sheets; haul aft the mizen sheet; the lateens to be shifted in stays.
+   34 s  evolution.started      All hands about ship.
+   40 s  ship.leeway            Leeway 6° to larboard.
+   74 s  wind.gust              A gust: 21 knots, the mean 16.
+   75 s  evolution.step         Rise main tack and sheet. Mainsail haul.
+   92 s  helm.order             Her way is gone; she hangs in stays. Helm kept a-lee; the head sheets held to windward; the mizen hauled over to windward.
+  108 s  ship.missed_stays      Missed stays: she fell off on the old tack. Up helm; square the yards; flatten in the head sheets; ease off the mizen sheet.
+  124 s  crew.all_hands_up      All hands on deck.
+  164 s  ship.fell_off          Squared the yards; she fell off on the starboard tack, to try again or to wear.
+  164 s  crew.piped_down        Piped down; the starboard watch has the deck.
+  180 s  ship.leeway            Leeway 49° to larboard.
+  240 s  ship.leeway            Leeway 7° to larboard.
+  300 s  ship.leeway            Leeway 9° to larboard.
+  310 s  ship.lifting           Her sails lifting, the wind 88° on the starboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+  494 s  wind.gust              A gust: 17 knots, the mean 15.
+  509 s  ship.leeway            Leeway 8° to larboard.
+  567 s  ship.lifting           Her sails lifting, the wind 88° on the starboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+  569 s  ship.leeway            Leeway 10° to larboard.
+  738 s  wind.gust              A gust: 17 knots, the mean 14.
+  755 s  ship.leeway            Leeway 8° to larboard.
+  815 s  ship.leeway            Leeway 10° to larboard.
+  824 s  ship.lifting           Her sails lifting, the wind 89° on the starboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+  841 s  wind.gust              A gust: 17 knots, the mean 14.
+  875 s  ship.leeway            Leeway 8° to larboard.
+  900 s  clock.bell             1 bell.
+```
+
+**polacre-of-war, 17 kn, seed 21: the order's reply order.accepted: Order: tack ship.**
+
+```
+    0 s  order.accepted         Order: tack ship.
+    1 s  crew.all_hands         All hands! (to tack ship)
+    1 s  helm.order             Ready about. Helm's a-lee; ease off the head sheets; haul aft the mizen sheet; the lateens to be shifted in stays.
+    1 s  evolution.started      All hands about ship.
+    1 s  ship.leeway            Leeway 4° to larboard.
+   39 s  evolution.step         Rise main tack and sheet. Mainsail haul.
+   40 s  wind.gust              A gust: 20 knots, the mean 16.
+   58 s  helm.order             Her way is gone; she hangs in stays. Helm kept a-lee; the head sheets held to windward; the mizen hauled over to windward.
+   80 s  ship.missed_stays      Missed stays: she fell off on the old tack. Up helm; square the yards; flatten in the head sheets; ease off the mizen sheet.
+   90 s  crew.all_hands_up      All hands on deck.
+  138 s  ship.fell_off          Squared the yards; she fell off on the starboard tack, to try again or to wear.
+  138 s  crew.piped_down        Piped down; the starboard watch has the deck.
+  150 s  ship.leeway            Leeway 51° to larboard.
+  210 s  ship.leeway            Leeway 7° to larboard.
+  270 s  ship.leeway            Leeway 9° to larboard.
+  273 s  ship.lifting           Her sails lifting, the wind 88° on the starboard bow: the yards are not trimmed for this course; trim for close hauled, or keep her away.
+  343 s  wind.gust              A gust: 19 knots, the mean 16.
+  366 s  ship.leeway            Leeway 8° to larboard.
+  835 s  wind.gust              A gust: 22 knots, the mean 17.
+  835 s  ship.leeway            Leeway 10° to larboard.
+  900 s  clock.bell             1 bell.
+```
+
+**Nothing says more than is true.**
+- **She misses stays and is said to:** "Missed stays: she fell off on the old tack", and then
+  "Squared the yards; she fell off on the starboard tack, to try again or to wear." Nothing
+  says she tacked or wore: no `ship.tacked` or `ship.wore`.
+- **She is on the old tack at the end** (`dyn.tack` starboard).
+- **Her lateens were not shifted, and no line says they were.** "Ready about" says "the
+  lateens to be shifted in stays", the plan at the order. They stay set, to leeward of their
+  masts on the starboard tack, before and after.
+- **Each was read under the line:** "Rise main tack and sheet. Mainsail haul.", her main's
+  yards swung with her after yards. She was told nothing at "ready about". The gusts after
+  name the mean as 16 kn.
+- **After it:** "Her sails lifting, the wind 88° on the starboard bow: … trim for close hauled,
+  or keep her away" until an order is given, every 257 s on seed 1. The leeway reads 49° and
+  51° once, as she gathers way with her yards squared.
+
+**For the testing report,** as you put it: at the fresh breeze's own edge the polacre of war may
+hang in stays about one tack in twenty. Under it she stays; above it she is brought round by the
+stern. On the hash as named: the table again (2 of 40 at 17 kn and 1 at 25 kn on the war file,
+none on the trader, as measured then), and 7-724's sample pinning the war file's own count of
+ten at 17 kn with its seeds, no wider.
