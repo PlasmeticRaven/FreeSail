@@ -900,8 +900,9 @@ is built in this hash; nothing in the game called either reader, so no caller mo
 | 7-964 | land north of the town, unseen, no corner held | `land_height_at == elevation_at`, the fill | NaN |
 
 - 7-956b, 7-957's sweep and 7-959 read the new form. Their figures are unchanged.
-- Roldán's summit reads 482.7 m against 483.3 m before. One unheld corner is now left out
-  where the fill used to stand in for it; 7-966's bound of 1 m holds.
+- Roldán's place reads 482.7 m, the same before and after: all four 1″ corners are held
+  (480.2, 483.3, 482.5 and 481.1 m), and the point lies between them. 7-966's bound of 1 m
+  about 483.3 m holds.
 
 **New truth 7-967:**
 - the three answers of the point;
