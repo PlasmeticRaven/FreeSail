@@ -109,7 +109,12 @@ TRIAL_STATION_STRANGER_LINES = 819  # 818 at package 133 (796 at 84 step 6; 787 
 # package 136: was 44c4e7636c10355d; the nine lines of the private signal at 9,960 to 10,260 above,
 # and sixteen whose data alone differ (the reply's evolution named at 10,273; fifteen lines of her
 # leeway and speed, helm, trim and lookout from 13,328 to 62,340, downstream of them; TuningNotes)
-TRIAL_STATION_STRANGER_DIGEST = "345cfa38bf66bd00"  # (c1d54413006885aa at SW-4)
+# package 136, pass 2 (the lead's word of 11 December, 14:28): was 345cfa38bf66bd00; the 819
+# lines, one out and one in: the reply-due line at 10,200 gone (the Palinure's challenge is in
+# the French form, which the frigate's table has no reply to: item 5), and the lookout's "The
+# brig right ahead stands towards us." at 9,720 (item 3); every other line, tick and figure the
+# same (TuningNotes, Package 136, pass 2)
+TRIAL_STATION_STRANGER_DIGEST = "77e6037f2107c3f8"  # (c1d54413006885aa at SW-4)
 
 
 @pytest.fixture(scope="module")
@@ -404,7 +409,11 @@ TRIAL_TRADE_STRANGER_ANCHORED_TICKS: list[int] = []  # 88 ([51849] at 70; [53669
 # package 127: 23 turn-waits (1594 before), the states unmoved
 # package 133: 1336 lines for 1617 (the longer evasion: no beat back, no tack; as above)
 # package 90, T-w3: 1347 lines for 1336, the brig-sloop's wear at 52440 (as above)
-TRIAL_TRADE_STRANGER_LINES = 1347  # 1336 at 133; 1617 at 88 (1247 at 73; 1246 at 71; 1407 at 58b)
+# package 136, pass 2 (item 3): 1354 for 1347, seven lines more and none other moved: the
+# lookout's of the brig-sloop chasing her, "The brig right astern bears down on us." (14640,
+# 21600, 34500), "The brig-sloop of war right astern bears down on us." (19680, 29400) and "...
+# runs out her guns." (18963), and the officer's report of one to the captain below (29460)
+TRIAL_TRADE_STRANGER_LINES = 1354  # 1347 at 90; 1336 at 133; 1617 at 88 (1247 at 73; 1407 at 58b)
 # decision 45, the pilot's news: 0efa38e1d5d2f172 before; package 37p (a04a80a960eabc53 before)
 # package 43b on the merged tree with 44: every tick and line as on 43b's branch, a line's
 # words 44's (acd7581476d8ee74 on 43b's branch)
@@ -429,7 +438,9 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # package 127, words alone, the states unmoved: was 323b8966ceab6857
     # package 133: was 7aafdf0eda574cd7; another day from the first hour, the states and the
     # lines as above
-    "b671f1c835ad9076"
+    # package 136, pass 2: was b671f1c835ad9076; the seven lines of the lookout and the report
+    # above, every other line, tick and figure the same (TuningNotes, Package 136, pass 2)
+    "0b1dc5860e8812ab"
     # 02313d83240a11d5 at 84 step 6; 11b8a45bdc8c935a at 73)
     # package 90, A2 (the words of a rig with no yards, at their cause): the schooner, whose
     # yards are head yards alone, mans her head braces to heave to and fill away (11094, 12493,
@@ -509,7 +520,10 @@ TRIAL_TRADE_THICK_STATES = [
 ]
 TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at package 37p)
 # package 127: 2 turn-waits, 1 fill-away (426 before), the states unmoved
-TRIAL_TRADE_THICK_LINES = 429  # package 58b (489 at 56, the glass; 482 at 45)
+# package 136, pass 2 (item 3): 431 for 429, the lookout's two lines of the pilot's cutter, "The
+# Falmouth pilot's cutter right ahead bears down on us." (11100) and "... right astern stands
+# towards us." (12000), and none other moved
+TRIAL_TRADE_THICK_LINES = 431  # 429 at 58b (489 at 56, the glass; 482 at 45)
 # decision 45, the pilot's news: 50901cf162ea95aa before; package 37p (10fee882c789666e before)
 # package 45c: every tick and the lines as they were; a line's words moved (the pilot's
 # conn and the weather's sky, both this package's)
@@ -532,7 +546,9 @@ TRIAL_TRADE_THICK_DIGEST = (
     # setting the fore topsail, the fore topgallant and the fore staysail; ..." for "Braced two
     # yards to the wind, ...". The 429 lines, every tick and kind, the states and the anchored
     # tick the same; was 87ddf99e007efcde
-    "254ad5d9aa78d1ce"
+    # package 136, pass 2: was 254ad5d9aa78d1ce; the lookout's two lines above, every other line,
+    # tick and figure the same (TuningNotes, Package 136, pass 2)
+    "2a7827a0c5c7f9f1"
 )
 
 
