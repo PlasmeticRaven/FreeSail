@@ -1,10 +1,11 @@
 # Answer the private signal: the month's reply to a challenge made to us, run up at once by the
-# yeoman of the signals and the signal midshipman, whatever work the watch is at. A man of war that
-# challenges waits five minutes for the reply, and a reply kept waiting behind a tack, a heave-to
-# or another hoist ("'Make the signal' will follow 'heave to', which the hands are still at") let
-# a consort's time run out and set her down as a ship under false colours. The other signals keep
-# `make_signal`'s hands and its turn. The same script: a minute a hoist, the flags breaking out on
-# the ship's body at the hoist's end.
+# signal midshipman and the quartermaster of the signals at the flag locker, whatever work the
+# watch is at. A man of war that challenges waits five minutes for the reply; a reply kept waiting
+# behind a tack, a heave-to or another hoist would come after them, and a man of war that makes
+# none in them is held in doubt by her, who clears for action and closes to hail. The other
+# signals keep `make_signal`'s hands (three of the bill, the yeoman of the signals among them)
+# and its turn. The same script: a minute a hoist, the flags breaking out on the ship's body at
+# the hoist's end.
 id: answer_private_signal
 verb: make_signal
 work: answer the private signal
@@ -17,9 +18,9 @@ timing:
 on_start: {log: "Bend on the signal: {words}, by the signal hands at once."}
 on_complete: {log: "The signal is up: {words}.", kind: signal.made, severity: notable}
 on_fail: {log: "Could not make the signal: {reason}.", kind: evolution.failed, severity: notable}
-# crew: none of the watch bill (the signal midshipman is an officer; the yeoman of the signals
-# keeps the flag locker and runs up the reply himself); judgement: with a hand of the bill asked
-# for, the reply waited for one until a wear in hand was done (measured: a wear of 448 s begun before
-# the order, the reply up 384 s after it, past the challenger's five minutes)
+# crew: none of the watch bill (the signal midshipman is an officer, and the quartermaster of the
+# signals keeps the flag locker; Luce 1884 ch. XX); judgement: with a hand of the bill asked
+# for, the reply waited for one until a wear in hand was done (measured: a wear of 448 s begun
+# before the order, the reply up 384 s after it, past the challenger's five minutes)
 crew: {hands: 0}
 source: "Popham, Telegraphic Signals, 1803 (a minute or more a hoist, from memory); Luce 1884 ch. XX (the signal quartermaster); James, Naval History, 1902 ed., vol. 6, pp. 142-144 (a private signal not made out: the Primrose and the packet Duke of Marlborough, 1814)"

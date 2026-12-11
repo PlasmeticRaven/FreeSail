@@ -655,8 +655,9 @@ SHIP_WORK_WORDS = {
     "wear_short_round": ("wear short round", "wearing short round"),
     "weigh_anchor": ("weigh anchor", "weighing anchor"),
 }
-SHIP_WORK_FILES = 27  # those marked "file" (24 before package 90's boat added her two works and
-# package 136 its reply to the private signal)
+# those marked "file": 24, then 26 with package 90's boat's two works, then 27 with package 136's
+# reply to the private signal
+SHIP_WORK_FILES = 27
 # A part's work whose verb is no name of it (the whole-change review of 80e703c7, sailing-5, and
 # the last list's 9): the words before the part's name in both forms, on the part named; the
 # clearing of a wreck by its own words (the review of 0dcdb8cf, F4: with none of its own it was
