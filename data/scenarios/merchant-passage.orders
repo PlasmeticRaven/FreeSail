@@ -197,15 +197,14 @@ standing order "into the Bay": when the distance to 48 21 N 4 31.5 W is under 0.
 standing order "pilot water": every 5 minutes, if the distance to the road of Bertheaume is under 14 miles and the land is in sight then take a bearing of the land; take a fix
 standing order "the lead in pilot water": every 5 minutes, if the distance to 48 20.8 N 4 33.9 W is under 6 miles then heave the lead
 
-# The pilot's warning is obeyed (package 134, carried fault 96): at his warning of shoal
-# water or the shore ahead she steers four points toward the deeper water he names, and
-# the road's and the Bay's orders then work from the water she is in. Before this she
-# stood on past his warnings (seven cables, four, one) while the anchor was made ready,
-# and took the ground north of the road, on the Bay's flats, or under Camaret, at eight
-# seeds in twelve. In the pilot water of Brest alone (the bearings' fourteen miles, above):
-# Falmouth's pilot takes her out by his own track.
-standing order "the pilot's warning to starboard": at the pilot's warning to starboard, if the distance to the road of Bertheaume is under 14 miles and the speed is over 1 knot then steer four points to starboard
-standing order "the pilot's warning to larboard": at the pilot's warning to larboard, if the distance to the road of Bertheaume is under 14 miles and the speed is over 1 knot then steer four points to larboard
+# The pilot's "let go" (package 134, carried fault 96): at his warning of shoal water or
+# the shore ahead, standing in for the road (her head west of north-east, as "in the
+# road" has it, so that the Goulet's leg after the flood is left alone), she comes to an
+# anchor at once. Before this she stood on past his warnings (seven cables, four, one)
+# while the anchor was made ready some five minutes, and took the ground north of the
+# road. No haul-off: this book steers by marks passed, and a ship hauled off four points
+# passes none, so nothing shapes her course again (measured, twelve seeds).
+standing order "let go at his warning": at the pilot's warning, if the distance to the road of Bertheaume is under 3 miles and the heading is west of NE then come to an anchor
 
 # The Bay of Brest: anchor where you please in eight, ten or sixteen fathoms on mud
 # (Faden): at the first cast under twelve fathoms within the Bay (the flats inside Portzic

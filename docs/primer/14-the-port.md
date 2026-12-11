@@ -129,14 +129,13 @@ larboard.
 
 He names each danger once while he is aboard, and the shoal water at most once in ten minutes. His warnings are never put into a reading: `the dangers` is still the captain's chart against the captain's account (chapter 10). In thick weather, under a mile, he cannot see his marks and says so once, and warns by the lead and the time run instead: nearer, five minutes' run, and without the danger's bearing.
 
-His warning is a word the book can obey. `at the pilot's warning` comes at every one; `at the pilot's warning to starboard` and `at the pilot's warning to larboard` come only at those that name that hand for the deeper water, so that she may haul off toward it. Without such an order nothing aboard answers him: she stands on as her course and her other orders have her, and a ship coming to her anchor stands on some five minutes, while the sail is shortened and the anchor made ready, which at five knots is as far as he warns.
+His warning is a word the book can obey. `at the pilot's warning` comes at every one; `at the pilot's warning to starboard` and `at the pilot's warning to larboard` come only at those that name that hand for the deeper water. Without such an order nothing aboard answers him: she stands on as her course and her other orders have her, and a ship coming to her anchor stands on some five minutes, while the sail is shortened and the anchor made ready, which at five knots is as far as he warns. Standing in for her road, his warning is his "let go":
 
 ```orders frigate plain-sail
-standing order "haul off to starboard": at the pilot's warning to starboard, if the speed is over 1 knot then steer four points to starboard
-standing order "haul off to larboard": at the pilot's warning to larboard, if the speed is over 1 knot then steer four points to larboard
+standing order "let go at his warning": at the pilot's warning, if the distance to Falmouth is under 3 miles then come to an anchor
 ```
 
-A course order of the book's that fires after it (`every 5 minutes ... then shape a course for the road`) shapes the course again from where she then is; give such an order the depth or the distance that keeps it off the water he warned of.
+A book that hauls off at his warning (`then steer four points to starboard`) must also say how she comes back to her course: a book that shapes its courses as she passes its marks has nothing to shape the next one for a ship hauled off them.
 
 ```
 The pilot cannot see his marks in this weather; he will warn by the lead and the time
