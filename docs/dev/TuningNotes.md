@@ -44984,6 +44984,17 @@ Her two files made three findings the audit's known list did not own (the slow t
 
 The trader's note now names no year after Forfait's 1788, so it leaves `x-words:ship-words` (old: counted for 2023). The war file's still names her two fits' years, as the Concepción's notes date hers, so it is counted. With her two notes as they were, the count was 21.
 
+### The tack-reading hash merged (0d34916e): the engine's guard names her two files
+
+`tests/test_tack_reading.py::test_the_reading_holds_for_the_polacre_probes_and_for_no_committed_ship_file` names the committed files the reading reads. Its docstring asks a ship's builder whose file it reads to add it by name.
+
+| | the committed files the reading reads |
+|---|---|
+| old | none (the trunk's twenty-two) |
+| new | the polacre of war, the polacre: her lateen fore stands before her square pole main, whose yards are her head yards |
+
+Its name still says "no committed ship file", and it stands by that name in `tests/conftest.py`'s `EVERY_HULL_TESTS`. A rename is asked of the lead (her report's section 10). Her tack is measured on the hash (her report's section 10) and is pinned in truth 7-724 once the lead has chosen between the hash's reading and the engine's variant (nudge 195).
+
 ## The tack-reading hash: the polacre's tack read by her build, fault 85, the wear's limit, the eased mizen, and a manoeuvre given up with her lateens in hand (the lead's nudges 177, 178, 181, 182 and 186), 2026-12-11
 
 Branch `claude/pkg-90-tack-reading`, from the trunk at `f7de1d8d` (nudge 178; docs only after `1e0f0ecf`, nudge 177's base). Measured on that trunk ("old") and on the hash ("new"), seed 7, the wind from the north, steady, each ship settled by the wind under plain sail from 5 knots for 900 s, her sails trimmed every two minutes after five.

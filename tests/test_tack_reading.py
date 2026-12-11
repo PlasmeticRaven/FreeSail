@@ -143,16 +143,18 @@ def test_a_tack_round_by_the_stern_is_logged_as_missed_stays_and_worn(
 
 def test_the_reading_holds_for_the_polacre_probes_and_for_no_committed_ship_file():
     """The guard (nudge 177, item 2): the committed ship files whose tack the reading changes,
-    named. None on the trunk: no ship of today has a lower mast with no braced yard before the
-    mast her head yards are on. A ship's builder whose file it reads adds her file here, by name.
-    The two polacre probes read so; the tartane's and the xebec's head yards are their lateens'."""
+    named. None on the trunk before the polacre's two files (package 90): no ship before hers has
+    a lower mast with no braced yard before the mast her head yards are on. Hers have, her lateen
+    fore before her square pole main, and her builder names them here. A ship's builder whose
+    file it reads adds her file here, by name. The two polacre probes read so; the tartane's and
+    the xebec's head yards are their lateens'."""
     read = []
     for path in SHIP_FILES:
         ship = load_ship(str(path))
         head, _after = scripts.head_and_after_yards(ship)
         if scripts.head_yards_abaft_a_bare_mast(ship, head):
             read.append(path.stem)
-    assert read == []
+    assert read == ["polacre-of-war", "polacre"]  # old: [], before her two files
     from rig_fixtures import (
         polacre_probe,
         polacre_with_mizen_topsail,
