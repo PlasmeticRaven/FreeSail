@@ -4239,8 +4239,14 @@ GATE_5C_CRUISE_WEARS_AT_LEAST = 8  # wore ship on the station, and once for the 
 # re-measured at 37j's merge, the tuning notes saying both.)
 # (37j merged after 37h and 37k, 2026-10-09: the figures below are 37j's as measured on
 # its branch; the six passages are re-measured on the merged tree by the lead, below.)
+# package 136, pass 2 (item 3, the lookout's line of a sail standing towards us): 2274 for
+# 2268, six lines more and none other moved: "The cutter on the starboard bow bears down on us."
+# (6600), "The Plymouth pilot's cutter abeam to starboard bears down on us." (7860), "The cutter
+# abeam to starboard bears down on us." (9600), "The cutter on the larboard quarter stands
+# towards us." (15480), "The cutter right ahead bears down on us." (90480) and "The brig right
+# ahead bears down on us." (107160)
 GATE_5C_CRUISE_LINES = (
-    2268  # 127: 26 turn-waits (2242 before); package 56, the glass (2225 at package 57)
+    2274  # 2268 at 127: 26 turn-waits (2242 before); package 56, the glass (2225 at package 57)
 )
 # the judgement a sentence of its own after a shaped course's line (the lead, after 37m;
 # 348b07dd901580a7 at package 37m, 15e7f10b2ca8eb9a on the merged tree before it)
@@ -4263,7 +4269,9 @@ GATE_5C_CRUISE_DIGEST = (
     # 27c; a trim from sharp up says the upper yards are braced in, 37a): thirteen lines'
     # words, all of the trim's, the 2,268 lines, every tick and every kind the same: was
     # 96ed44410bfc8e9c
-    "2d6f7f84bed551da"
+    # package 136, pass 2: the lookout's six lines above (GATE_5C_CRUISE_LINES's), every other
+    # line, tick and figure the same: was 2d6f7f84bed551da
+    "3072cf0b83a8bee2"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4398,7 +4406,13 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 12
 # belay of the lead waiting behind her coming to anchor and her weighing, said in five lines
 # ("Belayed heaving the lead: she is coming to her anchor." and its kind at 100528, 101524,
 # 109828, 115810 and 116837): the 3,134 lines, every tick and every kind the same
-GATE_5C_MERCHANT_LINES = 3139  # 90 faults 79-81 (3134 at 98 step 5, 3107 at 65 step 3)
+# package 136, pass 2 (item 3, the lookout's line of a sail standing towards us): 3144 for 3139,
+# five lines more and none other moved: "The cutter on the larboard bow stands towards us."
+# (15660), "The Falmouth pilot's cutter abeam to starboard bears down on us." (17640), "The
+# Brest pilot's cutter right ahead stands towards us." (96000), "The Brest pilot's cutter
+# right astern bears down on us." (97200) and "The cutter abeam to starboard bears down on us."
+# (117360)
+GATE_5C_MERCHANT_LINES = 3144  # 3139 at 90 faults 79-81 (3134 at 98 step 5, 3107 at 65 step 3)
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4425,7 +4439,9 @@ GATE_5C_MERCHANT_DIGEST = (
     # the 3,134 lines, every tick and every kind the same: was e8f0311b30fa8cb2
     # package 90, faults 79 to 81: fault 81's five belay lines (GATE_5C_MERCHANT_LINES's),
     # the 3,134 lines' words, every tick and every kind the same: was a0147facde00afaa
-    "fdae7756e8885464"
+    # package 136, pass 2: the lookout's five lines (GATE_5C_MERCHANT_LINES's), every other
+    # line, tick and figure the same: was fdae7756e8885464
+    "1523532f018480c4"
 )
 
 
@@ -5117,7 +5133,10 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # GATE_5C_MERCHANT_DIGEST's: was bdb0c738930bd644
     # package 90, faults 79 to 81: the merchant passage's five belay lines, as
     # GATE_5C_MERCHANT_DIGEST's: was 14f972e3302ae0a7
-    "f6b4bac4104526ad"
+    # package 136, pass 2: the merchant passage's five lines of the lookout, as
+    # GATE_5C_MERCHANT_DIGEST's, every other line, tick and figure the same: was
+    # f6b4bac4104526ad
+    "5ad83f27ccd6e5f9"
 )
 
 
