@@ -5126,7 +5126,10 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # GATE_5C_MERCHANT_DIGEST's: was bdb0c738930bd644
     # package 90, faults 79 to 81: the merchant passage's five belay lines, as
     # GATE_5C_MERCHANT_DIGEST's: was 14f972e3302ae0a7
-    "f6b4bac4104526ad"
+    # package 134, the pilot's let-go: the merchant passage's seven lines and one belay's
+    # words, as GATE_5C_MERCHANT_DIGEST's (her log, the station's lines aside, is the book's
+    # line for line): was f6b4bac4104526ad
+    "861c16665c7f8fee"
 )
 
 

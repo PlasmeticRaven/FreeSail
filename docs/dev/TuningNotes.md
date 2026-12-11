@@ -45167,4 +45167,5 @@ Every figure here was run on Python 3.11.18. "The trunk" is `39be160`, with the 
 
 ### Pins moved, old beside new
 - `tests/test_known_truths.py`, `GATE_5C_MERCHANT_LINES` 3139 → 3146 and `GATE_5C_MERCHANT_DIGEST` `fdae7756e8885464` → `2b2a2783387bd7de`: for the reasons above. `GATE_6A_FAKE_CAPTAIN_LINES` follows from it (+12).
+- `tests/test_known_truths.py`, `GATE_6A_FAKE_CAPTAIN_DIGEST` `f6b4bac4104526ad` → `861c16665c7f8fee`: the same seven lines and one belay's words. Every assertion before it in truth 78 holds on this branch: his log, with the station's lines set aside, is the merchant passage's log line for line; the anchoring ticks are the same; and the tin is sold at the same tick. The full run found it, because the earlier pin run stopped at the line count.
 - No other pin moves.
