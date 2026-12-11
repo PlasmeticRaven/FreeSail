@@ -13,13 +13,12 @@ ship:
   era_notes: 'A Spanish xebec of war: a xebec under three whole lateens: the fore raked forward and tacked
     on her long beak, the main raked aft at the middle, the mizen raked aft and sheeted to the railed
     platform over her stern, each lateen yard slung a third from its car and changed round its mast; three
-    small lateens in the sail room for a blow; sweeps between her ports. Winfield''s Cazador class of
-    1750, 33.32 by 8.34 m (58 by 14½ codos de ribera), on the plan of Liebre, Cartagena 1750, measured
-    at her own size; Forfait 1788''s all-lateen Caméléon (Table IV) for her masts, yards and sail by her
-    length and breadth; her draught 3.10 m on her load line, her waterline 33.2 m. Her class''s eighteen
-    8-pounders of 1759 at nine ports a side, fourteen pedreros on the rail, sixteen sweeps, and a company
-    of 113, of whom 38 soldiers, as the África''s. Undated. See tools/ships/xebec.py for every figure''s
-    source.'
+    small lateens in the sail room for a blow; sweeps between her ports. The Cazador class of 1750, 33.32
+    by 8.34 m (58 by 14½ codos de ribera), on the plan of Liebre, Cartagena 1750, measured at her own
+    size; Forfait 1788''s all-lateen Caméléon (Table IV) for her masts, yards and sail by her length and
+    breadth; her draught 3.10 m on her load line, her waterline 33.2 m. Her class''s eighteen 8-pounders
+    of 1759 at nine ports a side, fourteen pedreros on the rail, sixteen sweeps, and a company of 113,
+    of whom 38 soldiers, as the África''s. Undated. See tools/ships/xebec.py for every figure''s source.'
   descriptions:
     xebec:
       rig: a xebec

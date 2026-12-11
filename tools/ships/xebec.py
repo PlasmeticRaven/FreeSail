@@ -408,7 +408,8 @@ def displacement_band() -> tuple[float, float]:
     """The coefficient's band on her waterline, breadth and moulded draught to the keel's upper
     line, with Minorca's share of keel and plank (Xeb-D §2.1), tonnes."""
     moulded = -KEEL_UPPER_Z
-    return tuple(cb * LWL * BREADTH * moulded * SEA_T_PER_M3 * KEEL_AND_PLANK for cb in CB_BAND)  # type: ignore[return-value]
+    low, high = (cb * LWL * BREADTH * moulded * SEA_T_PER_M3 * KEEL_AND_PLANK for cb in CB_BAND)
+    return low, high
 
 
 HULL_NOTES = {
@@ -1007,8 +1008,10 @@ RIG_WORDS = (
     "her stern, each lateen yard slung a third from its car and changed round its mast; three "
     "small lateens in the sail room for a blow; sweeps between her ports"
 )
+# Her era note names no later book (the lead's nudge 190, the polacre's rule: an era note is
+# served, `x-words:ship-words`); its class and plan are sourced here, at LENGTH and BEAM's notes.
 HULL_WORDS = (
-    " Winfield's Cazador class of 1750, 33.32 by 8.34 m (58 by 14½ codos de ribera), on the plan "
+    " The Cazador class of 1750, 33.32 by 8.34 m (58 by 14½ codos de ribera), on the plan "
     "of Liebre, Cartagena 1750, measured at her own size; Forfait 1788's all-lateen Caméléon "
     "(Table IV) for her masts, yards and sail by her length and breadth; her draught 3.10 m on her "
     "load line, her waterline 33.2 m."
