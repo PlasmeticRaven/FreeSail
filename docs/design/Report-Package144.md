@@ -181,4 +181,8 @@ The drill's fake is a baseline, not a hero: it is what a captain who knows the d
 
 ## 5. What was measured on which tree
 
-@@TREES@@
+- **The ground report** (section 1): the trunk at df0cc98, before anything of this package.
+- **The baselines** (section 3), `docs/playtests/regatta/2026-12-10/`: the rules-based captain's runs at 92a576c7 (the three courses, the long passage, the tideway, the leak, the spar, the chase, the convoy) and at 26c6c024 to 617e632a (the rest). Between those commits only the fake's code and the situations' `fake:` blocks changed, which no rules-based run reads; each rules-based run that was made twice (the first trial batch and the baseline) gave the same digest. The fakes' runs: the three courses' and thirteen situations' at c18b9d68; the gale's and the lee shore's at 73f63b15 (the drill's `wind_over`); the long passage's and Funchal's at 617e632a, whose difference from c18b9d68 (the brief read at the gun, the strangers' and the gale's `when:`) touches no rule of theirs; the old script's at 92a576c7. The trunk merged at 5a51099d brought documents alone (nothing under `freesail/` or `data/`).
+- **The gate** (truth 7-923, slow): every situation under each agent run twice from the regatta's command on the tested hash, the two logs and truth tracks compared byte for byte, the pins of `PINS` read off the row. It runs the situations again on the tested hash, so the baselines' pins are checked against that hash's own runs.
+- **Both tiers** on 63199913 (Python 3.11.18, four workers): the fast tier whole, **10,516 passed, none failed or skipped, in 4,542 s**; the slow tier (`--slow -m "not pace"`) whole in four shards (`FREESAIL_SHARD=i/4`), @@SLOW@@. The reported hash adds this report's numbers to 63199913 and nothing else.
+- Lint: `ruff check .` and `ruff format --check .` clean on 63199913.
