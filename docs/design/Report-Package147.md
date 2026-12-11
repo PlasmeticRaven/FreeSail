@@ -445,6 +445,20 @@ Recorded here as the lead gave them to this session.
   - Whether a judged height is "our historical chart basis" is put to the owner.
   - Until then no height in the features file changes. Each one the model contradicts is listed
     below.
+- **The owner's ruling on judged heights, 11 December, word for word** (asked by the lead, 09:20
+  UTC): "No, a judged figure isn't necessarily part of the historical basis, and a modern, sourced
+  figure can stand for it, as long as it reasonably would not have changed much, like the height
+  of a fort." It replaces the hold above.
+  - **A height from a period source is kept.**
+  - **A judged height or one from memory may be replaced** by the model's where the thing
+    reasonably would not have changed much (a hill, a headland, an island's summit, a fort's
+    ground), each ruled in a line.
+  - **Where it may well have changed** (a town's skyline, made ground, a work rebuilt), the judged
+    height stays, marked so.
+  - Each replacement moves what the lookout sights and when, so it is a pin's matter: listed, and
+    any moved truth goes to the lead before it is committed.
+  - **This session's choice: the split.** Step 1 is the layer and its reader alone; the features'
+    heights are step 1b, a small hash of their own.
 - **Carried fault 97 (the lead's):** `chart_depths_within_doubt` keeps negative heights, and a
   land corner's height enters the depth within a cell of the shore. Not this package's to mend.
 
@@ -564,8 +578,8 @@ distance. Contradicted by the lead's rule: more than a tenth or 5 m from the 300
 
 - **Galeras's height is from a source and is kept.** Its point stands 468 m from the hilltop the
   model gives at 208 m. That is its place to look at first (2.2, item 1), not its height.
-- **The other six are judged heights.** Their ground is left as the model has it, waiting on the
-  owner's ruling.
+- **The other six are judged heights.** Under the owner's ruling above, each is ruled in step 1b
+  with the pins it moves. Step 1 changes none of them.
 
 ### The modern works (ruling D)
 

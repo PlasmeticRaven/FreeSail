@@ -19,6 +19,21 @@ place). The pilot's branch is never merged: this file alone is carried to the pa
 "(judgement)" marks every choice that is not a measure or a source. Every figure is measured on
 the chart as committed at 8cdae52 (the pilot's base) unless it says otherwise.
 
+## Ruled by the owner, 2026-12-11, later than the section below: judged heights
+
+Added by the chart session where it carries this file (package 147). The owner's words, asked by
+the lead: "No, a judged figure isn't necessarily part of the historical basis, and a modern,
+sourced figure can stand for it, as long as it reasonably would not have changed much, like the
+height of a fort."
+
+- **It overrides V-g38's item 1 below on rule 5.5 for judged heights.** A height from a period
+  source is kept against the model.
+- **A judged height, or one from memory,** may be replaced by the model's where the thing
+  reasonably would not have changed much since the period: a hill, a headland, an island's
+  summit, a fort's ground. Each is ruled in a line, old beside new.
+- **Where it may well have changed** (a town's skyline, a quarried or levelled hill, made ground,
+  a work since rebuilt), the judged height stays, marked judgement.
+
 ## Ruled by the owner, 2026-12-06 (Part F, V-g38): the historical chart is the basis
 
 Added on the package's branch by the coordinating session after this file was carried. It
