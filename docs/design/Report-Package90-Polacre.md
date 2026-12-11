@@ -949,3 +949,28 @@ rows as measured, the mean wind at the order):
 **Next:** unchanged. The lead's choice, then 7-724 pinned on the reading that stands. The
 heave-to hash named again, then her rows. Then both tiers whole, `every_hull`, and the testing
 report last.
+
+## 13. 2026-12-11: the trunk at 39be160 waits for the heave-to hash named again
+
+Read: the lead's nudges 204 (the figure, 17 kn, and what 7-724 pins), 211 (fewer pushes) and
+221 (the anchor words merged).
+
+- **The trunk at 39be160 does not merge cleanly into her branch.** Tried in a scratch worktree,
+  with nothing pushed. Two conflicts are in `docs/` (both kept whole as before), and two hunks
+  are in `freesail/evolutions/scripts.py`, in the heave-to. There the heave-to hash's lying-to
+  canvas (nudge 188, merged on her branch at 249346f) meets fault 79's mend in the anchor words:
+  - the script's fields: `canvas = False` (the heave-to's) beside `lateens_awaited_said =
+    False` (the anchor words');
+  - what the heave-to waits behind: the reefs of her lying-to canvas (`canvas_reefs_in_hand`)
+    beside an all-lateen hull's whole lateens going up (`lateens_unset`).
+
+  That is the engine's code, so I have not resolved it. I take the trunk with the heave-to hash
+  named again on it, as one merge commit, unless you say otherwise.
+- **Pushes:** her branch has one check queued, on 249346f, her newest code. No later push made
+  it moot: those since were report-only or `docs/` only and start none. The runs before it were
+  each cancelled by the next. Her next code push will be one: each hash's merge with her rows and
+  their notes.
+- **Ready for each hash named again:**
+  - **the tack reading:** 7-724's pins in her own settle, both files, both orders, 8 to 25 kn,
+    and her 40-seed table's three counts again on the hash as it then stands;
+  - **the heave-to:** her rows (section 11.2), the 9.5 to 10.9 kn row among them.
