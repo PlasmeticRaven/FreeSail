@@ -2253,8 +2253,9 @@ GLASS_NIGHT_NM = 1.0
 # item 3 of 11 December, 14:28; `Lookout._making_ready`): her drum heard within the mile, the
 # fog book's own reach for a drum (`signals.BELL_HEARD_NM`); her standing towards us said within
 # two miles (the glass's look, `GLASS_LOOK_NM`), her head within two points of us (judgement: a
-# ship closing another leads her by a point or so), and again only after she has kept off us for
-# ten minutes together (judgement: a yaw or a tack on her way to us is not a new approach).
+# ship closing another leads her by a point or so), and again only after ten minutes together in
+# which she has not stood towards us and closed, kept off or not gaining (judgement: a yaw or a
+# tack on her way to us is not a new approach).
 READY_DRUM_NM = 1.0
 READY_BEARING_NM = 2.0
 READY_BEARING_POINTS = 2.0

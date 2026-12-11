@@ -44769,7 +44769,7 @@ The hash first reported (d7f9b32b) was sent back for one pass. What moved since,
 | `READY_DRUM_NM` | `freesail/world/lookout.py` | 1.0 nmi | her drum heard within the mile: the fog book's own reach for a drum (`signals.BELL_HEARD_NM`) |
 | `READY_BEARING_NM` | the same | 2.0 nmi | her standing towards us said within the glass's look (`GLASS_LOOK_NM`) |
 | `READY_BEARING_POINTS` | the same | 2 points | her head within two points of us: JUDGEMENT (a ship closing another leads her by a point or so) |
-| `READY_BEARING_AWAY_MIN` | the same | 10 looks (minutes) | said again only after she has kept off us ten minutes together: JUDGEMENT (a yaw or a tack on her way to us is not a new approach) |
+| `READY_BEARING_AWAY_MIN` | the same | 10 looks (minutes) | said again only after ten minutes together in which she has not stood towards us and closed, kept off or not gaining (reader E's words): JUDGEMENT (a yaw or a tack on her way to us is not a new approach) |
 | `READY_GUNS_IN_MIN` | the same | 10 looks (minutes) | her guns said run out again only after they have been in ten minutes together: JUDGEMENT (in action they are run in to load and out to fire a minute or two at a time; on the first form, said at every running out, the first action's two hours had 64 such lines on the player's log) |
 
 No figure of the trunk's is changed.
