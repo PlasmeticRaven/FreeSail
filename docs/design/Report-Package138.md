@@ -348,7 +348,29 @@ In the harbour (the start's `lines`, as the page shows them):
 
 ## 8. The tiers
 
-TIERS2
+- **Where:** every run was on Python 3.11.18, a virtual environment made in the container, whose own Python is 3.13. Each tier ran in shards (`FREESAIL_SHARD=i/n`, `-n 4 -p no:cacheprovider`) as tracked background tasks.
+- **The tree:** all of it at cad4a1b2, the second pass with the trunk at 39be160c (package 90's anchor words) merged in. The hash reported adds one commit to it, this section, and changes no code, test or data, so these runs stand for the hash.
+- **The trunk since:** while these runs went, the trunk moved on to 70dd81c0. It brings packages 135 and 147: chart and view code (`freesail/world/chart.py`, `client/`, `tools/`) and their tests, none of them a file this package changes. It merges without a conflict. It is not merged here, since a merge would need both tiers again on its hash: section 10 says so to the lead.
+- **Lint:** `ruff check .` and `ruff format --check .` are clean.
+
+| Tier | Shard | Passed | xfailed | Failed | Time |
+|---|---|---|---|---|---|
+| fast | 0/2 | 4994 | 0 | 0 | 6352 s |
+| fast | 1/2 | 5619 | 1 | 0 | 6282 s |
+| **fast, whole** | | **10613** | **1** | **0** | |
+| slow | 0/8 | 1216 | 0 | 0 | 3376 s |
+| slow | 1/8 | 2376 | 6 | 0 | 3516 s |
+| slow | 2/8 | 1247 | 1 | 0 | 4408 s |
+| slow | 3/8 | 1251 | 2 | 0 | 4555 s |
+| slow | 4/8 | 1255 | 0 | 0 | 4048 s |
+| slow | 5/8 | 1352 | 0 | 0 | 3902 s |
+| slow | 6/8 | 1438 | 0 | 0 | 4031 s |
+| slow | 7/8 | 1289 | 1 | 0 | 3992 s |
+| **slow, whole** (`--slow -m "not pace"`) | | **11424** | **10** | **0** | |
+
+- **No test failed in either tier.** None of the known flaky tests failed in these runs, so none was run alone for them. The fingerprint timed under half a second failed once earlier in this pass, in a run of nearby suites, not a tier; run alone five times it passed five times. It is recorded, not mended.
+- **The run before the merge:** both tiers also ran whole on 89ca2f46, the second pass before the trunk's package 90: fast 10609 passed and 1 xfailed; slow 11380 passed and 10 xfailed; none failed.
+- **Slips:** the container's time limit on a background task stopped a run of the slow tier at 89ca2f46 twice partway (once with the fast tier ahead of it, once with two pairs of shards in one task); the shards stopped were run again from the start, each pair in a task of its own. A run on 13a17bc6 was stopped by me when the reader's findings changed the code. The table counts only whole runs. The machine ran slower in this pass than in the first (a fast shard 1 h 45 min, against 43 min).
 
 ## 9. Readers
 
@@ -449,3 +471,5 @@ TIERS2
 **Item 10.** After a `follow`, a load says "The log shown is the Renard's, the ship followed at the save's end" or "at tick N", and says nothing where the ship followed is the game's first (truth 7-905 b).
 
 **Item 11.** `load_file` turns a decoder's error into "PATH cannot be read as a saved game: the file is cut short or spoilt (it breaks at line N). Nothing was loaded; an earlier save of the game loads as it was written." A file that holds no game gets a line of its own. Both are a `ValueError` as before, so every door that catches one is unchanged. Truth 7-904 b holds it at the loader and at `--load`, a whole save loading after it.
+
+**The trunk.** Brought up to 39be160c (package 90's anchor words), the conflict in `docs/dev/TuningNotes.md` kept whole on both sides; both tiers whole on that merge (section 8). The trunk has since moved to 70dd81c0 with packages 135 and 147 (chart and view code, no file of this package's). It merges cleanly; merging it means both tiers again on a new hash, about nine hours on this machine. **For the lead to rule:** gate this hash as it stands, or have it brought up to the trunk and run again.
