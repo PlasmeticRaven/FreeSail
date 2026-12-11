@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 21:28 UTC (THE SPACES BELOW ARE A DESIGN NOTE ONLY, by the owner: the paragraph asked of the viewer is WITHDRAWN, nothing is added to the plan's steps; the rest of nudge 228 stands). Nudge number: 229.
+Latest note: 2026-12-11, 21:30 UTC (THE CREDITS TAB IN THE HARBOUR: YES, build it as the plan's section 12 has it, a small hash on `claude/pkg-135-credits`; what its gate asks is in the note). Nudge number: 230.
