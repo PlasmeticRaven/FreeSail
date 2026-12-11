@@ -1,5 +1,20 @@
 # Plan: package 90, the Spanish and Mediterranean ships (the preliminaries' plan)
 
+**Revised 2026-12-05 on the xebec's and the polacre's step 1 and the owner's rulings of that day**
+(Dec Part F: X-1 to X-5, X-L, X-L2, X-R, X-R2, X-G, X-2b and X-D, then X-6 and X-7; P-0 to P-4).
+Documents only, by
+G-2: the two designs are revised (Xeb-D and Pol-D, each with its own head), and this plan marks
+what step 1 closed and what it left, each where it falls:
+- **closed**: *Minorca* measured and Forfait's Table IV read on the page image (§1.1, §1.2, §8.3);
+  the xebec's hull now *Liebre*'s at *Liebre*'s size (§8.3); the polacre's jibs' stays (§8.2,
+  §13.1 item 4) and her brass guns' weights (§8.2); the lateens' change on the new yards (§13.1
+  item 1); the xebec's default guns and ports a side, answered by the owner (X-6, X-7; §8.3);
+- **left open, and why**: *Gitano*'s draught and a polacra plan, the Biblioteca Virtual de Defensa
+  in maintenance (§1.1, §8.2, §8.3); *Le Requin*'s and the *Indiscret* class's figures, which
+  Llinares' thesis does not give (§8.3); every polacre figure by rule or JUDGEMENT provisional
+  until a plan is found (P-0);
+- a correction for the lead's list: *Minorca*'s warrant date (§13.2).
+
 **Revised 2026-11-19 on Winfield's passages sent by the owner, and the owner's answers of that
 day.** The owner sent the passages they found ("I went through Winfield for some of the requested
 passages, I was not able to find everything requested, so you shall have to fill in some things
@@ -294,7 +309,7 @@ answered in the owner's own shape**, the row below.
 | 2 | Item 37, the generator's copy of the sail-force law | (a) Mend the cause: the generator reads the engine's curves, rounded, and a test holds the two together | Eng §1 |
 | 3 | How the lateen ships go about | **The owner's shape, not the pick.** A vessel with a lateen main tacks and wears as other vessels do, each an ordered evolution with her own words, hands and time. Changing the yard round the mast is a part of either that may be done or left: done in stays or in the wear by her practice ("shift" in both by default, the owner's "preferred"); left, she sails the new board on the bad hand until ordered to shift it. The polacre the same with her square main | GA §4; Dec 3; Eng §2.3, §2.4 |
 | 4 | The tartane | Forfait's *Humble*; her main raked 3° forward; the tréou carried (her headsails by judgement, as decision 11 leaves them: one jib) | Tar §2, §3; Tar-D §16.1 |
-| 5 | The xebec's size, and the chambequín | The small class on *Minorca*'s hull; the chambequín booked | Xeb §2.4, §3.6; Xeb-D §18.1 |
+| 5 | The xebec's size, and the chambequín | The small class on *Minorca*'s hull; the chambequín booked. **2026-12-05:** the small class on *Liebre*'s hull at her own size, 33.3 m (X-4, X-5) | Xeb §2.4, §3.6; Xeb-D §18.1 |
 | 6 | The xebec's sweeps | Now, as a fit: sixteen sweeps of three men taken from her company, and she stays a ship | Xeb §4; Xeb-D §6; Eng §5 |
 | 7 | The *Diana*'s guns when taken | The owner's three fits kept, and a fourth, "Danish 1807", added from her own papers | Dia §4, §8; Dia-D §17.1 |
 | 8 | The three-decker | Two fits on one rebuilt hull, 1797 as the default; about 100 of her 839 as soldiers so that every gun is manned (interim, until Winfield's dotación is read); size rank 5. **2026-11-19:** the dotación read; her company by the regulations, 877 of whom 225 soldiers for the 1797 fit (1788) and 1,015 of whom 275 for the 1809 fit (1803, a departure in the note), her crews measured at her build | Con §3, §4; Con-D §6.1, §17; VR-Sp §15 |
@@ -335,8 +350,8 @@ mast too, and in wind enough risk damage (Dec 3 and Part F; Eng §2.4.3).
 | Hull | Research note | Design (second draft) | Her lines, by rung | Her probe today (measured) | Not reached |
 |---|---|---|---|---|---|
 | Tartane | Tar: Forfait 1788 Table II (p. 134, page image) names two tartanes. The *Humble* (100 tonneaux, 20.38 × 6.61 m, topsail and mizen) is the owner's rig almost exactly. Lescallier, Röding, Steel and Falconer agree on the rig. A heritage inventory of late small craft has the yard changed by a wear "when the weather allows" and long boards on the bad hand avoided (secondary; GA §2.4) | Tar-D: one module, two files (the trader, and the coastguard); her topsail on a pole main, so A5 and A6 before her file | S† once Chapman Pl. LVII No. 16 is read at step 1; T until then, to read: the plate. **2026-11-20:** read and measured, S† (`ships-design/pages-tartane.md`) | Classes as the cutter. Tacks in 89 s with nothing done to either lateen. Wears in 487 s without shifting them. Forereaches hove to at 3.1 kn. `dip` refused. With her topsail on her pole main's head, as her file has it, the topsail is a course and is hauled up hove to | Chapman's plate at a readable size (reached 2026-11-20); Monleón's print; the prize papers |
-| Polacre | Pol: Steel 1794's two polacre-settees; Forfait's rule for pole masts; O'Scanlan 1831; James's eight armed polacres, among them the Spanish navy's *San Josef* of 1800 | Pol-D: item 8 settled (§5); two files (the trader, and the polacre of war) | T: no polacre's lines found; her size waited on Winfield's rows, and since 2026-11-19 is *Angel de la Guarda*'s (25.08 m of eslora by 7.52 m: VR-Sp §12) | On a pole main the topsail and topgallant are "courses" to the engine at twelve places. Her lateen mizen hove to is kept drawing: 58.5° off at 1.65 kn by truth 12's own measure, 0.05 kn over its 1.6 (her headway 1.49 kn), her lever the fore lateen's trim. Taken in, she does not heave to at all | Monleón's caption (Winfield's polacras came 2026-11-19, with the owner's reading of the print) |
-| Xebec | Xeb: James gives *África* (1799), *Vives* (1806) and a 22-gun xebec at her sweeps (1801). Niles gives the regency's 18 (1815). Forfait's Table IV (the *Caméléon*) gives her spars | Xeb-D: two files (the King's xebec, and a trader); a new corsair book | S† once Greenwich's *Minorca* (ZAZ4270, 29.49 × 9.30 m) is read at step 1; R or T until then | A point nearer the wind than the brig, but better before the wind than the brig: the opposite of the sources. Tacks in 346 s with the lateens flipped free. A ship given boat's oars becomes a boat | Forfait's Table IV on the page image; *Minorca* measured; Chapman's xebec |
+| Polacre | Pol: Steel 1794's two polacre-settees; Forfait's rule for pole masts; O'Scanlan 1831; James's eight armed polacres, among them the Spanish navy's *San Josef* of 1800 | Pol-D: item 8 settled (§5); two files (the trader, and the polacre of war) | T: no polacre's lines found; her size waited on Winfield's rows, and since 2026-11-19 is *Angel de la Guarda*'s (25.08 m of eslora by 7.52 m: VR-Sp §12). **2026-12-05:** step 1 done (`ships-design/pages-polacre.md`): no plan of her type found, so R, Chapman 1781's pinks and Steel 1805 on her row, her masts and spars by Forfait's Table IV column 3 and Table 1 read on the page images; the owner's P-1 to P-4, all provisional (P-0); Pol-D revised | On a pole main the topsail and topgallant are "courses" to the engine at twelve places. Her lateen mizen hove to is kept drawing: 58.5° off at 1.65 kn by truth 12's own measure, 0.05 kn over its 1.6 (her headway 1.49 kn), her lever the fore lateen's trim. Taken in, she does not heave to at all | Monleón's caption (Winfield's polacras came 2026-11-19, with the owner's reading of the print). **2026-12-05:** a polacra plan (the Biblioteca Virtual de Defensa in maintenance; Gallica and the Biblioteca Digital Hispánica refused the session): to search again (P-0) |
+| Xebec | Xeb: James gives *África* (1799), *Vives* (1806) and a 22-gun xebec at her sweeps (1801). Niles gives the regency's 18 (1815). Forfait's Table IV (the *Caméléon*) gives her spars | Xeb-D: two files (the King's xebec, and a trader); a new corsair book | S† once Greenwich's *Minorca* (ZAZ4270, 29.49 × 9.30 m) is read at step 1; R or T until then. **2026-12-05:** *Minorca* measured (`ships-design/pages-zaz4270.md`), and at the owner's word the Spanish *Liebre*'s plan (AGS M. P. y D. 24-001, a 626-px slide; `pages-liebre.md`): her hull is *Liebre*'s proportions at *Liebre*'s size, 33.32 × 8.34 m (X-4, X-5), S† on *Liebre*, *Minorca* a comparator; Xeb-D revised | A point nearer the wind than the brig, but better before the wind than the brig: the opposite of the sources. Tacks in 346 s with the lateens flipped free. A ship given boat's oars becomes a boat | Forfait's Table IV on the page image; *Minorca* measured; Chapman's xebec. **2026-12-05:** all three read (`pages-zaz4270.md` §7, `pages-chapman-pl58-17.md`). Still not reached: *Gitano*'s draught (the library in maintenance); *Liebre*'s table at a readable size (a sharp copy from Simancas); *Le Requin*'s figures (Llinares' thesis, X-D, reached: it gives none) |
 | *Diana* | Dia: her held Spanish plan read to scale. Its table gives Winfield's row and her displacement, 497.2 t. Roos 1957 (rung B) gives her Danish arms and her captain's report | Dia-D: one file; four fits | S: her own plan, rung A | Sails, tacks, wears and heaves to as the frigate does, given GM 1.5. One tack, from 295°, is 164 s, under truth 10's band | Steel's 20-gun column; the Danish draught |
 | *Concepción* | Con: her own plan PB-039 (CC BY 4.0), three tiers of 15, 16 and 16 ports; her sister's lines at Greenwich (ZAZ0101); James's *San Josef* as taken | Con-D: one file; two fits | S once ZAZ0101 is read and measured; PB-039 (read on screen) her stand-in, S†, meanwhile. **2026-11-20:** PB-039 measured at full size and chosen by the owner: S, her own lines, unscaled; ZAZ0100 to ZAZ0103 read at 1,280 px, the comparison (`ships-design/pages-concepcion.md`) | The engine takes a third deck almost everywhere (Eng §6). She tacks quicker than the 74 (181 to 188 s against 237 to 258 s). In truth 7-196's world three of her probe crewed run 72 to 75 ticks a second against three 74s' 79 to 81 (Eng §7) | Her masting, her gun weights, draught and sill; ZAZ0100 to ZAZ0103 not viewed (her company by kind came 2026-11-19, by the regulations of 1788 and 1803: VR-Sp §15). Her draught and sills measured 2026-11-20; the sheets viewed at 1,280 px only |
 
@@ -369,8 +384,18 @@ mast too, and in wind enough risk damage (Dec 3 and Part F; Eng §2.4.3).
   - Röding's figures;
   - Willaumez's CHEBEC and MUDER, and O'Scanlan 1831's JABEQUE, CAPA, POLACRA, TARTANA and MUDER;
   - Steel 1794's 20-gun column and Steel's p. 39 fractions.
+
+  **2026-12-05, the xebec's and the polacre's step 1** (`ships-design/pages-zaz4270.md`,
+  `pages-chapman-pl58-17.md`, `pages-liebre.md`, `pages-polacre.md`): Forfait's Table IV (p. 136)
+  **read on the page image**, with his Table 1 (p. 106), Tables 5 and 9 (pp. 114, 77) and pp.
+  129-133; Chapman's Pl. LVIII No. 17 (the Algerine xebec); Chapman 1781's Tables No. 1 and No. 3
+  (pp. 202-207); Steel 1794's plates of foreign vessels; the Spanish artillery treatises
+  (Ibáñez and Barela 1770, Ciscar 1830, Salas 1833). Still not reached: Forfait's figures,
+  Lescallier's plates, Röding's figures, and Willaumez's and O'Scanlan's articles on the page
+  images (none was needed for a figure).
 - **Greenwich's free 1280-px images**, read and cited by object number and never copied:
-  - *Minorca*, ZAZ4270;
+  - *Minorca*, ZAZ4270. **2026-12-05:** measured on Commons' 12,021-px copy of Greenwich's image
+    (`ships-design/pages-zaz4270.md`); her warrant reads 18 November 1777, not the 10th (§13.2);
   - ZAZ0100 to ZAZ0103, the *San Josef*, under the same rule; the owner chooses whether the
     three-decker's hull is drawn from them (Dec 10). **2026-11-20:** reached at 1,280 px, the only
     size served free, and measured coarsely; the owner chose PB-039 for her hull, these sheets the
@@ -844,13 +869,30 @@ The pictures stay outside the repository.
     (Pol-D §5.3; Eng §2.4.5).
   - **The step names**, A1, A5, A6 and V1 to V2 in place of her E1 to E4.
   - **The jibs' stays against the fore lateen's yard.** No rigging source covers it, and no lean
-    was given; it stays open for her step 1's reading (§13.1 item 4).
+    was given; it stays open for her step 1's reading (§13.1 item 4). **Closed 2026-12-05:** her
+    step 1 found no source (`ships-design/pages-polacre.md` §6); **the owner settled it (P-3)**:
+    standing stays from the fore masthead above the lateen's slings, the yard's lower arm to
+    leeward and changed abaft the mast; provisional (Pol-D §4.5).
   - **Her ports:** one hull pierced for the corsair's seven a side for every fit, the ports shut
     and empty in trade; or plain for trade, with the armed fits' own ports. **Ruled the lean**
     (nudge 18): the first, as one hull in its roles.
   - **Brass guns' weights** for the navy's fit, from a source to be read: not in Winfield's
     passages, so from other research (the period's Spanish artillery treatises, for example) or
-    JUDGEMENT.
+    JUDGEMENT. **Closed 2026-12-05:** read (`pages-polacre.md` §7), Salas 1833 p. 98 with Ibáñez
+    and Barela 1770 p. 132 within 4%; the 18 and the 6, not in the series, JUDGEMENT (Pol-D §6.1).
+  - **Her step 1, 2026-12-05** (`pages-polacre.md`; its changes in
+    `design-changes-polacre-step1.md`; Pol-D revised, its head):
+    - no plan of her type found, so her hull by rule: draught 3.42 m (was 3.3), Chapman's drag
+      0.33 m, about 321 t;
+    - her deck about 0.42 m above the water (P-2, was 1.4), her waist's lee ports shut near 8° of
+      heel;
+    - her spars by Forfait: the main a 31.58-m pole (P-1), the fore lateen yard 22.95 m (P-4), its
+      change 200 s and nine hands, the mizen's 102 s and five;
+    - all **provisional** (P-0);
+    - **left open**: a polacra plan, the Biblioteca Virtual de Defensa to be searched again (in
+      maintenance on 2026-12-05), and Gallica and the Biblioteca Digital Hispánica, which refused
+      the session (Pol-D §17.2 item 8); the keel's drag filed inclined or level (Pol-D §17.2 item
+      9); her tack and wear measured again on her file at the new seconds (Pol-D §5.3 item 4).
 - **Her files wait on:**
   - no longer Winfield's rows (received 2026-11-19);
   - A1a to A1d, A5 and A6 (all on the branch before the tartane's file);
@@ -863,13 +905,23 @@ The pictures stay outside the repository.
 ### 8.3 The xebec (Xeb, Xeb-D)
 
 - **Her second draft must settle:**
-  - **Her size and the chambequín** (Dec 5).
+  - **Her size and the chambequín** (Dec 5). *2026-12-05:* her size *Liebre*'s own, 33.32 ×
+    8.34 m (X-5; Xeb-D §2.1).
   - **Her sweeps** (Dec 6).
-  - ***Minorca* measured** (step 1, here: the 1280-px image kept outside the tree).
-  - **Forfait's Table IV** read on the page image before it becomes a constant.
+  - ***Minorca* measured** (step 1, here: the 1280-px image kept outside the tree). **Done
+    2026-12-05** (`ships-design/pages-zaz4270.md`, on Commons' 12,021-px copy). With the owner's
+    rulings she is a comparator. Her hull is *Liebre*'s proportions at *Liebre*'s size (X-4, X-5;
+    `pages-liebre.md`), *Minorca*'s sections kept only for the fineness of the ends. X-1's
+    provisional 4.45 m on *Minorca*'s hull is retired by X-4 (Xeb-D §2.1, §3.4).
+  - **Forfait's Table IV** read on the page image before it becomes a constant. **Done
+    2026-12-05** (`pages-zaz4270.md` §7): p. 136, leaf n181. The mizen lateen 0.466 L (0.458 was the OCR's,
+    another column's figure); the rakes 6.3° aft, 6.3° aft and 7.1° forward; the sail 2.093 of
+    the length times the breadth. Her masts at Forfait's places (X-2b, superseding X-2), so the
+    yards' change 295, 265 and 135 s with 14, 12 and 6 hands (Xeb-D §4.1, §4.2, §5).
   - **Her suits:** the small lateens shifted in a gale, the square sails booked.
   - **Her heave-to**, refused in words (§4 row 13).
-  - **Her wheel** (JUDGEMENT).
+  - **Her wheel** (JUDGEMENT). *2026-12-05:* neither plan read at step 1 shows her helm; the wheel
+    stands (Xeb-D §12).
   - **Her regency's fit** on N2, under `Design-SlaveryAndSuppression.md` §8. Her file is open to the
     player under Spain's flag, as the rule asks.
 - **Her file waits on:**
@@ -886,6 +938,18 @@ The pictures stay outside the repository.
   length than *Minorca*; *África* (ii), all lateen, 127 men; the *Gamo*'s length; and *Gitano*'s
   draught (Museo Naval, PB_album_06_05), a Spanish plan of the 14 to seek at her step 1 (Xeb-D
   §2.2, §3.1). Her sweeps, steering and lying to are not in the passages: judgement stands.
+  **2026-12-05:**
+  - *Gitano*'s draught was sought and not reached, the library in maintenance. **Left open**, now a
+    check on her proportions and not her hull (Xeb-D §18.3 item 6a).
+  - *Le Requin* and the *Indiscret* class are named by the owner as further references (X-R,
+    X-R2), with Llinares' thesis to be downloaded and kept outside the tree (X-D). The thesis,
+    vol. 2, was reached by the coordinating session and gives no new dimension (*Le Requin* listed
+    with no figures, p. 283). **Left open**: their figures, for another source (Xeb-D §18.3 item
+    6b).
+  - **Answered by the owner** (X-6, X-7; Xeb-D §18.1 items 6 and 7): her default guns her class's
+    18 eight-pounders of 1759, the Regulation's 14 four-pounders kept as a fit; nine gunports a
+    side with a sweep port between each pair. For the lead: her deck at side against her drawn
+    sills (Xeb-D §18.3 item 6c).
 - **Her pins:**
   - the guards that count the ship files;
   - the library's evolutions and the vocabulary's lists (A7's);
@@ -1272,6 +1336,10 @@ generator's existing method.
      three-decker's draught and sills, the tartane's and coastguard's companies and guns, the
      xebec's sweeps and steering) is filled from other research or judgement, by the owner's word,
      each marked. Chapman's plate and the Greenwich sheets stay step 1's readings.
+   - **2026-12-05:** the xebec's and the polacre's step 1 read *Minorca*, *Liebre*, Chapman's
+     xebec, Forfait's tables and the Spanish artillery treatises (the polacre's brass guns'
+     weights). No polacra plan was found: her figures stand at rung R and JUDGEMENT and say so,
+     provisional by the owner's P-0.
 4. **Many sessions in flight, and the lead's readings.**
    - *Mitigation:*
      - at most four sessions at once;
@@ -1320,7 +1388,9 @@ Each ruling is JUDGEMENT, as the documents have it: no source gives these figure
      (Eng §2.2a, §2.4.4, §2.4.5): the tartane's main 212 s, 265 s with her eight hands, and her
      mizen 133 s after it; the xebec's 261, 235 and 117 s; the polacre's 165 and 83 s; the short
      boards' break-even about an hour on the tartane probe, 45 minutes on the xebec's, 34 on the
-     polacre's;
+     polacre's. *2026-12-05,* on their step 1's yards at the same rate: the xebec's 295, 265 and
+     135 s with 14, 12 and 6 hands (Xeb-D §5); the polacre's 200 and 102 s with nine and five
+     (Pol-D §5.3). The break-even boards are not measured again until their files;
    - **the order's words. Ruled:** on a hull with a whole lateen, `shift the <lateen>` and the
      clause "and shift the lateens" mean the yard's change; the sail room's replacement keeps its
      form with "for" (`shift the mainsail for a new one`, `for a spare`, `for the No. 2`, or a sail
@@ -1374,7 +1444,10 @@ Each ruling is JUDGEMENT, as the documents have it: no source gives these figure
    §4.5), for her step 1's reading. *2026-11-19:* the owner's reading of Monleón's print shows no
    gunports, a trader's side; the ruling stands (the trader's ports shut and empty), recorded for
    the lead's eye. Her three headsails on a reasonably short bowsprit (the same reading) make the
-   jibs' stays against the fore lateen's yard more pressing to read.
+   jibs' stays against the fore lateen's yard more pressing to read. **Closed 2026-12-05:** her
+   step 1 found no source (`ships-design/pages-polacre.md` §6), and the owner settled it (P-3):
+   standing stays, the yard's lower arm to leeward and changed abaft the mast; provisional (Pol-D
+   §4.5).
 5. **The files' names. Ruled the lean:**
    - `coastguard-tartane.yaml` (its description key `guarda-costa tartane`: Tar-D §9);
    - `polacre-of-war.yaml`;
@@ -1407,6 +1480,9 @@ The corrections below stay as listed.
   - §0: Lescallier's tartane article is pp. 400-401; pp. 394-401 is the chapter on lateen craft;
   - §3.3: Fincham's xebec is Forfait's Table IV by Fincham's own footnote, not a second source.
     Steel's xebec page is p. 237 (OCR p. 297).
+  - §3.3 (added 2026-12-05): *Minorca*'s warrant of "10 November 1777" reads 18 November on the
+    large image (`ships-design/pages-zaz4270.md` §2.1). The same date stands in
+    `Research-Xebec-2026-11.md`'s sources table.
 - **`VesselReferences-2026-11-Spanish.md` §5 and the images README:** the *Diana* "taken at
   Cartagena with the declaration of war". Roos dates the seizure to 26 September 1809, two years
   after she came in (Dia §1).
