@@ -11,6 +11,8 @@ the ship's at the prompt makes the captain stand aside, `captain: carry on` give
 
 from __future__ import annotations
 
+import sys
+
 import pytest
 
 from freesail.core.world import World
@@ -438,6 +440,18 @@ def trade_stranger():
     return trial("trial-trade-stranger")
 
 
+# Carried fault 89 (package 128, step 3; the owner's leave of 11 December for this mark on
+# Windows alone): on Windows the schooner is fired on at 25,621 s ("A brig-sloop of war
+# opens fire on us at 5 cables."), which this trial forbids; her captain's hauling-off mark
+# first differs from the reference's at 20,640 s, by a tenth of a minute of latitude. Exact
+# on the reference system; a strict expected failure on Windows, which fails and comes off
+# the day she is not fired on there.
+@pytest.mark.xfail(
+    sys.platform.startswith("win"),
+    strict=True,
+    raises=AssertionError,
+    reason="carried fault 89: on Windows the trade stranger's schooner is fired on at 25,621 s",
+)
 def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind(trade_stranger):
     """A British schooner bound for Falmouth (the merchant's doctrine by her wardroom
     file's binding, a master commanding, whatever the muster says), a French brig-sloop

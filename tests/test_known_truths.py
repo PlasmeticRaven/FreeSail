@@ -4474,6 +4474,23 @@ def _by_order(log, name: str):
 # passes the Mingan 1.8 cables to the north and the shore under Petit Minou 1.6 cables
 # off; the pilot of Brest boards later and nearer in, and she anchors in the road of
 # Bertheaume and in the Bay in less water than before.
+# Carried fault 88 (package 128, step 3; the owner's leave of 11 December for this mark on
+# Windows alone): on Windows the merchant passage's brig takes the ground from 101,155 s
+# and never reaches Brest (2,935 lines for 3,134; anchored once, at 100,918; the tin never
+# sold). Her day first parts from the reference's in what is decided at 93,300 s, where the
+# fix by cross bearings takes another third mark. The tests that rest on her passage are
+# exact on the reference system and strict expected failures on Windows: the day the game
+# brings her in there, the mark fails and comes off.
+ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND = pytest.mark.xfail(
+    sys.platform.startswith("win"),
+    strict=True,
+    raises=AssertionError,
+    reason="carried fault 88: on Windows the merchant passage's brig takes the ground from "
+    "101,155 s and never reaches Brest",
+)
+
+
+@ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND
 def test_the_merchant_passage_at_seed_7_has_its_own_constants(gate_5c_merchant):
     """Gate 5c's merchant passage (spec M5 §29): the schooner at Carrick Road, forty tons
     of tin bought at the quay and struck down from the lighter; out on the ebb, the
@@ -4902,6 +4919,7 @@ def _by_rule(log):
     return [e for e in log if str(e.actor).startswith("captain's rule ")]
 
 
+@ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND
 def test_truth_77_the_two_scenarios_sail_under_their_books_with_the_captain_named_and_aside(
     gate_5c_merchant, gate_5c_cruise
 ):
@@ -5141,6 +5159,7 @@ def _not_the_stations(log):
     ]
 
 
+@ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND
 def test_truth_78_the_fake_captain_commands_the_merchant_passage_by_its_book_and_six_orders(
     gate_6a_fake_captain, gate_5c_merchant
 ):
@@ -5170,6 +5189,7 @@ def test_truth_78_the_fake_captain_commands_the_merchant_passage_by_its_book_and
     assert log.digest()[:16] == GATE_6A_FAKE_CAPTAIN_DIGEST
 
 
+@ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND
 def test_truth_79_a_silent_captains_door_passes_the_deck_to_the_book_and_the_book_brings_her_in(
     gate_6a_fake_captain,
 ):
