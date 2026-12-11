@@ -1045,3 +1045,40 @@ changes a file outside `docs/`. Every older run is completed (cancelled, or ac5f
 2026-12-10, failed). §§30 and 31 were report-only and started none. Nothing is moot, so I
 cancelled nothing. From here, her code and tests go up in fewer pushes, gathered at the words
 hash's merge and its measures; the report's entries go up as they are written.
+
+## 2026-12-11, night: the lead's nudge 221; the trunk's merge tried, held for one push
+
+### 33. Held on the words hash: the trunk merged in scratch, and what it needs from her
+
+Nudge 221 merged the engine's anchor words into the trunk (08e530ec). I tried the trunk at
+39be160c on her head, in a scratch worktree, as a merge commit. Nothing of it is on her branch
+yet: nudge 211 asks for fewer pushes, so it goes up in one push with the words hash's merge.
+- **Conflicts:** `docs/dev/TuningNotes.md` alone, where both sides added sections at the end. I
+  keep both, hers first, as at the last merge, and none of the trunk's lines are lost.
+- **§7.3's checks on the merged tree:** the generator writes 24 files, 0 differ;
+  `tools/check_viewer_guns.py` is clean.
+- **Tests on the merged tree:** her 29, and every test file the trunk touched (the anchor words,
+  the WebGL ship and its depth, the view's payload, the instrument panel, the boats towed, the
+  whole lateens, the known truths, the tack reading), fast tier: 1,466 pass and 2 fail.
+  - Her figures don't move: her 29 pass on the trunk's `scripts.py`, `runner.py` and
+    `boats.py`.
+  - The WebGL tests draw only the frigate and the tartane, with no table by file. Her files owe
+    them no rows.
+- **The two failures are hers to row** (`tests/test_anchor_words.py`, the engine's, new on the
+  trunk), measured by each test's own reading and written in the scratch merge:
+  - `test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file` counts 22 committed files and
+    names the tartanes as the only all-lateen hulls. With her: 24, and `XEBECS`, her two, are
+    all-lateen too. None of her lateens is set as she loads.
+  - `test_the_committed_sails_that_keep_their_side_are_the_two_tartanes_lateens` lists the whole
+    lateens. With her: each of her files' six, the fore, main and mizzen lateens and small
+    lateens.
+  - With her rows both pass. Their old beside new is in the tuning notes that come with the
+    merge. The second test's name now reads short of its table; I keep it, as with
+    `test_lateen_whole.py`'s (nudge 178, Q4).
+- **For the lead, the stop rule:** `freesail/evolutions/trim.py`, `keeps_its_side`'s docstring,
+  says "The two tartanes' mainsail, mizen and bouffette are; no other committed sail is." Once
+  her files join, that is false. What it needs: her two files' three lateens and three small
+  lateens named beside the tartanes'. The file isn't in my row, so I leave it as it stands.
+
+When the words hash is named, her branch takes the trunk and it as merge commits, then her
+rows, and goes up in one push.
