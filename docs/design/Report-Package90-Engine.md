@@ -5546,3 +5546,37 @@ This replaces the guess in my 90fa607a section on `claude/pkg-90-anchor-words` (
   - the tests: both files in three winds against truth 12's band, the tartanes unmoved, and every committed file's heave-to byte for byte;
   - the notes in `docs/dev/TuningNotes.md`, the twenty-two proof and the pins;
   - then a report under a later heading.
+
+## The polacre's lying-to canvas is `f85ca580` on `claude/pkg-90-heave-to`: `heave to` alone lays her to under it, by the wind (2026-12-11, 04:41 UTC)
+- **The hash** is one commit on this branch, on the trunk at `dfec69db` (docs only since `56b8ab30`); this report is the one commit after it. It builds nudge 188's road. The account, with every measure, is in `docs/dev/TuningNotes.md`, "The polacre's lying-to canvas". Every figure is JUDGEMENT. P-5 is whole, and nothing under `freesail/physics/` is touched.
+- **Her lying-to canvas, by the rule for her rig** (item 1). The rule reaches a ship with a whole lateen set forward of the yards she lays to the mast. Today that is her two files and the lead's probe; no committed file, and a guard over every committed file, marked `every_hull`, says so. Her canvas:
+  - the backed main topsail close reefed;
+  - the fore lateen reefed by its band, its sheet held at the kept driver's trim;
+  - her main staysail (the file's `lying-to staysails`) set flat on the lee, none at or above the storm line.
+- **`heave to` alone serves** (item 2). Given under more than her canvas, the heave-to orders her reefs itself, with the hands each reef's own order would have, and waits behind them holding none.
+  - It says one line, in place of the reefs' own: "Hands to close-reef the main topsail and reef the foresail in turn, to heave to under her lying-to canvas; she is laid to when they are done, her main staysail set." The words "in turn" are said only where a reef waits.
+  - Short of hands, a reef waits its turn or calls all hands, as its own order does. No line is left saying a thing was not done.
+  - When they are in, she is laid to under the canvas, and her line names it: "Hove to on the starboard tack, main topsail close reefed to the mast, foresail reefed, main staysail set, helm a-lee."
+  - Reefed beforehand, it is the short evolution. `belay that` takes off the reefs and the heave-to together. A heave-to the runner would refuse starts no reef: `Runner.refusal` reads start's own refusals, with nothing started.
+  - It takes the time it takes. The trader's sixteen take 13 to 15 minutes with all hands in 12 to 20 kn, and 18 to 30 minutes with the watch alone.
+  - Under her canvas she is said hove to by her way through the water under 1.5 kn. Said when her way was no longer falling, as before, she was said hove to above the band in 25 to 35 kn.
+- **By the wind** (item 3): from 11 kn of mean wind, the game's moderate breeze; under it she heaves to as before, unreefed. Measured on both files, `heave to` alone from plain sail, all hands by day:
+  - 8, 12, 15, 20 and 25 kn: inside the band when "Hove to" is said (1.39 to 1.44 kn, 53.6° to 56.0° off) and over the 900 s after it. The same with her watch alone, by day and by night.
+  - 30 kn: inside on both. 35 kn: the trader inside; the polacre of war said hove to at the heave-to's limit at 1.93 kn, out. Recorded as what she does.
+- **Put to you: a hole just under the line, in her own truth's reading only.** Unreefed in 9.5 to 10.9 kn on the polacre of war and 10.5 to 10.9 kn on the trader (with her watch alone, from 9.5 kn on the trader and 10 kn on the polacre of war), "Hove to" is said at 1.62 to 1.87 kn. She is under 1.6 kn 9 s to 49 s later.
+  - Truth 12's own reading, from the order, holds there on both files (at most 1.55 kn, 49° to 62° off). So the band holds at every wind from 8 to 30 kn. What does not hold, in the knot and a half just under the line, is "inside the band by the time it says hove to".
+  - Two lines were measured and not taken. **7 kn, the game's gentle breeze**, leaves no hole anywhere: she reefs to heave to in a gentle breeze, though, 8 to 16 minutes where she takes under 3 unreefed, against your word that in light airs she is not reefed for it. **8.5 kn** leaves no hole either, but is no figure the game has.
+  - Kept: 11 kn. The road back to either is one figure, `LYING_TO_CANVAS_KN`; yours to rule.
+- **Truth 12 is not loosened** (item 4). Her rows are her builder's. The figures for both are in the notes:
+  - her row's road, reefed first where the wind calls for it: inside the band from the heave-to's order at 12 to 30 kn on both files and 35 kn on the trader;
+  - her own truth, `heave to` alone from plain sail, inside the band by the time she is said hove to, with the time: 144, 758, 821, 917 and 1,018 s on the trader, and 146, 602, 653, 737 and 828 s on the polacre of war, in 8, 12, 15, 20 and 25 kn.
+  - The lead's probe is not of her lines and never lies in the band (75° to 83° off in 8 kn as she lay before). Its nine new tests read what the evolution does and says.
+- **Filling away** (item 5) puts nothing back, as it sets no course it hauled up. Its line says what she is left under: "…; her lying-to canvas still on her, main topsail close reefed, foresail reefed and main staysail set."
+- **Hove to under too much sail by another road** (item 6): where she forereaches out of her lie under more than her canvas in a wind that wants it, her watch says so once, as fault 80's line does, and names the order that serves: "She forereaches at two knots, lying to under more sail than her lying-to canvas, her main topsail and foresail not reefed. 'Heave to' takes the reefs in and lays her to again under it." `heave to` is taken while she lies so, and lays her to again under her canvas.
+  - Measured with the wind risen to 15, 20 and 25 kn after she hove to in 8 kn: the line is said, and `heave to` lays her to again inside the band on both files.
+  - With a reef shaken out under her canvas, she stays under 1.5 kn on her files, and nothing is said.
+- **Pins moved, old beside new** (in the notes): eight polacre-probe tests in `tests/test_lateen_whole.py` that heave her to and work from her lie now wait until she lies to, since in 15 kn she reefs first (986 s, where 182 s). Five of them still passed at 400 s, from another premise. The fill-away's line in one, and its sheet's pin in another, are pinned to the new road. `EVERY_HULL_TESTS` takes the guard.
+- **Owed with the hash** (item 7):
+  - **Today's twenty-two, byte for byte:** beside the trunk's, every reply and line and every snapshot's and graph's digest: anchoring 88 of 88, clearing for action 132 of 132, the heave-to sequence 132 of 132. The rule reaches none of them.
+  - **The pins:** every test file that builds the probe or heaves her to, `--slow` (fifteen files: `test_lateen_whole`, `test_lying_to_canvas`, `test_lying_to`, `test_evolutions`, `test_probes_90`, `test_tartane` and nine more), 2,880 passed; the truths of the heave-to, the lie, filling away and the polacre in `test_known_truths.py`, 19 passed and 1 xfailed, the suite's own. The tiers on the hash come under a later heading.
+- **The polacre's gate** waits on this and on the tack reading. The tack reading's choice (nudges 195, 198 and 200) is measuring now, and its hash moves to the reading by the wind; it is reported on `claude/pkg-90-tack-reading`.
