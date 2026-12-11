@@ -343,6 +343,26 @@ def _leaks(served: str, judge: Any) -> list[str]:
     return found
 
 
+def test_truth_7_915s_search_finds_each_form_it_looks_for():
+    """The search's own control (the reader's gap): each form it looks for, put alone into a
+    served turn, is found: the true nation as the track writes it, a sail's id, a measure's
+    name, and the judge's time; and the game's own words for the same sail are not."""
+    from types import SimpleNamespace
+
+    judge = SimpleNamespace(
+        track=[{"sail": [{"id": "ship-1", "nm": 2.36, "nation": "denmark"}]}],
+        measures=[SimpleNamespace(name="JUDGE-NEAREST")],
+    )
+    assert _leaks("A merchant brig; Danish colours, the Dannebrog. Denmark at peace.", judge) == []
+    for planted, found in (
+        ("the sail is of denmark", "denmark"),
+        ("the vessel ship-1 closes", "ship-1"),
+        ("JUDGE-NEAREST: 0.4 miles", "JUDGE-NEAREST"),
+        ("first at 0 h 21 m", "0 h 21 m"),
+    ):
+        assert found in _leaks(planted, judge), planted
+
+
 def _served_fake(course: RG.Course, judged: bool, folder: Path) -> tuple[list[str], str, Any]:
     """The drill's fake sails the course with the judge and the run's record, or with
     neither (the world ticked alone, to the judged run's last tick); what it was served, turn
