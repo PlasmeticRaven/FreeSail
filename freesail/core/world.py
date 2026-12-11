@@ -1407,6 +1407,10 @@ class World:
         if not tackle or not tackle.at_anchor():
             self._tide_was_flood = None
             self._dragging.clear()
+            # weighed or never down: her ranging, if she ranged, ended with her riding
+            # (package 134; a spell begun in Carrick Road was said "still ... twenty-four
+            # hours now" at her next anchor in the road of Bertheaume)
+            extra.pop("ranging", None)
             return
         for anchor in tackle.down():
             if anchor.ground_x is None or anchor.ground_y is None:
