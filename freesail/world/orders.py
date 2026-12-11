@@ -1324,6 +1324,13 @@ def _in_ordinary(world: Any, vessel: Any, port_words: str | None) -> tuple[str, 
             raise WorldOrderError(
                 f"{vessel.name} lies at no port's anchorage; say 'in ordinary at <port>'."
             )
+    from freesail.world.regimes import berth_words, laid_up_berth
+
+    # where she floats at the anchorage (fault 38): its mark, else her berth by her draught;
+    # refused in words, nothing changed, where no berth within a mile floats her
+    berth, why = laid_up_berth(world, vessel, port)
+    if berth is None:
+        raise WorldOrderError(f"{vessel.name} is not laid up at {port.name}: {why}.")
     sets = getattr(world, "squadrons", None)
     sq = sets.of(vessel.id) if sets is not None else None
     if sq is not None:
@@ -1333,11 +1340,15 @@ def _in_ordinary(world: Any, vessel: Any, port_words: str | None) -> tuple[str, 
         from freesail.world.crews import demote
 
         demote(world, vessel)
-    vessel.position = port.anchorage.position
+    vessel.position = berth
     put_in_ordinary(world, vessel, port)
+    where = (
+        "a hull at the anchorage"
+        if berth is port.anchorage.position
+        else f"a hull at the anchorage, in her berth {berth_words(port.anchorage.position, berth)}"
+    )
     return (
-        f"{vessel.name} laid up in ordinary at {port.name}: a hull at the anchorage, no "
-        "company and no intent",
+        f"{vessel.name} laid up in ordinary at {port.name}: {where}, no company and no intent",
         {
             "id": vessel.id,
             "regime": "in ordinary",
@@ -1882,7 +1893,7 @@ def _on_the_land(world: Any, pos: Any) -> str:
     near = format_position(Position(water.lat_deg, water.lon_deg))
     return (
         f"is on the land by the chart, and no ship is put there; the nearest water she floats "
-        f"in is {units.format_heading(units.deg_to_rad(bearing)).split(' ')[0]} of it, "
+        f"in is {units.point_name(units.deg_to_rad(bearing))} of it, "
         f"{metres / units.CABLE:.0f} cables off, at {near}"
     )
 

@@ -1,0 +1,17 @@
+# each test id of the hash reported not in 04fd343c, or of 04fd343c not in the hash reported, and the trunk's merge that brought or renamed it (ids masked as the inventories are)
+nodeid,change,merge,tier
+tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-brest-ordinary],new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),slow
+tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-cadiz-ordinary],new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),slow
+tests/test_laid_afloat.py::test_truth_a_hull_laid_up_or_taken_up_at_her_anchor_rides_afloat_through_a_tide[seventy-four-ferrol-ordinary],new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),slow
+tests/test_lateen_whole.py::test_a_heave_to_that_fails_with_her_topsail_aback_and_way_on_names_fill_away_and_fills_her[as-her-file-by-night],new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),fast
+tests/test_lateen_whole.py::test_a_heave_to_that_fails_with_her_topsail_aback_and_way_on_names_fill_away_and_fills_her[plain-by-day],new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),fast
+tests/test_lateen_whole.py::test_a_ship_of_today_hove_to_no_longer_past_the_beam_is_told_as_before_and_refused_fill_away,new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),fast
+tests/test_lateen_whole.py::test_a_wear_given_up_past_the_far_point_names_box_her_off_and_it_fills_her[by-day],new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),fast
+tests/test_lateen_whole.py::test_a_wear_given_up_past_the_far_point_names_box_her_off_and_it_fills_her[by-night],new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),fast
+tests/test_lateen_whole.py::test_a_wear_given_up_with_her_topsail_to_the_mast_names_fill_away_and_it_fills_her[by-day],new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),fast
+tests/test_lateen_whole.py::test_a_wear_given_up_with_her_topsail_to_the_mast_names_fill_away_and_it_fills_her[by-night],new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),fast
+tests/test_lateen_whole.py::test_hove_to_no_longer_past_the_far_point_with_her_topsail_to_the_mast_names_wear_ship[larboard-tack],new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),fast
+tests/test_lateen_whole.py::test_hove_to_no_longer_past_the_far_point_with_her_topsail_to_the_mast_names_wear_ship[starboard-tack],new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),fast
+tests/test_lateen_whole.py::test_told_to_heave_to_from_a_broad_reach_she_is_brought_to_the_wind_and_lies_to[by-day],new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),fast
+tests/test_lateen_whole.py::test_told_to_heave_to_from_a_broad_reach_she_is_brought_to_the_wind_and_lies_to[by-night],new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),fast
+tests/test_lateen_whole.py::test_with_no_headway_between_five_points_and_the_far_point_she_is_told_fill_away,new,e3fa84f (the trunk at d014fa8c: the ships engine list of four and the fifth),fast

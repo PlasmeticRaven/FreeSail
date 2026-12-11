@@ -21,6 +21,13 @@ class OrderError(Exception):
     """An order that cannot be carried out. The message is written for the log."""
 
 
+class NoReadingOfTheWind(OrderError):
+    """An order that wants the wind on deck, given before the deck has read it: a game's first
+    tick, before the first step of her motion (package 133, carried fault 39). The World reads
+    the wind for her and gives the order again (`World._submit_awake`); the message is the
+    refusal's own, said if there is truly no wind to read."""
+
+
 _NUMBER = re.compile(r"^-?\d+(\.\d+)?$")
 
 

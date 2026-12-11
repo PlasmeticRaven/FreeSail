@@ -9,8 +9,6 @@ from __future__ import annotations
 
 from datetime import date
 
-import pytest
-
 from freesail import units
 from freesail.combat import action
 from freesail.world import prize_court as PC
@@ -346,7 +344,6 @@ def test_a_ship_retaken_by_her_own_nations_cruiser_is_restored_with_salvage_to_t
 # -- the far court ---------------------------------------------------------------------------------
 
 
-@pytest.mark.slow
 def test_a_far_prize_in_her_goals_road_is_sentenced_on_her_record():
     """The cut-out prize bound for Brest with no hull: in the road the court's days run on her
     record and the sentence is written there (her captor at far detail has no purse: the

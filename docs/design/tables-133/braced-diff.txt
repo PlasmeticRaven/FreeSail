@@ -1,0 +1,2 @@
+The suite 'braced', the trunk's beside the build's: the runs that differ and their first lines (tools/handling_proof.py diff).
+5 runs on both sides; 0 differ or are on one side only

@@ -1,0 +1,57 @@
+The shipped scenarios, each left to itself an hour: the counts, the trunk's beside the build's (tools/handling_proof.py counts).
+run | missed stays | taken aback | minutes pressed aback | guns fired | sails and spars lost | (first, second)
+agincourt-sound.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+azores.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+biscay-north.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+biscay-south.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+blockade.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+bona.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+canaries.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+captive.txt | 0 0 | 1 1 | 2.9 2.9 | 0 0 | 0 0 | 
+channel-east.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+convoy-six.txt | 0 0 | 0 0 | 0.4 0.1 | 0 0 | 0 0 | 
+convoy.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+directed-passage.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+dispatches-falmouth.txt | 0 0 | 3 3 | 1.6 1.6 | 0 0 | 0 0 | 
+encounter.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+exercising-the-great-guns.txt | 1 0 | 0 0 | 0.2 0.0 | 0 0 | 0 0 | better
+falmouth-to-corunna.txt | 0 0 | 0 0 | 1.2 1.0 | 0 0 | 0 0 | 
+first-action.txt | 0 0 | 1 1 | 0.3 0.3 | 39 39 | 2 2 | 
+first-passage.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+gate-4c-day.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+gate-5a-day.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+gate-5b-passage-schooner.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+gate-5b-passage-thick.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+gate-5b-passage.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+leak.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+lesson-falmouth.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+lesson-landfall.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+lesson-lee-shore.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+lesson-reckoning.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+lugger-roscoff.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+madeira.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+mahon.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+merchant-brig.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+merchant-cutter.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+merchant-intent.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+merchant-passage.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+merchant-schooner-plymouth.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+merchant-ship.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+morocco.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+naval-cruise.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+portugal.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+prize-home.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+smack-falmouth.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+spithead.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+squadron.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+strait.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+tarragona.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+tender.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+the-channel-observed.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+the-faro.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+trials--trial-station-gale.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+trials--trial-station-lee-shore.txt | 0 0 | 4 4 | 6.1 6.1 | 0 0 | 0 0 | 
+trials--trial-station-stranger.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+trials--trial-trade-stranger.txt | 0 0 | 1 1 | 5.0 4.5 | 0 0 | 0 0 | 
+trials--trial-trade-thick.txt | 0 0 | 0 0 | 0.0 0.0 | 0 0 | 0 0 | 
+0 worse on the second; 1 better

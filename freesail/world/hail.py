@@ -301,15 +301,31 @@ def _own_id(world: Any) -> str:
 # ---------------------------------------------------------------------------
 
 
-def deliver(world: Any, vessel: Any, said: str, tick: int) -> str | None:
+# What a deck hailed in doubt is told besides the words (package 136, the lead's item 5): that
+# an answer is wanted, and what a man of war makes of silence.
+ANSWER_WANTED = (
+    "an answer is wanted ('say to her: ...'): a man of war that gives none is taken for an enemy"
+)
+
+
+def deliver(world: Any, vessel: Any, said: str, tick: int, doubt: bool = False) -> str | None:
     """The hail heard on the other ship, and her answer: by table when the rules have
     her, None when a model holds her captain (the words go to his sample and he answers
     with `say to`). Her hull is asked whatever its shape (package 82b, item 3): a far hull
     a model holds hears the hail in her log as a full one does, and the table answers only
-    a ship nobody holds."""
+    a ship nobody holds. A hail of doubt (package 136: a man of war under the hailer's colours
+    who has not answered his private signal) is said with the answer it wants, and her captain
+    is sent for where he is asleep or below (`send_for_the_captain`); her book makes no answer
+    to it under colours not her own (`under_false_colours`), and the answer is then "" (none
+    made, and none left for anybody). The hailed ship's captain reads the hailer's own words for
+    his nation where he holds the hailer in doubt (`_read_hailer`): a `say to her` answering a
+    hail of doubt is read so."""
     hailer = _own_id(world)
     hailer_words = _hailer_words(world, vessel)
     heard = f"{_cap(hailer_words)}, within hail, hails us: '{said}'"
+    if doubt:
+        heard += f"; {ANSWER_WANTED}"
+    _read_hailer(world, vessel, hailer, said)
     crew = getattr(vessel, "crew", None)
     full = crew is not None and getattr(crew, "shape", "") == "full"
     held = crew is not None and not full and model_holds_her(crew)
@@ -322,9 +338,13 @@ def deliver(world: Any, vessel: Any, said: str, tick: int) -> str | None:
             data={"id": hailer, "words": said, "questions": questions_in(said)},
         )
         _stations_hear(other_world, heard)
+        if doubt:
+            send_for_the_captain(other_world, heard)
         if model_holds_her(other_world):
             _remember(other_world, hailer, said, tick)
             return None
+        if doubt and under_false_colours(vessel, other_world):
+            return ""  # her book makes no answer under colours not her own (`under_false_colours`)
         answer = answer_by_table(world, vessel, said, other_world=other_world)
         other_world.record(
             Severity.NOTABLE,
@@ -333,6 +353,9 @@ def deliver(world: Any, vessel: Any, said: str, tick: int) -> str | None:
             data={"id": hailer, "words": said, "answer": answer, "own": True},
         )
     else:
+        if doubt and under_false_colours(vessel, None):
+            _story_of(vessel, tick, f"hailed by {hailer_words}: '{said}'; made no answer")
+            return ""
         answer = answer_by_table(world, vessel, said, other_world=None)
         story = list(getattr(vessel, "story", ()) or ())
         story.append((tick, f"hailed by {hailer_words}: '{said}'; answered '{answer}'"))
@@ -345,6 +368,41 @@ def deliver(world: Any, vessel: Any, said: str, tick: int) -> str | None:
     )
     _read_answer(world, vessel, answer)
     return answer
+
+
+def under_false_colours(vessel: Any, other_world: Any = None) -> bool:
+    """Whether the colours she shows are not her own (package 136; the lead's word of 11
+    December): at the hail of doubt, a rules captain's ship answers by her book at once only
+    under her own colours; under false colours she makes no answer (she cannot pass the hail,
+    and will not give herself up to it), and is an enemy by the hail unanswered when its five
+    minutes are out. Every other hail is answered as before: a privateer under false colours
+    lies by the merchant's table (package 71)."""
+    from freesail.world.signals import colours_of
+
+    body = other_world.ship if other_world is not None else vessel
+    colours = colours_of(body)
+    if colours.state == "false":
+        return True
+    own = str(getattr(vessel, "nation", "") or "")
+    return bool(colours.shows and colours.nation and own and colours.nation != own)
+
+
+def send_for_the_captain(other_world: Any, heard: str) -> bool:
+    """Her captain sent for at the hail of doubt, asleep or below (`reports.send_for_the_captain`;
+    the lead's word of 11 December: the hail of doubt wakes the station that commands her
+    wherever it is, in the deck's words)."""
+    from freesail.world import reports
+
+    try:
+        return reports.send_for_the_captain(other_world, heard, "hail.heard")
+    except Exception:  # noqa: BLE001 - a hull with no muster has nobody to send for
+        return False
+
+
+def _story_of(vessel: Any, tick: int, words: str) -> None:
+    story = list(getattr(vessel, "story", ()) or ())
+    story.append((tick, words))
+    vessel.story = tuple(story[-20:])
 
 
 def _hailer_words(world: Any, vessel: Any) -> str:
@@ -431,6 +489,73 @@ def _read_answer(world: Any, vessel: Any, answer: str) -> None:
         rec[str(vessel.id)] = {"nation": nation, "how": "the hail", "enemy": bool(enemy)}
 
 
+def _read_hailer(world: Any, vessel: Any, hailer_id: str, said: str) -> None:
+    """The hailed ship's judges read the hailer's nation in his words where they hold him in
+    doubt by the private signal or for his silence at their hail (package 136, line 8): a
+    station's or the player's `say to her: His Majesty's ship ...` answering a hail of doubt
+    clears her, read as `_read_answer` reads an answer. Not after a shot by either (the lead's
+    item 4: the clearing holds until a shot is fired)."""
+    from freesail.world import relations as R
+    from freesail.world import signalling
+
+    root = R._root(world)
+    nations = getattr(root, "nations", None)
+    nation = nation_in_words(nations, said)
+    if not nation or nations is None:
+        return
+    vid = str(getattr(vessel, "id", "") or "")
+    if R.has_fired(root, hailer_id, vid) or R.has_fired(root, vid, hailer_id):
+        return
+    for judge in R._own_judges(root, vessel):
+        rec = getattr(judge, "recognised", None)
+        if not isinstance(rec, dict):
+            rec = judge.recognised = {}
+        known = rec.get(str(hailer_id)) or {}
+        waiting = known.get("doubt") or known.get("how") == "the hail unanswered"
+        if not waiting:
+            # a challenge of his to the hailer still awaiting its reply (the lead's item 3: a
+            # hail answered rightly before the signal's clock runs out clears her)
+            try:
+                c = signalling._locker(judge).challenges.get(str(hailer_id))
+            except Exception:  # noqa: BLE001 - a judge with no locker of its own
+                c = None
+            waiting = isinstance(c, dict) and not c.get("verdict")
+        if not waiting:
+            continue
+        own = signalling._own_nation(judge)
+        enemy = nations.at_war(nation, own)
+        rec[str(hailer_id)] = {"nation": nation, "how": "the hail", "enemy": bool(enemy)}
+
+
+def hear_hail(other_world: Any, hailer_vessel: Any, said: str, tick: int) -> None:
+    """A far rules captain's hail of doubt heard on a crewed deck, whose answer is the player's
+    or a station's, or none under false colours (package 136, line 8; the lead's item 5 and word
+    of 11 December): the line on her log (urgent, so that a held station wakes), her captain
+    sent for where he is asleep or below (`send_for_the_captain`), the words heard by her
+    stations, and the hail kept for her `say to her`, which the far captain reads
+    (`_read_hailer`)."""
+    lookout = getattr(other_world, "lookout", None)
+    who = ""
+    if lookout is not None:
+        try:
+            who = lookout.sail_name(f"sail:{hailer_vessel.id}", "")
+        except Exception:  # noqa: BLE001
+            who = ""
+    if not who:
+        kind = str(getattr(hailer_vessel, "kind", "") or "")
+        who = f"the {kind.removeprefix('a ')}" if kind else "a sail"
+    heard = f"{_cap(who)}, within hail, hails us: '{said}'; {ANSWER_WANTED}"
+    other_world.record(
+        Severity.URGENT,
+        "hail.heard",
+        heard + ".",
+        data={"id": hailer_vessel.id, "words": said, "questions": questions_in(said)},
+    )
+    _stations_hear(other_world, heard)
+    send_for_the_captain(other_world, heard)
+    _remember(other_world, str(hailer_vessel.id), said, tick)
+
+
 def _own_nation(world: Any) -> str:
     from freesail.world.signals import own_nation
 
@@ -456,6 +581,13 @@ def answer_by_table(world: Any, vessel: Any, said: str, other_world: Any = None)
             from freesail.world.service import service_role
 
             role = service_role(other_world)
+    if not role and other_world is None:
+        # a far ship with no captain yet (put on the sea and given no intent) answers as what
+        # she is by her description, as her flags are read (`flags.shown_by`): a ship of the
+        # line or a frigate is a King's ship and carries no cargo to answer "in ballast" for
+        from freesail.world.brains import role_of_vessel
+
+        role = role_of_vessel(vessel, getattr(brain, "intent", None))
     if not role:
         role = "merchant"
     from freesail.world.signals import colours_of

@@ -141,7 +141,10 @@ def test_every_committed_ships_class_words_read_as_her_class():
         assert not re.search(r"\b[a-z]+[A-Z]", words), (path.name, words)
         assert not re.search(r"\b(a|an) \S+'s\b", words), (path.name, words)
         assert not re.search(r"\b(a|an|the)\s+(a|an|the)\b", words, re.IGNORECASE), words
-    assert len(said) == 14
+    # 15 since the Concepción's file (package 90), "a three-decker of 112 guns of the Spanish navy,
+    # a first rate, one of the two of her class as rebuilt at Cádiz, ship-rigged" (old: 14); 17
+    # with the tartane's two files (package 90)
+    assert len(said) == 17
     assert {k: said[k] for k in ("razee-44", "sixty-four", "seventy-four", "smack")} == {
         "razee-44": "a razee of 44 guns, cut down from a 64-gun ship of the Ardent class",
         "sixty-four": "a 64-gun ship of the Ardent class",

@@ -1033,6 +1033,11 @@ ROLE_BY_INTENT = {
     # ship's (Design-Ship-Bellerophon.md §8.1), as the frigate's and the 64's rows do by theirs
     "seventy-four": ["kings-ship"] * 4 + _TAIL,
     "corvette": ["kings-ship"] * 4 + _TAIL,  # package 90, the Diana's row (old: no row)
+    "three-decker": ["kings-ship"] * 4 + _TAIL,  # package 90, the Concepción's row (old: no row)
+    # package 90, the tartane's builder: her two rows, each a whole file's filed with its roles,
+    # sail by their first, a merchant's and the revenue's (Design-Ship-Tartane.md §8)
+    "tartane": ["merchant"] * 4 + _TAIL,
+    "guarda-costa tartane": ["revenue"] * 4 + _TAIL,
 }
 
 
@@ -1047,7 +1052,9 @@ def test_her_row_sails_by_her_first_role_and_no_other_row_moves():
     alone of the files until the bilander's landing (package 75, B4), whose row, filed since 75
     with its roles, sails by its first role as hers does: a merchant; and the 74's (B7), a King's
     ship (old: the bilander's and hers alone); and the Diana's (package 90), a King's ship, her row
-    as the 74's at every intent's kind (old: no row)."""
+    as the 74's at every intent's kind (old: no row); and the Concepción's (package 90) the same
+    (old: no row); and package 90's tartane, a merchant, and the guarda-costa tartane, the
+    revenue's (old: no rows)."""
     for key, roles in ROLE_BY_INTENT.items():
         got = []
         for kind, prizes, convoy in INTENT_KINDS:
@@ -1062,9 +1069,12 @@ def test_her_row_sails_by_her_first_role_and_no_other_row_moves():
         own[path.name] = brains.own_sub_type_role(world)
     assert {k: v for k, v in own.items() if v} == {
         "bilander.yaml": "merchant",
+        "coastguard-tartane.yaml": "revenue",
         "hermaphrodite-brig.yaml": "privateer",
         "seventy-four.yaml": "kings-ship",
+        "tartane.yaml": "merchant",
         "corvette-20.yaml": "kings-ship",
+        "three-decker.yaml": "kings-ship",
     }
 
 
@@ -1176,7 +1186,21 @@ def test_her_scenario_round_trips_and_she_sails_it_under_the_rules_captain_with_
     ground at 4,266 s in a fathom and a half (4,251 s at +0.1; with the 93 m2, on the Stags at
     3,911 s, the lookout's warning at 3,300 s not acted on), since the captain's danger-ahead
     states leave out "investigating a stranger" (world/captains.py; the rules captain's, for the
-    lead's list, not mended: the lead's ruling (3)(c) of 2026-11-07)."""
+    lead's list, not mended: the lead's ruling (3)(c) of 2026-11-07).
+
+    Since package 133 (carried fault 27 and the lead's rulings of 2026-12-04) the hour says
+    more than her speed: that she sails her passage well. Old: 6.22 kn at the hour and no more
+    asked; her yards square, a knot and a half of way at five minutes, the helm wore her for her
+    captain's course (worn at 752 s) and she lay by the wind as the wear braced her, the wind 51
+    degrees on her bow, her head 85 degrees from the true wind. New: her yards braced for the
+    course as her sail is made, she has three knots at five minutes; the helm holds the course
+    while her sail is still making and puts her about when it is set: tacked at 727 s, put about
+    once, never missing stays and never aback; braced sharp up by the tack she lies with the
+    wind 45 degrees on her bow, her head 71 degrees from the true wind, at 5.43 kn (the band's
+    half knot kept), and makes good a knot and a half to windward through the water where the
+    trunk's made a quarter of a knot (1.49 and 0.26 kn, by the measure below). The run on to the
+    ground at 4,266 s in the paragraph above is the trunk's; run on now she takes it at 6,466 s
+    at five knots and a half (a reader's measure), her captain's states as they were."""
     from freesail.api.session import ship_factory
     from freesail.core import replay as replay_mod
     from freesail.world.scenarios import (
@@ -1222,7 +1246,20 @@ def test_her_scenario_round_trips_and_she_sails_it_under_the_rules_captain_with_
     saved = replay_mod.save_to_file(world, tmp_path / "hers.json")
     world.run(1800)
     assert not [e for e in world.log if e.kind == "order.rejected"]
-    assert units.ms_to_knots(world.ship.dyn.speed) == pytest.approx(6.22, abs=0.5)
+    dyn = world.ship.dyn
+    assert units.ms_to_knots(dyn.speed) == pytest.approx(5.43, abs=0.5)  # 6.22 before package 133
+    # put about once in her hour, and she stays: tacked at 727 s (worn at 752 s before)
+    assert not [e.tick for e in world.log if e.kind in ("ship.missed_stays", "ship.aback")]
+    assert [e.kind for e in world.log if e.kind in ("ship.tacked", "ship.wore")] == ["ship.tacked"]
+    tacked = next(e.tick for e in world.log if e.kind == "ship.tacked")
+    assert 697 <= tacked <= 757, tacked
+    # her way through the water at the hour, made good toward the wind's eye: from her own
+    # head, headway and leeway and the wind's direction (1.49 kn; the trunk's hour 0.26 kn, and
+    # 0.49 kn by her head alone: the bound is over both)
+    ex, ey = units.heading_vector(dyn.heading)
+    wx, wy = units.heading_vector(world.wind.direction_from)
+    to_windward = (dyn.u * ex + dyn.v * ey) * wx + (dyn.u * ey - dyn.v * ex) * wy
+    assert units.ms_to_knots(to_windward) > 0.6, units.ms_to_knots(to_windward)
     loaded, how = replay_mod.load(saved, ship_factory)
     assert how == "checkpoint" and loaded.ship.fit == FIT
     loaded.run(1800)
