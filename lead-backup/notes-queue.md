@@ -1156,3 +1156,9 @@ Cable build goes on: claude/pkg-134 at 470edfb (interim).
 GATE N OPENED: PACKAGE 144, SECOND HASH, REPORTED 22:55: 751e44cbaa4408c2d8c50455dab309b71808a564 (tiers local on 6374c2c3 fast whole + own slow; trunk merged once at ea218656). Staged on trunk 70dd81c0 in $S/wt144: merge clean, lint clean, names clean (code + stored runs), gen same; 295 files. Tree 9975a209; claude/trial-5 commit 901f0c20. WHOLE RUN 244 = 48893581900 (the slow tier whole: my ruling), CHECK 2009 = 48893583344.
 READERS NOT YET STARTED: this machine has 4 cores and load 15 with SIX readers running (R1, R3 on 138; M1, M2 on 134; N1, N2 on 128-3). START X (a1520136c35ec2aee) and Y (aa9553c0bb8e4bf4c) BY SendMessage ON A NEW TREE $S/rev144 (worktree at 901f0c20) WHEN TWO READERS HAVE FINISHED. Builder told 22:57.
 FOUR GATES OPEN: K 138, L 134 road, M 128-3, N 144.
+
+== 2026-12-11 23:05 UTC (check-in) ==
+TRUNK PUSH CHECK 1993 on 44f35a89 (the keys merge) = GREEN, all six jobs (Linux and Windows). Owner told at this check-in.
+Cloud: 138's run 241 and check 2001 IN PROGRESS; 134's 242/2006, 128-3's 243/2007, 144's 244/2009 queued.
+Machine load 21 on 4 cores (six readers). 144's readers X, Y still to start when two finish.
+Branches: pkg-136 fb3f04e2 (moved, not named), charts eb163ca7, pkg-135-credits fa7cf2c6 (moved, not named), heave-to 55622aea.
