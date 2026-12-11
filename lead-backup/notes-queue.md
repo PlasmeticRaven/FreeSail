@@ -1053,3 +1053,7 @@ At step 1b's NEXT gate: stage, cloud, resume J1 (a816697acecd1d93b) and J2 (af51
 
 == 2026-12-11 19:52 UTC ==
 OWNER (19:49), on the seen-from-the-water test: "I'm not attached to it, we could drop it and accept the chart-size for now to see." RECORDED in CarriedForward section 7 (trunk 1ef5a4ed) with the questions asked. Chart session told by trigger 19:51: every land point held everywhere; seen test out of the tool; no design page; one estimate with all land held; say what the 15 MiB line protects (I rule with the owner's word in hand). Size to be put to the owner as regions are built.
+
+== 2026-12-11 20:30 UTC (check-in) ==
+OWNER (20:0x) asked what would be best if the seen test wasn't working, suggesting a hard cut-off from the coast. MY ANSWER (proposal, not a ruling): distance chooses DETAIL not existence: near band at level 2 all land; beyond, all land at level 1; nothing dropped. Recorded in CarriedForward section 7. Chart session asked 20:27 (trigger) for a count of land by distance from navigable water + a size table by band width (5/10/20/40 km) + a skyline example + what it would touch; measurement only. OWNER DECIDES on the figures.
+Keys run 235 attempt 2: shard 2 still running since 19:17 (bg bqs1ikxzs). 144's old-hash check 1980 GREEN; run 236: shards 0,2,3,4 green, 1 and 5 running. Branches moved (not named): pkg-136 b9c2ade3, pkg-144 97b9e3a6, charts c8981e59. 138 cad4a1b2, 134 80f7b41d, 128-3 2942eb27 unchanged.
