@@ -119,12 +119,21 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 103a: the range's audit on the whole tree (41 s for the sampled sweep's four
     # whole worlds by the pure-Python YAML loader, 20 s by libyaml's)
     "test_range_audit.py": frozenset({"tree", "sampled"}),
+    # package 138: truth 7-900's two hours of the first action with three stations, played
+    # and loaded (48 s on four loaded cores)
+    "test_replies_placed.py": frozenset({"gate"}),
 }
 
 # The other tests at or over the threshold: the mean of two whole-suite runs at `-n 4`
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
+        # package 138: the strike between two ticks, an hour and forty minutes of the first
+        # action played and loaded (34 s)
+        "test_replies_placed.py::test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick",
+        # package 138, its second pass: the strike played on to the prize master aboard her,
+        # two hours of the first action, replayed by its acts (70 s)
+        "test_replies_placed.py::test_truth_7_905_g_a_visitors_notes_are_his_own_in_a_replay_by_his_acts",
         # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
         # the pictures in the slow tier), and its depth checked against the ear-clipped
         # figures pose by pose (14 to 62 s a pose)

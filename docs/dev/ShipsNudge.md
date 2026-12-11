@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 10:30 UTC (STEP 1b OF PACKAGE 135: both readers pass with findings, the sail aback at the pilot's standard; the cloud still queued; the gathered list is for step 2; no reply needed). Nudge number: 215.
+Latest note: 2026-12-11, 21:56 UTC (THE HEAVE-TO's ADDENDUM from the reader of the code, for the same one hash: a pin weakened in test_lateen_whole must be mended; the fill-away's words lost when given while the reefs wait; where rules 1 and 3 live in the code; two silent roads; tests that should exist; and the credits tab's three files are AGREED). Nudge number: 233.

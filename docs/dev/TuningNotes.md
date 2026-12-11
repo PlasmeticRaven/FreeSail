@@ -44857,6 +44857,23 @@ draws her when a snapshot comes, when the window is resized and when the view is
 slowest single turn measured was 26.5 ms fixed (the three-decker in light airs) and 53.8 ms lit
 (the 74 in light airs).
 
+## Package 138: a saved game with stations aboard replays to its own end (its second pass; 2026-12-11)
+
+One pin moved, a pin of words, not of a measure; the lead's item 6 at the gate asked for it.
+`tests/test_replay.py`, `test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs`,
+the loader's line for another build's save replayed by its stations' acts:
+
+| | Old | New |
+|---|---|---|
+| The line begins | `It was replayed by its stations' acts, since there is no ` | `Its stations were replayed as they played, each order and word at its moment, since there is no ` |
+| It holds | `whatever this build's sampling would ask` | `only where this build's rules differ` |
+
+The reason: the old line listed every station's transcript by a hull's id and spoke in the
+program's words (acts, inputs, sampling). The new line says what was done in a line a player
+reads, and keeps the one thing the old line promised that is true of the load: the log may
+differ only where this build's rules differ. The test's other checks (the road, the digest
+equal to the play's) are unchanged. No measure moved.
+
 
 ## Package 90, faults 79 to 81 and their words: one hash on the trunk (the lead's nudge 172, 2026-12-10)
 Owed by the engine at once, by the lead's note at `b37b133a`. Each fault is mended at its cause, and the same cause is sought elsewhere. Truths: `tests/test_anchor_words.py`, 23 cases.
@@ -45128,3 +45145,131 @@ The lines gained, every one fault 81's belay; none lost or changed:
 
 ### Pins moved, old beside new
 - `tests/test_known_truths.py`, the schooner's passage (`GATE_5B_SCHOONER_LINES`, `GATE_5B_SCHOONER_DIGEST`): above. No other pin moves in this commit.
+
+## Package 135, step 1b: a sail held by her masts, the key, and the page's notices (2026-12-11)
+
+The pilot's press (`opts.aback` on the pilot's branch: `sparStops` and `pressed` in its
+`client/shipgl.js`) is carried into the view, always on and no longer behind a switch. A sail is
+held off her masts where its belly carries its cloth across one, whether it is aback or drawing.
+The pilot's press is tried first, as the pilot laid it, and kept wherever it holds the cloth.
+Where it leaves a holding mast through the cloth, or the cloth within a mast, the press is laid
+again widened (step 1b): a mast's place run down row by row, each point held square to the mast,
+and a cell the axis still passes through held at the mast's face. No pin moved. The depth
+checker's surface for a held sail is mended (below), and its bounds stand.
+
+### The press beside the pilot's
+
+Each sail's drawn triangles from 1b's press, against the pilot's press carried as it stood (1b's
+renderer with the pilot's `pressed` verbatim). Over the depth checker's seven poses and the aback
+test's three, a sail is listed where any point lies farther from the pilot's than a micrometre:
+
+| Pose | Sails that differ from the pilot's (the farthest point, m) |
+|---|---|
+| 74 light, 74 working, three-decker light and working, the tartane with her bouffette | none |
+| hermaphrodite brig light | none |
+| hermaphrodite brig working | fore course 0.232 (widened: her raked fore mast) |
+| brig, yards square (aback test) | fore course 0.232 (widened) |
+| frigate hove to (aback test) | none |
+| tartane, lateens aback (aback test) | main lateen 1.022, mizen lateen 0.617 (widened) |
+
+A first form widened every sail's press, and moved sails the pilot's press holds rightly: the
+frigate hove to, her main topsail by 0.566 m and her fore topgallant by 0.492 m. Not kept.
+
+### Why the pilot's press is widened there: the aback test on three renderers
+
+`test_a_sail_aback_is_held_by_her_masts` (tests/test_ship_gl.py). For each sail the game has
+aback: the nearest the cloth within its outline comes to its own stick's masts' round (m, less
+than nought within it), and the masts whose axis passes through its cloth farther than their
+radius from its edge (the distance from the edge, m). Step 1 is 0a384ff's renderer, which has
+no press; the pilot's is 1b's renderer with the pilot's `pressed` verbatim:
+
+| Pose and sail | Step 1 | The pilot's press | 1b |
+|---|---|---|---|
+| brig, yards square: fore course | 0.285; fore mast through (0.635) | -0.228 (within her raked fore mast) | -0.000 |
+| fore topsail | 0.144; fore topmast through (0.794) | -0.000 | -0.000 |
+| fore topgallant | -0.056; topgallant mast through (0.794) | -0.000 | -0.000 |
+| main topgallant | -0.006; topgallant mast through (0.851) | -0.000 | -0.000 |
+| frigate hove to: main topsail | 0.705; main topmast through (0.520) | 0.0004 | 0.0004 |
+| main topgallant | 0.503; topgallant mast through (0.479) | 0.0001 | 0.0001 |
+| tartane, lateens aback: main lateen | 0.223 | -0.000; main mast through (0.734, 0.841) | -0.000 |
+| main topsail | -0.140; main mast through (0.727) | 0.000 | 0.000 |
+| mizen lateen | 0.218; mizen mast through (0.193) | -0.004; mizen mast through (0.235, 0.282, 0.697) | 0.000 |
+
+Step 1 fails all three poses, and the pilot's press fails two: the brig's raked fore mast and the
+lateens. 1b passes all three. The test's bounds:
+- `THROUGH_GIVE_M` = 0: an axis through the cloth within its radius of the edge is the mast at the
+  sail's edge.
+- `INSIDE_GIVE_M` = 0.005 m: judgement. The deepest measured in 1b is 0.0000, and the pilot's
+  brig course 0.228.
+- `RESTS_M` = 0.01 m, a square sail aback resting on its mast: judgement. The farthest measured
+  is 0.0004.
+
+The renderer's `ABACK_WITHIN` (the pilot's press kept where its cloth is within a mast by no
+more) is 0.005 m, the test's.
+
+On the frigate hove to, the game's own heaving to backs her main topsail and topgallant within
+a minute. With yards square to a wind on her bow, the brig backs her fore course, topsail and
+topgallant and her main topgallant. With the tartane's lateens held to starboard and the wind 60
+degrees on her starboard bow, her main lateen, main topsail and mizen lateen are aback. The
+engine says so (`compute_sail_forces` past its dwell); the test asserts these sets.
+
+### The depth checker: a held sail judged on its laid surface
+
+The checker judged each sail on the Coons patch of its outline, a surface a held sail is no
+longer laid on. Mended: a sail the press holds (`ShipGL.pressedOf`) is judged on its patch and
+outline as the view lays them, projected once for its whole. The worst view of each pose (m²)
+and the least cover:
+
+| Pose | Step 1's checker, step 1's renderer | Step 1's checker, 1b's | The checker mended, 1b's |
+|---|---|---|---|
+| 74 light | 0.000, 0.9989 | 0.000, 0.9989 | 0.000, 0.9989 |
+| 74 working | 0.014, 0.9944 | 8.224, 0.9950 | 0.014, 0.9950 |
+| hermaphrodite brig light | 0.045, 0.9975 | 0.045, 0.9975 | 0.045, 0.9975 |
+| hermaphrodite brig working | 0.000, 0.9973 | 15.937, 0.9974 | 0.000, 0.9974 |
+| tartane with her bouffette | 0.000, 0.9989 | 0.000, 0.9989 | 0.000, 0.9989 |
+| three-decker light | 0.000, 0.9977 | 0.000, 0.9977 | 0.000, 0.9977 |
+| three-decker working | 0.000, 0.9970 | 9.740, 0.9989 | 0.000, 0.9990 |
+
+The sails held, none of them aback: in the 74 and the three-decker working, the courses,
+topsails and topgallants of the fore and main and the mizen topsail and topgallant (eight
+each); in the brig working, the fore course, topsail and topgallant and the main topgallant;
+in the brig in light airs, the fore course; in the others, none. Braced up, a drawing sail's
+lee side lies against her mast, and the press holds it there. The faults step 1's checker finds
+are its own. The worst pair is the brig from 135°, her fore gaff sail shown over her fore course
+(9.241 m²): the course was judged where the press has carried it back off the mast. The bounds
+(`FAULT_BOUND_M2` 0.1, `COVER_LEAST` 0.99) stand.
+
+### The sun's stand-in by value
+
+`test_a_true_place_planted_in_the_snapshot_does_not_move_the_sun`. The light the page hands the
+view was read three times:
+- with the snapshot as served;
+- with a true place planted (on the plane 50 and 40 miles off; on the sphere 20 degrees off in
+  latitude and longitude, in the ship, in a `position` and in a `truth`): the same to the bit;
+- with her reckoned latitude moved 20 degrees: it moved, by more than 0.05 of the unit vector.
+
+A fault planted in `sunStandIn` (the latitude read from a served `position` first) fails the
+test. It was shown failing, then the file was put back byte for byte.
+
+### The reader's small findings, looked at (not pins)
+
+- **The word under the pointer at the jib and the fore topmast staysail.** The picture is drawn
+  antialiased, four samples a pixel. The pointer reads the figures' pass, one sample at the
+  pixel's centre. The frigate in working sail, from 120°: of the 426 pixel pairs where the jib
+  meets the staysail, 126 lie within 2 cm in depth, so the two sails cross there. From 60°, 90°
+  and 270°, none do: their meeting is an outline. On a crossing the picture blends the two
+  sails, and the pointer names the one at the centre.
+- **The tartane's seams and notch** are the sun's shadows on her side. Both go with the light
+  off. The pilot's own renderer, given its shadows (`opts.shadow`), draws both the same. Lifting
+  the shadow's sample off her face (`SHADOW_LIFT`) from 1.5 texels to 4 leaves one line of the
+  notch, and to 8 a faint one. So they are the shadow map's own error where her strips meet at
+  an angle, not a shadow anything casts. Not mended here: the light is as the pilot's, and the
+  mend (a lift that grows as her face turns from the sun) is for the light's step.
+- **The driver's warning of a stall** is no call of the page's. Instrumented, the page called
+  no `readPixels`, `toDataURL`, `toBlob`, `getImageData`, `drawImage` or `createImageBitmap`.
+  The warning comes once a snapshot, only with the view on, and Chromium stops it after the
+  fourth. With the canvas hidden from view it does not come; with the chart's canvas detached it
+  still does. Not on the plain page, nor on step 1's or the base's. It is the browser reading
+  the canvas's new frame back to show it, in this browser with no graphics card. The renderer
+  on a blank page, drawing six frames a second apart, gave none, so its cause in the page is
+  left open.
