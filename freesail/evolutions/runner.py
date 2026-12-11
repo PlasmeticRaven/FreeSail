@@ -558,10 +558,10 @@ class Runner:
             # belayed then, said so, and the hands piped down (`_box_not_wanted`; the lead's
             # ruling at nudge 86, where the third pass refused it at the order, nudge 77, item 3).
             # Where she has no head yards it can never be done: refused at the order with that
-            from freesail.evolutions.scripts import head_and_after_yards
+            from freesail.evolutions.scripts import head_and_after_yards, no_head_yards_words
 
             if not head_and_after_yards(ship)[0]:
-                raise OrderError("She has no head yards to brace abox.")
+                raise OrderError(no_head_yards_words(ship))
             inst.params[BOX_BEHIND_COMING_TO] = True
         # heaving to and lying a-try stop the setting, not begun, of sail she does not need to
         # lie under: when the order is taken (it waits its turn, or begins), never when it is

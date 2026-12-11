@@ -3725,6 +3725,23 @@ LATEEN_NO_TRY = (
 # with her head in the wind and no headway, `box her off` pays it off (`lateen_wear_given_up`;
 # filled away and come up head to wind, `lateen_astray`)
 LATEEN_BOX_OFF = "'Box her off' pays her head off and fills her"
+# `box her off` refused a ship with no head yards to brace abox; one of whole lateens is told the
+# order that fills her taken aback (the lead's nudge 181; the xebec's report §20, refused it three
+# times aback on her gale day). Measured (docs/dev/TuningNotes.md, nudge 181): the xebec's two
+# files, the xebec probe and her shape, settled by the wind in 15 to 35 kn and taken aback by a
+# shift of six to eight points, 48 cases: `wear ship` had each filled within 600 s, 2.2 to 8.8 kn
+# with no sail aback in the last 300 (40 within 300 s at three knots or more); the helm put up
+# served none of them, `trim sails` two and nothing three. A boat, or the lugger, is told as before.
+NO_HEAD_YARDS = "She has no head yards to brace abox."
+LATEEN_NO_HEAD_YARDS = f"{NO_HEAD_YARDS} Taken aback, 'wear ship' fills her."
+
+
+def no_head_yards_words(ship: Ship) -> str:
+    """The refusal of `box her off` to a ship with no head yards: with whole lateens, the order that
+    fills her named (`LATEEN_NO_HEAD_YARDS`); else the words as before."""
+    if any(is_whole_lateen(sl) for sl in ship.sails.values()):
+        return LATEEN_NO_HEAD_YARDS
+    return NO_HEAD_YARDS
 
 
 def lateen_astray(ship: Ship, sign: float) -> tuple[str, float] | None:
@@ -7657,8 +7674,9 @@ class BoxHaulScript(Script):
         if not self.head:
             # left as it is, "head" said to the five boats of one mast too: the refusal is
             # also the rejected order's event's data (its reason), which package 90, A2's
-            # second pass holds the same (words only); for the lead
-            return "She has no head yards to brace abox."
+            # second pass holds the same (words only); for the lead. A ship of whole lateens is
+            # told the order that fills her (nudge 181, `no_head_yards_words`)
+            return no_head_yards_words(self.ship)
         if "hove_to" in self.ship.extra:
             return "She is hove to; fill away first, or wear."
         return None

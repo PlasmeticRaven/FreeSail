@@ -1001,6 +1001,11 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_other_sail_does",
         "test_yard_level.py::test_the_table_of_yard_levels_has_a_row_for_every_committed_file_and"
         "_no_other",
+        # package 90, the xebec's words (the lead's nudges 180 and 182): the gale's lateen rule
+        # reaches no committed ship, and each says she carries no sweeps
+        "test_lateen_gale.py::test_no_committed_ship_is_a_ship_of_whole_lateens_with_no_reef",
+        "test_lateen_gale.py::test_no_committed_ship_is_reached_by_the_rule_of_more_than_one_mast",
+        "test_sweeps.py::test_every_committed_ship_says_she_carries_none",
     }
 )
 

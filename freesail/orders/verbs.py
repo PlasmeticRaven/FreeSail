@@ -50,7 +50,7 @@ from freesail.evolutions.runner import (
     part_name,
 )
 from freesail.orders import crew as crew_orders
-from freesail.orders import errors, resolve, storm, work
+from freesail.orders import errors, resolve, storm, sweeps, work
 from freesail.orders.errors import OrderError
 from freesail.orders.grammar import LATEEN_CLAUSE, LATEEN_OCCASION, LATEENS, Order
 from freesail.orders.grammar import SAIL_ROOM_MARK as _GRAMMAR_SAIL_ROOM_MARK
@@ -134,6 +134,9 @@ def _execute(
     if order.verb in storm.STORM_VERBS:
         _no_stray_modifiers(order, set())
         return storm.set_storm_staysails(ship, order, vocab)  # package 37p
+    if order.verb in sweeps.SWEEP_VERBS:
+        _no_stray_modifiers(order, set())
+        return sweeps.execute(ship, order)  # nudge 180, X5: known, refused in words till A7
     if order.verb == "trim":
         return _trim(ship, order, vocab, skip, group=group)
     if order.verb == "sheet home":

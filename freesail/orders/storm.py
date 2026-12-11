@@ -32,7 +32,8 @@ from typing import Any
 
 from freesail import units
 from freesail.orders import errors
-from freesail.orders.grammar import Order
+from freesail.orders.grammar import Order, parse
+from freesail.orders.resolve import resolve
 from freesail.orders.vocabulary import Vocabulary, load_vocabulary
 from freesail.ship.graph import Ship
 from freesail.ship.parts import Sail, SailState
@@ -405,6 +406,94 @@ def bowsprit_sail_lines(ship: Ship) -> list[str]:
     return [f"take in the {_name(ship, sl)}" for sl in sorted(sails, key=lambda sl: -sl.x_m)]
 
 
+def whole_lateens_unreefed(ship: Ship) -> bool:
+    """A ship whose plain sail is whole lateens with no reef (the lead's nudge 180, X6): every
+    sail of her `plain sail` a whole lateen (`scripts.is_whole_lateen`) with no reef band. The
+    xebec's three; not the tartane, whose plain sail has her topsail and her jib and whose
+    lateens reef, nor any ship of today. Read from her rig, never from what is set."""
+    from freesail.evolutions.scripts import is_whole_lateen
+
+    plain = [ship.sails[sid] for sid in ship.groups.get("plain sail") or () if sid in ship.sails]
+    return bool(plain) and all(is_whole_lateen(sl) and not sl.reef_bands for sl in plain)
+
+
+def _of_more_than_one_mast(ship: Ship) -> bool:
+    """A ship of more than one mast, as the gale's lateen rule counts them
+    (`lateen_reduction_lines`; the lead's nudge 182: "The tartane, one mast, is outside it"):
+    more than one mast forward of her mizen, her aftermost, so a ship of three masts or more. The
+    tartane, her great lateen on her main mast and a small mizen lateen abaft it, is of one by
+    that count, as the lead counts her, though her file steps two (`scripts.one_masted` counts
+    two). The polacre and the xebec, of three, are of more than one."""
+    return sum(1 for sp in ship.spars.values() if sp.cls == "mast") >= 3
+
+
+def own_reduction_spent(ship: Ship) -> bool:
+    """Nothing of `shorten sail`'s own list left to do (the lead's nudge 182: "no reef, no
+    course"): no line of the vocabulary's list, as this ship takes it (`listed_lines`, with her
+    bowsprit's and her flying topsails' first lines), names a sail of hers set that it would
+    take in, or one set with a reef band left that it would reef. A line naming nothing in her is
+    passed over, as the list passes it. The plan's own lines are read by its caller
+    (`shortening_plan`)."""
+    vocab = load_vocabulary()
+    listed = listed_lines(ship, list(vocab.group_evolutions.get("shorten sail") or ()))
+    for line in bowsprit_sail_lines(ship) + flying_topsail_lines(ship) + listed:
+        try:
+            order = parse(ship, line, vocab)
+            ids = resolve(ship, order.object or "", order.side_word, order.verb).ids
+        except OrderError:
+            continue
+        sails = [ship.sails[i] for i in ids if i in ship.sails]
+        if order.verb == "reef":
+            if any(sl.is_set and not sl.flying and sl.reefs < sl.reef_bands for sl in sails):
+                return False
+        elif any(sl.is_set for sl in sails):
+            return False
+    return True
+
+
+def lateen_reduction_lines(ship: Ship, own: list[str]) -> list[str]:
+    """What `shorten sail` (and `reduce sail`, its synonym) takes in once the gale's reduction
+    has nothing left of its own (no line of its list to do, `own_reduction_spent`, and none of
+    the plan's, `own`: no jib loaded, no course to reef or take in, no storm canvas to set), in a
+    ship of whole lateens with no reef (`whole_lateens_unreefed`; the lead's nudge 180, X6), whose
+    list never has anything for her, or in a ship of more than one mast with whole lateens set
+    beside her square sail (`_of_more_than_one_mast`; the lead's nudge 182): her largest whole
+    lateen set, by its own order, `take in the mainsail` as given alone, which brails it up to
+    its yard; at the next, the next largest; never her last sail. The xebec's main lateen, then
+    her fore; the polacre's fore lateen once her main topsail is close-reefed, then her mizen
+    lateen.
+
+    The xebec was refused the order ("there is nothing in this ship it applies to") while she lay
+    over 40 degrees in 40 knots under her three, and `take in the mainsail` served (her report
+    §15.3); the polacre in 35 knots was refused her fourth `reduce sail` with her main topsail
+    close-reefed and her 141 square metre fore lateen set.
+
+    A whole lateen that is her last sail set is never taken in by it. With it her only sail and
+    no storm canvas to set, nothing of the list applies, and the order is refused in words that
+    name it and its own order (an `OrderError`). With no sail set, or while anything of the
+    gale's own reduction is left, nothing here, as before. The tartane, of one mast forward of her
+    mizen, is outside it, and is as before."""
+    from freesail.evolutions.scripts import is_whole_lateen
+
+    if not (whole_lateens_unreefed(ship) or _of_more_than_one_mast(ship)):
+        return []
+    standing = [sl for sl in ship.sails.values() if sl.is_set]
+    lateens = [sl for sl in standing if is_whole_lateen(sl)]
+    if not lateens or own or not own_reduction_spent(ship):
+        return []
+    if len(standing) >= 2:
+        largest = max(lateens, key=lambda sl: (sl.area_m2, sl.x_m))
+        return [f"take in the {_name(ship, largest)}"]
+    to_set = [sl for sl in storm_staysails(ship) if not sl.is_set]
+    if not to_set:
+        name = _name(ship, lateens[0])
+        raise OrderError(
+            f"Could not shorten sail: the {name} is the last sail she has set, and 'shorten sail' "
+            f"leaves it on her; 'take in the {name}' takes it in."
+        )
+    return []
+
+
 def shorten_sail_lines(ship: Ship, true_wind_kn: float | None) -> list[str]:
     """What `shorten sail` adds to its list (see the module's head): each jib loaded to
     `HEAD_SAIL_IN_RATIO` of its rating or more, outermost first; and over the storm line
@@ -460,7 +549,11 @@ def shortening_plan(ship: Ship, true_wind_kn: float | None) -> tuple[list[str], 
         stormed = replaced_by_storm_canvas(ship)
         taken += [sl for sl in kept if sl.id in stormed]
         kept = [sl for sl in kept if sl.id not in stormed]
-    lines = jib_lines(taken) + after + lying + ([STORM_LINE] if storm_line else [])
+    own = jib_lines(taken) + after + lying + ([STORM_LINE] if storm_line else [])
+    # the lead's nudges 180 (X6) and 182: once nothing of her own is left, her largest whole
+    # lateen set
+    lateens = lateen_reduction_lines(ship, own)
+    lines = jib_lines(taken) + after + lying + lateens + ([STORM_LINE] if storm_line else [])
     return lines, kept
 
 
