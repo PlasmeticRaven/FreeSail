@@ -567,3 +567,35 @@ Read: the lead's nudge 184 (her wale stays in `WALE_UNREAD`, its words now namin
 **Next:** the tack-reading hash when you say it is there, merged as a merge commit. Then her
 tack pinned in 7-724 and her heave-to's rows run, then both tiers whole on her hash and the
 testing report last.
+
+## 7. 2026-12-11: her fast tier whole against the base; nudge 187 read (ce38e88)
+
+- **The fast tier on 7477e40, the whole of it, against `base-fast.xml`: no test changed its
+  outcome.** Hers: 10,764 passed, 8 skipped, 1 xfailed, in six chunks of 18:14, 7:20, 8:57,
+  9:49, 9:31 and 10:27 (each chunk its own junit, so that a restart of my container loses one
+  chunk and not the run). The base's: 10,573 passed, 8 skipped, 1 xfailed.
+  - **215 tests are new, and all pass.** They are her own tests (21 in this tier), her two
+    files' rows in the tests that run over every file, and the viewer's rows and rules merged in
+    section 6.
+  - **24 of the base's tests are gone by name.** All are the two guards renamed by your grant of
+    nudge 177: the pole-mast guard (22 rows, now 24 under its new name) and the schooner-mast
+    guard ("twenty-two files", now "twenty-four"). Each passes under its new name.
+  - None of her tests takes over 5 s in the fast tier.
+- **Merged, as a merge commit:** the trunk at d7a3a18 (ce38e88; docs only).
+- **Nudge 187 read.** It is the engine's, in the tack-reading hash or its own small one. Nothing
+  of mine moves for it. For the engine's builder, what her two files carry for it, alike in
+  both:
+  - **`main.staysail`**, her lying-to staysail (Pol-D §4.5, JUDGEMENT): 48 m² on the main stay,
+    which runs from the main's lower eye to the fore mast a metre above its deck. It has
+    `main.staysail.halyard`, `main.staysail.sheet.starboard` and `.larboard`, and
+    `main.staysail.downhaul`. Canvas No. 2.
+  - **`fore.lateen`** (P-5's, its clew led aft) and **`mizzen.lateen`**, each a whole lateen;
+    `main.topsail` on her pole main is the square sail to lay to the mast.
+  - If the rule wants a word in her file, as `slack_in_stays` is said, it is in my row: say so
+    and I write it through her module.
+- **Running now:** the slow tier alone (`--slow -m slow`), chunked, on ce38e88, so that a fault
+  in it is found before the tack-reading hash comes.
+
+**Next:** unchanged. The tack-reading hash (or the heave-to's own hash beside it) when you say
+it is there, merged as a merge commit. Then her tack pinned in 7-724, her heave-to's rows (7-722)
+run, both tiers whole on her hash, `every_hull`, and the testing report last.
