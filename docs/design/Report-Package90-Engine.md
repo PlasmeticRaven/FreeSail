@@ -5479,3 +5479,51 @@ This belongs to `claude/pkg-90-tack-reading`, whose hash is not yet pushed. I pu
 - **Eased, she slows, but her head goes.** Eased as a kept driver is, she swings 35 to 78 degrees in 25 kn and still makes 1.95 kn. Eased to where the sail lifts, or past it, she falls off to 63 to 87 degrees in 15 and 25 kn. With her fore lateen drawing less, nothing forward holds her head up to her lie against her backed main topsail.
 - **The tartane is not reached** by the rule as framed. Her great lateen stands on the same mast as her backed topsail. In 8, 15 and 25 kn she is as before.
 - **What I have not tried, since each is a figure tuned to her or another lever:** a sheet between the driver's trim and her own; her fore lateen's ease paired with her helm or her mizen; her fore lateen taken in with a head sail set in its place. Her report found that taken in alone she falls off to 80 to 87 degrees. The rest of the hash (the reading, fault 85, the wear's limit, the eased mizen, and nudge 181's mend at the fail's road) goes on. That hash will report it all.
+
+
+## The commit owed on `claude/pkg-90-anchor-words` is `eedb901a`: the order a line names serves when it is given, and a heave-to given as she weighs waits for her lateens (nudges 185 and 186) (2026-12-11, 02:28 UTC)
+- **The commit** is one, on `90fa607a`; this report is the one after it. It carries both owed items. The account, with every measure, is in `docs/dev/TuningNotes.md`, "Package 90, faults 79 and 80 again". Nothing under `freesail/physics/` is touched. The gate is yours to run again on it whole.
+- **Fault 80, the line of no way.** The order named is now the one known to serve in the state the line is said in, and none where none is (`scripts.no_way_out`, which now reads her watch and the wind):
+  - **(a) her watch.** While her fill-away watch is still watching a hull with a whole lateen for a luff, or is casting her head, the line says so and names no order: "Filled away, she has lost her way and makes sternway, under a knot, the wind 40° on the starboard bow; if she comes up to the wind, her watch casts her head."
+    - The trader tartane on her road in 25 kn by night, either tack, and in 35 kn by day: left alone her cast filled her, full and by at 6.0 to 7.9 kn.
+    - `trim sails`, the order the hash named, left her 28 and 36 degrees off with sternway in 25 kn.
+    - Her cast served all six states where her watch was watching, the guarda-costa's two in today's harness among them; `trim sails` served four.
+  - **Her watch done, ten minutes braced full,** an all-lateen hull is told `trim sails`, as before. In her own case it had her full and by at 8.1 kn.
+  - **(b) and (c), the wind.** `set plain sail` is named only in less than a strong breeze: 22 kn of mean true wind, Beaufort's 6, as `navigation.LATEEN_TACK_KN`. The figure is JUDGEMENT. In more, no order is named.
+    - Plain sail is more than a ship carries by the wind in a strong breeze.
+    - No order served each ship there. `set plain sail` gave four ships way in the harness in 25 and 35 kn, but left the frigate on the station gale day (42 kn) with 2.4 kn of sternway, and your reader's 74 in 25 kn with sternway. `box her off`, `trim sails` and `wear ship` each failed one or more.
+    - In 8 and 15 kn, the 64, the 74, the corvette and the frigate are each told `set plain sail`, and it had each full and by at 2.3 to 5.6 kn. `trim sails`, `wear ship` and `box her off` left each without way.
+  - **Gone:** with plain sail all set, the hash named `box her off` on fourteen files and `wear ship` on the lugger. No harness reached either, and neither was measured to serve such a ship, so no order is named there now.
+  - **The gale days, new:** each of the three lines you named ends at the bow and names no order.
+    - The station gale, seed 4, 25,294 s: "Filled away, she has lost her way and makes sternway, under a knot, the wind 39° on the larboard bow."
+    - The lee shore, seed 3, 36,102 s: the same words, 46° on the larboard bow.
+    - The lee shore, seed 4, 47,221 s: "Braced full ten minutes, she has gathered no headway and makes two knots of sternway, the wind 50° on the starboard bow."
+  - **(b) as your reader had it,** the 74 in 25 kn at 02:00 and 12:00, I could not bring about in my harnesses. Hove to, filled away, lying a-try and filled away again, with each first fill-away of 600, 700 or 900 s, she kept a little way, and the watch said nothing. The rule names no order there whichever way she lies.
+  - **The test asked for** is in `tests/test_anchor_words.py`. It gives each order named in the state its line is said in, across 8, 15, 25 and 35 kn:
+    - the tartane on her road, five scenes;
+    - the 64, the 74 and the corvette in today's harness by day, twelve scenes;
+    - where none is named, it reads that none is.
+- **Fault 79, a heave-to given as she weighs.** On an all-lateen hull the heave-to now waits while the setting of her lateens is in hand or waiting, whether given before it or after (`HeaveToScript.waits_yet`). It stands out of their setting's way while it waits (`yields_to`, read by the runner's `_yields`), and says so once: "'Heave to' waits for the mainsail and the mizen to be set: she lies to under her lateens." With none going up at its turn, its check refuses it in fault 79's words, as the runner reads a script's check there. Nothing changes for any other hull.
+  - **Groix road** (both files; 8, 25 and 35 kn; 02:00 and 14:00): `get under way`, `heave to` 30 s after she is aweigh, `set the mainsail and the mizen` 5 s on.
+    - In 8 and 25 kn she is hove to, all eight, 67 to 68 degrees off at 0.5 to 1.1 kn. On the hash she failed abaft the beam in 25 kn, and lay 84 to 104 degrees off in 8.
+    - In 35 kn the guarda-costa is hove to both times; the tartane fails "on the starboard bow", 83 and 88 degrees off. With her lateens set first, her heave-to fails the same way at 02:00 on the hash: her own heave-to in a gale, not this item.
+    - With nothing set after it, it is refused at its turn on both sides alike.
+  - Given behind her lateens' setting (`set plain sail` and `heave to` together), it says no second line: the lines and the second she is hove to are the hash's.
+- **The belay said twice** (small, not owed): left as it is. Two lines say two things: what is belayed, and what waits.
+- **My own checks, beyond your readers' measure:**
+  - **A save taken while the boat's veer waits** behind her coming to (the frigate, the tartane, the 74), and while the tartane's heave-to waits for her lateens, then loaded from its checkpoint. Each loaded game went on line for line as the unsaved one. The boats ended towing as she brought up, and the heave-to lay her to at the second it did unsaved.
+  - **Fault 81 on a lateen hull and on the 74:** today's twenty-two in Carrick Road, below.
+  - **Fault 80's lines on today's ships at 15 kn:** besides the 64, the 74 and the corvette, the frigate in 15 kn (both hours) is told `set plain sail`, and it serves at 5.2 kn. The brig and the guarda-costa on her road say no line in any wind.
+- **Today's twenty-two, the hash's code beside this commit:** every committed file, nudge 182's three proofs, every line, snapshot, boat and reply.
+  - Coming to anchor in Carrick Road: 88 of 88 byte for byte, fault 81's belay lines on the two tartanes and the 74 among them.
+  - Clearing: 132 of 132.
+  - The heave-to's day: 130 of 132. The two that move are the guarda-costa's in 15 kn, by day and by night, each by fault 80's line alone: "…, the wind 38° on the starboard bow; if she comes up to the wind, her watch casts her head." where it said "… 'Trim sails' fills her and gives her way.". Her watch casts her head 28 and 24 s on, as before.
+- **The merchant passage moved on the hash, and I had not declared it.** The slow tier on it found the pin: the merchant passage read 3,139 lines against the pinned 3,134 (`test_the_merchant_passage_at_seed_7_has_its_own_constants` and truth 77).
+  - The five lines are fault 81's belay of the lead waiting behind her coming to anchor and her weighing ("Belayed heaving the lead: she is coming to her anchor.", and "has come to", and "is getting under way"), said where it was belayed unsaid. Every other line and tick, and her end, are the same.
+  - This commit moves nothing more in it: 3,139 lines, `fdae7756e8885464`, as on the hash. The naval cruise is unmoved: 2,268 lines, `2d6f7f84bed551da`, on the trunk, the hash and this commit.
+- **Pins moved, old beside new in the notes:**
+  - the fault-80 truth that read the rule on every file, renamed for its wind, now in 15 and 25 kn;
+  - the merchant passage's line count and digest, and the fake captain's digest: `GATE_5C_MERCHANT_LINES` 3,134 → 3,139 and `GATE_5C_MERCHANT_DIGEST` `a0147facde00afaa` → `fdae7756e8885464`. The fake captain's passage (truth 78) is the merchant's under his orders and moves with it by the same five lines: 3,146 → 3,151 lines, read from the merchant's, and `GATE_6A_FAKE_CAPTAIN_DIGEST` `14f972e3302ae0a7` → `f6b4bac4104526ad`, as on the hash.
+- **Truths:** `tests/test_anchor_words.py`, 44 cases (23 on the hash). The new world-sailing ones are in `SLOW_TESTS`. The renamed every-file truth stays in `EVERY_HULL_TESTS`. On the hash's code with the two new phrases and the figure defined (and nothing else), 10 of the 44 fail: the rule read on every file; fault 79's two with her lateens set after; the road's three in 25 and 35 kn; and today's four (the corvette in 25 and 35 kn, the 64 and the 74 in 35). Without those names, 16 fail: the other six are the names alone..
+- **Nudge 186's item 3,** a wear given up after she has come round, is on `claude/pkg-90-tack-reading`, with that hash and its report. On a scratch tree joining that work to `90fa607a`, the reader's case ends "Wore ship; braced sharp up on the larboard tack, heading NW by W (299°).", and `e23515e4`'s pin passes unmoved.
+- **Nudge 187,** the polacre's heave-to by her sails' balance: measuring now. It will be reported on `claude/pkg-90-heave-to`.
