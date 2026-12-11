@@ -2238,11 +2238,10 @@ class TackScript(Script):
         super().__init__(ship, params, timing)
         self.head, self.after = head_and_after_yards(ship)
         if head_yards_abaft_a_bare_mast(ship, self.head):
-            # her head yards abaft a bare foremast swung with her after yards at "mainsail
-            # haul", the yards under her bowsprit, if any, still her head yards (nudge 177)
-            swung = [y for y in self.head if not ship.under_bowsprit(y)]
-            self.head = [y for y in self.head if ship.under_bowsprit(y)]
-            self.after = swung + self.after
+            # VARIANT (nudge 195, item 2, a trial): her head yards abaft a bare foremast held
+            # as head yards, hauled when her head is through the wind and waiting on no other
+            # yard's swing, her after yards swung with them
+            self.haul_at_through = True
         self.sign = 1.0 if ship.dyn.tack == "starboard" else -1.0
         self.through = False
         self.swing: YardSwing | None = None
@@ -2297,6 +2296,7 @@ class TackScript(Script):
     # her order (`_watch_the_stern`)
     aft_side = 0.0
     by_the_stern = False
+    haul_at_through = False  # VARIANT (nudge 195): set only where the reading reaches
 
     def holds(self) -> set[str]:
         held = {self.ship.name} | {y.id for y in self.head + self.after}
@@ -2664,9 +2664,12 @@ class TackScript(Script):
                         self.fore_rise = True
                 elif bowlines:
                     self.note("Let go the bowlines.")
+                # VARIANT (nudge 195): where the reading reaches, no yard swings before her head
+                # is through; her after yards swing with her head yards then
+                swung_now = [] if self.haul_at_through else self.after
                 self.swing = YardSwing(
-                    self.after,
-                    [-self.sign * y.brace_limit for y in self.after],
+                    swung_now,
+                    [-self.sign * y.brace_limit for y in swung_now],
                     self._after_swing_s(),
                 )
         if self.phase == "mainsail_haul":
@@ -2733,9 +2736,13 @@ class TackScript(Script):
                 elif self.head:
                     self.note("Meet her with the helm.")
                 sharp = sharp_up_targets(self.ship, self.head, self.after)
-                self.swing = YardSwing(
-                    self.head, [-self.sign * sharp[y.id] for y in self.head], brace_s
-                )
+                yards = list(self.head)
+                targets = [-self.sign * sharp[y.id] for y in self.head]
+                if self.haul_at_through:
+                    # VARIANT: the after yards swung with the head yards, from where they are
+                    yards += self.after
+                    targets += [-self.sign * y.brace_limit for y in self.after]
+                self.swing = YardSwing(yards, targets, brace_s)
                 self.new_course = units.wrap_2pi(wind.direction_from + self.sign * ch)
                 dyn.target_heading = self.new_course
                 dyn.steady = False
