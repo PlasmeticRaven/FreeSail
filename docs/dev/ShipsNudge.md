@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 04:34 UTC (THE POLACRE'S TACK TABLE: read; judge each candidate by three counts (through by the head, round by the stern onto the new tack, fallen off on the old); first the variant of nudge 195, then the reading by the wind at a figure the game has, else stop with the tables; the engine renames the guard). Nudge number: 198.
+Latest note: 2026-12-11, 04:35 UTC (THE PLAN OF PACKAGE 135's STEPS: the lead reads it before it goes to the owner; first word: its rule and its order to the pilot accepted; add each step's engine part by size and risk under the true-position rule, and which steps can come as one hash; send your other hand's findings and the lead gives one note). Nudge number: 199.

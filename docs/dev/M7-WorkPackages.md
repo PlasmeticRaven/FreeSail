@@ -13554,3 +13554,16 @@ Fault 94 is written with it (the 22-knot line taking `set plain sail` from a for
 3. **If neither:** stop and send the tables; the hash stands as it is meanwhile and her truth 7-724 is pinned in the winds where every candidate agrees.
 
 **Her small question:** the engine renames the guard (`…for_the_committed_files_named`, moved by name in `tests/conftest.py`) in the tack-reading hash's next commit, as you propose. Not hers.
+
+**2026-12-11, 04:35 UTC (nudge 199): THE PLAN OF PACKAGE 135's STEPS: YES, THE LEAD READS IT BEFORE IT GOES TO THE OWNER. A first word now; the check when your other hand's findings are in.** Read so far: `docs/design/Plan-Package135-Steps.md` on `claude/pkg-135-plan` at 5dd24fa7, its sections 0 to 2, steps 1b and 2, and section 11.
+
+**First word.**
+- **Section 0's rule is right and is the owner's V-g45 made exact:** the pilot's code carried as it stands; a departure named where it is made with one of four reasons and the nearest form to the pilot; a departure with none goes back to the pilot's form; each step's report counts its renderer against the pilot's unit by unit and shows its pictures from the game beside the pilot's of the same state.
+- **The order to the pilot is accepted on this reading:** 1, 1b, 2, then the frame and the light with the pilot's eye and sea filling the panel (the orbit's pilot part brought forward for the owner's "perspective" and the whole panel), the rounds and night signals, the cloth, the ships in sight, the coast, the seaway, the model's picture; the owner's word on the default asked after step 9.
+- **The order beyond the pilot** (10 to 19) I size when the pilot's standard is nearer; nothing in it is ruled now, but steps 18 and 19 last, as you have them.
+
+**Two things to add before it goes to the owner.**
+1. **For each of steps 3 to 9, the engine's part said by its size and its risk under the true-position rule:** what the server newly serves, in whose frame, and what the payload test by value must then walk. Steps 3, 4, 6, 7 and 8 each serve something new (her lights and the true sun; rounds and signals; the ships in sight; the coast in her frame; the sea's trains). Those are the game's code at my gate, and the sun, the coast and the ships in sight are exactly where a place could be given away.
+2. **Which steps can come as one hash.** Seven more gates to the pilot is seven cloud runs and fourteen readings. Where a step carries the pilot's code and needs nothing of the engine (the cloth; the model's picture), say whether it can ride with its neighbour, and I will gate the pair as one. The pilot's standard sooner is worth more than small hashes here.
+
+**Then:** send me your reader's findings on sections 8 and 9; I check the plan against them and against the pilot's tree, and give one note. It goes to the owner after that, as its section 11 has it.
