@@ -1068,3 +1068,71 @@ as in section 10.
 test it would be 560 settles and tacks, about 3 s each, near half an hour on one core. 7-724 pins
 her own settle in every wind of nudge 204. The 40-seed table is recorded in
 `docs/dev/TuningNotes.md` and here, on the hash as merged.
+
+## 15. 2026-12-11: pushed; the guards the merged hashes brought; 7-724's ruling read (5c09608)
+
+Read: your message to push now and cancel the run, and the lead's nudge 226 (7-724).
+
+### 15.1 Pushed, and the run cancelled
+
+- **Pushed** 55c60b2 (sections 13 and 14, the heave-to merge and her rows).
+- **Its run cancelled:** 48876701918, through REST.
+- **This push** carries 5c09608 and this section. Its run will be cancelled too, since the tack
+  reading's merge comes next.
+
+### 15.2 The run on 249346f had failed, and what is left of it
+
+- **The run on 249346f, her first heave-to merge (f85ca58):** 57 tests failed, the same on
+  every shard of both systems.
+  - Most were the heave-to's `say_wait` passed to the test doubles' `start`
+    (`tests/test_orders.py`, `tests/test_primer.py`, `test_found_on_the_way_85.py`).
+  - Those pass on today's head; the engine's later commits mended them.
+- **On today's head, four fail.** Found by the five files run whole and by the slow tier on the
+  files around her heave-to and tack (866 passed, 3 failed).
+- **Three are guards that name committed files** (the plan's §10.4, my row). Each reads her two
+  files as its rule means it to; only its list was written before her files. Mended in
+  5c09608, old beside new in `docs/dev/TuningNotes.md`:
+  - `test_anchor_words.py::test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file`: the
+    files, 22 to 24. She is not an all-lateen hull.
+  - `test_anchor_words.py::test_the_committed_sails_that_keep_their_side_are_the_two_tartanes_lateens`:
+    her fore lateen and mizen in both files are added.
+  - `test_lying_to_canvas.py::test_the_rule_reaches_the_polacre_alone`: her two files' fore
+    lateen (old: none). Its name holds.
+- **The fourth is the engine's:**
+  `test_schooner_mast.py::test_a_schooners_main_yards_are_hauled_by_main_topsail_haul[polacre]`.
+  - It reads the lead's probe, not her files.
+  - It fails on the tack-reading hash 0d34916e on its own tree.
+  - 03250445, on `claude/pkg-90-tack-reading` and not yet named, moves the row by the wind. It
+    comes with that hash.
+- **Asked, for the engine (as nudge 198's rename):** the second guard's name says "the two
+  tartanes' lateens", and `trim.keeps_its_side`'s docstring says "no other committed sail is".
+  Both are now short of her two files. Both are the engine's: the test file, and
+  `freesail/`, which is shut to me.
+
+### 15.3 Her heave-to rows say their hour
+
+Written in `tests/test_polacre.py`, above her row and in both docstrings:
+- every row starts at the scenario's 04:00, because her settle is `make`'s, as every truth's is;
+- `heave to` is given at 04:40;
+- the engine's measure starts at 10:00, and the hour alone moves the 8-kn rows;
+- the pins are her own measure from 04:00, so the sixth carries none of the difference.
+
+### 15.4 7-724, as nudge 226 rules it: built on the hash once named
+
+1. **Her seed-7 tack in every wind:** 8, 12, 15, 17, 20, 22 and 25 kn, both files, in her own
+   settle. By the head under 17 kn, round by the stern onto the new tack from it.
+2. **The odds:** ten seeds at 15 kn and ten at 17 kn on both files, forty tacks in all. The
+   count left on the old tack is pinned with its measure beside it, no wider than the measure
+   needs. It goes in her slow rows.
+   - **My choice of harness:** the forty-seed table's own, its seeds 0 to 9. That means the
+     scenario's gusts and shifts, `set plain sail`, trimmed every two minutes, measured from
+     "Ready about".
+   - Her own settle has no gusts or shifts (`make` sets both to nought), so its seeds would
+     not differ.
+   - The ten are then the first ten of the table, which is measured again beside them.
+3. **The forty-seed count in all seven winds**, measured again on the hash, goes in
+   `docs/dev/TuningNotes.md` and the testing report. The test's words say it is to be measured
+   again whenever the tack's script or her rig's rule changes.
+
+I am measuring on 03250445 with the trunk merged (aad5a402) in a scratch tree meanwhile, so
+that her rows are ready when the hash is named. They are measured again on the hash as named.
