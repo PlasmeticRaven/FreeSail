@@ -1088,3 +1088,8 @@ OWNER (21:1x) BOOKED: rendering the spaces below (gunroom, hold, sail-room, cabi
 
 == 2026-12-11 21:20 UTC ==
 OWNER approved my placing of the spaces below ("That sounds just fine to me") and JOINED it to the quarterdeck view of note 7 (10 Dec notes): an eye at a person's height, on deck or below, that turns about; no FPS controls; point-and-click to move. RECORDED (trunk 5-section entry extended; pushed). For NUDGE 227: ask the viewer for the paragraph in the plan (eye inside the hull + eye on deck; what the page is told of a person's place; what ship files hold of rooms).
+
+== 2026-12-11 21:21 UTC (check-in) ==
+144's OLD hash on the trunk (run 236): ALL GREEN (six slow shards, lint, browser plans, pace) + check 1980 green: the merge with the anchor words breaks none of its tests. Nothing to tell the builder.
+Trunk push check 1993 (keys merge 44f35a89): queued. Attribution's run 240 / check 1996: queued. Reader L and my browser tests (buk62r3d5) running. Heave-to: waiting for K1.
+Branch heads moved, none named: pkg-136 39140a62, pkg-144 6374c2c3, charts e8670ae2. 138 cad4a1b2, 134 80f7b41d, 128-3 2942eb27.
