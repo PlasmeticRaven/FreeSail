@@ -123,6 +123,9 @@ ALLOWED_LICENCES: dict[str, str] = {
     "OGL-3.0": "Open Government Licence v3.0",
     "LGPL-3.0": "GNU Lesser General Public License v3.0",
     "SHOM-IGN-Histolitt": "SHOM-IGN Histolitt conditions (named per-source permission)",
+    "Copernicus-DEM-GLO-30-F": (
+        "Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free & Open"
+    ),
 }
 
 SOURCES: dict[str, dict[str, Any]] = {
@@ -173,7 +176,43 @@ SOURCES: dict[str, dict[str, Any]] = {
             "the French shoreline where needed (not fetched in this build: see the manifest)"
         ],
     },
+    # package 147: the land's heights for the view, written by tools/build_heights.py into a
+    # layer of their own (data/charts/heights/), never into the tiles above; this tool
+    # fetches nothing of it and carries its fetches from the last manifest
+    "copernicus_dem_glo30": {
+        "name": "Copernicus DEM GLO-30 Public (the Copernicus WorldDEM-30), 2021 release",
+        "licence": "Copernicus-DEM-GLO-30-F",
+        "licence_text": "docs/references/licences/copernicus-dem-glo-30.md",
+        "attribution": (
+            "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence "
+            "and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; "
+            "all rights reserved. The organisations in charge of the Copernicus programme by "
+            "law or by delegation do not incur any liability for any use of the Copernicus "
+            "WorldDEM-30."
+        ),
+        "datum": "the EGM2008 geoid (raised to the chart's datum by the build)",
+        "home": "https://registry.opendata.aws/copernicus-dem/",
+        "used_for": ["the land's heights layer (tools/build_heights.py), for the view"],
+    },
 }
+
+
+def attribution_text() -> str:
+    """The attribution block the game shows in its about text (the manifest's
+    `attribution`): the sources the chart's data are made from, the period sources, and
+    (package 147) the land's height model's notice and the liability sentence its licence
+    requires in the notice the data go out under."""
+    return (
+        "Chart data built from open sources, not for navigation. "
+        + " ".join(
+            SOURCES[sid]["attribution"]
+            for sid in ("gebco_2025", "emodnet_dtm_2024", "copernicus_dem_glo30")
+        )
+        + " The period features and patches are transcribed from the charts and pilots "
+        "named in data/charts/features and data/charts/overrides, whose scans are not "
+        "distributed here."
+    )
+
 
 # ---------------------------------------------------------------------------
 # The regions' recipes
@@ -2891,6 +2930,13 @@ class Build:
         regions = dict(regions)
         for name, spec in (last.get("regions") or {}).items():
             if name in regions:
+                if spec.get("heights"):
+                    # package 147: a region's heights layer was built on its depth tiles'
+                    # land; rebuilt, the layer is dropped and must be built again
+                    self.log(
+                        f"The region {name} is rebuilt: its heights layer is dropped; build "
+                        "it again with tools/build_heights.py."
+                    )
                 continue
             if name not in REGIONS:
                 self.log(f"The last manifest's region {name} is not in REGIONS: dropped.")
@@ -2970,13 +3016,7 @@ class Build:
         for sid in SOURCES:
             for f in sources[sid]["fetched"]:
                 h.update(str(f["sha256"]).encode())
-        attribution = (
-            "Chart data built from open sources, not for navigation. "
-            + " ".join(SOURCES[sid]["attribution"] for sid in ("gebco_2025", "emodnet_dtm_2024"))
-            + " The period features and patches are transcribed from the charts and pilots "
-            "named in data/charts/features and data/charts/overrides, whose scans are not "
-            "distributed here."
-        )
+        attribution = attribution_text()
         manifest = {
             "format": 1,
             "built": _today(),
