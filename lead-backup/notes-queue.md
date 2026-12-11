@@ -1100,3 +1100,7 @@ OWNER on the spaces below: "include lighting, and in the dimensions, any opening
 Chart session told (trigger 21:25): EMODnet's CC BY words (licence named + changed) and a table per source of what must be SHOWN vs go with the data; no short form. An earlier trigger (trig_01HtNxB1zLnUhYbZcbcAf7nr) was created with a short-form ask and NEVER FIRED: disabled and renamed UNSENT.
 Next nudge 229 = the heave-to's list after K1. Next free fault 106 (candidate: Tile.load's SHA gap).
 Trunk at 8e3ef75b (docs). Trunk push check 1993 on 44f35a89 still queued 21:21.
+
+== 2026-12-11 21:29 UTC ==
+OWNER: "For now, we can even move the stand-in rooms out of the current work, as I don't want to weigh it down before we get to even the pilot's functionality. Just keep it as a design note." => recorded (section 5 entry is the design note); NUDGE 229 SENT: the paragraph asked of the viewer WITHDRAWN. Next nudge 230 = the heave-to's list after K1.
+LESSON: when the owner books a feature "needn't be added now", ask nothing of builders for it.
