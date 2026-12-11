@@ -6,16 +6,16 @@ two files, written by `tools/ships/polacre.py` (docs/design/Design-Ship-Polacre.
 measuring, docs/design/ships-design/pages-polacre.md, PP; docs/design/Plan-Package90.md §7.1,
 §8.2).
 
-Her truths, 7-720 to 7-725 (the plan's table; Pol-D §14's P1 to P6), are written here under
-their numbers where they hold on the tree as it stands, each a state: 7-720 (P1, her particulars
-hold their sources), 7-722 (P3, hove to within truth 12's band), 7-723 (P4, "amener en paquet"),
-7-724 (P5) for her wear, her lateens changed and left, and 7-725 (P6, a pole mast lost is a whole
-mast lost). 7-721 (P2, a point nearer the wind than a brig of her size) stays drafted in her
-design: it waits on A8, which tunes the lateen row, as the tartane's 7-682 does; her polar is
-recorded beside the merchant brig's here, not pinned to a point nearer. 7-724's tack waits on the
-engine: she misses stays, her main's yards, her head yards by `head_and_after_yards`, held aback
-abaft her centre of lateral resistance while her mizen topsail's yard swings (her report, for
-the lead).
+Her truths, 7-720 to 7-725 (the plan's table; Pol-D §14's P1 to P6), are written here under their
+numbers where they hold on the tree as it stands, each a state: 7-720 (P1, her particulars hold
+their sources), 7-722 (P3, hove to within truth 12's band, by truth 12's road and by `heave to`
+alone, under her lying-to canvas where the wind wants it), 7-723 (P4, "amener en paquet"), 7-724
+(P5) for her wear, her lateens changed and left, and 7-725 (P6, a pole mast lost is a whole mast
+lost). 7-721 (P2, a point nearer the wind than a brig of her size) stays drafted in her design: it
+waits on A8, which tunes the lateen row, as the tartane's 7-682 does; her polar is recorded beside
+the merchant brig's here, not pinned to a point nearer. 7-724's tack waits on the engine: she
+misses stays, her main's yards, her head yards by `head_and_after_yards`, held aback abaft her
+centre of lateral resistance while her mizen topsail's yard swings (her report, for the lead).
 """
 
 from __future__ import annotations
@@ -36,7 +36,11 @@ from freesail.crew import hands
 from freesail.crew.model import Watch
 from freesail.crew.muster import muster
 from freesail.evolutions.registry import load_directory
-from freesail.evolutions.scripts import after_gaff_sails, head_and_after_yards
+from freesail.evolutions.scripts import (
+    LYING_TO_CANVAS_KN,
+    after_gaff_sails,
+    head_and_after_yards,
+)
 from freesail.ship.graph import Ship
 from freesail.ship.loader import load_ship, load_spec
 from freesail.world import captains
@@ -675,32 +679,83 @@ def _settled(path: str, wind_kn: float, *more: str):
     return w
 
 
-# Truth 7-722 (P3), the winds run: all within truth 12's band (measured 8 to 30 kn on both files,
-# her report: under 1.6 kn at +300 s and after, 54.5 to 62.0 degrees off)
-HOVE_TO = [(HER, 8.0), (HER, 15.0), (HER, 25.0), (WAR, 15.0), (WAR, 25.0)]
+# Truth 7-722 (P3) by truth 12's road: all hands called, under plain sail by the wind; where the
+# wind wants her lying-to canvas (`LYING_TO_CANVAS_KN`, a moderate breeze) her own order takes its
+# reefs in first, and `heave to` then lays her to under it at once, so that the band is read from
+# the order as truth 12 reads it (the lead's nudge 202)
+TRUTH_12 = [(HER, 8.0), (HER, 15.0), (HER, 25.0), (WAR, 8.0), (WAR, 15.0), (WAR, 25.0)]
+REEF_HER_CANVAS = "close reef the main topsail and the fore lateen"
+# Her lying-to canvas, as the heave-to records it (`scripts.LYING_CANVAS`)
+CANVAS = ["main.topsail", "fore.lateen", "main.staysail"]
+HOVE_TO_SAID = "Hove to on the starboard tack, main topsail to the mast, helm a-lee."
+HOVE_TO_SAID_UNDER_CANVAS = (
+    "Hove to on the starboard tack, main topsail close reefed to the mast, foresail reefed, main "
+    "staysail set, helm a-lee."
+)
+
+
+def _her_canvas_reefed(w) -> int:
+    """Her lying-to canvas's reefs taken in by her own order: the seconds until her main topsail
+    and her fore lateen are close reefed and no reef is left in hand."""
+    assert w.submit(REEF_HER_CANVAS).kind == "order.accepted"
+    sails, runner = w.ship.sails, w.ship.extra["evolutions"]
+    for second in range(1, 2401):
+        w.tick()
+        if all(sails[s].reefs == sails[s].reef_bands for s in ("main.topsail", "fore.lateen")):
+            if not any(i.evo.id.startswith("reef") for i in runner.instances):
+                return second
+    raise AssertionError([e.text for e in w.log.all()[-6:]])
+
+
+def _lies_under(w, canvas: bool) -> None:
+    """She lies to under the canvas the wind wants, and says so: her main topsail to the mast,
+    close reefed and her main staysail set where the wind wants her canvas, and not otherwise."""
+    sails, record = w.ship.sails, w.ship.extra["hove_to"]
+    reefed = ("main.topsail", "fore.lateen")
+    assert sails["main.topsail"].backed and not sails["mizzen.topsail"].backed
+    assert sails["main.course"].state.value == "in_the_gear"
+    assert all(sails[s].is_set for s in ("fore.lateen", "mizzen.lateen", "jib"))
+    if canvas:
+        assert record["canvas"] == CANVAS
+        assert all(sails[s].reefs == sails[s].reef_bands for s in reefed)
+        assert sails["main.staysail"].is_set
+    else:
+        assert "canvas" not in record
+        assert all(sails[s].reefs == 0 for s in reefed)
+        assert not sails["main.staysail"].is_set
 
 
 @pytest.mark.parametrize(
-    "path, wind_kn", HOVE_TO, ids=[f"{Path(p).stem}-{kn:.0f}-kn" for p, kn in HOVE_TO]
+    "path, wind_kn", TRUTH_12, ids=[f"{Path(p).stem}-{kn:.0f}-kn" for p, kn in TRUTH_12]
 )
 def test_truth_7_722_hove_to_her_main_topsail_to_the_mast_she_lies_within_truth_12s_band(
     path, wind_kn
 ):
-    """P3 (Pol-D §14, §5.2): under plain sail by the wind, `heave to` hauls up her course, lays
-    her main topsail to the mast and leaves her lateens, her mizen topsail and her jib set, and
-    she lies within truth 12's band: under 1.6 kn within five minutes and for ten more 45 to 65
-    degrees off, her heading steady within 15 degrees either way, hove to and never aback. Her
-    lever is her centre of lateral resistance, 1.0 m before the middle (her report: at 0.5 m
-    she lies 63 to 67 degrees off, at 1.25 and more she gathers sternway and comes up to 22
-    degrees in 8 kn). Measured (seed 7), her speed at +300 s and her head off the wind over the
-    ten minutes after: the trader 0.43 kn at 54.5 to 62.0 degrees in 8 kn, 0.87 at 58.7 to 60.4
-    in 15 and 1.18 at 58.1 to 59.3 in 25; the polacre of war 0.88 at 58.9 to 60.4 in 15 and 1.26
-    at 58.8 to 59.7 in 25."""
+    """P3 (Pol-D §14, §5.2) by truth 12's road: under plain sail by the wind, `heave to` hauls up
+    her course, lays her main topsail to the mast and leaves her lateens, her mizen topsail and
+    her jib set, and she lies within truth 12's band: under 1.6 kn within five minutes of the
+    order and for ten more, 45 to 65 degrees off, her heading steady within 15 degrees either
+    way, hove to and never aback. In a moderate breeze and over (`LYING_TO_CANVAS_KN`) the wind
+    wants her lying-to canvas (the lead's nudge 188): her own order reefs it first, her main
+    topsail and her fore lateen close reefed, and `heave to` then lays her to under it, her main
+    staysail set, so that the band is read from the order as truth 12 reads it (nudge 202).
+
+    Measured (seed 7), her canvas's reefs in after the order, then her speed at +300 s from
+    `heave to` and the most and her head off the wind over the ten minutes after: the trader
+    0.85 kn, at most 1.12, 56.8 to 62.5 degrees in 8 kn; reefed in 620 s, 0.99, 0.99, 53.2 to
+    54.4 in 15; reefed in 768 s, 1.30, 1.30, 53.3 to 54.6 in 25; the polacre of war 0.97, 1.20,
+    57.3 to 61.8 in 8; reefed in 466 s, 0.97, 0.97, 54.1 to 54.7 in 15; reefed in 587 s, 1.32,
+    1.32, 53.4 to 54.8 in 25. Old (before her lying-to canvas, unreefed in every wind): the
+    trader 0.43 kn at 54.5 to 62.0 degrees in 8, 0.87 at 58.7 to 60.4 in 15 and 1.18 at 58.1 to
+    59.3 in 25; the polacre of war 0.88 at 58.9 to 60.4 in 15 and 1.26 at 58.8 to 59.7 in 25."""
     from tests.test_known_truths import events, knots, off_wind, run
 
     w = _settled(path, wind_kn)
+    canvas = wind_kn >= LYING_TO_CANVAS_KN
+    if canvas:
+        _her_canvas_reefed(w)
     start = w.clock.tick
-    w.submit("heave to")
+    assert w.submit("heave to").kind == "order.accepted"
     run(w, 300)
     at_300 = knots(w)
     offs, speeds = [], []
@@ -711,12 +766,104 @@ def test_truth_7_722_hove_to_her_main_topsail_to_the_mast_she_lies_within_truth_
     assert at_300 < 1.6 and max(speeds) < 1.6, (at_300, max(speeds))
     assert all(45.0 <= o <= 65.0 for o in offs), (min(offs), max(offs))
     assert max(offs) - min(offs) <= 30.0
-    assert events(w, "ship.hove_to", after=start)
+    said = [e.text for e in events(w, "ship.hove_to", after=start)]
+    assert said[:1] == [HOVE_TO_SAID_UNDER_CANVAS if canvas else HOVE_TO_SAID], said
     assert events(w, "ship.aback", after=start) == []
-    sails = w.ship.sails
-    assert sails["main.topsail"].backed and not sails["mizzen.topsail"].backed
-    assert sails["main.course"].state.value == "in_the_gear"
-    assert all(sails[s].is_set for s in ("fore.lateen", "mizzen.lateen", "jib"))
+    _lies_under(w, canvas)
+
+
+# Truth 7-722 (P3), her own: `heave to` alone from plain sail, all hands called, in every wind; the
+# seconds from the order to "Hove to", pinned a sixth either way about the measure (the tartane's
+# rule, JUDGEMENT). Under `LYING_TO_CANVAS_KN` she is laid to unreefed; from it the order takes her
+# canvas in first and lays her to under it (the lead's nudges 188 and 202)
+HEAVE_TO_ALONE_S = {
+    (HER, 8.0): 141,
+    (HER, 9.5): 196,
+    (HER, 10.0): 205,
+    (HER, 10.5): 211,
+    (HER, 10.9): 215,
+    (HER, 12.0): 759,
+    (HER, 15.0): 821,
+    (HER, 20.0): 917,
+    (HER, 25.0): 1018,
+    (WAR, 8.0): 151,
+    (WAR, 9.5): 205,
+    (WAR, 10.0): 212,
+    (WAR, 10.5): 217,
+    (WAR, 10.9): 220,
+    (WAR, 12.0): 602,
+    (WAR, 15.0): 653,
+    (WAR, 20.0): 737,
+    (WAR, 25.0): 828,
+}
+
+
+@pytest.mark.parametrize(
+    "path, wind_kn",
+    list(HEAVE_TO_ALONE_S),
+    ids=[f"{Path(p).stem}-{kn:g}-kn" for p, kn in HEAVE_TO_ALONE_S],
+)
+def test_truth_7_722_heave_to_alone_she_is_said_hove_to_inside_truth_12s_band_and_lies_there(
+    path, wind_kn
+):
+    """P3 (Pol-D §14), her own road: `heave to` alone, under plain sail by the wind, all hands
+    called. "Hove to" is said by her way (the lead's nudge 202), inside truth 12's band, under
+    1.6 kn and 45 to 65 degrees off, and she lies inside it for the ten minutes from the line,
+    never aback. Under a moderate breeze (`LYING_TO_CANVAS_KN`) she is laid to unreefed, her main
+    topsail to the mast; from it the one order says at once that her hands close-reef her main
+    topsail and reef her foresail, to heave to under her lying-to canvas, and lays her to under it
+    when they are done, her main staysail set, and the line names it (nudge 188).
+
+    Measured (seed 7, her settle from the scenario's 04:00), "Hove to" said from the order, her
+    speed and her head off the wind then, and the most of her speed and her head over the ten
+    minutes from the line: the trader 141 s, 1.39 kn, 54.4 degrees, at most 1.39, 49.0 to 62.5 in
+    8 kn; 196 s, 1.37, 51.6, 1.37, 49.7 to 61.7 in 9.5; 205 s, 1.35, 50.4, 1.38, 49.5 to 61.8 in 10;
+    211 s, 1.34, 49.9, 1.44, 49.5 to 61.8 in 10.5; 215 s, 1.34, 49.6, 1.48, 49.4 to 61.8 in 10.9;
+    under her canvas 759 s, 1.39, 53.6, 1.39, 49.6 to 54.4 in 12; 821 s, 1.40, 54.1, 1.40, 50.7 to
+    54.4 in 15; 917 s, 1.41, 54.6, 1.41, 52.2 to 54.6 in 20; 1,018 s, 1.43, 54.8, 1.43, 53.3 to 54.8
+    in 25. The polacre of war 151 s, 1.43, 56.5, 1.43, 50.9 to 61.8 in 8; 205 s, 1.34, 50.4, 1.38,
+    49.8 to 62.3 in 9.5; 212 s, 1.33, 50.1, 1.44, 49.9 to 62.1 in 10; 217 s, 1.32, 50.1, 1.50, 50.1
+    to 61.9 in 10.5; 220 s, 1.32, 50.2, 1.55, 50.2 to 61.8 in 10.9; under her canvas 602 s, 1.39,
+    54.2, 1.39, 50.5 to 54.8 in 12; 653 s, 1.39, 54.6, 1.39, 51.4 to 54.7 in 15; 737 s, 1.41, 54.9,
+    1.41, 52.8 to 54.9 in 20; 828 s, 1.44, 55.0, 1.44, 53.4 to 55.0 in 25. The engine's own measure,
+    from 10:00, gives 147 s and 150 s in 8 kn, and from 9.5 kn up the same seconds or up to 3 s
+    fewer (docs/dev/TuningNotes.md, "Package 90, her heave-to said by her way in every wind"); from
+    10:00 her settle gives 147 s and 150 s too."""
+    from tests.test_known_truths import events, knots, off_wind
+
+    w = _settled(path, wind_kn)
+    canvas = wind_kn >= LYING_TO_CANVAS_KN
+    n0 = len(w.log.all())
+    start = w.clock.tick
+    assert w.submit("heave to").kind == "order.accepted"
+    measured = HEAVE_TO_ALONE_S[(path, wind_kn)]
+    for _ in range(measured + measured // 6 + 1):
+        w.tick()
+        if events(w, "ship.hove_to", after=start):
+            break
+    said = events(w, "ship.hove_to", after=start)
+    assert said, [e.text for e in w.log.all()[n0:]][-6:]
+    assert abs((said[0].tick - start) - measured) <= measured / 6, said[0].tick - start
+    assert [e.text for e in said] == [HOVE_TO_SAID_UNDER_CANVAS if canvas else HOVE_TO_SAID]
+    speeds, offs = [knots(w)], [off_wind(w)]
+    assert speeds[0] < 1.6 and 45.0 <= offs[0] <= 65.0, (speeds[0], offs[0])
+    for _ in range(599):
+        w.tick()
+        speeds.append(knots(w))
+        offs.append(off_wind(w))
+    assert max(speeds) < 1.6, max(speeds)
+    assert all(45.0 <= o <= 65.0 for o in offs), (min(offs), max(offs))
+    assert events(w, "ship.aback", after=start) == []
+    started = [e.text for e in w.log.all()[n0:] if e.kind == "evolution.started"]
+    if canvas:
+        assert started[0].startswith("Hands to close-reef the main topsail and reef the foresail")
+        assert started[0].endswith(
+            ", to heave to under her lying-to canvas; she is laid to when they are done, her "
+            "main staysail set."
+        ), started[0]
+    else:
+        assert started[0] == "Hands to the after braces; heave to.", started
+    _lies_under(w, canvas)
 
 
 def _paquet(path: str) -> tuple[int, int, list[str]]:

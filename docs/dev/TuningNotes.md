@@ -44995,6 +44995,43 @@ The trader's note now names no year after Forfait's 1788, so it leaves `x-words:
 
 Its name still says "no committed ship file", and it stands by that name in `tests/conftest.py`'s `EVERY_HULL_TESTS`. A rename is asked of the lead (her report's section 10). Her tack is measured on the hash (her report's section 10) and is pinned in truth 7-724 once the lead has chosen between the hash's reading and the engine's variant (nudge 195).
 
+### The heave-to hash merged (0a0da405): truth 7-722 by truth 12's road, and her own by `heave to` alone
+
+The engine's heave-to (the lead's nudges 188 and 202) lays her to under her lying-to canvas from a moderate breeze up (`LYING_TO_CANVAS_KN`, 11 kn): her main topsail close reefed to the mast, her fore lateen reefed, her main staysail set. `heave to` alone takes that canvas in first and lays her to when it is in. "Hove to" is said by her way, under 1.5 kn (`way_off_kn`). Truth 7-722 read the band five minutes from the order; in 15 and 25 kn she is still reefing then (4.6 to 7.5 kn at +300 s), so its four rows there failed on the hash (her report's section 8). Merged with the trunk at 39be160 in it, as one merge commit; her rows are written on it, both in `tests/test_polacre.py` under 7-722 (her numbers are 7-720 to 7-725, `docs/design/Plan-Package90.md` §10.1).
+
+**7-722 by truth 12's road** (`test_truth_7_722_hove_to_her_main_topsail_to_the_mast_she_lies_within_truth_12s_band`). Where the wind wants her canvas, her own order, "close reef the main topsail and the fore lateen", takes the reefs in first; `heave to` is then the short evolution, and truth 12's band is read from it as before. The polacre of war in 8 kn is added (nudge 202: both files in 8, 15 and 25 kn). Seed 7, her settle; her speed five minutes from `heave to`, the most over the ten minutes after, and her head off the wind over them:
+
+| file, wind | old (unreefed in every wind) | new | her canvas's reefs in |
+|---|---|---|---|
+| the trader, 8 kn | 0.43 kn; 54.5 to 62.0° | 0.85 kn, at most 1.12; 56.8 to 62.5° | not wanted |
+| the trader, 15 kn | 0.87 kn; 58.7 to 60.4° | 0.99 kn, at most 0.99; 53.2 to 54.4° | 620 s |
+| the trader, 25 kn | 1.18 kn; 58.1 to 59.3° | 1.30 kn, at most 1.30; 53.3 to 54.6° | 768 s |
+| the polacre of war, 8 kn | no row | 0.97 kn, at most 1.20; 57.3 to 61.8° | not wanted |
+| the polacre of war, 15 kn | 0.88 kn; 58.9 to 60.4° | 0.97 kn, at most 0.97; 54.1 to 54.7° | 466 s |
+| the polacre of war, 25 kn | 1.26 kn; 58.8 to 59.7° | 1.32 kn, at most 1.32; 53.4 to 54.8° | 587 s |
+
+The old column is her first commit's, before her lying-to canvas and before "Hove to" was said by her way. The row also reads, new: the line she is hove to with, under her canvas or not; her canvas in the heave-to's record (`main.topsail`, `fore.lateen`, `main.staysail`), close reefed and her staysail set, or none of it; and, as before, her main topsail aback and her course in the gear.
+
+**7-722, her own: `heave to` alone** (`test_truth_7_722_heave_to_alone_she_is_said_hove_to_inside_truth_12s_band_and_lies_there`, new). From plain sail, all hands called, the one order. "Hove to" is said inside truth 12's band, under 1.6 kn and 45 to 65° off, and she lies inside it for the ten minutes from the line, never aback. The seconds from the order to the line are pinned a sixth either way (the tartane's rule). The 9.5 to 10.9 kn row, held at `f85ca580` (nudge 202), is written now. Seed 7:
+
+| wind | the trader: said at, her speed and head then | the ten minutes from the line | the polacre of war: said at, speed, head | the ten minutes from the line |
+|---|---|---|---|---|
+| 8 kn | 141 s, 1.39 kn, 54.4° | at most 1.39 kn, 49.0 to 62.5° | 151 s, 1.43 kn, 56.5° | 1.43 kn, 50.9 to 61.8° |
+| 9.5 kn | 196 s, 1.37 kn, 51.6° | 1.37 kn, 49.7 to 61.7° | 205 s, 1.34 kn, 50.4° | 1.38 kn, 49.8 to 62.3° |
+| 10 kn | 205 s, 1.35 kn, 50.4° | 1.38 kn, 49.5 to 61.8° | 212 s, 1.33 kn, 50.1° | 1.44 kn, 49.9 to 62.1° |
+| 10.5 kn | 211 s, 1.34 kn, 49.9° | 1.44 kn, 49.5 to 61.8° | 217 s, 1.32 kn, 50.1° | 1.50 kn, 50.1 to 61.9° |
+| 10.9 kn | 215 s, 1.34 kn, 49.6° | 1.48 kn, 49.4 to 61.8° | 220 s, 1.32 kn, 50.2° | 1.55 kn, 50.2 to 61.8° |
+| 12 kn, her canvas | 759 s, 1.39 kn, 53.6° | 1.39 kn, 49.6 to 54.4° | 602 s, 1.39 kn, 54.2° | 1.39 kn, 50.5 to 54.8° |
+| 15 kn | 821 s, 1.40 kn, 54.1° | 1.40 kn, 50.7 to 54.4° | 653 s, 1.39 kn, 54.6° | 1.39 kn, 51.4 to 54.7° |
+| 20 kn | 917 s, 1.41 kn, 54.6° | 1.41 kn, 52.2 to 54.6° | 737 s, 1.41 kn, 54.9° | 1.41 kn, 52.8 to 54.9° |
+| 25 kn | 1,018 s, 1.43 kn, 54.8° | 1.43 kn, 53.3 to 54.8° | 828 s, 1.44 kn, 55.0° | 1.44 kn, 53.4 to 55.0° |
+
+- **Beside the engine's measure** ("Package 90, her heave-to said by her way in every wind", all hands, by day): from 9.5 kn up the same second, or up to 3 s fewer (the trader in 9.5 and 10 kn: 196 and 205 s, the engine's 193 and 202 s). In 8 kn the trader is said at 141 s, the engine's 147 s, and the polacre of war at 151 s, the engine's 150 s. The cause is the hour: her settle starts at the scenario's 04:00 (`Scenario.start_time`), the engine's at 10:00. Her settle started at 10:00 gives 147 s and 150 s.
+- **The closest margins:** the polacre of war in 10.9 kn reaches 1.55 kn in the ten minutes from the line, 0.05 kn under the band's 1.6; in 10.5 kn 1.50 kn. Each is the band, not a figure of hers, so it stands as the truth's.
+- **Not a row of hers:** the trader with her watch alone by night in 10.9 kn reads 1.93 kn five minutes from the order, out of truth 12's five-minute reading. She is still being brought to then and is said hove to at 399 s at 1.32 kn (the engine's measure). Her rows call all hands, as her settle does.
+
+**No other pin moves.** `tests/conftest.py`: her new test is among her slow rows (2.5 to 6.6 s a row on four workers).
+
 ## The tack-reading hash: the polacre's tack read by her build, fault 85, the wear's limit, the eased mizen, and a manoeuvre given up with her lateens in hand (the lead's nudges 177, 178, 181, 182 and 186), 2026-12-11
 
 Branch `claude/pkg-90-tack-reading`, from the trunk at `f7de1d8d` (nudge 178; docs only after `1e0f0ecf`, nudge 177's base). Measured on that trunk ("old") and on the hash ("new"), seed 7, the wind from the north, steady, each ship settled by the wind under plain sail from 5 knots for 900 s, her sails trimmed every two minutes after five.
