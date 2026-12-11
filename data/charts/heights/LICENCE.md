@@ -25,5 +25,11 @@ them:
   "Copernicus is a trade mark owned by the European Union, WorldDEM is a trade mark owned by
   Airbus Defence and Space GmbH."
 
+**Where a player reads the notice today: nowhere yet.** The notice and the liability sentence are
+in the chart's manifest (`data/charts/manifest.yaml`, `attribution`), which the game sends to the
+page in `/api/chart`'s answer, but no page draws it. A line at the foot of the chart's panel is
+ordered of the page's builders (the lead's carried fault 98); until it stands, the notice is
+given here, in the manifest and in `docs/references/licences/copernicus-dem-glo-30.md` only.
+
 The chart's other data and the code are under their own terms (`docs/references/Charts.md`). The
 question of the code's licence and the content's is the owner's.

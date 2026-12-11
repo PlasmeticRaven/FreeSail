@@ -1,6 +1,8 @@
 # The chart data's manifest (spec M5 §10; C §5.2), written by tools/build_charts.py.
 # Every source with its licence, attribution, URL, retrieval date and checksum; the
-# regions and their tiles; the attribution block the game shows in its about text.
+# regions and their tiles; the attribution block, sent in /api/chart's answer (no page
+# draws it yet: fault 98). build_hash: the hash of the last FULL build by this tool (its
+# code, the features, the overrides and the sources' fetches); a heights build leaves it.
 format: 1
 built: '2026-11-14'
 tool: tools/build_charts.py
@@ -7578,10 +7580,9 @@ regions:
           figures:
             1s:
               points: 145945
-              held: 65665
-              land_unseen: 16811
-              held_for_the_fill_over_the_model: 12955
-              at_floor: 1928
+              held: 82476
+              intertidal: 1036
+              at_floor: 1782
               highest_m: 483.3
               raise_m:
               - 0.33
@@ -7591,10 +7592,9 @@ regions:
               - 0.55
             '2':
               cells: 16128
-              held: 7239
-              land_unseen: 1865
-              held_for_the_fill_over_the_model: 1389
-              at_floor: 122
+              held: 9104
+              intertidal: 131
+              at_floor: 99
               highest_m: 478.8
             pins:
               pilot:
@@ -7613,66 +7613,80 @@ regions:
                 chart_land_model_sea: 236
             works:
             - id: escombreras-tanks
-              samples: 754
-              lowered: 671
-              highest_before_m: 73.1
-              highest_after_m: 50.1
-              lowered_most_m: 32.6
-              lowered_mean_m: 6.5
+              samples: 6643
+              lowered: 1471
+              highest_before_m: 278.1
+              highest_after_m: 278.1
+              lowered_most_m: 19.9
+              lowered_mean_m: 2.6
+              lowered_on_relief_over_m: 0
+              greatest_step_m:
+                model: 38.3
+                ground: 38.3
+                left_by_the_taking_out: 7.0
             - id: cartagena-town-roofs
-              samples: 5471
-              lowered: 4182
+              samples: 7207
+              lowered: 3024
+              highest_before_m: 94.4
+              highest_after_m: 94.4
+              lowered_most_m: 24.5
+              lowered_mean_m: 2.8
+              lowered_on_relief_over_m: 0
+              greatest_step_m:
+                model: 19.7
+                ground: 19.7
+                left_by_the_taking_out: 5.2
+            - id: cartagena-north-roofs
+              samples: 6820
+              lowered: 3072
               highest_before_m: 45.3
-              highest_after_m: 23.0
-              lowered_most_m: 26.4
-              lowered_mean_m: 3.1
-            seen:
-              eyes: 79
-              eye_m: 20.0
-              reach_nm: 20.0
-              land_above_1000_m: false
-              box_land_cells: 9201
-              box_seen_cells: 3758
-              box_held_cells: 5947
+              highest_after_m: 40.7
+              lowered_most_m: 24.5
+              lowered_mean_m: 2.4
+              lowered_on_relief_over_m: 0
+              greatest_step_m:
+                model: 14.0
+                ground: 8.4
+                left_by_the_taking_out: 5.6
       tiles:
         1s:
         - name: 134752_-3392
           south_sec: 134752
           west_sec: -3392
-          held: 4707
-          bytes: 9570
-          sha256: b863e8f2ed3579c43772dbbece6b372a8a67f9bb3665237cf54f3e7076899cb7
+          held: 4947
+          bytes: 9684
+          sha256: 7208e107afaf36a7f73949bc2389a08273b0fe8c9217b832f1a076908e42f2e6
         - name: 134752_-3904
           south_sec: 134752
           west_sec: -3904
-          held: 2798
-          bytes: 6520
-          sha256: a97531f2683983a56cc366b89c7a1443625ddc070e6984fd9bd0b3bdc81cc158
+          held: 2829
+          bytes: 6546
+          sha256: 7ec5b9a56323d550d293980973bb5be9a3a4044900fb55c24a183bf925d10f88
         - name: 135264_-3392
           south_sec: 135264
           west_sec: -3392
-          held: 9119
-          bytes: 17251
-          sha256: 36c61b7701402a876584596bdc0705f5b661b54f7c4e92d57f2275ff3cf0c514
+          held: 13689
+          bytes: 21799
+          sha256: 347468401e013cd16155819e3ef55de05be19090df365b689fa4de4a03895849
         - name: 135264_-3904
           south_sec: 135264
           west_sec: -3904
-          held: 49041
-          bytes: 68351
-          sha256: 5a15d0dc619049583c6de00ca47bcac33feb9d86e5ff8ea32050e6d308bab473
+          held: 61011
+          bytes: 75955
+          sha256: 86b5a9b7df6df68f26f3a2dc9f995b5c586ac8b72cf91d91767c19d9635b74b8
         '2':
         - name: 133728_-4416
           south_sec: 133728
           west_sec: -4416
-          held: 838
-          bytes: 3603
-          sha256: 4c73c68744f334a0d623ecc792aa3cedfb49df42cff6ed4c0c736a9b4bfbc902
+          held: 866
+          bytes: 3614
+          sha256: 20ac5e68a2d523a0f6ad151827e95eb66b0d84ade28dc155e3f6f4ac4c154f92
         - name: 135264_-4416
           south_sec: 135264
           west_sec: -4416
-          held: 6401
-          bytes: 13653
-          sha256: e0d544cb291232b10ec32c73adc838edf2897a847b0e44b1a9c4f3bd4e228188
+          held: 8238
+          bytes: 15129
+          sha256: 32ff1622a73c5475d10fbf5505f17bf0662ec083bc8fa64b837d5bc993eca238
   balearics:
     title: The Balearics, and Barbary from Mostaganem to Algiers
     bounds:

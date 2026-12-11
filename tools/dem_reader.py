@@ -5,6 +5,10 @@ A downloaded tile is untrusted data. This reader takes only the layout the bucke
 gives and the pilot measured, and refuses anything else in words (`Refused`):
 
 - a classic little-endian TIFF (`II*\\0`), not BigTIFF, at most `MAX_BYTES`;
+- of its directory, only the tags read are unpacked, each to the count its meaning allows
+  (one value, a scale's three, a tie point's six, a few dozen GeoKeys, and the tiles' offsets
+  and counts exactly as many as its own width and tile sizes make), so no tag of a file
+  costs more than the file's own bytes;
 - one band (samples per pixel 1) of 32-bit IEEE floats (bits 32, sample format 3);
 - DEFLATE (compression 8) with the floating-point predictor (3), in tiles;
 - pixel-is-point (the GeoKey raster type 2), the first sample's centre on the tile's
@@ -29,7 +33,8 @@ from pathlib import Path
 
 import numpy as np
 
-MAX_BYTES = 200_000_000
+# the largest of the bucket's tiles is 27.7 MB (the lead's reader, package 147); a margin
+MAX_BYTES = 40_000_000
 ROWS = 3600
 WIDTHS = (3600, 2400, 1800)
 MAX_TAGS = 64
@@ -49,6 +54,17 @@ _REQUIRED = {_BITS: (32,), _COMPRESSION: (8,), _SAMPLES: (1,), _PREDICTOR: (3,),
 _RASTER_TYPE_KEY, _PIXEL_IS_POINT = 1025, 2
 
 _TYPE_SIZE = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 11: 4, 12: 8, 16: 8}
+# the tags read and the most values each may hold; the tiles' offsets and counts are read
+# apart, to the count the image's own sizes make
+_SINGLE = (_IMAGE_WIDTH, _IMAGE_LENGTH, _BITS, _COMPRESSION, _SAMPLES, _PREDICTOR, _FORMAT)
+_MOST = {
+    **{t: 1 for t in _SINGLE},
+    _TILE_WIDTH: 1,
+    _TILE_LENGTH: 1,
+    _PIXEL_SCALE: 3,
+    _TIEPOINT: 6,
+    _GEOKEYS: 4 * 64,
+}
 _TYPE_FORMAT = {1: "B", 3: "H", 4: "I", 11: "f", 12: "d", 16: "Q"}
 
 
@@ -79,32 +95,52 @@ class DemTile:
     col_sec: float
 
 
-def _tags(buf: bytes, offset: int) -> dict[int, tuple]:
+@dataclass(frozen=True)
+class _Entry:
+    """A directory entry: its type, its count of values, and where they start."""
+
+    typ: int
+    n: int
+    start: int
+
+
+def _entries(buf: bytes, offset: int, name: str) -> dict[int, _Entry]:
+    """The directory's entries for the tags read, each checked to lie inside the file; the
+    other tags are passed over unread."""
     if offset < 8 or offset + 2 > len(buf):
-        raise Refused("the first directory lies outside the file")
+        raise Refused(f"{name}: the first directory lies outside the file")
     (count,) = struct.unpack_from("<H", buf, offset)
     if not 0 < count <= MAX_TAGS:
-        raise Refused(f"a directory of {count} entries")
+        raise Refused(f"{name}: a directory of {count} entries")
     if offset + 2 + 12 * count + 4 > len(buf):
-        raise Refused("the directory runs past the end of the file")
-    tags: dict[int, tuple] = {}
+        raise Refused(f"{name}: the directory runs past the end of the file")
+    out: dict[int, _Entry] = {}
     for i in range(count):
         tag, typ, n, value = struct.unpack_from("<HHII", buf, offset + 2 + 12 * i)
+        if tag not in _MOST and tag not in (_TILE_OFFSETS, _TILE_COUNTS):
+            continue
         if typ not in _TYPE_SIZE:
-            raise Refused(f"the tag {tag} has the type {typ}")
+            raise Refused(f"{name}: the tag {tag} has the type {typ}")
         size = _TYPE_SIZE[typ] * n
-        if n > 1_000_000:
-            raise Refused(f"the tag {tag} holds {n} values")
         start = offset + 2 + 12 * i + 8 if size <= 4 else value
         if start + size > len(buf):
-            raise Refused(f"the tag {tag} points past the end of the file")
-        if typ == 2:
-            tags[tag] = (bytes(buf[start : start + n]),)
-        elif typ == 5:
-            tags[tag] = struct.unpack_from("<" + "I" * (2 * n), buf, start)
-        else:
-            tags[tag] = struct.unpack_from("<" + _TYPE_FORMAT[typ] * n, buf, start)
-    return tags
+            raise Refused(f"{name}: the tag {tag} points past the end of the file")
+        out[tag] = _Entry(typ, n, start)
+    return out
+
+
+def _values(buf: bytes, entries: dict[int, _Entry], tag: int, most: int, name: str) -> tuple:
+    """A tag's values, refused in words where it holds more than `most`."""
+    e = entries.get(tag)
+    if e is None:
+        return ()
+    if e.n > most:
+        raise Refused(f"{name}: the tag {tag} holds {e.n} values, not at most {most}")
+    if e.typ == 2:
+        return (bytes(buf[e.start : e.start + e.n]),)
+    if e.typ == 5:
+        return struct.unpack_from("<" + "I" * (2 * e.n), buf, e.start)
+    return struct.unpack_from("<" + _TYPE_FORMAT[e.typ] * e.n, buf, e.start)
 
 
 def _one(tags: dict[int, tuple], tag: int, what: str) -> int:
@@ -119,14 +155,20 @@ def read_tile(path: Path, shape: tuple[int, int] | None = None) -> DemTile:
     bucket's, for a test's small file; without it the rows must be 3,600 and the columns one
     of the bucket's widths."""
     with open(path, "rb") as fh:
-        buf = fh.read(MAX_BYTES + 1)
+        # the file's size first, so a buffer is never laid out larger than the file
+        size = fh.seek(0, 2)
+        if size > MAX_BYTES:
+            raise Refused(f"{path.name}: larger than {MAX_BYTES} bytes")
+        fh.seek(0)
+        buf = fh.read(size + 1)
     if len(buf) > MAX_BYTES:
         raise Refused(f"{path.name}: larger than {MAX_BYTES} bytes")
     if len(buf) < 8 or buf[:4] != b"II*\x00":
         raise Refused(f"{path.name}: not a classic little-endian TIFF")
     (first,) = struct.unpack_from("<I", buf, 4)
     try:
-        tags = _tags(buf, first)
+        entries = _entries(buf, first, path.name)
+        tags = {tag: _values(buf, entries, tag, most, path.name) for tag, most in _MOST.items()}
     except struct.error as e:  # a field cut short: refused in words, as every other fault
         raise Refused(f"{path.name}: a directory cut short ({e})") from None
     for tag, want in _REQUIRED.items():
@@ -150,7 +192,8 @@ def read_tile(path: Path, shape: tuple[int, int] | None = None) -> DemTile:
     ):
         raise Refused(f"{path.name}: tiles of {tw} by {th}")
     across, down = math.ceil(width / tw), math.ceil(rows / th)
-    offsets, counts = tags.get(_TILE_OFFSETS, ()), tags.get(_TILE_COUNTS, ())
+    offsets = _values(buf, entries, _TILE_OFFSETS, across * down, path.name)
+    counts = _values(buf, entries, _TILE_COUNTS, across * down, path.name)
     if len(offsets) != across * down or len(counts) != across * down:
         raise Refused(f"{path.name}: {len(offsets)} tiles listed for {across * down}")
     keys = tags.get(_GEOKEYS, ())

@@ -33,8 +33,8 @@ that are built. The steps of a region's build, as the study lists them:
    more than `OVERRIDE_TOLERANCE_M`, the place is printed.
 4. **Derive** the distance-to-shore field (a chamfer transform of the land mask at levels
    2 and 3), a per-tile minimum depth, and the 0.25° feature index.
-5. **Write** the tiles, the coast, the manifest with the attribution block the game shows
-   in its about text, and a report.
+5. **Write** the tiles, the coast, the manifest with the attribution block (sent to the page
+   in `/api/chart`'s answer; no page draws it yet, the lead's fault 98), and a report.
 
 The tiles are `tiles/<level>/<south_sec>_<west_sec>.npz`, named by their south-west
 corner in integer arc-seconds (an integer at every level, since a tile's span is 512
@@ -195,6 +195,21 @@ SOURCES: dict[str, dict[str, Any]] = {
         "used_for": ["the land's heights layer (tools/build_heights.py), for the view"],
     },
 }
+
+
+# The manifest's head, the words above its YAML: what it is, and what its `build_hash` is
+MANIFEST_HEAD = (
+    "# The chart data's manifest (spec M5 §10; C §5.2), written by "
+    "tools/build_charts.py.\n"
+    "# Every source with its licence, attribution, URL, retrieval date and "
+    "checksum; the\n"
+    "# regions and their tiles; the attribution block, sent in /api/chart's answer "
+    "(no page\n"
+    "# draws it yet: fault 98). build_hash: the hash of the last FULL build by "
+    "this tool (its\n"
+    "# code, the features, the overrides and the sources' fetches); a heights build "
+    "leaves it.\n"
+)
 
 
 def attribution_text() -> str:
@@ -3058,12 +3073,7 @@ class Build:
 
         def write() -> None:
             path.write_text(
-                "# The chart data's manifest (spec M5 §10; C §5.2), written by "
-                "tools/build_charts.py.\n"
-                "# Every source with its licence, attribution, URL, retrieval date and "
-                "checksum; the\n"
-                "# regions and their tiles; the attribution block the game shows in its "
-                "about text.\n"
+                MANIFEST_HEAD
                 + yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True, width=100),
                 encoding="utf-8",
             )

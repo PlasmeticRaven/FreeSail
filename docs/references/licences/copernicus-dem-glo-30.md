@@ -45,8 +45,10 @@ and trees are part of it. The finer WorldDEM-10 is under a separate licence and 
   its use of the Copernicus WorldDEM-30."
   - **The indemnity** (its last sentence) binds whoever uses the data: the project, and by 6(e)
     whoever it passes them to. It is stated in `data/charts/heights/LICENCE.md`.
-- **Article 9, IPRs and related rights:**
-  - "The Provider has not relinquished the IPR and related rights it or its licensors holds on the
+- **Article 9, IPRs and related rights, whole:**
+  - "The Intellectual Property Rights (IPRs) and related rights attached to the Copernicus
+    WorldDEM-30 does not belong to Copernicus, the Licensor was granted the right to sublicense
+    the use of the Copernicus WorldDEM-30 by the Provider. The Provider has not relinquished the IPR and related rights it or its licensors holds on the
     Copernicus WorldDEM™-30 and the User is not receiving any IPR titles on the Copernicus
     WorldDEM-30 through this Licence."
   - **The trade marks:** "This Licence does not confer any right to the use of the Provider's

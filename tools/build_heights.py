@@ -12,7 +12,7 @@ The method is docs/design/Method-Coastline-Heights.md as the owner (V-g38) and t
 - **Never in the depth tiles.** Within a cell of the shore the depth lookup is bilinear
   between cell centres, so a land cell's height enters the water's depth beside it (step
   0's measure: a track's least at Setubal from 1.13 m to -2.56 m). The layer is read by
-  `Chart.land_height_at` alone.
+  `Chart.land_height_at` and `Chart.land_heights_window` alone.
 - **Two grids** (`freesail.world.chart.HEIGHT_LAYERS`): "2", the level-2 cells (3"), each the
   mean of the model's surface at nine points within the cell; "1s", the model's own samples
   on whole arc-seconds, over a port's piece (the lead's ruling: at Cartagena it is a third of
@@ -20,9 +20,13 @@ The method is docs/design/Method-Coastline-Heights.md as the owner (V-g38) and t
 - **The datum.** The model stands above the EGM2008 geoid, near mean sea level. Each value
   is raised by the tide's mean level above the chart's datum there (`mean_level_grid`, the
   raise the build gives GEBCO's land).
-- **Modern works by place** (`data/charts/works/<region>.yaml`): within a box the ground
-  under the works, the 20th percentile of the model's samples within 150 m, where it stands
-  lower than the sample; each listed old beside new.
+- **Every land point of a port's piece** above the highest tide is held, on both layers (the
+  lead's ruling of 2026-12-11, 19:46: no seen-from-the-water test in a port's piece).
+- **Modern works by their own footprint** (`data/charts/works/<region>.yaml`): within an
+  area where works stand, a sample is lowered only where the model itself shows a work there:
+  a compact bump over the surface opened by a disk of 90 m, on ground of little relief. A
+  plane or a concave flank is never lowered, nor a hill; the lowering is tapered at the area's
+  edge. Each work is listed old beside new, with the greatest step it leaves.
 - **Uint16 decimetres,** 0 to 6,553.5 m, so no real mountain is clipped.
 
 Run from the repository root, where the model's tiles are cached (never committed):
@@ -93,10 +97,27 @@ PIECES: dict[str, dict[str, Any]] = {
 HIGHEST_TIDE_MARGIN = 1.1
 # The floor of a held cell above that tide, in decimetres: one (judgement).
 FLOOR_DM = 1
-# The modern works' ground: the 20th percentile of the samples within 150 m (the lead's
-# ruling of 2026-12-11, D).
-WORKS_QUANTILE = 0.2
-WORKS_RADIUS_M = 150.0
+# The modern works' ground (the lead's ruling of 2026-12-11, 19:46, A2: a work is taken out by
+# its own footprint, never by a box laid over a hill; each figure a judgement). The surface
+# the works stand on is the model opened by a disk of this radius (a grey-scale erosion and a
+# dilation): a bump narrower than the disk is taken off, and a plane or a concave flank is
+# left exactly as it was.
+WORKS_OPENING_M = 90.0
+# A sample's bump over that surface is taken off in full from the second figure and not at
+# all under the first, in proportion between, so no step is cut at a bump's foot.
+WORKS_BUMP_M = (1.0, 4.0)
+# Only on ground of little relief: the range of the opened surface within this radius, in
+# full under the first figure and not at all over the second. The tanks stand on the floor
+# of a valley and the town on its plain; a ridge or a hill has the relief and keeps the
+# model's surface, its crest too (an opening flattens a crest, so its slope is no test).
+WORKS_RELIEF_RADIUS_M = 150.0
+WORKS_RELIEF_M = (15.0, 30.0)
+# And tapered over this many samples from the area's edge and from the natural ground a work
+# names (`except`), so the edge is blended.
+WORKS_TAPER_SAMPLES = 3
+# The model's samples at or under this are its sea (the sea's tiles are absent, read 0), never
+# the ground a work stands on
+WORKS_SEA_M = 0.5
 # A feature's height against the model's: contradicted where they differ by more than a
 # tenth of the feature's height or 5 m, whichever is the greater (the lead's ruling of
 # 2026-12-11, holding rule 5.5's question for the owner); the model's figure the highest
@@ -106,32 +127,6 @@ CONTRADICTED_FRACTION = 0.1
 CONTRADICTED_M = 5.0
 FEATURE_RADIUS_M = 300.0
 M_PER_DEG = 111_120.0
-# Seen from the water (the lead's ruling C, as step 0 proposed it; each choice a judgement):
-# eyes on the chart's water on two rings, 0.4 to 1.4 km and 7.5 to 8.5 km off its shore, one
-# every 2 km along it, at a masthead's 20 m; rays every half degree out to 20 miles (the
-# ruling: to the greatest visibility the game serves where a region has land above 1,000 m,
-# which Cartagena's piece has not); the earth's curve less the navigator's refraction; the
-# ground of each level-2 cell its highest sample. A cell is seen if its top stands above every
-# nearer sample on some ray; the seen cells and one cell about them are held, and the rest of
-# the land is land with no height built (the chart's reader answers it so, never with the
-# depth tiles' fill: the lead's ruling of 2026-12-11, 16:16).
-SEEN_RINGS_M = ((400.0, 1400.0), (7500.0, 8500.0))
-SEEN_EYE_SPACING_M = 2000.0
-SEEN_EYE_M = 20.0
-SEEN_RAY_DEG = 0.5
-SEEN_REACH_NM = 20.0
-HIGH_LAND_M = 1000.0
-SEEN_REFRACTION = 0.13
-EARTH_RADIUS_M = 6_371_000.0
-SEEN_MARGIN_CELLS = 1
-# Land not seen was left to the depth tiles' fill when this was built; where that fill stands
-# more than this over the model's ground it would raise a hill the model has not (the town's
-# low ground behind the arsenal: the fill 27 m, the model 7 m), so that land is held too
-# (judgement). Since the lead's ruling of 2026-12-11, 16:16, the reader never serves the fill,
-# and this rule holds the model where the view would otherwise draw its own stand-in.
-FILL_OVER_MODEL_M = 5.0
-# how far about a piece's box the eyes and the ground between them are taken
-SEEN_EXTENT_DEG = 0.12
 
 
 # ---------------------------------------------------------------------------
@@ -230,9 +225,9 @@ def load_works(region: str, root: Path = CHARTS_DIR) -> list[dict[str, Any]]:
     works = list(doc.get("works") or [])
     sides = {"south", "north", "west", "east"}
     for w in works:
-        b = w.get("box") or {}
+        b = w.get("area") or {}
         if not (w.get("id") and w.get("reason") and sides <= set(b)):
-            raise SystemExit(f"{path}: a work needs an id, a reason and a box: {w}")
+            raise SystemExit(f"{path}: a work needs an id, a reason and an area: {w}")
         for x in w.get("except") or []:
             if not (x.get("name") and sides <= set(x.get("box") or {})):
                 raise SystemExit(f"{path}: an exception in {w['id']} needs a name and a box: {x}")
@@ -248,6 +243,56 @@ def _in_box(la: np.ndarray, lo: np.ndarray, b: dict[str, float]) -> np.ndarray:
     )
 
 
+def _disk(radius_m: float, coslat: float) -> np.ndarray:
+    """A disk of samples on the 1" grid, true where within `radius_m` of the centre."""
+    dy, dx = M_PER_DEG / 3600, M_PER_DEG / 3600 * coslat
+    rr, rc = int(math.ceil(radius_m / dy)), int(math.ceil(radius_m / dx))
+    i, j = np.mgrid[-rr : rr + 1, -rc : rc + 1]
+    return (i * dy) ** 2 + (j * dx) ** 2 <= radius_m**2
+
+
+def _filter(a: np.ndarray, disk: np.ndarray, op: Any) -> np.ndarray:
+    """The least (`np.min`) or greatest (`np.max`) of `a` over a disk about each sample,
+    the edge padded with its own values."""
+    rr, rc = disk.shape[0] // 2, disk.shape[1] // 2
+    out = np.empty_like(a)
+    p = np.pad(a, ((rr, rr), (rc, rc)), mode="edge")
+    fill = np.inf if op is np.min else -np.inf
+    for r in range(a.shape[0]):  # a row at a time, to bound the memory
+        w = np.lib.stride_tricks.sliding_window_view(p[r : r + disk.shape[0]], disk.shape)[0]
+        out[r] = op(np.where(disk, w, fill), axis=(-2, -1))
+    return out
+
+
+def _inner_depth(sel: np.ndarray, most: int) -> np.ndarray:
+    """How many samples in from the edge of `sel` each sample lies (1 on its edge), to
+    `most`; 0 outside."""
+    d = np.zeros(sel.shape)
+    cur = sel.copy()
+    for k in range(1, most + 1):
+        d[cur] = k
+        p = np.pad(cur, 1, constant_values=False)
+        cur = cur & p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]
+    return d
+
+
+def greatest_steps(a: np.ndarray, b: np.ndarray, sel: np.ndarray) -> tuple[float, float, float]:
+    """Over every pair of neighbouring samples (north and east) with one in `sel`: the
+    greatest step of `a`, of `b`, and the greatest step `b` has that `a` has not (|db| less
+    |da|): what a work's taking out leaves that the model did not have."""
+    sa = sb = si = 0.0
+    for dr, dc in ((1, 0), (0, 1)):
+        n0, n1 = a.shape[0] - dr, a.shape[1] - dc
+        pair = sel[dr:, dc:] | sel[:n0, :n1]
+        if not pair.any():
+            continue
+        da = np.abs(a[dr:, dc:] - a[:n0, :n1])[pair]
+        db = np.abs(b[dr:, dc:] - b[:n0, :n1])[pair]
+        sa, sb = max(sa, float(da.max())), max(sb, float(db.max()))
+        si = max(si, float((db - da).max()))
+    return sa, sb, si
+
+
 def build_ground(
     mosaic: dem_reader.DemMosaic, box: dict[str, float], works: list[dict[str, Any]]
 ) -> tuple[Ground, list[dict[str, Any]]]:
@@ -260,37 +305,39 @@ def build_ground(
     raw = mosaic.at(la, lo)
     ground = raw.copy()
     changed: list[dict[str, Any]] = []
+    if not works:
+        return Ground(lat0, lon0, raw, ground), changed
+    coslat = math.cos(math.radians((box["south"] + box["north"]) / 2))
+    disk = _disk(WORKS_OPENING_M, coslat)
+    # over the land's samples alone: the sea's (the model's 0, its absent tiles) would pull
+    # the opened surface down to the water within a disk of the shore, and the shore's own
+    # land would read as a bump
+    land = raw > WORKS_SEA_M
+    eroded = _filter(np.where(land, raw, np.inf), disk, np.min)
+    opened = _filter(np.where(np.isfinite(eroded), eroded, -np.inf), disk, np.max)
+    opened = np.where(land & np.isfinite(opened), opened, raw)
+    bump = raw - opened
+    near = _disk(WORKS_RELIEF_RADIUS_M, coslat)
+    relief = _filter(opened, near, np.max) - _filter(opened, near, np.min)
+    b0, b1 = WORKS_BUMP_M
+    r0, r1 = WORKS_RELIEF_M
+    weight = np.clip((bump - b0) / (b1 - b0), 0.0, 1.0) * np.clip(
+        (r1 - relief) / (r1 - r0), 0.0, 1.0
+    )
     for w in works:
-        b = w["box"]
-        sel = _in_box(la, lo, b)
-        # within a work's box the natural ground it names (a hill the town is built over)
-        # keeps the model's surface
+        sel = _in_box(la, lo, w["area"])
+        # the natural ground a work names (a hill the town is built over) keeps the model's
+        # surface
         for x in w.get("except") or []:
             sel &= ~_in_box(la, lo, x["box"])
         if not sel.any():
             continue
-        coslat = math.cos(math.radians((b["south"] + b["north"]) / 2))
-        rr = int(math.ceil(WORKS_RADIUS_M / (M_PER_DEG / 3600)))
-        rc = int(math.ceil(WORKS_RADIUS_M / (M_PER_DEG / 3600 * coslat)))
-        offs = [
-            (i, j)
-            for i in range(-rr, rr + 1)
-            for j in range(-rc, rc + 1)
-            if (i * M_PER_DEG / 3600) ** 2 + (j * M_PER_DEG / 3600 * coslat) ** 2
-            <= WORKS_RADIUS_M**2
-        ]
-        rows, cols = np.nonzero(sel)
-        for r, c in zip(rows, cols, strict=True):
-            vals = [
-                raw[r + i, c + j]
-                for i, j in offs
-                if 0 <= r + i < raw.shape[0] and 0 <= c + j < raw.shape[1]
-            ]
-            q = float(np.quantile(vals, WORKS_QUANTILE))
-            if q < ground[r, c]:
-                ground[r, c] = q
-        lower = sel & (ground < raw)
+        taper = _inner_depth(sel, WORKS_TAPER_SAMPLES) / WORKS_TAPER_SAMPLES
+        lowered = np.where(sel, raw - weight * taper * np.maximum(bump, 0.0), raw)
+        ground = np.minimum(ground, lowered)
+        lower = sel & (ground < raw - 0.05)
         drop = raw[lower] - ground[lower]
+        model_step, ground_step, left = greatest_steps(raw, ground, sel)
         changed.append(
             {
                 "id": w["id"],
@@ -300,128 +347,15 @@ def build_ground(
                 "highest_after_m": round(float(ground[sel].max()), 1),
                 "lowered_most_m": round(float(drop.max()), 1) if drop.size else 0.0,
                 "lowered_mean_m": round(float(drop.mean()), 1) if drop.size else 0.0,
+                "lowered_on_relief_over_m": int((lower & (relief > r1)).sum()),
+                "greatest_step_m": {
+                    "model": round(model_step, 1),
+                    "ground": round(ground_step, 1),
+                    "left_by_the_taking_out": round(left, 1),
+                },
             }
         )
     return Ground(lat0, lon0, raw, ground), changed
-
-
-# ---------------------------------------------------------------------------
-# Seen from the water (the lead's ruling C)
-# ---------------------------------------------------------------------------
-
-
-@dataclass
-class Seen:
-    """Which level-2 cells (global rows and columns, centres on odd multiples of 1.5") of a
-    piece's surroundings are seen from the water, the margin added; and the test's figures."""
-
-    row0: int
-    col0: int
-    mask: np.ndarray
-    figures: dict[str, Any]
-
-    def at_cells(self, rows: np.ndarray, cols: np.ndarray) -> np.ndarray:
-        r, c = np.broadcast_arrays(np.asarray(rows) - self.row0, np.asarray(cols) - self.col0)
-        ok = (r >= 0) & (r < self.mask.shape[0]) & (c >= 0) & (c < self.mask.shape[1])
-        out = np.zeros(np.broadcast(r, c).shape, dtype=bool)
-        out[ok] = self.mask[r[ok], c[ok]]
-        return out
-
-
-def seen_from_water(
-    chart: Chart, mosaic: dem_reader.DemMosaic, ground: Ground, box: dict[str, float]
-) -> Seen:
-    """The level-2 cells of a box seen from the chart's water by the step-0 test: the land
-    the chart has (above its datum), each cell's top the highest of the model's samples in it
-    (the works taken out within the box), the water at 0."""
-    ext = SEEN_EXTENT_DEG
-    row0 = math.floor((box["south"] - ext + 90) * 1200)
-    row1 = math.ceil((box["north"] + ext + 90) * 1200)
-    col0 = math.floor((box["west"] - ext + 180) * 1200)
-    col1 = math.ceil((box["east"] + ext + 180) * 1200)
-    R, C = row1 - row0, col1 - col0
-    clat = ((np.arange(row0, row1) + 0.5) * 3.0) - 90 * 3600  # arc-seconds
-    clon = ((np.arange(col0, col1) + 0.5) * 3.0) - 180 * 3600
-    land = np.zeros((R, C), dtype=bool)
-    water = np.zeros((R, C), dtype=bool)
-    for i in range(R):
-        for j in range(C):
-            e = chart.elevation_at(Position(clat[i] / 3600.0, clon[j] / 3600.0))
-            if e is not None:
-                land[i, j] = e > 0.0
-                water[i, j] = e < 0.0
-    LA, LO = np.meshgrid(clat, clon, indexing="ij")
-    top = np.full((R, C), -np.inf)
-    inside = _in_box(LA, LO, {k: v for k, v in box.items()})
-    for di in (-1.0, 0.0, 1.0):
-        for dj in (-1.0, 0.0, 1.0):
-            v = mosaic.at(LA + di, LO + dj)
-            # within the box the ground the layer holds (the works taken out)
-            v = np.where(inside, ground.sample(LA + di, LO + dj), v)
-            top = np.maximum(top, v)
-    top = np.where(land, np.maximum(top, 0.0), 0.0)
-    cy = 3.0 * M_PER_DEG / 3600.0
-    cx = cy * math.cos(math.radians((box["south"] + box["north"]) / 2))
-    dist = build_charts.distance_field(land, cy, cx)
-    eyes: list[tuple[int, int]] = []
-    step = max(1, int(round(SEEN_EYE_SPACING_M / cy)))
-    for lo_m, hi_m in SEEN_RINGS_M:
-        cand = water & (dist > lo_m) & (dist < hi_m)
-        for i in range(0, R, step):
-            for j in range(0, C, step):
-                w = cand[i : i + step, j : j + step]
-                if w.any():
-                    a, q = np.argwhere(w)[0]
-                    eyes.append((i + int(a), j + int(q)))
-    high = bool((top > HIGH_LAND_M).any())
-    reach_m = SEEN_REACH_NM * units_nm()
-    ds = np.arange(min(cx, cy), reach_m, min(cx, cy))
-    ang = np.radians(np.arange(0.0, 360.0, SEEN_RAY_DEG))
-    drop = ds**2 * (1 - SEEN_REFRACTION) / (2 * EARTH_RADIUS_M)
-    seen = np.zeros((R, C), dtype=bool)
-    for i, j in eyes:
-        yy = i + 0.5 + np.outer(np.cos(ang), ds) / cy
-        xx = j + 0.5 + np.outer(np.sin(ang), ds) / cx
-        ok = (yy >= 0) & (yy < R) & (xx >= 0) & (xx < C)
-        yi = np.clip(yy.astype(int), 0, R - 1)
-        xi = np.clip(xx.astype(int), 0, C - 1)
-        h = np.where(ok, top[yi, xi], 0.0) - drop
-        a = (h - SEEN_EYE_M) / ds
-        prior = np.maximum.accumulate(
-            np.concatenate([np.full((len(ang), 1), -np.inf), a[:, :-1]], axis=1), axis=1
-        )
-        vis = ok & (a >= prior) & land[yi, xi]
-        seen[yi[vis], xi[vis]] = True
-    grown = seen.copy()
-    for _ in range(SEEN_MARGIN_CELLS):
-        g = grown.copy()
-        g[1:, :] |= grown[:-1, :]
-        g[:-1, :] |= grown[1:, :]
-        g[:, 1:] |= grown[:, :-1]
-        g[:, :-1] |= grown[:, 1:]
-        g[1:, 1:] |= grown[:-1, :-1]
-        g[1:, :-1] |= grown[:-1, 1:]
-        g[:-1, 1:] |= grown[1:, :-1]
-        g[:-1, :-1] |= grown[1:, 1:]
-        grown = g
-    grown &= land
-    in_box = inside & land
-    figures = {
-        "eyes": len(eyes),
-        "eye_m": SEEN_EYE_M,
-        "reach_nm": SEEN_REACH_NM,
-        "land_above_1000_m": high,
-        "box_land_cells": int(in_box.sum()),
-        "box_seen_cells": int((seen & in_box).sum()),
-        "box_held_cells": int((grown & in_box).sum()),
-    }
-    return Seen(row0, col0, grown, figures)
-
-
-def units_nm() -> float:
-    from freesail import units
-
-    return float(units.NAUTICAL_MILE)
 
 
 # ---------------------------------------------------------------------------
@@ -527,8 +461,6 @@ def build_piece(
     top_grid = highest_tide_grid(box)
     report: dict[str, Any] = {"piece": piece, "region": region, "box": box, "log": log}
     report["works"] = works_changed
-    seen = seen_from_water(chart, mosaic, ground, box)
-    report["seen"] = seen.figures
     tiles_out: dict[str, list[dict[str, Any]]] = {"1s": [], "2": []}
 
     # "1s": the model's own samples on whole arc-seconds over the box; held where the
@@ -545,21 +477,11 @@ def build_piece(
     h = ground.sample(LA, LO)
     raise_m = at_points(raise_grid, LA / 3600.0, LO / 3600.0)
     top_m = at_points(top_grid, LA / 3600.0, LO / 3600.0)
-    # seen from the water: a point is held where its level-2 cell is seen (the margin in)
-    seen_1s = seen.at_cells(
-        np.floor((LA + 90 * 3600) / 3.0).astype(int), np.floor((LO + 180 * 3600) / 3.0).astype(int)
-    )
-    over = land - (h + raise_m) > FILL_OVER_MODEL_M
-    keep_1s = seen_1s | over
-    land_unseen = int(((land > top_m) & ~keep_1s).sum())
-    fill_over = int(((land > top_m) & over & ~seen_1s).sum())
-    land = np.where(keep_1s, land, -1e9)
     dm, held, at_floor = held_values(land, h, raise_m, top_m)
     report["1s"] = {
         "points": int(LA.size),
         "held": int(held.sum()),
-        "land_unseen": land_unseen,
-        "held_for_the_fill_over_the_model": fill_over,
+        "intertidal": int(((land >= 0.0) & ~held).sum()),
         "at_floor": int(at_floor.sum()),
         "highest_m": round(float(dm.max()) * HEIGHT_UNIT_M, 1),
         "raise_m": [round(float(raise_m.min()), 2), round(float(raise_m.max()), 2)],
@@ -590,8 +512,7 @@ def build_piece(
     figures2 = {
         "cells": 0,
         "held": 0,
-        "land_unseen": 0,
-        "held_for_the_fill_over_the_model": 0,
+        "intertidal": 0,
         "at_floor": 0,
         "highest_m": 0.0,
     }
@@ -615,19 +536,12 @@ def build_piece(
         landm = np.where(el == tile.nodata, -1e9, el.astype(float) * tile.unit_m)
         rz = at_points(raise_grid, CL / 3600.0, CO / 3600.0)
         tp = at_points(top_grid, CL / 3600.0, CO / 3600.0)
-        grow = (s0 + 90 * 3600) // 3 + np.nonzero(rin)[0]
-        gcol = (w0 + 180 * 3600) // 3 + np.nonzero(cin)[0]
-        seen2 = seen.at_cells(grow[:, None], gcol[None, :])
-        over2 = landm - (hm + rz) > FILL_OVER_MODEL_M
-        keep2 = seen2 | over2
-        figures2["land_unseen"] += int(((landm > tp) & ~keep2).sum())
-        figures2["held_for_the_fill_over_the_model"] += int(((landm > tp) & over2 & ~seen2).sum())
-        landm = np.where(keep2, landm, -1e9)
         dm2, held2, floor2 = held_values(landm, hm, rz, tp)
         a = np.zeros((n, n), dtype=np.uint16)
         a[np.ix_(rin, cin)] = dm2
         figures2["cells"] += int(CL.size)
         figures2["held"] += int(held2.sum())
+        figures2["intertidal"] += int(((landm >= 0.0) & ~held2).sum())
         figures2["at_floor"] += int(floor2.sum())
         figures2["highest_m"] = max(
             figures2["highest_m"], round(float(dm2.max()) * HEIGHT_UNIT_M, 1)
@@ -789,7 +703,7 @@ def write_manifest(
     source's fetches and the attribution, in the manifest as the build writes it."""
     path = root / "manifest.yaml"
     text = path.read_text(encoding="utf-8")
-    head = "".join(text.splitlines(keepends=True)[:3])
+    head = build_charts.MANIFEST_HEAD
     manifest = yaml.safe_load(text)
     reg = manifest["regions"][region]
     heights = reg.get("heights") or {"source": SOURCE_ID, "pieces": {}, "tiles": {}}
@@ -801,7 +715,6 @@ def write_manifest(
             "2": report["2"],
             "pins": report["figures"],
             "works": report["works"],
-            "seen": report["seen"],
         },
     }
     for key in HEIGHT_LAYERS:
