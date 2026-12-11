@@ -498,7 +498,11 @@ TRIAL_TRADE_THICK_STATES = [
 ]
 TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at package 37p)
 # package 127: 2 turn-waits, 1 fill-away (426 before), the states unmoved
-TRIAL_TRADE_THICK_LINES = 429  # package 58b (489 at 56, the glass; 482 at 45)
+# package 134, the cable's catenary and the ranging told (carried fault 52): 429 before. Eight
+# lines of her ranging in the two weather tides (15600 to 24300 and 60060 to 69900, each a first
+# line, two "still" and "lies quieter"), the motion lines four fewer where her heading moves with
+# it; brought up 13859 for 13860, the anchored tick and the states the same
+TRIAL_TRADE_THICK_LINES = 433  # package 58b 429 (489 at 56, the glass; 482 at 45)
 # decision 45, the pilot's news: 50901cf162ea95aa before; package 37p (10fee882c789666e before)
 # package 45c: every tick and the lines as they were; a line's words moved (the pilot's
 # conn and the weather's sky, both this package's)
@@ -521,7 +525,9 @@ TRIAL_TRADE_THICK_DIGEST = (
     # setting the fore topsail, the fore topgallant and the fore staysail; ..." for "Braced two
     # yards to the wind, ...". The 429 lines, every tick and kind, the states and the anchored
     # tick the same; was 87ddf99e007efcde
-    "254ad5d9aa78d1ce"
+    # package 134, the ranging lines and the motion lines beside them (see the count above); the
+    # states and the anchored tick the same; was 254ad5d9aa78d1ce
+    "c704f19c2ea1a729"
 )
 
 
