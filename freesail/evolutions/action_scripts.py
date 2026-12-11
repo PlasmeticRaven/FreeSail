@@ -368,6 +368,15 @@ class MakeSignalScript(PhasedScript):
         return {"words": str(self.params.get("words") or "the signal")}
 
 
+class AnswerPrivateScript(MakeSignalScript):
+    """The reply to the private signal (package 136; `data/evolutions/answer_private_signal.yaml`):
+    made as any signal is, a minute a hoist, but holding nothing of the ship, not even the ship
+    herself, so that it never waits behind a manoeuvre or another hoist, and wanting no hands of
+    the watch bill (its crew line is none): it goes up at once, whatever work the watch is at."""
+
+    holds_subject = False
+
+
 class HeaveMarkScript(PhasedScript):
     """Heave a cask overboard for a mark (practice and resupply, between packages 72 and
     73; `data/evolutions/heave_mark.yaml`): two hands at the quarter, an empty cask with a
@@ -417,5 +426,6 @@ ACTION_SCRIPTS: dict[str, type[PhasedScript]] = {
     "cast_loose_guns": CastLooseScript,
     "secure_guns": SecureGunsScript,
     "make_signal": MakeSignalScript,
+    "answer_private_signal": AnswerPrivateScript,
     "heave_mark": HeaveMarkScript,
 }

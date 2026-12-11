@@ -301,15 +301,28 @@ def _own_id(world: Any) -> str:
 # ---------------------------------------------------------------------------
 
 
-def deliver(world: Any, vessel: Any, said: str, tick: int) -> str | None:
+# What a deck hailed in doubt is told besides the words (package 136, the lead's item 5): that
+# an answer is wanted, and what a man of war makes of silence.
+ANSWER_WANTED = (
+    "an answer is wanted ('say to her: ...'): a man of war that gives none is taken for an enemy"
+)
+
+
+def deliver(world: Any, vessel: Any, said: str, tick: int, doubt: bool = False) -> str | None:
     """The hail heard on the other ship, and her answer: by table when the rules have
     her, None when a model holds her captain (the words go to his sample and he answers
     with `say to`). Her hull is asked whatever its shape (package 82b, item 3): a far hull
     a model holds hears the hail in her log as a full one does, and the table answers only
-    a ship nobody holds."""
+    a ship nobody holds. A hail of doubt (package 136: a man of war under the hailer's colours
+    who has not answered his private signal) is said with the answer it wants. The hailed
+    ship's captain reads the hailer's own words for his nation where he holds the hailer in
+    doubt (`_read_hailer`): a `say to her` answering a hail of doubt is read so."""
     hailer = _own_id(world)
     hailer_words = _hailer_words(world, vessel)
     heard = f"{_cap(hailer_words)}, within hail, hails us: '{said}'"
+    if doubt:
+        heard += f"; {ANSWER_WANTED}"
+    _read_hailer(world, vessel, hailer, said)
     crew = getattr(vessel, "crew", None)
     full = crew is not None and getattr(crew, "shape", "") == "full"
     held = crew is not None and not full and model_holds_her(crew)
@@ -429,6 +442,59 @@ def _read_answer(world: Any, vessel: Any, answer: str) -> None:
         own = _own_nation(world)
         enemy = nations is not None and nations.at_war(nation, own)
         rec[str(vessel.id)] = {"nation": nation, "how": "the hail", "enemy": bool(enemy)}
+
+
+def _read_hailer(world: Any, vessel: Any, hailer_id: str, said: str) -> None:
+    """The hailed ship's judges read the hailer's nation in his words where they hold him in
+    doubt by the private signal or for his silence at their hail (package 136, line 8): a
+    station's or the player's `say to her: His Majesty's ship ...` answering a hail of doubt
+    clears her, read as `_read_answer` reads an answer. Not after a shot by either (the lead's
+    item 4: the clearing holds until a shot is fired)."""
+    from freesail.world import relations as R
+    from freesail.world import signalling
+
+    root = R._root(world)
+    nations = getattr(root, "nations", None)
+    nation = nation_in_words(nations, said)
+    if not nation or nations is None:
+        return
+    vid = str(getattr(vessel, "id", "") or "")
+    if R.has_fired(root, hailer_id, vid) or R.has_fired(root, vid, hailer_id):
+        return
+    for judge in R._own_judges(root, vessel):
+        rec = getattr(judge, "recognised", None)
+        known = rec.get(str(hailer_id)) if isinstance(rec, dict) else None
+        if not known or not (known.get("doubt") or known.get("how") == "the hail unanswered"):
+            continue
+        own = signalling._own_nation(judge)
+        enemy = nations.at_war(nation, own)
+        rec[str(hailer_id)] = {"nation": nation, "how": "the hail", "enemy": bool(enemy)}
+
+
+def hear_hail(other_world: Any, hailer_vessel: Any, said: str, tick: int) -> None:
+    """A far rules captain's hail of doubt heard on a deck whose answer is the player's or a
+    station's (package 136, line 8; the lead's item 5): the line on her log (urgent, so that a
+    held station wakes), the words heard by her stations, and the hail kept for her `say to
+    her`, which the far captain reads (`_read_hailer`)."""
+    lookout = getattr(other_world, "lookout", None)
+    who = ""
+    if lookout is not None:
+        try:
+            who = lookout.sail_name(f"sail:{hailer_vessel.id}", "")
+        except Exception:  # noqa: BLE001
+            who = ""
+    if not who:
+        kind = str(getattr(hailer_vessel, "kind", "") or "")
+        who = f"the {kind.removeprefix('a ')}" if kind else "a sail"
+    heard = f"{_cap(who)}, within hail, hails us: '{said}'; {ANSWER_WANTED}"
+    other_world.record(
+        Severity.URGENT,
+        "hail.heard",
+        heard + ".",
+        data={"id": hailer_vessel.id, "words": said, "questions": questions_in(said)},
+    )
+    _stations_hear(other_world, heard)
+    _remember(other_world, str(hailer_vessel.id), said, tick)
 
 
 def _own_nation(world: Any) -> str:

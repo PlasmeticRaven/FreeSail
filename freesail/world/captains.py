@@ -2024,6 +2024,11 @@ STIMULI: tuple[str, ...] = (
     # package 74: possession taken of his struck mark (the prize's record written)
     "prize taken",
     "man of war near",
+    # package 136 (the owner's notes of 10 December, note 13; the lead's rule of that day, line
+    # 7): a man of war under his own colours held in doubt by the private signal, in sight and
+    # within `investigate_nm`, whom he may close (one of a force that would overmatch him is
+    # not closed, and not run from: she is hailed if she comes within hail)
+    "stranger in doubt",
 )
 
 
@@ -2345,6 +2350,8 @@ class Judgement:
             )
         if name == "chase stale":
             return self._chase_stale(float(th("chase_stale_hours", 3)))
+        if name == "stranger in doubt":
+            return self._in_doubt(p, float(th("investigate_nm", 10))) is not None
         # package 70: the engaging doctrine's stimuli
         if name == "enemy in range":
             within = float(th("engage_nm", 0.0))
@@ -2539,6 +2546,37 @@ class Judgement:
         if not enemies:
             return None
         return min(enemies, key=lambda s: float(s["estimate_m"]))
+
+    def _in_doubt(self, p: Perception, within_nm: float) -> dict[str, Any] | None:
+        """The nearest sail in sight he holds in doubt by the private signal (package 136,
+        line 7: a man of war under his own colours who has not answered it; `signalling`'s
+        verdict), within the miles, and not of a force that would overmatch him (the lead's item
+        6: he does not close such a ship, nor run from her, for she is no enemy; he hails her if
+        she comes within hail). None with none."""
+        known = getattr(self, "recognised", None) or {}
+        own = int(p.own_size or 0)
+        line = self._line_of_battle_nm(p)
+        d = self.doctrine
+        hostile = float(d.threshold("stranger_hostile_nm", 6)) if d is not None else 6.0
+        doubtful = []
+        for s in p.strangers:
+            rec = known.get(str(s.get("id") or "")) or {}
+            est = s.get("estimate_m")
+            if not rec.get("doubt") or est is None or self._prize_of_ours(str(s.get("id"))):
+                continue
+            nm = float(est) / units.NAUTICAL_MILE
+            if nm > within_nm:
+                continue
+            size = int(s.get("size") or 0)
+            # his own overmatched rule, as `_overmatched` reads it for an enemy of her force
+            if (nm <= hostile and size > own) or (
+                line > 0.0 and nm <= line and size >= LINE_OF_BATTLE_RANK
+            ):
+                continue  # her force would overmatch him: not closed
+            doubtful.append(s)
+        if not doubtful:
+            return None
+        return min(doubtful, key=lambda s: float(s["estimate_m"]))
 
     def _may_fight(self, s: dict[str, Any]) -> bool:
         """Whether a sail is one the action may be fought with, for both bodies: the one answer,
@@ -3290,6 +3328,12 @@ class Captain(Judgement):
                 self._shape_leg()
         elif state == "investigating a stranger":
             self.give("make her out")
+            # package 136 (line 7): a man of war held in doubt is closed at once to hail her,
+            # not at the book's next glass
+            doubt = self._in_doubt(Perception.read(world), math.inf)
+            if doubt is not None:
+                self._stranger = doubt.get("id")
+                self.give("give chase", why="to close and hail a man of war in doubt")
         elif state == "chasing":
             self.give(self._chase_order(Perception.read(world)))
         elif state == "keeping station":
@@ -4641,7 +4685,9 @@ class Captain(Judgement):
 
     def _keep_stranger(self, p: Perception) -> None:
         if self._stranger is None:
-            near = self._nearest_stranger(p)
+            # package 136: a man of war held in doubt is the stranger he closes, before any other
+            doubt = self._in_doubt(p, math.inf)
+            near = doubt if doubt is not None else self._nearest_stranger(p)
             self._stranger = near.get("id") if near else None
 
     # -- the action (package 70; spec M7 §10) ------------------------------------------

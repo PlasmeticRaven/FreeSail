@@ -16331,9 +16331,15 @@ def test_truth_7_434_the_flags_of_command_are_worn_by_role_and_read_by_the_looko
 def test_truth_7_435_the_private_signals_in_succession_unanswered_make_her_an_enemy():
     """The *Java*'s move: a ship holding three nations' tables (her own and two among her
     papers) makes the three private signals in succession to a frigate under British colours
-    that answers none, each in its nation's form, three minutes at a hoist, and her captain holds
-    her an enemy by the tell, as 71 has it; a ship answers only the challenge in her own form
-    (a Danish frigate the Danish, rightly); a table not held is refused in words."""
+    that answers none, each in its nation's form, three minutes at a hoist; a ship answers only
+    the challenge in her own form (a Danish frigate the Danish, rightly); a table not held is
+    refused in words.
+
+    OLD (71's rule, to package 136): her captain held the silent frigate an enemy by the tell.
+    NEW (package 136, the owner's standard of 10 December; the lead's word that this truth may be
+    reworded so long as the bluff still fails and the road is said): she is held in doubt, her
+    captain beats to quarters and hails her within hail, and she answers the hail as a French
+    ship: an enemy by her own word (`tests/test_flags.py`)."""
     from tests.test_flags import (
         test_a_stranger_answers_the_challenge_made_in_her_own_form_and_no_other,
         test_a_table_not_held_is_refused_in_words_and_the_tables_held_are_named,

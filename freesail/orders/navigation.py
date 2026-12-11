@@ -2196,7 +2196,7 @@ def execute(ship: Any, order: Order) -> Result:
             held = {
                 str(sid)
                 for sid, r in (getattr(cap, "recognised", None) or {}).items()
-                if isinstance(r, dict) and r.get("enemy")
+                if isinstance(r, dict) and (r.get("enemy") or r.get("doubt"))  # 136: in doubt
             } | {str(x) for x in (getattr(cap, "pirates", None) or ())}
             strangers = [s for s in sails if s.feature.modern in ids or s.feature.modern in held]
             pool = strangers or sails

@@ -899,6 +899,9 @@ class Lookout:
                 Severity.NOTABLE if item.read or item.kind != "signal.seen" else Severity.ROUTINE
             )
             out.append((severity, item.kind, item.text, item.data))
+            due = _reply_due(world, item, own, books, tick)
+            if due is not None:
+                out.append(due)
         return out
 
     def _glass_line(
@@ -1133,10 +1136,15 @@ class Lookout:
         book: a cruiser chases strangers, and not the port's own cutter nor a sail she has
         spoken."""
         every = self.strangers(world, heading_rad)
+        # package 136 (line 7): a sail under our own colours that her captain holds in doubt by
+        # the private signal is a stranger still, to be closed and hailed
+        known = getattr(getattr(world, "captain", None), "recognised", None) or {}
+        doubt = {str(k) for k, r in known.items() if isinstance(r, dict) and r.get("doubt")}
         items = [
             i
             for i in every["items"]
-            if (i["nation"] is None or i["nation"] != own_nation) and not i["spoken"]
+            if (i["nation"] is None or i["nation"] != own_nation or str(i["id"]) in doubt)
+            and not i["spoken"]
         ]
         if not items:
             return {"in_sight": False, "count": 0, "words": "no stranger in sight", "items": []}
@@ -1743,6 +1751,40 @@ def read_sail_words(words: str) -> SailWords | None:
         quarter=quarter,
         bearing_deg=bearing_deg,
         distance_m=distance_m,
+    )
+
+
+def _reply_due(
+    world: Any, item: Any, own: str, books: Any, tick: int
+) -> tuple[Severity, str, str, dict[str, Any]] | None:
+    """A challenge made to us, where we hold the table (package 136, line 6; the owner's note 13:
+    the player's log said only that the signal was made): the reply due by the challenger's wait
+    from her flags' breaking out, and what a man of war makes of silence. Urgent, so that a held
+    station wakes (the owner's note 15: a false-alarm wake is better than a slept-through
+    event)."""
+    from datetime import timedelta
+
+    from freesail.world import signals as S
+
+    if item.kind != "signal.private":
+        return None
+    h = item.hoist
+    if h.to is not None and str(h.to) != str(own):
+        return None
+    if S.table_of(world) is None:
+        return None
+    due = int(h.breaks_out) + int(books.answer_wait_s)
+    when = world.clock.ship_time + timedelta(seconds=due - tick)
+    text = (
+        f"The private signal is made to us: our reply is due by {when.strftime('%H:%M')}; a man "
+        "of war that makes none is held in doubt by her, and she will clear for action and close "
+        "to hail us."
+    )
+    return (
+        Severity.URGENT,
+        "signal.private_due",
+        text,
+        {"id": item.data.get("id"), "due_tick": due},
     )
 
 
