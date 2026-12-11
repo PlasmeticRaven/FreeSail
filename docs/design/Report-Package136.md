@@ -248,7 +248,7 @@ It also found that truth 7-435's old setup, the Hortense bound for Brest, leaves
 
 **Pass 2: what moved** (TuningNotes, "### Pass 2"):
 - **This package's own truths, on the lead's word.** 7-887 (the officer's answer for the answer wanted), 7-891 (the station's turn, now under colours not her own), 7-892 (the officer's answer at the hail for her book's at the release) and 7-893 (two roads to an enemy by silence that rule 1 leaves, for the one it took away). Reader D read the four on 9988b6c6 against d7f9b32b. It passed each, ran the old forms on the new tree (all fail) and on a copy with rule 1 taken out (7-891, 7-892 and 7-893 pass again: rule 1 alone moved them; 7-887 still fails there, for the answer-wanted clause, now said only under false colours). Its corrections are taken: two causes reworded; 7-892's release moved to the hail, where it can show something, with the answer's tick and the Amethyst's line asserted; 7-893 given the hail's road, a late clearing by her hail words that no truth had pinned; and the reply-due line, which told a British frigate under French colours she would be held in doubt, worded by the colours she shows (section 2, item 24). Read again on bfc8beeb, the two changed on its word passed, with three small points more, taken (7-893 named for "a right answer", its say-to's result asserted, its docstring mended); it found that on the hail's road the shot holds by `_read_hailer`'s own check that neither has fired, not by `_shot_between`, and the copies were given two more for that road (section 3).
-- **The trials and the slow tier's recorded days**: seven old pins moved, by the lookout's lines of item 3 and the reply-due line of item 5 (section 6): the station stranger, the trade stranger, the trade in thick weather, gate 5c's merchant passage and naval cruise, truth 7-78 and gate 6a's schooner on an intent alone. Reader E read the seven on 39140a62 against the trunk at 37e1d473, and the station stranger also against the code of the hash first reported (94112f46). It built every day with the test's own builder, lined up every line with its data at the digest's nine significant figures, and ran the seven tests on the build. Its verdict: all seven passed, every count, digest, line, tick and word as the account gives it, and no assertion changed. It recorded the lookout's inputs at thirteen of the lines and found each within the code's conditions. Its four corrections of words are taken: "by their words or their tick" for the station stranger; the trade stranger's brig-sloop never kept off, so her lines are said after ten minutes together of not gaining on us, and her name is as the lookout makes her out at that look; the merchant passage's five are every one a pilot's cutter; and the station stranger's comment above its line count is brought to pass 2. It also found the frigate answering the Palinure's French challenge with her own reply (section 9, item 12).
+- **The trials and the slow tier's recorded days**: seven old pins moved, by the lookout's lines of item 3 and the reply-due line of item 5 (section 6): the station stranger, the trade stranger, the trade in thick weather, gate 5c's merchant passage and naval cruise, M6 truth 78 and gate 6a's schooner on an intent alone. Reader E read the seven on 39140a62 against the trunk at 37e1d473, and the station stranger also against the code of the hash first reported (94112f46). It built every day with the test's own builder, lined up every line with its data at the digest's nine significant figures, and ran the seven tests on the build. Its verdict: all seven passed, every count, digest, line, tick and word as the account gives it, and no assertion changed. It recorded the lookout's inputs at thirteen of the lines and found each within the code's conditions. Its four corrections of words are taken: "by their words or their tick" for the station stranger; the trade stranger's brig-sloop never kept off, so her lines are said after ten minutes together of not gaining on us, and her name is as the lookout makes her out at that look; the merchant passage's five are every one a pilot's cutter; and the station stranger's comment above its line count is brought to pass 2. It also found the frigate answering the Palinure's French challenge with her own reply (section 9, item 12).
 - **The slow tier gains this package's truths of five seconds or more** (`tests/conftest.py` `SLOW_TESTS`, by its rule), measured on the trunk merged at 37e1d473 (5.1 to 72.5 s each); seven cases under five seconds stay in the fast tier. Each runs in `pytest --slow`, and both tiers ran whole (section 7).
 
 ## 5. The shipped scenarios, two hours each, the trunk beside the build
@@ -289,7 +289,7 @@ The five captains' trials, each run its twenty hours on the trunk merged for pas
 **The slow tier's recorded days.** Every pinned day of the slow tier ran on the build (section 7). Those that moved are the three trials above and four of the gates' days, each by the lookout's line of a sail standing towards her or bearing down (item 3), every other line, tick and figure the same (measured on the trunk at 37e1d473 and the build, every line with its data):
 - gate 5c's merchant passage: 3,139 lines to 3,144 (fdae7756e8885464 to 1523532f018480c4): five lines, every one a pilot's cutter coming to her (Falmouth's first and third, Brest's fourth twice and sixth);
 - gate 5c's naval cruise: 2,268 to 2,274 (2d6f7f84bed551da to 3072cf0b83a8bee2): six lines, Plymouth pilots' cutters three times (the first twice, the third), the cutter Lark within hail, the cutter with the letter, and a stranger brig-sloop of war;
-- truth 7-78, the merchant passage under the fake captain: 3,151 to 3,156 (f6b4bac4104526ad to 5ad83f27ccd6e5f9): the merchant passage's five at the same ticks;
+- M6 truth 78, the merchant passage under the fake captain: 3,151 to 3,156 (f6b4bac4104526ad to 5ad83f27ccd6e5f9): the merchant passage's five at the same ticks;
 - gate 6a's schooner on an intent alone: 2,108 to 2,111 (de33d6ed41f12624 to bf2abd9170d3c4b6): three lines, every one a pilot's cutter (Falmouth's first and third, Brest's fourth).
 
 SLOW_DAYS_MORE
@@ -298,19 +298,26 @@ Each is re-pinned in its test with its account, and in `docs/dev/TuningNotes.md`
 
 ## 7. The tiers on the hash
 
-Both tiers whole, on 94112f46 (the hash reported less this section's figures, section 8's last two rows and the trunk's documents of a2bb060d and 10e79626), in four shards (`FREESAIL_SHARD=i/4`), each a tracked task of its own run alone, `python3 -m pytest -n 4 -q -p no:cacheprovider --slow -m "not pace"`, Python 3.11.18. The fast tier is the slow tier's subset, so it passed whole within it. The counts are taken from each shard's progress marks.
-
-| Shard | Passed | Expected to fail | Failed | Skipped | Time |
-|---|---|---|---|---|---|
-| 0 of 4 | 2,485 | 5 | 0 | 0 | 3,898 s |
-| 1 of 4 | 3,545 | 1 | 0 | 0 | 4,186 s |
-| 2 of 4 | 2,756 | 2 | 0 | 0 | 4,299 s |
-| 3 of 4 | 2,607 | 2 | 0 | 0 | 4,314 s |
-| **whole** | **11,393** | **10** | **0** | **0** | **16,697 s (4 h 38 min)** |
-
-Nothing failed, so no test was run again; none of the known unsteady tests failed. The ten expected to fail are the trunk's own marks: this package adds none. Within the whole run are the tests that read the files whose comments changed after 7aac600f (`tests/test_captain_trials.py`, `tests/test_held_work.py`, `tests/test_hands.py`, `tests/test_in_world.py`, `tests/test_agents.py`, `tests/test_diana.py`), every truth of this package, and package 135's four test files (run alone first on the same hash: 32 passed). Lint on the hash reported: `ruff check` all checks passed; `ruff format --check` 447 files already formatted.
+FINAL_TIERS
 
 ## 8. What was measured on which tree
+
+### Pass 2 (the lead's word of 11 December, 14:28)
+
+| Tree | What it is | What was measured on it |
+|---|---|---|
+| d7f9b32b | the hash first reported (pass 1); its code is 94112f46's | the old forms of the four reworked truths, run by reader D on 9988b6c6's tree (all fail there); the station stranger's other side, by this builder and by reader E (one line out and one in, nothing else) |
+| 37e1d473 | the trunk, merged once for pass 2 (`git fetch origin claude/dreamy-darwin-d77nty && git merge --no-edit FETCH_HEAD`, merge commit a673d3f3, no conflict): package 90's anchor words, package 135 step 1b and package 147 step 1 | the trunk's side of sections 5 and 6, and of every moved pin (each day built by its test's own builder) |
+| p2a | a working snapshot, not committed: the hash first reported with pass 2's first code (rule 1 and items 4 to 6, before item 3's lines reached the officer's reports) | the fast tier whole as a discovery pass: 10,618 passed, 1 expected to fail, 7 failed, every one an old form of this package's four reworked truths (since rewritten on the lead's word and read by reader D), 6,693 s |
+| a673d3f3 | the trunk merged, before pass 2's code was committed on it | the far chase of item 8 at seed 3 (doubt at 420, hailed at 480, an enemy at 780, nearest 931 m, no shot), as on the working tree (section 9, item 8) |
+| 9988b6c6 | pass 2's first build on the trunk merged (item 3's first form) | reader D's first reading of the four reworked truths; this package's truths timed for the slow list (5.1 to 72.5 s); the first two hours of every scenario, which found item 3's first form too loud (its guns line said 64 times in the first action, and consorts' standing towards said), mended at bfc8beeb |
+| bfc8beeb | item 3 mended (the guns said once for an action, no consort's standing towards), the reply-due line worded by the colours shown | every scenario two hours beside 37e1d473 (section 5); the five trials and their recorded days beside 37e1d473 and 94112f46 (section 6); reader D's second reading |
+| cdce52d3, fc9cf185 | 7-893's words and asserts on reader D's second reading; 7-898 b added | every changed copy (section 3): all of A to AJ on cdce52d3, and V, Y, Z, Z2 and AG again on fc9cf185 for the one truth added there. No file under `freesail/` or `data/` differs between bfc8beeb, cdce52d3, fc9cf185 and the hash reported; the tests differ by 7-893's words and asserts, 7-898 b, the slow list, and the moved pins with their accounts |
+| 3dc87b01, bfcc9cb2, 94555baa | the slow tier's discovery, a quarter of `--slow -m "slow and not pace"` on each as the pins were mended | quarter 1: 231 passed, 6 xfailed, 6 failed (the two trade trials, gate 5c's two passages' constants, M6 truths 77 and 78), 2,771 s; quarter 2: 203 passed, 2 xfailed, 1 failed (gate 6a's schooner on an intent alone), 3,049 s; SLOW_QUARTERS_MORE. Every failure was a day moved by item 3 or item 5, re-measured beside 37e1d473 and re-pinned with its account (section 4) |
+| 39140a62 | the seven moved pins re-pinned, with their rows | reader E's reading of the seven against 37e1d473 and 94112f46 (section 4) |
+| **the hash reported** | HASH_ROW | **both tiers whole (section 7); lint** |
+
+### Pass 1 (the hash first reported, d7f9b32b)
 
 | Tree | What it is | What was measured on it |
 |---|---|---|
@@ -323,6 +330,20 @@ Nothing failed, so no test was run again; none of the known unsteady tests faile
 | the hash reported | the commit that carries this report as it stands | 94112f46 with section 7's figures and these two rows written, and the trunk merged at 10e79626 (documents only: `docs/dev/CarriedForward-M7.md`, `docs/dev/M7-WorkPackages.md`, `docs/dev/ShipsNudge.md`, `docs/dev/briefs/Brief-Package147.md`). No code, data or test differs from 94112f46 |
 
 Package 138 (the replay) had not joined the trunk, so truth 7-891's replay was measured by the acts road alone (section 0).
+
+Both tiers whole on 94112f46, d7f9b32b's code, as pass 1 reported them:
+
+Both tiers whole, on 94112f46 (the hash reported less this section's figures, section 8's last two rows and the trunk's documents of a2bb060d and 10e79626), in four shards (`FREESAIL_SHARD=i/4`), each a tracked task of its own run alone, `python3 -m pytest -n 4 -q -p no:cacheprovider --slow -m "not pace"`, Python 3.11.18. The fast tier is the slow tier's subset, so it passed whole within it. The counts are taken from each shard's progress marks.
+
+| Shard | Passed | Expected to fail | Failed | Skipped | Time |
+|---|---|---|---|---|---|
+| 0 of 4 | 2,485 | 5 | 0 | 0 | 3,898 s |
+| 1 of 4 | 3,545 | 1 | 0 | 0 | 4,186 s |
+| 2 of 4 | 2,756 | 2 | 0 | 0 | 4,299 s |
+| 3 of 4 | 2,607 | 2 | 0 | 0 | 4,314 s |
+| **whole** | **11,393** | **10** | **0** | **0** | **16,697 s (4 h 38 min)** |
+
+Nothing failed, so no test was run again; none of the known unsteady tests failed. The ten expected to fail are the trunk's own marks: this package adds none. Within the whole run are the tests that read the files whose comments changed after 7aac600f (`tests/test_captain_trials.py`, `tests/test_held_work.py`, `tests/test_hands.py`, `tests/test_in_world.py`, `tests/test_agents.py`, `tests/test_diana.py`), every truth of this package, and package 135's four test files (run alone first on the same hash: 32 passed). Lint on the hash reported: `ruff check` all checks passed; `ruff format --check` 447 files already formatted.
 
 ## 9. Found and not mended
 
