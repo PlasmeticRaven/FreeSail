@@ -711,6 +711,7 @@ class Lookout:
                 out.append(glass)
             out.extend(self._colours_changed(v, fid, level))
             out.extend(self._signals_of(world, v, s, level))
+            out.extend(self._making_ready(world, v, s, level, relative))
         for fid, where in list(self._sails_seen.items()):
             if fid not in seen:
                 self._sail_said.pop(fid, None)
@@ -720,6 +721,7 @@ class Lookout:
                 getattr(self, "_sail_ident", {}).pop(fid, None)
                 getattr(self, "_colours_said", {}).pop(fid, None)
                 getattr(self, "_glass_said", {}).pop(fid, None)
+                getattr(self, "_ready_said", {}).pop(fid, None)
                 out.append(
                     (
                         Severity.ROUTINE,
@@ -852,6 +854,126 @@ class Lookout:
             text = f"{who} hoists the ensign union down: the signal of distress."
         data = {"id": v.id, "state": state, "nation": shown, "own": False}
         return [(Severity.NOTABLE, "colours.changed", text, data)]
+
+    def _making_ready(
+        self, world: Any, v: Any, s: Sighting, level: int, relative: str
+    ) -> list[tuple[Severity, str, str, dict[str, Any]]]:
+        """What this ship's people see and hear of a sail making ready to fight (package 136,
+        the lead's item 3 of 11 December, 14:28: a ship held an enemy by her silence at the hail
+        learned it from the first broadside): her drum beating to quarters, heard within a mile
+        (`READY_DRUM_NM`); her guns run out on the side she shows us, seen at a look by day
+        (`glass_tier`, two miles and the visibility); and her standing towards us, her head
+        within two points of us and the distance closing within two miles (`READY_BEARING_NM`):
+        "bears down on us" from to windward. Each said once as it comes, again only after it has
+        ceased; nothing of what she means by it."""
+        said = getattr(self, "_ready_said", None)
+        if said is None:
+            said = self._ready_said = {}
+        fid = s.feature.id
+        was = said.setdefault(fid, {"quarters": None, "guns": None, "towards": 0, "away": 0})
+        state = _readiness_state(v, (float(s.bearing_deg) + 180.0) % 360.0)
+        who = _head(self._sail_word(v, max(level, 1)))
+        lines: list[tuple[Severity, str, str, dict[str, Any]]] = []
+        nm = float(s.distance_m) / units.NAUTICAL_MILE
+        quarters = state.get("quarters")
+        if quarters is not None:
+            if quarters and was["quarters"] is False and nm <= READY_DRUM_NM:
+                lines.append(
+                    (
+                        Severity.NOTABLE,
+                        "lookout.drum",
+                        f"{who} {relative} beats to quarters: her drum is heard.",
+                        {"id": v.id, "relative": relative},
+                    )
+                )
+            was["quarters"] = bool(quarters)
+        guns = state.get("guns")
+        tier, _light = glass_tier(world, float(s.distance_m))
+        if guns is not None and tier >= 1:
+            if guns and was["guns"] is not True:
+                # the act seen ("runs out"), or her guns found out when she is first made out
+                # within the look's reach ("has her guns run out")
+                verb = "runs out her guns" if was["guns"] is False else "has her guns run out"
+                lines.append(
+                    (
+                        Severity.URGENT,
+                        "lookout.guns_out",
+                        f"{who} {relative} {verb}.",
+                        {"id": v.id, "relative": relative},
+                    )
+                )
+            was["guns"] = bool(guns)
+        towards = bool(state.get("towards")) and nm <= READY_BEARING_NM
+        closing = float(s.distance_m) < float(was.get("distance_m", math.inf))
+        was["distance_m"] = float(s.distance_m)
+        if towards and closing and tier != 0:
+            was["away"] = 0
+            if not was["towards"]:
+                was["towards"] = 1
+                wind = getattr(world, "wind", None)
+                wind_from = (
+                    math.degrees(float(getattr(wind, "direction_from", 0.0) or 0.0)) % 360.0
+                    if wind is not None
+                    else None
+                )
+                windward = (
+                    wind_from is not None
+                    and abs((float(s.bearing_deg) - wind_from + 180.0) % 360.0 - 180.0) <= 90.0
+                )
+                verb = "bears down on us" if windward else "stands towards us"
+                lines.append(
+                    (
+                        Severity.NOTABLE,
+                        "lookout.towards",
+                        f"{who} {relative} {verb}.",
+                        {"id": v.id, "relative": relative, "windward": windward},
+                    )
+                )
+        elif was["towards"]:
+            was["away"] = int(was.get("away", 0)) + 1
+            if was["away"] >= READY_BEARING_AWAY_MIN:
+                was["towards"], was["away"] = 0, 0
+        return lines
+
+    def between_looks(self, world: Any) -> list[tuple[Severity, str, str, dict[str, Any]]]:
+        """The guns of a sail in sight run out, seen in the second it is done (package 136, the
+        lead's item 3): a ship runs out her guns a matter of seconds before her first shot, and
+        the minute's look (`_making_ready`) would see it after the broadside. Only the sails the
+        look last saw with their guns in, within its reach; nothing else is looked at between
+        looks."""
+        said = getattr(self, "_ready_said", None)
+        pos = getattr(world, "position", None)
+        vessels = getattr(world, "vessels", None)
+        if not said or pos is None or vessels is None:
+            return []
+        out: list[tuple[Severity, str, str, dict[str, Any]]] = []
+        for fid, was in said.items():
+            if was.get("guns") is not False:
+                continue
+            v = vessels.get(fid.removeprefix("sail:"))
+            crew = getattr(v, "crew", None)
+            if crew is None or getattr(crew, "shape", "") != "full":
+                continue
+            from freesail.world.geo import bearing_and_distance
+
+            brg, dist = bearing_and_distance(pos, v.position)
+            if not _readiness_state(v, (brg + 180.0) % 360.0).get("guns"):
+                continue
+            if glass_tier(world, dist)[0] < 1:
+                continue
+            was["guns"] = True
+            relative = relative_words(math.radians(brg) - float(world.ship.heading))
+            level = int(self._sail_said.get(fid, 1) or 1)
+            who = _head(self._sail_word(v, max(level, 1)))
+            out.append(
+                (
+                    Severity.URGENT,
+                    "lookout.guns_out",
+                    f"{who} {relative} runs out her guns.",
+                    {"id": v.id, "relative": relative},
+                )
+            )
+        return out
 
     def _signals_of(
         self, world: Any, v: Any, s: Sighting, level: int
@@ -1757,11 +1879,12 @@ def read_sail_words(words: str) -> SailWords | None:
 def _reply_due(
     world: Any, item: Any, own: str, books: Any, tick: int
 ) -> tuple[Severity, str, str, dict[str, Any]] | None:
-    """A challenge made to us, where we hold the table (package 136, line 6; the owner's note 13:
-    the player's log said only that the signal was made): the reply due by the challenger's wait
-    from her flags' breaking out, and what a man of war makes of silence. Urgent, so that a held
-    station wakes (the owner's note 15: a false-alarm wake is better than a slept-through
-    event)."""
+    """A challenge made to us in our own service's form, where we hold the table (package 136,
+    line 6; the owner's note 13: the player's log said only that the signal was made): the reply
+    due by the challenger's wait from her flags' breaking out, and what a man of war of her
+    service makes of silence. Urgent, so that a held station wakes (the owner's note 15: a
+    false-alarm wake is better than a slept-through event). A challenge in another service's
+    form has no line (the lead's item 5 of 11 December, 14:28)."""
     from datetime import timedelta
 
     from freesail.world import signals as S
@@ -1771,7 +1894,12 @@ def _reply_due(
     h = item.hoist
     if h.to is not None and str(h.to) != str(own):
         return None
-    if S.table_of(world) is None:
+    table = S.table_of(world)
+    if table is None:
+        return None
+    if S._norm_words(h.shown) != S._norm_words(table.challenge(S.light_now(world))):
+        # a challenge not of her own service (the lead's item 5 of 11 December, 14:28): her
+        # table has no reply to it, and what its maker makes of silence is not her service's rule
         return None
     due = int(h.breaks_out) + int(books.answer_wait_s)
     when = world.clock.ship_time + timedelta(seconds=due - tick)
@@ -2069,6 +2197,16 @@ GLASS_WORDS_NM = 0.4
 # later than the period, and a lantern at the nets was the fishermen's own custom); a
 # King's ship cruising or a merchantman shows none.
 GLASS_NIGHT_NM = 1.0
+# A sail making ready to fight, as this ship's people see and hear it (package 136, the lead's
+# item 3 of 11 December, 14:28; `Lookout._making_ready`): her drum heard within the mile, the
+# fog book's own reach for a drum (`signals.BELL_HEARD_NM`); her standing towards us said within
+# two miles (the glass's look, `GLASS_LOOK_NM`), her head within two points of us (judgement: a
+# ship closing another leads her by a point or so), and again only after she has kept off us for
+# ten minutes together (judgement: a yaw or a tack on her way to us is not a new approach).
+READY_DRUM_NM = 1.0
+READY_BEARING_NM = 2.0
+READY_BEARING_POINTS = 2.0
+READY_BEARING_AWAY_MIN = 10
 # The lookout says what the glass shows of a sail unasked no oftener than this, in minutes
 # (judgement: a pilot's cutter rounding to and filling by turns is not a line a minute).
 GLASS_REPEAT_MIN = 5
@@ -2143,6 +2281,46 @@ def _under_way(tack: str, off_deg: float) -> str:
     if sailing == "running before it":
         return f"under way, {sailing}"
     return f"under way on the {tack} tack, {sailing}"
+
+
+def _readiness_state(vessel: Any, bearing_to_us_deg: float) -> dict[str, Any]:
+    """A sail's readiness to fight as it shows from outboard (`Lookout._making_ready`): whether
+    her people are at quarters (a crewed hull's quarters; None for a far ship, who has none to
+    beat to), whether her guns are run out on the side she shows us (a crewed hull's guns; a far
+    ship's in action, `engaging`), and whether her head is on us (`towards`: within
+    `READY_BEARING_POINTS` of us, under way)."""
+    crew = getattr(vessel, "crew", None)
+    full = crew is not None and getattr(crew, "shape", "") == "full"
+    if full:
+        ship = crew.ship
+        heading = units.rad_to_deg(float(ship.dyn.heading)) % 360.0
+        speed_kn = units.ms_to_knots(float(getattr(ship.dyn, "speed", 0.0) or 0.0))
+    else:
+        heading = float(getattr(vessel, "heading_deg", 0.0) or 0.0)
+        speed_kn = float(getattr(vessel, "speed_kn", 0.0) or 0.0)
+    off = (bearing_to_us_deg - heading + 180.0) % 360.0 - 180.0
+    side = "starboard" if off > 0 else "larboard"
+    out: dict[str, Any] = {
+        "towards": speed_kn >= 1.0 and abs(off) <= READY_BEARING_POINTS * 11.25,
+        "quarters": None,
+        "guns": None,
+    }
+    if full:
+        extra = getattr(crew.ship, "extra", None) or {}
+        quarters = extra.get("quarters")
+        if quarters is not None:
+            out["quarters"] = bool(getattr(quarters, "at_quarters", False))
+        guns = getattr(crew.ship, "guns", None) or {}
+        values = guns.values() if isinstance(guns, dict) else guns
+        out["guns"] = any(
+            bool(getattr(g, "run_out", False)) and getattr(g, "side", None) in (side, None)
+            for g in values
+        )
+    else:
+        brain = getattr(vessel, "brain", None)
+        if brain is not None:
+            out["guns"] = getattr(brain, "state", None) == "engaging"
+    return out
 
 
 def glass_state(world: Any, vessel: Any) -> dict[str, Any]:

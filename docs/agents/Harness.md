@@ -809,15 +809,21 @@ answered and judged (`signal.private`, `signal.private_reply`, `signal.private_j
 urgent when it makes an enemy or holds a man of war in doubt: "The cutter answers the private
 signal wrong: a stranger under false colours, an enemy"; package 136: "... held in doubt until
 she answers it or our hail", and the clearing lines that may follow it); a challenge made to
-us, our reply due (`signal.private_due`, urgent, waking a sleeper: "The private signal is made
-to us: our reply is due by 10:07; ..."); a hail heard (`hail.heard`, urgent: "The frigate,
-within hail, hails us: 'What ship is that?'", carried under `heard` in the station's next
-sample as the deck's conversation is; a hail of doubt adds that an answer is wanted, and the
-captain is sent for (`report.called`, waking him asleep, wherever he is aboard: "Mr Pearce sends
-for the captain: ...", or "The captain is sent for: ..." where a station keeps the officer's
-watch)) and answered (`hail.answered`); a light seen at night and a bell
-or a gun heard in fog (`lookout.sighting`); a shot under false colours (`action.false_colours`,
-urgent). The events for `at` and a stand-by: `her colours change`, `she hoists her colours`,
+us in our own service's form, our reply due (`signal.private_due`, urgent, waking a sleeper,
+and no call after it for a station at the captain's place: "The private signal is made to us:
+our reply is due by 10:07; ..."); a hail heard (`hail.heard`, urgent: "The frigate, within
+hail, hails us: 'What ship is that?'", carried under `heard` in the station's next sample as
+the deck's conversation is; at a hail of doubt the captain is sent for (`report.called`, waking
+him asleep, wherever he is aboard: "Mr Pearce sends for the captain: ...", or "The captain is
+sent for: ..." where a station keeps the officer's watch), and under her own colours, or none,
+her officer of the watch answers it at once ("Mr Rees answers the hail: 'His Majesty's ship
+Amazon. ...'"), whoever commands her; under colours not her own the hail adds that an answer is
+wanted, by when, and what silence ends in, and only her captain gives one) and answered
+(`hail.answered`); a light seen at night and a bell or a gun heard in fog (`lookout.sighting`);
+a sail making ready to fight (package 136: her drum heard within a mile, `lookout.drum`; her
+guns run out, `lookout.guns_out`, urgent; her standing towards us, `lookout.towards`: "The
+frigate on the starboard quarter runs out her guns."); a shot under false colours
+(`action.false_colours`, urgent). The events for `at` and a stand-by: `her colours change`, `she hoists her colours`,
 `she hauls down her colours`, `a signal made`, `a signal seen`, `a signal read`, `a signal
 answered`, `the private signal made`, `the private signal made to us` (or `challenged`;
 package 136), `the private signal answered`, `the private signal right`, `the private signal

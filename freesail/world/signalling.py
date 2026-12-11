@@ -686,7 +686,7 @@ def _judge_challenges(cap: Any, locker: S.Locker, p: Any, tick: int) -> None:
             c["tick"] = max(
                 int(c["tick"]), int(mine.breaks_out)
             )  # the wait from the flags' breaking out
-        reply = _reply_flying(body, int(c["tick"]), tick)
+        reply = _reply_flying(body, int(c["tick"]), tick, _own_id(cap), judged_by, light)
         # package 76 (item 8): a challenge in another nation's form is judged against the
         # table of that form; a succession waits three minutes a hoist, then the next
         wait = SUCCESSION_WAIT_S if "queue" in c else books.answer_wait_s
@@ -719,16 +719,16 @@ def _judge_challenges(cap: Any, locker: S.Locker, p: Any, tick: int) -> None:
             warlike = _man_of_war_words(known_words)
             if verdict == "wrong":
                 enemy = True  # a reply, and the wrong one: she tried to pass for one of ours
-            elif shown == own_nation:
-                # our own colours and no answer: a man of war held in doubt (package 136:
-                # never an enemy by the signal alone; he clears for action and hails her); a
-                # trader's rig never had the table and is a stranger to be spoken
+            elif shown == own_nation or shown is None:
+                # our own colours, or none, and no answer: a man of war held in doubt (package
+                # 136: never an enemy by the signal alone; he clears for action and hails her,
+                # and a ship flying nothing false is answered from her deck, the lead's word of
+                # 11 December, 14:28, item 6); a trader's rig never had the table and is a
+                # stranger to be spoken
                 doubt = bool(warlike)
                 enemy = None
-            elif shown is not None and nations is not None and nations.at_war(shown, own_nation):
+            elif nations is not None and nations.at_war(shown, own_nation):
                 enemy = True
-            elif shown is None:
-                enemy = True if warlike else None  # no colours and no answer: a man of war's rig
             else:
                 enemy = None  # a neutral's colours: a stranger still, to be spoken
             if enemy is not None:
@@ -753,9 +753,10 @@ def _judge_challenges(cap: Any, locker: S.Locker, p: Any, tick: int) -> None:
                 head + "answers the private signal wrong: a stranger under false colours, an enemy."
             )
         elif doubt:
+            under = "under our colours" if shown is not None else "showing no colours"
             text = head + (
-                "makes no answer to the private signal: a man of war under our colours, held in "
-                "doubt until she answers it or our hail."
+                f"makes no answer to the private signal: a man of war {under}, held in doubt "
+                "until she answers it or our hail."
             )
         elif enemy:
             text = head + "makes no answer to the private signal: an enemy."
@@ -800,15 +801,29 @@ def _who(p: Any, sid: str) -> str:
     return f"the {who.removeprefix('a ').removeprefix('an ')}"
 
 
-def _reply_flying(body: Any, since: int, tick: int) -> S.Hoist | None:
-    """A reply to the private signal flying from her, broken out at or after `since`: a flag
-    flies for every ship in sight, whoever it was made to (package 136: the Lynx read the
-    razee's right reply, made to the Robin, and judged her silent)."""
+def _reply_flying(
+    body: Any,
+    since: int,
+    tick: int,
+    own: str = "",
+    table: S.PrivateTable | None = None,
+    light: str = "",
+) -> S.Hoist | None:
+    """A reply to the private signal flying from her, broken out at or after `since`: a reply
+    made to us (`own`), or to nobody, as it is, right or wrong; one made to another ship only
+    when it is right by our table, for a flag flies for every ship in sight (package 136: the
+    Lynx read the razee's right reply, made to the Robin, and judged her silent), but her
+    answer to another's challenge is no answer to ours (the lead's item 4 of 11 December, 14:28:
+    a Danish merchant brig that answered another ship's challenge was made an enemy by it)."""
     other = getattr(body, "signals", None)
     if other is None:
         return None
     for h in other.flying_now(tick):
-        if h.book == "reply" and h.breaks_out >= since:
+        if h.book != "reply" or h.breaks_out < since:
+            continue
+        if h.to is None or not own or str(h.to) == str(own):
+            return h
+        if table is not None and _reply_right(table, light, h):
             return h
     return None
 
@@ -852,7 +867,7 @@ def _watch_open(
     if _shot_between(cap, sid):
         c["closed"] = True
         return
-    reply = _reply_flying(body, int(c["tick"]), tick)
+    reply = _reply_flying(body, int(c["tick"]), tick, _own_id(cap), table, light)
     right = reply is not None and _reply_right(table, light, reply)
     by_hail = not right and _hailed_right(cap, sid)
     if right or by_hail:
@@ -1095,9 +1110,12 @@ def _hail_near(cap: Any, body: Any, tick: int) -> bool:
 def _hail_far(cap: Any, sid: str, body: Any, tick: int) -> bool:
     """The far body's hail of doubt: a rules captain's ship is spoken by the standard exchange
     (`FarCaptain.speak`, each reading the other's nation), and makes no answer under colours not
-    her own (`hail.under_false_colours`); a ship whose answer is the player's or a station's
-    hears it on her deck, her captain sent for where he is asleep or below, and her `say to her`
-    is read by this captain (`hail._read_hailer`)."""
+    her own (`hail.under_false_colours`); a ship whose captain is the player's or a station's
+    hears it on her deck, her captain sent for where he is asleep or below. Under her own colours
+    or none her officer of the watch answers it at once (`hail.officer_answers`; the lead's word
+    of 11 December, 14:28), and this captain reads the answer; under colours not her own the
+    answer is her captain's, and her `say to her` is read by this captain
+    (`hail._read_hailer`)."""
     from freesail.world import hail as H
 
     said = DOUBT_HAIL_WORDS
@@ -1108,7 +1126,8 @@ def _hail_far(cap: Any, sid: str, body: Any, tick: int) -> bool:
         # the five minutes run on the game's clock, and her silence makes her an enemy
         _story(cap.vessel, tick, f"hailed {str(getattr(body, 'name', '') or 'her')}: '{said}'")
         if other is not None:
-            H.hear_hail(other, cap.vessel, said, tick)  # heard on her deck all the same
+            # heard on her deck all the same
+            H.hear_hail(other, cap.vessel, said, tick, wanted=True)
         else:
             H._story_of(body, tick, f"hailed by {_who_far(cap)}: '{said}'; made no answer")
         return True
@@ -1124,8 +1143,17 @@ def _hail_far(cap: Any, sid: str, body: Any, tick: int) -> bool:
             enemy = nations is not None and nations.at_war(nation, _own_nation(cap))
             recognise(cap, sid, nation, "the hail", bool(enemy))
         return True
-    H.hear_hail(other, cap.vessel, said, tick)
-    return False
+    false = H.under_false_colours(body, other)
+    H.hear_hail(other, cap.vessel, said, tick, wanted=false)
+    if false:
+        return False
+    answer = H.officer_answers(_root_world(cap), body, said, other)
+    _story(cap.vessel, tick, f"{str(getattr(body, 'name', '') or 'she')} answers: '{answer}'")
+    nations = _nations(cap)
+    nation = H.nation_in_words(nations, answer)
+    if nation and nations is not None:
+        recognise(cap, sid, nation, "the hail", bool(nations.at_war(nation, _own_nation(cap))))
+    return True
 
 
 # The wait for the answer to each hoist of the private signals made in succession (package 76,

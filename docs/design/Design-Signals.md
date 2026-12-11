@@ -315,29 +315,42 @@ true`: a wrong reply drawn under the seed, which some did); a merchant shows not
 ruled it that day): a rules captain never fires first on a ship that shows his own nation's
 colours; doubt makes him wary, only a hostile act makes him fight.** What is above stands
 with these changes (`docs/design/Report-Package136.md`): silence from a man of war under his own
-colours holds her *in doubt* (`recognised` with `enemy: None` and `doubt`), never an enemy by
-the signal alone; a wrong reply is still an enemy, being an act. The challenge stays open:
-a right reply seen at any time, or a right answer to his hail, clears her, so long as
-neither ship has fired on the other. Ships of one company (under his orders, he under
+colours, or showing none, holds her *in doubt* (`recognised` with `enemy: None` and `doubt`),
+never an enemy by the signal alone; a wrong reply is still an enemy, being an act. The
+challenge stays open: a right reply seen at any time, or a right answer to his hail, clears
+her, so long as neither ship has fired on the other; a reply flying from her made to another
+ship counts only when it is right (her answer to another's challenge is no answer to his). Ships of one company (under his orders, he under
 hers, under one commander, one squadron set) and a prize of his own nation are not
 challenged. The reply goes up at once (`data/evolutions/answer_private_signal.yaml`, the
-signal hands, behind no work). A deck challenged that holds the table is told its reply is
-due and by when (`signal.private_due`, urgent, waking a sleeper). In doubt of a man of war he
+signal hands, behind no work). A deck challenged in her own service's form, holding the
+table, is told its reply is due and by when (`signal.private_due`, urgent, waking a sleeper;
+a station at the captain's place is not sent for after it); a challenge in another service's
+form has no such line. In doubt of a man of war he
 beats to quarters and closes her to hail (the stimulus `stranger in doubt`; one of a force
 his overmatched rule would haul off from is neither closed nor run from), and within hail
 hails her, "What ship is that?": an answer in his side's words clears her, an enemy's
 nation makes her an enemy, and none within five minutes makes her one ("makes no answer to
-the hail either"); a ship a station commands has her station's turn first (the mark
-`station_turn_from` the harness writes on her captain), and one released or paused before
-it is answered for by her book. A rules captain's ship answers the hail of doubt by her book
-at once only under her own colours: under false colours she makes no answer (she cannot pass
-the hail, and will not give herself up to it), and is an enemy when its five minutes are out
-(`hail.under_false_colours`; the lead's word of 11 December, which the owner agreed: what the
-ruse buys her is a closer range, or the chance to avoid the engagement). Every other hail is
-answered as before: a privateer under false colours lies by the merchant's table. The hail of
-doubt sends for the captain of the ship hailed wherever he is aboard, asleep or below
-(`reports.send_for_the_captain`: `report.called`, which wakes him), in the rules' officer's
-words, or the deck's where a station holds the officer's watch. James 1902, vol. 6, pp.
+the hail either"). Under her own colours, or none, the ship hailed answers the hail of doubt
+by her officer of the watch, at once and truly, whoever commands her: her rules captain, a
+station at his place, or the player ("Mr Rees answers the hail: 'His Majesty's ship
+Amazon.'"; `hail.officer_answers`; the lead's word of 11 December, 14:28: "What ship is that?"
+is answered from the deck by whoever has it). Under colours not her own nothing is answered
+for her but by her captain: the hail is said on her deck with the answer it wants and by when
+(`hail.answer_wanted`), her book makes no answer (she cannot pass the hail, and will not give
+herself up to it), a ship a station commands has her station's turn first (the mark
+`station_turn_from` the harness writes on her captain), one released or paused before it is
+answered for by her book, which hoists her own colours first, and her silence makes her an
+enemy when the five minutes are out (`hail.under_false_colours`; the lead's word of 11
+December, which the owner agreed: what the ruse buys her is a closer range, or the chance to
+avoid the engagement). Every other hail is answered as before: a privateer under false colours
+lies by the merchant's table. The hail of doubt sends for the captain of the ship hailed
+wherever he is aboard, asleep or below (`reports.send_for_the_captain`: `report.called`, which
+wakes him), in the rules' officer's words, or the deck's where a station holds the officer's
+watch; he may say more. What her deck sees and hears of a sail making ready to fight is the
+lookout's, and no line says what the other captain means by it: the drum beating to quarters
+within a mile (`lookout.drum`), her guns run out on the side she shows (`lookout.guns_out`,
+urgent, seen in the second it is done), and her standing towards us within two miles ("bears
+down on us" from to windward, `lookout.towards`). James 1902, vol. 6, pp.
 142–144 (the *Primrose* and the *Duke of Marlborough*, 1814) and vol. 5, pp. 275–276 (the
 *Little Belt*, 1811) are the period's own: the challenger clears for action, closes and hails,
 and fires on cause.
