@@ -382,9 +382,9 @@ TACK_AND_WEAR_S = {
     (HER, "tack ship"): 450,
     (HER, "wear ship"): 576,
     (HER, "put her about"): 569,
-    (TRADER, "tack ship"): 966,
+    (TRADER, "tack ship"): 965,
     (TRADER, "wear ship and leave the lateens"): 290,
-    (TRADER, "tack ship and leave the lateens"): 334,
+    (TRADER, "tack ship and leave the lateens"): 271,
 }
 
 
@@ -406,12 +406,16 @@ def test_truth_x4_she_tacks_and_wears_her_lateens_changed_and_over_22_knots_she_
     22 knots wears her. Her times pinned in bands, a sixth either way about the measure
     (`TACK_AND_WEAR_S`; the tartane's form): the King's, her three yards changed together by
     three parties, tacks in 450 s, wears in 576 and puts about by wearing in 569 in 25 knots; the
-    trader, her eighteen changing them one at a time, main, fore, mizen, tacks in 966 s, and with
-    her lateens left on the bad hand wears in 290 and tacks in 334. Her trader's `wear ship` with
-    them changed is given up at the wear's 900 s (the next test, and the question in her
-    report). Old, on her first cut, the fore the larger: 442, 457, 538, 959, 270 and 346 s; with
-    her main her largest sail (the lead's nudge 178) she comes up nearer the wind as her yards
-    are shifted in the wear and pays off to full and by the slower."""
+    trader, her eighteen changing them one at a time, main, fore, mizen, tacks in 965 s, and with
+    her lateens left on the bad hand wears in 290 and tacks in 271. Her trader's `wear ship` with
+    them changed wears her at 970 s, past the wear's 900 (the next test). Old, on her first cut,
+    the fore the larger: 442, 457, 538, 959, 270 and 346 s; with her main her largest sail (the
+    lead's nudge 178) she comes up nearer the wind as her yards are shifted in the wear and pays
+    off to full and by the slower: 450, 576, 569, 966, 290 and 334. With the engine's tack-reading
+    hash (her report's question 2, ruled (a)) her mizen eased in stays is left eased as she pays
+    off, until its yard is shifted or, her lateens left, until she has paid off: the trader
+    leaving them comes out full and by at 271 s for 334, her mizen eased from 82 s to about 205,
+    and tacks with them changed at 965 for 966; the King's three unmoved."""
     from tests.test_known_truths import make, settle
 
     w = make(path, 292.5, wind_kn, 5.0, seed=7)
@@ -430,42 +434,51 @@ def test_truth_x4_she_tacks_and_wears_her_lateens_changed_and_over_22_knots_she_
         assert sides == {"starboard"}  # to leeward of their masts, the new lee
 
 
-def test_the_traders_wear_with_her_lateens_changed_is_given_up_at_the_wears_900_s():
-    """A state, the question in her report (2026-12-10): the trader's eighteen change her three
-    yards one at a time in the wear as in the tack (`LateenChange`: one able hand to 2½ m of yard,
-    at least four), main, fore, then the mizen, which is begun at about 790 s; the wear's
-    `wear_timeout_s` of 900 (data/evolutions/wear.yaml) gives it up first, in the words of an
-    all-lateen hull with no way. Her design reckoned the three in turn at 695 s; her tack, which
-    has no such limit, takes 966. With her lateens left she wears in 290 s (the test before)."""
+def test_the_traders_wear_with_her_lateens_changed_wears_her_past_the_wears_900_s():
+    """A state, her report's question 1, ruled (a) with (b) at the lead's nudge 178 and built in
+    the engine's tack-reading hash: the trader's eighteen change her three yards one at a time in
+    the wear as in the tack (`LateenChange`: one able hand to 2½ m of yard, at least four), main,
+    fore, then the mizen, which is begun at about 790 s; she is steady on her new course at 897;
+    the wear's `wear_timeout_s` of 900 (data/evolutions/wear.yaml) does not count while the change
+    it ordered is in hand, and she wears at 970 s, her mizen shifted, the three on the new lee.
+    Old, before the hash: given up at 901 s, "Could not wear: she would not come round", her
+    mizen left in its gear and not said (her report, §19). Her design reckoned the three in turn
+    at 695 s; her tack takes 965. With her lateens left she wears in 290 s (the test before)."""
     from tests.test_known_truths import make, settle
 
     w = make(TRADER, 292.5, 15.0, 5.0, seed=7)
     settle(w, ["call all hands", "set plain sail", "trim sails"], sail_wait=1800, ticks=600)
     start = w.clock.tick
     w.submit("wear ship")
-    w.run(1000)
-    failed = [(e.tick - start, e.text) for e in w.log if e.kind == "evolution.failed"]
-    failed = [(t, text) for t, text in failed if t >= 0]
-    assert len(failed) == 1 and abs(failed[0][0] - 901) <= 2, failed
-    assert failed[0][1].startswith("Could not wear: she would not come round")
-    assert not [e for e in w.log if e.tick >= start and e.kind == "ship.wore"]
+    w.run(1300)
+    wore = [e.tick - start for e in w.log if e.tick >= start and e.kind == "ship.wore"]
+    assert len(wore) == 1 and abs(wore[0] - 970) <= 970 / 6, wore
+    assert wore[0] > 900  # past the wear's limit, her mizen's change in hand
+    assert not [e for e in w.log if e.tick >= start and e.kind == "evolution.failed"]
+    assert w.ship.dyn.tack == "larboard"
+    lateens = [w.ship.sails[f"{n}.lateen"] for n in ("fore", "main", "mizzen")]
+    assert all(sl.is_set for sl in lateens)
+    assert {sl.lug_side for sl in lateens} == {"starboard"}  # to leeward, the new lee
 
 
 def test_her_mizen_is_hauled_aft_in_stays_and_eased_as_her_head_crosses_the_wind():
     """A1b (Xeb-D §5; JUDGEMENT on the act, the spanker's 'ease off' carried to her mizen), a
-    state and a question in her report (2026-12-10): by the wind under plain sail her mizen is
-    trimmed at about 22 degrees; at "helm's a-lee" it is hauled aft, to 8; as her head crosses the
-    wind, with no head sail set, it is eased right off on the new lee, to 85, and one second later
-    drawn again full and by, to 24.3, by the tack's own trim when its yard swing ends: she has no
-    head yards to swing, so it ends at once (`TackScript`, "let_go_and_haul"). So it is eased for
-    a second, not as she pays off. She comes out full and by all the same, 67.5 degrees off at
-    600 s."""
+    state and her report's question 2, ruled (a) at the lead's nudge 178 and built in the
+    engine's tack-reading hash: by the wind under plain sail her mizen is trimmed at about 22
+    degrees; at "helm's a-lee" it is hauled aft, to 8; as her head crosses the wind, with no head
+    sail set, it is eased right off on the new lee, to 85, at 82 s, and stays eased as she pays
+    off, 167 s, until its yard is shifted round its mast (her three begun together at 84 s, the
+    mizen's done first, at 250), when it is drawn full and by, to 24.3. She comes out full and by,
+    66.1 degrees off at 600 s. Old, before the hash: eased for one second, at 74 s, and drawn
+    again by the tack's own trim as its yard swing ended at once (`TackScript`,
+    "let_go_and_haul"), 67.5 degrees off at 600 s."""
     from tests.test_known_truths import make, off_wind, settle
 
     w = make(HER, 292.5, 15.0, 5.0, seed=7)
     settle(w, ["call all hands", "set plain sail", "trim sails"], sail_wait=1800, ticks=600)
     mizen = w.ship.sails["mizzen.lateen"]
     before = math.degrees(mizen.sheet_angle)
+    start = w.clock.tick
     w.submit("tack ship")
     angles = []
     for _ in range(600):
@@ -474,8 +487,13 @@ def test_her_mizen_is_hauled_aft_in_stays_and_eased_as_her_head_crosses_the_wind
     assert before == pytest.approx(21.7, abs=1.0)
     assert angles[0] == 8.0  # hauled aft at "helm's a-lee"
     eased = [i for i, a in enumerate(angles) if a > 60.0]
-    assert len(eased) == 1 and abs(eased[0] - 74) <= 12 and angles[eased[0]] == 85.0
-    assert angles[eased[0] + 1] == 24.3 == angles[-1]
+    assert eased == list(range(eased[0], eased[-1] + 1))  # once, eased as she pays off
+    assert abs(eased[0] - 82) <= 12 and {angles[i] for i in eased} == {85.0}
+    assert abs(len(eased) - 167) <= 167 / 6
+    steps = [e for e in w.log if e.tick > start and e.kind == "evolution.step"]
+    shifted = [e.tick - start for e in steps if (e.text or "").startswith("Shifted the mizen")]
+    assert shifted == [eased[-1] + 2]  # drawn as its yard is shifted round its mast
+    assert angles[eased[-1] + 1] == 24.3 == angles[-1]
     assert w.ship.dyn.tack == "larboard" and 62.0 <= off_wind(w) <= 73.0
 
 

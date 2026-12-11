@@ -52,6 +52,7 @@ SEVENTY_FOUR = "data/ships/seventy-four.yaml"  # package 75, B7
 COASTGUARD = "data/ships/coastguard-tartane.yaml"  # package 90, the tartane's builder
 DIANA = "data/ships/corvette-20.yaml"  # package 90, her builder
 CONCEPCION = "data/ships/three-decker.yaml"  # package 90, her builder
+XEBEC = "data/ships/xebec.yaml"  # package 90, her builder
 LAUNCH = "data/ships/boat-launch-31.yaml"
 # A real checkpoint of a cutter with her guns cast loose, written by the commit before package
 # 75's stage 0 (c5140483): her guns hold no deck and her hull no profile, her sills 1.5 m. A
@@ -1663,6 +1664,11 @@ LOWEST_LEE_PORT = (
     # five more of her lee lower tier within the next degree (her truth 7-737,
     # tests/test_concepcion.py). Old: no row, ten files
     (CONCEPCION, "concepcion 1797", "lower", 11.33, 6),
+    # package 90, the xebec's builder: her midship port, No. 5 of her nine from forward (x 0.51,
+    # sill 1.52 m, half-breadth 4.17 m), shut at 16.94 degrees of heel alone, her ports 4 and 6
+    # within the next degree; measured by the truth's helpers on her file (2026-12-11). Her
+    # trader's default fit is unarmed. Old: no row, twelve files
+    (XEBEC, "cazador 1759", "upper", 16.94, 3),
 )
 # The razee's three decks with guns in them, as lines of the truth (§15, "Not truths, said";
 # Indf §3.4): her main battery the 64's lower deck raised by her rise, and the two above it.

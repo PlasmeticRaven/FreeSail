@@ -859,3 +859,99 @@ I wait for the lead's message and for the engine's hashes on the trunk.
 Her gate still waits on the engine's `…/pkg-90-tack-reading` and `…/pkg-90-xebec-words`.
 The base's fast tier on 136f2923 was stopped at 48% by the container's restart, and runs again
 from the start.
+
+## 2026-12-11, later: the engine's tack-reading hash merged; questions 1 and 2 measured again
+
+### 24. Merged, and measured
+
+- **The merge.** The engine's `…/pkg-90-tack-reading` at 0d34916e is merged as a merge commit
+  (057a60b9). Its one conflict was `docs/dev/TuningNotes.md`, where both sides only appended; I
+  kept both sections, hers first. Her two files are byte for byte by the generator (24 compared,
+  0 differ).
+- **Measured on her file** (her tests' form: seed 7, 15 kn by the wind, plain sail):
+
+| Her order | Old | New |
+|---|---|---|
+| The King's tack, wear, put about (25 kn) | 450, 576, 569 s | the same |
+| The trader's `tack ship` | 966 s | 965 s |
+| The trader's `wear ship` | given up at 901 s, her mizen left in its gear | **wears at 970 s** |
+| The trader's `wear ship and leave the lateens` | 290 s | 290 s |
+| The trader's `tack ship and leave the lateens` | 334 s | **271 s** |
+
+- **Question 1.** The trader is steady on her new course at 897 s, her mizen's change in hand.
+  The wear's limit no longer counts while it is, and she wears at 970 with her three on the new
+  lee. The engine's hash measured her at 908, 1,051 and 1,279 s in 10, 20 and 35 knots.
+- **Question 2.** The King's mizen, eased right off as her head crosses the wind, now stays eased
+  as she pays off, from 82 s to 248. It is drawn full and by (24.3°) as its yard is shifted round
+  its mast at 250. She is 66.1° off at 600 s, old 67.5. Her tack's time is unmoved, 450 s.
+  - Leaving her lateens, the trader's mizen stays eased until she has paid off to about 60° off
+    (82 s to about 205), so she comes out full and by at 271 s for 334.
+- **Her tests moved,** each with its old in its docstring and in `docs/dev/TuningNotes.md`:
+  - `TACK_AND_WEAR_S`;
+  - the mizen's test;
+  - the trader's wear, renamed from `…is_given_up_at_the_wears_900_s` to
+    `…wears_her_past_the_wears_900_s`, since what it held is gone. It asserts the wear within a
+    sixth of 970 s, past the 900, with no fail, her three set on the new lee.
+
+### 25. Two truths' rows her branch owed, now written
+
+Her fast tier's first bin (`test_known_truths.py`, run on 6411d620, before the merge) gave 622
+passes and 2 failures. Both are pins that count every ship file, and both were hers. I had not
+run this file whole before.
+
+- **Truth 7-190.** Each armed file wants a row of `LOWEST_LEE_PORT` (`tests/test_lee_ports.py`).
+  - Hers: `(XEBEC, "cazador 1759", "upper", 16.94, 3)`. Her lowest lee port with a gun in it is
+    her No. 5 from forward (sill 1.52 m, half-breadth 4.17 m). It shuts at 16.94° of heel alone,
+    and Nos. 4 and 6 shut within the next degree. A roll of 4° gives the same counts.
+  - Measured by the truth's helpers. The armed files' count moves from 12 to 13.
+- **Truth 7-700.** `_MUSTERED_AFTER_119` gains her two files: the King's watches 49 and 49, the
+  trader's 8 and 7, at both seeds.
+- Both truths, the whole of `test_lee_ports.py` (165) and her 29 pass. I write each move old
+  beside new in `docs/dev/TuningNotes.md`.
+- **For the merge with the polacre:** both builders add rows to these two tables, so whichever
+  joins second keeps both sides' rows.
+
+**How her tier runs now.** The container has twice restarted while the session was idle, and each
+restart killed a detached run. Her fast tier therefore runs in six bins of files. Each bin is a
+background task the session tracks, under its 2-hour limit, and writes its own junit file. The
+bins are compared together, test by test. Bins 2 to 6 run next, on the commit this entry comes
+with.
+
+### 26. Her gale day on the tack-reading hash (before the words hash)
+
+This is measured as §20 was, and is the gate's measure only once `…/pkg-90-xebec-words` is
+merged.
+
+- **Nothing is left in its gear.** The wear at minute 1,382, given up before at its 900 s with her
+  main in its gear, now completes at 1,396 m 55 s. She ends the day under her three lateens.
+- **Refused:** `shorten sail` 10 times and `heave to` 5, the same words as §20. `box her off` 3
+  times, "She has no head yards to brace abox". One wear is given up, where there were three.
+- **That one wear** (begun at 1,349 m 59 s, given up at 1,365) never bore away. One second after
+  it began, the standing order "the leg" shaped a course. At 1,350 m 43 s she was "Steady, full
+  and by", and her wind never came aft. This was so before the merge too. It is the captain's
+  standing orders against a wear in hand, not her file's: **for the lead,** to place.
+- **On her beam ends:** cried 35 times. She lay 20.6 minutes at 40° or more in all (12.2 before).
+  The longest spell was 445 s in the last hour, at up to 54.8°. With her main no longer left in
+  its gear, she carries all three into the end of the day. `reduce sail` from the words hash is
+  what should answer this.
+
+### 27. For the lead: one test the tack-reading hash breaks by itself
+
+`tests/test_schooner_mast.py::test_a_schooners_main_yards_are_hauled_by_main_topsail_haul[polacre]`
+fails on 0d34916e alone, and passes on 136f2923 and on her branch before the merge.
+- Nudge 177's reading swings the polacre probe's yards, abaft her bare foremast, with her after
+  yards. So her tack's haul now says "Rise main tack and sheet. Mainsail haul".
+- The test still says "The polacre and trial A have no after yards and say nothing at the haul".
+- It is not her file and not her case, so I leave it as it stands on her branch, failing. It is
+  the engine's to move, or the lead's to place.
+
+### 28. Checks on her head (this commit)
+
+- Her 29 pass.
+- The engine's `test_tack_reading.py` and `test_lateen_whole.py`, with her pins' files: 1,213
+  pass and one fails, §27's.
+- Truths 7-190 and 7-700, and `test_lee_ports.py` whole: pass.
+- §7.3's generator check: 24 compared, 0 differ.
+- ruff clean; no line over 100; no CR.
+
+Her gate still waits on `…/pkg-90-xebec-words`.

@@ -44798,6 +44798,27 @@ At -1.5 m her helm is her first cut's at -0.5 to within 0.05 degree, the figure 
 
 Her two files then pass the whole of the file's cases, 112 of hers, and the file whole passes, 1,587.
 
+### The engine's tack-reading hash merged: her questions 1 and 2 measured again, and two truths' rows she owed (2026-12-11)
+The engine's `…/pkg-90-tack-reading` at 0d34916e merged into her branch (her report, §24). Measured by her tests' own form (seed 7, 15 kn by the wind on the starboard tack, plain sail; 25 kn for the put-about):
+
+| Her order | Old | New |
+|---|---|---|
+| The King's `tack ship` | 450 s | 450 s |
+| The King's `wear ship` | 576 s | 576 s |
+| The King's `put her about`, 25 kn | 569 s | 569 s |
+| The trader's `tack ship` | 966 s | 965 s |
+| The trader's `wear ship` | given up at 901 s, her mizen left in its gear | **wears at 970 s**, steady at 897, her mizen shifted at 970 |
+| The trader's `wear ship and leave the lateens` | 290 s | 290 s |
+| The trader's `tack ship and leave the lateens` | 334 s | **271 s** |
+
+- **Question 1 (the wear's limit).** `test_the_traders_wear_with_her_lateens_changed_is_given_up_at_the_wears_900_s` is now `test_the_traders_wear_with_her_lateens_changed_wears_her_past_the_wears_900_s`: she wears at 970 s, within a sixth, past the 900, with no fail, her three set on the new lee. Old: given up at 901 s, "Could not wear: she would not come round", no `ship.wore`.
+- **Question 2 (the eased mizen).** Her mizen, eased right off as her head crosses the wind in her tack, now stays eased as she pays off, at 85°, from 82 s to 248, and is drawn full and by, to 24.3, as its yard is shifted round its mast at 250 s. She is 66.1° off the wind at 600 s. Old: eased for one second at 74 s, drawn again at once by the tack's own trim, 67.5° off at 600 s. `test_her_mizen_is_hauled_aft_in_stays_and_eased_as_her_head_crosses_the_wind` asserts the one easing, its start within 12 s of 82, its length within a sixth of 167 s, and its drawing on her mizen's shift; old, its one second at 74.
+- **The trader leaving her lateens** tacks at 271 s for 334. Her mizen is eased from 82 s to about 205, when she has paid off to about 60° off; old, it was drawn again a second after it was eased, holding her head up. `TACK_AND_WEAR_S[(TRADER, "tack ship and leave the lateens")]` is 271 (old 334), and `[(TRADER, "tack ship")]` is 965 (old 966).
+
+**Two truths' rows her branch owed** (found by her fast tier's first bin, on 6411d620; pins that count every ship file, moved by her two):
+- **Truth 7-190** (`LOWEST_LEE_PORT`, `tests/test_lee_ports.py`): her row `(XEBEC, "cazador 1759", "upper", 16.94, 3)`. Her lowest lee port with a gun in it is her No. 5 from forward (x 0.51, sill 1.52 m, half-breadth 4.17 m), shut at 16.94 degrees of heel alone; her Nos. 4 and 6 shut within the next degree (17.39 and 17.94). With a roll of 4 degrees the same counts. Measured by the truth's helpers (`_lowest_lee`, `_open_then_shut`). `test_truth_7_190_covers_every_armed_file`: 13 armed files (old 12). Her trader's default fit is unarmed and has no row.
+- **Truth 7-700** (`_MUSTERED_AFTER_119`, `tests/test_known_truths.py`): `"xebec.yaml": (49, 49)` and `"merchant-xebec.yaml": (8, 7)`, at seeds 7 and 1805 alike, the trader's afterguard odd by one. Old: the four files before hers.
+
 ## The tack-reading hash: the polacre's tack read by her build, fault 85, the wear's limit, the eased mizen, and a manoeuvre given up with her lateens in hand (the lead's nudges 177, 178, 181, 182 and 186), 2026-12-11
 
 Branch `claude/pkg-90-tack-reading`, from the trunk at `f7de1d8d` (nudge 178; docs only after `1e0f0ecf`, nudge 177's base). Measured on that trunk ("old") and on the hash ("new"), seed 7, the wind from the north, steady, each ship settled by the wind under plain sail from 5 knots for 900 s, her sails trimmed every two minutes after five.
