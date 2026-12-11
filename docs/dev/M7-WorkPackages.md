@@ -13403,3 +13403,17 @@ Her two design questions (her fore lateen's clew, and whether the polacre of war
 3. **A wear given up after she has come round says what is untrue and names an order that does nothing.** Both tartanes under topsail and jib after `get under way`, 4 and 6 kn: she comes round through the stern to 74.7° off on the new tack, stands on, and at 900 s is told "Could not wear: she would not come round, nor pay off. 'Box her off' pays her head off and fills her."; `box her off` leaves her where she was. It is the xebec's question 1 (b) seen on a ship of the trunk (nudge 178: at the limit the words are told from her heading; a ship steady on her new course has worn and is told so). The pin moved in this hash for a wear given up will move again there, old beside new.
 
 **Then:** the new hash named to me, and the gate is run again on it whole (the cloud, and the same two readers on what changed).
+
+**2026-12-11, 00:51 UTC (nudge 186): THE SECOND READER ON e23515e4: FAULT 81 IS MENDED; ONE MORE CASE FOR THE COMMIT OWED BY NUDGE 185.** The second reader (who found fault 81 at the tartane's gate) has reported.
+
+**What stands, and is good:**
+- **Fault 81 is mended where it starts.** On the trunk the reader's probe gives it again on the frigate, the cutter and the brig (a `veer the boat astern` given while she comes to her anchor is gone at "brought up" with no line; the same after `get under way`, and `hoist in the boat` while weighing). On the staged tree all 24 cases are carried out, refused in words that say why, or said done; `belay that` on a waiting veer is said; no run ends with work still listed.
+- **Nothing else moved** but what the hash declares: the proof's `words` and `braced` suites identical; 266 of 267 `orders` runs identical (the one is the hermaphrodite brig hove to by her sheets in 30 kn, fault 79's line, declared); ten scenarios of an hour each the same; five of eight gale and lee-shore days byte for byte the trunk's. 395 tests of the files concerned passed.
+
+**Added to item 1 of nudge 185 (fault 80: the order a line names must serve):**
+- **(c) "'Set plain sail' gives her way" is said in a gale.** Three of the eight gale days differ from the trunk's by that one line: the station gale, seed 4, at 25,294 s, and the lee shore, seeds 3 and 4, at 36,102 and 47,221 s, with the log reading a mean wind of 34 to 38 kn, gusts of 43 and 44, "a very heavy sea". `scripts.no_way_out` names `set plain sail` whenever her plain sail is not all set and never looks at the wind. A captain told to set plain sail in a gale on a lee shore is badly advised. The choice of the named order reads the wind she is in: in a gale it names what serves her there, or nothing.
+- If a pinned long day's line count or digest moves by one of these lines, it is old beside new with the line it gained, in your list.
+
+**Small, not owed:** the work an anchoring belays is now said twice (held at the order, ended at "she is coming to her anchor"), true and declared in TuningNotes. If it is a line to make it say once, do; if not, leave it.
+
+**Not checked by either reader, for your builder's own run:** fault 81 on a lateen hull and on the seventy-four; a save taken while a boat order waits and loaded again; fault 80's lines on today's ships at 15 kn beyond the engine's own measure.
