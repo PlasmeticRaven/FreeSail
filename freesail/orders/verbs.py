@@ -3795,7 +3795,12 @@ def _ship_evolution(
     try:
         if evo == "heave_to":
             canvas = _lying_to_canvas_first(ship, runner, vocab, params)
-        text = runner.start(ship, evo, SHIP_SUBJECT, params, say_wait=not canvas[0])
+        # its wait kept from the runner's line only where her lying-to canvas comes first and
+        # one line says the reefs and the heave-to behind them; every other ship's order begins
+        # by the call it always made, so that a runner of the old form
+        # (`start(ship, evolution, subject, params)`) still serves it
+        kept = {"say_wait": False} if canvas[0] else {}
+        text = runner.start(ship, evo, SHIP_SUBJECT, params, **kept)
     except OrderError:
         _settle_call(ship, call, False)
         raise

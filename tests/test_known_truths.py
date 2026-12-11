@@ -3042,7 +3042,10 @@ GATE_5B_PILOT_HAIL_TICK = 55920  # the cutter hails within four cables (package 
 GATE_5B_PILOT_ABOARD_TICK = 55980  # the pilot aboard, a minute after (package 133; 57300 at 57)
 # package 127: 15 turn-waits (731 before), the states unmoved
 # package 133 (27a, above): 750 lines (746 since the well's order went, 2026-10-21; 733 at 56)
-GATE_5B_LINES = 750
+# package 90, fault 81 (the lead's nudge 196): 751, the standing order's lead, waiting behind her
+# coming to anchor, belayed in words as she is brought up ("Belayed heaving the lead: she has
+# come to her anchor.", 58390), where it went unsaid; every other line the same (750 before)
+GATE_5B_LINES = 751
 # decision 45, the pilot's news: 750b3c658d6973c3 before; package 37p (9a0c4168d6987405 before)
 # package 75, the trim's words by the alias: the trim's reply names each sail by its file's
 # first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
@@ -3050,8 +3053,9 @@ GATE_5B_LINES = 750
 # package 127, words alone, the states unmoved: was 2c38f76132521e4e
 GATE_5B_DIGEST = (
     # package 133 (27a, above; a passage of other minutes): was ab9ef3aa02c65cbc (the trim's
-    # words; 9a1f2802ba7c6533 before, the well, 2026-10-21)
-    "642140ecfe415383"
+    # words; 9a1f2802ba7c6533 before, the well, 2026-10-21); package 90, fault 81's belay
+    # (above): was 642140ecfe415383
+    "d3792881deae512b"
 )
 # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
 # Lizard and its lights at one look, the account a cable and a half out after the
@@ -3109,8 +3113,14 @@ GATE_5B_SCHOONER_BROUGHT_UP_TICK = 58224  # brought up (58213 before package 37p
 # package 115 D3 and D4 (c): the book fitted, the master works the noon on deck (766 before);
 # the lead's reading at 60af48e, item 6: the night routine fitted down to the studdingsails
 # left out, its two entering lines and its sunset refusal gone (769 at 60af48e)
+# package 90, fault 81 (the lead's nudges 196 and 201): 790, two belays said where the work went
+# unsaid, as gate 5b's (above): her filling away for the pilot and the standing order's lead,
+# waiting behind the heave-to, as she comes to her anchor ("Belayed filling away and heaving the
+# lead: she is coming to her anchor.", 57256), and the two standing orders' leads of eight bells,
+# waiting behind the anchoring, as she is brought up ("Belayed heaving the lead: she has come to
+# her anchor.", 58224); every other line the same
 GATE_5B_SCHOONER_LINES = (
-    788  # 127: 21 turn-waits, 1 fill-away (766 before); the well (768 at 56, 763 at package 45)
+    790  # 788 before (127: 21 turn-waits, 1 fill-away, 766 before; the well, 768 at 56, 763 at 45)
 )
 # decision 45, the pilot's news: 70018ada5004a81e before; package 37p (d6031efa9808a2b1 before)
 # package 58a, the recurring lines: a trim waiting for hands or the lead's cast said again in
@@ -3131,8 +3141,9 @@ GATE_5B_SCHOONER_LINES = (
 # braces." before); three lines' words, the 766 lines, every tick and every kind the same
 # (be166d89d06a1992 before; TuningNotes, "Package 90, A2")
 GATE_5B_SCHOONER_DIGEST = (
-    # package 127, words alone, the states unmoved: was 0fef1c52128ce9b2
-    "636d72442bc90ccf"
+    # package 127, words alone, the states unmoved: was 0fef1c52128ce9b2; package 90, fault 81's
+    # two belays (above): was 636d72442bc90ccf
+    "bdb723da75ff6a69"
 )
 # Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
 # the departure on a compass course with her yards square as rigged, the watch braces
@@ -4383,7 +4394,11 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 12
 # package 115 D4 (c): the master works the noon on deck, no reports or calls sent below to him (3103
 # before)
 # package 127: 36 turn-waits, 2 fill-away (3096 before), the states unmoved
-GATE_5C_MERCHANT_LINES = 3134  # 98 step 5 (3107 at 65 step 3, 3100 at 58b, 3099 at 68)
+# package 90, faults 79 to 81 (edfa2b41; declared at the commit after e23515e4): fault 81's
+# belay of the lead waiting behind her coming to anchor and her weighing, said in five lines
+# ("Belayed heaving the lead: she is coming to her anchor." and its kind at 100528, 101524,
+# 109828, 115810 and 116837): the 3,134 lines, every tick and every kind the same
+GATE_5C_MERCHANT_LINES = 3139  # 90 faults 79-81 (3134 at 98 step 5, 3107 at 65 step 3)
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4408,7 +4423,9 @@ GATE_5C_MERCHANT_DIGEST = (
     # and "...; the braces wait their turn, behind work the hands are still at" in one, where
     # it said "Braced two yards to the wind, ..."): seventeen lines' words, all of the trim's,
     # the 3,134 lines, every tick and every kind the same: was e8f0311b30fa8cb2
-    "a0147facde00afaa"
+    # package 90, faults 79 to 81: fault 81's five belay lines (GATE_5C_MERCHANT_LINES's),
+    # the 3,134 lines' words, every tick and every kind the same: was a0147facde00afaa
+    "fdae7756e8885464"
 )
 
 
@@ -5098,7 +5115,9 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # package 127, words alone, the states unmoved: was 50529f09d4de955e
     # package 133, words alone: the merchant passage's seventeen lines of the trim's, as
     # GATE_5C_MERCHANT_DIGEST's: was bdb0c738930bd644
-    "14f972e3302ae0a7"
+    # package 90, faults 79 to 81: the merchant passage's five belay lines, as
+    # GATE_5C_MERCHANT_DIGEST's: was 14f972e3302ae0a7
+    "f6b4bac4104526ad"
 )
 
 
