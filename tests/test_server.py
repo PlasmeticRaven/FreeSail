@@ -729,6 +729,76 @@ RING = {"kind": "ring", "points": [{"lat": 49.97, "lon": -5.18}], "radius_m": 18
 NOTE = {"kind": "note", "points": [{"lat": 49.96, "lon": -5.15}], "text": "  the Manacles?  "}
 
 
+def test_truth_7_841_a_page_that_never_posts_its_picture_is_answered_in_words_after_the_wait(
+    monkeypatch,
+):
+    """Truth 7-841 (package 128, step 3; the lead's word of 11 December): a picture asked of
+    an open page that never posts it is answered in words in the picture's place, after the
+    wait the game gives a page: five seconds (`pictures.PAINT_WAIT_S`, judgement: "a page
+    that is open but not drawing, a tab in the background"). No test held the wait or the
+    words: a copy of the game with the wait at half a millisecond passed the suite. The wait
+    is read from the event the easel waits on, held by the test, so that no machine's five
+    seconds are spent or judged; with no page open at all the easel says so at once and
+    waits for nothing; and a page that does post is not waited out."""
+    import freesail.ui.server as server_mod
+    from freesail.agents import pictures as P
+
+    assert P.PAINT_WAIT_S == 5.0
+    waited: list[float | None] = []
+    posts: dict[str, object] = {}
+
+    class HeldEvent(server_mod.threading.Event):  # the real class, before it is held
+        """The easel's event: its wait recorded and not waited, set only by a post."""
+
+        def wait(self, timeout=None):
+            waited.append(timeout)
+            if "by" in posts:  # the page of the last part posts while the easel waits
+                posts["said"] = posts["by"]()
+            return self.is_set()
+
+    class Threading:
+        """The server's `threading`, with the event the easel makes held by the test."""
+
+        Event = HeldEvent
+
+        def __getattr__(self, name):
+            return getattr(real_threading, name)
+
+    real_threading = server_mod.threading
+    monkeypatch.setattr(server_mod, "threading", Threading())
+    driver = Driver(world_for(SHIPS[0]))
+    easel = server_mod.Easel(driver)
+    assert easel.wait_s == 5.0
+    # no page open: said at once, nothing asked of any page and nothing waited for
+    assert easel.paint(P.CHART, "", "the stamp") == (
+        "No browser page is open on this game (the picture is drawn by the open page)"
+    )
+    assert waited == []
+    # a page open that never posts: asked once, waited for the five seconds, and told so
+    asked: list[dict] = []
+    driver.add_listener(asked.append)
+    said = easel.paint(P.CHART, "", "the stamp")
+    assert [m["type"] for m in asked] == ["picture"] and asked[0]["view"] == P.CHART
+    assert waited == [5.0]
+    assert said == (
+        "The open page did not send its picture within 5 seconds (a page in a background tab "
+        "may not draw)"
+    )
+    assert easel._pending == {}  # the request is not left waiting for a late post
+    assert easel.post(asked[0]["id"], "image/png", b"late", 1, 1, "") == (
+        "no request waits for that picture"
+    )
+    # a page that posts while the easel waits is not waited out: the picture is the answer
+    png = bytes.fromhex(
+        "89504e470d0a1a0a0000000d4948445200000001000000010802000000907753de"
+        "0000000c4944415408d763f8cfc000000301010018dd8db00000000049454e44ae426082"
+    )
+    posts["by"] = lambda: easel.post(asked[-1]["id"], "image/png", png, 1, 1, "")
+    picture = easel.paint(P.CHART, "", "the stamp")
+    assert posts["said"] == "" and waited == [5.0, 5.0]
+    assert isinstance(picture, P.Picture) and picture.data == png and picture.view == P.CHART
+
+
 def test_the_marks_are_laid_listed_and_rubbed_out():
     """A line, a ring and a note go to the server, come back with their ids on the hello
     and on the socket, and are rubbed out one by one or all together; nothing of them is in
