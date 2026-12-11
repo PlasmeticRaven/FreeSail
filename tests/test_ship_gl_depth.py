@@ -218,8 +218,10 @@ LOAD = r"""
     if (!first.has(f.whole)) first.set(f.whole, i);
     return first.get(f.whole);
   });
-  window.__depth = {sk, mesh: G.meshOf(sk, {noLines: true})};
-  return {canon, count: sk.figures.length};
+  // a sail her masts hold aback (step 1b): its cloth as laid, under its whole's number
+  const held = G.pressedOf(sk), pk = sk.figures.map((f, i) => held[i] ? canon[i] : -1);
+  window.__depth = {sk, mesh: G.meshOf(sk, {noLines: true}), held, pk};
+  return {canon, count: sk.figures.length, held: Object.keys(held).length};
 }
 """
 
@@ -238,6 +240,15 @@ VIEW = r"""
   // leaves behind) projected as `project` projects a sail
   const proj = P.makeProjector(facing, heel);
   const whole = f => f.whole ? segs(f.whole.map(seg => seg.map(proj))) : null;
+  // a sail her masts hold (step 1b): its patch and outline as `ShipGL` lays them, projected
+  // once for its whole
+  const {held, pk} = window.__depth, cloths = {};
+  const xyd = q => { const r = proj(q); return [r.x, r.y, r.depth]; };
+  Object.keys(held).forEach(i => {
+    if (!cloths[pk[i]]) {
+      cloths[pk[i]] = {grid: held[i].grid.map(row => row.map(xyd)), ring: held[i].ring.map(xyd)};
+    }
+  });
   const strip = f => f.kind === 'hull' && ['side', 'wale', 'band'].includes(f.part) &&
     (f.cls || '').includes('strip');
   const figs = [];
@@ -250,6 +261,7 @@ VIEW = r"""
       // a strip of her side between two stations: its points in her own axes, for the form's
       // rule (freesail/ship/form.py: at each height, straight from station to station)
       strip: strip(sk.figures[wi]) ? sk.figures[wi].pts : null, sea: !!sk.figures[wi].sea,
+      pk: pk[wi],
       p: f.pts ? f.pts.map(q => [q.x, q.y, q.depth]) : null});
   });
   const cv = document.getElementById('gl');
@@ -263,8 +275,8 @@ VIEW = r"""
     }
     return btoa(s);
   };
-  return {figs, deg, heel, bounds: sc.bounds, box: ps.box, near: ps.near, far: ps.far,
-          width: ps.width, height: ps.height, ids: b64(ps.ids), depths: b64(ps.depths),
+  return {figs, cloths, deg, heel, bounds: sc.bounds, box: ps.box, near: ps.near,
+          far: ps.far, width: ps.width, height: ps.height, ids: b64(ps.ids), depths: b64(ps.depths),
           drawn: !!made};
 }
 """
@@ -544,8 +556,13 @@ def _mask(pts):
     return np.asarray(im, bool)
 
 
-def checker(figs, box, deg=0.0, heel=0.0):
-    """The nearest figure (its index in `figs`) and its depth at each pixel."""
+def checker(figs, box, deg=0.0, heel=0.0, cloths=None):
+    """The nearest figure (its index in `figs`) and its depth at each pixel. `cloths`: the
+    sails her masts hold aback (step 1b), by their whole's number (`pk`), each its patch and
+    outline as the view lays them, projected: such a sail is judged on that surface within that
+    outline, once for its whole."""
+    cloths = cloths or {}
+    held_done: set[int] = set()
     x0, y0, s, ox, oy = _view_box(box)
     sea_px = (0.0 - y0) * s + oy  # the sea line, below which a figure on the water is hidden
 
@@ -588,7 +605,14 @@ def checker(figs, box, deg=0.0, heel=0.0):
         ):
             outline = outline[:-1]
         surface = None
-        if f["k"] == "sail" and f["path"]:
+        cloth = cloths.get(str(f["pk"])) if f["k"] == "sail" and f["pk"] >= 0 else None
+        if cloth is not None:
+            if f["pk"] in held_done:
+                continue
+            held_done.add(f["pk"])
+            outline = to_px(cloth["ring"])
+            surface = _surface(to_px(cloth["grid"]))
+        elif f["k"] == "sail" and f["path"]:
             src = f["whole"] or f["path"]
             key = json.dumps(src)
             if key not in wholes:
@@ -646,7 +670,7 @@ def measure(view, canon):
     t = (raw[..., 0] + 256 * raw[..., 1] + 65536 * raw[..., 2]) / 16777215.0
     gz = view["near"] + t * (view["far"] - view["near"])
     figs = view["figs"]
-    buf, s = checker(figs, view["box"], view["deg"], view["heel"])
+    buf, s = checker(figs, view["box"], view["deg"], view["heel"], view["cloths"])
     canon = np.asarray(canon + [-1])
     nearest = np.array([canon[f["wi"]] for f in figs] + [-1])
     zc = np.where(buf.zi >= 0, nearest[buf.zi], -1)
