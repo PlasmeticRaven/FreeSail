@@ -44919,3 +44919,34 @@ Every committed file, nudge 182's three proofs, every line, snapshot, boat and r
   - added: her watch's cast to come, and in hand, said and no order, on every file.
 - The other fault-79 and fault-80 truths of `edfa2b41` stand as they were. One more line in none of them: the waited lines of `test_fault_79_heave_to_given_with_her_lateens_going_up_waits_for_them` are as before.
 - `tests/test_known_truths.py`, the merchant passage (`GATE_5C_MERCHANT_LINES`, `GATE_5C_MERCHANT_DIGEST`) and the fake captain's (`GATE_6A_FAKE_CAPTAIN_DIGEST`; its lines read from the merchant's): above.
+
+
+## Package 90, gate 5b's passage and two tests on Windows (the lead's nudge 196, 2026-12-11)
+The second gate on `eedb901a` found two small, real things in the cloud. This commit mends both. It changes the figure and digest of gate 5b's pin and how one list in `tests/test_anchor_words.py` names a file, and nothing else. No game code moves.
+
+### Gate 5b's passage: a pin `edfa2b41` moved, declared now
+This is the second pinned passage found after the hash was named; the merchant passage, above, was the first. In slow shard 0, `test_the_passage_for_gate_5b_at_seed_7_has_its_own_constants` read 751 lines against the pinned 750.
+- **The extra line** is fault 81's belay (`scripts._belay_held_work`, "Package 90, faults 79 to 81", above), at 58,390 s: "Belayed heaving the lead: she has come to her anchor." It comes just before "Brought up by the best bower in 14 fathoms, sixty-nine fathoms of cable; …".
+  - At eight bells (57,600 s), the standing orders 'lead going' and 'lead going in' each order the lead heaved.
+  - Both orders wait behind her coming to anchor ("'Heave the lead' will follow 'come to anchor', which the hands are still at.", twice).
+  - On the trunk, both orders were dropped without a word when she brought up, and neither lead was heaved. On the hash, the belay says so, in one line for the two.
+- **A true line, well said:** the leads were ordered as she stood in for Carrick Road, and she has brought up riding to her best bower, so that work is done with. The words are those of the merchant passage's two belays at the same moment ("she has come to her anchor").
+  - Her standing order 'lead going in' fires again at 58,800 s, and the lead is heaved at anchor ("And a quarter thirteen; good ground."), on the trunk and on the hash alike.
+- **The trunk's 750 lines are unchanged:** every tick, every kind and every word, compared line by line. One line is added; none is changed or removed. That is the trunk (`b37b133a`) beside this commit, with the test's own passage run whole on each.
+- **Which commit moved it:** `edfa2b41`. Run there, the passage is 751 lines and `d3792881deae512b`, line for line as on `eedb901a` and on this commit. Nothing since has moved it further.
+- **The pins:** `GATE_5B_LINES` 750 → 751 and `GATE_5B_DIGEST` `642140ecfe415383` → `d3792881deae512b` (`tests/test_known_truths.py`), each with its old value in a comment.
+
+### Two tests on Windows: a file named by `as_posix()`
+`COMMITTED`, the list of committed ship files in `tests/test_anchor_words.py`, was built with `str(path)`. On Windows that gives `data\ships\coastguard-tartane.yaml`, which matches neither entry in `TARTANES`. So two tests failed in fast shard 1 on Windows:
+- `test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file`;
+- `test_the_committed_sails_that_keep_their_side_are_the_two_tartanes_lateens`.
+
+The list is now built with `as_posix()`, as the suite's other every-hull tests name a file (`tests/test_bellerophon.py`, `tests/test_downloads.py`). On Linux it holds the same 22 names as before.
+
+Three tests read the list; the third is `test_fault_80_the_no_way_order_is_read_from_her_rig_her_plain_sail_and_the_wind`. All three pass here. I have no Windows machine to run them on, so the push check's Windows jobs are the check there.
+
+### The whole slow tier on this commit
+Because this is the second pinned passage found after its hash was named, the whole slow tier runs on this commit before it is named. Every pinned long day is listed in the engine's report (`docs/design/Report-Package90-Engine.md`) with "moved" or "the same" beside it.
+
+### Pins moved, old beside new
+- `tests/test_known_truths.py`, gate 5b's passage (`GATE_5B_LINES`, `GATE_5B_DIGEST`): above. No other pin moves.

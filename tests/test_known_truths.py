@@ -3042,7 +3042,10 @@ GATE_5B_PILOT_HAIL_TICK = 55920  # the cutter hails within four cables (package 
 GATE_5B_PILOT_ABOARD_TICK = 55980  # the pilot aboard, a minute after (package 133; 57300 at 57)
 # package 127: 15 turn-waits (731 before), the states unmoved
 # package 133 (27a, above): 750 lines (746 since the well's order went, 2026-10-21; 733 at 56)
-GATE_5B_LINES = 750
+# package 90, fault 81 (the lead's nudge 196): 751, the standing order's lead, waiting behind her
+# coming to anchor, belayed in words as she is brought up ("Belayed heaving the lead: she has
+# come to her anchor.", 58390), where it went unsaid; every other line the same (750 before)
+GATE_5B_LINES = 751
 # decision 45, the pilot's news: 750b3c658d6973c3 before; package 37p (9a0c4168d6987405 before)
 # package 75, the trim's words by the alias: the trim's reply names each sail by its file's
 # first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
@@ -3050,8 +3053,9 @@ GATE_5B_LINES = 750
 # package 127, words alone, the states unmoved: was 2c38f76132521e4e
 GATE_5B_DIGEST = (
     # package 133 (27a, above; a passage of other minutes): was ab9ef3aa02c65cbc (the trim's
-    # words; 9a1f2802ba7c6533 before, the well, 2026-10-21)
-    "642140ecfe415383"
+    # words; 9a1f2802ba7c6533 before, the well, 2026-10-21); package 90, fault 81's belay
+    # (above): was 642140ecfe415383
+    "d3792881deae512b"
 )
 # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
 # Lizard and its lights at one look, the account a cable and a half out after the

@@ -36,7 +36,9 @@ from freesail.ship.parts import SailState
 from freesail.world.boats import TOWED_TOO_FAST_WORDS, errands_boat
 
 TARTANES = ("data/ships/tartane.yaml", "data/ships/coastguard-tartane.yaml")
-COMMITTED = tuple(sorted(str(p) for p in Path("data/ships").glob("*.yaml")))
+# by `as_posix()`, as the suite's other every-hull tests name a file: compared with
+# `TARTANES`, a Windows path's separator would match none (the lead's nudge 196)
+COMMITTED = tuple(sorted(p.as_posix() for p in Path("data/ships").glob("*.yaml")))
 
 
 def _off_deg(world, wind_from_deg: float) -> float:
