@@ -90,6 +90,7 @@ __all__ = [
     "SHORT_STAY_SCOPE_PER_DEPTH",
     "TAUT_PULL_PER_DEPTH_WEIGHT",
     "TRIP_ANGLE_DEG",
+    "brought_up_by",
     "cable_ea_n",
     "cable_forces",
     "cable_weight_n_per_m",
@@ -458,6 +459,17 @@ def cable_forces(ship: Ship, water: tuple[float, float], h: float) -> tuple[floa
         stb += a_stb
         yaw += a_stb * lever
     return fwd, stb, yaw
+
+
+def brought_up_by(anchor: Anchor) -> None:
+    """The anchor has bitten and brought her up: marked so, and its coming home reckoned
+    afresh from here. What it came home in biting (an anchor drags a little as it takes the
+    ground and the cable brings her head to it) was judged against the scope, not the
+    fathom; carried past the bite, the Rosas frigate's 11 m of biting was a dragging the
+    tick she was said to be brought up (package 134)."""
+    anchor.brought_up = True
+    anchor.drag_s = 0.0
+    anchor.drag_m = 0.0
 
 
 def judge_cables(ship: Ship, dt: float) -> None:

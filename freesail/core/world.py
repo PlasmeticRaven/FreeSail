@@ -1462,6 +1462,7 @@ class World:
 
         ranging = (
             between is not None
+            and riding.brought_up  # her drive up to her anchor is not ranging about it
             and between >= RANGING_LEAST_POINTS
             and not extra.get("aground")
             and _ground_speed(self.ship) > RANGING_WAY_MS
@@ -1620,7 +1621,9 @@ class World:
         if self._brought_up_s < (10 if riding.taut else 120):
             return
         self._brought_up_s = 0
-        riding.brought_up = True
+        from freesail.physics.anchor import brought_up_by
+
+        brought_up_by(riding)
         # the helm left amidships, as the coming-to-anchor leaves it when she is brought up
         # (package 134, carried fault 40): a let-go kept the course she had, and the rudder
         # held hard over in the stream sheered her across her circle and snubbed her anchor

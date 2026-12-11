@@ -91,15 +91,18 @@ def scopes(world):
 
 @pytest.fixture(scope="module")
 def moored_brig(tmp_path_factory):
-    """The brig moored in Carrick Road by `let go` and `moor`: eighty-three fathoms on each
+    """The brig moored in Carrick Road by `let go` and `moor`: eighty-four fathoms on each
     bower (eighty-two before package 57: she drives a little further under Steel's
-    staysails stowed between the masts before she brings up), riding by the best bower.
+    staysails stowed between the masts before she brings up; eighty-three before package
+    134: the moor veers each cable to the scope wanted for the depth where she lies when it
+    is begun, and on the cable's catenary she lies in a little deeper water there),
+    riding by the best bower.
     Kept as a checkpoint, and each test takes a fresh copy of her."""
     w = at_anchor(BRIG)
     assert w.submit("moor").kind == "order.accepted"
     run_until(w, "ship.moored", 90)
     w.run(600)
-    assert scopes(w) == {"best_bower": 83, "small_bower": 83}
+    assert scopes(w) == {"best_bower": 84, "small_bower": 84}
     assert ground_tackle(w.ship).riding_by().id == "best_bower"
     return replay.write_checkpoint(w, tmp_path_factory.mktemp("moored") / "brig.ckpt")
 
@@ -122,15 +125,15 @@ def moored(path):
         ("veer to 90 fathoms on the best bower", "best_bower", 90),
         ("veer the small bower to 90 fathoms", "small_bower", 90),
         ("veer to 90 fathoms on the small bower", "small_bower", 90),
-        # and a bare number is so much more (from 83 since package 57, 82 before)
-        ("veer 10 fathoms", "best_bower", 93),
-        ("veer the small bower 10 fathoms", "small_bower", 93),
-        ("veer 10 fathoms on the small bower", "small_bower", 93),
+        # and a bare number is so much more (from 84 since package 134, 83 since 57, 82 before)
+        ("veer 10 fathoms", "best_bower", 94),
+        ("veer the small bower 10 fathoms", "small_bower", 94),
+        ("veer 10 fathoms on the small bower", "small_bower", 94),
         # `heave in` to a scope, or so much, with or without the anchor's name (item 8)
         ("heave in to 70 fathoms", "best_bower", 70),
-        ("heave in 10 fathoms", "best_bower", 73),
+        ("heave in 10 fathoms", "best_bower", 74),
         ("heave in the small bower to 70 fathoms", "small_bower", 70),
-        ("heave in 10 fathoms on the small bower", "small_bower", 73),
+        ("heave in 10 fathoms on the small bower", "small_bower", 74),
     ],
 )
 def test_the_cable_worked_is_the_named_anchors_and_to_is_kept(moored_brig, order, anchor, fathoms):
@@ -142,7 +145,7 @@ def test_the_cable_worked_is_the_named_anchors_and_to_is_kept(moored_brig, order
     assert w.submit(order).kind == "order.accepted"
     w.run(600)
     other = "small_bower" if anchor == "best_bower" else "best_bower"
-    assert scopes(w) == {anchor: fathoms, other: 83}
+    assert scopes(w) == {anchor: fathoms, other: 84}
     name = ground_tackle(w.ship).get(anchor).name
     said = events(w, "cable.hove_in" if order.startswith("heave") else "cable.veered")[-1]
     assert said.text.split(".")[0].endswith(f"on {name}") or f"on {name}," in said.text
@@ -153,7 +156,7 @@ def test_the_refusals_name_the_anchor_she_rides_by_and_what_would_do_it(moored_b
     # a "to" that is less than what is out is refused, with the order that does it
     e = w.submit("veer to 60 fathoms")
     assert e.kind == "order.rejected"
-    assert "the best bower has eighty-three fathoms out already" in e.data["reason"]
+    assert "the best bower has eighty-four fathoms out already" in e.data["reason"]
     assert "heave in to 60 fathoms" in e.data["reason"]
     # an anchor that is not down: never another anchor in silence
     for order in ("veer the sheet anchor to 90 fathoms", "weigh the kedge", "heave in the kedge"):
@@ -172,30 +175,35 @@ def test_the_refusals_name_the_anchor_she_rides_by_and_what_would_do_it(moored_b
     assert "heave in to 20 fathoms" in e.data["reason"]
     e = w.submit("weigh 20 fathoms")
     assert e.kind == "order.rejected" and "takes no number" in e.data["reason"]
-    assert scopes(w) == {"best_bower": 83, "small_bower": 83}
+    assert scopes(w) == {"best_bower": 84, "small_bower": 84}
 
 
 def test_heave_short_takes_the_anchor_named_and_veers_the_other_cable_as_it_comes(moored_brig):
     """She cannot come over one anchor while the other's cable holds her back: the other
-    is veered as the first comes in, and the line says so."""
+    is veered as the first comes in, and the line says so. Veered to ninety fathoms from
+    the eighty-four she was moored with (a hundred and eight before package 134: on the
+    cable's catenary she drops back short of a taut cable's reach as she is moored, and the
+    anchors lie ninety-three fathoms apart, not a hundred and nine)."""
     w = moored(moored_brig)
     assert w.submit("heave short the small bower").kind == "order.accepted"
     short = run_until(w, "cable.hove_short", 45)
     assert short.text.startswith("Hove short on the small bower: ")
-    assert "the best bower's cable veered to a hundred and" in short.text
+    assert "the best bower's cable veered to ninety fathoms as it came in" in short.text
     now = scopes(w)
-    assert now["small_bower"] < 12 and now["best_bower"] > 100
+    assert now["small_bower"] < 12 and now["best_bower"] >= 90
     assert ground_tackle(w.ship).riding_by().id == "best_bower"
 
 
 def test_weigh_weighs_the_anchor_named_and_says_what_she_rides_by(moored_brig):
-    """Game 9, moored: `weigh the small bower` weighed the best bower."""
+    """Game 9, moored: `weigh the small bower` weighed the best bower. She rides by the
+    best bower with ninety-six fathoms out when it is weighed (a hundred and twelve before
+    package 134: the anchors lie the nearer, as above)."""
     w = moored(moored_brig)
     assert w.submit("weigh the small bower").kind == "order.accepted"
     weighed = run_until(w, "ship.weighed", 60)
     assert events(w, "ship.aweigh")[-1].text == "The small bower is aweigh."
     assert weighed.text.startswith(
-        "The small bower catted and fished; she rides by the best bower, a hundred and"
+        "The small bower catted and fished; she rides by the best bower, ninety-six fathoms"
     )
     tackle = ground_tackle(w.ship)
     assert not tackle.get("small_bower").down and tackle.get("best_bower").down
@@ -205,16 +213,18 @@ def test_weigh_weighs_the_anchor_named_and_says_what_she_rides_by(moored_brig):
 def test_weighing_an_anchor_she_cannot_come_over_is_refused_in_words(moored_brig):
     """Where the other cable will not reach, the order is refused in words that name the
     anchor she rides by and what would do it (in game 9's last state the small bower's
-    hundred and twenty fathoms could not let her come over the best bower)."""
+    hundred and twenty fathoms could not let her come over the best bower). Ninety fathoms
+    bent to it (a hundred before package 134: on the cable's catenary she is moored with her
+    anchors ninety-three fathoms apart, not a hundred and nine, and a hundred would reach)."""
     w = moored(moored_brig)
     tackle = ground_tackle(w.ship)
-    tackle.get("small_bower").cable_fathoms = 100.0  # a shorter cable bent to it
+    tackle.get("small_bower").cable_fathoms = 90.0  # a shorter cable bent to it
     for order in ("weigh", "weigh the best bower"):
         e = w.submit(order)
         assert e.kind == "order.rejected", order
         why = e.data["reason"]
         assert why.startswith("the best bower cannot be hove up while the small bower holds her")
-        assert "of the small bower's cable, which is a hundred fathoms in all" in why
+        assert "of the small bower's cable, which is ninety fathoms in all" in why
         assert "Weigh the small bower first, or unmoor; she rides by the best bower" in why
     assert w.submit("weigh the small bower").kind == "order.accepted"
 
@@ -406,16 +416,29 @@ def test_a_dragging_that_relapses_within_a_quarter_of_an_hour_is_the_same_draggi
     assert holds.text == "The best bower holds again, having come home two cables."
 
 
-def test_an_anchor_that_creeps_a_second_now_and_then_is_not_said_to_drag():
+def test_an_anchor_that_creeps_a_second_now_and_then_is_said_to_drag_once_it_has_come_a_fathom():
     """The old judgement added every second an anchor had ever crept until five minutes'
     holding together wiped them, so that an anchor snubbed once in two minutes was
-    "dragging" in two hours, its cable slack as the line was written."""
+    "dragging" in two hours, its cable slack as the line was written. Package 37 then judged
+    by a minute's coming home together, and this creep was never said (this test's pin
+    until package 134). Package 134 (the owner's word of 11 December, carried fault 40):
+    by the distance, however slowly: a fifth of a metre each two minutes, never holding the
+    five minutes that settle it, is a dragging once it has come a fathom, at the tenth
+    snub, said urgent once, and then a notable line a quarter of an hour apart at the least
+    with how far (truth 7-837 is the rule on the anchor alone)."""
     w = at_anchor(FRIGATE)
     n0 = len(w.log.all())
+    begun = w.clock.tick
     come_home(w, 3 * 3600, every=120)
-    assert not [e for e in w.log.all()[n0:] if e.kind.startswith("anchor.")]
+    said = [e for e in w.log.all()[n0:] if e.kind.startswith("anchor.")]
+    assert said[0].kind == "anchor.dragging" and said[0].severity is Severity.URGENT
+    assert said[0].tick - begun == 9 * 120 + 1  # the tenth snub: two metres, past a fathom
+    assert {e.kind for e in said[1:]} == {"anchor.coming_home"}
+    assert all(e.severity is Severity.NOTABLE for e in said[1:])
+    ticks = [e.tick for e in said]
+    assert all(b - a >= 15 * 60 for a, b in zip(ticks, ticks[1:], strict=False)), ticks
     anchor = ground_tackle(w.ship).riding_by()
-    assert not anchor.dragging
+    assert anchor.dragging
 
 
 def test_the_advice_names_only_what_is_left_to_do():
@@ -437,12 +460,17 @@ def test_the_advice_names_only_what_is_left_to_do():
     )
 
 
-def test_the_goulets_eight_hours_give_at_most_five_lines_the_first_urgent():
+def test_the_goulets_eight_hours_give_at_most_five_lines_of_her_riding():
     """The like of game 9's eight hours in the Goulet, from its own state built in a
     scripted world: the brig brought up off the Mingan on 16 June 1805 at 16:42, in twenty
     fathoms on rock and mud, three anchors down by the evening, through the Goulet's tide.
     Where the game had eighteen urgent lines (and this state, before the package, eight),
-    at most five lines of the dragging and the holding, the first of them urgent."""
+    at most five lines of the dragging and the holding, the first of them urgent: so
+    until package 134, the best bower dragging half a cable at 302 s, said urgent, and
+    holding again at 1,440 s. On the cable's catenary its shank lies flat and it brings her
+    up at 308 s and never drags: no line of dragging in the eight hours, and the ranging in
+    the weather tide (package 134's words) said in two spells, four lines; at most five
+    lines of her riding all told, none urgent."""
     sc = Scenario(
         start_time=datetime(1805, 6, 16, 16, 40),
         wind_from_deg=225.0,
@@ -466,9 +494,11 @@ def test_the_goulets_eight_hours_give_at_most_five_lines_the_first_urgent():
         w.tick()
     assert ground_tackle(w.ship).get("best_bower").bottom == "rock and mud"
     said = [e for e in w.log.all() if e.kind.startswith("anchor.") and "warning" not in e.kind]
-    assert 1 <= len(said) <= 5
-    assert said[0].kind == "anchor.dragging" and said[0].severity is Severity.URGENT
-    assert len([e for e in said if e.severity is Severity.URGENT]) <= 2
+    assert said == []
+    assert not any(a.dragging for a in ground_tackle(w.ship).down())
+    riding = said + [e for e in w.log.all() if e.kind == "ship.ranging"]
+    assert 1 <= len(riding) <= 5
+    assert not [e for e in riding if e.severity is Severity.URGENT]
 
 
 # ---------------------------------------------------------------------------
@@ -602,7 +632,6 @@ HELM_AND_MANOEUVRES = (
     "bear away two points",
     "keep her full",
     "steady",
-    "right the helm",
     "helm a lee",
     "trim sails",
     "tack ship",
@@ -633,7 +662,11 @@ def test_a_ship_at_anchor_may_hand_her_sails_and_square_her_yards():
         assert w2.submit("loose sails to dry").kind == "order.accepted"
         w2.run(600)
         assert w2.submit(order).kind == "order.accepted", order
-    # the helm's orders and the manoeuvres wait till she weighs, as before
+    # "right the helm" is taken at anchor (package 134, the lead's ruling on step 0: the
+    # rudder left hard over sheered her across her circle; refused here until then)
+    assert w.submit("right the helm").kind == "helm.order"
+    assert w.ship.dyn.target_rudder == 0.0
+    # the helm's other orders and the manoeuvres wait till she weighs, as before
     for order in HELM_AND_MANOEUVRES:
         e = w.submit(order)
         assert e.kind == "order.rejected", order

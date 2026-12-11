@@ -96,8 +96,11 @@ def test_a_towed_boat_lies_astern_on_her_painter_and_her_drag_is_on_the_ship(tmp
 
 def test_sent_ashore_she_is_hauled_alongside_and_veered_astern_on_her_painter_again(tmp_path):
     """Measured, seed 7, Carrick Road: hauled up alongside and away in 56 s where the probe's
-    boat on deck is hoisted out in 283 s, and veered astern again in 58 s where she is hoisted
-    in in 290 s; the errand 4,581 s against 5,040. Away, her drag is off the ship."""
+    boat on deck is hoisted out in 284 s, and veered astern again in 58 s where she is hoisted
+    in in 290 s; the errand 4,561 s against 5,021. Away, her drag is off the ship. (Package
+    134: on the cable's catenary she lies where the pull to the quay and back is ten seconds
+    the shorter each way, and the boat on deck is hoisted out a second the later: 4,581 s
+    against 5,040 before, and 283 s.)"""
     w = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path))
     n0 = len(w.log.all())
     assert w.submit("send the boat ashore").kind == "order.accepted"
@@ -105,10 +108,10 @@ def test_sent_ashore_she_is_hauled_alongside_and_veered_astern_on_her_painter_ag
     assert phases == [
         (1, "hauling alongside"),
         (57, "pulling for the shore"),
-        (1390, "at the quay"),
-        (3190, "pulling back to the ship"),
-        (4523, "alongside, veering astern"),
-        (4581, ""),
+        (1380, "at the quay"),
+        (3180, "pulling back to the ship"),
+        (4503, "alongside, veering astern"),
+        (4561, ""),
     ]
     lines = [(e.kind, e.text) for e in w.log.all()[n0:] if e.kind.startswith("boat")]
     assert lines[-2:] == [
@@ -123,7 +126,7 @@ def test_sent_ashore_she_is_hauled_alongside_and_veered_astern_on_her_painter_ag
     assert "boat_in_tow" in w.ship.extra
     filed = at_anchor_in(CARRICK_ROAD, ship=_probe(tmp_path, towed=False))
     filed.submit("send the boat ashore")
-    assert [t for t, _ in _phases(filed)] == [1, 284, 1617, 3417, 4750, 5040]
+    assert [t for t, _ in _phases(filed)] == [1, 285, 1608, 3408, 4731, 5021]
 
 
 def test_away_on_her_errand_she_puts_no_drag_on_the_ship(tmp_path):

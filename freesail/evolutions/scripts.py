@@ -10474,7 +10474,9 @@ class ComeToAnchorScript(_AnchorScript):
                 self.swing = YardSwing(
                     yards, [0.0 for _ in yards], self.timing_value("furl_s", 600.0)
                 )
-                self.anchor.brought_up = True  # the evolution's own line says so
+                from freesail.physics.anchor import brought_up_by
+
+                brought_up_by(self.anchor)  # the evolution's own line says so
                 # the yards squared only where she has a braced yard (package 90, A2: the
                 # lugger was told to square hers before it). Read from the yards crossed, not the
                 # square sails set (A2's second pass, `braces_worked`, read under sail): this is
@@ -12092,7 +12094,9 @@ class MoorScript(_AnchorScript):
             self.second.scope_m = min(limit, self.second.scope_m + rate * dt)
             if first_done and self.second.scope_m >= limit - 1e-6:
                 self.anchor.heaving = False
-                self.second.brought_up = True  # moored: the moor's own line says how she lies
+                from freesail.physics.anchor import brought_up_by
+
+                brought_up_by(self.second)  # moored: the moor's line says how
                 self.finish()
 
     def words(self) -> dict[str, Any]:

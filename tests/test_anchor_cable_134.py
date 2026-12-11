@@ -157,8 +157,10 @@ CARRICK_ROAD = {"lat_deg": 50.160, "lon_deg": -5.034}
 def test_a_ship_drawn_off_the_ground_by_her_riding_cable_is_not_said_hove_off_by_a_kedge():
     """The lead's ruling on step 0: `world.ground` read her own riding cable as a kedge. Read
     from the log alone: the afloat lines name no kedge while her kedge is stowed, and the one
-    that her cable's pull gave names the anchor she rides by."""
-    w = _let_go_at("three-decker", where=CARRICK_ROAD, knots=10.0)
+    that her cable's pull gave names the anchor she rides by. At 12 kn (at 10 kn on the
+    straight cable, where she took the ground within the 1,500 s; on the catenary she does
+    not there till the evening's ebb, and at 12 kn at 1,084 s)."""
+    w = _let_go_at("three-decker", where=CARRICK_ROAD, knots=12.0)
     n0 = len(w.log.all())
     w.run(1500)
     kedge = next(a for a in ground_tackle(w.ship).anchors if a.kind == "kedge")

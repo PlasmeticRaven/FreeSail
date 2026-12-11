@@ -472,6 +472,13 @@ OLD_LETTER_SAVE = "pre-100-step-2-letter-in-hand"
 OLD_LETTER_SAVE_TICK = 8140
 OLD_LETTER_SAVE_DIGEST = "8325f8d7bfd115a8599d9beed207c7cf0a4961aa4137312de0cb8dacedcfdb25"
 OLD_LETTER_RUN_ON_DIGEST = "ba062f9d0951f132bf6539a473953ddf90794153ae718e7755e4ae81a5a615fc"
+# The journal alone, replayed on this build (package 134, the lead's ruling on step 0 (e)):
+# the cable's catenary brings her up a second later in Brest Road, the long-boat's errand
+# six seconds the later, and she is said to range about her anchor (the wind across the
+# ebb) from 900 s till she lies quieter at 3,420 s. The checkpoint's two digests are the
+# trunk's as before; a save's journal is replayed on the physics of the build that loads it.
+OLD_LETTER_REPLAY_DIGEST = "bd0ed1a251448b77201a9bbb3d6e5827ebce6b801e52e1cbd5d0e5b2aa034d0c"
+OLD_LETTER_REPLAY_RUN_ON_DIGEST = "885c0d1162aff0482c8eb3d8b984cc2d2f8458e9704d41ab56cbe0e0bda9aeac"
 
 
 def test_a_save_from_before_step_2_with_a_letter_in_hand_loads_and_replays_to_its_old_digests():
@@ -495,7 +502,8 @@ def test_a_save_from_before_step_2_with_a_letter_in_hand_loads_and_replays_to_it
     assert world.log.digest() == OLD_LETTER_RUN_ON_DIGEST
     assert letter.keeper == world.people.captain.id and letter.broken
     # the journal alone, its checkpoint set aside: replayed (the build is another, and the
-    # save holds no station, so the flag is asked for) to the same two digests
+    # save holds no station, so the flag is asked for) to this build's two digests (the
+    # trunk's until package 134), the letter as before
     import shutil
     import tempfile
 
@@ -504,6 +512,8 @@ def test_a_save_from_before_step_2_with_a_letter_in_hand_loads_and_replays_to_it
         shutil.copy(save, alone)
         again, rep = load_report(alone, ship_factory, replay_anyway=True)
         assert rep.how == "replay"
-        assert again.log.digest() == OLD_LETTER_SAVE_DIGEST
+        assert again.log.digest() == OLD_LETTER_REPLAY_DIGEST
         again.run(600)
-        assert again.log.digest() == OLD_LETTER_RUN_ON_DIGEST
+        assert again.log.digest() == OLD_LETTER_REPLAY_RUN_ON_DIGEST
+        kept = next(t for t in TH.things_of(again) if t.id == message.thing)
+        assert kept.keeper == again.people.captain.id and kept.broken

@@ -7485,10 +7485,12 @@ def test_truth_7b_120_let_go_at_seven_knots_off_a_beach_the_account_runs_and_the
     """Package 68's truth 120 (R-01; the grounding at Horta, D5-29): "let go at seven knots
     a mile off a beach; the account advances; the lookout cries urgent before she strikes."
     The cutter under plain sail at seven knots, standing north for the shore west of
-    Pendennis, lets go her best bower a mile off: the anchor drags, she sails it home, and
+    Pendennis, lets go her kedge a mile off: the anchor drags, she sails it home, and
     she is not riding. The master's account runs with her (before, it froze at the
     let-go), and the lookout's land ahead cries urgent before she takes the ground (before,
-    muted by any anchor down)."""
+    muted by any anchor down). Her best bower until package 134: on the cable's catenary
+    its shank lies flat and it bites at 648 s, a quarter of a mile on, and holds her; the
+    kedge she sails home, and strikes at 1,220 s (the bower on the straight cable, 1,248 s)."""
     from freesail.world.geo import bearing_and_distance
     from freesail.world.lookout import riding
 
@@ -7509,7 +7511,7 @@ def test_truth_7b_120_let_go_at_seven_knots_off_a_beach_the_account_runs_and_the
     assert units.ms_to_knots(w.ship.dyn.speed) > 6.5
     let_go_at = w.position
     account_then = w.navigation.account_now()
-    e = w.submit("let go the best bower")
+    e = w.submit("let go the kedge")
     assert e.kind == "order.accepted", e.text
     let_go_tick = w.clock.tick
     w.run(180)

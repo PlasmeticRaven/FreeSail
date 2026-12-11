@@ -532,7 +532,9 @@ def test_the_smack_under_her_fore_and_aft_canvas_box_hauls_and_boxes_off_by_no_b
 def test_the_lugger_brought_up_squares_no_yards():
     """The anchor's road (`tests/test_anchor.py`: Carrick Road, 12 knots from the south-west,
     her head 335), on the region's own chart (`ROAD_CHART`). Old: "Brought up. Stations for
-    furling sail; square the yards."; the frigate's line as it was (`tests/test_anchor.py`)."""
+    furling sail; square the yards."; the frigate's line as it was (`tests/test_anchor.py`).
+    Brought up at 419 s (430 s before package 134: the cable's catenary takes up her way
+    the sooner)."""
     scenario = Scenario(
         start_time=datetime(1805, 6, 10, 10, 0),
         wind_from_deg=225.0,
@@ -547,8 +549,8 @@ def test_the_lugger_brought_up_squares_no_yards():
     world = make_world(7, LUGGER, scenario)
     world.submit("set plain sail")
     world.run(240)
-    got = _lines(world, [("come to an anchor", 431)])
-    assert (430, "Brought up. Stations for furling sail.") in got
+    got = _lines(world, [("come to an anchor", 420)])
+    assert (419, "Brought up. Stations for furling sail.") in got
 
 
 def test_a_boat_at_her_grapnel_squares_and_lays_abox_no_yard():

@@ -420,7 +420,9 @@ def laid_at_her_anchor(hull: Any) -> str | None:
         ship.extra["water_depth_m"] = depth
         _let_go(ship, chosen, depth)
         chosen.scope_m = _scope_plan(chosen, depth, None)[0]
-    chosen.brought_up = True
+    from freesail.physics.anchor import brought_up_by
+
+    brought_up_by(chosen)
     # the let-go order's own warnings (the deep road, the cable, the swinging room, the water
     # at low water against her draught)
     _anchoring_warnings(ship, chosen, depth, chosen.scope_m)
