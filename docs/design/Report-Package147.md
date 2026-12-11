@@ -860,3 +860,69 @@ unchanged (2,547 of 2,547).
 
 The tiers whole on this hash (fast, slow, then the pace tests alone and last) follow in a
 documents-only commit, as in step 1.
+
+### The lead's ruling of 16:16: where no layer is built
+
+The ruling: outside a piece whose heights are built, the reader answers "land here, no
+height built", and the depth tiles' smooth fill is never served as a height of the land. It
+is built in this hash; nothing in the game called either reader, so no caller moves.
+
+**The form (`freesail/world/chart.py`):**
+- `Chart.land_height_at(pos)` gives one of three answers:
+  - `None` for water: the chart reads the point below the datum, or knows nothing there.
+    This is the same answer as before.
+  - a number: land with a built height.
+  - `NaN`: land, no height built.
+- **Why NaN for the point:**
+  - not None, because None already meant water;
+  - not a raising, because "no height here" is the everyday answer over most of the chart,
+    not a fault;
+  - NaN is the same value the window gives the same cell.
+- `Chart.land_heights_window(key, r0, r1, c0, c1)` now returns `LandHeights(heights, land)`:
+  - `land` is the chart's own test (the datum or above) at each cell's centre, on that
+    layer's grid. Water is `~land`.
+  - a built height is `land & isfinite(heights)`;
+  - land with no height built is `land & isnan(heights)`.
+  - Each cell is answered by its own case, and nothing is smoothed across a piece's edge.
+  - A key with no layer is a `ChartError`.
+  - The whole of Cartagena's 1″ window (360 by 576 cells) answers in about 1 s.
+- **The point's corners:** a corner on the chart's water stands at the datum, as before. A
+  corner of land the layer does not hold is left out, and the other corners are weighed
+  again. Before, it was read from the fill.
+- **The contract** says it in a sentence, in both docstrings and in `docs/references/Charts.md`:
+  "the depth tiles' smooth fill is not a height of the land".
+
+**Recorded lines that move, by the ruling (old beside new):**
+
+| Test | Point | Old | New |
+|---|---|---|---|
+| 7-957 | (37.6 N, 1.2 W), outside the piece | `land_height_at == elevation_at`, the fill | NaN |
+| 7-964 | land north of the town, unseen, no corner held | `land_height_at == elevation_at`, the fill | NaN |
+
+- 7-956b, 7-957's sweep and 7-959 read the new form. Their figures are unchanged.
+- Roldán's summit reads 482.7 m against 483.3 m before. One unheld corner is now left out
+  where the fill used to stand in for it; 7-966's bound of 1 m holds.
+
+**New truth 7-967:**
+- the three answers of the point;
+- the contract's sentence in both docstrings;
+- a level-2 window across the piece's west edge, 0.02° each side. In it:
+  - each cell's `land` is the chart's own test at its centre;
+  - every water cell is NaN, and the point reads None there;
+  - every built cell lies within the piece;
+  - no cell outside the box carries a height;
+  - land outside the box reads NaN at the point too;
+  - each of the three cases occurs more than ten times.
+
+**One proposal, not built:** retire `FILL_OVER_MODEL_M`. It held unseen land only where the
+fill would have raised a false hill, and the reader no longer serves the fill. A scratch
+build without it:
+
+| Layer | Now | Without the rule |
+|---|---|---|
+| "1s" | 101,692 B | 84,210 B |
+| "2" | 17,256 B | 15,123 B |
+
+That is about 17% less, and the whole chart's estimate would scale the same way. Without
+it, the view draws its stand-in on unseen land, where no eye at sea can tell. The rule stays
+until the lead rules.

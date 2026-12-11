@@ -112,8 +112,9 @@ M_PER_DEG = 111_120.0
 # ruling: to the greatest visibility the game serves where a region has land above 1,000 m,
 # which Cartagena's piece has not); the earth's curve less the navigator's refraction; the
 # ground of each level-2 cell its highest sample. A cell is seen if its top stands above every
-# nearer sample on some ray; the seen cells and one cell about them are held, the rest of the
-# land left to the depth tiles' fill.
+# nearer sample on some ray; the seen cells and one cell about them are held, and the rest of
+# the land is land with no height built (the chart's reader answers it so, never with the
+# depth tiles' fill: the lead's ruling of 2026-12-11, 16:16).
 SEEN_RINGS_M = ((400.0, 1400.0), (7500.0, 8500.0))
 SEEN_EYE_SPACING_M = 2000.0
 SEEN_EYE_M = 20.0
@@ -123,10 +124,11 @@ HIGH_LAND_M = 1000.0
 SEEN_REFRACTION = 0.13
 EARTH_RADIUS_M = 6_371_000.0
 SEEN_MARGIN_CELLS = 1
-# Land not seen is left to the depth tiles' fill, which the view draws there; where that fill
-# stands more than this over the model's ground it would raise a hill the model has not (the
-# town's low ground behind the arsenal: the fill 27 m, the model 7 m), so that land is held
-# too (judgement).
+# Land not seen was left to the depth tiles' fill when this was built; where that fill stands
+# more than this over the model's ground it would raise a hill the model has not (the town's
+# low ground behind the arsenal: the fill 27 m, the model 7 m), so that land is held too
+# (judgement). Since the lead's ruling of 2026-12-11, 16:16, the reader never serves the fill,
+# and this rule holds the model where the view would otherwise draw its own stand-in.
 FILL_OVER_MODEL_M = 5.0
 # how far about a piece's box the eyes and the ground between them are taken
 SEEN_EXTENT_DEG = 0.12

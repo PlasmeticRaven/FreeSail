@@ -58,7 +58,7 @@ import zlib
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 import yaml
@@ -907,7 +907,7 @@ class Level:
 # -2.56 m (package 147's step 0, the fast tier on raised land). The layer holds land the
 # chart has above the highest tide only, each cell at least a decimetre over it, as uint16
 # decimetres above the chart's datum (0 to 6,553.5 m: no mountain clipped); 0 is "not
-# held": the sea, the intertidal, and land left to the depth tiles' fill.
+# held": the sea, the intertidal, and land with no height built (never the depth tiles' fill).
 #
 # Each layer is a grid by its key: "2" the level-2 grid itself (3" cells, centred on the
 # cell as the depth tiles' are, each the mean of the model's surface over the cell); "1s"
@@ -1037,6 +1037,16 @@ class HeightLayer:
                     block > 0, block.astype(np.float32) * HEIGHT_UNIT_M, np.nan
                 )
         return out
+
+
+class LandHeights(NamedTuple):
+    """A window of the land's heights (`Chart.land_heights_window`): `heights` in metres,
+    NaN where no height is built or the cell is water; `land` True where the chart has land
+    at the cell's centre. Water is `~land`; a built height is `land & isfinite(heights)`;
+    land with no height built is `land & isnan(heights)`."""
+
+    heights: np.ndarray
+    land: np.ndarray
 
 
 # ---------------------------------------------------------------------------
@@ -1480,14 +1490,24 @@ class Chart:
         return None
 
     def land_height_at(self, pos: Position) -> float | None:
-        """The land's height above the chart's datum in metres where the chart has land
-        here (package 147), for the view: None where the chart reads water at the datum or
-        knows nothing. From the finest heights layer that holds a value at a corner about
-        the point, bilinear among the four, a corner it does not hold read from the depth
-        tiles (never below the datum); where no layer holds one, the depth tiles' own
-        reading. Never below the datum where the chart has land, so the land drawn stands
-        wherever the game's land does; the depth tiles' fill (GEBCO's smooth surface) does
-        not stand over the model's heights. No reader of depth calls this."""
+        """The land's height above the chart's datum in metres (package 147, for the view),
+        with three answers a caller tells apart without guessing (the lead's ruling of
+        2026-12-11, 16:16):
+
+        - None: water. The chart reads the point below the datum, or knows nothing there.
+        - A number: land with a built height, from the finest heights layer that holds a
+          value at a corner about the point. It is bilinear among the four corners: a
+          corner on the chart's water stands at the datum, and a corner of land the layer
+          does not hold is left out, the others weighed again.
+        - NaN: land, no height built. The chart has land here, and no layer holds a corner
+          about it: outside every piece whose heights are built, or land a piece left out.
+          Test it with `math.isnan`.
+
+        The depth tiles' smooth fill is not a height of the land and is never returned.
+        NaN and not None, because None was water before this ruling, and NaN is what the
+        window gives the same cell. NaN and not a raising, because "no height here" is an
+        everyday answer over most of the chart, not a fault. No reader of depth calls
+        this."""
         e = self.elevation_at(pos)
         if e is None or e < 0.0:
             return None
@@ -1504,34 +1524,55 @@ class Chart:
             held = [layer.value(r, c) for r, c, _ in corners]
             if all(v is None for v in held):
                 continue
-            total = 0.0
+            total = weight = 0.0
             for (r, c, w), v in zip(corners, held, strict=True):
-                if v is None and w > 0.0:
+                if v is None:
+                    if w <= 0.0:
+                        continue
                     lat = (r + layer.offset) * layer.step_sec / 3600.0 - 90.0
                     lon = (c + layer.offset) * layer.step_sec / 3600.0 - 180.0
-                    v = max(self.elevation_at(Position(lat, lon)) or 0.0, 0.0)
-                total += (v or 0.0) * w
-            return total
-        return e
+                    ce = self.elevation_at(Position(lat, lon))
+                    if ce is not None and ce >= 0.0:
+                        continue  # land not held: no height of it, left out
+                    v = 0.0  # the water's edge stands at the datum
+                total += v * w
+                weight += w
+            if weight > 0.0:
+                return total / weight
+        return math.nan
 
-    def land_heights_window(self, key: str, r0: int, r1: int, c0: int, c1: int) -> np.ndarray:
-        """The heights layer `key`'s values in metres over its global rows `r0` to `r1`
-        and columns `c0` to `c1` (the upper bounds left out), NaN where it holds none
-        (package 147, beside `Level.land_window`, for the view's grid). Masked by the
-        chart's water as `land_height_at` is: a value standing where the chart reads water
-        at the datum, or knows nothing, is not returned (the lead's reader put 25 m into a
-        harbour cell and the window returned it)."""
+    def land_heights_window(self, key: str, r0: int, r1: int, c0: int, c1: int) -> LandHeights:
+        """The heights layer `key` over its global rows `r0` to `r1` and columns `c0` to
+        `c1` (the upper bounds left out), for the view's grid (package 147). Each cell is
+        answered alone, by the case of its own centre, with nothing smoothed across a
+        piece's edge (the lead's ruling of 2026-12-11, 16:16):
+
+        - water: `land` False, `heights` NaN;
+        - land with a built height: `land` True, `heights` the metres the layer holds;
+        - land, no height built: `land` True, `heights` NaN.
+
+        `land` is the chart's own test at each cell's centre, on this layer's grid: land
+        where the chart reads the datum or above. The depth tiles' smooth fill is not a
+        height of the land and is never returned. A value the layer holds where the chart
+        reads water is not returned (the lead's reader put 25 m into a harbour cell and the
+        window returned it). A key with no layer answers every cell by its case, with no
+        height."""
+        heights = np.full((r1 - r0, c1 - c0), np.nan, dtype=np.float32)
+        land = np.zeros((r1 - r0, c1 - c0), dtype=bool)
+        if key not in HEIGHT_LAYERS:
+            raise ChartError(f"no heights layer '{key}' (the layers: {', '.join(HEIGHT_LAYERS)})")
+        step, offset = HEIGHT_LAYERS[key]
         for layer in self.heights:
             if layer.key == key:
-                w = layer.window(r0, r1, c0, c1)
-                for i, j in zip(*np.nonzero(np.isfinite(w)), strict=True):
-                    lat = (r0 + i + layer.offset) * layer.step_sec / 3600.0 - 90.0
-                    lon = (c0 + j + layer.offset) * layer.step_sec / 3600.0 - 180.0
-                    e = self.elevation_at(Position(lat, lon))
-                    if e is None or e < 0.0:
-                        w[i, j] = np.nan
-                return w
-        return np.full((r1 - r0, c1 - c0), np.nan, dtype=np.float32)
+                heights = layer.window(r0, r1, c0, c1)
+        for i in range(r1 - r0):
+            lat = (r0 + i + offset) * step / 3600.0 - 90.0
+            for j in range(c1 - c0):
+                lon = (c0 + j + offset) * step / 3600.0 - 180.0
+                e = self.elevation_at(Position(lat, lon))
+                land[i, j] = e is not None and e >= 0.0
+        heights[~land] = np.nan
+        return LandHeights(heights, land)
 
     def depth_at(self, pos: Position) -> float | None:
         """The depth of water at the datum in metres, positive down (negative for a

@@ -462,7 +462,7 @@ def test_truth_7_956b_a_height_on_the_sea_is_not_returned_by_either_reader(chart
     layer._array(r // n, c // n)[r % n, c % n] = 250  # 25 m, in decimetres
     assert layer.value(r, c) == pytest.approx(25.0)
     w = damaged.land_heights_window("1s", r - 1, r + 2, c - 1, c + 2)
-    assert np.isnan(w[1, 1])
+    assert np.isnan(w.heights[1, 1]) and not w.land[1, 1]
     assert damaged.land_height_at(Position((r + 0.0) / 3600 - 90, (c + 0.0) / 3600 - 180)) is None
 
 
@@ -476,17 +476,70 @@ def test_truth_7_957_land_height_at_reads_the_layer_on_land_and_nothing_on_the_w
     # the town's low ground: the model's, below the fill's 27 m
     town = Position(37.5966, -0.9963)
     assert 3.0 < chart.land_height_at(town) < 15.0 < chart.elevation_at(town)
-    # outside the piece the depth tiles' own reading, and never below the datum on land
+    # outside the piece: land, no height built (the lead's ruling of 2026-12-11, 16:16;
+    # old: the depth tiles' own reading, the fill, was returned)
     outside = Position(37.6, -1.2)
     e = chart.elevation_at(outside)
-    assert e is not None and e > 0 and chart.land_height_at(outside) == e
+    assert e is not None and e > 0 and math.isnan(chart.land_height_at(outside))
     for lat, lon in zip(
         np.linspace(37.541, 37.619, 60), np.linspace(-1.059, -0.921, 60), strict=True
     ):
         p = Position(float(lat), float(lon))
         v = chart.land_height_at(p)
         assert (v is None) == ((chart.elevation_at(p) or -1.0) < 0.0)
-        assert v is None or v >= 0.0
+        assert v is None or math.isnan(v) or v >= 0.0
+
+
+def test_truth_7_967_three_answers_water_a_built_height_and_land_with_none_built(chart):
+    """The lead's ruling of 2026-12-11, 16:16: a caller tells water, land with a built height
+    and land with no height built apart without guessing, the point's reader and the window's
+    alike; a window across the piece's edge answers each cell by its own case; the depth
+    tiles' fill is never returned as a height, and the contract says so."""
+    # the point: None water, a number built, NaN none built
+    assert chart.land_height_at(Position(37.585, -0.985)) is None
+    built = chart.land_height_at(Position(37.5878, -1.0406))
+    assert built is not None and not math.isnan(built) and built > 400.0
+    outside = Position(37.6, -1.2)
+    assert chart.elevation_at(outside) > 0 and math.isnan(chart.land_height_at(outside))
+    for doc in (Chart.land_height_at.__doc__, Chart.land_heights_window.__doc__):
+        assert "fill is not a height of the land" in " ".join(doc.split())
+    # the window across the piece's west edge, on the level-2 grid: rows through the piece,
+    # columns from 0.02 deg outside its box to 0.02 deg inside
+    r0, r1 = int((37.56 + 90) * 1200), int((37.60 + 90) * 1200)
+    edge = BOX["west"]
+    c0, c1 = int((edge - 0.02 + 180) * 1200), int((edge + 0.02 + 180) * 1200)
+    w = chart.land_heights_window("2", r0, r1, c0, c1)
+    assert w.heights.shape == w.land.shape == (r1 - r0, c1 - c0)
+    assert w.land.dtype == bool
+    cases = {"water": 0, "built": 0, "none": 0}
+    for i in range(r1 - r0):
+        lat = (r0 + i + 0.5) * 3.0 / 3600.0 - 90.0
+        for j in range(c1 - c0):
+            lon = (c0 + j + 0.5) * 3.0 / 3600.0 - 180.0
+            p = Position(lat, lon)
+            e = chart.elevation_at(p)
+            h = float(w.heights[i, j])
+            # each cell by the chart's own test at its centre
+            assert bool(w.land[i, j]) == (e is not None and e >= 0.0), (lat, lon)
+            if not w.land[i, j]:
+                assert math.isnan(h) and chart.land_height_at(p) is None
+                cases["water"] += 1
+            elif math.isnan(h):
+                cases["none"] += 1
+                if lon < edge:
+                    # beyond the piece: nothing built, and the point's reader says the same
+                    assert math.isnan(chart.land_height_at(p)), (lat, lon)
+            else:
+                cases["built"] += 1
+                assert lon >= edge - 0.005, (lat, lon)  # nothing smoothed across the edge
+                assert h >= 0.1
+    assert min(cases.values()) > 10, cases
+    # no cell outside the box carries a height, and none is the fill
+    outside_cols = [
+        j for j in range(c1 - c0) if (c0 + j + 0.5) * 3.0 / 3600.0 - 180.0 < edge - 0.005
+    ]
+    assert outside_cols and not np.isfinite(w.heights[:, outside_cols]).any()
+    assert w.land[:, outside_cols].any()
 
 
 # ---------------------------------------------------------------------------
@@ -528,7 +581,7 @@ def test_truth_7_959_the_committed_layer_gives_the_pilots_figures_back(chart, ma
     one = [layer for layer in chart.heights if layer.key == "1s"][0]
     r0, r1 = int((BOX["south"] + 90) * 3600), int((BOX["north"] + 90) * 3600) + 1
     c0, c1 = int((BOX["west"] + 180) * 3600), int((BOX["east"] + 180) * 3600) + 1
-    w = chart.land_heights_window("1s", r0, r1, c0, c1)
+    w = chart.land_heights_window("1s", r0, r1, c0, c1).heights
     model = np.where(np.isfinite(w), w - raise_m, np.nan)
     best = 0
     for r in range(1, w.shape[0] - 1):
@@ -563,7 +616,7 @@ def test_truth_7_959_the_committed_layer_gives_the_pilots_figures_back(chart, ma
         int((BOX["north"] + 90) * 1200),
         int((BOX["west"] + 180) * 1200 - 0.5),
         int((BOX["east"] + 180) * 1200),
-    )
+    ).heights
     assert float(np.nanmax(two)) == pytest.approx(478.8, abs=0.05)
 
 
@@ -756,7 +809,8 @@ def test_truth_7_964_only_the_land_seen_from_the_water_and_where_the_fill_stands
 
     # the land north of the town and of the valley of Escombreras, behind the hills, unseen
     # from the water and its fill under the model: where no layer holds a corner about a
-    # point, the fill is read
+    # point, land with no height built (the lead's ruling of 2026-12-11, 16:16; old: the fill
+    # was read)
     def held_about(p):
         for layer in chart.heights:
             fr, fc = layer.global_index(p.lat_deg, p.lon_deg)
@@ -771,7 +825,7 @@ def test_truth_7_964_only_the_land_seen_from_the_water_and_where_the_fill_stands
             p = Position((la + 0.5) / 3600, (lo + 0.5) / 3600)
             if (chart.elevation_at(p) or 0) > 1 and not held_about(p):
                 unseen += 1
-                assert chart.land_height_at(p) == chart.elevation_at(p)
+                assert math.isnan(chart.land_height_at(p))
     assert unseen > 20
 
 
