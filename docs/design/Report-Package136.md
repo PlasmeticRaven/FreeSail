@@ -178,42 +178,56 @@ All in `tests/test_friend_and_foe_136.py`, each reading the ship's state or the 
 
 **The six scenes of the standard**: 1, a late right reply: 7-884, 7-884 b (and 7-893); 2, ships of one company: 7-885, 7-885 b; 3, a captain at other work: 7-886; 4, the player's log: 7-887, 7-887 b, 7-887 c, 7-898; 5, the silent man of war: 7-888, 7-888 b, 7-890 (two hours, no shot), 7-891 (no shot while she gives him no cause), 7-892, 7-893, 7-895, 7-897 (two hours, no shot, at three seeds), 7-899 (two hours, no shot); 6, the struck ship: 7-880, 7-881, 7-882 c.
 
-**The changed copies.** Each is a worktree of 7aac600f with one mend taken out, and the truths it is for run on it (`-k`, two workers); the table says which failed and which passed on the copy. Copy V also runs `tests/test_flags.py` and `tests/test_known_truths.py` for truth 7-435.
+**The changed copies.** Each is a worktree of the build with one mend taken out, and the truths it is for run on it (`-k`, two workers, whatever their tier); the table says which failed and which passed on the copy. Copy V also runs `tests/test_flags.py` and `tests/test_known_truths.py` for truth 7-435. All were run on cdce52d3; the five whose truths include 7-898 (V, Y, Z, Z2 and AG) again on fc9cf185, which differs from cdce52d3 only by truth 7-898 b, the one check taken out of 7-898 (below), and the slow list, and those five rows are fc9cf185's. No file under `freesail/` differs between the two, nor between fc9cf185 and the hash reported.
 
 | Copy | Mend taken out | Truths run (`-k`) | Failed on the copy | Passed on the copy |
 |---|---|---|---|---|
 | A | her own strike holds no small arms | `test_truth_7_880` | 7-880 | none |
 | B | the enemy's strike holds no small arms | `test_truth_7_881` | 7-881 | none |
-| C | engage's _mark as the trunk's | `test_truth_7_882` | 7-882 [engage a ship of the line on both sides]; 7-882 [engage a sixty four on both sides]; 7-882 [engage a sixty-four on both sides]; 7-882 [engage sixty-four on both sides]; 7-882 [engage the ship of the line on both sides]; 7-882 [engage the sixty-four on both sides]; 7-882 b; 7-882 c | none |
+| C | engage's _mark as the trunk's | `test_truth_7_882` | 7-882 (all six spellings); 7-882 b; 7-882 c | none |
 | D | the quarter's side word read as the guns' | `test_truth_7_882_b` | 7-882 b | none |
 | E | a struck ship not filtered from those named | `test_truth_7_882_c` | 7-882 c | none |
 | F | 'fire on any roll' clears nothing | `test_truth_7_883_the_roll` | 7-883 [fire at the level]; 7-883 [fire level]; 7-883 [fire on any roll]; 7-883 [fire on either roll] | none |
 | G | 'uproll'/'downroll' read as separate words only | `test_truth_7_883_b` | 7-883 b | none |
 | H | 'fire as they bear on any roll' sets no firing | `test_truth_7_883_b` | 7-883 b | none |
-| I | line 1: silence under his own colours an enemy (the trunk's verdict) | `884 or 887 or 888 or 890 or 891 or 893` | 7-884; 7-887; 7-888; 7-890; 7-891 [answers the hail]; 7-891 [never]; 7-891 [says nothing of the hail]; 7-893 [False]; 7-893 [True] | none |
-| J | line 3: a judged challenge never looked at again | `884 or 888 or 891 or 893` | 7-884; 7-888; 7-891 [answers the hail]; 7-891 [never]; 7-891 [says nothing of the hail]; 7-893 [False]; 7-893 [True] | none |
-| K | line 4: only a ship under his own orders is no stranger (the trunk's test) | `885` | 7-885 | none |
+| I | line 1: silence under his own colours an enemy (the trunk's verdict) | `884 or 887 or 888 or 890 or 891 or 893 or 897 or 899` | 7-884; 7-887; 7-888; 7-888 b; 7-890; 7-891 [answers the hail]; 7-891 [never]; 7-891 [says nothing of the hail]; 7-893 [False-the hail]; 7-893 [True-the hail]; 7-897 (all twelve cases); 7-899 | 7-884 b; 7-887 b; 7-887 c; 7-893 [False-the signal]; 7-893 [True-the signal] |
+| J | line 3: a judged challenge never looked at again | `884 or 888 or 891 or 893` | 7-884; 7-888; 7-888 b; 7-891 [answers the hail]; 7-891 [never]; 7-891 [says nothing of the hail]; 7-893 [False-the hail]; 7-893 [False-the signal]; 7-893 [True-the hail] | 7-884 b; 7-893 [True-the signal] |
+| K | line 4: only a ship under his own orders is no stranger (the trunk's test) | `885` | 7-885 | 7-885 b |
 | L | line 5: the reply waits its turn as any signal | `886` | 7-886 | none |
-| M | line 6: no line of the reply due | `887` | 7-887 | none |
-| T7 | line 7: no beat to quarters, no stimulus to close her | `884 or 888` | 7-884; 7-888 | none |
+| M | line 6: no line of the reply due | `887` | 7-887 c; 7-887 | 7-887 b |
+| T7 | line 7: no beat to quarters, no stimulus to close her | `884 or 888 or 899` | 7-884; 7-888; 7-888 b; 7-899 | 7-884 b |
 | N | item 6: a doubt of a force he could not fight closed like any other | `890` | 7-890 | none |
-| O | line 8: no hail of doubt | `887 or 888 or 891 or 895` | 7-887; 7-888; 7-891 [answers the hail]; 7-891 [never]; 7-891 [says nothing of the hail]; 7-895 [far to far]; 7-895 [under false colours]; 7-895 [under her own colours] | none |
+| O | line 8: no hail of doubt | `887 or 888 or 891 or 895` | 7-887; 7-888; 7-888 b; 7-891 [answers the hail]; 7-891 [never]; 7-891 [says nothing of the hail]; 7-895 [far to far]; 7-895 [under false colours]; 7-895 [under her own colours] | 7-887 b; 7-887 c |
 | P | item 3: a hail answered before the clock not read | `889` | 7-889 | none |
-| Q | item 4: a shot does not close the challenge | `893` | 7-893 [True] | 7-893 [False] |
+| Q | item 4: a shot does not close the challenge | `893` | 7-893 [True-the signal] | 7-893 [False-the hail]; 7-893 [False-the signal]; 7-893 [True-the hail] |
 | R | item 7: a station's turn not waited for | `891` | 7-891 [answers the hail]; 7-891 [never]; 7-891 [says nothing of the hail] | none |
-| S | item 7: released before its turn, her book does not answer | `892 or 896` | 7-892; 7-896 | none |
+| S | item 7: released before its turn, her book does not answer | `892 or 896` | 7-896 | 7-892 |
 | U | the hail of doubt sends for nobody | `894` | 7-894 [a station at the officer's]; 7-894 [the rules' officer] | none |
-| V | under false colours her book answers the hail of doubt | `895 or 896 or succession_unanswered or 7_435` | test_flags succession; 7-435; 7-895 [far to far]; 7-895 [under false colours] | 7-895 [under her own colours]; 7-896 |
-| W | her book silent at the hail of doubt whatever her colours | `895 or 896 or 892 or 888` | 7-888; 7-892; 7-895 [under her own colours]; 7-896 | 7-895 [far to far]; 7-895 [under false colours] |
+| V | under false colours her book answers the hail of doubt | `891 or 895 or 896 or 898 or succession_unanswered or 7_435` | test_flags' succession; 7-435; 7-891 [answers the hail]; 7-891 [never]; 7-891 [says nothing of the hail]; 7-895 [far to far]; 7-895 [under false colours]; 7-896; 7-898 | 7-895 [under her own colours]; 7-898 b |
+| W | her book silent at the hail of doubt whatever her colours | `895 or 896 or 892 or 888` | 7-888; 7-888 b; 7-892; 7-895 [under her own colours]; 7-896 | 7-895 [far to far]; 7-895 [under false colours] |
+| X | rule 1: nobody answers the hail of doubt for her but her book or her captain | `887 or 888 or 892 or 897` | 7-887; 7-888 b; 7-892; 7-897 (all twelve cases) | 7-887 b; 7-887 c; 7-888 |
+| Y | the hail of doubt says no time | `898` | 7-898 | 7-898 b |
+| Z | item 3: nothing seen of a sail making ready | `898` | 7-898 b; 7-898 | none |
+| Z2 | item 3: her guns seen run out only at the minute's look | `898` | 7-898 b; 7-898 | none |
+| AA | item 4: a reply made to another ship counted right or wrong | `884` | 7-884 b | 7-884 |
+| AB | item 5: the reply due said for a challenge of any service | `887` | 7-887 b | 7-887 c; 7-887 |
+| AC | item 5: the officer sends after the line that reached the station | `887` | 7-887 c | 7-887 b; 7-887 |
+| AD | item 6: no colours and no answer an enemy at once | `888` | 7-888 b | 7-888 |
+| AE | item 9: the hailer's words capitalised within the sentence | `889` | 7-889 | none |
+| AF | item 5: the reply due says doubt whatever colours she shows | `893` | 7-893 [False-the signal]; 7-893 [True-the signal] | 7-893 [False-the hail]; 7-893 [True-the hail] |
+| AG | item 3: her guns said at every running out | `898` | 7-898 b | 7-898 |
+| AH | item 3: a ship of our own company said to stand towards us | `885` | 7-885 b | 7-885 |
+| AI | item 4, the hail's road: her hail words read after a shot | `893` | 7-893 [True-the hail] | 7-893 [False-the hail]; 7-893 [False-the signal]; 7-893 [True-the signal] |
+| AJ | line 3, the hail's road: her hail words not read once an enemy by its silence | `893` | 7-893 [False-the hail] | 7-893 [False-the signal]; 7-893 [True-the hail]; 7-893 [True-the signal] |
 
-**Every one of the 34 cases of the truths fails on at least one copy.** Where a case passes on a copy, the mend taken out there is not the one it holds:
-- 7-893 [False] (no shot) passes on copy Q, which takes out only the closing at a shot.
-- 7-895's own-colours case and 7-896 pass on copy V, which takes out only the silence under false colours. 7-896 passes there because her captain hoists his own colours before his book answers.
-- 7-895's false-colours cases pass on copy W, which silences her whatever her colours.
+**Every one of the 58 cases of the truths fails on at least one copy.** Where a case passes on a copy, the mend taken out there is not the one it holds. Those worth a word:
+- 7-893's four cases each fail on the copy of their own mend (reader D's measure, and here): [False-the signal] on J (line 3, the challenge looked at again), [True-the signal] on Q (a shot closes the challenge), [False-the hail] on AJ (her hail words read once she is an enemy by its silence), [True-the hail] on AI (not after a shot), and the signal's two on AF (the due line's colours). On the hail's road the shot is held by `hail._read_hailer`'s own check, so [True-the hail] passes on Q; and the hail's two also fail on I and J, where no hail of doubt is made.
+- 7-892 passes on S: under her own colours nothing waits for the station's release, so no copy of the release's road can touch it; it fails on X (rule 1) and W.
+- 7-888 passes on X: the revenue cutter's captain is a rules one, whose book answered the hail under her own colours before rule 1 and still does on that copy. 7-888 b, the player's ship showing none, fails on X.
+- 7-895's own-colours case passes on V, as on the hash first reported (V takes out only the silence under false colours), and fails on O and W.
+- 7-884 b, 7-885 b, 7-887 b and 7-887 c pass on the copies of other lines, and each fails on its own: AA, AH, AB and AC (7-887 c on M too).
 
-Each fails where its own mend is out: 7-893 [False] on I and J, 7-895's own-colours case on O and W, 7-896 on S and W, and the false-colours cases on V and O.
-
-Copies I to S, T7, U, V and W were first run on this hash. Copy N's first form took out only half of item 6's guard (`False and A or B` leaves B, the rank clause that catches a seventy-four), and 7-890 passed on it. With the whole guard out, 7-890 fails: the frigate investigates the seventy-four at 480, hails her, judges her an enemy at 2,280 and evades her. The table shows the copy mended. 7-895's own-colours case and 7-896 failed on no copy at first, so copy W was added, and copies O and S were given them to run.
+**What the copies found in pass 2.** Copy AG, taking out the guns said once, first failed nothing: 7-898 had been given a check of it, eight minutes of the action after the first shot, and in that scene the Amethyst's guns are never seen in at the minute's look, so the check could not bite. It was taken out of 7-898, and truth 7-898 b holds the rule where it bit, the shipped first action (one line of the guns in twenty minutes; six on the first form). Copies AI and AJ were added on reader D's word, that the hail's road of 7-893 stands on `_read_hailer`, not `_shot_between`. On the hash first reported: copy N's first form took out only half of item 6's guard (`False and A or B` leaves B, the rank clause that catches a seventy-four), and 7-890 passed on it; with the whole guard out, 7-890 fails. 7-895's own-colours case and 7-896 failed on no copy at first, so copy W was added, and copies O and S were given them to run.
 
 ## 4. What moved, and why
 
