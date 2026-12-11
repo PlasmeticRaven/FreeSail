@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-10, 20:38 UTC (THE TARTANE IS ON THE TRUNK at f6345ce6: package 135's step 1 and the xebec's and polacre's files may begin; OWED BY THE ENGINE AT ONCE, one small hash: her heave-to after getting under way from her anchor, the no-way line that names no order, a boat order dropped unsaid at the anchor, and words). Nudge number: 172.
+Latest note: 2026-12-10, 22:40 UTC (THE XEBEC: her wear's limit and her eased mizen go to the engine, in the tack-reading hash if it is open; the viewer's geometry tests: rows hers, rules the viewer's; the test's rename is the polacre's alone; her masts, stern, yard ids and words stand; her main is her largest sail, the split by the yards; what her report owes at the gate for X3, X5 and X6). Nudge number: 178.
