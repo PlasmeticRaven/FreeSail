@@ -1085,3 +1085,6 @@ Trunk push check 1993 (keys merge) still queued at 21:13.
 
 == 2026-12-11 21:17 UTC ==
 OWNER (21:1x) BOOKED: rendering the spaces below (gunroom, hold, sail-room, cabin): stand-ins now-ish with basic dimensions and a feature or two, detail later; "needn't necessarily be added to the build immediately unless you think it need be now". RECORDED in CarriedForward section 5 (trunk pushed). MY PLACING: not now; a package of its own after the view's step 9; ask the viewer NOW only for a paragraph in the plan (what a view from inside the hull wants of the steps not yet built) -> PUT IN NUDGE 227 with the heave-to's list.
+
+== 2026-12-11 21:20 UTC ==
+OWNER approved my placing of the spaces below ("That sounds just fine to me") and JOINED it to the quarterdeck view of note 7 (10 Dec notes): an eye at a person's height, on deck or below, that turns about; no FPS controls; point-and-click to move. RECORDED (trunk 5-section entry extended; pushed). For NUDGE 227: ask the viewer for the paragraph in the plan (eye inside the hull + eye on deck; what the page is told of a person's place; what ship files hold of rooms).
