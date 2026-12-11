@@ -445,7 +445,7 @@ def test_truth_7_915_catches_the_leak_a_reader_planted(tmp_path, monkeypatch):
     assert "served the judge's 'denmark'" in wrong, wrong
 
 
-class _ServedLlama:
+class _ServedDoor:
     """The fake model server of test_regatta, every request's messages kept: what the door
     served the model."""
 
@@ -477,7 +477,7 @@ def _check_the_door(tmp_path: Path) -> list[str]:
     records = tmp_path / "consent"
     _yes_on_record(records, DOOR_GGUF)
     course = RG.load_course(_write(tmp_path, LEAK_COURSE + "situation: true\n", "door.yaml"))
-    server = _ServedLlama()
+    server = _ServedDoor()
     world, judge, identity, code = RG.run_door(
         course,
         "local",
