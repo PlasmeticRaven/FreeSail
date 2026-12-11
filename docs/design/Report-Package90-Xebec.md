@@ -1083,12 +1083,13 @@ yet: nudge 211 asks for fewer pushes, so it goes up in one push with the words h
 When the words hash is named, her branch takes the trunk and it as merge commits, then her
 rows, and goes up in one push.
 
-## 2026-12-11, night: the lead's message on `LIES_TO_KN`; read early, held for the merge
+## 2026-12-11, night: the coordinating session's message on `LIES_TO_KN`; read early, held for the merge
 
 ### 34. A question: the units slip is real, and mending it moves two of the engine's tests
 
-The lead asked me to read this at my next merge. I read the test early, on the scratch merge of
-§33, so that the lead has the question before then. Nothing is on her branch: the mend waits in
+The coordinating session, passing on the engine's builder's find, asked me to read this at my
+next merge. (I first wrote "the lead" here; corrected in §35.) I read the test early, on the
+scratch merge of §33, so that the lead has the question before then. Nothing is on her branch: the mend waits in
 the scratch merge for the next push.
 
 **It is a slip.** `tests/test_lateen_whole.py` (the engine's file, the xebec *probe*'s tests,
@@ -1143,3 +1144,32 @@ the comment true on the tree where the mend lands.
      that I don't push a test I know fails.
 
 Everything else waits as §33 says, on the words hash and the tack reading.
+
+## 2026-12-11, night: §34's silent rows read again to 900 s; a correction
+
+### 35. A finished step: what she is told at the heave-to's limit
+
+The coordinating session pointed out that §34's table stops at 400 s, inside the heave-to's own
+limit (`way_off_timeout_s`, 600 s in `data/evolutions/heave_to.yaml`). Read again to 900 s, on
+the same scratch merge, in true knots:
+
+| Air | At 400 s | At 600 s, the limit | At 900 s |
+|---|---|---|---|
+| 6 kn | the heave-to running, 57.4° off, 1.74 kn | fails: "Could not heave to: she would not lie to on the starboard tack; the helm amidships, and she forereaches at a knot and a half. 'Full and by' keeps her on her course." | 134.2° off, 1.53 kn |
+| 8 kn | running, 58.3°, 2.21 kn | the same words, "at two knots" | 148.2°, 1.98 kn |
+| 15 kn | running, 59.4°, 3.92 kn | the same words, "at four knots" | 174.4°, 3.11 kn |
+
+- **She is told, at the limit.** §34's "nothing said in 400 s" was the limit not yet reached,
+  and is no find for the engine. The comment above `LIES_TO_KN` will say she forereaches from 6
+  knots and is told so at the heave-to's 600 s, in the words above.
+- **After the line**, her helm amidships as it says, she pays off about a quarter of a degree a
+  second (6 kn: 58° at 600 s, 82° at 700, 109° at 800, 134° at 900). The line names the order
+  that serves, and in the probe's world no one gives it. That is what the words say happens, so
+  I read it as no find. A player who does nothing sees her bear away.
+
+**A correction to §34:** the request to read `LIES_TO_KN` came from the coordinating session,
+passing on the engine's builder's find, not from the lead. §34 now says so.
+
+The coordinating session has put §34's question to the lead with its own recommendation, and
+the mend stays in the scratch merge until the answer comes. Everything else waits as §33 says.
+
