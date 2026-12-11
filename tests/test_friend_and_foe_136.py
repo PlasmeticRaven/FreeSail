@@ -800,3 +800,212 @@ def test_truth_7_893_an_enemy_by_the_hails_silence_is_cleared_by_a_right_reply_u
         assert [e.text for e in late] == [
             "The frigate answers the private signal rightly, late: one of ours."
         ]
+
+
+# -- 7-894: the hail of doubt sends for the captain wherever he is ------------------------------
+
+
+@pytest.mark.parametrize("watch", ["the rules' officer", "a station at the officer's"])
+def test_truth_7_894_the_hail_of_doubt_sends_for_the_captain_asleep_below(tmp_path, watch):
+    """The lead's word of 11 December: the hail of doubt is the one hail whose silence makes her
+    an enemy, so it wakes the station that commands her wherever it is, in the deck's words (the
+    captain is sent for; the owner's note 15, "a false-alarm wake is better than a slept-through
+    event"). The player's frigate, her captain's station held by a fake that turns in below
+    (tired by hand) when the challenge's line has woken it; the Amethyst holds her in doubt,
+    closes and hails her. At the hail's tick the captain is sent for (`report.called`, of the
+    hail), once, and the call ends his sleep (his station resumes, "Sent for"). With the rules
+    keeping the officer's watch the call is Mr Pearce's, as before (measured on the build before
+    this: a tick after the hail, 1,501 for 1,500); with a station at the officer's, whose words
+    are its own, the deck's ("The captain is sent for: ..."), where before nobody sent and he
+    slept through the hail."""
+    from freesail.agents import Fake, Harness, SamplingPolicy, call, reply
+    from freesail.agents.agent import captain
+    from tests.test_knowledge import _officer_seated
+    from tests.test_people import _behind
+
+    w = _challenge_world(tmp_path)
+    if watch == "a station at the officer's":
+        _officer_seated(w)
+        w.submit("you have the deck")
+    glass = reply("", call("stand_by", until="a glass"))
+    sleep = reply("", call("stand_by", until="asleep below until called"))
+    st = captain(SamplingPolicy.in_lockstep(600, "notable", "urgent"), world=w)
+    # turned in at the challenge's line, and again if the rules' officer then sends for him
+    h = Harness(w, st, Fake([glass, sleep, sleep], when_done=glass), save=lambda _w, _why: None)
+    h.model_name, h.door = "the fake", "runner"
+    cap = w.people.captain
+    h.start()
+    w.run(60)
+    _behind(w, cap.needs, awake=30)  # tired: he turns in at his next turn (the challenge's)
+    asleep_at = None
+    for _ in range(60):
+        before = cap.needs.asleep
+        w.run(60)
+        heard = [e for e in w.log if e.kind == "hail.heard"]
+        if heard:
+            asleep_at = before
+            break
+    assert heard and asleep_at == "below", (asleep_at, [e.text for e in heard])
+    hailed = heard[0].tick
+    called = [e for e in w.log if e.kind == "report.called" and e.tick >= hailed]
+    assert len(called) == 1 and called[0].tick == hailed, [(e.tick, e.text) for e in called]
+    assert called[0].data["of"] == "hail.heard" and called[0].data["to"] == cap.name
+    words = "A frigate, within hail, hails us: 'What ship is that?'"
+    if watch == "the rules' officer":
+        assert called[0].text.startswith(f"Mr Pearce sends for the captain: {words[:1].lower()}")
+    else:
+        assert called[0].text.startswith(f"The captain is sent for: {words[:1].lower()}")
+    assert words[1:] in called[0].text
+    woke = [e.text for e in w.log if e.kind == "agent.resumed" and e.tick == hailed]
+    assert any(t.startswith("[captain] Sent for: ") for t in woke), woke  # his sleep ended
+
+
+# -- 7-895: under colours not her own she makes no answer to the hail of doubt ------------------
+
+
+@pytest.mark.parametrize("road", ["far to far", "under false colours", "under her own colours"])
+def test_truth_7_895_under_false_colours_she_makes_no_answer_to_the_hail_of_doubt(tmp_path, road):
+    """The lead's word of 11 December: a ship under false colours makes no answer to the hail of
+    doubt (she cannot pass the hail, and will not give herself up to it), and is an enemy by the
+    hail unanswered when its five minutes are out; a rules captain's ship answers the hail by her
+    book at once only when the colours she shows are her own. Every other hail is answered as
+    before (a privateer under false colours lies by the merchant's table, package 71).
+
+    - far to far: two far ships, the Amethyst on her station and a French frigate under British
+      colours a mile and a half to the north; challenged, she makes no answer and is held in
+      doubt; brought within hail (placed three cables off, the far chase being slow to close),
+      she is hailed, makes no answer, and is an enemy five minutes on.
+    - under false colours: the Amethyst (a full hull in the player's scene) hails a far French
+      frigate under British colours brought within hail: no answer, an enemy five minutes on.
+    - under her own colours: the same with a British frigate who has no table to answer the
+      signal with: she answers the hail by her book, "His Majesty's ship Hortense", and is one
+      of ours."""
+    from freesail.world.geo import destination
+
+    if road == "far to far":
+        from tests.test_brains import put, world_at
+
+        w = world_at(49.5, -5.5)
+        a = put(
+            w,
+            "frigate",
+            "britain",
+            "49 40 N 5 30 W",
+            "patrolling off the Lizard within 10 miles",
+            intent="keep the station off the Lizard within 10 miles",
+            name="Amethyst",
+        )
+        her = put(
+            w,
+            "frigate",
+            "france",
+            "49 41.5 N 5 30 W",
+            "in company with the ship within 3 cables",
+            colours="British",
+            name="Hortense",
+        )
+        assert a.crew is None and her.crew is None
+        doubted = None
+        for _ in range(20):
+            w.run(60)
+            if (a.brain.recognised.get(her.id) or {}).get("doubt"):
+                doubted = int(w.clock.tick)
+                break
+        assert doubted is not None
+        her.position = destination(a.position, 90.0, 300.0)
+        w.run(600)
+        story = [words for _, words in a.story]
+        assert "hailed Hortense: 'What ship is that?'" in story, story
+        hailed = next(t for t, words in a.story if words.startswith("hailed Hortense"))
+        assert (hailed, "hailed by the ship: 'What ship is that?'; made no answer") in her.story
+        enemy = [
+            t for t, words in a.story if words.endswith("no answer to the hail either: an enemy")
+        ]
+        assert enemy == [hailed + 300], a.story
+        assert a.brain.recognised[her.id] == {
+            "nation": "britain",
+            "how": "the hail unanswered",
+            "enemy": True,
+        }
+        return
+    nation, colours = (
+        ("france", "British") if road == "under false colours" else ("britain", "shown")
+    )
+    hortense = f"""  - {{id: hortense, description: frigate, name: Hortense, nation: {nation},
+     position: 49 33.2 N 5 30.0 W, goal: "in company with the ship", colours: {colours},
+     heading_deg: 0}}"""
+    w = _challenge_world(
+        tmp_path, ships=AMETHYST.replace("49 31.0 N", "49 33.0 N") + "\n" + hortense
+    )
+    a, her = w.vessels.get("amethyst"), w.vessels.get("hortense")
+    for _ in range(20):
+        w.run(60)
+        if _known(w, "amethyst", "hortense").get("doubt"):
+            break
+    assert _known(w, "amethyst", "hortense").get("doubt") is True
+    her.position = destination(a.position, 180.0, 2 * 185.2)
+    w.run(600)
+    assert a.crew is not None and her.crew is None  # a full hull hails a far ship
+    hails = [e for e in _her_log(w, "amethyst") if e.kind == "hail.made"]
+    assert hails and hails[0].text == "Hailed a frigate by the trumpet: 'What ship is that?'."
+    hailed = hails[0].tick
+    answered = [e.text for e in _her_log(w, "amethyst") if e.kind == "hail.answered"]
+    judged = [e for e in _her_lines(w, "amethyst", "signal.private_judged") if e.tick > hailed]
+    if road == "under false colours":
+        assert answered == []
+        assert (hailed, "hailed by the ship: 'What ship is that?'; made no answer") in her.story
+        assert [(e.tick, e.text) for e in judged] == [
+            (hailed + 300, "The frigate makes no answer to the hail either: an enemy.")
+        ]
+        assert _known(w, "amethyst", "hortense")["enemy"] is True
+    else:
+        assert answered == [
+            "A frigate answers the hail: 'His Majesty's ship Hortense. And what ship is that?'."
+        ]
+        assert [(e.tick, e.text) for e in judged] == [
+            (hailed + 60, "The frigate has answered our hail rightly: one of ours.")
+        ]
+        assert _known(w, "amethyst", "hortense")["enemy"] is False
+        assert _no_shot_between(w, "amethyst", "hortense")
+
+
+# -- 7-896: a station released before its turn, under false colours ----------------------------
+
+
+def test_truth_7_896_released_under_false_colours_her_captain_shows_his_own_before_his_book_answers(
+    tmp_path,
+):
+    """The lead's word on the hail's five minutes and of 11 December together: a French frigate
+    (the player's, her own rules captain commanding, her captain's station held by a late door)
+    under British colours, challenged in the British form, makes no answer (her table is French),
+    is held in doubt by the Amethyst and hailed; the station is released a minute on. Her rules
+    captain does not answer under colours not his own: he hoists his true colours (his doctrine:
+    a King's ship's captain flies his own), and only then does her book answer the hail, as what
+    she is ("The French national ship ..."), and the Amethyst holds her an enemy by her own word."""
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    path = tmp_path / "challenge136f.yaml"
+    path.write_text(
+        textwrap.dedent(CHALLENGE_SCENE)
+        .format(ship=FRIGATE, intent=STATION, ships=AMETHYST)
+        .replace("nation: britain\nship:", "nation: france\nship:")
+    )
+    sf = load_scenario(str(path))
+    w = make_scenario_world(sf)
+    begin(w, sf)
+    assert w.submit("hoist British colours").kind == "colours.changed"
+    h = _seated_late(w)
+    hailed = _until_hailed(w, h)
+    w.run(60)
+    h.stand_down("the owner's word", by="the owner")
+    released = int(w.clock.tick)
+    w.run(300)
+    true = [e for e in w.log if e.kind == "colours.changed" and e.tick > hailed]
+    assert true and true[0].text.startswith("Her true colours hoisted: French colours"), [
+        e.text for e in true
+    ]
+    booked = [e for e in w.log if e.kind == "hail.answered" and "by her book" in e.text]
+    assert booked and booked[0].tick > true[0].tick >= released, (released, true[0].tick)
+    assert "The French national ship" in booked[0].text
+    judged = [e for e in _her_lines(w, "amethyst", "signal.private_judged") if e.tick > hailed]
+    assert judged and judged[0].text == "The frigate answers our hail as a French ship: an enemy."

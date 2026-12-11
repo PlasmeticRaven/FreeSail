@@ -812,8 +812,10 @@ she answers it or our hail", and the clearing lines that may follow it); a chall
 us, our reply due (`signal.private_due`, urgent, waking a sleeper: "The private signal is made
 to us: our reply is due by 10:07; ..."); a hail heard (`hail.heard`, urgent: "The frigate,
 within hail, hails us: 'What ship is that?'", carried under `heard` in the station's next
-sample as the deck's conversation is; a hail of doubt adds that an answer is wanted) and
-answered (`hail.answered`); a light seen at night and a bell
+sample as the deck's conversation is; a hail of doubt adds that an answer is wanted, and the
+captain is sent for (`report.called`, waking him asleep, wherever he is aboard: "Mr Pearce sends
+for the captain: ...", or "The captain is sent for: ..." where a station keeps the officer's
+watch)) and answered (`hail.answered`); a light seen at night and a bell
 or a gun heard in fog (`lookout.sighting`); a shot under false colours (`action.false_colours`,
 urgent). The events for `at` and a stand-by: `her colours change`, `she hoists her colours`,
 `she hauls down her colours`, `a signal made`, `a signal seen`, `a signal read`, `a signal

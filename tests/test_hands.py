@@ -163,7 +163,8 @@ def test_crew_request_reads_the_files_crew_line():
 # The evolutions that ask for no hands of the bill: the routine's two (call_all_hands, pipe_down;
 # the lead's package 19 brief), and the reply to the private signal, run up by the signal hands,
 # who are none of the bill (package 136, the lead's rule of 10 December 2026: the reply goes up at
-# once, behind no work; with a hand of the bill asked for it waited a wear's quarter hour for one)
+# once, behind no work; with a hand of the bill asked for it waited for the wear in hand to be done,
+# up 384 s after the order, past the challenger's five minutes)
 NO_HANDS_OF_THE_BILL = ("call_all_hands", "pipe_down", "answer_private_signal")
 
 

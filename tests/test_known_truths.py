@@ -16343,9 +16343,10 @@ def test_truth_7_435_the_private_signals_in_succession_unanswered_make_her_an_en
 
     OLD (71's rule, to package 136): her captain held the silent frigate an enemy by the tell.
     NEW (package 136, the owner's standard of 10 December; the lead's word that this truth may be
-    reworded so long as the bluff still fails and the road is said): she is held in doubt, her
-    captain beats to quarters and hails her within hail, and she answers the hail as a French
-    ship: an enemy by her own word (`tests/test_flags.py`)."""
+    reworded so long as the bluff still fails and the road is said; and of 11 December, that a
+    ship under false colours makes no answer to the hail of doubt): she is held in doubt, her
+    captain beats to quarters and hails her within hail, and she makes no answer to the hail
+    either: an enemy (`tests/test_flags.py`)."""
     from tests.test_flags import (
         test_a_stranger_answers_the_challenge_made_in_her_own_form_and_no_other,
         test_a_table_not_held_is_refused_in_words_and_the_tables_held_are_named,

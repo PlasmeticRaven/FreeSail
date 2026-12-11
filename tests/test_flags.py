@@ -214,9 +214,11 @@ def test_the_private_signals_in_succession_unanswered_make_her_an_enemy():
     man of war's rig, no answer). NEW (package 136, the owner's standard of 10 December: a rules
     captain never fires first on a ship that shows his own colours; doubt makes him wary, only a
     hostile act makes him fight): she is held in doubt, he beats to quarters, and within hail he
-    hails her; she answers as what she is, a French ship, and is an enemy by her own word, so the
-    bluff of the false colours still fails. She is put keeping company with the ship within
-    three cables (she went for Brest before, out of hail, and was an enemy by the signal alone)."""
+    hails her; under colours not her own she makes no answer to the hail either (she cannot pass
+    it, and will not give herself up to it: the lead's word of 11 December), and is an enemy when
+    its five minutes are out, so the bluff of the false colours still fails. She is put keeping
+    company with the ship within three cables (she went for Brest before, out of hail, and was an
+    enemy by the signal alone)."""
     from tests.test_brains import put
 
     w = _succession_world()
@@ -249,11 +251,22 @@ def test_the_private_signals_in_succession_unanswered_make_her_an_enemy():
     w.run(300)
     hailed = [e for e in w.log if e.kind == "hail.made" and e.tick > doubted]
     assert hailed and hailed[0].text == "Hailed a frigate by the trumpet: 'What ship is that?'."
-    answered = [e.text for e in w.log if e.kind == "hail.answered" and e.tick == hailed[0].tick]
-    assert answered and "French" in answered[0]
-    judged = [e.text for e in w.log if e.kind == "signal.private_judged"]
-    assert judged[1:] == ["The frigate answers our hail as a French ship: an enemy."]
-    assert w.captain.recognised["ship-1"] == {"nation": "france", "how": "the hail", "enemy": True}
+    assert not [e for e in w.log if e.kind == "hail.answered" and e.tick >= hailed[0].tick]
+    hortense = w.vessels.get("ship-1")
+    assert (hailed[0].tick, "hailed by the ship: 'What ship is that?'; made no answer") in list(
+        hortense.story
+    ), hortense.story
+    w.run(300)
+    judged = [e for e in w.log if e.kind == "signal.private_judged"]
+    assert [e.text for e in judged[1:]] == [
+        "The frigate makes no answer to the hail either: an enemy."
+    ]
+    assert judged[1].tick == hailed[0].tick + 300
+    assert w.captain.recognised["ship-1"] == {
+        "nation": "britain",
+        "how": "the hail unanswered",
+        "enemy": True,
+    }
 
 
 def test_a_stranger_answers_the_challenge_made_in_her_own_form_and_no_other():

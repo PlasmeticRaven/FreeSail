@@ -1042,13 +1042,15 @@ def _hail_in_doubt(cap: Any, p: Any, c: dict[str, Any], sid: str, body: Any, tic
 def _table_answers(cap: Any, sid: str, body: Any, tick: int) -> None:
     """Her book's answer to a hail of doubt left for a station that was released or paused
     before its turn (the lead's word on the hail's five minutes): by table, read for her nation
-    as any answer is."""
+    as any answer is; none under colours not her own (`hail.under_false_colours`)."""
     from freesail.world import hail as H
 
     said = DOUBT_HAIL_WORDS
     other = getattr(body, "crew", None)
     near = not (getattr(cap, "vessel", None) is not None and cap.vessel.crew is None)
     hailer_world = cap.world if near else _root_world(cap)
+    if H.under_false_colours(body, other):
+        return  # her book makes no answer under colours not her own: the five minutes run
     answer = H.answer_by_table(hailer_world, body, said, other_world=other)
     if other is not None:
         other.record(
@@ -1092,16 +1094,27 @@ def _hail_near(cap: Any, body: Any, tick: int) -> bool:
 
 def _hail_far(cap: Any, sid: str, body: Any, tick: int) -> bool:
     """The far body's hail of doubt: a rules captain's ship is spoken by the standard exchange
-    (`FarCaptain.speak`, each reading the other's nation); a ship whose answer is the player's
-    or a station's hears it on her deck, and her `say to her` is read by this captain
-    (`hail._read_hailer`)."""
+    (`FarCaptain.speak`, each reading the other's nation), and makes no answer under colours not
+    her own (`hail.under_false_colours`); a ship whose answer is the player's or a station's
+    hears it on her deck, her captain sent for where he is asleep or below, and her `say to her`
+    is read by this captain (`hail._read_hailer`)."""
     from freesail.world import hail as H
 
     said = DOUBT_HAIL_WORDS
-    if _answers_by_table(body) and getattr(body, "brain", None) is not None:
+    other = getattr(body, "crew", None)
+    table = _answers_by_table(body)
+    if table and H.under_false_colours(body, other):
+        # her book makes no answer under colours not her own (the lead's word of 11 December):
+        # the five minutes run on the game's clock, and her silence makes her an enemy
+        _story(cap.vessel, tick, f"hailed {str(getattr(body, 'name', '') or 'her')}: '{said}'")
+        if other is not None:
+            H.hear_hail(other, cap.vessel, said, tick)  # heard on her deck all the same
+        else:
+            H._story_of(body, tick, f"hailed by {_who_far(cap)}: '{said}'; made no answer")
+        return True
+    if table and getattr(body, "brain", None) is not None:
         cap.speak(sid)
         return True
-    other = getattr(body, "crew", None)
     _story(cap.vessel, tick, f"hailed {str(getattr(body, 'name', '') or 'her')}: '{said}'")
     if other is None:
         answer = H.answer_by_table(_root_world(cap), body, said, other_world=None)
@@ -1118,6 +1131,12 @@ def _hail_far(cap: Any, sid: str, body: Any, tick: int) -> bool:
 # The wait for the answer to each hoist of the private signals made in succession (package 76,
 # item 8: "three minutes at a hoist", the brief's truth 7-435; judgement)
 SUCCESSION_WAIT_S = 180
+
+
+def _who_far(cap: Any) -> str:
+    """The far captain's ship as a stranger names her: her rig ('the ship', 'the brig')."""
+    kind = str(getattr(getattr(cap, "vessel", None), "kind", "") or "")
+    return f"the {kind.removeprefix('a ').removeprefix('an ')}" if kind else "a sail"
 
 
 def _adjective(nations: Any, nid: str) -> str:
