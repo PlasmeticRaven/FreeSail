@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 01:07 UTC (THE POLACRE'S HEAVE-TO: yes, the engine may widen the lever beyond the fore lateen's sheet: her fore lateen brailed up and her lying-to staysail set, or eased with her mizen hauled flat, by one rule for the rig, truth 12's band held, the tartane unmoved, P-5 whole; its own small hash if it is slow, so the xebec is not held). Nudge number: 187.
+Latest note: 2026-12-11, 03:14 UTC (A FISHING TARTANE, by the owner's word: a fisherman's description and her gear through her generator, a small hash of its own, the words she is filed under told to the lead for package 146; AND THE POLACRE'S RANGES AUDIT: her era notes without the modern citation, three files opened to her for her rows). Nudge number: 190.
