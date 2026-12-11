@@ -1,5 +1,18 @@
 # Carried faults 88 and 89: where the Windows day first parts in what is decided
 
+**Read this first (added when the tide's patch was in, 6167b37c).** What follows was read
+before the tide's amplitude was made by `math.hypot`. With that patch's arithmetic the
+probe sailed both days on Windows again (its fifth run):
+
+- **Fault 88 stands.** The merchant brig still takes the ground on Windows (2,935 lines,
+  thirteen groundings, anchored once at 100,918, the tin never sold), her fix at 93,300 s
+  as described below.
+- **Fault 89 is not reproduced.** On Windows the trade stranger's schooner is no longer
+  fired on: her captain's states and their seconds, her 1,347 lines and every pinned count
+  are Linux's (evading 14,640 to 57,840, beating at 60,240, no gun fired). Her trial
+  carries no mark on any system. The tick below is where the Windows day decided otherwise
+  BEFORE the patch, kept for whoever looks at how near that trial sails to its margin.
+
 Package 128, step 3, for the captains' pass. Read from the probe's logs of the two days
 as sailed in the cloud on the tree 77e94b02 (the trunk merged at 4fd1ccd0), the
 reference system (ubuntu-24.04) beside Windows; nothing here is mended.

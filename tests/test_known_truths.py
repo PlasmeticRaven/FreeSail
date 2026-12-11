@@ -87,6 +87,7 @@ from freesail import units
 from freesail.api.session import make_world
 from freesail.core.events import Severity
 from freesail.core.world import Scenario, World
+from tests.systems import as_pinned, digest_as_pinned
 from tests.test_lee_ports import LOWEST_LEE_PORT, RAZEE_DECKS  # truth 7-190's rows
 
 FRIGATE = "data/ships/frigate-36.yaml"
@@ -3684,7 +3685,8 @@ def test_the_schooner_sails_the_passage_with_her_octant_and_the_log_every_two_ho
     # her full" while she was brought to, she ran on into the channel off St Anthony's)
     assert 5.0 < units.m_to_fathoms(riding.depth_m) < 20.0 and riding.scope_fathoms >= 30.0
     assert _miles(world.position, world.navigation.account_now()) < 1.0
-    assert len(log) == GATE_5B_SCHOONER_LINES and log.digest()[:16] == GATE_5B_SCHOONER_DIGEST
+    assert len(log) == GATE_5B_SCHOONER_LINES  # on every system since the tide's patch
+    assert digest_as_pinned(log.digest()[:16], GATE_5B_SCHOONER_DIGEST)  # the reference system's
 
 
 def test_the_schooners_pilot_boards_before_she_runs_in(gate_5b_schooner):
@@ -4861,6 +4863,16 @@ GATE_6A_INTENT_STATES = [  # (tick, state): the books loaded and unloaded by nam
 ]
 # Tregenza out; Le Floch in (101580 at 56, 101100 at 45c)
 GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
+# Package 128, step 3: the passage on Windows, measured in the cloud with the tide's patch
+# (the step's probe, on Windows Server with Python 3.11; docs/dev/census/step3/): the same
+# day to the pilot's second boarding at 108,480 s, then her coming to the road a minute
+# behind Linux's. The pilot's wait said at 110,040 for 109,980; the bower let go at 110,371
+# for 110,305 (in ten fathoms on both); in port at 110,400 for 110,340; brought up at
+# 111,302 for 111,238; the boat for the prices at 111,420 for 111,300; 2,127 lines for
+# 2,108. Each pinned exactly for its own system (`tests/systems.py`).
+GATE_6A_INTENT_STATES_WINDOWS = [*GATE_6A_INTENT_STATES[:-1], (110400, "in port")]
+GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110371]
+GATE_6A_INTENT_LINES_WINDOWS = 2127
 # package 45c: the pilot of Brest given the conn at 104220 cons her by his track from his
 # station, Bertheaume, leg by leg through the Goulet (two hours, the book's bearings every
 # five minutes the while: two hundred and forty lines more), the berth said at 111120 on the
@@ -4974,7 +4986,7 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     assert cap.intent is not None and cap.intent.words == "trade tin from Falmouth to Brest"
     assert cap.active and cap.commands and cap.state == "in port"
     states = [(e.tick, e.data["state"]) for e in log if e.kind == "captain.state"]
-    assert states == GATE_6A_INTENT_STATES
+    assert as_pinned(states, linux=GATE_6A_INTENT_STATES, windows=GATE_6A_INTENT_STATES_WINDOWS)
     bargains = [e for e in log if e.kind == "market.bargain"]
     # package 58b: the tin unsold in the 36 hours, the pilot waiting in the road
     assert [e.tick for e in bargains] == [GATE_6A_INTENT_BOUGHT_TICK]
@@ -4989,7 +5001,11 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     assert aboard == GATE_6A_INTENT_PILOT_ABOARD_TICKS
     assert [e.tick for e in log if e.kind == "port.pilot_left"] == GATE_6A_INTENT_PILOT_LEFT_TICKS
     assert [e.tick for e in log if e.kind == "reckoning.noon"] == GATE_6A_INTENT_NOON_TICKS
-    assert [e.tick for e in log if e.kind == "ship.anchored"] == GATE_6A_INTENT_ANCHORED_TICKS
+    assert as_pinned(
+        [e.tick for e in log if e.kind == "ship.anchored"],
+        linux=GATE_6A_INTENT_ANCHORED_TICKS,
+        windows=GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS,
+    )
     # package 37p: in 13 fathoms (twelve and a half before)
     # package 45: twelve fathoms where the pilot conned her to (13 at 37p)
     # package 45c: the Bay's road on its twelve fathoms, let go in thirteen and a half
@@ -4999,12 +5015,14 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     # package 58b: in the road of Bertheaume, brought up by the pilot to wait, in ten
     assert "in ten fathoms" in [e for e in log if e.kind == "ship.anchored"][1].text
     waits = [e for e in log if e.kind == "port.pilot_waits"]
-    assert [e.tick for e in waits] == [109980]
+    assert as_pinned([e.tick for e in waits], linux=[109980], windows=[110040])
     assert "wait for the flood to slacken" in waits[0].text
     brought = [e.tick for e in log if e.kind == "ship.brought_up"]
-    assert brought[-1] == GATE_6A_INTENT_BROUGHT_UP_TICK
+    assert as_pinned(brought[-1], linux=GATE_6A_INTENT_BROUGHT_UP_TICK, windows=111302)
     prices = [e for e in _by_rule(log) if "for the prices" in e.text]
-    assert prices and prices[0].tick == GATE_6A_INTENT_BOAT_FOR_PRICES_TICK
+    assert prices and as_pinned(
+        prices[0].tick, linux=GATE_6A_INTENT_BOAT_FOR_PRICES_TICK, windows=111420
+    )
     assert not [e for e in log if e.kind == "ship.aground"]
     # package 68: the best bower let go in the Bay drags from 110962 and holds again,
     # having come home twenty fathoms, before she is brought up (no dragging before 68)
@@ -5014,7 +5032,8 @@ def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a
     # and never journaled
     assert any(e.kind == "order.accepted" for e in _by_rule(log))
     assert {actor for _, actor, _ in world.journal} <= {"captain"}
-    assert len(log) == GATE_6A_INTENT_LINES and log.digest()[:16] == GATE_6A_INTENT_DIGEST
+    assert as_pinned(len(log), linux=GATE_6A_INTENT_LINES, windows=GATE_6A_INTENT_LINES_WINDOWS)
+    assert digest_as_pinned(log.digest()[:16], GATE_6A_INTENT_DIGEST)  # the reference system's
 
 
 def test_the_schooner_on_an_intent_alone_replays_to_the_same_digest(gate_6a_intent):

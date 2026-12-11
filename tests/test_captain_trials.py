@@ -11,12 +11,11 @@ the ship's at the prompt makes the captain stand aside, `captain: carry on` give
 
 from __future__ import annotations
 
-import sys
-
 import pytest
 
 from freesail.core.world import World
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+from tests.systems import digest_as_pinned
 
 TRIALS = "data/scenarios/trials"
 HOURS = 20
@@ -231,7 +230,9 @@ def test_in_a_gale_with_sea_room_she_heaves_to_and_claws_off_a_lee_shore_by_turn
     assert not [e for e in w.log if e.kind == "ship.aground"]
     assert [e.tick for e in w.log if e.kind == "ship.hove_to"]
     assert len(w.log) == TRIAL_STATION_GALE_LINES
-    assert w.log.digest()[:16] == TRIAL_STATION_GALE_DIGEST
+    assert digest_as_pinned(
+        w.log.digest()[:16], TRIAL_STATION_GALE_DIGEST
+    )  # the reference system's
 
 
 # package 37p: lying a-try from 19440 and on passage from 37740 to the end (before,
@@ -440,18 +441,12 @@ def trade_stranger():
     return trial("trial-trade-stranger")
 
 
-# Carried fault 89 (package 128, step 3; the owner's leave of 11 December for this mark on
-# Windows alone): on Windows the schooner is fired on at 25,621 s ("A brig-sloop of war
-# opens fire on us at 5 cables."), which this trial forbids; her captain's hauling-off mark
-# first differs from the reference's at 20,640 s, by a tenth of a minute of latitude. Exact
-# on the reference system; a strict expected failure on Windows, which fails and comes off
-# the day she is not fired on there.
-@pytest.mark.xfail(
-    sys.platform.startswith("win"),
-    strict=True,
-    raises=AssertionError,
-    reason="carried fault 89: on Windows the trade stranger's schooner is fired on at 25,621 s",
-)
+# Carried fault 89 as it was (package 128, step 3): on Windows the schooner was fired on at
+# 25,621 s, her captain's hauling-off mark a tenth of a minute of latitude from the
+# reference's at 20,640 s. With the tide's amplitude made by `math.hypot` (carried fault
+# 74's patch) she is not: the step's probe sailed this day on Windows with that arithmetic,
+# and her states, their seconds and her 1,347 lines are Linux's, no gun fired. So the trial
+# stands unmarked on every system, its digest the reference system's alone.
 def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_wind(trade_stranger):
     """A British schooner bound for Falmouth (the merchant's doctrine by her wardroom
     file's binding, a master commanding, whatever the muster says), a French brig-sloop
@@ -492,7 +487,9 @@ def test_the_merchant_hauls_off_from_a_privateer_and_waits_in_the_road_for_a_win
     # package 88; beating for it since package 133, her evasion ended at 57840 (as above)
     assert cap.state == "beating" and cap.intent is not None
     assert len(w.log) == TRIAL_TRADE_STRANGER_LINES
-    assert w.log.digest()[:16] == TRIAL_TRADE_STRANGER_DIGEST
+    assert digest_as_pinned(
+        w.log.digest()[:16], TRIAL_TRADE_STRANGER_DIGEST
+    )  # the reference system's
     assert not [e for e in w.log if e.kind == "ship.aground"]  # package 43b: no xfail
 
 
@@ -512,7 +509,15 @@ TRIAL_TRADE_THICK_STATES = [
 ]
 TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at package 37p)
 # package 127: 2 turn-waits, 1 fill-away (426 before), the states unmoved
-TRIAL_TRADE_THICK_LINES = 429  # package 58b (489 at 56, the glass; 482 at 45)
+# package 128, step 3 (the tide's amplitude by `math.hypot`, carried fault 74's patch; the
+# one pinned day of the whole suite it moves on the reference system): 427 lines for 429,
+# the states and the anchored tick unmoved. At anchor in the road two changes of her motion
+# are not said (motion.change 10 for 12: "Pitching into it." at 25,200 s and "Rolling." at
+# 25,620 s), the tide's height there differing in its last place; on the way in one line
+# falls a second sooner (steady on her course at 5,584 for 5,585), a leeway reads 4 degrees
+# for 5 and a cast "a quarter sixteen" for "a half sixteen" (12,170). The same 427 on
+# Windows with the patch.
+TRIAL_TRADE_THICK_LINES = 427  # 429 before package 128 step 3 (58b; 489 at 56; 482 at 45)
 # decision 45, the pilot's news: 50901cf162ea95aa before; package 37p (10fee882c789666e before)
 # package 45c: every tick and the lines as they were; a line's words moved (the pilot's
 # conn and the weather's sky, both this package's)
@@ -535,7 +540,8 @@ TRIAL_TRADE_THICK_DIGEST = (
     # setting the fore topsail, the fore topgallant and the fore staysail; ..." for "Braced two
     # yards to the wind, ...". The 429 lines, every tick and kind, the states and the anchored
     # tick the same; was 87ddf99e007efcde
-    "254ad5d9aa78d1ce"
+    # package 128, step 3: was 254ad5d9aa78d1ce; the 427 lines above (the tide's patch)
+    "4e1d7d2275373371"
 )
 
 
@@ -557,7 +563,7 @@ def test_in_thick_weather_near_the_land_the_merchant_runs_for_the_road_and_waits
     assert not [e for e in w.log if e.kind == "ship.aground"]
     assert w.captain.state == "in port"  # package 45: the outer road is within Falmouth's reach
     assert len(w.log) == TRIAL_TRADE_THICK_LINES
-    assert w.log.digest()[:16] == TRIAL_TRADE_THICK_DIGEST
+    assert digest_as_pinned(w.log.digest()[:16], TRIAL_TRADE_THICK_DIGEST)  # the reference system's
 
 
 # -- the player's hand (decision 41) ------------------------------------------------------
