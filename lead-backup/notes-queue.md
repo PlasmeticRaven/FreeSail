@@ -984,3 +984,12 @@ Branch heads: pkg-136 3dc87b01 (moved again), others unchanged. No hash named.
 == 2026-12-11 18:52 UTC ==
 FOUND: the cloud's slow shards SKIP tests/test_page_keys.py (7 tests; no browser on the runners; the browser job runs only test_browser_probe.py). So the keys hash's own page tests are not run by run 235. My gate's measure in its place: on the staged tree 1fe04722 ($S/wtkeys) with the browser here, tests/test_page_keys.py = 7 passed, none skipped (24.7 s). Every other playwright-using test file running in background (task bbcxjbpig). Say this in the record. (128 step 3 mends the gap: its shards install the browser.)
 Background wait on run 235: task bugvxx58a.
+
+== 2026-12-11 18:58 UTC ==
+GATE G OPENED: PACKAGE 144 REPORTED 3bc4b6eeb6005fab58f6a2f6a75d5c9abd5bbf78 (18:47). Staged on trunk 37e1d473 in $S/wt144: merge clean, lint/format clean, gen 22 same, names sweep clean (incl. 263 stored run files, 5 MB), no physics/ship/consent/client file. Tree 4121e74d; claude/trial-3 commit 797df5f9. WHOLE RUN 236 = 48851381864, CHECK 1980 = 48851370114 (queued 18:50).
+Readers (Opus, background): X = code/tests on $S/rev144x (agent a1520136c35ec2aee), Y = runs on $S/rev144 (agent aa9553c0bb8e4bf4c); probes under $S/rev144-probes/{X,Y}.
+Builder told 18:57 (trigger; its text is stamped 19:05 by my error: I stamped before reading the clock, and a sent trigger's text cannot be changed): do NOT merge the trunk; hold; one gathered list follows.
+WATCH: trunk's anchor words vs 144's stored baselines and truth 7-923's pins (anchor-tideway, landfall-haze).
+At merge: place its 12 findings in the carried list (next free fault 104); packages-table row; record.
+Removed 15 finished scratch worktrees (30 GB free).
+Keys hash: run 235 waiting to complete (bg bugvxx58a) for the one re-run of shard 2; local browser tests running (bg bbcxjbpig).
