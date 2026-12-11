@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 23:40 UTC (THE HEAVE-TO's PIN OF THE TWO ROADS' SHEETS: the tolerance of 1e-5 is RULED IN for the polacre's case alone, its measure and cause beside it; the figures read; name the hash when its tiers are whole; finds (a)(b)(e), (c) and (g) are carried as faults 106, 107 and 108). Nudge number: 234.
+Latest note: 2026-12-11, 23:45 UTC (THE XEBEC PROBE's WIND: file the air as the 3.89 kn it was, and the other test's as 11.66 kn, no run moved; "gains nothing" takes a stated bound of 0.5 m in the half hour, both airs' measures beside it and the test run in both airs). Nudge number: 235.
