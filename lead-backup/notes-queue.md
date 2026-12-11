@@ -1026,3 +1026,6 @@ ONE GATHERED LIST SENT TO 144 at 19:28 (trigger): A1-A11 must, B1-B5 small, C1 m
 FAULT 104 WRITTEN (table_of vs service_of; plus the false-colours "no answer ... who has none" then replies at 5880). NEXT FREE FAULT 105. Tell 136 at its gate.
 Trunk docs at e56a0604 (table rows for 144 and 147 updated). Next nudge 224.
 At 144's NEXT gate: stage on trunk, cloud, resume X (a1520136c35ec2aee) and Y (aa9553c0bb8e4bf4c) on the delta; check M1 leak is caught; rows of the off-the-lizard world old beside new.
+
+== 2026-12-11 19:36 UTC (check-in) ==
+Run 235 attempt 2: shard 2 running since 19:17 (bg wait bqs1ikxzs). 144's run 236 / check 1980 in progress (old hash; informative). 147 step 1b: run 237 / check 1982 queued; readers J1, J2 working. pkg-136 at bfcc9cb2 (moved; not named). 138 cad4a1b2, 134 80f7b41d, 128-step3 2942eb27: not named.
