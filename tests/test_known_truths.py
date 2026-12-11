@@ -3045,7 +3045,11 @@ GATE_5B_PILOT_ABOARD_TICK = 55980  # the pilot aboard, a minute after (package 1
 # package 90, fault 81 (the lead's nudge 196): 751, the standing order's lead, waiting behind her
 # coming to anchor, belayed in words as she is brought up ("Belayed heaving the lead: she has
 # come to her anchor.", 58390), where it went unsaid; every other line the same (750 before)
-GATE_5B_LINES = 751
+# package 136, pass 2 (item 3, the lookout's lines of a sail standing towards her): 753, the
+# Falmouth pilot's cutter coming to her, "The cutter right ahead stands towards us." (55,440)
+# and, the pilot aboard, "The Falmouth pilot's cutter right astern bears down on us." (56,640);
+# every other line, tick and figure the same (751 before; TuningNotes, Package 136, pass 2)
+GATE_5B_LINES = 753
 # decision 45, the pilot's news: 750b3c658d6973c3 before; package 37p (9a0c4168d6987405 before)
 # package 75, the trim's words by the alias: the trim's reply names each sail by its file's
 # first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
@@ -3054,8 +3058,9 @@ GATE_5B_LINES = 751
 GATE_5B_DIGEST = (
     # package 133 (27a, above; a passage of other minutes): was ab9ef3aa02c65cbc (the trim's
     # words; 9a1f2802ba7c6533 before, the well, 2026-10-21); package 90, fault 81's belay
-    # (above): was 642140ecfe415383
-    "d3792881deae512b"
+    # (above): was 642140ecfe415383; package 136, pass 2, the two lines above: was
+    # d3792881deae512b
+    "6a9b0a33e23385b7"
 )
 # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
 # Lizard and its lights at one look, the account a cable and a half out after the
@@ -3119,9 +3124,11 @@ GATE_5B_SCHOONER_BROUGHT_UP_TICK = 58224  # brought up (58213 before package 37p
 # lead: she is coming to her anchor.", 57256), and the two standing orders' leads of eight bells,
 # waiting behind the anchoring, as she is brought up ("Belayed heaving the lead: she has come to
 # her anchor.", 58224); every other line the same
-GATE_5B_SCHOONER_LINES = (
-    790  # 788 before (127: 21 turn-waits, 1 fill-away, 766 before; the well, 768 at 56, 763 at 45)
-)
+# package 136, pass 2 (item 3): 791, the lookout's "The cutter right ahead stands towards us."
+# (55,440), the Falmouth pilot's cutter coming to her; every other line, tick and figure the same
+# 790 before; 788 before that (127: 21 turn-waits, 1 fill-away, 766 before; the well, 768 at 56,
+# 763 at 45)
+GATE_5B_SCHOONER_LINES = 791
 # decision 45, the pilot's news: 70018ada5004a81e before; package 37p (d6031efa9808a2b1 before)
 # package 58a, the recurring lines: a trim waiting for hands or the lead's cast said again in
 # the same words is routine, not notable; every tick and line the same (TuningNotes, 58a)
@@ -3142,8 +3149,9 @@ GATE_5B_SCHOONER_LINES = (
 # (be166d89d06a1992 before; TuningNotes, "Package 90, A2")
 GATE_5B_SCHOONER_DIGEST = (
     # package 127, words alone, the states unmoved: was 0fef1c52128ce9b2; package 90, fault 81's
-    # two belays (above): was 636d72442bc90ccf
-    "bdb723da75ff6a69"
+    # two belays (above): was 636d72442bc90ccf; package 136, pass 2, the lookout's line
+    # (above): was bdb723da75ff6a69
+    "12b707c5f095cb57"
 )
 # Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
 # the departure on a compass course with her yards square as rigged, the watch braces
