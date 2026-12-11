@@ -537,3 +537,33 @@ invented nothing in her file. **Your choice:**
   her heave-to's rows should pass with the engine's ease.
 - Her fast tier on e9ea783's files is running against the base. It will be run again whole on
   her hash, with the slow tier and `every_hull`, and the testing report goes last.
+
+## 6. 2026-12-11: the viewer's branch merged; her viewer tests whole (d016f94)
+
+Read: the lead's nudge 184 (her wale stays in `WALE_UNREAD`, its words now naming that ruling:
+222eb6a), and your two messages on `claude/pkg-90-viewer-polacre`.
+
+- **Merged, each as a merge commit:**
+  - the trunk at 898fedd (55ebba2; docs only);
+  - the viewer's branch at b9e4d0c (57372cc);
+  - the viewer's branch again at its report, 7ea2f7a (d016f94; only its own report file).
+- **`ONE_PIECE_BOWSPRIT`, her rows (56d3d13):** both files. Her three head sails and her storm
+  staysail are cut from her file's corners and tacked at x +16.95, +18.66 and +20.37. The outer
+  jib's tack is 0.37 m inside the drawn end at +20.74.
+- **The viewer's tests that name her: 117 passed, none failed** (her six failures of section 5
+  gone). **The viewer's whole test over every file: 1587 passed, none failed** (on 56d3d13; the
+  next commit changes words only).
+- **Her bowsprit's stand-in, mended (994fb9d):** the gap is **1.50 m at x +12.63**, the viewer's
+  measure. Her file's spar leaves the stem's fore face there, at its `x_m`, 4.42 − 8.01 sin 15° =
+  2.35 m over the trader's water (2.63 on the polacre of war), under the drawn root's 3.85
+  (4.13). My 1.55 (sections 4.4 and 5.1) came from rounding that crossing to "about 2.3 m". The
+  row's words now say 1.50.
+- **From the viewer's report, in her row's words:** her three head stays are drawn from her fore
+  masthead to the stem head, where her file leads them to her bowsprit. Each tack stands off its
+  drawn stay by 4.17 m (fore staysail), 5.90 (jib) and 7.64 (outer jib). The drawn spar stands
+  0.64 m over the fore staysail's tack and 0.31 over the jib's, and passes through the outer
+  jib's at its end. Drawing them as her file has them is package 135's, with fault 86.
+
+**Next:** the tack-reading hash when you say it is there, merged as a merge commit. Then her
+tack pinned in 7-724 and her heave-to's rows run, then both tiers whole on her hash and the
+testing report last.
