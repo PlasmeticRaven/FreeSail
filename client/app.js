@@ -18,9 +18,11 @@
  * map's centre and fit buttons.
  *
  * Package 37n, the chart's tools: the rose, the line, the ring, the note and the list of
- * marks, by the map's buttons or by a key while the focus is off the order line (a click
- * on the chart gives it the focus): r the rose, l a line, o a ring, n a note, m the list,
- * Escape puts a tool down. The marks are sent to /api/marks and come back on the socket.
+ * marks, by the map's buttons; Escape puts a tool down. The marks are sent to /api/marks
+ * and come back on the socket. Package 135's keys hash (the owner's V-g47, the lead's
+ * nudges 206 to 208): the game is typed, so a key pressed outside the order box changes
+ * nothing but the keys never typed in an order: Escape, [, ] and \. The chart's letters
+ * (r, l, o, n, m) were keys on the whole page outside the boxes, and went.
  *
  * Package 42, the pictures: a model's `chart` or `ship_view` tool asks the open page, on
  * the socket ({type: "picture", id, view, facing, span, max_px}), for the chart or the
@@ -769,12 +771,10 @@
 
   // -- the chart's tools (package 37n) ------------------------------------------------
   //
-  // The rose and the pencil are the chart's (map.js); here the buttons, the keys, the list
-  // of marks and the server's route (/api/marks). A mark goes to the server, which keeps
+  // The rose and the pencil are the chart's (map.js); here the buttons, the list of marks
+  // and the server's route (/api/marks). A mark goes to the server, which keeps
   // it with the game and sends the list back to every page on the socket; nothing else
   // reads it.
-
-  var MAP_KEYS = { r: "rose", l: "line", o: "ring", n: "note", m: "marks" };
 
   function markSink() {
     return {
@@ -993,6 +993,15 @@
       seaMap.ringNm = isFinite(nm) && nm > 0 ? nm : null;
       seaMap.redraw();
     });
+    // Escape in the chart's own fields puts its tool down, as it does outside the boxes. The
+    // page's keydown leaves a key typed in a field to the field, and the note's button puts
+    // the focus in the note's words (package 135's keys hash, the lead's nudge 219).
+    ["mark-note-text", "mark-ring-nm"].forEach(function (id) {
+      $(id).addEventListener("keydown", function (ev) {
+        if (ev.key !== "Escape" || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (seaMap.cancel()) ev.preventDefault();
+      });
+    });
     $("btn-marks-clear").addEventListener("click", function () {
       if (seaMap.marks.length && root.confirm("Rub out every line, ring and note?")) {
         fetch("/api/marks", { method: "DELETE" });
@@ -1000,14 +1009,17 @@
     });
     drawMarksPane();
 
+    // The page's keys outside the boxes (package 135's keys hash: the owner's V-g47, the
+    // lead's nudges 206 to 208). The game is typed, and a key pressed outside the order box
+    // must not change what the player sees or does: the keys kept are never typed in an
+    // order, and the page says them. Escape puts the chart's tool down; [ and ] turn the view
+    // a point at a time, and \ brings it back to her lee side (the ship's panel head says
+    // so). The chart's tools are its buttons. On a page opened with `?view=webgl` alone, g
+    // turns the new view off and on, a tester's key until the default switches (step 1b).
     document.addEventListener("keydown", function (ev) {
       if (ev.target === input || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName || "")) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key === "Escape" && seaMap.cancel()) return;
-      if (MAP_KEYS[ev.key]) {
-        mapTool(MAP_KEYS[ev.key]);
-        return;
-      }
       if (ev.key === "g" && glView.key) {
         // package 135: the WebGL view off or on, on a page opened with `?view=webgl` (step 1b)
         glView.on = !glView.on;
