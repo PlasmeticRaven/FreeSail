@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 03:21 UTC (PACKAGE 135 AFTER THE OWNER'S WORD: the pilot as played is the floor; the plan written against the pilot switch by switch, checked by another; the sail held aback by its mast comes forward as step 1b with a test by state; the default switches only when the whole is at least the pilot, on the owner's word; the key g bound only under ?view=webgl or taken out until then; no partial step shown to the owner). Nudge number: 191.
+Latest note: 2026-12-11, 03:32 UTC (THE OWNER HAS EASED V-g44: partial pictures may be sent, said for what they are and best with the pilot's beside them; the pilot is the gold standard for the basic view; the rest of nudge 191 stands; the reader of the page passes step 1 with small findings, the backed topsail over its mast seen in its picture; the code's reader and the cloud still to come). Nudge number: 192.
