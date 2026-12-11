@@ -4894,7 +4894,10 @@ GATE_6A_INTENT_SOLD_TICK = None
 # package 65, step 3: the boat away for the prices at 111619 is reported to the master below
 # a minute later (one line more, every tick the same)
 # package 127: 27 turn-waits, 2 fill-away (2079 before), the states unmoved
-GATE_6A_INTENT_LINES = 2108  # package 65, step 3 (2078 at 58b, 2160 at 68, 1698 at 56, 1684 at 43b)
+# package 136, pass 2 (item 3, the lookout's line of a sail standing towards us): 2111 for 2108,
+# three lines more and none other moved: "The cutter on the larboard bow stands towards us."
+# (17220, 107820) and "The Falmouth pilot's cutter abeam to starboard bears down on us." (19260)
+GATE_6A_INTENT_LINES = 2111  # 2108 at 65 step 3 (2078 at 58b, 2160 at 68, 1698 at 56, 1684 at 43b)
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -4918,7 +4921,9 @@ GATE_6A_INTENT_DIGEST = (
     # 27c; a trim from sharp up says the upper yards are braced in, 37a): seventeen lines'
     # words, all of the trim's, the 2,108 lines, every tick and every kind the same: was
     # 75517a6246a755f4
-    "de33d6ed41f12624"
+    # package 136, pass 2: the lookout's three lines (GATE_6A_INTENT_LINES's), every other line,
+    # tick and figure the same: was de33d6ed41f12624
+    "bf2abd9170d3c4b6"
 )
 
 
