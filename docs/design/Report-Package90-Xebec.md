@@ -1173,3 +1173,43 @@ passing on the engine's builder's find, not from the lead. §34 now says so.
 The coordinating session has put §34's question to the lead with its own recommendation, and
 the mend stays in the scratch merge until the answer comes. Everything else waits as §33 says.
 
+
+## 2026-12-11, night: the lead's nudge 235 on §34, done in the scratch merge
+
+### 36. A finished step, held for the next push
+
+The lead's ruling on §34, made in the scratch merge of §33 (the trunk at 39be160c on her head).
+It goes up with the next push, as §33 says. All in `tests/test_lateen_whole.py`, old beside new
+in her tuning notes:
+- **The wind said is the wind given.** `LIES_TO_KN` is 3.89 knots (old 2.0, given as 2 m/s), and
+  the risen wind 11.66 knots (old 6.0, given as 6 m/s), each through `units.knots_to_ms`.
+  - No pin moves: the runs differ only in the third decimal. The fill-away given again is
+    0.146 m behind for 0.151; the risen wind leaves her 53.96° off at 2.736 kn for 53.97 and
+    2.737.
+  - The comment above `LIES_TO_KN` is true on this tree: §34's table, and §35's line at the
+    heave-to's 600 s.
+- **"Gains nothing" has its bound.** `GAINS_NOTHING_M` is 0.5 m in the half hour, for the xebec
+  (JUDGEMENT, the lead's). The test runs her in both airs, a third case `xebec in 2 kn`, so the
+  bound is tried where it bites:
+  - 0.15 m behind in 3.89 knots;
+  - 0.18 m ahead in 2.00 knots, both filling away at 228 s;
+  - beside the faults the bound was made for: the second begun at once, 55 m ahead on the xebec
+    and 544 m on the polacre.
+  - The polacre takes no bound. On this tree she fills away at 267 s against 257, and 6.6 m
+    less (nudge 235 gives 26 m less on the trunk alone, 0.2 m less on the engine's heave-to).
+  - Why the xebec gains the 0.18 m in 2 knots is not measured; it is the engine's to read.
+- **The guard:** `test_every_test_hands_wind_follow_its_speed_through_the_units_function` reads
+  every test file. Each `wind.follow` hands its speed by `units.knots_to_ms`, or hands back a
+  wind's own `.base_speed`.
+  - It reads 19 calls today.
+  - It finds both slips in the file as her branch has it now.
+  - It checks itself on the slip's own words, and on the drivers' `world.follow`, which is not a
+    wind's.
+- **Checks in the scratch merge:**
+  - the six cases above pass;
+  - the file whole, fast tier: 656 pass;
+  - ruff clean, no line over 100.
+- **When the engine's heave-to hash is named,** it moves lines in this same file. I merge there by
+  hand, and its polacre pins are the engine's.
+
+Everything else waits as §33 says: the words hash and the tack reading, then her gale day.
