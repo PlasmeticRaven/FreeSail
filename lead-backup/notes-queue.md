@@ -1118,3 +1118,8 @@ Polacre's two tacks at 17 kn: lines true; closed.
 
 == 2026-12-11 21:50 UTC ==
 Ships session (21:4x): the credits tab needs three files outside its card: tests/test_harbour.py (the tabs' list gains "credits", nothing loosened), README.md (one clause), docs/primer/01-the-ship.md (one sentence); it told the builder to go ahead on the owner's standing word of 11 Dec (sessions may make changes necessary for their work). I AGREE: say so in nudge 233 (ruled in by name). At its gate: read test_harbour.py's diff for anything loosened.
+
+== 2026-12-11 21:57 UTC ==
+HEAVE-TO READER K1 = FAIL too (probes $S/revheave-probes/K1): a pin WEAKENED (test_lateen_whole [polacre-fill away] ~2626: now checks with the code's own functions; old assertion fails by 1.2e-6); fill-away's words lost when given while the reefs wait (FillAwayScript.__init__ reads hove_to at queue time, scripts.py ~5866); "Hove to" at the 600 s limit whatever her way (5644-5646); furled lateen (_awaited 5200-5201; 5555); two silent roads (verbs.py:3870-3871; runner.py:2343-2346); three plants uncaught (name-gated rule; breakpoint 11->15; another rig 10 s late). HELD: 264 runs of the 22 files identical; reach by rig only, reaches none of the 22; say_wait right; truth 12 untouched.
+NUDGE 233 SENT (addendum A1-A6 + small; credits tab's three files AGREED and ruled in by name). Gate I closed for now: 55622aea back; one hash to be renamed. At its next gate: resume K1 (ae53a69a23d2965bb) and K2 (a459b04ad40538b78).
+Next nudge 234. Next free fault 106.
