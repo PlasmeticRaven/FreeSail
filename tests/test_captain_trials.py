@@ -89,7 +89,15 @@ TRIAL_STATION_STRANGER_WITHIN_HAIL_TICKS: list[int] = []  # [10423] at 45c; neve
 # 9840, one line more), the states, the books and the chase as before (TuningNotes, step 6)
 # package 127: 8 turn-waits (788 before), the states unmoved
 # package 133: 818 lines for 796, the watch's bracing and the longer chase (as above)
-TRIAL_STATION_STRANGER_LINES = 818  # 796 at package 84 step 6 (787 at 71; 756 at 56; 754 at 57)
+# package 136: 819 for 818, the states, the books and the hail as before. The Palinure, a French
+# rules captain holding her own table, answers the frigate's British challenge with her own reply
+# (wrong to British eyes) at once by her signal hands (`answer_private_signal`, line 5), where on
+# the trunk it waited behind her wear and broke out after the frigate's five minutes: the frigate
+# judges her "answers the private signal wrong" at 9,960 for "makes no answer" at 10,140, an
+# enemy on both; and the frigate's own reply to the Palinure's challenge goes up at once, with
+# the line of the reply due on her deck (line 6), one line more (docs/dev/TuningNotes.md,
+# package 136)
+TRIAL_STATION_STRANGER_LINES = 819  # 818 at package 133 (796 at 84 step 6; 787 at 71; 756 at 56)
 # package 75, SW-4: the brig-sloop made out "ten ports a side" (RMG ZAZ4491, read), where the
 # words had sixteen; every tick and line the same, proved by bisection (the word put back gives
 # d56963daf49d566a again; docs/dev/TuningNotes.md, SW-4)
@@ -98,7 +106,8 @@ TRIAL_STATION_STRANGER_LINES = 818  # 796 at package 84 step 6 (787 at 71; 756 a
 # the same, proved by bisection (the base head 93a15ee5 gives c1d54413006885aa; TuningNotes)
 # package 127, words alone, the states unmoved: was d1a7b668bec784ff
 # package 133: was 0e39292a7c3de4ff; another day from 218 s, the states and the lines as above
-TRIAL_STATION_STRANGER_DIGEST = "44c4e7636c10355d"  # (c1d54413006885aa at SW-4)
+# package 136: was 44c4e7636c10355d; the nine lines of the private signal at 9,960 to 10,260 above
+TRIAL_STATION_STRANGER_DIGEST = "345cfa38bf66bd00"  # (c1d54413006885aa at SW-4)
 
 
 @pytest.fixture(scope="module")
