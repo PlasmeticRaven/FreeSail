@@ -1136,3 +1136,82 @@ Written in `tests/test_polacre.py`, above her row and in both docstrings:
 
 I am measuring on 03250445 with the trunk merged (aad5a402) in a scratch tree meanwhile, so
 that her rows are ready when the hash is named. They are measured again on the hash as named.
+
+## 16. 2026-12-11: 7-724 measured on the tack reading before it is named: two left in 17 kn
+
+Measured on `claude/pkg-90-tack-reading` at aad5a402 (03250445, the 17-kn figure, with the trunk
+merged), merged into her branch in a scratch tree and not pushed.
+- One conflict in code: `tests/test_tack_reading.py`, the guard's docstring, her words and the
+  engine's rename note kept together. The documents kept both sides.
+- Everything here is measured again on the hash as named.
+
+### 16.1 Her seed-7 tack in every wind (nudge 226, item 1): as ruled
+
+Her own settle, seed 7, from 04:00. Every tack ends on the new tack: under 17 kn "Tacked", and
+from 17 kn "Missed stays and wore round", told at "ready about". The order to her tack's end, in
+seconds:
+
+| file, order | 8 kn | 12 kn | 15 kn | 17 kn | 20 kn | 22 kn | 25 kn |
+|---|---|---|---|---|---|---|---|
+| the trader, `tack ship` | 450 | 459 | 476 | 542 | 568 | 592 | 631 |
+| the trader, lateens left | 268 | 206 | 181 | 373 | 327 | 299 | 265 |
+| the polacre of war, `tack ship` | 390 | 361 | 369 | 415 | 430 | 448 | 473 |
+| the polacre of war, lateens left | 250 | 170 | 166 | 357 | 315 | 284 | 250 |
+
+- Her lateens end to leeward of their masts when shifted, and on the bad hand when left.
+- **What a player reads:** the trader with her lateens shifted is said to have fallen off as her
+  tack ends in 8, 17 and 20 kn. "Tacked; braced up on the larboard tack, heading S by E (170°),
+  but she has fallen off: she lies 170° off the wind with three knots of way" in 17 kn, and 79°
+  and 82° off in 8 and 20 kn. She is on the new tack.
+
+### 16.2 Her forty-seed table (item 3)
+
+Her table's harness, as section 10: forty seeds a wind, the scenario's gusts and shifts. Each
+cell gives through by the head / round by the stern / left on the old tack.
+
+| wind | the merchant polacre | the polacre of war |
+|---|---|---|
+| 8 kn | 39 / 0 / 0, 1 refused for want of way | 39 / 0 / 0, 1 refused |
+| 12 kn | 40 / 0 / 0 | 40 / 0 / 0 |
+| 15 kn | 39 / 1 / 0 | 40 / 0 / 0 |
+| 17 kn | 16 / 24 / 0 | 24 / 14 / **2**, 558 m lost |
+| 20 kn | 5 / 35 / 0 | 8 / 32 / 0 |
+| 22 kn | 2 / 38 / 0 | 15 / 25 / 0 |
+| 25 kn | 2 / 38 / 0 | 21 / 18 / 1, 887 m lost |
+
+**The polacre of war in 17 kn is left on the old tack in 2 tacks of 40** (seeds 1 and 21). That
+is over nudge 204's "no more than one of forty in any wind". Every other wind of both files is
+within it. 25 kn is the trunk's tack to the tack: section 12's 21 / 18 / 1.
+
+**The cause, measured:** her tacks at 17 kn again, with the line she is told at "ready about"
+recorded.
+- **Gusts put the wind she feels on either side of the line.** In a mean 17 kn, the wind her
+  people feel at "ready about" is under 17 kn in 22 of the war file's 40 tacks, and 16 of the
+  trader's. Those take the reading's tack.
+- **The polacre of war:** of her 22 read under the line, 20 come through by the head and **2 are
+  left on the old tack.** Of her 18 told she will hardly stay (17.1 to 18.8 kn felt), 14 come
+  round by the stern and 4 through by the head.
+- **The merchant polacre:** her 16 read under the line all come through by the head. Her 24 told
+  (17.0 to 21.1 kn felt) all come round by the stern.
+- **So the two left are the reading's own tack, just under its line.** On the hash that read her
+  build in every wind, the polacre of war was left in 3 of 40 at 17 kn (section 12).
+- **The same gusts bring the line into a lower mean wind:** the trader in 15 kn is told once in
+  40 and comes round by the stern.
+
+**For the lead:**
+- **(a), my pick:** accept and record. Her table and the testing report say 2 of 40 in 17 kn.
+  7-724's odds pin the polacre of war's 1 of 10 there (seed 1).
+- **(b):** the engine moves the reading's line or what it reads. That is the engine's, not mine.
+
+### 16.3 Her rows, drafted on the scratch tree; they pass there
+
+- **The tack:** her seed-7 rows (16.1), 28 rows, the tack's end and its seconds a sixth either
+  way. From 17 kn they also read the line she is told, its wind within a knot of the wind, and
+  "Missed stays and wore round".
+- **The odds:** seeds 0 to 9 of her table, in its harness, at 15 and 17 kn on both files. Pinned
+  left on the old tack: the trader 0 and 0, the polacre of war 0 and 1. The others must end on
+  the new tack, none refused. The measure is beside each pin.
+- **Run on the scratch tree:** `--slow` 7-724 whole, 36 passed. The odds rows take 46 to 49 s
+  each on the trader (her table's settle is 2,400 s) and 13 s on the polacre of war.
+- They go into her branch with the hash once named, measured again there. Her slow rows in
+  `tests/conftest.py` take the two new tests.
