@@ -23,10 +23,6 @@ wind:
   gustiness: 0.0
   variability: 0.0
 
-papers:
-  chart: {year: 1804}
-  almanac: 1805
-
 ports: [falmouth, plymouth, brest]
 
 weather:

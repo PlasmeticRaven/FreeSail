@@ -27,9 +27,7 @@ wind:
 intent: keep the station off the Lizard within 15 miles
 
 papers:
-  chart: {year: 1804}
   epitome: norie
-  almanac: 1805
 
 ports: [falmouth, plymouth, brest]
 
