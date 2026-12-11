@@ -53,3 +53,21 @@ The trunk renamed a test of `tests/test_boat_towed.py` (`..._is_said_to_sheer_an
 table held the old name, so the same rename is made in it, the row's measured seconds (8.53) kept.
 The trunk's tests newer than run 48715255341 (the WebGL view's, the anchor words', the heights')
 have no row until the next refresh.
+
+## A test with no row, and when the table is refreshed
+
+A test with no row is dealt as one second (`UNTIMED_CS` in `tests/conftest.py`). The deal is the
+dearest unit first, each onto the shard with the least so far, so any change in the costs moves
+units between shards, and a handful of new tests can move many others: the lead's reader counted
+the fast tier's first shard of three going from 3,102 tests to 4,044 when eight tests joined.
+Nothing is lost by it: the shards stay complete and disjoint whatever the table holds (the same
+collection is dealt the same on every machine), and only the walls change. But a new file of
+slow tests is dealt as if it cost nothing, and its shard runs long by what it truly costs.
+
+When to refresh, by `python tools/test_census.py timings --junit` from a whole run's six Linux
+junit files:
+
+- when a run's last lines say so: `tests/conftest.py` prints the table's word when more than 2%
+  of the tests collected have no row or the table holds rows for tests that are gone;
+- after a package that adds a slow test file or a day fixture, before its whole run is timed;
+- at each step of this package, from the step's own timed run.

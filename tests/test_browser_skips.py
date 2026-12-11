@@ -1,0 +1,105 @@
+"""The whole-suite workflow's guard against a browser test that skipped (package 128, step 3):
+`python tools/test_census.py browser-skips` fails a shard whose junit file shows any skip in a
+test file that names Playwright. It counts skips in those files and does not read their words:
+the first guard looked for two phrases, and a skip worded otherwise ("this Chromium gives no
+WebGL2"), or a module skipped whole at its import, passed it in silence (the lead's reader)."""
+
+from __future__ import annotations
+
+import importlib.util
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOL = ROOT / "tools" / "test_census.py"
+
+
+def _tool():
+    spec = importlib.util.spec_from_file_location("test_census_tool", TOOL)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _junit(path: Path, cases: list[tuple[str, str, str]]) -> Path:
+    """A junit file of cases (class name, name, and what is inside the case)."""
+    body = "".join(
+        f'<testcase classname="{cls}" name="{name}" time="0.1">{inside}</testcase>'
+        for cls, name, inside in cases
+    )
+    path.write_text(
+        f'<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest">{body}'
+        "</testsuite></testsuites>",
+        encoding="utf-8",
+    )
+    return path
+
+
+SKIP = '<skipped type="pytest.skip" message="{}">where</skipped>'
+XFAIL = '<skipped type="pytest.xfail" message="carried">where</skipped>'
+
+CLEAN = [
+    ("tests.test_ship_gl", "test_a_pose", ""),
+    ("tests.test_known_truths", "test_truth_11", XFAIL),  # an expected failure is no skip
+    ("tests.test_known_truths@test_known_truths.py::day", "test_truth_18", XFAIL),
+    # a skip in a file that wants no browser is not this guard's
+    ("tests.test_hull_brig", "test_no_figure_moved", SKIP.format("no base commit here")),
+]
+
+
+def test_the_files_that_want_a_browser_are_found_by_reading():
+    stems = _tool().browser_files(ROOT / "tests")
+    assert {
+        "test_browser_probe",
+        "test_harbour",
+        "test_known_truths",
+        "test_pictures",
+        "test_ship_gl",
+        "test_ship_gl_depth",
+    } <= set(stems)
+    assert "test_hull_brig" not in stems and "conftest" not in stems
+
+
+def test_a_skip_in_a_browser_tests_file_is_found_whatever_its_words(tmp_path):
+    tool = _tool()
+    stems = tool.browser_files(ROOT / "tests")
+    assert tool.browser_skips(_junit(tmp_path / "clean.xml", CLEAN), stems) == []
+    for cls, name, words in (
+        ("tests.test_harbour", "test_in_the_browser_x", "no browser for Playwright here: x"),
+        ("tests.test_ship_gl", "test_a_pose", "this Chromium gives no WebGL2"),
+        ("tests.test_ship_gl_depth", "test_the_nearest", "Chromium is not available to x"),
+        ("tests.test_known_truths", "test_truth_7_448", "words nobody has written yet"),
+        # a test in a group: the class name carries the group's suffix after an @
+        ("tests.test_pictures.test_the_door@test_pictures.py::game", "x", "anything"),
+        # a module skipped whole at its import: no class name, its dotted name as its name
+        ("", "tests.test_pictures", "could not import 'playwright.sync_api'"),
+    ):
+        junit = _junit(tmp_path / "one.xml", [*CLEAN, (cls, name, SKIP.format(words))])
+        found = tool.browser_skips(junit, stems)
+        assert len(found) == 1 and found[0][1] == words, (cls, name)
+
+
+def test_the_guard_as_the_workflow_runs_it_passes_a_clean_file_and_fails_a_skip(tmp_path):
+    clean = _junit(tmp_path / "clean.xml", CLEAN)
+    skipped = _junit(
+        tmp_path / "skipped.xml",
+        [*CLEAN, ("tests.test_ship_gl", "test_a_pose", SKIP.format("no WebGL2"))],
+    )
+
+    def run(junit: Path) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [sys.executable, str(TOOL), "browser-skips", "--junit", str(junit)],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+
+    ok, bad = run(clean), run(skipped)
+    assert ok.returncode == 0 and "no test skipped" in ok.stdout
+    assert bad.returncode != 0
+    assert "skipped in a browser test's file: tests.test_ship_gl::test_a_pose" in bad.stdout
+    workflow = (ROOT / ".github" / "workflows" / "whole-suite.yml").read_text("utf-8")
+    assert "python tools/test_census.py browser-skips --junit junit-shard-" in workflow

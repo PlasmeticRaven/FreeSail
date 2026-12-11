@@ -1676,6 +1676,50 @@ def read_timings(path: Path = TIMINGS) -> dict[str, float]:
     return out
 
 
+def browser_files(tests_dir: Path) -> list[str]:
+    """The test files that name Playwright, by their stems: the files whose tests want a
+    browser, found by reading and not by a list kept by hand."""
+    return sorted(
+        f.stem for f in tests_dir.glob("test_*.py") if "playwright" in f.read_text("utf-8")
+    )
+
+
+def browser_skips(junit: Path, stems: list[str]) -> list[tuple[str, str]]:
+    """Every case of a junit file that was skipped in one of the browser tests' files, by
+    its name and the skip's words: whatever the words are (a skip worded anew, a module
+    skipped whole at its import). An expected failure is not a skip. On the cloud's shards,
+    which install a browser, these files skip nothing, so the count wanted is none."""
+    import xml.etree.ElementTree as ET
+
+    out = []
+    for case in ET.parse(junit).getroot().iter("testcase"):
+        skipped = case.find("skipped")
+        if skipped is None or skipped.get("type") == "pytest.xfail":
+            continue
+        # a test's class name is its module's dotted name (with the group's suffix after
+        # an @); a module skipped whole has no class name and its dotted name as its name
+        where = (case.get("classname") or case.get("name") or "").split("@")[0]
+        if any(part in stems for part in re.split(r"[.:/\\]+", where)):
+            name = f"{case.get('classname') or ''}::{case.get('name') or ''}".strip(":")
+            out.append((name, (skipped.get("message") or "")[:200]))
+    return out
+
+
+def cmd_browser_skips(args) -> None:
+    """Fail if a junit file shows any test skipped in a file that wants a browser (the
+    whole-suite workflow's guard, package 128, step 3): by the count of skips in those
+    files, not by the skips' words."""
+    stems = browser_files(ROOT / "tests")
+    if not stems:
+        raise SystemExit("no test file names Playwright: the guard has nothing to guard")
+    found = [row for j in args.junit for row in browser_skips(Path(j), stems)]
+    for name, why in found:
+        print(f"skipped in a browser test's file: {name}: {why}")
+    if found:
+        raise SystemExit(f"{len(found)} skipped in the files that want a browser ({stems})")
+    print(f"no test skipped in the files that want a browser ({', '.join(stems)})")
+
+
 def cmd_timings(args) -> None:
     """Write tests/timings.csv from the junit files of a run (the six shards' artifacts of a
     whole-suite run, or a run here): each test's seconds by its timing key. A test still
@@ -1874,6 +1918,10 @@ def main(argv: list[str] | None = None) -> None:
     tm.add_argument("--what", default="", help="the run: workflow run, shards, machine")
     tm.add_argument("--out", default=str(TIMINGS))
     tm.set_defaults(fn=cmd_timings)
+
+    bs = sub.add_parser("browser-skips")
+    bs.add_argument("--junit", nargs="+", required=True)
+    bs.set_defaults(fn=cmd_browser_skips)
 
     cp = sub.add_parser("compare")
     cp.add_argument("--label", required=True)

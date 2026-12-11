@@ -1,0 +1,11 @@
+copy	file	what was changed	tests run	verdict	failed
+the-reported-hash-itself (49b26b6a's harbour.py)	freesail/ui/harbour.py	`running` waits for the code, and `stop()` asks `running`	tests/test_harbour.py -k "stand_down or first_door or never_delivers"	KILLED	3 failed (the first door of a fresh process: 3 runs of 3)
+door-state-asks-the-process	freesail/ui/harbour.py	`state()` says "running" by the process alone, not by `read_out`	tests/test_harbour.py -k "door_is_running_until or never_delivers"	KILLED	2 failed: 'ended' == 'running'
+door-stop-waits-for-the-code	freesail/ui/harbour.py	`stop()`'s guard takes a door with no code yet for running	tests/test_harbour.py -k "stand_down or first_door"	KILLED	2 failed: stopped is True
+door-reader-waited-for-ever	freesail/ui/harbour.py	the bound on the reader removed	tests/test_harbour.py -k never_delivers	KILLED	1 failed: 'running' == 'ended'
+door-bound-halved	freesail/ui/harbour.py	the reader waited for half READ_OUT_WAIT_S	tests/test_harbour.py -k never_delivers	KILLED	1 failed: 'ended' == 'running'
+door-closed-twice	freesail/ui/harbour.py	`_close` writes its line again when the code is already there	tests/test_harbour.py -k never_delivers	KILLED	1 failed: 3 lines for 2
+door-code-before-the-line	freesail/ui/harbour.py	the code set before the closing line is written	tests/test_harbour.py -k door_is_running_until	KILLED	1 failed
+guard-by-two-phrases	tools/test_census.py	a skip counted only if its words hold one of the first guard's two phrases	tests/test_browser_skips.py	KILLED	1 failed
+guard-counts-expected-failures	tools/test_census.py	an expected failure counted as a skip	tests/test_browser_skips.py	KILLED	1 failed
+guard-misses-a-module-skipped-whole	tools/test_census.py	a case with no class name (a module skipped at its import) not read	tests/test_browser_skips.py	KILLED	1 failed

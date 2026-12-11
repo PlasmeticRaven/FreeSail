@@ -4949,9 +4949,33 @@ def _by_rule(log):
     return [e for e in log if str(e.actor).startswith("captain's rule ")]
 
 
+# her line count, her last tick, her position, and her heading and way at the end
+TRUTH_77_ENDS = {
+    "merchant": (GATE_5C_MERCHANT_LINES, 129600, (48.328859, -4.496049), (5.833137, -0.088528)),
+    "cruise": (GATE_5C_CRUISE_LINES, 172800, (48.687572, -5.580345), (6.238577, 1.281860)),
+}
+
+
+def _sails_under_her_book_with_the_captain_named_and_aside(world, digest: str, which: str):
+    """Truth 77's checks of one scenario's day (the merchant passage's or the cruise's)."""
+    lines, tick, (lat, lon), (heading, way) = TRUTH_77_ENDS[which]
+    assert len(world.log) == lines and world.clock.tick == tick, which
+    assert world.ship.dyn.heading == pytest.approx(heading, abs=1e-6), which
+    assert world.ship.dyn.u == pytest.approx(way, abs=1e-6), which  # her way, m/s
+    assert world.position.lat_deg == pytest.approx(lat, abs=1e-6), which
+    assert world.position.lon_deg == pytest.approx(lon, abs=1e-6), which
+    cap = world.captain
+    assert cap is not None and cap.name and cap.intent is None
+    assert not cap.active and not cap.commands and cap.books
+    assert cap.name == world.people.holder("captain").name
+    assert not _by_rule(world.log)
+    assert "captain" not in world.agents
+    assert world.log.digest()[:16] == digest
+
+
 @ON_WINDOWS_THE_BRIG_TAKES_THE_GROUND
 def test_truth_77_the_two_scenarios_sail_under_their_books_with_the_captain_named_and_aside(
-    gate_5c_merchant, gate_5c_cruise
+    gate_5c_merchant,
 ):
     """Spec M6 §8, truth 77: "The merchant passage and the naval cruise sail under the
     rules-based captain named, with no model seated, to the same digests as before (the
@@ -4963,28 +4987,25 @@ def test_truth_77_the_two_scenarios_sail_under_their_books_with_the_captain_name
     Package 127, at the lead's ruling: beside each digest her line count and her end state
     (the tick, her position to a millionth of a degree, her heading and her way), so that a
     change of words alone is read as words: the digests moved with 36 and 26 lines of waits
-    said (3096 to 3134 and 2242 to 2268 lines), her end state the same to the bit."""
-    ends = {
-        "merchant": (GATE_5C_MERCHANT_LINES, 129600, (48.328859, -4.496049), (5.833137, -0.088528)),
-        "cruise": (GATE_5C_CRUISE_LINES, 172800, (48.687572, -5.580345), (6.238577, 1.281860)),
-    }
-    for (world, _moments, _saved), digest, which in (
-        (gate_5c_merchant, GATE_5C_MERCHANT_DIGEST, "merchant"),
-        (gate_5c_cruise, GATE_5C_CRUISE_DIGEST, "cruise"),
-    ):
-        lines, tick, (lat, lon), (heading, way) = ends[which]
-        assert len(world.log) == lines and world.clock.tick == tick, which
-        assert world.ship.dyn.heading == pytest.approx(heading, abs=1e-6), which
-        assert world.ship.dyn.u == pytest.approx(way, abs=1e-6), which  # her way, m/s
-        assert world.position.lat_deg == pytest.approx(lat, abs=1e-6), which
-        assert world.position.lon_deg == pytest.approx(lon, abs=1e-6), which
-        cap = world.captain
-        assert cap is not None and cap.name and cap.intent is None
-        assert not cap.active and not cap.commands and cap.books
-        assert cap.name == world.people.holder("captain").name
-        assert not _by_rule(world.log)
-        assert "captain" not in world.agents
-        assert world.log.digest()[:16] == digest
+    said (3096 to 3134 and 2242 to 2268 lines), her end state the same to the bit.
+
+    Package 128, step 3 (the lead's reader): this is the merchant passage's half, and the
+    cruise's is the test below. The two were one loop, the merchant first, so fault 88's
+    mark on Windows (the merchant brig alone) kept the cruise's half from ever running
+    there. The name is kept so that no record of it is lost."""
+    world, _moments, _saved = gate_5c_merchant
+    _sails_under_her_book_with_the_captain_named_and_aside(
+        world, GATE_5C_MERCHANT_DIGEST, "merchant"
+    )
+
+
+def test_truth_77_the_naval_cruise_sails_under_her_book_with_the_captain_named_and_aside(
+    gate_5c_cruise,
+):
+    """Truth 77's other half (above), with no mark: the naval cruise's end state, her
+    captain named and aside, and her digest, on every system."""
+    world, _moments, _saved = gate_5c_cruise
+    _sails_under_her_book_with_the_captain_named_and_aside(world, GATE_5C_CRUISE_DIGEST, "cruise")
 
 
 def test_the_schooner_on_an_intent_alone_at_seed_7_has_its_own_constants(gate_6a_intent):
@@ -8020,6 +8041,7 @@ def test_truth_7b_130_a_seat_starts_the_api_door_admits_it_under_its_budget_and_
                 except AssertionError:
                     out = c.get(f"/api/harbour/doors/{started['id']}").json()["output"]
                     raise AssertionError("\n".join(out)) from None
+
                 # Package 128, step 3: the door is waited for until the harbour has its exit
                 # code, not only until its process is gone. The harbour says "ended" from
                 # the moment the process exits (`Door.running` asks the process) and has
@@ -8027,15 +8049,28 @@ def test_truth_7b_130_a_seat_starts_the_api_door_admits_it_under_its_budget_and_
                 # the output out (`Door._read`); a look between the two saw "ended" with no
                 # code, and the truth failed `None == 3` once in a busy slow tier (the
                 # census's note, and this step's first whole pass). The code is still 3.
-                ended = _until(
-                    lambda: (
-                        (r := c.get(f"/api/harbour/doors/{started['id']}").json())["state"]
-                        == "ended"
-                        and r["code"] is not None
-                        and r
-                    ),
-                    120,
-                )
+                def the_door() -> dict:
+                    return c.get(f"/api/harbour/doors/{started['id']}").json()
+
+                try:
+                    ended = _until(
+                        lambda: (
+                            (r := the_door())["state"] == "ended" and r["code"] is not None and r
+                        ),
+                        120,
+                    )
+                except AssertionError:
+                    # what the harbour says of her, so that a wait in vain says why (her
+                    # one failure on Windows said only "not there in time")
+                    r = the_door()
+                    with d.lock:
+                        h = d.world.agents.get("officer of the watch")
+                        released = h is not None and h.agent.released
+                    raise AssertionError(
+                        f"the seat's door never ended with its code: state {r['state']!r}, "
+                        f"code {r['code']!r}, last line {(r['output'] or [''])[-1]!r}, "
+                        f"the station released: {released}"
+                    ) from None
                 c.post("/api/driver", json={"action": "hold"})
                 with d.lock:
                     h = d.world.agents["officer of the watch"]
@@ -13794,6 +13829,12 @@ def test_truth_7_283_the_recorded_passages_water_reads_the_tide_it_read():
 # most it may cost (package 128, step 3). Measured on the build machine at 5.1 to 5.2 times
 # the lookup (0.29 microseconds against 0.056: the cell's key worked from the position, and
 # the lookup); held under three times that.
+# Why a ratio of two times is not the machine's clock (the brief's line 4 allows it; the
+# reason, where the figure is): the two are timed by turns in the same loop, five hundred
+# of the one and then five hundred of the other, twenty times over, and the best of each is
+# kept. A machine twice as slow, or loaded, slows both alike, so the ratio is the work's:
+# how many dictionary lookups a kept cell costs. The twenty microseconds this replaced
+# were one time against a constant, and moved with the machine.
 KEPT_CELL_OVER_A_LOOKUP = 15.0
 
 

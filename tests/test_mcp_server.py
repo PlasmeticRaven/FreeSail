@@ -529,6 +529,12 @@ def test_a_say_that_waits_in_vain_returns_the_sentence_and_never_hangs(tmp_path,
     # the ship's time now and the owner's clock (package 68, R-27)
     assert "no turn opened. It is now Morning watch, 8 bells (04:00), the clock at 1x." in said
     assert said.endswith("No notable lines have been logged since then.")
+    # the one bound here by the machine's clock, and why it stays: the bridge's clock
+    # above proves the say asked for its ceiling and no more; this proves the call came
+    # back at all in the machine's time, which the fake clock cannot (a bridge that slept
+    # by the machine's clock, off the path the test's client stands on, would pass every
+    # line above and hang here). The call takes hundredths of a second; five seconds is
+    # not a measure of it but the difference between returning and not.
     assert waited < 5
     # stand_by when the floor is the game's and the model is not standing by is a stand-by
     # taken from then (package 31c: the bell it names, falling before the next turn, is not
@@ -728,11 +734,21 @@ def test_a_call_the_client_cuts_off_loses_no_turn_and_the_model_sees_it_once(tmp
     clock = BridgeClock()
     b = g.bridge(wait=10, slice_s=5.0, clock=clock, monkeypatch=monkeypatch)
     asked: list[bool] = []
+    # the bridge's booking of the cut is waited for as an event, not looked for by turns
+    # with a sleep between: its `cut_off` is wrapped to say when it has returned
+    booked = threading.Event()
+    cut_off = b.cut_off
+
+    def cut_off_and_say_so(*args, **kwargs):
+        try:
+            return cut_off(*args, **kwargs)
+        finally:
+            booked.set()
+
+    monkeypatch.setattr(b, "cut_off", cut_off_and_say_so)
 
     def the_captain_asks_once_the_call_is_cut() -> None:
-        deadline = time.monotonic() + 30
-        while not b._cut and time.monotonic() < deadline:
-            time.sleep(0.01)
+        booked.wait(30)
         asked.append(bool(b._cut))
         g.http.post("/api/order", json={"text": "ask the watcher whether the jib draws"})
 
