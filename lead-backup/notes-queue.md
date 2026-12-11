@@ -1019,3 +1019,10 @@ Builder's proposals awaiting MY WORD after the readers: pit rule (B10); retire F
  8 Builder's findings sampled: F2 not as written (a routine "By the master's reckoning she is in Carrick Road" line exists; no NOTABLE line marks the way's end); F3 not at the tideway now, true on the landfall (2.44, 3.35 nm); F5, F8, F11 true.
  PASSED: twice the same (3 situations x 2 seats byte-identical); judge vs own arithmetic, 11 measures agree; nothing of the truth or a nation's name reaches a seat; no model name.
 (147 step 1b's six-job check on trial-5 = 1982 = 48857327668. At 19:23: run 235 attempt 2 in progress; 144's run 236 and check 1980 in progress; 237 queued.)
+
+== 2026-12-11 19:30 UTC ==
+144 READER X = FAIL too (probes $S/rev144-probes/X): 7-915 cannot catch a leak (planted M1 at regatta.py:501 passes); "in irons" counts hove to (struggles.py:348-355); unknown judge keys accepted; wrong untrue-claims; fold test missing; redaction narrow; PINS bands; fast tier thin. No live leak, no name, no undeclared served difference.
+ONE GATHERED LIST SENT TO 144 at 19:28 (trigger): A1-A11 must, B1-B5 small, C1 merge the trunk once at the end and rewrite baselines, C2 MY RULING: locally fast tier whole + its own slow files + doc tests + 7-591; the slow tier whole is the cloud's at my gate. Run 236 / check 1980 on the old hash left running (tell builder only if they fail).
+FAULT 104 WRITTEN (table_of vs service_of; plus the false-colours "no answer ... who has none" then replies at 5880). NEXT FREE FAULT 105. Tell 136 at its gate.
+Trunk docs at e56a0604 (table rows for 144 and 147 updated). Next nudge 224.
+At 144's NEXT gate: stage on trunk, cloud, resume X (a1520136c35ec2aee) and Y (aa9553c0bb8e4bf4c) on the delta; check M1 leak is caught; rows of the off-the-lizard world old beside new.
