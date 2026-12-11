@@ -45,3 +45,11 @@ not the new deal. Its shards also ran browser tests that step 2's timed run skip
 
 The timed run under the new table is started on the reported commit, so its walls cannot be
 written in that commit: they are in the reporting message, with the run's id.
+
+## One row renamed at the merge of the trunk at 37e1d473
+
+The trunk renamed a test of `tests/test_boat_towed.py` (`..._is_said_to_sheer_and_ship_water` to
+`..._is_said_to_sheer_about`) and renamed its row in the table to match. This branch's refreshed
+table held the old name, so the same rename is made in it, the row's measured seconds (8.53) kept.
+The trunk's tests newer than run 48715255341 (the WebGL view's, the anchor words', the heights')
+have no row until the next refresh.
