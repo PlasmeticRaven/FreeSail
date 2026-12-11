@@ -4,7 +4,8 @@ What `data/charts/` is built from (spec M5 §10; the study `docs/design/ChartDat
 package 32), source by source: what was taken from each, under what licence, and where
 the licence text is kept. The manifest (`data/charts/manifest.yaml`, written by
 `tools/build_charts.py`) carries the same per source with the URL, the retrieval date and
-the checksum of every file fetched, and the attribution block the game shows. The rule
+the checksum of every file fetched, and the attribution block (sent to the client in
+`/api/chart`'s answer; no page draws it yet, the lead's fault 98). The rule
 throughout is the study's: **the image is licensed; the facts on it are not.** The modern
 grids are resampled into the tiles under licences that allow it; the period charts and
 pilots are read, by hand, into `features/` and `overrides/` files that cite the sheet or

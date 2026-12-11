@@ -34,6 +34,9 @@ ROWS = 3600
 WIDTHS = (3600, 2400, 1800)
 MAX_TAGS = 64
 MAX_TILE_SAMPLES = 1024 * 1024
+# a tile's side: the bucket's are 1,024 square. Bounding each side (not only the area) bounds
+# the padded image the tiles are laid into to less than one tile more than the image itself
+MAX_TILE_SIDE = 1024
 
 BUCKET_URL = "https://copernicus-dem-30m.s3.amazonaws.com"
 
@@ -119,10 +122,13 @@ def read_tile(path: Path, shape: tuple[int, int] | None = None) -> DemTile:
         buf = fh.read(MAX_BYTES + 1)
     if len(buf) > MAX_BYTES:
         raise Refused(f"{path.name}: larger than {MAX_BYTES} bytes")
-    if buf[:4] != b"II*\x00":
+    if len(buf) < 8 or buf[:4] != b"II*\x00":
         raise Refused(f"{path.name}: not a classic little-endian TIFF")
     (first,) = struct.unpack_from("<I", buf, 4)
-    tags = _tags(buf, first)
+    try:
+        tags = _tags(buf, first)
+    except struct.error as e:  # a field cut short: refused in words, as every other fault
+        raise Refused(f"{path.name}: a directory cut short ({e})") from None
     for tag, want in _REQUIRED.items():
         if tags.get(tag) != want:
             raise Refused(f"{path.name}: the tag {tag} holds {tags.get(tag)}, not {want}")
@@ -135,7 +141,13 @@ def read_tile(path: Path, shape: tuple[int, int] | None = None) -> DemTile:
         raise Refused(f"{path.name}: {rows} rows by {width} columns, not {shape}")
     tw = _one(tags, _TILE_WIDTH, "tile width")
     th = _one(tags, _TILE_LENGTH, "tile length")
-    if tw <= 0 or th <= 0 or tw * th > MAX_TILE_SAMPLES or tw % 16 or th % 16:
+    if (
+        not 0 < tw <= MAX_TILE_SIDE
+        or not 0 < th <= MAX_TILE_SIDE
+        or tw * th > MAX_TILE_SAMPLES
+        or tw % 16
+        or th % 16
+    ):
         raise Refused(f"{path.name}: tiles of {tw} by {th}")
     across, down = math.ceil(width / tw), math.ceil(rows / th)
     offsets, counts = tags.get(_TILE_OFFSETS, ()), tags.get(_TILE_COUNTS, ())

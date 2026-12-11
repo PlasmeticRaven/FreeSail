@@ -7578,8 +7578,10 @@ regions:
           figures:
             1s:
               points: 145945
-              held: 82476
-              at_floor: 1782
+              held: 65665
+              land_unseen: 16811
+              held_for_the_fill_over_the_model: 12955
+              at_floor: 1928
               highest_m: 483.3
               raise_m:
               - 0.33
@@ -7589,8 +7591,10 @@ regions:
               - 0.55
             '2':
               cells: 16128
-              held: 9104
-              at_floor: 99
+              held: 7239
+              land_unseen: 1865
+              held_for_the_fill_over_the_model: 1389
+              at_floor: 122
               highest_m: 478.8
             pins:
               pilot:
@@ -7607,46 +7611,68 @@ regions:
                 disagree: 483
                 chart_sea_model_land: 247
                 chart_land_model_sea: 236
-            works: []
+            works:
+            - id: escombreras-tanks
+              samples: 754
+              lowered: 671
+              highest_before_m: 73.1
+              highest_after_m: 50.1
+              lowered_most_m: 32.6
+              lowered_mean_m: 6.5
+            - id: cartagena-town-roofs
+              samples: 5471
+              lowered: 4182
+              highest_before_m: 45.3
+              highest_after_m: 23.0
+              lowered_most_m: 26.4
+              lowered_mean_m: 3.1
+            seen:
+              eyes: 79
+              eye_m: 20.0
+              reach_nm: 20.0
+              land_above_1000_m: false
+              box_land_cells: 9201
+              box_seen_cells: 3758
+              box_held_cells: 5947
       tiles:
         1s:
         - name: 134752_-3392
           south_sec: 134752
           west_sec: -3392
-          held: 4947
-          bytes: 9737
-          sha256: 0a930285a1635c931f504417826366f71672a1c841bfa58b227b0ad606641e0d
+          held: 4707
+          bytes: 9570
+          sha256: b863e8f2ed3579c43772dbbece6b372a8a67f9bb3665237cf54f3e7076899cb7
         - name: 134752_-3904
           south_sec: 134752
           west_sec: -3904
-          held: 2829
-          bytes: 6559
-          sha256: c012b3eb35d6c7ca0391178dce60957a8034edd9156c7c760ef633e5bf36a14c
+          held: 2798
+          bytes: 6520
+          sha256: a97531f2683983a56cc366b89c7a1443625ddc070e6984fd9bd0b3bdc81cc158
         - name: 135264_-3392
           south_sec: 135264
           west_sec: -3392
-          held: 13689
-          bytes: 22109
-          sha256: ff1e110cee09e539d766cac5a1a1aa6b9d05e90b76bb413acea58048e878d9dc
+          held: 9119
+          bytes: 17251
+          sha256: 36c61b7701402a876584596bdc0705f5b661b54f7c4e92d57f2275ff3cf0c514
         - name: 135264_-3904
           south_sec: 135264
           west_sec: -3904
-          held: 61011
-          bytes: 77243
-          sha256: 537395fd360311a606267cc54309bc5217bbc3a463fe353229a9acf715afa430
+          held: 49041
+          bytes: 68351
+          sha256: 5a15d0dc619049583c6de00ca47bcac33feb9d86e5ff8ea32050e6d308bab473
         '2':
         - name: 133728_-4416
           south_sec: 133728
           west_sec: -4416
-          held: 866
-          bytes: 3616
-          sha256: 23d46ebc342145ba6ea8f76c84870672850b7ae6c01fa17b2add0f5fd4e40309
+          held: 838
+          bytes: 3603
+          sha256: 4c73c68744f334a0d623ecc792aa3cedfb49df42cff6ed4c0c736a9b4bfbc902
         - name: 135264_-4416
           south_sec: 135264
           west_sec: -4416
-          held: 8238
-          bytes: 15259
-          sha256: 2219b504c93c359279969a1b97e55610aea37ea513601bbc0b1379667ec41030
+          held: 6401
+          bytes: 13653
+          sha256: e0d544cb291232b10ec32c73adc838edf2897a847b0e44b1a9c4f3bd4e228188
   balearics:
     title: The Balearics, and Barbary from Mostaganem to Algiers
     bounds:

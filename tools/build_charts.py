@@ -198,10 +198,11 @@ SOURCES: dict[str, dict[str, Any]] = {
 
 
 def attribution_text() -> str:
-    """The attribution block the game shows in its about text (the manifest's
-    `attribution`): the sources the chart's data are made from, the period sources, and
-    (package 147) the land's height model's notice and the liability sentence its licence
-    requires in the notice the data go out under."""
+    """The attribution block (the manifest's `attribution`, sent to the client in
+    `/api/chart`'s answer; no page draws it yet, the lead's fault 98): the sources the
+    chart's data are made from, the period sources, and (package 147) the land's height
+    model's notice and the liability sentence its licence requires in the notice the data
+    go out under."""
     return (
         "Chart data built from open sources, not for navigation. "
         + " ".join(

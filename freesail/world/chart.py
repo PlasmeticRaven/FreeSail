@@ -53,6 +53,8 @@ from __future__ import annotations
 
 import json
 import math
+import zipfile
+import zlib
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -923,6 +925,43 @@ HEIGHT_TILE_CELLS = 512
 HEIGHT_UNIT_M = 0.1
 
 
+def _npy_header(f: Any) -> tuple[tuple[int, ...], bool, np.dtype]:
+    """An array's shape, order and type from its header alone, before any data is read."""
+    version = np.lib.format.read_magic(f)
+    if version == (1, 0):
+        return np.lib.format.read_array_header_1_0(f, max_header_size=1024)
+    if version == (2, 0):
+        return np.lib.format.read_array_header_2_0(f, max_header_size=1024)
+    raise ValueError(f"an array of format {version}")
+
+
+def _read_heights_tile(path: Path, key: str) -> np.ndarray:
+    """One heights tile's differenced decimetres, read within bounds: the archive's members
+    by their stated sizes, each array's shape and type from its header before its data, so a
+    damaged or hostile file is refused in words and never inflated whole."""
+    n = HEIGHT_TILE_CELLS
+    with zipfile.ZipFile(path) as zf:
+        info = zf.getinfo("heights_dm.npy")
+        if info.file_size > n * n * 2 + 4096:
+            raise ValueError(f"heights of {info.file_size} bytes inflated, not {n} by {n}")
+        with zf.open(info) as f:
+            shape, fortran, dtype = _npy_header(f)
+            if dtype != np.dtype(np.uint16) or shape != (n, n):
+                raise ValueError(f"heights of {shape} {dtype}, not {n} by {n} uint16 decimetres")
+            data = f.read(n * n * 2)
+        if len(data) != n * n * 2:
+            raise ValueError(f"heights cut short at {len(data)} bytes")
+        raw = np.frombuffer(data, dtype=np.uint16).reshape((n, n), order="F" if fortran else "C")
+        linfo = zf.getinfo("layer.npy")
+        if linfo.file_size > 4096:
+            raise ValueError(f"a layer key of {linfo.file_size} bytes")
+        with zf.open(linfo) as f:
+            layer = np.lib.format.read_array(f, allow_pickle=False)  # arrays, never a pickle
+        if layer.shape != () or str(layer) != key:
+            raise ValueError(f"the layer {layer!r}, not '{key}'")
+    return np.ascontiguousarray(raw)
+
+
 class HeightLayer:
     """One layer of the land's heights: its tiles by name, read on demand and kept in a
     small cache, each array the heights in decimetres (0 where none is held)."""
@@ -953,18 +992,19 @@ class HeightLayer:
         if a is not None:
             return a
         path = self.paths.get(name)
-        if path is None or not path.exists():
-            return None
+        if path is None:
+            return None  # no tile listed here: nothing held
+        if not path.exists():
+            # a tile the manifest lists and the disk lacks is an error, never a fallback to
+            # a coarser layer in silence (the lead's reader: Roldan read 452.9 m for 459.3)
+            raise ChartError(
+                f"the heights tile {path} is listed in the manifest and is not on the disk"
+            )
         try:
-            with np.load(path, allow_pickle=False) as z:  # arrays, never a pickle
-                raw = z["heights_dm"]
-                if str(z["layer"]) != self.key or raw.dtype != np.uint16:
-                    raise ValueError(f"not a '{self.key}' layer of uint16 decimetres")
-                if raw.shape != (HEIGHT_TILE_CELLS, HEIGHT_TILE_CELLS):
-                    raise ValueError(f"a tile of {raw.shape}")
-                a = np.cumsum(raw, axis=1, dtype=np.uint16)  # the build's differencing undone
-        except (OSError, ValueError, EOFError, KeyError) as e:
+            raw = _read_heights_tile(path, self.key)
+        except (OSError, ValueError, EOFError, KeyError, zipfile.BadZipFile, zlib.error) as e:
             raise ChartError(f"the heights tile {path} cannot be read: {e}") from e
+        a = np.cumsum(raw, axis=1, dtype=np.uint16)  # the build's differencing undone
         self._cache[name] = a
         self._order.append(name)
         if len(self._order) > self.cache_size:
@@ -1477,10 +1517,20 @@ class Chart:
     def land_heights_window(self, key: str, r0: int, r1: int, c0: int, c1: int) -> np.ndarray:
         """The heights layer `key`'s values in metres over its global rows `r0` to `r1`
         and columns `c0` to `c1` (the upper bounds left out), NaN where it holds none
-        (package 147, beside `Level.land_window`, for the view's grid)."""
+        (package 147, beside `Level.land_window`, for the view's grid). Masked by the
+        chart's water as `land_height_at` is: a value standing where the chart reads water
+        at the datum, or knows nothing, is not returned (the lead's reader put 25 m into a
+        harbour cell and the window returned it)."""
         for layer in self.heights:
             if layer.key == key:
-                return layer.window(r0, r1, c0, c1)
+                w = layer.window(r0, r1, c0, c1)
+                for i, j in zip(*np.nonzero(np.isfinite(w)), strict=True):
+                    lat = (r0 + i + layer.offset) * layer.step_sec / 3600.0 - 90.0
+                    lon = (c0 + j + layer.offset) * layer.step_sec / 3600.0 - 180.0
+                    e = self.elevation_at(Position(lat, lon))
+                    if e is None or e < 0.0:
+                        w[i, j] = np.nan
+                return w
         return np.full((r1 - r0, c1 - c0), np.nan, dtype=np.float32)
 
     def depth_at(self, pos: Position) -> float | None:

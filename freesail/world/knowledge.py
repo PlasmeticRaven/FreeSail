@@ -509,6 +509,8 @@ NOT_KINDS: frozenset[str] = frozenset(
         "vocabulary",
         "business",
         "freesail",  # a module's dotted name
+        "heights_dm",  # a heights tile's members (package 147), file names
+        "layer",
     }
 )
 
