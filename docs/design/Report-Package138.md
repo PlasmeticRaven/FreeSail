@@ -12,7 +12,8 @@ Every run here is on Python 3.11.18 (a virtual environment made from `/usr/bin/p
   - a save from before this package with a station in it, replayed by its stations' acts, says so and says what a station taken up from it is given;
   - a save with neither its replies' places nor its stations' acts says from which tick its replay may part;
   - a replay whose log parts from the play's says so, and only then (the lead's rule at the gate): between which two ticks, by the save's marks of its log, and in which ship's log; the first sign the replay noted in that span, where it noted one; and the system the save was made on, where it is another. A save that does not say which system it was made on is told nothing of it.
-  - a station's notes that differ from the play's, the log not shown to part, are said as notes: whose, aboard which ship, from when, how many entries; and whether the log is the play's (checked by the save's marks) or as replayed (a save that holds none of the play's to check it by). Never "another game's" on a note alone.
+  - a station's notes that differ from the play's, the log not shown to part, are said as notes: whose, aboard which ship, from when, how many entries; and whether the log is the play's (checked whole by the save's marks and its log at the end), the play's as far as the marks reach at a load to a tick (and as replayed after the last mark checked: the save marks every tenth line), or as replayed (a save that holds none of the play's to check it by, or whose marks reach no tick before the one loaded to). Where the log parts, a station's notes that differ before the span are said as notes too. Never "another game's" on a note alone.
+  - a ship of the save's that a whole replay has not made is said as a parting.
   - after a `follow`, the ship whose log is shown, at the save's end or at the tick loaded to.
   - another build's save replayed by its stations' acts: one line, in a player's words, that its log may differ only where this build's rules differ; this build's own: that its acts give the log as it was played. Then, once, two lines shorter than before, what a station taken up from it begins from.
   - a load to a tick: "Replayed from its journal: the game is loaded to tick N, short of its end, where no checkpoint is" (before: "Replayed from its journal: not read: the game is replayed to tick N, short of its end").
@@ -58,7 +59,7 @@ What it costs: the gate's scene, 119 replies on three stations, is 436,232 bytes
 
 ### 0.4 What the second pass changes beside the words
 
-- **A replay by the stations' acts falls asleep where the play did** (`Harness.fall_asleep`): a station driven by its acts has no turn open, and fell asleep where in play an open turn kept him awake; it now falls asleep only at a tick where the save's journal says he did. The log is unchanged by it in every scene measured; the journal is the play's.
+- **A replay by the stations' acts falls asleep where the play did** (`Harness.fall_asleep`): a station driven by its acts has no turn open, and fell asleep where in play an open turn kept him awake; it now falls asleep only at a tick where the save's journal says he did. And where in play he fell asleep and was woken before the station's next act (woken in the same tick by a shot), that act, which journals only what changed since the play's last, found the replay's station still asleep and his needs asleep, and he never fell asleep again (the reader's finding of the second pass): the replay's own sleep is now set back before the station's next state is applied (`acts.apply_state`), and a station that state takes out of his sleep is woken by his needs as in play. In the scenes measured (the frigate and the first action, the table's hours shortened; the prize master aboard the Renard) the journal is the play's and the logs the play's.
 - **A seat's admission is written in the director's log by the replay** (`seats.admitted_again`), as the door wrote it in play.
 - **A visitor's note, replayed by his acts, is written in his own journal** (`acts.give`), and not in the journal of whoever holds a station of that name aboard the ship he visits.
 
@@ -88,7 +89,7 @@ What it costs: the gate's scene, 119 replies on three stations, is 436,232 bytes
   - `check_replay` takes the road for this build's own save from `road_of`, and adds `placed_words`.
   - `after_replay_words`, used by every door that replays (`load_report`; the console's `replay` command; the REPL's `replay_save`), gives two things:
     - `placed_words`, for another build's save replayed when asked, where the rule's own words have not already said it;
-    - `parting_words`: the replay's own notes (a reply with no turn open at its place, a reply given later than its tick, an entry of the span never given); the stations' journals compared with the save's (`journal_parting`, on the keys the saved entry holds); the log's end, and each hull's, compared with `log_end`; and the system, only where it parted and the save names another.
+    - `parting_words` (as the first build had it, replaced in the second pass by the bullet below): the replay's own notes, the stations' journals and the log's end each said as a parting.
   - Partings are noted only while a replay runs (`_replaying`). The checkpoint's pickler drops `replay_partings`, `_placing` and `_replaying`.
 - **`freesail/api/readings.py`**: `_station_held`, as in 0.2.
 - **`freesail/ui/console.py`, `freesail/agents/repl.py`**: their replay paths say the parting (`after_replay_words`).
@@ -114,11 +115,12 @@ Nothing under `freesail/physics/` is changed, and no ship file.
 | 7-904 | A save with neither: loaded by the transcript as before; the words give the tick of its first reply; another build's refused unless asked, then the same words. | (new words) | C3 |
 | 7-905 | The loader says a parting only where the log parts, between which two of the save's marks, with the first sign in that span (a reply moved two ticks; a mark changed; the log's end changed); another system said only where it parted and only where the save names one; a journal's difference said as notes with the log the play's; a reply with no turn open, given late or never given, the log agreeing, said as nothing; never refused. (7-900 adds a hull's log's end, the ship named.) | (new words) | C4, C17 |
 | 7-904 b | A save cut short by bytes: plain words from the loader and the console's `--load`, a whole save beside it loading as before. | yes (the decoder's words) | C16 |
+| 7-905 vii to x | A load to a tick says the log the play's only as far as the marks reach (vii); notes before the span where the log parts are said (viii); a journal only the replay keeps is said (ix); a ship the whole replay has not made is a parting (x). (The reader's findings of the second pass.) | | C20, C21 |
 | 7-905 b | After a `follow` (the drivers on the Renard from tick 300), a whole load and a load to tick 600: no parting, no notes, and whose log is shown; at tick 200, no such line. (Shape 1, item 10.) | yes | C10 |
 | 7-905 c | A person's journal under a second station's name from tick 200: loads to ticks 100 and 220 told no difference. (Shape 2.) | yes | C11 |
 | 7-905 d | Two recorded replies swapped, the log and the state the play's: no parting. (Shape 4.) | yes | C12 |
 | 7-905 e | A door admitted under a director's seat: the director's log of the replay the play's. (Shape 3 b.) | yes | C13 |
-| 7-905 f | An officer falls asleep where he stood (the fatigue table's hours shortened in the test): replayed by his acts, asleep at the play's ticks. (Shape 3 c.) | yes | C14 |
+| 7-905 f | An officer falls asleep where he stood (the fatigue table's hours shortened in the test): replayed by his acts, asleep at the play's ticks, on the frigate (the extra sleep) and in the first action (woken by a shot in the tick he fell asleep, and asleep again six times). (Shape 3 c.) | yes | C14, C18, C19 |
 | 7-905 g | The cutter's officer aboard the struck Renard as her prize master: replayed by his acts, his notes in his own journal. (Shape 3 d; slow.) | yes | C15 |
 | 7-906 | Loaded to an earlier tick by either road: the play's log to that tick. | | C1 (the transcript road) and C2 (the acts road) |
 | 7-907 | A game with no station: three shipped scenarios, an hour each, replay to the play's digest with the trunk's words; the trunk's own save of a game with no station loads to its play's digest. | | C5 |
@@ -343,7 +345,7 @@ TIERS2
 
 ## 9. Readers
 
-- **No pin was moved.** No existing test was changed. The reader read every truth here, and the whole mend, twice.
+- **The first build moved no pin and changed no existing test.** The second pass moves one pin of words (`tests/test_replay.py`, declared in `docs/dev/TuningNotes.md`, old beside new), passed by the reader of the second pass. The reader read every truth here, and the whole mend, twice, and the second pass once.
 - **The reader** was a reading agent apart from the builder, read-only, its scripts in the scratch directory.
 - **First reading (at ecca4771): nine findings.**
   - Mended:
@@ -360,6 +362,21 @@ TIERS2
   - The "from which tick" line was said twice under `--replay-anyway`, and was missing at the console's and the REPL's replay: mended at ce806c7e (`after_replay_words`).
   - A load to a tick before a later seating: on the trunk too, section 6.
   - The report's text: mended here.
+
+- **Reading of the second pass (at b91dc638): twelve findings; the moved pin passed.**
+  - Mended:
+    - a load to a tick said "the log is the play's" for lines past the last mark it checked (1): the words now say how far the marks reach, and the log as replayed after it; a hull not checked makes the log "as replayed" (truth 7-905 vii);
+    - shape 3 c half mended (2): a station woken in the tick of his sleep never fell asleep again in a replay by his acts; now his state's act sets back the replay's own sleep and his needs are woken (7-905 f, the first action's scene, whose seven sleeps the replay now has; and the reader's prize-master scene, its Renard's log the play's again);
+    - the report's false sentences (3);
+    - a station's notes before the span where the log parts were dropped (4): said (7-905 viii);
+    - the pool's excuse at a cut too loose, and a journal kept only by the replay never compared (5): the excuse now needs both journals accounted for, and the replay's journals under names the save has none for are compared (7-905 ix);
+    - a hull of the save's that a whole replay did not make was never said (6): said as a parting (7-905 x);
+    - the load-to-tick clause matched by a pattern far from its source, and "where no checkpoint is" (7): one constant (`UNTIL_WHY`) for both, and "where its checkpoint does not reach";
+    - whose log is shown, said only by `load_report` (8): said by every door that replays (`after_replay_words`);
+    - "at its minute" (acts are given at their second): "at its moment", the moved pin moved with it and declared again; "(1 of its 1 entry)": "its one entry"; a JSON file with no game in it (no `format`, `seed` or `end_tick`): the plain line (9);
+    - the log read twice at every save (10): its end and its marks in one reading (`log_end_and_marks`).
+  - Kept: "tick N" and the build's fingerprint in the loader's lines: the loader's words name ticks throughout and the fingerprint line is the trunk's (package 37d); not this package's to change.
+  - Noted: 7-900's window is read from the save's own marks (12): 7-905 iii and iv hold the marks' ticks literally.
 
 ## 10. The second pass: the lead's word at the gate, item by item
 
@@ -383,7 +400,7 @@ TIERS2
   - The note is written by `give_deck` whoever calls it, and a replay calls it where the play did. Something in the owner's game I have not built makes the difference.
   - If it remains on the owner's save, the loader now says it as one entry of the officer's notes, the log as replayed.
 - (b) The seat's admission: **made equal.** `seats.admit` writes "The seat's door admitted: ..." in the director's log, and the replay's `admitted_again` did not; it now does. Truth 7-905 e fails on 1613ebde ("parted at tick 0").
-- (c) "Fell asleep where he stood.": **made equal on the acts road.**
+- (c) "Fell asleep where he stood.": **made equal on the acts road, in both directions** (the extra sleep, and, after the reader's finding, the sleep missed after a wake; section 0.4).
   - In play a station falls asleep only while no turn of his is open (`Harness.fall_asleep`). A station driven by his acts has none, and fell asleep where the play's did not.
   - He now falls asleep only at a tick where the save's journal says he did (`slept_in_play`, read by the replay). This works for every save, the owner's included, since it reads the journal the save has always held.
   - Truth 7-905 f shortens the fatigue table's hours four hundredfold in the test alone. The play's officer falls asleep at 540 and 1320; on 1613ebde the replay's falls asleep at 1260, and the loader said "parted".

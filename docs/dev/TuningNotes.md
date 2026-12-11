@@ -44865,7 +44865,7 @@ the loader's line for another build's save replayed by its stations' acts:
 
 | | Old | New |
 |---|---|---|
-| The line begins | `It was replayed by its stations' acts, since there is no ` | `Its stations were replayed as they played, each order and word at its minute, since there is no ` |
+| The line begins | `It was replayed by its stations' acts, since there is no ` | `Its stations were replayed as they played, each order and word at its moment, since there is no ` |
 | It holds | `whatever this build's sampling would ask` | `only where this build's rules differ` |
 
 The reason: the old line listed every station's transcript by a hull's id and spoke in the

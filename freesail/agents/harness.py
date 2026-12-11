@@ -4650,6 +4650,14 @@ class Harness:
                 not in slept
             ):
                 return False
+            # what his sleep changes, kept to be set back at his next state's act: the act
+            # journals only what changed since the play's last, and in play he fell asleep
+            # outside any act (`acts.apply_state`)
+            self.__dict__["_asleep_undo"] = {
+                "state": a.state,
+                "stand_by": a.stand_by,
+                "last_heard_tick": a.last_heard_tick,
+            }
         a.state = STANDING_BY
         a.stand_by = StandBy(ASLEEP_WHERE)
         a.last_heard_tick = world.clock.tick

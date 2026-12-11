@@ -772,7 +772,7 @@ def test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs
     # before: "It was replayed by its stations' acts, since there is no ..." and "whatever
     # this build's sampling would ask")
     assert report.words[1].startswith(
-        "Its stations were replayed as they played, each order and word at its minute, since "
+        "Its stations were replayed as they played, each order and word at its moment, since "
         "there is no "
     )
     assert "only where this build's rules differ" in report.words[1]

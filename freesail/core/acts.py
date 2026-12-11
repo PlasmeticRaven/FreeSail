@@ -366,7 +366,17 @@ def _copy(v: Any) -> Any:
 
 
 def apply_state(h: Any, encoded: dict[str, Any]) -> None:
-    """A journaled state set on a harness, and the rules-based captain told of it."""
+    """A journaled state set on a harness, and the rules-based captain told of it. A
+    station driven by its acts whose state takes him out of his sleep (package 138, its
+    second pass) is woken by his needs as the play's `_resume_from_stand_by` woke him, so
+    that he grows tired again and falls asleep where he did."""
+    asleep = _asleep(h)
+    undo = (getattr(h, "__dict__", None) or {}).pop("_asleep_undo", None)
+    if undo:
+        # a station driven by its acts that fell asleep where he stood in the replay, as in
+        # play outside any act: his state as the play's last act left it, before this one's
+        for k, v in undo.items():
+            setattr(h.agent, k, v)
     for k, v in decode(encoded).items():
         if k.startswith("agent."):
             setattr(h.agent, k.removeprefix("agent."), v)
@@ -375,6 +385,19 @@ def apply_state(h: Any, encoded: dict[str, Any]) -> None:
     sync = getattr(h, "_sync_captain", None)
     if callable(sync):
         sync()
+    if asleep and getattr(h, "driven", False) and not _asleep(h):
+        person_and_needs = getattr(h, "_person_and_needs", None)
+        person, keeper = person_and_needs() if callable(person_and_needs) else (None, None)
+        if person is not None and keeper is not None:
+            keeper.wake(person, h, "")
+
+
+def _asleep(h: Any) -> bool:
+    """Whether a harness's station stands by asleep, below or where he stood."""
+    from freesail.agents.harness import ASLEEP_BELOW, ASLEEP_WHERE
+
+    stand_by = getattr(getattr(h, "agent", None), "stand_by", None)
+    return stand_by is not None and getattr(stand_by, "words", None) in (ASLEEP_BELOW, ASLEEP_WHERE)
 
 
 # ---------------------------------------------------------------------------

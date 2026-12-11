@@ -100,6 +100,27 @@ def log_end_of(log: Any) -> dict[str, Any]:
 LOG_MARK_EVERY = 10  # lines between two marks of a save's log (package 138, its second pass)
 
 
+def log_end_and_marks(log: Any, every: int = LOG_MARK_EVERY) -> tuple[dict[str, Any], list]:
+    """`log_end_of` and `log_marks_of` in one reading of the log (the digest at its end is
+    the running digest's, as `Log.digest` gives it)."""
+    import hashlib
+    import json
+
+    from freesail.core.events import _canonical, _json_default
+
+    h = hashlib.sha256()
+    marks: list[list[Any]] = []
+    n = 0
+    for n, e in enumerate(log, start=1):
+        h.update(
+            json.dumps(_canonical(e.to_dict()), sort_keys=True, default=_json_default).encode()
+        )
+        h.update(b"\n")
+        if n % every == 0:
+            marks.append([n, int(e.tick), h.hexdigest()[:16]])
+    return {"lines": n, "digest": h.hexdigest()}, marks
+
+
 def log_marks_of(log: Any, every: int = LOG_MARK_EVERY) -> list[list[Any]]:
     """A log's marks as a save keeps them (package 138, its second pass): at every `every`
     lines, the count of lines, the tick of the last of them and the first sixteen figures
@@ -2919,8 +2940,7 @@ class World:
             # the log at the save's tick, which a load checks its replay against, and the
             # system the game was played on (package 138: a long day's last hours can sail
             # otherwise on another system, and the loader says so where a replay parts)
-            "log_end": log_end_of(self.log),
-            "log_marks": log_marks_of(self.log),
+            **dict(zip(("log_end", "log_marks"), log_end_and_marks(self.log), strict=True)),
             "system": system_stamp(),
         }
 
@@ -2957,8 +2977,8 @@ class World:
                     "agent_journals": {name: j.save() for name, j in journals.items()},
                     "standing_orders": standing.book.save() if standing is not None else {},
                     "stations": stations.to_dict() if stations is not None else {},
-                    "log_end": log_end_of(hull.log),  # package 138, as the World's
-                    "log_marks": log_marks_of(hull.log),
+                    # package 138, as the World's
+                    **dict(zip(("log_end", "log_marks"), log_end_and_marks(hull.log), strict=True)),
                 }
             )
         return out
