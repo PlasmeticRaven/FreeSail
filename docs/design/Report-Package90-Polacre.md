@@ -712,3 +712,109 @@ at f4d7245 (4b0c41b; docs and package 146's brief only).
 **Next:** unchanged. The heave-to and tack-reading hashes when you say they are there, each
 merged as a merge commit. Then her tack pinned in 7-724, her heave-to's rows (7-722) run, both
 tiers whole on her hash, `every_hull`, and the testing report last.
+
+## 10. 2026-12-11: the tack-reading hash merged; her tack table for nudge 195 (4ae970a)
+
+Read: your two messages on the tack-reading hash and the lead's nudge 195. **Merged, as a merge
+commit:** `claude/pkg-90-tack-reading` at 994356c, its hash 0d34916 and its report (9d1e8d0).
+- The one conflict was in `docs/dev/TuningNotes.md`: both branches added a section at its end.
+  Both are kept whole, hers first, and no line of either side is lost.
+- `tests/conftest.py` and `tests/test_lateen_whole.py` merged without a conflict. Her renamed
+  guard and the engine's moved pins stand side by side.
+
+**Her tests and the engine's on the merge** (`--slow`: `test_tack_reading.py`,
+`test_lateen_whole.py`, `test_polacre.py`): 693 passed, 5 failed.
+- **Four are her heave-to's rows (7-722)**, with the same figures as before the merge. They wait
+  on `claude/pkg-90-heave-to`.
+- **The fifth was the engine's guard**,
+  `test_the_reading_holds_for_the_polacre_probes_and_for_no_committed_ship_file`. It reads her
+  two files, as its docstring foresaw, and asks the builder to name them. **Named (4ae970a):**
+  `["polacre-of-war", "polacre"]` (old: none), old beside new in the notes. It passes.
+- **Asked: its name.** It still says "for no committed ship file", and it stands by that name
+  in `tests/conftest.py`'s `EVERY_HULL_TESTS`. A name that lists no file would be true, for
+  instance `test_the_reading_holds_for_the_polacre_probes_and_for_the_committed_files_named`.
+  The rename moves `conftest.py`'s entry by name, so I have not made it. Say whether I should, or
+  whether the engine does it on its branch.
+- Her wear rows (7-724) pass as pinned: the wear's limit and the eased mizen move none of them.
+
+### 10.1 Her tack, 40 seeds a wind, in 8, 15, 20, 22 and 25 kn
+
+**The harness** is the lead's probe's (`test_lateen_whole._polacre_tack`), with her own files:
+- **Settled close-hauled:** her head 292.5°, the wind from the north, gusts and shifts as the
+  scenario's defaults, `set plain sail`, then `trim sails` every 120 s after 240 s.
+- **Settled for** 900 s (the polacre of war) and 2,400 s (the merchant polacre, as the engine
+  settled her, her sixteen hands being slow to set her sail).
+- **Then `tack ship`**, her lateens shifted in stays as it orders.
+- **The two sides:**
+  - **the hash**, the reading as built;
+  - **the reading taken away**, `head_yards_abaft_a_bare_mast` monkeypatched to False as the
+    engine's own tests do it: the trunk's tack, with fault 85's words.
+
+**Each tack is measured from "Ready about", over 900 s.**
+- The merchant polacre's tack waits behind the trimming her watch of sixteen is still at, and
+  the log says so ("'Tack ship' will follow 'trim the foresail', which the hands are still
+  at."). The mean wait is 63 s in 8 kn, then 504, 921, 1,122 and 1,432 s in 15 to 25 kn.
+- From the order itself, many of her tacks had not ended in 900 s.
+- The polacre of war waits 9 to 273 s.
+
+**The merchant polacre** (the hash / the reading taken away; "worn round" is fault 85's "Missed
+stays and wore round", by the stern):
+
+| wind | through | hung (of them through) | fell off on the old tack | their mean ground lost | worn round | refused, no way | ground in 900 s, mean |
+|---|---|---|---|---|---|---|---|
+| 8 kn | 39 / 39 | 11 (11) / 3 (3) | 0 / 0 | - | 0 / 0 | 1 / 1 | +208 / +165 m |
+| 15 kn | 40 / 4 | 10 (10) / 2 (1) | 0 / 6 | - / 213 m | 0 / 30 | 0 / 0 | +302 / -10 m |
+| 20 kn | 37 / 3 | 17 (14) / 3 (3) | 3 / 0 | 845 m / - | 0 / 37 | 0 / 0 | +299 / +259 m |
+| 22 kn | 32 / 2 | 14 (6) / 2 (2) | 8 / 0 | 809 m / - | 0 / 38 | 0 / 0 | +220 / +413 m |
+| 25 kn | 23 / 2 | 23 (6) / 2 (2) | 17 / 0 | 899 m / - | 0 / 38 | 0 / 0 | -59 / +568 m |
+
+**The polacre of war:**
+
+| wind | through | hung (of them through) | fell off on the old tack | their mean ground lost | worn round | refused, no way | ground in 900 s, mean |
+|---|---|---|---|---|---|---|---|
+| 8 kn | 39 / 39 | 26 (26) / 7 (7) | 0 / 0 | - | 0 / 0 | 1 / 1 | +177 / +134 m |
+| 15 kn | 40 / 4 | 32 (32) / 8 (4) | 0 / 1 | - / 328 m | 0 / 35 | 0 / 0 | +295 / +218 m |
+| 20 kn | 27 / 8 | 38 (25) / 11 (8) | 13 / 0 | 827 m / - | 0 / 32 | 0 / 0 | +7 / +437 m |
+| 22 kn | 13 / 15 | 35 (9) / 15 (15) | 26 / 0 | 841 m / - | 1 / 25 | 0 / 0 | -395 / +483 m |
+| 25 kn | 3 / 21 | 39 (2) / 23 (21) | 37 / 1 | 937 m / 887 m | 0 / 18 | 0 / 0 | -841 / +506 m |
+
+- **"Refused, no way"** is the game's own check, the same seed on both sides: the merchant
+  polacre's seed 1 in 8 kn ("Could not go about: she has not way enough on her to stay: 1.6 kn
+  through the water.", as her tack began), and the polacre of war's seed 39 in 8 kn (refused at
+  the order at 1.7 kn).
+- **The hung tacks** include those that hang and come round.
+
+**What her files do, put plainly:**
+- **In 8 and 15 kn the hash is better on both files.** Every tack comes round by the head. With
+  the reading taken away, 30 and 35 of 40 in 15 kn came round only by the stern.
+- **From 20 kn the hash costs her, and the polacre of war more than the trader.** On the hash
+  she hangs, and many fall off on the old tack, losing 800 to 940 m to leeward in 900 s:
+  - the polacre of war 13 of 40 in 20 kn, under the lateen's tack line, 26 in 22 kn and 37 in
+    25 kn;
+  - the merchant polacre 3, 8 and 17.
+  
+  With the reading taken away, nearly all of them come round by the stern instead and make
+  ground to windward (+259 to +568 m).
+- So on her files the cost the engine found on the lead's probe in 25 kn begins at 20 kn, for
+  the polacre of war one tack in three. Under the tack line, a player who tacks her in a fresh
+  breeze will see her miss stays.
+- **The variant** (the haul at her head through the wind, waiting on no other yard) is the
+  engine's; I have not built or measured it. This table is the cross-check on the hash. If the
+  engine's variant is on a branch, I run the same 800 tacks on it as soon as I am told.
+
+**Her own truth's settle** (7-724's, seed 7, by the wind on the starboard tack), in 10, 15 and
+20 kn, both orders, the hash / the reading taken away:
+- **The hash:** every tack "Tacked" by the head, lying 67.5° off on her new tack 300 s on. In
+  15 kn:
+  - the merchant polacre 476 s with her lateens shifted, 181 s with them left;
+  - the polacre of war 369 s and 166 s, hanging in stays first, in 15 and 20 kn.
+- **The reading taken away:** in 15 kn the merchant polacre missed stays (529 s) with her
+  lateens shifted and wore round with them left (418 s); the polacre of war wore round both
+  ways (453 and 403 s). In 20 kn, every one of the four wore round.
+
+**Not pinned:** 7-724's tack waits on the lead's choice between the hash and the variant (nudge
+195), so that I pin the reading that stands.
+
+**Next:** the lead's choice, then her tack pinned in 7-724, old beside new. The heave-to hash
+when you say it is there. Then both tiers whole on her hash, `every_hull`, and the testing
+report last.
