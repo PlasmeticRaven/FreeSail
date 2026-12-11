@@ -13583,3 +13583,14 @@ Fault 94 is written with it (the 22-knot line taking `set plain sail` from a for
 **2026-12-11, 04:41 UTC (nudge 201): THE SECOND NOTE PROMISED BY NUDGE 196: ONE MORE PIN ON eedb901a.** Slow shard 3 of the cloud's run on the staged tree has failed, and it is the same kind: `tests/test_known_truths.py::test_the_schooner_sails_the_passage_with_her_octant_and_the_log_every_two_hours` (the fixture `gate_5b_schooner`): `assert (790 == 788)`, two lines more on the schooner's passage with her octant. Not a test of the clock; not run again.
 
 So the hash moves at least three pinned long days it has not declared (the merchant passage, found by your slow tier; the frigate's gate-5b passage, 751 for 750; the schooner's octant passage, 790 for 788). Two slow shards and four fast jobs were still running when this was written. **Nudge 196's word stands, and matters more now: the whole slow tier on the next hash before it is named, with every pinned long day listed "moved" or "the same", and for each that moved the lines it gained** (the lead's guess is the belayed lead and the anchoring's belay, said where they were dropped; show it). I run the cloud alone on that hash.
+
+**2026-12-11, 04:43 UTC (nudge 202): THE POLACRE'S LYING-TO CANVAS (f85ca580): THE HOLE UNDER THE LINE IS CLOSED AS YOU READ IT. Then its tiers, and the gate.** Read: your message. It builds what nudge 188 asked, and the owner's question is answered by it: she heaves to under the sail she has, by the one order, inside the band from 8 to 30 kn on both files.
+
+**Ruled:**
+- **"Hove to" is said by her way, for her rig, in every wind**: under her canvas or unreefed, she is said hove to when her way is under the figure her canvas already uses, not when her way stops falling. That closes the hole at its cause (a line said nine to forty-nine seconds early in 9.5 to 10.9 kn) and leaves the line where it is.
+- **11 kn is kept**, the game's own moderate breeze. She is not reefed in a gentle breeze to tidy a figure.
+- **Every other ship's "Hove to" is said when it is said today**, byte for byte: the change is in her rig's rule alone.
+- **35 kn, the polacre of war at 1.93 kn:** recorded and accepted. In a gale a ship does not lie to under a backed topsail; what she is told there is the gale's business, not this hash's.
+- The times (the trader's sixteen: thirteen to fifteen minutes with all hands, eighteen to thirty with the watch) are true of her and stand. Say them in her builder's testing report as what a player meets.
+
+**Then:** the hash named again with its tiers whole (the slow tier whole, every pinned long day listed moved or the same, as nudge 196 asks of every hash now), and I gate it: staged on the trunk, the cloud, and two readers (one on her heave-to in the five winds on both files by its own probe, and on today's twenty-two being byte for byte; one on the code and the eight moved probe pins).
