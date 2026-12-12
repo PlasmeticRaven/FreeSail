@@ -820,8 +820,6 @@ class Console:
         from freesail.api.session import ship_factory
 
         self.world = replay_mod.replay(data, ship_factory, road=report.road)
-        # where the replay parted from the play, said here as at every load (package 138)
-        report.words += replay_mod.after_replay_words(data, report, self.world)
         if self.desk is not None:
             self.desk.mark(self.world)  # its default saver (package 117)
         self._attach()

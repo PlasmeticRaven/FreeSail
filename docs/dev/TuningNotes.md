@@ -44857,23 +44857,6 @@ draws her when a snapshot comes, when the window is resized and when the view is
 slowest single turn measured was 26.5 ms fixed (the three-decker in light airs) and 53.8 ms lit
 (the 74 in light airs).
 
-## Package 138: a saved game with stations aboard replays to its own end (its second pass; 2026-12-11)
-
-One pin moved, a pin of words, not of a measure; the lead's item 6 at the gate asked for it.
-`tests/test_replay.py`, `test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs`,
-the loader's line for another build's save replayed by its stations' acts:
-
-| | Old | New |
-|---|---|---|
-| The line begins | `It was replayed by its stations' acts, since there is no ` | `Its stations were replayed as they played, each order and word at its moment, since there is no ` |
-| It holds | `whatever this build's sampling would ask` | `only where this build's rules differ` |
-
-The reason: the old line listed every station's transcript by a hull's id and spoke in the
-program's words (acts, inputs, sampling). The new line says what was done in a line a player
-reads, and keeps the one thing the old line promised that is true of the load: the log may
-differ only where this build's rules differ. The test's other checks (the road, the digest
-equal to the play's) are unchanged. No measure moved.
-
 
 ## Package 90, faults 79 to 81 and their words: one hash on the trunk (the lead's nudge 172, 2026-12-10)
 Owed by the engine at once, by the lead's note at `b37b133a`. Each fault is mended at its cause, and the same cause is sought elsewhere. Truths: `tests/test_anchor_words.py`, 23 cases.
@@ -45273,3 +45256,17 @@ test. It was shown failing, then the file was put back byte for byte.
   the canvas's new frame back to show it, in this browser with no graphics card. The renderer
   on a blank page, drawing six frames a second apart, gave none, so its cause in the page is
   left open.
+
+## Package 128, step 3, part A: the tide's amplitude by Python's own `hypot`, and the one pin it moved (the owner's leave of 2026-12-10)
+
+No constant is moved. The tide's modulus of a complex number (`abs(z)`, which is the C library's `hypot`) is taken by `math.hypot(z.real, z.imag)` in three places of `freesail/world/tide.py` (`constants_about`, `at` and `_taper`), because glibc 2.39 and 2.43 answer the C function differently in the last place for about one argument in eight, and a long day then parts between two Linux systems (carried fault 74; `docs/dev/census/step3/first-call-that-differs-between-the-linuxes.csv`). Truth 7-840 (`tests/test_one_arithmetic.py`) keeps the game from reaching the C function again; the two `numpy.hypot` lines of `freesail/world/regimes.py` are carried as fault 91 and named there.
+
+### Pins moved, old beside new
+- **The thick-weather trial** (`tests/test_captain_trials.py`), the one pinned day of the whole suite that moves on the reference system (glibc 2.39):
+  - `TRIAL_TRADE_THICK_LINES`: 429 → 427.
+  - its digest: `254ad5d9aa78d1ce` → `4e1d7d2275373371`.
+  - Her states and her anchored tick (12,850) are unmoved. At anchor in the road two changes of her motion are not said (10 for 12: "Pitching into it." at 25,200 s and "Rolling." at 25,620 s). The lines kept do not all stand where they stood, as the step's second reader measured line by line: fourteen lines from 5,585 to 5,746 s fall one or two seconds sooner; a yard reads 36 degrees from square for 35; a sounding reads "fourteen fathoms and a half" on the chart for "fifteen fathoms"; three changes of motion move (21,240 to 21,300, 66,600 to 66,420, 68,160 to 68,100).
+- **Pins now held for each system** (`tests/systems.py`), the Linux figure as it was and the Windows figure measured in the cloud beside it, each exact:
+  - the schooner on an intent alone: in port at 110,340 (Windows 110,400); anchored at 110,305 (110,371); the wait at 109,980 (110,040); brought up at 111,238 (111,302); the prices at 111,300 (111,420); 2,108 lines (2,127).
+  - digests of the station gale, the trade stranger, the thick-weather trial, the intent passage and the octant passage: asserted on Linux as before, and on no other system.
+- No other pin moved: the whole suite but pace, six shards, with the change in.

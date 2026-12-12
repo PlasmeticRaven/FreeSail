@@ -119,6 +119,12 @@ STOP_WAIT_S = 6.0
 # it is stopped (package 67; judgement: the door's poll returns within its wait, half a
 # second in the doors' loop, and its last words take a moment more).
 SEAT_DOOR_GRACE_S = 20.0
+# A door whose process is gone is "running" to the page until its reader has its last line
+# and its exit code; a reader that has not delivered this long after the process was first
+# found gone is not waited for (package 128, step 3; judgement: the reader is a few
+# milliseconds behind the process, a second on a loaded machine at its first door, and ten
+# seconds is past any of that and short enough that a dead door is not shown live).
+READ_OUT_WAIT_S = 10.0
 COAST_STEP_DEG = 0.01  # the harbour's chart keeps a point about every half mile
 SAVES_LISTED = 30  # the page lists this many saves, the newest first
 
@@ -270,6 +276,8 @@ class Door:
         self.stopped = False
         self.started = time.time()
         self._lock = threading.Lock()
+        self._closing = threading.Lock()
+        self._gone_at: float | None = None  # when a look first found her process gone
         kw: dict[str, Any] = {}
         if sys.platform.startswith("win"):
             kw["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
@@ -298,17 +306,49 @@ class Door:
         assert self.proc.stdout is not None
         for line in self.proc.stdout:
             self._add(line.rstrip("\n"))
-        code = self.proc.wait()
-        self.code = code
+        self._close(self.proc.wait())
+
+    def _close(self, code: int) -> None:
+        """Her closing line and then her exit code, once: the code after the line, never
+        before it, so "ended" is never said with the code and without the last line."""
         why = _exit_words().get(code, "it died")
-        self._add(
-            f"== The {self.words()} has ended (exit code {code}): "
-            f"{'stopped from the harbour' if self.stopped else why}. =="
-        )
+        with self._closing:
+            if self.code is not None:
+                return
+            self._add(
+                f"== The {self.words()} has ended (exit code {code}): "
+                f"{'stopped from the harbour' if self.stopped else why}. =="
+            )
+            self.code = code
 
     @property
     def running(self) -> bool:
+        """Whether her process lives: what stopping her, saying a line to her and the
+        seats' tending ask."""
         return self.proc.poll() is None
+
+    def _now(self) -> float:
+        return time.monotonic()
+
+    @property
+    def read_out(self) -> bool:
+        """Whether she has ended and the harbour has her exit code and her last line: what
+        her state says to the page (package 128, step 3; truth 7b-130 saw "ended" with no
+        code on a busy machine). Her reader gives both when it has read her output out. A
+        reader that never does (it died, or something she started holds her pipe open) is
+        waited for `READ_OUT_WAIT_S` from the first look that finds her process gone, and
+        then she is closed with what is known, so that a dead door never shows as live."""
+        code = self.proc.poll()
+        if code is None:
+            return False
+        if self.code is not None:
+            return True
+        if self._gone_at is None:
+            self._gone_at = self._now()
+        if self._now() - self._gone_at < READ_OUT_WAIT_S:
+            return False
+        self._close(code)
+        return True
 
     def words(self) -> str:
         door = "API door" if self.kind == "api" else "local runner"
@@ -350,9 +390,16 @@ class Door:
             self.proc.kill()
             self.proc.wait(timeout=STOP_WAIT_S)
         self._reader.join(timeout=STOP_WAIT_S)
+        # a reader that has not come back by now (something she started holds her pipe)
+        # is not waited for longer: she is closed with what is known, and said stopped
+        code = self.proc.poll()
+        if code is not None and self.code is None:
+            self._close(code)
 
     def state(self) -> dict[str, Any]:
-        state = "running" if self.running else ("stopped" if self.stopped else "ended")
+        # "running" until her code and her last line are there (`read_out`), not only
+        # until her process is gone
+        state = "running" if not self.read_out else ("stopped" if self.stopped else "ended")
         out = {
             "id": self.id,
             "door": self.kind,
@@ -1865,10 +1912,13 @@ class Harbour:
     @staticmethod
     def _in_their_words(text: str, said: dict[str, str]) -> str:
         """The proof's words with each file named as the player named it, not as it was
-        found (its whole path)."""
+        found (its whole path), however the words spell that path: the ship loader says a
+        path with forward slashes on every platform, where Windows finds it with backward
+        ones (package 128, step 3: "D:/a/.../data/ships/nope.yaml: no such ship file." was
+        said there, the whole path, for "data/ships/nope.yaml: ...")."""
         for path, given in sorted(said.items(), key=lambda kv: -len(kv[0])):
             if path != given:
-                text = text.replace(path, given)
+                text = text.replace(path, given).replace(path.replace("\\", "/"), given)
         return text
 
     def save_scenario(

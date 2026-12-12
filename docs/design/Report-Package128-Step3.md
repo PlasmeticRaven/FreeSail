@@ -1,0 +1,160 @@
+# Package 128, step 3, part A: tests that fail, hang or pass for the wrong reason
+
+The brief is `docs/dev/briefs/Brief-Package128-Step3.md`. Its one rule: a test may only become harder to pass wrongly, never easier. This report covers Part A. Part B follows once this has joined the trunk. The tables behind every figure are in `docs/dev/census/step3/`.
+
+## What was measured, on what
+
+- **The machine here.** A cloud container of 4 cores, Linux with glibc 2.39, Python 3.11.18 in a virtual environment outside the checkout, pytest 9.2.0, pytest-xdist 3.8.0, pytest-timeout 2.4.0.
+- **How the tiers are run here.** The fast tier in two halves (`FREESAIL_SHARD=0/2`, `1/2`), the slow tier as the cloud runs it, six shards one after another (`FREESAIL_SHARD=i/6 --slow -m "not pace"`), always `python -m pytest -n 4 -p no:cacheprovider`.
+- **The hash reported** and the runs made whole on it (both tiers here, the push check, the timed cloud run) are named in the message that reports it, since a file cannot hold the id of its own commit. Everything below says which earlier tree it was measured on.
+- **The discovery pass.** The trunk as found (88b5477f), shard 0 of 6: 1,659 passed, 2 skipped. The merged tree with the first of my work (6b13e45b), shards 0 and 1: 1,659 passed; 1,634 passed, 1 expected failure, 1 failed (truth 7b-130, below). The trunk then moved twice and the pass was not finished on that tree.
+- **The whole suite with the tide's change in** (six shards, on afaa0e56, the first two on its parent with the change applied by hand): 1,659; 1,663 and one failure (the thick-weather trial's pin, since moved); 1,818 and 2 expected failures; 2,607 and 5; 1,895 and 2; 1,716. One pin moved, no other.
+- **The last merge.** The trunk at 37e1d473 was merged at 2942eb27 (three conflicts, both sides kept: the conftest's `EVERY_HULL_TESTS`, the tuning notes, the timing table with the trunk's one renamed row). On 2942eb27: both tiers whole here (fast 5,728 passed; 4,908 passed and 1 expected failure; slow 1,691 and 2 expected failures; 1,628 and 1; 1,676 and 1; 1,709; 1,776 and 6; 2,965), the push check 48825227363 green on both systems, and a fourth whole-suite run, 48862071921, by the lead's leave and the owner's: every Linux shard green, five Windows shards green and one red by one test (finding 8). The timed run, 48760378357, was on 3226e37b, the branch before this merge, and was green on every shard of both systems. That commit plus this document, 49b26b6a, was reported and did not pass the lead's gate.
+- **The pass after the gate (the lead's list of 11 December and its addendum of 12 December).** The trunk was merged once more at b27e2e1b (clean; it brought the view's keys, a9747414, and nothing of packages 138 or 134), and four commits followed, to 6da48b37. On 6da48b37, here: the fast tier whole (5,720 passed; 4,932 passed and 1 expected failure); the four test files this pass touches whole in the slow tier (`tests/test_harbour.py`, `tests/test_known_truths.py`, `tests/test_mcp_server.py`, `tests/test_browser_skips.py`: 990 passed, 8 expected failures, truth 77's two halves among them); truth 7b-130 forty times alone beside other tests on three workers, 40 passed; truth 7-284 the same, 40 passed. The push check 48915107681 green on both systems. The slow tier whole, and anything on Windows beyond the fast tier, was not run on this commit: that is the cloud's, on the tree the lead stages. The trunk has moved again since (to 33b2c18a: a licence, the readme, `pyproject.toml`) and is not merged, as the lead said: once. The commit reported differs from 6da48b37 by this document alone.
+- **The cloud.** Whole-suite run 48670448203 on 65fc0850 (before the tide's change; Linux and Windows; the first with a browser on the shards). Whole-suite run 48715255341 on a896d2dd (Linux and Windows; the timing table is refreshed from it). A third, the timed run, on the hash reported. A probe of my own, five runs of a workflow since taken out, sailed ten long days on three systems (`probe/long_days.py` is the script, kept as the record of how the tables were made).
+
+**Who read what.** Every changed test was read by a reader other than me. Reader A read the first state of lines 3 to 7 and 16, the guards and the workflow, and made fourteen findings, each answered in the code (`readers/reader-a-first-pass.md`). A second reader made the changed copies for the thirty loops and the socket reads and ran each (`readers/loops-changed-copies.md`). A third read what came after reader A: the pins by system, the re-pin, truth 7-840, truth 7-841, the door, the connector's later tests and the conftest's mends (`readers/reader-b-second-pass.md`). I ran every other measurement myself.
+
+## Findings first
+
+1. **Carried fault 74 is found and mended: the C library's `hypot`.** The two Linux systems of the cloud (glibc 2.39 and 2.43) differed in exactly one call the game made: `abs()` of a complex number in the tide, which is C's `hypot`. The two libraries answer it differently in the last place for about one argument in eight (2,613 of 20,000). On the newer Linux the merchant passage's brig took the ground and the trade stranger's day ran otherwise; only the older brought her in. With the owner's leave the three places in `freesail/world/tide.py` now use `math.hypot(z.real, z.imag)`, which is Python's own code. With that, the two Linux systems agree on all ten long days to the last bit of every tick. Truth 7-840 keeps it so. Tables: `first-call-that-differs-between-the-linuxes.csv`, `library-survey.csv`, `long-days-by-system.csv`.
+2. **Fault 88 stands: on Windows the merchant passage's brig takes the ground.** With the tide's change in she still grounds (2,935 log lines for 3,134, one anchoring for two, the tin never sold). Windows answers `sin` and `cos` differently from the first ticks, and a long day's later hours are that machine's own. Four tests carry a strict expected failure on Windows alone, limited to an assertion's failure: the merchant passage's constants and truths 77, 78 and 79. On Linux they are asserted exactly as before. Where she first decides otherwise is written in `faults-88-89-where-windows-first-decides-otherwise.md`.
+3. **Fault 89 is not reproduced.** Before the tide's change the trade stranger was fired on, on Windows. After it she is not, and her day has the Linux day's 1,347 lines. No mark is on that test.
+4. **Fault 91, carried and not mended:** `freesail/world/regimes.py` calls `numpy.hypot` in two places, the same C function. Truth 7-840 names those two lines as the only ones allowed and fails on a third.
+5. **A door was "ended" with no exit code for a moment, and then with its code and no last line; and my first mend of it was wrong.** The harbour said a door had ended as soon as its process exited, and had its exit code only once its reader thread had read the output out. Truth 7b-130 failed on it here (`None == 3`). The first mend (the hash 49b26b6a) made `Door.running` hold until the code was there. The lead's reader found what that broke: `Door.stop()` asks `running`, and the stand-down of a seat's door (`Harbour._stop_seat_door`) calls `stop()` the moment the door has ended of itself; with the reader not yet done, `stop()` took her for running and marked her stopped, so her state said "stopped" for good and her last line "stopped from the harbour" where her station had been released. In a fresh process, whose reader imports the doors' exit words for the first time just then, it was lost every time (the reader's 20 in 20; here 3 runs of 3). **The mend now:** `running` is the process's again, as the trunk has it. A door's state says "running" until she is read out (`Door.read_out`: her process gone and her code and closing line there), and the closing line and the code are written once, the line first (`Door._close`). A reader that never delivers is waited for ten seconds from the first look that finds her process gone (`READ_OUT_WAIT_S`, a judgement, said where it is defined), and then she is closed with her exit code and her closing line, so a dead door never shows as live. A door stopped from the harbour is closed by `stop()` itself when its own wait for the reader is over, after the reader and never before it. Six tests: the reader held at each of the two moments; the stand-down by the harbour's own road with the reader held; the first door of a fresh process stood down, nothing held; a reader that never delivers, on the door's own clock held by the test; a live door stopped whose reader never delivers; a reader a little behind across a stop, her closing line last. Each fails on 49b26b6a or on a changed copy (`changed-copies-part-a-second-pass.tsv`).
+6. **The harbour's refusal named the whole path on Windows:** one line in `_in_their_words`, with a test of both spellings. The brief does not allow it (it says no line under `freesail/` is changed); who did is under "Game code changed".
+7. **One pin moved for the tide's change:** the thick-weather trial, 429 log lines to 427, and its digest. Old beside new in the test and in `docs/dev/TuningNotes.md`. No other pin in the whole suite moved.
+
+## The lines of Part A
+
+For each: what the test asserted before and asserts now; the changed copies of the game on which it fails; what it caught before and still catches. The copies are in `changed-copies-part-a.tsv` (47 rows, mine) and `changed-copies-loops.tsv` (the reader's). A copy is a scratch tree with one change, never committed; each test passes on the unchanged tree.
+
+### Line 3: the connector's clock tests (`tests/test_mcp_server.py`)
+
+- **Before.** Five tests read the machine's clock: a wait "in vain" within 0.2 s, progress sent "about" every interval, a continued stand-by that said "waited 0 seconds", a cut-off call, and a wait within 10 ms of 50 s.
+- **Now.** The bridge's module is given the test's clock (`BridgeClock`; only the name `time` in that module is replaced) and a client whose polls take that clock's time (`TimedGameClient`). Each test asserts the exact list of waits the bridge asked for and the exact words: `[0, 0.3]` for the wait in vain, `[0, 0.2, 0.2]` for the stand-by, progress at `[0.4, 0.8]`. A new test asserts that a wait is polled in slices and its last poll ends at the ceiling (`[0, 0.2, 0.2, 0.1]`).
+- **Bites.** Eleven copies, all killed: the ceiling tripled; seconds rounded up; progress never sent, sent at every poll, late by a poll; the slice ignored; the last poll past the ceiling; the adapting margin doubled; the cut not read, not booked, its result dropped.
+- **Nothing lost.** Every assertion of words and of turns is kept; the margins are gone because the figures are now exact.
+
+### Line 4: truth 7-284 (`tests/test_known_truths.py`)
+
+- **Before.** The second tide's reading within 1.25 times the first's, each timed once.
+- **Now.** No clock is read. The work is counted two ways. First by what the tide is asked: blends, tapers, block memberships, edge distances and bearings on both tides, each count exact. Then by the interpreter's own steps (`_steps_and_calls`: every bytecode instruction run, every Python function entered, every C function called), on tides with nothing watched: the world's tide makes the same calls as the eleven alone, call for call; it runs the blocks' test's instructions more (479 a cell, held under 530) and stays within the same quarter (1.087 measured, a count now and the same on every run); the eleven's own fresh cell is held to its 5,530 instructions with a tenth over and to its 54 Python calls and 544 C calls with nothing over; a cell once worked is 48 instructions (held under 53), one Python call and three C calls. And by the bytes held (`_most_bytes_held`, tracemalloc's peak): three hundred fresh cells hold 200,656 bytes on either tide (the world's held to the eleven's and a kilobyte, the eleven's to a tenth over), five hundred askings of a kept cell 352 (held under 1,024). The counts are the same on every run, under two workers and under every hash seed tried.
+- **What this replaced, and why (the lead's addendum of 12 December).** The hash 49b26b6a timed the two tides by twenty turns in alternation and compared the best of each at 1.25, and timed a kept cell against a dictionary's lookup. The lead's reader ran it forty times under load: 4 failures, ratios 1.35 to 1.48 (the trunk's own single timing: 3 of 20). The claim that the timing was mended was not true. Of the lead's two roads this is the first: the work counted and the count pinned.
+- **Bites.** The seven copies of the first pass are still killed by the first counts. Against the steps and the bytes, ten more (`changed-copies-part-a-second-pass.tsv`). Eight killed: the kept cells searched; the key worked twice; the bounds tested three times a cell; a sort added to every fresh cell on both tides; and, the fourth reader's, which passed every count of steps and are caught by the bytes: the cells kept copied at each asking, megabytes allocated a cell on the world's tide, big arithmetic at each membership. Two survive and are said so: the blocks' bounds copied at each test, and the cells kept listed at each fresh cell (two kilobytes for a moment): each a few steps and a hundredth of the bytes, within what the bounds allow.
+- **Nothing lost, and what is.** The quarter is kept as a bound on steps. The timing this replaced saw anything that took time; the counts see instructions, calls and bytes. What none of the three sees is time spent inside one C call that allocates little (a longer loop inside the same numpy call); the distances counted in the first half watch the gauges weighed, which is the way that could happen here. The counts are of CPython 3.11, and the count says so and fails on another: a new interpreter's are measured again, not carried over.
+- **Read by** the fourth reader (`readers/reader-d-the-addendum.md`).
+
+### Line 5: truth 7-441, the chart's bounds, the replay's fingerprint
+
+- **Truth 7-441.** Before: the snapshot's share of time under a bound, timed once. Now: timed by twenty alternating turns of five, with counts beside it (the entries, guns, flags, hoists and dressing each made once). Copies killed: the entries made twice; the entries building the ship's graph.
+- **The chart (`tests/test_chart.py`).** Before: two bounds in microseconds. Now: the short-circuit test counts 2,000 reads of the tile's least depth, none of `depth_at` or `elevation_at`, three depth reads inshore and no tile loaded; the nearest-coast test counts one field read off the Lizard, the windows searched (`[34419]`) and no tile loaded. Copies killed: no short circuit; the field searching the ground; the search twice as wide; a tile not kept.
+- **The fingerprint (`tests/test_replay.py`).** Before: under half a second. Now: the files read are counted. The first call reads the rules and the data and nothing under the tiles, under 64 MB; the second reads none. Copies killed: worked at every call; each file read twice.
+- **A gap, said plainly.** A copy that hashes each file in two passes without reading it twice would pass; the old half-second bound would not have caught it either on a fast machine.
+
+### Line 6: thirty loops and nine socket reads
+
+- **Before.** Loops of the form "step until the state comes", with no end; socket reads with no timeout. A game that never brought the state hung the run.
+- **Now.** Each loop has a count of passes with a failure that says what was awaited (twelve files; the bounds are in the diff). The socket reads go through `receive_json` in `tests/own_page.py`, which fails after sixty seconds.
+- **Bites.** The reader made a copy of the game for each of the thirty loops and eight of the reads in which the awaited state never comes: each test now fails with its own message where it hung. Four bounds that took minutes to fire were brought nearer their normal count.
+- **Nothing lost.** No assertion after a loop was touched. A bound is at least several times the passes the unchanged game takes.
+
+### Line 7: the pictures (`tests/test_pictures.py`)
+
+- **Before.** The second test passed only if the first had run: it read the whole record of what had been shown. In the other order it failed 3 times of 4.
+- **Now.** Each test reads the part of the record its own door wrote and asserts exactly that door's two notes. The easel's wait is set to sixty seconds for the test's own game, so a slow page is not a failure of the picture.
+- **Bites.** Copies killed: the ship's view not noted; the note kept twice.
+- **Truth 7-841, new** (`tests/test_server.py`), on the lead's word: a page that never posts its picture is answered in words after the wait, the wait asked is the game's five seconds exactly, a late post is refused, and a page that does post is answered. Five copies killed (the wait cut to nothing or to half a millisecond; the silence not said; the request left waiting; asked with no page open).
+
+### Line 16: the harbour's browser round trip (`tests/test_harbour.py`)
+
+- **Before.** Sixty seconds against a save that takes fifty-five to seventy-six.
+- **Now.** `_save_in_the_maker` waits for the save's own answer from the server (status 200, the page busy and then at rest), bounded at 300 s, and the round trip counts one proof for each save.
+- **Bites.** Copies killed: the save refused; the save proving twice.
+- **Nothing lost.** The busy mark is still asserted. Thirteen of thirteen browser tests pass here under load.
+
+### A browser on the shards (step 2's line 7)
+
+`whole-suite.yml` installs Chromium on each slow shard, and a step fails the shard if its junit file shows a test skipped for want of a browser. The 28 tests step 2's timed run skipped now run and pass on the Linux shards: twelve browser plans, thirteen of the harbour, truth 7-448 and the two pictures tests. They are named in `browser-on-the-shards.csv`.
+
+### A split group fails the run; the timing table's word
+
+- A group split over workers sets the run's exit status to failure, the group named. Shown with step 2's mend switched off: "1 split", exit 1.
+- A worker that ends without reporting its groups is counted unknown and said so. Shown in a scratch copy with a test that ends its worker (`os._exit`), run with `-n 2 --max-worker-restart 0`: "0 whole on one worker, 0 split, unknown for 1 worker that went down without a report (gw0)", exit 1. **Seen beside it, and mended in the workflows:** under `--dist loadgroup` (the workflows' way and the project's default) a run whose worker dies does not end on Linux either: `python -m pytest -n 2 tests/test_zz_crash.py tests/test_systems.py`, the first file one test that calls `os._exit(3)`, printed "replacing crashed worker gw0" and was still waiting at 300 s; with `--dist load` it ended, and with `--max-worker-restart 0` it ended with the test named as failed. Step 2 gave the Windows jobs that flag; on the lead's word both workflows now give it on both systems.
+- The table's word is printed when `tests/timings.csv` is missing, holds rows for tests no longer collected, or lacks rows for more than 2% of the tests (`UNTIMED_SHARE_SAID`). It is a word, not a failure, and is said only when the whole of `tests/` is collected.
+
+### Two guards on the conftest's lists
+
+- **(a)** An entry of `SLOW_TESTS`, `EVERY_HULL_TESTS`, `EVERY_SCENARIO_TESTS` or `DAY_FIXTURES` that names no collected test fails the collection with the entry named (exit 4), with workers and without. Shown with a planted entry. It caught a real one after a merge of the trunk (a test renamed from twenty files to twenty-two).
+- **The four dead entries.** Their tests were renamed (the well's order left the starter book; the server's speed went to a thousand) and have run in the fast tier since, at 3.9, 13.4 and 8.1 s in the cloud. On the lead's word the entries are struck and the tests stay fast. The trunk's own check (`tests/test_conftest_lists.py`) is kept, its list of carried names now empty.
+- **(b)** Twenty tests that walk the ship files were not in `EVERY_HULL_TESTS` and are added, truth 7-190 among them. How I searched: every walk of `data/ships` in `tests/`, the game and the tools (by `glob`, `iterdir`, the loaders' lists and the constants built from them), then every test that reaches one of those, directly or through a fixture or a module's constant.
+- **Slow marks joined since step 2:** none. No test file carries `@pytest.mark.slow`.
+
+### The timing table
+
+Refreshed from the six Linux junit files of run 48715255341 by `python tools/test_census.py timings`. The table's figures before and after, what each shard is dealt under it (4.16 measured hours each) and that run's shard walls beside step 2's (43.7, 45.9, 76.1, 57.9, 48.5, 50.7 min) are in `timing-table.md`. The timed run under the new table is started on the reported commit, so its walls and its id are in the reporting message.
+
+### The first weekly Windows run (47513184952, the trunk at adb3ec70)
+
+| test | what was red | whose | now |
+|---|---|---|---|
+| station gale trial | digest only | the pin's | digest held for Linux alone |
+| thick-weather trial | digest only | the pin's | the same |
+| trade stranger trial | fired on at 25,621 s | the game's (fault 89) | not reproduced after the tide's change |
+| merchant passage's constants; truths 77, 78, 79 | she takes the ground | the game's (fault 88) | strict expected failure on Windows |
+| schooner on an intent alone | in port a minute later; 2,127 lines for 2,108 | the pin's | exact figures for each system |
+| schooner's octant passage | 789 lines for 788 | the pin's | 788 on both after the tide's change |
+| the harbour's refusal | the whole path said | the game's, one line | mended |
+| continued stand-by | "waited a second" | the test's | mended (line 3) |
+| five pace floors | 340 to 384 ticks a second | the runner's | informative, untouched |
+
+**How a pin is held for its system** (`tests/systems.py`, with four tests of its own). `as_pinned(got, linux=, windows=)` asserts the exact figure of the system it runs on; neither figure is a band. `digest_as_pinned(got, linux)` asserts a digest on Linux exactly as before and nowhere else, as the lee-shore trial has done since package 88. On Linux every pin is the figure it was.
+
+**Line 13, deferred: what I would propose, and have built none of.** Make the game's arithmetic one on every system, function by function, as the tide's change did for `hypot`: the survey (`library-survey.csv`) shows which of the library's functions differ on Windows (`sin`, `cos` and others, in the last place). Until then, a long day pinned on Linux alone and sailed on Windows for its states and not its ticks.
+
+## Truths added
+
+- **7-840** (`tests/test_one_arithmetic.py`, three tests): the game reaches no `hypot` but Python's, save the two carried lines of fault 91; no modulus of a complex number is written in the game; the tide worked takes none.
+- **7-841** (`tests/test_server.py`): above.
+8. **Truth 7b-130 failed once on Windows in the fourth cloud run, and the lead's reader found why: finding 5's first mend.** In whole-suite run 48862071921 on 2942eb27, Windows shard 1 failed with one test: the truth waited 120 s for the harbour to say the seat's door had ended with its exit code ("not there in time"; 128 s where it takes 12 to 14). The door had ended of itself and the stand-down had marked it stopped (finding 5), so "ended" never came. It passed on Windows in three earlier runs by the order of two threads. With the mend, the truth's wait now says, when it fails, the door's state, its code, its last line and whether the station was released. I have not seen the failure again and have not run the truth on Windows since: that reading is the cloud's, on the tree the lead stages.
+9. **The pins hold on Windows with the trunk's anchor words in.** In the same run every other Windows test passed: the four long days the anchor words add lines to, the intent passage's Windows figures, and fault 88's four strict expected failures, which still fail as marked.
+
+## The lead's list of 11 December, answered
+
+- **A1, the door.** Finding 5. Held: (a) "ended" never without its code and last line; (b) a door that ended of itself never said stopped; (c) a reader that never delivers closed after a bound; (d) tests of the stand-down race and of (c) that fail on 49b26b6a.
+- **A2, truth 77.** The merchant passage and the naval cruise were one loop under fault 88's Windows mark, the merchant first, so the cruise's half ran nowhere on Windows. The checks are now one helper called by two tests: the old name, marked, for the merchant passage, and `test_truth_77_the_naval_cruise_sails_under_her_book_with_the_captain_named_and_aside`, unmarked. No assertion changed; the same lines run, the cruise's now on every system.
+- **A3, truth 7b-130's wait.** Its failure carries the door's state, code, last line and whether the station was released.
+- **B1.** The cut-off test waits on an event set when the bridge's `cut_off` returns, not on a sleep. Truth 7-284's ratio: the reason a ratio taken by turns is not the machine's clock is written where the figure is. The wait-in-vain test's `assert waited < 5` stays, with its reason beside it: the fake clock proves the bridge asked for its ceiling and no more, and cannot prove the call came back in the machine's time; five seconds there is the difference between returning and not, not a measure.
+- **B2.** The workflow's guard is `python tools/test_census.py browser-skips`: it fails on any skip, whatever its words, in a test file that names Playwright (found by reading the files without regard to case; eight today, this guard's own test file among them), a module skipped whole among them; an expected failure is not a skip. `tests/test_browser_skips.py` holds it, with the workflow's own line. Run on the fourth run's junit files it passes; on step 2's timed run it finds the 28.
+- **B3.** "Game code changed", below.
+- **B4.** `timing-table.md`: what a test with no row does to the deal, and when to refresh.
+
+- **The addendum of 12 December: truth 7-284.** Line 4, above: no clock.
+- **The addendum: how a test with no row is placed.** `timing-table.md`: as one second, dealt like any other.
+
+**A third reader read these answers** and made eleven findings (`readers/reader-c-the-leads-list.md`). Seven are answered in the code and one is as designed: the cut-off test's event was not asserted and its second wait still slept; the first door test rested on the real ten seconds; a stopped door whose reader hangs read "running" for ten seconds; the guard's search by lower case; the guard's step not run on a red shard; the count of files. Three are left and listed below.
+
+**A fourth reader read the counted truth 7-284 and the third reader's answers** and made seven findings (`readers/reader-d-the-addendum.md`), each answered in the code: the bytes held beside the steps; the collector held off a count; a comment; a test of the stop's order; a child never left sleeping; the count's Python said; this report's own count.
+
+## What was not done, and what is open
+
+- From the third reader, left as they are: `Door.say()` refuses a door whose process is gone while her state still says "running" (until she is read out; no test calls `say` on such a door); a door that ends of itself between `stop()`'s look and its mark is marked stopped (the trunk's own order, reachable only at the end of a seat's grace or for a seat not released); `_stop_seat_door` has no test of a released door that outlives its grace.
+
+- A run here, outside the workflows, whose worker dies still waits for ever unless given `--max-worker-restart 0` (above). It is not in `pyproject.toml`'s options: that would change every builder's runs, which no line of the brief allows.
+- The fingerprint's gap above.
+- `WINDOWS_OFF_THE_LIZARD = [34419]` is an exact pin of the search's windows: a change to the search's order that is not a fault would move it.
+- Truth 7-284's lookup ratio (15) is a judgement with a threefold margin over the measured 5.2.
+- Windows figures were measured in the cloud by the probe and by the whole runs, never here.
+- Line 13 is not built. Part B is not begun.
+
+## Game code changed
+
+The brief says: "You change no line under `freesail/`, `data/` or `client/`." An earlier state of this report said one of these changes was "the brief's exception"; that was wrong, and the brief has none. Every change under `freesail/` in this step stands on a leave given after the brief, line by line:
+
+| Where | What | Who allowed it |
+|---|---|---|
+| `freesail/world/tide.py`, three places (`constants_about`, `at`, `_taper`) | `abs(z)` of a complex number becomes `math.hypot(z.real, z.imag)` | the owner's leave (fault 74; 10 December in my record, 11 December in the lead's) |
+| `freesail/ui/harbour.py`, `Door`: `_read`, `_close`, `running`, `read_out`, `state()`, `READ_OUT_WAIT_S` | a door is said ended only with its code and last line; a door that ended of itself is never said stopped; a reader that never delivers is not waited for ever | the owner's leave of 11 December for the harbour's one line, as the lead records it; the lead's yes of 11 December to the order in `_read`; the lead's list of 11 December (A1), which names the mend and what it must hold |
+| `freesail/ui/harbour.py`, `Harbour._in_their_words` | a path spelt with forward slashes is replaced as the same path with backward ones | the lead's ruling; not the brief |
+
+The owner also gave me, in my own session, a standing leave to make whatever change the work needs. I have held myself to the changes the lead names all the same. No other line under `freesail/`, and nothing under `data/` or `client/`.

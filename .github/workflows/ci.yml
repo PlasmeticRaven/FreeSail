@@ -19,6 +19,8 @@ name: checks
 #     the worker, and there the shard ends with it, `--max-worker-restart 0`: xdist's
 #     replacement worker under `--dist loadgroup` waits for ever), and each shard's junit
 #     file kept as an artifact;
+#     `--max-worker-restart 0` on both systems since package 128, step 3: a worker that
+#     dies on Linux is replaced the same way and the run waited for ever the same way;
 #   - a newer push to the same branch cancels the run of the older one, every job.
 # The gate release workflow runs the whole suite on the gate commit.
 
@@ -82,7 +84,7 @@ jobs:
       - name: The fast tier, this shard (the whole suite when asked for)
         run: >-
           python -m pytest -n auto --dist loadgroup ${{ inputs.slow && '--slow' || '' }}
-          -rfEs --timeout 3600 ${{ runner.os == 'Windows' && '--timeout-method thread --max-worker-restart 0' || '' }}
+          -rfEs --timeout 3600 --max-worker-restart 0 ${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}
           --junitxml junit-shard-${{ matrix.shard }}.xml
       - name: The shard's junit file
         if: always()

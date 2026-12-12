@@ -678,14 +678,10 @@ def admit(world: Any, key: str, samples_at: int) -> dict[str, Any] | None:
 
 def admitted_again(world: Any, entry: dict[str, Any]) -> None:
     """A replay gives the admission again (`core.replay`), as it was."""
-    key = str(entry.get("seat") or "")
-    seat = _seats(world).get(key)
+    seat = _seats(world).get(str(entry.get("seat") or ""))
     if seat is not None:
         seat["admitted"] = world.clock.tick
         seat["samples_at"] = int(entry.get("samples_at") or 0)
-        # the director's log as the play wrote it (package 138, its second pass: the
-        # admission's line was the door's alone, and a replay's log of the director lacked it)
-        _log(world, f"The seat's door admitted: {seat_words(world, key, seat)}, under its budget.")
 
 
 def _spent(world: Any, seat: dict[str, Any], h: Any) -> bool:
