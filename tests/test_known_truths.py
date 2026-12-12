@@ -13825,17 +13825,51 @@ def test_truth_7_283_the_recorded_passages_water_reads_the_tide_it_read():
     assert tide.constants_at(diamond) != eleven.constants_at(diamond)
 
 
-# A cell of the tide once worked, asked for again, against a dictionary's own lookup: the
-# most it may cost (package 128, step 3). Measured on the build machine at 5.1 to 5.2 times
-# the lookup (0.29 microseconds against 0.056: the cell's key worked from the position, and
-# the lookup); held under three times that.
-# Why a ratio of two times is not the machine's clock (the brief's line 4 allows it; the
-# reason, where the figure is): the two are timed by turns in the same loop, five hundred
-# of the one and then five hundred of the other, twenty times over, and the best of each is
-# kept. A machine twice as slow, or loaded, slows both alike, so the ratio is the work's:
-# how many dictionary lookups a kept cell costs. The twenty microseconds this replaced
-# were one time against a constant, and moved with the machine.
-KEPT_CELL_OVER_A_LOOKUP = 15.0
+# Truth 7-284's work in the interpreter's own steps (package 128, step 3, the lead's list:
+# the work counted and the count pinned, no clock). Counted by `_steps_and_calls`: every
+# bytecode instruction run, every Python function entered, every C function called. The
+# same on every run and every machine of one Python (3.11 here and in the cloud).
+# Measured: a fresh cell of the eleven alone 5,530 instructions, of the world's tide 6,009
+# (479 more, the blocks' bounds tested: 8.7% over), the same 54 Python calls and 544 C
+# calls on both; a cell once worked 48 instructions, one Python call and three C calls.
+# The bounds are those figures with about a tenth over, so that a line's rewording passes
+# and a loop over the gauges or the cells kept does not.
+FRESH_CELL_STEPS_AT_MOST = 6100  # the eleven alone, a cell
+BLOCKS_TEST_STEPS_AT_MOST = 530  # what the world's tide adds to it, a cell
+# the calls with nothing over: a sort, a copy or a search added is a call more, and fails
+FRESH_CELL_CALLS_AT_MOST = 54  # Python functions entered, a fresh cell, either tide
+FRESH_CELL_C_CALLS_AT_MOST = 544  # C functions called, a fresh cell, either tide
+KEPT_CELL_STEPS_AT_MOST = 53  # a cell once worked, asked for again
+KEPT_CELL_C_CALLS = 3
+
+
+def _steps_and_calls(work) -> dict[str, int]:
+    """`work()` run once with the interpreter counting: its bytecode instructions, the
+    Python functions it entered and the C functions it called. No clock is read."""
+    n = {"steps": 0, "calls": 0, "c_calls": 0}
+
+    def trace(frame, event, arg):  # noqa: ARG001
+        frame.f_trace_opcodes = True
+        frame.f_trace_lines = False
+        if event == "opcode":
+            n["steps"] += 1
+        return trace
+
+    def profile(frame, event, arg):  # noqa: ARG001
+        if event == "call":
+            n["calls"] += 1
+        elif event == "c_call":
+            n["c_calls"] += 1
+
+    was = sys.gettrace(), sys.getprofile()
+    sys.settrace(trace)
+    sys.setprofile(profile)
+    try:
+        work()
+    finally:
+        sys.settrace(was[0])
+        sys.setprofile(was[1])
+    return n
 
 
 def test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge(monkeypatch):
@@ -13933,45 +13967,54 @@ def test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge(monkeypatch):
         assert tide.constants_about(here) is first
     assert work["distances"] == before
     assert not seen_now["blend"] and not seen_now["taper"] and not seen_now["blocks"]
-    # And timed, by turns, beside the counts (the brief's first choice for this truth; a
-    # reader's finding: work added by a road the counts do not watch, a sort, a copy, a
-    # search of the cells kept, moved no count). On tides with nothing watched, three
-    # hundred fresh cells of each in alternation for twenty turns, the best turn of each
-    # kept: what slows the machine for a moment slows both or is dropped. The line is the
-    # quarter it was; the blocks' test costs a twentieth to a tenth.
-    import time
-
+    # And every step counted beside those counts (a reader's finding: work added by a road
+    # the counts above do not watch, a sort, a copy, a search of the cells kept, moved none
+    # of them). This half was timed, by turns, the best of twenty, and held the world's
+    # tide within a quarter of the eleven's; under load it still failed one run in ten
+    # (the lead's reader: 4 of 40, ratios 1.35 to 1.48), so no clock is read now. On tides
+    # with nothing watched, the same three hundred fresh cells on each, the interpreter
+    # counting (`_steps_and_calls`): the world's tide enters the same Python functions and
+    # calls the same C functions as the eleven alone, call for call (a sort or a copy is a
+    # call more), and runs the blocks' test's instructions more and no others; and the
+    # eleven's own cell is held to what it costs, so that work added to both is seen too.
     monkeypatch.undo()
     plain_tide, plain_eleven = T.load_tide(), _the_eleven_alone()
+    cells = [Position(49.0 + 0.011 * (i % 30), -6.5 + 0.011 * (i // 30)) for i in range(300)]
 
-    def a_turn(t) -> float:
+    def fresh_cells(t) -> dict[str, int]:
         t._about_cache = {}
-        t0 = time.perf_counter()
-        for i in range(300):
-            t.constants_about(Position(49.0 + 0.011 * (i % 30), -6.5 + 0.011 * (i // 30)))
-        return time.perf_counter() - t0
 
-    best_now = best_then = math.inf
-    for _ in range(20):
-        best_now = min(best_now, a_turn(plain_tide))
-        best_then = min(best_then, a_turn(plain_eleven))
-    assert best_now < 1.25 * best_then, (best_now, best_then)
-    # a cell once worked, asked for again ten thousand times by turns with a dictionary's
-    # own lookup of as many keys: within `KEPT_CELL_OVER_A_LOOKUP` times it (the twenty
-    # microseconds it was held under were the machine's; this is the work's)
-    cells = dict.fromkeys(range(257))
+        def work():
+            for p in cells:
+                t.constants_about(p)
+
+        return _steps_and_calls(work)
+
+    fresh_cells(plain_tide), fresh_cells(plain_eleven)  # whatever is worked once, worked
+    w_now, w_then = fresh_cells(plain_tide), fresh_cells(plain_eleven)
+    assert (w_now, w_then) == (fresh_cells(plain_tide), fresh_cells(plain_eleven))  # a count
+    assert w_now["calls"] == w_then["calls"] and w_now["c_calls"] == w_then["c_calls"]
+    assert w_then["steps"] <= 300 * FRESH_CELL_STEPS_AT_MOST, w_then
+    # (the two and the three over are the counted function's own, once a count)
+    assert w_then["calls"] <= 300 * FRESH_CELL_CALLS_AT_MOST + 2, w_then
+    assert w_then["c_calls"] <= 300 * FRESH_CELL_C_CALLS_AT_MOST + 3, w_then
+    more = w_now["steps"] - w_then["steps"]
+    assert 0 < more <= 300 * BLOCKS_TEST_STEPS_AT_MOST, (w_now, w_then)
+    assert w_now["steps"] < 1.25 * w_then["steps"]  # the quarter it was held within
+    # a cell once worked, asked for again five hundred times: a lookup's steps each, one
+    # Python call (the asking itself) and the C calls of a key made and looked up; nothing
+    # that grows with the gauges or with the cells kept
     plain_tide.constants_about(here)
-    best_kept = best_dict = math.inf
-    for _ in range(20):
-        t0 = time.perf_counter()
+
+    def kept_cells():
         for _ in range(500):
             plain_tide.constants_about(here)
-        t1 = time.perf_counter()
-        for k in range(500):
-            cells.get(k % 257)
-        t2 = time.perf_counter()
-        best_kept, best_dict = min(best_kept, t1 - t0), min(best_dict, t2 - t1)
-    assert best_kept < KEPT_CELL_OVER_A_LOOKUP * best_dict, (best_kept, best_dict)
+
+    kept = _steps_and_calls(kept_cells)
+    assert kept == _steps_and_calls(kept_cells)
+    assert kept["steps"] <= 500 * KEPT_CELL_STEPS_AT_MOST, kept
+    assert kept["calls"] == 500 + 1  # each asking, and the counted function itself
+    assert kept["c_calls"] <= 500 * KEPT_CELL_C_CALLS + 2, kept
 
 
 # ---------------------------------------------------------------------------

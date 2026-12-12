@@ -38,9 +38,10 @@ For each: what the test asserted before and asserts now; the changed copies of t
 ### Line 4: truth 7-284 (`tests/test_known_truths.py`)
 
 - **Before.** The second tide's reading within 1.25 times the first's, each timed once.
-- **Now.** Three things. The work is counted: blends, tapers, block memberships, edge distances and bearings on both tides, each count exact. The two tides are timed by twenty turns in alternation and the best of each compared at the same 1.25. A kept cell's reading is compared with a plain dictionary lookup (`KEPT_CELL_OVER_A_LOOKUP = 15.0`; measured 5.1 to 5.2).
-- **Bites.** Seven copies killed: the cell not kept, the taper worked outside the blocks, a gauge more weighed, membership measuring to the gauges, membership working the edges, membership sorting the gauges, a kept cell searched for.
-- **Nothing lost.** The 1.25 is kept, now taken as the best of twenty turns each, in alternation, where the single timing failed under four workers on two builders' machines.
+- **Now.** No clock is read. The work is counted two ways. First by what the tide is asked: blends, tapers, block memberships, edge distances and bearings on both tides, each count exact. Then by the interpreter's own steps (`_steps_and_calls`: every bytecode instruction run, every Python function entered, every C function called), on tides with nothing watched: the world's tide makes the same calls as the eleven alone, call for call; it runs the blocks' test's instructions more (479 a cell, held under 530) and stays within the same quarter (1.087 measured, a count now and the same on every run); the eleven's own fresh cell is held to its 5,530 instructions with a tenth over and to its 54 Python calls and 544 C calls with nothing over; a cell once worked is 48 instructions (held under 53), one Python call and three C calls.
+- **What this replaced, and why (the lead's addendum of 12 December).** The hash 49b26b6a timed the two tides by twenty turns in alternation and compared the best of each at 1.25, and timed a kept cell against a dictionary's lookup. The lead's reader ran it forty times under load: 4 failures, ratios 1.35 to 1.48 (the trunk's own single timing: 3 of 20). The claim that the timing was mended was not true. Of the lead's two roads this is the first: the work counted and the count pinned.
+- **Bites.** The seven copies of the first pass are still killed by the first counts. Against the steps, five more (`changed-copies-part-a-second-pass.tsv`): four killed (the kept cells searched, the key worked twice, the bounds tested three times a cell, a sort added to every fresh cell on both tides, which survived until the calls were pinned with nothing over); one survives and is said so: the blocks' bounds copied at each test, a few steps within the tenth allowed, and making a dict is not counted as a C call.
+- **Nothing lost, and what is.** The quarter is kept as a bound on steps. What a count of steps cannot see is a C function made slower with the same calls (a longer array handed to the same numpy call); the distances counted in the first half watch the gauges weighed, which is the way that could happen here. The counts are of one Python: a new minor version of the interpreter will move them, and the bounds are then measured again.
 
 ### Line 5: truth 7-441, the chart's bounds, the replay's fingerprint
 
@@ -126,7 +127,10 @@ Refreshed from the six Linux junit files of run 48715255341 by `python tools/tes
 - **B3.** "Game code changed", below.
 - **B4.** `timing-table.md`: what a test with no row does to the deal, and when to refresh.
 
-**A third reader read these answers** and made eleven findings (`readers/reader-c-the-leads-list.md`). Eight are answered in the code: the cut-off test's event was not asserted and its second wait still slept; the first door test rested on the real ten seconds; a stopped door whose reader hangs read "running" for ten seconds; the guard's search by lower case; the guard's step not run on a red shard; the count of files. Three are left and listed below.
+- **The addendum of 12 December: truth 7-284.** Line 4, above: no clock.
+- **The addendum: how a test with no row is placed.** `timing-table.md`: as one second, dealt like any other.
+
+**A third reader read these answers** and made eleven findings (`readers/reader-c-the-leads-list.md`). Seven are answered in the code, one is as designed, three are left: the cut-off test's event was not asserted and its second wait still slept; the first door test rested on the real ten seconds; a stopped door whose reader hangs read "running" for ten seconds; the guard's search by lower case; the guard's step not run on a red shard; the count of files. Three are left and listed below.
 
 ## What was not done, and what is open
 
