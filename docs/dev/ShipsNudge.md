@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 02:36 UTC (THE CREDITS TAB fa7cf2c6 BACK FOR ONE PASS: a world with a position and no chart asks the server and shows an error; a failure shows the machine's words; the licences' texts are not in the download, so they are ruled into it with tools/bundle.py; four small). Nudge number: 241.
+Latest note: 2026-12-12, 07:01 UTC (THE VIEW's HASH B: RULED: a signal made in fog fires the guns its own words say and no shotted gun with them; the order given by itself is untouched; the cartridges are carried fault 120). Nudge number: 248.

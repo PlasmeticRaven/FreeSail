@@ -94,7 +94,8 @@ def code_kinds() -> set[str]:
     for p in (ROOT / "freesail").rglob("*.py"):
         for m in pat.finditer(p.read_text(encoding="utf-8")):
             k = m.group(1)
-            if k.endswith((".yaml", ".html", ".json", ".py", ".md")):
+            # a file's name, a tile's members among them (`heights_dm.npy`: package 147)
+            if k.endswith((".yaml", ".html", ".json", ".py", ".md", ".npy", ".npz")):
                 continue
             if k.split(".", 1)[0] in K.NOT_KINDS:
                 continue
