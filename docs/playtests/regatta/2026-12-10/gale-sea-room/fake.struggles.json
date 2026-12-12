@@ -2196,804 +2196,14 @@
   ],
   "in_irons": [
    {
-    "from": 240,
-    "until": 240,
-    "minutes": 1
-   },
-   {
-    "from": 9180,
-    "until": 9180,
-    "minutes": 1
-   },
-   {
-    "from": 9600,
-    "until": 9600,
-    "minutes": 1
-   },
-   {
-    "from": 9720,
-    "until": 9720,
-    "minutes": 1
-   },
-   {
-    "from": 9840,
-    "until": 9840,
-    "minutes": 1
-   },
-   {
-    "from": 10140,
-    "until": 10140,
-    "minutes": 1
-   },
-   {
-    "from": 10260,
-    "until": 10260,
-    "minutes": 1
-   },
-   {
-    "from": 10380,
-    "until": 10380,
-    "minutes": 1
-   },
-   {
-    "from": 10680,
-    "until": 10680,
-    "minutes": 1
-   },
-   {
     "from": 10800,
     "until": 10920,
     "minutes": 3
    },
    {
-    "from": 11040,
-    "until": 11040,
-    "minutes": 1
-   },
-   {
-    "from": 11160,
-    "until": 11160,
-    "minutes": 1
-   },
-   {
-    "from": 11280,
-    "until": 11280,
-    "minutes": 1
-   },
-   {
-    "from": 11400,
-    "until": 11400,
-    "minutes": 1
-   },
-   {
-    "from": 11520,
-    "until": 11520,
-    "minutes": 1
-   },
-   {
-    "from": 11640,
-    "until": 11640,
-    "minutes": 1
-   },
-   {
-    "from": 11820,
-    "until": 11820,
-    "minutes": 1
-   },
-   {
-    "from": 11940,
-    "until": 11940,
-    "minutes": 1
-   },
-   {
-    "from": 12060,
-    "until": 12060,
-    "minutes": 1
-   },
-   {
-    "from": 12180,
-    "until": 12180,
-    "minutes": 1
-   },
-   {
-    "from": 12300,
-    "until": 12300,
-    "minutes": 1
-   },
-   {
-    "from": 12600,
-    "until": 12600,
-    "minutes": 1
-   },
-   {
-    "from": 12720,
-    "until": 12720,
-    "minutes": 1
-   },
-   {
-    "from": 12840,
-    "until": 12840,
-    "minutes": 1
-   },
-   {
-    "from": 12960,
-    "until": 12960,
-    "minutes": 1
-   },
-   {
-    "from": 13080,
-    "until": 13080,
-    "minutes": 1
-   },
-   {
-    "from": 13380,
-    "until": 13380,
-    "minutes": 1
-   },
-   {
-    "from": 13500,
-    "until": 13500,
-    "minutes": 1
-   },
-   {
-    "from": 13620,
-    "until": 13620,
-    "minutes": 1
-   },
-   {
-    "from": 13740,
-    "until": 13740,
-    "minutes": 1
-   },
-   {
-    "from": 14040,
-    "until": 14040,
-    "minutes": 1
-   },
-   {
-    "from": 14160,
-    "until": 14160,
-    "minutes": 1
-   },
-   {
-    "from": 14340,
-    "until": 14340,
-    "minutes": 1
-   },
-   {
-    "from": 14460,
-    "until": 14460,
-    "minutes": 1
-   },
-   {
-    "from": 14760,
-    "until": 14760,
-    "minutes": 1
-   },
-   {
-    "from": 14880,
-    "until": 14880,
-    "minutes": 1
-   },
-   {
-    "from": 15060,
-    "until": 15060,
-    "minutes": 1
-   },
-   {
-    "from": 15180,
-    "until": 15180,
-    "minutes": 1
-   },
-   {
-    "from": 15480,
-    "until": 15480,
-    "minutes": 1
-   },
-   {
-    "from": 15600,
-    "until": 15600,
-    "minutes": 1
-   },
-   {
-    "from": 15720,
-    "until": 15720,
-    "minutes": 1
-   },
-   {
-    "from": 16020,
-    "until": 16020,
-    "minutes": 1
-   },
-   {
-    "from": 16140,
-    "until": 16140,
-    "minutes": 1
-   },
-   {
-    "from": 16320,
-    "until": 16320,
-    "minutes": 1
-   },
-   {
-    "from": 16440,
-    "until": 16440,
-    "minutes": 1
-   },
-   {
-    "from": 16560,
-    "until": 16560,
-    "minutes": 1
-   },
-   {
-    "from": 16860,
-    "until": 16860,
-    "minutes": 1
-   },
-   {
-    "from": 16980,
-    "until": 16980,
-    "minutes": 1
-   },
-   {
-    "from": 17400,
-    "until": 17400,
-    "minutes": 1
-   },
-   {
-    "from": 17520,
-    "until": 17520,
-    "minutes": 1
-   },
-   {
-    "from": 17820,
-    "until": 17820,
-    "minutes": 1
-   },
-   {
-    "from": 17940,
-    "until": 17940,
-    "minutes": 1
-   },
-   {
-    "from": 18060,
-    "until": 18060,
-    "minutes": 1
-   },
-   {
-    "from": 18360,
-    "until": 18360,
-    "minutes": 1
-   },
-   {
-    "from": 18480,
-    "until": 18480,
-    "minutes": 1
-   },
-   {
-    "from": 18660,
-    "until": 18660,
-    "minutes": 1
-   },
-   {
-    "from": 18780,
-    "until": 18780,
-    "minutes": 1
-   },
-   {
-    "from": 18960,
-    "until": 18960,
-    "minutes": 1
-   },
-   {
-    "from": 19080,
-    "until": 19080,
-    "minutes": 1
-   },
-   {
-    "from": 19260,
-    "until": 19260,
-    "minutes": 1
-   },
-   {
-    "from": 19440,
-    "until": 19440,
-    "minutes": 1
-   },
-   {
-    "from": 19560,
-    "until": 19560,
-    "minutes": 1
-   },
-   {
-    "from": 19740,
-    "until": 19740,
-    "minutes": 1
-   },
-   {
-    "from": 19920,
-    "until": 19920,
-    "minutes": 1
-   },
-   {
-    "from": 20100,
-    "until": 20100,
-    "minutes": 1
-   },
-   {
-    "from": 20280,
-    "until": 20280,
-    "minutes": 1
-   },
-   {
-    "from": 20460,
-    "until": 20460,
-    "minutes": 1
-   },
-   {
-    "from": 20640,
-    "until": 20640,
-    "minutes": 1
-   },
-   {
-    "from": 20820,
-    "until": 20820,
-    "minutes": 1
-   },
-   {
-    "from": 21060,
-    "until": 21060,
-    "minutes": 1
-   },
-   {
-    "from": 21240,
-    "until": 21240,
-    "minutes": 1
-   },
-   {
-    "from": 21420,
-    "until": 21420,
-    "minutes": 1
-   },
-   {
     "from": 21660,
     "until": 21720,
     "minutes": 2
-   },
-   {
-    "from": 21840,
-    "until": 21840,
-    "minutes": 1
-   },
-   {
-    "from": 22260,
-    "until": 22260,
-    "minutes": 1
-   },
-   {
-    "from": 22380,
-    "until": 22380,
-    "minutes": 1
-   },
-   {
-    "from": 22500,
-    "until": 22500,
-    "minutes": 1
-   },
-   {
-    "from": 22800,
-    "until": 22800,
-    "minutes": 1
-   },
-   {
-    "from": 22920,
-    "until": 22920,
-    "minutes": 1
-   },
-   {
-    "from": 23040,
-    "until": 23040,
-    "minutes": 1
-   },
-   {
-    "from": 23340,
-    "until": 23340,
-    "minutes": 1
-   },
-   {
-    "from": 23460,
-    "until": 23460,
-    "minutes": 1
-   },
-   {
-    "from": 24000,
-    "until": 24000,
-    "minutes": 1
-   },
-   {
-    "from": 24120,
-    "until": 24120,
-    "minutes": 1
-   },
-   {
-    "from": 24240,
-    "until": 24240,
-    "minutes": 1
-   },
-   {
-    "from": 24360,
-    "until": 24360,
-    "minutes": 1
-   },
-   {
-    "from": 24480,
-    "until": 24480,
-    "minutes": 1
-   },
-   {
-    "from": 24600,
-    "until": 24600,
-    "minutes": 1
-   },
-   {
-    "from": 24720,
-    "until": 24720,
-    "minutes": 1
-   },
-   {
-    "from": 24840,
-    "until": 24840,
-    "minutes": 1
-   },
-   {
-    "from": 24960,
-    "until": 24960,
-    "minutes": 1
-   },
-   {
-    "from": 25260,
-    "until": 25260,
-    "minutes": 1
-   },
-   {
-    "from": 25740,
-    "until": 25740,
-    "minutes": 1
-   },
-   {
-    "from": 25860,
-    "until": 25860,
-    "minutes": 1
-   },
-   {
-    "from": 25980,
-    "until": 25980,
-    "minutes": 1
-   },
-   {
-    "from": 26100,
-    "until": 26100,
-    "minutes": 1
-   },
-   {
-    "from": 26220,
-    "until": 26220,
-    "minutes": 1
-   },
-   {
-    "from": 26340,
-    "until": 26340,
-    "minutes": 1
-   },
-   {
-    "from": 26460,
-    "until": 26460,
-    "minutes": 1
-   },
-   {
-    "from": 26880,
-    "until": 26880,
-    "minutes": 1
-   },
-   {
-    "from": 27000,
-    "until": 27000,
-    "minutes": 1
-   },
-   {
-    "from": 27120,
-    "until": 27120,
-    "minutes": 1
-   },
-   {
-    "from": 27240,
-    "until": 27240,
-    "minutes": 1
-   },
-   {
-    "from": 27360,
-    "until": 27360,
-    "minutes": 1
-   },
-   {
-    "from": 27780,
-    "until": 27780,
-    "minutes": 1
-   },
-   {
-    "from": 27900,
-    "until": 27900,
-    "minutes": 1
-   },
-   {
-    "from": 28020,
-    "until": 28020,
-    "minutes": 1
-   },
-   {
-    "from": 28560,
-    "until": 28560,
-    "minutes": 1
-   },
-   {
-    "from": 28680,
-    "until": 28680,
-    "minutes": 1
-   },
-   {
-    "from": 28800,
-    "until": 28800,
-    "minutes": 1
-   },
-   {
-    "from": 28920,
-    "until": 28920,
-    "minutes": 1
-   },
-   {
-    "from": 29040,
-    "until": 29040,
-    "minutes": 1
-   },
-   {
-    "from": 29160,
-    "until": 29160,
-    "minutes": 1
-   },
-   {
-    "from": 29280,
-    "until": 29280,
-    "minutes": 1
-   },
-   {
-    "from": 29400,
-    "until": 29400,
-    "minutes": 1
-   },
-   {
-    "from": 29520,
-    "until": 29520,
-    "minutes": 1
-   },
-   {
-    "from": 30060,
-    "until": 30060,
-    "minutes": 1
-   },
-   {
-    "from": 30180,
-    "until": 30180,
-    "minutes": 1
-   },
-   {
-    "from": 30300,
-    "until": 30300,
-    "minutes": 1
-   },
-   {
-    "from": 30420,
-    "until": 30420,
-    "minutes": 1
-   },
-   {
-    "from": 30540,
-    "until": 30540,
-    "minutes": 1
-   },
-   {
-    "from": 30660,
-    "until": 30660,
-    "minutes": 1
-   },
-   {
-    "from": 30780,
-    "until": 30780,
-    "minutes": 1
-   },
-   {
-    "from": 31320,
-    "until": 31320,
-    "minutes": 1
-   },
-   {
-    "from": 31440,
-    "until": 31440,
-    "minutes": 1
-   },
-   {
-    "from": 31560,
-    "until": 31560,
-    "minutes": 1
-   },
-   {
-    "from": 31680,
-    "until": 31680,
-    "minutes": 1
-   },
-   {
-    "from": 31800,
-    "until": 31800,
-    "minutes": 1
-   },
-   {
-    "from": 31920,
-    "until": 31920,
-    "minutes": 1
-   },
-   {
-    "from": 32040,
-    "until": 32040,
-    "minutes": 1
-   },
-   {
-    "from": 32460,
-    "until": 32460,
-    "minutes": 1
-   },
-   {
-    "from": 32700,
-    "until": 32700,
-    "minutes": 1
-   },
-   {
-    "from": 32820,
-    "until": 32820,
-    "minutes": 1
-   },
-   {
-    "from": 32940,
-    "until": 32940,
-    "minutes": 1
-   },
-   {
-    "from": 33060,
-    "until": 33060,
-    "minutes": 1
-   },
-   {
-    "from": 33180,
-    "until": 33180,
-    "minutes": 1
-   },
-   {
-    "from": 33300,
-    "until": 33300,
-    "minutes": 1
-   },
-   {
-    "from": 33420,
-    "until": 33420,
-    "minutes": 1
-   },
-   {
-    "from": 34320,
-    "until": 34320,
-    "minutes": 1
-   },
-   {
-    "from": 34440,
-    "until": 34440,
-    "minutes": 1
-   },
-   {
-    "from": 34560,
-    "until": 34560,
-    "minutes": 1
-   },
-   {
-    "from": 34680,
-    "until": 34680,
-    "minutes": 1
-   },
-   {
-    "from": 34800,
-    "until": 34800,
-    "minutes": 1
-   },
-   {
-    "from": 35220,
-    "until": 35220,
-    "minutes": 1
-   },
-   {
-    "from": 35340,
-    "until": 35340,
-    "minutes": 1
-   },
-   {
-    "from": 35460,
-    "until": 35460,
-    "minutes": 1
-   },
-   {
-    "from": 35580,
-    "until": 35580,
-    "minutes": 1
-   },
-   {
-    "from": 36060,
-    "until": 36060,
-    "minutes": 1
-   },
-   {
-    "from": 36480,
-    "until": 36480,
-    "minutes": 1
-   },
-   {
-    "from": 36600,
-    "until": 36600,
-    "minutes": 1
-   },
-   {
-    "from": 36720,
-    "until": 36720,
-    "minutes": 1
-   },
-   {
-    "from": 36840,
-    "until": 36840,
-    "minutes": 1
-   },
-   {
-    "from": 36960,
-    "until": 36960,
-    "minutes": 1
-   },
-   {
-    "from": 37080,
-    "until": 37080,
-    "minutes": 1
-   },
-   {
-    "from": 37380,
-    "until": 37380,
-    "minutes": 1
-   },
-   {
-    "from": 37500,
-    "until": 37500,
-    "minutes": 1
-   },
-   {
-    "from": 37620,
-    "until": 37620,
-    "minutes": 1
-   },
-   {
-    "from": 37740,
-    "until": 37740,
-    "minutes": 1
-   },
-   {
-    "from": 37920,
-    "until": 37920,
-    "minutes": 1
-   },
-   {
-    "from": 38040,
-    "until": 38040,
-    "minutes": 1
    },
    {
     "from": 38160,
@@ -3006,511 +2216,6 @@
     "minutes": 2
    },
    {
-    "from": 38700,
-    "until": 38700,
-    "minutes": 1
-   },
-   {
-    "from": 38820,
-    "until": 38820,
-    "minutes": 1
-   },
-   {
-    "from": 39060,
-    "until": 39060,
-    "minutes": 1
-   },
-   {
-    "from": 39240,
-    "until": 39240,
-    "minutes": 1
-   },
-   {
-    "from": 39360,
-    "until": 39360,
-    "minutes": 1
-   },
-   {
-    "from": 39660,
-    "until": 39660,
-    "minutes": 1
-   },
-   {
-    "from": 39960,
-    "until": 39960,
-    "minutes": 1
-   },
-   {
-    "from": 40260,
-    "until": 40260,
-    "minutes": 1
-   },
-   {
-    "from": 40380,
-    "until": 40380,
-    "minutes": 1
-   },
-   {
-    "from": 40680,
-    "until": 40680,
-    "minutes": 1
-   },
-   {
-    "from": 41100,
-    "until": 41100,
-    "minutes": 1
-   },
-   {
-    "from": 41400,
-    "until": 41400,
-    "minutes": 1
-   },
-   {
-    "from": 41520,
-    "until": 41520,
-    "minutes": 1
-   },
-   {
-    "from": 42180,
-    "until": 42180,
-    "minutes": 1
-   },
-   {
-    "from": 42300,
-    "until": 42300,
-    "minutes": 1
-   },
-   {
-    "from": 42420,
-    "until": 42420,
-    "minutes": 1
-   },
-   {
-    "from": 42540,
-    "until": 42540,
-    "minutes": 1
-   },
-   {
-    "from": 42660,
-    "until": 42660,
-    "minutes": 1
-   },
-   {
-    "from": 43260,
-    "until": 43260,
-    "minutes": 1
-   },
-   {
-    "from": 43560,
-    "until": 43560,
-    "minutes": 1
-   },
-   {
-    "from": 43680,
-    "until": 43680,
-    "minutes": 1
-   },
-   {
-    "from": 43980,
-    "until": 43980,
-    "minutes": 1
-   },
-   {
-    "from": 44400,
-    "until": 44400,
-    "minutes": 1
-   },
-   {
-    "from": 44700,
-    "until": 44700,
-    "minutes": 1
-   },
-   {
-    "from": 45000,
-    "until": 45000,
-    "minutes": 1
-   },
-   {
-    "from": 45300,
-    "until": 45300,
-    "minutes": 1
-   },
-   {
-    "from": 45600,
-    "until": 45600,
-    "minutes": 1
-   },
-   {
-    "from": 45720,
-    "until": 45720,
-    "minutes": 1
-   },
-   {
-    "from": 46020,
-    "until": 46020,
-    "minutes": 1
-   },
-   {
-    "from": 46140,
-    "until": 46140,
-    "minutes": 1
-   },
-   {
-    "from": 46260,
-    "until": 46260,
-    "minutes": 1
-   },
-   {
-    "from": 46680,
-    "until": 46680,
-    "minutes": 1
-   },
-   {
-    "from": 46800,
-    "until": 46800,
-    "minutes": 1
-   },
-   {
-    "from": 47100,
-    "until": 47100,
-    "minutes": 1
-   },
-   {
-    "from": 47400,
-    "until": 47400,
-    "minutes": 1
-   },
-   {
-    "from": 47520,
-    "until": 47520,
-    "minutes": 1
-   },
-   {
-    "from": 47940,
-    "until": 47940,
-    "minutes": 1
-   },
-   {
-    "from": 48060,
-    "until": 48060,
-    "minutes": 1
-   },
-   {
-    "from": 48360,
-    "until": 48360,
-    "minutes": 1
-   },
-   {
-    "from": 48660,
-    "until": 48660,
-    "minutes": 1
-   },
-   {
-    "from": 48780,
-    "until": 48780,
-    "minutes": 1
-   },
-   {
-    "from": 49080,
-    "until": 49080,
-    "minutes": 1
-   },
-   {
-    "from": 49200,
-    "until": 49200,
-    "minutes": 1
-   },
-   {
-    "from": 49500,
-    "until": 49500,
-    "minutes": 1
-   },
-   {
-    "from": 49620,
-    "until": 49620,
-    "minutes": 1
-   },
-   {
-    "from": 50160,
-    "until": 50160,
-    "minutes": 1
-   },
-   {
-    "from": 50460,
-    "until": 50460,
-    "minutes": 1
-   },
-   {
-    "from": 50580,
-    "until": 50580,
-    "minutes": 1
-   },
-   {
-    "from": 50880,
-    "until": 50880,
-    "minutes": 1
-   },
-   {
-    "from": 51180,
-    "until": 51180,
-    "minutes": 1
-   },
-   {
-    "from": 51480,
-    "until": 51480,
-    "minutes": 1
-   },
-   {
-    "from": 51660,
-    "until": 51660,
-    "minutes": 1
-   },
-   {
-    "from": 51960,
-    "until": 51960,
-    "minutes": 1
-   },
-   {
-    "from": 52140,
-    "until": 52140,
-    "minutes": 1
-   },
-   {
-    "from": 52440,
-    "until": 52440,
-    "minutes": 1
-   },
-   {
-    "from": 52740,
-    "until": 52740,
-    "minutes": 1
-   },
-   {
-    "from": 52920,
-    "until": 52920,
-    "minutes": 1
-   },
-   {
-    "from": 53040,
-    "until": 53040,
-    "minutes": 1
-   },
-   {
-    "from": 53220,
-    "until": 53220,
-    "minutes": 1
-   },
-   {
-    "from": 53400,
-    "until": 53400,
-    "minutes": 1
-   },
-   {
-    "from": 53580,
-    "until": 53580,
-    "minutes": 1
-   },
-   {
-    "from": 53760,
-    "until": 53760,
-    "minutes": 1
-   },
-   {
-    "from": 53880,
-    "until": 53880,
-    "minutes": 1
-   },
-   {
-    "from": 54060,
-    "until": 54060,
-    "minutes": 1
-   },
-   {
-    "from": 54360,
-    "until": 54360,
-    "minutes": 1
-   },
-   {
-    "from": 54660,
-    "until": 54660,
-    "minutes": 1
-   },
-   {
-    "from": 54840,
-    "until": 54840,
-    "minutes": 1
-   },
-   {
-    "from": 54960,
-    "until": 54960,
-    "minutes": 1
-   },
-   {
-    "from": 55140,
-    "until": 55140,
-    "minutes": 1
-   },
-   {
-    "from": 55440,
-    "until": 55440,
-    "minutes": 1
-   },
-   {
-    "from": 55620,
-    "until": 55620,
-    "minutes": 1
-   },
-   {
-    "from": 55920,
-    "until": 55920,
-    "minutes": 1
-   },
-   {
-    "from": 56220,
-    "until": 56220,
-    "minutes": 1
-   },
-   {
-    "from": 56400,
-    "until": 56400,
-    "minutes": 1
-   },
-   {
-    "from": 56700,
-    "until": 56700,
-    "minutes": 1
-   },
-   {
-    "from": 56880,
-    "until": 56880,
-    "minutes": 1
-   },
-   {
-    "from": 57180,
-    "until": 57180,
-    "minutes": 1
-   },
-   {
-    "from": 57360,
-    "until": 57360,
-    "minutes": 1
-   },
-   {
-    "from": 57540,
-    "until": 57540,
-    "minutes": 1
-   },
-   {
-    "from": 57840,
-    "until": 57840,
-    "minutes": 1
-   },
-   {
-    "from": 58020,
-    "until": 58020,
-    "minutes": 1
-   },
-   {
-    "from": 58140,
-    "until": 58140,
-    "minutes": 1
-   },
-   {
-    "from": 58320,
-    "until": 58320,
-    "minutes": 1
-   },
-   {
-    "from": 58620,
-    "until": 58620,
-    "minutes": 1
-   },
-   {
-    "from": 58800,
-    "until": 58800,
-    "minutes": 1
-   },
-   {
-    "from": 59100,
-    "until": 59100,
-    "minutes": 1
-   },
-   {
-    "from": 59520,
-    "until": 59520,
-    "minutes": 1
-   },
-   {
-    "from": 59760,
-    "until": 59760,
-    "minutes": 1
-   },
-   {
-    "from": 60180,
-    "until": 60180,
-    "minutes": 1
-   },
-   {
-    "from": 60420,
-    "until": 60420,
-    "minutes": 1
-   },
-   {
-    "from": 60660,
-    "until": 60660,
-    "minutes": 1
-   },
-   {
-    "from": 60840,
-    "until": 60840,
-    "minutes": 1
-   },
-   {
-    "from": 61080,
-    "until": 61080,
-    "minutes": 1
-   },
-   {
-    "from": 61500,
-    "until": 61500,
-    "minutes": 1
-   },
-   {
-    "from": 61740,
-    "until": 61740,
-    "minutes": 1
-   },
-   {
-    "from": 61980,
-    "until": 61980,
-    "minutes": 1
-   },
-   {
-    "from": 62160,
-    "until": 62160,
-    "minutes": 1
-   },
-   {
-    "from": 62400,
-    "until": 62400,
-    "minutes": 1
-   },
-   {
-    "from": 62640,
-    "until": 62640,
-    "minutes": 1
-   },
-   {
-    "from": 62880,
-    "until": 62880,
-    "minutes": 1
-   },
-   {
-    "from": 63120,
-    "until": 63120,
-    "minutes": 1
-   },
-   {
     "from": 63300,
     "until": 63360,
     "minutes": 2
@@ -3519,16 +2224,6 @@
     "from": 63480,
     "until": 63540,
     "minutes": 2
-   },
-   {
-    "from": 63660,
-    "until": 63660,
-    "minutes": 1
-   },
-   {
-    "from": 63840,
-    "until": 63840,
-    "minutes": 1
    },
    {
     "from": 63960,
@@ -3831,10 +2526,274 @@
     "minutes": 2
    }
   ],
+  "astern_at_the_sample": [
+   240,
+   9180,
+   9600,
+   9720,
+   9840,
+   10140,
+   10260,
+   10380,
+   10680,
+   11040,
+   11160,
+   11280,
+   11400,
+   11520,
+   11640,
+   11820,
+   11940,
+   12060,
+   12180,
+   12300,
+   12600,
+   12720,
+   12840,
+   12960,
+   13080,
+   13380,
+   13500,
+   13620,
+   13740,
+   14040,
+   14160,
+   14340,
+   14460,
+   14760,
+   14880,
+   15060,
+   15180,
+   15480,
+   15600,
+   15720,
+   16020,
+   16140,
+   16320,
+   16440,
+   16560,
+   16860,
+   16980,
+   17400,
+   17520,
+   17820,
+   17940,
+   18060,
+   18360,
+   18480,
+   18660,
+   18780,
+   18960,
+   19080,
+   19260,
+   19440,
+   19560,
+   19740,
+   19920,
+   20100,
+   20280,
+   20460,
+   20640,
+   20820,
+   21060,
+   21240,
+   21420,
+   21840,
+   22260,
+   22380,
+   22500,
+   22800,
+   22920,
+   23040,
+   23340,
+   23460,
+   24000,
+   24120,
+   24240,
+   24360,
+   24480,
+   24600,
+   24720,
+   24840,
+   24960,
+   25260,
+   25740,
+   25860,
+   25980,
+   26100,
+   26220,
+   26340,
+   26460,
+   26880,
+   27000,
+   27120,
+   27240,
+   27360,
+   27780,
+   27900,
+   28020,
+   28560,
+   28680,
+   28800,
+   28920,
+   29040,
+   29160,
+   29280,
+   29400,
+   29520,
+   30060,
+   30180,
+   30300,
+   30420,
+   30540,
+   30660,
+   30780,
+   31320,
+   31440,
+   31560,
+   31680,
+   31800,
+   31920,
+   32040,
+   32460,
+   32700,
+   32820,
+   32940,
+   33060,
+   33180,
+   33300,
+   33420,
+   34320,
+   34440,
+   34560,
+   34680,
+   34800,
+   35220,
+   35340,
+   35460,
+   35580,
+   36060,
+   36480,
+   36600,
+   36720,
+   36840,
+   36960,
+   37080,
+   37380,
+   37500,
+   37620,
+   37740,
+   37920,
+   38040,
+   38700,
+   38820,
+   39060,
+   39240,
+   39360,
+   39660,
+   39960,
+   40260,
+   40380,
+   40680,
+   41100,
+   41400,
+   41520,
+   42180,
+   42300,
+   42420,
+   42540,
+   42660,
+   43260,
+   43560,
+   43680,
+   43980,
+   44400,
+   44700,
+   45000,
+   45300,
+   45600,
+   45720,
+   46020,
+   46140,
+   46260,
+   46680,
+   46800,
+   47100,
+   47400,
+   47520,
+   47940,
+   48060,
+   48360,
+   48660,
+   48780,
+   49080,
+   49200,
+   49500,
+   49620,
+   50160,
+   50460,
+   50580,
+   50880,
+   51180,
+   51480,
+   51660,
+   51960,
+   52140,
+   52440,
+   52740,
+   52920,
+   53040,
+   53220,
+   53400,
+   53580,
+   53760,
+   53880,
+   54060,
+   54360,
+   54660,
+   54840,
+   54960,
+   55140,
+   55440,
+   55620,
+   55920,
+   56220,
+   56400,
+   56700,
+   56880,
+   57180,
+   57360,
+   57540,
+   57840,
+   58020,
+   58140,
+   58320,
+   58620,
+   58800,
+   59100,
+   59520,
+   59760,
+   60180,
+   60420,
+   60660,
+   60840,
+   61080,
+   61500,
+   61740,
+   61980,
+   62160,
+   62400,
+   62640,
+   62880,
+   63120,
+   63660,
+   63840
+  ],
+  "astern_going_about": 0,
   "aground": [],
   "failed": [],
   "minutes_aback": 445,
-  "minutes_in_irons": 587,
+  "minutes_in_irons": 326,
   "minutes_aground": 0
  },
  "stood_through": [

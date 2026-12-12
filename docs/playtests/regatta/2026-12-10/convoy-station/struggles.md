@@ -5,8 +5,8 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/convoy-station` rea
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
 | a manoeuvre failed and not followed | 2 | 1 | 1 |
-| in irons | 2 | 1 | 1 |
 | aback | 1 | 1 |  |
+| astern at the minute's sample | 1 |  | 1 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
 | never: shape a course | 1 | 1 |  |

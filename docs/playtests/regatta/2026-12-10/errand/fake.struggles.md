@@ -18,7 +18,9 @@ Read from `docs/playtests/regatta/2026-12-10/errand/fake` (its row, its log as d
 ## The ship not in hand
 
 - Aback: 8 minutes; 16 h 46 m for 1 min; 18 h 48 m for 1 min; 20 h 23 m for 1 min; 22 h 26 m for 1 min; 27 h 01 m for 1 min; 31 h 04 m for 1 min; 33 h 09 m for 1 min; 37 h 44 m for 1 min
-- In irons: 0 minutes
+- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
+- Astern with a tack or wear in hand: 0 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 10 h 39 m Taken aback: the sails pressed against the masts and she lost her way.; 12 h 42 m Taken aback: the sails pressed against the masts and she lost her way.; 15 h 14 m Taken aback: the sails pressed against the masts and she lost her way.; 19 h 19 m Taken aback: the sails pressed against the masts and she lost her way.; 19 h 51 m Taken aback: the sails pressed against the masts and she lost her way.; 20 h 54 m Taken aback: the sails pressed against the masts and she lost her way.; 24 h 57 m Taken aback: the sails pressed against the masts and she lost her way.; 25 h 29 m Taken aback: the sails pressed against the masts and she lost her way.; 30 h 32 m Taken aback: the sails pressed against the masts and she lost her way.; 31 h 35 m Taken aback: the sails pressed against the masts and she lost her way.; 32 h 37 m Taken aback: the sails pressed against the masts and she lost her way.; 33 h 40 m Taken aback: the sails pressed against the masts and she lost her way.
 

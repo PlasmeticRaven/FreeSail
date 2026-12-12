@@ -20,7 +20,9 @@ Read from `docs/playtests/regatta/2026-12-10/casualty-spar/rules` (its row, its 
 ## The ship not in hand
 
 - Aback: 0 minutes
-- In irons: 2 minutes; 3 h 02 m for 2 min
+- In irons (two minutes or more together astern, no tack or wear in hand): 2 minutes; 3 h 02 m for 2 min
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
+- Astern with a tack or wear in hand: 0 minutes
 - Aground: 0 minutes
 
 A manoeuvre failed, and followed or not by the captain's orders in the log:

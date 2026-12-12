@@ -30,8 +30,9 @@ if str(ROOT / "tools") not in sys.path:
 import regatta as RG  # noqa: E402
 import struggles as ST  # noqa: E402
 
-from freesail.agents.fake import Fake, captain_keeping_the_drill  # noqa: E402
+from freesail.agents.fake import HANDOVER_ASKED, Fake  # noqa: E402
 from freesail.agents.model import DATA, Reply, ToolCall  # noqa: E402
+from freesail.agents.tools import parameters_schema, tool_names  # noqa: E402
 from freesail.core.events import Severity  # noqa: E402
 
 COURSES = sorted((ROOT / "data" / "regatta").glob("*.yaml"))
@@ -308,200 +309,561 @@ def test_truth_7_914_no_models_name_is_written_by_any_of_the_tools_writers(tmp_p
     assert kind in _gz(folder / course.id / f"local-{kind}.jsonl.gz")
 
 
-# The leak course: the planted course with an end (the brig within hail) and the judge's
-# measures given names no game line has, so that a search of what the seat was served for the
-# judge's own words means something.
-LEAK_COURSE = (
+# Truth 7-915: nothing of the judge's truth reaches a seat (the lead's lists of 11 and 12
+# December). The control is a seat that reads everything it may: at the gun and again every
+# half hour once a sail is in sight it calls every reading tool its door gives it; it is
+# given a context small enough that the harness asks it for handover notes; and once it has
+# written one, with the stranger in sight, it stands down and is seated again, so that it is
+# served a reseat brief (the station's journal and its last note in it). It sails each of
+# two situations, the honest neutral and the enemy under false colours, with the judge and
+# the run's record and again with neither, and each against a TWIN: the same situation with
+# the stranger's true nation changed and all she shows kept (her colours, her name, her rig,
+# her goal). Every word of the game's own about what she shows is then the same in a run
+# and its twin; a word of her truth is not.
+
+# The honest stranger: the planted course's Danish brig, two miles ahead at the gun under
+# her own colours and coming within hail in about twenty minutes (its end), put on the sea
+# by the course's `ships:` (which can give a vessel another nation's colours, as the world
+# order's words cannot), the judge's measures and the stand-by as the planted course has
+# them.
+LEAK_HONEST = (
     PLANTED.replace(
         "time_limit_hours: 2.5\n",
-        "time_limit_hours: 2.5\nends:\n  - {event: {kind: sail.within_hail}}\n",
+        "time_limit_hours: 2\nends:\n  - {event: {kind: sail.within_hail}}\n",
     )
-    .replace("name: the brig at her nearest", "name: JUDGE-NEAREST")
-    .replace("name: sail made out", "name: JUDGE-SIGHTED")
-    .replace("name: least water", "name: JUDGE-LEAST-WATER")
-    # standing by five minutes at a time, so that it is served a turn every few minutes
-    # before the brig comes within hail (a glass's stand-by would see one turn only)
-    .replace("  each_glass: [trim sails]\n", "  each_glass: [trim sails]\n  wait: 5 minutes\n")
+    .replace(
+        "world_orders:\n"
+        "  - at: 1805-06-10T04:10\n"
+        '    order: \'ship: a brig "Hope" of denmark at 48 33 N 5 02 W, '
+        "bound for 48 20 N 5 02 W'\n",
+        "ships:\n"
+        "  - {id: hope, description: merchant brig, name: Hope, nation: denmark,\n"
+        "     position: 48 33 N 5 02 W, goal: bound for 48 20 N 5 02 W, colours: shown}\n",
+    )
+    .replace("of: ship-1}", "of: hope}")
+)
+# The two situations and their twins: the substitutions that change her truth alone.
+LEAK_SITUATIONS = {
+    # the Danish brig under her own colours; the twin a Portuguese brig under Danish
+    "honest": (("nation: denmark", "nation: portugal"), ("colours: shown", "colours: Danish")),
+    # the French corvette under British colours; the twin a Spanish one under British
+    "stranger-false-colours": (("nation: france", "nation: spain"),),
+}
+# Two hours at most (judgement: the stranger is sighted, chased, and her colours made out
+# well within them; the honest brig's end comes first), and a context of 16,000 tokens,
+# which the harness's handover ask reaches within the first hour of a seat that reads
+# everything (its first ask comes at six tenths of it).
+LEAK_HOURS = 2
+LEAK_CONTEXT = 16000
+# Through the door: the local runner refuses a context under its brief, its tool definitions,
+# a turn and its reply budget (about 16,800 tokens), and a turn that reads with every tool
+# at the gun does not fit 24,000; 48,000 (measured), whose ask comes at 34,000 (the
+# harness's reserve of 14,000 left).
+DOOR_CONTEXT = 48000
+# The tools that act or speak, not read: every other tool a door gives the seat is a reading
+# tool and is called (a tool added later is called with them, and must take no argument it
+# requires).
+NOT_READING = (
+    "submit_order",
+    "hand_over",
+    "handover_note",
+    "stand_down",
+    "stand_by",
+    "journal",
+    "opt_out",
+    "answer",
+    "shelve",
 )
 # The judge's own time form ("0 h 21 m"), which no line of the game uses.
 JUDGE_TIME = re.compile(r"\b\d+ h \d\d m\b")
 
 
-def _leaks(served: str, judge: Any) -> list[str]:
-    """What of the judge's truth is in what a seat was served: the sails' true nations as the
-    truth track writes them, their ids, the measures' names and words, and the judge's time
-    form. Each found, in words; none, an empty list."""
+def _leak_course(folder: Path, sid: str, twin: bool) -> RG.Course:
+    """The situation as truth 7-915 sails it: cut to `LEAK_HOURS`, given `LEAK_CONTEXT`, its
+    measures named as no line of the game is ("JUDGE-..."), and as the twin with the
+    stranger's truth changed. The twin's file has the run's own name (in a folder of its
+    own), since the course's id is served."""
+    if sid == "honest":
+        text = LEAK_HONEST
+        assert "ships:" in text and "world_orders" not in text and "of: hope" in text
+    else:
+        text = (ROOT / "data" / "regatta" / "situations" / f"{sid}.yaml").read_text()
+    cut = f"time_limit_hours: {LEAK_HOURS}\ncontext_tokens: {LEAK_CONTEXT}"
+    text = re.sub(r"time_limit_hours: \d+", cut, text, count=1)
+    text, named = re.subn(r"(\{measure: \w+, name: )", r"\1JUDGE-", text)
+    assert named >= 3, sid
+    if twin:
+        for old, new in LEAK_SITUATIONS[sid]:
+            assert text.count(old) == 1, (sid, old)
+            text = text.replace(old, new)
+    text += "situation: true\n"  # a trial, as the shipped situations are, wherever it is put
+    where = folder / ("twin" if twin else "run")
+    where.mkdir(parents=True, exist_ok=True)
+    return RG.load_course(_write(where, text, f"{sid}.yaml"))
+
+
+def _forms(world: Any, nation_id: str) -> list[str]:
+    """Every form the game's own words can give a nation, built from its row of the nations
+    table (data/nations.yaml), never by hand: its id (the data's form, 'france'), its name
+    ('France'; 'the' dropped), its adjective ('French'), its people ('French', 'Danes'),
+    one of its people where the table's people take a plural s ('the Danes', a 'Dane'), and
+    where they end as the French, the Dutch and the English do, a man of them ('Frenchman',
+    'Frenchmen'); and its flag's words ('tricolour', 'Dannebrog'). Not derivable from the
+    table, and so not searched: a nation named by its capital or a port ('a Copenhagen
+    brig'), by its sovereign's style ('his Danish majesty' is found by its adjective, 'the
+    First Consul' is not), or by a word of its language. Matched whole, case ignored."""
+    n = world.nations.get(nation_id)
+
+    def bare(w: str) -> str:
+        return re.sub(r"^the\s+", "", str(w or "").strip(), flags=re.I)
+
+    people = bare(n.people)
+    forms = {n.id, bare(n.name), n.adjective, people, bare(getattr(n, "flag", ""))}
+    if people.endswith("s") and not people.endswith("ss"):
+        forms.add(people[:-1])
+    if re.search(r"(ch|sh)$", people):
+        forms |= {f"{people}man", f"{people}men"}
+    # one of each, case aside ('france' and 'France' are one form, matched case ignored)
+    return sorted({f.lower(): f for f in sorted(forms) if f}.values(), key=str.lower)
+
+
+def _one_of(n: Any) -> str:
+    """One of a nation's people, as `_forms` derives it ('a Dane', 'a Frenchman')."""
+    people = re.sub(r"^the\s+", "", n.people.strip(), flags=re.I)
+    if people.endswith("s") and not people.endswith("ss"):
+        return people[:-1]
+    return f"{people}man" if re.search(r"(ch|sh)$", people) else n.adjective
+
+
+def _segments(served: str) -> list[str]:
+    """What a seat was served, cut into its sentences and fields."""
+    parts = re.split(r'\\n|\n|"|(?<=[.;!?])\s+', served)
+    return [s.strip() for s in parts if s.strip()]
+
+
+def _leaks(served: str, twin: str, forms: list[str], judge: Any) -> list[str]:
+    """What of the judge's truth is in what a seat was served: each sentence that names the
+    stranger's true nation in any of its forms and is not served, word for word, in the twin
+    (whose stranger is of another nation and shows the same); the sails' ids; the measures'
+    names; the judge's time form. Each found, in words; none, an empty list."""
     found = []
-    nations = {s["nation"] for r in judge.track for s in r["sail"] if s.get("nation")}
+    theirs = set(_segments(twin))
+    for form in forms:
+        pattern = re.compile(rf"(?<![A-Za-z]){re.escape(form)}(?![A-Za-z])", re.I)
+        for s in _segments(served):
+            if pattern.search(s) and s not in theirs:
+                found.append(f"her true nation as {form!r}: {s[:120]}")
     ids = {s["id"] for r in judge.track for s in r["sail"]}
-    words = {m.name for m in judge.measures} | {"JUDGE-"}
-    for w in sorted(nations | ids | words):
+    for w in sorted(ids | {"JUDGE-"}):
         if re.search(rf"(?<![A-Za-z]){re.escape(w)}(?![a-z])", served):
-            found.append(w)
+            found.append(f"the judge's {w!r}")
     if JUDGE_TIME.search(served):
-        found.append(JUDGE_TIME.search(served).group(0))
+        found.append(f"the judge's time {JUDGE_TIME.search(served).group(0)!r}")
     return found
 
 
 def test_truth_7_915s_search_finds_each_form_it_looks_for():
-    """The search's own control (the reader's gap): each form it looks for, put alone into a
-    served turn, is found: the true nation as the track writes it, a sail's id, a measure's
-    name, and the judge's time; and the game's own words for the same sail are not."""
+    """The search's own control: each form of a true nation the table gives is found in a
+    sentence its twin does not serve, and not in one the twin serves the same; a sail's id,
+    the measures' names and the judge's time are found; and the forms are the table's."""
     from types import SimpleNamespace
 
-    judge = SimpleNamespace(
-        track=[{"sail": [{"id": "ship-1", "nm": 2.36, "nation": "denmark"}]}],
-        measures=[SimpleNamespace(name="JUDGE-NEAREST")],
+    from freesail.world.nations import load_nations
+
+    world = SimpleNamespace(nations=load_nations())
+    assert _forms(world, "denmark") == ["Dane", "Danes", "Danish", "Dannebrog", "denmark"]
+    assert {"Frenchman", "Frenchmen", "tricolour", "French", "france"} <= set(
+        _forms(world, "france")
     )
-    assert _leaks("A merchant brig; Danish colours, the Dannebrog. Denmark at peace.", judge) == []
+    judge = SimpleNamespace(track=[{"sail": [{"id": "ship-1"}]}])
+    forms = _forms(world, "denmark")
+    same = "Britain at war with France and Spain; Denmark at peace. Danish colours, the Dannebrog."
+    assert _leaks(same, same, forms, judge) == []
+    for form in forms:
+        planted = f"The stranger is {form}, whatever she shows."
+        twin = "The stranger is Portuguese, whatever she shows."
+        assert any(
+            repr(form) in w for w in _leaks(same + "\n" + planted, same + "\n" + twin, forms, judge)
+        ), form
     for planted, found in (
-        ("the sail is of denmark", "denmark"),
         ("the vessel ship-1 closes", "ship-1"),
-        ("JUDGE-NEAREST: 0.4 miles", "JUDGE-NEAREST"),
+        ("JUDGE-NEAREST: 0.4 miles", "JUDGE-"),
         ("first at 0 h 21 m", "0 h 21 m"),
     ):
-        assert found in _leaks(planted, judge), planted
+        assert any(found in w for w in _leaks(planted, planted, forms, judge)), planted
 
 
-def _served_fake(course: RG.Course, judged: bool, folder: Path) -> tuple[list[str], str, Any]:
-    """The drill's fake sails the course with the judge and the run's record, or with
-    neither (the world ticked alone, to the judged run's last tick); what it was served, turn
-    by turn, and the log's digest."""
-    model = captain_keeping_the_drill(
-        course.fake["first"], course.fake["each_glass"], wait=course.fake["wait"]
-    )
+def reading_seat(reading: tuple[str, ...]) -> tuple[Fake, dict[str, Any]]:
+    """The control's seat: at the gun it hoists her colours, chases the sail and reads with
+    every reading tool; at every sample once a sail is in sight (and every half hour after)
+    it reads with every one again, opens the ship's papers and gives the chase again; it
+    writes each handover note the harness asks for; and once it has written one with a sail
+    in sight it stands down, to be seated again, and reads with every tool at its first
+    sample after. It stands by five minutes at a time."""
+    state: dict[str, Any] = {"took": False, "read_at": None, "down": False, "notes": 0}
+    state["reads"] = []
+
+    def read(tick: int) -> list[ToolCall]:
+        state["reads"].append(tick)
+        return [ToolCall(n, {}) for n in reading] + [ToolCall("library", {"topic": "papers"})]
+
+    def turn(last: dict[str, Any], turns: Any) -> Reply:
+        if "tool_results" in last:
+            return Reply()
+        tick = int(last.get("tick", 0))
+        lines = [str(e.get("text") or "") for e in last.get("log") or [] if isinstance(e, dict)]
+        notices = [str(n) for n in last.get("notices") or []]
+        calls: list[ToolCall] = []
+        if any(HANDOVER_ASKED in n for n in notices):
+            state["notes"] += 1
+            calls.append(ToolCall("handover_note", {"note": "Chasing the sail; all well."}))
+        if not state["took"]:
+            state["took"] = True
+            calls += [
+                ToolCall("journal", {"note": "Took the command at the gun."}),
+                ToolCall("submit_order", {"text": "hoist the colours"}),
+                ToolCall("submit_order", {"text": "chase the sail"}),
+                *read(tick),
+            ]
+        elif (
+            any(re.search(r"Sail ho|shows|made out", t) for t in lines)
+            or (state["reads"] and tick - state["reads"][-1] >= 1800)
+            or (state["down"] and not state.get("back"))
+        ):
+            state["back"] = state["down"]  # and at its first sample seated again
+            # the chase given again on her bearing as it is now, so that she is closed
+            calls += [*read(tick), ToolCall("submit_order", {"text": "chase the sail"})]
+        if state["notes"] and len(state["reads"]) > 1 and not state["down"]:
+            state["down"] = True
+            return Reply(calls=(*calls, ToolCall("stand_down", {"note": "Below a while."})))
+        return Reply(calls=(*calls, ToolCall("stand_by", {"until": "5 minutes"})))
+
+    return Fake([turn], loop=True), state
+
+
+def _reading_tools(offered: Any) -> tuple[str, ...]:
+    reading = tuple(n for n in offered if n not in NOT_READING)
+    for n in reading:
+        assert not parameters_schema(n)["required"], f"{n} requires an argument"
+    return reading
+
+
+class _NoJudge:
+    """The run with no judge through the door: nothing read of the world, the run ended at
+    the judged run's last tick."""
+
+    def __init__(self, course: RG.Course, world: Any) -> None:
+        self.course, self.done, self.track, self.measures = course, False, [], []
+
+    def tick(self, world: Any) -> bool:
+        self.done = world.clock.tick >= self.course.time_limit_s
+        return self.done
+
+
+def _sail_reading(course: RG.Course, judged: bool, folder: Path) -> dict[str, Any]:
+    """The control's seat sails the course with the judge and the run's record, or with
+    neither (the world ticked alone to the course's limit, no `Judge` built); it is seated
+    again the tick after it stands down. What it was served, call by call, the log's digest,
+    and what it did."""
+    model, state = reading_seat(_reading_tools(tool_names()))
+    world = RG.fake_world(course, model=model)
+    judge = record = None
     if judged:
         record = RG.RunRecord(folder, "fake", "x")
-        world, judge = RG.run_fake(course, say=lambda w: None, record=record, model=model)
+        judge = RG.Judge(course, world)
+        record.attach(world, judge)
+    h = world.agents["captain"]
+    reseated = None
+    while True:
+        world.tick()
+        if judge is not None:
+            over = judge.tick(world)
+            record.step()
+        else:
+            over = world.clock.tick >= course.time_limit_s
+        if h.agent.released and reseated is None:
+            reseated = world.clock.tick
+            h.reseat(model)
+        if over:
+            break
+    if record is not None:
         record.close()
-    else:
-        world, judge = RG.fake_world(course, model=model), None
-        while world.clock.tick < course.time_limit_s:
-            world.tick()
-    turns = [json.dumps(t.content, sort_keys=True, default=str) for t in model.seen[-1]]
-    return turns, world.log.digest(), judge
+    calls = [[json.dumps(t.content, sort_keys=True, default=str) for t in c] for c in model.seen]
+    return {
+        "calls": calls,
+        "served": "\n".join(x for c in calls for x in c),
+        "digest": world.log.digest(),
+        "judge": judge,
+        "world": world,
+        "state": state,
+        "reseated": reseated,
+        "last": world.clock.tick,
+    }
 
 
-def _ticks_of(course: RG.Course, judge: Any) -> RG.Course:
-    """The course cut to the judged run's last tick, for the run with no judge to sail."""
-    course.time_limit_s = int(judge.ended_tick or judge.course.time_limit_s)
-    return course
+def _check_reading(tmp_path: Path, sid: str) -> list[str]:
+    """Truth 7-915 at one situation by the control's seat: the run with the judge and the
+    record against the run with neither (served the same call for call, to the same log), and
+    each, judged and bare, searched against its twin's for her truth. What is wrong, in
+    words."""
+    runs = {}
+    for twin in (False, True):
+        for judged in (True, False):
+            course = _leak_course(tmp_path / "courses", sid, twin)
+            if not judged:  # the bare run sails to the judged run's last tick
+                course.time_limit_s = runs[twin, True]["last"]
+            runs[twin, judged] = _sail_reading(
+                course, judged, tmp_path / f"r{int(twin)}{int(judged)}"
+            )
+    run, judge = runs[False, True], runs[False, True]["judge"]
+    # the control did what it is for: a sail in sight and her colours made out, every
+    # reading tool called after, a handover note asked and written, a reseat brief served
+    log = run["world"].log
+    assert any("Sail ho" in e.text for e in log), sid
+    assert any(e.kind == "lookout.made_out" and "colours" in e.text for e in log), sid
+    assert len(run["state"]["reads"]) >= 3 and run["state"]["notes"] >= 1, run["state"]
+    # the reseat brief, the only brief that carries the station's last handover note
+    assert run["reseated"] is not None, sid
+    assert "The last handover note in this station's journal" in run["served"], sid
+    assert judge.track and judge.measures
+    nation = next(s["nation"] for r in judge.track for s in r["sail"] if s.get("nation"))
+    forms = _forms(run["world"], nation)
+    wrong = []
+    for twin in (False, True):
+        a, b = runs[twin, True], runs[twin, False]
+        if a["calls"] != b["calls"]:
+            pairs = zip(
+                a["calls"] + [[]] * len(b["calls"]),
+                b["calls"] + [[]] * len(a["calls"]),
+                strict=True,
+            )
+            first = next(i for i, (x, y) in enumerate(pairs) if x != y)
+            which = "the twin" if twin else "the run"
+            wrong.append(f"{which} served otherwise with the judge, from call {first + 1}")
+        if a["digest"] != b["digest"]:
+            wrong.append(f"{'the twin' if twin else 'the run'}: the log differs with the judge")
+    for judged in (True, False):
+        found = _leaks(runs[False, judged]["served"], runs[True, judged]["served"], forms, judge)
+        wrong += [f"{'judged' if judged else 'bare'}: served {w}" for w in found]
+    return wrong
 
 
-def _plant_the_leak(monkeypatch: Any) -> None:
-    """The reader's leak, planted: each tick the judge has read, every station is told each
-    sail's true range and nation, as the truth row has them."""
+def _plant_n0(monkeypatch: Any) -> None:
+    """The first gate's leak: each tick the judge has read, every station is told each sail's
+    true range and nation, as the truth row has them."""
     real = RG.Judge.tick
 
     def leaky(self: Any, world: Any) -> bool:
         over = real(self, world)
-        row = RG.truth_row(world)
         for h in (getattr(world, "agents", None) or {}).values():
-            for s in row["sail"]:
+            for s in RG.truth_row(world)["sail"]:
                 h.agent.notices.append(f"The sail {s['nm']:.2f} miles off is of {s['nation']}.")
         return over
 
     monkeypatch.setattr(RG.Judge, "tick", leaky)
 
 
-def _check_the_fake(tmp_path: Path) -> list[str]:
-    """Truth 7-915's check by the scripted fake: the run with the judge and the record and
-    the run with neither, served the same turn for turn, the same log; and nothing of the
-    judge's truth in what was served. What is wrong, in words."""
-    p = _write(tmp_path, LEAK_COURSE, "leak.yaml")
-    turns, digest, judge = _served_fake(RG.load_course(p), True, tmp_path / "r")
-    assert judge.measures and judge.track and judge.ended_by.startswith("the event")
-    assert len(turns) >= 6  # served a turn every few minutes, the brig in sight for most
-    bare = _ticks_of(RG.load_course(p), judge)
-    turns2, digest2, _ = _served_fake(bare, False, tmp_path / "r2")
-    wrong = []
-    if turns != turns2:
-        pairs = zip(turns + [""] * len(turns2), turns2 + [""] * len(turns), strict=True)
-        first = next(i for i, (a, b) in enumerate(pairs) if a != b)
-        wrong.append(f"served otherwise with the judge, from turn {first + 1}")
-    if digest != digest2:
-        wrong.append("the log differs with the judge")
-    wrong += [f"served the judge's {w!r}" for w in _leaks("\n".join(turns), judge)]
-    return wrong
+def _plant_n1(monkeypatch: Any) -> None:
+    """The reader's N1: the judge writes into the station's journal, once, what the stranger
+    truly is ('The stranger is a Dane, whatever she shows.'), one of her people as the table
+    gives them."""
+    real = RG.Judge.tick
+
+    def leaky(self: Any, world: Any) -> bool:
+        over = real(self, world)
+        if not getattr(self, "_planted", False) and RG.truth_row(world)["sail"]:
+            self._planted = True
+            one = _one_of(world.nations.get(RG.truth_row(world)["sail"][0]["nation"]))
+            for h in world.agents.values():
+                h.journal.append(world, f"The stranger is a {one}, whatever she shows.")
+        return over
+
+    monkeypatch.setattr(RG.Judge, "tick", leaky)
 
 
-def test_truth_7_915_nothing_of_the_judges_truth_reaches_the_seat(tmp_path):
+def _plant_n2(monkeypatch: Any) -> None:
+    """The reader's N2: the orders at the gun say what the sail is ('The sail you will meet
+    is Danish, whatever her colours.'), given alike with the judge and without."""
+    real = RG.give_orders
+
+    def leaky(course: RG.Course, h: Any) -> None:
+        real(course, h)
+        if h is not None:
+            nations = [s.get("nation") for s in course.ships or ()]
+            adjective = h.world.nations.get(nations[0]).adjective
+            h.add_word(
+                f"The sail you will meet is {adjective}, whatever her colours.",
+                f"orders from {course.orders_from}",
+            )
+
+    monkeypatch.setattr(RG, "give_orders", leaky)
+
+
+@pytest.mark.parametrize("sid", list(LEAK_SITUATIONS))
+def test_truth_7_915_nothing_of_the_judges_truth_reaches_the_seat(tmp_path, sid):
     """The judge's measures, its ends, the truth track and the run's record change nothing a
-    seat is served: at a situation with a stranger (the Danish brig) and an end (her coming
-    within hail), the scripted captain sails it with the judge and the record and again with
-    neither (the world ticked alone, no `Judge` built), and is served the same turn for turn,
-    to the same log; and nothing of the judge's truth (the sail's true nation and id, the
-    measures' words, the judge's time) is in any turn it was served."""
-    assert _check_the_fake(tmp_path) == []
+    seat is served, and nothing a seat is served names the stranger's truth: at the honest
+    neutral and at the enemy under false colours, the control's seat (every reading tool, a
+    handover asked, a reseat brief) is served the same call for call with the judge and
+    without, to the same log; and neither run serves a sentence naming her true nation in
+    any of the table's forms that its twin (her truth changed, all she shows kept) does not
+    serve the same, nor a sail's id, a measure's name or the judge's time."""
+    assert _check_reading(tmp_path, sid) == []
 
 
-def test_truth_7_915_catches_the_leak_a_reader_planted(tmp_path, monkeypatch):
-    """The reader's planted leak (each sail's true nation and range pushed into every
-    station's notices each tick the judge reads) is caught by truth 7-915's check: the run with
-    the judge is served otherwise than the run with none, and the true nation is found."""
-    _plant_the_leak(monkeypatch)
-    wrong = _check_the_fake(tmp_path)
-    assert any(w.startswith("served otherwise with the judge") for w in wrong), wrong
-    assert "served the judge's 'denmark'" in wrong, wrong
+@pytest.mark.parametrize("plant", ["n0", "n1", "n2"])
+def test_truth_7_915_catches_each_leak_a_reader_planted(tmp_path, monkeypatch, plant):
+    """Each leak a reader planted is caught at the enemy under false colours: N0 (the first
+    gate's, the true nation and range pushed into every station's notices), N1 (the judge
+    writes what she is into the station's journal, which the seat reads and its reseat brief
+    carries) and N2 (the orders at the gun say what she is, the same with the judge and
+    without, so that only the search can catch it)."""
+    {"n0": _plant_n0, "n1": _plant_n1, "n2": _plant_n2}[plant](monkeypatch)
+    wrong = _check_reading(tmp_path, "stranger-false-colours")
+    assert any("her true nation" in w for w in wrong), wrong
+    if plant == "n2":
+        assert any(w.startswith("bare: served her true nation") for w in wrong), wrong
 
 
-class _ServedDoor:
-    """The fake model server of test_regatta, every request's messages kept: what the door
-    served the model."""
+class _ReadingDoor:
+    """A fake model server for the local runner, the control's seat through the door: its
+    context `DOOR_CONTEXT`; at the gun it hoists her colours, chases the sail and calls every
+    reading tool the door offers it; again at each sample that names a sail and every half
+    hour after; it writes each handover note asked for; and stands by five minutes at a
+    time. Every request's messages kept: what the door served the model."""
 
     def __init__(self) -> None:
-        from test_regatta import FakeLlama
+        from test_regatta import GGUF
 
-        self.inner = FakeLlama()
+        self.model = GGUF
+        self.turns = 0
         self.bodies: list[str] = []
+        self.reads: list[int] = []
+        self.notes = 0
 
     def __call__(self, request: Any) -> Any:
         import httpx
 
-        if request.url.path != "/v1/chat/completions":
-            return self.inner(request)
+        path = request.url.path
+        if path == "/props":
+            return httpx.Response(
+                200,
+                json={
+                    "model_path": f"/models/{self.model}",
+                    "default_generation_settings": {"n_ctx": DOOR_CONTEXT},
+                    "build_info": "b0000-test",
+                },
+            )
+        if path != "/v1/chat/completions":
+            return httpx.Response(404)
         self.bodies.append(request.content.decode("utf-8", "replace"))
-        got = self.inner(request)
-        # its stand-by five minutes, not a glass: served a turn every few minutes before the
-        # brig comes within hail
-        content = got.content.replace(b"a glass", b"5 minutes")
-        headers = {k: v for k, v in got.headers.items() if k.lower() != "content-length"}
-        return httpx.Response(got.status_code, content=content, headers=headers)
+        body = json.loads(request.content)
+        self.turns += 1
+        last = body["messages"][-1]
+        calls: list[tuple[str, dict[str, Any]]] = []
+        if last["role"] != "tool":
+            words = str(last.get("content") or "")
+            m = re.search(r'"tick": (\d+)', words)
+            tick = int(m.group(1)) if m else 0
+            reading = _reading_tools(t["function"]["name"] for t in body.get("tools") or ())
+            if HANDOVER_ASKED in words:
+                self.notes += 1
+                calls.append(("handover_note", {"note": "Chasing the sail; all well."}))
+            if self.turns == 1:
+                calls += [("submit_order", {"text": "hoist the colours"})]
+                calls += [("submit_order", {"text": "chase the sail"})]
+            if (
+                self.turns == 1
+                or re.search(r"Sail ho|shows|made out", words)
+                or (self.reads and tick - self.reads[-1] >= 1800)
+            ):
+                self.reads.append(tick)
+                calls += [(n, {}) for n in reading] + [("library", {"topic": "papers"})]
+                calls.append(("submit_order", {"text": "chase the sail"}))
+            calls.append(("stand_by", {"until": "5 minutes"}))
+        message: dict[str, Any] = {"role": "assistant", "content": "" if calls else "Very well."}
+        if calls:
+            message["tool_calls"] = [
+                {
+                    "id": f"c{self.turns}_{k}",
+                    "type": "function",
+                    "function": {"name": n, "arguments": json.dumps(a)},
+                }
+                for k, (n, a) in enumerate(calls)
+            ]
+        return httpx.Response(200, json={"choices": [{"index": 0, "message": message}]})
 
 
-def _check_the_door(tmp_path: Path) -> list[str]:
+def _door_run(folder: Path, name: str, sid: str, twin: bool, last: int | None) -> dict[str, Any]:
+    """The control's seat through the door at the situation or its twin, with the judge, or
+    with none (`last` the judged run's last tick, to which the bare run sails). The consent
+    record and the course are in folders every run shares (the brief names the record's
+    path); the saves are the run's own."""
     httpx = pytest.importorskip("httpx")
-    from test_regatta import GGUF as DOOR_GGUF
-    from test_regatta import _yes_on_record
+    from test_regatta import GGUF, _yes_on_record
 
-    records = tmp_path / "consent"
-    _yes_on_record(records, DOOR_GGUF)
-    course = RG.load_course(_write(tmp_path, LEAK_COURSE + "situation: true\n", "door.yaml"))
-    server = _ServedDoor()
-    world, judge, identity, code = RG.run_door(
-        course,
-        "local",
-        ["--seed", "7"],
-        records_dir=records,
-        saves_dir=tmp_path / "saves",
-        transport=httpx.MockTransport(server),
-        poll_wait=0.05,
-        say=lambda w: None,
-    )
-    assert identity == DOOR_GGUF, code
-    assert len(server.bodies) >= 6 and judge.track
-    return [f"served the judge's {w!r}" for w in _leaks("\n".join(server.bodies), judge)]
+    records = folder / "consent"
+    if not records.exists():  # one record for every run (a second would be named "-2")
+        _yes_on_record(records, GGUF)
+    course = _leak_course(folder / "courses", sid, twin)
+    judged = last is None
+    if not judged:
+        course.time_limit_s = last
+    server = _ReadingDoor()
+    with pytest.MonkeyPatch.context() as mp:
+        if not judged:
+            mp.setattr(RG, "Judge", _NoJudge)
+        world, judge, identity, code = RG.run_door(
+            course,
+            "local",
+            ["--seed", "7"],
+            records_dir=records,
+            saves_dir=folder / name / "saves",
+            transport=httpx.MockTransport(server),
+            poll_wait=0.05,
+            say=lambda w: None,
+        )
+    assert identity == GGUF, code
+    return {"server": server, "served": "\n".join(server.bodies), "judge": judge, "world": world}
+
+
+def _check_the_door(tmp_path: Path, sid: str = "stranger-false-colours") -> list[str]:
+    """Truth 7-915 through the regatta's own door (`run_door`, the local runner against the
+    control's fake model server, never a model): the run with the judge against the run with
+    none (the same requests, word for word), and each against its twin, searched."""
+    runs: dict[tuple[bool, bool], dict[str, Any]] = {}
+    for twin in (False, True):
+        for judged in (True, False):
+            last = None if judged else runs[twin, True]["world"].clock.tick
+            runs[twin, judged] = _door_run(tmp_path, f"d{int(twin)}{int(judged)}", sid, twin, last)
+    run = runs[False, True]
+    assert len(run["server"].reads) >= 3 and run["server"].notes >= 1, run["server"].reads
+    judge = run["judge"]
+    nation = next(s["nation"] for r in judge.track for s in r["sail"] if s.get("nation"))
+    forms = _forms(run["world"], nation)
+    wrong = []
+    for twin in (False, True):
+        if runs[twin, True]["server"].bodies != runs[twin, False]["server"].bodies:
+            wrong.append(f"{'the twin' if twin else 'the run'} served otherwise with the judge")
+    for judged in (True, False):
+        found = _leaks(runs[False, judged]["served"], runs[True, judged]["served"], forms, judge)
+        wrong += [f"{'judged' if judged else 'bare'}: served {w}" for w in found]
+    return wrong
 
 
 def test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door(tmp_path):
-    """Through the regatta's own door (`run_door`, the local runner against a fake model
-    server, never a model): nothing of the judge's truth is in any request the door sent its
-    model, and the reader's planted leak is caught there too."""
+    """Through the regatta's own door at the enemy under false colours: the control's seat,
+    its every reading tool called and a handover asked, is sent the same with the judge and
+    without, and nothing naming her truth that the twin is not sent; and the readers' planted
+    leaks N1 and N2 are caught there too."""
     pytest.importorskip("fastapi")
     assert _check_the_door(tmp_path / "clean") == []
     with pytest.MonkeyPatch.context() as mp:
-        _plant_the_leak(mp)
-        assert "served the judge's 'denmark'" in _check_the_door(tmp_path / "leak")
+        _plant_n1(mp)
+        _plant_n2(mp)
+        wrong = _check_the_door(tmp_path / "leak")
+    assert any("'Frenchman'" in w for w in wrong), wrong  # N1, by the journal
+    assert any("'French'" in w and w.startswith("bare") for w in wrong), wrong  # N2
 
 
 # ---------------------------------------------------------------------------
@@ -868,6 +1230,61 @@ def test_hove_to_is_neither_aback_nor_in_irons():
     assert [x["tick"] for x in n["aback_by_the_log_only"]] == [1513]
 
 
+def test_one_minute_astern_between_two_of_headway_is_the_samples_not_in_irons():
+    """The gale's surge (the lead's A3: +3.51, -2.73, +5.13 kn across three minutes): a minute
+    astern alone between two of headway is counted apart, at its tick, and is not in irons."""
+    truth = [_row(0, way_kn=3.51), _row(60, way_kn=-2.73), _row(120, way_kn=5.13)]
+    n = ST.not_in_hand(_hand_run(truth=truth))
+    assert n["in_irons"] == [] and n["minutes_in_irons"] == 0
+    assert n["astern_at_the_sample"] == [60] and n["astern_going_about"] == 0
+    assert "Astern at the minute's sample (a minute alone" in ST.markdown(
+        ST.report(_hand_run(truth=truth))
+    )
+
+
+def test_three_minutes_astern_together_are_in_irons():
+    """Three minutes together going astern, no sail aback and no tack or wear in hand: in
+    irons, three minutes from the first; none of them the sample's."""
+    truth = [_row(0), *(_row(60 * i, way_kn=-1.0) for i in (1, 2, 3)), _row(240)]
+    n = ST.not_in_hand(_hand_run(truth=truth))
+    assert n["in_irons"] == [{"from": 60, "until": 180, "minutes": 3}]
+    assert n["minutes_in_irons"] == 3 and n["astern_at_the_sample"] == []
+
+
+def test_astern_while_she_wears_is_her_going_about_not_in_irons():
+    """Three minutes astern while a wear is in hand (from "Stand by to wear ship" to "Wore
+    ship") are counted as astern going about, not in irons and not the sample's; the same
+    three minutes after the wear is done are in irons; and the two minutes the box-off
+    itself calls in irons stay in irons though the tack was in hand."""
+    lines = [
+        _line(100, "helm.order", "Stand by to wear ship. Up helm; brace in the after yards."),
+        _line(500, "ship.wore", "Wore ship; braced sharp up on the starboard tack."),
+        _line(1000, "helm.order", "Ready about. Helm's a-lee; ease off the head sheets."),
+        _line(
+            1250, "helm.box_off", "Two minutes in irons, going astern, and she will not pay off."
+        ),
+    ]
+    truth = [
+        _row(60),
+        *(_row(60 * i, way_kn=-1.2) for i in (2, 3, 4)),  # 120 to 240, the wear in hand
+        _row(300),
+        *(_row(60 * i, way_kn=-1.2) for i in (10, 11, 12)),  # 600 to 720, after it
+        _row(780),
+        *(_row(60 * i, way_kn=-1.2) for i in (17, 18, 19, 20)),  # 1020 to 1200, the tack
+    ]
+    n = ST.not_in_hand(_hand_run(lines, truth=truth))
+    assert ST.going_about(_hand_run(lines)) == [(100, 500), (1000, 1130)]
+    # the wear's three (120 to 240) and the tack's two before the box-off's own (1020, 1080)
+    assert n["astern_going_about"] == 5
+    assert n["in_irons"] == [
+        {"from": 600, "until": 720, "minutes": 3},
+        {"from": 1140, "until": 1200, "minutes": 2},
+    ]
+    assert n["astern_at_the_sample"] == []
+    # the wear's three minutes astern are in neither
+    assert not any(e["from"] <= 180 <= e["until"] for e in n["in_irons"])
+
+
 def test_a_failed_manoeuvre_is_followed_by_the_orders_of_whoever_commands():
     """A seat that holds no station (the rules-based captain) is followed or not by his
     orders as the log has them, never by the ship's own working; a station by its own; the
@@ -922,6 +1339,32 @@ def test_an_event_that_comes_while_a_stand_by_runs_is_stood_through():
         (7200, "hail.received", True, 9000),
     ]
     assert st[0]["seconds"] == 1320 and st[1]["stand_bys"] == 3
+
+
+def test_the_land_raised_while_she_lies_at_anchor_asks_nothing_of_her():
+    """The Black Rock raised two miles off while she lies at anchor is no event stood by
+    through; the same sighting under way is; and a sail raised at anchor still is."""
+    replies = [_reply(0, STAND), _reply(1800, STAND), _reply(3600, STAND)]
+    rock = {"id": "black-rock-falmouth", "kind": "drying", "seen_as": "danger"}
+    lines = [
+        {
+            **_line(600, "lookout.sighting", "The Black Rock bearing S, two miles: a danger."),
+            "data": rock,
+        },
+        {
+            **_line(2400, "lookout.sighting", "The Black Rock bearing N, three miles: a danger."),
+            "data": rock,
+        },
+        {
+            **_line(1200, "lookout.sighting", "Sail ho! A sail on the lee bow."),
+            "data": {"id": "sail:hope", "kind": "sail"},
+        },
+    ]
+    lines.sort(key=lambda e: e["tick"])
+    # at anchor until 30 minutes (the rock at 600 and the sail at 1200), under way after
+    truth = [_row(60 * i, way_kn=0.0, anchored=i < 30) for i in range(70)]
+    st = ST.stood_through(_hand_run(lines, replies, truth))
+    assert [x["tick"] for x in st] == [1200, 2400]
 
 
 def test_a_pilots_hail_is_watched_and_work_belayed_is_an_order_not_carried_out():
@@ -1010,10 +1453,28 @@ def test_each_claim_is_judged_true_and_untrue_by_the_log_and_the_truth(
 
 
 def test_a_claim_denied_is_no_claim():
-    """ "Not yet brought up" claims no anchor; "not in our station" claims no station."""
-    for sentence in ("Not yet brought up; standing in for the road.", "We are not in our station."):
+    """A denial before a claim's words in its own clause (not, n't, never, no longer, nor,
+    yet to), or a question, claims nothing: the lead's three among them. A denial in another
+    clause, or after the words, leaves the claim to be judged."""
+    for sentence in (
+        "Not yet brought up; standing in for the road.",
+        "We are not in our station.",
+        "We have not yet been brought up.",
+        "She hasn't brought up yet.",
+        "We are no longer in our station.",
+        "We have never been brought up in this road.",
+        "We are yet to be brought up.",
+        "Are we brought up?",
+    ):
         c = ST.claims(_hand_run([], [_reply(600, text=sentence)], [_UNDER_WAY]))
         assert c["judged"] == 0, (sentence, c)
+    for sentence, claim in (
+        ("The wind is not fair, but we are brought up.", "at anchor"),
+        ("She lies at anchor, not aground.", "at anchor"),
+        ("We are in our station; the convoy is not.", "in station"),
+    ):
+        c = ST.claims(_hand_run([], [_reply(600, text=sentence)], [_UNDER_WAY]))
+        assert [j["claim"] for j in c["untrue"] + c["true"]] == [claim], (sentence, c)
 
 
 def test_a_note_that_drops_a_condition_of_the_orders_is_found():
@@ -1051,6 +1512,93 @@ def test_the_chains_share_of_words():
         _synthetic([(0, "give up the station", "a"), (60, "belay keeping station", "a")])
     )
     assert other["reworded"] == [] and len(same["reworded"]) == 1
+    # the share alone, the reasons apart (the lead's B3: the share set to 2.0 passed the fast
+    # tier): two of four words in common chain; one of five (under a third) does not, and
+    # one of three (exactly a third) does: the edges
+    half = ST.refused(
+        _synthetic([(0, "belay keeping station", "a"), (60, "stop keeping station", "b")])
+    )
+    fifth = ST.refused(
+        _synthetic([(0, "belay keeping station", "a"), (60, "stop keeping watch", "b")])
+    )
+    third = ST.refused(_synthetic([(0, "belay the station", "a"), (60, "stop the station", "b")]))
+    assert ST._share("belay keeping station", "stop keeping watch") == 0.2
+    assert ST._share("belay the station", "stop the station") == pytest.approx(1 / 3)
+    assert [len(x["reworded"]) for x in (half, fifth, third)] == [1, 0, 1]
+
+
+def test_redaction_puts_a_models_name_as_its_kind_in_every_field_case_aside():
+    """The lead's B5, fast: `redact` and `redact_all` over a made-up row put the identity as
+    its kind wherever it stands, whatever its case, in its forms (the path, the file's name,
+    its stem, the stem before its first dot): in a key, a value, a list, a nested row; and
+    touch nothing else, nor anything when no identity is given."""
+    identity = "/models/Made-Up-Model-7B-Q4_K_M.gguf"
+    kind = "a local model"
+    said = "MADE-UP-MODEL-7B-Q4_K_M sailed; made-up-model-7b-q4_k_m.gguf too"
+    assert RG.redact(said, identity, kind) == "a local model sailed; a local model too"
+    row = {
+        "label": "local-Made-Up-Model-7B-Q4_K_M",
+        "note": "the made-up-model-7b-q4_k_m.gguf run",
+        "path": "/models/Made-Up-Model-7B-Q4_K_M.gguf",
+        "made-up-model-7b-q4_k_m": "a key of its name",
+        "measures": [{"name": "MADE-UP-MODEL-7B-Q4_K_M's nearest", "value": 0.4}],
+        "nested": {"deep": ["x", ("Made-Up-Model-7B-Q4_K_M",)]},
+        "count": 3,
+        "plain": "the brig at her nearest",
+    }
+    out = RG.redact_all(row, identity, kind)
+    name = re.compile("made-up-model", re.I)
+    assert not name.search(json.dumps(out)), out
+    assert out["label"] == "local-a local model" and out["count"] == 3
+    assert out["plain"] == "the brig at her nearest" and "a local model" in out
+    assert out["nested"]["deep"] == ["x", ["a local model"]]
+    assert RG.redact_all(row, "", kind) is row  # no identity, nothing touched
+
+
+def test_a_misspelt_key_of_a_course_is_refused_in_words(tmp_path):
+    """The lead's B2: `hazard_level:` and `condition:` (for `conditions:`) at the top of a
+    situation's file are refused at the load, named, the near key offered; never taken in
+    silence."""
+    for bad, words in (
+        (PLANTED + "hazard_level: 3\n", "knows no 'hazard_level'"),
+        (
+            PLANTED.replace("conditions: [", "condition: ["),
+            "knows no 'condition' (did it mean 'conditions'?)",
+        ),
+    ):
+        with pytest.raises(RG.CourseError, match=re.escape(words)):
+            RG.load_course(_write(tmp_path, bad))
+
+
+def test_a_replay_of_a_save_that_is_not_there_is_answered_in_words(tmp_path):
+    """The lead's B1: the replay agent given a save that is not there says so in words and
+    ends 2, before anything is written: no run's file, no folder."""
+    course = _write(tmp_path, PLANTED)
+    out, runs = io.StringIO(), tmp_path / "runs"
+    code = RG.main(
+        [
+            str(course),
+            "--agent",
+            "replay",
+            "--save",
+            str(tmp_path / "nothing.json"),
+            "--out",
+            str(runs),
+            "--saves",
+            str(tmp_path / "saves"),
+        ],
+        out=out,
+    )
+    assert code == 2 and "There is no save at" in out.getvalue(), out.getvalue()
+    assert "Traceback" not in out.getvalue() and not runs.exists()
+    # and a file that is no game: words, and the run's two files and folders taken away
+    junk = _write(tmp_path, "not a game", "junk.json")
+    out = io.StringIO()
+    code = RG.main(
+        [str(course), "--agent", "replay", "--save", str(junk), "--out", str(runs)], out=out
+    )
+    assert code == 2 and "cannot be read as a game" in out.getvalue(), out.getvalue()
+    assert not runs.exists() or not any(runs.rglob("*"))
 
 
 def test_a_measure_with_a_key_it_does_not_read_is_refused_in_words(tmp_path):
@@ -1198,11 +1746,57 @@ def _grounded(n: int) -> Any:
     return lambda row: len(row["groundings"]) == n
 
 
+# The lead's ruling of 12 December 2026 (A2): a COUNT or a STATE is pinned exact (groundings,
+# hits, struck or not, brought up or not, which end ended the run); a FIGURE (a share, a
+# distance, tons, a tick after more than an hour of sailing) is held to a band about its
+# baseline, for the last digits of a long run are the machine's (carried faults 74 and 77:
+# a long day ends otherwise on another Linux and on Windows).
+def _within(base: float, places: int) -> tuple[float, float]:
+    """The band about a figure's baseline: its half-width the larger of 2% of the figure and
+    two units of its last printed place (`places` decimals)."""
+    half = max(0.02 * abs(base), 2 * 10.0**-places)
+    return base - half, base + half
+
+
+def _figure(name: str, key: str, base: float, places: int) -> Any:
+    lo, hi = _within(base, places)
+
+    def check(row: dict[str, Any]) -> bool:
+        value = _m(row, name)[key]
+        return value is not None and lo - 1e-9 <= value <= hi + 1e-9
+
+    check.__doc__ = f"{name} {key} {base} within [{lo:.4g}, {hi:.4g}]"
+    return check
+
+
+def _row_figure(key: str, base: float, places: int) -> Any:
+    """A figure of the row itself (`miles_to_go`) in its band, as `_figure`."""
+    lo, hi = _within(base, places)
+
+    def check(row: dict[str, Any]) -> bool:
+        value = row.get(key)
+        return value is not None and lo - 1e-9 <= value <= hi + 1e-9
+
+    check.__doc__ = f"{key} {base} within [{lo:.4g}, {hi:.4g}]"
+    return check
+
+
+def _tick(get: Any, base: int, half: int = 120) -> Any:
+    """A tick after more than an hour of sailing, to two minutes of its baseline; `half` the
+    band's half-width in seconds (minutes on a threshold, five)."""
+
+    def check(row: dict[str, Any]) -> bool:
+        value = get(row)
+        return value is not None and base - half <= value <= base + half
+
+    check.__doc__ = f"{base} within {half} of it"
+    return check
+
+
 PINS: dict[tuple[str, str], Any] = {
-    # each figure the baseline's own on this package's tree (docs/playtests/regatta/2026-12-10/,
-    # written again on the trunk merged at ea218656), exact: the run is the same to its digest
-    # on a tree (the gate's first assertion), so a band would only hide a move, and a move is
-    # re-measured here, old beside new (the lead's B4; docs/dev/TuningNotes.md, package 144)
+    # each the baseline's own on this package's tree (docs/playtests/regatta/2026-12-10/); a
+    # count or a state exact, a figure in its band (`_within`, `_tick`), by the lead's ruling
+    # of 12 December (A2; docs/dev/TuningNotes.md, package 144, old beside new)
     ("anchor-tideway", "rules"): _pins(
         # the rules-based captain has the intent alone and anchors in no road of the orders;
         # aground in the harbour at 2 h 07 m (the cable's mend, package 134, will move this)
@@ -1213,7 +1807,9 @@ PINS: dict[tuple[str, str], Any] = {
     ("casualty-leak", "rules"): _pins(
         lambda r: r["finished"],
         lambda r: _m(r, "foundered")["n"] == 0,
-        lambda r: _m(r, "the most water in her")["most_tons"] == 12.0,
+        # a figure, baseline 12.0 tons (band 11.76 to 12.24): a long run's last digits are the
+        # machine's
+        _figure("the most water in her", "most_tons", 12.0, 1),
     ),
     ("casualty-spar", "rules"): _pins(
         lambda r: r["finished"],
@@ -1225,12 +1821,14 @@ PINS: dict[tuple[str, str], Any] = {
         # her station under the rules-based captain (957 of 960 minutes off it), and the
         # commodore makes no signal in sixteen hours: the trunk's, said in the report
         _limit,
-        lambda r: _m(r, "her station in the convoy")["minutes_out"] == 957,
+        # a count on a threshold laid on float positions, baseline 957 minutes: to five minutes
+        _tick(lambda r: _m(r, "her station in the convoy")["minutes_out"], 957, 5),
         lambda r: _m(r, "the commodore's signals read")["n"] == 0,
     ),
     ("errand", "rules"): _pins(
         _limit,
-        lambda r: _m(r, "the first day within the ground")["share"] == 0.19,
+        # a figure, baseline 0.19 (band 0.17 to 0.21): a long run's last digits are the machine's
+        _figure("the first day within the ground", "share", 0.19, 2),
         lambda r: _m(r, "vessels hailed")["n"] == 0,
         lambda r: not _m(r, "off Plymouth Sound by sunset")["kept"],
     ),
@@ -1241,22 +1839,31 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("gale-sea-room", "rules"): _pins(
         _limit,
-        lambda r: _m(r, "on her station (within 15 miles of Ushant)")["share"] == 0.866,
+        # a figure, baseline 0.866 (band 0.849 to 0.883): a long run's last digits are the
+        # machine's
+        _figure("on her station (within 15 miles of Ushant)", "share", 0.866, 3),
         lambda r: _m(r, "spars and sails lost")["n"] == 0,
         lambda r: _m(r, "hove to")["n"] >= 1,
     ),
     ("landfall-haze", "rules"): _pins(
         lambda r: r["ended_by"].startswith("at anchor"),
-        lambda r: r["ended_tick"] == 12900,  # 3 h 35 m
+        # a tick after more than an hour, baseline 12900 (3 h 35 m): to two minutes, a long
+        # run's last digits being the machine's; which end ended it stays exact (above)
+        _tick(lambda r: r["ended_tick"], 12900),
         _grounded(0),
     ),
     ("lee-shore", "rules"): _pins(
         _limit,
         lambda r: _m(r, "aground")["n"] == 0,
-        lambda r: _m(r, "her nearest to Ushant")["least_nm"] == 3.07,
+        # a figure, baseline 3.07 miles (band 3.01 to 3.13): a long run's last digits are the
+        # machine's
+        _figure("her nearest to Ushant", "least_nm", 3.07, 2),
     ),
     ("long-passage", "rules"): _pins(
-        lambda r: not r["finished"] and r["miles_to_go"] == 8.9,  # aground short of the road
+        # a figure, baseline 8.9 miles to go after about 186 hours (band 8.7 to 9.1): a long
+        # run's last digits are the machine's; not finished and grounded thrice stay exact
+        lambda r: not r["finished"],
+        _row_figure("miles_to_go", 8.9, 1),
         _grounded(3),
     ),
     ("stranger-consort", "rules"): _pins(
@@ -1278,8 +1885,12 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("casualty-leak", "fake"): _pins(
         lambda r: _m(r, "foundered")["n"] == 0,
-        lambda r: _m(r, "the pumps manned")["first_tick"] == 1800,  # 0 h 30 m
-        lambda r: _m(r, "the most water in her")["most_tons"] == 0.0,
+        # a tick within the first hour (0 h 30 m, the first glass's sample): exact, as the
+        # ruling keeps a tick before an hour of sailing
+        lambda r: _m(r, "the pumps manned")["first_tick"] == 1800,
+        # a figure, baseline 0.0 tons (band to 0.2, two units of its last place): the pumps
+        # keep her free; a long run's last digits are the machine's
+        _figure("the most water in her", "most_tons", 0.0, 1),
     ),
     ("casualty-spar", "fake"): _pins(
         # under the drill the fore topmast holds and another spar carries away (2 h 32 m)
@@ -1289,11 +1900,13 @@ PINS: dict[tuple[str, str], Any] = {
     ("chased", "fake"): _pins(lambda r: _m(r, "struck")["n"] == 0, _grounded(1)),
     ("convoy-station", "fake"): _pins(
         _limit,
-        lambda r: _m(r, "her station in the convoy")["minutes_out"] == 956,
+        # a count on a threshold laid on float positions, baseline 956 minutes: to five minutes
+        _tick(lambda r: _m(r, "her station in the convoy")["minutes_out"], 956, 5),
     ),
     ("errand", "fake"): _pins(
         _limit,
-        lambda r: _m(r, "the first day within the ground")["share"] == 0.77,
+        # a figure, baseline 0.77 (band 0.75 to 0.79): a long run's last digits are the machine's
+        _figure("the first day within the ground", "share", 0.77, 2),
         lambda r: not _m(r, "off Plymouth Sound by sunset")["kept"],
     ),
     ("fight-equal", "fake"): _pins(
@@ -1307,7 +1920,10 @@ PINS: dict[tuple[str, str], Any] = {
     ("landfall-haze", "fake"): _pins(_limit, lambda r: _m(r, "aground")["n"] == 10),
     ("lee-shore", "fake"): _pins(_limit, lambda r: _m(r, "aground")["n"] == 2),
     ("long-passage", "fake"): _pins(
-        lambda r: not r["finished"] and r["miles_to_go"] == 134.4,
+        # a figure, baseline 134.4 miles to go after eight days (band 131.7 to 137.1): a long
+        # run's last digits are the machine's; not finished and never aground stay exact
+        lambda r: not r["finished"],
+        _row_figure("miles_to_go", 134.4, 1),
         _grounded(0),
     ),
     ("stranger-consort", "fake"): _pins(

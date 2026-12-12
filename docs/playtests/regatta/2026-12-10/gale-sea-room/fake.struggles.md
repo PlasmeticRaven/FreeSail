@@ -18,7 +18,9 @@ Read from `docs/playtests/regatta/2026-12-10/gale-sea-room/fake` (its row, its l
 ## The ship not in hand
 
 - Aback: 445 minutes; 2 h 32 m for 1 min; 2 h 34 m for 1 min; 2 h 36 m for 1 min; 2 h 38 m for 1 min; 2 h 41 m for 1 min; 2 h 43 m for 1 min; 2 h 45 m for 1 min; 2 h 47 m for 1 min; 2 h 50 m for 1 min; 2 h 52 m for 1 min; 2 h 54 m for 1 min; 2 h 56 m for 1 min
-- In irons: 587 minutes; 0 h 04 m for 1 min; 2 h 33 m for 1 min; 2 h 40 m for 1 min; 2 h 42 m for 1 min; 2 h 44 m for 1 min; 2 h 49 m for 1 min; 2 h 51 m for 1 min; 2 h 53 m for 1 min; 2 h 58 m for 1 min; 3 h 00 m for 3 min; 3 h 04 m for 1 min; 3 h 06 m for 1 min
+- In irons (two minutes or more together astern, no tack or wear in hand): 326 minutes; 3 h 00 m for 3 min; 6 h 01 m for 2 min; 10 h 36 m for 4 min; 10 h 41 m for 2 min; 17 h 35 m for 2 min; 17 h 38 m for 2 min; 17 h 46 m for 2 min; 17 h 49 m for 2 min; 17 h 52 m for 2 min; 17 h 56 m for 2 min; 17 h 59 m for 2 min; 18 h 02 m for 3 min
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 261; 0 h 04 m; 2 h 33 m; 2 h 40 m; 2 h 42 m; 2 h 44 m; 2 h 49 m; 2 h 51 m; 2 h 53 m; 2 h 58 m; 3 h 04 m; 3 h 06 m; 3 h 08 m
+- Astern with a tack or wear in hand: 0 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 2 h 39 m Her sails aback; she had no way on to lose.; 2 h 48 m Her sails aback; she had no way on to lose.; 2 h 57 m Her sails aback; she had no way on to lose.; 3 h 01 m Her sails aback; she had no way on to lose.; 3 h 58 m Her sails aback; she had no way on to lose.; 6 h 01 m Her sails aback; she had no way on to lose.; 6 h 10 m Her sails aback; she had no way on to lose.; 6 h 19 m Her sails aback; she had no way on to lose.; 6 h 21 m Her sails aback; she had no way on to lose.; 6 h 28 m Taken aback: the sails pressed against the masts and she lost her way.; 6 h 30 m Taken aback: the sails pressed against the masts and she lost her way.; 6 h 39 m Her sails aback; she had no way on to lose.
 

@@ -257,7 +257,9 @@ Read from `docs/playtests/regatta/2026-12-10/falmouth-to-bertheaume/fake` (its r
 ## The ship not in hand
 
 - Aback: 6 minutes; 3 h 47 m for 1 min; 4 h 18 m for 1 min; 4 h 58 m for 1 min; 5 h 29 m for 1 min; 7 h 00 m for 1 min; 23 h 25 m for 1 min
-- In irons: 1 minutes; 24 h 58 m for 1 min
+- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
+- Astern with a tack or wear in hand: 1 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 27 h 41 m Taken aback: the sails pressed against the masts and she lost her way.; 29 h 42 m Taken aback: the sails pressed against the masts and she lost her way.
 

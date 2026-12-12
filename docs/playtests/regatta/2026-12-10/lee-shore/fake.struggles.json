@@ -214,13 +214,11 @@
   "aback_by_the_log_only": [],
   "orders_from": "the station's own orders",
   "aback": [],
-  "in_irons": [
-   {
-    "from": 48420,
-    "until": 48420,
-    "minutes": 1
-   }
+  "in_irons": [],
+  "astern_at_the_sample": [
+   48420
   ],
+  "astern_going_about": 0,
   "aground": [
    {
     "from": 42060,
@@ -235,7 +233,7 @@
   ],
   "failed": [],
   "minutes_aback": 0,
-  "minutes_in_irons": 1,
+  "minutes_in_irons": 0,
   "minutes_aground": 739
  },
  "stood_through": [

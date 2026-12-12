@@ -18,7 +18,9 @@ Read from `docs/playtests/regatta/2026-12-10/stranger-neutral/fake` (its row, it
 ## The ship not in hand
 
 - Aback: 0 minutes
-- In irons: 0 minutes
+- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
+- Astern with a tack or wear in hand: 0 minutes
 - Aground: 0 minutes
 
 ## Events stood by through: 0

@@ -2050,28 +2050,15 @@
     "from": 45900,
     "until": 47640,
     "minutes": 30
-   },
-   {
-    "from": 1351980,
-    "until": 1351980,
-    "minutes": 1
-   },
-   {
-    "from": 1354740,
-    "until": 1354740,
-    "minutes": 1
-   },
-   {
-    "from": 1357860,
-    "until": 1357860,
-    "minutes": 1
-   },
-   {
-    "from": 1362600,
-    "until": 1362600,
-    "minutes": 1
    }
   ],
+  "astern_at_the_sample": [
+   1351980,
+   1354740,
+   1357860,
+   1362600
+  ],
+  "astern_going_about": 0,
   "aground": [
    {
     "from": 1344480,
@@ -2101,7 +2088,7 @@
   ],
   "failed": [],
   "minutes_aback": 9,
-  "minutes_in_irons": 37,
+  "minutes_in_irons": 33,
   "minutes_aground": 629
  },
  "stood_through": [

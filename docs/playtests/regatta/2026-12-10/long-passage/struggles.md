@@ -5,9 +5,10 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/long-passage` read 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
 | aback | 2 | 38 | 4 |
-| in irons | 2 | 31 | 3 |
+| astern at the minute's sample | 2 | 2 | 3 |
 | a manoeuvre failed and not followed | 1 | 26 |  |
 | aground | 1 |  | 3 |
+| in irons | 1 | 29 |  |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
 | never: shorten or make sail | 1 | 1 |  |

@@ -4,7 +4,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/casualty-spar` read
 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
-| in irons | 2 | 3 | 1 |
+| in irons | 1 |  | 1 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
 | never: the chart or what lies ahead | 1 | 1 |  |

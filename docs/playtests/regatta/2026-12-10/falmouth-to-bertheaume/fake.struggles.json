@@ -1259,17 +1259,13 @@
     "minutes": 1
    }
   ],
-  "in_irons": [
-   {
-    "from": 89880,
-    "until": 89880,
-    "minutes": 1
-   }
-  ],
+  "in_irons": [],
+  "astern_at_the_sample": [],
+  "astern_going_about": 1,
   "aground": [],
   "failed": [],
   "minutes_aback": 6,
-  "minutes_in_irons": 1,
+  "minutes_in_irons": 0,
   "minutes_aground": 0
  },
  "stood_through": [

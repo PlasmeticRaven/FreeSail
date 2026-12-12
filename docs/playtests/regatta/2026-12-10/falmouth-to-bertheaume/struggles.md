@@ -5,7 +5,6 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/falmouth-to-berthea
 | Struggle | Seats | fake | rules | the-old-script |
 |---|---|---|---|---|
 | aback | 2 | 6 | 3 |  |
-| in irons | 2 | 1 | 1 |  |
 | never: a hail | 2 | 1 |  | 1 |
 | never: shorten or make sail | 2 | 1 |  | 1 |
 | never: the chart or what lies ahead | 2 | 1 |  | 1 |
@@ -21,6 +20,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/falmouth-to-berthea
 | stood by through: lookout.sighting | 2 | 9 |  | 5 |
 | the same order again | 2 | 119 |  | 145 |
 | woken for nothing: a glass | 2 | 58 |  | 79 |
+| astern at the minute's sample | 1 |  | 1 |  |
 | refused: Keller and Ushant cut too fine for a fix | 1 | 3 |  |  |
 | refused: Keller and the light on Ushant cut too fine for a fix | 1 | 1 |  |  |
 | refused: Only Tol-Pedn-Penwith is in sight, and one mark gives a line and no fix | 1 | 1 |  |  |

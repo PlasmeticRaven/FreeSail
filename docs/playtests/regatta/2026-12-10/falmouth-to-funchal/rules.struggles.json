@@ -178,13 +178,11 @@
     "minutes": 1
    }
   ],
-  "in_irons": [
-   {
-    "from": 300,
-    "until": 300,
-    "minutes": 1
-   }
+  "in_irons": [],
+  "astern_at_the_sample": [
+   300
   ],
+  "astern_going_about": 0,
   "aground": [
    {
     "from": 1046520,
@@ -216,7 +214,7 @@
    }
   ],
   "minutes_aback": 3,
-  "minutes_in_irons": 1,
+  "minutes_in_irons": 0,
   "minutes_aground": 5594
  },
  "stood_through": [],

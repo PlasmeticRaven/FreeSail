@@ -23,13 +23,11 @@
   "aback_by_the_log_only": [],
   "orders_from": "the captain's orders in the log",
   "aback": [],
-  "in_irons": [
-   {
-    "from": 13260,
-    "until": 13620,
-    "minutes": 7
-   }
+  "in_irons": [],
+  "astern_at_the_sample": [
+   13620
   ],
+  "astern_going_about": 6,
   "aground": [],
   "failed": [
    {
@@ -40,7 +38,7 @@
    }
   ],
   "minutes_aback": 0,
-  "minutes_in_irons": 7,
+  "minutes_in_irons": 0,
   "minutes_aground": 0
  },
  "stood_through": [],

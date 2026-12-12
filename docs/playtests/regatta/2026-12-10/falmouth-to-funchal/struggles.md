@@ -6,7 +6,8 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/falmouth-to-funchal
 |---|---|---|---|
 | aback | 2 | 9 | 3 |
 | aground | 2 | 5 | 4 |
-| in irons | 2 | 6 | 1 |
+| astern at the minute's sample | 2 | 4 | 1 |
+| in irons | 1 | 2 |  |
 | never: a hail | 1 | 1 |  |
 | never: shorten or make sail | 1 | 1 |  |
 | never: the chart or what lies ahead | 1 | 1 |  |

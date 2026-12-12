@@ -6,7 +6,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/landfall-haze` read
 |---|---|---|---|
 | aback | 1 | 1 |  |
 | aground | 1 | 10 |  |
-| in irons | 1 | 5 |  |
+| astern at the minute's sample | 1 | 5 |  |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
 | never: shorten or make sail | 1 | 1 |  |

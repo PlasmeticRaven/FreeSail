@@ -57,7 +57,9 @@ Read from `docs/playtests/regatta/2026-12-10/landfall-haze/fake` (its row, its l
 ## The ship not in hand
 
 - Aback: 1 minutes; 1 h 05 m for 1 min
-- In irons: 5 minutes; 9 h 24 m for 1 min; 9 h 49 m for 1 min; 10 h 14 m for 1 min; 10 h 50 m for 1 min; 11 h 51 m for 1 min
+- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 5; 9 h 24 m; 9 h 49 m; 10 h 14 m; 10 h 50 m; 11 h 51 m
+- Astern with a tack or wear in hand: 0 minutes
 - Aground: 632 minutes; 7 h 20 m for 34 min; 7 h 55 m for 25 min; 8 h 21 m for 19 min; 8 h 41 m for 21 min; 9 h 03 m for 21 min; 9 h 25 m for 24 min; 9 h 50 m for 24 min; 10 h 15 m for 35 min; 10 h 51 m for 60 min; 11 h 52 m for 369 min
 
 ## Events stood by through: 14

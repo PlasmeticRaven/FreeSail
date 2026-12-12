@@ -18,7 +18,9 @@ Read from `docs/playtests/regatta/2026-12-10/convoy-station/fake` (its row, its 
 ## The ship not in hand
 
 - Aback: 2 minutes; 0 h 25 m for 2 min
-- In irons: 6 minutes; 2 h 28 m for 6 min
+- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
+- Astern with a tack or wear in hand: 6 minutes
 - Aground: 0 minutes
 
 A manoeuvre failed, and followed or not by the station's own orders:

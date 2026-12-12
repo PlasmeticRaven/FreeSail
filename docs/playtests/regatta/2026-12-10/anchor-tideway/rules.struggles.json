@@ -370,13 +370,10 @@
     "from": 180,
     "until": 300,
     "minutes": 3
-   },
-   {
-    "from": 660,
-    "until": 660,
-    "minutes": 1
    }
   ],
+  "astern_at_the_sample": [],
+  "astern_going_about": 1,
   "aground": [
    {
     "from": 7680,
@@ -441,7 +438,7 @@
    }
   ],
   "minutes_aback": 1,
-  "minutes_in_irons": 4,
+  "minutes_in_irons": 3,
   "minutes_aground": 378
  },
  "stood_through": [],
