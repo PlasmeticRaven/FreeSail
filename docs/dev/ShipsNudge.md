@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 00:21 UTC (THE OWNER HAS SET THE NEXT GATE: the view at the pilot's standard, some coast's heights besides Cartagena's drawn by it, and package 90 merged so that the xebec, the polacre and the tartane can be sailed; what that gate needs goes first; say in a line what stands between today and each of the three). Nudge number: 236.
+Latest note: 2026-12-12, 00:30 UTC (THE TRUE SUN IN THE VIEW RULED: once a game minute, on the minute, altitude to a tenth of a degree, BEARING TO A WHOLE DEGREE; the same rule for the moon and the stars; the side-by-side check in step 3's pictures). Nudge number: 237.
