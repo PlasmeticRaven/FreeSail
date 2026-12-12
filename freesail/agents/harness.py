@@ -5347,7 +5347,7 @@ class Playback(Transcript):
             note_parting(
                 self.world,
                 int(e.get("tick") or 0),
-                f"its reply, taken at it in play, was given at tick {self.world.clock.tick}",
+                f"its answer of that moment in play came only at tick {self.world.clock.tick}",
                 self.station,
                 self.ship,
             )

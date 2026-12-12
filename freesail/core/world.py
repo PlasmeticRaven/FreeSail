@@ -103,6 +103,11 @@ LOG_MARK_EVERY = 10  # lines between two marks of a save's log (package 138, its
 LOG_TICK_EVERY = 600
 
 
+def _hull_ship_name(hull: Any) -> str:
+    """A hull's ship's name as a save keeps it beside her block, or "" (package 138)."""
+    return str(getattr(getattr(hull, "ship", None), "name", "") or "")
+
+
 def log_checks(log: Any, end: int) -> dict[str, Any]:
     """What a save keeps of a log for a load to check its replay by (package 138), in one
     reading of it: `log_end`, its count of lines and its digest at the save's tick (the
@@ -2987,6 +2992,9 @@ class World:
             out.append(
                 {
                     "id": str(hid),
+                    # her name, for the loader to name her by where a replay does not make
+                    # her (package 138, its third pass)
+                    **({"name": n} if (n := _hull_ship_name(hull)) else {}),
                     "agents": [agent.save() for agent in agents],
                     "agent_journals": {name: j.save() for name, j in journals.items()},
                     "standing_orders": standing.book.save() if standing is not None else {},
@@ -3010,7 +3018,8 @@ class World:
             log = getattr(hull, "log", None)
             if log is None:
                 continue  # an empty log too: her replay's lines are checked against none
-            out.append({"id": str(hid), **log_checks(log, self.clock.tick)})
+            named = {"name": n} if (n := _hull_ship_name(hull)) else {}
+            out.append({"id": str(hid), **named, **log_checks(log, self.clock.tick)})
         return out
 
     def _director_block(self) -> dict[str, Any]:

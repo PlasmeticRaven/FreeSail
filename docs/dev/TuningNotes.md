@@ -45347,3 +45347,14 @@ test. It was shown failing, then the file was put back byte for byte.
   the canvas's new frame back to show it, in this browser with no graphics card. The renderer
   on a blank page, drawing six frames a second apart, gave none, so its cause in the page is
   left open.
+
+## Package 138: a saved game with stations aboard replays to its own end (its third pass, after the gate; 2026-12-12)
+
+Two pins of words moved, both in `tests/test_replay.py`, both of the loader's sentence for another build's save that it replays; the lead's B4 at the gate (07:16 UTC, 12 December) asked for it: that sentence led with "since there is no checkpoint beside the save", and said of the log that it "may differ ... only where this build's rules differ", which no check can hold a save without marks to. What is known is now said once, the builds' marks last. No measure moved.
+
+| Test | Old | New |
+|---|---|---|
+| `test_another_builds_game_with_a_station_aboard_is_not_replayed_unless_asked`, a save of another build with no station | `["The save was written by another build (m5c-c/another, rules 0123456789abcdef); this is <build>, rules <here>.", "It was replayed from its journal under this build's rules, since there is no checkpoint beside the save: the log may differ from the one that was watched."]` | `["It was written by another build, and is replayed from its orders under this one's rules (written by m5c-c/another, rules 0123456789abcdef; this is <build>, rules <here>)."]` (the save is of this build's making, restamped, so it holds its log's marks and the check speaks if it parts; a save with none is told so by the sentence of B6 after it) |
+| `test_a_replay_by_its_acts_is_the_same_game_on_a_build_whose_sampling_differs` | `words[1]` begins "Its stations were replayed as they played, each order and word at its moment, since there is no " and holds "only where this build's rules differ" | `words[0]` begins "It was written by another build, and is replayed from its orders under this one's rules, its stations as they played, each order and word at its moment (written by ", and no word says "rules differ" |
+
+The test's other checks (the road, the digest equal to the play's, the refusal of a save from before package 42) are unchanged. The refusals of a whole load keep their words; a refused load to a tick no longer speaks of a checkpoint it never reads (B3), and no test of the trunk's pinned that one.

@@ -137,6 +137,28 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 138, its third pass: an hour of each of three shipped scenarios with no
         # station, played and loaded (87 s in the cloud's run 241, the lead's word C3)
         "test_replies_placed.py::test_truth_7_907_a_game_with_no_station_replays_as_it_did",
+        # package 138, its third pass, the lead's word of 12 December 07:16 (B8): the truths
+        # over the suite's five seconds by the lead's reader's clock (one process); truth
+        # 7-905 l keeps in the fast tier a short test of the run on past a tick, the world
+        # handed over untouched, the sentence of a save with no marks, and the clock marks
+        # 7-905 h, the quiet watch loaded to three ticks and whole (24.9 s)
+        "test_replies_placed.py::test_truth_7_905_h_a_load_to_a_tick_checks_the_log_on_to_the_saves_next_mark",
+        # 7-905 j, the squadron played and loaded (20.8 s)
+        "test_replies_placed.py::test_truth_7_905_j_each_ships_log_is_read_against_her_own_and_a_followed_ones_too",
+        # 7-906, a save loaded to earlier ticks by either road (20.5 s)
+        "test_replies_placed.py::test_truth_7_906_a_save_loaded_to_an_earlier_tick_is_the_plays_to_it_by_either_road",
+        # 7-905, a whole load's partings (18.6 s)
+        "test_replies_placed.py::test_truth_7_905_the_loader_says_where_a_replay_parted_and_on_which_system",
+        # 7-905 i, a station's notes (16.8 s)
+        "test_replies_placed.py::test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_her_name",
+        # 7-905 b, a follow (15.4 s)
+        "test_replies_placed.py::test_truth_7_905_b_after_a_follow_each_block_is_read_against_its_own_hull",
+        # 7-905 a, loads to a tick and the fallback (9.2 s)
+        "test_replies_placed.py::test_truth_7_905_a_a_load_to_a_tick_and_a_save_unmarked_are_said_as_far_as_checked",
+        # 7-905 e, a seat's admission (6.9 s)
+        "test_replies_placed.py::test_truth_7_905_e_the_directors_log_keeps_a_seats_admission_in_the_replay",
+        # 7-902, two doors in one tick (5.3 to 6.4 s a case)
+        "test_replies_placed.py::test_truth_7_902_replies_come_back_in_the_doors_order_after_the_inputs_before_them",
         # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
         # the pictures in the slow tier), and its depth checked against the ear-clipped
         # figures pose by pose (14 to 62 s a pose)

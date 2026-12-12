@@ -384,10 +384,10 @@ def test_truth_7_903_a_save_from_before_with_its_stations_acts_is_replayed_by_th
             )
         else:
             # another build's: the one sentence that is true of the load, in a player's words
-            assert report.words[1] == (
-                "Its stations were replayed as they played, each order and word at its moment, "
-                "since there is no checkpoint beside the save: the log may differ from the one "
-                "that was watched only where this build's rules differ."
+            assert report.words[0].startswith(
+                "It was written by another build, and is replayed from its orders under this "
+                "one's rules, its stations as they played, each order and word at its moment "
+                "(written by "
             )
             assert "which give the log as it was played" not in said
         assert said.count(replay.TAKEN_UP_WORDS) == 1, said
@@ -668,8 +668,8 @@ def test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_he
     d = json.loads(json.dumps(data))
     d["hulls"].append({"id": "ghost-20", "agents": [], "agent_journals": {}})
     assert load(d)[1:] == [
-        "A sail, at sea in the game as it was played at its end, is not in its replay: the "
-        "game is not the one played."
+        "A sail came close aboard as a ship of her own, crewed, in the game as it was played, "
+        "and does not in its replay: the game is not the one played."
     ]
 
 
@@ -708,8 +708,13 @@ def test_truth_7_905_a_a_load_to_a_tick_and_a_save_unmarked_are_said_as_far_as_c
         "from the same beginning."
     )
     until = "was the play's until Morning watch (04:00), tick 20"
+    # the tick handed over inside the span: the game handed over may be the play's yet, and
+    # is not said to be another game's (the lead's readers, B1)
     assert load(d, 34)[1:4] == [
-        parted + " The game is handed over at Morning watch (04:00), tick 34, within that span.",
+        "Its replay parted from the game as it was played between Morning watch (04:00), tick "
+        "20, and Morning watch (04:00), tick 35, in the Amazon's log. The game is handed over "
+        "at Morning watch (04:00), tick 34, within that span: the parting may lie before that "
+        "moment or after it.",
         *notes(2, until),
     ]
     # (viii) and past the mark, the same without the tick handed over inside it
@@ -973,6 +978,17 @@ def test_truth_7_905_g_a_visitors_notes_are_his_own_in_a_replay_by_his_acts(tmp_
         == world.agent_journals["officer of the watch"].save()
     )
     assert not any("parted" in w or "notes" in w for w in report.words), report.words
+    # one entry of his journal changed in the save, where it is kept under his own station
+    # and under the one he holds aboard her: one journal, said once (the lead's readers, B5:
+    # a visitor's journal was said twice, once under each name)
+    own = data["agent_journals"]["officer of the watch"]
+    held = next(b for b in data["hulls"] if b["id"] == renard.id)["agent_journals"]["captain"]
+    assert own == held
+    own[-1]["text"] = held[-1]["text"] = "Not what was written."
+    path.write_text(json.dumps(data))
+    _, report = replay.load_report(path, ship_factory)
+    said = [w for w in report.words if w.endswith("written in play.")]
+    assert len(said) == 1, report.words
 
 
 def quiet_watch(ticks: int = 2400) -> Any:
@@ -1053,6 +1069,83 @@ def test_truth_7_905_k_a_short_game_of_this_build_is_checked_at_its_end(tmp_path
     changed.write_text(json.dumps(data))
     _, report = replay.load_report(changed, ship_factory, until_tick=100)
     assert any(w.startswith("Its replay parted") for w in report.words), report.words
+
+
+def test_truth_7_905_l_a_short_load_to_a_tick_is_checked_on_and_hands_over_the_replays_own(
+    tmp_path,
+):
+    """The fast tier's hold on this package's checks (the lead's word of 12 December, 07:16:
+    the long truths go to the slow tier, and one short test of each thing a fast run must
+    catch stays): the run on past the tick, the world handed over untouched by it, the
+    sentence of a save with no marks, and a save's marks by the clock."""
+    world = two_doors("a", ticks=60)
+    path = replay.save_to_file(world, tmp_path / "short.json", checkpoint=False)
+    data = json.loads(path.read_text())
+    # the run on: the officer's reply of tick 20 moved to 22, a load to tick 25 (the save's
+    # next mark at 35) says the parting; the save unchanged says nothing
+    d = json.loads(json.dumps(data))
+    moved = [e for e in d["agents"][0]["transcript"] if e.get("between")][3]
+    assert moved["tick"] == 20
+    moved["tick"] = 22
+    changed = tmp_path / "changed.json"
+    changed.write_text(json.dumps(d))
+    _, report = replay.load_report(changed, ship_factory, until_tick=25)
+    assert any(w.startswith("Its replay parted") for w in report.words), report.words
+    loaded, report = replay.load_report(path, ship_factory, until_tick=25)
+    assert not any("parted" in w or "not checked" in w for w in report.words), report.words
+    # the world handed over is a straight replay's to the tick, the copy run on beside it
+    straight = replay.replay(data, ship_factory, until_tick=25)
+    assert loaded.clock.tick == 25 and lines(loaded) == lines(straight)
+    assert loaded.state() == straight.state()
+    # a save with no marks is told so once; this one never
+    assert replay.UNMARKED_WORDS not in report.words
+    for key in ("log_marks", "log_ticks", "log_end"):
+        del d[key]
+    changed.write_text(json.dumps(d))
+    _, report = replay.load_report(changed, ship_factory, until_tick=25)
+    assert report.words.count(replay.UNMARKED_WORDS) == 1
+    # the marks by the clock of a save of some minutes: at every ten minutes before its end,
+    # the count of the lines of that tick and before, read here from the log itself
+    quiet = make_world(
+        7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12, gustiness=0.0, variability=0.0)
+    )
+    quiet.submit("set the topsails")
+    quiet.run(1300)
+    marks = quiet.save()["log_ticks"]
+    assert [m[0] for m in marks] == [600, 1200]
+    assert [m[1] for m in marks] == [
+        sum(1 for e in quiet.log if e.tick <= 600),
+        sum(1 for e in quiet.log if e.tick <= 1200),
+    ]
+
+
+def test_truth_7_905_m_a_ship_the_replay_holds_but_never_makes_a_hull_is_said_truly(tmp_path):
+    """The lead's readers on the owner's cruise: a ship the play made a hull of her own (a
+    director's brief at its end), which the replay holds as a vessel at sea and never makes
+    one, was said "not in its replay". Said now: she came close aboard as a ship of her own,
+    crewed, in the play and does not in the replay; named by the save's block, else by the
+    replay's vessel of her id, else "a sail"."""
+    world = first_action()
+    world.run(30)
+    assert "renard" not in (world.__dict__.get("hulls") or {})  # a vessel at sea, no hull
+    path = replay.save_to_file(world, tmp_path / "game.json", checkpoint=False)
+    data = json.loads(path.read_text())
+    tail = (
+        " came close aboard as a ship of her own, crewed, in the game as it was played, and "
+        "does not in its replay: the game is not the one played."
+    )
+    for block, name in (
+        ({"name": "Enterprise"}, "The Enterprise"),  # the save's own name for her
+        ({}, "The Renard"),  # none in the block: the scenario's and the replay's vessel's
+    ):
+        d = json.loads(json.dumps(data))
+        d["hulls"].append({"id": "renard", "agents": [], "agent_journals": {}, **block})
+        changed = tmp_path / "changed.json"
+        changed.write_text(json.dumps(d))
+        loaded, report = replay.load_report(changed, ship_factory)
+        assert loaded.vessels.find("renard") is not None  # the replay holds her
+        assert name + tail in report.words, report.words
+        assert not any("is not in its replay" in w for w in report.words)
 
 
 def squadron_two_hulls(ticks: int = 250) -> Any:
