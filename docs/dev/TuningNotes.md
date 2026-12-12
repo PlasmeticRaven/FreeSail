@@ -44885,6 +44885,8 @@ The report is `docs/design/Report-Package144.md`. Python 3.11.18. No physics, no
 - **A tack or wear that comes round** (`CAME_ROUND`): `ship.tacked` or `ship.wore`; any other end, or none before the next begins or within `ABOUT_MOST_S`, excuses none. `BOX_OFF_IRONS_S` is gone with the rule that needed it.
 - **A failure the same tick says done** (`_answered_in_the_tick`): "Could not <verb> the <thing>" beside a line of the thing's own kind (`leak.stopped`) or one naming the thing and the work done; found in the stored runs at the leak's scripted run alone (its four at 18,845).
 - **Value kinds** (`VALUE_KINDS` in `tools/regatta.py`): each key's kind as the loader reads it; a place's `at` may be a time of the clock, which YAML reads as a date unquoted.
+- **A ship lost** (`tools/struggles.py`, `not_in_hand`): from the log's first `ship.foundered` on, no row counts in irons (judgement, found on the merged tree: the tideway under the rules-based captain, foundered at 08:21 on the ground and afloat again on the flood at 30,360 s with 105 tons in her and no way, was counted 335 minutes in irons).
+- **The baselines on the trunk with package 136** (merged at 74cea572): 22 moved and 13 the same; the moves are package 136's lines (`lookout.towards` in 21 runs, `lookout.drum` and `lookout.guns_out` in the fight, `signal.private_due` at the consort); the one measure moved is the consort's scripted captain's answer, 1 h 31 m → 1 h 09 m, which no pin reads (its count, 1, is pinned and holds); every pin holds on the new rows, so none moves.
 
 ### The readers' list: pins moved, old beside new
 
