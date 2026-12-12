@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 15:05 UTC (THE ENGINE's ANCHOR WORDS ARE MERGED, the trunk at 08e530ec; faults 79, 80, 81 mended; step 1b waits on one re-run of a known clock test; no reply needed). Nudge number: 221.
+Latest note: 2026-12-12, 03:04 UTC (THE GAME's LICENCE IS SETTLED: the PolyForm Noncommercial License 1.0.0, by the owner's word; the file LICENSE is on the trunk; the credits tab says it in plain words and names the file, the download carries it and stops saying MIT; merge the trunk, then the credits hash may be named). Nudge number: 243.

@@ -1,0 +1,26 @@
+# The modern works in the land's height model, by place (package 147; the lead's ruling of
+# 2026-12-11, D, under the owner's V-g38): the model is a surface model of today, and its
+# breakwaters, cranes, chimneys and buildings are not the period's land. Where the historical
+# chart has sea, the heights layer holds nothing, so a work there is never drawn. On the chart's
+# land seen from the water, a work is taken out by a box here: within it the land takes the
+# ground under the works, the 20th percentile of the model's samples within 150 m, where that
+# stands lower than the sample (tools/build_heights.py, `build_ground`); the build lists each
+# box's samples old beside new.
+#
+# Each work: an id, a name, a box (south, north, west, east in degrees), and its reason with
+# the source that places it. A box is judgement; its place is not.
+works: []
+
+# What stays unmended, and why. In the pieces built:
+unmended:
+  - piece: cartagena
+    what: >-
+      The industry of the valley of Escombreras (a refinery, its tanks and the power stations
+      east of the town), the modern town's blocks, and the container and bulk quays of the
+      harbour.
+    why: >-
+      No source in hand places them (package 147's step 1), and the model shows none standing
+      out of its ground. At 1" a single work is smoothed into its ground. No sample in the box
+      stands 30 m over the median of its 5 by 5 neighbours, and those over 15 m lie on the
+      hillsides of the Roldan massif and Escombrera, not on works. The quays the chart has as
+      sea hold nothing. The rest stand as the model has them until a source places a box.
