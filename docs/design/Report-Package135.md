@@ -3,8 +3,9 @@
 The pilot's builder, 12 December 2026, for the lead. The brief is the lead's nudge 244 (trunk
 290b1d5a), as the coordinating session passed it on: the sun leaves her colours up while she is
 at quarters or in action, and hauls them down by the hour when that is over. It is built before
-step 3's tiers, so that they run once, on this hash. The second hash's report follows this one,
-and stands where this one does not speak.
+step 3's tiers, so that they run once, on this hash. After the coordinating session read it, one
+line was changed at its word (section 2): what she is told when she pipes down after dark. The
+second hash's report follows this one, and stands where this one does not speak.
 
 ## In a line
 
@@ -13,22 +14,27 @@ owed,** and are queued behind step 2's (on the machine now). Nothing seen holds 
 
 ## 0. The hash and the gate
 
-- **The hash:** 1194caec on `pkg-135-frame`, one commit on the second hash's report (f51fd1d9),
-  whose code is 39b947c1. This report is the commit after it, and nothing else.
+- **The hash:** 2b8f4cd7 on `pkg-135-frame`.
+  - 1194caec is one commit on the second hash's report (f51fd1d9), whose code is 39b947c1.
+  - Then this report's first form (6c883391).
+  - Then 2b8f4cd7, the one line of section 2 and its two tests' words.
+  - This report's present form is the commit after it, and nothing else. The tiers run on
+    2b8f4cd7.
 - **The trunk:** at 290b1d5a. Since step 3's base it has changed docs, `LICENSE`, `README.md`
   and the licence line of `pyproject.toml` (nudges 242 and 243), none of them this step's. Not
   merged. **Package 136 is not on it yet** (only its carried faults, fd417c96). As asked, the
   tiers don't wait for it; it is merged after them, and the report then says what met.
 - **The rules' fingerprint moves again** (`core.world.fingerprint_of`): 2c71b53dad58cc3f on the
-  second hash, 40d36d5d307ae0a4 on this one. Two files of `freesail/`: `world/signals.py` and
-  `core/world.py`. Nothing under `data/` changes.
-- **`git diff --stat f51fd1d9 1194caec`:**
+  second hash, 40d36d5d307ae0a4 on 1194caec, 16ec5d91326c79b1 on 2b8f4cd7 (the line is in
+  `freesail/`). Two files of `freesail/`: `world/signals.py` and `core/world.py`. Nothing under
+  `data/` changes.
+- **`git diff --stat f51fd1d9 2b8f4cd7 -- freesail tests`** (the code, the report left out):
 
   ```
    freesail/core/world.py    |  42 +++++++++++++----------
-   freesail/world/signals.py |  62 ++++++++++++++++++++++++++++++---
+   freesail/world/signals.py |  65 ++++++++++++++++++++++++++++++++---
    tests/test_signals.py     | 115 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++-----
-   3 files changed, 187 insertions(+), 32 deletions(-)
+   3 files changed, 190 insertions(+), 32 deletions(-)
   ```
 
 - **Both tiers whole on the hash:** owed, queued behind step 2's; step 2's report goes up first.
@@ -59,10 +65,14 @@ owed,** and are queued behind step 2's (on the machine now). Nothing seen holds 
   same way.
 - **When she is no longer at quarters, by night** (`colours_after_quarters`, read each tick of
   the World's own ship from `World._tick_sun`), they are hauled down by the hour.
-  - The line is the hour's own, word for word, once: `colours.hour`, "The colours hauled down at
-    sunset.", ROUTINE, as at the sun's tick. I read "the hour's own line" as that line, though
-    she pipes down after the sunset; a line of its own ("The colours hauled down, the sun being
-    set.") is one string, if the lead would rather.
+  - The line, once: `colours.hour`, ROUTINE, as at the sun's tick, in its own words, "The
+    colours hauled down, the sun being set."
+  - **Changed at the coordinating session's word** (2b8f4cd7), on the owner's rule that what the
+    player is told must be right. 1194caec said the sun's own line, "The colours hauled down at
+    sunset.", reading "the hour's own line" literally; said hours after the sunset, that was
+    untrue. At the sun's own tick the old line stays, since there it is true.
+  - If the lead would rather have the old line, it is one string back
+    (`colours_after_quarters`), and the two tests' words with it.
   - They are then down by the hour like any others: hoisted at sunrise as they were, own or
     false, or for the action at her next shot.
 - **Anything an order or the action did to them in between stands.** If they were struck,
@@ -75,9 +85,9 @@ owed,** and are queued behind step 2's (on the machine now). Nothing seen holds 
 
 - **At quarters at sunset, and never fires** (the frigate beaten to quarters at 19:55, the sun
   setting at 19:59): they stay up, and the flags served are those served before the sunset. When
-  she pipes down they come down with the hour's line, at the tick she pipes down or the next,
-  once. Beaten to quarters and piped down again in the night, nothing more is said, and they go
-  up at sunrise as they were.
+  she pipes down they come down with the line "The colours hauled down, the sun being set.", at
+  the tick she pipes down or the next, once. Beaten to quarters and piped down again in the
+  night, nothing more is said, and they go up at sunrise as they were.
   `test_at_quarters_at_sunset_her_colours_stay_up_until_she_pipes_down[own]`.
 - **Beat to quarters after sunset with them already down:** they stay down until her first shot
   hoists them. The night action's helper now beats to quarters after the sunset (20:07:31), and
@@ -121,6 +131,8 @@ is kept. Each gains the order of the log, and the shot's own test gains the pipe
   (39b947c1).
 - **Every one the same:** 20 logs of 17 tests, each the same line for line and in its digest;
   the 17 tests pass. **No pin moves**, and `docs/dev/TuningNotes.md` is not touched.
+- **The line's change (2b8f4cd7) moves none of them:** every colours line in the 20 logs (21 in
+  all) falls on the sun's own tick, where the sun's line stays.
 - **Why, read from the logs:** no pinned day fires a gun, so none hoists for the action.
   - One beats to quarters: the privateer of the captains' trial "the merchant hauls off from a
     privateer", at 18840.
@@ -132,14 +144,15 @@ is kept. Each gains the order of the log, and the shot's own test gains the pipe
 ## 5. The tests
 
 - **`tests/test_signals.py`:** the four bounds (section 3), six cases in all, and the night
-  action's helper moved past the sunset.
-- **Run here on this hash, before its tiers** (its own tree on the path, `freesail.__file__`
-  printed), beside step 2's tiers:
+  action's helper moved past the sunset; on 2b8f4cd7, two of them read the new line.
+- **Run here before the tiers, on 1194caec unless said** (its own tree on the path,
+  `freesail.__file__` printed), beside step 2's tiers:
   - the 17 pinned long days, with `--slow` (section 4): all pass;
   - the fast tier of the eight files nearest the change. These are `test_signals`,
     `test_weigh_signals_checkpoint` (her colours in a checkpoint), `test_flags`, `test_fight`,
     `test_dumb_show`, `test_practice`, `test_crew_orders` (the pipe-down) and `test_standing`.
-    **386 passed**, none failed, skipped or xfailed.
+    **386 passed**, none failed, skipped or xfailed;
+  - on 2b8f4cd7, `tests/test_signals.py` whole: **40 passed**, none failed, skipped or xfailed.
 - **The rest** is the tiers', which run on this hash once step 2's end.
 
 ## 6. Files the step's row does not name
