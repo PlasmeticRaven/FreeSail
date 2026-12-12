@@ -73,6 +73,7 @@ script in tests/test_weather_script.py.
 
 from __future__ import annotations
 
+import gc
 import json
 import math
 import re
@@ -13836,11 +13837,23 @@ def test_truth_7_283_the_recorded_passages_water_reads_the_tide_it_read():
 # and a loop over the gauges or the cells kept does not.
 FRESH_CELL_STEPS_AT_MOST = 6100  # the eleven alone, a cell
 BLOCKS_TEST_STEPS_AT_MOST = 530  # what the world's tide adds to it, a cell
-# the calls with nothing over: a sort, a copy or a search added is a call more, and fails
+# the calls with nothing over: a sort or a search by a function is a call more, and fails
+# (a copy made by a type itself, `dict(...)`, `tuple(...)`, `bytes(...)`, is not counted as
+# a call by the interpreter and is a few steps: the bytes held, below, are for those)
 FRESH_CELL_CALLS_AT_MOST = 54  # Python functions entered, a fresh cell, either tide
 FRESH_CELL_C_CALLS_AT_MOST = 544  # C functions called, a fresh cell, either tide
 KEPT_CELL_STEPS_AT_MOST = 53  # a cell once worked, asked for again
 KEPT_CELL_C_CALLS = 3
+# The most memory held at once over what was held before, by `_most_bytes_held`
+# (tracemalloc's peak; no clock). What the steps cannot see is work done inside C with
+# few instructions: a copy, a large allocation (this step's fourth reader: the cells kept
+# copied at each asking, and two megabytes allocated a cell on the world's tide alone,
+# passed every count of steps and failed the timing this replaced). Measured, the same on
+# every run: three hundred fresh cells 200,656 bytes on either tide (the cells kept, and
+# the blend's arrays); five hundred askings of a kept cell 352 bytes.
+FRESH_CELLS_BYTES_AT_MOST = 220_000  # the eleven alone, three hundred cells
+BLOCKS_TEST_BYTES_AT_MOST = 1024  # what the world's tide may hold over that
+KEPT_CELLS_BYTES_AT_MOST = 1024  # five hundred askings of a cell once worked
 
 
 def _steps_and_calls(work) -> dict[str, int]:
@@ -13861,7 +13874,16 @@ def _steps_and_calls(work) -> dict[str, int]:
         elif event == "c_call":
             n["c_calls"] += 1
 
+    # the counts are this interpreter's: another's instructions and calls are not these
+    assert sys.version_info[:2] == (3, 11), (
+        "truth 7-284's bounds are counts of CPython 3.11's instructions and calls; on "
+        "another Python they are to be measured again, not carried over"
+    )
     was = sys.gettrace(), sys.getprofile()
+    # no collection inside the count: a finalizer the collector ran there would be calls
+    # that are not the work's
+    gc.collect()
+    gc.disable()
     sys.settrace(trace)
     sys.setprofile(profile)
     try:
@@ -13869,7 +13891,29 @@ def _steps_and_calls(work) -> dict[str, int]:
     finally:
         sys.settrace(was[0])
         sys.setprofile(was[1])
+        gc.enable()
     return n
+
+
+def _most_bytes_held(work) -> int:
+    """The most memory `work()` held at once over what was held when it began, in bytes
+    (tracemalloc's peak). No clock is read, and it is the same on every run."""
+    import tracemalloc
+
+    gc.collect()
+    gc.disable()
+    ours = not tracemalloc.is_tracing()
+    if ours:
+        tracemalloc.start()
+    try:
+        tracemalloc.reset_peak()
+        before = tracemalloc.get_traced_memory()[0]
+        work()
+        return tracemalloc.get_traced_memory()[1] - before
+    finally:
+        if ours:
+            tracemalloc.stop()
+        gc.enable()
 
 
 def test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge(monkeypatch):
@@ -13981,21 +14025,22 @@ def test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge(monkeypatch):
     plain_tide, plain_eleven = T.load_tide(), _the_eleven_alone()
     cells = [Position(49.0 + 0.011 * (i % 30), -6.5 + 0.011 * (i // 30)) for i in range(300)]
 
-    def fresh_cells(t) -> dict[str, int]:
+    def fresh_cells(t, measure=_steps_and_calls):
         t._about_cache = {}
 
         def work():
             for p in cells:
                 t.constants_about(p)
 
-        return _steps_and_calls(work)
+        return measure(work)
 
     fresh_cells(plain_tide), fresh_cells(plain_eleven)  # whatever is worked once, worked
     w_now, w_then = fresh_cells(plain_tide), fresh_cells(plain_eleven)
     assert (w_now, w_then) == (fresh_cells(plain_tide), fresh_cells(plain_eleven))  # a count
     assert w_now["calls"] == w_then["calls"] and w_now["c_calls"] == w_then["c_calls"]
     assert w_then["steps"] <= 300 * FRESH_CELL_STEPS_AT_MOST, w_then
-    # (the two and the three over are the counted function's own, once a count)
+    # (over the cells' own: the counted function's entry and its loop, and the one
+    # clearing of the cells kept that three hundred fresh cells bring on)
     assert w_then["calls"] <= 300 * FRESH_CELL_CALLS_AT_MOST + 2, w_then
     assert w_then["c_calls"] <= 300 * FRESH_CELL_C_CALLS_AT_MOST + 3, w_then
     more = w_now["steps"] - w_then["steps"]
@@ -14015,6 +14060,16 @@ def test_truth_7_284_the_blend_adds_a_membership_and_not_a_gauge(monkeypatch):
     assert kept["steps"] <= 500 * KEPT_CELL_STEPS_AT_MOST, kept
     assert kept["calls"] == 500 + 1  # each asking, and the counted function itself
     assert kept["c_calls"] <= 500 * KEPT_CELL_C_CALLS + 2, kept
+    assert _most_bytes_held(kept_cells) <= KEPT_CELLS_BYTES_AT_MOST
+    # and the bytes held, for the work the steps do not see (a copy made inside C, a large
+    # allocation): the world's tide holds no more than the eleven alone over the same
+    # cells, the eleven's own are held to what they cost, and a kept cell asked for again
+    # (above) holds next to nothing, however many cells are kept
+    held_now = fresh_cells(plain_tide, _most_bytes_held)
+    held_then = fresh_cells(plain_eleven, _most_bytes_held)
+    assert held_now == fresh_cells(plain_tide, _most_bytes_held)  # a count, not a reading
+    assert held_then <= FRESH_CELLS_BYTES_AT_MOST, held_then
+    assert held_now <= held_then + BLOCKS_TEST_BYTES_AT_MOST, (held_now, held_then)
 
 
 # ---------------------------------------------------------------------------

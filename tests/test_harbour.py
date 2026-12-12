@@ -1346,7 +1346,7 @@ def test_a_door_whose_reader_never_delivers_is_said_ended_with_what_is_known(tmp
 
 
 def test_a_door_stopped_from_the_harbour_is_said_stopped_though_its_reader_never_delivers(
-    tmp_path,
+    tmp_path, monkeypatch
 ):
     """A live door stopped at the owner's word, whose reader does not come back within the
     stop's own wait (something she started holds her pipe): she is said stopped when
@@ -1378,20 +1378,80 @@ def test_a_door_stopped_from_the_harbour_is_said_stopped_though_its_reader_never
         assert door.running and door.state()["state"] == "running"
         # the stop's wait for the reader cut short: it is the reader's absence that is
         # tried here, not six seconds of it
-        harbour_mod.STOP_WAIT_S, kept = 0.5, harbour_mod.STOP_WAIT_S
-        try:
-            door.stop()
-        finally:
-            harbour_mod.STOP_WAIT_S = kept
+        monkeypatch.setattr(harbour_mod, "STOP_WAIT_S", 0.5)
+        door.stop()
         after = door.state()
         assert not door.running and door.stopped is True
         assert after["state"] == "stopped" and after["code"] is not None
         lines, count = door.output()
         assert count == 1 and lines[0].endswith(": stopped from the harbour. ==")
     finally:
+        if door.proc.poll() is None:  # whatever failed above, no child is left sleeping
+            door.proc.kill()
+            door.proc.wait(timeout=30)
         held.set()
         door._reader.join(timeout=30)
-    assert sum(1 for line in door.output()[0] if line.startswith("== The ")) == 1
+    # the reader, come after the stop's own close, adds what it read after the closing
+    # line (the one case where a line follows it) and no second closing line
+    lines = door.output()[0]
+    assert sum(1 for line in lines if line.startswith("== The ")) == 1
+    assert lines[0].startswith("== The ")
+
+
+def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(tmp_path):
+    """The stop joins the reader before it closes her itself: a reader a little behind
+    (held here at her last words, and let go from another thread once the stop waits for
+    it) writes those words first and the closing line after them, never the closing line
+    with her words after it (this step's fourth reader: the two the other way round passed
+    every test). Where the platform gives a door no last words at a stop (Windows ends
+    her), the closing line still follows what she said."""
+    import threading
+
+    from freesail.ui.harbour import Door
+
+    up, held, joining = threading.Event(), threading.Event(), threading.Event()
+
+    class SlowDoor(Door):
+        def _add(self, line: str) -> None:
+            if line == "released the station":
+                held.wait(30)  # her last words, read and not yet written
+            super()._add(line)
+            if line == "up":
+                up.set()
+
+    child = (
+        "import time\n"
+        "try:\n"
+        "    print('up', flush=True)\n"
+        "    time.sleep(600)\n"
+        "except KeyboardInterrupt:\n"
+        "    print('released the station', flush=True)\n"
+    )
+    door = SlowDoor("d1", "local", "watcher", [sys.executable, "-c", child], cwd=tmp_path)
+    join = door._reader.join
+
+    def join_and_say_so(timeout=None):
+        joining.set()  # the stop has her process's end and now waits for her reader
+        return join(timeout)
+
+    door._reader.join = join_and_say_so
+    let_go = threading.Thread(target=lambda: joining.wait(30) and held.set())
+    let_go.start()
+    try:
+        assert up.wait(30)  # she is up and has said so: the stop finds her sleeping
+        door.stop()
+    finally:
+        if door.proc.poll() is None:
+            door.proc.kill()
+            door.proc.wait(timeout=30)
+        held.set()
+        let_go.join(timeout=30)
+        join(30)
+    lines, count = door.output()
+    last_words = [] if sys.platform.startswith("win") else ["released the station"]
+    assert lines[:-1] == ["up", *last_words] and count == len(lines)
+    assert lines[-1].endswith(": stopped from the harbour. ==")
+    assert door.state()["state"] == "stopped"
 
 
 def test_a_door_that_dies_is_said_so_in_its_pane(tmp_path):
