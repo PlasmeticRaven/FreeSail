@@ -1,3 +1,159 @@
+# Package 135, step 3's third hash: the colours across the sunset (report)
+
+The pilot's builder, 12 December 2026, for the lead. The brief is the lead's nudge 244 (trunk
+290b1d5a), as the coordinating session passed it on: the sun leaves her colours up while she is
+at quarters or in action, and hauls them down by the hour when that is over. It is built before
+step 3's tiers, so that they run once, on this hash. The second hash's report follows this one,
+and stands where this one does not speak.
+
+## In a line
+
+**Built, with its four bounds tested and its own tests passing; no pin moves; its tiers are
+owed,** and are queued behind step 2's (on the machine now). Nothing seen holds up B, C or D.
+
+## 0. The hash and the gate
+
+- **The hash:** 1194caec on `pkg-135-frame`, one commit on the second hash's report (f51fd1d9),
+  whose code is 39b947c1. This report is the commit after it, and nothing else.
+- **The trunk:** at 290b1d5a. Since step 3's base it has changed docs, `LICENSE`, `README.md`
+  and the licence line of `pyproject.toml` (nudges 242 and 243), none of them this step's. Not
+  merged. **Package 136 is not on it yet** (only its carried faults, fd417c96). As asked, the
+  tiers don't wait for it; it is merged after them, and the report then says what met.
+- **The rules' fingerprint moves again** (`core.world.fingerprint_of`): 2c71b53dad58cc3f on the
+  second hash, 40d36d5d307ae0a4 on this one. Two files of `freesail/`: `world/signals.py` and
+  `core/world.py`. Nothing under `data/` changes.
+- **`git diff --stat f51fd1d9 1194caec`:**
+
+  ```
+   freesail/core/world.py    |  42 +++++++++++++----------
+   freesail/world/signals.py |  62 ++++++++++++++++++++++++++++++---
+   tests/test_signals.py     | 115 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++-----
+   3 files changed, 187 insertions(+), 32 deletions(-)
+  ```
+
+- **Both tiers whole on the hash:** owed, queued behind step 2's; step 2's report goes up first.
+
+## 1. "At quarters or in action": the one state the game reads
+
+- **It is `world.signals.at_quarters(ship)`, and nothing else:** her company beaten to quarters,
+  `crew.quarters.Quarters.at_quarters`.
+  - It begins at `beat to quarters`, or `clear for action`; both go through `Quarters.beat`.
+  - It ends when she pipes down, when her guns are secured (the `secure the guns` script stands
+    the company down), or when she is lost; each goes through `Quarters.stand_down`.
+- **"In action" is inside it.** No gun of hers fires off it: `orders.gunnery` refuses every
+  order of the guns with "The hands are not at quarters" until she is at quarters. So a ship
+  firing is a ship at quarters, and there is no second test for the action.
+- **What it is not:** a sail's fire on her while her hands are not at quarters. Under fire and
+  not beaten to quarters, she is not read as in action, and the sun hauls her colours down as on
+  any evening. I read the ruling so, to keep to one meaning; if the lead would have the enemy's
+  fire count too, it is one more test in `at_quarters`, and the bounds below are unchanged by it.
+- **Every World's own ship,** the player's and a crewed hull's alike, as the colours by the hour
+  are already.
+
+## 2. The rule as built (nudge 244)
+
+- **At sunset, at quarters** (`colours_by_the_hour`): her colours, her own or false, are left
+  flying, and nothing is said. The tick they were last set is kept beside them
+  (`Colours.held_for_action`).
+- **Hoisted for the action by night** (`colours_for_the_action`, nudge 239): they are kept the
+  same way.
+- **When she is no longer at quarters, by night** (`colours_after_quarters`, read each tick of
+  the World's own ship from `World._tick_sun`), they are hauled down by the hour.
+  - The line is the hour's own, word for word, once: `colours.hour`, "The colours hauled down at
+    sunset.", ROUTINE, as at the sun's tick. I read "the hour's own line" as that line, though
+    she pipes down after the sunset; a line of its own ("The colours hauled down, the sun being
+    set.") is one string, if the lead would rather.
+  - They are then down by the hour like any others: hoisted at sunrise as they were, own or
+    false, or for the action at her next shot.
+- **Anything an order or the action did to them in between stands.** If they were struck,
+  hauled down, or hoisted afresh by order since, the tick kept is not theirs, and the hour leaves
+  them be.
+- **At sunrise** the kept tick is dropped, whatever she is doing.
+- **Cost:** one test a tick, of a field that is None but for a ship at quarters in the dark.
+
+## 3. The bounds, each with its test in the same place (`tests/test_signals.py`)
+
+- **At quarters at sunset, and never fires** (the frigate beaten to quarters at 19:55, the sun
+  setting at 19:59): they stay up, and the flags served are those served before the sunset. When
+  she pipes down they come down with the hour's line, at the tick she pipes down or the next,
+  once. Beaten to quarters and piped down again in the night, nothing more is said, and they go
+  up at sunrise as they were.
+  `test_at_quarters_at_sunset_her_colours_stay_up_until_she_pipes_down[own]`.
+- **Beat to quarters after sunset with them already down:** they stay down until her first shot
+  hoists them. The night action's helper now beats to quarters after the sunset (20:07:31), and
+  the test asserts the order of the log: the sunset's line, the beat, the hoist, the shot. Piped
+  down after the action, they come down by the hour, and go up at sunrise.
+  `test_a_ship_opening_fire_by_night_hoists_her_true_colours_and_turns_no_port`, own and false.
+- **Struck stays struck, and hauled down by an order stays down.** Left up at quarters across
+  the sunset, then struck or hauled down by an order, they stay so when she pipes down and at
+  sunrise, and the hour says nothing.
+  `test_at_quarters_across_the_sunset_colours_struck_or_hauled_down_by_order_stay_down`, both.
+  The second hash's two tests of the same bound by night stand, and pass.
+- **False colours follow the same rule as true ones while she is at quarters:** left up at
+  sunset, hauled down when she pipes down, and up again at sunrise as false, the French
+  ensign and pendant served.
+  `test_at_quarters_at_sunset_her_colours_stay_up_until_she_pipes_down[false]`.
+
+**The second hash's night-action tests are moved, not loosened.** Their helper beat to quarters at
+20:05, before the sunset, so that under this ruling her colours would never have come down. Each
+then tested the wrong bound. The beat now comes after the sunset, and every assertion they made
+is kept. Each gains the order of the log, and the shot's own test gains the pipe-down after it.
+
+**Each new test fails on the second hash, and a widened rule fails them.**
+
+- On 39b947c1, given a stand-in for `at_quarters` (all it lacks for the tests to run), the six
+  new or changed cases fail. The three that stand pass: the order's two by night and the struck
+  ship by night.
+  - There the sun hauls the frigate's colours down at 19:59, though she is at quarters.
+  - Piped down after a night action, nothing is hauled down.
+- Widened on purpose, the hour hauling down whatever she flies once she is no longer at quarters
+  fails both cases of the third bound (struck, and hauled down by order). Measured, then
+  restored.
+
+## 4. Every pinned long day, old beside new
+
+- **How measured:** as for the second hash. Every pinned long day was run whole on this tree:
+  - the gates' days and passages, the captains' trials, and the truths that sail the merchant
+    passage and the naval cruise under their books;
+  - the two squadron files' days (truths 7-154 and 7-155), and the region game's checkpoint.
+
+  Every log of 200 lines or more was written out event by event and set beside the second hash's
+  (39b947c1).
+- **Every one the same:** 20 logs of 17 tests, each the same line for line and in its digest;
+  the 17 tests pass. **No pin moves**, and `docs/dev/TuningNotes.md` is not touched.
+- **Why, read from the logs:** no pinned day fires a gun, so none hoists for the action.
+  - One beats to quarters: the privateer of the captains' trial "the merchant hauls off from a
+    privateer", at 18840.
+  - She secures her guns at 52591 and pipes down at 52868, before her sunset at 57869. So she is
+    not at quarters when the sun sets, and her colours come down at that tick as before.
+- **The tiers' own list** of every long day, this hash beside step 2's, comes with the tiers
+  (the recorder runs in them).
+
+## 5. The tests
+
+- **`tests/test_signals.py`:** the four bounds (section 3), six cases in all, and the night
+  action's helper moved past the sunset.
+- **Run here on this hash, before its tiers** (its own tree on the path, `freesail.__file__`
+  printed), beside step 2's tiers:
+  - the 17 pinned long days, with `--slow` (section 4): all pass;
+  - the fast tier of the eight files nearest the change. These are `test_signals`,
+    `test_weigh_signals_checkpoint` (her colours in a checkpoint), `test_flags`, `test_fight`,
+    `test_dumb_show`, `test_practice`, `test_crew_orders` (the pipe-down) and `test_standing`.
+    **386 passed**, none failed, skipped or xfailed.
+- **The rest** is the tiers', which run on this hash once step 2's end.
+
+## 6. Files the step's row does not name
+
+As the second hash's report says (its section 8). This hash touches `freesail/world/signals.py`,
+`freesail/core/world.py`, `tests/test_signals.py` and this report.
+
+## 7. The rules of the game this hash makes, for the owner (each the owner's to overturn)
+
+- **Her colours across the sunset** (nudge 244): left up while she is at quarters, and hauled
+  down by the hour once she is not, by night; `world.signals.at_quarters` (the one state read),
+  `colours_by_the_hour` and `colours_after_quarters`.
+- The second hash's four rules stand as its section 9 gives them.
+
 # Package 135, step 3's second hash: a shot by night, the top lights, the sea's edge (report)
 
 The pilot's builder, 12 December 2026, for the lead. The brief is the lead's nudge 239 (step 3's
