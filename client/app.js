@@ -114,8 +114,8 @@
   //   above her trucks, the wheel brings it nearer or takes it farther within limits, and a
   //   double-click brings it back to her lee side; [ and ] still turn it a point. The WebGL draws
   //   the sky and the sea to the horizon, so the SVG's sky, sea, sea line and effects are hidden
-  //   while it orbits: in the orbit no flash or smoke is drawn until step 4. The orbit's words
-  //   are a notice on the panel until the eye is first moved (the log is the world's).
+  //   while it orbits (the flashes and the smoke are the WebGL's: step 4, below). The orbit's
+  //   words are a notice on the panel until the eye is first moved (the log is the world's).
   // - Two controls on the panel's head, seen and clicked, in place of the pilot's keys O and w:
   //   the fixed view and back to the orbit, and the orbit's lock, which holds its bearing to the
   //   world as she turns under it, or lets it turn with her again. No letter typed outside the
@@ -130,7 +130,22 @@
   //   the fixed view at first, `&orbit=world` the orbit holding its bearing at first,
   //   `&hull=smooth`, `&sun=AZIMUTH,ALTITUDE` (true degrees: a fixed sun in place of the served),
   //   `&lanterns=none|stern|top|nets` (in place of the served).
-  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null };
+  //
+  // Step 4, the guns' rounds and the night signals (the pilot's, carried):
+  // - Her rounds as the game serves them (`snap.rounds`: each gun's round of the last half
+  //   minute at its moment within its tick, the battery's ripple from forward aft, a signal's
+  //   guns among them; the lead's ruling 4), so that a fresh page draws what was fired before it
+  //   opened, and a signal's guns are those the game fired. Each round's flash lights her faces,
+  //   her sails and the water near it and glows at the muzzle; its smoke a cloud of puffs let go
+  //   along the barrel, rising, growing, drifting with the served apparent wind and thinning over
+  //   the plume's life, drawn among her sails and hull by their depth. The SVG's flash and plume
+  //   are left out where the WebGL draws them; today's view draws its own as before.
+  // - Her night signals as served (`snap.night_signals`), from their words (`ShipGL.nightShow`)
+  //   on the game's clock from each one's breaking out: with the light, the lanterns in their
+  //   figure, the rockets and the false fires from her lee quarter; with the smoke, the fires'.
+  // - Their address switches: `&flash=0` no flashes, `&smoke=0` no smoke (the pilot's keys f and
+  //   s are not carried, nudge 206). The ships in sight's rounds and signals are step 6's.
+  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false };
   var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn as before.";
   var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn as before until it starts again.";
   var ORBIT_WORDS = "Drag to turn the view round her and tilt it, the wheel to come nearer or go farther, a double-click for her lee side again.";
@@ -157,6 +172,8 @@
     glView.orbitWorld = params.get("orbit") === "world";
     glView.sun = sunOf(params.get("sun"));
     glView.lanterns = params.has("lanterns") ? LANTERN_WORDS[params.get("lanterns")] || null : undefined;
+    glView.flash = on("flash");
+    glView.smoke = on("smoke");
   }
 
   function sunOf(text) {
@@ -178,6 +195,151 @@
   function hazeOf(snap) {
     var w = snap.weather, nm = w && typeof w.visibility_miles === "number" && w.visibility_miles > 0 ? w.visibility_miles : SCENE_VISIBILITY_NM;
     return (nm * 1852) / 3.912;
+  }
+
+  // -- step 4: her rounds and her night signals in the WebGL view (above) ----------------------
+
+  var roundsKept = {};
+
+  /** Her rounds as served (`snap.rounds`), each {gun, tick (its moment: the served tick and its
+   *  moment within it), signal}, kept from one snapshot to the next as served so that its smoke
+   *  is read once; those no longer served let go. */
+  function servedRounds(snap) {
+    var out = [], seen = {};
+    (snap.rounds || []).forEach(function (r) {
+      var id = [r.gun, r.tick, r.moment || 0, r.signal ? 1 : 0].join("|");
+      var f = roundsKept[id] || (roundsKept[id] = { gun: r.gun, tick: r.tick + (r.moment || 0), signal: !!r.signal });
+      seen[id] = true;
+      out.push(f);
+    });
+    Object.keys(roundsKept).forEach(function (id) {
+      if (!seen[id]) delete roundsKept[id];
+    });
+    return out;
+  }
+
+  /** Whether a round's flash (or, with the smoke, its smoke) is yet to come or alive at `t`. */
+  function roundsAliveAt(rounds, t) {
+    var life = glView.smoke ? P.constants.PLUME_LIFE_S : glView.flash ? P.constants.FLASH_S : -1;
+    return rounds.some(function (f) {
+      return t - f.tick <= life;
+    });
+  }
+
+  function chargeOf(graph) {
+    var charge = {};
+    (graph.guns || []).forEach(function (g) {
+      charge[g.id] = g.charge_lb;
+    });
+    return charge;
+  }
+
+  /** Her rounds' flashes alive at `t`, in her own axes: each at its muzzle, its radius, and its
+   *  strength (its charge over 6 lb, fading as the square of its time left). The pilot's. */
+  function flashesOf(snap, rounds, t) {
+    var g = state.ship;
+    if (!rounds.length || !g) return [];
+    var charge = chargeOf(g);
+    return P.effects(g, snap, rounds, t, {})
+      .figures.filter(function (f) {
+        return f.cls === "flash";
+      })
+      .map(function (f) {
+        var round = rounds[Number(f.id.split(".")[1])];
+        var left = 1 - (t - round.tick) / P.constants.FLASH_S;
+        return { at: f.at, radius: f.radius, strength: left * left * ((charge[round.gun] || 6) / 6) };
+      });
+  }
+
+  /** The air's drift past her: the served apparent wind, as a way and a speed. The pilot's. */
+  function airDrift(snap) {
+    var wind = snap.wind || {};
+    return P.windVector(wind.apparent_angle || 0).map(function (v) {
+      return v * (wind.apparent_speed || 0);
+    });
+  }
+
+  /** Her rounds whose smoke may be alive, for `ShipGL.render`'s `smoke`: each with its moment,
+   *  its muzzle (her own axes), its barrel's way, its charge's scale and a number of its own,
+   *  read once from the action's plume (`effects`) a second after it; the clock `t`; the air's
+   *  drift. The pilot's. */
+  function smokeIn(snap, rounds, t) {
+    var g = state.ship;
+    if (!rounds.length || !g) return null;
+    var drift = airDrift(snap), charge = chargeOf(g), out = [];
+    rounds.forEach(function (f) {
+      if (!f.smokeFrom) {
+        var plume = P.effects(g, snap, [f], f.tick + 1, {}).figures.filter(function (x) {
+          return x.cls === "plume";
+        })[0];
+        if (!plume) return;
+        // a second out, the plume's centre is its throw along the barrel and a second's drift
+        var go = [plume.centre[0] - drift[0], plume.centre[1] - drift[1], plume.centre[2] - drift[2]];
+        var n = Math.sqrt(go[0] * go[0] + go[1] * go[1] + go[2] * go[2]) || 1;
+        var seed = 0;
+        String(f.gun).split("").forEach(function (ch) {
+          seed = (seed * 31 + ch.charCodeAt(0)) % 9973;
+        });
+        f.smokeFrom = { muzzle: plume.origin, dir: [go[0] / n, go[1] / n, go[2] / n], scale: Math.pow((charge[f.gun] || 6) / 6, 1 / 3), seed: ((seed + f.tick * 7.31) % 1000) / 10 };
+      }
+      var k = f.smokeFrom;
+      out.push({ tick: f.tick, muzzle: k.muzzle, dir: k.dir, scale: k.scale, seed: k.seed });
+    });
+    return { rounds: out, t: t, drift: drift };
+  }
+
+  // Her night signals (the pilot's, V-g21), kept by the hoist's key, its breaking out and its
+  // words, as the game serves them; a rocket and a false fire from her lee quarter
+  var nightKept = {};
+
+  /** Her night signals at `t`: their lanterns, rockets' and fires' flashes and fires' smoke, in
+   *  her own axes; `alive` while any of them is yet to come or still burning or smoking. `live`:
+   *  the view's own draw, which lets go what is no longer served. */
+  function nightIn(snap, skeleton, t, live) {
+    var out = { lamps: [], flashes: [], rounds: [], alive: false, unread: [], signals: 0 };
+    var signals = snap.night_signals || [], G = root.ShipGL;
+    out.signals = signals.length;
+    var drift = P.windVector((snap.wind || {}).apparent_angle || 0);
+    var side = drift[1] >= 0 ? 1 : -1;
+    signals.forEach(function (sig) {
+      if (!skeleton) return;
+      var id = [sig.key, sig.breaks_out, sig.shown].join("|");
+      var k = nightKept[id];
+      if (!k) {
+        var num = 0;
+        id.split("").forEach(function (ch) {
+          num = (num * 31 + ch.charCodeAt(0)) % 9973;
+        });
+        k = nightKept[id] = { show: G.nightShow(sig.shown), num: num };
+      }
+      k.seen = t;
+      var show = k.show, s = t - sig.breaks_out;
+      // what moves of it: its lanterns as they are shown, its rockets and its fires (its guns are
+      // her rounds, served)
+      var last = Math.max.apply(null, [0].concat(show.lights.map(function (L) { return L.t; }), show.rockets.map(function (r) { return r + G.ROCKET_S; }), show.fires.map(function (f) { return f.t + G.FALSE_FIRE_S; })));
+      if (s < last + (glView.smoke && show.fires.length ? P.constants.PLUME_LIFE_S : 0)) out.alive = true;
+      out.unread = out.unread.concat(show.unread);
+      if (glView.light) {
+        G.signalLampsOf(skeleton, show, s).forEach(function (p) {
+          out.lamps.push(p);
+        });
+        G.signalFlashesOf(skeleton, show, s, side, k.num).forEach(function (f) {
+          out.flashes.push(f);
+        });
+      }
+      if (glView.smoke) {
+        G.signalSmokeOf(skeleton, show, side, k.num).forEach(function (r) {
+          if (s - r.dt < 0 || s - r.dt > P.constants.PLUME_LIFE_S) return;
+          out.rounds.push({ tick: sig.breaks_out + r.dt, muzzle: r.muzzle, dir: r.dir, scale: r.scale, seed: r.seed });
+        });
+      }
+    });
+    if (live) {
+      Object.keys(nightKept).forEach(function (id) {
+        if (nightKept[id].seen !== t) delete nightKept[id];
+      });
+    }
+    return out;
   }
 
   // The sun (step 3; the lead's ruling, nudge 237): the engine serves its true bearing from her
@@ -294,14 +456,16 @@
   }
 
   /** A frame of what moves in the view on the game's clock (the pilot's loop; in step 3 the
-   *  sun as it eases, in step 5 the cloth), drawn while the clock has moved since the last and
-   *  nothing of the action is drawing her; it stops when nothing moves. */
+   *  sun as it eases, in step 4 her rounds and her night signals, in step 5 the cloth), drawn
+   *  while the clock has moved since the last and nothing of the action is drawing her; it stops
+   *  when nothing moves. */
   function clothFrame() {
     glView.clothRaf = null;
     var snap = state.snapshot;
-    if (!glView.on || !snap || glView.sun) return;
+    if (!glView.on || !snap) return;
     var t = gameNow(snap);
-    if (!sunEasing(glView.clothAt === null ? t : glView.clothAt)) return;
+    var easing = !glView.sun && sunEasing(glView.clothAt === null ? t : glView.clothAt);
+    if (!easing && !glView.roundsAlive && !glView.nightAlive) return;
     if (state.action.raf === null && t !== glView.clothAt) drawShip();
     // held, and drawn at the held tick: nothing moves until the next snapshot starts it again
     if (!(state.driver || {}).running && t >= snap.tick && glView.clothAt === t) return;
@@ -391,15 +555,30 @@
     var meshOpts = { hull: glView.hull, aback: glView.aback };
     var mesh = same ? glView.mesh : root.ShipGL.meshOf(skeleton, meshOpts, glView.mesh);
     var orbit = glView.orbit ? glView.cam || (orbitHome(), glView.cam) : null;
+    // step 4: her rounds as served, their flashes and smoke, and her night signals, on the game's
+    // clock as drawn
+    var t = gameNow(snap);
+    var rounds = glView.flash || glView.smoke ? servedRounds(snap) : [];
+    var flashes = glView.flash ? flashesOf(snap, rounds, t) : [];
+    var smoke = glView.smoke ? smokeIn(snap, rounds, t) : null;
+    var night = nightIn(snap, skeleton, t, true);
+    if (night.flashes.length) flashes = flashes.concat(night.flashes);
+    if (night.rounds.length) smoke = { rounds: (smoke ? smoke.rounds : []).concat(night.rounds), t: t, drift: airDrift(snap) };
+    glView.night = night;
+    glView.nightAlive = night.alive;
+    glView.roundsAlive = roundsAliveAt(rounds, t);
     var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, {
       mesh: mesh,
       pxRatio: dpr,
       light: glView.light ? sunVector(snap) : null,
       shadow: glView.shadow,
       lanterns: herLanterns(snap),
+      signalLamps: night.lamps,
       orbit: orbit,
       haze: orbit ? hazeOf(snap) : 0,
       wind: snap.wind ? snap.wind.mean_speed : 0,
+      flashes: flashes,
+      smoke: smoke,
     });
     if (!made) {
       // no WebGL2 here: the SVG from now on, the panel saying so
@@ -412,7 +591,7 @@
     glView.snap = outs ? null : snap;
     glView.skeleton = outs ? null : skeleton;
     glView.mesh = made.mesh;
-    glView.clothAt = gameNow(snap); // the game's clock as drawn: a frame draws again only as it moves
+    glView.clothAt = t; // the game's clock as drawn: a frame draws again only as it moves
     // the SVG under the canvas: the sky and the action's layers, no figures, no caption
     root.ShipView.render(svg, { figures: [], bounds: made.bounds }, null);
     svg.style.background = made.light ? made.light.sky : "";
@@ -593,13 +772,23 @@
     var snap = state.snapshot;
     if (!state.ship || !snap || !svg) return;
     var d = state.driver || {};
-    var t = P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
+    // the WebGL view's on the page's clock (the pilot's, V-g36), today's on `clockAt` as before
+    var gl = glView.on && !glView.none && !glView.lost;
+    var t = gl ? gameNow(snap) : P.clockAt(snap.tick, A.arrived, performance.now(), d.compression, d.running, d.snapshot_every);
     var e = P.effects(state.ship, snap, A.firings, t, A.runs);
     var moving = Object.keys(e.moving).length > 0;
-    if (moving || A.wasMoving) drawShip(moving ? e.moving : null);
+    // the WebGL's rounds and night signals (step 4) drawn as the game's clock moves while any is
+    // alive (`clothFrame` leaves them to this frame while it runs)
+    var glMoving = gl && t !== glView.clothAt && (glView.roundsAlive || glView.nightAlive);
+    if (moving || A.wasMoving || glMoving) drawShip(moving ? e.moving : null);
     A.wasMoving = moving;
-    root.ShipView.renderEffects(svg, P.projectEffects(e.figures, A.facing, A.heel));
+    // where the WebGL draws the flashes or the smoke, the SVG's are left out
+    var shown = e.figures.filter(function (f) {
+      return !(gl && glView.flash && f.cls === "flash") && !(gl && glView.smoke && f.cls === "plume");
+    });
+    root.ShipView.renderEffects(svg, P.projectEffects(shown, A.facing, A.heel));
     if (e.alive) A.raf = requestAnimationFrame(actionFrame);
+    else startCloth();
   }
 
   function startAction() {

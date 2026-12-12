@@ -63,6 +63,8 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     "test_ship_gl.py": frozenset({"gl_game"}),
     # package 135, step 3: the same page for the frame's tests (its own, by the same file's code)
     "test_ship_gl_frame.py": frozenset({"gl_game"}),
+    # package 135, step 4: the same page for the rounds' and night signals' tests
+    "test_ship_gl_rounds.py": frozenset({"gl_game"}),
     "test_view_payload.py": frozenset({"sphere", "observer"}),
     "test_known_truths.py": frozenset(
         {
@@ -138,6 +140,8 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 135, step 3: the clock's audit, a game of its own served and run four seconds
         "test_ship_gl_frame.py::"
         "test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served",
+        # package 135, step 4: a signal's guns fired in a game of its own, and a page opened on it
+        "test_ship_gl_rounds.py::test_a_signals_guns_fired_by_the_game_are_drawn_on_a_fresh_page",
         # package 135, step 2: the server's painter, three hulls' stations against a stand-in
         # for its browser, and two hulls' in the real one (8.2 to 8.5 s each under load)
         "test_painter.py::test_each_hulls_station_painted_from_her_own_hull_and_given_its_own",
