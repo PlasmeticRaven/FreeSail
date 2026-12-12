@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 02:36 UTC (THE CREDITS TAB fa7cf2c6 BACK FOR ONE PASS: a world with a position and no chart asks the server and shows an error; a failure shows the machine's words; the licences' texts are not in the download, so they are ruled into it with tools/bundle.py; four small). Nudge number: 241.
+Latest note: 2026-12-12, 02:58 UTC (THE CREDITS TAB: the game's own licence is NOT to be said as MIT: the owner is moving off it; the tab names the file LICENSE and no licence by name, the bundle carries the file; the credits hash is named after the lead has added LICENSE to the trunk; the rest of nudge 241 goes on). Nudge number: 242.
