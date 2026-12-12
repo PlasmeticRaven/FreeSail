@@ -844,11 +844,12 @@ def _make(world: Any, locker: Any, tick: int, words: str, book_said: str) -> Res
     if place and entry.book in ("numerary", "convoy"):
         hoist.place = place
     if entry.book == "fog":
-        # a gun is the signal: the battery fires it when it is ready (the gunnery's), and
-        # the flags are not to be seen; the hoist is heard when the gun fires
+        # guns are the signal, and the flags are not to be seen: the hoist is heard when the
+        # first gun fires, and the game fires each of its guns at its moment from its words
+        # (`world.signals.fire_signal_guns`, package 135's hash B), so that the battery fires
+        # no gun of its own for it
         hoist.breaks_out = tick + 30
         text = f"In the fog the signal is made by gun: {entry.fire}, {_lower(entry.meaning)}."
-        _fire_signal_gun(world)
         return (
             "signal.made",
             text,
@@ -1229,18 +1230,6 @@ def _month_words(world: Any) -> str:
 
     now = world.clock.ship_time
     return f"{_MONTHS[now.month - 1]} {now.year}"
-
-
-def _fire_signal_gun(world: Any) -> None:
-    """The fog book's gun: the battery fires a gun to leeward when it is ready (70's
-    order); a ship without guns beats the drum instead, which the words say."""
-    ship = world.ship
-    if not getattr(ship, "guns", None):
-        return
-    try:
-        world.submit("fire a gun to leeward", actor="signals", routine=True)
-    except Exception:  # noqa: BLE001 - the guns not cast loose: the signal stands by words
-        pass
 
 
 def _fog_signals(world: Any, locker: Any, tick: int, keep: bool) -> Result:
