@@ -1,3 +1,88 @@
+# Package 135, hash B, a safe copy: the guns' rounds and the night signals (report in progress)
+
+The pilot's builder, 12 December 2026, for the lead. The brief is nudge 248, as the
+coordinating session passed it on: hash B, steps 4 and 5 (the guns' rounds, the night signals
+and the flags as cloth), on top of step 3. This is a safe copy pushed at a sound stopping point,
+not a hash named to the lead: step 4 is built, step 5 is next. It is pushed now to bring one
+question early (section 2). The reports below it stand where this one does not speak.
+
+## In a line
+
+**Step 4 built, engine and client, with its own tests and the WebGL page tests passing; one
+question brought early: the fog book's gun.** Its tiers and its long days are owed.
+
+## 1. What is here
+
+On step 3's fourth hash (71c7c067, itself on 2b8f4cd7), branch `pkg-135-rounds`:
+
+- **a56bc541, step 4's engine part.** Each round she fires is kept half a minute with its
+  moment in its tick, and served as `rounds` (gun, tick, moment, whether a signal's); each gun's
+  last round is served as `last_fired_tick`. A broadside's rounds go forward to aft over one
+  second (the pilot's judgement, now the game's, `RIPPLE_S`). The game fires a signal's guns
+  itself, each at its moment, from the signal's words (`world.signals.guns_of`, the pilot's
+  reading of them; `fire_signal_guns`): her guns open on her lee side, foremost first, with
+  powder alone, no shot, crew or magazine touched.
+- **dd5d4a71, the question of section 2,** kept as its own commit so that it can be dropped
+  alone.
+- **8aa68fbf, step 4's client.** The pilot's flashes, smoke and night signals carried into the
+  WebGL view, each drawn from the served state alone. The client carries no ripple of its own:
+  the moments are served. The SVG's flash and plume are left out where the WebGL draws them;
+  `&flash=0` and `&smoke=0` take them out again.
+- **The rules' fingerprint moves** (`core.world.fingerprint_of`): 16ec5d91326c79b1 on
+  71c7c067, 28469bc36923c404 from dd5d4a71 on. Nothing under `data/` changes.
+
+## 2. Brought early: the fog book's gun
+
+Until now a signal made in fog gave the battery "fire a gun to leeward", a gunnery order. With
+the game now firing a signal's own guns from its words, that order fired one more, and a shotted
+one. On truth 7-147's day, measured on a56bc541 and on dd5d4a71:
+
+| | a56bc541 | dd5d4a71 |
+|---|---|---|
+| The signal's guns fired by the game | 8 | 8 |
+| The battery's rounds (`rounds_fired`) | 1, at tick 476 | 0 |
+| Its lines | "A gun to leeward: No. 1 starboard gun fires as soon as it is ready (the signal of amity)." at 335; "Fired one gun, the shot into the sea." at 480 | none |
+
+dd5d4a71 retires the order's gun, so that the fog's signal is its words' guns alone, as the
+night's are. No assertion of truth 7-147 moves; `Build-PracticeAndResupply.md` already notes
+that the second line is pinned by nothing. The truth's words "a gun fired by the battery" still
+hold: the signal's guns go through the battery (`signal_round`). If the lead would rather keep
+the order's gun, dd5d4a71 drops alone and the eight are drawn beside it.
+
+## 3. Choices, for the lead to weigh
+
+- The guns a signal takes: her open guns on her lee side, foremost first, else any open gun
+  (the pilot's judgement).
+- Rounds are kept `ROUNDS_KEPT_S` = 30 s, the page's smoke life.
+- The ships in sight's rounds and signals are left to step 6, which draws those ships.
+- B is built before step 3b, as ordered; 3b takes the flash, the smoke and the cloth into its
+  table with step 3's parts.
+
+## 4. Files beyond the step's own
+
+Each is one the work could not do without, so changed and named here:
+
+- `freesail/orders/signals.py`: the fog's gunnery order (section 2).
+- `tests/test_parity.py`: `rounds` is a new served block, so the parity table names its road.
+- `tests/conftest.py`: the new browser file's day fixture, and its one slow test.
+
+## 5. Tests so far
+
+- New: `tests/test_signal_guns.py` (18) and `tests/test_ship_gl_rounds.py` (9), with one test
+  added to `tests/test_view_payload.py`. All pass.
+- On a56bc541, the twelve files nearest the engine part (signals, practice, the guns' reading
+  and the action among them): about 362 tests, all passed, their 28 slow ones left to the tiers.
+- On 8aa68fbf, the WebGL page tests' fast tier (`test_ship_gl`, `test_ship_gl_frame`,
+  `test_page_keys`, `test_director`, `test_ship_gl_depth`): all passed.
+- **Owed:** both tiers on the final hash, queued behind step 2's, step 3's and the credits';
+  and the long days old beside new, since the rules move.
+
+## 6. Still to come in hash B
+
+Step 5, the flags as cloth, with its strokes as step 1's segments, measured both ways, and the
+mizen sheet led to its held clew. Then the pictures beside the pilot's, the long days, the
+tiers, and this report made whole.
+
 # Package 135, step 3's third hash: the colours across the sunset (report)
 
 The pilot's builder, 12 December 2026, for the lead. The brief is the lead's nudge 244 (trunk
