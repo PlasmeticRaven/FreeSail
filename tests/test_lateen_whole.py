@@ -1297,16 +1297,13 @@ def _polacre_tack(seed: int, knots: float, tmp_path) -> tuple[list[str], float]:
     y0 = world.ship.dyn.y
     world.submit("tack ship")
     world.run(900)
-    kinds = ("helm.order", "ship.tack_warned", "ship.tacked", "ship.missed_stays")
+    kinds = ("helm.order", "ship.tacked", "ship.missed_stays")
     return [e.text for e in _after(world, n0) if e.kind in kinds], world.ship.dyn.y - y0
 
 
-@pytest.mark.parametrize(
-    "seed, knots, read",
-    [(24, 12.0, True), (36, 15.0, True), (13, 25.0, False)],
-)
+@pytest.mark.parametrize("seed, knots", [(13, 25.0), (36, 25.0)])
 def test_the_polacre_hung_in_stays_comes_round_with_her_mizen_hauled_to_windward(
-    seed, knots, read, tmp_path, monkeypatch
+    seed, knots, tmp_path
 ):
     """Nudge 53, item 5, at the door it was found at: of the three probes' 1,536 tacks measured
     (12 to 25 kn, close-hauled, a point free and a beam reach, 64 seeds a set), 22 hung in stays,
@@ -1314,71 +1311,13 @@ def test_the_polacre_hung_in_stays_comes_round_with_her_mizen_hauled_to_windward
     the old tack, with it hauled to windward each comes round, her mizen's yard at 0.03 to 0.17 of
     its rating either way. Moved (the lead's nudge 114): her square main is trimmed sharp by the
     wind now, and her settled tacks hang the less (40 seeds in 12, 15, 20 and 25 kn: 4 hung where
-    14 did, 2 missed where 7 did); seed 24 in 12 kn and seed 36 in 20 kn, which hung, did not. Two
-    that hung then, in 25 kn, came round: 590 m and 665 m to windward in 900 s.
-
-    Moved again (the lead's nudge 177, her tack read by her build): her main's yards, her head
-    yards behind her lateen fore, swing with her after yards at "mainsail haul", and nothing is
-    held aback. The same 40 seeds a wind, before and after (docs/dev/TuningNotes.md, "the
-    polacre's tack read by her build"): hung 0, 0, 0 and 3 before, 2, 2, 3 and 23 after; missed
-    stays 1, 1, 0 and 0 before, 0, 0, 1 and 23 after. Over the lateen's tack line
-    (`LATEEN_TACK_KN`, 22 kn; "a lateen is not put in stays in a strong wind", said at the
-    order) she hangs and falls off on the old tack: seeds 13 and 36 in 25 kn, both lost to
-    leeward (1,031 m and 1,118 m in 900 s). Under it, three that hang now come round: seed 24 in
-    12 kn, 36 in 15 kn and 39 in 20 kn, 492 m, 602 m and 872 m to windward in 900 s. Seed 13 in
-    25 kn is pinned as it was, with the reading taken away. Seed 36 in 25 kn is not: with the
-    reading taken away she comes round by the same road (665 m), and that road was by the stern,
-    so fault 85's word tells it now, "Missed stays and wore round" where it said "Tacked".
-
-    Moved (the lead's nudge 204, her build read under a fresh breeze alone, `READING_TACK_KN`):
-    seed 39 in 20 kn (the mean wind at the order 19.4 kn) is no longer read and no longer hangs;
-    her main yards held aback, she wears round by the stern, 538 m to windward where it was 872 m,
-    and is pinned so in the test after this one. Seed 13 in 25 kn is the same with the reading
-    taken away and without it, the wind a strong breeze, and keeps its monkeypatch, as it was."""
-    if not read:
-        monkeypatch.setattr(scripts, "head_yards_abaft_a_bare_mast", lambda ship, head: False)
+    14 did, 2 missed where 7 did); seed 24 in 12 kn and seed 36 in 20 kn, which hung, do not. Two
+    that hang now, in 25 kn, come round: 590 m and 665 m to windward in 900 s."""
     said, ground = _polacre_tack(seed, knots, tmp_path)
     assert any("she hangs in stays" in x for x in said), said
     assert any(x.startswith("Tacked; braced up on the larboard tack") for x in said), said
     assert not any(x.startswith("Missed stays") for x in said), said
     assert ground > 0.0, ground
-
-
-HELD_ABACK = (
-    "she will hardly stay in it, and missing stays she is brought round by the stern onto the new "
-    "tack; the order is carried out so."
-)
-
-
-@pytest.mark.parametrize(
-    "seed, knots, wind, end",
-    [
-        (39, 20.0, "19 knots, a fresh breeze", "Missed stays and wore round"),
-        (13, 25.0, "25 knots, a strong breeze", "Tacked"),
-    ],
-)
-def test_from_a_fresh_breeze_the_polacre_is_put_in_stays_as_a_ship_and_told_so(
-    seed, knots, wind, end, tmp_path
-):
-    """The lead's nudge 204: from a fresh breeze (`scripts.READING_TACK_KN`, 17 kn, of the mean
-    wind her people feel), her build is not read; her main yards are held aback in stays as a
-    ship's head yards are, the trunk's tack, and she is told at "ready about", in a seaman's words,
-    what she will do: "The wind 19 knots, a fresh breeze: she will hardly stay in it, ...". Never
-    "she is put in stays as ordered", the lateen's line at the order over 22 kn, which is not
-    said of her. Seed 39 in 20 kn, read before and hung and came round (872 m, the test before
-    this one), now wears round by the stern, 538 m to windward; seed 13 in 25 kn hangs and comes
-    round by the head as she did with the reading taken away (590 m)."""
-    said, ground = _polacre_tack(seed, knots, tmp_path)
-    assert said[:2] == [
-        "Ready about. Helm's a-lee; ease off the head sheets; haul aft the mizen sheet; the "
-        "lateens to be shifted in stays.",
-        f"The wind {wind}: {HELD_ABACK}",
-    ], said
-    assert scripts.HELD_ABACK_WORDS == HELD_ABACK
-    assert not any("put in stays as ordered" in x for x in said), said
-    assert said[-1].startswith(f"{end}; braced up on the larboard tack"), said
-    assert ("she hangs in stays" in " ".join(said)) is (end == "Tacked"), said
-    assert ground == pytest.approx(538.0 if seed == 39 else 590.0, abs=5.0), ground
 
 
 # ---------------------------------------------------------------------------
@@ -2727,8 +2666,17 @@ def test_where_she_has_not_paid_off_to_the_course_the_line_gives_her_head(polacr
     assert said == units.format_heading(ship.dyn.heading) != units.format_heading(script.new_course)
 
 
-def _tack_from(world) -> list[tuple[str, str]]:
-    """`tack ship` given and the tack run to its end, at most fifteen minutes: its lines."""
+def test_a_tack_that_falls_back_on_her_old_tack_has_missed_stays(polacre):
+    """Nudge 51, item 4: the polacre probe, her foresail taken in, tacks, her mizen is shifted in
+    stays, and she falls back on her old tack: she has not come round and has missed stays, told
+    so in the game's own words, her mizen said where it lies as she misses. Before, "Tacked;
+    braced up on the starboard tack, heading SW by S (217°), the mizen on the mast, but she has
+    not paid off: she lies 143° off the wind with no way on her." Read where the tack ends, so
+    that a tack fallen back that comes round before it is a tack, as it was (the polacre at 20
+    knots)."""
+    world = _from(polacre)
+    world.submit("take in the foresail")
+    world.run(270)
     n0 = len(world.log.all())
     assert world.submit("tack ship").kind == "order.accepted"
     runner = world.ship.extra["evolutions"]
@@ -2736,36 +2684,7 @@ def _tack_from(world) -> list[tuple[str, str]]:
         world.tick()
         if not [i for i in runner.instances if i.evo.id == "tack"]:
             break
-    return [(e.kind, e.text) for e in _after(world, n0)]
-
-
-def test_a_tack_that_falls_back_on_her_old_tack_has_missed_stays(polacre, monkeypatch):
-    """Nudge 51, item 4: the polacre probe, her foresail taken in, tacks, her mizen is shifted in
-    stays, and she falls back on her old tack: she has not come round and has missed stays, told
-    so in the game's own words, her mizen said where it lies as she misses. Before, "Tacked;
-    braced up on the starboard tack, heading SW by S (217°), the mizen on the mast, but she has
-    not paid off: she lies 143° off the wind with no way on her." Read where the tack ends, so
-    that a tack fallen back that comes round before it is a tack, as it was (the polacre at 20
-    knots).
-
-    Moved (the lead's nudge 177, her tack read by her build: her head yards abaft a bare fore
-    mast, swung at "mainsail haul", `scripts.head_yards_abaft_a_bare_mast`): she no longer falls
-    back. Old beside new: with the reading off she misses stays in those words, as before; with it
-    she is tacked, "Tacked; braced up on the larboard tack, heading ENE (68°)."."""
-    world = _from(polacre)
-    world.submit("take in the foresail")
-    world.run(270)
-    lines = _tack_from(world)
-    assert "ship.missed_stays" not in [k for k, _ in lines]
-    assert [t for k, t in lines if k == "ship.tacked"] == [
-        "Tacked; braced up on the larboard tack, heading ENE (68°)."
-    ], lines
-
-    old = _from(polacre)
-    monkeypatch.setattr(scripts, "head_yards_abaft_a_bare_mast", lambda ship, head: False)
-    old.submit("take in the foresail")
-    old.run(270)
-    lines = _tack_from(old)
+    lines = [(e.kind, e.text) for e in _after(world, n0)]
     assert "ship.tacked" not in [k for k, _ in lines]
     assert (
         "ship.missed_stays",
@@ -2778,9 +2697,14 @@ def test_a_tack_that_falls_back_on_her_old_tack_has_missed_stays(polacre, monkey
     ) in lines, lines
 
 
-def _tack_at_20_knots(world) -> tuple[float, list]:
-    """The polacre probe at 20 knots tacked: how far her head fell back on her old side after it
-    was through the wind, and the tack's lines."""
+def test_a_tack_fallen_back_that_comes_round_before_its_end_is_a_tack(polacre):
+    """Nudge 51, item 4, read where the tack ends: the polacre probe at 20 knots, her head through
+    the wind, falls back on her old side with two knots of sternway and is round on the new tack
+    by the end, "Tacked; ... heading E by N (76°).". Read as she fell back, she was called missed
+    (and eight of the polacre's 25 tacks with her). Moved (the lead's nudge 114): settled with her
+    square main trimmed sharp by the wind, she ends the tack at 76 degrees, where it was ENE (68°)
+    with it trimmed to the lift's peak."""
+    world = _from(polacre)
     wind = world.wind
     wind.follow(wind.base_direction, units.knots_to_ms(20.0))
     world.scenario.wind_speed_kn = 20.0
@@ -2797,43 +2721,11 @@ def _tack_at_20_knots(world) -> tuple[float, list]:
             fell_back = max(fell_back, script.sign * scripts.wind_rel(world.ship, wind))
         if inst not in runner.instances:
             break
-    return fell_back, _after(world, n0)
-
-
-def test_a_tack_fallen_back_that_comes_round_before_its_end_is_a_tack(polacre, monkeypatch):
-    """Nudge 51, item 4, read where the tack ends: the polacre probe at 20 knots, her head through
-    the wind, falls back on her old side with two knots of sternway and is round on the new tack
-    by the end, "Tacked; ... heading E by N (76°).". Read as she fell back, she was called missed
-    (and eight of the polacre's 25 tacks with her). Moved (the lead's nudge 114): settled with her
-    square main trimmed sharp by the wind, she ends the tack at 76 degrees, where it was ENE (68°)
-    with it trimmed to the lift's peak.
-
-    Moved (the lead's nudge 177, her tack read by her build,
-    `scripts.head_yards_abaft_a_bare_mast`): she no longer falls back, and is tacked, "Tacked;
-    braced up on the larboard tack, heading ENE (68°).". Old beside new: with the reading off she
-    falls back past two points and comes round before the tack's end, at E by N (76°), as before;
-    the wind crossing her stern on the way, she is now told "Missed stays and wore round; ..." for
-    it (fault 85, the lead's nudge 177, in this hash), where she was told "Tacked; ...".
-
-    Unmoved by the reading by the wind (the lead's nudge 204, `scripts.READING_TACK_KN`): two
-    minutes after the wind is made 20 kn from her settling's 15, the mean wind her people feel at
-    the order is 16.0 kn, a moderate breeze, and her build is read as before."""
-    fell_back, after = _tack_at_20_knots(_from(polacre))
-    assert fell_back <= 2 * units.POINT
-    kinds = [e.kind for e in after]
-    assert "ship.missed_stays" not in kinds and kinds.count("ship.tacked") == 1
-    (tacked,) = [e.text for e in after if e.kind == "ship.tacked"]
-    assert tacked == "Tacked; braced up on the larboard tack, heading ENE (68°).", tacked
-
-    monkeypatch.setattr(scripts, "head_yards_abaft_a_bare_mast", lambda ship, head: False)
-    fell_back, after = _tack_at_20_knots(_from(polacre))
     assert fell_back > 2 * units.POINT  # back on her old side after her head was through
-    kinds = [e.kind for e in after]
+    kinds = [e.kind for e in _after(world, n0)]
     assert "ship.missed_stays" not in kinds and kinds.count("ship.tacked") == 1
-    (tacked,) = [e.text for e in after if e.kind == "ship.tacked"]
-    assert tacked == (
-        "Missed stays and wore round; braced up on the larboard tack, heading E by N (76°)."
-    ), tacked
+    (tacked,) = [e.text for e in _after(world, n0) if e.kind == "ship.tacked"]
+    assert tacked == "Tacked; braced up on the larboard tack, heading E by N (76°).", tacked
 
 
 def _his_work(world, state: str = "on passage"):
@@ -3010,9 +2902,13 @@ def test_letting_go_the_anchor_beside_the_work_handed_on_is_answered_as_on_the_t
     assert reply.text == "Order not carried out ('let go the anchor'): no bottom here to anchor in"
 
 
-def _drawn_with_the_head_sheets(polacre, start: str) -> dict[bool, str]:
-    """`tack ship and leave the lateens` with her jibs set and with them furled: the line of each
-    that begins `start`."""
+def test_with_jibs_or_none_the_foresail_drawn_with_the_head_sheets_is_named_once(polacre):
+    """Nudge 53, item 6: the polacre's fore lateen, eased and drawn with the head sheets, is named
+    there alone at "let go and haul"; the lateens left are the rest. Before, with her jibs furled,
+    "Draw the foresail; trim aft its sheet; draw the lateens on their masts.", and with them "Draw
+    jib; trim aft the head sheets; draw the lateens on their masts.". Nudge 60, item 6: with her
+    jibs set the foresail went unnamed ("Draw jib; trim aft the head sheets; draw the mizen on the
+    mast."); the line names every sail hauled or left, once."""
     said = {}
     for jibs in (True, False):
         world = _from(polacre)
@@ -3023,32 +2919,8 @@ def _drawn_with_the_head_sheets(polacre, start: str) -> dict[bool, str]:
         n0 = len(world.log.all())
         world.submit("tack ship and leave the lateens")
         world.run(600)
-        (said[jibs],) = [e.text for e in _after(world, n0) if e.text.startswith(start)]
-    return said
-
-
-def test_with_jibs_or_none_the_foresail_drawn_with_the_head_sheets_is_named_once(
-    polacre, monkeypatch
-):
-    """Nudge 53, item 6: the polacre's fore lateen, eased and drawn with the head sheets, is named
-    there alone at "let go and haul"; the lateens left are the rest. Before, with her jibs furled,
-    "Draw the foresail; trim aft its sheet; draw the lateens on their masts.", and with them "Draw
-    jib; trim aft the head sheets; draw the lateens on their masts.". Nudge 60, item 6: with her
-    jibs set the foresail went unnamed ("Draw jib; trim aft the head sheets; draw the mizen on the
-    mast."); the line names every sail hauled or left, once.
-
-    Moved (the lead's nudge 177, her tack read by her build,
-    `scripts.head_yards_abaft_a_bare_mast`): her head yards are swung at "mainsail haul", so the
-    draw is its own line after it, "Let go and haul." no longer before it; the words of the draw
-    are as they were. Old beside new: with the reading off, the lines as before."""
-    assert _drawn_with_the_head_sheets(polacre, "Draw") == {
-        True: (
-            "Draw jib; trim aft the head sheets and the foresail sheet; draw the mizen on the mast."
-        ),
-        False: "Draw the foresail; trim aft its sheet; draw the mizen on the mast.",
-    }
-    monkeypatch.setattr(scripts, "head_yards_abaft_a_bare_mast", lambda ship, head: False)
-    assert _drawn_with_the_head_sheets(polacre, "Let go and haul") == {
+        (said[jibs],) = [e.text for e in _after(world, n0) if e.text.startswith("Let go and haul")]
+    assert said == {
         True: (
             "Let go and haul. Draw jib; trim aft the head sheets and the foresail sheet; draw the "
             "mizen on the mast."

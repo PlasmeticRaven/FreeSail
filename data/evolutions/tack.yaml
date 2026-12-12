@@ -74,9 +74,7 @@ on_start: {log: "All hands about ship."}
 # {lateens_said} (package 90, A1b): ", the mainsail on the mast" where a whole lateen ends on the
 # weather side of its mast, left by the order or the practice, and ", but she has not paid off:
 # ..." where a rig of lateens is ended before she has; nothing for any other ship
-# {tacked} (fault 85, the lead's nudge 177): "Tacked", or "Missed stays and wore round" where
-# she came to the new tack by the stern, the wind crossing it (`TackScript._watch_the_stern`)
-on_complete: {log: "{tacked}; {braced} on the {new_tack} tack, heading {new_course}{course_words}{lateens_said}.", kind: ship.tacked, severity: notable}
+on_complete: {log: "Tacked; {braced} on the {new_tack} tack, heading {new_course}{course_words}{lateens_said}.", kind: ship.tacked, severity: notable}
 # The urgent "Missed stays" line is the script's, at the moment she has (kind
 # ship.missed_stays); this line comes when the yards are square and she has fallen off.
 # {lies_tack} is the tack she lies on when the line is said (package 133): the old one, or the

@@ -532,7 +532,7 @@ def test_the_primer_and_the_readme_name_the_tabs_and_the_first_game_the_page_has
 
     page = (ROOT / "client" / "harbour.html").read_text(encoding="utf-8")
     tabs = re.findall(r'<button type="button" data-tab="[a-z]+"[^>]*>([^<]+)</button>', page)
-    assert tabs == ["begin", "game", "stations", "scenario maker", "settings"]
+    assert tabs == ["begin", "game", "stations", "scenario maker", "settings", "credits"]
     first = yaml_name(SCENARIOS / "first-passage.yaml")
     for words in (
         (ROOT / "docs" / "primer" / "01-the-ship.md").read_text(encoding="utf-8"),

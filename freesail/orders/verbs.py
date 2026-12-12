@@ -3663,17 +3663,12 @@ def _warn_lateen_in_stays(ship: Ship) -> None:
     into a wear, and warned once, in words only (package 90, A1c; the lead's ruling; Forfait 1788
     p. 119). A note of the ship's, after the manoeuvre's first line, as `put her about` says its
     choice in a note; `put her about` and the course's judgement wear her there, or say why they
-    tack. Not said of a ship whose head yards stand abaft a bare foremast (the polacre's,
-    `scripts.head_yards_abaft_a_bare_mast`): her own line at "ready about" says what she will do
-    in a fresh breeze and more (`scripts.READING_TACK_KN`; the lead's nudge 200)."""
+    tack."""
     from freesail.orders import navigation
 
     kn = navigation.lateen_strong_wind_kn(ship)
     note = getattr(ship, "note", None)
     if kn is None or not callable(note):
-        return
-    head, _after = scripts.head_and_after_yards(ship)
-    if scripts.head_yards_abaft_a_bare_mast(ship, head):
         return
     note(
         "notable",

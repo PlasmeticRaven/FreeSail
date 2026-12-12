@@ -80,10 +80,46 @@
     });
     try { sessionStorage.setItem("harbour-tab", name); } catch (e) { /* none */ }
     if (name === "maker") drawChart();
+    if (name === "credits") fillCredits();
   }
   document.querySelectorAll("nav.tabs button").forEach(function (b) {
     b.addEventListener("click", function () { tab(b.getAttribute("data-tab")); });
   });
+
+  // -- the credits (carried fault 98; nudges 228 and 230) ---------------------------------
+  //
+  // The chart's sources as the server sends them with the chart (`/api/chart`'s
+  // `attribution`, the manifest's), whole and set as text, never as markup and never held in
+  // this page: the tab follows the served words. Asked when the tab is opened, and again when
+  // the game in play has changed since. The chart is asked for only when the game's state has
+  // a reckoning, as the game's page asks for it (map.js, `askChart`): a world on the plane has
+  // no chart, and its answer would be an error.
+  var NO_CHART = "This game has no chart: she sails the open plane, so no chart's data are shown in it and no chart's sources are named.";
+  var credits = { game: null };
+  function gameKey(g) {
+    return g ? [g.started, g.title, g.seed, g.ship].join("|") : "";
+  }
+  function fillCredits() {
+    var key = gameKey(harbour.game);
+    if (credits.game === key && $("cr-chart").textContent) return;
+    credits.game = key;
+    var says = $("cr-chart");
+    says.textContent = "Reading the chart's sources\u2026";
+    harbour.credits = "asking";
+    api("GET", "/api/state").then(function (snap) {
+      if (!snap.reckoning) return NO_CHART;
+      return api("GET", "/api/chart").then(function (chart) {
+        return chart.attribution || "The chart names no sources.";
+      });
+    }).then(function (words) {
+      says.textContent = words;
+      harbour.credits = "read";
+    }).catch(function (e) {
+      says.textContent = "The chart's sources could not be read: " + e.message;
+      credits.game = null;
+      harbour.credits = "refused";
+    });
+  }
 
   // -- the catalogue -------------------------------------------------------------------
 
@@ -332,6 +368,7 @@
 
   function onState(s) {
     var g = s.game;
+    harbour.game = g;
     $("status").textContent = g.started ? "a game in play" : "no game yet";
     $("status").className = "ok";
     $("g-title").textContent = g.started ? g.title || "(a ship file)" : "none yet: start one below";

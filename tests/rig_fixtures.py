@@ -282,14 +282,6 @@ XEBEC_MAIN_LATEEN = {"yard_m": 19.0, "truss_m": 12.0, "area_m2": 150, "x_m": 0.0
 THREE_DECKER_RAISE_M = 2.3
 THREE_DECKER_UPPER_WORKS = ("upper", "quarterdeck", "forecastle", "roundhouse")
 THREE_DECKER_COMPLEMENT = 839
-# The polacre probe with a mizen topsail over her lateen mizen (the lead's nudge 177, item 2: a
-# probe for the tack's reading that needs none of her files), cut as her builder's polacre carries
-# hers (`claude/pkg-90-polacre` at 2f238160: a 6.02 m yard at 0.86 of her pole mizen's height, a
-# sail of 21 m2): the yard on the probe's mizen 10.0 m above the deck, 1.0 m under its head; the
-# sail 3.5 m deep, its centre half way, on the mast's line (no rake); rated as the brig's main
-# topgallant, its cloth by area.
-POLACRE_MIZEN_TOPSAIL_YARD = {"length_m": 6.0, "height_m": 10.0, "brace_limit_deg": 66}
-POLACRE_MIZEN_TOPSAIL = {"area_m2": 21, "depth_m": 3.5}
 
 
 # ---------------------------------------------------------------------------
@@ -401,19 +393,6 @@ def polacre_probe_doc() -> dict[str, Any]:
 
 def polacre_probe() -> Ship:
     return ship_from_dict(polacre_probe_doc(), "tests/rig_fixtures.py:polacre")
-
-
-def polacre_with_mizen_topsail_doc() -> dict[str, Any]:
-    """`polacre_probe_doc()` with a square mizen topsail over her lateen mizen, on a yard crossed
-    on the mizen's pole, as her builder's polacre carries one: her main's yards her head yards
-    behind her lateen fore, and an after yard abaft them (the lead's nudge 177, item 2)."""
-    doc = polacre_probe_doc()
-    _mizen_topsail(doc)
-    return doc
-
-
-def polacre_with_mizen_topsail() -> Ship:
-    return ship_from_dict(polacre_with_mizen_topsail_doc(), "tests/rig_fixtures.py:pol-mts")
 
 
 def xebec_probe_doc() -> dict[str, Any]:
@@ -1058,57 +1037,6 @@ def _polacre(doc: dict[str, Any]) -> None:
     _remove(doc, (fore_square - {"fore.lateen"}) | fore_yards | high | booms | spanker)
     doc["aliases"]["foresail"] = "fore.lateen"
     doc["aliases"]["mizen"] = "mizzen.lateen"
-
-
-def _mizen_topsail(doc: dict[str, Any]) -> None:
-    """A square topsail on a yard crossed on the mizen's pole, over her lateen mizen
-    (`POLACRE_MIZEN_TOPSAIL_YARD`), its yard and lines rated as the brig's main topgallant's."""
-    like = _like(_file("brig"))
-    by = "main.topgallant"
-    spars = _by_id(doc["spars"])
-    mast = spars["mizzen.mast"]
-    figures = POLACRE_MIZEN_TOPSAIL_YARD
-    y, s = "mizzen.topsail.yard", "mizzen.topsail"
-    yard = {
-        "id": y,
-        "class": "yard",
-        "on": "mizzen.mast",
-        "length_m": figures["length_m"],
-        "height_m": figures["height_m"],
-        "brace_limit_deg": figures["brace_limit_deg"],
-        "rating_kn": _by_id(_file("brig")["spars"])[f"{by}.yard"]["rating_kn"],
-    }
-    brig_tg = _by_id(_file("brig")["sails"])[by]
-    area = POLACRE_MIZEN_TOPSAIL["area_m2"]
-    centre_z = figures["height_m"] - POLACRE_MIZEN_TOPSAIL["depth_m"] / 2.0  # above the deck
-    sail = {
-        "id": s,
-        "class": "square",
-        "yard": y,
-        "area_m2": area,
-        "reef_bands": 0,
-        "x_m": round(_mast_x(mast, centre_z), 1),
-        "centre_height_m": round(doc["hull"]["deck_height_m"] + centre_z, 1),  # above the water
-        "canvas_no": brig_tg["canvas_no"],
-        "cloth_rating_kn": round(brig_tg["cloth_rating_kn"] * area / brig_tg["area_m2"], 1),
-    }
-    _add_after(doc["spars"], "mizzen.lateen_yard", [yard])
-    _add_after(doc["sails"], "mizzen.lateen", [sail])
-    doc["lines"] += [
-        _line(f"{y}.halyard", "halyard", y, like(f"{by}.yard.halyard")),
-        *_pair(f"{y}.brace", "brace", y, like(f"{by}.yard.brace.starboard")),
-        *_pair(f"{y}.lift", "lift", y, like(f"{by}.yard.lift.starboard")),
-        *_pair(f"{s}.sheet", "sheet", s, like(f"{by}.sheet.starboard")),
-        *_pair(f"{s}.clewline", "clewline", s, like(f"{by}.clewline.starboard")),
-        _line(f"{s}.buntline", "buntline", s, like(f"{by}.buntline")),
-    ]
-    g = doc["groups"]
-    for name in ("square sails", "plain sail", "all sail", "topsails"):
-        g[name] = [*g[name], s]
-    for name in ("yards", "topsail yards", "after yards"):
-        g[name] = [*g[name], y]
-    g["mizzen yards"] = [y]
-    doc["aliases"]["mizen topsail"] = s
 
 
 def _xebec(doc: dict[str, Any]) -> None:
