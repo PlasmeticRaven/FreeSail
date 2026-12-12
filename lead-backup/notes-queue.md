@@ -1310,3 +1310,9 @@ CREDITS TAB NAMED by the ships session (cross-session message ~02:27): fa7cf2c6 
 FOR THE CHART SESSION (add to step 2's list): two sources in use with no licence named in the manifest's attribution words: GEBCO's grid (public domain) and the Copernicus DEM (COP-DEM-GLO-30-F): one clause each.
 FOR THE OWNER (the ships session raises it): the game says MIT (pyproject) and the repository has NO LICENCE FILE. My owed licence question (MIT vs content terms) is the same matter.
 Wording "the type is the reader's own" -> plainer at step 3b (ships session's offer; accept).
+
+== 2026-12-12 02:32 UTC (check-in) ==
+134 the road: run 242 GREEN (all six slow shards, lint, browser plans, pace) + check 2006 GREEN on d84bb1d5's staged tree. (Back with the builder for its one pass all the same.)
+147-1b run 245 (48904595466): lint, browser plans, shards 0, 1, 3, 4, 5 GREEN; SHARD 2 FAILED on test_mcp_server::test_a_held_call_sends_progress_until_the_turn_opens ALONE (1 failed, 1853 passed) = KNOWN CLOCK TEST: RE-RUN ONCE when the run completes (pace job still queued; rerun refused "already running" at 02:32). Check 2015 in progress.
+Credits: run 247 = 48919385763, check 2027 = 48919386880 queued. Reader C out. My browser run going.
+Branch heads moved, none named: pkg-138 708cc8b7, pkg-128-step3 6da48b37, pkg-135-frame dedeab05 (view step 3, unnamed). pkg-144 b2a6fc81.
