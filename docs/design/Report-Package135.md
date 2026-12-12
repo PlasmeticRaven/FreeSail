@@ -1,3 +1,313 @@
+# Package 135, step 3: the frame and the light (report)
+
+The pilot's builder, 12 December 2026, for the lead. The brief is the plan's step 3
+(`docs/design/Plan-Package135-Steps.md`, on the package's plan branch), with the lead's rulings of
+nudges 205 to 208, the sun's rule of nudge 237, and the coordinating session's words after nudge
+236. Step 2's own report is still to come, when its tiers are whole; it goes on step 2's branch,
+and this branch takes it in after.
+
+## In a line (nudge 236)
+
+**Step 3 is built, its own tests pass, and its pins are moved; its tiers are owed,** after step 2's
+(the machine runs the credits hash's, then step 2's, then this). Seen now that could hold up B, C
+or D:
+- **B (steps 4 and 5):** her colours by the hour make a shot by night a pirate's act unless an
+  order hoisted them first (section 3). Step 4 fires the signal's guns and serves each round, so
+  the lead's word on section 3 is wanted before B's hash. The lights' order cannot give the top
+  lights (section 4, a fault of the engine before this step); step 4 draws her night signals and
+  would show it.
+- **C (steps 6 and 7):** none beyond the plan's. Step 7 reads channel-west's heights when the
+  chart session has built them, every region at full detail and only the piece in sight (n237).
+- **D (steps 8 and 9):** none. Step 9 paints with step 2's painter.
+
+## 0. The hash and the gate
+
+- **The hash:** 44d95e36 on `pkg-135-frame`, one commit on step 2 (0e7c5565) and the early word on
+  the sun (27b51b3c, on step 2's branch). This report is the commit after it, and nothing else.
+- **The trunk:** step 2 stands on the trunk at 70dd81c0, and so does this. The trunk has moved
+  since (9271cbef here, three files of its own, none of this step's), and is not merged.
+- **It touches the engine, and moves the rules' fingerprint.** `core.world.fingerprint_of`:
+  dfe98f0968a3a8eb on step 2, 4ad727cc496dd152 on the hash. Its five files of `freesail/` are
+  the sun (`core/sun.py`), the World's tick of it (`core/world.py`), her colours by the hour
+  (`world/signals.py`), and the snapshot's sun, lights and night signals (`api/queries.py`,
+  `api/viewer_flags.py`). Nothing under `data/` changes.
+- **`git diff --stat 27b51b3c 44d95e36`:**
+
+  ```
+   client/app.js                                                | 385 ++++++++++++++--
+   client/index.html                                            |   3 +-
+   client/shipgl.js                                             | 627 +++++++++++++++++++++++----
+   client/style.css                                             |   4 +
+   .../package135-step3/s3-1-day-orbit-home-smooth.webp         | Bin 0 -> 43024 bytes
+   .../pictures/package135-step3/s3-1-day-orbit-home.webp       | Bin 0 -> 42974 bytes
+   .../s3-2-day-fixed-starboard-beam-smooth.webp                | Bin 0 -> 28718 bytes
+   .../package135-step3/s3-2-day-fixed-starboard-beam.webp      | Bin 0 -> 28602 bytes
+   .../s3-3-top-lights-orbit-larboard-quarter-smooth.webp       | Bin 0 -> 23822 bytes
+   .../s3-3-top-lights-orbit-larboard-quarter.webp              | Bin 0 -> 23734 bytes
+   .../s3-fault86-bows-and-the-polacres-side.webp               | Bin 0 -> 116326 bytes
+   .../pictures/package135-step3/s3-sun-low-a-whole-degree.webp | Bin 0 -> 73850 bytes
+   .../s3-tartane-seams-before-after-pilot.webp                 | Bin 0 -> 209404 bytes
+   docs/dev/TuningNotes.md                                      | 132 ++++++
+   freesail/api/queries.py                                      |   7 +
+   freesail/api/viewer_flags.py                                 |  47 ++
+   freesail/core/sun.py                                         |  54 +++
+   freesail/core/world.py                                       |  35 +-
+   freesail/world/signals.py                                    |  32 ++
+   tests/conftest.py                                            |   5 +
+   tests/test_captain_trials.py                                 |  12 +-
+   tests/test_known_truths.py                                   |   7 +-
+   tests/test_ship_gl.py                                        |  68 ++-
+   tests/test_ship_gl_frame.py                                  | 374 ++++++++++++++++
+   tests/test_signals.py                                        |  54 +++
+   tests/test_view_payload.py                                   |  88 ++++
+   26 files changed, 1797 insertions(+), 137 deletions(-)
+  ```
+
+- **Both tiers whole on the hash:** owed, after step 2's (above). The tests this step touches,
+  and every pinned long day, were run here (section 9).
+- **Every pinned long day, step 2 beside the hash:** section 9, and the tiers' list when they are
+  run.
+
+## 1. What is carried, and how the view opens
+
+Everything on the card's two lists is carried from the pilot at 409042f, as its text, with step 1's
+instanced segments, dashes and `uNumShift` kept:
+- **`client/shipgl.js`:** the eye (`orbitOf`, `ORBIT_FOV`, `ORBIT_LOW_M`, `ORBIT_NEAR_M`); the
+  orbit's sea whole (`ORBIT_SEA_VS`, `ORBIT_SEA_FS`: the sky by Fresnel's rule, the glitter by
+  the wind's slopes with its disc and aureole, the haze, her lamps on the water, her shadow); the
+  placing in every shader back to the pilot's text (`COMMON`, `FILL_VS`, `SHADOW_VS`, and the
+  placing in `STROKE_VS` and `ROD_VS`); the eye's side of a face (`uOrbit`, `uEyeW`); her
+  lanterns (`lanternsOf`, `rigOf`, `LAMP_VS`, `LAMP_FS`, their constants, the glow in `draw`);
+  the constants the later steps' terms read (`FLASH_K`, `FALSE_FIRE_K`, `MAX_WAVES`,
+  `SEA_MARCH`, standing idle); and `draw`'s and `render`'s branches for all of it.
+- **Her hull's two lights, both kept** (V-g46, nudge 205): the pilot's, flat by figure, is the
+  default; step 1's smooth light is `&hull=smooth`. Each light test runs under both, and each
+  picture is taken under both (section 7).
+- **`client/app.js`:** `orbitHome`, `holdBearing`, `orbitControls` (the drag, the wheel, the
+  double-click) and `ORBIT_TILT`; `drawShipGL`'s orbit (the SVG's sky, sea, sea line and
+  effects hidden); `sunOf` (`&sun=`), `herLanterns` (`&lanterns=`) and `hazeOf`; `gameNow`,
+  `pageClock`, `CLOCK_LAG_S` and the frame loop (`clothFrame`, `startCloth`); and the testers'
+  switches `&light=`, `&shadow=` and `&aback=`, read in one place (`readSwitches`), where step
+  3b puts each part's setting.
+- **The view opens in the orbit at home** and turns with her (ruling B). Two controls on the
+  view's panel head give the fixed view and back, and lock the orbit's bearing to the world or
+  turn it with her again, where the pilot's keys O and w did. No letter is bound (V-g47, nudges
+  206 and 207); the brackets still turn the view a point at a time in both views.
+- **The orbit's words** (how to drag, turn the wheel and double-click) are a notice laid over the
+  foot of the view, gone at the eye's first move. They are not a line of the log (nudge 193,
+  item 5). They lie over the view so that its size does not change when they go.
+- **The fixed view's sea runs the panel's whole width** (nudge 194).
+- **Gunfire until step 4:** in the orbit the SVG's effects are hidden, as the pilot hid them, and
+  this step draws none of its own. So in the orbit no flash or smoke is drawn until step 4. The
+  fixed view keeps the SVG's under the canvas. Only a page opened with `?view=webgl` sees this.
+
+## 2. The sun served (the lead's ruling, nudge 237)
+
+**What is served.** The snapshot's `sun` is `{bearing_deg, altitude_deg}` and nothing else of the
+sun: its true bearing from her to a whole degree and its altitude to a tenth, as of the clock's
+last whole minute. The World works it on the tick its minute begins, from her true place on that
+tick, and keeps it with the minute it stands for (`World.sun_served`, `_tick_sun`). The figures
+are named constants in `freesail/core/sun.py`, so that the owner may overturn them:
+`SERVED_ALTITUDE_STEP_DEG = 0.1`, `SERVED_BEARING_STEP_DEG = 1.0`, `SERVED_EVERY_S = 60`. The
+bearing is worked by `Sun.azimuth_deg`, from the same declination and hour angle as the
+elevation. The stand-in of step 1 is gone; the pilot's `sunAt` stays, for the tests' days.
+
+**How the view eases, and never extrapolates** (`client/app.js`, `takeSun`, `sunDrawn`,
+`SUN_EASE_S = 60`):
+- A sun served for the minute after the last is eased to from the sun drawn at that moment,
+  linearly in altitude and in bearing (the short way round), over 60 s of the game's clock from
+  the minute's own tick.
+- The fraction is held at 1, so the drawn sun never passes the last served value. It reaches each
+  value a minute after it is served: the drawn sun runs up to a minute behind, as ruled.
+- A fresh page, or a clock moved on by more than a minute, or back, draws the served sun at once.
+- With the clock held, the drawn sun stands, because it is eased on the game's clock and not the
+  page's.
+
+**How it behaves when the bearing steps a degree and holds** (n236b). Measured with the engine's
+own sun over whole days (TuningNotes, step 3): with the sun under 10°, the served bearing holds
+four to seven minutes between steps (means 4.9 to 6.5 min at 37.5° and 50° N); between 10° and
+40°, four to eight (means 4.3 to 7.2); near noon high in summer, one to seven (means 2.5 and 2.8).
+So at a low sun the drawn sun, and her shadows with it, creep for one minute after each step and
+then stand for four to seven. The altitude's tenth moves most minutes meanwhile.
+
+**What I would change: nothing within the ruling.** Easing over the last hold's length would
+make the creep a steady turn, but the drawn sun would then run up to seven minutes behind,
+against the ruling's minute. Smoother is had only by a finer bearing.
+
+**The picture check: a degree shows** (n236b, n237).
+- The view draws no land and no other ship until steps 6 and 7, so the check is her own rig and
+  her long shadow on the water at a low sun (steps 6 and 7 look again).
+- The sun at 2°, at bearings of 300.0°, 300.1° and 301.0°, in the fixed view and in the orbit: a
+  tenth changes 245 and 1,038 pixels, a degree 1,319 and 4,229.
+- The long shadows' edges on the water move 2 to 6 px for a degree at the view's edge, and a pixel
+  or less for a tenth.
+- So the degree's step is seen, as a small creep of the long shadows a minute long. By the
+  ruling's own word it is brought back, and (b') (the bearing to a tenth) is to be weighed
+  again. The picture: `s3-sun-low-a-whole-degree.webp`, the pixels a degree changes in red.
+
+## 3. Her colours by the hour (the lead's ruling 3): built, and a consequence to rule
+
+**Built** (`freesail/world/signals.py`, `colours_by_the_hour`; `World._tick_sun`):
+- At the sun's crossing her own colours, where they fly, are hauled down at sunset. They are
+  hoisted again at sunrise where the sun hauled them down and no order has moved them since.
+- False colours, the ensign union down, a flag of truce and colours struck are each an order's or
+  the action's, and stand; so do colours hoisted by order in the night.
+- The log has one ROUTINE line each time (`colours.hour`). `Colours.by_hour` keeps the tick the
+  sun hauled them down. A checkpoint from before loads with it None, the class's default.
+- By the code, every crewed hull's World ticks the sun as hers does (`world/crews.py`). So a
+  station's, a prize's or a promoted stranger's colours come down at her own sunset too; no
+  test here meets one. The view draws what is served, as the pilot did.
+- **The pins:** every pinned long day is step 2's log line for line, data and all, with the
+  colours' lines alone added (section 9).
+
+**The consequence, for the lead before B** (found reading the action's code; no test meets it).
+- `combat.action._recognition` holds a ship's first shot under her own false or no colours to be
+  a pirate's act. Before this step her colours flew all night, so a shot by night was under her
+  colours. Now, unless an order hoisted them, a shot by night is under none: "a pirate's act by
+  the law of nations", the ports' stance turned.
+- The same for a crewed stranger at her own sunset. Her colours down, the player's lookout reads
+  her by night as "a stranger, her colours not made out". A shot at her is then judged
+  unrecognised, unless the signal, the hail or her own fire made her out.
+- **Proposed** (the lead's to rule; not built, since `freesail/combat/action.py` is not in this
+  step's row): a ship opening fire by night with her colours down by the hour hoists them for
+  the action, one line in the log, as a ship going into action did. Or: the law of nations' rule
+  reads colours hauled down by the hour as not a ruse. Either is a few lines and moves the long
+  days that fight at night; neither is built here.
+- **A start by night:** the colours stand as the scenario leaves them until the first sunset. So
+  a game begun at night flies them (step 3's third picture). Whether a start by night should
+  begin with them down is the lead's; the days begun at night would move.
+- No period source is quoted for the hour beyond the ruling's own words.
+
+## 4. Her lights and night signals served (the lead's ruling 4), and a fault of the engine
+
+- **Served** in the snapshot's own entries, beside her flags (`api/viewer_flags.py`, `lights`
+  and `night_signals`, moved from the pilot's route `own_lights`): her lights as her locker
+  holds them, in the order's words (`stern lantern`, `top lights`, `a lantern at her nets`, or
+  `none`); and her night signals made and not hauled down, each with its words, book, meaning
+  and ticks. A private signal or its reply is served here only when shown by lights or fire; by
+  day it is flags, served as `hoists`. Step 4 draws the signals.
+- **The view draws each served light and none other** (the test of section 8).
+- **A fault of the engine, before this step, not mended here** (`freesail/orders/signals.py` is
+  not in the row). "Hoist the top lights" hoists a stern lantern. The order's verb is read
+  right, but its words are matched against `_FORMS[10]`, which is "haul down the signal";
+  "hoist the lights" is `_FORMS[11]`. The match fails, and the lights fall to the default, a
+  stern lantern. The pilot's third picture shows the same single lantern, so the pilot had the
+  fault too. **Proposed:** look the form up by its verb, not its place. It moves every long day
+  that hoists the top lights.
+
+## 5. 1b's findings, mended or weighed
+
+- **The seams in her shadow, mended at the cause.** The shadow's lift along the face's normal
+  was a fixed 1.5 texels, too little where her face turns from the sun. It is now 1.5 texels
+  over the cosine, to at most `SHADOW_LIFT_MOST = 8` (`client/shipgl.js`, `SHADOWED`). On the
+  tartane with her bouffette at eight facings, the pixels apart from a lift that clears every
+  seam fall from 134,587 to 28,481; the sails' true shadows stand. The picture, old and new
+  beside the pilot's: `s3-tartane-seams-before-after-pilot.webp`. The figures: TuningNotes.
+- **The figures' pass at the picture's samples: weighed, not built.** Four samples a pixel
+  against its centre, on the frigate under working sail at four facings: the centre is not the
+  majority in 325 to 502 pixels (of 113,155 drawn at 120°), 54 to 64% of them the jib's or the
+  fore topmast staysail's, where the two overlap. The pass's time goes from 3.5 to 3.8 ms to 6.0 to
+  7.1 ms. The lead's to weigh. Seen with it: the words name "fore topmast_staysail", the key's
+  underscore unturned (before this step).
+- **The driver's stall:** the browser's "GPU stall due to ReadPixels" is given four times by each
+  fresh browser, in every view, and the page calls `readPixels` no time. The frame loop adds no
+  read; the warning is the browser's own.
+
+## 6. Fault 86's bows and the polacre's side (nudge 184), for the owner
+
+The xebec's and the polacre's files are not on the trunk nor on step 2. They were drawn from their
+viewer branches' trees with this step's `client/shipgl.js`, in both views, with the SVG beside:
+`s3-fault86-bows-and-the-polacres-side.webp`. The polacre's carried wale is in neither her file
+nor her viewer (no `wales_m`), so her side is drawn as it stands; the wale is the owner's proposal
+to choose. A mend, if the owner's choice needs one, is a hash of today's view.
+
+## 7. The pictures
+
+In `docs/design/pictures/package135-step3/`, named as the pilot's on the plan branch
+(`docs/design/pictures/package135-pilot/`, not on the trunk), each under the pilot's flat light
+(the default) and again with `-smooth`:
+- `s3-1-day-orbit-home`: matches the pilot's closely, the same tick (420) and the sun served at
+  286° and 18.2°.
+- `s3-2-day-fixed-starboard-beam`: the same; the sea runs the panel's whole width (nudge 194),
+  where the pilot's ran to the box's.
+- `s3-3-top-lights-orbit-larboard-quarter`: a single stern lantern, as the pilot's, by the fault
+  of section 4. Her colours fly, the game begun after sunset (section 3).
+- The view is 914 by 411 here against the pilot's 914 by 435, the caption's band outside it.
+- Beside them: the low sun (section 2), the seams (section 5) and fault 86's (section 6).
+
+## 8. The tests
+
+- **New, `tests/test_ship_gl_frame.py`:** the sea and the sky reach the canvas's edges at three
+  panel shapes; her lanterns drawn as served and none other; the testers' switches set her hull's
+  light, the press, the light and the shadows; the orbit's controls on the panel, and its eye
+  moved by the drag, the wheel and the double-click; no letter typed outside the order box
+  changes the view; the sun drawn holds with the clock held and runs between the suns served
+  (slow, in `SLOW_TESTS`). Its page is its own module fixture (`DAY_FIXTURES`), built by the
+  same code as `tests/test_ship_gl.py`'s.
+- **Moved, `tests/test_ship_gl.py`:** its browser and held game became plain generators
+  (`chromium`, `held_game`) for both files' fixtures; the pose test runs under both hull lights;
+  the stand-in's sun test is rewritten as "the sun drawn is the sun served, and no true place
+  moves it".
+- **New in `tests/test_signals.py`:** her colours down at sunset and up at sunrise unless an order
+  moved them.
+- **New in `tests/test_view_payload.py`:** the sun served as a bearing and an altitude and
+  nothing else, by value; it holds through its minute and moves only on the minute; her lights
+  and night signals served as her locker's words. The pattern that finds a word of the sun in a
+  field was narrowed: "angle" alone is a sail's or a brace's.
+- **`tests/conftest.py`:** the new file's fixture in `DAY_FIXTURES`, and its slow test in
+  `SLOW_TESTS`.
+
+## 9. Pins moved, old beside new
+
+Each long day pinned in the tests was run on step 2 and on step 3, and its whole log read event by
+event. On step 3 each is step 2's, with the colours' lines alone added:
+
+| The day | Step 2 | Step 3 | Added |
+|---|---|---|---|
+| `GATE_5A_DAY` | 683, 1ff738c8bf48ed2d | 685, e51b6cee436d8eae | down 56986, up 85195 |
+| `TRIAL_STATION_STRANGER` | 818, 44c4e7636c10355d | 819, 843b7eacc0707614 | down 57697 |
+| `TRIAL_STATION_LEE_SHORE` | 1591, ed2d603670162bf4 | 1592, f2bcbafd225aaca0 | down 57651 |
+| `GATE_5B_THICK` | 474, 631bf1138e0f502e | the same | none |
+
+- The lee shore's digest is not asserted (the lead at package 88). Its pinned comment's
+  6e88e97cbdffac7b was already stale on step 2 here; its line count is pinned, and moves.
+- The old letters' save and the officer's brief pass unmoved.
+- Every moved pin has its old figure beside it in the test's comment, and in TuningNotes.
+- Run here on the hash's tree, with `--slow`: the moved pins, the gale's replay,
+  `tests/test_sun.py`, `tests/test_signals.py`, `tests/test_view_payload.py` and
+  `tests/test_conftest_lists.py`, 65 passed; `tests/test_ship_gl.py`,
+  `tests/test_ship_gl_frame.py`, `tests/test_ship_gl_depth.py` and `tests/test_page_keys.py`, 77
+  passed. Before the pins moved, `tests/test_letters.py`'s old save and `tests/test_officer.py`
+  passed beside them (78 passed, the three pins failed).
+- The tiers' list of every long day, step 2 beside the hash, is owed with the tiers.
+
+## 10. Files the step's row does not name
+
+The card names `client/shipgl.js`, `client/app.js` and the engine's part. Each other file is one
+the work could not do without:
+- `freesail/world/signals.py` and `freesail/core/world.py`: her colours by the hour, and the sun's
+  minute.
+- `freesail/api/viewer_flags.py` and `freesail/api/queries.py`: the snapshot's sun, lights and
+  night signals.
+- `client/index.html` and `client/style.css`: the view's two controls, and the orbit's words laid
+  over the view.
+- `tests/conftest.py`, `tests/test_ship_gl.py`, `tests/test_signals.py`,
+  `tests/test_view_payload.py`, `tests/test_known_truths.py`, `tests/test_captain_trials.py`, and
+  the new `tests/test_ship_gl_frame.py`.
+- `docs/design/pictures/package135-step3/`, `docs/dev/TuningNotes.md` and this report.
+
+Two files outside the row are not edited, each with its proposal: `freesail/combat/action.py`
+(section 3) and `freesail/orders/signals.py` (section 4).
+
+## 11. The count against the pilot (`tools/pilot_count.py 409042f1 .`)
+
+| File | The pilot's units | The step's | As the pilot | Changed | To come | Own |
+|---|---|---|---|---|---|---|
+| `client/shipgl.js` | 163 | 127 | 84 | 17 | 62 | 27 |
+| `client/app.js` | 112 | 78 | 44 | 15 | 53 | 18 |
+
+At step 3's start `client/shipgl.js` stood at 62 as the pilot, 21 changed, 80 to come and 26 own.
+
 # Package 135, step 3 begun: the sun's question for the lead, brought early (report)
 
 The pilot's builder, 12 December 2026, for the lead. After nudge 236 the coordinating session
