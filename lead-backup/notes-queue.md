@@ -1434,3 +1434,6 @@ BOTH READERS PASS WITH FINDINGS on efabb6ba. 128-3 NOW WAITS ON: 136 on the trun
 Cloud slow: trunk check 2030: 3 of 6 green, 3 running. 147-1b run 249 attempt 2: browser plans + pace QUEUED (all slow shards + lint green from attempt 1). 136 run 248: shards 0 and 2 failed (known clock tests alone), shard 4 STILL RUNNING; rerun-failed-jobs once when it ends (force-cancel if the pace job holds it). 128-3 run 250 + check 2035 queued; road check 2039, 144 check 2040 queued. Load 3.
 Readers out: M2 (road seeds, waiting on its own runs), X and Y (144).
 Branch heads: frame f51fd1d9 (unnamed); others unmoved (138 e5960509, tack a4d3bed1, credits 70517db6, heave-to 2df623fa, xebec-words 0e84ea76, seats 27b51b3c).
+
+== 2026-12-12 05:11 UTC ==
+NUDGE 245 PUSHED: step 3's sunset line ("The colours hauled down, the sun being set.") agreed; "at quarters or in action" stands; the owner's "Yes, all three" RECORDED AS RELAYED (section 7); fault 118 (the tartane's note 0.16 vs 0.26 m). The view's step 3: claude/pkg-135-frame 1194caec, report 6c883391 (unnamed). Polacre's wale in: claude/pkg-90-polacre 7048ebfb. NEXT NUDGE 246. NEXT FREE FAULT 119 (115-117 kept for 136's record).
