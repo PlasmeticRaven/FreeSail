@@ -13872,6 +13872,12 @@ BLOCKS_TEST_STEPS_AT_MOST = 530  # what the world's tide adds to it, a cell
 # the calls with nothing over: a sort or a search by a function is a call more, and fails
 # (a copy made by a type itself, `dict(...)`, `tuple(...)`, `bytes(...)`, is not counted as
 # a call by the interpreter and is a few steps: the bytes held, below, are for those)
+# These two are meant to turn red when a call is added anywhere on a fresh cell's road, a
+# harmless tidying of `geo.bearing_and_distance` among them (a helper taken out is a call
+# more): the count cannot tell a helper from a search. When it does: read what was added;
+# if it is the same work, measure again (`_steps_and_calls` over the three hundred cells,
+# divided by three hundred) and move the figure, old beside new, with the reason. Fewer
+# calls pass.
 FRESH_CELL_CALLS_AT_MOST = 54  # Python functions entered, a fresh cell, either tide
 FRESH_CELL_C_CALLS_AT_MOST = 544  # C functions called, a fresh cell, either tide
 KEPT_CELL_STEPS_AT_MOST = 53  # a cell once worked, asked for again

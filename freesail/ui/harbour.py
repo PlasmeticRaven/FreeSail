@@ -364,7 +364,11 @@ class Door:
             return list(self.lines)[start:], self.count
 
     def say(self, text: str) -> None:
-        if not self.running or self.proc.stdin is None:
+        if not self.running:
+            # her process is gone: said as the page will say it, also in the moment
+            # before she is read out, when her pane still reads "running"
+            raise HarbourError(f"The {self.words()} has ended.", 409)
+        if self.proc.stdin is None:
             raise HarbourError(f"The {self.words()} is not running.", 409)
         self._add(f"owner> {text}")
         try:
@@ -377,6 +381,15 @@ class Door:
         """The door's own Ctrl-C where the platform has one (it releases its station and
         says so), else ended; either way within `STOP_WAIT_S`."""
         if not self.running:
+            # gone of herself: nothing to stop, and she is not marked stopped. But a stop
+            # asked of a door not yet read out (her reader behind, or held by something
+            # she started) closes her now, the reader given the stop's own wait first, so
+            # that the answer to the stop is "ended" and not "running" for ten seconds
+            if self.code is None:
+                self._reader.join(timeout=STOP_WAIT_S)
+                code = self.proc.poll()
+                if code is not None and self.code is None:
+                    self._close(code)
             return
         self.stopped = True
         with contextlib.suppress(OSError, ValueError):

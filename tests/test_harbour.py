@@ -1202,7 +1202,7 @@ def _stood_down(door) -> None:
 
 
 def test_a_door_that_ended_of_itself_is_not_stopped_by_the_stand_down_that_finds_it_gone(
-    tmp_path,
+    tmp_path, monkeypatch
 ):
     """Package 128, step 3 (the lead's reader, on this step's first mend of the door): a
     seat's door whose station was released ends of itself, and the stand-down that waited
@@ -1213,6 +1213,7 @@ def test_a_door_that_ended_of_itself_is_not_stopped_by_the_stand_down_that_finds
     import threading
 
     from freesail.agents import local
+    from freesail.ui import harbour as harbour_mod
     from freesail.ui.harbour import Door
 
     held = threading.Event()
@@ -1232,15 +1233,21 @@ def test_a_door_that_ended_of_itself_is_not_stopped_by_the_stand_down_that_finds
     )
     try:
         assert door.proc.wait(timeout=30) == local.EXIT_RELEASED
-        _stood_down(door)  # finds her gone: nothing to stop
+        # the stop's wait for her reader cut short: it is the reader's absence that is
+        # tried, not six seconds of it
+        monkeypatch.setattr(harbour_mod, "STOP_WAIT_S", 0.3)
+        _stood_down(door)  # finds her gone: nothing to stop, and she is closed as ended
         assert door.stopped is False
-        assert door.state()["state"] == "running"  # her code and last line not yet there
+        asked = door.state()
+        assert asked["state"] == "ended" and asked["code"] == local.EXIT_RELEASED
+        assert door.output()[0][-1].endswith("its station was released. ==")
     finally:
         held.set()
         door._reader.join(timeout=30)
     after = door.state()
     assert after["state"] == "ended" and after["code"] == local.EXIT_RELEASED
-    assert door.output()[0][-1].endswith("its station was released. ==")
+    lines = door.output()[0]
+    assert len(lines) == 1 and lines[0].endswith("its station was released. ==")
 
 
 def test_the_first_door_of_a_fresh_process_stood_down_is_said_ended_and_released(tmp_path):
@@ -1452,6 +1459,182 @@ def test_a_door_stopped_waits_for_its_reader_and_its_closing_line_is_its_last(tm
     assert lines[:-1] == ["up", *last_words] and count == len(lines)
     assert lines[-1].endswith(": stopped from the harbour. ==")
     assert door.state()["state"] == "stopped"
+
+
+def test_two_who_close_a_door_at_once_write_one_closing_line(tmp_path):
+    """The closing line and the code are written under a lock (`Door._close`): her reader
+    held inside the writing of the closing line while her state is asked for past the
+    reader's ten seconds, which closes her too. The second waits at the lock and finds
+    her closed; with no lock it would write a second closing line (the lead's reader:
+    the lock taken out, nothing failed). The lock is watched, not timed: the test goes on
+    when the second closer has come to it."""
+    import threading
+
+    from freesail.ui import harbour as harbour_mod
+    from freesail.ui.harbour import Door
+
+    in_the_line, let_go = threading.Event(), threading.Event()
+    came = threading.Semaphore(0)
+    now = [0.0]
+
+    class WatchedLock:
+        """The door's own lock, saying each time one comes to it."""
+
+        def __init__(self, lock) -> None:
+            self.lock = lock
+
+        def __enter__(self):
+            came.release()
+            return self.lock.__enter__()
+
+        def __exit__(self, *exc):
+            return self.lock.__exit__(*exc)
+
+    class HeldDoor(Door):
+        def _add(self, line: str) -> None:
+            if line.startswith("== The ") and not in_the_line.is_set():
+                in_the_line.set()  # the reader, inside the lock, its line not yet written
+                let_go.wait(30)
+            super()._add(line)
+
+        def _now(self) -> float:
+            return now[0]
+
+    door = HeldDoor(
+        "d1", "local", "watcher", [sys.executable, "-c", "import sys; sys.exit(3)"], cwd=tmp_path
+    )
+    door._closing = WatchedLock(door._closing)
+    asked: list[dict] = []
+    second = threading.Thread(target=lambda: asked.append(door.state()))
+    try:
+        assert door.proc.wait(timeout=30) == 3
+        assert in_the_line.wait(30) and came.acquire(timeout=30)  # the reader, at the lock
+        assert door.state()["state"] == "running"  # the first look: the ten seconds begin
+        now[0] += harbour_mod.READ_OUT_WAIT_S
+        second.start()  # a look past the ten seconds: it closes her too
+        assert came.acquire(timeout=30)  # and has come to the lock the reader holds
+        assert door.output() == ([], 0)
+    finally:
+        let_go.set()
+        second.join(timeout=30)
+        door._reader.join(timeout=30)
+    assert asked and asked[0]["state"] == "ended" and asked[0]["code"] == 3
+    lines, count = door.output()
+    assert count == 1 and lines[0].startswith("== The local runner at the watcher has ended")
+
+
+def test_a_line_said_to_a_door_whose_process_is_gone_is_refused_as_ended(tmp_path):
+    """`say` to a door whose process has gone is refused in the page's own word, "has
+    ended", also in the moment before she is read out, when her pane still says
+    "running" (the reader held here): "is not running" beside a pane that said running
+    read as a contradiction (this step's readers)."""
+    import threading
+
+    from freesail.ui.harbour import Door, HarbourError
+
+    held = threading.Event()
+
+    class HeldDoor(Door):
+        def _read(self) -> None:
+            held.wait(30)
+            super()._read()
+
+        def _now(self) -> float:
+            return 0.0
+
+    door = HeldDoor(
+        "d1", "local", "watcher", [sys.executable, "-c", "import sys; sys.exit(3)"], cwd=tmp_path
+    )
+    try:
+        assert door.proc.wait(timeout=30) == 3
+        assert door.state()["state"] == "running"
+        with pytest.raises(HarbourError) as refused:
+            door.say("are you there")
+        assert str(refused.value) == "The local runner at the watcher has ended."
+        assert door.output() == ([], 0)  # and her pane takes no "owner>" line
+    finally:
+        held.set()
+        door._reader.join(timeout=30)
+    with pytest.raises(HarbourError) as refused:
+        door.say("are you there")
+    assert str(refused.value) == "The local runner at the watcher has ended."
+
+
+def test_a_stop_asked_of_a_door_gone_and_not_read_out_closes_her_as_ended(tmp_path, monkeypatch):
+    """A door that has died while something she started holds her pipe (her reader held
+    here), and the owner presses stop: she is closed there and then, as ended and not as
+    stopped, where the press answered "running" for the reader's ten seconds (the lead's
+    reader)."""
+    import threading
+
+    from freesail.ui import harbour as harbour_mod
+    from freesail.ui.harbour import Door
+
+    held = threading.Event()
+
+    class DeafDoor(Door):
+        def _read(self) -> None:
+            held.wait(60)
+            super()._read()
+
+        def _now(self) -> float:
+            return 0.0  # the reader's ten seconds never run out: the stop closes her
+
+    door = DeafDoor(
+        "d1", "local", "watcher", [sys.executable, "-c", "import sys; sys.exit(1)"], cwd=tmp_path
+    )
+    try:
+        assert door.proc.wait(timeout=30) == 1
+        assert door.state()["state"] == "running"
+        monkeypatch.setattr(harbour_mod, "STOP_WAIT_S", 0.3)
+        door.stop()
+        after = door.state()
+        assert after["state"] == "ended" and after["code"] == 1 and door.stopped is False
+        lines, count = door.output()
+        assert count == 1 and lines[0].endswith("it failed (its last lines say why). ==")
+    finally:
+        held.set()
+        door._reader.join(timeout=30)
+    assert door.output()[1] == 1
+
+
+def test_a_released_seats_door_that_outlives_its_grace_is_stopped(tmp_path, monkeypatch):
+    """`Harbour._stop_seat_door`, the other branch: a seat's door whose station the game
+    has released is given its grace to end of itself, and one that does not is stopped:
+    said stopped, with "stopped from the harbour" (this step's third reader: a copy that
+    never stopped it passed every test)."""
+    from freesail.ui import harbour as harbour_mod
+    from freesail.ui.harbour import Door
+
+    up = threading.Event()
+
+    class SaysWhenUp(Door):
+        def _add(self, line: str) -> None:
+            super()._add(line)
+            if line == "up":
+                up.set()
+
+    door = SaysWhenUp(
+        "d1",
+        "api",
+        "officer of the watch",
+        [sys.executable, "-c", "import time; print('up', flush=True); time.sleep(600)"],
+        cwd=tmp_path,
+        by="the director",
+    )
+    try:
+        assert up.wait(30) and door.running
+        monkeypatch.setattr(harbour_mod, "SEAT_DOOR_GRACE_S", 0.3)  # the grace, not twenty seconds
+        _stood_down(door)
+        after = door.state()
+        assert not door.running and door.stopped is True
+        assert after["state"] == "stopped" and after["code"] is not None
+        assert door.output()[0][-1].endswith(": stopped from the harbour. ==")
+    finally:
+        if door.proc.poll() is None:
+            door.proc.kill()
+            door.proc.wait(timeout=30)
+        door._reader.join(timeout=30)
 
 
 def test_a_door_that_dies_is_said_so_in_its_pane(tmp_path):

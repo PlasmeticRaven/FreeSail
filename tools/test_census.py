@@ -1716,7 +1716,14 @@ def cmd_browser_skips(args) -> None:
     for name, why in found:
         print(f"skipped in a browser test's file: {name}: {why}")
     if found:
-        raise SystemExit(f"{len(found)} skipped in the files that want a browser ({stems})")
+        raise SystemExit(
+            f"{len(found)} skipped in the files that want a browser, each named above with "
+            f"the skip's words. Any skip in a test file that names Playwright ({stems}) "
+            "fails the shard, whatever its reason: a test that wants a browser must run "
+            "here, and a test that skips for a reason of its own (a package not installed, "
+            "a tool not found) belongs in a file that names no browser: move it there, or "
+            "make what it wants present on the shard."
+        )
     print(f"no test skipped in the files that want a browser ({', '.join(stems)})")
 
 
