@@ -10,12 +10,12 @@ Her truths, 7-720 to 7-725 (the plan's table; Pol-D §14's P1 to P6), are writte
 numbers where they hold on the tree as it stands, each a state: 7-720 (P1, her particulars hold
 their sources), 7-722 (P3, hove to within truth 12's band, by truth 12's road and by `heave to`
 alone, under her lying-to canvas where the wind wants it), 7-723 (P4, "amener en paquet"), 7-724
-(P5) for her wear, her lateens changed and left, and 7-725 (P6, a pole mast lost is a whole mast
-lost). 7-721 (P2, a point nearer the wind than a brig of her size) stays drafted in her design: it
-waits on A8, which tunes the lateen row, as the tartane's 7-682 does; her polar is recorded beside
-the merchant brig's here, not pinned to a point nearer. 7-724's tack waits on the engine: she
-misses stays, her main's yards, her head yards by `head_and_after_yards`, held aback abaft her
-centre of lateral resistance while her mizen topsail's yard swings (her report, for the lead).
+(P5) for her wear and her tack, her lateens changed and left, and 7-725 (P6, a pole mast lost is a
+whole mast lost). 7-721 (P2, a point nearer the wind than a brig of her size) stays drafted in her
+design: it waits on A8, which tunes the lateen row, as the tartane's 7-682 does; her polar is
+recorded beside the merchant brig's here, not pinned to a point nearer. 7-724's tack is read by her
+build under a fresh breeze, and from one she misses stays and is brought round by the stern (the
+engine's tack reading; the lead's nudges 204 and 226).
 """
 
 from __future__ import annotations
@@ -917,9 +917,159 @@ def test_truth_7_723_amener_en_paquet_her_upper_sails_lowered_onto_the_lower_yar
             assert lowered in said, (path, said)
 
 
+# Truth 7-724 (P5), her tack (the lead's nudges 204 and 226), in her own settle from 04:00: the
+# seconds from the order to her tack's end, pinned a sixth either way about the measure (the
+# tartane's rule, JUDGEMENT), in each wind of `TACK_KN`. Under a fresh breeze
+# (`scripts.READING_TACK_KN`, 17 kn) she comes through by the head; from it, 17 itself included,
+# she is told at "ready about" that she will hardly stay, and is brought round by the stern
+TACK_KN = (8.0, 12.0, 15.0, 17.0, 20.0, 22.0, 25.0)
+TACK_S = {
+    (HER, "tack ship"): (450, 459, 476, 542, 568, 592, 631),
+    (HER, "tack ship and leave the lateens"): (268, 206, 181, 373, 327, 299, 265),
+    (WAR, "tack ship"): (390, 361, 369, 415, 430, 448, 473),
+    (WAR, "tack ship and leave the lateens"): (250, 170, 166, 357, 315, 284, 250),
+}
+TACK_ROWS = [(path, order, kn) for (path, order) in TACK_S for kn in TACK_KN]
+
+
+@pytest.mark.parametrize(
+    "path, order, wind_kn",
+    TACK_ROWS,
+    ids=[f"{Path(p).stem}-{o[10:] or 'shifted'}-{kn:g}-kn" for p, o, kn in TACK_ROWS],
+)
+def test_truth_7_724_she_tacks_by_the_head_under_a_fresh_breeze_and_by_the_stern_from_one(
+    path, order, wind_kn
+):
+    """P5 (Pol-D §14, §5.3; the lead's nudges 204 and 226): by the wind on the starboard tack
+    under plain sail, `tack ship` ends on the new tack in every wind, with her lateens shifted to
+    leeward of their masts or, with "and leave the lateens", left against them on the bad hand.
+    Under a fresh breeze (`READING_TACK_KN`) she comes through by the head, her main's yards
+    swung with her after yards at "mainsail haul" ("Tacked"). From it she is told at "ready
+    about" what she will do, and missing stays she is brought round by the stern ("Missed stays
+    and wore round", fault 85).
+
+    Measured (seed 7, her settle from the scenario's 04:00), the order to her tack's end, in 8, 12,
+    15, 17, 20, 22 and 25 kn: the trader, her lateens shifted, 450, 459, 476, 542, 568, 592 and
+    631 s; left, 268, 206, 181, 373, 327, 299 and 265 s; the polacre of war, shifted, 390, 361, 369,
+    415, 430, 448 and 473 s; left, 250, 170, 166, 357, 315, 284 and 250 s. The trader with her
+    lateens shifted is said to have fallen off as her tack ends in 8 kn (79 degrees off, two knots
+    of way), 17 kn (170 degrees, three knots) and 20 kn (82 degrees, five knots); she is on the new
+    tack. Old, her tack not pinned (the engine before the tack reading, 15 kn, her first commit's
+    notes): the trader missed stays at 533 s with her lateens shifted, and with them left came round
+    by the stern, "Tacked" at 457 s; the polacre of war, "Tacked" at 440 s, having fallen back and
+    come round before the wind."""
+    from freesail import units
+    from freesail.evolutions.scripts import HELD_ABACK_WORDS, READING_TACK_KN
+
+    w = _settled(path, wind_kn)
+    start = w.clock.tick
+    assert w.submit(order).kind == "order.accepted"
+    measured = TACK_S[(path, order)][TACK_KN.index(wind_kn)]
+    w.run(measured + measured // 6 + 1)
+    lines = [e for e in w.log if e.tick > start]
+    ends = [
+        e
+        for e in lines
+        if e.kind in ("ship.tacked", "ship.wore", "ship.missed_stays", "evolution.failed")
+    ]
+    assert [e.kind for e in ends] == ["ship.tacked"], [(e.kind, e.text) for e in ends]
+    assert abs((ends[0].tick - start) - measured) <= measured / 6, ends[0].tick - start
+    assert w.ship.dyn.tack == "larboard"
+    by_the_head = wind_kn < READING_TACK_KN
+    warned = [e for e in lines if e.kind == "ship.tack_warned"]
+    if by_the_head:
+        assert ends[0].text.startswith("Tacked;"), ends[0].text
+        assert not ends[0].data.get("by_the_stern")
+        assert warned == []
+    else:
+        assert ends[0].text.startswith("Missed stays and wore round;"), ends[0].text
+        assert ends[0].data.get("by_the_stern") is True
+        assert len(warned) == 1, [e.text for e in warned]
+        felt = warned[0].data["wind_kn"]
+        assert abs(felt - wind_kn) < 1.0, felt
+        strength = units.describe_wind_strength(units.knots_to_ms(round(felt)))
+        assert warned[0].text == f"The wind {round(felt)} knots, {strength}: {HELD_ABACK_WORDS}"
+    sails = w.ship.sails
+    sides = (sails["fore.lateen"].lug_side, sails["mizzen.lateen"].lug_side)
+    if order == "tack ship":
+        assert sides == ("starboard", "starboard")  # to leeward of their masts, the new lee
+    else:
+        assert sides == ("larboard", "larboard")  # on the bad hand, against their masts
+
+
+# Truth 7-724 (P5), the odds (the lead's nudge 226): the first ten seeds of her forty-seed table,
+# in its own harness, at 15 kn and 17 kn, either side of `READING_TACK_KN`; those left on the old
+# tack are pinned no wider than the measure needs, the measure beside. Her table, every wind of
+# `TACK_KN` and forty seeds a wind, is in docs/dev/TuningNotes.md under her section: it is to be
+# measured again whenever the tack's script or her rig's rule changes, and these counts with it.
+ODDS_SEEDS = range(10)
+# Measured (seeds 0 to 9), through by the head / round by the stern / left on the old tack: the
+# trader 10/0/0 in 15 kn and 5/5/0 in 17; the polacre of war 10/0/0 and 9/0/1. The one left is
+# seed 1, read under the line (the wind felt at "ready about" under 17 kn); of her forty in 17 kn,
+# seeds 1 and 21 (the lead's nudge 231: accepted and recorded)
+ODDS_LEFT = {(HER, 15.0): 0, (HER, 17.0): 0, (WAR, 15.0): 0, (WAR, 17.0): 1}
+ODDS_LEFT_SEEDS = {(WAR, 17.0): [1]}
+# Her table's settle: the trader's tack waits behind her trim, which a settle of 900 s leaves
+# unended (her report, section 10)
+ODDS_SETTLE_S = {HER: 2400, WAR: 900}
+TACK_ENDS = ("ship.tacked", "ship.missed_stays", "evolution.failed")
+
+
+def _a_tack_of_her_table(path: str, wind_kn: float, seed: int) -> str:
+    """One tack of her forty-seed table (her report, section 10): the wind from the north at
+    `wind_kn` with the scenario's own gusts and shifts, her head 292.5 at 5 kn, `set plain sail`
+    and `trim sails` every 120 s after the first 240 for her table's settle, then `tack ship`.
+    How it ends: "through" by the head, "round" by the stern onto the new tack, "left" on the old
+    tack, fallen off (`ship.missed_stays`), "refused" for want of way, or "none" in an hour."""
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+
+    scenario = Scenario(
+        wind_from_deg=0.0, wind_speed_kn=wind_kn, ship_heading_deg=292.5, ship_speed_kn=5.0
+    )
+    w = make_world(seed, path, scenario)
+    w.submit("set plain sail")
+    for i in range(ODDS_SETTLE_S[path]):
+        if i % 120 == 0 and i > 240:
+            w.submit("trim sails")
+        w.tick()
+    seen = len(w.log.all())
+    w.submit("tack ship")
+    for _ in range(3600):
+        w.tick()
+        new = w.log.all()[seen:]
+        seen += len(new)
+        end = next((e for e in new if e.kind in TACK_ENDS), None)
+        if end is None:
+            continue
+        if end.kind == "ship.missed_stays":
+            return "left"
+        if end.kind == "evolution.failed":
+            return "refused" if "not way enough" in (end.text or "") else "failed"
+        return "round" if end.text.startswith("Missed stays and wore round") else "through"
+    return "none"
+
+
+@pytest.mark.parametrize(
+    "path, wind_kn", list(ODDS_LEFT), ids=[f"{Path(p).stem}-{kn:g}-kn" for p, kn in ODDS_LEFT]
+)
+def test_truth_7_724_her_odds_either_side_of_a_fresh_breeze_few_or_none_left_on_the_old_tack(
+    path, wind_kn
+):
+    """P5 (the lead's nudges 204 and 226): of ten tacks, the first ten of her forty-seed table,
+    every one ends on the new tack but those pinned as left on the old tack, fallen off, no more
+    than measured; none is refused or unended. Measured on the tack reading as merged: see
+    `ODDS_LEFT` and her table in docs/dev/TuningNotes.md."""
+    tacks = {seed: _a_tack_of_her_table(path, wind_kn, seed) for seed in ODDS_SEEDS}
+    ends = Counter(tacks.values())
+    assert ends["left"] <= ODDS_LEFT[(path, wind_kn)], tacks
+    left = [seed for seed, end in tacks.items() if end == "left"]
+    assert set(left) <= set(ODDS_LEFT_SEEDS.get((path, wind_kn), [])), tacks
+    assert ends["through"] + ends["round"] + ends["left"] == len(ODDS_SEEDS), ends
+
+
 # Truth 7-724 (P5): her wear's seconds, from the order to "Wore ship", pinned a sixth either way
-# about the measure (the tartane's rule, JUDGEMENT; the lead's nudge 108). Her tack waits on the
-# engine (her report: she misses stays, her main's yards held aback as head yards)
+# about the measure (the tartane's rule, JUDGEMENT; the lead's nudge 108). Her tack is pinned above
 WEAR_S = {
     (HER, "wear ship"): 489,
     (HER, "wear ship and leave the lateens"): 489,
@@ -954,8 +1104,8 @@ def test_truth_7_724_she_wears_her_lateens_shifted_with_the_wind_aft_or_left_on_
     Old (her first commit): the trader 489 s, her foresail 71 to 316 s and her mizen 316 to 444 s,
     and left 489 s; the polacre of war 490 s, from 71 s, her mizen at 196 s and her foresail at
     317 s, and left 489 s. The merchant brig wore in 722 s, 240 s of it before her hands were
-    free (her report). Her tack is not pinned: she misses stays on the engine as it stands (her
-    report, for the lead)."""
+    free (her report). Her tack is pinned in its own rows above (the lead's nudges 204 and
+    226)."""
     w = _settled(path, 15.0)
     start = w.clock.tick
     w.submit(order)

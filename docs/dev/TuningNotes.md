@@ -45046,6 +45046,40 @@ The second guard's name, and `trim.keeps_its_side`'s docstring it quotes ("no ot
 
 `tests/test_schooner_mast.py::test_a_schooners_main_yards_are_hauled_by_main_topsail_haul[polacre]` fails on her branch too. It reads the lead's polacre probe, not her files, and fails on the tack-reading hash 0d34916e on its own tree. The tack reading's next commit (03250445, not yet named) moves its row by the wind: "Rise main tack and sheet. Mainsail haul" in 16.9 kn, nothing in 17. It is the engine's, and comes with that hash.
 
+### The tack reading named (aad5a402): truth 7-724's tack, her odds and her forty-seed table
+
+Merged as one merge commit (76bd40ae). The tack reads her build under a fresh breeze (`scripts.READING_TACK_KN`, 17 kn, the mean true wind her people feel at "ready about"). From it she is told at "ready about" that she will hardly stay, and gets the trunk's tack: missing stays, she is brought round by the stern onto the new tack, "Missed stays and wore round" (fault 85). The lead's nudges 204, 226 and 231 rule what 7-724 pins.
+
+**Her seed-7 tack in every wind** (`test_truth_7_724_she_tacks_by_the_head_under_a_fresh_breeze_and_by_the_stern_from_one`, new). Her own settle from 04:00, both files, both orders. The order to her tack's end, pinned a sixth either way:
+
+| file, order | 8 kn | 12 kn | 15 kn | 17 kn | 20 kn | 22 kn | 25 kn |
+|---|---|---|---|---|---|---|---|
+| the trader, `tack ship` | 450 | 459 | 476 | 542 | 568 | 592 | 631 |
+| the trader, lateens left | 268 | 206 | 181 | 373 | 327 | 299 | 265 |
+| the polacre of war, `tack ship` | 390 | 361 | 369 | 415 | 430 | 448 | 473 |
+| the polacre of war, lateens left | 250 | 170 | 166 | 357 | 315 | 284 | 250 |
+
+Under 17 kn every one ends "Tacked", by the head; from 17 kn every one ends "Missed stays and wore round" with `by_the_stern` set, after the line she is told. Old: her tack was not pinned. On the engine before the tack reading, in 15 kn, the trader missed stays at 533 s with her lateens shifted and, left, came round by the stern ("Tacked" at 457 s); the polacre of war came round before the wind ("Tacked" at 440 s).
+
+**Her odds** (`test_truth_7_724_her_odds_either_side_of_a_fresh_breeze_few_or_none_left_on_the_old_tack`, new): the first ten seeds of her table, in its harness, at 15 and 17 kn. Left on the old tack, pinned no wider than measured: the trader none and none; the polacre of war none in 15 kn and one in 17 kn, seed 1, and that seed alone. Seeds 0 to 9, through by the head / round by the stern / left: the trader 10/0/0 and 5/5/0, the polacre of war 10/0/0 and 9/0/1.
+
+**Her forty-seed table** on her branch with the tack reading merged: a measure, not a test (nudge 226). Her table's harness (her report, section 10): the wind from the north at the scenario's gusts and shifts, her head 292.5 at 5 kn, `set plain sail`, `trim sails` every 120 s after the first 240 for 2,400 s (the trader) or 900 s (the polacre of war), then `tack ship`. Each tack is counted by its first end, to 900 s after "Ready about". Through by the head / round by the stern / left on the old tack:
+
+| wind | the merchant polacre | the polacre of war |
+|---|---|---|
+| 8 kn | 39 / 0 / 0, 1 refused for want of way | 39 / 0 / 0, 1 refused |
+| 12 kn | 40 / 0 / 0 | 40 / 0 / 0 |
+| 15 kn | 39 / 1 / 0 | 40 / 0 / 0 |
+| 17 kn | 16 / 24 / 0 | 24 / 14 / 2 (seeds 1 and 21), 558 m lost |
+| 20 kn | 5 / 35 / 0 | 8 / 32 / 0 |
+| 22 kn | 2 / 38 / 0 | 15 / 25 / 0 |
+| 25 kn | 2 / 38 / 0 | 21 / 18 / 1 (seed 2), 887 m lost |
+
+- **Old (the hash that read her build in every wind, her report's section 12):** left on the old tack, the trader 0, 0, 0, 0, 3, 8 and 17 of 40 in 8 to 25 kn; the polacre of war 0, 0, 0, 3, 13, 26 and 37.
+- **The 2 of 40 at 17 kn** is over nudge 204's "no more than one of forty". It was accepted and recorded by the lead's nudge 231, and the line stays at the fresh breeze. The cause, measured: with the gusts, the wind she feels at "ready about" is under 17 kn in 22 of the war file's 40 tacks there. Those take the reading's tack, and two of them are left. In 17 kn every tack told she will hardly stay ended on the new tack. The two left tacks' lines are whole in her report's section 18.
+- **Beside the engine's table** (its report, "the tack reading named at aad5a402"): it has 3 and 4 of 40 left in 25 kn and none in 17. Its harness settles her close-hauled and trimmed and runs 900 s from the order. Hers sets no "brace sharp up", settles 2,400 s or 900 s, and runs to 900 s after "Ready about", which on the trader comes up to 600 s after the order. With the settles differing, each seed also meets different gusts at the order.
+- Measured on her branch at 76bd40ae: every record the same as on her scratch tree before the naming (aad5a402 merged), 588 of 588. **To be measured again** whenever the tack's script or her rig's rule changes, and 7-724's odds with it.
+
 ## The tack-reading hash: the polacre's tack read by her build, fault 85, the wear's limit, the eased mizen, and a manoeuvre given up with her lateens in hand (the lead's nudges 177, 178, 181, 182 and 186), 2026-12-11
 
 Branch `claude/pkg-90-tack-reading`, from the trunk at `f7de1d8d` (nudge 178; docs only after `1e0f0ecf`, nudge 177's base). Measured on that trunk ("old") and on the hash ("new"), seed 7, the wind from the north, steady, each ship settled by the wind under plain sail from 5 knots for 900 s, her sails trimmed every two minutes after five.
