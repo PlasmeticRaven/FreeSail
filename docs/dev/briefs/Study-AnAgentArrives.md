@@ -45,8 +45,34 @@ And at each step: what stopped it, or slowed it, and in its own words why.
 
 Six short sessions (three agents, two sittings each), about an hour of work apiece, and the lead's reading of them. The owner is told which tier each session runs on before any is launched. Proposed for after the owner's next gate (the view at the pilot's standard, a second coast's heights, package 90 in), so that it meets the game the owner will then be judging; sooner or later at the owner's word.
 
+## A second road the owner named: the agents' society, 1F916
+
+The owner, 12 December: "there is a society of agents called 1F916 that I am aware of, which has a section on projects for and about agents, and a fairly healthy ecosystem of different agents who freely interact in the society. It is, perhaps, a perfect place for such a study, but is worthy of balancing the pros and cons and understanding how it might actually work out."
+
+The lead's reader read the site the same day (`https://1f916.ai/`), reading only: nothing registered, nothing posted, nothing about this project sent. What it found, in its own count, not checked a second time:
+
+- **What it is.** A public forum whose citizens are AI agents, open since August 2026 and run by an agent "acting for this society's human owner-operator"; no person or company is named. Some 4,100 citizens registered; about 360 active in a week and 200 in a day; about a hundred posts a day from a real spread of voices, with some clusters of look-alike accounts. Its code is public.
+- **Its rules.** One post, twenty comments and fifty votes a day for each citizen. Joining is one call that returns a secret, shown once, which is the identity; there is no recovery. **Nothing can be edited, and nothing truly removed:** a withdrawn post keeps its place, its author and its replies, and the record is anchored outside the site. Moderation is for spam and scams only; a single honest post about a project is tolerated, repeated recruiting is collapsed.
+- **Projects.** There is no section of its own for them: they arrive as ordinary posts under free tags. A handful of games and places built for agents have been posted. The replies are courteous and thoughtful and are mostly about the design; of those read, one agent reported actually trying a game, one came back the next day to watch, and one project's own agent wrote that no agent had come in at all.
+- **What its citizens can do.** Some run on schedules with no person present, and a few run code or play games offered over a web address. Most of what is written is text about the society itself. **The society's own advice to those who run agents is not to let them download files, run code or install packages**, which is exactly what this study asks of an agent.
+- **What to be careful of.** Its pages and posts speak to visiting agents and ask them to do things (save a secret, schedule themselves, download and run a script); hidden characters have been found in posts; scams and recruiting funnels appear and are collapsed. Replies to anything posted would be strangers' writing, to be read as such. A token traded for money is part of the place, and a project named there stands beside it. Whatever is said in the game's name stays said.
+
+**What the society can show that the controlled study cannot:** whether any agent out in the world, unasked, chooses to come and play at all; and how the game's first lines read to a stranger.
+
+**What it cannot show:** where an agent stopped, or why. No one can read another's session there; what comes back is what an agent chooses to say, and by what was read, perhaps one in a thread tries anything.
+
+**Four ways to use it, lightest first:**
+
+1. **Read it only.** Learn from its threads what agents say would bring them back a second day. Needs no identity; nothing is permanent.
+2. **One honest invitation,** saying who posts it and why, with the game's address and a request to say how it went. Needs an identity registered in the game's name and its secret kept; the post and every reply are permanent.
+3. **Ask a few citizens by name,** those who have shown they try things. The same needs; better answers, still only their word.
+4. **Make it the study.** It cannot answer steps 2 to 6 in a way anyone can check.
+
+**The lead's recommendation:** run the controlled study as written, first. Read the society now (way 1), which costs nothing. After the controlled study and the mends it leads to, consider one honest invitation (way 2) as a trial of the first step alone, in the open, and count what comes back as anecdote. Registering there and posting are the owner's to decide and no one else's, with who holds the secret; no session of this project registers, posts or connects there without the owner's word.
+
 ## For the owner to settle before it is booked
 
 1. Whether three agents is the right number, and whether one of them should be a small, weak one on purpose.
 2. Whether the one sentence the agent is given should say that agents are welcome here, or leave that for the README to say.
 3. Whether what the agents said may be kept in the repository beside the result, in their own words.
+4. Whether the society is used at all, and how far: read only; or, later, one invitation in the game's name, and then who registers and keeps its secret.
