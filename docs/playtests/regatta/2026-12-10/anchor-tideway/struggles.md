@@ -6,7 +6,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/anchor-tideway` rea
 |---|---|---|---|
 | a manoeuvre failed and not followed | 2 | 2 | 1 |
 | aground | 2 | 1 | 1 |
-| in irons | 2 | 2 | 2 |
+| in irons | 2 | 2 | 1 |
 | work taken and then belayed | 2 | 1 | 1 |
 | aback | 1 |  | 1 |
 | never: a fix or a bearing | 1 | 1 |  |
@@ -20,7 +20,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/anchor-tideway` rea
 | refused: She is aground | 1 | 1 |  |
 | stood by through: lookout.closing | 1 | 3 |  |
 | stood by through: lookout.land_ahead | 1 | 2 |  |
-| stood by through: lookout.sighting | 1 | 2 |  |
+| stood by through: lookout.sighting | 1 | 1 |  |
 | stood by through: port.pilot_gone | 1 | 1 |  |
 | stood by through: port.pilot_hail | 1 | 2 |  |
 | stood by through: ship.aback | 1 | 1 |  |

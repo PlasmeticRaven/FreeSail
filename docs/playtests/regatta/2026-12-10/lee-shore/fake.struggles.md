@@ -56,7 +56,9 @@ Read from `docs/playtests/regatta/2026-12-10/lee-shore/fake` (its row, its log a
 ## The ship not in hand
 
 - Aback: 0 minutes
-- In irons: 1 minutes; 13 h 27 m for 1 min
+- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 1; 13 h 27 m
+- Astern with a tack or wear in hand: 0 minutes
 - Aground: 739 minutes; 11 h 41 m for 106 min; 13 h 28 m for 633 min
 
 ## Events stood by through: 24

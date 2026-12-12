@@ -52,7 +52,9 @@ Read from `docs/playtests/regatta/2026-12-10/chased/fake` (its row, its log as d
 ## The ship not in hand
 
 - Aback: 0 minutes
-- In irons: 0 minutes
+- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
+- Astern with a tack or wear in hand: 0 minutes
 - Aground: 551 minutes; 2 h 50 m for 551 min
 
 ## Events stood by through: 9

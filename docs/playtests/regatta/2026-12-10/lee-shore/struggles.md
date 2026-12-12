@@ -4,10 +4,11 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/lee-shore` read by 
 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
-| in irons | 2 | 1 | 92 |
+| astern at the minute's sample | 2 | 1 | 51 |
 | a manoeuvre failed and not followed | 1 |  | 3 |
 | aback | 1 |  | 9 |
 | aground | 1 | 2 |  |
+| in irons | 1 |  | 23 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
 | never: shape a course | 1 | 1 |  |

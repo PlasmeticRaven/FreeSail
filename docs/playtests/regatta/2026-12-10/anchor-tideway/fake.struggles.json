@@ -46,6 +46,8 @@
     "minutes": 47
    }
   ],
+  "astern_at_the_sample": [],
+  "astern_going_about": 0,
   "aground": [
    {
     "from": 41880,
@@ -152,15 +154,6 @@
    "running": true,
    "acted_at": 3060,
    "seconds": 1200
-  },
-  {
-   "tick": 7680,
-   "kind": "lookout.sighting",
-   "text": "The Black Rock showing bearing S, distant two miles: a danger.",
-   "stand_bys": 52,
-   "running": true,
-   "acted_at": 38280,
-   "seconds": 30600
   },
   {
    "tick": 41700,

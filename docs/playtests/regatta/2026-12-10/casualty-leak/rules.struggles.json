@@ -54,13 +54,10 @@
     "from": 13440,
     "until": 13500,
     "minutes": 2
-   },
-   {
-    "from": 13800,
-    "until": 13800,
-    "minutes": 1
    }
   ],
+  "astern_at_the_sample": [],
+  "astern_going_about": 1,
   "aground": [],
   "failed": [
    {
@@ -71,7 +68,7 @@
    }
   ],
   "minutes_aback": 2,
-  "minutes_in_irons": 9,
+  "minutes_in_irons": 8,
   "minutes_aground": 0
  },
  "stood_through": [],

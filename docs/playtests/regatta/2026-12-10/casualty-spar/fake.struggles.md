@@ -18,7 +18,9 @@ Read from `docs/playtests/regatta/2026-12-10/casualty-spar/fake` (its row, its l
 ## The ship not in hand
 
 - Aback: 0 minutes
-- In irons: 5 minutes; 12 h 10 m for 1 min; 12 h 12 m for 2 min; 15 h 43 m for 2 min
+- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
+- Astern with a tack or wear in hand: 5 minutes
 - Aground: 0 minutes
 
 ## Events stood by through: 2

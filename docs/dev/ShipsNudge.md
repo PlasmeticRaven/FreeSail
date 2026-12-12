@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 21:56 UTC (THE HEAVE-TO's ADDENDUM from the reader of the code, for the same one hash: a pin weakened in test_lateen_whole must be mended; the fill-away's words lost when given while the reefs wait; where rules 1 and 3 live in the code; two silent roads; tests that should exist; and the credits tab's three files are AGREED). Nudge number: 233.
+Latest note: 2026-12-12, 04:32 UTC (THE VIEW's STEP 3: RULED: the sun leaves her colours up while she is at quarters or in action and hauls them down when that is over; the correction to fault 112 recorded; package 136 is passed and merges on the cloud's green: merge the trunk after it). Nudge number: 244.

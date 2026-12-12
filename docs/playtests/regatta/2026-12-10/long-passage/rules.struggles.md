@@ -20,7 +20,9 @@ Read from `docs/playtests/regatta/2026-12-10/long-passage/rules` (its row, its l
 ## The ship not in hand
 
 - Aback: 5 minutes; 0 h 04 m for 1 min; 17 h 03 m for 1 min; 20 h 08 m for 1 min; 177 h 05 m for 2 min
-- In irons: 3 minutes; 0 h 05 m for 1 min; 178 h 53 m for 1 min; 180 h 30 m for 1 min
+- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 3; 0 h 05 m; 178 h 53 m; 180 h 30 m
+- Astern with a tack or wear in hand: 0 minutes
 - Aground: 842 minutes; 177 h 57 m for 56 min; 178 h 54 m for 96 min; 180 h 31 m for 690 min
 - Aback by the log alone (a spell between two minute rows): 4 h 11 m Taken aback: the sails pressed against the masts and she lost her way.; 5 h 32 m Taken aback: the sails pressed against the masts and she lost her way.; 6 h 13 m Taken aback: the sails pressed against the masts and she lost her way.; 15 h 19 m Taken aback: the sails pressed against the masts and she lost her way.; 15 h 35 m Taken aback: the sails pressed against the masts and she lost her way.; 18 h 22 m Taken aback: the sails pressed against the masts and she lost her way.; 22 h 37 m Taken aback: the sails pressed against the masts and she lost her way.
 

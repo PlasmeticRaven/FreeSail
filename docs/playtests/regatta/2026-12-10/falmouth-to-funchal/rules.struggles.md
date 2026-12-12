@@ -20,7 +20,9 @@ Read from `docs/playtests/regatta/2026-12-10/falmouth-to-funchal/rules` (its row
 ## The ship not in hand
 
 - Aback: 3 minutes; 0 h 04 m for 1 min; 17 h 03 m for 1 min; 20 h 08 m for 1 min
-- In irons: 1 minutes; 0 h 05 m for 1 min
+- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 1; 0 h 05 m
+- Astern with a tack or wear in hand: 0 minutes
 - Aground: 5594 minutes; 290 h 42 m for 47 min; 291 h 30 m for 62 min; 292 h 33 m for 3011 min; 342 h 47 m for 2474 min
 - Aback by the log alone (a spell between two minute rows): 4 h 11 m Taken aback: the sails pressed against the masts and she lost her way.; 5 h 32 m Taken aback: the sails pressed against the masts and she lost her way.; 6 h 13 m Taken aback: the sails pressed against the masts and she lost her way.; 15 h 19 m Taken aback: the sails pressed against the masts and she lost her way.; 15 h 35 m Taken aback: the sails pressed against the masts and she lost her way.; 18 h 22 m Taken aback: the sails pressed against the masts and she lost her way.; 22 h 37 m Taken aback: the sails pressed against the masts and she lost her way.
 

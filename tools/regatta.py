@@ -51,7 +51,11 @@ judge's measures as data (`judge:`, each a `measure:` of `MEASURES` with its key
 `name:` for the table), the conditions of its orders as phrases (`conditions:`, which the
 struggle report looks for in every handover note), the world orders and the other sail it
 adds to its scenario (`world_orders:`, `ships:`), and a context for the scripted captain
-(`context_tokens:`) so that the harness asks him for handover notes.
+(`context_tokens:`) so that the harness asks him for handover notes. A key a course does not
+read (`COURSE_KEYS` at the top of a file; each measure's and end's own keys) is refused at
+the load, in words, the near key offered ("knows no 'condition' (did it mean
+'conditions'?)"), never taken in silence. The replay agent given a save that is not there,
+or a file that is no game, says so in words and ends 2, leaving nothing written.
 
 **The score**: the elapsed time from the gun to the line, with the damage (spars carried
 away, sails blown out, lines and cables parted), the groundings, the crew's fatigue (the
@@ -251,6 +255,37 @@ def _fake_spec(d: Any, where: str) -> dict[str, Any]:
     }
 
 
+# The keys a course or a situation file may give (package 144; the lead's B2), each read by
+# `load_course`; any other is refused in words.
+COURSE_KEYS = (
+    "name",
+    "scenario",
+    "seed",
+    "ship",
+    "start",
+    "wind",
+    "ports",
+    "squadrons",
+    "ships",
+    "world_orders",
+    "start_orders",
+    "standing_orders",
+    "from",
+    "orders",
+    "conditions",
+    "intent",
+    "finish",
+    "marks",
+    "ends",
+    "time_limit_hours",
+    "situation",
+    "context_tokens",
+    "judge",
+    "fake",
+    "fakes",
+)
+
+
 def load_course(path: str | Path) -> Course:
     """A course file read; the places are checked against the chart by `course_world`. A
     trial (package 144) is a course whose ends may be other than a line: `finish` is then
@@ -261,6 +296,20 @@ def load_course(path: str | Path) -> Course:
     except (OSError, yaml.YAMLError) as e:
         raise CourseError(f"{path}: {e}") from None
     where = str(path)
+    if not isinstance(raw, dict):
+        raise CourseError(f"{where}: a course is a mapping of its keys.")
+    unknown = sorted(str(k) for k in raw if k not in COURSE_KEYS)
+    if unknown:
+        # the lead's B2: a misspelt key ('condition:' for 'conditions:') refused, never let by
+        import difflib
+
+        said = []
+        for k in unknown:
+            near = difflib.get_close_matches(k, COURSE_KEYS, n=1)
+            said.append(f"'{k}'" + (f" (did it mean '{near[0]}'?)" if near else ""))
+        raise CourseError(
+            f"{where}: a course knows no {', '.join(said)}; it reads {', '.join(COURSE_KEYS)}."
+        )
     for key in ("name", "scenario", "time_limit_hours"):
         if key not in raw:
             raise CourseError(f"{where}: a course says its {key}.")
@@ -1256,7 +1305,10 @@ def run_replay(
     from freesail.api.session import ship_factory
     from freesail.core import replay as replay_mod
 
-    data = replay_mod.load_file(save)
+    try:
+        data = replay_mod.load_file(save)
+    except (OSError, ValueError) as e:
+        raise CourseError(f"The save {save} cannot be read as a game: {e}") from None
     gun = course_world(course)
     ours = gun.save()
     if data.get("seed") != ours.get("seed"):
@@ -1572,6 +1624,15 @@ class RunRecord:
             self._asked[station] = notices
         if world.clock.tick % HOUR_S == 0:
             self.flush()
+
+    def discard(self) -> None:
+        """A run not made: its two files removed, and its folder and the date's with them
+        when nothing else is in them."""
+        for p in (self.log_path, self.truth_path):
+            p.unlink(missing_ok=True)
+        for d in (self.folder, self.folder.parent):
+            if d.is_dir() and not any(d.iterdir()):
+                d.rmdir()
 
     def close(self) -> list[Path]:
         """The last flush, and each file compressed (`.gz`), the plain file removed."""
@@ -1916,6 +1977,13 @@ def main(argv: list[str] | None = None, *, out: Any = None, **door_kw: Any) -> i
             fake_orders(course, args.fake)  # a fake the course has not, refused before a file
         if args.agent == "replay" and not args.save:
             ap.error("--agent replay wants --save SAVE.json, a game of the course")
+        if args.agent == "replay" and not Path(args.save).is_file():
+            # the lead's B1: said in words before anything is written
+            raise CourseError(
+                f"There is no save at {args.save}: the replay agent sails a game of the course "
+                f"saved to a file (play it from the course's own start: py tools/regatta.py "
+                f"{course.path} --start-save FILE)."
+            )
         if not args.no_write:
             # the run's own record, written into its folder as she sails (package 144)
             date = args.date or dt.date.today().isoformat()
@@ -1944,14 +2012,12 @@ def main(argv: list[str] | None = None, *, out: Any = None, **door_kw: Any) -> i
             )
             if not identity:
                 if record is not None:
-                    for p in (record.log_path, record.truth_path):
-                        p.unlink(missing_ok=True)
+                    record.discard()
                 say("The door did not take the station; no run was made, and nothing written.")
                 return code or 2
     except CourseError as e:
         if record is not None:
-            for p in (record.log_path, record.truth_path):
-                p.unlink(missing_ok=True)
+            record.discard()
         say(str(e))
         return 2
     row = score(course, world, judge, args.agent, label=label, note=args.note, identity=identity)

@@ -20,7 +20,9 @@ Read from `docs/playtests/regatta/2026-12-10/lee-shore/rules` (its row, its log 
 ## The ship not in hand
 
 - Aback: 10 minutes; 0 h 44 m for 2 min; 0 h 53 m for 1 min; 0 h 55 m for 1 min; 0 h 57 m for 1 min; 0 h 59 m for 1 min; 1 h 01 m for 1 min; 1 h 03 m for 1 min; 21 h 49 m for 1 min; 22 h 12 m for 1 min
-- In irons: 152 minutes; 0 h 46 m for 1 min; 2 h 08 m for 1 min; 2 h 17 m for 1 min; 2 h 19 m for 2 min; 2 h 22 m for 4 min; 3 h 20 m for 1 min; 3 h 22 m for 1 min; 3 h 25 m for 1 min; 3 h 30 m for 1 min; 3 h 33 m for 1 min; 3 h 35 m for 1 min; 3 h 37 m for 1 min
+- In irons (two minutes or more together astern, no tack or wear in hand): 69 minutes; 2 h 22 m for 4 min; 4 h 06 m for 2 min; 4 h 09 m for 2 min; 8 h 45 m for 2 min; 9 h 12 m for 2 min; 10 h 40 m for 13 min; 10 h 58 m for 2 min; 11 h 32 m for 8 min; 11 h 45 m for 2 min; 14 h 19 m for 2 min; 14 h 22 m for 2 min; 14 h 25 m for 4 min
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 51; 0 h 46 m; 2 h 20 m; 3 h 20 m; 3 h 22 m; 3 h 25 m; 3 h 30 m; 3 h 33 m; 3 h 35 m; 3 h 37 m; 3 h 40 m; 3 h 42 m; 3 h 45 m
+- Astern with a tack or wear in hand: 32 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 2 h 19 m Taken aback: the sails pressed against the masts and she lost her way.; 2 h 22 m Her sails aback; she had no way on to lose.; 3 h 39 m Her sails aback; she had no way on to lose.; 3 h 51 m Taken aback: the sails pressed against the masts and she lost her way.; 21 h 53 m Taken aback: the sails pressed against the masts and she lost her way.
 

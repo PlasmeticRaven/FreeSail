@@ -207,109 +207,9 @@
   ],
   "in_irons": [
    {
-    "from": 2760,
-    "until": 2760,
-    "minutes": 1
-   },
-   {
-    "from": 7680,
-    "until": 7680,
-    "minutes": 1
-   },
-   {
-    "from": 8220,
-    "until": 8220,
-    "minutes": 1
-   },
-   {
-    "from": 8340,
-    "until": 8400,
-    "minutes": 2
-   },
-   {
     "from": 8520,
     "until": 8700,
     "minutes": 4
-   },
-   {
-    "from": 12000,
-    "until": 12000,
-    "minutes": 1
-   },
-   {
-    "from": 12120,
-    "until": 12120,
-    "minutes": 1
-   },
-   {
-    "from": 12300,
-    "until": 12300,
-    "minutes": 1
-   },
-   {
-    "from": 12600,
-    "until": 12600,
-    "minutes": 1
-   },
-   {
-    "from": 12780,
-    "until": 12780,
-    "minutes": 1
-   },
-   {
-    "from": 12900,
-    "until": 12900,
-    "minutes": 1
-   },
-   {
-    "from": 13020,
-    "until": 13020,
-    "minutes": 1
-   },
-   {
-    "from": 13200,
-    "until": 13200,
-    "minutes": 1
-   },
-   {
-    "from": 13320,
-    "until": 13320,
-    "minutes": 1
-   },
-   {
-    "from": 13500,
-    "until": 13500,
-    "minutes": 1
-   },
-   {
-    "from": 13620,
-    "until": 13620,
-    "minutes": 1
-   },
-   {
-    "from": 13800,
-    "until": 13800,
-    "minutes": 1
-   },
-   {
-    "from": 13920,
-    "until": 13920,
-    "minutes": 1
-   },
-   {
-    "from": 14220,
-    "until": 14220,
-    "minutes": 1
-   },
-   {
-    "from": 14400,
-    "until": 14400,
-    "minutes": 1
-   },
-   {
-    "from": 14520,
-    "until": 14520,
-    "minutes": 1
    },
    {
     "from": 14760,
@@ -322,89 +222,9 @@
     "minutes": 2
    },
    {
-    "from": 15660,
-    "until": 15660,
-    "minutes": 1
-   },
-   {
-    "from": 30960,
-    "until": 30960,
-    "minutes": 1
-   },
-   {
-    "from": 31080,
-    "until": 31080,
-    "minutes": 1
-   },
-   {
-    "from": 31260,
-    "until": 31260,
-    "minutes": 1
-   },
-   {
     "from": 31500,
     "until": 31560,
     "minutes": 2
-   },
-   {
-    "from": 31680,
-    "until": 31680,
-    "minutes": 1
-   },
-   {
-    "from": 31800,
-    "until": 31800,
-    "minutes": 1
-   },
-   {
-    "from": 31920,
-    "until": 31920,
-    "minutes": 1
-   },
-   {
-    "from": 32040,
-    "until": 32040,
-    "minutes": 1
-   },
-   {
-    "from": 32160,
-    "until": 32160,
-    "minutes": 1
-   },
-   {
-    "from": 32280,
-    "until": 32280,
-    "minutes": 1
-   },
-   {
-    "from": 32400,
-    "until": 32400,
-    "minutes": 1
-   },
-   {
-    "from": 32520,
-    "until": 32520,
-    "minutes": 1
-   },
-   {
-    "from": 32640,
-    "until": 32640,
-    "minutes": 1
-   },
-   {
-    "from": 32760,
-    "until": 32760,
-    "minutes": 1
-   },
-   {
-    "from": 32880,
-    "until": 32880,
-    "minutes": 1
-   },
-   {
-    "from": 33000,
-    "until": 33000,
-    "minutes": 1
    },
    {
     "from": 33120,
@@ -417,59 +237,9 @@
     "minutes": 13
    },
    {
-    "from": 39300,
-    "until": 39300,
-    "minutes": 1
-   },
-   {
     "from": 39480,
     "until": 39540,
     "minutes": 2
-   },
-   {
-    "from": 39720,
-    "until": 39720,
-    "minutes": 1
-   },
-   {
-    "from": 39960,
-    "until": 39960,
-    "minutes": 1
-   },
-   {
-    "from": 40140,
-    "until": 40140,
-    "minutes": 1
-   },
-   {
-    "from": 40380,
-    "until": 40380,
-    "minutes": 1
-   },
-   {
-    "from": 40500,
-    "until": 40500,
-    "minutes": 1
-   },
-   {
-    "from": 40800,
-    "until": 40800,
-    "minutes": 1
-   },
-   {
-    "from": 40980,
-    "until": 40980,
-    "minutes": 1
-   },
-   {
-    "from": 41160,
-    "until": 41160,
-    "minutes": 1
-   },
-   {
-    "from": 41280,
-    "until": 41280,
-    "minutes": 1
    },
    {
     "from": 41520,
@@ -500,11 +270,6 @@
     "from": 52200,
     "until": 52260,
     "minutes": 2
-   },
-   {
-    "from": 52380,
-    "until": 52380,
-    "minutes": 1
    },
    {
     "from": 52560,
@@ -542,21 +307,6 @@
     "minutes": 4
    },
    {
-    "from": 55860,
-    "until": 55860,
-    "minutes": 1
-   },
-   {
-    "from": 56040,
-    "until": 56040,
-    "minutes": 1
-   },
-   {
-    "from": 56220,
-    "until": 56220,
-    "minutes": 1
-   },
-   {
     "from": 56400,
     "until": 56460,
     "minutes": 2
@@ -570,103 +320,62 @@
     "from": 56820,
     "until": 56880,
     "minutes": 2
-   },
-   {
-    "from": 57000,
-    "until": 57000,
-    "minutes": 1
-   },
-   {
-    "from": 60600,
-    "until": 60600,
-    "minutes": 1
-   },
-   {
-    "from": 62460,
-    "until": 62460,
-    "minutes": 1
-   },
-   {
-    "from": 62640,
-    "until": 62640,
-    "minutes": 1
-   },
-   {
-    "from": 64260,
-    "until": 64260,
-    "minutes": 1
-   },
-   {
-    "from": 66060,
-    "until": 66060,
-    "minutes": 1
-   },
-   {
-    "from": 69660,
-    "until": 69660,
-    "minutes": 1
-   },
-   {
-    "from": 71460,
-    "until": 71460,
-    "minutes": 1
-   },
-   {
-    "from": 71640,
-    "until": 71700,
-    "minutes": 2
-   },
-   {
-    "from": 72840,
-    "until": 72840,
-    "minutes": 1
-   },
-   {
-    "from": 73320,
-    "until": 73320,
-    "minutes": 1
-   },
-   {
-    "from": 73440,
-    "until": 73500,
-    "minutes": 2
-   },
-   {
-    "from": 74400,
-    "until": 74400,
-    "minutes": 1
-   },
-   {
-    "from": 75060,
-    "until": 75240,
-    "minutes": 4
-   },
-   {
-    "from": 75600,
-    "until": 75780,
-    "minutes": 4
-   },
-   {
-    "from": 76860,
-    "until": 76980,
-    "minutes": 3
-   },
-   {
-    "from": 78060,
-    "until": 78240,
-    "minutes": 4
-   },
-   {
-    "from": 78480,
-    "until": 78480,
-    "minutes": 1
-   },
-   {
-    "from": 78600,
-    "until": 78600,
-    "minutes": 1
    }
   ],
+  "astern_at_the_sample": [
+   2760,
+   8400,
+   12000,
+   12120,
+   12300,
+   12600,
+   12780,
+   12900,
+   13020,
+   13200,
+   13320,
+   13500,
+   13620,
+   13800,
+   13920,
+   14220,
+   14400,
+   14520,
+   15660,
+   30960,
+   31080,
+   31260,
+   31680,
+   31800,
+   31920,
+   32040,
+   32160,
+   32280,
+   32400,
+   32520,
+   32640,
+   32760,
+   32880,
+   33000,
+   39300,
+   39720,
+   39960,
+   40140,
+   40380,
+   40500,
+   40800,
+   40980,
+   41160,
+   41280,
+   52380,
+   55860,
+   56040,
+   56220,
+   57000,
+   78480,
+   78600
+  ],
+  "astern_going_about": 32,
   "aground": [],
   "failed": [
    {
@@ -719,7 +428,7 @@
    }
   ],
   "minutes_aback": 10,
-  "minutes_in_irons": 152,
+  "minutes_in_irons": 69,
   "minutes_aground": 0
  },
  "stood_through": [],

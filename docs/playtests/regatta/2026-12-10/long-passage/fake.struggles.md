@@ -18,7 +18,9 @@ Read from `docs/playtests/regatta/2026-12-10/long-passage/fake` (its row, its lo
 ## The ship not in hand
 
 - Aback: 60 minutes; 0 h 07 m for 1 min; 3 h 27 m for 1 min; 3 h 58 m for 1 min; 4 h 29 m for 1 min; 5 h 30 m for 1 min; 7 h 01 m for 1 min; 7 h 32 m for 1 min; 8 h 33 m for 1 min; 15 h 45 m for 2 min; 15 h 53 m for 2 min; 16 h 01 m for 2 min; 16 h 09 m for 2 min
-- In irons: 110 minutes; 0 h 08 m for 3 min; 15 h 47 m for 2 min; 15 h 55 m for 2 min; 16 h 03 m for 3 min; 16 h 11 m for 2 min; 16 h 19 m for 3 min; 16 h 27 m for 3 min; 16 h 35 m for 3 min; 16 h 44 m for 2 min; 16 h 52 m for 3 min; 17 h 00 m for 3 min; 17 h 09 m for 2 min
+- In irons (two minutes or more together astern, no tack or wear in hand): 108 minutes; 0 h 08 m for 3 min; 15 h 47 m for 2 min; 15 h 55 m for 2 min; 16 h 03 m for 3 min; 16 h 11 m for 2 min; 16 h 19 m for 3 min; 16 h 27 m for 3 min; 16 h 35 m for 3 min; 16 h 44 m for 2 min; 16 h 52 m for 3 min; 17 h 00 m for 3 min; 17 h 09 m for 2 min
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 2; 18 h 17 m; 20 h 19 m
+- Astern with a tack or wear in hand: 0 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 0 h 05 m Taken aback: the sails pressed against the masts and she lost her way.
 

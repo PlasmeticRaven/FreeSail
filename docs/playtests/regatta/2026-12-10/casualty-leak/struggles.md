@@ -5,7 +5,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/casualty-leak` read
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
 | aback | 2 | 1 | 2 |
-| in irons | 1 |  | 4 |
+| in irons | 1 |  | 3 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
 | never: shorten or make sail | 1 | 1 |  |

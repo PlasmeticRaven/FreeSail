@@ -21,7 +21,9 @@ Read from `docs/playtests/regatta/2026-12-10/casualty-leak/fake` (its row, its l
 ## The ship not in hand
 
 - Aback: 1 minutes; 5 h 46 m for 1 min
-- In irons: 0 minutes
+- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
+- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
+- Astern with a tack or wear in hand: 0 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 7 h 47 m Taken aback: the sails pressed against the masts and she lost her way.
 
