@@ -1685,6 +1685,10 @@ class World:
         if self.lookout is not None and self.clock.ship_time.second == 0:
             for severity, kind, text, data in self.lookout.look(self.own):
                 self.record(severity, kind, text, data=data)
+        elif self.lookout is not None:
+            # a sail's guns run out between the looks (package 136, `Lookout.between_looks`)
+            for severity, kind, text, data in self.lookout.between_looks(self.own):
+                self.record(severity, kind, text, data=data)
 
     def _tick_vessels(self) -> None:
         """The other sail (spec M5 §25, package 36): every far-detail vessel once a game
