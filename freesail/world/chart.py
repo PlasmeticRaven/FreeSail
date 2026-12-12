@@ -1099,9 +1099,14 @@ class LandHeights(NamedTuple):
 
     - water: `~land`;
     - land with a built height: `land & isfinite(heights)`;
-    - the ground between the tides where a layer is built: `land & built & isnan(heights)`
-      (each cell is the layer's own sample, between the datum and the highest tide; its
-      drying height is the depth chart's own);
+    - land where a layer is built and holds no height: `land & built & isnan(heights)`. The
+      layer holds a cell only where the chart's own grid of the layer's step reads ground
+      above the highest tide there (for "1s", the chart at the sample; for "2", level 2's
+      own cell). `land` is the chart's test at the centre, by its finest level, so on a
+      coarser layer such a cell may stand above the tide by the finer level while its own
+      cell is under water (12 of level 2's 116 such cells in Cartagena's piece, the lead's
+      reader of 2026-12-12). The depth chart's own height (`elevation_at`) is the caller's
+      there;
     - land where no layer is built: `land & ~built`."""
 
     heights: np.ndarray
@@ -1658,10 +1663,13 @@ class Chart:
 
         - water: `land` False, `heights` NaN;
         - land with a built height: `land` True, `heights` the metres the layer holds;
-        - the ground between the tides where the layer is built: `land` and `built` True,
-          `heights` NaN; the cell's centre is the layer's own sample, and that sample is
-          ground between the datum and the highest tide; its drying height is the depth
-          chart's own (`elevation_at`);
+        - land where the layer is built and holds no height: `land` and `built` True,
+          `heights` NaN. The layer holds a cell only where the chart's own grid of the
+          layer's step reads ground above the highest tide (for "1s", the chart at the
+          sample; for "2", level 2's own cell), while `land` is the chart's test at the
+          centre by its finest level; so on level 2 such a cell may stand above the tide by
+          the finer level while its own cell is under water (12 of 116 in Cartagena's
+          piece). The caller takes the depth chart's own height there (`elevation_at`);
         - land where no layer is built: `land` True, `built` False, `heights` NaN.
 
         `land` is the chart's own test at each cell's centre, on this layer's grid: land

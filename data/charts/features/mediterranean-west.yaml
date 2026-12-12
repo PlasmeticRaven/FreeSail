@@ -554,12 +554,12 @@ features:
   kind: castle
   name: the fort of the Podadera
   modern: Fuerte de la Podadera, Cartagena
-  lat_deg: 37.583
-  lon_deg: -0.99
+  lat_deg: 37.5836
+  lon_deg: -0.9903
   height_m: 90
   source: 'Tofiño 1787, ''Fuerte de la Podadera'', pp. 76 to 77: the E point of the bay of the Algamecas is the W and S point of the port of Cartagena, of middling height, with a fort on its summit called the Podadera, which gives the point its name; it is clean, 8 brazas close under it; p. 78: with westerlies close the Podadera to half a musket-shot and follow the coast in; Purdy 1826, p. 17'
   says: 'The Podadera, the western point of Cartagena with its fort atop: clean, and to be closed to half a musket-shot going in.'
-  fix: 'the modern chart''s point; its height the land''s height model''s ground of the fort, the highest within 100 m (Copernicus GLO-30, 90 m), in place of the judged 50 m under the owner''s ruling of 2026-12-11 (a fort''s ground has not changed), package 147 step 1b'
+  fix: 'the modern chart''s point; its height the land''s height model''s ground of the fort, the highest within 100 m (Copernicus GLO-30, 90 m), in place of the judged 50 m under the owner''s ruling of 2026-12-11 (a fort''s ground has not changed), package 147 step 1b; the point moved from 37.583 N 0.99 W to the fort''s ground, 37.5836 N 0.9903 W, 72 m off, where the layer reads 90.9 m (the lead''s ruling of 2026-12-12 on the data reader''s finding), package 147 step 2'
 - id: navidad-fort
   kind: castle
   name: Fort Navidad

@@ -75,9 +75,13 @@ from freesail.world.geo import Position  # noqa: E402
 CHARTS_DIR = ROOT / "data" / "charts"
 SOURCE_ID = "copernicus_dem_glo30"
 
-# The pieces built, each its region, its box and the model's tiles under it. A piece is a
-# port's tier 1 (the method's 2.1: the harbour patch and at least three miles about the
-# port's points), held at the model's own 1" and on level 2's grid.
+# The pieces built, each its region, its box, the layers it holds and the model's tiles
+# under it (only those the model has: a tile of open sea is absent from the bucket, and the
+# mosaic reads its absence as the sea's 0). A port's piece is its tier 1 (the method's 2.1:
+# the harbour patch and at least three miles about the port's points). A region's piece
+# (package 147, step 2: the owner's word of 2026-12-12, every land point at full detail) is
+# its bounds on level 2's grid, the ports' pieces holding "1s" within it.
+_CW = "Copernicus_DSM_COG_10_N{}_00_W{:03d}_00_DEM"
 PIECES: dict[str, dict[str, Any]] = {
     "cartagena": {
         "region": "mediterranean-west",
@@ -85,10 +89,76 @@ PIECES: dict[str, dict[str, Any]] = {
         # Escombrera; the chart's harbour patch for Cartagena lies within it but for its
         # western hundredth of a degree
         "box": {"south": 37.54, "north": 37.62, "west": -1.06, "east": -0.92},
+        "layers": ("1s", "2"),
+        "pins": True,
         "tiles": [
             "Copernicus_DSM_COG_10_N37_00_W002_00_DEM",
             "Copernicus_DSM_COG_10_N37_00_W001_00_DEM",
         ],
+    },
+    # channel-west (step 2): the region's bounds at level 2; its land tiles of the model, the
+    # four of open sea (N48 W007, N49 W004 and W005, N50 W007) absent
+    "channel-west": {
+        "region": "channel-west",
+        "box": {"south": 48.0, "north": 51.0, "west": -7.0, "east": -3.0},
+        "layers": ("2",),
+        "tiles": [
+            _CW.format(48, 4),
+            _CW.format(48, 5),
+            _CW.format(48, 6),
+            _CW.format(49, 6),
+            _CW.format(49, 7),
+            _CW.format(50, 4),
+            _CW.format(50, 5),
+            _CW.format(50, 6),
+        ],
+    },
+    # its ports' pieces at 1", each from where the game is played (data/ports, data/
+    # scenarios: the lead's ruling of 2026-12-12, 06:23, 3); a harbour patch's own box where
+    # the port has one
+    "falmouth": {
+        "region": "channel-west",
+        # the patch's box: the outer road, Carrick Road, St Just Pool and the Helford
+        "box": {"south": 50.02, "north": 50.27, "west": -5.22, "east": -4.90},
+        "layers": ("1s",),
+        "tiles": [_CW.format(50, 6)],
+    },
+    "plymouth": {
+        "region": "channel-west",
+        # the patch's box: the Sound, Cawsand Bay, the Hamoaze and the Cattewater
+        "box": {"south": 50.28, "north": 50.42, "west": -4.28, "east": -4.05},
+        "layers": ("1s",),
+        "tiles": [_CW.format(50, 5)],
+    },
+    "brest": {
+        "region": "channel-west",
+        # the patch's box: the road, the Goulet, Bertheaume and Camaret
+        "box": {"south": 48.25, "north": 48.42, "west": -4.85, "east": -4.40},
+        "layers": ("1s",),
+        "tiles": [_CW.format(48, 5)],
+    },
+    "st-marys": {
+        "region": "channel-west",
+        # the patch's box: St Mary's road and sound, Hugh Town, the islands about the road
+        "box": {"south": 49.85, "north": 49.99, "west": -6.42, "east": -6.22},
+        "layers": ("1s",),
+        "tiles": [_CW.format(49, 7)],
+    },
+    "roscoff": {
+        "region": "channel-west",
+        # the patch's box for Roscoff and Batz's road, and the river of Morlaix to three
+        # miles about its points (data/ports/morlaix.yaml, the lugger's scenario)
+        "box": {"south": 48.55, "north": 48.76, "west": -4.07, "east": -3.78},
+        "layers": ("1s",),
+        "tiles": [_CW.format(48, 5), _CW.format(48, 4)],
+    },
+    "dartmouth": {
+        "region": "channel-west",
+        # no patch: Dartmouth's harbour and the Range, and Torbay with Brixham's road, each
+        # port's points to three miles (data/ports/dartmouth.yaml, torbay.yaml)
+        "box": {"south": 50.30, "north": 50.50, "west": -3.66, "east": -3.42},
+        "layers": ("1s",),
+        "tiles": [_CW.format(50, 4)],
     },
 }
 
@@ -305,6 +375,16 @@ def build_ground(
     raw = mosaic.at(la, lo)
     ground = raw.copy()
     changed: list[dict[str, Any]] = []
+    # only the works whose area meets the box and its margin (a region is built tile by
+    # tile, and most of its tiles have none)
+    works = [
+        w
+        for w in works
+        if w["area"]["south"] * 3600 <= lat1
+        and w["area"]["north"] * 3600 >= lat0
+        and w["area"]["west"] * 3600 <= lon1
+        and w["area"]["east"] * 3600 >= lon0
+    ]
     if not works:
         return Ground(lat0, lon0, raw, ground), changed
     coslat = math.cos(math.radians((box["south"] + box["north"]) / 2))
@@ -451,20 +531,76 @@ def build_piece(
             (out / "manifest.yaml").write_text(
                 (root / "manifest.yaml").read_text(encoding="utf-8"), encoding="utf-8"
             )
+    layers = tuple(spec.get("layers") or ("1s", "2"))
     log: list[str] = []
     records = fetch_tiles(spec["tiles"], cache, manifest, fetch, log)
     mosaic = dem_reader.DemMosaic.read([cache / r["file"] for r in records])
     works = load_works(region, root)
-    ground, works_changed = build_ground(mosaic, box, works)
     chart = Chart(region, manifest, root)
     raise_grid = build_charts.mean_level_grid(box)
     top_grid = highest_tide_grid(box)
     report: dict[str, Any] = {"piece": piece, "region": region, "box": box, "log": log}
-    report["works"] = works_changed
     tiles_out: dict[str, list[dict[str, Any]]] = {"1s": [], "2": []}
+    # a port's piece builds its ground once, over its box, for both its layers; a region's
+    # piece (level 2 alone) builds it tile by tile, and each feature's about its point
+    whole: Ground | None = None
+    if "1s" in layers:
+        whole, report["works"] = build_ground(mosaic, box, works)
+    else:
+        report["works"] = []
+    if "1s" in layers:
+        assert whole is not None
+        _build_1s(chart, whole, box, raise_grid, top_grid, out, report, tiles_out)
+    if "2" in layers:
+        _build_2(
+            chart,
+            mosaic,
+            works,
+            whole,
+            root,
+            region,
+            box,
+            raise_grid,
+            top_grid,
+            out,
+            report,
+            tiles_out,
+        )
+    if spec.get("pins"):
+        assert whole is not None
+        report["figures"] = pins(chart, whole, box)
 
-    # "1s": the model's own samples on whole arc-seconds over the box; held where the
-    # chart's finest level has land above the highest tide at the point
+    def ground_for(f: Any) -> Ground:
+        if whole is not None:
+            return whole
+        pad = 1100.0 / M_PER_DEG  # the 1 km reading and a margin
+        cos = math.cos(math.radians(f.lat_deg))
+        fbox = {
+            "south": f.lat_deg - pad,
+            "north": f.lat_deg + pad,
+            "west": f.lon_deg - pad / cos,
+            "east": f.lon_deg + pad / cos,
+        }
+        return build_ground(mosaic, fbox, works)[0]
+
+    report["features"] = features_against_model(chart, ground_for, box)
+    write_manifest(out, region, piece, box, tiles_out, records, report, layers)
+    report["tiles"] = tiles_out
+    return report
+
+
+def _build_1s(
+    chart: Chart,
+    ground: Ground,
+    box: dict[str, float],
+    raise_grid: build_charts.Grid,
+    top_grid: build_charts.Grid,
+    out: Path,
+    report: dict[str, Any],
+    tiles_out: dict[str, list[dict[str, Any]]],
+) -> None:
+    """ "1s": the model's own samples on whole arc-seconds over the box; held where the
+    chart's finest level has land above the highest tide at the point."""
     lat_s = np.arange(math.ceil(box["south"] * 3600), math.floor(box["north"] * 3600) + 1)
     lon_s = np.arange(math.ceil(box["west"] * 3600), math.floor(box["east"] * 3600) + 1)
     LA, LO = np.meshgrid(lat_s, lon_s, indexing="ij")
@@ -505,9 +641,27 @@ def build_piece(
             save_layer_tile(path, "1s", a, ty, tx)
             tiles_out["1s"].append(_listed(path, name, ty, tx, "1s", int((a > 0).sum())))
 
-    # "2": level 2's own cells whose centres lie in the box; held where the depth tile's
-    # own cell has land above the highest tide; each the mean of the surface at nine points
-    # within the cell
+
+def _build_2(
+    chart: Chart,
+    mosaic: dem_reader.DemMosaic,
+    works: list[dict[str, Any]],
+    whole: Ground | None,
+    root: Path,
+    region: str,
+    box: dict[str, float],
+    raise_grid: build_charts.Grid,
+    top_grid: build_charts.Grid,
+    out: Path,
+    report: dict[str, Any],
+    tiles_out: dict[str, list[dict[str, Any]]],
+) -> None:
+    """ "2": level 2's own cells whose centres lie in the box; held where the depth tile's
+    own cell has land above the highest tide; each the mean of the surface at nine points
+    within the cell. The ground is the piece's own where it was built whole, else each
+    tile's, over the tile's cells in the box and the build's margin."""
+    manifest = load_manifest(root)
+    n = HEIGHT_TILE_CELLS
     region_tiles = {t["name"]: t for t in manifest["regions"][region]["tiles"]["2"]}
     figures2 = {
         "cells": 0,
@@ -531,6 +685,18 @@ def build_piece(
         if not rin.any() or not cin.any():
             continue
         CL, CO = np.meshgrid(clat[rin], clon[cin], indexing="ij")
+        ground = whole
+        if ground is None:
+            ground = build_ground(
+                mosaic,
+                {
+                    "south": float(clat[rin].min()) / 3600.0,
+                    "north": float(clat[rin].max()) / 3600.0,
+                    "west": float(clon[cin].min()) / 3600.0,
+                    "east": float(clon[cin].max()) / 3600.0,
+                },
+                works,
+            )[0]
         hm = sum(ground.sample(CL + i, CO + j) for i in (-1, 0, 1) for j in (-1, 0, 1)) / 9.0
         el = tile.elevation[np.ix_(rin, cin)]
         landm = np.where(el == tile.nodata, -1e9, el.astype(float) * tile.unit_m)
@@ -554,11 +720,6 @@ def build_piece(
         save_layer_tile(path, "2", a, ty, tx)
         tiles_out["2"].append(_listed(path, name, ty, tx, "2", int((a > 0).sum())))
     report["2"] = figures2
-    report["figures"] = pins(chart, ground, box)
-    report["features"] = features_against_model(chart, ground, box)
-    write_manifest(out, region, piece, box, tiles_out, records, report)
-    report["tiles"] = tiles_out
-    return report
 
 
 def _listed(path: Path, name: str, ty: int, tx: int, key: str, held: int) -> dict[str, Any]:
@@ -641,7 +802,7 @@ def _highest_within(ground: Ground, lat: float, lon: float, radius_m: float) -> 
 
 
 def features_against_model(
-    chart: Chart, ground: Ground, box: dict[str, float]
+    chart: Chart, ground_for: Any, box: dict[str, float]
 ) -> list[dict[str, Any]]:
     """Every feature in the box with a height, against the model's highest within 100 m,
     300 m and 1 km of its point; contradicted by the lead's rule (the 300 m reading).
@@ -662,6 +823,7 @@ def features_against_model(
             continue
         if not (box["west"] <= f.lon_deg <= box["east"]):
             continue
+        ground = ground_for(f)
         readings = {
             r: _highest_within(ground, f.lat_deg, f.lon_deg, r) for r in (100.0, 300.0, 1000.0)
         }
@@ -698,6 +860,7 @@ def write_manifest(
     tiles_out: dict[str, list[dict[str, Any]]],
     records: list[dict[str, Any]],
     report: dict[str, Any],
+    layers: tuple[str, ...] = ("1s", "2"),
 ) -> None:
     """The region's `heights` (its pieces, their tiles by layer, the build's figures), the
     source's fetches and the attribution, in the manifest as the build writes it."""
@@ -707,15 +870,14 @@ def write_manifest(
     manifest = yaml.safe_load(text)
     reg = manifest["regions"][region]
     heights = reg.get("heights") or {"source": SOURCE_ID, "pieces": {}, "tiles": {}}
+    figures: dict[str, Any] = {k: report[k] for k in ("1s", "2") if k in layers}
+    if "figures" in report:
+        figures["pins"] = report["figures"]
+    figures["works"] = report["works"]
     heights["pieces"][piece] = {
         "box": dict(box),
         "layers": sorted(k for k, v in tiles_out.items() if v),
-        "figures": {
-            "1s": report["1s"],
-            "2": report["2"],
-            "pins": report["figures"],
-            "works": report["works"],
-        },
+        "figures": figures,
     }
     for key in HEIGHT_LAYERS:
         if not tiles_out.get(key):
@@ -727,23 +889,24 @@ def write_manifest(
     heights["tiles"] = {k: heights["tiles"][k] for k in HEIGHT_LAYERS if k in heights["tiles"]}
     reg["heights"] = heights
     sources = manifest["sources"]
-    spec = build_charts.SOURCES[SOURCE_ID]
     files = {r["file"] for r in records}
     carried = [
         f for f in (sources.get(SOURCE_ID) or {}).get("fetched") or [] if f["file"] not in files
     ]
-    sources[SOURCE_ID] = {
-        "name": spec["name"],
-        "licence": spec["licence"],
-        "licence_name": build_charts.ALLOWED_LICENCES[spec["licence"]],
-        "licence_text": spec["licence_text"],
-        "attribution": spec["attribution"],
-        "datum": spec["datum"],
-        "home": spec["home"],
-        "used_for": spec["used_for"],
-        "fetched": sorted(carried + records, key=lambda f: f["file"]),
-        "status": "fetched",
-    }
+    sources[SOURCE_ID] = build_charts.source_record(
+        SOURCE_ID, sorted(carried + records, key=lambda f: f["file"]), "fetched"
+    )
+    # every other source's words as the build's table has them, its fetches and status
+    # carried (the lead's list of 2026-12-12, e: a source added to the table, the tide's
+    # and the period works', reaches the manifest by whichever tool writes it next)
+    for sid in build_charts.SOURCES:
+        if sid != SOURCE_ID:
+            last = sources.get(sid) or {}
+            sources[sid] = build_charts.source_record(
+                sid,
+                last.get("fetched") or [],
+                build_charts.SOURCES[sid].get("held") or last.get("status"),
+            )
     manifest["attribution"] = build_charts.attribution_text()
     path.write_text(
         head + yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True, width=100),

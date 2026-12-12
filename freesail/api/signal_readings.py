@@ -228,6 +228,9 @@ def register() -> None:
         ev("a signal read", "signal.read"),
         ev("a signal answered", "signal.answered"),
         ev("the private signal made", "signal.private"),
+        # package 136 (the lead's item 5): a challenge made to us, our reply due
+        ev("the private signal made to us", "signal.private_due"),
+        ev("challenged", "signal.private_due"),
         ev("the private signal answered", "signal.private_judged"),
         ev(
             "the private signal right",

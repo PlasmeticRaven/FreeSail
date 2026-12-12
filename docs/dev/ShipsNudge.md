@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 02:36 UTC (THE CREDITS TAB fa7cf2c6 BACK FOR ONE PASS: a world with a position and no chart asks the server and shows an error; a failure shows the machine's words; the licences' texts are not in the download, so they are ruled into it with tools/bundle.py; four small). Nudge number: 241.
+Latest note: 2026-12-12, 08:10 UTC (THE TACK READING a4d3bed1: BOTH MY READERS PASS IT WITH FINDINGS: 224 wears, every line true; the seventy-four's case not reproduced (give its recipe); the wear's own end with sternway measured on the frigate and the bilander: say her way truly there, not "in irons"; the brig's order; two small words; name the hash with the small commit). Nudge number: 251.

@@ -583,3 +583,32 @@ own build tool, after its merge.
 4. **The ports:** `data/ports/<id>.yaml` (the anchorage, outer road, mooring and shore).
 5. **The model's documents,** read at the fetch: the bucket's readme; the registry's entry; ESA's
    licence of 21 February 2025.
+
+## 7. Where the coast ends, and the inland things of today seen from the sea
+
+**The coast, for hand work** (the lead's ruling of 2026-12-12, 06:23, on the chart session's
+measure; for every region unless a region's own worst case argues otherwise): the land within
+**5 km of navigable water** (the chart's level-2 depth over 2 m), any land within **300 m of
+any chart water** (a drying estuary's banks), and each port's 1″ piece whole. Works, features
+and findings are attended to only there. Inland, the model is taken as it gives it, at full
+detail, with no hand on it. Each region's report brings the same small table: the share of its
+land within 2, 3, 5, 8 and 10 km, the highest ground the line leaves out and from how far off
+it shows, the highest just beyond it, and its widest estuary.
+
+**Inland things of today seen from the sea.** Ground needs no entry: a moor's top is the land.
+A modern work of size on a skyline a sailor sees does: a spoil tip, a mast, a wind farm, a
+reservoir's dam. Each is left as the model has it (the inland is not worked on), and listed
+here for the owner to judge with the view in front of the eye, at the gate. Each with its
+place, its height in the model, how far in from navigable water, and from where it is seen
+(its top above the sea horizon from a 3 m eye).
+
+| Region | What | Place | The model | In from navigable water | Seen from |
+|---|---|---|---|---|---|
+| channel-west | The china-clay tips of the St Austell district (Hensbarrow Down and the tips about it), of the nineteenth and twentieth centuries on the moor's top | about 50.365 to 50.396 N, 4.81 to 4.91 W (the highest at 50.3829 N 4.8129 W) | to 364 m; the tips stand up to about 100 m over the ground about them | 6.8 to 12.5 km | St Austell Bay and the offing to about 25 to 39 nm |
+
+How the list is found, and its limit: the build's picture of the model beyond the line (the
+mass over the surface opened by a 450 m disk, over 25 m) finds the tips, and as readily every
+natural knoll of Devon and Cornwall. The model's shape cannot tell a tip from a hill. So an
+entry is made only where the place names a work (the clay district here). A mast or a wind
+turbine is too slender for the model's 30 m to show, and none is listed. An entry for another
+is welcome from any reader with the place.

@@ -63,10 +63,8 @@ and trees are part of it. The finer WorldDEM-10 is under a separate licence and 
   - "Neither the Licensor nor the Provider will claim any IPRs recognised under International
     treaties or under the European Union law as obtained by the User through his own work while
     exercising the use rights granted in this licence."
-- **Article 6(e) and the package's own licence:** the repository's code is under MIT, but the
-  heights layer goes out under this licence's terms, not MIT's: `data/charts/heights/LICENCE.md`
-  says so beside the tiles. The wider question (the code's licence and the content's) is the
-  owner's and is before the owner.
+- **Article 6(e):** the heights layer goes out under this licence's terms, whoever passes it on:
+  `data/charts/heights/LICENCE.md` says so beside the tiles.
 - **Termination:** a breach lets the licensor end the licence, and every right under it.
 
 ## The data as used

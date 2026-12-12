@@ -249,6 +249,9 @@ transitions:
   - {from: on passage, on: course not laid, to: beating}
   - {from: beating, on: course laid, to: on passage}
   - {from: beating, on: overmatched, to: evading}
+  # package 136 (line 7): a man of war under our colours held in doubt is closed to hail when
+  # beating as on passage (`stranger near`), the lead's rule of 10 December 2026
+  - {from: beating, on: stranger in doubt, to: investigating a stranger}
   - {from: beating, on: gale, to: hove to for weather, unless: no sea room}
   - {from: hove to for weather, on: gale over, to: on passage}
   - {from: hove to for weather, on: lee shore, to: on passage}
