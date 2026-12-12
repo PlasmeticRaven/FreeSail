@@ -3051,7 +3051,11 @@ GATE_5B_PILOT_ABOARD_TICK = 55980  # the pilot aboard, a minute after (package 1
 # package 90, fault 81 (the lead's nudge 196): 751, the standing order's lead, waiting behind her
 # coming to anchor, belayed in words as she is brought up ("Belayed heaving the lead: she has
 # come to her anchor.", 58390), where it went unsaid; every other line the same (750 before)
-GATE_5B_LINES = 751
+# package 136, pass 2 (item 3, the lookout's lines of a sail standing towards her): 753, the
+# Falmouth pilot's cutter coming to her, "The cutter right ahead stands towards us." (55,440)
+# and, the pilot aboard, "The Falmouth pilot's cutter right astern bears down on us." (56,640);
+# every other line, tick and figure the same (751 before; TuningNotes, Package 136, pass 2)
+GATE_5B_LINES = 753
 # decision 45, the pilot's news: 750b3c658d6973c3 before; package 37p (9a0c4168d6987405 before)
 # package 75, the trim's words by the alias: the trim's reply names each sail by its file's
 # first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
@@ -3060,8 +3064,9 @@ GATE_5B_LINES = 751
 GATE_5B_DIGEST = (
     # package 133 (27a, above; a passage of other minutes): was ab9ef3aa02c65cbc (the trim's
     # words; 9a1f2802ba7c6533 before, the well, 2026-10-21); package 90, fault 81's belay
-    # (above): was 642140ecfe415383
-    "d3792881deae512b"
+    # (above): was 642140ecfe415383; package 136, pass 2, the two lines above: was
+    # d3792881deae512b
+    "6a9b0a33e23385b7"
 )
 # The schooner, package 37e (old beside new): the landfall 43920 → 44400, the Beast, the
 # Lizard and its lights at one look, the account a cable and a half out after the
@@ -3125,9 +3130,11 @@ GATE_5B_SCHOONER_BROUGHT_UP_TICK = 58224  # brought up (58213 before package 37p
 # lead: she is coming to her anchor.", 57256), and the two standing orders' leads of eight bells,
 # waiting behind the anchoring, as she is brought up ("Belayed heaving the lead: she has come to
 # her anchor.", 58224); every other line the same
-GATE_5B_SCHOONER_LINES = (
-    790  # 788 before (127: 21 turn-waits, 1 fill-away, 766 before; the well, 768 at 56, 763 at 45)
-)
+# package 136, pass 2 (item 3): 791, the lookout's "The cutter right ahead stands towards us."
+# (55,440), the Falmouth pilot's cutter coming to her; every other line, tick and figure the same
+# (790 before; 788 before that (127: 21 turn-waits, 1 fill-away, 766 before; the well, 768 at 56,
+# 763 at 45))
+GATE_5B_SCHOONER_LINES = 791
 # decision 45, the pilot's news: 70018ada5004a81e before; package 37p (d6031efa9808a2b1 before)
 # package 58a, the recurring lines: a trim waiting for hands or the lead's cast said again in
 # the same words is routine, not notable; every tick and line the same (TuningNotes, 58a)
@@ -3148,8 +3155,9 @@ GATE_5B_SCHOONER_LINES = (
 # (be166d89d06a1992 before; TuningNotes, "Package 90, A2")
 GATE_5B_SCHOONER_DIGEST = (
     # package 127, words alone, the states unmoved: was 0fef1c52128ce9b2; package 90, fault 81's
-    # two belays (above): was 636d72442bc90ccf
-    "bdb723da75ff6a69"
+    # two belays (above): was 636d72442bc90ccf; package 136, pass 2, the lookout's line
+    # (above): was bdb723da75ff6a69
+    "12b707c5f095cb57"
 )
 # Package 133 (carried fault 27a; re-measured, the same scenario and book): making sail at
 # the departure on a compass course with her yards square as rigged, the watch braces
@@ -4246,8 +4254,14 @@ GATE_5C_CRUISE_WEARS_AT_LEAST = 8  # wore ship on the station, and once for the 
 # re-measured at 37j's merge, the tuning notes saying both.)
 # (37j merged after 37h and 37k, 2026-10-09: the figures below are 37j's as measured on
 # its branch; the six passages are re-measured on the merged tree by the lead, below.)
+# package 136, pass 2 (item 3, the lookout's line of a sail standing towards us): 2274 for
+# 2268, six lines more and none other moved: "The cutter on the starboard bow bears down on us."
+# (6600), "The Plymouth pilot's cutter abeam to starboard bears down on us." (7860), "The cutter
+# abeam to starboard bears down on us." (9600), "The cutter on the larboard quarter stands
+# towards us." (15480), "The cutter right ahead bears down on us." (90480) and "The brig right
+# ahead bears down on us." (107160)
 GATE_5C_CRUISE_LINES = (
-    2268  # 127: 26 turn-waits (2242 before); package 56, the glass (2225 at package 57)
+    2274  # 2268 at 127: 26 turn-waits (2242 before); package 56, the glass (2225 at package 57)
 )
 # the judgement a sentence of its own after a shaped course's line (the lead, after 37m;
 # 348b07dd901580a7 at package 37m, 15e7f10b2ca8eb9a on the merged tree before it)
@@ -4270,7 +4284,9 @@ GATE_5C_CRUISE_DIGEST = (
     # 27c; a trim from sharp up says the upper yards are braced in, 37a): thirteen lines'
     # words, all of the trim's, the 2,268 lines, every tick and every kind the same: was
     # 96ed44410bfc8e9c
-    "2d6f7f84bed551da"
+    # package 136, pass 2: the lookout's six lines above (GATE_5C_CRUISE_LINES's), every other
+    # line, tick and figure the same: was 2d6f7f84bed551da
+    "3072cf0b83a8bee2"
 )
 # the merchant passage's ticks at seed 7
 GATE_5C_MERCHANT_TIN_ABOARD_TICK = 14249  # forty tons by the lighter, the boat alongside, 08:57
@@ -4405,7 +4421,13 @@ GATE_5C_MERCHANT_TIN_SOLD_TICK = 124710  # package 98, step 5 (123272 at 45c, 12
 # belay of the lead waiting behind her coming to anchor and her weighing, said in five lines
 # ("Belayed heaving the lead: she is coming to her anchor." and its kind at 100528, 101524,
 # 109828, 115810 and 116837): the 3,134 lines, every tick and every kind the same
-GATE_5C_MERCHANT_LINES = 3139  # 90 faults 79-81 (3134 at 98 step 5, 3107 at 65 step 3)
+# package 136, pass 2 (item 3, the lookout's line of a sail standing towards us): 3144 for 3139,
+# five lines more and none other moved: "The cutter on the larboard bow stands towards us."
+# (15660), "The Falmouth pilot's cutter abeam to starboard bears down on us." (17640), "The
+# Brest pilot's cutter right ahead stands towards us." (96000), "The Brest pilot's cutter
+# right astern bears down on us." (97200) and "The cutter abeam to starboard bears down on us."
+# (117360)
+GATE_5C_MERCHANT_LINES = 3144  # 3139 at 90 faults 79-81 (3134 at 98 step 5, 3107 at 65 step 3)
 # decision 45, the pilot's news: 59ed46c3625c766d before; package 37p (54713e8e579fd527 before)
 # package 56, the glass: 05f0f4aba2eddbc0 (06b14a75a5eaae8b at 57)
 # the lead at the merge of 58a and 58b (2026-10-23): 58a's figure was "36c17b76e1735975"
@@ -4432,7 +4454,9 @@ GATE_5C_MERCHANT_DIGEST = (
     # the 3,134 lines, every tick and every kind the same: was e8f0311b30fa8cb2
     # package 90, faults 79 to 81: fault 81's five belay lines (GATE_5C_MERCHANT_LINES's),
     # the 3,134 lines' words, every tick and every kind the same: was a0147facde00afaa
-    "fdae7756e8885464"
+    # package 136, pass 2: the lookout's five lines (GATE_5C_MERCHANT_LINES's), every other
+    # line, tick and figure the same: was fdae7756e8885464
+    "1523532f018480c4"
 )
 
 
@@ -4913,7 +4937,10 @@ GATE_6A_INTENT_SOLD_TICK = None
 # package 65, step 3: the boat away for the prices at 111619 is reported to the master below
 # a minute later (one line more, every tick the same)
 # package 127: 27 turn-waits, 2 fill-away (2079 before), the states unmoved
-GATE_6A_INTENT_LINES = 2108  # package 65, step 3 (2078 at 58b, 2160 at 68, 1698 at 56, 1684 at 43b)
+# package 136, pass 2 (item 3, the lookout's line of a sail standing towards us): 2111 for 2108,
+# three lines more and none other moved: "The cutter on the larboard bow stands towards us."
+# (17220, 107820) and "The Falmouth pilot's cutter abeam to starboard bears down on us." (19260)
+GATE_6A_INTENT_LINES = 2111  # 2108 at 65 step 3 (2078 at 58b, 2160 at 68, 1698 at 56, 1684 at 43b)
 # measured on the merged tree: the judgement a sentence of its own after a shaped course's
 # line, as the cruise (4b5a6f997d80eb52 on the package's branch, every tick the same)
 # decision 45, the pilot's news: 71b1cddbd0e4ec9f before; package 37p (09afd9c2697c7c33 before)
@@ -4937,7 +4964,9 @@ GATE_6A_INTENT_DIGEST = (
     # 27c; a trim from sharp up says the upper yards are braced in, 37a): seventeen lines'
     # words, all of the trim's, the 2,108 lines, every tick and every kind the same: was
     # 75517a6246a755f4
-    "de33d6ed41f12624"
+    # package 136, pass 2: the lookout's three lines (GATE_6A_INTENT_LINES's), every other line,
+    # tick and figure the same: was de33d6ed41f12624
+    "bf2abd9170d3c4b6"
 )
 
 
@@ -5181,7 +5210,10 @@ GATE_6A_FAKE_CAPTAIN_DIGEST = (
     # GATE_5C_MERCHANT_DIGEST's: was bdb0c738930bd644
     # package 90, faults 79 to 81: the merchant passage's five belay lines, as
     # GATE_5C_MERCHANT_DIGEST's: was 14f972e3302ae0a7
-    "f6b4bac4104526ad"
+    # package 136, pass 2: the merchant passage's five lines of the lookout, as
+    # GATE_5C_MERCHANT_DIGEST's, every other line, tick and figure the same: was
+    # f6b4bac4104526ad
+    "5ad83f27ccd6e5f9"
 )
 
 
@@ -16686,9 +16718,16 @@ def test_truth_7_434_the_flags_of_command_are_worn_by_role_and_read_by_the_looko
 def test_truth_7_435_the_private_signals_in_succession_unanswered_make_her_an_enemy():
     """The *Java*'s move: a ship holding three nations' tables (her own and two among her
     papers) makes the three private signals in succession to a frigate under British colours
-    that answers none, each in its nation's form, three minutes at a hoist, and her captain holds
-    her an enemy by the tell, as 71 has it; a ship answers only the challenge in her own form
-    (a Danish frigate the Danish, rightly); a table not held is refused in words."""
+    that answers none, each in its nation's form, three minutes at a hoist; a ship answers only
+    the challenge in her own form (a Danish frigate the Danish, rightly); a table not held is
+    refused in words.
+
+    OLD (71's rule, to package 136): her captain held the silent frigate an enemy by the tell.
+    NEW (package 136, the owner's standard of 10 December; the lead's word that this truth may be
+    reworded so long as the bluff still fails and the road is said; and of 11 December, that a
+    ship under false colours makes no answer to the hail of doubt): she is held in doubt, her
+    captain beats to quarters and hails her within hail, and she makes no answer to the hail
+    either: an enemy (`tests/test_flags.py`)."""
     from tests.test_flags import (
         test_a_stranger_answers_the_challenge_made_in_her_own_form_and_no_other,
         test_a_table_not_held_is_refused_in_words_and_the_tables_held_are_named,
