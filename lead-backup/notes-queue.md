@@ -1355,3 +1355,8 @@ OWED TO THE OWNER in the reply: the other reasonable non-commercial options (CC 
 == 2026-12-12 03:10 UTC ==
 OWNER's DIRECTION (verbatim in CarriedForward section 5, pushed): base engine and game FREE; content that can be sold later; "go with your heart". A DESIGN NOTE ONLY: nothing asked of builders. Not to foreclose: content readable from outside the game's own files. Flagged to the owner: a company using the game commercially (testing models at the stations) needs the owner's leave under PolyForm NC.
 Trunk check 2030 still queued at 03:08 (cloud queue slow: 248, 249, 2028, 2029 all queued).
+
+== 2026-12-12 03:18 UTC ==
+OWNER on agents (verbatim in CarriedForward section 5): means it literally. Then: "Certainly, you may add the README line welcoming agents explicitly, and keep the study for booking, though I'll read it first before deciding when exactly to book it." DONE: README second paragraph ("Players of every kind are welcome, agents among them...") + a sentence under Licence (intent; changes nothing in LICENSE); the study written for the owner to read: docs/dev/briefs/Study-AnAgentArrives.md (proposed, NOT booked, NOT launched; three questions for the owner at its end). Tests reading the README pass (79 + 7). PUSHED b5c3095c (README + docs: no new check started). 
+TRUNK CHECK 2030 (on 9ea0942e, the licence push) STILL QUEUED at 03:18: READ IT AND TELL THE OWNER.
+Cloud: 248 (136) queued, 2028 in progress; 249 / 2029 (147-1b) queued. Reader P (136 plays) still out.
