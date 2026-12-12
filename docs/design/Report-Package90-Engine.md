@@ -5555,3 +5555,62 @@ This belongs to `claude/pkg-90-tack-reading`, whose hash is not yet pushed. I pu
 - **The two Windows tests:** `COMMITTED` is built by `as_posix()`, as the suite's other every-hull tests name a file. On Linux it is the same 22 names, and the three tests that read it pass. I have no Windows machine here, so the push check's Windows jobs are the check.
 - **Fault 94, carried:** the 22-knot line by rig. Its rule is fault 80's no-way order, which this branch brings. `claude/pkg-90-xebec-words` is the place for it, once this hash is on the trunk and the trunk is merged into it, or in its own hash of words if you would rather.
 - **Beside it:** the heave-to (nudge 202) is `f645affc` on `claude/pkg-90-heave-to` (`16ed78cc`, with a mend its push check called for: the stand-in runners of the tests); the tack reading by the wind (nudge 204) `03250445` on `claude/pkg-90-tack-reading`. Each is reported on its own branch, with its tiers whole, when they are.
+
+## The tack-reading hash is `0d34916e` on `claude/pkg-90-tack-reading`: the polacre's tack read by her build, fault 85, the wear's limit, the eased mizen, and a manoeuvre given up with her lateens in hand (2026-12-11, 04:00 UTC)
+- **The hash** is one commit on the trunk at `f7de1d8d`, and this report is the one commit after it. It carries nudge 177's reading and fault 85, nudge 178's rulings on the wear's limit and the eased mizen, nudge 181's mend at the fail's road, and nudge 186's item 3 (a wear given up after she has come round). The account, with every measure, is in `docs/dev/TuningNotes.md`, "The tack-reading hash". Nothing under `freesail/physics/` is touched.
+- **The reading needed no STOP.** `head_yards_abaft_a_bare_mast` reads from her build, never from `clr_x_m`, whether a lower mast with no yard stands before the mast her head yards are on. `TackScript` alone then swings those yards with her after yards at "mainsail haul". The classing for every other evolution is untouched. Measured on the lead's probe, on the probe with a mizen topsail and on her two files: every tack is by the head, both ways alike, and each lies as before 300 s on. The merchant polacre's missed stays in 15 kn is now a tack. The guard names no committed file: none of today's twenty-two has such a mast.
+- **Fault 85:** a tack that comes to the new tack by the stern is logged "Missed stays and wore round; ...", not "Tacked; ...". The event's kind is still `ship.tacked`, so `at tacked` holds.
+- **The wear's limit, ruling (a) with (b):** `wear_timeout_s` does not count while a lateen change the wear ordered is under way. At the limit, a ship steady on her new course is told she has worn. The merchant xebec, given up at 901 s in 10, 20 and 35 kn on the trunk, is worn at 908, 1,051 and 1,279 s. The tartane's wears are byte for byte.
+- **Nudge 186, item 3: a wear given up after she has come round.** At the limit the words now come from her heading (`WearScript.tick`, `_by_the_wind_on_her_new_tack`).
+  - Come round and by the wind on her new tack, she has worn, and the line names the heading she is on.
+  - Come round with the wind abaft her new beam: "she came round but would not come to, the wind 125° on the larboard quarter", and no order is named.
+  - Your reader's case, both tartanes under topsail and jib off Groix road in 6 kn, by day and by night. On the trunk: "Could not wear: she would not come round." at 901 s. Now: "Wore ship; braced sharp up on the larboard tack, heading NW by W (299°).", 74 degrees off at 1.3 kn.
+  - In 4 kn my harness has her at 0.2 kn a minute after she is under way, so `wear ship` is refused for want of way on both sides and that case is not reached.
+  - The 60 wears of the limit's earlier measure are byte for byte.
+  - **`e23515e4`'s pin does not move again.** It reads `lateen_wear_given_up` on each file as it loads, and the mend acts before that function, at the limit. On a scratch tree joining this work to `90fa607a`, the pin passes. Your reader's case there goes from "Could not wear: she would not come round, nor pay off. 'Box her off' pays her head off and fills her." to "Wore ship; … (299°).".
+  - Two truths, three cases, all failing without the mend.
+- **The eased mizen, ruling (a):** the aftermost lateen eased by A1b is left for the paid-off branch to draw. 112 of 120 tacks are byte for byte. The 8 that move are all the tartanes' with their jibs in, each the same both ways. Four end as before. In the other four, the tartane in 20 kn and the guarda-costa in 10 kn with their lateens left, she now pays off full and by, where before she never paid off.
+- **Nudge 181, a manoeuvre given up with a lateen change in hand.** `Runner._fail` now hands on each begun yard to be finished, as a belay does, and leaves each not yet begun on its mast. The give-up's line names them ("Could not wear: she would not come round; the mainsail, its change begun, still being shifted round to the larboard side; the mizen left on its mast, not yet shifted."). This holds for every manoeuvre.
+  - Before, the guarda-costa's wear given up 39 s in left her main and mizen in their gear for good, unsaid. Now both are named, and set and drawing 300 s on.
+  - **`belayed()` is not called on a fail.** The base class's only belays the lateen change, which the mend does itself. Its overrides let go a capstan's pawl, rig in a boom or free a boat, and none of those is a manoeuvre with a lateen change. So it is left out, and nothing it does could move a pin.
+  - The truth has three cases: a wear given up on the xebec probe and on the tartane, and the tartane's box-haul given up by `box_timeout_s`. All three fail without the mend.
+- **Nudge 182, her heave-to: stopped, as reported at `90fa607a` on `claude/pkg-90-anchor-words`** (the figures are in the notes here too). No one rule eases her fore lateen into truth 12's band in all three winds on either file, so nothing is built and her test stands.
+  - One sentence there is a guess I did not measure: "nothing forward holds her head up to her lie against her backed main topsail". The figures stand without it.
+  - The cause is now measured, in the heave-to report at `495014ad` on `claude/pkg-90-heave-to` (nudge 187). With her fore lateen's drive taken away, her backed main topsail puts her astern and she falls off.
+- **Put to you plainly: the reading costs the lead's probe her stays in 25 kn.** This is the one figure nudge 177 foresaw moving. Settled close-hauled and tacked, 40 seeds a wind, the trunk's code beside the hash:
+  - under the lateen's tack line (`LATEEN_TACK_KN`, 22 kn), in 12, 15 and 20 kn, she comes through 119 times of 120, against 118. Seven tacks hang where none did, and all but one of them come round;
+  - in 25 kn, 23 of 40 hang and 22 of those fall off on the old tack, where none did: a mean of 972 m lost to leeward in 900 s, against a tack. The game already says at that order, "a lateen is not put in stays in a strong wind; she is put in stays as ordered."
+  - The cause, traced: her main's yards are swung at "mainsail haul" with the wind still on her old bow, and she hangs and falls back within 20 s. Before the reading they were held aback and boxed her off. Her fore lateen is held to windward with the head sheets as she hangs, before and after.
+  - Nothing is built to move it back: the reading is as ruled. If the 25 kn figure is not acceptable, the road back is yours to rule.
+- **Pins moved, old beside new:** four, all in `tests/test_lateen_whole.py` and all on the lead's polacre probe, which the reading reads. Each test pins the new and keeps the old with the reading taken away. With the reading off, the 20-knot tack is now told "Missed stays and wore round" by fault 85.
+  - **The hung pin** (`test_the_polacre_hung_in_stays_comes_round_with_her_mizen_hauled_to_windward`; nudge 53, item 5). Its two cases, seeds 13 and 36 in 25 kn, now hang and fall off (the figure above). It now takes three that hang under the tack line and come round, seeds 24, 36 and 39 in 12, 15 and 20 kn, and keeps seed 13 in 25 kn with the reading taken away. Seed 36 in 25 kn is not kept: with the reading off she comes round by the same road, by the stern, and fault 85 now says "Missed stays and wore round" where the trunk said "Tacked".
+  - No pinned tack figure of a committed ship moves. The pins run on this tree, `--slow`, over the eighteen files that tack, wear, stay, box off, heave to or shift a lateen: 1,506 passed, and the only two failures were the hung pin above. As moved, its four cases pass. The known truths of the same kind: 41 passed and 1 xfailed, as on the trunk.
+- **Today's twenty-two**, seed 7, beside the trunk's, every line and every snapshot's and graph's digest:
+  - anchoring: 88 of 88 byte for byte;
+  - clearing for action: 132 of 132 byte for byte;
+  - the heave-to sequence: 109 of 132 byte for byte. In the other 23 every snapshot and graph is byte for byte, and one line moves: the end of its last order, `wear ship`, at its limit, which said "Could not wear: she would not come round." in all 23. She had come round in each. Item 3's words now read her heading: twenty for five boats in 15 and 25 kn and two for the three-decker in 8 kn, "Could not wear: she came round but would not come to, the wind 100° on the larboard quarter." (99° to 108°); and the seventy-four in 25 kn at 02:00, "Wore ship; braced sharp up on the larboard tack, heading ENE (68°)." No test pins those lines.
+- **The tiers** begin on the hash when the anchor-words tiers end. I will report them under a later heading on this branch.
+
+## Nudge 195's variant is on `claude/pkg-90-tack-variant` at `c908859e`, for her builder's tacks; the merchant polacre's table so far (2026-12-11, 04:36 UTC)
+- **The branch:** `claude/pkg-90-tack-variant`, one commit (`c908859e`) on the hash `0d34916e`. It is a trial, built only to be measured, as the nudge asks.
+  - The head yards the reading reaches are kept her head yards, and no yard swings at "mainsail haul".
+  - When her head is through the wind, her head yards and her after yards (the mizen topsail's among them) swing together to the new tack's marks, and her head sheets are drawn.
+  - The suite is not run on it, and the probe's pins are not moved there.
+- **On the lead's probe it is the code before the reading,** tack for tack: the same ground to the decimetre, and the same second of the end, in 102 of 102 runs so far.
+  - **That puts a premise of mine right.** The old code said "Tacked" for every one of those runs. In fault 85's words (on the hash), many of them missed stays and wore round by the stern.
+  - In 25 kn, of 40 before the reading: 1 came through by the head and 39 wore round. In 20 kn: 15 through, 25 wore round. In 22 kn: 6 through, 34 wore round.
+  - My report on `0d34916e` read the old 40 "Tacked" in 25 kn as 40 tacks. The reading did not cost the probe her stays in 25 kn: she had them in 1 of 40 before. It is the hash that brings her through in 17.
+  - The whole table comes in the report after this one.
+- **The merchant polacre so far** (her file at `claude/pkg-90-polacre`, 40 seeds a wind; settled 2,400 s, her trims stopped at 1,200 s so that her watch has done when the tack is ordered). Hash, then variant:
+
+  | Wind | Through by the head | Hung | Fell off, old tack | Wore round | Mean ground |
+  |---|---|---|---|---|---|
+  | 8 kn | 39 / 39 | 11 / 3 | 0 / 0 | 0 / 0 | 210 / 195 m |
+  | 15 kn | 40 / 31 | 12 / 0 | 0 / 1 | 0 / 8 | 302 / 231 m |
+  | 20 kn | 37 / 11 | 10 / 0 | 2 / 0 | 1 / 29 | 336 / 326 m |
+  | 22 kn | 36 / 3 | 18 / 0 | 4 / 0 | 0 / 37 | 338 / 393 m |
+
+  - In 8 kn, one tack each side is refused: she had 1.6 kn, too little way to stay.
+- **By the lead's rule, the hash stands.** The variant loses the merchant polacre her tack in the moderate breeze: 31 through in 15 kn against 40, and 11 in 20 kn against 37. The tacks it loses go round by the stern.
+  - In 22 kn and over, its mean ground is the more, because a wear round by the stern loses less ground than a hang that falls off on the old tack.
+  - The polacre of war and 25 kn are still running. The whole table, the probe's, and her builder's figures read beside mine come in the next report.

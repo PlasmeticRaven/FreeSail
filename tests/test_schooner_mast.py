@@ -600,16 +600,17 @@ def test_only_the_neufchatel_swings_her_after_yards_short(path):
 
 
 @pytest.mark.parametrize(
-    ("build", "said"),
+    ("build", "kn", "said"),
     [
-        (schooner_with_main_topsail, "Main-topsail haul"),
-        (schooner_with_main_topgallant, "Main-topsail haul"),
-        (polacre_probe, None),
-        (schooner_with_fore_course, None),
+        (schooner_with_main_topsail, None, "Main-topsail haul"),
+        (schooner_with_main_topgallant, None, "Main-topsail haul"),
+        (polacre_probe, 16.9, "Rise main tack and sheet. Mainsail haul"),
+        (polacre_probe, 17.0, None),
+        (schooner_with_fore_course, None, None),
     ],
-    ids=["trial B", "main topgallant", "polacre", "trial A"],
+    ids=["trial B", "main topgallant", "polacre", "polacre in a fresh breeze", "trial A"],
 )
-def test_a_schooners_main_yards_are_hauled_by_main_topsail_haul(build, said):
+def test_a_schooners_main_yards_are_hauled_by_main_topsail_haul(build, kn, said, monkeypatch):
     """The lead's ruling 2 of 2026-11-06 (Luce 1884 p. 417): a schooner's main crosses no course,
     so her mainsail is never set and her after yards, the main topsail yard or the main
     topgallant's two, are hauled by "Main-topsail haul!"; the order names the haul of the after
@@ -617,10 +618,22 @@ def test_a_schooners_main_yards_are_hauled_by_main_topsail_haul(build, said):
     is kept fast at the haul and risen apart at "let go and haul" (the ruling's (2)(a), B3.4b:
     Luce pp. 421, 428, 446; the sailed tack below). Old beside new: "Rise tacks and sheets.
     Main-topsail haul" from ruling 2 to B3.4b, "Rise tacks and sheets. Mainsail haul." before
-    ruling 2. The polacre and trial A have no after yards and say nothing at the haul, as
-    before."""
+    ruling 2. Trial A has no after yards and says nothing at the haul, as before.
+
+    The polacre's tack reads her build at "ready about" (`TackScript._read_her_build`; the
+    lead's nudges 177, 200 and 204), with the wind her people feel made so here. Under a fresh
+    breeze her main's yards, abaft her bare foremast, are hauled with her after yards: "Rise main
+    tack and sheet. Mainsail haul". From a fresh breeze (`scripts.READING_TACK_KN`, 17 kn) they
+    are held aback as a ship's head yards are, and with no after yards she says nothing at the
+    haul, as on the trunk. Old beside new (the lead's nudge 209): before the reading she said
+    nothing at the haul in every wind; on the reading's hash `0d34916e`, which read her build
+    as the tack was built, she said "Rise main tack and sheet. Mainsail haul" in every wind,
+    and this test, which still said nothing, failed there undeclared."""
     ship = _under_plain_sail(build())
+    if kn is not None:
+        monkeypatch.setattr(scripts, "tack_wind_kn", lambda s: kn)
     tack = scripts.TackScript(ship, {}, EVOLUTIONS["tack"].timing)
+    tack._read_her_build()  # at "ready about"
     assert (tack._haul_words() if tack.after else None) == said
 
 

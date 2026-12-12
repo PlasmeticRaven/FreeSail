@@ -141,11 +141,13 @@ def test_a_tack_round_by_the_stern_is_logged_as_missed_stays_and_worn(
     assert ends[0].data.get("by_the_stern") is True and world.ship.dyn.tack == "larboard"
 
 
-def test_the_reading_holds_for_the_polacre_probes_and_for_no_committed_ship_file():
+def test_the_reading_holds_for_the_polacre_probes_and_for_the_committed_files_named():
     """The guard (nudge 177, item 2): the committed ship files whose tack the reading changes,
     named. None on the trunk: no ship of today has a lower mast with no braced yard before the
     mast her head yards are on. A ship's builder whose file it reads adds her file here, by name.
-    The two polacre probes read so; the tartane's and the xebec's head yards are their lateens'."""
+    The two polacre probes read so; the tartane's and the xebec's head yards are their lateens'.
+    Renamed (the lead's nudge 204), its body the same: its old name, "..._and_for_no_committed_
+    ship_file", was untrue on her branch, which names her two files here."""
     read = []
     for path in SHIP_FILES:
         ship = load_ship(str(path))
@@ -174,7 +176,12 @@ def test_the_reading_swings_her_main_yards_with_the_after_yards_and_leaves_the_c
     """The tack's own split, and the classing as it was: each probe's main yards are head yards to
     `head_and_after_yards` (read by the wear, the heave-to, getting under way, the box-haul, the
     runner and `physics/strain.py`), and after yards to her tack alone, swung at "mainsail haul"
-    with the mizen topsail's yard where she has one."""
+    with the mizen topsail's yard where she has one.
+
+    Moved (the lead's nudge 200): read at "ready about" (`TackScript._read_her_build`), with the
+    wind, where it was read as the tack was ordered (`TackScript.__init__`); as ordered, the tack
+    holds the classing's lists. These probes are built with no wind known, and her build alone
+    decides."""
     from rig_fixtures import polacre_probe, polacre_with_mizen_topsail
 
     main = ["main.topsail.yard", "main.yard"]
@@ -185,8 +192,57 @@ def test_the_reading_swings_her_main_yards_with_the_after_yards_and_leaves_the_c
         head, classed_after = scripts.head_and_after_yards(ship)
         assert sorted(y.id for y in head) == main and [y.id for y in classed_after] == after
         tack = scripts.TackScript(ship, {}, {})
+        assert (tack.head, tack.after) == (head, classed_after)
+        assert scripts.tack_wind_kn(ship) is None
+        tack._read_her_build()
         assert tack.head == [] and sorted(y.id for y in tack.after) == sorted(main + after)
+        assert tack.held_aback_kn is None
         assert scripts.head_and_after_yards(ship) == (head, classed_after)
+
+
+@pytest.mark.parametrize("kn", [16.9, 17.0, 25.0])
+def test_her_build_is_read_under_a_fresh_breeze_and_not_from_one(kn, monkeypatch):
+    """The lead's nudge 204: the figure is the game's fresh breeze, `READING_TACK_KN` (17 kn, where
+    `units.describe_wind_strength` says "a fresh breeze"), not a new number. Under it her main's
+    yards are swung with her after yards at "mainsail haul"; from it, 17 kn itself included, they
+    are held aback in stays as a ship's head yards are, the trunk's tack, and the wind is kept
+    for her line (`held_aback_kn`). The wind is the mean her people feel (`tack_wind_kn`)."""
+    from rig_fixtures import polacre_probe
+
+    assert scripts.READING_TACK_KN == 17.0
+    assert units.describe_wind_strength(units.knots_to_ms(17.0)) == "a fresh breeze"
+    assert units.describe_wind_strength(units.knots_to_ms(16.99)) == "a moderate breeze"
+    ship = polacre_probe()
+    monkeypatch.setattr(scripts, "tack_wind_kn", lambda s: kn)
+    tack = scripts.TackScript(ship, {}, {})
+    head, after = list(tack.head), list(tack.after)
+    tack._read_her_build()
+    if kn < scripts.READING_TACK_KN:
+        assert tack.head == [] and tack.after == head + after and tack.held_aback_kn is None
+    else:
+        assert (tack.head, tack.after, tack.held_aback_kn) == (head, after, kn)
+
+
+def test_her_build_is_read_once_at_ready_about_and_kept_in_stays(
+    mizen_topsail_settled, monkeypatch
+):
+    """The lead's nudges 200 and 204: the choice is made once, at "ready about", and not changed
+    while she is in stays. The probe with a mizen topsail in 15 kn, read at "ready about"; the
+    wind her people feel made a strong breeze from the next second on: her main's yards stay with
+    her after yards, she is told nothing, and she tacks by the head as in 15 kn."""
+    world = _restore(mizen_topsail_settled["starboard"])
+    n0 = len(world.log.all())
+    assert world.submit("tack ship").kind == "order.accepted"
+    world.tick()  # "ready about"
+    (inst,) = [i for i in world.ship.extra["evolutions"].instances if i.evo.id == "tack"]
+    tack = inst.script
+    assert tack.phase == "helm_down" and tack.head == [] and tack.held_aback_kn is None
+    after = list(tack.after)
+    monkeypatch.setattr(scripts, "tack_wind_kn", lambda s: 25.0)
+    took, ends = _until_the_end(world, n0, 900)
+    assert (tack.head, tack.after, tack.held_aback_kn) == ([], after, None)
+    assert not [e for e in world.log.all()[n0:] if e.kind == "ship.tack_warned"]
+    assert [e.kind for e in ends] == ["ship.tacked"] and ends[0].text.startswith("Tacked; ")
 
 
 @pytest.fixture(scope="module")
