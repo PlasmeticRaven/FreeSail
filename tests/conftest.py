@@ -65,6 +65,8 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     "test_ship_gl_frame.py": frozenset({"gl_game"}),
     # package 135, step 4: the same page for the rounds' and night signals' tests
     "test_ship_gl_rounds.py": frozenset({"gl_game"}),
+    # package 135, step 5: the same page for the flags' check and the cloth's switch
+    "test_ship_gl_cloth.py": frozenset({"gl_game"}),
     "test_view_payload.py": frozenset({"sphere", "observer"}),
     "test_known_truths.py": frozenset(
         {

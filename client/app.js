@@ -145,7 +145,15 @@
   //   figure, the rockets and the false fires from her lee quarter; with the smoke, the fires'.
   // - Their address switches: `&flash=0` no flashes, `&smoke=0` no smoke (the pilot's keys f and
   //   s are not carried, nudge 206). The ships in sight's rounds and signals are step 6's.
-  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false };
+  //
+  // Step 5, the flags as cloth (the pilot's, carried): each flag she shows (her colours, her
+  // signals' hoists, her flags while she is dressed) at its served place and size, as cloth in the
+  // served apparent wind (`ShipGL.render`'s `cloth`), in place of the flat flag; on the game's
+  // clock, as the rounds' flashes and smoke are: still while it is held, and drawn anew each frame
+  // while it runs. Its address switch: `&cloth=0` the flags laid flat (the pilot's key b is not
+  // carried, nudge 206). The page's own check of her flags, the pilot's (V-g24), is
+  // `FreeSailApp.flagsDrawn()` (below).
+  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null };
   var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn as before.";
   var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn as before until it starts again.";
   var ORBIT_WORDS = "Drag to turn the view round her and tilt it, the wheel to come nearer or go farther, a double-click for her lee side again.";
@@ -174,6 +182,7 @@
     glView.lanterns = params.has("lanterns") ? LANTERN_WORDS[params.get("lanterns")] || null : undefined;
     glView.flash = on("flash");
     glView.smoke = on("smoke");
+    glView.cloth = on("cloth");
   }
 
   function sunOf(text) {
@@ -455,6 +464,13 @@
     return C.t;
   }
 
+  /** Her flags' cloth at the game's clock as drawn, `t`, and the page's own, in the served
+   *  apparent wind (step 5, the pilot's). */
+  function clothIn(snap, t) {
+    var wind = snap.wind || {};
+    return { t: t, wall: performance.now() / 1000, angle: wind.apparent_angle || 0, speed: wind.apparent_speed || 0 };
+  }
+
   /** A frame of what moves in the view on the game's clock (the pilot's loop; in step 3 the
    *  sun as it eases, in step 4 her rounds and her night signals, in step 5 the cloth), drawn
    *  while the clock has moved since the last and nothing of the action is drawing her; it stops
@@ -465,7 +481,7 @@
     if (!glView.on || !snap) return;
     var t = gameNow(snap);
     var easing = !glView.sun && sunEasing(glView.clothAt === null ? t : glView.clothAt);
-    if (!easing && !glView.roundsAlive && !glView.nightAlive) return;
+    if (!easing && !glView.roundsAlive && !glView.nightAlive && !glView.cloth) return;
     if (state.action.raf === null && t !== glView.clothAt) drawShip();
     // held, and drawn at the held tick: nothing moves until the next snapshot starts it again
     if (!(state.driver || {}).running && t >= snap.tick && glView.clothAt === t) return;
@@ -548,11 +564,11 @@
     if (canvas.width !== cw) canvas.width = cw;
     if (canvas.height !== ch) canvas.height = ch;
     var t0 = root.performance.now();
-    var same = !outs && glView.snap === snap && glView.skeleton;
+    var same = !outs && glView.snap === snap && glView.skeleton && glView.meshCloth === glView.cloth && glView.meshAback === glView.aback;
     var skeleton = same ? glView.skeleton : P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
     var t1 = root.performance.now();
     // a new snapshot's mesh keeps her hull's from the last (`ShipGL.meshOf`)
-    var meshOpts = { hull: glView.hull, aback: glView.aback };
+    var meshOpts = { hull: glView.hull, aback: glView.aback, noFlags: glView.cloth };
     var mesh = same ? glView.mesh : root.ShipGL.meshOf(skeleton, meshOpts, glView.mesh);
     var orbit = glView.orbit ? glView.cam || (orbitHome(), glView.cam) : null;
     // step 4: her rounds as served, their flashes and smoke, and her night signals, on the game's
@@ -579,6 +595,7 @@
       wind: snap.wind ? snap.wind.mean_speed : 0,
       flashes: flashes,
       smoke: smoke,
+      cloth: glView.cloth ? clothIn(snap, t) : null,
     });
     if (!made) {
       // no WebGL2 here: the SVG from now on, the panel saying so
@@ -591,6 +608,8 @@
     glView.snap = outs ? null : snap;
     glView.skeleton = outs ? null : skeleton;
     glView.mesh = made.mesh;
+    glView.meshCloth = glView.cloth;
+    glView.meshAback = glView.aback;
     glView.clothAt = t; // the game's clock as drawn: a frame draws again only as it moves
     // the SVG under the canvas: the sky and the action's layers, no figures, no caption
     root.ShipView.render(svg, { figures: [], bounds: made.bounds }, null);
@@ -778,8 +797,9 @@
     var e = P.effects(state.ship, snap, A.firings, t, A.runs);
     var moving = Object.keys(e.moving).length > 0;
     // the WebGL's rounds and night signals (step 4) drawn as the game's clock moves while any is
-    // alive (`clothFrame` leaves them to this frame while it runs)
-    var glMoving = gl && t !== glView.clothAt && (glView.roundsAlive || glView.nightAlive);
+    // alive, and her flags' cloth (step 5) as it moves (`clothFrame` leaves them to this frame
+    // while it runs)
+    var glMoving = gl && t !== glView.clothAt && (glView.roundsAlive || glView.nightAlive || glView.cloth);
     if (moving || A.wasMoving || glMoving) drawShip(moving ? e.moving : null);
     A.wasMoving = moving;
     // where the WebGL draws the flashes or the smoke, the SVG's are left out
@@ -1436,6 +1456,106 @@
   }
 
   // `take`: a snapshot taken as the socket gives it, for the page's tests (step 3)
-  root.FreeSailApp = { init: init, state: state, drawShip: drawShip, picture: picture, take: onSnapshot };
+  // V-g24's check (the pilot's, carried in step 5; tests/test_ship_gl_cloth.py runs it): her
+  // served flags (`flags`, and the hoists of her signals) drawn in the WebGL view under every
+  // combination of its parts, read from the canvas's own pixels, in this browser on its own card.
+  // For each combination the view is drawn as it stands, then once with each served flag left
+  // out (its place made no place, so that the others keep their names and their cloth its
+  // state), and the pixels that differ are counted. A flag that shows in the view of its camera
+  // alone (the orbit's, or the fixed view) and in no pixel under a combination is a fault. Run
+  // with the clock held, from the page's console: `FreeSailApp.flagsDrawn()`. The parts are
+  // those drawn so far; the ships in sight, the coast and the seaway join with their steps.
+  var CHECK_SWITCHES = ["light", "orbit", "flash", "smoke", "cloth", "aback", "shadow"];
+  var CHECK_DIFFER = 6; // the four channels' differences, summed, that make a pixel differ
+
+  function flagsDrawn(names) {
+    var snap = state.snapshot;
+    if (!glView.on || !snap || !state.ship) return null;
+    names = names || CHECK_SWITCHES;
+    var t0 = root.performance.now(), keep = {}, keepCam = glView.cam;
+    CHECK_SWITCHES.forEach(function (k) {
+      keep[k] = glView[k];
+    });
+    var served = [];
+    (snap.flags || []).forEach(function (f, i) {
+      served.push({ kind: "flags", i: i, name: f.name + " at the " + f.place });
+    });
+    (snap.hoists || []).forEach(function (h, i) {
+      served.push({ kind: "hoists", i: i, name: "the hoist " + (h.words || i) + " at the " + h.place });
+    });
+    function pixels() {
+      var gl = glView.canvas && glView.canvas.__shipgl && glView.canvas.__shipgl.gl;
+      if (!gl) return null;
+      var a = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+      gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, a);
+      return a;
+    }
+    function drawn(s) {
+      state.snapshot = s;
+      drawShip();
+      return pixels();
+    }
+    function without(s) {
+      var copy = Object.assign({}, snap);
+      copy[s.kind] = snap[s.kind].map(function (x, j) {
+        return j === s.i ? Object.assign({}, x, { place: "nowhere" }) : x;
+      });
+      return copy;
+    }
+    function differ(a, b) {
+      if (!a || !b || a.length !== b.length) return -1;
+      var n = 0;
+      for (var i = 0; i < a.length; i += 4) {
+        if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) + Math.abs(a[i + 3] - b[i + 3]) > CHECK_DIFFER) n++;
+      }
+      return n;
+    }
+    function camera(on) {
+      return on.orbit ? "orbit" : "fixed";
+    }
+    var rows = [];
+    try {
+      for (var m = 0; m < 1 << names.length; m++) {
+        var on = {};
+        CHECK_SWITCHES.forEach(function (k) {
+          on[k] = false;
+        });
+        names.forEach(function (k, b) {
+          on[k] = !!(m & (1 << b));
+        });
+        Object.assign(glView, on);
+        glView.cam = keepCam;
+        var whole = drawn(snap);
+        rows.push({
+          on: names.filter(function (k) { return on[k]; }),
+          camera: camera(on),
+          px: served.map(function (s) { return differ(whole, drawn(without(s))); }),
+        });
+      }
+    } finally {
+      state.snapshot = snap;
+      Object.assign(glView, keep);
+      glView.cam = keepCam;
+      drawShip();
+    }
+    // each camera's view alone: the fixed view; the orbit
+    var alone = {};
+    rows.forEach(function (r) {
+      var only = r.on.length === 0 || (r.on.length === 1 && r.on[0] === "orbit");
+      if (only && !alone[r.camera]) alone[r.camera] = r.px;
+    });
+    var faults = [];
+    rows.forEach(function (r) {
+      var base = alone[r.camera];
+      r.px.forEach(function (n, i) {
+        if (n <= 0 && base && base[i] > 0) faults.push({ on: r.on, flag: served[i].name, px: n, alone: base[i] });
+      });
+    });
+    var gl = glView.canvas && glView.canvas.__shipgl && glView.canvas.__shipgl.gl, dbg = gl && gl.getExtension("WEBGL_debug_renderer_info");
+    var renderer = gl ? String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : "";
+    return { flags: served.map(function (s) { return s.name; }), combinations: rows.length, alone: alone, faults: faults, rows: rows, ms: root.performance.now() - t0, renderer: renderer, depthBits: gl ? gl.getParameter(gl.DEPTH_BITS) : 0 };
+  }
+
+  root.FreeSailApp = { init: init, state: state, drawShip: drawShip, picture: picture, take: onSnapshot, flagsDrawn: flagsDrawn };
   document.addEventListener("DOMContentLoaded", init);
 })(window);
