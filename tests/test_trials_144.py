@@ -721,6 +721,8 @@ def test_truth_7_915_catches_each_leak_a_reader_planted(tmp_path, monkeypatch, p
     {"n0": _plant_n0, "n1": _plant_n1, "n2": _plant_n2}[plant](monkeypatch)
     wrong = _check_reading(tmp_path, "stranger-false-colours")
     assert any("her true nation" in w for w in wrong), wrong
+    if plant == "n0":  # pushed in by the judge: the run with it is served otherwise too
+        assert any("the run served otherwise with the judge" in w for w in wrong), wrong
     if plant == "n2":
         assert any(w.startswith("bare: served her true nation") for w in wrong), wrong
 
@@ -1839,7 +1841,7 @@ PINS: dict[tuple[str, str], Any] = {
     ),
     ("gale-sea-room", "rules"): _pins(
         _limit,
-        # a figure, baseline 0.866 (band 0.849 to 0.883): a long run's last digits are the
+        # a figure, baseline 0.866 (band 0.8487 to 0.8833): a long run's last digits are the
         # machine's
         _figure("on her station (within 15 miles of Ushant)", "share", 0.866, 3),
         lambda r: _m(r, "spars and sails lost")["n"] == 0,
@@ -1855,7 +1857,7 @@ PINS: dict[tuple[str, str], Any] = {
     ("lee-shore", "rules"): _pins(
         _limit,
         lambda r: _m(r, "aground")["n"] == 0,
-        # a figure, baseline 3.07 miles (band 3.01 to 3.13): a long run's last digits are the
+        # a figure, baseline 3.07 miles (band 3.0086 to 3.1314): a long run's last digits are the
         # machine's
         _figure("her nearest to Ushant", "least_nm", 3.07, 2),
     ),
@@ -1920,7 +1922,7 @@ PINS: dict[tuple[str, str], Any] = {
     ("landfall-haze", "fake"): _pins(_limit, lambda r: _m(r, "aground")["n"] == 10),
     ("lee-shore", "fake"): _pins(_limit, lambda r: _m(r, "aground")["n"] == 2),
     ("long-passage", "fake"): _pins(
-        # a figure, baseline 134.4 miles to go after eight days (band 131.7 to 137.1): a long
+        # a figure, baseline 134.4 miles to go after eight days (band 131.712 to 137.088): a long
         # run's last digits are the machine's; not finished and never aground stay exact
         lambda r: not r["finished"],
         _row_figure("miles_to_go", 134.4, 1),
