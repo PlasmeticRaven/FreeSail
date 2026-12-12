@@ -5342,12 +5342,15 @@ class Playback(Transcript):
         self.at += 1
         self.calls += 1
         if self.world.clock.tick > int(e.get("tick") or 0):
+            from freesail import units as _units
+
             # given at a later tick than it was taken in play: the replay has parted from
             # the play before here (package 138; the loader says where)
             note_parting(
                 self.world,
                 int(e.get("tick") or 0),
-                f"its answer of that moment in play came only at tick {self.world.clock.tick}",
+                "its answer of that moment in play came only at "
+                f"{_units.time_stamp(self.world.clock.ship_time)}, tick {self.world.clock.tick}",
                 self.station,
                 self.ship,
             )

@@ -1294,9 +1294,14 @@ def marked(data: dict[str, Any]) -> bool:
 
 
 def _mark_past(block: dict[str, Any], until: int, end: int) -> int:
-    """The tick of a block's first mark at or past `until`; the save's end where it has
+    """The tick of a block's first mark that holds every line of `until` and before: a mark
+    by the clock at or past it, a mark of the lines past it (one at the tick itself may be
+    followed by more lines of that tick: the gate's reader); the save's end where it has
     none there (its log at the end is checked then)."""
-    return min((t for t, _n, _d, _c in _marks(block) if t >= until), default=end)
+    return min(
+        (t for t, _n, _d, by_clock in _marks(block) if t > until or (by_clock and t == until)),
+        default=end,
+    )
 
 
 def check_to(data: dict[str, Any], until_tick: int | None) -> int | None:
@@ -1423,15 +1428,17 @@ def journal_notes(data: dict[str, Any], world: Any, until: int) -> list[dict[str
                     "tick": first,
                     "differ": differ,
                     "of": len(played),
-                    # the journal itself, by what the play and the replay wrote in it
-                    "_journal": hash(json.dumps([played, again], sort_keys=True, default=str)),
+                    # the journal itself: one person's is one object under each of his
+                    # stations' names (`journal_of`); two people's alike are two (the gate's
+                    # reader: keyed on what they held, two stations alike were said as one)
+                    "_journal": id(j) if j is not None else ("none", hid, str(name)),
                 }
             )
     # one person's journal, shared by the stations he holds (a visitor's key in the ship he
     # visits and his own at home), said once, under his own station's name (the lead's
     # readers: one journal said twice)
     found.sort(key=lambda n: ", of the " in str(n["station"]))
-    seen: set[int] = set()
+    seen: set[Any] = set()
     once = []
     for n in found:
         same_journal = n.pop("_journal")
@@ -1635,7 +1642,10 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
                     f"Its replay parted from the game as it was played {where}. From there "
                     f"{whose} is another game's from the same beginning."
                 )
-                if not whole and after < until <= by:
+                # (`after` at the tick itself is a mark of the lines, which more lines of its
+                # tick may follow; one by the clock there would hold the tick whole, and the
+                # check would have stopped at it)
+                if not whole and after <= until < by:
                     # the tick handed over inside the span: the game handed over may be the
                     # play's yet (the lead's readers: a parting planted after the tick was
                     # said against the game handed over, the play's line for line)

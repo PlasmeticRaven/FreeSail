@@ -421,6 +421,7 @@ def test_another_builds_game_with_a_station_aboard_is_not_replayed_unless_asked(
     _restamp(plain, OTHER_BUILD)
     world, report = replay.load_report(plain)
     assert report.how == "replay" and not report.same_build and report.transcripts == {}
+    assert report.checkpoint == replay.NO_CHECKPOINT  # why it was replayed, held as before
     assert report.words == [
         "It was written by another build, and is replayed from its orders under this one's "
         f"rules (written by m5c-c/another, rules 0123456789abcdef; this is {BUILD_NAME}, rules "
