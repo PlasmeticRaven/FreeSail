@@ -27,7 +27,10 @@ standing order "the course for the anchorage": every 10 minutes, if the distance
 # seventeen fathoms, where the roads lie, as the game's anchor warns (she anchors in
 # fourteen, Berard). By the account alone, a passage that came late to the cape on a
 # light-air beat let go where the lead found no bottom at twenty, in 32 fathoms and a half.
-standing order "at the anchorage": when the distance to the anchorage of the Fort Genois is under 0.4 miles and the depth is under 17 fathoms then come to an anchor
+# The lead is kept going within a mile, and the anchoring is asked at every cast within
+# the distance until the anchor is down, so that no stale or empty cast lets her stand on.
+standing order "the lead at the anchorage": every 2 minutes, if the distance to the anchorage of the Fort Genois is under 1 mile and the anchor is not down then heave the lead
+standing order "at the anchorage": at a sounding, if the distance to the anchorage of the Fort Genois is under 0.4 miles and the depth is under 17 fathoms and the anchor is not down then come to an anchor
 standing order "the lead off Bona": every 10 minutes, if the distance to the anchorage of the Fort Genois is under 5 miles then heave the lead
 
 # The yards and the sheets, the bearings.

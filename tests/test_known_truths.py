@@ -18256,6 +18256,20 @@ def test_truth_7_519_the_frigate_sails_from_port_mahon_to_the_fort_genois_by_her
     anchored = [e for e in w.log if e.kind == "ship.anchored"]
     assert len(anchored) == 2  # off Port Mahon at the start, under the Fort Genois
     assert anchored[1].tick <= 60 * 3600
+    # package 134: the anchor goes by the lead under seventeen fathoms, asked at every cast
+    # within the distance (at seed 7: the cast of fourteen at 212364, let go at 212740 in
+    # twelve fathoms and a half, five times the depth veered)
+    by_book = [
+        e
+        for e in w.log
+        if e.kind == "order.accepted"
+        and e.text == "By standing order 'at the anchorage': coming to an anchor."
+    ]
+    assert by_book and by_book[0].tick < anchored[1].tick
+    cast = [e for e in w.log if e.kind == "sounding" and e.tick == by_book[0].tick]
+    assert cast and cast[0].data["depth_m"] < units.fathoms_to_m(17.0)
+    assert "five times the depth" in anchored[1].text
+    assert anchored[1].data["scope_fathoms"] < 5 * 17.0
     assert {"balearics", "sardinian-sea"} <= regions
     _, off = bearing_and_distance(w.position, w.chart.feature("fort-genois-anchorage").position)
     assert off < 0.6 * units.NAUTICAL_MILE
