@@ -134,6 +134,9 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 138, its second pass: the strike played on to the prize master aboard her,
         # two hours of the first action, replayed by its acts (70 s)
         "test_replies_placed.py::test_truth_7_905_g_a_visitors_notes_are_his_own_in_a_replay_by_his_acts",
+        # package 138, its third pass: an hour of each of three shipped scenarios with no
+        # station, played and loaded (87 s in the cloud's run 241, the lead's word C3)
+        "test_replies_placed.py::test_truth_7_907_a_game_with_no_station_replays_as_it_did",
         # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
         # the pictures in the slow tier), and its depth checked against the ear-clipped
         # figures pose by pose (14 to 62 s a pose)

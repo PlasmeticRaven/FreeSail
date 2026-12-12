@@ -5273,6 +5273,20 @@ class Playback(Transcript):
         self.at = 0  # the next entry
         self.placed = game_of(world).__dict__.get("_placing")
 
+    def __getstate__(self) -> dict[str, Any]:
+        # a copy of a replay run on past the tick it hands over (package 138, its third
+        # pass): each door's act's number kept by the entry's place, not by its identity
+        state = dict(self.__dict__)
+        if self.door_seq is not None:
+            place = {id(e): k for k, e in enumerate(self.entries)}
+            state["door_seq"] = {place[k]: n for k, n in self.door_seq.items() if k in place}
+        return state
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        self.__dict__.update(state)
+        if self.door_seq is not None:
+            self.door_seq = {id(self.entries[k]): n for k, n in self.door_seq.items()}
+
     def seq_of(self, e: dict[str, Any]) -> int | None:
         """An entry's number among every station's replies and acts from outside the loop
         (package 138): a reply's own, a door's act's from the record's `door_seqs`."""

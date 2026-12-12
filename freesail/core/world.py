@@ -98,11 +98,21 @@ def log_end_of(log: Any) -> dict[str, Any]:
 
 
 LOG_MARK_EVERY = 10  # lines between two marks of a save's log (package 138, its second pass)
+# ticks between two of its marks by the clock (package 138, its third pass): ten minutes of
+# the game, so that a load to a tick checks its log on to a mark at most this far past it
+LOG_TICK_EVERY = 600
 
 
-def log_end_and_marks(log: Any, every: int = LOG_MARK_EVERY) -> tuple[dict[str, Any], list]:
-    """`log_end_of` and `log_marks_of` in one reading of the log (the digest at its end is
-    the running digest's, as `Log.digest` gives it)."""
+def log_checks(log: Any, end: int) -> dict[str, Any]:
+    """What a save keeps of a log for a load to check its replay by (package 138), in one
+    reading of it: `log_end`, its count of lines and its digest at the save's tick (the
+    running digest's, as `Log.digest` gives it); `log_marks`, at every `LOG_MARK_EVERY`
+    lines the count, the tick of the last of them and the first sixteen figures of the
+    digest of the log to there; and `log_ticks`, at every `LOG_TICK_EVERY` ticks of the
+    clock before `end` (its log at the end is checked there), the tick, the count of the
+    lines of that tick and before, and the digest of them (its third pass: a quiet game
+    writes no line for hours, and a load to a tick between two of its line marks is checked
+    on to one of these)."""
     import hashlib
     import json
 
@@ -110,37 +120,28 @@ def log_end_and_marks(log: Any, every: int = LOG_MARK_EVERY) -> tuple[dict[str, 
 
     h = hashlib.sha256()
     marks: list[list[Any]] = []
+    ticks: list[list[Any]] = []
     n = 0
-    for n, e in enumerate(log, start=1):
+    due = LOG_TICK_EVERY  # the next tick of the clock to mark
+    for e in log:
+        while int(e.tick) > due and due < end:
+            ticks.append([due, n, h.hexdigest()[:16]])
+            due += LOG_TICK_EVERY
+        n += 1
         h.update(
             json.dumps(_canonical(e.to_dict()), sort_keys=True, default=_json_default).encode()
         )
         h.update(b"\n")
-        if n % every == 0:
+        if n % LOG_MARK_EVERY == 0:
             marks.append([n, int(e.tick), h.hexdigest()[:16]])
-    return {"lines": n, "digest": h.hexdigest()}, marks
-
-
-def log_marks_of(log: Any, every: int = LOG_MARK_EVERY) -> list[list[Any]]:
-    """A log's marks as a save keeps them (package 138, its second pass): at every `every`
-    lines, the count of lines, the tick of the last of them and the first sixteen figures
-    of the digest of the log to there (the digest `Log.digest` gives of the whole), so that
-    a load can say between which two ticks its replay's log parts from the play's."""
-    import hashlib
-    import json
-
-    from freesail.core.events import _canonical, _json_default
-
-    h = hashlib.sha256()
-    out: list[list[Any]] = []
-    for n, e in enumerate(log, start=1):
-        h.update(
-            json.dumps(_canonical(e.to_dict()), sort_keys=True, default=_json_default).encode()
-        )
-        h.update(b"\n")
-        if n % every == 0:
-            out.append([n, int(e.tick), h.hexdigest()[:16]])
-    return out
+    while due < end:
+        ticks.append([due, n, h.hexdigest()[:16]])
+        due += LOG_TICK_EVERY
+    return {
+        "log_end": {"lines": n, "digest": h.hexdigest()},
+        "log_marks": marks,
+        "log_ticks": ticks,
+    }
 
 
 def system_stamp() -> dict[str, str]:
@@ -2928,6 +2929,9 @@ class World:
             # journals, her book and her bindings, as the World's own are above; her log is
             # rebuilt by the replay as the World's is, and the checkpoint keeps it
             "hulls": self._hull_blocks(),
+            # the log of each other hull with no block (package 138, its third pass: a ship
+            # followed with no station aboard), for a load to check her replay's by
+            **({"hull_logs": logs} if (logs := self._hull_logs()) else {}),
             # the followed hull's far body kept at her truth (package 60, the design's §9.2):
             # a save without it is from before, and one of those played aboard another ship
             # than the first parts from its game as played when it is loaded here (the
@@ -2940,7 +2944,7 @@ class World:
             # the log at the save's tick, which a load checks its replay against, and the
             # system the game was played on (package 138: a long day's last hours can sail
             # otherwise on another system, and the loader says so where a replay parts)
-            **dict(zip(("log_end", "log_marks"), log_end_and_marks(self.log), strict=True)),
+            **log_checks(self.log, self.clock.tick),
             "system": system_stamp(),
         }
 
@@ -2978,9 +2982,25 @@ class World:
                     "standing_orders": standing.book.save() if standing is not None else {},
                     "stations": stations.to_dict() if stations is not None else {},
                     # package 138, as the World's
-                    **dict(zip(("log_end", "log_marks"), log_end_and_marks(hull.log), strict=True)),
+                    **log_checks(hull.log, self.clock.tick),
                 }
             )
+        return out
+
+    def _hull_logs(self) -> list[dict[str, Any]]:
+        """The log checks of each hull the World holds apart from the game's first that
+        `_hull_blocks` writes no block for (package 138, its third pass)."""
+        own = self.__dict__.get("_own")
+        out: list[dict[str, Any]] = []
+        for hid, hull in list((self.__dict__.get("hulls") or {}).items()):
+            if hull is own or self._agents_seated_on(str(hid)):
+                continue
+            if hull.__dict__.get("agent_journals"):
+                continue
+            log = getattr(hull, "log", None)
+            if log is None or not len(log):
+                continue
+            out.append({"id": str(hid), **log_checks(log, self.clock.tick)})
         return out
 
     def _director_block(self) -> dict[str, Any]:

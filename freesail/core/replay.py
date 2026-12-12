@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import contextlib
 import gzip
+import hashlib
 import io
 import json
 import pickle
@@ -172,6 +173,21 @@ class Placing:
     def __init__(self) -> None:
         self.handing: dict[str, Any] | None = None
         self.loose: set[int] = set()
+        self._loose: list[dict[str, Any]] = []  # the entries of `loose`, for a copy
+
+    def let_go(self, e: dict[str, Any]) -> None:
+        self.loose.add(id(e))
+        self._loose.append(e)
+
+    def __getstate__(self) -> dict[str, Any]:
+        # a copy of the replay (package 138, its third pass): the entries let go by
+        # themselves, copied with the transcripts that hold them, and their marks made again
+        return {"handing": self.handing, "_loose": self._loose}
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        self.handing = state["handing"]
+        self._loose = list(state["_loose"])
+        self.loose = {id(e) for e in self._loose}
 
 
 FELL_ASLEEP = "Fell asleep where he stood."  # `Harness.fall_asleep`'s entry
@@ -235,13 +251,18 @@ def replay(
     until_tick: int | None = None,
     road: str | None = None,
     on_tick: Callable[[World], bool] | None = None,
+    check_to: int | None = None,
 ) -> World:
     """Rebuild a world and run it to `until_tick` (default: the save's end tick),
     re-submitting journaled orders at their ticks. A save with a station aboard replays
     by the road `road_of` gives (package 42): by its transcript, or by its stations' acts,
     each given at its tick after as many inputs as came before it in play. `on_tick` is
     called after every tick with the world and stops the replay there when it answers
-    true (package 44: the regatta judges a human replay's course as it is sailed)."""
+    true (package 44: the regatta judges a human replay's course as it is sailed).
+    `check_to` (package 138, its third pass), past `until_tick`: a copy of the replay as it
+    stands at `until_tick` is run on to that tick, for the loader to check the log on to
+    the save's next mark, and kept as the world's `_checked` (`check_world`); the world
+    handed over is the one replayed to `until_tick`, untouched by it."""
     road = road_of(data, road)
     # the entries made from outside the loop handed over at their places (package 138)
     placing = Placing() if road == BY_TRANSCRIPT and replies_placed(data) else None
@@ -385,7 +406,7 @@ def replay(
             if m.at == at:
                 # not to be given here: the replay has parted from the play (no turn of the
                 # station's open for its reply), and the entry is given as before
-                placing.loose.add(id(e))
+                placing.let_go(e)
                 what = f"its door's act ({e['door']})" if "door" in e else "its reply"
                 note_parting(
                     world,
@@ -395,40 +416,64 @@ def replay(
                     m.ship,
                 )
 
-    while True:
-        # between two ticks, before this tick's inputs: a station's acts from outside the
-        # loop are made here and after an input, where a door made them in play, and never
-        # inside the World's tick (package 37i: game 10's last save replayed one line short
-        # when a standing order's firing inside the tick made the door's stand-down early)
-        seat_hulls_due()
-        for agent in every_agent():
-            agent.on_between_ticks()
-        give_acts()
-        give_placed()
-        while i < len(inputs) and int(inputs[i]["tick"]) == world.clock.tick:
-            unbinding = (inputs[i].get("binding") or {}).get("op") == "unbind"
-            if unbinding and station_acts:
-                # a station stood down by its unbinding: its acts inside the input come
-                # where they came, before the binding's own line (package 42)
-                give_acts(within=(i + 1, str(inputs[i]["binding"]["name"])))
-            try:
-                _give(world, inputs[i])
-            except Exception:
-                if not _raised_in_play(world, inputs[i]):
-                    raise
-            i += 1
-            # a station seated after this input, whatever it was (package 37d: a driver's
-            # line and a refused order are inputs and no orders), is seated here
+    def run(stop: int, going_on: bool = False) -> None:
+        # `going_on`: the replay stood at the end of a tick already (a copy run on from it)
+        nonlocal i
+        if going_on:
+            if world.clock.tick >= stop:
+                return
+            world.tick()
+        while True:
+            # between two ticks, before this tick's inputs: a station's acts from outside
+            # the loop are made here and after an input, where a door made them in play,
+            # and never inside the World's tick (package 37i: game 10's last save replayed
+            # one line short when a standing order's firing inside the tick made the door's
+            # stand-down early)
             seat_hulls_due()
             for agent in every_agent():
-                agent.on_input()
+                agent.on_between_ticks()
             give_acts()
             give_placed()
-        if world.clock.tick >= end:
-            break
-        world.tick()
-        if on_tick is not None and on_tick(world):
-            break
+            while i < len(inputs) and int(inputs[i]["tick"]) == world.clock.tick:
+                unbinding = (inputs[i].get("binding") or {}).get("op") == "unbind"
+                if unbinding and station_acts:
+                    # a station stood down by its unbinding: its acts inside the input come
+                    # where they came, before the binding's own line (package 42)
+                    give_acts(within=(i + 1, str(inputs[i]["binding"]["name"])))
+                try:
+                    _give(world, inputs[i])
+                except Exception:
+                    if not _raised_in_play(world, inputs[i]):
+                        raise
+                i += 1
+                # a station seated after this input, whatever it was (package 37d: a
+                # driver's line and a refused order are inputs and no orders), is seated
+                # here
+                seat_hulls_due()
+                for agent in every_agent():
+                    agent.on_input()
+                give_acts()
+                give_placed()
+            if world.clock.tick >= stop:
+                break
+            world.tick()
+            if on_tick is not None and on_tick(world):
+                break
+
+    run(end)
+    checked = None
+    if check_to is not None and int(check_to) > world.clock.tick:
+        # the log checked on past the tick handed over (package 138, its third pass): a copy
+        # of the replay as it stands, run on to the tick asked; the world handed over is
+        # this one, and the copy is let go once the loader has read its logs
+        held = (world, i, j, pending_hulls, placing)
+        try:
+            world, i, j, pending_hulls, placing = _replay_copy(*held)
+            run(min(int(check_to), int(data["end_tick"])), going_on=True)
+            checked = world
+        except Exception:  # noqa: BLE001  (a copy not made or not run on: the loader says so)
+            checked = None
+        world, i, j, pending_hulls, placing = held
     if road == BY_TRANSCRIPT:
         # a recorded entry of the replayed span never given: the replay parted before it
         # (package 138); the playbacks let go of the replay's hand
@@ -446,6 +491,8 @@ def replay(
     world.__dict__.pop("_placing", None)
     world.__dict__.pop("_replaying", None)
     world.__dict__.pop("_slept", None)
+    if check_to is not None:
+        world.__dict__["_checked"] = checked
     # the game's replies kept with their places from its start, or not, as the save's were;
     # and their count goes on from the save's (package 138)
     world.replies_placed = replies_placed(data)
@@ -483,6 +530,32 @@ def replay(
                 if start is not None:
                     h._start_seq = int(start)
     return world
+
+
+def _replay_copy(world: World, i: int, j: int, pending: list, placing: Any) -> tuple:
+    """A copy of a replay as it stands between two ticks (package 138, its third pass): its
+    World with every station's playback, the hulls still to be seated and the replay's
+    hand, in one pickling of this process's own (so that what they share stays shared), the
+    chart and the hooks rebound as a checkpoint's are; marked `dry_run`, so that it writes
+    no file. The counts of inputs and acts given are the replay's own."""
+    buf = io.BytesIO()
+    _CopyPickler(buf, protocol=pickle.HIGHEST_PROTOCOL).dump((world, pending, placing))
+    copy, pending_copy, placing_copy = pickle.loads(buf.getvalue())  # noqa: S301  (our own)
+    _rebind(copy)
+    d = copy.__dict__
+    d["dry_run"] = True
+    for key in ("_replaying", "_slept"):
+        if key in world.__dict__:
+            d[key] = world.__dict__[key]
+    if "_placing" in world.__dict__:
+        d["_placing"] = placing_copy
+    return copy, i, j, pending_copy, placing_copy
+
+
+def check_world(world: Any) -> Any:
+    """The copy of a replay run on past the tick handed over, for the loader to check the
+    log by (`replay`'s `check_to`), let go of here; None where there is none."""
+    return world.__dict__.pop("_checked", None)
 
 
 def _raised_in_play(world: Any, entry: dict[str, Any]) -> bool:
@@ -630,7 +703,7 @@ class _Pickler(pickle.Pickler):
             state["chart"] = None
             state.pop("load_report", None)  # how this run was loaded is not the game's state
             # nor where its replay parted, nor a replay's hand (package 138)
-            for key in ("replay_partings", "_placing", "_replaying", "_slept"):
+            for key in ("replay_partings", "_placing", "_replaying", "_slept", "_checked"):
                 state.pop(key, None)
             state["_acts_frames"] = []  # the stations acting now (package 42), none at rest
             return _new, (cls,), state
@@ -660,6 +733,20 @@ class _Pickler(pickle.Pickler):
             state["save_fn"] = None
             return _new, (cls,), state
         return NotImplemented
+
+
+class _CopyPickler(_Pickler):
+    """The checkpoint's pickling with each station's model kept (package 138, its third
+    pass: a replay's copy runs on with its playbacks); the save callback is the driver's,
+    and the copy has none."""
+
+    def reducer_override(self, obj: Any) -> Any:  # type: ignore[override]
+        cls = type(obj)
+        if f"{cls.__module__}.{cls.__qualname__}" == "freesail.agents.harness.Harness":
+            state = dict(obj.__dict__)
+            state["save_fn"] = None
+            return _new, (cls,), state
+        return super().reducer_override(obj)
 
 
 def _new(cls: type) -> Any:
@@ -1014,25 +1101,26 @@ def _transcript_words(transcripts: dict[str, int], data: dict[str, Any] | None =
     def whose(name: str) -> str:
         hid, _, station = name.rpartition("/")
         if hid and hid in names:
-            return f"the {names[hid]}'s {station}'s"
-        return f"the {name}'s"
+            return f"the {names[hid]}'s {station}'s transcript"
+        if hid:
+            # a hull made in play, of no ship of the scenario's: no id said (the lead's
+            # third word on package 138)
+            return f"the {station}'s transcript aboard another ship"
+        return f"the {station}'s transcript"
 
     said = [
-        f"{whose(name)} transcript ({n} {'reply' if n == 1 else 'replies'})"
-        for name, n in transcripts.items()
+        f"{whose(name)} ({n} {'reply' if n == 1 else 'replies'})" for name, n in transcripts.items()
     ]
     return ", ".join(said[:-1]) + (" and " if len(said) > 1 else "") + said[-1]
 
 
 def _why_words(why: str) -> str:
     """Why a save's checkpoint was not used, as a clause after "since" (package 138, its
-    second pass: a load to a tick read "since not read: the game is ...")."""
+    second pass: a load to a tick read "since not read: the game is ..."; its third, the
+    checkpoint's reach is no word for the player and is not said)."""
     m = re.fullmatch(UNTIL_WHY.format(tick=r"(\d+)"), why)
     if m:
-        return (
-            f"the game is loaded to tick {m.group(1)}, short of its end, where its checkpoint "
-            "does not reach"
-        )
+        return f"the game is loaded to tick {m.group(1)}, short of its end"
     return why
 
 
@@ -1105,11 +1193,21 @@ def _hull_pairs(data: dict[str, Any], world: Any) -> list[tuple[str, dict[str, A
 
 
 def _ship_name(world: Any, hid: str, hull: Any) -> str:
-    """A hull's ship by her name, for the loader's words; her id where she has none."""
+    """A hull's ship as the loader's words name her (package 138): "the Renard" by her name;
+    where she has none, what she is, as the log names a sail ("a brig"), else "a sail";
+    never by a hull's id (its third pass)."""
     name = getattr(getattr(hull, "ship", None), "name", None)
-    if not name and hid and getattr(world, "vessels", None) is not None:
-        name = getattr(world.vessels.find(hid), "name", None)
-    return str(name or hid or "the ship")
+    vessel = None
+    if hid and getattr(world, "vessels", None) is not None:
+        vessel = world.vessels.find(hid)
+    if not name and vessel is not None:
+        name = getattr(vessel, "name", None)
+    if name:
+        return f"the {name}"
+    kind = str(getattr(vessel, "kind", "") or "")
+    if not hid:
+        return "the ship"
+    return kind if kind.startswith(("a ", "an ")) else "a sail"
 
 
 def _digests_at(log: Any, counts: list[int]) -> dict[int, str]:
@@ -1133,39 +1231,101 @@ def _digests_at(log: Any, counts: list[int]) -> dict[int, str]:
     return out
 
 
-WHOLE = (-1, -1)  # `log_parting`: a block's log checked to its end
+WHOLE = -1  # `log_parting`: a block's log checked to its end
+
+
+def _log_blocks(data: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Each block of a save that keeps a log's checks, by its hull's id ("" the save's top,
+    the game's first hull's): its hull blocks, and the logs of the hulls it keeps no block
+    for (`hull_logs`, package 138's third pass: a ship followed with no station aboard)."""
+    out = [("", data)]
+    out += [(str(b.get("id") or ""), b) for b in data.get("hulls") or [] if isinstance(b, dict)]
+    out += [(str(b.get("id") or ""), b) for b in data.get("hull_logs") or [] if isinstance(b, dict)]
+    return out
+
+
+def _marks(block: dict[str, Any]) -> list[tuple[int, int, str, bool]]:
+    """A block's marks of its log, in the order of their ticks, each as (tick, lines,
+    digest, by_clock): a mark every tenth line (`log_marks`: [lines, tick, digest]) and one
+    every ten minutes of the clock (`log_ticks`: [tick, lines, digest], package 138's third
+    pass), which holds every line of its tick and before."""
+    out = [
+        (int(m[1]), int(m[0]), str(m[2]), False)
+        for m in block.get("log_marks") or []
+        if isinstance(m, list) and len(m) == 3
+    ]
+    out += [
+        (int(m[0]), int(m[1]), str(m[2]), True)
+        for m in block.get("log_ticks") or []
+        if isinstance(m, list) and len(m) == 3
+    ]
+    return sorted(out)
+
+
+def marked(data: dict[str, Any]) -> bool:
+    """Whether a save marks its logs along their length (package 138, its second pass)."""
+    return any(_marks(b) for _hid, b in _log_blocks(data))
+
+
+def _mark_past(block: dict[str, Any], until: int, end: int) -> int:
+    """The tick of a block's first mark at or past `until`; the save's end where it has
+    none there (its log at the end is checked then)."""
+    return min((t for t, _n, _d, _c in _marks(block) if t >= until), default=end)
+
+
+def check_to(data: dict[str, Any], until_tick: int | None) -> int | None:
+    """How far a load to a tick replays the game on to check its log (package 138, its
+    third pass; the lead's rule: as far as the first mark at or past the tick, and to the
+    log's end where the tick lies past the last): the tick after the latest of the blocks'
+    marks needed, so that every line of its tick is made, or the save's end. None for a
+    whole load, or a save with no marks of its log."""
+    end = int(data["end_tick"])
+    if until_tick is None or int(until_tick) >= end or not marked(data):
+        return None
+    until = int(until_tick)
+    return min(max(_mark_past(b, until, end) for _hid, b in _log_blocks(data)) + 1, end)
 
 
 def log_parting(
-    block: dict[str, Any], log: Any, until: int, end: int
-) -> tuple[tuple[int, int] | None, tuple[int, int] | None]:
+    block: dict[str, Any], log: Any, until: int, reach: int, end: int
+) -> tuple[int | None, tuple[int, int] | None]:
     """How far a block's log could be checked against the play's, and where the replay's log
-    parts from it (package 138, its second pass): `(checked_to, where)`. `checked_to` is
-    `WHOLE` where the whole log was checked (its marks and its log at the end); at a load to
-    a tick, (lines, tick) of the last mark checked, the log's first `lines` lines, the last
-    of them at `tick` (the lines after it, to the tick loaded to, are not checked: the save
-    marks every tenth line); None where nothing could be.
-    `where` is (after, by): between the tick of the last mark it agrees with and the tick of
-    the first it does not, or the save's end where the marks agree and the log at the end
-    does not (after -1: a save with no marks); None where it agrees."""
-    whole = until >= end
-    marks = [
-        m
-        for m in block.get("log_marks") or []
-        if isinstance(m, list) and len(m) == 3 and (whole or int(m[1]) < until)
-    ]
-    saved_end = block.get("log_end") if whole else None
-    again = _digests_at(log, [int(m[0]) for m in marks])
+    parts from it (package 138): `(checked_to, where)`. The replay's `log` is made to the
+    tick `reach`; a load to the tick `until` checks it on to the block's first mark at or
+    past it (its third pass), and a whole load every mark and the log at the end.
+    `checked_to` is `WHOLE` where the whole log was checked; the tick of the last mark
+    checked; None where nothing could be. `where` is (after, by): between the tick of the
+    last mark it agrees with and the tick of the first it does not, or the save's end where
+    the marks agree and the log at the end does not (after -1: a save with no marks); None
+    where it agrees."""
+    limit = end if until >= end else _mark_past(block, until, end)
+    marks = [m for m in _marks(block) if m[0] <= limit and (m[0] < reach or reach >= end)]
+    saved_end = block.get("log_end") if limit >= end and reach >= end else None
+    ticks = [int(e.tick) for e in log]
+    # the count of a mark by the clock in the replay's log: the lines before the first
+    # later than its tick, as the save counted them (`world.log_checks`)
+    counts, k = [], 0
+    for t, n, _d, by_clock in marks:
+        if not by_clock:
+            counts.append(n)
+            continue
+        while k < len(ticks) and ticks[k] <= t:
+            k += 1
+        counts.append(k)
+    again = _digests_at(log, counts)
     after, reached = 0, None
-    for m in marks:
-        if again.get(int(m[0])) != m[2]:
-            return reached, (after, int(m[1]))
-        after, reached = int(m[1]), (int(m[0]), int(m[1]))
+    for (t, n, d, _c), count in zip(marks, counts, strict=True):
+        if count != n or again.get(n, "" if n else _EMPTY) != d:
+            return reached, (after, t)
+        after, reached = t, t
     if isinstance(saved_end, dict):
         if len(log) != saved_end.get("lines") or log.digest() != saved_end.get("digest"):
             return reached, (after if marks else -1, end)
         return WHOLE, None
     return reached, None
+
+
+_EMPTY = hashlib.sha256().hexdigest()[:16]  # the digest of no line
 
 
 def _entry_key(entry: dict[str, Any], keys: Any) -> tuple[Any, ...]:
@@ -1226,21 +1386,7 @@ def journal_notes(data: dict[str, Any], world: Any, until: int) -> list[dict[str
                 and (j is None or any(same(again, p, keys) for p in saved_all))
             ):
                 continue  # the person's journal, under another name at this tick
-            first = None
-            for a, b in zip(played, again, strict=False):
-                if _entry_key(a, keys) != _entry_key(b, keys):
-                    first = min(int(a.get("tick") or 0), int(b.get("tick") or 0))
-                    break
-            if first is None:
-                longer = played if len(played) > len(again) else again
-                first = int(longer[min(len(played), len(again))].get("tick") or 0)
-            # the entries out of place: those not where the play's journal has them, and
-            # those one of the two journals has past the other's end
-            differ = sum(
-                1
-                for a, b in zip(played, again, strict=False)
-                if _entry_key(a, keys) != _entry_key(b, keys)
-            ) + abs(len(played) - len(again))
+            first, differ = _entries_differ(played, again, keys)
             found.append(
                 {
                     "ship": _ship_name(world, hid, hull),
@@ -1253,15 +1399,42 @@ def journal_notes(data: dict[str, Any], world: Any, until: int) -> list[dict[str
     return found
 
 
+def _entries_differ(
+    played: list[dict[str, Any]], again: list[dict[str, Any]], keys: Any
+) -> tuple[int, int]:
+    """The tick of the first entry two journals differ at, and how many entries differ:
+    those missing, added or changed, the two matched in their order (package 138, its third
+    pass: counted place by place, one entry missing early read as every entry after it)."""
+    from difflib import SequenceMatcher
+
+    def said(entries: list[dict[str, Any]]) -> list[str]:
+        return [json.dumps(_entry_key(e, keys), sort_keys=True, default=str) for e in entries]
+
+    first: int | None = None
+    differ = 0
+    matcher = SequenceMatcher(None, said(played), said(again), autojunk=False)
+    for op, i1, i2, j1, j2 in matcher.get_opcodes():
+        if op == "equal":
+            continue
+        differ += max(i2 - i1, j2 - j1)
+        if first is None:
+            ticks = [int(played[i1].get("tick") or 0)] if i1 < len(played) else []
+            ticks += [int(again[j1].get("tick") or 0)] if j1 < len(again) else []
+            first = min(ticks)
+    return int(first or 0), differ
+
+
 def _missing_hulls(data: dict[str, Any], world: Any) -> list[str]:
-    """The ships of a save's hull blocks that a whole replay did not make, by name."""
+    """The ships of a save's hull blocks and hull logs that a whole replay did not make, as
+    the loader's words name a ship (`_ship_name`; by the scenario's name where it has one)."""
     hulls = world.__dict__.get("hulls") or {}
     names = _ship_names(data)
-    return [
-        names.get(str(b.get("id")), str(b.get("id")))
-        for b in data.get("hulls") or []
-        if str(b.get("id") or "") not in hulls
-    ]
+    out = []
+    for hid, _block in _log_blocks(data)[1:]:
+        if not hid or hid in hulls:
+            continue
+        out.append(f"the {names[hid]}" if hid in names else _ship_name(world, hid, None))
+    return out
 
 
 def _notes_words(data: dict[str, Any], notes: list[dict[str, Any]], log: str) -> str:
@@ -1273,7 +1446,7 @@ def _notes_words(data: dict[str, Any], notes: list[dict[str, Any]], log: str) ->
         return f"{n['differ']} of its {n['of']} entries"
 
     said = [
-        f"the {n['station']}'s aboard the {n['ship']} from {stamp_at(data, n['tick'])}, "
+        f"the {n['station']}'s aboard {n['ship']} from {stamp_at(data, n['tick'])}, "
         f"tick {n['tick']} ({counted(n)})"
         for n in notes[:3]
     ]
@@ -1285,42 +1458,78 @@ def _notes_words(data: dict[str, Any], notes: list[dict[str, Any]], log: str) ->
     )
 
 
+UNMARKED_WORDS = (
+    "This save was made before its log was marked along its length, so its replay cannot be "
+    "checked against the game as it was played."
+)
+
+
+def _log_pairs(data: dict[str, Any], world: Any) -> list[tuple[str, dict[str, Any], Any]]:
+    """`_hull_pairs`, and each hull log a save keeps with no block (package 138, its third
+    pass), with the replayed hull of its id where the replay has made her."""
+    out = _hull_pairs(data, world)
+    hulls = world.__dict__.get("hulls") or {}
+    for block in data.get("hull_logs") or []:
+        hull = hulls.get(str(block.get("id") or "")) if isinstance(block, dict) else None
+        if hull is not None and hull is not out[0][2]:
+            out.append((str(block.get("id")), block, hull))
+    return out
+
+
+def _cap(words: str) -> str:
+    return words[:1].upper() + words[1:]
+
+
 def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> list[str]:
     """The loader's words where its replay has parted from the play (package 138; its
     second pass, the lead's rule: the log is said to part only where the log is shown to
     part). Each hull's log is checked against the save's marks and its log at the end: where
-    one parts, between which ticks, with what the replay noted there (a recorded reply that
-    could not be given at its place, a station's journal that differs), and the system the
-    save was made on where it is another; a ship of the save's that a whole replay has not
-    made is a parting too. A station's journal that differs outside that span, or where no
-    log parts, is said in plain words, and the log as checked, as far as it was checked, or
-    as replayed. Nothing when it agrees. A parted replay is said, never refused."""
+    one parts, between which ticks, and what the loader first noticed there (a recorded
+    reply that could not be given at its place, a station's journal that differs), and the
+    system the save was made on where it is another; a ship of the save's that a whole
+    replay has not made is a parting too. A load to a tick checks the log on to the save's
+    first mark at or past it, by a copy of its replay run on (`replay`'s `check_to`; its
+    third pass), and says where its check stopped where it could not reach. A station's
+    journal that differs outside that span, or where no log parts, is said in plain words,
+    with the log as checked. A save with no marks is told so once. Nothing more when it
+    agrees. A parted replay is said, never refused."""
     end = int(data["end_tick"])
     until = end if until_tick is None else min(int(until_tick), end)
+    whole = until >= end
+    checked = check_world(world)
+    logs = checked if checked is not None else world
+    reach = int(checked.clock.tick) if checked is not None else until
     noted = [
         f for f in world.__dict__.pop("replay_partings", None) or [] if int(f["tick"]) <= until
     ]
+    if checked is not None:
+        noted += [
+            f
+            for f in checked.__dict__.pop("replay_partings", None) or []
+            if until < int(f["tick"]) <= reach
+        ]
     notes = journal_notes(data, world, until)
-    reach: list[tuple[tuple[int, int] | None, str, Any]] = []
-    marked = False  # whether the save marks its logs at all
+    reached: list[tuple[int | None, str, Any]] = []
     parts = []
-    for hid, block, hull in _hull_pairs(data, world):
+    for hid, block, hull in _log_pairs(data, logs):
         log = getattr(hull, "log", None)
         if log is None:
             continue
-        marked = marked or bool(block.get("log_marks")) or bool(block.get("log_end"))
-        checked_to, where = log_parting(block, log, until, end)
-        reach.append((checked_to, hid, hull))
+        checked_to, where = log_parting(block, log, until, reach, end)
+        reached.append((checked_to, hid, hull))
         if where is not None:
             parts.append((where, hid, hull))
-    missing = _missing_hulls(data, world) if until >= end else []
+    missing = _missing_hulls(data, logs) if reach >= end else []
     out: list[str] = []
+    unmarked = not marked(data) and not (whole and isinstance(data.get("log_end"), dict))
+    if unmarked:
+        out.append(UNMARKED_WORDS)
     if parts or missing:
         span = (0, end)
         if parts:
             (after, by), hid, hull = min(parts, key=lambda p: (p[0][1], p[0][0]))
             span = (after, by)
-            whose = "the log" if not hid else f"the {_ship_name(world, hid, hull)}'s log"
+            whose = f"{_ship_name(logs, hid, hull)}'s log"
             if after < 0:
                 # a save with the log at its end and no marks (package 138's first build)
                 n, saved = len(hull.log), (block_end(data, hid) or {})
@@ -1336,35 +1545,40 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
                 )
                 span = (0, end)
             else:
-                signs = [
-                    (int(f["tick"]), _noted_why(world, f))
-                    for f in noted
-                    if after <= int(f["tick"]) <= by
-                ] + [
-                    (
-                        int(n["tick"]),
-                        f"the {n['station']}'s journal aboard the {n['ship']} differs",
-                    )
-                    for n in notes
-                    if after <= int(n["tick"]) <= by
-                ]
                 where = (
                     f"at {stamp_at(data, by)}, tick {by}"
                     if after == by
                     else f"between {stamp_at(data, after)}, tick {after}, and "
                     f"{stamp_at(data, by)}, tick {by}"
                 )
-                sign = ""
+                said = (
+                    f"Its replay parted from the game as it was played {where}. From there "
+                    f"{whose} is another game's from the same beginning."
+                )
+                if not whole and after < until <= by:
+                    said += (
+                        f" The game is handed over at {stamp_at(data, until)}, tick {until}, "
+                        "within that span."
+                    )
+                out.append(said)
+                signs = [
+                    (int(f["tick"]), _noted_why(logs, f))
+                    for f in noted
+                    if after <= int(f["tick"]) <= by
+                ] + [
+                    (int(n["tick"]), f"the {n['station']}'s journal aboard {n['ship']} differs")
+                    for n in notes
+                    if after <= int(n["tick"]) <= by
+                ]
                 if signs:
                     t, why = min(signs)
-                    sign = f"; the first sign of it, at tick {t}: {why}"
-                out.append(
-                    f"Its replay parted from the game as it was played {where}{sign}. From "
-                    f"there {whose} is another game's from the same beginning."
-                )
+                    out.append(
+                        f"In that span the loader first noticed, at {stamp_at(data, t)}, tick "
+                        f"{t}, that {why}; the parting may have begun before it."
+                    )
         for name in missing:
             out.append(
-                f"The {name}, at sea in the game as it was played at its end, is not in its "
+                f"{_cap(name)}, at sea in the game as it was played at its end, is not in its "
                 "replay: the game is not the one played."
             )
         made, here = data.get("system"), system_stamp()
@@ -1377,24 +1591,42 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
             )
         before = [n for n in notes if int(n["tick"]) < span[0]]
         if before:
-            out.append(_notes_words(data, before, f"the log was the play's until tick {span[0]}"))
+            out.append(
+                _notes_words(
+                    data,
+                    before,
+                    f"the log was the play's until {stamp_at(data, span[0])}, tick {span[0]}",
+                )
+            )
         return out
-    if notes:
-        if reach and all(r == WHOLE for r, _, _ in reach):
-            log = "the log is the play's"
-        elif reach and all(r is not None for r, _, _ in reach):
-            (lines, last), hid, hull = min(
-                ((r, h, x) for r, h, x in reach if r != WHOLE), key=lambda t: t[0][1]
+    # how far each log was checked: through its end, or a mark at or past the tick handed
+    # over; else short of the tick (the copy that runs on could not be made), and the
+    # stretch from there to the tick said to be as replayed and not checked
+    short = [
+        (r, hid, hull)
+        for r, hid, hull in reached
+        if r != WHOLE and (r is None or r < until) and not unmarked
+    ]
+    log = "the log is the play's"
+    if unmarked:
+        log = "the log is as replayed"
+    elif short:
+        r, hid, hull = min(short, key=lambda x: -1 if x[0] is None else x[0])
+        whose = f"{_ship_name(logs, hid, hull)}'s log"
+        if r is None:
+            out.append(
+                f"{_cap(whose)} could not be checked against the game as it was played before "
+                f"{stamp_at(data, until)}, tick {until}, where it is handed over: it is as "
+                "replayed and not checked."
             )
-            whose = "the log" if not hid else f"the {_ship_name(world, hid, hull)}'s log"
-            log = (
-                f"{whose} is the play's to its line {lines}, of {stamp_at(data, last)}, tick "
-                f"{last}, as far as the save's marks of it reach, and as replayed after it"
-            )
-        elif marked:
-            log = "the log is as replayed, the save's marks of it reaching no tick before this"
         else:
-            log = "the log is as replayed, the save holding none of the play's to check it by"
+            out.append(
+                f"{_cap(whose)} was checked against the game as it was played to "
+                f"{stamp_at(data, r)}, tick {r}; from there to {stamp_at(data, until)}, tick "
+                f"{until}, where it is handed over, it is as replayed and not checked."
+            )
+        log = "the log is the play's as far as it was checked"
+    if notes:
         out.append(_notes_words(data, notes, log))
     return out
 
@@ -1410,14 +1642,14 @@ def block_end(data: dict[str, Any], hid: str) -> dict[str, Any] | None:
 
 
 def _noted_why(world: Any, noted: dict[str, Any]) -> str:
-    """What the replay noted, the station named with her ship."""
+    """What the replay noted, the station named with her ship's."""
     why = str(noted["why"])
     if noted.get("station") and why.startswith("its "):
         whose = f"the {noted['station']}'s"
         ship = str(noted.get("ship") or "")
         if ship:
             hull = (world.__dict__.get("hulls") or {}).get(ship)
-            whose = f"{whose} (of the {_ship_name(world, ship, hull)})"
+            whose = f"{_ship_name(world, ship, hull)}'s {noted['station']}'s"
         why = f"{whose} {why[4:]}"
     return why
 
@@ -1587,7 +1819,16 @@ def load_report(
                 return world, report
     report = check_replay(data, path, replay_anyway, why)
     report.words += followed_body_words(data, "replay")
-    world = replay(data, ship_factory, until_tick=until_tick, road=report.road)
+    # a load to a tick checks its log on to the save's next mark (package 138, its third
+    # pass): a copy of the replay runs on past the tick for it, the world handed over the
+    # one replayed to the tick
+    world = replay(
+        data,
+        ship_factory,
+        until_tick=until_tick,
+        road=report.road,
+        check_to=check_to(data, until_tick),
+    )
     report.words += after_replay_words(data, report, world, until_tick)
     if until_tick is not None and until_tick < int(data["end_tick"]):
         report.words.append(
@@ -1626,7 +1867,7 @@ def followed_log_words(world: Any, until_tick: int | None, end: int) -> list[str
         return []
     name = _ship_name(world, str(d.get("followed")), hull)
     at = "the save's end" if until_tick is None or until_tick >= end else f"tick {until_tick}"
-    return [f"The log shown is the {name}'s, the ship followed at {at}."]
+    return [f"The log shown is {name}'s, the ship followed at {at}."]
 
 
 def load(
