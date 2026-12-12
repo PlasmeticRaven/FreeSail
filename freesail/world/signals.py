@@ -562,6 +562,11 @@ class Colours:
     # are as an order, the action or the scenario left them, and in a checkpoint from before
     by_hour: int | None = None
     hour_state: str = ""
+    # package 135, step 3 (the lead's nudge 244): the tick of colours the sun leaves flying
+    # while she is at quarters (`at_quarters`), kept up at sunset or hoisted for the action by
+    # night, hauled down by the hour once she is no longer at quarters where nothing has moved
+    # them since (`colours_after_quarters`); None else, and in a checkpoint from before
+    held_for_action: int | None = None
 
     @property
     def shows(self) -> bool:
@@ -1477,14 +1482,16 @@ def colours_by_the_hour(world: Any, rising: bool) -> str | None:
     if not rising:
         if colours.state not in ("shown", "false"):
             return None
-        colours.hour_state = colours.state
-        set_colours(colours, nations, "none", colours.nation, tick)
-        colours.by_hour = tick
-        _flags_follow(world)
-        return "The colours hauled down at sunset."
+        if at_quarters(ship):
+            # left flying while she is at quarters, and hauled down by the hour once that is
+            # over (the lead's nudge 244; `colours_after_quarters`)
+            colours.held_for_action = colours.since
+            return None
+        return _hauled_down_by_the_hour(world, colours, tick)
     down = down_by_the_hour(colours)
     was = getattr(colours, "hour_state", "") or "shown"
     colours.by_hour, colours.hour_state = None, ""
+    colours.held_for_action = None
     if not down:
         return None
     nation = colours.nation if was == "false" else colours.nation or own_nation(world)
@@ -1510,8 +1517,53 @@ def colours_for_the_action(world: Any) -> str | None:
     own = own_nation(world)
     set_colours(colours, getattr(world, "nations", None), "shown", own, int(world.clock.tick))
     colours.by_hour, colours.hour_state = None, ""
+    # flying for the action, and so hauled down by the hour once she is no longer at quarters
+    # (the lead's nudge 244; `colours_after_quarters`)
+    colours.held_for_action = colours.since
     _flags_follow(world)
     return f"The colours hoisted for the action: {colours.words(getattr(world, 'nations', None))}."
+
+
+def at_quarters(ship: Any) -> bool:
+    """The one state the game reads as "at quarters or in action" for her colours by the hour
+    (package 135, step 3; the lead's nudge 244): her company beaten to quarters
+    (`crew.quarters.Quarters.at_quarters`), from `beat to quarters` or `clear for action` until
+    she pipes down, her guns are secured or she is lost. No gun of hers fires off it
+    (`orders.gunnery`), so her own action is inside it; a sail's fire on her, her hands not at
+    quarters, is not."""
+    extra = getattr(ship, "extra", None)
+    quarters = extra.get("quarters") if isinstance(extra, dict) else None
+    return bool(getattr(quarters, "at_quarters", False))
+
+
+def colours_after_quarters(world: Any, daylight: str) -> str | None:
+    """Her colours the sun left flying for the action (`Colours.held_for_action`) hauled down
+    by the hour once she is no longer at quarters, by night, with the hour's own line, once
+    (package 135, step 3; the lead's nudge 244); struck, or hauled down or changed by an order
+    since, they stand. Each tick of every World's own ship (`World._tick_sun`), reading only a
+    locker she keeps; the log's words, or None where nothing changed."""
+    ship = getattr(world, "ship", None)
+    extra = getattr(ship, "extra", None)
+    locker = extra.get("signals") if isinstance(extra, dict) else None
+    colours = getattr(locker, "colours", None)
+    held = getattr(colours, "held_for_action", None)
+    if held is None or at_quarters(ship):
+        return None
+    colours.held_for_action = None
+    if daylight == DAY or colours.since != held or colours.state not in ("shown", "false"):
+        return None
+    return _hauled_down_by_the_hour(world, colours, int(world.clock.tick))
+
+
+def _hauled_down_by_the_hour(world: Any, colours: Colours, tick: int) -> str:
+    """Her colours, her own or false, hauled down by the hour, the state they were in kept to
+    hoist again at sunrise (`colours_by_the_hour`); the hour's line."""
+    colours.hour_state = colours.state
+    set_colours(colours, getattr(world, "nations", None), "none", colours.nation, tick)
+    colours.by_hour = tick
+    colours.held_for_action = None
+    _flags_follow(world)
+    return "The colours hauled down at sunset."
 
 
 def _flags_follow(world: Any) -> None:

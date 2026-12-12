@@ -1891,24 +1891,30 @@ class World:
             self._sun_served = self._sun_worked()
         phase = self.daylight
         was = self._daylight
-        if phase == was:
-            return
-        self._daylight = phase
-        rising = None
-        if was == DAY and phase != DAY:
-            self.record(Severity.NOTABLE, "sun.set", "Sunset.", data={"daylight": phase})
-            rising = False
-        elif phase == DAY and was != DAY:
-            self.record(Severity.NOTABLE, "sun.rise", "Sunrise.", data={"daylight": phase})
-            rising = True
-        if rising is not None:
-            # her colours by the hour (package 135, step 3; the lead's ruling 3)
-            from freesail.world.signals import colours_by_the_hour, player_locker
+        # her colours by the hour (package 135, step 3; the lead's ruling 3, and nudge 244)
+        from freesail.world import signals as S
 
-            words = colours_by_the_hour(self, rising)
-            if words:
-                state = player_locker(self).colours.state
-                self.record(Severity.ROUTINE, "colours.hour", words, data={"state": state})
+        if phase != was:
+            self._daylight = phase
+            rising = None
+            if was == DAY and phase != DAY:
+                self.record(Severity.NOTABLE, "sun.set", "Sunset.", data={"daylight": phase})
+                rising = False
+            elif phase == DAY and was != DAY:
+                self.record(Severity.NOTABLE, "sun.rise", "Sunrise.", data={"daylight": phase})
+                rising = True
+            if rising is not None:
+                self._colours_hour(S.colours_by_the_hour(self, rising))
+        # those the sun left flying while she was at quarters, down once that is over
+        self._colours_hour(S.colours_after_quarters(self, phase))
+
+    def _colours_hour(self, words: str | None) -> None:
+        """The colours' line by the hour in the log, where the sun moved them."""
+        if words:
+            from freesail.world.signals import player_locker
+
+            state = player_locker(self).colours.state
+            self.record(Severity.ROUTINE, "colours.hour", words, data={"state": state})
 
     # -- the weather (spec M5 §2, §3, §5) ------------------------------------------
 
