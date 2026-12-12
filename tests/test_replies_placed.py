@@ -179,17 +179,21 @@ def test_truth_7_900_a_game_of_two_hours_with_three_stations_on_two_hulls_replay
         loaded.hulls[renard.id].agents["lookout"].transcript == renard.agents["lookout"].transcript
     )
     assert not any("parted" in w or "not the game as it was played" in w for w in report.words)
-    # a hull's log at the end checked too, the ship named
+    # a hull's log at the end checked too, the ship named: one sentence, that the replay
+    # parted, in the Renard's log, at the end. Whether it is said "between" her last mark
+    # and the end or "at" the end depends on where her last line falls, which other
+    # packages' lines move (the lead's word of 12 December: package 136's lookout lines put
+    # her last mark on the last tick); each form is pinned on a state made for it in truth
+    # 7-905
     d = json.loads(json.dumps(gate["data"]))
     d["hulls"][0]["log_end"]["digest"] = "0" * 64
-    last = max(d["hulls"][0]["log_marks"][-1][1], d["hulls"][0]["log_ticks"][-1][0])
     words = replay.parting_words(d, loaded, None)
     assert len(words) == 1 and words[0].startswith(
-        "Its replay parted from the game as it was played between "
+        "Its replay parted from the game as it was played "
     ), words
     assert words[0].endswith(
-        f", tick {last}, and Afternoon watch, 8 bells (12:00), tick 7200. From there the "
-        "Renard's log is another game's from the same beginning."
+        "Afternoon watch, 8 bells (12:00), tick 7200. From there the Renard's log is another "
+        "game's from the same beginning."
     ), words
 
 
@@ -545,6 +549,15 @@ def test_truth_7_905_the_loader_says_where_a_replay_parted_and_on_which_system(t
         "Its replay parted from the game as it was played between Morning watch (04:04), tick "
         "295, and Morning watch (04:05), tick 300. From there the Amazon's log is another "
         "game's from the same beginning."
+    ]
+    # and where the save's last mark falls on its last tick (a mark by the clock made for it,
+    # agreeing with the play's whole log), there is no span to name: "at" the end
+    e = json.loads(json.dumps(data))
+    e["log_ticks"] = [[300, len(world.log), world.log.digest()[:16]]]
+    e["log_end"]["digest"] = "0" * 64
+    assert load(e)[1:] == [
+        "Its replay parted from the game as it was played at Morning watch (04:05), tick 300. "
+        "From there the Amazon's log is another game's from the same beginning."
     ]
     # where it parted and the system was another, said; and not said where it did not part
     d["system"] = {"kind": "Windows", "python": "3.12"}
