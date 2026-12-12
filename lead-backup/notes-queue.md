@@ -1448,3 +1448,7 @@ ONE LIST SENT TO 144 at 05:23 (trig_012HazkZqaR6YuwtVvq28DuF, fired, no text): A
 (My trigger's sentence "Two of the three are of my own asking" is loose: there are two musts; the in-irons rule was mine, the twin the builder's answer to my list. Cannot be edited.)
 FAULT 119 TO WRITE at the next docs push (the leak's log: "found and stopped" with four "Could not stop the leak" in one tick). NEXT FREE FAULT 120.
 READERS OUT: M2 (road seeds) only.
+
+== 2026-12-12 05:24 UTC ==
+136 RUN 248 (48920402326): shard 4 GREEN; lint, browser plans, shards 1, 3, 4, 5 green; shards 0 and 2 failed on known clock tests alone -> FORCE-CANCELLED the queued pace job, rerun-failed-jobs: ATTEMPT 2 QUEUED (shards 0, 2 + pace). THE ONE RE-RUN IS SPENT. ON shards 0 and 2 GREEN at attempt 2: MERGE 136 (check 2028 green; both readers pass).
+144's check 2040 CANCELLED (the hash is going back).
