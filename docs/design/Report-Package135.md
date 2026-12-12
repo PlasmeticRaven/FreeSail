@@ -1,3 +1,84 @@
+# Package 135, step 3 begun: the sun's question for the lead, brought early (report)
+
+The pilot's builder, 12 December 2026, for the lead. After nudge 236 the coordinating session
+asked for step 3 to be begun on step 2 while step 2's tiers run, and for the sun's question to be
+brought early, so that it does not wait at the end. This is that question, with the line it asked
+for. Step 2's own report comes when its tiers are whole. Step 2's code is still 0e7c5565; this
+commit changes this file alone.
+
+## In a line
+
+Step 3 is begun on step 2's hash, on a branch of its own not yet pushed. The plan's carry list is
+read against the pilot at 409042f, and the engine's sun is measured below; no code is written
+yet. Seen now that could hold up B, C or D:
+- **B (steps 4 and 5):** step 4 has the game fire a signal's guns and serve each round's moment.
+  Both move the rules' fingerprint, and may move the pinned long days that fire or make signals.
+  They are measured old beside new before the hash. Nothing waits on another session.
+- **C (steps 6 and 7):** step 7 waits on the chart session's second pass (`LandHeights`, at the
+  lead's gate at 3c921dcb) reaching the trunk, and on channel-west's heights for its second
+  trial. Step 6 can be built before both.
+- **D (steps 8 and 9):** step 9 paints with step 2's painter, so it waits on step 2's gate.
+  Step 8 needs no other session.
+- **Every hash:** step 3's own engine part, her colours by the hour, may move pinned long days
+  too. Each is measured old beside new at its hash, as step 2's are.
+
+## The sun's question
+
+**What the plan has** (step 3, "The engine's part", and section 2, "The sun"):
+- the true sun is served: its bearing and altitude from her true place, to a tenth of a degree
+  (nudge 169);
+- the plan proposes, and nobody has yet ruled, that it is served anew once a game minute, on the
+  minute.
+
+**Measured** with the engine's own declination and equation of time (`freesail/core/sun.py`). The
+rates are for ten minutes after sunrise and for local noon:
+
+| Where, and the day | The altitude after sunrise | A tenth of it lasts | The bearing at noon | A tenth of it lasts |
+|---|---|---|---|---|
+| Cartagena (37.6° N), 21 June | 0.17° a minute | 35 s | 0.94° a minute | 6 s |
+| Cartagena, 21 March | 0.20° a minute | 30 s | 0.41° a minute | 15 s |
+| Cartagena, 21 December | 0.17° a minute | 35 s | 0.26° a minute | 23 s |
+| The Channel (50° N), 21 June | 0.13° a minute | 47 s | 0.51° a minute | 12 s |
+| The Channel, 21 December | 0.13° a minute | 48 s | 0.24° a minute | 25 s |
+
+**What it shows:**
+1. **The altitude: once a minute keeps the lead's purpose,** as the plan said.
+   - Served each tick, the tick on which its tenth turns gives the altitude to a fifth of a
+     minute of arc.
+   - Served once a minute, it gives the altitude only to within three minutes of arc, half a
+     tenth either way. That is coarser than her sextant.
+2. **The bearing, which the plan did not weigh: once a minute does not keep it.**
+   - The sun's bearing turns fastest at noon: 0.94° a minute at Cartagena at midsummer.
+   - Two bearings to a tenth, served a minute apart on either side of noon, give the moment of
+     noon to about 3 s by the line between them, however often they are served.
+   - Local noon to 3 s is her longitude to under a minute of arc. No eye takes the sun's bearing
+     so finely.
+3. **Already served, for the weighing:**
+   - The log's "Sunrise." and "Sunset." are recorded on the tick the sun's upper limb crosses
+     the horizon (`freesail/core/world.py`, where the phase crosses). That is a thing seen, at
+     the horizon.
+   - The summary's line gives the day's sunrise and sunset to the minute, worked from her true
+     place. That is the plan's section 10 finding, the lead's to weigh.
+4. **Neither the cadence nor the rounding holds against patience.** Many served values over an
+   hour, fitted to the sun's known path, give her place finer than any one value does. Both only
+   make that work longer. The game's own sights, taken many times and averaged, do the same.
+
+**Proposed** (the lead's and the owner's to rule):
+- **(a) Served anew once a game minute, on the minute, its altitude to a tenth,** as the plan
+  proposed.
+- **(b) Its bearing to a whole degree.**
+  - The drawn sun's disc is half a degree across, and the page eases between the served values.
+    So a bearing within half a degree is not seen against a sea with no mark, nor in her shadows
+    or the glitter (judgement; the step's pictures show it).
+  - A whole degree at noon gives the moment of noon to about 30 s at Cartagena at midsummer, her
+    longitude to about 8 minutes of arc, and less finely elsewhere.
+- **Or (b'): the bearing to a tenth, as ruled,** taking point 2 as what is seen. Then (a) keeps
+  the altitude, and the bearing stays as the lead's rule has it.
+
+**Nothing else of step 3 waits on it.** The page eases between served values either way. The
+test steps the clock a second at a time through a minute and finds the served sun unchanged
+within it, under whichever is ruled.
+
 # Package 135, step 1b: a sail held by her masts, the key, and the page's notices (report)
 
 The pilot's builder, 11 December 2026, for the lead. The brief is the lead's nudge 191 (b) and
