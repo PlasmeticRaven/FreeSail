@@ -541,11 +541,15 @@ TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at pa
 # the states and the anchored tick unmoved. Two changes of her motion at anchor in the
 # road are not said (motion.change 10 for 12: "Pitching into it." at 25,200 s and
 # "Rolling." at 25,620 s), the tide's height there differing in its last place. The lines
-# kept do not all stand where they stood, as the step's second reader measured line by
-# line: fourteen lines from 5,585 to 5,746 s fall one or two seconds sooner; a yard reads
-# 36 degrees from square for 35; a sounding reads "fourteen fathoms and a half" on the
-# chart for "fifteen fathoms"; and three changes of motion move (21,240 to 21,300, 66,600
-# to 66,420, 68,160 to 68,100). The same 427 on Windows with the patch.
+# kept do not all stand where they stood. As two of the step's readers measured line by
+# line, the second on the tree before package 136 and the fifth on the tree with it (the
+# trunk's log beside the merged one): sixteen lines from 5,585 to 5,746 s fall one or two
+# seconds sooner, and the helm's "steady" among them now stands before the leeway's line
+# at 5,584 where it stood after it; a leeway at 5,464 reads 4 degrees for 5; a yard reads
+# 36 degrees from square for 35; the sounding at 12,170 reads "And a quarter sixteen ...
+# fourteen fathoms and a half" on the chart for "And a half sixteen ... fifteen fathoms";
+# and three changes of motion move (21,240 to 21,300, 66,600 to 66,420, 68,160 to 68,100).
+# The same 427 on Windows with the patch.
 # The two together (measured at the merge of the trunk at 74cea572, the day sailed with both
 # in): 429 lines. Package 136 alone made it 431 for 429 (the lookout's two lines), the tide's
 # patch alone 427 for 429 (the two changes of motion not said); with both, the 427 of the

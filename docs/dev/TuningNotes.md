@@ -45344,3 +45344,13 @@ No constant is moved. The tide's modulus of a complex number (`abs(z)`, which is
   - the schooner on an intent alone: in port at 110,340 (Windows 110,400); anchored at 110,305 (110,371); the wait at 109,980 (110,040); brought up at 111,238 (111,302); the prices at 111,300 (111,420); 2,108 lines (2,127).
   - digests of the station gale, the trade stranger, the thick-weather trial, the intent passage and the octant passage: asserted on Linux as before, and on no other system.
 - No other pin moved: the whole suite but pace, six shards, with the change in.
+
+## Package 128, step 3, part A: the trade in thick weather with package 136 and the tide's patch both in (2026-12-12)
+
+`tests/test_captain_trials.py`, `TRIAL_TRADE_THICK_LINES` and `TRIAL_TRADE_THICK_DIGEST`, at the merge of the trunk at 74cea572:
+
+- old, the tide's patch alone (this step): 427 lines, 4e1d7d2275373371;
+- old, package 136 alone (the trunk): 431 lines, 2a7827a0c5c7f9f1;
+- new, both: 429 lines, ef35633f381e890a: the patch's 427 and package 136's two lookout lines (the Falmouth pilot's cutter, 11,100 and 12,000 s), line for line and nothing else, by the three trees' logs compared.
+- The states and the anchored tick (12,850) unmoved. No other pin moved at the merge.
+

@@ -1237,6 +1237,7 @@ def test_a_door_that_ended_of_itself_is_not_stopped_by_the_stand_down_that_finds
         # tried, not six seconds of it
         monkeypatch.setattr(harbour_mod, "STOP_WAIT_S", 0.3)
         _stood_down(door)  # finds her gone: nothing to stop, and she is closed as ended
+        assert door._reader.is_alive()  # by the stand-down's stop, her reader still held
         assert door.stopped is False
         asked = door.state()
         assert asked["state"] == "ended" and asked["code"] == local.EXIT_RELEASED
@@ -1491,6 +1492,11 @@ def test_two_who_close_a_door_at_once_write_one_closing_line(tmp_path):
             return self.lock.__exit__(*exc)
 
     class HeldDoor(Door):
+        def _read(self) -> None:
+            # watched from before anyone can close her: the reader is the first who could
+            self._closing = WatchedLock(self._closing)
+            super()._read()
+
         def _add(self, line: str) -> None:
             if line.startswith("== The ") and not in_the_line.is_set():
                 in_the_line.set()  # the reader, inside the lock, its line not yet written
@@ -1503,7 +1509,6 @@ def test_two_who_close_a_door_at_once_write_one_closing_line(tmp_path):
     door = HeldDoor(
         "d1", "local", "watcher", [sys.executable, "-c", "import sys; sys.exit(3)"], cwd=tmp_path
     )
-    door._closing = WatchedLock(door._closing)
     asked: list[dict] = []
     second = threading.Thread(target=lambda: asked.append(door.state()))
     try:
@@ -1516,7 +1521,8 @@ def test_two_who_close_a_door_at_once_write_one_closing_line(tmp_path):
         assert door.output() == ([], 0)
     finally:
         let_go.set()
-        second.join(timeout=30)
+        if second.ident is not None:  # started: a failure before it is not hidden by this
+            second.join(timeout=30)
         door._reader.join(timeout=30)
     assert asked and asked[0]["state"] == "ended" and asked[0]["code"] == 3
     lines, count = door.output()
@@ -1588,6 +1594,7 @@ def test_a_stop_asked_of_a_door_gone_and_not_read_out_closes_her_as_ended(tmp_pa
         assert door.state()["state"] == "running"
         monkeypatch.setattr(harbour_mod, "STOP_WAIT_S", 0.3)
         door.stop()
+        assert door._reader.is_alive()  # closed by the stop, her reader still held
         after = door.state()
         assert after["state"] == "ended" and after["code"] == 1 and door.stopped is False
         lines, count = door.output()
@@ -1596,6 +1603,51 @@ def test_a_stop_asked_of_a_door_gone_and_not_read_out_closes_her_as_ended(tmp_pa
         held.set()
         door._reader.join(timeout=30)
     assert door.output()[1] == 1
+
+
+def test_a_stop_asked_of_a_door_gone_waits_for_her_reader_and_her_closing_line_is_last(tmp_path):
+    """The stop of a door already gone gives her reader the stop's own wait before it
+    closes her: a reader a little behind (held here, and let go from another thread once
+    the stop waits for it) writes her last words first and the closing line after them
+    (this step's fifth reader: the wait taken out, the closing line came first and nothing
+    failed)."""
+    from freesail.ui.harbour import Door
+
+    held, joining = threading.Event(), threading.Event()
+
+    class SlowDoor(Door):
+        def _read(self) -> None:
+            held.wait(30)
+            super()._read()
+
+    door = SlowDoor(
+        "d1",
+        "local",
+        "watcher",
+        [sys.executable, "-c", "import sys; print('last words'); sys.exit(1)"],
+        cwd=tmp_path,
+    )
+    join = door._reader.join
+
+    def join_and_say_so(timeout=None):
+        joining.set()  # the stop has found her gone and now waits for her reader
+        return join(timeout)
+
+    door._reader.join = join_and_say_so
+    let_go = threading.Thread(target=lambda: joining.wait(30) and held.set())
+    let_go.start()
+    try:
+        assert door.proc.wait(timeout=30) == 1
+        door.stop()
+    finally:
+        held.set()
+        let_go.join(timeout=30)
+        join(30)
+    assert joining.is_set() and door.stopped is False
+    lines, count = door.output()
+    assert count == 2 and lines[0] == "last words"
+    assert lines[1].endswith("it failed (its last lines say why). ==")
+    assert door.state()["state"] == "ended"
 
 
 def test_a_released_seats_door_that_outlives_its_grace_is_stopped(tmp_path, monkeypatch):

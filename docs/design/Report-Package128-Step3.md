@@ -136,9 +136,41 @@ Refreshed from the six Linux junit files of run 48715255341 by `python tools/tes
 
 **A fourth reader read the counted truth 7-284 and the third reader's answers** and made seven findings (`readers/reader-d-the-addendum.md`), each answered in the code: the bytes held beside the steps; the collector held off a count; a comment; a test of the stop's order; a child never left sleeping; the count's Python said; this report's own count.
 
+## The second merge (package 136) and the gate's small list of 12 December
+
+**The merge.** The trunk at 74cea572 (package 136 at a0a79b6c, the heights' step 1b at f0d30fc9) was merged at 8ceb1ae0. One conflict, `tests/test_captain_trials.py`, the trade in thick weather, a pin both moved:
+
+| | lines | digest |
+|---|---|---|
+| before either (package 58b's day, as package 133 left its words) | 429 | 254ad5d9aa78d1ce |
+| the tide's patch alone (this step) | 427 | 4e1d7d2275373371 |
+| package 136 alone | 431 | 2a7827a0c5c7f9f1 |
+| both, the day sailed on the merged tree | 429 | ef35633f381e890a |
+
+With both in, the day is the patch's 427 lines and package 136's two lookout lines (the Falmouth pilot's cutter at 11,100 and 12,000 s), line for line and nothing else: the three trees' logs were written out and compared, by me and by the fifth reader. The states and the anchored tick (12,850) are unmoved by either. That the count is 429 again is chance. The causes: package 136's, the lookout now says a sail that stands towards her; the patch's, the tide's height differs in its last place, and what follows from it is listed beside the pin (set right by the fifth reader: sixteen lines a second or two sooner, not fourteen). Windows: the count and the states are asserted there and the digest is not (as ruled); with the patch alone Windows gave the same 427; with 136 in it has not been run and is the cloud's.
+
+**Package 136's other eight moved pins, with the tide's patch in.** MEASURED_PINS_PLACEHOLDER
+
+**Truth 77** keeps every assertion as the trunk now has it: its figures are the trunk's own constants by name, and the two halves ran in the slow files.
+
+**The small list.**
+1. *`Door._close` without its lock, nothing failed.* A test: the reader held inside the writing of the closing line while a look past the ten seconds closes her too; the second comes to the lock (watched, not timed) and one line is written. The lock taken out fails it.
+2. *`say()` to a door gone and not read out.* Refused as "The ... has ended.", the page's own word. A test, with the reader held.
+3. *Stop pressed on a door that died while a child holds her pipe.* The stop of a door already gone now closes her there and then, as ended (not stopped), her reader given the stop's own wait first. Eight lines in `Door.stop()`. Three tests: closed while the reader is still held; a reader a little behind writes her last words before the closing line; the stand-down's test changed to the same.
+4. *Lines the reader reads late land after the closing line.* Left, and why: the pane asks for lines by their count ("from the n-th on"), so a line slipped in before a closing line already sent would never reach a pane that has it. It happens only when the reader is more than the stop's wait, or ten seconds, behind the process: when something the door started holds her pipe. The tests say so where they meet it.
+5. *Truth 7-284's two call counts.* They are bounds at most, with nothing over (fewer calls pass; one more fails), and the world's calls are held equal to the eleven's. Beside them now: that they are meant to turn red at a call added, a harmless tidying among them, and what to do then (read what was added; measure again; move the figure old beside new). And the truth fails by design on a Python other than 3.11, with a message that says why, while `requires-python` allows later ones: said here and in `timing-table.md`.
+6. *The guard is strict.* Its message now says so, names each test that skipped with the skip's words, and says what to do with an unrelated skip (move it to a file that names no browser, or make what it wants present).
+7. *`_stop_seat_door`, a released door that outlives its grace.* A test: she is stopped and said so. The copy that never stops her fails it.
+8. *The admitted window* (a door that ends of itself in the same instant as `stop()` is marked stopped): the lead's reader measured it at under a millisecond (killed 0 ms before the call, 13 of 13 "stopped"; 1 ms or more before, 37 of 37 "ended"). Left as it is: it is the trunk's own order of the look and the mark.
+9. *The stations tab lists a station as the model's forty seconds after its door is stopped.* Looked at once, by reading, not by running: the table is built by `Harbour.stations()` from the desk's own list (`driver.desk.stations()`) and reads nothing of a `Door`; this step changes only `Door` and `_in_their_words`. So it is not this step's; whether it is the trunk's fault or its design (a seat listed until the desk drops it) I have not established, and I mended nothing there.
+
+**A fifth reader read this pass** (`readers/reader-e-the-gates-small-list.md`): six findings, five answered in the tests and in the pin's comment, one noted.
+
 ## What was not done, and what is open
 
-- From the third reader, left as they are: `Door.say()` refuses a door whose process is gone while her state still says "running" (until she is read out; no test calls `say` on such a door); a door that ends of itself between `stop()`'s look and its mark is marked stopped (the trunk's own order, reachable only at the end of a seat's grace or for a seat not released); `_stop_seat_door` has no test of a released door that outlives its grace.
+- From the readers, left as it is: a door that ends of itself between `stop()`'s look and its mark is marked stopped (the trunk's own order; under a millisecond wide by the lead's reader's measure). The other two the third reader left are since answered: `say()` to a gone door, and the test of a released door that outlives its grace.
+- Lines read late land after a door's closing line (the small list's item 4, with the reason).
+- The stations tab's forty seconds (item 9): not this step's by reading; not run.
 
 - A run here, outside the workflows, whose worker dies still waits for ever unless given `--max-worker-restart 0` (above). It is not in `pyproject.toml`'s options: that would change every builder's runs, which no line of the brief allows.
 - The fingerprint's gap above.

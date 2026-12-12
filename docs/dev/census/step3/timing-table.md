@@ -71,3 +71,10 @@ junit files:
   of the tests collected have no row or the table holds rows for tests that are gone;
 - after a package that adds a slow test file or a day fixture, before its whole run is timed;
 - at each step of this package, from the step's own timed run.
+
+## One test here is of one Python
+
+Truth 7-284 counts CPython 3.11's bytecode instructions and calls. On another Python it fails
+by design, with a message that says its bounds are to be measured again and not carried over,
+though `requires-python` allows later ones. A contributor on 3.12 meets one red test in the
+slow tier for that reason and no other.
