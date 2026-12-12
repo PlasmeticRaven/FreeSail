@@ -194,8 +194,16 @@ def test_the_credits_set_down_the_charts_sources_as_served_reached_by_the_keyboa
         # the words whole, as served, and the game's own notices with them
         assert got["open"] and got["state"] == "read"
         assert got["words"] == served and got["elements"] == 0
-        assert "MIT licence" in got["notices"] and "docs/references/licences" in got["notices"]
-        assert "pyproject" not in got["notices"]  # the licence named, not the file (nudge 241)
+        assert "docs/references/licences" in got["notices"]
+        # the game's own licence, by the owner's word (the lead's nudge 243): what it lets a
+        # player do, its name, the file that holds its terms and notice, and what it does not
+        # let; nothing of MIT and nothing of pyproject.toml
+        notices = " ".join(got["notices"].split())
+        assert "for any purpose that is not commercial" in notices
+        assert "under the PolyForm Noncommercial License 1.0.0" in notices
+        assert "are in the file LICENSE that comes with the game" in notices
+        assert "not to be sold or used commercially without the leave of the FreeSail" in notices
+        assert "MIT" not in notices and "pyproject" not in notices
         assert "The sources the game is built from." in got["notices"]
         assert "The letters are drawn in your computer's own fonts." in got["notices"]
         # the words from the harbour's own state: nothing of the chart and nothing of the game
@@ -262,7 +270,7 @@ def test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none(browser, t
             assert first in got["words"]
             if "has no chart" in first:
                 assert "no chart's sources" in got["words"]
-            assert "MIT licence" in got["notices"]  # the game's own notices stand either way
+            assert "the file LICENSE" in got["notices"]  # the game's own notices stand either way
             # the game begun or ended with the tab left open: the words follow it at the
             # state's next reading, the tab not opened again
             done = pg.evaluate(

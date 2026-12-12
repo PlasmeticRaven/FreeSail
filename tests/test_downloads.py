@@ -221,7 +221,7 @@ def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records
     assert len(set(named)) >= 5
     assert set(named) <= set(files)
     for f in files:
-        assert f.split("/")[0] in ("freesail", "client", "data", "docs", "README.md"), f
+        assert f.split("/")[0] in ("freesail", "client", "data", "docs", "README.md", "LICENSE"), f
         assert not f.startswith(("docs/agents/consent/", "tests/", "tools/")), f
         assert "__pycache__" not in f and not f.endswith(".pyc")
         assert (
@@ -229,10 +229,44 @@ def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records
             or f.startswith(("docs/primer/", "docs/references/licences/"))
             or f == ("docs/agents/ConsentBrief.md")
         )
-    # and the download's own word on its licences says where they are
+    # and the download's own word on its licences says where they are, the game's own among
+    # them (the lead's nudge 243)
     bundle.licences_readme(tmp_path, [], [], "Windows (64-bit)", "licences/<its name>/")
     said = (tmp_path / "LICENCES.txt").read_text(encoding="utf-8")
     assert "game/docs/references/licences/" in said
+    assert "under the PolyForm Noncommercial License 1.0.0." in said
+    assert "Its terms and its notice are the file LICENSE beside the game's README" in said
+
+
+# The text files of the game a download ships, read for what they say of its licence: the
+# rest are its tiles and other binary files
+TEXT_SUFFIXES = (".py", ".js", ".html", ".css", ".md", ".txt", ".yaml", ".yml", ".json", ".toml")
+
+
+def test_truth_7_801_the_games_own_licence_ships_and_nothing_of_the_game_says_mit(tmp_path):
+    """Truth 7-801, the game's own licence (the lead's nudges 242 and 243, by the owner's word):
+    FreeSail is offered under the PolyForm Noncommercial License 1.0.0, whose terms and notice
+    are the file LICENSE, and a download carries that file among the game's, beside the README.
+    No text of the game a download ships (the pages it serves among them), no start-here page or
+    launcher it carries at its top, and not its LICENCES.txt, says MIT. The libraries' own
+    notices, MIT among them, are their files copied whole into the download's licences/ at the
+    build (`dependency_licences`, and tools/bundle/licences/ for the Mac's Python): they are
+    the libraries' word of themselves, and this leaves them alone."""
+    files = bundle.game_files()
+    assert "LICENSE" in files and "README.md" in files
+    licence = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert "PolyForm Noncommercial License 1.0.0" in licence and "MIT" not in licence
+    texts = {f: ROOT / f for f in files if f == "LICENSE" or f.endswith(TEXT_SUFFIXES)}
+    tops = [p for p in (ROOT / "tools" / "bundle").iterdir() if p.is_file()]
+    assert len(tops) == 4  # the two launchers and the two start-here pages
+    texts |= {p.relative_to(ROOT).as_posix(): p for p in tops}
+    bundle.licences_readme(tmp_path, [], [], "Windows (64-bit)", "licences/<its name>/")
+    texts["LICENCES.txt"] = tmp_path / "LICENCES.txt"
+    assert len(texts) > 500
+    says_mit = sorted(
+        name for name, path in texts.items() if re.search(r"\bMIT\b", path.read_text("utf-8"))
+    )
+    assert says_mit == []
 
 
 # What each lock file holds, by name: what `python tools/bundle.py lock` resolved from

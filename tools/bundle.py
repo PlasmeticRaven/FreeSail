@@ -10,8 +10,8 @@ to open at its top (`FreeSail.cmd`, `FreeSail.command`) beside a "start here" pa
 What each download holds, and why (docs/design/Report-Package130.md):
 
 - **The game**, by a rule and not a list (`game_files`): every file git tracks under
-  `freesail/`, `client/`, `data/` and `docs/primer/`, and `README.md` and
-  `docs/agents/ConsentBrief.md`. That is what the game opens when it runs, measured by
+  `freesail/`, `client/`, `data/` and `docs/primer/`, and `README.md`, `LICENSE` beside it
+  and `docs/agents/ConsentBrief.md`. That is what the game opens when it runs, measured by
   Python's audit hook (tests/test_downloads.py, truth 7-800, holds it so: a file the game
   opens that the rule leaves out fails that test). With it, `docs/references/licences/`:
   the texts of the licences of the chart's and the tides' sources, which the chart's
@@ -69,7 +69,9 @@ LOCKS = HERE / "locks"
 # docs/references/licences: the licences' own texts of the chart's and the tides' sources,
 # where the chart's manifest (`licence_text`) and the credits tab say they are (nudge 241)
 GAME_DIRS = ("freesail", "client", "data", "docs/primer", "docs/references/licences")
-GAME_FILES = ("README.md", "docs/agents/ConsentBrief.md")
+# LICENSE: the game's own licence and its notice, beside the README (the PolyForm Noncommercial
+# License 1.0.0, by the owner's word; the lead's nudge 243)
+GAME_FILES = ("README.md", "LICENSE", "docs/agents/ConsentBrief.md")
 # Never shipped, whatever git tracks under the folders above (none is today): the bytes a
 # Python writes beside its code, and a Mac's folder notes.
 NEVER = ("__pycache__", ".DS_Store")
@@ -359,10 +361,11 @@ def licences_readme(
     """LICENCES.txt at the top of the download: what it carries and where each licence is."""
     lines = [
         "The licences of what this download carries (FreeSail's package 130).",
-        "They are in the folder licences/ beside this file, but those of the chart's and the",
-        "tides' sources, which go with the game; where, for each:",
+        "They are in the folder licences/ beside this file, but the game's own and those of",
+        "the chart's and the tides' sources, which go with the game; where, for each:",
         "",
-        "FreeSail itself: the game in game/, under the MIT licence its pyproject.toml names.",
+        "FreeSail itself: the game in game/, under the PolyForm Noncommercial License 1.0.0.",
+        "Its terms and its notice are the file LICENSE beside the game's README, in game/.",
         "",
         "The sources of the game's chart and tides: each is named, with its licence, in",
         "game/data/charts/manifest.yaml, and each licence's own text is in",
