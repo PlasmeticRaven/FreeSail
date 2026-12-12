@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 03:04 UTC (THE GAME's LICENCE IS SETTLED: the PolyForm Noncommercial License 1.0.0, by the owner's word; the file LICENSE is on the trunk; the credits tab says it in plain words and names the file, the download carries it and stops saying MIT; merge the trunk, then the credits hash may be named). Nudge number: 243.
+Latest note: 2026-12-12, 04:32 UTC (THE VIEW's STEP 3: RULED: the sun leaves her colours up while she is at quarters or in action and hauls them down when that is over; the correction to fault 112 recorded; package 136 is passed and merges on the cloud's green: merge the trunk after it). Nudge number: 244.

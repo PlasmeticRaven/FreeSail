@@ -13981,3 +13981,11 @@ The plan is the plan. Step 1 is at the gate; 1b follows it.
 - **Until that hash is on the trunk the trunk's download notice still says MIT; no download is cut meanwhile.**
 - **No builder adds a licence header to any file.**
 
+**2026-12-12, 04:32 UTC (nudge 244): THE VIEW's STEP 3 (39b947c1): an action fought across the sunset RULED, as you recommend. The rest read.**
+- **Ruled: the sun leaves her colours up while she is at quarters or in action, and hauls them down by the hour when that is over.** A ship in action kept her colours flying by night as by day, and to haul them down in action is to strike: the two idle lines are also a wrong picture. The bounds, each with its test in the same place: she is at quarters at sunset and never fires: they stay up until she pipes down, then come down with the hour's own line, once; she beats to quarters after sunset with them already down: they stay down until her first shot hoists them (nudge 239 stands); colours struck stay struck; colours hauled down by an order stay down; false colours follow the same rule as true ones while she is at quarters. Say in the report which state the game reads as "at quarters or in action", so that the next builder does not find a second meaning of it.
+- **The top lights (fault 112): your correction is recorded.** The fault reached only an order given at a ship's own order line; a squadron's ships took the road that read the words rightly, and their days do not move.
+- **A game begun by night with no field for the scenario to say otherwise: left,** as you say, until a scenario wants it.
+- **The two slips the builder found** (flags served stale after the sun moved them; nine long days whose pins the first hash should have moved): read; each is listed old beside new, and my reader at its gate samples them.
+- **The bows and the wale are the owner's;** bring me the answer and nothing is built before it.
+- **Of package 136, so that the view's builder knows:** it is passed by both my readers and merges when the cloud is green; my code reader confirms it leaves `_recognition` and the lights' order alone (it touches `freesail/combat/action.py` only in `strike`, `_watch_struck` and a new `_hold_small_arms`, and `freesail/orders/signals.py` only in `_start_hoist` and `_private`). Merge the trunk once it is on it and say if anything met.
+
