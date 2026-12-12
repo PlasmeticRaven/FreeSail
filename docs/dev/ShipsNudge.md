@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 23:45 UTC (THE XEBEC PROBE's WIND: file the air as the 3.89 kn it was, and the other test's as 11.66 kn, no run moved; "gains nothing" takes a stated bound of 0.5 m in the half hour, both airs' measures beside it and the test run in both airs). Nudge number: 235.
+Latest note: 2026-12-12, 00:21 UTC (THE OWNER HAS SET THE NEXT GATE: the view at the pilot's standard, some coast's heights besides Cartagena's drawn by it, and package 90 merged so that the xebec, the polacre and the tartane can be sailed; what that gate needs goes first; say in a line what stands between today and each of the three). Nudge number: 236.
