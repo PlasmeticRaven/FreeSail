@@ -780,12 +780,8 @@ def test_a_sail_half_set_is_left_as_its_last_finished_step_left_it():
     runner = runner_of(w)
     crew = w.ship.extra["crew"]
     top = w.ship.sails["fore.topsail"]
-    for _ in range(3000):  # the topmen lay aloft and loose it
-        if top.state is not SailState.FURLED:
-            break
+    while top.state is SailState.FURLED:  # the topmen lay aloft and loose it
         w.tick()
-    else:
-        raise AssertionError("the fore topsail was not loosed in 3000 ticks")
     assert top.state is SailState.LOOSED
     w.run(5)  # into the next step, which has not finished
     e = w.submit("belay the fore topsail")
@@ -807,12 +803,8 @@ def test_belay_that_is_the_last_order_whose_work_is_still_in_hand_or_waiting():
     w.submit("set the courses")
     w.submit("set the topsails")  # one order, three evolutions
     w.submit("set the jib")
-    for _ in range(3000):
-        if w.ship.sails["jib"].state is SailState.SET:
-            break
+    while w.ship.sails["jib"].state is not SailState.SET:
         w.tick()
-    else:
-        raise AssertionError("the jib was not set in 3000 ticks")
     # the jib is set and done: the last order with work in hand is the topsails'
     topsails = ["fore.topsail", "main.topsail", "mizzen.topsail"]
     courses = {"fore.course", "main.course"}

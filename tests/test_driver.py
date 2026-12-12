@@ -424,16 +424,12 @@ def test_the_boom_goes_out_before_the_bend_and_comes_in_after_the_unbend():
         orders.handle(ship, text)
         script = runner.instances[0].script
         seen = [(script.phase, boom.rigged_out, driver.state is not SailState.UNBENT)]
-        for _ in range(3000):
-            if not runner.in_progress():
-                break
+        while runner.in_progress():
             runner.step(ship, 1.0, LIGHT_AIRS)
             ship.drain_notes()
             now = (script.phase, boom.rigged_out, driver.state is not SailState.UNBENT)
             if now != seen[-1]:
                 seen.append(now)
-        else:
-            raise AssertionError("the shift was still in hand after 3000 ticks")
         return seen
 
     assert changes("shift the mizen for the driver") == [
@@ -754,12 +750,8 @@ def test_a_boom_carried_away_in_its_own_phase_is_passed_over(text, phase, out):
     runner = _bare(ship)
     orders.handle(ship, text)
     script = runner.instances[0].script
-    for _ in range(3000):
-        if script.phase == phase:
-            break
+    while script.phase != phase:
         runner.step(ship, 1.0, LIGHT_AIRS)
-    else:
-        raise AssertionError(f"the shift never reached the phase {phase!r} in 3000 ticks")
     for _ in range(10):
         runner.step(ship, 1.0, LIGHT_AIRS)
     ship.drain_notes()
@@ -779,12 +771,8 @@ def _belayed_at(ship: Ship, text: str, phase: str, before: str | None = None) ->
         _run(runner, ship)
     orders.handle(ship, text)
     script = runner.instances[0].script
-    for _ in range(3000):
-        if script.phase == phase:
-            break
+    while script.phase != phase:
         runner.step(ship, 1.0, LIGHT_AIRS)
-    else:
-        raise AssertionError(f"the shift never reached the phase {phase!r} in 3000 ticks")
     for _ in range(5):
         runner.step(ship, 1.0, LIGHT_AIRS)
     ship.drain_notes()
@@ -836,12 +824,8 @@ def test_belayed_the_course_bends_again_with_no_boom_beside_it():
     runner = _bare(ship)
     orders.handle(ship, "shift the mizen for the driver")
     script = runner.instances[0].script
-    for _ in range(3000):
-        if script.phase == "bend":
-            break
+    while script.phase != "bend":
         runner.step(ship, 1.0, LIGHT_AIRS)
-    else:
-        raise AssertionError("the shift never reached its bend in 3000 ticks")
     assert ship.spars[BOOM].rigged_out is True
     assert orders.handle(ship, "belay that")[1] == (
         "Belayed shifting the mizzen; the mizzen left unbent."
@@ -863,12 +847,8 @@ def test_belayed_the_key_absent_stands_as_it_stood_and_a_boom_carried_away_is_pa
     runner = _bare(ship)
     orders.handle(ship, "shift the mizen for the driver")
     script = runner.instances[0].script
-    for _ in range(3000):
-        if script.phase == "bend":
-            break
+    while script.phase != "bend":
         runner.step(ship, 1.0, LIGHT_AIRS)
-    else:
-        raise AssertionError("the shift never reached its bend in 3000 ticks")
     _carry_away_the_boom(ship)
     orders.handle(ship, "belay that")
     assert ship.spars[BOOM].wrecked and ship.spars[BOOM].rigged_out is True
@@ -980,12 +960,8 @@ def test_the_boom_and_its_key_come_through_a_checkpoint_at_rest_and_in_its_own_p
     start = world.clock.tick
     assert world.submit("shift the mizen for the driver").kind == "order.accepted"
     script = _the_shift_in_hand(world)
-    for _ in range(3000):
-        if script.phase == "rig_out_boom":
-            break
+    while script.phase != "rig_out_boom":
         world.tick()
-    else:
-        raise AssertionError("the shift never reached the rigging out of the boom in 3000 ticks")
     for _ in range(20):
         world.tick()
     back = _at_the_checkpoint(world, tmp_path)

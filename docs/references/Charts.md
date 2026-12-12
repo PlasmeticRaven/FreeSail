@@ -4,7 +4,9 @@ What `data/charts/` is built from (spec M5 §10; the study `docs/design/ChartDat
 package 32), source by source: what was taken from each, under what licence, and where
 the licence text is kept. The manifest (`data/charts/manifest.yaml`, written by
 `tools/build_charts.py`) carries the same per source with the URL, the retrieval date and
-the checksum of every file fetched, and the attribution block the game shows. The rule
+the checksum of every file fetched, and the attribution block (sent to the client in
+`/api/chart`'s answer for the game's credits section, not yet built: the lead's fault 98;
+what each source asks shown and carried: `licences/shown-and-carried.md`). The rule
 throughout is the study's: **the image is licensed; the facts on it are not.** The modern
 grids are resampled into the tiles under licences that allow it; the period charts and
 pilots are read, by hand, into `features/` and `overrides/` files that cite the sheet or
@@ -20,7 +22,7 @@ the page, and no scan is committed.
 | **SHOM-IGN Histolitt coastline** (the French shoreline) | Nothing in this build: the data.gouv.fr record found is a regional republication with no licence stated, and SHOM's own diffusion is behind a form. The French shore is EMODnet's. | SHOM–IGN's own conditions, to be copied verbatim when fetched. | `licences/shom-ign-histolitt.md` |
 | **UKHO** | Nothing. The INSPIRE layers are under the Open Government Licence and are not needed; the survey bathymetry's licence was not read (the unverified list), and EMODnet carries the surveys. | OGL v3.0 for the INSPIRE layers. | `licences/ogl-3.0.md` |
 | **OpenStreetMap** | Nothing, on purpose: ODbL is not in the allowed list (C §2). | | |
-| **Copernicus DEM GLO-30 Public** (the Copernicus WorldDEM-30, 2021 release, the open bucket `copernicus-dem-30m`) | Package 147: the land's heights for the view, in a layer of their own (`data/charts/heights/`), never in the tiles above. A digital surface model at 1″, heights above the EGM2008 geoid, raised to the chart's datum by the tide's mean level, held only on land the chart has above the highest tide; read by `tools/dem_reader.py`, built by `tools/build_heights.py`. Each tile fetched is in the manifest with its bytes and SHA-256; none is committed. | The Copernicus WorldDEM-30 licence (COP-DEM-GLO-30-F, Free & Open): free use, distribution and adaptation, with its notice and its liability sentence in the notice the data go out under (the manifest's attribution). | `licences/copernicus-dem-glo-30.md` |
+| **Copernicus DEM GLO-30 Public** (the Copernicus WorldDEM-30, 2021 release, the open bucket `copernicus-dem-30m`) | Package 147: the land's heights for the view, in a layer of their own (`data/charts/heights/`), never in the tiles above. A digital surface model at 1″, heights above the EGM2008 geoid, raised to the chart's datum by the tide's mean level, held only on land the chart has above the highest tide; read by `tools/dem_reader.py`, built by `tools/build_heights.py`. The chart's reader (`Chart.land_height_at`, `Chart.land_heights_window`) answers water, land with a built height, or land with no height built; the depth tiles' smooth fill is not a height of the land and is never served as one. Each tile fetched is in the manifest with its bytes and SHA-256; none is committed. | The Copernicus WorldDEM-30 licence (COP-DEM-GLO-30-F, Free & Open): free use, distribution and adaptation, with its notice and its liability sentence in the notice the data go out under (the manifest's attribution). | `licences/copernicus-dem-glo-30.md` |
 
 The allowed-licence list the tool refuses against is `ALLOWED_LICENCES` in
 `tools/build_charts.py`: public domain, CC BY 4.0, Licence Ouverte 2.0, OGL 3.0, LGPL 3.0

@@ -6,9 +6,11 @@ centres, so a land cell's height enters the water's depth beside it (step 0's me
 least at Setubal from 1.13 m to -2.56 m). Truths 7-950 to 7-969 are this package's.
 
 - The reader of the model's tiles (`tools/dem_reader.py`) refuses all but the expected layout.
-- The layer holds only the chart's own land above the highest tide, in uint16 decimetres.
-- `Chart.land_height_at` reads it; no reader of depth does.
-- The source, its notice and its liability sentence stand in the manifest and the about text.
+- The layer holds the chart's own land above the highest tide, every point of it in a port's
+  piece, in uint16 decimetres; the modern works taken out by their own footprint.
+- `Chart.land_height_at` and `Chart.land_heights_window` read it, and agree; no reader of
+  depth does. They answer water, land with a built height, or land with no height built.
+- The source, its notice and its liability sentence stand in the manifest's attribution.
 - Cartagena's pins (the method's Part 3, step 9) hold on both grids.
 """
 
@@ -16,10 +18,13 @@ from __future__ import annotations
 
 import hashlib
 import importlib
+import inspect
 import math
 import struct
 import sys
+import zipfile
 import zlib
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -31,6 +36,7 @@ from freesail.world.chart import (
     HEIGHT_TILE_CELLS,
     HEIGHT_UNIT_M,
     Chart,
+    ChartError,
     load_chart,
     load_manifest,
 )
@@ -214,6 +220,9 @@ def test_truth_7_950_the_reader_reads_the_buckets_layout_to_the_sample(reader, t
         ("tiles not a multiple of 16", {"tile": 12}, "tiles of"),
         ("samples of 3 seconds", {"tags": {33550: (12, [3 / 3600.0, 3 / 3600.0, 0.0])}}, "samples"),
         ("a corner off a whole degree", {"north": 38.5}, "whole degree"),
+        # a tile taller than the bucket's 1,024: one tile bounded is not the image bounded (the
+        # lead's reader's file of 7 KB laid 65,520 rows of padding, 964 MB)
+        ("tiles of 16 by 2,048", {"tags": {323: (3, [2048])}}, "tiles of"),
     ],
 )
 def test_truth_7_951_the_reader_refuses_any_other_layout_in_words(
@@ -225,9 +234,51 @@ def test_truth_7_951_the_reader_refuses_any_other_layout_in_words(
     assert words in str(e.value), (case, str(e.value))
 
 
+def _peak_bytes(fn):
+    """The most memory Python's allocators held while `fn` ran, numpy's arrays among them:
+    the bound on a refusal's work (the project's rule: no test reads the wall clock)."""
+    import tracemalloc
+
+    tracemalloc.start()
+    try:
+        fn()
+    finally:
+        _, peak = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+    return peak
+
+
+def _hostile_directory(tmp_path: Path, typ: int, count: int, tag0: int = 40000) -> Path:
+    """The lead's reader's files (the list of 19:46, A3): a directory of 64 tags the reader
+    does not read, each of `count` values of type `typ`, all pointing at the same bytes."""
+    size = {3: 2, 5: 8}[typ] * count
+    ifd_at, n = 8, 64
+    data_at = ifd_at + 2 + 12 * n + 4
+    ifd = struct.pack("<H", n)
+    for k in range(n):
+        ifd += struct.pack("<HHII", tag0 + k, typ, count, data_at)
+    p = tmp_path / "hostile.tif"
+    p.write_bytes(b"II*\x00" + struct.pack("<I", ifd_at) + ifd + b"\x00" * 4 + b"\x01" * size)
+    return p
+
+
 def test_truth_7_952_the_reader_refuses_a_shape_not_the_buckets_and_a_file_too_big(
     reader, tmp_path, monkeypatch
 ):
+    # the lead's reader's hostile file: the bucket's 3,600 by 3,600 with tiles of 16 across and
+    # 65,520 down, refused from its tags before anything is laid out (it once laid out 964 MB)
+    tall = {256: (4, [3600]), 257: (4, [3600]), 322: (3, [16]), 323: (4, [65520])}
+    hostile = _write(tmp_path, make_tiff(SMALL, tags=tall))
+
+    def refuse_tall():
+        with pytest.raises(reader.Refused, match="tiles of"):
+            reader.read_tile(hostile)
+
+    assert _peak_bytes(refuse_tall) < 4_000_000
+    # a file of six bytes, or a directory cut short: refused in words, never struct's error
+    for data in (b"II*\x00\x08\x00", make_tiff(SMALL)[:40]):
+        with pytest.raises(reader.Refused):
+            reader.read_tile(_write(tmp_path, data), shape=SMALL.shape)
     p = _write(tmp_path, make_tiff(SMALL))
     with pytest.raises(reader.Refused, match="not the bucket's"):
         reader.read_tile(p)  # 32 by 48 is no shape of the bucket's
@@ -238,6 +289,34 @@ def test_truth_7_952_the_reader_refuses_a_shape_not_the_buckets_and_a_file_too_b
     monkeypatch.setattr(reader, "MAX_BYTES", 100)
     with pytest.raises(reader.Refused, match="larger than"):
         reader.read_tile(p, shape=SMALL.shape)
+
+
+@pytest.mark.parametrize(
+    "what, typ, count",
+    [("shorts", 3, 500_000), ("rationals", 5, 250_000)],
+)
+def test_truth_7_952b_a_directory_unpacks_only_the_tags_read_and_each_to_its_count(
+    reader, tmp_path, what, typ, count
+):
+    """The lead's reader's two files (the list of 19:46, A3): 64 tags the reader does not
+    read, each of half a million shorts (a file of 1.0 MB) or a quarter of a million rationals
+    (2.0 MB), all pointing at the same bytes, cost 1,268 and 1,269 MB before the file was
+    refused. Only the tags read are unpacked, each to the count its meaning allows, so the
+    refusal holds little more than the file; and a tag read that holds more than its count is
+    refused in words that name the file."""
+    p = _hostile_directory(tmp_path, typ, count)
+    size = p.stat().st_size
+
+    def refuse():
+        with pytest.raises(reader.Refused, match="hostile.tif"):
+            reader.read_tile(p)
+
+    assert _peak_bytes(refuse) < 2 * size + 1_000_000, what
+    # a tag the reader reads, holding far more than its meaning allows
+    q = _hostile_directory(tmp_path, typ, count, tag0=33550 - 63)
+    with pytest.raises(reader.Refused, match=r"hostile\.tif: the tag 33550 holds"):
+        reader.read_tile(q)
+    assert reader.MAX_BYTES < 50_000_000  # near the largest real tile's 27.7 MB
 
 
 def test_truth_7_953_the_mosaic_reads_the_samples_and_between_them_across_both_widths(reader):
@@ -287,56 +366,264 @@ def test_truth_7_954_every_heights_tile_is_listed_with_its_bytes_and_hash_and_no
     assert on_disk == listed
 
 
-def test_truth_7_955_no_depth_tile_moved_and_no_reader_of_depth_reads_the_heights(manifest, chart):
-    """Every depth tile of the region is the file its manifest line records; and the depth
-    readers answer the same with the layer gone as with it, at the piece's points."""
+# Every public reader of `Chart`, and how it is asked on a point or a track. A reader added to
+# `Chart` and not named here fails the truth below until it is named: the layer's promise is
+# that no reader but the two of the heights changes its answer.
+HEIGHT_READERS = {"land_height_at", "land_heights_window", "heights_built_at"}
+WHEN = datetime(1805, 6, 1, 12, 0)
+
+
+def _ask_point(chart, p):
+    return {
+        "aground": chart.aground(p, 0.7, 45.0, 6.0, 0.05, 0.4, 12.0),
+        "attribution": chart.attribution(),
+        "bottom_near": chart.bottom_near(p),
+        "bounds_words": chart.bounds_words(),
+        "cell_m_at": chart.cell_m_at(p),
+        "coast_at": chart.coast_at(p),
+        "coast_distance": chart.coast_distance(p),
+        "coast_lines": len(chart.coast_lines()),
+        "coast_trend": chart.coast_trend(p, 2000.0),
+        "contains": chart.contains(p),
+        "contour_point": chart.contour_point(p, 10.0, 2.0, 1500.0),
+        "danger_under": chart.danger_under(p, 0.7, 45.0, 6.0, 0.4),
+        "dangers_about": [f.id for f in chart.dangers_about(p, 45.0)],
+        "dangers_ahead": [
+            (f.id, a, b, n) for f, a, b, n in chart.dangers_ahead(p, 40.0, 3000.0, 200.0, 0.4, 6.0)
+        ],
+        "dangers_near": [(f.id, a, b) for f, a, b in chart.dangers_near(p, 2000.0)],
+        "depth_at": chart.depth_at(p),
+        "depth_span": chart.depth_span(p),
+        "edge_near": chart.edge_near(p, 5000.0),
+        "elevation_at": chart.elevation_at(p),
+        "feature": chart.feature("cartagena"),
+        "find_feature": chart.find_feature("Cartagena"),
+        "in_sight": [
+            (x.feature.id, x.bearing_deg, x.distance_m, x.seen_as)
+            for x in chart.in_sight(p, 20.0, 30.0, "day", WHEN)
+        ],
+        "level_at": chart.level_at(p),
+        "nearby": [f.id for f in chart.nearby(p, 3000.0)],
+        "nearest_shore": chart.nearest_shore(p, 3000.0),
+        "region_at": chart.region_at(p),
+        "shoal_ahead": chart.shoal_ahead(p, 40.0, 3000.0, 6.0, 0.4),
+        "tile_min_depth": chart.tile_min_depth(p),
+        "use_at": chart.use_at(p),
+    }
+
+
+def _ask_track(chart, a, b):
+    return {
+        "first_under": chart.first_under(a, b, 6.0),
+        "least_depth_along": chart.least_depth_along(a, b),
+        "line_passes": [(f.id, d, x) for f, d, x in chart.line_passes(a, b, 2000.0)],
+        "line_shore": chart.line_shore(a, b, 500.0),
+    }
+
+
+def test_truth_7_955_no_depth_tile_moved_and_no_reader_but_the_heights_reads_the_layer(
+    manifest, chart
+):
+    """Every depth tile of the region is the file its manifest line records; and every public
+    reader of the chart but the two of the heights answers the same, to the bit, with the layer
+    gone as with it: on points across the piece and the shore about it (the shore's points
+    chosen, where a changed reader would show first) and on tracks across the shore (the lead's
+    reader: a copy in which `aground` read `land_height_at` passed the truth this replaces)."""
     for lv, entries in manifest["regions"][REGION]["tiles"].items():
         for t in entries:
             p = CHARTS / "tiles" / str(lv) / f"{t['name']}.npz"
             if "sha256" in t:
                 assert hashlib.sha256(p.read_bytes()).hexdigest() == t["sha256"], p
             assert p.stat().st_size == t["bytes"], p
+    public = {
+        n for n, f in inspect.getmembers(Chart, callable) if not n.startswith("_")
+    } - HEIGHT_READERS
+    point_readers = set(_ask_point(chart, Position(37.58, -0.98)))
+    track_readers = set(_ask_track(chart, Position(37.55, -0.99), Position(37.60, -0.975)))
+    assert public == point_readers | track_readers, public ^ (point_readers | track_readers)
     bare = Chart(REGION, manifest)  # its own, not the loader's shared chart
     bare.heights = []
+    full = Chart(REGION, manifest)
+    assert full.heights
     rng = np.random.default_rng(147)
+    points = [
+        Position(float(a), float(b))
+        for a, b in zip(rng.uniform(37.53, 37.63, 160), rng.uniform(-1.07, -0.91, 160), strict=True)
+    ]
+    # the shore's own points: within a few metres of the datum, on both hands of it
+    shore = [p for p in points if abs(full.elevation_at(p) or 99.0) < 30.0]
     for lat, lon in zip(
-        rng.uniform(37.54, 37.62, 400), rng.uniform(-1.06, -0.92, 400), strict=True
+        rng.uniform(37.55, 37.61, 4000), rng.uniform(-1.05, -0.93, 4000), strict=True
     ):
         p = Position(float(lat), float(lon))
-        assert chart.depth_at(p) == bare.depth_at(p)
-        assert chart.elevation_at(p) == bare.elevation_at(p)
-    a, b = Position(37.55, -0.99), Position(37.60, -0.975)
-    assert chart.least_depth_along(a, b) == bare.least_depth_along(a, b)
+        if abs(full.elevation_at(p) or 99.0) < 8.0:
+            shore.append(p)
+        if len(shore) >= 140:
+            break
+    assert len(shore) >= 100
+    for p in points + shore:
+        # each chart asked fresh, the layer's tiles read on the one and not on the other
+        assert _ask_point(full, p) == _ask_point(bare, p), p
+    for k in range(40):
+        a = shore[k]
+        b = Position(a.lat_deg + 0.02 * math.cos(k), a.lon_deg + 0.03 * math.sin(k))
+        assert _ask_track(full, a, b) == _ask_track(bare, a, b), (a, b)
+    # and the heights' own readers do read the layer
+    roldan = Position(37.5878, -1.0406)
+    assert full.land_height_at(roldan) != bare.land_height_at(roldan)
+
+
+def _held_cells(chart, key):
+    """Every value a layer holds in the piece's box, from its tiles (not through the window,
+    which masks): global rows, columns and metres."""
+    layer = [x for x in chart.heights if x.key == key][0]
+    step, offset = HEIGHT_LAYERS[key]
+    r0 = math.ceil((BOX["south"] + 90) * 3600 / step - offset) - 2
+    r1 = math.floor((BOX["north"] + 90) * 3600 / step - offset) + 3
+    c0 = math.ceil((BOX["west"] + 180) * 3600 / step - offset) - 2
+    c1 = math.floor((BOX["east"] + 180) * 3600 / step - offset) + 3
+    w = layer.window(r0, r1, c0, c1)
+    rows, cols = np.nonzero(np.isfinite(w))
+    return layer, rows + r0, cols + c0, w[rows, cols]
 
 
 def test_truth_7_956_the_layer_holds_only_the_charts_land_above_the_highest_tide(chart):
-    """Every value the layer holds stands where the chart's own tiles have land above the
+    """EVERY value the layer holds stands where the chart's own tiles have land above the
     highest tide the game's water reaches, and at least a decimetre over that tide; the sea
-    and the intertidal hold nothing."""
+    and the intertidal hold nothing (every cell, not a sample: the lead's reader put 25 m into
+    a harbour cell and a sample of 1,500 missed it)."""
     tool = _tool("build_heights")
     top = tool.highest_tide_grid(BOX)
-    for layer in chart.heights:
-        step, offset = HEIGHT_LAYERS[layer.key]
-        r0 = math.ceil((BOX["south"] + 90) * 3600 / step - offset)
-        r1 = math.floor((BOX["north"] + 90) * 3600 / step - offset) + 1
-        c0 = math.ceil((BOX["west"] + 180) * 3600 / step - offset)
-        c1 = math.floor((BOX["east"] + 180) * 3600 / step - offset) + 1
-        w = chart.land_heights_window(layer.key, r0, r1, c0, c1)
-        rows, cols = np.nonzero(np.isfinite(w))
-        assert len(rows) > 1000, layer.key
-        pick = np.random.default_rng(956).choice(len(rows), 1500, replace=False)
-        for k in pick:
-            r, c = rows[k] + r0, cols[k] + c0
-            lat = (r + offset) * step / 3600 - 90
-            lon = (c + offset) * step / 3600 - 180
-            tide = float(top.sample(np.array([lat]), np.array([lon]))[0][0])
-            if layer.key == "1s":
-                ground = chart.elevation_at(Position(lat, lon))
+    lv2 = [v for v in chart.levels if v.level == 2][0]
+    for key in ("1s", "2"):
+        layer, rows, cols, values = _held_cells(chart, key)
+        assert len(rows) > 5000, key
+        lat = (rows + layer.offset) * layer.step_sec / 3600 - 90
+        lon = (cols + layer.offset) * layer.step_sec / 3600 - 180
+        for r, c, la, lo, v in zip(rows, cols, lat, lon, values, strict=True):
+            tide = float(top.sample(np.array([la]), np.array([lo]))[0][0])
+            ground = chart.elevation_at(Position(la, lo)) if key == "1s" else lv2.value(r, c)
+            assert ground is not None and ground > tide, (key, la, lo, ground, tide)
+            assert v >= tide + 0.1 - 1e-6, (key, la, lo, v, tide)
+
+
+def test_truth_7_956b_a_height_on_the_sea_is_not_returned_by_either_reader(chart, manifest):
+    """A height written into the sea (25 m into a harbour cell, as the lead's reader did) is
+    returned by neither `land_height_at` nor `land_heights_window`: both are masked by the
+    chart's water."""
+    damaged = Chart(REGION, manifest)
+    layer = [x for x in damaged.heights if x.key == "1s"][0]
+    harbour = Position(37.585, -0.985)
+    assert damaged.elevation_at(harbour) < 0
+    fr, fc = layer.global_index(harbour.lat_deg, harbour.lon_deg)
+    r, c = int(round(fr)), int(round(fc))
+    n = HEIGHT_TILE_CELLS
+    layer._array(r // n, c // n)[r % n, c % n] = 250  # 25 m, in decimetres
+    assert layer.value(r, c) == pytest.approx(25.0)
+    w = damaged.land_heights_window("1s", r - 1, r + 2, c - 1, c + 2)
+    assert np.isnan(w.heights[1, 1]) and not w.land[1, 1]
+    assert damaged.land_height_at(Position((r + 0.0) / 3600 - 90, (c + 0.0) / 3600 - 180)) is None
+
+
+def test_truth_7_956c_a_height_on_the_sea_beside_the_shore_moves_no_land_point(chart, manifest):
+    """The lead's reader (the list of 19:46, A5): with 250 m written into a sea sample beside
+    the shore, a land point half a sample away went from 0.35 m to 62.8 m, the point's reader
+    masking only the point asked and not the samples about it. Each sample the chart reads
+    as water stands at the datum, whatever the layer holds there: no land point moves."""
+    clean = Chart(REGION, manifest)
+    damaged = Chart(REGION, manifest)
+    layer = [x for x in damaged.heights if x.key == "1s"][0]
+    n = HEIGHT_TILE_CELLS
+    # sea samples with land beside them, about the harbour's mouth
+    planted = []
+    for la in range(int(37.580 * 3600), int(37.590 * 3600)):
+        for lo in range(int(-0.995 * 3600), int(-0.975 * 3600)):
+            e = clean.elevation_at(Position(la / 3600, lo / 3600))
+            if e is None or e >= 0.0:
+                continue
+            east = clean.elevation_at(Position(la / 3600, (lo + 1) / 3600))
+            if east is not None and east >= 0.0:
+                r, c = la + 90 * 3600, lo + 180 * 3600
+                layer._array(r // n, c // n)[r % n, c % n] = 2500  # 250 m, in decimetres
+                planted.append((la, lo))
+    assert len(planted) > 20
+    moved = 0
+    for la, lo in planted:
+        for dl, dc in ((0.0, 0.5), (0.0, 0.67), (0.33, 0.5), (-0.33, 0.9), (0.5, 1.0)):
+            p = Position((la + dl) / 3600, (lo + dc) / 3600)
+            moved += _case(clean.land_height_at(p)) != _case(damaged.land_height_at(p))
+    assert moved == 0
+
+
+def _case(v):
+    """A reader's answer as its case: water, none built, or the number."""
+    if v is None:
+        return "water"
+    if isinstance(v, float) and math.isnan(v):
+        return "none"
+    return round(float(v), 2)
+
+
+def test_truth_7_968_the_point_and_the_window_agree_and_no_height_comes_from_afar(chart):
+    """The lead's list of 19:46, A5 and C2: at a sample's own point the point's reader gives
+    what the window gives that cell (the 254 unheld samples with held neighbours read a
+    number at the point and NaN in the window); inside a 1" piece a sample the layer does not
+    hold never falls through to level 2's (1,147 numbers of the box came from it); the
+    intertidal land of the piece reads NaN at every sample (1,149 of 1,468 did, 319 read a
+    number from held neighbours); and no height comes from a sample more than one cell from
+    the point (the reweighting returned one corner's full height from 114 m away)."""
+    layer = [x for x in chart.heights if x.key == "1s"][0]
+    r0, r1 = int((37.575 + 90) * 3600), int((37.595 + 90) * 3600)
+    c0, c1 = int((-1.000 + 180) * 3600), int((-0.965 + 180) * 3600)
+    w = chart.land_heights_window("1s", r0, r1, c0, c1)
+    counts = {"water": 0, "none": 0, "built": 0}
+    for i in range(r1 - r0):
+        for j in range(c1 - c0):
+            p = Position((r0 + i) / 3600 - 90, (c0 + j) / 3600 - 180)
+            got = _case(chart.land_height_at(p))
+            if not w.land[i, j]:
+                want = "water"
+            elif math.isnan(w.heights[i, j]):
+                want = "none"
             else:
-                lv = [v for v in chart.levels if v.level == 2][0]
-                ground = lv.value(r, c)
-            assert ground is not None and ground > tide, (layer.key, lat, lon, ground, tide)
-            assert w[rows[k], cols[k]] >= tide + 0.1 - 1e-6
+                want = round(float(w.heights[i, j]), 2)
+            assert got == want, (p, got, want)
+            counts["built" if isinstance(want, float) else want] += 1
+    assert min(counts.values()) > 50, counts
+    # the intertidal: every land sample of the box the layer does not hold reads NaN
+    f = load_manifest()["regions"][REGION]["heights"]["pieces"]["cartagena"]["figures"]
+    rb0, rb1 = int((BOX["south"] + 90) * 3600), int((BOX["north"] + 90) * 3600) + 1
+    cb0, cb1 = int((BOX["west"] + 180) * 3600), int((BOX["east"] + 180) * 3600) + 1
+    whole = chart.land_heights_window("1s", rb0, rb1, cb0, cb1)
+    unheld = np.argwhere(whole.land & np.isnan(whole.heights))
+    assert len(unheld) == f["1s"]["intertidal"] == 1036
+    # the fourth case (the lead's ruling of 21:00): the ground between the tides where a
+    # layer is built, told from land where none is by `built` and `heights_built_at`
+    assert whole.built.all()
+    for i, j in unheld:
+        p = Position((rb0 + i) / 3600 - 90, (cb0 + j) / 3600 - 180)
+        assert math.isnan(chart.land_height_at(p)) and chart.heights_built_at(p), p
+    outside = Position(37.6, -1.2)
+    assert math.isnan(chart.land_height_at(outside)) and not chart.heights_built_at(outside)
+    # between the samples: a number only from a held sample within one cell of the point
+    rng = np.random.default_rng(968)
+    near = 0
+    for i, j in unheld[rng.choice(len(unheld), 300, replace=False)]:
+        for di, dj in rng.uniform(-1.0, 1.0, (6, 2)):
+            fr, fc = rb0 + i + di, cb0 + j + dj
+            v = chart.land_height_at(Position(fr / 3600 - 90, fc / 3600 - 180))
+            if v is None or math.isnan(v):
+                continue
+            near += 1
+            held = [
+                layer.value(r, c)
+                for r in (math.floor(fr), math.floor(fr) + 1)
+                for c in (math.floor(fc), math.floor(fc) + 1)
+                if math.hypot(r - fr, c - fc) <= 1.0
+            ]
+            assert any(h is not None for h in held), (fr, fc)
+            assert v <= max(h for h in held if h is not None) + 1e-6
+    assert near > 100
 
 
 def test_truth_7_957_land_height_at_reads_the_layer_on_land_and_nothing_on_the_water(chart):
@@ -349,17 +636,120 @@ def test_truth_7_957_land_height_at_reads_the_layer_on_land_and_nothing_on_the_w
     # the town's low ground: the model's, below the fill's 27 m
     town = Position(37.5966, -0.9963)
     assert 3.0 < chart.land_height_at(town) < 15.0 < chart.elevation_at(town)
-    # outside the piece the depth tiles' own reading, and never below the datum on land
+    # outside the piece: land, no height built (the lead's ruling of 2026-12-11, 16:16;
+    # old: the depth tiles' own reading, the fill, was returned)
     outside = Position(37.6, -1.2)
     e = chart.elevation_at(outside)
-    assert e is not None and e > 0 and chart.land_height_at(outside) == e
+    assert e is not None and e > 0 and math.isnan(chart.land_height_at(outside))
     for lat, lon in zip(
         np.linspace(37.541, 37.619, 60), np.linspace(-1.059, -0.921, 60), strict=True
     ):
         p = Position(float(lat), float(lon))
         v = chart.land_height_at(p)
         assert (v is None) == ((chart.elevation_at(p) or -1.0) < 0.0)
-        assert v is None or v >= 0.0
+        assert v is None or math.isnan(v) or v >= 0.0
+
+
+def _straddle_faults(chart, w, key, r0, c0, raw):
+    """What is wrong in a window `w` of layer `key` from global row `r0` and column `c0`, by
+    the ruling of 16:16 and the list of 19:46, A4: each cell by its own case at its centre;
+    every built cell the layer's own value (`raw`, the layer's tiles unmasked); every land
+    cell the layer does not hold NaN, up to the edge's own column; nothing outside the
+    piece's box."""
+    step, offset = HEIGHT_LAYERS[key]
+    faults = []
+    for i in range(w.heights.shape[0]):
+        lat = (r0 + i + offset) * step / 3600.0 - 90.0
+        for j in range(w.heights.shape[1]):
+            lon = (c0 + j + offset) * step / 3600.0 - 180.0
+            e = chart.elevation_at(Position(lat, lon))
+            land = e is not None and e >= 0.0
+            h = float(w.heights[i, j])
+            eps = 1e-9  # a sample on the box's own edge is in it
+            inside = (
+                BOX["south"] - eps <= lat <= BOX["north"] + eps
+                and BOX["west"] - eps <= lon <= BOX["east"] + eps
+            )
+            if bool(w.land[i, j]) != land:
+                faults.append(("land", lat, lon))
+            elif bool(w.built[i, j]) != inside:
+                faults.append(("built", lat, lon))
+            elif not land and not math.isnan(h):
+                faults.append(("water with a height", lat, lon))
+            elif land and math.isnan(raw[i, j]) and not math.isnan(h):
+                faults.append(("a height the layer has not", lat, lon, h))
+            elif land and not math.isnan(raw[i, j]) and h != raw[i, j]:
+                faults.append(("not the layer's own", lat, lon, h, float(raw[i, j])))
+            elif not inside and not math.isnan(h):
+                faults.append(("built outside the piece", lat, lon))
+    return faults
+
+
+def test_truth_7_967_three_answers_water_a_built_height_and_land_with_none_built(chart):
+    """The lead's ruling of 2026-12-11, 16:16: a caller tells water, land with a built height
+    and land with no height built apart without guessing, the point's reader and the window's
+    alike; the depth tiles' fill is never returned as a height, and the contract says so. A
+    window across the piece's edge answers each cell by its own case (the list of 19:46, A4:
+    a window that gave unbuilt land the mean of its built neighbours passed the band this
+    replaces): every built cell is the layer's own value and every unbuilt land cell NaN up
+    to the edge's own column; and the check catches that smoothing, planted."""
+    assert chart.land_height_at(Position(37.585, -0.985)) is None
+    built = chart.land_height_at(Position(37.5878, -1.0406))
+    assert built is not None and not math.isnan(built) and built > 400.0
+    outside = Position(37.6, -1.2)
+    assert chart.elevation_at(outside) > 0 and math.isnan(chart.land_height_at(outside))
+    for doc in (Chart.land_height_at.__doc__, Chart.land_heights_window.__doc__):
+        assert "fill is not a height of the land" in " ".join(doc.split())
+    for key in ("2", "1s"):
+        step, offset = HEIGHT_LAYERS[key]
+        layer = [x for x in chart.heights if x.key == key][0]
+        # rows through the piece, columns from 0.02 deg outside its west edge to 0.02 inside
+        r0 = int(((37.56 if key == "2" else 37.585) + 90) * 3600 / step)
+        r1 = int((37.60 + 90) * 3600 / step) if key == "2" else r0 + 60
+        c0 = int((BOX["west"] - 0.02 + 180) * 3600 / step)
+        c1 = int((BOX["west"] + 0.02 + 180) * 3600 / step)
+        w = chart.land_heights_window(key, r0, r1, c0, c1)
+        raw = layer.window(r0, r1, c0, c1)
+        assert w.heights.shape == w.land.shape == (r1 - r0, c1 - c0)
+        assert w.land.dtype == bool
+        assert _straddle_faults(chart, w, key, r0, c0, raw) == [], key
+        if key == "2":
+            # the point's reader on the same cells: water None, unbuilt land outside NaN
+            for i in range(0, r1 - r0, 3):
+                lat = (r0 + i + offset) * step / 3600.0 - 90.0
+                for j in range(0, c1 - c0, 3):
+                    lon = (c0 + j + offset) * step / 3600.0 - 180.0
+                    p = Position(lat, lon)
+                    v = chart.land_height_at(p)
+                    assert chart.heights_built_at(p) == bool(w.built[i, j]), (lat, lon)
+                    if not w.land[i, j]:
+                        assert v is None, (lat, lon)
+                    elif lon < BOX["west"]:
+                        assert math.isnan(v), (lat, lon)
+        edge = math.ceil(((BOX["west"] + 180) * 3600 - offset * step) / step) - c0
+        cases = {
+            "water": int((~w.land).sum()),
+            "built": int((w.land & np.isfinite(w.heights)).sum()),
+            "none, outside": int((w.land[:, :edge] & np.isnan(w.heights[:, :edge])).sum()),
+            "between the tides": int((w.land & w.built & np.isnan(w.heights)).sum()),
+        }
+        # the four cases by the masks alone (the lead's ruling of 21:00): no layer is built
+        # outside the box, and every cell inside it is
+        assert not w.built[:, :edge].any() and w.built[:, edge:].all(), key
+        assert cases["built"] > 10 and cases["none, outside"] > 10, (key, cases)
+        assert key == "1s" or cases["water"] > 10, (key, cases)  # the 1" rows are all land
+        assert np.isfinite(w.heights[:, edge:][w.land[:, edge:]]).mean() > 0.95
+        # the smoothing the lead's reader planted: unbuilt land given the mean of its built
+        # neighbours; the check finds it
+        smoothed = w.heights.copy()
+        for i in range(1, smoothed.shape[0] - 1):
+            for j in range(1, smoothed.shape[1] - 1):
+                if w.land[i, j] and math.isnan(w.heights[i, j]):
+                    around = w.heights[i - 1 : i + 2, j - 1 : j + 2]
+                    if np.isfinite(around).any():
+                        smoothed[i, j] = np.nanmean(around)
+        planted = w._replace(heights=smoothed)
+        assert _straddle_faults(chart, planted, key, r0, c0, raw), key
 
 
 # ---------------------------------------------------------------------------
@@ -401,7 +791,7 @@ def test_truth_7_959_the_committed_layer_gives_the_pilots_figures_back(chart, ma
     one = [layer for layer in chart.heights if layer.key == "1s"][0]
     r0, r1 = int((BOX["south"] + 90) * 3600), int((BOX["north"] + 90) * 3600) + 1
     c0, c1 = int((BOX["west"] + 180) * 3600), int((BOX["east"] + 180) * 3600) + 1
-    w = chart.land_heights_window("1s", r0, r1, c0, c1)
+    w = chart.land_heights_window("1s", r0, r1, c0, c1).heights
     model = np.where(np.isfinite(w), w - raise_m, np.nan)
     best = 0
     for r in range(1, w.shape[0] - 1):
@@ -436,7 +826,7 @@ def test_truth_7_959_the_committed_layer_gives_the_pilots_figures_back(chart, ma
         int((BOX["north"] + 90) * 1200),
         int((BOX["west"] + 180) * 1200 - 0.5),
         int((BOX["east"] + 180) * 1200),
-    )
+    ).heights
     assert float(np.nanmax(two)) == pytest.approx(478.8, abs=0.05)
 
 
@@ -479,59 +869,325 @@ def test_truth_7_961_the_source_its_notice_and_its_liability_sentence_stand_in_t
     sizes = {f["file"]: f["bytes"] for f in s["fetched"]}
     assert sizes["Copernicus_DSM_COG_10_N37_00_W002_00_DEM.tif"] == 27_713_326
     assert sizes["Copernicus_DSM_COG_10_N37_00_W001_00_DEM.tif"] == 5_020_532
-    # the about text the game shows is the manifest's attribution
+    # the manifest's attribution, which `/api/chart` sends (no page draws it yet: fault 98)
     for words in (NOTICE, LIABILITY):
         assert words in s["attribution"]
         assert words in manifest["attribution"]
         assert words in chart.attribution()
     tool = _tool("build_charts")
     assert manifest["attribution"] == tool.attribution_text()
+    # EMODnet's CC BY 4.0, 3(a)(1)(B) and (C): the licence named with its URI, and the
+    # material said to be changed (the lead's list of 21:25)
+    emodnet = manifest["sources"]["emodnet_dtm_2024"]["attribution"]
+    for words in (
+        "Creative Commons Attribution 4.0 International licence (CC BY 4.0",
+        "https://creativecommons.org/licenses/by/4.0/",
+        "resampled to the chart's grids and merged with other sources",
+    ):
+        assert words in emodnet and words in manifest["attribution"], words
+    # what each source asks shown and carried, set down beside the licences
+    table = (ROOT / "docs" / "references" / "licences" / "shown-and-carried.md").read_text(
+        encoding="utf-8"
+    )
+    for name in ("GEBCO_2025", "EMODnet", "Copernicus", "HOMONIM", "Histolitt"):
+        assert name in table, name
+    # 6(e): the layer goes out under the licence's terms, said beside it, the indemnity of
+    # Article 7 and the trade marks of Article 9 with them
+    beside = (CHARTS / "heights" / "LICENCE.md").read_text(encoding="utf-8")
+    flat = " ".join(beside.split())
+    assert "not** under the repository's MIT licence" in flat
+    assert "in the game's credits section, not yet built" in flat
+    for words in (
+        "© DLR e.V. 2010-2014",
+        "do not incur any liability",
+        "protects the Licensor",
+        "Copernicus is a trade mark owned by the European Union",
+    ):
+        assert words in flat, words
 
 
-def test_truth_7_962_a_work_is_taken_down_to_its_ground_within_its_box_and_listed(reader):
-    """Within a work's box the land takes the ground under the works, the 20th percentile of
-    the samples within 150 m, where that stands lower; outside the box nothing moves."""
+def test_truth_7_962_a_work_is_taken_out_by_its_own_footprint_and_no_hill_with_it(reader):
+    """The lead's list of 19:46, A2: a work is taken out by its own footprint, found in the
+    model, never by a box laid over a hill. On a plain of 20 m, a work of 50 m within the area
+    is taken down to the plain; a hill within the same area keeps the model's surface, its top
+    too; the land beside the sea keeps its own (the sea is no ground); a work outside the area
+    stands; natural ground the work names keeps the model's; and the taking out leaves no
+    step the model had not."""
     tool = _tool("build_heights")
     values = np.full((64, 64), 20.0, dtype=np.float32)
     values[30:33, 30:33] = 70.0  # a work of 50 m on ground of 20 m
-    values[5, 5] = 70.0  # the same outside the box
+    values[45, 20] = 70.0  # the same outside the area
+    i, j = np.mgrid[0:64, 0:64]
+    # a hill of 120 m over 10 samples: its relief within 150 m is over 30 m to its top (a
+    # knoll of less relief, narrower than the opening's disk, may lose its top's bump: the
+    # rule's limit, said in the works file)
+    cone = 20.0 + 120.0 * np.clip(1.0 - np.hypot(i - 20, j - 42) / 10.0, 0.0, None)
+    values = np.maximum(values, cone.astype(np.float32))
+    values[37:41, 22:51] = 0.0  # the sea, with the plain's land beside it
     m = reader.DemMosaic([reader.DemTile(values, 38, -2, 1.0)])
-    lat = 38 * 3600 - 31  # the work's middle row
-    lon = -2 * 3600 + 31
-    box = {
-        "south": (lat - 20) / 3600,
-        "north": (lat + 20) / 3600,
-        "west": (lon - 20) / 3600,
-        "east": (lon + 20) / 3600,
-    }
-    works = [
-        {
-            "id": "a-work",
-            "reason": "a test",
-            "box": {
-                "south": (lat - 3) / 3600,
-                "north": (lat + 3) / 3600,
-                "west": (lon - 3) / 3600,
-                "east": (lon + 3) / 3600,
-            },
-        }
-    ]
+
+    def at(r, c):
+        return 38 * 3600 - r, -2 * 3600 + c
+
+    def deg(r0, r1, c0, c1):
+        (s, w), (n, e) = at(r1, c0), at(r0, c1)
+        return {"south": s / 3600, "north": n / 3600, "west": w / 3600, "east": e / 3600}
+
+    box = deg(13, 51, 13, 51)
+    works = [{"id": "a-work", "reason": "a test", "area": deg(15, 41, 22, 50)}]
     ground, changed = tool.build_ground(m, box, works)
-    assert ground.sample(np.array([lat]), np.array([lon]))[0] == pytest.approx(20.0)
-    assert ground.sample(np.array([lat]), np.array([lon]), "raw")[0] == pytest.approx(70.0)
+
+    def g(r, c, which="ground"):
+        la, lo = at(r, c)
+        return float(ground.sample(np.array([la]), np.array([lo]), which)[0])
+
+    assert g(31, 31) == pytest.approx(20.0) and g(31, 31, "raw") == pytest.approx(70.0)
+    for r in range(12, 29):
+        for c in range(32, 52):
+            assert g(r, c) == g(r, c, "raw"), (r, c)  # the hill, its top too
+    for c in range(22, 51):
+        assert g(36, c) == g(36, c, "raw") == pytest.approx(20.0)  # beside the sea
+    assert g(45, 20) == pytest.approx(70.0)  # outside the area
+    # the whole record, as the build writes it (the old: 49 samples of a box, 9 lowered by
+    # 50 m; now the area's 783 samples, the same 9 lowered by 50 m, the hill's 140 m its
+    # highest before and after)
     assert changed == [
         {
             "id": "a-work",
-            "samples": 49,
+            "samples": 783,
             "lowered": 9,
-            "highest_before_m": 70.0,
-            "highest_after_m": 20.0,
+            "highest_before_m": 140.0,
+            "highest_after_m": 140.0,
+            "lowered_most_m": 50.0,
+            "lowered_mean_m": 50.0,
+            "lowered_on_relief_over_m": 0,
+            "greatest_step_m": {"model": 50.0, "ground": 20.0, "left_by_the_taking_out": 0.0},
         }
     ]
+    # natural ground the work names within its area keeps the model's surface
+    works[0]["except"] = [{"name": "a hill", "box": deg(29, 33, 29, 33)}]
+    ground, changed = tool.build_ground(m, box, works)
+    assert g(31, 31) == pytest.approx(70.0)
+    assert (changed[0]["samples"], changed[0]["lowered"]) == (783 - 25, 0)
 
 
-def test_truth_7_963_the_works_file_names_its_rule_and_what_stays_unmended():
+def test_truth_7_963_the_works_file_and_the_steps_the_works_leave_in_the_layer(chart):
+    """The lead's list of 19:46, A2. The works by their areas: the tank farm of the valley of
+    Escombreras (the tanks east of the first box with it), the town's roofs (its five hills
+    kept) and the suburbs' north of it; what stays unmended, with why, the bay's made ground
+    said as it is. The build lists each old beside new: no sample lowered on ground of
+    relief, and no step left that the model had not of more than 7 m (the boxes left 30.5 m
+    along 0.930 W and 17.6 m along 0.965 W). In the layer, across the first boxes' edges, the
+    neighbouring samples now differ as the land does."""
     doc = yaml.safe_load((CHARTS / "works" / f"{REGION}.yaml").read_text(encoding="utf-8"))
-    assert doc["works"] == []
-    assert [u["piece"] for u in doc["unmended"]] == ["cartagena"]
-    assert "Escombreras" in doc["unmended"][0]["what"]
+    works = {w["id"]: w for w in doc["works"]}
+    assert set(works) == {"escombreras-tanks", "cartagena-town-roofs", "cartagena-north-roofs"}
+    assert works["escombreras-tanks"]["area"] == {
+        "south": 37.570,
+        "north": 37.590,
+        "west": -0.945,
+        "east": -0.920,
+    }
+    assert len(works["cartagena-town-roofs"]["except"]) == 5
+    assert [u["piece"] for u in doc["unmended"]] == ["cartagena", "cartagena"]
+    assert "made ground" in doc["unmended"][0]["what"]
+    assert "quays the chart has as sea" in doc["unmended"][1]["what"]
+    f = load_manifest()["regions"][REGION]["heights"]["pieces"]["cartagena"]["figures"]
+    listed = {w["id"]: w for w in f["works"]}
+    assert set(listed) == set(works)
+    # old beside new: by the boxes, the tanks 73.1 m to 50.1 (671 of 754 lowered) and the
+    # town 45.3 to 23.0 (4,182 of 5,471); by the footprint, within the wider areas (their
+    # highest a hill's, kept), these
+    figures = {
+        w["id"]: (
+            w["samples"],
+            w["lowered"],
+            w["highest_before_m"],
+            w["highest_after_m"],
+            w["lowered_most_m"],
+            w["lowered_mean_m"],
+        )
+        for w in listed.values()
+    }
+    assert figures == {
+        "escombreras-tanks": (6643, 1471, 278.1, 278.1, 19.9, 2.6),
+        "cartagena-town-roofs": (7207, 3024, 94.4, 94.4, 24.5, 2.8),
+        "cartagena-north-roofs": (6820, 3072, 45.3, 40.7, 24.5, 2.4),
+    }
+    for w in listed.values():
+        assert w["lowered_on_relief_over_m"] == 0, w["id"]
+        assert w["greatest_step_m"]["left_by_the_taking_out"] <= 7.0, w["id"]
+    # across the first boxes' edges (37.58111 N along 0.930 W: 30.1 m inside, 60.6 m out)
+    for lat, west, east, most in (
+        (37.58111, -0.93028, -0.92972, 10.0),
+        (37.603, -0.96528, -0.96472, 5.0),
+    ):
+        a = chart.land_height_at(Position(lat, west))
+        b = chart.land_height_at(Position(lat, east))
+        assert abs(a - b) < most, (lat, a, b)
+
+
+def test_truth_7_964_a_ports_piece_holds_every_land_point_above_the_highest_tide(chart, manifest):
+    """The lead's ruling of 2026-12-11, 19:46, A1: a port's piece holds EVERY land point above
+    the highest tide inside its box, on both its layers; no seen test there (the test of
+    13:59 dropped land seen from the harbour: Galeras's face from 585 m, the Podadera's cliff
+    from 45 m). Every sample of the 1" layer and every cell of level 2's in the box: held
+    exactly where the chart has land above the highest tide."""
+    tool = _tool("build_heights")
+    top = tool.highest_tide_grid(BOX)
+    f = manifest["regions"][REGION]["heights"]["pieces"]["cartagena"]["figures"]
+    assert "seen" not in f
+    # the town behind the arsenal, west of the town's area: the model's 7 m, not the fill's 27
+    behind = Position(37.5966, -0.9963)
+    assert chart.elevation_at(behind) > 25.0
+    assert 6.0 < chart.land_height_at(behind) < 8.0
+    assert (f["1s"]["held"], f["1s"]["intertidal"]) == (82476, 1036)
+    assert (f["2"]["held"], f["2"]["intertidal"]) == (9104, 131)
+    one = [x for x in chart.heights if x.key == "1s"][0]
+    two = [x for x in chart.heights if x.key == "2"][0]
+    lv2 = [v for v in chart.levels if v.level == 2][0]
+    for key, layer, step, first in (("1s", one, 1.0, 0.0), ("2", two, 3.0, 1.5)):
+        r0 = math.ceil(((BOX["south"] + 90) * 3600 - first) / step)
+        r1 = math.floor(((BOX["north"] + 90) * 3600 - first) / step)
+        c0 = math.ceil(((BOX["west"] + 180) * 3600 - first) / step)
+        c1 = math.floor(((BOX["east"] + 180) * 3600 - first) / step)
+        held = above = 0
+        for r in range(r0, r1 + 1):
+            la = (first + r * step) / 3600 - 90
+            lons = (first + np.arange(c0, c1 + 1) * step) / 3600 - 180
+            tide = np.asarray(top.sample(np.array([la]), lons), float)[0]
+            for k, c in enumerate(range(c0, c1 + 1)):
+                if key == "1s":
+                    ground = chart.elevation_at(Position(la, float(lons[k])))
+                else:
+                    ground = lv2.value(r, c)
+                land = ground is not None and ground > tide[k]
+                v = layer.value(r, c)
+                assert land == (v is not None), (key, la, float(lons[k]), ground, v)
+                held += v is not None
+                above += land
+        assert held == above == f[key]["held"], key
+
+
+def _damaged(tmp_path, manifest, how):
+    """A copy of the region's heights tiles under `tmp_path`, one damaged as `how` says, and a
+    chart reading them."""
+    import copy
+    import shutil
+
+    root = tmp_path / "charts"
+    shutil.copytree(CHARTS / "heights", root / "heights")
+    (root / "tiles").symlink_to(CHARTS / "tiles")
+    for sub in ("features", "coast", "overrides", "works"):
+        if (CHARTS / sub).exists():
+            (root / sub).symlink_to(CHARTS / sub)
+    m = copy.deepcopy(manifest)
+    t = m["regions"][REGION]["heights"]["tiles"]["1s"][0]
+    path = root / "heights" / "1s" / f"{t['name']}.npz"
+    data = bytearray(path.read_bytes())
+    if how.startswith("truncated"):
+        path.write_bytes(bytes(data[: len(data) // 2]))
+    elif how.startswith("a byte flipped"):
+        data[len(data) // 2] ^= 0xFF
+        path.write_bytes(bytes(data))
+    elif how == "missing":
+        path.unlink()
+    elif how.startswith("too large"):
+        n = 20000
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+            with zf.open("heights_dm.npy", "w", force_zip64=True) as f:
+                np.lib.format.write_array_header_1_0(
+                    f, {"descr": "<u2", "fortran_order": False, "shape": (n, n)}
+                )
+                f.write(b"\x00" * (1 << 20))
+            with zf.open("layer.npy", "w") as f:
+                np.lib.format.write_array(f, np.str_("1s"))
+    elif how == "a value 100 m higher" or how.startswith("its corner"):
+        with np.load(path, allow_pickle=False) as z:
+            members = {k: z[k] for k in z.files}
+        if how.startswith("its corner"):
+            members["south_sec"] = np.int64(int(members["south_sec"]) + 512)
+        else:
+            dm = np.cumsum(members["heights_dm"], axis=1, dtype=np.uint16)
+            r, c = np.argwhere(dm > 0)[0]
+            dm[r, c] += 1000
+            members["heights_dm"] = (
+                np.diff(dm.astype(np.int32), axis=1, prepend=0) & 0xFFFF
+            ).astype(np.uint16)
+        with open(path, "wb") as fh:
+            np.savez_compressed(fh, **members)
+    if how.endswith("and recorded"):
+        t["bytes"] = path.stat().st_size
+        t["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    chart = Chart(REGION, m, root)
+    row = int(t["south_sec"]) + 90 * 3600 + 100
+    col = int(t["west_sec"]) + 180 * 3600 + 100
+    return chart, Position(row / 3600 - 90, col / 3600 - 180)
+
+
+@pytest.mark.parametrize(
+    "how, words",
+    [
+        ("truncated", "where the manifest records"),
+        ("a byte flipped", "SHA-256"),
+        ("a value 100 m higher", "manifest records|SHA-256"),
+        ("missing", "listed in the manifest and is not on the disk"),
+        ("truncated and recorded", "cannot be read"),
+        ("a byte flipped and recorded", "cannot be read"),
+        ("too large and recorded", "not 512 by 512"),
+        ("its corner not its name's, and recorded", "its south_sec is"),
+    ],
+)
+def test_truth_7_965_a_damaged_or_missing_heights_tile_is_a_chart_error_in_words(
+    tmp_path, manifest, how, words
+):
+    """The lead's readers' faults: a truncated tile and a flipped byte raised zipfile's own
+    error; a tile the manifest lists and the disk lacks was passed over in silence and the
+    coarser layer answered (Roldan 452.9 m for 459.3); an array of 20,000 by 20,000 was
+    inflated whole (800 MB) before its shape was refused; a tile rebuilt with one value 100 m
+    higher loaded in silence and served 214.3 m for 114.3 (the list of 19:46, B1). Each is
+    now a `ChartError` naming the tile: its bytes and SHA-256 checked against the manifest's
+    on load; and where the manifest records the damaged file itself, the archive, the array's
+    shape from its header before its data, and the tile's own members against its name (C3).
+    The bound on the work is memory, not the clock."""
+    chart, p = _damaged(tmp_path, manifest, how)
+
+    def load():
+        with pytest.raises(ChartError, match=words):
+            chart.land_heights_window("1s", 0, 1, 0, 1)
+            for layer in chart.heights:
+                n = HEIGHT_TILE_CELLS
+                fr, fc = layer.global_index(p.lat_deg, p.lon_deg)
+                layer._array(int(fr) // n, int(fc) // n)
+
+    assert _peak_bytes(load) < 20_000_000
+
+
+def test_truth_7_966_the_judged_heights_the_owners_ruling_replaces_and_those_it_keeps(chart):
+    """Step 1b, under the owner's ruling of 11 December (a judged height may be replaced by the
+    model's where the thing would not have changed much; a source's height is kept):
+    - the Cabezo de Roldan, its height and its place from memory and moved by the build: the
+      model's summit, 483.0 m at 37.5878 N, 1.0406 W;
+    - the Podadera: the fort's ground, the model's highest within 100 m, 90 m;
+    - kept: Galeras's 200 m (Smyth's), Navidad's 15 m (its point at the water), the town's 70 m
+      (a skyline), the arsenal's 5 m (made ground) and Escombrera's 60 m (the isle the model
+      cannot show apart: joined to the shore by the modern works)."""
+    heights = {
+        "cabezo-de-roldan": 483,
+        "podadera-fort": 90,
+        "galeras-castle": 200,
+        "navidad-fort": 15,
+        "cartagena": 70,
+        "cartagena-arsenal": 5,
+        "escombrera-island": 60,
+    }
+    for fid, h in heights.items():
+        f = chart.feature(fid)
+        assert f is not None, fid
+        assert float(f.height_m) == h, fid
+    roldan = chart.feature("cabezo-de-roldan")
+    assert (roldan.lat_deg, roldan.lon_deg) == (37.5878, -1.0406)
+    # its place lies among four held samples of the 1" layer, 480.2, 483.3, 482.5 and
+    # 481.1 m, 0.08 of a sample north of the first row and 0.84 east of the first column:
+    # bilinear, 482.69 m (the model's summit, 483.3 m with the raise, the sample beside it)
+    assert chart.land_height_at(roldan.position) == pytest.approx(482.69, abs=0.01)

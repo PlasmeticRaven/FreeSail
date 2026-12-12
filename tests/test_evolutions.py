@@ -608,13 +608,9 @@ def test_a_trims_sheets_line_names_only_the_sails_still_set(taken_in, said):
     group = {i.subject_id for i in runner.instances}
     assert group == {"mizzen.spanker", "fore.topmast_staysail", "jib"}
     notes = []
-    for _ in range(3000):
-        if all(i.subject_id == "mizzen.spanker" for i in runner.instances):
-            break
+    while any(i.subject_id != "mizzen.spanker" for i in runner.instances):
         runner.step(ship, 1.0, wind)
         notes.extend(ship.drain_notes())
-    else:
-        raise AssertionError("the staysail's and the jib's sheets were not trimmed in 3000 ticks")
     assert [i.subject_id for i in runner.instances] == ["mizzen.spanker"]
     assert "sail.trimmed" not in kinds(notes)  # the group's line waits for its last sheet
     for sid in taken_in:
@@ -685,13 +681,9 @@ def test_brace_ramps_the_yard_over_the_step():
     yard = ship.spars["fore.topsail.yard"]
     runner.start(ship, "brace", yard.id, {"target_deg": 30})
     angles = []
-    for _ in range(3000):
-        if not runner.in_progress():
-            break
+    while runner.in_progress():
         runner.step(ship, 1.0, wind)
         angles.append(yard.brace_angle)
-    else:
-        raise AssertionError("the brace was still in hand after 3000 ticks")
     assert len(angles) == 45
     assert angles == sorted(angles)
     assert angles[21] == pytest.approx(units.deg_to_rad(30) * 22 / 45)

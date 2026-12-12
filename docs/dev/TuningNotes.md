@@ -45256,17 +45256,3 @@ test. It was shown failing, then the file was put back byte for byte.
   the canvas's new frame back to show it, in this browser with no graphics card. The renderer
   on a blank page, drawing six frames a second apart, gave none, so its cause in the page is
   left open.
-
-## Package 128, step 3, part A: the tide's amplitude by Python's own `hypot`, and the one pin it moved (the owner's leave of 2026-12-10)
-
-No constant is moved. The tide's modulus of a complex number (`abs(z)`, which is the C library's `hypot`) is taken by `math.hypot(z.real, z.imag)` in three places of `freesail/world/tide.py` (`constants_about`, `at` and `_taper`), because glibc 2.39 and 2.43 answer the C function differently in the last place for about one argument in eight, and a long day then parts between two Linux systems (carried fault 74; `docs/dev/census/step3/first-call-that-differs-between-the-linuxes.csv`). Truth 7-840 (`tests/test_one_arithmetic.py`) keeps the game from reaching the C function again; the two `numpy.hypot` lines of `freesail/world/regimes.py` are carried as fault 91 and named there.
-
-### Pins moved, old beside new
-- **The thick-weather trial** (`tests/test_captain_trials.py`), the one pinned day of the whole suite that moves on the reference system (glibc 2.39):
-  - `TRIAL_TRADE_THICK_LINES`: 429 → 427.
-  - its digest: `254ad5d9aa78d1ce` → `4e1d7d2275373371`.
-  - Her states and her anchored tick (12,850) are unmoved. At anchor in the road two changes of her motion are not said (10 for 12: "Pitching into it." at 25,200 s and "Rolling." at 25,620 s). The lines kept do not all stand where they stood, as the step's second reader measured line by line: fourteen lines from 5,585 to 5,746 s fall one or two seconds sooner; a yard reads 36 degrees from square for 35; a sounding reads "fourteen fathoms and a half" on the chart for "fifteen fathoms"; three changes of motion move (21,240 to 21,300, 66,600 to 66,420, 68,160 to 68,100).
-- **Pins now held for each system** (`tests/systems.py`), the Linux figure as it was and the Windows figure measured in the cloud beside it, each exact:
-  - the schooner on an intent alone: in port at 110,340 (Windows 110,400); anchored at 110,305 (110,371); the wait at 109,980 (110,040); brought up at 111,238 (111,302); the prices at 111,300 (111,420); 2,108 lines (2,127).
-  - digests of the station gale, the trade stranger, the thick-weather trial, the intent passage and the octant passage: asserted on Linux as before, and on no other system.
-- No other pin moved: the whole suite but pace, six shards, with the change in.

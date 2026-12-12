@@ -258,12 +258,8 @@ def test_probability_at_a_fixed_seed_gives_a_known_tick():
     # the part draws one number per tick; it parts on the first draw under p
     oracle = random.Random(42)
     expected = 1
-    for _ in range(1_000_000):
-        if oracle.random() < p:
-            break
+    while oracle.random() >= p:
         expected += 1
-    else:
-        raise AssertionError("the oracle never drew under the probability in a million draws")
     stream = random.Random(42)
     parted_at = None
     for t in range(1, 20000):
@@ -290,13 +286,9 @@ def test_mean_time_to_failure_matches_the_rule():
         load(mast, ratio)
         stream = random.Random(seed)
         t = 0
-        for _ in range(100_000):
-            if mast.wrecked:
-                break
+        while not mast.wrecked:
             t += 1
             apply_strain(ship, 1.0, stream)
-        else:
-            raise AssertionError(f"the mast (seed {seed}) was not carried away in 100000 ticks")
         ticks.append(t)
     mean = statistics.mean(ticks)
     assert abs(mean - 1 / p) < 0.2 * (1 / p), mean
@@ -308,21 +300,13 @@ def test_the_ship_rng_stream_is_used_when_present():
     mast = ship.spars["mast"]
     load(mast, 2.2)
     t = 0
-    for _ in range(100_000):
-        if mast.wrecked:
-            break
+    while not mast.wrecked:
         t += 1
         apply_strain(ship, 1.0, random.Random(0))  # the passed stream is ignored
-    else:
-        raise AssertionError("the mast was not carried away in 100000 ticks")
     oracle = Rng(7).stream("strain")
     expected = 1
-    for _ in range(1_000_000):
-        if oracle.random() < failure_probability(2.2):
-            break
+    while oracle.random() >= failure_probability(2.2):
         expected += 1
-    else:
-        raise AssertionError("the oracle never drew under the probability in a million draws")
     assert t == expected
     assert ship.extra["rng"].stream_names() == ["strain"]
 

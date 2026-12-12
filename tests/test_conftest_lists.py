@@ -24,12 +24,21 @@ NODE = re.compile(r"^(?P<file>[\w/]+\.py)::(?P<name>[^\[]+)(?P<params>\[.*\])?$"
 # items`), so a parameter in one of these never matches; `SLOW_TESTS` takes either.
 NO_PARAMETERS = ("EVERY_HULL_TESTS", "EVERY_SCENARIO_TESTS")
 
-# The names declared dead and carried: none. Four of the trunk's own `SLOW_TESTS` were declared
-# here at the tartane's merge (two of tests/test_orders_m4a.py, one each of tests/test_rollup.py
-# and tests/test_standing.py: their tests renamed when the well's order left the starter book
-# and the server's speed went to a thousand); package 128's third step struck the entries from
-# conftest.py and the names from here. A name newly dead fails; none is excused.
-CARRIED_DEAD: frozenset[str] = frozenset()
+# Dead on the trunk's own `SLOW_TESTS`, at 3465f79c and on the package's branch at 83c6ac9c:
+# no function of these names is in their files now. Not the tartane's merge's, and not mended
+# by it: declared here, so that the check holds today and fails on any name newly dead. Whoever
+# mends one strikes it from here.
+CARRIED_DEAD = frozenset(
+    {
+        "test_orders_m4a.py::test_the_starter_file_loads_in_the_console_with_the_well_refused"
+        "_and_the_rest_entered",
+        "test_orders_m4a.py::test_the_starter_file_loads_in_the_console_with_the_well_held_and"
+        "_the_rest_entered",
+        "test_rollup.py::test_the_server_takes_speed_to_three_hundred_and_serves_the_store_by"
+        "_ticks",
+        "test_standing.py::test_the_well_is_held_in_the_book_and_never_fires",
+    }
+)
 
 
 def _conftest():

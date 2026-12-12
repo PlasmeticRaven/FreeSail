@@ -309,12 +309,8 @@ def test_a_checkpoint_keeps_the_gear_in_the_water_and_the_catch_and_goes_on_the_
 
     w = world_at()
     w.submit("shoot the seine")
-    for _ in range(120):
-        if w.fishery.out is not None:
-            break
+    while w.fishery.out is None:
         w.run(60)
-    else:
-        raise AssertionError("the seine was not shot in two hours")
     w.run(600)
     w.fishery.catch.stow({"cod": 0.4}, w.clock.tick, w.clock.ship_time)
     path = replay.write_checkpoint(w, tmp_path / "smack.checkpoint")

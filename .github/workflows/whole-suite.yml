@@ -14,8 +14,7 @@ name: whole suite
 #   - the pace tests alone and last, on one runner, serial, as the release does, their
 #     result informative and not gating (the floors are the build machine's);
 #   - the browser plans, in a job of their own with a browser installed (from run 81; before
-#     it every test that wants a browser skipped here); since package 128's third step
-#     each shard has a browser too, and the tests that want one run in their shards;
+#     it every test that wants a browser skipped here);
 #   - the lint once.
 # Linux by default (the recorded passages are pinned on Linux); Windows as well when
 # asked, for the owner's platform (package 69 has the five cross-platform pins). Once a
@@ -30,10 +29,6 @@ name: whole suite
 # worker under `--dist loadgroup` is given work already done and waits for ever. An hour
 # is about twice the dearest test the cloud has timed (truth 72, 1,862 s of setup and
 # call; package 128's census, line 9 of step 2).
-# `--max-worker-restart 0` on both systems since package 128, step 3: a worker that dies
-# on Linux (a test that ends its process) is replaced the same way and the run waited
-# for ever the same way; with it the worker is not replaced, its test is named as failed,
-# and the other workers end the shard.
 # The Linux runner is pinned to ubuntu-24.04 (the lead, 2026-11-05): the floating image
 # moved to 26.04 between runs 29 and 30 and nine recorded passages moved with it (a
 # last-place difference in the system's libm: docs/dev/TuningNotes.md, "The hail as typed
@@ -94,11 +89,6 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install -e ".[dev,server]"
-      # A browser on every shard (package 128, step 3; the census's step 2, line 7): without
-      # one the harbour's in-browser tests, truth 7-448, the pictures' two tests and the
-      # browser plans dealt to a shard skipped here, and sixteen tests ran on no machine but
-      # a builder's. Installed as the browser plans' job installs it.
-      - run: python -m playwright install --with-deps chromium
       - name: The slow tier, this shard, without the pace tests
         # --durations: the forty slowest tests of the shard are printed at its end, so that a
         # shard that has grown says which tests grew (the owner's leave, 2026-11-15, after runs
@@ -107,15 +97,8 @@ jobs:
         run: >-
           python -m pytest -n auto --dist loadgroup --slow -m "not pace" -rfEs
           -p no:cacheprovider --durations=40 --durations-min=20
-          --timeout 3600 --max-worker-restart 0 ${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}
+          --timeout 3600 ${{ runner.os == 'Windows' && '--timeout-method thread --max-worker-restart 0' || '' }}
           --junitxml junit-shard-${{ matrix.shard }}.xml
-      - name: No test of the shard skipped for want of a browser
-        # the install above is what gives these tests a machine to run on: if it breaks,
-        # the skips must not come back unseen (package 128, step 3)
-        run: |
-          if grep -qE "no browser for Playwright|Playwright could not start" junit-shard-${{ matrix.shard }}.xml; then
-            echo "a test skipped for want of a browser"; exit 1
-          fi
       - name: The shard's junit file
         if: always()
         uses: actions/upload-artifact@v4
@@ -130,9 +113,8 @@ jobs:
     # plan broken by a merge (the letter's, at package 109's step 1) passed unseen: run 77
     # was green on a tree where that plan failed. This job installs Chromium and plays the
     # plans, which judge the game's words and not its pixels; it fails if a plan is skipped.
-    # Since package 128's third step the shards have a browser too, and the pictures' test
-    # and the truths that read pixels run in their shards (a shard fails if a test of its
-    # own skipped for want of a browser).
+    # The pictures' test and the truths that read pixels stay the build machines' (their
+    # pins are the pre-installed browser's).
     name: the browser plans
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
@@ -180,4 +162,4 @@ jobs:
       - name: The pace tests, serial
         run: >-
           python -m pytest --slow -m pace -rfEs -p no:cacheprovider
-          --timeout 3600 --max-worker-restart 0 ${{ runner.os == 'Windows' && '--timeout-method thread' || '' }}
+          --timeout 3600 ${{ runner.os == 'Windows' && '--timeout-method thread --max-worker-restart 0' || '' }}

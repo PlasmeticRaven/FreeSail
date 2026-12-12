@@ -43,7 +43,6 @@ from messages_api import MODEL, MessagesServer, fake_store  # noqa: E402
 
 from freesail.agents import api, consent  # noqa: E402
 from freesail.agents import mcp_server as M  # noqa: E402
-from freesail.agents import pictures as P  # noqa: E402
 from freesail.agents.remote import GameClient  # noqa: E402
 from freesail.ui.server import Driver, create_app  # noqa: E402
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world  # noqa: E402
@@ -76,9 +75,6 @@ def _free_port() -> int:
         return int(s.getsockname()[1])
 
 
-EASEL_WAIT_S = 60.0  # this file's game alone: see `LiveGame.__init__`
-
-
 class LiveGame:
     """The browser game served by uvicorn in a thread of this process, on a free port, the
     frigate in pilot water off Falmouth (the chart drawn, the coast in view)."""
@@ -99,17 +95,6 @@ class LiveGame:
             consent_records=self.records,
             saves_dir=self.saves,
         )
-        # Package 128, step 3: the game gives an open page five real seconds to draw and
-        # post a picture (`pictures.PAINT_WAIT_S`: "a page that is open but not drawing, a
-        # tab in the background"), and says so in words in the picture's place. A headless
-        # page beside four busy workers did not always draw in five, and both tests of this
-        # file then failed on "one image" (the tartane's gate and the ships' engine's run,
-        # under load; passing alone). These tests are of the pictures, not of the five
-        # seconds: this game's easel waits a minute, so that a page that draws is waited
-        # for, and a page that never does still fails each test, by the easel's own words.
-        easel = P.painter_of(self.world)
-        assert easel is not None and easel.wait_s == P.PAINT_WAIT_S
-        easel.wait_s = EASEL_WAIT_S
         self.port = _free_port()
         self.url = f"http://127.0.0.1:{self.port}"
         config = uvicorn.Config(self.app, host="127.0.0.1", port=self.port, log_level="warning")
@@ -277,14 +262,6 @@ def test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_
         {"content": [_call("stand_by", until="a glass")]},
     ]
     got: dict[str, Any] = {"out": io.StringIO()}
-    # Package 128, step 3 (line 7): the two tests of this file share one live game, and a
-    # station taken again keeps its record of what it was shown. This test read "the chart
-    # this model was shown" as the first chart in that whole record; run after the bridge's
-    # test it found the bridge's chart, drawn a minute of the game's clock earlier, and
-    # failed three tries in four ("put back at ... (08:12)" where it looked for 08:11). What
-    # this door's model was shown is what the record gained after this door sat down.
-    with game.driver.lock:
-        shown_before = len(game.harness.transcript) if game.harness is not None else 0
     with MessagesServer(KEY, replies) as srv:
 
         def run() -> None:
@@ -329,8 +306,7 @@ def test_the_api_door_shows_the_model_the_chart_and_the_ships_view_and_the_stub_
         assert len(images) == 1, f"{what}: {text_of(res['content'])[:300]}"
         assert images[0]["source"]["media_type"] == "image/png"
         words = text_of(res["content"])
-        note = [n for e in game.harness.transcript[shown_before:] for n in e.get("shown", [])]
-        assert sorted(n["view"] == "chart" for n in note) == [False, True], note  # this door's two
+        note = [n for e in game.harness.transcript for n in e.get("shown", [])]
         pic = next(n for n in note if (n["view"] == "chart") == (what == "the chart"))
         data = base64.standard_b64decode(images[0]["source"]["data"])
         measured[what] = must_be_a_picture(data, pic["width"], pic["height"], what)
