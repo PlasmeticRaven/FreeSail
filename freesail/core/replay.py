@@ -1437,25 +1437,56 @@ def _missing_hulls(data: dict[str, Any], world: Any) -> list[str]:
     return out
 
 
-def _notes_words(data: dict[str, Any], notes: list[dict[str, Any]], log: str) -> str:
+def _station_called(world: Any, n: dict[str, Any]) -> str:
+    """A station of a journal as the game names it to the player (the lead's addendum to
+    its third word on package 138): "the Amazon's officer of the watch"; a visitor's, whose
+    journal is kept under his station's key ("officer of the watch, of the lynx, aboard the
+    indefatigable"), "the officer of the watch of the Lynx, aboard the Indefatigable", each
+    ship named once, with her name's capital."""
+    key, ship = str(n["station"]), str(n["ship"])
+    if ", of the " in key and ", aboard the " in key:
+        station, _, rest = key.partition(", of the ")
+        of = rest.rpartition(", aboard the ")[0]
+        names = [
+            str(getattr(getattr(h, "ship", None), "name", "") or "")
+            for h in (world.__dict__.get("hulls") or {}).values()
+        ] + [str(getattr(getattr(world, "ship", None), "name", "") or "")]
+        proper = next((x for x in names if x.lower() == of.lower()), of.title())
+        return f"the {station} of the {proper}, aboard {ship}"
+    return f"{ship}'s {key}"
+
+
+def _notes_words(
+    data: dict[str, Any], world: Any, notes: list[dict[str, Any]], log: str
+) -> list[str]:
+    """A station's notes that differ from the play's, said to be read at a glance (the
+    lead's addendum): first that they differ and that the log is not touched by it (`log`,
+    what the log is: "is the play's", "is as replayed", ...); then one short line a station,
+    the earliest first, four at most and the count of the rest with their earliest."""
+
     def counted(n: dict[str, Any]) -> str:
         if n["of"] == 0:
             return f"{n['differ']} {'entry' if n['differ'] == 1 else 'entries'} the play had not"
         if n["of"] == 1:
-            return "its one entry"
-        return f"{n['differ']} of its {n['of']} entries"
+            return "its one entry differs"
+        return f"{n['differ']} of {n['of']} entries {'differs' if n['differ'] == 1 else 'differ'}"
 
-    said = [
-        f"the {n['station']}'s aboard {n['ship']} from {stamp_at(data, n['tick'])}, "
-        f"tick {n['tick']} ({counted(n)})"
-        for n in notes[:3]
-    ]
-    more = f", and {len(notes) - 3} more" if len(notes) > 3 else ""
-    return (
-        "A station's notes are not all as written in play: "
-        + "; ".join(said)
-        + f"{more}. They are a station's notes alone: {log}."
-    )
+    notes = sorted(notes, key=lambda n: int(n["tick"]))
+    who = "One station's notes differ" if len(notes) == 1 else "Some stations' notes differ"
+    out = [f"{who} from the play's; the log is not touched by it, and {log}."]
+    for n in notes[:4]:
+        out.append(
+            f"{_cap(_station_called(world, n))}: from {stamp_at(data, int(n['tick']))}, tick "
+            f"{n['tick']}; {counted(n)}."
+        )
+    rest = notes[4:]
+    if rest:
+        t = int(rest[0]["tick"])
+        out.append(
+            f"And {len(rest)} more {'station' if len(rest) == 1 else 'stations'}, the earliest "
+            f"from {stamp_at(data, t)}, tick {t}."
+        )
+    return out
 
 
 UNMARKED_WORDS = (
@@ -1566,7 +1597,7 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
                     for f in noted
                     if after <= int(f["tick"]) <= by
                 ] + [
-                    (int(n["tick"]), f"the {n['station']}'s journal aboard {n['ship']} differs")
+                    (int(n["tick"]), f"{_station_called(logs, n)}'s notes differ")
                     for n in notes
                     if after <= int(n["tick"]) <= by
                 ]
@@ -1591,12 +1622,11 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
             )
         before = [n for n in notes if int(n["tick"]) < span[0]]
         if before:
-            out.append(
-                _notes_words(
-                    data,
-                    before,
-                    f"the log was the play's until {stamp_at(data, span[0])}, tick {span[0]}",
-                )
+            out += _notes_words(
+                data,
+                world,
+                before,
+                f"was the play's until {stamp_at(data, span[0])}, tick {span[0]}",
             )
         return out
     # how far each log was checked: through its end, or a mark at or past the tick handed
@@ -1607,9 +1637,9 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
         for r, hid, hull in reached
         if r != WHOLE and (r is None or r < until) and not unmarked
     ]
-    log = "the log is the play's"
+    log = "is the play's"
     if unmarked:
-        log = "the log is as replayed"
+        log = "is as replayed"
     elif short:
         # the log the player is shown first, where its check stopped short (the lead's B3)
         shown = [x for x in short if x[2] is getattr(world, "own", None)]
@@ -1629,9 +1659,9 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
                 f"{stamp_at(data, r)}, tick {r}; from there to {stamp_at(data, until)}, tick "
                 f"{until}, where it is handed over, it is as replayed and not checked."
             )
-        log = "the log is the play's as far as it was checked"
+        log = "is the play's as far as it was checked"
     if notes:
-        out.append(_notes_words(data, notes, log))
+        out += _notes_words(data, world, notes, log)
     return out
 
 

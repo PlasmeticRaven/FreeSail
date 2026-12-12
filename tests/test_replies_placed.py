@@ -526,8 +526,7 @@ def test_truth_7_905_the_loader_says_where_a_replay_parted_and_on_which_system(t
         "35, and Morning watch (04:00), tick 45. From there the Amazon's log is another game's "
         "from the same beginning.",
         "In that span the loader first noticed, at Morning watch (04:00), tick 35, that the "
-        "officer of the watch's journal aboard the Amazon differs; the parting may have begun "
-        "before it.",
+        "Amazon's officer of the watch's notes differ; the parting may have begun before it.",
     ]
     # (iii) a mark of the log that is not the replay's: between it and the one before
     d = json.loads(json.dumps(data))
@@ -587,15 +586,17 @@ def test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_he
     assert journal[4]["tick"] == 55 and len(journal) == 34
     journal[4]["text"] = "Not what was written."
     assert load(d)[1:] == [
-        "A station's notes are not all as written in play: the officer of the watch's aboard "
-        "the Amazon from Morning watch (04:00), tick 55 (1 of its 34 entries). They are a "
-        "station's notes alone: the log is the play's."
+        "One station's notes differ from the play's; the log is not touched by it, and is the "
+        "play's.",
+        "The Amazon's officer of the watch: from Morning watch (04:00), tick 55; 1 of 34 "
+        "entries differs.",
     ]
     del journal[4]
     assert load(d)[1:] == [
-        "A station's notes are not all as written in play: the officer of the watch's aboard "
-        "the Amazon from Morning watch (04:00), tick 55 (1 of its 33 entries). They are a "
-        "station's notes alone: the log is the play's."
+        "One station's notes differ from the play's; the log is not touched by it, and is the "
+        "play's.",
+        "The Amazon's officer of the watch: from Morning watch (04:00), tick 55; 1 of 33 "
+        "entries differs.",
     ]
     # (vi) what the replay notes of a reply, where the log does not part, is no parting: a
     # reply given again inside a stand-by with no turn open, one never given, one given
@@ -613,9 +614,31 @@ def test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_he
     d = json.loads(json.dumps(data))
     kept = d["agent_journals"].pop("lookout")
     assert load(d)[1:] == [
-        "A station's notes are not all as written in play: the lookout's aboard the Amazon "
-        f"from Morning watch (04:00), tick {kept[0]['tick']} ({len(kept)} entries the play had "
-        "not). They are a station's notes alone: the log is the play's."
+        "One station's notes differ from the play's; the log is not touched by it, and is the "
+        "play's.",
+        f"The Amazon's lookout: from Morning watch (04:00), tick {kept[0]['tick']}; "
+        f"{len(kept)} entries the play had not.",
+    ]
+    # a visitor's notes, kept under his station's key, named as the game names him, each ship
+    # once with her capital (the lead's addendum); five stations read at a glance, the fifth
+    # counted with her earliest moment
+    visitor = "officer of the watch, of the lynx, aboard the amazon"
+    said = [
+        {"station": visitor, "ship": "the Amazon", "tick": 55, "differ": 2, "of": 9},
+        *[
+            {"station": f"station {k}", "ship": "the Amazon", "tick": 60 + k, "differ": 1, "of": 5}
+            for k in range(4)
+        ],
+    ]
+    assert replay._notes_words(data, world, said, "is the play's") == [
+        "Some stations' notes differ from the play's; the log is not touched by it, and is the "
+        "play's.",
+        "The officer of the watch of the Lynx, aboard the Amazon: from Morning watch (04:00), "
+        "tick 55; 2 of 9 entries differ.",
+        "The Amazon's station 0: from Morning watch (04:01), tick 60; 1 of 5 entries differs.",
+        "The Amazon's station 1: from Morning watch (04:01), tick 61; 1 of 5 entries differs.",
+        "The Amazon's station 2: from Morning watch (04:01), tick 62; 1 of 5 entries differs.",
+        "And 1 more station, the earliest from Morning watch (04:01), tick 63.",
     ]
     # (x) a ship of the save's that a whole replay has not made is a parting, named as the
     # log names a ship and never by her id
@@ -648,23 +671,26 @@ def test_truth_7_905_a_a_load_to_a_tick_and_a_save_unmarked_are_said_as_far_as_c
     d = json.loads(json.dumps(data))
     [e for e in d["agents"][0]["transcript"] if e.get("between")][3]["tick"] = 22
     d["agent_journals"]["officer of the watch"][0]["text"] = "Not what was written."
-    notes = (
-        "A station's notes are not all as written in play: the officer of the watch's aboard "
-        "the Amazon from Morning watch (04:00), tick 15 (1 of its {n} entries). They are a "
-        "station's notes alone: {log}."
-    )
+
+    def notes(n: int, log: str) -> list[str]:
+        return [
+            f"One station's notes differ from the play's; the log is not touched by it, and {log}.",
+            "The Amazon's officer of the watch: from Morning watch (04:00), tick 15; 1 of "
+            f"{n} entries differs.",
+        ]
+
     parted = (
         "Its replay parted from the game as it was played between Morning watch (04:00), tick "
         "20, and Morning watch (04:00), tick 35. From there the Amazon's log is another game's "
         "from the same beginning."
     )
-    until = "the log was the play's until Morning watch (04:00), tick 20"
-    assert load(d, 34)[1:3] == [
+    until = "was the play's until Morning watch (04:00), tick 20"
+    assert load(d, 34)[1:4] == [
         parted + " The game is handed over at Morning watch (04:00), tick 34, within that span.",
-        notes.format(n=2, log=until),
+        *notes(2, until),
     ]
     # (viii) and past the mark, the same without the tick handed over inside it
-    assert load(d, 40)[1:3] == [parted, notes.format(n=3, log=until)]
+    assert load(d, 40)[1:4] == [parted, *notes(3, until)]
     # where the replay cannot be run on past the tick, its loader says where its check
     # stopped and that the log from there to the tick is as replayed and not checked
     d = json.loads(json.dumps(data))
@@ -674,11 +700,11 @@ def test_truth_7_905_a_a_load_to_a_tick_and_a_save_unmarked_are_said_as_far_as_c
         raise RuntimeError("no copy")
 
     monkeypatch.setattr(replay, "_replay_copy", no_copy)
-    assert load(d, 34)[1:3] == [
+    assert load(d, 34)[1:4] == [
         "The log shown, the Amazon's, was checked against the game as it was played to "
         "Morning watch (04:00), tick 20; from there to Morning watch (04:00), tick 34, where it "
         "is handed over, it is as replayed and not checked.",
-        notes.format(n=2, log="the log is the play's as far as it was checked"),
+        *notes(2, "is the play's as far as it was checked"),
     ]
     monkeypatch.undo()
     # (xi) a save with no marks of its log is told so once, whole or to a tick; a save with
@@ -691,7 +717,7 @@ def test_truth_7_905_a_a_load_to_a_tick_and_a_save_unmarked_are_said_as_far_as_c
     d["agent_journals"]["officer of the watch"][0]["text"] = "Not what was written."
     assert load(d)[1:] == [
         replay.UNMARKED_WORDS,
-        notes.format(n=34, log="the log is as replayed"),
+        *notes(34, "is as replayed"),
     ]
 
 
