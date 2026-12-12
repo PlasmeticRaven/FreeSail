@@ -1524,3 +1524,6 @@ TRUNK CHECK 2053 (74cea572): all six jobs IN PROGRESS.
 138's check 2044: five of six green, one Windows job running. Its branch c20b1427 (unnamed).
 Tack reading's check 2057 = 48947335046 (claude/trial-2, a4d3bed1 staged) queued. Readers T1, T2 out.
 144's branch 367f7ee4 (unnamed). Road 13b32572 unmoved yet. Charts 2c061a27. Ships: heave-to 2df623fa, xebec-words 0e84ea76, seats 27b51b3c, credits 70517db6, frame 85f37899.
+
+== 2026-12-12 07:46 UTC ==
+TACK READING a4d3bed1, READER T1 (code) = PASS WITH FINDINGS (probes $S/rev90tack-probes/T1/pass2): A2, B1-B6 met; 13 plants, 11 caught. M1: each half of A1's rule untested alone (N1 headway check removed: not caught; N2 closeness removed: not caught). No order named in irons where plain sail is all set (any wind). Words: "'Set plain sail' gives her way" of a ship with way; a lowercase join. The other road loses the brig's 472 s pin, Groix 912 s, the trim assert, bracing_out/_brace_out (dead). NUDGE 250 PUSHED with those three for the engine's small commit. NEXT NUDGE 251. T2 (runs) still out.
