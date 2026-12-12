@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 23:45 UTC (THE XEBEC PROBE's WIND: file the air as the 3.89 kn it was, and the other test's as 11.66 kn, no run moved; "gains nothing" takes a stated bound of 0.5 m in the half hour, both airs' measures beside it and the test run in both airs). Nudge number: 235.
+Latest note: 2026-12-12, 02:36 UTC (THE CREDITS TAB fa7cf2c6 BACK FOR ONE PASS: a world with a position and no chart asks the server and shows an error; a failure shows the machine's words; the licences' texts are not in the download, so they are ruled into it with tools/bundle.py; four small). Nudge number: 241.

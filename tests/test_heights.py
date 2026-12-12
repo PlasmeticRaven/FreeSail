@@ -605,6 +605,41 @@ def test_truth_7_968_the_point_and_the_window_agree_and_no_height_comes_from_afa
         assert math.isnan(chart.land_height_at(p)) and chart.heights_built_at(p), p
     outside = Position(37.6, -1.2)
     assert math.isnan(chart.land_height_at(outside)) and not chart.heights_built_at(outside)
+    # a coarser layer's window (the engine's reader of 12 December, A1): a point is answered
+    # from the finest layer built there and a window from the layer asked for, on its own
+    # grid, so at level 2's cell centres inside the piece the two agree on water and may
+    # differ on land by the grids' difference; the contract says so, and the measure is this
+    for doc in (Chart.land_height_at.__doc__, Chart.land_heights_window.__doc__):
+        assert "finest layer built there" in " ".join(doc.split())
+    step, offset = HEIGHT_LAYERS["2"]
+    r2 = (math.ceil((BOX["south"] + 90) * 1200 - offset), math.floor((BOX["north"] + 90) * 1200))
+    c2 = (math.ceil((BOX["west"] + 180) * 1200 - offset), math.floor((BOX["east"] + 180) * 1200))
+    w2 = chart.land_heights_window("2", r2[0], r2[1], c2[0], c2[1])
+    assert w2.heights.shape == (96, 168) and w2.built.all()
+    cases, apart = {}, []
+    for i in range(w2.heights.shape[0]):
+        lat = (r2[0] + i + offset) * step / 3600.0 - 90.0
+        for j in range(w2.heights.shape[1]):
+            lon = (c2[0] + j + offset) * step / 3600.0 - 180.0
+            v = chart.land_height_at(Position(lat, lon))
+            if not w2.land[i, j]:
+                assert v is None, (lat, lon)
+                k = "water"
+            else:
+                k = ("window NaN" if math.isnan(w2.heights[i, j]) else "window a number") + (
+                    ", point NaN" if math.isnan(v) else ", point a number"
+                )
+                if not math.isnan(v) and not math.isnan(w2.heights[i, j]):
+                    apart.append(abs(v - float(w2.heights[i, j])))
+            cases[k] = cases.get(k, 0) + 1
+    assert cases == {
+        "water": 6908,
+        "window a number, point a number": 9095,
+        "window NaN, point a number": 21,
+        "window a number, point NaN": 9,
+        "window NaN, point NaN": 95,
+    }
+    assert round(float(np.median(apart)), 2) == 0.53 and round(max(apart), 1) == 10.6
     # between the samples: a number only from a held sample within one cell of the point
     rng = np.random.default_rng(968)
     near = 0
@@ -714,10 +749,11 @@ def test_truth_7_967_three_answers_water_a_built_height_and_land_with_none_built
         assert w.land.dtype == bool
         assert _straddle_faults(chart, w, key, r0, c0, raw) == [], key
         if key == "2":
-            # the point's reader on the same cells: water None, unbuilt land outside NaN
-            for i in range(0, r1 - r0, 3):
+            # the point's reader on the same cells, every cell (the engine's reader of
+            # 12 December; old: one cell in nine): water None, unbuilt land outside NaN
+            for i in range(r1 - r0):
                 lat = (r0 + i + offset) * step / 3600.0 - 90.0
-                for j in range(0, c1 - c0, 3):
+                for j in range(c1 - c0):
                     lon = (c0 + j + offset) * step / 3600.0 - 180.0
                     p = Position(lat, lon)
                     v = chart.land_height_at(p)
@@ -1017,6 +1053,23 @@ def test_truth_7_963_the_works_file_and_the_steps_the_works_leave_in_the_layer(c
     for w in listed.values():
         assert w["lowered_on_relief_over_m"] == 0, w["id"]
         assert w["greatest_step_m"]["left_by_the_taking_out"] <= 7.0, w["id"]
+    # the works' ground itself (the engine's reader of 12 December: each area's highest is
+    # a hill's, kept, so the figures above would pass with the works put back): named
+    # samples inside each footprint, the model's height before beside the layer's after
+    # (the layer stands 0.3 m above the model there, the raise to the chart's datum)
+    layer = [x for x in chart.heights if x.key == "1s"][0]
+    for work, lat_sec, lon_sec, model, after in (
+        ("escombreras-tanks: the tanks' highest lowered", 135292, -3377, 63.5, 47.3),
+        ("escombreras-tanks: the most lowered", 135285, -3352, 44.0, 24.4),
+        ("cartagena-town-roofs: the most lowered", 135394, -3549, 34.1, 9.9),
+        ("cartagena-town-roofs: the highest lowered", 135345, -3454, 55.3, 44.7),
+        ("cartagena-north-roofs: north of the town's area", 135419, -3536, 25.8, 12.8),
+    ):
+        got = layer.value(lat_sec + 90 * 3600, lon_sec + 180 * 3600)
+        assert got is not None and round(got, 1) == after, (work, got)
+        assert after < model - 10.0, work
+        p = Position(lat_sec / 3600, lon_sec / 3600)
+        assert round(chart.land_height_at(p), 1) == after, work
     # across the first boxes' edges (37.58111 N along 0.930 W: 30.1 m inside, 60.6 m out)
     for lat, west, east, most in (
         (37.58111, -0.93028, -0.92972, 10.0),
@@ -1069,9 +1122,9 @@ def test_truth_7_964_a_ports_piece_holds_every_land_point_above_the_highest_tide
         assert held == above == f[key]["held"], key
 
 
-def _damaged(tmp_path, manifest, how):
-    """A copy of the region's heights tiles under `tmp_path`, one damaged as `how` says, and a
-    chart reading them."""
+def _damaged(tmp_path, manifest, how, key="1s"):
+    """A copy of the region's heights tiles under `tmp_path`, one tile of layer `key` damaged as
+    `how` says, and a chart reading them."""
     import copy
     import shutil
 
@@ -1082,8 +1135,8 @@ def _damaged(tmp_path, manifest, how):
         if (CHARTS / sub).exists():
             (root / sub).symlink_to(CHARTS / sub)
     m = copy.deepcopy(manifest)
-    t = m["regions"][REGION]["heights"]["tiles"]["1s"][0]
-    path = root / "heights" / "1s" / f"{t['name']}.npz"
+    t = m["regions"][REGION]["heights"]["tiles"][key][0]
+    path = root / "heights" / key / f"{t['name']}.npz"
     data = bytearray(path.read_bytes())
     if how.startswith("truncated"):
         path.write_bytes(bytes(data[: len(data) // 2]))
@@ -1101,7 +1154,7 @@ def _damaged(tmp_path, manifest, how):
                 )
                 f.write(b"\x00" * (1 << 20))
             with zf.open("layer.npy", "w") as f:
-                np.lib.format.write_array(f, np.str_("1s"))
+                np.lib.format.write_array(f, np.str_(key))
     elif how == "a value 100 m higher" or how.startswith("its corner"):
         with np.load(path, allow_pickle=False) as z:
             members = {k: z[k] for k in z.files}
@@ -1120,11 +1173,12 @@ def _damaged(tmp_path, manifest, how):
         t["bytes"] = path.stat().st_size
         t["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
     chart = Chart(REGION, m, root)
-    row = int(t["south_sec"]) + 90 * 3600 + 100
-    col = int(t["west_sec"]) + 180 * 3600 + 100
-    return chart, Position(row / 3600 - 90, col / 3600 - 180)
+    lat = (int(t["south_sec"]) + 100) / 3600  # 100 seconds inside the tile's corner
+    lon = (int(t["west_sec"]) + 100) / 3600
+    return chart, Position(lat, lon)
 
 
+@pytest.mark.parametrize("key", ["1s", "2"])
 @pytest.mark.parametrize(
     "how, words",
     [
@@ -1139,7 +1193,7 @@ def _damaged(tmp_path, manifest, how):
     ],
 )
 def test_truth_7_965_a_damaged_or_missing_heights_tile_is_a_chart_error_in_words(
-    tmp_path, manifest, how, words
+    tmp_path, manifest, how, words, key
 ):
     """The lead's readers' faults: a truncated tile and a flipped byte raised zipfile's own
     error; a tile the manifest lists and the disk lacks was passed over in silence and the
@@ -1149,8 +1203,10 @@ def test_truth_7_965_a_damaged_or_missing_heights_tile_is_a_chart_error_in_words
     now a `ChartError` naming the tile: its bytes and SHA-256 checked against the manifest's
     on load; and where the manifest records the damaged file itself, the archive, the array's
     shape from its header before its data, and the tile's own members against its name (C3).
-    The bound on the work is memory, not the clock."""
-    chart, p = _damaged(tmp_path, manifest, how)
+    The bound on the work is memory, not the clock. Each fault is planted in a tile of each
+    layer (the engine's reader of 12 December: with the check skipped for layer "2" alone,
+    every test passed while only a "1s" tile was damaged)."""
+    chart, p = _damaged(tmp_path, manifest, how, key)
 
     def load():
         with pytest.raises(ChartError, match=words):

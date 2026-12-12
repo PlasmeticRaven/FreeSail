@@ -1400,6 +1400,9 @@ history and to every download.
   40 km or so, then level 1 beyond. The first range keeps most of its line for a twentieth
   of level 2's bytes, and the far mountains, which show only as the far skyline, cost
   nearly nothing.
+- **Withdrawn (12 December):** the owner has dropped the banding, and the data's reader
+  found the coarse grids' highest point overshoots the skyline. See "The readers of
+  3c921dcb" below.
 
 **What it would touch, if ordered later:**
 - **The format:** two new layer keys in `HEIGHT_LAYERS` (15″ and level 1's 30″), with each
@@ -1493,7 +1496,8 @@ A 15″ cell is 25 level-2 cells' land, and a 30″ cell a hundred. The ports' 1
 - With a near band of 55 km: none at 30″. At 15″, mediterranean-west at the high rate only.
 
 **The highest point or the mean.** I would hold a coarse cell's highest point. A mean lowers
-each summit the offing sees.
+each summit the offing sees. *(Corrected on 12 December: holding the highest point does not
+cure the skyline, it overshoots it. See "The readers of 3c921dcb" below.)*
 - **Roldán's 483.3 m** (with the raise), as one cell:
 
   | Cell | By the mean | By the highest |
@@ -1587,3 +1591,69 @@ this package, so it is not merged again. Each tier was run whole, in its own run
 0c6a7c4c36bc4419; the chart build's own `build_hash` computes to 09f9710640176e68 (the
 manifest records aeb1e9676898bb7b, the last full build's). This section is a document only:
 it moves neither stamp nor any test.
+
+### The readers of 3c921dcb (the lead, 12 December, 00:54)
+
+The data's reader passed it with findings; the engine's reader failed it on two small things
+in the reader's contract and its pin. One commit on top mends them: tests, the contract and
+documents. No tile is rebuilt and no data moves.
+
+**A1. A point and a coarser window.** At level 2's 16,128 cell centres in the piece, the
+point's reader and level 2's window agree on water at every one. On land they differ in case
+at 30: at 21 the window is NaN and the point a number, at 9 the other way. Where both give
+numbers (9,095), they differ by 0.53 m in the median and 10.6 m at most. I measured the same
+figures. The point reads the finest layer built there, and that is ruled right. The contract
+now says it, in `land_height_at`, `land_heights_window` and `docs/references/Charts.md`:
+- a point is answered from the finest layer built there;
+- a window is answered from the layer asked for, on its own grid;
+- so they agree at the finest layer's samples, and a coarser window inside a finer piece
+  differs from the point on land by the grids' difference.
+
+Truth 7-968 pins the agreement at the 1″ samples, as before, and now pins level 2's too:
+water agrees at every centre, the five counts are exact, and the median and the most hold.
+The docstrings' words are pinned.
+
+**A2. 7-967 checks every cell** of level 2's straddling window against the point. It had
+checked one cell in nine.
+
+**A3. 7-965 damages a tile of each layer.** Its eight faults now run on a "1s" tile and on a
+"2" tile, sixteen cases. With the SHA-256 check skipped for layer "2" alone, the flipped byte
+in the "2" tile now fails the test; before, every test passed.
+
+**A4. The words for "NaN and built".** At a sample the ground is between the datum and the
+highest tide. Between samples that need not hold. The engine's reader found, of 40,000 random
+points, 6 land points more than a metre above the datum that read NaN with
+`heights_built_at` true (one at 16.31 m, its nearest sample intertidal). It also found 13 of
+212 intertidal points between samples that read numbers. The contract now says what is so:
+built, and no height at this point, because the sample nearest it is between the tides or no
+held sample is left within a cell. A caller takes the depth chart's own height there
+(`elevation_at`).
+
+**A5. `docs/references/Charts.md`** now gives the four cases, `built` and `heights_built_at`.
+
+**A6. 7-963 pins the works' ground itself.** Each area's highest point is a hill's, kept, so
+the record's figures would pass with the works put back. It now pins five named samples, the
+model's height before beside the layer's after. The layer stands 0.3 m above the model there,
+by the raise to the datum.
+
+| Work | Sample (arc-seconds) | Model | Layer |
+|---|---|---|---|
+| The tanks' highest lowered | 135292 N, −3377 E (37.58111 N 0.93806 W) | 63.5 m | 47.3 m |
+| The tanks, most lowered | 135285, −3352 (37.57917 N 0.93111 W) | 44.0 m | 24.4 m |
+| The town, most lowered | 135394, −3549 (37.60944 N 0.98583 W) | 34.1 m | 9.9 m |
+| The town's highest lowered | 135345, −3454 (37.59583 N 0.95944 W) | 55.3 m | 44.7 m |
+| North of the town's area | 135419, −3536 (37.61639 N 0.98222 W) | 25.8 m | 12.8 m |
+
+**A7. The coarse grids, corrected.** I wrote that holding a coarse cell's highest point would
+keep the skyline. The data's reader drew the skyline from my own eye point and found it is
+not so. Holding the highest point overshoots the skyline:
+- **Against level 2,** the 15″ grid raises the skyline by up to 33.8′ of arc (median 5.8′),
+  and the 30″ grid by up to 36.1′. At 005° the 15″ skyline reads 54.2′ where level 2 reads
+  20.3′. Each block's top is pulled 450 to 900 m nearer the eye.
+- **By the mean,** the coarse grids lose up to 17.3′ (15″) and 22.8′ (30″).
+- **A coarse grid looks like level 2** within two minutes of arc only when the coarse land is
+  35 to 40 miles off.
+
+My proposals of three bands, and of holding the highest point at summits only, are not to be
+built. The owner has dropped the banding. Every region is built at full detail (level 2, and
+the ports' 1″ pieces), and cut down afterwards only if it proves needed.
