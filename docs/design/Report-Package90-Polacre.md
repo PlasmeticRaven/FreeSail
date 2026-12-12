@@ -1415,3 +1415,72 @@ the order, and the windows differ. My harness is unchanged.
 
 **Next:** this push, its run cancelled. Then the heave-to hash when it is named (7-722 measured
 again). Then both tiers whole, `every_hull`, and the testing report last.
+
+## 21. 2026-12-12: her wale filed, the owner's P-8; it clears her ports on both files
+
+The coordinating session passed on the owner's choice, reading (c) of §5.2: "Yes, all three"
+(P-8, Part F of `docs/design/Decisions-Package90-2026-11.md` at claude/pkg-90 f4247895). Her
+module files the wale in both files through the generator.
+
+### 21.1 The figure (JUDGEMENT)
+
+- **The band:** 0.30 m deep, laid on her breadth line at each of its seventeen stations, x −12.0
+  to +12.0. Its lower edge is 0.04 m under the line.
+- **Where it comes from:**
+  - Steel's rule gives the lower edge with her lower height of breadth (pages-polacre.md §2.2), but
+    no depth.
+  - The depth is the tartane's band on Chapman's Pl. LVII No. 16 at its middle, 0.26 m in hers
+    (pages-tartane.md §5.3, §6.2). Carried by the breadths (7.52 over 6.61 m), that is 0.30 m.
+  - The choice is the owner's P-8.
+- **In her files:** marked `judged`, its note naming the tartane's plate and P-8. Her design
+  document's §3.4 gains the line.
+- **Found, for the owner:** the tartane's band is 0.26 m deep only at its middle (pages-tartane.md
+  §5.3's table, x −2 to +2 ft). Over the rest of its run it is 0.16 m, which carried would be
+  0.18 m. So 0.30 m is that band at its deepest. The tartane's own note calls her wale "a band
+  0.16 m deep" while its line is 0.26 m deep amidships. That note is in her file, not mine.
+
+### 21.2 The clearance, on each file
+
+Measured over every port's width, the sill taken level across the port as filed:
+
+| file | stern chase sill (x −12.0) | the wale there | least gap | least gap at any other port |
+|---|---|---|---|---|
+| the merchant polacre | 1.98 | 1.66 to 1.96 | 0.02 under | 0.28 under (x −3.0) |
+| the polacre of war | 2.26 | 1.94 to 2.24 | 0.02 under | 0.28 under (x −3.0) |
+
+One figure clears both files. The polacre of war's profile stands 0.28 m above the trader's, so
+her wale and her sills rise together. No port moved. The wale ends at her breadth line's last
+station, x −12.0, as the picture draws it; the after half of the stern chase port has no wale
+under it.
+
+### 21.3 Nothing she sails by moved
+
+- Her old and new files, loaded side by side through `load_spec` and `load_ship`, differ only in
+  `profile.wales_m`, its mark and the file's own path. Every figure the engine builds from them
+  is equal.
+- The engine reads no wale: in `freesail/` only the schema names it, and the viewer draws it.
+- `gen_ships`: her two files change, and the other 22 are byte for byte (`cmp`).
+
+### 21.4 Rows moved, old beside new (`docs/dev/TuningNotes.md`, her section)
+
+- `WALE_UNREAD`: old, the *Neufchatel* and her two files; new, the *Neufchatel*. The comment says
+  why, old beside new.
+- `CHORD_OFF_THE_SIDE_M`: old 0.000 on both (her port bands, 0.0002 m). New 0.036 on the trader
+  and 0.031 on the polacre of war: her wale's after end at x −12.0, where her side turns in to
+  the transom. Her port bands are unchanged. Each wale and band still follows the drawn side
+  within 2 mm.
+- Her one-hull test takes the wale's two edges as heights raised by her rise.
+- New: `test_her_wale_on_her_breadth_line_runs_through_none_of_her_ports`. It checks the figure on
+  both files and the gaps in §21.2.
+
+### 21.5 Run
+
+- Her module: 22 fast rows passed.
+- The viewer's rows that name her: 113 passed.
+- The viewer's wale, band and closed-hull tests on every file: 149 passed.
+- Her files load under `-W error`, and `check_viewer_guns` is clean.
+- The slow tier (`--slow`) on her module, the whole of `tests/test_view_geometry.py`,
+  `test_anchor_words.py` and `test_lying_to_canvas.py`: 1,726 passed.
+
+**Next:** this push, its run cancelled. Then the tack reading's new hash and the heave-to's, when
+each is named. Then both tiers whole, `every_hull`, and the testing report last.

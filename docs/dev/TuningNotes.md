@@ -45080,6 +45080,35 @@ Under 17 kn every one ends "Tacked", by the head; from 17 kn every one ends "Mis
 - **Beside the engine's table** (its report, "the tack reading named at aad5a402"): it has 3 and 4 of 40 left in 25 kn and none in 17. Its harness settles her close-hauled and trimmed and runs 900 s from the order. Hers sets no "brace sharp up", settles 2,400 s or 900 s, and runs to 900 s after "Ready about", which on the trader comes up to 600 s after the order. With the settles differing, each seed also meets different gusts at the order.
 - Measured on her branch at 76bd40ae: every record the same as on her scratch tree before the naming (aad5a402 merged), 588 of 588. **To be measured again** whenever the tack's script or her rig's rule changes, and 7-724's odds with it.
 
+### The owner's P-8 (2026-12-12): her wale, old beside new
+
+The owner's answer to P-8 was "Yes, all three": the wale as pictured in package 135's pictures (`s3-n238-bows-mended-and-the-polacres-wale.webp`), a judgement by the tartane's rule (Part F of `docs/design/Decisions-Package90-2026-11.md`). Her module files it in both files through the generator.
+
+- **The figure (JUDGEMENT).** A band 0.30 m deep, laid on her breadth line at each of its seventeen stations, x −12.0 to +12.0. Its lower edge is 0.04 m under the line. Steel's rule for a merchantman gives the lower edge with her lower height of breadth (pages-polacre.md §2.2), but gives no depth.
+- **The depth.** The tartane's band on Chapman's Pl. LVII No. 16 at its middle is 0.26 m in hers (pages-tartane.md §5.3 and §6.2). Carried by the breadths (7.52 m over 6.61 m), that gives 0.30 m. Over the rest of its run the tartane's band is 0.16 m deep, which carried would be 0.18 m. The figure chosen is the band at its deepest.
+- **Old:** no `wales_m` in her files, her wale's depth unread. She stood in `WALE_UNREAD` by the lead's nudge 184.
+
+**The clearance**, measured on each file over every port's width, the sill taken level across the port as filed:
+
+| file | stern chase port's sill, x −12.0 | the wale there | its least gap | the least gap at any other port |
+|---|---|---|---|---|
+| the merchant polacre | 1.98 | 1.66 to 1.96 | 0.02 under | 0.28 under (the waist's after port, x −3.0) |
+| the polacre of war | 2.26 | 1.94 to 2.24 | 0.02 under | 0.28 under (the same) |
+
+The one figure clears the ports on both files: the polacre of war's whole profile stands 0.28 m higher than the trader's, so her wale and her sills rise together. No port moved.
+
+**Nothing she sails by moved.** Her old and new files were loaded side by side, through `load_spec` and `load_ship`. They differ only in `profile.wales_m`, its mark and the file's own path. Every figure the engine builds from them is equal. The other twenty-two committed ship files are byte for byte (`cmp`).
+
+**Pins moved**, each measured on her files:
+
+| pin | old | new |
+|---|---|---|
+| `WALE_UNREAD` (`tests/test_view_geometry.py`) | the *Neufchatel* and the polacre's two files | the *Neufchatel* |
+| `CHORD_OFF_THE_SIDE_M`, the merchant polacre | 0.000 (0.0002 m, her two port bands) | 0.036: her wale's after end at x −12.0, where her side turns in to the transom, 0.0356 m. Her port bands are still 0.0002 m |
+| `CHORD_OFF_THE_SIDE_M`, the polacre of war | 0.000 (0.0002 m) | 0.031 (0.0312 m, the same place) |
+| `test_her_two_files_are_one_hull_and_one_rig_the_war_file_floating_higher` | her profile's heights, one to a line | her wale's two edges as well, each raised by her rise |
+| `test_her_wale_on_her_breadth_line_runs_through_none_of_her_ports` | no row | new: the figure on both files, and the gaps above |
+
 ## The tack-reading hash: the polacre's tack read by her build, fault 85, the wear's limit, the eased mizen, and a manoeuvre given up with her lateens in hand (the lead's nudges 177, 178, 181, 182 and 186), 2026-12-11
 
 Branch `claude/pkg-90-tack-reading`, from the trunk at `f7de1d8d` (nudge 178; docs only after `1e0f0ecf`, nudge 177's base). Measured on that trunk ("old") and on the hash ("new"), seed 7, the wind from the north, steady, each ship settled by the wind under plain sail from 5 knots for 900 s, her sails trimmed every two minutes after five.

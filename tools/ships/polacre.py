@@ -183,6 +183,16 @@ ROUND_UP_M = round(5.0 * 0.0254 * TRANSOM_HB[1] / 2.93, 2)
 # The main breadth lifted at the ends (PP §4.1, JUDGEMENT): to about 1.2 m at x +11 (the hawse
 # holes, under the deck forward) and 1.7 m at x -12 (a little above the wing transom).
 BREADTH_LIFT = {"fore": (11.0, 1.2), "aft": (-12.0, 1.7)}
+# Her wale (the owner's P-8 of 2026-12-12, Part F of docs/design/Decisions-Package90-2026-11.md:
+# "Yes, all three", the wale as pictured, a judgement by the tartane's rule). Steel's rule for a
+# merchantman gives its lower edge with her lower height of breadth (pages-polacre.md §2.2) and no
+# depth, and no plate of hers is read. The depth is the tartane's band on Chapman's Pl. LVII No. 16
+# at its middle, 0.26 m in hers (pages-tartane.md §5.3, §6.2; 0.16 m over the rest of its run),
+# carried by the breadths, hers over the tartane's 6.61 m: 0.30 m (JUDGEMENT). Laid along her
+# breadth line's stations, its lower edge 0.04 m under the line, so that its top passes 0.02 m under
+# her stern chase ports' sill at x -12.0, nudge 184's clearance (JUDGEMENT).
+WALE_DEPTH = round(0.26 * BREADTH / 6.61, 2)
+WALE_UNDER_LINE = 0.04
 # Her stations for the half-breadths, every 1.5 m or so and the greatest section among them.
 STATIONS_X = [
     -12.0, -10.5, -9.0, -7.5, -6.0, -4.5, -3.0, -1.5, 0.0, X_GREATEST, 3.5, 5.0, 6.5, 8.0, 9.5,
@@ -436,6 +446,12 @@ PROFILE_NOTES = {
     "profile.breadth_line_m": "The main breadth by station: Steel's lower height of breadth, 0.10 "
     "m, at the greatest section (rule), lifted to about 1.2 m at x +11 and 1.7 m at x -12 "
     "(JUDGEMENT, PP §4.1), its half-breadth a fuller line than the water's.",
+    "profile.wales_m": "The wale, a band 0.30 m deep on her breadth line, its lower edge 0.04 m "
+    "under the line so that its top passes 0.02 m under her stern chase ports' sill (JUDGEMENT, "
+    "the owner's P-8): Steel's rule gives its lower edge with her lower height of breadth "
+    "(pages-polacre.md §2.2) and no depth; the depth is the tartane's band at its middle on "
+    "Chapman's Pl. LVII No. 16, 0.26 m in hers (pages-tartane.md §5.3, §6.2), carried by the "
+    "breadths.",
     "profile.rabbet_m": "The keel's upper edge: Chapman's keel under the rabbet (her draught less "
     "h, 0.33 m) along the drag; its half-siding the house's share of the breadth (JUDGEMENT). "
     "Kept, not drawn.",
@@ -459,6 +475,7 @@ MARKS = {
     "keel_m": "rule",
     "stem_m": "judged",
     "stern_m": "judged",
+    "wales_m": "judged",
     "section_m": "judged",
     "decks_m": "judged",
     "ports_m": "judged",
@@ -528,8 +545,20 @@ def hull_lines(rise: float = 0.0) -> dict:
         "breadth_line": [
             [x, z + rise, hb] for x, (z, hb) in ((x, main_breadth(x)) for x in STATIONS_X)
         ],
+        "wales": wales(rise),
         "rabbet": [[x, z + KEEL_DEPTH, half_siding] for x, z in keel],
     }
+
+
+def wales(rise: float = 0.0) -> list[list[float]]:
+    """Her wale (above): at each of her breadth line's stations, its lower edge and its upper,
+    laid on the line as her file gives it (to the centimetre) in the frame `rise` above the laden
+    trader's, so that it is 0.30 m deep at every station."""
+    edges = []
+    for x in STATIONS_X:
+        lower = cm(cm(main_breadth(x)[0] + rise) - WALE_UNDER_LINE)
+        edges.append([x, lower, cm(lower + WALE_DEPTH)])
+    return edges
 
 
 def _at_water(line) -> float:

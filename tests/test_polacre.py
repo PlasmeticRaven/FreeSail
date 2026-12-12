@@ -101,17 +101,19 @@ def test_her_files_load_with_no_warning_every_part_rated(path):
     assert all(v >= 0.0 for row in p.speeds_kn for v in row)
 
 
-# Which item of each line of her profile is its height above her water (`tools/gen_ships.py`'s
-# frame): her decks' and her ports' lines are kept by deck, their heights the second item.
+# Which items of each line of her profile are its heights above her water (`tools/gen_ships.py`'s
+# frame): her decks' and her ports' lines are kept by deck, their heights the second item. Her
+# wale's two edges (the owner's P-8, 2026-12-12).
 HEIGHT_OF = {
-    "rail_m": 1,
-    "keel_m": 1,
-    "stem_m": 1,
-    "stern_m": 1,
-    "section_m": 0,
-    "head_m": 1,
-    "breadth_line_m": 1,
-    "rabbet_m": 1,
+    "rail_m": (1,),
+    "keel_m": (1,),
+    "stem_m": (1,),
+    "stern_m": (1,),
+    "wales_m": (1, 2),
+    "section_m": (0,),
+    "head_m": (1,),
+    "breadth_line_m": (1,),
+    "rabbet_m": (1,),
 }
 
 
@@ -119,24 +121,27 @@ def test_her_two_files_are_one_hull_and_one_rig_the_war_file_floating_higher():
     """Pol-D decision 1: one class in two roles. The owner's P-6 (2026-12-10, "Float her
     lighter"): the polacre of war carries no cargo and floats higher on the same hull, so her
     file is the trader's raised by her rise, 0.28 m: every height of her profile, her decks, her
-    sills and her stern's knuckle with it; her half-breadths at her own water the trader's
-    hull's at that line, never wider, and at her rail the same; her draught the less by it; her
-    waterline, her displacement and her lateral plane read at her own water, each the less; her
-    rudder's blade cut to her after draught. Every spar and sail is the trader's, each sail's
-    centre above her water raised by the rise (to the 0.1 m its figure is rounded to), and each
-    spar's rating, read from those centres, never the less. Her groups and aliases are the
-    same; the company, the guns and the words differ. Old (her first commit): the two hull
-    blocks equal, the war file laden as the trader."""
+    sills, her wale's two edges and her stern's knuckle with it; her half-breadths at her own
+    water the trader's hull's at that line, never wider, and at her rail the same; her draught
+    the less by it; her waterline, her displacement and her lateral plane read at her own water,
+    each the less; her rudder's blade cut to her after draught. Every spar and sail is the
+    trader's, each sail's centre above her water raised by the rise (to the 0.1 m its figure is
+    rounded to), and each spar's rating, read from those centres, never the less. Her groups and
+    aliases are the same; the company, the guns and the words differ. Old (her first commit): the
+    two hull blocks equal, the war file laden as the trader."""
     trader, war = (yaml.safe_load((ROOT / p).read_text("utf-8")) for p in FILES)
     th, wh = trader["hull"], war["hull"]
     rise = round(wh["deck_height_m"] - th["deck_height_m"], 2)
     assert rise == 0.28
     assert round(th["draught_m"] - wh["draught_m"], 2) == rise
     tp, wp = th.pop("profile"), wh.pop("profile")
-    for key, at in HEIGHT_OF.items():
+    for key, heights in HEIGHT_OF.items():
         for a, b in zip(tp[key], wp[key], strict=True):
-            assert b[at] == pytest.approx(a[at] + rise, abs=0.005), (key, a, b)
-            assert b[:at] + b[at + 1 :] == a[:at] + a[at + 1 :], (key, a, b)
+            for i, (one, other) in enumerate(zip(a, b, strict=True)):
+                if i in heights:
+                    assert other == pytest.approx(one + rise, abs=0.005), (key, a, b)
+                else:
+                    assert other == one, (key, a, b)
     for key in ("decks_m", "ports_m"):
         assert tp[key].keys() == wp[key].keys()
         for deck in tp[key]:
@@ -252,6 +257,45 @@ def test_her_hull_as_drawn_meets_chapmans_figures(built):
             if "ports" in line:
                 gaps = [float(x) for x in re.findall(r"[-+]\d\.\d\d", line.split("by", 1)[1])]
                 assert gaps and all(abs(x) <= 0.05 for x in gaps), line
+
+
+def _at(line, x: float, k: int) -> float | None:
+    """A line of points' k-th item at x, straight between its points; None outside them."""
+    for a, b in zip(line, line[1:], strict=False):
+        if a[0] <= x <= b[0]:
+            return a[k] + (b[k] - a[k]) * (x - a[0]) / (b[0] - a[0])
+    return None
+
+
+def test_her_wale_on_her_breadth_line_runs_through_none_of_her_ports():
+    """The owner's P-8 (2026-12-12, "Yes, all three": the wale as pictured, a judgement by the
+    tartane's rule): her wale is the tartane's band at its middle carried by her breadth, 0.30 m
+    deep at every station of her breadth line, its lower edge 0.04 m under the line, on both
+    files. It runs through none of her ports over each one's width, its sill level across it as
+    filed: its top passes 0.02 m under her stern chase ports' sill at x -12.0, its least gap, and
+    0.28 m or more under every other port (measured, 2026-12-12). Old: no wale filed, her depth
+    unread (the lead's nudge 184)."""
+    for path in FILES:
+        p = yaml.safe_load((ROOT / path).read_text("utf-8"))["hull"]["profile"]
+        line = {x: z for x, z, _hb in p["breadth_line_m"]}
+        assert [x for x, _lo, _up in p["wales_m"]] == list(line), path
+        for x, lower, upper in p["wales_m"]:
+            assert lower == pytest.approx(line[x] - 0.04, abs=1e-9), (path, x)
+            assert upper - lower == pytest.approx(0.30, abs=1e-9), (path, x)
+        assert p["marks"]["wales_m"] == "judged"
+        gaps = {}
+        for deck, rows in p["ports_m"].items():
+            width, depth = p["port_size_m"][deck]
+            for x, sill, _hb in rows:
+                for i in range(41):
+                    at = x - width / 2.0 + width * i / 40.0
+                    lower, upper = _at(p["wales_m"], at, 1), _at(p["wales_m"], at, 2)
+                    if lower is None:
+                        continue
+                    gap = sill - upper if upper <= sill else lower - (sill + depth)
+                    gaps[(deck, x)] = min(gap, gaps.get((deck, x), gap))
+        assert gaps.pop(("quarterdeck", -12.0)) == pytest.approx(0.02, abs=0.002), path
+        assert gaps and min(gaps.values()) >= 0.28, (path, gaps)
 
 
 # The house's figures her war load is read by (tools/ships/polacre.py, "The polacre of war's

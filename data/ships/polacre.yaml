@@ -77,6 +77,8 @@ hull:
     stem_m: [[9.5, -3.29], [12.0, -1.5], [12.45, 0.0], [12.75, 3.85]]
     # The post's after face raked 8 degrees from the square of the keel (the tartane's measured 8.4, rounded), to the knuckle, and the transom to the taffrail (JUDGEMENT: the owner's 'sheeted to a short boom atop the transom' makes her stern square).
     stern_m: [[-11.95, -3.58], [-12.45, 0.0], [-12.68, 1.6], [-12.93, 3.45]]
+    # The wale, a band 0.30 m deep on her breadth line, its lower edge 0.04 m under the line so that its top passes 0.02 m under her stern chase ports' sill (JUDGEMENT, the owner's P-8): Steel's rule gives its lower edge with her lower height of breadth (pages-polacre.md §2.2) and no depth; the depth is the tartane's band at its middle on Chapman's Pl. LVII No. 16, 0.26 m in hers (pages-tartane.md §5.3, §6.2), carried by the breadths.
+    wales_m: [[-12.0, 1.66, 1.96], [-10.5, 1.33, 1.63], [-9.0, 1.05, 1.35], [-7.5, 0.79, 1.09], [-6.0, 0.58, 0.88], [-4.5, 0.4, 0.7], [-3.0, 0.26, 0.56], [-1.5, 0.16, 0.46], [0.0, 0.09, 0.39], [1.93, 0.06, 0.36], [3.5, 0.09, 0.39], [5.0, 0.19, 0.49], [6.5, 0.34, 0.64], [8.0, 0.55, 0.85], [9.5, 0.83, 1.13], [11.0, 1.16, 1.46], [12.0, 1.42, 1.72]]
     # The midship section by Steel's sweeps simplified (`g.midship_section`), at the greatest section: the main breadth 3.76 m a side 0.10 m above the water (Steel's 'a few inches'), the side upright under it, 0.20 m of tumblehome to the rail (JUDGEMENT), the floor's rise and the bilge set so that the section to the rabbet meets Chapman's pinks' Cm 0.77 on her breadth (her report). Plainly: Steel's PINKS are 'not sharp in the bottom'; Chapman's coefficient on her broad beam takes a rising floor.
     section_m: [[-3.39, 0.14], [-2.03, 2.7], [-1.79, 3.06], [-1.47, 3.35], [-1.1, 3.58], [-0.69, 3.71], [-0.27, 3.76], [0.1, 3.76], [1.11, 3.66], [2.12, 3.56]]
     # The deck at side: the waist from the quarterdeck's step forward, 0.42 m amidships (computed, PP §3.4) and the rest JUDGEMENT; the raised quarterdeck 0.75 m above the main deck from x -4.0 aft (the owner's step; its break 2.9 m abaft the main mast so the main's fife rail stands in the waist, PP §4.1).
@@ -115,6 +117,7 @@ hull:
       keel_m: rule
       stem_m: judged
       stern_m: judged
+      wales_m: judged
       section_m: judged
       decks_m: judged
       ports_m: judged

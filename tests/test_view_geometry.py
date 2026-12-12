@@ -1744,15 +1744,14 @@ NO_GALLERY_OR_LIGHT = {
 # A recorded departure, not a reading: her main wale is not yet read on her lines (Neuf-D §3.2,
 # `wales_m` "not written until read"; §3.7 task 6, not taken at B2), so her file files none and
 # none is drawn. She leaves the set when the wale is read, or the lead rules her plate without one.
-# The polacre (package 90), a recorded departure of the same kind: no lines of hers are drawn on a
-# plate, her hull by rule, and Steel's rule for a merchantman gives her wale's lower edge with her
-# lower height of breadth (pages-polacre.md §2.2, her `breadth_line_m`) but no depth, so her files
-# file none and none is drawn (measured on her files, 2026-12-10). The merchant brig's sourced 0.64
-# m carried by her breadth, 0.56, would run through her stern chase ports at x -12.0 (the wale
-# 1.70 to 2.26 m over the trader's water there, the sill 1.98). The lead's nudge 184: she stays
-# here until her wale's depth is read; no port moves for it, and a wale at a carried depth is the
-# owner's, asked with her bow in package 135's pictures.
-WALE_UNREAD = {NEUFCHATEL, *POLACRES}
+# The polacre (package 90) left the set on the owner's P-8 (2026-12-12, "Yes, all three": the wale
+# as pictured in package 135's pictures, a judgement by the tartane's rule). Old: no wale filed, as
+# no depth of hers is read (Steel's rule gives its lower edge with her lower height of breadth,
+# pages-polacre.md §2.2), so she stood here by the lead's nudge 184. New: her files file it, the
+# tartane's band at its middle carried by her breadth, 0.30 m deep on her breadth line, its lower
+# edge 0.04 m under the line, its top 0.02 m under her stern chase ports' sill on both files
+# (measured, 2026-12-12); no port moved for it.
+WALE_UNREAD = {NEUFCHATEL}
 # The bilander (package 75, B4) has her lights and no gallery: Gwyn's stern view draws her stern
 # round with three oval lights in one band, and the oval badge on each quarter is carving in
 # scrollwork, not a gallery (Bil-D §3.2, "Carving and paint in words"), so that she files
@@ -2803,10 +2802,12 @@ CHORD_OFF_THE_SIDE_M = {
     # files (2026-11-20)
     TARTANE: 0.032,
     COASTGUARD_TARTANE: 0.032,
-    # package 90, the polacre, her two port bands and no wale: measured on her files (2026-12-10),
-    # 0.0002 m
-    POLACRE: 0.000,
-    POLACRE_OF_WAR: 0.000,
+    # package 90, the polacre: old, her two port bands and no wale, 0.0002 m (measured on her
+    # files, 2026-12-10); new, her wale (the owner's P-8) at its after end, x -12.0 where her side
+    # turns in to the transom, 0.0356 m on the trader and 0.0312 on the polacre of war, her port
+    # bands still 0.0002 (measured on her files, 2026-12-12)
+    POLACRE: 0.036,
+    POLACRE_OF_WAR: 0.031,
 }
 BANDS = """
     const H = P.formHull(d.hull);
