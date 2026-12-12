@@ -1464,3 +1464,10 @@ SCRATCH trunk+136+138: 138's truth 7-900 FAILS there at tests/test_replies_place
 == 2026-12-12 05:40 UTC ==
 SCRATCH trunk+136+138 (all of 138's tests, --slow): 49 passed, 1 FAILED = truth 7-900's last assertion (wants "... between ..."; with 136's lines the Renard's last mark is at the end tick -> "... at ... tick 7200"); passes on 138 ALONE (49 s). TOLD 138 at 05:40 (trig_011MYswhiijSw2R2BicvmBG1, fired): make the assertion hold for either form, pin each form on a state made for it, look for the same dependence elsewhere; NO second trunk merge needed; into ONE commit with the readers' findings (R1, R3 still out). AT 138's MERGE: run its tests on the merged tree.
 Scratch worktree $S/wtscratch (ce0aea1e) kept for now.
+
+== 2026-12-12 05:43 UTC ==
+*** 147 STEP 1b MERGED *** run 249 GREEN at attempt 2 (browser plans; all shards + lint at attempt 1); check 2029 green; both readers pass. MERGED --no-ff 26c39052 at f0d30fc9 (merged tree 1603279a = gated tree 987581c7 + my docs + LICENSE/README/pyproject); 52 heights tests pass on it; stamp e0c2b7eb5698e4e4. RECORD written before "## Package 70"; row 147; NUDGE 246 (the reader's form on the trunk). Key check 26 passed BEFORE the push. PUSHED 2204b528.
+TRUNK CHECK 2047 = 48937660708 on 2204b528 (queued): READ IT AND TELL THE OWNER. (Check 2030 on the licence push was CANCELLED by this newer push: 2047 covers both.)
+CHART SESSION TRIGGERED at 05:43 (trig_01NTZnu22DtvwpGd8Pppvnka, fired): step 2 = channel-west at full detail BEGINS; propose where the coast ends first (I rule the same hour); first into its hash: a-e (window sentence, 7-968 band, 7-963 literals, the block/bump/Podadera/pits, licences incl. GEBCO + Copernicus clauses + period charts' entries); the game's licence = PolyForm NC (say nothing of it in the manifest).
+NEXT NUDGE 247. NEXT FREE FAULT 120 (115-117 for 136's record; 119 to write: the leak's log at 18845).
+REMAINING: 136 run 248 attempt 2 (shards 0, 2); then tell the trunk's hash to 128-3, the road, 144 (and the ships session).
