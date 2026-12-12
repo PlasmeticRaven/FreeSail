@@ -13,6 +13,13 @@
   the stern is logged "Missed stays and wore round", not "Tacked".
 - **The wear's limit** (nudge 178, item 1): not counted while a lateen change the wear itself
   ordered is under way; at the limit, a ship steady on her new course has worn and is told so.
+  Nudge 240: worn there only with headway and no closer to the wind than her course by it, her
+  yards braced on to their marks before the line (A1, A1b); otherwise the line says how she lies
+  and names the order that serves (A1, B6).
+- **The eased mizen** (nudge 178, item 2; nudge 240, A2): the guarda-costa's tack with her jibs
+  in, her lateens left.
+- **Fault 85's stern watch and the wind at "ready about"** (nudge 240, B3): the wind crossing
+  back, and the knots said rounded.
 - **A manoeuvre given up with a lateen change in hand** (nudge 181; the xebec's report §19): the
   yards whose change is begun are handed on and finished, as a belay hands them on, and the line
   that gives it up names how they are left (`Runner._lateens_handed_on`). Shown on a wear given up
@@ -46,9 +53,9 @@ def _dipping(doc: dict) -> dict:
     return doc
 
 
-def _settle(path: Path | str, heading: float, kn: float) -> bytes:
+def _settle(path: Path | str, heading: float, kn: float, jibs_in: bool = False) -> bytes:
     """Under plain sail by the wind from 5 knots, her sails trimmed: 900 s (seed 7, a steady
-    wind from the north)."""
+    wind from the north); `jibs_in`, her jibs taken in after 200 s."""
     scenario = Scenario(
         wind_from_deg=0.0,
         wind_speed_kn=kn,
@@ -60,6 +67,8 @@ def _settle(path: Path | str, heading: float, kn: float) -> bytes:
     world = make_world(7, path, scenario)
     world.submit("set plain sail")
     for i in range(900):
+        if i == 200 and jibs_in:
+            world.submit("take in the jibs")
         if i % 120 == 0 and i > 300:
             world.submit("trim sails")
         world.tick()
@@ -284,9 +293,14 @@ def brig_settled() -> bytes:
 def test_at_the_wears_limit_her_heading_tells_whether_she_has_worn(brig_settled):
     """Nudge 178, item 1, ruling (b): at the limit the words are told from her heading. The brig's
     wear in 15 kn comes steady on her new course at 449 s, her yards braced round till she is worn
-    at 472 s. With her limit reached in that time, she has worn and is told so, at that second;
-    with it reached before she has come to, she would not come round, as before. (The merchant
-    xebec's was given up at 901 s, steady on ENE since 894 s: her report §8, question 1.)"""
+    at 472 s. With her limit reached in that time, she has worn and is told so; with it reached
+    before she has come to, she would not come round, as before. (The merchant xebec's was given
+    up at 901 s, steady on ENE since 894 s: her report §8, question 1.)
+
+    Moved (the lead's nudge 240, A1b): told so at that second, 450 s, she was said "braced sharp
+    up" with her fore royal yard at 63.0 degrees of its 66 and her main royal at 62.0 of its 68,
+    and they lay so. Her yards are braced on to their marks now and she is told so when they are
+    there, at 472 s, as her wear ends with no limit; each at its mark then and 120 s on."""
     world = _restore(brig_settled)
     n0 = len(world.log.all())
     assert world.submit("wear ship").kind == "order.accepted"
@@ -300,12 +314,19 @@ def test_at_the_wears_limit_her_heading_tells_whether_she_has_worn(brig_settled)
         world.tick()
         assert not [e for e in world.log.all()[n0:] if e.kind in ENDS]
     assert wear.t == pytest.approx(449.0, abs=5) and wear.lateen_change is None
+    yards = wear.after + wear.head
+    marks = [y.brace_limit for y in yards]  # sharp up for the starboard tack
+    fore_royal = world.ship.spars["fore.royal.yard"]
+    assert units.rad_to_deg(fore_royal.brace_angle) == pytest.approx(63.0, abs=0.5)
+    assert units.rad_to_deg(fore_royal.brace_limit) == pytest.approx(66.0)
     wear.timing = {**wear.timing, "wear_timeout_s": wear.t}
-    world.tick()
-    ends = [e for e in world.log.all()[n0:] if e.kind in ENDS]
+    took, ends = _until_the_end(world, n0, 120)
     assert [e.kind for e in ends] == ["ship.wore"], [e.text for e in ends]
     assert ends[0].text.startswith("Wore ship; braced sharp up on the starboard tack")
-    assert wear.t < 472.0 - 10.0
+    assert [y.brace_angle for y in yards] == pytest.approx(marks)
+    assert wear.t == pytest.approx(472.0, abs=2)
+    world.run(120)
+    assert [y.brace_angle for y in yards] == pytest.approx(marks)
 
     world = _restore(brig_settled)
     n0 = len(world.log.all())
@@ -355,7 +376,11 @@ def test_a_wear_come_round_and_by_the_wind_at_her_limit_is_worn_on_the_heading_s
     worn and is told so, on the heading she is on. Old: "Could not wear: she would not come
     round." at 901 s (with fault 79's mend on `claude/pkg-90-anchor-words`, ", nor pay off. 'Box
     her off' pays her head off and fills her" after it, an order that does nothing for a ship
-    full and by)."""
+    full and by).
+
+    Kept true (the lead's nudge 240, A1): she has headway and lies no closer to the wind than her
+    course by it. Moved (A1b): told at 912 s where it was 901 s, her topsail and treou yards
+    braced on to their marks first, short of them at 901 s."""
     world = _under_way_off_groix_in_6_kn(path)
     n0 = len(world.log.all())
     assert world.submit("wear ship").kind == "order.accepted"
@@ -365,30 +390,268 @@ def test_a_wear_come_round_and_by_the_wind_at_her_limit_is_worn_on_the_heading_s
     assert [e.text for e in ends] == [
         "Wore ship; braced sharp up on the larboard tack, heading NW by W (299°)."
     ]
-    assert 300 + took == pytest.approx(901, abs=2)  # her limit, 900 s from the order
+    assert 300 + took == pytest.approx(912, abs=2)  # her limit, 900 s from the order, and 11 s
     assert 70.0 <= -_off(world) <= 80.0  # the wind on her larboard bow
     assert units.ms_to_knots(world.ship.dyn.u) >= 1.0
+    yards = [world.ship.spars[i] for i in ("main.topsail.yard", "main.treou.yard")]
+    assert [y.brace_angle for y in yards] == pytest.approx([-y.brace_limit for y in yards])
 
 
-def test_a_wear_come_round_and_not_come_to_at_her_limit_says_so_from_her_heading():
+@pytest.mark.parametrize(
+    "limit, lies",
+    [
+        (150.0, "and lies before the wind, the wind 159° on her larboard quarter"),
+        (200.0, "the wind 125° on the larboard quarter"),
+        (250.0, "the wind 95° abaft the larboard beam"),
+    ],
+)
+def test_a_wear_come_round_and_not_come_to_at_her_limit_says_so_from_her_heading(limit, lies):
     """Nudge 186, item 3, the other half: the tartane's wear of the case above, with her limit
     made 200 s. She has come round (the wind on her larboard side, coming to) and has the wind
     125 degrees on her larboard quarter there, abaft her new beam: she came round but would not
-    come to, and her heading says so. No order is named; none was measured to bring her to from
-    there. Old: "Could not wear: she would not come round." at 201 s."""
+    come to, and her heading says so. Old: "Could not wear: she would not come round." at 201 s.
+
+    Moved (the lead's nudge 240, B6): the order that serves is named, `box her off`, and it
+    serves: each case here is full and by on the larboard tack 600 s after it, 75 degrees off at
+    1.3 kn, "Boxed her off; braced sharp up on the larboard tack, full and by." (it was named
+    nowhere before). The bands: "on the quarter" from ten points to fourteen, "abaft the beam"
+    short of it (with her limit made 250 s, 95 degrees off; told "on the larboard quarter"
+    before), and from 150 degrees she lies before the wind (150 s, 159 degrees off)."""
     world = _under_way_off_groix_in_6_kn("data/ships/tartane.yaml")
     n0 = len(world.log.all())
     assert world.submit("wear ship").kind == "order.accepted"
     world.tick()
     wear = _wear_of(world)
-    wear.timing = {**wear.timing, "wear_timeout_s": 200.0}
+    wear.timing = {**wear.timing, "wear_timeout_s": limit}
     took, ends = _until_the_end(world, n0, 1000)
     assert [e.text for e in ends] == [
-        "Could not wear: she came round but would not come to, the wind 125° on the larboard "
-        "quarter."
+        f"Could not wear: she came round but would not come to, {lies}. 'Box her off' brings her "
+        "to the wind on this tack and fills her."
     ]
-    assert 1 + took == pytest.approx(201, abs=2)
-    assert wear.phase == "come_to" and 120.0 <= -_off(world) <= 130.0
+    assert 1 + took == pytest.approx(limit + 1, abs=2)
+    assert wear.phase == "come_to" and world.ship.dyn.tack == "larboard"
+    n1 = len(world.log.all())
+    assert world.submit("box her off").kind == "order.accepted"
+    world.run(600)
+    said = [e.text for e in world.log.all()[n1:]]
+    assert "Boxed her off; braced sharp up on the larboard tack, full and by." in said, said
+    assert world.ship.dyn.tack == "larboard" and 70.0 <= -_off(world) <= 80.0
+    assert units.ms_to_knots(world.ship.dyn.u) >= 1.0
+
+
+def test_a_wear_in_irons_at_her_limit_is_not_worn_and_names_the_order_that_gives_her_way():
+    """The lead's nudge 240, A1, case (i): the topsail-schooner off Groix road in 14 kn (seed 7,
+    the wind steady), `get under way`, and `wear ship` at tick 2199. She comes round onto the
+    larboard tack and lies there in irons, 43 degrees off the wind with 0.29 kn of sternway, till
+    her limit: she has not worn, and the line says how she lies and names the order that gives
+    her way, which does (full and by at six knots 300 s on). Old: "Wore ship; braced sharp up on
+    the larboard tack, heading W (268°)." at 3100 (`box her off` serves her too, full and by in
+    114 s; `set plain sail` is named, as `no_way_out` names it for a ship short of plain sail)."""
+    from datetime import datetime
+
+    from tests.test_ports import GROIX_ROAD, at_anchor_in
+
+    world = at_anchor_in(
+        GROIX_ROAD,
+        ship="data/ships/topsail-schooner.yaml",
+        chart="atlantic-east",
+        wind_kn=14.0,
+        start=datetime(1805, 6, 10, 10, 0),
+    )
+    assert world.submit("get under way").kind == "order.accepted"
+    while world.clock.tick < 2199:
+        world.tick()
+    n0 = len(world.log.all())
+    assert world.submit("wear ship").kind == "order.accepted"
+    took, ends = _until_the_end(world, n0, 1000)
+    assert [e.text for e in ends] == [
+        "Could not wear: she came round and lies 43° off the wind in irons, with half a knot of "
+        "sternway. 'Set plain sail' gives her way."
+    ]
+    assert world.clock.tick == pytest.approx(3100, abs=2)
+    assert world.ship.dyn.tack == "larboard" and -45.0 <= _off(world) <= -40.0
+    assert world.ship.dyn.u < 0.0
+    assert world.submit("set plain sail").kind == "order.accepted"
+    world.run(300)
+    assert world.ship.dyn.tack == "larboard" and 60.0 <= -_off(world) <= 75.0
+    assert units.ms_to_knots(world.ship.dyn.u) >= 4.0
+
+
+def test_a_guarda_costas_wear_in_irons_at_her_limit_names_the_order_that_gives_her_way():
+    """The lead's nudge 240, A1, case (ii), on a road rebuilt from the reader's words (their
+    harness is not in the tree): the guarda-costa by the wind on the larboard tack in 10 kn (seed
+    8), her jibs taken in, `tack ship and leave the lateens`, and `wear ship` a minute after the
+    tack's end. She comes round and lies in irons on the larboard tack, 48 degrees off with 0.27
+    kn of sternway, till her limit. Old: "Wore ship; braced sharp up on the larboard tack, heading
+    NE (46°)." (the reader's, 46.5 degrees off with 0.58 kn of sternway). `box her off` does not
+    serve her, with no head sail set (56 degrees off with sternway 900 s after it); `set plain
+    sail`, named, does."""
+    scenario = Scenario(
+        wind_from_deg=0.0, wind_speed_kn=10.0, ship_heading_deg=67.5, ship_speed_kn=5.0
+    )
+    world = make_world(8, "data/ships/coastguard-tartane.yaml", scenario)
+    world.submit("set plain sail")
+    for i in range(600):
+        if i % 120 == 0 and i > 240:
+            world.submit("trim sails")
+        world.tick()
+    world.submit("take in the jibs")
+    world.run(300)
+    n0 = len(world.log.all())
+    assert world.submit("tack ship and leave the lateens").kind == "order.accepted"
+    took, ends = _until_the_end(world, n0, 1200)
+    assert [e.kind for e in ends] == ["ship.tacked"], [e.text for e in ends]
+    world.run(60)
+    n0 = len(world.log.all())
+    assert world.submit("wear ship").kind == "order.accepted"
+    took, ends = _until_the_end(world, n0, 1000)
+    assert [e.text for e in ends] == [
+        "Could not wear: she came round and lies 48° off the wind in irons, with half a knot of "
+        "sternway. 'Set plain sail' gives her way."
+    ]
+    assert took == pytest.approx(901, abs=2)
+    assert world.ship.dyn.tack == "larboard" and world.ship.dyn.u < 0.0
+    assert not any(sl.is_set for sl in scripts.head_sails(world.ship))
+    assert world.submit("set plain sail").kind == "order.accepted"
+    world.run(300)
+    assert world.ship.dyn.tack == "larboard" and 60.0 <= -_off(world) <= 75.0
+    assert units.ms_to_knots(world.ship.dyn.u) >= 2.0
+
+
+def test_a_wear_for_a_course_abaft_the_beam_steady_at_her_limit_is_worn_for_it(brig_settled):
+    """The lead's nudge 240, B3: `_steady_on_her_new_course` is the one test that tells a wear for
+    a course with the wind abaft her beam worn at her limit. The brig by the wind in 15 kn,
+    `steer SW`, worn round for it: steady on it at 127 s, the wind 140 degrees on her starboard
+    quarter, her yards still being trimmed for it. With her limit reached there she is worn, her
+    yards trimmed for the course before the line; without the test, "she came round but would
+    not come to, the wind 140° on the starboard quarter" (measured with it taken out)."""
+    world = _restore(brig_settled)
+    n0 = len(world.log.all())
+    reply = world.submit("steer SW")
+    assert "she is worn round for it" in reply.text, reply.text
+    world.tick()
+    wear = _wear_of(world)
+    steady = units.deg_to_rad(5.0)
+    while (
+        wear.phase != "come_to"
+        or abs(units.wrap_pi(world.ship.dyn.heading - wear.new_course)) > steady
+    ):
+        world.tick()
+        assert not [e for e in world.log.all()[n0:] if e.kind in ENDS]
+    assert wear.for_the_course and wear.t == pytest.approx(127.0, abs=5)
+    assert 135.0 <= _off(world) <= 145.0  # abaft her beam, on the starboard quarter
+    wear.timing = {**wear.timing, "wear_timeout_s": wear.t}
+    took, ends = _until_the_end(world, n0, 300)
+    assert [e.text for e in ends] == [
+        "Wore ship; braced for the course ordered on the starboard tack, heading SW (225°)."
+    ]
+    course_rel = units.wrap_pi(world.wind.direction_from - wear.new_course)
+    ch = scripts.close_hauled_true_angle(world.ship)
+    yards = wear.after + wear.head
+    trims = [scripts.trim_angle(course_rel, y.brace_limit, ch) for y in yards]
+    assert [y.brace_angle for y in yards] == pytest.approx(trims)
+
+
+@pytest.mark.parametrize(
+    "heading, line",
+    [
+        (
+            160.0,
+            "Tacked; she lies before the wind, the wind on her larboard quarter, heading SSE "
+            "(160°).",
+        ),
+        (
+            200.0,
+            "Tacked; she lies before the wind, the wind on her starboard quarter, heading SSW "
+            "(200°).",
+        ),
+        (149.0, "Tacked; braced up on the starboard tack, heading "),
+    ],
+)
+def test_a_tack_ending_before_the_wind_says_she_lies_before_it_braced_on_no_tack(
+    brig_settled, heading, line
+):
+    """The lead's nudge 240, B4: a tack that ends 150 degrees or more off the wind says she lies
+    before the wind, the wind on the quarter it is on, and not that she is braced up on a tack
+    (`TackScript._before_the_wind_words`). The trading polacre (her file is not in this tree),
+    tacked on the trial harness of nudge 195 from 17 kn, ended so in 7 tacks of 40 and from 20 kn
+    in 2, 151 to 178 degrees off: "Missed stays and wore round; she lies before the wind, the wind
+    on her larboard quarter, heading S by E (167°)." where it was "...; braced up on the larboard
+    tack, heading S by E (167°), but she has fallen off: she lies 165° off the wind with three
+    knots of way." (the reader's 4 of 19 and 3 of 40, 153 to 172 degrees off). No ship in this
+    tree ends so on a harness here, so the line is read as her end reads it, from a tack in hand
+    with her head put where the end would find it: the brig's, from the larboard tack in 15 kn;
+    short of 150 degrees, as before."""
+    world = _restore(brig_settled)
+    assert world.submit("tack ship").kind == "order.accepted"
+    world.tick()
+    runner = world.ship.extra["evolutions"]
+    (inst,) = [i for i in runner.instances if isinstance(i.script, scripts.TackScript)]
+    assert world.wind.direction_from == 0.0  # her settle's steady wind from the north
+    world.ship.dyn.heading = units.deg_to_rad(heading)
+    said = runner._format(inst, inst.evo.on_complete.log)
+    assert said.startswith(line) and "fallen off" not in said, said
+    assert ("braced up" in said) is (heading == 149.0), said
+
+
+def test_the_stern_watch_unsays_round_by_the_stern_when_the_wind_crosses_back():
+    """The lead's nudge 240, B3, fault 85's watch (`TackScript._watch_the_stern`): the wind abaft
+    her beam on her old tack's side and then on the new, she has gone round by the stern; crossed
+    back to the old side, she has not, and the end's line is "Tacked" (only the crossing to the
+    new side was tested). Forward of the beam the side is forgotten."""
+    import math
+
+    tack = scripts.TackScript.__new__(scripts.TackScript)
+    tack.sign = 1.0  # from the starboard tack: the wind on her starboard side is the old side
+    aft = math.radians(150.0)
+    tack._watch_the_stern(aft)
+    assert not tack.by_the_stern and tack.aft_side == 1.0
+    tack._watch_the_stern(-aft)
+    assert tack.by_the_stern and tack.aft_side == -1.0
+    tack._watch_the_stern(aft)
+    assert not tack.by_the_stern and tack.aft_side == 1.0
+    tack._watch_the_stern(math.radians(-60.0))
+    assert tack.aft_side == 0.0
+    tack._watch_the_stern(-aft)
+    assert not tack.by_the_stern  # the side forgotten: no crossing seen
+
+
+@pytest.mark.parametrize("kn, said", [(18.6, "19 knots"), (17.4, "17 knots")])
+def test_the_wind_at_ready_about_is_said_in_whole_knots_rounded(kn, said):
+    """The lead's nudge 240, B3: the wind said at "ready about" from a fresh breeze
+    (`TackScript._say_held_aback`) is rounded to the whole knot, not cut down: 18.6 kn is "19
+    knots" (the knots cut down, it was "18 knots", and no test told it, the pins being at 19.4
+    and 25 kn)."""
+    tack = scripts.TackScript.__new__(scripts.TackScript)
+    tack.ship = load_ship("data/ships/brig.yaml")
+    tack.held_aback_kn = kn
+    tack._say_held_aback()
+    assert tack.ship.notes[-1][2] == (
+        f"The wind {said}, a fresh breeze: {scripts.HELD_ABACK_WORDS}"
+    ), tack.ship.notes[-1][2]
+
+
+def test_the_guarda_costa_with_her_jibs_in_comes_to_the_new_tack_with_her_mizen_eased():
+    """The lead's nudge 240, A2 (nudge 178, item 2, ruling (a)): at the tack's final trim the
+    aftermost lateen eased as she pays off is left eased for the paid-off branch to draw
+    (`TackScript._draw_on_new_tack`). The guarda-costa by the wind on the starboard tack in 10 kn,
+    her jibs taken in after 200 s, `tack ship and leave the lateens`: tacked at 158 s on ENE (68°)
+    (her lateens on their masts, as the order leaves them), and 300 s on 67 degrees off at 1.8
+    kn. With the ease drawn at the final trim (the three lines
+    taken out): 408 s, "heading NE (49°)", and 300 s on 48 degrees off with half a knot of
+    sternway (docs/dev/TuningNotes.md, "The eased mizen")."""
+    world = _restore(_settle("data/ships/coastguard-tartane.yaml", 292.5, 10.0, jibs_in=True))
+    assert not any(sl.is_set for sl in scripts.head_sails(world.ship))
+    n0 = len(world.log.all())
+    assert world.submit("tack ship and leave the lateens").kind == "order.accepted"
+    took, ends = _until_the_end(world, n0, 900)
+    assert [e.text for e in ends] == [
+        "Tacked; braced up on the larboard tack, heading ENE (68°), the lateens on their masts."
+    ], [e.text for e in ends]
+    assert took == pytest.approx(158, abs=5)
+    world.run(300)
+    assert world.ship.dyn.tack == "larboard" and 60.0 <= -_off(world) <= 75.0
+    assert units.ms_to_knots(world.ship.dyn.u) >= 1.5
 
 
 # ---------------------------------------------------------------------------

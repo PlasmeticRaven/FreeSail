@@ -45380,3 +45380,73 @@ The trunk (`39be160c`, the anchor words merged at `08e530ec`) is merged into `cl
 
 ### Pins moved
 None known at the merge. The fast tier (the push check), `every_hull`, the slow tier, pace and every pinned long day are run on the merge commit and given in the engine's report before it is named (the lead's nudge 209); a pin they move is declared here, old beside new, in the commit after.
+
+## The tack reading, one pass on the wear's end (the lead's nudge 240), 2026-12-12
+
+The wear's line at her limit, and the small list with it. The polacre's reading itself holds; nothing here moves a tack's timing.
+
+### The wear's end at her limit (A1, A1b, B6)
+`WearScript._at_her_limit`. Her heading and her way are read at the limit:
+- **Worn** (`_worn_at_her_limit`) only with headway (`WAY_ON_KN`) and either steady on her new course or by the wind on her new tack no closer than her course by it less `steady_deg` (`_by_the_wind_on_her_new_tack`, which took any heading forward of the new beam before). Her yards are then braced on to their marks for the tack or the course (`_brace_out`, at the wear's own `brace_rate_deg_s`). She is read again when they are there: worn still, she is told so, on the heading she is on then where she has no course to steer. Her lugs, settees and lateens are left as a wear given up leaves them, as before.
+- **Come round and not worn**, forward of the new beam (A1): "she came round and lies 43° off the wind in irons, with half a knot of sternway. 'Set plain sail' gives her way." "In irons" is said closer than her course by the wind with no headway; with headway, ", closer than her course by it". Her way is said to the half knot, and "no way on her" under a quarter knot. The order named is the one `no_way_out` names (fault 80's rule): `set plain sail` for a ship short of it in under 22 kn, `trim sails` for an all-lateen hull with it set, none otherwise.
+- **Come round and not come to**, abaft the new beam (B6): "the wind 95° abaft the larboard beam" short of ten points, "the wind 125° on the larboard quarter" from ten points, "and lies before the wind, the wind 159° on her larboard quarter" from 150 degrees (`BEFORE_THE_WIND_DEG`). Each with "'Box her off' brings her to the wind on this tack and fills her" short of 170 degrees (`WEAR_BOX_OFF_DEG`). From 170 degrees no order is named.
+- **Not come round:** "she would not come round", as before.
+
+Measured. Every figure below is on this tree with the tree on `PYTHONPATH`, `freesail.__file__` printed from it. The orders tried after each end were tried from the end as aad5a402 leaves her: old, those ends in irons were "Wore ship", with the bowlines steadied out.
+- **The reader's two cases.**
+  - (i) The topsail-schooner off Groix road in 14 kn (seed 7), `get under way`, `wear ship` at tick 2199. Old: "Wore ship; braced sharp up on the larboard tack, heading W (268°)." at 3100, 42.8 degrees off with 0.29 kn of sternway. New: "Could not wear: she came round and lies 43° off the wind in irons, with half a knot of sternway. 'Set plain sail' gives her way." `set plain sail` has her full and by, 68 degrees off at 6.0 kn, 300 s on; `box her off` did too, in 114 s.
+  - (ii) The guarda-costa, on a road rebuilt from the reader's words: their harness is not in the tree. In 10 kn by the wind on the larboard tack (seed 8): her jibs in, `tack ship and leave the lateens`, then `wear ship` a minute after the tack's end. Old: "Wore ship; braced sharp up on the larboard tack, heading NE (46°)." 48.4 degrees off with 0.27 kn of sternway. New: "she came round and lies 48° off the wind in irons, with half a knot of sternway. 'Set plain sail' gives her way." `set plain sail` sets her jib and has her 71 degrees off at 2.6 kn 300 s on. `box her off` left her 56 degrees off with sternway; no head sail was set.
+  - The reader's figures for (ii) were 2758 and 46.5 degrees off with 0.58 kn of sternway. The rebuilt road is not theirs.
+- **At her limit of 900 s, on two roads.** Seventeen committed ships; the five boats have no anchor road. The roads: `wear ship` a minute after `get under way` off Groix road in 6, 10, 14 and 20 kn; and by the wind from the north in 10 and 15 kn with her jibs taken in after a tack. Ten of the ships were also run on both roads in 25 kn.
+  - In 10 to 20 kn, ten wears ended in irons on the new tack, on seven ships. 600 s after the order, by the wind on that tack:
+    - `set plain sail`: all ten;
+    - `box her off`: seven (not the guarda-costa twice, nor the frigate, which had 0.6 kn of headway);
+    - `keep her full and by`: none.
+  - In 25 kn, nine ended so. No order is named, as `no_way_out` names none there. `set plain sail` left the frigate with sternway; `box her off` served four.
+  - The tartanes in 6 kn and the three-decker were by the wind with headway at the limit, and are worn as before.
+- **With her limit cut to 150, 200 and 250 s** off Groix road in 6, 10 and 14 kn, twelve ships.
+  - Of the 44 given up between 90 and 169 degrees off, each was by the wind on that tack 600 s after `box her off`: 62 to 75 degrees off, at 0.96 to 5.37 knots.
+  - Of the three given up 175 to 178 degrees off, none was. The tartane's two lay 103 degrees off at 0.7 kn on the other tack, and the corvette came to on it.
+  - Of the fourteen given up forward of the beam in irons or closer than their course by it, `set plain sail` served eleven: not the bilander twice, nor the hermaphrodite brig. `box her off` served twelve.
+  - `keep her full and by` served fewer in each band than either order: 22 of the 44, and 6 of the fourteen.
+- **The tartane off Groix in 6 kn** (the tests' road), her limit made 150, 175, 200, 225 and 250 s. The lines read 159 degrees "before the wind", 142 and 125 "on the quarter", 109 and 95 "abaft the beam". `box her off` had each full and by on the larboard tack 600 s on, 75 degrees off at 1.3 kn: "Boxed her off; braced sharp up on the larboard tack, full and by."
+  - At 275 s she was by the wind with headway, 85 degrees off. Her yards were braced on for 106 s, and she was told "Wore ship" when they were there, on the heading she was on then.
+
+### Pins moved, old beside new
+- `tests/test_tack_reading.py::test_at_the_wears_limit_her_heading_tells_whether_she_has_worn` (A1b), the brig in 15 kn, her limit reached at 449 s.
+  - Old: "Wore ship; braced sharp up on the starboard tack" at 450 s, her fore royal yard at 63.0 degrees of its 66 and her main royal at 62.0 of its 68, and so they stayed.
+  - New: the same words at 472 s, every yard at its mark then and 120 s on. 472 s is when her wear ends with no limit.
+- `tests/test_tack_reading.py::test_a_wear_come_round_and_by_the_wind_at_her_limit_is_worn_on_the_heading_she_is_on`, both tartane files, kept true (A1): 74 degrees off at 1.3 kn. The same line, "Wore ship; braced sharp up on the larboard tack, heading NW by W (299°).", at 912 s where it was 901 s: her topsail and treou yards are braced on to their marks first.
+- `tests/test_tack_reading.py::test_a_wear_come_round_and_not_come_to_at_her_limit_says_so_from_her_heading` (B6), her limit made 200 s.
+  - Old: "Could not wear: she came round but would not come to, the wind 125° on the larboard quarter."
+  - New: the same, then "'Box her off' brings her to the wind on this tack and fills her."
+  - Two cases are added beside it. At 150 s: "and lies before the wind, the wind 159° on her larboard quarter" (old: "the wind 159° on the larboard quarter"). At 250 s: "the wind 95° abaft the larboard beam" (old: "on the larboard quarter").
+  - In each, `box her off` has her full and by on that tack 600 s on.
+- `tests/test_lateen_whole.py::test_from_a_fresh_breeze_the_polacre_is_put_in_stays_as_a_ship_and_told_so` (B5, B1).
+  - The words at "ready about". Old: "she will hardly stay in it, and missing stays she is brought round by the stern onto the new tack; the order is carried out so." New: "she may miss stays in it, and missing them she most often comes round by the stern."
+  - Seed 36 in 25 kn is pinned again: "The wind 26 knots, a strong breeze: ...". She hangs and is told "Missed stays and wore round; braced up on the larboard tack, heading ENE (67°).", 665 m to windward. She was dropped from the hung-in-stays test when her build was read.
+  - The ends of seeds 39 and 13 are pinned whole with it, as measured: "... heading NE by E (55°)." and "Tacked; ... heading ENE (65°).". Each was pinned before by its first words alone.
+- Renamed (B2), each for what the path unpatched does; the old names stand in the notes above as they were:
+  - `test_a_tack_that_falls_back_on_her_old_tack_has_missed_stays` is now `test_her_foresail_taken_in_the_polacre_is_tacked_by_the_head`;
+  - `test_a_tack_fallen_back_that_comes_round_before_its_end_is_a_tack` is now `test_at_twenty_knots_the_polacre_comes_through_without_falling_back_and_is_tacked`.
+
+### The tack's end before the wind (B4)
+`TackScript._before_the_wind_words`, with `{braced_on}` in `data/evolutions/tack.yaml`'s end line. From 150 degrees off she is said to lie before the wind, the wind on the quarter it is on, and not to be braced up on a tack. Neither the course's words nor her falling off are said there.
+
+Measured on the trading polacre (her file at `claude/pkg-90-polacre`, ea1f7ecdf, run from scratch; it is not in this tree), on the trial harness of nudge 195. In 17 kn, 7 tacks of 40 ended so; in 20 kn, 2 of 40. All went round by the stern, 151 to 178 degrees off, the wind on the larboard quarter. On aad5a402 the nine end at the same second and on the same heading; only the words move. Seed 0 in 17 kn:
+- Old (aad5a402): "Missed stays and wore round; braced up on the larboard tack, heading S by E (167°), but she has fallen off: she lies 165° off the wind with three knots of way."
+- New: "Missed stays and wore round; she lies before the wind, the wind on her larboard quarter, heading S by E (167°)."
+
+Short of 150 degrees, as before ("..., but she has fallen off: she lies 149° off the wind with three knots of way."). No ship in this tree ends so on a harness here. The test reads the end's line from a tack in hand with her head put there.
+
+### The new truths
+- A1:
+  - `test_a_wear_in_irons_at_her_limit_is_not_worn_and_names_the_order_that_gives_her_way` (case (i));
+  - `test_a_guarda_costas_wear_in_irons_at_her_limit_names_the_order_that_gives_her_way` (case (ii));
+  - each fails on aad5a402 with "Wore ship; ...".
+- A2: `test_the_guarda_costa_with_her_jibs_in_comes_to_the_new_tack_with_her_mizen_eased`. The guarda-costa in 10 kn, jibs in, lateens left, tacked at 158 s on ENE (68°) and 67 degrees off at 1.8 kn 300 s on. With the three eased-mizen lines of `_draw_on_new_tack` taken out it fails: "Tacked; braced up on the larboard tack, heading NE (49°), the lateens on their masts, but she has not paid off: she lies 49° off the wind with no way on her."
+- B3:
+  - `test_a_wear_for_a_course_abaft_the_beam_steady_at_her_limit_is_worn_for_it`: the brig, `steer SW`, worn for it, steady at 127 s. With `_steady_on_her_new_course` taken out: "she came round but would not come to, the wind 140° on the starboard quarter".
+  - `test_the_stern_watch_unsays_round_by_the_stern_when_the_wind_crosses_back`: fault 85's watch, the crossing back to the old side. With `by_the_stern` set on any change of side it fails: she is still said to have gone round by the stern after the wind has crossed back.
+  - `test_the_wind_at_ready_about_is_said_in_whole_knots_rounded`: 18.6 kn is "19 knots". Seed 36's "26 knots" above tells it too. With the knots cut down and not rounded it fails: "The wind 18 knots, a fresh breeze: ...".
+- B4: `test_a_tack_ending_before_the_wind_says_she_lies_before_it_braced_on_no_tack`. On aad5a402 its cases at 160 and 200 degrees fail: "Tacked; braced up on the starboard tack, heading ENE (69°).", her new course and not her heading. The case at 149 degrees passes on both.

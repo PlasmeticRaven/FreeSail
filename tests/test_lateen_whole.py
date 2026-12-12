@@ -1344,21 +1344,40 @@ def test_the_polacre_hung_in_stays_comes_round_with_her_mizen_hauled_to_windward
     assert ground > 0.0, ground
 
 
-HELD_ABACK = (
-    "she will hardly stay in it, and missing stays she is brought round by the stern onto the new "
-    "tack; the order is carried out so."
-)
+HELD_ABACK = "she may miss stays in it, and missing them she most often comes round by the stern."
 
 
 @pytest.mark.parametrize(
-    "seed, knots, wind, end",
+    "seed, knots, wind, end, hangs, ground_m",
     [
-        (39, 20.0, "19 knots, a fresh breeze", "Missed stays and wore round"),
-        (13, 25.0, "25 knots, a strong breeze", "Tacked"),
+        (
+            39,
+            20.0,
+            "19 knots, a fresh breeze",
+            "Missed stays and wore round; braced up on the larboard tack, heading NE by E (55°).",
+            False,
+            538.0,
+        ),
+        (
+            13,
+            25.0,
+            "25 knots, a strong breeze",
+            "Tacked; braced up on the larboard tack, heading ENE (65°).",
+            True,
+            590.0,
+        ),
+        (
+            36,
+            25.0,
+            "26 knots, a strong breeze",
+            "Missed stays and wore round; braced up on the larboard tack, heading ENE (67°).",
+            True,
+            665.0,
+        ),
     ],
 )
 def test_from_a_fresh_breeze_the_polacre_is_put_in_stays_as_a_ship_and_told_so(
-    seed, knots, wind, end, tmp_path
+    seed, knots, wind, end, hangs, ground_m, tmp_path
 ):
     """The lead's nudge 204: from a fresh breeze (`scripts.READING_TACK_KN`, 17 kn, of the mean
     wind her people feel), her build is not read; her main yards are held aback in stays as a
@@ -1367,7 +1386,18 @@ def test_from_a_fresh_breeze_the_polacre_is_put_in_stays_as_a_ship_and_told_so(
     "she is put in stays as ordered", the lateen's line at the order over 22 kn, which is not
     said of her. Seed 39 in 20 kn, read before and hung and came round (872 m, the test before
     this one), now wears round by the stern, 538 m to windward; seed 13 in 25 kn hangs and comes
-    round by the head as she did with the reading taken away (590 m)."""
+    round by the head as she did with the reading taken away (590 m).
+
+    Moved (the lead's nudge 240, B5): the words at "ready about" say what the tables show and
+    promise nothing, "she may miss stays in it, and missing them she most often comes round by the
+    stern."; they were "she will hardly stay in it, and missing stays she is brought round by the
+    stern onto the new tack; the order is carried out so.", and seed 13 hangs and comes round by
+    the head. Pinned again (B1): seed 36 in 25 kn, the one tack at 25 kn that goes round by the
+    stern, dropped from the test before this one when her build was read and declared there; she
+    hangs and wears round, "Missed stays and wore round; braced up on the larboard tack, heading
+    ENE (67°).", 665 m to windward, the mean wind at the order said "26 knots" (rounded, as
+    `TackScript._say_held_aback` says it). The ends of seeds 39 and 13 pinned whole with it, as
+    measured on this tree."""
     said, ground = _polacre_tack(seed, knots, tmp_path)
     assert said[:2] == [
         "Ready about. Helm's a-lee; ease off the head sheets; haul aft the mizen sheet; the "
@@ -1376,9 +1406,9 @@ def test_from_a_fresh_breeze_the_polacre_is_put_in_stays_as_a_ship_and_told_so(
     ], said
     assert scripts.HELD_ABACK_WORDS == HELD_ABACK
     assert not any("put in stays as ordered" in x for x in said), said
-    assert said[-1].startswith(f"{end}; braced up on the larboard tack"), said
-    assert ("she hangs in stays" in " ".join(said)) is (end == "Tacked"), said
-    assert ground == pytest.approx(538.0 if seed == 39 else 590.0, abs=5.0), ground
+    assert said[-1] == end, said
+    assert ("she hangs in stays" in " ".join(said)) is hangs, said
+    assert ground == pytest.approx(ground_m, abs=5.0), ground
 
 
 # ---------------------------------------------------------------------------
@@ -2739,7 +2769,7 @@ def _tack_from(world) -> list[tuple[str, str]]:
     return [(e.kind, e.text) for e in _after(world, n0)]
 
 
-def test_a_tack_that_falls_back_on_her_old_tack_has_missed_stays(polacre, monkeypatch):
+def test_her_foresail_taken_in_the_polacre_is_tacked_by_the_head(polacre, monkeypatch):
     """Nudge 51, item 4: the polacre probe, her foresail taken in, tacks, her mizen is shifted in
     stays, and she falls back on her old tack: she has not come round and has missed stays, told
     so in the game's own words, her mizen said where it lies as she misses. Before, "Tacked;
@@ -2751,7 +2781,11 @@ def test_a_tack_that_falls_back_on_her_old_tack_has_missed_stays(polacre, monkey
     Moved (the lead's nudge 177, her tack read by her build: her head yards abaft a bare fore
     mast, swung at "mainsail haul", `scripts.head_yards_abaft_a_bare_mast`): she no longer falls
     back. Old beside new: with the reading off she misses stays in those words, as before; with it
-    she is tacked, "Tacked; braced up on the larboard tack, heading ENE (68°)."."""
+    she is tacked, "Tacked; braced up on the larboard tack, heading ENE (68°).".
+
+    Renamed (the lead's nudge 240, B2), for what the path unpatched does: it was
+    `test_a_tack_that_falls_back_on_her_old_tack_has_missed_stays`, kept true only with the
+    reading taken away."""
     world = _from(polacre)
     world.submit("take in the foresail")
     world.run(270)
@@ -2800,7 +2834,9 @@ def _tack_at_20_knots(world) -> tuple[float, list]:
     return fell_back, _after(world, n0)
 
 
-def test_a_tack_fallen_back_that_comes_round_before_its_end_is_a_tack(polacre, monkeypatch):
+def test_at_twenty_knots_the_polacre_comes_through_without_falling_back_and_is_tacked(
+    polacre, monkeypatch
+):
     """Nudge 51, item 4, read where the tack ends: the polacre probe at 20 knots, her head through
     the wind, falls back on her old side with two knots of sternway and is round on the new tack
     by the end, "Tacked; ... heading E by N (76°).". Read as she fell back, she was called missed
@@ -2817,7 +2853,11 @@ def test_a_tack_fallen_back_that_comes_round_before_its_end_is_a_tack(polacre, m
 
     Unmoved by the reading by the wind (the lead's nudge 204, `scripts.READING_TACK_KN`): two
     minutes after the wind is made 20 kn from her settling's 15, the mean wind her people feel at
-    the order is 16.0 kn, a moderate breeze, and her build is read as before."""
+    the order is 16.0 kn, a moderate breeze, and her build is read as before.
+
+    Renamed (the lead's nudge 240, B2), for what the path unpatched does: it was
+    `test_a_tack_fallen_back_that_comes_round_before_its_end_is_a_tack`, kept true only with the
+    reading taken away."""
     fell_back, after = _tack_at_20_knots(_from(polacre))
     assert fell_back <= 2 * units.POINT
     kinds = [e.kind for e in after]
