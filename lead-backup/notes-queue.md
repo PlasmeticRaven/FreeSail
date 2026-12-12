@@ -1452,3 +1452,8 @@ READERS OUT: M2 (road seeds) only.
 == 2026-12-12 05:24 UTC ==
 136 RUN 248 (48920402326): shard 4 GREEN; lint, browser plans, shards 1, 3, 4, 5 green; shards 0 and 2 failed on known clock tests alone -> FORCE-CANCELLED the queued pace job, rerun-failed-jobs: ATTEMPT 2 QUEUED (shards 0, 2 + pace). THE ONE RE-RUN IS SPENT. ON shards 0 and 2 GREEN at attempt 2: MERGE 136 (check 2028 green; both readers pass).
 144's check 2040 CANCELLED (the hash is going back).
+
+== 2026-12-12 05:28 UTC ==
+138 THIRD PASS NAMED (its trigger, 05:26): 8f117a86 on claude/pkg-138 (builder's work ends 25fd2234; trunk 3e77969e merged). A1 built as the FULL check (copy at the tick, run on to the first mark at or past it; clock marks every ten minutes); cost up to 14.3% but <= 1.13 s. MY RULING: KEEP THE FULL CHECK, marks at ten minutes (trigger trig_01MNy4VgyFe2BZVn1LGqvHBb fired 05:28). STAGED $S/wt138c on trunk 3e77969e: CLEAN, 18 files, lint/sweeps/gen clean, tree f955e584. Pushed claude/trial-5 bf03032c; whole suite DISPATCHED. READERS RESUMED on $S/rev138c: R1 (saves) a2654263412de5669 -> R1/pass3; R3 (code) accefcee5bfe8f0a4 -> R3/pass3.
+SCRATCH (trunk + 136 + 138 at $S/wtscratch, commit ce0aea1e): merges clean by git; RUNNING 138's tests there (bg bgbiz11rv -> $S/scratch-136-138.log: --slow tests/test_replies_placed.py tests/test_replay.py -x). IF GREEN: 138 needs no second merge for 136; if red: tell 138 the trunk's hash after 136.
+READERS OUT: M2 (road seeds), R1, R3 (138).
