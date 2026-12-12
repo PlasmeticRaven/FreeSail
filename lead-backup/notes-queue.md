@@ -1234,3 +1234,9 @@ SO FAR on the hash: aground 2, 3, 6, 12; clean 1, 4, 7. (Builder: 2, 3, 6, 9, 10
 SECOND LIST SENT TO 144 at 00:43 (trigger): A1 7-915 (control calls every reading tool, forms of each nation from the game's tables, false colours, both runs searched, door vs bare run; plant N1, N2); A2 PINS: counts/states exact, figures to a band (larger of 2% and two units of the last place; a tick 2 min; minutes_out 5 min) — I WITHDREW my B4 "narrow"; A3 in irons = two minutes or more, no tack/wear in hand; B1-B7 small; C carried; D tiers as before. Cloud run 244 / check 2009 CANCELLED.
 OPEN GATES NOW: K 138 (cloud green; R3 FAIL; waiting R1), L 134 road (cloud queued; M1 pending; my seeds batch_c running), O 147 step 1b second pass (J2 PASS WITH FINDINGS; J1 pending; run 245 / check 2015). BACK with builders: 128-3 (N2 addendum pending), 144 (second list), heave-to (2df623fa unnamed).
 FAULTS TO WRITE at the next docs push: 110 (tideway "full and by" line untrue during a sternboard, tick 39851; package 144's finding 13); add to 104 the late reply never judged (ticks 5820/5880; 4080/5472).
+
+== 2026-12-12 00:48 UTC (check-in) ==
+Cloud: 134's check 2006 IN PROGRESS, run 242 queued; 147-1b's run 245 / check 2015 queued. Load 15.
+My 134 seeds: batch_c running (hash 5, 8 started 00:41; then 9, 10); batch_d (hash 11) after.
+Readers still out: R1 (138, the owner's saves), M1 (134 code), N2 (128-3 runs), J1 (147-1b engine).
+Ships' branches unchanged since last look: heave-to 2df623fa, tack-reading aad5a402, xebec-words 0e84ea76, seats 27b51b3c, credits fa7cf2c6; pkg-136 fb3f04e2. None named.
