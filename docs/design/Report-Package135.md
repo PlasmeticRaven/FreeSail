@@ -1,3 +1,102 @@
+# Package 135, step 3 merged with package 136 (report)
+
+The pilot's builder, 12 December 2026, for the lead. The coordinating session's order after
+package 136 was merged (trunk a0a79b6c, the lead's nudge 247 at 74cea572): merge the trunk into
+step 3 before its tiers run, sail again each pinned long day that both moved, and set the old
+beside the new with both causes named. It also asked that step 3's fourth hash (71c7c067, the
+parity table) sit on `pkg-135-frame`, so that there is one branch to name. The reports below this
+one stand where it does not speak.
+
+## In a line
+
+**Merged at 7fc11fc6 with the trunk at 21cb4e84; the nine days sailed again on the merged tree, each
+the trunk's line for line with step 3's colours lines added, and step 3's with 136's lines added;
+nothing else met.** Step 3's tiers had not begun, so they run on 7fc11fc6, after step 2's.
+
+## 0. The hash
+
+- **7fc11fc6 on `pkg-135-frame`:** the merge of 71c7c067 (step 3's fourth hash) and the trunk at
+  21cb4e84 (package 136, and the lead's nudges 247 and 248). 71c7c067 sits on the third hash's
+  report (85f37899), so the branch moves forward and nothing is lost from it.
+- **The rules' fingerprint** (`core.world.fingerprint_of`): a9b641329046f560 on 7fc11fc6;
+  16ec5d91326c79b1 on 71c7c067, 96d392e93f19597c on the trunk.
+- **Conflicts:** in `tests/test_captain_trials.py` and `tests/test_known_truths.py` alone, as the
+  coordinating session foresaw: seventeen blocks, the nine days' pins. Each is resolved with both
+  sides' comments kept, the trunk's first, and a line of the merge with the figure measured.
+- **Step 3's tiers:** not begun when the order came (step 2's were still running, as they are), so
+  none was stopped. They run on 7fc11fc6 once step 2's end, with the recorder in them as before.
+- **Step 2's tiers** run on as they were, on its own base (0e7c5565); step 2's report names it.
+
+## 1. The nine days, sailed again
+
+Their notes are in `docs/dev/TuningNotes.md`, "Package 135, step 3 merged with package 136".
+
+
+- **How measured, not worked out by reading:** the ten tests that sail the nine days (truth 77
+  reads two of them) were run whole on three trees, step 3's (71c7c067), the trunk's (21cb4e84)
+  and the merged one, each with its own tree on the path (`freesail.__file__` printed). Every log
+  was written out line by line, its tick, kind, words and data, and the merged tree's set beside
+  each of the other two.
+- **On step 3's tree and the trunk's, all ten pass at their own pins; on the merged tree, before
+  the pins moved, all ten fail, on their lines and digests alone.**
+- **Each merged day is the trunk's, line for line, with step 3's colours lines added** at the ticks
+  step 3's notes give, and nothing else differing in words, tick or data.
+- **And it is step 3's with 136's lines added,** as 136's notes give them: the lookout's lines of
+  a sail standing towards her, of guns run out, and the report of one. On the station stranger,
+  also 136's lines of the private signal's reply (four out and five in by their words), and the
+  sixteen downstream that differ in their data alone at the digest's nine figures; 136's pass 1
+  counted the same four, five and sixteen.
+- **No colours line falls on a line 136 moved,** nor near one.
+
+| The pin | Step 3 | The trunk | Merged | Step 3's cause (tick) | 136's cause |
+|---|---|---|---|---|---|
+| the station stranger | 819, 843b7eacc0707614 | 819, 77e6037f2107c3f8 | 820, a705bbf489e4fde2 | colours down 57697 | the private signal's reply; the lookout |
+| the trade stranger | 1348, 41d9f99dada4391e | 1354, 0b1dc5860e8812ab | 1355, b19cdf22cb1015db | down 57820 | seven lines of the lookout and the report |
+| the trade in thick weather | 430, 230c27ef633c1df3 | 431, 2a7827a0c5c7f9f1 | 432, 5352bffc8784e977 | down 50976 | two lookout lines |
+| gate 5b's passage | 752, 37f536d64462baa6 | 753, 6a9b0a33e23385b7 | 754, 462777cb2aaf14fe | down 58060 | two |
+| gate 5b's schooner | 791, 7016a563d1e34f31 | 791, 12b707c5f095cb57 | 792, d0a0c74f5501b439 | down 58060 | one |
+| gate 5c's naval cruise (and truth 77) | 2272, fd440ab13c88234a | 2274, 3072cf0b83a8bee2 | 2278, feb705e62627619f | down 50841, 137238; up 79271, 165777 | six |
+| gate 5c's merchant passage (and truth 77) | 3141, af2743b60faff292 | 3144, 1523532f018480c4 | 3146, e8321fad7e412b0a | down 54259; up 82722 | five |
+| gate 6a's schooner on an intent | 2110, a9852f60ae096994 | 2111, bf2abd9170d3c4b6 | 2113, c67b8d961428b7ef | down 54277; up 82776 | three |
+| truth 78, the fake captain (the merchant's lines and 12) | 3153, 0759b38cdc3c2bea | 3156, 5ad83f27ccd6e5f9 | 3158, 7787a32ea862fa9e | down 54259; up 82722 | the merchant's five |
+
+- **The other pinned days were sailed on the merged tree too, and pass,** each as one side left
+  it. Gate 5a's day, the gale with sea room, Ushant under her lee, the passage in thick weather
+  and the blockade's day (truth 7-154) are step 3's, figure for figure: 136 moved none of them.
+  The squadron's day (truth 7-155), pinned by no digest, is the trunk's line for line in all four
+  of its logs: 136 moved it (the private signal's reply made at once), and step 3 adds nothing to
+  its two hours by day.
+
+## 2. Whether anything else met
+
+Seven files besides the two tests were changed on both sides; git merged each without a
+conflict, and each pair of changes is far apart. Read for meeting in meaning, not only in place:
+
+- **`freesail/world/lookout.py`.** On step 3's side, step 2's fault 93: `as_sent` takes a lookout
+  line's true distance and a mark's true bearing out of the data a client is sent. 136 adds new
+  lookout lines (`lookout.towards`, `lookout.guns_out`): their data hold the sail's id, her bearing
+  in words and whether she is to windward, and no distance or true bearing, so the door sends them
+  as they are, and nothing of the truth leaks through them. `_recognition` and the lights' order
+  are as they were: step 3 touches neither, and its two hunks in the file are fault 93's.
+- **`freesail/orders/signals.py`.** 136 gives `_start_hoist` the evolution that makes a hoist, for
+  the private signal's reply at once; its default is the old one. Step 3's hunks are the form of
+  "hoist the lights" by its verb (fault 112) and her colours down by order: no call of theirs
+  passes through the changed signature.
+- **`freesail/core/world.py`.** 136 reads the lookout between its looks (guns run out); step 3's
+  hunks are the sun's tick and the colours by the hour. They run in different places of the tick.
+- **`freesail/combat/action.py`.** 136 holds the small arms when she strikes (the owner's note
+  14); step 3 hoists her true colours at a shot fired by night with them down by the hour. Struck
+  stays struck under both.
+- **`tests/conftest.py`, `pyproject.toml`, `docs/dev/TuningNotes.md`:** step 3's day fixtures
+  and 136's helpers; step 2's Playwright dependency and the trunk's licence line; each side's own
+  sections. Nothing shared.
+
+## 3. Files
+
+The merge touches `tests/test_captain_trials.py`, `tests/test_known_truths.py` (the nine days'
+pins and their comments), `docs/dev/TuningNotes.md` (the section named above) and this report;
+every other file is as git merged it.
+
 # Package 135, step 3's third hash: the colours across the sunset (report)
 
 The pilot's builder, 12 December 2026, for the lead. The brief is the lead's nudge 244 (trunk
