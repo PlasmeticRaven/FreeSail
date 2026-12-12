@@ -1263,8 +1263,10 @@ def _marks(block: dict[str, Any]) -> list[tuple[int, int, str, bool]]:
 
 
 def marked(data: dict[str, Any]) -> bool:
-    """Whether a save marks its logs along their length (package 138, its second pass)."""
-    return any(_marks(b) for _hid, b in _log_blocks(data))
+    """Whether a save marks its logs along their length (package 138, its second pass): one
+    written by a build that does, whether or not its game ran long enough to make a mark (a
+    log of nine lines in its first ten minutes has none, and is checked at its end)."""
+    return any("log_marks" in b or "log_ticks" in b for _hid, b in _log_blocks(data))
 
 
 def _mark_past(block: dict[str, Any], until: int, end: int) -> int:
@@ -1320,7 +1322,10 @@ def log_parting(
         after, reached = t, t
     if isinstance(saved_end, dict):
         if len(log) != saved_end.get("lines") or log.digest() != saved_end.get("digest"):
-            return reached, (after if marks else -1, end)
+            # after -1: a save of the first build, its log kept at its end alone; a save of
+            # this one too short for a mark parts between its start and its end
+            first_build = not marks and "log_marks" not in block and "log_ticks" not in block
+            return reached, (-1 if first_build else after, end)
         return WHOLE, None
     return reached, None
 
@@ -1465,11 +1470,13 @@ def _notes_words(
     the earliest first, four at most and the count of the rest with their earliest."""
 
     def counted(n: dict[str, Any]) -> str:
-        if n["of"] == 0:
-            return f"{n['differ']} {'entry' if n['differ'] == 1 else 'entries'} the play had not"
-        if n["of"] == 1:
-            return "its one entry differs"
-        return f"{n['differ']} of {n['of']} entries {'differs' if n['differ'] == 1 else 'differ'}"
+        # what differs, and what the play wrote: the replay's journal may hold more than the
+        # play's (its third pass's reader: "34 of 2 entries")
+        differ, of = int(n["differ"]), int(n["of"])
+        said = f"{differ} {'entry differs' if differ == 1 else 'entries differ'}"
+        if of == 0:
+            return f"{said}, none written in play"
+        return f"{said}, of {of} written in play"
 
     notes = sorted(notes, key=lambda n: int(n["tick"]))
     who = "One station's notes differ" if len(notes) == 1 else "Some stations' notes differ"
@@ -1641,24 +1648,24 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
     if unmarked:
         log = "is as replayed"
     elif short:
-        # the log the player is shown first, where its check stopped short (the lead's B3)
-        shown = [x for x in short if x[2] is getattr(world, "own", None)]
-        r, hid, hull = (shown or [min(short, key=lambda x: -1 if x[0] is None else x[0])])[0]
-        whose = f"{_ship_name(logs, hid, hull)}'s log"
-        if shown:
-            whose = f"the log shown, {_ship_name(logs, hid, hull)}'s,"
-        if r is None:
-            out.append(
-                f"{_cap(whose)} could not be checked against the game as it was played before "
-                f"{stamp_at(data, until)}, tick {until}, where it is handed over: it is as "
-                "replayed and not checked."
-            )
-        else:
-            out.append(
-                f"{_cap(whose)} was checked against the game as it was played to "
-                f"{stamp_at(data, r)}, tick {r}; from there to {stamp_at(data, until)}, tick "
-                f"{until}, where it is handed over, it is as replayed and not checked."
-            )
+        # each log whose check stopped short of the tick, the one the player is shown first
+        # (the lead's B3; its reader of the third pass: one said and the others not)
+        own = getattr(world, "own", None)
+        short.sort(key=lambda x: (x[2] is not own, -1 if x[0] is None else x[0]))
+        for r, hid, hull in short:
+            whose = f"{_ship_name(logs, hid, hull)}'s log"
+            if r is None:
+                out.append(
+                    f"{_cap(whose)} could not be checked against the game as it was played "
+                    f"before {stamp_at(data, until)}, tick {until}, where it is handed over: it "
+                    "is as replayed and not checked."
+                )
+            else:
+                out.append(
+                    f"{_cap(whose)} was checked against the game as it was played to "
+                    f"{stamp_at(data, r)}, tick {r}; from there to {stamp_at(data, until)}, "
+                    f"tick {until}, where it is handed over, it is as replayed and not checked."
+                )
         log = "is the play's as far as it was checked"
     if notes:
         out += _notes_words(data, world, notes, log)

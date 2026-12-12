@@ -588,16 +588,23 @@ def test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_he
     assert load(d)[1:] == [
         "One station's notes differ from the play's; the log is not touched by it, and is the "
         "play's.",
-        "The Amazon's officer of the watch: from Morning watch (04:00), tick 55; 1 of 34 "
-        "entries differs.",
+        "The Amazon's officer of the watch: from Morning watch (04:00), tick 55; 1 entry "
+        "differs, of 34 written in play.",
     ]
     del journal[4]
     assert load(d)[1:] == [
         "One station's notes differ from the play's; the log is not touched by it, and is the "
         "play's.",
-        "The Amazon's officer of the watch: from Morning watch (04:00), tick 55; 1 of 33 "
-        "entries differs.",
+        "The Amazon's officer of the watch: from Morning watch (04:00), tick 55; 1 entry "
+        "differs, of 33 written in play.",
     ]
+    # a journal of the save's cut short: what differs counted, and what the play wrote, never
+    # more differing than were written (the third pass's reader: "34 of 2 entries")
+    del journal[2:]
+    assert load(d)[2] == (
+        "The Amazon's officer of the watch: from Morning watch (04:00), tick 35; 32 entries "
+        "differ, of 2 written in play."
+    )
     # (vi) what the replay notes of a reply, where the log does not part, is no parting: a
     # reply given again inside a stand-by with no turn open, one never given, one given
     # later than its tick
@@ -617,7 +624,7 @@ def test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_he
         "One station's notes differ from the play's; the log is not touched by it, and is the "
         "play's.",
         f"The Amazon's lookout: from Morning watch (04:00), tick {kept[0]['tick']}; "
-        f"{len(kept)} entries the play had not.",
+        f"{len(kept)} entries differ, none written in play.",
     ]
     # a visitor's notes, kept under his station's key, named as the game names him, each ship
     # once with her capital (the lead's addendum); five stations read at a glance, the fifth
@@ -634,10 +641,13 @@ def test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_he
         "Some stations' notes differ from the play's; the log is not touched by it, and is the "
         "play's.",
         "The officer of the watch of the Lynx, aboard the Amazon: from Morning watch (04:00), "
-        "tick 55; 2 of 9 entries differ.",
-        "The Amazon's station 0: from Morning watch (04:01), tick 60; 1 of 5 entries differs.",
-        "The Amazon's station 1: from Morning watch (04:01), tick 61; 1 of 5 entries differs.",
-        "The Amazon's station 2: from Morning watch (04:01), tick 62; 1 of 5 entries differs.",
+        "tick 55; 2 entries differ, of 9 written in play.",
+        "The Amazon's station 0: from Morning watch (04:01), tick 60; 1 entry differs, of 5 "
+        "written in play.",
+        "The Amazon's station 1: from Morning watch (04:01), tick 61; 1 entry differs, of 5 "
+        "written in play.",
+        "The Amazon's station 2: from Morning watch (04:01), tick 62; 1 entry differs, of 5 "
+        "written in play.",
         "And 1 more station, the earliest from Morning watch (04:01), tick 63.",
     ]
     # (x) a ship of the save's that a whole replay has not made is a parting, named as the
@@ -675,8 +685,8 @@ def test_truth_7_905_a_a_load_to_a_tick_and_a_save_unmarked_are_said_as_far_as_c
     def notes(n: int, log: str) -> list[str]:
         return [
             f"One station's notes differ from the play's; the log is not touched by it, and {log}.",
-            "The Amazon's officer of the watch: from Morning watch (04:00), tick 15; 1 of "
-            f"{n} entries differs.",
+            "The Amazon's officer of the watch: from Morning watch (04:00), tick 15; 1 entry "
+            f"differs, of {n} written in play.",
         ]
 
     parted = (
@@ -701,12 +711,27 @@ def test_truth_7_905_a_a_load_to_a_tick_and_a_save_unmarked_are_said_as_far_as_c
 
     monkeypatch.setattr(replay, "_replay_copy", no_copy)
     assert load(d, 34)[1:4] == [
-        "The log shown, the Amazon's, was checked against the game as it was played to "
-        "Morning watch (04:00), tick 20; from there to Morning watch (04:00), tick 34, where it "
+        "The Amazon's log was checked against the game as it was played to Morning watch "
+        "(04:00), tick 20; from there to Morning watch (04:00), tick 34, where it "
         "is handed over, it is as replayed and not checked.",
         *notes(2, "is the play's as far as it was checked"),
     ]
     monkeypatch.undo()
+    # the replay's copy keeps each door act's number by its entry (the third pass's reader:
+    # no scene showed it, so it is read here): a playback copied as the copy copies it
+    import io
+    import pickle
+
+    from freesail.agents.harness import Playback
+
+    acts = [{"tick": 5, "door": "stand_down"}, {"tick": 9, "door": "reseat"}]
+    playback = Playback(world, acts)
+    playback.door_seq = {id(acts[0]): 7, id(acts[1]): 11}
+    buf = io.BytesIO()
+    replay._CopyPickler(buf, protocol=pickle.HIGHEST_PROTOCOL).dump(playback)
+    copied = pickle.loads(buf.getvalue())
+    assert copied.entries is not playback.entries
+    assert [copied.seq_of(e) for e in copied.entries] == [7, 11]
     # (xi) a save with no marks of its log is told so once, whole or to a tick; a save with
     # them never (above)
     d = json.loads(json.dumps(data))
@@ -989,6 +1014,32 @@ def test_truth_7_905_h_a_load_to_a_tick_checks_the_log_on_to_the_saves_next_mark
         assert span[0] < 1500 <= span[1] and span[1] >= min(nxt, until), (until, said)
         _, clean = replay.load_report(path, ship_factory, until_tick=until)
         assert not any("parted" in w or "not checked" in w for w in clean.words), clean.words
+
+
+def test_truth_7_905_k_a_short_game_of_this_build_is_checked_at_its_end(tmp_path):
+    """A game of this build too short for a mark (its log of fewer than ten lines, under ten
+    minutes long) is checked at its end, whole or to a tick, and never told it was made
+    before its log was marked (the third pass's reader)."""
+    world = make_world(
+        7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12, gustiness=0.0, variability=0.0)
+    )
+    world.submit("set the topsails")
+    world.run(200)
+    path = replay.save_to_file(world, tmp_path / "short.json", checkpoint=False)
+    data = json.loads(path.read_text())
+    assert data["log_marks"] == [] and data["log_ticks"] == [] and len(world.log) < 10
+    for until in (None, 100):
+        _, report = replay.load_report(path, ship_factory, until_tick=until)
+        assert not any(
+            w == replay.UNMARKED_WORDS or "parted" in w or "not checked" in w for w in report.words
+        ), report.words
+    # its log at the end not the one the save holds: a load to tick 100 runs on to the end
+    # and says so
+    data["log_end"]["digest"] = "0" * 64
+    changed = tmp_path / "changed.json"
+    changed.write_text(json.dumps(data))
+    _, report = replay.load_report(changed, ship_factory, until_tick=100)
+    assert any(w.startswith("Its replay parted") for w in report.words), report.words
 
 
 def squadron_two_hulls(ticks: int = 250) -> Any:

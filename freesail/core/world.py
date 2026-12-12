@@ -3004,8 +3004,8 @@ class World:
             if hull.__dict__.get("agent_journals"):
                 continue
             log = getattr(hull, "log", None)
-            if log is None or not len(log):
-                continue
+            if log is None:
+                continue  # an empty log too: her replay's lines are checked against none
             out.append({"id": str(hid), **log_checks(log, self.clock.tick)})
         return out
 
