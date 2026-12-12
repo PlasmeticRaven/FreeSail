@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 06:58 UTC (PACKAGE 136, FRIEND AND FOE, IS MERGED at a0a79b6c: merge the trunk; nine pinned long days moved by the lookout's new lines; action.py's _recognition and the lights' order untouched; the build's stamp 96d392e93f19597c). Nudge number: 247.
+Latest note: 2026-12-12, 07:01 UTC (THE VIEW's HASH B: RULED: a signal made in fog fires the guns its own words say and no shotted gun with them; the order given by itself is untouched; the cartridges are carried fault 120). Nudge number: 248.
