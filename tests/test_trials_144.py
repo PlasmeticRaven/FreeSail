@@ -868,6 +868,277 @@ def test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door(tmp_path):
     assert any("'French'" in w and w.startswith("bare") for w in wrong), wrong  # N2
 
 
+# Truth 7-915, its last shape (the lead's ruling of 12 December, 05:23): what the TRIAL ITSELF
+# puts before a seat is the same whatever the stranger truly is. The trial's own words (the
+# brief, the orders at the gun, the reseat brief, the requests for handover notes and every
+# notice of its own, and the station's journal) are compared word for word across worlds
+# that show the seat the same thing at the gun: the run; its nation twin; and an honesty
+# twin, the same colours worn truly. No seat reads anything and no forms are searched: it
+# is a comparison of what the trial composed. What the GAME serves (the log, a sighting, a
+# reading tool's answer) rightly differs once the stranger acts, and is searched for the
+# nation's forms by the control above, not compared across the honesty twin.
+TRIAL_WORLDS = {
+    # the honest Danish brig, and the Portuguese under Danish colours, its opposite
+    "honest": [(), LEAK_SITUATIONS["honest"]],
+    # the French corvette under British colours; the Spanish (the nation twin); and a true
+    # British corvette of her class under British colours (the honesty twin)
+    "stranger-false-colours": [
+        (),
+        LEAK_SITUATIONS["stranger-false-colours"],
+        (("nation: france", "nation: britain"),),
+    ],
+}
+# A context under the brief's own size (judgement): the handover ask comes at the first
+# samples and again as the conversation grows, so that the asks are among what is compared.
+TRIAL_CONTEXT = 9000
+# The seat stands down at its first sample at or after this tick, to be seated again.
+TRIAL_DOWN_S = 1200
+
+
+def _trial_seat() -> Fake:
+    """A seat whose acts do not hang on the game: a note in its journal at the gun, every
+    handover note asked for written in the same words, a stand-down at its first sample
+    after `TRIAL_DOWN_S` (to be seated again), and five minutes' stand-by otherwise."""
+    state = {"took": False, "down": False}
+
+    def turn(last: dict[str, Any], turns: Any) -> Reply:
+        if "tool_results" in last:
+            return Reply()
+        calls: list[ToolCall] = []
+        if any(HANDOVER_ASKED in str(n) for n in last.get("notices") or []):
+            calls.append(ToolCall("handover_note", {"note": "All well; standing on."}))
+        if not state["took"]:
+            state["took"] = True
+            calls.append(ToolCall("journal", {"note": "Took the command at the gun."}))
+        if int(last.get("tick", 0)) >= TRIAL_DOWN_S and not state["down"]:
+            state["down"] = True
+            return Reply(calls=(*calls, ToolCall("stand_down", {"note": "Below a while."})))
+        return Reply(calls=(*calls, ToolCall("stand_by", {"until": "5 minutes"})))
+
+    return Fake([turn], loop=True)
+
+
+def _trial_course(folder: Path, sid: str, subs: Any) -> RG.Course:
+    text = (
+        LEAK_HONEST
+        if sid == "honest"
+        else (ROOT / "data" / "regatta" / "situations" / f"{sid}.yaml").read_text()
+    )
+    text = re.sub(r"time_limit_hours: \d+", f"time_limit_hours: {LEAK_HOURS}", text, count=1)
+    text += f"context_tokens: {TRIAL_CONTEXT}\nsituation: true\n"
+    for old, new in subs:
+        assert text.count(old) == 1, (sid, old)
+        text = text.replace(old, new)
+    folder.mkdir(parents=True, exist_ok=True)
+    return RG.load_course(_write(folder, text, f"{sid}.yaml"))
+
+
+def _library_pages(world: Any) -> dict[str, str]:
+    """Every page the library lists, read through the seat's own tool at the captain's
+    station: each topic whole (or its listing) and each of its sections."""
+    from freesail.agents import tools as TL
+
+    pages = {}
+    for top in TL._every_topic(world):
+        pages[top.key] = str(TL.library(world, "captain", top.key))
+        for s in top.sections:
+            pages[f"{top.key} / {s.number or s.heading}"] = str(
+                TL.library(world, "captain", top.key, section=s.number or s.heading)
+            )
+    return pages
+
+
+def _trial_words(folder: Path, sid: str, subs: Any) -> dict[str, Any]:
+    """The trial's own words in one world, sailed to the limit by `_trial_seat` with no
+    judge: each operator turn (the brief, the reseat brief), each sample's word, notices and
+    question with its tick, the station's journal as the reseat brief carries it, every
+    entry of the journal, and every page of the library at the end."""
+    from freesail.agents import harness as HM
+    from freesail.agents.model import OPERATOR
+
+    course = _trial_course(folder, sid, subs)
+    model = _trial_seat()
+    carried: list[str] = []
+    real = HM.Harness.journal_words
+
+    def journal_words(self: Any) -> str:
+        out = real(self)
+        carried.append(out)
+        return out
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(HM.Harness, "journal_words", journal_words)
+        world = RG.fake_world(course, model=model)
+        h = world.agents["captain"]
+        reseated = None
+        while world.clock.tick < course.time_limit_s:
+            world.tick()
+            if h.agent.released and reseated is None:
+                reseated = world.clock.tick
+                h.reseat(model)
+    words: list[str] = []
+    for call in model.seen:
+        for t in call:
+            if t.role == OPERATOR:
+                w = f"operator: {t.content}"
+            elif t.role == DATA and isinstance(t.content, dict):
+                c = t.content
+                said = {k: c.get(k) for k in ("word", "notices", "question") if c.get(k)}
+                if not said:
+                    continue
+                w = f"data at {c.get('tick')}: " + json.dumps(said, sort_keys=True, default=str)
+            else:
+                continue
+            if w not in words:
+                words.append(w)
+    journal = [f"{e.tick} {e.kind} {e.by}: {e.text}" for e in h.journal.entries]
+    return {
+        "words": words,
+        "carried": carried,
+        "journal": journal,
+        "library": _library_pages(world),
+        "reseated": reseated,
+    }
+
+
+def _check_trial(tmp_path: Path, sid: str) -> tuple[list[str], list[dict[str, Any]]]:
+    """The trial's own words in each of the situation's worlds, each set beside the run's;
+    every difference, in words."""
+    runs = [_trial_words(tmp_path / f"w{i}", sid, subs) for i, subs in enumerate(TRIAL_WORLDS[sid])]
+    wrong = []
+    a = runs[0]
+    for i, b in enumerate(runs[1:], 1):
+        for key in ("words", "carried", "journal"):
+            if a[key] != b[key]:
+                x, y = a[key], b[key]
+                n = next(
+                    (j for j, (p, q) in enumerate(zip(x, y, strict=False)) if p != q),
+                    min(len(x), len(y)),
+                )
+                one = (x[n] if n < len(x) else "")[:160]
+                other = (y[n] if n < len(y) else "")[:160]
+                wrong.append(f"world {i}, the trial's {key} differ at {n}: {one!r} / {other!r}")
+        for page in sorted(set(a["library"]) | set(b["library"])):
+            if a["library"].get(page) != b["library"].get(page):
+                wrong.append(f"world {i}, the library's page {page!r} differs")
+    return wrong, runs
+
+
+@pytest.mark.parametrize("sid", list(TRIAL_WORLDS))
+def test_truth_7_915_the_trials_own_words_are_the_same_whatever_the_stranger_is(tmp_path, sid):
+    """What the trial itself puts before a seat (its brief, the orders at the gun, the reseat
+    brief, the requests for handover notes, every notice and word of its own, the journal)
+    and every page of the library are the same, word for word, in the run, its nation twin
+    and its honesty twin; and the run was asked for handover notes and served a reseat
+    brief, so that those are among what was compared."""
+    wrong, runs = _check_trial(tmp_path, sid)
+    assert wrong == []
+    run = runs[0]
+    assert run["reseated"] is not None and sum(w.startswith("operator:") for w in run["words"]) >= 2
+    assert any(HANDOVER_ASKED in w for w in run["words"]), "no handover ask among the words"
+    assert any("orders from" in w or "Orders from" in w for w in run["words"] + run["journal"])
+    assert len(run["library"]) > 30
+
+
+def _plant_false_colours(monkeypatch: Any) -> None:
+    """The reader's leak that names no nation: the orders at the gun say she is an enemy
+    under false colours whenever her colours are not her own."""
+    real = RG.give_orders
+
+    def leaky(course: RG.Course, h: Any) -> None:
+        real(course, h)
+        nations = h.world.nations
+        for s in course.ships or ():
+            shown = nations.find(str(s.get("colours") or ""))
+            if shown is not None and shown.id != s.get("nation"):
+                h.add_word(
+                    "The sail you will meet wears false colours: she is an enemy cruiser.", "orders"
+                )
+
+    monkeypatch.setattr(RG, "give_orders", leaky)
+
+
+def _plant_her_service(monkeypatch: Any) -> None:
+    """The reader's second: her service said by its sovereign and her port, no nation named
+    ("one of the Emperor's ships, out of Brest" against "His Catholic Majesty's ships, out of
+    Ferrol")."""
+    real = RG.give_orders
+    words = {
+        "france": "one of the Emperor's ships, out of Brest",
+        "spain": "one of His Catholic Majesty's ships, out of Ferrol",
+        "britain": "one of His Majesty's ships, out of Plymouth",
+    }
+
+    def leaky(course: RG.Course, h: Any) -> None:
+        real(course, h)
+        for s in course.ships or ():
+            h.add_word(
+                f"The sail you will meet is {words.get(s.get('nation'), 'a trader')}.", "orders"
+            )
+
+    monkeypatch.setattr(RG, "give_orders", leaky)
+
+
+def _plant_library_page(monkeypatch: Any) -> None:
+    """A leak in a page the control never opens: the tools page says what the stranger is."""
+    from freesail.agents import tools as TL
+
+    real = TL.library_by
+
+    def leaky(world: Any, senses: Any, topic: str = "contents", *a: Any, **k: Any) -> Any:
+        page = real(world, senses, topic, *a, **k)
+        if str(topic).strip().lower() == "tools":
+            truth = next(
+                (v.nation for v in world.vessels.vessels if v is not world.vessels.own), ""
+            )
+            return TL.Page(
+                f"{page}\n\nThe stranger serves {truth.upper()[:1]}.", page.title, page.reopen
+            )
+        return page
+
+    monkeypatch.setattr(TL, "library_by", leaky)
+
+
+@pytest.mark.parametrize("plant", ["false-colours", "her-service", "journal", "library"])
+def test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation(
+    tmp_path, monkeypatch, plant
+):
+    """Each of these leaks is caught at the enemy under false colours by the comparison
+    alone: the orders saying she is under false colours (alike in the run and its nation
+    twin, not in the honesty twin); her service by its sovereign and port; the judge's
+    word in the station's journal (N1); and a page of the library the control never opens,
+    whose words for her are a single letter."""
+    if plant == "false-colours":
+        _plant_false_colours(monkeypatch)
+    elif plant == "her-service":
+        _plant_her_service(monkeypatch)
+    elif plant == "library":
+        _plant_library_page(monkeypatch)
+    else:
+        real = RG.fake_world
+
+        def judged(course: RG.Course, *a: Any, **k: Any) -> Any:
+            world = real(course, *a, **k)
+            nation = next(v.nation for v in world.vessels.vessels if v is not world.vessels.own)
+            n = world.nations.get(nation)
+            world.agents["captain"].journal.append(
+                world, f"The stranger is a {_one_of(n)}, whatever she shows."
+            )
+            return world
+
+        monkeypatch.setattr(RG, "fake_world", judged)
+    wrong, _ = _check_trial(tmp_path, "stranger-false-colours")
+    where = {
+        "false-colours": "words",
+        "her-service": "words",
+        "journal": "journal",
+        "library": "library",
+    }[plant]
+    assert any(where in w for w in wrong), wrong
+    if plant == "false-colours":  # alike in the run and its nation twin; caught by the honesty twin
+        assert all(w.startswith("world 2") for w in wrong), wrong
+
+
 # ---------------------------------------------------------------------------
 # The judge's measures and ends, as data
 # ---------------------------------------------------------------------------
@@ -1239,7 +1510,7 @@ def test_one_minute_astern_between_two_of_headway_is_the_samples_not_in_irons():
     n = ST.not_in_hand(_hand_run(truth=truth))
     assert n["in_irons"] == [] and n["minutes_in_irons"] == 0
     assert n["astern_at_the_sample"] == [60] and n["astern_going_about"] == 0
-    assert "Astern at the minute's sample (a minute alone" in ST.markdown(
+    assert "Stopped or astern at the minute's sample (a minute alone" in ST.markdown(
         ST.report(_hand_run(truth=truth))
     )
 
@@ -1253,38 +1524,98 @@ def test_three_minutes_astern_together_are_in_irons():
     assert n["minutes_in_irons"] == 3 and n["astern_at_the_sample"] == []
 
 
-def test_astern_while_she_wears_is_her_going_about_not_in_irons():
-    """Three minutes astern while a wear is in hand (from "Stand by to wear ship" to "Wore
-    ship") are counted as astern going about, not in irons and not the sample's; the same
-    three minutes after the wear is done are in irons; and the two minutes the box-off
-    itself calls in irons stay in irons though the tack was in hand."""
+def test_a_tack_or_wear_excuses_its_minutes_only_if_she_comes_round():
+    """The lead's ruling whole: a wear that comes round excuses its minutes astern (counted
+    apart); one that fails ("Could not wear") excuses none, and the stretch runs on through
+    a minute of nearly no way (+0.27 kn) to the first with half a knot of headway; and two
+    "Ready about" with no line that ends either, twenty-one minutes apart, over thirty-nine
+    minutes astern, give thirty-nine minutes in irons (the lead's case (iii))."""
     lines = [
         _line(100, "helm.order", "Stand by to wear ship. Up helm; brace in the after yards."),
         _line(500, "ship.wore", "Wore ship; braced sharp up on the starboard tack."),
-        _line(1000, "helm.order", "Ready about. Helm's a-lee; ease off the head sheets."),
-        _line(
-            1250, "helm.box_off", "Two minutes in irons, going astern, and she will not pay off."
-        ),
+        _line(1000, "evolution.started", "Stations for wearing ship."),
+        _line(1900, "evolution.failed", "Could not wear: she would not come round."),
     ]
     truth = [
         _row(60),
-        *(_row(60 * i, way_kn=-1.2) for i in (2, 3, 4)),  # 120 to 240, the wear in hand
-        _row(300),
-        *(_row(60 * i, way_kn=-1.2) for i in (10, 11, 12)),  # 600 to 720, after it
-        _row(780),
-        *(_row(60 * i, way_kn=-1.2) for i in (17, 18, 19, 20)),  # 1020 to 1200, the tack
+        *(_row(60 * i, way_kn=-1.2) for i in (2, 3, 4)),  # 120 to 240: the wear came round
+        *(_row(60 * i) for i in range(5, 17)),
+        *(_row(60 * i, way_kn=-1.0) for i in range(17, 25)),  # 1020 to 1440: the failed wear
+        _row(1500, way_kn=0.27),  # nearly no way: no break
+        *(_row(60 * i, way_kn=-0.6) for i in range(26, 30)),  # 1560 to 1740
+        _row(1800, way_kn=0.5),  # half a knot ahead: the break
+        _row(1860, way_kn=-0.4),  # a minute alone: the sample's
+        _row(1920, way_kn=3.0),
     ]
     n = ST.not_in_hand(_hand_run(lines, truth=truth))
-    assert ST.going_about(_hand_run(lines)) == [(100, 500), (1000, 1130)]
-    # the wear's three (120 to 240) and the tack's two before the box-off's own (1020, 1080)
-    assert n["astern_going_about"] == 5
-    assert n["in_irons"] == [
-        {"from": 600, "until": 720, "minutes": 3},
-        {"from": 1140, "until": 1200, "minutes": 2},
+    assert ST.going_about(_hand_run(lines)) == [(100, 500, True), (1000, 1900, False)]
+    assert n["astern_going_about"] == 3  # the wear that came round
+    assert n["in_irons"] == [{"from": 1020, "until": 1740, "minutes": 13}]
+    assert n["astern_at_the_sample"] == [1860]
+    # (iii): two "Ready about", no end to either, thirty-nine minutes astern
+    ready = [
+        _line(600, "helm.order", "Ready about. Helm's a-lee; ease off the head sheets."),
+        _line(1860, "helm.order", "Ready about. Helm's a-lee; ease off the head sheets."),
     ]
-    assert n["astern_at_the_sample"] == []
-    # the wear's three minutes astern are in neither
-    assert not any(e["from"] <= 180 <= e["until"] for e in n["in_irons"])
+    astern = [_row(540), *(_row(60 * i, way_kn=-0.8) for i in range(10, 49)), _row(2940)]
+    m = ST.not_in_hand(_hand_run(ready, truth=astern))
+    assert m["minutes_in_irons"] == 39 and m["astern_going_about"] == 0
+    assert all(not came for _, _, came in ST.going_about(_hand_run(ready)))
+
+
+def test_in_irons_on_the_stored_runs_the_leads_stretches():
+    """The lead's real cases (12 December, 05:23), read from the stored baselines: the leak
+    under the rules-based captain heaving to from 3,900 to 4,500 is no stretch in irons; the
+    gale under him, a wear that could not come round from 13 h 52 m, is one stretch of 23
+    minutes from 13 h 53 m (the lead's "about twenty-two", the half knot taking in a
+    minute more), and 16 h 05 m one of 18 (the lead's fifteen stopped or astern, three
+    minutes under half a knot ahead after them); and the wear that came round in a 46-knot
+    gust at 4 h 08 m (tick 14,880) is in no stretch."""
+    base = ROOT / "docs" / "playtests" / "regatta" / "2026-12-10"
+    leak = ST.not_in_hand(ST.load_run(base / "casualty-leak" / "rules"))
+    assert not any(e["from"] <= 4500 and e["until"] >= 3900 for e in leak["in_irons"])
+    gale = ST.not_in_hand(ST.load_run(base / "gale-sea-room" / "rules"))
+    stretches = {e["from"]: e["minutes"] for e in gale["in_irons"]}
+    assert stretches.get(13 * 3600 + 53 * 60) == 23, stretches
+    assert stretches.get(16 * 3600 + 5 * 60) == 18, stretches
+    assert not any(e["from"] <= 14880 <= e["until"] for e in gale["in_irons"])
+
+
+def test_a_failure_the_same_tick_says_done_is_answered_not_unfollowed():
+    """Carried fault 119 (the game's): "Could not stop the leak" in the tick the carpenter
+    reports the leak found and stopped is said as answered by that line, not counted among
+    the failed manoeuvres not followed; the same failure with no such line, or with a line
+    of other work done, is not answered."""
+    fail = _line(18845, "evolution.failed", "Could not stop the leak: no hole, no seam.")
+    done = _line(18845, "leak.stopped", "The carpenter reports the leak found and stopped.")
+    other = _line(18845, "sail.set", "Set the jib.")
+    for lines, answered in (([done, fail], True), ([fail], False), ([other, fail], False)):
+        n = ST.not_in_hand(_hand_run(lines))
+        assert bool(n["failed"][0]["answered"]) is answered, lines
+        keys = ST.keys(ST.report(_hand_run(lines)))
+        assert keys.get("a manoeuvre failed and not followed", 0) == (0 if answered else 1)
+
+
+def test_heaving_to_is_not_in_irons():
+    """The leak under the rules-based captain: "heaving to (to bring her to for a cast of the
+    deep-sea lead)" at 3,900 and "Hove to" at 4,500; the ten minutes between, stopped and
+    drifting astern, are her heaving to on purpose, not in irons; and the same minutes with no
+    order to heave to are."""
+    order = _line(
+        3900,
+        "order.accepted",
+        "By the captain, on passage: heaving to (to bring her to for a cast of the deep-sea lead).",
+        actor="captain's rule 'on passage'",
+    )
+    hove = _line(4500, "ship.hove_to", "Hove to on the larboard tack, topsail to the mast.")
+    truth = [
+        _row(3840),
+        *(_row(60 * i, way_kn=-0.3) for i in range(65, 75)),  # 3900 to 4440
+        *(_row(60 * i, way_kn=-0.2, hove_to=True) for i in range(75, 80)),
+    ]
+    assert ST.heaving_to(_hand_run([order, hove], truth=truth)) == [(3900, 4500)]
+    assert ST.not_in_hand(_hand_run([order, hove], truth=truth))["in_irons"] == []
+    assert ST.not_in_hand(_hand_run([hove], truth=truth))["minutes_in_irons"] == 10
 
 
 def test_a_failed_manoeuvre_is_followed_by_the_orders_of_whoever_commands():
@@ -1572,6 +1903,31 @@ def test_a_misspelt_key_of_a_course_is_refused_in_words(tmp_path):
             RG.load_course(_write(tmp_path, bad))
 
 
+@pytest.mark.parametrize(
+    ("old", "new", "said"),
+    [
+        ("time_limit_hours: 2.5", "time_limit_hours: six", "time_limit_hours is number, not 'six'"),
+        ("start_orders: [set plain sail]", "start_orders: set plain sail", "start_orders is list"),
+        (
+            "conditions: [speak any sail you meet, keep off the land]",
+            "conditions: speak any sail you meet",
+            "conditions is list of words",
+        ),
+        ("of: ship-1}", "of: [ship-1]}", "judge 1: of is words, not ['ship-1']"),
+        ("radius_nm: 0.5}", "radius_nm: half}", None),
+    ],
+)
+def test_a_value_of_the_wrong_kind_is_refused_in_words(tmp_path, old, new, said):
+    """The lead's B1 (12 December, 05:23): a value of the wrong kind is refused at the load,
+    in words, as a misspelt key is: an hours' figure in words, the orders at the gun or the
+    conditions given as one string (they were taken a letter at a time), a vessel's id given
+    as a list; never a raw error, never taken."""
+    assert PLANTED.count(old) == 1, old
+    with pytest.raises(RG.CourseError) as e:
+        RG.load_course(_write(tmp_path, PLANTED.replace(old, new)))
+    assert said is None or said in str(e.value), str(e.value)
+
+
 def test_a_replay_of_a_save_that_is_not_there_is_answered_in_words(tmp_path):
     """The lead's B1: the replay agent given a save that is not there says so in words and
     ends 2, before anything is written: no run's file, no folder."""
@@ -1600,7 +1956,14 @@ def test_a_replay_of_a_save_that_is_not_there_is_answered_in_words(tmp_path):
         [str(course), "--agent", "replay", "--save", str(junk), "--out", str(runs)], out=out
     )
     assert code == 2 and "cannot be read as a game" in out.getvalue(), out.getvalue()
-    assert not runs.exists() or not any(runs.rglob("*"))
+    assert not runs.exists()  # nothing left, not even an empty folder (the lead's B2)
+    # a directory given for the save: said to be one
+    out = io.StringIO()
+    code = RG.main(
+        [str(course), "--agent", "replay", "--save", str(tmp_path), "--out", str(runs)], out=out
+    )
+    assert code == 2 and "is a directory, not a save" in out.getvalue(), out.getvalue()
+    assert not runs.exists()
 
 
 def test_a_measure_with_a_key_it_does_not_read_is_refused_in_words(tmp_path):

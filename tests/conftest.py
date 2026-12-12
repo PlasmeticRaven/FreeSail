@@ -570,6 +570,10 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_the_seat",
         "test_trials_144.py::test_truth_7_915_catches_each_leak_a_reader_planted",
         "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door",
+        # truth 7-915's last shape: the trial's own words in two or three worlds, two hours
+        # each (37 s and 65 s), and four leaks that name no nation planted (2 to 64 s)
+        "test_trials_144.py::test_truth_7_915_the_trials_own_words_are_the_same_whatever_the_stranger_is",
+        "test_trials_144.py::test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation",
         "test_trials_144.py::test_truth_7_922_a_seat_at_a_situation_is_told_it_is_in_a_test_and_what_test",
         "test_trials_144.py::test_truth_7_914_no_models_name_is_written_by_any_of_the_tools_writers",
         "test_trials_144.py::test_truth_7_911_a_course_with_orders_replays_to_its_digest",

@@ -54,7 +54,9 @@ adds to its scenario (`world_orders:`, `ships:`), and a context for the scripted
 (`context_tokens:`) so that the harness asks him for handover notes. A key a course does not
 read (`COURSE_KEYS` at the top of a file; each measure's and end's own keys) is refused at
 the load, in words, the near key offered ("knows no 'condition' (did it mean
-'conditions'?)"), never taken in silence. The replay agent given a save that is not there,
+'conditions'?)"), never taken in silence; and so is a value of the wrong kind
+(`VALUE_KINDS`: "time_limit_hours: six", orders or conditions given as one string, a
+vessel's id given as a list). The replay agent given a save that is not there,
 or a file that is no game, says so in words and ends 2, leaving nothing written.
 
 **The score**: the elapsed time from the gun to the line, with the damage (spars carried
@@ -286,6 +288,94 @@ COURSE_KEYS = (
 )
 
 
+# What each key's value must be (the lead's B1 of 12 December, 05:23: a value of the wrong
+# kind refused in words, as a misspelt key is): "words" a string; "number" an int or a
+# float; "whole" an int; "list of words" a list of strings; "mapping", "list", "yes or no";
+# "words or a number" a time given as the clock's words or hours from the gun.
+VALUE_KINDS: dict[str, str] = {
+    "name": "words",
+    "scenario": "words",
+    "seed": "whole",
+    "ship": "words",
+    "start": "mapping",
+    "wind": "list",
+    "ports": "list of words",
+    "squadrons": "list",
+    "ships": "list",
+    "world_orders": "list",
+    "start_orders": "list of words",
+    "standing_orders": "list of words",
+    "from": "words",
+    "orders": "words",
+    "conditions": "list of words",
+    "intent": "words",
+    "finish": "mapping",
+    "marks": "list",
+    "ends": "list",
+    "time_limit_hours": "number",
+    "situation": "yes or no",
+    "context_tokens": "whole",
+    "judge": "list",
+    "fake": "mapping",
+    "fakes": "mapping",
+    # a measure's and an end's keys
+    "measure": "words",
+    "at": "a place or a time",
+    "radius_nm": "number",
+    "by": "words or a number",
+    "from_": "words or a number",
+    "until": "words or a number",
+    "after": "words or a number",
+    "field": "words",
+    "set": "words",
+    "tolerance_cables": "number",
+    "box": "mapping",
+    "of": "words",
+    "of_place": "words",
+    "kinds": "list of words",
+    "text": "words",
+    "kind": "words",
+    # a mark's, the finish's and the start's
+    "ray_deg": "number",
+    "ray_nm": "number",
+    "leave": "words",
+    "position": "words",
+    "heading_deg": "number",
+    "speed_kn": "number",
+}
+
+
+def _value_is(value: Any, kind: str) -> bool:
+    number = isinstance(value, (int, float)) and not isinstance(value, bool)
+    return {
+        "words": isinstance(value, str),
+        "number": number,
+        "whole": isinstance(value, int) and not isinstance(value, bool),
+        "list of words": isinstance(value, list) and all(isinstance(x, str) for x in value),
+        "mapping": isinstance(value, dict),
+        "list": isinstance(value, list),
+        "yes or no": isinstance(value, bool),
+        "words or a number": isinstance(value, str) or number,
+        # a place's words, or a time of the clock, which YAML reads as a date when unquoted
+        "a place or a time": isinstance(value, (str, dt.date)),
+    }[kind]
+
+
+def _check_values(mapping: dict[str, Any], where: str, measure: bool = False) -> None:
+    """Each value of a course's keys, or a measure's or an end's, of the kind it must be;
+    refused in words otherwise ("time_limit_hours: six", "start_orders" given as one order,
+    "of: [washington]")."""
+    for key, value in mapping.items():
+        kind = VALUE_KINDS.get("from_" if (measure and key == "from") else str(key))
+        if kind is None or value is None or _value_is(value, kind):
+            continue
+        raise CourseError(
+            f"{where}: {key} is {kind}, not {value!r}"
+            + (" (a list: [order, order])" if kind == "list of words" else "")
+            + "."
+        )
+
+
 def load_course(path: str | Path) -> Course:
     """A course file read; the places are checked against the chart by `course_world`. A
     trial (package 144) is a course whose ends may be other than a line: `finish` is then
@@ -313,6 +403,13 @@ def load_course(path: str | Path) -> Course:
     for key in ("name", "scenario", "time_limit_hours"):
         if key not in raw:
             raise CourseError(f"{where}: a course says its {key}.")
+    _check_values(raw, where)
+    for key in ("finish", "start"):
+        if isinstance(raw.get(key), dict):
+            _check_values(raw[key], f"{where}, {key}", measure=True)
+    for i, mark in enumerate(raw.get("marks") or []):
+        if isinstance(mark, dict):
+            _check_values(mark, f"{where}, mark {i + 1}", measure=True)
     situation = bool(raw.get("situation", path.parent.name == "situations"))
     if "finish" not in raw and not raw.get("ends") and not situation:
         # a situation may run to its limit alone (the errand: its conditions are its judge's)
@@ -348,6 +445,7 @@ def load_course(path: str | Path) -> Course:
             missing.append("of or of_place")
         if missing:
             raise CourseError(f"{where}, judge {i + 1}: {m['measure']} wants {', '.join(missing)}.")
+        _check_values(m, f"{where}, judge {i + 1}", measure=True)
         allowed = ("measure", "name", *MEASURE_ALLOWED[m["measure"]])
         unknown = [str(k) for k in m if k not in allowed]
         if unknown:
@@ -370,6 +468,8 @@ def load_course(path: str | Path) -> Course:
         unknown = (
             [str(k) for k in spec if k not in END_ALLOWED[key]] if isinstance(spec, dict) else []
         )
+        if isinstance(spec, dict):
+            _check_values(spec, f"{where}, ends {i + 1}, {key}", measure=True)
         if unknown:
             raise CourseError(
                 f"{where}, ends {i + 1}: {key} knows no {', '.join(unknown)} "
@@ -1960,6 +2060,7 @@ def main(argv: list[str] | None = None, *, out: Any = None, **door_kw: Any) -> i
     if not args.course:
         ap.error("a course file, or --table DATE_FOLDER")
     record: RunRecord | None = None
+    out_was = Path(args.out).exists()  # a run not made leaves no folder it made
     try:
         course = load_course(args.course)
         if args.ship:
@@ -1979,10 +2080,15 @@ def main(argv: list[str] | None = None, *, out: Any = None, **door_kw: Any) -> i
             ap.error("--agent replay wants --save SAVE.json, a game of the course")
         if args.agent == "replay" and not Path(args.save).is_file():
             # the lead's B1: said in words before anything is written
+            what = (
+                f"{args.save} is a directory, not a save"
+                if Path(args.save).is_dir()
+                else f"There is no save at {args.save}"
+            )
             raise CourseError(
-                f"There is no save at {args.save}: the replay agent sails a game of the course "
-                f"saved to a file (play it from the course's own start: py tools/regatta.py "
-                f"{course.path} --start-save FILE)."
+                f"{what}: the replay agent sails a game of the course saved to a file (play it "
+                f"from the course's own start: py tools/regatta.py {course.path} --start-save "
+                "FILE)."
             )
         if not args.no_write:
             # the run's own record, written into its folder as she sails (package 144)
@@ -2018,6 +2124,9 @@ def main(argv: list[str] | None = None, *, out: Any = None, **door_kw: Any) -> i
     except CourseError as e:
         if record is not None:
             record.discard()
+        out_dir = Path(args.out)
+        if not out_was and out_dir.is_dir() and not any(out_dir.iterdir()):
+            out_dir.rmdir()
         say(str(e))
         return 2
     row = score(course, world, judge, args.agent, label=label, note=args.note, identity=identity)

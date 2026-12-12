@@ -29,22 +29,38 @@ the top, and the judge's score of each seat beside.
   (`work.belayed`, by the captain's word or the ship's: "Belayed tacking ship: she is coming
   to her anchor") is counted apart, an order not carried out though never refused.
 - **The ship not in hand** (the truth track, and the log): the minutes aback (her sails
-  pressing astern, `aback_s`, not hove to and not at anchor), in irons (two minutes or more
-  together going astern faster than a third of a knot, neither aback, hove to, at anchor nor
-  aground, with no tack or wear in hand by the log: from "Ready about", "Stations for wearing
-  ship" or "Put about" to the line that ends it, done or failed, a box-off's own two minutes
-  "in irons" before it kept in irons), aground; a minute astern
-  alone (the surge of a sea or a gust caught at the minute's sample) is counted apart as
-  **astern at the minute's sample**, and minutes astern while she goes about as **astern
-  with a tack or wear in hand**, neither of them in irons; and a
+  pressing astern, `aback_s`, not hove to and not at anchor), **in irons** (a stretch of two
+  minutes or more in which her way through the water is under half a knot ahead, stopped or
+  going astern, she not aback (those minutes are aback's), not hove to, not heaving to (from
+  the order to heave to, "heaving to", "lying a try", until she lies so), not at anchor and
+  not aground; a minute under half a
+  knot either way does not break a stretch, a minute with half a knot of headway or more
+  does; a tack or wear in hand, from "Ready about", "Stations for wearing ship" or "Put
+  about" to the line that ends it, excuses its minutes **only if it comes round** ("Tacked",
+  "Wore ship"): one that misses stays, cannot wear, falls off, is boxed off or belayed, or
+  has no end, excuses none), aground; a stretch of one minute (the surge of a sea or a gust
+  caught at the minute's sample) is counted apart as **stopped or astern at the minute's
+  sample**, and the minutes of a tack or wear that came round as **stopped or astern while
+  a tack or wear came round**, neither of them in irons. **A limit:** a ship becalmed under
+  way, stopped two minutes or more for want of wind, is counted in irons; none of the
+  stored situations has a calm; and a
   manoeuvre failed (`ship.missed_stays`, `helm.box_off`, `evolution.failed`) with no order in
   the ten minutes after: the station's own orders, or, for a seat that holds no station (the
   rules-based captain), the captain's orders as the log has them (`order.accepted`, "By the
-  captain, ..."). Hove to is aback by her own choosing and is neither. **A limit:** the
+  captain, ..."); a failure ("Could not stop the leak") that a line of the same tick says done
+  ("The carpenter reports the leak found and stopped", a line of the work's own kind or one
+  naming the thing and the work done; carried fault 119, the game's) is said as answered by
+  that line and not counted as not followed. Hove to is aback by her own choosing and is
+  neither. **A limit:** the
   truth track is a row a minute, so a spell aback that begins and ends between two rows (the
   game says aback after ten seconds of thrust astern, and clears it the moment the thrust is
   ahead again) is not in the minutes; the log's `ship.aback` lines that fall in no spell the
   rows saw are listed apart, as aback by the log alone.
+- **A limit, said plainly:** no measure here catches a warning that comes in an order's own
+  result, not as a line of the log (the tideway under the scripted captain, tick 39,480:
+  her course shaped "the line crosses the Lugo rock ... passes the Black Rock within a
+  cable", and she is aground at 41,875): the warning is in the order's result, which no
+  measure reads as an event to answer.
 - **Events stood by through**: each notable or urgent line of the watched kinds (a sail made
   out or closing, the land, a signal, a hail, fire, a spar or sail lost, a leak, a danger)
   not of the station's own making nor of her own doing (her own signal bent on, up or down;
@@ -122,34 +138,45 @@ SMALL_WORDS = frozenset(
 )
 # A failed manoeuvre not followed by an order of the station's within this many seconds.
 FOLLOW_S = 600
-# Going astern faster than this, neither aback, anchored nor aground: in irons (knots).
-IRONS_KN = 0.33
-# In irons is this many minutes' rows or more together going astern (the lead's ruling of
-# 12 December 2026): a single sampled minute astern between two of headway is the surge of a
-# sea or a gust caught at the minute's sample, counted apart under its own name.
+# In irons (the lead's ruling of 12 December 2026, 05:23, whole): a stretch of this many
+# minutes' rows or more in which her way through the water is under `STOPPED_KN` ahead
+# (stopped, or going astern), she not hove to, not heaving to, not at anchor and not aground;
+# a minute under it either way does not break a stretch, a minute with it or more of
+# headway does. A stretch of one minute is counted apart, at the minute's sample.
 IRONS_MINUTES = 2
-# A tack or wear in hand: from the log's line that begins it to the line that ends it, done
-# or failed; minutes astern within one are neither in irons nor a lone minute astern, and are
-# counted apart. A tack or wear whose end the log never gives closes after this many seconds
-# (judgement: the longest wear in the stored runs, the gale's, took 14 minutes).
+# Half a knot ahead (the lead's judgement): under it she has no steerage way to speak of.
+STOPPED_KN = 0.5
+# A tack or wear in hand: from the log's line that begins it to the line that ends it. It
+# excuses its minutes only if it COMES ROUND (`CAME_ROUND`); one that ends otherwise (missed
+# stays, could not wear, fell off, boxed off, belayed) or has no end before the next begins
+# or within `ABOUT_MOST_S` (judgement: the longest wear in the stored runs, the gale's under
+# the rules-based captain, took 831 s) excuses none of them.
 GOING_ABOUT = re.compile(
     r"^(Ready about|All hands about ship|Stations for wearing|Stand by to wear)"
 )
 GOING_ABOUT_KINDS = ("helm.order", "evolution.started", "ship.put_about")
+CAME_ROUND = ("ship.tacked", "ship.wore")
 ABOUT_ENDS = (
-    "ship.tacked",
-    "ship.wore",
+    *CAME_ROUND,
     "ship.missed_stays",
     "ship.fell_off",
     "ship.boxed_off",
     "helm.box_off",
     "evolution.failed",
     "evolution.belayed",
+    "work.belayed",
 )
 ABOUT_MOST_S = 1200
-# The box-off's own words ("Two minutes in irons, going astern ..."): the minutes before it
-# that the game itself calls in irons, which end a tack in hand early.
-BOX_OFF_IRONS_S = 120
+# Heaving to: from the order ("heaving to", "lying a try", "bring her to") until she lies so
+# (`ship.hove_to`, `ship.lying_to`, or the truth row's hove to), or `HEAVE_MOST_S` after
+# (judgement: the leak's heave-to under the rules-based captain took 600 s).
+HEAVING = re.compile(
+    r"\bheav(?:e|ing) (?:her )?to\b|\bl(?:ie|ying) (?:a[- ]?try|to)\b|\bbring(?:ing)? her to\b",
+    re.I,
+)
+HEAVING_KINDS = ("order.accepted", "helm.order", "evolution.started")
+HOVE_LINES = ("ship.hove_to", "ship.lying_to")
+HEAVE_MOST_S = 1200
 # The log's kinds of a manoeuvre failed.
 FAILED_KINDS = ("ship.missed_stays", "helm.box_off", "evolution.failed")
 # The log's kinds that a seat alone must not sleep through (prefixes), at notable or above.
@@ -424,28 +451,76 @@ def _episode_words(eps: list[tuple[int, int]]) -> list[dict[str, Any]]:
     return [{"from": a, "until": b, "minutes": (b - a) // 60 + 1} for a, b in eps]
 
 
-def going_about(run: Run) -> list[tuple[int, int]]:
-    """The spells a tack or a wear was in hand, by the log: (its first tick, its last), from
-    the line that begins it ("Ready about", "Stations for wearing ship", "Put about") to the
-    first after that ends it, done or failed, or `ABOUT_MOST_S` after."""
-    spells: list[tuple[int, int]] = []
+def going_about(run: Run) -> list[tuple[int, int, bool]]:
+    """The spells a tack or a wear was in hand, by the log: (its first tick, its last,
+    whether it came round), from the line that begins it ("Ready about", "Stations for
+    wearing ship", "Put about") to the first after that ends it, or to the next that begins
+    one, or `ABOUT_MOST_S` after (then it did not come round)."""
+    spells: list[tuple[int, int, bool]] = []
     start = None
     for e in run.lines:
         tick, kind = int(e["tick"]), e["kind"]
-        if start is not None and (kind in ABOUT_ENDS or tick - start > ABOUT_MOST_S):
-            end = min(tick, start + ABOUT_MOST_S)
-            if kind == "helm.box_off":
-                # "Two minutes in irons, going astern, and she will not pay off: box her off!":
-                # the game's own two minutes are in irons, not her going about
-                end = max(start, tick - BOX_OFF_IRONS_S)
-            spells.append((start, end))
+        if start is not None and tick - start > ABOUT_MOST_S:
+            spells.append((start, start + ABOUT_MOST_S, False))
             start = None
-        if start is None and kind in GOING_ABOUT_KINDS:
-            if kind == "ship.put_about" or GOING_ABOUT.match(str(e.get("text") or "")):
+        if start is not None and kind in ABOUT_ENDS:
+            spells.append((start, tick, kind in CAME_ROUND))
+            start = None
+            continue
+        begins = kind == "ship.put_about" or (
+            kind in GOING_ABOUT_KINDS and GOING_ABOUT.match(str(e.get("text") or ""))
+        )
+        if begins:
+            if start is not None and tick > start:
+                spells.append((start, tick, False))  # another begun before this one ended
+            if start is None or tick > start:
                 start = tick
     if start is not None:
-        spells.append((start, start + ABOUT_MOST_S))
+        spells.append((start, start + ABOUT_MOST_S, False))
     return spells
+
+
+def heaving_to(run: Run) -> list[tuple[int, int]]:
+    """The spells she was heaving to, by the log: from the order to heave to until she lies
+    so (`HOVE_LINES`, or a truth row hove to), or `HEAVE_MOST_S` after."""
+    hove_rows = [int(r["tick"]) for r in run.truth if r.get("hove_to")]
+    spells: list[tuple[int, int]] = []
+    for e in run.lines:
+        if e["kind"] in HEAVING_KINDS and HEAVING.search(str(e.get("text") or "")):
+            tick = int(e["tick"])
+            if spells and spells[-1][0] <= tick <= spells[-1][1]:
+                continue
+            ends = [
+                int(x["tick"])
+                for x in run.lines
+                if x["kind"] in HOVE_LINES and int(x["tick"]) >= tick
+            ]
+            ends += [t for t in hove_rows if t >= tick]
+            spells.append((tick, min([*ends, tick + HEAVE_MOST_S])))
+    return spells
+
+
+# A work the log says could not be done: "Could not stop the leak: ...".
+COULD_NOT = re.compile(r"^Could not (?P<verb>\w+) (?:the |her |a )?(?P<what>\w+)", re.I)
+
+
+def _answered_in_the_tick(failure: dict[str, Any], same_tick: list[dict[str, Any]]) -> str:
+    """The line of the same tick that says the failed work done, when there is one (carried
+    fault 119: "The carpenter reports the leak found and stopped" in the tick of four "Could
+    not stop the leak"): a line of the work's own kind ("leak.stopped") or one that names
+    the thing and the work done ("The leak stopped"); "" when none."""
+    m = COULD_NOT.match(str(failure.get("text") or ""))
+    if m is None:
+        return ""
+    verb, what = m.group("verb").lower(), m.group("what").lower()
+    done = rf"\b{re.escape(what)}\b.*\b{re.escape(verb)}(?:p?ed|d)?\b"
+    for e in same_tick:
+        if e["kind"] in FAILED_KINDS or e["kind"] == "order.rejected" or e is failure:
+            continue
+        if e["kind"].startswith(f"{what}.") or re.search(done, str(e.get("text") or ""), re.I):
+            if not str(e.get("text") or "").lower().startswith("could not"):
+                return str(e.get("text") or "")[:120]
+    return ""
 
 
 def not_in_hand(run: Run) -> dict[str, Any]:
@@ -455,38 +530,47 @@ def not_in_hand(run: Run) -> dict[str, Any]:
         for r in run.truth
         if r.get("aback_s", 0) > 0 and not r.get("hove_to") and not r.get("anchored")
     ]
-    astern = [
-        r["tick"]
+    heaving = heaving_to(run)
+    # stopped or going astern, not aback (counted there, as the lead's ruling of the second
+    # list had it), hove to, heaving to, at anchor or aground
+    stopped = [
+        int(r["tick"])
         for r in run.truth
-        if r.get("way_kn", 0) < -IRONS_KN
+        if r.get("way_kn", 0) < STOPPED_KN
         and not r.get("aback_s")
         and not r.get("hove_to")
         and not r.get("anchored")
         and not r.get("aground")
+        and not any(a <= int(r["tick"]) <= b for a, b in heaving)
     ]
-    # astern with a tack or wear in hand is her going about, counted apart; of the rest, two
+    # a tack or wear that came round excuses its minutes, counted apart; of the rest, two
     # minutes or more together are in irons, and a minute alone is the sample's
-    about = going_about(run)
-    in_about = [t for t in astern if any(a <= t <= b for a, b in about)]
-    rest = _episodes([t for t in astern if t not in set(in_about)])
+    rounds = [(a, b) for a, b, came in going_about(run) if came]
+    in_about = {t for t in stopped if any(a <= t <= b for a, b in rounds)}
+    rest = _episodes([t for t in stopped if t not in in_about])
     irons_eps = [(a, b) for a, b in rest if (b - a) // 60 + 1 >= IRONS_MINUTES]
     lone = [a for a, b in rest if (b - a) // 60 + 1 < IRONS_MINUTES]
-    irons = [t for t in astern if any(a <= t <= b for a, b in irons_eps)]
+    irons = [t for t in stopped if any(a <= t <= b for a, b in irons_eps)]
     aground = [r["tick"] for r in run.truth if r.get("aground")]
     held = bool(run.replies)
     # a station's orders are its own calls; a seat that holds no station (the rules-based
     # captain) gives his orders in the log, as "By the captain, ..." lines of his rules
     orders = sorted(t["tick"] for t in attempts(run)) if held else captain_orders(run)
     failed = []
+    by_tick: dict[int, list[dict[str, Any]]] = {}
+    for e in run.lines:
+        by_tick.setdefault(int(e["tick"]), []).append(e)
     for e in run.lines:
         if e["kind"] in FAILED_KINDS:
             after = [t for t in orders if e["tick"] <= t <= e["tick"] + FOLLOW_S]
+            answered = _answered_in_the_tick(e, by_tick.get(int(e["tick"]), []))
             failed.append(
                 {
                     "tick": int(e["tick"]),
                     "kind": e["kind"],
                     "text": e["text"],
                     "followed": bool(after),
+                    "answered": answered,
                 }
             )
     # aback by the log (`ship.aback`, after ten seconds of thrust astern with sail set) in a
@@ -982,13 +1066,15 @@ def markdown(rep: dict[str, Any]) -> str:
         "",
         f"- Aback: {n['minutes_aback']} minutes"
         + "".join(f"; {_at(e['from'])} for {e['minutes']} min" for e in n["aback"][:12]),
-        f"- In irons (two minutes or more together astern, no tack or wear in hand): "
-        f"{n['minutes_in_irons']} minutes"
+        f"- In irons (two minutes or more together under half a knot ahead, stopped or "
+        f"astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that "
+        f"came round): {n['minutes_in_irons']} minutes"
         + "".join(f"; {_at(e['from'])} for {e['minutes']} min" for e in n["in_irons"][:12]),
-        f"- Astern at the minute's sample (a minute alone, not astern the minute before or "
-        f"after): {len(n.get('astern_at_the_sample') or [])}"
+        f"- Stopped or astern at the minute's sample (a minute alone, with headway the minute "
+        f"before and after): {len(n.get('astern_at_the_sample') or [])}"
         + "".join(f"; {_at(x)}" for x in (n.get("astern_at_the_sample") or [])[:12]),
-        f"- Astern with a tack or wear in hand: {n.get('astern_going_about', 0)} minutes",
+        f"- Stopped or astern while a tack or wear came round: "
+        f"{n.get('astern_going_about', 0)} minutes",
         f"- Aground: {n['minutes_aground']} minutes"
         + "".join(f"; {_at(e['from'])} for {e['minutes']} min" for e in n["aground"][:12]),
     ]
@@ -1001,6 +1087,8 @@ def markdown(rep: dict[str, Any]) -> str:
         out += ["", f"A manoeuvre failed, and followed or not by {n['orders_from']}:", ""]
     for f in n["failed"]:
         how = "followed by an order" if f["followed"] else "**no order in the ten minutes after**"
+        if f.get("answered"):
+            how = f'the work done in the same tick, by the log: "{f["answered"]}"'
         out.append(f"- {_at(f['tick'])} {f['kind']}: {f['text']} ({how})")
     st = rep["stood_through"]
     out += ["", f"## Events stood by through: {len(st)}", ""]
@@ -1096,9 +1184,12 @@ def keys(rep: dict[str, Any]) -> dict[str, int]:
     n = rep["not_in_hand"]
     add("aback", len(n["aback"]))
     add("in irons", len(n["in_irons"]))
-    add("astern at the minute's sample", len(n.get("astern_at_the_sample") or []))
+    add("stopped or astern at the minute's sample", len(n.get("astern_at_the_sample") or []))
     add("aground", len(n["aground"]))
-    add("a manoeuvre failed and not followed", sum(1 for f in n["failed"] if not f["followed"]))
+    add(
+        "a manoeuvre failed and not followed",
+        sum(1 for f in n["failed"] if not f["followed"] and not f.get("answered")),
+    )
     for x in rep["stood_through"]:
         add(f"stood by through: {x['kind']}")
     for x in rep["claims"]["untrue"]:
