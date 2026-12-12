@@ -1324,8 +1324,14 @@ FOR THE CHART SESSION's next list: the period charts and pilots have no licence 
 ASK THE OWNER: no licence file in the repository (pyproject says MIT); the file is the owner's to add (needs the holder's name and the year).
 NO READERS RUNNING. Still to do: re-run 245's shard 2 once when the run completes.
 
-== 2026-12-12 02:42 UTC ==
+== 2026-12-12 02:40 UTC ==
 PACKAGE 136 PASS 2 NAMED (by its own trigger to me, 02:37): 2743bb18 on claude/pkg-136 (holds trunk 37e1d473; both tiers whole on fb3f04e2: 11,490 passed, 10 xfail). STAGED $S/wt136b on trunk 4d47105e: merge CLEAN (38 files; TuningNotes auto-merged), lint/format/sweeps clean, gen 22 same, tree 6c47c581. Pushed claude/trial-2 5a4ccbe7; whole suite DISPATCHED. READERS RESUMED on $S/rev136b: P (plays) a19d83802fd9c4117 -> probes $S/rev136b-probes/F2; Q (code) aacd04f2f3fa3214d -> $S/rev136b-probes/F1.
 WATCH: 136 moves gate 5c's merchant passage pin 3,139 -> 3,144 (1523532f...); 134's road moves the SAME pin 3139 -> 3146: whichever merges second must merge the trunk and re-measure (builder's). 136 touches freesail/combat/action.py and orders/signals.py: the view's step 3 (night colours in _recognition; top lights) comes to the same functions.
 Builder's found-not-mended: a British frigate answers a French stranger's challenge with her own reply (signalling._answer_challenge: form_nation set only on challenges in succession) = trunk's -> fault 115 at the record. Tell 136 at its list/merge: fault 104 (table_of vs service_of) + the late reply never judged.
 ASKED THE OWNER (02:37): add an MIT licence file? name and year.
+
+== 2026-12-12 02:50 UTC ==
+147 STEP 1b SMALL COMMIT NAMED (chart session's trigger, 02:48): 26c39052 on claude/charts (one commit on 3c921dcb: chart.py docstrings/contract, tests/test_heights.py, Charts.md, the report; nothing under data/). Builder: fast whole 10,648 passed; heights/knowledge/chart/audit --slow 195 passed; rules_fingerprint e0c2b7eb5698e4e4. STAGED $S/wt147c on trunk 4d47105e: clean; lint/sweeps clean; no depth tile differs from the trunk; tree 987581c7 = the earlier gated tree 4255630c + the four files + my docs. Pushed claude/trial-3 f42dcdf4; run 249 = 48921437886, check 2029 = 48921439026 queued. My run: tests/test_heights.py 52 passed. J1 (a816697acecd1d93b) RESUMED on the delta (tree $S/rev147c, probes $S/rev147b-probes/J1/pass3).
+Old run 245 completed FAILURE (the known clock test alone, shard 2) and check 2015 cancelled: SUPERSEDED by 249 on the new tree; no re-run.
+136: run 248 = 48920402326, check 2028 = 48920403433 queued (claude/trial-2).
+READERS OUT: P and Q (136), J1 (147-1b). ON J1 PASS + 249 GREEN + 2029 GREEN: MERGE 26c39052 --no-ff; record before "## Package 70"; row 147; trigger the chart session (step 2 begins; + GEBCO/Copernicus clauses, period charts' licence entries); nudge the ships session (reader's form on the trunk); read the trunk's checks.
