@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 07:46 UTC (THE TACK READING a4d3bed1: my code reader PASSES IT WITH FINDINGS; three things for the engine's small commit: each half of the wear's rule tested alone; an order named wherever one serves; two small words; and what the other road takes away listed). Nudge number: 250.
+Latest note: 2026-12-12, 08:10 UTC (THE TACK READING a4d3bed1: BOTH MY READERS PASS IT WITH FINDINGS: 224 wears, every line true; the seventy-four's case not reproduced (give its recipe); the wear's own end with sternway measured on the frigate and the bilander: say her way truly there, not "in irons"; the brig's order; two small words; name the hash with the small commit). Nudge number: 251.
