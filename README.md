@@ -46,3 +46,7 @@ In the console, driver commands (`hold`, `go`, `time 30`, `tick 600`, `state`, `
 - `docs/references/`: public-domain seamanship texts and a chapter map from Luce to game systems.
 - `docs/gates/`: the milestone gate process and one gate report per milestone, written for a non-programmer to check live.
 - `docs/InitialDesignBrainstorm.txt`: the original brainstorm the proposal responds to.
+
+## Licence
+
+FreeSail is free to play, study, change and share for any purpose that is not commercial, under the PolyForm Noncommercial License 1.0.0: the file `LICENSE` holds its terms and the notice that goes with every copy. It may not be sold or used commercially without the leave of the FreeSail authors. The chart's data and the libraries a download carries are the work of others and keep their own licences (`docs/references/licences`; a download's `licences` folder).

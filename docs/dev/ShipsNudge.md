@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 21:48 UTC (THE POLACRE's HEAVE-TO RULED, 55622aea does not pass: "Hove to" is never said outside the band; the one order serves plain sail on any point of sailing by working her mizzen lateen's sheet; as she weighs, your list 2; little or no sail is not made to work, only told truly; ONE hash named again; the reader of the code's findings follow as an addendum). Nudge number: 232.
+Latest note: 2026-12-12, 03:04 UTC (THE GAME's LICENCE IS SETTLED: the PolyForm Noncommercial License 1.0.0, by the owner's word; the file LICENSE is on the trunk; the credits tab says it in plain words and names the file, the download carries it and stops saying MIT; merge the trunk, then the credits hash may be named). Nudge number: 243.
