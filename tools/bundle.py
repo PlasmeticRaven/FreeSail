@@ -13,8 +13,11 @@ What each download holds, and why (docs/design/Report-Package130.md):
   `freesail/`, `client/`, `data/` and `docs/primer/`, and `README.md` and
   `docs/agents/ConsentBrief.md`. That is what the game opens when it runs, measured by
   Python's audit hook (tests/test_downloads.py, truth 7-800, holds it so: a file the game
-  opens that the rule leaves out fails that test). Not the owner's consent records
-  (`docs/agents/consent/`), the tests, the tools or the rest of the documents.
+  opens that the rule leaves out fails that test). With it, `docs/references/licences/`:
+  the texts of the licences of the chart's and the tides' sources, which the chart's
+  manifest names by those paths and the harbour's credits tab points to (the lead's nudge
+  241). Not the owner's consent records (`docs/agents/consent/`), the tests, the tools or
+  the rest of the documents.
 - **A Python of its own**, every byte pinned by version and checksum (`INTERPRETERS`):
   python.org's embeddable CPython for Windows; for the Mac, python-build-standalone's
   relocatable CPython for Apple silicon and for Intel, both in one download (python.org
@@ -63,7 +66,9 @@ LOCKS = HERE / "locks"
 # What ships of the game
 # ---------------------------------------------------------------------------
 
-GAME_DIRS = ("freesail", "client", "data", "docs/primer")
+# docs/references/licences: the licences' own texts of the chart's and the tides' sources,
+# where the chart's manifest (`licence_text`) and the credits tab say they are (nudge 241)
+GAME_DIRS = ("freesail", "client", "data", "docs/primer", "docs/references/licences")
 GAME_FILES = ("README.md", "docs/agents/ConsentBrief.md")
 # Never shipped, whatever git tracks under the folders above (none is today): the bytes a
 # Python writes beside its code, and a Mac's folder notes.
@@ -354,9 +359,14 @@ def licences_readme(
     """LICENCES.txt at the top of the download: what it carries and where each licence is."""
     lines = [
         "The licences of what this download carries (FreeSail's package 130).",
-        "They are all in the folder licences/ beside this file; where, for each:",
+        "They are in the folder licences/ beside this file, but those of the chart's and the",
+        "tides' sources, which go with the game; where, for each:",
         "",
         "FreeSail itself: the game in game/, under the MIT licence its pyproject.toml names.",
+        "",
+        "The sources of the game's chart and tides: each is named, with its licence, in",
+        "game/data/charts/manifest.yaml, and each licence's own text is in",
+        "game/docs/references/licences/, where the manifest says it is.",
         "",
         "The Python it runs on:",
     ]

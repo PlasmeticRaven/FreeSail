@@ -1096,6 +1096,7 @@ class Harbour:
             brief = director_mod.brief_of(w)
             ship = getattr(w, "ship", None)
             name = getattr(ship, "name", "") or getattr(getattr(ship, "spec", None), "name", "")
+            chart = getattr(w, "chart", None)
             out = {
                 "started": self.started,
                 "title": getattr(getattr(w, "scenario", None), "name", "") or "",
@@ -1117,6 +1118,10 @@ class Harbour:
                 # the stations' table (package 96b, step 9): the other ships with a captain
                 # of their own, whose captain's station a door may ask for
                 "captains": self._captains(w) if self.started else [],
+                # the chart's sources in the words the chart names them by, for the credits'
+                # tab (the lead's nudge 241, A1 and B2): None where the world has no chart,
+                # which is the world's own to say (a position alone is no chart)
+                "chart_sources": chart.attribution() if chart is not None else None,
             }
         return out
 

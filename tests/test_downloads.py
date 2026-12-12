@@ -196,11 +196,14 @@ def test_truth_7_800_holds_whatever_ran_before_it_in_its_process(tmp_path):
     _truth_7_800(tmp_path)
 
 
-def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records():
+def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records(tmp_path):
     """Truth 7-801: the game's files a download ships are every file git tracks under
     freesail/, client/, data/ and docs/primer/ (every ship, scenario and chart, however
-    many there are), README.md and the consent brief; and not the owner's consent records,
-    the tests, the tools, the rest of the documents, nor any compiled file."""
+    many there are), README.md and the consent brief, and the licences' own texts of the
+    chart's and the tides' sources in docs/references/licences/ (the lead's nudge 241: the
+    chart's manifest names each by that path, and the credits tab says they are kept there);
+    and not the owner's consent records, the tests, the tools, the rest of the documents, nor
+    any compiled file."""
     files = bundle.game_files()
     assert files == sorted(set(files))
     tracked_ships = sorted(p.as_posix() for p in Path(ROOT, "data", "ships").glob("*.yaml"))
@@ -209,15 +212,27 @@ def test_truth_7_801_the_downloads_ship_the_game_by_its_rule_and_not_the_records
     assert "freesail/__main__.py" in files and "client/harbour.html" in files
     assert "docs/agents/ConsentBrief.md" in files and "README.md" in files
     assert any(f.startswith("data/charts/tiles/") and f.endswith(".npz") for f in files)
+    # every licence text the chart's manifest and the tides name, by the path they name it by
+    named = re.findall(
+        r"docs/references/licences/[\w.-]+",
+        (ROOT / "data" / "charts" / "manifest.yaml").read_text(encoding="utf-8")
+        + (ROOT / "data" / "tides" / "constituents.yaml").read_text(encoding="utf-8"),
+    )
+    assert len(set(named)) >= 5
+    assert set(named) <= set(files)
     for f in files:
         assert f.split("/")[0] in ("freesail", "client", "data", "docs", "README.md"), f
         assert not f.startswith(("docs/agents/consent/", "tests/", "tools/")), f
         assert "__pycache__" not in f and not f.endswith(".pyc")
         assert (
             not f.startswith("docs/")
-            or f.startswith("docs/primer/")
+            or f.startswith(("docs/primer/", "docs/references/licences/"))
             or f == ("docs/agents/ConsentBrief.md")
         )
+    # and the download's own word on its licences says where they are
+    bundle.licences_readme(tmp_path, [], [], "Windows (64-bit)", "licences/<its name>/")
+    said = (tmp_path / "LICENCES.txt").read_text(encoding="utf-8")
+    assert "game/docs/references/licences/" in said
 
 
 # What each lock file holds, by name: what `python tools/bundle.py lock` resolved from

@@ -1,13 +1,16 @@
 """The credits, a tab of the harbour (carried fault 98; the owner's word in the lead's nudge 228,
-the lead's nudge 230).
+the lead's nudges 230 and 241).
 
 The chart is built from open sources whose licences ask that they be named: GEBCO, EMODnet and
-the land's height model, with the period's charts and pilots. The server sends their words with
-the chart (`/api/chart`'s `attribution`, the manifest's), and the harbour's sixth tab, `credits`,
-sets them down whole, as text, with the game's own notices; nothing of them stands on the ship's
-page while she sails. The tab is a button among the harbour's tabs, reached by the keyboard as
-they are, with a focus that can be seen. A harbour whose world has no chart says so, and asks
-for none.
+the land's height model, with the period's charts and pilots. The harbour's state carries their
+words (`game.chart_sources`, the manifest's `attribution`; nudge 241, B2: the chart itself, 3.9
+MB, is never fetched for a sentence), and the harbour's sixth tab, `credits`, sets them down
+whole, as text, with the game's own notices; nothing of them stands on the ship's page while
+she sails. The tab is a button among the harbour's tabs, reached by the keyboard as they are,
+with a focus that can be seen. A game with no chart says so, whether she sails the open plane
+or has a position and no chart region (A1); with no game in play the tab says that (B1); the
+words follow the game begun or ended with the tab left open (B4); and a failure to read them is
+said in the game's words and asked again by opening the tab again, never in the machine's (A2).
 
 The game's own server is started on a local port and its harbour opened in the Chromium that
 Playwright finds (the pre-installed browser; no download is ever made here). Skipped cleanly
@@ -31,7 +34,7 @@ pytest.importorskip("fastapi")
 pytest.importorskip("uvicorn")
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
 
-from freesail.api.queries import chart_block  # noqa: E402
+from freesail.api.queries import chart_block, reckoning_block  # noqa: E402
 from freesail.core.world import Scenario, World  # noqa: E402
 from freesail.ui.harbour import Harbour  # noqa: E402
 from freesail.ui.server import Driver, create_app  # noqa: E402
@@ -120,7 +123,11 @@ def _open(browser: Any, url: str) -> tuple[Any, list[str], list[str]]:
     asked: list[str] = []
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errors.append(str(e)))
-    pg.on("request", lambda r: asked.append(r.url) if r.url.endswith("/api/chart") else None)
+    # the chart, or the game page's whole state, asked for: the tab asks for neither
+    pg.on(
+        "request",
+        lambda r: asked.append(r.url) if r.url.endswith(("/api/chart", "/api/state")) else None,
+    )
     pg.goto(url)
     pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
     return pg, errors, asked
@@ -155,8 +162,8 @@ def _by_the_keyboard(pg: Any) -> dict[str, Any]:
 
 @pytest.fixture(scope="module")
 def charted(tmp_path_factory) -> Iterator[tuple[str, str]]:
-    """The frigate off Falmouth, on the chart: the harbour's address and the words the server
-    sends with the chart."""
+    """The frigate off Falmouth, on the chart: the harbour's address and the words the chart
+    names its sources by."""
     sf = load_scenario(str(ROOT / "data/scenarios/lesson-falmouth.yaml"))
     world = make_scenario_world(sf)
     begin(world, sf)
@@ -180,7 +187,6 @@ def test_the_credits_set_down_the_charts_sources_as_served_reached_by_the_keyboa
         )
         assert tabs[-2:] == ["settings", "credits"]
         assert not pg.is_visible(".tab-page[data-page=credits]")
-        assert asked == []  # nothing asked of the chart until the tab is opened
         got = _by_the_keyboard(pg)
         # reached as the other tabs are, its focus drawn
         assert got["tab"] == "credits" and got["visible"]
@@ -189,7 +195,12 @@ def test_the_credits_set_down_the_charts_sources_as_served_reached_by_the_keyboa
         assert got["open"] and got["state"] == "read"
         assert got["words"] == served and got["elements"] == 0
         assert "MIT licence" in got["notices"] and "docs/references/licences" in got["notices"]
-        assert len(asked) == 1
+        assert "pyproject" not in got["notices"]  # the licence named, not the file (nudge 241)
+        assert "The sources the game is built from." in got["notices"]
+        assert "The letters are drawn in your computer's own fonts." in got["notices"]
+        # the words from the harbour's own state: nothing of the chart and nothing of the game
+        # page's state fetched for them (nudge 241, B2; on fa7cf2c6 both were, 3.9 MB)
+        assert asked == []
         assert errors == []
     finally:
         pg.close()
@@ -201,12 +212,12 @@ def test_markup_in_the_served_words_is_shown_as_text_and_never_made_or_run(brows
 
     def planted(route: Any) -> None:
         answer = route.fetch()
-        chart = answer.json()
-        chart["attribution"] = PLANTED + " " + chart["attribution"]
-        route.fulfill(response=answer, body=json.dumps(chart))
+        state = answer.json()
+        state["game"]["chart_sources"] = PLANTED + " " + state["game"]["chart_sources"]
+        route.fulfill(response=answer, body=json.dumps(state))
 
     try:
-        pg.route("**/api/chart", planted)
+        pg.route("**/api/harbour/state", planted)
         got = _by_the_keyboard(pg)
         assert got["state"] == "read"
         assert got["words"] == PLANTED + " " + served  # the very characters
@@ -217,16 +228,96 @@ def test_markup_in_the_served_words_is_shown_as_text_and_never_made_or_run(brows
         pg.close()
 
 
-def test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none(browser, tmp_path):
-    world = World(seed=1805, scenario=Scenario())  # as `py -m freesail` starts, no game yet
+# The worlds with no chart (nudge 241, A1 and B1): the scenario, whether a game is in play, the
+# words the tab says first; then what is done with the tab left open, and the words it follows
+# to (B4). A position alone is no chart: on fa7cf2c6 the tab took a reckoning for a chart,
+# asked for it, was answered 404 and showed "The chart's sources could not be read: ...".
+NO_CHART = {
+    "no game in play": (Scenario(), False, "No game is in play.", "begin", "has no chart"),
+    "the open plane": (Scenario(), True, "has no chart", "end", "No game is in play."),
+    "a position alone": (
+        Scenario(position={"lat_deg": 49.5, "lon_deg": -6.5}),
+        True,
+        "has no chart",
+        "end",
+        "No game is in play.",
+    ),
+}
+# a bare cutter on open water, begun from the harbour as its game tab begins one
+BEGIN = {"ship": "data/ships/cutter.yaml", "seed": 7, "wind": "0, 15", "heading": "293"}
+
+
+@pytest.mark.parametrize("which", list(NO_CHART))
+def test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none(browser, tmp_path, which):
+    scenario, started, first, then, follows = NO_CHART[which]
+    world = World(seed=1805, scenario=scenario)  # as `py -m freesail` starts, with no game
     assert chart_block(world) is None
-    with _served(world, tmp_path, started=False) as url:
+    if which == "a position alone":
+        assert reckoning_block(world) is not None  # a reckoning, and still no chart
+    with _served(world, tmp_path, started=started) as url:
         pg, errors, asked = _open(browser, url)
         try:
             got = _by_the_keyboard(pg)
             assert got["open"] and got["state"] == "read"
-            assert "has no chart" in got["words"] and "no chart's sources" in got["words"]
+            assert first in got["words"]
+            if "has no chart" in first:
+                assert "no chart's sources" in got["words"]
             assert "MIT licence" in got["notices"]  # the game's own notices stand either way
+            # the game begun or ended with the tab left open: the words follow it at the
+            # state's next reading, the tab not opened again
+            done = pg.evaluate(
+                """([then, body]) => fetch("/api/harbour/" + then, {
+                    method: "POST", headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify(then === "start" ? body : {lose_unsaved: true}),
+                }).then(r => r.status)""",
+                ["start" if then == "begin" else "end", BEGIN],
+            )
+            assert done == 200
+            pg.wait_for_function(
+                "w => document.getElementById('cr-chart').textContent.includes(w)",
+                arg=follows,
+                timeout=20_000,
+            )
+            assert pg.evaluate("window.freesailHarbour.credits") == "read"
+            assert pg.is_visible(".tab-page[data-page=credits]")
             assert asked == [] and errors == []
         finally:
             pg.close()
+
+
+# What the machine says when a fetch fails or an answer is not to be read: never the tab's words
+MACHINE = ("Failed to fetch", "Unexpected token", "JSON", "TypeError", "SyntaxError", "gateway")
+
+
+@pytest.mark.parametrize("failure", ["no answer", "an answer not to be read"])
+def test_a_failure_to_read_the_sources_is_said_in_the_games_words_and_asked_again(
+    browser, charted, failure
+):
+    url, served = charted
+    pg, errors, _ = _open(browser, url)
+
+    def fail(route: Any) -> None:
+        if failure == "no answer":
+            route.abort()
+        else:
+            route.fulfill(status=502, content_type="text/html", body="<html>Bad gateway</html>")
+
+    def asked_of_the_server(u: str) -> bool:
+        return u.endswith(("/api/state", "/api/harbour/state", "/api/chart"))
+
+    try:
+        pg.route(asked_of_the_server, fail)  # all the tab may ask, as it is and as it was
+        got = _by_the_keyboard(pg)
+        assert got["state"] == "refused"
+        assert "couldn't be read just now" in got["words"]
+        assert "Open the tab again" in got["words"]
+        assert not [m for m in MACHINE if m in got["words"]], got["words"]
+        # the server answering again, the tab opened again: the words read
+        pg.unroute(asked_of_the_server)
+        pg.click("nav.tabs button[data-tab=credits]")
+        pg.wait_for_function("window.freesailHarbour.credits === 'read'")
+        assert pg.text_content("#cr-chart") == served
+        # the failed requests are the browser's own console lines; nothing else is an error
+        assert [e for e in errors if not e.startswith("Failed to load resource")] == []
+    finally:
+        pg.close()
