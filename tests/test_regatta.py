@@ -54,13 +54,6 @@ fake:
 """
 
 
-def _text(p: Path) -> str:
-    """A run's file as text, compressed or not (package 144: the tool writes `.gz`)."""
-    import gzip
-
-    return gzip.decompress(p.read_bytes()).decode() if p.suffix == ".gz" else p.read_text()
-
-
 @pytest.fixture
 def short_course(tmp_path):
     p = tmp_path / "short-course.yaml"
@@ -171,14 +164,13 @@ def test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_th
         assert row["finished"] and row["elapsed"].endswith(" m") and row["groundings"] == []
         RG.write_run(runs, row, world, saves_dir=saves)
         rows.append(row)
-        # a save outside the repository is written as its file's name (package 144, B1)
-        assert row["save"] == Path(row["save"]).name
-        data = replay.load_file(saves / row["save"])
+        save = Path(row["save"]) if Path(row["save"]).is_absolute() else ROOT / row["save"]
+        data = replay.load_file(save)
         assert replay.replay(data, ship_factory).log.digest()[:16] == row["digest"], agent
     table = (runs / "table.md").read_text()
     assert "## A short course off Ushant" in table
     assert "the rules-based captain" in table and "the scripted captain" in table
-    assert _text(runs / "short-course" / "rules.log.gz").startswith("# A short course")
+    assert (runs / "short-course" / "rules.log").read_text().startswith("# A short course")
     assert json.loads((runs / "short-course" / "fake.json").read_text())["agent"] == "fake"
     # a second run of the same agent the same day is kept beside the first
     world, judge = RG.run_fake(short_course, say=said.append)
@@ -194,7 +186,7 @@ def test_a_model_is_named_by_its_kind_and_door_never_by_its_name(short_course, t
     row = RG.score(short_course, world, judge, "local", identity=GGUF)
     runs = tmp_path / "runs" / "2026-10-16"
     RG.write_run(runs, row, world, identity=GGUF, saves_dir=None)
-    text = "".join(_text(p) for p in runs.rglob("*") if p.is_file())
+    text = "".join(p.read_text() for p in runs.rglob("*") if p.is_file())
     assert GGUF not in text and "a local model through its runner" in text
 
 

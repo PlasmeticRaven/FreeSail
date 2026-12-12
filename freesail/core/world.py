@@ -91,6 +91,74 @@ def build_stamp() -> dict[str, str]:
     return {"name": BUILD_NAME, "rules": rules_fingerprint()}
 
 
+def log_end_of(log: Any) -> dict[str, Any]:
+    """A log's count of lines and its digest, as a save keeps them at its tick (package
+    138), for the load to check its replay by."""
+    return {"lines": len(log), "digest": log.digest()}
+
+
+LOG_MARK_EVERY = 10  # lines between two marks of a save's log (package 138, its second pass)
+# ticks between two of its marks by the clock (package 138, its third pass): ten minutes of
+# the game, so that a load to a tick checks its log on to a mark at most this far past it
+LOG_TICK_EVERY = 600
+
+
+def log_checks(log: Any, end: int) -> dict[str, Any]:
+    """What a save keeps of a log for a load to check its replay by (package 138), in one
+    reading of it: `log_end`, its count of lines and its digest at the save's tick (the
+    running digest's, as `Log.digest` gives it); `log_marks`, at every `LOG_MARK_EVERY`
+    lines the count, the tick of the last of them and the first sixteen figures of the
+    digest of the log to there; and `log_ticks`, at every `LOG_TICK_EVERY` ticks of the
+    clock before `end` (its log at the end is checked there), the tick, the count of the
+    lines of that tick and before, and the digest of them (its third pass: a quiet game
+    writes no line for hours, and a load to a tick between two of its line marks is checked
+    on to one of these).
+
+    The digest is of each event's whole record (`Event.to_dict`), its data with it, and not
+    of the line the player reads: a replay can part by these marks before any line the player
+    sees differs, and a long day's last figures, which can differ from one system to another
+    (carried faults 74 and 77), part it by them too (package 138, its third pass: the loader
+    says so as a parting, with the system the save was made on where it is another)."""
+    import hashlib
+    import json
+
+    from freesail.core.events import _canonical, _json_default
+
+    h = hashlib.sha256()
+    marks: list[list[Any]] = []
+    ticks: list[list[Any]] = []
+    n = 0
+    due = LOG_TICK_EVERY  # the next tick of the clock to mark
+    for e in log:
+        while int(e.tick) > due and due < end:
+            ticks.append([due, n, h.hexdigest()[:16]])
+            due += LOG_TICK_EVERY
+        n += 1
+        h.update(
+            json.dumps(_canonical(e.to_dict()), sort_keys=True, default=_json_default).encode()
+        )
+        h.update(b"\n")
+        if n % LOG_MARK_EVERY == 0:
+            marks.append([n, int(e.tick), h.hexdigest()[:16]])
+    while due < end:
+        ticks.append([due, n, h.hexdigest()[:16]])
+        due += LOG_TICK_EVERY
+    return {
+        "log_end": {"lines": n, "digest": h.hexdigest()},
+        "log_marks": marks,
+        "log_ticks": ticks,
+    }
+
+
+def system_stamp() -> dict[str, str]:
+    """The system a game was played on, as a save keeps it (package 138): the kind of
+    system and Python's minor version, and nothing that names a person or a machine."""
+    import platform
+    import sys
+
+    return {"kind": platform.system(), "python": f"{sys.version_info[0]}.{sys.version_info[1]}"}
+
+
 def build_words(stamp: Any) -> str:
     """A stamp in words, for the doors that load a save: 'm5c-c/37d, rules
     0123456789abcdef', or 'unstamped, before 37d' for a save that carries none."""
@@ -508,6 +576,13 @@ class World:
     # it journals no station's acts (a station of before has acts in no list).
     station_acts: list[dict[str, Any]] | None = None
     _acts_frames: list[Any] | None = None
+    # Package 138: the count of the stations' replies and acts from outside the loop on
+    # every hull (`harness.placed`), each transcript entry's place among them; and whether
+    # every reply of the game was kept with its place from its start (a new game; one
+    # replayed from a save that was), which its save says by `replies_placed`. Class
+    # defaults: a checkpoint from before has neither, and a save of it says it.
+    replies_seq: int = 0
+    replies_placed: bool = False
     # Package 43 (spec M6 §23): the director's seats held on the other ships, by the
     # ship's id (`world.orders.director_seats`), how many were made in the voyage, and
     # the consent records' directory the seat hook reads (the drivers set it from
@@ -916,6 +991,7 @@ class World:
         self.inputs: list[InputEntry] = []
         self.station_acts = []  # the stations' acts (package 42; `core.acts`)
         self._acts_frames = []
+        self.replies_placed = True  # every reply kept with its place (package 138)
         # The compression the driver runs the clock at (game seconds a real second). The
         # World never reads it: the log's views do (the roll-up in an agent's samples, spec
         # M4 §20 and open item 8), and the driver sets it. Not saved, not in the digest.
@@ -2859,11 +2935,23 @@ class World:
             # journals, her book and her bindings, as the World's own are above; her log is
             # rebuilt by the replay as the World's is, and the checkpoint keeps it
             "hulls": self._hull_blocks(),
+            # the log of each other hull with no block (package 138, its third pass: a ship
+            # followed with no station aboard), for a load to check her replay's by
+            **({"hull_logs": logs} if (logs := self._hull_logs()) else {}),
             # the followed hull's far body kept at her truth (package 60, the design's §9.2):
             # a save without it is from before, and one of those played aboard another ship
             # than the first parts from its game as played when it is loaded here (the
             # loader says so, `replay.followed_body_words`)
             "followed_body": FOLLOWED_BODY,
+            # each station's reply kept with its place, which a replay gives it at (package
+            # 138: `harness.placed`); a save without it is from before, or of a game whose
+            # first part was, and a replay of it is by its stations' acts where it may be
+            **({"replies_placed": 1} if self.__dict__.get("replies_placed") else {}),
+            # the log at the save's tick, which a load checks its replay against, and the
+            # system the game was played on (package 138: a long day's last hours can sail
+            # otherwise on another system, and the loader says so where a replay parts)
+            **log_checks(self.log, self.clock.tick),
+            "system": system_stamp(),
         }
 
     def _agents_seated_on(self, hull_id: str) -> list[Any]:
@@ -2899,8 +2987,26 @@ class World:
                     "agent_journals": {name: j.save() for name, j in journals.items()},
                     "standing_orders": standing.book.save() if standing is not None else {},
                     "stations": stations.to_dict() if stations is not None else {},
+                    # package 138, as the World's
+                    **log_checks(hull.log, self.clock.tick),
                 }
             )
+        return out
+
+    def _hull_logs(self) -> list[dict[str, Any]]:
+        """The log checks of each hull the World holds apart from the game's first that
+        `_hull_blocks` writes no block for (package 138, its third pass)."""
+        own = self.__dict__.get("_own")
+        out: list[dict[str, Any]] = []
+        for hid, hull in list((self.__dict__.get("hulls") or {}).items()):
+            if hull is own or self._agents_seated_on(str(hid)):
+                continue
+            if hull.__dict__.get("agent_journals"):
+                continue
+            log = getattr(hull, "log", None)
+            if log is None:
+                continue  # an empty log too: her replay's lines are checked against none
+            out.append({"id": str(hid), **log_checks(log, self.clock.tick)})
         return out
 
     def _director_block(self) -> dict[str, Any]:

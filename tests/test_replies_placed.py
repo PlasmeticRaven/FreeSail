@@ -1,0 +1,1280 @@
+"""Package 138: a saved game with stations aboard replays to its own end (truths 7-900 to
+7-909; docs/design/Report-Package138.md).
+
+A door's reply comes between two ticks, after the inputs of its tick that came before it,
+in the order the doors answered. Until this package a save kept only its tick and its count
+of orders, and the replay by the transcript handed it back wherever its own sampling polled:
+inside the tick, before the tick's inputs that are no orders, in the seats' order, and for a
+station on another hull inside her own tick, in the middle of the World's. The replay parted
+from the play, and the parting grew (one of the owner's saves of 10 December: a strike and
+three broadsides gone, an officer's reply forty minutes late). A save now keeps each reply
+with its place (`after_inputs`, `seq`, `between`; `replies_placed` at its top), and the
+replay gives it there; a save from before with its stations' acts whole is replayed by its
+acts; the loader checks its replay and says where it parted.
+
+Every station here is the scripted fake's, behind a door that answers late (`RemoteModel`):
+the scene's driver delivers each reply by `Harness.deliver` between two ticks, as the
+game's server delivers a door's. A test reads the logs, the transcripts and the loader's
+words by itself.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from freesail.agents import Harness, Reply, SamplingPolicy
+from freesail.agents.agent import captain, lookout, officer
+from freesail.agents.fake import Fake, call, lookout_at_the_masthead
+from freesail.agents.remote import RemoteModel
+from freesail.api.session import make_world, ship_factory
+from freesail.core import replay
+from freesail.core.world import Scenario, build_stamp
+
+FRIGATE = "data/ships/frigate-36.yaml"
+FIRST_ACTION = "data/scenarios/first-action.yaml"
+SAVES = Path(__file__).parent / "fixtures" / "pkg138"
+EVERY = SamplingPolicy.in_lockstep(600, "notable", "urgent")
+
+
+def lines(world: Any) -> list[tuple[int, str, str]]:
+    return [(e.tick, e.kind, e.text) for e in world.log]
+
+
+def seat(world: Any, station: Any, name: str) -> Harness:
+    """A station behind a door that answers late, as the server's door is."""
+    h = Harness(world, station, RemoteModel(), save=lambda w, why: None)
+    h.model_name, h.door = name, "mcp"
+    h.start()
+    return h
+
+
+def answer(seats: list[tuple[Harness, Fake]]) -> None:
+    """Each station with a turn open answered now, between two ticks, in the order given."""
+    for h, fake in seats:
+        if h.open_sample is not None and not h.agent.released:
+            h.deliver(fake.reply(h.turns))
+
+
+def first_action() -> Any:
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario(FIRST_ACTION)
+    world = make_scenario_world(sf)
+    begin(world, sf)
+    return world
+
+
+def save_and_load(world: Any, tmp: Path, name: str, **kw: Any) -> tuple[Any, Any, dict]:
+    path = replay.save_to_file(world, tmp / name, checkpoint=False)
+    loaded, report = replay.load_report(path, ship_factory, **kw)
+    return loaded, report, json.loads(path.read_text())
+
+
+# ---------------------------------------------------------------------------
+# Truth 7-900, the gate's: two hours of the first action, three fake stations on two hulls,
+# their replies at the awkward times, saved and loaded, the replay the play's line for line
+# ---------------------------------------------------------------------------
+
+
+def gate_scene() -> tuple[Any, Any, dict[str, Any]]:
+    """The first action (the cutter against the Renard, fought by the rules captains), two
+    hours. The cutter's officer of the watch (an order he is refused for want of the deck,
+    and a stand-by, in one reply) and lookout, and the Renard's lookout, each behind a door
+    that answers late. The replies come only at every twentieth tick, so during the
+    evolutions and between two samples; at every hundred and twentieth in the other order
+    from the seats' (two in one tick); at every two hundredth after a refused order of the
+    player's in that tick. The cutter's lookout is stood down by its door with its turn open
+    at 50 minutes, a reply of its door heard after that, and it is seated again at the
+    hour. Returns the World, the Renard's hull and what the scene did."""
+    from freesail.world import crews
+
+    world = first_action()
+    officer_fake = Fake(
+        [
+            Reply(
+                calls=(
+                    call("submit_order", text="haul the fore sheet aft"),
+                    call("stand_by", until="a notable event"),
+                )
+            )
+        ],
+        loop=True,
+    )
+    off = seat(world, officer(EVERY, world=world), "the fake officer")
+    look = seat(world, lookout(EVERY, world=world), "the fake lookout")
+    _, renard = crews.station_world(world, "Renard")
+    far = seat(renard, lookout(EVERY, world=renard), "the fake lookout of the Renard")
+    seats = [
+        (off, officer_fake),
+        (look, lookout_at_the_masthead()),
+        (far, lookout_at_the_masthead()),
+    ]
+    did = {"reversed": 0, "after_refused": 0, "heard_after": None}
+    for _ in range(7200):
+        world.tick()
+        t = world.clock.tick
+        if t % 20 == 0:
+            due = [(h, f) for h, f in seats if h.open_sample is not None and not h.agent.released]
+            if t % 120 == 0 and len(due) > 1:
+                due.reverse()
+                did["reversed"] += 1
+            if t % 200 == 0 and due:
+                world.submit("set the moonrakers")
+                did["after_refused"] += 1
+            answer(due)
+        if t == 3000:
+            look.door_act("stand_down", "the door's connection failed", "the MCP door")
+            did["heard_after"] = look.heard_after_release(Reply(text="Aye, sir."), look.model_name)
+        if t == 3600:
+            look.reseat(RemoteModel(), identity="the fake lookout", door="mcp")
+    return world, renard, did
+
+
+@pytest.fixture(scope="module")
+def gate(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
+    world, renard, did = gate_scene()
+    loaded, report, data = save_and_load(world, tmp_path_factory.mktemp("gate"), "gate.json")
+    return {
+        "world": world,
+        "renard": renard,
+        "did": did,
+        "loaded": loaded,
+        "report": report,
+        "data": data,
+    }
+
+
+def test_truth_7_900_a_game_of_two_hours_with_three_stations_on_two_hulls_replays_line_for_line(
+    gate,
+):
+    world, renard, loaded, report = gate["world"], gate["renard"], gate["loaded"], gate["report"]
+    # the scene is what it says: a fight, three stations on two hulls, every awkward moment
+    assert sum(1 for e in world.log if e.kind == "action.fired") >= 20
+    assert world.clock.tick == 7200
+    held = replay.transcripts_in(gate["data"])
+    assert set(held) == {"officer of the watch", "lookout", "renard/lookout"}
+    assert gate["did"]["reversed"] >= 5 and gate["did"]["after_refused"] >= 5
+    assert gate["did"]["heard_after"] is None  # heard and let be: nothing of it is in the game
+    look = world.agents["lookout"]
+    doors = [e["door"] for e in look.transcript if "door" in e]
+    assert doors == ["stand_down", "reseat"]
+    # a reply delivered while an evolution was in hand (hands aloft, a sail being set)
+    open_evolutions = {e.tick for e in world.log if e.kind == "evolution.started"}
+    replied = {e["tick"] for h in world.agents.values() for e in h.transcript if "reply" in e}
+    assert any(t - 120 < r < t + 120 for t in open_evolutions for r in replied)
+    # loaded by the game's own loader, by the transcript, and the play's to its end
+    assert report.how == "replay" and report.road == replay.BY_TRANSCRIPT
+    assert lines(loaded) == lines(world)
+    assert lines(loaded.hulls[renard.id]) == lines(renard)
+    assert loaded.state() == world.state()
+    assert loaded.hulls[renard.id].state() == renard.state()
+    for name, h in world.agents.items():
+        assert loaded.agents[name].transcript == h.transcript, name
+    assert (
+        loaded.hulls[renard.id].agents["lookout"].transcript == renard.agents["lookout"].transcript
+    )
+    assert not any("parted" in w or "not the game as it was played" in w for w in report.words)
+    # a hull's log at the end checked too, the ship named
+    d = json.loads(json.dumps(gate["data"]))
+    d["hulls"][0]["log_end"]["digest"] = "0" * 64
+    last = max(d["hulls"][0]["log_marks"][-1][1], d["hulls"][0]["log_ticks"][-1][0])
+    words = replay.parting_words(d, loaded, None)
+    assert len(words) == 1 and words[0].startswith(
+        "Its replay parted from the game as it was played between "
+    ), words
+    assert words[0].endswith(
+        f", tick {last}, and Afternoon watch, 8 bells (12:00), tick 7200. From there the "
+        "Renard's log is another game's from the same beginning."
+    ), words
+
+
+# ---------------------------------------------------------------------------
+# Truth 7-901: the parting that grows. The Renard's captain's station strikes her colours
+# between two ticks, after the cutter's broadside of that tick; the transcript's road took
+# it inside her own tick, before the cutter's guns, and a broadside of the play was lost
+# ---------------------------------------------------------------------------
+
+
+def strike_scene(ticks: int = 6100) -> tuple[Any, Any, int]:
+    """The first action with the Renard's captain's station held by a fake that says nothing
+    (empty replies, her rules captain fighting her) until the cutter's sixth broadside; in
+    the tick of a broadside after it the station strikes the colours. The cutter's officer
+    stands by at each turn. Ended before the cutter takes possession (another package's)."""
+    from freesail.world import crews
+
+    world = first_action()
+    _, renard = crews.station_world(world, "Renard")
+    cap = seat(renard, captain(EVERY, world=renard), "the fake captain of the Renard")
+    off = seat(world, officer(EVERY, world=world), "the fake officer")
+    stand_by = Fake([call("stand_by", until="a notable event")], loop=True)
+    fired, struck = 0, -1
+    for _ in range(ticks):
+        world.tick()
+        t = world.clock.tick
+        now = any(e.kind == "action.fired" and e.tick == t for e in world.log.tail(12))
+        fired += now
+        if cap.open_sample is not None and not cap.agent.released:
+            if struck < 0 and fired >= 6 and now:
+                cap.deliver(Reply(calls=(call("submit_order", text="strike the colours"),)))
+                struck = t
+            elif t % 7 == 0:
+                cap.deliver(Reply())
+        if t % 11 == 0:
+            answer([(off, stand_by)])
+    return world, renard, struck
+
+
+def test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick(tmp_path):
+    world, renard, struck = strike_scene()
+    fired = [e.tick for e in world.log if e.kind == "action.fired"]
+    assert struck in fired  # the station struck in the tick of the cutter's broadside
+    after = [t for t in fired if t > struck]
+    struck_seen = [e.tick for e in world.log if e.kind == "action.enemy_struck"]
+    assert after and struck_seen and struck_seen[0] == after[0]  # one broadside more, then
+    loaded, report, _ = save_and_load(world, tmp_path, "strike.json")
+    assert report.road == replay.BY_TRANSCRIPT
+    again = [e.tick for e in loaded.log if e.kind == "action.fired"]
+    assert again == fired  # every broadside of the play, the one after the strike's tick too
+    assert [e.tick for e in loaded.log if e.kind == "action.enemy_struck"] == struck_seen
+    assert len(loaded.log) == len(world.log) and lines(loaded) == lines(world)
+    assert lines(loaded.hulls[renard.id]) == lines(renard)
+    assert loaded.state() == world.state()
+
+
+# ---------------------------------------------------------------------------
+# Truth 7-902: two replies in one tick come back in the order the doors answered, and a
+# reply after an input that is no order comes after it
+# ---------------------------------------------------------------------------
+
+
+def two_doors(case: str, ticks: int = 1200) -> Any:
+    """The frigate, twenty minutes (or `ticks`); the officer of the watch (an order refused
+    for want of the deck) and the lookout (a hail) at every turn, a minute apart, their doors
+    answering every fifth tick: (a) the lookout's first, the last seated; (b) both after the
+    player's refused order of that tick."""
+    world = make_world(
+        7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=22, gustiness=0.0, variability=0.0)
+    )
+    every = SamplingPolicy.in_lockstep(60, "notable", "urgent")
+    off = seat(world, officer(every, world=world), "the fake officer")
+    look = seat(world, lookout(every, world=world), "the fake lookout")
+    seats = [
+        (off, Fake([call("submit_order", text="set the royals")], loop=True)),
+        (look, Fake([call("submit_order", text="hail Deck there! Nothing in sight.")], loop=True)),
+    ]
+    world.submit("set the topsails")
+    for _ in range(ticks):
+        world.tick()
+        if world.clock.tick % 5 == 0:
+            if case == "a":
+                answer(list(reversed(seats)))
+            else:
+                world.submit("set the moonrakers")
+                answer(seats)
+    return world
+
+
+def late_seat() -> Any:
+    """The frigate, ten minutes: the officer of the watch seated at the start, the lookout
+    seated by his door at tick 100, between two ticks, after the officer's reply of that
+    tick; their doors answer every tenth tick
+    (package 138's reader: a station seated partway through was seated by the replay inside
+    the World's tick, and held the station in the readings from tick 0)."""
+    world = make_world(
+        7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=22, gustiness=0.0, variability=0.0)
+    )
+    every = SamplingPolicy.in_lockstep(60, "notable", "urgent")
+    off = seat(world, officer(every, world=world), "the fake officer")
+    seats = [(off, Fake([call("submit_order", text="set the royals")], loop=True))]
+    world.submit("set the topsails")
+    for _ in range(600):
+        world.tick()
+        if world.clock.tick % 10 == 0:
+            answer(seats)
+        if world.clock.tick == 100:
+            # seated after the officer's reply of the same tick
+            look = seat(world, lookout(every, world=world), "the fake lookout")
+            hail = Fake(
+                [call("submit_order", text="hail Deck there! Nothing in sight.")], loop=True
+            )
+            seats.append((look, hail))
+    return world
+
+
+def test_truth_7_902_c_a_station_seated_partway_through_replays_in_its_place(tmp_path):
+    world = late_seat()
+    seated = [e.tick for e in world.log if e.kind == "agent.stationed"]
+    assert seated == [0, 100]
+    at_100 = [e.kind for e in world.log if e.tick == 100]
+    assert at_100.index("agent.refused") < at_100.index("agent.stationed")
+    loaded, report, data = save_and_load(world, tmp_path, "late.json")
+    assert report.road == replay.BY_TRANSCRIPT
+    assert [e.tick for e in loaded.log if e.kind == "agent.stationed"] == seated
+    assert lines(loaded) == lines(world)
+    assert not any("parted" in w for w in report.words)
+
+
+@pytest.mark.parametrize("case", ["a", "b"])
+def test_truth_7_902_replies_come_back_in_the_doors_order_after_the_inputs_before_them(
+    case, tmp_path
+):
+    world = two_doors(case, ticks=400)
+    tick = 5
+    played = [k for t, k, _ in lines(world) if t == tick]
+    if case == "a":
+        assert played.index("agent.hail") < played.index("agent.refused")
+    else:
+        assert played.index("order.rejected") < played.index("agent.refused")
+    loaded, report, _ = save_and_load(world, tmp_path, f"two-{case}.json")
+    assert report.road == replay.BY_TRANSCRIPT
+    assert [k for t, k, _ in lines(loaded) if t == tick] == played
+    assert lines(loaded) == lines(world)
+
+
+# ---------------------------------------------------------------------------
+# Truths 7-903 and 7-904: the saves that exist. A save from before (the trunk's, made by its
+# own save call) with its stations' acts whole is replayed by them, the log as played, and
+# the loader says so; one without them is loaded as before and told from which tick it may
+# part
+# ---------------------------------------------------------------------------
+
+
+def trunk_save(name: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    data = json.loads((SAVES / f"{name}.json").read_text())
+    play = json.loads((SAVES / f"{name}.log.json").read_text())
+    return data, play
+
+
+def as_this_builds(data: dict[str, Any]) -> dict[str, Any]:
+    """The save as this build's own (the owner's saves were loaded on the build that wrote
+    them): its stamp and its builds this build's."""
+    data = json.loads(json.dumps(data))
+    data["build"] = build_stamp()
+    data["builds"] = [build_stamp()]
+    return data
+
+
+def test_truth_7_903_a_save_from_before_with_its_stations_acts_is_replayed_by_them(tmp_path):
+    data, play = trunk_save("pkg138-trunk-two-stations")
+    assert "replies_placed" not in data and replay.acts_whole(data)
+    by_transcript = replay.replay(data, ship_factory, road=replay.BY_TRANSCRIPT)
+    assert [list(x) for x in lines(by_transcript)] != play["lines"]  # the fault, as it was
+    for own in (False, True):
+        d = as_this_builds(data) if own else data
+        path = tmp_path / f"trunk-{own}.json"
+        path.write_text(json.dumps(d))
+        loaded, report = replay.load_report(path, ship_factory)
+        assert report.how == "replay" and report.road == replay.BY_ACTS, own
+        assert [list(x) for x in lines(loaded)] == play["lines"], own
+        assert loaded.log.digest() == play["digest"], own
+        said = " ".join(report.words)
+        if own:
+            assert (
+                "This save is from before each station's reply was kept in its place, so it was "
+                "replayed by its stations' acts, which give the log as it was played." in said
+            )
+        else:
+            # another build's: the one sentence that is true of the load, in a player's words
+            assert report.words[1] == (
+                "Its stations were replayed as they played, each order and word at its moment, "
+                "since there is no checkpoint beside the save: the log may differ from the one "
+                "that was watched only where this build's rules differ."
+            )
+            assert "which give the log as it was played" not in said
+        assert said.count(replay.TAKEN_UP_WORDS) == 1, said
+        assert "not from its conversation as it was played" in said
+        assert not any("parted" in w for w in report.words)
+
+
+def test_truth_7_904_a_save_with_neither_is_loaded_as_before_and_told_from_which_tick(tmp_path):
+    data, play = trunk_save("pkg138-trunk-two-stations")
+    d = as_this_builds(data)
+    for record in replay.agent_records(d):
+        record.pop("acts", None)
+    d.pop("station_acts", None)
+    path = tmp_path / "neither.json"
+    path.write_text(json.dumps(d))
+    loaded, report = replay.load_report(path, ship_factory)
+    assert report.road == replay.BY_TRANSCRIPT
+    first = min(e["tick"] for r in replay.agent_records(d) for e in r["transcript"] if "reply" in e)
+    said = " ".join(report.words)
+    assert first == 20
+    assert (
+        "so from Morning watch (04:00), tick 20, its stations' first reply, its replay may "
+        "part from the game as it was played." in said
+    ), said
+    # another build's, replayed when asked: the same words beside the old
+    path.write_text(json.dumps(dict(d, build={"name": "m7", "rules": "0000000000000000"})))
+    with pytest.raises(replay.ReplayRefused):
+        replay.load_report(path, ship_factory)
+    _, anyway = replay.load_report(path, ship_factory, replay_anyway=True)
+    assert any(
+        "from Morning watch (04:00), tick 20, its stations' first reply, its replay may" in w
+        for w in anyway.words
+    )
+
+
+def test_truth_7_904_b_a_save_cut_short_is_refused_in_plain_words(tmp_path):
+    """The readers' finding 11: a save file cut short by bytes raised the decoder's own error
+    out of the loader; now the loader and the console's `--load` say it in plain words, and
+    a whole save beside it loads as before."""
+    from freesail.ui.console import start_world
+    from freesail.ui.server import server_parser
+
+    whole = SAVES / "pkg138-trunk-no-station.json"
+    text = whole.read_text()
+    cut = tmp_path / "cut.json"
+    cut.write_text(text[: len(text) // 2])
+    words = (
+        f"{cut} cannot be read as a saved game: the file is cut short or spoilt (it breaks at line "
+    )
+    with pytest.raises(ValueError) as e:
+        replay.load_report(cut, ship_factory)
+    assert str(e.value).startswith(words) and str(e.value).endswith(
+        "Nothing was loaded; an earlier save of the game loads as it was written."
+    )
+    assert "Expecting" not in str(e.value) and "char" not in str(e.value)
+    with pytest.raises(SystemExit) as stop:
+        start_world(server_parser().parse_args(["--load", str(cut)]))
+    assert str(stop.value).startswith(words)
+    loaded, report = replay.load_report(whole, ship_factory)
+    assert report.how == "replay" and loaded.clock.tick > 0
+
+
+# ---------------------------------------------------------------------------
+# Truth 7-905: the loader knows when a replay has parted, says where, and says when the save
+# was made on another system; it never refuses for it
+# ---------------------------------------------------------------------------
+
+
+def stood_by_reply_moved(tmp_path: Path) -> dict[str, Any]:
+    """The officer standing by until eight bells at each turn, his door answering at every
+    fifth tick, from five to noon to past it; in the save, his first reply copied to tick
+    100, inside his stand-by, which noon ends."""
+    world = make_world(
+        7,
+        FRIGATE,
+        Scenario(
+            wind_from_deg=0.0,
+            wind_speed_kn=22,
+            gustiness=0.0,
+            variability=0.0,
+            start_time=__import__("datetime").datetime(1805, 6, 1, 11, 55),
+        ),
+    )
+    off = seat(world, officer(EVERY, world=world), "the fake officer")
+    stand_by = Fake([call("stand_by", until="eight bells")], loop=True)
+    for _ in range(500):
+        world.tick()
+        if world.clock.tick % 5 == 0:
+            answer([(off, stand_by)])
+    data = json.loads(json.dumps(world.save()))
+    entries = data["agents"][0]["transcript"]
+    first = next(e for e in entries if e.get("between"))
+    assert first["tick"] < 100 and not [e for e in entries if 100 <= e["tick"] < 300], [
+        e["tick"] for e in entries
+    ]
+    copy = dict(first, tick=100, seq=first["seq"] + 1)
+    for e in entries:
+        if e.get("seq", -1) > first["seq"]:
+            e["seq"] += 1
+    record = data["agents"][0]
+    record["door_seqs"] = [n + (n > first["seq"]) for n in record.get("door_seqs") or []]
+    entries.insert(entries.index(first) + 1, copy)
+    later = [e for e in entries if e["tick"] > 100]
+    assert all(e is not copy for e in later)
+    return data
+
+
+def test_truth_7_905_the_loader_says_where_a_replay_parted_and_on_which_system(tmp_path):
+    world = two_doors("a", ticks=300)
+    path = replay.save_to_file(world, tmp_path / "game.json", checkpoint=False)
+    data = json.loads(path.read_text())
+
+    def load(d: dict[str, Any], until: int | None = None) -> Any:
+        p = tmp_path / "changed.json"
+        p.write_text(json.dumps(d))
+        loaded, report = replay.load_report(p, ship_factory, until_tick=until)
+        assert report.how == "replay"  # said, never refused
+        return report.words
+
+    assert not any("parted" in w or "as it was played:" in w for w in load(data))
+    # (i) the officer's reply of tick 20 moved to tick 22 in the save: given there, the log
+    # parts, and the loader says between which two of the save's marks, and whose log
+    d = json.loads(json.dumps(data))
+    moved = [e for e in d["agents"][0]["transcript"] if e.get("between")][3]
+    assert moved["tick"] == 20
+    moved["tick"] = 22
+    assert load(d)[1:] == [
+        "Its replay parted from the game as it was played between Morning watch (04:00), tick "
+        "20, and Morning watch (04:00), tick 35. From there the Amazon's log is another game's "
+        "from the same beginning."
+    ]
+    # (ii) the reply of tick 35 moved to 37: what the loader first noticed in that span is
+    # said after it, as what it noticed and not as the cause
+    d = json.loads(json.dumps(data))
+    moved = [e for e in d["agents"][0]["transcript"] if e.get("between")][6]
+    assert moved["tick"] == 35
+    moved["tick"] = 37
+    assert load(d)[1:] == [
+        "Its replay parted from the game as it was played between Morning watch (04:00), tick "
+        "35, and Morning watch (04:00), tick 45. From there the Amazon's log is another game's "
+        "from the same beginning.",
+        "In that span the loader first noticed, at Morning watch (04:00), tick 35, that the "
+        "Amazon's officer of the watch's notes differ; the parting may have begun before it.",
+    ]
+    # (iii) a mark of the log that is not the replay's: between it and the one before
+    d = json.loads(json.dumps(data))
+    assert d["log_marks"][19][:2] == [200, 240] and d["log_marks"][20][:2] == [210, 250]
+    d["log_marks"][20][2] = "0" * 16
+    assert load(d)[1:] == [
+        "Its replay parted from the game as it was played between Morning watch (04:04), tick "
+        "240, and Morning watch (04:04), tick 250. From there the Amazon's log is another "
+        "game's from the same beginning."
+    ]
+    # (iv) the log at the end not the one the save was written with, its marks agreeing
+    d = json.loads(json.dumps(data))
+    assert d["log_marks"][-1][:2] == [250, 295] and d["log_ticks"] == [] and len(world.log) == 258
+    d["log_end"]["digest"] = "0" * 64
+    assert load(d)[1:] == [
+        "Its replay parted from the game as it was played between Morning watch (04:04), tick "
+        "295, and Morning watch (04:05), tick 300. From there the Amazon's log is another "
+        "game's from the same beginning."
+    ]
+    # where it parted and the system was another, said; and not said where it did not part
+    d["system"] = {"kind": "Windows", "python": "3.12"}
+    import platform
+    import sys
+
+    here = f"{platform.system()}, Python {sys.version_info[0]}.{sys.version_info[1]}"
+    assert load(d)[-1] == (
+        f"It was made on another system (Windows, Python 3.12; this is {here}): a long day's "
+        "last hours can sail otherwise on another system, which may be the reason."
+    )
+    d = json.loads(json.dumps(data))
+    d["system"] = {"kind": "Windows", "python": "3.12"}
+    assert not any("another system" in w for w in load(d))  # it did not part
+    d["log_end"]["digest"] = "0" * 64
+    del d["system"]
+    assert not any("system" in w for w in load(d))  # a save that names none: nothing said
+
+
+def test_truth_7_905_i_a_stations_notes_are_said_in_plain_words_and_a_ship_by_her_name(
+    tmp_path,
+):
+    world = two_doors("a", ticks=300)
+    path = replay.save_to_file(world, tmp_path / "game.json", checkpoint=False)
+    data = json.loads(path.read_text())
+
+    def load(d: dict[str, Any], until: int | None = None) -> Any:
+        p = tmp_path / "changed.json"
+        p.write_text(json.dumps(d))
+        loaded, report = replay.load_report(p, ship_factory, until_tick=until)
+        assert report.how == "replay"  # said, never refused
+        return report.words
+
+    # (v) a station's notes not the play's, the log the play's: the notes said in plain
+    # words, whose, from when and how many, and the log said to be the play's; no parting.
+    # An entry changed is one entry; one missing is one too, not every entry after it
+    d = json.loads(json.dumps(data))
+    journal = d["agent_journals"]["officer of the watch"]
+    assert journal[4]["tick"] == 55 and len(journal) == 34
+    journal[4]["text"] = "Not what was written."
+    assert load(d)[1:] == [
+        "One station's notes differ from the play's; the log is not touched by it, and is the "
+        "play's.",
+        "The Amazon's officer of the watch: from Morning watch (04:00), tick 55; 1 entry "
+        "differs, of 34 written in play.",
+    ]
+    del journal[4]
+    assert load(d)[1:] == [
+        "One station's notes differ from the play's; the log is not touched by it, and is the "
+        "play's.",
+        "The Amazon's officer of the watch: from Morning watch (04:00), tick 55; 1 entry "
+        "differs, of 33 written in play.",
+    ]
+    # a journal of the save's cut short: what differs counted, and what the play wrote, never
+    # more differing than were written (the third pass's reader: "34 of 2 entries")
+    del journal[2:]
+    assert load(d)[2] == (
+        "The Amazon's officer of the watch: from Morning watch (04:00), tick 35; 32 entries "
+        "differ, of 2 written in play."
+    )
+    # (vi) what the replay notes of a reply, where the log does not part, is no parting: a
+    # reply given again inside a stand-by with no turn open, one never given, one given
+    # later than its tick
+    stood_by = stood_by_reply_moved(tmp_path)
+    assert not any("parted" in w or "notes" in w for w in load(stood_by))
+    d = json.loads(json.dumps(data))
+    entries = d["agents"][1]["transcript"]
+    entries.append(dict(entries[-1], tick=280, after_inputs=len(d["inputs"]) + 5, seq=10**6))
+    assert not any("parted" in w for w in load(d))
+    d = stood_by
+    del next(e for e in d["agents"][0]["transcript"] if e["tick"] == 100)["between"]
+    assert not any("parted" in w for w in load(d))
+    # (ix) a journal the replay keeps under a name the save has none for is said
+    d = json.loads(json.dumps(data))
+    kept = d["agent_journals"].pop("lookout")
+    assert load(d)[1:] == [
+        "One station's notes differ from the play's; the log is not touched by it, and is the "
+        "play's.",
+        f"The Amazon's lookout: from Morning watch (04:00), tick {kept[0]['tick']}; "
+        f"{len(kept)} entries differ, none written in play.",
+    ]
+    # a visitor's notes, kept under his station's key, named as the game names him, each ship
+    # once with her capital (the lead's addendum); five stations read at a glance, the fifth
+    # counted with her earliest moment
+    visitor = "officer of the watch, of the lynx, aboard the amazon"
+    said = [
+        {"station": visitor, "ship": "the Amazon", "tick": 55, "differ": 2, "of": 9},
+        *[
+            {"station": f"station {k}", "ship": "the Amazon", "tick": 60 + k, "differ": 1, "of": 5}
+            for k in range(4)
+        ],
+    ]
+    assert replay._notes_words(data, world, said, "is the play's") == [
+        "Some stations' notes differ from the play's; the log is not touched by it, and is the "
+        "play's.",
+        "The officer of the watch of the Lynx, aboard the Amazon: from Morning watch (04:00), "
+        "tick 55; 2 entries differ, of 9 written in play.",
+        "The Amazon's station 0: from Morning watch (04:01), tick 60; 1 entry differs, of 5 "
+        "written in play.",
+        "The Amazon's station 1: from Morning watch (04:01), tick 61; 1 entry differs, of 5 "
+        "written in play.",
+        "The Amazon's station 2: from Morning watch (04:01), tick 62; 1 entry differs, of 5 "
+        "written in play.",
+        "And 1 more station, the earliest from Morning watch (04:01), tick 63.",
+    ]
+    # (x) a ship of the save's that a whole replay has not made is a parting, named as the
+    # log names a ship and never by her id
+    d = json.loads(json.dumps(data))
+    d["hulls"].append({"id": "ghost-20", "agents": [], "agent_journals": {}})
+    assert load(d)[1:] == [
+        "A sail, at sea in the game as it was played at its end, is not in its replay: the "
+        "game is not the one played."
+    ]
+
+
+def test_truth_7_905_a_a_load_to_a_tick_and_a_save_unmarked_are_said_as_far_as_checked(
+    tmp_path, monkeypatch
+):
+    world = two_doors("a", ticks=300)
+    path = replay.save_to_file(world, tmp_path / "game.json", checkpoint=False)
+    data = json.loads(path.read_text())
+
+    def load(d: dict[str, Any], until: int | None = None) -> Any:
+        p = tmp_path / "changed.json"
+        p.write_text(json.dumps(d))
+        loaded, report = replay.load_report(p, ship_factory, until_tick=until)
+        assert report.how == "replay"  # said, never refused
+        return report.words
+
+    # (vii) a load to a tick checks the log on to the save's first mark at or past it (the
+    # reader's finding of the third word: the reply of tick 20 moved to 22, a load to tick
+    # 34 checked the marks to tick 20 alone and said nothing of it); the notes before the
+    # span said with it
+    d = json.loads(json.dumps(data))
+    [e for e in d["agents"][0]["transcript"] if e.get("between")][3]["tick"] = 22
+    d["agent_journals"]["officer of the watch"][0]["text"] = "Not what was written."
+
+    def notes(n: int, log: str) -> list[str]:
+        return [
+            f"One station's notes differ from the play's; the log is not touched by it, and {log}.",
+            "The Amazon's officer of the watch: from Morning watch (04:00), tick 15; 1 entry "
+            f"differs, of {n} written in play.",
+        ]
+
+    parted = (
+        "Its replay parted from the game as it was played between Morning watch (04:00), tick "
+        "20, and Morning watch (04:00), tick 35. From there the Amazon's log is another game's "
+        "from the same beginning."
+    )
+    until = "was the play's until Morning watch (04:00), tick 20"
+    assert load(d, 34)[1:4] == [
+        parted + " The game is handed over at Morning watch (04:00), tick 34, within that span.",
+        *notes(2, until),
+    ]
+    # (viii) and past the mark, the same without the tick handed over inside it
+    assert load(d, 40)[1:4] == [parted, *notes(3, until)]
+    # where the replay cannot be run on past the tick, its loader says where its check
+    # stopped and that the log from there to the tick is as replayed and not checked
+    d = json.loads(json.dumps(data))
+    d["agent_journals"]["officer of the watch"][0]["text"] = "Not what was written."
+
+    def no_copy(*a: Any) -> Any:
+        raise RuntimeError("no copy")
+
+    monkeypatch.setattr(replay, "_replay_copy", no_copy)
+    assert load(d, 34)[1:4] == [
+        "The Amazon's log was checked against the game as it was played to Morning watch "
+        "(04:00), tick 20; from there to Morning watch (04:00), tick 34, where it "
+        "is handed over, it is as replayed and not checked.",
+        *notes(2, "is the play's as far as it was checked"),
+    ]
+    monkeypatch.undo()
+    # the replay's copy keeps each door act's number by its entry (the third pass's reader:
+    # no scene showed it, so it is read here): a playback copied as the copy copies it
+    import io
+    import pickle
+
+    from freesail.agents.harness import Playback
+
+    acts = [{"tick": 5, "door": "stand_down"}, {"tick": 9, "door": "reseat"}]
+    playback = Playback(world, acts)
+    playback.door_seq = {id(acts[0]): 7, id(acts[1]): 11}
+    buf = io.BytesIO()
+    replay._CopyPickler(buf, protocol=pickle.HIGHEST_PROTOCOL).dump(playback)
+    copied = pickle.loads(buf.getvalue())
+    assert copied.entries is not playback.entries
+    assert [copied.seq_of(e) for e in copied.entries] == [7, 11]
+    # (xi) a save with no marks of its log is told so once, whole or to a tick; a save with
+    # them never (above)
+    d = json.loads(json.dumps(data))
+    for key in ("log_marks", "log_ticks", "log_end"):
+        del d[key]
+    for until in (None, 100):
+        assert [w for w in load(d, until) if w == replay.UNMARKED_WORDS] == [replay.UNMARKED_WORDS]
+    d["agent_journals"]["officer of the watch"][0]["text"] = "Not what was written."
+    assert load(d)[1:] == [
+        replay.UNMARKED_WORDS,
+        *notes(34, "is as replayed"),
+    ]
+
+
+def follow_scene() -> tuple[Any, Any]:
+    """The first action, fifteen minutes: the cutter's officer of the watch and the Renard's
+    lookout behind their doors, and the drivers following the Renard from tick 300 (the
+    lead's shape 1 of the gate's second pass: the save's first block, the game's first
+    hull's, was read against the followed ship's journals and log)."""
+    from freesail.world import crews
+
+    world = first_action()
+    off = seat(world, officer(EVERY, world=world), "the fake officer")
+    _, renard = crews.station_world(world, "Renard")
+    far = seat(renard, lookout(EVERY, world=renard), "the fake lookout of the Renard")
+    seats = [
+        (off, Fake([call("stand_by", until="a notable event")], loop=True)),
+        (far, lookout_at_the_masthead()),
+    ]
+    for _ in range(900):
+        world.tick()
+        if world.clock.tick % 20 == 0:
+            answer(seats)
+        if world.clock.tick == 300:
+            world.follow("Renard")
+    return world, renard
+
+
+def test_truth_7_905_b_after_a_follow_each_block_is_read_against_its_own_hull(tmp_path):
+    world, renard = follow_scene()
+    assert world.own is renard and world.first_hull is not renard
+    path = replay.save_to_file(world, tmp_path / "followed.json", checkpoint=False)
+    for until, at in ((None, "the save's end"), (600, "tick 600")):
+        loaded, report = replay.load_report(path, ship_factory, until_tick=until)
+        assert not any("parted" in w or "notes" in w for w in report.words), (until, report.words)
+        # whose log is shown, where it is not the first ship's
+        assert f"The log shown is the Renard's, the ship followed at {at}." in report.words
+        assert loaded.own.log is loaded.hulls[renard.id].log
+    loaded, report = replay.load_report(path, ship_factory, until_tick=200)
+    assert not any("The log shown" in w for w in report.words)  # followed from 300
+
+
+def test_truth_7_905_c_a_load_to_a_tick_reads_a_persons_journal_as_his(tmp_path):
+    """The lead's shape 2: a journal is a person's, shared by the stations he holds, and a
+    station's name points at it only from his coming there: Mr Pearce, the officer of the
+    watch, is told a word at tick 50, made the lookout too at 200, and told another as the
+    lookout at 250; a load to a tick before 200 has his journal under the officer's name
+    alone, and is told no difference."""
+    world = make_world(
+        7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=22, gustiness=0.0, variability=0.0)
+    )
+    for _ in range(300):
+        world.tick()
+        t = world.clock.tick
+        if t == 50:
+            world.submit("tell the officer of the watch keep a sharp lookout")
+        if t == 200:
+            world.stations.bind("lookout", world.stations.holder("officer of the watch"))
+        if t == 250:
+            world.submit("tell the lookout watch the weather bow")
+    path = replay.save_to_file(world, tmp_path / "person.json", checkpoint=False)
+    data = json.loads(path.read_text())
+    kept = [(e["tick"], e["kind"]) for e in data["agent_journals"]["lookout"]]
+    assert kept == [(50, "agent.word_kept"), (250, "agent.word_kept")]
+    for until in (None, 100, 220):
+        _, report = replay.load_report(path, ship_factory, until_tick=until)
+        assert not any("parted" in w or "notes" in w for w in report.words), (until, report.words)
+
+
+def test_truth_7_905_d_a_swap_that_changes_nothing_is_not_a_parting(tmp_path):
+    """The lead's shape 4: two of a station's recorded replies swapped in the save, the log
+    and the state of the replay the play's: the loader says no parting."""
+    world = make_world(
+        7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=22, gustiness=0.0, variability=0.0)
+    )
+    off = seat(
+        world, officer(SamplingPolicy.in_lockstep(60, "notable", "urgent"), world=world), "f"
+    )
+    quiet = Fake([Reply()], loop=True)
+    for _ in range(900):
+        world.tick()
+        if world.clock.tick % 7 == 0:
+            answer([(off, quiet)])
+    data = json.loads(json.dumps(world.save()))
+    entries = data["agents"][0]["transcript"]
+    i = len(entries) // 2
+    entries[i], entries[i + 1] = entries[i + 1], entries[i]
+    assert (entries[i]["tick"], entries[i + 1]["tick"]) == (483, 420)
+    path = tmp_path / "swapped.json"
+    path.write_text(json.dumps(data))
+    loaded, report = replay.load_report(path, ship_factory)
+    assert lines(loaded) == lines(world) and loaded.state() == world.state()
+    assert not any("parted" in w or "notes" in w for w in report.words), report.words
+
+
+def test_truth_7_905_e_the_directors_log_keeps_a_seats_admission_in_the_replay(tmp_path):
+    """The lead's shape 3 (b): a door admitted under a director's seat wrote its line in the
+    director's log in play and the replay gave the admission again without it; now the
+    replay writes it, and the loader says nothing."""
+    from test_agent_api import WEIGHTS, Game, _door, _granted, _reply
+
+    from freesail.agents import director as D
+
+    g = Game(tmp_path)
+    _granted(g, WEIGHTS)
+    g.world.world_order(f"seat: {WEIGHTS} as officer for 2 samples")
+    a = _door(g, "officer", WEIGHTS, context_tokens=100_000)
+    _reply(g, "officer", a["key"], "", ("stand_by", {"until": "ten minutes"}))
+    g.driver.tick(700)
+    path = replay.save_to_file(g.world, tmp_path / "seat.json", checkpoint=False)
+    loaded, report = replay.load_report(path, ship_factory)
+
+    def seats(w: Any) -> list[str]:
+        return [x.text for x in D.log_of(w).entries if x.kind == "director.seat"]
+
+    assert [s.split(":")[0] for s in seats(g.world)] == [
+        "The seat held",
+        "The seat's door admitted",
+        "The seat stood down",
+    ]
+    assert seats(loaded) == seats(g.world)
+    assert not any("parted" in w or "notes" in w for w in report.words), report.words
+
+
+@pytest.fixture
+def tired_soon(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The fatigue table's hours a four hundredth of `data/crew/needs.yaml`'s (56 hours to
+    the last step, asleep where he stood: eight minutes and a half), so that a game of half
+    an hour reaches it; play and replay alike."""
+    import dataclasses
+
+    from freesail.world import needs
+
+    table = needs.load_needs()
+    steps = dict(table.steps)
+    steps[needs.FATIGUE] = tuple(
+        dataclasses.replace(s, hours=s.hours / 400) for s in steps[needs.FATIGUE]
+    )
+    fast = dataclasses.replace(table, steps=steps)
+    monkeypatch.setattr(needs, "load_needs", lambda *a, **k: fast)
+
+
+@pytest.mark.parametrize(
+    "scene, slept",
+    [
+        ("the frigate", [540, 1320]),
+        ("the first action", [600, 1320, 1380, 1500, 1560, 1680, 1800]),
+    ],
+)
+def test_truth_7_905_f_a_station_replayed_by_its_acts_falls_asleep_where_it_did(
+    scene, slept, tired_soon, tmp_path
+):
+    """The lead's shape 3 (c): an officer whose door answers slowly falls asleep where he
+    stood only when no turn of his is open; a replay by his acts has no turn open and fell
+    asleep a minute early (the frigate). Now he falls asleep where the play's journal says
+    he did; and, woken in the same tick by a shot (the first action, the reader's scene),
+    his state's next act, which journals only what changed since the last, finds him awake
+    and his needs woken as in play, and he falls asleep again where the play's did."""
+    if scene == "the frigate":
+        world = make_world(
+            7,
+            FRIGATE,
+            Scenario(wind_from_deg=0.0, wind_speed_kn=22, gustiness=0.0, variability=0.0),
+        )
+    else:
+        world = first_action()
+    every = SamplingPolicy.in_lockstep(60, "notable", "urgent")
+    off = seat(world, officer(every, world=world), "the fake officer")
+    quiet = Fake([Reply()], loop=True)
+    for _ in range(1800):
+        world.tick()
+        if world.clock.tick % 97 == 0:
+            answer([(off, quiet)])
+    data = json.loads(json.dumps(world.save()))
+
+    def asleep(entries: Any) -> list[int]:
+        return [e["tick"] for e in entries if e["text"] == "Fell asleep where he stood."]
+
+    assert asleep(data["agent_journals"]["officer of the watch"]) == slept
+    data.pop("replies_placed")  # a save from before: replayed by its acts
+    path = tmp_path / "asleep.json"
+    path.write_text(json.dumps(data))
+    loaded, report = replay.load_report(path, ship_factory)
+    assert report.road == replay.BY_ACTS
+    assert asleep(loaded.agent_journals["officer of the watch"].save()) == slept
+    assert lines(loaded) == lines(world)
+    # his state at the end the play's (the reader's finding: the words his needs told him
+    # in the replay piled up in his notices, which a door taking him up is served)
+    from freesail.core.acts import state_of
+
+    played, again = world.agents["officer of the watch"], loaded.agents["officer of the watch"]
+    assert state_of(again) == state_of(played)
+    assert again.agent.notices == played.agent.notices
+    assert not any("parted" in w or "notes" in w for w in report.words), report.words
+
+
+def test_truth_7_905_g_a_visitors_notes_are_his_own_in_a_replay_by_his_acts(tmp_path):
+    """The lead's shape 3 (d): the cutter's officer of the watch goes aboard the struck
+    Renard as her prize master (package 82, his harness with him, at her captain's station,
+    his journal his own); a replay by the acts wrote his notes there in a new journal of
+    the Renard's officer of the watch. Now they are in his."""
+    world, renard, _ = strike_scene(7200)
+    visitor = renard.agents["captain"]
+    assert visitor.model_name == "the fake officer" and visitor.visiting
+    data = json.loads(json.dumps(world.save()))
+    data.pop("replies_placed")
+    path = tmp_path / "visit.json"
+    path.write_text(json.dumps(data))
+    loaded, report = replay.load_report(path, ship_factory)
+    assert report.road == replay.BY_ACTS and lines(loaded) == lines(world)
+    again = loaded.hulls[renard.id].__dict__["agent_journals"]
+    assert "officer of the watch" not in again
+    assert again["captain"].save() == visitor.journal.save()
+    assert (
+        loaded.agent_journals["officer of the watch"].save()
+        == world.agent_journals["officer of the watch"].save()
+    )
+    assert not any("parted" in w or "notes" in w for w in report.words), report.words
+
+
+def quiet_watch(ticks: int = 2400) -> Any:
+    """The frigate under her topsails in a moderate breeze, forty minutes: the officer of the
+    watch, without the deck, asking at every turn that the fore sheet be hauled aft, his door
+    answering every fiftieth tick. A quiet log, its marks of every tenth line some four
+    hundred ticks apart (the lead's third word on package 138, its reader's plant (b): the
+    first action held by the rules captains, an order of the save's changed between two
+    marks)."""
+    world = make_world(
+        7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12, gustiness=0.0, variability=0.0)
+    )
+    every = SamplingPolicy.in_lockstep(300, "notable", "urgent")
+    off = seat(world, officer(every, world=world), "the fake officer")
+    fake = Fake([call("submit_order", text="haul the fore sheet aft")], loop=True)
+    world.submit("set the topsails")
+    for _ in range(ticks):
+        world.tick()
+        if world.clock.tick % 50 == 0:
+            answer([(off, fake)])
+    return world
+
+
+def test_truth_7_905_h_a_load_to_a_tick_checks_the_log_on_to_the_saves_next_mark(tmp_path):
+    world = quiet_watch()
+    path = replay.save_to_file(world, tmp_path / "quiet.json", checkpoint=False)
+    data = json.loads(path.read_text())
+    # the officer's order of tick 1500 changed in the save, between two of its marks
+    d = json.loads(json.dumps(data))
+    reply = next(e for e in d["agents"][0]["transcript"] if e["tick"] == 1500)
+    assert reply["reply"]["calls"][0]["args"] == {"text": "haul the fore sheet aft"}
+    reply["reply"]["calls"][0]["args"]["text"] = "set the moonrakers"
+    changed = tmp_path / "changed.json"
+    changed.write_text(json.dumps(d))
+    marks = sorted(
+        [m[1] for m in data["log_marks"]] + [m[0] for m in data.get("log_ticks", [])]
+    )  # every mark's tick, of the lines and of the clock
+    before = max(t for t in marks if t < 1500)
+    nxt = min(t for t in marks if t >= 1500)
+    assert (before, nxt) == (1350, 1750), marks
+    played = [(e.tick, e.text) for e in world.log]
+    for until in (1600, nxt, 1900):  # before the next mark, at it, past it
+        loaded, report = replay.load_report(changed, ship_factory, until_tick=until)
+        # the replay handed over is another game's from tick 1500, by its own log
+        assert loaded.clock.tick == until
+        again = [(e.tick, e.text) for e in loaded.log]
+        first = next(k for k, (a, b) in enumerate(zip(played, again, strict=False)) if a != b)
+        assert again[first][0] == 1500 and "set the moonrakers" in again[first][1]
+        said = [w for w in report.words if w.startswith("Its replay parted")]
+        assert len(said) == 1, report.words
+        span = [int(n) for n in re.findall(r"tick (\d+)", said[0])[:2]]
+        assert span[0] < 1500 <= span[1] and span[1] >= min(nxt, until), (until, said)
+        _, clean = replay.load_report(path, ship_factory, until_tick=until)
+        assert not any("parted" in w or "not checked" in w for w in clean.words), clean.words
+
+
+def test_truth_7_905_k_a_short_game_of_this_build_is_checked_at_its_end(tmp_path):
+    """A game of this build too short for a mark (its log of fewer than ten lines, under ten
+    minutes long) is checked at its end, whole or to a tick, and never told it was made
+    before its log was marked (the third pass's reader)."""
+    world = make_world(
+        7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=12, gustiness=0.0, variability=0.0)
+    )
+    world.submit("set the topsails")
+    world.run(200)
+    path = replay.save_to_file(world, tmp_path / "short.json", checkpoint=False)
+    data = json.loads(path.read_text())
+    assert data["log_marks"] == [] and data["log_ticks"] == [] and len(world.log) < 10
+    for until in (None, 100):
+        _, report = replay.load_report(path, ship_factory, until_tick=until)
+        assert not any(
+            w == replay.UNMARKED_WORDS or "parted" in w or "not checked" in w for w in report.words
+        ), report.words
+    # its log at the end not the one the save holds: a load to tick 100 runs on to the end
+    # and says so
+    data["log_end"]["digest"] = "0" * 64
+    changed = tmp_path / "changed.json"
+    changed.write_text(json.dumps(data))
+    _, report = replay.load_report(changed, ship_factory, until_tick=100)
+    assert any(w.startswith("Its replay parted") for w in report.words), report.words
+
+
+def squadron_two_hulls(ticks: int = 250) -> Any:
+    """The squadron, four minutes: the drivers following the Nimble from tick 50, with no
+    station aboard her, and the Sparrow's lookout behind his door from tick 100; so the
+    World holds the Medusa, the Nimble and the Sparrow in the order she made them, and the
+    save a block for the Sparrow alone, the first of the hulls made not hers (the lead's
+    third word on package 138: a followed ship with no station aboard had no block and her
+    log was never checked; and its code reader's plant, the blocks read against the hulls
+    by their places, went uncaught)."""
+    from freesail.world import crews
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario("data/scenarios/squadron.yaml")
+    world = make_scenario_world(sf)
+    begin(world, sf)
+    seats: list[tuple[Harness, Fake]] = []
+    for _ in range(ticks):
+        world.tick()
+        t = world.clock.tick
+        if t == 40:
+            world.world_order('ship "Nimble": intent bound for Falmouth')
+        if t == 50:
+            world.follow("Nimble")
+        if t == 90:
+            world.world_order('ship "Sparrow": intent bound for Falmouth')
+        if t == 100:
+            _, sparrow = crews.station_world(world, "Sparrow")
+            far = seat(sparrow, lookout(EVERY, world=sparrow), "the fake lookout of the Sparrow")
+            seats.append((far, lookout_at_the_masthead()))
+        if t % 20 == 0:
+            answer(seats)
+    return world
+
+
+def test_truth_7_905_j_each_ships_log_is_read_against_her_own_and_a_followed_ones_too(
+    tmp_path,
+):
+    world = squadron_two_hulls()
+    # the hulls in the order the World made them, the Sparrow's not the first of them
+    others = [h for h in world.hulls if h != "the ship"]
+    assert set(others) == {"medusa", "nimble", "sparrow"} and others[0] != "sparrow", others
+    path = replay.save_to_file(world, tmp_path / "squadron.json", checkpoint=False)
+    data = json.loads(path.read_text())
+    assert [b["id"] for b in data["hulls"]] == ["sparrow"]
+    logs = {b["id"]: b for b in data["hull_logs"]}
+    assert set(logs) == {"medusa", "nimble"}
+    assert logs["nimble"]["log_end"] == {
+        "lines": len(world.hulls["nimble"].log),
+        "digest": world.hulls["nimble"].log.digest(),
+    }
+    # each block and each hull's log read against her own hull: nothing said of a parting
+    for until in (None, 200):
+        _, report = replay.load_report(path, ship_factory, until_tick=until)
+        assert not any("parted" in w or "notes" in w for w in report.words), report.words
+    # the followed ship's log, with no station aboard her, is checked: a mark of it changed
+    d = json.loads(json.dumps(data))
+    nimble = next(b for b in d["hull_logs"] if b["id"] == "nimble")
+    mark = nimble["log_marks"][0]
+    mark[2] = "0" * 16
+    changed = tmp_path / "changed.json"
+    changed.write_text(json.dumps(d))
+    _, report = replay.load_report(changed, ship_factory)
+    said = [w for w in report.words if w.startswith("Its replay parted")]
+    assert len(said) == 1 and "From there the Nimble's log is another game's" in said[0], said
+    assert f"tick {mark[1]}." in said[0]
+
+
+# ---------------------------------------------------------------------------
+# Truth 7-906: a save loaded to an earlier tick, by either road, is the play's to that tick
+# ---------------------------------------------------------------------------
+
+
+def test_truth_7_906_a_save_loaded_to_an_earlier_tick_is_the_plays_to_it_by_either_road(tmp_path):
+    world = make_world(
+        7, FRIGATE, Scenario(wind_from_deg=0.0, wind_speed_kn=22, gustiness=0.0, variability=0.0)
+    )
+    every = SamplingPolicy.in_lockstep(60, "notable", "urgent")
+    off = seat(world, officer(every, world=world), "the fake officer")
+    look = seat(world, lookout(every, world=world), "the fake lookout")
+    seats = [
+        (look, Fake([call("submit_order", text="hail Deck there! Nothing in sight.")], loop=True)),
+        (off, Fake([call("submit_order", text="set the royals")], loop=True)),
+    ]
+    world.submit("set the topsails")
+    at = {}
+    for _ in range(1200):
+        world.tick()
+        t = world.clock.tick
+        if t % 5 == 0:
+            world.submit("set the moonrakers")
+            answer(seats)
+        if t in (300, 605):
+            at[t] = lines(world)
+    path = replay.save_to_file(world, tmp_path / "game.json", checkpoint=False)
+    data = json.loads(path.read_text())
+    before = as_this_builds(data)
+    before.pop("replies_placed")
+    old = tmp_path / "before.json"
+    old.write_text(json.dumps(before))
+    for p, road in ((path, replay.BY_TRANSCRIPT), (old, replay.BY_ACTS)):
+        for tick, played in at.items():
+            loaded, report = replay.load_report(p, ship_factory, until_tick=tick)
+            assert report.road == road
+            assert loaded.clock.tick == tick
+            assert lines(loaded) == played, (road, tick)
+            assert not any("parted" in w for w in report.words), (road, tick)
+
+
+# ---------------------------------------------------------------------------
+# Truth 7-907: a game with no station replays as it did, byte for byte
+# ---------------------------------------------------------------------------
+
+
+SCENARIOS_UNSEATED = (
+    "data/scenarios/first-action.yaml",
+    "data/scenarios/first-passage.yaml",
+    "data/scenarios/merchant-brig.yaml",
+)
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS_UNSEATED)
+def test_truth_7_907_a_game_with_no_station_replays_as_it_did(scenario, tmp_path):
+    from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+
+    sf = load_scenario(scenario)
+    world = make_scenario_world(sf)
+    begin(world, sf)
+    world.run(3600)
+    loaded, report, data = save_and_load(world, tmp_path, "unseated.json")
+    assert report.road == replay.BY_TRANSCRIPT and replay.agent_records(data) == []
+    assert loaded.log.digest() == world.log.digest()
+    assert data["log_end"] == {"lines": len(world.log), "digest": world.log.digest()}
+    assert report.words == [
+        "Replayed from its journal: there is no checkpoint beside the save. The save is this "
+        f"build's ({replay.build_words(build_stamp())})."
+    ]
+
+
+def test_truth_7_907_the_trunks_save_of_a_game_with_no_station_loads_to_its_digest(tmp_path):
+    data, play = trunk_save("pkg138-trunk-no-station")
+    path = tmp_path / "trunk.json"
+    path.write_text(json.dumps(as_this_builds(data)))
+    loaded, report = replay.load_report(path, ship_factory)
+    assert loaded.log.digest() == play["digest"] and len(loaded.log) == play["lines"]
+    assert report.words[0].startswith("Replayed from its journal")
+    assert report.words[1:] == [replay.UNMARKED_WORDS]  # a save from before the marks
+
+
+# ---------------------------------------------------------------------------
+# Truth 7-908: what a save holds of each reply's place, and of the game's end
+# ---------------------------------------------------------------------------
+
+
+def test_truth_7_908_a_save_keeps_each_reply_with_its_place_and_the_log_at_its_end(tmp_path):
+    world = two_doors("b")
+    look = world.agents["lookout"]
+    look.door_act("journal", "Nothing in sight all the forenoon.", "out of turn")
+    played = dict(look.transcript[-1])
+    world.run(30)
+    path = replay.save_to_file(world, tmp_path / "game.json", checkpoint=False)
+    data = json.loads(path.read_text())
+    assert data["format"] == 1 and data["replies_placed"] == 1
+    # the door's act as it always was written, its number beside the transcript
+    assert played == {
+        "tick": 1200,
+        "after_orders": len(world.journal),
+        "after_inputs": len(world.inputs),
+        "door": "journal",
+        "reason": "Nothing in sight all the forenoon.",
+        "by": "out of turn",
+    }
+    record = next(r for r in data["agents"] if r["station"]["name"] == "lookout")
+    assert len(record["door_seqs"]) == 1
+    assert set(data["system"]) == {"kind", "python"}
+    assert data["log_end"] == {"lines": len(world.log), "digest": world.log.digest()}
+    entries = [e for r in replay.agent_records(data) for e in r["transcript"]]
+    replies = [e for e in entries if "reply" in e]
+    assert replies and all({"after_inputs", "seq"} <= set(e) for e in replies)
+    # a door's act keeps its words; its number is beside the transcript, in its order
+    doors = [n for r in replay.agent_records(data) for n in r.get("door_seqs") or []]
+    doors += [r["stationed_seq"] for r in replay.agent_records(data)]
+    assert all(
+        set(e) == {"tick", "after_orders", "after_inputs", "door", "reason", "by"}
+        for e in entries
+        if "door" in e
+    )
+    seqs = sorted([e["seq"] for e in replies] + doors)
+    assert seqs == list(range(len(seqs)))  # one count across every station
+    # a reply delivered between two ticks says so, after the player's refused order of its
+    # tick (an input and no order); the first turn's, taken as the station was seated, not
+    assert all(e.get("between") for e in replies if e["tick"] > 0)
+    inputs = data["inputs"]
+    for e in replies:
+        if e["tick"] % 5 == 0 and e["tick"] > 0:
+            before = inputs[e["after_inputs"] - 1]
+            assert before["tick"] == e["tick"] and before["order"] == "set the moonrakers"
+    # the officer's and the lookout's replies of one tick in the order they came
+    by_tick: dict[int, list[tuple[int, str]]] = {}
+    for r in replay.agent_records(data):
+        for e in r["transcript"]:
+            if "reply" in e:
+                by_tick.setdefault(e["tick"], []).append((e["seq"], r["station"]["name"]))
+    assert [n for _, n in sorted(by_tick[10])] == ["officer of the watch", "lookout"]
+
+
+# ---------------------------------------------------------------------------
+# Truth 7-909: a station taken up after a load by its acts is given what a station seated
+# again is given, and the loader says what stands of the captain's word
+# ---------------------------------------------------------------------------
+
+
+def test_truth_7_909_a_station_taken_up_after_a_load_by_its_acts_is_given_its_journal(tmp_path):
+    data, play = trunk_save("pkg138-trunk-two-stations")
+    path = tmp_path / "trunk.json"
+    path.write_text(json.dumps(as_this_builds(data)))
+    loaded, report = replay.load_report(path, ship_factory)
+    assert report.road == replay.BY_ACTS
+    h = loaded.agents["officer of the watch"]
+    # what the captain's word allowed, and the deck, stand as they stood at the save
+    assert [g.said() for g in h.grants()] == play["grants"] and h.agent.deck == play["deck"]
+    assert "its deck and the captain's leave stand as at the save." in " ".join(report.words)
+    door = Fake(["Aye, sir."])
+    h.take_over(door)
+    # the brief and the situation after it, the first data from the game (package 117)
+    last = max(i for i, t in enumerate(h.turns) if t.role == "operator")
+    brief = " ".join(
+        t.content if isinstance(t.content, str) else json.dumps(t.content, ensure_ascii=False)
+        for t in h.turns[last:]
+    )
+    assert (
+        "The last handover note in this station's journal, written by the fake officer at " in brief
+        and "Topsails set, the wind steady at north; the captain allows a tack if the land closes."
+        in brief
+    )
+    assert "The station's journal: " in brief and "read_journal reads it back" in brief
+    # its conversation is not the one played: no reply of the play's is in it
+    assert not any(t.role == "model" for t in h.turns)
