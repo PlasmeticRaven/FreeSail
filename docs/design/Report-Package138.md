@@ -1,6 +1,6 @@
 # Package 138: a saved game with stations aboard replays to its own end (report)
 
-The brief: `docs/dev/briefs/Brief-Package138.md`. The lead's word on the ground report (20:22 UTC, 10 December 2026): build as proposed, with six words, each answered below (section 4). The lead's word at the gate (06:30 UTC, 11 December 2026): the replay passes and the parting check does not; back for one pass. That pass is section 10, item by item, and every section here is brought to it. New truths 7-900 to 7-909, in `tests/test_replies_placed.py`. Every station in every scene and test is the scripted fake's, behind a door that answers late (`RemoteModel`), its replies delivered by `Harness.deliver` between two ticks as the game's server delivers a door's; no real model was seated or asked. The owner's saves were not handed to the builder; what is said of them comes from the brief, the triage and the lead's own run on one of them.
+The brief: `docs/dev/briefs/Brief-Package138.md`. The lead's word on the ground report (20:22 UTC, 10 December 2026): build as proposed, with six words, each answered below (section 4). The lead's word at the gate (06:30 UTC, 11 December 2026): the replay passes and the parting check does not; back for one pass. That pass is section 10, item by item, and every section here is brought to it. The lead's list on that pass (01:50 UTC, 12 December 2026) and its addendum (02:04) sent it back once more for a load to a tick and the words served: section 11, item by item, which overrides what sections 0 to 10 say of a load to a tick and of the loader's words. New truths 7-900 to 7-909, in `tests/test_replies_placed.py`. Every station in every scene and test is the scripted fake's, behind a door that answers late (`RemoteModel`), its replies delivered by `Harness.deliver` between two ticks as the game's server delivers a door's; no real model was seated or asked. The owner's saves were not handed to the builder; what is said of them comes from the brief, the triage and the lead's own run on one of them.
 
 Every run here is on Python 3.11.18 (a virtual environment made from `/usr/bin/python3.11`; the container's default is 3.13). "The trunk" is `claude/dreamy-darwin-d77nty` at 88b5477 unless said otherwise.
 
@@ -473,3 +473,86 @@ In the harbour (the start's `lines`, as the page shows them):
 **Item 11.** `load_file` turns a decoder's error into "PATH cannot be read as a saved game: the file is cut short or spoilt (it breaks at line N). Nothing was loaded; an earlier save of the game loads as it was written." A file that holds no game gets a line of its own. Both are a `ValueError` as before, so every door that catches one is unchanged. Truth 7-904 b holds it at the loader and at `--load`, a whole save loading after it.
 
 **The trunk.** Brought up to 39be160c (package 90's anchor words), the conflict in `docs/dev/TuningNotes.md` kept whole on both sides; both tiers whole on that merge (section 8). The trunk has since moved to 70dd81c0 with packages 135 and 147 (chart and view code, no file of this package's). It merges cleanly; merging it means both tiers again on a new hash, about nine hours on this machine. **For the lead to rule:** gate this hash as it stands, or have it brought up to the trunk and run again.
+
+## 11. The third pass: the lead's list of 12 December, item by item
+
+The list (01:50 UTC, 12 December 2026) passed the rule of section 10 on the owner's saves loaded whole (no false "parted", each log the trunk's, no load more than 3% slower) and sent the hash back for one thing, a load to a tick, with the words served and four small items. Each is answered here. The truths of this pass are 7-905 a, h, i and j, and 7-905 rewritten; each fails on 37550674 (section 11.6).
+
+### 11.1 A1: a load to a tick checks its log on past the tick
+
+**The fault.** `log_parting` at a load to a tick checked only the marks before the tick, and the log from the last of them to the tick was compared with nothing, and nothing said of it. The marks stand ten lines apart, so in a quiet game that stretch can be hours. The code reader's plant (`two_doors("a")`, the officer's reply of tick 20 moved to 22, loaded to ticks 25 and 34) and the running reader's (the first action, an order of tick 1500 changed, loaded to 1600 and 2100) both went unsaid.
+
+**What was built: the full check, by a copy of the replay at the tick run on.** The lead's rule, and not the fallback:
+- `replay(..., check_to=...)`: the replay runs to the tick asked; then a copy of it as it stands (its World with every station's playback, the hulls still to be seated, the replay's hand, its counts of inputs and acts given) is run on to the tick the check needs. The world handed over is the one replayed to the tick, untouched; the copy is read for its logs and let go. The copy is the checkpoint's own pickling with each station's model kept (`_CopyPickler`), read back in the same process and rebound as a checkpoint is, marked `dry_run`; the two things the replay kept by an entry's identity (`Placing.loose`, `Playback.door_seq`) are kept by the entry itself across the copy.
+- How far: for each block of the save (its top, each hull's block, each hull log), its first mark at or past the tick, or the save's end where it has none there (then its log at the end is checked too); the copy runs to the tick after the latest of these, so that every line of that tick is made (`check_to`). Each block is checked to its own mark.
+- **Marks by the clock** (`log_ticks`, new in the save): every ten minutes of the clock before the save's end, `[tick, the count of the lines of that tick and before, the digest of them]`, beside the marks of every tenth line. So a load to a tick is never checked on more than ten minutes of the game past it, in the quietest game; the check reads the replay's count of lines to that tick as well as their digest.
+- A parting found is said as on a whole load, between which two ticks; where the tick handed over lies inside that span, one sentence more: "The game is handed over at Morning watch (04:00), tick 34, within that span." The game is handed over at the tick asked, in that tick's state.
+- Where the copy cannot be made or run on (none was found, but the code says what then): the loader says how far the log was checked and that from there to the tick it is as replayed and not checked (11.2, B3). So no load to a tick is silent about a stretch it did not check.
+
+**Is the copy the replay?** A copy run on from a tick must give the log a straight replay to the same tick gives, or the check would say a false parting. Measured on 45 loads (the scenes of 7-902 a and b, 7-902 c, 7-905 b, the gate's two hours and the strike's hour and forty minutes, by the transcript and by the acts, at four ticks each, from just past the start to just before the end): every copy's logs, on every hull, the straight replay's line for line, and every world handed over the straight replay's to its tick. The script is in the scratch directory (`faith.py`); the truths below hold it for the scenes they load.
+
+**What it costs** (`cost.py`: each load to a tick timed with the check and without it, the median of three, in one process on the build machine):
+
+COSTTABLE
+
+DECISION
+
+### 11.2 B: the words served, old beside new
+
+Each sentence the loader serves that this pass changes, as served on 37550674 and as served now (the examples are the truths' and the lead's list's):
+
+| Item | Served on 37550674 | Served now |
+|---|---|---|
+| B1, a ship a whole replay has not made | "The business-20, at sea in the game as it was played at its end, is not in its replay: the game is not the one played." | "A sail, at sea in the game as it was played at its end, is not in its replay: the game is not the one played." Named as the log names a ship: "The Renard, ..." by her name (the scenario's, or her vessel's in the replay); where she has none, what she is ("A brig, ..."); else "A sail". Never her id. |
+| B1, the same rule wherever a ship is named | "the ship-15/lookout's transcript (3 replies)" for a hull of no scenario ship, in a refused save's words; "The log shown is the X's" | "the lookout's transcript aboard another ship (3 replies)"; "The log shown is a brig's, ..." where she has no name; a named ship as before ("the Renard's") |
+| B2, a load to a tick | "...since the game is loaded to tick 400, short of its end, where its checkpoint does not reach: the log may differ ..."; "Replayed from its journal: the game is loaded to tick 400, short of its end, where its checkpoint does not reach." | "...since the game is loaded to tick 400, short of its end: the log may differ ..."; "Replayed from its journal: the game is loaded to tick 400, short of its end." |
+| B3, the log as far as it was checked | "...They are a station's notes alone: the Renard's log is the play's to its line 20, of Forenoon watch (10:11), tick 660, as far as the save's marks of it reach, and as replayed after it." | A load to a tick is now checked on past it (A1), so its notes say "...; the log is not touched by it, and is the play's." Where the run on cannot be made, a sentence of its own, naming the log the player is shown: "The log shown, the Amazon's, was checked against the game as it was played to Morning watch (04:00), tick 20; from there to Morning watch (04:00), tick 34, where it is handed over, it is as replayed and not checked." and the notes "...; the log is not touched by it, and is the play's as far as it was checked." No line number anywhere. |
+| B3, whose log parts | "From there the log is another game's ..." (the game's first ship's log unnamed) | "From there the Amazon's log is another game's from the same beginning." (every log named by her ship) |
+| B4, the first sign | "Its replay parted from the game as it was played between ..., tick 1440, and ..., tick 2160; the first sign of it, at tick 1806: the captain's (of the Renard) reply came with no turn of the station's open to take it. From there ..." | "Its replay parted from the game as it was played between ..., tick 1440, and ..., tick 2160. From there the Renard's log is another game's from the same beginning." then, after it: "In that span the loader first noticed, at Forenoon watch ..., tick 1806, that the Renard's captain's reply came with no turn of the station's open to take it; the parting may have begun before it." |
+| B5 and its addendum, a station's notes | One sentence of up to some ninety words: "A station's notes are not all as written in play: the officer of the watch's aboard the Indefatigable from Afternoon watch (12:52), tick 28359 (216 of its 453 entries); the officer of the watch, of the lynx, aboard the indefatigable's aboard the Indefatigable from ... (78 of its 291 entries); the officer of the watch's aboard the Robin from Morning watch (05:05), tick 300 (155 of its 178 entries), and 1 more. They are a station's notes alone: the log is as replayed, the save holding none of the play's to check it by." | First, shortly, that they differ and that the log is not touched by it: "Some stations' notes differ from the play's; the log is not touched by it, and is the play's." (or "is as replayed", "is the play's as far as it was checked", "was the play's until ..., tick N" before a parting). Then one short line a station, the earliest first, four at most: "The Amazon's officer of the watch: from Morning watch (04:00), tick 55; 1 of 34 entries differs." A visitor, whose journal is kept under his station's key, named as the game names him, each ship once with her capital: "The officer of the watch of the Lynx, aboard the Amazon: from ..., tick 55; 2 of 9 entries differ." The rest counted: "And 1 more station, the earliest from Morning watch (04:01), tick 63." The counts are the entries missing, added or changed, the two journals matched in order (`difflib`): one entry missing reads "1 of 178", where it was counted place by place ("155 of 178"). |
+| B6, a save with no marks | said only beside a station's notes: "...: the log is as replayed, the save holding none of the play's to check it by." | Every load of such a save, once, whole or to a tick, with or without notes: "This save was made before its log was marked along its length, so its replay cannot be checked against the game as it was played." Its notes then say "...; the log is not touched by it, and is as replayed." (A save of this package's first build, which holds its log at the end only, loaded whole, is checked at its end and not told this.) |
+| A1, new | (nothing) | Where the tick handed over lies inside the span of a parting: "... From there the Amazon's log is another game's from the same beginning. The game is handed over at Morning watch (04:00), tick 34, within that span." |
+
+The owner's saves, made before this package, are all told B6's sentence at every load from now.
+
+### 11.3 C1 to C4
+
+- **C1, a followed ship with no station aboard: her log is now checked.** The save keeps, for each hull the World holds that has no block (no station seated on her, no journal), her log's checks alone: `hull_logs`, each `{"id", "log_end", "log_marks", "log_ticks"}`. It is a field of its own and not a block, since a block with no station is read by the replay by the transcript as a hull to restore. A load reads each against the hull of its id, and says a ship of them that a whole replay has not made as it says a block's. Truth 7-905 j: the squadron, the drivers following the Nimble with no station aboard her; her log's mark changed in the save is said as a parting "From there the Nimble's log is another game's".
+- **C2, the code reader's two plants, each now caught:**
+  - blocks read against the hulls by their places and not their ids: truth 7-905 j, where the World makes the Medusa, the Nimble and the Sparrow and the save holds a block for the Sparrow alone; the plant reads the Sparrow's block against the Nimble and the clean save is told it parted.
+  - the words of a save without marks said for one that holds them: truths 7-905, 7-905 a and 7-905 i, which pin each load's words whole.
+  Both plants, and a third (the check past the tick switched off), were made in a copy of the tree and the truths run there: each plant fails at least one truth (11.6).
+- **C3, the three long tests:**
+  - truth 7-905 (208 s in the cloud): cut in three on a shorter scene (300 ticks of the frigate where it sailed 1,200), the same cases proved, the words measured again on it: 7-905 (whole loads: where it parts, the system), 7-905 i (a station's notes, what the replay noted, a journal under another name, a ship not made), 7-905 a (a load to a tick, the fallback, a save with no marks). On the build machine, under four workers: 16 s, 13 s and 9 s. The stood-by scene of case (vi) starts at five to noon where it started at twenty to (500 ticks where it sailed 1,500), noon ending the stand-by as before.
+  - truth 7-902 (50 s): 400 ticks of the two doors where it sailed 1,200; the order of a tick's replies is read at tick 5 as before, and the whole log compared. 5 s and 7 s.
+  - truth 7-907 (87 s): placed in the slow tier, in `SLOW_TESTS` in `tests/conftest.py`, as package 128 left the placing (its hour of each of three scenarios is the point of it). The timing table holds no row for any test of this package, and none was added; the dealing is not touched.
+- **C4, what the marks hash.** The digest is of each event's whole record (its data too), not of the line the player reads. So a replay can be dated as parted by the marks before any line the player sees differs, and a long day's last figures that differ from one system to another (carried faults 74 and 77) part it by them too: the loader says that as a parting, with the system the save was made on where it is another, so it is no false alarm but it is not a difference the player can see either. No change asked or made. Written in `world.log_checks`'s docstring as well.
+
+### 11.4 D, carried
+
+Carried fault 109 (the station's brief says "whatever station he holds" of the player) is the trunk's text. No fixture was regenerated in this pass, and none was mended by hand.
+
+### 11.5 What the save holds that it did not (beside 0.3)
+
+- `"log_ticks"` at the save's top, on each hull's block and in each hull log (11.1).
+- `"hull_logs"` at the save's top, only where a hull has no block (C1).
+- No mark at the save's end tick itself by the clock: the log at the end is checked there.
+SAVECOST
+
+### 11.6 The truths of this pass, and the plants
+
+| Truth | What it holds | On 37550674 |
+|---|---|---|
+| 7-905 h | the frigate's quiet watch (the reader's plant (b) in shape: an order of the save's changed at tick 1500, between two marks 400 ticks apart); loads to 1600 (before the next mark), 1750 (at it) and 1900 (past it) each say the parting, the replay's own log shown to part at 1500; the save unchanged says nothing at each | fails: the load to 1600 says nothing |
+| 7-905 a | the code reader's plant (a) loaded to 34 and 40: the parting said, with the tick handed over within its span at 34; the fallback's words; a save with no marks told so once, whole and to a tick | fails |
+| 7-905 | where a whole load parts, its log named, what the loader first noticed after it; the system | fails (the words) |
+| 7-905 i | a station's notes said at a glance and counted by alignment (one entry changed or missing is one); a visitor's notes named as the game names him, five stations read as four lines and a count (the addendum); what the replay noted is no parting; a ship not made named as the log names a ship ("A sail"), never by an id | fails (the count, the words, the name) |
+| 7-905 j | the squadron, a followed ship with no station: her log kept and checked; every block read against her own hull | fails: the save keeps no `hull_logs` |
+
+| Plant (made in a copy of the tree) | Caught by |
+|---|---|
+| hull blocks read against the World's other hulls by their places | 7-905 j |
+| "This save was made before its log was marked..." said for every save | 7-905, 7-905 a, 7-905 i |
+| a load to a tick not checked on past it (`check_to` None) | 7-905 a, 7-905 h |
+
+Truths 7-900 (its last mark now the later of the two kinds) and 7-907's trunk save (now told it holds no marks) were brought to the words; neither is a pin of the trunk's.
