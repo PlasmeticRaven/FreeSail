@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 21:56 UTC (THE HEAVE-TO's ADDENDUM from the reader of the code, for the same one hash: a pin weakened in test_lateen_whole must be mended; the fill-away's words lost when given while the reefs wait; where rules 1 and 3 live in the code; two silent roads; tests that should exist; and the credits tab's three files are AGREED). Nudge number: 233.
+Latest note: 2026-12-12, 07:01 UTC (THE VIEW's HASH B: RULED: a signal made in fog fires the guns its own words say and no shotted gun with them; the order given by itself is untouched; the cartridges are carried fault 120). Nudge number: 248.

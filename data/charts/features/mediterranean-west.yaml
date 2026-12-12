@@ -514,12 +514,12 @@ features:
   kind: hill
   name: the Cabeço de Roldan
   modern: Cabezo de Roldán, west of Cartagena
-  lat_deg: 37.5783
-  lon_deg: -1.042
-  height_m: 500
+  lat_deg: 37.5878
+  lon_deg: -1.0406
+  height_m: 483
   source: 'Tofiño 1787, ''Cabezo de Roldan'', p. 76: E of the beach of Portús a higher mount called the Cabezo de Roldan, the first land of this coast discovered coming in from the sea, with an islet a quarter mile before it called of the Palomas, foul about; Purdy 1826, p. 17: ''descried from a greater distance than any other part of this coast'''
   says: The Cabeço de Roldan, west of Cartagena, the first land seen from the sea; the islet of Palomas under it is foul about.
-  fix: the modern chart's summit (FROM MEMORY); height FROM MEMORY, JUDGEMENT; moved 425 m to the nearest land of the tiles
+  fix: 'the land''s height model''s summit (Copernicus GLO-30, 483.0 m), in place of the first placing from memory moved 425 m to the nearest land of the tiles (Tofiño states no position, and the build''s move is not the historical basis); its height and place replaced under the owner''s ruling of 2026-12-11 (a hill has not changed), package 147 step 1b'
 - id: cartagena
   kind: town
   name: Cartagena
@@ -556,10 +556,10 @@ features:
   modern: Fuerte de la Podadera, Cartagena
   lat_deg: 37.583
   lon_deg: -0.99
-  height_m: 50
+  height_m: 90
   source: 'Tofiño 1787, ''Fuerte de la Podadera'', pp. 76 to 77: the E point of the bay of the Algamecas is the W and S point of the port of Cartagena, of middling height, with a fort on its summit called the Podadera, which gives the point its name; it is clean, 8 brazas close under it; p. 78: with westerlies close the Podadera to half a musket-shot and follow the coast in; Purdy 1826, p. 17'
   says: 'The Podadera, the western point of Cartagena with its fort atop: clean, and to be closed to half a musket-shot going in.'
-  fix: the modern chart's point; height JUDGEMENT
+  fix: 'the modern chart''s point; its height the land''s height model''s ground of the fort, the highest within 100 m (Copernicus GLO-30, 90 m), in place of the judged 50 m under the owner''s ruling of 2026-12-11 (a fort''s ground has not changed), package 147 step 1b'
 - id: navidad-fort
   kind: castle
   name: Fort Navidad
