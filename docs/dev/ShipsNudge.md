@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 21:13 UTC (THE POLACRE's TRUTH 7-724 RULED: her seed-7 rows in every wind on both files as proposed, AND a small sample of ten seeds at 15 and at 17 kn on both files pinned as a count; the forty-seed table is a measure in her notes, taken again whenever the tack's script moves; her heave-to rows pushed after 55622aea are not in the hash at the gate: say whether they follow or the head is named again). Nudge number: 226.
+Latest note: 2026-12-12, 00:30 UTC (THE TRUE SUN IN THE VIEW RULED: once a game minute, on the minute, altitude to a tenth of a degree, BEARING TO A WHOLE DEGREE; the same rule for the moon and the stars; the side-by-side check in step 3's pictures). Nudge number: 237.

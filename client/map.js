@@ -303,7 +303,6 @@
     this.lastTick = -1;
     this.chart = null; // {coast, features, bounds, attribution} or null
     this.chartAsked = false;
-    this.onChart = null; // told the chart as it comes (the page: its sources' line, fault 98)
     // the player's view: null for the view drawn from the track; {scale, follow: true} to
     // follow the ship; {scale, follow: false, at} held at a place (latitude and longitude
     // on the chart, the plane's metres on the plane), so it stays put as the ship sails
@@ -777,7 +776,6 @@
    *  whole chart's coast is some two hundred thousand points). */
   Map.prototype.setChart = function (chart) {
     this.chart = chart;
-    if (this.onChart) this.onChart(chart);
     this.coastBoxes = [];
     if (!chart || !chart.coast) return;
     this.coastBoxes = chart.coast.map(function (line) {

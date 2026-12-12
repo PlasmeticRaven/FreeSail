@@ -974,14 +974,6 @@
     });
     // the chart's tools (package 37n)
     seaMap.sink = markSink();
-    // Fault 98: the chart's sources in its margin, at the foot of its panel, in the words its
-    // licences ask for, as `/api/chart` serves them; set as text, never as markup. No margin
-    // without a chart.
-    seaMap.onChart = function (chart) {
-      var words = chart && chart.attribution ? String(chart.attribution) : "";
-      $("map-sources").textContent = words;
-      $("map-margin").hidden = !words;
-    };
     $("btn-map-rose").addEventListener("click", function () {
       mapTool("rose");
     });

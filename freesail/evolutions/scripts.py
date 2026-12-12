@@ -2161,6 +2161,70 @@ def _end_on_course(ship: Ship, steer: CourseToSteer, heading: float, full_and_by
 # ---------------------------------------------------------------------------
 
 
+def head_yards_abaft_a_bare_mast(ship: Ship, head: list[Spar]) -> bool:
+    """Whether a lower mast built with no braced yard stands before the mast these head yards
+    are on (`head_and_after_yards`; the yards under the bowsprit read for nothing): the polacre's,
+    her main's yards her head yards behind her lateen fore. Read by the tack alone
+    (`TackScript`), which swings such head yards with the after yards at "mainsail haul", a
+    ship's way, and leaves the boxing off to her head sheets and her fore lateen: nothing is held
+    aback for "let go and haul", whose moment is then her head sheets' (the lead's nudge 177,
+    item 1, reading Pol-D §5.4's text, "the mizen topsail is handled with the main's yards at
+    'mainsail haul', a ship's way"). A head yard is held aback in stays because it stands before
+    her pivot and boxes her head off; a yard abaft a fore-and-aft foremost mast cannot do that
+    work, whatever it is called. Held aback through the wind, the polacre's main yards, abaft
+    her pivot, turned her head back across it, and she missed stays or fell round by the stern
+    (her builder's trace, her report §3.3 at 2f238160).
+
+    Read by her build and never by her centre of lateral resistance (`clr_x_m`), a tuned figure
+    that must not class a yard (the lead's): every braced yard as filed, wrecked or sent down or
+    not, as `_split_as_built` reads them, so that a shot does not turn a ship into another rig;
+    the masts by class `mast`, her lower masts. Its precedent is the schooner's main, abaft a
+    fore-and-aft fore, whose yards are after yards (the rulings of 2026-11-06). The classing
+    itself, `head_and_after_yards` and `_split_as_built`, is not touched, nor any other reader of
+    it: the wear, the heave-to, getting under way, the box-haul, the runner and the physics read
+    her main's yards as her head yards still. No committed ship has such a mast
+    (`tests/test_tack_reading.py`'s guard)."""
+    on = [m for y in head if not ship.under_bowsprit(y) for m in [ship.mast_of(y)] if m is not None]
+    if not on:
+        return False
+    head_x = max(m.x_m for m in on)
+    yarded = {id(m) for y in ship.spars.values() if y.is_yard for m in [ship.mast_of(y)]}
+    return any(
+        s.cls == "mast" and id(s) not in yarded and s.x_m > head_x for s in ship.spars.values()
+    )
+
+
+# The wind under which the tack reads her build (`head_yards_abaft_a_bare_mast`; the lead's
+# nudges 198, 200 and 204): the start of the game's fresh breeze (`units.describe_wind_strength`, "a
+# moderate breeze" under it), of the mean true wind her people feel as she is put about
+# (`navigation.mean_true_wind_kn`), read once at "ready about" and kept to her tack's end. Under
+# it her main's yards, her head yards behind her lateen fore, swing with her after yards at
+# "mainsail haul"; at and over it they are held aback in stays, as a ship's head yards are, and
+# she is told so (`TackScript._read_her_build`). Measured on the hash that read her build in every
+# wind, 40 tacks a wind on each of her files: at 17 kn neither fell off on the old tack in more
+# than one tack in ten (the trader none, the polacre of war four), at 20 kn the polacre of war in
+# thirteen (her builder's table). JUDGEMENT (docs/dev/TuningNotes.md, "the reading by the wind").
+READING_TACK_KN = 17.0
+# Her line at "ready about" from a fresh breeze (`TackScript._say_held_aback`), after the wind's
+# words (the lead's nudge 204: in a seaman's words, that in this wind she will not stay and is
+# brought round by the stern, and that the order is carried out so). "Hardly": measured on the
+# trunk's tack, the polacre of war comes through by the head in ten tacks of forty in 20 kn.
+HELD_ABACK_WORDS = (
+    "she will hardly stay in it, and missing stays she is brought round by the stern onto the new "
+    "tack; the order is carried out so."
+)
+
+
+def tack_wind_kn(ship: Ship) -> float | None:
+    """The mean true wind in knots as her people feel it (`navigation.mean_true_wind_kn`), or the
+    World's last true wind for her where she has no readings (`orders.storm.true_wind_kn`)."""
+    from freesail.orders import storm
+    from freesail.orders.navigation import mean_true_wind_kn  # no cycle at load
+
+    kn = mean_true_wind_kn(ship)
+    return storm.true_wind_kn(ship) if kn is None else kn
+
+
 class TackScript(Script):
     """Tack ship, after Luce 1866 ch. XXIV 'Tacking' (pp. 450-451) and 'Missing Stays',
     Luce 1884 ch. XXIV 'Missing Stays' ('In Irons') and ch. XXXIV 'Sloops', and Lever
@@ -2204,6 +2268,8 @@ class TackScript(Script):
 
     def __init__(self, ship: Ship, params: dict[str, Any], timing: dict[str, float]):
         super().__init__(ship, params, timing)
+        # her head yards abaft a bare foremast are read at "ready about", by her build and the
+        # wind (`_read_her_build`; the lead's nudges 177 and 200)
         self.head, self.after = head_and_after_yards(ship)
         self.sign = 1.0 if ship.dyn.tack == "starboard" else -1.0
         self.through = False
@@ -2253,6 +2319,16 @@ class TackScript(Script):
     lateen_change: LateenChange | None = None
     mizen_eased = False
     not_paid_off = ""
+    # fault 85 (the lead's nudge 177): set on the script only where her stern comes within the
+    # beam of the wind, so that every other tack pickles as it did: the side the wind was on
+    # abaft her beam (+1 the old tack's, -1 the new), and whether it has crossed her stern since
+    # her order (`_watch_the_stern`)
+    aft_side = 0.0
+    by_the_stern = False
+    # the lead's nudge 200: set on the script only where her build is read and the wind is at or
+    # over `READING_TACK_KN`, so that every other tack pickles as it did: the mean true wind she
+    # was put about in, her head yards held aback in stays (`_read_her_build`)
+    held_aback_kn: float | None = None
 
     def holds(self) -> set[str]:
         held = {self.ship.name} | {y.id for y in self.head + self.after}
@@ -2447,6 +2523,42 @@ class TackScript(Script):
             self.swing = None
             self._ready_about()
 
+    def _read_her_build(self) -> None:
+        """Her head yards abaft a bare foremast (`head_yards_abaft_a_bare_mast`), read once at
+        "ready about" with the mean true wind her people feel (`tack_wind_kn`; the lead's nudge
+        200): under `READING_TACK_KN` they are swung with her after yards at "mainsail haul", the
+        yards under her bowsprit, if any, still her head yards (nudge 177); at and over it they
+        are held aback in stays as a ship's head yards are, and the wind is kept for her line
+        (`held_aback_kn`). Read with no wind known, her build alone decides. Every other ship's
+        yards are as `head_and_after_yards` gives them."""
+        ship = self.ship
+        if not head_yards_abaft_a_bare_mast(ship, self.head):
+            return
+        kn = tack_wind_kn(ship)
+        if kn is not None and kn >= READING_TACK_KN:
+            self.held_aback_kn = kn
+            return
+        swung = [y for y in self.head if not ship.under_bowsprit(y)]
+        self.head = [y for y in self.head if ship.under_bowsprit(y)]
+        self.after = swung + self.after
+
+    def _say_held_aback(self) -> None:
+        """Her line at "ready about" where her build is read and the wind is a fresh breeze or
+        more (`READING_TACK_KN`): what she will do, true for her (the lead's nudges 200 and 204,
+        where the lateen's line at the order said "she is put in stays as ordered", which is no
+        longer said of her: `orders.verbs._warn_lateen_in_stays`). The wind as said, in whole
+        knots, and its words read from them."""
+        assert self.held_aback_kn is not None
+        kn = round(self.held_aback_kn)
+        strength = units.describe_wind_strength(units.knots_to_ms(kn))
+        self.ship.note(
+            "notable",
+            "ship.tack_warned",
+            f"The wind {kn} knots, {strength}: {HELD_ABACK_WORDS}",
+            self.ship.name,
+            data={"wind_kn": round(self.held_aback_kn, 1), "reading_tack_kn": READING_TACK_KN},
+        )
+
     def _ready_about(self) -> None:
         self.t = 0.0  # the stays are timed from "ready about"
         end_lying_to(self.ship)  # a ship going about is hove to no longer (package 37f)
@@ -2455,6 +2567,7 @@ class TackScript(Script):
         self.bowlined = bowlines_hauled(self.ship)
         self.old_heading = dyn.heading
         self.speed_at_helm = dyn.speed
+        self._read_her_build()
         dyn.helm_mode = HelmMode.HEADING
         dyn.target_heading = units.wrap_2pi(dyn.heading + self.sign * 12 * POINT)
         dyn.steady = False
@@ -2517,6 +2630,8 @@ class TackScript(Script):
             # every whole lateen taken in: the clause's lateens said, not set (nudge 48)
             words += lateen_plan_words(self.ship, {}, "stays", self.params)
         self.note(words + ".", "helm.order")
+        if self.held_aback_kn is not None:
+            self._say_held_aback()
 
     def _lugs_down(self) -> bool:
         """The dipping lugs not yet hoisted again (package 43b), or a settee not yet changed
@@ -2544,6 +2659,7 @@ class TackScript(Script):
         self.t += dt
         dyn = self.ship.dyn
         rel = wind_rel(self.ship, wind)
+        self._watch_the_stern(rel)
         ch = close_hauled_true_angle(self.ship)
         brace_s = self.timing_value("brace_s", 45.0)
         if self.dip is not None:
@@ -2831,6 +2947,26 @@ class TackScript(Script):
         leave = set((self.lateen_plan or {}).get("leave") or [])
         return [sl for sl in lats if sl.id in leave and sl.lug_side not in (None, new_lee)]
 
+    def _watch_the_stern(self, rel: float) -> None:
+        """Whether the wind has crossed her stern since her order (fault 85, the lead's nudge 177):
+        a ship that falls back, goes round before the wind and comes to the new tack by the stern
+        has missed stays and worn, and the end's line says so (`words`; before it, "Tacked", as
+        the polacre's builder found her, her report §3.3 at 2f238160). Read from the wind on her
+        each tick, `rel` (radians), its side against her old tack: abaft her beam on one side and
+        then on the other, the wind has crossed her stern; forward of the beam the side is
+        forgotten, so that a ship that falls off on the old tack and comes up again is not said to
+        have worn. Read each tick until her end: one paying off on the new tack to a course abaft
+        her beam has the wind on the new side alone, and is not said to have worn."""
+        if abs(rel) <= math.pi / 2.0:
+            if self.aft_side:
+                self.aft_side = 0.0
+            return
+        side = 1.0 if self.sign * rel > 0.0 else -1.0
+        if self.aft_side and side != self.aft_side:
+            self.by_the_stern = side < 0.0  # crossed to the new tack's side, or back again
+        if side != self.aft_side:
+            self.aft_side = side
+
     def _lateen_rig(self) -> bool:
         """A rig of whole lateens: a whole lateen set and no square sail (package 90, A1b: the
         lead's ruling, keyed on a whole lateen only, so that no other rig's end moves)."""
@@ -2965,9 +3101,18 @@ class TackScript(Script):
         coming to with the way she carried to "helm's a-lee" (`full_and_by_apparent`).
         Eased a point fuller "until she has way" they were tried and found wrong in this
         model, whose head sails want their working angle of attack to draw at all: the
-        frigate lost a hundred and fifty metres to leeward with them so (package 32e)."""
+        frigate lost a hundred and fifty metres to leeward with them so (package 32e).
+
+        The aftermost lateen eased as she pays off (A1b, `mizen_eased`) is left eased, for
+        the paid-off branch to draw: a ship with no head yards to swing came to this final
+        trim a second after the ease and drew it again (the xebec's report §4 and §8,
+        question 2; the lead's nudge 178, item 2, ruling (a))."""
         full_and_by = full_and_by_apparent(self.ship, wind, self.speed_at_helm)
-        draw_sheets(self.ship, self.heads + self.booms + self.shifted, new_lee, full_and_by)
+        sails = self.heads + self.booms + self.shifted
+        if self.mizen_eased:
+            eased = aft_lateen(self.ship)
+            sails = [s for s in sails if s is not eased]
+        draw_sheets(self.ship, sails, new_lee, full_and_by)
 
     def _time_to_haul(self, rel: float) -> bool:
         """The moment of "mainsail haul", by how she is coming round (Luce 1884, ch. XXIV,
@@ -3174,6 +3319,9 @@ class TackScript(Script):
             # lies otherwise (the lead's nudge 49, item 2): the line says how she lies
             said["course_words"] = ""
         return {
+            # come to the new tack by the stern, she has missed stays and worn (fault 85, the
+            # lead's nudge 177: "Tacked" before it, whatever road she took; `_watch_the_stern`)
+            "tacked": "Missed stays and wore round" if self.by_the_stern else "Tacked",
             "old_tack": old,
             "new_tack": new,
             "new_course": units.format_heading(heading),
@@ -3201,6 +3349,8 @@ class TackScript(Script):
                 "way_gone_at_s": self.way_gone_at,
             }
         )
+        if self.by_the_stern:
+            d["by_the_stern"] = True  # fault 85: come round before the wind (`words`)
         if self.steer is not None:
             d.update(self.steer.data())
         return d
@@ -3250,6 +3400,9 @@ class WearScript(Script):
     lateen_plan: dict[str, list[str]] | None = None
     lateen_change: LateenChange | None = None
     mizen_eased = False
+    # the lead's nudge 178, item 1: the seconds a lateen change the wear ordered was under way,
+    # not counted against her limit (set only where one was)
+    lateen_s = 0.0
 
     def holds(self) -> set[str]:
         held = {self.ship.name} | {y.id for y in self.head + self.after}
@@ -3374,7 +3527,26 @@ class WearScript(Script):
         rel = wind_rel(self.ship, wind)
         ch = close_hauled_true_angle(self.ship)
         max_step = units.deg_to_rad(self.timing_value("brace_rate_deg_s", 1.0)) * dt / factor
-        if self.t > self.timing_value("wear_timeout_s", 900.0):
+        if self.lateen_change is not None and not self.lateen_change.done:
+            self.lateen_s += dt
+        if self.t - self.lateen_s > self.timing_value("wear_timeout_s", 900.0):
+            if self._steady_on_her_new_course():
+                self._worn()
+                return
+            if self._by_the_wind_on_her_new_tack(rel):
+                if self.steer is None or not self.steer.given:
+                    self.new_course = dyn.heading  # the line names the heading she is on
+                self._worn()
+                return
+            if self.phase == "come_to" and self.sign * rel < 0.0:
+                # come round and not come to: her heading says so, and no order is named (none
+                # was measured to bring her to from there)
+                side = "starboard" if rel > 0.0 else "larboard"
+                deg = int(round(abs(units.rad_to_deg(rel))))
+                self.fail(
+                    f"she came round but would not come to, the wind {deg}° on the {side} quarter"
+                )
+                return
             self.fail(f"she would not come round{lateen_wear_given_up(self.ship, abs(rel))}")
             return
         if self.phase == "bear_away":
@@ -3514,17 +3686,48 @@ class WearScript(Script):
                     self.note(f"{lead}; she is worn when {lateens.waiting_words()}.")
                 settee_up = False  # a whole lateen not yet shifted (package 90, A1b)
             if steady and after_done and head_done and lugs_up and settee_up:
-                if self.for_the_course:
-                    # a settee hoisted again is trimmed for the course with them (package 75)
-                    sails = head_sails(self.ship) + boom_sails(self.ship) + settees(self.ship)
-                    draw_sheets(self.ship, sails + shifted_sails(self.ship), _lee_name(sharp_up))
-                # "When by the wind, right the helm, trim the yards, Haul taut the lifts
-                # and weather braces! Steady out the bowlines!" (Luce 1884, 'Wearing')
-                elif steady_out_bowlines(self.ship, self.bowlined, sharp_up):
-                    self.note("Haul taut the lifts and weather braces. Steady out the bowlines.")
-                if steer is not None:
-                    _end_on_course(self.ship, steer, self.new_course, self.full_and_by)
-                self.finish()
+                self._worn()
+
+    def _worn(self) -> None:
+        """She has worn: the sheets trimmed for the course she is worn for, or the bowlines
+        steadied out, and the wear's end."""
+        sharp_up = -self.sign
+        if self.for_the_course:
+            # a settee hoisted again is trimmed for the course with them (package 75)
+            sails = head_sails(self.ship) + boom_sails(self.ship) + settees(self.ship)
+            draw_sheets(self.ship, sails + shifted_sails(self.ship), _lee_name(sharp_up))
+        # "When by the wind, right the helm, trim the yards, Haul taut the lifts
+        # and weather braces! Steady out the bowlines!" (Luce 1884, 'Wearing')
+        elif steady_out_bowlines(self.ship, self.bowlined, sharp_up):
+            self.note("Haul taut the lifts and weather braces. Steady out the bowlines.")
+        steer = self.steer if self.steer is not None and self.steer.given else None
+        if steer is not None:
+            _end_on_course(self.ship, steer, self.new_course, self.full_and_by)
+        self.finish()
+
+    def _steady_on_her_new_course(self) -> bool:
+        """At her limit, her heading tells what she has done (the lead's nudge 178, item 1, ruling
+        (b)): come to and steady on her new course, she has worn and is told so, whatever of her
+        yards' or sails' work is still in hand, which is left as a wear given up leaves it.
+        Otherwise she would not come round, as before. The merchant xebec's wear was given up at
+        901 s, steady on ENE since 894 s (her report §8, question 1)."""
+        if self.phase != "come_to":
+            return False
+        error = abs(units.wrap_pi(self.ship.dyn.heading - self.new_course))
+        return error <= units.deg_to_rad(self.timing_value("steady_deg", 5.0))
+
+    def _by_the_wind_on_her_new_tack(self, rel: float) -> bool:
+        """At her limit, come round onto her new tack with her head forward of the beam on it,
+        `rel` the wind's bearing from her head: she has worn, whatever her course by the wind is
+        (the lead's nudge 186, item 3). Both tartanes under their topsail and jib after `get
+        under way`, worn in 6 kn, came round to 74.4 degrees off on the new tack and stood on at
+        1.3 kn, seven degrees short of her course by the wind under the sail she had; at 901 s
+        she was told "Could not wear: she would not come round." (with fault 79's mend, ", nor
+        pay off. 'Box her off' pays her head off and fills her", an order that does nothing
+        for a ship full and by)."""
+        if self.phase != "come_to" or self.sign * rel >= 0.0:
+            return False
+        return abs(rel) <= 0.5 * math.pi
 
     def _lateens_over(self, new_lee: str, wind: Wind) -> str:
         """With the wind aft every whole lateen still set goes over to the new lee with the other
