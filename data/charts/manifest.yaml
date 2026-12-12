@@ -1151,6 +1151,682 @@ regions:
       tower: 1
       town: 10
       transit: 6
+    heights:
+      source: copernicus_dem_glo30
+      pieces:
+        channel-west:
+          box:
+            south: 48.0
+            north: 51.0
+            west: -7.0
+            east: -3.0
+          layers:
+          - '2'
+          figures:
+            '2':
+              cells: 17280000
+              held: 3374741
+              intertidal: 84073
+              at_floor: 20022
+              highest_m: 618.9
+            works: []
+        falmouth:
+          box:
+            south: 50.02
+            north: 50.27
+            west: -5.22
+            east: -4.9
+          layers:
+          - 1s
+          figures:
+            1s:
+              points: 1038853
+              held: 652844
+              intertidal: 12523
+              at_floor: 118834
+              highest_m: 237.8
+              raise_m:
+              - 3.11
+              - 3.3
+              highest_tide_m:
+              - 5.96
+              - 6.14
+            works:
+            - id: falmouth-docks
+              samples: 3171
+              lowered: 499
+              highest_before_m: 56.6
+              highest_after_m: 56.0
+              lowered_most_m: 8.4
+              lowered_mean_m: 1.9
+              lowered_on_relief_over_m: 0
+              greatest_step_m:
+                model: 25.9
+                ground: 25.9
+                left_by_the_taking_out: 3.8
+        plymouth:
+          box:
+            south: 50.28
+            north: 50.42
+            west: -4.28
+            east: -4.05
+          layers:
+          - 1s
+          figures:
+            1s:
+              points: 418645
+              held: 227700
+              intertidal: 20125
+              at_floor: 10540
+              highest_m: 149.5
+              raise_m:
+              - 3.2
+              - 3.22
+              highest_tide_m:
+              - 6.06
+              - 6.07
+            works:
+            - id: plymouth-town-roofs
+              samples: 19440
+              lowered: 4854
+              highest_before_m: 106.5
+              highest_after_m: 104.2
+              lowered_most_m: 15.7
+              lowered_mean_m: 1.6
+              lowered_on_relief_over_m: 0
+              greatest_step_m:
+                model: 18.4
+                ground: 18.4
+                left_by_the_taking_out: 6.2
+            - id: royal-william-yard
+              samples: 576
+              lowered: 189
+              highest_before_m: 25.3
+              highest_after_m: 17.6
+              lowered_most_m: 11.1
+              lowered_mean_m: 2.7
+              lowered_on_relief_over_m: 0
+              greatest_step_m:
+                model: 10.4
+                ground: 10.2
+                left_by_the_taking_out: 3.1
+            - id: cattewater-east-works
+              samples: 18697
+              lowered: 4795
+              highest_before_m: 103.7
+              highest_after_m: 103.7
+              lowered_most_m: 29.8
+              lowered_mean_m: 2.7
+              lowered_on_relief_over_m: 0
+              greatest_step_m:
+                model: 27.8
+                ground: 27.8
+                left_by_the_taking_out: 8.2
+        brest:
+          box:
+            south: 48.25
+            north: 48.42
+            west: -4.85
+            east: -4.4
+          layers:
+          - 1s
+          figures:
+            1s:
+              points: 993060
+              held: 420981
+              intertidal: 25986
+              at_floor: 6130
+              highest_m: 141.8
+              raise_m:
+              - 3.98
+              - 4.16
+              highest_tide_m:
+              - 7.46
+              - 7.68
+            works:
+            - id: brest-town-roofs
+              samples: 35225
+              lowered: 12545
+              highest_before_m: 112.1
+              highest_after_m: 103.5
+              lowered_most_m: 23.0
+              lowered_mean_m: 2.0
+              lowered_on_relief_over_m: 0
+              greatest_step_m:
+                model: 32.5
+                ground: 32.5
+                left_by_the_taking_out: 6.8
+        st-marys:
+          box:
+            south: 49.85
+            north: 49.99
+            west: -6.42
+            east: -6.22
+          layers:
+          - 1s
+          figures:
+            1s:
+              points: 364105
+              held: 16087
+              intertidal: 22558
+              at_floor: 1742
+              highest_m: 54.4
+              raise_m:
+              - 3.2
+              - 3.21
+              highest_tide_m:
+              - 6.17
+              - 6.18
+            works: []
+        roscoff:
+          box:
+            south: 48.55
+            north: 48.76
+            west: -4.07
+            east: -3.78
+          layers:
+          - 1s
+          figures:
+            1s:
+              points: 791065
+              held: 498387
+              intertidal: 89688
+              at_floor: 5476
+              highest_m: 140.4
+              raise_m:
+              - 4.78
+              - 5.1
+              highest_tide_m:
+              - 8.88
+              - 9.75
+            works:
+            - id: bloscon-terminal
+              samples: 990
+              lowered: 194
+              highest_before_m: 20.9
+              highest_after_m: 19.7
+              lowered_most_m: 13.4
+              lowered_mean_m: 1.9
+              lowered_on_relief_over_m: 0
+              greatest_step_m:
+                model: 11.2
+                ground: 9.9
+                left_by_the_taking_out: 3.9
+        dartmouth:
+          box:
+            south: 50.3
+            north: 50.5
+            west: -3.66
+            east: -3.42
+          layers:
+          - 1s
+          figures:
+            1s:
+              points: 623665
+              held: 305415
+              intertidal: 7857
+              at_floor: 10546
+              highest_m: 205.6
+              raise_m:
+              - 2.99
+              - 3.25
+              highest_tide_m:
+              - 5.35
+              - 5.94
+            works: []
+      tiles:
+        1s:
+        - name: 173664_-16192
+          south_sec: 173664
+          west_sec: -16192
+          held: 65837
+          bytes: 77798
+          sha256: f219970f4c24c4de2fe16eb784d591766da3d2fe707cec794323230752c9b1b5
+        - name: 173664_-16704
+          south_sec: 173664
+          west_sec: -16704
+          held: 111869
+          bytes: 122110
+          sha256: 5a4a27d00aeb8fc34eb37fa628e98646895521de66150043a25c783ce716e206
+        - name: 173664_-17216
+          south_sec: 173664
+          west_sec: -17216
+          held: 68242
+          bytes: 70565
+          sha256: 4746a1cb03b7ea043b86f86000e067bbdb282e14a3de34ec22566f352866411e
+        - name: 173664_-17728
+          south_sec: 173664
+          west_sec: -17728
+          held: 16
+          bytes: 2014
+          sha256: 9fe87a2523eb99aed5f22963a9241af1b914a763d3ae08b696fdd6c6b75a8037
+        - name: 174176_-16192
+          south_sec: 174176
+          west_sec: -16192
+          held: 38009
+          bytes: 44637
+          sha256: b789f27ba72e2406e7b57eac33ea6c157d9fe7cef4ae0dc648163829a1db0c52
+        - name: 174176_-16704
+          south_sec: 174176
+          west_sec: -16704
+          held: 68209
+          bytes: 72221
+          sha256: 57dfdeacfe831a912fc13e626728a0ae2f15ee7f751778c09b97da437e44d0e3
+        - name: 174176_-17216
+          south_sec: 174176
+          west_sec: -17216
+          held: 67433
+          bytes: 65402
+          sha256: ac6c3893a89b08e6449b6dee5d141160a333eb21e36c080cff66f546103f6cda
+        - name: 174176_-17728
+          south_sec: 174176
+          west_sec: -17728
+          held: 1366
+          bytes: 4058
+          sha256: 5fc08de43d3288e5260513583586a34864fcec77cd9e13154d9dfa2a83ba74a7
+        - name: 174688_-13632
+          south_sec: 174688
+          west_sec: -13632
+          held: 10500
+          bytes: 18116
+          sha256: ffb66b88458b4651759debc4e8a3723060aeeb8ee238c4ccb04d61f4bc6ce41e
+        - name: 174688_-14144
+          south_sec: 174688
+          west_sec: -14144
+          held: 194053
+          bytes: 200990
+          sha256: 727bf09de23de21e1dc16345720b42addfb98971967b9fd62e4246aafecd97b2
+        - name: 174688_-14656
+          south_sec: 174688
+          west_sec: -14656
+          held: 207922
+          bytes: 187533
+          sha256: 88717aeb20dc9d6c49cbea64ff629c8e9522dd05112c9bf4d7e8a02bb4bf39dc
+        - name: 175200_-13632
+          south_sec: 175200
+          west_sec: -13632
+          held: 3178
+          bytes: 6726
+          sha256: b674b51d9fbddebd2a8d375a7f3f3dd8c6e2850c03a16ee7c1b944a289c8f0d6
+        - name: 175200_-14144
+          south_sec: 175200
+          west_sec: -14144
+          held: 33261
+          bytes: 37821
+          sha256: 2d73aba2053960b95a44e416626f6927e6ae5a8839d6927800db80f9788ad1fe
+        - name: 175200_-14656
+          south_sec: 175200
+          west_sec: -14656
+          held: 49473
+          bytes: 50607
+          sha256: a2e4f305fb26eb7eb8d9eedd17c7891ffbb763f054021d9679b181e5aae7be82
+        - name: 179296_-22848
+          south_sec: 179296
+          west_sec: -22848
+          held: 8303
+          bytes: 13309
+          sha256: a604cae2057996d6927ac5cc4eedd19768393cf68f0c70596e7a26d9647950b1
+        - name: 179296_-23360
+          south_sec: 179296
+          west_sec: -23360
+          held: 364
+          bytes: 2599
+          sha256: 9f1a7c110b3239f70daf4883cdd05d43c95ef9e1e2f719c127f64ecb63e42753
+        - name: 179808_-18240
+          south_sec: 179808
+          west_sec: -18240
+          held: 1307
+          bytes: 3989
+          sha256: 20ea0371895aeb2b9681b805b449dabe5b07d18b6fb0552a28cc134374472b61
+        - name: 179808_-18752
+          south_sec: 179808
+          west_sec: -18752
+          held: 118489
+          bytes: 102120
+          sha256: b44c2452c14b57aecd83efe1ca2b28f4c098035d021465af6344a169f1ad9cb8
+        - name: 179808_-19264
+          south_sec: 179808
+          west_sec: -19264
+          held: 9920
+          bytes: 14262
+          sha256: e0a92b2114c7c962c6c91029629907717591433f305a0c1cd315ee5fedad410c
+        - name: 179808_-22848
+          south_sec: 179808
+          west_sec: -22848
+          held: 6278
+          bytes: 10658
+          sha256: 6f7b1948daa8d03414a50c960aa15ee3191f7425817a40959086cf1e8667e62d
+        - name: 179808_-23360
+          south_sec: 179808
+          west_sec: -23360
+          held: 1142
+          bytes: 3780
+          sha256: 82324de687b787de02d202b968c259b538bfa4a21ebfeedb17d21d950aed3639
+        - name: 180320_-17728
+          south_sec: 180320
+          west_sec: -17728
+          held: 9504
+          bytes: 2345
+          sha256: 7a7a313d61a970628803b1c1c24035a482c727c67995c4414cbd8566925449c0
+        - name: 180320_-18240
+          south_sec: 180320
+          west_sec: -18240
+          held: 92956
+          bytes: 56283
+          sha256: ba4498293bc033e48f59b88503a270c65d60e53f792fefd1b7ab002db036c6f1
+        - name: 180320_-18752
+          south_sec: 180320
+          west_sec: -18752
+          held: 239705
+          bytes: 220081
+          sha256: f72434943fc9ac328420b82e25950a7c87fbd4afe74335872c5c896426d8925a
+        - name: 180320_-19264
+          south_sec: 180320
+          west_sec: -19264
+          held: 20480
+          bytes: 25983
+          sha256: cfcd0eef0592c28d2d3961a86b144fede6ceadfbf17426145492f5ed0a01fa50
+        - name: 180832_-13120
+          south_sec: 180832
+          west_sec: -13120
+          held: 76969
+          bytes: 82806
+          sha256: c984961c4989f1559143c9fad64fa200e689a0e7a8b3e370b252ce43ef3f674e
+        - name: 180832_-13632
+          south_sec: 180832
+          west_sec: -13632
+          held: 14784
+          bytes: 21332
+          sha256: 730924c7d82b8eb079d25ed2da605aeb991adce3dba7a5598728d8767ee2fed4
+        - name: 180832_-14656
+          south_sec: 180832
+          west_sec: -14656
+          held: 20275
+          bytes: 26419
+          sha256: 2cb1d2cecf7beab82d928c3dabad73574561929f5111d6db3e682647a55cddad
+        - name: 180832_-15168
+          south_sec: 180832
+          west_sec: -15168
+          held: 57188
+          bytes: 59558
+          sha256: 1c900f35520176676fe8405abc83a0308430f3194d15312e29c9204cdf925163
+        - name: 180832_-15680
+          south_sec: 180832
+          west_sec: -15680
+          held: 28399
+          bytes: 32698
+          sha256: 4c50773ef5362350a55b64b05358bad858306549be2c7fe950b599d742ddfb34
+        - name: 180832_-17728
+          south_sec: 180832
+          west_sec: -17728
+          held: 12549
+          bytes: 2245
+          sha256: b448daceb9623c5660edc29608a1a85d20e51beeb535d53d027d0314dc286bfb
+        - name: 180832_-18240
+          south_sec: 180832
+          west_sec: -18240
+          held: 70102
+          bytes: 37494
+          sha256: eb2cc5dc4ceae7577ccdf549945b8fa3ff17dd8967dd065a35d06e436918cf01
+        - name: 180832_-18752
+          south_sec: 180832
+          west_sec: -18752
+          held: 72192
+          bytes: 68414
+          sha256: aeca92776f01d27498eb4c5d1659cbb95f8838e2a9f94ae8495d14e388513bd3
+        - name: 180832_-19264
+          south_sec: 180832
+          west_sec: -19264
+          held: 5640
+          bytes: 8677
+          sha256: d04fa79145daa5f3db35a8e9a4b5a56ad6fc70da618c45355a940e5e4256aa71
+        - name: 181344_-12608
+          south_sec: 181344
+          west_sec: -12608
+          held: 2990
+          bytes: 6416
+          sha256: d134933d266c9701550691bdd2fefa7afe468067c637bafd64765c1cd8a4b336
+        - name: 181344_-13120
+          south_sec: 181344
+          west_sec: -13120
+          held: 185245
+          bytes: 183298
+          sha256: f4f98a96fb1f104531c1ad42f31acdac35e501d15bca5f619d63fe73ba607a50
+        - name: 181344_-13632
+          south_sec: 181344
+          west_sec: -13632
+          held: 25427
+          bytes: 33757
+          sha256: c03b6568009433245ab2bec961fdc49cfbd24ccadce017f5354cf055fdc9fcba
+        - name: 181344_-14656
+          south_sec: 181344
+          west_sec: -14656
+          held: 13013
+          bytes: 17792
+          sha256: d2c505a0fc3ff6256d898e5810ad2ca8d6c4e5e007aec613b001e1dffee94331
+        - name: 181344_-15168
+          south_sec: 181344
+          west_sec: -15168
+          held: 74337
+          bytes: 73967
+          sha256: 49df3ef6b38fbb0b628f6a2dc59388cc107e31ab41e07eb58c35203b40631646
+        - name: 181344_-15680
+          south_sec: 181344
+          west_sec: -15680
+          held: 34488
+          bytes: 37086
+          sha256: 6c622b6c3eccaa98f07e73f01bce7b04fadaa2893c4e0fc1b8f7e1ca7a3911e4
+        '2':
+        - name: 172128_-12096
+          south_sec: 172128
+          west_sec: -12096
+          held: 124416
+          bytes: 157772
+          sha256: abf6c3f1f6f0398f71cc5facbb74312aceb55c1b3edff20e43e8423ad3f83e6e
+        - name: 172128_-13632
+          south_sec: 172128
+          west_sec: -13632
+          held: 147456
+          bytes: 175840
+          sha256: 9ffe215a3c9b037a4ae70ea3151691d622c7b25d75b79b20fb1ed5593fd05663
+        - name: 172128_-15168
+          south_sec: 172128
+          west_sec: -15168
+          held: 147429
+          bytes: 174914
+          sha256: b1fcc36b7cb70375040fbbeaca81a05195633682be65eff1cdde5d69c8411af1
+        - name: 172128_-16704
+          south_sec: 172128
+          west_sec: -16704
+          held: 79061
+          bytes: 99108
+          sha256: fca1c5e91e2891eaeae56e011a230471a325b1ca19a24f428b60bf81c0188132
+        - name: 172128_-18240
+          south_sec: 172128
+          west_sec: -18240
+          held: 4074
+          bytes: 8263
+          sha256: 5b3a154d28b4025f545e13ea07f992c9635c25c31dc0dc89908434a818229355
+        - name: 173664_-12096
+          south_sec: 173664
+          west_sec: -12096
+          held: 221184
+          bytes: 261601
+          sha256: f4f22161446a07640927a3ab50d340b113d269d58f021b8e3369d5b234558461
+        - name: 173664_-13632
+          south_sec: 173664
+          west_sec: -13632
+          held: 262132
+          bytes: 308492
+          sha256: e0ef07acb4f31977d56b382b741bc476c377ba8c01b0dbf7d46b662ac64c15c3
+        - name: 173664_-15168
+          south_sec: 173664
+          west_sec: -15168
+          held: 257530
+          bytes: 297547
+          sha256: 15c786a910f368e27b7f157e13319210dc73141e3c5a9cbf9129fcbcb2b129ee
+        - name: 173664_-16704
+          south_sec: 173664
+          west_sec: -16704
+          held: 195606
+          bytes: 224642
+          sha256: 68246f338b6e2c19e89a03d1cb365b3c5f8d2871d271c39f59d28a3f71b50883
+        - name: 173664_-18240
+          south_sec: 173664
+          west_sec: -18240
+          held: 41560
+          bytes: 53095
+          sha256: 2f501325e3b4ae2155287bf1c82d266baa805d1702cef17bb107fc18849f933f
+        - name: 173664_-19776
+          south_sec: 173664
+          west_sec: -19776
+          held: 1738
+          bytes: 4748
+          sha256: 93c107e98570245dfe62884d588d9d40e51becaf053e77827f09063659fc54fe
+        - name: 175200_-12096
+          south_sec: 175200
+          west_sec: -12096
+          held: 87525
+          bytes: 102869
+          sha256: d54d8212ad070fbbe5c62c17a876498b0e5dd49aec9d4700e8e6c8dc045e833c
+        - name: 175200_-13632
+          south_sec: 175200
+          west_sec: -13632
+          held: 51220
+          bytes: 65396
+          sha256: ee4c5f9352bc8b288f127c15a2a0b73a20bd37354aa41c432a372f7f15fe7c0a
+        - name: 175200_-15168
+          south_sec: 175200
+          west_sec: -15168
+          held: 12011
+          bytes: 17932
+          sha256: 705212b2f40c453cd3d698d5f1f03295b794fd5b0bcbe2a379b7dc730974df0e
+        - name: 175200_-16704
+          south_sec: 175200
+          west_sec: -16704
+          held: 162
+          bytes: 2292
+          sha256: 8efb70c472327d0f5877f1ecc35b5a2cca651bfe02040bf3e5721e9f30fc7c32
+        - name: 178272_-22848
+          south_sec: 178272
+          west_sec: -22848
+          held: 918
+          bytes: 3718
+          sha256: d346011dab182d652db2f607ce8302f25a4a1e97cf3272463a8f38155ed57cc1
+        - name: 178272_-24384
+          south_sec: 178272
+          west_sec: -24384
+          held: 44
+          bytes: 2091
+          sha256: daab7e0e26e74bbde680639add9e60fe35c022a8b4b1988779659b800618180f
+        - name: 179808_-13632
+          south_sec: 179808
+          west_sec: -13632
+          held: 39182
+          bytes: 57040
+          sha256: 1dab336771aa9c883c943f3b6904b2650aa3d7f8eb4cbaab73b499f3e640df3c
+        - name: 179808_-15168
+          south_sec: 179808
+          west_sec: -15168
+          held: 46250
+          bytes: 62748
+          sha256: 5f65b2416c490ad4cdeeeb024d5514314b86049f27a01789adcf092304a50427
+        - name: 179808_-16704
+          south_sec: 179808
+          west_sec: -16704
+          held: 18263
+          bytes: 27757
+          sha256: 5ad625d11890213b89f4cc8706dfde142a3f64dc9ef1661631dcec5231259135
+        - name: 179808_-18240
+          south_sec: 179808
+          west_sec: -18240
+          held: 79732
+          bytes: 104824
+          sha256: bdcad138d43a640a0d82a72e33a75a7ea527551fefbd9b45195cac63cb6d32c5
+        - name: 179808_-19776
+          south_sec: 179808
+          west_sec: -19776
+          held: 141197
+          bytes: 170078
+          sha256: ea355144b7112bfe21104b4e79f2ff8d257fa10eb1d64560f61f42c4dd8d95e4
+        - name: 179808_-21312
+          south_sec: 179808
+          west_sec: -21312
+          held: 36604
+          bytes: 49476
+          sha256: 4476c66c47f1f11670541d9490a9b535edf77cac29dba050bbdc0ee69f030199
+        - name: 179808_-22848
+          south_sec: 179808
+          west_sec: -22848
+          held: 701
+          bytes: 3373
+          sha256: a799e878f2aeb324d2b85bddd7751e65296f924fc85849f8fcc8ebb277c6aff0
+        - name: 179808_-24384
+          south_sec: 179808
+          west_sec: -24384
+          held: 134
+          bytes: 2276
+          sha256: 0f4d189fe179830c72afd284f1822baf4b76b107dba9de6ba91c9b7b13a2edce
+        - name: 181344_-12096
+          south_sec: 181344
+          west_sec: -12096
+          held: 64799
+          bytes: 86084
+          sha256: 961d6020f624a6c2b600f6905aa6d9f6c1a80c7fc7775bb73001c05060a31ee0
+        - name: 181344_-13632
+          south_sec: 181344
+          west_sec: -13632
+          held: 206999
+          bytes: 263591
+          sha256: 500a090e2a157992db8372d49b7a98fdac483332ef18d41da8e3ea9be4132534
+        - name: 181344_-15168
+          south_sec: 181344
+          west_sec: -15168
+          held: 259806
+          bytes: 312467
+          sha256: 1f83ba991df34d558de93358651d628b6903cc41a8e50650737d9011d713a932
+        - name: 181344_-16704
+          south_sec: 181344
+          west_sec: -16704
+          held: 256974
+          bytes: 302176
+          sha256: bc9afdcde57929a6cae65ee6e7deb66863bbae4be1da57d20f04a0996caccc15
+        - name: 181344_-18240
+          south_sec: 181344
+          west_sec: -18240
+          held: 139239
+          bytes: 167368
+          sha256: 64562a89849e33ed5a722a25dbf6d1e3531ef08d0906a5f056a9e4455ee7cc07
+        - name: 181344_-19776
+          south_sec: 181344
+          west_sec: -19776
+          held: 4778
+          bytes: 9124
+          sha256: 6e3d2454ad53d24528cbb836eedcfbba3dfc0b886d92984fc3cf234638d0c68c
+        - name: 182880_-12096
+          south_sec: 182880
+          west_sec: -12096
+          held: 103680
+          bytes: 127772
+          sha256: b1481f499382bf64596ac4d8ffeb1c971e62f8c5a6f2e654648a3233def80676
+        - name: 182880_-13632
+          south_sec: 182880
+          west_sec: -13632
+          held: 122880
+          bytes: 147157
+          sha256: 8df3d92b90f7a7226f361964c168949ba3cee7859b22873369ce1d3dd8001c49
+        - name: 182880_-15168
+          south_sec: 182880
+          west_sec: -15168
+          held: 122875
+          bytes: 144302
+          sha256: 1c750cf3eee8800db31d43109b598986294e49314443bc4486b6a6701fc9b216
+        - name: 182880_-16704
+          south_sec: 182880
+          west_sec: -16704
+          held: 96582
+          bytes: 109962
+          sha256: e1679efdcd2faaf494a12737202a38c320c3f462c3b6977bb1c35a378c41b185
   channel-mid:
     title: The Channel east, Lyme Bay to the Needles, the Channel Islands and St Malo
     bounds:
@@ -16234,6 +16910,46 @@ sources:
       sha256: 8522d92de8e4187b837336c8c8e3bc67282023a73af921d9b2f71a39c93de8af
       bytes: 27713326
       file: Copernicus_DSM_COG_10_N37_00_W002_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N48_00_W004_00_DEM/Copernicus_DSM_COG_10_N48_00_W004_00_DEM.tif
+      retrieved: '2026-12-12'
+      sha256: 0db6a8f08ab7ada8567b286346dceeb2e6a4a89b450c76541bb24b387bf0b3b3
+      bytes: 36092844
+      file: Copernicus_DSM_COG_10_N48_00_W004_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N48_00_W005_00_DEM/Copernicus_DSM_COG_10_N48_00_W005_00_DEM.tif
+      retrieved: '2026-12-12'
+      sha256: f9da7daa5e2245c6cb6efa0278687d7f9fbbfc33f7abb3af644719f6456764ca
+      bytes: 18934761
+      file: Copernicus_DSM_COG_10_N48_00_W005_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N48_00_W006_00_DEM/Copernicus_DSM_COG_10_N48_00_W006_00_DEM.tif
+      retrieved: '2026-12-12'
+      sha256: d85534dc895a96587a1f6a97fcd4d6fa906808f0a1b24972df986009a6d9ea77
+      bytes: 223720
+      file: Copernicus_DSM_COG_10_N48_00_W006_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N49_00_W006_00_DEM/Copernicus_DSM_COG_10_N49_00_W006_00_DEM.tif
+      retrieved: '2026-12-12'
+      sha256: 6eda128773a03d8a3a88eb537626c9ed8899d2e646218e7c00b2f857d8af7a22
+      bytes: 215282
+      file: Copernicus_DSM_COG_10_N49_00_W006_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N49_00_W007_00_DEM/Copernicus_DSM_COG_10_N49_00_W007_00_DEM.tif
+      retrieved: '2026-12-12'
+      sha256: d9d911154bcc74aa1816647355119f4a82862e2d55eff810d11bddb6410e0c8b
+      bytes: 288268
+      file: Copernicus_DSM_COG_10_N49_00_W007_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N50_00_W004_00_DEM/Copernicus_DSM_COG_10_N50_00_W004_00_DEM.tif
+      retrieved: '2026-12-12'
+      sha256: e9fe036d3f426ca964d752e54263b4fe4e546769cdbebc9d18e6bbec23ae599b
+      bytes: 17433483
+      file: Copernicus_DSM_COG_10_N50_00_W004_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N50_00_W005_00_DEM/Copernicus_DSM_COG_10_N50_00_W005_00_DEM.tif
+      retrieved: '2026-12-12'
+      sha256: ef024d61521500a01bf6f85ade1a8f68dca3537af1bef53c61c1b0dc88be9b32
+      bytes: 17288458
+      file: Copernicus_DSM_COG_10_N50_00_W005_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N50_00_W006_00_DEM/Copernicus_DSM_COG_10_N50_00_W006_00_DEM.tif
+      retrieved: '2026-12-12'
+      sha256: 7610b0cfda4314c35df54065551fc298ee34cade0f9d6ab7fc527d17250bea43
+      bytes: 5057263
+      file: Copernicus_DSM_COG_10_N50_00_W006_00_DEM.tif
     status: fetched
   ticon:
     name: 'TICON: TIdal CONstants based on GESLA sea-level records'

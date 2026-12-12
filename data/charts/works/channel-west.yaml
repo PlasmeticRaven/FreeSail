@@ -1,0 +1,114 @@
+# The modern works in the land's height model, by place, for channel-west (package 147, step
+# 2; the rule, its figures and its limit as data/charts/works/mediterranean-west.yaml says
+# them, tools/build_heights.py `build_ground`). The game's years are 1792 to 1825 (the lead's
+# ruling of 2026-12-12, 06:23, 4): what stood within them stays, what is later goes. A town's
+# roofs go whatever its age, as at Cartagena: the model's roofs are today's buildings, not
+# the period's, and the layer is the ground.
+#
+# Hand work only on the coast (the same ruling, 1): the land within 5 km of navigable water,
+# within 300 m of any chart water, and the ports' pieces. Inland the model is taken as it is.
+#
+# Each area is drawn about the works' own ground from the build's own picture of the model
+# (the bump over the opened surface, shaded, with the chart's features on it: the chart
+# session's maps of 2026-12-12), and named by place, JUDGEMENT: no sheet of today's was read
+# for these places. The rule's relief gate keeps any hill or valley side within an area.
+works:
+  - id: brest-town-roofs
+    name: the roofs of the town of Brest on its plateau
+    area: {south: 48.387, north: 48.420, west: -4.530, east: -4.430}
+    reason: >-
+      The town on the plateau east and west of the Penfeld, burned in 1944 and rebuilt from
+      the 1950s: a field of roofs 5 to 25 m over their ground, the densest of the region's
+      ports in the build's picture. The period town stood here, but not these roofs. The
+      arsenal on the Penfeld's banks stood (from the seventeenth century) and is excepted;
+      its valley's sides keep the model's surface by their relief in any case.
+    except:
+      - name: the Penfeld and the arsenal on its banks, its lower reach
+        box: {south: 48.383, north: 48.400, west: -4.515, east: -4.492}
+      - name: the Penfeld and the arsenal on its banks, its upper reach
+        box: {south: 48.398, north: 48.412, west: -4.530, east: -4.508}
+
+  - id: plymouth-town-roofs
+    name: the roofs of Plymouth, Stonehouse and the Dock on their plain
+    area: {south: 50.367, north: 50.392, west: -4.180, east: -4.120}
+    reason: >-
+      Today's roofs of the three towns and the city between them, rebuilt after 1941: 5 to
+      15 m over their ground in the build's picture (about 50.371 N 4.142 W at the most).
+      The area's south edge stands north of the Hoe and the Citadel (built in the 1660s,
+      standing in the period), which keep the model's surface; the dockyard's shore is the
+      chart's water in the harbour patch and holds no height.
+
+  - id: royal-william-yard
+    name: the Royal William Victualling Yard at Stonehouse
+    area: {south: 50.3610, north: 50.3655, west: -4.1640, east: -4.1540}
+    reason: >-
+      Built 1826 to 1835, after the game's years: its blocks stand 11 m over their ground at
+      50.3636 N 4.1583 W in the build's picture. In the period the point was Cremyll's
+      passage and open ground.
+
+  - id: cattewater-east-works
+    name: the works east of the Cattewater and about Mount Batten
+    area: {south: 50.355, north: 50.382, west: -4.128, east: -4.075}
+    reason: >-
+      Cattedown's oil tanks on the Cattewater's north shore (about 50.366 N 4.115 W, 11 m), the
+      fuel depot at Turnchapel (50.359 N 4.110 W, 19 m), the hangars at Mount Batten (50.359 N
+      4.130 W, 19 m) and the cement works at Plymstock (about 50.371 N 4.093 W, to 30 m): all
+      of the twentieth century, on the period's fields and foreshore. Mount Batten's tower
+      (the 1650s) stood and is excepted.
+    except:
+      - name: Mount Batten's tower and its rock
+        box: {south: 50.3570, north: 50.3590, west: -4.1310, east: -4.1270}
+
+  - id: falmouth-docks
+    name: Falmouth Docks' sheds on the landward side of the docks
+    area: {south: 50.1450, north: 50.1560, west: -5.0700, east: -5.0440}
+    reason: >-
+      The docks were built from 1858; their basins and quays are the chart's water in the
+      harbour patch, and their sheds on the land behind stand 6 to 7 m over their ground
+      (50.1475 N 5.0625 W and 50.1522 N 5.0542 W in the build's picture). Pendennis Castle
+      (the 1540s) stood and is excepted.
+    except:
+      - name: Pendennis Castle and its headland
+        box: {south: 50.1450, north: 50.1500, west: -5.0525, east: -5.0440}
+
+  - id: bloscon-terminal
+    name: the port of Bloscon at Roscoff, its terminal
+    area: {south: 48.7215, north: 48.7275, west: -3.9745, east: -3.9620}
+    reason: >-
+      The deep-water port and its ferry terminal, of the 1970s, east of Roscoff: its sheds
+      stand 13 m over their ground at 48.7256 N 3.9714 W in the build's picture. The town of
+      Roscoff and its church's belfry (of the 1550s) lie west of the area.
+
+# What stays unmended, and why. In the pieces built:
+unmended:
+  - piece: plymouth
+    what: >-
+      The 1960s tower blocks at Mount Wise and in Devonport (about 50.360 N 4.180 W and
+      50.367 N 4.174 W, 12 to 16 m in the build's picture).
+    why: >-
+      On the slope over the Hamoaze, outside the plain the town's area is drawn about; some
+      of them were pulled down after the model's years, and which stand in it is not read
+      here. Listed for the readers with the build's figures.
+  - piece: dartmouth
+    what: >-
+      The roofs of Paignton, Preston and Brixham, and Dartmouth's naval college (1905) on its
+      hillside.
+    why: >-
+      The towns' clusters in the build's picture (to 18 m about 50.447 N 3.570 W; to 14 m
+      about 50.400 N 3.532 W) cannot be told from the woods about them by the model's shape,
+      and no sheet places them here; the college stands on ground of relief, which the rule
+      keeps. Listed for the readers.
+  - piece: st-marys
+    what: >-
+      Clusters at Porthmellon and Hugh Town (49.919 N 6.307 W, 14 m; 49.917 N 6.311 W, 14 m).
+    why: >-
+      Buildings or trees, not told apart by the model's shape; no sheet read places them.
+      Listed for the readers.
+  - piece: roscoff
+    what: >-
+      Clusters about the heights over Morlaix (48.58 N 3.81 to 3.84 W, 7 to 14 m) and south
+      of Roscoff (48.706 N 3.992 W, 18 m); the viaduct of Morlaix (1861) where it stands on
+      the valley's sides.
+    why: >-
+      The model's shape does not tell woods from buildings there, and the valley's sides have
+      the relief the rule keeps. Listed for the readers.

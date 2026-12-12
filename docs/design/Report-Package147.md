@@ -1782,3 +1782,118 @@ is named; and the loop over the attributed sources leaves HOMONIM and Histolitt,
 attributed (not used), to the older checks.
 | 7-966 | the Podadera at 37.583 N 0.99 W | at 37.5836 N 0.9903 W, the layer 90.9 m there | d |
 | 7-968 | the median rounded to 0.53 | within 0.02 of 0.53 | b |
+
+### Channel-west, built (the lead's ruling of 06:23)
+
+**The ruling:**
+- The coast ends where proposed. Hensbarrow's tips are left as the model has them, and listed.
+- The ports' pieces are taken from where the game is played.
+- The works pass is by the game's years, 1792 to 1825.
+- The heights follow the depth chart at the Plymouth breakwater.
+
+**Built:** the region at level 2 over its bounds (48 to 51 N, 7 to 3 W), every land cell above
+the highest tide, and six port pieces at 1″. The tool now builds a piece of either layer
+alone. A region's level 2 is built tile by tile, its ground with the works where an area meets
+the tile, and each feature's reading on a ground of its own. Cartagena's piece, rebuilt by the
+changed tool, is byte for byte.
+
+| Piece | Layer | Box | Held | Why this box |
+|---|---|---|---|---|
+| channel-west | 2 | 48–51 N, 7–3 W | 3,374,741 cells | the owner's word: every land point at full detail |
+| falmouth | 1″ | 50.02–50.27 N, 5.22–4.90 W | 652,844 | the harbour patch's box: the outer road, Carrick Road, St Just Pool, the Helford |
+| plymouth | 1″ | 50.28–50.42 N, 4.28–4.05 W | 227,700 | the patch's box: the Sound, Cawsand Bay, the Hamoaze, the Cattewater |
+| brest | 1″ | 48.25–48.42 N, 4.85–4.40 W | 420,981 | the patch's box: the road, the Goulet, Bertheaume, Camaret |
+| st-marys | 1″ | 49.85–49.99 N, 6.42–6.22 W | 16,087 | the patch's box: St Mary's road and sound |
+| roscoff | 1″ | 48.55–48.76 N, 4.07–3.78 W | 498,387 | Roscoff's patch and Batz's road, with Morlaix's river to three miles (`morlaix.yaml`, the lugger's scenario) |
+| dartmouth | 1″ | 50.30–50.50 N, 3.66–3.42 W | 305,415 | no patch: Dartmouth's harbour and the Range, and Torbay with Brixham's road, each to three miles |
+
+**Left at level 2,** each because no port file or scenario uses it as a port:
+- Ushant;
+- Douarnenez;
+- the Pierres Noires (rocks west of the Brest piece; named by `brest.yaml` as a mark, not a
+  road);
+- the Lizard;
+- Penzance and Mount's Bay;
+- Fowey;
+- the scenarios' offing points (all at sea).
+
+**Sizes as built:**
+
+| Layer | Tiles | Bytes |
+|---|---|---|
+| Level 2 | 35 | 4,107,895 |
+| 1″ | 40 | 2,107,966 |
+| Together | 75 | 6,215,861 (5.9 MiB) |
+
+The region does not reach the 15 MiB line. Level 2's highest is 618.9 m (High Willhays, with
+the raise). The intertidal cells number 84,073 and those at the floor 20,005.
+
+**The bytes this hash rewrites:**
+- channel-west's 75 new tiles, 6,215,861 bytes;
+- Cartagena's two tiles from a to e, 10,128 bytes.
+
+No other tile moved: the 2,547 depth tiles and Cartagena's other four are byte for byte.
+
+**The works, by the period** (`data/charts/works/channel-west.yaml`). Each area is drawn about
+the works' ground from the build's own picture of the model, and named by place (judgement: no
+sheet of today's was read for them).
+
+| Work | Date | Samples (lowered) | Highest kept | Most lowered |
+|---|---|---|---|---|
+| Brest's town roofs on the plateau | rebuilt after 1944 | 35,225 (12,545) | 103.5 m | 23.0 m |
+| Plymouth's, Stonehouse's and the Dock's roofs on their plain | rebuilt after 1941 | 19,440 (4,854) | 104.2 m | 15.7 m |
+| Royal William Yard | 1826–35 | 576 (189) | 17.6 m | 11.1 m |
+| East of the Cattewater (Cattedown's tanks, Turnchapel's depot, Mount Batten's hangars, Plymstock's cement works) | 20th c. | 18,697 (4,795) | 103.7 m | 29.8 m |
+| Falmouth Docks' sheds | from 1858 | 3,171 (499) | 56.0 m | 8.4 m |
+| Bloscon's terminal, Roscoff | 1970s | 990 (194) | 19.7 m | 13.4 m |
+
+- **No sample lowered on ground of relief.** Royal William Yard and Bloscon stand almost wholly
+  on the chart's water (their reclaimed ground is the period's sea), so their held samples are
+  lowered by at most 0.8 and 0.3 m.
+- **Kept, as standing in the period:**
+  - Brest's arsenal on the Penfeld's banks, excepted by two boxes, none of its samples lowered.
+    What of it the model shows that is later: the arsenal's buildings and quays as rebuilt after
+    1944. The Laninon extension west of the Penfeld's mouth and the commercial port's quays are
+    the chart's water by the harbour patch, so neither is held. The Pont de Recouvrance (1954)
+    spans the Penfeld's water.
+  - Pendennis Castle and Mount Batten's tower, each excepted, none lowered.
+  - Plymouth's Citadel and the Hoe, south of the town's area.
+  - Devonport's dockyard (the 1690s on): its shore is the chart's water in the patch and holds
+    no height.
+- **The greatest new step a work leaves** is 8.2 m at Turnchapel (50.35806 N 4.10444 W). A
+  depot sample is lowered from 13.0 to 4.8 m beside one kept at 13.7 m, where the relief gate's
+  ramp meets the cliff behind. That is over Cartagena's 7.0 m, and it is said here, not tuned.
+  The next are Brest's 6.8 m (48.39056 N 4.48500 W) and Plymouth's 6.2 m.
+- **Unmended, listed for the readers** (the works file's `unmended`), the model's shape not
+  telling woods from buildings there:
+  - Devonport's 1960s tower blocks on the slope over the Hamoaze;
+  - the roofs of Paignton, Preston and Brixham;
+  - Dartmouth's naval college (1905, on ground of relief);
+  - Hugh Town and Porthmellon;
+  - the heights over Morlaix and its viaduct (1861).
+
+**The Plymouth breakwater:** the depth chart has the Sound without it. The harbour patch
+`plymouth-cawsand` returns its footprint to six fathoms by White's soundings of 1835 about the
+work. Along the work's line today the chart reads 11.8 m of water, and no height is held (7-972).
+No depth tile is changed. Whether the Sound has its breakwater is the owner's question, with the
+period's data (milestone 7c).
+
+**The features against the model** (the build's report, the 300 m reading, nothing in the
+features changed):
+- Of the region's 151 features with a height, the model contradicts 105, and none is a judged
+  height by its own file's words.
+- Most are towns and points whose figure is the place's own while the model's highest within
+  300 m is the hill behind. Cawsand is 15 m against 75; Mevagissey and Fowey the same.
+- Lights on rocks the model does not hold read 0: the Bishop, the Wolf, La Vieille.
+- Points set off their land read 0 within 300 m: Nare Head, the Gull Rock, the Sept-Îles.
+- All of them lie on the coast, so they are findings for the readers by the coast's rule, not
+  mended here.
+
+**Inland things of today seen from the sea:** the method's new section 7 holds the coast's rule
+and the list. One entry so far: the St Austell clay tips.
+
+**Moved pins:** none. 7-954 now reads every region's layer, not the Mediterranean's alone: the
+same checks, over more tiles. New truths: 7-969 (every level-2 land cell above the tide held in
+the region's bounds; the bytes), 7-970 (the ports' 1″ pieces, sampled; the held counts and the
+bytes), 7-971 (the works by the period and by place, with named samples) and 7-972 (the
+breakwater's line).
