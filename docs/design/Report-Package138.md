@@ -487,15 +487,33 @@ The list (01:50 UTC, 12 December 2026) passed the rule of section 10 on the owne
 - How far: for each block of the save (its top, each hull's block, each hull log), its first mark at or past the tick, or the save's end where it has none there (then its log at the end is checked too); the copy runs to the tick after the latest of these, so that every line of that tick is made (`check_to`). Each block is checked to its own mark.
 - **Marks by the clock** (`log_ticks`, new in the save): every ten minutes of the clock before the save's end, `[tick, the count of the lines of that tick and before, the digest of them]`, beside the marks of every tenth line. So a load to a tick is never checked on more than ten minutes of the game past it, in the quietest game; the check reads the replay's count of lines to that tick as well as their digest.
 - A parting found is said as on a whole load, between which two ticks; where the tick handed over lies inside that span, one sentence more: "The game is handed over at Morning watch (04:00), tick 34, within that span." The game is handed over at the tick asked, in that tick's state.
-- Where the copy cannot be made or run on (none was found, but the code says what then): the loader says how far the log was checked and that from there to the tick it is as replayed and not checked (11.2, B3). So no load to a tick is silent about a stretch it did not check.
+- Where the copy cannot be made or run on (none was found, but the code says what then): the loader says, for each log whose check stopped short of the tick, how far it was checked and that from there to the tick it is as replayed and not checked (11.2, B3), the log shown first. So no load to a tick is silent about a stretch it did not check.
+- A save of this build too short for any mark (fewer than ten lines, under ten minutes) is checked at its end, whole or to a tick, and is not told it was made before the marks (truth 7-905 k; the reader's finding).
 
 **Is the copy the replay?** A copy run on from a tick must give the log a straight replay to the same tick gives, or the check would say a false parting. Measured on 45 loads (the scenes of 7-902 a and b, 7-902 c, 7-905 b, the gate's two hours and the strike's hour and forty minutes, by the transcript and by the acts, at four ticks each, from just past the start to just before the end): every copy's logs, on every hull, the straight replay's line for line, and every world handed over the straight replay's to its tick. The script is in the scratch directory (`faith.py`); the truths below hold it for the scenes they load.
 
 **What it costs** (`cost.py`: each load to a tick timed with the check and without it, the median of three, in one process on the build machine):
 
-COSTTABLE
+Each load to a tick was timed ten times, five with the check and five without (`check_to` None), turn about, and the medians compared. The runs were on Python 3.11.18, on the build machine with nothing else running. "Runs on to" is the tick the copy is run to, one past the mark it checks.
 
-DECISION
+| Save | Load to tick | Runs on to | Without the check | With it | More |
+|---|---|---|---|---|---|
+| the gate's two hours (7,200 ticks, three stations on two hulls, 1,003 lines) | 1087 | 1201 | 3.53 s | 3.99 s | 13.1% |
+| | 2527 | 2607 | 6.92 s | 7.07 s | 2.2% |
+| | 3967 | 4081 | 10.51 s | 11.02 s | 4.8% |
+| | 5407 | 5646 | 13.36 s | 13.72 s | 2.7% |
+| | 6847 | 7084 | 16.91 s | 17.81 s | 5.3% |
+| the frigate's quiet watch, four hours (14,400 ticks, one station, 327 lines) | 2167 | 2401 | 2.82 s | 3.23 s | 14.3% |
+| | 5047 | 5401 | 6.18 s | 6.74 s | 9.1% |
+| | 7927 | 8301 | 10.10 s | 11.23 s | 11.3% |
+| | 10807 | 11201 | 14.84 s | 15.82 s | 6.6% |
+| | 13687 | 13801 | 16.96 s | 17.36 s | 2.3% |
+
+The copy itself costs under a tenth of a second (0.04 s to 0.09 s on the gate's save at tick 2527, measured alone). The rest is the run on, at most ten minutes of the game past the tick. So the cost is that run on's share of the load, about (ticks run on) / (tick loaded to): it is largest for a load to an early tick, and falls as the tick grows. A separate timing of the replay alone, three of each, put the check at 0.8% at tick 5047 of the gate and within the noise at 2527.
+
+**What decided it, and what is for the lead to rule.** I built the full check, as the rule asks first. By the measure, though, it costs more than a tenth at some loads of these games: 13.1% and 14.3% at a load in a game's first forty minutes, 11.3% at tick 7927 of the quiet four hours. It never cost more than about a second (1.13 s at most, at 7927). How much it costs depends on how far past the tick the next mark lies, up to ten minutes of the game, set against the replay to the tick. So it falls with the tick, but not evenly. The owner's long games (55,154 and 39,560 ticks, loaded whole in 254 s and 508 s) take minutes to load, and a run on of ten minutes of the game is a small part of any load deep in them. The rule names the fallback "if, and only if, it costs more than a tenth of the load's time on a long game". These figures cross that line at early loads, so I name it to the lead rather than rule on it. Two ways are ready:
+- **keep the full check as built** (my proposal), or halve its cost at early loads with marks by the clock every five minutes (`LOG_TICK_EVERY = 300`; the save's clock marks double, about 0.25% more);
+- **or the fallback**, already built and tested as the path taken when the copy cannot be made (truth 7-905 a): it is `check_to` returning None for every load. The loader then says how far each log was checked and that from there to the tick it is as replayed and not checked.
 
 ### 11.2 B: the words served, old beside new
 
@@ -537,7 +555,7 @@ Carried fault 109 (the station's brief says "whatever station he holds" of the p
 - `"log_ticks"` at the save's top, on each hull's block and in each hull log (11.1).
 - `"hull_logs"` at the save's top, only where a hull has no block (C1).
 - No mark at the save's end tick itself by the clock: the log at the end is checked there.
-SAVECOST
+- What it costs: the clock marks are 722 bytes in the gate's save of 316,638 (0.23%) and 760 in the quiet four hours' 268,543 (0.28%); each is `[tick, lines, sixteen figures]`, about 30 bytes, one every ten minutes of the game, on the top and on each hull's block and hull log. A hull log is a hull's three fields and her id, about the size of the hull's marks; neither scene measured has one.
 
 ### 11.6 The truths of this pass, and the plants
 
@@ -556,3 +574,10 @@ SAVECOST
 | a load to a tick not checked on past it (`check_to` None) | 7-905 a, 7-905 h |
 
 Truths 7-900 (its last mark now the later of the two kinds) and 7-907's trunk save (now told it holds no marks) were brought to the words; neither is a pin of the trunk's.
+
+### 11.7 The reader of this pass
+
+A reader apart from me, read-only, read this pass's code (37550674 to 8096923d) and ran its own scenes and plants.
+- **What held:** it compared the copy against a straight replay at 22 to 27 ticks of each of six scenes by the transcript (0, 1, every early mark and the ticks either side, the end), the gate's two hours at six ticks, and two scenes by the acts. Every copy's logs were the straight replay's, and every world handed over was the straight replay's, state and logs, with nothing of a parting said. The copy shares nothing with the world handed over that it changes. The marks by the clock are counted alike at the save and at the load. Its plant, the one tick more of `check_to` left out, failed truths 7-905 a and h.
+- **Mended from its findings:** a save of this build too short for a mark was told it was made before the marks and was not checked (truth 7-905 k); where the copy cannot run on, only one log's unchecked stretch was said (each is now); a notes count could read "34 of 2 entries" (now set beside what the play wrote); a hull whose log was empty at the save had no hull log (now kept); the copy's keeping of each door act's number was tested by nothing (now read in 7-905 a).
+- **Left as it is, said here:** a refused load to a tick says "Its checkpoint was not used: the game is loaded to tick N, short of its end." On that path, and only there, the sentence is about the checkpoint, and says why it was not read.
