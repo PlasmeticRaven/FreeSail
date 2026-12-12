@@ -21,6 +21,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/anchor-tideway` rea
 | stood by through: lookout.closing | 1 | 3 |  |
 | stood by through: lookout.land_ahead | 1 | 2 |  |
 | stood by through: lookout.sighting | 1 | 1 |  |
+| stood by through: lookout.towards | 1 | 1 |  |
 | stood by through: port.pilot_gone | 1 | 1 |  |
 | stood by through: port.pilot_hail | 1 | 2 |  |
 | stood by through: ship.aback | 1 | 1 |  |

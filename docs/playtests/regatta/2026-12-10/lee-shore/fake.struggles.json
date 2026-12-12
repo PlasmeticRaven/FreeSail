@@ -292,6 +292,15 @@
    "seconds": 47280
   },
   {
+   "tick": 39240,
+   "kind": "lookout.towards",
+   "text": "The cutter on the larboard bow stands towards us.",
+   "stand_bys": 40,
+   "running": true,
+   "acted_at": null,
+   "seconds": 47160
+  },
+  {
    "tick": 39600,
    "kind": "port.pilot_hail",
    "text": "The cutter hailed: a pilot for Plymouth; shorten sail and he will come aboard.",

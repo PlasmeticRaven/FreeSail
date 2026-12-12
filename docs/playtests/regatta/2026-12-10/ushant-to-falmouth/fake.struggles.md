@@ -99,16 +99,17 @@ Read from `docs/playtests/regatta/2026-12-10/ushant-to-falmouth/fake` (its row, 
 ## The ship not in hand
 
 - Aback: 0 minutes
-- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
-- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
-- Astern with a tack or wear in hand: 0 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 0 minutes
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 1; 0 h 01 m
+- Stopped or astern while a tack or wear came round: 0 minutes
 - Aground: 0 minutes
 
-## Events stood by through: 6
+## Events stood by through: 7
 
 - 11 h 39 m lookout.sighting: The Beast bearing NNW, distant four leagues. (1 stand-by, one already running when it came, 21 min, acted at 12 h 00 m)
 - 13 h 38 m lookout.sighting: The Manacles bearing NW, distant three miles: a danger. (2 stand-by, one already running when it came, 30 min, acted at 14 h 08 m)
 - 13 h 49 m lookout.sighting: Sail ho! A sail right ahead, bearing NNW, distant two leagues. (1 stand-by, one already running when it came, 19 min, acted at 14 h 08 m)
+- 14 h 04 m lookout.towards: The cutter right ahead stands towards us. (1 stand-by, one already running when it came, 4 min, acted at 14 h 08 m)
 - 14 h 11 m port.pilot_hail: The cutter hailed: a pilot for Falmouth; shorten sail and he will come aboard. (2 stand-by, one already running when it came, 12 min, never acted)
 - 14 h 13 m lookout.closing: St Anthony's Head bearing N, steady and closing: distant three miles. (2 stand-by, one already running when it came, 10 min, never acted)
 - 14 h 21 m port.pilot_hail: The cutter hailed again: a pilot for Falmouth; heave to and he will come aboard. Unanswered, she will bear away for the outer road. (1 stand-by, one already running when it came, 2 min, never acted)

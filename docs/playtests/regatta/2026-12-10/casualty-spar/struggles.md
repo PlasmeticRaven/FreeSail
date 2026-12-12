@@ -4,6 +4,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/casualty-spar` read
 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
+| stopped or astern at the minute's sample | 2 | 1 | 1 |
 | in irons | 1 |  | 1 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |

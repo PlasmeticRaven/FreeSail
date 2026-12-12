@@ -205,11 +205,12 @@
   ],
   "in_irons": [],
   "astern_at_the_sample": [
+   180,
    300,
    643980,
    649800
   ],
-  "astern_going_about": 0,
+  "astern_going_about": 5,
   "aground": [
    {
     "from": 640620,
@@ -232,7 +233,8 @@
     "tick": 69795,
     "kind": "evolution.failed",
     "text": "Could not go about: she is not close-hauled; bring her by the wind before going about.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    }
   ],
   "minutes_aback": 5,

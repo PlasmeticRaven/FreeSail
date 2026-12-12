@@ -56,12 +56,12 @@ Read from `docs/playtests/regatta/2026-12-10/lee-shore/fake` (its row, its log a
 ## The ship not in hand
 
 - Aback: 0 minutes
-- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
-- Astern at the minute's sample (a minute alone, not astern the minute before or after): 1; 13 h 27 m
-- Astern with a tack or wear in hand: 0 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 0 minutes
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 1; 13 h 27 m
+- Stopped or astern while a tack or wear came round: 0 minutes
 - Aground: 739 minutes; 11 h 41 m for 106 min; 13 h 28 m for 633 min
 
-## Events stood by through: 24
+## Events stood by through: 25
 
 - 0 h 00 m orders.given: Orders from the Admiral: Keep your station off Ushant within fifteen miles in all weathers that allow it, and resume it when the weather moderates. (6 stand-by, 36 min, acted at 0 h 36 m)
 - 5 h 36 m sail.blown_out: Jib split and blew out of the bolt-ropes. (73 stand-by, one already running when it came, 1103 min, never acted)
@@ -69,6 +69,7 @@ Read from `docs/playtests/regatta/2026-12-10/lee-shore/fake` (its row, its log a
 - 6 h 01 m sail.blown_out: Foresail split and blew out of the bolt-ropes. (63 stand-by, one already running when it came, 1078 min, never acted)
 - 10 h 46 m lookout.sighting: Sail ho! A cutter standing out from the land on the larboard bow, bearing N by E, distant four miles. (41 stand-by, one already running when it came, 794 min, never acted)
 - 10 h 52 m lookout.sighting: Rame Head bearing N by W, distant five miles. (40 stand-by, one already running when it came, 788 min, never acted)
+- 10 h 54 m lookout.towards: The cutter on the larboard bow stands towards us. (40 stand-by, one already running when it came, 786 min, never acted)
 - 11 h 00 m port.pilot_hail: The cutter hailed: a pilot for Plymouth; shorten sail and he will come aboard. (40 stand-by, one already running when it came, 780 min, never acted)
 - 11 h 03 m lookout.closing: Penlee Point bearing N, steady and closing: distant three miles. (40 stand-by, one already running when it came, 777 min, never acted)
 - 11 h 10 m port.pilot_hail: The cutter hailed again: a pilot for Plymouth; heave to and he will come aboard. Unanswered, she will bear away for Cawsand Bay. (39 stand-by, one already running when it came, 770 min, never acted)

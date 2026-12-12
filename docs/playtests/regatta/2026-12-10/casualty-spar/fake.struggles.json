@@ -18,8 +18,10 @@
   "orders_from": "the station's own orders",
   "aback": [],
   "in_irons": [],
-  "astern_at_the_sample": [],
-  "astern_going_about": 5,
+  "astern_at_the_sample": [
+   60
+  ],
+  "astern_going_about": 8,
   "aground": [],
   "failed": [],
   "minutes_aback": 0,

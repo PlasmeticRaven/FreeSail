@@ -18,9 +18,9 @@ Read from `docs/playtests/regatta/2026-12-10/errand/fake` (its row, its log as d
 ## The ship not in hand
 
 - Aback: 8 minutes; 16 h 46 m for 1 min; 18 h 48 m for 1 min; 20 h 23 m for 1 min; 22 h 26 m for 1 min; 27 h 01 m for 1 min; 31 h 04 m for 1 min; 33 h 09 m for 1 min; 37 h 44 m for 1 min
-- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
-- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
-- Astern with a tack or wear in hand: 0 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 0 minutes
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 0
+- Stopped or astern while a tack or wear came round: 0 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 10 h 39 m Taken aback: the sails pressed against the masts and she lost her way.; 12 h 42 m Taken aback: the sails pressed against the masts and she lost her way.; 15 h 14 m Taken aback: the sails pressed against the masts and she lost her way.; 19 h 19 m Taken aback: the sails pressed against the masts and she lost her way.; 19 h 51 m Taken aback: the sails pressed against the masts and she lost her way.; 20 h 54 m Taken aback: the sails pressed against the masts and she lost her way.; 24 h 57 m Taken aback: the sails pressed against the masts and she lost her way.; 25 h 29 m Taken aback: the sails pressed against the masts and she lost her way.; 30 h 32 m Taken aback: the sails pressed against the masts and she lost her way.; 31 h 35 m Taken aback: the sails pressed against the masts and she lost her way.; 32 h 37 m Taken aback: the sails pressed against the masts and she lost her way.; 33 h 40 m Taken aback: the sails pressed against the masts and she lost her way.
 
@@ -28,12 +28,14 @@ A manoeuvre failed, and followed or not by the station's own orders:
 
 - 12 h 11 m evolution.failed: Could not go about: she is not close-hauled; bring her by the wind before going about. (**no order in the ten minutes after**)
 
-## Events stood by through: 29
+## Events stood by through: 31
 
 - 1 h 48 m lookout.sighting: Sail ho! A sail on the starboard bow, bearing E by N, distant four leagues. (17 stand-by, one already running when it came, 492 min, acted at 10 h 00 m)
 - 6 h 14 m lookout.sighting: Rame Head bearing NNE, distant four leagues. (8 stand-by, one already running when it came, 226 min, acted at 10 h 00 m)
 - 6 h 19 m lookout.sighting: Sail ho! A sail on the starboard bow, bearing SE by E, distant three leagues. (8 stand-by, one already running when it came, 221 min, acted at 10 h 00 m)
 - 7 h 57 m lookout.sighting: Sail ho! A sail on the larboard bow, bearing N, distant five miles. (5 stand-by, one already running when it came, 123 min, acted at 10 h 00 m)
+- 8 h 59 m lookout.towards: The cutter abeam to larboard bears down on us. (3 stand-by, one already running when it came, 61 min, acted at 10 h 00 m)
+- 10 h 09 m lookout.towards: The Plymouth pilot's cutter right ahead bears down on us. (5 stand-by, one already running when it came, 120 min, acted at 12 h 09 m)
 - 10 h 09 m port.pilot_hail: The cutter hailed: a pilot for Plymouth, if you will take him. (5 stand-by, one already running when it came, 120 min, acted at 12 h 09 m)
 - 10 h 19 m port.pilot_hail: The cutter hailed again: a pilot for Plymouth, if you will take him. Unanswered, she will bear away for Cawsand Bay. (5 stand-by, one already running when it came, 110 min, acted at 12 h 09 m)
 - 10 h 29 m port.pilot_gone: The cutter bore away for Cawsand Bay, her hail unanswered; no pilot will come off from Plymouth for six hours. (5 stand-by, one already running when it came, 100 min, acted at 12 h 09 m)

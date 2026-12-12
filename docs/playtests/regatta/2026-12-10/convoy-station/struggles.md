@@ -6,7 +6,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/convoy-station` rea
 |---|---|---|---|
 | a manoeuvre failed and not followed | 2 | 1 | 1 |
 | aback | 1 | 1 |  |
-| astern at the minute's sample | 1 |  | 1 |
+| in irons | 1 |  | 1 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
 | never: shape a course | 1 | 1 |  |
@@ -20,6 +20,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/convoy-station` rea
 | refused: No signal has been seen to answer | 1 | 1 |  |
 | stood by through: sail.within_hail | 1 | 7 |  |
 | stood by through: ship.aback | 1 | 1 |  |
+| stopped or astern at the minute's sample | 1 | 2 |  |
 | woken for nothing: a glass | 1 | 28 |  |
 | work taken and then belayed | 1 |  | 1 |
 

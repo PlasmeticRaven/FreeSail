@@ -19,9 +19,9 @@ Read from `docs/playtests/regatta/2026-12-10/anchor-tideway/fake` (its row, its 
 ## The ship not in hand
 
 - Aback: 0 minutes
-- In irons (two minutes or more together astern, no tack or wear in hand): 49 minutes; 0 h 04 m for 2 min; 10 h 51 m for 47 min
-- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
-- Astern with a tack or wear in hand: 0 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 51 minutes; 0 h 03 m for 3 min; 10 h 50 m for 48 min
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 0
+- Stopped or astern while a tack or wear came round: 0 minutes
 - Aground: 143 minutes; 11 h 38 m for 143 min
 - Aback by the log alone (a spell between two minute rows): 0 h 03 m Her sails aback; she had no way on to lose.
 
@@ -30,10 +30,11 @@ A manoeuvre failed, and followed or not by the station's own orders:
 - 11 h 02 m helm.box_off: Two minutes in irons, going astern, and she will not pay off: box her off! (**no order in the ten minutes after**)
 - 11 h 32 m evolution.failed: Could not come to an anchor: the lead gives four fathoms; by the master's tide one fathom and a half at low water, and she draws 11 feet; too little water to let go in. (**no order in the ten minutes after**)
 
-## Events stood by through: 11
+## Events stood by through: 12
 
 - 0 h 03 m ship.aback: Her sails aback; she had no way on to lose. (7 stand-by, one already running when it came, 47 min, acted at 0 h 51 m)
 - 0 h 05 m lookout.sighting: Sail ho! The Falmouth pilot's cutter on the larboard bow, bearing NW by W, distant seven cables. (6 stand-by, one already running when it came, 46 min, acted at 0 h 51 m)
+- 0 h 05 m lookout.towards: The Falmouth pilot's cutter on the larboard bow bears down on us. (6 stand-by, one already running when it came, 46 min, acted at 0 h 51 m)
 - 0 h 08 m port.pilot_hail: The cutter hailed: a pilot for Falmouth, if you will take him. (6 stand-by, one already running when it came, 43 min, acted at 0 h 51 m)
 - 0 h 12 m lookout.closing: St Anthony's Head bearing N by E, steady and closing: distant a mile. (6 stand-by, one already running when it came, 39 min, acted at 0 h 51 m)
 - 0 h 18 m port.pilot_hail: The cutter hailed again: a pilot for Falmouth, if you will take him. Unanswered, she will bear away for the outer road. (5 stand-by, one already running when it came, 33 min, acted at 0 h 51 m)

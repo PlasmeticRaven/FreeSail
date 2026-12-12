@@ -2043,22 +2043,23 @@
   "in_irons": [
    {
     "from": 480,
-    "until": 600,
-    "minutes": 3
+    "until": 720,
+    "minutes": 5
    },
    {
     "from": 45900,
-    "until": 47640,
-    "minutes": 30
+    "until": 47700,
+    "minutes": 31
    }
   ],
   "astern_at_the_sample": [
+   360,
    1351980,
    1354740,
    1357860,
    1362600
   ],
-  "astern_going_about": 0,
+  "astern_going_about": 3,
   "aground": [
    {
     "from": 1344480,
@@ -2088,7 +2089,7 @@
   ],
   "failed": [],
   "minutes_aback": 9,
-  "minutes_in_irons": 33,
+  "minutes_in_irons": 36,
   "minutes_aground": 629
  },
  "stood_through": [
@@ -2109,6 +2110,15 @@
    "running": true,
    "acted_at": 10560,
    "seconds": 10238
+  },
+  {
+   "tick": 600,
+   "kind": "lookout.towards",
+   "text": "The cutter abeam to starboard bears down on us.",
+   "stand_bys": 6,
+   "running": true,
+   "acted_at": 10560,
+   "seconds": 9960
   },
   {
    "tick": 1560,

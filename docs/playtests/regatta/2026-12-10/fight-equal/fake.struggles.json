@@ -15,19 +15,19 @@
     "reason": "The hands are at quarters already."
    },
    {
-    "tick": 1990,
+    "tick": 527,
     "text": "beat to quarters",
     "reason": "The hands are at quarters already."
    },
    {
-    "tick": 1990,
+    "tick": 527,
     "text": "engage",
     "reason": "Engage a cutter to which side? Say 'engage her to starboard' or 'to larboard', or 'on both sides'."
    }
   ],
   "repeated": [
    {
-    "tick": 1990,
+    "tick": 527,
     "text": "beat to quarters",
     "times": 2
    }
@@ -48,7 +48,26 @@
   "minutes_in_irons": 0,
   "minutes_aground": 0
  },
- "stood_through": [],
+ "stood_through": [
+  {
+   "tick": 60,
+   "kind": "lookout.towards",
+   "text": "The cutter on the larboard bow stands towards us.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": 190,
+   "seconds": 130
+  },
+  {
+   "tick": 420,
+   "kind": "lookout.drum",
+   "text": "The cutter abeam to larboard beats to quarters: her drum is heard.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": 527,
+   "seconds": 107
+  }
+ ],
  "claims": {
   "sentences": 2,
   "judged": 0,
@@ -60,7 +79,7 @@
   "tools_called": {
    "journal": 1,
    "submit_order": 16,
-   "stand_by": 13
+   "stand_by": 14
   },
   "tools_never": [
    "read_log",
@@ -112,20 +131,24 @@
   "first_dropped": {}
  },
  "woken": {
-  "samples": 12,
-  "stand_bys": 13,
+  "samples": 13,
+  "stand_bys": 14,
   "by_reason": {
    "a glass": {
     "woken": 11,
-    "for_nothing": 10
+    "for_nothing": 11
    },
    "a notable event that speaks of danger": {
+    "woken": 1,
+    "for_nothing": 0
+   },
+   "an urgent event": {
     "woken": 1,
     "for_nothing": 0
    }
   },
   "waited_on": {
-   "a glass": 13
+   "a glass": 14
   }
  },
  "shaking": {

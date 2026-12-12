@@ -212,24 +212,44 @@
     "minutes": 4
    },
    {
+    "from": 12000,
+    "until": 12300,
+    "minutes": 6
+   },
+   {
+    "from": 13020,
+    "until": 13080,
+    "minutes": 2
+   },
+   {
+    "from": 13740,
+    "until": 13800,
+    "minutes": 2
+   },
+   {
+    "from": 14100,
+    "until": 14220,
+    "minutes": 3
+   },
+   {
+    "from": 14400,
+    "until": 14520,
+    "minutes": 3
+   },
+   {
     "from": 14760,
-    "until": 14820,
-    "minutes": 2
-   },
-   {
-    "from": 14940,
     "until": 15000,
+    "minutes": 5
+   },
+   {
+    "from": 30900,
+    "until": 30960,
     "minutes": 2
    },
    {
-    "from": 31500,
+    "from": 31440,
     "until": 31560,
-    "minutes": 2
-   },
-   {
-    "from": 33120,
-    "until": 33180,
-    "minutes": 2
+    "minutes": 3
    },
    {
     "from": 38400,
@@ -237,39 +257,69 @@
     "minutes": 13
    },
    {
+    "from": 39240,
+    "until": 39300,
+    "minutes": 2
+   },
+   {
     "from": 39480,
     "until": 39540,
     "minutes": 2
    },
    {
-    "from": 41520,
-    "until": 41940,
-    "minutes": 8
+    "from": 39660,
+    "until": 39720,
+    "minutes": 2
    },
    {
-    "from": 42300,
-    "until": 42360,
+    "from": 39900,
+    "until": 39960,
     "minutes": 2
+   },
+   {
+    "from": 40080,
+    "until": 40140,
+    "minutes": 2
+   },
+   {
+    "from": 40320,
+    "until": 40380,
+    "minutes": 2
+   },
+   {
+    "from": 40500,
+    "until": 40560,
+    "minutes": 2
+   },
+   {
+    "from": 40740,
+    "until": 40800,
+    "minutes": 2
+   },
+   {
+    "from": 40920,
+    "until": 40980,
+    "minutes": 2
+   },
+   {
+    "from": 41100,
+    "until": 41160,
+    "minutes": 2
+   },
+   {
+    "from": 41280,
+    "until": 41340,
+    "minutes": 2
+   },
+   {
+    "from": 41460,
+    "until": 41820,
+    "minutes": 7
    },
    {
     "from": 51540,
-    "until": 51600,
-    "minutes": 2
-   },
-   {
-    "from": 51720,
-    "until": 51780,
-    "minutes": 2
-   },
-   {
-    "from": 51900,
-    "until": 52080,
-    "minutes": 4
-   },
-   {
-    "from": 52200,
-    "until": 52260,
-    "minutes": 2
+    "until": 52440,
+    "minutes": 16
    },
    {
     "from": 52560,
@@ -302,9 +352,9 @@
     "minutes": 2
    },
    {
-    "from": 55560,
-    "until": 55740,
-    "minutes": 4
+    "from": 55500,
+    "until": 56220,
+    "minutes": 13
    },
    {
     "from": 56400,
@@ -317,118 +367,95 @@
     "minutes": 2
    },
    {
-    "from": 56820,
-    "until": 56880,
-    "minutes": 2
+    "from": 56760,
+    "until": 57000,
+    "minutes": 5
    }
   ],
   "astern_at_the_sample": [
    2760,
+   2880,
    8400,
-   12000,
-   12120,
-   12300,
    12600,
    12780,
    12900,
-   13020,
    13200,
    13320,
    13500,
    13620,
-   13800,
    13920,
-   14220,
-   14400,
-   14520,
-   15660,
-   30960,
    31080,
    31260,
    31680,
    31800,
    31920,
    32040,
-   32160,
-   32280,
-   32400,
-   32520,
-   32640,
-   32760,
-   32880,
-   33000,
-   39300,
-   39720,
-   39960,
-   40140,
-   40380,
-   40500,
-   40800,
-   40980,
-   41160,
-   41280,
-   52380,
-   55860,
-   56040,
-   56220,
-   57000,
+   77040,
    78480,
    78600
   ],
-  "astern_going_about": 32,
+  "astern_going_about": 40,
   "aground": [],
   "failed": [
    {
     "tick": 2742,
     "kind": "helm.box_off",
     "text": "Two minutes aback and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 11942,
     "kind": "evolution.failed",
     "text": "Could not fill away: She is not hove to.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 30787,
     "kind": "evolution.failed",
     "text": "Could not fill away: She is not hove to.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 33274,
     "kind": "evolution.failed",
     "text": "Could not send down the topgallant masts: The topgallant masts are sent down already.",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 38379,
     "kind": "evolution.failed",
     "text": "Could not fill away: She is not hove to.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 51482,
     "kind": "evolution.failed",
     "text": "Could not fill away: She is not hove to.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 55143,
     "kind": "ship.missed_stays",
     "text": "Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 78405,
     "kind": "ship.missed_stays",
     "text": "Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets; ease off the spanker sheet.",
-    "followed": false
+    "followed": false,
+    "answered": ""
    }
   ],
   "minutes_aback": 10,
-  "minutes_in_irons": 69,
+  "minutes_in_irons": 122,
   "minutes_aground": 0
  },
  "stood_through": [],

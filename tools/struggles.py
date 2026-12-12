@@ -33,7 +33,7 @@ the top, and the judge's score of each seat beside.
   minutes or more in which her way through the water is under half a knot ahead, stopped or
   going astern, she not aback (those minutes are aback's), not hove to, not heaving to (from
   the order to heave to, "heaving to", "lying a try", until she lies so), not at anchor and
-  not aground; a minute under half a
+  not aground, nor lost (from the log's `ship.foundered` on: a wreck); a minute under half a
   knot either way does not break a stretch, a minute with half a knot of headway or more
   does; a tack or wear in hand, from "Ready about", "Stations for wearing ship" or "Put
   about" to the line that ends it, excuses its minutes **only if it comes round** ("Tacked",
@@ -531,6 +531,10 @@ def not_in_hand(run: Run) -> dict[str, Any]:
         if r.get("aback_s", 0) > 0 and not r.get("hove_to") and not r.get("anchored")
     ]
     heaving = heaving_to(run)
+    # a ship lost (`ship.foundered`: "she is lost where she lies") is a wreck from then on,
+    # neither in irons nor under way (the tideway under the rules-based captain, afloat
+    # again on the flood with 105 tons in her and no way)
+    lost = min((int(e["tick"]) for e in run.lines if e["kind"] == "ship.foundered"), default=None)
     # stopped or going astern, not aback (counted there, as the lead's ruling of the second
     # list had it), hove to, heaving to, at anchor or aground
     stopped = [
@@ -542,6 +546,7 @@ def not_in_hand(run: Run) -> dict[str, Any]:
         and not r.get("anchored")
         and not r.get("aground")
         and not any(a <= int(r["tick"]) <= b for a, b in heaving)
+        and (lost is None or int(r["tick"]) < lost)
     ]
     # a tack or wear that came round excuses its minutes, counted apart; of the rest, two
     # minutes or more together are in irons, and a minute alone is the sample's

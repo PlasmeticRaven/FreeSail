@@ -257,17 +257,20 @@ Read from `docs/playtests/regatta/2026-12-10/falmouth-to-bertheaume/fake` (its r
 ## The ship not in hand
 
 - Aback: 6 minutes; 3 h 47 m for 1 min; 4 h 18 m for 1 min; 4 h 58 m for 1 min; 5 h 29 m for 1 min; 7 h 00 m for 1 min; 23 h 25 m for 1 min
-- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
-- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
-- Astern with a tack or wear in hand: 1 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 0 minutes
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 0
+- Stopped or astern while a tack or wear came round: 5 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 27 h 41 m Taken aback: the sails pressed against the masts and she lost her way.; 29 h 42 m Taken aback: the sails pressed against the masts and she lost her way.
 
-## Events stood by through: 18
+## Events stood by through: 21
 
 - 0 h 05 m lookout.sighting: Sail ho! A cutter standing out from the land on the starboard quarter, bearing NW by N, distant three miles. (7 stand-by, one already running when it came, 191 min, acted at 3 h 16 m)
 - 0 h 16 m lookout.sighting: The Manacles bearing SW, distant three miles: a danger. (7 stand-by, one already running when it came, 180 min, acted at 3 h 16 m)
+- 0 h 20 m lookout.towards: The cutter on the starboard quarter bears down on us. (6 stand-by, one already running when it came, 176 min, acted at 3 h 16 m)
+- 1 h 02 m lookout.towards: The cutter on the starboard quarter bears down on us. (5 stand-by, one already running when it came, 134 min, acted at 3 h 16 m)
 - 1 h 41 m lookout.sighting: Sail ho! A sail on the starboard bow, bearing SW by S, distant three leagues. (4 stand-by, one already running when it came, 95 min, acted at 3 h 16 m)
+- 2 h 37 m lookout.towards: The cutter right ahead bears down on us. (2 stand-by, one already running when it came, 39 min, acted at 3 h 16 m)
 - 2 h 45 m sail.within_hail: A cutter is within hail, standing to the north-eastward (NE), under plain sail; British colours, the red ensign. (2 stand-by, one already running when it came, 30 min, acted at 3 h 16 m)
 - 3 h 05 m lookout.sighting: Sail ho! A sail on the larboard bow, bearing SSE, distant three leagues. (1 stand-by, one already running when it came, 11 min, acted at 3 h 16 m)
 - 3 h 46 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (4 stand-by, one already running when it came, 40 min, acted at 4 h 27 m)

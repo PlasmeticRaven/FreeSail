@@ -6,7 +6,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/falmouth-to-funchal
 |---|---|---|---|
 | aback | 2 | 9 | 3 |
 | aground | 2 | 5 | 4 |
-| astern at the minute's sample | 2 | 4 | 1 |
+| stopped or astern at the minute's sample | 2 | 5 | 5 |
 | in irons | 1 | 2 |  |
 | never: a hail | 1 | 1 |  |
 | never: shorten or make sail | 1 | 1 |  |
@@ -23,6 +23,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/falmouth-to-funchal
 | refused: Rill Point and the Lizard lights cut too fine for a fix | 1 | 1 |  |
 | stood by through: lookout.land_ahead | 1 | 2 |  |
 | stood by through: lookout.sighting | 1 | 18 |  |
+| stood by through: lookout.towards | 1 | 1 |  |
 | stood by through: ship.aback | 1 | 9 |  |
 | stood by through: ship.aground | 1 | 5 |  |
 | stood by through: ship.leak | 1 | 1 |  |

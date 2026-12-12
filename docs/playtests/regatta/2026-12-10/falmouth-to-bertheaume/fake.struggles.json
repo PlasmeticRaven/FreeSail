@@ -1261,7 +1261,7 @@
   ],
   "in_irons": [],
   "astern_at_the_sample": [],
-  "astern_going_about": 1,
+  "astern_going_about": 5,
   "aground": [],
   "failed": [],
   "minutes_aback": 6,
@@ -1288,6 +1288,24 @@
    "seconds": 10800
   },
   {
+   "tick": 1200,
+   "kind": "lookout.towards",
+   "text": "The cutter on the starboard quarter bears down on us.",
+   "stand_bys": 6,
+   "running": true,
+   "acted_at": 11760,
+   "seconds": 10560
+  },
+  {
+   "tick": 3720,
+   "kind": "lookout.towards",
+   "text": "The cutter on the starboard quarter bears down on us.",
+   "stand_bys": 5,
+   "running": true,
+   "acted_at": 11760,
+   "seconds": 8040
+  },
+  {
    "tick": 6060,
    "kind": "lookout.sighting",
    "text": "Sail ho! A sail on the starboard bow, bearing SW by S, distant three leagues.",
@@ -1295,6 +1313,15 @@
    "running": true,
    "acted_at": 11760,
    "seconds": 5700
+  },
+  {
+   "tick": 9420,
+   "kind": "lookout.towards",
+   "text": "The cutter right ahead bears down on us.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": 11760,
+   "seconds": 2340
   },
   {
    "tick": 9931,

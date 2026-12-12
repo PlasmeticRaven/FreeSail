@@ -229,6 +229,15 @@
    "seconds": 2700
   },
   {
+   "tick": 6300,
+   "kind": "lookout.towards",
+   "text": "The cutter right ahead bears down on us.",
+   "stand_bys": 2,
+   "running": true,
+   "acted_at": 7740,
+   "seconds": 1440
+  },
+  {
    "tick": 6840,
    "kind": "port.pilot_hail",
    "text": "The cutter hailed: a pilot for Falmouth, if you will take him.",

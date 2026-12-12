@@ -23,22 +23,27 @@
   "aback_by_the_log_only": [],
   "orders_from": "the captain's orders in the log",
   "aback": [],
-  "in_irons": [],
-  "astern_at_the_sample": [
-   13620
+  "in_irons": [
+   {
+    "from": 13200,
+    "until": 13620,
+    "minutes": 8
+   }
   ],
-  "astern_going_about": 6,
+  "astern_at_the_sample": [],
+  "astern_going_about": 0,
   "aground": [],
   "failed": [
    {
     "tick": 13590,
     "kind": "evolution.failed",
     "text": "Could not wear: she would not come round.",
-    "followed": false
+    "followed": false,
+    "answered": ""
    }
   ],
   "minutes_aback": 0,
-  "minutes_in_irons": 0,
+  "minutes_in_irons": 8,
   "minutes_aground": 0
  },
  "stood_through": [],

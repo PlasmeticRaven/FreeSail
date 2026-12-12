@@ -21,9 +21,9 @@ Read from `docs/playtests/regatta/2026-12-10/anchor-tideway/rules` (its row, its
 ## The ship not in hand
 
 - Aback: 1 minutes; 1 h 49 m for 1 min
-- In irons (two minutes or more together astern, no tack or wear in hand): 3 minutes; 0 h 03 m for 3 min
-- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
-- Astern with a tack or wear in hand: 1 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 3 minutes; 0 h 03 m for 3 min
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 0
+- Stopped or astern while a tack or wear came round: 2 minutes
 - Aground: 378 minutes; 2 h 08 m for 378 min
 - Aback by the log alone (a spell between two minute rows): 0 h 03 m Her sails aback; she had no way on to lose.
 

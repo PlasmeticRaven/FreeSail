@@ -1596,6 +1596,16 @@ def test_a_failure_the_same_tick_says_done_is_answered_not_unfollowed():
         assert keys.get("a manoeuvre failed and not followed", 0) == (0 if answered else 1)
 
 
+def test_a_ship_lost_is_not_in_irons():
+    """The tideway under the rules-based captain: foundered on the ground, afloat again on
+    the flood with the water in her and no way for hours; from the log's `ship.foundered`
+    she is a wreck, not in irons. The same rows with no such line are."""
+    lost = _line(600, "ship.foundered", "She has bilged on the ground and filled: she is lost.")
+    truth = [_row(60 * i, way_kn=0.0) for i in range(10, 40)]
+    assert ST.not_in_hand(_hand_run([lost], truth=truth))["in_irons"] == []
+    assert ST.not_in_hand(_hand_run([], truth=truth))["minutes_in_irons"] == 30
+
+
 def test_heaving_to_is_not_in_irons():
     """The leak under the rules-based captain: "heaving to (to bring her to for a cast of the
     deep-sea lead)" at 3,900 and "Hove to" at 4,500; the ten minutes between, stopped and

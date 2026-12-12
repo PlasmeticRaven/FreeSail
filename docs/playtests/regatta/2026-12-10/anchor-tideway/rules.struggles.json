@@ -373,7 +373,7 @@
    }
   ],
   "astern_at_the_sample": [],
-  "astern_going_about": 1,
+  "astern_going_about": 2,
   "aground": [
    {
     "from": 7680,
@@ -386,55 +386,64 @@
     "tick": 31196,
     "kind": "evolution.failed",
     "text": "Could not go about: she has not way enough on her to stay: 0.0 kn through the water.",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 43334,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 44330,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 45241,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 46201,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 47161,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 48121,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 49081,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 50041,
     "kind": "evolution.failed",
     "text": "Could not box her off: she would not come round.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    }
   ],
   "minutes_aback": 1,

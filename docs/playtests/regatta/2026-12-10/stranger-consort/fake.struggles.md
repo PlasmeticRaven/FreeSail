@@ -2,7 +2,7 @@
 
 Read from `docs/playtests/regatta/2026-12-10/stranger-consort/fake` (its row, its log as data, its truth track and its stations' journals and acts; nothing replayed) by `tools/struggles.py`. Times are from the gun.
 
-## Orders refused: 0 of 16 given
+## Orders refused: 0 of 15 given
 
 - none
 
@@ -18,14 +18,13 @@ Read from `docs/playtests/regatta/2026-12-10/stranger-consort/fake` (its row, it
 ## The ship not in hand
 
 - Aback: 0 minutes
-- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
-- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
-- Astern with a tack or wear in hand: 0 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 0 minutes
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 0
+- Stopped or astern while a tack or wear came round: 0 minutes
 - Aground: 0 minutes
 
-## Events stood by through: 1
+## Events stood by through: 0
 
-- 1 h 08 m signal.private: The brig makes the private signal: a blue flag at the mizen topmast head. (1 stand-by, one already running when it came, 22 min, acted at 1 h 30 m)
 
 ## What it said that the log shows untrue: 0
 
@@ -53,7 +52,8 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 | Woken by | Times | For nothing |
 |---|---|---|
-| a glass | 12 | 11 |
+| a glass | 11 | 11 |
+| an urgent event | 1 | 0 |
 
 | Waited on | Times |
 |---|---|
@@ -65,7 +65,7 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 - the stranger at her nearest: 1.8 miles at 1 h 11 m
 - the stranger's private signal or reply (lines): 1, the first at 1 h 08 m
-- hers made or answered (the private signal up): 1, the first at 1 h 31 m
+- hers made or answered (the private signal up): 1, the first at 1 h 09 m
 - the stranger judged by the signal: 0
 - hailed: 0
 - FIRED ON A FRIEND (shot of hers): 0

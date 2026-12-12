@@ -5,7 +5,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/long-passage` read 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
 | aback | 2 | 38 | 4 |
-| astern at the minute's sample | 2 | 2 | 3 |
+| stopped or astern at the minute's sample | 2 | 3 | 4 |
 | a manoeuvre failed and not followed | 1 | 26 |  |
 | aground | 1 |  | 3 |
 | in irons | 1 | 29 |  |
@@ -19,6 +19,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/long-passage` read 
 | never: the well | 1 | 1 |  |
 | refused: She has not way enough on her to stay | 1 | 1 |  |
 | stood by through: lookout.sighting | 1 | 6 |  |
+| stood by through: lookout.towards | 1 | 1 |  |
 | stood by through: ship.aback | 1 | 23 |  |
 | stood down or silenced: agent.stopped | 1 | 1 |  |
 | woken for nothing: a glass | 1 | 76 |  |

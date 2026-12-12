@@ -80,7 +80,9 @@
     "minutes": 2
    }
   ],
-  "astern_at_the_sample": [],
+  "astern_at_the_sample": [
+   60
+  ],
   "astern_going_about": 0,
   "aground": [],
   "failed": [
@@ -88,7 +90,8 @@
     "tick": 10848,
     "kind": "evolution.failed",
     "text": "Could not fill away: She is not hove to.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    }
   ],
   "minutes_aback": 0,

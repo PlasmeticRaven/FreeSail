@@ -36,14 +36,14 @@
   "aback": [],
   "in_irons": [
    {
-    "from": 240,
+    "from": 180,
     "until": 300,
-    "minutes": 2
+    "minutes": 3
    },
    {
-    "from": 39060,
+    "from": 39000,
     "until": 41820,
-    "minutes": 47
+    "minutes": 48
    }
   ],
   "astern_at_the_sample": [],
@@ -60,17 +60,19 @@
     "tick": 39726,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 41552,
     "kind": "evolution.failed",
     "text": "Could not come to an anchor: the lead gives four fathoms; by the master's tide one fathom and a half at low water, and she draws 11 feet; too little water to let go in.",
-    "followed": false
+    "followed": false,
+    "answered": ""
    }
   ],
   "minutes_aback": 0,
-  "minutes_in_irons": 49,
+  "minutes_in_irons": 51,
   "minutes_aground": 143
  },
  "stood_through": [
@@ -87,6 +89,15 @@
    "tick": 300,
    "kind": "lookout.sighting",
    "text": "Sail ho! The Falmouth pilot's cutter on the larboard bow, bearing NW by W, distant seven cables.",
+   "stand_bys": 6,
+   "running": true,
+   "acted_at": 3060,
+   "seconds": 2760
+  },
+  {
+   "tick": 300,
+   "kind": "lookout.towards",
+   "text": "The Falmouth pilot's cutter on the larboard bow bears down on us.",
    "stand_bys": 6,
    "running": true,
    "acted_at": 3060,

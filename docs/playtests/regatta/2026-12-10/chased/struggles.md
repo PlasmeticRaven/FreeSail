@@ -17,6 +17,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/chased` read by `to
 | refused: She is aground | 1 | 19 |  |
 | stood by through: lookout.land_ahead | 1 | 2 |  |
 | stood by through: lookout.sighting | 1 | 2 |  |
+| stood by through: lookout.towards | 1 | 1 |  |
 | stood by through: port.pilot_gone | 1 | 1 |  |
 | stood by through: port.pilot_hail | 1 | 2 |  |
 | stood by through: ship.beam_ends | 1 | 2 |  |

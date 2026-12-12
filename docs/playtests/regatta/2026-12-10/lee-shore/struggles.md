@@ -4,11 +4,11 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/lee-shore` read by 
 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
-| astern at the minute's sample | 2 | 1 | 51 |
+| stopped or astern at the minute's sample | 2 | 1 | 20 |
 | a manoeuvre failed and not followed | 1 |  | 3 |
 | aback | 1 |  | 9 |
 | aground | 1 | 2 |  |
-| in irons | 1 |  | 23 |
+| in irons | 1 |  | 33 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
 | never: shape a course | 1 | 1 |  |
@@ -21,6 +21,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/lee-shore` read by 
 | stood by through: lookout.closing | 1 | 3 |  |
 | stood by through: lookout.land_ahead | 1 | 2 |  |
 | stood by through: lookout.sighting | 1 | 4 |  |
+| stood by through: lookout.towards | 1 | 1 |  |
 | stood by through: orders.given | 1 | 1 |  |
 | stood by through: port.pilot_gone | 1 | 1 |  |
 | stood by through: port.pilot_hail | 1 | 2 |  |

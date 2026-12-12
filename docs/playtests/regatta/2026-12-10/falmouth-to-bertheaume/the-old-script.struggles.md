@@ -309,16 +309,18 @@ Read from `docs/playtests/regatta/2026-12-10/falmouth-to-bertheaume/the-old-scri
 ## The ship not in hand
 
 - Aback: 0 minutes
-- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
-- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
-- Astern with a tack or wear in hand: 0 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 0 minutes
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 0
+- Stopped or astern while a tack or wear came round: 0 minutes
 - Aground: 0 minutes
 
-## Events stood by through: 5
+## Events stood by through: 7
 
 - 0 h 05 m lookout.sighting: Sail ho! A cutter standing out from the land on the starboard quarter, bearing NW by N, distant three miles. (81 stand-by, one already running when it came, 2395 min, never acted)
 - 0 h 16 m lookout.sighting: The Manacles bearing SW, distant three miles: a danger. (81 stand-by, one already running when it came, 2384 min, never acted)
+- 0 h 21 m lookout.towards: The cutter on the starboard quarter bears down on us. (80 stand-by, one already running when it came, 2379 min, never acted)
 - 1 h 40 m lookout.sighting: Sail ho! A sail on the starboard bow, bearing SW by S, distant three leagues. (78 stand-by, one already running when it came, 2300 min, never acted)
+- 2 h 36 m lookout.towards: The cutter on the starboard bow bears down on us. (76 stand-by, one already running when it came, 2244 min, never acted)
 - 3 h 01 m lookout.sighting: Sail ho! A sail on the larboard bow, bearing SSE, distant three leagues. (75 stand-by, one already running when it came, 2219 min, never acted)
 - 5 h 53 m lookout.sighting: Sail ho! A sail abeam to starboard, bearing WNW, distant four leagues. (69 stand-by, one already running when it came, 2047 min, never acted)
 

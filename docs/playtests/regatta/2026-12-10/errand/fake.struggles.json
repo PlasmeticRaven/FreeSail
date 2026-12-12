@@ -130,7 +130,8 @@
     "tick": 43861,
     "kind": "evolution.failed",
     "text": "Could not go about: she is not close-hauled; bring her by the wind before going about.",
-    "followed": false
+    "followed": false,
+    "answered": ""
    }
   ],
   "minutes_aback": 8,
@@ -173,6 +174,24 @@
    "running": true,
    "acted_at": 36000,
    "seconds": 7380
+  },
+  {
+   "tick": 32340,
+   "kind": "lookout.towards",
+   "text": "The cutter abeam to larboard bears down on us.",
+   "stand_bys": 3,
+   "running": true,
+   "acted_at": 36000,
+   "seconds": 3660
+  },
+  {
+   "tick": 36540,
+   "kind": "lookout.towards",
+   "text": "The Plymouth pilot's cutter right ahead bears down on us.",
+   "stand_bys": 5,
+   "running": true,
+   "acted_at": 43769,
+   "seconds": 7229
   },
   {
    "tick": 36540,

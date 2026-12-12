@@ -52,15 +52,16 @@ Read from `docs/playtests/regatta/2026-12-10/chased/fake` (its row, its log as d
 ## The ship not in hand
 
 - Aback: 0 minutes
-- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
-- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
-- Astern with a tack or wear in hand: 0 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 0 minutes
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 0
+- Stopped or astern while a tack or wear came round: 0 minutes
 - Aground: 551 minutes; 2 h 50 m for 551 min
 
-## Events stood by through: 9
+## Events stood by through: 10
 
 - 0 h 57 m lookout.sighting: The Manacles bearing NW by N, distant two miles: a danger. (4 stand-by, one already running when it came, 72 min, acted at 2 h 09 m)
 - 1 h 24 m lookout.sighting: Sail ho! A sail right ahead, bearing N by W, distant five miles. (3 stand-by, one already running when it came, 45 min, acted at 2 h 09 m)
+- 1 h 45 m lookout.towards: The cutter right ahead bears down on us. (2 stand-by, one already running when it came, 24 min, acted at 2 h 09 m)
 - 1 h 54 m port.pilot_hail: The cutter hailed: a pilot for Falmouth, if you will take him. (2 stand-by, one already running when it came, 15 min, acted at 2 h 09 m)
 - 2 h 04 m port.pilot_hail: The cutter hailed again: a pilot for Falmouth, if you will take him. Unanswered, she will bear away for the outer road. (1 stand-by, one already running when it came, 5 min, acted at 2 h 09 m)
 - 2 h 14 m port.pilot_gone: The cutter bore away for the outer road, her hail unanswered; no pilot will come off from Falmouth for six hours. (7 stand-by, one already running when it came, 35 min, acted at 2 h 49 m)

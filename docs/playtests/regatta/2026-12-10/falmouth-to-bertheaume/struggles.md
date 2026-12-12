@@ -18,9 +18,9 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/falmouth-to-berthea
 | refused: The Lizard and the Beast cut too fine for a fix | 2 | 1 |  | 1 |
 | refused: The land is not in sight | 2 | 8 |  | 3 |
 | stood by through: lookout.sighting | 2 | 9 |  | 5 |
+| stood by through: lookout.towards | 2 | 3 |  | 2 |
 | the same order again | 2 | 119 |  | 145 |
 | woken for nothing: a glass | 2 | 58 |  | 79 |
-| astern at the minute's sample | 1 |  | 1 |  |
 | refused: Keller and Ushant cut too fine for a fix | 1 | 3 |  |  |
 | refused: Keller and the light on Ushant cut too fine for a fix | 1 | 1 |  |  |
 | refused: Only Tol-Pedn-Penwith is in sight, and one mark gives a line and no fix | 1 | 1 |  |  |
@@ -29,6 +29,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/falmouth-to-berthea
 | refused: Rill Point and the Beast cut too fine for a fix | 1 | 1 |  |  |
 | stood by through: sail.within_hail | 1 | 1 |  |  |
 | stood by through: ship.aback | 1 | 8 |  |  |
+| stopped or astern at the minute's sample | 1 |  | 2 |  |
 | woken for nothing: a notable event that speaks of danger | 1 | 9 |  |  |
 | woken for nothing: an urgent event | 1 | 8 |  |  |
 

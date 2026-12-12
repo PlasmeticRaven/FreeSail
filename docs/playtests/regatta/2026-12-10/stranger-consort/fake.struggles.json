@@ -6,7 +6,7 @@
  "ran_s": 21600,
  "station_held": true,
  "refused": {
-  "orders": 16,
+  "orders": 15,
   "belayed": [],
   "refused": [],
   "repeated": [],
@@ -26,17 +26,7 @@
   "minutes_in_irons": 0,
   "minutes_aground": 0
  },
- "stood_through": [
-  {
-   "tick": 4080,
-   "kind": "signal.private",
-   "text": "The brig makes the private signal: a blue flag at the mizen topmast head.",
-   "stand_bys": 1,
-   "running": true,
-   "acted_at": 5400,
-   "seconds": 1320
-  }
- ],
+ "stood_through": [],
  "claims": {
   "sentences": 2,
   "judged": 0,
@@ -47,7 +37,7 @@
  "never_used": {
   "tools_called": {
    "journal": 1,
-   "submit_order": 16,
+   "submit_order": 15,
    "stand_by": 13
   },
   "tools_never": [
@@ -71,7 +61,7 @@
    "the reckoning": 0,
    "the private signal": 1,
    "a hail": 0,
-   "trim or brace": 13,
+   "trim or brace": 12,
    "shape a course": 0,
    "shorten or make sail": 0
   },
@@ -103,8 +93,12 @@
   "stand_bys": 13,
   "by_reason": {
    "a glass": {
-    "woken": 12,
+    "woken": 11,
     "for_nothing": 11
+   },
+   "an urgent event": {
+    "woken": 1,
+    "for_nothing": 0
    }
   },
   "waited_on": {
@@ -131,8 +125,8 @@
   {
    "name": "hers made or answered (the private signal up)",
    "n": 1,
-   "first_tick": 5472,
-   "words": "1, the first at 1 h 31 m"
+   "first_tick": 4151,
+   "words": "1, the first at 1 h 09 m"
   },
   {
    "name": "the stranger judged by the signal",

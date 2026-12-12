@@ -493,9 +493,19 @@
   ],
   "in_irons": [
    {
-    "from": 50940,
-    "until": 51000,
+    "from": 30420,
+    "until": 30480,
     "minutes": 2
+   },
+   {
+    "from": 36960,
+    "until": 37020,
+    "minutes": 2
+   },
+   {
+    "from": 49980,
+    "until": 51300,
+    "minutes": 23
    },
    {
     "from": 55500,
@@ -508,24 +518,14 @@
     "minutes": 2
    },
    {
-    "from": 56700,
+    "from": 56460,
     "until": 56760,
-    "minutes": 2
-   },
-   {
-    "from": 57900,
-    "until": 58200,
     "minutes": 6
    },
    {
-    "from": 58380,
-    "until": 58440,
-    "minutes": 2
-   },
-   {
-    "from": 58620,
-    "until": 58680,
-    "minutes": 2
+    "from": 57900,
+    "until": 58920,
+    "minutes": 18
    }
   ],
   "astern_at_the_sample": [
@@ -534,21 +534,25 @@
    28800,
    29100,
    30000,
-   30420,
+   30240,
    30660,
+   30840,
+   31020,
+   31680,
    32400,
    32700,
+   33120,
    33240,
    33540,
    33960,
    34380,
    34680,
+   34860,
    35160,
    35460,
    35760,
    36720,
    36840,
-   37020,
    37320,
    37500,
    37680,
@@ -561,12 +565,16 @@
    38940,
    39120,
    39300,
+   39480,
+   39660,
+   39840,
    39960,
    40140,
-   51120,
-   51240,
    57060,
-   58920
+   57180,
+   68880,
+   76620,
+   76800
   ],
   "astern_going_about": 28,
   "aground": [],
@@ -575,65 +583,75 @@
     "tick": 7250,
     "kind": "evolution.failed",
     "text": "Could not go about: she is not close-hauled; bring her by the wind before going about.",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 28562,
     "kind": "evolution.failed",
     "text": "Could not fill away: She is not hove to.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 28661,
     "kind": "ship.missed_stays",
     "text": "Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 50838,
     "kind": "evolution.failed",
     "text": "Could not wear: she would not come round.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 50838,
     "kind": "evolution.failed",
     "text": "Could not fill away: She is not hove to.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 55455,
     "kind": "ship.missed_stays",
     "text": "Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets.",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 56134,
     "kind": "ship.missed_stays",
     "text": "Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 57033,
     "kind": "ship.missed_stays",
     "text": "Missed stays: she lost her way before her head came up to the wind. Up helm; square the yards; flatten in the head sheets.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 77905,
     "kind": "evolution.failed",
     "text": "Could not wear: she would not come round.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 77905,
     "kind": "evolution.failed",
     "text": "Could not trim the spanker sheet: The spanker is in the gear; there is no sail to trim.",
-    "followed": true
+    "followed": true,
+    "answered": ""
    }
   ],
   "minutes_aback": 74,
-  "minutes_in_irons": 18,
+  "minutes_in_irons": 55,
   "minutes_aground": 0
  },
  "stood_through": [],

@@ -20,9 +20,9 @@ Read from `docs/playtests/regatta/2026-12-10/casualty-leak/rules` (its row, its 
 ## The ship not in hand
 
 - Aback: 2 minutes; 3 h 43 m for 1 min; 4 h 17 m for 1 min
-- In irons (two minutes or more together astern, no tack or wear in hand): 8 minutes; 1 h 07 m for 3 min; 1 h 12 m for 3 min; 3 h 44 m for 2 min
-- Astern at the minute's sample (a minute alone, not astern the minute before or after): 0
-- Astern with a tack or wear in hand: 1 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 2 minutes; 3 h 44 m for 2 min
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 0
+- Stopped or astern while a tack or wear came round: 1 minutes
 - Aground: 0 minutes
 
 A manoeuvre failed, and followed or not by the captain's orders in the log:

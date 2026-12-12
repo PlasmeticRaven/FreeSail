@@ -20,9 +20,9 @@ Read from `docs/playtests/regatta/2026-12-10/gale-sea-room/rules` (its row, its 
 ## The ship not in hand
 
 - Aback: 74 minutes; 2 h 31 m for 1 min; 8 h 02 m for 1 min; 8 h 04 m for 1 min; 8 h 07 m for 1 min; 8 h 10 m for 1 min; 8 h 13 m for 1 min; 8 h 16 m for 1 min; 8 h 19 m for 1 min; 8 h 23 m for 1 min; 8 h 26 m for 1 min; 8 h 30 m for 1 min; 8 h 33 m for 1 min
-- In irons (two minutes or more together astern, no tack or wear in hand): 18 minutes; 14 h 09 m for 2 min; 15 h 25 m for 2 min; 15 h 36 m for 2 min; 15 h 45 m for 2 min; 16 h 05 m for 6 min; 16 h 13 m for 2 min; 16 h 17 m for 2 min
-- Astern at the minute's sample (a minute alone, not astern the minute before or after): 38; 0 h 04 m; 7 h 57 m; 8 h 00 m; 8 h 05 m; 8 h 20 m; 8 h 27 m; 8 h 31 m; 9 h 00 m; 9 h 05 m; 9 h 14 m; 9 h 19 m; 9 h 26 m
-- Astern with a tack or wear in hand: 28 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 55 minutes; 8 h 27 m for 2 min; 10 h 16 m for 2 min; 13 h 53 m for 23 min; 15 h 25 m for 2 min; 15 h 36 m for 2 min; 15 h 41 m for 6 min; 16 h 05 m for 18 min
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 46; 0 h 04 m; 7 h 57 m; 8 h 00 m; 8 h 05 m; 8 h 20 m; 8 h 24 m; 8 h 31 m; 8 h 34 m; 8 h 37 m; 8 h 48 m; 9 h 00 m; 9 h 05 m
+- Stopped or astern while a tack or wear came round: 28 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 7 h 56 m Her sails aback; she had no way on to lose.; 7 h 59 m Her sails aback; she had no way on to lose.; 10 h 13 m Her sails aback; she had no way on to lose.; 10 h 16 m Her sails aback; she had no way on to lose.; 10 h 21 m Her sails aback; she had no way on to lose.; 10 h 24 m Her sails aback; she had no way on to lose.; 10 h 45 m Her sails aback; she had no way on to lose.; 11 h 05 m Her sails aback; she had no way on to lose.; 15 h 39 m Taken aback: the sails pressed against the masts and she lost her way.
 

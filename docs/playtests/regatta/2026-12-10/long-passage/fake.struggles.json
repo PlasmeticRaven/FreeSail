@@ -222,8 +222,8 @@
   "in_irons": [
    {
     "from": 480,
-    "until": 600,
-    "minutes": 3
+    "until": 720,
+    "minutes": 5
    },
    {
     "from": 56820,
@@ -242,8 +242,8 @@
    },
    {
     "from": 58260,
-    "until": 58320,
-    "minutes": 2
+    "until": 58380,
+    "minutes": 3
    },
    {
     "from": 58740,
@@ -262,8 +262,8 @@
    },
    {
     "from": 60240,
-    "until": 60300,
-    "minutes": 2
+    "until": 60360,
+    "minutes": 3
    },
    {
     "from": 60720,
@@ -287,8 +287,8 @@
    },
    {
     "from": 62760,
-    "until": 62820,
-    "minutes": 2
+    "until": 62880,
+    "minutes": 3
    },
    {
     "from": 63240,
@@ -327,18 +327,18 @@
    },
    {
     "from": 67320,
-    "until": 67440,
-    "minutes": 3
+    "until": 67500,
+    "minutes": 4
    },
    {
     "from": 67920,
-    "until": 68040,
-    "minutes": 3
+    "until": 68100,
+    "minutes": 4
    },
    {
     "from": 68460,
-    "until": 68580,
-    "minutes": 3
+    "until": 68640,
+    "minutes": 4
    },
    {
     "from": 69060,
@@ -367,183 +367,212 @@
    }
   ],
   "astern_at_the_sample": [
+   360,
    65820,
    73140
   ],
-  "astern_going_about": 0,
+  "astern_going_about": 3,
   "aground": [],
   "failed": [
    {
     "tick": 56877,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 57371,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 57874,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 58343,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 58839,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 59320,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 59809,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 60318,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 60812,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 61307,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 61811,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 62318,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 62830,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 63331,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": true
+    "followed": true,
+    "answered": ""
    },
    {
     "tick": 63827,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 64318,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 64847,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 65396,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 65814,
     "kind": "helm.box_off",
     "text": "Two minutes aback and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 66335,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 66877,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 67452,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 68040,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 68596,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 69153,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 69698,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 70296,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": false
+    "followed": false,
+    "answered": ""
    },
    {
     "tick": 70881,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": true
+    "followed": true,
+    "answered": ""
    }
   ],
   "minutes_aback": 60,
-  "minutes_in_irons": 108,
+  "minutes_in_irons": 116,
   "minutes_aground": 0
  },
  "stood_through": [
@@ -564,6 +593,15 @@
    "running": true,
    "acted_at": 10560,
    "seconds": 10238
+  },
+  {
+   "tick": 600,
+   "kind": "lookout.towards",
+   "text": "The cutter abeam to starboard bears down on us.",
+   "stand_bys": 6,
+   "running": true,
+   "acted_at": 10560,
+   "seconds": 9960
   },
   {
    "tick": 1560,

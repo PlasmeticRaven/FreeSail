@@ -1508,6 +1508,15 @@
    "seconds": 143040
   },
   {
+   "tick": 1260,
+   "kind": "lookout.towards",
+   "text": "The cutter on the starboard quarter bears down on us.",
+   "stand_bys": 80,
+   "running": true,
+   "acted_at": null,
+   "seconds": 142740
+  },
+  {
    "tick": 6000,
    "kind": "lookout.sighting",
    "text": "Sail ho! A sail on the starboard bow, bearing SW by S, distant three leagues.",
@@ -1515,6 +1524,15 @@
    "running": true,
    "acted_at": null,
    "seconds": 138000
+  },
+  {
+   "tick": 9360,
+   "kind": "lookout.towards",
+   "text": "The cutter on the starboard bow bears down on us.",
+   "stand_bys": 76,
+   "running": true,
+   "acted_at": null,
+   "seconds": 134640
   },
   {
    "tick": 10860,

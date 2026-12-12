@@ -18,9 +18,9 @@ Read from `docs/playtests/regatta/2026-12-10/long-passage/fake` (its row, its lo
 ## The ship not in hand
 
 - Aback: 60 minutes; 0 h 07 m for 1 min; 3 h 27 m for 1 min; 3 h 58 m for 1 min; 4 h 29 m for 1 min; 5 h 30 m for 1 min; 7 h 01 m for 1 min; 7 h 32 m for 1 min; 8 h 33 m for 1 min; 15 h 45 m for 2 min; 15 h 53 m for 2 min; 16 h 01 m for 2 min; 16 h 09 m for 2 min
-- In irons (two minutes or more together astern, no tack or wear in hand): 108 minutes; 0 h 08 m for 3 min; 15 h 47 m for 2 min; 15 h 55 m for 2 min; 16 h 03 m for 3 min; 16 h 11 m for 2 min; 16 h 19 m for 3 min; 16 h 27 m for 3 min; 16 h 35 m for 3 min; 16 h 44 m for 2 min; 16 h 52 m for 3 min; 17 h 00 m for 3 min; 17 h 09 m for 2 min
-- Astern at the minute's sample (a minute alone, not astern the minute before or after): 2; 18 h 17 m; 20 h 19 m
-- Astern with a tack or wear in hand: 0 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 116 minutes; 0 h 08 m for 5 min; 15 h 47 m for 2 min; 15 h 55 m for 2 min; 16 h 03 m for 3 min; 16 h 11 m for 3 min; 16 h 19 m for 3 min; 16 h 27 m for 3 min; 16 h 35 m for 3 min; 16 h 44 m for 3 min; 16 h 52 m for 3 min; 17 h 00 m for 3 min; 17 h 09 m for 2 min
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 3; 0 h 06 m; 18 h 17 m; 20 h 19 m
+- Stopped or astern while a tack or wear came round: 3 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 0 h 05 m Taken aback: the sails pressed against the masts and she lost her way.
 
@@ -55,10 +55,11 @@ A manoeuvre failed, and followed or not by the station's own orders:
 - 19 h 31 m helm.box_off: Two minutes in irons, going astern, and she will not pay off: box her off! (**no order in the ten minutes after**)
 - 19 h 41 m helm.box_off: Two minutes in irons, going astern, and she will not pay off: box her off! (followed by an order)
 
-## Events stood by through: 29
+## Events stood by through: 30
 
 - 0 h 05 m lookout.sighting: Sail ho! A cutter standing out from the land on the starboard quarter, bearing NW by N, distant three miles. (8 stand-by, one already running when it came, 171 min, acted at 2 h 56 m)
 - 0 h 05 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (7 stand-by, one already running when it came, 170 min, acted at 2 h 56 m)
+- 0 h 10 m lookout.towards: The cutter abeam to starboard bears down on us. (6 stand-by, one already running when it came, 166 min, acted at 2 h 56 m)
 - 0 h 26 m lookout.sighting: The Manacles bearing SW, distant three miles: a danger. (6 stand-by, one already running when it came, 150 min, acted at 2 h 56 m)
 - 3 h 26 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (4 stand-by, one already running when it came, 31 min, acted at 3 h 58 m)
 - 3 h 57 m ship.aback: Taken aback: the sails pressed against the masts and she lost her way. (1 stand-by, one already running when it came, 0 min, acted at 3 h 58 m)

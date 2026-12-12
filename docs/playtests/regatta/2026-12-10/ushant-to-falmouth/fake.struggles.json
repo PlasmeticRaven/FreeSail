@@ -430,7 +430,9 @@
   "orders_from": "the station's own orders",
   "aback": [],
   "in_irons": [],
-  "astern_at_the_sample": [],
+  "astern_at_the_sample": [
+   60
+  ],
   "astern_going_about": 0,
   "aground": [],
   "failed": [],
@@ -465,6 +467,15 @@
    "running": true,
    "acted_at": 50880,
    "seconds": 1140
+  },
+  {
+   "tick": 50640,
+   "kind": "lookout.towards",
+   "text": "The cutter right ahead stands towards us.",
+   "stand_bys": 1,
+   "running": true,
+   "acted_at": 50880,
+   "seconds": 240
   },
   {
    "tick": 51060,

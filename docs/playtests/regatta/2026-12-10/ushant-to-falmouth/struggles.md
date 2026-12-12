@@ -4,6 +4,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/ushant-to-falmouth`
 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
+| stopped or astern at the minute's sample | 2 | 1 | 1 |
 | never: a hail | 1 | 1 |  |
 | never: shorten or make sail | 1 | 1 |  |
 | never: the chart or what lies ahead | 1 | 1 |  |
@@ -17,6 +18,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/ushant-to-falmouth`
 | refused: The light on Ushant and Ushant cut too fine for a fix | 1 | 1 |  |
 | stood by through: lookout.closing | 1 | 1 |  |
 | stood by through: lookout.sighting | 1 | 3 |  |
+| stood by through: lookout.towards | 1 | 1 |  |
 | stood by through: port.pilot_hail | 1 | 2 |  |
 | the same order again | 1 | 40 |  |
 | woken for nothing: a glass | 1 | 21 |  |

@@ -20,9 +20,9 @@ Read from `docs/playtests/regatta/2026-12-10/falmouth-to-bertheaume/rules` (its 
 ## The ship not in hand
 
 - Aback: 3 minutes; 0 h 04 m for 1 min; 2 h 36 m for 1 min; 5 h 16 m for 1 min
-- In irons (two minutes or more together astern, no tack or wear in hand): 0 minutes
-- Astern at the minute's sample (a minute alone, not astern the minute before or after): 1; 0 h 05 m
-- Astern with a tack or wear in hand: 0 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 0 minutes
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 2; 0 h 03 m; 0 h 05 m
+- Stopped or astern while a tack or wear came round: 1 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 5 h 45 m Taken aback: the sails pressed against the masts and she lost her way.
 

@@ -66,9 +66,10 @@
   ],
   "in_irons": [],
   "astern_at_the_sample": [
+   180,
    300
   ],
-  "astern_going_about": 0,
+  "astern_going_about": 1,
   "aground": [],
   "failed": [],
   "minutes_aback": 3,

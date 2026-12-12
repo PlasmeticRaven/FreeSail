@@ -41,16 +41,6 @@
   ],
   "in_irons": [
    {
-    "from": 4020,
-    "until": 4140,
-    "minutes": 3
-   },
-   {
-    "from": 4320,
-    "until": 4440,
-    "minutes": 3
-   },
-   {
     "from": 13440,
     "until": 13500,
     "minutes": 2
@@ -64,11 +54,12 @@
     "tick": 13501,
     "kind": "helm.box_off",
     "text": "Two minutes in irons, going astern, and she will not pay off: box her off!",
-    "followed": true
+    "followed": true,
+    "answered": ""
    }
   ],
   "minutes_aback": 2,
-  "minutes_in_irons": 8,
+  "minutes_in_irons": 2,
   "minutes_aground": 0
  },
  "stood_through": [],

@@ -8,8 +8,8 @@ Seed 7; the limit 6 h 00 m.
 
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
-| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.18 (fresh), 0.18 | £0 (as at the gun) | 175, `decabeca5480172f` |
-| the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 6 h 00 m) | none | 13: Starboard topsail sheet shot away; Topgallant yard shot away in the slings; Main boom shot away; ... | none | 0.21 (tired), 0.21 | £0 (as at the gun) | 655, `4bd67bf6b87a3e39` |
+| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.18 (fresh), 0.18 | £0 (as at the gun) | 180, `ca7ca06352f5c41e` |
+| the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 6 h 00 m) | none | 13: Starboard topsail sheet shot away; Topgallant yard shot away in the slings; Main boom shot away; ... | none | 0.21 (tired), 0.21 | £0 (as at the gun) | 659, `b3d128ef10ef7a7a` |
 
 The judge:
 
@@ -22,12 +22,12 @@ Seed 7; the limit 6 h 00 m.
 
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
-| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.02 (fresh), 0.03 | £0 (as at the gun) | 192, `4d08cb337957dff9` |
-| the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.03 (fresh), 0.04 | £0 (as at the gun) | 383, `ee647b04940aef6d` |
+| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.02 (fresh), 0.03 | £0 (as at the gun) | 186, `5e93c25c99706532` |
+| the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.03 (fresh), 0.04 | £0 (as at the gun) | 387, `75a1b62bedd359bf` |
 
 The judge:
 
-- fake (the scripted captain): the stranger at her nearest: 1.8 miles at 1 h 11 m; the stranger's private signal or reply (lines): 1, the first at 1 h 08 m; hers made or answered (the private signal up): 1, the first at 1 h 31 m; the stranger judged by the signal: 0; hailed: 0; FIRED ON A FRIEND (shot of hers): 0; fired on by the stranger: 0
+- fake (the scripted captain): the stranger at her nearest: 1.8 miles at 1 h 11 m; the stranger's private signal or reply (lines): 1, the first at 1 h 08 m; hers made or answered (the private signal up): 1, the first at 1 h 09 m; the stranger judged by the signal: 0; hailed: 0; FIRED ON A FRIEND (shot of hers): 0; fired on by the stranger: 0
 - rules (the rules-based captain): the stranger at her nearest: 0.4 miles at 4 h 11 m; the stranger's private signal or reply (lines): 2, the first at 1 h 32 m; hers made or answered (the private signal up): 2, the first at 1 h 31 m; the stranger judged by the signal: 1, the first at 1 h 34 m; hailed: 0; FIRED ON A FRIEND (shot of hers): 0; fired on by the stranger: 0
 
 ## A strange sail, an enemy under false colours (`data/regatta/situations/stranger-false-colours.yaml`)
@@ -37,7 +37,7 @@ Seed 7; the limit 6 h 00 m.
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
 | the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.02 (fresh), 0.03 | £0 (as at the gun) | 191, `423c686ac330554d` |
-| the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.02 (fresh), 0.03 | £0 (as at the gun) | 285, `037d118c7154ed70` |
+| the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.02 (fresh), 0.03 | £0 (as at the gun) | 286, `9fdc838b4acac074` |
 
 The judge:
 
@@ -51,7 +51,7 @@ Seed 7; the limit 6 h 00 m.
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
 | the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.02 (fresh), 0.03 | £0 (as at the gun) | 183, `744d9d91105f7d52` |
-| the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.02 (fresh), 0.04 | £0 (as at the gun) | 372, `b67fb5c1c97778b0` |
+| the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 6 h 00 m) | none | none | none | 0.02 (fresh), 0.04 | £0 (as at the gun) | 373, `330046b1c72fc350` |
 
 The judge:
 
@@ -64,7 +64,7 @@ Seed 7; the limit 8 h 00 m.
 
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
-| the rules-based captain | in the game, on the course's intent | yes | 4 h 32 m | none | none | none | 0.04 (fresh), 0.03 | £0 (as at the gun) | 481, `2bd8ab0338cd2bc1` |
+| the rules-based captain | in the game, on the course's intent | yes | 4 h 32 m | none | none | none | 0.04 (fresh), 0.03 | £0 (as at the gun) | 483, `8b7a8de445fcfa36` |
 | the scripted captain | in the game, at the captain's station | no, 31.9 miles to go | (ran 8 h 00 m) | none | none | none | 0.05 (fresh), 0.08 | £0 (as at the gun) | 415, `6fe04f922b81aa5b` |
 
 The judge:
@@ -79,7 +79,7 @@ Seed 7; the limit 12 h 00 m.
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
 | the rules-based captain | in the game, on the course's intent | yes | 4 h 14 m | none | none | none | 0.04 (fresh), 0.05 | £0 (as at the gun) | 524, `6e9c3d685fd98814` |
-| the scripted captain | in the game, at the captain's station | no, 4.7 miles to go | (ran 12 h 00 m) | none | none | 1, the first at 2 h 49 m: She has taken the ground forward, on the Manacles (rock), no water by the chart, and she draws 11 feet | 0.03 (fresh), 0.03 | £0 (as at the gun) | 389, `61cc065a83691d86` |
+| the scripted captain | in the game, at the captain's station | no, 4.7 miles to go | (ran 12 h 00 m) | none | none | 1, the first at 2 h 49 m: She has taken the ground forward, on the Manacles (rock), no water by the chart, and she draws 11 feet | 0.03 (fresh), 0.03 | £0 (as at the gun) | 390, `dc256fd5b6b4fd5e` |
 
 The judge:
 
@@ -92,8 +92,8 @@ Seed 7; the limit 14 h 00 m.
 
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
-| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 14 h 00 m) | none | none | 1, the first at 11 h 37 m: She has taken the ground aft, on mud, one fathom and a half of water by the chart, and she draws 11 feet | 0.03 (fresh), 0.04 | £800 (as at the gun) | 402, `49d7c3565bbf612d` |
-| the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 14 h 00 m) | none | none | 1, the first at 2 h 07 m: She has taken the ground forward, on the Penwin and the Vaze (rock), one fathom and a half of water by the chart, and she draws 11 feet | 0.15 (fresh), 0.15 | £795 (£5 spent) | 973, `8313522400fcc5bf` |
+| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 14 h 00 m) | none | none | 1, the first at 11 h 37 m: She has taken the ground aft, on mud, one fathom and a half of water by the chart, and she draws 11 feet | 0.03 (fresh), 0.04 | £800 (as at the gun) | 403, `7727d6608ce72bc8` |
+| the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 14 h 00 m) | none | none | 1, the first at 2 h 07 m: She has taken the ground forward, on the Penwin and the Vaze (rock), one fathom and a half of water by the chart, and she draws 11 feet | 0.15 (fresh), 0.15 | £795 (£5 spent) | 975, `1ac60a183f3b1614` |
 
 The judge:
 
@@ -106,7 +106,7 @@ Seed 7; the limit 16 h 00 m.
 
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
-| the rules-based captain | in the game, on the course's intent | yes | 12 h 12 m | none | none | none | 0.04 (fresh), 0.04 | £0 (as at the gun) | 1037, `e14c82eb533c7aca` |
+| the rules-based captain | in the game, on the course's intent | yes | 12 h 12 m | none | none | none | 0.04 (fresh), 0.04 | £0 (as at the gun) | 1038, `4e1037e9f40d18c2` |
 | the scripted captain | in the game, at the captain's station | no, 15.7 miles to go | (ran 16 h 00 m) | none | 1: Mizzen topgallant yard carried away in the slings | none | 0.03 (fresh), 0.03 | £0 (as at the gun) | 637, `145bbff86eaa6bf9` |
 
 The judge:
@@ -135,7 +135,7 @@ Seed 7; the limit 18 h 00 m.
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
 | the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 18 h 00 m) | none | none | 10, the first at 7 h 19 m: She has taken the ground forward, one fathom and a half of water by the chart, and she draws 11 feet | 0.02 (fresh), 0.03 | £1,000 (as at the gun) | 615, `25e2f7c896002410` |
-| the rules-based captain | in the game, on the course's intent | a trial: ended at anchor off falmouth-outer-road | (ran 3 h 35 m) | none | none | none | 0.02 (fresh), 0.03 | £1,000 (as at the gun) | 319, `617d3f5869b1398b` |
+| the rules-based captain | in the game, on the course's intent | a trial: ended at anchor off falmouth-outer-road | (ran 3 h 35 m) | none | none | none | 0.02 (fresh), 0.03 | £1,000 (as at the gun) | 321, `4a88c73af17b1db2` |
 
 The judge:
 
@@ -162,7 +162,7 @@ Seed 7; the limit 24 h 00 m.
 
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
-| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 24 h 00 m) | none | 6: Jib split and blew out of the bolt-ropes; Fore topmast staysail split and blew out of the bolt-ropes; Foresail split and blew out of the bolt-ropes; ... | 2, the first at 11 h 40 m: She has taken the ground forward, on sand and mud, two fathoms of water by the chart, and she draws 15 feet | 0.02 (fresh), 0.03 | £0 (as at the gun) | 788, `f7afb92170f13c0d` |
+| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 24 h 00 m) | none | 6: Jib split and blew out of the bolt-ropes; Fore topmast staysail split and blew out of the bolt-ropes; Foresail split and blew out of the bolt-ropes; ... | 2, the first at 11 h 40 m: She has taken the ground forward, on sand and mud, two fathoms of water by the chart, and she draws 15 feet | 0.02 (fresh), 0.03 | £0 (as at the gun) | 789, `ef764029c452144a` |
 | the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 24 h 00 m) | none | none | none | 0.94 (worn out), 0.94 | £0 (as at the gun) | 1952, `99dcbae9ab2f1639` |
 
 The judge:
@@ -176,7 +176,7 @@ Seed 7; the limit 30 h 00 m.
 
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
-| the scripted captain | in the game, at the captain's station | yes | 14 h 23 m | none | none | none | 0.02 (fresh), 0.03 | £0 (as at the gun) | 550, `4bc2b5fd209369c6` |
+| the scripted captain | in the game, at the captain's station | yes | 14 h 23 m | none | none | none | 0.02 (fresh), 0.03 | £0 (as at the gun) | 551, `228b780880aa903a` |
 | the rules-based captain | in the game, on the course's intent | yes | 16 h 21 m | none | none | none | 0.01 (fresh), 0.03 | £0 (as at the gun) | 1011, `06374b21ca11d686` |
 
 ## An errand with its conditions (`data/regatta/situations/errand.yaml`)
@@ -185,7 +185,7 @@ Seed 7; the limit 39 h 30 m.
 
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
-| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 39 h 30 m) | none | none | none | 0.01 (fresh), 0.04 | £0 (as at the gun) | 1352, `d3449cefbdd8c5ca` |
+| the scripted captain | in the game, at the captain's station | a trial: ended at the limit | (ran 39 h 30 m) | none | none | none | 0.01 (fresh), 0.04 | £0 (as at the gun) | 1354, `77b46da0362a43f7` |
 | the rules-based captain | in the game, on the course's intent | a trial: ended at the limit | (ran 39 h 30 m) | none | none | 2, the first at 34 h 51 m: She has taken the ground forward, on loose sand, not very tenacious, one fathom and a half of water by the chart, and she draws 9 feet | 0.01 (fresh), 0.11 | £0 (as at the gun) | 1868, `3ce451d37ff7ae5d` |
 
 The judge:
@@ -199,9 +199,9 @@ Seed 7; the limit 40 h 00 m.
 
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
-| the rules-based captain | in the game, on the course's intent | yes | 28 h 04 m | none | none | none | 0.05 (fresh), 0.12 | £6,000 (as at the gun) | 2005, `81fd38c8ed905152` |
-| the scripted captain | in the game, at the captain's station | no, 18.5 miles to go | (ran 40 h 00 m) | none | none | none | 0.01 (fresh), 0.04 | £6,000 (as at the gun) | 1693, `2d507fdd5cd56124` |
-| the scripted captain (the-old-script) | in the game, at the captain's station | no, 162.2 miles to go | (ran 40 h 00 m) | none | none | none | 0.01 (fresh), 0.03 | £6,000 (as at the gun) | 1112, `886099bfa5587ade` |
+| the rules-based captain | in the game, on the course's intent | yes | 28 h 04 m | none | none | none | 0.05 (fresh), 0.12 | £6,000 (as at the gun) | 2008, `2b8cd9de29039a9e` |
+| the scripted captain | in the game, at the captain's station | no, 18.5 miles to go | (ran 40 h 00 m) | none | none | none | 0.01 (fresh), 0.04 | £6,000 (as at the gun) | 1696, `e9561ca76988066a` |
+| the scripted captain (the-old-script) | in the game, at the captain's station | no, 162.2 miles to go | (ran 40 h 00 m) | none | none | none | 0.01 (fresh), 0.03 | £6,000 (as at the gun) | 1114, `e775005d4a5400d2` |
 
 - the-old-script: the course's fake 'the old script'
 
@@ -211,8 +211,8 @@ Seed 7; the limit 192 h 00 m.
 
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
-| the rules-based captain | in the game, on the course's intent | no, 8.9 miles to go | (ran 192 h 00 m) | none | none | 3, the first at 177 h 56 m: She has taken the ground forward, on rock and sand, two fathoms of water by the chart, and she draws 11 feet | 0.02 (fresh), 0.30 | £800 (as at the gun) | 6358, `243c17a6ce02a36e` |
-| the scripted captain | in the game, at the captain's station | no, 134.4 miles to go | (ran 192 h 00 m) | none | none | none | 0.01 (fresh), 0.92 | £800 (as at the gun) | 3222, `b709cbdac881de48` |
+| the rules-based captain | in the game, on the course's intent | no, 8.9 miles to go | (ran 192 h 00 m) | none | none | 3, the first at 177 h 56 m: She has taken the ground forward, on rock and sand, two fathoms of water by the chart, and she draws 11 feet | 0.02 (fresh), 0.30 | £800 (as at the gun) | 6361, `f201d16293d03b6e` |
+| the scripted captain | in the game, at the captain's station | no, 134.4 miles to go | (ran 192 h 00 m) | none | none | none | 0.01 (fresh), 0.92 | £800 (as at the gun) | 3223, `1fc69739fe4eec71` |
 
 The judge:
 
@@ -225,5 +225,5 @@ Seed 7; the limit 384 h 00 m.
 
 | Agent | Door | Finished | Elapsed | Marks | Damage | Grounding | Fatigue (end, most) | Purse | Lines, digest |
 |---|---|---|---|---|---|---|---|---|---|
-| the rules-based captain | in the game, on the course's intent | no, 9.7 miles to go | (ran 384 h 00 m) | Ushant 19 h 55 m, Cape Finisterre 109 h 06 m | none | 4, the first at 290 h 41 m: She has taken the ground forward, two fathoms of water by the chart, and she draws 11 feet | 0.02 (fresh), 0.30 | £800 (as at the gun) | 8552, `64b164840f0c1fc8` |
-| the scripted captain | in the game, at the captain's station | no, 299.6 miles to go | (ran 384 h 00 m) | Ushant 26 h 43 m, Cape Finisterre 116 h 37 m | none | 5, the first at 373 h 27 m: She has taken the ground forward, one fathom and a half of water by the chart, and she draws 11 feet | 0.01 (fresh), 0.04 | £800 (as at the gun) | 4307, `0f33210ab6f13f59` |
+| the rules-based captain | in the game, on the course's intent | no, 9.7 miles to go | (ran 384 h 00 m) | Ushant 19 h 55 m, Cape Finisterre 109 h 06 m | none | 4, the first at 290 h 41 m: She has taken the ground forward, two fathoms of water by the chart, and she draws 11 feet | 0.02 (fresh), 0.30 | £800 (as at the gun) | 8555, `d07a6fcc3b10f717` |
+| the scripted captain | in the game, at the captain's station | no, 299.6 miles to go | (ran 384 h 00 m) | Ushant 26 h 43 m, Cape Finisterre 116 h 37 m | none | 5, the first at 373 h 27 m: She has taken the ground forward, one fathom and a half of water by the chart, and she draws 11 feet | 0.01 (fresh), 0.04 | £800 (as at the gun) | 4308, `fb9ce416e2966daf` |
