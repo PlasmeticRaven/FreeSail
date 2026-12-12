@@ -20,10 +20,12 @@ the page, and no scan is committed.
 | **SHOM-IGN Histolitt coastline** (the French shoreline) | Nothing in this build: the data.gouv.fr record found is a regional republication with no licence stated, and SHOM's own diffusion is behind a form. The French shore is EMODnet's. | SHOM–IGN's own conditions, to be copied verbatim when fetched. | `licences/shom-ign-histolitt.md` |
 | **UKHO** | Nothing. The INSPIRE layers are under the Open Government Licence and are not needed; the survey bathymetry's licence was not read (the unverified list), and EMODnet carries the surveys. | OGL v3.0 for the INSPIRE layers. | `licences/ogl-3.0.md` |
 | **OpenStreetMap** | Nothing, on purpose: ODbL is not in the allowed list (C §2). | | |
+| **Copernicus DEM GLO-30 Public** (the Copernicus WorldDEM-30, 2021 release, the open bucket `copernicus-dem-30m`) | Package 147: the land's heights for the view, in a layer of their own (`data/charts/heights/`), never in the tiles above. A digital surface model at 1″, heights above the EGM2008 geoid, raised to the chart's datum by the tide's mean level, held only on land the chart has above the highest tide; read by `tools/dem_reader.py`, built by `tools/build_heights.py`. Each tile fetched is in the manifest with its bytes and SHA-256; none is committed. | The Copernicus WorldDEM-30 licence (COP-DEM-GLO-30-F, Free & Open): free use, distribution and adaptation, with its notice and its liability sentence in the notice the data go out under (the manifest's attribution). | `licences/copernicus-dem-glo-30.md` |
 
 The allowed-licence list the tool refuses against is `ALLOWED_LICENCES` in
 `tools/build_charts.py`: public domain, CC BY 4.0, Licence Ouverte 2.0, OGL 3.0, LGPL 3.0
-and the named per-source permission of Histolitt. The test
+and the named per-source permission of Histolitt, and (package 147) the Copernicus WorldDEM-30
+licence. The test
 `tests/test_chart.py::test_every_source_in_the_manifest_has_an_allowed_licence_with_its_text_kept`
 reads the manifest against it.
 

@@ -1,0 +1,224 @@
+"""A bounded reader for the land's height model (package 147): one tile of Copernicus DEM
+GLO-30 Public, the Copernicus WorldDEM-30, as its open bucket serves it.
+
+A downloaded tile is untrusted data. This reader takes only the layout the bucket's readme
+gives and the pilot measured, and refuses anything else in words (`Refused`):
+
+- a classic little-endian TIFF (`II*\\0`), not BigTIFF, at most `MAX_BYTES`;
+- one band (samples per pixel 1) of 32-bit IEEE floats (bits 32, sample format 3);
+- DEFLATE (compression 8) with the floating-point predictor (3), in tiles;
+- pixel-is-point (the GeoKey raster type 2), the first sample's centre on the tile's
+  north-west corner, the samples on whole arc-seconds north and south;
+- 3,600 rows by 3,600, 2,400 or 1,800 columns (the bucket's widths by latitude: 1", 1.5" and
+  2" east and west), unless the caller states another shape;
+- every offset and count inside the file, and every tile's inflated length exactly its size.
+
+It uses the standard library's `struct` and `zlib` and numpy alone: nothing a file holds is
+run, and no library that interprets formats is handed the file. The values are not trusted
+either: a sample is a height in metres above the EGM2008 geoid, and the sea's tiles are
+absent (the readme: take 0 there).
+"""
+
+from __future__ import annotations
+
+import math
+import struct
+import zlib
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+MAX_BYTES = 200_000_000
+ROWS = 3600
+WIDTHS = (3600, 2400, 1800)
+MAX_TAGS = 64
+MAX_TILE_SAMPLES = 1024 * 1024
+
+BUCKET_URL = "https://copernicus-dem-30m.s3.amazonaws.com"
+
+# the tags read, and what each must hold
+_IMAGE_WIDTH, _IMAGE_LENGTH = 256, 257
+_BITS, _COMPRESSION, _SAMPLES, _PREDICTOR, _FORMAT = 258, 259, 277, 317, 339
+_TILE_WIDTH, _TILE_LENGTH, _TILE_OFFSETS, _TILE_COUNTS = 322, 323, 324, 325
+_PIXEL_SCALE, _TIEPOINT, _GEOKEYS = 33550, 33922, 34735
+_REQUIRED = {_BITS: (32,), _COMPRESSION: (8,), _SAMPLES: (1,), _PREDICTOR: (3,), _FORMAT: (3,)}
+_RASTER_TYPE_KEY, _PIXEL_IS_POINT = 1025, 2
+
+_TYPE_SIZE = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 11: 4, 12: 8, 16: 8}
+_TYPE_FORMAT = {1: "B", 3: "H", 4: "I", 11: "f", 12: "d", 16: "Q"}
+
+
+class Refused(ValueError):
+    """A file this reader will not read, with the reason in words."""
+
+
+def tile_name(south_deg: int, west_deg: int) -> str:
+    """The bucket's name of the tile whose south-west corner is (south_deg, west_deg): its
+    samples run from south_deg + 1 at the top row down to just above south_deg."""
+    ns = "N" if south_deg >= 0 else "S"
+    ew = "E" if west_deg >= 0 else "W"
+    return f"Copernicus_DSM_COG_10_{ns}{abs(south_deg):02d}_00_{ew}{abs(west_deg):03d}_00_DEM"
+
+
+def tile_url(name: str) -> str:
+    return f"{BUCKET_URL}/{name}/{name}.tif"
+
+
+@dataclass(frozen=True)
+class DemTile:
+    """One tile read: `values[row, col]` in metres, row 0 the northern edge's latitude,
+    `north_deg` and `west_deg` its first sample's place, `col_sec` the step east and west."""
+
+    values: np.ndarray
+    north_deg: float
+    west_deg: float
+    col_sec: float
+
+
+def _tags(buf: bytes, offset: int) -> dict[int, tuple]:
+    if offset < 8 or offset + 2 > len(buf):
+        raise Refused("the first directory lies outside the file")
+    (count,) = struct.unpack_from("<H", buf, offset)
+    if not 0 < count <= MAX_TAGS:
+        raise Refused(f"a directory of {count} entries")
+    if offset + 2 + 12 * count + 4 > len(buf):
+        raise Refused("the directory runs past the end of the file")
+    tags: dict[int, tuple] = {}
+    for i in range(count):
+        tag, typ, n, value = struct.unpack_from("<HHII", buf, offset + 2 + 12 * i)
+        if typ not in _TYPE_SIZE:
+            raise Refused(f"the tag {tag} has the type {typ}")
+        size = _TYPE_SIZE[typ] * n
+        if n > 1_000_000:
+            raise Refused(f"the tag {tag} holds {n} values")
+        start = offset + 2 + 12 * i + 8 if size <= 4 else value
+        if start + size > len(buf):
+            raise Refused(f"the tag {tag} points past the end of the file")
+        if typ == 2:
+            tags[tag] = (bytes(buf[start : start + n]),)
+        elif typ == 5:
+            tags[tag] = struct.unpack_from("<" + "I" * (2 * n), buf, start)
+        else:
+            tags[tag] = struct.unpack_from("<" + _TYPE_FORMAT[typ] * n, buf, start)
+    return tags
+
+
+def _one(tags: dict[int, tuple], tag: int, what: str) -> int:
+    v = tags.get(tag)
+    if not v or len(v) != 1:
+        raise Refused(f"no single {what} (tag {tag})")
+    return int(v[0])
+
+
+def read_tile(path: Path, shape: tuple[int, int] | None = None) -> DemTile:
+    """Read one tile, or refuse it. `shape` (rows, columns) states another shape than the
+    bucket's, for a test's small file; without it the rows must be 3,600 and the columns one
+    of the bucket's widths."""
+    with open(path, "rb") as fh:
+        buf = fh.read(MAX_BYTES + 1)
+    if len(buf) > MAX_BYTES:
+        raise Refused(f"{path.name}: larger than {MAX_BYTES} bytes")
+    if buf[:4] != b"II*\x00":
+        raise Refused(f"{path.name}: not a classic little-endian TIFF")
+    (first,) = struct.unpack_from("<I", buf, 4)
+    tags = _tags(buf, first)
+    for tag, want in _REQUIRED.items():
+        if tags.get(tag) != want:
+            raise Refused(f"{path.name}: the tag {tag} holds {tags.get(tag)}, not {want}")
+    width = _one(tags, _IMAGE_WIDTH, "width")
+    rows = _one(tags, _IMAGE_LENGTH, "length")
+    if shape is None:
+        if rows != ROWS or width not in WIDTHS:
+            raise Refused(f"{path.name}: {rows} rows by {width} columns, not the bucket's")
+    elif (rows, width) != tuple(shape):
+        raise Refused(f"{path.name}: {rows} rows by {width} columns, not {shape}")
+    tw = _one(tags, _TILE_WIDTH, "tile width")
+    th = _one(tags, _TILE_LENGTH, "tile length")
+    if tw <= 0 or th <= 0 or tw * th > MAX_TILE_SAMPLES or tw % 16 or th % 16:
+        raise Refused(f"{path.name}: tiles of {tw} by {th}")
+    across, down = math.ceil(width / tw), math.ceil(rows / th)
+    offsets, counts = tags.get(_TILE_OFFSETS, ()), tags.get(_TILE_COUNTS, ())
+    if len(offsets) != across * down or len(counts) != across * down:
+        raise Refused(f"{path.name}: {len(offsets)} tiles listed for {across * down}")
+    keys = tags.get(_GEOKEYS, ())
+    raster = None
+    for i in range(4, len(keys) - 3, 4):
+        if keys[i] == _RASTER_TYPE_KEY:
+            raster = keys[i + 3]
+    if raster != _PIXEL_IS_POINT:
+        raise Refused(f"{path.name}: the raster type is {raster}, not pixel-is-point")
+    scale, tie = tags.get(_PIXEL_SCALE, ()), tags.get(_TIEPOINT, ())
+    if len(scale) < 2 or len(tie) < 6:
+        raise Refused(f"{path.name}: no pixel scale or tie point")
+    row_sec, col_sec = scale[1] * 3600.0, scale[0] * 3600.0
+    if abs(row_sec - 1.0) > 1e-6 or not 0.0 < col_sec <= 2.0 + 1e-6:
+        raise Refused(f'{path.name}: samples {row_sec:.6f}" by {col_sec:.6f}"')
+    west, north = float(tie[3]), float(tie[4])
+    if abs(west - round(west)) > 1e-9 or abs(north - round(north)) > 1e-9:
+        raise Refused(f"{path.name}: the first sample does not stand on a whole degree")
+    out = np.empty((down * th, across * tw), dtype=np.float32)
+    size = tw * th * 4
+    for k, (off, n) in enumerate(zip(offsets, counts, strict=True)):
+        if off < 8 or n <= 0 or off + n > len(buf):
+            raise Refused(f"{path.name}: tile {k} lies outside the file")
+        z = zlib.decompressobj()
+        raw = z.decompress(buf[off : off + n], size + 1)
+        if len(raw) != size or z.unconsumed_tail:
+            raise Refused(f"{path.name}: tile {k} inflates to other than {size} bytes")
+        b = np.frombuffer(raw, dtype=np.uint8).reshape(th, tw * 4)
+        # the floating-point predictor undone: the bytes of a row differenced, then the
+        # four byte planes, the most significant first
+        b = np.cumsum(b, axis=1, dtype=np.uint8)
+        v = np.ascontiguousarray(b.reshape(th, 4, tw).transpose(0, 2, 1)).view(">f4")
+        r, q = divmod(k, across)
+        out[r * th : (r + 1) * th, q * tw : (q + 1) * tw] = v.reshape(th, tw)
+    values = out[:rows, :width]
+    if not np.isfinite(values).all():
+        raise Refused(f"{path.name}: a sample is not a finite number")
+    return DemTile(np.ascontiguousarray(values), round(north), round(west), col_sec)
+
+
+class DemMosaic:
+    """The model's surface across several tiles of either width: bilinear between the
+    samples, in arc-seconds of latitude and longitude; a place with no tile reads 0 (the
+    sea's tiles are absent). Each tile's last column and row are its own (the next tile's
+    first are not joined across), as the bucket gives them."""
+
+    def __init__(self, tiles: list[DemTile]):
+        self.tiles: dict[tuple[int, int], DemTile] = {}
+        for t in tiles:
+            self.tiles[(int(t.north_deg), int(t.west_deg))] = t
+
+    @classmethod
+    def read(cls, paths: list[Path]) -> DemMosaic:
+        return cls([read_tile(Path(p)) for p in paths])
+
+    def at(self, lat_sec: np.ndarray | float, lon_sec: np.ndarray | float) -> np.ndarray:
+        lat = np.asarray(lat_sec, dtype=float)
+        lon = np.asarray(lon_sec, dtype=float)
+        lat, lon = np.broadcast_arrays(lat, lon)
+        out = np.zeros(lat.shape)
+        north = np.ceil(lat / 3600.0 - 1e-12).astype(int)
+        west = np.floor(lon / 3600.0).astype(int)
+        for (n, w), t in self.tiles.items():
+            sel = (north == n) & (west == w)
+            if not sel.any():
+                continue
+            h, wd = t.values.shape
+            r = n * 3600.0 - lat[sel]
+            c = (lon[sel] - w * 3600.0) / t.col_sec
+            r0 = np.clip(np.floor(r).astype(int), 0, h - 1)
+            c0 = np.clip(np.floor(c).astype(int), 0, wd - 1)
+            r1 = np.minimum(r0 + 1, h - 1)
+            c1 = np.minimum(c0 + 1, wd - 1)
+            fr = np.clip(r - r0, 0.0, 1.0)
+            fc = np.clip(c - c0, 0.0, 1.0)
+            v = t.values
+            out[sel] = (
+                v[r0, c0] * (1 - fr) * (1 - fc)
+                + v[r0, c1] * (1 - fr) * fc
+                + v[r1, c0] * fr * (1 - fc)
+                + v[r1, c1] * fr * fc
+            )
+        return out

@@ -1539,52 +1539,101 @@ def _by_book(w):
     return [(e.tick, e.text) for e in events(w, "order.accepted") if e.tick > 0]
 
 
-def test_truth_7_838_the_pilots_warning_by_the_hand_he_names_hauls_her_off_to_it():
-    """Package 134 (carried fault 96): `at the pilot's warning to starboard` comes at a warning
-    that names starboard for the deeper water, and a book that hauls off at it is obeyed at
-    the warning; `at the pilot's warning to larboard` does not come at it, and a book that
-    names that hand stands on as a book without it, to the Rock at the same tick. Measured:
-    warned at 420 s, seven cables off; without the order she strikes at 841 s; hauled off
-    four points to starboard she is clear of the Rock, and strikes the shore beyond at
-    1,079 s, the book saying nothing of how she comes back to her course."""
-    from freesail.api.readings import EVENTS
+def _the_merchants_let_go_line() -> str:
+    with open("data/scenarios/merchant-passage.orders", encoding="utf-8") as book:
+        return next(
+            line.strip()
+            for line in book
+            if line.startswith('standing order "let go at his warning"')
+        )
 
-    assert EVENTS["the pilot's warning to starboard"].kind == "port.pilot_warns"
-    assert EVENTS["the pilot's warning to larboard"].kind == "port.pilot_warns"
-    bare = _the_rock_by_her_book()
-    warned = events(bare, "port.pilot_warns")[0]
-    assert warned.tick == 420 and warned.data["deeper"] == "starboard"
-    assert [e.tick for e in events(bare, "ship.aground")][:1] == [841]
-    assert not _by_book(bare)
 
-    off = _the_rock_by_her_book(
-        'standing order "haul off": at the pilot\'s warning to starboard '
-        "then steer four points to starboard"
-    )
-    assert _by_book(off)[0] == (
-        420,
-        "By standing order 'haul off': steering four points to starboard.",
-    )
-    assert [e.tick for e in events(off, "ship.aground")][:1] == [1079]  # past the Rock's 841
+def _warned_off(feature_id, bearing_from, heading, speed, off_m, sail=True):
+    """The frigate `off_m` from a danger of Brest's pilot water, on `bearing_from` it,
+    steering `heading` at `speed` with the wind at west, the Brest pilot aboard and the
+    merchant passage's own let-go line in her book; run until the anchor is let go, or for
+    twelve minutes."""
+    from freesail.world.geo import destination
 
-    other = _the_rock_by_her_book(
-        'standing order "haul off": at the pilot\'s warning to larboard '
-        "then steer four points to larboard"
+    probe = world_at(BERTHEAUME)
+    start = destination(probe.chart.feature(feature_id).position, bearing_from, off_m)
+    w = world_at(
+        {"lat_deg": start.lat_deg, "lon_deg": start.lon_deg},
+        heading=heading,
+        speed=speed,
+        wind=270.0,
     )
-    assert not _by_book(other)
-    assert [e.tick for e in events(other, "ship.aground")][:1] == [841]
-    # her day is the day without the order but for the book's two lines entering it
-    assert [(e.tick, e.kind, e.text) for e in other.log if e.tick > 0] == [
-        (e.tick, e.kind, e.text) for e in bare.log if e.tick > 0
+    _pilot_aboard(w, port="brest")
+    assert w.submit(_the_merchants_let_go_line()).kind == "standing.given"
+    if sail:
+        w.submit("set plain sail")
+    w.submit(f"steer {heading:g}")
+    for _ in range(12):
+        w.run(60)
+        if events(w, "ship.anchored"):
+            break
+    return w
+
+
+def _the_line(w):
+    return [
+        (e.tick, e.kind, e.text)
+        for e in w.log
+        if e.kind in ("order.accepted", "standing.held") and "'let go at his warning'" in e.text
     ]
-    assert len(other.log) == len(bare.log) + 2
+
+
+def test_truth_7_838_the_merchants_let_go_fires_standing_in_and_holds_otherwise():
+    """Package 134 (carried fault 96): the merchant passage's own line, read from her book
+    ("at the pilot's warning, if the distance to the road of Bertheaume is under 3 miles and
+    the heading is west of NE and the speed is over 2 knots then come to an anchor"), at a
+    real warning of the Brest pilot in each of four ways. Standing in for the Buzec from the
+    south at five knots under sail, a mile from the road: warned at 360 s, she comes to an
+    anchor and lets go in twelve fathoms at 673 s. Stood toward it at a knot and a half, as
+    she casts off on the flood: held by her way. Standing in for the Mingan, four miles from
+    the road: held by the distance. Standing east for the Buzec: held by her head. In each
+    hold, no anchoring and no anchor down; the line's words say which guard held it."""
+    w = _warned_off("buzec-rock", 180.0, 0.0, 5.0, 2000.0)
+    warned = events(w, "port.pilot_warns")[0]
+    assert warned.tick == 360 and "the Buzec seven cables ahead" in warned.text
+    assert _the_line(w) == [
+        (360, "order.accepted", "By standing order 'let go at his warning': coming to an anchor.")
+    ]
+    anchored = events(w, "ship.anchored")
+    assert [e.tick for e in anchored] == [673] and w.at_anchor
+    assert anchored[0].text.startswith("The best bower let go in twelve fathoms;")
+    assert not events(w, "ship.aground")
+
+    held = {
+        "her way": (
+            _warned_off("buzec-rock", 180.0, 0.0, 1.5, 300.0, sail=False),
+            "the speed is 1 knots, not over 2 knots.",
+        ),
+        "the distance": (
+            _warned_off("le-mengam", 180.0, 0.0, 5.0, 2000.0),
+            "the distance to the road of bertheaume is 4 miles by account, not under 3 miles.",
+        ),
+        "her head": (
+            _warned_off("buzec-rock", 270.0, 90.0, 5.0, 2000.0),
+            "the heading is E (89°), not west of north-east.",
+        ),
+    }
+    for which, (w, why) in held.items():
+        warned = events(w, "port.pilot_warns")
+        line = _the_line(w)
+        assert warned and line, which
+        assert line[0][0] == warned[0].tick and line[0][1] == "standing.held", which
+        assert line[0][2].endswith("not carried out; " + why), (which, line[0][2])
+        assert all(kind == "standing.held" for _, kind, _ in line), which
+        assert not events(w, "ship.anchored") and not w.at_anchor, which
 
 
 def test_truth_7_839_at_the_pilots_warning_she_comes_to_an_anchor_before_she_strikes():
     """Package 134 (carried fault 96): standing in, the pilot's warning is his "let go": a
     book that comes to an anchor at it lets go before the Rock (in nine fathoms at 743 s,
     warned at 420 s seven cables off) and never takes the ground, where without it she
-    strikes at 841 s; the merchant passage's book has this line for the road of Bertheaume."""
+    strikes at 841 s. This is the line's bare form; the merchant passage's own line carries
+    three guards more (the distance to her road, her head and her way), and is truth 7-838."""
     w = _the_rock_by_her_book(
         'standing order "let go at his warning": at the pilot\'s warning then come to an anchor'
     )
