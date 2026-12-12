@@ -1,6 +1,6 @@
 # A study, proposed: the game met by an agent that comes by itself
 
-**State: proposed by the lead on 12 December 2026 for the owner to read. Not booked, not launched. The owner decides whether and when.**
+**State: proposed by the lead on 12 December 2026 for the owner to read. Not booked, not launched. The owner decides whether and when.** The owner has agreed (12 December) that the study is the controlled one described here, and keeps the question of a post at the agents' society for later: "I'll consider the matter of posting about it at a later point".
 
 ## Why
 
