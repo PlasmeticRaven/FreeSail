@@ -112,7 +112,13 @@ def log_checks(log: Any, end: int) -> dict[str, Any]:
     clock before `end` (its log at the end is checked there), the tick, the count of the
     lines of that tick and before, and the digest of them (its third pass: a quiet game
     writes no line for hours, and a load to a tick between two of its line marks is checked
-    on to one of these)."""
+    on to one of these).
+
+    The digest is of each event's whole record (`Event.to_dict`), its data with it, and not
+    of the line the player reads: a replay can part by these marks before any line the player
+    sees differs, and a long day's last figures, which can differ from one system to another
+    (carried faults 74 and 77), part it by them too (package 138, its third pass: the loader
+    says so as a parting, with the system the save was made on where it is another)."""
     import hashlib
     import json
 

@@ -1611,8 +1611,12 @@ def parting_words(data: dict[str, Any], world: Any, until_tick: int | None) -> l
     if unmarked:
         log = "the log is as replayed"
     elif short:
-        r, hid, hull = min(short, key=lambda x: -1 if x[0] is None else x[0])
+        # the log the player is shown first, where its check stopped short (the lead's B3)
+        shown = [x for x in short if x[2] is getattr(world, "own", None)]
+        r, hid, hull = (shown or [min(short, key=lambda x: -1 if x[0] is None else x[0])])[0]
         whose = f"{_ship_name(logs, hid, hull)}'s log"
+        if shown:
+            whose = f"the log shown, {_ship_name(logs, hid, hull)}'s,"
         if r is None:
             out.append(
                 f"{_cap(whose)} could not be checked against the game as it was played before "

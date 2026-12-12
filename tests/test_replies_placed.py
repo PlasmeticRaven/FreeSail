@@ -675,9 +675,9 @@ def test_truth_7_905_a_a_load_to_a_tick_and_a_save_unmarked_are_said_as_far_as_c
 
     monkeypatch.setattr(replay, "_replay_copy", no_copy)
     assert load(d, 34)[1:3] == [
-        "The Amazon's log was checked against the game as it was played to Morning watch "
-        "(04:00), tick 20; from there to Morning watch (04:00), tick 34, where it is handed "
-        "over, it is as replayed and not checked.",
+        "The log shown, the Amazon's, was checked against the game as it was played to "
+        "Morning watch (04:00), tick 20; from there to Morning watch (04:00), tick 34, where it "
+        "is handed over, it is as replayed and not checked.",
         notes.format(n=2, log="the log is the play's as far as it was checked"),
     ]
     monkeypatch.undo()
