@@ -1213,7 +1213,7 @@ THE VIEW: steps 1 and 1b on the trunk. SIX hashes left: step 2 the seats (claude
 SECOND COAST: channel-west wanted on the trunk BEFORE hash C is named; nothing before C waits for it. -> tell the chart session at step 1b's merge: channel-west next, at full detail.
 No dates given. The view is the longer road by far. (Owner told 00:23.)
 
-== 2026-12-12 00:33 UTC ==
+== 2026-12-12 00:27 UTC ==
 147 STEP 1b SECOND PASS, READER J2 (data) = PASS WITH FINDINGS (probes $S/rev147b-probes/J2/pass2; picture out/skyline-cartagena.png SENT TO THE OWNER): 
 - THE TABLE HOLDS within a fifth by J2's own count and bytes: all at level 2 = 162 / 177 / 203 MB (low/likely/high); near 10 km 30/35/41 (rest 30") or 35/41/49 (rest 15"); near 20 km 52/57/66 or 56/61/73; near 40 km 83/90/103 or 86/93/108. + ports' pieces ~14.5 MB (127 ports x ~114 KB, unchecked) + manifest ~0.5 MB; EACH FULL REBUILD ADDS ITS WHOLE SIZE AGAIN TO GIT's HISTORY (deflated tiles do not delta).
 - BANDING DOES NOT DELIVER: a coarse grid does not look like level 2 (within 2') until the coarse land is ~35-40 nm away; by the mean 15" loses up to 17' (median 4.6'), 30" up to 23' (median 9.5'); by the HIGHEST point it OVERSHOOTS: 15" raises the skyline by up to 34' (median 5.8'), 30" by up to 36'. So the viewer's condition needs a near band of 55-70 km, which costs about what everything at level 2 costs. => MY PROPOSAL OF BANDS IS NOT WORTH BUILDING. Advice to the owner: keep everything at full detail (~177 MB + ~15 MB ports), as the owner already said ("accept the chart-size for now to see"); the cost to manage is rebuilds in git's history.
