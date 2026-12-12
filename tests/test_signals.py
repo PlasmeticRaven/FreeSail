@@ -303,7 +303,7 @@ def test_a_ship_opening_fire_by_night_hoists_her_true_colours_and_turns_no_port(
     w.run(3)
     assert not S.at_quarters(w.ship)
     down = [t for t, _text in _colours_lines(w) if t > sunset]
-    assert _colours_lines(w)[1:] == [(down[0], "The colours hauled down at sunset.")]
+    assert _colours_lines(w)[1:] == [(down[0], "The colours hauled down, the sun being set.")]
     assert S.player_locker(w).colours.state == "none"
     assert S.colours_by_the_hour(w, rising=True) == "The colours hoisted at sunrise."
     assert (colours.state, colours.nation) == ("shown", "britain")
@@ -351,7 +351,7 @@ def test_at_quarters_at_sunset_her_colours_stay_up_until_she_pipes_down(
     w.run(3)
     piped = next(e.tick for e in w.log if e.kind == "crew.piped_down")
     lines = _colours_lines(w)
-    assert lines == [(lines[0][0], "The colours hauled down at sunset.")]
+    assert lines == [(lines[0][0], "The colours hauled down, the sun being set.")]
     assert piped <= lines[0][0] <= piped + 1
     assert colours.state == "none" and queries.snapshot(w)["flags"] == []
     # once: beaten to quarters and piped down again by night, nothing more is said
