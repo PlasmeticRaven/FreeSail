@@ -581,3 +581,19 @@ A reader apart from me, read-only, read this pass's code (37550674 to 8096923d) 
 - **What held:** it compared the copy against a straight replay at 22 to 27 ticks of each of six scenes by the transcript (0, 1, every early mark and the ticks either side, the end), the gate's two hours at six ticks, and two scenes by the acts. Every copy's logs were the straight replay's, and every world handed over was the straight replay's, state and logs, with nothing of a parting said. The copy shares nothing with the world handed over that it changes. The marks by the clock are counted alike at the save and at the load. Its plant, the one tick more of `check_to` left out, failed truths 7-905 a and h.
 - **Mended from its findings:** a save of this build too short for a mark was told it was made before the marks and was not checked (truth 7-905 k); where the copy cannot run on, only one log's unchecked stretch was said (each is now); a notes count could read "34 of 2 entries" (now set beside what the play wrote); a hull whose log was empty at the save had no hull log (now kept); the copy's keeping of each door act's number was tested by nothing (now read in 7-905 a).
 - **Left as it is, said here:** a refused load to a tick says "Its checkpoint was not used: the game is loaded to tick N, short of its end." On that path, and only there, the sentence is about the checkpoint, and says why it was not read.
+
+### 11.8 The tiers of this pass
+
+Run on e5960509 (this pass with the trunk at b5c3095c merged), Python 3.11.18, as the lead's E asks: the fast tier whole, and the slow tests of the files touched; the cloud's slow tier whole is the lead's, at the gate. The hash named adds to e5960509 this section and the trunk merged again at 3e77969e, which brings documents under `docs/dev/` and no code, test or data.
+
+| Run | Passed | xfailed | Failed | Time |
+|---|---|---|---|---|
+| fast 0/2 | 5057 | 0 | 0 | 4835 s |
+| fast 1/2 | 5594 | 1 | 1 (truth 7-284, a known flaky test) | 4832 s |
+| **fast, whole** | **10651** | **1** | **1** | |
+| slow, `tests/test_replies_placed.py` (`--slow -m "slow and not pace"`) | 6 | 0 | 0 | 67 s |
+| slow, the suites of the replay by the acts (`test_replay`, `test_between_hulls`, `test_director`, `test_door_follows`, `test_agents`, `test_agent_api`, `test_aboard_another`, `test_prize_scenarios`, `test_far_hail`, `test_knowledge`) | 51 | 0 | 0 | 175 s |
+
+- **Truth 7-284** failed in fast shard 1 on its timing: `assert now < 1.25 * then`, with now 0.0155 s and then 0.0088 s, under a loaded shard. It is on the brief's list of known flaky tests. Run alone five times, it passed five times (1.12 s to 1.19 s). It is not mended.
+- Lint (`ruff check .`, `ruff format --check .`) is clean.
+- No pin of the trunk's moved in this pass. The words of this package's own truths moved as section 11.2 lists. Truth 7-907 was placed in the slow tier (C3).
