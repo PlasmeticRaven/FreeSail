@@ -1897,3 +1897,31 @@ same checks, over more tiles. New truths: 7-969 (every level-2 land cell above t
 the region's bounds; the bytes), 7-970 (the ports' 1″ pieces, sampled; the held counts and the
 bytes), 7-971 (the works by the period and by place, with named samples) and 7-972 (the
 breakwater's line).
+
+**The independent reader** (a reader other than me, on 2c061a27) ran the five tests. It passed
+7-954, 7-969, 7-970, 7-971 and 7-972, and the refactor. It found no path where Cartagena's
+piece would take a different branch than before: the same ground, pins and features, and the
+figures in the same order.
+
+It named limits, not losses:
+- 7-969 compares the mask held and not the values; the bytes guard those, by 7-954's hashes.
+- 7-970 is sampled, 3,000 points a port.
+- 7-971 has no named sample for Royal William Yard or Bloscon, whose held ground is barely
+  lowered. Its except boxes are checked by name, not by what they cover.
+- 7-972 reads nine points along the breakwater's line, about 150 m apart.
+
+### The gate on 2c061a27
+
+Run whole on 2c061a27, the trunk's 2204b528 merged (no file of mine moved there since):
+
+| Run | Result | Time |
+|---|---|---|
+| `ruff check .`, `ruff format --check .` | clean | |
+| the name sweep over the changed files | clean | |
+| `tests/test_heights.py`, `test_knowledge.py`, `test_chart.py`, `test_chart_audit.py` with `--slow` (the audit's full sweep in it) | 199 passed | 0:04:04 |
+| the fast tier whole (the audit's sampled grid in it) | 10,658 passed, 1 xfailed | 1:28:00 |
+| every depth tile's SHA-256, before and after | 2,547 of 2,547 byte for byte | |
+
+The slow tier whole is the cloud's, at the lead's gate. **The stamps:** the game's build stamp
+(`rules_fingerprint()`) is 4ffeebd4d37e1ff7, moved by the code, the data and the works. This
+section is a document only.
