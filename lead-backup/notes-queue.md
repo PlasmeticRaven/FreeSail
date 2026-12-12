@@ -1490,3 +1490,10 @@ READERS OUT: R1 (138 saves) only.
 == 2026-12-12 06:24 UTC ==
 CHART SESSION's NOTE (06:22): where the coast ends. RULED AS PROPOSED (trig_01MdTAq2sK6XwXo6D9GkN1fn fired 06:23): 5 km of navigable water (level-2 depth > 2 m) + 300 m of any chart water + each port's 1" piece whole; inland as the model gives it. Hensbarrow's china-clay tips (364 m, 7.4 km in, seen from St Austell Bay): LEFT, written in a list for the owner at the next gate. Port pieces' boxes from the shipped scenarios/ports. The Plymouth breakwater (begun 1812): FOLLOW THE DEPTH CHART; the question of the period is the owner's (7c). Channel Islands -> channel-mid. Channel-west full detail = 4.23 M cells, ~5.1-6.4 MB. RECORDED (CarriedForward section 7; pushed; key check 26 passed).
 OWNER TO BE TOLD: the 5 km rule; Hensbarrow; the breakwater question.
+
+== 2026-12-12 06:53 UTC (check-in) ==
+136 RUN 248 ATTEMPT 2: SHARD 0 GREEN; shard 2 IN PROGRESS (everything else green). WHEN shard 2 is green: MERGE. REHEARSED in $S/wt136b on trunk d9039880: merge CLEAN (no conflict, TuningNotes auto-merged); rehearsed tree e1d4b5c8 = gated tree 6c47c581 + 147-1b's 20 files + my docs + the licence files. Running on it (bg): tests/test_friend_and_foe_136.py (fast), test_heights, test_flags, test_knowledge -> $S/merge136-rehearsal.log.
+128-3: CHECK 2035 GREEN (six jobs, Linux + Windows, on efabb6ba's staged tree); run 250 IN PROGRESS.
+TRUNK CHECK 2047: 3 jobs running, 3 queued. 138's check 2044 in progress.
+Readers out: R1 (138 saves).
+Branch heads moved, unnamed: charts 2c061a27, pkg-138 9e4a45c3, pkg-144 0044dd26. Unmoved: road 13b32572, 128-step3 efabb6ba, heave-to, tack a4d3bed1, xebec-words, seats, credits 70517db6, frame 85f37899.
