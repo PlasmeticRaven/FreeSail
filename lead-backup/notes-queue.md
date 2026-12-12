@@ -1497,3 +1497,10 @@ OWNER TO BE TOLD: the 5 km rule; Hensbarrow; the breakwater question.
 TRUNK CHECK 2047: 3 jobs running, 3 queued. 138's check 2044 in progress.
 Readers out: R1 (138 saves).
 Branch heads moved, unnamed: charts 2c061a27, pkg-138 9e4a45c3, pkg-144 0044dd26. Unmoved: road 13b32572, 128-step3 efabb6ba, heave-to, tack a4d3bed1, xebec-words, seats, credits 70517db6, frame 85f37899.
+
+== 2026-12-12 07:00 UTC ==
+*** 136 PASS 2 MERGED *** run 248 attempt 2: shards 0 and 2 GREEN (all else green at attempt 1); check 2028 green; both readers pass. Rehearsal's tests on the merged tree: 96 passed. MERGED --no-ff 2743bb18 at a0a79b6c (merged tree e1d4b5c8 = the rehearsed tree = gated 6c47c581 + 147-1b's 20 files + licence files + my docs); stamp 96d392e93f19597c. RECORD before "## Package 70"; row 136; faults 115, 116, 117, 119 written; fault 96's text corrected (the event not added); NUDGE 247. Key check 26 passed BEFORE the push. PUSHED 74cea572.
+TRUNK CHECK 2053 = 48944397749 on 74cea572 (queued): READ IT AND TELL THE OWNER (2047 was cancelled by this push; 2053 covers the licence push, the heights merge and 136).
+TRUNK's HASH SENT (06:59, each fired, no text): 128-3 (trig_01W9MByyW43wEUqpVz6FgEts: second merge + nine small things from N1/N2), the road (trig_01U2ACn2jQe2gkK4KunL4toL), 144 (trig_014qciPk2nWJnVhKQ5G4HaEn). 136 ITSELF: trig_01JpAreddhzfLuRd4cmz8dZq created, stamped 07:00: FIRE IT at or after 07:00 (no follow-up to be started: owner's word).
+138: still waits on R1 (the ten saves); then one message with R3's M1-M6 + 7-900 + the trunk's hash (its tests ran on a scratch tree with 136: only 7-900 failed).
+NEXT NUDGE 248. NEXT FREE FAULT 120.
