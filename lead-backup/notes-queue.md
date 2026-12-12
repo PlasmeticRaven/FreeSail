@@ -1517,3 +1517,10 @@ NO READERS RUNNING. All builders at work: 128-3, the road, 144, 138 (each one co
 TACK READING NAMED AGAIN (ships session, ~07:27): a4d3bed1, report 80326a18 (fast six jobs green run 2032; every_hull 1,521; slow 774 + 9 xfailed; fifteen pinned days the same as aad5a402). STAGED $S/wt90tack on trunk 21cb4e84 (holds 136): TuningNotes conflict kept both (trunk 45,333 + theirs 45,465 lines all in order; $S/tn_res2.md); lint/sweeps/gen clean; tree b67dbc6f. Pushed claude/trial-2 02ecf4cb (its six-job check runs from the push; WHOLE SUITE HELD for the hash with the small commit). READERS RESUMED on $S/rev90tack (re-made): T1 code a374cc48a8d6b76b4 (T1/pass2), T2 runs a2f86dbf642053d99 (T2/pass2; incl. every wear at its limit on the 22, staged vs trunk, 960 s on).
 NUDGE 249 PUSHED: RULED the OTHER road for A1b (the 74 in 25 kn by night: words true of the yards, yards left, the order named); the wear's own end (1.6 kn sternway said "Wore ship") into the same small commit if the same reading, else fault 121; name the hash that holds the small commit. NEXT NUDGE 250. NEXT FREE FAULT 121 (reserved for the wear's own end if carried).
 OWNER TO BE TOLD: the ruling on the seventy-four.
+
+== 2026-12-12 07:44 UTC (check-in) ==
+TRUNK CHECK 2053 (74cea572): all six jobs IN PROGRESS.
+128-3's RUN 250 on efabb6ba's staged tree WITH ITS OWN WORKFLOW: lint, the browser plans, ALL SIX SLOW SHARDS GREEN at the first attempt (pace queued, informative); check 2035 green. => its slow tier is whole on its workflow; tell the builder with its next message. Its branch moved: 04cb4535 (unnamed).
+138's check 2044: five of six green, one Windows job running. Its branch c20b1427 (unnamed).
+Tack reading's check 2057 = 48947335046 (claude/trial-2, a4d3bed1 staged) queued. Readers T1, T2 out.
+144's branch 367f7ee4 (unnamed). Road 13b32572 unmoved yet. Charts 2c061a27. Ships: heave-to 2df623fa, xebec-words 0e84ea76, seats 27b51b3c, credits 70517db6, frame 85f37899.
