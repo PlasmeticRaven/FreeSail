@@ -1566,3 +1566,24 @@ advice.
    - **The chart build's own `build_hash`,** computed as the build computes it, is now
      09f9710640176e68 (3380d1058ed21a4a on the trunk). The manifest still records
      aeb1e9676898bb7b, the last full build's, as its head now says.
+
+### The gate on eb163ca7
+
+The second pass (the list of 19:46, the owner's word of 19:51, the measures of 20:28 and
+21:00, the fourth case, the licence of 21:25) is whole at eb163ca7. The trunk has moved since
+ed201d4d only in `client/`, `docs/dev/` and `tests/test_page_keys.py`, none of them a file of
+this package, so it is not merged again. Each tier was run whole, in its own run, on eb163ca7:
+
+| Run | Result | Time |
+|---|---|---|
+| `ruff check .`, `ruff format --check .` | clean | |
+| the name sweep over the changed files | clean (branch names only) | |
+| the fast tier whole (the audit's sampled grid in it) | 10,640 passed, 1 xfailed | 1:02:34 |
+| the slow tier whole (`--slow -m "slow and not pace"`, the audit's full sweep in it) | 809 passed, 9 xfailed | 1:36:53 |
+| the pace tests alone and last (`--slow -m pace`) | 16 passed | 0:05:41 |
+| every depth tile's SHA-256, before and after | 2,547 of 2,547 byte for byte | |
+
+**The stamps at eb163ca7:** the game's build stamp (`rules_fingerprint()`) is
+0c6a7c4c36bc4419; the chart build's own `build_hash` computes to 09f9710640176e68 (the
+manifest records aeb1e9676898bb7b, the last full build's). This section is a document only:
+it moves neither stamp nor any test.
