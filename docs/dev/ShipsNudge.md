@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 03:04 UTC (THE GAME's LICENCE IS SETTLED: the PolyForm Noncommercial License 1.0.0, by the owner's word; the file LICENSE is on the trunk; the credits tab says it in plain words and names the file, the download carries it and stops saying MIT; merge the trunk, then the credits hash may be named). Nudge number: 243.
+Latest note: 2026-12-12, 05:11 UTC (THE VIEW's STEP 3: "The colours hauled down, the sun being set." agreed; "at quarters or in action" as built stands; the owner's "Yes, all three" recorded as relayed; the tartane's note is carried fault 118). Nudge number: 245.
