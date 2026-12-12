@@ -1213,3 +1213,68 @@ in her tuning notes:
   hand, and its polacre pins are the engine's.
 
 Everything else waits as §33 says: the words hash and the tack reading, then her gale day.
+
+## 2026-12-12: the trunk and the tack reading as named, merged on her branch; nothing of hers moves
+
+### 37. A finished step, then held for the words hash
+
+The coordinating session named the tack reading at aad5a402 (its report d4850dbe) and offered to
+let the scratch merge go up, its cloud run cancelled. The container had restarted in the night,
+so I put the work on her branch rather than leave it in the scratch area. It went up as
+a7c9e070, four commits on her own line:
+- **95a61823**, the trunk at 549ba8c8 as a merge commit (the anchor words, package 135's view,
+  the land's heights). The polacre isn't on the trunk yet, so her rows stand alone.
+- **64663fed**, her rows in the anchor words' two tests (§33).
+- **cb9a9a82**, the lead's nudge 235 on `LIES_TO_KN` (§36).
+- **a7c9e070**, aad5a402 as a merge commit.
+
+The cloud run this push started (48913274588) is cancelled. Both tiers run on her final hash.
+
+**The merges.** Both conflicted in `docs/dev/TuningNotes.md` alone.
+- **The trunk's:** both sides' sections kept, hers first.
+- **The tack reading's:** her branch held that hash's section from 0d34916e, which aad5a402 has
+  rewritten and placed after the trunk's sections. Her copy was the base's section line for
+  line, and every one of its lines is in aad5a402's version, so the section is kept once, in its
+  new form, after the trunk's step-1b section.
+- No line of either side is lost; checked for both parents against the result.
+
+**What the tack reading moves of hers: nothing.** Measured on a7c9e070 by her tests' own form
+(seed 7, plain sail by the wind; 25 kn for the put-about):
+
+| Her order | On 057a60b9 (0d34916e) | On a7c9e070 (aad5a402) |
+|---|---|---|
+| The King's `tack ship` | 450 s | 450 s |
+| The King's `wear ship` | 576 s | 576 s |
+| The King's `put her about`, 25 kn | 569 s | 569 s |
+| The trader's `tack ship` | 965 s | 965 s |
+| The trader's `wear ship and leave the lateens` | 290 s | 290 s |
+| The trader's `tack ship and leave the lateens` | 271 s | 271 s |
+| The trader's `wear ship`, her lateens changed | 970 s | 970 s |
+| The King's mizen in her tack | eased 82–248 s at 85°, drawn to 24.3, 66.1° off at 600 s | the same |
+
+As the coordinating session expected, the reading is for a rig that backs its yards, and none of
+hers do.
+
+**The schooner-mast pin** (§27; the lead's nudge 209). aad5a402 declares it: the polacre probe
+says "Rise main tack and sheet. Mainsail haul" at 16.9 kn, and nothing at 17.0. Her rows in that
+file agree: the guard reads 24 files, and the fore-and-afters include her two. The file passes
+whole.
+
+**From the cloud**, for the record: the run on 89744917 (§29's rows) has finished. Its two
+failed shards, one on Ubuntu and one on Windows, each failed that one `[polacre]` case alone, of
+4,032 and 4,031 tests. Everything else passed on both.
+
+**Checks on a7c9e070:**
+- Her tests and every file that holds her rows, fast tier, four workers: **1,457 pass, none
+  fail**. The files: her own, the tack reading, the schooner mast, the whole lateens, the anchor
+  words, the lee ports, the yard levels, the probes, the WebGL ship and its depth, the view's
+  payload, the boats towed, laid afloat, the bill's marines, the Neufchâtel's roles, the
+  conftest lists.
+- §7.3: the generator writes 24 files, 0 differ; `tools/check_viewer_guns.py` is clean.
+- ruff clean; no CR. The wind guard reads 19 calls, all through the units' own function.
+
+**Held** for the words hash (0e84ea76, its long days still running). When it is named:
+1. Merge it as a merge commit, keeping both sides in the tuning notes and `tests/conftest.py`.
+2. Her gale day, run once with both in.
+3. §15 rewritten.
+4. Both tiers on her final hash beside the base's.
