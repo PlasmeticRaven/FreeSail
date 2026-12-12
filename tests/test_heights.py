@@ -1098,6 +1098,10 @@ def test_truth_7_963_the_works_file_and_the_steps_the_works_leave_in_the_layer(c
         ("cartagena-town-roofs: the most lowered", 135394, -3549, 34.1, 9.9),
         ("cartagena-town-roofs: the highest lowered", 135345, -3454, 55.3, 44.7),
         ("cartagena-north-roofs: north of the town's area", 135419, -3536, 25.8, 12.8),
+        # the block west of the tank farm, its top (the independent reader of d5894c2d: its
+        # record's highest is a hill's edge, kept, so only a sample shows it gone)
+        ("escombreras-west-block: the block's top", 135253, -3404, 25.2, 5.2),
+        ("escombreras-west-block: beside it", 135254, -3404, 24.5, 4.8),
     ):
         got = layer.value(lat_sec + 90 * 3600, lon_sec + 180 * 3600)
         assert got is not None and round(got, 1) == after, (work, got)

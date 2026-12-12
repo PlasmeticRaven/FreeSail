@@ -1769,6 +1769,16 @@ tiles. Held counts are unchanged: "1s" 82,476 and "2" 9,104.
 | Truth | Old | New | Why |
 |---|---|---|---|
 | 7-961 | "not under the repository's MIT licence" stands beside the tiles | the tiles "go out under the terms of the licence they were made under", and no file beside the data, nor the manifest, names the game's licence; the tide's and the period works' sources, each with its licence, in the attribution | e, and the owner's licence |
-| 7-963 | three works, two unmended; `after < model - 10` | four works (the block's record pinned: 210 samples, 95 lowered, 31.4 m highest kept, 20.3 m most); three unmended, the bump named; the empty check gone | c, d |
+| 7-963 | three works, two unmended; `after < model - 10` | four works (the block's record pinned: 210 samples, 95 lowered, 31.4 m highest kept, 20.3 m most; and two samples of its top, 25.2 m by the model to 5.2 m in the layer, and 24.5 to 4.8); three unmended, the bump named; the empty check gone | c, d |
+
+**The independent reader** (a reader other than me, on d5894c2d) ran the four and passed each:
+7-968 (a real figure in a band), 7-963 (only the empty check dropped), 7-966 (the old point
+reads 59.3 m, so moving it back fails) and 7-961 (restoring the MIT sentence fails its check on
+the three files). **One gap, mended in the next commit:** nothing read the layer inside the new
+block, whose record's highest is a hill's edge kept, so a layer rebuilt with the block standing
+would have passed. Two samples of its top are pinned now. It noted, not asked: the "go out under
+the terms" phrase was in the file before, so the guard is the check that no licence of the game
+is named; and the loop over the attributed sources leaves HOMONIM and Histolitt, which are not
+attributed (not used), to the older checks.
 | 7-966 | the Podadera at 37.583 N 0.99 W | at 37.5836 N 0.9903 W, the layer 90.9 m there | d |
 | 7-968 | the median rounded to 0.53 | within 0.02 of 0.53 | b |
