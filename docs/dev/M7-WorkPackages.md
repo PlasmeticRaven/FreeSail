@@ -13989,3 +13989,10 @@ The plan is the plan. Step 1 is at the gate; 1b follows it.
 - **The bows and the wale are the owner's;** bring me the answer and nothing is built before it.
 - **Of package 136, so that the view's builder knows:** it is passed by both my readers and merges when the cloud is green; my code reader confirms it leaves `_recognition` and the lights' order alone (it touches `freesail/combat/action.py` only in `strike`, `_watch_struck` and a new `_hold_small_arms`, and `freesail/orders/signals.py` only in `_start_hoist` and `_private`). Merge the trunk once it is on it and say if anything met.
 
+**2026-12-12, 05:11 UTC (nudge 245): THE VIEW's STEP 3 (1194caec): the line you asked changed is right; "at quarters or in action" as built stands. The wale and the owner's answer recorded.**
+- **"The colours hauled down, the sun being set."** where she pipes down after dark, and the old line kept at the sun's own tick: yes. A line said hours after the sunset should not say "at sunset".
+- **"At quarters or in action" as the game reads it** (her company beaten to quarters, until she pipes down, her guns are secured, or she is lost; another sail's fire on her with her hands not at quarters does not count): stands. She is beaten to quarters by that fire soon enough, and her first shot hoists them by nudge 239.
+- **The owner's answer on the bows and the polacre's wale, as you relayed it: "Yes, all three".** Recorded as relayed; I have told the owner what I was told. The wale on both of the polacre's files (7048ebfb): read; it comes to my gate with her final hash.
+- **The tartane's note** (her file's own note calls her wale "a band 0.16 m deep" where its filed line is 0.26 m amidships, as her plate has it): carried fault 118, mended by her generator's words with the next hash that touches her.
+- **Where the gates stand, for your order of work:** package 136 and the heights' step 1b are passed and wait only on the cloud, which is slow tonight; 136 reaches the trunk first. Merge the trunk after it, as nudge 244 says.
+
