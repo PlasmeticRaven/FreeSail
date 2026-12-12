@@ -45455,3 +45455,49 @@ Its pinned comment's 6e88e97cbdffac7b was already stale on step 2 here (ed2d6036
 old letters' save (`tests/test_letters.py`) and the officer's brief (`tests/test_officer.py`)
 pass unmoved. The other long days, the trunk and step 2 beside step 3, are in the report's
 section 0 from the tiers.
+
+### Step 3's second hash (nudge 239): the shot by night, the top lights, a game begun by night
+
+The lead's nudge 239 ruled step 3's questions: items 1, 2 and 4 built here, the sun's whole
+degree standing. The rules' fingerprint moves again: 4ad727cc496dd152 on the first hash
+(44d95e36), 2c71b53dad58cc3f on this one. Each rule of the game here is the owner's to overturn,
+and each lives in one function:
+- her colours by the hour, her own or false, down at sunset and up at sunrise as they were:
+  `freesail/world/signals.py`, `colours_by_the_hour` (false colours stood at sunset on the
+  first hash; they come down now);
+- her true colours hoisted for the action at a shot fired while they are down by the hour alone:
+  `colours_for_the_action`, called from `freesail/combat/action.py`, `_colours_for_the_action`;
+  struck stays struck, and colours hauled down by order stay down;
+- a game begun by night begins with them down by the hour unless the scenario says:
+  `player_locker`, with `World.began_in` (`freesail/core/world.py`);
+- an order's colours stand: `freesail/orders/signals.py`, `_haul_down_colours`, which takes
+  colours down by the hour into the order's keeping;
+- what flies where is set again at once when the sun or the action moves her colours
+  (`_flags_follow`), as at an order;
+- fault 112: `hoist the lights` reads its form by its verb, and the top lights are hoisted.
+
+**Every pinned long day, the first hash (44d95e36) beside this one: the same.** There are 20
+logs of 17 tests, each the same event for event (the report's section 5 lists them). None
+fights or begins by night. The two squadron files' days, truths 7-154 and 7-155, are the same
+in every hull's log. On both hashes the blockade's commodore shows her top lights at 38640: a
+ship under the squadron's orders performs that order by its words (`far_perform`), and fault
+112's form was never on her road.
+
+**Pins moved: the first hash's colours by the hour, left behind there.** Nine days failed on
+44d95e36 as they do here before the move: the colours' lines at sunset and sunrise, one to four
+a day, were added to days whose pins the first hash did not move. Each new log is step 2's
+(0e7c5565) event for event, its tick, kind, words and data, with the colours' lines alone
+added. Truth 77 and the fake captain's lines follow the cruise's and the merchant's pins.
+
+| The pin | Step 2 | Now | The lines added (tick) |
+|---|---|---|---|
+| `GATE_5B_LINES`, `_DIGEST` | 751, d3792881deae512b | 752, 37f536d64462baa6 | down 58060 |
+| `GATE_5B_SCHOONER_LINES`, `_DIGEST` | 790, bdb723da75ff6a69 | 791, 7016a563d1e34f31 | down 58060 |
+| `GATE_5C_CRUISE_LINES`, `_DIGEST` | 2268, 2d6f7f84bed551da | 2272, fd440ab13c88234a | down 50841, 137238; up 79271, 165777 |
+| `GATE_5C_MERCHANT_LINES`, `_DIGEST` | 3139, fdae7756e8885464 | 3141, af2743b60faff292 | down 54259; up 82722 |
+| `GATE_6A_INTENT_LINES`, `_DIGEST` | 2108, de33d6ed41f12624 | 2110, a9852f60ae096994 | down 54277; up 82776 |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (its lines the merchant's and 12) | 3151, f6b4bac4104526ad | 3153, 0759b38cdc3c2bea | down 54259; up 82722 |
+| `TRIAL_STATION_GALE_LINES`, `_DIGEST` | 1749, e33d489c0666e887 | 1750, f3142a6028431da4 | down 57582 |
+| `TRIAL_TRADE_STRANGER_LINES`, `_DIGEST` | 1347, b671f1c835ad9076 | 1348, 41d9f99dada4391e | down 57820 |
+| `TRIAL_TRADE_THICK_LINES`, `_DIGEST` | 429, 254ad5d9aa78d1ce | 430, 230c27ef633c1df3 | down 50976 |
+

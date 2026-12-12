@@ -577,7 +577,9 @@ def _execute(ship: Any, order: Order) -> Result:
         text = "The signal hauled down: " + "; ".join(h.words() for h in down) + "."
         return "signal.down", text, {"verb": verb, "level": 1}
     if verb == "hoist the lights":
-        m = _FORMS[10][1].match(low)
+        # its form by its verb (fault 112: by its place, `_FORMS[10]`, it read "haul down the
+        # signal"'s, matched nothing, and every light hoisted was the stern lantern)
+        m = _form_of(verb).match(low)
         which = (m.group("which") if m else "lights") or "lights"
         kind = "top lights" if "top" in which else "stern lantern"
         locker.lights = kind
@@ -720,6 +722,12 @@ def _haul_down_colours(world: Any, locker: Any, tick: int) -> Result:
     if c.state == "struck":
         return ("action.struck", "The colours are struck already.", {"level": 1})
     if c.state == "none":
+        if S.down_by_the_hour(c):
+            # down by the hour, now by order (package 135, step 3; the lead's nudge 239): they
+            # stay down at sunrise and in action, and a shot under them is what the law says
+            c.by_hour, c.hour_state = None, ""
+            text = "No colours are flying: they stay down by order."
+            return ("colours.changed", text, {"level": 1, "state": "none"})
         return ("colours.changed", "No colours are flying.", {"level": 1, "state": "none"})
     # under fire, hauling down the colours is the strike by the custom of the sea
     keeper = (getattr(world.ship, "extra", None) or {}).get("damage")

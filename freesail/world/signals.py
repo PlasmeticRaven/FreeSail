@@ -43,6 +43,7 @@ from typing import Any
 import yaml
 
 from freesail import units
+from freesail.core.sun import DAY
 
 __all__ = [
     "BOOK_FILES",
@@ -555,9 +556,12 @@ class Colours:
     # the period's sign of a prize; "" and 0 else, and in a checkpoint from before
     over: str = ""
     over_since: int = 0
-    # package 135, step 3 (the lead's ruling 3): the tick the sun hauled them down
-    # (`colours_by_the_hour`), None while they are as an order or the scenario left them
+    # package 135, step 3 (the lead's rulings 3 and of nudge 239): the tick the sun hauled
+    # them down (`colours_by_the_hour`; 0 for a game begun by night, `player_locker`), and the
+    # state they were in ("shown" or "false"), hoisted again at sunrise; None and "" while they
+    # are as an order, the action or the scenario left them, and in a checkpoint from before
     by_hour: int | None = None
+    hour_state: str = ""
 
     @property
     def shows(self) -> bool:
@@ -1430,24 +1434,40 @@ def far_perform(world: Any, vessel: Any, order: str) -> str:
 
 def player_locker(world: Any) -> Locker:
     """This World's own ship's locker, her colours filled with her nation at the first
-    asking (a King's ship wears them from the start; the scenario may say `none`)."""
+    asking (a King's ship wears them from the start; the scenario may say `none`). A game
+    begun by night begins with them down by the hour, unless her scenario says what she
+    shows (package 135, step 3; the lead's nudge 239): hoisted at the first sunrise, or for
+    the action at her first shot (`colours_by_the_hour`, `colours_for_the_action`)."""
     locker = locker_of(world.ship)
     if not locker.colours.nation:
         scenario = getattr(world, "scenario", None)
-        state = str(getattr(scenario, "colours", "") or "shown")
-        set_colours(locker.colours, getattr(world, "nations", None), state, own_nation(world), 0)
+        said = str(getattr(scenario, "colours", "") or "")
+        nations = getattr(world, "nations", None)
+        set_colours(locker.colours, nations, said or "shown", own_nation(world), 0)
+        if not said and getattr(world, "began_in", DAY) != DAY:
+            # her own colours filled in, then down by the hour from the game's first tick
+            set_colours(locker.colours, nations, "none", "", 0)
+            locker.colours.by_hour, locker.colours.hour_state = 0, "shown"
     return locker
 
 
+def down_by_the_hour(colours: Colours) -> bool:
+    """Whether her colours are down by the hour alone (package 135, step 3): hauled down by
+    the sun, or down from a game begun by night, and moved by no order or action since."""
+    hauled = getattr(colours, "by_hour", None)
+    return hauled is not None and colours.state == "none" and colours.since == hauled
+
+
 def colours_by_the_hour(world: Any, rising: bool) -> str | None:
-    """Her colours by the hour (package 135, step 3; the lead's ruling 3): hauled down at
-    sunset where her own colours fly, and hoisted again at sunrise where the sun hauled them
-    down and no order has moved them since; by night they are shown only by order. False
-    colours, the ensign union down, a flag of truce and colours struck are each an order's
-    or the action's, and stand, as do colours hoisted by order in the night. The World's own
-    ship's alone, at the sun's crossing (`World._tick_sun`), where she keeps a locker (a hull
-    with no store of her own keeps none, and flies nothing served); the log's words, or None
-    where nothing changed."""
+    """Her colours by the hour (package 135, step 3; the lead's ruling 3, and nudge 239):
+    hauled down at sunset, her own or false, and hoisted again at sunrise as they were, where
+    the sun hauled them down and no order or action has moved them since; by night they are
+    shown only by order, or for the action (`colours_for_the_action`). The ensign union down,
+    a flag of truce and colours struck are each an order's or the action's, and stand, as do
+    colours hoisted by order in the night and colours hauled down by order. Every World's own
+    ship, a crewed hull's as the game's, at the sun's crossing (`World._tick_sun`), where she
+    keeps a locker (a hull with no store of her own keeps none, and flies nothing served);
+    the log's words, or None where nothing changed."""
     ship = getattr(world, "ship", None)
     if getattr(world, "is_observer", False) or not isinstance(getattr(ship, "extra", None), dict):
         return None
@@ -1455,17 +1475,52 @@ def colours_by_the_hour(world: Any, rising: bool) -> str | None:
     nations = getattr(world, "nations", None)
     tick = int(world.clock.tick)
     if not rising:
-        if colours.state != "shown":
+        if colours.state not in ("shown", "false"):
             return None
+        colours.hour_state = colours.state
         set_colours(colours, nations, "none", colours.nation, tick)
         colours.by_hour = tick
+        _flags_follow(world)
         return "The colours hauled down at sunset."
-    hauled = getattr(colours, "by_hour", None)
-    colours.by_hour = None
-    if hauled is None or colours.state != "none" or colours.since != hauled:
+    down = down_by_the_hour(colours)
+    was = getattr(colours, "hour_state", "") or "shown"
+    colours.by_hour, colours.hour_state = None, ""
+    if not down:
         return None
-    set_colours(colours, nations, "shown", colours.nation or own_nation(world), tick)
+    nation = colours.nation if was == "false" else colours.nation or own_nation(world)
+    set_colours(colours, nations, was, nation, tick)
+    _flags_follow(world)
     return "The colours hoisted at sunrise."
+
+
+def colours_for_the_action(world: Any) -> str | None:
+    """Her true colours hoisted as she opens fire by night, where they are down by the hour
+    alone (package 135, step 3; the lead's nudge 239): the custom of a ship going into action,
+    and the law's, which reads a shot under no colours as a pirate's act
+    (`combat.action._recognition`, unchanged). False colours hauled down at sunset give way to
+    her own; colours struck, or hauled down by order, stay down, and the shot is what the law
+    says. Every World's own ship, a crewed hull's as the game's; the log's words, or None
+    where nothing changed."""
+    ship = getattr(world, "ship", None)
+    if getattr(world, "is_observer", False) or not isinstance(getattr(ship, "extra", None), dict):
+        return None
+    colours = player_locker(world).colours
+    if not down_by_the_hour(colours):
+        return None
+    own = own_nation(world)
+    set_colours(colours, getattr(world, "nations", None), "shown", own, int(world.clock.tick))
+    colours.by_hour, colours.hour_state = None, ""
+    _flags_follow(world)
+    return f"The colours hoisted for the action: {colours.words(getattr(world, 'nations', None))}."
+
+
+def _flags_follow(world: Any) -> None:
+    """What flies where set again at once (`flags.refresh_world`), as at an order of the
+    colours: the list the viewer serves is not left to the look's next minute, nor kept where
+    no look runs, after the sun or the action moved her colours (package 135, step 3)."""
+    from freesail.world.flags import refresh_world
+
+    refresh_world(world)
 
 
 def own_id(world: Any) -> str:

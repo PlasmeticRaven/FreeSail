@@ -968,6 +968,9 @@ class World:
             self.origin.lat_deg if self.origin is not None else self.scenario.latitude_deg
         )
         self._daylight = self.daylight
+        # The light the game began in (package 135, step 3; the lead's nudge 239): a game
+        # begun by night begins with her colours down by the hour (`signals.player_locker`)
+        self.began_in = self._daylight
         # The sun served to the view (package 135, step 3; `sun.Sun.served`): worked on the
         # tick its whole minute begins and kept, the moment it stands for beside it
         self._sun_served: tuple[datetime, int, float] = self._sun_worked()
@@ -1900,11 +1903,11 @@ class World:
             rising = True
         if rising is not None:
             # her colours by the hour (package 135, step 3; the lead's ruling 3)
-            from freesail.world.signals import colours_by_the_hour
+            from freesail.world.signals import colours_by_the_hour, player_locker
 
             words = colours_by_the_hour(self, rising)
             if words:
-                state = "shown" if rising else "none"
+                state = player_locker(self).colours.state
                 self.record(Severity.ROUTINE, "colours.hour", words, data={"state": state})
 
     # -- the weather (spec M5 §2, §3, §5) ------------------------------------------

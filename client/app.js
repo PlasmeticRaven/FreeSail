@@ -343,10 +343,14 @@
     if (band.scrollWidth > band.clientWidth) band.style.whiteSpace = "normal";
   }
 
-  /** The SVG's own layers shown again, as the SVG view draws them. */
-  function svgLayersShown() {
+  /** The SVG's own layers under the canvas: each of `hidden` (the layers' classes) hidden, the
+   *  rest shown as the SVG view draws them. */
+  function svgLayers(hidden) {
     Array.prototype.forEach.call(svg.querySelectorAll(".sky, .sea, .sea-line, .effects"), function (e) {
-      e.style.display = "";
+      var hide = hidden.some(function (k) {
+        return e.classList.contains(k);
+      });
+      e.style.display = hide ? "none" : "";
     });
   }
 
@@ -357,7 +361,7 @@
     svg.style.background = "";
     var sky = svg.querySelector(".sky");
     if (sky) sky.style.fill = "";
-    svgLayersShown();
+    svgLayers([]);
     viewControls();
   }
 
@@ -419,11 +423,12 @@
       // sky, sea, sea line and effects hidden under it
       glView.cam.tilt = made.orbit.tilt;
       glView.cam.zoom = made.orbit.zoom;
-      Array.prototype.forEach.call(svg.querySelectorAll(".sky, .sea, .sea-line, .effects"), function (e) {
-        e.style.display = "none";
-      });
+      svgLayers(["sky", "sea", "sea-line", "effects"]);
     } else {
-      svgLayersShown();
+      // the fixed view's sea is the WebGL's, the panel's whole width (nudge 194): the SVG's sea
+      // and sea line, drawn to her box's width alone, are hidden under it, or they show through
+      // the WebGL's horizon, a row it covers only in part, as a dark line within the box
+      svgLayers(["sea", "sea-line"]);
     }
     canvas.hidden = false;
     made.ms.skeleton = t1 - t0;

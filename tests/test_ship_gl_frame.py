@@ -4,7 +4,8 @@ light"): the WebGL view's frame and light in the page, as the pilot drew them.
 - **The sea and the sky to the canvas's edges** at three panel shapes: in the orbit, where the
   view opens, the WebGL's sky and sea fill the canvas to every edge; in the fixed view its sea
   runs the panel's whole width (nudge 194) under the SVG's sky; the canvas lies over the view's
-  whole box in both.
+  whole box in both. In the fixed view the sea meets the sky in one colour across the panel, as
+  the page shows it: the SVG's own sea, drawn to her box's width alone, never shows through.
 - **Her lanterns as served** (`snap.lights`): each served light drawn, and none other; the
   address's word (`&lanterns=`) over the served.
 - **The testers' switches,** read in one place: her hull lit flat by figure by default, as the
@@ -23,9 +24,11 @@ Skipped cleanly where Playwright, its browser, Pillow or WebGL2 is missing.
 
 from __future__ import annotations
 
+import base64
 import math
 import time
 
+import numpy as np
 import pytest
 
 sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
@@ -119,6 +122,75 @@ def test_the_sea_and_the_sky_reach_the_canvas_edges(gl_browser, gl_game, shape):
                 pg.click("#btn-view-eye")
             else:
                 assert got["svgSky"] not in ("", "rgba(0, 0, 0, 0)")  # the SVG's sky under it
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
+# the fixed view drawn now, its canvas read in the same task, and where the canvas lies
+HORIZON = """() => {
+  const A = window.FreeSailApp, cv = document.getElementById('ship-gl');
+  A.drawShip();
+  const r = cv.getBoundingClientRect();
+  return {url: cv.toDataURL('image/png'), w: cv.width, h: cv.height,
+          rect: [r.left, r.top, r.width, r.height], dpr: window.devicePixelRatio};
+}"""
+
+SEA_EDGE_ROWS = (-1, 3)  # the rows read about the canvas's sea's top: the sky's last, the sea's
+# first three
+SEA_EDGE_TOLERANCE = 4  # in any channel, of 255: the page's composite, not the drawing, judged
+SEA_EDGE_READ = 0.4  # the share of the panel's columns read at least (0.50 to 0.79 measured)
+SEA_EDGE_SLIP_PX = 2  # a column read only where its neighbours this far are open too: the
+# canvas lies on the page to a fraction of a pixel
+
+
+@pytest.mark.parametrize("shape", SHAPES, ids=[f"{w}x{h}" for w, h in SHAPES])
+def test_the_fixed_views_sea_meets_the_sky_in_one_colour_across_the_panel(
+    gl_browser, gl_game, shape
+):
+    """In the fixed view the WebGL's sea runs the panel's whole width (nudge 194), and the rows
+    where it meets the sky, the one its horizon covers in part among them, are one colour across
+    the panel as the page shows them. Before the mend the SVG's own sea and sea line, drawn to
+    her box's width alone, showed through that row as a dark line within the box (step 3's
+    pictures, the coordinating session's finding). Read where the canvas's own rows there are
+    the same as at its left edge, the sea's and the sky's alone: where her figures cross them,
+    or her lamps light the water, the columns are left out."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl", width=shape[0], height=shape[1])
+    try:
+        pg.click("#btn-view-eye")
+        pg.wait_for_function("document.getElementById('btn-view-eye').textContent !== 'fixed view'")
+        got = pg.evaluate(HORIZON)
+        assert got["dpr"] == 1
+        canvas = decode(got["url"])
+        cw, ch = got["w"], got["h"]
+        x, y, w, h = got["rect"]
+        assert abs(w - cw) <= 1 and abs(h - ch) <= 1
+        clip = {"x": math.floor(x), "y": math.floor(y), "width": cw, "height": ch}
+        png = pg.screenshot(clip=clip)
+        page = decode("data:image/png;base64," + base64.b64encode(png).decode())[:, :, :3]
+        assert page.shape[:2] == canvas.shape[:2]
+        alpha = canvas[:, :, 3]
+        top = int((alpha[:, 0] > 0).argmax())  # the sea's top row at the canvas's left edge
+        lo, hi = top + SEA_EDGE_ROWS[0], top + SEA_EDGE_ROWS[1]
+        assert 0 < lo and hi < ch, "a sea below a sky in the fixed view"
+        rows = slice(lo, hi)
+        ok = (abs(canvas[rows, :, :] - canvas[rows, :1, :]) <= 1).all(axis=(0, 2))
+        k = SEA_EDGE_SLIP_PX
+        open_cols = ok.copy()
+        for d in range(1, k + 1):
+            open_cols[d:] &= ok[:-d]
+            open_cols[:-d] &= ok[d:]
+        open_cols[:k] = open_cols[-k:] = False
+        read = open_cols.nonzero()[0]
+        assert open_cols.mean() > SEA_EDGE_READ, "her figures leave enough of the horizon open"
+        assert read[-1] - read[0] > 0.9 * cw, "the columns read run across the panel"
+        seen = page[rows, :, :][:, open_cols, :]
+        apart = abs(seen - np.median(seen, axis=1, keepdims=True)).max(axis=(0, 2))
+        off = read[apart > SEA_EDGE_TOLERANCE]
+        assert not off.size, (
+            f"the sea's meeting with the sky differs across the panel in {off.size} columns "
+            f"({off.min()} to {off.max()}): something under the canvas shows through"
+        )
         assert not pg.errors
     finally:
         pg.close()

@@ -186,7 +186,10 @@ TRIAL_STATION_GALE_FIRST_STATES = [
 # package 58b: 864 lines and 4cb58e9ec1ab55c0, aground at 41415; the tree before it
 # (872aa61) gives 857 and cefe2cf5136fb4d9, aground at 44332 (the pin was stale before 58b)
 # package 127: 26 turn-waits, 1 fill-away (1722 before), the states unmoved
-TRIAL_STATION_GALE_LINES = 1749  # package 88 (1014 on c168c51, aground 42394; 909 at 57)
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 1750, the colours hauled down at sunset (57582), the sun's own lines; every other
+# line the same (1749 before)
+TRIAL_STATION_GALE_LINES = 1750  # package 88 (1014 on c168c51, aground 42394; 909 at 57)
 # 75's words, passed by the lead by its lines (04f2fcd0fe9023a4 before); package 88
 # (93274bb5f658a34f on c168c51)
 TRIAL_STATION_GALE_DIGEST = (
@@ -197,7 +200,10 @@ TRIAL_STATION_GALE_DIGEST = (
     # a breeze" (carried fault 37a; 8123, 40061, 53221, 60020, 67190, 68960, 71079) and three
     # whose braces wait for hands say "Six yards to be braced ...; the braces wait their turn,
     # behind work the hands are still at" for "Braced six yards ..." (27c; 51558, 56025, 57873)
-    "e33d489c0666e887"
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (57582); every other line the same: was
+    # e33d489c0666e887
+    "f3142a6028431da4"
 )
 
 
@@ -399,7 +405,10 @@ TRIAL_TRADE_STRANGER_ANCHORED_TICKS: list[int] = []  # 88 ([51849] at 70; [53669
 # package 127: 23 turn-waits (1594 before), the states unmoved
 # package 133: 1336 lines for 1617 (the longer evasion: no beat back, no tack; as above)
 # package 90, T-w3: 1347 lines for 1336, the brig-sloop's wear at 52440 (as above)
-TRIAL_TRADE_STRANGER_LINES = 1347  # 1336 at 133; 1617 at 88 (1247 at 73; 1246 at 71; 1407 at 58b)
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 1348, the colours hauled down at sunset (57820), the sun's own lines; every other
+# line the same (1347 before)
+TRIAL_TRADE_STRANGER_LINES = 1348  # 1336 at 133; 1617 at 88 (1247 at 73; 1246 at 71; 1407 at 58b)
 # decision 45, the pilot's news: 0efa38e1d5d2f172 before; package 37p (a04a80a960eabc53 before)
 # package 43b on the merged tree with 44: every tick and line as on 43b's branch, a line's
 # words 44's (acd7581476d8ee74 on 43b's branch)
@@ -424,7 +433,6 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # package 127, words alone, the states unmoved: was 323b8966ceab6857
     # package 133: was 7aafdf0eda574cd7; another day from the first hour, the states and the
     # lines as above
-    "b671f1c835ad9076"
     # 02313d83240a11d5 at 84 step 6; 11b8a45bdc8c935a at 73)
     # package 90, A2 (the words of a rig with no yards, at their cause): the schooner, whose
     # yards are head yards alone, mans her head braces to heave to and fill away (11094, 12493,
@@ -436,6 +444,10 @@ TRIAL_TRADE_STRANGER_DIGEST = (
     # package 90, T-w3: the brig-sloop worn for her course at 52440, as above; the mean wind's
     # answer at that tick alone gives b7f431f01cc7c4dc, the states and the 1,336 lines again
     # (TuningNotes, "Package 90, the merchant's trial and T-w3")
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (57820); every other line the same: was
+    # b671f1c835ad9076
+    "41d9f99dada4391e"
 )
 
 
@@ -504,7 +516,10 @@ TRIAL_TRADE_THICK_STATES = [
 ]
 TRIAL_TRADE_THICK_ANCHORED_TICK = 12850  # package 58b (14775 at 45, 17688 at package 37p)
 # package 127: 2 turn-waits, 1 fill-away (426 before), the states unmoved
-TRIAL_TRADE_THICK_LINES = 429  # package 58b (489 at 56, the glass; 482 at 45)
+# package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the lead's
+# nudge 239): 430, the colours hauled down at sunset (50976), the sun's own lines; every other line
+# the same (429 before)
+TRIAL_TRADE_THICK_LINES = 430  # package 58b (489 at 56, the glass; 482 at 45)
 # decision 45, the pilot's news: 50901cf162ea95aa before; package 37p (10fee882c789666e before)
 # package 45c: every tick and the lines as they were; a line's words moved (the pilot's
 # conn and the weather's sky, both this package's)
@@ -527,7 +542,10 @@ TRIAL_TRADE_THICK_DIGEST = (
     # setting the fore topsail, the fore topgallant and the fore staysail; ..." for "Braced two
     # yards to the wind, ...". The 429 lines, every tick and kind, the states and the anchored
     # tick the same; was 87ddf99e007efcde
-    "254ad5d9aa78d1ce"
+    # package 135, step 3 (44d95e36, its colours by the hour; re-pinned in its second hash, the
+    # lead's nudge 239): the colours hauled down at sunset (50976); every other line the same: was
+    # 254ad5d9aa78d1ce
+    "230c27ef633c1df3"
 )
 
 
