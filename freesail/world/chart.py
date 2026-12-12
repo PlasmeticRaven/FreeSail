@@ -1100,7 +1100,8 @@ class LandHeights(NamedTuple):
     - water: `~land`;
     - land with a built height: `land & isfinite(heights)`;
     - the ground between the tides where a layer is built: `land & built & isnan(heights)`
-      (its drying height is the depth chart's own);
+      (each cell is the layer's own sample, between the datum and the highest tide; its
+      drying height is the depth chart's own);
     - land where no layer is built: `land & ~built`."""
 
     heights: np.ndarray
@@ -1566,23 +1567,36 @@ class Chart:
 
         - None: water. The chart reads the point below the datum, or knows nothing there.
         - A number: land with a built height.
-        - NaN: land with no height held. Test it with `math.isnan`; `heights_built_at`
-          tells its two cases apart: True, the ground between the chart's datum and the
-          highest tide where a layer is built, which the layer does not hold (its drying
-          height is the depth chart's own, `elevation_at`); False, land where no layer is
-          built.
+        - NaN: land with no height at this point. Test it with `math.isnan`;
+          `heights_built_at` tells its two cases apart. True: built, and no height at this
+          point: the sample nearest it is ground between the chart's datum and the highest
+          tide, which the layer does not hold, or no held sample is left within a cell of
+          it. At a sample's own point that ground is the point's; between samples the
+          point's own ground may stand higher (the engine's reader found one 16.31 m above
+          the datum, its nearest sample between the tides), and a point between the tides
+          may read a number from held samples beside it. A caller takes the depth chart's
+          own height there (`elevation_at`). False: land where no layer is built.
 
         The depth tiles' smooth fill is not a height of the land and is never returned.
 
-        The layer read is the finest whose piece has the point in its box; inside a 1"
-        piece a sample it does not hold never falls through to level 2's. Its four samples
-        about the point are each held (land the layer holds), water (the chart reads water
-        at the sample: it stands at the datum, whatever the layer holds there) or unheld
-        land. Where all four are held or water, the answer is bilinear among them. Else
-        the unheld ones, and any sample more than one cell from the point, are left out and
-        the rest weighed again; NaN where the nearest sample is unheld land or none held is
-        left. So at a sample's own point the answer is the window's cell, and no height
-        comes from a sample more than a cell away.
+        The layer read is the finest layer built there: the finest whose piece has the
+        point in its box; inside a 1" piece a sample it does not hold never falls through to
+        level 2's. Its four samples about the point are each held (land the layer holds),
+        water (the chart reads water at the sample: it stands at the datum, whatever the
+        layer holds there) or unheld land. Where all four are held or water, the answer is
+        bilinear among them. Else the unheld ones, and any sample more than one cell from
+        the point, are left out and the rest weighed again; NaN where the nearest sample is
+        unheld land or none held is left. No height comes from a sample more than a cell
+        away.
+
+        A point and a window (`land_heights_window`) agree at the finest layer's own
+        samples: there the answer is the window's cell. A window of a coarser layer is that
+        layer's own grid, and inside a finer piece a point is not answered from it: at level
+        2's 16,128 cell centres in Cartagena's 1" piece the two agree on water at every one,
+        and on land differ in case at 30 (21 where the window is NaN and the point a number,
+        9 the other way) and, where both give numbers (9,095), by 0.53 m in the median and
+        10.6 m at most (the engine's reader of 2026-12-12). Outside every finer piece the
+        coarser window is the finest layer built there, and agrees.
 
         NaN and not None, because None is water; NaN and not a raising, because "no height
         here" is an everyday answer over most of the chart, not a fault. No reader of depth
@@ -1624,21 +1638,30 @@ class Chart:
     def heights_built_at(self, pos: Position) -> bool:
         """Whether a piece's heights layer is built at the point: the point reader's match
         for the window's `built` (the lead's ruling of 2026-12-11, 21:00). Where the chart has
-        land and `land_height_at` answers NaN, this tells the two cases apart: True, the
-        ground between the tides where a layer is built (its drying height the depth
-        chart's own, `elevation_at`); False, land where no layer is built."""
+        land and `land_height_at` answers NaN, this tells the two cases apart: True, built,
+        and no height at this point, the sample that decides it being between the tides
+        (between samples the point's own ground may stand higher; a caller takes the depth
+        chart's own height, `elevation_at`); False, land where no layer is built."""
         return any(x.covers(pos.lat_deg, pos.lon_deg) for x in self.heights)
 
     def land_heights_window(self, key: str, r0: int, r1: int, c0: int, c1: int) -> LandHeights:
         """The heights layer `key` over its global rows `r0` to `r1` and columns `c0` to
-        `c1` (the upper bounds left out), for the view's grid (package 147). Each cell is
-        answered alone, by the case of its own centre, with nothing smoothed across a
-        piece's edge (the lead's rulings of 2026-12-11, 16:16 and 21:00), four cases:
+        `c1` (the upper bounds left out), for the view's grid (package 147). The window is
+        answered from the layer asked for, on its own grid; a point (`land_height_at`) is
+        answered from the finest layer built there, so the two agree at the finest layer's
+        samples and, for a coarser layer's window inside a finer piece, on water but not
+        always on land: by 0.53 m in the median and 10.6 m at most at level 2's centres in
+        Cartagena's 1" piece, and in case at 30 of 16,128 (the engine's reader of
+        2026-12-12; `land_height_at` gives the measure whole). Each cell is answered alone,
+        by the case of its own centre, with nothing smoothed across a piece's edge (the
+        lead's rulings of 2026-12-11, 16:16 and 21:00), four cases:
 
         - water: `land` False, `heights` NaN;
         - land with a built height: `land` True, `heights` the metres the layer holds;
         - the ground between the tides where the layer is built: `land` and `built` True,
-          `heights` NaN; its drying height is the depth chart's own (`elevation_at`);
+          `heights` NaN; the cell's centre is the layer's own sample, and that sample is
+          ground between the datum and the highest tide; its drying height is the depth
+          chart's own (`elevation_at`);
         - land where no layer is built: `land` True, `built` False, `heights` NaN.
 
         `land` is the chart's own test at each cell's centre, on this layer's grid: land
