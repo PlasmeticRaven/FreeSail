@@ -298,7 +298,17 @@ Each is re-pinned in its test with its account, and in `docs/dev/TuningNotes.md`
 
 ## 7. The tiers on the hash
 
-FINAL_TIERS
+Both tiers whole, on fb3f04e2 (the hash reported less this section's figures and section 8's last two rows), in four shards (`FREESAIL_SHARD=i/4`), each a tracked task of its own run alone, one after another, `python3 -m pytest -n 4 -q -p no:cacheprovider --slow -m "not pace"`, Python 3.11.18, with nothing on the path but the tree. The fast tier is the slow tier's subset, so it passed whole within it. The counts are taken from each shard's progress marks. The container was restarted while shard 2 ran; that run was cut off and counts for nothing, and shard 2 was run again whole from its start on the same tree.
+
+| Shard | Passed | Expected to fail | Failed | Skipped | Time |
+|---|---|---|---|---|---|
+| 0 of 4 | 2,537 | 6 | 0 | 0 | 3,659 s |
+| 1 of 4 | 3,644 | 2 | 0 | 0 | 3,553 s |
+| 2 of 4 | 2,728 | 1 | 0 | 0 | 2,944 s |
+| 3 of 4 | 2,581 | 1 | 0 | 0 | 3,122 s |
+| **whole** | **11,490** | **10** | **0** | **0** | **13,278 s (3 h 41 min)** |
+
+Lint on fb3f04e2: `python3 -m ruff check .` passed; `python3 -m ruff format --check .`, 451 files already formatted.
 
 ## 8. What was measured on which tree
 
@@ -316,7 +326,10 @@ FINAL_TIERS
 | 3dc87b01, bfcc9cb2, 94555baa, 9bc5483e | the slow tier's discovery, a quarter of `--slow -m "slow and not pace"` on each as the pins were mended | quarter 1: 231 passed, 6 xfailed, 6 failed (the two trade trials, gate 5c's two passages' constants, M6 truths 77 and 78), 2,771 s; quarter 2: 203 passed, 2 xfailed, 1 failed (gate 6a's schooner on an intent alone), 3,049 s; quarter 3: 209 passed, none failed, 4,320 s; quarter 4: 205 passed, 1 xfailed, 3 failed (gate 5b's passage and schooner, and the MCP server's held call, one of the brief's known unsteady tests, which passed alone five times in five), 2,804 s. Every failure was a day moved by item 3 or item 5, re-measured beside 37e1d473 and re-pinned with its account (section 4) |
 | 39140a62 | the seven moved pins re-pinned, with their rows | reader E's reading of the seven against 37e1d473 and 94112f46 (section 4) |
 | 88b40b02 | gate 5b's two days re-pinned | the two re-pinned tests (passed); reader E's reading of the two against 37e1d473 (section 4) |
-| **the hash reported** | HASH_ROW | **both tiers whole (section 7); lint** |
+| **fb3f04e2** | **reader E's verdicts on gate 5b's two days taken (TuningNotes, this report, and the schooner pin's comment in `tests/test_known_truths.py`: words only)** | **both tiers whole (section 7); lint**. No file under `freesail/` or `data/` differs from 88b40b02, and no test but by that comment's brackets |
+| the hash reported | the commit that carries this report as it stands | fb3f04e2 with section 7's figures and these two rows written. No code, data or test differs from fb3f04e2 |
+
+The trunk has moved since its one merge, from 37e1d473 to 86537c46: package 135's keys (`client/app.js`, `client/index.html`, `tests/test_page_keys.py`) and documents. No file under `freesail/` or `data/` changed in it, and no file this package touches; it is not merged here, the brief allowing one merge.
 
 ### Pass 1 (the hash first reported, d7f9b32b)
 
