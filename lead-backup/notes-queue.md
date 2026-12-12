@@ -1317,9 +1317,15 @@ Wording "the type is the reader's own" -> plainer at step 3b (ships session's of
 Credits: run 247 = 48919385763, check 2027 = 48919386880 queued. Reader C out. My browser run going.
 Branch heads moved, none named: pkg-138 708cc8b7, pkg-128-step3 6da48b37, pkg-135-frame dedeab05 (view step 3, unnamed). pkg-144 b2a6fc81.
 
-== 2026-12-12 02:38 UTC ==
+== 2026-12-12 02:37 UTC ==
 CREDITS TAB, READER C = FAIL (probes $S/revcredits-probes/C/out): (1) a world with a position and no chart asks api/chart (404) and shows "The chart's sources could not be read: This world has no chart region." (harbour.js:110 tests snap.reckoning); (2) failure shows raw error text ("Failed to fetch", JSON parse error), no test of the failure path; (3) "each licence's own text is kept ... in docs/references/licences" untrue in the DOWNLOAD (tools/bundle.py GAME_DIRS lacks it). HELD: markup safe at both sizes, no-chart world (no position) asks nothing, keyboard/focus, out of play, plants caught, no sleep. My browser run on the staged tree: 84 passed (--slow test_page_credits, test_page_keys, test_harbour, test_ship_gl), 0 skipped.
 NUDGE 241 PUSHED (credits BACK FOR ONE PASS: A1-A3; tools/bundle.py + its test RULED IN for the licences' texts; one small field in the state's answer ruled in if needed; B1-B4). Cloud run 247 / check 2027 CANCELLED. Fault 114 written (harbour's tabs: arrow keys, aria-selected). NEXT NUDGE 242; NEXT FREE FAULT 115 (candidate: Tile.load's SHA gap).
 FOR THE CHART SESSION's next list: the period charts and pilots have no licence entry in the manifest (say out of copyright by age); GEBCO + Copernicus clauses in the words.
 ASK THE OWNER: no licence file in the repository (pyproject says MIT); the file is the owner's to add (needs the holder's name and the year).
 NO READERS RUNNING. Still to do: re-run 245's shard 2 once when the run completes.
+
+== 2026-12-12 02:42 UTC ==
+PACKAGE 136 PASS 2 NAMED (by its own trigger to me, 02:37): 2743bb18 on claude/pkg-136 (holds trunk 37e1d473; both tiers whole on fb3f04e2: 11,490 passed, 10 xfail). STAGED $S/wt136b on trunk 4d47105e: merge CLEAN (38 files; TuningNotes auto-merged), lint/format/sweeps clean, gen 22 same, tree 6c47c581. Pushed claude/trial-2 5a4ccbe7; whole suite DISPATCHED. READERS RESUMED on $S/rev136b: P (plays) a19d83802fd9c4117 -> probes $S/rev136b-probes/F2; Q (code) aacd04f2f3fa3214d -> $S/rev136b-probes/F1.
+WATCH: 136 moves gate 5c's merchant passage pin 3,139 -> 3,144 (1523532f...); 134's road moves the SAME pin 3139 -> 3146: whichever merges second must merge the trunk and re-measure (builder's). 136 touches freesail/combat/action.py and orders/signals.py: the view's step 3 (night colours in _recognition; top lights) comes to the same functions.
+Builder's found-not-mended: a British frigate answers a French stranger's challenge with her own reply (signalling._answer_challenge: form_nation set only on challenges in succession) = trunk's -> fault 115 at the record. Tell 136 at its list/merge: fault 104 (table_of vs service_of) + the late reply never judged.
+ASKED THE OWNER (02:37): add an MIT licence file? name and year.
