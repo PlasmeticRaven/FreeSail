@@ -1273,3 +1273,8 @@ STILL OPEN: R1 (a2654263412de5669) on 138 running -> one list to 138 after. Runs
 TACK READING NAMED by the ships session (cross-session message): aad5a402 on claude/pkg-90-tack-reading, report d4850dbe (docs only over aad5a402). STAGED in $S/wt90tack on trunk 549ba8c8: TuningNotes conflict kept both (verified = trunk file + blank + theirs' tail); tree 02ae57e2; lint/format clean, sweeps clean, gen 22 same. Pushed claude/trial-2 (86b9ae43), whole suite DISPATCHED. Readers' tree $S/rev90tack (trunk = HEAD^2), probes $S/rev90tack-probes/{T1,T2}. READERS: T1 code a374cc48a8d6b76b4; T2 runs a2f86dbf642053d99.
 Ships session's three things: (1) 25 kn 3/40 trader, 4/40 war left on old tack: accept if T2 agrees; (2) wear by the stern "179 deg off the wind ... starboard tack": carry as small fault (next free 112) if rare; (3) left.
 DOCS PUSHED 9271cbef: faults 110, 111 written; 96 updated (road's gate); 104 + late reply; rows 138, 134, 128-3, 90; NUDGE 238 sent. NEXT NUDGE 239. NEXT FREE FAULT 112 (candidates: wear's 179 deg line; Tile.load's SHA gap on depth tiles).
+
+== 2026-12-12 01:39 UTC (check-in) ==
+Cloud: 134's check 2006 GREEN; run 242 in progress (lint, browser plans, shards 0, 1, 4 green; 2, 3, 5 running). 147-1b run 245 in progress, check 2015 queued. Tack reading run 246 / check 2019 queued. Load 8.
+Readers out: R1 (138 saves), T1 (tack code; paused on its own background runs), T2 (tack runs).
+Branch heads: heave-to 2df623fa, tack-reading d4850dbe (named aad5a402), xebec-words 0e84ea76, seats 27b51b3c, credits fa7cf2c6, pkg-136 fb3f04e2, pkg-134-road d84bb1d5, pkg-144 b2a6fc81 (moved; not named), pkg-138 37550674, pkg-128-step3 de0d698b (moved; not named).
