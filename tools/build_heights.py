@@ -12,7 +12,7 @@ The method is docs/design/Method-Coastline-Heights.md as the owner (V-g38) and t
 - **Never in the depth tiles.** Within a cell of the shore the depth lookup is bilinear
   between cell centres, so a land cell's height enters the water's depth beside it (step
   0's measure: a track's least at Setubal from 1.13 m to -2.56 m). The layer is read by
-  `Chart.land_height_at` alone.
+  `Chart.land_height_at` and `Chart.land_heights_window` alone.
 - **Two grids** (`freesail.world.chart.HEIGHT_LAYERS`): "2", the level-2 cells (3"), each the
   mean of the model's surface at nine points within the cell; "1s", the model's own samples
   on whole arc-seconds, over a port's piece (the lead's ruling: at Cartagena it is a third of
@@ -20,9 +20,13 @@ The method is docs/design/Method-Coastline-Heights.md as the owner (V-g38) and t
 - **The datum.** The model stands above the EGM2008 geoid, near mean sea level. Each value
   is raised by the tide's mean level above the chart's datum there (`mean_level_grid`, the
   raise the build gives GEBCO's land).
-- **Modern works by place** (`data/charts/works/<region>.yaml`): within a box the ground
-  under the works, the 20th percentile of the model's samples within 150 m, where it stands
-  lower than the sample; each listed old beside new.
+- **Every land point of a port's piece** above the highest tide is held, on both layers (the
+  lead's ruling of 2026-12-11, 19:46: no seen-from-the-water test in a port's piece).
+- **Modern works by their own footprint** (`data/charts/works/<region>.yaml`): within an
+  area where works stand, a sample is lowered only where the model itself shows a work there:
+  a compact bump over the surface opened by a disk of 90 m, on ground of little relief. A
+  plane or a concave flank is never lowered, nor a hill; the lowering is tapered at the area's
+  edge. Each work is listed old beside new, with the greatest step it leaves.
 - **Uint16 decimetres,** 0 to 6,553.5 m, so no real mountain is clipped.
 
 Run from the repository root, where the model's tiles are cached (never committed):
@@ -93,10 +97,27 @@ PIECES: dict[str, dict[str, Any]] = {
 HIGHEST_TIDE_MARGIN = 1.1
 # The floor of a held cell above that tide, in decimetres: one (judgement).
 FLOOR_DM = 1
-# The modern works' ground: the 20th percentile of the samples within 150 m (the lead's
-# ruling of 2026-12-11, D).
-WORKS_QUANTILE = 0.2
-WORKS_RADIUS_M = 150.0
+# The modern works' ground (the lead's ruling of 2026-12-11, 19:46, A2: a work is taken out by
+# its own footprint, never by a box laid over a hill; each figure a judgement). The surface
+# the works stand on is the model opened by a disk of this radius (a grey-scale erosion and a
+# dilation): a bump narrower than the disk is taken off, and a plane or a concave flank is
+# left exactly as it was.
+WORKS_OPENING_M = 90.0
+# A sample's bump over that surface is taken off in full from the second figure and not at
+# all under the first, in proportion between, so no step is cut at a bump's foot.
+WORKS_BUMP_M = (1.0, 4.0)
+# Only on ground of little relief: the range of the opened surface within this radius, in
+# full under the first figure and not at all over the second. The tanks stand on the floor
+# of a valley and the town on its plain; a ridge or a hill has the relief and keeps the
+# model's surface, its crest too (an opening flattens a crest, so its slope is no test).
+WORKS_RELIEF_RADIUS_M = 150.0
+WORKS_RELIEF_M = (15.0, 30.0)
+# And tapered over this many samples from the area's edge and from the natural ground a work
+# names (`except`), so the edge is blended.
+WORKS_TAPER_SAMPLES = 3
+# The model's samples at or under this are its sea (the sea's tiles are absent, read 0), never
+# the ground a work stands on
+WORKS_SEA_M = 0.5
 # A feature's height against the model's: contradicted where they differ by more than a
 # tenth of the feature's height or 5 m, whichever is the greater (the lead's ruling of
 # 2026-12-11, holding rule 5.5's question for the owner); the model's figure the highest
@@ -202,11 +223,74 @@ def load_works(region: str, root: Path = CHARTS_DIR) -> list[dict[str, Any]]:
         return []
     doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     works = list(doc.get("works") or [])
+    sides = {"south", "north", "west", "east"}
     for w in works:
-        b = w.get("box") or {}
-        if not (w.get("id") and w.get("reason") and {"south", "north", "west", "east"} <= set(b)):
-            raise SystemExit(f"{path}: a work needs an id, a reason and a box: {w}")
+        b = w.get("area") or {}
+        if not (w.get("id") and w.get("reason") and sides <= set(b)):
+            raise SystemExit(f"{path}: a work needs an id, a reason and an area: {w}")
+        for x in w.get("except") or []:
+            if not (x.get("name") and sides <= set(x.get("box") or {})):
+                raise SystemExit(f"{path}: an exception in {w['id']} needs a name and a box: {x}")
     return works
+
+
+def _in_box(la: np.ndarray, lo: np.ndarray, b: dict[str, float]) -> np.ndarray:
+    return (
+        (la >= b["south"] * 3600)
+        & (la <= b["north"] * 3600)
+        & (lo >= b["west"] * 3600)
+        & (lo <= b["east"] * 3600)
+    )
+
+
+def _disk(radius_m: float, coslat: float) -> np.ndarray:
+    """A disk of samples on the 1" grid, true where within `radius_m` of the centre."""
+    dy, dx = M_PER_DEG / 3600, M_PER_DEG / 3600 * coslat
+    rr, rc = int(math.ceil(radius_m / dy)), int(math.ceil(radius_m / dx))
+    i, j = np.mgrid[-rr : rr + 1, -rc : rc + 1]
+    return (i * dy) ** 2 + (j * dx) ** 2 <= radius_m**2
+
+
+def _filter(a: np.ndarray, disk: np.ndarray, op: Any) -> np.ndarray:
+    """The least (`np.min`) or greatest (`np.max`) of `a` over a disk about each sample,
+    the edge padded with its own values."""
+    rr, rc = disk.shape[0] // 2, disk.shape[1] // 2
+    out = np.empty_like(a)
+    p = np.pad(a, ((rr, rr), (rc, rc)), mode="edge")
+    fill = np.inf if op is np.min else -np.inf
+    for r in range(a.shape[0]):  # a row at a time, to bound the memory
+        w = np.lib.stride_tricks.sliding_window_view(p[r : r + disk.shape[0]], disk.shape)[0]
+        out[r] = op(np.where(disk, w, fill), axis=(-2, -1))
+    return out
+
+
+def _inner_depth(sel: np.ndarray, most: int) -> np.ndarray:
+    """How many samples in from the edge of `sel` each sample lies (1 on its edge), to
+    `most`; 0 outside."""
+    d = np.zeros(sel.shape)
+    cur = sel.copy()
+    for k in range(1, most + 1):
+        d[cur] = k
+        p = np.pad(cur, 1, constant_values=False)
+        cur = cur & p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]
+    return d
+
+
+def greatest_steps(a: np.ndarray, b: np.ndarray, sel: np.ndarray) -> tuple[float, float, float]:
+    """Over every pair of neighbouring samples (north and east) with one in `sel`: the
+    greatest step of `a`, of `b`, and the greatest step `b` has that `a` has not (|db| less
+    |da|): what a work's taking out leaves that the model did not have."""
+    sa = sb = si = 0.0
+    for dr, dc in ((1, 0), (0, 1)):
+        n0, n1 = a.shape[0] - dr, a.shape[1] - dc
+        pair = sel[dr:, dc:] | sel[:n0, :n1]
+        if not pair.any():
+            continue
+        da = np.abs(a[dr:, dc:] - a[:n0, :n1])[pair]
+        db = np.abs(b[dr:, dc:] - b[:n0, :n1])[pair]
+        sa, sb = max(sa, float(da.max())), max(sb, float(db.max()))
+        si = max(si, float((db - da).max()))
+    return sa, sb, si
 
 
 def build_ground(
@@ -221,33 +305,39 @@ def build_ground(
     raw = mosaic.at(la, lo)
     ground = raw.copy()
     changed: list[dict[str, Any]] = []
+    if not works:
+        return Ground(lat0, lon0, raw, ground), changed
+    coslat = math.cos(math.radians((box["south"] + box["north"]) / 2))
+    disk = _disk(WORKS_OPENING_M, coslat)
+    # over the land's samples alone: the sea's (the model's 0, its absent tiles) would pull
+    # the opened surface down to the water within a disk of the shore, and the shore's own
+    # land would read as a bump
+    land = raw > WORKS_SEA_M
+    eroded = _filter(np.where(land, raw, np.inf), disk, np.min)
+    opened = _filter(np.where(np.isfinite(eroded), eroded, -np.inf), disk, np.max)
+    opened = np.where(land & np.isfinite(opened), opened, raw)
+    bump = raw - opened
+    near = _disk(WORKS_RELIEF_RADIUS_M, coslat)
+    relief = _filter(opened, near, np.max) - _filter(opened, near, np.min)
+    b0, b1 = WORKS_BUMP_M
+    r0, r1 = WORKS_RELIEF_M
+    weight = np.clip((bump - b0) / (b1 - b0), 0.0, 1.0) * np.clip(
+        (r1 - relief) / (r1 - r0), 0.0, 1.0
+    )
     for w in works:
-        b = w["box"]
-        sel = (la >= b["south"] * 3600) & (la <= b["north"] * 3600)
-        sel &= (lo >= b["west"] * 3600) & (lo <= b["east"] * 3600)
+        sel = _in_box(la, lo, w["area"])
+        # the natural ground a work names (a hill the town is built over) keeps the model's
+        # surface
+        for x in w.get("except") or []:
+            sel &= ~_in_box(la, lo, x["box"])
         if not sel.any():
             continue
-        coslat = math.cos(math.radians((b["south"] + b["north"]) / 2))
-        rr = int(math.ceil(WORKS_RADIUS_M / (M_PER_DEG / 3600)))
-        rc = int(math.ceil(WORKS_RADIUS_M / (M_PER_DEG / 3600 * coslat)))
-        offs = [
-            (i, j)
-            for i in range(-rr, rr + 1)
-            for j in range(-rc, rc + 1)
-            if (i * M_PER_DEG / 3600) ** 2 + (j * M_PER_DEG / 3600 * coslat) ** 2
-            <= WORKS_RADIUS_M**2
-        ]
-        rows, cols = np.nonzero(sel)
-        for r, c in zip(rows, cols, strict=True):
-            vals = [
-                raw[r + i, c + j]
-                for i, j in offs
-                if 0 <= r + i < raw.shape[0] and 0 <= c + j < raw.shape[1]
-            ]
-            q = float(np.quantile(vals, WORKS_QUANTILE))
-            if q < ground[r, c]:
-                ground[r, c] = q
-        lower = sel & (ground < raw)
+        taper = _inner_depth(sel, WORKS_TAPER_SAMPLES) / WORKS_TAPER_SAMPLES
+        lowered = np.where(sel, raw - weight * taper * np.maximum(bump, 0.0), raw)
+        ground = np.minimum(ground, lowered)
+        lower = sel & (ground < raw - 0.05)
+        drop = raw[lower] - ground[lower]
+        model_step, ground_step, left = greatest_steps(raw, ground, sel)
         changed.append(
             {
                 "id": w["id"],
@@ -255,6 +345,14 @@ def build_ground(
                 "lowered": int(lower.sum()),
                 "highest_before_m": round(float(raw[sel].max()), 1),
                 "highest_after_m": round(float(ground[sel].max()), 1),
+                "lowered_most_m": round(float(drop.max()), 1) if drop.size else 0.0,
+                "lowered_mean_m": round(float(drop.mean()), 1) if drop.size else 0.0,
+                "lowered_on_relief_over_m": int((lower & (relief > r1)).sum()),
+                "greatest_step_m": {
+                    "model": round(model_step, 1),
+                    "ground": round(ground_step, 1),
+                    "left_by_the_taking_out": round(left, 1),
+                },
             }
         )
     return Ground(lat0, lon0, raw, ground), changed
@@ -337,10 +435,22 @@ def held_values(
     return dm.astype(np.uint16), held, at_floor
 
 
-def build_piece(piece: str, cache: Path, fetch: bool, root: Path = CHARTS_DIR) -> dict[str, Any]:
+def build_piece(
+    piece: str, cache: Path, fetch: bool, root: Path = CHARTS_DIR, out: Path | None = None
+) -> dict[str, Any]:
+    """Build a piece's layer from the chart under `root`, writing its tiles and the manifest
+    under `out` (the tree's own charts when not given; a reader's scratch folder else, the
+    manifest copied there first)."""
     spec = PIECES[piece]
     region, box = spec["region"], spec["box"]
     manifest = load_manifest(root)
+    out = root if out is None else out
+    if out != root:
+        out.mkdir(parents=True, exist_ok=True)
+        if not (out / "manifest.yaml").exists():
+            (out / "manifest.yaml").write_text(
+                (root / "manifest.yaml").read_text(encoding="utf-8"), encoding="utf-8"
+            )
     log: list[str] = []
     records = fetch_tiles(spec["tiles"], cache, manifest, fetch, log)
     mosaic = dem_reader.DemMosaic.read([cache / r["file"] for r in records])
@@ -371,6 +481,7 @@ def build_piece(piece: str, cache: Path, fetch: bool, root: Path = CHARTS_DIR) -
     report["1s"] = {
         "points": int(LA.size),
         "held": int(held.sum()),
+        "intertidal": int(((land >= 0.0) & ~held).sum()),
         "at_floor": int(at_floor.sum()),
         "highest_m": round(float(dm.max()) * HEIGHT_UNIT_M, 1),
         "raise_m": [round(float(raise_m.min()), 2), round(float(raise_m.max()), 2)],
@@ -390,7 +501,7 @@ def build_piece(piece: str, cache: Path, fetch: bool, root: Path = CHARTS_DIR) -
             if not a.any():
                 continue
             name = tile_name("1s", ty, tx)
-            path = root / "heights" / "1s" / f"{name}.npz"
+            path = out / "heights" / "1s" / f"{name}.npz"
             save_layer_tile(path, "1s", a, ty, tx)
             tiles_out["1s"].append(_listed(path, name, ty, tx, "1s", int((a > 0).sum())))
 
@@ -398,7 +509,13 @@ def build_piece(piece: str, cache: Path, fetch: bool, root: Path = CHARTS_DIR) -
     # own cell has land above the highest tide; each the mean of the surface at nine points
     # within the cell
     region_tiles = {t["name"]: t for t in manifest["regions"][region]["tiles"]["2"]}
-    figures2 = {"cells": 0, "held": 0, "at_floor": 0, "highest_m": 0.0}
+    figures2 = {
+        "cells": 0,
+        "held": 0,
+        "intertidal": 0,
+        "at_floor": 0,
+        "highest_m": 0.0,
+    }
     for name, t in sorted(region_tiles.items()):
         s0, w0 = int(t["south_sec"]), int(t["west_sec"])
         span = 3 * n
@@ -424,6 +541,7 @@ def build_piece(piece: str, cache: Path, fetch: bool, root: Path = CHARTS_DIR) -
         a[np.ix_(rin, cin)] = dm2
         figures2["cells"] += int(CL.size)
         figures2["held"] += int(held2.sum())
+        figures2["intertidal"] += int(((landm >= 0.0) & ~held2).sum())
         figures2["at_floor"] += int(floor2.sum())
         figures2["highest_m"] = max(
             figures2["highest_m"], round(float(dm2.max()) * HEIGHT_UNIT_M, 1)
@@ -432,13 +550,13 @@ def build_piece(piece: str, cache: Path, fetch: bool, root: Path = CHARTS_DIR) -
             continue
         ty = (s0 + 90 * 3600) // span
         tx = (w0 + 180 * 3600) // span
-        path = root / "heights" / "2" / f"{name}.npz"
+        path = out / "heights" / "2" / f"{name}.npz"
         save_layer_tile(path, "2", a, ty, tx)
         tiles_out["2"].append(_listed(path, name, ty, tx, "2", int((a > 0).sum())))
     report["2"] = figures2
     report["figures"] = pins(chart, ground, box)
     report["features"] = features_against_model(chart, ground, box)
-    write_manifest(root, region, piece, box, tiles_out, records, report)
+    write_manifest(out, region, piece, box, tiles_out, records, report)
     report["tiles"] = tiles_out
     return report
 
@@ -585,7 +703,7 @@ def write_manifest(
     source's fetches and the attribution, in the manifest as the build writes it."""
     path = root / "manifest.yaml"
     text = path.read_text(encoding="utf-8")
-    head = "".join(text.splitlines(keepends=True)[:3])
+    head = build_charts.MANIFEST_HEAD
     manifest = yaml.safe_load(text)
     reg = manifest["regions"][region]
     heights = reg.get("heights") or {"source": SOURCE_ID, "pieces": {}, "tiles": {}}
@@ -640,8 +758,16 @@ def main(argv: list[str] | None = None) -> int:
         "--cache", type=Path, required=True, help="the model's tiles, outside the repository"
     )
     ap.add_argument("--fetch", action="store_true", help="fetch the tiles the cache lacks")
+    ap.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="write the tiles and the manifest under this folder (a scratch rebuild; the "
+        "tree's manifest is copied there first) in place of data/charts",
+    )
     args = ap.parse_args(argv)
-    report = build_piece(args.piece, args.cache.expanduser(), args.fetch)
+    out = args.out.expanduser().resolve() if args.out else None
+    report = build_piece(args.piece, args.cache.expanduser(), args.fetch, out=out)
     print(yaml.safe_dump(report, sort_keys=False, allow_unicode=True, width=100))
     return 0
 

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 00:30 UTC (THE TRUE SUN IN THE VIEW RULED: once a game minute, on the minute, altitude to a tenth of a degree, BEARING TO A WHOLE DEGREE; the same rule for the moon and the stars; the side-by-side check in step 3's pictures). Nudge number: 237.
+Latest note: 2026-12-12, 06:58 UTC (PACKAGE 136, FRIEND AND FOE, IS MERGED at a0a79b6c: merge the trunk; nine pinned long days moved by the lookout's new lines; action.py's _recognition and the lights' order untouched; the build's stamp 96d392e93f19597c). Nudge number: 247.

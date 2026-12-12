@@ -63,6 +63,7 @@ __all__ = [
     "command_state",
     "in_command",
     "officer_words",
+    "send_for_the_captain",
     "tick",
     "told_covers",
 ]
@@ -155,6 +156,11 @@ def _closing(e: Any) -> str | None:
     return f"a bearing steady and closing: {_lower_first(e.text)}"
 
 
+def _making_ready(e: Any) -> str | None:
+    """A sail making ready to fight, as the lookout said it (package 136, the lead's item 3)."""
+    return _lower_first(e.text).rstrip(".")
+
+
 def _signal(e: Any) -> str | None:
     read = e.kind == "signal.read"
     return f"a signal {'read' if read else 'seen'}: {_lower_first(e.text)}"
@@ -188,6 +194,9 @@ REPORTABLE: dict[str, Any] = {
     "lookout.sail_lost": _sail_lost,
     "lookout.land_ahead": _land_ahead,
     "lookout.closing": _closing,
+    "lookout.drum": _making_ready,
+    "lookout.towards": _making_ready,
+    "lookout.guns_out": _making_ready,
     "wind.shift": _wind_shift,
     "signal.seen": _signal,
     "signal.read": _signal,
@@ -309,6 +318,18 @@ def officer_words(world: Any) -> str:
     from freesail.agents.agent import OFFICER, station_holder
 
     return station_holder(world, OFFICER, ("the officer of the watch", "officer"))[0]
+
+
+# The lines that reach the captain's station whatever it is at, that the officer does not send
+# down after (package 136: the private signal made to us, our reply due).
+_WAKES_HIS_STATION = frozenset({"signal.private_due"})
+
+
+def _captain_seated(world: Any) -> bool:
+    """Whether a station is seated at the captain's place, by the mark the harness writes on the
+    hull's rules-based captain (`seated`, as the private signal's judges read it)."""
+    cap = getattr(world, "captain", None)
+    return bool(getattr(cap, "seated", False)) and not getattr(cap, "station_paused", False)
 
 
 def _officer_held(world: Any) -> bool:
@@ -453,6 +474,11 @@ def tick(world: Any) -> None:
     # the calls: the lines of the tick before, whole
     for e in _lines_at(log, now - 1):
         if e.kind in (REPORT_MADE, REPORT_CALLED):
+            continue
+        if e.kind in _WAKES_HIS_STATION and _captain_seated(world):
+            # the line reached his station itself, standing by or asleep below (it wakes, by
+            # `knowledge`): no messenger after it (package 136, the lead's item 5 of 11
+            # December, 14:28: a sleeper woken twice for the reply due, the line and the call)
             continue
         what = _what(e)
         why = _why_called(world, e, what)
@@ -812,6 +838,35 @@ def _tell_the_station(world: Any, station: str, person: str, why: str) -> None:
 # ---------------------------------------------------------------------------
 # `call the captain [: <why>]`
 # ---------------------------------------------------------------------------
+
+
+def send_for_the_captain(world: Any, why: str, of: str) -> bool:
+    """The captain sent for at once, whoever holds the officer's station (package 136: the hail of
+    doubt, a man of war under our colours hailing her for an answer she must give in five minutes
+    or be taken for an enemy; the lead's word of 11 December, "the officer of the watch sends
+    below for the captain when a man-of-war hails her so", and the owner's note 15, "a
+    false-alarm wake is better than a slept-through event"). The call's line (`report.called`)
+    reaches him wherever he is aboard and wakes him asleep. In the rules' officer's words where
+    nobody holds the officer's station; else in the deck's (a held officer's words are his own to
+    say). Nothing when the captain is on deck awake (he hears the hail himself) or out of the ship.
+    `of` is the kind of the line he is sent for, so that the rules' officer does not call him for
+    it again (`_called_lately`). Whether the call was made."""
+    people = _people(world)
+    cap = _captain_asleep_or_below(world) if people is not None else None
+    if cap is None:
+        return False
+    held = _officer_held(world)
+    place = str(people.effective_place(cap) or "")
+    why = " ".join(_lower_first(str(why or "")).strip(" .").split())
+    who = "the deck" if held else officer_words(world)
+    text = ("The captain is sent for" if held else f"{who} sends for the captain") + f": {why}."
+    world.record(
+        Severity.NOTABLE,
+        REPORT_CALLED,
+        text,
+        data={"to": cap.name, "place": place, "why": why, "of": of, "by": who},
+    )
+    return True
 
 
 def call_the_captain(world: Any, actor: str, why: str) -> tuple[str, str, dict[str, Any]]:
