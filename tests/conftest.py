@@ -61,9 +61,6 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     # package 135, step 1: the WebGL view's page on a game served (Chromium and the game, 7 s),
     # and the view's payload over the encounter and the Channel observed (11 to 14 s each)
     "test_ship_gl.py": frozenset({"gl_game"}),
-    # package 135, the credits: the harbour served on Falmouth's world and opened in Chromium
-    # (6 s to build), its tab's two tests on it
-    "test_page_credits.py": frozenset({"charted"}),
     "test_view_payload.py": frozenset({"sphere", "observer"}),
     "test_known_truths.py": frozenset(
         {
@@ -259,9 +256,6 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_known_truths.py::test_truth_7b_130_a_seat_starts_the_api_door_admits_it_under_its_budget_and_stands_it_down",
         "test_known_truths.py::test_truth_7b_132_a_seated_api_doors_fold_fires_at_the_default_budget_on_a_long_seat",
         "test_director.py::test_the_seat_is_held_at_every_station_of_a_ship_and_for_a_persons_voice",
-        # package 135, the credits: the harbour with no chart in Chromium (3 s alone), placed
-        # with the tab's other browser tests by the lead's nudge 230
-        "test_page_credits.py::test_a_harbour_whose_world_has_no_chart_says_so_and_asks_for_none",
         # package 59: the maker's proofs (a World made for each) and the harbour in the browser
         "test_harbour.py::test_the_maker_reads_proves_and_saves_in_the_players_place",
         "test_harbour.py::test_in_the_browser_a_game_is_started_and_the_four_scenarios_round_trip",
@@ -867,6 +861,63 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # 2026-11-28
         "test_tartane.py::test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands"
         "_called_if_too_few",
+        # package 136, friend and foe (the lead's word of 11 December, 14:28): the truths that
+        # sail a challenge, a chase, a hail or an action, from a minute to two hours of the
+        # game's time (5.1 to 72.5 s each on four workers beside a scenario's run, measured on
+        # the trunk merged at 37e1d473, 2026-12-11); those under 5 s stay in the fast tier
+        # (7-883 and 7-883 b, 7-887 b, 7-895's far to far)
+        "test_friend_and_foe_136.py::test_truth_7_880_her_own_strike_holds_the_marines_and_no"
+        "_musket_is_fired_after",
+        "test_friend_and_foe_136.py::test_truth_7_881_the_enemys_strike_holds_the_marines_laid_on"
+        "_her",
+        "test_friend_and_foe_136.py::test_truth_7_882_a_ship_of_the_line_and_a_sixty_four_are_the"
+        "_sixty_four",
+        "test_friend_and_foe_136.py::test_truth_7_882_b_her_quarter_is_her_place_and_not_a_side_of"
+        "_the_guns",
+        "test_friend_and_foe_136.py::test_truth_7_882_c_a_struck_ship_is_never_the_mark_by_name",
+        "test_friend_and_foe_136.py::test_truth_7_884_a_consort_answering_late_is_held_in_doubt_and"
+        "_cleared_by_her_reply",
+        "test_friend_and_foe_136.py::test_truth_7_884_b_a_reply_made_to_another_ship_counts_only"
+        "_when_it_is_right",
+        "test_friend_and_foe_136.py::test_truth_7_885_ships_of_one_company_never_challenge_one"
+        "_another",
+        "test_friend_and_foe_136.py::test_truth_7_885_b_a_consort_standing_towards_us_is_no_news",
+        "test_friend_and_foe_136.py::test_truth_7_886_the_reply_goes_up_at_once_whatever_the_hands"
+        "_are_at",
+        "test_friend_and_foe_136.py::test_truth_7_887_the_players_log_says_the_reply_is_due_and_her"
+        "_officer_answers_the_hail",
+        "test_friend_and_foe_136.py::test_truth_7_887_c_the_reply_due_wakes_her_captains_station"
+        "_once",
+        "test_friend_and_foe_136.py::test_truth_7_888_a_silent_man_of_war_is_closed_and_hailed_and"
+        "_her_answer_settles_it",
+        "test_friend_and_foe_136.py::test_truth_7_888_b_a_man_of_war_showing_no_colours_is_held_in"
+        "_doubt_and_hailed",
+        "test_friend_and_foe_136.py::test_truth_7_889_a_hail_answered_before_the_clock_runs_out"
+        "_clears_her",
+        "test_friend_and_foe_136.py::test_truth_7_890_a_lone_frigate_in_doubt_of_a_seventy_four"
+        "_neither_closes_nor_runs",
+        "test_friend_and_foe_136.py::test_truth_7_891_a_station_hailed_has_its_turn_before_her"
+        "_silence_is_judged",
+        "test_friend_and_foe_136.py::test_truth_7_892_a_station_seated_under_her_own_colours_her"
+        "_officer_answers_at_once",
+        "test_friend_and_foe_136.py::test_truth_7_893_an_enemy_by_her_silence_is_cleared_by_a_right"
+        "_answer_until_a_shot",
+        "test_friend_and_foe_136.py::test_truth_7_894_the_hail_of_doubt_sends_for_the_captain"
+        "_asleep_below",
+        "test_friend_and_foe_136.py::test_truth_7_895_under_false_colours_she_makes_no_answer_to"
+        "_the_hail_of_doubt[under false colours]",
+        "test_friend_and_foe_136.py::test_truth_7_895_under_false_colours_she_makes_no_answer_to"
+        "_the_hail_of_doubt[under her own colours]",
+        "test_friend_and_foe_136.py::test_truth_7_896_released_under_false_colours_her_captain"
+        "_shows_his_own_before_his_book_answers",
+        "test_friend_and_foe_136.py::test_truth_7_897_the_silent_player_under_her_own_colours_is"
+        "_cleared_by_her_officer",
+        "test_friend_and_foe_136.py::test_truth_7_898_under_false_colours_the_silent_player_is_told"
+        "_and_sees_her_make_ready",
+        "test_friend_and_foe_136.py::test_truth_7_898_b_her_guns_run_out_are_said_once_for_the"
+        "_action",
+        "test_friend_and_foe_136.py::test_truth_7_899_false_colours_kept_out_of_hail_stay_in_doubt"
+        "_and_nobody_fires",
     }
 )
 
