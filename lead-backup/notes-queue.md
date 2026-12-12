@@ -1460,3 +1460,7 @@ READERS OUT: M2 (road seeds), R1, R3 (138).
 
 == 2026-12-12 05:30 UTC ==
 SCRATCH trunk+136+138: 138's truth 7-900 FAILS there at tests/test_replies_placed.py:187: with the hull's log_end digest tampered the loader says "parted ... at Afternoon watch, 8 bells (12:00), tick 7200. From there the Renard's log is another game's" where the test wants "... between ..." (136's extra lookout lines move where the Renard's last mark falls: it lands on the end tick). Checking whether it passes on 138 ALONE (bg b9xhy8jm8; then all of 138's tests on the scratch tree, no -x, -> $S/scratch-136-138-all.log). IF it passes alone: a SEMANTIC meeting with 136 -> 138 merges the trunk once more after 136 and makes the test hold for either form.
+
+== 2026-12-12 05:40 UTC ==
+SCRATCH trunk+136+138 (all of 138's tests, --slow): 49 passed, 1 FAILED = truth 7-900's last assertion (wants "... between ..."; with 136's lines the Renard's last mark is at the end tick -> "... at ... tick 7200"); passes on 138 ALONE (49 s). TOLD 138 at 05:40 (trig_011MYswhiijSw2R2BicvmBG1, fired): make the assertion hold for either form, pin each form on a state made for it, look for the same dependence elsewhere; NO second trunk merge needed; into ONE commit with the readers' findings (R1, R3 still out). AT 138's MERGE: run its tests on the merged tree.
+Scratch worktree $S/wtscratch (ce0aea1e) kept for now.
