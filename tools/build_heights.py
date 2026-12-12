@@ -727,23 +727,24 @@ def write_manifest(
     heights["tiles"] = {k: heights["tiles"][k] for k in HEIGHT_LAYERS if k in heights["tiles"]}
     reg["heights"] = heights
     sources = manifest["sources"]
-    spec = build_charts.SOURCES[SOURCE_ID]
     files = {r["file"] for r in records}
     carried = [
         f for f in (sources.get(SOURCE_ID) or {}).get("fetched") or [] if f["file"] not in files
     ]
-    sources[SOURCE_ID] = {
-        "name": spec["name"],
-        "licence": spec["licence"],
-        "licence_name": build_charts.ALLOWED_LICENCES[spec["licence"]],
-        "licence_text": spec["licence_text"],
-        "attribution": spec["attribution"],
-        "datum": spec["datum"],
-        "home": spec["home"],
-        "used_for": spec["used_for"],
-        "fetched": sorted(carried + records, key=lambda f: f["file"]),
-        "status": "fetched",
-    }
+    sources[SOURCE_ID] = build_charts.source_record(
+        SOURCE_ID, sorted(carried + records, key=lambda f: f["file"]), "fetched"
+    )
+    # every other source's words as the build's table has them, its fetches and status
+    # carried (the lead's list of 2026-12-12, e: a source added to the table, the tide's
+    # and the period works', reaches the manifest by whichever tool writes it next)
+    for sid in build_charts.SOURCES:
+        if sid != SOURCE_ID:
+            last = sources.get(sid) or {}
+            sources[sid] = build_charts.source_record(
+                sid,
+                last.get("fetched") or [],
+                build_charts.SOURCES[sid].get("held") or last.get("status"),
+            )
     manifest["attribution"] = build_charts.attribution_text()
     path.write_text(
         head + yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True, width=100),

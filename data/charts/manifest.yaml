@@ -7625,6 +7625,18 @@ regions:
                 model: 38.3
                 ground: 38.3
                 left_by_the_taking_out: 7.0
+            - id: escombreras-west-block
+              samples: 210
+              lowered: 95
+              highest_before_m: 31.4
+              highest_after_m: 31.4
+              lowered_most_m: 20.3
+              lowered_mean_m: 4.3
+              lowered_on_relief_over_m: 0
+              greatest_step_m:
+                model: 12.5
+                ground: 12.5
+                left_by_the_taking_out: 0.8
             - id: cartagena-town-roofs
               samples: 7207
               lowered: 3024
@@ -7661,8 +7673,8 @@ regions:
           south_sec: 134752
           west_sec: -3904
           held: 2829
-          bytes: 6546
-          sha256: 7ec5b9a56323d550d293980973bb5be9a3a4044900fb55c24a183bf925d10f88
+          bytes: 6514
+          sha256: 586da35c6084e7b3a1635c0e94aa521da4b9fc55d9dad9d3329fa4b3478c5a92
         - name: 135264_-3392
           south_sec: 135264
           west_sec: -3392
@@ -7681,7 +7693,7 @@ regions:
           west_sec: -4416
           held: 866
           bytes: 3614
-          sha256: 20ac5e68a2d523a0f6ad151827e95eb66b0d84ade28dc155e3f6f4ac4c154f92
+          sha256: 8bb56db52e60da79ac277ba0e75a1206323023a3f859f7d562f8bdc7b612e44a
         - name: 135264_-4416
           south_sec: 135264
           west_sec: -4416
@@ -15766,7 +15778,8 @@ sources:
     licence: public-domain
     licence_name: public domain
     licence_text: docs/references/licences/gebco-terms-of-use.md
-    attribution: GEBCO Compilation Group (2025) GEBCO 2025 Grid (doi:10.5285/37c52e96-24ea-67ce-e063-7086abc05f29)
+    attribution: GEBCO Compilation Group (2025) GEBCO 2025 Grid (doi:10.5285/37c52e96-24ea-67ce-e063-7086abc05f29),
+      placed in the public domain by GEBCO's terms of use; not to be used for navigation.
     datum: mean sea level
     home: https://www.gebco.net/data-products/gridded-bathymetry-data/gebco2025-grid
     used_for:
@@ -16200,10 +16213,12 @@ sources:
     licence: Copernicus-DEM-GLO-30-F
     licence_name: Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free & Open
     licence_text: docs/references/licences/copernicus-dem-glo-30.md
-    attribution: Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space
-      GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The
-      organisations in charge of the Copernicus programme by law or by delegation do not incur any liability
-      for any use of the Copernicus WorldDEM-30.
+    attribution: 'Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and
+      Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+      The organisations in charge of the Copernicus programme by law or by delegation do not incur any
+      liability for any use of the Copernicus WorldDEM-30. Used under the Licence for Copernicus DEM instance
+      COP-DEM-GLO-30-F Global 30m Full, Free & Open; changed here: held only on the chart''s land above
+      the highest tide, raised to the chart''s datum and the modern works taken out near the ports.'
     datum: the EGM2008 geoid (raised to the chart's datum by the build)
     home: https://registry.opendata.aws/copernicus-dem/
     used_for:
@@ -16220,16 +16235,68 @@ sources:
       bytes: 27713326
       file: Copernicus_DSM_COG_10_N37_00_W002_00_DEM.tif
     status: fetched
+  ticon:
+    name: 'TICON: TIdal CONstants based on GESLA sea-level records'
+    licence: CC-BY-4.0
+    licence_name: Creative Commons Attribution 4.0 International
+    licence_text: docs/references/licences/cc-by-4.0.txt
+    attribution: 'Piccioni, G., Dettmering, D., Bosch, W. and Seitz, F. (2019): TICON: TIdal CONstants
+      based on GESLA sea-level records from globally located tide gauges, PANGAEA, https://doi.org/10.1594/PANGAEA.896587,
+      licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/);
+      changed here: selected gauges'' constants interpolated between the gauges.'
+    datum: the gauge's mean level
+    home: https://doi.org/10.1594/PANGAEA.896587
+    used_for:
+    - 'the tide (data/tides/constituents.yaml): the highest tide the heights are held above, and the raise
+      to the chart''s datum'
+    fetched: []
+    status: held by hand in data/tides/constituents.yaml (read 2026-10-01 and after)
+  shom_ram:
+    name: Shom, Références Altimétriques Maritimes (RAM), 2025 edition
+    licence: Licence-Ouverte-2.0
+    licence_name: Licence Ouverte / Open Licence 2.0 (Etalab)
+    licence_text: docs/references/licences/licence-ouverte-2.0.md
+    attribution: 'Shom, Références Altimétriques Maritimes (RAM), 2025 edition, Licence Ouverte 2.0; changed
+      here: the French gauges'' mean levels taken for the tide.'
+    datum: chart datum (zéro hydrographique)
+    home: https://www.data.gouv.fr/fr/datasets/references-altimetriques-maritimes-ram/
+    used_for:
+    - the French gauges' mean levels in data/tides/constituents.yaml
+    fetched: []
+    status: held by hand in data/tides/constituents.yaml (read 2026-10-09 and 2026-10-10)
+  period_charts_and_pilots:
+    name: The period charts and pilots the features and overrides are transcribed from
+    licence: public-domain-by-age
+    licence_name: out of copyright by their age
+    licence_text: docs/references/licences/period-works.md
+    attribution: The period features and patches are transcribed from the charts and pilots named in data/charts/features
+      and data/charts/overrides, out of copyright by their age; their scans are not distributed here.
+    datum: each work's own, as each patch says
+    home: docs/references/Charts.md
+    used_for:
+    - the features (data/charts/features)
+    - the patches (data/charts/overrides)
+    fetched: []
+    status: transcribed by hand into data/charts/features and data/charts/overrides
 attribution: 'Chart data built from open sources, not for navigation. GEBCO Compilation Group (2025) GEBCO
-  2025 Grid (doi:10.5285/37c52e96-24ea-67ce-e063-7086abc05f29) EMODnet Bathymetry Consortium (2024): EMODnet
-  Digital Bathymetry (DTM 2024), https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1, licensed
-  under the Creative Commons Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/);
+  2025 Grid (doi:10.5285/37c52e96-24ea-67ce-e063-7086abc05f29), placed in the public domain by GEBCO''s
+  terms of use; not to be used for navigation. EMODnet Bathymetry Consortium (2024): EMODnet Digital Bathymetry
+  (DTM 2024), https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1, licensed under the Creative
+  Commons Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/);
   changed here: resampled to the chart''s grids and merged with other sources. Do not use for navigation.
   Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018
   provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge
   of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus
-  WorldDEM-30. The period features and patches are transcribed from the charts and pilots named in data/charts/features
-  and data/charts/overrides, whose scans are not distributed here.'
+  WorldDEM-30. Used under the Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free
+  & Open; changed here: held only on the chart''s land above the highest tide, raised to the chart''s
+  datum and the modern works taken out near the ports. Piccioni, G., Dettmering, D., Bosch, W. and Seitz,
+  F. (2019): TICON: TIdal CONstants based on GESLA sea-level records from globally located tide gauges,
+  PANGAEA, https://doi.org/10.1594/PANGAEA.896587, licensed under the Creative Commons Attribution 4.0
+  International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/); changed here: selected
+  gauges'' constants interpolated between the gauges. Shom, Références Altimétriques Maritimes (RAM),
+  2025 edition, Licence Ouverte 2.0; changed here: the French gauges'' mean levels taken for the tide.
+  The period features and patches are transcribed from the charts and pilots named in data/charts/features
+  and data/charts/overrides, out of copyright by their age; their scans are not distributed here.'
 notes:
   checked_on: 2026-09-30
   checked_from: the build machine's network, through its proxy (a browser was not to be had)

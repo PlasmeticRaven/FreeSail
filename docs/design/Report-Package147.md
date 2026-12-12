@@ -1657,3 +1657,118 @@ not so. Holding the highest point overshoots the skyline:
 My proposals of three bands, and of holding the highest point at summits only, are not to be
 built. The owner has dropped the banding. Every region is built at full detail (level 2, and
 the ports' 1″ pieces), and cut down afterwards only if it proves needed.
+
+## Step 2: channel-west, and first the items from step 1b's gate
+
+The lead's word of 2026-12-12, 05:43: step 1b merged (the trunk's f0d30fc9, its record
+2204b528); step 2 is channel-west, every land point at full detail; the inland taken as the
+model gives it; each region built once, the bytes rewritten said. The branch was brought to
+the trunk's 2204b528 (a fast-forward: the trunk held 26c39052).
+
+### Where the coast ends, proposed (sent to the lead at 05:46; ruling awaited)
+
+The coast, for hand work: the land within **5 km of navigable water** (the chart's level-2
+depth over 2 m) and any land within 300 m of any chart water (the drying estuaries' banks),
+with each port's 1″ piece whole. Measured on channel-west's level-2 grid with the model's
+heights at its centres (scratch `coastband.py`, `coastband2.py`):
+
+| Distance | Share of the land above the tide (4,233,272 cells) |
+|---|---|
+| 2 km | 9.0% |
+| 3 km | 13.9% |
+| 5 km | 22.8% |
+| 8 km | 34.3% |
+| 10 km | 41.2% |
+
+- **Highest ground left out at any distance from 1 to 20 km:** High Willhays on Dartmoor,
+  617 m at 50.6854 N 4.0112 W, 32 km from navigable water; its top above the sea horizon from a
+  3 m eye to about 37 nm offshore.
+- **Highest just beyond 5 km:** Hensbarrow Down above St Austell Bay, 364 m at 50.3829 N
+  4.8129 W, 7.4 km in, above the horizon to about 39 nm offshore; the model's surface there
+  carries the china-clay tips, modern works, which the rule leaves.
+- **At 3 km the line cuts Ménez-Hom,** 326 m at 48.2196 N 4.2346 W, 3.4 km from Douarnenez Bay;
+  at 5 km it is in.
+- **The widest estuary:** the Aulne above the Rade de Brest, its water under 2 m from about
+  48.24 N 4.10 W, the bank there 7.7 km from navigable water; the 300 m rule takes it in (368
+  cells, 2 km², beyond 5 km).
+- **The sources:** the region's ten land tiles of the model are in the cache, checked by their
+  bytes as fetched: N48 W004 to W006 (Ushant in N48 W006), N49 W006 (the Lizard) and W007
+  (Scilly), N50 W004 to W006; N48 W007, N49 W004 and W005 and N50 W007 are open sea and the
+  bucket has none. (The note to the lead put Ushant in N49 W006: corrected here.) The Channel
+  Islands lie east of 3 W, in channel-mid, not in this region. No port piece exists yet for
+  Falmouth, Plymouth or Brest.
+
+### a to e, in this hash
+
+**a. The window's words for "built, no height", made true.** `LandHeights` and
+`land_heights_window` said that such a cell's centre is the layer's own sample and ground
+between the datum and the highest tide. On level 2 that is not so: `land` is the chart's test at
+the centre by its finest level, while the layer holds a cell only where level 2's own value
+stands above the highest tide. At 12 of level 2's 116 such cells in Cartagena's piece the chart
+reads the centre above the tide while level 2's own cell is under water (counted again here: 12
+of 116). The words now say the rule as it is, for each layer, and that the caller takes the
+depth chart's own height there.
+
+**b. 7-968's median as a band:** within 0.02 of 0.53 (measured 0.5250), and the most within 0.05
+of 10.6.
+
+**c. 7-963's empty check dropped:** `after < model - 10` compared two figures written in the
+test. Nothing in the repository holds the model, so the model's figure stays in the table as a
+record and the check on it is gone; the layer's figure after is still pinned at each sample.
+
+**d. The data:**
+- **The block west of the tank farm** (37.5700 to 37.5714 N, 0.9450 to 0.9464 W, to 25.5 m):
+  a work of its own, `escombreras-west-block` (37.5685 to 37.5725 N, 0.9480 to 0.9440 W). The
+  build lowered 95 of its 210 samples, by 20.3 m at most (4.3 m mean), on no ground of relief,
+  and left no new step over 0.8 m. Widening the tank farm's area to 37.568 N instead also took a
+  mound by the shore at 37.5694 N 0.9267 W that no reader named, so it was not done.
+- **The bump at 37.5853 N 0.9997 W: left, and listed unmended.** It is a knoll to 35.0 m by the
+  model, 15 m over the saddle behind it, on a slope from 42 m to the water: ground of relief. A
+  trial area about it lowered only its seaward flank, by up to 12.7 m, and kept its top, leaving
+  a step that was not there. The rule cannot take it out without harm; it waits for a source
+  that places a work there.
+- **The Podadera's point moved** to 37.5836 N 0.9903 W, the fort's ground, 72 m from the old
+  point; the layer reads 90.9 m there. The features' index is unchanged (the same cell).
+- **The pits, counted again: 31,** as the data reader makes them. They are the intertidal
+  samples of the 1″ piece where the model's ground with the raise stands over 5 m. Step 1b's
+  table said "the model over 5 m (with the raise)" and counted 28, but its rule left the raise
+  out. That was my error. Counted with the raise, or on the model before the works, the count is
+  31. No rule for them is built (B3 stands).
+
+**e. The licences:**
+- **Every source the chart is made from names its licence in the manifest.** The tide's two
+  sources join it: TICON (CC BY 4.0) and the Shom's RAM, 2025 edition (Licence Ouverte 2.0). So
+  does the period charts and pilots' entry, out of copyright by their age
+  (`docs/references/licences/period-works.md`). Each carries `held` where it is kept, in place
+  of a fetch.
+- **Both tools now write every source** through one function (`build_charts.source_record`).
+  So a source added to the build's table reaches the manifest by whichever tool writes next: a
+  heights build wrote this manifest.
+- **The attribution** (the credits tab shows it as it is) now carries each source's clause:
+  - GEBCO's grid: "placed in the public domain by GEBCO's terms of use; not to be used for
+    navigation";
+  - the Copernicus model: its licence named (COP-DEM-GLO-30-F) and the change said;
+  - TICON: its citation, licence and change;
+  - the RAM: its source and edition;
+  - the period works' sentence.
+- **CC BY's items "if supplied"** are said in `shown-and-carried.md`, one by one.
+- **Open:** the Licence Ouverte asks for the RAM's date of last update. The tree records only
+  the 2025 edition. data.gouv.fr refused this machine's connection three times on 2026-12-12,
+  so the day is not read.
+- **Nothing beside the data names the game's own licence:** the MIT sentences are gone from
+  `data/charts/heights/LICENCE.md` and the Copernicus note, and 7-961 pins that neither they nor
+  the manifest name one.
+
+**The bytes rewritten by this hash:** two tiles of Cartagena's piece, 10,128 bytes. They are
+`1s/134752_-3904.npz` (6,546 to 6,514 B; the block) and `2/133728_-4416.npz` (3,614 B, its
+means moved with the ground). The other four tiles are byte for byte, and so are the 2,547 depth
+tiles. Held counts are unchanged: "1s" 82,476 and "2" 9,104.
+
+**Moved pins, old beside new:**
+
+| Truth | Old | New | Why |
+|---|---|---|---|
+| 7-961 | "not under the repository's MIT licence" stands beside the tiles | the tiles "go out under the terms of the licence they were made under", and no file beside the data, nor the manifest, names the game's licence; the tide's and the period works' sources, each with its licence, in the attribution | e, and the owner's licence |
+| 7-963 | three works, two unmended; `after < model - 10` | four works (the block's record pinned: 210 samples, 95 lowered, 31.4 m highest kept, 20.3 m most); three unmended, the bump named; the empty check gone | c, d |
+| 7-966 | the Podadera at 37.583 N 0.99 W | at 37.5836 N 0.9903 W, the layer 90.9 m there | d |
+| 7-968 | the median rounded to 0.53 | within 0.02 of 0.53 | b |

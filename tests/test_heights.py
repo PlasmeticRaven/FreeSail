@@ -20,6 +20,7 @@ import hashlib
 import importlib
 import inspect
 import math
+import re
 import struct
 import sys
 import zipfile
@@ -639,7 +640,8 @@ def test_truth_7_968_the_point_and_the_window_agree_and_no_height_comes_from_afa
         "window a number, point NaN": 9,
         "window NaN, point NaN": 95,
     }
-    assert round(float(np.median(apart)), 2) == 0.53 and round(max(apart), 1) == 10.6
+    # figures as bands (the lead, 12 December: 0.5250 rounds either way on another machine)
+    assert abs(float(np.median(apart)) - 0.53) <= 0.02 and abs(max(apart) - 10.6) <= 0.05
     # between the samples: a number only from a held sample within one cell of the point
     rng = np.random.default_rng(968)
     near = 0
@@ -925,13 +927,36 @@ def test_truth_7_961_the_source_its_notice_and_its_liability_sentence_stand_in_t
     table = (ROOT / "docs" / "references" / "licences" / "shown-and-carried.md").read_text(
         encoding="utf-8"
     )
-    for name in ("GEBCO_2025", "EMODnet", "Copernicus", "HOMONIM", "Histolitt"):
+    for name in ("GEBCO_2025", "EMODnet", "Copernicus", "HOMONIM", "Histolitt", "TICON", "RAM"):
         assert name in table, name
+    assert "date of its last update" in table and "if supplied" in table
+    # every source the chart is made from names its licence in the manifest, the tide's and
+    # the period works' too, and each the attribution shows carries its clause (the lead's
+    # list of 2026-12-12, e)
+    sources = manifest["sources"]
+    assert {"ticon", "shom_ram", "period_charts_and_pilots"} <= set(sources)
+    for sid in tool.ATTRIBUTED:
+        assert sources[sid]["attribution"] in manifest["attribution"], sid
+        assert sources[sid]["licence"] in tool.ALLOWED_LICENCES, sid
+        assert (ROOT / sources[sid]["licence_text"]).exists(), sid
+    assert "placed in the public domain" in sources["gebco_2025"]["attribution"]
+    assert "COP-DEM-GLO-30-F" in s["attribution"]
+    assert sources["period_charts_and_pilots"]["licence"] == "public-domain-by-age"
     # 6(e): the layer goes out under the licence's terms, said beside it, the indemnity of
-    # Article 7 and the trade marks of Article 9 with them
+    # Article 7 and the trade marks of Article 9 with them; and nothing beside the data says
+    # what the game's own licence is (the owner's licence of 2026-12-12 is the game's; old:
+    # "not under the repository's MIT licence" was pinned here)
     beside = (CHARTS / "heights" / "LICENCE.md").read_text(encoding="utf-8")
     flat = " ".join(beside.split())
-    assert "not** under the repository's MIT licence" in flat
+    assert "go out under the terms of the licence they were made under" in flat
+    for text in (
+        flat,
+        (CHARTS / "manifest.yaml").read_text(encoding="utf-8"),
+        (ROOT / "docs" / "references" / "licences" / "copernicus-dem-glo-30.md").read_text(
+            encoding="utf-8"
+        ),
+    ):
+        assert not re.search(r"\bMIT\b|PolyForm", text)
     assert "in the game's credits section, not yet built" in flat
     for words in (
         "© DLR e.V. 2010-2014",
@@ -1017,7 +1042,12 @@ def test_truth_7_963_the_works_file_and_the_steps_the_works_leave_in_the_layer(c
     neighbouring samples now differ as the land does."""
     doc = yaml.safe_load((CHARTS / "works" / f"{REGION}.yaml").read_text(encoding="utf-8"))
     works = {w["id"]: w for w in doc["works"]}
-    assert set(works) == {"escombreras-tanks", "cartagena-town-roofs", "cartagena-north-roofs"}
+    assert set(works) == {
+        "escombreras-tanks",
+        "escombreras-west-block",
+        "cartagena-town-roofs",
+        "cartagena-north-roofs",
+    }
     assert works["escombreras-tanks"]["area"] == {
         "south": 37.570,
         "north": 37.590,
@@ -1025,7 +1055,8 @@ def test_truth_7_963_the_works_file_and_the_steps_the_works_leave_in_the_layer(c
         "east": -0.920,
     }
     assert len(works["cartagena-town-roofs"]["except"]) == 5
-    assert [u["piece"] for u in doc["unmended"]] == ["cartagena", "cartagena"]
+    assert [u["piece"] for u in doc["unmended"]] == ["cartagena"] * 3
+    assert "37.5853 N 0.9997 W" in doc["unmended"][2]["what"]
     assert "made ground" in doc["unmended"][0]["what"]
     assert "quays the chart has as sea" in doc["unmended"][1]["what"]
     f = load_manifest()["regions"][REGION]["heights"]["pieces"]["cartagena"]["figures"]
@@ -1049,16 +1080,19 @@ def test_truth_7_963_the_works_file_and_the_steps_the_works_leave_in_the_layer(c
         "escombreras-tanks": (6643, 1471, 278.1, 278.1, 19.9, 2.6),
         "cartagena-town-roofs": (7207, 3024, 94.4, 94.4, 24.5, 2.8),
         "cartagena-north-roofs": (6820, 3072, 45.3, 40.7, 24.5, 2.4),
+        # the block west of the tank farm (the lead's data reader of 12 December)
+        "escombreras-west-block": (210, 95, 31.4, 31.4, 20.3, 4.3),
     }
     for w in listed.values():
         assert w["lowered_on_relief_over_m"] == 0, w["id"]
         assert w["greatest_step_m"]["left_by_the_taking_out"] <= 7.0, w["id"]
     # the works' ground itself (the engine's reader of 12 December: each area's highest is
     # a hill's, kept, so the figures above would pass with the works put back): named
-    # samples inside each footprint, the model's height before beside the layer's after
-    # (the layer stands 0.3 m above the model there, the raise to the chart's datum)
+    # samples inside each footprint, the layer's height after; the model's, before, is the
+    # build's and is written here as a record only, since the model is not in the
+    # repository (the layer stands 0.3 m above it, the raise to the chart's datum)
     layer = [x for x in chart.heights if x.key == "1s"][0]
-    for work, lat_sec, lon_sec, model, after in (
+    for work, lat_sec, lon_sec, _model, after in (
         ("escombreras-tanks: the tanks' highest lowered", 135292, -3377, 63.5, 47.3),
         ("escombreras-tanks: the most lowered", 135285, -3352, 44.0, 24.4),
         ("cartagena-town-roofs: the most lowered", 135394, -3549, 34.1, 9.9),
@@ -1067,7 +1101,6 @@ def test_truth_7_963_the_works_file_and_the_steps_the_works_leave_in_the_layer(c
     ):
         got = layer.value(lat_sec + 90 * 3600, lon_sec + 180 * 3600)
         assert got is not None and round(got, 1) == after, (work, got)
-        assert after < model - 10.0, work
         p = Position(lat_sec / 3600, lon_sec / 3600)
         assert round(chart.land_height_at(p), 1) == after, work
     # across the first boxes' edges (37.58111 N along 0.930 W: 30.1 m inside, 60.6 m out)
@@ -1243,6 +1276,11 @@ def test_truth_7_966_the_judged_heights_the_owners_ruling_replaces_and_those_it_
         assert float(f.height_m) == h, fid
     roldan = chart.feature("cabezo-de-roldan")
     assert (roldan.lat_deg, roldan.lon_deg) == (37.5878, -1.0406)
+    # the Podadera's point on the fort's ground (the lead's ruling of 2026-12-12; old:
+    # 37.583 N 0.99 W, 72 m off the fort, on its flank), where the layer reads its 90 m
+    podadera = chart.feature("podadera-fort")
+    assert (podadera.lat_deg, podadera.lon_deg) == (37.5836, -0.9903)
+    assert chart.land_height_at(podadera.position) == pytest.approx(90.9, abs=0.05)
     # its place lies among four held samples of the 1" layer, 480.2, 483.3, 482.5 and
     # 481.1 m, 0.08 of a sample north of the first row and 0.84 east of the first column:
     # bilinear, 482.69 m (the model's summit, 483.3 m with the raise, the sample beside it)
