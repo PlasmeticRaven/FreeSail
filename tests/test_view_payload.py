@@ -603,6 +603,37 @@ def test_her_lights_and_night_signals_are_served_as_her_lockers_words():
     assert not [p for p, _ in leaves(served, "night_signals") if bears_on_a_place(p)]
 
 
+def test_her_rounds_are_served_as_her_batterys_with_no_place():
+    """Package 135, step 4 (the lead's ruling 4): her rounds of the last half minute are served
+    as the battery keeps them, each its gun, its tick, its moment within the tick and whether it
+    was a signal's, with each gun's last fired tick beside its state, and no place: a signal's
+    guns fired by the game at their moments, read from its words."""
+    world = scenario_world("encounter")
+    snap = queries.snapshot(world)
+    assert snap["rounds"] == [] and not [g for g in snap["guns"] if "last_fired_tick" in g]
+    tick = world.clock.tick
+    up = Hoist(
+        book="night",
+        meaning="to tack",
+        by="the ship",
+        since=tick,
+        breaks_out=tick + 1,
+        shown="two guns and two lights abreast",
+    )
+    player_locker(world).flying.append(up)
+    world.run(10)
+    snap = queries.snapshot(world)
+    served = snap["rounds"]
+    assert [(r["tick"], r["moment"], r["signal"]) for r in served] == [
+        (tick + 1, 0.0, True),
+        (tick + 1 + 5, 0.0, True),
+    ]
+    assert all(set(r) == {"gun", "tick", "moment", "signal"} for r in served)
+    fired = {g["id"]: g["last_fired_tick"] for g in snap["guns"] if "last_fired_tick" in g}
+    assert fired == {r["gun"]: r["tick"] for r in served}
+    assert not [p for p, _ in leaves(served, "rounds") if bears_on_a_place(p)]
+
+
 WEIGHTS = "made-up-model-Q4, for the payload's station"
 
 

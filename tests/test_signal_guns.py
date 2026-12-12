@@ -1,0 +1,255 @@
+"""Package 135, step 4 (the lead's ruling 4 of nudge 165, "all of it state already in the game,
+served; none changes what a ship does"): each round's moment kept by the battery and served
+with each gun's last fired tick, and a signal's guns fired by the game at their moments from
+its words, so that the view draws what the game fired and a fresh page draws it from the state
+alone."""
+
+from __future__ import annotations
+
+import pickle
+from datetime import datetime
+
+import pytest
+
+from freesail.api import queries
+from freesail.api.session import make_world
+from freesail.combat import guns as G
+from freesail.core.world import Scenario
+from freesail.world import signals as S
+
+
+def _frigate(hour: int, minute: int = 0):
+    """The frigate on the plane at 50 N on 1 June 1805 (sunset 19:58)."""
+    start = datetime(1805, 6, 1, hour, minute)
+    return make_world(
+        7, "data/ships/frigate-36.yaml", Scenario(wind_speed_kn=12.0, start_time=start)
+    )
+
+
+def _loads(world) -> dict[str, tuple]:
+    return {
+        g.id: (g.loaded, g.fired, g.run_out, g.primed, g.cast_loose)
+        for g in world.ship.guns.values()
+    }
+
+
+@pytest.mark.parametrize(
+    ("words", "guns"),
+    [
+        ("two guns and a rocket or false fire", ((0, 5), 0)),
+        ("one gun and two lights abreast", ((0,), 0)),
+        ("a rocket and two guns", ((4, 9), 0)),
+        ("six guns slow, and two minutes after two quick", ((0, 15, 30, 45, 60, 75, 195, 197), 0)),
+        ("three guns, two quick and one slow", ((0, 5, 10), 0)),
+        (
+            "two guns at half a minute's interval, and half a minute after two quick",
+            ((0, 30, 60, 62), 0),
+        ),
+        (
+            "five guns slow, and two minutes after one for each point altered",
+            ((0, 15, 30, 45, 60, 180), 0),
+        ),
+        ("one gun every half hour", ((0,), 1800)),
+        ("guns many times repeated, with horns, conchs, drums and bells", ((0,), 120)),
+        ("two lights abreast", ((), 0)),
+        ("drums beaten", ((), 0)),
+    ],
+)
+def test_a_signals_guns_are_read_from_its_words_in_their_order(words, guns):
+    """The guns' moments after the signal breaks out, as the pilot first read them for the view
+    (`nightShow`): one after another in the words' order, five seconds apart, two quick,
+    fifteen slow, "a minute after" from the last gun before, a rocket four seconds after what
+    went before it; and the repeat while it flies."""
+    assert S.guns_of(words) == guns
+
+
+def test_every_book_signal_that_names_a_gun_fires_one_and_no_other_does():
+    """Over every nation's night and fog book: a signal whose words name a gun fires at least
+    one, at whole seconds in order from its breaking out; one that names none fires none."""
+    for nation in ("basic", "britain", "france", "naples", "spain", "united-states"):
+        books = S.load_books(nation)
+        for entry in books.night + books.fog:
+            words = entry.show or entry.fire
+            times, every = S.guns_of(words)
+            assert bool(times) == ("gun" in words.lower()), (nation, words)
+            assert list(times) == sorted(times) and all(t >= 0 for t in times), (nation, words)
+            assert every in (0, 120, 900, 1800, 3600), (nation, words)
+
+
+def test_a_night_signals_guns_are_fired_by_the_game_from_her_lee_guns_and_touch_no_crew():
+    """Made by night, the night book's "four guns and two lights, one over the other" fires its
+    four guns at its breaking out and five seconds apart, from her open guns on her lee side,
+    foremost first, kept as rounds of a signal and served; no gun's load, crew or count, nothing
+    of her engagement and no line of the log is touched by them; hauled down, it fires no more."""
+    w = _frigate(22)
+    w.run(5)
+    said = w.submit("make the signal to tack")
+    assert "four guns and two lights, one over the other" in said.text
+    before = _loads(w)
+    lines = len(w.log)
+    w.run(150)
+    h = next(h for h in S.player_locker(w).flying if h.book == "night")
+    battery = G.battery_of(w.ship)
+    assert h.guns_fired == 4
+    lee = S._signal_guns_of(w.ship, battery)
+    assert lee and len({g.side for g in lee}) == 1
+    assert [g.x_m for g in lee] == sorted((g.x_m for g in lee), reverse=True)
+    want = [(g.id, h.breaks_out + 5 * i, 0.0, True) for i, g in enumerate(lee[:4])]
+    assert list(battery.rounds) == want
+    assert _loads(w) == before
+    assert battery.rounds_fired == 0 and battery.last_fired_tick is None
+    assert battery.opened_fire_at == {} and battery.volleys == []
+    assert [e.kind for e in w.log[lines:] if e.kind.startswith("signal.")] == ["signal.made"]
+    assert not [e for e in w.log[lines:] if e.kind.startswith(("guns.", "action.", "practice."))]
+    # served: the rounds of the last half minute, and each gun's last fired tick
+    w2 = _frigate(22)
+    w2.run(5)
+    w2.submit("make the signal to tack")
+    w2.run(90)
+    h2 = next(h for h in S.player_locker(w2).flying if h.book == "night")
+    snap = queries.snapshot(w2)
+    assert snap["rounds"] == [
+        {"gun": g.id, "tick": h2.breaks_out + 5 * i, "moment": 0.0, "signal": True}
+        for i, g in enumerate(lee[:4])
+        if w2.clock.tick - (h2.breaks_out + 5 * i) <= G.ROUNDS_KEPT_S
+    ]
+    fired = {g["id"]: g.get("last_fired_tick") for g in snap["guns"]}
+    assert {k: v for k, v in fired.items() if v is not None} == {
+        g.id: h2.breaks_out + 5 * i for i, g in enumerate(lee[:4])
+    }
+    # hauled down, no more; the rounds age out of the snapshot after the smoke's life
+    w.submit("haul down the signal")
+    w.run(200)
+    assert h.guns_fired == 4 and queries.snapshot(w)["rounds"] == []
+
+
+def test_a_repeated_signal_fires_its_guns_again_while_it_flies():
+    """Guns "at intervals" are fired again every two minutes while the signal flies (the
+    pilot's judgement, now the game's), and no more once it is hauled down."""
+    w = _frigate(22)
+    w.run(5)
+    tick = w.clock.tick
+    h = S.Hoist(
+        book="night",
+        meaning="in distress",
+        by="the ship",
+        since=tick,
+        breaks_out=tick + 1,
+        shown="two guns at intervals",
+    )
+    S.player_locker(w).flying.append(h)
+    w.run(2 * S.INTERVAL_GUN_S + 10)
+    battery = G.battery_of(w.ship)
+    ticks = [r[1] for r in battery.rounds if r[3]]
+    start = tick + 1
+    assert h.guns_fired == 6
+    assert ticks[-2:] == [start + 2 * S.INTERVAL_GUN_S, start + 2 * S.INTERVAL_GUN_S + 5]
+    h.down = w.clock.tick
+    w.run(S.INTERVAL_GUN_S + 10)
+    assert h.guns_fired == 6
+
+
+def test_a_ship_with_no_gun_fires_no_signal_gun():
+    """A boat's signal fires nothing: she has no gun, and the game makes no battery for her."""
+    w = make_world(
+        7,
+        "data/ships/boat-cutter-23.yaml",
+        Scenario(wind_speed_kn=8.0, start_time=datetime(1805, 6, 1, 22, 0)),
+    )
+    w.run(2)
+    tick = w.clock.tick
+    h = S.Hoist(
+        book="night",
+        meaning="to tack",
+        by="the ship",
+        since=tick,
+        breaks_out=tick,
+        shown="four guns and two lights, one over the other",
+    )
+    S.player_locker(w).flying.append(h)
+    w.run(30)
+    assert h.guns_fired == 0 and "battery" not in w.ship.extra
+    assert queries.snapshot(w)["rounds"] == []
+
+
+def test_a_broadsides_rounds_go_from_forward_aft_within_their_tick():
+    """The guns that fire in one tick are given their moments within it by the battery, from
+    forward aft over `RIPPLE_S` (the pilot's ripple, now the game's); a signal's gun fired in
+    the same tick keeps its own moment, a round older than `ROUNDS_KEPT_S` is let go, and the
+    rounds kept are served as the battery holds them."""
+    w = _frigate(12)
+    w.run(45)
+    now = int(w.clock.tick)
+    battery = G.battery_of(w.ship)
+    side = sorted((g for g in w.ship.guns.values() if g.side == "starboard"), key=lambda g: g.x_m)
+    assert len({g.x_m for g in side}) == len(side) >= 4
+    picked = [side[0], side[-1], side[len(side) // 2], side[1]]
+    battery._round(side[-2].id, now - G.ROUNDS_KEPT_S - 1, False)
+    for g in picked:
+        battery._round(g.id, now, False)
+    battery.signal_round(side[2].id, now)
+    battery._ripple(now)
+    assert [r for r in battery.rounds if r[1] < now] == []
+    together = [(gid, m) for gid, t, m, sig in battery.rounds if t == now and not sig]
+    assert sorted(m for _, m in together) == [0.0, 0.333, 0.667, G.RIPPLE_S]
+    by_moment = [gid for gid, _ in sorted(together, key=lambda r: r[1])]
+    assert by_moment == [g.id for g in sorted(picked, key=lambda g: -g.x_m)]
+    assert [(gid, m) for gid, t, m, sig in battery.rounds if sig] == [(side[2].id, 0.0)]
+    assert battery.fired_tick == {
+        side[-2].id: now - G.ROUNDS_KEPT_S - 1,
+        **{g.id: now for g in (*picked, side[2])},
+    }
+    snap = queries.snapshot(w)
+    assert snap["rounds"] == [
+        {"gun": gid, "tick": t, "moment": m, "signal": sig} for gid, t, m, sig in battery.rounds
+    ]
+    served = {g["id"]: g.get("last_fired_tick") for g in snap["guns"]}
+    assert {k: v for k, v in served.items() if v is not None} == battery.fired_tick
+    # a gun alone in its tick fires at its start
+    battery._round(side[0].id, now + 1, False)
+    battery._ripple(now + 1)
+    assert battery.rounds[-1] == (side[0].id, now + 1, 0.0, False)
+
+
+def test_an_actions_round_is_kept_with_its_guns_fired_tick():
+    """A round the battery fires in an action is kept as a round of no signal at its tick, with
+    its gun's last fired tick; the shot and its count are the action's as before, and once the
+    smoke's life is past the round is no longer served."""
+    from tests.test_signals import _a_night_action
+
+    w = _a_night_action()
+    battery = G.battery_of(w.ship)
+    assert battery.rounds_fired == 1 and battery.last_fired_tick is not None
+    (gid, tick, moment, signal) = battery.rounds[0]
+    assert len(battery.rounds) == 1 and (tick, moment, signal) == (
+        battery.last_fired_tick,
+        0.0,
+        False,
+    )
+    assert battery.fired_tick == {gid: tick} and w.ship.guns[gid].fired == 1
+    snap = queries.snapshot(w)
+    assert w.clock.tick - tick > G.ROUNDS_KEPT_S and snap["rounds"] == []
+    served = {g["id"]: g.get("last_fired_tick") for g in snap["guns"]}
+    assert {k: v for k, v in served.items() if v is not None} == {gid: tick}
+
+
+def test_a_battery_and_a_hoist_pickled_before_step_4_load_and_hold_nothing_new():
+    """A battery saved before step 4 holds no rounds and loads with none; a hoist that has
+    fired no gun pickles without the count, so that a save from before reads as it did."""
+    w = _frigate(12)
+    battery = G.battery_of(w.ship)
+    assert "rounds" not in battery.__dict__ and "fired_tick" not in battery.__dict__
+    old = G.Battery.__new__(G.Battery)
+    old.__dict__.update(battery.__dict__)
+    assert old.rounds == () and old.fired_tick is None
+    old._round("gun.1", 5, False)
+    assert battery.rounds == () and battery.fired_tick is None
+    h = S.Hoist(book="night", meaning="to tack", by="the ship", since=1, breaks_out=2, shown="x")
+    assert "guns_fired" not in h.__getstate__()
+    h.guns_fired = 2
+    assert pickle.loads(pickle.dumps(h)).guns_fired == 2
+    state = h.__getstate__()
+    del state["guns_fired"]
+    old_h = S.Hoist.__new__(S.Hoist)
+    old_h.__dict__.update(state)
+    assert old_h.guns_fired == 0

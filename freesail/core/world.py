@@ -2641,8 +2641,11 @@ class World:
         # resolved on the mark's body, the strike; nothing on a ship without guns
         if getattr(self.ship, "guns", None):
             from freesail.combat.action import tick_action
+            from freesail.world.signals import fire_signal_guns
 
             tick_action(self)
+            # her signals' guns, fired by the game at their moments (package 135, step 4)
+            fire_signal_guns(self)
         if self.chart is not None:
             self._tick_chart()
         # the water in the ship (spec M7 §13; package 73), after the ground has struck and

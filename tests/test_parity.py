@@ -145,6 +145,11 @@ SNAPSHOT_BLOCKS = {
     "sun": "the reading `daylight` (day, twilight or night, by the same sun)",
     "lights": "the reading `lights`",
     "night_signals": "the reading `signals` (each signal flying, by its words)",
+    # package 135, step 4: her rounds of the last half minute, each gun's at its moment, and
+    # whether it was a signal's; the station reads the action's fire in the log, a signal's guns
+    # in its words, and each gun's last round in the reading of the guns
+    "rounds": "the log's lines of her fire (`read_log`); the reading `signals` (a signal's guns "
+    "by its words); the reading `guns`",
 }
 
 # The station's tools (`agents.tools.TOOLS`), each with the player's counterpart, or the

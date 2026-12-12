@@ -415,7 +415,11 @@ def _action_entries(world: World, ship: Ship) -> dict[str, Any]:
         for h in (getattr(keeper, "holes", None) or [])
     ]
     return {
-        "guns": viewer_guns.snapshot_guns(ship.guns.values(), shut),
+        "guns": viewer_guns.snapshot_guns(
+            ship.guns.values(), shut, getattr(battery, "fired_tick", None)
+        ),
+        # package 135 (step 4): her rounds of the last half minute, each at its moment
+        "rounds": viewer_guns.snapshot_rounds(battery, int(world.clock.tick)),
         "damage": {"holes": holes},
         "flags": viewer_flags.flags(world, ship),
         # package 102 (step 3): the signals flying on her, at their places, flag by flag

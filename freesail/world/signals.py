@@ -674,12 +674,18 @@ class Hoist:
     # was before. A plain default, left out of the pickle and the record while unset, so that
     # a save from before loads and every hoist's line reads as it did.
     place: str = ""
+    # package 135, step 4: how many of its guns the game has fired (`fire_signal_guns`); a
+    # plain default, left out of the pickle while none is, so that a save from before loads
+    guns_fired: int = 0
 
     def __getstate__(self) -> dict[str, Any]:
-        """Its state for the checkpoint, its place only where it has one (package 102)."""
+        """Its state for the checkpoint, its place only where it has one (package 102), its
+        guns fired only once one is (package 135, step 4)."""
         state = dict(self.__dict__)
         if not state.get("place"):
             state.pop("place", None)
+        if not state.get("guns_fired"):
+            state.pop("guns_fired", None)
         return state
 
     @property
@@ -1777,3 +1783,208 @@ def far_order_words(world: Any, vessel: Any, text: str) -> tuple[str, str, dict[
         down = locker.haul_down(tick)
         return "signal.down", f"The signal hauled down ({len(down)}).", {}
     return None
+
+
+# -- a signal's guns (package 135, step 4) -------------------------------------------------
+
+# A signal's guns are fired by the game (the lead's ruling 4 of nudge 165), at their moments
+# from its words, in the order the words give them, as the WebGL pilot first read them for
+# the view (`nightShow`, experiment (g)); judgement where the books give no times: a gun
+# every SIGNAL_GUN_S (QUICK_GUN_S quick, SLOW_GUN_S slow, HALF_MINUTE_GUN_S "at half a
+# minute's interval"), "a minute after" and the like from the last gun before; a rocket
+# ROCKET_GAP_S after what went before it; a false fire burning FALSE_FIRE_S where they go
+# "one after another"; guns "at intervals" or "repeated" every INTERVAL_GUN_S, and "every
+# half hour", "every hour" and "each quarter of an hour" so, while the signal flies. The
+# view reads the same words for its lanterns, rockets and false fires (`ShipGL.nightShow`,
+# whose times for them follow these guns), and draws the guns the game fired.
+SIGNAL_GUN_S = 5
+QUICK_GUN_S = 2
+SLOW_GUN_S = 15
+HALF_MINUTE_GUN_S = 30
+INTERVAL_GUN_S = 120
+ROCKET_GAP_S = 4
+FALSE_FIRE_S = 60
+# the books whose signals are shown by lights, fires, rockets or guns
+GUN_BOOKS = ("night", "fog", "private", "reply")
+
+_NUMBER_WORDS = {
+    "a": 1,
+    "an": 1,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+}
+_NUMBERS = "a|an|one|two|three|four|five|six|seven|eight"
+_NW = rf"\b({_NUMBERS})"
+_SIGNAL_PLACES = (
+    "(mizen peak|ensign staff|main topmast head|fore topmast head|mizen topmast head|masthead)"
+)
+_AFTER_S = {
+    "a full minute": 60,
+    "a minute": 60,
+    "half a minute": 30,
+    "two minutes": 120,
+    "half an hour": 1800,
+}
+# what the words show, in the order the pilot read them: (pattern, what it is)
+_SHOWN = (
+    (re.compile(r"lanterns in the figures of no\. (\d+)"), "light"),
+    (re.compile(r"the night signal no\. (\d+) by lanterns"), "light"),
+    (re.compile(r"lights at every masthead"), "light"),
+    (re.compile(_NW + r" lanterns? high and " + _NW + r" lanterns? low"), "light"),
+    (re.compile(_NW + r" lanterns? in one place"), "light"),
+    (
+        re.compile(
+            _NW
+            + r" lights?(?:,? (abreast|horizontal|one over the other|in a triangle|in a square))?"
+            + r"(?: at the "
+            + _SIGNAL_PLACES
+            + r")?"
+        ),
+        "light",
+    ),
+    (
+        re.compile(
+            _NW + r" rockets?(?: or (?:a )?false fire| or the stern lanterns (?:left )?lit)?"
+        ),
+        "rocket",
+    ),
+    (re.compile(_NW + r" false fires?(, one after another)?|a bengal light"), "fire"),
+    (
+        re.compile(
+            r"(?:(a full minute|a minute|half a minute|two minutes|half an hour) after )?\b("
+            + _NUMBERS
+            + r"|guns)(?: guns?)?(?: (quick|slow|preparatory))?(?: at half a minute's interval)?"
+            + r"(?= |,|$)"
+        ),
+        "gun",
+    ),
+)
+
+
+@cache
+def guns_of(words: str) -> tuple[tuple[int, ...], int]:
+    """A signal's guns from its words: the seconds after it breaks out at which each is
+    fired, in order, and the seconds between their repeats while it flies (0, fired once).
+    'two guns and a rocket or false fire': ((0, 5), 0); 'six guns slow, and two minutes
+    after two quick': ((0, 15, 30, 45, 60, 75, 195, 197), 0)."""
+    w = str(words or "").lower()
+    w = re.sub(r"^at anchor,\s*", "", w, count=1)
+    w = re.sub(r"guns, \w+ quick and \w+ slow", "guns", w, count=1)
+    found = sorted(
+        (
+            (m.start(), -m.end(), i, m, kind)
+            for i, (rx, kind) in enumerate(_SHOWN)
+            for m in rx.finditer(w)
+        ),
+        key=lambda f: (f[0], f[1], f[2]),
+    )
+    guns: list[int] = []
+    t = last_gun = 0
+    up_to = 0
+    for at, neg_end, _i, m, kind in found:
+        if at < up_to:
+            continue
+        end = -neg_end
+        if kind == "rocket":
+            t += ROCKET_GAP_S * _NUMBER_WORDS.get(m.group(1), 1)
+        elif kind == "fire":
+            k = _NUMBER_WORDS.get(m.group(1), 1) if m.group(1) else 1
+            t += FALSE_FIRE_S * k if m.group(2) else ROCKET_GAP_S
+        elif kind == "gun":
+            after, word, pace = m.group(1), m.group(2), m.group(3)
+            is_gun = (
+                bool(after)
+                or re.search(r"guns?\b", m.group(0)) is not None
+                or pace in ("quick", "slow")
+                or "for each point" in w[end : end + 22]
+            )
+            if not is_gun:
+                continue
+            k = 1 if word == "guns" else _NUMBER_WORDS.get(word, 1)
+            if pace == "quick":
+                gap = QUICK_GUN_S
+            elif pace == "slow":
+                gap = SLOW_GUN_S
+            elif "half a minute's interval" in m.group(0):
+                gap = HALF_MINUTE_GUN_S
+            else:
+                gap = SIGNAL_GUN_S
+            first = last_gun + _AFTER_S[after] if after else t
+            for i in range(k):
+                guns.append(first + i * gap)
+                last_gun = first + i * gap
+            t = last_gun + SIGNAL_GUN_S
+        up_to = end
+    if "every half hour" in w:
+        every = 1800
+    elif "every hour" in w:
+        every = 3600
+    elif "each quarter of an hour" in w:
+        every = 900
+    elif re.search(r"at intervals|repeated", w):
+        every = INTERVAL_GUN_S
+    else:
+        every = 0
+    return tuple(guns), every
+
+
+def _gun_moment(h: Hoist, k: int, times: tuple[int, ...], every: int) -> int | None:
+    """The tick of the signal's `k`-th gun (counting its repeats), or None when it has no
+    more."""
+    n = len(times)
+    if not n or (not every and k >= n):
+        return None
+    return h.breaks_out + (k // n) * every + times[k % n]
+
+
+def _signal_guns_of(ship: Any, battery: Any) -> list[Any]:
+    """The guns a signal is fired from: her guns whose ports are open on her lee side, the
+    side she heels toward (`orders.gunnery`'s gun to leeward), foremost first; else every
+    open gun of hers; none where she has none."""
+    shut = getattr(battery, "_shut", frozenset())
+    open_guns = [g for g in ship.guns.values() if g.serves and g.id not in shut]
+    heel = float(getattr(getattr(ship, "dyn", None), "heel", 0.0) or 0.0)
+    lee = "starboard" if heel > 0.0 else "larboard"
+    pool = [g for g in open_guns if g.side == lee] or open_guns
+    return sorted(pool, key=lambda g: (-g.x_m, g.id))
+
+
+def fire_signal_guns(world: Any) -> None:
+    """Each gun of her signals flying (the night book's, the fog book's, the private
+    signal's) fired by the game at its moment (package 135, step 4; the lead's ruling 4 of
+    nudge 165): the gunner's, with powder alone, from her open guns to leeward in turn,
+    foremost first (`Battery.signal_round`); no gun crew's work, no gun's load and nothing of
+    her engagement touched, and no line said, the signal's own line having named its guns.
+    Each tick of this World's ship, after the action's; a ship without guns fires none."""
+    ship = world.ship
+    extra = getattr(ship, "extra", None)
+    locker = extra.get("signals") if isinstance(extra, dict) else None
+    if locker is None or not locker.flying:
+        return
+    tick = int(world.clock.tick)
+    battery = None
+    for h in locker.flying:
+        if h.book not in GUN_BOOKS or not h.shown or h.down is not None or h.breaks_out > tick:
+            continue
+        times, every = guns_of(h.shown)
+        at = _gun_moment(h, h.guns_fired, times, every)
+        while at is not None and at <= tick:
+            if battery is None:
+                from freesail.combat.guns import battery_of
+
+                battery = battery_of(ship)
+                if battery is None:
+                    return
+                guns = _signal_guns_of(ship, battery)
+                if not guns:
+                    return
+            gun = guns[h.guns_fired % len(guns)]
+            battery.signal_round(gun.id, at)
+            h.guns_fired += 1
+            at = _gun_moment(h, h.guns_fired, times, every)
