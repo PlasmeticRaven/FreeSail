@@ -9,3 +9,6 @@ door-code-before-the-line	freesail/ui/harbour.py	the code set before the closing
 guard-by-two-phrases	tools/test_census.py	a skip counted only if its words hold one of the first guard's two phrases	tests/test_browser_skips.py	KILLED	1 failed
 guard-counts-expected-failures	tools/test_census.py	an expected failure counted as a skip	tests/test_browser_skips.py	KILLED	1 failed
 guard-misses-a-module-skipped-whole	tools/test_census.py	a case with no class name (a module skipped at its import) not read	tests/test_browser_skips.py	KILLED	1 failed
+bridge-cut-off-not-through-the-instance (the third reader's)	freesail/agents/mcp_server.py	the bridge calls `cut_off` past the test's wrapper, so the event is never set	tests/test_mcp_server.py -k cuts_off	KILLED	1 failed (it passed before the wait's result was asserted, in 33 s for 4)
+door-stopped-waits-for-its-reader	freesail/ui/harbour.py	`stop()` does not close a door whose reader has not come back	tests/test_harbour.py -k stopped_from_the_harbour_is_said	KILLED	1 failed: 'running' == 'stopped'
+guard-reads-lower-case-only	tools/test_census.py	a file that names the browser with a capital alone is not found	tests/test_browser_skips.py	KILLED	1 failed

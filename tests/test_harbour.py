@@ -1141,6 +1141,9 @@ def test_a_door_is_running_until_the_harbour_has_its_exit_code_and_its_last_line
             held.wait(30)
             super()._read()
 
+        def _now(self) -> float:
+            return 0.0  # her own clock stands still: the wait for her reader never runs out
+
         def _add(self, line: str) -> None:
             if line.startswith("== The "):  # the closing line, about to be written
                 at_the_last_line.set()
@@ -1340,6 +1343,55 @@ def test_a_door_whose_reader_never_delivers_is_said_ended_with_what_is_known(tmp
     assert count == 2 and lines[1] == "a line"
     assert sum(1 for line in lines if line.startswith("== The ")) == 1
     assert door.state()["code"] == 3
+
+
+def test_a_door_stopped_from_the_harbour_is_said_stopped_though_its_reader_never_delivers(
+    tmp_path,
+):
+    """A live door stopped at the owner's word, whose reader does not come back within the
+    stop's own wait (something she started holds her pipe): she is said stopped when
+    `stop()` returns, with her code and "stopped from the harbour", not "running" for the
+    reader's ten seconds more (this step's second reader)."""
+    import threading
+
+    from freesail.ui import harbour as harbour_mod
+    from freesail.ui.harbour import Door
+
+    held = threading.Event()
+
+    class DeafDoor(Door):
+        def _read(self) -> None:
+            held.wait(60)
+            super()._read()
+
+        def _now(self) -> float:
+            return 0.0  # the reader's ten seconds never run out: the stop itself closes her
+
+    door = DeafDoor(
+        "d1",
+        "local",
+        "watcher",
+        [sys.executable, "-c", "import time; print('up', flush=True); time.sleep(600)"],
+        cwd=tmp_path,
+    )
+    try:
+        assert door.running and door.state()["state"] == "running"
+        # the stop's wait for the reader cut short: it is the reader's absence that is
+        # tried here, not six seconds of it
+        harbour_mod.STOP_WAIT_S, kept = 0.5, harbour_mod.STOP_WAIT_S
+        try:
+            door.stop()
+        finally:
+            harbour_mod.STOP_WAIT_S = kept
+        after = door.state()
+        assert not door.running and door.stopped is True
+        assert after["state"] == "stopped" and after["code"] is not None
+        lines, count = door.output()
+        assert count == 1 and lines[0].endswith(": stopped from the harbour. ==")
+    finally:
+        held.set()
+        door._reader.join(timeout=30)
+    assert sum(1 for line in door.output()[0] if line.startswith("== The ")) == 1
 
 
 def test_a_door_that_dies_is_said_so_in_its_pane(tmp_path):

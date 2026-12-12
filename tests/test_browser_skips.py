@@ -61,6 +61,14 @@ def test_the_files_that_want_a_browser_are_found_by_reading():
     assert "test_hull_brig" not in stems and "conftest" not in stems
 
 
+def test_a_file_that_names_the_browser_with_a_capital_alone_is_found(tmp_path):
+    (tmp_path / "test_named_with_a_capital.py").write_text(
+        "# wants Playwright's browser through another file's fixture\n", encoding="utf-8"
+    )
+    (tmp_path / "test_wants_none.py").write_text("# sails a ship\n", encoding="utf-8")
+    assert _tool().browser_files(tmp_path) == ["test_named_with_a_capital"]
+
+
 def test_a_skip_in_a_browser_tests_file_is_found_whatever_its_words(tmp_path):
     tool = _tool()
     stems = tool.browser_files(ROOT / "tests")

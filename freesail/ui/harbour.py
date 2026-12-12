@@ -390,6 +390,11 @@ class Door:
             self.proc.kill()
             self.proc.wait(timeout=STOP_WAIT_S)
         self._reader.join(timeout=STOP_WAIT_S)
+        # a reader that has not come back by now (something she started holds her pipe)
+        # is not waited for longer: she is closed with what is known, and said stopped
+        code = self.proc.poll()
+        if code is not None and self.code is None:
+            self._close(code)
 
     def state(self) -> dict[str, Any]:
         # "running" until her code and her last line are there (`read_out`), not only

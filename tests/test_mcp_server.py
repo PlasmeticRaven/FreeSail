@@ -737,19 +737,32 @@ def test_a_call_the_client_cuts_off_loses_no_turn_and_the_model_sees_it_once(tmp
     # the bridge's booking of the cut is waited for as an event, not looked for by turns
     # with a sleep between: its `cut_off` is wrapped to say when it has returned
     booked = threading.Event()
-    cut_off = b.cut_off
+    # and the cut-off call's result kept for the next call is an event too: it is kept
+    # when the call ends on its own thread (`_finished`), or at the cut if it had ended
+    kept = threading.Event()
+    cut_off, finished = b.cut_off, b._finished
 
     def cut_off_and_say_so(*args, **kwargs):
         try:
             return cut_off(*args, **kwargs)
         finally:
             booked.set()
+            if b._lost:
+                kept.set()
+
+    def finished_and_say_so(*args, **kwargs):
+        try:
+            return finished(*args, **kwargs)
+        finally:
+            if b._lost:
+                kept.set()
 
     monkeypatch.setattr(b, "cut_off", cut_off_and_say_so)
+    monkeypatch.setattr(b, "_finished", finished_and_say_so)
 
     def the_captain_asks_once_the_call_is_cut() -> None:
-        booked.wait(30)
-        asked.append(bool(b._cut))
+        # the event itself, not thirty seconds run out with the cut booked meanwhile
+        asked.append(booked.wait(30) and bool(b._cut))
         g.http.post("/api/order", json={"text": "ask the watcher whether the jib draws"})
 
     async def script(c):
@@ -758,9 +771,8 @@ def test_a_call_the_client_cuts_off_loses_no_turn_and_the_model_sees_it_once(tmp
         clock.before[len(clock.polls) + 2] = the_captain_asks_once_the_call_is_cut
         with pytest.raises(Exception):  # noqa: B017 (the SDK's timeout error)
             await c.call_tool("say", {"text": "All quiet."}, read_timeout_seconds=0.3)
-        deadline = time.monotonic() + 10
-        while not b._lost and time.monotonic() < deadline:
-            await anyio.sleep(0.05)  # the cut-off call finishes on its thread
+        # the cut-off call finishes on its thread, and its result is kept
+        assert await anyio.to_thread.run_sync(kept.wait, 30) and b._lost
         first = text(await c.call_tool("stand_by", {"until": "a glass"}))
         second = text(await c.call_tool("answer", {"text": "It draws well."}))
         return first, second

@@ -1680,7 +1680,7 @@ def browser_files(tests_dir: Path) -> list[str]:
     """The test files that name Playwright, by their stems: the files whose tests want a
     browser, found by reading and not by a list kept by hand."""
     return sorted(
-        f.stem for f in tests_dir.glob("test_*.py") if "playwright" in f.read_text("utf-8")
+        f.stem for f in tests_dir.glob("test_*.py") if "playwright" in f.read_text("utf-8").lower()
     )
 
 
