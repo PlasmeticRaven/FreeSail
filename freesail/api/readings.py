@@ -3403,24 +3403,6 @@ _event(EventSpec("the pilot off", "port.pilot_left"))
 # boat borne away for her station (declined, or her hail unanswered), and his asking for
 # his boat at the anchor
 _event(EventSpec("the pilot's warning", "port.pilot_warns"))
-# Package 134 (carried fault 96): the same warning by the hand he names for the deeper
-# water ("...; the deeper water is to starboard"), so that a book can act on the side he
-# names (the merchant passage, which stood on past his warnings and took the ground at eight
-# seeds in twelve, lets go at the plain warning in her road: data/scenarios)
-_event(
-    EventSpec(
-        "the pilot's warning to starboard",
-        "port.pilot_warns",
-        lambda data: data.get("deeper") == "starboard",
-    )
-)
-_event(
-    EventSpec(
-        "the pilot's warning to larboard",
-        "port.pilot_warns",
-        lambda data: data.get("deeper") == "larboard",
-    )
-)
 _event(EventSpec("the pilot's boat gone", "port.pilot_gone"))
 _event(EventSpec("the pilot asks for his boat", "port.pilot_boat"))
 _event(EventSpec("the boat away", "boat.away"))
