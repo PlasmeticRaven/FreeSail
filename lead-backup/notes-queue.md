@@ -1278,3 +1278,7 @@ DOCS PUSHED 9271cbef: faults 110, 111 written; 96 updated (road's gate); 104 + l
 Cloud: 134's check 2006 GREEN; run 242 in progress (lint, browser plans, shards 0, 1, 4 green; 2, 3, 5 running). 147-1b run 245 in progress, check 2015 queued. Tack reading run 246 / check 2019 queued. Load 8.
 Readers out: R1 (138 saves), T1 (tack code; paused on its own background runs), T2 (tack runs).
 Branch heads: heave-to 2df623fa, tack-reading d4850dbe (named aad5a402), xebec-words 0e84ea76, seats 27b51b3c, credits fa7cf2c6, pkg-136 fb3f04e2, pkg-134-road d84bb1d5, pkg-144 b2a6fc81 (moved; not named), pkg-138 37550674, pkg-128-step3 de0d698b (moved; not named).
+
+== 2026-12-12 01:49 UTC ==
+CONTAINER RESTARTED A SECOND TIME at ~01:47 (first ~01:20). Scratchpad, worktrees, repo intact; trunk 9271cbef in sync. Suspect the load (three readers + their background runs; load 8 before). RESUMED by SendMessage: R1 a2654263412de5669 (138 saves; told: one process, write as it goes, hand back within ~20 min of running with saves marked measured or not), T1 a374cc48a8d6b76b4 (tack code; its three lateen_whole plant runs LOST, told to re-run narrowly by -k), T2 a2f86dbf642053d99 (tack runs; was still alive, message queued). RULE FROM NOW: readers run ONE process at a time; no more than three readers at once.
+Check-in armed for 02:31 (trig_01N8AjXoxhhzzqzFTQyDZKPB).
