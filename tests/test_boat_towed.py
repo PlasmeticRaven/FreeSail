@@ -344,14 +344,15 @@ def test_the_boats_evolutions_marks_are_glossed_in_the_words_the_game_fills_them
 # ---------------------------------------------------------------------------
 
 
-def test_a_boat_towed_faster_than_her_hull_speed_is_said_to_sheer_and_ship_water(tmp_path):
+def test_a_boat_towed_faster_than_her_hull_speed_is_said_to_sheer_about(tmp_path):
     """Nudge 60, item 8: an hour running at up to 11.75 kn, the yawl's hull speed 5.4, and no
     word; still "towing astern on her painter". Her drag past her hull speed is the wave term
     carried on beyond its ground (`physics.integrate.TOW_WAKE_FACTOR`'s note), not changed; the
     words say what a boat so towed does, once as she passes it (`boats.TOWED_TOO_FAST`), and the
     reading with them. Measured, seed 7, the probe running in 45 kn under her mainsail: said at
     6 s, once in the hour (her way at most 11.28 kn); the probe as filed, her boat on deck,
-    never."""
+    never. The words say she sheers about and not that she ships water: she takes none and never
+    swamps for it (fault 81's words, the trunk's note at b37b133a)."""
     sc = Scenario(
         wind_from_deg=0.0,
         wind_speed_kn=45.0,
@@ -369,11 +370,11 @@ def test_a_boat_towed_faster_than_her_hull_speed_is_said_to_sheer_and_ship_water
         said[towed] = [e for e in w.log.all()[n0:] if e.kind == "boat.towed_too_fast"]
         if towed:
             assert w.readings.words("boat") == (
-                "the boat towing astern on her painter, sheering about and shipping water"
+                "the boat towing astern on her painter, sheering about"
             )
     assert [e.text for e in said[True]] == [
-        "The boat towing too fast for her, sheering about astern on her painter and shipping "
-        "water; shorten sail to ease her."
+        "The boat towing too fast for her, sheering about astern on her painter; shorten sail to "
+        "ease her."
     ]
     hull = load_ship("data/ships/boat-yawl-16.yaml").hull
     assert said[True][0].data["knots"] > said[True][0].data["hull_speed_kn"]
@@ -857,8 +858,8 @@ def test_the_two_orders_are_refused_in_words(tmp_path, monkeypatch):
     assert said(w, "hoist in the boat") == "The boat is aboard, griped on the booms."
     w.ship.dyn.u = units.knots_to_ms(6.0)
     assert said(w, "veer the boat astern") == (
-        "She has 6.0 knots of way on her; the boat towed at more than 5.4 sheers about and ships "
-        "water; shorten sail before she is hoisted out."
+        "She has 6.0 knots of way on her; the boat towed at more than 5.4 sheers about astern; "
+        "shorten sail before she is hoisted out."
     )
     w.ship.dyn.u = 0.0
     monkeypatch.setattr(w, "sea", short_sea)  # Carrick Road keeps no sea of its own
