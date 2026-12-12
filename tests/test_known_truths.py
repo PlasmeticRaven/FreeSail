@@ -2575,14 +2575,17 @@ GATE_5A_SEA_TICKS = {
 # the well's order gone from the starter book, and its two held lines with it (2026-10-21)
 # package 127: one dire warning added (623 before), the states unmoved
 # package 133 (27a, above): 683 lines (624 before)
-GATE_5A_DAY_LINES = 683  # 624 before package 133 (625 at 57; 620 at 45c, 621 at 45)
+# package 135, step 3: 685 lines for 683, her colours hauled down at sunset (56986) and hoisted
+# at sunrise (85195) by the lead's ruling 3; every other line the same (TuningNotes, step 3)
+GATE_5A_DAY_LINES = 685  # 683 before package 135 step 3 (624 before 133; 625 at 57; 620 at 45c)
 # package 75, the trim's words by the alias: the trim's reply names each sail by its file's
 # first plain alias, as the done line does ("the spanker" for "the mizzen spanker"); every line
 # the same, proved by bisection (the base head 93a15ee5 gives 1680cb1391720dd8; TuningNotes)
 # package 127, words alone, the states unmoved: was 0325e18ce782b58b
 # (the trim's words (1680cb1391720dd8 before))
 # package 133 (27a, above; a day of other minutes): was b08d96950c77baac
-GATE_5A_DAY_DIGEST = "1ff738c8bf48ed2d"
+# package 135, step 3 (her colours by the hour, the two lines above): was 1ff738c8bf48ed2d
+GATE_5A_DAY_DIGEST = "e51b6cee436d8eae"
 
 
 def the_gate_day_under_systems(until: int = GATE_5A_DAY_TICKS, saves=GATE_5A_DAY_SAVES):

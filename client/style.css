@@ -181,6 +181,10 @@ main {
 .caption-band { flex: none; padding: 2px 8px; color: var(--ink-soft); font-size: 13px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* step 1b: the panel's own notice where the WebGL view was asked for and cannot be drawn */
 .ship-notice { flex: none; padding: 2px 8px; color: var(--ink-soft); font-size: 12px; font-style: italic; line-height: 1.5; }
+/* package 135, step 3: the orbit's words, laid over the foot of the view so that the view keeps
+   its size when they go at the first move of its eye; the pointer passes through them */
+#ship-orbit-words { position: absolute; left: 0; bottom: 0; z-index: 1; pointer-events: none; background: var(--panel); opacity: 0.85; }
+#ship-orbit-words[hidden] { display: none; }
 
 .ship-view .hull { stroke: var(--hull-far); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .ship-view .hull.side { fill: var(--hull); }

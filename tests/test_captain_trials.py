@@ -89,7 +89,9 @@ TRIAL_STATION_STRANGER_WITHIN_HAIL_TICKS: list[int] = []  # [10423] at 45c; neve
 # 9840, one line more), the states, the books and the chase as before (TuningNotes, step 6)
 # package 127: 8 turn-waits (788 before), the states unmoved
 # package 133: 818 lines for 796, the watch's bracing and the longer chase (as above)
-TRIAL_STATION_STRANGER_LINES = 818  # 796 at package 84 step 6 (787 at 71; 756 at 56; 754 at 57)
+# package 135, step 3: 819 lines for 818, her colours hauled down at sunset (57697) by the lead's
+# ruling 3; every other line the same (TuningNotes, step 3)
+TRIAL_STATION_STRANGER_LINES = 819  # 818 before 135 step 3 (796 at 84 step 6; 787 at 71)
 # package 75, SW-4: the brig-sloop made out "ten ports a side" (RMG ZAZ4491, read), where the
 # words had sixteen; every tick and line the same, proved by bisection (the word put back gives
 # d56963daf49d566a again; docs/dev/TuningNotes.md, SW-4)
@@ -98,7 +100,8 @@ TRIAL_STATION_STRANGER_LINES = 818  # 796 at package 84 step 6 (787 at 71; 756 a
 # the same, proved by bisection (the base head 93a15ee5 gives c1d54413006885aa; TuningNotes)
 # package 127, words alone, the states unmoved: was d1a7b668bec784ff
 # package 133: was 0e39292a7c3de4ff; another day from 218 s, the states and the lines as above
-TRIAL_STATION_STRANGER_DIGEST = "44c4e7636c10355d"  # (c1d54413006885aa at SW-4)
+# package 135, step 3 (her colours by the hour, the line above): was 44c4e7636c10355d
+TRIAL_STATION_STRANGER_DIGEST = "843b7eacc0707614"  # (c1d54413006885aa at SW-4)
 
 
 @pytest.fixture(scope="module")
@@ -284,7 +287,10 @@ TRIAL_STATION_LEE_SHORE_STATES = [
 # 7fad0ce7e46ba366, its pinned ed48ca3d61e52f20 stale before this package (the lead to
 # measure the trunk's figure in the cloud: a digest is the build machine's)
 # package 127: 26 turn-waits, 4 fill-away (1561 before), the states unmoved
-TRIAL_STATION_LEE_SHORE_LINES = 1591  # package 88 (1597 at 58b, judged 2026-10-24; 57: 1669)
+# package 135, step 3: 1592 lines for 1591, her colours hauled down at sunset (57651) by the
+# lead's ruling 3; every other line the same, the digest here ed2d603670162bf4 before and
+# f2bcbafd225aaca0 after (not asserted, below; TuningNotes, step 3)
+TRIAL_STATION_LEE_SHORE_LINES = 1592  # 1591 before 135 step 3 (1597 at 58b; 57: 1669)
 TRIAL_STATION_LEE_SHORE_DIGEST = "6e88e97cbdffac7b"  # 88, the builder's container; the cloud
 # 1ecbc08a61efb132 on the merged tree (ed48ca3d61e52f20 at 58b, stale); not asserted, see the test
 

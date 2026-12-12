@@ -45323,3 +45323,135 @@ a mast past 5 mm only in the four sails below, where the pilot's press is the sa
   - Each Mac, old: 60 names, `c367ec6d961bc85be8f2a128aeac5fe13f73c15441ba8a8fb66e00bbe228c851`.
   - Each Mac, new: 62 names, `081833f8d6a480f8e4e6c59dbcec932a77fbed44dd90e8d3048770a4bb978b92`.
 - No other pin moves.
+
+## Package 135, step 3: the frame and the light (2026-12-12)
+
+The plan's step 3 (`docs/design/Plan-Package135-Steps.md`, on the package's plan branch), with
+the lead's rulings of nudges 205 to 208 and the sun's rule of nudge 237. The view behind
+`?view=webgl` opens in the orbit at home, carries the pilot's eye, sea, placing, lanterns, haze
+and hull light, and draws the sun the engine serves. The engine serves the sun, her lights and
+her night signals in the snapshot, and hauls her colours down at sunset and hoists them at
+sunrise. The rules' fingerprint moves (`core.world.fingerprint_of`): dfe98f0968a3a8eb on step 2
+(0e7c5565), 4ad727cc496dd152 on the hash. Every picture is on the suite's Chromium (SwiftShader), at
+one pixel to the page's pixel unless named.
+
+### The sun served (the lead's ruling, nudge 237), and the view's easing
+
+- **The figures, as named constants** (`freesail/core/sun.py`), so that the owner may overturn
+  them: `SERVED_ALTITUDE_STEP_DEG = 0.1`, `SERVED_BEARING_STEP_DEG = 1.0`, `SERVED_EVERY_S = 60`.
+  The World works the sun on the tick its game minute begins, from her place on that tick, and
+  keeps it with the minute it stands for (`World.sun_served`); the snapshot serves what was kept.
+- **The view's easing** (`client/app.js`, `takeSun` and `sunDrawn`; `SUN_EASE_S = 60`): a sun
+  served for the minute after the last is eased to from the sun drawn at that moment, linearly
+  in bearing (the short way round) and altitude, over 60 s of the game's clock from the minute's
+  tick. The fraction is held to 1, so the drawn sun never passes the served; it reaches each
+  served value a minute after it is served. A fresh page, or a clock moved on by more than a
+  minute or moved back, draws the served sun at once. Held, the clock does not move, and nor
+  does the drawn sun.
+- **The bearing stepping a degree and holding:** measured with the engine's sun
+  (`Sun.served`, every minute of the day from the sun at −1°), the served bearing holds between
+  its whole-degree steps for (shortest to longest, and the mean, in minutes):
+
+  | Where, and the day | Sun under 10° | 10° to 40° | Over 40° |
+  |---|---|---|---|
+  | 37.5° N, 14 June | 1 to 7, mean 6.5 | 6 to 8, mean 7.2 | 1 to 7, mean 2.5 |
+  | 50° N, 21 June | 1 to 6, mean 5.2 | 4 to 6, mean 5.3 | 1 to 5, mean 2.8 |
+  | 50° N, 21 December | 4 to 6, mean 4.9 | 4 to 5, mean 4.3 | (the sun never so high) |
+
+  The hold of a minute under 10° is the first, cut short where the count begins; over 40° it is
+  near noon, where the bearing turns fastest.
+  So the drawn sun, and her shadows with it, creep for one game minute after each step of a
+  degree and then stand for four to seven minutes while the sun is low. The altitude's tenth
+  steps about every 35 to 48 s near the horizon, so at a low sun the altitude moves most
+  minutes while the bearing stands.
+- **What I would change: nothing within the ruling.** Easing over the last hold's length would
+  smooth the creep into a steady turn, but the drawn sun would then run up to seven minutes
+  behind the served, against the ruling's minute. Smoother is only to be had by a finer bearing,
+  (b'), which is the lead's to weigh (below).
+
+### The low sun, a whole degree beside a tenth (n236b, n237)
+
+The view draws no land and no other ship until steps 6 and 7, so the check is her own rig and
+her shadow over the water; steps 6 and 7 look again with the coast and the other ships. The
+frigate in the first pair's pose (off Cartagena, the clock held), the sun put by the tester's
+switch at 2° and at bearings of 300.0°, 300.1° and 301.0° (`&sun=`):
+
+| View | Pixels changed by 0.1° | Pixels changed by 1.0° |
+|---|---|---|
+| The fixed view, facing 90° | 245 (0.065%) | 1,319 (0.35%) |
+| The orbit, facing 135°, tilted 20°, zoomed 0.6 | 1,038 (0.28%) | 4,229 (1.13%) |
+
+The long shadows' edges on the water move 2 to 6 px for a degree at the view's edge (columns
+600, 750 and 900) and 1 px or less for a tenth. **A degree shows**, as a small creep of the
+long shadows, so it is brought back to the lead by the ruling's own word, and (b') is weighed
+again there. The picture: `docs/design/pictures/package135-step3/s3-sun-low-a-whole-degree.webp`.
+
+### 1b's seams in her shadow, mended at the cause
+
+The acne where her strips meet came from the shadow's lift, a fixed 1.5 texels along the face's
+normal (`SHADOW_LIFT`), too little where her face turns from the sun and its depth in the map
+slopes steeply. Mended: the lift is SHADOW_LIFT texels where the face is square to the sun,
+over the cosine as it turns away, to at most `SHADOW_LIFT_MOST = 8` texels (`client/shipgl.js`,
+`SHADOWED`). Measured on the tartane with her bouffette, at eight facings, the sun at 115° and
+35°: pixels differing from a fixed lift of 8 texels by more than 12 in the three channels'
+sum (8 texels lifts every seam clear):
+
+| The lift | Pixels apart from 8 texels | Pixels in shadow |
+|---|---|---|
+| Old: 1.5 texels, fixed (the pilot's) | 134,587 | 228,795 |
+| A fixed 4 texels | 42,940 | |
+| New: 1.5 over the cosine, to 8 | 28,481 | 130,741 |
+| A fixed 8 texels | 0 | 122,816 |
+
+The sails' true shadows, the arcs one sail casts on another, stand in every one. A fixed 8
+texels lifts the shadow off the faces square to the sun as well, where the lift grown by the
+cosine keeps them. The picture, old and new beside the pilot's:
+`docs/design/pictures/package135-step3/s3-tartane-seams-before-after-pilot.webp`.
+
+### The figures' pass, weighed at the picture's samples, and not built
+
+1b found the jib and the fore topmast staysail named wrongly where the picture is read (the
+figures' pass reads one sample, the pixel's centre). Weighed: a pass of 2 by 2 samples to a
+pixel, the figure the majority's, against the centre alone, on the frigate under working sail.
+The pixels where the centre is not the majority:
+
+| Facing | Of the pixels drawn | Of them, the jib's or the fore topmast staysail's |
+|---|---|---|
+| 120° | 502 of 113,155 | 323 |
+| 60° | 330 | 178 |
+| 90° | 325 | 199 |
+| 270° | 332 | 207 |
+
+The pass takes a median 3.5 to 3.8 ms at one sample and 6.0 to 7.1 ms at four. Where the two
+sails overlap, a pixel's samples fall on both, and the majority still names one; the pass's
+time nearly doubles for a third of a percent of the pixels. **Not built;** the lead's to weigh.
+Seen with it: the words name "fore topmast_staysail", the key's underscore unturned (before
+this step, and not mended here).
+
+### The driver's stall
+
+The browser's "GPU stall due to ReadPixels" is given four times by each fresh browser (once
+with the clock held, three times running), in the fixed view, in the orbit and with the light
+off alike. The page calls `readPixels` no time in any of them; the frame loop adds no read. The
+warning is the browser's own, at its start.
+
+### Pins moved, old beside new (n237: her colours by the hour)
+
+Each long day pinned in the tests was run on step 2 (0e7c5565) and on step 3, and its whole log
+read event by event. On step 3 each is step 2's log, line for line, data and all, with the
+colours' lines alone added where her day crosses sunset or sunrise (`colours.hour`, ROUTINE). No
+state, tick or other line moves.
+
+| The day | Step 2 | Step 3 | The lines added |
+|---|---|---|---|
+| `GATE_5A_DAY` (`tests/test_known_truths.py`) | 683, 1ff738c8bf48ed2d | 685, e51b6cee436d8eae | hauled down 56986, hoisted 85195 |
+| `TRIAL_STATION_STRANGER` (`tests/test_captain_trials.py`) | 818, 44c4e7636c10355d | 819, 843b7eacc0707614 | hauled down 57697 |
+| `TRIAL_STATION_LEE_SHORE` (the same) | 1591, ed2d603670162bf4 | 1592, f2bcbafd225aaca0 | hauled down 57651 |
+| The stranger's first day, the same fixture (not pinned) | 713, 8d9c62f1ae992f6b | the same | none (no crossing) |
+| `GATE_5B_THICK` (`tests/test_known_truths.py`) | 474, 631bf1138e0f502e | the same | none |
+
+The lee shore's digest is not asserted (the lead at package 88); its line count is, and moves.
+Its pinned comment's 6e88e97cbdffac7b was already stale on step 2 here (ed2d603670162bf4). The
+old letters' save (`tests/test_letters.py`) and the officer's brief (`tests/test_officer.py`)
+pass unmoved. The other long days, the trunk and step 2 beside step 3, are in the report's
+section 0 from the tiers.

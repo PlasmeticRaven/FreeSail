@@ -247,6 +247,10 @@ def snapshot(world: World) -> dict[str, Any]:
         # the weather's readings (spec M5 §5), through the registry: None where the ship
         # has no glass or the scenario keeps no sky
         "weather": weather_block(world),
+        # the sun in her sky (package 135, step 3): its true bearing from her and its
+        # altitude, as of the clock's last whole minute, to a whole degree and a tenth (the
+        # lead's ruling, nudge 237; `World.sun_served`); nothing else of the sun
+        "sun": world.sun_served(),
         # the lookout's reading (spec M5 §12), None without a chart
         "lookout": r["in_sight"],
         # the other sail in sight (spec M5 §25, package 36): each by her bearing and her
@@ -418,6 +422,9 @@ def _action_entries(world: World, ship: Ship) -> dict[str, Any]:
         "hoists": viewer_flags.hoists(world, ship),
         # package 102 (step 4): her flags hung while she is dressed
         "dressed": viewer_flags.dressed(world, ship),
+        # package 135 (step 3): her lights and her night signals, as her locker holds them
+        "lights": viewer_flags.lights(ship),
+        "night_signals": viewer_flags.night_signals(ship),
     }
 
 

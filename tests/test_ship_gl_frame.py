@@ -1,0 +1,374 @@
+"""Package 135, step 3 (docs/design/Plan-Package135-Steps.md, "Step 3: the frame and the
+light"): the WebGL view's frame and light in the page, as the pilot drew them.
+
+- **The sea and the sky to the canvas's edges** at three panel shapes: in the orbit, where the
+  view opens, the WebGL's sky and sea fill the canvas to every edge; in the fixed view its sea
+  runs the panel's whole width (nudge 194) under the SVG's sky; the canvas lies over the view's
+  whole box in both.
+- **Her lanterns as served** (`snap.lights`): each served light drawn, and none other; the
+  address's word (`&lanterns=`) over the served.
+- **The testers' switches,** read in one place: her hull lit flat by figure by default, as the
+  pilot's, and smooth with `&hull=smooth`; the press with `&aback=0` off; the light and the
+  shadows with `&light=0` and `&shadow=0`.
+- **The orbit's controls on the page:** the fixed view and back, and the orbit's lock, on the
+  panel's head; the drag, the wheel and the double-click; and no key typed outside the order
+  box changes the view (the owner's V-g47, the lead's nudges 206 and 207), but the tester's g
+  on a page opened with `?view=webgl` (step 1b).
+- **The clock's audit** (V-g18): the sun drawn stands still while the clock is held, and while
+  it runs it is drawn between the suns served and never past the last (the lead's ruling,
+  nudge 237).
+
+Skipped cleanly where Playwright, its browser, Pillow or WebGL2 is missing.
+"""
+
+from __future__ import annotations
+
+import math
+import time
+
+import pytest
+
+sync_api = pytest.importorskip("playwright.sync_api", reason="Playwright is not installed")
+PIL_Image = pytest.importorskip("PIL.Image", reason="Pillow decodes the pictures")
+
+from test_pictures import LiveGame  # noqa: E402
+from test_ship_gl import chromium, decode, held_game, open_page  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def gl_browser():
+    """test_ship_gl.py's Chromium."""
+    yield from chromium()
+
+
+@pytest.fixture(scope="module")
+def gl_game(tmp_path_factory):
+    """test_ship_gl.py's game, served and held."""
+    yield from held_game(tmp_path_factory.mktemp("ship-gl-frame"))
+
+
+SHAPES = ((1280, 900), (700, 900), (1600, 640))  # the window's: the panel's shapes with it
+ORBIT_TILT_DEG, ORBIT_HOME_ZOOM, ORBIT_TURN_DEG = 4.0, 0.7, 0.4  # client/app.js's
+ORBIT_ZOOM_STEP = 0.0015
+
+# every render's facing and the options that say what was drawn, and the record it gave
+WATCH = """() => {
+  const G = window.ShipGL, real = G.render;
+  window.__seen = [];
+  G.render = function (c, sk, facing, heel, o) {
+    const made = real.apply(this, arguments);
+    window.__seen.push({
+      facing, heel,
+      orbit: o.orbit ? {tilt: o.orbit.tilt, zoom: o.orbit.zoom} : null,
+      light: o.light ? Array.from(o.light) : null, shadow: o.shadow, lanterns: o.lanterns,
+      haze: o.haze || 0,
+      lamps: made && made.light ? made.light.lamps.length : null,
+      hullLight: made ? made.mesh.hullLight : null, made: !!made,
+      served: window.FreeSailApp.state.snapshot.sun,
+      heading: window.FreeSailApp.state.snapshot.ship.heading,
+      tick: window.FreeSailApp.state.snapshot.tick,
+    });
+    return made;
+  };
+}"""
+
+LAST = "() => window.__seen[window.__seen.length - 1]"
+
+# the view drawn now and read in the same task, before the browser composites it
+EDGES = """() => {
+  const A = window.FreeSailApp, cv = document.getElementById('ship-gl');
+  A.drawShip();
+  const url = cv.toDataURL('image/png');
+  const r = cv.getBoundingClientRect();
+  const v = document.getElementById('ship-view').getBoundingClientRect();
+  return {url, w: cv.width, h: cv.height, canvas: [r.left, r.top, r.width, r.height],
+          view: [v.left, v.top, v.width, v.height],
+          svgSky: getComputedStyle(document.getElementById('ship-view')).backgroundColor};
+}"""
+
+
+def controls(pg) -> dict:
+    return pg.evaluate(
+        """() => ['btn-view-eye', 'btn-view-lock'].map(id => {
+             const b = document.getElementById(id);
+             const pressed = b.getAttribute('aria-pressed');
+             return {hidden: b.hidden, words: b.textContent, pressed};
+           })"""
+    )
+
+
+@pytest.mark.parametrize("shape", SHAPES, ids=[f"{w}x{h}" for w, h in SHAPES])
+def test_the_sea_and_the_sky_reach_the_canvas_edges(gl_browser, gl_game, shape):
+    """In the orbit the WebGL's sky above and its sea below fill the canvas to every edge, not a
+    pixel let through; in the fixed view its sea runs the panel's whole width, along the
+    canvas's foot, under the SVG's sky; the canvas lies over the view's whole box."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl", width=shape[0], height=shape[1])
+    try:
+        for view in ("orbit", "fixed"):
+            got = pg.evaluate(EDGES)
+            rgba = decode(got["url"])
+            assert rgba.shape[:2] == (got["h"], got["w"])
+            assert got["canvas"] == pytest.approx(got["view"], abs=0.5)
+            foot = rgba[-1, :, 3]
+            assert foot.min() == 255, f"{view}: the sea short of the edge at the canvas's foot"
+            if view == "orbit":
+                edges = [rgba[0, :, 3], rgba[:, 0, 3], rgba[:, -1, 3], foot]
+                assert min(float(e.min()) for e in edges) == 255
+                sky, sea = rgba[0, :, :3].mean(axis=0), rgba[-1, :, :3].mean(axis=0)
+                assert sky.mean() > sea.mean(), "the sky above the sea"
+                pg.click("#btn-view-eye")
+            else:
+                assert got["svgSky"] not in ("", "rgba(0, 0, 0, 0)")  # the SVG's sky under it
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
+PLANT_LIGHTS = """(words) => {
+  const A = window.FreeSailApp, kept = A.state.snapshot;
+  const out = words.map(w => {
+    A.state.snapshot = Object.assign({}, kept, {lights: w});
+    A.drawShip();
+    const s = window.__seen[window.__seen.length - 1];
+    return {words: w, lanterns: s.lanterns, lamps: s.lamps};
+  });
+  A.state.snapshot = kept;
+  A.drawShip();
+  return out;
+}"""
+
+
+def test_her_lanterns_are_drawn_as_served_and_none_other(gl_browser, gl_game):
+    """Her lights as the game serves them (`snap.lights`, her locker's words): none hoisted, no
+    lantern; the stern lantern, one; her top lights, one in each of the frigate's three tops; a
+    lantern at her nets, one; the address's word over the served, as the pilot had it."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        pg.evaluate(WATCH)
+        got = pg.evaluate(
+            PLANT_LIGHTS, ["none", "stern lantern", "top lights", "a lantern at her nets"]
+        )
+        assert [(g["lanterns"], g["lamps"]) for g in got] == [
+            (None, 0),
+            ("stern lantern", 1),
+            ("top lights", 3),
+            ("a lantern at her nets", 1),
+        ]
+        assert not pg.errors
+    finally:
+        pg.close()
+    pg = open_page(gl_browser, gl_game, "?view=webgl&lanterns=none")
+    try:
+        pg.evaluate(WATCH)
+        got = pg.evaluate(PLANT_LIGHTS, ["stern lantern"])
+        assert (got[0]["lanterns"], got[0]["lamps"]) == (None, 0)
+    finally:
+        pg.close()
+
+
+MESH_OPTS = """() => {
+  const G = window.ShipGL, real = G.meshOf, A = window.FreeSailApp, seen = [];
+  G.meshOf = function (sk, o) {
+    seen.push(Object.assign({}, o));
+    return real.apply(this, arguments);
+  };
+  A.state.snapshot = Object.assign({}, A.state.snapshot);  // a new snapshot: her mesh laid anew
+  A.drawShip();
+  G.meshOf = real;
+  return seen;
+}"""
+
+
+@pytest.mark.parametrize(
+    "query, hull, aback, light, shadow",
+    [
+        ("", "flat", True, True, True),
+        ("&hull=smooth", "smooth", True, True, True),
+        ("&aback=0&light=0&shadow=0", "flat", False, False, False),
+    ],
+)
+def test_the_testers_switches_set_her_hull_light_the_press_the_light_and_the_shadows(
+    gl_browser,
+    gl_game,
+    query,
+    hull,
+    aback,
+    light,
+    shadow,
+):
+    """Each part's address switch, read in one place (step 3b puts its setting under it): her
+    hull lit flat by figure by default, as the pilot lit it, and smooth across her stations with
+    `&hull=smooth` (nudge 205); the press, the light and the shadows on unless `=0`."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl" + query)
+    try:
+        pg.evaluate(WATCH)
+        opts = pg.evaluate(MESH_OPTS)
+        assert opts and opts[-1]["hull"] == hull and opts[-1]["aback"] is aback
+        last = pg.evaluate(LAST)
+        assert last["hullLight"] == hull
+        assert (last["light"] is not None) is light and last["shadow"] is shadow
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
+def test_the_orbits_controls_are_on_the_panel_and_its_eye_is_moved_by_the_pointer(
+    gl_browser,
+    gl_game,
+):
+    """The view opens in the orbit at home, turning with her (the lead's ruling (B)): the panel's
+    head says how to leave it and how to lock it; the orbit's words are a notice on the panel
+    until the eye is first moved. A drag turns the eye round her and tilts it, the wheel brings
+    it nearer or takes it farther, a double-click brings it home to her lee side; the fixed view
+    and back by the control; the lock held, the eye keeps its bearing to the world as she turns
+    under it, and let go, it turns with her again. Today's view has none of these controls."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        pg.evaluate(WATCH)
+        pg.evaluate("() => window.FreeSailApp.drawShip()")
+        home = pg.evaluate(LAST)
+        assert home["orbit"] == pytest.approx(
+            {"tilt": math.radians(ORBIT_TILT_DEG), "zoom": ORBIT_HOME_ZOOM}
+        )
+        eye, lock = controls(pg)
+        assert (eye["hidden"], eye["words"]) == (False, "fixed view")
+        assert (lock["hidden"], lock["words"], lock["pressed"]) == (False, "hold bearing", "false")
+        assert "Drag to turn the view" in pg.inner_text("#ship-orbit-words")
+        # the drag: a hundred pixels to the right, fifty down
+        box = pg.locator("#ship-gl").bounding_box()
+        cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        pg.mouse.move(cx, cy)
+        pg.mouse.down()
+        pg.mouse.move(cx + 100, cy + 50, steps=5)
+        pg.mouse.up()
+        dragged = pg.evaluate(LAST)
+        turned = (home["facing"] - dragged["facing"]) % (2 * math.pi)
+        assert math.degrees(turned) == pytest.approx(100 * ORBIT_TURN_DEG, abs=1e-6)
+        assert dragged["orbit"]["tilt"] > home["orbit"]["tilt"]
+        assert pg.is_hidden("#ship-orbit-words")
+        # the wheel
+        pg.mouse.move(cx, cy)
+        pg.mouse.wheel(0, 100)
+        pg.wait_for_timeout(50)
+        wheeled = pg.evaluate(LAST)
+        k = math.exp(100 * ORBIT_ZOOM_STEP)
+        assert wheeled["orbit"]["zoom"] == pytest.approx(dragged["orbit"]["zoom"] * k, rel=1e-6)
+        # the double-click: home to her lee side
+        pg.mouse.dblclick(cx, cy)
+        back = pg.evaluate(LAST)
+        assert back["facing"] == pytest.approx(home["facing"])
+        assert back["orbit"] == pytest.approx(home["orbit"])
+        # the fixed view and back
+        pg.click("#btn-view-eye")
+        assert pg.evaluate(LAST)["orbit"] is None
+        eye, lock = controls(pg)
+        assert (eye["words"], lock["hidden"]) == ("orbit", True)
+        pg.click("#btn-view-eye")
+        assert pg.evaluate(LAST)["orbit"] is not None
+        # the lock: she turns forty degrees under the eye, which keeps its bearing
+        pg.click("#btn-view-lock")
+        assert controls(pg)[1]["pressed"] == "true"
+        turn = """(deg) => {
+          const A = window.FreeSailApp, s = JSON.parse(JSON.stringify(A.state.snapshot));
+          s.ship.heading += deg * Math.PI / 180;
+          A.take(s);
+        }"""
+        before = pg.evaluate(LAST)
+        pg.evaluate(turn, 40)
+        held = pg.evaluate(LAST)
+        assert (before["facing"] - held["facing"]) % (2 * math.pi) == pytest.approx(
+            math.radians(40)
+        )
+        pg.click("#btn-view-lock")
+        assert controls(pg)[1]["pressed"] == "false"
+        pg.evaluate(turn, -40)
+        assert pg.evaluate(LAST)["facing"] == pytest.approx(held["facing"])
+        assert not pg.errors
+    finally:
+        pg.close()
+    plain = open_page(gl_browser, gl_game, "")
+    try:
+        assert [c["hidden"] for c in controls(plain)] == [True, True]
+    finally:
+        plain.close()
+
+
+KEYS = [chr(c) for c in range(ord("a"), ord("z") + 1) if chr(c) != "g"]
+KEYS += [k.upper() for k in KEYS] + [str(d) for d in range(10)] + ["Enter", " ", "Escape"]
+
+
+def test_no_key_typed_outside_the_order_box_changes_the_view(gl_browser, gl_game):
+    """Every letter, both cases, every figure, Enter, the space and Escape typed with the focus
+    outside the order box change nothing that is drawn: the eye, the orbit, the light, her
+    lanterns. The tester's g on a page opened with `?view=webgl` (step 1b) is the one key left
+    to the view, and the brackets and the backslash turn it (nudge 207), tested in step 1."""
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        pg.evaluate(WATCH)
+        pg.evaluate("() => window.FreeSailApp.drawShip()")
+        what = ("facing", "orbit", "light", "shadow", "lanterns", "made")
+        first = {k: pg.evaluate(LAST)[k] for k in what}
+        for key in KEYS:
+            pg.evaluate("document.activeElement && document.activeElement.blur()")
+            pg.keyboard.press(key)
+            pg.evaluate("() => window.FreeSailApp.drawShip()")
+            assert {k: pg.evaluate(LAST)[k] for k in what} == first, key
+        assert pg.evaluate("document.getElementById('command').value") == ""
+        assert controls(pg)[0]["words"] == "fixed view"
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
+def _bearing(s: dict) -> float:
+    """The drawn sun's true bearing, degrees: its direction in her axes turned by her heading."""
+    x, y, _ = s["light"]
+    return math.degrees(math.atan2(y, x) + s["heading"]) % 360.0
+
+
+def _altitude(s: dict) -> float:
+    return math.degrees(math.asin(max(-1.0, min(1.0, s["light"][2]))))
+
+
+def _within(v: float, ends: list[float], turn: bool) -> bool:
+    if turn:
+        ends = [ends[0] + ((e - ends[0] + 180.0) % 360.0 - 180.0) for e in ends]
+        v = ends[0] + ((v - ends[0] + 180.0) % 360.0 - 180.0)
+    return min(ends) - 1e-6 <= v <= max(ends) + 1e-6
+
+
+def test_the_sun_drawn_holds_with_the_clock_and_runs_between_the_suns_served(gl_browser, tmp_path):
+    """The clock's audit for step 3 (the pilot's V-g18, as a test): the one thing that moves on
+    the game's clock is the sun as it eases. Held, every frame draws the same sun, to the bit.
+    Running at sixty times, a game minute a second, every sun drawn lies between the suns the
+    game served it from, and never past the last served (the lead's ruling, nudge 237); and it
+    moves."""
+    game = LiveGame(tmp_path)
+    try:
+        game.driver.hold()
+        pg = open_page(gl_browser, game, "?view=webgl")
+        pg.evaluate(WATCH)
+        for _ in range(5):
+            pg.evaluate("() => window.FreeSailApp.drawShip()")
+            pg.wait_for_timeout(100)
+        held = pg.evaluate("() => window.__seen.map(s => s.light)")
+        assert held and all(h == held[0] for h in held)
+        pg.evaluate("() => { window.__seen = []; }")
+        game.driver.go()
+        time.sleep(4.0)
+        game.driver.hold()
+        seen = pg.evaluate("() => window.__seen")
+        pg.close()
+    finally:
+        game.close()
+    assert len(seen) > 20
+    served: list[dict] = []
+    for s in seen:
+        if not served or s["served"] != served[-1]:
+            served.append(s["served"])
+        last = served[-3:]
+        assert _within(_bearing(s), [x["bearing_deg"] for x in last], turn=True), (s, last)
+        assert _within(_altitude(s), [x["altitude_deg"] for x in last], turn=False), (s, last)
+    assert len(served) >= 2, "the clock ran three game minutes: the sun served anew"
+    drawn = {round(_altitude(s), 6) for s in seen} | {round(_bearing(s), 6) for s in seen}
+    assert len(drawn) > len(served) + 2, "eased between, not stepped"

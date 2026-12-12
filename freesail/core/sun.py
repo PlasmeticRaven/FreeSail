@@ -30,6 +30,13 @@ so an `at sunrise` order fires on the sun's own tick; the same declination and e
 of time give `times`, the clock times of the day's dawn, sunrise, sunset and dusk, for the
 console and the tuning notes. At a latitude where the sun does not set (or does not rise)
 that day, `times` says so in a sentence and there is no crossing and no event.
+
+The sun served to the view (package 135, step 3; the lead's ruling, nudge 237): its true
+bearing from her (`azimuth_deg`, from north through east, the same working as the
+elevation's) and its altitude, as of the clock's last whole minute, the altitude to a tenth of
+a degree and the bearing to a whole degree (`served`; the figures below). The World works it
+anew on the tick its minute begins, from her place on that tick, and the snapshot serves what
+was worked, so that it changes no finer and no oftener than that.
 """
 
 from __future__ import annotations
@@ -47,11 +54,15 @@ __all__ = [
     "DEFAULT_LATITUDE_DEG",
     "METRES_PER_DEGREE",
     "NIGHT",
+    "SERVED_ALTITUDE_STEP_DEG",
+    "SERVED_BEARING_STEP_DEG",
+    "SERVED_EVERY_S",
     "SUNRISE_ZENITH_DEG",
     "TWILIGHT",
     "Sun",
     "SunTimes",
     "declination_and_equation_of_time",
+    "served_moment",
 ]
 
 # The Channel: spec M4 §5's default latitude for the scenario.
@@ -67,6 +78,16 @@ CIVIL_TWILIGHT_ZENITH_DEG = 96.0
 # A degree of latitude, and of longitude at the equator: sixty nautical miles of 1852 m
 # (the nautical mile is a minute of arc of the meridian, units.nm_to_m).
 METRES_PER_DEGREE = 60.0 * units.nm_to_m(1.0)
+
+# The sun as it is served to the view, by the lead's ruling (nudge 237): "a heavenly body's
+# place is served to the view no finer and no oftener than this: its altitude to a tenth of a
+# degree, its bearing to a whole degree, once a game minute, on the minute". Finer, or served
+# anew each tick, the moment a served figure turns over would give her the sun's altitude finer
+# than her sextant reads, and so her place before any sight is taken (the plan's step 3, "The
+# sun"). The view eases between two served values and never past the last.
+SERVED_ALTITUDE_STEP_DEG = 0.1
+SERVED_BEARING_STEP_DEG = 1.0
+SERVED_EVERY_S = 60
 
 DAY = "day"
 TWILIGHT = "twilight"
@@ -98,6 +119,14 @@ def declination_and_equation_of_time(when: datetime) -> tuple[float, float]:
         + 0.00148 * math.sin(3 * gamma)
     )
     return decl, eqtime
+
+
+def served_moment(when: datetime) -> datetime:
+    """The moment the sun served at `when` is worked for: the clock's last whole
+    SERVED_EVERY_S, on the minute."""
+    seconds = when.hour * 3600 + when.minute * 60 + when.second
+    back = seconds % SERVED_EVERY_S
+    return when.replace(microsecond=0) - timedelta(seconds=back)
 
 
 @dataclass(frozen=True)
@@ -151,6 +180,31 @@ class Sun:
         )
         cos_zenith = max(-1.0, min(1.0, cos_zenith))
         return 90.0 - math.degrees(math.acos(cos_zenith))
+
+    def azimuth_deg(self, when: datetime, ship_x_m: float = 0.0) -> float:
+        """The sun's true bearing from the ship in degrees at `when` (clock time), from north
+        through east, 0 to 360: from the same declination and hour angle as the elevation's,
+        by the spherical triangle's tangent rule (the page's `ShipGL.sunAt` works it so)."""
+        decl, eqtime = declination_and_equation_of_time(when)
+        minutes = when.hour * 60.0 + when.minute + when.second / 60.0
+        true_solar = minutes + eqtime + 4.0 * self.longitude_deg(ship_x_m)
+        hour_angle = math.radians(true_solar / 4.0 - 180.0)
+        lat = math.radians(self.latitude_deg)
+        azimuth = math.atan2(
+            -math.sin(hour_angle) * math.cos(decl),
+            math.sin(decl) * math.cos(lat) - math.cos(decl) * math.sin(lat) * math.cos(hour_angle),
+        )
+        return math.degrees(azimuth) % 360.0
+
+    def served(self, when: datetime, ship_x_m: float = 0.0) -> tuple[int, float]:
+        """The sun as served to the view: (bearing, altitude) in degrees as of `when`'s last
+        whole minute (`SERVED_EVERY_S`), the bearing to SERVED_BEARING_STEP_DEG and the
+        altitude to SERVED_ALTITUDE_STEP_DEG."""
+        at = served_moment(when)
+        bearing = round(self.azimuth_deg(at, ship_x_m) / SERVED_BEARING_STEP_DEG)
+        bearing = int(bearing * SERVED_BEARING_STEP_DEG) % 360
+        altitude = round(self.elevation_deg(at, ship_x_m) / SERVED_ALTITUDE_STEP_DEG)
+        return bearing, round(altitude * SERVED_ALTITUDE_STEP_DEG, 6)
 
     def phase(self, when: datetime, ship_x_m: float = 0.0) -> str:
         """'day', 'twilight' or 'night' at `when`: the `daylight` reading."""

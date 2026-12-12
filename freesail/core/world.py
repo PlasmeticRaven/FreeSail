@@ -22,7 +22,7 @@ from freesail.core.clock import TICK_SECONDS as TICK_S
 from freesail.core.clock import Clock
 from freesail.core.events import STATION_ACTORS, Event, Log, Severity
 from freesail.core.rng import Rng
-from freesail.core.sun import DAY, DEFAULT_LATITUDE_DEG, Sun
+from freesail.core.sun import DAY, DEFAULT_LATITUDE_DEG, Sun, served_moment
 from freesail.physics.wind import AIR_MASSES, Wind, WindParams, WindRecord
 from freesail.ship.stub import NoReadingOfTheWind, OrderError, PointShip
 from freesail.world.geo import Position
@@ -968,6 +968,9 @@ class World:
             self.origin.lat_deg if self.origin is not None else self.scenario.latitude_deg
         )
         self._daylight = self.daylight
+        # The sun served to the view (package 135, step 3; `sun.Sun.served`): worked on the
+        # tick its whole minute begins and kept, the moment it stands for beside it
+        self._sun_served: tuple[datetime, int, float] = self._sun_worked()
         # The reckoning (spec M5 §13 to §15; package 33a; `freesail.world.reckoning`): the
         # captain's account of where she is, kept beside the truth from the first tick
         # wherever the world has a position; the master, the log-line and the lead, the
@@ -1863,16 +1866,46 @@ class World:
             own._bell_said = tick
         return bells
 
+    def _sun_worked(self) -> tuple[datetime, int, float]:
+        """The sun to serve the view now: the moment of the clock's last whole minute, and the
+        sun's bearing and altitude then from her place on this tick (`sun.Sun.served`)."""
+        when = self.clock.ship_time
+        return (served_moment(when), *self._sun_now().served(when, self.ship_x))
+
+    def sun_served(self) -> dict[str, Any]:
+        """The sun as the view is served it: its true bearing from her and its altitude, in
+        degrees, as worked on the tick its minute began (`_tick_sun`); worked here, and not
+        kept, only where none was worked for this minute (a checkpoint written before it was
+        kept). Read-only."""
+        kept = getattr(self, "_sun_served", None)
+        if kept is None or kept[0] != served_moment(self.clock.ship_time):
+            kept = self._sun_worked()
+        return {"bearing_deg": kept[1], "altitude_deg": kept[2]}
+
     def _tick_sun(self) -> None:
+        kept = getattr(self, "_sun_served", None)
+        if kept is None or kept[0] != served_moment(self.clock.ship_time):
+            self._sun_served = self._sun_worked()
         phase = self.daylight
         was = self._daylight
         if phase == was:
             return
         self._daylight = phase
+        rising = None
         if was == DAY and phase != DAY:
             self.record(Severity.NOTABLE, "sun.set", "Sunset.", data={"daylight": phase})
+            rising = False
         elif phase == DAY and was != DAY:
             self.record(Severity.NOTABLE, "sun.rise", "Sunrise.", data={"daylight": phase})
+            rising = True
+        if rising is not None:
+            # her colours by the hour (package 135, step 3; the lead's ruling 3)
+            from freesail.world.signals import colours_by_the_hour
+
+            words = colours_by_the_hour(self, rising)
+            if words:
+                state = "shown" if rising else "none"
+                self.record(Severity.ROUTINE, "colours.hour", words, data={"state": state})
 
     # -- the weather (spec M5 §2, §3, §5) ------------------------------------------
 

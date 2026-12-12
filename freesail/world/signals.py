@@ -555,6 +555,9 @@ class Colours:
     # the period's sign of a prize; "" and 0 else, and in a checkpoint from before
     over: str = ""
     over_since: int = 0
+    # package 135, step 3 (the lead's ruling 3): the tick the sun hauled them down
+    # (`colours_by_the_hour`), None while they are as an order or the scenario left them
+    by_hour: int | None = None
 
     @property
     def shows(self) -> bool:
@@ -1434,6 +1437,35 @@ def player_locker(world: Any) -> Locker:
         state = str(getattr(scenario, "colours", "") or "shown")
         set_colours(locker.colours, getattr(world, "nations", None), state, own_nation(world), 0)
     return locker
+
+
+def colours_by_the_hour(world: Any, rising: bool) -> str | None:
+    """Her colours by the hour (package 135, step 3; the lead's ruling 3): hauled down at
+    sunset where her own colours fly, and hoisted again at sunrise where the sun hauled them
+    down and no order has moved them since; by night they are shown only by order. False
+    colours, the ensign union down, a flag of truce and colours struck are each an order's
+    or the action's, and stand, as do colours hoisted by order in the night. The World's own
+    ship's alone, at the sun's crossing (`World._tick_sun`), where she keeps a locker (a hull
+    with no store of her own keeps none, and flies nothing served); the log's words, or None
+    where nothing changed."""
+    ship = getattr(world, "ship", None)
+    if getattr(world, "is_observer", False) or not isinstance(getattr(ship, "extra", None), dict):
+        return None
+    colours = player_locker(world).colours
+    nations = getattr(world, "nations", None)
+    tick = int(world.clock.tick)
+    if not rising:
+        if colours.state != "shown":
+            return None
+        set_colours(colours, nations, "none", colours.nation, tick)
+        colours.by_hour = tick
+        return "The colours hauled down at sunset."
+    hauled = getattr(colours, "by_hour", None)
+    colours.by_hour = None
+    if hauled is None or colours.state != "none" or colours.since != hauled:
+        return None
+    set_colours(colours, nations, "shown", colours.nation or own_nation(world), tick)
+    return "The colours hoisted at sunrise."
 
 
 def own_id(world: Any) -> str:

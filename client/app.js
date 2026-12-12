@@ -94,45 +94,237 @@
     root.ShipView.render(svg, scene, info);
   }
 
-  // -- the WebGL view (package 135, step 1) ---------------------------------------------------
+  // -- the WebGL view (package 135, steps 1 and 3) ---------------------------------------------
   // The ship drawn through WebGL2 (client/shipgl.js) on a canvas over the SVG view, behind a
   // switch: `?view=webgl` on the page's address, and on a page opened so the key g turns it off
   // and on. Off by default: today's view is the SVG's until the owner's word. The key is not live
   // on a page opened without the switch (step 1b, the lead's nudge 191): until the default is
   // switched nobody falls into the view by a keypress. On, the SVG under the canvas draws the
-  // sky, the sea and the action's flashes and smoke at the view box the canvas is drawn to, with
-  // no figures; the caption goes to its own band above the view, fitted to its width; the pointer
+  // sky and the action's flashes and smoke at the view box the canvas is drawn to, with no
+  // figures; the caption goes to its own band above the view, fitted to its width; the pointer
   // over a figure gives the words the SVG gives in its title (`ShipGL.figureAt`). Where the
   // browser gives no WebGL2, or its context is lost, the SVG draws her as before, and the panel
   // says so in a notice of its own, in plain words (step 1b: the log is the ship's, not the
   // page's); a context the browser gives back is taken up again. A browser that gives none is
   // found once: the view is not tried again on that page (`none`).
-  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null };
+  //
+  // Step 3, the frame and the light (the pilot's, carried):
+  // - The view opens in the orbit at home, turning with her (the lead's ruling (B)): a free eye
+  //   in perspective about her; a drag turns it round her and tilts it from the water up to
+  //   above her trucks, the wheel brings it nearer or takes it farther within limits, and a
+  //   double-click brings it back to her lee side; [ and ] still turn it a point. The WebGL draws
+  //   the sky and the sea to the horizon, so the SVG's sky, sea, sea line and effects are hidden
+  //   while it orbits: in the orbit no flash or smoke is drawn until step 4. The orbit's words
+  //   are a notice on the panel until the eye is first moved (the log is the world's).
+  // - Two controls on the panel's head, seen and clicked, in place of the pilot's keys O and w:
+  //   the fixed view and back to the orbit, and the orbit's lock, which holds its bearing to the
+  //   world as she turns under it, or lets it turn with her again. No letter typed outside the
+  //   order box changes what is drawn (the owner's V-g47, the lead's nudges 206 and 207).
+  // - The sun as served (`snap.sun`, once a game minute: below), her lanterns as served
+  //   (`snap.lights`), the air's haze in the orbit by the served visibility, her hull lit flat by
+  //   figure as the pilot lit it (`&hull=smooth` for step 1's light across her stations), and
+  //   her sails held by her masts (step 1b's press).
+  // - Each part's address switch, for testers, read in one place (`readSwitches`), under which
+  //   step 3b puts each part's setting: `&light=0` no sun's light, `&shadow=0` no shadows,
+  //   `&aback=0` no press (her sails as step 1 drew them, the backed tint with them), `&orbit=0`
+  //   the fixed view at first, `&orbit=world` the orbit holding its bearing at first,
+  //   `&hull=smooth`, `&sun=AZIMUTH,ALTITUDE` (true degrees: a fixed sun in place of the served),
+  //   `&lanterns=none|stern|top|nets` (in place of the served).
+  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null };
   var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn as before.";
   var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn as before until it starts again.";
-  // The plane serves no reckoning and no latitude: the engine's default (freesail.core.sun's
-  // DEFAULT_LATITUDE_DEG, the Channel), declared, stands in for her latitude there
-  var PLANE_LATITUDE_DEG = 50;
+  var ORBIT_WORDS = "Drag to turn the view round her and tilt it, the wheel to come nearer or go farther, a double-click for her lee side again.";
   var CAPTION_LEAST_PX = 9; // the caption's smallest size fitted to its band (judgement)
+  // the orbit's eye at home, the pilot's: 4 degrees above the water, at 0.7 of its widest; a
+  // pixel of drag turns or tilts it 0.4 degrees, a step of the wheel by a share of its distance
+  var ORBIT_TILT = U.rad(4), ORBIT_HOME_ZOOM = 0.7, ORBIT_TURN = U.rad(0.4), ORBIT_ZOOM_STEP = 0.0015;
+  // the air's haze where no visibility is served (the pilot's scene's), in sea miles
+  var SCENE_VISIBILITY_NM = 10;
+  // her lanterns by the address's word, for testers (the pilot's; the key y is not carried)
+  var LANTERN_WORDS = { none: null, stern: "stern lantern", top: "top lights", nets: "a lantern at her nets" };
 
-  /**
-   * The sun for the WebGL view's light, a STAND-IN until the engine serves the sun (package 135,
-   * step 2): worked in the page from her reckoning and the ship's clock (`ship_time`), nothing
-   * served for it. Her reckoned latitude (the snapshot's `reckoning`, her account and never her
-   * true place); on the plane, which serves no reckoning, the declared PLANE_LATITUDE_DEG; the
-   * clock taken for her own meridian's, the meridian it keeps (the start's) not being served. So
-   * it is off the true sun by her reckoning's error in latitude (a minute of arc a mile) and by
-   * the longitude she has made since the start (a degree of the sun's hour angle a degree). Her
-   * place on the plane (`ship.x`, `ship.y`) is never read. A unit vector in her own axes (x
-   * ahead, y to starboard, z up), or null.
-   */
-  function sunStandIn(snap) {
-    var rk = snap.reckoning;
-    var lat = rk && typeof rk.lat_deg === "number" ? rk.lat_deg : PLANE_LATITUDE_DEG;
-    var s = root.ShipGL.sunAt(snap.ship_time, lat, 0);
-    if (!s || typeof snap.ship.heading !== "number") return null;
+  /** Each part's address switch, read here and nowhere else (step 3; step 3b puts each part's
+   *  setting under it): a part is on unless its switch says `0`. */
+  function readSwitches(params) {
+    function on(name) {
+      return params.get(name) !== "0";
+    }
+    glView.light = on("light");
+    glView.shadow = on("shadow");
+    glView.aback = on("aback");
+    glView.hull = params.get("hull") === "smooth" ? "smooth" : "flat";
+    glView.orbit = params.get("orbit") !== "0";
+    glView.orbitWorld = params.get("orbit") === "world";
+    glView.sun = sunOf(params.get("sun"));
+    glView.lanterns = params.has("lanterns") ? LANTERN_WORDS[params.get("lanterns")] || null : undefined;
+  }
+
+  function sunOf(text) {
+    var n = String(text || "").split(",").map(Number);
+    if (n.length < 2 || isNaN(n[0]) || isNaN(n[1])) return null;
+    return { azimuth: U.rad(n[0]), elevation: U.rad(n[1]) };
+  }
+
+  /** Her lanterns' words: the address's (`glView.lanterns`; null for none), else her served
+   *  lights (`snap.lights`), else none. */
+  function herLanterns(snap) {
+    if (glView.lanterns !== undefined) return glView.lanterns;
+    return snap.lights && snap.lights !== "none" ? snap.lights : null;
+  }
+
+  /** The metres in which the air takes 63% of a thing's colour toward the sky's, by the served
+   *  visibility (`weather.visibility_miles`, the distance at which 2% of a thing's contrast is
+   *  left), SCENE_VISIBILITY_NM where none is served. */
+  function hazeOf(snap) {
+    var w = snap.weather, nm = w && typeof w.visibility_miles === "number" && w.visibility_miles > 0 ? w.visibility_miles : SCENE_VISIBILITY_NM;
+    return (nm * 1852) / 3.912;
+  }
+
+  // The sun (step 3; the lead's ruling, nudge 237): the engine serves its true bearing from her
+  // to a whole degree and its altitude to a tenth, once a game minute, on the minute (`snap.sun`).
+  // The view eases from the sun drawn when a minute's sun comes to the one served, over
+  // SUN_EASE_S of the game's clock from the minute it stands for, and never past it, so that
+  // the drawn sun runs up to a minute behind the served. Only a sun served the minute after the
+  // last is eased to; on a fresh page, or with the clock moved on by more than a minute or back,
+  // the served sun is drawn at once. In her own axes it is turned by her served heading.
+  var SUN_EASE_S = 60;
+  var sunEase = { from: null, to: null, at: null };
+
+  /** The game's tick of the whole minute a snapshot's sun stands for: its tick less the
+   *  seconds of the ship's clock (`ship_time`, which keeps the start and the tick together). */
+  function sunMinute(snap) {
+    var m = /:(\d\d)(?:\.\d+)?$/.exec(String(snap.ship_time || ""));
+    return snap.tick - (m ? Number(m[1]) : 0);
+  }
+
+  /** The sun drawn at the game's time `t`: {bearing, altitude} in degrees, eased (above). */
+  function sunDrawn(t) {
+    var E = sunEase;
+    if (!E.to) return null;
+    var k = Math.min(Math.max((t - E.at) / SUN_EASE_S, 0), 1);
+    var turn = ((((E.to.bearing - E.from.bearing) % 360) + 540) % 360) - 180;
+    return { bearing: E.from.bearing + turn * k, altitude: E.from.altitude + (E.to.altitude - E.from.altitude) * k };
+  }
+
+  /** A snapshot's sun taken: eased to from the sun drawn now where it is the next minute's,
+   *  else drawn at once. */
+  function takeSun(snap) {
+    var s = snap.sun, E = sunEase;
+    if (!s || typeof s.bearing_deg !== "number" || typeof s.altitude_deg !== "number") return;
+    var at = sunMinute(snap);
+    if (E.to && at === E.at) return;
+    var to = { bearing: s.bearing_deg, altitude: s.altitude_deg };
+    var next = E.to && at - E.at === SUN_EASE_S;
+    E.from = next ? sunDrawn(gameNow(snap)) : to;
+    E.to = to;
+    E.at = at;
+  }
+
+  /** Whether the drawn sun is still on its way to the served one. */
+  function sunEasing(t) {
+    var E = sunEase;
+    return !!E.to && (E.from.bearing !== E.to.bearing || E.from.altitude !== E.to.altitude) && t < E.at + SUN_EASE_S;
+  }
+
+  /** The sun along a unit vector in her own axes (x ahead, y to starboard, z up), or null: the
+   *  address's fixed sun, else the served sun as drawn now, turned by her heading. */
+  function sunVector(snap) {
+    if (typeof snap.ship.heading !== "number") return null;
+    var s = glView.sun;
+    if (!s) {
+      var d = sunDrawn(gameNow(snap));
+      if (!d) return null;
+      s = { azimuth: U.rad(d.bearing), elevation: U.rad(d.altitude) };
+    }
     var rel = s.azimuth - snap.ship.heading, ce = Math.cos(s.elevation);
     return [Math.cos(rel) * ce, Math.sin(rel) * ce, Math.sin(s.elevation)];
+  }
+
+  // The page's clock (the pilot's, the owner's V-g36), which what moves in the view draws by:
+  // the game's time carried on between snapshots at the rate the snapshots come at and eased
+  // toward them, never clamped, so that a snapshot that comes late does not stop it (today's
+  // `clockAt`, which the SVG's action draws by, runs at the clock's compression, stops at the
+  // next snapshot's tick and waits for it; the lead's ruling with the nine: it stays so there).
+  // - Its rate: the game's seconds a real second between the snapshots' arrivals, each new pair
+  //   weighed in by CLOCK_RATE_WEIGHT; the compression at first, again after a hold or a change
+  //   of compression (a server that cannot keep up runs slower than its compression).
+  // - It runs CLOCK_LAG_S of real time behind the newest snapshot's clock, so that a snapshot up
+  //   to that late is in hand before its time is drawn (judgement).
+  // - It gains on that clock, or falls back toward it, by its error over CLOCK_EASE_S of real
+  //   time, at between CLOCK_RATE's half and one and a half times the compression, never
+  //   backward; it steps, forward or back, only to an error beyond three snapshots' ticks or two
+  //   real seconds' (a new game, the clock moved on by hand).
+  // - Held, it runs on to the held tick at half the compression and stops there.
+  var CLOCK_LAG_S = 0.1, CLOCK_EASE_S = 1, CLOCK_RATE = [0.5, 1.5], CLOCK_RATE_WEIGHT = 0.3;
+  var pageClock = { t: null, ms: null, rate: null, comp: null, tick: null, arrived: null };
+
+  /** The game's clock now, in seconds, as the view draws it (above). */
+  function gameNow(snap) {
+    var d = state.driver || {}, C = pageClock, now = performance.now(), arrived = state.action.arrived;
+    var comp = d.compression || 1, every = d.snapshot_every || 1, least = CLOCK_RATE[0] * comp, most = CLOCK_RATE[1] * comp;
+    if (!d.running || C.comp !== comp) {
+      C.rate = comp;
+      C.comp = comp;
+      C.tick = null;
+    }
+    if (d.running && arrived !== C.arrived) {
+      // a snapshot come since the last frame: the rate the game has run at since the one before
+      if (C.tick !== null && snap.tick > C.tick && arrived > C.arrived) {
+        var seen = (snap.tick - C.tick) / ((arrived - C.arrived) / 1000);
+        C.rate = Math.min(Math.max(C.rate + (seen - C.rate) * CLOCK_RATE_WEIGHT, least), most);
+      }
+      C.tick = snap.tick;
+      C.arrived = arrived;
+    }
+    var target = d.running ? snap.tick + ((now - arrived) / 1000 - CLOCK_LAG_S) * C.rate : snap.tick;
+    if (C.t === null || Math.abs(target - C.t) > Math.max(3 * every, 2 * comp)) {
+      C.t = target;
+      C.ms = now;
+      return C.t;
+    }
+    var dt = (now - C.ms) / 1000;
+    C.ms = now;
+    if (!d.running) {
+      C.t = C.t < snap.tick ? Math.min(C.t + least * Math.max(dt, 0), snap.tick) : snap.tick;
+      return C.t;
+    }
+    if (dt <= 0) return C.t;
+    C.t += Math.min(Math.max(C.rate + (target - C.t) / CLOCK_EASE_S, least), most) * dt;
+    return C.t;
+  }
+
+  /** A frame of what moves in the view on the game's clock (the pilot's loop; in step 3 the
+   *  sun as it eases, in step 5 the cloth), drawn while the clock has moved since the last and
+   *  nothing of the action is drawing her; it stops when nothing moves. */
+  function clothFrame() {
+    glView.clothRaf = null;
+    var snap = state.snapshot;
+    if (!glView.on || !snap || glView.sun) return;
+    var t = gameNow(snap);
+    if (!sunEasing(glView.clothAt === null ? t : glView.clothAt)) return;
+    if (state.action.raf === null && t !== glView.clothAt) drawShip();
+    // held, and drawn at the held tick: nothing moves until the next snapshot starts it again
+    if (!(state.driver || {}).running && t >= snap.tick && glView.clothAt === t) return;
+    glView.clothRaf = requestAnimationFrame(clothFrame);
+  }
+
+  function startCloth() {
+    if (glView.clothRaf === null && glView.on && typeof requestAnimationFrame === "function") {
+      glView.clothRaf = requestAnimationFrame(clothFrame);
+    }
+  }
+
+  function orbitHome() {
+    glView.cam = { tilt: ORBIT_TILT, zoom: ORBIT_HOME_ZOOM };
+  }
+
+  /** The orbit held to the world: her turn between two snapshots taken off the view's bearing,
+   *  which is her own, so that the eye keeps its bearing to the world. */
+  function holdBearing(prev, snap) {
+    if (!glView.on || !glView.orbit || !glView.orbitWorld || !prev || !prev.ship || !snap.ship) return;
+    if (prev.ship.name !== snap.ship.name || typeof prev.ship.heading !== "number" || typeof snap.ship.heading !== "number") return;
+    var current = state.facingOverride !== null ? state.facingOverride : P.leewardFacing(prev.ship.tack);
+    state.facingOverride = U.wrap2pi(current - (snap.ship.heading - prev.ship.heading));
   }
 
   /** The caption's words in its band, as the SVG writes them, fitted to the band's width: made
@@ -151,6 +343,13 @@
     if (band.scrollWidth > band.clientWidth) band.style.whiteSpace = "normal";
   }
 
+  /** The SVG's own layers shown again, as the SVG view draws them. */
+  function svgLayersShown() {
+    Array.prototype.forEach.call(svg.querySelectorAll(".sky, .sea, .sea-line, .effects"), function (e) {
+      e.style.display = "";
+    });
+  }
+
   function hideGL() {
     if (glView.canvas) glView.canvas.hidden = true;
     var band = $("ship-caption");
@@ -158,6 +357,8 @@
     svg.style.background = "";
     var sky = svg.querySelector(".sky");
     if (sky) sky.style.fill = "";
+    svgLayersShown();
+    viewControls();
   }
 
   function drawShipGL(snap, facing, outs, info) {
@@ -166,6 +367,7 @@
     var band = $("ship-caption");
     band.hidden = false;
     captionIn(band, info);
+    viewControls();
     // laid over the view's own box, within the panel's border
     var holder = canvas.parentNode, panel = holder.getBoundingClientRect(), r = svg.getBoundingClientRect();
     var dpr = root.devicePixelRatio || 1;
@@ -182,37 +384,136 @@
     var skeleton = same ? glView.skeleton : P.buildSkeleton(state.ship, snap, outs ? { outs: outs } : null);
     var t1 = root.performance.now();
     // a new snapshot's mesh keeps her hull's from the last (`ShipGL.meshOf`)
-    var mesh = same ? glView.mesh : root.ShipGL.meshOf(skeleton, {}, glView.mesh);
-    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, { mesh: mesh, pxRatio: dpr, light: sunStandIn(snap) });
+    var meshOpts = { hull: glView.hull, aback: glView.aback };
+    var mesh = same ? glView.mesh : root.ShipGL.meshOf(skeleton, meshOpts, glView.mesh);
+    var orbit = glView.orbit ? glView.cam || (orbitHome(), glView.cam) : null;
+    var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, {
+      mesh: mesh,
+      pxRatio: dpr,
+      light: glView.light ? sunVector(snap) : null,
+      shadow: glView.shadow,
+      lanterns: herLanterns(snap),
+      orbit: orbit,
+      haze: orbit ? hazeOf(snap) : 0,
+      wind: snap.wind ? snap.wind.mean_speed : 0,
+    });
     if (!made) {
       // no WebGL2 here: the SVG from now on, the panel saying so
       glView.none = true;
       band.hidden = true;
       noticeGL();
+      viewControls();
       return false;
     }
     glView.snap = outs ? null : snap;
     glView.skeleton = outs ? null : skeleton;
     glView.mesh = made.mesh;
-    // the SVG under the canvas: the sky, the sea and the action's layers, no figures, no caption
+    glView.clothAt = gameNow(snap); // the game's clock as drawn: a frame draws again only as it moves
+    // the SVG under the canvas: the sky and the action's layers, no figures, no caption
     root.ShipView.render(svg, { figures: [], bounds: made.bounds }, null);
     svg.style.background = made.light ? made.light.sky : "";
     var sky = svg.querySelector(".sky");
     if (sky) sky.style.fill = made.light ? made.light.sky : "";
+    if (made.orbit) {
+      // kept within its limits; the WebGL draws the sky and the sea to the horizon, the SVG's
+      // sky, sea, sea line and effects hidden under it
+      glView.cam.tilt = made.orbit.tilt;
+      glView.cam.zoom = made.orbit.zoom;
+      Array.prototype.forEach.call(svg.querySelectorAll(".sky, .sea, .sea-line, .effects"), function (e) {
+        e.style.display = "none";
+      });
+    } else {
+      svgLayersShown();
+    }
     canvas.hidden = false;
     made.ms.skeleton = t1 - t0;
     glView.last = made.ms;
     return true;
   }
 
-  /** The panel's notice of the view asked for and not drawn: the browser gives no WebGL2, or
-   *  has taken its context back for now; hidden otherwise. */
+  /** The panel's notices: the view asked for and not drawn (the browser gives no WebGL2, or has
+   *  taken its context back for now), and on a line of its own the orbit's words while it
+   *  orbits, until its eye is first moved; each hidden otherwise. */
   function noticeGL() {
-    var box = $("ship-notice");
+    var box = $("ship-notice"), how = $("ship-orbit-words");
     if (!box) return;
     var words = glView.on ? (glView.none ? GL_NONE_WORDS : glView.lost ? GL_LOST_WORDS : "") : "";
     if (box.textContent !== words) box.textContent = words;
     box.hidden = !words;
+    if (!how) return;
+    var drawn = glView.on && !glView.none && !glView.lost;
+    var orbitWords = drawn && glView.orbit && !glView.orbitTold ? ORBIT_WORDS : "";
+    if (how.textContent !== orbitWords) how.textContent = orbitWords;
+    how.hidden = !orbitWords;
+  }
+
+  /** The panel head's two controls, shown while the WebGL view draws: the fixed view or the
+   *  orbit, and in the orbit its lock, each saying what a click does. */
+  function viewControls() {
+    var eye = $("btn-view-eye"), lock = $("btn-view-lock");
+    if (!eye || !lock) return;
+    var drawn = glView.on && !glView.none && !glView.lost;
+    eye.hidden = !drawn;
+    lock.hidden = !drawn || !glView.orbit;
+    var eyeWords = glView.orbit ? "fixed view" : "orbit";
+    if (eye.textContent !== eyeWords) eye.textContent = eyeWords;
+    eye.title = glView.orbit ? "the view from afar, abeam of her" : "a free eye about her, dragged round her and tilted";
+    var lockWords = glView.orbitWorld ? "turn with her" : "hold bearing";
+    if (lock.textContent !== lockWords) lock.textContent = lockWords;
+    lock.setAttribute("aria-pressed", glView.orbitWorld ? "true" : "false");
+    lock.title = glView.orbitWorld ? "the orbit turns with her again" : "the orbit holds its bearing to the world as she turns under it";
+  }
+
+  /** The orbit's drag, wheel and double-click on the canvas; nothing unless it orbits. The eye
+   *  once moved, the orbit's words are put away. */
+  function orbitControls(canvas) {
+    var from = null;
+    function orbiting() {
+      return glView.on && glView.orbit && !canvas.hidden && state.snapshot;
+    }
+    function told() {
+      if (glView.orbitTold) return;
+      glView.orbitTold = true;
+      noticeGL();
+    }
+    canvas.addEventListener("mousedown", function (ev) {
+      if (!orbiting() || ev.button !== 0) return;
+      from = [ev.clientX, ev.clientY];
+      ev.preventDefault();
+    });
+    window.addEventListener("mousemove", function (ev) {
+      if (!from || !orbiting()) return;
+      var dx = ev.clientX - from[0], dy = ev.clientY - from[1];
+      from = [ev.clientX, ev.clientY];
+      if (!glView.cam) orbitHome();
+      var current = state.facingOverride !== null ? state.facingOverride : P.leewardFacing(state.snapshot.ship.tack);
+      state.facingOverride = U.wrap2pi(current - dx * ORBIT_TURN);
+      glView.cam.tilt += dy * ORBIT_TURN;
+      told();
+      drawShip();
+    });
+    window.addEventListener("mouseup", function () {
+      from = null;
+    });
+    canvas.addEventListener(
+      "wheel",
+      function (ev) {
+        if (!orbiting()) return;
+        ev.preventDefault();
+        if (!glView.cam) orbitHome();
+        glView.cam.zoom *= Math.exp(ev.deltaY * ORBIT_ZOOM_STEP);
+        told();
+        drawShip();
+      },
+      { passive: false }
+    );
+    canvas.addEventListener("dblclick", function () {
+      if (!orbiting()) return;
+      state.facingOverride = null;
+      orbitHome();
+      told();
+      drawShip();
+    });
   }
 
   /** The words under the pointer over the canvas, as its title, at most once a frame. */
@@ -345,9 +646,12 @@
   }
 
   function onSnapshot(snap) {
-    noteAction(state.snapshot, snap);
+    var prev = state.snapshot;
+    noteAction(prev, snap);
+    holdBearing(prev, snap);
     state.snapshot = snap;
     if (snap.driver) state.driver = snap.driver;
+    takeSun(snap);
     var followed = followedId(snap);
     if (followed && state.shipFor !== null && followed !== state.shipFor) takeFollowedShip(followed);
     if (!state.ship && snap.ship && !state.shipUndrawn) {
@@ -359,6 +663,7 @@
     seaMap.draw(snap);
     drawShip();
     startAction();
+    startCloth();
     updateDriverButtons();
   }
 
@@ -745,9 +1050,23 @@
       var f = Number(params.get("facing"));
       if (!isNaN(f)) state.facingOverride = U.rad(f);
     }
-    if ($("ship-gl")) watchGL($("ship-gl"));
+    if ($("ship-gl")) {
+      watchGL($("ship-gl"));
+      orbitControls($("ship-gl"));
+    }
     // package 135: the WebGL view, behind its switch; the key g live only where it was given
     glView.on = glView.key = params.get("view") === "webgl";
+    readSwitches(params);
+    // the panel head's controls (step 3): the fixed view and back, and the orbit's lock
+    $("btn-view-eye").addEventListener("click", function () {
+      glView.orbit = !glView.orbit;
+      if (glView.orbit && !glView.cam) orbitHome();
+      drawShip();
+    });
+    $("btn-view-lock").addEventListener("click", function () {
+      glView.orbitWorld = !glView.orbitWorld;
+      drawShip();
+    });
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"), function (b) {
       b.addEventListener("click", function () {
@@ -902,6 +1221,7 @@
         // package 135: the WebGL view off or on, on a page opened with `?view=webgl` (step 1b)
         glView.on = !glView.on;
         drawShip();
+        startCloth();
         return;
       }
       var current = state.facingOverride !== null ? state.facingOverride : state.snapshot ? P.leewardFacing(state.snapshot.ship.tack) : Math.PI / 2;
@@ -921,6 +1241,7 @@
     connect();
   }
 
-  root.FreeSailApp = { init: init, state: state, drawShip: drawShip, picture: picture };
+  // `take`: a snapshot taken as the socket gives it, for the page's tests (step 3)
+  root.FreeSailApp = { init: init, state: state, drawShip: drawShip, picture: picture, take: onSnapshot };
   document.addEventListener("DOMContentLoaded", init);
 })(window);

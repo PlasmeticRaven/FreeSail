@@ -83,9 +83,10 @@ CAPTION_LEAST_PX = 9.0  # client/app.js's, the smallest the band's words are fit
 # ---------------------------------------------------------------------------
 
 
-@pytest.fixture(scope="module")
-def gl_browser():
-    """The suite's Chromium (the pre-installed browser; no download is made)."""
+def chromium():
+    """The suite's Chromium (the pre-installed browser; no download is made), started and
+    closed: a generator for a module's fixture (tests/test_ship_gl_frame.py has its own, since
+    the conftest keys the slow tier by the file that defines a fixture)."""
     try:
         pw = sync_api.sync_playwright().start()
     except Exception as e:  # noqa: BLE001
@@ -102,16 +103,27 @@ def gl_browser():
         pw.stop()
 
 
-@pytest.fixture(scope="module")
-def gl_game(tmp_path_factory):
+def held_game(where):
     """The browser game served (tests/test_pictures.py's: the frigate in pilot water off
-    Falmouth), held, so that her picture stands still while it is read."""
-    g = LiveGame(tmp_path_factory.mktemp("ship-gl"))
+    Falmouth), held, so that her picture stands still while it is read; closed after."""
+    g = LiveGame(where)
     try:
         g.driver.hold()
         yield g
     finally:
         g.close()
+
+
+@pytest.fixture(scope="module")
+def gl_browser():
+    """The suite's Chromium."""
+    yield from chromium()
+
+
+@pytest.fixture(scope="module")
+def gl_game(tmp_path_factory):
+    """The browser game served and held."""
+    yield from held_game(tmp_path_factory.mktemp("ship-gl"))
 
 
 def open_page(browser, game, query="", width=1280, height=900, init=None):
@@ -341,7 +353,7 @@ DRAW = """(d) => {
   let mesh = null;
   d.facings.forEach(deg => {
     const made = G.render(cv, sk, deg * Math.PI / 180, 0.1,
-      {mesh, light: d.sun, pxRatio: 1, finish: true});
+      {mesh, light: d.sun, pxRatio: 1, finish: true, hull: d.hull});
     mesh = made.mesh;
     out.push({png: cv.toDataURL('image/png'), deg: made.light.deg, shadow: made.shadow,
               amb: made.light.amb, sky: made.light.skyRgb});
@@ -358,11 +370,18 @@ def _frigate() -> dict:
     return _sails_set("frigate-36.yaml", True)
 
 
+# her hull's two lights, each light test run under both (step 3; the owner's V-g46, nudge 205):
+# the pilot's, flat by figure, the default, and step 1's, smooth across her stations
+HULL_LIGHTS = ("flat", "smooth")
+
+
+@pytest.mark.parametrize("hull", HULL_LIGHTS)
 @pytest.mark.parametrize("pose", sorted(POSES))
-def test_each_pose_by_day_is_over_the_floors_and_by_night_on_its_record(gl_harness, pose):
+def test_each_pose_by_day_is_over_the_floors_and_by_night_on_its_record(gl_harness, pose, hull):
     data = POSES[pose][0]()
-    days = gl_harness.evaluate(DRAW, dict(data, facings=list(FACINGS_DEG), sun=DAY_SUN))
-    nights = gl_harness.evaluate(DRAW, dict(data, facings=list(FACINGS_DEG), sun=NIGHT_SUN))
+    day_d = dict(data, facings=list(FACINGS_DEG), sun=DAY_SUN, hull=hull)
+    days = gl_harness.evaluate(DRAW, day_d)
+    nights = gl_harness.evaluate(DRAW, dict(day_d, sun=NIGHT_SUN))
     for deg, day, night in zip(FACINGS_DEG, days, nights, strict=True):
         what = f"{pose} from {deg} degrees"
         assert day["deg"] == pytest.approx(35.0, abs=0.01) and day["shadow"] is True
@@ -603,7 +622,7 @@ def test_a_browser_with_no_webgl2_draws_the_svg(gl_browser, gl_game):
 
 
 # ---------------------------------------------------------------------------
-# The sun's stand-in reads no true place (step 1b, by value)
+# The sun drawn is the sun served, and reads no true place (steps 1b and 3, by value)
 # ---------------------------------------------------------------------------
 
 # the light the page hands the view (`render`'s `light`) as the snapshot stands, with a true
@@ -627,29 +646,34 @@ PLANTED = """() => {
   snap.position = {lat_deg: lat, lon_deg: lon};
   snap.truth = {x: s.x, y: s.y, lat_deg: lat, lon_deg: lon};
   A.drawShip();
-  // her reckoning moved twenty degrees: the sun the page works from it moves
+  // her reckoning moved twenty degrees: the sun drawn is the served, and stays
   if (rk) rk.lat_deg += 20;
   A.drawShip();
   G.render = real;
   A.state.snapshot = kept;
   A.drawShip();
-  return {seen, reckoned: !!rk};
+  return {seen, reckoned: !!rk, sun: kept.sun, heading: kept.ship.heading};
 }"""
 
 
-def test_a_true_place_planted_in_the_snapshot_does_not_move_the_sun(gl_browser, gl_game):
-    """The sun's stand-in (app.js, `sunStandIn`) works from her reckoning and the ship's clock
-    alone: a true place planted in the snapshot, on the plane and on the sphere, leaves the
-    light the page hands the view as it was, to the bit; her reckoning moved, it moves. (The true
-    guard is the server's, which sends no true place: tests/test_view_payload.py.)"""
+def test_the_sun_drawn_is_the_sun_served_and_no_true_place_moves_it(gl_browser, gl_game):
+    """The page draws the sun the game serves (`snap.sun`, step 3), turned by her served
+    heading, and nothing else: on a fresh page the served sun at once, in her own axes, to the
+    bit; a true place planted in the snapshot, on the plane and on the sphere, and her
+    reckoning moved, leave the light the page hands the view as it was. (Step 1b's stand-in,
+    worked from her reckoning, is gone; the true guard is the server's, which sends no true
+    place: tests/test_view_payload.py.)"""
     pg = open_page(gl_browser, gl_game, "?view=webgl")
     try:
         got = pg.evaluate(PLANTED)
         assert got["reckoned"], "the game served gives her no reckoning"
         before, planted, moved = got["seen"]
-        assert before is not None and planted == before
-        assert moved is not None
-        assert max(abs(a - b) for a, b in zip(moved, before, strict=True)) > 0.05
+        sun, heading = got["sun"], got["heading"]
+        rel = math.radians(sun["bearing_deg"]) - heading
+        alt = math.radians(sun["altitude_deg"])
+        served = [math.cos(rel) * math.cos(alt), math.sin(rel) * math.cos(alt), math.sin(alt)]
+        assert before == pytest.approx(served, abs=1e-12)
+        assert planted == before and moved == before
         assert not pg.errors
     finally:
         pg.close()

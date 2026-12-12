@@ -156,6 +156,60 @@ def test_colours_are_a_state_and_the_lookout_reads_the_nation_shown():
         S.set_colours(c, nations, "purple", "", 0)
 
 
+def _at(hour: int, minute: int):
+    """The frigate on the plane at 50 N on 1 June 1805 (sunrise 03:56, sunset 19:58)."""
+    from datetime import datetime
+
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+
+    start = datetime(1805, 6, 1, hour, minute)
+    return make_world(
+        7, "data/ships/frigate-36.yaml", Scenario(wind_speed_kn=12.0, start_time=start)
+    )
+
+
+def _colours_lines(world) -> list[tuple[int, str]]:
+    return [(e.tick, e.text) for e in world.log if e.kind == "colours.hour"]
+
+
+def test_her_colours_come_down_at_sunset_and_go_up_at_sunrise_unless_an_order_moved_them():
+    """Package 135, step 3 (the lead's ruling 3): her colours are hauled down at sunset and
+    hoisted at sunrise, and shown by night only by order; each on the sun's own tick, said in
+    the log, and served to the view as the flags are. An order's colours stand: false colours at
+    sunset, colours hoisted in the night, and colours hauled down by order in the night."""
+    from freesail.api import queries
+
+    w = _at(19, 55)
+    w.run(600)
+    sunset = next(e.tick for e in w.log if e.kind == "sun.set")
+    assert _colours_lines(w) == [(sunset, "The colours hauled down at sunset.")]
+    assert S.player_locker(w).colours.state == "none" and queries.snapshot(w)["flags"] == []
+    # the morning: down by the hour, then up on the sun's tick
+    m = _at(3, 50)
+    assert S.colours_by_the_hour(m, rising=False) == "The colours hauled down at sunset."
+    m.run(600)
+    sunrise = next(e.tick for e in m.log if e.kind == "sun.rise")
+    assert _colours_lines(m) == [(sunrise, "The colours hoisted at sunrise.")]
+    assert S.player_locker(m).colours.state == "shown"
+    assert [f["name"] for f in queries.snapshot(m)["flags"]] == ["ensign"]
+    # an order's colours stand: hoisted in the night, they are not hoisted again at sunrise
+    n = _at(3, 50)
+    S.colours_by_the_hour(n, rising=False)
+    n.run(5)
+    n.submit("hoist the colours")
+    n.run(600)
+    assert _colours_lines(n) == [] and S.player_locker(n).colours.state == "shown"
+    # and false colours, or none by order, at sunset stand through it and through the dawn
+    for order, state in (("hoist French colours", "false"), ("haul down the colours", "none")):
+        f = _at(19, 50)
+        f.submit(order)
+        f.run(900)
+        assert _colours_lines(f) == [] and S.player_locker(f).colours.state == state
+        assert S.colours_by_the_hour(f, rising=True) is None
+        assert S.player_locker(f).colours.state == state
+
+
 def test_a_far_vessel_under_false_colours_is_made_out_as_the_nation_she_shows():
     from tests.test_brains import put, world_at
 

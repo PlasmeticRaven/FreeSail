@@ -39,11 +39,13 @@ from typing import Any
 import pytest
 from own_page import PageClient
 
+from freesail.api import queries
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
 from freesail.ui.server import Driver, create_app
 from freesail.world.geo import Position, bearing_and_distance, format_position
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+from freesail.world.signals import NOT_YET, Hoist, player_locker
 
 ROOT = Path(__file__).resolve().parents[1]
 CLIENT = ROOT / "client"
@@ -85,6 +87,7 @@ SPHERE: dict[str, str] = {
     "snapshot.knowledge.place": "where the player's person stands aboard, in words",
     "snapshot.boats[].place": "where her boat is: stowed, towed or away, in words",
     "snapshot.flags[].place": "where a flag flies on her, in words",
+    "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
 }
 
 # The plane's: her run from the start, exempt, declared; the rest are words aboard her.
@@ -94,6 +97,7 @@ PLANE: dict[str, str] = {
     "snapshot.knowledge.place": "where the player's person stands aboard, in words",
     "snapshot.boats[].place": "where her boat is: stowed, towed or away, in words",
     "snapshot.flags[].place": "where a flag flies on her, in words",
+    "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
 }
 
 # The observer's: the view's own true place by design, no hull followed.
@@ -108,6 +112,7 @@ OBSERVER: dict[str, str] = {
     "snapshot.lookout.items[].estimate_m": "seen from the view: the eye's estimate",
     "snapshot.lookout.items[].estimate": "seen from the view: the eye's estimate in words",
     "snapshot.knowledge.place": "the observer's: everything, in words",
+    "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
 }
 
 # The keys a world must show, so that the walk is not empty of what it holds to its reasons.
@@ -513,6 +518,89 @@ def test_the_webgl_view_reads_neither_ship_x_nor_ship_y():
         assert found == [], name
     gl = _code(CLIENT / "shipgl.js")
     assert re.findall(r"\b(snapshot|reckoning|lat_deg|lon_deg)\b", gl) == []
+
+
+# the keys that would tell of the sun beyond its bearing and altitude (the plan's step 3, "The
+# sun"): a clock time of its rising or setting, its passage, an hour angle (an "angle" alone is
+# a sail's or a brace's, and served)
+SUN_WORD = re.compile(r"(^|_)(sun|sunrise|sunset|transit|meridian|lha|gha|hour_angle)(_|$)")
+
+
+def test_the_sun_is_served_as_a_bearing_and_an_altitude_and_nothing_else(sphere, plane, observer):
+    """Package 135, step 3 (the lead's ruling, nudge 237): the sun in her sky is served as its
+    true bearing from her to a whole degree and its altitude to a tenth, and nothing else of the
+    sun: no clock time of its rising or setting, no passage, no hour angle."""
+    for got in (sphere["got"], plane[1], observer[1]):
+        for snap in (got["hello"], got["ticked"], got["state"]):
+            sun = snap["sun"]
+            assert set(sun) == {"bearing_deg", "altitude_deg"}
+            assert isinstance(sun["bearing_deg"], int) and 0 <= sun["bearing_deg"] < 360
+            alt = sun["altitude_deg"]
+            assert isinstance(alt, float) and -90.0 <= alt <= 90.0
+            assert alt * 10.0 == pytest.approx(round(alt * 10.0), abs=1e-9)
+        keys = {k for p, _ in snapshot_leaves(got) for k in re.findall(r"[^.\[\]]+", p)}
+        assert sorted(k for k in keys if SUN_WORD.search(k)) == ["sun"]
+
+
+def test_the_sun_served_holds_through_its_minute_and_moves_only_on_the_minute():
+    """The served sun is worked on the tick its minute begins and held through the minute (the
+    lead's ruling, nudge 237: "once a game minute, on the minute"), so that the tick it turns
+    over says only the minute: stepped a second at a time through three minutes of a forenoon,
+    it changes only on a tick whose clock reads a whole minute, it changes, and on each such
+    tick it is the sun worked then from her place."""
+    world = scenario_world("encounter")
+    seen = []
+    for _ in range(3 * 60 + 1):
+        world.run(1)
+        sun = queries.snapshot(world)["sun"]
+        now = world.clock.ship_time
+        if now.second == 0:
+            b, a = world.sun.served(now, world.ship_x)
+            assert sun == {"bearing_deg": b, "altitude_deg": a}
+        seen.append((now, sun))
+    turns = [t for (_, a), (t, b) in zip(seen, seen[1:], strict=False) if a != b]
+    assert turns and all(t.second == 0 for t in turns), turns
+    for t, sun in seen:
+        assert all(s == sun for u, s in seen if u.replace(second=0) == t.replace(second=0))
+
+
+def test_her_lights_and_night_signals_are_served_as_her_lockers_words():
+    """Package 135, step 3 (the lead's ruling 4): her lights and her night signals are served
+    beside her flags, as her locker holds them, in place of the pilot's route: her lights the
+    order's words, and each night signal flying its words, its book and meaning (her own) and
+    two ticks, with no place; one not yet run up, or hauled down, is not served."""
+    world = scenario_world("encounter")
+    snap = queries.snapshot(world)
+    assert snap["lights"] == "none" and snap["night_signals"] == []
+    world.submit("hoist the lights")
+    world.run(60)
+    assert queries.snapshot(world)["lights"] == "stern lantern"
+    tick = world.clock.tick
+    flying = player_locker(world).flying
+    shown = "two lights at the mizzen peak"
+    up = Hoist(
+        book="night", meaning="to tack", by="the ship", since=tick, breaks_out=tick, shown=shown
+    )
+    yet = Hoist(
+        book="night", meaning="to wear", by="the ship", since=tick, breaks_out=NOT_YET, shown=shown
+    )
+    down = Hoist(
+        book="night", meaning="to anchor", by="the ship", since=tick, breaks_out=tick, shown=shown
+    )
+    down.down = tick
+    flying += [up, yet, down]
+    served = queries.snapshot(world)["night_signals"]
+    assert served == [
+        {
+            "key": up.key,
+            "book": "night",
+            "shown": shown,
+            "meaning": "to tack",
+            "since": tick,
+            "breaks_out": tick,
+        }
+    ]
+    assert not [p for p, _ in leaves(served, "night_signals") if bears_on_a_place(p)]
 
 
 WEIGHTS = "made-up-model-Q4, for the payload's station"
