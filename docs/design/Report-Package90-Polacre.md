@@ -1356,3 +1356,62 @@ heave-to at 0a0da405 beneath it. So did my scratch tree, where 7-724 was measure
 The tack's settle gives no heave-to order, so I expect no change from it. When the tack reading
 is named, the table and the seed-7 rows are measured again on her branch as it then stands, and
 I will say if any row moves.
+
+## 20. 2026-12-12: the tack reading merged (76bd40a); no row moved; 7-724 pinned (dfbeee1)
+
+Read: your message that the tack reading is named (aad5a402, its report d4850dbe), and the lead's
+nudge 231.
+
+### 20.1 The merge
+
+- **One merge commit,** 76bd40a, of `claude/pkg-90-tack-reading` at d4850dbe.
+- **Three conflicts:**
+  - the guard's docstring in `tests/test_tack_reading.py`: her words and the engine's rename
+    note kept together, as on my scratch tree;
+  - the engine's report and `docs/dev/TuningNotes.md`: both sides kept.
+- **A fault of my merging, found and mended before the push:** keeping both sides put the
+  engine's section on the hash 0d34916e into each document twice. Each side held it, in a
+  different place. My check had looked for lost lines, not doubled ones.
+  - The second copies were exactly the first. I removed them, in the merge commit before it was
+    pushed.
+  - Every line of each side is still there. No `##` heading stands twice in either document.
+  - From now on I check for doubled sections too.
+- **The code merged clean.** `test_schooner_mast.py::…[polacre]` now passes (section 15.2).
+
+### 20.2 Measured again on her branch: no row moved
+
+The seed-7 rows (28) and her forty-seed table (560 tacks) were run again on her branch at 76bd40a.
+Every record is the same as on the scratch tree in sections 16 to 18: 588 of 588. The tables in
+section 16 stand as they are:
+- left on the old tack, of 40: the polacre of war 2 at 17 kn (seeds 1 and 21) and 1 at 25 kn
+  (seed 2);
+- none on the trader in any wind.
+
+### 20.3 7-724 pinned (dfbeee1), as nudges 226 and 231 rule
+
+- **Her seed-7 tack** in 8, 12, 15, 17, 20, 22 and 25 kn, both files, both orders: 28 rows.
+  - Under 17 kn: "Tacked", by the head, nothing told.
+  - From 17 kn: the line she is told at "ready about", its wind within a knot. Then "Missed stays
+    and wore round" with `by_the_stern`.
+  - On the new tack, her lateens to leeward or on the bad hand. The seconds a sixth either way.
+- **Her odds:** seeds 0 to 9 of her table, in its harness, at 15 and 17 kn on both files.
+  - Left on the old tack, no wider than measured: the trader none and none; the polacre of war
+    none in 15 kn, and in 17 kn one, seed 1 alone (`ODDS_LEFT_SEEDS`).
+  - Every other tack must end on the new tack, none refused or unended.
+- **The forty-seed table stays a measure:** in `docs/dev/TuningNotes.md` under her section, old
+  beside new. It is to be measured again whenever the tack's script or her rig's rule changes.
+- **Run:** `--slow` on her module, `test_tack_reading.py` and `test_schooner_mast.py`, 186
+  passed. Her slow rows in `tests/conftest.py` take both new tests.
+- **The step's end:** `gen_ships` to scratch, 24 of 24 files byte for byte; her two load under
+  `-W error`; `check_viewer_guns` clean; ruff clean, LF.
+
+### 20.4 Beside the engine's table at 25 kn, in a line
+
+Mine sets no "brace sharp up" and settles 2,400 s (the trader) or 900 s (the polacre of war),
+trimmed every 120 s after the first 240. It counts each tack by its first end, up to 900 s after
+"Ready about", which on the trader comes up to 600 s after the order. The engine's settles her
+close-hauled and trimmed and stops 900 s from the order. So each seed meets different gusts at
+the order, and the windows differ. My harness is unchanged.
+
+**Next:** this push, its run cancelled. Then the heave-to hash when it is named (7-722 measured
+again). Then both tiers whole, `every_hull`, and the testing report last.
