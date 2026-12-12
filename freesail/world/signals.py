@@ -677,15 +677,21 @@ class Hoist:
     # package 135, step 4: how many of its guns the game has fired (`fire_signal_guns`); a
     # plain default, left out of the pickle while none is, so that a save from before loads
     guns_fired: int = 0
+    # package 135, hash B: whether she has been told that a gun of it was due and she had none
+    # to fire it (`fire_signal_guns`); left out of the pickle while not, as `guns_fired`
+    unfired_said: bool = False
 
     def __getstate__(self) -> dict[str, Any]:
         """Its state for the checkpoint, its place only where it has one (package 102), its
-        guns fired only once one is (package 135, step 4)."""
+        guns fired only once one is (package 135, step 4), and its gun unfired only once it
+        has been told (hash B)."""
         state = dict(self.__dict__)
         if not state.get("place"):
             state.pop("place", None)
         if not state.get("guns_fired"):
             state.pop("guns_fired", None)
+        if not state.get("unfired_said"):
+            state.pop("unfired_said", None)
         return state
 
     @property
@@ -1960,31 +1966,50 @@ def fire_signal_guns(world: Any) -> None:
     signal's) fired by the game at its moment (package 135, step 4; the lead's ruling 4 of
     nudge 165): the gunner's, with powder alone, from her open guns to leeward in turn,
     foremost first (`Battery.signal_round`); no gun crew's work, no gun's load and nothing of
-    her engagement touched, and no line said, the signal's own line having named its guns.
-    Each tick of this World's ship, after the action's; a ship without guns fires none."""
+    her engagement touched, and no line said while they fire, the signal's own line having
+    named its guns. A gun due with none of hers to fire it (she carries none, every one is
+    dismounted or wrecked, or the sea shuts every port) is told once a signal in true words
+    (`signal.unfired`); a gun is fired when one is found, at that tick. Each tick of this
+    World's ship, after the action's."""
     ship = world.ship
     extra = getattr(ship, "extra", None)
     locker = extra.get("signals") if isinstance(extra, dict) else None
     if locker is None or not locker.flying:
         return
     tick = int(world.clock.tick)
-    battery = None
+    battery = guns = None
     for h in locker.flying:
         if h.book not in GUN_BOOKS or not h.shown or h.down is not None or h.breaks_out > tick:
             continue
         times, every = guns_of(h.shown)
         at = _gun_moment(h, h.guns_fired, times, every)
         while at is not None and at <= tick:
-            if battery is None:
+            if guns is None:
                 from freesail.combat.guns import battery_of
 
                 battery = battery_of(ship)
-                if battery is None:
-                    return
-                guns = _signal_guns_of(ship, battery)
-                if not guns:
-                    return
+                guns = _signal_guns_of(ship, battery) if battery is not None else []
+            if not guns:
+                if not h.unfired_said:
+                    h.unfired_said = True
+                    world.record(
+                        "notable",
+                        "signal.unfired",
+                        f"No gun fired for the signal ({h.shown}): {_unfired_why(ship, battery)}.",
+                        actor="signals",
+                        data={"hoist": h.key, "shown": h.shown},
+                    )
+                break
             gun = guns[h.guns_fired % len(guns)]
-            battery.signal_round(gun.id, at)
+            battery.signal_round(gun.id, tick)  # its moment; later only if it waited
             h.guns_fired += 1
             at = _gun_moment(h, h.guns_fired, times, every)
+
+
+def _unfired_why(ship: Any, battery: Any) -> str:
+    """Why no gun of hers can fire a signal's gun: the words of `signal.unfired`."""
+    if battery is None:
+        return "she carries no gun"
+    if not any(g.serves for g in ship.guns.values()):
+        return "every gun of hers is dismounted or wrecked"
+    return "the sea shuts every port"
