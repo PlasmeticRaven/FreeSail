@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 00:30 UTC (THE TRUE SUN IN THE VIEW RULED: once a game minute, on the minute, altitude to a tenth of a degree, BEARING TO A WHOLE DEGREE; the same rule for the moon and the stars; the side-by-side check in step 3's pictures). Nudge number: 237.
+Latest note: 2026-12-12, 01:32 UTC (THE TACK READING aad5a402 IS AT THE GATE: staged on the trunk, the cloud and two readers at work; the 25 kn table accepted if the reader's count agrees; the wear's 179 degrees carried as a small fault if rare). Nudge number: 238.
