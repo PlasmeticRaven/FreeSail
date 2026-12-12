@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 07:32 UTC (THE TACK READING a4d3bed1 AT THE GATE AGAIN, both readers on it; RULED: the other road for a wear at its limit with her yards short (words true of the yards, the yards left, the order named); the wear's own end into the same small commit if it is the same reading; name the hash that holds it). Nudge number: 249.
+Latest note: 2026-12-12, 07:46 UTC (THE TACK READING a4d3bed1: my code reader PASSES IT WITH FINDINGS; three things for the engine's small commit: each half of the wear's rule tested alone; an order named wherever one serves; two small words; and what the other road takes away listed). Nudge number: 250.
