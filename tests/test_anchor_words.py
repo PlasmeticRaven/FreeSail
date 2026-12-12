@@ -36,6 +36,9 @@ from freesail.ship.parts import SailState
 from freesail.world.boats import TOWED_TOO_FAST_WORDS, errands_boat
 
 TARTANES = ("data/ships/tartane.yaml", "data/ships/coastguard-tartane.yaml")
+# package 90, the xebec's builder: her two files, all-lateen hulls by their rig, her three lateens
+# and three small lateens whole on each (old: the tartanes' alone)
+XEBECS = ("data/ships/xebec.yaml", "data/ships/merchant-xebec.yaml")
 # by `as_posix()`, as the suite's other every-hull tests name a file: compared with
 # `TARTANES`, a Windows path's separator would match none (the lead's nudge 196)
 COMMITTED = tuple(sorted(p.as_posix() for p in Path("data/ships").glob("*.yaml")))
@@ -57,13 +60,14 @@ def _lines(world, n0: int, kind: str | None = None) -> list:
 
 def test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file():
     """`all_lateen` reads her rig: the two tartanes, their lateens furled as each file loads
-    them, are all-lateen hulls; no other committed file is (none carries a whole lateen). Before,
-    a whole lateen set was asked first, and both loaded were not."""
-    assert len(COMMITTED) == 22
+    them, are all-lateen hulls, and the xebec's two (package 90, her builder; old: the tartanes'
+    alone, of 22 files); no other committed file is (none carries a whole lateen). Before, a
+    whole lateen set was asked first, and both loaded were not."""
+    assert len(COMMITTED) == 24  # 22 before the xebec's two
     for path in COMMITTED:
         ship = load_ship(path)
         assert not scripts.whole_lateens(ship), path  # none set as she loads
-        assert scripts.all_lateen(ship) is (path in TARTANES), path
+        assert scripts.all_lateen(ship) is (path in TARTANES + XEBECS), path
 
 
 def _under_way_from_groix(path: str, knots: float, hour: int):
@@ -609,7 +613,8 @@ def test_a_towed_boat_is_not_said_to_ship_water_she_never_takes():
 
 def test_the_committed_sails_that_keep_their_side_are_the_two_tartanes_lateens():
     """`trim.keeps_its_side`'s docstring: the two tartanes' mainsail, mizen and bouffette are
-    whole lateens; no other committed sail is."""
+    whole lateens, and the xebec's two files' three lateens and three small lateens (package 90,
+    her builder; old: the tartanes' alone); no other committed sail is."""
     found = {
         (path, sail.id)
         for path in COMMITTED
@@ -620,4 +625,9 @@ def test_the_committed_sails_that_keep_their_side_are_the_two_tartanes_lateens()
         (path, sid)
         for path in TARTANES
         for sid in ("main.lateen", "mizzen.lateen", "main.bouffette")
+    } | {
+        (path, f"{mast}.{sail}")
+        for path in XEBECS
+        for mast in ("fore", "main", "mizzen")
+        for sail in ("lateen", "small_lateen")
     }
