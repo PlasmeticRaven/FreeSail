@@ -138,6 +138,13 @@ SNAPSHOT_BLOCKS = {
     # package 90, the boat (the owner's B-1 to B-7 of 2026-12-05): her one boat and where she
     # is, the block the boat's build added (`20afc0a5`; old: no `boats` block)
     "boats": "the reading `boat` (her boat at the booms, towing astern, away or lost)",
+    # package 135, step 3: the sun in her sky for the WebGL view's light (a bearing and an
+    # altitude to a tenth, once a minute), her lights and her night signals as her locker holds
+    # them. No reading gives the sun's bearing and altitude in words, nor does the station's
+    # picture draw them before step 9: the lead's to weigh (step 3's report)
+    "sun": "the reading `daylight` (day, twilight or night, by the same sun)",
+    "lights": "the reading `lights`",
+    "night_signals": "the reading `signals` (each signal flying, by its words)",
 }
 
 # The station's tools (`agents.tools.TOOLS`), each with the player's counterpart, or the
