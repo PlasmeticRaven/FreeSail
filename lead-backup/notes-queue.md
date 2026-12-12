@@ -1192,3 +1192,6 @@ NUDGE 235 SENT: the xebec probe's tests gave wind.follow m/s where they said kno
 My seed runs (batch_a): hash s3 done (2841 lines, 861 s), hash s2 done (2836 lines, 887 s); hash s12 and trunk s2 running. ~15 min a run. Then batch_b, batch_c, batch_d (bg bzjg7x6we ends after batch_a: START batch_b when notified).
 Branches: heave-to 2df623fa (not named; tolerance ruled, nudge 234), pkg-136 fb3f04e2, charts eb163ca7, credits fa7cf2c6: none named.
 Nudges 234 and 235 sent since the last check-in; next nudge 236; next free fault 110.
+
+== 2026-12-12 00:07 UTC ==
+134 SEEDS, my runs (reader's probe; $S/rev134-probes/lead): batch_a DONE: HASH s2 aground first at 118188 (48.2934N 4.4543W), s3 at 118708 (48.2918N 4.4310W), s12 at 118203 (48.2921N 4.4426W); TRUNK s2 aground at 118188, final state IDENTICAL to the hash's s2. With M2's: hash s6 aground 119270 (48.2928N 4.4506W), trunk s6 clean, s7 clean both. ALL FOUR hash groundings so far are on the Bay's south shoal near 48.29N 4.43-4.45W between ticks 118188 and 119270: one class. batch_b STARTED 00:05 (bg b61d3xo7i): trunk s3, s12; hash s1, s4. Then batch_c (hash 5, 8, 9, 10), batch_d (hash 11). A scan script is in my last command (first aground tick from *.states.jsonl, key 'aground').
