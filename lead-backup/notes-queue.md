@@ -1423,3 +1423,4 @@ WAIT for M2 (the seeds) and the cloud (check 2039; whole suite after the re-merg
 
 == 2026-12-12 04:52 UTC ==
 147-1b RUN 249 (48921437886): all six slow shards + lint GREEN; "the browser plans" died in apt before any test; the informative pace job sat queued and held the run open -> FORCE-CANCELLED the run (cancel alone did not take), then rerun-failed-jobs: ATTEMPT 2 QUEUED (browser plans + pace). THE ONE RE-RUN IS SPENT. Check 2029 GREEN. ON attempt 2's browser plans green: MERGE 147-1b.
+136 RUN 248 (48920402326) at 04:52: lint, browser plans, shards 1, 3, 5 GREEN; SHARD 0 failed on test_replay's fingerprint clock test ALONE; SHARD 2 failed on test_mcp_server's held call ALONE (1 failed, 1904 passed): BOTH KNOWN CLOCK TESTS; shard 4 still running. WHEN shard 4 ends: (force-cancel if the pace job holds the run open) rerun-failed-jobs ONCE (re-runs both shards). Trunk check 2030: three of six green, three running.
