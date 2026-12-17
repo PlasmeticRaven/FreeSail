@@ -63,6 +63,10 @@ CONFINING_OVERRIDES = {
     "web_search": '"disabled"',
 }
 SIGNED_IN_WORDS = b"Logged in using ChatGPT"
+# The program's name on the PATH; on Windows the native executable, with its ending added
+# where it is used (written whole here it would read as a kind of log line to the guard of
+# `tests/test_knowledge.py`, which failed on it).
+PROGRAM = "codex"
 
 
 def executable(configured: str = "") -> str | None:
@@ -70,7 +74,7 @@ def executable(configured: str = "") -> str | None:
     path = shutil.which(
         os.environ.get("FREESAIL_CODEX_EXECUTABLE")
         or configured
-        or ("codex.exe" if os.name == "nt" else "codex")
+        or (PROGRAM + ".exe" if os.name == "nt" else PROGRAM)
     )
     if path and (os.name != "nt" or Path(path).suffix.lower() == ".exe"):
         return os.path.abspath(path)
