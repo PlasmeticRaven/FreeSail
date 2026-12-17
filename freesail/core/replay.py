@@ -136,6 +136,8 @@ def build_world(
     scenario = Scenario.from_dict(data["scenario"])
     ship = ship_factory(data["ship_ref"], scenario) if ship_factory else None
     world = World(seed=data["seed"], scenario=scenario, ship=ship)
+    if data.get("sail_salt"):  # the door's salt (nudge 253); one without is given one later
+        world.__dict__["sail_salt"] = str(data["sail_salt"])
     # Systems that need the World itself (the crew, mustered from its seed and kept by its
     # clock) are attached now, before the first order, as `make_world` attaches them.
     on_world = (getattr(ship, "extra", None) or {}).pop("on_world", None)
