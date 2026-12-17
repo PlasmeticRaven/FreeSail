@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 07:01 UTC (THE VIEW's HASH B: RULED: a signal made in fog fires the guns its own words say and no shotted gun with them; the order given by itself is untouched; the cartridges are carried fault 120). Nudge number: 248.
+Latest note: 2026-12-17, 19:23 UTC (THE ACCOUNT's WEEKLY USAGE LIMIT STOPPED EVERY SESSION ON 12 DEC AND RESET TODAY: nothing merged since nudge 251, nothing of yours lost or changed; carry on; first for the owner's gate: the tack reading's hash with the small commit, then the view's steps, then the xebec and the polacre; channel-west's heights are not in yet: do not wait for them; carried fault 122). Nudge number: 252.
