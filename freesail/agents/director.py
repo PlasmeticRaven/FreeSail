@@ -97,7 +97,7 @@ from freesail.agents.journal import Journal, journal_of
 from freesail.core.events import Severity, for_the_record
 from freesail.world import orders as world_orders
 from freesail.world.hulls import world_of  # the World's tables, by any handle (97)
-from freesail.world.orders import WORLD_ORDER_FORMS, form_of  # the one table (115 C)
+from freesail.world.orders import WORLD_ORDER_FORMS, director_grant, form_of
 
 __all__ = [
     "BRIEFS_DIR",
@@ -1055,20 +1055,20 @@ DIRECTOR_BRIEF = (
 # M7b §2a; the cold review's R-34, R-21 and R-24), after the fixed part and before the
 # player's brief: kept apart from the forms reference above.
 SEAT_AND_CHANNEL_BRIEF = (
-    "A seat costs the owner money. A seat runs a model on the owner's key for its budget: "
-    "each of its samples is a request to the model's maker carrying the conversation so "
-    "far, paid for by the owner, for the samples or the hours the seat names, counted from "
-    "the admission of its door; the grant (the models, the seats at once and in the voyage) "
-    "is the owner's spending, not a store to use up. The form is 'seat: <the model's exact "
+    "Model seats use the owner's model access. API seats make paid requests on the owner's "
+    "key. Codex seats use the owner's ChatGPT plan. The seat's sample or hour budget begins "
+    "when its door is admitted. Use the owner's grant sparingly. The form is 'seat: <the exact "
     "name> as <station> of <ship> for <n> samples' (or hours): the captain, an officer of "
     "the watch, the master, the lookout or a passenger of another ship, or of the player's "
     "own ship (no 'of', the grant allowing), never a station the player or a model holds; "
     "'as <a person's name>' for the voice of a person nobody holds, aboard or ashore, "
     "speaking where he is; ', within an hour' at the end for the time its door has to "
-    "come; and 'unseat: <the same words>' gives it up. Where the game has a harbour it "
-    "starts the API door for a seat itself, for a model its settings can call, and a seat "
-    "for a model they cannot call is refused; your budget line says the seats held and "
-    "their spending. Seat a model when the voyage wants a mind of its own at a station, and "
+    "come; and 'unseat: <the same words>' gives it up. The harbour starts the API door "
+    "for models its settings can call. If the owner has enabled Codex seats, add "
+    "'via codex' after the budget and before any 'within' to start a fresh Codex session "
+    "over MCP under the owner's ChatGPT sign-in. The same model grant and budgets apply. "
+    "Your budget line says the seats held and their spending. "
+    "Seat a model when the voyage wants a mind of its own at a station, and "
     "for as little as the story needs.\n\n"
     "The player may speak to you apart from the game: 'The player, apart from the game: "
     "...' in your sample is his word to you, not a line of the play log, and nobody aboard "
@@ -1109,7 +1109,7 @@ def director(
         Authority.DIRECTOR,
         policy or default,
         patience_s,
-        f"{DIRECTOR_BRIEF}\n\n{SEAT_AND_CHANNEL_BRIEF}\n\n{PLAYERS_BRIEF_WHERE}",
+        station_brief_text(world),
         domain=DIRECTOR_DOMAIN,
         person="",
         rank="",
@@ -1121,7 +1121,17 @@ def director(
 def station_brief_text(world: Any) -> str:
     """The station brief as it stands now (the fixed part and the player's brief), for a
     station taken again or loaded from a save (`Harness._refresh_station`)."""
-    return f"{DIRECTOR_BRIEF}\n\n{SEAT_AND_CHANNEL_BRIEF}\n\n{PLAYERS_BRIEF_WHERE}"
+    parts = [DIRECTOR_BRIEF, SEAT_AND_CHANNEL_BRIEF, PLAYERS_BRIEF_WHERE]
+    grant = director_grant(world)
+    models = grant.get("models") or []
+    if models:
+        at_once = int(grant.get("seats", 1) or 0)
+        voyage = int(grant.get("seats_in_voyage", at_once) or 0)
+        parts.append(
+            f"The owner's grant allows {at_once} model seats at a time and {voyage} "
+            f"over this voyage. Use these exact model names: {', '.join(map(str, models))}."
+        )
+    return "\n\n".join(parts)
 
 
 def players_brief_words(world: Any) -> str:
@@ -1507,13 +1517,15 @@ def seat_doors_of(world: Any) -> Any:
 
 
 def uncallable_seat(world: Any, text: str) -> str | None:
-    """Why a `seat:` cannot be served by the harbour's API door (a model the settings
-    cannot call), in words for the one who gave it; None where it can, where the order is
-    no seat, or where no harbour is beside the World. Checked before the order reaches the
-    World, so that the play log, the save and a replay never depend on the settings, and
-    the settings' model's name reaches no log."""
+    """Check live API or Codex availability before the order reaches the World."""
+    from freesail.world.seats import _SEAT
+
     doors = _SEAT_DOORS.get(world_of(world))
-    m = _SEAT_MODEL.match(" ".join(str(text).split()))
+    order = " ".join(str(text).split())
+    seat_order = _SEAT.fullmatch(order)
+    if seat_order is not None and seat_order.group("codex"):
+        return "Codex seats need a running harbour" if doors is None else doors.codex_seat_refusal()
+    m = _SEAT_MODEL.match(order)
     if doors is None or m is None:
         return None
     model = m.group("model").strip().strip('"')

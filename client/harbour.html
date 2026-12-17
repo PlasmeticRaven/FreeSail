@@ -23,7 +23,7 @@
     <button type="button" data-tab="maker" role="tab">scenario maker</button>
     <button type="button" data-tab="settings" role="tab">settings</button>
   </nav>
-  <a id="to-game" class="harbour-link" href="/" title="the game's page">the game</a>
+  <a id="to-game" class="harbour-link" href="/?view=webgl&amp;light=1&amp;shadow=1&amp;aback=1&amp;coast=1&amp;ships=1&amp;flash=1&amp;smoke=1&amp;cloth=1&amp;sea=1&amp;orbit=1" title="the game's page">the game</a>
   <span id="status" class="bad">connecting</span>
 </header>
 
@@ -57,7 +57,7 @@
     <div id="b-playing" class="begin-block" hidden>
       <h3>Your game</h3>
       <p id="b-playing-says"></p>
-      <div class="form-actions"><a id="b-to-game" class="harbour-link begin-go" href="/">go to your game</a></div>
+      <div class="form-actions"><a id="b-to-game" class="harbour-link begin-go" href="/?view=webgl&amp;light=1&amp;shadow=1&amp;aback=1&amp;coast=1&amp;ships=1&amp;flash=1&amp;smoke=1&amp;cloth=1&amp;sea=1&amp;orbit=1">go to your game</a></div>
     </div>
     <div id="b-first" class="begin-block" hidden>
       <h3>Your first game</h3>
@@ -113,7 +113,7 @@
       <label>Compression <input id="s-time" type="number" min="0.1" max="1000" step="any"></label>
       <div class="form-actions wide">
         <button id="btn-start" type="submit">start the game</button>
-        <a id="btn-to-game" class="harbour-link" href="/" hidden>go to the game</a>
+        <a id="btn-to-game" class="harbour-link" href="/?view=webgl&amp;light=1&amp;shadow=1&amp;aback=1&amp;coast=1&amp;ships=1&amp;flash=1&amp;smoke=1&amp;cloth=1&amp;sea=1&amp;orbit=1" hidden>go to the game</a>
         <button id="btn-s-change" type="button" class="from from-scenario" title="open this scenario in the scenario maker, to change it and save it as one of yours">change this scenario</button>
       </div>
       <details id="s-more" class="wide more">
@@ -157,6 +157,20 @@
   </div>
 
   <div class="panel">
+    <div class="panel-head"><span>Codex through MCP</span></div>
+    <p class="note" id="t-codex-status"></p>
+    <form class="form-grid" id="t-codex-form">
+      <label>Station outside the table <input id="t-codex-station" type="text" required></label>
+      <label>On another ship <input id="t-codex-ship" type="text" placeholder="ship name or ID"></label>
+      <div class="form-actions wide">
+        <button id="btn-door-codex" type="submit" disabled>start Codex through MCP</button>
+        <button id="btn-codex-settings" type="button">Codex settings</button>
+      </div>
+    </form>
+    <p id="t-codex-error" class="refusal" hidden></p>
+  </div>
+
+  <div class="panel">
     <div class="panel-head"><span>The stations for the desktop client's entries, and a door by hand</span><span class="hint">one desktop entry, or one door, per station ticked</span></div>
     <div class="form-grid">
       <fieldset class="checks" id="d-stations"></fieldset>
@@ -175,7 +189,7 @@
   </div>
 
   <div class="panel">
-    <div class="panel-head"><span>The API door and the local runner</span><span class="hint">started by the server with their flags from the settings</span></div>
+    <div class="panel-head"><span>Model sessions</span><span class="hint">start a session for each station ticked above</span></div>
     <div class="form-actions">
       <button id="btn-door-api" type="button">start the API door</button>
       <button id="btn-door-local" type="button">start the local runner</button>
@@ -395,6 +409,11 @@
         <label class="wide">Model's name <input data-set="doors.desktop.model_name" type="text" placeholder="exactly as the client's model menu shows it"></label>
         <label>Command <input data-set="doors.desktop.command" type="text" placeholder="py on Windows, python3 elsewhere"></label>
         <label>Wait (s) <input data-set="doors.desktop.wait" data-num="1" type="number" step="any"></label>
+      </fieldset>
+      <fieldset class="wide" id="st-codex"><legend>Codex through MCP</legend>
+        <label>Model ID <input data-set="doors.codex.model" type="text" placeholder="exactly as Codex knows it"></label>
+        <label class="wide">Codex executable <input data-set="doors.codex.executable" type="text" placeholder="optional full path to codex.exe or codex"></label>
+        <p class="note wide">Sign in to the Codex CLI with ChatGPT. If the executable field is blank, the harbour looks for Codex on its PATH. The launch environment can override this path.</p>
       </fieldset>
       <fieldset class="wide"><legend>The API door</legend>
         <label class="wide">Model <input data-set="doors.api.model" type="text" placeholder="exactly as the API knows it"></label>

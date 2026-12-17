@@ -1767,9 +1767,10 @@ def test_the_seats_spending_is_in_the_directors_budget_line_and_its_brief_says_t
     the player; the day's budget line names the seats held and their spending."""
     w = granted(directed(), tmp_path)
     brief = D.station_brief_text(w)
-    assert "A seat costs the owner money." in brief and "paid for by the owner" in brief
+    assert "API seats make paid requests on the owner's key." in brief
+    assert "Codex seats use the owner's ChatGPT plan." in brief
     assert "answer the player:" in brief and "phrased without world detail" in brief
-    assert brief.index("A seat costs") < brief.index(D.PLAYERS_BRIEF_WHERE)
+    assert brief.index("Model seats use") < brief.index(D.PLAYERS_BRIEF_WHERE)
     assert "The seats held" not in D.budget_words(w)
     w.world_order(f"seat: {SEATED} as officer for 20 samples")
     assert D.budget_words(w).endswith(

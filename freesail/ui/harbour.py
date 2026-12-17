@@ -254,6 +254,8 @@ class Door:
         cwd: Path = ROOT,
         by: str = "",
         seat: str = "",
+        seat_number: int | None = None,
+        harbour_mcp: str = "",
     ):
         self.id = ident
         self.kind = kind
@@ -263,6 +265,8 @@ class Door:
         # (package 67), with the seat's key on the World
         self.by = by
         self.seat = seat
+        self.seat_number = seat_number
+        self.harbour_mcp = harbour_mcp
         self.argv = list(argv)
         self.lines: collections.deque[str] = collections.deque(maxlen=DOOR_LINES_KEPT)
         self.count = 0  # lines ever written, so that a pane asks from where it left off
@@ -276,7 +280,7 @@ class Door:
         self.proc = subprocess.Popen(
             self.argv,
             cwd=str(cwd),
-            stdin=subprocess.PIPE,
+            stdin=subprocess.DEVNULL if kind == "codex" else subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -311,7 +315,7 @@ class Door:
         return self.proc.poll() is None
 
     def words(self) -> str:
-        door = "API door" if self.kind == "api" else "local runner"
+        door = {"api": "API door", "codex": "Codex session", "local": "local runner"}[self.kind]
         aboard = f" of {self.ship}" if self.ship else ""
         whose = "director's seat's " if self.by else ""
         return f"{whose}{door} at the {self.station}{aboard}"
@@ -401,6 +405,7 @@ class Harbour:
         # the server's folders (package 115, part A): the app gives the driver's
         self.places = Places(saves_dir, self.scenarios_place)
         self.doors: dict[str, Door] = {}
+        self._player_codex: set[str] = set()
         self._ids = itertools.count(1)
         self.game: dict[str, Any] = {}  # what the harbour started, in words
         # the games begun and ended from this harbour, counted: a page tells one game from
@@ -409,10 +414,8 @@ class Harbour:
         self._ports: list[dict[str, Any]] | None = None
         self._charts: dict[str, dict[str, Any]] = {}
         self._lock = threading.RLock()
-        # the director's seats' doors (package 67): the seat's key to its door's id (None
-        # where no door could be started: the settings call no such model), for the World
-        # they were started in
-        self.seat_doors: dict[str, str | None] = {}
+        # Map each station to its door (None on failure) and Codex reservation number.
+        self.seat_doors: dict[str, tuple[str | None, int | None]] = {}
         self._seat_world: Any = None
         from freesail.agents import director as director_mod
 
@@ -433,6 +436,10 @@ class Harbour:
 
         director_mod.set_seat_doors(old, None)
         director_mod.set_seat_doors(new, self)
+        for ident in tuple(self._player_codex):
+            door = self.doors[ident]
+            self._release(door)
+            threading.Thread(target=door.stop, daemon=True).start()
 
     # -- settings ------------------------------------------------------------------
 
@@ -467,6 +474,11 @@ class Harbour:
     def api_model(self) -> str:
         s, _ = self.settings_or_defaults()
         return str(((s.get("doors") or {}).get("api") or {}).get("model") or "")
+
+    def codex_seat_refusal(self) -> str | None:
+        from freesail.agents.codex import seat_refusal
+
+        return seat_refusal(self.settings_or_defaults()[0]["doors"]["codex"]["executable"])
 
     # -- what there is -------------------------------------------------------------
 
@@ -1176,6 +1188,8 @@ class Harbour:
                 unseated = [s for s in d.desk.seats.values() if s.phase != "station"]
                 for st in d.desk.stations():
                     phase = str(st.get("phase") or "station")
+                    if st.get("state") == "released":
+                        phase = "stopped"
                     ship = str(st.get("ship") or "")
                     if phase != "station" and not ship:
                         seat = next(
@@ -1231,7 +1245,7 @@ class Harbour:
         return {
             "game": self.game_state(),
             "stations": self.stations(),
-            "doors": [door.state() for door in self.doors.values()],
+            "doors": [self.door_state(door) for door in tuple(self.doors.values())],
             "saves": self.saves(),
             "settings": {"path": str(self.path), "error": error},
             "credential": settings_mod.credential_words(),
@@ -1372,35 +1386,87 @@ class Harbour:
         seat_model: str = "",
         by: str = "",
         model: str = "",
+        seat_number: int | None = None,
     ) -> dict[str, Any]:
         """A door started as the server's subprocess: the owner's from the page, or a
         director's seat's (package 67: `seat` its key, `seat_model` its model, `by` "the
         director"), shown in the doors tab beside the owner's and marked so."""
-        argv = self.door_argv(kind, station, ship, seat_model=seat_model, model=model)
         if not self.started:
             raise HarbourError("Start a game first: a door is a client of the game in play.")
         env = dict(os.environ)
+        launch = ""
+        desk = self.driver.desk
+        if kind == "codex":
+            from freesail.agents import codex
+
+            settings = self.settings() if seat_number is None else self.settings_or_defaults()[0]
+            config = settings["doors"]["codex"]
+            cli = codex.executable(config["executable"])
+            if seat_number is not None:
+                if why := self.codex_seat_refusal():
+                    raise HarbourError(why)
+                model = seat_model
+            else:
+                model = config["model"]
+            if not model:
+                raise HarbourError("Enter the exact Codex model ID in the harbour's settings.")
+            if cli is None:
+                raise HarbourError("Codex CLI was not found. Set its executable in Settings.")
+            if desk is None:
+                raise HarbourError("A Codex session needs a running game.")
+            station = " ".join(station.lower().split())
+            ship = " ".join(ship.split())
+            if not station:
+                raise HarbourError("Name the station the Codex session should join.")
+            for name in ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL"):
+                env.pop(name, None)
+            if not codex.signed_in_to_chatgpt(cli, env):
+                raise HarbourError("Sign Codex CLI in to ChatGPT before seating a Codex model.")
+        else:
+            argv = self.door_argv(kind, station, ship, seat_model=seat_model, model=model)
         env["PYTHONUTF8"] = "1"
         env["PYTHONUNBUFFERED"] = "1"
         env["PYTHONPATH"] = os.pathsep.join(
             [str(ROOT)] + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else [])
         )
-        ident = f"d{next(self._ids)}"
-        try:
-            door = Door(
-                ident,
-                kind,
-                " ".join(station.lower().split()),
-                argv,
-                ship=ship,
-                env=env,
-                by=by,
-                seat=seat,
-            )
-        except OSError as e:
-            raise HarbourError(f"The door could not be started: {e}") from None
-        self.doors[ident] = door
-        return door.state()
+        from freesail.agents.remote import DeskError
+
+        with self.driver.lock:
+            if not self.started:
+                raise HarbourError("Start a game first: a door is a client of the game in play.")
+            ident = f"d{next(self._ids)}"
+            if kind == "codex":
+                if seat_number is None:
+                    try:
+                        launch = desk.reserve_harbour_mcp(station, ship, model)
+                    except DeskError as e:
+                        raise HarbourError(e.words, e.status) from None
+                game_key = desk.mcp_game_key(self.driver.world) if seat_number is not None else ""
+                argv = codex.seat_command(
+                    cli, ROOT, self.game_url, station, ship, model, seat_number, game_key,
+                    harbour_mcp=launch,
+                )
+            try:
+                door = Door(
+                    ident,
+                    kind,
+                    " ".join(station.lower().split()),
+                    argv,
+                    ship=ship,
+                    env=env,
+                    by=by,
+                    seat=seat,
+                    seat_number=seat_number,
+                    harbour_mcp=launch,
+                )
+            except OSError as e:
+                if launch:
+                    desk.close_harbour_mcp(launch)
+                raise HarbourError(f"The door could not be started: {e}") from None
+            self.doors[ident] = door
+            if launch:
+                self._player_codex.add(ident)
+            return self.door_state(door)
 
     # -- the director's seats' doors (package 67; spec M7b §2a) ---------------------------
 
@@ -1419,43 +1485,70 @@ class Harbour:
 
         d = self.driver
         with d.lock:
+            for ident in tuple(self._player_codex):
+                door = self.doors[ident]
+                if not door.running:
+                    self._release(door)
             world = d.world
             if world is not self._seat_world:
-                stale = [i for i in self.seat_doors.values() if i]
+                stale = [ident for ident, _ in self.seat_doors.values() if ident]
                 self.seat_doors, self._seat_world = {}, world
             else:
                 stale = []
             seats = {k: dict(v) for k, v in director_seats(world).items()}
-            for key in [k for k in self.seat_doors if k not in seats]:
-                ident = self.seat_doors.pop(key)
+            for key, (ident, number) in list(self.seat_doors.items()):
+                door = self.doors.get(ident or "")
+                if key in seats and number == seats[key].get("number"):
+                    if number is not None and door is not None and not door.running:
+                        self._release(door)
+                        self.seat_doors[key] = None, number
+                        self._tell_director(
+                            world, f"The Codex session for MCP seat {door.seat_number} ended. "
+                            "Its status and output are in the harbour.",
+                        )
+                    continue
+                self.seat_doors.pop(key)
                 if ident:
                     stale.append(ident)
             for key, seat in seats.items():
                 if key in self.seat_doors:
                     continue
+                kind = seat.get("door", "api")
+                number = seat.get("number")
                 station, ship = self._seat_station(world, key, seat)
+                if kind == "codex":
+                    # The desk addresses other ships by their canonical id for these seats.
+                    ship = str(seat.get("ship") or (key if "station" not in seat else ""))
+                options = {"seat_number": seat["number"]} if kind == "codex" else {}
                 try:
                     started = self.start_door(
-                        "api",
+                        kind,
                         station,
                         ship,
                         seat=key,
                         seat_model=str(seat.get("model") or ""),
                         by="the director",
+                        **options,
                     )
                 except HarbourError as e:
-                    self.seat_doors[key] = None
+                    self.seat_doors[key] = None, number
+                    recovery = (
+                        "The seat is still held. Unseat it before trying again."
+                        if kind == "codex"
+                        else "The seat is held as a record; a door started by hand for it is "
+                        "admitted under its budget."
+                    )
                     self._tell_director(
                         world,
                         f"No door was started for your seat ({seat.get('model')} at {station}"
-                        f"{' of ' + ship if ship else ''}): {e.words} The seat is held as a "
-                        "record; a door started by hand for it is admitted under its budget.",
+                        f"{' of ' + ship if ship else ''}): {e.words} {recovery}",
                     )
                     continue
-                self.seat_doors[key] = started["id"]
+                self.seat_doors[key] = started["id"], number
+                label = "a Codex session" if kind == "codex" else "the API door"
                 self._tell_director(
                     world,
-                    f"The harbour has started the API door for your seat ({seat.get('model')} "
+                    f"The harbour has started {label} for your seat ({seat.get('model')} "
                     f"at {station}{' of ' + ship if ship else ''}); it is admitted under the "
                     "seat's budget when it comes.",
                 )
@@ -1510,7 +1603,49 @@ class Harbour:
         door = self.door(ident)
         door.stop()
         self._release(door)
-        return door.state()
+        return self.door_state(door)
+
+    def door_state(self, door: Door) -> dict[str, Any]:
+        out = door.state()
+        desk = self.driver.desk
+        if not door.harbour_mcp or desk is None:
+            return out
+        from freesail.agents.consent import OWNER_TURN
+        from freesail.agents.remote import CONSENT
+
+        with self.driver.lock:
+            seat = desk.harbour_mcp_seat(door.harbour_mcp)
+            conv = seat.conv if seat is not None and seat.phase == CONSENT else None
+            if conv is not None and conv.waiting == OWNER_TURN:
+                out["consent_question"] = conv.model_words
+            if out["state"] == "running":
+                status = (
+                    "starting" if seat is None else "released" if seat.released
+                    else "consent conversation" if conv is not None else "seated"
+                )
+                out["words"] = f"The {door.words()}: {status}."
+        return out
+
+    def say_to_door(self, ident: str, text: str) -> dict[str, Any]:
+        from freesail.agents.remote import DeskError
+
+        door = self.door(ident)
+        if door.harbour_mcp:
+            desk = self.driver.desk
+            with self.driver.lock:
+                seat = desk.harbour_mcp_seat(door.harbour_mcp) if desk is not None else None
+                if (
+                    not door.running or seat is None or seat.parent is not self.driver.world
+                ):
+                    raise HarbourError("The Codex session is not waiting for a reply.", 409)
+                try:
+                    desk.owner(seat.station, text, seat.key, seat.ship)
+                except DeskError as e:
+                    raise HarbourError(e.words, e.status) from None
+                door._add(f"owner> {text}")
+        else:
+            door.say(text)
+        return self.door_state(door)
 
     def _release(self, door: Door) -> None:
         """A station its stopped door held is released at the game, as the door's own
@@ -1520,16 +1655,36 @@ class Harbour:
             return
         from freesail.agents.remote import DeskError
 
-        seat = desk.seat_at(door.station, door.ship)
-        if seat is None or seat.released:
-            return
-        with contextlib.suppress(DeskError):
-            desk.release(door.station, "its door was stopped from the harbour", seat.key, door.ship)
+        with self.driver.lock:
+            if door.harbour_mcp:
+                self._player_codex.discard(door.id)
+                desk.close_harbour_mcp(door.harbour_mcp)
+                return
+            seat = desk.seat_at(door.station, door.ship)
+            if seat is None or seat.released:
+                return
+            if door.kind == "codex":
+                from freesail.world.orders import director_seats
+
+                reservation = director_seats(self.driver.world).get(door.seat, {})
+                if (
+                    self.seat_doors.get(door.seat) != (door.id, door.seat_number)
+                    or seat.parent is not self.driver.world
+                    or reservation.get("number") != door.seat_number
+                    or seat.director_seat != door.seat
+                ):
+                    return
+            with contextlib.suppress(DeskError):
+                desk.release(
+                    door.station, "its door was stopped from the harbour", seat.key, door.ship
+                )
 
     def close(self) -> None:
         for door in list(self.doors.values()):
             with contextlib.suppress(Exception):
                 door.stop()
+                if door.harbour_mcp:
+                    self._release(door)
 
     # -- the scenario maker ----------------------------------------------------------
 
@@ -2018,17 +2173,13 @@ def harbour_routes(h: Harbour) -> APIRouter:
         def read() -> dict[str, Any]:
             door = h.door(ident)
             lines, count = door.output(since)
-            return {**door.state(), "output": lines, "count": count}
+            return {**h.door_state(door), "output": lines, "count": count}
 
         return call(read)
 
     @router.post("/api/harbour/doors/{ident}/say")
     def api_door_say(ident: str, body: dict[str, Any]) -> JSONResponse:
-        def say() -> dict[str, Any]:
-            h.door(ident).say(str(body.get("text") or ""))
-            return h.door(ident).state()
-
-        return call(say)
+        return call(h.say_to_door, ident, str(body.get("text") or ""))
 
     @router.post("/api/harbour/doors/{ident}/stop")
     def api_door_stop(ident: str) -> JSONResponse:

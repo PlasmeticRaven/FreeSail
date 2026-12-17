@@ -16,6 +16,7 @@ import socket
 import sys
 import threading
 import time
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -156,7 +157,7 @@ def test_the_bridge_lists_package_27s_tools_with_their_own_words_and_say(tmp_pat
     listed = {t.name: t for t in session(g.bridge(), script)}
     # every tool but the director's own, which a bridge started for another station does
     # not list (package 50; `tools.tool_names`)
-    assert list(listed) == [*tools.tool_names(pictures=True), "say"]
+    assert list(listed) == [*tools.tool_names(pictures=True), "say", "get_brief"]
     assert "world_order" not in listed and "truth" not in listed
     for name, t in TOOLS.items():
         if t.director_only:
@@ -169,7 +170,170 @@ def test_the_bridge_lists_package_27s_tools_with_their_own_words_and_say(tmp_pat
     d = M.Bridge(GameClient("http://localhost:8000", "director", http=g.http), WEIGHTS, wait=5.0)
     listed = {t.name for t in session(d, script)}
     assert "world_order" in listed and "truth" in listed
-    assert listed == {*tools.tool_names(pictures=True, director=True), "say"}
+    assert listed == {*tools.tool_names(pictures=True, director=True), "say", "get_brief"}
+
+
+def test_an_mcp_director_launches_codex_for_its_reserved_seat(tmp_path, monkeypatch):
+    from freesail.agents import director
+    from freesail.world.orders import director_seats
+
+    g = Game(tmp_path)
+    model = "test-codex-model"
+    g.world.scenario.director = {"models": [model], "seats": 2, "seats_in_voyage": 3}
+    director.set_brief(g.world, "quiet-passage", source="the test")
+    consent.Record(
+        model, "a test runtime", "2026-09-26", consent.YES, answer="Yes.", drill="passed"
+    ).write(tmp_path / "consent")
+    harbour = g.http.app.state.harbour
+    monkeypatch.setattr("freesail.agents.codex.executable", lambda configured="": "test-codex")
+    monkeypatch.setattr("freesail.agents.codex.signed_in_to_chatgpt", lambda cli, env: True)
+    launched = []
+
+    class Child:
+        running = True
+
+        def __init__(self, ident, kind, station, argv, **options):
+            self.id, self.kind, self.station = ident, kind, station
+            self.ship = options["ship"]
+            self.seat = options["seat"]
+            self.seat_number = options["seat_number"]
+            self.harbour_mcp = options["harbour_mcp"]
+            self.argv = argv
+            launched.append(self)
+
+        def state(self):
+            return {"id": self.id}
+
+        def stop(self):
+            self.running = False
+
+    monkeypatch.setattr("freesail.ui.harbour.Door", Child)
+    monkeypatch.setattr(harbour, "_stop_seat_door", Child.stop)
+    order = f"seat: {model} as watcher for 20 samples via codex, within an hour"
+    monkeypatch.delenv("FREESAIL_CODEX_SEATS", raising=False)
+    assert "has not enabled Codex seats" in director.uncallable_seat(g.world, order)
+    monkeypatch.setenv("FREESAIL_CODEX_SEATS", "1")
+
+    director_bridge = M.Bridge(
+        GameClient("http://localhost:8000", "director", http=g.http), model, wait=0
+    )
+
+    async def direct(c):
+        brief = text(await c.call_tool("get_brief", {}))
+        assert model in brief and "2 model seats at a time" in brief
+        return text(await c.call_tool("world_order", {"text": order}))
+
+    assert "MCP seat 1 held" in session(director_bridge, direct)
+    harbour.tend_seats()
+    harbour.tend_seats()
+    (child,) = launched
+    assert child.kind == "codex"
+    args = child.argv
+    config = tomllib.loads("\n".join(args[i + 1] for i, arg in enumerate(args) if arg == "-c"))
+    assert config["forced_login_method"] == "chatgpt"
+    assert args[:2] == ["test-codex", "exec"]
+    assert f"--model={model}" in args
+    assert args[args.index("--sandbox") + 1] == "read-only"
+    bridge_config = config["mcp_servers"]["freesail"]
+    assert bridge_config["command"] == sys.executable
+    assert bridge_config["tool_timeout_sec"] == 14430
+    bridge_args = bridge_config["args"]
+    assert "--station=watcher" in bridge_args
+    assert "--wait=14400" in bridge_args
+    assert f"--model-name={model}" in bridge_args
+    assert "--mcp-seat=1" in bridge_args
+    game_key = next(arg.partition("=")[2] for arg in bridge_args if arg.startswith("--mcp-game="))
+    base = {"door": "mcp", "model_name": model, "mcp_seat": 1}
+    url = "/api/agents/watcher"
+    assert g.http.post(url, json=base).status_code == 409
+    assert g.http.post(url, json=base | {"mcp_game": game_key, "door": "api"}).status_code == 409
+
+    bridge = g.bridge(model, wait=0, mcp_seat=1, mcp_game=game_key)
+
+    async def start(c):
+        return text(await c.call_tool("get_brief", {}))
+
+    assert "watcher" in session(bridge, start).lower()
+    assert "admitted" in director_seats(g.world)["own/watcher"]
+    assert g.http.post(url, json=base | {"mcp_game": game_key}).status_code == 409
+
+    # Replacing a reservation between polls starts a new child even at the same station.
+    assert director.direct(g.world, "unseat: watcher").startswith("Done")
+    assert g.harness.agent.released
+    assert director.direct(g.world, order).startswith("Done")
+    harbour.tend_seats()
+    assert len(launched) == 2
+    assert launched[1].seat_number == 2
+    assert g.http.post(url, json=base | {"mcp_game": game_key}).status_code == 409
+
+
+def test_the_player_starts_codex_and_answers_a_consent_question_from_the_harbour(
+    tmp_path, monkeypatch
+):
+    from freesail import settings
+    from freesail.agents import codex
+
+    g = Game(tmp_path)
+    model = "test-player-codex"
+    harbour = g.http.app.state.harbour
+    harbour.settings_path = tmp_path / "settings.yaml"
+    config = settings.load_settings(harbour.settings_path)
+    config["doors"]["codex"] = {"model": model, "executable": "my-codex"}
+    settings.save_settings(config, harbour.settings_path)
+    monkeypatch.delenv("FREESAIL_CODEX_SEATS", raising=False)
+    monkeypatch.setattr(codex, "executable", lambda configured: configured)
+    monkeypatch.setattr(codex, "signed_in_to_chatgpt", lambda cli, env: cli == "my-codex")
+    command = codex.seat_command
+    launched = []
+
+    def fake_command(*args, **kwargs):
+        launched.append(command(*args, **kwargs))
+        return [sys.executable, "-c", "import time; time.sleep(120)"]
+
+    monkeypatch.setattr(codex, "seat_command", fake_command)
+    doors = "/api/harbour/doors"
+    request = {"door": "codex", "station": "watcher"}
+    assert g.http.post(doors, json=request | {"station": "captain"}).status_code == 409
+    response = g.http.post(doors, json=request)
+    assert response.status_code == 200, response.text
+    path = f"{doors}/{response.json()['id']}"
+    try:
+        assert "starting" in response.json()["words"]
+        assert g.http.post(doors, json=request).status_code == 409
+        (argv,) = launched
+        assert argv[0] == "my-codex" and f"--model={model}" in argv
+        mcp = next(arg.split("=", 1)[1] for arg in argv if arg.startswith(
+            "mcp_servers.freesail.args="
+        ))
+        bridge_args = json.loads(mcp)
+        launch = next(arg.split("=", 1)[1] for arg in bridge_args if arg.startswith(
+            "--harbour-mcp="
+        ))
+        assert not any(arg.startswith("--mcp-seat") for arg in bridge_args)
+        bridge = g.bridge(model, wait=0, harbour_mcp=launch)
+
+        async def play(c):
+            assert "consent" in text(await c.call_tool("get_brief", {})).lower()
+            question = text(await c.call_tool("ask_owner", {"question": "How long is the test?"}))
+            assert "owner has your question" in question
+            assert g.http.get(path).json()["consent_question"] == "How long is the test?"
+            assert g.http.post(path + "/say", json={"text": "For one watch."}).status_code == 200
+            heard = text(await c.call_tool("ask_owner", {}))
+            assert "For one watch." in heard
+            return text(await c.call_tool("answer", {"text": "Yes."}))
+
+        assert "station brief" in session(bridge, play)
+        assert g.harness.door == "mcp" and not g.harness.agent.released
+        assert "seated" in g.http.get(path).json()["words"]
+        assert g.world.director_seats == {}
+    finally:
+        assert g.http.post(path + "/stop", json={}).status_code == 200
+    assert g.harness.agent.released
+    (station,) = g.http.get("/api/harbour/state").json()["stations"]
+    assert station["phase"] == "stopped"
+    assert g.http.post("/api/agents/watcher", json={
+        "model_name": model, "door": "mcp", "harbour_mcp": launch,
+    }).status_code == 409
 
 
 def test_each_tool_runs_in_the_game_through_the_bridge_with_the_authority_check(tmp_path):
@@ -1066,7 +1230,7 @@ def test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port(tmp_path):
     finally:
         server.should_exit = True
         runner.join(timeout=10)
-    assert got["tools"] == [*tools.tool_names(pictures=True), "say"]  # not the director's (50)
+    assert got["tools"] == [*tools.tool_names(pictures=True), "say", "get_brief"]
     assert "This is a message from the developer of a game" in got["first"]
     assert "This is a message from the harness of FreeSail" in got["yes"]
     assert "reason: the glass" in got["say"]

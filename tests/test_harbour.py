@@ -2152,6 +2152,56 @@ def test_in_the_browser_the_day_the_weather_and_the_ports_are_set_whole(browser_
     assert errors == []
 
 
+def test_in_the_browser_the_player_can_configure_and_start_a_codex_door(browser_page, monkeypatch):
+    from freesail.agents import codex
+
+    pg, live, port, errors = browser_page
+    monkeypatch.delenv("FREESAIL_CODEX_SEATS", raising=False)
+    monkeypatch.setattr(S, "stored_keys", lambda: [])
+    monkeypatch.setattr(S, "credential_words", lambda: [])
+    monkeypatch.setattr(codex, "executable", lambda configured: configured)
+    monkeypatch.setattr(codex, "signed_in_to_chatgpt", lambda cli, env: True)
+    monkeypatch.setattr(
+        codex, "seat_command", lambda *args, **kwargs: [
+            sys.executable, "-c", "import time; time.sleep(120)"
+        ],
+    )
+    pg.goto(live.url + "/harbour")
+    pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
+    pg.click("nav.tabs button[data-tab=doors]")
+    pg.click("#btn-codex-settings")
+    pg.fill('[data-set="doors.codex.model"]', "test-codex-ui")
+    pg.fill('[data-set="doors.codex.executable"]', "test-codex-executable")
+    pg.click("#btn-settings-save")
+    pg.wait_for_function("document.getElementById('st-words').textContent.startsWith('Kept')")
+    pg.click("nav.tabs button[data-tab=game]")
+    pg.select_option("#s-scenario", "data/scenarios/first-passage.yaml")
+    pg.click("#btn-start")
+    pg.wait_for_selector("#btn-to-game:not([hidden])", timeout=60_000)
+    pg.click("nav.tabs button[data-tab=doors]")
+    row = pg.locator("#t-stations tr[data-row='watcher|']")
+    row.locator(".t-door").select_option("codex")
+    assert row.locator(".t-model option:checked").inner_text() == "test-codex-ui"
+    row.locator(".t-start").click()
+    pg.wait_for_selector(".door-pane .door-words", timeout=10_000)
+    assert "Codex session at the watcher: starting" in pg.inner_text(".door-pane .door-words")
+    assert not pg.is_visible(".door-pane .door-say")
+    assert port.harbour.settings()["doors"]["codex"]["executable"] == "test-codex-executable"
+    pg.click(".door-pane .door-stop")
+    pg.wait_for_function(
+        "document.querySelector('.door-words').textContent.includes('stopped')"
+    )
+    with port.driver.lock:
+        port.driver.world.stations.bind("signal clerk", None, kind="passenger")
+    pg.fill("#t-codex-station", "signal clerk")
+    pg.click("#btn-door-codex")
+    pg.wait_for_function(
+        "Array.from(document.querySelectorAll('.door-words'))"
+        ".some(el => el.textContent.includes('Codex session at the signal clerk'))"
+    )
+    assert errors == []
+
+
 def test_in_the_browser_the_stations_are_one_table_and_a_planned_door_is_offered(browser_page):
     """Package 96b, step 9 (its step's own trial, as far as a test may go without a model):
     the settings' form takes a second model for the API door, one a line; a scenario of the

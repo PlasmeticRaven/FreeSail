@@ -604,6 +604,90 @@ You may give the same order yourself as the owner (`world: ship "Harpy": order h
 
 ## 19b. The director's seats, their doors and their cost; the word between you and the director (package 67)
 
+### Codex MCP pilot
+
+The harbour can open a fresh Codex CLI session for a seat under the owner's ChatGPT sign-in.
+
+**Start a seat yourself.** In **Settings → Codex through MCP**, enter the exact Codex model ID.
+If the harbour can't find the CLI on PATH, enter the full path to the native executable.
+Sign in via `codex login` before starting a session. On **Stations**, choose **Codex (MCP)**
+at an open station and click **start its door**. The session pane shows its progress and lets
+you reply if the model asks a consent question. The **Codex through MCP** section also
+accepts an existing station's name and an optional ship name or ID. Use **stop** in the
+session pane to release the station. A player-started session has the ordinary station
+rules and no director's budget.
+The player's start button works independently of `FREESAIL_CODEX_SEATS`.
+
+Harbour-launched Codex sessions let the bridge wait up to four real hours for the next
+turn. The tool returns as soon as the turn opens. Codex's FreeSail tool timeout is
+14,430 seconds, giving the bridge 30 seconds to deliver its result after the wait expires.
+
+**Have the director start a seat.**
+Each session receives a private stdio bridge for its assigned station. The director can place
+another model, or another instance of the same model, at any station or person's voice the
+scenario and consent record permit. Each seat has its own conversation and budget.
+
+**One-time setup**
+
+1. Confirm that the current Codex CLI reports ChatGPT sign-in with `codex login status`.
+   Use `codex login` if you need to sign in. On Windows the harbour uses the native
+   `codex.exe` on PATH. Set `FREESAIL_CODEX_EXECUTABLE` to its full path if needed.
+2. Copy the scenario you want to play and give its `director:` block a brief, the exact
+   Codex model IDs it may seat, and the limits you want. Every model needs its current
+   FreeSail consent record and the applicable drill. Use a regular MCP bridge to complete
+   the existing consent flow before asking the director to seat that model.
+
+   ```yaml
+   director:
+     brief: quiet-passage
+     models: ["EXACT-CODEX-MODEL-ID"]
+     seats: 2
+     seats_in_voyage: 4
+   ```
+
+3. Enable automatic Codex seating in the shell that starts the harbour. For this play folder,
+   run these commands in PowerShell from the folder with the numbered launchers.
+
+   ```powershell
+   $env:FREESAIL_CODEX_SEATS = '1'
+   & '.\1 Harbour - any game.cmd'
+   ```
+
+4. Start a game with the director's station free. On **Stations**, choose **Codex (MCP)**
+   for the director and click **start its door**. The harbour supplies the bridge wait
+   and Codex tool timeout automatically.
+
+**Run the director in an interactive Codex terminal.** To use a separate terminal, run
+the following in a second PowerShell from the play folder. Use the Python executable with
+FreeSail's dependencies and the director's exact Codex model ID. Codex's MCP entry is
+reusable for later voyages on the same port.
+
+```powershell
+Set-Location .\game
+$directorModel = 'EXACT-DIRECTOR-MODEL-ID'
+$freeSailPython = py -c "import sys; print(sys.executable)"
+codex mcp add freesail-director -- $freeSailPython -m freesail.agents.mcp_server --game http://localhost:8100 --station director --model-name $directorModel --wait 14400
+codex --model $directorModel --sandbox read-only --disable shell_tool -c 'mcp_servers.freesail-director.default_tools_approval_mode="approve"' -c 'mcp_servers.freesail-director.tool_timeout_sec=14430'
+```
+
+In Codex, ask the director to call FreeSail's `get_brief` tool and follow the game brief.
+The launch command authorizes the director's FreeSail tools for that session.
+Each automatic child session receives approval for its dedicated FreeSail bridge.
+[Codex MCP configuration](https://developers.openai.com/codex/mcp)
+
+**During play**
+
+```text
+seat: EXACT-CODEX-MODEL-ID as lookout for 20 samples via codex, within an hour
+unseat: lookout, the watch is relieved
+```
+
+The director sends these through `world_order`. The owner can issue the same orders with the
+`world:` prefix. The harbour's doors panel shows each child session and its output. The game
+counts the budget from admission and ends the seat on expiry or stand-down. A child that
+cannot join appears as an ended session in the harbour, and the director can give up the
+reservation before trying again. Leave off `via codex` to use the existing API seating flow.
+
 **A seat, at any station or as a person's voice.** The director (a model, or you at its seat, or you as the owner with `world:`) holds a seat for a model under your grant, the scenario file's `director:` block:
 
 ```yaml

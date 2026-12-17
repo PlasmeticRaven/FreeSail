@@ -5909,8 +5909,8 @@ WORLD_ORDER_FORMS: tuple[Form, ...] = (
         "seat",
         "seat: <the model's exact name> as captain of <ship> for <n> <samples | hours>",
         ("seat: <the model's exact name> as captain of <ship> for 20 samples",),
-        "a model seated as the captain of another ship under the owner's grant; without "
-        "its consent record, the grant or the budget, refused",
+        "a model seated under the owner's grant and budget with its consent on record; "
+        "add 'via codex' after the budget to launch a Codex MCP session from the harbour",
         reach=(
             PLAYERS_SHIP,
             ANOTHER_SHIP,

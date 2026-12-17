@@ -87,13 +87,15 @@ SEAT_FORM = (
     "A seat order is 'seat: <the model's exact name> as <station> of <ship> for <n> samples' "
     "(or '<n> hours'; the captain, an officer of the watch, the master, the lookout or a "
     "passenger; no 'of <ship>' for a station of the player's own ship; 'as <a person's "
-    "name>' for the voice of a person nobody holds; ', within an hour' for the time a door "
+    "name>' for the voice of a person nobody holds; 'via codex' after the budget to start "
+    "a Codex MCP session; ', within an hour' for the time a door "
     "has to come); 'unseat: <the same words>' gives it up, a note after a comma."
 )
 
 _SEAT = re.compile(
     r"^seat:\s*(?P<model>.+?)\s+as\s+(?P<who>.+?)\s+for\s+(?P<n>[\w-]+)\s+"
-    r"(?P<unit>samples?|hours?)(?:\s*,?\s*within\s+(?P<within>.+?))?\s*\.?\s*$",
+    r"(?P<unit>samples?|hours?)(?P<codex>\s+via\s+codex)?"
+    r"(?:\s*,?\s*within\s+(?P<within>.+?))?\s*\.?\s*$",
     re.I,
 )
 _UNSEAT = re.compile(r"^unseat:\s*(?P<who>[^,:]+?)\s*(?:[,:]\s*(?P<note>.+?))?\s*$", re.I)
@@ -233,7 +235,7 @@ def _resolve(world: Any, who: str) -> dict[str, Any]:
         raise _error(
             f"Nobody answers to {who!r}: a seat is at a station ('as captain of <ship>', 'as "
             "officer of the watch') or for a person of the voyage by his name ('as Mr "
-            "Veale', of any hull's company)."
+    "Veale', of any hull's company)."
         )
     stations = getattr(world, "stations", None)
     if stations is not None:
@@ -413,6 +415,8 @@ def hold(world: Any, body: str) -> tuple[str, dict[str, Any]]:
             seat["person"] = target["person"]
     if within is not None:
         seat["within"] = within
+    if m.group("codex"):
+        seat.update(door="codex", number=made + 1)
     seats[key] = seat
     from freesail.world.hulls import world_of
 
@@ -513,6 +517,12 @@ def _held_words(target: dict[str, Any], seat: dict[str, Any]) -> str:
         if within
         else ""
     )
+    if seat.get("door") == "codex":
+        return (
+            f"the director's MCP seat {seat['number']} held for {model} as {target['what']} "
+            f"for {int(n):g} {unit}; the harbour starts a fresh Codex session for it. "
+            f"The budget starts at admission{lapse}."
+        )
     return (
         f"the director's seat held for {model} as {target['what']} for {int(n):g} {unit}: "
         f"a model run on the owner's key, each sample a request carrying the conversation "
@@ -653,6 +663,17 @@ def match(world: Any, ship: str, station: str, model: str) -> str | None:
         if seat.get("model") == model and where_ship == ship and where_station == station:
             return key
     return None
+
+
+def codex_reservation(world: Any, ship: str, station: str) -> dict[str, Any] | None:
+    """The Codex seat reserved at this station, if any."""
+    return next(
+        (
+            seat for key, seat in _seats(world).items()
+            if seat.get("door") == "codex" and _where(key, seat) == (ship, station)
+        ),
+        None,
+    )
 
 
 def admit(world: Any, key: str, samples_at: int) -> dict[str, Any] | None:
