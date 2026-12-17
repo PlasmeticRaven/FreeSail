@@ -1183,7 +1183,7 @@ regions:
               points: 1038853
               held: 652844
               intertidal: 12523
-              at_floor: 118834
+              at_floor: 16711
               highest_m: 237.8
               raise_m:
               - 3.11
@@ -1506,14 +1506,14 @@ regions:
           south_sec: 180320
           west_sec: -17728
           held: 9504
-          bytes: 2345
-          sha256: 7a7a313d61a970628803b1c1c24035a482c727c67995c4414cbd8566925449c0
+          bytes: 13519
+          sha256: 4d97243efc8e50c8945fe15375b5cb53a023f3628b3cf99deb037676c4e460ed
         - name: 180320_-18240
           south_sec: 180320
           west_sec: -18240
           held: 92956
-          bytes: 56283
-          sha256: ba4498293bc033e48f59b88503a270c65d60e53f792fefd1b7ab002db036c6f1
+          bytes: 95754
+          sha256: ce5acedeae551bd882b4a76b144fa7cd859c0e46c372770f460bd2c1331c7059
         - name: 180320_-18752
           south_sec: 180320
           west_sec: -18752
@@ -1560,14 +1560,14 @@ regions:
           south_sec: 180832
           west_sec: -17728
           held: 12549
-          bytes: 2245
-          sha256: b448daceb9623c5660edc29608a1a85d20e51beeb535d53d027d0314dc286bfb
+          bytes: 16371
+          sha256: 4033cdfe2f7eaed145acb697318542fdc8866ffb9da002d2de7d5b0c188f7563
         - name: 180832_-18240
           south_sec: 180832
           west_sec: -18240
           held: 70102
-          bytes: 37494
-          sha256: eb2cc5dc4ceae7577ccdf549945b8fa3ff17dd8967dd065a35d06e436918cf01
+          bytes: 70824
+          sha256: 8ad6dce0d8335be6a1caa6ea0825958a9471d727b9dfe93bf303629319d0c12e
         - name: 180832_-18752
           south_sec: 180832
           west_sec: -18752
@@ -1621,26 +1621,26 @@ regions:
           south_sec: 172128
           west_sec: -12096
           held: 124416
-          bytes: 157772
-          sha256: abf6c3f1f6f0398f71cc5facbb74312aceb55c1b3edff20e43e8423ad3f83e6e
+          bytes: 157542
+          sha256: 36a6f89100d470afbc6e97831cf8a96c7025b0877b05f90ac62d512ddfda8d33
         - name: 172128_-13632
           south_sec: 172128
           west_sec: -13632
           held: 147456
-          bytes: 175840
-          sha256: 9ffe215a3c9b037a4ae70ea3151691d622c7b25d75b79b20fb1ed5593fd05663
+          bytes: 175826
+          sha256: 713bef7fd239656c2e7884e5c201f439dbadfef3e08410de7f01f7dbb5ac4a96
         - name: 172128_-15168
           south_sec: 172128
           west_sec: -15168
           held: 147429
-          bytes: 174914
-          sha256: b1fcc36b7cb70375040fbbeaca81a05195633682be65eff1cdde5d69c8411af1
+          bytes: 174900
+          sha256: e441f429c960728360a79d0f5e07062e3e0347386b0a1b384ecdf2e7ceadfbfa
         - name: 172128_-16704
           south_sec: 172128
           west_sec: -16704
           held: 79061
-          bytes: 99108
-          sha256: fca1c5e91e2891eaeae56e011a230471a325b1ca19a24f428b60bf81c0188132
+          bytes: 99113
+          sha256: 7195e697e16260534347a62781414e59d1d3a57f3d981a015864638d582a895b
         - name: 172128_-18240
           south_sec: 172128
           west_sec: -18240
@@ -1651,8 +1651,8 @@ regions:
           south_sec: 173664
           west_sec: -12096
           held: 221184
-          bytes: 261601
-          sha256: f4f22161446a07640927a3ab50d340b113d269d58f021b8e3369d5b234558461
+          bytes: 261035
+          sha256: 5d25bef7a033576c9c9c8d450f25a2055b2df4fcfe7014513ab0423ee3d2dd3c
         - name: 173664_-13632
           south_sec: 173664
           west_sec: -13632
@@ -1687,8 +1687,8 @@ regions:
           south_sec: 175200
           west_sec: -12096
           held: 87525
-          bytes: 102869
-          sha256: d54d8212ad070fbbe5c62c17a876498b0e5dd49aec9d4700e8e6c8dc045e833c
+          bytes: 102745
+          sha256: 5256e7bc4ac542f9ba4fefc6331c1c98b27552ebad8fa4fae3de4dfe418ba45b
         - name: 175200_-13632
           south_sec: 175200
           west_sec: -13632
@@ -1771,8 +1771,8 @@ regions:
           south_sec: 181344
           west_sec: -12096
           held: 64799
-          bytes: 86084
-          sha256: 961d6020f624a6c2b600f6905aa6d9f6c1a80c7fc7775bb73001c05060a31ee0
+          bytes: 86003
+          sha256: e7b921ab65a58aa5dfd4d6e7c784e3cfe41c145ac757ccdfeb791ca93a401b21
         - name: 181344_-13632
           south_sec: 181344
           west_sec: -13632
@@ -1807,8 +1807,8 @@ regions:
           south_sec: 182880
           west_sec: -12096
           held: 103680
-          bytes: 127772
-          sha256: b1481f499382bf64596ac4d8ffeb1c971e62f8c5a6f2e654648a3233def80676
+          bytes: 127582
+          sha256: 77a76189d26f77ede610a4a287cb954571841507d9db419bdea00a491b978b65
         - name: 182880_-13632
           south_sec: 182880
           west_sec: -13632
@@ -16910,6 +16910,26 @@ sources:
       sha256: 8522d92de8e4187b837336c8c8e3bc67282023a73af921d9b2f71a39c93de8af
       bytes: 27713326
       file: Copernicus_DSM_COG_10_N37_00_W002_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_W003_00_DEM/Copernicus_DSM_COG_10_N47_00_W003_00_DEM.tif
+      retrieved: '2026-12-17'
+      sha256: 8fc98873ccf8c26ff780db3e8b0368acbdbe37a0be427ac0ee9783fb464466fa
+      bytes: 31895916
+      file: Copernicus_DSM_COG_10_N47_00_W003_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_W004_00_DEM/Copernicus_DSM_COG_10_N47_00_W004_00_DEM.tif
+      retrieved: '2026-12-17'
+      sha256: 4b47b84509057776aa1d4a00505d728fc84b876a22a5782149b03f3030dc92ed
+      bytes: 14607968
+      file: Copernicus_DSM_COG_10_N47_00_W004_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_W005_00_DEM/Copernicus_DSM_COG_10_N47_00_W005_00_DEM.tif
+      retrieved: '2026-12-17'
+      sha256: cc7ae3ca4ba279ddf06b003778162937616c377e4857367906f4bb09f49aed3b
+      bytes: 3631231
+      file: Copernicus_DSM_COG_10_N47_00_W005_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N48_00_W003_00_DEM/Copernicus_DSM_COG_10_N48_00_W003_00_DEM.tif
+      retrieved: '2026-12-17'
+      sha256: 231d90210d6bc2f754509719e96ec2de4e3fda3f05548b1f89b44c7017f371ea
+      bytes: 29449562
+      file: Copernicus_DSM_COG_10_N48_00_W003_00_DEM.tif
     - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N48_00_W004_00_DEM/Copernicus_DSM_COG_10_N48_00_W004_00_DEM.tif
       retrieved: '2026-12-12'
       sha256: 0db6a8f08ab7ada8567b286346dceeb2e6a4a89b450c76541bb24b387bf0b3b3
@@ -16925,6 +16945,11 @@ sources:
       sha256: d85534dc895a96587a1f6a97fcd4d6fa906808f0a1b24972df986009a6d9ea77
       bytes: 223720
       file: Copernicus_DSM_COG_10_N48_00_W006_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N49_00_W003_00_DEM/Copernicus_DSM_COG_10_N49_00_W003_00_DEM.tif
+      retrieved: '2026-12-17'
+      sha256: 5fd5cfa194027675dacea049117a1d6aeac6e7cfe2eedc216d75008455abe709
+      bytes: 1509793
+      file: Copernicus_DSM_COG_10_N49_00_W003_00_DEM.tif
     - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N49_00_W006_00_DEM/Copernicus_DSM_COG_10_N49_00_W006_00_DEM.tif
       retrieved: '2026-12-12'
       sha256: 6eda128773a03d8a3a88eb537626c9ed8899d2e646218e7c00b2f857d8af7a22
@@ -16935,6 +16960,11 @@ sources:
       sha256: d9d911154bcc74aa1816647355119f4a82862e2d55eff810d11bddb6410e0c8b
       bytes: 288268
       file: Copernicus_DSM_COG_10_N49_00_W007_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N50_00_W003_00_DEM/Copernicus_DSM_COG_10_N50_00_W003_00_DEM.tif
+      retrieved: '2026-12-17'
+      sha256: d12105d17acfb738f81b54c7b23aca2917e30b220f80519dc6ddb18b68eec32d
+      bytes: 11639282
+      file: Copernicus_DSM_COG_10_N50_00_W003_00_DEM.tif
     - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N50_00_W004_00_DEM/Copernicus_DSM_COG_10_N50_00_W004_00_DEM.tif
       retrieved: '2026-12-12'
       sha256: e9fe036d3f426ca964d752e54263b4fe4e546769cdbebc9d18e6bbec23ae599b
@@ -16950,6 +16980,31 @@ sources:
       sha256: 7610b0cfda4314c35df54065551fc298ee34cade0f9d6ab7fc527d17250bea43
       bytes: 5057263
       file: Copernicus_DSM_COG_10_N50_00_W006_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N51_00_W003_00_DEM/Copernicus_DSM_COG_10_N51_00_W003_00_DEM.tif
+      retrieved: '2026-12-17'
+      sha256: f4e18de79a55fc967cea775138a4c90e879633bd65fcda61d47a275c0282c40f
+      bytes: 31593941
+      file: Copernicus_DSM_COG_10_N51_00_W003_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N51_00_W004_00_DEM/Copernicus_DSM_COG_10_N51_00_W004_00_DEM.tif
+      retrieved: '2026-12-17'
+      sha256: 6f64a6160489965878d2a62abcdff6c3ff886aef6941fb9c90818ad179317472
+      bytes: 23729408
+      file: Copernicus_DSM_COG_10_N51_00_W004_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N51_00_W005_00_DEM/Copernicus_DSM_COG_10_N51_00_W005_00_DEM.tif
+      retrieved: '2026-12-17'
+      sha256: d96e2c587178a524b212fbe319a1324aaba5f85be9468988d5fbb1e938bc7f5b
+      bytes: 13066870
+      file: Copernicus_DSM_COG_10_N51_00_W005_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N51_00_W006_00_DEM/Copernicus_DSM_COG_10_N51_00_W006_00_DEM.tif
+      retrieved: '2026-12-17'
+      sha256: 626cc689e3177eb23a5c5a98c347cded44818c10dba4c2ce354eb81f1a86e1a4
+      bytes: 2105379
+      file: Copernicus_DSM_COG_10_N51_00_W006_00_DEM.tif
+    - url: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N51_00_W008_00_DEM/Copernicus_DSM_COG_10_N51_00_W008_00_DEM.tif
+      retrieved: '2026-12-17'
+      sha256: 29c5876ddf2b21b1d161d9a78851c32cbb7ae74830fa9c804fe06aaabc44cc99
+      bytes: 1028512
+      file: Copernicus_DSM_COG_10_N51_00_W008_00_DEM.tif
     status: fetched
   ticon:
     name: 'TICON: TIdal CONstants based on GESLA sea-level records'

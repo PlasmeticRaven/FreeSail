@@ -1925,3 +1925,98 @@ Run whole on 2c061a27, the trunk's 2204b528 merged (no file of mine moved there 
 The slow tier whole is the cloud's, at the lead's gate. **The stamps:** the game's build stamp
 (`rules_fingerprint()`) is 4ffeebd4d37e1ff7, moved by the code, the data and the works. This
 section is a document only.
+
+## Step 2, the mend (the lead's list of 2026-12-17, 19:41)
+
+Both of the lead's readers failed 7ae36e7b. Two defects were in the data, and no test would
+have caught them. The trunk's 02dd7891 is merged (c4ac3e83), for `tests/conftest.py`.
+
+**1 and 2: the model's tiles a box reaches, every one named.**
+- **The cause:** Falmouth's piece listed one tile, N50 W006, and ran east to 4.90 W. Level 2
+  listed no W003 tile, and its column at 3.0004 W reads samples on 3° W itself. The region's
+  bottom row did the same at 48° N.
+- **The rule:** each piece now names every model tile its box and the build's reach (a minute)
+  meet, as its own or as sea (a tile the bucket lacks, confirmed by its 404 when fetching, and
+  refused if the cache holds it). A tile met and named in neither is refused in words naming
+  it. The first build under the rule refused St Mary's: its reach passes 50° N into N50 W007,
+  open sea, now named so.
+- **channel-west:** eighteen land tiles and twelve of sea.
+- **Old beside new:**
+
+| What | Old | New |
+|---|---|---|
+| Falmouth's piece east of 5° W (106,390 held samples) | every one at the floor, 6.2 m | mean 55.9 m, highest 108.4 m |
+| Level 2's column at 3.0004 W (1,279 cells) | 1,274 low, by up to 49.8 m; 23.9 m under its western neighbour in the mean | 0.33 m under it in the mean; highest 305.7 m at 48.22792 N |
+| Level 2's bottom row (48° N) | read without N47's tiles | read with them |
+
+- **The tiles rewritten,** 1,381,214 bytes:
+  - Falmouth's four 1″ tiles;
+  - eight level-2 tiles: the east column's five, and the bottom row's three west of it.
+- **Unchanged, byte for byte:** Cartagena's six, the other ports' pieces and the rest of level
+  2, each rebuilt under the new rule.
+- **The sizes now:** level 2 35 tiles, 4,106,681 B (was 4,107,895); 1″ 40 tiles, 2,206,067 B
+  (was 2,107,966). Held counts are as before; level 2's at the floor are 20,022 (was 20,005).
+
+**3: the values pinned by states, counts and bands.** Each truth was planted against in a
+scratch copy of the tree, the manifest re-recorded as an honest rebuild does, and each fails:
+
+| Truth | What it pins | Plant that fails it |
+|---|---|---|
+| 7-974 (slow) | every 1″ sample of the six ports' pieces, held exactly where the chart has land above the tide | 300 m on a sea sample in Plymouth Sound |
+| 7-972 | read by the layers' own values: every 1″ sample and level-2 cell of a corridor about the breakwater's line (old: the point reader, which reads water corners as the datum) | heights held along the line |
+| 7-975 | Nare Head (Imray 1874), Rame Head (White 1835), St Mathieu (Faden 1793), Ménez-Hom (330 m, from memory), the Dodman (White's 380 feet), each in the fine piece and level 2, within the lead's contradiction bound of its source and within 0.2 m of its measure; the 3° W column by its state beside its western neighbour, and its values | the old Falmouth tiles (Nare Head 6.2 m); the old column alone (23.9 m under its neighbour) |
+| 7-976 | every work of both regions: its area's held mean, the mean of a ring 15″ about it clear of every area, and its exceptions' mean, each within a centimetre; the ring and the exceptions at the model's own | Royal William Yard's work not applied; the docks' lowering spilled into the town west of its area |
+| 7-977 | every one of the 81 heights tiles by its held count and its mean, within a centimetre | a level-2 tile, and a Dartmouth fine tile, scaled by 1.01 |
+
+- St Mathieu's band runs to 45 m, not Faden's 30 ± 5. The surface model carries the abbey's
+  ruins and the light tower of 1835 on the point, and its own point reads NaN on the
+  intertidal edge.
+- The lead's reader's plant spilled the docks' lowering north of its area. North of it is the
+  harbour's water, which holds no sample, so a spill there lowers nothing. The plant was made
+  where a spill lowers ground.
+
+**4.** 7-969's slow mark is gone from the test file. 7-969, 7-974 and 7-955b are named in
+`SLOW_TESTS`.
+
+**5.** A rebuild removes the tiles of its box it no longer writes, their listing and their
+file. Two pieces that would write one tile of a layer are refused. 7-973 pins both, with the
+two refusals of 1 and 2 and the sea's.
+
+**The pins moved, old beside new:**
+
+| Truth | Old | New |
+|---|---|---|
+| 7-969 | level 2's bytes 4,107,895 | 4,106,681 |
+| 7-970 | 1″ bytes 2,107,966 | 2,206,067 |
+| 7-972 | the point reader along nine points | the same, and every sample and cell of the corridor by its own value |
+
+**May follow, done or left:**
+- **6, left:**
+  - **St Anthony Head's light (of 1835, out of the period) and its 22 m:** a light taken out of
+    the features changes what is in sight on the pinned long days of Carrick Road. That is a
+    change of its own, for the gate that passes such moves.
+  - **Godolphin Hill's place:** the same.
+  - **Start Point, checked:** its feature (50 m, at 50.2225 N 3.6462 W) stands on the chart's
+    shoreline (0.6 m above the datum). The chart has water where the point's tip and its light
+    stand today (about 3.6416 W), and the point's spine reads to 104 m in the layer 0.6 km west.
+    The chart's shore there is short of the point, like the harbours' patches of fault 122. It
+    is said here and not mended: no depth tile changes in step 2.
+- **7, measured:** the rule measures relief on the surface opened by the works' own disk, and on
+  it no lowered sample stands on relief over 30 m. On the raw model, relief over 30 m within
+  150 m counts 700 lowered samples in Brest's area, 732 in the Cattewater's and 145 in
+  Plymouth's (the lead's reader counts 215, 21 and 11 by its own measure). In each the greatest
+  is a work: a 23 m block on Brest's plateau (48.39 N 4.529 W) and Plymstock's cement works
+  (29.8 m). There the raw relief is the work's own height over its ground. Turnchapel's 8.2 m
+  step is the place: a depot's sample lowered at the foot of the 24° bank it stands against,
+  the bank kept by the gate. The step is the bank's own rise, uncovered.
+- **8, corrected:** this report said Pendennis Castle, and with it Drake's Island, the Garrison
+  of St Mary's and Recouvrance, were "kept". They hold nothing: the depth chart has water over
+  the castle's ground, the island, the Garrison and Recouvrance, so the layer holds no sample
+  there. Pendennis's exception holds 77 samples of the headland's foot, which the chart has as
+  land. What is kept is only what the chart has as land. The rest is step 2b.
+- **9, done:** 7-955b compares the depth readers with and without the layer on channel-west, at
+  points across the six pieces and level 2 and on the shore about them, and on 40 tracks.
+- **10, measured:** a sweep of every one of the region's 75 tiles through the layers' windows
+  holds 41.3 MiB at its peak (`tracemalloc`). The process's resident set rises from 58 to 127
+  MiB with the depth tiles. That is under the lead's reckoning of 64 MB a layer, so nothing is
+  changed.
