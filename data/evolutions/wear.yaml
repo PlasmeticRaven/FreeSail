@@ -28,7 +28,12 @@ on_start: {log: "Stations for wearing ship."}
 # (no defaults declared: absent, they read as none, `freesail/evolutions/expr.py`)
 # {lateens_said} (package 90, A1b): ", the mainsail on the mast" where a whole lateen ends on the
 # weather side of its mast, left by the order or the practice; nothing for any other ship
-on_complete: {log: "Wore ship; {braced} on the {new_tack} tack, heading {new_course}{course_words}{lateens_said}.", kind: ship.wore, severity: notable}
+# {yards_short} (A1b's other road, the ship session's word after a4d3bed1): worn at her limit with
+# yards left short of their marks, "; seven of her yards short of sharp up, by up to 6°. 'Brace
+# sharp up' braces them", {braced} then "come to"; nothing otherwise
+# {way_yet} (the lead's nudges 249 and 251): the wear's own end with sternway on her yet, "; she
+# has sternway yet"; nothing otherwise
+on_complete: {log: "Wore ship; {braced} on the {new_tack} tack, heading {new_course}{course_words}{lateens_said}{yards_short}{way_yet}.", kind: ship.wore, severity: notable}
 on_fail: {log: "Could not wear: {reason}.", kind: evolution.failed, severity: notable}
 # crew (package 19): checked; all hands, as for tacking (Luce 1884, ch. XVIII Organization, 'Station Billet').
 crew: {hands: all, rating: ordinary, stations: [all hands]}
