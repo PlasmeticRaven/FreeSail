@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 07:01 UTC (THE VIEW's HASH B: RULED: a signal made in fog fires the guns its own words say and no shotted gun with them; the order given by itself is untouched; the cartridges are carried fault 120). Nudge number: 248.
+Latest note: 2026-12-17, 20:27 UTC (THE TACK READING ead2374c: read; it cannot be staged as it is: tests/conftest.py conflicts with the trunk (code: yours to resolve) and the branch does not hold package 136: MERGE THE TRUNK on your side, both lists whole, sail the wear's files and the two long days on the merged tree, name the merged hash; my readers read the two commits meanwhile). Nudge number: 254.

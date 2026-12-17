@@ -45664,3 +45664,139 @@ Seed 7, `aad5a402` beside `a4d3bed1`, every reply, log line, snapshot and graph 
   - Her wear on `aad5a402` with no limit takes the same path to 5000, every figure the same. It ends "Wore ship; braced sharp up on the larboard tack, heading ENE (68°)." at 5053, about 63 degrees off with about 1.6 kn of sternway, and makes 9.0 kn by 5400. The wear's own end asks no headway; not at the limit, and not touched here.
   - Tried and not kept: her come-to handed on past the limit, her head yards following the wind while she was off it. Every 10 s from 5000 to 5700 she lay 33 to 81 degrees off with never more than 0.4 kn of headway, and the wear was still in hand at 5700.
   - For the lead to rule: A1b's other branch, the words said only when true and her yards left as they are, would keep her as on `aad5a402`.
+
+## The wear at her limit, the other road: her yards left and named, an order wherever one serves, and the wear's own end (the lead's nudges 249, 250 and 251), 2026-12-17
+
+On `claude/pkg-90-wear-yards`, two commits on `80326a18` (`a4d3bed1` and its report): `a105b0b9` and `ead2374c`. Every figure below was run with the tree on `PYTHONPATH`, seed 7 and the wind steady unless said.
+
+### The wear's yards at her limit (nudge 249)
+
+The lead's rule, on the ship session's word after `a4d3bed1`: where a wear reaches its limit worn with her yards short of their marks, the words are made true of the yards, the yards are left as they are, and the order that braces them is named. On `a4d3bed1` (A1b's first road) her yards were braced on to their marks before the line, and the seventy-four of today's twenty-two lost her way doing it and was left in irons.
+
+Worn at her limit (`WearScript._worn_at_her_limit`, A1's rule, unchanged), her yards are read against the marks her come-to braces them to: sharp up for the new tack, or the course's trim where she is worn for a course (`_short_of_their_marks`). A yard within half a degree of its mark is at it (`AT_ITS_MARK_DEG`, JUDGEMENT). Where some are short she is told "come to" in place of "braced sharp up", how many are short and the most by how much, and the order:
+- by the wind: "Wore ship; come to on the starboard tack, heading WNW (292°); seven of her yards short of sharp up, by up to 6°. 'Brace sharp up' braces them." ("her yards" where every one is short);
+- worn for a course: "Wore ship; come to for the course ordered on the starboard tack, heading SW (225°); her yards short of their trim for it, by up to 55°. 'Trim sails' trims them."
+
+Where every yard is at its mark, or she works no braces (`braces_worked`), the line is as before. No case of the rule names no order.
+
+Each case stopped at her limit with her yards left as they were, and each order given at the line's second:
+
+| Ship and road | Short at the line | No order: 120 s / 960 s | `brace sharp up` | `trim sails` | Braced on before the line (`a4d3bed1`) |
+|---|---|---|---|---|---|
+| Seventy-four, 25 kn by night, today's twenty-two (line at 4801) | 12 yards, up to 43° | 2.05 kn / 7.02 kn | 0.87 kn / 9.75 kn, every yard at its mark in 90 s, least way 0.22 kn, never sternway | 1.08 kn / 9.30 kn | in irons at 5000, 0.21 kn 120 s after it, 1.30 kn at 960 s |
+| Brig by the wind in 15 kn, limit made the second she is steady (450 s) | 7 yards, up to 6° | 4.16 kn / 4.09 kn | 4.44 kn / 4.47 kn, at the marks in 120 s | 4.11 kn / 3.98 kn | told at 472 s; 4.51 kn / 4.47 kn |
+| Brig worn for SW in 15 kn, the wind 140° on her quarter, limit at 128 s | 8 yards, up to 55° of the course's trim | 3.48 kn / 3.42 kn | 4.95 kn / 4.99 kn | 5.46 kn / 5.61 kn | told at 320 s; 6.36 kn / 6.36 kn |
+| Both tartanes off Groix in 6 kn, under topsail and jib (901 s) | 2 yards, up to 4° | 1.29 kn at 600 s | 1.36 kn at 600 s, at the marks in 120 s | not tried | told at 912 s |
+
+### What the other road takes away (nudge 250)
+
+`_brace_out` and `bracing_out` go: the bracing on before the line and the second reading after it. Each pin `a4d3bed1` moved comes back to `aad5a402`'s figure (the tack reading with the trunk merged, before A1b), with the words now true of the yards:
+
+| Pin (`tests/test_tack_reading.py`) | `aad5a402` | `a4d3bed1` (braced on) | Now (`a105b0b9`) |
+|---|---|---|---|
+| The brig's limit, by the wind in 15 kn | 450 s, "Wore ship; braced sharp up on the starboard tack", her royals 3 and 6° short | 472 s, the same words, the yards at their marks | 450 s, "come to ... seven of her yards short of sharp up, by up to 6°. 'Brace sharp up' braces them."; the order has them at their marks 120 s on, 4.44 kn |
+| Both tartanes off Groix in 6 kn | 901 s, "Wore ship; braced sharp up on the larboard tack, heading NW by W (299°)." | 912 s, the same words, with the assertion that her topsail and treou yards were at their marks | 901 s, "come to ... her yards short of sharp up, by up to 4°. 'Brace sharp up' braces them."; the assertion is now that they are short by 3.9 and 3.6° and at their marks 120 s after the order, 1.36 kn 600 s on |
+| B3, the brig worn for SW | 127 s, "Wore ship; braced for the course ordered on the starboard tack, heading SW (225°)." | 320 s, the same words, with the assertion that her yards were trimmed for the course | 128 s, "come to for the course ordered ... her yards short of their trim for it, by up to 55°. 'Trim sails' trims them."; `trim sails` gives 5.46 kn 120 s on |
+
+Each moved back with `a4d3bed1`'s figure beside it in the test's docstring.
+
+### The wear's own end (nudges 249 and 251, item 2)
+
+The wear's own end, short of her limit, is reached when she is steady on her new course with her yards at their marks and every other part done. She is worn there, and sails on by herself; what was untrue was the line, which said "braced sharp up" of a ship going astern. Now the line says what is true of her way at that second and no more (`way_yet_words`): "; she has sternway yet" with an eighth of a knot of sternway or more, nothing otherwise. "In irons" is never said there. (A first draft also said "; she has no way on her yet" within an eighth of a knot either way. Only the harness of `tests/test_evolutions.py`, which turns her with no water under her and her way 0, ever reached it: three of its pins, `test_a_tack_and_a_wear_by_their_own_word_end_as_they_always_have` and `test_a_wear_for_a_course_comes_to_it_with_the_yards_trimmed_for_it` for the frigate and the topsail schooner. The clause was dropped and they keep their lines; no record of the twenty-two or the long days reached it.) It is a few lines in the same place (`{way_yet}` in `data/evolutions/wear.yaml`'s line, set at the come-to's end), so fault 121 is not carried.
+
+- The seventy-four's wear of today's twenty-two with her limit made 3000 s: at 5053, 63 degrees off with 1.6 kn of sternway, her yards at their marks. `a4d3bed1` and the trunk: "Wore ship; braced sharp up on the larboard tack, heading ENE (68°)." Nudge 249's first answer: "Could not wear: she came round and lies 63° off the wind, with a knot and a half of sternway." Now: "Wore ship; braced sharp up on the larboard tack, heading ENE (68°); she has sternway yet." The wear ends where it did and her road is as before: 9.47 kn 67.4 degrees off at 5490.
+- The sixty-four of today's twenty-two in 25 kn, by day and by night, worn at 4643 and 4671 63 degrees off with 1.5 kn of sternway: the same words (below, the twenty-two).
+- The reader's cases (the frigate in 25 kn from the starboard tack at tick 1563, 63.9 degrees off with 0.60 kn of sternway; the bilander in 12 kn at 2131 with 0.20 kn) are the reader's; their road is not in the tree and I have not re-run them.
+
+Tried and not kept (nudge 249): the wear kept in hand until she had headway. Her come-to held her helm on her course and her yards sharp up, and she never gathered way; the seventy-four lay 35 to 80 degrees off with sternway until her limit and was given up at 6901, "in irons, with no way on her", where the end at 5053 left her free to sail.
+
+**The recipe** (nudge 251, item 1; the test's own setup, `seventy_four_to_wear` and `_the_seventy_fours_wear`): `data/ships/seventy-four.yaml`, seed 7, 1805-06-12 at 02:00, the wind from the north at 25 kn steady (no gusts, no shifts), her head WNW (292.5 degrees) at 5 kn on the starboard tack. `set plain sail`, and `trim sails` every 120 s after the first 300 s, to 900 s; `heave to` and 900 s; `fill away` and 600 s; `lie a-try` and 900 s; `fill away` and 600 s; at tick 3900 `wear ship`; `set all sail` at 4500 and `make all sail` at 4800. At her limit (900 s) she is told at 4801 "Wore ship; come to on the larboard tack, heading ENE (68°); twelve of her yards short of sharp up, by up to 43°. 'Brace sharp up' braces them."; with her limit made 3000 s, at 5053 as above.
+
+### The order named at her limit (nudges 250, item 2, and 251, items 3 and 4)
+
+A wear given up at her limit come round onto the new side names the order that serves where one is known to, read from what she has (`wear_come_round_words`).
+
+**Abaft her new beam, short of 170 degrees** (`to_the_wind_out`): `box her off` for a ship with head yards, as on `a4d3bed1`; `set the lug` for a boat whose lug is not set and whose mast is stepped. `box her off` is refused a boat ("She has no head yards to brace abox."), and the five boats of today's twenty-two were told it at 4801. Measured on the twenty-two's road, each at her limit 99 to 100 degrees abaft the larboard beam at 0.6 kn with her lug not set, 300 s after `set the lug`:
+
+| Boat | 15 kn by day | 25 kn by night |
+|---|---|---|
+| Cutter, 23 ft | 68° off, 3.6 kn | 68° off, 5.2 kn |
+| Cutter, 28 ft | 68° off, 3.8 kn | 68° off, 5.4 kn |
+| Launch, 25 ft | 68° off, 4.0 kn | 67° off, 5.6 kn |
+| Launch, 31 ft | 68° off, 4.2 kn | 68° off, 5.7 kn |
+| Yawl, 16 ft | 67° off, 3.4 kn | 67° off, 4.8 kn |
+
+Each so to 960 s; with no order each lay as she was. A lugger has no head yards and no boat's lug; no committed lugger was so given up on the roads measured, and none is named her.
+
+**Forward of her new beam** (`come_round_way_out`), in this order:
+1. her watch's cast in hand: said, after a semicolon, and no order;
+2. a settee set, with head yards (the bilander): `box her off`, which hauls it up with her after sails and braces her head yards abox;
+3. her jibs all in: `set the jibs`;
+4. her yards short of sharp up for the tack she lies on (`WearScript._short_of_sharp_up`): `brace sharp up`;
+5. otherwise `no_way_out`'s order: `trim sails` for an all-lateen hull with her plain sail set, `set plain sail` for a ship short of it under 22 kn; else none.
+
+Each is said for what it does there: closer than her course by the wind, "pays her head off and fills her" (`box her off`, `set the jibs`) or "fills her and lets her pay off"; by the wind with no headway, "fills her and gives her way".
+
+**The trial.** Three roads, each wear's limit made 900, 250 and 400 s, on every committed ship: PS, by the wind on the larboard tack under plain sail, trimmed every 120 s after 240 s, 600 s, then `wear ship` (6 to 25 kn); PJ, PS with `take in the jibs`, 300 s, `tack ship`, and `wear ship` 60 s after the tack's end (20 and 25 kn); GP, Groix road, `get under way`, `set plain sail` 60 s after she is under way, `wear ship` 300 s on (6 to 25 kn). At each wear given up come round forward of the beam, no order and each of eight orders was tried from the line (`box her off`, `set plain sail`, `trim sails`, `keep her full and by`, `brace sharp up`, `set the jibs`, `set the head sails`, `take in the spanker`), and her state read 600 s on, and 960 s on for the last four and for the order named. An order serves where she is on that tack, 55 to 100 degrees off, at a knot or more, at each.
+
+On the final code, run again with the line's own named order tried (`a105b0b9`): of the 71 so given up on twelve committed ships, the order named served in 62.
+
+| What she has | Named | Served | Did not |
+|---|---|---|---|
+| A settee set | `box her off` | 10 of 14 | the bilander PS 6 kn 900 s and PS 10 kn 400 s (no order served); PS 10 and 20 kn 900 s (she came to by herself, and `set the jibs` served) |
+| Her jibs all in | `set the jibs` | 35 of 40 | the schooners PS 20 kn 250 s (no order served); the frigate PJ 25 kn 900 s with 5.8 kn of sternway (no order served); the frigate PJ 25 kn 250 s (`brace sharp up` or `box her off` served); the merchant brig PS 20 kn 250 s, 87 degrees off (`box her off` served) |
+| Her yards short of sharp up | `brace sharp up` | 15 of 15 | |
+| All-lateen, plain sail set | `trim sails` | 2 of 2 | |
+
+`set the head sails` did as `set the jibs` in each of the 50 cases tried. Where no order served she is still named the order her rig reads; the five are listed below.
+
+**The brig** (nudge 251, item 3; `test_the_brig_in_irons_at_her_wears_limit_is_told_the_order_that_serves_her`): seed 7, 1805-06-12 at noon, the wind N steady, her head ENE at 5 kn; `set plain sail` and `trim sails` every 120 s after 300 s to 900 s; `take in the jibs` and 300 s; `tack ship` (refused in 25 kn, too little way to stay) and `wear ship` 60 s after the tack's end, her limit 900 s.
+
+| | 20 kn | 25 kn |
+|---|---|---|
+| The line | 2623: "she came round and lies 45° off the wind in irons, with a knot and a half of sternway. 'Set the jibs' pays her head off and fills her." | 2183: "she came round and lies 42° off the wind in irons, with two knots of sternway. 'Set the jibs' pays her head off and fills her." |
+| `a4d3bed1` | "'Set plain sail' gives her way." | no order named |
+| No order, 960 s on | 45° off, 1.4 kn astern | 42° off, 2.0 kn astern |
+| `set the jibs`, 300 s on | 68° off, 6.85 kn | 68° off, 8.14 kn |
+| `set plain sail` | 68° off, 6.6 kn by 600 s | 37 to 44° off, astern (it sets her jib alone) |
+| `take in the spanker`, 300 s on | 67° off, 5.5 kn | 68° off, 6.7 kn |
+| `box her off` | 46° off, 1.4 kn astern at 960 s; 117° off at 1,500 s | to and fro between 34 and 87° off; 31° off with no way at 1,500 s |
+
+### Each half of A1's rule alone (nudge 250, item 1)
+
+The hermaphrodite brig off Groix road (GP above), her limit made 400 s, real ships both (`test_each_half_of_the_wears_limit_rule_holds_alone`):
+- **Headway, closer than her course by the wind** (20 kn): at 401 s 49.0 degrees off with 1.85 kn of headway, her course by the wind less `steady_deg` 62.5. "Could not wear: she came round and lies 49° off the wind, closer than her course by it, with a knot and three quarters of headway. 'Brace sharp up' fills her and lets her pay off." With the bound on her course taken out she was told "Wore ship; come to on the larboard tack, heading W (274°); her yards short of sharp up, by up to 32°. 'Brace sharp up' braces them."; with the headway check taken out, as built.
+- **By the wind, no headway** (14 kn): 76.4 degrees off with 0.26 kn. "Could not wear: she came round and lies 76° off the wind, with a quarter knot of headway. 'Brace sharp up' fills her and gives her way." With the headway check taken out, "Wore ship; come to on the larboard tack, heading NW by W (301°); her yards short of sharp up, by up to 18°. 'Brace sharp up' braces them."; with the bound taken out, as built.
+- The order named serves each: 67.5 degrees off at 8.58 and 6.37 kn 600 s on.
+
+### The small words (nudges 250, item 3, and 251, item 4)
+
+- Her way at the limit is said to the nearest quarter knot (`quarter_knots`): 0.29 kn is "a quarter knot", 1.13 "a knot and a quarter", 5.84 "five knots and three quarters". The lying-to lines keep `_knots`, to the half knot.
+- One join (`with_the_way_out`) for the wear's line and `_no_way_words`: her watch's cast after a semicolon, an order as a sentence of its own. The wear's line joined the cast with a full stop.
+- "'Set plain sail' gives her way" is no longer said of a ship with headway: on the wear's line each order is said for what it does there (above).
+- The comment above `HELD_ABACK_WORDS` said "wears round by the head"; it says "by the stern", as the test pins it.
+
+### The limit's cases that name no order
+
+On the trial's roads, from 206 wears given up:
+- **She would not come round** (13): the bilander PJ 25 kn 400 s; the cutter PJ 20 kn at 900, 250 and 400 s; the smack PS 15 kn at 900, 250 and 400 s; the seventy-four PS and GP 6 kn 250 s; the sixty-four GP 6 kn 250 s; the three-decker PS 6 kn and GP 6 and 10 kn 250 s.
+- **170 degrees or more abaft her beam** (4): the three-decker GP 6 kn 400 s (170°), the sixty-four PS 6 kn 250 s (179°), the razee PS 6 kn 250 s (175°) and GP 6 kn 250 s (179°).
+- No case forward of the beam names none; five of them name an order that no order tried bettered (above).
+
+### Today's twenty-two and the pinned long days on `a105b0b9`
+
+Run on a frozen copy of the commit's tree (seed 7; every reply, log line, snapshot and graph compared whole), beside `a4d3bed1` and beside the trunk at `39be160c`, this branch's base. (Package 136's lookout code, on the trunk since `a0a79b6c`, is not on this branch, and is in neither figure.)
+
+- **Anchoring** 88 of 88 records byte for byte, and **clearing for action** 132 of 132, against both.
+- **The orders:** 109 of 132 byte for byte against `a4d3bed1` (23 move), 107 against the trunk (25 move). In each, one line moves, the wear's end:
+
+| Records | The trunk | `a4d3bed1` | Now |
+|---|---|---|---|
+| The five boats in 15 and 25 kn, by day and by night (20) | 4801, "Could not wear: she would not come round." | 4801, "... she came round but would not come to, the wind 99° (100°) abaft the larboard beam. 'Box her off' brings her to the wind on this tack and fills her." | 4801, the same, "'Set the lug' brings her to the wind on this tack and fills her." |
+| The seventy-four in 25 kn by night | 4801, "Could not wear: she would not come round." | no end in the record: her yards braced on at her limit, given up in irons at 5000 | 4801, "Wore ship; come to on the larboard tack, heading ENE (68°); twelve of her yards short of sharp up, by up to 43°. 'Brace sharp up' braces them." |
+| The sixty-four in 25 kn, by night and by day | 4671 and 4643, "Wore ship; braced sharp up on the larboard tack, heading ENE (68°)." | the same | the same, "...; she has sternway yet." |
+| The three-decker in 8 kn, by night and by day (against the trunk only) | 4801, "Could not wear: she would not come round." | 4801, "... the wind 108° abaft the larboard beam. 'Box her off' brings her to the wind on this tack and fills her." | as on `a4d3bed1` |
+
+Every snapshot and graph of the moved records is byte for byte but the seventy-four's against `a4d3bed1`, whose yards are left where `a4d3bed1` braced them on; against the trunk hers is byte for byte too.
+
+- **The pinned long days,** each run whole and compared line by line against `a4d3bed1` and against the trunk (run on `1c769662`, whose `freesail/` and `data/` are `39be160c`'s): thirteen of fifteen are the same, every line's tick, kind and words. Two move one line each, the wear's own end with sternway, and nothing else: the station gale at 36704, "Wore ship; braced sharp up on the larboard tack, heading NNW (338°)." now "...; she has sternway yet."; the lee shore at 8346, "Wore ship; braced sharp up on the starboard tack, heading SW by S (209°)." now "...; she has sternway yet.". No line pin holds either; the station gale's log digest is pinned (`TRIAL_STATION_GALE_DIGEST`, `tests/test_captain_trials.py`) and moves with its one text, e33d489c0666e887 on `a4d3bed1` and the trunk, ae39c66eeca93425 now, the same 1749 lines at the same ticks with the same data. The lee shore's digest is not asserted (the lead at package 88's merge), and its 1591 lines and its states hold. The same: gate 5a 683 lines, gate 5b 751, the schooner's 790, gate 5b in thick weather 474, the naval cruise 2,268, the merchant's passage 3,139, the fake captain's 3,151, the intent scenario 2,108, the gate day 656 and as a system 292, the station stranger 818, the trade stranger 1,347, the trade in thick weather 429; the station gale 1,749 and the lee shore 1,591 lines as before.
