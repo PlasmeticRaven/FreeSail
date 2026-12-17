@@ -1731,7 +1731,10 @@ def cmd_timings(args) -> None:
     """Write tests/timings.csv from the junit files of a run (the six shards' artifacts of a
     whole-suite run, or a run here): each test's seconds by its timing key. A test still
     collected but in none of the files keeps the seconds the table had for it; a test no
-    longer collected leaves the table. Later files win where two time the same test."""
+    longer collected leaves the table. Later files win where two time the same test.
+    With `--untimed-only` the files give seconds only to tests the table has no row for:
+    for a run on another machine than the table's (a builder's, between two whole runs of
+    the cloud), so that its seconds are not mixed into rows the cloud measured."""
     os.chdir(ROOT)
     rows = collect_inventory()
     key_of = {r["nodeid"]: r["timing_key"] for r in rows}
@@ -1743,10 +1746,12 @@ def cmd_timings(args) -> None:
     unknown = 0
     group_of = {r["nodeid"]: r["xdist_group"] for r in rows}
     for nid, _outcome, _msg, t in _junit_cases(args.junit, group_of):
-        if nid in key_of:
-            secs[key_of[nid]] = t
-        else:
+        if nid not in key_of:
             unknown += 1
+        elif args.untimed_only and key_of[nid] in old:
+            continue  # the table's own seconds are kept: these files time only the untimed
+        else:
+            secs[key_of[nid]] = t
     kept = 0
     for key in set(key_of.values()):
         if key not in secs and key in old:
@@ -1924,6 +1929,11 @@ def main(argv: list[str] | None = None) -> None:
     tm.add_argument("--junit", nargs="+", required=True)
     tm.add_argument("--what", default="", help="the run: workflow run, shards, machine")
     tm.add_argument("--out", default=str(TIMINGS))
+    tm.add_argument(
+        "--untimed-only",
+        action="store_true",
+        help="give seconds only to tests the table has no row for",
+    )
     tm.set_defaults(fn=cmd_timings)
 
     bs = sub.add_parser("browser-skips")

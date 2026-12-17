@@ -78,3 +78,33 @@ Truth 7-284 counts CPython 3.11's bytecode instructions and calls. On another Py
 by design, with a message that says its bounds are to be measured again and not carried over,
 though `requires-python` allows later ones. A contributor on 3.12 meets one red test in the
 slow tier for that reason and no other.
+
+## Rows given at the merge of package 136 and the heights (the trunk at 74cea572)
+
+By the rule above (a new slow file gets rows before its whole run is timed), 122 tests that had
+no row were given one: the 56 of `tests/test_friend_and_foe_136.py`, the 52 of
+`tests/test_heights.py`, and 14 of this step's own (nine of `tests/test_harbour.py`, four of
+`tests/test_browser_skips.py`, truth 77's cruise half). Their seconds are from a run of seven
+slow files on a builder's machine, not from the cloud: `python tools/test_census.py timings
+--untimed-only --junit <that run's junit file>`. `--untimed-only` is new: a junit file then
+gives seconds only to tests the table has no row for, so that one machine's seconds are not
+mixed into rows another measured (the 11,348 rows of run 48715255341 are kept as they were).
+106 tests collected still have no row (the anchor words', the WebGL view's and the page keys'
+among them, which that run did not hold) and are dealt as a second each until the next refresh.
+
+What the deal did, the slow tier in six, `--slow -m "not pace"`:
+
+| shard | tests before | tests after | no row before | no row after |
+|---|---|---|---|---|
+| 0 | 1,720 | 1,792 | 48 | 31 |
+| 1 | 1,679 | 2,607 | 49 | 10 |
+| 2 | 1,898 | 1,681 | 21 | 8 |
+| 3 | 1,719 | 1,688 | 22 | 16 |
+| 4 | 1,761 | 1,752 | 22 | 10 |
+| 5 | 2,783 | 2,040 | 50 | 15 |
+
+Each shard is dealt 4.20 measured hours (4.17 before, when the new files counted as a second a
+test). The tests move between shards as the lead's reader saw before: a hundred rows changed and
+a thousand tests changed shard, the many cheap ones filling up after the dear ones are placed.
+The fast tier in three, as the push check runs it: 3,221, 4,358 and 3,113 tests, 3.36 measured
+hours each.

@@ -149,7 +149,7 @@ Refreshed from the six Linux junit files of run 48715255341 by `python tools/tes
 
 With both in, the day is the patch's 427 lines and package 136's two lookout lines (the Falmouth pilot's cutter at 11,100 and 12,000 s), line for line and nothing else: the three trees' logs were written out and compared, by me and by the fifth reader. The states and the anchored tick (12,850) are unmoved by either. That the count is 429 again is chance. The causes: package 136's, the lookout now says a sail that stands towards her; the patch's, the tide's height differs in its last place, and what follows from it is listed beside the pin (set right by the fifth reader: sixteen lines a second or two sooner, not fourteen). Windows: the count and the states are asserted there and the digest is not (as ruled); with the patch alone Windows gave the same 427; with 136 in it has not been run and is the cloud's.
 
-**Package 136's other eight moved pins, with the tide's patch in.** MEASURED_PINS_PLACEHOLDER
+**Package 136's other eight moved pins, with the tide's patch in.** None moves. The slow files that hold all nine of package 136's moved pins ran whole here on a19c0a08, the merged tree with the patch in (`tests/test_captain_trials.py` and `tests/test_known_truths.py`, with `tests/test_harbour.py`, `tests/test_mcp_server.py`, `tests/test_browser_skips.py`, `tests/test_friend_and_foe_136.py` and `tests/test_heights.py`: 1,110 passed, 8 expected failures, no failure): the station stranger, the trade stranger, gate 5c's merchant passage (3,144) and naval cruise (2,274), truth 78, gate 6a's schooner on an intent (2,111), gate 5b's passage (753) and schooner (791) each pass on Linux as the trunk pins them. So the trade in thick weather is still the one pinned day the tide's patch moves on the reference system. On Windows one of this step's own pins stands beside one of these: the intent passage's Windows line count (2,127, measured before package 136, where Linux had 2,108) is not yet measured with package 136's three lookout lines in; the whole run on the named commit reads it, and what it gives is in the reporting message.
 
 **Truth 77** keeps every assertion as the trunk now has it: its figures are the trunk's own constants by name, and the two halves ran in the slow files.
 
@@ -165,6 +165,25 @@ With both in, the day is the patch's 427 lines and package 136's two lookout lin
 9. *The stations tab lists a station as the model's forty seconds after its door is stopped.* Looked at once, by reading, not by running: the table is built by `Harbour.stations()` from the desk's own list (`driver.desk.stations()`) and reads nothing of a `Door`; this step changes only `Door` and `_in_their_words`. So it is not this step's; whether it is the trunk's fault or its design (a seat listed until the desk drops it) I have not established, and I mended nothing there.
 
 **A fifth reader read this pass** (`readers/reader-e-the-gates-small-list.md`): six findings, five answered in the tests and in the pin's comment, one noted.
+
+## The weekly Windows run on the trunk of 12 December (run 49003223940, the trunk at 06be83b0, without this step)
+
+Ten tests failed there. Test by test, what this step does for each:
+
+| Test | What failed on Windows | This step |
+|---|---|---|
+| `test_known_truths`, the merchant passage at seed 7 has its own constants | the brig takes the ground (fault 88) | the owner's Windows mark, strict: not mended |
+| truth 77 | the same passage | the mark, on the merchant passage's half alone; the cruise's half is its own test, unmarked |
+| truth 78 | the same passage | the mark |
+| truth 79 | the same passage | the mark |
+| `test_captain_trials`, the station in a gale | the digest | mended: a day's digest is judged on Linux alone, the states, ticks and counts beside it on every system |
+| `test_captain_trials`, the trade stranger | the line count (fault 89: she was fired on) | mended by the tide's patch: not reproduced with it, the Linux day's lines on Windows |
+| `test_captain_trials`, the trade in thick weather | the digest | mended: the digest on Linux alone; the count is the same on Windows with the patch |
+| `test_known_truths`, gate 5b's schooner | 793 lines for 791 | mended by the tide's patch: the count asserted on every system |
+| `test_known_truths`, the schooner on an intent alone at seed 7 | her states, ticks and count | mended: exact pins for each system (`tests/systems.py`), Windows' own figures beside Linux's |
+| `test_harbour`, the maker reads, proves and saves in the player's place | a path said as `D:/a/FreeSail/...` for `data/ships/...` | mended: `Harbour._in_their_words` |
+
+All ten are covered: four by the mark, six mended. Each of the six passed on Windows in this step's whole runs before package 136 reached the trunk (48760378357 and 48862071921). With package 136 in, three of them rest on days it moved (the trade stranger, the trade in thick weather, the intent passage); the Windows figures after it are read from the whole run on the named commit.
 
 ## What was not done, and what is open
 
