@@ -1,87 +1,245 @@
-# Package 135, hash B, a safe copy: the guns' rounds and the night signals (report in progress)
+# Package 135, hash B: the guns' rounds, the night signals, and her flags as cloth (report)
 
-The pilot's builder, 12 December 2026, for the lead. The brief is nudge 248, as the
-coordinating session passed it on: hash B, steps 4 and 5 (the guns' rounds, the night signals
-and the flags as cloth), on top of step 3. This is a safe copy pushed at a sound stopping point,
-not a hash named to the lead: step 4 is built, step 5 is next. It is pushed now to bring one
-question early (section 2). The reports below it stand where this one does not speak.
+The pilot's builder, 17 December 2026, for the lead (built and measured on 12 December, before
+the usage stop). The brief is nudge 246 and the coordinating
+session's message with it: hash B, steps 4 and 5 (the guns' rounds, the night signals and the
+flags as cloth), on top of step 3. The safe copy's first form called it nudge 248, wrongly: the
+lead's last was 247 then. Nudge 248 is now the lead's ruling on the fog book's gun (section 3).
+This report replaces the safe copy's (b1638023); the reports below it stand where this one does
+not speak.
 
 ## In a line
 
-**Step 4 built, engine and client, with its own tests and the WebGL page tests passing; one
-question brought early: the fog book's gun.** Its tiers and its long days are owed.
+**Steps 4 and 5 built on step 3's merged hash, with their tests passing; the fog book's gun as
+ruled, its bound tested, and truth 7-147's day three lines shorter; a signal's gun that cannot be
+fired is said so in true words; every other pinned long day the same, line for line, and no pin
+moves.** Both tiers are owed, queued behind step 2's, step
+3's and the credits'.
 
-## 1. What is here
+## 0. The hash and the gate
 
-On step 3's fourth hash (71c7c067, itself on 2b8f4cd7), branch `pkg-135-rounds`:
+- **The hash:** 2b33ea04 on `pkg-135-rounds`. Its code is step 3's merged hash (7fc11fc6: step
+  3's fourth hash with the trunk at 21cb4e84, package 136 and nudge 248) and these:
+  - a56bc541, step 4's engine part;
+  - dd5d4a71, the fog book's gun retired (ruled to stand by nudge 248);
+  - 8aa68fbf, step 4's client;
+  - 0e349813, step 5, the cloth;
+  - 7309c176, a signal's gun unfired, said in true words;
+  - d8fb006e, the pictures; 2b33ea04, step 3's merged hash merged in, with no conflict.
 
-- **a56bc541, step 4's engine part.** Each round she fires is kept half a minute with its
-  moment in its tick, and served as `rounds` (gun, tick, moment, whether a signal's); each gun's
-  last round is served as `last_fired_tick`. A broadside's rounds go forward to aft over one
-  second (the pilot's judgement, now the game's, `RIPPLE_S`). The game fires a signal's guns
-  itself, each at its moment, from the signal's words (`world.signals.guns_of`, the pilot's
-  reading of them; `fire_signal_guns`): her guns open on her lee side, foremost first, with
-  powder alone, no shot, crew or magazine touched.
-- **dd5d4a71, the question of section 2,** kept as its own commit so that it can be dropped
-  alone.
-- **8aa68fbf, step 4's client.** The pilot's flashes, smoke and night signals carried into the
-  WebGL view, each drawn from the served state alone. The client carries no ripple of its own:
-  the moments are served. The SVG's flash and plume are left out where the WebGL draws them;
-  `&flash=0` and `&smoke=0` take them out again.
-- **The rules' fingerprint moves** (`core.world.fingerprint_of`): 16ec5d91326c79b1 on
-  71c7c067, 28469bc36923c404 from dd5d4a71 on. Nothing under `data/` changes.
+  The safe copy's report (b1638023) sits among them. After 2b33ea04 come fd724abd, step 3's
+  merge report (a650c65e) merged in, documents alone, and this report, and nothing else.
+- **The rules' fingerprint** (`core.world.fingerprint_of`): a9b641329046f560 on 7fc11fc6,
+  8af11dba220d34df here. Nothing under `data/` changes.
+- **`git diff --stat 7fc11fc6 2b33ea04 -- freesail tests client tools`:**
 
-## 2. Brought early: the fog book's gun
+  ```
+   client/app.js                | 337 ++++++++++++++-
+   client/shipgl.js             | 988 +++++++++++++++++++++++++++++++++++++++++--
+   freesail/api/queries.py      |   6 +-
+   freesail/api/viewer_guns.py  |  24 +-
+   freesail/combat/guns.py      |  54 +++
+   freesail/core/world.py       |   5 +
+   freesail/orders/signals.py   |  19 +-
+   freesail/world/signals.py    | 238 ++++++++++-
+   tests/conftest.py            |   6 +
+   tests/test_parity.py         |   5 +
+   tests/test_ship_gl_cloth.py  | 382 +++++++++++++++++
+   tests/test_ship_gl_rounds.py | 263 ++++++++++++
+   tests/test_signal_guns.py    | 354 ++++++++++++++++
+   tests/test_view_payload.py   |  31 ++
+   14 files changed, 2653 insertions(+), 59 deletions(-)
+  ```
 
-Until now a signal made in fog gave the battery "fire a gun to leeward", a gunnery order. With
-the game now firing a signal's own guns from its words, that order fired one more, and a shotted
-one. On truth 7-147's day, measured on a56bc541 and on dd5d4a71:
+- **Both tiers whole on the hash:** owed. They run after step 2's (running), step 3's on
+  7fc11fc6 and the credits', in that order, as ordered.
 
-| | a56bc541 | dd5d4a71 |
-|---|---|---|
-| The signal's guns fired by the game | 8 | 8 |
-| The battery's rounds (`rounds_fired`) | 1, at tick 476 | 0 |
-| Its lines | "A gun to leeward: No. 1 starboard gun fires as soon as it is ready (the signal of amity)." at 335; "Fired one gun, the shot into the sea." at 480 | none |
+## 1. What is built
 
-dd5d4a71 retires the order's gun, so that the fog's signal is its words' guns alone, as the
-night's are. No assertion of truth 7-147 moves; `Build-PracticeAndResupply.md` already notes
-that the second line is pinned by nothing. The truth's words "a gun fired by the battery" still
-hold: the signal's guns go through the battery (`signal_round`). If the lead would rather keep
-the order's gun, dd5d4a71 drops alone and the eight are drawn beside it.
+### Step 4's engine part (a56bc541)
 
-## 3. Choices, for the lead to weigh
+- Each round she fires is kept half a minute (`ROUNDS_KEPT_S` = 30 s, the page's smoke life)
+  with its moment within its tick, and served as `rounds`: the gun, the tick, the moment, and
+  whether a signal's. Each gun's last round is served as `last_fired_tick`.
+- A broadside's rounds go forward to aft over one second (`RIPPLE_S`: the pilot's judgement,
+  now the game's).
+- The game fires a signal's guns itself, each at its moment, from the signal's words
+  (`world.signals.guns_of`, the pilot's reading of them; `fire_signal_guns`). Her open guns on
+  her lee side fire them, foremost first, else any open gun; powder alone, no shot, and no gun
+  crew's work, load or magazine touched.
 
-- The guns a signal takes: her open guns on her lee side, foremost first, else any open gun
-  (the pilot's judgement).
-- Rounds are kept `ROUNDS_KEPT_S` = 30 s, the page's smoke life.
-- The ships in sight's rounds and signals are left to step 6, which draws those ships.
-- B is built before step 3b, as ordered; 3b takes the flash, the smoke and the cloth into its
-  table with step 3's parts.
+### Step 4's client (8aa68fbf)
 
-## 4. Files beyond the step's own
+- The pilot's flashes, smoke and night signals carried into the WebGL view, each drawn from the
+  served state alone. The client keeps no ripple of its own: the moments are served.
+- The SVG's flash and plume are left out where the WebGL draws them; the tester's `&flash=0` and
+  `&smoke=0` take the WebGL's out again.
+
+### Step 5, the cloth (0e349813)
+
+- The pilot's cloth carried: its template, its laying on the cloth, its clock on the game's, its
+  pass in the draw, and the shadow it casts and takes.
+- **Its outlines are written as step 1's segments:** a row a piece, drawn as one instance, where
+  the pilot sent six vertices a stroke. Measured both ways on one frame of moving cloth (her
+  ensign and a hoist of three, 270 pieces), the median of 120 frames, on this machine with step
+  2's tiers running beside it, so each figure only to a millisecond or two:
+
+  | | The pilot's strokes | The step's segments | No strokes | No cloth |
+  |---|---|---|---|---|
+  | Floats sent a frame for the strokes | 32,400 | 5,940 | 0 | 0 |
+  | The frame (ms) | 66.0 | 8.1 to 8.7 | 5.1 to 8.0 | 3.1 to 3.6 |
+  | Its draw (ms) | 63.6 to 63.9 | 6.7 to 7.2 | 3.1 to 5.2 | 1.7 to 2.1 |
+
+  The cloth's own work is 0.6 ms a frame either way. The pilot's strokes cost a frame about 60
+  ms; the step's cost about what the cloth's fill does.
+- **A line made fast at a held sail's corner is led to the corner her mast holds:** the
+  tartane's mizen sheet, 1b's open item, with its test.
+- The pilot's check of her served flags under every combination of the parts is a test.
+
+## 2. A signal's gun due with none of hers to fire it (the coordinating session's point 1)
+
+- **What was wrong:** the signal's line names its guns ("... four guns and two lights, one over
+  the other"), and a ship that could fire none of them fired none and was told nothing. Before
+  step 4 it was so too: the fog book's gun (`_fire_signal_gun`, retired by dd5d4a71) said in its
+  docstring that a ship without guns beats the drum instead, "which the words say", but it
+  returned with nothing beaten and nothing said, and no other book fired a gun at all.
+- **Now (7309c176):** the game looks at every ship's signals, not only an armed one's. A gun due
+  with none of hers to fire it is said once a signal, at the tick it falls due, in a notable line
+  (`signal.unfired`): "No gun fired for the signal (four guns and two lights, one over the
+  other): she carries no gun." The reason is the true one of three: she carries no gun; every gun
+  of hers is dismounted or wrecked; or the sea shuts every port.
+- **A gun found later is fired then,** at that tick, and the signal's count goes on from it.
+- **Tests** (`tests/test_signal_guns.py`): a ship with no gun (told once, at the tick after the
+  hoist breaks out); every gun dismounted (told once, and fired at the tick one serves again);
+  and the words of each reason.
+
+## 3. The fog book's gun (the lead's nudge 248)
+
+- **Ruled as built:** a signal made in fog fires the guns its own words say, and no shot with
+  them. dd5d4a71 stands.
+- **The bound:** "fire a gun to leeward" given as an order of its own does exactly what it did.
+  Its test (`test_a_fog_signal_fires_its_own_guns_and_a_gun_to_leeward_ordered_alone_is_as_it_was`):
+  the frigate at quarters makes the fog signal to heave to; its eight guns are fired by the game,
+  every round a signal's, with no `guns.` or `action.` line and the battery's count of rounds
+  unmoved. Then the order alone: one `guns.fire` line, the gun named once and fired by its crew
+  when ready, one round more in the battery's count, and its tick that gun's last.
+- **Truth 7-147, old beside new:** its assertions are as they were, and pass. Its day, sailed on
+  7fc11fc6 and here, every line written out: **19 lines on 7fc11fc6, 16 here.** The three gone
+  are the order's gun: "Order: fire a gun to leeward." and "A gun to leeward: No. 1 starboard gun
+  fires as soon as it is ready (the signal of amity)." at 335, and "Fired one gun, the shot into
+  the sea." at 480. Every other line is the same, in its tick, words and data; the second ship's
+  log (31 lines) is the same.
+- **Every pinned long day with a signal made in fog: none.** Written out line by line, their
+  signals are the private signal and its replies, by flag, by day; none is made in fog or by
+  night. So none of them moves by the fog's gun (section 6).
+
+## 4. The powder: not built (fault 120)
+
+A blank fired by a gun's crew takes a cartridge; a signal's gun here takes nothing from her
+magazine. The lead carries that as fault 120, and it is not built.
+
+## 5. The pictures, beside the pilot's
+
+Taken in the pilot's poses (the plan's table), the step's half on the step's own page and
+server, the pilot's half from the plan's commit; lossless WebP, as step 3's, in
+`docs/design/pictures/package135-step4/` and `-step5/`. Each pair was set side by side and read.
+
+- **s4-1, the broadside from the larboard beam,** at her first round and three ticks on. The
+  orders given at the tick the pilot's were (462): the first round at 463 on both, the flash with
+  its reflection on the sea, then the smoke from forward aft.
+- **s4-2, the reef signal** ("make the signal to reef the topsails", the night book's: four
+  lights and a rocket or false fire), four and five seconds after it breaks out (366): the four
+  lights at their places and the rocket's stars, as the pilot's. The scenario begins by night
+  with the watch setting the foresail, so the order was refused at its first tick ("Not hands
+  enough on deck to make the signal"); it was given after five minutes, as the pilot's was.
+- **s4-3, "negative"'s false fires,** three and ten seconds after: the fire at the rail and its
+  smoke drifting to leeward, as the pilot's.
+- **s5-1, her ensign from the starboard quarter,** and **s5-2, the hoist** ("enemy in sight"
+  under the pendant at the main topgallant masthead, tick 516), at home and from the starboard
+  bow: the cloth laid and shaded as the pilot's.
+
+## 6. Every pinned long day, old beside new
+
+- **How measured:** the sixteen tests that sail the pinned long days (the gates' days and
+  passages, the captains' trials, truths 77 and 78, and the squadron files' days, truths 7-154
+  and 7-155) were run whole on step 3's merged hash (7fc11fc6) and on 2b33ea04, each tree on the
+  path. Every log of 200 lines or more was written out line by line, its tick, kind, words and
+  data, and set beside its fellow. Truth 7-147's day, shorter, was written out whole the same way
+  (section 3).
+- **All sixteen pass on both. Each of their twenty logs is the same, line for line with its
+  data, on both hashes. No pin moves,** and `docs/dev/TuningNotes.md` is not touched.
+- **Why, read from the logs:** no pinned day fires a gun or makes a signal in fog or by night.
+  Their signals are the private signal and its replies, by flag by day, whose words name no gun:
+  the game fires none for them and says nothing. The rounds and each gun's last tick are state
+  served, not lines logged.
+
+| The day (its test) | Lines, digest (both hashes) |
+|---|---|
+| gate 5a's day | 685, e51b6cee436d8eae |
+| gate 5b's passage (`GATE_5B`) | 754, 462777cb2aaf14fe |
+| the schooner's passage (`GATE_5B_SCHOONER`) | 792, d0a0c74f5501b439 |
+| the passage in thick weather | 474, 631bf1138e0f502e |
+| the naval cruise (`GATE_5C_CRUISE`; truth 77's other day) | 2278, feb705e62627619f |
+| the merchant passage (`GATE_5C_MERCHANT`; truth 77's) | 3146, e8321fad7e412b0a |
+| the merchant passage under the fake captain (truth 78) | 3158, 7787a32ea862fa9e |
+| the schooner on an intent alone (`GATE_6A_INTENT`) | 2113, c67b8d961428b7ef |
+| the station and the stranger chased (two logs) | 820, a705bbf489e4fde2; 714, 22f4fd570bfa25e7 |
+| Ushant under her lee | 1592, f2bcbafd225aaca0 |
+| the gale with sea room | 1750, f3142a6028431da4 |
+| the merchant and the privateer (two logs) | 1355, b19cdf22cb1015db; 1364, 633d2f733e69e190 |
+| the merchant in thick weather (`TRIAL_TRADE_THICK`) | 432, 5352bffc8784e977 |
+| the blockade (truth 7-154) | 942, d60f4799ef02181a |
+| the squadron (truth 7-155; four logs) | 506, f3c07622b65fd780; 393, 55e809f9a83d73cf; 245, 1d5e121dec0b928b; 216, 0b51aab88cf36d47 |
+| truth 7-147, the signal in fog (two logs, section 3) | 19 → 16; 31, the same |
+
+## 7. The tests
+
+- **New:** `tests/test_signal_guns.py` (21 cases), `tests/test_ship_gl_rounds.py` (9, all in the
+  slow tier, since each opens the page on a game) and `tests/test_ship_gl_cloth.py` (27, two
+  slow), with one test added to `tests/test_view_payload.py`.
+- **Run here before the tiers,** each tree on the path, `freesail.__file__` printed:
+  - on 7309c176, the WebGL page's fast tier (`test_ship_gl`, `_frame`, `_rounds`, `_cloth`,
+    `test_page_keys`, `test_director`, `test_ship_gl_depth`, `test_pictures`): all passed;
+  - on 2b33ea04, the fast tier of the eight files nearest the engine part (`test_signal_guns`,
+    `test_signals`, `test_flags`, `test_practice`, `test_parity`, `test_view_payload`,
+    `test_fight`, `test_dumb_show`): 142 passed, none failed, skipped or xfailed;
+  - on 2b33ea04, `test_ship_gl_rounds`, `test_ship_gl_cloth` and `test_view_payload` whole
+    with `--slow`: 49 passed;
+  - on 2b33ea04, the seventeen pinned long days with `--slow` (section 6).
+- **The rest** is the tiers'.
+
+## 8. Files beyond the step's own
 
 Each is one the work could not do without, so changed and named here:
 
-- `freesail/orders/signals.py`: the fog's gunnery order (section 2).
+- `freesail/orders/signals.py`: the fog's gunnery order retired (section 3).
+- `freesail/core/world.py`: the signal's guns fired each tick, for every ship.
+- `freesail/api/queries.py`, `freesail/api/viewer_guns.py`: the rounds and each gun's last tick
+  served.
 - `tests/test_parity.py`: `rounds` is a new served block, so the parity table names its road.
-- `tests/conftest.py`: the new browser file's day fixture, and its one slow test.
+- `tests/conftest.py`: the new browser files' day fixtures, and their slow tests.
 
-## 5. Tests so far
+## 9. The rules of the game this hash makes, for the owner (each the owner's to overturn)
 
-- New: `tests/test_signal_guns.py` (18) and `tests/test_ship_gl_rounds.py` (9), with one test
-  added to `tests/test_view_payload.py`. All pass.
-- On a56bc541, the twelve files nearest the engine part (signals, practice, the guns' reading
-  and the action among them): about 362 tests, all passed, their 28 slow ones left to the tiers.
-- On 8aa68fbf, the WebGL page tests' fast tier (`test_ship_gl`, `test_ship_gl_frame`,
-  `test_page_keys`, `test_director`, `test_ship_gl_depth`): all passed.
-- **Owed:** both tiers on the final hash, queued behind step 2's, step 3's and the credits';
-  and the long days old beside new, since the rules move.
+- **A signal's guns are fired by the game** from its words, by her open guns to leeward,
+  foremost first, with powder alone (`world.signals.fire_signal_guns`, `_signal_guns_of`).
+- **A broadside ripples forward to aft over one second** (`combat.guns.RIPPLE_S`).
+- **The fog book's signal is its words' guns alone,** no gunnery order's gun beside them (nudge
+  248).
+- **A signal's gun that cannot be fired is said so,** once a signal, with its reason
+  (`signal.unfired`).
 
-## 6. Still to come in hash B
+## 10. The count against the pilot (`tools/pilot_count.py 409042f1 .`)
 
-Step 5, the flags as cloth, with its strokes as step 1's segments, measured both ways, and the
-mizen sheet led to its held clew. Then the pictures beside the pilot's, the long days, the
-tiers, and this report made whole.
+| File | The pilot's units | The step's | As the pilot | Changed | To come | Own |
+|---|---|---|---|---|---|---|
+| `client/shipgl.js` | 163 | 165 | 118 | 20 | 25 | 28 |
+| `client/app.js` | 112 | 91 | 47 | 21 | 44 | 22 |
+
+Beside step 3's (127 and 78 units; 62 and 53 to come), steps 4 and 5 carry 37 more of the
+pilot's units into `client/shipgl.js` (34 as the pilot wrote them, three changed) and nine into
+`client/app.js` (three and six), and add one unit of their own to the first and four to the
+second.
 
 # Package 135, step 3 merged with package 136 (report)
 
