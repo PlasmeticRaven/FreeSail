@@ -122,7 +122,7 @@ from fastapi.staticfiles import StaticFiles
 
 from freesail import units
 from freesail.agents.agent import DIRECTOR
-from freesail.api import queries
+from freesail.api import queries, viewer_ships
 from freesail.core import replay as replay_mod
 from freesail.core.events import (
     Event,
@@ -1506,6 +1506,16 @@ def create_app(
             drawing = ship_drawing(driver.world)
             if drawing is None:
                 raise HTTPException(status_code=404, detail="This world has no ship file.")
+            return JSONResponse(drawing)
+
+    @app.get("/api/sail/{key}")
+    def api_sail(key: str) -> JSONResponse:
+        """A ship in sight's drawing by the key the snapshot serves her under (package 135,
+        step 6), only while she is in sight: her parts and their sizes in her own frame."""
+        with driver.lock:
+            drawing = viewer_ships.graph_of(driver.world, key)
+            if drawing is None:
+                raise HTTPException(status_code=404, detail="No such sail in sight.")
             return JSONResponse(drawing)
 
     @app.get("/api/state")

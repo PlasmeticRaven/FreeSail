@@ -88,6 +88,8 @@ SPHERE: dict[str, str] = {
     "snapshot.boats[].place": "where her boat is: stowed, towed or away, in words",
     "snapshot.flags[].place": "where a flag flies on her, in words",
     "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
+    "snapshot.ships[].snap.flags[].place": "where a flag flies on a ship in sight, in words",
+    "snapshot.ships[].snap.hoists[].place": "where a hoist flies on a ship in sight, in words",
 }
 
 # The plane's: her run from the start, exempt, declared; the rest are words aboard her.
@@ -223,6 +225,7 @@ def sphere() -> dict[str, Any]:
     truth = world.position
     dyn = world.ship.dyn
     return {
+        "world": world,
         "got": got,
         "lat": truth.lat_deg,
         "lon": truth.lon_deg,
@@ -438,6 +441,41 @@ def test_the_sphere_serves_her_account_and_sights_and_never_her_place(sphere):
         elif isinstance(v, str) and any(h in v for h in hers):
             found.append((path, v, "her true place in words"))
     assert found == []
+
+
+# Where a sail's vessel id is served beside step 6's own keys: the finding brought early (hash
+# C's report, "a sail's id served before her name is made out"), declared, not passed. The ships
+# in sight (`snapshot.ships`) hold none.
+SAIL_ID_SERVED = {
+    "snapshot.strangers.items[].id": "the lookout's reading (packages 36 and 95): her vessel's id",
+}
+
+
+def test_the_ships_in_sight_are_served_by_their_own_keys_and_their_names_only_as_made_out(sphere):
+    """Step 6: every string served of the ships in sight, and every string of the snapshots,
+    held against each vessel's id and each name the deck has not made out; the ids found
+    elsewhere are the declared finding's alone."""
+    world, got = sphere["world"], sphere["got"]
+    vessels = [v for v in world.vessels.vessels if v is not world.vessels.own]
+    ships = [s for part in ("hello", "ticked", "state") for s in got[part]["ships"]]
+    assert ships  # the encounter's sails in sight
+    made_out = {i["name"] for i in got["ticked"]["strangers"]["items"] if i.get("name")}
+    unseen = {v.name for v in vessels if v.name and v.name not in made_out}
+    ids = {v.id for v in vessels}
+    found = []
+    for path, value in snapshot_leaves(got):
+        if not isinstance(value, str):
+            continue
+        if path.startswith("snapshot.ships") and any(i in value for i in ids):
+            found.append((path, value, "a vessel's id among the ships in sight"))
+        elif value in ids and path not in SAIL_ID_SERVED:
+            found.append((path, value, "a vessel's id"))
+        if any(n in value for n in unseen):
+            found.append((path, value, "a name not made out"))
+    assert found == []
+    for s in ships:
+        assert s["key"].startswith("sail-") and s["key"] not in ids
+        assert s.get("name") is None or s["name"] in made_out
 
 
 def test_a_marks_sight_is_said_by_the_point_and_the_eyes_estimate(sphere):

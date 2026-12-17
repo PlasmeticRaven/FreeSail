@@ -20,7 +20,7 @@ from __future__ import annotations
 from typing import Any
 
 from freesail import units
-from freesail.api import readings, viewer_flags, viewer_guns
+from freesail.api import readings, viewer_flags, viewer_guns, viewer_ships
 from freesail.core.world import World
 from freesail.crew import bill
 from freesail.crew.model import Crew, Station, Watch
@@ -257,6 +257,10 @@ def snapshot(world: World) -> dict[str, Any]:
         # distance by estimation with what has been made out, for the captain's chart to
         # draw at that bearing and distance from the account; never her position
         "strangers": r["strangers"],
+        # the ships in sight as the WebGL view draws them (package 135, step 6): the nearest
+        # four, each where she truly lies from her while she is seen, under a key of her own,
+        # her name only as made out (`viewer_ships`); none on the plane or for an observer
+        "ships": viewer_ships.ships(world),
         # the captain's chart (spec M5 §17, package 33a): the reckoned position brought up
         # to now and its ellipse, the track by account, the noons, the bearings taken, the
         # soundings with their ground, the master; None on the plane. The truth's position

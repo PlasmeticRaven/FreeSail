@@ -150,6 +150,13 @@ SNAPSHOT_BLOCKS = {
     # in its words, and each gun's last round in the reading of the guns
     "rounds": "the log's lines of her fire (`read_log`); the reading `signals` (a signal's guns "
     "by its words); the reading `guns`",
+    # package 135, step 6: the ships in sight as the WebGL view draws them, each where she truly
+    # lies from her while she is seen. The station reads each sail in sight by her bearing, her
+    # distance by estimation, what is made out of her and her name as the deck has it; her true
+    # place within sight is what the picture alone shows (the lead's rule 6, declared)
+    "ships": "the reading `strangers` (each sail in sight: her bearing, her distance by "
+    "estimation, what is made out of her, her name as the deck has it); her true place within "
+    "sight the picture's alone (rule 6)",
 }
 
 # The station's tools (`agents.tools.TOOLS`), each with the player's counterpart, or the
