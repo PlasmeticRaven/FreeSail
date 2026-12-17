@@ -6,8 +6,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/falmouth-to-funchal
 |---|---|---|---|
 | aback | 2 | 9 | 3 |
 | aground | 2 | 5 | 4 |
-| stopped or astern at the minute's sample | 2 | 5 | 5 |
-| in irons | 1 | 2 |  |
+| in irons | 2 | 2 | 1 |
 | never: a hail | 1 | 1 |  |
 | never: shorten or make sail | 1 | 1 |  |
 | never: the chart or what lies ahead | 1 | 1 |  |
@@ -28,6 +27,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/falmouth-to-funchal
 | stood by through: ship.aground | 1 | 5 |  |
 | stood by through: ship.leak | 1 | 1 |  |
 | stood down or silenced: agent.stopped | 1 | 1 |  |
+| stopped or astern at the minute's sample | 1 |  | 1 |
 | the same order again | 1 | 196 |  |
 | woken for nothing: a glass | 1 | 85 |  |
 | woken for nothing: a notable event that speaks of danger | 1 | 6 |  |

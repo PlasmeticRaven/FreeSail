@@ -4,7 +4,6 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/casualty-spar` read
 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
-| stopped or astern at the minute's sample | 2 | 1 | 1 |
 | in irons | 1 |  | 1 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
@@ -12,7 +11,6 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/casualty-spar` read
 | never: the lead (sounding) | 1 | 1 |  |
 | never: the private signal | 1 | 1 |  |
 | never: the reckoning | 1 | 1 |  |
-| never: the well | 1 | 1 |  |
 | stood by through: lookout.closing | 1 | 1 |  |
 | stood by through: lookout.sighting | 1 | 1 |  |
 | woken for nothing: a glass | 1 | 20 |  |

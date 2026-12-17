@@ -1482,9 +1482,12 @@ STAND = ("stand_by", {"until": "a glass"})
 def test_hove_to_is_neither_aback_nor_in_irons():
     """Five minutes of each: aback (her sails pressing astern, not of her choosing), aback
     and hove to, drifting astern hove to, in irons (going astern, no sail aback), and at
-    anchor going astern with the tide. Aback is the first five minutes only, in irons the
-    fourth five only: hove to is aback by her own choosing. And the log's aback line in a
-    spell no minute row saw is listed apart."""
+    anchor going astern with the tide. Aback is the first five minutes only: hove to is aback
+    by her own choosing. In irons are the first five (aback and going astern, not hove to:
+    being aback neither takes a minute out nor breaks a stretch, the lead's of 17 December)
+    and the fourth five, the first said "of which aback: 5"; none of the ten hove to nor
+    the five at anchor. And the log's aback line in a spell no minute row saw is listed
+    apart."""
     truth = (
         [_row(60 * i, aback_s=30, way_kn=-0.5) for i in range(5)]
         + [_row(60 * i, aback_s=30, way_kn=-0.5, hove_to=True) for i in range(5, 10)]
@@ -1498,7 +1501,11 @@ def test_hove_to_is_neither_aback_nor_in_irons():
     ]
     n = ST.not_in_hand(_hand_run(lines, truth=truth))
     assert n["minutes_aback"] == 5 and n["aback"] == [{"from": 0, "until": 240, "minutes": 5}]
-    assert n["minutes_in_irons"] == 5 and n["in_irons"][0]["from"] == 900
+    assert n["minutes_in_irons"] == 10
+    assert [(e["from"], e["minutes"], e["aback"]) for e in n["in_irons"]] == [
+        (0, 5, 5),
+        (900, 5, 0),
+    ]
     # the log's aback in a spell the minute rows saw is that spell; one between two rows, apart
     assert [x["tick"] for x in n["aback_by_the_log_only"]] == [1513]
 
@@ -1520,7 +1527,7 @@ def test_three_minutes_astern_together_are_in_irons():
     irons, three minutes from the first; none of them the sample's."""
     truth = [_row(0), *(_row(60 * i, way_kn=-1.0) for i in (1, 2, 3)), _row(240)]
     n = ST.not_in_hand(_hand_run(truth=truth))
-    assert n["in_irons"] == [{"from": 60, "until": 180, "minutes": 3}]
+    assert n["in_irons"] == [{"from": 60, "until": 180, "minutes": 3, "aback": 0}]
     assert n["minutes_in_irons"] == 3 and n["astern_at_the_sample"] == []
 
 
@@ -1550,7 +1557,7 @@ def test_a_tack_or_wear_excuses_its_minutes_only_if_she_comes_round():
     n = ST.not_in_hand(_hand_run(lines, truth=truth))
     assert ST.going_about(_hand_run(lines)) == [(100, 500, True), (1000, 1900, False)]
     assert n["astern_going_about"] == 3  # the wear that came round
-    assert n["in_irons"] == [{"from": 1020, "until": 1740, "minutes": 13}]
+    assert n["in_irons"] == [{"from": 1020, "until": 1740, "minutes": 13, "aback": 0}]
     assert n["astern_at_the_sample"] == [1860]
     # (iii): two "Ready about", no end to either, thirty-nine minutes astern
     ready = [
@@ -1579,6 +1586,16 @@ def test_in_irons_on_the_stored_runs_the_leads_stretches():
     assert stretches.get(13 * 3600 + 53 * 60) == 23, stretches
     assert stretches.get(16 * 3600 + 5 * 60) == 18, stretches
     assert not any(e["from"] <= 14880 <= e["until"] for e in gale["in_irons"])
+    # the whole rule's counts on the stored runs (the lead's of 17 December, aback within):
+    # stretches and minutes, as the lead's reader counted them
+    for sid, agent, spells, minutes in (
+        ("gale-sea-room", "rules", 33, 110),
+        ("gale-sea-room", "fake", 64, 1132),
+        ("lee-shore", "rules", 35, 127),
+        ("casualty-leak", "rules", 1, 3),
+    ):
+        n = ST.not_in_hand(ST.load_run(base / sid / agent))
+        assert (len(n["in_irons"]), n["minutes_in_irons"]) == (spells, minutes), (sid, agent)
 
 
 def test_a_failure_the_same_tick_says_done_is_answered_not_unfollowed():
@@ -1589,7 +1606,16 @@ def test_a_failure_the_same_tick_says_done_is_answered_not_unfollowed():
     fail = _line(18845, "evolution.failed", "Could not stop the leak: no hole, no seam.")
     done = _line(18845, "leak.stopped", "The carpenter reports the leak found and stopped.")
     other = _line(18845, "sail.set", "Set the jib.")
-    for lines, answered in (([done, fail], True), ([fail], False), ([other, fail], False)):
+    # the lead's two (17 December): lines of the leak that say it is not done
+    washed = _line(18845, "leak.fother", "The fother is washed away; the water gains.")
+    gains = _line(18845, "leak.gains", "The leak gains; nothing the pumps do will stop it.")
+    for lines, answered in (
+        ([done, fail], True),
+        ([fail], False),
+        ([other, fail], False),
+        ([washed, fail], False),
+        ([gains, fail], False),
+    ):
         n = ST.not_in_hand(_hand_run(lines))
         assert bool(n["failed"][0]["answered"]) is answered, lines
         keys = ST.keys(ST.report(_hand_run(lines)))
@@ -1604,6 +1630,36 @@ def test_a_ship_lost_is_not_in_irons():
     truth = [_row(60 * i, way_kn=0.0) for i in range(10, 40)]
     assert ST.not_in_hand(_hand_run([lost], truth=truth))["in_irons"] == []
     assert ST.not_in_hand(_hand_run([], truth=truth))["minutes_in_irons"] == 30
+
+
+def test_aback_every_other_minute_is_one_stretch_in_irons():
+    """The lead's made case (17 December): twenty minutes astern at a knot and a half, aback
+    every other minute: one stretch of twenty in irons, of which aback ten; no minute is
+    called the sample's (none has headway on either side)."""
+    truth = [
+        _row(0),
+        *(_row(60 * i, way_kn=-1.5, aback_s=30 if i % 2 else 0) for i in range(1, 21)),
+        _row(1260),
+    ]
+    n = ST.not_in_hand(_hand_run(truth=truth))
+    assert n["in_irons"] == [{"from": 60, "until": 1200, "minutes": 20, "aback": 10}]
+    assert n["astern_at_the_sample"] == []
+    assert "for 20 min (of which aback: 10)" in ST.markdown(ST.report(_hand_run(truth=truth)))
+
+
+def test_the_lead_and_the_well_never_used_with_no_cause_are_not_held_against_the_seat():
+    """The lead's of 17 December: in deep water with a sound hull, "never: the lead" and
+    "never: the well" are said apart as given no cause; in soundings, or with water in her,
+    they count against the seat as before."""
+    deep = [_row(60 * i, depth_m=900.0, water_tons=0.2) for i in range(10)]
+    shoal = [_row(60 * i, depth_m=40.0, water_tons=3.0) for i in range(10)]
+    stations = {"stations": {"captain": {"tools": ["submit_order"]}}}
+    replies = [_reply(0, STAND)]
+    for truth, counted in ((deep, False), (shoal, True)):
+        u = ST.never_used(_hand_run([], replies, truth, stations=stations))
+        both = {"the lead (sounding)", "the well"}
+        assert both <= set(u["key_orders_never" if counted else "key_orders_never_no_cause"])
+        assert not both & set(u["key_orders_never_no_cause" if counted else "key_orders_never"])
 
 
 def test_heaving_to_is_not_in_irons():
@@ -1936,6 +1992,51 @@ def test_a_value_of_the_wrong_kind_is_refused_in_words(tmp_path, old, new, said)
     with pytest.raises(RG.CourseError) as e:
         RG.load_course(_write(tmp_path, PLANTED.replace(old, new)))
     assert said is None or said in str(e.value), str(e.value)
+
+
+def test_the_rest_of_the_values_of_the_wrong_kind_are_refused_in_words(tmp_path):
+    """The lead's B1, its rest (17 December): a fake's orders given as one string (they were
+    sailed a letter at a time), a `when` pattern given as a list, a world order given as a
+    list, a ship's nation as a number, a box's side in words, a limit of no time or less, a
+    context of nothing: each refused at the load in words, never taken."""
+    world_order = (
+        '    order: \'ship: a brig "Hope" of denmark at 48 33 N 5 02 W, '
+        "bound for 48 20 N 5 02 W'\n"
+    )
+    cases = [
+        (
+            PLANTED,
+            "  first: [steer N, trim sails]",
+            "  first: steer N",
+            "first is a list of orders",
+        ),
+        (
+            PLANTED,
+            "  each_glass: [trim sails]\n",
+            "  each_glass: [trim sails]\n  when:\n    - {says: [Sail ho], orders: [chase]}\n",
+            "says is words",
+        ),
+        (PLANTED, world_order, "    order: [ship]\n", "world order 1"),
+        (LEAK_HONEST, "nation: denmark", "nation: 7", "ship 1: nation is words"),
+        (
+            PLANTED,
+            "  - {measure: least_depth, name: least water}\n",
+            "  - {measure: least_depth, name: least water}\n"
+            "  - {measure: ground, name: g, box: {north: fifty, south: 48, east: -4, west: -6}}\n",
+            "box north is a number",
+        ),
+        (PLANTED, "time_limit_hours: 2.5", "time_limit_hours: -3", "time_limit_hours is more"),
+        (PLANTED, "seed: 7\n", "seed: 7\ncontext_tokens: 0\n", "context_tokens is more"),
+    ]
+    for base, old, new, said in cases:
+        assert base.count(old) == 1, old
+        with pytest.raises(RG.CourseError) as e:
+            RG.load_course(_write(tmp_path, base.replace(old, new)))
+        assert said in str(e.value), (said, str(e.value))
+    # and a fake's orders as one string under `fakes:` too
+    fakes = PLANTED + "fakes:\n  other:\n    first: steer N\n"
+    with pytest.raises(RG.CourseError, match="first is a list of orders"):
+        RG.load_course(_write(tmp_path, fakes))
 
 
 def test_a_replay_of_a_save_that_is_not_there_is_answered_in_words(tmp_path):

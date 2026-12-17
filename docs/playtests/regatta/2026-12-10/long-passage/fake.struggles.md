@@ -18,8 +18,8 @@ Read from `docs/playtests/regatta/2026-12-10/long-passage/fake` (its row, its lo
 ## The ship not in hand
 
 - Aback: 60 minutes; 0 h 07 m for 1 min; 3 h 27 m for 1 min; 3 h 58 m for 1 min; 4 h 29 m for 1 min; 5 h 30 m for 1 min; 7 h 01 m for 1 min; 7 h 32 m for 1 min; 8 h 33 m for 1 min; 15 h 45 m for 2 min; 15 h 53 m for 2 min; 16 h 01 m for 2 min; 16 h 09 m for 2 min
-- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 116 minutes; 0 h 08 m for 5 min; 15 h 47 m for 2 min; 15 h 55 m for 2 min; 16 h 03 m for 3 min; 16 h 11 m for 3 min; 16 h 19 m for 3 min; 16 h 27 m for 3 min; 16 h 35 m for 3 min; 16 h 44 m for 3 min; 16 h 52 m for 3 min; 17 h 00 m for 3 min; 17 h 09 m for 2 min
-- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 3; 0 h 06 m; 18 h 17 m; 20 h 19 m
+- In irons (two minutes or more together under half a knot ahead, stopped or astern, aback or not; not hove to, heaving to, at anchor, aground or lost; no tack or wear in hand that came round): 155 minutes; 0 h 06 m for 7 min (of which aback: 1); 15 h 45 m for 4 min (of which aback: 2); 15 h 53 m for 4 min (of which aback: 2); 16 h 02 m for 4 min (of which aback: 1); 16 h 10 m for 4 min (of which aback: 1); 16 h 18 m for 4 min (of which aback: 1); 16 h 26 m for 4 min (of which aback: 1); 16 h 34 m for 4 min (of which aback: 1); 16 h 43 m for 4 min (of which aback: 1); 16 h 51 m for 4 min (of which aback: 1); 16 h 59 m for 4 min (of which aback: 1); 17 h 07 m for 4 min (of which aback: 2)
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 0
 - Stopped or astern while a tack or wear came round: 3 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 0 h 05 m Taken aback: the sails pressed against the masts and she lost her way.
@@ -96,7 +96,8 @@ Of 72 sentences of its own, 0 were judged by the claims' table and **72 could no
 ## Tools and orders never used
 
 - Tools never called: read_log, readings, state, library, hand_over, stand_down, read_journal, opt_out, answer, shelve
-- Orders and readings never given: the lead (sounding), the well, a fix or a bearing, the chart or what lies ahead, the reckoning, the private signal, a hail, shorten or make sail
+- Orders and readings never given: the lead (sounding), a fix or a bearing, the chart or what lies ahead, the reckoning, the private signal, a hail, shorten or make sail
+- Never given, and the run gave no cause (out of soundings; no water in her, no leak): the well
 
 ## Stood down, paused or silenced: 1
 

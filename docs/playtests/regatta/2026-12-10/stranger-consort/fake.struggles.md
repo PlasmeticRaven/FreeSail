@@ -18,7 +18,7 @@ Read from `docs/playtests/regatta/2026-12-10/stranger-consort/fake` (its row, it
 ## The ship not in hand
 
 - Aback: 0 minutes
-- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 0 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern, aback or not; not hove to, heaving to, at anchor, aground or lost; no tack or wear in hand that came round): 0 minutes
 - Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 0
 - Stopped or astern while a tack or wear came round: 0 minutes
 - Aground: 0 minutes
@@ -34,7 +34,8 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 ## Tools and orders never used
 
 - Tools never called: read_log, readings, state, library, hand_over, handover_note, stand_down, read_journal, opt_out, answer, shelve
-- Orders and readings never given: the lead (sounding), the well, a fix or a bearing, the chart or what lies ahead, the reckoning, a hail, shape a course, shorten or make sail
+- Orders and readings never given: the lead (sounding), a fix or a bearing, the chart or what lies ahead, the reckoning, a hail, shape a course, shorten or make sail
+- Never given, and the run gave no cause (out of soundings; no water in her, no leak): the well
 
 ## Stood down, paused or silenced: 0
 

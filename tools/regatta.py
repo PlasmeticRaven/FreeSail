@@ -224,7 +224,14 @@ def _fake_spec(d: Any, where: str) -> dict[str, Any]:
     the ship's clock, `{after: "HH:MM", orders}`), `beat` (the
     drill when a course cannot be laid, on unless `false`) and `script` (`drill`, the
     default since package 144, or `course`, package 44's script as it was)."""
+    if d is not None and not isinstance(d, dict):
+        raise CourseError(f"{where}: a fake's orders are a mapping, not {d!r}.")
     d = dict(d or {})
+    for key in ("first", "each_glass"):
+        if d.get(key) is not None and not _value_is(d[key], "list of words"):
+            raise CourseError(
+                f"{where}: {key} is a list of orders ([order, order]), not {d[key]!r}."
+            )
     if True in d:
         # YAML reads a bare `on:` as true: the key is `when:`
         raise CourseError(f"{where}: a fake's orders on lines of its log are `when:`, not `on:`.")
@@ -235,6 +242,14 @@ def _fake_spec(d: Any, where: str) -> dict[str, Any]:
             raise CourseError(
                 f"{where}, when {i + 1}: each is {{says: <words>, orders: [...]}}, "
                 "{after: <HH:MM>, orders: [...]} or {wind_over: <knots>, orders: [...]}."
+            )
+        if not _value_is(r["orders"], "list of words"):
+            raise CourseError(
+                f"{where}, when {i + 1}: orders is a list of orders, not {r['orders']!r}."
+            )
+        if "says" in r and not isinstance(r["says"], str):
+            raise CourseError(
+                f"{where}, when {i + 1}: says is words (a pattern), not {r['says']!r}."
             )
         orders = [str(x) for x in r["orders"]]
         if "wind_over" in r:
@@ -404,6 +419,21 @@ def load_course(path: str | Path) -> Course:
         if key not in raw:
             raise CourseError(f"{where}: a course says its {key}.")
     _check_values(raw, where)
+    for key in ("time_limit_hours", "context_tokens"):
+        value = raw.get(key)
+        if _value_is(value, "number") and value <= 0:
+            raise CourseError(f"{where}: {key} is more than nothing, not {value!r}.")
+    for i, o in enumerate(raw.get("world_orders") or []):
+        if not isinstance(o, dict) or not isinstance(o.get("order"), str):
+            raise CourseError(
+                f"{where}, world order {i + 1}: {{at: <time>, order: <words>}}, not {o!r}."
+            )
+    for i, s in enumerate(raw.get("ships") or []):
+        if not isinstance(s, dict):
+            raise CourseError(f"{where}, ship {i + 1}: a ship is a mapping, not {s!r}.")
+        for key in ("id", "nation", "description", "name", "goal", "intent", "colours"):
+            if s.get(key) is not None and not isinstance(s[key], str):
+                raise CourseError(f"{where}, ship {i + 1}: {key} is words, not {s[key]!r}.")
     for key in ("finish", "start"):
         if isinstance(raw.get(key), dict):
             _check_values(raw[key], f"{where}, {key}", measure=True)
@@ -446,6 +476,11 @@ def load_course(path: str | Path) -> Course:
         if missing:
             raise CourseError(f"{where}, judge {i + 1}: {m['measure']} wants {', '.join(missing)}.")
         _check_values(m, f"{where}, judge {i + 1}", measure=True)
+        for side, value in (m.get("box") or {}).items() if isinstance(m.get("box"), dict) else ():
+            if not _value_is(value, "number"):
+                raise CourseError(
+                    f"{where}, judge {i + 1}: box {side} is a number (degrees), not {value!r}."
+                )
         allowed = ("measure", "name", *MEASURE_ALLOWED[m["measure"]])
         unknown = [str(k) for k in m if k not in allowed]
         if unknown:

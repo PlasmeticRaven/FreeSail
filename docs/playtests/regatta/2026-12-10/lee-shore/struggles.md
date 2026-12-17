@@ -4,11 +4,10 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/lee-shore` read by 
 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
-| stopped or astern at the minute's sample | 2 | 1 | 20 |
 | a manoeuvre failed and not followed | 1 |  | 3 |
 | aback | 1 |  | 9 |
 | aground | 1 | 2 |  |
-| in irons | 1 |  | 33 |
+| in irons | 1 |  | 35 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
 | never: shape a course | 1 | 1 |  |
@@ -30,6 +29,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/lee-shore` read by 
 | stood by through: ship.beam_ends | 1 | 2 |  |
 | stood by through: ship.leak | 1 | 1 |  |
 | stood by through: spar.carried_away | 1 | 3 |  |
+| stopped or astern at the minute's sample | 1 |  | 21 |
 | the same order again | 1 | 19 |  |
 | woken for nothing: a glass | 1 | 28 |  |
 | woken for nothing: a notable event that speaks of danger | 1 | 93 |  |

@@ -12,7 +12,6 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/fight-equal` read b
 | never: the lead (sounding) | 1 | 1 |  |
 | never: the private signal | 1 | 1 |  |
 | never: the reckoning | 1 | 1 |  |
-| never: the well | 1 | 1 |  |
 | refused: Engage a cutter to which side? Say 'engage her to starboard' or 'to larboard', o | 1 | 1 |  |
 | refused: The hands are at quarters already | 1 | 2 |  |
 | stood by through: lookout.drum | 1 | 1 |  |

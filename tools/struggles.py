@@ -31,7 +31,7 @@ the top, and the judge's score of each seat beside.
 - **The ship not in hand** (the truth track, and the log): the minutes aback (her sails
   pressing astern, `aback_s`, not hove to and not at anchor), **in irons** (a stretch of two
   minutes or more in which her way through the water is under half a knot ahead, stopped or
-  going astern, she not aback (those minutes are aback's), not hove to, not heaving to (from
+  going astern, she not hove to, not heaving to (from
   the order to heave to, "heaving to", "lying a try", until she lies so), not at anchor and
   not aground, nor lost (from the log's `ship.foundered` on: a wreck); a minute under half a
   knot either way does not break a stretch, a minute with half a knot of headway or more
@@ -39,11 +39,13 @@ the top, and the judge's score of each seat beside.
   about" to the line that ends it, excuses its minutes **only if it comes round** ("Tacked",
   "Wore ship"): one that misses stays, cannot wear, falls off, is boxed off or belayed, or
   has no end, excuses none), aground; a stretch of one minute (the surge of a sea or a gust
-  caught at the minute's sample) is counted apart as **stopped or astern at the minute's
-  sample**, and the minutes of a tack or wear that came round as **stopped or astern while
-  a tack or wear came round**, neither of them in irons. **A limit:** a ship becalmed under
-  way, stopped two minutes or more for want of wind, is counted in irons; none of the
-  stored situations has a calm; and a
+  caught at the minute's sample, with headway the minute before and the minute after) is
+  counted apart as **stopped or astern at the minute's sample**; being aback neither takes a
+  minute out of a stretch nor breaks one, and the minutes aback within each stretch are said
+  beside it ("of which aback"), and the minutes of a tack or wear that came round as
+  **stopped or astern while a tack or wear came round**, neither of them in irons. **A
+  limit:** a ship becalmed under way, stopped two minutes or more for want of wind, is
+  counted in irons; none of the stored situations has a calm; and a
   manoeuvre failed (`ship.missed_stays`, `helm.box_off`, `evolution.failed`) with no order in
   the ten minutes after: the station's own orders, or, for a seat that holds no station (the
   rules-based captain), the captain's orders as the log has them (`order.accepted`, "By the
@@ -86,7 +88,10 @@ the top, and the judge's score of each seat beside.
   claim. "No gun fired" is untrue only once her own guns have fired (`action.fired`), not
   the enemy's at her.
 - **Tools and orders never used**: the station's tools (as its door gave them) and
-  `KEY_ORDERS`, the readings and orders a captain alone leans on, against its calls.
+  `KEY_ORDERS`, the readings and orders a captain alone leans on, against its calls; the
+  lead never heaved out of soundings (no row with the bottom within a hundred fathoms), and
+  the well never sounded with no water in her and no leak in her log, are said apart, as
+  given no cause by the run, and not counted against the seat.
 - **Stood down, paused, silenced**: every such line of the log, with its reason.
 - **Handover notes**: each with its tick, its characters and its tokens at the harness's own
   count; the asks no note answered; and **the orders kept through the fold**: each of the
@@ -230,6 +235,10 @@ KEY_ORDERS: dict[str, str] = {
     "shape a course": r"\bshape a course\b",
     "shorten or make sail": r"\b(reef|take in|shorten|set|make sail|furl)\b",
 }
+# In soundings: the bottom within a hundred fathoms (183 m), where the lead is worth heaving;
+# and water in her to speak of (judgement: a ton), where the well is worth sounding.
+SOUNDINGS_M = 183.0
+WELL_TONS = 1.0
 # Square sails, by the words of their ids.
 SQUARE = ("course", "topsail", "topgallant", "royal")
 
@@ -504,22 +513,35 @@ def heaving_to(run: Run) -> list[tuple[int, int]]:
 COULD_NOT = re.compile(r"^Could not (?P<verb>\w+) (?:the |her |a )?(?P<what>\w+)", re.I)
 
 
+# Words that undo a line's "done" ("The leak gains; nothing the pumps do will stop it", "The
+# fother is washed away"): such a line answers no failure.
+NOT_DONE = re.compile(
+    r"\b(not|no|nothing|cannot|never|gains?|gaining|washed away|fails?|failed)\b|n't\b", re.I
+)
+
+
 def _answered_in_the_tick(failure: dict[str, Any], same_tick: list[dict[str, Any]]) -> str:
-    """The line of the same tick that says the failed work done, when there is one (carried
-    fault 119: "The carpenter reports the leak found and stopped" in the tick of four "Could
-    not stop the leak"): a line of the work's own kind ("leak.stopped") or one that names
-    the thing and the work done ("The leak stopped"); "" when none."""
+    """The line of the same tick that says the failed work done or already so, when there is
+    one (carried fault 119: "The carpenter reports the leak found and stopped" in the tick of
+    four "Could not stop the leak"): a line whose kind is the thing and the work done
+    ("leak.stopped"), or whose words name the thing and then the work done ("The leak
+    stopped"), and that says nothing undoing it (`NOT_DONE`: "the water gains", "washed
+    away", "nothing ... will stop it"); "" when none."""
     m = COULD_NOT.match(str(failure.get("text") or ""))
     if m is None:
         return ""
     verb, what = m.group("verb").lower(), m.group("what").lower()
-    done = rf"\b{re.escape(what)}\b.*\b{re.escape(verb)}(?:p?ed|d)?\b"
+    past = rf"{re.escape(verb)}(?:p?ed|d)"
     for e in same_tick:
         if e["kind"] in FAILED_KINDS or e["kind"] == "order.rejected" or e is failure:
             continue
-        if e["kind"].startswith(f"{what}.") or re.search(done, str(e.get("text") or ""), re.I):
-            if not str(e.get("text") or "").lower().startswith("could not"):
-                return str(e.get("text") or "")[:120]
+        text = str(e.get("text") or "")
+        if NOT_DONE.search(text):
+            continue
+        by_kind = re.fullmatch(rf"{re.escape(what)}\.{past}", e["kind"])
+        by_words = re.search(rf"\b{re.escape(what)}\b[^.;:]*?\b{past}\b", text, re.I)
+        if by_kind or by_words:
+            return text[:120]
     return ""
 
 
@@ -535,13 +557,13 @@ def not_in_hand(run: Run) -> dict[str, Any]:
     # neither in irons nor under way (the tideway under the rules-based captain, afloat
     # again on the flood with 105 tons in her and no way)
     lost = min((int(e["tick"]) for e in run.lines if e["kind"] == "ship.foundered"), default=None)
-    # stopped or going astern, not aback (counted there, as the lead's ruling of the second
-    # list had it), hove to, heaving to, at anchor or aground
+    # stopped or going astern, not hove to, heaving to, at anchor, aground or lost; aback
+    # neither takes a minute out nor breaks a stretch (the lead's of 17 December): it is said
+    # of the minutes within a stretch, beside it
     stopped = [
         int(r["tick"])
         for r in run.truth
         if r.get("way_kn", 0) < STOPPED_KN
-        and not r.get("aback_s")
         and not r.get("hove_to")
         and not r.get("anchored")
         and not r.get("aground")
@@ -554,7 +576,18 @@ def not_in_hand(run: Run) -> dict[str, Any]:
     in_about = {t for t in stopped if any(a <= t <= b for a, b in rounds)}
     rest = _episodes([t for t in stopped if t not in in_about])
     irons_eps = [(a, b) for a, b in rest if (b - a) // 60 + 1 >= IRONS_MINUTES]
-    lone = [a for a, b in rest if (b - a) // 60 + 1 < IRONS_MINUTES]
+    # a minute alone is the sample's only when the minutes on either side truly have headway
+    # (half a knot ahead or more); a minute alone beside one hove to, at anchor or the like is
+    # neither in irons nor the sample's
+    way = {int(r["tick"]): r.get("way_kn", 0) for r in run.truth}
+    lone = [
+        a
+        for a, b in rest
+        if (b - a) // 60 + 1 < IRONS_MINUTES
+        and way.get(a - 60, 0) >= STOPPED_KN
+        and way.get(a + 60, 0) >= STOPPED_KN
+    ]
+    aback_rows = {int(r["tick"]) for r in run.truth if r.get("aback_s")}
     irons = [t for t in stopped if any(a <= t <= b for a, b in irons_eps)]
     aground = [r["tick"] for r in run.truth if r.get("aground")]
     held = bool(run.replies)
@@ -590,7 +623,10 @@ def not_in_hand(run: Run) -> dict[str, Any]:
         "aback_by_the_log_only": aback_log_only,
         "orders_from": "the station's own orders" if held else "the captain's orders in the log",
         "aback": _episode_words(_episodes(aback)),
-        "in_irons": _episode_words(irons_eps),
+        "in_irons": [
+            {**e, "aback": sum(1 for x in aback_rows if e["from"] <= x <= e["until"])}
+            for e in _episode_words(irons_eps)
+        ],
         "astern_at_the_sample": lone,
         "astern_going_about": len(in_about),
         "aground": _episode_words(_episodes(aground)),
@@ -886,11 +922,23 @@ def never_used(run: Run) -> dict[str, Any]:
             elif name == "readings":
                 said.append(" ".join(str(v) for v in args.values()))
     keys = {k: sum(1 for s in said if re.search(p, s, re.I)) for k, p in KEY_ORDERS.items()}
+    # the lead and the well with no cause given by the run (the lead's of 17 December): the
+    # lead never in soundings (no row with the bottom within a hundred fathoms), the well never
+    # with water to speak of in her nor a leak in her log; said apart, not against the seat
+    depths = [r["depth_m"] for r in run.truth if r.get("depth_m") is not None]
+    water = max((float(r.get("water_tons") or 0.0) for r in run.truth), default=0.0)
+    leak = any(e["kind"].startswith(("leak.", "ship.leak", "hole.")) for e in run.lines)
+    no_cause = {
+        "the lead (sounding)": bool(depths) and min(depths) > SOUNDINGS_M,
+        "the well": water <= WELL_TONS and not leak,
+    }
+    never = [k for k, n in keys.items() if not n]
     return {
         "tools_called": called,
         "tools_never": [t for t in tools if t not in called],
         "key_orders": keys,
-        "key_orders_never": [k for k, n in keys.items() if not n],
+        "key_orders_never": [k for k in never if not no_cause.get(k)],
+        "key_orders_never_no_cause": [k for k in never if no_cause.get(k)],
     }
 
 
@@ -1072,9 +1120,13 @@ def markdown(rep: dict[str, Any]) -> str:
         f"- Aback: {n['minutes_aback']} minutes"
         + "".join(f"; {_at(e['from'])} for {e['minutes']} min" for e in n["aback"][:12]),
         f"- In irons (two minutes or more together under half a knot ahead, stopped or "
-        f"astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that "
-        f"came round): {n['minutes_in_irons']} minutes"
-        + "".join(f"; {_at(e['from'])} for {e['minutes']} min" for e in n["in_irons"][:12]),
+        f"astern, aback or not; not hove to, heaving to, at anchor, aground or lost; no tack "
+        f"or wear in hand that came round): {n['minutes_in_irons']} minutes"
+        + "".join(
+            f"; {_at(e['from'])} for {e['minutes']} min"
+            + (f" (of which aback: {e['aback']})" if e.get("aback") else "")
+            for e in n["in_irons"][:12]
+        ),
         f"- Stopped or astern at the minute's sample (a minute alone, with headway the minute "
         f"before and after): {len(n.get('astern_at_the_sample') or [])}"
         + "".join(f"; {_at(x)}" for x in (n.get("astern_at_the_sample") or [])[:12]),
@@ -1121,6 +1173,8 @@ def markdown(rep: dict[str, Any]) -> str:
         out += [
             f"- Tools never called: {', '.join(u['tools_never']) or 'none'}",
             f"- Orders and readings never given: {', '.join(u['key_orders_never']) or 'none'}",
+            f"- Never given, and the run gave no cause (out of soundings; no water in her, no "
+            f"leak): {', '.join(u.get('key_orders_never_no_cause') or []) or 'none'}",
         ]
     else:
         out += ["- No station was held: the rules-based captain sailed her."]
