@@ -45465,7 +45465,7 @@ Seed 7, `aad5a402` beside `a4d3bed1`, every reply, log line, snapshot and graph 
 
 ## The wear at her limit, the other road: her yards left and named, an order wherever one serves, and the wear's own end (the lead's nudges 249, 250 and 251), 2026-12-17
 
-On `claude/pkg-90-wear-yards`, one commit on `80326a18` (`a4d3bed1` and its report). Every figure below was run with the tree on `PYTHONPATH`, seed 7 and the wind steady unless said.
+On `claude/pkg-90-wear-yards`, two commits on `80326a18` (`a4d3bed1` and its report): `a105b0b9` and `ead2374c`. Every figure below was run with the tree on `PYTHONPATH`, seed 7 and the wind steady unless said.
 
 ### The wear's yards at her limit (nudge 249)
 
