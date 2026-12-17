@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 15:05 UTC (THE ENGINE's ANCHOR WORDS ARE MERGED, the trunk at 08e530ec; faults 79, 80, 81 mended; step 1b waits on one re-run of a known clock test; no reply needed). Nudge number: 221.
+Latest note: 2026-12-17, 23:54 UTC (THE TACK READING IS MERGED: 9a788ca2 at 6140e403; the station gale's digest and the lee shore's one line move on the trunk, so every branch that pins them merges the trunk once more. THE VIEW'S STEP 2, THE SEATS (cb7b957c): staged clean, both readers out, the cloud queued. Channel-west's heights and package 144 follow tonight if green). Nudge number: 257.

@@ -73,6 +73,7 @@
   <section id="ship-panel" class="panel">
     <div class="panel-head"><span>Ship</span><span class="hint">[ and ] turn the view; \ returns to leeward</span></div>
     <div id="ship-caption" class="caption-band" hidden></div>
+    <div id="ship-notice" class="ship-notice" role="status" hidden></div>
     <svg id="ship-view" class="ship-view" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="the ship, drawn from her part graph"></svg>
     <canvas id="ship-gl" class="ship-gl" hidden></canvas>
   </section>
@@ -115,12 +116,13 @@
       <button type="button" data-span="coast" title="twenty miles across">coast</button>
       <button type="button" data-span="passage" title="a hundred and fifty miles across">passage</button>
       <button type="button" data-span="whole" title="the whole chart as built">whole</button>
-      <!-- package 37n: the chart's tools; the keys work while the chart has the focus -->
-      <button id="btn-map-rose" type="button" title="the protractor rose: drag its centre, turn its rim (r)">rose</button>
-      <button id="btn-map-line" type="button" data-tool="line" title="lay a line between two clicks (l)">line</button>
-      <button id="btn-map-ring" type="button" data-tool="ring" title="lay a ring about a point (o)">ring</button>
-      <button id="btn-map-note" type="button" data-tool="note" title="write a note at a point (n)">note</button>
-      <button id="btn-map-marks" type="button" title="the lines, rings and notes laid down (m)">marks</button></span></div>
+      <!-- package 37n: the chart's tools, by their buttons; Escape puts a tool down (no other
+           key: package 135's keys hash) -->
+      <button id="btn-map-rose" type="button" title="the protractor rose: drag its centre, turn its rim">rose</button>
+      <button id="btn-map-line" type="button" data-tool="line" title="lay a line between two clicks (Escape puts it down)">line</button>
+      <button id="btn-map-ring" type="button" data-tool="ring" title="lay a ring about a point (Escape puts it down)">ring</button>
+      <button id="btn-map-note" type="button" data-tool="note" title="write a note at a point (Escape puts it down)">note</button>
+      <button id="btn-map-marks" type="button" title="the lines, rings and notes laid down">marks</button></span></div>
     <div class="map-wrap">
       <canvas id="map" tabindex="0" aria-label="the captain's chart"></canvas>
       <!-- the player's pencil, listed (package 37n): kept with the game, read by nothing but the chart -->

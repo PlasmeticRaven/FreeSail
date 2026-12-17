@@ -1629,7 +1629,11 @@ verbs:
     object: gunnery
     level: 1
   fire on the roll:
-    synonyms: [fire on the up roll, fire on the down roll, fire on the uproll, fire on the downroll, fire on the upward roll, fire on the downward roll]
+    # package 136 (the owner's note 25): the roll said is kept until another is said, and
+    # 'fire on any roll' (the same order's own form, the roll left to the gun captain) clears
+    # it; 'fire level' and 'fire at the level' are the words the owner reached for first
+    synonyms: [fire on the up roll, fire on the down roll, fire on the uproll, fire on the downroll, fire on the upward roll, fire on the downward roll,
+               fire on any roll, fire on either roll, fire as they bear on any roll, fire as she bears on any roll, fire level, fire at the level]
     object: gunnery
     level: 1
   fire:
