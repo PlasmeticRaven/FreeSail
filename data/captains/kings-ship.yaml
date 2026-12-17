@@ -300,6 +300,10 @@ transitions:
   # line made out within `line_of_battle_nm` is hauled off from, as the cruiser hauls off
   # from a bigger class (`overmatched`); lost to sight, she goes on her passage again
   - {from: on passage, on: overmatched, to: evading}
+  # package 136 (line 7): a man of war under our colours held in doubt by the private signal
+  # is closed to hail from passage, as from the station (the lead's rule of 10 December 2026)
+  - {from: on passage, on: stranger in doubt, to: investigating a stranger}
+  - {from: beating, on: stranger in doubt, to: investigating a stranger}
   - {from: on passage, on: course not laid, to: beating}
   - {from: beating, on: course laid, to: on passage}
   - {from: beating, on: overmatched, to: evading}

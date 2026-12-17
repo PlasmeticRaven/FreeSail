@@ -1103,9 +1103,10 @@ class SamplingPolicy:
 
 
 # The log's kinds that are the masthead's lines (package 41): a sighting, a sail made out
-# as she nears, a sail lost from the horizon, the land ahead, a bearing steady and closing.
-# The lookout's station is sampled on these and the glass, never on the sample's every
-# minute: the lookout looks once a minute (`world.lookout.Lookout.look`), and says a line
+# as she nears, a sail lost from the horizon, the land ahead, a bearing steady and closing;
+# and a sail making ready to fight (package 136: her drum, her guns run out, her standing
+# towards us). The lookout's station is sampled on these and the glass, never on the sample's
+# every minute: the lookout looks once a minute (`world.lookout.Lookout.look`), and says a line
 # only when what is seen changes.
 LOOKOUT_KINDS: frozenset[str] = frozenset(
     {
@@ -1114,6 +1115,9 @@ LOOKOUT_KINDS: frozenset[str] = frozenset(
         "lookout.sail_lost",
         "lookout.land_ahead",
         "lookout.closing",
+        "lookout.drum",
+        "lookout.guns_out",
+        "lookout.towards",
     }
 )
 

@@ -362,10 +362,40 @@ def png(width: int = 4, height: int = 3) -> bytes:
     )
 
 
+class Canvas:
+    """A stand-in for the painter's browser (`freesail.ui.painter`; package 135, step 2): it
+    draws every request as a PNG of its size, and keeps each request it was handed (the
+    asking hull's id, her snapshot and drawing, the view and its facing or span). It is sent
+    no chart."""
+
+    def __init__(self, width: int = 4, height: int = 3) -> None:
+        self.width = width
+        self.height = height
+        self.asked: list[dict[str, Any]] = []
+
+    def wants_chart(self, key: str) -> bool:
+        return False
+
+    def draw(self, request: dict[str, Any], wait_s: float) -> dict[str, Any]:
+        import base64
+
+        self.asked.append(dict(request))
+        data = base64.standard_b64encode(png(self.width, self.height)).decode("ascii")
+        return {
+            "png": "data:image/png;base64," + data,
+            "width": self.width,
+            "height": self.height,
+            "record": {"hull": request.get("hull"), "marks": 0},
+        }
+
+    def close(self) -> None:
+        pass
+
+
 class Game:
     """The browser game on a `TestClient`, as the local runner's tests have it, whose clock
-    the test turns while the door runs in a thread; `page()` opens a fake page that draws
-    the pictures a tool asks for."""
+    the test turns while the door runs in a thread; `painter()` gives the server's painter a
+    stand-in browser that draws the pictures a tool asks for."""
 
     def __init__(self, tmp_path: Any, station: str = "watcher"):
         from pathlib import Path
@@ -394,25 +424,14 @@ class Game:
         self.http = DoorClient(self.app)
         self.asked: list[dict[str, Any]] = []
 
-    def page(self, width: int = 4, height: int = 3) -> None:
-        """A page open on the game, which answers a picture's request with a PNG."""
-
-        def listener(message: dict[str, Any]) -> None:
-            if message.get("type") != "picture":
-                return
-            self.asked.append(dict(message))
-            pid = message["id"]
-
-            def post() -> None:
-                self.http.post(
-                    f"/api/picture/{pid}?width={width}&height={height}",
-                    content=png(width, height),
-                    headers={"content-type": "image/png"},
-                )
-
-            threading.Thread(target=post, daemon=True).start()
-
-        self.driver.add_listener(listener)
+    def painter(self, width: int = 4, height: int = 3) -> None:
+        """The server's painter given a stand-in for its browser (package 135, step 2), which
+        draws every request as a PNG of this size; each request it was handed is kept in
+        `asked`. Before, a page open on the game answered the socket's request for a picture
+        (`page()`, which posted the PNG back); the server's painter asks no page."""
+        canvas = Canvas(width, height)
+        self.app.state.painter.canvas = canvas
+        self.asked = canvas.asked
 
     @property
     def harness(self) -> Any:

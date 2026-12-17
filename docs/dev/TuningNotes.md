@@ -44727,6 +44727,80 @@ Her files are the only committed files that towed a boat from the start (A4, `to
 - `EVERY_HULL_TESTS`, the three names above.
 - `test_clearing_for_action_gives_no_time_to_her_boat_towing_astern`: its docstring's reason, B-4's line for B-8's, above. No assertion moves.
 
+## Package 136: friend and foe, and the fight's small words (the owner's notes 13, 14, 22 and 25 of 10 December; 2026-12-10 and 11)
+
+The rule, the truths and every measure are in `docs/design/Report-Package136.md`. This section records what moved: the figures the package adds, and every old pin that differs from the trunk (88b5477), old beside new, with its reason and its reader.
+
+### The figures the package adds
+
+| Figure | Where | Value | Ground |
+|---|---|---|---|
+| `HAIL_WAIT_S` | `freesail/world/signalling.py` | 300 s | the lead's rule of 10 December, line 8: the wait for the answer to the hail of doubt, as for the private signal's reply (the book's `answer_wait_s`) |
+| `DOUBT_HAIL_WORDS` | the same | "What ship is that?" | the standard question (`data/captains/hail.yaml`'s, the King's ship's) |
+| `answer_private_signal` | `data/evolutions/answer_private_signal.yaml` | a hoist of 60 s; no hands of the bill | `make_signal`'s minute (Popham 1803, from memory); the signal hands are none of the watch bill (Luce 1884 ch. XX), JUDGEMENT; with a hand of the bill asked for, the reply waited for the wear in hand to be done (measured in truth 7-886's scene: a wear of 448 s begun before the order; the reply up 384 s after the order, past the challenger's five minutes; with none asked, 68 s) |
+| `stranger in doubt` | `freesail/world/captains.py` `STIMULI`; `data/captains/kings-ship.yaml` (from passage and beating), `cruiser.yaml` and `revenue.yaml` (from beating; their passage has `stranger near` already) | a transition to `investigating a stranger` | the lead's rule, line 7; the revenue cutter's row kept so that her book stays the cruiser's but as named (`tests/test_subtypes.py`): she carries no table and doubts nobody by it |
+
+No figure of the trunk's is changed. Nothing under `freesail/physics/` is changed and no ship file.
+
+### What moved in the old tests
+
+Old beside new. Each row was measured by the builder on the build and on the trunk (88b5477, and the trunk merged at cdf1ca89 where its own count had moved), and is read by a reader other than the builder (the readers named in the last column).
+
+| Test | Old | New | Cause | Read by |
+|---|---|---|---|---|
+| `tests/test_flags.py::test_the_private_signals_in_succession_unanswered_make_her_an_enemy`, and truth 7-435 which runs it (reworded by the lead's word of 10 December, item 2, and of 11 December: a ship under false colours makes no answer to the hail of doubt) | the Hortense under false British colours, bound for Brest, answers none of the three challenges; judged "a man of war under false colours, an enemy" (`enemy: True`) | the same challenges and timings (`[300, 300]`); she keeps company with the ship within three cables so that she can be hailed (accepted by the lead); judged "a man of war under our colours, held in doubt until she answers it or our hail" (`enemy: None`, `doubt`); the captain beats to quarters at the verdict (1,080); hails her ("What ship is that?") at 1,140; she makes no answer (no `hail.answered`; her story "hailed by the ship: 'What ship is that?'; made no answer"); at 1,440 "The frigate makes no answer to the hail either: an enemy" (`{nation: britain, how: the hail unanswered, enemy: True}`) | lines 1, 8 and 8b: silence is doubt, the hail settles it, and under colours not her own she gives no answer to it, so the bluff of the false colours still fails, by the road the truth now says. (The discovery pass's build had her answer "The French national ship Hortense" and be an enemy by her own word; the lead did not accept that road.) | reader A (the discovery pass's road, at e217e7eb), reader C (this road, at 7aac600f, against cdf1ca89): passed; with the mend taken out (`under_false_colours` false) both fail |
+| `tests/test_captain_trials.py`, the station stranger | 818 lines; digest 44c4e7636c10355d | 819 lines; 345cfa38bf66bd00; the states, the books and the hail ticks as before (`TRIAL_STATION_STRANGER_STATES` and `..._WITHIN_HAIL_TICKS` unmoved) | line 5: the Palinure's reply (a French table's, wrong to British eyes) is ordered at 9,840 and goes up at 9,911; on the trunk the same order said "'Make the signal' will follow 'wear ship'", and her reply began at 10,161, after her wear (done at 10,089) and her own private signal (begun 10,089, up 10,161), and was up at 10,232. The frigate reads it at 9,960, "answers the private signal wrong: a stranger under false colours, an enemy.", where on the trunk she judged "makes no answer to the private signal: an enemy." at 10,140. By their words nine lines differ, 9,960 to 10,260 (four old, five new: the one more is line 6's `signal.private_due` at 10,200). Sixteen more differ in their data alone, at the same tick and in the same words: the frigate's own `signal.made` at 10,273 names its evolution `answer_private_signal` (her reply runs 10,200 to 10,273 on both trees), and fifteen at twelve ticks from 13,328 to 62,340 (13,367, 15,160 and 16,956 each a `helm.steady` and a `sail.trimmed`) carry figures that differ from the third significant figure to the ninth: the rudder 0.00903953437 for 0.00903714371 at 13,367 (the fourth), a brace target -0.957951407 for -0.957949271 (the fifth), a sighting's estimate 19,250 m for 19,251 at 23,880 (the fifth), a chase bearing 23.6 for 23.7 at 16,920 (the third, as logged); those at 16,956, 18,740 and 62,340 at the eighth or ninth. They are downstream of the changed lines and were not traced further. (Corrected on readers A's and C's words: the account first said nine lines moved the digest, then thirteen more at the seventh or eighth figure, and that the frigate's own reply went up at once, which is no change.) | readers A (e217e7eb) and C (7aac600f), against cdf1ca89: the pin passed on both; the account corrected on their words, and read again by C: passed |
+| `tests/test_hands.py`, every evolution file asks for hands | the routine's two ask for none | the routine's two and `answer_private_signal` (`NO_HANDS_OF_THE_BILL`) | line 5: the reply wants no hand of the bill (above) | reader A (e217e7eb, against cdf1ca89): passed, the one name more; with a hand asked, truth 7-886 fails (measured); the wear's words corrected on its word |
+| `tests/test_held_work.py`, every work named by one road | `SHIP_WORK_WORDS` without it; `SHIP_WORK_FILES = 26` (24 at 88b5477; the trunk's boat added two) | the row `answer_private_signal`: ("answer the private signal", "answering the private signal"), a file's; 27 | the new evolution, named by its file as every ship's work is | reader A (e217e7eb, against cdf1ca89): passed, exactly the one evolution more |
+| `tests/test_agents.py`, the contents' sizes | "115 evolutions" (113 at 88b5477; the trunk's boat added two) | "116 evolutions" | the new evolution file | reader A (e217e7eb, against cdf1ca89): passed, exactly the one evolution more |
+| `tests/test_diana.py`, every evolution's want against her watches | 115 evolutions, 87 numbered and manned whole by either watch, 28 all hands' (113 and 85 at 88b5477) | 116, 88 and 28; `answer_private_signal` among the 88 | the new evolution, which wants no hand of the bill | reader A (e217e7eb, against cdf1ca89): passed, exactly the one evolution more |
+| `freesail/core/checkpoint_names.py` (truth 7-606's list; written by `tools/checkpoint_names.py --write`, never by hand) | 331 names at 88b5477, 334 at cdf1ca89 | 335: `("freesail.evolutions.action_scripts", "AnswerPrivateScript")` (the tool run on the build, 332 for 331; and again on the merged tree, 335 for 335 in its census, no line changed) | the reply's script, held by a checkpoint while a reply is in hand | reader A (e217e7eb, against cdf1ca89): passed: the file is its tool's writer's to the byte, one name more, and truth 7-606's kin case fails with that line taken out (the reader did not repeat the whole census) |
+
+**Data and the primer, no pin:** `docs/primer/11-the-starting-book.md`'s table of events names the two new events (`at the private signal made to us`, `at challenged`; `tests/test_primer.py` and `tests/test_grammar_book.py` keep the table whole).
+
+**Touched and not moved: the tests where the trunk met the fault in passing** (the ground report's count, (a): a verdict of silence made an enemy of a ship showing the judge's own colours, or of his company). Each passes on the build as the trunk wrote it; none was rewritten, and none stood on the fault (the lead's item 8): truths 7-360, 7-362, 7-426, 7-505 and 7-623; `tests/test_prize_court.py` (1), `tests/test_far_action.py` (2), `tests/test_far_last_list.py` (4), `tests/test_mends_75.py` (1), `tests/test_flag_drawings.py` (3). Read by reader B (e217e7eb, against cdf1ca89), who traced every verdict on the build and ran the trunk with the fault switched off (a silent ship under the judge's own colours given `enemy: None`): every one passes so, none stood on the fault, and each still tests what it was written for. It noted two things not of this package: in the test worlds nobody answers a hail for the player's ship, so a British hailer within hail makes her an enemy by the hail unanswered (seen in `test_mends_75.py`, at 1,140), which the rule allows; and the fleet-dressing test's "at night none is dressed" never reaches the Amazon, who has sailed by then (as on the trunk).
+
+### Pass 2: the lead's word of 11 December, 14:28 (rule 1, and items 3 to 9)
+
+The hash first reported (d7f9b32b) was sent back for one pass. What moved since, old (d7f9b32b) beside new, with its reason and its reader. The new figures of pass 2 first.
+
+| Figure | Where | Value | Ground |
+|---|---|---|---|
+| `READY_DRUM_NM` | `freesail/world/lookout.py` | 1.0 nmi | her drum heard within the mile: the fog book's own reach for a drum (`signals.BELL_HEARD_NM`) |
+| `READY_BEARING_NM` | the same | 2.0 nmi | her standing towards us said within the glass's look (`GLASS_LOOK_NM`) |
+| `READY_BEARING_POINTS` | the same | 2 points | her head within two points of us: JUDGEMENT (a ship closing another leads her by a point or so) |
+| `READY_BEARING_AWAY_MIN` | the same | 10 looks (minutes) | said again only after ten minutes together in which she has not stood towards us and closed, kept off or not gaining (reader E's words): JUDGEMENT (a yaw or a tack on her way to us is not a new approach) |
+| `READY_GUNS_IN_MIN` | the same | 10 looks (minutes) | her guns said run out again only after they have been in ten minutes together: JUDGEMENT (in action they are run in to load and out to fire a minute or two at a time; on the first form, said at every running out, the first action's two hours had 64 such lines on the player's log) |
+
+No figure of the trunk's is changed.
+
+**This package's own truths, reworked on the lead's word.** Each was a truth of the hash first reported; each now holds what rule 1 makes of its scene, and the old scene where rule 1 leaves it standing.
+
+| Truth | Old (d7f9b32b) | New | Cause | Read by |
+|---|---|---|---|---|
+| 7-887 (renamed `..._and_her_officer_answers_the_hail` from `..._and_the_hail_wants_an_answer`) | the player's British frigate, silent: the hail heard says "an answer is wanted" (`in`). (In the scene, not asserted: nobody answered it, and she was an enemy at 1,800.) | the same scene and the same reply-due assertions; the hail heard is exactly "A frigate, within hail, hails us: 'What ship is that?'." (nothing wanted of the deck: `==` for `startswith`), and one `hail.answered` at the hail's tick, "Mr Pearce answers the hail: 'His Majesty's ship Amazon. And what ship is that?'." (any officer's name: `Mr \w+`), its data `by` his words (measured: the hail and the answer at 1,500, one of ours at 1,560, piped down at 1,800) | rule 1: her officer answers at the hail, and the answer-wanted clause is said only under colours not her own (pinned there, with its time, by 7-898) | reader D (9988b6c6, against d7f9b32b): passed; the cause corrected on its word (the second half). The old truth fails on the new tree, and still fails with rule 1 taken out, for the clause |
+| 7-891 | the player's British frigate, her captain's station a late door, hailed in doubt: the answer waits for the station's turn. "answers the hail": one of ours at the minute after the reply; "says nothing of the hail": an enemy at the minute after the reply; "never": in doubt, one verdict only, no shot in 6,000 s and no engaging or chasing. The replay (in the two cases that answer) gives the same | the same three cases and the same assertions, word for word, in a French frigate under British colours (`_false_colours_world`: her table French, no reply of the British table to make); measured: the hail at 1,500, the reply at 2,100, an enemy at 2,160 where it says nothing | rule 1: under her own colours the officer answers at the hail, so the station's turn is waited for only where the hail found her under colours not her own (line 8a stands there, and still holds if she then hoists her own) | reader D: passed; the old account and the cause corrected on its word. The old truth fails on the new tree (cleared at the hail + 60) and passes with rule 1 taken out |
+| 7-892 (renamed `..._seated_under_her_own_colours_her_officer_answers_at_once` from `..._released_before_its_turn_and_her_book_answers_the_hail`) | the player's frigate under a rules captain (an intent), her captain's station a late door; hailed, released a minute on: "Answered the hail by her book" at the release + 60, the Amethyst's `hail.answered` names His Majesty's ship, `enemy` False, the last verdict `right` after the hail, no shot in an hour | the same scene: at the hail the only `hail.answered` on her log is (the hail's tick, "Mr Pearce answers the hail: 'His Majesty's ship Amazon. And what ship is that?'."), and the Amethyst's is exactly "A frigate answers the hail: 'His Majesty's ship Amazon. And what ship is that?'."; the station's turn not had (`station_turn_from` before the hail); the station released at once, at the hail; the verdicts after the first exactly [(the hail + 60, "The frigate has answered our hail rightly: one of ours.")]; `enemy` False; in the hour after, no answer more and no line "by her book"; piped down; no shot | rule 1: nothing waits for the turn or the release under her own colours (`_table_answers` is reached only from `hail_held`, which is set only where the hail found her under colours not her own); the book's answer after a release now comes only there, once her captain has hoisted his own (truth 7-896, unchanged) | reader D (on the first form of the new truth): passed. On its word the release was moved to the hail itself (it came after the clearing, where it could show nothing; it now comes at the hail, where the old road's book answered a minute on. Under rule 1 her answer is read at the hail and the hail is not held, so the release still changes nothing, as asserted), and the answer's tick and the Amethyst's line were made assertions. Read again at bfc8beeb: passed. It fails with rule 1 taken out, at its first assertion |
+| 7-893 (renamed `..._an_enemy_by_her_silence_is_cleared_by_a_right_answer_...` from `..._an_enemy_by_the_hails_silence_is_cleared_by_a_right_reply_...`; two cases to four) | the player's British frigate at the console, silent to the challenge and the hail: "makes no answer to the hail either: an enemy"; her reply then made: "answers the private signal rightly, late: one of ours." without a shot, an enemy still with one | two roads, each with and without the shot. By the signal: the player's British frigate under French colours, silent to the challenge: her reply-due line ends "under the colours we show, an enemy's to her, a ship that makes none is taken for an enemy."; "makes no answer to the private signal: an enemy." (measured at 420); she hoists her own and her reply is made: "answers the private signal rightly, late: one of ours." (540), an enemy still with a shot. By the hail: a French frigate under British colours, silent to the challenge (doubt) and the hail: "makes no answer to the hail either: an enemy." (1,800); she says to the Amethyst "His Majesty's ship Diana" (the order's result `hail.answered` or `hail.made`, asserted): "has answered our hail rightly: one of ours." (1,860), an enemy still with a shot | rule 1: under her own colours the hail's silence no longer comes (the officer answers), so the clearing until a shot (the lead's item 4 of 10 December) is held on the two roads to an enemy by silence that remain. A ship of another nation under our colours has no reply of our table to make: a French frigate's own reply is her table's, wrong to British eyes, and makes her an enemy at once (measured: at 360); she is cleared late only by her hail words, the ruse carried through, which the second road now pins. On the signal's road the shot holds by `_shot_between`, which closes the challenge. On the hail's road it holds by `_read_hailer`, which reads no hail words once either ship has fired; the hail's road does not stand on `_shot_between` (it passes with that made False) | reader D (on the first form, the signal's road alone): passed once the cause was corrected; on its word the hail's road was added, and the docstring's "a ship under colours not her own" corrected. Read again at bfc8beeb: passed. Each case fails on a copy with its own mend out: [False-the signal], `_watch_open`'s call out; [True-the signal], `_shot_between` made False; [False-the hail], `_read_hailer` not reading "the hail unanswered"; [True-the hail], `_read_hailer`'s check that neither ship has fired taken out; both signal cases, the due line's colours read as our own (`under = "own"`). The two hail cases also fail with `_watch_open`'s call out, because no hail is then made. On its word the name says "a right answer", the say-to's result is asserted, and the docstring's words of the due line mended |
+
+**Old pins moved in pass 2.** Each measured on the build beside the trunk merged for pass 2 (37e1d473) and, where the hash first reported had moved it already, beside that hash's code (d7f9b32b's, at 94112f46), every line compared with its data at the digest's nine significant figures.
+
+| Test | Old | New | Cause | Read by |
+|---|---|---|---|---|
+| `tests/test_captain_trials.py`, the station stranger | 819 lines; 345cfa38bf66bd00 (the hash first reported; 818 and 44c4e7636c10355d on the trunk) | 819 lines; 77e6037f2107c3f8. Beside the hash first reported, one line out and one in, and every other line, tick and figure the same: out, the frigate's reply-due line at 10,200 ("The private signal is made to us: our reply is due by 06:54; a man of war that makes none is held in doubt by her, and she will clear for action and close to hail us."); in, "The brig right ahead stands towards us." at 9,720. Beside the trunk, the lines differing by their words or their tick are four old and five new (by words alone three and four: the brig's reply is the same line, at 9,960 for 10,260; the lookout's line stands for pass 1's due line), and the sixteen differing in their data alone are pass 1's sixteen | item 5: the Palinure's challenge is in the French form ("a yellow flag at the main yardarm", where the frigate's own is "a blue flag at the mizen topmast head"), which the frigate's table has no reply to and whose maker's rule for silence is not her service's (the line the lead named, "the station stranger's line 819"); item 3, the brig standing towards her as she closes. Her captain still answers that challenge with her own reply (ordered at 10,200, up at 10,273), on both trees, as before this package: laid before the lead, not mended here | Reader E: passed, re-measured on both trees by the tests' own builders, every line lined up with its data; one out and one in beside 94112f46 and nothing differing in data; the words "or their tick" and the comment above `TRIAL_STATION_STRANGER_LINES` are reader E's corrections, taken |
+| `tests/test_captain_trials.py`, the trade stranger | 1,347 lines; b671f1c835ad9076 | 1,354; 0b1dc5860e8812ab. Seven lines more and every other line, tick and figure the same: "The brig right astern bears down on us." (14,640, 21,600, 34,500), "The brig-sloop of war right astern bears down on us." (19,680, 29,400; the words as the lookout makes her out at that look), "The brig-sloop of war right astern runs out her guns." (18,963), and "Mr Ray sent down to the captain, in the gunroom: the brig-sloop of war right astern bears down on us." (29,460) | item 3: the French brig-sloop chasing the schooner, said again each time she gains on us after ten minutes together of not gaining (her head on us throughout: a stern chase, never kept off); her guns once | Reader E: passed, re-measured on both trees by the tests' own builders, every line lined up with its data; every one of her 904 looks recorded, each line meeting the lookout's conditions; the two corrections of words here are reader E's, taken |
+| `tests/test_captain_trials.py`, the trade in thick weather | 429 lines; 254ad5d9aa78d1ce | 431; 2a7827a0c5c7f9f1. Two lines more and every other line, tick and figure the same: "The Falmouth pilot's cutter right ahead bears down on us." (11,100) and "The Falmouth pilot's cutter right astern stands towards us." (12,000) | item 3: the pilot's cutter standing towards her | Reader E: passed, re-measured on both trees by the tests' own builders, every line lined up with its data (at 11,100 the cutter is first seen in the fog at 0.93 miles, so her closing is taken, not measured, as the code takes a first look) |
+| `tests/test_known_truths.py`, gate 5c's merchant passage (`GATE_5C_MERCHANT_LINES`, `GATE_5C_MERCHANT_DIGEST`; read also by M6 truth 77's table) | 3,139 lines; fdae7756e8885464 | 3,144; 1523532f018480c4. Five lines more and every other line, tick and figure the same: "The cutter on the larboard bow stands towards us." (15,660), "The Falmouth pilot's cutter abeam to starboard bears down on us." (17,640), "The Brest pilot's cutter right ahead stands towards us." (96,000), "The Brest pilot's cutter right astern bears down on us." (97,200), "The cutter abeam to starboard bears down on us." (117,360) | item 3: sails standing towards the schooner within two miles, her head on us and closing (every one a pilot's cutter coming to her: Falmouth's first and third, Brest's fourth twice and sixth) | Reader E: passed, re-measured on both trees by the tests' own builders, every line lined up with its data; the words in brackets are reader E's correction, taken |
+| `tests/test_known_truths.py`, gate 5c's naval cruise (`GATE_5C_CRUISE_LINES`, `GATE_5C_CRUISE_DIGEST`; and M6 truth 77's table) | 2,268 lines; 2d6f7f84bed551da | 2,274; 3072cf0b83a8bee2. Six lines more and every other line, tick and figure the same: "The cutter on the starboard bow bears down on us." (6,600), "The Plymouth pilot's cutter abeam to starboard bears down on us." (7,860), "The cutter abeam to starboard bears down on us." (9,600), "The cutter on the larboard quarter stands towards us." (15,480), "The cutter right ahead bears down on us." (90,480), "The brig right ahead bears down on us." (107,160) | item 3, as above | Reader E: passed, re-measured on both trees by the tests' own builders, every line lined up with its data |
+| `tests/test_known_truths.py`, M6 truth 78, the merchant passage under the fake captain (`GATE_6A_FAKE_CAPTAIN_DIGEST`; its lines are `GATE_5C_MERCHANT_LINES + 12`) | 3,151 lines; f6b4bac4104526ad | 3,156; 5ad83f27ccd6e5f9. The merchant passage's five lines above, at the same ticks, and every other line, tick and figure the same | item 3, as above | Reader E: passed, re-measured on both trees by the tests' own builders, every line lined up with its data |
+| `tests/test_known_truths.py`, gate 6a's schooner on an intent alone (`GATE_6A_INTENT_LINES`, `GATE_6A_INTENT_DIGEST`) | 2,108 lines; de33d6ed41f12624 | 2,111; bf2abd9170d3c4b6. Three lines more and every other line, tick and figure the same: "The cutter on the larboard bow stands towards us." (17,220 and 107,820) and "The Falmouth pilot's cutter abeam to starboard bears down on us." (19,260) | item 3, as above | Reader E: passed, re-measured on both trees by the tests' own builders, every line lined up with its data |
+| `tests/test_known_truths.py`, gate 5b's passage (`GATE_5B_LINES`, `GATE_5B_DIGEST`) | 751 lines; d3792881deae512b | 753; 6a9b0a33e23385b7. Two lines more and every other line, tick and figure the same: "The cutter right ahead stands towards us." (55,440) and "The Falmouth pilot's cutter right astern bears down on us." (56,640), both the Falmouth pilot's cutter, the first bringing the pilot out to her, the second after he was aboard (55,980), when she had lain hove to ten minutes and came on after the frigate, closing about seven metres a minute | item 3: the pilot's cutter standing towards her | Reader E: passed, re-measured on both trees by the test's own builder, every line lined up with its data; each line's look probed and within the lookout's conditions (at 55,440 1.81 miles, her head 1.6 degrees off us; at 56,640 0.85 miles, 5.9 degrees off, closing from 0.858), the reset by ten looks together of her not standing towards us (hove to); the words "out to her" are its correction, taken |
+| `tests/test_known_truths.py`, gate 5b's schooner (`GATE_5B_SCHOONER_LINES`, `GATE_5B_SCHOONER_DIGEST`) | 790 lines; bdb723da75ff6a69 | 791; 12b707c5f095cb57. One line more and every other line, tick and figure the same: "The cutter right ahead stands towards us." (55,440), the Falmouth pilot's cutter bringing the pilot out to her | item 3, as above | Reader E: passed, re-measured on both trees by the test's own builder, every line lined up with its data (1.82 miles, her head 6.8 degrees off us, closing from 2.04); "out to her" its correction, taken |
+
+**New truths of pass 2**: 7-884 b, 7-885 b, 7-887 b, 7-887 c, 7-888 b, 7-897, 7-898, 7-898 b, 7-899 (the report's section 3). No old pin is in them.
+
+**The slow tier** gains this package's truths of five seconds or more (`tests/conftest.py` `SLOW_TESTS`, by its rule; measured on the trunk merged at 37e1d473: 5.1 to 72.5 s each on four workers beside a scenario's run). None is skipped or weakened: each runs in `pytest --slow`, as every slow test does.
+
 ## Package 135, step 1: the ship drawn through WebGL2 behind a switch (2026-12-10)
 
 The plan is `docs/design/Plan-Package135-Step1.md` (on the pilot's branch), as the lead's nudges
@@ -45129,72 +45203,6 @@ The lines gained, every one fault 81's belay; none lost or changed:
 ### Pins moved, old beside new
 - `tests/test_known_truths.py`, the schooner's passage (`GATE_5B_SCHOONER_LINES`, `GATE_5B_SCHOONER_DIGEST`): above. No other pin moves in this commit.
 
-## Package 134, the road: the pilot's "let go" in the merchant's book, and Bona's anchor by the lead (the lead's rulings of 11 December, 12:42, 14:22, 15:05 and 15:07, and of 12 December, 01:22; carried fault 96)
-Every figure here was run on Python 3.11.18. "The trunk" is `39be160`, with the engine's anchor words. "This branch" is the trunk merged into the road's commits once, at `9d9c6cd`, with the lead's pass of 12 December on top.
-
-**What moved, and why:**
-- **The merchant's book** (`data/scenarios/merchant-passage.orders`): `standing order "let go at his warning": at the pilot's warning, if the distance to the road of Bertheaume is under 3 miles and the heading is west of NE and the speed is over 2 knots then come to an anchor`.
-  - **The speed condition is measured, and stands in for the belay the lead ruled.** A standing order cannot belay another, so the belay cannot be written.
-    - Without the speed condition, the line fired again as she weighed on the flood, at 0.74 to 0.92 knots: at seeds 5, 7 and 11 on the trunk, and seed 11 on the cable build.
-    - Every fire standing in came at 2.86 knots or more. That is seed 7's on this branch, which was redundant: it came 56 seconds before a let-go already ordered by "in the road".
-    - Every fire that brought her to an anchor came at 2.89 knots or more (3.09 on this branch, 2.89 with the cable, both at seed 4).
-    - The book's comment gives the same figure, 2.86.
-  - **Truth 7-838** (`tests/test_ports.py`) tests this line, read from the book, at a real warning of the Brest pilot, four ways:
-    - standing in for the Buzec at five knots, it fires at 360 s and she lets go in twelve fathoms at 673 s;
-    - at a knot and a half, it is held by her way;
-    - toward the Mingan, four miles from the road, it is held by the distance;
-    - standing east, it is held by her head.
-
-    The test takes 27 s, so it is in `SLOW_TESTS`, and so is truth 7-839 (9 s).
-  - Three plants each fail it, each at its own guard: the speed condition taken out; "3 miles" made 30; "west of NE" made east.
-  - Truth 7-839's docstring now says it is the bare form. The merchant's line carries three guards more.
-- **The primer** (chapter 14) teaches the guarded line (`... and the speed is over 2 knots`) and says why. He warns again as she casts off from her anchor, and the bare line lets her go again there.
-- **No new events.** The two events `the pilot's warning to starboard` and `to larboard` were left from the haul-off, which was measured and dropped. No book used them, so they are out (the lead's ruling, A1), with their truth and the primer's lines on them. This branch serves nothing differently to a seat or a player, except through the merchant's and Bona's own books.
-- **Bona** (`data/scenarios/bona.orders`): the anchor goes by the lead under seventeen fathoms. Seventeen fathoms is the game's own anchor words for the road ("the roads lie in seventeen fathoms and less"); Berard has fourteen.
-  - **The mend (the lead's A3).** The first form was a one-shot (`when ... under 0.4 miles and the depth is under 17 fathoms`) read off the last cast, with the lead going every ten minutes. A stale cast, or one with no bottom, let her stand through her anchorage. The mend:
-    - `the lead at the anchorage` heaves the lead every 2 minutes within a mile, until the anchor is down;
-    - `at the anchorage` asks at every cast (`at a sounding, if ... under 0.4 miles and the depth is under 17 fathoms and the anchor is not down`).
-  - At seed 7: the cast of fourteen fathoms at 212364 orders the anchoring, and she lets go at 212740 in twelve fathoms and a half. On the trunk, the account's one-shot let her go at 212896 in ten and a half.
-  - Truth 7-519 pins the clause: the order is the book's, its cast is under seventeen fathoms by its own depth, and the scope veered is five times a depth under seventeen. A plant fails it: with seventeen made five, she ends 1,153 m from the anchorage, against its bound of 0.6 of a mile.
-
-**The measure** (the lead's (i)-(iii), the merchant passage seeds 1 to 12, 36 hours; ruled met on 12 December):
-
-| | The trunk `39be160` | This branch |
-|---|---|---|
-| Seeds aground | 2, 3, 4, 5, 8, 9, 10, 12 (8) | 2, 3, 6, 9, 10, 12 (6) |
-| Seed 7 | let go 100616 in 8½ fm (ordered by "in the road" at 100311); the Bay at 115907; the tin sold at 124710; never aground | the same ticks, by the same "in the road"; the let-go line fires at 100560 and only waits behind it; never aground |
-| With the cable (package 134's build) | 6 (4293bf8: 4, 6, 7, 8, 9, 10) | 4 (3, 8, 9, 10) |
-
-- The line's own act strands nobody.
-  - At 6 and 12 the line gives her a sound berth, and she strands later in the Bay. She weighs on the flood and falls into the Bay's hole, which the book already has. That hole takes 2 and 3 on both trees.
-  - At 6 the line's berth is two cables south of the trunk's. Her track in the Bay passes "the mark in the Bay", a one-shot, outside half a mile, so she never anchors by it.
-- The strandings, each in a hole the book already has:
-  - the Bay's south shoal, on "the course for the Iroise" inside the Bay: seeds 2, 3, 6 and 12 (with the cable, 3 and 8);
-  - off Camaret, outside three miles, warned at four cables and standing on: seed 9;
-  - north of the road, warned a cable ahead with the anchoring already in hand, 88 seconds to the strike: seed 10.
-- These are carried under fault 96, by the lead.
-- The merge of the trunk changes no seed's lot.
-- The condition on "the course for the Iroise" was measured beside this one and cured nothing, so it is not in.
-
-**Lines** (seed 7): the merchant passage 3,139 → 3,146 (seven gained), and the fake captain's 3,151 → 3,158 (the same seven).
-- The seven lines gained:
-  - the line's entry in the book (2, tick 0);
-  - its three holds: 16,260 s at 109 miles; 109,980 s at "the speed is 1 knots, not over 2 knots."; 112,800 s at 3 miles;
-  - its use at 100,560 s: "By standing order 'let go at his warning': coming to an anchor.", and its wait behind the coming to anchor that "in the road" ordered at 100,311 s ("'Come to anchor' will follow the same work, which the hands are still at.").
-- One line's words changed: fault 81's belay at 101,524 s also belays that waiting order, "Belayed coming to anchor and heaving the lead: ...".
-- At seed 7 the line is therefore not what anchors her.
-- None lost. Every moment is the same.
-
-### Pins moved, old beside new
-Passed by a reader other than the one who moved them: an independent reviewing session, which re-read both logs and the moved values.
-- `tests/test_known_truths.py`, `GATE_5C_MERCHANT_LINES` 3139 → 3146 and `GATE_5C_MERCHANT_DIGEST` `fdae7756e8885464` → `2b2a2783387bd7de`: for the reasons above.
-  - `GATE_6A_FAKE_CAPTAIN_LINES` is `GATE_5C_MERCHANT_LINES + 12`. Twelve is its constant offset (his seven lines and the harness's five), not a move: it moves by the merchant's seven, 3,151 → 3,158.
-- `tests/test_known_truths.py`, `GATE_6A_FAKE_CAPTAIN_DIGEST` `f6b4bac4104526ad` → `861c16665c7f8fee`: the same seven lines and one belay's words.
-  - Every assertion before it in truth 78 holds on this branch: his log, with the station's lines set aside, is the merchant passage's line for line; the anchoring ticks are the same; and the tin is sold at the same tick.
-  - The full run found this pin, because the earlier pin run stopped at the line count.
-- Bona (truth 7-519) gains its clause's pins (above). Its 61-hour bound is unmoved: she lets go at 212,740 s (212,896 s on the trunk), and its six seeds are measured on both trees in the cable's hash.
-- No other pin moves.
-
 ## Package 135, step 1b: a sail held by her masts, the key, and the page's notices (2026-12-11)
 
 The pilot's press (`opts.aback` on the pilot's branch: `sparStops` and `pressed` in its
@@ -45223,6 +45231,9 @@ test's three, a sail is listed where any point lies farther from the pilot's tha
 
 A first form widened every sail's press, and moved sails the pilot's press holds rightly: the
 frigate hove to, her main topsail by 0.566 m and her fore topgallant by 0.492 m. Not kept.
+
+This table understates the press: measured over every ship file in step 2, 14 sails differ from
+the pilot's press, drawing as well as aback ("Package 135, step 2", below).
 
 ### Why the pilot's press is widened there: the aback test on three renderers
 
@@ -45322,3 +45333,67 @@ test. It was shown failing, then the file was put back byte for byte.
   the canvas's new frame back to show it, in this browser with no graphics card. The renderer
   on a blank page, drawing six frames a second apart, gave none, so its cause in the page is
   left open.
+
+## Package 135, step 2: the seats' step (2026-12-11)
+
+Each seat's picture and chart is drawn from its own ship by the server's own painter
+(`freesail/ui/painter.py`). The log sent to any client is held to the readings' rule
+(`lookout.as_sent`, fault 93). Nudge 215's list from 1b's readers is mended or answered. The
+rules' fingerprint moves (the painter and the lookout's line as sent are in `freesail/`). No
+log's digest moves: the game's own log keeps the record. Every pinned long day, the trunk
+beside the hash, is in the step's report (`docs/design/Report-Package135.md`, section 0).
+
+### The press over every file (nudge 215, item 1)
+
+1b's table above was taken over ten poses, and found three sails apart from the pilot's press.
+Measured again over all 22 ship files in six states (full and by, large, and every set sail
+forced aback, each on both tacks): every sail bent and set but a storm sail and one set in
+another's place, each sheet trimmed as the game wants it for the wind
+(`trim.wanted_sheet_angle`), a lateen or lug held to starboard. 2,094 rows over 349 sails. The
+press holds 117 sails while they draw, not aback (240 rows), and 14 sails differ from the
+pilot's press by more than a micrometre, each where the pilot's press is short:
+
+| Sail | The view from the pilot's (m) | The pilot's press there |
+|---|---|---|
+| lugger, mizen lug | 1.132 | mizen mast through, 1.18 m within the edge |
+| tartane and coastguard tartane, main lateen | 1.012 | main mast through, 0.61 to 0.63 m |
+| lugger, fore lug | 0.830 | fore mast through, 1.36 m |
+| lugger, main lug | 0.773 | main mast through, 1.23 m |
+| tartane and coastguard tartane, mizzen lateen | 0.617 | mizzen mast through, 0.23 to 0.63 m |
+| lugger, main topsail | 0.372 | main topmast through, 1.37 m |
+| lugger, fore topsail | 0.335 | fore topmast through, 1.44 m |
+| hermaphrodite brig, fore course | 0.232 | within her raked fore mast, 0.228 m |
+| corvette, main course | 0.0166 | within the main mast, 0.0165 m |
+| cutter, square sail | 0.0164 | within the mast, 0.0156 m |
+| brig, main course | 0.0060 | within the main mast, 0.0060 m |
+| merchant brig, main course | 0.0060 | within the main mast, 0.0060 m |
+
+On the view's press no mast passes through any sail's cloth in any row. The cloth lies within
+a mast past 5 mm only in the four sails below, where the pilot's press is the same.
+
+### The 5 mm bound (nudge 215, item 2): two allowances, measured
+
+- **The razee's and the 64's mizzen royal, 0.0109 m within, in four of the six states:** a point
+  of the royal 4 mm below the topgallant mast's head lies within that mast's round (0.0732 m)
+  by the step to the royal mast's (0.0623 m), each radius 1/72 of its mast's run. The masts are
+  drawn as cylinders to their heads. The allowance at a joint: within one radius of the lower
+  mast's head, the mast above thinner, within the lower by no more than the step plus 5 mm, and
+  on the upper's round within 5 mm.
+- **The two schooners' main gaff topsail, 0.0067 m within here (0.017 m in the reader's
+  states):** its luff is laced on the topmast's axis in the skeleton, which the SVG also draws.
+  The allowance beside a luff laced on the axis: the sail's own `roles.mast`, points within one
+  radius of the rim.
+- Without them, `test_every_sail_of_every_ship_is_held_by_her_masts` fails for exactly those
+  four files.
+
+### Pins moved, old beside new
+
+- `tests/test_downloads.py`, `LOCKED_NAMES`: Playwright joined the `agents` extra (the painter
+  drives a browser with it), and the locks were resolved again with the same `--exclude-newer
+  2026-11-13`. `greenlet==3.5.6` and `playwright==1.65.1` joined each lock, and nothing else
+  moved.
+  - Windows, old: 62 names, `1bc53ea529ef83b2d6451031de16e6ea08ae2243fdc6232823db5d224674b620`.
+  - Windows, new: 64 names, `2052bc1de4c61e3bcba7a1bb53a5715f1098639e5624b351f93ceb602fb39270`.
+  - Each Mac, old: 60 names, `c367ec6d961bc85be8f2a128aeac5fe13f73c15441ba8a8fb66e00bbe228c851`.
+  - Each Mac, new: 62 names, `081833f8d6a480f8e4e6c59dbcec932a77fbed44dd90e8d3048770a4bb978b92`.
+- No other pin moves.

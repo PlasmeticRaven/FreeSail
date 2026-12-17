@@ -1,16 +1,23 @@
 """The chart and the ship's view as pictures (spec M6 §13, the second paragraph; the owner's
 note 7 of 2026-10-09 and his word of 2026-10-10; package 42, item 4).
 
-**The lead's design decision:** the open browser renders the picture as the player sees
-it and posts it to the server on the tool's request, since the chart's drawing lives in
-`client/map.js` and the ship's in the viewer (`client/projection.js`, `shipview.js`), and
-a second renderer in Python would be a second picture to keep true. So the game asks a
-**painter**, which the browser's server registers for its World (`set_painter`): one
-request from the server to the open page for a rendering, at an angle for the ship, and
-one post back, the picture's size bounded (`MAX_BYTES`, `MAX_PX`). Where no page is open
-(the console, a server with no browser on it, a replay), the tool says so in words and
-gives the readings the picture would have shown instead (`CHART_WORDS`, `SHIP_WORDS`:
-the ship's state readings are the words of the view, which the station has).
+**The lead's design decision:** the chart's drawing lives in `client/map.js` and the ship's in
+the viewer (`client/projection.js`, `shipview.js`), and a second renderer in Python would be a
+second picture to keep true. So the game asks a **painter**, which the server registers for its
+World (`set_painter`), and the picture is drawn by that same code in a browser; its size is
+bounded (`MAX_BYTES`, `MAX_PX`). Where no picture can be had, the tool says so in words and
+gives the readings the picture would have shown instead (`CHART_WORDS`, `SHIP_WORDS`: the
+ship's state readings are the words of the view, which the station has).
+
+**Each seat's own (package 135, step 2; the seats' plan).** Until then the painter asked the
+player's open page, which drew the hull it followed from its own state: a station aboard a
+consort, a prize or an enemy was served the player's chart and the player's ship, and a
+station aboard her own was served the player's zoom and pencil. A page cannot paint another
+hull without being sent her state, which would tell the player what they do not know. So the
+painter is the server's own (`freesail.ui.painter`): `paint` hands it the asking **seat**
+(`Seat`: the station's hull, `world.own` as its tools read it, and the station), the painter
+builds that hull's own snapshot and drawing and draws them in a browser page it keeps, and
+each picture is kept under the seat that asked it. No page the player has open is asked.
 
 **Shelved as the library is.** A picture is a book (`tools.book_of`): its result in the
 conversation is its handle, its words and the picture's id; a door that carries images
@@ -27,12 +34,13 @@ the reply that asked it (`Harness`, "shown").
 The tools that make pictures (`tools.PICTURE_TOOLS`) are offered only at the doors that
 carry an image (`tools.PICTURE_DOORS`): the local runner's models read words.
 
-**Package 45.** The page draws each picture on an offscreen canvas of a fixed size that
-owes nothing to its layout (`client/app.js`: the chart 1200 by 900, the ship's view 960
-by 720, scaled to `MAX_PX`), with the picture's own background; the chart is centred on
-the account at a **span** (`SPANS`: `harbour`, two miles across; `coast`, twenty;
-`passage`, a hundred and fifty; `whole`, the chart's envelope), or at the page's own view
-when none is said, and the tool's words say which. A shelved picture's stub says what it
+**Package 45.** Each picture is drawn on an offscreen canvas of a fixed size that owes
+nothing to a layout (`client/painter.js`: the chart 1200 by 900, the ship's view 960 by
+720, scaled to `MAX_PX`), with the picture's own background; the chart is centred on the
+account at a **span** (`SPANS`: `harbour`, two miles across; `coast`, twenty; `passage`, a
+hundred and fifty; `whole`, the chart's envelope), or, when none is said, fitted to her
+track (since package 135, step 2: the player's zoom was the page's own view), and the
+tool's words say which. A shelved picture's stub says what it
 was and that it was shown (`harness.Harness._stub`), since a model reading its own
 history with the picture gone from it concluded it had never seen one (the owner's
 wardroom run of gate m6a).
@@ -53,6 +61,8 @@ __all__ = [
     "Picture",
     "SPANS",
     "SPAN_WORDS",
+    "Seat",
+    "SeatPainter",
     "facing_of",
     "paint",
     "painter_of",
@@ -72,7 +82,7 @@ SPAN_WORDS: dict[str, str] = {
     "coast": "the coast span, twenty miles across",
     "passage": "the passage span, a hundred and fifty miles across",
     "whole": "the whole chart as built",
-    "": "the page's own view",
+    "": "fitted to her track",
 }
 
 # The bound on a picture (judgement: a chart or a ship's view at the page's own size is a
@@ -83,9 +93,10 @@ SPAN_WORDS: dict[str, str] = {
 MAX_BYTES = 1_500_000
 MAX_PX = 1568
 
-# How long the tool waits for the page's picture, in real seconds (judgement: a page draws
-# its chart in tens of milliseconds and the ship's view in a little more; five seconds is
-# a page that is open but not drawing, a tab in the background).
+# How long the tool waits for its picture, in real seconds (judgement: the painter draws
+# the chart in tens of milliseconds and the ship's view in a little more, measured in the
+# seats' plan, item 7; five seconds is a browser that has stopped answering). The first
+# picture of a game waits for the browser's start as well (`freesail.ui.painter`).
 PAINT_WAIT_S = 5.0
 
 # The pictures the painter keeps for the doors to fetch (judgement: a station shelves a
@@ -95,7 +106,7 @@ KEPT = 24
 # The media types a page may post.
 MEDIA_TYPES: tuple[str, ...] = ("image/png", "image/jpeg", "image/webp")
 
-# The readings each picture would show, given in its place where no page is open.
+# The readings each picture would show, given in its place where none can be had.
 CHART_WORDS: tuple[str, ...] = (
     "reckoning",
     "reckoning_uncertainty",
@@ -127,9 +138,22 @@ SHIP_WORDS: tuple[str, ...] = (
 
 
 @dataclass(frozen=True)
+class Seat:
+    """Who asks for a picture (package 135, step 2): the hull the station is in (`world.own`
+    as its tools read it, a Hull or the World's own), her id, and the station's name. The
+    painter draws her and no other, and keeps the picture under both."""
+
+    hull: Any
+    hull_id: str
+    station: str
+
+
+@dataclass(frozen=True)
 class Picture:
-    """A picture the page posted: its id, its media type and bytes, its size in pixels,
-    which view it is and from where, and the ship's time it was asked at."""
+    """A picture the painter drew: its id, its media type and bytes, its size in pixels,
+    which view it is and from where, the ship's time it was asked at, and the seat that
+    asked it (package 135, step 2: the hull's id and the station; "" from a painter that
+    keeps none)."""
 
     id: str
     media_type: str
@@ -139,7 +163,9 @@ class Picture:
     view: str
     facing: str
     stamp: str
-    span: str = ""  # the chart's span (package 45): a key of SPANS, or "" for the page's view
+    span: str = ""  # the chart's span (package 45): a key of SPANS, or "" fitted to her track
+    hull: str = ""
+    station: str = ""
 
     def note(self) -> dict[str, Any]:
         """What is kept of it in the transcript: everything but the picture."""
@@ -179,6 +205,8 @@ class Picture:
 
 
 class Painter(Protocol):
+    """A painter that draws one picture whoever asks: a test's stand-in."""
+
     def paint(self, view: str, facing: str, stamp: str, span: str = "") -> Picture | str:
         """A picture of the view, or the words why there is none."""
         ...
@@ -186,10 +214,23 @@ class Painter(Protocol):
     def get(self, picture_id: str) -> Picture | None: ...
 
 
-_PAINTERS: weakref.WeakKeyDictionary[Any, Painter] = weakref.WeakKeyDictionary()
+class SeatPainter(Protocol):
+    """The server's painter (package 135, step 2): each picture drawn from the asking seat's
+    own hull (`freesail.ui.painter.Painter`)."""
+
+    def paint_for(
+        self, world: Any, seat: Seat, view: str, facing: str, stamp: str, span: str = ""
+    ) -> Picture | str:
+        """A picture of the seat's own view, or the words why there is none."""
+        ...
+
+    def get(self, picture_id: str) -> Picture | None: ...
 
 
-def set_painter(world: Any, painter: Painter | None) -> None:
+_PAINTERS: weakref.WeakKeyDictionary[Any, Painter | SeatPainter] = weakref.WeakKeyDictionary()
+
+
+def set_painter(world: Any, painter: Painter | SeatPainter | None) -> None:
     """The driver's painter for its World (the browser's server); None takes it away. Kept
     beside the World and not on it, so that a save or a checkpoint never holds it."""
     from freesail.world.hulls import world_of
@@ -201,7 +242,7 @@ def set_painter(world: Any, painter: Painter | None) -> None:
         _PAINTERS[world] = painter
 
 
-def painter_of(world: Any) -> Painter | None:
+def painter_of(world: Any) -> Painter | SeatPainter | None:
     from freesail.world.hulls import world_of
 
     return _PAINTERS.get(world_of(world))
@@ -256,8 +297,8 @@ def facing_of(words: str) -> tuple[float | None, str]:
 
 
 def span_of(words: str) -> str:
-    """The chart's span from the tool's words: a key of `SPANS`, or "" for none (the
-    page's own view). Refused in words otherwise."""
+    """The chart's span from the tool's words: a key of `SPANS`, or "" for none (fitted to
+    her track). Refused in words otherwise."""
     w = " ".join(str(words or "").lower().split()).removeprefix("the ").removesuffix(" span")
     if w in ("", "page", "the page's view", "as shown", "current"):
         return ""
@@ -270,20 +311,36 @@ def span_of(words: str) -> str:
     )
 
 
-def paint(world: Any, view: str, facing: str = "", span: str = "") -> Picture | str:
-    """The picture of a view through the World's painter, or the words why there is
-    none (no page open, the page did not answer, a picture too large)."""
+def seat_of(world: Any, station: str = "") -> Seat:
+    """The seat a tool asks from: the hull its World handle reads as its own, and the
+    station (package 135, step 2)."""
+    hull = getattr(world, "own", None)
+    return Seat(hull, str(getattr(hull, "id", "") or ""), str(station or ""))
+
+
+def paint(
+    world: Any, view: str, facing: str = "", span: str = "", station: str = ""
+) -> Picture | str:
+    """The picture of a view through the World's painter, drawn from the asking seat's own
+    hull (`seat_of`), or the words why there is none (no painter, no browser to draw in, a
+    hull that cannot be drawn, a picture too large)."""
     from freesail import units
+    from freesail.world.hulls import world_of
 
     painter = painter_of(world)
     if painter is None:
-        return "No browser is open on this game (the picture is drawn by the open page)"
+        return "This game has no painter (pictures are drawn by the game's own server)"
     stamp = units.time_stamp(world.clock.ship_time)
+    paint_for = getattr(painter, "paint_for", None)
+    if paint_for is not None:
+        return paint_for(world_of(world), seat_of(world, station), view, facing, stamp, span)
+    # a stand-in of a test's own, which draws whoever asks
+    stand_in: Any = painter
     try:
-        return painter.paint(view, facing, stamp, span)
+        return stand_in.paint(view, facing, stamp, span)
     except TypeError:
-        # a painter of a test's own, from before the span (package 45)
-        return painter.paint(view, facing, stamp)
+        # a stand-in from before the span (package 45)
+        return stand_in.paint(view, facing, stamp)
 
 
 # Why a picture is not shown by a door (package 98, step 4), for `not_shown`.
@@ -297,7 +354,7 @@ def not_shown(value: dict[str, Any], why: str) -> dict[str, Any]:
     its size in pixels as if it had been sent."""
     pic = value.get("picture") if isinstance(value.get("picture"), dict) else {}
     if pic.get("view") == CHART:
-        what = f"the chart ({SPAN_WORDS.get(str(pic.get('span') or ''), 'as the page has it')})"
+        what = f"the chart ({SPAN_WORDS.get(str(pic.get('span') or ''), 'fitted to her track')})"
     else:
         what = f"the ship seen from {pic.get('facing') or 'abeam'}"
     stamp = f" at {pic['stamp']}" if pic.get("stamp") else ""

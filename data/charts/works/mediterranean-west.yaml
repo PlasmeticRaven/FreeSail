@@ -1,26 +1,85 @@
-# The modern works in the land's height model, by place (package 147; the lead's ruling of
-# 2026-12-11, D, under the owner's V-g38): the model is a surface model of today, and its
-# breakwaters, cranes, chimneys and buildings are not the period's land. Where the historical
-# chart has sea, the heights layer holds nothing, so a work there is never drawn. On the chart's
-# land seen from the water, a work is taken out by a box here: within it the land takes the
-# ground under the works, the 20th percentile of the model's samples within 150 m, where that
-# stands lower than the sample (tools/build_heights.py, `build_ground`); the build lists each
-# box's samples old beside new.
+# The modern works in the land's height model, by place (package 147; the lead's rulings of
+# 2026-12-11, D and 19:46 A2, under the owner's V-g38): the model is a surface model of today,
+# and its tanks, chimneys and buildings are not the period's land.
 #
-# Each work: an id, a name, a box (south, north, west, east in degrees), and its reason with
-# the source that places it. A box is judgement; its place is not.
-works: []
+# A work is taken out by its own footprint, found in the model itself, never by a box laid
+# over a hill (tools/build_heights.py, `build_ground`). Within a work's area a sample is
+# lowered only where the model shows a work there: a compact bump over the surface opened by a
+# disk of 90 m, on ground whose relief within 150 m is small. A plane or a concave flank is
+# left exactly as it was, and so is a ridge or a hill, its crest too. The lowering is tapered
+# over three samples from the area's edge and from the natural ground a work names. The build
+# lists each work old beside new, with the greatest step between neighbouring samples in the
+# model, in the ground, and the greatest the taking out leaves that the model had not.
+#
+# The rule's limit: ground of relief (over 30 m within 150 m) keeps the model's surface
+# exactly, but a knoll of less relief within an area, narrower than the opening's disk, reads
+# as a work and may lose the bump of its top over the disk. So an area is drawn about the
+# works' own ground, a valley's floor or a town's plain, and never about a hill.
+#
+# Each work: an id, a name, an area (south, north, west, east in degrees: where the works
+# stand, not what is lowered), and its reason with the source that places it. An area is
+# judgement; its place is not. A work may name natural ground within its area (`except`: a
+# hill the town is built over) that keeps the model's surface whatever its relief.
+works:
+  - id: escombreras-tanks
+    name: the tank farm of the valley of Escombreras
+    area: {south: 37.570, north: 37.590, west: -0.945, east: -0.920}
+    reason: >-
+      Round tanks standing 10 to 20 m over the valley's floor, seen from the water off the
+      mouth of the valley; the place is the lead's reader's shaded picture of the model
+      (package 147, the list for step 1b, item 8, and the list of 19:46, A2: more tanks east
+      of the first box, about 37.580 N 0.925 W), the tanks being a refinery's of the
+      twentieth century on the period's open valley. The area is the valley's floor and the
+      hillsides about it; the hills keep the model's surface by their relief.
+  - id: cartagena-town-roofs
+    name: the roofs of the modern town of Cartagena
+    area: {south: 37.5955, north: 37.6125, west: -0.995, east: -0.957}
+    reason: >-
+      The town's roofs read 5 to 15 m over their ground and are seen from the harbour's mouth
+      (the lead's reader, package 147, the list for step 1b, item 8, and the list of 19:46,
+      A2: roofs outside the first box, about 37.605 N 0.965 W and 37.610 N 0.960 W). The
+      area is the plain the old town and the modern Ensanche stand on, the arsenal's made
+      ground east of its basin within it (west of the basin the arsenal is the period's own
+      work, and is left);
+      the five hills of the town keep the model's surface (each the samples of 25 m and more
+      about its top, and 90 m more, by the build's own measure of the model; the names by
+      place, judgement).
+    except:
+      - name: the hill of the Concepcion, the castle (66 m)
+        box: {south: 37.5981, north: 37.6041, west: -0.9855, east: -0.9768}
+      - name: the hill of Despenaperros (57 m)
+        box: {south: 37.5989, north: 37.6041, west: -0.9761, east: -0.9693}
+      - name: the Molinete (34 m)
+        box: {south: 37.6017, north: 37.6041, west: -0.9878, east: -0.9843}
+      - name: the hill of San Jose (37 m)
+        box: {south: 37.6031, north: 37.6058, west: -0.9811, east: -0.9773}
+      - name: Monte Sacro (42 m)
+        box: {south: 37.6036, north: 37.6058, west: -0.9836, east: -0.9804}
+
+  - id: cartagena-north-roofs
+    name: the roofs of the suburbs north of the town
+    area: {south: 37.6080, north: 37.6200, west: -1.000, east: -0.957}
+    reason: >-
+      The suburbs north of the old town's walls, built on the plain in the twentieth century;
+      their roofs read over their ground (the lead's reader, the list of 19:46, A2: about
+      37.615 N 0.995 W). The area meets the town's, overlapping it by 0.0045 degrees so that
+      neither's taper leaves a seam; the piece's box ends at 37.62 N.
 
 # What stays unmended, and why. In the pieces built:
 unmended:
   - piece: cartagena
     what: >-
-      The industry of the valley of Escombreras (a refinery, its tanks and the power stations
-      east of the town), the modern town's blocks, and the container and bulk quays of the
-      harbour.
+      The bay of Escombrera's made ground: the basin's fill and its quays, which the chart's
+      harbour patch has as land (carried fault 99: the patch is built from today's surveys).
     why: >-
-      No source in hand places them (package 147's step 1), and the model shows none standing
-      out of its ground. At 1" a single work is smoothed into its ground. No sample in the box
-      stands 30 m over the median of its 5 by 5 neighbours, and those over 15 m lie on the
-      hillsides of the Roldan massif and Escombrera, not on works. The quays the chart has as
-      sea hold nothing. The rest stand as the model has them until a source places a box.
+      The chart has it as land above the highest tide, so the layer holds it, as flat made
+      ground: 2,434 samples under 30 m (the lead's reader). It is the chart's land, not a
+      work on it; it is mended with the patch, by fault 99, and not here.
+  - piece: cartagena
+    what: >-
+      The container and bulk quays the chart has as sea, and the power stations and the rest
+      of the valley's works that stand on ground of relief.
+    why: >-
+      Where the chart has sea the layer holds nothing, so a quay there is never drawn. A work
+      on a hillside, where the opened surface's relief within 150 m passes 30 m, keeps the
+      model's surface: the rule cannot tell it from the hill without lowering the hill.
