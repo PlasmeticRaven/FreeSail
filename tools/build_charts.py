@@ -33,8 +33,9 @@ that are built. The steps of a region's build, as the study lists them:
    more than `OVERRIDE_TOLERANCE_M`, the place is printed.
 4. **Derive** the distance-to-shore field (a chamfer transform of the land mask at levels
    2 and 3), a per-tile minimum depth, and the 0.25° feature index.
-5. **Write** the tiles, the coast, the manifest with the attribution block the game shows
-   in its about text, and a report.
+5. **Write** the tiles, the coast, the manifest with the attribution block (sent to the page
+   in `/api/chart`'s answer, for the game's credits section, not yet built: the lead's
+   fault 98), and a report.
 
 The tiles are `tiles/<level>/<south_sec>_<west_sec>.npz`, named by their south-west
 corner in integer arc-seconds (an integer at every level, since a tile's span is 512
@@ -123,6 +124,9 @@ ALLOWED_LICENCES: dict[str, str] = {
     "OGL-3.0": "Open Government Licence v3.0",
     "LGPL-3.0": "GNU Lesser General Public License v3.0",
     "SHOM-IGN-Histolitt": "SHOM-IGN Histolitt conditions (named per-source permission)",
+    "Copernicus-DEM-GLO-30-F": (
+        "Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free & Open"
+    ),
 }
 
 SOURCES: dict[str, dict[str, Any]] = {
@@ -144,8 +148,10 @@ SOURCES: dict[str, dict[str, Any]] = {
         "licence_text": "docs/references/licences/cc-by-4.0.txt",
         "attribution": (
             "EMODnet Bathymetry Consortium (2024): EMODnet Digital Bathymetry (DTM 2024), "
-            "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1. "
-            "Do not use for navigation."
+            "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1, licensed under "
+            "the Creative Commons Attribution 4.0 International licence (CC BY 4.0, "
+            "https://creativecommons.org/licenses/by/4.0/); changed here: resampled to the "
+            "chart's grids and merged with other sources. Do not use for navigation."
         ),
         "datum": "lowest astronomical tide",
         "home": "https://emodnet.ec.europa.eu/en/emodnet-bathymetry-dtm-2024-release",
@@ -173,7 +179,56 @@ SOURCES: dict[str, dict[str, Any]] = {
             "the French shoreline where needed (not fetched in this build: see the manifest)"
         ],
     },
+    # package 147: the land's heights for the view, written by tools/build_heights.py into a
+    # layer of their own (data/charts/heights/), never into the tiles above; this tool
+    # fetches nothing of it and carries its fetches from the last manifest
+    "copernicus_dem_glo30": {
+        "name": "Copernicus DEM GLO-30 Public (the Copernicus WorldDEM-30), 2021 release",
+        "licence": "Copernicus-DEM-GLO-30-F",
+        "licence_text": "docs/references/licences/copernicus-dem-glo-30.md",
+        "attribution": (
+            "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence "
+            "and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; "
+            "all rights reserved. The organisations in charge of the Copernicus programme by "
+            "law or by delegation do not incur any liability for any use of the Copernicus "
+            "WorldDEM-30."
+        ),
+        "datum": "the EGM2008 geoid (raised to the chart's datum by the build)",
+        "home": "https://registry.opendata.aws/copernicus-dem/",
+        "used_for": ["the land's heights layer (tools/build_heights.py), for the view"],
+    },
 }
+
+
+# The manifest's head, the words above its YAML: what it is, and what its `build_hash` is
+MANIFEST_HEAD = (
+    "# The chart data's manifest (spec M5 §10; C §5.2), written by tools/build_charts.py.\n"
+    "# Every source with its licence, attribution, URL, retrieval date and checksum; the\n"
+    "# regions and their tiles; the attribution block, sent in /api/chart's answer for the\n"
+    "# game's credits section (not yet built: fault 98). build_hash: the hash of the last\n"
+    "# FULL build by this tool (its code, the features, the overrides and the sources'\n"
+    "# fetches); a heights build leaves it.\n"
+)
+
+
+def attribution_text() -> str:
+    """The attribution block (the manifest's `attribution`, sent to the client in
+    `/api/chart`'s answer, for the game's credits section, not yet built: the lead's fault
+    98, the owner's word of 2026-12-11): the sources the
+    chart's data are made from, the period sources, and (package 147) the land's height
+    model's notice and the liability sentence its licence requires in the notice the data
+    go out under."""
+    return (
+        "Chart data built from open sources, not for navigation. "
+        + " ".join(
+            SOURCES[sid]["attribution"]
+            for sid in ("gebco_2025", "emodnet_dtm_2024", "copernicus_dem_glo30")
+        )
+        + " The period features and patches are transcribed from the charts and pilots "
+        "named in data/charts/features and data/charts/overrides, whose scans are not "
+        "distributed here."
+    )
+
 
 # ---------------------------------------------------------------------------
 # The regions' recipes
@@ -2891,6 +2946,13 @@ class Build:
         regions = dict(regions)
         for name, spec in (last.get("regions") or {}).items():
             if name in regions:
+                if spec.get("heights"):
+                    # package 147: a region's heights layer was built on its depth tiles'
+                    # land; rebuilt, the layer is dropped and must be built again
+                    self.log(
+                        f"The region {name} is rebuilt: its heights layer is dropped; build "
+                        "it again with tools/build_heights.py."
+                    )
                 continue
             if name not in REGIONS:
                 self.log(f"The last manifest's region {name} is not in REGIONS: dropped.")
@@ -2970,13 +3032,7 @@ class Build:
         for sid in SOURCES:
             for f in sources[sid]["fetched"]:
                 h.update(str(f["sha256"]).encode())
-        attribution = (
-            "Chart data built from open sources, not for navigation. "
-            + " ".join(SOURCES[sid]["attribution"] for sid in ("gebco_2025", "emodnet_dtm_2024"))
-            + " The period features and patches are transcribed from the charts and pilots "
-            "named in data/charts/features and data/charts/overrides, whose scans are not "
-            "distributed here."
-        )
+        attribution = attribution_text()
         manifest = {
             "format": 1,
             "built": _today(),
@@ -3017,12 +3073,7 @@ class Build:
 
         def write() -> None:
             path.write_text(
-                "# The chart data's manifest (spec M5 §10; C §5.2), written by "
-                "tools/build_charts.py.\n"
-                "# Every source with its licence, attribution, URL, retrieval date and "
-                "checksum; the\n"
-                "# regions and their tiles; the attribution block the game shows in its "
-                "about text.\n"
+                MANIFEST_HEAD
                 + yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True, width=100),
                 encoding="utf-8",
             )

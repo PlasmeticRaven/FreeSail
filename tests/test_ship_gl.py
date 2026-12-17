@@ -5,8 +5,9 @@ the page and in the suite's Chromium, with no picture's bytes pinned (the lead's
 on its own record, the words under the pointer at set pixels, the dashes at the share the
 stylesheet gives them, and what the page does with no WebGL2 or with its context lost.
 
-- **The switch.** The SVG view is the default; `?view=webgl` and the key g put the canvas over
-  it, the SVG drawing no figures under it, and back.
+- **The switch.** The SVG view is the default, and the key g does nothing on it (step 1b);
+  `?view=webgl` puts the canvas over it, the SVG drawing no figures under it, and there the key
+  g turns it off and on again.
 - **The caption** in its own band above the view, fitted to its width at a narrow window.
 - **The words under the pointer** over the canvas are the SVG's title at the same point: a
   sail's in its middle, none over the sky or the sea; and every figure's words
@@ -20,6 +21,10 @@ stylesheet gives them, and what the page does with no WebGL2 or with its context
 - **A context lost** is drawn by the SVG with a note, and the canvas taken up again when the
   browser gives it back; **a browser that gives no WebGL2** draws the SVG with a note.
 - **Her hull kept** from one snapshot's mesh to the next (`ShipGL.meshOf`).
+- **A sail aback held by her masts** (step 1b): the frigate hove to by the game, the
+  hermaphrodite brig's yards square to a wind on her bow, the tartane's two lateens aback; no
+  mast through a sail aback's drawn cloth, none of the cloth within its mast, and a square sail
+  aback resting on its mast.
 
 Skipped cleanly where Playwright, its browser, Pillow or WebGL2 is missing.
 """
@@ -30,6 +35,7 @@ import base64
 import io
 import json
 import math
+from collections import Counter
 
 import pytest
 
@@ -193,14 +199,13 @@ def test_the_svg_is_the_default_and_the_webgl_view_is_behind_its_switch(gl_brows
         first = pg.evaluate(DRAWN)
         assert not first["canvas"] and not first["band"]
         assert first["figures"] > 100 and first["svgCaption"] == 1
-        pg.keyboard.press("g")  # the key: the canvas over the view, the SVG drawing no figures
-        pg.wait_for_function("!document.getElementById('ship-gl').hidden")
-        on = pg.evaluate(DRAWN)
-        assert on["figures"] == 0 and on["svgCaption"] == 0 and on["band"]
-        assert "viewed from" in on["words"]
-        pg.keyboard.press("g")  # and back
-        pg.wait_for_function("document.getElementById('ship-gl').hidden")
-        assert pg.evaluate(DRAWN)["figures"] == first["figures"]
+        # the key is dead on a page opened without the switch (step 1b): g, then a point of
+        # the view's turn (], which draws her anew), and the SVG draws her still
+        pg.keyboard.press("g")
+        pg.keyboard.press("]")
+        turned = pg.evaluate(DRAWN)
+        assert not turned["canvas"] and not turned["band"]
+        assert turned["figures"] > 100 and turned["svgCaption"] == 1
         assert not pg.errors
     finally:
         pg.close()
@@ -227,6 +232,16 @@ def test_the_svg_is_the_default_and_the_webgl_view_is_behind_its_switch(gl_brows
         shot = pg.locator("#ship-panel").screenshot()
         img = PIL_Image.open(io.BytesIO(shot))
         floors(np.asarray(img.convert("RGB"), dtype=np.float64), "the WebGL view in the page")
+        # the key, live on this page: off, the SVG drawing her and the caption in it
+        pg.keyboard.press("g")
+        pg.wait_for_function("document.getElementById('ship-gl').hidden")
+        off = pg.evaluate(DRAWN)
+        assert off["figures"] > 100 and off["svgCaption"] == 1 and not off["band"]
+        pg.keyboard.press("g")  # and on again
+        pg.wait_for_function("!document.getElementById('ship-gl').hidden")
+        on = pg.evaluate(DRAWN)
+        assert on["figures"] == 0 and on["svgCaption"] == 0 and on["band"]
+        assert "viewed from" in on["words"]
         assert not pg.errors
     finally:
         pg.close()
@@ -509,6 +524,9 @@ def test_her_hull_is_kept_from_one_snapshots_mesh_to_the_next(gl_harness):
 LOG_SAYS = (
     """(w) => [...document.querySelectorAll('#log-list *')].some(n => n.textContent.includes(w))"""
 )
+# the panel's own notice, where the view was asked for and is not drawn (step 1b), or ""
+NOTICE = """() => { const n = document.getElementById('ship-notice');
+  return n && !n.hidden ? n.textContent : ''; }"""
 
 
 def test_a_lost_context_is_drawn_by_the_svg_and_taken_up_again(gl_browser, gl_game):
@@ -522,11 +540,13 @@ def test_a_lost_context_is_drawn_by_the_svg_and_taken_up_again(gl_browser, gl_ga
         pg.wait_for_function("document.querySelectorAll('#ship-view g.rig > *').length > 100")
         lost = pg.evaluate(DRAWN)
         assert not lost["canvas"] and lost["svgCaption"] == 1
-        assert pg.evaluate(LOG_SAYS, "WebGL context was lost")
+        # said on the panel in plain words (step 1b), not in the ship's log
+        assert "stopped drawing the new view" in pg.evaluate(NOTICE)
+        assert not pg.evaluate(LOG_SAYS, "WebGL")
         pg.evaluate("window.__lose.restoreContext()")
         pg.wait_for_function("!document.getElementById('ship-gl').hidden")
         back = pg.evaluate(DRAWN)
-        assert back["figures"] == 0 and back["band"]
+        assert back["figures"] == 0 and back["band"] and pg.evaluate(NOTICE) == ""
         # drawn again: the figures' pass has her in it
         drawn = pg.evaluate(
             """() => {
@@ -552,13 +572,294 @@ NO_WEBGL2 = """
 """
 
 
+# the view's work over three more draws: her skeleton and mesh laid, and its canvas drawn
+TRIED = """() => {
+  const A = window.FreeSailApp, G = window.ShipGL, n = {meshOf: 0, render: 0};
+  const kept = {meshOf: G.meshOf, render: G.render};
+  ['meshOf', 'render'].forEach(k => {
+    G[k] = function () { n[k]++; return kept[k].apply(this, arguments); };
+  });
+  A.drawShip(); A.drawShip(); A.drawShip();
+  Object.assign(G, kept);
+  return n;
+}"""
+
+
 def test_a_browser_with_no_webgl2_draws_the_svg(gl_browser, gl_game):
+    """The SVG draws her and the panel says why in plain words (step 1b), and the view is
+    found wanting once: no later draw lays her mesh or tries the canvas again."""
     pg = open_page(gl_browser, gl_game, "?view=webgl", init=NO_WEBGL2)
     try:
         drawn = pg.evaluate(DRAWN)
         assert not drawn["canvas"] and not drawn["band"]
         assert drawn["figures"] > 100 and drawn["svgCaption"] == 1
-        assert pg.evaluate(LOG_SAYS, "gives the ship's view no WebGL2")
+        assert "cannot draw the new view" in pg.evaluate(NOTICE)
+        assert not pg.evaluate(LOG_SAYS, "WebGL")
+        assert pg.evaluate(TRIED) == {"meshOf": 0, "render": 0}
+        assert pg.evaluate(DRAWN)["figures"] > 100
         assert not pg.errors
     finally:
         pg.close()
+
+
+# ---------------------------------------------------------------------------
+# The sun's stand-in reads no true place (step 1b, by value)
+# ---------------------------------------------------------------------------
+
+# the light the page hands the view (`render`'s `light`) as the snapshot stands, with a true
+# place planted in it, and with her reckoned latitude moved; the snapshot put back after
+PLANTED = """() => {
+  const A = window.FreeSailApp, G = window.ShipGL, real = G.render, seen = [];
+  G.render = function (c, sk, f, h, o) {
+    seen.push(o && o.light ? Array.from(o.light) : null);
+    return real.apply(this, arguments);
+  };
+  const kept = A.state.snapshot, snap = JSON.parse(JSON.stringify(kept));
+  A.state.snapshot = snap;
+  A.drawShip();
+  // her true place, as the engine knows it and never sends: on the plane, 50 and 40 miles off,
+  // and on the sphere, twenty degrees off in each
+  const s = snap.ship, rk = snap.reckoning || null;
+  s.x = (s.x || 0) + 92600;
+  s.y = (s.y || 0) - 74080;
+  const lat = rk ? rk.lat_deg + 20 : 70, lon = rk ? rk.lon_deg - 20 : -25;
+  Object.assign(s, {lat_deg: lat, lon_deg: lon, position: {lat_deg: lat, lon_deg: lon}});
+  snap.position = {lat_deg: lat, lon_deg: lon};
+  snap.truth = {x: s.x, y: s.y, lat_deg: lat, lon_deg: lon};
+  A.drawShip();
+  // her reckoning moved twenty degrees: the sun the page works from it moves
+  if (rk) rk.lat_deg += 20;
+  A.drawShip();
+  G.render = real;
+  A.state.snapshot = kept;
+  A.drawShip();
+  return {seen, reckoned: !!rk};
+}"""
+
+
+def test_a_true_place_planted_in_the_snapshot_does_not_move_the_sun(gl_browser, gl_game):
+    """The sun's stand-in (app.js, `sunStandIn`) works from her reckoning and the ship's clock
+    alone: a true place planted in the snapshot, on the plane and on the sphere, leaves the
+    light the page hands the view as it was, to the bit; her reckoning moved, it moves. (The true
+    guard is the server's, which sends no true place: tests/test_view_payload.py.)"""
+    pg = open_page(gl_browser, gl_game, "?view=webgl")
+    try:
+        got = pg.evaluate(PLANTED)
+        assert got["reckoned"], "the game served gives her no reckoning"
+        before, planted, moved = got["seen"]
+        assert before is not None and planted == before
+        assert moved is not None
+        assert max(abs(a - b) for a, b in zip(moved, before, strict=True)) > 0.05
+        assert not pg.errors
+    finally:
+        pg.close()
+
+
+# ---------------------------------------------------------------------------
+# A sail aback, held by her masts (step 1b)
+# ---------------------------------------------------------------------------
+
+# her masts as the view holds a sail on them, each of a stick's whole run of its class
+# (client/shipgl.js, `MAST_RUNS`), and their radius, 1/72 of that run (`SPAR_RADIUS`)
+MAST_CLASSES = ("mast", "topmast", "topgallant_mast", "royal_mast", "bowsprit", "jib_boom")
+STANDING = ("mast", "topmast", "topgallant_mast", "royal_mast")  # a sail's own stick's
+RADIUS_OF_RUN = 1.0 / 72.0
+THROUGH_GIVE_M = 0.0  # a mast's axis through the cloth no farther than its radius from the edge
+INSIDE_GIVE_M = 0.005  # the cloth inside its mast's round by no more than this
+RESTS_M = 0.01  # a square sail aback rests on its mast: its cloth this near the round
+
+ABACK = """(d) => {
+  const P = window.Projection, G = window.ShipGL;
+  const sk = P.buildSkeleton(d.graph, d.snap);
+  const mesh = G.meshOf(sk, {noLines: true}), F = 18, tris = {};
+  // the triangles as drawn, by the number each carries (a whole sail's, its first piece's)
+  [mesh.hull, mesh.rest].forEach(part => {
+    const a = part.fill.a;
+    for (let k = 0; k + F <= part.fill.n; k += F) {
+      (tris[a[k + 13]] = tris[a[k + 13]] || []).push([a[k], a[k + 1], a[k + 2]]);
+    }
+  });
+  const sails = [], masts = [];
+  sk.figures.forEach((f, i) => {
+    if (f.kind === 'sail' && f.backed && tris[i + 1]) {
+      sails.push({id: f.id, cls: f.cls, verts: tris[i + 1]});
+    }
+    if (f.kind === 'spar' && d.classes.includes(f.cls)) {
+      masts.push({id: f.id, cls: f.cls, pts: f.pts});
+    }
+  });
+  return {sails, masts};
+}"""
+
+
+def _hove_to_frigate() -> dict:
+    """The frigate under plain sail ten minutes, then hove to by the game a minute: her main
+    topsail and main topgallant aback."""
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+
+    world = make_world(7, "data/ships/frigate-36.yaml", Scenario(wind_speed_kn=12.0))
+    world.submit("set plain sail")
+    world.run(600)
+    world.submit("heave to")
+    world.run(60)
+    return {"graph": queries.ship_graph(world.ship), "snap": queries.snapshot(world)}
+
+
+def _aback_by_the_sails(make) -> dict:
+    """A bare ship made by `make` (its sails set and trimmed), her head north and the wind as
+    `make` gives it, its sails' forces worked once past the dwell that tells a sail aback
+    (`freesail.physics.sails.BACKED_DWELL_S`)."""
+    from test_ship_gl_depth import _rig_out, _state
+
+    from freesail.physics.sails import BACKED_DWELL_S, compute_sail_forces
+    from freesail.physics.wind import Wind, WindParams
+
+    ship, wind_from = make()
+    _rig_out(ship)
+    ship.dyn.heading = 0.0
+    wind = Wind(WindParams.from_nautical(wind_from, 8.0, gustiness=0.0, variability=0.0), None)
+    compute_sail_forces(ship, wind, dt=BACKED_DWELL_S + 1.0)
+    return _state(ship, wind_from, "starboard")
+
+
+def _brig_yards_square():
+    """The hermaphrodite brig in working sail, her yards square, the wind 60 degrees on her
+    starboard bow: her fore course, topsail and topgallant and her main topgallant aback."""
+    ship = load_ship(CLIENT.parent / "data" / "ships" / "hermaphrodite-brig.yaml")
+    for s in ship.sails.values():
+        if getattr(s, "bent", True) is False or s.in_place_of or "storm" in s.id:
+            continue
+        sq = s.cls == "square" and not any(w in s.id for w in ("royal", "sprit", "treou"))
+        if sq or s.cls in ("gaff", "lug", "lateen", "sprit"):
+            s.state = SailState.SET
+    return ship, 60.0
+
+
+def _tartane_lateens_aback():
+    """The tartane under plain sail, her lateens held to starboard and sheeted to 25 degrees,
+    the wind 60 degrees on her starboard bow: her main lateen, topsail and mizzen lateen
+    aback, the main lateen's yard on the far side of her mast from the wind."""
+    from freesail.evolutions.trim import set_sheet_angle
+
+    ship = load_ship(CLIENT.parent / "data" / "ships" / "tartane.yaml")
+    for sid in ship.groups["plain sail"]:
+        ship.sails[sid].state = SailState.SET
+    for s in ship.sails.values():
+        if s.cls == "lateen" and s.is_set:
+            s.lug_side = "starboard"
+            set_sheet_angle(ship, s, math.radians(25.0))
+    return ship, 60.0
+
+
+ABACK_POSES = {
+    "frigate-hove-to": (_hove_to_frigate, {"main.topsail", "main.topgallant"}),
+    "brig-yards-square": (
+        lambda: _aback_by_the_sails(_brig_yards_square),
+        {"fore.course", "fore.topsail", "fore.topgallant", "main.topgallant"},
+    ),
+    "tartane-lateens": (
+        lambda: _aback_by_the_sails(_tartane_lateens_aback),
+        {"main.lateen", "main.topsail", "mizzen.lateen"},
+    ),
+}
+
+
+def _through(a, d, length, tri):
+    """Where the segment from `a` along the unit `d` for `length` meets the triangle, or None."""
+    p, q, r = tri
+    e1, e2 = q - p, r - p
+    pv = np.cross(d, e2)
+    det = e1 @ pv
+    if abs(det) < 1e-12:
+        return None
+    tv = a - p
+    u = (tv @ pv) / det
+    qv = np.cross(tv, e1)
+    w = (d @ qv) / det
+    t = (e2 @ qv) / det
+    if u < 0 or w < 0 or u + w > 1 or not 0 <= t <= length:
+        return None
+    return a + d * t
+
+
+def _to_edge(p, edges) -> float:
+    """The distance from `p` to the nearest of the outline's segments."""
+    best = math.inf
+    for a, b in edges:
+        ab = b - a
+        t = max(0.0, min(1.0, float((p - a) @ ab / (ab @ ab))))
+        best = min(best, float(np.linalg.norm(p - (a + ab * t))))
+    return best
+
+
+def _cloth(verts):
+    """A sail's drawn triangles (those of no area left out), its outline (the edges one
+    triangle alone uses) and its points within that outline."""
+    v = np.asarray(verts, float).reshape(-1, 3, 3)
+    v = v[np.linalg.norm(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0]), axis=1) > 1e-9]
+    key = {}
+    for p in v.reshape(-1, 3):
+        key.setdefault(tuple(np.round(p, 6)), p)
+    uses = Counter()
+    for t in v:
+        ks = [tuple(np.round(p, 6)) for p in t]
+        for i in range(3):
+            uses[frozenset((ks[i], ks[(i + 1) % 3]))] += 1
+    rim = [tuple(e) for e, n in uses.items() if n == 1 and len(e) == 2]
+    on_rim = {k for e in rim for k in e}
+    edges = [(key[a], key[b]) for a, b in rim]
+    inner = [p for k, p in key.items() if k not in on_rim]
+    return v, edges, inner
+
+
+@pytest.mark.parametrize("pose", sorted(ABACK_POSES))
+def test_a_sail_aback_is_held_by_her_masts(gl_harness, pose):
+    """Each sail the game has aback, as the view draws it (`ShipGL.meshOf`): no mast, topmast,
+    bowsprit or jib boom passes through its cloth farther than its own radius from the cloth's
+    edge, and none of its cloth lies within its own stick's masts' round (the pilot's
+    `opts.aback`, carried in step 1b: the floor). A square sail aback rests on its mast: its
+    cloth comes to the round. On a square rig by the game's own heaving to and by the yards
+    braced square to a wind on the bow, and on a lateen rig with both lateens aback, the main's
+    yard on the far side of her mast from the wind and the mizzen's on the near."""
+    make, want = ABACK_POSES[pose]
+    d = make()
+    d["classes"] = list(MAST_CLASSES)
+    got = gl_harness.evaluate(ABACK, d)
+    assert {s["id"] for s in got["sails"]} == want
+    runs: Counter = Counter()
+    masts = []
+    for m in got["masts"]:
+        a, b = (np.asarray(p, float) for p in m["pts"])
+        stick = m["id"].split(".")[0]
+        runs[stick, m["cls"]] += float(np.linalg.norm(b - a))
+        masts.append((stick, m["cls"], m["id"], a, b))
+    faults, rests = [], {}
+    for s in got["sails"]:
+        tris, edges, inner = _cloth(s["verts"])
+        own = s["id"].split(".")[0]
+        nearest = math.inf
+        for stick, cls, mid, a, b in masts:
+            length = float(np.linalg.norm(b - a))
+            if length < 1e-6:
+                continue
+            way, r = (b - a) / length, runs[stick, cls] * RADIUS_OF_RUN
+            for t in tris:
+                hit = _through(a, way, length, t)
+                if hit is not None and _to_edge(hit, edges) > r + THROUGH_GIVE_M:
+                    faults.append((s["id"], mid, "through", round(_to_edge(hit, edges), 3)))
+            if stick != own or cls not in STANDING:
+                continue
+            for p in inner:
+                along = float((p - a) @ way)
+                if 0.0 <= along <= length:
+                    off = float(np.linalg.norm(p - a - way * along)) - r
+                    nearest = min(nearest, off)
+        rests[s["id"]] = round(nearest, 4)
+        if nearest < -INSIDE_GIVE_M:
+            faults.append((s["id"], own, "inside", round(nearest, 3)))
+        if s["cls"] == "square" and not nearest <= RESTS_M:
+            faults.append((s["id"], own, "clear of it", round(nearest, 3)))
+    print(f"\n{pose}: the cloth's nearest to its mast's round (m): {rests}")
+    assert not faults, f"{pose}: {faults}"
+    assert not gl_harness.errors
