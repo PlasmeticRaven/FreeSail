@@ -5,10 +5,9 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/long-passage` read 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
 | aback | 2 | 38 | 4 |
-| stopped or astern at the minute's sample | 2 | 3 | 4 |
+| in irons | 2 | 30 | 1 |
 | a manoeuvre failed and not followed | 1 | 26 |  |
 | aground | 1 |  | 3 |
-| in irons | 1 | 29 |  |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |
 | never: shorten or make sail | 1 | 1 |  |
@@ -16,12 +15,12 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/long-passage` read 
 | never: the lead (sounding) | 1 | 1 |  |
 | never: the private signal | 1 | 1 |  |
 | never: the reckoning | 1 | 1 |  |
-| never: the well | 1 | 1 |  |
 | refused: She has not way enough on her to stay | 1 | 1 |  |
 | stood by through: lookout.sighting | 1 | 6 |  |
 | stood by through: lookout.towards | 1 | 1 |  |
 | stood by through: ship.aback | 1 | 23 |  |
 | stood down or silenced: agent.stopped | 1 | 1 |  |
+| stopped or astern at the minute's sample | 1 |  | 1 |
 | woken for nothing: a glass | 1 | 76 |  |
 | woken for nothing: a notable event that speaks of danger | 1 | 4 |  |
 | woken for nothing: an urgent event | 1 | 34 |  |

@@ -430,9 +430,7 @@
   "orders_from": "the station's own orders",
   "aback": [],
   "in_irons": [],
-  "astern_at_the_sample": [
-   60
-  ],
+  "astern_at_the_sample": [],
   "astern_going_about": 0,
   "aground": [],
   "failed": [],
@@ -545,12 +543,14 @@
   },
   "key_orders_never": [
    "the lead (sounding)",
-   "the well",
    "the chart or what lies ahead",
    "the reckoning",
    "the private signal",
    "a hail",
    "shorten or make sail"
+  ],
+  "key_orders_never_no_cause": [
+   "the well"
   ]
  },
  "stood_down": [],

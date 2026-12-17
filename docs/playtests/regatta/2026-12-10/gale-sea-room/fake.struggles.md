@@ -18,8 +18,8 @@ Read from `docs/playtests/regatta/2026-12-10/gale-sea-room/fake` (its row, its l
 ## The ship not in hand
 
 - Aback: 445 minutes; 2 h 32 m for 1 min; 2 h 34 m for 1 min; 2 h 36 m for 1 min; 2 h 38 m for 1 min; 2 h 41 m for 1 min; 2 h 43 m for 1 min; 2 h 45 m for 1 min; 2 h 47 m for 1 min; 2 h 50 m for 1 min; 2 h 52 m for 1 min; 2 h 54 m for 1 min; 2 h 56 m for 1 min
-- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 467 minutes; 2 h 39 m for 2 min; 2 h 48 m for 2 min; 3 h 00 m for 3 min; 3 h 16 m for 4 min; 3 h 42 m for 2 min; 4 h 10 m for 2 min; 4 h 26 m for 2 min; 5 h 05 m for 2 min; 5 h 34 m for 2 min; 5 h 37 m for 2 min; 5 h 50 m for 2 min; 6 h 00 m for 3 min
-- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 273; 0 h 04 m; 2 h 33 m; 2 h 35 m; 2 h 42 m; 2 h 44 m; 2 h 46 m; 2 h 51 m; 2 h 53 m; 2 h 55 m; 2 h 58 m; 3 h 04 m; 3 h 06 m
+- In irons (two minutes or more together under half a knot ahead, stopped or astern, aback or not; not hove to, heaving to, at anchor, aground or lost; no tack or wear in hand that came round): 1132 minutes; 2 h 32 m for 5 min (of which aback: 3); 2 h 38 m for 19 min (of which aback: 9); 2 h 58 m for 53 min (of which aback: 24); 3 h 52 m for 6 min (of which aback: 4); 3 h 59 m for 6 min (of which aback: 3); 4 h 06 m for 11 min (of which aback: 5); 4 h 18 m for 13 min (of which aback: 6); 4 h 32 m for 8 min (of which aback: 4); 4 h 41 m for 8 min (of which aback: 4); 4 h 50 m for 6 min (of which aback: 3); 4 h 57 m for 6 min (of which aback: 3); 5 h 04 m for 6 min (of which aback: 3)
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 48; 0 h 04 m; 6 h 09 m; 6 h 20 m; 6 h 27 m; 6 h 29 m; 6 h 36 m; 6 h 38 m; 6 h 40 m; 6 h 42 m; 7 h 01 m; 7 h 03 m; 7 h 05 m
 - Stopped or astern while a tack or wear came round: 0 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 2 h 39 m Her sails aback; she had no way on to lose.; 2 h 48 m Her sails aback; she had no way on to lose.; 2 h 57 m Her sails aback; she had no way on to lose.; 3 h 01 m Her sails aback; she had no way on to lose.; 3 h 58 m Her sails aback; she had no way on to lose.; 6 h 01 m Her sails aback; she had no way on to lose.; 6 h 10 m Her sails aback; she had no way on to lose.; 6 h 19 m Her sails aback; she had no way on to lose.; 6 h 21 m Her sails aback; she had no way on to lose.; 6 h 28 m Taken aback: the sails pressed against the masts and she lost her way.; 6 h 30 m Taken aback: the sails pressed against the masts and she lost her way.; 6 h 39 m Her sails aback; she had no way on to lose.
@@ -106,6 +106,7 @@ Of 2 sentences of its own, 0 were judged by the claims' table and **2 could not 
 
 - Tools never called: read_log, readings, state, library, hand_over, handover_note, stand_down, read_journal, opt_out, answer, shelve
 - Orders and readings never given: the lead (sounding), the well, a fix or a bearing, the chart or what lies ahead, the reckoning, the private signal, a hail, shape a course
+- Never given, and the run gave no cause (out of soundings; no water in her, no leak): none
 
 ## Stood down, paused or silenced: 0
 

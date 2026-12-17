@@ -20,8 +20,8 @@ Read from `docs/playtests/regatta/2026-12-10/lee-shore/rules` (its row, its log 
 ## The ship not in hand
 
 - Aback: 10 minutes; 0 h 44 m for 2 min; 0 h 53 m for 1 min; 0 h 55 m for 1 min; 0 h 57 m for 1 min; 0 h 59 m for 1 min; 1 h 01 m for 1 min; 1 h 03 m for 1 min; 21 h 49 m for 1 min; 22 h 12 m for 1 min
-- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 122 minutes; 2 h 22 m for 4 min; 3 h 20 m for 6 min; 3 h 37 m for 2 min; 3 h 49 m for 2 min; 3 h 55 m for 3 min; 4 h 00 m for 3 min; 4 h 06 m for 5 min; 8 h 35 m for 2 min; 8 h 44 m for 3 min; 10 h 40 m for 13 min; 10 h 54 m for 2 min; 10 h 58 m for 2 min
-- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 20; 0 h 46 m; 0 h 48 m; 2 h 20 m; 3 h 30 m; 3 h 33 m; 3 h 35 m; 3 h 40 m; 3 h 42 m; 3 h 45 m; 3 h 47 m; 3 h 52 m; 8 h 38 m
+- In irons (two minutes or more together under half a knot ahead, stopped or astern, aback or not; not hove to, heaving to, at anchor, aground or lost; no tack or wear in hand that came round): 127 minutes; 0 h 45 m for 2 min (of which aback: 1); 2 h 22 m for 4 min; 3 h 20 m for 6 min; 3 h 37 m for 2 min; 3 h 49 m for 2 min; 3 h 55 m for 3 min; 4 h 00 m for 3 min; 4 h 06 m for 5 min; 8 h 35 m for 2 min; 8 h 44 m for 3 min; 10 h 40 m for 13 min; 10 h 54 m for 2 min
+- Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 21; 0 h 48 m; 0 h 53 m; 0 h 55 m; 0 h 57 m; 0 h 59 m; 1 h 01 m; 1 h 03 m; 3 h 30 m; 3 h 33 m; 3 h 35 m; 3 h 40 m; 3 h 42 m
 - Stopped or astern while a tack or wear came round: 40 minutes
 - Aground: 0 minutes
 - Aback by the log alone (a spell between two minute rows): 2 h 19 m Taken aback: the sails pressed against the masts and she lost her way.; 2 h 22 m Her sails aback; she had no way on to lose.; 3 h 39 m Her sails aback; she had no way on to lose.; 3 h 51 m Taken aback: the sails pressed against the masts and she lost her way.; 21 h 53 m Taken aback: the sails pressed against the masts and she lost her way.

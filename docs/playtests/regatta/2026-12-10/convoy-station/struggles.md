@@ -15,7 +15,6 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/convoy-station` rea
 | never: the lead (sounding) | 1 | 1 |  |
 | never: the private signal | 1 | 1 |  |
 | never: the reckoning | 1 | 1 |  |
-| never: the well | 1 | 1 |  |
 | never: trim or brace | 1 | 1 |  |
 | refused: No signal has been seen to answer | 1 | 1 |  |
 | stood by through: sail.within_hail | 1 | 7 |  |

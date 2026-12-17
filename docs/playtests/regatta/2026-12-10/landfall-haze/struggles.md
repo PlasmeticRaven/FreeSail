@@ -4,7 +4,6 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/landfall-haze` read
 
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
-| stopped or astern at the minute's sample | 2 | 8 | 2 |
 | aback | 1 | 1 |  |
 | aground | 1 | 10 |  |
 | never: a fix or a bearing | 1 | 1 |  |

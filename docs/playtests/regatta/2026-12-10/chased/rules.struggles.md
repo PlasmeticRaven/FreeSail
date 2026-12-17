@@ -20,7 +20,7 @@ Read from `docs/playtests/regatta/2026-12-10/chased/rules` (its row, its log as 
 ## The ship not in hand
 
 - Aback: 2 minutes; 1 h 50 m for 2 min
-- In irons (two minutes or more together under half a knot ahead, stopped or astern; not hove to, heaving to, at anchor or aground; no tack or wear in hand that came round): 0 minutes
+- In irons (two minutes or more together under half a knot ahead, stopped or astern, aback or not; not hove to, heaving to, at anchor, aground or lost; no tack or wear in hand that came round): 0 minutes
 - Stopped or astern at the minute's sample (a minute alone, with headway the minute before and after): 0
 - Stopped or astern while a tack or wear came round: 1 minutes
 - Aground: 0 minutes

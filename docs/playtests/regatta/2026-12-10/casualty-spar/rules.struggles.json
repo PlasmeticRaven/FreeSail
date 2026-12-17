@@ -77,12 +77,11 @@
    {
     "from": 10920,
     "until": 10980,
-    "minutes": 2
+    "minutes": 2,
+    "aback": 0
    }
   ],
-  "astern_at_the_sample": [
-   60
-  ],
+  "astern_at_the_sample": [],
   "astern_going_about": 0,
   "aground": [],
   "failed": [
@@ -123,7 +122,6 @@
   },
   "key_orders_never": [
    "the lead (sounding)",
-   "the well",
    "a fix or a bearing",
    "the chart or what lies ahead",
    "the reckoning",
@@ -132,6 +130,9 @@
    "trim or brace",
    "shape a course",
    "shorten or make sail"
+  ],
+  "key_orders_never_no_cause": [
+   "the well"
   ]
  },
  "stood_down": [],

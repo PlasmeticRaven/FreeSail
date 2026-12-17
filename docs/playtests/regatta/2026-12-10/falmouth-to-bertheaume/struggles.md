@@ -11,7 +11,6 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/falmouth-to-berthea
 | never: the lead (sounding) | 2 | 1 |  | 1 |
 | never: the private signal | 2 | 1 |  | 1 |
 | never: the reckoning | 2 | 1 |  | 1 |
-| never: the well | 2 | 1 |  | 1 |
 | refused: No charted mark is in sight to take a fix by | 2 | 8 |  | 3 |
 | refused: Nothing is in sight to take a bearing of | 2 | 45 |  | 70 |
 | refused: Nothing is in sight to take a fix by | 2 | 45 |  | 70 |
@@ -21,6 +20,7 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/falmouth-to-berthea
 | stood by through: lookout.towards | 2 | 3 |  | 2 |
 | the same order again | 2 | 119 |  | 145 |
 | woken for nothing: a glass | 2 | 58 |  | 79 |
+| in irons | 1 |  | 1 |  |
 | refused: Keller and Ushant cut too fine for a fix | 1 | 3 |  |  |
 | refused: Keller and the light on Ushant cut too fine for a fix | 1 | 1 |  |  |
 | refused: Only Tol-Pedn-Penwith is in sight, and one mark gives a line and no fix | 1 | 1 |  |  |
@@ -29,7 +29,6 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/falmouth-to-berthea
 | refused: Rill Point and the Beast cut too fine for a fix | 1 | 1 |  |  |
 | stood by through: sail.within_hail | 1 | 1 |  |  |
 | stood by through: ship.aback | 1 | 8 |  |  |
-| stopped or astern at the minute's sample | 1 |  | 2 |  |
 | woken for nothing: a notable event that speaks of danger | 1 | 9 |  |  |
 | woken for nothing: an urgent event | 1 | 8 |  |  |
 

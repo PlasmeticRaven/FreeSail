@@ -5,8 +5,8 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/gale-sea-room` read
 | Struggle | Seats | fake | rules |
 |---|---|---|---|
 | aback | 2 | 403 | 68 |
-| in irons | 2 | 122 | 7 |
-| stopped or astern at the minute's sample | 2 | 273 | 46 |
+| in irons | 2 | 64 | 33 |
+| stopped or astern at the minute's sample | 2 | 48 | 43 |
 | a manoeuvre failed and not followed | 1 |  | 2 |
 | never: a fix or a bearing | 1 | 1 |  |
 | never: a hail | 1 | 1 |  |

@@ -12,7 +12,6 @@ Each run of the course in `docs/playtests/regatta/2026-12-10/stranger-neutral` r
 | never: the lead (sounding) | 1 | 1 |  |
 | never: the private signal | 1 | 1 |  |
 | never: the reckoning | 1 | 1 |  |
-| never: the well | 1 | 1 |  |
 | woken for nothing: a glass | 1 | 12 |  |
 
 **No station was held in rules**: the rules-based captain sailed her. Its orders refused, its words, its tools and its stand-bys are not measured (a blank there is not a clean seat); a manoeuvre failed is followed or not by the captain's own orders in the log.
