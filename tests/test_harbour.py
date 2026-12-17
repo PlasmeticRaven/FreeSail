@@ -2162,9 +2162,9 @@ def test_in_the_browser_the_player_can_configure_and_start_a_codex_door(browser_
     monkeypatch.setattr(codex, "executable", lambda configured: configured)
     monkeypatch.setattr(codex, "signed_in_to_chatgpt", lambda cli, env: True)
     monkeypatch.setattr(
-        codex, "seat_command", lambda *args, **kwargs: [
-            sys.executable, "-c", "import time; time.sleep(120)"
-        ],
+        codex,
+        "seat_command",
+        lambda *args, **kwargs: [sys.executable, "-c", "import time; time.sleep(120)"],
     )
     pg.goto(live.url + "/harbour")
     pg.wait_for_function("window.freesailHarbour && window.freesailHarbour.ready", timeout=60_000)
@@ -2188,9 +2188,7 @@ def test_in_the_browser_the_player_can_configure_and_start_a_codex_door(browser_
     assert not pg.is_visible(".door-pane .door-say")
     assert port.harbour.settings()["doors"]["codex"]["executable"] == "test-codex-executable"
     pg.click(".door-pane .door-stop")
-    pg.wait_for_function(
-        "document.querySelector('.door-words').textContent.includes('stopped')"
-    )
+    pg.wait_for_function("document.querySelector('.door-words').textContent.includes('stopped')")
     with port.driver.lock:
         port.driver.world.stations.bind("signal clerk", None, kind="passenger")
     pg.fill("#t-codex-station", "signal clerk")

@@ -1443,7 +1443,14 @@ class Harbour:
                         raise HarbourError(e.words, e.status) from None
                 game_key = desk.mcp_game_key(self.driver.world) if seat_number is not None else ""
                 argv = codex.seat_command(
-                    cli, ROOT, self.game_url, station, ship, model, seat_number, game_key,
+                    cli,
+                    ROOT,
+                    self.game_url,
+                    station,
+                    ship,
+                    model,
+                    seat_number,
+                    game_key,
                     harbour_mcp=launch,
                 )
             try:
@@ -1503,7 +1510,8 @@ class Harbour:
                         self._release(door)
                         self.seat_doors[key] = None, number
                         self._tell_director(
-                            world, f"The Codex session for MCP seat {door.seat_number} ended. "
+                            world,
+                            f"The Codex session for MCP seat {door.seat_number} ended. "
                             "Its status and output are in the harbour.",
                         )
                     continue
@@ -1620,8 +1628,13 @@ class Harbour:
                 out["consent_question"] = conv.model_words
             if out["state"] == "running":
                 status = (
-                    "starting" if seat is None else "released" if seat.released
-                    else "consent conversation" if conv is not None else "seated"
+                    "starting"
+                    if seat is None
+                    else "released"
+                    if seat.released
+                    else "consent conversation"
+                    if conv is not None
+                    else "seated"
                 )
                 out["words"] = f"The {door.words()}: {status}."
         return out
@@ -1634,9 +1647,7 @@ class Harbour:
             desk = self.driver.desk
             with self.driver.lock:
                 seat = desk.harbour_mcp_seat(door.harbour_mcp) if desk is not None else None
-                if (
-                    not door.running or seat is None or seat.parent is not self.driver.world
-                ):
+                if not door.running or seat is None or seat.parent is not self.driver.world:
                     raise HarbourError("The Codex session is not waiting for a reply.", 409)
                 try:
                     desk.owner(seat.station, text, seat.key, seat.ship)

@@ -302,13 +302,13 @@ def test_the_player_starts_codex_and_answers_a_consent_question_from_the_harbour
         assert g.http.post(doors, json=request).status_code == 409
         (argv,) = launched
         assert argv[0] == "my-codex" and f"--model={model}" in argv
-        mcp = next(arg.split("=", 1)[1] for arg in argv if arg.startswith(
-            "mcp_servers.freesail.args="
-        ))
+        mcp = next(
+            arg.split("=", 1)[1] for arg in argv if arg.startswith("mcp_servers.freesail.args=")
+        )
         bridge_args = json.loads(mcp)
-        launch = next(arg.split("=", 1)[1] for arg in bridge_args if arg.startswith(
-            "--harbour-mcp="
-        ))
+        launch = next(
+            arg.split("=", 1)[1] for arg in bridge_args if arg.startswith("--harbour-mcp=")
+        )
         assert not any(arg.startswith("--mcp-seat") for arg in bridge_args)
         bridge = g.bridge(model, wait=0, harbour_mcp=launch)
 
@@ -331,9 +331,17 @@ def test_the_player_starts_codex_and_answers_a_consent_question_from_the_harbour
     assert g.harness.agent.released
     (station,) = g.http.get("/api/harbour/state").json()["stations"]
     assert station["phase"] == "stopped"
-    assert g.http.post("/api/agents/watcher", json={
-        "model_name": model, "door": "mcp", "harbour_mcp": launch,
-    }).status_code == 409
+    assert (
+        g.http.post(
+            "/api/agents/watcher",
+            json={
+                "model_name": model,
+                "door": "mcp",
+                "harbour_mcp": launch,
+            },
+        ).status_code
+        == 409
+    )
 
 
 def test_each_tool_runs_in_the_game_through_the_bridge_with_the_authority_check(tmp_path):

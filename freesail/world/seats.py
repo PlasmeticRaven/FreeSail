@@ -235,7 +235,7 @@ def _resolve(world: Any, who: str) -> dict[str, Any]:
         raise _error(
             f"Nobody answers to {who!r}: a seat is at a station ('as captain of <ship>', 'as "
             "officer of the watch') or for a person of the voyage by his name ('as Mr "
-    "Veale', of any hull's company)."
+            "Veale', of any hull's company)."
         )
     stations = getattr(world, "stations", None)
     if stations is not None:
@@ -669,7 +669,8 @@ def codex_reservation(world: Any, ship: str, station: str) -> dict[str, Any] | N
     """The Codex seat reserved at this station, if any."""
     return next(
         (
-            seat for key, seat in _seats(world).items()
+            seat
+            for key, seat in _seats(world).items()
             if seat.get("door") == "codex" and _where(key, seat) == (ship, station)
         ),
         None,
