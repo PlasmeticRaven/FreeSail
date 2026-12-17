@@ -854,10 +854,6 @@ def _station_held(world: Any, station: str) -> dict[str, Any] | None:
     from freesail.agents.agent import door_words
 
     harness = (getattr(world, "agents", None) or {}).get(station)
-    if harness is not None and getattr(harness, "_start_at", None) is not None:
-        # restored by a replay and not yet seated (package 138): in play a door made the
-        # harness as it seated it, and nobody held the station before
-        harness = None
     if harness is None:
         seat = getattr(world, "player_seat", None)
         if seat is None or seat.station.name != station:

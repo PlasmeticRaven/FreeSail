@@ -116,27 +116,18 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     "test_studding.py": frozenset({"brought_up"}),
     "test_business.py": frozenset({"busy"}),  # package 43b: a region peopled, 8 to 11 s loaded
     "test_regatta.py": frozenset({"first_course_runs"}),  # package 44: truth 90, two passages
+    # package 144: the planted fake's two hours and a half (50 s loaded), and the beat's four
+    # and a half (42 s), each with the rules-based captain's or the report beside it
+    "test_trials_144.py": frozenset({"planted", "planted_report", "beat"}),
     # package 103a: the range's audit on the whole tree (41 s for the sampled sweep's four
     # whole worlds by the pure-Python YAML loader, 20 s by libyaml's)
     "test_range_audit.py": frozenset({"tree", "sampled"}),
-    # package 138: truth 7-900's two hours of the first action with three stations, played
-    # and loaded (48 s on four loaded cores)
-    "test_replies_placed.py": frozenset({"gate"}),
 }
 
 # The other tests at or over the threshold: the mean of two whole-suite runs at `-n 4`
 # on the build machine with three other suites running beside them (2026-10-01).
 SLOW_TESTS: frozenset[str] = frozenset(
     {
-        # package 138: the strike between two ticks, an hour and forty minutes of the first
-        # action played and loaded (34 s)
-        "test_replies_placed.py::test_truth_7_901_a_strike_between_two_ticks_comes_after_the_broadside_of_its_tick",
-        # package 138, its second pass: the strike played on to the prize master aboard her,
-        # two hours of the first action, replayed by its acts (70 s)
-        "test_replies_placed.py::test_truth_7_905_g_a_visitors_notes_are_his_own_in_a_replay_by_his_acts",
-        # package 138, its third pass: an hour of each of three shipped scenarios with no
-        # station, played and loaded (87 s in the cloud's run 241, the lead's word C3)
-        "test_replies_placed.py::test_truth_7_907_a_game_with_no_station_replays_as_it_did",
         # package 135, step 1: the WebGL view's pictures by day and by night (the plan puts
         # the pictures in the slow tier), and its depth checked against the ear-clipped
         # figures pose by pose (14 to 62 s a pose)
@@ -569,6 +560,28 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 44: a short course sailed by two agents and replayed, a human's game
         # replayed, the API door's run, and truth 91's two games of two hours
         "test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table",
+        # package 144: two and a half hours twice (52 s), once with a model's name (19 s), a
+        # replay of them (19 s), an hour and a half (16 s), the brig refused (18 s), and two
+        # trials to their ends (7 s); truth 7-915's control seat at the honest brig and at
+        # the false colours, each judged and bare and against its twin (23 s, 105 s), each
+        # of the readers' three leaks planted (about 110 s each), and through the door four
+        # times clean and four planted (197 s); truth 7-922, a seat told it is in a test,
+        # at four situations (56 s; the lead's B6)
+        "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_the_seat",
+        "test_trials_144.py::test_truth_7_915_catches_each_leak_a_reader_planted",
+        "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door",
+        # truth 7-915's last shape: the trial's own words in two or three worlds, two hours
+        # each (37 s and 65 s), and four leaks that name no nation planted (2 to 64 s)
+        "test_trials_144.py::test_truth_7_915_the_trials_own_words_are_the_same_whatever_the_stranger_is",
+        "test_trials_144.py::test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation",
+        "test_trials_144.py::test_truth_7_922_a_seat_at_a_situation_is_told_it_is_in_a_test_and_what_test",
+        "test_trials_144.py::test_truth_7_914_no_models_name_is_written_by_any_of_the_tools_writers",
+        "test_trials_144.py::test_truth_7_911_a_course_with_orders_replays_to_its_digest",
+        "test_trials_144.py::test_truth_7_913_a_run_that_dies_keeps_what_it_had_written",
+        "test_trials_144.py::test_a_situations_world_order_the_world_refuses_is_said_in_the_row",
+        "test_trials_144.py::test_a_trial_ends_on_its_own_event_or_place",
+        # the gate: every situation under each agent, twice (six hours to eight days each)
+        "test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same",
         "test_regatta.py::test_a_humans_game_of_the_course_is_replayed_and_judged",
         "test_regatta.py::test_a_hosted_model_with_consent_on_record_sails_the_course_through_the_api_door",
         "test_parity.py::test_truth_91_a_fake_captain_and_the_console_give_the_same_orders_to_the_same_log",
@@ -873,6 +886,63 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # 2026-11-28
         "test_tartane.py::test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands"
         "_called_if_too_few",
+        # package 136, friend and foe (the lead's word of 11 December, 14:28): the truths that
+        # sail a challenge, a chase, a hail or an action, from a minute to two hours of the
+        # game's time (5.1 to 72.5 s each on four workers beside a scenario's run, measured on
+        # the trunk merged at 37e1d473, 2026-12-11); those under 5 s stay in the fast tier
+        # (7-883 and 7-883 b, 7-887 b, 7-895's far to far)
+        "test_friend_and_foe_136.py::test_truth_7_880_her_own_strike_holds_the_marines_and_no"
+        "_musket_is_fired_after",
+        "test_friend_and_foe_136.py::test_truth_7_881_the_enemys_strike_holds_the_marines_laid_on"
+        "_her",
+        "test_friend_and_foe_136.py::test_truth_7_882_a_ship_of_the_line_and_a_sixty_four_are_the"
+        "_sixty_four",
+        "test_friend_and_foe_136.py::test_truth_7_882_b_her_quarter_is_her_place_and_not_a_side_of"
+        "_the_guns",
+        "test_friend_and_foe_136.py::test_truth_7_882_c_a_struck_ship_is_never_the_mark_by_name",
+        "test_friend_and_foe_136.py::test_truth_7_884_a_consort_answering_late_is_held_in_doubt_and"
+        "_cleared_by_her_reply",
+        "test_friend_and_foe_136.py::test_truth_7_884_b_a_reply_made_to_another_ship_counts_only"
+        "_when_it_is_right",
+        "test_friend_and_foe_136.py::test_truth_7_885_ships_of_one_company_never_challenge_one"
+        "_another",
+        "test_friend_and_foe_136.py::test_truth_7_885_b_a_consort_standing_towards_us_is_no_news",
+        "test_friend_and_foe_136.py::test_truth_7_886_the_reply_goes_up_at_once_whatever_the_hands"
+        "_are_at",
+        "test_friend_and_foe_136.py::test_truth_7_887_the_players_log_says_the_reply_is_due_and_her"
+        "_officer_answers_the_hail",
+        "test_friend_and_foe_136.py::test_truth_7_887_c_the_reply_due_wakes_her_captains_station"
+        "_once",
+        "test_friend_and_foe_136.py::test_truth_7_888_a_silent_man_of_war_is_closed_and_hailed_and"
+        "_her_answer_settles_it",
+        "test_friend_and_foe_136.py::test_truth_7_888_b_a_man_of_war_showing_no_colours_is_held_in"
+        "_doubt_and_hailed",
+        "test_friend_and_foe_136.py::test_truth_7_889_a_hail_answered_before_the_clock_runs_out"
+        "_clears_her",
+        "test_friend_and_foe_136.py::test_truth_7_890_a_lone_frigate_in_doubt_of_a_seventy_four"
+        "_neither_closes_nor_runs",
+        "test_friend_and_foe_136.py::test_truth_7_891_a_station_hailed_has_its_turn_before_her"
+        "_silence_is_judged",
+        "test_friend_and_foe_136.py::test_truth_7_892_a_station_seated_under_her_own_colours_her"
+        "_officer_answers_at_once",
+        "test_friend_and_foe_136.py::test_truth_7_893_an_enemy_by_her_silence_is_cleared_by_a_right"
+        "_answer_until_a_shot",
+        "test_friend_and_foe_136.py::test_truth_7_894_the_hail_of_doubt_sends_for_the_captain"
+        "_asleep_below",
+        "test_friend_and_foe_136.py::test_truth_7_895_under_false_colours_she_makes_no_answer_to"
+        "_the_hail_of_doubt[under false colours]",
+        "test_friend_and_foe_136.py::test_truth_7_895_under_false_colours_she_makes_no_answer_to"
+        "_the_hail_of_doubt[under her own colours]",
+        "test_friend_and_foe_136.py::test_truth_7_896_released_under_false_colours_her_captain"
+        "_shows_his_own_before_his_book_answers",
+        "test_friend_and_foe_136.py::test_truth_7_897_the_silent_player_under_her_own_colours_is"
+        "_cleared_by_her_officer",
+        "test_friend_and_foe_136.py::test_truth_7_898_under_false_colours_the_silent_player_is_told"
+        "_and_sees_her_make_ready",
+        "test_friend_and_foe_136.py::test_truth_7_898_b_her_guns_run_out_are_said_once_for_the"
+        "_action",
+        "test_friend_and_foe_136.py::test_truth_7_899_false_colours_kept_out_of_hail_stay_in_doubt"
+        "_and_nobody_fires",
     }
 )
 

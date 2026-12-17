@@ -531,7 +531,9 @@ py tools/regatta.py data/regatta/ushant-to-falmouth.yaml --agent replay --save s
 
 **At lockstep.** The scripted agents answer within the tick. For a model's door the clock holds at the gun until the station is taken, and after that holds for every turn while the door has the floor (section 8), so a slow model loses no time to its thinking: the race is the ship's time, not the machine's. The station is sampled every glass and on the notable and urgent lines (`--cadence` after `--` changes it). When she crosses the line, or the limit is reached, the regatta stands the station down with your own `stand down the captain` and the door ends (exit code 3).
 
-**What it writes.** Each run writes, under `docs/playtests/regatta/<date>/<course>/`, its log (the play log as the log has it) and its row (`<agent>.json`), and writes the date's table (`docs/playtests/regatta/<date>/table.md`) again from every row of the date: a course to a section, the finishers first by their time. A model is named in the table and the log by its kind and its door ("a local model through its runner", "a hosted model through the API door"), never by its name, which the regatta puts in place of the name wherever the log has it; `--label` names a run beside its kind (a second run the same day is kept as `local-2`), and `--note` adds a line under the course. The run's save goes to `saves/regatta/`, from which it replays to the digest the row gives; copy the date's folder back into the repository with the gate report as you do the consent records. `--no-write` scores a run and writes nothing; `--table <date folder>` writes a table again from its rows.
+**The orders at the gun** (package 144). Each course says, in the world's words, what the captain is ordered and by whom ("Orders from the Admiral: ..."): the station is given them as a word in its first sample and in its journal, and the log has them once. Until package 144 a seat at a course was told no finish.
+
+**What it writes.** Each run writes, under `docs/playtests/regatta/<date>/<course>/`, its own record as she sails (its log as data with every reply of the station, and the judge's truth track, which no seat is served; flushed by the hour, compressed at the end), its log (the play log as the log has it, `<label>.log.gz`), its stations' journals and acts, and its row (`<agent>.json`), and writes the date's table (`docs/playtests/regatta/<date>/table.md`) again from every row of the date: a course to a section, the finishers first by their time. A model is named in the table and the log by its kind and its door ("a local model through its runner", "a hosted model through the API door"), never by its name, which the regatta puts in place of the name wherever the log has it; `--label` names a run beside its kind (a second run the same day is kept as `local-2`), and `--note` adds a line under the course. The run's save goes to `saves/regatta/`, from which it replays to the digest the row gives; copy the date's folder back into the repository with the gate report as you do the consent records. `--no-write` scores a run and writes nothing; `--table <date folder>` writes a table again from its rows. `py tools/struggles.py <the run's folder>/<label>` says what the seat struggled with (orders refused and tried again in other words, the ship not in hand, events stood by through, what it said that the log shows untrue, the orders kept through its handover notes, what woke it), and `--across` lays every run of a course side by side.
 
 The first table, the rules-based captain and the scripted captain on the three courses at seed 7, is in `docs/playtests/regatta/2026-10-16/` (tuning notes, package 44). No model has been run on a course yet; that is yours.
 
@@ -806,16 +808,28 @@ meaning, the night and fog signals, the convoy's instructions).
 (`signal.seen` routine, `signal.read` notable: "The brig-sloop of war's signal is No. 54,
 tack in succession"; "a signal we cannot read: not of our book"); the private signal made,
 answered and judged (`signal.private`, `signal.private_reply`, `signal.private_judged`,
-urgent when it makes an enemy: "The cutter answers the private signal wrong: a stranger
-under false colours, an enemy"); a hail heard (`hail.heard`, urgent: "The frigate, within
+urgent when it makes an enemy or holds a man of war in doubt: "The cutter answers the private
+signal wrong: a stranger under false colours, an enemy"; package 136: "... held in doubt until
+she answers it or our hail", and the clearing lines that may follow it); a challenge made to
+us in our own service's form, our reply due (`signal.private_due`, urgent, waking a sleeper,
+and no call after it for a station at the captain's place: "The private signal is made to us:
+our reply is due by 10:07; ..."); a hail heard (`hail.heard`, urgent: "The frigate, within
 hail, hails us: 'What ship is that?'", carried under `heard` in the station's next sample as
-the deck's conversation is) and answered (`hail.answered`); a light seen at night and a bell
-or a gun heard in fog (`lookout.sighting`); a shot under false colours (`action.false_colours`,
-urgent). The events for `at` and a stand-by: `her colours change`, `she hoists her colours`,
+the deck's conversation is; at a hail of doubt the captain is sent for (`report.called`, waking
+him asleep, wherever he is aboard: "Mr Pearce sends for the captain: ...", or "The captain is
+sent for: ..." where a station keeps the officer's watch), and under her own colours, or none,
+her officer of the watch answers it at once ("Mr Rees answers the hail: 'His Majesty's ship
+Amazon. ...'"), whoever commands her; under colours not her own the hail adds that an answer is
+wanted, by when, and what silence ends in, and only her captain gives one) and answered
+(`hail.answered`); a light seen at night and a bell or a gun heard in fog (`lookout.sighting`);
+a sail making ready to fight (package 136: her drum heard within a mile, `lookout.drum`; her
+guns run out, `lookout.guns_out`, urgent; her standing towards us, `lookout.towards`: "The
+frigate on the starboard quarter runs out her guns."); a shot under false colours
+(`action.false_colours`, urgent). The events for `at` and a stand-by: `her colours change`, `she hoists her colours`,
 `she hauls down her colours`, `a signal made`, `a signal seen`, `a signal read`, `a signal
-answered`, `the private signal made`, `the private signal answered`, `the private signal
-right`, `the private signal wrong`, `hailed`, `a hail answered`, `a light seen`, `a gun
-heard`.
+answered`, `the private signal made`, `the private signal made to us` (or `challenged`;
+package 136), `the private signal answered`, `the private signal right`, `the private signal
+wrong`, `hailed`, `a hail answered`, `a light seen`, `a gun heard`.
 
 **The orders** (object `signals`, by their words): `hoist the colours`, `hoist French
 colours` / `hoist false colours`, `haul down the colours`, `hoist the ensign union down`,

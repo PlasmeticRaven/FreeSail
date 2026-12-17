@@ -366,51 +366,15 @@ def _copy(v: Any) -> Any:
 
 
 def apply_state(h: Any, encoded: dict[str, Any]) -> None:
-    """A journaled state set on a harness, and the rules-based captain told of it.
-
-    A station driven by its acts (package 138, its second pass): an act journals what
-    changed since the station's last journaled state, and what the replay's own world did to
-    the station between two acts outside any act (his needs' words to him, his falling
-    asleep where he stood) was in play done, and undone or read by a sample, between the
-    same two acts. So his state is set back to the last journaled before an act's change is
-    laid over it: his state after each act is the play's `state_of` at it. And where it
-    takes him out of his sleep, his needs wake him as the play's `_resume_from_stand_by`
-    did, so that he grows tired again and falls asleep where he did; what the waking tells
-    him was told in play to a sample before the act."""
-    driven = bool(getattr(h, "driven", False))
-    asleep = _asleep(h)
-    journaled = (getattr(h, "__dict__", None) or {}).get("_journaled") if driven else None
-    if journaled is not None:
-        _set(h, decode(journaled))
-    _set(h, decode(encoded))
-    if driven:
-        h.__dict__["_journaled"] = {**(journaled or {}), **encoded}
-    sync = getattr(h, "_sync_captain", None)
-    if callable(sync):
-        sync()
-    if asleep and driven and not _asleep(h):
-        person_and_needs = getattr(h, "_person_and_needs", None)
-        person, keeper = person_and_needs() if callable(person_and_needs) else (None, None)
-        if person is not None and keeper is not None:
-            notices = list(h.agent.notices)
-            keeper.wake(person, h, "")
-            h.agent.notices[:] = notices
-
-
-def _set(h: Any, state: dict[str, Any]) -> None:
-    for k, v in state.items():
+    """A journaled state set on a harness, and the rules-based captain told of it."""
+    for k, v in decode(encoded).items():
         if k.startswith("agent."):
             setattr(h.agent, k.removeprefix("agent."), v)
         else:
             setattr(h, k, v)
-
-
-def _asleep(h: Any) -> bool:
-    """Whether a harness's station stands by asleep, below or where he stood."""
-    from freesail.agents.harness import ASLEEP_BELOW, ASLEEP_WHERE
-
-    stand_by = getattr(getattr(h, "agent", None), "stand_by", None)
-    return stand_by is not None and getattr(stand_by, "words", None) in (ASLEEP_BELOW, ASLEEP_WHERE)
+    sync = getattr(h, "_sync_captain", None)
+    if callable(sync):
+        sync()
 
 
 # ---------------------------------------------------------------------------
@@ -448,24 +412,7 @@ def give(world: Any, entry: dict[str, Any], build: Callable[[Any, dict[str, Any]
         from freesail.agents.journal import journal_of
 
         d = entry["note"]
-        agents = getattr(world, "agents", None) or {}
-        journal = None
-        if station not in agents:
-            # a visitor's note (package 82: his harness at another station of the hull he
-            # visits, his journal his own, by the name of his first station; package 138,
-            # its second pass): written in his journal, as in play, and not in the journal
-            # of whoever holds a station of that name aboard her
-            journal = next(
-                (
-                    h.journal
-                    for h in agents.values()
-                    if getattr(getattr(h, "journal", None), "station", None) == station
-                ),
-                None,
-            )
-        if journal is None:
-            journal = journal_of(world, station)
-        journal.append(world, d["text"], kind=d["kind"], by=d.get("by") or "")
+        journal_of(world, station).append(world, d["text"], kind=d["kind"], by=d.get("by") or "")
         return
     if "state" in entry:
         h = world.agents.get(station)
