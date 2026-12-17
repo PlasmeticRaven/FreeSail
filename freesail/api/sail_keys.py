@@ -217,6 +217,25 @@ def door_order(world: Any, text: str) -> tuple[str, str | None]:
     return given, None
 
 
+def refused(world: Any, text: str, guess: str, actor: str = "captain") -> Any:
+    """The door's refusal of a guess as the game words its own refusal of a name nothing
+    answers to (`World.submit`): the same line, actor, data and stamp, said to the asker alone
+    and written nowhere, neither the log nor the journal (the lead's nudge 256: "a refused guess
+    stays the asker's own")."""
+    from freesail.core.events import Event, Severity
+
+    said = " ".join(str(text).split())
+    return Event(
+        tick=world.clock.tick,
+        ship_time=world.clock.ship_time,
+        severity=Severity.ROUTINE,
+        kind="order.rejected",
+        text=f"Order not carried out ({said!r}): {guess}",
+        actor=actor,
+        data={"order": said, "reason": guess},
+    )
+
+
 def _unknown_sail(world: Any, words: str) -> str:
     """The lookout's own words for words that name no sail in sight (`sail_refusal`)."""
     look = getattr(world, "lookout", None)

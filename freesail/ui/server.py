@@ -644,16 +644,14 @@ class Driver:
             # id, or a name the deck has not had, refused to the asker alone (`door_order`)
             given, guess = sail_keys.door_order(self.world, text)
             if guess is not None:
-                told = Event(
-                    tick=self.world.clock.tick,
-                    ship_time=self.world.clock.ship_time,
-                    severity=Severity.ROUTINE,
-                    kind="order.rejected",
-                    text=f"Order not carried out ({text!r}): {guess}",
-                    actor="the player",
-                    data={},
+                # in the game's own words, actor and data, then the snapshot, as its refusal
+                active = seat is not None and not seat.agent.released
+                told = sail_keys.refused(
+                    self.world, text, guess, seat.order_actor if active else "captain"
                 )
                 self._emit({"type": "event", "event": event_dict(told)})
+                if not self._ease_for_station():
+                    self.emit_snapshot()
                 return told
             if seat is not None and not seat.agent.released:
                 # the player's seat at a station (package 40): the line is the owner's

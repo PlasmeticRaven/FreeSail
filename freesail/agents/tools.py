@@ -2109,7 +2109,7 @@ def call(world: World, station: str, name: str, args: dict[str, Any] | None = No
     if name == "submit_order" and not director:
         given, guess = sail_keys.door_order(world, str(args.get("text", "")))
         if guess is not None:
-            return f"Order not carried out ({str(args.get('text', '')).strip()!r}): {guess}"
+            return sail_keys.refused(world, str(args.get("text", "")), guess).text
         args["text"] = given
     try:
         if director:
