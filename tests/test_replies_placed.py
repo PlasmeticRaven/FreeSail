@@ -1457,3 +1457,119 @@ def test_truth_7_909_a_station_taken_up_after_a_load_by_its_acts_is_given_its_jo
     assert "The station's journal: " in brief and "read_journal reads it back" in brief
     # its conversation is not the one played: no reply of the play's is in it
     assert not any(t.role == "model" for t in h.turns)
+
+
+# ---------------------------------------------------------------------------
+# Truth 7-908 b to d: carried fault 123, ruled into this package (a save that loads): a
+# ship's store of shot plugs, and a fight on deck, are in her checkpoint and read back
+# ---------------------------------------------------------------------------
+
+
+def plugged_frigate(ticks: int = 1300) -> Any:
+    """The frigate holed below her wale as a round shot holes her, and `plug the shot
+    holes` given: the carpenter opens his store of plugs and plugs it, twenty minutes."""
+    from freesail.combat.hits import damage_of, shot_diameter_m
+    from freesail.evolutions.repair_scripts import ShotPlugs
+
+    world = make_world(7, FRIGATE, Scenario())
+    world.run(5)
+    damage_of(world.ship).holes.append(
+        {
+            "tick": world.clock.tick,
+            "side": "starboard",
+            "x_m": 1.0,
+            "z_m": -0.3,
+            "diameter_m": round(shot_diameter_m(12.0), 3),
+            "pounder": 12.0,
+        }
+    )
+    assert world.submit("plug the shot holes").kind == "order.accepted"
+    world.run(ticks)
+    assert isinstance(world.ship.extra.get("shot_plugs"), ShotPlugs)
+    assert any(e.kind == "repair.plugged" or "plugged" in e.text for e in world.log)
+    return world
+
+
+def digests(world: Any) -> dict[str, str]:
+    """The log's digest of the World and of each of its hulls, by her id."""
+    out = {"": world.log.digest()}
+    for hid, hull in (world.__dict__.get("hulls") or {}).items():
+        out[str(hid)] = hull.log.digest()
+    return out
+
+
+def test_truth_7_908_b_a_plugged_ships_checkpoint_is_read_back_and_sails_on_the_same(tmp_path):
+    world = plugged_frigate()
+    path = replay.write_checkpoint(world, tmp_path / "plugged.checkpoint")
+    _, again = replay.read_checkpoint(path)  # refused on the trunk: ShotPlugs not admitted
+    assert again.ship.extra["shot_plugs"].count == world.ship.extra["shot_plugs"].count
+    assert digests(again) == digests(world)
+    world.run(600)
+    again.run(600)
+    assert digests(again) == digests(world)
+
+
+def test_truth_7_908_c_a_plugged_ships_world_is_copied_for_a_dry_run(tmp_path):
+    world = plugged_frigate()
+    copy = replay.trial_copy(world)  # None on the trunk: the copy was refused
+    assert copy is not None
+    assert copy.ship.extra["shot_plugs"].count == world.ship.extra["shot_plugs"].count
+    world.run(300)
+    copy.run(300)
+    assert copy.log.digest() == world.log.digest()
+
+
+def test_truth_7_908_d_an_autosave_from_another_hulls_context_reads_back(tmp_path):
+    """The reviewer's two refused autosaves were taken in another hull's context: the first
+    action, the cutter holed and her carpenter at it, the drivers following the Renard; the
+    checkpoint written there is read back, each hull's log the same, and both sail on the
+    same."""
+    from freesail.combat.hits import damage_of, shot_diameter_m
+
+    world = first_action()
+    world.run(5)
+    damage_of(world.ship).holes.append(
+        {
+            "tick": world.clock.tick,
+            "side": "starboard",
+            "x_m": 1.0,
+            "z_m": -0.2,
+            "diameter_m": round(shot_diameter_m(6.0), 3),
+            "pounder": 6.0,
+        }
+    )
+    world.submit("plug the shot holes")
+    world.run(120)
+    assert "shot_plugs" in world.first_hull.ship.extra
+    world.follow("Renard")
+    world.run(30)
+    assert world.own is not world.first_hull
+    path = replay.write_checkpoint(world, tmp_path / "autosave.checkpoint")
+    _, again = replay.read_checkpoint(path)
+    assert digests(again) == digests(world)
+    world.run(300)
+    again.run(300)
+    assert digests(again) == digests(world)
+
+
+def test_truth_7_908_e_a_ships_checkpoint_after_a_boarding_is_read_back(tmp_path):
+    """Found by the census of carried fault 123: the fight on deck is kept in both ships'
+    `extra` when it is over, and a checkpoint of a ship that had boarded could not be read.
+    The census's boarding (`tools/checkpoint_names.py`, `boarding_world`) read back, each
+    hull's log the same, and both sail on the same."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import checkpoint_names as C
+
+    from freesail.combat import boarding
+
+    world = C.boarding_world()
+    assert boarding.fight_of(world.ship) is not None
+    path = replay.write_checkpoint(world, tmp_path / "boarded.checkpoint")
+    _, again = replay.read_checkpoint(path)
+    assert boarding.fight_of(again.ship).over == boarding.fight_of(world.ship).over
+    assert digests(again) == digests(world)
+    world.run(300)
+    again.run(300)
+    assert digests(again) == digests(world)

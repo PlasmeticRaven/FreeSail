@@ -21871,6 +21871,9 @@ def _census_cases():
     cases += [pytest.param("wardroom", None, 0, (), id="the-wardroom")]
     cases += [pytest.param("practice", None, 0, (), id="a-practice-at-the-great-guns")]
     cases += [pytest.param("boat", None, 0, (), id="a-boat-away-under-oars-and-sail")]
+    # package 138, carried fault 123: a shot hole plugged, and a boarding
+    cases += [pytest.param("plugs", None, 0, (), id="a-shot-hole-plugged")]
+    cases += [pytest.param("boarding", None, 0, (), id="a-boarding")]
     cases += [pytest.param("kin", None, 0, (), id="the-list-holds-its-kin")]
     return cases
 
@@ -21883,7 +21886,8 @@ def test_truth_7_606_every_checkpoint_of_the_games_own_holds_only_names_the_list
     game's own checkpoints hold. Each checkpoint of the census (`tools/checkpoint_names.py`:
     every scenario begun as the harbour begins it and run ten minutes, the kept saves, a
     fight with the guns cast loose and fired, a port, the far world, the wardroom with its
-    stations seated) is read with every name
+    stations seated, a practice, a boat away, a shot hole plugged and a boarding) is read
+    with every name
     it calls recorded, and every name is one the list admits; a class new to a checkpoint
     fails here until it is added to the list on purpose, by the tool. `getattr` is admitted
     only for the bound methods the older checkpoints hold, each by its class and name."""
@@ -21893,6 +21897,10 @@ def test_truth_7_606_every_checkpoint_of_the_games_own_holds_only_names_the_list
 
     if kind == "boat":
         names = C.census_of_boat()
+    elif kind == "plugs":
+        names = C.census_of_plugs()
+    elif kind == "boarding":
+        names = C.census_of_boarding()
     elif kind == "practice":
         names = C.census_of_practice()
     elif kind == "kin":

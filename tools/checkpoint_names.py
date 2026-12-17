@@ -13,10 +13,13 @@ kept saves under `tests/fixtures/saves/`, and each played on with a station left
 taken again; a fight; a port, a ship in it and her business; the far world; the wardroom
 (`wardroom_world`: the stations seated as play seats them, the watcher, the player at a
 seat, a captain and an officer at work); a practice at the great guns (`practice_world`: a
-cask heaved over and engaged); and a boat away as a hull (`boat_world`: under oars, then
-under her lug). The list is written from a long census (`LIST_RUN_S`, two hours of each
-scenario, where the fishermen's gear is out and the people's needs have come due) and the
-kin of every class it meets (`kin`); truth 7-606 (`tests/test_known_truths.py`) takes the
+cask heaved over and engaged); a boat away as a hull (`boat_world`: under oars, then
+under her lug); a shot hole plugged (`plugs_world`: the carpenter's store of plugs opened,
+package 138's carried fault 123); and a boarding (`boarding_world`: grappled, boarders
+away, the fight on deck kept on both ships when it is over). The list is written from a
+long census (`LIST_RUN_S`, two hours of each scenario, where the fishermen's gear is out
+and the people's needs have come due) and the kin of every class it meets (`kin`); truth
+7-606 (`tests/test_known_truths.py`) takes the
 short one (`RUN_S`, ten minutes) and fails when any checkpoint of the game's own holds a
 name the list lacks, so that a new class in a checkpoint is added to the list on purpose
 and seen in the diff.
@@ -151,7 +154,7 @@ def jobs(run_s: int = LIST_RUN_S) -> list[tuple]:
         # ten minutes (an evolution under way) and the long run (what the hours bring)
         out += [("scenario", path.name, seconds) for seconds in sorted({RUN_S, run_s})]
     out += [("world", i) for i in range(len(WORLDS))]
-    out += [("wardroom",), ("practice",), ("boat",)]
+    out += [("wardroom",), ("practice",), ("boat",), ("plugs",), ("boarding",)]
     return out
 
 
@@ -172,6 +175,8 @@ def run_job(job: tuple) -> tuple[str, set[tuple[str, str]]]:
         "wardroom": ("the wardroom", census_of_wardroom),
         "practice": ("a practice at the great guns", census_of_practice),
         "boat": ("a boat away", census_of_boat),
+        "plugs": ("a shot hole plugged", census_of_plugs),
+        "boarding": ("a boarding", census_of_boarding),
     }[kind]
     return what, make()
 
@@ -252,6 +257,107 @@ def boat_world():
         world.submit(order)
         world.run(then)
     return world
+
+
+def plugs_world():
+    """A frigate holed below her wale as a round shot holes her (`combat.hits`: the hole in
+    her damage keeper's list), and `plug the shot holes` given: the carpenter opens his
+    store of plugs (`ShotPlugs`, kept in the ship's `extra`) and plugs it, twenty minutes
+    (carried fault 123: the store was in no checkpoint of the census, and a checkpoint of a
+    ship that had plugged a hole could not be read)."""
+    from freesail.api.session import make_world
+    from freesail.combat.hits import damage_of, shot_diameter_m
+    from freesail.core.world import Scenario
+
+    world = make_world(7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), Scenario())
+    world.run(5)
+    damage_of(world.ship).holes.append(
+        {
+            "tick": world.clock.tick,
+            "side": "starboard",
+            "x_m": 1.0,
+            "z_m": -0.3,
+            "diameter_m": round(shot_diameter_m(12.0), 3),
+            "pounder": 12.0,
+        }
+    )
+    world.submit("plug the shot holes")
+    world.run(1500)
+    return world
+
+
+def boarding_world():
+    """A frigate at quarters laid aboard a French frigate made and crewed ten metres off her
+    beam (as `tests/test_fight.py` lays one), grappled, and her boarders away: the fight on
+    deck (`boarding.Fight`, one object in both ships' `extra`) fought out and kept there
+    when it is over (found by the census of carried fault 123: as the store of plugs, a
+    checkpoint of a ship that had boarded or been boarded could not be read)."""
+    import math
+    from datetime import datetime
+
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+    from freesail.world import crews
+    from freesail.world.geo import destination
+    from freesail.world.ships import vessel_from_spec
+
+    sc = Scenario(
+        start_time=datetime(1805, 6, 12, 10, 0),
+        wind_from_deg=270.0,
+        wind_speed_kn=12.0,
+        gustiness=0.0,
+        variability=0.0,
+        position={"lat_deg": 49.8, "lon_deg": -5.3},
+        region="channel-west",
+        ports=["falmouth", "plymouth", "brest"],
+        nation="britain",
+        ship_heading_deg=180.0,
+        ship_speed_kn=0.0,
+    )
+    world = make_world(7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), sc)
+    world.submit("beat to quarters")
+    world.run(5)
+    heading = math.degrees(float(world.ship.heading))
+    world.vessels.serial += 1
+    v = vessel_from_spec(
+        world,
+        {
+            "description": "frigate",
+            "name": "Medusa",
+            "nation": "france",
+            "position": destination(world.position, heading + 90.0, 10.0),
+            "goal": "bound for 48 30 N 5 18 W",
+            "intent": "bound for 48 30 N 5 18 W",
+        },
+        world.vessels.serial,
+    )
+    v.plan = [("lie_to", math.inf)]
+    v.sail_state = "lying to"
+    world.vessels.add(v)
+    enemy = crews.promote(world, v)
+    enemy.captain.state = "engaging"
+    enemy.ship.dyn.heading = float(world.ship.heading)
+    enemy.captain.aside = True
+    world.submit("hold your fire")
+    world.run(65)
+    world.submit("engage her to starboard")
+    world.submit("grapple her")
+    world.run(65)
+    world.submit("boarders away")
+    world.run(600)
+    return world
+
+
+def census_of_plugs():
+    from freesail.core import replay
+
+    return names_of_bytes(replay.checkpoint_bytes(plugs_world()))
+
+
+def census_of_boarding():
+    from freesail.core import replay
+
+    return names_of_bytes(replay.checkpoint_bytes(boarding_world()))
 
 
 def census_of_boat():
