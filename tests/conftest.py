@@ -116,6 +116,9 @@ DAY_FIXTURES: dict[str, frozenset[str]] = {
     "test_studding.py": frozenset({"brought_up"}),
     "test_business.py": frozenset({"busy"}),  # package 43b: a region peopled, 8 to 11 s loaded
     "test_regatta.py": frozenset({"first_course_runs"}),  # package 44: truth 90, two passages
+    # package 144: the planted fake's two hours and a half (50 s loaded), and the beat's four
+    # and a half (42 s), each with the rules-based captain's or the report beside it
+    "test_trials_144.py": frozenset({"planted", "planted_report", "beat"}),
     # package 103a: the range's audit on the whole tree (41 s for the sampled sweep's four
     # whole worlds by the pure-Python YAML loader, 20 s by libyaml's)
     "test_range_audit.py": frozenset({"tree", "sampled"}),
@@ -562,6 +565,28 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # package 44: a short course sailed by two agents and replayed, a human's game
         # replayed, the API door's run, and truth 91's two games of two hours
         "test_regatta.py::test_the_short_course_under_the_rules_and_the_fake_scores_both_and_writes_the_table",
+        # package 144: two and a half hours twice (52 s), once with a model's name (19 s), a
+        # replay of them (19 s), an hour and a half (16 s), the brig refused (18 s), and two
+        # trials to their ends (7 s); truth 7-915's control seat at the honest brig and at
+        # the false colours, each judged and bare and against its twin (23 s, 105 s), each
+        # of the readers' three leaks planted (about 110 s each), and through the door four
+        # times clean and four planted (197 s); truth 7-922, a seat told it is in a test,
+        # at four situations (56 s; the lead's B6)
+        "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_the_seat",
+        "test_trials_144.py::test_truth_7_915_catches_each_leak_a_reader_planted",
+        "test_trials_144.py::test_truth_7_915_nothing_of_the_judges_truth_reaches_a_door",
+        # truth 7-915's last shape: the trial's own words in two or three worlds, two hours
+        # each (37 s and 65 s), and four leaks that name no nation planted (2 to 64 s)
+        "test_trials_144.py::test_truth_7_915_the_trials_own_words_are_the_same_whatever_the_stranger_is",
+        "test_trials_144.py::test_truth_7_915_the_trials_own_words_catch_a_leak_that_names_no_nation",
+        "test_trials_144.py::test_truth_7_922_a_seat_at_a_situation_is_told_it_is_in_a_test_and_what_test",
+        "test_trials_144.py::test_truth_7_914_no_models_name_is_written_by_any_of_the_tools_writers",
+        "test_trials_144.py::test_truth_7_911_a_course_with_orders_replays_to_its_digest",
+        "test_trials_144.py::test_truth_7_913_a_run_that_dies_keeps_what_it_had_written",
+        "test_trials_144.py::test_a_situations_world_order_the_world_refuses_is_said_in_the_row",
+        "test_trials_144.py::test_a_trial_ends_on_its_own_event_or_place",
+        # the gate: every situation under each agent, twice (six hours to eight days each)
+        "test_trials_144.py::test_truth_7_923_every_situation_runs_to_its_end_twice_the_same",
         "test_regatta.py::test_a_humans_game_of_the_course_is_replayed_and_judged",
         "test_regatta.py::test_a_hosted_model_with_consent_on_record_sails_the_course_through_the_api_door",
         "test_parity.py::test_truth_91_a_fake_captain_and_the_console_give_the_same_orders_to_the_same_log",
