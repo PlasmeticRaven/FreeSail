@@ -1589,8 +1589,11 @@ def test_truth_7_838_the_merchants_let_go_fires_standing_in_and_holds_otherwise(
     the heading is west of NE and the speed is over 2 knots then come to an anchor"), at a
     real warning of the Brest pilot in each of four ways. Standing in for the Buzec from the
     south at five knots under sail, a mile from the road: warned at 360 s, she comes to an
-    anchor and lets go in twelve fathoms at 673 s. Stood toward it at a knot and a half, as
-    she casts off on the flood: held by her way. Standing in for the Mingan, four miles from
+    anchor and lets go in twelve fathoms at 673 s. Stood toward it at a knot and a half: held
+    by her way. That case is a state built for the test (no sail, a knot and a half, three
+    hundred metres off the Buzec), not the casting off on the flood that the passage itself
+    makes; the real one rests on the slow seed-7 pin of the merchant passage (its hold at
+    109,980 s, in GATE_5C_MERCHANT_LINES). Standing in for the Mingan, four miles from
     the road: held by the distance. Standing east for the Buzec: held by her head. In each
     hold, no anchoring and no anchor down; the line's words say which guard held it."""
     w = _warned_off("buzec-rock", 180.0, 0.0, 5.0, 2000.0)

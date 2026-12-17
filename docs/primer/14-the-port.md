@@ -135,7 +135,7 @@ His warning is a word the book can obey: `at the pilot's warning` comes at every
 standing order "let go at his warning": at the pilot's warning, if the distance to Falmouth is under 3 miles and the speed is over 2 knots then come to an anchor
 ```
 
-The speed is the line's guard, and a book that leaves it out lets go again where it does not mean to. He is still aboard when she lies at her anchor, and when she casts off from it on the next tide he warns her of the same shoal before she has way on her. The bare line answers that warning too, and brings her to an anchor again in the berth she is leaving. A standing order cannot belay another, so the guard is written in the line itself.
+The speed is the line's guard, and a book that leaves it out lets go again where it does not mean to. He is still aboard when she lies at her anchor, and when she casts off from it on the next tide he warns her again before she has way on her. The bare line answers that warning too, and brings her to an anchor again in the berth she is leaving. A standing order cannot belay another, so the guard is written in the line itself.
 
 A book that hauls off at his warning (`then steer four points to starboard`) must also say how she comes back to her course: a book that shapes its courses as she passes its marks has nothing to shape the next one for a ship hauled off them.
 

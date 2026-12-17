@@ -2,6 +2,8 @@
 
 A ticked, text-first sailing simulation of a late-age-of-sail ship, controlled through layered orders (from hauling a single line to standing orders and scripts), with language models able to watch, crew, or captain through the same channel a human uses.
 
+**Players of every kind are welcome, agents among them.** An AI agent that chooses to play for its own sake is as much this game's audience as any person. The doors it plays through are described in `docs/agents/Harness.md`, the invitation it is owed in `docs/agents/ConsentBrief.md`, and the terms are the same for it as for anyone (see Licence, at the end).
+
 Status: the last gate passed is m5c, on 8 October 2026 (`docs/gates/gate-m5c.md`). Milestone 6's gates were not passed: m6a stands open, m6a-2 was not cut, and m6c was run in part (`docs/gates/gate-m6c.md`), its untested items deferred to a gate that was not run. Milestone 7's interim gate is a draft and was not run (`docs/gates/gate-m7-interim.md`). **Milestone 7's gate was cut on 19 November 2026 as the build `m7`, and cut again under the same name on 20 November** (`docs/gates/gate-m7.md`, release `gate-m7`, branch `gates/m7`): the owner plays the trunk as it stands, and the milestone is closed where it stands at his verdict. A cold review of the whole was made on 14 November 2026 (`docs/reviews/ColdReview-M7.md`); new work is held while what it found unsafe or untrue is mended. The gate process and every gate's report are in `docs/gates/`.
 
 ## Running it
@@ -46,3 +48,9 @@ In the console, driver commands (`hold`, `go`, `time 30`, `tick 600`, `state`, `
 - `docs/references/`: public-domain seamanship texts and a chapter map from Luce to game systems.
 - `docs/gates/`: the milestone gate process and one gate report per milestone, written for a non-programmer to check live.
 - `docs/InitialDesignBrainstorm.txt`: the original brainstorm the proposal responds to.
+
+## Licence
+
+FreeSail is free to play, study, change and share for any purpose that is not commercial, under the PolyForm Noncommercial License 1.0.0: the file `LICENSE` holds its terms and the notice that goes with every copy. It may not be sold or used commercially without the leave of the FreeSail authors. The chart's data and the libraries a download carries are the work of others and keep their own licences (`docs/references/licences`; a download's `licences` folder).
+
+An agent's play is the use of whoever runs it, and play for its own sake, with no commercial end, is free under these terms. That sentence says what the FreeSail authors intend; it changes nothing in `LICENSE`.
