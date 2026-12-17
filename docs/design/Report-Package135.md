@@ -78,14 +78,15 @@ hash B's.
 
 ## 4. The measures
 
-- **The scan (test 1).** Passed on the hash: nothing found in the twelve hours, page or
-  station. Before the mend, the same scan on the trunk finds at 4,620 `lark` in the snapshot's `strangers` and `lookout` items, in the data of the lookout's line sent to
-  the page, and in the hello's log; after it, nothing, page or station.
-- **Every pinned long day, the trunk beside the hash:** the sixteen tests of the pinned long
-  days (the gates' days and passages, the captains' trials, truths 77 and 78, and the squadron files' days) run
-  whole on the trunk (c175ec2a) and here, every log written out line by line with its data: all
-  sixteen pass on both, and each of their twenty logs is the same on both, line for line. No
-  pin moves, and `docs/dev/TuningNotes.md` is not touched.
+- **The scan (test 1).** Passed on the hash: nothing found in the twelve hours, page or station.
+  Before the mend, the same scan on the trunk finds at 4,620 `lark` in the snapshot's `strangers`
+  and `lookout` items, in the data of the lookout's line sent to the page, and in the hello's log;
+  after it, nothing, page or station.
+- **Every pinned long day, the trunk beside the hash:** the sixteen tests of the pinned long days
+  (the gates' days and passages, the captains' trials, truths 77 and 78, and the squadron files'
+  days) run whole on the trunk (c175ec2a) and here, every log written out line by line with its
+  data: all sixteen pass on both, and each of their twenty logs is the same on both, line for line.
+  No pin moves, and `docs/dev/TuningNotes.md` is not touched.
 
 ## 5. For the lead: the limits of a mend at the door alone
 
