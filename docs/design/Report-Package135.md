@@ -1,3 +1,50 @@
+# Package 135, hash C begun: a sail's id served before her name is made out (report)
+
+The pilot's builder, 17 December 2026, for the lead. The coordinating session's order of today:
+hash C's step 6, the ships in sight, may be started while the tiers run. Before building it on
+the snapshot, one finding is brought early, since step 6's payload test cannot pass without it
+and its mend reaches what the stations are told. Nothing of step 6 is built in this commit; the
+reports below it stand.
+
+## The finding
+
+- **A sail's id is her name in many scenarios,** and it is served with her true bearing before
+  she is made out. The game keys a vessel by the scenario's `id` (`world.ships`, `Vessel.id`),
+  and the scenarios name them so: the naval cruise's `lark`, `harpy`, `diamond`, `dolphin`; the
+  pilot cutters' `plymouth-pilot-cutter-1`.
+- **Measured** (the naval cruise, seed 7, the snapshot read each minute): at 4,620 the page is
+  served `strangers.items[]` with `id: "lark"`, `made_out: 0`, `name: None`,
+  `known: "a sail"`, and her true bearing to a tenth, 224.1°. At 6,600 a cutter made out to
+  level 2 ("a cutter standing out from the land") is served `id: "plymouth-pilot-cutter-1"`,
+  her port before her name is made out at level 3.
+- **Where it is served:**
+  - the snapshot's `strangers` (the lookout's reading, packages 36 and 95), to the page;
+  - the lookout's log lines, whose data carry `id: v.id` (`lookout.made_out`, `lookout.glass`,
+    `lookout.towards`, `lookout.guns_out` and others), to the page through the door's
+    `as_sent`, which strips a line's distances and leaves its id;
+  - the same reading and lines to every station, by the parity of their readings and the log.
+- **By the rule of nudge 203** ("nothing served pairs an identity the chart knows ... a ship's
+  name not yet made out ... with its true offset from her"), this is such a pair. Step 6's
+  test, as the plan words it ("no id that keys a place or a name"), fails on it.
+- **Inside the engine the id is right:** the rules captains follow a stranger by it
+  (`world/captains.py`), and the long days' digests hold it in the lookout's lines' data.
+
+## Proposed, for the lead to rule
+
+- **Mend at the door, not in the engine:** everything served to a page or a station gives each
+  vessel a key of its own for that World, drawn at random when she is first served
+  (`sail-` and eight hex digits), never her id. The snapshot's `strangers`, the lookout's log
+  lines (beside fault 93's `as_sent`), the stations' readings and their log, and step 6's ships
+  in sight all use the same key, so that one ship is one key to every reader.
+- **No pinned digest moves:** the game's own log keeps the id; only what is sent changes.
+- **The cost:** one map a World, kept beside it (not in its saved state); a station that names
+  a stranger in an order by her id (none does today that I find) would name her by her key.
+- **Its test:** step 6's payload walk reads every served id against the scenario's vessel ids
+  and names, and fails on any.
+
+Until the lead rules, step 6 serves its own block under such keys, and its payload test marks
+the snapshot's `strangers` id and the lookout lines' ids as this finding's, declared, not passed.
+
 # Package 135, hash B: the guns' rounds, the night signals, and her flags as cloth (report)
 
 The pilot's builder, 17 December 2026, for the lead (built and measured on 12 December, before
