@@ -1,3 +1,63 @@
+# Package 135, step 2 merged with the trunk (report)
+
+The pilot's builder, 17 December 2026, for the lead. The lead's nudge 254: each hash merges the
+trunk on the builder's side as its last act. For step 2, once its tiers were whole on 0e7c5565
+(its report below), the trunk is merged in, what the merge could touch is run again, and the
+merged hash is named with both hashes' figures.
+
+## In a line
+
+**Merged at cb7b957c with the trunk at 8315f4a3, without a conflict; the fast tier of the tests
+of the files both sides changed (114) and every test that opens Chromium (77) pass on the merged
+tree.**
+
+## 0. The hash, and both hashes' figures
+
+- **cb7b957c on `pkg-135-seats`:** the merge of 3227ccdb (step 2's report on 0e7c5565, after
+  step 3's early word on the sun, 27b51b3c) and the trunk at 8315f4a3. This report is the commit
+  after it.
+
+| | The hash | The rules' fingerprint | Its tiers and long days |
+| --- | --- | --- | --- |
+| Step 2 | 0e7c5565 | dfe98f0968a3a8eb | fast: 10,636 passed, the trunk's one strict xfail; slow: 858, of which 844 passed, 9 xfailed (the trunk's own) and 5 truth 51's pace floors, failed alike on its trunk beside it (four pass alone; 7-159 at 463, the container's figure); browser: 77 passed; 101 long days the trunk's line for line (section 0 of its report) |
+| The trunk | 8315f4a3 | 96d392e93f19597c | the lead's |
+| Merged | cb7b957c | e2e43ebd6e15680a | section 2 |
+
+## 1. Whether anything met
+
+Four files were changed on both sides since 70dd81c0, step 2's base; git merged each without a
+conflict, and each pair of changes is far apart. Read for meeting in meaning, not only in place:
+
+- **`freesail/world/lookout.py`.** On step 2's side, fault 93: `as_sent` takes a lookout line's
+  true distance, and a mark's true bearing, out of the data a client is sent. On the trunk's,
+  package 136's new lines (`lookout.towards`, `lookout.guns_out`) and the private signal's reply:
+  their data hold the sail, her relative bearing and whether she is to windward, and no distance
+  or true bearing, so `as_sent` sends them as they are and nothing of the truth leaks through
+  them. Step 2 touches nothing the trunk's lines are made by.
+- **`pyproject.toml`.** Step 2 moves Playwright into the `agents` extra (the server's painter);
+  the trunk changes the licence's line. Different lines, and the locks (`tests/test_downloads.py`)
+  do not read the licence.
+- **`tests/conftest.py`.** Each side's own entries in `SLOW_TESTS`: step 2's painter and held
+  sails, the trunk's friend and foe. `tests/test_conftest_lists.py` reads every name against its
+  file.
+- **`docs/dev/TuningNotes.md`.** Each side's own sections.
+
+## 2. Run on the merged tree
+
+The tree on the path (`freesail.__file__` printed from it), beside step 3's tiers on four workers:
+
+- the fast tier of the tests of the files both changed: the lookout's, the practice lookout's,
+  package 136's friend and foe, the payload's, the server's, the conftest lists and the
+  downloads' locks: 114 passed, none failed, skipped or xfailed;
+- every test that opens Chromium, the 77 of step 2's tiers (the harbour, the page's keys, the
+  painter, the pictures, the WebGL view and its depth, truth 7-448's page), collected again on
+  the merged tree (the same 77): 77 passed. A first run passed the list to pytest wrongly and
+  collected nothing; it was run again as the tiers run it.
+
+## 3. Files
+
+The merge changes no file beyond what git merged; this report is the only file written by hand.
+
 # Package 135, step 2: the seats' step (report)
 
 The pilot's builder, 11 December 2026, for the lead. The brief is the lead's nudge 226: the seats'
