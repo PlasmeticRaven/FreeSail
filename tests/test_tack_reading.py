@@ -887,16 +887,19 @@ def test_a_wear_given_up_says_her_way_to_the_nearest_quarter_knot(kn, said):
     "u_kn, said",
     [
         (-0.6, "; she has sternway yet"),
-        (-0.1, "; she has no way on her yet"),
-        (0.1, "; she has no way on her yet"),
+        (-0.13, "; she has sternway yet"),
+        (-0.1, ""),
+        (0.0, ""),
         (0.3, ""),
     ],
 )
-def test_a_wears_own_end_with_no_way_yet_says_so(u_kn, said):
+def test_a_wears_own_end_with_sternway_yet_says_so(u_kn, said):
     """The lead's nudges 249 and 251, item 2: the wear's own end, short of her limit, is said with
-    sternway where she has it ("Wore ship; braced sharp up on the larboard tack, heading ENE (68°);
-    she has sternway yet."), and not "in irons": she sails on by herself from there
-    (`way_yet_words`; the seventy-four's case below)."""
+    sternway where she has an eighth of a knot of it or more ("Wore ship; braced sharp up on the
+    larboard tack, heading ENE (68°); she has sternway yet."), and not "in irons": she sails on by
+    herself from there (`way_yet_words`; the seventy-four's case below). Under it nothing is said,
+    as before: `test_evolutions.py`'s harness, which turns her with no water under her, her way 0,
+    keeps its lines."""
     assert scripts.way_yet_words(u_kn) == said
 
 

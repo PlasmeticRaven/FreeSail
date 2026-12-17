@@ -4056,7 +4056,7 @@ WEAR_BOX_OFF_DEG = 170.0
 # the five, worn on the twenty-two's road and given up at 900 s 99 to 100 degrees abaft the
 # larboard beam at 0.6 kn with the lug not set, after `set the lug` lay 67 to 68 degrees off on
 # that tack 300 s on, at 3.4 to 4.2 kn in 15 kn by day and 4.8 to 5.7 kn in 25 kn by night, and
-# so at 960 s; with no order each lay as she was (docs/dev/TuningNotes.md, "The wear's end at
+# so at 960 s; with no order each lay as she was (docs/dev/TuningNotes.md, "The order named at
 # her limit"). A lugger has no head yards either and no boat's lug: no order is known to serve
 # her there, and none is named (no committed lugger was so given up on the roads measured).
 SET_THE_LUG_TO_THE_WIND = "'Set the lug' brings her to the wind on this tack and fills her"
@@ -4110,20 +4110,17 @@ def quarter_knots(kn: float) -> str:
 
 
 def way_yet_words(u_kn: float) -> str:
-    """The clause after a wear's own end where she has no way yet (`WearScript`, the come-to's
+    """The clause after a wear's own end where she has sternway yet (`WearScript`, the come-to's
     end; the lead's nudges 249 and 251, item 2): "; she has sternway yet" with an eighth of a knot
-    of sternway or more, "; she has no way on her yet" under an eighth either way, nothing with
-    headway. She is worn and sails on by herself from there, so "in irons" is not said: the
+    of sternway or more, nothing otherwise (the harness that turns her with no water under her,
+    her way 0, is told as it always was). She is worn and sails on by herself from there, so "in
+    irons" is not said: the
     seventy-four in 25 kn by night, her limit made 3000 s, worn at 5053 63 degrees off with 1.6
     kn of sternway, made 9.47 kn by 5490; the sixty-four of today's twenty-two in 25 kn, worn at
     4643 and 4671 so. (The lead's reader had the frigate in 25 kn from the starboard tack at tick
     1563, 63.9 degrees off with 0.60 kn of sternway, and the bilander in 12 kn at 2131.) Before,
     "Wore ship; braced sharp up" was said with her sternway left unsaid."""
-    if u_kn <= -0.125:
-        return "; she has sternway yet"
-    if u_kn < 0.125:
-        return "; she has no way on her yet"
-    return ""
+    return "; she has sternway yet" if u_kn <= -0.125 else ""
 
 
 def wear_come_round_words(ship: Ship, rel: float, least: float, short_up: bool = False) -> str:
@@ -4209,7 +4206,7 @@ def to_the_wind_out(ship: Ship) -> str | None:
 # degrees off at a knot or more) in 62. In five no order tried served (the bilander in 6 and 10 kn,
 # the frigate in 25 kn with nearly six knots of sternway, both schooners in 20 kn); in four another
 # did (the bilander twice, set the jibs; the merchant brig, `box her off`; the frigate in 25 kn,
-# `brace sharp up` or `box her off`) (docs/dev/TuningNotes.md, "The wear's end at her limit").
+# `brace sharp up` or `box her off`) (docs/dev/TuningNotes.md, "The order named at her limit").
 # Each order is said for what it does there: closer than her course by the wind, it pays her off;
 # by the wind with no headway, it gives her way. By what she has:
 # - a settee set, with head yards (the bilander): `box her off`, which hauls it up with her after
