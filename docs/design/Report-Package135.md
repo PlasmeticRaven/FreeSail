@@ -7,19 +7,27 @@ with the lead's rule that a key carries exactly what the deck knows of a sail, a
 
 ## In a line
 
-**Built and measured; the six tests pass; no pinned long day moves; three limits of a mend at
-the door alone are laid before the lead (section 5).** Its tiers are owed, after
-hash B's.
+**Built and measured; the six tests pass; no pinned long day moves.** Nudge 256's two asks are
+shown: every door a person or a model has, each with its test of the scan and the refusal
+(section 6), and the chart's and the ship's view's labels scanned in a real page (section 7);
+fault 129 is measured (section 5). **The doors' tests found two gaps, both mended at the door:
+the console had no door, and the page's refusal of a guess differed from the game's in its
+fields.** Its tiers are owed, after hash B's.
 
 ## 0. The hash and the gate
 
 - **The hash:** 9e44008c (the code) on `pkg-135-sail-keys`, cut from the trunk at c175ec2a.
   As its last act (the lead's nudge 254), the trunk at b12bf5b1 is merged in (9320c78e):
-  documents alone, five files under `docs/`, so nothing of
-  the code to run again. This report is the commit after it.
+  documents alone, five files under `docs/`, so nothing of the code to run again. This report
+  was the commit after it (f764afe0).
+- **Nudge 256's commit** (dc9a41fb): the console's door, the refusal in the game's own fields,
+  and the doors' tests (`tests/test_sail_keys_doors.py`, new). This report's update is the
+  commit after it.
 - **The rules' fingerprint** (`core.world.fingerprint_of`): 96d392e93f19597c on the trunk,
-  b953f2d842d5d4ce here (the lookout's record of a sail's raisings, and the save's field).
-  Nothing under `data/` changes.
+  b953f2d842d5d4ce at 9e44008c (the lookout's record of a sail's raisings, and the save's
+  field), 77f2f37f4d1ec6fa at dc9a41fb (every file of the game's code is in it: the door's
+  three files and the console's, on the door's road alone; nothing the engine runs). Nothing
+  under `data/` changes.
 - **The salt's touch, for package 138 at the save's seam** (each line new; nothing moved):
   - `freesail/core/world.py`, `World._save`: the import of `salt_of` at its head, and one entry
     of the save's dict, `"sail_salt": salt_of(self)`, first after `"format"`, with its comment.
@@ -65,14 +73,18 @@ hash B's.
 
 ## 3. What comes back
 
-- **An order given at the page or by a station** (`door_order`, before the game is given it):
+- **An order given at the page, at the console or by a station** (`door_order`, before the game
+  is given it):
   - a key the door served is taken, put into the lookout's own words for her ("the cutter on the
     larboard quarter, bearing S"), which the game's orders read back;
   - a vessel's id, or a name the deck has not had, is refused in the lookout's own words for a
     sail nothing answers to: measured, "chase ship-1" (her id) and "chase Renard" (her name, not
     made out) are answered word for word as "chase ship-99" is: "Order not carried out ('chase
     ship-1'): Nothing in sight answers to 'ship 1'; the strangers: a cutter on the larboard
-    quarter, ...". On the trunk both gave chase.
+    quarter, ...". On the trunk both gave chase. The refusal is sent with the game's own fields
+    (`sail_keys.refused`, as `World.submit` makes its refusal: the actor, the data of the order
+    and the reason, the stamp), printed at the console as the game's line is, and followed at
+    the page by the snapshot that follows any order.
 - **A name the deck has** passes: the lookout knows her by it, or her own words made out say it
   (a pilot's cutter made out is her port's), or she is a consort of the ship.
 
@@ -88,24 +100,106 @@ hash B's.
   data: all sixteen pass on both, and each of their twenty logs is the same on both, line for line.
   No pin moves, and `docs/dev/TuningNotes.md` is not touched.
 
-## 5. For the lead: the limits of a mend at the door alone
+## 5. The limits of a mend at the door alone, as the lead ruled them (nudge 256)
 
 1. **The game's own lookout names a sail in sight by her id and her own name, by design**
    (package 95, `Lookout._names_of`: "her own (the scenario's ships and the consorts are named
    so) and her id"), and `Vessels.find` reads both. The door reads an order's words before the
-   game does and refuses there; a mend in the engine's lookups would take the guess out of the
-   game itself, and is outside what nudge 253 ruled in.
+   game does and refuses there. **Left as it is:** the rules captains may know what the game
+   knows.
 2. **A refusal at the door is said to the asker alone,** not written in the log or the journal:
    a game's replay gives its orders to the game without the door, and a line the door wrote
    would part the replay from the play. The game's own refusal of an unknown name is in the log;
-   a station that reads its log after a refused guess finds no line for it.
-3. **A hull sailing in the far shape keeps no look,** so the door has no deck's knowledge to
-   judge a name by there: a name given at her station goes to the game as before (her id does
-   not). `tests/test_far_hail.py`'s hail between two far hulls by name stands so.
+   a station that reads its log after a refused guess finds no line for it. **Left as it is:** a
+   refused guess stays the asker's own. Since nudge 256 the refusal itself is the game's in every
+   field it is sent with (section 3).
+3. **Fault 129: a hull sailing in the far shape keeps no look,** so the door has no deck's
+   knowledge to judge a name by there: a name given at her station goes to the game as before
+   (her id does not). `tests/test_far_hail.py`'s hail between two far hulls by name stands so.
+   **What such a station learns by trying names, measured** (`test_far_hail.py`'s world: the
+   brig Anna in the far shape with a station seated, the cutter Bess a cable off, the brig Dart
+   twenty-five miles due south, and a name no ship bears, the Zephyr; twenty-three orders that
+   take a ship's name, each given with the Dart and with the Zephyr):
+   - **That a ship of that name exists, anywhere in the world.** Three orders answer a real
+     name otherwise than a made-up one: `hail the Dart` ("She is beyond hail, 248.9 cables off;
+     within four cables she may be spoken by the trumpet", where the Zephyr's is the hail's
+     usage), and `send the boat to the Dart` and `send a boat to the Dart` ("The Dart is eight
+     leagues and a half off, beyond a boat's pull (1 mile); close her first", where the Zephyr's
+     is "She is not in port; there is no shore within a boat's pull").
+   - **Her true distance:** to a tenth of a cable by the hail, in leagues and halves by the boat,
+     wherever she is.
+   - **Not her bearing, in any one answer:** the other twenty orders (chase, bear down on, steer
+     for, close, follow, speak, board, engage, fire on, look at, where is, what is the bearing
+     of, run alongside, heave to near, make the signal to close to, keep station on, make the
+     private signal to, show our colours to, come alongside, lay us alongside) answer the Dart
+     and the Zephyr word for word, and her readings and state never name her. But her distance
+     asked again from a second place of the hull's own gives her bearing but for its mirror,
+     and from a third, her place.
+   - **Within four cables, more:** the hail by her name is made and answered as at full detail:
+     "The Bess of Plymouth, from Plymouth for Falmouth, in ballast" (her name, port, voyage and
+     lading); and the boat's order goes on to ask with whom.
+   - **The cause:** a far hull's hail and boat find a ship by her name in the whole world
+     (`Vessels.find`), where a near hull's find her among the sails her lookout has; a far hull
+     keeps no look to judge by.
 4. **Kept with their ids, by their nature:** the save the page downloads (the game's own record,
-   which its replay needs), and the director's log when the player reveals it.
+   which its replay needs), and the director's log when the player reveals it. **Right as it
+   is.**
 
-## 6. The tests (`tests/test_sail_keys.py`, new: the nudge's six)
+## 6. Every door (nudge 256 (a))
+
+Each door a person or a model has, with its test in `tests/test_sail_keys_doors.py` (new). The
+scene: the frigate south of the Lizard and a French cutter six cables off, raised by the
+lookout and not made out by name (the Renard); a model's station the captain's, which gives
+orders. The scan holds every string served against every vessel's id and every name the deck
+has not had, and each test shows the cutter is in what it scanned. A model's own words are left
+out of its scan: its replies, and its orders echoed in their answers, which the refusal reads.
+The refusal: `chase <her id>` and `chase Renard` answered word for word, and field for field
+where the door has fields, as `chase ship-99` (a name nothing answers to); `chase <her key>`
+gives chase.
+
+| Door | Its test | Scanned | The refusal read from |
+| --- | --- | --- | --- |
+| The page | `test_the_page_door_serves_keys_and_refuses_her_id_as_any_unknown_name` | the socket's hello; every message the driver sends the page while the clock runs; `/api/state`; `/api/log`; the snapshot after each order | `/api/order`'s answer, and the event the socket carries after it (actor, data, stamp, kept), each followed by the same snapshot |
+| The console | `test_the_console_door_prints_no_id_and_refuses_her_id_as_any_unknown_name` | every line printed while the clock runs, at `state` and at `log` | the line printed, stamp and all |
+| The desktop app's MCP | `test_the_desktop_apps_mcp_door_serves_keys_and_refuses_her_id_as_any_unknown_name` | the brief and the seating; `readings`, `read_log`, `state`; the chart's and the ship's view's words; the page's requests for them | `submit_order`'s result |
+| The API door | `test_the_api_door_serves_keys_and_refuses_her_id_as_any_unknown_name` | every request the door sent the model: the brief, the seating, the tools' list, every tool's result (as above, the pictures' words with them) | `submit_order`'s result |
+| The local runner | `test_the_local_runner_serves_keys_and_refuses_her_id_as_any_unknown_name` | every request the runner sent the model: the brief, the seating, the tools' list, every tool's result | `submit_order`'s result |
+
+`tests/test_sail_keys.py`'s first and fifth tests hold the page and a station through a day and
+at the finding's ticks, as before.
+
+**Two gaps the doors' tests found, both mended at the door (nothing of the game changes):**
+
+- **The console had no door.** Its orders went to the game as given, so `chase ship-1` at the
+  console gave chase. They pass `door_order` now, as the page's do. `freesail/ui/console.py` is a
+  file nudge 253 did not name; the approved work cannot do without it, so it is named here.
+- **The page's refusal of a guess differed from the game's in its fields:** the same words, but
+  the actor "the player" where the game's is "captain", no data where the game's carries the
+  order and the reason, and no snapshot after it. One helper (`sail_keys.refused`) now makes it
+  as `World.submit` makes a refusal, for the page, the console and the stations.
+
+## 7. The picture tools (nudge 256 (b))
+
+On this hash the chart and the ship's view a model asks for are painted by the game's own page
+(`client/app.js`, `paintFor`) from the snapshot the door served it, and returned with the tool's
+words.
+
+- **Their data** is the page's snapshot: in the page's scan (section 6) and in test 1's.
+- **Their labels and annotations:** the chart labels each sail with the first clause of the
+  lookout's words for her (`client/map.js`, `drawStrangers`), never her id or a name; the ship's
+  view draws her own ship alone, captioned with her own name, the facing and the heel.
+- **Shown in a real page:** `test_the_chart_and_the_ships_view_drawn_for_a_model_hold_no_id_in_
+  labels_or_words` serves the game on a port and opens its page in Chromium, every string the
+  page draws on a canvas (`fillText`, `strokeText`) and every drawing of the ship's view it
+  serialises for a picture recorded; a station asks the chart at the harbour span and the ship's
+  view through the MCP bridge. Every string drawn and every word the tools returned holds no id
+  and no name not had, and the cutter is drawn, labelled "a cutter ...".
+- **The request** the page is sent for a picture (its id, the view, the facing, the span) names
+  no vessel: scanned in the MCP and API doors' tests.
+- Hash C draws the other ships in the ship's view; its pictures come under this test when it
+  takes this hash.
+
+## 8. The tests (`tests/test_sail_keys.py`, new: nudge 253's six)
 
 1. Nothing served to the page or a station holds a vessel's id or a name the deck has not had:
    the naval cruise at seed 7, its first twelve hours (the page each minute from 4,000 to 7,000
@@ -122,18 +216,24 @@ hash B's.
 6. The director's truth names each ship by her own name with her true place, one not made out
    among them, and holds no key; the game's own log keeps her id.
 
-Run here: the six (the five fast in 33 s); the fast tier of the files nearest the door (the API
-door, the hulls, the captain, the checkpoint, the director, the far hail, friend and foe, the
-harness, the lookout, the MCP server, the parity, the practice lookout, the replay, the server
-and the payload): 268 passed, none
-failed, skipped or xfailed.
+And `tests/test_sail_keys_doors.py` (new): nudge 256's six, sections 6 and 7.
 
-## 7. Files
+Run here at 9e44008c: the six (the five fast in 33 s); the fast tier of the files nearest the
+door (the API door, the hulls, the captain, the checkpoint, the director, the far hail, friend
+and foe, the harness, the lookout, the MCP server, the parity, the practice lookout, the replay,
+the server and the payload): 268 passed, none failed, skipped or xfailed. At dc9a41fb, the
+same fifteen files with the console's, the local runner's, the agents', the pictures' (in
+Chromium), the knowledge's and both keys' files, twenty-two in all: 435 passed, and the trunk's
+one strict xfail (`tests/test_agents.py`, decision 60's old rule kept for the record), none
+failed or skipped.
 
-`freesail/api/sail_keys.py` (new), `freesail/ui/server.py`, `freesail/agents/tools.py`,
-`freesail/world/lookout.py` (the sighting alone), `freesail/core/world.py` and
-`freesail/core/replay.py` (the salt's lines, section 0), `tests/test_sail_keys.py` (new), and
-this report. Step 6's own keys come from this one place when hash C takes this hash.
+## 9. Files
+
+`freesail/api/sail_keys.py` (new), `freesail/ui/server.py`, `freesail/ui/console.py` (its door,
+section 6), `freesail/agents/tools.py`, `freesail/world/lookout.py` (the sighting alone),
+`freesail/core/world.py` and `freesail/core/replay.py` (the salt's lines, section 0),
+`tests/test_sail_keys.py` and `tests/test_sail_keys_doors.py` (new), and this report. Step 6's
+own keys come from this one place when hash C takes this hash.
 
 # Package 135, step 1b: a sail held by her masts, the key, and the page's notices (report)
 
