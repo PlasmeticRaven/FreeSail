@@ -866,6 +866,75 @@ SLOW_TESTS: frozenset[str] = frozenset(
         # 2026-11-28
         "test_tartane.py::test_truth_7_695_by_night_her_watch_heaves_to_and_fills_away_all_hands"
         "_called_if_too_few",
+        # package 136, friend and foe (the lead's word of 11 December, 14:28): the truths that
+        # sail a challenge, a chase, a hail or an action, from a minute to two hours of the
+        # game's time (5.1 to 72.5 s each on four workers beside a scenario's run, measured on
+        # the trunk merged at 37e1d473, 2026-12-11); those under 5 s stay in the fast tier
+        # (7-883 and 7-883 b, 7-887 b, 7-895's far to far)
+        "test_friend_and_foe_136.py::test_truth_7_880_her_own_strike_holds_the_marines_and_no"
+        "_musket_is_fired_after",
+        "test_friend_and_foe_136.py::test_truth_7_881_the_enemys_strike_holds_the_marines_laid_on"
+        "_her",
+        "test_friend_and_foe_136.py::test_truth_7_882_a_ship_of_the_line_and_a_sixty_four_are_the"
+        "_sixty_four",
+        "test_friend_and_foe_136.py::test_truth_7_882_b_her_quarter_is_her_place_and_not_a_side_of"
+        "_the_guns",
+        "test_friend_and_foe_136.py::test_truth_7_882_c_a_struck_ship_is_never_the_mark_by_name",
+        "test_friend_and_foe_136.py::test_truth_7_884_a_consort_answering_late_is_held_in_doubt_and"
+        "_cleared_by_her_reply",
+        "test_friend_and_foe_136.py::test_truth_7_884_b_a_reply_made_to_another_ship_counts_only"
+        "_when_it_is_right",
+        "test_friend_and_foe_136.py::test_truth_7_885_ships_of_one_company_never_challenge_one"
+        "_another",
+        "test_friend_and_foe_136.py::test_truth_7_885_b_a_consort_standing_towards_us_is_no_news",
+        "test_friend_and_foe_136.py::test_truth_7_886_the_reply_goes_up_at_once_whatever_the_hands"
+        "_are_at",
+        "test_friend_and_foe_136.py::test_truth_7_887_the_players_log_says_the_reply_is_due_and_her"
+        "_officer_answers_the_hail",
+        "test_friend_and_foe_136.py::test_truth_7_887_c_the_reply_due_wakes_her_captains_station"
+        "_once",
+        "test_friend_and_foe_136.py::test_truth_7_888_a_silent_man_of_war_is_closed_and_hailed_and"
+        "_her_answer_settles_it",
+        "test_friend_and_foe_136.py::test_truth_7_888_b_a_man_of_war_showing_no_colours_is_held_in"
+        "_doubt_and_hailed",
+        "test_friend_and_foe_136.py::test_truth_7_889_a_hail_answered_before_the_clock_runs_out"
+        "_clears_her",
+        "test_friend_and_foe_136.py::test_truth_7_890_a_lone_frigate_in_doubt_of_a_seventy_four"
+        "_neither_closes_nor_runs",
+        "test_friend_and_foe_136.py::test_truth_7_891_a_station_hailed_has_its_turn_before_her"
+        "_silence_is_judged",
+        "test_friend_and_foe_136.py::test_truth_7_892_a_station_seated_under_her_own_colours_her"
+        "_officer_answers_at_once",
+        "test_friend_and_foe_136.py::test_truth_7_893_an_enemy_by_her_silence_is_cleared_by_a_right"
+        "_answer_until_a_shot",
+        "test_friend_and_foe_136.py::test_truth_7_894_the_hail_of_doubt_sends_for_the_captain"
+        "_asleep_below",
+        "test_friend_and_foe_136.py::test_truth_7_895_under_false_colours_she_makes_no_answer_to"
+        "_the_hail_of_doubt[under false colours]",
+        "test_friend_and_foe_136.py::test_truth_7_895_under_false_colours_she_makes_no_answer_to"
+        "_the_hail_of_doubt[under her own colours]",
+        "test_friend_and_foe_136.py::test_truth_7_896_released_under_false_colours_her_captain"
+        "_shows_his_own_before_his_book_answers",
+        "test_friend_and_foe_136.py::test_truth_7_897_the_silent_player_under_her_own_colours_is"
+        "_cleared_by_her_officer",
+        "test_friend_and_foe_136.py::test_truth_7_898_under_false_colours_the_silent_player_is_told"
+        "_and_sees_her_make_ready",
+        "test_friend_and_foe_136.py::test_truth_7_898_b_her_guns_run_out_are_said_once_for_the"
+        "_action",
+        "test_friend_and_foe_136.py::test_truth_7_899_false_colours_kept_out_of_hail_stay_in_doubt"
+        "_and_nobody_fires",
+        # package 90, the wear's yards at her limit and its own end (the lead's nudge 249): the
+        # seventy-four's wear of today's twenty-two in 25 kn, from a settle of 3,900 s (10.6 s) and
+        # 2,000 s more (7.4 and 8.6 s, on four loaded cores), 2026-12-12
+        "test_tack_reading.py::test_the_seventy_fours_wear_at_her_limit_leaves_her_yards_and_names"
+        "_the_order_that_braces_them",
+        "test_tack_reading.py::test_the_seventy_fours_wear_ending_with_sternway_is_told_how_she_lies",
+        # package 90, the order a wear given up at her limit names (the lead's nudges 250 and 251):
+        # each half of her limit's rule alone, the hermaphrodite brig off Groix road (5.4 and 5.9
+        # s), and the brig in irons in 20 and 25 kn (6.0 and 6.7 s), alone, 2026-12-12
+        "test_tack_reading.py::test_each_half_of_the_wears_limit_rule_holds_alone",
+        "test_tack_reading.py::test_the_brig_in_irons_at_her_wears_limit_is_told_the_order_that"
+        "_serves_her",
     }
 )
 
@@ -1050,6 +1119,11 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "_other_sail_does",
         "test_yard_level.py::test_the_table_of_yard_levels_has_a_row_for_every_committed_file_and"
         "_no_other",
+        # package 90, the tack read by her build (the lead's nudge 177, item 2): no committed file
+        # is read so on the trunk; her hash names hers (renamed, the lead's nudge 204: "..._and_for
+        # _no_committed_ship_file" before)
+        "test_tack_reading.py::test_the_reading_holds_for_the_polacre_probes_and_for_the_committed"
+        "_files_named",
         # package 90, the xebec's words (the lead's nudges 180 and 182): the gale's lateen rule
         # reaches no committed ship, and each says she carries no sweeps
         "test_lateen_gale.py::test_no_committed_ship_is_a_ship_of_whole_lateens_with_no_reef",
