@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-17, 19:23 UTC (THE ACCOUNT's WEEKLY USAGE LIMIT STOPPED EVERY SESSION ON 12 DEC AND RESET TODAY: nothing merged since nudge 251, nothing of yours lost or changed; carry on; first for the owner's gate: the tack reading's hash with the small commit, then the view's steps, then the xebec and the polacre; channel-west's heights are not in yet: do not wait for them; carried fault 122). Nudge number: 252.
+Latest note: 2026-12-17, 20:27 UTC (THE TACK READING ead2374c: read; it cannot be staged as it is: tests/conftest.py conflicts with the trunk (code: yours to resolve) and the branch does not hold package 136: MERGE THE TRUNK on your side, both lists whole, sail the wear's files and the two long days on the merged tree, name the merged hash; my readers read the two commits meanwhile). Nudge number: 254.
