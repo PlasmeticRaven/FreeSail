@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-12, 05:43 UTC (THE HEIGHTS' STEP 1b IS MERGED at f0d30fc9: the reader's form for the view's coast is on the trunk (LandHeights(heights, land, built), heights_built_at); the build's stamp e0c2b7eb5698e4e4; channel-west is next). Nudge number: 246.
+Latest note: 2026-12-17, 19:23 UTC (THE ACCOUNT's WEEKLY USAGE LIMIT STOPPED EVERY SESSION ON 12 DEC AND RESET TODAY: nothing merged since nudge 251, nothing of yours lost or changed; carry on; first for the owner's gate: the tack reading's hash with the small commit, then the view's steps, then the xebec and the polacre; channel-west's heights are not in yet: do not wait for them; carried fault 122). Nudge number: 252.
