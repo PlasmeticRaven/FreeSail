@@ -45353,4 +45353,4 @@ No constant is moved. The tide's modulus of a complex number (`abs(z)`, which is
 - old, package 136 alone (the trunk): 431 lines, 2a7827a0c5c7f9f1;
 - new, both: 429 lines, ef35633f381e890a: the patch's 427 and package 136's two lookout lines (the Falmouth pilot's cutter, 11,100 and 12,000 s), line for line and nothing else, by the three trees' logs compared.
 - The states and the anchored tick (12,850) unmoved. No other pin moved at the merge.
-
+- On Windows, `GATE_6A_INTENT_LINES_WINDOWS` (`tests/test_known_truths.py`, the schooner on an intent alone): 2,127 before package 136, 2,130 with it, as whole-suite run 50137689627 read it (Linux 2,108 to 2,111 by package 136's own pin): the lookout's three lines.

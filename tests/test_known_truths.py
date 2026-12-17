@@ -4915,7 +4915,15 @@ GATE_6A_INTENT_PILOT_ABOARD_TICKS = [17700, 108480]  # 101820 at 68
 # 2,108. Each pinned exactly for its own system (`tests/systems.py`).
 GATE_6A_INTENT_STATES_WINDOWS = [*GATE_6A_INTENT_STATES[:-1], (110400, "in port")]
 GATE_6A_INTENT_ANCHORED_TICKS_WINDOWS = [57, 110371]
-GATE_6A_INTENT_LINES_WINDOWS = 2127
+# With package 136 on the trunk (the lookout's line of a sail standing towards her: three
+# lines more on Linux, 2,111 for 2,108): 2,130 on Windows for 2,127, three more there too,
+# as whole-suite run 50137689627 read it on Windows (`as_pinned(2130, linux=2111,
+# windows=2127)`, the one test red in that run). Every pin above it in the test passed on
+# Windows in the same run as it stands: the states, the anchorings, the pilot's wait, the
+# bringing up, the boat for the prices. The run gives the count and not the lines: that the
+# three are the same three lookout lines is read from the count and from Linux, not from
+# a Windows log.
+GATE_6A_INTENT_LINES_WINDOWS = 2130  # 2,127 before package 136
 # package 45c: the pilot of Brest given the conn at 104220 cons her by his track from his
 # station, Bertheaume, leg by leg through the Goulet (two hours, the book's bearings every
 # five minutes the while: two hundred and forty lines more), the berth said at 111120 on the
