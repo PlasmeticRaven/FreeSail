@@ -1,0 +1,1659 @@
+# Package 147: the land's heights, the chart's part — the report
+
+The chart session's report on package 147 (brief: `docs/dev/briefs/Brief-Package147.md`; method:
+`docs/design/Method-Coastline-Heights.md`, carried here unchanged from `claude/pkg-90-webgl-pilot`,
+where it was committed at 9f72fa7e; its blob da9a94e1). Step 0 first: a ground report, a document alone. Nothing under `data/charts/`
+is changed. Every figure is measured on `claude/charts` at 08ebca30 (the trunk 83b4662a merged
+in, its tree the trunk's) unless it says otherwise. "(judgement)" marks every choice that is not a
+measure or a source.
+
+## Step 0: the ground report (11 December 2026)
+
+### What was used, and where it lies
+
+- **The model's tiles:** fetched into a cache in the session's scratch, outside the repository:
+  Cartagena's two and channel-west's sixteen. Nothing downloaded is committed.
+- **The reader:** my own, about a hundred lines, with the standard library, `zlib` and numpy. It reads
+  only a little-endian classic TIFF holding one band of 32-bit floats, DEFLATE with the
+  floating-point predictor (3), in tiles. It requires pixel-is-point and 3,600 rows by 3,600, 2,400 or
+  1,800 columns, bounds-checks every offset and count, and refuses anything else. No other tool
+  opens a downloaded file.
+- **The scratch scripts:** kept beside the cache, not in the repository: the reader, the land census,
+  Cartagena, a region rebuilt, the sight lines, the modern works. Step 1 brings the reader into
+  `tools/` with its tests.
+
+### 1. The fetch
+
+1. **Reachable from this container,** by plain HTTPS with no sign-in: the bucket
+   `copernicus-dem-30m`, its `readme.html` (8,536 bytes) and `tileList.txt` (26,450 tiles).
+2. **The tiles under the chart's land:** every level-2 and level-3 tile the manifest lists,
+   2,418 tiles, read through the game's own `Tile.load`. A cell is land where its value is at or
+   above the datum and not nodata.
+   - The land touches **265 one-degree tiles**. All 265 are in GLO-30's list, so GLO-90 is
+     needed for none.
+   - Their bytes, from each tile's `Content-Length` (nothing downloaded): **6,180,112,685 bytes,
+     6.18 GB.**
+   - The method listed 200 tiles at 1 to 6 GB by the coast lines; listing by the tiles' land
+     gives 65 more.
+   - By region, the tiles needed run from 2 (the Salvages) and 3 (Madeira) to 46 for
+     mediterranean-west (1.47 GB): its level-2 tiles reach far inland in Spain.
+3. **Fetched and checked:**
+
+| Tile | Bytes | SHA-256 |
+|---|---|---|
+| `Copernicus_DSM_COG_10_N37_00_W002_00_DEM` | 27,713,326 | `8522d92de8e4187b837336c8c8e3bc67282023a73af921d9b2f71a39c93de8af` |
+| `Copernicus_DSM_COG_10_N37_00_W001_00_DEM` | 5,020,532 | `cbb955454fd7b1c6d9f7fb775734848a8bcab78f94baeb10410d39ee7561444d` |
+
+   - Their bytes are the pilot's, to the byte.
+   - Channel-west's sixteen came to 275 MB. Their names and checksums are in the cache's
+     `SHA256SUMS`; step 1's manifest entry records the tiles that step uses.
+4. **The narrower tiles north of 50°** (2,400 columns, 1.5″ east and west) read without
+   refusal. The rebuild of channel-west below takes heights from both widths.
+
+### 2. Cartagena again, from the chart and the model
+
+**On the pilot's own grid** (cell centres on whole multiples of 3″; 97 rows by 169 columns; land by
+the game's `Chart.depth_at` at each centre), with the model's datum and no raise, as the pilot had it.
+Every figure the pilot gave is reproduced:
+
+| | The pilot's | Here |
+|---|---|---|
+| Cells, land and sea | 16,393; 9,372 and 7,021 | 16,393; 9,372 and 7,021 |
+| The highest 3″ cell (the mean of nine, rounded half up) | 474 m | **474 m** |
+| The highest 1″ sample in the box | 483.0 m | 483.0 m |
+| Cells where the chart and the model disagree | 496: 205 chart-sea that are model-land, 291 chart-land at the model's sea | **496: 205 and 291** |
+| The highest of the 205 | "up to 79 m" | 78.8 m (the mean of nine; the centre's single sample reads 83.1 m) |
+| Galeras's highest within 100 m, 300 m and 1 km | 95, 173 and 208 m, the last 468 m off | **95, 173 and 208 m, the last 468 m off** |
+
+**The datum's raise.** The build raises the land by the tide's mean level above the chart's datum,
+from the world's tide: `Tide.constants_at`, through `mean_level_grid`.
+- **At Cartagena it is 0.33 m.** So by the build, every height above stands 0.3 m higher, and the
+  highest cell is 474.3 m.
+- **In the Channel it is not small:** Falmouth's is 3.21 m and Brest's 4.14 m. Santa Cruz de
+  Tenerife's is 1.37 m.
+
+**On the chart's own level-2 grid the figures are other** (item 8, point 1):
+- The level-2 cells are centred on odd multiples of 1.5″ (`Level.global_cell`), half a cell from
+  the pilot's.
+- The same box there holds 96 by 168 cells, 9,220 of them land.
+- The highest land cell, as the mean of the model's surface over the cell, is **478.4 m** (478.8 m
+  with the raise).
+- **483 cells disagree,** 247 one way and 236 the other.
+
+So step 1 pins the pilot's figures as a test of the reader, on the pilot's grid, and the chart's own
+figures (478 and 483) as what the build writes.
+
+### 3. What reads a land cell's height in the game today
+
+**The finding, by measure: land heights written into the depth tiles WOULD move how a ship sails
+within a cell of the shore.**
+
+- **The cause.** `Level.elevation_at` reads bilinear between the four cell centres about a point.
+  - Within one cell of the shore (92 m at level 2, 15 m at level 3) a land corner's height enters the
+    depth of the water beside it.
+  - So `depth_at`, `aground`, `least_depth_along` and `first_under` there move with the land's
+    height, though no code reads land as land.
+- **The measure** (below, "The fast tier against raised land") found three such moves:
+  - Setúbal's least, on a track that passes a cell off the land: **from 1.13 m to −2.56 m, aground.**
+  - Roscoff's patch: a height its sheet gives (12 m) read as 18 m.
+- **The general mend:** do not write the model's heights into the tiles the game sails by. Write
+  them into a layer of their own (item 5(a)), read only by the view's reader.
+  - Then every tile and every depth stays byte for byte as it is.
+  - So nothing that sails moves, **by construction.**
+
+What a reader does with a land cell today, surveyed over every reader of the tiles (the claims below
+checked myself):
+
+- **The lookout sees land by the feature's height, not by the tiles.**
+  - `Chart.in_sight` takes `horizon_nm(eye, f.height)`, `f.height` being the features file's
+    `height_m`.
+  - The shore's own reading (`lookout.py`, `nearest_shore`) asks only whether a cell stands above
+    the datum.
+- **About 75 sites read a land cell only by its sign or against a tide:**
+  - aground, the keel's short cut, `land_window`, the distance field, the line's least, the
+    shore's distance, a berth or circle at low and high water, the anchor;
+  - and the captains, crews, dealings and fishing through the same calls.
+  - These read the sign alone, but through the bilinear lookup above, so near the shore they read
+    land's magnitude too.
+- **Four places take land heights into a slope or a span near the shore.** None of them is a rule
+  about land; each would move only where a sounding is taken within a cell or two of the shore:
+  - `Chart._contour_normal` (the bearing of a contour, which the lead-line fix uses);
+  - `_deeper_side`;
+  - the sounding's slope in `reckoning.py` (its σ);
+  - `chart_depths_within_doubt` (`api/readings.py:687`), whose docstring says land counts as no
+    water but whose code keeps the negative heights.
+- **Pinned tests that read land heights** (`tests/test_known_truths.py`), all unmoved under a
+  layer of its own:
+  - **7-305:** the Somme's and Dungeness's land against high water; Romney's and Pevensey's
+    medians.
+  - **7-306:** the median height of the land within 600 m of the quays of Mahón (15 to 35 m above
+    the mean level) and of Naples (10 to 30 m).
+  - **7-307:** the count of the Somme's cells between its low and high water.
+- **What pins the tiles' bytes:**
+  - The build fingerprint (`core/world.py`, `fingerprint_of`) leaves `data/charts/tiles/` out, but
+    takes `data/charts/manifest.yaml`, which holds every tile's bytes and SHA-256. So **any new
+    tile, or a layer listed in the manifest, changes the build stamp.**
+  - Under a new stamp, a kept save is replayed by its acts, and one holding a station's transcript
+    asks `--replay-anyway`: the same as any other chart step.
+  - The committed saves in `tests/fixtures/saves/` already carry other stamps.
+- **The measure:** the fast tier run whole against a scratch copy of the chart with every land cell
+  at or above 10 m raised by half: 1,391 tiles, 205,092,315 cells, the mask and the sea untouched.
+  The figures are in "The fast tier against raised land" below.
+
+### 4. The bytes
+
+**Two forms were measured:** heights written into the depth tiles (the method's form), and heights in
+a layer of their own (the form item 3 calls for).
+
+**Channel-west's level-2 tiles, 80 of them, rebuilt in scratch by the build's own writer**
+(`save_tile`, `differenced`):
+- the model's heights written into the land above the mean level;
+- each cell the mean of the model's surface at nine points within it, plus the raise;
+- never below the mean level plus 0.1 m;
+- the intertidal and the sea untouched.
+
+| | Bytes | Growth |
+|---|---|---|
+| As committed | 11,926,886 | |
+| The same arrays rewritten | 11,909,286 | |
+| **Every land cell above the mean level** (3,803,143 cells) | 14,940,999 | **+25.5%, +3.0 MB** |
+| **Only land seen from the water** (item 5(b); 1,123,856 cells, the rest keeping today's fill) | 12,963,946 | **+8.9%, +1.1 MB** |
+| **A layer of its own** (uint16 decimetres, the sea 0, differenced; the depth tiles unchanged), every land cell above the mean level | 11,926,886 + 4,547,826 | **+38%, +4.5 MB** |
+| **A layer of its own, the seen land only** | 11,926,886 + 1,571,471 | **+13.2%, +1.6 MB** |
+
+The layer costs about half as much again as writing in place, because the depth tiles keep GEBCO's
+fill under the land beside it.
+
+**Cartagena's level-3 patch,** six tiles, by tier 1's rule (the model's 1″ surface taken bilinear
+into each 0.5″ cell):
+- **from 419,172 bytes to 892,021: +113%.**
+- The fine land compresses far worse than GEBCO's smooth fill.
+
+**The whole chart, estimated.** The estimate uses channel-west's rate per land cell and
+Cartagena's level-3 rate, so it is rough; the first region measured sets it.
+
+| | Growth | The chart |
+|---|---|---|
+| Level 2, all land | about +96 MB | 393 MB today |
+| Level 2, the seen land only | about +33 MB | |
+| Level 3, all patch land | about +53 MB | |
+| **All land** | | **about 540 MB** |
+| **The seen land, with every patch** | | **about 480 MB** |
+
+These figures are for heights written in place. **The layer adds about half as much again:** about
++50 MB on level 2 with the seen land only, about +145 MB with all land.
+
+**Against the 40 MB rule** (a region's level-2 and level-3 tiles under 40 MiB, the lead's ruling of
+13 November), by the same rough rates:
+- **With all land, three regions pass it:** mediterranean-west (25.0 MiB to about 47), the
+  Tyrrhenian (35.5 to about 46) and the Balearics (28.9 to about 40.5).
+- **With the seen land only,** the Tyrrhenian alone stands at the line (about 40.3), and the Azores
+  near it (38.4 to about 39).
+- **With the layer and the seen land:**
+  - the Tyrrhenian stands at about 42 MiB and the Azores at the line;
+  - the rest are under, mediterranean-west at about 38.
+- So the owner's bound on inland ground is not only work saved. **Without it, the rule fails in
+  three regions.**
+- **Whether the layer counts against the rule** is the lead's to rule. The rule was written for
+  the tiles the game sails by. I propose the layer has its own line in each region's figure, and
+  the bound is ruled for it.
+
+### 5. Rulings 2, 4 and 6, proposed with their measures
+
+**(a) Ruling 2: no real mountain clipped. Proposed: the heights in a layer of their own, in
+unsigned decimetres.** This is also item 3's mend.
+- **The clip today.** `to_int16` clips at 32,767 decimetres (3,276.7 m). **716 cells of level 2
+  stand at that ceiling:** 374 under Teide (canaries), 228 in gulf-of-lion and 114 under Mulhacén
+  (mediterranean-west). They lie far from any water a ship sails, and they stay as they are in the
+  depth tiles.
+- **The layer:**
+  - one file beside each level-2 or level-3 tile that has land to hold, in a folder of its own
+    (`data/charts/heights/2/` and `/3/`, judgement);
+  - one array `heights_dm`, uint16, decimetres above the chart's datum;
+  - 0 for the sea and for land left to the depth tile's fill;
+  - differenced and written by `save_tile`, as the tiles are;
+  - listed in the manifest beside the region's tiles, with bytes and SHA-256.
+- **Its range:** **0 to 6,553.5 m** in decimetres, so Teide (3,720 m by the chart's feature), Mulhacén and every summit of the chart's lands is held whole. Nothing
+  is clipped, and low coasts keep their decimetres.
+- **The reader:**
+  - **added, not changed:** `Chart.land_height_at(pos)` reads the layer (bilinear among land
+    corners, the nearest where some are sea) and falls back to the depth tile where there is no
+    layer;
+  - with `Chart.land_window`'s heights beside it for the view's grid;
+  - no existing reader changes, so `Level.value` and `elevation_at` are untouched.
+- **The tests that hold the tiles:**
+  - every depth tile stays byte for byte;
+  - the manifest gains the layer's lines;
+  - truth 7-523 pins the features file's 3,720 m, not a tile.
+- **An engine step under the standing brief:** the new reader and the build's writer, named to the
+  lead before it is built. It is step 1's, since Cartagena's heights need it.
+- **Not proposed:**
+  - **a knee in the int16:** it changes the depth tiles under the three massifs and their
+    readers;
+  - **metres on all land:** every land tile changes.
+  - Both write into what the game sails by, which item 3's measure rules out.
+**(b) Ruling 4: "seen from the water". Proposed: a sight-line test, with each choice a judgement.**
+- **The eyes:**
+  - sea points on two rings, 0.4 to 1.4 km and 7.5 to 8.5 km off the chart's shore, one every
+    2 km along it;
+  - a 20 m eye, a lookout at the masthead (judgement; a 6 m deck's eye gives 23.2% in place of
+    25.2%).
+- **The sight lines:**
+  - rays every half degree out to 20 miles;
+  - the earth's curve less the navigator's refraction (0.13), as the pilot's view has it;
+  - the terrain pooled to 15″ by each block's highest.
+- **A land cell is seen** if its top stands above every nearer sample on some ray.
+- **Channel-west:** **25.2% of the land** (35,607 of 141,491 cells at 15″) is seen.
+- **What the test is for:**
+  - Seen cells, with a margin of one cell, take the model's heights. The rest keep today's fill.
+  - Saved: about **two thirds of the level-2 growth** (3.0 MB to 1.1 MB in channel-west) and of
+    the work of checking, since only seen land is checked.
+- **Tier 1** (the harbour patch at 1″) and **tier 2** (a mile about each mark) are kept as the
+  method has them, inside the seen land. The patches are where the bytes go.
+- **Level 1 (30″) is left as it is.** The seen land lies inside the level-2 tiles, which run along
+  every coast the chart holds.
+- **The test is the build's and is recorded:** each region's share is seen in its report, and the
+  mask is rebuilt from the tiles, never committed.
+
+**(c) Ruling 6: modern works. Proposed: a rule by place, not by shape.** The method's measure (2.2,
+item 7: a 1″ sample over 30 m above the median of its 5 by 5) was tried at Cartagena:
+
+| Over the 5 by 5 median by | 1″ samples on the chart's land in the box (83,512) |
+|---|---|
+| more than 30 m | **0** |
+| more than 15 m | 263 |
+
+- **The 263 are natural.** They lie on the Roldán massif and Escombrera's hills. Their 5 by 5 range
+  is 58 m against 19 m for the box's land: steep ground.
+- **At 30 m the model shows no lone work.** Its 30 m posting smooths a chimney or a crane into its
+  ground.
+- **So a shape test removes hills and leaves works.** Proposed:
+  1. **Today's works on what the historical chart calls sea** (breakwaters, reclaimed quays,
+     today's docks) are never drawn as land. **V-g38 already rules this:** the chart's mask is the
+     basis, and the model's height there is not used.
+  2. **Today's built ground on the chart's land seen from the water:**
+     - the town's blocks, a refinery's tanks and stacks, a power station;
+     - each named by place in the region's file of works, with a box and its reason (judgement);
+     - within the box the land takes the ground under the works: the 20th percentile of the 1″
+       samples within 150 m (judgement);
+     - each listed old beside new.
+  3. **What stays unmended and listed:** works outside a box, works on land no ship sees, and
+     forests (the model is a surface model, and trees stand on it; a period wood is not removed).
+- **V-g38 widens this.** Where the chart has land that the model reads at sea level (291 cells at
+  Cartagena: the chart's coarser shore), the model's height is not used. The cell takes a height
+  by judgement, to read logically: the low fringe the pilot drew, marked as judgement.
+
+**(d) Not asked: the tide's ground is left to the depth tiles.**
+- The layer holds heights only for land the chart has **above the highest tide** of the cell's
+  regime, each at least that tide plus 0.1 m. It is 0 elsewhere.
+- So the view draws the intertidal from the depth tiles and the tide, as the game reads it.
+- The drawn land never stands where the game's water is, nor lower than the tide that would cover
+  it.
+- (The scratch rebuilds above used the mean level; the bytes differ little.)
+
+### 6. The dangers that show above water, and the marks
+
+The chart's features (`data/charts/features/*.yaml`), counted by kind.
+
+**The dangers, by kind and what the pilot gives:**
+
+| Kind | All | Above water | Dries | Awash at the datum | Under water at the datum |
+|---|---|---|---|---|---|
+| rock | 151 | 67 | 5 | 10 | 69 |
+| ledge | 75 | 22 | 6 | 19 | 28 |
+| drying | 18 | | 14 | | 4 |
+| bank | 24 | | 1 | 13 | 10 |
+| shoal | 57 | | | 26 | 31 |
+
+- **Wrecks: none. Buoys: none** (a buoy is no kind of the chart's).
+- **Every danger carries `height_m`,** and 81 rocks, 36 ledges, 18 drying grounds, 11 banks and
+  31 shoals carry `dries_m`. 92 rocks and every ledge carry an extent.
+
+**The marks:** 131 lights, 53 towers, 3 beacons, 36 churches, 129 castles, 1 mill and 10 marks.
+- Each carries a `height_m`.
+- A light also carries its years, its range and its `character` (131 of 131).
+- By region, the Channel and Portugal hold most: channel-west alone has 46 rocks, 15 lights and
+  8 churches. The Canaries have no danger at all.
+
+**What the view needs that the chart lacks:**
+1. **A danger's form:** a pinnacle, a flat ledge or a reef line, and its outline beyond a point and
+   a radius. Proposed: a `form` key by kind, with the radius kept; a line of points for a reef from
+   the pilot, where it gives one.
+2. **Which dangers break:** the pilot's "breaks", "always breaks" or "breaks in a swell", today in
+   `says` alone. Proposed: a `breaks` key, read from the pilots already cited.
+3. **A mark's form beyond its kind:** a round or square tower, a spire, a beacon's top-mark. Kind is
+   enough for a stand-in.
+4. **A mark's height above its ground** against its height above the sea. Today's `height_m` is the
+   top above the sea; with the tiles' heights the view can stand it on its ground. Where the top
+   stands below the ground the tiles give, that is a finding, as with Roldán's point.
+5. **Wrecks and buoys,** none held: the 1800 sources name few buoys (judgement). Listed, not
+   proposed.
+
+This is a list and a proposal only: the models and stand-ins are package 135's, and the keys are a
+change to the features' shape, which the lead rules on before any is added.
+
+### 7. The order of work and its division
+
+1. **Step 1, Cartagena alone,** in one hash. It is mine (the method's 4.1, with the changes of
+   item 8).
+2. **Then channel-west,** the ports the game plays most (Falmouth and Plymouth in 32 scenarios
+   each, Brest in 29). Also mine: it proves the tide's raise, the narrower tiles and the seen
+   test on a tidal coast, and fixes the bounds the method leaves open.
+3. **Then the rest, region by region, as sub-sessions, two at a time at most** (the runners).
+   Each holds one share, fetches its own tiles into its own container, checks them against the
+   list its brief gives, and reports one hash a region:
+
+| Sub-session | Its share | Regions | Model tiles (some shared between shares) |
+|---|---|---|---|
+| A | The Channel | channel-mid and channel-east | 25 (0.65 GB) |
+| B | Biscay and Portugal | biscay-north, biscay-south and portugal | 40 (1.10 GB) |
+| C | The western Mediterranean | strait, mediterranean-west, balearics, catalan-coast and gulf-of-lion | 89 (2.65 GB), with Mulhacén and gulf-of-lion's 228 clipped cells |
+| D | The central Mediterranean | ligurian-sea, tyrrhenian, sardinian-sea, tunis-coast and sicily | 67 (1.29 GB), the Tyrrhenian at the 40 MiB line |
+| E | The Atlantic islands and Morocco | madeira, canaries, azores, salvages and the four Moroccan regions | 47 (0.76 GB), with Teide |
+
+   None is launched without the lead's word, and the lead tells the owner first.
+4. **The layer and its reader (item 5(a))** are step 1's engine part. They are named to the lead
+   before they are built, and read as one.
+
+### 8. What I would change in the method, read against today's chart
+
+1. **The grid.** Level 2's cells are centred on odd multiples of 1.5″, not on the pilot's whole
+   multiples of 3″.
+   - A cell's height is the mean of the model's surface over the cell, taken at nine points within
+     it, not the mean of nine samples centred on it.
+   - Cartagena's pins are 478 m and 483 cells on the chart's grid, with the pilot's 474 and 496 kept
+     as a test of the reader on its own grid.
+2. **The datum.** The raise is the cell's mean level from the world's tide: 0.33 m at Cartagena,
+   3 to 4 m in the western Channel.
+3. **The heights go into a layer of their own, never into the tiles the game sails by** (items 3
+   and 5(a)).
+   - The method's Part 3, step 3 ("each land cell ... takes the model's height") would move the
+     depth beside every shore through the bilinear lookup. Measured: Setúbal's least to −2.56 m,
+     and Roscoff's sheet height from 12 to 18 m.
+   - The layer holds land above the highest tide only (5(d)).
+4. **V-g38 overrides three of the method's lines:**
+   - **2.1's tier-1 bound "a cliff the chart cuts off is mended in the chart"** is struck. The chart
+     is not mended to fit the model; its sea stays sea.
+   - **2.2 item 7** gives way to 5(c).
+   - **Chart land at the model's sea level** takes a judgement height, marked so, not the model's
+     zero.
+   - 2.2 item 1 (a source's height kept; a judged height replaced by the model's, old beside new)
+     I read as agreeing with V-g38: a height of judgement or memory is not the historical chart's
+     basis. **I flag it for the lead in case V-g38 is meant to keep the features file's judged
+     heights.**
+5. **The fetch:** 265 tiles and 6.18 GB, listed by the tiles' land.
+6. **"One fetch, shared by every sub-session" cannot hold.** Each cloud session has its own
+   container. Each fetches its share once and checks every tile against the bytes and SHA-256
+   that the manifest's entry records.
+7. **The bound on inland ground** (5(b)) is part of the method, not an afterthought: without it the
+   40 MiB rule fails in three regions.
+8. **Level 3's tier 1 doubles a patch's bytes** (measured in place; the layer's level-3 cost is
+   step 1's to measure). Keep it (the patches are where a pilot looks), but
+   only on seen land, and measure it on Cartagena in step 1 before any region.
+9. **The narrower tiles** need no other rule: the reader takes the samples' own step east and west.
+   Measured on channel-west.
+
+### The fast tier against raised land
+
+**The run:**
+- **The tree:** 08ebca30 in a scratch worktree, every land cell of levels 2 and 3 at or above 10 m
+  raised by half; the mask, the sea and the land under 10 m untouched.
+- **The command:** `python -m pytest -n 4`, the fast tier whole.
+- **The result: 10,585 passed, 4 failed, 1 xfailed**, in 65 minutes.
+- **Each of the four passes on the unchanged tree,** run alone afterwards.
+
+| Test | Read on the raised land | Why |
+|---|---|---|
+| `test_chart.py::test_setubals_shoal_is_read_at_its_true_least` | least −2.56 m, against 1.10 to 1.16 m | a track leg passes within a level-3 cell of the land; the bilinear lookup takes the land's height into the water |
+| `test_chart_audit.py::test_a_shoal_narrower_than_the_old_step_is_found` | the same leg, the same −2.56 m | the same |
+| `test_ports.py::test_the_roscoff_patch_gives_the_sheets_depths_and_cites_its_sheet_in_the_manifest` | −18.0 m, against the sheet's −12.0 m | a height of the period sheet, in Roscoff's patch override: the historical chart's own (V-g38) |
+| `test_known_truths.py::test_truth_7_306_mahons_and_naples_quays_stand_their_height_above_their_own_water` | Mahón's median 35.3 m, against under 35 | the land's height by the quay, as the truth pins it |
+
+**What it shows:**
+- Heights written into the depth tiles move the depth beside the shore.
+- Two of the four failures are how a ship's track reads the water. The third is a period sheet's
+  height, which V-g38 keeps.
+- So the heights go into a layer of their own (5(a)). Under it all four stand as they are, since
+  no depth tile changes.
+- **No other test of the fast tier failed:** those of the passages, digests, saves, the captains, the
+  fishing and the business all passed on the raised land. The slow tier was not run on it.
+
+## The lead's rulings on step 0 (11 December 2026, 09:17 UTC)
+
+Recorded here as the lead gave them to this session.
+
+- **A, the layer:** yes, in place of the method's Part 3, step 3. `data/charts/heights/<level>/`,
+  uint16 decimetres, land above the highest tide only, listed in the manifest.
+  `Chart.land_height_at` and the heights beside `land_window` are added, and no existing reader
+  changes.
+  - At Cartagena, measure the level-3 layer at the model's own 1″ beside 0.5″, and take 1″ if it
+    loses nothing a pilot's eye would see.
+- **B, the 40 MiB rule:** the layer has its own line and does not count against the depth tiles'
+  40 MiB. Its own bound is 15 MiB a region, provisional until two regions are measured.
+- **C, seen from the water:** accepted as proposed. For the first region that has high land
+  beyond the rays, measure rays out to the greatest visibility the game serves.
+- **D, modern works:** by place, as proposed. By V-g38 they are taken out of the heights, not
+  drawn. Chart land the model has at sea level takes a height by judgement.
+- **E, the pins:** both grids.
+- **F, the fetch:** each session fetches its own share and checks it against the manifest.
+- **G, the order:** step 1 is Cartagena alone, in one hash.
+- **H:** the dangers and marks counts go to package 135's builder. No key is added to the
+  features file.
+- **The brief's ruling 5 is withdrawn.** The method on `claude/pkg-90` (blob 937ef344, carried in
+  step 1 in place of the pilot's copy) records rule 5.5 as settled by V-g38: a feature's height,
+  from a source or judged, that the model contradicts is kept.
+  - Whether a judged height is "our historical chart basis" is put to the owner.
+  - Until then no height in the features file changes. Each one the model contradicts is listed
+    below.
+- **The owner's ruling on judged heights, 11 December, word for word** (asked by the lead, 09:20
+  UTC): "No, a judged figure isn't necessarily part of the historical basis, and a modern, sourced
+  figure can stand for it, as long as it reasonably would not have changed much, like the height
+  of a fort." It replaces the hold above.
+  - **A height from a period source is kept.**
+  - **A judged height or one from memory may be replaced** by the model's where the thing
+    reasonably would not have changed much (a hill, a headland, an island's summit, a fort's
+    ground), each ruled in a line.
+  - **Where it may well have changed** (a town's skyline, made ground, a work rebuilt), the judged
+    height stays, marked so.
+  - Each replacement moves what the lookout sights and when, so it is a pin's matter: listed, and
+    any moved truth goes to the lead before it is committed.
+  - **This session's choice: the split.** Step 1 is the layer and its reader alone; the features'
+    heights are step 1b, a small hash of their own.
+- **Carried fault 97 (the lead's):** `chart_depths_within_doubt` keeps negative heights, and a
+  land corner's height enters the depth within a cell of the shore. Not this package's to mend.
+
+## Step 1: Cartagena's heights, in one hash
+
+### What was built
+
+- **`tools/dem_reader.py`,** the bounded reader of one GLO-30 tile (step 0's, made the tool's).
+  - It takes only a classic little-endian TIFF of one band of float32 samples, DEFLATE with the
+    floating-point predictor, tiled.
+  - The layout must be pixel-is-point, with 3,600 rows and the bucket's widths. Every offset,
+    count and inflated length is checked.
+  - It refuses anything else in words.
+  - `DemMosaic` reads the model's surface across tiles of either width.
+- **`tools/build_heights.py`,** the build of a piece. Cartagena is its first, on the pilot's box.
+  It does the following:
+  - **fetches** the piece's tiles, or reads them from a cache outside the repository, and checks
+    each against the manifest's bytes and SHA-256;
+  - **takes out works** by place (`data/charts/works/<region>.yaml`);
+  - **writes the layer:**
+    - held only where the chart's own land stands above the highest tide;
+    - the highest tide is the mean level and the sum of the tide's amplitudes, a tenth more for
+      the nodal factors (judgement);
+    - each value raised by the tide's mean level, at least that tide and a decimetre;
+  - **writes the manifest's entries:** the region's `heights` with each tile's bytes and
+    SHA-256, the source's fetches and the attribution;
+  - **reports its figures,** below.
+- **The layer's two grids:**
+  - **"1s":** the model's own samples on whole arc-seconds, over the piece. This is the lead's
+    ruling A, measured below.
+  - **"2":** level 2's own cells, each the mean of the model's surface at nine points within the
+    cell.
+- **`freesail/world/chart.py`,** added:
+  - `HeightLayer`;
+  - `Chart.land_height_at`: the finest layer holding a value about the point, bilinear, a corner
+    it does not hold read from the depth tiles and never below the datum; None on water; the depth
+    tiles' own reading where no layer holds one;
+  - `Chart.land_heights_window`.
+  - **No existing reader changes.** Truth 7-955 asserts it: the depth readers answer alike with
+    the layer and without it.
+- **`tools/build_charts.py`:**
+  - the source `copernicus_dem_glo30` and its licence;
+  - `attribution_text()`, the manifest's about text, with the licence's notice and its liability
+    sentence;
+  - a rebuilt region's heights entry is dropped, and the build says so.
+- **The licence,** read whole in the provider's document of 21 February 2025:
+  `docs/references/licences/copernicus-dem-glo-30.md`. Articles 6(b) and 6(c) give the notice
+  and the sentence word for word.
+- **`docs/references/Charts.md`** names the source.
+
+### The level-3 layer at 1″ beside 0.5″ (ruling A)
+
+Cartagena's patch was measured both ways, each read back bilinear against the model's own surface
+at 200,000 points on land:
+
+| The layer | Bytes | Largest difference | 99.9% under | Mean |
+|---|---|---|---|---|
+| 0.5″ cells (the level-3 grid) | 276,876 | 5.20 m | 2.13 m | 0.156 m |
+| 1″ cells centred half a second off the samples | 90,531 | 10.74 m | 4.86 m | 0.542 m |
+| **1″ on the model's own samples (taken)** | **94,982** | 11.31 m (at the shore, where a sample below the sea was read as 0) | **0.43 m** | **0.019 m** |
+
+- **1″ on the samples loses nothing:** the reader's surface is the model's own, to rounding.
+- It costs a third of the 0.5″ layer's bytes.
+- **So the harbour's grid is "1s"** and not level 3's 0.5″.
+
+### The build's figures (in the manifest, `regions.mediterranean-west.heights`)
+
+**The tiles:**
+
+| Layer | Tiles | Bytes | Held |
+|---|---|---|---|
+| "1s" | 4 | 115,648 | 82,476 of the box's 145,945 points |
+| "2" | 2 | 18,875 | 9,104 of the box's 16,128 cells |
+| **The piece** | **6** | **134,523** | |
+
+**The highest held:**
+- **483.3 m** in "1s": the model's 483.0 m and the raise.
+- **478.8 m** in "2".
+
+**The datum:** the raise is 0.33 to 0.34 m. The highest tide is 0.55 m.
+
+**The floor, judgement (ruling D):** where the chart has land above the highest tide that the
+model has at the water's level, the height is that tide and a decimetre, marked so.
+- 1,782 points of "1s" and 99 cells of "2" stand at the floor.
+- These are the chart's coarser shore (step 0's 291 cells), filled "to read logically" (V-g38).
+
+**The pins (ruling E),** reproduced by the build's own code and pinned (truths 7-958 and 7-959):
+
+| Grid | Highest | Disagree | Chart sea, model land | Chart land, model sea |
+|---|---|---|---|---|
+| The pilot's (centres on whole 3″) | 474 m | 496 | 205 | 291 |
+| The chart's level 2 (centres on odd 1.5″) | 478.4 m | 483 | 247 | 236 |
+
+Also from the committed layer, less the raise: the pilot's 474 m again, and Galeras's hilltop
+208 m, 468 m from its point.
+
+**Every depth tile byte for byte.**
+- All 2,547 tiles under `data/charts/tiles/` were hashed before the build and after it, and every
+  one is the same.
+- The build, run twice, gives the same layer and the same manifest to the byte.
+
+### The features' heights against the model (held for the owner's ruling; nothing changed)
+
+The model's highest sample within 100 m, 300 m and 1 km of each feature's point, as height and
+distance. Contradicted by the lead's rule: more than a tenth or 5 m from the 300 m reading
+(judgement: a point names a hill and may stand off its top).
+
+| Feature | Its height, and from | Within 100 m | Within 300 m | Within 1 km | Contradicted |
+|---|---|---|---|---|---|
+| The Cabeço de Roldán (37.5783 N, 1.042 W) | 500 m, memory and judgement | 0 m at 99 m | 138 m at 285 m | 465 m at 981 m | yes |
+| Cartagena, the town (37.600 N, 0.986 W) | 70 m, judgement | 19 m | 51 m | 96 m | yes |
+| The arsenal (37.596 N, 0.992 W) | 5 m, judgement | 7 m | 77 m | 208 m | yes |
+| The isle of Escombrera (37.5605 N, 0.958 W) | 60 m, judgement | 81 m | 155 m | 204 m | yes |
+| **The fort of Galeras** (37.5925 N, 0.999 W) | 200 m, **Smyth 1854, p. 431** | 95 m | 173 m | 208 m at 468 m | yes by the rule; within 1 km it agrees |
+| The fort of Navidad (37.5873 N, 0.9845 W) | 15 m, judgement | 0 m | 53 m | 208 m | yes |
+| The fort of the Podadera (37.583 N, 0.990 W) | 50 m, judgement | 91 m | 91 m | 208 m | yes |
+
+- **Galeras's height is from a source and is kept.** Its point stands 468 m from the hilltop the
+  model gives at 208 m. That is its place to look at first (2.2, item 1), not its height.
+- **The other six are judged heights.** Under the owner's ruling above, each is ruled in step 1b
+  with the pins it moves. Step 1 changes none of them.
+
+### The modern works (ruling D)
+
+`data/charts/works/mediterranean-west.yaml` holds the rule and no box. What stays unmended at
+Cartagena:
+- the industry of the valley of Escombreras;
+- the modern town's blocks;
+- the container and bulk quays.
+
+They stay because no source in hand places them, and the model shows none standing out of its
+ground:
+- No sample stands 30 m over its 5 by 5 median.
+- Of those over 15 m, and of 7,595 samples standing 8 m over their 150 m 20th percentile on low
+  ground, every cluster lies on a hillside (Galeras, the Podadera, the Roldán massif,
+  Escombrera).
+- The quays the chart has as sea hold nothing.
+
+The rule is proven on made data (truth 7-962): a work of 50 m on ground of 20 m is taken down to
+20 m within its box, and listed.
+
+### The whole chart, estimated again from Cartagena's layer (ruling G)
+
+| | Rate | The whole chart |
+|---|---|---|
+| Level 2, the seen land, at Cartagena's rate | 2.07 bytes a held cell | about 74 MB |
+| Level 2, the seen land, at channel-west's measured rate | 1.40 bytes a cell | about 50 MB |
+| The ports' pieces at Cartagena's "1s" (115,648 bytes for a box of 0.08° by 0.14°) | 127 ports | about 15 MB |
+| **In all** | | **about 65 to 90 MB**, against 393 MB today |
+
+**By region:**
+- Mediterranean-west is the largest: about 10.4 to 15.5 MiB, **at the provisional 15 MiB line.**
+- The Balearics come next at 5 to 7.5 MiB.
+- Each region's line is measured at its own hash.
+
+### The gate
+
+On a89bc81a (3e425556's code and data; the two commits after it are documents only),
+each tier whole and in its own run:
+
+| Run | Result | Time |
+|---|---|---|
+| `ruff check .`, `ruff format --check .` | clean | |
+| the name sweep over the changed files | clean | |
+| the fast tier whole | 10,616 passed, 1 xfailed | 1:05:37 |
+| the slow tier whole (`--slow -m "slow and not pace"`, the audit's full sweep in it) | 768 passed, 9 xfailed | 1:41:57 |
+| the pace tests alone and last (`--slow -m pace`) | 16 passed | 0:06:15 |
+| the audit, sampled | no finding the known list lacks | |
+| every depth tile's SHA-256, before and after | 2,547 of 2,547 byte for byte | |
+
+The code was pushed before the gate ended, at a89bc81a; this section is pushed alone after
+it.
+
+
+## Step 1b: the lead's list of 13:59, in one hash
+
+The lead's two readers passed step 1 with findings. Step 1b is the whole list, and no further
+region is built before it is on the trunk. Each item below gives what was done or proposed.
+
+### A. The engine and its tests
+
+1. **Truth 7-955 now covers every public reader of `Chart`.**
+   - It asks each reader on 160 points over the piece and 140 points on the shore, where a
+     changed reader would show first. It also runs 40 tracks across the shore.
+   - Each answer must be the same to the bit with the layer present and with it taken out.
+   - The truth names its readers, so a reader added to `Chart` fails it until it is named.
+   - **Proved:** a copy in which `aground` read `land_height_at` fails it at the first shore
+     point.
+2. **Every held cell is checked (7-956), and the window is masked by the water.**
+   - The truth checks all 72,904 held values (65,665 in "1s" and 7,239 in "2"), no longer a sample.
+   - `land_heights_window` is now masked by the chart's water, as `land_height_at` is.
+   - New truth 7-956b writes 25 m into a harbour cell; neither reader returns it.
+   - **Cost:** the mask takes 0.63 s for the piece's whole "1s" window (82,476 cells read before
+     the seen test).
+3. **The loader on damaged files (7-965):**
+   - A truncated tile and a flipped byte are each a `ChartError` naming the tile.
+   - A tile the manifest lists and the disk lacks is an error, never a fallback.
+   - A 20,000 by 20,000 array is refused from its header before any data is read. The archive's
+     stated sizes are checked first.
+   - All four are refused in words within two seconds.
+   - `Tile.load` has the same gap for `zipfile.BadZipFile`. It is left alone, as ruled.
+   - **The SHA-256 on load** costs 0.017 ms a tile against 1.1 ms for the load itself, about 2%.
+     It is not added; it is for the lead to rule.
+4. **`tools/dem_reader.py`:**
+   - Each tile side is now bounded to the bucket's 1,024, so the padded image is less than one
+     tile larger than the image. The hostile file (3,600 by 3,600 with tiles 16 across and
+     65,520 down) is refused from its tags in under a millisecond.
+   - A file of six bytes, or a directory cut short, is refused in words.
+   - Both are in the refusals' tests (7-951, 7-952).
+5. **`build_hash` is left as it was, and that is right by its meaning.**
+   - It is the hash of the last full build's inputs: `build_charts.py`, the features, the
+     overrides and the fetched files' hashes. The heights build fetched and built nothing of the
+     chart.
+   - **Nothing checks it.** On the trunk (08ebca30) the inputs already hash to
+     `f83552bff0e3f89b` against the recorded `aeb1e9676898bb7b`, because every package that
+     edited a features file left it.
+   - **Proposed:** either a check that names it stale, or the manifest calls it the last full
+     build's. The lead rules.
+6. **`tools/build_heights.py --out DIR`** writes the tiles and the manifest under a scratch
+   folder, copying the tree's manifest there first. Rebuilt into scratch, the layer and the
+   manifest are byte for byte the tree's.
+
+### B. The data
+
+7. **Seen from the water (ruling C) is now in the build.** It is step 0's test, every choice a
+   judgement:
+   - eyes on the chart's water on two rings, 0.4 to 1.4 km and 7.5 to 8.5 km off its shore, one
+     every 2 km;
+   - a 20 m eye, rays every half degree to 20 miles;
+   - the earth's curve less the navigator's refraction;
+   - each level-2 cell's top its highest sample;
+   - a margin of one cell.
+
+   **Cartagena's piece has no land over 1,000 m,** so the rays stop at 20 miles. 79 eyes; of
+   the box's 9,201 level-2 land cells, 3,758 are seen and 5,947 held with the margin.
+
+   **Found while building it:** land not seen is left to the depth tiles' fill, which the view
+   draws. Where the fill stands over the model it raises a hill the model does not have: the
+   town behind the arsenal read the fill's 27 m against the model's 7 m. So land is also held
+   where **the fill stands more than 5 m over the model's ground** (judgement). That holds
+   12,955 points of "1s" and 1,389 cells of "2".
+
+   | | Step 1 (all land) | Step 1b (seen, and fill over model) |
+   |---|---|---|
+   | "1s" held | 82,476 | 65,665 |
+   | "1s" bytes | 115,648 | 101,692 |
+   | "2" held | 9,104 | 7,239 |
+   | "2" bytes | 18,875 | 17,256 |
+   | **The piece** | **134,523** | **118,948** |
+
+   A harbour's piece is nearly all seen, so it saves little. A region saves more. Channel-west
+   under the same two rules, from step 0's rebuild and seen mask:
+
+   | Channel-west, level 2's layer | Cells | Bytes |
+   |---|---|---|
+   | All land (step 0) | 3,803,143 | 4,547,826 |
+   | Seen only (step 0) | 1,123,856 | 1,571,471 |
+   | **Seen, and fill over model (step 1b)** | 1,427,614 (307,559 for the fill) | **2,345,745** |
+
+   **The whole chart, estimated again:**
+   - **level 2:** 75 MB at channel-west's measured rate, 108 MB at Cartagena's (2.38 bytes a
+     held cell);
+   - **the ports' pieces:** 127 at Cartagena's 101,692 bytes, about 13 MB;
+   - **in all, about 88 to 121 MB,** against 393 MB of depth tiles today;
+   - **mediterranean-west:** about 15.5 to 23 MiB, **over the provisional 15 MiB line.**
+
+   If the view draws unbuilt land as "no height here" (item 9), the fill-over-model cells are
+   not needed. That is about a fifth of the held land, and brings the whole chart to about 70
+   to 95 MB.
+8. **The works are taken out** (`data/charts/works/mediterranean-west.yaml`):
+   - **The tank farm of Escombreras:** the lead's box. Its highest falls from 73.1 m to 50.1 m.
+     671 of 754 samples are lowered, by 6.5 m in the mean and 32.6 m at most. The box's highest
+     is the valley's flank, not a tank.
+   - **The town's roofs:** the plain the old town and the Ensanche stand on (37.5955 to
+     37.6125 N, 0.995 to 0.965 W). The town's five hills keep the model's surface: each is the
+     samples of 25 m and more about its top, plus 90 m, by the build's measure. The hills' names
+     are by place and are a judgement: the Concepción, Despeñaperros, the Molinete, San José,
+     Monte Sacro. The roofs' highest falls from 45.3 m to 23.0 m, 4,182 of 5,471 samples
+     lowered, 3.1 m in the mean.
+   - **The build accepts exceptions within a box** (`except`, each named), proved in 7-962.
+     Without them the rule would take the hills down to their own feet.
+   - **Unmended:** the valley's other works (under 10 m over their ground) and the quays, which
+     the chart has as sea.
+9. **The walls at the seams.** They come in two kinds:
+
+   | Seam | Neighbour pairs (1″) | Largest step | Over 10 m |
+   |---|---|---|---|
+   | The piece's edge (the layer beside the fill) | 892 | 114.8 m | 103 |
+   | Inside the piece, held land beside unheld (behind the hills) | 6,025 | 62.7 m | 760 |
+   | For comparison: both neighbours held (natural cliffs) | 127,651 | 51.8 m | 18,685 |
+
+   - The edge goes when the region is built whole.
+   - **The inner seam is new with the seen test.** Land the water cannot see can still be seen
+     by a camera above.
+   - **Proposed:** `land_height_at` keeps answering the fill where no layer holds, so the land
+     stands wherever the game's land does. A small reader is added, `land_height_from(pos)`,
+     answering "model", "fill" or None, so the view can draw unbuilt land as it chooses (lower
+     it, fade it, or smooth across the seam).
+   - **The other answer**, "no height here", lets the view own the question outright and saves
+     the fill-over-model cells. It is the viewer's choice, and the lead takes it to them.
+10. **The pits.**
+    - The 31 points are the shore's own points, not holes inside cliffs: each has 2 to 5 water
+      neighbours.
+    - Of their eight neighbours, 0 to 4 are held. **None is ringed by held land, so the rule as
+      worded touches none.**
+    - **Proposed instead:** a point the chart calls intertidal, beside the water, with at least
+      two held neighbours, where the model stands over 5 m. It takes the lower of the model's
+      height and its highest held neighbour, marked judged in the build's report. The cliff then
+      meets the water as a cliff.
+    - **It touches 29 of the 31.** The two with no held neighbour stay.
+    - Six of the 31 stand over 20 m, about the Podadera, Navidad and Santa Ana.
+
+### C. The licence
+
+11. **"The about text the game shows" was not true.**
+    - The licence file, `docs/references/Charts.md` and my docstrings now say that the block
+      goes to the client in `/api/chart`'s answer and that no page draws it yet (the lead's
+      fault 98).
+    - The manifest's own header line ("the attribution block the game shows in its about text")
+      is written by `build_charts.write_manifest`. It is left for fault 98.
+12. **Articles 7 and 9 are added, quoted whole:**
+    - Article 7: the indemnity.
+    - Article 9: the rights not given up, and the trade marks.
+    - **`data/charts/heights/LICENCE.md`** says the folder goes out under the Copernicus
+      WorldDEM-30 licence, not MIT, and states the obligations that travel with it (6(b) to (e),
+      7, 9). Pinned in 7-961.
+
+### D. The features (the lead's last word)
+
+| Feature | Before | After | Why |
+|---|---|---|---|
+| The Cabezo de Roldán | 500 m, from memory, at 37.5783 N 1.042 W (placed from memory, then moved 425 m by the build to the nearest land) | **483 m at 37.5878 N 1.0406 W,** the model's summit | A hill has not changed. Tofiño states no position, and the build's move is not the historical basis. |
+| The fort of the Podadera | 50 m, judged | **90 m,** the model's highest within 100 m | The ground under a fort |
+| Fort Navidad | 15 m, judged | kept | Its point is at the water |
+| The town | 70 m, judged | kept | A skyline |
+| The arsenal | 5 m, judged | kept | Made ground |
+| The fort of Galeras | 200 m, Smyth | kept | A source's height |
+| **The isle of Escombrera** | 60 m, judged | **kept** | See below |
+
+**Escombrera:**
+- **The sources:** Tofiño gives the isle as 215 by 60 toesas (419 by 117 m), lying E¼NE, hilly,
+  with a lookout house on its summit. The strait between it and the main is 225 toesas (438 m)
+  with 12 brazas. Purdy gives its latitude as 37° 33′ 30″ (37.5583 N). **Neither gives a
+  height.**
+- **The model shows no isle:**
+  - Purdy's latitude falls on the model's south shore at 0.953 W, a sample of 52 m.
+  - From there the ground rises without a saddle to 150 to 196 m on the mainland ridge.
+  - The strait is land in the model and in the chart (fault 99).
+- **So no summit of the isle can be measured,** and the owner's rule has nothing to set
+  against the judged height. It stays, marked so, until a period plan places the isle.
+
+The lookout's figures that move:
+- **Roldán:** seen from 50.3 nm in place of 51.2 nm at a 5 m eye (geographic horizon). Its
+  bearing from the sea moves by 0.8° to 3.5° (the new place is 1.05 km north).
+- **The Podadera:** seen at 24.4 nm in place of 19.4 nm by the geometric horizon, but the
+  weather's 12-mile limit bounds it first, so the lookout sees no change.
+- No recorded line of the suites moved (the gate, below).
+
+### E. Fault 99 (the lead's; not mended here): the harbour patch follows today's works
+
+- **What the patch was built from:** Cartagena's level-3 patch is EMODnet's DTM 2024, a 1/16′
+  grid of today's surveys, sampled at 0.5″. The chart's coast is its zero contour. So it has:
+  - the twentieth century's breakwaters across the harbour's mouth;
+  - the fill and piers of the Escombreras basin.
+- **What a period plan shows:** Tofiño's plan of the port (his atlas, 1786 to 1789) is not in
+  hand. His directions, which are in hand, give:
+  - the narrows: 325 toesas between Navidad and Santa Florentina;
+  - the Espalmador, 5 to 6 brazas of mud;
+  - the Laxa, with 3 palmos;
+  - the strait inside Escombrera: 225 toesas wide, with 12 brazas;
+  - the bay of Escombrera: a mile deep and as wide at its mouth, 15 and 16 brazas of sand at its
+    entrance.
+- **What a mend would move:**
+  - an override sheet lowering the works' cells to period depths in the level-3 tiles, and in
+    level 2 under them;
+  - the coast lines;
+  - the features placed by the nearest water (Escombrera Bay was moved 881 m);
+  - every least depth, grounding and road through the harbour;
+  - the tests and scenarios that sail into Cartagena (`test_ports`, `test_chart`,
+    `test_scenarios`, `data/scenarios/mahon.yaml`);
+  - the heights layer's mask (the build is rerun).
+- It is a step of its own.
+
+### The gate of step 1b
+
+The fast tier whole on the working tree, before the commit: 4 failed, 10,620 passed,
+1 xfailed (1:02:40). No recorded line moved. The four were:
+- **Truth 7-800, twice:** the game's run opened `data/charts/heights/LICENCE.md`, and the
+  downloads did not list it because git did not yet track it. Committed, it ships beside the
+  tiles, which is what its licence asks.
+- **Truth 7-380 and the reach guard of `test_knowledge`:** the tile's member names,
+  `heights_dm.npy` and `layer.npy`, read as two kinds of log line. Both names are now in
+  `knowledge.NOT_KINDS` beside the other file names, as the guard's design says.
+
+After the mends, the four tests pass, and so do the 35 heights tests. `ruff` is clean
+(456 files), and the name sweep over the changed files is clean. The heights tiles are
+rebuilt in the tree; a rebuild to `--out` is byte for byte the same. Every depth tile is
+unchanged (2,547 of 2,547).
+
+The trunk was merged once on the lead's word of 16:08 (1099ea8c, as ed201d4d), and the
+ruling of 16:16 was built after it (cf2c7662; the report's correction c81e8e0c). Each tier
+was run whole, in its own run, on c81e8e0c:
+
+| Run | Result | Time |
+|---|---|---|
+| `ruff check .`, `ruff format --check .` | clean (457 files) | |
+| the name sweep over the changed files | clean | |
+| the fast tier whole (the audit's sampled grid in it) | 10,632 passed, 1 xfailed | 1:03:33 |
+| the slow tier whole (`--slow -m "slow and not pace"`, the audit's full sweep in it) | 809 passed, 9 xfailed | 1:39:09 |
+| the pace tests alone and last (`--slow -m pace`) | 16 passed | 0:06:01 |
+| every depth tile's SHA-256, before and after | 2,547 of 2,547 byte for byte | |
+
+### The lead's ruling of 16:16: where no layer is built
+
+The ruling: outside a piece whose heights are built, the reader answers "land here, no
+height built", and the depth tiles' smooth fill is never served as a height of the land. It
+is built in this hash; nothing in the game called either reader, so no caller moves.
+
+**The form (`freesail/world/chart.py`):**
+- `Chart.land_height_at(pos)` gives one of three answers:
+  - `None` for water: the chart reads the point below the datum, or knows nothing there.
+    This is the same answer as before.
+  - a number: land with a built height.
+  - `NaN`: land, no height built.
+- **Why NaN for the point:**
+  - not None, because None already meant water;
+  - not a raising, because "no height here" is the everyday answer over most of the chart,
+    not a fault;
+  - NaN is the same value the window gives the same cell.
+- `Chart.land_heights_window(key, r0, r1, c0, c1)` now returns `LandHeights(heights, land)`:
+  - `land` is the chart's own test (the datum or above) at each cell's centre, on that
+    layer's grid. Water is `~land`.
+  - a built height is `land & isfinite(heights)`;
+  - land with no height built is `land & isnan(heights)`.
+  - Each cell is answered by its own case, and nothing is smoothed across a piece's edge.
+  - A key with no layer is a `ChartError`.
+  - The whole of Cartagena's 1″ window (360 by 576 cells) answers in about 1 s.
+- **The point's corners:** a corner on the chart's water stands at the datum, as before. A
+  corner of land the layer does not hold is left out, and the other corners are weighed
+  again. Before, it was read from the fill.
+- **The contract** says it in a sentence, in both docstrings and in `docs/references/Charts.md`:
+  "the depth tiles' smooth fill is not a height of the land".
+
+**Recorded lines that move, by the ruling (old beside new):**
+
+| Test | Point | Old | New |
+|---|---|---|---|
+| 7-957 | (37.6 N, 1.2 W), outside the piece | `land_height_at == elevation_at`, the fill | NaN |
+| 7-964 | land north of the town, unseen, no corner held | `land_height_at == elevation_at`, the fill | NaN |
+
+- 7-956b, 7-957's sweep and 7-959 read the new form. Their figures are unchanged.
+- Roldán's place reads 482.7 m, the same before and after: all four 1″ corners are held
+  (480.2, 483.3, 482.5 and 481.1 m), and the point lies between them. 7-966's bound of 1 m
+  about 483.3 m holds.
+
+**New truth 7-967:**
+- the three answers of the point;
+- the contract's sentence in both docstrings;
+- a level-2 window across the piece's west edge, 0.02° each side. In it:
+  - each cell's `land` is the chart's own test at its centre;
+  - every water cell is NaN, and the point reads None there;
+  - every built cell lies within the piece;
+  - no cell outside the box carries a height;
+  - land outside the box reads NaN at the point too;
+  - each of the three cases occurs more than ten times.
+
+**One proposal, not built:** retire `FILL_OVER_MODEL_M`. It held unseen land only where the
+fill would have raised a false hill, and the reader no longer serves the fill. A scratch
+build without it:
+
+| Layer | Now | Without the rule |
+|---|---|---|
+| "1s" | 101,692 B | 84,210 B |
+| "2" | 17,256 B | 15,123 B |
+
+That is about 17% less, and the whole chart's estimate would scale the same way. Without
+it, the view draws its stand-in on unseen land, where no eye at sea can tell. The rule stays
+until the lead rules.
+
+## Step 1b, the second pass: the lead's list of 19:46, in one hash
+
+48205cdd did not pass the gate. This pass mends the whole list. The trunk has moved since
+(ea218656) only in `docs/dev/` and `docs/dev/ShipsNudge.md`, none of them my files, so it
+is not merged again.
+
+### A1. A port's piece holds every land point above the highest tide
+
+- **The ruling:** a port's piece holds every land point above the highest tide inside its
+  box, on both its layers, with no seen test there. The seen test, its rings,
+  `FILL_OVER_MODEL_M` (B2) and the centre-of-cell mask the reader found are gone from
+  `tools/build_heights.py`; the layer grows back towards step 1's bytes.
+- **Cartagena's layer, old beside new:**
+
+  | | Step 1 (all land, works by box) | Step 1b at 48205cdd (seen test) | Now (all land, works by footprint) |
+  |---|---|---|---|
+  | "1s" held | | 65,665 | 82,476 of 145,945 samples |
+  | "1s" bytes | 115,648 | 101,692 | 113,984 |
+  | "2" held | | 7,239 | 9,104 of 16,128 cells |
+  | "2" bytes | 18,875 | 17,256 | 18,743 |
+
+- **What the layer does not hold:** the intertidal, 1,036 samples and 131 cells (land
+  between the datum and the highest tide). At the floor: 1,782 samples and 99 cells.
+- **Truth 7-964** now checks every sample of the 1″ layer and every cell of level 2's in the
+  box: each is held exactly where the chart has land above the highest tide.
+
+**The wide coast too (the owner's word, relayed by the lead at 19:51):** every land point above
+the highest tide is held, in port pieces and on the wide coast alike. The seen test is out of
+the build, not kept behind a switch; no page of design is written for it.
+
+### A2. The modern works, taken out by their own footprint
+
+**The rule (`build_ground`)** finds the works in the model itself:
+- **The opened surface:** the model opened by a disk of 90 m (a grey-scale erosion, then a
+  dilation), taken over the land's samples alone, so the sea never pulls the shore down.
+  A bump narrower than the disk is taken off, and a plane or a concave flank is left
+  exactly as it was.
+- **The bump** is taken off in full from 4 m over that surface and not at all under 1 m,
+  in proportion between.
+- **Only on ground of little relief:** the opened surface's range within 150 m. Under 15 m
+  the bump comes off in full, over 30 m not at all, in proportion between. A hill keeps the
+  model's surface, its crest too: an opening flattens a crest, so a slope gate failed there,
+  and a hilltop of 278 m lost 49 m in a trial.
+- **Tapered** over three samples from the area's edge and from the natural ground a work
+  names.
+- **The rule's limit, said in the works file:** a knoll of less relief inside an area,
+  narrower than the disk, reads as a work. So an area is drawn about the works' own ground
+  and never about a hill.
+
+**The areas (`data/charts/works/mediterranean-west.yaml`; each a judgement):**
+
+| Work | Area | Lowered | Mean, most (m) | Lowered on relief over 30 m |
+|---|---|---|---|---|
+| The tank farm, with the tanks east of the first box | 37.570 to 37.590 N, 0.945 to 0.920 W | 1,471 | 2.6, 19.9 | 0 |
+| The town's roofs, its five hills kept | 37.5955 to 37.6125 N, 0.995 to 0.957 W | 3,024 | 2.8, 24.5 | 0 |
+| The suburbs north of the town | 37.6080 to 37.6200 N, 1.000 to 0.957 W | 3,072 | 2.4, 24.5 | 0 |
+
+- **The town's area keeps the old west edge (0.995 W).** A wider trial took in the arsenal
+  west of its basin. That is the period's own work, and the point behind it went from the
+  model's 7.0 m to 1.6 m.
+- **The town's east edge is 0.957 W.** A trial at 0.955 W lowered ground of 109 m to 88 m
+  at 37.6011 N 0.9556 W, where the reader named no roofs.
+
+**The greatest step between neighbouring samples, before beside after:**
+
+| Work | In the model | Left by the box (before) | Left by the footprint (after) |
+|---|---|---|---|
+| Tanks | 38.3 m | 30.6 m (37.58111 N, along 0.930 to 0.937 W) | 7.0 m |
+| Town | 19.7 m | 17.6 m (37.60306 N, 0.965 W) | 5.2 m |
+| Suburbs north | 14.0 m | | 5.6 m |
+
+- "Left" is the most a step between neighbours grows over the model's own step there.
+- **In the layer, across the first box's edge** at 37.58111 N, the neighbours on either side
+  of 0.930 W read 55.1 and 60.8 m, against the box's 30.1 inside and 60.6 out.
+- Truth 7-963 pins this.
+
+**The town's plain, old beside new.** The lead asked that it be kept. Over the old box, the
+hills taken out, on the 2,868 samples held in both layers:
+
+| | Mean | Median | 90th percentile |
+|---|---|---|---|
+| Old | 6.3 m | 6.3 m | 12.0 m |
+| New | 7.6 m | 6.8 m | 14.2 m |
+
+- 124 samples are more than 5 m higher, and 17 more than 8 m.
+- Most of the 17 stand on the flank east of Despeñaperros, about 37.6015 N 0.966 W, where
+  the relief gate spares ground the box took down (15 m then, 23 to 26 m now). The rest
+  stand by the hills' tapered edges, at 37.602 N 0.988 W and 37.606 N 0.982 W.
+
+**Still standing:**
+- the works on ground of relief;
+- the bay of Escombrera's made ground, which the chart has as land (2,434 samples under
+  30 m, carried fault 99). The works file now says it as it is: the old sentence, that the
+  quays the chart has as sea hold nothing, was untrue of it.
+
+**Truth 7-962, on a model made by hand, checks that:**
+- a work on a plain is taken down to the plain;
+- a hill in the same area keeps every sample, its top too;
+- the land beside the sea keeps its own;
+- a work outside the area stands;
+- an exception keeps its ground;
+- the taking out leaves no step.
+
+### A3. The DEM reader's directory
+
+`tools/dem_reader.py`:
+- **Only the tags read are unpacked,** each to the count its meaning allows: one value, a
+  scale's three, a tie point's six, 256 GeoKeys, and the tiles' offsets and counts exactly
+  as many as the image's own sizes make. Every other tag is passed over unread.
+- **A refusal names the file.**
+- **`MAX_BYTES` is 40 MB,** against the largest real tile's 27.7 MB.
+- **The file's size is taken before any buffer is laid out:** it used to read into a buffer
+  of `MAX_BYTES` whatever the file.
+
+**Truth 7-952b, the reader's two files:**
+
+| File | Before the mend | Now |
+|---|---|---|
+| 64 unread tags of 500,000 shorts | 1,268 MB | refused within twice the file's size and 1 MB |
+| 64 unread tags of rationals | 1,269 MB | refused within twice the file's size and 1 MB |
+
+- The bound is memory (`tracemalloc`), not the clock.
+- A read tag holding more than its count is refused in words that name the file.
+
+### A4. The ruling's own pin
+
+Truth 7-967 now checks a window across the piece's west edge, 0.02° each side, on both
+layers. It is a check of every cell:
+- `land` is the chart's own test at the cell's centre;
+- water is NaN;
+- every built cell is the layer's own value, exactly;
+- every land cell the layer does not hold is NaN;
+- nothing is built outside the box, up to the edge's own column.
+
+**The smoothing, planted:** the same check run on a copy of the window, in which each unbuilt
+land cell is given the mean of its built neighbours, finds faults on both layers. The test
+asserts that it does. The band `lon >= edge - 0.005` is gone.
+
+### A5 and C2. The point and the window agree
+
+**`land_height_at`'s contract (in its docstring):**
+- **The layer:** the finest whose piece's box holds the point. Inside a 1″ piece a sample it
+  does not hold never falls through to level 2's, so at Cartagena the point reader reads
+  "1s" alone.
+- **Its four samples about the point** are each held, water or unheld land:
+  - water (the chart reads water at the sample) stands at the datum, whatever the layer
+    holds there;
+  - where all four are held or water, the answer is bilinear;
+  - else the unheld ones, and any sample more than one cell from the point, are left out,
+    and the rest weighed again;
+  - the answer is NaN where the nearest sample is unheld or no held sample is left.
+
+**What follows from it:**
+- at a sample's own point the answer is the window's cell;
+- no height comes from a sample more than a cell away;
+- the intertidal reads NaN, and its drying height is the depth chart's own (`elevation_at`).
+  Both docstrings say so.
+
+**The tests:**
+- **Truth 7-956c** plants 250 m in every sea sample beside the shore about the harbour's
+  mouth. Five points between each and its land neighbour read the same before and after.
+- **Truth 7-968:**
+  - every sample point of a window over the harbour and the town reads at the point what
+    the window gives its cell;
+  - all 1,036 intertidal samples of the box read NaN;
+  - 1,800 points between the samples give a number only from a held sample within one cell,
+    and never over it.
+
+### A6. No test reads the clock
+
+7-952 and 7-965 now bound their work by memory (`tracemalloc`):
+- the tall-tiled file is refused under 4 MB;
+- every damaged tile is refused under 20 MB, against the 800 MB the bomb once cost.
+
+`time` is no longer imported by the heights tests.
+
+### A7. The estimate, from what is built
+
+**The count (`count_land.py` in scratch):** level 2's land above the highest tide, over every
+region's level-2 tiles, is 135,331,710 cells. The lead's reader had 136,973,389. Regions that
+overlap are counted in each.
+
+**The bytes a cell, measured with every land cell held:**
+
+| Measure | Cells | Bytes | Bytes a cell |
+|---|---|---|---|
+| Channel-west's level 2, whole | 3,803,143 | 4,565,426 | 1.20 |
+| Mediterranean ground: the model's 37 to 38 N, 2 W to 0, five whole level-2 tiles of mediterranean-west | 600,509 | 746,048 | 1.24 |
+| Cartagena's level 2 | 9,104 | 18,743 | 2.06 |
+
+Cartagena's level 2 is a small piece, cut by its box and by the sea, and rugged. The 1.90
+and 0.54 the reader gave were rates on a layer cut by the seen test.
+
+**The estimate.** Assumptions: every land cell above the highest tide held, at 1.20 to 1.50
+bytes a cell (the two whole measures, and a quarter more for the Alps behind the Ligurian
+and Tyrrhenian coasts); and 127 ports' pieces at Cartagena's 1″ bytes each:
+
+| Part | Low | High |
+|---|---|---|
+| Level 2 | 162 MB | 203 MB |
+| Ports' pieces | 14.5 MB | 14.5 MB |
+| **The whole chart** | **177 MB** | **218 MB** |
+
+The most likely figure is about 182 MB, at the measured 1.24 B a cell.
+
+**By region, level 2 alone,** every land cell above the highest tide held, at the two measured
+rates and a quarter more (a region's ports' pieces add about 0.11 MB each):
+
+| Region | Cells above the highest tide | Level 2 at 1.20 to 1.50 B a cell | Over 15 MiB |
+|---|---|---|---|
+| mediterranean-west | 30,206,344 | 36.2 to 45.3 MB | at every rate |
+| balearics | 14,711,327 | 17.7 to 22.1 MB | at every rate |
+| tyrrhenian | 12,224,228 | 14.7 to 18.3 MB | at the higher rates |
+| gulf-of-lion | 11,755,642 | 14.1 to 17.6 MB | at the higher rates |
+| channel-east | 9,097,873 | 10.9 to 13.6 MB | no |
+| morocco-sallee | 8,194,440 | 9.8 to 12.3 MB | no |
+| ligurian-sea | 6,325,369 | 7.6 to 9.5 MB | no |
+| biscay-south | 4,984,463 | 6.0 to 7.5 MB | no |
+| sicily | 4,883,715 | 5.9 to 7.3 MB | no |
+| biscay-north | 4,569,691 | 5.5 to 6.9 MB | no |
+| catalan-coast | 4,506,146 | 5.4 to 6.8 MB | no |
+| channel-west | 4,233,272 | 5.1 to 6.3 MB | no |
+| channel-mid | 3,891,228 | 4.7 to 5.8 MB | no |
+| portugal | 3,839,456 | 4.6 to 5.8 MB | no |
+| tunis-coast | 2,970,101 | 3.6 to 4.5 MB | no |
+| sardinian-sea | 2,903,423 | 3.5 to 4.4 MB | no |
+| morocco-noun | 2,132,331 | 2.6 to 3.2 MB | no |
+| canaries | 1,012,202 | 1.2 to 1.5 MB | no |
+| strait | 987,310 | 1.2 to 1.5 MB | no |
+| morocco-mogador | 895,916 | 1.1 to 1.3 MB | no |
+| morocco-larache | 549,344 | 0.7 to 0.8 MB | no |
+| azores | 346,150 | 0.4 to 0.5 MB | no |
+| madeira | 111,229 | 0.1 to 0.2 MB | no |
+| salvages | 510 | 0.0 to 0.0 MB | no |
+
+**What the 15 MiB line protects.** It is the heights layer's own bound a region, set beside the
+depth tiles' 40 MiB rule (the lead's ruling B of step 0, provisional until two regions are
+measured). Every tile is committed (the owner's ruling 5) and ships in every download (truth
+7-800: the game opens the layer, so the downloads carry it), so the line bounds what each
+region's heights add to the repository's history and to each player's download. With every
+land point held, mediterranean-west and the balearics pass it at every rate, the tyrrhenian
+and the gulf of Lion at the higher rates; every other region is under it. The size is measured
+as each region is built.
+
+### B. The lead's word on the proposals
+
+- **B1:** each heights tile's bytes and SHA-256 are checked against the manifest's on load,
+  before it is read (`HeightLayer._array`). The bytes are read once and parsed from memory.
+  - Truth 7-965 adds the reader's tile with one value 100 m higher: refused.
+  - **Named and left, for the lead to carry:** `Tile.load`, the depth tiles' loader, has the
+    same gap. It checks no SHA-256 on load.
+- **B2:** `FILL_OVER_MODEL_M` is retired.
+- **B3:** no rule for the pits. They stay unheld. At 1″ there are 28 intertidal samples with
+  the model over 5 m (with the raise), each beside the chart's water:
+
+  | Place | Samples (N, W, model's height) |
+  |---|---|
+  | The Escombrera shore | 37.56167, 0.96139, 10.1 m; 37.56250, 0.96083, 9.1; 37.56278, 0.96056, 8.2; 37.56306, 0.96000, 8.6; 37.56389, 0.96111, 6.9; 37.56389, 0.95667, 15.4; 37.56583, 0.95500, 5.4; 37.56833, 0.95167, 5.4 |
+  | West of the mouth | 37.57417, 1.01583, 6.1 m |
+  | The harbour's mouth and the Podadera's foot | 37.58167, 0.97611, 19.3 m; 37.58278, 0.99056, 29.9; 37.58333, 0.98861, 12.5; 37.58389, 0.98778, 33.2; 37.58417, 0.98750, 38.3; 37.58472, 0.99917, 7.0; 37.58639, 0.98694, 22.1 |
+  | Navidad and the Laxa | 37.58889, 0.97444, 6.3 m; 37.58917, 0.98972, 14.8; 37.58917, 0.97278, 48.5 |
+  | Inside the harbour | 37.59333, 0.99000, 20.5 m; 37.59361, 0.99000, 13.3; 37.59361, 0.97139, 5.9; 37.59444, 0.97167, 7.1 |
+  | The town's quays | 37.59861, 0.98611, 5.7 m; 37.59861, 0.98583, 7.1; 37.59917, 0.98750, 5.5; 37.59917, 0.98722, 5.8; 37.59944, 0.98778, 6.0 |
+
+  - Each has two to five water neighbours.
+  - The coast line there is the chart's (fault 99's kin), and a hole a sample wide is the
+    view's stand-in to bridge.
+  - The reader's 21 or 22 was counted on the layer of 48205cdd, cut by the seen test. These
+    28 are on the layer that holds every land point.
+- **B4:** the manifest's head now says what `build_hash` is: "the hash of the last FULL
+  build by this tool (its code, the features, the overrides and the sources' fetches); a
+  heights build leaves it". `build_charts.MANIFEST_HEAD` is written by both builds. No test
+  yet; it comes with the next full build.
+- **B5:** answered by the ruling.
+
+### C. The small mends
+
+- **C1:** "heights_dm" and "layer" are out of `knowledge.NOT_KINDS` (the file is as the
+  trunk has it). The reach guard's scan in `tests/test_knowledge.py` skips `.npy` and `.npz`
+  names, by the lead's ruling.
+- **C3:** the loader checks a tile's own members against its name and its layer: `layer`,
+  `south_sec`, `west_sec`, `step_sec`, `offset` and `unit_m`, each read within 4 KB and never
+  as a pickle. Truth 7-965 adds a tile whose corner is not its name's.
+- **C3, the band of 7-966:** it is now 0.01 m about 482.69 m. The place lies among four held
+  samples (480.2, 483.3, 482.5 and 481.1 m), 0.08 of a sample north and 0.84 east of the
+  first: bilinear, 482.69. The comment beside the test says so.
+- **C4:** the window's cost is said in its contract: about 6 µs a cell, about a second for
+  Cartagena's 1″ window, and tens of seconds for a region's level-2 window. The lead
+  carries it.
+- **C5, the licence:**
+  - Article 9's first sentence is added to the note, which now quotes it whole.
+  - `data/charts/heights/LICENCE.md` says where a player reads the notice today: nowhere
+    yet, by fault 98.
+  - The manifest's head no longer says "the attribution block the game shows in its about
+    text".
+
+### C6. What a player is served differently (declared)
+
+The lookout and the coast's naming move with the two features. The lead's reader measured, on
+50,000 sampled points near Cartagena:
+- `in_sight` differs at 50,084 answers, `nearby` at 741 and `coast_at` at 562 (Roldán is
+  now named there).
+- **Roldán's place moved 1,063 m;** its old place read 0 m, the sea's edge. From a 30 m eye
+  it rises at 57.11 miles for 57.90, and bears 1.18° more easterly from ten miles south of
+  the mouth.
+- **The Podadera rises at 31.13 miles for 26.10.**
+
+**The Podadera's 90 m is the fort's ground,** the hill's top it stands on:
+- the model's highest within 100 m of the point is 91.3 m, at 37.58361 N 0.99028 W, 72 m
+  north-north-west of the point;
+- the point itself, 37.583 N 0.990 W, reads 59.3 m in the layer today (28.8 m on the layer
+  of 48205cdd), the model 69.1 m.
+- **Proposed, not done:** the point moves to the fort's ground, 37.5836 N 0.9903 W. It came
+  from memory, and the owner's rule lets the build move it; it moves on the lead's word,
+  old beside new.
+
+### C7. Corrected
+
+- **The pits:** 28 at 1″ on this layer (B3), in place of "29 of 31".
+- **mediterranean-west:** its level 2 is 36.2 to 45.3 MB with every land cell held (A7), in
+  place of "15.5 to 23 MiB", which laid channel-west's seen share on the region; the
+  reader's 17.7 to 25.8 MiB at my own rates is corrected by the same.
+
+### The moved pins, old beside new, and the independent reader
+
+| Truth | Old (48205cdd) | New | Why |
+|---|---|---|---|
+| 7-952 | refused in under 1.0 s | refused within 4 MB of memory | A6: no clock |
+| 7-962 | a box's 49 samples, 9 lowered by 50 m | the area's 783 samples, the same 9 lowered by 50 m; a hill, the sea's edge and a work outside the area added | A2 |
+| 7-963 | the tanks 73.1 m to 50.1; the town 45.3 to 23.0 | each work's whole record pinned: tanks 6,643 samples and 1,471 lowered; town 7,207 and 3,024; suburbs north 6,820 and 3,072, 45.3 m to 40.7. The highest of each area is a hill's, kept. Each work's step at most 7.0 m | A2 |
+| 7-964 | the seen figures; "1s" held 65,665, "2" 7,239 | no seen figure; "1s" held 82,476, "2" 9,104; every sample held exactly where the chart has land above the tide | A1 |
+| 7-965 | four faults, under 2.0 s | eight faults (the bytes, the SHA-256, the members), within 20 MB | A6, B1, C3 |
+| 7-966 | 483.34 m ± 1.0 | 482.69 m ± 0.01, its measure beside it | C3 |
+| 7-967 | built cells only to lie within 0.005° of the edge | every cell's case, every built cell the layer's own value, the planted smoothing caught | A4 |
+| `test_knowledge` | `.npy` and `.npz` not skipped | skipped as file names | C1 |
+
+**The independent reader** read both versions of every changed test and ran the file:
+- **PASS:** 7-952, 7-952b, 7-956c, 7-957, 7-965, 7-966 and 7-968, and the knowledge guard's
+  skip. No clock is read.
+- **Four concerns,** each a check dropped without the design's reason. All four are
+  restored, and the 44 tests pass:
+  - 7-962 now pins the whole record again;
+  - 7-963 pins each work's figures exactly;
+  - 7-964 keeps the town behind the arsenal between 6 and 8 m;
+  - 7-967 keeps `land`'s type, and on level 2's window the point reader's None on water and
+    NaN outside the edge.
+- **A limit it named, not mended:** 7-968's "no height from afar" bounds the answer above by
+  the held samples within a cell, and not below. A water sample's datum may lawfully pull it
+  lower.
+
+### A7, added at 20:28: detail by distance from the water (a count and a document; nothing built)
+
+**The line:** the distance of each level-2 land cell above the highest tide from the nearest
+navigable water, which is the chart's own level-2 cells deeper than 2 m (the reader's line).
+It is measured by the build's chamfer field (`build_charts.distance_field`, about 2% at its
+worst angle) over each region's own level-2 tiles. Water beyond a region's tiles is not seen,
+so a cell near another region's sea reads a little far. Overlapping regions count a cell in
+each. The count is `band_count.py`, in scratch.
+
+**Level-2 land above the highest tide, by distance from navigable water:**
+
+| Region | Above the tide | 0-5 km | 5-10 km | 10-20 km | 20-40 km | 40-80 km | 80+ km |
+|---|---|---|---|---|---|---|---|
+| channel-west | 4,233,272 | 965,318 | 777,887 | 1,062,168 | 1,052,504 | 375,395 | 0 |
+| channel-mid | 3,891,228 | 493,712 | 453,477 | 830,961 | 1,372,935 | 740,143 | 0 |
+| biscay-north | 4,569,691 | 396,214 | 292,902 | 632,535 | 1,063,188 | 1,604,963 | 579,889 |
+| biscay-south | 4,984,463 | 1,101,697 | 872,710 | 1,424,321 | 1,391,163 | 194,572 | 0 |
+| portugal | 3,839,456 | 829,595 | 769,969 | 1,223,538 | 975,442 | 40,912 | 0 |
+| madeira | 111,229 | 79,865 | 31,147 | 217 | 0 | 0 | 0 |
+| canaries | 1,012,202 | 591,002 | 296,250 | 124,950 | 0 | 0 | 0 |
+| salvages | 510 | 510 | 0 | 0 | 0 | 0 | 0 |
+| azores | 346,150 | 307,780 | 38,370 | 0 | 0 | 0 | 0 |
+| strait | 987,310 | 229,036 | 208,034 | 317,771 | 229,153 | 3,316 | 0 |
+| channel-east | 9,097,873 | 536,873 | 610,498 | 1,227,726 | 2,042,739 | 2,872,230 | 1,807,807 |
+| mediterranean-west | 30,206,344 | 973,647 | 954,443 | 1,826,551 | 3,561,451 | 6,052,790 | 16,837,462 |
+| balearics | 14,711,327 | 795,789 | 582,733 | 884,785 | 1,376,634 | 2,587,430 | 8,483,956 |
+| gulf-of-lion | 11,755,642 | 582,578 | 528,461 | 1,050,031 | 1,940,814 | 3,034,151 | 4,619,607 |
+| ligurian-sea | 6,325,369 | 933,255 | 673,090 | 1,112,147 | 1,577,015 | 1,660,145 | 369,717 |
+| tyrrhenian | 12,224,228 | 1,132,168 | 1,057,401 | 1,983,487 | 3,462,498 | 4,119,841 | 468,833 |
+| catalan-coast | 4,506,146 | 197,135 | 192,086 | 380,354 | 817,332 | 1,581,231 | 1,338,008 |
+| sardinian-sea | 2,903,423 | 285,910 | 267,644 | 508,885 | 963,016 | 877,968 | 0 |
+| tunis-coast | 2,970,101 | 409,086 | 352,404 | 560,325 | 735,779 | 872,187 | 40,320 |
+| sicily | 4,883,715 | 995,172 | 821,710 | 1,367,501 | 1,411,626 | 287,706 | 0 |
+| morocco-larache | 549,344 | 107,309 | 111,809 | 189,452 | 139,967 | 807 | 0 |
+| morocco-sallee | 8,194,440 | 276,531 | 295,038 | 581,948 | 1,146,940 | 1,957,362 | 3,936,621 |
+| morocco-mogador | 895,916 | 172,811 | 143,507 | 249,157 | 311,121 | 19,320 | 0 |
+| morocco-noun | 2,132,331 | 349,432 | 341,089 | 519,978 | 768,413 | 153,419 | 0 |
+| **whole chart** | **135,331,710** | **12,742,425** | **10,672,659** | **18,058,788** | **26,339,730** | **29,035,888** | **38,482,220** |
+
+**The heights in MB, near band at level 2 and the rest at level 1, beside all at level 2.**
+Assumptions:
+- level 2 at 1.20 to 1.50 B a cell: channel-west and Murcia measured with every land cell
+  held, and a quarter more for the mountains;
+- level 1 at 1.79 to 2.71 B a cell: Murcia's model and channel-west's layer, each blocked to
+  30″, measured;
+- a level-1 cell is a hundred level-2 cells' land;
+- the ports' 1″ pieces, about 14.5 MB for the whole chart, are not in the table.
+
+| Region | All at level 2 | Near 40 km | Near 20 km | Near 10 km | Near 5 km |
+|---|---|---|---|---|---|
+| channel-west | 5.1 to 6.3 | 4.6 to 5.8 | 3.4 to 4.2 | 2.1 to 2.7 | 1.2 to 1.5 |
+| channel-mid | 4.7 to 5.8 | 3.8 to 4.7 | 2.2 to 2.7 | 1.2 to 1.5 | 0.7 to 0.8 |
+| biscay-north | 5.5 to 6.9 | 2.9 to 3.6 | 1.6 to 2.1 | 0.9 to 1.1 | 0.6 to 0.7 |
+| biscay-south | 6.0 to 7.5 | 5.8 to 7.2 | 4.1 to 5.1 | 2.4 to 3.0 | 1.4 to 1.8 |
+| portugal | 4.6 to 5.8 | 4.6 to 5.7 | 3.4 to 4.3 | 2.0 to 2.5 | 1.0 to 1.3 |
+| madeira | 0.1 to 0.2 | 0.1 to 0.2 | 0.1 to 0.2 | 0.1 to 0.2 | 0.1 to 0.1 |
+| canaries | 1.2 to 1.5 | 1.2 to 1.5 | 1.2 to 1.5 | 1.1 to 1.3 | 0.7 to 0.9 |
+| salvages | 0.0 to 0.0 | 0.0 to 0.0 | 0.0 to 0.0 | 0.0 to 0.0 | 0.0 to 0.0 |
+| azores | 0.4 to 0.5 | 0.4 to 0.5 | 0.4 to 0.5 | 0.4 to 0.5 | 0.4 to 0.5 |
+| strait | 1.2 to 1.5 | 1.2 to 1.5 | 0.9 to 1.1 | 0.5 to 0.7 | 0.3 to 0.4 |
+| channel-east | 10.9 to 13.6 | 5.4 to 6.8 | 3.0 to 3.7 | 1.5 to 1.9 | 0.8 to 1.0 |
+| mediterranean-west | 36.2 to 45.3 | 9.2 to 11.6 | 5.0 to 6.3 | 2.8 to 3.7 | 1.7 to 2.3 |
+| balearics | 17.7 to 22.1 | 4.6 to 5.8 | 2.9 to 3.7 | 1.9 to 2.4 | 1.2 to 1.6 |
+| gulf-of-lion | 14.1 to 17.6 | 5.1 to 6.4 | 2.8 to 3.5 | 1.5 to 2.0 | 0.9 to 1.2 |
+| ligurian-sea | 7.6 to 9.5 | 5.2 to 6.5 | 3.3 to 4.2 | 2.0 to 2.5 | 1.2 to 1.5 |
+| tyrrhenian | 14.7 to 18.3 | 9.2 to 11.6 | 5.2 to 6.5 | 2.8 to 3.6 | 1.6 to 2.0 |
+| catalan-coast | 5.4 to 6.8 | 2.0 to 2.5 | 1.0 to 1.3 | 0.5 to 0.7 | 0.3 to 0.4 |
+| sardinian-sea | 3.5 to 4.4 | 2.4 to 3.1 | 1.3 to 1.6 | 0.7 to 0.9 | 0.4 to 0.5 |
+| tunis-coast | 3.6 to 4.5 | 2.5 to 3.1 | 1.6 to 2.0 | 1.0 to 1.2 | 0.5 to 0.7 |
+| sicily | 5.9 to 7.3 | 5.5 to 6.9 | 3.9 to 4.8 | 2.2 to 2.8 | 1.3 to 1.6 |
+| morocco-larache | 0.7 to 0.8 | 0.7 to 0.8 | 0.5 to 0.6 | 0.3 to 0.3 | 0.1 to 0.2 |
+| morocco-sallee | 9.8 to 12.3 | 2.9 to 3.6 | 1.5 to 1.9 | 0.8 to 1.1 | 0.5 to 0.6 |
+| morocco-mogador | 1.1 to 1.3 | 1.1 to 1.3 | 0.7 to 0.9 | 0.4 to 0.5 | 0.2 to 0.3 |
+| morocco-noun | 2.6 to 3.2 | 2.4 to 3.0 | 1.5 to 1.8 | 0.9 to 1.1 | 0.5 to 0.6 |
+| whole chart | 162.4 to 203.0 | 82.6 to 103.6 | 51.4 to 64.8 | 30.1 to 38.2 | 17.5 to 22.4 |
+
+- **all at level 2:** over 15 MiB: mediterranean-west, balearics, gulf-of-lion (high), tyrrhenian (high).
+- **near 40 km:** over 15 MiB: none.
+- **near 20 km:** over 15 MiB: none.
+- **near 10 km:** over 15 MiB: none.
+- **near 5 km:** over 15 MiB: none.
+
+**What the 15 MiB line protects** is said above: each region's addition to the repository's
+history and to every download.
+
+**My judgement:**
+- **Level 1 flattens the first range.** It is a grid of about 900 m. It takes off a third to
+  half of the first range's height as it stands against the sky from five to ten miles off.
+  - Seen from 37.45 N 0.985 W at a 30 m eye (eight miles south of Cartagena's mouth), the
+    skyline at level 2 and at level 1:
+
+    | Bearing | Ridge distance | Level 2 | Level 1 |
+    |---|---|---|---|
+    | 010° | 15 km | 39.9′ (a 220 m ridge) | 17.4′ (122 m) |
+    | 020° | 13 km | 49.0′ (230 m) | 32.8′ (169 m) |
+    | 045° | 20 km | 40.7′ (298 m) | 23.3′ (202 m) |
+    | 345° (Roldán's shoulder) | 16 km | 52.6′ | 33.2′ |
+
+  - The ridge's notches fill, and its peaks become rounded humps.
+  - The whole profile, bearings 300° to 055° every 5°, is in scratch (`level1.py`).
+- **A middle grid is worth its cost.** Over the same bearings:
+
+  | Grid | Ridge lost | Bytes a cell | Share of level 2's bytes for the same land |
+  |---|---|---|---|
+  | 9″ | 2 to 9′ | 1.47 | about 16% |
+  | 15″ | 5 to 16′ | 1.60 | about 5% |
+  | Level 1 | 8 to 22′ | 1.79 | about 1.4% |
+
+- **My proposal, if the owner wants the saving:** a near band at level 2, then a 15″ band to
+  40 km or so, then level 1 beyond. The first range keeps most of its line for a twentieth
+  of level 2's bytes, and the far mountains, which show only as the far skyline, cost
+  nearly nothing.
+- **Withdrawn (12 December):** the owner has dropped the banding, and the data's reader
+  found the coarse grids' highest point overshoots the skyline. See "The readers of
+  3c921dcb" below.
+
+**What it would touch, if ordered later:**
+- **The format:** two new layer keys in `HEIGHT_LAYERS` (15″ and level 1's 30″), with each
+  piece's band written in the manifest as the region it covers.
+- **The reader's contract:** the point reader already takes the finest layer whose piece
+  covers the point. It would take it by the band instead, and never blend across the band's
+  edge.
+  - The window would answer each cell of the layer asked, and NaN where that layer is not
+    built. So a view that draws across the edge asks two windows, and must join them
+    itself (a seam of up to the coarse grid's loss: tens of metres on a ridge).
+  - The truths of the straddling window (7-967) would be written again, for each band's edge.
+- **The build:** it would take the distance field above, choose each cell's band, and write
+  the coarser layers by the mean of the model over each cell, as level 2 is written now. The
+  intertidal and the works stay as they are.
+- **The figures:** each band's cells and bytes, by region, in the manifest, so that the size
+  is measured as each region is built.
+
+### The lead's ruling of 21:00
+
+#### 1. The fourth case, told apart (built, d2d52c70)
+
+`LandHeights` is now `(heights, land, built)`. `built` is True where a piece built on the
+layer has the cell's centre in its box. A caller tells four cases apart from the masks alone:
+
+| Case | Test |
+|---|---|
+| Water | `~land` |
+| Land with a built height | `land & isfinite(heights)` |
+| The ground between the tides where a layer is built | `land & built & isnan(heights)` |
+| Land where no layer is built | `land & ~built` |
+
+The ground between the tides has its drying height in the depth chart's own reading
+(`elevation_at`).
+
+- **The point's match is `Chart.heights_built_at(pos)`,** a public reader named in 7-955's
+  list. Where `land_height_at` answers NaN, True means the ground between the tides and False
+  means land where no layer is built.
+- **Truth 7-967** checks `built` cell by cell in both straddling windows:
+  - no cell outside the box is built, and every cell inside is;
+  - on level 2's window, the point reader's `heights_built_at` agrees cell by cell;
+  - the four cases are counted.
+- **Truth 7-968** checks that all 1,036 samples between the tides in the box read NaN with
+  `heights_built_at` True, and that land outside the piece reads NaN with it False.
+
+#### 2. The band's table, with the viewer's conditions
+
+The table adds near bands of 40 and 55 km, and beside each a middle grid of 15″ beyond the
+band in place of level 1.
+
+**The bytes a cell:**
+- level 2: 1.20 to 1.50, measured;
+- 30″: 1.79 to 2.71, measured;
+- 15″: 1.60 measured on Murcia, and 2.42 an estimate. That high figure is Murcia's 1.60
+  scaled by level 1's ratio between channel-west and Murcia (1.51).
+
+A 15″ cell is 25 level-2 cells' land, and a 30″ cell a hundred. The ports' 1″ pieces, about
+14.5 MB, are not in the table. The figures are MB, each "rest 30″ / rest 15″".
+
+| Region | All at level 2 | Near 5 km: rest 30″ / rest 15″ | Near 10 km: rest 30″ / rest 15″ | Near 20 km: rest 30″ / rest 15″ | Near 40 km: rest 30″ / rest 15″ | Near 55 km: rest 30″ / rest 15″ |
+|---|---|---|---|---|---|---|
+| channel-west | 5.1–6.3 | 1.2–1.5 / 1.4–1.8 | 2.1–2.7 / 2.3–2.9 | 3.4–4.2 / 3.5–4.3 | 4.6–5.8 / 4.7–5.8 | 5.0–6.2 / 5.0–6.2 |
+| channel-mid | 4.7–5.8 | 0.7–0.8 / 0.8–1.1 | 1.2–1.5 / 1.3–1.7 | 2.2–2.7 / 2.3–2.9 | 3.8–4.7 / 3.8–4.8 | 4.4–5.5 / 4.4–5.6 |
+| biscay-north | 5.5–6.9 | 0.6–0.7 / 0.7–1.0 | 0.9–1.1 / 1.1–1.4 | 1.6–2.1 / 1.8–2.3 | 2.9–3.6 / 3.0–3.8 | 3.8–4.7 / 3.8–4.8 |
+| biscay-south | 6.0–7.5 | 1.4–1.8 / 1.6–2.0 | 2.4–3.0 / 2.6–3.3 | 4.1–5.1 / 4.2–5.3 | 5.8–7.2 / 5.8–7.2 | 6.0–7.5 / 6.0–7.5 |
+| portugal | 4.6–5.8 | 1.0–1.3 / 1.2–1.5 | 2.0–2.5 / 2.1–2.6 | 3.4–4.3 / 3.5–4.3 | 4.6–5.7 / 4.6–5.7 | 4.6–5.8 / 4.6–5.8 |
+| madeira | 0.1–0.2 | 0.1–0.1 / 0.1–0.1 | 0.1–0.2 / 0.1–0.2 | 0.1–0.2 / 0.1–0.2 | 0.1–0.2 / 0.1–0.2 | 0.1–0.2 / 0.1–0.2 |
+| canaries | 1.2–1.5 | 0.7–0.9 / 0.7–0.9 | 1.1–1.3 / 1.1–1.3 | 1.2–1.5 / 1.2–1.5 | 1.2–1.5 / 1.2–1.5 | 1.2–1.5 / 1.2–1.5 |
+| salvages | 0.0–0.0 | 0.0–0.0 / 0.0–0.0 | 0.0–0.0 / 0.0–0.0 | 0.0–0.0 / 0.0–0.0 | 0.0–0.0 / 0.0–0.0 | 0.0–0.0 / 0.0–0.0 |
+| azores | 0.4–0.5 | 0.4–0.5 / 0.4–0.5 | 0.4–0.5 / 0.4–0.5 | 0.4–0.5 / 0.4–0.5 | 0.4–0.5 / 0.4–0.5 | 0.4–0.5 / 0.4–0.5 |
+| strait | 1.2–1.5 | 0.3–0.4 / 0.3–0.4 | 0.5–0.7 / 0.6–0.7 | 0.9–1.1 / 0.9–1.2 | 1.2–1.5 / 1.2–1.5 | 1.2–1.5 / 1.2–1.5 |
+| channel-east | 10.9–13.6 | 0.8–1.0 / 1.2–1.6 | 1.5–1.9 / 1.9–2.5 | 3.0–3.7 / 3.3–4.2 | 5.4–6.8 / 5.6–7.1 | 6.8–8.5 / 6.9–8.7 |
+| mediterranean-west | 36.2–45.3 | 1.7–2.3 / 3.0–4.3 | 2.8–3.7 / 4.1–5.6 | 5.0–6.3 / 6.2–8.2 | 9.2–11.6 / 10.2–13.2 | 12.3–15.5 / 13.2–16.9 |
+| balearics | 17.7–22.1 | 1.2–1.6 / 1.8–2.5 | 1.9–2.4 / 2.5–3.4 | 2.9–3.7 / 3.5–4.6 | 4.6–5.8 / 5.1–6.5 | 5.7–7.2 / 6.2–7.9 |
+| gulf-of-lion | 14.1–17.6 | 0.9–1.2 / 1.4–2.0 | 1.5–2.0 / 2.0–2.7 | 2.8–3.5 / 3.2–4.2 | 5.1–6.4 / 5.4–6.9 | 6.4–8.1 / 6.7–8.5 |
+| ligurian-sea | 7.6–9.5 | 1.2–1.5 / 1.5–1.9 | 2.0–2.5 / 2.2–2.9 | 3.3–4.2 / 3.5–4.4 | 5.2–6.5 / 5.3–6.6 | 6.2–7.8 / 6.3–7.9 |
+| tyrrhenian | 14.7–18.3 | 1.6–2.0 / 2.1–2.8 | 2.8–3.6 / 3.3–4.3 | 5.2–6.5 / 5.5–7.0 | 9.2–11.6 / 9.5–11.9 | 11.6–14.5 / 11.7–14.7 |
+| catalan-coast | 5.4–6.8 | 0.3–0.4 / 0.5–0.7 | 0.5–0.7 / 0.7–1.0 | 1.0–1.3 / 1.2–1.5 | 2.0–2.5 / 2.1–2.7 | 2.7–3.4 / 2.8–3.5 |
+| sardinian-sea | 3.5–4.4 | 0.4–0.5 / 0.5–0.7 | 0.7–0.9 / 0.8–1.1 | 1.3–1.6 / 1.4–1.8 | 2.4–3.1 / 2.5–3.1 | 3.1–3.9 / 3.1–3.9 |
+| tunis-coast | 3.6–4.5 | 0.5–0.7 / 0.7–0.9 | 1.0–1.2 / 1.1–1.4 | 1.6–2.0 / 1.7–2.1 | 2.5–3.1 / 2.5–3.2 | 3.0–3.8 / 3.0–3.8 |
+| sicily | 5.9–7.3 | 1.3–1.6 / 1.4–1.9 | 2.2–2.8 / 2.4–3.0 | 3.9–4.8 / 3.9–4.9 | 5.5–6.9 / 5.5–6.9 | 5.9–7.3 / 5.9–7.3 |
+| morocco-larache | 0.7–0.8 | 0.1–0.2 / 0.2–0.2 | 0.3–0.3 / 0.3–0.4 | 0.5–0.6 / 0.5–0.6 | 0.7–0.8 / 0.7–0.8 | 0.7–0.8 / 0.7–0.8 |
+| morocco-sallee | 9.8–12.3 | 0.5–0.6 / 0.8–1.2 | 0.8–1.1 / 1.2–1.6 | 1.5–1.9 / 1.8–2.4 | 2.9–3.6 / 3.1–4.0 | 3.8–4.8 / 4.0–5.1 |
+| morocco-mogador | 1.1–1.3 | 0.2–0.3 / 0.3–0.3 | 0.4–0.5 / 0.4–0.5 | 0.7–0.9 / 0.7–0.9 | 1.1–1.3 / 1.1–1.3 | 1.1–1.3 / 1.1–1.3 |
+| morocco-noun | 2.6–3.2 | 0.5–0.6 / 0.5–0.7 | 0.9–1.1 / 0.9–1.2 | 1.5–1.8 / 1.5–1.9 | 2.4–3.0 / 2.4–3.0 | 2.6–3.2 / 2.6–3.2 |
+| whole chart | 162.4–203.0 | 17.5–22.4 / 23.1–31.0 | 30.1–38.2 / 35.3–46.0 | 51.4–64.8 / 55.8–71.3 | 82.6–103.6 / 85.7–108.3 | 98.5–123.4 / 101.0–127.2 |
+
+**Over the 15 MiB line:**
+- With everything at level 2: mediterranean-west and balearics; tyrrhenian and gulf-of-lion
+  at the higher rates.
+- With a near band of 5 to 40 km: none, at 30″ or 15″.
+- With a near band of 55 km: none at 30″. At 15″, mediterranean-west at the high rate only.
+
+**The highest point or the mean.** I would hold a coarse cell's highest point. A mean lowers
+each summit the offing sees. *(Corrected on 12 December: holding the highest point does not
+cure the skyline, it overshoots it. See "The readers of 3c921dcb" below.)*
+- **Roldán's 483.3 m** (with the raise), as one cell:
+
+  | Cell | By the mean | By the highest |
+  |---|---|---|
+  | 30″ | 344.5 m | 483.3 m |
+  | 15″ | 393.1 m | 483.3 m |
+  | 3″ (level 2) | 478.8 m | 483.3 m |
+
+- **The cost of the highest point,** on Murcia's model: about 2% more bytes at level 2
+  (1.286 to 1.308 B a cell), and 3 to 4% at 15″ and 30″.
+- **What it does besides:** it stands every flank cell at its upper edge. Each hill is
+  fattened by up to half a cell, and so is the land's line along a steep shore. At 15″ or 30″,
+  beyond a band of sea-level shore, that is the skyline's own shape. At level 2 it is not
+  wanted on the shore.
+
+**What is already built: level 2's cells are means,** as the viewer says: of the model at nine
+points within each 3″ cell. Against the 1″ layer, Cartagena's five highest summits, each at
+least 800 m from the others:
+
+| Summit | 1″ | Level-2 cell | Lower by |
+|---|---|---|---|
+| Roldán, 37.58778 N 1.04056 W | 483.3 m | 478.8 m | 4.5 m |
+| 37.58917 N 1.05583 W | 397.5 m | 376.3 m | 21.2 m |
+| 37.59472 N 0.93028 W | 297.3 m | 292.1 m | 5.2 m |
+| 37.58139 N 0.96528 W | 290.4 m | 283.8 m | 6.6 m |
+| 37.58722 N 0.92833 W | 278.4 m | 248.3 m | 30.1 m |
+
+- **It matters on the wide coast:** there level 2 is the finest grid, and a sharp peak loses
+  up to 30 m.
+- **What holding the highest point at level 2 would cost and change:** about 2% of the layer's
+  bytes. It would fatten every slope by half a cell, which shifts the land's line on steep
+  shores.
+- **I would propose instead:** a cell keeps the highest of its nine where it is a summit
+  (higher than its eight neighbours' highest), and the mean elsewhere. Summits are then kept
+  and slopes are not fattened, at about the same cost.
+- Not built.
+
+### The lead's list of 21:25: the licence, for the credits section
+
+**No source asks for more than a credits section a player can open, with the notices beside
+the data in the repository and in every download.** None asks that its notice be drawn with
+the data, that a link be live, or that a logo be shown. The table is
+`docs/references/licences/shown-and-carried.md`. It is a reading of the texts, not legal
+advice.
+
+1. **EMODnet's words.** The attribution (`build_charts.SOURCES`, the manifest's source entry
+   and its `attribution`) now reads, after the DOI: "licensed under the Creative Commons
+   Attribution 4.0 International licence (CC BY 4.0,
+   https://creativecommons.org/licenses/by/4.0/); changed here: resampled to the chart's grids
+   and merged with other sources. Do not use for navigation." That meets CC BY 4.0's sections
+   3(a)(1)(B) and (C). Truth 7-961 pins the words.
+2. **The table:** for each source the build names, what is shown to the public and how, what
+   goes with the data, and whether the credits section meets it.
+   - **GEBCO:** an acknowledgement in its own form.
+   - **EMODnet:** the creator, the licence named with its URI, and the change, "in any
+     reasonable manner". The URI need not be a live link.
+   - **Copernicus:** Article 6(a) and (b), the notice, "inform the General Public of the
+     source", in no stated manner; 6(c), the liability sentence in the notice the data go out
+     under; 6(e), the same bound on whoever passes the data on.
+   - **SHOM's HOMONIM and Histolitt:** named in the build and not fetched, so nothing is
+     shown.
+3. **Where a player reads the notices:** "in the game's credits section, not yet built,
+   carried fault 98". It is said so in `data/charts/heights/LICENCE.md`, the manifest's head,
+   the licence note, `docs/references/Charts.md` and `build_charts`' docstrings. The manifest's
+   head is rewrapped (`build_charts.MANIFEST_HEAD`).
+4. **The stamps.**
+   - **The game's build stamp** (`freesail.core.world.rules_fingerprint`, over `freesail/`
+     and `data/`) moves with this pass, the manifest and the code alike. It is given with
+     the hash.
+   - **The chart build's own `build_hash`,** computed as the build computes it, is now
+     09f9710640176e68 (3380d1058ed21a4a on the trunk). The manifest still records
+     aeb1e9676898bb7b, the last full build's, as its head now says.
+
+### The gate on eb163ca7
+
+The second pass (the list of 19:46, the owner's word of 19:51, the measures of 20:28 and
+21:00, the fourth case, the licence of 21:25) is whole at eb163ca7. The trunk has moved since
+ed201d4d only in `client/`, `docs/dev/` and `tests/test_page_keys.py`, none of them a file of
+this package, so it is not merged again. Each tier was run whole, in its own run, on eb163ca7:
+
+| Run | Result | Time |
+|---|---|---|
+| `ruff check .`, `ruff format --check .` | clean | |
+| the name sweep over the changed files | clean (branch names only) | |
+| the fast tier whole (the audit's sampled grid in it) | 10,640 passed, 1 xfailed | 1:02:34 |
+| the slow tier whole (`--slow -m "slow and not pace"`, the audit's full sweep in it) | 809 passed, 9 xfailed | 1:36:53 |
+| the pace tests alone and last (`--slow -m pace`) | 16 passed | 0:05:41 |
+| every depth tile's SHA-256, before and after | 2,547 of 2,547 byte for byte | |
+
+**The stamps at eb163ca7:** the game's build stamp (`rules_fingerprint()`) is
+0c6a7c4c36bc4419; the chart build's own `build_hash` computes to 09f9710640176e68 (the
+manifest records aeb1e9676898bb7b, the last full build's). This section is a document only:
+it moves neither stamp nor any test.
+
+### The readers of 3c921dcb (the lead, 12 December, 00:54)
+
+The data's reader passed it with findings; the engine's reader failed it on two small things
+in the reader's contract and its pin. One commit on top mends them: tests, the contract and
+documents. No tile is rebuilt and no data moves.
+
+**A1. A point and a coarser window.** At level 2's 16,128 cell centres in the piece, the
+point's reader and level 2's window agree on water at every one. On land they differ in case
+at 30: at 21 the window is NaN and the point a number, at 9 the other way. Where both give
+numbers (9,095), they differ by 0.53 m in the median and 10.6 m at most. I measured the same
+figures. The point reads the finest layer built there, and that is ruled right. The contract
+now says it, in `land_height_at`, `land_heights_window` and `docs/references/Charts.md`:
+- a point is answered from the finest layer built there;
+- a window is answered from the layer asked for, on its own grid;
+- so they agree at the finest layer's samples, and a coarser window inside a finer piece
+  differs from the point on land by the grids' difference.
+
+Truth 7-968 pins the agreement at the 1″ samples, as before, and now pins level 2's too:
+water agrees at every centre, the five counts are exact, and the median and the most hold.
+The docstrings' words are pinned.
+
+**A2. 7-967 checks every cell** of level 2's straddling window against the point. It had
+checked one cell in nine.
+
+**A3. 7-965 damages a tile of each layer.** Its eight faults now run on a "1s" tile and on a
+"2" tile, sixteen cases. With the SHA-256 check skipped for layer "2" alone, the flipped byte
+in the "2" tile now fails the test; before, every test passed.
+
+**A4. The words for "NaN and built".** At a sample the ground is between the datum and the
+highest tide. Between samples that need not hold. The engine's reader found, of 40,000 random
+points, 6 land points more than a metre above the datum that read NaN with
+`heights_built_at` true (one at 16.31 m, its nearest sample intertidal). It also found 13 of
+212 intertidal points between samples that read numbers. The contract now says what is so:
+built, and no height at this point, because the sample nearest it is between the tides or no
+held sample is left within a cell. A caller takes the depth chart's own height there
+(`elevation_at`).
+
+**A5. `docs/references/Charts.md`** now gives the four cases, `built` and `heights_built_at`.
+
+**A6. 7-963 pins the works' ground itself.** Each area's highest point is a hill's, kept, so
+the record's figures would pass with the works put back. It now pins five named samples, the
+model's height before beside the layer's after. The layer stands 0.3 m above the model there,
+by the raise to the datum.
+
+| Work | Sample (arc-seconds) | Model | Layer |
+|---|---|---|---|
+| The tanks' highest lowered | 135292 N, −3377 E (37.58111 N 0.93806 W) | 63.5 m | 47.3 m |
+| The tanks, most lowered | 135285, −3352 (37.57917 N 0.93111 W) | 44.0 m | 24.4 m |
+| The town, most lowered | 135394, −3549 (37.60944 N 0.98583 W) | 34.1 m | 9.9 m |
+| The town's highest lowered | 135345, −3454 (37.59583 N 0.95944 W) | 55.3 m | 44.7 m |
+| North of the town's area | 135419, −3536 (37.61639 N 0.98222 W) | 25.8 m | 12.8 m |
+
+**A7. The coarse grids, corrected.** I wrote that holding a coarse cell's highest point would
+keep the skyline. The data's reader drew the skyline from my own eye point and found it is
+not so. Holding the highest point overshoots the skyline:
+- **Against level 2,** the 15″ grid raises the skyline by up to 33.8′ of arc (median 5.8′),
+  and the 30″ grid by up to 36.1′. At 005° the 15″ skyline reads 54.2′ where level 2 reads
+  20.3′. Each block's top is pulled 450 to 900 m nearer the eye.
+- **By the mean,** the coarse grids lose up to 17.3′ (15″) and 22.8′ (30″).
+- **A coarse grid looks like level 2** within two minutes of arc only when the coarse land is
+  35 to 40 miles off.
+
+My proposals of three bands, and of holding the highest point at summits only, are not to be
+built. The owner has dropped the banding. Every region is built at full detail (level 2, and
+the ports' 1″ pieces), and cut down afterwards only if it proves needed.

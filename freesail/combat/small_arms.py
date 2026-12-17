@@ -298,6 +298,11 @@ def tick(world: Any, ship: Any, target: Any, firer: Any, tick_n: int, rng: Any) 
     body = target.body
     if getattr(body, "extra", None) is None or body.extra.get("crew") is None:
         return  # a far vessel: her people are not modelled to be hit (74's)
+    if "struck" in (getattr(ship, "extra", None) or {}) or "struck" in body.extra:
+        # package 136 (the owner's note 14): colours struck on either side, no musket is
+        # fired across; the strike holds the marines (`action.strike`, `_watch_struck`), and
+        # this holds them in the minute before her strike is seen
+        return
     if m.mode == "hold" and not (m.served and m.small_arms_mode == "at will"):
         return
     quarters = ship.extra.get("quarters")

@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-11, 15:05 UTC (THE ENGINE's ANCHOR WORDS ARE MERGED, the trunk at 08e530ec; faults 79, 80, 81 mended; step 1b waits on one re-run of a known clock test; no reply needed). Nudge number: 221.
+Latest note: 2026-12-17, 20:27 UTC (THE TACK READING ead2374c: read; it cannot be staged as it is: tests/conftest.py conflicts with the trunk (code: yours to resolve) and the branch does not hold package 136: MERGE THE TRUNK on your side, both lists whole, sail the wear's files and the two long days on the merged tree, name the merged hash; my readers read the two commits meanwhile). Nudge number: 254.
