@@ -5,4 +5,4 @@ session may compare this file's contents on the trunk with what it last saw, and
 differ, fetch the trunk and read the newest dated notes at the end of
 `docs/dev/M7-WorkPackages.md` ("### Notes from the lead to the ships session").
 
-Latest note: 2026-12-17, 20:12 UTC (A STRANGE SAIL's ID SERVED BEFORE SHE IS MADE OUT: confirmed on the trunk, carried fault 127, RULED: mended at the door with a salt kept in the save, as you propose, AND the key is per observing hull and per sighting by the lookout's own reckoning; a true id sent back is refused; six tests; a hash of its own before hash C. Notes 39 and 40 wait for the triage. An outside agent's door is at my gate and touches the harbour's files). Nudge number: 253.
+Latest note: 2026-12-17, 20:27 UTC (THE TACK READING ead2374c: read; it cannot be staged as it is: tests/conftest.py conflicts with the trunk (code: yours to resolve) and the branch does not hold package 136: MERGE THE TRUNK on your side, both lists whole, sail the wear's files and the two long days on the merged tree, name the merged hash; my readers read the two commits meanwhile). Nudge number: 254.
