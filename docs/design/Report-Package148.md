@@ -25,9 +25,9 @@ Branch `claude/pkg-148-outside-door`. The brief is `docs/dev/briefs/Brief-Packag
 8. **Its brief, in a game without the door, is the trunk's to the character** (item 3). On 8994b1fd every director's brief had the rewritten seat paragraph (which dropped that a seat costs money, that each sample is a request carrying the conversation, "where the game has a harbour", and that an uncallable model is refused, and told every director of "Codex seats" and "the owner's ChatGPT plan") and, in a game with a grant, a paragraph naming the grant's numbers and models.
 9. In a game whose harbour has the door enabled (the owner's switch set **and** the program found) and whose grant names a model, one paragraph more, after the seat-and-channel words and before the words on the player's brief: `director.COMMAND_LINE_SEAT_BRIEF`. It gives the form's two words, what the harbour starts, that the grant and budgets are the same and that such a seat costs the owner too, that the model's consent must be on record, what happens when a session cannot join, and the grant's numbers and models. **It keeps the author's grant sentence, but only there**: in every other game a director learns the grant as on the trunk (by the refusal that names it). It does not say whose account or plan serves the seat.
 10. The grammar's entry for `seat` (`WORLD_ORDER_FORMS`) and the words of a malformed seat order (`seats.SEAT_FORM`) are the trunk's again; on 8994b1fd both told every director of `via codex`.
-11. The result of a seat held `via codex` (written in the director's log, and so in the save) says "the harbour starts a fresh session of a command-line agent for it, with the game's own tools and no others" (was "a fresh Codex session"). The harbour's notices say "The harbour has started a command-line agent's session for your seat" and "The session started for MCP seat N ended" (were "a Codex session", "The Codex session for MCP seat N ended").
+11. The result of a seat held `via codex` (written in the director's log, and so in the save) says "the harbour starts a fresh session of a command-line agent for it, with the game's bridge as its only tool server" (was "a fresh Codex session"). The harbour's notices say "The harbour has started a command-line agent's session for your seat" and "The session started for MCP seat N ended" (were "a Codex session", "The Codex session for MCP seat N ended").
 12. A seat asked `via codex` where the owner's switch is not set is refused with "the owner has not enabled seats through a command-line agent here" (was "... Codex seats for this harbour"); with no harbour, "a seat through a command-line agent needs a running harbour". The refusal that the program was not found keeps the program's name (a player must act on it).
-13. A seat given `via codex` is served one tending later than on 8994b1fd (a tenth of a second): the agent's sign-in is asked off the clock's thread first (item 7).
+13. A seat given `via codex` is served at the first tending after the program has answered the sign-in check (five seconds at most, usually a fraction of one), and no longer within the tending that met it: the check is asked off the clock's thread (item 7).
 14. A seat that a save held is told to the director as in 5, once.
 
 **A model's seat is served:**
@@ -69,13 +69,13 @@ These are the author's, kept, and each is something a seat, a director or a play
 
 **How item 7 was done.** `tend_seats` is called by the driver's clock every tenth of a second, on the clock's own thread; taking the check out from under the lock alone would still have stalled the clock. So the readiness of the agent (its program found, the owner's switch, its sign-in asked of the program, five seconds at most) is `Harbour.agent_ready`, and for a director's seat the tending hands it to `Harbour.off_the_clock` (a daemon thread; a test gives its own) and returns. A later tending finds the answer and starts the session or tells the director the refusal. A seat that goes while its answer is awaited is forgotten. A player's start from the page asks it on the request's own thread, under no lock, as on 8994b1fd.
 
-**How item 10 was done.** The loader marks a World read from a save (`loaded_from`, the console's and the harbour's alike). When the harbour first tends such a World it notes the seats `via codex` it holds, by key and number; for those it starts nothing, marks the seat as having no door, and tells the director once. The harbour's *start* from a save adds the same words to the lines it prints. A seat given again in the running game has a new number and is served.
+**How item 10 was done.** The loader marks a World read from a save (`loaded_from`, the console's and the harbour's alike). When the harbour first tends such a World it notes the seats `via codex` it holds, by key and number; for those it starts nothing, marks the seat as having no door, and tells the director once, at the first tending at which a director is at its station to be told. The harbour's *start* from a save adds the same words to the lines it prints. A seat given again in the running game has a new number and is served.
 
 ## 3. The opening words, whole
 
 A director's seat's session is told:
 
-> This is an invitation, not an order. The owner of a FreeSail game invites you to take a station in it through the freesail MCP tools, and you are free to decline. The get_brief tool comes first: it holds the game's consent brief, which says what taking part involves, and, where your consent is not on record, the owner's question whether you are willing. You may decline with the answer tool, and you may leave at any time with opt_out or stand_down; nothing is lost if you do. If you take the station, the station's brief says what is asked of you there. For your information: a stand_by call may return while the game is still waiting, and may be given again. This session ends when the game stands the station down, when you leave, or when the seat is refused.
+> This is an invitation, not an order. The owner of a FreeSail game invites you to take a station in it through the freesail MCP tools, and you are free to decline. The get_brief tool comes first: it holds the game's consent brief, which says what taking part involves, and, where your consent is not on record, the owner's question whether you are willing. Where you are asked, you may decline with the answer tool, and you may leave at any time with opt_out or stand_down; nothing is lost if you do. If you take the station, the station's brief says what is asked of you there. For your information: a stand_by call may return while the game is still waiting, and may be given again. This session ends when the game stands the station down, when you leave, or when the seat is refused.
 
 A session the player started is told that and:
 
@@ -109,7 +109,7 @@ The ruling: the maker's and the product's names stay where they select the door 
 
 **The four failing tests pass**, and the tiers are in section 10.
 
-**Each new truth fails with its mend taken out.** For each row the file was changed as said, the truth run, and the file put back byte for byte (`git status` clean of them after). Forty changed copies, every one fails:
+**Each new truth fails with its mend taken out.** For each row the file was changed as said, the truth run, and the file put back byte for byte (`git status` clean of them after). Forty-four changed copies, every one fails (the forty first; the last four after the reader's findings, section 11):
 
 | Truth | The changed copy | The truth |
 |---|---|---|
@@ -136,7 +136,8 @@ The ruling: the maker's and the product's names stay where they select the door 
 | 7-981 | `mcp_servers.freesail.required` removed | fails |
 | 7-981 | `default_tools_approval_mode="approve"` removed | fails |
 | 7-981 | the tool time-out made equal to the bridge's wait | fails |
-| 7-981 | `CODEX_API_KEY` no longer withheld from the session | fails |
+| 7-981 | `CODEX_API_KEY` taken off the list of variables withheld | fails |
+| the player's seat's test | the loop that withholds them removed from `agent_ready` | fails |
 | 7-982 | "A seat costs the owner money." dropped from the brief | fails (and the trunk's own test in `test_director.py`) |
 | 7-982 | "Where the game has a harbour" dropped | fails |
 | 7-982 | the door's paragraph said in every game | fails |
@@ -147,7 +148,9 @@ The ruling: the maker's and the product's names stay where they select the door 
 | 7-984 | the bridge's arguments joined by hand, not `json.dumps` | fails |
 | 7-984 | the voyage check (`entry[0] is not parent`) removed | fails: the launch was admitted into the next game |
 | 7-985 | the control-character check removed | fails |
-| 7-985 | `ValueError` no longer caught at the launch | fails |
+| 7-985 | `ValueError` at the launch no longer said in words | fails |
+| 7-985 | a failure of any other kind leaves the reservation held | fails |
+| 7-987 | the seat marked as told though no director is at its station | fails |
 | 7-986 | the sign-in asked on the clock's thread again | fails |
 | 7-987 | a save's seat served as any other | fails |
 | 7-988 | `get_brief` listed by every bridge | fails |
@@ -222,3 +225,19 @@ The model at the seat has no shell and no file tool (if the switches hold), so i
 Interpreter: **Python 3.11.18** (`/usr/bin/python3.11`) in an environment of its own, made for this work with `pip install -e ".[dev,server]"`: pytest 9.2.0, pytest-xdist 3.9.0, ruff 0.15.8, mcp 2.3.0, Playwright 1.66.0 with the machine's Chromium. The machine's own default interpreter is 3.13 and was not used for anything reported.
 
 (The tiers' counts are entered below when both have passed whole; see the section's end.)
+
+## 11. The independent reader, and what was mended on its findings
+
+One reader on the Opus tier read the mends (07ade70 against 8994b1fd) with the brief, reading only. Its findings, each taken:
+
+1. Two tests set the owner's switch in the process's environment by hand, and it stayed set for the rest of the worker's tests. They use the test's own patching now, which puts it back.
+2. The launcher's import of the bridge's module (not light, and absent without the `agents` extra) was made under the driver's lock after the station was reserved: a missing module left the station reserved, and for a director's seat was asked again every tending. The module is read in `agent_ready` now (off the lock, off the clock, before anything is reserved, a miss said in words); the command line is built inside the guarded part; **any** failure of a launch gives its reservation up; and the tending marks a seat as having no door whatever stopped its start. **This last touches the API seats too**: an unexpected error starting an API seat's door was raised to the clock every tenth of a second (the terminal's line each time), and is now told to the director once, as a refused start is.
+3. A seat that a save held was marked as told although no director was at its station yet to hear it. It is told at the first tending that finds a director there.
+4. Nothing pinned that the maker's three variables are really kept from the session. The player's seat's test reads the environment the launch is given.
+5. The new test file was skipped whole on Windows. Only the tests that run the stub are skipped there now; the opening words, the switches and the names' tests run everywhere.
+6. The owner's switch and the program are looked at again under the lock when a director's seat is started, since the asking can take seconds.
+7. The opening's "You may decline with the answer tool" was untrue of a director's seat, which is asked no question: "Where you are asked, you may decline with the answer tool".
+8. "with the game's own tools and no others" stated as fact what rests on the unconfirmed switches: "with the game's bridge as its only tool server", in the director's paragraph and the seat's result.
+9. Two statements of this report corrected (1a's item 13; the telling of a save's seat), and a name in the launcher's docstring that did not exist.
+
+Noted by the reader and left for the lead: the by-hand steps of `Harness.md` use two forms of the program the game's code never uses (`mcp add`, the interactive start); they are the author's, are on the list to confirm, and can be cut until the owner's listing arrives. And the director's brief now depends on the machine (the switch, the program found): a station's brief is not part of the log or of a replay's comparison as far as the tiers show, and it was not traced further.

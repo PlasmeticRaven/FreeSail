@@ -34,8 +34,6 @@ from freesail.agents.remote import GameClient  # noqa: E402
 from freesail.ui import harbour as harbour_mod  # noqa: E402
 from freesail.world.orders import director_seats  # noqa: E402
 
-pytestmark = pytest.mark.skipif(os.name == "nt", reason="the stub is a script with a shebang")
-
 MODEL = "made-up-model-for-the-outside-door"
 SWITCH = "FREESAIL_CODEX_SEATS"
 
@@ -76,6 +74,7 @@ class Seated:
         config = settings_mod.load_settings(self.harbour.settings_path)
         config["doors"]["codex"] = {"model": MODEL, "executable": self.stub}
         settings_mod.save_settings(config, self.harbour.settings_path)
+        self.monkeypatch = monkeypatch
         monkeypatch.delenv("FREESAIL_CODEX_EXECUTABLE", raising=False)
         if enabled:
             monkeypatch.setenv(SWITCH, "1")
@@ -83,6 +82,9 @@ class Seated:
             monkeypatch.delenv(SWITCH, raising=False)
         # the readiness asked where the test stands, so that no test waits on a thread
         self.harbour.off_the_clock = lambda fn: fn()
+
+    def enable(self) -> None:
+        self.monkeypatch.setenv(SWITCH, "1")  # put back when the test ends
 
     def grant(self, **more: Any) -> None:
         world = self.g.driver.world
@@ -101,6 +103,8 @@ class Seated:
 
 @pytest.fixture
 def seated(tmp_path, monkeypatch):
+    if os.name == "nt":
+        pytest.skip("the stub is a script with a shebang, which this platform does not run")
     made: list[Seated] = []
 
     def make(**kw: Any) -> Seated:
@@ -405,8 +409,24 @@ def test_a_player_seats_a_model_from_the_harbours_controls_with_a_stub_for_the_p
     not needed for it."""
     s = seated(enabled=False)
     g, doors = s.g, "/api/harbour/doors"
+    # a key in the owner's terminal is kept from the session's process (read from what
+    # the launch itself is given), and nothing else of the terminal's is
+    for name in ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL"):
+        s.monkeypatch.setenv(name, "not-a-key-only-a-test")
+    s.monkeypatch.setenv("FREESAIL_TEST_MARK", "kept")
+    given: list[dict[str, str]] = []
+    real_door = harbour_mod.Door
+
+    def recording(*a: Any, **kw: Any):
+        given.append(dict(kw["env"]))
+        return real_door(*a, **kw)
+
+    s.monkeypatch.setattr(harbour_mod, "Door", recording)
     started = g.http.post(doors, json={"door": "codex", "station": "watcher"})
     assert started.status_code == 200, started.text
+    (env,) = given
+    assert not {"OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL"} & set(env)
+    assert env["FREESAIL_TEST_MARK"] == "kept" and env["PYTHONUTF8"] == "1"
     (door,) = s.doors()
     assert door.running and door.argv[0] == s.stub and door.argv[1] == "exec"
     assert door.proc.stdin is None  # the session is given nothing to read from the harbour
@@ -503,7 +523,7 @@ def test_truth_7_982_the_directors_brief_says_the_door_only_where_the_harbour_ha
     without = director.station_brief_text(world)
     assert without == plain and "via codex" not in without
     assert director.director(world=world).brief == plain
-    os.environ[SWITCH] = "1"  # the fixture's monkeypatch puts the variable back
+    s.enable()
     enabled = director.station_brief_text(world)
     assert director.director(world=world).brief == enabled
     for sentence in TRUNK_SAYS:
@@ -547,7 +567,7 @@ def test_truth_7_982_the_seats_form_and_its_refusals_are_as_before_and_name_no_m
     order = f"seat: {MODEL} as watcher for 20 samples via codex"
     refused = director.uncallable_seat(world, order)
     assert refused == "the owner has not enabled seats through a command-line agent here"
-    os.environ[SWITCH] = "1"
+    s.enable()
     assert director.uncallable_seat(world, order) is None
     assert director.uncallable_seat(MS.frigate_world(), order) == (
         "a seat through a command-line agent needs a running harbour"
@@ -603,6 +623,15 @@ def test_truth_7_985_a_launch_the_platform_refuses_gives_its_reservation_up(seat
     refused = g.http.post("/api/harbour/doors", json={"door": "codex", "station": "watcher"})
     assert refused.status_code == 400, refused.text
     assert refused.json()["detail"] == "The door could not be started: embedded null byte"
+    assert s.doors() == [] and g.driver.desk._harbour_mcp == {}
+
+    # and whatever else stops a launch, the station is not left reserved either
+    def fail(*a: Any, **kw: Any):
+        raise RuntimeError("the launch failed some other way")
+
+    monkeypatch.setattr(harbour_mod, "Door", fail)
+    with pytest.raises(RuntimeError):
+        s.harbour.start_door("codex", "watcher")
     assert s.doors() == [] and g.driver.desk._harbour_mcp == {}
 
 
@@ -726,6 +755,9 @@ def test_truth_7_987_a_seat_a_save_holds_starts_no_session_and_is_said_to_be_uns
     (line,) = [x for x in loaded.json()["lines"] if "command-line agent" in x]
     assert f"({MODEL} at watcher)" in line and "starts no session" in line
     assert "unseated until it is given again" in line and "codex" not in line.lower()
+    # no director is at its station yet: nothing is started, and the telling waits
+    h.tend_seats()
+    assert [d for d in s.doors() if d.running] == [] and "own/watcher" not in h.seat_doors
     told = seat_a_director(g)
     for _ in range(3):
         h.tend_seats()

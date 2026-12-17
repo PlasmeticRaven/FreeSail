@@ -696,7 +696,7 @@ Run both in the game folder (elsewhere give `py` the folder as `PYTHONPATH`), an
 
 **To be confirmed against the installed program** (the program's own listing of its flags, its features and its configuration keys; the project guesses at none of these and has run none):
 
-- the subcommands `exec`, `login`, `login status` and `mcp add`; that `login status` exits 0 and prints the words `Logged in using ChatGPT` when signed in so;
+- the subcommands `exec`, `login`, `login status` and `mcp add`, and the interactive form `codex --model <id> ...` of the by-hand steps, which the game's code never uses; that `login status` exits 0 and prints the words `Logged in using ChatGPT` when signed in so;
 - the flags `--ephemeral`, `--skip-git-repo-check`, `--ignore-user-config`, `--sandbox read-only`, `--color never`, `--model=<id>`, `--disable <feature>` and `-c <key>=<value>`;
 - the feature names `shell_tool`, `hooks`, `plugins`, `apps`, `multi_agent` and `multi_agent_v2`, and that a disabled `shell_tool` leaves the session no way to run a command;
 - the configuration keys `forced_login_method` (value `"chatgpt"`), `approval_policy` (`"never"`), `web_search` (`"disabled"`), and for a server `mcp_servers.<name>.command`, `.cwd`, `.args`, `.required`, `.tool_timeout_sec` and `.default_tools_approval_mode` (`"approve"`); that `tool_timeout_sec` takes 14430 and is not capped below it; and that `--ignore-user-config` leaves no other tool server configured;

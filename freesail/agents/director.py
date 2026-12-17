@@ -1087,7 +1087,7 @@ COMMAND_LINE_SEAT_BRIEF = (
     "In this game the harbour can also start a seat's door through a command-line agent: "
     "add 'via codex' after the budget and before any 'within' ('seat: <the model's exact "
     "name> as lookout for 20 samples via codex, within an hour'), and the harbour starts a "
-    "fresh session of that agent for the seat, with the game's own tools and no others. "
+    "fresh session of that agent for the seat, with the game's bridge as its only tool server. "
     "The same grant and the same budgets apply, and such a seat costs the owner too. It is "
     "given only to a model whose consent is on record already; a session that cannot join "
     "is told to you, and the seat is then yours to unseat before you try again. The "

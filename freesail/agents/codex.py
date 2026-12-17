@@ -6,10 +6,10 @@ The program is another maker's command-line agent, signed in on the owner's own 
 Its name, its flags, its feature names and its configuration keys are this file's and no
 other's: they are what the door needs in order to work, and they were written by the door's
 author against the program on the owner's machine. **Nothing here has been run against that
-program by the project** (no test and no builder starts it): `CONFINING` below is the whole
-set the launch relies on to keep a seat to the game's tools, truth 7-981 pins that none is
-lost, and `Harness.md` lists the names to be confirmed against the installed program's own
-listing.
+program by the project** (no test and no builder starts it): the `CONFINING_*` names and
+`DISABLED_FEATURES` below are the whole set the launch relies on to keep a seat to the
+game's tools, truth 7-981 pins that none is lost, and `Harness.md` lists the names to be
+confirmed against the installed program's own listing.
 """
 
 from __future__ import annotations
@@ -30,7 +30,8 @@ SEAT_PROMPT = (
     "a station in it through the freesail MCP tools, and you are free to decline. "
     "The get_brief tool comes first: it holds the game's consent brief, which says what "
     "taking part involves, and, where your consent is not on record, the owner's question "
-    "whether you are willing. You may decline with the answer tool, and you may leave at "
+    "whether you are willing. Where you are asked, you may decline with the answer "
+    "tool, and you may leave at "
     "any time with opt_out or stand_down; nothing is lost if you do. If you take the "
     "station, the station's brief says what is asked of you there. "
     "For your information: a stand_by call may return while the game is still waiting, "

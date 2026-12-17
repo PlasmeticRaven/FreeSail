@@ -1441,6 +1441,12 @@ class Harbour:
         if cli is None:
             raise HarbourError("Codex CLI was not found. Set its executable in Settings.")
         _no_control_characters("model's name", model)
+        try:
+            # the bridge the session starts, read here: its first import is not light,
+            # and here is never under the driver's lock nor on the clock's thread
+            import freesail.agents.mcp_server  # noqa: F401
+        except ImportError as e:
+            raise HarbourError(f"The game's MCP bridge cannot be started here ({e}).") from None
         env = dict(os.environ)
         for name in codex.WITHHELD_ENV:
             env.pop(name, None)
@@ -1506,19 +1512,23 @@ class Harbour:
                         launch = desk.reserve_harbour_mcp(station, ship, model)
                     except DeskError as e:
                         raise HarbourError(e.words, e.status) from None
-                game_key = desk.mcp_game_key(self.driver.world) if seat_number is not None else ""
-                argv = codex.seat_command(
-                    cli,
-                    ROOT,
-                    self.game_url,
-                    station,
-                    ship,
-                    model,
-                    seat_number,
-                    game_key,
-                    harbour_mcp=launch,
-                )
             try:
+                if kind == "codex":
+                    if seat_number is not None and (why := self.codex_seat_refusal()):
+                        # the switch or the program changed while the agent was asked
+                        raise HarbourError(why)
+                    key = desk.mcp_game_key(self.driver.world) if seat_number is not None else ""
+                    argv = codex.seat_command(
+                        cli,
+                        ROOT,
+                        self.game_url,
+                        station,
+                        ship,
+                        model,
+                        seat_number,
+                        key,
+                        harbour_mcp=launch,
+                    )
                 door = Door(
                     ident,
                     kind,
@@ -1531,12 +1541,15 @@ class Harbour:
                     seat_number=seat_number,
                     harbour_mcp=launch,
                 )
-            except (OSError, ValueError) as e:
-                # ValueError: an argument or a variable the platform will not carry (a NUL);
-                # the launch's reservation is given up either way, never left to the voyage
+            except BaseException as e:
+                # whatever stopped the launch, its reservation is given up and never left
+                # to the voyage; OSError and ValueError (an argument or a variable the
+                # platform will not carry: a NUL) are said in words
                 if launch:
                     desk.close_harbour_mcp(launch)
-                raise HarbourError(f"The door could not be started: {e}") from None
+                if isinstance(e, (OSError, ValueError)):
+                    raise HarbourError(f"The door could not be started: {e}") from None
+                raise
             self.doors[ident] = door
             if launch:
                 self._player_codex.add(ident)
@@ -1611,8 +1624,10 @@ class Harbour:
                     if key in self._seats_as_saved and self._seats_as_saved[key] == number:
                         # a replay starts no session (package 148): the seat is as the
                         # save had it, unseated, until it is given again
-                        self.seat_doors[key] = None, number
-                        self._tell_director(world, _AS_SAVED_WORDS.format(where=where))
+                        # marked once the director has been told: a director whose
+                        # door has not come back yet is told at a later tending
+                        if self._tell_director(world, _AS_SAVED_WORDS.format(where=where)):
+                            self.seat_doors[key] = None, number
                         continue
                     # The desk addresses other ships by their canonical id for these seats.
                     ship = str(seat.get("ship") or (key if "station" not in seat else ""))
@@ -1639,7 +1654,9 @@ class Harbour:
                         by="the director",
                         **options,
                     )
-                except HarbourError as e:
+                except Exception as e:  # noqa: BLE001  (the seat is never asked for twice)
+                    if not isinstance(e, HarbourError):
+                        e = HarbourError(f"The door could not be started ({e}).")
                     self.seat_doors[key] = None, number
                     recovery = (
                         "The seat is still held. Unseat it before trying again."
@@ -1727,14 +1744,17 @@ class Harbour:
         return station, (vessel.name if vessel is not None else ship_id)
 
     @staticmethod
-    def _tell_director(world: Any, text: str) -> None:
-        """A notice for the director's next sample (never a line of any log)."""
+    def _tell_director(world: Any, text: str) -> bool:
+        """A notice for the director's next sample (never a line of any log); whether a
+        director was there to be told."""
         from freesail.agents import director as director_mod
 
         held = director_mod.seated(world)
         notices = getattr(getattr(held, "agent", None), "notices", None)
         if isinstance(notices, list):
             notices.append(text)
+            return True
+        return False
 
     def door(self, ident: str) -> Door:
         door = self.doors.get(ident)

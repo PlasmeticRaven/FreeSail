@@ -520,7 +520,7 @@ def _held_words(target: dict[str, Any], seat: dict[str, Any]) -> str:
         return (
             f"the director's MCP seat {seat['number']} held for {model} as {target['what']} "
             f"for {int(n):g} {unit}; the harbour starts a fresh session of a command-line "
-            f"agent for it, with the game's own tools and no others. "
+            f"agent for it, with the game's bridge as its only tool server. "
             f"The budget starts at admission{lapse}."
         )
     return (
