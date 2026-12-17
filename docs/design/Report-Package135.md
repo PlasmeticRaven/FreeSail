@@ -188,11 +188,12 @@ words.
 - **Their labels and annotations:** the chart labels each sail with the first clause of the
   lookout's words for her (`client/map.js`, `drawStrangers`), never her id or a name; the ship's
   view draws her own ship alone, captioned with her own name, the facing and the heel.
-- **Shown in a real page:** `test_the_chart_and_the_ships_view_drawn_for_a_model_hold_no_id_in_
-  labels_or_words` serves the game on a port and opens its page in Chromium, every string the
-  page draws on a canvas (`fillText`, `strokeText`) and every drawing of the ship's view it
-  serialises for a picture recorded; a station asks the chart at the harbour span and the ship's
-  view through the MCP bridge. Every string drawn and every word the tools returned holds no id
+- **Shown in a real page:** the test
+  `test_the_chart_and_the_ships_view_drawn_for_a_model_hold_no_id_in_labels_or_words` serves the
+  game on a port and opens its page in Chromium, every string the page draws on a canvas
+  (`fillText`, `strokeText`) and every drawing of the ship's view it serialises for a picture
+  recorded; a station asks the chart at the harbour span and the ship's view through the MCP
+  bridge. Every string drawn and every word the tools returned holds no id
   and no name not had, and the cutter is drawn, labelled "a cutter ...".
 - **The request** the page is sent for a picture (its id, the view, the facing, the span) names
   no vessel: scanned in the MCP and API doors' tests.
