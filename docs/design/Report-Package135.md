@@ -1,3 +1,138 @@
+# Package 135, the sails' keys: carried fault 127 mended at the door (report)
+
+The pilot's builder, 17 December 2026, for the lead. The brief is the lead's nudge 253 (trunk
+b2ac0e8d), as the coordinating session passed it on: a strange sail's id served before she is
+made out (the finding of 2e40dff8), mended at the door in a small hash of its own before hash C,
+with the lead's rule that a key carries exactly what the deck knows of a sail, and no more.
+
+## In a line
+
+**Built and measured; the six tests pass; no pinned long day moves; three limits of a mend at
+the door alone are laid before the lead (section 5).** Its tiers are owed, after
+hash B's.
+
+## 0. The hash and the gate
+
+- **The hash:** 9e44008c (the code) on `pkg-135-sail-keys`, cut from the trunk at c175ec2a. As its last act (the lead's nudge 254), the trunk at
+  b12bf5b1 is merged in (9320c78e): documents alone, five files under `docs/`, so nothing of
+  the code to run again. This report is the commit after it.
+- **The rules' fingerprint** (`core.world.fingerprint_of`): 96d392e93f19597c on the trunk,
+  b953f2d842d5d4ce here (the lookout's record of a sail's raisings, and the save's field).
+  Nothing under `data/` changes.
+- **The salt's touch, for package 138 at the save's seam** (each line new; nothing moved):
+  - `freesail/core/world.py`, `World._save`: the import of `salt_of` at its head, and one entry
+    of the save's dict, `"sail_salt": salt_of(self)`, first after `"format"`, with its comment.
+  - `freesail/core/replay.py`, `build_world`: two lines after `World(...)`, the save's salt put
+    on the World where the save has one.
+  - The checkpoint holds the salt with the World's own state (the root World's `__dict__`), with
+    no line of its own.
+- **Both tiers:** owed, queued behind step 2's (in their last stage now), step 3's and hash B's.
+
+## 1. The rule as built (`freesail/api/sail_keys.py`)
+
+- **A key** is `sail-` and eight hex digits of a keyed hash (HMAC-SHA-256) of the game's salt,
+  the observing hull, the vessel and the tick her present sighting began. The game's own log,
+  the director and the engine keep each vessel's id.
+- **The salt** is drawn at random (`secrets`, outside the rules' random numbers) when it is first
+  wanted, kept on the game's root World: written in its save, read again by its replay, carried
+  by its checkpoint. A save without one is given one at its loading, and its next save keeps it.
+  Tests set it.
+- **Per observer.** The observing hull is the one the World follows for the page (the player's
+  person's), a crewed hull's own for a station aboard her: two hulls hold different keys for one
+  sail.
+- **Per sighting: the lookout has no reckoning that a sail raised again is the same.** It forgets
+  a lost sail wholly, her level made out, her words and her name ("a sail lost in the night is a
+  stranger at dawn", package 95). So the plain rule: a new key each time she is raised after
+  being lost, the same key while she is held in sight, and her name is her continuity once she is
+  known by it. `freesail/world/lookout.py` gives the door that sighting and nothing else: it keeps
+  the tick each sail was raised (`_sail_raised`, in its own state, so a checkpoint and a replay
+  have it), and answers which sighting holds a tick (`Lookout.sighting`). A log line is served
+  under the key of the sighting it was written in.
+
+## 2. Where it is served
+
+- **To the page** (`freesail/ui/server.py`): the driver's snapshot, every message it sends a page
+  (each event and roll-up by its own tick), the hello's log and `/api/log`. A string that is a
+  vessel's id, a token of one (`sail:lark`), and a mapping's key that is one, are served as her
+  key; the game's value is not changed.
+- **To every station but the director** (`freesail/agents/tools.py`, `call`): every tool's
+  result through the same door. The stations' readings and log were words already on the trunk
+  (the scan found no id in them before the mend); the door holds them all the same, so that a
+  field added later cannot leak unseen.
+- **The client** takes the key where it took the id: the chart's bearings of a sail are kept by
+  it (`client/map.js`, unchanged), and no page sends a sail's id back.
+
+## 3. What comes back
+
+- **An order given at the page or by a station** (`door_order`, before the game is given it):
+  - a key the door served is taken, put into the lookout's own words for her ("the cutter on the
+    larboard quarter, bearing S"), which the game's orders read back;
+  - a vessel's id, or a name the deck has not had, is refused in the lookout's own words for a
+    sail nothing answers to: measured, "chase ship-1" (her id) and "chase Renard" (her name, not
+    made out) are answered word for word as "chase ship-99" is: "Order not carried out ('chase
+    ship-1'): Nothing in sight answers to 'ship 1'; the strangers: a cutter on the larboard
+    quarter, ...". On the trunk both gave chase.
+- **A name the deck has** passes: the lookout knows her by it, or her own words made out say it
+  (a pilot's cutter made out is her port's), or she is a consort of the ship.
+
+## 4. The measures
+
+- **The scan (test 1).** Passed on the hash: nothing found in the twelve hours, page or station. Before the mend, the same scan on the trunk finds at 4,620 `lark`
+  in the snapshot's `strangers` and `lookout` items, in the data of the lookout's line sent to
+  the page, and in the hello's log; after it, nothing, page or station.
+- **Every pinned long day, the trunk beside the hash:** the sixteen tests of the pinned long days (the gates'
+  days and passages, the captains' trials, truths 77 and 78, and the squadron files' days) run
+  whole on the trunk (c175ec2a) and here, every log written out line by line with its data: all
+  sixteen pass on both, and each of their twenty logs is the same on both, line for line. No
+  pin moves, and `docs/dev/TuningNotes.md` is not touched.
+
+## 5. For the lead: the limits of a mend at the door alone
+
+1. **The game's own lookout names a sail in sight by her id and her own name, by design**
+   (package 95, `Lookout._names_of`: "her own (the scenario's ships and the consorts are named
+   so) and her id"), and `Vessels.find` reads both. The door reads an order's words before the
+   game does and refuses there; a mend in the engine's lookups would take the guess out of the
+   game itself, and is outside what nudge 253 ruled in.
+2. **A refusal at the door is said to the asker alone,** not written in the log or the journal:
+   a game's replay gives its orders to the game without the door, and a line the door wrote
+   would part the replay from the play. The game's own refusal of an unknown name is in the log;
+   a station that reads its log after a refused guess finds no line for it.
+3. **A hull sailing in the far shape keeps no look,** so the door has no deck's knowledge to
+   judge a name by there: a name given at her station goes to the game as before (her id does
+   not). `tests/test_far_hail.py`'s hail between two far hulls by name stands so.
+4. **Kept with their ids, by their nature:** the save the page downloads (the game's own record,
+   which its replay needs), and the director's log when the player reveals it.
+
+## 6. The tests (`tests/test_sail_keys.py`, new: the nudge's six)
+
+1. Nothing served to the page or a station holds a vessel's id or a name the deck has not had:
+   the naval cruise at seed 7, its first twelve hours (the page each minute from 4,000 to 7,000
+   and each ten minutes else; a station's readings, log and state each ten minutes and at 4,620
+   and 6,600), every id and name in the world; at 4,620 the Lark a sail under her key. Slow.
+2. The same key through a save and its replay, and a checkpoint; a save without a salt given
+   one, kept by its next save.
+3. Two observing hulls (the frigate and a merchant brig made a crewed hull) hold different keys
+   for the one cutter in sight of both.
+4. A brig lost and raised again comes with a new key, the same while held; the line of her loss
+   keeps the key of the sighting it was written in.
+5. Her id and her name not made out, in an order at the page and by a station, refused as an
+   unknown name and kept out of the log; her key gives chase.
+6. The director's truth names each ship by her own name with her true place, one not made out
+   among them, and holds no key; the game's own log keeps her id.
+
+Run here: the six (the five fast in 33 s); the fast tier of the files nearest the door (the API
+door, the hulls, the captain, the checkpoint, the director, the far hail, friend and foe, the
+harness, the lookout, the MCP server, the parity, the practice lookout, the replay, the server
+and the payload): 268 passed, none
+failed, skipped or xfailed.
+
+## 7. Files
+
+`freesail/api/sail_keys.py` (new), `freesail/ui/server.py`, `freesail/agents/tools.py`,
+`freesail/world/lookout.py` (the sighting alone), `freesail/core/world.py` and
+`freesail/core/replay.py` (the salt's lines, section 0), `tests/test_sail_keys.py` (new), and
+this report. Step 6's own keys come from this one place when hash C takes this hash.
+
 # Package 135, step 1b: a sail held by her masts, the key, and the page's notices (report)
 
 The pilot's builder, 11 December 2026, for the lead. The brief is the lead's nudge 191 (b) and
