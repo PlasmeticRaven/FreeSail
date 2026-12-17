@@ -1,3 +1,63 @@
+# Package 135, hash C, a safe copy: step 6 built (report in progress)
+
+The pilot's builder, 17 December 2026, for the lead. Hash C's step 6, the ships in sight, built
+while the tiers of steps 2 and 3 run, as the coordinating session allowed. A safe copy pushed at
+a sound stopping point, not a hash named to the lead: step 7 (the coast) is not begun, and the
+finding below it (a sail's id served before her name is made out) waits on the lead's word.
+
+## What is built
+
+- **b0add422, the engine part.** The pilot's route moved into the snapshot as `ships`
+  (`freesail/api/viewer_ships.py`): the nearest four sails the lookout has in sight, each where
+  she truly lies from her in her own axes while she is seen; under a key of her own for the
+  World, drawn at random (`sail-` and eight hex digits), never her id; her name only as the
+  lookout has made it out; her rig, guns, rounds and shot holes; her lines within 1,500 m and her
+  flags within 4,000 m (the pilot's distances); her lights and night signals as she shows them,
+  with neither book nor meaning (ruling 8). Her drawing by her key while she is in sight
+  (`/api/sail/{key}`), 404 for any other. Measured in the naval cruise with two in sight: the
+  snapshot built in 3.5 ms, about 3.7 KB a ship; her drawing 57 KB, asked once.
+- **2e96462d, the client.** The pilot's ships in sight carried, reading the snapshot: each drawn
+  by her own heel, turn and place through the same programs (`uTurn`, `uAt`, which the step's
+  shaders already held); her cloth within 1,000 m; her rounds' flashes and smoke and her night
+  signals taken into her axes (`ShipGL.intoHers`); her lanterns; in the fixed view the scene's
+  eye 400 m beyond her middle, with the haze. `&ships=0` draws none.
+- **Departures, each named:** they cast no shadow (step 12's, as the pilot's); her lanterns and
+  flashes do not light them (the pilot's default); the figures' numbers and depths are hers
+  alone, so the words under the pointer and the depth checker read her only; `nightOfShip`
+  becomes `nightOf`, one ship's signals into the frame's, and `othersAlive` is folded into the
+  frame's own reckoning of what is alive; `askShips` and `takeShips` ask nothing (served).
+- **Not carried:** `strangersOf` and the scene's stand-ins (rule 1), `sketchOf` (nudge 203).
+
+## Pictures, beside the pilot's
+
+`docs/design/pictures/package135-step6/`, lossless WebP: pose 1 at tick 420 (the brig-sloop
+about 1,700 m on her starboard beam) in the orbit low on her starboard beam and in the fixed
+view by the scene's eye; pose 6 at ticks 30 and 330 (the brig-sloop between the eye and her,
+then clear). Each matches the pilot's in place, size and haze; the step's panel is 24 pixels
+lower, as in every step's pictures, so her own figure is about 5% smaller in the fixed view.
+
+## Tests
+
+- `tests/test_ships_in_sight.py` (7): where she truly lies, under her key; her name only as
+  made out (hailed, the name she gives); out of sight neither she nor her drawing; lines and
+  flags by distance; night signals with no book, meaning or key; the nearest four; none on the
+  plane. `tests/test_ship_gl_ships.py` (3): note 9 (a ship in sight's smoke and lanterns hold
+  their place in the world as she heels); drawn at her place and let go; the page on the
+  encounter draws each served ship by her key, and `&ships=0` none.
+- `tests/test_view_payload.py`: every string of the snapshots held against each vessel's id and
+  each name not made out; the ships in sight hold none, and the only id served is the
+  lookout's reading's, declared as the finding's. `tests/test_parity.py`: `ships` declared
+  (rule 6).
+- Run here: the two new files, the parity, payload and server files (72), the WebGL page's fast
+  tier (101) and steps 3 to 5's browser files whole (49): all passed.
+
+## The count against the pilot (`tools/pilot_count.py 409042f1 .`)
+
+| File | The pilot's units | The step's | As the pilot | Changed | To come | Own |
+|---|---|---|---|---|---|---|
+| `client/shipgl.js` | 163 | 167 | 120 | 20 | 23 | 28 |
+| `client/app.js` | 112 | 102 | 48 | 26 | 38 | 27 |
+
 # Package 135, hash C begun: a sail's id served before her name is made out (report)
 
 The pilot's builder, 17 December 2026, for the lead. The coordinating session's order of today:
