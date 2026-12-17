@@ -336,7 +336,9 @@ class Seat:
     # the ship's before it); the seat is filed by its harness's identity once it has one
     # (package 82b), and the address is only what the door's calls name
     address: str = ""
-    harbour_mcp: str = ""  # the live player-started Codex door that owns this seating
+    # the launch a player began from the harbour through a command-line agent (package
+    # 148): the seating is that one session's, found again by this key and by nothing else
+    harbour_mcp: str = ""
 
     @property
     def ident(self) -> str:
@@ -479,13 +481,16 @@ class Desk:
             harness_mod.DEFAULT_SAVERS[root] = self._default_save
 
     def mcp_game_key(self, world: World) -> str:
-        """A live capability shared with the Codex bridges started for this voyage."""
+        """A key made once a voyage and given only to the bridges the harbour starts for the
+        director's seats through a command-line agent: a door must show it to be admitted
+        to such a seat, so that no other client takes one by its number alone."""
         if self._mcp_game is None or self._mcp_game[0]() is not world:
             self._mcp_game = weakref.ref(world), _new_key()
         return self._mcp_game[1]
 
     def reserve_harbour_mcp(self, station: str, ship: str, model: str) -> str:
-        """Bind a player-started MCP door to one voyage, station and model."""
+        """A launch the player begins from the harbour through a command-line agent: bound
+        to one voyage, station and model, and answered with the key its bridge must show."""
         with self.lock:
             parent = world = self.world()
             vessel_id = ""
@@ -503,7 +508,7 @@ class Desk:
             self._check_player_station(parent, world, station)
             for voyage, name, vessel, _model in self._harbour_mcp.values():
                 if voyage is parent and (name, vessel) == (station, vessel_id):
-                    raise DeskError(409, "A Codex session is already starting or in play here.")
+                    raise DeskError(409, "A session is already starting or in play here.")
             if any(
                 seat.world is world and seat.station == station and not seat.released
                 for seat in self.seats.values()
@@ -532,7 +537,7 @@ class Desk:
             self._harbour_mcp.pop(launch, None)
             seat = self.harbour_mcp_seat(launch)
             if seat is not None and not seat.released:
-                self.release(seat.station, "its Codex session ended", seat.key, seat.ship)
+                self.release(seat.station, "its session ended", seat.key, seat.ship)
 
     def _default_save(self, world: Any, reason: str) -> str:
         from freesail.core import replay as replay_mod
@@ -576,7 +581,7 @@ class Desk:
             world = parent = self.world()
             entry = self._harbour_mcp.get(launch)
             if launch and (door != "mcp" or entry is None or entry[0] is not parent):
-                raise DeskError(409, "This Codex launch has no matching station in this game.")
+                raise DeskError(409, "This launch has no matching station in this game.")
             vessel_id = ""
             if ship:
                 # a station on another ship (package 43; spec M6 §20): her own World,
@@ -597,7 +602,7 @@ class Desk:
                     f"{', '.join(stations_aboard(world))}.",
                 )
             if entry is not None and entry[1:] != (name, vessel_id, model_name):
-                raise DeskError(409, "This Codex launch has no matching station in this game.")
+                raise DeskError(409, "This launch has no matching station in this game.")
             if vessel_id:
                 # a seat at the captain of a hull adversarial to a human (package 74, item
                 # 6; the design's §6): refused in words before any station is made or any

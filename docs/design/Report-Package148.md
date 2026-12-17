@@ -1,0 +1,224 @@
+# Report: package 148, the outside agent's door, mended on its branch
+
+Branch `claude/pkg-148-outside-door`. The brief is `docs/dev/briefs/Brief-Package148.md`. The door's own two commits (28c854ea as its author made it, 8994b1fd the formatter's pass) are not rewritten; the mends are commits on top, with the trunk merged in twice (at the start, and again before this report at ca1546c: documents only both times, no conflict).
+
+**No command-line agent of any maker was started for this work, and no network was reached by any test or probe.** Every launched program is a stub written by the tests (a script that answers the sign-in check and then waits to be stopped). No model was seated or asked anything: a held station in a test is the scripted bridge's own calls.
+
+## 1. Declared first: every difference in what is served
+
+"Served" here is what reaches a player's page, a director's brief, sample or result, or a model's seat. Two comparisons: against **8994b1fd** (what the mends changed in the door) and against **the trunk** (d25ecbf7, where the door began; what the door, as mended, changes for everybody).
+
+### 1a. Against 8994b1fd: what the mends changed
+
+**A player is served:**
+
+1. The three links of the harbour's page and the redirect after *start the game* go to `/` again, as on the trunk. On 8994b1fd they went to `/?view=webgl&light=1&...`, the play folder's switches.
+2. Under the inputs `#t-codex-station` and `#t-codex-ship` there is now a sentence each (`client/harbour-words.js`).
+3. The catalogue's `doors` is `["api", "local", "codex"]` (was two), and the refusal of an unknown door says "the harbour starts api, local, codex".
+4. A station's, a ship's or the settings' model's name holding a control character is refused in words before the launch: "The station's name holds a control character, which no command line carries: type it again in plain letters." On 8994b1fd a NUL gave an uncaught error and left the station reserved; other control characters were passed on.
+5. A game read from a save that holds a seat given `via codex`: the start's lines carry one more line a seat ("The director's seat (... at ...) was held through a command-line agent's session when this game was saved. A game read from a save starts no session: ..."), and no program is started. On 8994b1fd, with the owner's switch set, a session was started for the save's model.
+6. A station released because its launched session ended has the reason "its session ended" in the log and the save (was "its Codex session ended"). The refusal of a second launch at one station reads "A session is already starting or in play here." (was "A Codex session ...").
+7. Nothing else on the page changed: its labels, its panes and the settings' two fields are the author's.
+
+**A director is served:**
+
+8. **Its brief, in a game without the door, is the trunk's to the character** (item 3). On 8994b1fd every director's brief had the rewritten seat paragraph (which dropped that a seat costs money, that each sample is a request carrying the conversation, "where the game has a harbour", and that an uncallable model is refused, and told every director of "Codex seats" and "the owner's ChatGPT plan") and, in a game with a grant, a paragraph naming the grant's numbers and models.
+9. In a game whose harbour has the door enabled (the owner's switch set **and** the program found) and whose grant names a model, one paragraph more, after the seat-and-channel words and before the words on the player's brief: `director.COMMAND_LINE_SEAT_BRIEF`. It gives the form's two words, what the harbour starts, that the grant and budgets are the same and that such a seat costs the owner too, that the model's consent must be on record, what happens when a session cannot join, and the grant's numbers and models. **It keeps the author's grant sentence, but only there**: in every other game a director learns the grant as on the trunk (by the refusal that names it). It does not say whose account or plan serves the seat.
+10. The grammar's entry for `seat` (`WORLD_ORDER_FORMS`) and the words of a malformed seat order (`seats.SEAT_FORM`) are the trunk's again; on 8994b1fd both told every director of `via codex`.
+11. The result of a seat held `via codex` (written in the director's log, and so in the save) says "the harbour starts a fresh session of a command-line agent for it, with the game's own tools and no others" (was "a fresh Codex session"). The harbour's notices say "The harbour has started a command-line agent's session for your seat" and "The session started for MCP seat N ended" (were "a Codex session", "The Codex session for MCP seat N ended").
+12. A seat asked `via codex` where the owner's switch is not set is refused with "the owner has not enabled seats through a command-line agent here" (was "... Codex seats for this harbour"); with no harbour, "a seat through a command-line agent needs a running harbour". The refusal that the program was not found keeps the program's name (a player must act on it).
+13. A seat given `via codex` is served one tending later than on 8994b1fd (a tenth of a second): the agent's sign-in is asked off the clock's thread first (item 7).
+14. A seat that a save held is told to the director as in 5, once.
+
+**A model's seat is served:**
+
+15. **The session's opening words** (item 2) are the invitation quoted in section 3. On 8994b1fd they ordered it to play.
+16. **A bridge a chat client started is the trunk's again**: it lists no `get_brief`, its instructions are the trunk's words, and a call to `get_brief` there is a call to a tool it does not have. On 8994b1fd every bridge listed `get_brief` and was told to call it. **This is a narrowing of the author's door that the brief's gate asks for ("the tool list a desktop seat is given") and the brief's "not yours" might be read to forbid; see section 9, question 1.** A bridge the harbour launched (a director's numbered seat, a player's start) lists `get_brief` as before, with a description that gives no order ("Read the harness's brief for the station this session was started for ...", was "Call this first, then follow the brief."), and is told the author's instructions reworded the same way.
+17. The desk's refusal of a launch key that matches no station reads "This launch has no matching station in this game." (was "This Codex launch ...").
+
+### 1b. Against the trunk: what the door, as mended, changes for everybody
+
+These are the author's, kept, and each is something a seat, a director or a player of a game **with no such session** can meet:
+
+1. **The page** (every player): a panel *Codex through MCP* on the stations tab and a fieldset of that name in the settings; the option *Codex (MCP)* in each row's door; the panel head "The API door and the local runner" reads "Model sessions", its hint "start a session for each station ticked above"; the error for a row with no door chosen lost its last words (": the API door or the local runner."); every door's pane has a place for a consent question, its input's placeholder reads "your word in a consent conversation; Enter sends" (was "a line to the door's terminal (...)"), and the line typed is cleared when the server has answered and not before.
+2. **The harbour's state** (every player): a station the desk lists as released is shown with phase "stopped" (the author's line in `Harbour.stations`); the settings have `doors.codex.model` and `doors.codex.executable`; the catalogue's `doors` has the third entry.
+3. **The seat order** (every director): `seat: ... for 20 samples via codex[, within ...]` parses, where the trunk answered with the seat form's words. A model whose exact name ends in " via codex" can no longer be seated by the plain form (none is known).
+4. **The agent API** (every door): a request may carry `mcp_seat`, `mcp_game` and `harbour_mcp`; a station at which a seat `via codex` is held admits only the bridge that shows the seat's number and the voyage's key, and refuses every other door with "This station requires a matching open MCP reservation."; a model with no consent on record asking for such a seat is refused with 403 and told to complete the consent step at a regular door.
+5. **The director's station** is built with `station_brief_text(world)`: the same text as the trunk's in a game without the door (truth 7-982 compares them whole).
+6. Nothing else: the tool list, instructions and waits of a chat client's bridge, the wait's ceiling and default, the API door, the local runner, the consent files and the consent brief are the trunk's (section 5).
+
+## 2. What was done, item by item
+
+| Item | Done | Where |
+|---|---|---|
+| 1. The four failing tests | yes: two sentences; the three links and the redirect as on the trunk; `_ask_owner` on the list with its token test | `client/harbour-words.js`, `client/harbour.html`, `client/harbour.js`, `tests/test_token_doors.py` (truth 7-983) |
+| 2. The opening words | yes | `freesail/agents/codex.py` `SEAT_PROMPT`, `ASK_OWNER_WORDS`; truth 7-980 |
+| 3. The director's brief | yes | `freesail/agents/director.py`; `docs/agents/Harness.md` 19b is the trunk's again and 19c says the rest; `tests/test_director.py` is the trunk's with one test added; truth 7-982 |
+| 4. The confining switches pinned | yes; **not confirmed against the program** (section 6) | truth 7-981 |
+| 5. Two guards | yes, both | truth 7-984 (two tests) |
+| 6. A NUL in a typed name | yes; any control character; and the platform's own refusal now gives the reservation up | `harbour._no_control_characters`; truth 7-985 |
+| 7. The sign-in check under the lock | yes: asked off the clock's thread | `Harbour.tend_seats`, `agent_ready`, `off_the_clock`; truth 7-986 |
+| 8. The two-door lists | yes | truth 7-989 |
+| 9. `Harness.md` | yes: section 19c, its own heading after 19b, written for the repository, with the time-out's setting | `docs/agents/Harness.md` |
+| 10. A replay starts no session | yes | `Harbour.seats_as_saved`; truth 7-987 |
+| 11. Process care | **measured, not mended** (section 7) | |
+| 12. The child's environment | **said and proposed, not built** (section 8) | |
+| The names | yes (section 4) | |
+
+**Left, and why.** Item 11's mend: what is left running is a child of the agent that does not read its input, and none is known (the game's own bridge ends with its agent); the mend changes how the real program is started (a process group of its own), which nobody here can try against the real program, so it is proposed and not built. Item 12 was to be proposed only.
+
+**How item 7 was done.** `tend_seats` is called by the driver's clock every tenth of a second, on the clock's own thread; taking the check out from under the lock alone would still have stalled the clock. So the readiness of the agent (its program found, the owner's switch, its sign-in asked of the program, five seconds at most) is `Harbour.agent_ready`, and for a director's seat the tending hands it to `Harbour.off_the_clock` (a daemon thread; a test gives its own) and returns. A later tending finds the answer and starts the session or tells the director the refusal. A seat that goes while its answer is awaited is forgotten. A player's start from the page asks it on the request's own thread, under no lock, as on 8994b1fd.
+
+**How item 10 was done.** The loader marks a World read from a save (`loaded_from`, the console's and the harbour's alike). When the harbour first tends such a World it notes the seats `via codex` it holds, by key and number; for those it starts nothing, marks the seat as having no door, and tells the director once. The harbour's *start* from a save adds the same words to the lines it prints. A seat given again in the running game has a new number and is served.
+
+## 3. The opening words, whole
+
+A director's seat's session is told:
+
+> This is an invitation, not an order. The owner of a FreeSail game invites you to take a station in it through the freesail MCP tools, and you are free to decline. The get_brief tool comes first: it holds the game's consent brief, which says what taking part involves, and, where your consent is not on record, the owner's question whether you are willing. You may decline with the answer tool, and you may leave at any time with opt_out or stand_down; nothing is lost if you do. If you take the station, the station's brief says what is asked of you there. For your information: a stand_by call may return while the game is still waiting, and may be given again. This session ends when the game stands the station down, when you leave, or when the seat is refused.
+
+A session the player started is told that and:
+
+> Before you answer the owner's question you may ask the owner questions of your own with ask_owner; while the owner's reply is awaited, ask_owner may be called again without a question. A final reply with no tool call closes this session.
+
+**One departure from the brief's words, declared:** the brief lists "that it may ask the owner questions with `ask_owner` before it answers" among what the opening holds. `ask_owner` exists only at a session the player started. A director's seat is given only to a model whose consent is already on record (the desk refuses it otherwise), its bridge has no such tool, and telling it of one would be untrue; so that sentence is in the player's opening and not in the director's seat's, and truth 7-980 pins both.
+
+"A final reply with no tool call closes this session" is a statement about the program (its `exec` run) that the project has not seen: it is the author's, kept as information, and is on the list to confirm.
+
+## 4. The names: every place one remains, and why
+
+The ruling: the maker's and the product's names stay where they select the door or the program and where a player must act on them; they go from prose, the director's brief, reasons written into a log or a save, and test names and docstrings.
+
+**Gone:** the launcher's, the desk's, the bridge's and the seats' docstrings and comments; the director's brief (every game) and the harbour's notices to the director; the seat's result in the director's log; the release reason in the log and the save; the desk's refusals served to a bridge; the grammar's entry and the seat form's words; the names and docstrings of the door's three tests (renamed, section 5). A test reads the words this door writes for a log or a model, each for the names (`test_no_name_of_a_maker_stands_in_what_the_door_writes_into_a_log_or_tells_a_model`).
+
+**Remaining:**
+
+| Where | What | Why |
+|---|---|---|
+| `freesail/settings.py` | the key `doors.codex`, `DOORS`; "The Codex model must be text." | selects the door; a player acts on the error |
+| `freesail/world/seats.py` | the order's word `via codex`; the seat's record `door: "codex"` (which a save holds as data, with the order's own text) | selects the door |
+| `freesail/agents/director.py` | `'via codex'`, twice, in `COMMAND_LINE_SEAT_BRIEF` | the word a director must type, said only where the door is enabled |
+| `freesail/agents/codex.py` | the executable's names (`codex`, `codex.exe`), the variables `FREESAIL_CODEX_EXECUTABLE`, `FREESAIL_CODEX_SEATS`, `OPENAI_API_KEY`, `CODEX_API_KEY`, `OPENAI_BASE_URL`; the flags, features and keys; `forced_login_method="chatgpt"`; `login status` and the words `Logged in using ChatGPT`; the refusal "Codex CLI was not found (set its executable in the harbour's settings)" | the program, its switches and its sign-in check; the error that says which program was not found |
+| `freesail/ui/harbour.py` | the door's kind `"codex"`; the pane's label "Codex session"; the refusals a player reads at the page: "Enter the exact Codex model ID in the harbour's settings.", "Codex CLI was not found. Set its executable in Settings.", "Sign Codex CLI in to ChatGPT before seating a Codex model.", "A Codex session needs a running game.", "Name the station the Codex session should join.", "The Codex session is not waiting for a reply." | the harbour's labels and the errors a player must act on. **One of these also reaches a director**: where a seat's session cannot be started, the notice quotes the harbour's refusal ("No door was started for your seat (...): Sign Codex CLI in to ChatGPT ..."), since the director must relay or wait on it; say if that should be reworded for the director |
+| `client/harbour.html`, `harbour.js`, `harbour-words.js` | the panel, the fieldset, the option, the buttons, the status line ("ChatGPT-signed-in session"), the placeholders, the two fields' sentences and the new input's | the harbour's labels for the setting and the door |
+| `docs/agents/Harness.md`, 19c | the steps, the commands, the list to confirm | the steps |
+| identifiers | the module `freesail/agents/codex.py`; `codex_seat_refusal`, `codex_reservation`, `_player_codex`, `signed_in_to_chatgpt`, the regex group `codex`; the ids `t-codex-*`, `st-codex`, `btn-door-codex` | code, carrying the door's key; the brief names the module by this name. Renaming them is a wider diff across the author's files: **the lead's to rule** (section 9, question 3) |
+| tests | `tests/test_outside_door.py`, `tests/test_mcp_server.py`, `tests/test_harbour.py`, `tests/test_token_doors.py`, `tests/test_director.py` hold the key, the order's word, the settings' fields, the program's switches and the page's labels they assert | they read what selects the door; no test's name or docstring names the maker beyond the order's word `via codex` and the settings' key |
+
+## 5. The gate
+
+**The four failing tests pass**, and the tiers are in section 10.
+
+**Each new truth fails with its mend taken out.** For each row the file was changed as said, the truth run, and the file put back byte for byte (`git status` clean of them after). Forty changed copies, every one fails:
+
+| Truth | The changed copy | The truth |
+|---|---|---|
+| 7-980 | "Stay in character." put back in the opening | fails |
+| 7-980 | "Play your assigned role in FreeSail." put back | fails |
+| 7-980 | "keep watching when it does" put back | fails |
+| 7-980 | "and you are free to decline" dropped | fails |
+| 7-980 | "with opt_out or stand_down; nothing is lost if you do" dropped | fails |
+| 7-981 | `--ephemeral` removed | fails |
+| 7-981 | `--skip-git-repo-check` removed | fails |
+| 7-981 | `--ignore-user-config` removed | fails |
+| 7-981 | `--sandbox read-only` removed | fails |
+| 7-981 | `--sandbox` made `workspace-write` | fails |
+| 7-981 | `--color never` removed | fails |
+| 7-981 | `--disable shell_tool` removed | fails |
+| 7-981 | `--disable hooks` removed | fails |
+| 7-981 | `--disable plugins` removed | fails |
+| 7-981 | `--disable apps` removed | fails |
+| 7-981 | `--disable multi_agent` removed | fails |
+| 7-981 | `--disable multi_agent_v2` removed | fails |
+| 7-981 | `forced_login_method="chatgpt"` removed | fails |
+| 7-981 | `approval_policy="never"` removed | fails |
+| 7-981 | `web_search="disabled"` removed | fails |
+| 7-981 | `mcp_servers.freesail.required` removed | fails |
+| 7-981 | `default_tools_approval_mode="approve"` removed | fails |
+| 7-981 | the tool time-out made equal to the bridge's wait | fails |
+| 7-981 | `CODEX_API_KEY` no longer withheld from the session | fails |
+| 7-982 | "A seat costs the owner money." dropped from the brief | fails (and the trunk's own test in `test_director.py`) |
+| 7-982 | "Where the game has a harbour" dropped | fails |
+| 7-982 | the door's paragraph said in every game | fails |
+| 7-982 | "uses the owner's ChatGPT plan" put in the door's paragraph | fails |
+| 7-982 | `via codex` put back in the seat form's words for every director | fails |
+| 7-983 | `_ask_owner` taken off `DOORS_THAT_BUILD_A_REPLY` | `test_every_door_that_builds_a_reply_...` fails |
+| 7-983 | the token no longer kept from the tool's own road (`and not token` removed) | fails: the token written while the owner's reply is awaited, and at the station, was lost |
+| 7-984 | the bridge's arguments joined by hand, not `json.dumps` | fails |
+| 7-984 | the voyage check (`entry[0] is not parent`) removed | fails: the launch was admitted into the next game |
+| 7-985 | the control-character check removed | fails |
+| 7-985 | `ValueError` no longer caught at the launch | fails |
+| 7-986 | the sign-in asked on the clock's thread again | fails |
+| 7-987 | a save's seat served as any other | fails |
+| 7-988 | `get_brief` listed by every bridge | fails |
+| 7-988 | the launched bridge's instructions told to every bridge | fails |
+| 7-989 | the harbour's list of doors two again | fails |
+
+**The other doors are as on the trunk.** By the trunk's own tests, untouched: against d25ecbf7 the four trunk test files this branch touches have **no line removed or changed**, only lines added (`git diff d25ecbf7 -- <file>`: `tests/test_director.py` 0 removed, `tests/test_harbour.py` 0, `tests/test_mcp_server.py` 0, `tests/test_token_doors.py` 0).
+
+- *The tool list a desktop seat is given:* `test_the_bridge_lists_package_27s_tools_with_their_own_words_and_say` and `test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port` assert the trunk's list again. **The door's author had changed three assertions of those two trunk tests** (adding `"get_brief"` to the expected lists); they are put back to the trunk's, and the launched bridges' lists are asserted in truth 7-988.
+- *The wait's ceiling and default:* `mcp_server.py`'s constants are untouched by the door (`git diff d25ecbf7` shows no change to them) and the trunk's tests of them pass untouched; truth 7-981 reads the ceiling as 14,400 s.
+- *Admission by the API door and the local runner:* `tests/test_agent_api.py`, `tests/test_api_door.py` and the runner's tests are untouched and in the tiers.
+- *The director's brief in a game without the door:* `test_the_seats_spending_is_in_the_directors_budget_line_and_its_brief_says_the_cost` is the trunk's to the character again (the author had changed two of its assertions), and truth 7-982 compares the whole brief with the three parts the trunk joined; the three constants' source text is identical to d25ecbf7's (compared by script).
+
+**Where a test of the trunk's was changed: nowhere.** Tests of the door's author were changed: its three tests were renamed for the ruling on names (`test_a_director_at_an_mcp_door_has_a_session_started_for_its_numbered_seat`, `test_the_player_starts_a_session_and_answers_a_consent_question_from_the_harbour`, `test_in_the_browser_the_player_sets_and_starts_a_command_line_agents_session`), given docstrings, and the first has one expected phrase changed with the refusal's words and the readiness asked where the test stands; nothing else of them changed and none was weakened.
+
+**The two things the owner values hold**, by tests with a stubbed program:
+
+- a player seats a model from the harbour's control: `test_a_player_seats_a_model_from_the_harbours_controls_with_a_stub_for_the_program` (the request the page's button sends; the stub is really started by the harbour; the bridge the session would start is given the arguments read from the command line; the consent question is relayed and answered; the station is held; stopped, it is released), and the author's own test of the same and of the page in Chromium;
+- a director seats a model: `test_a_director_seats_a_model_through_the_door_with_a_stub_for_the_program` (the order, the harbour's tending, the stub started, the bridge admitted under the seat's budget, the unseat), and the author's own;
+- the time-out pair, 14,400 s and 14,430 s: truth 7-981 and the author's assertions.
+
+## 6. What must be confirmed on the owner's machine
+
+Nothing below was verified, and nothing was guessed: each name is as the author wrote it. `docs/agents/Harness.md`, section 19c, carries the same list.
+
+- Subcommands: `exec`; `login`; `login status`, and that it exits 0 and prints `Logged in using ChatGPT` when signed in so; `mcp add` (the by-hand steps).
+- Flags: `--ephemeral`, `--skip-git-repo-check`, `--ignore-user-config`, `--sandbox read-only`, `--color never`, `--model=<id>`, `--disable <feature>`, `-c <key>=<value>`.
+- Feature names: `shell_tool`, `hooks`, `plugins`, `apps`, `multi_agent`, `multi_agent_v2`; and that with `shell_tool` disabled the session has no way to run a command.
+- Configuration keys and values: `forced_login_method="chatgpt"`, `approval_policy="never"`, `web_search="disabled"`, `mcp_servers.<name>.command`, `.cwd`, `.args`, `.required`, `.tool_timeout_sec` (that it takes 14430 and is not capped below it), `.default_tools_approval_mode="approve"`; and that `--ignore-user-config` leaves no other tool server configured.
+- Environment variables the program reads for a key or an endpoint: `OPENAI_API_KEY`, `CODEX_API_KEY`, `OPENAI_BASE_URL`, and whether there are others.
+- That a final reply with no tool call ends an `exec` session.
+- That the program reads each `-c` value as TOML: the bridge's argument list is written as JSON, and the two agree for every name the harbour passes (a control character, where they differ, is refused before the launch).
+
+## 7. Item 11: what a stop leaves running
+
+Measured on Linux (this session's machine), with `harbour.Door` itself and a stub in the agent's place that starts a child of its own; the stub either ends on the interrupt ("polite") or ignores it and is ended outright after six seconds ("deaf"); the child is either **the game's real bridge** (`python -m freesail.agents.mcp_server`, idle on its input, pointed at a closed local port) or a process that ignores its input and sleeps.
+
+| The stub | Its child | The stop took | The child, 0 s, 1 s and 5 s after |
+|---|---|---|---|
+| polite | the real bridge | 0.5 s | gone, gone, gone |
+| deaf | the real bridge | 6.1 s | gone, gone, gone |
+| polite | a sleeper | 6.0 s | running, running, running |
+| deaf | a sleeper | 12.0 s | running, running, running |
+
+So the bridge ends with its agent, by its input closing, however the agent ends. A child that does not read its input is left running, and while it lives it also holds the pane's pipe open: the door's reader never sees the end, the stop waits its six seconds for the reader, and the pane never prints its "has ended" line (the door's state is right all the same: *stopped*).
+
+**Not measured:** a bridge in the middle of a held call (its wait is polled in two-second slices on a worker thread, so it should end within a slice; no test here holds one across its agent's end); anything on Windows. **What would differ on Windows:** there is no interrupt to send, so the agent is ended outright at once (`terminate`), and gets no chance to close its children; the bridge should still end as its input closes; a sleeper would be left as here.
+
+**The mend, proposed and not built:** on POSIX, start a session of this kind in a process group of its own and send the interrupt, and the ending, to the group; on Windows, a job object that ends with the agent. The first is about ten lines; it changes how the real program is started, which cannot be tried here, and the second is not small.
+
+## 8. Item 12: what a seat's process can read from its environment
+
+The session's process is given the harbour's whole environment less `OPENAI_API_KEY`, `CODEX_API_KEY` and `OPENAI_BASE_URL`, plus `PYTHONUTF8=1`, `PYTHONUNBUFFERED=1` and `PYTHONPATH` (the game folder first). So it can read everything else the owner's terminal had, among it:
+
+- **the API door's key, where the owner keeps it in the environment** and not in the credential store: the four names `freesail/agents/api.py` reads (`KEY_ENV` and `OPENROUTER_KEY_ENV`: the game's own two and the two the SDKs read); and any other key or token the terminal holds for other tools;
+- the game's own variables (`FREESAIL_SETTINGS`, `FREESAIL_CODEX_SEATS`, `FREESAIL_CODEX_EXECUTABLE`), the paths (`PATH`, the home and application-data folders), the user's name, and proxy and certificate settings.
+
+The model at the seat has no shell and no file tool (if the switches hold), so it cannot read these itself; the agent's program can, and may pass them to what it starts. Whether it passes its environment to a tool server is the program's own and not known here. The game's bridge needs none of it: it is started with its folder as the working directory.
+
+**Proposed (not built):** give the session an environment built from a list and not the whole: `PATH`; the home and profile folders the program finds its sign-in by (`HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `XDG_*`, and the program's own home variable, **a name to confirm**); the temporary folder; the system's own (`SystemRoot`, `COMSPEC`, `PATHEXT`, `LANG`, `LC_*`, `TZ`); the proxy and certificate variables the program needs to reach its maker; and the three `PYTHON*` the harbour sets. Everything else withheld, and above all every `FREESAIL_*` and every variable whose name holds `KEY`, `TOKEN`, `SECRET` or `PASSWORD`. A list is safer than a longer list of names to remove, and it needs the program's own listing of what it reads, which is owed from the owner's machine anyway.
+
+## 9. Questions for the lead, and things seen and not built
+
+1. **`get_brief` on every bridge, or on the launched ones.** The gate says the tool list a desktop seat is given is as on the trunk, shown by the trunk's tests untouched; the author's door listed `get_brief` on every bridge and changed those tests. I took the gate at its word: the tool, the branch that answers it, and the reworded instructions are the launched bridges' alone. The by-hand steps in `Harness.md` therefore tell the session to connect in its own words, since a bridge started by hand is the ordinary one. If the lead wants the tool on every bridge after all, it is one condition in `build_server` and one in `_call_seated`, and the three assertions.
+2. **The harbour's refusal quoted to the director** names the program (section 4). Reword for the director, or leave.
+3. **Identifiers and the module's name** (section 4).
+4. **A second command-line agent as a sibling, not a copy** (seen, none built). What is particular to this agent is now gathered in `freesail/agents/codex.py`: the executable's names and its variable, the switch's variable, the sign-in check, the variables withheld, the confining set and `seat_command`, the opening words. What is general is in the harbour (`agent_ready`, the reservation, the tending, the pane, the consent relay, the replay rule), the desk (the numbered seat, the voyage's key, the player's launch) and the bridge (`get_brief`, `ask_owner`). So a second agent is a second small module with the same six names (`executable`, `seats_enabled`, `seat_refusal`, a sign-in check, `WITHHELD_ENV`, `seat_command`), and three places that would take the agent's key in place of the literal: the harbour's `kind == "codex"` tests (about ten), the settings' `doors.<key>`, and the seat form's `via (codex)`, whose captured word would become the seat's `door`. The opening words and the bridge's side need no change. Cheap to do with the second agent in hand, and better not guessed before its switches are known.
+5. **Seen in passing, outside the scope, not touched:** a game loaded from a save that holds an **API** seat has the API door started for it by the tending, as on the trunk (the trunk's behaviour, the API door's and not mine to change); and the author's line in `Harbour.stations` that shows a released station as "stopped" changes the stations' table for every door (declared in 1b; its tests pass).
+
+## 10. What was measured on which tree
+
+Interpreter: **Python 3.11.18** (`/usr/bin/python3.11`) in an environment of its own, made for this work with `pip install -e ".[dev,server]"`: pytest 9.2.0, pytest-xdist 3.9.0, ruff 0.15.8, mcp 2.3.0, Playwright 1.66.0 with the machine's Chromium. The machine's own default interpreter is 3.13 and was not used for anything reported.
+
+(The tiers' counts are entered below when both have passed whole; see the section's end.)

@@ -1055,20 +1055,20 @@ DIRECTOR_BRIEF = (
 # M7b §2a; the cold review's R-34, R-21 and R-24), after the fixed part and before the
 # player's brief: kept apart from the forms reference above.
 SEAT_AND_CHANNEL_BRIEF = (
-    "Model seats use the owner's model access. API seats make paid requests on the owner's "
-    "key. Codex seats use the owner's ChatGPT plan. The seat's sample or hour budget begins "
-    "when its door is admitted. Use the owner's grant sparingly. The form is 'seat: <the exact "
+    "A seat costs the owner money. A seat runs a model on the owner's key for its budget: "
+    "each of its samples is a request to the model's maker carrying the conversation so "
+    "far, paid for by the owner, for the samples or the hours the seat names, counted from "
+    "the admission of its door; the grant (the models, the seats at once and in the voyage) "
+    "is the owner's spending, not a store to use up. The form is 'seat: <the model's exact "
     "name> as <station> of <ship> for <n> samples' (or hours): the captain, an officer of "
     "the watch, the master, the lookout or a passenger of another ship, or of the player's "
     "own ship (no 'of', the grant allowing), never a station the player or a model holds; "
     "'as <a person's name>' for the voice of a person nobody holds, aboard or ashore, "
     "speaking where he is; ', within an hour' at the end for the time its door has to "
-    "come; and 'unseat: <the same words>' gives it up. The harbour starts the API door "
-    "for models its settings can call. If the owner has enabled Codex seats, add "
-    "'via codex' after the budget and before any 'within' to start a fresh Codex session "
-    "over MCP under the owner's ChatGPT sign-in. The same model grant and budgets apply. "
-    "Your budget line says the seats held and their spending. "
-    "Seat a model when the voyage wants a mind of its own at a station, and "
+    "come; and 'unseat: <the same words>' gives it up. Where the game has a harbour it "
+    "starts the API door for a seat itself, for a model its settings can call, and a seat "
+    "for a model they cannot call is refused; your budget line says the seats held and "
+    "their spending. Seat a model when the voyage wants a mind of its own at a station, and "
     "for as little as the story needs.\n\n"
     "The player may speak to you apart from the game: 'The player, apart from the game: "
     "...' in your sample is his word to you, not a line of the play log, and nobody aboard "
@@ -1077,6 +1077,22 @@ SEAT_AND_CHANNEL_BRIEF = (
     "from the play log, into your log, and costs none of the day's acts. Your plans and "
     "the truth stay in your journal: a question to him is phrased without world detail, "
     "and an answer tells him nothing his ship could not know."
+)
+
+# What a director is told of the seat through a command-line agent (package 148), after the
+# words above and only in a game where that door is enabled (`command_line_seat_words`):
+# a game without it has the brief of every game before it. It says what a director needs in
+# order to choose such a seat, and not whose account or plan serves it.
+COMMAND_LINE_SEAT_BRIEF = (
+    "In this game the harbour can also start a seat's door through a command-line agent: "
+    "add 'via codex' after the budget and before any 'within' ('seat: <the model's exact "
+    "name> as lookout for 20 samples via codex, within an hour'), and the harbour starts a "
+    "fresh session of that agent for the seat, with the game's own tools and no others. "
+    "The same grant and the same budgets apply, and such a seat costs the owner too. It is "
+    "given only to a model whose consent is on record already; a session that cannot join "
+    "is told to you, and the seat is then yours to unseat before you try again. The "
+    "owner's grant allows {at_once} model seats at a time and {voyage} over this voyage, "
+    "for these models, each by its exact name: {models}."
 )
 
 
@@ -1120,18 +1136,39 @@ def director(
 
 def station_brief_text(world: Any) -> str:
     """The station brief as it stands now (the fixed part and the player's brief), for a
-    station taken again or loaded from a save (`Harness._refresh_station`)."""
-    parts = [DIRECTOR_BRIEF, SEAT_AND_CHANNEL_BRIEF, PLAYERS_BRIEF_WHERE]
+    station taken again or loaded from a save (`Harness._refresh_station`); with the words
+    on a seat through a command-line agent where the game's harbour has that door enabled,
+    and only there (package 148, truth 7-982)."""
+    parts = [DIRECTOR_BRIEF, SEAT_AND_CHANNEL_BRIEF]
+    more = command_line_seat_words(world)
+    if more:
+        parts.append(more)
+    return "\n\n".join([*parts, PLAYERS_BRIEF_WHERE])
+
+
+def command_line_seat_words(world: Any) -> str:
+    """`COMMAND_LINE_SEAT_BRIEF` with the owner's grant, where the harbour beside this World
+    would start such a seat now (the owner's switch set and the program found) and the
+    grant names a model; "" everywhere else: no World, no harbour (the console, a replay),
+    the door not enabled, no grant."""
+    if world is None:
+        return ""
+    doors = _SEAT_DOORS.get(world_of(world))
+    refusal = getattr(doors, "codex_seat_refusal", None)
+    if not callable(refusal):
+        return ""
+    try:
+        if refusal() is not None:
+            return ""
+    except Exception:  # noqa: BLE001  (settings that cannot be read enable nothing)
+        return ""
     grant = director_grant(world)
-    models = grant.get("models") or []
-    if models:
-        at_once = int(grant.get("seats", 1) or 0)
-        voyage = int(grant.get("seats_in_voyage", at_once) or 0)
-        parts.append(
-            f"The owner's grant allows {at_once} model seats at a time and {voyage} "
-            f"over this voyage. Use these exact model names: {', '.join(map(str, models))}."
-        )
-    return "\n\n".join(parts)
+    models = [str(m) for m in (grant.get("models") or [])]
+    if not models:
+        return ""
+    at_once = int(grant.get("seats", 1) or 0)
+    voyage = int(grant.get("seats_in_voyage", at_once) or 0)
+    return COMMAND_LINE_SEAT_BRIEF.format(at_once=at_once, voyage=voyage, models=", ".join(models))
 
 
 def players_brief_words(world: Any) -> str:
@@ -1517,14 +1554,22 @@ def seat_doors_of(world: Any) -> Any:
 
 
 def uncallable_seat(world: Any, text: str) -> str | None:
-    """Check live API or Codex availability before the order reaches the World."""
+    """Why a `seat:` cannot be served by the harbour's API door (a model the settings
+    cannot call), in words for the one who gave it; None where it can, where the order is
+    no seat, or where no harbour is beside the World. Checked before the order reaches the
+    World, so that the play log, the save and a replay never depend on the settings, and
+    the settings' model's name reaches no log. A seat asked through a command-line agent
+    (package 148) is refused here where no harbour is beside the World, the owner has not
+    enabled such seats, or the agent's program is not found."""
     from freesail.world.seats import _SEAT
 
     doors = _SEAT_DOORS.get(world_of(world))
     order = " ".join(str(text).split())
     seat_order = _SEAT.fullmatch(order)
     if seat_order is not None and seat_order.group("codex"):
-        return "Codex seats need a running harbour" if doors is None else doors.codex_seat_refusal()
+        if doors is None:
+            return "a seat through a command-line agent needs a running harbour"
+        return doors.codex_seat_refusal()
     m = _SEAT_MODEL.match(order)
     if doors is None or m is None:
         return None

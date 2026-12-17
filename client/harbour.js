@@ -177,7 +177,7 @@
     words.classList.remove("refusal");
     show(words, "Starting...");
     return api("POST", "/api/harbour/start", body).then(function () {
-      window.location.href = "/?view=webgl&light=1&shadow=1&aback=1&coast=1&ships=1&flash=1&smoke=1&cloth=1&sea=1&orbit=1"; // the play folder only: every pilot switch on
+      window.location.href = "/";
     }).catch(function (e) {
       show(words, e.message);
       words.classList.add("refusal");

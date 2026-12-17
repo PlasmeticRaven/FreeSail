@@ -1,0 +1,845 @@
+"""The seat through a command-line agent, mended (package 148; truths 7-980 to 7-989).
+
+The harbour starts a session of another maker's command-line agent for one station, with
+the game's MCP bridge as its only tool server (`freesail/agents/codex.py`,
+`docs/agents/Harness.md` section 19c). **No test here starts that program or reaches a
+network**: the program is a stub written by this file, a script that answers the sign-in
+check in the words the launcher looks for and then waits to be stopped. What a seat is
+started with is read from the command line the harbour built (its argv, item by item), and
+what a model would be told from the words themselves; no rule is checked with the function
+that chose its answer.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import threading
+import tomllib
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+pytest.importorskip("mcp")
+pytest.importorskip("fastapi")
+
+import test_mcp_server as MS  # noqa: E402
+
+from freesail import settings as settings_mod  # noqa: E402
+from freesail.agents import codex, consent, director  # noqa: E402
+from freesail.agents import mcp_server as M  # noqa: E402
+from freesail.agents.remote import GameClient  # noqa: E402
+from freesail.ui import harbour as harbour_mod  # noqa: E402
+from freesail.world.orders import director_seats  # noqa: E402
+
+pytestmark = pytest.mark.skipif(os.name == "nt", reason="the stub is a script with a shebang")
+
+MODEL = "made-up-model-for-the-outside-door"
+SWITCH = "FREESAIL_CODEX_SEATS"
+
+# The stub: the sign-in check answered as a signed-in program answers it (or not), and any
+# other command line kept waiting until the harbour stops it. It reads nothing and asks
+# nothing of any network.
+STUB = """#!{python}
+import sys, time
+if sys.argv[1:3] == ["login", "status"]:
+    print({words!r})
+    raise SystemExit({code})
+print("the stub is started", flush=True)
+time.sleep(3600)
+"""
+
+
+def stub_agent(tmp_path: Path, signed_in: bool = True) -> str:
+    path = tmp_path / ("stub-agent" if signed_in else "stub-agent-signed-out")
+    words = "Logged in using ChatGPT" if signed_in else "Not logged in"
+    path.write_text(
+        STUB.format(python=sys.executable, words=words, code=0 if signed_in else 1),
+        encoding="utf-8",
+    )
+    path.chmod(0o755)
+    return str(path)
+
+
+class Seated:
+    """A game on a TestClient with the harbour's settings in the test's folder, the stub
+    for the agent's program, and every door the harbour started stopped at the end."""
+
+    def __init__(self, tmp_path: Path, monkeypatch, *, enabled: bool, signed_in: bool = True):
+        self.tmp = tmp_path
+        self.g = MS.Game(tmp_path)
+        self.harbour = self.g.http.app.state.harbour
+        self.harbour.settings_path = tmp_path / "settings.yaml"
+        self.stub = stub_agent(tmp_path, signed_in)
+        config = settings_mod.load_settings(self.harbour.settings_path)
+        config["doors"]["codex"] = {"model": MODEL, "executable": self.stub}
+        settings_mod.save_settings(config, self.harbour.settings_path)
+        monkeypatch.delenv("FREESAIL_CODEX_EXECUTABLE", raising=False)
+        if enabled:
+            monkeypatch.setenv(SWITCH, "1")
+        else:
+            monkeypatch.delenv(SWITCH, raising=False)
+        # the readiness asked where the test stands, so that no test waits on a thread
+        self.harbour.off_the_clock = lambda fn: fn()
+
+    def grant(self, **more: Any) -> None:
+        world = self.g.driver.world
+        world.scenario.director = {"models": [MODEL], "seats": 2, "seats_in_voyage": 3} | more
+        director.set_brief(world, "quiet-passage", source="the test")
+        consent.Record(
+            MODEL, "a test runtime", "2026-09-26", consent.YES, answer="Yes.", drill="passed"
+        ).write(self.tmp / "consent")
+
+    def doors(self) -> list[harbour_mod.Door]:
+        return list(self.harbour.doors.values())
+
+    def close(self) -> None:
+        self.harbour.close()
+
+
+@pytest.fixture
+def seated(tmp_path, monkeypatch):
+    made: list[Seated] = []
+
+    def make(**kw: Any) -> Seated:
+        made.append(Seated(tmp_path, monkeypatch, **kw))
+        return made[-1]
+
+    yield make
+    for s in made:
+        s.close()
+
+
+def overrides_of(argv: list[str]) -> dict[str, Any]:
+    """The configuration a command line gives with `-c key=value`, each read as the line
+    of TOML it is, by itself."""
+    out: dict[str, Any] = {}
+
+    def merge(into: dict[str, Any], more: dict[str, Any]) -> None:
+        for k, v in more.items():
+            if isinstance(v, dict) and isinstance(into.get(k), dict):
+                merge(into[k], v)
+            else:
+                assert k not in into, k
+                into[k] = v
+
+    for i, item in enumerate(argv):
+        if item == "-c":
+            merge(out, tomllib.loads(argv[i + 1]))
+    return out
+
+
+def bridge_args_of(argv: list[str]) -> list[str]:
+    return list(overrides_of(argv)["mcp_servers"]["freesail"]["args"])
+
+
+def value_of(args: list[str], flag: str) -> str:
+    (found,) = [a.partition("=")[2] for a in args if a.startswith(flag + "=")]
+    return found
+
+
+# ---------------------------------------------------------------------------
+# 7-980: the seat's opening words are an invitation
+# ---------------------------------------------------------------------------
+
+FREEDOMS = {
+    "invited, and free to decline": ("invites you to take a station", "free to decline"),
+    "not an order": ("an invitation, not an order",),
+    "the brief first, with the consent brief and the owner's question": (
+        "get_brief tool comes first",
+        "consent brief",
+        "where your consent is not on record, the owner's question",
+    ),
+    "declining with the answer tool": ("decline with the answer tool",),
+    "leaving at any time, nothing lost": (
+        "leave at any time with opt_out or stand_down",
+        "nothing is lost if you do",
+    ),
+    "the station's brief says what is asked": (
+        "If you take the station, the station's brief says what is asked of you",
+    ),
+}
+ASKING = ("you may ask the owner questions of your own with ask_owner",)
+# the three orders the door's opening gave before the consent brief was read, and the
+# shapes they could come back in
+ORDERS = (
+    "play your",
+    "assigned role",
+    "stay in character",
+    "in character",
+    "keep watching",
+    "follow the brief",
+    "you must",
+)
+
+
+def test_truth_7_980_the_seats_opening_invites_and_names_the_freedoms_and_gives_no_order(
+    tmp_path,
+):
+    """Package 148, item 2 (truth 7-980). A session's opening words are read by a model
+    before it has seen the consent brief, so they invite and do not order: that it is
+    invited to take a station and is free to decline; that `get_brief` comes first and
+    holds the consent brief and, where its consent is not on record, the owner's question;
+    that it may decline with the answer tool, and leave at any time with `opt_out` or
+    `stand_down`, nothing lost; that the station's brief says what is asked if it takes the
+    station. Where the harbour relays the owner's answers (the player's own start) it may
+    ask the owner questions first with `ask_owner`; a director's seat has no such tool and
+    is told of none. None of the three orders the opening once gave ("Play your assigned
+    role", "Stay in character", "keep watching") is in it, in either launch. Read from the
+    last item of the command line, which is what the program is given to say."""
+    stub = stub_agent(tmp_path)
+    common = (stub, tmp_path, "http://localhost:8000", "watcher", "", MODEL)
+    players = codex.seat_command(*common, harbour_mcp="a-launch-key")[-1]
+    directors = codex.seat_command(*common, 1, "a-game-key")[-1]
+    for opening in (players, directors):
+        for freedom, phrases in FREEDOMS.items():
+            for phrase in phrases:
+                assert phrase in opening, (freedom, phrase)
+        low = opening.lower()
+        for order in ORDERS:
+            assert order not in low, order
+        # what it says of the stand-by is information, and no instruction to go on
+        assert "a stand_by call may return while the game is still waiting" in opening
+        # the freedom is named before anything is said of the brief or the station
+        assert opening.index("free to decline") < opening.index("get_brief")
+    for phrase in ASKING:
+        assert phrase in players and phrase not in directors
+    assert "ask_owner" not in directors
+
+
+# ---------------------------------------------------------------------------
+# 7-981: the switches that confine the seat, and the time-out pair
+# ---------------------------------------------------------------------------
+
+# The whole set the launch relies on, written here apart from the launcher: a seat's
+# session is one ephemeral, non-interactive run that reads none of the owner's own
+# configuration, in a read-only sandbox, asks no approval, has no shell, hooks, plugins,
+# apps or agents of its own, searches no web, is held to the owner's sign-in, and has one
+# tool server, the game's, whose tools alone are approved.
+SUBCOMMAND = "exec"
+BARE = ["--ephemeral", "--skip-git-repo-check", "--ignore-user-config"]
+VALUED = {"--sandbox": "read-only", "--color": "never"}
+DISABLED = ["shell_tool", "hooks", "plugins", "apps", "multi_agent", "multi_agent_v2"]
+OVERRIDES = {
+    "forced_login_method": "chatgpt",
+    "approval_policy": "never",
+    "web_search": "disabled",
+}
+SERVER = {"required": True, "default_tools_approval_mode": "approve"}
+WAIT_S, TOOL_TIMEOUT_S = 14400, 14430
+
+
+def confinement(argv: list[str], model: str) -> dict[str, Any]:
+    """The command line taken apart by this file's own reading of it."""
+    body = argv[2:-1]
+    bare, valued, disabled, i = [], {}, [], 0
+    while i < len(body):
+        item = body[i]
+        if item == "-c":
+            i += 2
+        elif item == "--disable":
+            disabled.append(body[i + 1])
+            i += 2
+        elif item in VALUED:
+            assert item not in valued, item
+            valued[item] = body[i + 1]
+            i += 2
+        else:
+            bare.append(item)
+            i += 1
+    config = overrides_of(argv)
+    servers = config.pop("mcp_servers")
+    return {
+        "subcommand": argv[1],
+        "bare": sorted(bare),
+        "valued": valued,
+        "disabled": sorted(disabled),
+        "overrides": config,
+        "servers": sorted(servers),
+        "server": {k: servers["freesail"].get(k) for k in SERVER},
+        "timeout": servers["freesail"].get("tool_timeout_sec"),
+        "model": model,
+    }
+
+
+def test_truth_7_981_every_switch_that_confines_the_seat_is_on_its_command_line(tmp_path):
+    """Package 148, item 4 (truth 7-981). The launch relies on a set of the agent's own
+    switches to keep a seat to the game's tools, and before this truth any one of them
+    could be dropped with every test passing (`--disable shell_tool` among them). The
+    whole set is written above, apart from the launcher, and the command line of each
+    launch (the player's, a director's seat's) is read against it item by item: the
+    subcommand, the bare flags, the flags with a value, each feature switched off, each
+    override, the one tool server and what is approved of it. Losing any one fails here,
+    and so does a switch added without being written here. The time-out pair with them:
+    the bridge waits 14,400 s and the agent's tool time-out is 14,430 s, thirty seconds
+    more, so that a held call returns of itself and is never cut.
+
+    **None of these names has been confirmed against the installed program**: the project
+    starts none. `docs/agents/Harness.md`, section 19c, lists them for that."""
+    stub = stub_agent(tmp_path)
+    common = (stub, tmp_path, "http://localhost:8000", "watcher", "", MODEL)
+    for argv in (
+        codex.seat_command(*common, harbour_mcp="a-launch-key"),
+        codex.seat_command(*common, 3, "a-game-key"),
+    ):
+        got = confinement(argv, MODEL)
+        assert argv[0] == stub and got["subcommand"] == SUBCOMMAND
+        assert got["bare"] == sorted([*BARE, f"--model={MODEL}"])
+        assert got["valued"] == VALUED
+        assert got["disabled"] == sorted(DISABLED)
+        assert got["overrides"] == OVERRIDES
+        assert got["servers"] == ["freesail"] and got["server"] == SERVER
+        assert got["timeout"] == TOOL_TIMEOUT_S
+        args = bridge_args_of(argv)
+        assert args[:2] == ["-m", "freesail.agents.mcp_server"]
+        assert value_of(args, "--wait") == str(WAIT_S)
+    assert M.WAIT_CEILING_MAX_S == WAIT_S and TOOL_TIMEOUT_S - WAIT_S == 30
+    # the variables of the agent's maker that would put the session on a key
+    assert set(codex.WITHHELD_ENV) == {"OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL"}
+
+
+# ---------------------------------------------------------------------------
+# 7-984: hostile names stay inside one item; a launch is one voyage's
+# ---------------------------------------------------------------------------
+
+HOSTILE = {
+    "a quote": 'look"out',
+    "a quote and a bracket": 'x", "--game=http://elsewhere.example"]',
+    "a newline": "look\nout",
+    "a leading dash": "--harbour-mcp=stolen",
+    "a backslash": "look\\out\\",
+    "a single quote and a hash": "it's # not a comment",
+    "another writing": "le guetteur \u00e9veill\u00e9 \u2603",
+}
+
+
+@pytest.mark.parametrize("name", list(HOSTILE.values()), ids=list(HOSTILE))
+def test_truth_7_984_a_hostile_name_is_one_item_of_the_bridges_arguments_and_no_switch(
+    tmp_path, name
+):
+    """Package 148, item 5 (truth 7-984). The station, the ship and the model are the
+    owner's words or a scenario's. Each reaches the bridge as one item of its argument
+    list, `--station=<the name whole>`, written as JSON inside one item of the agent's
+    command line: a quote, a bracket, a newline, a backslash or a leading dash in a name
+    makes no second item, no switch of the bridge's and none of the agent's. The command
+    line has the same number of items whatever the names, and the same switches."""
+    stub = stub_agent(tmp_path)
+    plain = codex.seat_command(stub, tmp_path, "http://localhost:8000", "s", "h", "m", 1, "k")
+    argv = codex.seat_command(stub, tmp_path, "http://localhost:8000", name, name, name, 1, "k")
+    assert len(argv) == len(plain)
+    # every item but those that carry a name is the same as with plain names
+    differing = [i for i, (a, b) in enumerate(zip(argv, plain, strict=True)) if a != b]
+    carrying = [
+        i
+        for i, a in enumerate(plain)
+        if a == "--model=m" or a.startswith("mcp_servers.freesail.args=")
+    ]
+    assert differing == carrying
+    assert argv[carrying[0]] == f"--model={name}"
+    args, plain_args = bridge_args_of(argv), bridge_args_of(plain)
+    assert len(args) == len(plain_args)
+    assert [a.partition("=")[0] for a in args] == [a.partition("=")[0] for a in plain_args]
+    assert value_of(args, "--station") == name
+    assert value_of(args, "--ship") == name
+    assert value_of(args, "--model-name") == name
+    assert value_of(args, "--game") == "http://localhost:8000"
+    assert value_of(args, "--mcp-seat") == "1" and value_of(args, "--mcp-game") == "k"
+    # and the bridge's own reading of them takes each name whole, as a value
+    ap_seen: dict[str, Any] = {}
+
+    class Stop(Exception):
+        pass
+
+    def bridge(game, identity, **kw):
+        ap_seen.update(station=game.name, ship=game.ship, identity=identity, **kw)
+        raise Stop
+
+    real = M.Bridge
+    M.Bridge = bridge  # type: ignore[assignment,misc]
+    try:
+        with pytest.raises(Stop):
+            M.main(args[2:])
+    finally:
+        M.Bridge = real  # type: ignore[misc]
+    assert (ap_seen["station"], ap_seen["identity"]) == (name, name)
+    assert ap_seen["ship"] == " ".join(name.split())  # the game's client folds her spaces
+    assert ap_seen["mcp_seat"] == 1 and ap_seen["harbour_mcp"] == ""
+
+
+def test_truth_7_984_a_players_launch_is_good_for_the_voyage_it_was_made_in_and_no_other(
+    tmp_path,
+):
+    """Package 148, item 5 (truth 7-984, the other guard). The key a player's launch is
+    given binds it to one voyage, station and model. Shown again after the game was
+    replaced by another, it is refused in words, though the new game has the same station
+    and the same model asks: the launch was of the voyage that is gone."""
+    g = MS.Game(tmp_path)
+    desk = g.driver.desk
+    launch = desk.reserve_harbour_mcp("watcher", "", MODEL)
+    body = {"model_name": MODEL, "door": "mcp", "harbour_mcp": launch}
+    other = {"model_name": MODEL + "-other", "door": "mcp", "harbour_mcp": launch}
+    assert g.http.post("/api/agents/watcher", json=other).status_code == 409  # its model
+    assert g.http.post("/api/agents/lookout", json=body).status_code == 409  # its station
+    with g.driver.lock:
+        g.driver.replace_world(MS.frigate_world(seed=11))
+    refused = g.http.post("/api/agents/watcher", json=body)
+    assert refused.status_code == 409, refused.text
+    assert "no matching station in this game" in refused.json()["detail"]
+    assert "watcher" not in g.driver.world.agents
+
+
+# ---------------------------------------------------------------------------
+# The owner's two: a player and a director each seat a model from the harbour's controls
+# ---------------------------------------------------------------------------
+
+
+def test_a_player_seats_a_model_from_the_harbours_controls_with_a_stub_for_the_program(seated):
+    """What the owner values in the door, the first half (package 148's gate): from the
+    harbour's own control (the request its *start its door* button sends) a session is
+    started for a station, here with a stub for the program; the bridge that session would
+    start, given the arguments on the command line and nothing else, is asked the owner's
+    consent question through the harbour, answers, and holds the station; stopped from
+    the harbour, the station is released. The owner's switch for the director's seats is
+    not needed for it."""
+    s = seated(enabled=False)
+    g, doors = s.g, "/api/harbour/doors"
+    started = g.http.post(doors, json={"door": "codex", "station": "watcher"})
+    assert started.status_code == 200, started.text
+    (door,) = s.doors()
+    assert door.running and door.argv[0] == s.stub and door.argv[1] == "exec"
+    assert door.proc.stdin is None  # the session is given nothing to read from the harbour
+    args = bridge_args_of(door.argv)
+    assert value_of(args, "--station") == "watcher" and value_of(args, "--model-name") == MODEL
+    assert not [a for a in args if a.startswith("--mcp-seat")]
+    bridge = g.bridge(MODEL, wait=0, harbour_mcp=value_of(args, "--harbour-mcp"))
+    path = f"{doors}/{started.json()['id']}"
+
+    async def play(c):
+        listed = [t.name for t in (await c.list_tools()).tools]
+        assert "get_brief" in listed and "ask_owner" in listed
+        assert "consent" in MS.text(await c.call_tool("get_brief", {})).lower()
+        await c.call_tool("ask_owner", {"question": "How long is the watch?"})
+        assert g.http.get(path).json()["consent_question"] == "How long is the watch?"
+        assert g.http.post(path + "/say", json={"text": "One glass."}).status_code == 200
+        assert "One glass." in MS.text(await c.call_tool("ask_owner", {}))
+        return MS.text(await c.call_tool("answer", {"text": "Yes."}))
+
+    assert "station brief" in MS.session(bridge, play)
+    assert g.harness.door == "mcp" and not g.harness.agent.released
+    assert g.http.post(path + "/stop", json={}).status_code == 200
+    assert not door.running and g.harness.agent.released
+    released = [e.text for e in g.world.log if "session ended" in e.text]
+    assert released and not [t for t in released if "codex" in t.lower()], released
+
+
+def test_a_director_seats_a_model_through_the_door_with_a_stub_for_the_program(seated):
+    """What the owner values in the door, the second half: with the owner's switch set, a
+    director's `seat: ... via codex` makes the harbour start a session for the seat at its
+    next tending, here a stub; the bridge that session would start, given the arguments
+    on its command line, is admitted under the seat and its budget; and the director is
+    told in words. `unseat:` ends the session."""
+    s = seated(enabled=True)
+    s.grant()
+    g = s.g
+    order = f"seat: {MODEL} as watcher for 20 samples via codex, within an hour"
+    assert director.direct(g.world, order).startswith("Done")
+    held = director_seats(g.world)["own/watcher"]
+    assert held["door"] == "codex" and held["number"] == 1
+    s.harbour.tend_seats()
+    (door,) = s.doors()
+    assert door.running and door.by == "the director" and door.argv[:2] == [s.stub, "exec"]
+    args = bridge_args_of(door.argv)
+    assert value_of(args, "--mcp-seat") == "1" and value_of(args, "--model-name") == MODEL
+    assert not [a for a in args if a.startswith("--harbour-mcp")]
+    bridge = g.bridge(MODEL, wait=0, mcp_seat=1, mcp_game=value_of(args, "--mcp-game"))
+
+    async def start(c):
+        listed = [t.name for t in (await c.list_tools()).tools]
+        assert "get_brief" in listed and "ask_owner" not in listed
+        return MS.text(await c.call_tool("get_brief", {}))
+
+    brief = MS.session(bridge, start)
+    assert "watcher" in brief.lower()
+    assert "Admitted under the director's seat: 20 samples" in bridge.game.last["words"]
+    assert "admitted" in director_seats(g.world)["own/watcher"]
+    assert director.direct(g.world, "unseat: watcher, the watch is relieved").startswith("Done")
+    assert g.harness.agent.released
+
+
+# ---------------------------------------------------------------------------
+# 7-982: the director's brief, in a game with the door and in a game without it
+# ---------------------------------------------------------------------------
+
+TRUNK_SAYS = (
+    "A seat costs the owner money.",
+    "each of its samples is a request to the model's maker carrying the conversation so far",
+    "paid for by the owner",
+    "Where the game has a harbour it starts the API door for a seat itself",
+    "a seat for a model they cannot call is refused",
+)
+# whose account or plan serves the seat is no part of what a director needs to choose one
+NOT_THE_DIRECTORS = ("chatgpt", "plan", "sign-in", "signed in", "subscription", "codex seats")
+
+
+def test_truth_7_982_the_directors_brief_says_the_door_only_where_the_harbour_has_it_enabled(
+    seated,
+):
+    """Package 148, item 3 (truth 7-982). In a game whose harbour has the door enabled
+    (the owner's switch set, the program found) the director's brief says, after what it
+    said before, that a seat may be asked 'via codex', what the harbour then starts, that
+    the grant and the budgets are the same and the seat costs the owner too, and the
+    grant; it says nothing of whose account or plan serves it. In a game without the door
+    (the switch not set) the brief is what it was on the trunk, to the character. Either
+    way what the trunk said is said: that a seat costs the owner money, that each sample
+    is a request carrying the conversation so far, 'where the game has a harbour', and
+    that a seat for a model the owner cannot call is refused."""
+    s = seated(enabled=False)
+    s.grant()
+    world = s.g.driver.world
+    plain = f"{director.DIRECTOR_BRIEF}\n\n{director.SEAT_AND_CHANNEL_BRIEF}\n\n"
+    plain += director.PLAYERS_BRIEF_WHERE
+    without = director.station_brief_text(world)
+    assert without == plain and "via codex" not in without
+    assert director.director(world=world).brief == plain
+    os.environ[SWITCH] = "1"  # the fixture's monkeypatch puts the variable back
+    enabled = director.station_brief_text(world)
+    assert director.director(world=world).brief == enabled
+    for sentence in TRUNK_SAYS:
+        assert sentence in without and sentence in enabled, sentence
+    added = enabled.replace(director.SEAT_AND_CHANNEL_BRIEF, "").replace(
+        director.DIRECTOR_BRIEF, ""
+    )
+    added = added.replace(director.PLAYERS_BRIEF_WHERE, "").strip()
+    assert added and enabled != without
+    assert "via codex' after the budget and before any 'within'" in added
+    assert "a command-line agent" in added and "costs the owner too" in added
+    assert "allows 2 model seats at a time and 3 over this voyage" in added and MODEL in added
+    assert enabled.index(added) > enabled.index("A seat costs the owner money.")
+    assert enabled.index(added) < enabled.index(director.PLAYERS_BRIEF_WHERE)
+    for word in NOT_THE_DIRECTORS:
+        assert word not in added.lower(), word
+    # the program not found: the door is not enabled, whatever the switch says
+    config = settings_mod.load_settings(s.harbour.settings_path)
+    config["doors"]["codex"]["executable"] = str(s.tmp / "no-such-program")
+    settings_mod.save_settings(config, s.harbour.settings_path)
+    assert director.station_brief_text(world) == plain
+    # and with no harbour beside the World (the console, a replay), the trunk's brief
+    assert director.station_brief_text(MS.frigate_world()) == plain
+
+
+def test_truth_7_982_the_seats_form_and_its_refusals_are_as_before_and_name_no_maker(seated):
+    """Package 148, item 3 and the ruling on names (truth 7-982). The seat form's own
+    words (the grammar's entry, the refusal of a malformed order) are as the trunk had
+    them, for every door; what a seat held through the new door writes into the director's
+    log says a command-line agent's session and names no maker; and a seat asked 'via
+    codex' where the owner has not enabled such seats is refused in words that say so."""
+    from freesail.world import seats
+    from freesail.world.orders import WORLD_ORDER_FORMS
+
+    s = seated(enabled=False)
+    s.grant()
+    world = s.g.world
+    form = next(f for f in WORLD_ORDER_FORMS if f.key == "seat")
+    assert "codex" not in repr(form).lower() and "the grant or the budget, refused" in repr(form)
+    assert "codex" not in seats.SEAT_FORM.lower() and "within an hour" in seats.SEAT_FORM
+    order = f"seat: {MODEL} as watcher for 20 samples via codex"
+    refused = director.uncallable_seat(world, order)
+    assert refused == "the owner has not enabled seats through a command-line agent here"
+    os.environ[SWITCH] = "1"
+    assert director.uncallable_seat(world, order) is None
+    assert director.uncallable_seat(MS.frigate_world(), order) == (
+        "a seat through a command-line agent needs a running harbour"
+    )
+    done = director.direct(world, order)
+    assert done.startswith("Done") and "MCP seat 1 held" in done
+    assert "a fresh session of a command-line agent" in done and "codex" not in done.lower()
+
+
+# ---------------------------------------------------------------------------
+# 7-985: a name no command line carries is refused in words, and nothing is left held
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "request_body",
+    [
+        {"station": "watch\x00er"},
+        {"station": "watcher", "ship": "Har\x00py"},
+        {"station": "watch\x07er"},
+        {"station": "watch\x7fer"},
+    ],
+    ids=["a NUL in the station", "a NUL in the ship", "a bell", "a DEL"],
+)
+def test_truth_7_985_a_control_character_in_a_typed_name_is_refused_before_the_launch(
+    seated, request_body
+):
+    """Package 148, item 6 (truth 7-985). A NUL in a station's or a ship's name typed into
+    the harbour made the platform refuse the whole command line with an error the harbour
+    did not catch, and the launch's reservation of the station was left until the next
+    voyage. Such a name is refused in words before anything is reserved or started, any
+    other control character with it; and the station can be asked for again at once."""
+    s = seated(enabled=False)
+    g = s.g
+    refused = g.http.post("/api/harbour/doors", json={"door": "codex"} | request_body)
+    assert refused.status_code == 400, refused.text
+    assert "holds a control character" in refused.json()["detail"]
+    assert s.doors() == [] and g.driver.desk._harbour_mcp == {}
+    again = g.http.post("/api/harbour/doors", json={"door": "codex", "station": "watcher"})
+    assert again.status_code == 200, again.text
+
+
+def test_truth_7_985_a_launch_the_platform_refuses_gives_its_reservation_up(seated, monkeypatch):
+    """The same, should a name the check passes still be refused by the platform: the
+    error is said in words and the station is not left reserved."""
+    s = seated(enabled=False)
+    g = s.g
+
+    def refuse(*a: Any, **kw: Any):
+        raise ValueError("embedded null byte")
+
+    monkeypatch.setattr(harbour_mod, "Door", refuse)  # the launch itself, refused
+    refused = g.http.post("/api/harbour/doors", json={"door": "codex", "station": "watcher"})
+    assert refused.status_code == 400, refused.text
+    assert refused.json()["detail"] == "The door could not be started: embedded null byte"
+    assert s.doors() == [] and g.driver.desk._harbour_mcp == {}
+
+
+# ---------------------------------------------------------------------------
+# 7-986: the agent's sign-in is asked off the clock, and never under the game's lock
+# ---------------------------------------------------------------------------
+
+
+def test_truth_7_986_the_sign_in_check_of_a_directors_seat_is_never_made_on_the_clock(seated):
+    """Package 148, item 7 (truth 7-986). The agent's sign-in is asked of its own program,
+    with a five-second time-out. The clock's tending of the seats made that asking under
+    the game's lock and on the clock's own thread, so a director's seat could stall the
+    game five seconds. It is handed to `off_the_clock` instead: the tending that meets the
+    seat starts nothing and returns; the asking is made by whoever `off_the_clock` gives it
+    to, with the game's lock free for any other thread; and the tending after the answer
+    is in starts the session."""
+    s = seated(enabled=True)
+    s.grant()
+    g, h = s.g, s.harbour
+    handed: list[Any] = []
+    h.off_the_clock = handed.append
+    asked: list[tuple[str, bool]] = []
+    real = codex.signed_in_to_chatgpt
+
+    def spy(cli: str, env: dict[str, str]) -> bool:
+        # could another thread take the game's lock while the program is asked?
+        free: list[bool] = []
+
+        def probe() -> None:
+            got = g.driver.lock.acquire(blocking=False)
+            free.append(got)
+            if got:
+                g.driver.lock.release()
+
+        t = threading.Thread(target=probe)
+        t.start()
+        t.join()
+        asked.append((threading.current_thread().name, free[0]))
+        return real(cli, env)
+
+    codex.signed_in_to_chatgpt = spy  # type: ignore[assignment]
+    try:
+        order = f"seat: {MODEL} as watcher for 20 samples via codex"
+        assert director.direct(g.world, order).startswith("Done")
+        h.tend_seats()
+        h.tend_seats()
+        assert len(handed) == 1 and asked == [] and s.doors() == []
+        worker = threading.Thread(target=handed[0], name="off-the-clock")
+        worker.start()
+        worker.join()
+        assert asked == [("off-the-clock", True)]
+        h.tend_seats()
+        (door,) = s.doors()
+        assert door.running and door.seat_number == 1
+        h.tend_seats()
+        assert len(handed) == 1 and len(asked) == 1 and len(s.doors()) == 1
+    finally:
+        codex.signed_in_to_chatgpt = real  # type: ignore[assignment]
+
+
+def test_truth_7_986_a_seat_whose_program_is_signed_out_is_told_to_the_director(seated):
+    """And the refusal comes the same road: the answer is in, the tending says in words
+    that no door was started and why, the seat is still held, and nothing is launched."""
+    s = seated(enabled=True, signed_in=False)
+    s.grant()
+    g = s.g
+    told = seat_a_director(g)
+    order = f"seat: {MODEL} as watcher for 20 samples via codex"
+    assert director.direct(g.world, order).startswith("Done")
+    s.harbour.tend_seats()
+    s.harbour.tend_seats()
+    assert s.doors() == []
+    (notice,) = [n for n in told() if "No door was started" in n]
+    assert "Sign Codex CLI in to ChatGPT" in notice and "The seat is still held" in notice
+    assert "own/watcher" in director_seats(g.world)
+
+
+def seat_a_director(g: MS.Game):
+    """A director at its station through a bridge, so that the harbour's notices have
+    somebody to reach; returns a reader of the notices waiting for it."""
+    b = M.Bridge(GameClient("http://localhost:8000", "director", http=g.http), MODEL, wait=0)
+
+    async def brief(c):
+        return MS.text(await c.call_tool("state", {}))
+
+    MS.session(b, brief)
+    held = director.seated(g.driver.world)
+    assert held is not None
+    return lambda: list(held.agent.notices)
+
+
+# ---------------------------------------------------------------------------
+# 7-987: a game read from a save starts no session
+# ---------------------------------------------------------------------------
+
+
+def test_truth_7_987_a_seat_a_save_holds_starts_no_session_and_is_said_to_be_unseated(seated):
+    """Package 148, item 10 (truth 7-987). A save that holds a seat marked for this door
+    made the harbour, on reading it, start a session for the save's model (with the
+    owner's switch set). A game read from a save starts no session: the seat is shown as
+    the save had it, the start's lines say in words that it is unseated until it is given
+    again, and the director is told the same. Given again in the game as it now runs, it
+    is served as any seat is."""
+    s = seated(enabled=True)
+    s.grant()
+    g, h = s.g, s.harbour
+    order = f"seat: {MODEL} as watcher for 20 samples via codex"
+    assert director.direct(g.world, order).startswith("Done")
+    h.tend_seats()
+    (first,) = s.doors()
+    assert first.running
+    said = g.driver.save("with-a-seat-held")
+    assert said.kind == "driver.saved", said.text
+    name = Path(said.data["path"]).name
+    assert g.http.post("/api/harbour/end", json={"lose_unsaved": True}).status_code == 200
+    assert not first.running
+    loaded = g.http.post("/api/harbour/start", json={"load": name})
+    assert loaded.status_code == 200, loaded.text
+    world = g.driver.world
+    assert world is not g.world and director_seats(world)["own/watcher"]["number"] == 1
+    (line,) = [x for x in loaded.json()["lines"] if "command-line agent" in x]
+    assert f"({MODEL} at watcher)" in line and "starts no session" in line
+    assert "unseated until it is given again" in line and "codex" not in line.lower()
+    told = seat_a_director(g)
+    for _ in range(3):
+        h.tend_seats()
+    assert [d for d in s.doors() if d.running] == []
+    assert h.seat_doors["own/watcher"] == (None, 1)
+    assert [n for n in told() if "starts no session" in n] == [line]
+    # given again in the game as it runs: served
+    assert director.direct(world, "unseat: watcher").startswith("Done")
+    assert director.direct(world, order).startswith("Done")
+    h.tend_seats()
+    (again,) = [d for d in s.doors() if d.running]
+    assert again.seat_number == 2 and again is not first
+
+
+# ---------------------------------------------------------------------------
+# 7-988: every other bridge is as it was
+# ---------------------------------------------------------------------------
+
+
+def test_truth_7_988_the_brief_tool_and_its_words_are_the_launched_bridges_alone(tmp_path):
+    """Package 148's gate (truth 7-988): the tool list a desktop seat is given is the
+    trunk's. `get_brief` is listed by a bridge the harbour started for a seat through a
+    command-line agent, whose opening words name it, and `ask_owner` by the player's own
+    launch alone; a bridge a chat client started lists neither, is told the brief as it
+    always was (the result of its first call, the prompt, the resource), and a call to
+    `get_brief` there is a call to a tool it does not have: the brief comes first, as for
+    any first call, and after that the game refuses it in words."""
+    from freesail.agents import tools
+
+    g = MS.Game(tmp_path)
+    MS.yes_on_record(tmp_path / "consent")
+
+    def listed(b: M.Bridge) -> list[str]:
+        async def script(c):
+            return [t.name for t in (await c.list_tools()).tools]
+
+        return MS.session(b, script)
+
+    base = [*tools.tool_names(pictures=True), "say"]
+    plain = g.bridge()
+    assert listed(plain) == base
+    assert listed(g.bridge(mcp_seat=1, mcp_game="k")) == [*base, "get_brief"]
+    assert listed(g.bridge(harbour_mcp="k")) == [*base, "get_brief", "ask_owner"]
+    assert "result of the first tool call (any tool; that call is not run)" in M.INSTRUCTIONS
+    assert "get_brief" not in M.INSTRUCTIONS and "get_brief" in M.LAUNCHED_INSTRUCTIONS
+    assert M.build_server(plain).instructions == M.INSTRUCTIONS
+    launched = M.build_server(g.bridge(mcp_seat=1, mcp_game="k"))
+    assert launched.instructions == M.LAUNCHED_INSTRUCTIONS
+
+    async def script(c):
+        first = MS.text(await c.call_tool("get_brief", {}))
+        second = MS.text(await c.call_tool("get_brief", {}))
+        return first, second
+
+    first, second = MS.session(plain, script)
+    assert first.startswith("Your call to get_brief was not run: the harness's brief comes")
+    assert "There is no tool named 'get_brief'" in second
+
+
+# ---------------------------------------------------------------------------
+# 7-989: the harbour's own list of its doors, and what a stop leaves
+# ---------------------------------------------------------------------------
+
+
+def test_truth_7_989_the_harbours_list_of_doors_names_all_it_starts(seated):
+    """Package 148, item 8 (truth 7-989). The harbour's list of the doors it starts, which
+    its catalogue serves to the page, said two when it started three, and so did the
+    refusal of a door it does not know. Both say the three."""
+    s = seated(enabled=False)
+    assert harbour_mod.DOOR_KINDS == ("api", "local", "codex")
+    source = Path(harbour_mod.__file__).read_text(encoding="utf-8")
+    assert '"doors": list(DOOR_KINDS),' in source  # what the catalogue serves the page
+    refused = s.g.http.post("/api/harbour/doors", json={"door": "pigeon", "station": "watcher"})
+    assert refused.status_code == 400
+    assert refused.json()["detail"] == (
+        "There is no door 'pigeon'; the harbour starts api, local, codex."
+    )
+
+
+def test_no_name_of_a_maker_stands_in_what_the_door_writes_into_a_log_or_tells_a_model():
+    """The ruling on names (package 148): the maker's and the product's names stay where
+    they select the door or the program and where a player must act on them, and go from
+    what is written into a log or a save and from what a model at a station is told. The
+    words this door adds for those readers are read here, each by itself."""
+    from freesail.agents import remote
+    from freesail.world import seats
+
+    told = {
+        "the seat's opening": codex.SEAT_PROMPT + codex.ASK_OWNER_WORDS,
+        "the director's brief": director.SEAT_AND_CHANNEL_BRIEF,
+        "the launched bridge's instructions": M.LAUNCHED_INSTRUCTIONS,
+        "a seat the save holds": harbour_mod._AS_SAVED_WORDS,
+        "the seat form": seats.SEAT_FORM,
+    }
+    for what, words in told.items():
+        low = words.lower()
+        for name in ("codex", "chatgpt", "openai"):
+            assert name not in low, (what, name)
+    # the one word that selects the door, in the director's brief where the door is enabled
+    assert director.COMMAND_LINE_SEAT_BRIEF.lower().count("codex") == 2
+    assert "via codex" in director.COMMAND_LINE_SEAT_BRIEF
+    assert "chatgpt" not in director.COMMAND_LINE_SEAT_BRIEF.lower()
+    # the reason a released station's log line and its save carry
+    source = Path(remote.__file__).read_text(encoding="utf-8")
+    assert '"its session ended"' in source and "Codex session ended" not in source
+
+
+def test_the_argv_a_seat_is_started_with_is_what_the_launcher_built_and_json_is_toml(seated):
+    """A check on this file's own reading: the bridge's argument list is written as JSON
+    and read by the agent as TOML, and for the names a harbour passes (no control
+    character) the two readings agree."""
+    s = seated(enabled=False)
+    started = s.g.http.post("/api/harbour/doors", json={"door": "codex", "station": "watcher"})
+    assert started.status_code == 200, started.text
+    (door,) = s.doors()
+    raw = next(a for a in door.argv if a.startswith("mcp_servers.freesail.args="))
+    assert json.loads(raw.partition("=")[2]) == bridge_args_of(door.argv)

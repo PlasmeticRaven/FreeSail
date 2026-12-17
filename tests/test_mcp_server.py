@@ -157,7 +157,7 @@ def test_the_bridge_lists_package_27s_tools_with_their_own_words_and_say(tmp_pat
     listed = {t.name: t for t in session(g.bridge(), script)}
     # every tool but the director's own, which a bridge started for another station does
     # not list (package 50; `tools.tool_names`)
-    assert list(listed) == [*tools.tool_names(pictures=True), "say", "get_brief"]
+    assert list(listed) == [*tools.tool_names(pictures=True), "say"]
     assert "world_order" not in listed and "truth" not in listed
     for name, t in TOOLS.items():
         if t.director_only:
@@ -170,10 +170,15 @@ def test_the_bridge_lists_package_27s_tools_with_their_own_words_and_say(tmp_pat
     d = M.Bridge(GameClient("http://localhost:8000", "director", http=g.http), WEIGHTS, wait=5.0)
     listed = {t.name for t in session(d, script)}
     assert "world_order" in listed and "truth" in listed
-    assert listed == {*tools.tool_names(pictures=True, director=True), "say", "get_brief"}
+    assert listed == {*tools.tool_names(pictures=True, director=True), "say"}
 
 
-def test_an_mcp_director_launches_codex_for_its_reserved_seat(tmp_path, monkeypatch):
+def test_a_director_at_an_mcp_door_has_a_session_started_for_its_numbered_seat(
+    tmp_path, monkeypatch
+):
+    """The door's author's own test of a director's seat, the launched process a stand-in
+    class (package 148 changed its name, the words it expects where the mends changed
+    them, and has the readiness asked where the test stands)."""
     from freesail.agents import director
     from freesail.world.orders import director_seats
 
@@ -208,10 +213,11 @@ def test_an_mcp_director_launches_codex_for_its_reserved_seat(tmp_path, monkeypa
             self.running = False
 
     monkeypatch.setattr("freesail.ui.harbour.Door", Child)
+    harbour.off_the_clock = lambda fn: fn()
     monkeypatch.setattr(harbour, "_stop_seat_door", Child.stop)
     order = f"seat: {model} as watcher for 20 samples via codex, within an hour"
     monkeypatch.delenv("FREESAIL_CODEX_SEATS", raising=False)
-    assert "has not enabled Codex seats" in director.uncallable_seat(g.world, order)
+    assert "has not enabled seats through" in director.uncallable_seat(g.world, order)
     monkeypatch.setenv("FREESAIL_CODEX_SEATS", "1")
 
     director_bridge = M.Bridge(
@@ -267,9 +273,11 @@ def test_an_mcp_director_launches_codex_for_its_reserved_seat(tmp_path, monkeypa
     assert g.http.post(url, json=base | {"mcp_game": game_key}).status_code == 409
 
 
-def test_the_player_starts_codex_and_answers_a_consent_question_from_the_harbour(
+def test_the_player_starts_a_session_and_answers_a_consent_question_from_the_harbour(
     tmp_path, monkeypatch
 ):
+    """The door's author's own test of the player's start, the program's command line a
+    short wait of the test's (package 148 changed its name)."""
     from freesail import settings
     from freesail.agents import codex
 
@@ -1238,7 +1246,7 @@ def test_the_bridge_runs_over_stdio_against_a_game_on_a_local_port(tmp_path):
     finally:
         server.should_exit = True
         runner.join(timeout=10)
-    assert got["tools"] == [*tools.tool_names(pictures=True), "say", "get_brief"]
+    assert got["tools"] == [*tools.tool_names(pictures=True), "say"]  # not the director's (50)
     assert "This is a message from the developer of a game" in got["first"]
     assert "This is a message from the harness of FreeSail" in got["yes"]
     assert "reason: the glass" in got["say"]

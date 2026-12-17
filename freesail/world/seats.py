@@ -87,8 +87,7 @@ SEAT_FORM = (
     "A seat order is 'seat: <the model's exact name> as <station> of <ship> for <n> samples' "
     "(or '<n> hours'; the captain, an officer of the watch, the master, the lookout or a "
     "passenger; no 'of <ship>' for a station of the player's own ship; 'as <a person's "
-    "name>' for the voice of a person nobody holds; 'via codex' after the budget to start "
-    "a Codex MCP session; ', within an hour' for the time a door "
+    "name>' for the voice of a person nobody holds; ', within an hour' for the time a door "
     "has to come); 'unseat: <the same words>' gives it up, a note after a comma."
 )
 
@@ -520,7 +519,8 @@ def _held_words(target: dict[str, Any], seat: dict[str, Any]) -> str:
     if seat.get("door") == "codex":
         return (
             f"the director's MCP seat {seat['number']} held for {model} as {target['what']} "
-            f"for {int(n):g} {unit}; the harbour starts a fresh Codex session for it. "
+            f"for {int(n):g} {unit}; the harbour starts a fresh session of a command-line "
+            f"agent for it, with the game's own tools and no others. "
             f"The budget starts at admission{lapse}."
         )
     return (
@@ -666,7 +666,8 @@ def match(world: Any, ship: str, station: str, model: str) -> str | None:
 
 
 def codex_reservation(world: Any, ship: str, station: str) -> dict[str, Any] | None:
-    """The Codex seat reserved at this station, if any."""
+    """The seat held at this station for a command-line agent's session (`seat: ... via
+    codex`), if any: its door is the harbour's own launch, by the seat's number."""
     return next(
         (
             seat

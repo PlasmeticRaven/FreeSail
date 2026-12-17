@@ -40,7 +40,8 @@ SETTINGS_ENV = "FREESAIL_SETTINGS"
 SETTINGS_NAME = "settings.yaml"
 
 # The doors the harbour knows (docs/agents/Harness.md): the desktop client's MCP bridge,
-# the API door, the local runner and the Codex MCP session.
+# the API door, the local runner and a command-line agent's session (the key `codex`,
+# which the settings file, the page and the world order's 'via codex' all use; package 148).
 DOORS = ("desktop", "api", "local", "codex")
 PACES = ("rule", "lockstep", "free")
 

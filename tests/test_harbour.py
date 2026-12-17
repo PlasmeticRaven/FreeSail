@@ -2152,7 +2152,12 @@ def test_in_the_browser_the_day_the_weather_and_the_ports_are_set_whole(browser_
     assert errors == []
 
 
-def test_in_the_browser_the_player_can_configure_and_start_a_codex_door(browser_page, monkeypatch):
+def test_in_the_browser_the_player_sets_and_starts_a_command_line_agents_session(
+    browser_page, monkeypatch
+):
+    """The door's author's own test of the page (package 148 changed its name): the
+    settings' two fields kept, the door chosen in the stations' table and started, its
+    pane, and a station outside the table asked for by name."""
     from freesail.agents import codex
 
     pg, live, port, errors = browser_page

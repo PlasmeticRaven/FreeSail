@@ -1767,16 +1767,55 @@ def test_the_seats_spending_is_in_the_directors_budget_line_and_its_brief_says_t
     the player; the day's budget line names the seats held and their spending."""
     w = granted(directed(), tmp_path)
     brief = D.station_brief_text(w)
-    assert "API seats make paid requests on the owner's key." in brief
-    assert "Codex seats use the owner's ChatGPT plan." in brief
+    assert "A seat costs the owner money." in brief and "paid for by the owner" in brief
     assert "answer the player:" in brief and "phrased without world detail" in brief
-    assert brief.index("Model seats use") < brief.index(D.PLAYERS_BRIEF_WHERE)
+    assert brief.index("A seat costs") < brief.index(D.PLAYERS_BRIEF_WHERE)
     assert "The seats held" not in D.budget_words(w)
     w.world_order(f"seat: {SEATED} as officer for 20 samples")
     assert D.budget_words(w).endswith(
         f"The seats held, on the owner's key: {SEATED} as the officer of the watch of "
         f"{w.ship.name}, held for 20 samples, no door yet."
     )
+
+
+def test_truth_7_982_the_brief_says_a_seat_through_a_command_line_agent_only_where_enabled(
+    tmp_path,
+):
+    """Package 148, item 3 (truth 7-982; `tests/test_outside_door.py` proves the same with
+    a harbour of the game's own). Beside the brief's words on a seat's cost: where the
+    harbour beside the World would start a seat through a command-line agent, the brief
+    says so after them and before the player's brief, with the form's word, the grant and
+    that such a seat costs the owner too, and nothing of whose account serves it; where
+    the harbour would not (it has the door off, or there is no harbour), the brief is the
+    three parts it always was and says nothing of it."""
+
+    class Doors:
+        def __init__(self, refusal: str | None):
+            self.refusal = refusal
+
+        def codex_seat_refusal(self) -> str | None:
+            return self.refusal
+
+    w = granted(directed(), tmp_path, seats=2, seats_in_voyage=5)
+    plain = f"{D.DIRECTOR_BRIEF}\n\n{D.SEAT_AND_CHANNEL_BRIEF}\n\n{D.PLAYERS_BRIEF_WHERE}"
+    assert D.station_brief_text(w) == plain and "via codex" not in plain
+    D.set_seat_doors(w, Doors("the owner has not enabled seats through a command-line agent"))
+    assert D.station_brief_text(w) == plain
+    D.set_seat_doors(w, Doors(None))
+    brief = D.station_brief_text(w)
+    assert "A seat costs the owner money." in brief and "paid for by the owner" in brief
+    assert "Where the game has a harbour it starts the API door for a seat itself" in brief
+    assert "a seat for a model they cannot call is refused" in brief
+    said = brief[len(f"{D.DIRECTOR_BRIEF}\n\n{D.SEAT_AND_CHANNEL_BRIEF}\n\n") :]
+    said = said[: said.index(D.PLAYERS_BRIEF_WHERE)].strip()
+    assert said.startswith("In this game the harbour can also start a seat's door through a")
+    assert "add 'via codex' after the budget and before any 'within'" in said
+    assert "such a seat costs the owner too" in said
+    assert "allows 2 model seats at a time and 5 over this voyage" in said and SEATED in said
+    for word in ("ChatGPT", "plan", "sign-in", "Codex"):
+        assert word not in said, word
+    D.set_seat_doors(w, None)
+    assert D.station_brief_text(w) == plain
 
 
 def test_the_players_word_and_the_directors_answer_by_every_road_and_none_in_the_play_log():

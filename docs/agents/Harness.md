@@ -604,90 +604,6 @@ You may give the same order yourself as the owner (`world: ship "Harpy": order h
 
 ## 19b. The director's seats, their doors and their cost; the word between you and the director (package 67)
 
-### Codex MCP pilot
-
-The harbour can open a fresh Codex CLI session for a seat under the owner's ChatGPT sign-in.
-
-**Start a seat yourself.** In **Settings → Codex through MCP**, enter the exact Codex model ID.
-If the harbour can't find the CLI on PATH, enter the full path to the native executable.
-Sign in via `codex login` before starting a session. On **Stations**, choose **Codex (MCP)**
-at an open station and click **start its door**. The session pane shows its progress and lets
-you reply if the model asks a consent question. The **Codex through MCP** section also
-accepts an existing station's name and an optional ship name or ID. Use **stop** in the
-session pane to release the station. A player-started session has the ordinary station
-rules and no director's budget.
-The player's start button works independently of `FREESAIL_CODEX_SEATS`.
-
-Harbour-launched Codex sessions let the bridge wait up to four real hours for the next
-turn. The tool returns as soon as the turn opens. Codex's FreeSail tool timeout is
-14,430 seconds, giving the bridge 30 seconds to deliver its result after the wait expires.
-
-**Have the director start a seat.**
-Each session receives a private stdio bridge for its assigned station. The director can place
-another model, or another instance of the same model, at any station or person's voice the
-scenario and consent record permit. Each seat has its own conversation and budget.
-
-**One-time setup**
-
-1. Confirm that the current Codex CLI reports ChatGPT sign-in with `codex login status`.
-   Use `codex login` if you need to sign in. On Windows the harbour uses the native
-   `codex.exe` on PATH. Set `FREESAIL_CODEX_EXECUTABLE` to its full path if needed.
-2. Copy the scenario you want to play and give its `director:` block a brief, the exact
-   Codex model IDs it may seat, and the limits you want. Every model needs its current
-   FreeSail consent record and the applicable drill. Use a regular MCP bridge to complete
-   the existing consent flow before asking the director to seat that model.
-
-   ```yaml
-   director:
-     brief: quiet-passage
-     models: ["EXACT-CODEX-MODEL-ID"]
-     seats: 2
-     seats_in_voyage: 4
-   ```
-
-3. Enable automatic Codex seating in the shell that starts the harbour. For this play folder,
-   run these commands in PowerShell from the folder with the numbered launchers.
-
-   ```powershell
-   $env:FREESAIL_CODEX_SEATS = '1'
-   & '.\1 Harbour - any game.cmd'
-   ```
-
-4. Start a game with the director's station free. On **Stations**, choose **Codex (MCP)**
-   for the director and click **start its door**. The harbour supplies the bridge wait
-   and Codex tool timeout automatically.
-
-**Run the director in an interactive Codex terminal.** To use a separate terminal, run
-the following in a second PowerShell from the play folder. Use the Python executable with
-FreeSail's dependencies and the director's exact Codex model ID. Codex's MCP entry is
-reusable for later voyages on the same port.
-
-```powershell
-Set-Location .\game
-$directorModel = 'EXACT-DIRECTOR-MODEL-ID'
-$freeSailPython = py -c "import sys; print(sys.executable)"
-codex mcp add freesail-director -- $freeSailPython -m freesail.agents.mcp_server --game http://localhost:8100 --station director --model-name $directorModel --wait 14400
-codex --model $directorModel --sandbox read-only --disable shell_tool -c 'mcp_servers.freesail-director.default_tools_approval_mode="approve"' -c 'mcp_servers.freesail-director.tool_timeout_sec=14430'
-```
-
-In Codex, ask the director to call FreeSail's `get_brief` tool and follow the game brief.
-The launch command authorizes the director's FreeSail tools for that session.
-Each automatic child session receives approval for its dedicated FreeSail bridge.
-[Codex MCP configuration](https://developers.openai.com/codex/mcp)
-
-**During play**
-
-```text
-seat: EXACT-CODEX-MODEL-ID as lookout for 20 samples via codex, within an hour
-unseat: lookout, the watch is relieved
-```
-
-The director sends these through `world_order`. The owner can issue the same orders with the
-`world:` prefix. The harbour's doors panel shows each child session and its output. The game
-counts the budget from admission and ends the seat on expiry or stand-down. A child that
-cannot join appears as an ended session in the harbour, and the director can give up the
-reservation before trying again. Leave off `via codex` to use the existing API seating flow.
-
 **A seat, at any station or as a person's voice.** The director (a model, or you at its seat, or you as the owner with `world:`) holds a seat for a model under your grant, the scenario file's `director:` block:
 
 ```yaml
@@ -718,6 +634,74 @@ A station of another ship (the captain, an officer of the watch, the master, the
 **A word between you and the director** (the cold review's R-21 and R-24; the owner, 2026-10-23). `director: <words>` at the console or in the browser's order box, whatever seat you hold or none, goes to the director's log only and comes to the director in its next sample as *The player, apart from the game: ...*, waking it as a word does; the play log says nothing. The director answers with `answer the player: <words>`, through its `world_order` tool or opening a reply or an `answer`, which costs none of its day's acts: the answer comes to you as a line of your driver's (at the console *The director, apart from the game: ...*; in the browser a small pane in the corner, `GET /api/director/channel` its lines), into the director's log, and never the play log; `two stories` and the replay show both beside the play log. `director: brief ...`, `director: budget ...` and `director:` alone are the brief's as before. A director's own words sent while the game has the floor are answered *Your words are in the director's log, which no station and not the player reads* (they were *in the log under your mark*, which sent a word meant for the captain nowhere), and the MCP bridge's `say` at the director's station says the same.
 
 **Kept out** (the brief's list): the grant shown in the harbour's page (package 64); a seat's door through the desktop client (a chat must be opened by a human; start the bridge for it by hand, and it is admitted under the seat); the local runner as a seat's door (the API door first).
+
+## 19c. A seat through a command-line agent: the harbour starts its session (package 148)
+
+The doors of sections 3 to 6 and 16 need a chat opened by hand, a model server, or a key. This one needs none of them: the harbour starts **one private session of a command-line agent** for one station, and gives that session the game's own MCP bridge (section 3's, `freesail.agents.mcp_server`) as its only tool server. The agent is another maker's program, the Codex CLI, signed in on your own account with that maker; the door was made in the owner's play folder with an agent of that maker and brought into the repository by package 148. Nothing of it runs unless you start it: a game with no such session is as it was.
+
+**The project has not run this program.** No test and no builder of FreeSail starts a command-line agent of any maker: the tests put a stub in the program's place and read the command line the harbour builds. So every name below that is the program's own (its subcommand, its flags, its feature names, its configuration keys, the words of its sign-in check) is as the door's author wrote it against the program on the owner's machine, and **is to be confirmed against the installed program's own listing** before the door is relied on. The list is at the end of this section.
+
+**Set it up once.**
+
+1. Install the agent and sign in: `codex login`. The harbour asks the program itself before every session (`codex login status`, five seconds at most) and starts nothing unless it answers that it is signed in with ChatGPT; a key in the environment is never used (the variables `OPENAI_API_KEY`, `CODEX_API_KEY` and `OPENAI_BASE_URL` are kept from the session's process).
+2. In the harbour, **settings**, *Codex through MCP*: the **Model ID**, exactly as the agent knows it (the game asks each model's consent by this name), and, if the harbour cannot find the program on your PATH, the **Codex executable**, its full path. On Windows the harbour takes only the native `codex.exe`, so that no argument passes through a shell. The environment variable `FREESAIL_CODEX_EXECUTABLE`, where you set it, comes before the settings.
+
+**Start a seat yourself.** Start a game (section 22). On **stations**, choose *Codex (MCP)* as the door of an open station and *start its door*; for a station the table does not list, *Codex through MCP* below it takes the station's name and, for one aboard another ship, her name or id. The session has a pane like every door's: its output, its state (*starting*, *consent conversation*, *seated*) and *stop*, which releases the station. A model whose consent is not on record is asked as at every door; **a question it puts to you first is shown in its pane, with a line to answer it**, and your answer goes back to it through the game (its tool `ask_owner`). A session you start this way has the ordinary station's rules and no director's budget, and needs no switch.
+
+**Have the director start one.** The director's `seat:` (section 19b) takes two more words:
+
+```
+seat: <the model's exact name> as lookout for 20 samples via codex, within an hour
+unseat: lookout, the watch is relieved
+```
+
+`via codex` comes after the budget and before any `within`. The seat is held under your grant and its budget exactly as an API seat is (the scenario's `director:` block, `models`, `seats`, `seats_in_voyage`), and it is numbered: the harbour starts a session for seat 1, and only the bridge that session starts, showing the seat's number and a key made for this voyage, is admitted to it. Three things differ from an API seat:
+
+- **It is off until you switch it on.** Set `FREESAIL_CODEX_SEATS=1` in the terminal that starts the harbour, then start it as always:
+
+  ```
+  set FREESAIL_CODEX_SEATS=1
+  py -m freesail
+  ```
+
+  (in PowerShell `$env:FREESAIL_CODEX_SEATS = '1'`; in a POSIX shell `export FREESAIL_CODEX_SEATS=1`, and `python3 -m freesail`). Without it a `seat: ... via codex` is refused in words before it reaches the game, and the director's brief says nothing of the door.
+- **The model's consent must be on record already**, with the drill where the station asks one: a director's seat's session is not asked the question. Seat the model once yourself (above, or through any door) and answer it; then the director may seat it.
+- **A session that cannot be started, or that ends, is told to the director** in its next sample (*No door was started for your seat ...: Sign Codex CLI in to ChatGPT ... The seat is still held. Unseat it before trying again.*), and its pane stays in the harbour with its output. The seat is not given to another door meanwhile.
+
+**What the director is told.** In a game whose harbour has the door enabled (the switch set and the program found), the director's brief says after its words on a seat's cost that a seat may be asked `via codex`, what the harbour then starts, that the grant and the budgets are the same and that such a seat costs the owner too, and the grant's numbers and models (`director.COMMAND_LINE_SEAT_BRIEF`). It is not told whose account or plan serves the seat. In every other game the brief is word for word what section 19b describes (truth 7-982).
+
+**What the session is told first** (`freesail/agents/codex.py`, `SEAT_PROMPT`; truth 7-980). The session's opening words are read before the consent brief, so they are an invitation and give no order: that the model is invited to take a station and is free to decline; that `get_brief` comes first and holds the consent brief and, where its consent is not on record, your question; that it may decline with the answer tool and leave at any time with `opt_out` or `stand_down`, nothing lost; that the station's brief says what is asked if it takes the station; and, where you started the session yourself, that it may ask you questions first. What a station asks is said by the station's brief, after the consent brief, as at every door.
+
+**The time-out: a slow game is not cut.** A station that stands by holds one tool call open until its next turn. Two settings bound that, and the harbour sets both for every session it starts:
+
+- the bridge's wait, `--wait 14400`: the bridge holds a call up to four real hours (the ceiling of `--wait` at every door, `mcp_server.WAIT_CEILING_MAX_S`) and returns the moment a turn opens;
+- the agent's own time-out for a tool of the game's server, `mcp_servers.freesail.tool_timeout_sec=14430`: thirty seconds more than the bridge's wait, so that a call always returns of itself (the turn, or the wait run out with *the game is still waiting*) and the agent never cuts one.
+
+So a station at a slow game waits through a quiet watch in one call, and is not woken every minute to stand by again. By hand (below) you give the same two figures yourself. The pair is pinned by a test (truth 7-981).
+
+**What keeps the session to the game.** Every session is started with the same switches (`codex.py`, `seat_command`), and truth 7-981 fails if any one is lost: one non-interactive run (`exec`) that is not kept (`--ephemeral`), reads none of your own configuration of the agent (`--ignore-user-config`), runs in a read-only sandbox (`--sandbox read-only`) and asks no approval (`approval_policy="never"`); with the shell, hooks, plugins, apps and sub-agents switched off (`--disable shell_tool`, `hooks`, `plugins`, `apps`, `multi_agent`, `multi_agent_v2`) and the web search off (`web_search="disabled"`); held to your sign-in (`forced_login_method="chatgpt"`); and with one tool server, the game's bridge, required and its tools approved (`mcp_servers.freesail.required=true`, `default_tools_approval_mode="approve"`). The station's, the ship's and the model's names reach the bridge each as one item of a list written inside one argument, so that no name can become a switch (truth 7-984); a name with a control character in it is refused in words before anything is started (truth 7-985).
+
+**A game read from a save starts no session** (truth 7-987). A save may hold a seat given `via codex`. Loaded, the seat is shown as the save had it, the start's lines and the director's next sample say that it is unseated until it is given again (`unseat:`, then `seat:`), and no program is started for it.
+
+**By hand, in a terminal of your own.** The same door without the harbour's launch, for an interactive session you watch: register the bridge with the agent once, then start the agent with the two time-out figures (the station here the director's; the port your game's, 8000 unless you changed it):
+
+```
+codex mcp add freesail-director -- py -m freesail.agents.mcp_server --game http://localhost:8000 --station director --model-name "THE MODEL'S NAME, AS THE AGENT KNOWS IT" --wait 14400
+codex --model "THE MODEL'S NAME, AS THE AGENT KNOWS IT" --sandbox read-only --disable shell_tool -c mcp_servers.freesail-director.default_tools_approval_mode="approve" -c mcp_servers.freesail-director.tool_timeout_sec=14430
+```
+
+Run both in the game folder (elsewhere give `py` the folder as `PYTHONPATH`), and quote the `-c` values as your shell needs. Then ask the session, in your own words, to connect to FreeSail and read what its harness sends: the brief is the result of its first tool call, as at a chat client (section 3). A bridge started by hand is the ordinary one: it has no `get_brief` and no `ask_owner`, which are the launched sessions' alone (truth 7-988), and it is admitted under a seat only where the seat was given without `via codex`.
+
+**Stopping, and what a stop leaves.** *stop* in the pane (or the seat's end, or the game's) interrupts the agent's process, and ends it outright if it has not gone in six seconds. The bridge it started ends with it: measured on Linux with a stub in the agent's place that starts the game's real bridge, the bridge was gone at once, whether the stub ended politely or had to be ended. A child of the agent that does not read its input would be left running; none is known. On Windows the agent is ended outright, with no interrupt first; the bridge should end the same way, its input closed, and that has not been measured.
+
+**To be confirmed against the installed program** (the program's own listing of its flags, its features and its configuration keys; the project guesses at none of these and has run none):
+
+- the subcommands `exec`, `login`, `login status` and `mcp add`; that `login status` exits 0 and prints the words `Logged in using ChatGPT` when signed in so;
+- the flags `--ephemeral`, `--skip-git-repo-check`, `--ignore-user-config`, `--sandbox read-only`, `--color never`, `--model=<id>`, `--disable <feature>` and `-c <key>=<value>`;
+- the feature names `shell_tool`, `hooks`, `plugins`, `apps`, `multi_agent` and `multi_agent_v2`, and that a disabled `shell_tool` leaves the session no way to run a command;
+- the configuration keys `forced_login_method` (value `"chatgpt"`), `approval_policy` (`"never"`), `web_search` (`"disabled"`), and for a server `mcp_servers.<name>.command`, `.cwd`, `.args`, `.required`, `.tool_timeout_sec` and `.default_tools_approval_mode` (`"approve"`); that `tool_timeout_sec` takes 14430 and is not capped below it; and that `--ignore-user-config` leaves no other tool server configured;
+- the environment variables the program reads for a key or an endpoint: `OPENAI_API_KEY`, `CODEX_API_KEY`, `OPENAI_BASE_URL`, and whether there are others;
+- that a final reply with no tool call ends an `exec` session, which the opening words tell the model.
 
 ## 20. The needs: hunger, thirst and sleep at a station (package 54)
 

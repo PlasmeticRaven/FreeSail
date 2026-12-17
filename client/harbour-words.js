@@ -54,6 +54,8 @@ window.freesailHarbourWords = {
   "#s-ease": "Whenever a model at a station is asked or speaks while the clock runs faster, the compression is dropped to 1x and the log says so. It stays there until you raise it again.",
   "#s-tests": "The gates' days and the acceptance walks: scenarios kept for testing the game, not for beginning with.",
   "#d-ship": "For a station aboard another ship: her name. Empty: your own ship.",
+  "#t-codex-station": "A station the table above does not list, by its name as the game knows it: a Codex session is started to ask for it.",
+  "#t-codex-ship": "For a station aboard another ship: her name or her id. Empty: your own ship.",
   "#m-pick": "A scenario to read into the sheet: the game's, or one of yours.",
   "[data-field=\"name\"]": "The scenario's name, as the lists show it.",
   "[data-field=\"seed\"]": "The same seed gives the same weather, the same names and the same chances. Empty: 1805.",

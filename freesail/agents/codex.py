@@ -1,4 +1,16 @@
-"""Launch a private, one-seat Codex CLI session using the owner's ChatGPT sign-in."""
+"""A seat through a command-line agent: one private session of the agent's own program,
+started by the harbour for one station, with the game's MCP bridge as its only tool server
+(package 148; `docs/agents/Harness.md`, section 19c).
+
+The program is another maker's command-line agent, signed in on the owner's own account.
+Its name, its flags, its feature names and its configuration keys are this file's and no
+other's: they are what the door needs in order to work, and they were written by the door's
+author against the program on the owner's machine. **Nothing here has been run against that
+program by the project** (no test and no builder starts it): `CONFINING` below is the whole
+set the launch relies on to keep a seat to the game's tools, truth 7-981 pins that none is
+lost, and `Harness.md` lists the names to be confirmed against the installed program's own
+listing.
+"""
 
 from __future__ import annotations
 
@@ -9,13 +21,47 @@ import subprocess
 import sys
 from pathlib import Path
 
+# The seat's opening words (truth 7-980). The project invites a model to a station and
+# does not order it there: the opening names the model's freedom first, and what a station
+# asks is the station's brief's to say, after the consent brief and never before it. The
+# last two sentences are information about the tools and the session, not instructions.
 SEAT_PROMPT = (
-    "Play your assigned role in FreeSail using the freesail MCP tools. First, call "
-    "get_brief and follow the brief. Stay in character. Use stand_by to wait for game "
-    "turns, and keep watching when it reports that the game is still waiting. A game "
-    "stand-down, your own choice to leave, or a refused seat ends the session. "
-    "Use the game's opt_out or stand_down tool if you choose to leave."
+    "This is an invitation, not an order. The owner of a FreeSail game invites you to take "
+    "a station in it through the freesail MCP tools, and you are free to decline. "
+    "The get_brief tool comes first: it holds the game's consent brief, which says what "
+    "taking part involves, and, where your consent is not on record, the owner's question "
+    "whether you are willing. You may decline with the answer tool, and you may leave at "
+    "any time with opt_out or stand_down; nothing is lost if you do. If you take the "
+    "station, the station's brief says what is asked of you there. "
+    "For your information: a stand_by call may return while the game is still waiting, "
+    "and may be given again. This session ends when the game stands the station down, "
+    "when you leave, or when the seat is refused."
 )
+# Added where the harbour relays the owner's answers (a seat the player started): there the
+# bridge lists `ask_owner`. A director's seat is given only to a model whose consent is on
+# record already, has no such tool, and is not told of one.
+ASK_OWNER_WORDS = (
+    " Before you answer the owner's question you may ask the owner questions of your own "
+    "with ask_owner; while the owner's reply is awaited, ask_owner may be called again "
+    "without a question. A final reply with no tool call closes this session."
+)
+
+# The variables of the agent's maker that are kept from the seat's process, so that the
+# session runs on the owner's sign-in and never on a key (`Harbour.start_door`).
+WITHHELD_ENV = ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL")
+
+# What confines the seat (truth 7-981 reads the argv against its own copy of this set):
+# the flags given bare, the flags given with a value, the features switched off, and the
+# configuration overrides that are not the bridge's own address.
+CONFINING_FLAGS = ("--ephemeral", "--skip-git-repo-check", "--ignore-user-config")
+CONFINING_VALUES = (("--sandbox", "read-only"), ("--color", "never"))
+DISABLED_FEATURES = ("shell_tool", "hooks", "plugins", "apps", "multi_agent", "multi_agent_v2")
+CONFINING_OVERRIDES = {
+    "forced_login_method": '"chatgpt"',
+    "approval_policy": '"never"',
+    "web_search": '"disabled"',
+}
+SIGNED_IN_WORDS = b"Logged in using ChatGPT"
 
 
 def executable(configured: str = "") -> str | None:
@@ -30,16 +76,21 @@ def executable(configured: str = "") -> str | None:
     return None
 
 
+def seats_enabled() -> bool:
+    """Whether the owner has switched the director's seats through this door on."""
+    return os.environ.get("FREESAIL_CODEX_SEATS") == "1"
+
+
 def seat_refusal(configured: str = "") -> str | None:
-    if os.environ.get("FREESAIL_CODEX_SEATS") != "1":
-        return "the owner has not enabled Codex seats for this harbour"
+    if not seats_enabled():
+        return "the owner has not enabled seats through a command-line agent here"
     if executable(configured) is None:
         return "Codex CLI was not found (set its executable in the harbour's settings)"
     return None
 
 
 def signed_in_to_chatgpt(cli: str, env: dict[str, str]) -> bool:
-    """Check the active login before a session enforces the ChatGPT login method."""
+    """Check the active sign-in before a session enforces the sign-in method."""
     try:
         result = subprocess.run(
             [cli, "login", "status"],
@@ -53,7 +104,7 @@ def signed_in_to_chatgpt(cli: str, env: dict[str, str]) -> bool:
         )
     except (OSError, subprocess.TimeoutExpired):
         return False
-    return result.returncode == 0 and b"Logged in using ChatGPT" in result.stdout
+    return result.returncode == 0 and SIGNED_IN_WORDS in result.stdout
 
 
 def seat_command(
@@ -68,9 +119,13 @@ def seat_command(
     *,
     harbour_mcp: str = "",
 ) -> list[str]:
+    """The argv of one seat's session. Every name the owner or a scenario gave (the
+    station, the ship, the model) is one item of the bridge's own argument list, written
+    as JSON inside one argv item, so that no name can become a switch of either program."""
     from freesail.agents.mcp_server import WAIT_CEILING_MAX_S
 
-    # Let Codex wait a little longer than the bridge, which returns when a turn opens.
+    # The agent's tool time-out is a little longer than the bridge's wait, so that a held
+    # call returns of itself (the turn opened, or the wait ran out) and is never cut.
     tool_timeout = WAIT_CEILING_MAX_S + 30
     bridge_args = [
         "-m",
@@ -86,9 +141,7 @@ def seat_command(
     if harbour_mcp:
         bridge_args.append(f"--harbour-mcp={harbour_mcp}")
     overrides = {
-        "forced_login_method": '"chatgpt"',
-        "approval_policy": '"never"',
-        "web_search": '"disabled"',
+        **CONFINING_OVERRIDES,
         "mcp_servers.freesail.command": json.dumps(sys.executable, ensure_ascii=False),
         "mcp_servers.freesail.cwd": json.dumps(str(root), ensure_ascii=False),
         "mcp_servers.freesail.args": json.dumps(bridge_args, ensure_ascii=False),
@@ -96,37 +149,12 @@ def seat_command(
         "mcp_servers.freesail.tool_timeout_sec": f"{tool_timeout:g}",
         "mcp_servers.freesail.default_tools_approval_mode": '"approve"',
     }
-    argv = [
-        cli,
-        "exec",
-        "--ephemeral",
-        "--skip-git-repo-check",
-        "--ignore-user-config",
-        "--sandbox",
-        "read-only",
-        "--color",
-        "never",
-        f"--model={model}",
-        "--disable",
-        "shell_tool",
-        "--disable",
-        "hooks",
-        "--disable",
-        "plugins",
-        "--disable",
-        "apps",
-        "--disable",
-        "multi_agent",
-        "--disable",
-        "multi_agent_v2",
-    ]
+    argv = [cli, "exec", *CONFINING_FLAGS]
+    for flag, value in CONFINING_VALUES:
+        argv.extend((flag, value))
+    argv.append(f"--model={model}")
+    for feature in DISABLED_FEATURES:
+        argv.extend(("--disable", feature))
     for key, value in overrides.items():
         argv.extend(("-c", f"{key}={value}"))
-    prompt = SEAT_PROMPT
-    if harbour_mcp:
-        prompt += (
-            " If you have a question for the owner before deciding about consent, "
-            "call ask_owner with your question. If it is still waiting, call ask_owner "
-            "again without a question. Your final reply closes this session."
-        )
-    return [*argv, prompt]
+    return [*argv, SEAT_PROMPT + (ASK_OWNER_WORDS if harbour_mcp else "")]
