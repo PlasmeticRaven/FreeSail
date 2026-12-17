@@ -153,7 +153,19 @@
   // while it runs. Its address switch: `&cloth=0` the flags laid flat (the pilot's key b is not
   // carried, nudge 206). The page's own check of her flags, the pilot's (V-g24), is
   // `FreeSailApp.flagsDrawn()` (below).
-  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null };
+  //
+  // Step 6, the ships in sight (the pilot's, carried): each sail in sight as the game serves her
+  // (`snap.ships`: the nearest four the lookout has in sight, each where she truly lies from her
+  // in her own axes, her heading and heel, under a key of her own and her name only as made out;
+  // the lead's rules 1, 3 and 4), drawn from her own drawing (`/api/sail/<key>`, asked once while
+  // she is in sight) by the skeleton's own code: her lines within SHIPS_LINES_M, her flags within
+  // SHIPS_FLAGS_M and as cloth within SHIPS_CLOTH_M (the pilot's distances, nudge 203); her rounds'
+  // flashes and smoke as served; her lanterns and night signals as she shows them (their meaning
+  // not served, ruling 8). With them in the fixed view, the scene's eye: in perspective from
+  // SCENE_EYE_M beyond her middle, the air hazing what lies beyond her. They cast no shadow (step
+  // 12's), nor are they lit by her lanterns. Its address switch: `&ships=0` none drawn (the pilot's
+  // key e is not carried, nudge 206).
+  var glView = { on: false, key: false, canvas: null, snap: null, skeleton: null, mesh: null, last: null, none: false, lost: false, hover: null, light: true, shadow: true, aback: true, hull: "flat", sun: null, lanterns: undefined, orbit: true, orbitWorld: false, cam: null, orbitTold: false, clothRaf: null, clothAt: null, flash: true, smoke: true, night: null, nightAlive: false, roundsAlive: false, cloth: true, meshCloth: null, meshAback: null, ships: true };
   var GL_NONE_WORDS = "This browser cannot draw the new view of the ship, so she is drawn as before.";
   var GL_LOST_WORDS = "The browser has stopped drawing the new view of the ship for now; she is drawn as before until it starts again.";
   var ORBIT_WORDS = "Drag to turn the view round her and tilt it, the wheel to come nearer or go farther, a double-click for her lee side again.";
@@ -183,6 +195,7 @@
     glView.flash = on("flash");
     glView.smoke = on("smoke");
     glView.cloth = on("cloth");
+    glView.ships = on("ships");
   }
 
   function sunOf(text) {
@@ -214,15 +227,20 @@
    *  moment within it), signal}, kept from one snapshot to the next as served so that its smoke
    *  is read once; those no longer served let go. */
   function servedRounds(snap) {
+    return servedRoundsOf(roundsKept, snap.rounds || []);
+  }
+
+  /** Rounds as served, kept in `kept` (hers, or a ship in sight's, step 6). */
+  function servedRoundsOf(kept, rounds) {
     var out = [], seen = {};
-    (snap.rounds || []).forEach(function (r) {
+    rounds.forEach(function (r) {
       var id = [r.gun, r.tick, r.moment || 0, r.signal ? 1 : 0].join("|");
-      var f = roundsKept[id] || (roundsKept[id] = { gun: r.gun, tick: r.tick + (r.moment || 0), signal: !!r.signal });
+      var f = kept[id] || (kept[id] = { gun: r.gun, tick: r.tick + (r.moment || 0), signal: !!r.signal });
       seen[id] = true;
       out.push(f);
     });
-    Object.keys(roundsKept).forEach(function (id) {
-      if (!seen[id]) delete roundsKept[id];
+    Object.keys(kept).forEach(function (id) {
+      if (!seen[id]) delete kept[id];
     });
     return out;
   }
@@ -304,15 +322,35 @@
   /** Her night signals at `t`: their lanterns, rockets' and fires' flashes and fires' smoke, in
    *  her own axes; `alive` while any of them is yet to come or still burning or smoking. `live`:
    *  the view's own draw, which lets go what is no longer served. */
-  function nightIn(snap, skeleton, t, live) {
+  function nightIn(snap, skeleton, t, live, others) {
     var out = { lamps: [], flashes: [], rounds: [], alive: false, unread: [], signals: 0 };
-    var signals = snap.night_signals || [], G = root.ShipGL;
-    out.signals = signals.length;
-    var drift = P.windVector((snap.wind || {}).apparent_angle || 0);
+    nightOf(null, snap.night_signals || [], skeleton, snap.wind, t, 0, out);
+    // each ship in sight's (step 6), as she shows them, into her own axes
+    (others || []).forEach(function (o) {
+      nightOf(o, o.served.snap.night_signals || [], o.skeleton, o.served.snap.wind, t, snap.ship.heel, out);
+    });
+    if (live) {
+      Object.keys(nightKept).forEach(function (id) {
+        if (nightKept[id].seen !== t) delete nightKept[id];
+      });
+    }
+    return out;
+  }
+
+  /** One ship's night signals at `t` into `out`: hers (`o` null), or a ship in sight's taken into
+   *  her own axes (`ShipGL.intoHers`, her heel `heel`), kept by her key with the signal's
+   *  breaking out and words (a ship in sight's are served with no key of the hoist's). */
+  function nightOf(o, signals, skeleton, wind, t, heel, out) {
+    var G = root.ShipGL;
+    out.signals += signals.length;
+    var drift = P.windVector((wind || {}).apparent_angle || 0);
     var side = drift[1] >= 0 ? 1 : -1;
+    var into = function (p) {
+      return o ? G.intoHers(p, o, heel) : p;
+    };
     signals.forEach(function (sig) {
       if (!skeleton) return;
-      var id = [sig.key, sig.breaks_out, sig.shown].join("|");
+      var id = (o ? [o.key, sig.since, sig.breaks_out, sig.shown] : [sig.key, sig.breaks_out, sig.shown]).join("|");
       var k = nightKept[id];
       if (!k) {
         var num = 0;
@@ -330,24 +368,138 @@
       out.unread = out.unread.concat(show.unread);
       if (glView.light) {
         G.signalLampsOf(skeleton, show, s).forEach(function (p) {
-          out.lamps.push(p);
+          out.lamps.push(into(p));
         });
         G.signalFlashesOf(skeleton, show, s, side, k.num).forEach(function (f) {
-          out.flashes.push(f);
+          out.flashes.push(o ? Object.assign({}, f, { at: into(f.at) }) : f);
         });
       }
       if (glView.smoke) {
         G.signalSmokeOf(skeleton, show, side, k.num).forEach(function (r) {
           if (s - r.dt < 0 || s - r.dt > P.constants.PLUME_LIFE_S) return;
-          out.rounds.push({ tick: sig.breaks_out + r.dt, muzzle: r.muzzle, dir: r.dir, scale: r.scale, seed: r.seed });
+          out.rounds.push({ tick: sig.breaks_out + r.dt, muzzle: into(r.muzzle), dir: o ? G.intoHers(r.dir, o, heel, true) : r.dir, scale: r.scale, seed: r.seed });
         });
       }
     });
-    if (live) {
-      Object.keys(nightKept).forEach(function (id) {
-        if (nightKept[id].seen !== t) delete nightKept[id];
+  }
+
+  // -- step 6: the ships in sight in the WebGL view (above) ---------------------------------
+
+  var SHIPS_MAX = 4, SHIPS_LINES_M = 1500, SHIPS_FLAGS_M = 4000, SHIPS_CLOTH_M = 1000, SCENE_EYE_M = 400;
+  // each one's drawing by her key, asked once; her skeleton and mesh kept while what is served of
+  // her is the same; her rounds kept as served, so that each one's smoke is read once
+  var shipsSeen = { graphs: {}, getting: {}, kept: {}, rounds: {} };
+
+  /** Each ship in sight's drawing asked of the server once, by her key, while she is served. */
+  function askGraphs(snap) {
+    (snap.ships || []).forEach(function (s) {
+      if (shipsSeen.graphs[s.key] || shipsSeen.getting[s.key]) return;
+      shipsSeen.getting[s.key] = true;
+      fetch("/api/sail/" + encodeURIComponent(s.key))
+        .then(function (r) {
+          return r.ok ? r.json() : null;
+        })
+        .then(function (graph) {
+          shipsSeen.getting[s.key] = false;
+          if (!graph) return;
+          shipsSeen.graphs[s.key] = graph;
+          if (glView.on) drawShip();
+        })
+        .catch(function () {
+          shipsSeen.getting[s.key] = false;
+        });
+    });
+  }
+
+  /** The ships in sight for the WebGL's `others`, nearest first: each one's skeleton and mesh
+   *  made anew only as what is served of her changes, with her place, heading and heel as
+   *  served, her lanterns, and her flags' cloth within SHIPS_CLOTH_M; those no longer served let
+   *  go. The pilot's, reading the snapshot. */
+  function shipsIn(snap, t) {
+    var out = [], served = {};
+    (snap.ships || []).slice(0, SHIPS_MAX).forEach(function (s) {
+      served[s.key] = true;
+      var g = shipsSeen.graphs[s.key];
+      if (!g || g.undrawn) return;
+      var lines = s.range_m <= SHIPS_LINES_M, flags = s.range_m <= SHIPS_FLAGS_M, cloth = glView.cloth && s.range_m <= SHIPS_CLOTH_M;
+      if (s.seen === undefined) s.seen = JSON.stringify(s.snap);
+      var key = [lines, flags, cloth, glView.aback, glView.hull, s.seen].join("|");
+      var k = shipsSeen.kept[s.key];
+      if (!k || k.key !== key) {
+        var sk = P.buildSkeleton(g, s.snap);
+        k = shipsSeen.kept[s.key] = { key: key, skeleton: sk, mesh: root.ShipGL.meshOf(sk, { hull: glView.hull, noLines: !lines, noFlags: !flags || cloth, aback: glView.aback }) };
+      }
+      var o = { key: s.key, skeleton: k.skeleton, mesh: k.mesh, heel: s.heel, heading: s.heading, at: s.at, lanterns: s.snap.lights && s.snap.lights !== "none" ? s.snap.lights : null, served: s, graph: g };
+      o.rounds = servedRoundsOf(shipsSeen.rounds[s.key] || (shipsSeen.rounds[s.key] = {}), s.snap.rounds || []);
+      if (cloth) o.cloth = clothIn(s.snap, t);
+      out.push(o);
+    });
+    Object.keys(shipsSeen.kept).forEach(function (key) {
+      if (served[key]) return;
+      delete shipsSeen.kept[key];
+      delete shipsSeen.rounds[key];
+    });
+    return out;
+  }
+
+  /** A ship in sight's flashes alive at `t` from her rounds, taken into her own axes (her heel
+   *  `heel`). The pilot's. */
+  function flashesFor(o, t, heel) {
+    var fs = o.rounds, g = o.graph;
+    if (!fs.length || !g) return [];
+    var charge = chargeOf(g);
+    return P.effects(g, o.served.snap, fs, t, {})
+      .figures.filter(function (f) {
+        return f.cls === "flash";
+      })
+      .map(function (f) {
+        var round = fs[Number(f.id.split(".")[1])];
+        var left = 1 - (t - round.tick) / P.constants.FLASH_S;
+        return { at: root.ShipGL.intoHers(f.at, o, heel), radius: f.radius, strength: left * left * ((charge[round.gun] || 6) / 6) };
       });
-    }
+  }
+
+  /** A ship in sight's rounds whose smoke may be alive, read once from each one's plume as hers
+   *  are (`smokeIn`), taken into her own axes. The pilot's. */
+  function roundsFor(o, heel) {
+    var out = [], fs = o.rounds, g = o.graph, sn = o.served.snap;
+    if (!fs.length || !g) return out;
+    var drift = airDrift(sn), charge = chargeOf(g);
+    fs.forEach(function (f) {
+      if (!f.smokeFrom) {
+        var plume = P.effects(g, sn, [f], f.tick + 1, {}).figures.filter(function (x) {
+          return x.cls === "plume";
+        })[0];
+        if (!plume) return;
+        var go = [plume.centre[0] - drift[0], plume.centre[1] - drift[1], plume.centre[2] - drift[2]];
+        var n = Math.sqrt(go[0] * go[0] + go[1] * go[1] + go[2] * go[2]) || 1;
+        var seed = 0;
+        (o.key + String(f.gun)).split("").forEach(function (ch) {
+          seed = (seed * 31 + ch.charCodeAt(0)) % 9973;
+        });
+        f.smokeFrom = { muzzle: plume.origin, dir: [go[0] / n, go[1] / n, go[2] / n], scale: Math.pow((charge[f.gun] || 6) / 6, 1 / 3), seed: ((seed + f.tick * 7.31) % 1000) / 10 };
+      }
+      var k = f.smokeFrom;
+      out.push({ tick: f.tick, muzzle: root.ShipGL.intoHers(k.muzzle, o, heel), dir: root.ShipGL.intoHers(k.dir, o, heel, true), scale: k.scale, seed: k.seed });
+    });
+    return out;
+  }
+
+  /** The ships in sight's flashes alive at `t`, in her own axes. The pilot's. */
+  function othersFlashes(snap, others, t) {
+    var out = [];
+    others.forEach(function (o) {
+      out = out.concat(flashesFor(o, t, snap.ship.heel));
+    });
+    return out;
+  }
+
+  /** The ships in sight's rounds whose smoke may be alive, in her own axes. The pilot's. */
+  function othersRounds(snap, others) {
+    var out = [];
+    others.forEach(function (o) {
+      out = out.concat(roundsFor(o, snap.ship.heel));
+    });
     return out;
   }
 
@@ -577,12 +729,18 @@
     var rounds = glView.flash || glView.smoke ? servedRounds(snap) : [];
     var flashes = glView.flash ? flashesOf(snap, rounds, t) : [];
     var smoke = glView.smoke ? smokeIn(snap, rounds, t) : null;
-    var night = nightIn(snap, skeleton, t, true);
+    // step 6: the ships in sight, their rounds' flashes and smoke and their night signals
+    if (glView.ships) askGraphs(snap);
+    var others = glView.ships ? shipsIn(snap, t) : [];
+    var theirs = [].concat.apply([], others.map(function (o) { return o.rounds; }));
+    if (glView.flash && theirs.length) flashes = flashes.concat(othersFlashes(snap, others, t));
+    if (glView.smoke && theirs.length) smoke = { rounds: (smoke ? smoke.rounds : []).concat(othersRounds(snap, others)), t: t, drift: airDrift(snap) };
+    var night = nightIn(snap, skeleton, t, true, others);
     if (night.flashes.length) flashes = flashes.concat(night.flashes);
     if (night.rounds.length) smoke = { rounds: (smoke ? smoke.rounds : []).concat(night.rounds), t: t, drift: airDrift(snap) };
     glView.night = night;
     glView.nightAlive = night.alive;
-    glView.roundsAlive = roundsAliveAt(rounds, t);
+    glView.roundsAlive = roundsAliveAt(rounds.concat(theirs), t);
     var made = root.ShipGL.render(canvas, skeleton, facing, snap.ship.heel, {
       mesh: mesh,
       pxRatio: dpr,
@@ -591,11 +749,18 @@
       lanterns: herLanterns(snap),
       signalLamps: night.lamps,
       orbit: orbit,
-      haze: orbit ? hazeOf(snap) : 0,
+      haze: orbit || others.length ? hazeOf(snap) : 0,
       wind: snap.wind ? snap.wind.mean_speed : 0,
       flashes: flashes,
       smoke: smoke,
       cloth: glView.cloth ? clothIn(snap, t) : null,
+      others: others,
+      eye: !orbit && others.length ? SCENE_EYE_M : 0,
+      hull: glView.hull,
+      aback: glView.aback,
+    });
+    glView.othersDrawn = others.map(function (o) {
+      return o.key;
     });
     if (!made) {
       // no WebGL2 here: the SVG from now on, the panel saying so
@@ -1556,6 +1721,11 @@
     return { flags: served.map(function (s) { return s.name; }), combinations: rows.length, alone: alone, faults: faults, rows: rows, ms: root.performance.now() - t0, renderer: renderer, depthBits: gl ? gl.getParameter(gl.DEPTH_BITS) : 0 };
   }
 
-  root.FreeSailApp = { init: init, state: state, drawShip: drawShip, picture: picture, take: onSnapshot, flagsDrawn: flagsDrawn };
+  /** The keys of the ships in sight the WebGL view drew last (step 6), nearest first. */
+  function shipsDrawn() {
+    return (glView.othersDrawn || []).slice();
+  }
+
+  root.FreeSailApp = { init: init, state: state, drawShip: drawShip, picture: picture, take: onSnapshot, flagsDrawn: flagsDrawn, shipsDrawn: shipsDrawn };
   document.addEventListener("DOMContentLoaded", init);
 })(window);
