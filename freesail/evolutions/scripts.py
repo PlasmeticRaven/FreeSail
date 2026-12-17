@@ -2211,7 +2211,7 @@ READING_TACK_KN = 17.0
 # tack, the polacre of war comes through by the head in ten tacks of forty in 20 kn. Before it
 # (the lead's nudge 204): "she will hardly stay in it, and missing stays she is brought round by
 # the stern onto the new tack; the order is carried out so.", which promised what the tables do
-# not (seed 36 in 25 kn hangs, misses stays and wears round by the head: B1).
+# not (seed 36 in 25 kn hangs, misses stays and wears round by the stern: B1).
 HELD_ABACK_WORDS = (
     "she may miss stays in it, and missing them she most often comes round by the stern."
 )
@@ -3432,9 +3432,12 @@ class WearScript(Script):
     # the lead's nudge 178, item 1: the seconds a lateen change the wear ordered was under way,
     # not counted against her limit (set only where one was)
     lateen_s = 0.0
-    # the lead's nudge 240, A1b: worn at her limit, her yards being braced to their marks before
-    # the line (`_brace_out`; set only there)
-    bracing_out = False
+    # A1b's other road (the lead's nudge 240; the ship session's word after a4d3bed1): worn at
+    # her limit with yards short of their marks, how many of how many and the most by how much
+    # in degrees, for the line (`_short_of_their_marks`; set only there)
+    yards_short: tuple[int, int, int] | None = None
+    # the wear's own end: her way where she has none yet, for the line (`way_yet_words`)
+    way_yet = ""
 
     def holds(self) -> set[str]:
         held = {self.ship.name} | {y.id for y in self.head + self.after}
@@ -3562,7 +3565,7 @@ class WearScript(Script):
         if self.lateen_change is not None and not self.lateen_change.done:
             self.lateen_s += dt
         if self.t - self.lateen_s > self.timing_value("wear_timeout_s", 900.0):
-            self._at_her_limit(rel, ch, wind, max_step)
+            self._at_her_limit(rel, ch, wind)
             return
         if self.phase == "bear_away":
             dyn.target_heading = units.wrap_2pi(wind.direction_from + math.pi)
@@ -3701,6 +3704,10 @@ class WearScript(Script):
                     self.note(f"{lead}; she is worn when {lateens.waiting_words()}.")
                 settee_up = False  # a whole lateen not yet shifted (package 90, A1b)
             if steady and after_done and head_done and lugs_up and settee_up:
+                # her way said where she has none yet (`way_yet_words`; the lead's nudges 249
+                # and 251, the wear's own end): she sails on by herself from here, so she is
+                # worn, and the line says no more of her way than is true at that second
+                self.way_yet = way_yet_words(units.ms_to_knots(dyn.u))
                 self._worn()
 
     def _worn(self) -> None:
@@ -3720,30 +3727,29 @@ class WearScript(Script):
             _end_on_course(self.ship, steer, self.new_course, self.full_and_by)
         self.finish()
 
-    def _at_her_limit(self, rel: float, ch: float, wind: Wind, max_step: float) -> None:
+    def _at_her_limit(self, rel: float, ch: float, wind: Wind) -> None:
         """At her limit her heading and her way tell what she has done (the lead's nudges 178,
         item 1 (b), 186, item 3, and 240, A1, A1b and B6), `rel` the wind's bearing from her
-        head. Worn (`_worn_at_her_limit`), her yards are braced on to their marks for the tack or
-        the course (`_brace_out`), and when they are there she is read again: worn still, she is
-        told so, on the heading she is on where she has no course to steer; her lugs, settees and
-        lateens are left as a wear given up leaves them. Come round onto the new side and not
-        worn, the line says how she lies and names the order that serves
-        (`wear_come_round_words`); not come round, "she would not come round", as before."""
-        if not self.bracing_out and self._worn_at_her_limit(rel, ch):
-            self.bracing_out = True
-        if self.bracing_out:
-            if not self._brace_out(ch, wind, max_step):
-                return
-            if self._worn_at_her_limit(rel, ch):
-                if not self._steady_on_her_new_course() and (
-                    self.steer is None or not self.steer.given
-                ):
-                    self.new_course = self.ship.dyn.heading  # the line names her heading
-                self._worn()
-                return
+        head. Worn (`_worn_at_her_limit`), she is told so, on the heading she is on where she has
+        no course to steer, and her yards are left as they are: short of their marks for the tack
+        or the course, the line says how far and names the order that braces or trims them
+        (`_short_of_their_marks`; A1b's other road, the ship session's word after a4d3bed1, which
+        braced them on to their marks before the line and left the seventy-four in irons in 25
+        kn); her lugs, settees and lateens are left as a wear given up leaves them. Come round
+        onto the new side and not worn, the line says how she lies and names the order that
+        serves (`wear_come_round_words`); not come round, "she would not come round", as
+        before."""
+        if self._worn_at_her_limit(rel, ch):
+            if not self._steady_on_her_new_course() and (
+                self.steer is None or not self.steer.given
+            ):
+                self.new_course = self.ship.dyn.heading  # the line names her heading
+            self.yards_short = self._short_of_their_marks(ch, wind)
+            self._worn()
+            return
         if self.phase == "come_to" and self.sign * rel < 0.0:
             least = ch - units.deg_to_rad(self.timing_value("steady_deg", 5.0))
-            self.fail(wear_come_round_words(self.ship, rel, least))
+            self.fail(wear_come_round_words(self.ship, rel, least, self._short_of_sharp_up()))
             return
         self.fail(f"she would not come round{lateen_wear_given_up(self.ship, abs(rel))}")
 
@@ -3783,19 +3789,38 @@ class WearScript(Script):
         least = ch - units.deg_to_rad(self.timing_value("steady_deg", 5.0))
         return least <= abs(rel) <= 0.5 * math.pi
 
-    def _brace_out(self, ch: float, wind: Wind, max_step: float) -> bool:
-        """Worn at her limit, her yards braced on to their marks as she comes to them in her
-        come-to (sharp up for the new tack, or trimmed for the course she is worn for), so
-        that the line's "braced sharp up" is true when it is said (the lead's nudge 240, A1b:
-        the brig in 15 kn was told so at 450 s with her fore royal at 63.0 degrees of 66 and her
-        main royal at 62.0 of 68, and so they stayed). True when every yard is there."""
+    def _short_of_sharp_up(self) -> bool:
+        """Given up at her limit come round onto the new side, whether any of her yards is short
+        of sharp up for the tack she lies on by more than `AT_ITS_MARK_DEG`, so that the line
+        names `brace sharp up` (`come_round_way_out`); never where she works no braces
+        (`braces_worked`)."""
         yards = self.after + self.head
+        if not yards or not braces_worked(self.ship):
+            return False
+        at = units.deg_to_rad(AT_ITS_MARK_DEG)
+        return any(abs(y.brace_angle + self.sign * y.brace_limit) > at for y in yards)
+
+    def _short_of_their_marks(self, ch: float, wind: Wind) -> tuple[int, int, int] | None:
+        """Worn at her limit, her yards against the marks her come-to braces them to (sharp up
+        for the new tack, or trimmed for the course she is worn for): how many are short of them
+        by more than `AT_ITS_MARK_DEG`, of how many, and the most by how much in whole degrees;
+        None where every one is at its mark, or she works no braces (`braces_worked`), so that
+        the line's "braced sharp up" is said only when it is true (the lead's nudge 240, A1b:
+        the brig in 15 kn was told so at 450 s with her fore royal at 63.0 degrees of 66 and her
+        main royal at 62.0 of 68, and so they stayed)."""
+        yards = self.after + self.head
+        if not yards or not braces_worked(self.ship):
+            return None
         if self.for_the_course:
             course_rel = units.wrap_pi(wind.direction_from - self.new_course)
-            targets = [trim_angle(course_rel, y.brace_limit, ch) for y in yards]
+            marks = [trim_angle(course_rel, y.brace_limit, ch) for y in yards]
         else:
-            targets = [-self.sign * y.brace_limit for y in yards]
-        return move_toward(yards, targets, max_step)
+            marks = [-self.sign * y.brace_limit for y in yards]
+        short = [abs(y.brace_angle - m) for y, m in zip(yards, marks, strict=True)]
+        short = [s for s in short if s > units.deg_to_rad(AT_ITS_MARK_DEG)]
+        if not short:
+            return None
+        return len(short), len(yards), round(units.rad_to_deg(max(short)))
 
     def _lateens_over(self, new_lee: str, wind: Wind) -> str:
         """With the wind aft every whole lateen still set goes over to the new lee with the other
@@ -3850,11 +3875,20 @@ class WearScript(Script):
         braced = "braced" if self.for_the_course else "braced sharp up"
         if not braces_worked(self.ship):
             braced = ""  # no braces worked (package 90, A2: `CourseToSteer.words`)
+        yards_short = ""
+        if self.yards_short is not None:
+            # worn at her limit with yards short of their marks, left as they are (A1b's other
+            # road): she has come to, not been braced, and the line says how far they are short
+            # and names the order that braces or trims them (`AT_ITS_MARK_DEG`)
+            braced = "come to"
+            yards_short = yards_short_words(*self.yards_short, self.for_the_course)
         return {
             "old_tack": old,
             "new_tack": new,
             "new_course": units.format_heading(self.new_course),
             "lateens_said": lateens_on_the_mast_words(self.ship),  # package 90, A1b
+            "yards_short": yards_short,
+            "way_yet": self.way_yet,
         } | steer.words(braced, self.for_the_course)
 
     def data(self) -> dict[str, Any]:
@@ -4016,38 +4050,104 @@ def lateen_wear_given_up(ship: Ship, off: float | None = None) -> str:
 # it, and no order is named there.
 BOX_OFF_TO_THE_WIND = "'Box her off' brings her to the wind on this tack and fills her"
 WEAR_BOX_OFF_DEG = 170.0
+# A boat (`oars:` in her file) has no head yards, and `box her off` is refused her ("She has no
+# head yards to brace abox."), so it is named only to a ship that has them (the lead's nudge 251,
+# item 4: the five boats of today's twenty-two were told it at 4801). Her one sail serves her:
+# the five, worn on the twenty-two's road and given up at 900 s 99 to 100 degrees abaft the
+# larboard beam at 0.6 kn with the lug not set, after `set the lug` lay 67 to 68 degrees off on
+# that tack 300 s on, at 3.4 to 4.2 kn in 15 kn by day and 4.8 to 5.7 kn in 25 kn by night, and
+# so at 960 s; with no order each lay as she was (docs/dev/TuningNotes.md, "The wear's end at
+# her limit"). A lugger has no head yards either and no boat's lug: no order is known to serve
+# her there, and none is named (no committed lugger was so given up on the roads measured).
+SET_THE_LUG_TO_THE_WIND = "'Set the lug' brings her to the wind on this tack and fills her"
 # From here she lies before the wind (the lead's nudge 240, B4 and B6), the wind on her quarter;
 # short of ten points, abaft her beam (`units.wind_bearing_words`' bands)
 BEFORE_THE_WIND_DEG = 150.0
+# A wear worn at her limit with her yards left short of their marks (A1b's other road, the ship
+# session's word after a4d3bed1; `WearScript._short_of_their_marks`): a yard within half a degree
+# of its mark is at it (JUDGEMENT), and the order named braces or trims the rest. Measured, the
+# yards left as they were at the line and the order given then: the seventy-four in 25 kn by
+# night (today's twenty-two), twelve yards short by up to 43 degrees, `brace sharp up` had every
+# one at its mark in 90 s; she lost her way to 0.22 kn, 50 degrees off, and was 67.5 degrees off
+# at 9.75 kn from 450 s on (at 7.02 kn 960 s on with no order; at 9.3 after `trim sails`). The
+# brig by the wind in 15 kn, seven short by up to 6 degrees: 4.44 kn 120 s on and 4.47 at 960
+# s (4.09 with no order, 3.98 after `trim sails`). Worn for a course, `trim sails`: the brig
+# worn for SW, the wind 140 degrees on her quarter, eight short of the course's trim by up to 55
+# degrees, 5.46 kn 120 s on and 5.61 at 960 s (3.42 with no order, 4.99 after `brace sharp
+# up`). docs/dev/TuningNotes.md, "The wear's yards at her limit".
+AT_ITS_MARK_DEG = 0.5
+BRACE_THEM_UP = "'Brace sharp up' braces them"
+TRIM_THEM = "'Trim sails' trims them"
 
 
-def wear_come_round_words(ship: Ship, rel: float, least: float) -> str:
+def yards_short_words(short: int, of: int, most_deg: int, for_the_course: bool) -> str:
+    """The clause after a wear's end worn at her limit with yards left short of their marks
+    (`WearScript._short_of_their_marks`, A1b's other road): "; seven of her yards short of sharp
+    up, by up to 6°. 'Brace sharp up' braces them", "her yards" where every one is short, and of
+    a wear for a course "short of their trim for it" and `trim sails`. The words are JUDGEMENT."""
+    from freesail.crew.model import number_words  # local import: the words' home
+
+    yards = "her yards" if short == of else f"{number_words(short)} of her yards"
+    if short == 1:
+        yards = "one of her yards"
+    mark = "their trim for it" if for_the_course else "sharp up"
+    order = TRIM_THEM if for_the_course else BRACE_THEM_UP
+    return f"; {yards} short of {mark}, by up to {most_deg}°. {order}"
+
+
+def quarter_knots(kn: float) -> str:
+    """'a quarter knot', 'three quarters of a knot', 'a knot and a quarter', 'two knots': a way
+    to the nearest quarter of a knot (`kn` not under an eighth), for the wear's line at her limit
+    (the lead's nudge 251, item 4: to the half knot, `_knots`, 0.29 kn was said "half a knot")."""
+    from freesail.crew.model import number_words  # local import: the words' home
+
+    whole, quarters = divmod(max(math.floor(kn * 4.0 + 0.5), 1), 4)
+    part = {1: "a quarter", 2: "a half", 3: "three quarters"}.get(quarters, "")
+    if not whole:
+        return {1: "a quarter knot", 2: "half a knot", 3: "three quarters of a knot"}[quarters]
+    said = "a knot" if whole == 1 else f"{number_words(whole)} knots"
+    return f"{said} and {part}" if part else said
+
+
+def way_yet_words(u_kn: float) -> str:
+    """The clause after a wear's own end where she has no way yet (`WearScript`, the come-to's
+    end; the lead's nudges 249 and 251, item 2): "; she has sternway yet" with an eighth of a knot
+    of sternway or more, "; she has no way on her yet" under an eighth either way, nothing with
+    headway. She is worn and sails on by herself from there, so "in irons" is not said: the
+    seventy-four in 25 kn by night, her limit made 3000 s, worn at 5053 63 degrees off with 1.6
+    kn of sternway, made 9.47 kn by 5490; the sixty-four of today's twenty-two in 25 kn, worn at
+    4643 and 4671 so. (The lead's reader had the frigate in 25 kn from the starboard tack at tick
+    1563, 63.9 degrees off with 0.60 kn of sternway, and the bilander in 12 kn at 2131.) Before,
+    "Wore ship; braced sharp up" was said with her sternway left unsaid."""
+    if u_kn <= -0.125:
+        return "; she has sternway yet"
+    if u_kn < 0.125:
+        return "; she has no way on her yet"
+    return ""
+
+
+def wear_come_round_words(ship: Ship, rel: float, least: float, short_up: bool = False) -> str:
     """The words after "Could not wear: " for a wear given up at her limit, come round onto the new
     side and not worn (`WearScript._at_her_limit`), `rel` the wind's bearing from her head and
     `least` the nearest to it she is by the wind (her course by it less `steady_deg`; radians), and
-    the order that serves, where one is known to.
+    the order that serves, where one is known to; `short_up` where her yards are short of sharp up
+    for the tack she lies on (`WearScript._short_of_sharp_up`).
 
     - From abaft her beam: "she came round but would not come to, the wind 125° on the larboard
       quarter" (abaft the beam short of ten points; from `BEFORE_THE_WIND_DEG`, "and lies before the
-      wind, the wind 159° on her larboard quarter"), and `box her off` short of `WEAR_BOX_OFF_DEG`.
-      Before the lead's nudge 240, B6, "on the quarter" from the beam and no order named.
+      wind, the wind 159° on her larboard quarter"), and short of `WEAR_BOX_OFF_DEG` the order that
+      brings her to the wind on that tack (`to_the_wind_out`): `box her off` for a ship with head
+      yards, `set the lug` for a boat with her lug not set. Before the lead's nudge 240, B6, "on
+      the quarter" from the beam and no order named; before nudge 251, `box her off` to the boats.
 
     - Forward of it, with no headway or closer to the wind than `least`: "she came round and lies
-      43° off the wind in irons, with half a knot of sternway" ("in irons" closer than `least` with
-      no headway; with it, "closer than her course by it"), her way to the half knot ("no way on
-      her" under a quarter knot), and the order that gives her way where one is known to
-      (`no_way_out`: `set plain sail` for a ship short of it in under `NO_WAY_PLAIN_SAIL_KN`, `trim
-      sails` for an all-lateen hull with it set). Before the lead's nudge 240, A1, "Wore ship;
-      braced sharp up on the larboard tack" of the topsail-schooner 42.8 degrees off with 0.29 kn of
-      sternway, and of the guarda-costa 46.5 degrees off with 0.58 kn of it.
-      Measured at her limit of 900 s on two roads (`wear ship` a minute after `get under way` off
-      Groix road, and by the wind with her jibs in after a tack): of the ten so given up in 10 to 20
-      kn, on seven committed ships, `set plain sail` had each full and by on that tack 600 s on,
-      `box her off` seven and `keep her full and by` none. In 25 kn no order is named, as
-      `no_way_out` names none there: of nine, `set plain sail` left the frigate with sternway, and
-      `box her off` served four. With her limit cut to 150 to 250 s off Groix road, of fourteen so
-      given up, `set plain sail` served eleven (not the bilander twice, nor the hermaphrodite brig)
-      and `box her off` twelve (docs/dev/TuningNotes.md, "The wear's end at her limit")."""
+      43° off the wind in irons, with a quarter knot of sternway" ("in irons" closer than `least`
+      with no headway; with it, "closer than her course by it"), her way to the quarter knot
+      (`quarter_knots`; "no way on her" under an eighth of a knot), and the order that serves
+      (`come_round_way_out`), said for what it does there. Before the lead's nudge 240, A1,
+      "Wore ship; braced sharp up on the larboard tack" of the topsail-schooner 42.8 degrees off
+      with 0.29 kn of sternway, and of the guarda-costa 46.5 degrees off with 0.58 kn of it; before
+      nudge 251, item 4, her way to the half knot, 0.29 kn "half a knot"."""
     off = abs(rel)
     deg = int(round(units.rad_to_deg(off)))
     side = "starboard" if rel > 0.0 else "larboard"
@@ -4060,13 +4160,13 @@ def wear_come_round_words(ship: Ship, rel: float, least: float) -> str:
             where = f", the wind {deg}° abaft the {side} beam"
         said = f"she came round but would not come to{where}"
         if units.rad_to_deg(off) < WEAR_BOX_OFF_DEG:
-            return f"{said}. {BOX_OFF_TO_THE_WIND}"
+            return with_the_way_out(said, to_the_wind_out(ship))
         return said
     u_kn = units.ms_to_knots(ship.dyn.u)
-    if abs(u_kn) < 0.25:
+    if abs(u_kn) < 0.125:
         way = ", with no way on her"
     else:
-        way = f", with {_knots(abs(u_kn))} of {'sternway' if u_kn < 0.0 else 'headway'}"
+        way = f", with {quarter_knots(abs(u_kn))} of {'sternway' if u_kn < 0.0 else 'headway'}"
     if off >= least:
         lies = ""
     elif u_kn < WAY_ON_KN:
@@ -4074,8 +4174,91 @@ def wear_come_round_words(ship: Ship, rel: float, least: float) -> str:
     else:
         lies = ", closer than her course by it"
     said = f"she came round and lies {deg}° off the wind{lies}{way}"
-    out = no_way_out(ship)
-    return f"{said}. {out}" if out else said
+    return with_the_way_out(said, come_round_way_out(ship, short_up, closer=off < least))
+
+
+def to_the_wind_out(ship: Ship) -> str | None:
+    """The order that brings a wear given up abaft her new beam to the wind on the tack she lies
+    on (`wear_come_round_words`): `box her off` where she has head yards to brace abox
+    (`BOX_OFF_TO_THE_WIND`), `set the lug` for a boat whose lug is not set and whose mast is
+    stepped (`SET_THE_LUG_TO_THE_WIND`), and none otherwise."""
+    if head_and_after_yards(ship)[0]:
+        return BOX_OFF_TO_THE_WIND
+    lug = ship.sails.get("lug")
+    masts = [sp for sp in ship.spars.values() if sp.cls == "mast"]
+    if (
+        getattr(ship.spec, "oars", None) is not None
+        and lug is not None
+        and not lug.is_set
+        and not lug.wrecked
+        and lug.state is not SailState.UNBENT
+        and any(not m.sent_down for m in masts)
+    ):
+        return SET_THE_LUG_TO_THE_WIND
+    return None
+
+
+# A wear given up at her limit forward of her new beam, in irons, closer than her course by the
+# wind, or by it with no headway (`come_round_way_out`; the lead's nudges 250, item 2, and 251,
+# item 3: name the order that serves wherever one does, and say by what the game tells which).
+# Measured from the line itself, the order named and no order each tried from the same state, on
+# three roads (by the wind on the larboard tack under plain sail, trimmed, then `wear ship`; the
+# same with her jibs taken in and a tack first; Groix road, `get under way`, `set plain sail`, then
+# `wear ship`) in 6 to 25 kn with her limit at 900, 250 and 400 s: of the 71 so given up on twelve
+# committed ships, the order named had her full and by on that tack 600 and 960 s on (55 to 100
+# degrees off at a knot or more) in 62. In five no order tried served (the bilander in 6 and 10 kn,
+# the frigate in 25 kn with nearly six knots of sternway, both schooners in 20 kn); in four another
+# did (the bilander twice, set the jibs; the merchant brig, `box her off`; the frigate in 25 kn,
+# `brace sharp up` or `box her off`) (docs/dev/TuningNotes.md, "The wear's end at her limit").
+# Each order is said for what it does there: closer than her course by the wind, it pays her off;
+# by the wind with no headway, it gives her way. By what she has:
+# - a settee set, with head yards (the bilander): `box her off`, which hauls it up with her after
+#   sails and braces her head yards abox; it served 10 of her 14, where `set the jibs` served 3;
+# - her jibs all in: `set the jibs`, which served 35 of 40, and the brig of nudge 251, item 3, in
+#   20 and 25 kn, 68 degrees off at 6.85 and 8.14 kn 300 s on (left alone, in irons with sternway
+#   960 s on; `box her off` left her so in 25 kn, and `set plain sail`, her jib alone);
+# - her yards short of sharp up for the tack she lies on: `brace sharp up`, which served all 15;
+# - otherwise `no_way_out`'s order: for an all-lateen hull with her plain sail set `trim sails`
+#   (both so given up, the guarda-costa), and for a ship short of plain sail under a strong
+#   breeze `set plain sail` (the topsail-schooner off Groix in 14 kn, her jib set: full and by at
+#   six knots 300 s on).
+WAY_OUT_PAYS_OFF = "pays her head off and fills her"
+WAY_OUT_LETS_PAY_OFF = "fills her and lets her pay off"
+WAY_OUT_GIVES_WAY = "fills her and gives her way"
+
+
+def come_round_way_out(ship: Ship, short_up: bool, closer: bool) -> str | None:
+    """The order a wear given up at her limit forward of her new beam names
+    (`wear_come_round_words`), by the rule and the measure above `WAY_OUT_PAYS_OFF`, said for what
+    it does there (`closer` than her course by the wind: it pays her off; by it with no headway: it
+    gives her way); her watch's cast in hand said in its place (`NO_WAY_CASTING`); None where none
+    is known to serve."""
+    if LATEEN_CAST in ship.extra:
+        return NO_WAY_CASTING
+    order = None
+    head_yards = bool(head_and_after_yards(ship)[0])
+    jibs = [ship.sails[s] for s in ship.groups.get("jibs", ()) if s in ship.sails]
+    gone = (SailState.BLOWN_OUT, SailState.UNBENT)
+    can_set = [sl for sl in jibs if not sl.wrecked and sl.state not in gone]
+    if head_yards and settees(ship):
+        order = "box her off"
+    elif can_set and not any(sl.is_set for sl in jibs):
+        order = "set the jibs"
+    elif short_up:
+        order = "brace sharp up"
+    else:
+        order = {NO_WAY_TRIM: "trim sails", NO_WAY_SET_PLAIN_SAIL: "set plain sail"}.get(
+            no_way_out(ship) or ""
+        )
+    if order is None:
+        return None
+    if not closer:
+        does = WAY_OUT_GIVES_WAY
+    elif order in ("box her off", "set the jibs"):
+        does = WAY_OUT_PAYS_OFF
+    else:
+        does = WAY_OUT_LETS_PAY_OFF
+    return f"'{order[:1].upper()}{order[1:]}' {does}"
 
 
 # `lie a-try` refused an all-lateen hull (the lead's nudge 159, item 2): her lateens would drive her
@@ -8973,10 +9156,20 @@ def _no_way_words(ship: Ship, u_kn: float, what: str, cast_coming: bool = False)
     else:
         doing = "lies without way"
     said = f"{what} and {doing}, the wind {deg}° on the {side} bow"
-    out = no_way_out(ship, cast_coming)
+    return f"{with_the_way_out(said, no_way_out(ship, cast_coming))}."
+
+
+def with_the_way_out(said: str, out: str | None) -> str:
+    """The one join of a line and what gives her way (`no_way_out`, or the order a wear given up
+    at her limit names, `wear_come_round_words`): her watch's cast, which is no order, after a
+    semicolon ("...; her watch is casting her head"), an order as a sentence of its own ("...
+    'Set plain sail' gives her way"), nothing where none is known. The lead's nudge 250, item 3:
+    the wear's line joined each with a full stop, "... sternway. her watch is casting her head"."""
+    if not out:
+        return said
     if out in (NO_WAY_CAST_COMING, NO_WAY_CASTING):
-        return f"{said}; {out}."
-    return f"{said}. {out}." if out else f"{said}."
+        return f"{said}; {out}"
+    return f"{said}. {out}"
 
 
 def keep_full_and_by(ship: Ship, runner: Any, dt: float = 1.0) -> None:
