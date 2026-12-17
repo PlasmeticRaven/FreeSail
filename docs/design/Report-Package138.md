@@ -627,3 +627,23 @@ The trunk is merged at 21cb4e84 (package 136 at a0a79b6c and the heights' step 1
   - a load to the tick of a mark of the lines was checked no further than that mark, which more lines of its tick may follow, and said nothing of a parting in them (from before this round; now checked on to the next mark, and said with the span holding the tick: truth 7-905 a, at 20);
   - mends no test held: the ship's name the save writes (7-905 j), "of the file" (7-904 b), a refused load to a tick (truth 7-905 n), and what the replay notes in plain words (7-905 i);
   - the answer given late now gives the watch's time with its tick.
+
+### 11.11 Carried fault 123, ruled into this package (the lead, 17 December 2026, 19:34 UTC)
+
+**The fault.** A ship's store of shot plugs (`ShotPlugs`, `freesail/evolutions/repair_scripts.py`), opened in her `extra` the first time a hole is plugged or the order is weighed, was not among the names a checkpoint may hold. From the first hole plugged, no checkpoint of that game could be read back, and no dry run had a copy of the world to try on.
+
+**The mend.**
+- **The name**, added on purpose by its own tool (`python tools/checkpoint_names.py --write --jobs 4`; 407 s here). The diff of `freesail/core/checkpoint_names.py` is one line, `("freesail.evolutions.repair_scripts", "ShotPlugs")`: 335 names before, 336 after. The loader is as strict as before, and nothing is admitted by its module.
+- **The census** now holds a ship that has plugged a shot hole (`plugs_world`): a frigate holed below her wale as a round shot holes her, and "plug the shot holes" given, twenty minutes.
+- **Truth 7-606** moves with it. Old: its census cases were the kept saves, each scenario at ten minutes, a fight, a port, the far world, the wardroom, a practice and a boat away, and the list had 335 names. New: the same, and "a shot hole plugged", with 336 names.
+- **Truths, each failing on the trunk** (refused, "the checkpoint names freesail.evolutions.repair_scripts.ShotPlugs, which a checkpoint may not hold"; the copy None):
+  - 7-908 b: a plugged frigate's checkpoint is written and read back, her plug count the same; the World's and each hull's log digests are the same, and stay the same over ten minutes sailed on;
+  - 7-908 c: the same world copied by `trial_copy` for a dry run, which sails on to the same digest;
+  - 7-908 d: an autosave taken in another hull's context, as the reviewer's two refused autosaves were. The first action, the cutter holed and her carpenter at it, the drivers following the Renard; read back with every hull's digest the same, and the same after five minutes sailed on.
+
+**A checkpoint written before the mend.** It loads after it. Writing never refused the store; only reading did, by its name, and the name is now admitted. Until a game is loaded under the mend, a player holding such a checkpoint is told in plain words that it could not be read, why, and that the game is replayed from its save (the loader's road for an unreadable checkpoint, as before: "Replayed from its journal: the checkpoint beside it could not be read (CheckpointRefused: the checkpoint names ..., which a checkpoint may not hold)").
+
+**Other objects play puts in a ship's or a world's `extra`.** I read every value the code stores in an `extra` (by its syntax tree, 120 places) and took the class of each that is an object:
+- 19 are admitted already: Battery, Booms, Cordage, Damage, HealthState, HullState, Magazine, Morale, Musketry, Oars, PlayerSeat, Practice, Prisoners, Quarters, Routine, Runner, SailRoom, StrainState, WaterState. The signals' Locker, the orders' NounTable and the crew are admitted under their own modules.
+- One (`ground_tackle._Reading`) is put in and taken out within one call, and no checkpoint holds it.
+- **One more is missing, and is not admitted here: `freesail.combat.boarding.Fight`**, the fight on deck, one object in both ships' `extra`. It is kept there when the fight is over, so from the first boarding no checkpoint of that game is read either. Shown: a frigate laid aboard a French frigate, grappled, boarders away, ten minutes (as `tests/test_fight.py` lays one). Its checkpoint is refused by the name, and `trial_copy` gives nothing. Admitted, the name is not enough: the checkpoint is then read, but rebinding the World (`replay._rebind`) fails on the boarded ship's hull (`AttributeError: played_under`, from `Hull.__getattr__`), where the same two ships laid alongside with no boarding read back whole. That is larger than a name, a census entry and a test, so I stopped there, as the ruling asks. The lead has the reproduction; nothing of it is in this commit.

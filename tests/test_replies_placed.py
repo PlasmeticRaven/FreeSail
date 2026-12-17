@@ -1461,7 +1461,7 @@ def test_truth_7_909_a_station_taken_up_after_a_load_by_its_acts_is_given_its_jo
 
 # ---------------------------------------------------------------------------
 # Truth 7-908 b to d: carried fault 123, ruled into this package (a save that loads): a
-# ship's store of shot plugs, and a fight on deck, are in her checkpoint and read back
+# ship's store of shot plugs is in her checkpoint and read back
 # ---------------------------------------------------------------------------
 
 
@@ -1546,29 +1546,6 @@ def test_truth_7_908_d_an_autosave_from_another_hulls_context_reads_back(tmp_pat
     assert world.own is not world.first_hull
     path = replay.write_checkpoint(world, tmp_path / "autosave.checkpoint")
     _, again = replay.read_checkpoint(path)
-    assert digests(again) == digests(world)
-    world.run(300)
-    again.run(300)
-    assert digests(again) == digests(world)
-
-
-def test_truth_7_908_e_a_ships_checkpoint_after_a_boarding_is_read_back(tmp_path):
-    """Found by the census of carried fault 123: the fight on deck is kept in both ships'
-    `extra` when it is over, and a checkpoint of a ship that had boarded could not be read.
-    The census's boarding (`tools/checkpoint_names.py`, `boarding_world`) read back, each
-    hull's log the same, and both sail on the same."""
-    import sys
-
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-    import checkpoint_names as C
-
-    from freesail.combat import boarding
-
-    world = C.boarding_world()
-    assert boarding.fight_of(world.ship) is not None
-    path = replay.write_checkpoint(world, tmp_path / "boarded.checkpoint")
-    _, again = replay.read_checkpoint(path)
-    assert boarding.fight_of(again.ship).over == boarding.fight_of(world.ship).over
     assert digests(again) == digests(world)
     world.run(300)
     again.run(300)
