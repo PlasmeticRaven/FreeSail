@@ -1954,12 +1954,20 @@ def _gun_moment(h: Hoist, k: int, times: tuple[int, ...], every: int) -> int | N
     return h.breaks_out + (k // n) * every + times[k % n]
 
 
+def _fit_for_a_signal(gun: Any, shut: Any) -> bool:
+    """Whether a signal's gun may be fired from `gun` (the lead's rule, nudge 288): it serves,
+    its port is open, it is cast loose, its hands at it, and it is not loaded, so that it is
+    fired with its powder alone. A secured gun, or one loaded with shot, fires no signal: the
+    view does not draw what could not happen (carried fault 120)."""
+    return bool(gun.serves and gun.id not in shut and gun.cast_loose and gun.loaded is None)
+
+
 def _signal_guns_of(ship: Any, battery: Any) -> list[Any]:
-    """The guns a signal is fired from: her guns whose ports are open on her lee side, the
-    side she heels toward (`orders.gunnery`'s gun to leeward), foremost first; else every
-    open gun of hers; none where she has none."""
+    """The guns a signal is fired from: her guns fit for it (`_fit_for_a_signal`) on her lee
+    side, the side she heels toward (`orders.gunnery`'s gun to leeward), foremost first; else
+    every gun of hers fit for it; none where none is."""
     shut = getattr(battery, "_shut", frozenset())
-    open_guns = [g for g in ship.guns.values() if g.serves and g.id not in shut]
+    open_guns = [g for g in ship.guns.values() if _fit_for_a_signal(g, shut)]
     heel = float(getattr(getattr(ship, "dyn", None), "heel", 0.0) or 0.0)
     lee = "starboard" if heel > 0.0 else "larboard"
     pool = [g for g in open_guns if g.side == lee] or open_guns
@@ -1969,11 +1977,13 @@ def _signal_guns_of(ship: Any, battery: Any) -> list[Any]:
 def fire_signal_guns(world: Any) -> None:
     """Each gun of her signals flying (the night book's, the fog book's, the private
     signal's) fired by the game at its moment (package 135, step 4; the lead's ruling 4 of
-    nudge 165): the gunner's, with powder alone, from her open guns to leeward in turn,
-    foremost first (`Battery.signal_round`); no gun crew's work, no gun's load and nothing of
-    her engagement touched, and no line said while they fire, the signal's own line having
+    nudge 165): the gunner's, with powder alone, from her guns cast loose and empty to leeward
+    in turn, foremost first (`Battery.signal_round`); no gun crew's work, no gun's load and
+    nothing of her engagement touched, and no line said while they fire, the signal's own line
+    having
     named its guns. A gun due with none of hers to fire it (she carries none, every one is
-    dismounted or wrecked, or the sea shuts every port) is told once a signal in true words
+    dismounted or wrecked, the sea shuts every port, none is cast loose, or every one cast loose
+    is loaded) is told once a signal in true words
     (`signal.unfired`); a gun is fired when one is found, at that tick. Each tick of this
     World's ship, after the action's."""
     ship = world.ship
@@ -2015,6 +2025,13 @@ def _unfired_why(ship: Any, battery: Any) -> str:
     """Why no gun of hers can fire a signal's gun: the words of `signal.unfired`."""
     if battery is None:
         return "she carries no gun"
-    if not any(g.serves for g in ship.guns.values()):
+    serving = [g for g in ship.guns.values() if g.serves]
+    if not serving:
         return "every gun of hers is dismounted or wrecked"
-    return "the sea shuts every port"
+    shut = getattr(battery, "_shut", frozenset())
+    open_guns = [g for g in serving if g.id not in shut]
+    if not open_guns:
+        return "the sea shuts every port"
+    if not any(g.cast_loose for g in open_guns):
+        return "no gun of hers is cast loose to fire it"
+    return "every gun of hers cast loose is loaded"

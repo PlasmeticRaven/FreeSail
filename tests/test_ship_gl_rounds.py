@@ -229,13 +229,16 @@ def test_the_svgs_flash_and_plume_are_left_out_where_the_webgl_draws_them(
 
 
 def test_a_signals_guns_fired_by_the_game_are_drawn_on_a_fresh_page(gl_browser, tmp_path):
-    """A night signal flying fires its two guns in the game (`world.signals.fire_signal_guns`);
-    a page opened after they were fired draws their smoke from the state alone, as rounds of a
-    signal, at the ticks the game fired them."""
+    """A night signal flying fires its two guns in the game (`world.signals.fire_signal_guns`),
+    from her guns cast loose and empty (the lead's rule, nudge 288); a page opened after they
+    were fired draws their smoke from the state alone, as rounds of a signal, at the ticks the
+    game fired them."""
     game = LiveGame(tmp_path)
     try:
         game.driver.hold()
         with game.driver.lock:
+            for g in game.world.ship.guns.values():
+                g.cast_loose, g.loaded = True, None
             tick = game.world.clock.tick
             player_locker(game.world).flying.append(
                 Hoist(

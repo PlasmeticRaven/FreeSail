@@ -33,6 +33,13 @@ def _loads(world) -> dict[str, tuple]:
     }
 
 
+def _cast_loose_and_empty(world) -> None:
+    """Her guns cast loose, her hands at them, and none loaded: guns a signal's gun may be fired
+    from (the lead's rule, nudge 288: a secured gun, or one loaded with shot, fires no signal)."""
+    for g in world.ship.guns.values():
+        g.cast_loose, g.loaded = True, None
+
+
 @pytest.mark.parametrize(
     ("words", "guns"),
     [
@@ -78,11 +85,13 @@ def test_every_book_signal_that_names_a_gun_fires_one_and_no_other_does():
 
 def test_a_night_signals_guns_are_fired_by_the_game_from_her_lee_guns_and_touch_no_crew():
     """Made by night, the night book's "four guns and two lights, one over the other" fires its
-    four guns at its breaking out and five seconds apart, from her open guns on her lee side,
-    foremost first, kept as rounds of a signal and served; no gun's load, crew or count, nothing
-    of her engagement and no line of the log is touched by them; hauled down, it fires no more."""
+    four guns at its breaking out and five seconds apart, from her guns cast loose and empty on
+    her lee side, foremost first, kept as rounds of a signal and served; no gun's load, crew or
+    count, nothing of her engagement and no line of the log is touched by them; hauled down, it
+    fires no more."""
     w = _frigate(22)
     w.run(5)
+    _cast_loose_and_empty(w)
     said = w.submit("make the signal to tack")
     assert "four guns and two lights, one over the other" in said.text
     before = _loads(w)
@@ -104,10 +113,13 @@ def test_a_night_signals_guns_are_fired_by_the_game_from_her_lee_guns_and_touch_
     # served: the rounds of the last half minute, and each gun's last fired tick
     w2 = _frigate(22)
     w2.run(5)
+    _cast_loose_and_empty(w2)
     w2.submit("make the signal to tack")
     w2.run(90)
     h2 = next(h for h in S.player_locker(w2).flying if h.book == "night")
     snap = queries.snapshot(w2)
+    # no round is served before it is fired (the game reader's nudge 288), by its own count
+    assert snap["rounds"] and all(r["tick"] <= snap["tick"] for r in snap["rounds"])
     assert snap["rounds"] == [
         {"gun": g.id, "tick": h2.breaks_out + 5 * i, "moment": 0.0, "signal": True}
         for i, g in enumerate(lee[:4])
@@ -128,6 +140,7 @@ def test_a_repeated_signal_fires_its_guns_again_while_it_flies():
     pilot's judgement, now the game's), and no more once it is hauled down."""
     w = _frigate(22)
     w.run(5)
+    _cast_loose_and_empty(w)
     tick = w.clock.tick
     h = S.Hoist(
         book="night",
@@ -190,6 +203,7 @@ def test_a_signals_gun_due_with_every_gun_dismounted_is_told_once_and_fired_when
     guns at their moments."""
     w = _frigate(22)
     w.run(5)
+    _cast_loose_and_empty(w)
     for g in w.ship.guns.values():
         g.dismounted = True
     tick = w.clock.tick
@@ -223,12 +237,21 @@ def test_a_signals_gun_due_with_every_gun_dismounted_is_told_once_and_fired_when
 
 
 def test_the_words_of_a_signals_gun_unfired_say_why():
-    """The three causes in words: no gun at all, every gun dismounted or wrecked, and every
-    port shut by the sea (`ports`, which sets the battery's shut ports each tick from the sea
-    at the sills)."""
+    """The causes in words: no gun at all, every gun dismounted or wrecked, every port shut by
+    the sea (`ports`, which sets the battery's shut ports each tick from the sea at the sills),
+    and by the lead's rule (nudge 288) no gun cast loose, or every gun cast loose loaded."""
     w = _frigate(22)
     battery = G.battery_of(w.ship)
     assert S._unfired_why(w.ship, None) == "she carries no gun"
+    assert S._signal_guns_of(w.ship, battery) == []
+    assert S._unfired_why(w.ship, battery) == "no gun of hers is cast loose to fire it"
+    _cast_loose_and_empty(w)
+    gun = next(iter(w.ship.guns.values()))
+    gun.loaded = "round"
+    assert gun not in S._signal_guns_of(w.ship, battery)
+    for g in w.ship.guns.values():
+        g.loaded = "round"
+    assert S._unfired_why(w.ship, battery) == "every gun of hers cast loose is loaded"
     battery._shut = frozenset(w.ship.guns)
     assert S._signal_guns_of(w.ship, battery) == []
     assert S._unfired_why(w.ship, battery) == "the sea shuts every port"
@@ -240,15 +263,14 @@ def test_the_words_of_a_signals_gun_unfired_say_why():
 def test_a_fog_signal_fires_its_own_guns_and_a_gun_to_leeward_ordered_alone_is_as_it_was():
     """The lead's nudge 248: a signal made in fog fires the guns its own words say and no shot
     with them (the gunnery's "fire a gun to leeward" it once gave the battery beside them, a
-    shotted gun of the crews' at quarters, is gone), and that order given on its own does
-    exactly what it did: the gun to leeward named once and fired by its crew when it is ready,
-    a round of the action's count and not a signal's."""
+    shotted gun of the crews' at quarters, is gone), from her guns cast loose and empty. At
+    quarters, every gun cast loose is loaded, and none fires a signal; she is told so once (the
+    lead's rule, nudge 288). The order "fire a gun to leeward" given on its own does exactly what
+    it did: the gun to leeward named once and fired by its crew when it is ready, a round of the
+    action's count and not a signal's."""
     w = _frigate(10)
     w.run(5)
-    w.submit("beat to quarters")
-    w.run(5)
-    w.submit("cast loose the guns")
-    w.run(200)
+    _cast_loose_and_empty(w)
     battery = G.battery_of(w.ship)
     before, lines = battery.rounds_fired, len(w.log)
     said = w.submit("make the fog signal to heave to")
@@ -261,6 +283,21 @@ def test_a_fog_signal_fires_its_own_guns_and_a_gun_to_leeward_ordered_alone_is_a
     assert battery.single == [] and battery.rounds_fired == before
     assert not [e for e in w.log[lines:] if e.kind.startswith(("guns.", "action."))]
     assert [r[3] for r in battery.rounds] == [True] * len(battery.rounds)
+    assert all(g.loaded is None for g in w.ship.guns.values())
+    # at quarters, her guns cast loose and loaded by their crews: a signal fires none of them
+    w.submit("beat to quarters")
+    w.run(5)
+    w.submit("cast loose the guns")
+    w.run(200)
+    assert all(g.loaded is not None for g in w.ship.guns.values() if g.cast_loose)
+    lines = len(w.log)
+    w.submit("make the fog signal to heave to")
+    again = [x for x in S.player_locker(w).flying if x.book == "fog" and x is not h][-1]
+    w.run(again.breaks_out - int(w.clock.tick) + 30)
+    assert again.guns_fired == 0 and battery.rounds_fired == before
+    assert [e.text for e in w.log[lines:] if e.kind == "signal.unfired"] == [
+        f"No gun fired for the signal ({again.shown}): every gun of hers cast loose is loaded."
+    ]
     # the order on its own, as it was (`tests/test_practice_orders.py`'s word to fire)
     said = w.submit("fire a gun to leeward")
     assert said.kind == "guns.fire"
