@@ -36,6 +36,7 @@ Routes (`harbour_routes`):
                                            -> the game
     GET  /api/harbour/settings             the settings and where they are kept
     POST /api/harbour/settings             {settings} -> kept (no key, truth 7b-110)
+    GET  /api/harbour/view                 the view's table alone, for the game's page
     POST /api/harbour/desktop              {stations: [...], ship?, write?} -> the entries
                                            and the client's file as it would be; written
                                            only with write: true
@@ -2388,6 +2389,13 @@ def harbour_routes(h: Harbour) -> APIRouter:
                 },
             }
         )
+
+    @router.get("/api/harbour/view")
+    def api_view() -> JSONResponse:
+        """The view's table alone, for the game's page (package 135, step 3b): each part on or
+        off, and the hull's light. It names no place and no other setting."""
+        s, _error = h.settings_or_defaults()
+        return JSONResponse(settings_mod.view_table(s))
 
     @router.post("/api/harbour/settings")
     def api_settings_save(body: dict[str, Any]) -> JSONResponse:

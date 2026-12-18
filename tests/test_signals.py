@@ -156,6 +156,307 @@ def test_colours_are_a_state_and_the_lookout_reads_the_nation_shown():
         S.set_colours(c, nations, "purple", "", 0)
 
 
+def _at(hour: int, minute: int):
+    """The frigate on the plane at 50 N on 1 June 1805 (sunrise 03:56, sunset 19:58)."""
+    from datetime import datetime
+
+    from freesail.api.session import make_world
+    from freesail.core.world import Scenario
+
+    start = datetime(1805, 6, 1, hour, minute)
+    return make_world(
+        7, "data/ships/frigate-36.yaml", Scenario(wind_speed_kn=12.0, start_time=start)
+    )
+
+
+def _colours_lines(world) -> list[tuple[int, str]]:
+    return [(e.tick, e.text) for e in world.log if e.kind == "colours.hour"]
+
+
+def test_her_colours_come_down_at_sunset_and_go_up_at_sunrise_as_they_were():
+    """Package 135, step 3 (the lead's ruling 3, and nudge 239): her colours, her own or false,
+    are hauled down at sunset and hoisted at sunrise as they were, and shown by night only by
+    order or for the action; each on the sun's own tick, said in the log, and served to the view
+    as the flags are. A game begun by night begins with them down by the hour."""
+    from freesail.api import queries
+
+    w = _at(19, 55)
+    w.run(600)
+    sunset = next(e.tick for e in w.log if e.kind == "sun.set")
+    assert _colours_lines(w) == [(sunset, "The colours hauled down at sunset.")]
+    assert S.player_locker(w).colours.state == "none" and queries.snapshot(w)["flags"] == []
+    # a game begun by night: down by the hour from her first tick, then up on the sun's tick
+    m = _at(3, 50)
+    assert S.player_locker(m).colours.state == "none" and queries.snapshot(m)["flags"] == []
+    assert S.down_by_the_hour(S.player_locker(m).colours)
+    m.run(600)
+    sunrise = next(e.tick for e in m.log if e.kind == "sun.rise")
+    assert _colours_lines(m) == [(sunrise, "The colours hoisted at sunrise.")]
+    assert S.player_locker(m).colours.state == "shown"
+    # what flies where set at once, as at an order of the colours (`flags.refresh_world`)
+    assert [f["name"] for f in queries.snapshot(m)["flags"]] == ["red ensign", "red pendant"]
+    # false colours come down at sunset, the nation kept, and go up again at sunrise as false
+    f = _at(19, 50)
+    f.submit("hoist French colours")
+    f.run(900)
+    sunset = next(e.tick for e in f.log if e.kind == "sun.set")
+    assert _colours_lines(f) == [(sunset, "The colours hauled down at sunset.")]
+    assert S.player_locker(f).colours.state == "none" and queries.snapshot(f)["flags"] == []
+    assert S.colours_by_the_hour(f, rising=True) == "The colours hoisted at sunrise."
+    colours = S.player_locker(f).colours
+    assert (colours.state, colours.nation) == ("false", "france")
+    flown = [flag["name"] for flag in queries.snapshot(f)["flags"]]
+    assert flown == ["tricolour ensign", "French pendant"]
+
+
+def test_her_colours_moved_by_an_order_stand_through_the_sunset_and_the_sunrise():
+    """Package 135, step 3 (the lead's ruling 3, and nudge 239): an order's colours stand.
+    Colours hoisted in the night are not hoisted again at sunrise; colours hauled down by order,
+    in the night or before the sunset, stay down at the dawn."""
+    n = _at(3, 50)
+    n.run(5)
+    n.submit("hoist the colours")
+    n.run(600)
+    assert _colours_lines(n) == [] and S.player_locker(n).colours.state == "shown"
+    d = _at(3, 50)
+    d.run(5)
+    assert d.submit("haul down the colours").text.endswith("they stay down by order.")
+    d.run(600)
+    assert _colours_lines(d) == [] and S.player_locker(d).colours.state == "none"
+    e = _at(19, 50)
+    e.submit("haul down the colours")
+    e.run(900)
+    assert _colours_lines(e) == [] and S.player_locker(e).colours.state == "none"
+    assert S.colours_by_the_hour(e, rising=True) is None
+    assert S.player_locker(e).colours.state == "none"
+
+
+@pytest.mark.parametrize("apart", [0, 1], ids=["the same tick", "a tick apart"])
+def test_an_order_to_hoist_and_one_to_haul_down_on_the_hours_tick_leave_them_down(apart):
+    """The game reader's nudge 280: a game begun by night has her colours down by the hour from
+    its first tick. "hoist the colours" and then "haul down the colours", on that tick or a tick
+    after, leave them down by order, and they are not hoisted at sunrise. On the same tick the
+    hour's mark outlived the hoist, and they went up at sunrise against the order."""
+    n = _at(3, 50)
+    assert S.down_by_the_hour(S.player_locker(n).colours) and n.clock.tick == 0
+    n.submit("hoist the colours")
+    assert S.player_locker(n).colours.state == "shown"
+    if apart:
+        n.run(apart)
+    n.submit("haul down the colours")
+    colours = S.player_locker(n).colours
+    assert (colours.state, colours.since) == ("none", apart)
+    assert not S.down_by_the_hour(colours)
+    n.run(600)
+    assert any(e.kind == "sun.rise" for e in n.log)
+    assert _colours_lines(n) == [] and S.player_locker(n).colours.state == "none"
+
+
+def test_any_setting_of_the_colours_ends_the_hours_marks():
+    """The hour's marks (the tick the sun hauled them down, the state it kept, and the tick of
+    colours left flying for the action) stand only while nothing has moved the colours since:
+    every setting of them, to every state and on the mark's own tick, ends all three (the game
+    reader's nudge 280)."""
+    nations = load_nations()
+    for state in S.COLOURS_STATES:
+        c = S.Colours()
+        S.set_colours(c, nations, "shown", "france", 7)
+        c.by_hour, c.hour_state, c.held_for_action = 7, "shown", 7
+        S.set_colours(c, nations, state, "france", 7)
+        assert (c.by_hour, c.hour_state, c.held_for_action) == (None, "", None), state
+
+
+def _a_night_action(by_day: str | None = None, by_night: str | None = None, strike=False):
+    """The King's cutter of the action truths (`test_known_truths`) at 20:05 on 12 June 1805,
+    the sun setting at 20:07:31, beaten to quarters and her guns cast loose after it (nudge
+    244); then a French cutter crewed a third of a cable off her starboard beam, engaged, and
+    fired on by night. `by_day` is an order given before the sunset, `by_night` one after the
+    guns are cast loose, and `strike` strikes her colours after it."""
+    import dataclasses
+    import math
+    from datetime import datetime
+
+    from freesail.api.session import make_world
+    from freesail.combat.action import strike as strike_colours
+    from tests.test_known_truths import SEED, _a_cutter_crewed, _action_scenario, _guns_ready
+
+    start = datetime(1805, 6, 12, 20, 5)
+    scenario = dataclasses.replace(_action_scenario(), start_time=start)
+    w = make_world(SEED, "data/ships/cutter.yaml", scenario)
+    assert w.daylight == "day" and S.player_locker(w).colours.state == "shown"
+    if by_day:
+        w.submit(by_day)
+    w.run(200)
+    assert any(e.kind == "sun.set" for e in w.log) and not S.at_quarters(w.ship)
+    _guns_ready(w)
+    assert any(e.kind == "sun.set" for e in w.log) and w.daylight != "day"
+    assert S.at_quarters(w.ship)
+    if by_night:
+        w.submit(by_night)
+    if strike:
+        strike_colours(w, by_rule=False, words="by the test")
+    heading = float(w.ship.heading)
+    _v, enemy = _a_cutter_crewed(w, math.degrees(heading) + 90.0, 60.0, nation="france")
+    enemy.ship.dyn.heading = heading
+    w.submit("hold your fire")
+    w.run(65)
+    w.submit("engage her to starboard")
+    w.submit("fire")
+    w.run(70)
+    return w
+
+
+def _kinds(world, *kinds: str) -> list[str]:
+    return [e.kind for e in world.log if e.kind in kinds]
+
+
+@pytest.mark.parametrize("by_day", [None, "hoist French colours"], ids=["own", "false"])
+def test_a_ship_opening_fire_by_night_hoists_her_true_colours_and_turns_no_port(by_day):
+    """The lead's nudge 239, item 1, and nudge 244's second bound: beaten to quarters after the
+    sunset with her colours down by the hour alone, her own or false ones hauled down at sunset,
+    they stay down until her first shot hoists her true colours for the action, one line in
+    the log, before the shot is judged; `_recognition`'s rule is unchanged, and the shot is no
+    pirate's act. On step 3's first hash, the colours down by the hour, it was. Hoisted for the
+    action, they come down by the hour once she pipes down (nudge 244)."""
+    w = _a_night_action(by_day=by_day)
+    sunset = next(e.tick for e in w.log if e.kind == "sun.set")
+    beat = next(e.tick for e in w.log if e.kind == "crew.quarters")
+    fired = next(e.tick for e in w.log if e.kind == "action.fired")
+    hoisted = [e for e in w.log if e.kind == "colours.action"]
+    assert [e.text for e in hoisted] == [
+        "The colours hoisted for the action: British colours, the red ensign."
+    ]
+    assert _colours_lines(w) == [(sunset, "The colours hauled down at sunset.")]
+    assert sunset < beat < hoisted[0].tick <= fired
+    colours = S.player_locker(w).colours
+    assert (colours.state, colours.nation, colours.fired_under_false) == ("shown", "britain", None)
+    assert _kinds(w, "action.false_colours", "action.unrecognised") == []
+    assert "outlaw" not in w.ship.extra
+    # the action over: piped down, they come down by the hour, and go up at sunrise
+    w.submit("cease firing")
+    w.submit("pipe down")
+    w.run(3)
+    assert not S.at_quarters(w.ship)
+    down = [t for t, _text in _colours_lines(w) if t > sunset]
+    assert _colours_lines(w)[1:] == [(down[0], "The colours hauled down, the sun being set.")]
+    assert S.player_locker(w).colours.state == "none"
+    assert S.colours_by_the_hour(w, rising=True) == "The colours hoisted at sunrise."
+    assert (colours.state, colours.nation) == ("shown", "britain")
+
+
+def _at_quarters_at_sunset(order: str | None = None):
+    """The frigate of `_at` at 19:55, `order` given and beaten to quarters before the sunset
+    (its tick at 19:59), and run five minutes into the dusk at quarters; with the flags served
+    before the sunset."""
+    from freesail.api import queries
+
+    w = _at(19, 55)
+    if order:
+        w.submit(order)
+    w.submit("beat to quarters")
+    w.run(5)
+    before = queries.snapshot(w)["flags"]
+    assert before and not any(e.kind == "sun.set" for e in w.log)
+    w.run(295)
+    assert any(e.kind == "sun.set" for e in w.log) and S.at_quarters(w.ship)
+    return w, before
+
+
+@pytest.mark.parametrize(
+    "order, state, nation, flown",
+    [
+        (None, "shown", "britain", ["red ensign", "red pendant"]),
+        ("hoist French colours", "false", "france", ["tricolour ensign", "French pendant"]),
+    ],
+    ids=["own", "false"],
+)
+def test_at_quarters_at_sunset_her_colours_stay_up_until_she_pipes_down(
+    order, state, nation, flown
+):
+    """The lead's nudge 244, its first and last bounds: at quarters at sunset, and never firing,
+    her colours stay up while she is at quarters, false ones as her own; piped down, they come
+    down with the hour's own line, once, and go up at sunrise as they were."""
+    from freesail.api import queries
+
+    w, before = _at_quarters_at_sunset(order)
+    colours = S.player_locker(w).colours
+    assert _colours_lines(w) == [] and (colours.state, colours.nation) == (state, nation)
+    assert queries.snapshot(w)["flags"] == before
+    w.submit("pipe down")
+    w.run(3)
+    piped = next(e.tick for e in w.log if e.kind == "crew.piped_down")
+    lines = _colours_lines(w)
+    assert lines == [(lines[0][0], "The colours hauled down, the sun being set.")]
+    assert piped <= lines[0][0] <= piped + 1
+    assert colours.state == "none" and queries.snapshot(w)["flags"] == []
+    # once: beaten to quarters and piped down again by night, nothing more is said
+    w.submit("beat to quarters")
+    w.run(5)
+    w.submit("pipe down")
+    w.run(5)
+    assert _colours_lines(w) == lines and colours.state == "none"
+    assert S.colours_by_the_hour(w, rising=True) == "The colours hoisted at sunrise."
+    assert (colours.state, colours.nation) == (state, nation)
+    assert [f["name"] for f in queries.snapshot(w)["flags"]] == flown
+
+
+@pytest.mark.parametrize("how", ["struck", "hauled down by order"])
+def test_at_quarters_across_the_sunset_colours_struck_or_hauled_down_by_order_stay_down(how):
+    """The lead's nudge 244, its third bound: colours left up at quarters across the sunset,
+    then struck or hauled down by an order, stay so when she pipes down and at sunrise; the
+    hour says nothing of them."""
+    from freesail.combat.action import strike as strike_colours
+
+    w, _before = _at_quarters_at_sunset()
+    if how == "struck":
+        strike_colours(w, by_rule=False, words="by the test")
+    else:
+        assert w.submit("haul down the colours").kind == "colours.changed"
+    w.run(5)
+    state = S.player_locker(w).colours.state
+    assert state == ("struck" if how == "struck" else "none")
+    w.submit("pipe down")
+    w.run(5)
+    assert not S.at_quarters(w.ship) and _colours_lines(w) == []
+    assert S.colours_by_the_hour(w, rising=True) is None
+    assert S.player_locker(w).colours.state == state
+
+
+@pytest.mark.parametrize("when", ["by_day", "by_night"])
+def test_colours_hauled_down_by_order_stay_down_in_action_and_the_shot_still_outlaws(when):
+    """The lead's nudge 239, item 1's bound: colours hauled down by an order, before the sunset
+    or after it, stay down when she opens fire, and the shot is what the law says: a pirate's
+    act under no colours, told once, the ports' stance turned."""
+    w = _a_night_action(**{when: "haul down the colours"})
+    assert _kinds(w, "colours.action") == []
+    assert S.player_locker(w).colours.state == "none"
+    assert _kinds(w, "action.false_colours") == ["action.false_colours"]
+    assert "under no colours" in str(w.ship.extra.get("outlaw"))
+
+
+def test_a_struck_ship_does_not_hoist_her_colours_by_night():
+    """The lead's nudge 239, item 1's bound: struck stays struck. Her colours struck after the
+    sunset are not hoisted for the action, nor by the sun at its rising."""
+    w = _a_night_action(strike=True)
+    assert _kinds(w, "colours.action") == [] and _kinds(w, "action.fired") == []
+    assert S.player_locker(w).colours.state == "struck"
+    assert S.colours_for_the_action(w) is None and S.colours_by_the_hour(w, rising=True) is None
+    assert S.player_locker(w).colours.state == "struck"
+
+
+def test_her_top_lights_are_hoisted_by_their_verbs_form():
+    """Fault 112 (the lead's nudge 239, item 2): `hoist the lights` reads its form by its verb;
+    by its place in the table it read `haul down the signal`'s, matched nothing, and every
+    light hoisted was the stern lantern, the top lights too."""
+    w = _at(23, 0)
+    w.submit("hoist the top lights")
+    assert S.player_locker(w).lights == "top lights"
+    w.submit("hoist the lights")
+    assert S.player_locker(w).lights == "stern lantern"
+    w.submit("hoist the top lights")
+    assert S.player_locker(w).lights == "top lights"
+
+
 def test_a_far_vessel_under_false_colours_is_made_out_as_the_nation_she_shows():
     from tests.test_brains import put, world_at
 

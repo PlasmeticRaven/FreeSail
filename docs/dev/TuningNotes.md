@@ -46969,6 +46969,7 @@ New: the guard of each of today's files' heave-to (`tests/test_heave_to_guard.py
 
 ### The guard of today's files (A6)
 `tests/test_heave_to_guard.py` holds each of today's twenty-two files' heave-to at one wind. Each file is settled in 15 kn by day on truth 7-722's road (seed 7, all hands called, plain sail braced sharp up on the starboard tack, half an hour run and ten minutes more trimmed every two), then `heave to` and fifteen minutes run. The guard holds every line with its tick from the order, the count of each kind, her hove-to record, and her way and head at the end, written out as states and counts and not as a digest. It was written out by a scratch harness that runs each file as above, and was read file by file before it was committed. Generated on the hash's tree, on its base `55622aea` and on the trunk `70dd81c0`, the three are byte for byte the same. A file held and gone fails; a file added since is not held (her two, when they land, are her own builder's to hold). A change that says another rig's "Hove to" ten seconds late fails here.
+
 ## Package 135, step 2: the seats' step (2026-12-11)
 
 Each seat's picture and chart is drawn from its own ship by the server's own painter
@@ -47187,3 +47188,383 @@ Without figures the plan is the trunk's. No new number is introduced.
 - `test_ports`, the stranger: 1.40 nm from the quay under A, 1.15 nm on the trunk. Her boat is back at 11:44:01 under A, 11:37:01 on the trunk. The ruling (a) edit of 10:37 is kept.
 
 These are for the lead's reader to pass.
+
+
+## Package 135, step 3: the frame and the light (2026-12-12)
+
+The plan's step 3 (`docs/design/Plan-Package135-Steps.md`, on the package's plan branch), with
+the lead's rulings of nudges 205 to 208 and the sun's rule of nudge 237. The view behind
+`?view=webgl` opens in the orbit at home, carries the pilot's eye, sea, placing, lanterns, haze
+and hull light, and draws the sun the engine serves. The engine serves the sun, her lights and
+her night signals in the snapshot, and hauls her colours down at sunset and hoists them at
+sunrise. The rules' fingerprint moves (`core.world.fingerprint_of`): dfe98f0968a3a8eb on step 2
+(0e7c5565), 4ad727cc496dd152 on the hash. Every picture is on the suite's Chromium (SwiftShader), at
+one pixel to the page's pixel unless named.
+
+### The sun served (the lead's ruling, nudge 237), and the view's easing
+
+- **The figures, as named constants** (`freesail/core/sun.py`), so that the owner may overturn
+  them: `SERVED_ALTITUDE_STEP_DEG = 0.1`, `SERVED_BEARING_STEP_DEG = 1.0`, `SERVED_EVERY_S = 60`.
+  The World works the sun on the tick its game minute begins, from her place on that tick, and
+  keeps it with the minute it stands for (`World.sun_served`); the snapshot serves what was kept.
+- **The view's easing** (`client/app.js`, `takeSun` and `sunDrawn`; `SUN_EASE_S = 60`): a sun
+  served for the minute after the last is eased to from the sun drawn at that moment, linearly
+  in bearing (the short way round) and altitude, over 60 s of the game's clock from the minute's
+  tick. The fraction is held to 1, so the drawn sun never passes the served; it reaches each
+  served value a minute after it is served. A fresh page, or a clock moved on by more than a
+  minute or moved back, draws the served sun at once. Held, the clock does not move, and nor
+  does the drawn sun.
+- **The bearing stepping a degree and holding:** measured with the engine's sun
+  (`Sun.served`, every minute of the day from the sun at −1°), the served bearing holds between
+  its whole-degree steps for (shortest to longest, and the mean, in minutes):
+
+  | Where, and the day | Sun under 10° | 10° to 40° | Over 40° |
+  |---|---|---|---|
+  | 37.5° N, 14 June | 1 to 7, mean 6.5 | 6 to 8, mean 7.2 | 1 to 7, mean 2.5 |
+  | 50° N, 21 June | 1 to 6, mean 5.2 | 4 to 6, mean 5.3 | 1 to 5, mean 2.8 |
+  | 50° N, 21 December | 4 to 6, mean 4.9 | 4 to 5, mean 4.3 | (the sun never so high) |
+
+  The hold of a minute under 10° is the first, cut short where the count begins; over 40° it is
+  near noon, where the bearing turns fastest.
+  So the drawn sun, and her shadows with it, creep for one game minute after each step of a
+  degree and then stand for four to seven minutes while the sun is low. The altitude's tenth
+  steps about every 35 to 48 s near the horizon, so at a low sun the altitude moves most
+  minutes while the bearing stands.
+- **What I would change: nothing within the ruling.** Easing over the last hold's length would
+  smooth the creep into a steady turn, but the drawn sun would then run up to seven minutes
+  behind the served, against the ruling's minute. Smoother is only to be had by a finer bearing,
+  (b'), which is the lead's to weigh (below).
+
+### The low sun, a whole degree beside a tenth (n236b, n237)
+
+The view draws no land and no other ship until steps 6 and 7, so the check is her own rig and
+her shadow over the water; steps 6 and 7 look again with the coast and the other ships. The
+frigate in the first pair's pose (off Cartagena, the clock held), the sun put by the tester's
+switch at 2° and at bearings of 300.0°, 300.1° and 301.0° (`&sun=`):
+
+| View | Pixels changed by 0.1° | Pixels changed by 1.0° |
+|---|---|---|
+| The fixed view, facing 90° | 245 (0.065%) | 1,319 (0.35%) |
+| The orbit, facing 135°, tilted 20°, zoomed 0.6 | 1,038 (0.28%) | 4,229 (1.13%) |
+
+The long shadows' edges on the water move 2 to 6 px for a degree at the view's edge (columns
+600, 750 and 900) and 1 px or less for a tenth. **A degree shows**, as a small creep of the
+long shadows, so it is brought back to the lead by the ruling's own word, and (b') is weighed
+again there. The picture: `docs/design/pictures/package135-step3/s3-sun-low-a-whole-degree.webp`.
+
+### 1b's seams in her shadow, mended at the cause
+
+The acne where her strips meet came from the shadow's lift, a fixed 1.5 texels along the face's
+normal (`SHADOW_LIFT`), too little where her face turns from the sun and its depth in the map
+slopes steeply. Mended: the lift is SHADOW_LIFT texels where the face is square to the sun,
+over the cosine as it turns away, to at most `SHADOW_LIFT_MOST = 8` texels (`client/shipgl.js`,
+`SHADOWED`). Measured on the tartane with her bouffette, at eight facings, the sun at 115° and
+35°: pixels differing from a fixed lift of 8 texels by more than 12 in the three channels'
+sum (8 texels lifts every seam clear):
+
+| The lift | Pixels apart from 8 texels | Pixels in shadow |
+|---|---|---|
+| Old: 1.5 texels, fixed (the pilot's) | 134,587 | 228,795 |
+| A fixed 4 texels | 42,940 | |
+| New: 1.5 over the cosine, to 8 | 28,481 | 130,741 |
+| A fixed 8 texels | 0 | 122,816 |
+
+The sails' true shadows, the arcs one sail casts on another, stand in every one. A fixed 8
+texels lifts the shadow off the faces square to the sun as well, where the lift grown by the
+cosine keeps them. The picture, old and new beside the pilot's:
+`docs/design/pictures/package135-step3/s3-tartane-seams-before-after-pilot.webp`.
+
+### The figures' pass, weighed at the picture's samples, and not built
+
+1b found the jib and the fore topmast staysail named wrongly where the picture is read (the
+figures' pass reads one sample, the pixel's centre). Weighed: a pass of 2 by 2 samples to a
+pixel, the figure the majority's, against the centre alone, on the frigate under working sail.
+The pixels where the centre is not the majority:
+
+| Facing | Of the pixels drawn | Of them, the jib's or the fore topmast staysail's |
+|---|---|---|
+| 120° | 502 of 113,155 | 323 |
+| 60° | 330 | 178 |
+| 90° | 325 | 199 |
+| 270° | 332 | 207 |
+
+The pass takes a median 3.5 to 3.8 ms at one sample and 6.0 to 7.1 ms at four. Where the two
+sails overlap, a pixel's samples fall on both, and the majority still names one; the pass's
+time nearly doubles for a third of a percent of the pixels. **Not built;** the lead's to weigh.
+Seen with it: the words name "fore topmast_staysail", the key's underscore unturned (before
+this step, and not mended here).
+
+### The driver's stall
+
+The browser's "GPU stall due to ReadPixels" is given four times by each fresh browser (once
+with the clock held, three times running), in the fixed view, in the orbit and with the light
+off alike. The page calls `readPixels` no time in any of them; the frame loop adds no read. The
+warning is the browser's own, at its start.
+
+### Pins moved, old beside new (n237: her colours by the hour)
+
+Each long day pinned in the tests was run on step 2 (0e7c5565) and on step 3, and its whole log
+read event by event. On step 3 each is step 2's log, line for line, data and all, with the
+colours' lines alone added where her day crosses sunset or sunrise (`colours.hour`, ROUTINE). No
+state, tick or other line moves.
+
+| The day | Step 2 | Step 3 | The lines added |
+|---|---|---|---|
+| `GATE_5A_DAY` (`tests/test_known_truths.py`) | 683, 1ff738c8bf48ed2d | 685, e51b6cee436d8eae | hauled down 56986, hoisted 85195 |
+| `TRIAL_STATION_STRANGER` (`tests/test_captain_trials.py`) | 818, 44c4e7636c10355d | 819, 843b7eacc0707614 | hauled down 57697 |
+| `TRIAL_STATION_LEE_SHORE` (the same) | 1591, ed2d603670162bf4 | 1592, f2bcbafd225aaca0 | hauled down 57651 |
+| The stranger's first day, the same fixture (not pinned) | 713, 8d9c62f1ae992f6b | the same | none (no crossing) |
+| `GATE_5B_THICK` (`tests/test_known_truths.py`) | 474, 631bf1138e0f502e | the same | none |
+
+The lee shore's digest is not asserted (the lead at package 88); its line count is, and moves.
+Its pinned comment's 6e88e97cbdffac7b was already stale on step 2 here (ed2d603670162bf4). The
+old letters' save (`tests/test_letters.py`) and the officer's brief (`tests/test_officer.py`)
+pass unmoved. The other long days, the trunk and step 2 beside step 3, are in the report's
+section 0 from the tiers.
+
+### Step 3's second hash (nudge 239): the shot by night, the top lights, a game begun by night
+
+The lead's nudge 239 ruled step 3's questions: items 1, 2 and 4 built here, the sun's whole
+degree standing. The rules' fingerprint moves again: 4ad727cc496dd152 on the first hash
+(44d95e36), 2c71b53dad58cc3f on this one. Each rule of the game here is the owner's to overturn,
+and each lives in one function:
+- her colours by the hour, her own or false, down at sunset and up at sunrise as they were:
+  `freesail/world/signals.py`, `colours_by_the_hour` (false colours stood at sunset on the
+  first hash; they come down now);
+- her true colours hoisted for the action at a shot fired while they are down by the hour alone:
+  `colours_for_the_action`, called from `freesail/combat/action.py`, `_colours_for_the_action`;
+  struck stays struck, and colours hauled down by order stay down;
+- a game begun by night begins with them down by the hour unless the scenario says:
+  `player_locker`, with `World.began_in` (`freesail/core/world.py`);
+- an order's colours stand: `freesail/orders/signals.py`, `_haul_down_colours`, which takes
+  colours down by the hour into the order's keeping;
+- what flies where is set again at once when the sun or the action moves her colours
+  (`_flags_follow`), as at an order;
+- fault 112: `hoist the lights` reads its form by its verb, and the top lights are hoisted.
+
+**Every pinned long day, the first hash (44d95e36) beside this one: the same.** There are 20
+logs of 17 tests, each the same event for event (the report's section 5 lists them). None
+fights or begins by night. The two squadron files' days, truths 7-154 and 7-155, are the same
+in every hull's log. On both hashes the blockade's commodore shows her top lights at 38640: a
+ship under the squadron's orders performs that order by its words (`far_perform`), and fault
+112's form was never on her road.
+
+**Pins moved: the first hash's colours by the hour, left behind there.** Nine days failed on
+44d95e36 as they do here before the move: the colours' lines at sunset and sunrise, one to four
+a day, were added to days whose pins the first hash did not move. Each new log is step 2's
+(0e7c5565) event for event, its tick, kind, words and data, with the colours' lines alone
+added. Truth 77 and the fake captain's lines follow the cruise's and the merchant's pins.
+
+| The pin | Step 2 | Now | The lines added (tick) |
+|---|---|---|---|
+| `GATE_5B_LINES`, `_DIGEST` | 751, d3792881deae512b | 752, 37f536d64462baa6 | down 58060 |
+| `GATE_5B_SCHOONER_LINES`, `_DIGEST` | 790, bdb723da75ff6a69 | 791, 7016a563d1e34f31 | down 58060 |
+| `GATE_5C_CRUISE_LINES`, `_DIGEST` | 2268, 2d6f7f84bed551da | 2272, fd440ab13c88234a | down 50841, 137238; up 79271, 165777 |
+| `GATE_5C_MERCHANT_LINES`, `_DIGEST` | 3139, fdae7756e8885464 | 3141, af2743b60faff292 | down 54259; up 82722 |
+| `GATE_6A_INTENT_LINES`, `_DIGEST` | 2108, de33d6ed41f12624 | 2110, a9852f60ae096994 | down 54277; up 82776 |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (its lines the merchant's and 12) | 3151, f6b4bac4104526ad | 3153, 0759b38cdc3c2bea | down 54259; up 82722 |
+| `TRIAL_STATION_GALE_LINES`, `_DIGEST` | 1749, e33d489c0666e887 | 1750, f3142a6028431da4 | down 57582 |
+| `TRIAL_TRADE_STRANGER_LINES`, `_DIGEST` | 1347, b671f1c835ad9076 | 1348, 41d9f99dada4391e | down 57820 |
+| `TRIAL_TRADE_THICK_LINES`, `_DIGEST` | 429, 254ad5d9aa78d1ce | 430, 230c27ef633c1df3 | down 50976 |
+
+
+## Package 135, step 3 merged with package 136 (2026-12-12)
+
+Step 3's fourth hash (71c7c067) with the trunk merged at 21cb4e84: package 136 (friend and foe,
+the fight's small words) and the lead's nudges 247 and 248. The two met in nine pinned long days
+alone, each moved by both: step 3's colours by the hour and 136's lookout. The rules'
+fingerprint is a9b641329046f560 on the merged tree (16ec5d91326c79b1 on 71c7c067,
+96d392e93f19597c on the trunk).
+
+**How measured, not worked out by reading.** The ten tests that sail the nine days (truth 77
+reads two of them) were run whole on three trees: step 3, the trunk, and the merged tree. Every
+log was written out line by line, its tick, kind, words and data, and the merged tree's set beside
+each of the other two.
+
+**Each merged day is the trunk's, line for line, with step 3's colours lines added**, at the
+ticks step 3's own notes give (above); nothing else differs, in words, tick or data. **And it is
+step 3's with 136's lines added**, as 136's notes give them (its pass 2's table): the lookout's
+lines of a sail standing towards her, and of the guns run out, and the report of one; on the
+station stranger, also 136's lines of the private signal's reply (four out and five in by their
+words), and the sixteen downstream that differ in their data alone at the digest's nine figures.
+No colours line falls on a line 136 moved.
+
+| The pin | Step 3 | The trunk (136) | Merged | Step 3's lines (tick) | 136's lines |
+|---|---|---|---|---|---|
+| `TRIAL_STATION_STRANGER_LINES`, `_DIGEST` | 819, 843b7eacc0707614 | 819, 77e6037f2107c3f8 | 820, a705bbf489e4fde2 | down 57697 | the private signal's reply and the lookout's (its passes 1 and 2) |
+| `TRIAL_TRADE_STRANGER_LINES`, `_DIGEST` | 1348, 41d9f99dada4391e | 1354, 0b1dc5860e8812ab | 1355, b19cdf22cb1015db | down 57820 | seven: the lookout's six and the report |
+| `TRIAL_TRADE_THICK_LINES`, `_DIGEST` | 430, 230c27ef633c1df3 | 431, 2a7827a0c5c7f9f1 | 432, 5352bffc8784e977 | down 50976 | two |
+| `GATE_5B_LINES`, `_DIGEST` | 752, 37f536d64462baa6 | 753, 6a9b0a33e23385b7 | 754, 462777cb2aaf14fe | down 58060 | two |
+| `GATE_5B_SCHOONER_LINES`, `_DIGEST` | 791, 7016a563d1e34f31 | 791, 12b707c5f095cb57 | 792, d0a0c74f5501b439 | down 58060 | one |
+| `GATE_5C_CRUISE_LINES`, `_DIGEST` (and truth 77) | 2272, fd440ab13c88234a | 2274, 3072cf0b83a8bee2 | 2278, feb705e62627619f | down 50841, 137238; up 79271, 165777 | six |
+| `GATE_5C_MERCHANT_LINES`, `_DIGEST` (and truth 77) | 3141, af2743b60faff292 | 3144, 1523532f018480c4 | 3146, e8321fad7e412b0a | down 54259; up 82722 | five |
+| `GATE_6A_INTENT_LINES`, `_DIGEST` | 2110, a9852f60ae096994 | 2111, bf2abd9170d3c4b6 | 2113, c67b8d961428b7ef | down 54277; up 82776 | three |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (truth 78; the merchant's lines and 12) | 3153, 0759b38cdc3c2bea | 3156, 5ad83f27ccd6e5f9 | 3158, 7787a32ea862fa9e | down 54259; up 82722 | the merchant's five |
+
+The station stranger's second log (the station again, from 9000), not pinned, is the trunk's on
+the merged tree, 714 lines (713 on step 3): 136's lines there, and no colours line. The trade
+stranger's second log (from 5100), not pinned, is step 3's, 1364 lines (1363 on the trunk): its
+colours line, and no line of 136's.
+
+**The other pinned days sailed on the merged tree pass, each as one side left it.** Gate 5a's
+day (685, e51b6cee436d8eae), the gale with sea room (1750, f3142a6028431da4), Ushant under her
+lee (1592, f2bcbafd225aaca0), the passage in thick weather (474, 631bf1138e0f502e) and the
+blockade's day (truth 7-154; 942, d60f4799ef02181a) are step 3's: 136 moved none of them. The
+squadron's day (truth 7-155), pinned by no digest, is the trunk's line for line in all four of its
+logs (216, 506, 245 and 393 lines; step 3's 215, 506, 243 and 427): 136 moved it, the private
+signal's reply made at once by the signal hands, and step 3 adds nothing to its two hours by day.
+
+## Package 135, step 3 merged with the trunk at cc672108 (2026-12-18)
+
+Step 3 (7fc11fc6) with its dressing mend (below), and the trunk merged at cc672108: the tack
+reading's wear with its own end (the lead's nudges 249 to 251), package 144's trials, package
+147's heights of the western Channel, the polacre's heave-to, and the owner's words since. The
+lead's nudge 257 named the two days the two meet in: the station gale and Ushant under her lee.
+The rules' fingerprint on the merged tree is given in the merge's report; it is
+775d1e9b700d1bce on step 3 with the mend and eea5b7b34bf066e3 on the trunk.
+
+**How measured, not worked out by reading.** The two tests were sailed whole on the trunk and on
+the merged tree, and every log written out line by line, its tick, kind, words and data. The
+merged tree's logs were set beside the trunk's and beside step 3's with the mend (sailed the same
+way for nudge 257). A trial merge with the trunk at 50c07e4d gave the same two logs byte for byte.
+
+**Each day is the trunk's with step 3's colours line added, and step 3's with the trunk's wear
+words**; nothing else differs, in words, tick or data. The colours are hauled down at sunset by
+the hour (step 3's rule, its notes above); the wear that ends with way astern says so (the
+trunk's, nudges 249 and 251). Neither falls on a line the other moved.
+
+| The pin | Step 3 | The trunk | Merged | Step 3's line (tick) | The trunk's line (tick) |
+|---|---|---|---|---|---|
+| `TRIAL_STATION_GALE_LINES`, `_DIGEST` | 1750, f3142a6028431da4 | 1749, ae39c66eeca93425 | 1750, eee052c5279e5ab0 | "The colours hauled down at sunset." (57582) | the wear's "; she has sternway yet." (36704) |
+| `TRIAL_STATION_LEE_SHORE_LINES` (its digest not asserted) | 1592, f2bcbafd225aaca0 | 1591, c8bc661526e3ea55 | 1592, 8d683f0dbe140dbf | "The colours hauled down at sunset." (57651) | the wear's "; she has sternway yet." (8346) |
+
+### The dressing at sunset with her colours down by the hour (step 3's tiers on 7fc11fc6)
+
+Step 3's tiers found two faults of its own colours by the hour, in one test of the flags'
+drawings and in truth 7-504. With her colours hauled down by the sun, the dressing came down in
+the words of colours hauled down by order ("a ship is not dressed with her colours down"), and
+'dress ship' by night was refused for her colours before the night. Mended at the cause:
+`flags.dressing_tick` takes the sunset's words where her colours are down by the hour alone
+(`signals.down_by_the_hour`), and `orders/signals._dress` tells a ship by night that she dresses
+by day before it tells her to hoist her colours. No pin moved: the two days above, sailed with the
+mend, are step 3's line for line.
+
+## Package 135, step 3: its frame test's two waits (2026-12-18)
+
+The same kind as carried fault 139 (the lead's nudges 267 and 268), in step 3's own test,
+`tests/test_ship_gl_frame.py`. The sun as the clock runs ran the clock four seconds by the
+machine's clock and then asked for more than twenty frames drawn. On d868379e's slow run, beside
+fault 139's measures, the page drew 19 and the test failed (`assert 19 > 20`).
+- **The sun's frames.** The clock now runs four seconds and on until more than twenty frames are
+  drawn, within a minute: a tripwire, the assertion the same. A page just opened drew 4 to 7
+  frames in its first four seconds, and its twenty-first after 6.4 to 8.1 s, at a load of 10 to
+  12 on four cores (a scratch test, not committed).
+- **The orbit's wheel** waited fifty milliseconds before it read the frame. It now waits for the
+  frame, within thirty seconds. The wheel's handler draws it at once; 0.34 to 0.48 s passed from
+  the wheel's call to the frame read, at the same load.
+- The file's thirteen tests passed three times of three at a load of 13 to 14.
+
+## Package 135, step 3 merged with the trunk at acaa7d02 and with carried fault 139 (2026-12-18)
+
+Step 3 at d868379e with its frame test's waits (above), merged with carried fault 139's hash
+(3ac7eda5), which holds the trunk at 6943e905: the polacre and her heave-to's words, package 134's
+road, and the owner's words since. Three pins of `tests/test_known_truths.py` were moved by both
+sides, step 3's colours by the hour and package 134's let-go, and met in the merge.
+
+**How measured, not worked out by reading.** The three tests were sailed whole on the trunk
+(acaa7d02), on step 3 (d868379e) and on the merged tree, each log written out line by line.
+
+| The pin | Step 3 | The trunk | Merged |
+|---|---|---|---|
+| `GATE_5C_MERCHANT_LINES` | 3146 | 3151 | 3153 |
+| `GATE_5C_MERCHANT_DIGEST` | e8321fad7e412b0a | 9af0040e9721e5bb | 4ff726816de47480 |
+| `GATE_6A_FAKE_CAPTAIN_DIGEST` (3165 lines, the merchant's and twelve) | 7787a32ea862fa9e | 9753920965f6a76c | 3765b77fc3728c71 |
+
+- **Against the trunk,** each merged log is the trunk's with step 3's two colours lines added: "The
+  colours hauled down at sunset." (54259) and "The colours hoisted at sunrise." (82722).
+- **Against step 3,** it is step 3's with package 134's let-go: seven lines (its entry at tick 0,
+  2; its three holds at 16260, 109980 and 112800; its use at 100560 and its wait at 100561), and
+  the belay at 101524 in its words ("Belayed coming to anchor and heaving the lead").
+- Nothing else differs, in words, tick or data. Truth 77's log of the other scenario is step 3's
+  line for line.
+- **The station gale and Ushant under her lee,** sailed again on the merged tree and on the trunk
+  at 6943e905, are byte for byte as at the merge with a50438d5: the gale 1750, eee052c5279e5ab0
+  (the trunk's 1749, ae39c66eeca93425); Ushant 1592, 8d683f0dbe140dbf (the trunk's 1591,
+  c8bc661526e3ea55). No pin of theirs moves.
+
+## Package 135, step 3 merged with the trunk at 2dcb5725 (2026-12-18)
+
+At the start of step 3b, step 3 (77117259) merged with the trunk at 2dcb5725: package 128's tide
+by `math.hypot` (carried fault 74's patch), package 148, the polacre's clew and package 138. One
+pin of `tests/test_captain_trials.py` was moved by both sides: the trade in thick weather, by step
+3's colours by the hour and by the tide's patch.
+
+**How measured.** The test was sailed whole on the trunk, on step 3 and on the merged tree, each
+log written out line by line.
+
+| The pin | Step 3 | The trunk | Merged |
+|---|---|---|---|
+| `TRIAL_TRADE_THICK_LINES` | 432 | 429 | 430 |
+| `TRIAL_TRADE_THICK_DIGEST` | 5352bffc8784e977 | ef35633f381e890a | 874691eb314a7cdd |
+
+Against the trunk, the merged log is the trunk's with step 3's colours line added: "The colours
+hauled down at sunset." (50976). Against step 3, it is step 3's with the tide patch's moves (61
+lines out, 59 in, as the trunk's notes above describe them). Nothing else differs.
+
+## Package 135, step 3's frame test: the loop counted, the wheel in its handling (2026-12-18)
+
+The page reader's must (the lead's nudge 279, rule 6 of `docs/gates/README.md`): the two waits
+of 640b2848 (above) gave up catches. Frames come from two places: the snapshots, and the page's
+own loop between them, and the waits were satisfied by the snapshots alone. Mended in
+`tests/test_ship_gl_frame.py`. Both waits stay as tripwires; what they guard is now counted in
+the page's terms, not timed by the machine's clock.
+- **The sun as the clock runs.** The page's animation frames are counted, and each frame drawn
+  carries the count. For each snapshot that stood whole in the record, the test counts the frames
+  the loop drew while it stood (its frames less the one drawn as it was taken). It also counts
+  the browser's animation frames in that time. While each of two whole snapshots stood the loop
+  must draw three frames or more. Over the whole snapshots it must draw in half the animation
+  frames or more. The tripwire runs four seconds and on until more than twenty frames are drawn
+  over four snapshots, within a minute.
+- **The wheel's frame** is read on the document as the wheel event leaves the page, after the
+  canvas's own handler, in the same dispatch: it must be the wheel's. The wait for the event to
+  reach the page stays, thirty seconds.
+
+Measured on hash C (aa5e3cc4, the cloth on, so the loop runs while the clock does), from a
+scratch test, not committed. Each figure is the loop's frames while each whole snapshot stood,
+then the loop's frames over the browser's animation frames:
+
+| The page | Load (4 cores) | Per snapshot | Loop over animation frames |
+|---|---|---|---|
+| as built | 0.6 to 0.7 | 13 to 23 | 75/75 and 84/84, 1.00 |
+| as built | 9.9 to 11.7 | 19 to 32 | 55/55, 64/64, 65/65, 1.00 |
+| the loop gone (`clothFrame` returns at once) | 1.0 | 1 each | 5/330, 0.02 |
+| the loop slowed to a frame every 3 s | 1.0 | 1 or 2 | 7/314, 0.02 |
+| the loop stopping after one frame | 1.6 | 2 each | 10/297, 0.03 |
+
+The healthy page's loop draws in every animation frame at either load: the browser's frames slow
+with the machine, and the loop's with them. The one frame per snapshot left with the loop gone
+is the action's frame after the snapshot.
+
+The plants, against three forms of the two tests: the first (before 640b2848: twenty frames in
+four seconds, the wheel read after fifty milliseconds), 640b2848's, and the mended:
+
+| The page | First | 640b2848 | Mended |
+|---|---|---|---|
+| as built | passes | passes | passes |
+| the loop gone | fails | passes | fails |
+| the loop slowed to a frame every 3 s | fails | passes | fails |
+| the loop stopping after one frame | fails | passes | fails |
+| the wheel's frame drawn 5 s late (`setTimeout`) | fails | passes | fails |
+
+- **What lateness of the wheel's frame the test catches, old beside new:**
+  - the first form, a frame later than fifty milliseconds of the machine's clock (with the read's
+    own round trip);
+  - 640b2848's, later than thirty seconds;
+  - the mended form, any frame not drawn in the wheel's own handling: put off by a timer of any
+    length, or to the next animation frame. The page draws the wheel's frame in its handler, as
+    built, and no machine's pace enters.
+- **The sun as the clock runs:** the mended form fails the three loop plants because the loop
+  drew in 2 to 3 per cent of the animation frames. Four snapshots took 4 to 5 s at a load of 0.6
+  and some 8 s at 10 to 12.
+- **Runs:** the two mended tests passed three times of three at a load of 13 (twelve busy
+  processes on four cores). The file passed whole (below, with hash C's runs).

@@ -39,11 +39,13 @@ from typing import Any
 import pytest
 from own_page import PageClient
 
+from freesail.api import queries
 from freesail.api.session import make_world
 from freesail.core.world import Scenario
 from freesail.ui.server import Driver, create_app
 from freesail.world.geo import Position, bearing_and_distance, format_position
 from freesail.world.scenarios import begin, load_scenario, make_scenario_world
+from freesail.world.signals import NOT_YET, Hoist, player_locker
 
 ROOT = Path(__file__).resolve().parents[1]
 CLIENT = ROOT / "client"
@@ -85,6 +87,9 @@ SPHERE: dict[str, str] = {
     "snapshot.knowledge.place": "where the player's person stands aboard, in words",
     "snapshot.boats[].place": "where her boat is: stowed, towed or away, in words",
     "snapshot.flags[].place": "where a flag flies on her, in words",
+    "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
+    "snapshot.ships[].snap.flags[].place": "where a flag flies on a ship in sight, in words",
+    "snapshot.ships[].snap.hoists[].place": "where a hoist flies on a ship in sight, in words",
 }
 
 # The plane's: her run from the start, exempt, declared; the rest are words aboard her.
@@ -94,6 +99,7 @@ PLANE: dict[str, str] = {
     "snapshot.knowledge.place": "where the player's person stands aboard, in words",
     "snapshot.boats[].place": "where her boat is: stowed, towed or away, in words",
     "snapshot.flags[].place": "where a flag flies on her, in words",
+    "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
 }
 
 # The observer's: the view's own true place by design, no hull followed.
@@ -108,6 +114,7 @@ OBSERVER: dict[str, str] = {
     "snapshot.lookout.items[].estimate_m": "seen from the view: the eye's estimate",
     "snapshot.lookout.items[].estimate": "seen from the view: the eye's estimate in words",
     "snapshot.knowledge.place": "the observer's: everything, in words",
+    "snapshot.sun.bearing_deg": "the sun seen from her: a whole degree, once a minute (asserted)",
 }
 
 # The keys a world must show, so that the walk is not empty of what it holds to its reasons.
@@ -218,6 +225,7 @@ def sphere() -> dict[str, Any]:
     truth = world.position
     dyn = world.ship.dyn
     return {
+        "world": world,
         "got": got,
         "lat": truth.lat_deg,
         "lon": truth.lon_deg,
@@ -435,6 +443,41 @@ def test_the_sphere_serves_her_account_and_sights_and_never_her_place(sphere):
     assert found == []
 
 
+# Where a sail's vessel id is served beside step 6's own keys: the finding brought early (hash
+# C's report, "a sail's id served before her name is made out"), declared, not passed. The ships
+# in sight (`snapshot.ships`) hold none.
+SAIL_ID_SERVED = {
+    "snapshot.strangers.items[].id": "the lookout's reading (packages 36 and 95): her vessel's id",
+}
+
+
+def test_the_ships_in_sight_are_served_by_their_own_keys_and_their_names_only_as_made_out(sphere):
+    """Step 6: every string served of the ships in sight, and every string of the snapshots,
+    held against each vessel's id and each name the deck has not made out; the ids found
+    elsewhere are the declared finding's alone."""
+    world, got = sphere["world"], sphere["got"]
+    vessels = [v for v in world.vessels.vessels if v is not world.vessels.own]
+    ships = [s for part in ("hello", "ticked", "state") for s in got[part]["ships"]]
+    assert ships  # the encounter's sails in sight
+    made_out = {i["name"] for i in got["ticked"]["strangers"]["items"] if i.get("name")}
+    unseen = {v.name for v in vessels if v.name and v.name not in made_out}
+    ids = {v.id for v in vessels}
+    found = []
+    for path, value in snapshot_leaves(got):
+        if not isinstance(value, str):
+            continue
+        if path.startswith("snapshot.ships") and any(i in value for i in ids):
+            found.append((path, value, "a vessel's id among the ships in sight"))
+        elif value in ids and path not in SAIL_ID_SERVED:
+            found.append((path, value, "a vessel's id"))
+        if any(n in value for n in unseen):
+            found.append((path, value, "a name not made out"))
+    assert found == []
+    for s in ships:
+        assert s["key"].startswith("sail-") and s["key"] not in ids
+        assert s.get("name") is None or s["name"] in made_out
+
+
 def test_a_marks_sight_is_said_by_the_point_and_the_eyes_estimate(sphere):
     """A mark the lookout has in sight is served as the lookout says it: the bearing to the point
     (eleven and a quarter degrees), the distance by the eye, never the truth's
@@ -515,6 +558,120 @@ def test_the_webgl_view_reads_neither_ship_x_nor_ship_y():
     assert re.findall(r"\b(snapshot|reckoning|lat_deg|lon_deg)\b", gl) == []
 
 
+# the keys that would tell of the sun beyond its bearing and altitude (the plan's step 3, "The
+# sun"): a clock time of its rising or setting, its passage, an hour angle (an "angle" alone is
+# a sail's or a brace's, and served)
+SUN_WORD = re.compile(r"(^|_)(sun|sunrise|sunset|transit|meridian|lha|gha|hour_angle)(_|$)")
+
+
+def test_the_sun_is_served_as_a_bearing_and_an_altitude_and_nothing_else(sphere, plane, observer):
+    """Package 135, step 3 (the lead's ruling, nudge 237): the sun in her sky is served as its
+    true bearing from her to a whole degree and its altitude to a tenth, and nothing else of the
+    sun: no clock time of its rising or setting, no passage, no hour angle."""
+    for got in (sphere["got"], plane[1], observer[1]):
+        for snap in (got["hello"], got["ticked"], got["state"]):
+            sun = snap["sun"]
+            assert set(sun) == {"bearing_deg", "altitude_deg"}
+            assert isinstance(sun["bearing_deg"], int) and 0 <= sun["bearing_deg"] < 360
+            alt = sun["altitude_deg"]
+            assert isinstance(alt, float) and -90.0 <= alt <= 90.0
+            assert alt * 10.0 == pytest.approx(round(alt * 10.0), abs=1e-9)
+        keys = {k for p, _ in snapshot_leaves(got) for k in re.findall(r"[^.\[\]]+", p)}
+        assert sorted(k for k in keys if SUN_WORD.search(k)) == ["sun"]
+
+
+def test_the_sun_served_holds_through_its_minute_and_moves_only_on_the_minute():
+    """The served sun is worked on the tick its minute begins and held through the minute (the
+    lead's ruling, nudge 237: "once a game minute, on the minute"), so that the tick it turns
+    over says only the minute: stepped a second at a time through three minutes of a forenoon,
+    it changes only on a tick whose clock reads a whole minute, it changes, and on each such
+    tick it is the sun worked then from her place."""
+    world = scenario_world("encounter")
+    seen = []
+    for _ in range(3 * 60 + 1):
+        world.run(1)
+        sun = queries.snapshot(world)["sun"]
+        now = world.clock.ship_time
+        if now.second == 0:
+            b, a = world.sun.served(now, world.ship_x)
+            assert sun == {"bearing_deg": b, "altitude_deg": a}
+        seen.append((now, sun))
+    turns = [t for (_, a), (t, b) in zip(seen, seen[1:], strict=False) if a != b]
+    assert turns and all(t.second == 0 for t in turns), turns
+    for t, sun in seen:
+        assert all(s == sun for u, s in seen if u.replace(second=0) == t.replace(second=0))
+
+
+def test_her_lights_and_night_signals_are_served_as_her_lockers_words():
+    """Package 135, step 3 (the lead's ruling 4): her lights and her night signals are served
+    beside her flags, as her locker holds them, in place of the pilot's route: her lights the
+    order's words, and each night signal flying its words, its book and meaning (her own) and
+    two ticks, with no place; one not yet run up, or hauled down, is not served."""
+    world = scenario_world("encounter")
+    snap = queries.snapshot(world)
+    assert snap["lights"] == "none" and snap["night_signals"] == []
+    world.submit("hoist the lights")
+    world.run(60)
+    assert queries.snapshot(world)["lights"] == "stern lantern"
+    tick = world.clock.tick
+    flying = player_locker(world).flying
+    shown = "two lights at the mizzen peak"
+    up = Hoist(
+        book="night", meaning="to tack", by="the ship", since=tick, breaks_out=tick, shown=shown
+    )
+    yet = Hoist(
+        book="night", meaning="to wear", by="the ship", since=tick, breaks_out=NOT_YET, shown=shown
+    )
+    down = Hoist(
+        book="night", meaning="to anchor", by="the ship", since=tick, breaks_out=tick, shown=shown
+    )
+    down.down = tick
+    flying += [up, yet, down]
+    served = queries.snapshot(world)["night_signals"]
+    assert served == [
+        {
+            "key": up.key,
+            "book": "night",
+            "shown": shown,
+            "meaning": "to tack",
+            "since": tick,
+            "breaks_out": tick,
+        }
+    ]
+    assert not [p for p, _ in leaves(served, "night_signals") if bears_on_a_place(p)]
+
+
+def test_her_rounds_are_served_as_her_batterys_with_no_place():
+    """Package 135, step 4 (the lead's ruling 4): her rounds of the last half minute are served
+    as the battery keeps them, each its gun, its tick, its moment within the tick and whether it
+    was a signal's, with each gun's last fired tick beside its state, and no place: a signal's
+    guns fired by the game at their moments, read from its words."""
+    world = scenario_world("encounter")
+    snap = queries.snapshot(world)
+    assert snap["rounds"] == [] and not [g for g in snap["guns"] if "last_fired_tick" in g]
+    tick = world.clock.tick
+    up = Hoist(
+        book="night",
+        meaning="to tack",
+        by="the ship",
+        since=tick,
+        breaks_out=tick + 1,
+        shown="two guns and two lights abreast",
+    )
+    player_locker(world).flying.append(up)
+    world.run(10)
+    snap = queries.snapshot(world)
+    served = snap["rounds"]
+    assert [(r["tick"], r["moment"], r["signal"]) for r in served] == [
+        (tick + 1, 0.0, True),
+        (tick + 1 + 5, 0.0, True),
+    ]
+    assert all(set(r) == {"gun", "tick", "moment", "signal"} for r in served)
+    fired = {g["id"]: g["last_fired_tick"] for g in snap["guns"] if "last_fired_tick" in g}
+    assert fired == {r["gun"]: r["tick"] for r in served}
+    assert not [p for p, _ in leaves(served, "rounds") if bears_on_a_place(p)]
+
+
 WEIGHTS = "made-up-model-Q4, for the payload's station"
 
 
@@ -567,3 +724,91 @@ def test_a_seated_stations_lines_hold_no_marks_true_distance_or_bearing(tmp_path
     found = told_by_tick(answer, truths, "answer", world.clock.tick)
     found += told_by_tick(turns, truths, "turns", world.clock.tick)
     assert found == []
+
+
+def test_a_settings_file_with_its_view_left_empty_still_brings_the_harbour_up(
+    tmp_path, monkeypatch
+):
+    """The A2 reader's nudge 283: a settings file with `view:` left empty broke the harbour, its
+    state, settings and view routes failing on an error of the code. Now each comes up: the
+    harbour's state and its settings say what is wrong with the file in words, and the page is
+    served the view's table as every part on."""
+    from freesail import settings as S
+    from freesail.core.world import World
+
+    path = tmp_path / "player" / "settings.yaml"
+    path.parent.mkdir(parents=True)
+    path.write_text("game:\n  pace: rule\nview:\n", encoding="utf-8")
+    monkeypatch.setenv("FREESAIL_SETTINGS", str(path))
+    with PageClient(create_app(Driver(World(seed=1805, scenario=Scenario())))) as client:
+        got = {r: client.get(f"/api/harbour/{r}") for r in ("state", "settings", "view")}
+    assert {r: g.status_code for r, g in got.items()} == dict.fromkeys(got, 200)
+    words = (
+        "'view' in the settings is a table, each of its fields on a line of its own under it; "
+        "it was left empty."
+    )
+    assert got["state"].json()["settings"]["error"] == words
+    assert got["settings"].json()["error"] == words
+    assert got["view"].json() == {"parts": dict.fromkeys(S.VIEW_PARTS, True), "hull_light": "flat"}
+
+
+def test_the_harbours_view_table_names_each_part_on_or_off_and_no_place(tmp_path, monkeypatch):
+    """Package 135, step 3b: the route the page reads when it opens (`GET /api/harbour/view`),
+    by value. Its fields are each part's name, on or off, and the hull's light in its word: no
+    place, no path and no other setting of the file (the lead's nudge 208, the second
+    condition), though the file names places."""
+    import json
+
+    from freesail import settings as S
+    from freesail.core.world import World
+
+    path = tmp_path / "player" / "settings.yaml"
+    S.save_settings(
+        {
+            "view": {"smoke": False, "hull_light": "smooth"},
+            "places": {"saves": str(tmp_path / "the-saves")},
+        },
+        path,
+    )
+    monkeypatch.setenv("FREESAIL_SETTINGS", str(path))
+    with PageClient(create_app(Driver(World(seed=1805, scenario=Scenario())))) as client:
+        got = client.get("/api/harbour/view").json()
+    assert got == {
+        "parts": {**dict.fromkeys(S.VIEW_PARTS, True), "smoke": False},
+        "hull_light": "smooth",
+    }
+    served = json.dumps(got)
+    assert str(tmp_path) not in served and "/" not in served and "\\" not in served
+    assert set(got) == {"parts", "hull_light"}
+
+
+def test_the_coast_route_serves_metres_from_her_and_nothing_of_the_globe():
+    """Package 135, step 7: the coast the page reads (`GET /api/coast`), by value through the
+    game's own app off Cartagena: the rings' metres, counts and arrays and the tick, nothing
+    else; no latitude or longitude, no degree, no name or id of the chart's features. On the
+    endless plane there is no coast to serve."""
+    import json
+
+    from freesail.api import viewer_coast
+
+    scenario = Scenario(
+        wind_speed_kn=12.0,
+        region="mediterranean-west",
+        position={"lat_deg": 37.572, "lon_deg": -0.982},
+    )
+    world = make_world(7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), scenario)
+    with PageClient(create_app(Driver(world))) as client:
+        got = client.get("/api/coast")
+    assert got.status_code == 200
+    served = got.json()
+    assert served == viewer_coast.coast_view(world)
+    assert set(served) == {"tick", "rings"} and served["rings"]
+    for ring in served["rings"]:
+        assert set(ring) == {"half_m", "cell_m", "n", "kinds", "heights_dm"}
+    text = json.dumps(served)
+    assert not re.search(r'"(lat|lon|deg|box|south|north|west|east|name|id)', text)
+    for f in world.chart.features.values():
+        assert f'"{f.id}"' not in text
+    plane = make_world(7, str(ROOT / "data" / "ships" / "frigate-36.yaml"), Scenario())
+    with PageClient(create_app(Driver(plane))) as client:
+        assert client.get("/api/coast").status_code == 404

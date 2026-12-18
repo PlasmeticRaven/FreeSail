@@ -495,10 +495,14 @@ def state_word(gun: Any) -> str:
     return "run in"
 
 
-def snapshot_guns(guns: Iterable[Any], shut: Iterable[str]) -> list[dict[str, Any]]:
+def snapshot_guns(
+    guns: Iterable[Any], shut: Iterable[str], fired_tick: dict[str, int] | None = None
+) -> list[dict[str, Any]]:
     """The snapshot's `guns` (§7): each gun's state, whether loaded, its port shut by the sea,
-    its rounds fired, and a pivot's training."""
+    its rounds fired, a pivot's training, and the tick of its last round once it has fired one
+    (package 135, step 4: `Battery.fired_tick`)."""
     shut = set(shut)
+    fired_tick = fired_tick or {}
     out = []
     for g in guns:
         e: dict[str, Any] = {
@@ -510,5 +514,21 @@ def snapshot_guns(guns: Iterable[Any], shut: Iterable[str]) -> list[dict[str, An
         }
         if g.place == "pivot":
             e["train_deg"] = round(float(g.train_deg), 1)
+        if g.id in fired_tick:
+            e["last_fired_tick"] = int(fired_tick[g.id])
         out.append(e)
     return out
+
+
+def snapshot_rounds(battery: Any, tick: int) -> list[dict[str, Any]]:
+    """The snapshot's `rounds` (package 135, step 4; the lead's ruling 4 of nudge 165): each
+    round of hers fired in the last `ROUNDS_KEPT_S`, oldest first, as the battery keeps it:
+    the gun's id, the tick, its moment within the tick in seconds (a broadside's guns from
+    forward aft), and whether it was a signal's gun. A tick, a gun's id and a word: no place."""
+    from freesail.combat.guns import ROUNDS_KEPT_S
+
+    return [
+        {"gun": gid, "tick": int(t), "moment": float(m), "signal": bool(sig)}
+        for gid, t, m, sig in getattr(battery, "rounds", ())
+        if 0 <= tick - t <= ROUNDS_KEPT_S
+    ]

@@ -13,6 +13,7 @@ import json
 from pathlib import Path, PureWindowsPath
 
 import pytest
+import yaml
 
 from freesail import settings as S
 
@@ -212,3 +213,94 @@ def test_the_entries_go_into_the_clients_file_beside_its_other_servers(tmp_path)
         S.write_desktop_config(path, entries)
     with pytest.raises(S.SettingsError, match="inside the game's folder"):
         S.write_desktop_config(ROOT / "claude_desktop_config.json", entries)
+
+
+# ---------------------------------------------------------------------------
+# The view's parts (package 135, step 3b; the lead's nudges 205 and 208)
+# ---------------------------------------------------------------------------
+
+
+def test_the_views_table_has_every_part_on_and_the_flat_light_by_default():
+    """Every part the new view draws is on by default, as the owner played the pilot, and the
+    hull's light is the pilot's flat one (nudge 205); the table names every part, built or not."""
+    view = S.check_settings({})["view"]
+    assert {k for k in view if k != "hull_light"} == set(S.VIEW_PARTS)
+    assert all(view[part] is True for part in S.VIEW_PARTS)
+    assert view["hull_light"] == "flat"
+    assert S.view_table({}) == {"parts": dict.fromkeys(S.VIEW_PARTS, True), "hull_light": "flat"}
+
+
+def test_a_settings_file_without_the_views_table_reads_as_every_part_on(tmp_path):
+    """A file written before the table, or with no `view` in it, reads as every part on."""
+    path = tmp_path / "settings.yaml"
+    path.write_text("game:\n  pace: rule\n", encoding="utf-8")
+    s = S.load_settings(path)
+    assert S.view_table(s) == {"parts": dict.fromkeys(S.VIEW_PARTS, True), "hull_light": "flat"}
+
+
+def test_a_part_and_the_hulls_light_are_kept_and_read_back(tmp_path):
+    """A part set off and the smooth light are kept in the file and read back; the other parts
+    stay on."""
+    path = tmp_path / "settings.yaml"
+    S.save_settings({"view": {"shadows": False, "coast": False, "hull_light": "smooth"}}, path)
+    table = S.view_table(S.load_settings(path))
+    assert table["hull_light"] == "smooth"
+    assert [p for p, on in table["parts"].items() if not on] == ["shadows", "coast"]
+
+
+@pytest.mark.parametrize(
+    ("view", "words"),
+    [
+        ({"light": "no"}, "The view's light is on or off (true or false)."),
+        ({"sky": True}, "The view has no part sky"),
+        ({"hull_light": "bright"}, "The hull's light is flat or smooth, not 'bright'."),
+    ],
+)
+def test_a_part_that_is_not_on_or_off_or_not_the_views_is_refused_in_words(tmp_path, view, words):
+    """A part's setting is true or false, the hull's light one of its two words, and a name
+    that is no part of the view is refused; nothing is written."""
+    path = tmp_path / "settings.yaml"
+    with pytest.raises(S.SettingsError) as refused:
+        S.save_settings({"view": view}, path)
+    assert words in str(refused.value)
+    assert not path.exists()
+
+
+def _no_table(name: str, how: str) -> str:
+    return (
+        f"'{name}' in the settings is a table, each of its fields on a line of its own under it; "
+        f"it was {how}."
+    )
+
+
+NO_TABLES = [
+    *[(f"{section}:\n", _no_table(section, "left empty")) for section in S.DEFAULTS],
+    *[(f"doors:\n  {door}:\n", _no_table(f"doors.{door}", "left empty")) for door in S.DOORS],
+    ("game:\n  crewed:\n", _no_table("game.crewed", "left empty")),
+    ("game:\n  crewed: 5\n", _no_table("game.crewed", "given as '5'")),
+    ("view: true\n", _no_table("view", "given as true")),
+    ("view: off\n", _no_table("view", "given as false")),
+    ("view: [light]\n", _no_table("view", "given as a list")),
+    ("game: lockstep\n", _no_table("game", "given as 'lockstep'")),
+]
+
+
+@pytest.mark.parametrize(
+    ("text", "words"), NO_TABLES, ids=[" ".join(t.split()) for t, _ in NO_TABLES]
+)
+def test_a_section_left_empty_or_given_as_one_value_is_refused_in_words(tmp_path, text, words):
+    """Each section of the file, each door and the crewed budget is a table of its fields: one
+    left empty (`view:` with nothing under it), or given as a single value or a list, is
+    refused in words when the file is read, as every other mistake is, never raised as an
+    error of the code (the A2 reader's nudge 283: the harbour did not come up); and the same
+    given to be kept writes nothing."""
+    path = tmp_path / "settings.yaml"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(S.SettingsError) as refused:
+        S.load_settings(path)
+    assert str(refused.value) == words
+    kept = tmp_path / "kept.yaml"
+    with pytest.raises(S.SettingsError) as refused:
+        S.save_settings(yaml.safe_load(text), kept)
+    assert str(refused.value) == words
+    assert not kept.exists()
