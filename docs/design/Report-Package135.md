@@ -1,3 +1,88 @@
+# Package 135, step 2 once more: a man in a boat is on neither ship (report)
+
+The pilot's builder, 18 December 2026, for the lead. The brief is the lead's nudge 260 (trunk
+e95f9e32), as the coordinating session passed it on: the mended hash 38b0d626 back for one narrow
+case in the step's own two tools, the chart and the ship's view, for a man in a boat. The reports
+below this one stand where it does not speak.
+
+## In a line
+
+**The hash named is 242df545:** the mend (48440051, one commit) with the trunk at e95f9e32 merged
+in once. In a boat the chart's refusal hands over nothing of a chart, and the ship's view carries
+no instrument's figure. A fast test of each, on the brig captain's passage both ways, fails on
+38b0d626. On the hash named, the fast set, every test that opens Chromium and the sixteen
+pinned-day tests pass (section 4).
+
+## 0. The hash
+
+- **242df545 on `pkg-135-seats`:** the merge of 48440051 (the mend, one commit on the branch's
+  head 783a046d) with the trunk at e95f9e32 (package 144's trial and the checks trimmed among it).
+  No conflict: `freesail/agents/remote.py` (package 144's trial flag, far from the painter's lines)
+  and `tests/conftest.py` merged by git. This report is the commit after it.
+- **The rules' fingerprint** (`core.world.fingerprint_of`): 7792743db812d78d on the mend,
+  5305fcf2edfa5aa7 on the trunk, a4f34b0b752c6cc9 on the hash named.
+- **The Windows check:** left to the lead's stage, which runs it now; not dispatched from here.
+- **Files:** `freesail/agents/tools.py` (the two tools), `freesail/agents/pictures.py` (the seat
+  in a boat), `freesail/ui/painter.py` (the request from a boat; the wedged painter's words),
+  `client/painter.js` and `client/shipview.js` (the caption without a heel, and its record), and
+  `tests/test_painter.py`.
+
+## 1. The two tools in a boat
+
+- **`chart` in a boat,** going or coming, answers in words alone: "The chart is in the cabin and
+  the gunroom, and at the binnacle on deck; you are in the boat. It is kept aboard, and none is
+  drawn in a boat." No picture, no readings. On 38b0d626 the refusal came with the readings the
+  chart would have shown: the host's reckoning, her heading and her lookout's sails, his own brig
+  among them.
+- **`ship_view` from a boat** draws the ship whose boat he is in, his own going and the host
+  coming, as a man in her boat sees her: her hull, spars, sails, colours, damage and her heel as
+  drawn. Its caption names her and the side she is seen from, with no heel in degrees; no
+  readings come beside it. The painter is told so by the request (`from_boat`), and the
+  plain view leaves the heel out of its caption only where it is given none: the player's page
+  is unchanged.
+- **Carried, and said:** the ship's view is drawn from whatever side he asks, not from where his
+  boat lies.
+- **Not touched** (fault 133, for package 140): everything else served to a man in a boat or a
+  visitor from a ship's deck (`readings`, `state`, `read_log`, "where am i").
+
+## 2. The wedged painter's words
+
+"The painter's browser stopped answering: a picture asked of it was not drawn in 5 seconds, and
+none is drawn now until the game's server is started again". The server's one painter remembers
+the wedge, so the game's server, not the game, must be started again; the tool adds its own ", so
+there is no picture of ...", and the words now hold one "so".
+
+## 3. The tests
+
+- **`test_a_man_in_a_boat_is_handed_nothing_of_a_chart_and_no_instruments_figure`**, fast, twice:
+  - going, in his own boat a minute after `send the boat to the Amazon with the captain`;
+  - coming, made her visitor at once (`movement.put_aboard`) and in her boat a minute after
+    `come aboard`.
+
+  Each asserts the chart's words, and that no chart is asked of the painter. For the ship's view
+  it asserts no readings, the boat's ship drawn and the request from a boat. About 1.9 s each in
+  a warm worker. **Both fail on 38b0d626**, on the chart's readings.
+- **The real painter's test** (slow, in Chromium) now draws the brig's ship's view from her deck
+  and from her boat. From the boat the caption reads "X · viewed from the starboard beam" and no
+  more; from the deck it carries her heel.
+- **The boat's round trip** (slow) holds the same two answers in each boat.
+
+## 4. The runs
+
+Every run below had the tree on the path (`freesail.__file__` printed from it), beside step 3's
+tiers on four workers.
+
+- **On the mend (48440051):** `tests/test_painter.py` whole, with the between hulls', the
+  knowledge's and the lists' files: 66 passed.
+- **On the hash named (242df545):**
+  - the fast set of step 2's pass (twenty-nine files: the knowledge's, the boats', the people's
+    and the places', the harness's, the doors', the server's, the console's, the payload's, the
+    lists', the downloads', the painter's and the between hulls'): 1,599 passed, and the trunk's
+    one strict xfail;
+  - every test that opens Chromium (78): passed;
+  - the sixteen pinned-day tests: all pass at the trunk's own pins.
+- **Before the mend, on 38b0d626:** both fast tests fail, on the chart's readings.
+
 # Package 135, step 2's pass: a man in a boat, the painter's guard and its wedge (report)
 
 The pilot's builder, 18 December 2026, for the lead. The brief is the lead's nudge 258 (trunk
