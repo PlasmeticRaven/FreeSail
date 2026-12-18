@@ -56,8 +56,21 @@ The script is outside the repository.
 
 - **66 runs, 35 of which call the planner: 328 calls, 252 distinct plans.**
 - **No plan changes.** No ship in any shipped scenario or regatta course is planned from within her destination port's reach without a departure. This includes `anchor-tideway`, which starts under way at 50 07.5 N 5 01.2 W, 2.5 miles from Carrick Road, outside the reach.
-- **No pinned long day moves.** The plans these days are made from are the same. The tiers whole (section 5) confirm it: no pin was re-measured and none is declared moved.
+- **No pinned long day moves.** The plans these days are made from are the same, so no pin was re-measured and none is declared moved.
+- **Re-measured on the merged tree** (the trunk at `c6edf0d5`, with the polacre, merged in): the same 66 runs, 35 calling the planner, 328 calls and 252 distinct plans, none changed and no run in error. Each run's calls and plans are the same as the first measure's, file by file. No shipped scenario or regatta course sails the polacre, so the count is unchanged.
 
-## 5. Tiers
+## 5. The tests run on the hash
 
-The tiers' result on the named hash is given with it, in the lead's message.
+By the lead's message of 18 December, 13:36 UTC (stage 1, `docs/gates/README.md`, "What gates a merge, a night and a gate"), the slow tier is not run whole. On the merged tree:
+
+- **Lint and format:** `ruff check .` and `ruff format --check .` are clean.
+- **The tests added or changed:** the seven truths in `tests/test_captains.py` and the stranger's test in `tests/test_ports.py` pass.
+- **The planner's own slow tests, with `--slow`:** 389 passed, none failed. They cover:
+  - the planner and its captains: `test_captains.py`, `test_captain.py`, `test_captain_rules.py`, `test_captain_trials.py`, `test_via.py`, `test_weigh_signals_checkpoint.py`;
+  - the ports: `test_ports.py`, `test_lee_ports.py`;
+  - the scenarios and the regatta: `test_scenarios.py`, `test_scenario_nations.py`, `test_prize_scenarios.py`, `test_regatta.py`;
+  - the consumers `brains.py` and `business.py`: `test_brains.py`, `test_business.py`.
+- **Left out:** the tests of `dealings.py` and `ships.py`, which call the planner among much else. They were not run as whole files. The mend changes a plan only for a ship within her destination's reach with no departure. The measure in section 4 finds no such call in any shipped scenario or course, and the one case that makes one, the stranger's, is `test_ports.py`'s, run above.
+- **The push check** (the fast tier on Linux) is on the named hash.
+
+The whole slow tier was begun on this tree before the lead's message. It had reached about a quarter of each of its four shards, with no failure, when it was stopped as the message allows.

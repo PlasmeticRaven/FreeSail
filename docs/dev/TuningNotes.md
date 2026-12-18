@@ -46952,7 +46952,7 @@ The heave-to's files on this tree (`test_heave_to_guard`, `test_lying_to_canvas`
 
 **The rule** (`freesail/world/captains.py`, `_within_port` and `_ahead_of`). A ship within her destination port's own reach (`reach_nm`) of its anchorage, and given no departure, joins the arrival (from-sea track, outer road, inner track) at its first mark no farther from the anchorage than she lies. The marks before it are behind her, and the anchorage never is. Outside the reach, or with `departing`, the plan is as before. No new number: the reach and the marks' distances are the port's own. For Falmouth the outer road lies 1.80 miles from Carrick Road, within the two-mile reach.
 
-**Old beside new.** Every `legs_for` call in all 49 shipped scenarios and all 17 regatta courses was measured, six hours each (or a course's limit), with the trunk's plan computed beside the new at each call. There were 66 runs, 35 of which call the planner: 328 calls and 252 distinct plans. **No plan changes, and no pin moves**; the tiers were run whole on the hash.
+**Old beside new.** Every `legs_for` call in all 49 shipped scenarios and all 17 regatta courses was measured, six hours each (or a course's limit), with the trunk's plan computed beside the new at each call. There were 66 runs, 35 of which call the planner: 328 calls and 252 distinct plans. **No plan changes, and no pin moves.** Re-measured on the tree merged with the trunk at `c6edf0d5`, the figures are the same, run for run. The tests run on the hash are those of stage 1 (`docs/gates/README.md`), listed in the report's section 5.
 
 **The truths** (`tests/test_captains.py`, `test_fault_135_*`, seven cases):
 - The stranger's plan is Carrick Road alone.
