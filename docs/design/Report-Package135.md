@@ -1,3 +1,198 @@
+# Package 135, the sails' keys named under stage 1, the painter's pictures keyed (report)
+
+The pilot's builder, 18 December 2026, for the lead. Nudge 270 brought the owner's stage 1
+(`docs/gates/README.md`, "What gates a merge, a night and a gate"). Under it the sails' keys
+(carried fault 127) are named on rule 1:
+- lint and format;
+- the tests added or changed;
+- the slow tests that test the code changed, named here with their outcomes;
+- the push check (the fast tier on Linux) green on the named hash.
+
+The keys' whole tiers on 2223ad9c, begun at 13:17, were stopped by nudge 270 after three of their
+chunks, all passed: 526 and 1 xfailed, 278, and 351. The report below this one stands where this
+one does not speak.
+
+## In a line
+
+**Named on rule 1 at 41f40619.**
+- **The merge brought fault 127's leak back, in the pictures alone.** Step 2's painter, new to
+  the keys, was handed the cutter's id in the seat's own snapshot. It is mended in the painter,
+  and the door tests now follow the painter, old beside new.
+- **Truth 45's two lockstep runs are given the same salt,** for the lead's ruling.
+- **Rule 1:** lint, the tests added or changed, and the slow tests of the code changed pass. The
+  one failure among the slow tests was truth 45 before its change. The push check on 41f40619
+  is green: run 50336268431, three shards of three passed, shard 2 on the re-run of its failed
+  job (its first attempt failed on truth 7-284's timing alone; section 3).
+- **The keys touch the save and its replay:** the shared core, rule 5.
+
+## 0. The hash
+
+- **`pkg-135-sail-keys`, named at 41f40619.** From the last report (991f09fc):
+  - **17efcaac** merges the trunk at 6b9e70fc. Its one conflict was this report, resolved with
+    the keys' report first and the trunk's after it, each whole.
+  - **4901267c** keys the painter's picture to the seat's hull (section 1).
+  - **0986c65c** gives truth 45's two lockstep runs the same salt (section 2).
+  - **c5961229** merges the trunk at a81069e7: documents alone (stage 1 with its guard).
+  - **41f40619** merges the trunk at ec2e685f as the last act: carried fault 139 mended, and
+    package 138's replay (a saved game with stations aboard replays to its end). Its push check
+    was the reason: c5961229's failed on fault 139's two picture tests alone, in the fault's own
+    words, on a hash that touches the painter. Two conflicts:
+    - `freesail/core/replay.py`: the keys' salt and package 138's replay marks are both set where
+      the World is made, the salt first; neither reads the other.
+    - this report, the keys' first and the trunk's after it, each whole.
+  - This report is the commit after it.
+- **The trunk since b12bf5b1** brought:
+  - package 135's step 2 whole, with its pass: the server's own painter;
+  - the coast as drawn;
+  - the polacre, package 134's road, and carried fault 139;
+  - the heights' tiles out of the rules' fingerprint;
+  - the gate guide and stage 1.
+- **The rules' fingerprint** (`core.world.fingerprint_of`, each hash's by its own function):
+
+| Hash | What it is | Fingerprint |
+|---|---|---|
+| 41f40619 | the keys, named | 56145323bea3f5a8 |
+| ec2e685f | the trunk | a3c79b7604abee38 |
+| 4901267c | the keys' painter mend, with the trunk at 6b9e70fc | 490c175a9d646520 |
+| 17efcaac | the keys with the trunk at 6b9e70fc | c3fc2ee7b6f7be91 |
+| 6b9e70fc | the trunk then | 4500447425947e23 |
+| 991f09fc | the keys' last report | 77f2f37f4d1ec6fa |
+
+## 1. What met: step 2's painter, and fault 127 in the pictures
+
+- **The keys keyed every snapshot at the driver** (`Driver.snapshot`, `Driver.served`), and the
+  page drew a model's pictures from it.
+- **Since step 2 the server's own painter draws them,** from a snapshot it builds itself under
+  the seat's hull (`Painter.paint_for`). That snapshot never passed the door.
+- **So the merge brought the leak back, in the pictures alone.** The French cutter, raised and not
+  made out, was handed to the painter's page by her id, in the lookout's items:
+  `snapshot.lookout.items[].id` was `sail:ship-1`.
+- **Mended at the cause,** in `freesail/ui/painter.py`: the seat's snapshot is served by
+  `sail_keys.served` under its own hull, as `tools.call` serves every other answer. The director
+  keeps the true ids, as there.
+- **The tests follow the painter** (`tests/test_sail_keys_doors.py`). They were written when a
+  page drew the pictures: a fake page answered the socket's picture message, and the Chromium
+  test read what the player's page drew. Neither happens since step 2, and on the merged tree
+  three tests failed and none of them could see the painter.
+  - **The API door and the desktop app's MCP door** give the painter a stand-in canvas
+    (`messages_api.Canvas`, as the trunk's own tests do). Every request it is handed is scanned
+    with the rest: the view, and the snapshot and drawing the picture is drawn from.
+  - **The Chromium test draws with the server's own painter.** Its page is given the
+    drawn-strings script before any script of its own runs, and what it drew is read in the
+    painter's own thread after each picture. The scan holds every string it drew, everything it
+    was handed, and the tools' words; the cutter's label, in the lookout's words, is among what
+    it drew.
+- **Old beside new.** On the merged tree with the painter as it was, the three picture tests fail
+  on the cutter's id in the snapshot handed to the painter. With the mend all three pass.
+- `freesail/ui/painter.py` is step 2's file, outside the keys' row as first cut. The keys' rule
+  cannot hold without it since step 2, so it is changed and named here.
+
+## 2. Truth 45: two lockstep runs, two salts
+
+- **Found by the slow tests of the changed code** (section 3). Truth 45 holds that two lockstep
+  runs with the same fake and seed give the same save, compared whole (`a.save() == b.save()`).
+- **A game's salt is drawn at random,** outside the rules' random numbers, and kept in its save:
+  the lead's rule of nudge 253. So the two runs drew two salts, and their saves differed by it
+  alone (`sail_salt`). Truth 45 is the one test that sets two games' whole saves side by side.
+- **The salt is an input to a run, as its seed is.** The lockstep runs are given the same one
+  (`LOCKSTEP_SALT`, `tests/test_agents.py`). The save is still compared whole.
+- **Planted:** a value drawn outside the rules' numbers, added to the save, is caught by the test
+  as changed, by its own key (`noise`). Unplanted, the test passes.
+- **For the lead's ruling:** the other way is a salt drawn from the seed. Then two lockstep runs
+  agree untouched, but anyone holding a scenario's seed and the source could work a key back to
+  an id. I kept the lead's rule and changed the test's inputs.
+- `tests/test_agents.py` is outside the keys' row; its meaning changes in its inputs, so rule 5
+  of the gate guide may count it as shared core with the save (section 4).
+
+## 3. Rule 1's runs
+
+All with the tree on the path (`freesail.__file__` printed), four workers unless named, beside
+step 3's run.
+
+- **Lint and format:** `ruff check .` and `ruff format --check .` pass on the whole tree, at
+  17efcaac and at c5961229.
+- **The tests added or changed:**
+  - `tests/test_sail_keys.py` and `tests/test_sail_keys_doors.py` on 4901267c, on one worker: 11
+    passed. The twelfth, the cruise's twelve hours scanned (slow), was run apart: 1 passed in 23
+    minutes 28 seconds.
+  - The three picture tests, old beside new: on the merged tree with the painter as it was, all
+    three fail on the cutter's id handed to the painter; with the mend all three pass.
+  - `tests/test_agents.py` whole, fast and slow, on 0986c65c: 109 passed and 1 xfailed (decision
+    60's, the trunk's own).
+- **The slow tests that test the code changed, on 4901267c,** file by file (`--slow -m slow`).
+  They are those whose subject is the code changed: the doors and `tools.call`; the sails' names
+  and the lookout; the save, the replay and the checkpoint; the server. 143 tests, 142 passed; the
+  one failure was truth 45 (section 2), whose file then passed whole on 0986c65c.
+
+| File | Slow tests | Passed |
+|---|---|---|
+| `tests/test_agent_api.py` | 6 | 6 |
+| `tests/test_agents.py` | 15 | 14 (truth 45 failed) |
+| `tests/test_mcp_server.py` | 6 | 6 |
+| `tests/test_local_runner.py` | 1 | 1 |
+| `tests/test_python_api.py` | 5 | 5 |
+| `tests/test_door_follows.py` | 3 | 3 |
+| `tests/test_director.py` | 3 | 3 |
+| `tests/test_observer.py` | 1 | 1 |
+| `tests/test_painter.py` | 3 | 3 |
+| `tests/test_tell.py` | 3 | 3 |
+| `tests/test_sail_keys.py` | 1 | 1 |
+| `tests/test_sail_by_name.py` | 1 | 1 |
+| `tests/test_friend_and_foe_136.py` | 49 | 49 |
+| `tests/test_far_hail.py` | 2 | 2 |
+| `tests/test_rig_words.py` | 1 | 1 |
+| `tests/test_knowledge.py` | 19 | 19 |
+| `tests/test_replay.py` | 2 | 2 |
+| `tests/test_checkpoint.py` | 9 | 9 |
+| `tests/test_weigh_signals_checkpoint.py` | 7 | 7 |
+| `tests/test_server.py` | 2 | 2 |
+| `tests/test_view_payload.py` | 4 | 4 |
+
+- **The collected ids, before and after** (rule 6, a test mended in its own file): the same six in
+  `tests/test_sail_keys_doors.py` (991f09fc and c5961229), and the same 110 in
+  `tests/test_agents.py` (the trunk at 6b9e70fc and c5961229).
+- **Not run:** the slow tests that reach the changed code only through a saved game or a sighted
+  sail in passing (some 660 more, the known truths' among them); by rule 1 they are the nightly
+  run's.
+- **The push check (the fast tier on Linux):** on c5961229 it failed in one shard of three, on
+  fault 139's two picture tests alone (2 failed, 4,082 passed). On 41f40619, with fault 139's mend
+  merged: green, run 50336268431, attempt 2:
+  - shards 0 and 1 passed at the first attempt: 3,588 passed, 26 skipped, 1 xfailed; and 3,352
+    passed, 6 skipped;
+  - shard 2's first attempt failed on one test of 4,049, truth 7-284 (the blend adds a
+    membership and not a gauge), on its timing by the machine's clock: 0.0173 s against 0.0130 s.
+    That is the trunk's own test at ec2e685f, which the keys don't touch. Alone here it passed
+    three times of three. The failed job, re-run (attempt 2), passed: 4,049 passed, 6 skipped.
+  - Truth 7-284 on Python 3.13, here, is carried fault 146 (nudge 278), in its later,
+    counted version; the keys' tree has the timed version, which passes here.
+- **The browser's files (carried fault 145; the lead's nudges 276 and 278):** the keys change what
+  the page and the painter are served. The cloud's fast tier has no browser, so its three files
+  were run here, where one is, on 41f40619, fast and slow, four workers, none skipped:
+  - `tests/test_ship_gl.py` and `tests/test_harbour.py`: 98 passed;
+  - `tests/test_page_keys.py`: 9 passed.
+- **What the last merge touches, on 41f40619:** lint and format pass on the whole tree. Nine files,
+  fast and slow, four workers: the keys' two (the cruise's scan aside, run above), the replay, the
+  checkpoint, package 138's replies placed, the weighing signals' checkpoint, fault 139's pictures
+  and painter, and the agents'. 222 tests: 221 passed, 1 xfailed (decision 60's).
+- **Before nudge 270,** the keys' whole tiers on 2223ad9c ran three chunks of the fast tier, all
+  passed: 526 and 1 xfailed, 278, and 351.
+
+
+## 4. The shared core (rule 5 of the gate guide)
+
+The keys touch the save and its replay (`World._save` writes the salt, `replay.build_world` reads
+it), and the lookout's record of a sail's raisings, which is the world's shared state. By rule 5
+they touch the shared core, and the cloud's whole run on the staged tree is the lead's before the
+merge.
+
+## 5. Files
+
+- `freesail/ui/painter.py`: the seat's snapshot served by its keys.
+- `tests/test_sail_keys_doors.py`: the picture tests follow the painter.
+- `tests/test_agents.py`: truth 45's lockstep runs given the same salt.
+- This report, at the head of `docs/design/Report-Package135.md`.
+- The merge brings the trunk's files as git merged them.
+
 # Package 135, the sails' keys: carried fault 127 mended at the door (report)
 
 The pilot's builder, 17 December 2026, for the lead. The brief is the lead's nudge 253 (trunk
