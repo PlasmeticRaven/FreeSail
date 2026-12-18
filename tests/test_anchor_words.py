@@ -36,6 +36,7 @@ from freesail.ship.parts import SailState
 from freesail.world.boats import TOWED_TOO_FAST_WORDS, errands_boat
 
 TARTANES = ("data/ships/tartane.yaml", "data/ships/coastguard-tartane.yaml")
+POLACRES = ("data/ships/polacre-of-war.yaml", "data/ships/polacre.yaml")
 # by `as_posix()`, as the suite's other every-hull tests name a file: compared with
 # `TARTANES`, a Windows path's separator would match none (the lead's nudge 196)
 COMMITTED = tuple(sorted(p.as_posix() for p in Path("data/ships").glob("*.yaml")))
@@ -57,9 +58,10 @@ def _lines(world, n0: int, kind: str | None = None) -> list:
 
 def test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file():
     """`all_lateen` reads her rig: the two tartanes, their lateens furled as each file loads
-    them, are all-lateen hulls; no other committed file is (none carries a whole lateen). Before,
-    a whole lateen set was asked first, and both loaded were not."""
-    assert len(COMMITTED) == 22
+    them, are all-lateen hulls; no other committed file is (none carries a whole lateen but the
+    polacre's two, whose lateens stand beside her square pole main). Before, a whole lateen set
+    was asked first, and both loaded were not."""
+    assert len(COMMITTED) == 24  # old 22, before the polacre's two files
     for path in COMMITTED:
         ship = load_ship(path)
         assert not scripts.whole_lateens(ship), path  # none set as she loads
@@ -616,8 +618,10 @@ def test_the_committed_sails_that_keep_their_side_are_the_whole_lateens_named_he
         for sail in load_ship(path).sails.values()
         if keeps_its_side(sail)
     }
-    assert found == {
+    tartanes = {
         (path, sid)
         for path in TARTANES
         for sid in ("main.lateen", "mizzen.lateen", "main.bouffette")
     }
+    polacres = {(path, sid) for path in POLACRES for sid in ("fore.lateen", "mizzen.lateen")}
+    assert found == tartanes | polacres  # old: the tartanes' alone, before her two files

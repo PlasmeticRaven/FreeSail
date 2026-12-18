@@ -470,6 +470,10 @@ SIZE_RANK: dict[str, int] = {
     # (package 90, the tartane's builder; Design-Ship-Tartane.md §8)
     "guarda-costa tartane": 1,
     "polacre": 2,
+    # her sub-types, the armed trader of her own file and the polacre of war in a file of its
+    # own, her class (package 90, the polacre's builder; Design-Ship-Polacre.md §9)
+    "armed polacre": 2,
+    "polacre of war": 2,
     "xebec": 2,
     "corvette": 2,
     "three-decker": 5,
