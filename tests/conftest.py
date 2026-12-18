@@ -883,11 +883,6 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "_stern_from_one",
         "test_polacre.py::test_truth_7_724_her_odds_either_side_of_a_fresh_breeze_few_or_none_left"
         "_on_the_old_tack",
-        # package 90, the heave-to with the trunk merged (the lead's nudge 221): the polacre probe
-        # from her anchor in Groix road, weighed and hove to, in 8, 15 and 25 kn (5.9 to 8.9 s
-        # each on three workers), 2026-12-11
-        "test_lying_to_canvas.py::test_a_heave_to_given_as_she_weighs_waits_for_her_reefs_where"
-        "_wanted_and_lies_to",
         # package 136, friend and foe (the lead's word of 11 December, 14:28): the truths that
         # sail a challenge, a chase, a hail or an action, from a minute to two hours of the
         # game's time (5.1 to 72.5 s each on four workers beside a scenario's run, measured on
@@ -957,6 +952,26 @@ SLOW_TESTS: frozenset[str] = frozenset(
         "test_tack_reading.py::test_each_half_of_the_wears_limit_rule_holds_alone",
         "test_tack_reading.py::test_the_brig_in_irons_at_her_wears_limit_is_told_the_order_that"
         "_serves_her",
+        # package 90, the heave-to with the trunk merged (the lead's nudge 221): the polacre probe
+        # from her anchor in Groix road, weighed and hove to, in 8, 15 and 25 kn (5.9 to 8.9 s
+        # each on three workers), 2026-12-11; renamed by the lead's nudge 232, rules 1 and 3, as
+        # she sets her canvas and is told truly how she lies
+        "test_lying_to_canvas.py::test_a_heave_to_given_as_she_weighs_sets_her_canvas_and_says"
+        "_truly_how_she_lies",
+        # package 90, the heave-to's rule 1 across the polacre probe's table (the lead's nudge
+        # 232): sixteen roads by night, each settled forty minutes and then hove to (3.2 to 4.9 s
+        # each, 69 s in all, alone on four loaded cores), 2026-12-11
+        "test_lying_to_canvas.py::test_rule_1_on_every_road_of_her_table_hove_to_is_said_in_her"
+        "_band_and_out_of_it_an_order",
+        # package 90, the guard of each of today's files' heave-to (the lead's nudge 233, A6):
+        # each settled forty minutes in 15 kn and hove to for fifteen (3.0 to 7.0 s each, about
+        # 90 s in all, alone on four loaded cores), 2026-12-11; run with `every_hull`
+        "test_heave_to_guard.py::test_each_of_todays_files_heave_to_is_said_as_it_was",
+        # package 90, the heave-to's canvas wait counted from its own turn (the lead's nudge 233,
+        # A5): the polacre probe from her anchor in Groix road in 15 kn (8.5 s alone on four
+        # loaded cores), 2026-12-11
+        "test_lying_to_canvas.py::test_her_canvas_reef_given_as_she_weighs_counts_its_wait_from"
+        "_its_own_turn",
     }
 )
 
@@ -969,8 +984,8 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_anchor_words.py::test_a_lateen_hull_is_one_by_her_rig_on_every_committed_file",
         "test_anchor_words.py::test_fault_80_the_no_way_order_is_read_from_her_rig_her_plain_sail"
         "_and_the_wind",
-        "test_anchor_words.py::test_the_committed_sails_that_keep_their_side_are_the_two_tartanes"
-        "_lateens",
+        "test_anchor_words.py::test_the_committed_sails_that_keep_their_side_are_the_whole"
+        "_lateens_named_here",
         "test_bellerophon.py::test_her_and_the_64s_lee_helm_lying_a_try_is_their_files_alone",
         "test_bellerophon.py::test_only_the_two_deckers_carry_the_numbering_key_and_every_other"
         "_gun_is_as_it_was",
@@ -988,6 +1003,7 @@ EVERY_HULL_TESTS: frozenset[str] = frozenset(
         "test_driver.py::test_on_every_file_the_one_place_rule_is_the_rule_it_was",
         "test_gale.py::test_make_all_sail_lists_the_square_sail_only_where_she_has_one",
         "test_gale.py::test_the_gale_list_names_the_square_sail_only_where_she_has_one",
+        "test_heave_to_guard.py::test_each_of_todays_files_heave_to_is_said_as_it_was",
         "test_helm_kind.py::test_the_tiller_files_steer_by_a_tiller_with_a_note_and_the_rest_by"
         "_the_wheel",
         "test_hull_form.py::test_every_ships_spec_round_trips_its_pickle_with_the_shape_keys_its"
